@@ -7,8 +7,7 @@ Owning files: everything in this folder: `NetworkKinds.cs`, `NetworkMetric.cs` (
 hub's addresses, public address and throughput, the JSON context), `NetworkCards.cs` (what each kind says on the card), `Localization/Locales/` (its own `NetworkFactsStr`).
 Tests: `Tests/NetworkMetricTests.cs`, `Tests/NetworkCardsTests.cs`, `Tests/NetworkAdapterTests.cs` (the Adapter setting over every kind that holds it).
 
-- Drawn on the system meters' card ([S-22611], owner 2026-12-25): the name, the figure, one line, a graph only of the fact itself. The rows, causes
-  and pictures named below are not drawn.
+- Drawn on the system meters' card ([S-22611], owner 2026-12-25): the name, the figure, one line, a graph only of the fact itself.
 - **[S-11020]** *(Retired by [S-14640]: no card of picked facts.)*
 - **[S-14640]** **A widget a fact** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."): `networkLocalAddress` "Local address", `networkReceived` "Data received", `networkSent` "Data sent", `networkLinkSpeed` "Link speed", `networkPublicAddress` "Public address", the family **Network facts** under System
   (`AddFolderId.NetworkFacts`). The addresses are read before the throughput on a tick ([S-2501]), so the throughput's read
@@ -21,22 +20,19 @@ Tests: `Tests/NetworkMetricTests.cs`, `Tests/NetworkCardsTests.cs`, `Tests/Netwo
 - **[S-22320]** **What the cards say** (`NetworkCards`, pure, from the hub's one sample): "Reading…" before the first read; a chosen
   adapter that is gone has no reading and says so ("Ethernet is not connected"), never another adapter's.
 - **[S-22321]** **Data received and sent**: the amount since Themia started, of it what the last hour moved ("4.1 GB in the last hour", "4.1 GB in 1h", the
-  meters' words, [S-20956]; after a later start the time there is, "in 12m"), and that direction's graph over the same time on its own peak (none is
-  named over a flat line). The amount's own time comes first: a small card says "since start", in the least
-  room how long Themia runs ("in 7h"), before anything else. While both amounts are one, the
+  meters' words, [S-20956]; after a later start the time there is, "in 12m"), and that direction's graph over the same time on its own peak. While both amounts are one, the
   rate now stands there instead. Every counted adapter adds up, so no adapter is named but a chosen one. The hour is the throughput's
-  own series, held while the box has room for it. Without a connection the amount stays and
+  own series. Without a connection the amount stays and
   "No connection" ("offline" in the least room) comes before the rest.
 - **[S-22322]** **Link speed**: one adapter's link, its name, how much of it the busier direction uses ("2% in use", "idle" while
-  nothing moves), and that adapter's own rates and address as rows.
-- **[S-22323]** **Local address**: the adapter's address, its link and name; the other adapters' addresses as rows.
-- **[S-22324]** **Public address**: the adapter it goes out by, the adapters' local addresses as rows, and an adapter of no known medium
+  nothing moves).
+- **[S-22323]** **Local address**: the adapter's address, its link and name.
+- **[S-22324]** **Public address**: the adapter it goes out by, and an adapter of no known medium
   that has an address said to be on ("Work VPN is on"): that it is a VPN, or carries the traffic, is not known and not said. "Reading…"
   while it is asked; no answer from the service has no reading and says that.
-- **[S-22325]** An address is a name: whole, on more lines where a narrow card breaks it, never a made-up short form ("2M"). A long
-  one that a small card cannot hold has its two ends ("2001:…:7334", "…:7334"); where not even those stand, the kind's glyph.
-- **[S-22326]** The least card's amount is in gigabytes whatever its size, so 638 MB beside 7 GB reads "0.6", not "638"; a link's from
-  100 Mbps in gigabits.
+- **[S-22325]** An address is a name: whole, never a made-up short form ("2M"). A long
+  one that a small card cannot hold has its end ("…:7334").
+- **[S-22326]** *(Retired 2026-12-25: the least card's own figures went with the one-fact card's plan, [S-21962].)*
 - **[S-22327]** Every card holds the one card's rules in every box, state and language; every number is the meters' or the app's
   formatters'.
 - **[S-2019]** A click on the card ([S-2000]) opens Windows' network status page (`ms-settings:network-status`); every kind declares it (`NetworkKinds`, `MetricKind.Opens`, [S-14706]), as do the card menu's first line and Enter ([S-14707]).

@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-22441] [S-22442] What a card about the sun says: the next moment, its reason, the weeks ahead, the day's length.</summary>
+/// <summary>[S-22441] [S-22442] What a card about the sun says: the next moment, its reason, the day's length.</summary>
 [Collection(GlobalLocaleCollection.Name)]
 public sealed class SunCardsTests
 {
@@ -26,8 +26,6 @@ public sealed class SunCardsTests
 
     private static string? Say(IEnumerable<FactWords>? words) => words is null ? null : string.Join(", ", words.Select(w => w.Ways[0]));
 
-    private static IReadOnlyList<string> Names(FactCard card) => [.. card.Rows.Select(r => r.Row.Name)];
-
     [Fact]
     public void S22441_a_moment_still_to_come_today_says_in_how_long_and_what_it_means()
     {
@@ -40,8 +38,7 @@ public sealed class SunCardsTests
         Assert.Equal(FactSay.In(TimeSpan.FromMinutes(Math.Floor((at - days.Now).TotalMinutes))).Ways[0], card.Note!.Ways[0]);
         Assert.StartsWith("last light at ", Say(card.Context), StringComparison.Ordinal);
         Assert.Contains(FactFigure.Of(days.Clock(day.Twilight.Sunset!.Value)).Text, Say(card.Context), StringComparison.Ordinal);
-        Assert.Equal(card.Note!.Ways[0], Say(card.Line));
-        Assert.Equal(["Sunrise tomorrow", "Daylight today", "In two weeks", "In a month", "In three months", "In six months"], Names(card));
+        Assert.Equal(card.Note!.Ways[0], card.Says!.Ways[0]);
     }
 
     [Fact]
@@ -49,15 +46,12 @@ public sealed class SunCardsTests
     {
         var card = Card(SunMoment.Sunrise, Days(10, 42));
 
-        Assert.All(new[] { card.Line, card.Tile, card.Context }, said => Assert.StartsWith("tomorrow, ", Say(said), StringComparison.Ordinal));
-        Assert.Equal("21h", card.Dot!.Text);
-        Assert.Contains("Daylight tomorrow", Names(card));
+        Assert.Equal("tomorrow", card.Says!.Ways[0]);
+        Assert.StartsWith("tomorrow, ", Say(card.Context), StringComparison.Ordinal);
 
-        // Before sunrise the same card is today's, and names its partners without their day.
+        // Before sunrise the same card is today's.
         var early = Card(SunMoment.Sunrise, Days(6));
-        Assert.DoesNotContain("tomorrow", Say(early.Line), StringComparison.Ordinal);
-        Assert.Contains("Daylight today", Names(early));
-        Assert.Contains("Sunset", Names(early));
+        Assert.DoesNotContain("tomorrow", early.Says!.Ways[0] + Say(early.Context), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -82,7 +76,6 @@ public sealed class SunCardsTests
         Assert.Equal(why, Say(card.Off));
         Assert.Equal("--", card.Figures[0].Text);
         Assert.Null(card.Picture);
-        Assert.Empty(card.Rows);
     }
 
     [Fact]
@@ -96,21 +89,6 @@ public sealed class SunCardsTests
         var night = Card(SunMoment.Noon, Days(8, 0, new DateOnly(2026, 12, 21), 78.2, 15.6));
         Assert.Null(night.Off);
         Assert.Equal("dark all day", Say(night.Context));
-        Assert.DoesNotContain("Half of the daylight", Names(night));
-    }
-
-    [Fact]
-    public void S22441_the_weeks_ahead_are_against_the_moment_shown_and_a_clock_change_is_no_change_of_light()
-    {
-        // A month from the middle of March is summer time: the time alone, without an hour that is no light.
-        var card = Card(SunMoment.Sunset, Days(12, 0, new DateOnly(2026, 3, 10)));
-        var rows = card.Rows.ToDictionary(r => r.Row.Name, r => r);
-        Assert.Contains("later", rows["In two weeks"].Row.Values[0].Text, StringComparison.Ordinal);
-        Assert.DoesNotContain("later", rows["In a month"].Row.Values[0].Text, StringComparison.Ordinal);
-        Assert.All(new[] { "In two weeks", "In a month", "In three months", "In six months" }, n => Assert.Contains(n, rows.Keys));
-
-        var autumn = Card(SunMoment.Sunset, Days(12, 0, new DateOnly(2026, 9, 1)));
-        Assert.Contains("earlier", autumn.Rows.Single(r => r.Row.Name == "In two weeks").Row.Values[0].Text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -123,7 +101,6 @@ public sealed class SunCardsTests
 
         Assert.Equal(FactFigure.Of(new TimeOnly(16, 30)).Text, card.Figures[0].Text);
         Assert.Equal("in 5h 48m", card.Note!.Ways[0]);
-        Assert.Equal("8h", card.Rows.Single(r => r.Row.Name == "Daylight today").Row.Values[0].Text);
     }
 
     [Fact]
@@ -138,56 +115,26 @@ public sealed class SunCardsTests
         Assert.Equal(At(6).Figures[0].Text, At(20).Figures[0].Text);
     }
 
-    /// <summary>"Growing, until 4:38 PM" read as if the days grew until then.</summary>
-    [Theory]
-    [InlineData(6)]
-    [InlineData(10)]
-    [InlineData(20)]
-    public void S22442_whether_the_days_grow_and_until_when_it_is_light_never_share_a_line(int hour)
+    /// <summary>[S-22442] On the last day before the polar night there is no next light to name: the line says that the days shrink.</summary>
+    [Fact]
+    public void S22442_with_no_light_to_come_the_line_says_that_the_days_shrink()
     {
-        var card = SunCards.Daylight(Days(hour, 42), ["Daylight"], year: true);
-        Assert.All(new[] { card.Context, card.Line! }, said => Assert.DoesNotContain(said, w => w.Ways[0].Contains("longer", StringComparison.OrdinalIgnoreCase)));
-        Assert.Contains(card.Rows, l => l.Row.Name == "Getting longer");
+        var last = Enumerable.Range(1, 30)
+            .Select(i => Days(23, 0, new DateOnly(2026, 10, 1).AddDays(i), 78.2, 15.6))
+            .Last(d => d.On(d.Today).Sun.Sunset is { } set && set < d.Now);
+        var card = SunCards.Daylight(last, ["Daylight"]);
+        Assert.Null(card.Note);
+        Assert.Empty(card.Context);
+        Assert.Contains("shorter than yesterday", card.Says!.Ways[0], StringComparison.Ordinal);
     }
 
     [Fact]
-    public void S22442_the_length_grows_or_shrinks_and_a_polar_day_is_whole()
+    public void S22442_a_polar_day_is_whole_and_a_polar_night_has_no_length()
     {
-        string? Change(DateOnly date)
-        {
-            var card = SunCards.Daylight(Days(12, 0, date), ["Daylight"]);
-            Assert.Equal(date.Month is 9 ? "Getting shorter" : "Getting longer", card.Rows[1].Row.Name);
-            return Say(card.Tile);
-        }
-
-        Assert.Contains("longer than yesterday", Change(new DateOnly(2026, 3, 10)), StringComparison.Ordinal);
-        Assert.Contains("shorter than yesterday", Change(new DateOnly(2026, 9, 10)), StringComparison.Ordinal);
-        Assert.Contains("longer in two weeks", Change(Day), StringComparison.Ordinal);
-
-        var light = SunCards.Daylight(Days(12, 0, new DateOnly(2026, 6, 21), 78.2, 15.6), ["Daylight"], year: true);
-        Assert.Equal("24h", light.Figures[0].Text);
+        var light = SunCards.Daylight(Days(12, 0, new DateOnly(2026, 6, 21), 78.2, 15.6), ["Daylight"]);
+        Assert.Equal("24h", Assert.Single(light.Figures).Text);
         Assert.Equal("light all day", light.Note!.Ways[0]);
         Assert.Equal("dark all day", Say(SunCards.Daylight(Days(12, 0, new DateOnly(2026, 12, 21), 78.2, 15.6), ["Daylight"]).Off));
-    }
-
-    [Fact]
-    public void S22442_the_year_is_drawn_only_where_there_is_room_and_marks_the_turn_to_come()
-    {
-        Assert.Null(SunCards.Daylight(Days(12), ["Daylight"]).Graph);
-        var winter = Assert.IsType<FactCourse>(SunCards.Daylight(Days(12), ["Daylight"], year: true).Graph);
-        Assert.False(Assert.Single(winter.Peaks).Under);
-        var summer = Assert.IsType<FactCourse>(SunCards.Daylight(Days(12, 0, new DateOnly(2026, 7, 10)), ["Daylight"], year: true).Graph);
-        Assert.True(Assert.Single(summer.Peaks).Under);
-        Assert.Equal(4, winter.Hours.Count);
-    }
-
-    [Fact]
-    public void S22442_light_all_day_is_said_once_not_again_of_the_months_it_lasts()
-    {
-        var card = SunCards.Daylight(Days(12, 0, new DateOnly(2026, 6, 21), 78.2, 15.6), ["Daylight"]);
-
-        Assert.Equal("24h", Assert.Single(card.Figures).Text);
-        Assert.Equal(["In three months"], Names(card));
     }
 
     [Fact]
@@ -204,7 +151,7 @@ public sealed class SunCardsTests
                     MeterWalk.Sweep(Card(moment, days));
                 }
 
-                MeterWalk.Sweep(SunCards.Daylight(days, ["Daylight"], year: true));
+                MeterWalk.Sweep(SunCards.Daylight(days, ["Daylight"]));
             }
         }
     }
@@ -220,7 +167,7 @@ public sealed class SunCardsTests
                 var days = Days(hour, 42);
                 Assert.All(Enum.GetValues<SunMoment>(), m => Assert.DoesNotContain("M", Card(m, days).Figures[0].Text, StringComparison.Ordinal));
                 Assert.All(Enum.GetValues<SunMoment>(), m => MeterWalk.Sweep(Card(m, days)));
-                MeterWalk.Sweep(SunCards.Daylight(days, ["Tageslicht"], year: true), least: 49);
+                MeterWalk.Sweep(SunCards.Daylight(days, ["Tageslicht"]), least: 49);
             }
         }
         finally

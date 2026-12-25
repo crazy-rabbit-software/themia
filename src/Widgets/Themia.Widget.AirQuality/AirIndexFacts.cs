@@ -27,7 +27,7 @@ public static class AirIndexFacts
             ShortTitles = [.. titles.Skip(1)],
             Role = stale is null ? ColourRole.TextPrimary : ColourRole.TextTertiary,
             Detail = new MeterWord(Word(band), Held: Enum.GetValues<AirBand>().Select(Word).MaxBy(static w => w.Length)),
-            Picture = FactMeter.Point(FactSegments.Air(locale, scale, index), gauge),
+            Picture = FactMeter.Point(FactSegments.Air(scale, index), (int)band, gauge),
             Stale = stale is { } at ? AnswerSay.From(locale, at) : null,
             StaleShort = stale is { } then ? LocaleFormat.Time(locale, then) : string.Empty,
             Tooltip = $"{titles[0]}: {FactLevels.AirWords(locale, scale)[(int)band]}, {figure}\n{(scale == AirQualityScale.Us ? AirQualityStr.Online_Air_Index_Us : AirQualityStr.Online_Air_Index_Eu).Text(locale)}",

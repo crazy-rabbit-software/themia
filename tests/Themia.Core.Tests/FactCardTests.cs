@@ -11,7 +11,7 @@ namespace Themia.Core.Tests;
 /// <summary>[S-21960]..[S-21978] What a one-fact card's record says, how large it is by itself and what it may ask for.</summary>
 public sealed class FactCardTests
 {
-    private static FactCard Air() => new(FactClass.Live, ["Air quality"], [FactFigure.Of("Fair 25"), FactFigure.Of("25")])
+    private static FactCard Air() => new(["Air quality"], [FactFigure.Of("Fair 25"), FactFigure.Of("25")])
     {
         Level = new FactLevel("Fair"),
         Context = ["PM2.5 the most", "up to 31 at 3 PM"],
@@ -26,10 +26,10 @@ public sealed class FactCardTests
         Assert.Equal((160, 130), FactSizes.Gauge);
     }
 
-    /// <summary>[S-21971] One line and the fact's own graph, and nothing that no card says.</summary>
+    /// <summary>[S-21971] One line and the fact's own graph.</summary>
     [Fact]
     public void S21971_a_card_asks_for_its_line_and_its_own_graph_alone()
-        => Assert.Equal((true, false, true, false, false), (FactReach.Card.Context, FactReach.Card.Causes, FactReach.Card.Graph, FactReach.Card.Other, FactReach.Card.Wide));
+        => Assert.Equal((true, true), (FactReach.Card.Context, FactReach.Card.Graph));
 
     [Fact]
     public void S21976_a_level_holds_every_word_its_reading_can_get()
@@ -43,12 +43,12 @@ public sealed class FactCardTests
     [Fact]
     public void S21978_a_figure_that_warns_has_a_ground()
     {
-        ColourRole? Plate(ColourRole? role) => (Air() with { Level = new FactLevel("Word", role) }).Plate;
+        ColourRole? Plate(ColourRole? role) => FactMeter.Of(Air() with { Level = new FactLevel("Word", role) }).Plate;
         Assert.Equal(ColourRole.CriticalGround, Plate(ColourRole.Critical));
         Assert.Equal(ColourRole.CautionGround, Plate(ColourRole.Caution));
         Assert.Null(Plate(null));
-        Assert.Null((Air() with { Level = null }).Plate);
-        Assert.Null(FactCard.Unread(FactClass.Live, ["CPU temperature"], ["CPU"], new FactWords("Not reported")).Plate);
+        Assert.Null(FactMeter.Of(Air() with { Level = null }).Plate);
+        Assert.Null(FactMeter.Of(FactCard.Unread(["CPU temperature"], ["CPU"], new FactWords("Not reported"))).Plate);
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public sealed class FactCardTests
     [Fact]
     public void S21969_without_a_reading_the_card_says_why()
     {
-        var said = MeterWalk.Told(FactMeter.Of(FactCard.Unread(FactClass.Live, ["Wind"], [], "No connection")), 300, 60, hidden: true);
+        var said = MeterWalk.Told(FactMeter.Of(FactCard.Unread(["Wind"], [], "No connection")), 300, 60, hidden: true);
         Assert.Contains("--", said);
         Assert.Contains("No connection", said);
     }
@@ -88,24 +88,28 @@ public sealed class FactCardTests
         Assert.Equal(LocaleFormat.Time(time), FactFigure.Of(time).Text);
         Assert.Equal(Formatting.Percent(0.42), FactFigure.Percent(0.42).Text);
         Assert.Contains(Formatting.Duration(length), FactSay.In(length).Ways[0], StringComparison.Ordinal);
-        Assert.Contains(LocaleFormat.Time(time), FactSay.Since(time).Ways[0], StringComparison.Ordinal);
         Assert.Contains(LocaleFormat.Time(time), FactSay.Until(time).Ways[0], StringComparison.Ordinal);
     }
 
     [Fact]
-    public void S21967_a_service_s_hours_start_an_hour_before_now_and_name_their_hours_or_from_two_days_on_their_days()
+    public void S21967_a_service_s_hours_start_an_hour_before_now()
     {
         var first = new DateTimeOffset(2026, 12, 23, 9, 0, 0, TimeSpan.Zero);
         List<(DateTimeOffset At, double? Value)> hours = [.. Enumerable.Range(0, 100).Select(i => (first.AddHours(i), (double?)i))];
-        var (values, words) = FactHours.Of(Locale.En, hours, h => h.At, h => h.Value, first.AddHours(1.5), 24);
+        var values = FactHours.Of(hours, h => h.At, h => h.Value, first.AddHours(1.5), 24);
         Assert.Equal((26, 0, 1, 25), (values.Count, values[0], values[1], values[^1]));
-        Assert.Equal((2, 11), (words[0].At, words[0].Hour));
-        Assert.Equal("Thu", words.Single(w => w.Hour == 0).Label);
+        Assert.Empty(FactHours.Of(hours, h => h.At, h => h.Value, first.AddHours(-1), 24));
+    }
 
-        var (_, days) = FactHours.Of(Locale.En, hours, h => h.At, h => h.Value, first.AddHours(1.5), 96);
-        Assert.Equal(["Thu", "Fri", "Sat", "Sun"], days.Select(d => d.Label));
-        Assert.All(days, d => Assert.Null(d.Hour));
-        Assert.Empty(FactHours.Of(Locale.En, hours, h => h.At, h => h.Value, first.AddHours(-1), 24).Values);
+    /// <summary>[S-21967] Nothing read yet is no graph.</summary>
+    [Fact]
+    public void S21967_a_series_with_nothing_read_is_no_graph()
+    {
+        Assert.Null(FactHistory.Of(null, 1));
+        Assert.Null(FactHistory.Of(MeterSpan.Empty, 1));
+        var track = new MeterSpanTrack(MeterTiming.MaxSpanSeconds, 1);
+        track.Take([0.3, 0.74], 2);
+        Assert.Equal(1, FactHistory.Of(track.Read(), 1)!.Plot.Top);
     }
 
     [Fact]

@@ -41,8 +41,6 @@ public sealed class BatteryMetricTests
 
     private static string Said(IEnumerable<FactWords> words) => string.Join(" · ", words.Select(w => w.Ways[0]));
 
-    private static string Rows(FactCard card) => string.Join(" · ", card.Rows.Select(r => $"{r.Row.Name} {string.Concat(r.Row.Values.Select(v => v.Text))}"));
-
     private static string Time(int hour, int minute) => LocaleFormat.Time(Locale.En, new TimeOnly(hour, minute));
 
     [Fact]
@@ -105,26 +103,19 @@ public sealed class BatteryMetricTests
     {
         var card = Card("time", Draining, Pack, Hour());
 
-        Assert.Equal(("Battery time left", "3h 41m", "3:41h"), (card.Names[0], card.Figures[0].Text, Assert.Single(card.ShortFigures).Text));
+        Assert.Equal(("Battery time left", "3h 41m", "3:41h"), (card.Names[0], card.Figures[0].Text, card.ShortFigure));
         Assert.Equal($"until {Time(14, 23)}", card.Note!.Ways[0]);
         Assert.Equal("78% charged · drawing 14.1 W", Said(card.Context));
-        Assert.Equal("Power drawn now 14.1 W · Energy left 51.9 Wh · Health 95%", Rows(card));
         Assert.Null(card.Level);
 
         var graph = Assert.IsType<FactHistory>(card.Graph);
         Assert.Equal(1, graph.Plot.Top);
-
-        // Before the hour is read its graph keeps its place; without a charge there is none to wait for.
-        Assert.Equal(FactAwaits.Graph, Card("time", Draining, Pack).Awaits);
-        Assert.Equal(FactAwaits.None, Card("status", Draining with { Percent = null }, Pack).Awaits);
     }
 
     [Fact]
-    public void S22283_the_graph_says_its_end_only_where_no_line_does()
+    public void S22283_its_end_is_said_once()
     {
         var taking = Pack with { RemainingCapacity = 26_600, Rate = 39_900 };
-        Assert.Equal($"Empty at {Time(14, 23)}", Assert.IsType<FactHistory>(Card("status", Draining, Pack, Hour()).Graph).Peak!.Ways[0]);
-        Assert.Equal($"Full at {Time(11, 42)}", Assert.IsType<FactHistory>(Card("status", Charging, taking, Hour()).Graph).Peak!.Ways[0]);
         foreach (var (key, power) in new[] { ("time", Draining), ("time", Charging), ("rate", Draining), ("rate", Charging) })
         {
             var card = Card(key, power, power.Charging ? taking : Pack, Hour());
@@ -140,7 +131,7 @@ public sealed class BatteryMetricTests
         var card = Card("time", Charging, Pack with { RemainingCapacity = 26_600, Rate = 39_900 }, Hour());
 
         // The short figure of whole hours is never longer than the figure ("1:00h").
-        Assert.Equal(("Battery full in", "1h", "1h"), (card.Names[0], card.Figures[0].Text, Assert.Single(card.ShortFigures).Text));
+        Assert.Equal(("Battery full in", "1h", "1h"), (card.Names[0], card.Figures[0].Text, card.ShortFigure));
         Assert.Equal($"at {Time(11, 42)}", card.Note!.Ways[0]);
         Assert.Equal("40% charged · taking 39.9 W", Said(card.Context));
         Assert.IsType<FactHistory>(card.Graph);
@@ -152,7 +143,7 @@ public sealed class BatteryMetricTests
     {
         var full = Card("time", new BatteryPower(true, 100, true, false, null), Pack with { Rate = 0 }, Hour());
         Assert.Equal(("Battery", "Plugged in 100%", null), (full.Names[0], full.Figures[0].Text, full.Note));
-        Assert.Equal("Charge, last hour", full.Graph is FactHistory hour ? hour.Label : null);
+        Assert.IsType<FactHistory>(full.Graph);
 
         var held = Card("time", new BatteryPower(true, 80, true, false, null), Pack with { Rate = 0 });
         Assert.Equal("not charging", held.Note!.Ways[0]);
@@ -171,7 +162,7 @@ public sealed class BatteryMetricTests
     public void S22285_the_state_is_a_word_the_charge_on_a_small_card()
     {
         var card = Card("status", Draining, Pack);
-        Assert.Equal(("On battery 78%", "3h 41m left", "78%"), (card.Figures[0].Text, card.Note!.Ways[0], card.ShortFigures[0].Text));
+        Assert.Equal(("On battery 78%", "3h 41m left", "78%"), (card.Figures[0].Text, card.Note!.Ways[0], card.ShortFigure));
         Assert.Equal("Charging 40%", Card("status", Charging, null).Figures[0].Text);
         Assert.Equal("Plugged in 100%", Card("status", new BatteryPower(true, 100, true, false, null), Pack).Figures[0].Text);
     }
@@ -198,12 +189,10 @@ public sealed class BatteryMetricTests
     }
 
     [Fact]
-    public void S22284_the_temperature_has_its_word_and_its_scale()
+    public void S22284_the_temperature_has_its_word()
     {
         var card = Card("temperature", Draining, Pack);
         Assert.Equal(card.Level!.Word, card.Note!.Ways[0]);
-        var scale = Assert.IsType<FactScale>(card.Picture);
-        Assert.Equal((10.0, 65.0, 33.5, 45.0, 55.0), (scale.Low, scale.High, scale.At, scale.First.At, scale.Second.At));
         Assert.Equal(ColourRole.Critical, Card("temperature", Draining, Pack with { TemperatureCelsius = 57 }).Level!.Colour);
     }
 
@@ -212,20 +201,17 @@ public sealed class BatteryMetricTests
     {
         var health = Card("health", Draining, Pack);
         Assert.Equal(("95%", "66.5 of 70.0 Wh · 142 cycles"), (health.Figures[0].Text, Said(health.Context)));
-        Assert.Equal(0.95, Assert.IsType<FactRail>(health.Picture).To, 6);
+        Assert.Equal(0.95, health.Share!.Value, 6);
 
         var capacity = Card("fullCapacity", Draining, Pack);
         Assert.Equal(["66.5 of 70.0 Wh", "66.5 Wh"], capacity.Figures.Select(f => f.Text));
-        Assert.Equal(("95% of new", "3.5 Wh lost"), (Assert.IsType<FactRail>(capacity.Picture).Left!.Ways[0], ((FactRail)capacity.Picture!).Right!.Ways[0]));
-
-        // Over its design it has lost nothing.
-        Assert.Null(((FactRail)Card("fullCapacity", Draining, Pack with { FullCapacity = 71_000 }).Picture!).Right);
+        Assert.Equal("95% of new · 142 cycles", Said(capacity.Context));
     }
 
     [Fact]
     public void S22288_what_nobody_waits_to_see_change_says_its_partners()
     {
-        Assert.Equal(("holds 66.5 of 70.0 Wh", "Health 95% · Battery temperature 34 °C"), (Said(Card("cycles", Draining, Pack).Context), Rows(Card("cycles", Draining, Pack))));
+        Assert.Equal("holds 66.5 of 70.0 Wh", Said(Card("cycles", Draining, Pack).Context));
         Assert.Equal("now holds 66.5 Wh · health 95%", Said(Card("designCapacity", Draining, Pack).Context));
         Assert.Equal(("15.62 V", "at 78% charge · drawing 14.1 W"), (Card("voltage", Draining, Pack).Figures[0].Text, Said(Card("voltage", Draining, Pack).Context)));
         Assert.Equal(("Li-ion", "made by SMP · 70.0 Wh new"), (Card("chemistry", Draining, Pack).Figures[0].Text, Said(Card("chemistry", Draining, Pack).Context)));

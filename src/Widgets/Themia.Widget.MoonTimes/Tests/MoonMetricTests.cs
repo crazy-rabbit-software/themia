@@ -29,28 +29,11 @@ public sealed class MoonMetricTests
         Assert.StartsWith("in ", card.Note!.Ways[0], StringComparison.Ordinal);
         Assert.StartsWith("up until ", Say(card.Context), StringComparison.Ordinal);
         Assert.EndsWith("99% lit", Say(card.Context), StringComparison.Ordinal);
-        Assert.Equal(["Up for", "Full moon", "New moon"], card.Rows.Select(r => r.Row.Name));
 
         var track = Assert.IsType<FactTrack>(card.Picture);
         Assert.Equal(0, track.Now);
         var up = Assert.Single(track.Stretches);
-        Assert.Equal(track.Own!.Value.At, up.From);
-        Assert.True(up.To > up.From && up.To <= 1);
-    }
-
-    [Fact]
-    public void S22450_the_least_box_says_the_hours_to_go_cut_and_never_a_day()
-    {
-        for (var hour = 0; hour < 24; hour++)
-        {
-            foreach (var kind in new[] { MoonTimeKind.Rise, MoonTimeKind.Set })
-            {
-                if (Card(kind, At(12, 23, hour, 30)) is { Dot: { } dot, Note: not null })
-                {
-                    Assert.Matches("^[0-9]+[h′]$", dot.Text);
-                }
-            }
-        }
+        Assert.True(up.From > 0 && up.To > up.From && up.To <= 1);
     }
 
     [Fact]
@@ -60,7 +43,8 @@ public sealed class MoonMetricTests
 
         Assert.Contains("up since ", Say(card.Context), StringComparison.Ordinal);
         Assert.Equal(0, Assert.IsType<FactTrack>(card.Picture).Stretches[0].From);
-        Assert.All(new[] { card.Line!, card.Tile!, card.Context }, said => Assert.StartsWith("tomorrow, ", Say(said), StringComparison.Ordinal));
+        Assert.Equal("tomorrow", card.Says!.Ways[0]);
+        Assert.StartsWith("tomorrow, ", Say(card.Context), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -90,39 +74,25 @@ public sealed class MoonMetricTests
     }
 
     [Fact]
-    public void S22451_on_its_day_the_least_box_says_no_days_and_a_narrow_card_until_when_it_is_up()
+    public void S22451_a_phase_s_short_figure_is_the_days_to_go_and_its_day_has_none()
     {
-        var card = Card(MoonTimeKind.NextFull, At(12, 24, 12));
-
-        Assert.Equal("Today", Assert.Single(card.Figures).Text);
-        Assert.Equal("0d", card.Dot!.Text);
-        Assert.All(card.Tile!, w => Assert.True(w.Ways[0].StartsWith("up ", StringComparison.Ordinal) || w.Ways[0].StartsWith("until ", StringComparison.Ordinal), w.ToString()));
-
-        // Every other day the count has its unit: a bare "14" is no answer.
-        Assert.Equal("14d", Card(MoonTimeKind.NextFull, At(12, 10, 12)).Dot!.Text);
+        Assert.Null(Card(MoonTimeKind.NextFull, At(12, 24, 12)).ShortFigure);
+        Assert.Equal("14d", Card(MoonTimeKind.NextFull, At(12, 10, 12)).ShortFigure);
     }
 
+    /// <summary>[S-22451] The ring fills to the card's own phase and is whole on its day.</summary>
     [Fact]
-    public void S22451_each_phase_card_has_a_row_of_the_other_one()
+    public void S22451_the_cycle_fills_from_one_phase_to_the_next()
     {
-        Assert.Contains(Card(MoonTimeKind.NextNew, Eve).Rows, r => r.Row.Name == "Full moon" && r.Row.Values[0].Text == "Tomorrow, Dec 24");
-        Assert.Contains(Card(MoonTimeKind.NextFull, Eve).Rows, r => r.Row.Name == "New moon" && r.Row.Values[0].Text == "Thu, Jan 7, in 15 days");
-    }
-
-    [Fact]
-    public void S22451_the_cycle_is_five_phases_with_the_own_one_named_and_the_others_by_date()
-    {
-        foreach (var kind in new[] { MoonTimeKind.NextFull, MoonTimeKind.NextNew })
+        double Over(int day) => Assert.IsType<FactCycle>(Card(MoonTimeKind.NextFull, At(12, day, 12)).Picture).Over;
+        for (var day = 1; day < 23; day++)
         {
-            for (var day = 1; day <= 30; day++)
-            {
-                var cycle = Assert.IsType<FactCycle>(Card(kind, At(11, day, 12)).Picture);
-                Assert.Equal(5, cycle.Phases.Count);
-                Assert.Equal(kind == MoonTimeKind.NextFull ? "Full" : "New", Assert.Single(cycle.Phases, p => p.Own).Label);
-                Assert.Equal(cycle.Phases.OrderBy(p => p.At), cycle.Phases);
-                Assert.All(cycle.Phases, p => Assert.InRange(p.At, 0, 1));
-            }
+            Assert.InRange(Over(day), 0, 1);
+            Assert.True(Over(day) < Over(day + 1), $"December {day}");
         }
+
+        Assert.Equal(1, Over(24));
+        Assert.InRange(Over(26), 0, 0.2);
     }
 
     [Fact]
@@ -177,7 +147,6 @@ public sealed class MoonMetricTests
         // As many days before each: a narrow date and a wide one. What differs by the moon itself (tonight's rise, the cycle) is left out.
         var (one, other) = (Card(kind, At(month, day, 12)), Card(kind, At(otherMonth, otherDay, 12)));
         Assert.All(one.Figures.Concat(other.Figures), f => Assert.NotEmpty(f.Held));
-        Assert.Equal(one.Rows.Count, other.Rows.Count);
         MeterWalk.Same(one with { Picture = null }, other with { Picture = null }, Plain, least: 69);
     }
 
@@ -190,8 +159,7 @@ public sealed class MoonMetricTests
             {
                 var card = Card(kind, At(12, day, 12));
                 Assert.All(card.Figures, f => Assert.NotEmpty(f.Held));
-                Assert.All(card.Context.Concat(card.Line!).Concat(card.Stack!).Where(w => w.Ways[0].Any(char.IsDigit)), w => Assert.NotEmpty(w.Held));
-                Assert.All(card.Rows, r => Assert.NotNull(r.Held));
+                Assert.All(card.Context.Append(card.Says!).Where(w => w.Ways[0].Any(char.IsDigit)), w => Assert.NotEmpty(w.Held));
             }
         }
     }

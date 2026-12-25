@@ -27,7 +27,6 @@ public sealed class FactBytesTests
         Assert.Equal([true, false], figures.Select(f => f.Limited));
         Assert.All(figures, f => Assert.Equal(f.Text.Split(' ')[0], f.Parts[0].Number));
         Assert.Equal(limit, FactBytes.Limit(Locale.En, whole * Gb).Ways.Single());
-        Assert.Equal(of, FactBytes.Line(Locale.En, "Memory", part * Gb, whole * Gb).Row.Values.Single().Text);
     }
 
     [Theory]
@@ -40,7 +39,6 @@ public sealed class FactBytesTests
         var figures = FactBytes.Figures(Locale.En, part * Gb, whole * Gb);
         Assert.Equal([of, alone], figures.Select(f => f.Text));
         Assert.All(figures, f => Assert.Equal(f.Text.Split(' ')[0], f.Parts[0].Number));
-        Assert.Equal(of, FactBytes.Line(Locale.En, "Memory", part * Gb, whole * Gb).Row.Values.Single().Text);
     }
 
     [Theory]

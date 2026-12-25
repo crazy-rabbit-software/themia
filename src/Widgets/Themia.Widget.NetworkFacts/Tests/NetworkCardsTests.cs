@@ -1,3 +1,4 @@
+using Themia.App.Services.SystemData;
 using Themia.Core.Localization;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
@@ -40,8 +41,6 @@ public sealed class NetworkCardsTests
 
     private static FactCard Card(string key, NetworkRead read, Locale locale = Locale.En) => NetworkCards.Of(locale, key, read);
 
-    private static IReadOnlyList<string> Rows(FactCard card) => [.. card.Rows.Select(r => $"{r.Row.Name}: {r.Row.Values[0].Text}")];
-
     [Fact]
     public void S22320_before_the_first_read_it_reads_and_a_chosen_adapter_gone_says_so()
     {
@@ -55,13 +54,11 @@ public sealed class NetworkCardsTests
         var all = Card("received", Read(span: Hour(3600, Mb)));
         Assert.Equal(("7.0 GB", "3.5 GB in 1h"), (all.Figures[0].Text, all.Note!.Ways[^1]));
         Assert.Equal("since Themia started", Assert.Single(all.Context).Ways[0]);
-        Assert.Equal(["In the last hour: 3.5 GB", "Download now: 3.3 MB/s", "Sent: 638 MB"], Rows(all));
         var graph = Assert.IsType<FactHistory>(all.Graph);
-        Assert.Equal(("Download, last hour", "Peak 1.0 MB/s"), (graph.Label, graph.Peak!.Ways[0]));
+        Assert.Equal((3600, Sources.NetworkChartFloor), (graph.Plot.Span.Seconds, graph.Plot.Floor));
 
         var one = Card("sent", Read(adapter: "w", span: Hour(3600, 1024)));
         Assert.Equal(("500 MB", "Wi-Fi"), (one.Figures[0].Text, one.Context[1].Ways[0]));
-        Assert.Equal("Upload, last hour", Assert.IsType<FactHistory>(one.Graph).Label);
     }
 
     [Fact]
@@ -72,11 +69,7 @@ public sealed class NetworkCardsTests
         // All of it was moved in that time: how fast it moves now stands there, not the same amount again.
         var fresh = Card("received", Read(Sample() with { SessionDown = 720 * Mb }, span: Hour(720, Mb)));
         Assert.Equal("3.3 MB/s now", fresh.Note!.Ways[0]);
-        Assert.DoesNotContain(Rows(fresh), r => r.Contains("720", StringComparison.Ordinal));
         Assert.Null(Card("received", Read()).Graph);
-
-        // A flat line has no peak to name.
-        Assert.Null(Assert.IsType<FactHistory>(Card("received", Read(span: Hour(3600, 0))).Graph).Peak);
         var offline = Card("received", Read(new ThroughputSample(0, 0, [], 7 * Gb, 638 * Mb)));
         Assert.Equal(("7.0 GB", "No connection"), (offline.Figures[0].Text, offline.Note!.Ways[0]));
     }
@@ -84,20 +77,17 @@ public sealed class NetworkCardsTests
     [Theory]
     [InlineData("received")]
     [InlineData("sent")]
-    public void S22321_a_small_card_says_since_when_before_anything_else_and_offline_that_it_is(string key)
+    public void S22321_offline_it_says_that_it_is(string key)
     {
-        var card = Card(key, Read(span: Hour(3600, Mb)));
         var offline = Card(key, Read(new ThroughputSample(0, 0, [], 7 * Gb, 638 * Mb), span: Hour(3600, 0)));
-        Assert.StartsWith("since", card.Tile![0].Ways[0], StringComparison.Ordinal);
         Assert.Equal("No connection", offline.Note!.Ways[0]);
     }
 
     [Fact]
-    public void S22322_a_link_says_how_much_of_it_is_in_use_and_names_its_adapter_with_that_adapter_s_rates()
+    public void S22322_a_link_says_how_much_of_it_is_in_use_and_names_its_adapter()
     {
         var card = Card("linkSpeed", Read());
         Assert.Equal(("1.2 Gbps", "2% in use", "Wi-Fi"), (card.Figures[0].Text, card.Note!.Ways[0], card.Context[0].Ways[0]));
-        Assert.Equal(["Download now: 3.0 MB/s", "Upload now: 300 KB/s", "Local address: 192.168.1.42"], Rows(card));
 
         Assert.Equal("idle", Card("linkSpeed", Read(Sample(down: 100, up: 0))).Note!.Ways[0]);
         Assert.Equal(["Wi-Fi reports no speed", "no speed"], Card("linkSpeed", Read(Sample(link: 0))).Off!.Single().Ways);
@@ -105,12 +95,11 @@ public sealed class NetworkCardsTests
     }
 
     [Fact]
-    public void S22323_a_local_address_has_its_adapter_its_link_and_the_other_adapters_addresses()
+    public void S22323_a_local_address_has_its_adapter_and_its_link()
     {
         var card = Card("localAddress", Read());
         Assert.Equal("192.168.1.42", card.Figures[0].Text);
         Assert.Equal((string[])["link 1.2 Gbps", "1.2 Gbps"], card.Note!.Ways);
-        Assert.Equal(["Work VPN: 10.8.0.12", "vEthernet (WSL): 172.27.240.1"], Rows(card));
         Assert.Equal(["Wi-Fi has no address", "no address"], Card("localAddress", Read() with { Addresses = new Dictionary<string, string>() }).Off!.Single().Ways);
     }
 
@@ -120,19 +109,9 @@ public sealed class NetworkCardsTests
         var card = Card("publicAddress", Read());
         Assert.Equal(("203.0.113.24", "Wi-Fi"), (card.Figures[0].Text, card.Note!.Ways[0]));
         Assert.Equal("Work VPN is on", Assert.Single(Assert.Single(card.Context).Ways));
-        Assert.Equal(["Local address: 192.168.1.42", "Work VPN: 10.8.0.12", "vEthernet (WSL): 172.27.240.1"], Rows(card));
         Assert.Equal("Reading…", Card("publicAddress", Read(address: new(PublicAddressState.Checking))).Off!.Single().Ways[0]);
         Assert.Equal(["no answer from the address service", "no answer"], Card("publicAddress", Read(address: new(PublicAddressState.Failed))).Off!.Single().Ways);
     }
-
-    [Theory]
-    [InlineData(638 * Mb, "0.6")]
-    [InlineData(7 * Gb, "7.0")]
-    [InlineData(20 * Mb, "0.1")]
-    [InlineData(0, "0")]
-    [InlineData(45 * Gb, "45")]
-    public void S22326_the_least_card_counts_every_amount_in_gigabytes(long bytes, string dot)
-        => Assert.Equal(dot, Card("received", Read(Sample() with { SessionDown = bytes })).Dot!.Text);
 
     [Fact]
     public void S22327_every_card_holds_in_every_box_and_state()
@@ -159,7 +138,6 @@ public sealed class NetworkCardsTests
     {
         Assert.Equal(MeterWords.Amount(locale, 7 * Gb), Card("received", Read(), locale).Figures[0].Text);
         Assert.Equal(NetworkDetailRules.LinkSpeed(locale, 1_201_000_000), Card("linkSpeed", Read(), locale).Figures[0].Text);
-        Assert.Contains(MeterWords.Rate(locale, 3 * Mb), Rows(Card("linkSpeed", Read(), locale))[0], StringComparison.Ordinal);
     }
 
     [Theory]

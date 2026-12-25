@@ -3,8 +3,6 @@
   "$englishOnly": [
     "facts.highest",
     "facts.in",
-    "facts.lastHour",
-    "facts.lastTime",
     "facts.level.atBase",
     "facts.level.belowBase",
     "facts.level.boosting",
@@ -41,17 +39,12 @@
     "facts.level.wind.storm",
     "facts.level.wind.strong",
     "facts.level.worn",
-    "facts.lowest",
-    "facts.peak",
     "facts.reading",
-    "facts.since",
     "facts.span.automatic",
     "facts.until"
   ],
   "facts.highest": "Highest {value}",
   "facts.in": "in {duration}",
-  "facts.lastHour": "{what}, last hour",
-  "facts.lastTime": "{what}, last {duration}",
   "facts.level.atBase": "At base",
   "facts.level.belowBase": "Below base",
   "facts.level.boosting": "Boosting",
@@ -110,10 +103,7 @@
   "facts.level.wind.storm": "Storm",
   "facts.level.wind.strong": "Strong",
   "facts.level.worn": "Worn",
-  "facts.lowest": "Lowest {value}",
-  "facts.peak": "Peak {value}",
   "facts.reading": "Reading…",
-  "facts.since": "since {time}",
   "facts.span.automatic": "Automatic",
   "facts.until": "until {time}"
 }

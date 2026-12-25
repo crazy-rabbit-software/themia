@@ -4,28 +4,26 @@ using Themia.Core.Time;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Facts;
-using FactRow = Themia.Sdk.Cards.FactRow;
-using FactValue = Themia.Sdk.Cards.FactValue;
+using Themia.Sdk.Readings;
 
 namespace Themia.Widget.DriveFacts;
 
 /// <summary>
-/// [S-22300]..[S-22307] What each drive fact says: its drive, and the PC's others where they answer the next question, as its kind's record
+/// [S-22300]..[S-22307] What each drive fact says, as its kind's record
 /// (<see cref="FactCard"/>). Where it stands is the card's. A fact Windows does not give is left out. Pure.
 /// </summary>
 internal static class DriveFactRules
 {
     /// <summary>The record before the first walk has come back: the drive by its letter alone.</summary>
     public static FactCard Waiting(Locale locale, MetricKind kind, string letter)
-        => new Says(locale, kind, new DriveEntry(letter + "\\", VolumeKind.Unknown, DriveState.Pending), []).Off(Strings.Get(locale, Str.Facts_Reading));
+        => new Says(locale, kind, new DriveEntry(letter + "\\", VolumeKind.Unknown, DriveState.Pending)).Off(Strings.Get(locale, Str.Facts_Reading));
 
-    /// <summary><paramref name="kind"/>'s record of <paramref name="drive"/>, <paramref name="all"/> the drives of the walk.</summary>
-    public static FactCard Of(Locale locale, MetricKind kind, DriveEntry drive, IReadOnlyList<DriveEntry> all)
+    /// <summary><paramref name="kind"/>'s record of <paramref name="drive"/>.</summary>
+    public static FactCard Of(Locale locale, MetricKind kind, DriveEntry drive)
     {
         ArgumentNullException.ThrowIfNull(kind);
         ArgumentNullException.ThrowIfNull(drive);
-        ArgumentNullException.ThrowIfNull(all);
-        var says = new Says(locale, kind, drive, all);
+        var says = new Says(locale, kind, drive);
         return kind.Key switch
         {
             "free" => says.Share(free: true),
@@ -37,7 +35,7 @@ internal static class DriveFactRules
         };
     }
 
-    private sealed class Says(Locale locale, MetricKind kind, DriveEntry drive, IReadOnlyList<DriveEntry> all)
+    private sealed class Says(Locale locale, MetricKind kind, DriveEntry drive)
     {
         private string T(DriveFactsStr id) => id.Text(locale);
 
@@ -74,12 +72,12 @@ internal static class DriveFactRules
             _ => [drive.Letter],
         };
 
-        private FactCard Of(params IReadOnlyList<FactFigure> figures) => new(kind.Class, Names, figures) { Tags = Tags };
+        private FactCard Of(params IReadOnlyList<FactFigure> figures) => new(Names, figures) { Tags = Tags };
 
         /// <summary>The record without a reading: why. A drive that is not there now names itself by its letter alone.</summary>
-        public FactCard Off(string why) => FactCard.Unread(kind.Class, Names, Tags, why);
+        public FactCard Off(string why) => FactCard.Unread(Names, Tags, why);
 
-        // ---- pieces and rows, each null where Windows does not say it -----------------------------------------
+        // ---- pieces, each null where Windows does not say it -----------------------------------------
 
         /// <summary>[S-22301] An amount of the drive said alone, in its own unit (<see cref="FactBytes"/>).</summary>
         private string Space(ulong part) => FactBytes.Amount(locale, part, drive.Total);
@@ -114,30 +112,6 @@ internal static class DriveFactRules
             return said;
         }
 
-        private static IReadOnlyList<FactLine> Rows(params ReadOnlySpan<FactLine?> rows)
-        {
-            var known = new List<FactLine>(rows.Length);
-            foreach (var row in rows)
-            {
-                if (row is not null)
-                {
-                    known.Add(row);
-                }
-            }
-
-            return known;
-        }
-
-        private FactLine? FreeRow => drive.Known ? FactLine.Of(T(DriveFactsStr.DriveFacts_Row_Free), Space(drive.Free)) with { Held = Most } : null;
-
-        private FactLine? UsedRow => drive.Known ? FactLine.Of(T(DriveFactsStr.DriveFacts_Row_Used), Space(drive.Used)) with { Held = Most } : null;
-
-        private FactLine? SizeRow => drive.Known ? FactLine.Of(T(DriveFactsStr.DriveFacts_Row_Size), Space(drive.Total)) : null;
-
-        private FactLine? FormatRow => drive.FileSystem.Length > 0 ? FactLine.Of(T(DriveFactsStr.DriveFacts_Row_FileSystem), drive.FileSystem) : null;
-
-        private FactLine? KindRow => Word is { } word ? FactLine.Of(T(DriveFactsStr.DriveFacts_Row_Kind), word, Short) : null;
-
         // ---- the kinds ----------------------------------------------------------------------------------------
 
         public FactCard Share(bool free)
@@ -150,59 +124,21 @@ internal static class DriveFactRules
             var room = free ? drive.Free : drive.Used;
             var share = free ? 1 - used : used;
             var percent = Formatting.Percent(locale, share);
-            var rest = free ? UsedSaid : FreeSaid;
 
             // Beside a whole of few units a part under one has a digit more than the whole: "0.87 of 1.8 TB".
             FactFigure Pair(double part) => FactBytes.Figures(locale, part, drive.Total)[0];
             var now = FactBytes.Figures(locale, room, drive.Total);
-            var level = FactLevels.Drive(locale, drive);
-            return Of(now[0] with { Held = [Pair(drive.Total), Pair(FactBytes.WidestAlone(drive.Total))] }, FactFigure.Read(percent) with { Held = [FactFigure.Read(All)] }) with
+            var (level, figure) = (FactLevels.Drive(locale, drive), FactFigure.Read(percent) with { Held = [FactFigure.Read(All)] });
+            return Of(now[0] with { Held = [Pair(drive.Total), Pair(FactBytes.WidestAlone(drive.Total))] }, figure) with
             {
-                Dot = FactFigure.Read(percent) is { Parts: [var only] } ? FactFigure.Of(only.Number) : null,
-
                 // One quantity leads until the box holds both: the share, with the amounts under it, then the amount of the whole.
                 Limit = new FactWords(now[0].Text) { Held = [new(Pair(drive.Total).Text), new(Pair(FactBytes.WidestAlone(drive.Total)).Text)] },
                 Level = level,
 
-                // On one line the drive's own name has the room: the rest is what the figure leaves of the whole.
-                Line = Said(level?.Said),
-                Tile = Said(level?.Said, rest),
-                SmallPicture = new FactRail(share),
-                Picture = new FactRail(share, Held(percent, All, s => T(free ? DriveFactsStr.DriveFacts_Said_Free : DriveFactsStr.DriveFacts_Said_Used, "space", s)), rest),
-                Context = Said(rest, Format),
-                ContextTall = Said(Format, Word is { } word ? (FactWords)word : null),
-                Rows = Rows(free ? UsedRow : FreeRow, FormatRow),
-                Causes = Others(free),
-            };
-        }
-
-        /// <summary>
-        /// [S-22303] The room on the PC's other disks, the fullest first: what can be made free there is the next question. Sticks and shares
-        /// come and go and are not asked.
-        /// </summary>
-        private FactCauses? Others(bool free)
-        {
-            var rows = all
-                .Where(d => d is { Kind: VolumeKind.Fixed, Known: true } && !string.Equals(d.Root, drive.Root, StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(d => d.UsedFraction)
-                .ThenBy(d => d.Root, StringComparer.OrdinalIgnoreCase)
-                .Select(d => Other(d, free))
-                .ToList();
-            return rows.Count > 0 ? new FactCauses(T(free ? DriveFactsStr.DriveFacts_Others_Free : DriveFactsStr.DriveFacts_Others_Used), rows) : null;
-        }
-
-        private FactLine Other(DriveEntry other, bool free)
-        {
-            var room = free ? other.Free : other.Used;
-            var used = other.UsedFraction ?? 0;
-            return new FactLine(new FactRow(DriveRules.Title(locale, other), FactValue.Figure(FactBytes.Of(locale, room, other.Total)))
-            {
-                Shorter = [other.Letter],
-                Share = free ? 1 - used : used,
-                BarRole = DriveRules.Role(other),
-            })
-            {
-                Held = HeldTime.Widest([FactBytes.Of(locale, other.Total, other.Total), FactBytes.Of(locale, FactBytes.WidestAlone(other.Total), other.Total)]),
+                // The amount of the whole says the rest of it too: no line repeats that.
+                Says = level?.Said is null && !FactMeter.Leads(figure) ? new FactWords() : null,
+                Share = share,
+                Context = Said(free ? UsedSaid : FreeSaid, Format),
             };
         }
 
@@ -211,40 +147,22 @@ internal static class DriveFactRules
             : Of(FactFigure.Read(Space(drive.Total))) with
             {
                 Context = Said(FreeSaid, Label, Format),
-                Rows = Rows(FreeRow, UsedRow, FormatRow),
             };
 
         public FactCard FileSystem() => drive.FileSystem.Length == 0
             ? Off(drive.State == DriveState.Ready ? T(DriveFactsStr.DriveFacts_Off_NotReported) : DriveRules.SpaceLine(locale, drive))
             : Of(FactFigure.Of(drive.FileSystem)) with
             {
-                Kind = FigureKind.Text,
-                Glyph = DriveRules.Glyph(drive),
                 Context = Said(Label, Word is { } word ? (FactWords)word : null),
-                Rows = Rows(KindRow, SizeRow, FreeRow),
             };
 
         public FactCard Type() => Word is not { } word
             ? Off(DriveRules.SpaceLine(locale, drive))
-            : Of([FactFigure.Of(word), .. Short.Select(s => FactFigure.Of(s))]) with
+            : Of(FactFigure.Of(word)) with
             {
-                Kind = FigureKind.Text,
-                Glyph = DriveRules.Glyph(drive),
-
                 // An empty reader is still a disc drive; why it has no size is the next thing to say. A share that is not there says so itself.
                 Note = drive.State is DriveState.NoMedia or DriveState.Pending ? new FactWords(DriveRules.SpaceLine(locale, drive)) : null,
                 Context = Said(Label, Format),
-                Rows = Rows(FormatRow, SizeRow, FreeRow),
             };
-
-        /// <summary>The kind in one short word, the longest first.</summary>
-        private IReadOnlyList<string> Short => drive.Kind switch
-        {
-            VolumeKind.Removable => [T(DriveFactsStr.DriveFacts_Short_Usb)],
-            VolumeKind.Optical => [T(DriveFactsStr.DriveFacts_Short_Cd)],
-            VolumeKind.Network => [T(DriveFactsStr.DriveFacts_Short_Network), T(DriveFactsStr.DriveFacts_Short_Net)],
-            VolumeKind.RamDisk => [T(DriveFactsStr.DriveFacts_Short_Ram)],
-            _ => [T(DriveFactsStr.DriveFacts_Short_Local)],
-        };
     }
 }

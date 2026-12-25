@@ -5,7 +5,6 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Facts;
 using Themia.Sdk.Readings;
-using Themia.Sdk.WinUI.Facts;
 
 namespace Themia.Widget.MemoryFacts;
 
@@ -47,11 +46,8 @@ internal sealed partial class MemoryMetricPart
 
     private static PerformanceSnapshot Figures(Func<PerformanceFigures, PerformanceFigures> change) => Sample with { Figures = change(Sample.Figures!.Value) };
 
-    private static readonly IReadOnlyList<FactProgram> Programs =
-        [.. new[] { ("Blender", 6200L), ("Photos", 1400L), ("Notepad", 210L), ("Calculator", 64L) }.Select(p => new FactProgram(p.Item1, null, null, new ProcessSample(p.Item1, 0, p.Item2 << 20)))];
-
     private FactCard Read(PerformanceSnapshot read)
-        => MemoryCards.Of(Strings.Current, key, read, read.Figures is { } f ? Hour(3600, (double)f.PhysicalAvailable / f.PhysicalTotal) : null, Users(Programs));
+        => MemoryCards.Of(Strings.Current, key, read, read.Figures is { } f ? Hour(3600, (double)f.PhysicalAvailable / f.PhysicalTotal) : null);
 
     /// <summary>The available share after <paramref name="seconds"/>: slow waves that end at <paramref name="now"/>.</summary>
     private static MeterSpan Hour(int seconds, double now)

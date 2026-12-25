@@ -27,8 +27,6 @@ public sealed class PingCardsTests
 
     private static string Said(FactCard card) => string.Join(", ", card.Context.Select(c => c.Ways[0]));
 
-    private static IReadOnlyList<string> Rows(FactCard card) => [.. card.Rows.Select(r => $"{r.Row.Name}: {r.Row.Values[0].Text}")];
-
     [Fact]
     public void S22340_before_a_probe_is_back_it_reads_and_a_time_nobody_asked_in_is_no_lost_probe()
     {
@@ -47,14 +45,6 @@ public sealed class PingCardsTests
         Assert.Equal("Quick, last 5m, 1.1.1.1", Said(Card("average", points)));
         Assert.Equal("average 12 ms, last 5m, 1.1.1.1", Said(Card("maximum", points)));
         Assert.Equal("Steady, last 5m, 1.1.1.1", Said(Card("jitter", points)));
-
-        // Under a graph that writes the span, the context leaves it out.
-        Assert.Equal(["Quick", "1.1.1.1"], Card("average", points).ContextTall!.Select(c => c.Ways[0]));
-        Assert.Equal(["Latest: 12 ms", "Fastest to slowest: 12 to 37 ms", "Jitter: 0.8 ms"], Rows(Card("average", points)));
-        Assert.Equal(["Slowest ping: 37 ms", "Latest: 12 ms", "Jitter: 0.8 ms"], Rows(Card("minimum", points)));
-        Assert.Equal(["Fastest ping: 12 ms", "Latest: 12 ms", "Jitter: 0.8 ms"], Rows(Card("maximum", points)));
-        Assert.Equal(["Average ping: 12 ms", "Fastest to slowest: 12 to 37 ms"], Rows(Card("jitter", points)));
-        Assert.Equal(["Average ping: 12 ms", "Fastest to slowest: 12 to 37 ms", "Jitter: 0.8 ms"], Rows(Card("answered", points)));
     }
 
     [Theory]
@@ -95,42 +85,25 @@ public sealed class PingCardsTests
     }
 
     [Theory]
-    [InlineData(10, "last 50s", "50s", "Last 50s of pings")]
-    [InlineData(11, "last 55s", "55s", "Last 55s of pings")]
-    [InlineData(12, "last 1m", "1m", "Last 1m of pings")]
-    [InlineData(30, "last 2m", "2m", "Last 2m of pings")]
-    [InlineData(300, "last 25m", "25m", "Last 25m of pings")]
-    public void S22342_the_span_is_what_the_probes_cover_never_more(int probes, string said, string brief, string legend)
+    [InlineData(10, "last 50s", "50s")]
+    [InlineData(11, "last 55s", "55s")]
+    [InlineData(12, "last 1m", "1m")]
+    [InlineData(30, "last 2m", "2m")]
+    [InlineData(300, "last 25m", "25m")]
+    public void S22342_the_span_is_what_the_probes_cover_never_more(int probes, string said, string brief)
     {
         var card = Card("jitter", Steady(probes), window: 300);
         Assert.Equal([said, brief], card.Context[1].Ways);
-        Assert.Equal(legend, Assert.IsType<FactHistory>(card.Graph).Label);
     }
 
     [Fact]
-    public void S22343_the_graph_is_the_probes_on_their_own_peak_with_the_statistic_dashed()
+    public void S22343_the_graph_is_the_probes_of_the_window_on_their_own_peak()
     {
         var graph = Assert.IsType<FactHistory>(Card("average", Points([.. Enumerable.Repeat<double?>(12, 10), 40, null, .. Enumerable.Repeat<double?>(12, 24)])).Graph);
-        Assert.Equal(("Last 3m, average dashed", "Slowest 40 ms", 40.0), (graph.Label, graph.Peak!.Ways[0], graph.Plot.Top));
-        Assert.Equal((10 + 34) * 12.0 / 35 + ((40.0 - 120) / 35), graph.Mark!.Value, 6);
+        Assert.Equal(40.0, graph.Plot.Top);
 
         // Before the first probe and where one was lost the line has a gap.
         Assert.Equal((60, 25), (graph.Plot.Span.Means.Count, graph.Plot.Span.Means.Count(double.IsNaN)));
-        Assert.Null(graph.Longer);
-
-        // The slowest is its own card's figure: there the graph says when it was.
-        Assert.Equal("Slowest 2m ago", Assert.IsType<FactHistory>(Card("maximum", Points([40, .. Enumerable.Repeat<double?>(12, 24)])).Graph).Peak!.Ways[0]);
-    }
-
-    [Fact]
-    public void S22343_a_wide_card_draws_the_hour_and_says_what_time_the_statistic_covers()
-    {
-        var graph = Assert.IsType<FactHistory>(Card("average", Points([.. Enumerable.Repeat<double?>(90, 660), .. Enumerable.Repeat<double?>(12, 60)])).Graph);
-        var hour = Assert.IsType<FactHistory>(graph.Longer);
-        Assert.Equal(("Last hour, 5m average dashed", "Slowest 90 ms", 12.0), (hour.Label, hour.Peak!.Ways[0], hour.Mark!.Value));
-        var jitter = Assert.IsType<FactHistory>(Card("jitter", Points([.. Enumerable.Repeat<double?>(90, 660), .. Enumerable.Repeat<double?>(12, 60)])).Graph!.Longer);
-        Assert.Equal(("Last hour of pings, jitter over 5m", (double?)null), (jitter.Label, jitter.Mark));
-        Assert.Equal((60, 720, 720), (PingCards.Wanted("average", 60, FactReach.Card), PingCards.Wanted("average", 60, FactReach.Card with { Wide = true }), PingCards.Wanted("loss", 60, FactReach.Card with { Other = true })));
     }
 
     [Theory]
@@ -142,27 +115,17 @@ public sealed class PingCardsTests
         Assert.Equal(name, Card(key, Steady(60)).Tags[^1]);
     }
 
-    [Theory]
-    [InlineData("minimum")]
-    [InlineData("maximum")]
-    public void S22342_a_small_card_says_when_a_fastest_was_before_what_the_average_is(string key)
-        => Assert.Contains("5m", Card(key, Steady(720)).Tile![0].Ways[0], StringComparison.Ordinal);
-
-    [Fact]
-    public void S22344_a_loss_of_none_says_over_what_on_a_narrow_card_too()
-        => Assert.Equal(["last 5m", "1.1.1.1"], Card("loss", Steady(60)).Stack!.Select(w => w.Ways[0]));
-
     [Fact]
     public void S22344_nothing_lost_draws_nothing_and_says_so()
     {
         var (loss, answered) = (Card("loss", Steady(60)), Card("answered", Steady(60)));
         Assert.Equal(["60 of 60 answered", "all answered", "none lost"], loss.Note!.Ways);
         Assert.Equal("none lost", answered.Note!.Ways[0]);
-        Assert.All(new[] { loss, answered }, c => Assert.Equal((null, null, null), (c.Picture, c.SmallPicture, c.Level)));
+        Assert.All(new[] { loss, answered }, c => Assert.Equal((null, null, null), (c.Picture, c.Graph, c.Level)));
     }
 
     [Fact]
-    public void S22344_a_loss_is_ticks_in_its_colour_the_window_s_and_the_hour_s_by_the_minute()
+    public void S22344_a_loss_is_counted_over_the_window_and_has_its_colour()
     {
         var points = Steady(720);
         foreach (var i in new[] { 0, 700, 710, 715 })
@@ -173,26 +136,9 @@ public sealed class PingCardsTests
         var card = Card("loss", points);
         Assert.Equal(("5%", "3 lost", ColourRole.Critical), (card.Figures[0].Text, card.Level!.Word, card.Level.Colour));
         Assert.Equal("57 of 60 answered, last 5m, 1.1.1.1", Said(card));
-        var ticks = Assert.IsType<FactTicks>(card.Picture);
-        Assert.Equal((60, 3, "5m ago", "now"), (ticks.Lost.Count, ticks.Lost.Count(l => l), ticks.Left.Ways[0], ticks.Right.Ways[0]));
-        Assert.Equal([0, 58, 59], ticks.Longer!.Lost.Select((l, i) => l ? i : -1).Where(i => i >= 0));
-        Assert.Equal((60, "1h ago"), (ticks.Longer.Lost.Count, ticks.Longer.Left.Ways[0]));
 
         Assert.Equal(ColourRole.Caution, Card("answered", [.. Steady(59), .. Points([null])]).Level!.Colour);
         Assert.Equal("0 of 60", Card("answered", Points(new double?[60])).Figures[0].Text);
-        
-        // Among the rows a loss comes before the range and the jitter.
-        Assert.Equal("5%", Rows(Card("average", points))[1].Split(": ")[1]);
-    }
-
-    [Fact]
-    public void S22346_the_least_card_never_writes_a_second_as_milliseconds()
-    {
-        Assert.Equal("13", Card("average", Points(12.6, 12.6)).Dot!.Text);
-        Assert.Equal("2 s", Card("average", Points(1600, 1600)).Dot!.Text);
-
-        // Most of a small jitter is behind its point.
-        Assert.Equal("2.5", Card("jitter", Points(10, 12.5)).Dot!.Text);
     }
 
     [Fact]

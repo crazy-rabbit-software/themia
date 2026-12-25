@@ -598,7 +598,7 @@ public sealed class MeterLayoutTests
     [Fact]
     public void S23390_a_scale_without_a_point_is_filled_up_to_its_place()
     {
-        var level = FactMeter.Level(new Themia.Sdk.Facts.FactSteps(["Low", "High"], 1) { At = 0.7, Regions = [new(0, 0.5, ColourRole.LevelGood), new(0.5, 1, ColourRole.LevelBad)] });
+        var level = FactMeter.Level(new Themia.Sdk.Facts.FactSteps(0.7, [new(0, 0.5, ColourRole.LevelGood), new(0.5, 1, ColourRole.LevelBad)]));
         Assert.Null(level.Held);
         var arch = MeterWalk.Fit(Regioned with { Picture = level }, 300, 130).Parts.OfType<MeterArch>().Single();
         Assert.Null(MeterArches.Point(arch));

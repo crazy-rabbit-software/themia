@@ -21,23 +21,18 @@ with their translations, and the words of the records). Tests: `Tests/WeatherFac
   the service did not send is "--" and says so ([S-13902]).
 - **[S-22361]** **A record a fact** (`WeatherFactCards.Of`): what each kind says on the one card ([S-21960]), from the reading, the place's hours
   and its days. A time comes from the hours only: a full hour ("3 PM", "noon", "midnight"), from a day away on the weekday; how far a course
-  goes is said only where the held hours show it turn ([S-22360]). Without the hours the day speaks ("13° 6° today"). A row does not repeat the
-  sentence, but a day's row stays when the sentence says the same words of another day: a week has no hole. The hours are asked by a card with room for a sentence, one answer with every weather card at the place ([S-21971]). Until
+  goes is said only where the held hours show it turn ([S-22360]). Without the hours the day speaks ("13° 6° today"). The hours are asked by a card with room for a sentence, one answer with every weather card at the place ([S-21971]). Until
   they are here the graph keeps its place ([S-21977]). An answer kept
   over midnight starts with today. Tests `WeatherFactCardsTests.S22361_`.
-- **[S-22362]** **Temperature** says how it feels, the sky and the next high or low; **Feels like** the air, the next high or low, the wind, the
-  humidity and tomorrow; **Humidity** the dew point (Magnus' formula) and where it goes (from 5 %). Their rows begin with the night's lowest
-  (humidity: highest), 6 PM to 8 AM. Tests `WeatherFactCardsTests.S22362_`.
-- **[S-22363]** **High and low** says the temperature now and how tomorrow differs (between the highs as written), its rows the days as stretches
-  of the week, a chance of rain from 50 % on. Test `WeatherFactCardsTests.S22363_`.
-- **[S-22364]** **Wind** says its strength (Beaufort, `FactLevels.Wind`), where it comes from, its gusts, the strongest hour of the next day and
-  night (past it the calmest), and within twelve hours when it turns to another of the eight points for two hours or more. No wind comes from
+- **[S-22362]** **Temperature** says how it feels, the sky and the next high or low; **Feels like** the air and the next high or low; **Humidity** the
+  dew point (Magnus' formula) and where it goes (from 5 %). Tests `WeatherFactCardsTests.S22362_`.
+- **[S-22363]** **High and low** says the temperature now and how tomorrow differs (between the highs as written). Test `WeatherFactCardsTests.S22363_`.
+- **[S-22364]** **Wind** says its strength (Beaufort, `FactLevels.Wind`), where it comes from and its gusts. No wind comes from
   nowhere. Tests `WeatherFactCardsTests.S22364_`.
 - **[S-22365]** **Gusts** say their strongest hour and how they stand to the wind: twice it from 1.8 times, three times from 2.7, else the wind.
   Test `WeatherFactCardsTests.S22365_`.
-- **[S-22366]** **Pressure** falls or rises by what changes in three hours (1 hPa as written), says until when and to where, and where it stands as
-  tomorrow ends; its graph marks the normal 1013 hPa. The least box says the arrow alone, for which the hours are read in every box; without
-  them it is the glyph, never four digits cut to three. Test `WeatherFactCardsTests.S22366_`.
+- **[S-22366]** **Pressure** falls or rises by what changes in three hours (1 hPa as written), says until when and to where; its short figure
+  has the arrow ("1012 ↓"). Test `WeatherFactCardsTests.S22366_`.
 - **[S-22367]** **Precipitation** is named by what it says: "Rain today" with the chance, "Rain, last hour" with the amount while it falls, "Snow"
   where the sky's code is snow. It says from when to when (the first run of wet hours, `WeatherWords.IsWet`), how much, and until when it is dry
   after; "dry" never beside a likely day. Hours that end in the rain do not say when it ends. Its graph is the chance an hour, a bar at the hour
@@ -49,20 +44,16 @@ with their translations, and the words of the records). Tests: `Tests/WeatherFac
 - **[S-22370]** **Cloud cover** says until which day the sky stays as it is and what comes then (rain, snow and thunder come from a closed sky);
   "all week" only from seven held days. Test `WeatherFactCardsTests.S22370_`.
 - **[S-22371]** **The graphs' scales are fixed** and widen by their step: temperatures 0 to 20 °C (30 to 70 °F), humidity and chance 0 to 100, wind
-  and gusts 0 to 60, UV 0 to 8 with the line where moderate begins, pressure 1000 to 1020. Feels like has the air beside it, wind its gusts and
-  gusts the wind, dashed. The dot at now is the figure on the card; an old figure is not now's. Tests `WeatherFactCardsTests`.
+  and gusts 0 to 60, UV 0 to 8, pressure 1000 to 1020. The air beside what it feels like, and the wind beside its gusts, count
+  for the scale too, so the two stand on one. The first value is the figure on the card; an old figure is not now's. Tests `WeatherFactCardsTests`.
 - **[S-22372]** **Sunrise and Sunset** are the shared card of the sun's moments (`SunCards.Of`, root [S-22441]) over the place's days (`WeatherSun`): the
   service's times on the days it sent, the sky's on every other. They are written by the place's clock, which the service does not name: it is what
   lies between the middle of its two times and the sun's highest there, to the quarter of an hour; where that is the reader's clock now, theirs.
-  Open, not proven for a place on another clock: its zone is not known, so its rows weeks and months ahead can be an hour off. Where its hour is
-  the PC's now they follow the PC's summer time, else they keep its present hour. The card is written again every minute. A day ahead is
-  that day's time, its rows the days after it. Tests `WeatherFactCardsTests.S22372_`.
-- **[S-22373]** **A fact's form follows no live value**: every figure, phrase and row keeps the room of its widest values (`WeatherFactHeld`),
-  but the days of a week, which stand by the values they have ([S-21966]): the same
+  The card is written again every minute. A day ahead is
+  that day's time. Tests `WeatherFactCardsTests.S22372_`.
+- **[S-22373]** **A fact's form follows no live value**: every figure and phrase keeps the room of its widest values (`WeatherFactHeld`): the same
   record written again with the widest hour, the widest weekday and "midnight", its numbers at "-88°", "100%", "88.8 mm", "888" ("88" for the UV
-  index, "8888" for a pressure), its direction the longest of the eight, its UV word the widest of the five. The days of cloud cover
-  and of rain keep the room of the widest sky or amount, so a week stands together or not at all. A name
-  that holds a day keeps the room of the widest weekday, from the seventh day on of the widest date. Tests `WeatherFactCardsTests.S22373_`.
+  index, "8888" for a pressure), its direction the longest of the eight, its UV word the widest of the five. Tests `WeatherFactCardsTests.S22373_`.
 - **[S-11105]** *(Retired by [S-13900]: no widget of picked facts.)*
 - **[S-11106]** *(Retired by [S-13901]: one row, no pick to size.)*
 - **[S-11107]** *(Retired by [S-13903]: no Facts pick on the menu.)*
@@ -108,7 +99,7 @@ with their translations, and the words of the records). Tests: `Tests/WeatherFac
   fourteen, `WeatherReport.ForecastDays`). On a day ahead a fact reads that day's forecast from the same reply as today's (the
   current request asks for and keeps fourteen days, [S-720]): the high and low, the chance of rain (else the amount), the
   strongest wind, the highest UV, the sun's times; a day past the reply is "--". The day is in its name ("Wind, Friday"), what is said of the
-  present and the hours goes, and its rows are the days after it. Tests `WeatherFactCardsTests.S15560_`.
+  present and the hours goes. Tests `WeatherFactCardsTests.S15560_`.
 - **[S-15561]** *(Retired 2026-11-21: the sky as a row of words; then the day part `weatherSky`, itself gone 2026-11-22 with
   the composed forecast.)*
 - **[S-15562]** *(Retired 2026-11-21: the day as a metric row; then the day part `weatherDay`, itself gone 2026-11-22 with

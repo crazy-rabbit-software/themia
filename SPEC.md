@@ -12681,7 +12681,7 @@ the weather and air facts into individual metrics too. use the same base compone
 the option to show trendlines as well or just the trend with arrows." Every one-reading widget is a **single metric** on
 one base, since 2026-12-23 **one record a kind** ([S-21960]..[S-21979]), since 2026-12-25 drawn on the meters' card ([S-22611], [S-22958]). Owning files: `Themia.Sdk/Facts/`: `FactCard.cs` (the record a
 kind gives), `FactSizes.cs` (the natural sizes, and `FactReach`, what a card may ask its feeds for),
-`FactPictures.cs` (the pictures as data), `FactGraph.cs` (the graphs), `FactLevels.cs` (the one table of levels), their words in
+`FactPictures.cs` (the pictures as data), `FactGraph.cs` (the graph), `FactLevels.cs` (the one table of levels), their words in
 `Localization/Locales/facts/`; `Themia.Sdk/Widgets/Metrics.cs` (the styles, the natural size, the span, the plainest record),
 `Themia.Sdk/Modules/MetricKind.cs` (a kind as data), `Themia.Sdk/Model/Configs/MetricConfig.cs`; `Themia.Sdk.WinUI/Facts/` (`FactRowsView.cs`), `Themia.Sdk.WinUI/Widgets/MetricView.cs` (+ `.Preview.cs`: the one view),
 `Widgets/Details/SystemMetric.cs` (the system families' half over the hub), `Modules/MetricModule.cs`, `Shell/MetricMenuLines.cs`,
@@ -12695,47 +12695,46 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   before the name. A kind is **Live** (a reading that moves: natural 300 x 60), **Moment** (fixed for the day: a time, a date, a single pollen:
   300 x 30) or **Constant** (a count, a size, a maker: 300 x 30, never a picture, a graph or a colour); the sizes are `FactSizes.Natural`. Tests
   `FactCardTests.S21960_`, `MetricFitTests.S21960_`.
-- **[S-21961]** **The record.** Names, figures, tags, the context's pieces and a row's name are each given in every wording they have, the
-  longest first; the card takes the longest that fits **whole**.
+- **[S-21961]** **The record** holds what the card and the pointer's words read, nothing else. Names, figures, tags and the context's pieces are each given
+  in every wording they have, the longest first; the card takes the longest that fits **whole**.
   What the card can word itself it takes as a value and words through the app's one formatter: a length of time, a clock time and a share
-  (`FactFigure.Of`, `FactFigure.Percent`, `FactLine.Of`, `FactSay.In`/`Since`/`Until`), since when an old reading holds (`FactCard.Stale`),
-  an hour on the axis (`FactHours`).
+  (`FactFigure.Of`, `FactFigure.Percent`, `FactSay.In`/`Until`), and since when an old reading holds (`FactCard.Stale`).
 - **[S-21962]** *(Retired 2026-12-25 with the one-fact card's own plan: the forms by box are the meters' card's, [S-22602].)*
 - **[S-21963]** **The figure** is its numbers and their units; a formatted text is split by `FactFigure.Read`, and two figures written alike are one. The card
   shows the first; an amount of a whole ("419 of 931 GB") stands as its share, or without the whole, which its line says ([S-22611]). Its short
-  form (`FactCard.ShortFigures`) stands where the whole has no room. Tests `FactCardTests.S21963_`.
+  form (`FactCard.ShortFigure`) stands where the whole has no room. Tests `FactCardTests.S21963_`.
 - **[S-21964]** **The one line** under the figure is the card's own (`FactCard.Says`), else the level's word, else the note, the limit, or the first
-  piece of the context. A word the figure holds already ("Fair 25") is not said again, nor in the pointer's words. Test `FactCardTests.S21964_`.
-- **[S-21965]** **The pictures are data** (`FactPictures.cs`): the rail, the scale with its two levels, the steps, the day or week track, the moon's cycle, the
-  ping's ticks and probes; a kind has one, or none. The meters' card draws the steps, the track and the cycle ([S-22958]) and a rail as the gauge ([S-21970]).
-- **[S-22400]** **The level segments** (`FactSegments`): one a band of an index (five of the UV, six of the air on either scale, four of a pollen),
-  only the present one lit, none where no pollen is in the air. The meters' card draws them as one place among steps, each in its own colour ([S-22952]).
-  Bands, words and which one holds are the table's ([S-21968]), so segment, word and colour never disagree. The weather's UV and the air's share them.
-- **[S-21966]** **Partner facts and causes** (`FactLine`, `FactCauses`) are in the record, in the order a reader wants them; the meters' card draws none (WR-181,
-  [S-22611]). *(The ladder that placed them is retired 2026-12-25 with the plan.)*
-- **[S-21967]** **One graph a card, of the fact itself**: its history (`FactHistory`), or what is expected (`FactCourse`, on a fixed or stepped scale). A graph of
-  something else than the fact (`Other`) is never drawn. A service's hours start an hour before now. Tests `FactCardTests.S21967_`.
+  piece of the context (another one where the record names it, `FactCard.Line`: the page file's "memory moved to disk"). A word the figure holds already ("Fair 25") is not said again, nor in the pointer's words. Test `FactCardTests.S21964_`.
+- **[S-21965]** **The pictures are data** (`FactPictures.cs`): the steps, the day's track and the moon's cycle; a kind has one, or none, and the meters' card
+  draws it ([S-22958]). A share of a whole is no picture but `FactCard.Share`, the gauge's ([S-21970]).
+- **[S-22400]** **The level segments** (`FactSegments`): one a band of an index (five of the UV, six of the air on either scale, three of a pollen, at whose
+  foot none in the air stands), each in its own colour, and where the value stands among them ([S-22952]).
+  Bands and which one holds are the table's ([S-21968]), so segment, word and colour never disagree. The weather's UV and the air's share them. Test
+  `FactSegmentsTests.S22400_`.
+- **[S-21966]** **The busiest program** is the process count's one piece of context (`FactPrograms`), called what it calls itself. No other program, partner
+  fact or cause is in a record, for no card draws one (WR-181, [S-22611]). Test `MeterProgramsTests.S21966_`.
+- **[S-21967]** **One graph a card, of the fact itself**: its history (`FactHistory`), or what is expected (`FactCourse`, on a fixed or stepped scale). There is
+  none of anything else than the fact. A service's hours start an hour before now. Tests `FactCardTests.S21967_`.
 - **[S-21968]** **One table of levels** (`FactLevels`): every judging word and colour of the one-fact cards, with where it begins and why, in one
   file, a long one with a shorter one. A colour is only ever past a level, and its word goes before the note and the limit. The worst air is "Hazardous" on both indexes. Tests `FactLevelsTests.S21968_`.
 - **[S-21969]** **States.** Not read yet, not here, offline: "--" and the reason as the only line, no picture or graph. An old reading
   kept (`FactCard.Stale`) stands in tertiary text, in no level's colour, with the meters' card's own sign of an old reading. The time it was read is the pointer's
   words'. A real error with nothing held is the message base ([S-18673]). The pointer's words say everything the record does. Test `FactCardTests.S21969_`.
-- **[S-21976]** **A card is laid by its widest value, never by the present one**, so it stays while the value moves. A figure, a phrase and a row say how wide
-  they can get (`Held`, and `HeldNames` for a name that holds a day), a level's word has every word its reading can get (`FactLevels`); the meters'
+- **[S-21976]** **A card is laid by its widest value, never by the present one**, so it stays while the value moves. A figure and a phrase say how wide
+  they can get (`Held`), a level's word has every word its reading can get (`FactLevels`); the meters'
   card gives the figure and the line that room ([S-22613]). Without it a text is as wide as it is. Tests `FactCardTests.S21976_`, each family's
   over `MeterWalk.Same`.
 - **[S-21970]** **Two styles**: **Card** and, on a drive's used and free and a battery's health only (a share of a whole that does not change),
-  **Gauge** (natural 160 x 130, `FactSizes.Gauge`): the meters' gauge of the record's rail ([S-22612]).
+  **Gauge** (natural 160 x 130, `FactSizes.Gauge`): the meters' gauge of the record's share ([S-22612]).
   Only those three configs have a style (`IMetricStyle`); every other card has none, in its config or on its page. Tests `MetricRulesTests.S21970_`, `MetricFitTests.S21970_`.
-- **[S-21971]** **A card asks for what it shows.** `FactReach.Card` is that at every size: the fact's neighbours in words and its own graph, no causes, no other
-  graph, no longer time (WR-181). The view hands it to the family, which holds those feeds alone, never faster than before. A place's hours are asked by the
+- **[S-21971]** **A card asks for what it shows.** `FactReach.Card` is that at every size: the fact's neighbours in words and its own graph (WR-181). The view hands it to the family, which holds those feeds alone, never faster than before. A place's hours are asked by the
   card as soon as it says a sentence ("up to 13° at 3 PM"): one cached request a place, never by the background sync. Test `FactCardTests.S21971_`.
 - **[S-22240]** **A part of a whole in bytes** is said one way everywhere on a card (`FactBytes`): the figure "2.2 of 8 GB", its short form "2.2 GB", its
-  limit "of 8 GB", what is left of it and a partner row. Beside its whole the part is in the whole's unit, with one decimal under 10 and two under
+  limit "of 8 GB" and what is left of it. Beside its whole the part is in the whole's unit, with one decimal under 10 and two under
   0.95: "0.87 of 931 GB", "0.04 of 1.8 TB", so the whole beside itself is as wide as the pair gets, and its form never follows the digits. Alone,
   as the rest is, it has its own unit: "38 GB", "888 MB". Tests `FactBytesTests.S22240_`.
 - **[S-22246]** **A family's live values are held at the card's own widest** (`FactHolds.With`, over [S-21976]): the record built once more from the widest
-  reads lends every figure, phrase, rail end and row its room; the widest part standing alone is `FactBytes.WidestAlone` ("888 MB" of 8 GB). Test
+  reads lends every figure and phrase its room; the widest part standing alone is `FactBytes.WidestAlone` ("888 MB" of 8 GB). Test
   `FactBytesTests.S22246_`, and each family's own.
 - **[S-21972]** **The styles that went** (thin row, row, tile, graph behind, graph below) load as Card in the box they were saved with, logged
   (`MetricStyles`, [S-21330]); on a kind without a style the key itself, a stored trend and chart type are unknown keys, dropped loudly. Tests
@@ -12747,37 +12746,27 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   both ways, with and without the title bar: every part inside, none on another, whole DIPs (`Holds` at every ten, `Sweep` at the forms' turns for a kind
   of many states, `Same` for two states of one form). A word or a figure that has no shorter form ("Akkubetrieb", an address) is cut in a card
   narrower than itself, so its sweep begins where it fits. Tests `MetricFitTests.S21974_`, each family's.
-- **[S-21977]** **What is still to be read has its place** (`FactCard.Awaits`): a graph a kind has asked for and not yet got keeps its place while it comes, so the
-  card does not move. *(The figure that took a large card's spare room is retired 2026-12-25 with the plan: the meters' card types its figure.)*
-- **[S-21978]** **A figure that warns has a ground** on a Transparent one-fact card too (`FactCard.Plate`, `MetricView`): the plate of [S-20969], the
+- **[S-21977]** **What is still to be read has its place** (`FactCard.AwaitsGraph`): the graph of a sky's fact whose hours are asked for and not yet here keeps
+  its place while they come, so the card does not move. *(The figure that took a large card's spare room is retired 2026-12-25 with the plan: the meters' card types its figure.)*
+- **[S-21978]** **A figure that warns has a ground** on a Transparent one-fact card too (`MeterFacts.Plate`, `MetricView`): the plate of [S-20969], the
   level's own ground under the whole card, on which everything stands as on a card. Tests `FactCardTests.S21978_`.
 - **[S-21979]** *(Retired 2026-12-25 with the one-fact card's own plan: the figure a card shows is one, [S-21963].)*
-- **[S-22440]** **The day's track**, the picture of every card about the sun (`SunTrack` in `Themia.Sdk/Facts/SunTrack.cs`, its words in
-  `Localization/Locales/facts-sky/`): the day from midnight to midnight, on the clock the card writes, as one line. Sunrise to sunset is the sun's
-  yellow, first to last light its fainter step under it; now is the one accent dot, the card's own moment an upright mark in the
-  primary text. A day whose light ends past midnight, or whose rise is after its set on that clock, is light at both ends of the line; a day
-  without a rise and a set is light from end to end or not at all; one end alone reaches midnight. Under it the own moment's name, then
-  Sunrise, Sunset, Midnight at both ends and Noon, each only where it touches none before it. The track of a length has no own moment: its
-  ends are Rise and Set, which stand both from a tile on. No time stands on it. Tests
+- **[S-22440]** **The day's track**, the picture of every card about the sun (`SunTrack` in `Themia.Sdk/Facts/SunTrack.cs`): the day from midnight to midnight, on the clock the card writes, as one line. Sunrise to sunset is the sun's
+  yellow, first to last light its fainter step under it; now stands on it. A day whose light ends past midnight, or whose rise is after its set on that clock, is light at both ends of the line; a day
+  without a rise and a set is light from end to end or not at all; one end alone reaches midnight. No word stands on it. Tests
   `SunTrackTests.S22440_`.
 - **[S-22441]** **What a card about a moment of the sun's day says** (`SunCards.Of` over `SunDays`, `Themia.Sdk/Facts/`): one pure rule for the
   sun times and the weather's sunrise and sunset; a family gives the kind's names, its clock's zone and its days (the sky's, or the service's
-  own times). The figure is the next time it comes, tomorrow's once today's is over, "tomorrow" said in every form that has lines: the time alone would read as today's.
-  The reason is "in 5h 56m": whole minutes, rounded down, the last one 1m; the least box says its hours, cut ("21h"), never a day: they
-  are its short figure, the same moment in another notation. The
-  context is what it means: first or last light, how long that is from sunrise or sunset, how high the sun stands at noon. The rows are the
-  day's other end, the daylight, then the same moment in two weeks and a month with what differs, in three and six months the time alone; no
-  difference is said across a clock change. The picture is [S-22440]'s of the moment's own day. Where the sun does not do it the figure is
+  own times). The figure is the next time it comes, tomorrow's once today's is over, "tomorrow" its line: the time alone would read as today's.
+  The reason is "in 5h 56m": whole minutes, rounded down, the last one 1m. The
+  context is what it means: first or last light, how long that is from sunrise or sunset, how high the sun stands at noon. The picture is [S-22440]'s of the moment's own day. Where the sun does not do it the figure is
   "--" and the reason "Light all day", "Dark all day" or, for a dusk that never gets dark, "Light all night". Tests `SunCardsTests.S22441_`.
-- **[S-22442]** **What the daylight's card says** (`SunCards.Daylight`): the day's length; "5h 56m left" while the sun is up, before sunrise
-  from when, after sunset when it is light again (not the next day's length, mostly the same to the minute); "light until 4:38 PM"; "getting
-  longer" or "shorter", against yesterday from a whole minute on, else over two weeks. The last two never share a line, for "growing, until
-  4:38 PM" reads as one false statement: the one line and the wide card's context have until when alone, whether the days grow is a row; a tile
-  has it under what is left and until when, and leaves it out while the sun is down. The rows are sunrise with sunset
-  and the length in one, three and six months against today's. Where the box has the room of another graph it is the year's lengths, the
-  next longest or shortest day written at its point. A polar day is 24h, and no month that is light all day too is said again; a polar night "--" with "Dark all day". Tests `SunCardsTests.S22442_`.
+- **[S-22442]** **What the daylight's card says** (`SunCards.Daylight`): the day's length, short in its hours; "5h 56m left" while the sun is up, before
+  sunrise from when, after sunset when it is light again (not the next day's length, mostly the same to the minute); "light until 4:38 PM" for the
+  pointer. Where there is no next light to name (the last day before a polar night) the line is "longer" or "shorter", against yesterday from a whole
+  minute on, else over two weeks. A polar day is 24h, "Light all day"; a polar night "--" with "Dark all day". Tests `SunCardsTests.S22442_`.
 - **[S-22443]** **A sun's or a moon's card keeps its form while the time runs** ([S-21976]): its times, dates and lengths have
-  the room of the widest there is ([S-22444]): a length that of one under a day, a twilight's under two hours, a difference under an hour, a
+  the room of the widest there is ([S-22444]): a length that of one under a day, a twilight's under two hours, a
   share the whole's (`FactHeld`). Tests `SunCardsTests.S22443_`, `MoonMetricTests.S22450_every_live_wording_…`,
   `MoonMetricTests.S22451_a_phase_card_…`.
 - **[S-22360]** **What hours ahead say in one phrase** is one rule (`Themia.Core.Widgets.HourCourse`): the first highest and the first lowest hour, the

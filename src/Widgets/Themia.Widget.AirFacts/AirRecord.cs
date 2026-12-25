@@ -3,14 +3,13 @@ using Themia.Core.Model;
 using Themia.Core.Time;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Sdk.Cards;
 using Themia.Sdk.Facts;
 
 namespace Themia.Widget.AirFacts;
 
 /// <summary>
-/// [S-22401] What each kind of the air facts says on the one card (<see cref="FactCard"/>): its number and the word for it, why that matters, the
-/// days ahead. Which of it a box holds is the card's. Pure: the answers, the clock and the scale in, the record out.
+/// [S-22401] What each kind of the air facts says on the one card (<see cref="FactCard"/>): its number and the word for it, and
+/// why that matters. Pure: the answers, the clock and the scale in, the record out.
 /// </summary>
 /// <param name="Kind">The reading.</param>
 /// <param name="Air">The air answer.</param>
@@ -23,16 +22,11 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
     /// <summary>The hours the graph covers, the setting's ([S-21973]).</summary>
     public int Span { get; init; } = MetricHours.Air.Automatic;
 
-    /// <summary>The rows of days to come.</summary>
-    private const int Ahead = 3;
-
     private static Locale Said => Strings.Current;
-
-    private static FactClass Class(AirFactKind kind) => AirKinds.Of(kind.ToString()).Class;
 
     /// <summary>[S-22408] The card without a reading, <paramref name="why"/> its context.</summary>
     public static FactCard Unread(AirFactKind kind, AirQualityScale scale, string? why)
-        => FactCard.Unread(Class(kind), AirWords.Names(kind, scale), AirWords.Tags(kind, scale), why is { Length: > 0 } ? [(FactWords)why] : []);
+        => FactCard.Unread(AirWords.Names(kind, scale), AirWords.Tags(kind, scale), why is { Length: > 0 } ? [(FactWords)why] : []);
 
     /// <summary>The record.</summary>
     public FactCard Card()
@@ -58,69 +52,25 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
     /// <summary>[S-22410] The widest a reading gets: three digits.</summary>
     private static string Widest => LocaleFormat.Integer(Said, 200);
 
-    private FactCard Plain(FigureKind figure, params IReadOnlyList<FactFigure> figures)
-        => new(Class(Kind), AirWords.Names(Kind, Scale), figures) { Tags = AirWords.Tags(Kind, Scale), Kind = figure, Ages = true };
+    private FactCard Plain(params IReadOnlyList<FactFigure> figures)
+        => new(AirWords.Names(Kind, Scale), figures) { Tags = AirWords.Tags(Kind, Scale), Ages = true };
 
     /// <summary>
     /// [S-22402] A step and its number: the number is the figure, the word the line under it.
     /// </summary>
-    private FactCard Stepped(FactLevel level, FactSteps steps, string number, string unit)
-    {
+    private FactCard Stepped(FactLevel level, FactSteps steps, string unit, double value)
         // [S-22410] Its room is a number of three digits.
-        return Plain(FigureKind.Number, FactFigure.Of(number, unit) with { Held = [FactFigure.Of(Widest, unit)] }) with
-        {
-            Dot = unit.Length > 0 ? FactFigure.Of(number) with { Held = [FactFigure.Of(Widest)] } : null,
-            Level = level,
-            SmallPicture = steps,
-        };
-    }
+        => Plain(FactFigure.Of(Number(value), unit) with { Held = [FactFigure.Of(Widest, unit)] }) with { Level = level, Picture = steps };
 
     // ---- the index ---------------------------------------------------------------------------------------
 
     private FactCard Index(double index)
     {
-        var points = AirAhead.Points(Kind, Hours, Scale, index, Now, Zone);
-        var level = Level(index);
-        var words = level.Held.Select(h => h.Ways[0]).ToList();
-        var card = Stepped(level, FactSegments.Air(Said, Scale, index) with { Words = words }, Number(index), string.Empty);
-
         // [S-22403] How long the band holds and what follows, by the rule the air card reads too.
         var outlook = AirOutlook.Of(Scale, Math.Round(index, MidpointRounding.AwayFromZero), Hours, Now, Zone);
-        var context = new List<FactWords>();
-        if (AirWords.Holds(outlook) is { } holds)
+        return Stepped(Level(index), FactSegments.Air(Scale, index), string.Empty, index) with
         {
-            context.Add(holds);
-        }
-
-        if (AirWords.Follows(outlook) is { } follows)
-        {
-            context.Add(follows);
-        }
-
-        card = card with { Context = context };
-        if (points.Count == 0)
-        {
-            // Without its hours a large card has no course to draw: there it draws the bands, as the other steps do.
-            return card with { Picture = card.SmallPicture };
-        }
-
-        var rows = new List<FactLine>();
-        if (HourCourse.Highest(points.Skip(1)) is { } top && top.At != points[^1].At && Number(top.Value) != Number(index))
-        {
-            rows.Add(Row([AirFactsStr.AirFacts_Row_Highest.Text(), AirFactsStr.AirFacts_Row_HighestShort.Text()], AirWords.Highest(Number(top.Value), top.At, Today))
-                with { Held = AirFactsStr.AirFacts_Say_HighestLeast.Format(("index", Widest), ("day", HeldTime.Weekday(Said, NameWidth.Short))) });
-        }
-
-        string Worst(string band, string value) => AirFactsStr.AirFacts_Say_DayWorstShort.Format(("band", band), ("index", value));
-        rows.AddRange(Coming(points, index).Select(day => DayRow(day.Day, [Worst(Level(day.High.Value).Word!, Number(day.High.Value))])
-            with { Held = HeldTime.Widest(words.Select(band => Worst(band, Widest))) }));
-
-        // The line in the colour of what is not fine: from where the third band begins.
-        var fine = AirQualityRules.Breakpoints(Scale)[1];
-        return card with
-        {
-            Rows = rows,
-            Graph = Course(points, index, 1.5 * fine, fine / 2, new FactLimit(fine, words[(int)AirBand.Third], Warns: true)),
+            Context = [.. new[] { AirWords.Holds(outlook), AirWords.Follows(outlook) }.OfType<FactWords>()],
         };
     }
 
@@ -141,67 +91,28 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
         // [S-22405] Held against the guide only over the time the guide is for; with one reading alone the card names the guide and judges nothing.
         var mean = AirAhead.Mean(Kind, points);
         string bare = AirFactsStr.AirFacts_Say_Guide.Format(("limit", LocaleFormat.Number(guide, 0)));
-        string least = AirFactsStr.AirFacts_Say_GuideLeast.Format(("limit", LocaleFormat.Number(guide, 0)));
         FactWords Against(double over) => new(FactLevels.Guide(Said, over, guide).Word!, bare);
         var against = mean is { } held ? new FactWords([.. Against(held).Ways]) { Held = [Against(0), Against(2 * guide)] } : new FactWords(bare);
-        var (note, noted) = Next(points, value, mean > guide ? guide : null);
-        IReadOnlyList<FactWords> all = note is null ? [against] : [against, note];
-        var card = Plain(FigureKind.Number, FactFigure.Of(Number(value), AirFactRules.Dust) with { Held = [FactFigure.Of(Widest, AirFactRules.Dust)] }) with
-        {
-            Note = note,
-
-            // From 130 high the guide stands first and what comes after it.
-            Context = [against],
-            ContextTall = all,
-            Tile = all,
-            Line = all,
-            Stack = [new(bare, least)],
-        };
-        if (points.Count == 0)
-        {
-            return card;
-        }
-
-        var rows = new List<FactLine>();
-        var most = AirFactsStr.AirFacts_Say_Up.Format(("value", Widest));
-        var days = AirAhead.Days(points);
-        if (days[0].Day == Today)
-        {
-            // The hour the note names is not said again: then the row says where the day goes after it.
-            var high = days[0].High;
-            var rises = Number(high.Value) != Number(value) && high.Value > value;
-            if (rises && high.At != noted)
-            {
-                rows.Add(Row([AirFactsStr.AirFacts_Row_LaterToday.Text(), Str.Common_Today.Text()], UpTo(high)) with { Held = most });
-            }
-            else if (HourCourse.Lowest(points.Skip(1).Where(p => AirAhead.On(p.At) == Today && (!rises || p.At > high.At))) is { } after
-                && after.Value < (rises ? high.Value : value) && Number(after.Value) != Number(rises ? high.Value : value) && after.At != noted)
-            {
-                rows.Add(Row([AirFactsStr.AirFacts_Row_LaterToday.Text(), Str.Common_Today.Text()], AirWords.Distinct(
-                [
-                    AirFactsStr.AirFacts_Say_DownAt.Format(("value", Number(after.Value)), ("time", AirWords.Time(Said, after.At))),
-                    AirFactsStr.AirFacts_Say_Down.Format(("value", Number(after.Value))),
-                ])) with { Held = AirFactsStr.AirFacts_Say_Down.Format(("value", Widest)) });
-            }
-        }
-
-        rows.AddRange(Coming(points, value).Select(day => DayRow(day.Day, UpTo(day.High)) with { Held = most }));
         var (top, step) = Kind switch { AirFactKind.Pm25 => (30, 10), AirFactKind.Pm10 => (60, 20), _ => (130, 50) };
-        var word = (Kind == AirFactKind.Ozone ? AirFactsStr.AirFacts_Say_GuideEight : AirFactsStr.AirFacts_Say_GuideDay).Format(("limit", LocaleFormat.Number(guide, 0)));
-        return card with { Rows = rows, Graph = Course(points, value, top, step, new FactLimit(guide, word)) };
+        return Plain(FactFigure.Of(Number(value), AirFactRules.Dust) with { Held = [FactFigure.Of(Widest, AirFactRules.Dust)] }) with
+        {
+            Note = Next(points, value, mean > guide ? guide : null),
+            Context = [against],
+            Graph = Course(points, value, top, step),
+        };
     }
 
     /// <summary>[S-22404] What comes: back under its guide where it is over it, else its highest ahead, else how low it goes; none where it stays as it is.</summary>
-    private (FactWords? Say, DateTimeOffset? At) Next(IReadOnlyList<HourValue> points, double value, double? over)
+    private FactWords? Next(IReadOnlyList<HourValue> points, double value, double? over)
     {
         if (points.Count == 0)
         {
-            return (null, null);
+            return null;
         }
 
         if (over is { } guide && AirAhead.Under(Kind, points, guide) is { } day)
         {
-            return (AirWords.Back(day, Today), null);
+            return AirWords.Back(day, Today);
         }
 
         var ahead = points.Skip(1).ToList();
@@ -209,50 +120,28 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
         var up = high.Value > value && Number(high.Value) != Number(value);
         if (!up && (low.Value >= value || Number(low.Value) == Number(value)))
         {
-            return (null, null);
+            return null;
         }
 
         var to = up ? high : low;
         if (to.At == ahead[^1].At)
         {
             // [S-22360] The hours end before it turns: which way it goes is known, how far is not.
-            return ((up ? AirFactsStr.AirFacts_Say_Rising : AirFactsStr.AirFacts_Say_Falling).Text(), null);
+            return (up ? AirFactsStr.AirFacts_Say_Rising : AirFactsStr.AirFacts_Say_Falling).Text();
         }
 
-        return (AirWords.Peak(Number(to.Value), Widest, to.At, Today, down: !up), to.At);
+        return AirWords.Peak(Number(to.Value), Widest, to.At, Today, down: !up);
     }
-
-    private IReadOnlyList<string> UpTo(HourValue high) =>
-    [
-        AirFactsStr.AirFacts_Say_UpAt.Format(("value", Number(high.Value)), ("time", AirWords.Time(Said, high.At))),
-        AirFactsStr.AirFacts_Say_Up.Format(("value", Number(high.Value))),
-    ];
 
     // ---- pollen ------------------------------------------------------------------------------------------
 
     private FactCard Pollen(PollenType type, double grains)
     {
-        var steps = FactSegments.Pollen(Said, type, grains);
-        var (moderate, high) = (From(i => AirQualityRules.Level(type, i) >= PollenLevel.Moderate), From(i => AirQualityRules.Level(type, i) >= PollenLevel.High));
-        List<string> others = AirQualityRules.Pollen(Air).Where(p => p.Type != type).Take(1).SelectMany(p => new[]
-        {
-            AirFactsStr.AirFacts_Say_PollenLevel.Format(("pollen", AirWords.Pollen(p.Type)), ("level", LevelWithin(p.Level))),
-            AirWords.Pollen(p.Type),
-        }).ToList();
-        var other = Row([AirFactsStr.AirFacts_Row_Other.Text(), AirFactsStr.AirFacts_Row_OtherShort.Text()],
-            others.Count > 0 ? others : [AirFactsStr.Online_Air_PollenNone.Text()]);
-        var level = (PollenLevel)steps.Now;
+        var level = AirQualityRules.Level(type, grains);
         FactWords from = level < PollenLevel.Moderate
-            ? AirFactsStr.AirFacts_Say_ModerateFrom.Format(("count", LocaleFormat.Integer(moderate)))
-            : AirFactsStr.AirFacts_Say_HighFrom.Format(("count", LocaleFormat.Integer(high)));
-        return Stepped(FactLevels.Pollen(Said, type, grains), steps, Number(grains), AirFactRules.Grains) with
-        {
-            Picture = steps,
-            Context = level == PollenLevel.High ? [] : [from],
-            Rows = level < PollenLevel.Moderate
-                ? [other, Row([AirFactsStr.AirFacts_Row_High.Text(), FactLevels.PollenWords(Said)[(int)PollenLevel.High]], [Begins(high)])]
-                : [other],
-        };
+            ? AirFactsStr.AirFacts_Say_ModerateFrom.Format(("count", LocaleFormat.Integer(From(i => AirQualityRules.Level(type, i) >= PollenLevel.Moderate))))
+            : AirFactsStr.AirFacts_Say_HighFrom.Format(("count", LocaleFormat.Integer(From(i => AirQualityRules.Level(type, i) >= PollenLevel.High))));
+        return Grains(type, grains) with { Context = level == PollenLevel.High ? [] : [from] };
     }
 
     private FactCard Pollens(double grains)
@@ -261,92 +150,44 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
         if (ranked.Count == 0)
         {
             // "None" is all there is to say.
-            var none = FactSegments.Pollen(Said, PollenType.Grass, 0);
-            return Stepped(FactLevels.Pollen(Said, PollenType.Grass, 0), none, Number(0), AirFactRules.Grains) with { Picture = none };
+            return Grains(PollenType.Grass, 0);
         }
 
         var worst = ranked[0].Type;
         var name = AirWords.Pollen(worst);
-        var steps = FactSegments.Pollen(Said, worst, grains);
-        var card = Stepped(FactLevels.Pollen(Said, worst, grains), steps, Number(grains), AirFactRules.Grains);
-        FactWords who = ranked.Count == 1
-            ? new(AirFactsStr.AirFacts_Say_Only.Format(("pollen", Inside(worst))), name)
-            : new(AirFactsStr.AirFacts_Say_Then.Format(("pollen", Inside(worst)), ("next", Inside(ranked[1].Type))), name);
-        List<FactLine> rows = [];
-        if (ranked[0].Level < PollenLevel.High)
+        return Grains(worst, grains) with
         {
-            var high = LocaleFormat.Integer(From(i => AirQualityRules.Level(worst, i) >= PollenLevel.High));
-            rows.Add(Row([name], [.. new[] { high + AirFactRules.Grains, high }.Select(count => AirFactsStr.AirFacts_Row_HighFrom.Format(("count", count)))]));
-        }
-
-        rows.AddRange(ranked.Skip(1).Select(p =>
-        {
-            var (word, count) = (FactLevels.Pollen(Said, p.Type, Air.Pollen[p.Type]).Word!, Number(Air.Pollen[p.Type]) + AirFactRules.Grains);
-            return Row([AirWords.Pollen(p.Type)], [AirFactsStr.AirFacts_Say_LevelCount.Format(("level", word), ("count", count)), word]);
-        }));
-        if (Air.Pollen.Count > ranked.Count)
-        {
-            rows.Add(Row([AirFactsStr.AirFacts_Row_Others.Text(), AirFactsStr.AirFacts_Row_OthersShort.Text()], [FactLevels.PollenWords(Said)[0]]));
-        }
-
-        return card with { Picture = steps, Context = [who], Rows = rows };
+            Context =
+            [
+                ranked.Count == 1
+                    ? new(AirFactsStr.AirFacts_Say_Only.Format(("pollen", Inside(worst))), name)
+                    : new(AirFactsStr.AirFacts_Say_Then.Format(("pollen", Inside(worst)), ("next", Inside(ranked[1].Type))), name),
+            ],
+        };
     }
+
+    private FactCard Grains(PollenType type, double grains) => Stepped(FactLevels.Pollen(Said, type, grains), FactSegments.Pollen(type, grains), AirFactRules.Grains, grains);
 
     /// <summary>A pollen as it stands inside a sentence: "only grass".</summary>
     private static string Inside(PollenType type) => WeatherWords.Inside(Said, AirWords.Pollen(type));
-
-    private static string LevelWithin(PollenLevel level) => (level switch
-    {
-        PollenLevel.High => AirFactsStr.AirFacts_Say_LevelHigh,
-        PollenLevel.Moderate => AirFactsStr.AirFacts_Say_LevelModerate,
-        _ => AirFactsStr.AirFacts_Say_LevelLow,
-    }).Text();
 
     // ---- what they share ---------------------------------------------------------------------------------
 
     private DateOnly Today => AirAhead.On(TimeZoneInfo.ConvertTime(Now, Zone));
 
-    /// <summary>The next days, or none where each of them is written as <paramref name="now"/> is: steady air is said once, not once a day.</summary>
-    private IReadOnlyList<AirSpan> Coming(IReadOnlyList<HourValue> points, double now)
-    {
-        List<AirSpan> days = [.. AirAhead.Days(points).Where(d => d.Day > Today).Take(Ahead)];
-        return days.All(d => Number(d.High.Value) == Number(now)) ? [] : days;
-    }
-
     /// <summary>The first whole number at which <paramref name="holds"/> says yes: where a level begins, read off the rule that has it.</summary>
     private static int From(Func<int, bool> holds) => Enumerable.Range(0, 1001).First(holds);
 
-    private static string Begins(int from) => AirFactsStr.AirFacts_Say_From.Format(("count", LocaleFormat.Integer(from)));
-
-    private FactLine DayRow(DateOnly day, IReadOnlyList<string> values) => Row(AirWords.Distinct([AirWords.Day(day, Today), AirWords.Weekday(day)]), values)
-        with { HeldNames = [HeldTime.Widest([Str.Common_Tomorrow.Text(), HeldTime.Weekday(Said)]), HeldTime.Weekday(Said, NameWidth.Short)] };
-
-    private static FactLine Row(IReadOnlyList<string> names, IReadOnlyList<string> values)
-        => new(new FactRow(names[0], [.. values.Select(FactValue.Plain)]) { Shorter = [.. names.Skip(1)] });
-
     /// <summary>[S-22404] The hours ahead on the kind's fixed scale, from 0 to <paramref name="top"/>, widened by whole <paramref name="step"/>s; it starts at the reading.</summary>
-    private FactCourse? Course(IReadOnlyList<HourValue> points, double value, double top, double step, FactLimit limit)
+    private FactCourse? Course(IReadOnlyList<HourValue> points, double value, double top, double step)
     {
-        FactCourse? Of(int span)
+        var values = points.Count == 0 ? [] : FactHours.Of(Hours!.Hours, h => h.At, h => h.At <= Now && h.At > Now.AddHours(-1) ? value : AirFactRules.Hourly(Kind, h, Scale), Now, Span);
+        if (values.Count == 0)
         {
-            var (values, words) = FactHours.Of(Said, Hours!.Hours, h => TimeZoneInfo.ConvertTime(h.At, Zone),
-                h => h.At <= Now && h.At > Now.AddHours(-1) ? value : AirFactRules.Hourly(Kind, h, Scale), Now, span);
-            if (values.Count == 0)
-            {
-                return null;
-            }
-
-            var (low, high) = FactCourse.Scale(values, 0, top, step);
-            var peak = Enumerable.Range(1, values.Count - 1).Where(i => double.IsFinite(values[i])).DefaultIfEmpty(1).MaxBy(i => values[i]);
-            return new FactCourse(values, low, high)
-            {
-                Now = Str.Answer_Now.Text(),
-                Hours = words,
-                Limit = limit,
-                Peaks = peak > 1 && peak < values.Count - 1 && double.IsFinite(values[peak]) ? [new FactPeak(peak, Number(values[peak]))] : [],
-            };
+            return null;
         }
 
-        return points.Count == 0 ? null : Of(Span);
+        var (low, high) = FactCourse.Scale(values, 0, top, step);
+        return new FactCourse(values, low, high);
     }
 }

@@ -83,8 +83,7 @@ public sealed class MetricRulesTests
         Assert.Equal("--", MetricRules.Plain(Kind, "—").Figures[0].Text);
         var read = MetricRules.Plain(Kind, "64 °C");
         Assert.Null(read.Off);
-        Assert.Equal(("64 °C", FigureKind.Number), (read.Figures[0].Text, read.Kind));
-        Assert.Equal(FigureKind.Text, MetricRules.Plain(Kind, "Li-ion").Kind);
+        Assert.Equal("64 °C", read.Figures[0].Text);
     }
 
     [Fact]

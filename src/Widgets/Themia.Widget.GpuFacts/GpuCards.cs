@@ -10,20 +10,16 @@ namespace Themia.Widget.GpuFacts;
 /// <summary>[S-22242] What each GPU fact says on the one card: its record from one read of one adapter. Pure.</summary>
 internal static class GpuCards
 {
-    /// <summary>The temperature's scale, in °C; its end moves up where the driver allows more.</summary>
-    private const double ScaleLow = 20, ScaleHigh = 105, OverHot = 15;
-
     /// <summary>The record of the fact <paramref name="key"/>.</summary>
     /// <param name="locale">The language.</param>
     /// <param name="key">The kind's key (<see cref="GpuKinds"/>).</param>
     /// <param name="detail">The adapter's read.</param>
     /// <param name="several">Whether the PC has more than one adapter: every card then says whose fact it is.</param>
-    /// <param name="load">The adapter's load over the last hour, 0..1; null: not asked for, or not read yet.</param>
-    public static FactCard Of(Locale locale, string key, GpuDetail detail, bool several = false, MeterSpan? load = null)
+    public static FactCard Of(Locale locale, string key, GpuDetail detail, bool several = false)
     {
         ArgumentNullException.ThrowIfNull(detail);
-        var card = Read(locale, key, detail, several, load);
-        return card.Off is not null ? card : FactHolds.With(card, [.. Widest(detail).Select(d => Read(locale, key, d, several, null))]);
+        var card = Read(locale, key, detail, several);
+        return card.Off is not null ? card : FactHolds.With(card, [.. Widest(detail).Select(d => Read(locale, key, d, several))]);
     }
 
     /// <summary>[S-22247] The widest reads of the same adapter: no part of its cards comes, goes or changes its step because a value has a digit more.</summary>
@@ -56,7 +52,7 @@ internal static class GpuCards
     /// <summary>A fan that turns, at <paramref name="rpm"/>; one that stands is in another state, with no other value to hold a place for.</summary>
     private static double? Turning(GpuDetail detail, double rpm) => detail.Sensors.FanRpm is { } now && Math.Round(now) > 0 ? rpm : detail.Sensors.FanRpm;
 
-    private static FactCard Read(Locale locale, string key, GpuDetail detail, bool several, MeterSpan? load)
+    private static FactCard Read(Locale locale, string key, GpuDetail detail, bool several)
     {
         var kind = GpuKinds.Of(key);
         var card = key switch
@@ -69,32 +65,14 @@ internal static class GpuCards
             "memoryClock" => MemoryClock(locale, kind, detail),
             _ => throw new ArgumentOutOfRangeException(nameof(key), key, "no GPU fact"),
         };
-        if (card.Off is not null)
-        {
-            return card;
-        }
-
-        var adapter = Adapter(detail);
-        IReadOnlyList<FactWords> With(IReadOnlyList<FactWords> pieces) => several && key != "dedicated" ? [.. pieces, adapter] : pieces;
-        return card with
-        {
-            Context = With(card.Context),
-            ContextTall = card.ContextTall is { } tall ? With(tall) : null,
-            Awaits = Loads(key) ? FactAwaits.OtherGraph : FactAwaits.None,
-            Graph = Loads(key) && FactHistories.Of(load, GpuFactsStr.GpuFacts_Row_Load.Text(locale), 1, value => Formatting.Percent(locale, value)) is { } hour
-                ? hour with { Other = true, Peak = new FactWords(hour.Peak!.Ways) { Held = [Strings.Format(locale, Str.Facts_Peak, ("value", Formatting.Percent(locale, 1)))] } }
-                : null,
-        };
+        return card.Off is null && several && key != "dedicated" ? card with { Context = [.. card.Context, Adapter(detail)] } : card;
     }
-
-    /// <summary>[S-22244] Whether the adapter's load stands under the fact <paramref name="key"/>: what moves with it.</summary>
-    public static bool Loads(string key) => key is "temperature" or "fan" or "clock";
 
     /// <summary>[S-22243] The card without a reading: <paramref name="reasons"/> why, the first the plainest.</summary>
     public static FactCard Unread(Locale locale, string key, params IReadOnlyList<FactWords> reasons)
     {
         var kind = GpuKinds.Of(key);
-        return FactCard.Unread(kind.Class, Names(locale, kind), Tags(locale, key), reasons);
+        return FactCard.Unread(Names(locale, kind), Tags(locale, key), reasons);
     }
 
     /// <summary>[S-22243] The card on a PC without a graphics adapter.</summary>
@@ -105,7 +83,7 @@ internal static class GpuCards
         => Unread(locale, kind.Key, GpuFactsStr.GpuFacts_NotReported.Text(locale), Adapter(detail));
 
     private static FactCard Card(Locale locale, MetricKind kind, IReadOnlyList<FactFigure> figures)
-        => new(kind.Class, Names(locale, kind), figures) { Tags = Tags(locale, kind.Key) };
+        => new(Names(locale, kind), figures) { Tags = Tags(locale, kind.Key) };
 
     private static IReadOnlyList<string> Names(Locale locale, MetricKind kind)
     {
@@ -153,12 +131,9 @@ internal static class GpuCards
         {
             Limit = FactBytes.Limit(locale, total),
             Level = FactLevels.Memory(locale, share) is { Colour: ColourRole.Critical } level ? level with { Short = GpuFactsStr.GpuFacts_Full.Text(locale) } : FactLevels.Memory(locale, share),
-            SmallPicture = new FactRail(share),
-            Picture = new FactRail(share, Used(locale, share)),
 
             // Whose memory it is comes first where there are several, last where there is one.
             Context = several ? [adapter, free] : [free, adapter],
-            Rows = Rows(LoadRow(locale, detail), TemperatureRow(locale, detail), SharedRow(locale, detail)),
         };
     }
 
@@ -177,13 +152,9 @@ internal static class GpuCards
         {
             Names = integrated ? [GpuFactsStr.GpuFacts_SharedOnly.Text(locale), .. card.Names.Skip(1)] : card.Names,
             Limit = FactBytes.Limit(locale, total),
-            Dot = FactFigure.Of(card.Figures[0].Parts[0].Number),
-            SmallPicture = new FactRail(share),
-            Picture = new FactRail(share, Used(locale, share)),
             Context = [Free(locale, used, total), integrated
                 ? new FactWords(GpuFactsStr.GpuFacts_OnlyShared.Text(locale), GpuFactsStr.GpuFacts_NoneOfItsOwn.Text(locale), GpuFactsStr.GpuFacts_Integrated.Text(locale))
                 : new FactWords(GpuFactsStr.GpuFacts_PartOfPc.Text(locale), GpuFactsStr.GpuFacts_PartOfPcShort.Text(locale))],
-            Rows = Rows(MemoryRow(locale, detail), LoadRow(locale, detail)),
         };
     }
 
@@ -196,16 +167,10 @@ internal static class GpuCards
 
         // [S-22241] The driver's own limits where it names them; the table's until then.
         var (warm, hot) = detail.Sensors.Limits ?? (FactLevels.GpuWarm, FactLevels.GpuHot);
-        FactStop Stop(double at, LocalText text) => new(at, text.Format(locale, ("value", LocaleFormat.Number(locale, at, 0))));
-        var scale = new FactScale(ScaleLow, Math.Max(ScaleHigh, hot + OverHot), celsius, CpuDetailRules.Celsius(locale, ScaleLow),
-            Stop(warm, GpuFactsStr.GpuFacts_WarmAt.Local()), Stop(hot, GpuFactsStr.GpuFacts_HotAt.Local()));
         return Card(locale, kind, [FactFigure.Read(CpuDetailRules.Celsius(locale, celsius))]) with
         {
             Level = FactLevels.GpuTemperature(locale, celsius, warm, hot),
-            SmallPicture = scale,
-            Picture = scale,
             Context = Pieces(LoadPiece(locale, detail), FanPiece(locale, detail)),
-            Rows = Rows(ClockRow(locale, detail), MemoryRow(locale, detail)),
         };
     }
 
@@ -220,12 +185,8 @@ internal static class GpuCards
         var card = Card(locale, kind, [stands ? FactFigure.Of(GpuFactsStr.GpuFacts_FanOff.Text(locale)) : FactFigure.Read(Rpm(locale, rpm))]);
         return card with
         {
-            Kind = stands ? FigureKind.Text : FigureKind.Number,
-            // Off is said in letters wherever it fits.
-            Glyph = stands ? null : kind.Glyph,
             Note = LoadNote(locale, detail),
             Context = Pieces(TemperaturePiece(locale, detail)),
-            Rows = Rows(LoadRow(locale, detail), ClockRow(locale, detail), MemoryRow(locale, detail)),
         };
     }
 
@@ -234,32 +195,26 @@ internal static class GpuCards
         {
             Note = LoadNote(locale, detail),
             Context = Pieces(TemperaturePiece(locale, detail)),
-            Rows = Rows(LoadRow(locale, detail), MemoryClockRow(locale, detail), FanRow(locale, detail)),
         };
 
     private static FactCard MemoryClock(Locale locale, MetricKind kind, GpuDetail detail)
         => detail.Sensors.MemoryMhz is not { } mhz ? NotReported(locale, kind, detail) : Speed(locale, kind, mhz) with
         {
             Context = Pieces(MemoryPiece(locale, detail), LoadPiece(locale, detail)),
-            Rows = Rows(ClockRow(locale, detail), MemoryRow(locale, detail), LoadRow(locale, detail)),
         };
 
-    /// <summary>A clock: "1,605 MHz", in a small card "1.6 GHz", in the least "1.6".</summary>
+    /// <summary>A clock: "1,605 MHz", in a small card "1.6 GHz".</summary>
     private static FactCard Speed(Locale locale, MetricKind kind, double mhz)
     {
-        var ghz = LocaleFormat.Number(locale, mhz / 1000, 1);
         return Card(locale, kind, [FactFigure.Read(GpuDetailRules.Megahertz(locale, mhz))]) with
         {
-            ShortFigures = [FactFigure.Read(Strings.Format(locale, Str.Details_Units_Gigahertz, ("value", ghz)))],
-            Dot = FactFigure.Of(ghz),
+            ShortFigure = Strings.Format(locale, Str.Details_Units_Gigahertz, ("value", LocaleFormat.Number(locale, mhz / 1000, 1))),
         };
     }
 
-    // ---- the neighbours, as pieces and as rows ------------------------------------------------------------
+    // ---- the neighbours, as pieces -------------------------------------------------------------------------
 
     private static IReadOnlyList<FactWords> Pieces(params ReadOnlySpan<FactWords?> pieces) => [.. pieces.ToArray().OfType<FactWords>()];
-
-    private static IReadOnlyList<FactLine> Rows(params ReadOnlySpan<FactLine?> rows) => [.. rows.ToArray().OfType<FactLine>()];
 
     /// <summary>"RTX 4070 Laptop GPU", in little room its model alone: "RTX 4070".</summary>
     private static FactWords Adapter(GpuDetail detail)
@@ -295,32 +250,5 @@ internal static class GpuCards
                 GpuFactsStr.GpuFacts_Used.Format(locale, ("amount", FactBytes.Of(locale, Math.Min(used, total), total))),
                 GpuFactsStr.GpuFacts_Used.Format(locale, ("amount", FactBytes.Amount(locale, Math.Min(used, total), total))));
 
-    private static string Used(Locale locale, double share) => GpuFactsStr.GpuFacts_Used.Format(locale, ("amount", Formatting.Percent(locale, share)));
-
     private static string Free(Locale locale, ulong used, ulong total) => GpuFactsStr.GpuFacts_Free.Format(locale, ("amount", FactBytes.Amount(locale, total - used, total)));
-
-    private static FactLine? LoadRow(Locale locale, GpuDetail detail)
-        => Share(locale, detail) is { } load ? FactLine.Of(GpuFactsStr.GpuFacts_Row_Load.Text(locale), load, Strings.Get(locale, Str.Details_Gpu_Load)) : null;
-
-    private static FactLine? TemperatureRow(Locale locale, GpuDetail detail)
-        => detail.Sensors.Celsius is { } c ? FactLine.Of(GpuFactsStr.GpuFacts_GpuTemperature_Label.Text(locale), CpuDetailRules.Celsius(locale, c), Strings.Get(locale, Str.Details_Gpu_Temperature)) : null;
-
-    private static FactLine? FanRow(Locale locale, GpuDetail detail)
-        => detail.Sensors.FanRpm is { } rpm ? FactLine.Of(Strings.Get(locale, Str.Details_Gpu_Fan), Math.Round(rpm) <= 0 ? GpuFactsStr.GpuFacts_FanOff.Text(locale) : Rpm(locale, rpm)) : null;
-
-    private static FactLine? ClockRow(Locale locale, GpuDetail detail)
-        => detail.Sensors.CoreMhz is { } mhz ? FactLine.Of(Strings.Get(locale, Str.Details_Gpu_Clock), GpuDetailRules.Megahertz(locale, mhz), GpuFactsStr.GpuFacts_Row_Clock.Text(locale)) : null;
-
-    private static FactLine? MemoryClockRow(Locale locale, GpuDetail detail)
-        => detail.Sensors.MemoryMhz is { } mhz ? FactLine.Of(Strings.Get(locale, Str.Details_Gpu_MemoryClock), GpuDetailRules.Megahertz(locale, mhz), GpuFactsStr.GpuFacts_Short_MemoryClock.Text(locale)) : null;
-
-    private static FactLine? MemoryRow(Locale locale, GpuDetail detail)
-        => detail is { DedicatedUsed: { } used, DedicatedTotal: > 0 and var total }
-            ? FactBytes.Line(locale, GpuFactsStr.GpuFacts_GpuDedicatedMemory_Label.Text(locale), Math.Min(used, total), total)
-            : null;
-
-    private static FactLine? SharedRow(Locale locale, GpuDetail detail)
-        => detail is { SharedUsed: { } used, SharedTotal: > 0 and var total }
-            ? FactBytes.Line(locale, Strings.Get(locale, Str.Details_Gpu_Shared), Math.Min(used, total), total, GpuFactsStr.GpuFacts_Tag_Shared.Text(locale))
-            : null;
 }

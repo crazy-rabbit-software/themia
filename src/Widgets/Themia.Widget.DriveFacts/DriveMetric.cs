@@ -163,7 +163,7 @@ internal sealed partial class DriveMetricView : MetricView, IWidgetSurfaceAware
         var drives = _previewDrives ?? _host.Drives.Drives;
         var drive = _previewDrives is null ? DriveRules.Pick(drives, _config.Drive, SystemDrive.Root) : drives[0];
         Card.Key = LinkKeys.DriveLink(drive.Root);
-        Present(DriveFactRules.Of(locale, Kind, drive, drives));
+        Present(DriveFactRules.Of(locale, Kind, drive));
     }
 }
 

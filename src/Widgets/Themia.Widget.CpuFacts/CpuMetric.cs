@@ -56,7 +56,6 @@ internal sealed partial class CpuMetricPart(string key) : SystemMetricPart
 {
     private readonly WatchSlot<PerformanceSnapshot> _counts = new();
     private readonly WatchSlot<CpuFigures> _processor = new();
-    private readonly FactSeries _load = new();
     private readonly FactPrograms _programs = new(ProcessSort.Cpu);
     private ISystemFeeds? _hub;
     private ISystemMetricHost? _host;
@@ -65,10 +64,8 @@ internal sealed partial class CpuMetricPart(string key) : SystemMetricPart
     {
         _hub = hub;
         _host = host;
-        var reach = host.Reach;
         _counts.Hold(hub, Sources.Performance, static _ => { });
-        _load.Hold(hub, SystemInterests.Chart(SystemSource.Cpu).Series[0], key is "temperature" or "speed" && reach.Other, static () => { });
-        _programs.Hold(hub, key == "processes" ? reach.Context || reach.Causes : key is "temperature" or "speed" && reach.Causes, Show);
+        _programs.Hold(hub, key == "processes" && host.Reach.Context, Show);
         _processor.Hold(hub, Sources.Processor, _ => Show());
         Show();
     }
@@ -88,14 +85,13 @@ internal sealed partial class CpuMetricPart(string key) : SystemMetricPart
             Handles = counts?.Handles,
         };
 
-        host.Present(CpuCards.Of(key, new CpuRead(figures, hub.Now, _load.Span, _programs.Read())));
+        host.Present(CpuCards.Of(key, new CpuRead(figures, hub.Now, _programs.Read())));
     }
 
     public override void Detach()
     {
         _processor.Release();
         _counts.Release();
-        _load.Release();
         _programs.Release();
         _hub = null;
         _host = null;

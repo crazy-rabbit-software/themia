@@ -89,7 +89,7 @@ internal sealed partial class SunMetricView : MetricView
 
     private void Render()
     {
-        Present(SunTimeRules.Card(_time, _now, _config.EffectiveLatitude, _config.EffectiveLongitude, TimeZoneInfo.Local, Reach.Other) with { Where = _config.Place });
+        Present(SunTimeRules.Card(_time, _now, _config.EffectiveLatitude, _config.EffectiveLongitude, TimeZoneInfo.Local) with { Where = _config.Place });
     }
 }
 
