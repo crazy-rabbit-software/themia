@@ -117,7 +117,7 @@ internal sealed partial class DriveMetricView : MetricView, IWidgetSurfaceAware
     private IReadOnlyList<DriveEntry>? _previewDrives;
 
     public DriveMetricView(IWidgetHost host, MetricKind kind)
-        : base(host, kind, meter: true)
+        : base(host, kind)
     {
         _host = host;
         _config = (DriveMetricConfig)kind.Create();

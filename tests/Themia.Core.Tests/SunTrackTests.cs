@@ -26,7 +26,7 @@ public sealed class SunTrackTests
         var track = Winter((Set, "Sunset"));
 
         Assert.Equal(
-            [new FactStretch(Share(7, 35), Share(17, 14), ColourRole.TextDisabled), new FactStretch(Share(8, 11), Share(16, 38), ColourRole.TextTertiary)],
+            [new FactStretch(Share(7, 35), Share(17, 14), ColourRole.Sun, Faint: true), new FactStretch(Share(8, 11), Share(16, 38), ColourRole.Sun)],
             track.Stretches);
         Assert.Equal(Share(10, 42), track.Now);
         Assert.Equal(new FactStop(Share(16, 38), "Sunset"), track.Own);
@@ -68,7 +68,7 @@ public sealed class SunTrackTests
         Assert.True(sun.From is null && sun.To is null);
         Assert.Equal(light, sun.Always);
         Assert.Equal(
-            light ? [new FactStretch(0, 1, ColourRole.TextDisabled), new FactStretch(0, 1, ColourRole.TextTertiary)] : Array.Empty<FactStretch>(),
+            light ? [new FactStretch(0, 1, ColourRole.Sun, Faint: true), new FactStretch(0, 1, ColourRole.Sun)] : Array.Empty<FactStretch>(),
             track.Stretches);
         Assert.Null(track.Own);
         Assert.Equal(["Midnight", "Midnight", "Noon"], track.Labels.Select(l => l.Label));
@@ -77,14 +77,14 @@ public sealed class SunTrackTests
     [Fact]
     public void S22440_a_polar_night_with_twilight_shows_the_twilight_alone()
         => Assert.Equal(
-            [new FactStretch(Share(10), Share(13), ColourRole.TextDisabled)],
+            [new FactStretch(Share(10), Share(13), ColourRole.Sun, Faint: true)],
             SunTrack.Of(Locale.En, Now, default, new SunHours(new TimeOnly(10, 0), new TimeOnly(13, 0))).Stretches);
 
     [Fact]
     public void S22440_a_day_with_one_end_only_reaches_midnight()
     {
-        Assert.Equal([new FactStretch(Share(2), 1, ColourRole.TextTertiary)], SunTrack.Of(Locale.En, Now, new SunHours(new TimeOnly(2, 0), null)).Stretches);
-        Assert.Equal([new FactStretch(0, Share(23), ColourRole.TextTertiary)], SunTrack.Of(Locale.En, Now, new SunHours(null, new TimeOnly(23, 0))).Stretches);
+        Assert.Equal([new FactStretch(Share(2), 1, ColourRole.Sun)], SunTrack.Of(Locale.En, Now, new SunHours(new TimeOnly(2, 0), null)).Stretches);
+        Assert.Equal([new FactStretch(0, Share(23), ColourRole.Sun)], SunTrack.Of(Locale.En, Now, new SunHours(null, new TimeOnly(23, 0))).Stretches);
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public sealed class SunTrackTests
         {
             var track = SunTrack.Of(Locale.En, Now, new SunHours(rise, set));
             Assert.Equal(
-                [new FactStretch(0, Share(set.Hour, set.Minute), ColourRole.TextTertiary), new FactStretch(Share(rise.Hour, rise.Minute), 1, ColourRole.TextTertiary)],
+                [new FactStretch(0, Share(set.Hour, set.Minute), ColourRole.Sun), new FactStretch(Share(rise.Hour, rise.Minute), 1, ColourRole.Sun)],
                 track.Stretches);
         }
     }

@@ -52,7 +52,7 @@ public sealed partial class MeterFrame : Grid
         _frame.Titled(Title);
 
         // [S-22601] The area begins one inset under the card's top edge.
-        _frame.Least(() => MeterLayout.Body(_area.Width, _area.Height - ListEdge.Margin.Top, _facts), host);
+        _frame.Least(Body, host);
         _frame.BodySized = Stand;
         _frame.Add(_panel);
 
@@ -92,7 +92,8 @@ public sealed partial class MeterFrame : Grid
             _frame.Head.Answer(words, held);
         }
 
-        var graphed = MeterLayout.Graphed(_facts) != MeterLayout.Graphed(facts);
+        // [S-22955] What the bar asks for follows the facts: a reading that says itself in words on a low card has none there.
+        var asked = Body();
         _facts = facts;
         Bars();
         if (RollUps.IsUp(_head) || _titled is null || facts.Stale != _sign?.From || facts.Bare != _titled)
@@ -101,7 +102,7 @@ public sealed partial class MeterFrame : Grid
             _frame.Retitle();
         }
 
-        if (_area.IsMeasured && (graphed || MeterSize.Alone(_facts, new MeterRoom(_area.Width, _area.Height, 0, _head.Place != HeadPlace.Hidden)) != _alone))
+        if (_area.IsMeasured && (Body() != asked || MeterSize.Alone(_facts, new MeterRoom(_area.Width, _area.Height, 0, _head.Place != HeadPlace.Hidden)) != _alone))
         {
             Stand(_frame.Size(_area));
         }
@@ -123,6 +124,9 @@ public sealed partial class MeterFrame : Grid
             }
         }
     }
+
+    /// <summary>What the title bar asks before it stands.</summary>
+    private HeadItem Body() => MeterLayout.Body(_area.Width, _area.Height - ListEdge.Margin.Top, _facts);
 
     private bool? _titled;
 

@@ -37,6 +37,7 @@ public static class SunCards
             Note = reason,
             Context = [.. when, .. means],
             Line = [.. when, reason],
+            Says = when.FirstOrDefault() ?? reason,
             Tile = [.. when, reason, .. means],
             Stack = [FactHeld.Length(until, FactHeld.Day, u => new FactWords(FactSay.In(u).Ways[0], Formatting.Duration(u))), .. when, .. means],
             Picture = Track(day, days, (days.Clock(at), names[0])),

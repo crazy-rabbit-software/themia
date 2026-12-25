@@ -112,6 +112,28 @@ public enum ColourRole
 
     /// <summary>[S-21126] The same under a price that is up: <see cref="Gain"/> reads on it, on any wallpaper.</summary>
     GainGround,
+
+    /// <summary>
+    /// [S-22956] The steps of a scale that is known by its colours (the air's index, the UV index, a pollen), the best first. Only a graph's regions and
+    /// what is filled of them: never a text, and never a load's, which stays <see cref="Accent"/>.
+    /// </summary>
+    LevelGood,
+
+    LevelFair,
+
+    LevelModerate,
+
+    LevelPoor,
+
+    LevelBad,
+
+    LevelExtreme,
+
+    /// <summary>[S-22956] The day and the sun's way through it. Only a graph's.</summary>
+    Sun,
+
+    /// <summary>[S-22956] The moon's light, and while it is up. Only a graph's.</summary>
+    Moon,
 }
 
 /// <summary>[S-6705] The theme resource each role is drawn with: the one table, for the parts and the guards.</summary>
@@ -149,6 +171,14 @@ public static class ColourRoles
         [ColourRole.CriticalGround] = "SystemFillColorCriticalBackgroundBrush",
         [ColourRole.CautionGround] = "SystemFillColorCautionBackgroundBrush",
         [ColourRole.GainGround] = "SystemFillColorSuccessBackgroundBrush",
+        [ColourRole.LevelGood] = "ThemiaLevelGoodBrush",
+        [ColourRole.LevelFair] = "ThemiaLevelFairBrush",
+        [ColourRole.LevelModerate] = "ThemiaLevelModerateBrush",
+        [ColourRole.LevelPoor] = "ThemiaLevelPoorBrush",
+        [ColourRole.LevelBad] = "ThemiaLevelBadBrush",
+        [ColourRole.LevelExtreme] = "ThemiaLevelExtremeBrush",
+        [ColourRole.Sun] = "ThemiaSunBrush",
+        [ColourRole.Moon] = "ThemiaMoonBrush",
     };
 
     /// <summary>[S-6738] The card's own surface under its fill: the opaque base the card is laid on.</summary>

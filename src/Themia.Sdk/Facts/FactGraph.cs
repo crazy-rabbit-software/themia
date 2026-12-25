@@ -60,6 +60,12 @@ public sealed record FactCourse(IReadOnlyList<double> Values, double Low, double
     /// <summary>A second line on the same scale (the air under what it feels like), dashed.</summary>
     public IReadOnlyList<double> Partner { get; init; } = [];
 
+    /// <summary>[S-22958] Its values are never near nothing (a temperature, the air's pressure): bars of it stand on its own lowest, not on the scale's foot.</summary>
+    public bool Floats { get; init; }
+
+    /// <summary>[S-22958] Its values are shares of a whole: its scale is the whole.</summary>
+    public bool Share { get; init; }
+
     /// <summary>Drawn as a bar an hour: one from this value up is likely, so the accent's; null: a line.</summary>
     public double? Likely { get; init; }
 

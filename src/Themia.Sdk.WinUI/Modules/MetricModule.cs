@@ -33,7 +33,9 @@ public abstract class MetricModule : IWidgetModule
             DescriptionFacts = kind.DescriptionFacts,
             Glyph = kind.Glyph,
             Sizing = MetricRules.SizingOf,
-            Traits = WidgetTraits.HasItems,
+
+            // [S-22958] The whole card is one thing on the meters' card; one on the view's links lights as an item does.
+            Traits = links is null ? WidgetTraits.None : WidgetTraits.HasItems,
             Links = links ?? LinkUse.None,
             Add = new(folder, 0, rank),
             // [S-14713] [S-16638] A removed graph kind it stands in for is its card, in the box the graph had.

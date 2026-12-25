@@ -10,7 +10,7 @@ using Windows.Foundation;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-169] [S-21265] The moon at a phase, drawn true (<see cref="MoonDisc"/>), the same at every size a card draws it. The lit side is
+/// [S-169] [S-22954] The moon at a phase, drawn true (<see cref="MoonDisc"/>), the same at every size a card draws it. The lit side is
 /// the light one in both themes: on a dark card it is bright over a faint disc, on a light card white over a shaded one, so a
 /// full moon is never a black disc. A hairline rim keeps a thin crescent a moon. One disc is resized and updated as its card is laid again.
 /// </summary>
@@ -24,7 +24,7 @@ public sealed class SkyMoonDisc
     /// <summary>Over the lit side too, or a full moon on a light card would be white on white.</summary>
     private readonly Ellipse _rim = Disc();
 
-    private readonly Polygon _lit = new() { Fill = Family.Brush(ColourRole.OnWallpaper) };
+    private readonly Polygon _lit = new() { Fill = Family.Brush(ColourRole.Moon) };
 
     private double _size;
     private double _phase;

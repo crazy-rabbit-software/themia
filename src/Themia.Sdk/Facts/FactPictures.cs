@@ -1,4 +1,5 @@
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -27,10 +28,17 @@ public readonly record struct FactStop(double At, string Label);
 /// <param name="Words">The steps' words, the lowest first.</param>
 /// <param name="Now">The present step.</param>
 /// <param name="Quiet">The present step is nothing to see (no pollen at all): grey.</param>
-public sealed record FactSteps(IReadOnlyList<string> Words, int Now, bool Quiet = false) : FactPicture;
+public sealed record FactSteps(IReadOnlyList<string> Words, int Now, bool Quiet = false) : FactPicture
+{
+    /// <summary>[S-22958] Where the value stands on the whole scale, 0..1.</summary>
+    public required double At { get; init; }
 
-/// <summary>A stretch of a track in a colour of its own, 0..1.</summary>
-public readonly record struct FactStretch(double From, double To, ColourRole Role);
+    /// <summary>[S-22958] The scale's steps, each with its colour.</summary>
+    public required IReadOnlyList<GaugeSegment> Regions { get; init; }
+}
+
+/// <summary>A stretch of a track in a colour of its own, 0..1; <paramref name="Faint"/>: its lighter step (twilight beside the day).</summary>
+public readonly record struct FactStretch(double From, double To, ColourRole Role, bool Faint = false);
 
 /// <summary>A day, or the next one: its stretches, now, and the kind's own moment.</summary>
 /// <param name="Stretches">What differs from the rail, drawn in this order.</param>
@@ -43,7 +51,11 @@ public sealed record FactTrack(IReadOnlyList<FactStretch> Stretches, double? Now
 public readonly record struct FactPhase(double At, double Phase, string Label, bool Own = false);
 
 /// <summary>The next phases of the moon by date.</summary>
-public sealed record FactCycle(IReadOnlyList<FactPhase> Phases, bool Southern) : FactPicture;
+public sealed record FactCycle(IReadOnlyList<FactPhase> Phases, bool Southern) : FactPicture
+{
+    /// <summary>[S-22958] How much of the month to the card's own phase is over, 0..1.</summary>
+    public required double Over { get; init; }
+}
 
 /// <summary>Probes, one tick each, the oldest first: true where one was lost.</summary>
 public sealed record FactTicks(IReadOnlyList<bool> Lost, FactWords Left, FactWords Right) : FactPicture
@@ -166,7 +178,7 @@ public static class FactPictures
                 break;
             case FactTrack track:
                 Bar(parts, x, y + BarTop, width, ColourRole.Track);
-                foreach (var (from, to, colour) in track.Stretches)
+                foreach (var (from, to, colour, _) in track.Stretches)
                 {
                     var left = Math.Round(Math.Clamp(from, 0, 1) * width);
                     Bar(parts, x + left, y + BarTop, Math.Round(Math.Clamp(to, 0, 1) * width) - left, colour);

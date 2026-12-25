@@ -1,7 +1,7 @@
 namespace Themia.Core.Widgets;
 
 /// <summary>
-/// [S-12703] Where a slot of a plot of equal cells stands: the rain's quarter hours ([S-21203]). The weather graphs that drew
+/// [S-12703] Where a slot of a plot of equal cells stands: the rain's quarter hours ([S-21202]). The weather graphs that drew
 /// hours on a frame of their own are the weather metrics' one graph now ([S-14713]).
 /// </summary>
 public static class HourGraphRules

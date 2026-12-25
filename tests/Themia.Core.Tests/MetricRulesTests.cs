@@ -63,8 +63,8 @@ public sealed class MetricRulesTests
     [Fact]
     public void S21973_a_span_is_the_kind_s_own_until_one_is_chosen_and_one_not_offered_the_nearest_loudly()
     {
-        Assert.Equal((24, 48, 12), (MetricHours.Weather.Of(0, false), MetricHours.Weather.Of(0, true), MetricHours.Weather.Of(12, true)));
-        Assert.Equal(96, MetricHours.Air.Of(0, false));
+        Assert.Equal((24, 12, 24), (MetricHours.Weather.Of(0), MetricHours.Weather.Of(12), MetricHours.Weather.Of(96)));
+        Assert.Equal(24, MetricHours.Air.Of(0));
 
         var config = new Probe(FactClass.Live, hours: MetricHours.Weather) { Span = 96 };
         Assert.NotNull(MetricRules.RepairSpan(config, "probe"));

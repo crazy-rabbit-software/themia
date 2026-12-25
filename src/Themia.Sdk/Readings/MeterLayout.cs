@@ -24,10 +24,10 @@ public static partial class MeterLayout
     /// </summary>
     /// <param name="facts">What it shows: a fact without a graph has no body to stand a bar over, so the card says its name itself ([S-22611]).</param>
     public static HeadItem Body(double width, double height, MeterFacts? facts = null)
-        => new(width >= CardForms.Of(100) && height >= CardForms.Of(60) && Graphed(facts) ? 0 : double.PositiveInfinity, 0, Own: true);
+        => new(width >= CardForms.Of(100) && height >= CardForms.Of(facts is { Worded: true, Bare: false } ? 80 : 60) && Graphed(facts) ? 0 : double.PositiveInfinity, 0, Own: true);
 
     /// <summary>Whether there is anything to draw besides words; nothing read (yet) counts as it: the card keeps its form.</summary>
-    public static bool Graphed(MeterFacts? facts) => facts is null or { Bare: true } or { Plot: not null } or { Share: not null } or { Trend: not null } or { Directions.Count: > 0 };
+    public static bool Graphed(MeterFacts? facts) => facts is null or { Bare: true } or { Plot: not null } or { Share: not null } or { Trend: not null } or { Picture: not null } or { Directions.Count: > 0 };
 
     public static MeterFace Fit(MeterFacts facts, MeterRoom room, MeterRuler ruler)
     {
@@ -83,9 +83,10 @@ public static partial class MeterLayout
         }
 
         // [S-22724] A second quiet fact before the figure, whole or not at all.
-        if (facts is { Bare: false, Detail: { } beside })
+        if (facts is { Bare: false } and ({ Detail: not null } or { Picture: not null, Worded: false }))
         {
-            return ([[new(beside.Value, MeterStep.Caption, dim, AtEnd: true), Quiet("   "), .. figure], figure], 0);
+            var least = facts.Figure.Least is { } small ? facts.Figure with { Value = small, Held = facts.Figure.LeastHeld ?? FigureTemplate.Of(small), Unit = string.Empty, HeldUnit = null } : null;
+            return ([.. facts.Detail is { } aside ? new MeterRun[][] { [new(aside.Value, MeterStep.Caption, dim, AtEnd: true), Quiet("   "), .. figure] } : [], figure, .. least is null ? new MeterRun[][] { } : [Said(least, facts.Role)]], least is null ? 0 : 1);
         }
 
         return facts is { Bare: false, ShareName.Length: > 0 } ? ([[.. figure, Quiet(" " + facts.ShareName)], figure], 0)
@@ -261,9 +262,11 @@ public static partial class MeterLayout
             double Taken(MeterWord w) => Wide(lead, s.Unit) + (MeterLayout.Held(w) is var held ? Wide(held.Value, s.Figure) + Wide(held.Unit, s.Unit) : 0);
             var said = Taken(word) <= width ? word : Taken(word.Shortened) <= width ? word.Shortened : word with { Unit = string.Empty, HeldUnit = string.Empty };
             var step = s.Figure;
-            if (said.Unit.Length == 0 && word.Unit.Length > 0 && said.Least is { } least)
+
+            // [S-22950] An answer in words ("Stops in 45m") says its least one ("45m") before it goes small.
+            if (said.Unit.Length == 0 && said.Least is { } least && (word.Unit.Length > 0 || (f is { Picture: not null, Worded: false } && Taken(word) > width)))
             {
-                said = said with { Value = least };
+                said = said with { Value = least, Held = said.LeastHeld ?? said.Held };
             }
 
             // An address or a word is never cut: it goes down a step where it is wider than the card.

@@ -45,8 +45,8 @@ public static class SunTrack
     /// <param name="own">The card's own moment and its name; null: it has none (a length), or it does not happen.</param>
     public static FactTrack Of(Locale locale, TimeOnly now, SunHours sun, SunHours twilight = default, TimeOnly? noon = null, (TimeOnly At, string Label)? own = null)
     {
-        var stretches = twilight.Stretches.Select(s => new FactStretch(s.From, s.To, ColourRole.TextDisabled))
-            .Concat(sun.Stretches.Select(s => new FactStretch(s.From, s.To, ColourRole.TextTertiary)));
+        var stretches = twilight.Stretches.Select(s => new FactStretch(s.From, s.To, ColourRole.Sun, Faint: true))
+            .Concat(sun.Stretches.Select(s => new FactStretch(s.From, s.To, ColourRole.Sun)));
 
         // The more telling first: the slot leaves out a word that would touch one before it.
         var labels = new List<FactStop>();

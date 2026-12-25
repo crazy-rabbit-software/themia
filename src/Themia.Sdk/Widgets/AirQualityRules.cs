@@ -153,13 +153,7 @@ public static class AirQualityRules
     /// </summary>
     public static PollenLevel Level(PollenType type, double grains)
     {
-        var (moderate, high) = type switch
-        {
-            PollenType.Alder or PollenType.Birch or PollenType.Olive => (10.0, 100.0),
-            PollenType.Ragweed => (5.0, 20.0),
-            _ => (10.0, 50.0),
-        };
-
+        var (moderate, high) = Steps(type);
         return grains switch
         {
             < 1 => PollenLevel.None,
@@ -168,6 +162,27 @@ public static class AirQualityRules
             _ => PollenLevel.High,
         };
     }
+
+    /// <summary>[S-22958] Where <paramref name="grains"/> stand on the scale, 0 to 1: three equal parts, low, moderate and high, the open last one as wide in grains as the one before; none in the air is 0.</summary>
+    public static double PollenPosition(PollenType type, double grains)
+    {
+        var (moderate, high) = Steps(type);
+        return Level(type, grains) switch
+        {
+            PollenLevel.None => 0,
+            PollenLevel.Low => grains / moderate / 3,
+            PollenLevel.Moderate => (1 + ((grains - moderate) / (high - moderate))) / 3,
+            _ => (2 + Math.Min(1, (grains - high) / (high - moderate))) / 3,
+        };
+    }
+
+    /// <summary>From how many grains a pollen is moderate, and from how many high.</summary>
+    private static (double Moderate, double High) Steps(PollenType type) => type switch
+    {
+        PollenType.Alder or PollenType.Birch or PollenType.Olive => (10.0, 100.0),
+        PollenType.Ragweed => (5.0, 20.0),
+        _ => (10.0, 50.0),
+    };
 
     /// <summary>
     /// [S-5106] The pollen worth naming, worst level first (the larger count breaks a tie), types at

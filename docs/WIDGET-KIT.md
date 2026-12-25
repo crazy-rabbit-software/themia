@@ -3612,8 +3612,8 @@ The agenda has one size: an event is its name over its time and place, its calen
 
 Every kind of one reading (the facts of the CPU, the graphics card, memory, battery, drives, network, ping, weather, air, sun
 and moon) is one card laid by one plan (SPEC METRICS, [S-21960]..[S-21974]). The kind gives a record, `FactCard`;
-`FactCardPlan.Of` says what of it stands in a box; `FactPanel` draws it. A family writes no layout, no drawing and no light of
-its own. No title bar and no glyph before the name at any size: the first line names the fact and its subject ("Free on System
+it stands on the meters' card (`FactMeter`, SPEC [S-22611], [S-22958]): name, figure and one line, or under a title bar the one graph of the
+fact itself. A family writes no layout, no drawing and no light of its own. No title bar and no glyph before the name at any size: the first line names the fact and its subject ("Free on System
 (C:)"), and the host, adapter or window stands in the context.
 
 - **Three classes** (`FactClass`). **Live**, a reading that moves: natural 300 x 60. **Moment**, fixed for the day (a time, a

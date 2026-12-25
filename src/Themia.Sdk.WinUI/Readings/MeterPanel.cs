@@ -21,6 +21,8 @@ internal sealed partial class MeterPanel : PlacedPanel
     private readonly TextRuler _ruler = new();
     private readonly List<Written> _texts = [];
     private readonly List<MeterArchView> _arcs = [];
+    private readonly List<MeterPiecesView> _drawn = [];
+    private readonly List<SkyMoonDisc> _moons = [];
     private MeterFacts? _facts;
     private MeterRoom _room;
 
@@ -54,7 +56,7 @@ internal sealed partial class MeterPanel : PlacedPanel
         }
 
         var face = MeterLayout.Fit(facts, _room with { Width = width, Height = height + _room.Bar }, (text, step) => _ruler.Wide(text, MeterSteps.Of(step)));
-        var (texts, arcs) = (0, 0);
+        var (texts, arcs, drawn, moons) = (0, 0, 0, 0);
         foreach (var part in face.Parts)
         {
             switch (part)
@@ -70,6 +72,17 @@ internal sealed partial class MeterPanel : PlacedPanel
                     var ring = Next(_arcs, ref arcs, static () => new MeterArchView());
                     ring.Show(arc);
                     Put(ring, arc.Box);
+                    break;
+                case MeterDrawn picture:
+                    var view = Next(_drawn, ref drawn, static () => new MeterPiecesView());
+                    view.Show(picture.Pieces);
+                    Put(view, picture.Box);
+                    break;
+                case MeterMoon moon:
+                    var disc = Next(_moons, ref moons, static () => new SkyMoonDisc());
+                    disc.Resize(moon.Box.Width);
+                    disc.Update(moon.Phase, moon.Southern, up: true);
+                    Put(disc.Root, moon.Box);
                     break;
             }
         }

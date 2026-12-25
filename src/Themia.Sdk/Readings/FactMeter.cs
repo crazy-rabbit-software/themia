@@ -30,8 +30,11 @@ public static class FactMeter
             return facts with { Bare = true, Role = ColourRole.TextSecondary, Contexts = [.. reasons.SelectMany(Worded)] };
         }
 
+        var picture = Picture(card);
         return facts with
         {
+            Picture = picture,
+            Worded = picture is not null,
             Role = card.Stale is null ? card.Level?.Colour ?? ColourRole.TextPrimary : ColourRole.TextTertiary,
             Contexts = Line(card),
             Plot = card.Graph is FactHistory { Other: false } history ? history.Plot : null,
@@ -42,12 +45,46 @@ public static class FactMeter
         };
     }
 
-    /// <summary>The one line: what the figure means; else its reason or limit; else the first thing the card has to say of it.</summary>
+    /// <summary>
+    /// [S-22958] The graph of a fact of the sky (WR-181: a graph only of the fact itself): where it stands on its scale, its place in the day or
+    /// the month, else its coming hours; null: it has none, or a history the meters draw themselves.
+    /// </summary>
+    private static MeterPicture? Picture(FactCard card) => (card.SmallPicture ?? card.Picture, card.Graph) switch
+    {
+        (FactSteps steps, _) => Level(steps),
+        (FactTrack track, _) => new MeterStrip([.. track.Stretches.Select(s => new MeterSpell(s.From, s.To, s.Role, s.Faint))], track.Now is > 0 ? track.Now : null),
+        (FactCycle cycle, _) => new MeterLevel(cycle.Over, [], ColourRole.Moon),
+        (_, FactCourse { Other: false } course) => Columns(course),
+        _ => card.Ages && card.Awaits.HasFlag(FactAwaits.Graph) ? MeterColumns.Awaited : null,
+    };
+
+    /// <summary>[S-22952] A place among steps, each in its own colour.</summary>
+    public static MeterLevel Level(FactSteps steps)
+    {
+        ArgumentNullException.ThrowIfNull(steps);
+        return new(steps.At, steps.Regions);
+    }
+
+    /// <summary>[S-22951] The hours from now on; the course's first is the one before.</summary>
+    public static MeterColumns Columns(FactCourse course)
+    {
+        List<MeterColumn> bars = [.. course.Values.Skip(1).Select(v => new MeterColumn(v, course.Likely is { } likely && !(v >= likely) ? ColourRole.TextTertiary : ColourRole.Accent))];
+        if (course.Floats)
+        {
+            return MeterColumns.Apart(bars);
+        }
+
+        // The hours fill the graph (WR-180); only next to nothing is drawn small, so a breath of wind is no storm.
+        var most = bars.Select(b => b.Value).Where(double.IsFinite).DefaultIfEmpty(0).Max();
+        return new(bars, course.Low, course.Share ? course.High : Math.Max(most, course.High / 4));
+    }
+
+    /// <summary>The one line: the card's own; else what the figure means; else its reason or limit; else the first thing the card has to say of it.</summary>
     private static IReadOnlyList<MeterWording> Line(FactCard card)
     {
         var said = card.Level?.Said is { } word && !word.Ways.Any(card.Figures[0].Says) ? word : null;
         var limit = Figure(card).Limited ? null : card.Limit;
-        return (said ?? card.Note ?? limit ?? (card.Line ?? card.Context).FirstOrDefault()) is { } line ? [.. Worded(line)] : [];
+        return (card.Says ?? said ?? card.Note ?? limit ?? (card.Line ?? card.Context).FirstOrDefault()) is { } line ? [.. Worded(line)] : [];
     }
 
     private static IEnumerable<MeterWording> Worded(FactWords words) => words.Ways.Select((way, i) =>

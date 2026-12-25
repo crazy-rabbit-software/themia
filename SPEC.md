@@ -1476,7 +1476,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   slot at nothing draws its rest, the least column in the Track role, so every slot still shows ([S-6753]); its columns
   stand edge to edge (`ChartPlot.BarX`, [S-16450]). The rest for a slot at nothing is the builder's reading of the owner's
   "default values in the graph" in this look, not his sentence. Tests `ChartPlotTests.S19110_`;
-  the rain's own bars ([S-21203]) follow the same.
+  the rain's own bars ([S-21202]) follow the same.
 - **[S-16450]** **The columns spread edge to edge** (owner, 2026-11-19: "Plot edge to edge"): the first column's left side on the plot's left edge,
   the last's right side on its right, the middles alike apart, each the one bar look's width (`ChartPlot.BarX`, `BarWidth`). Test
   `ChartPlotTests.S16450_`.
@@ -6763,7 +6763,7 @@ What every widget about the user's time says and draws alike (WR-170, WR-171). O
 ### The system meters' card (METERCARD)
 
 What CPU, GPU, memory, the disk trio, the network trio, ping, battery and drive share (WR-176..WR-188): one card, three styles, and with them
-the one-fact system widgets ([S-22611]). Pure `Themia.Sdk/Readings/`, drawing `Themia.Sdk.WinUI/Readings/`; tests `MeterSpanTests`,
+the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-22957]). Pure `Themia.Sdk/Readings/`, drawing `Themia.Sdk.WinUI/Readings/`; tests `MeterSpanTests`,
 `MeterLayoutTests`.
 
 - **[S-22600]** **Three styles** (`MeterStyle`, `IMeterStyle`): Bars, Gauge and Bar, the same three for every meter and for the one-fact widgets
@@ -6811,6 +6811,25 @@ the one-fact system widgets ([S-22611]). Pure `Themia.Sdk/Readings/`, drawing `T
 - **[S-22623]** **A reading writes what stands, it builds nothing** (`MeterArchView`, `DrawnPath`, `HeadView`): the band's stretches, the bars' shapes and the
   title bar's runs are kept and written again where they changed, a name's width and the mark over the bar are remembered. Built anew each second they
   were most of the garbage, and each collection stopped the desktop for about 60 ms. `--check meter-draw` judges it. The tasks too are drawn again only when changed ([S-22621]).
+- **[S-22950]** **A picture in the graph's place** (`MeterFacts.Picture`, `MeterPictures`, drawn by `MeterPiecesView`): what is no history of a load (the hours ahead, a
+  place on a scale, a day, a month) stands where a meter's bars, gauge or bar do, in their margins and on every size as they do, whatever the style; so
+  WR-176..WR-190 hold for it. An answer in words ("Stops in 45m") says its least one ("45m") before it goes a step down. Tests `MeterPicturesTests.S22950_`.
+- **[S-22951]** **Bars ahead** (`MeterColumns`): a bar a step of time, now the first, over the whole width; where they would be under 5.5 wide with their gap, the nearer half of them.
+  Nothing there is a quiet stub, an unknown one a gap. Values that are never near nothing (a temperature, the air's pressure) stand on their own lowest, which keeps
+  three tenths of the height, over at least 3 units, so the bars tell them apart and a steady day is level. One that is awaited keeps its place empty. Tests `MeterPicturesTests.S22951_`.
+- **[S-22952]** **A place on a scale** (`MeterLevel`): the thick bar of [S-22612] in the scale's bands, or the gauge's band, filled up to the value, each band in its own colour
+  (WR-43); what is ahead is faint.
+- **[S-22953]** **A day** (`MeterStrip`): one thick bar from midnight to midnight, its stretches in their colours, a mark at now that stands free of them. Tests `MeterPicturesTests.S22953_`.
+- **[S-22954]** **The moons** (`MeterMoons`): discs from tonight to the next full or new moon in equal steps of time, as large as the card lets them be, side by side, on a high card
+  under each other; never two for one day, and where one has room, tonight's. Tests `MeterPicturesTests.S22954_`.
+- **[S-22955]** **A single value is words on a low or small card** (`MeterFacts.Worded`): its graph and title bar begin at 80 high and 100 wide; under that it is name, figure and one line, as
+  every one-fact system widget is. A widget of its own (the weather now, the rain) is its graph there. The bar is asked for again when the reading comes. Tests `MeterPicturesTests.S22955_`.
+- **[S-22956]** **The sky's and the scales' colours** are tokens (`ColourRole`, App.xaml): the sun, the moon and the six bands of a scale, light and dark.
+- **[S-22957]** **A widget on the meters' card that is no meter** (`MeterFrameView`): it hands over its title, its facts, or why there are none; the frame, the message, the pointer's
+  light, the title bar's settings and the roll-up are the base's. The weather summary, rain, air quality, the sun and the moon stand on it.
+- **[S-22958]** **The one-fact widgets of the sky** (`FactMeter`) are on the same card as the system's ([S-22611]): the weather, the air, the sun's and the moon's times. The graph is only of
+  the fact itself: its bands, its place in the day or the month, or its coming hours; one without any (cloud cover, high and low) is words at every size. The hours fill the
+  card, scaled to their highest; a share of a whole stands on the whole, and next to nothing never fills more than its part of a quarter of the kind's scale. Tests `MeterPicturesTests.S22958_`.
 - **[S-22630]** **A change after the figure** (`MeterFacts.Change`, a stock's) stands in its own colour after it, and a smaller fact before it
   (`Detail`, one share's price before the worth); all in the room of their widest ([S-22613]). In a narrow title bar the detail goes first, then
   the figure is rounded, then the change goes. A lead (a logo) stands before the name. Tests `StockFactsTests.S21108_`.
@@ -12487,8 +12506,7 @@ one base, since 2026-12-23 **one card laid by one plan** ([S-21960]..[S-21974]).
 kind gives), `FactCardPlan.cs` (the one pure plan), `FactPlan.cs` (its parts, and `FactReach`, what a box may show at most),
 `FactPictures.cs` (the seven pictures), `FactGraph.cs` (the graphs), `FactLevels.cs` (the one table of levels), their words in
 `Localization/Locales/facts/`; `Themia.Sdk/Widgets/Metrics.cs` (the styles, the natural size, the span, the plainest record),
-`Themia.Sdk/Modules/MetricKind.cs` (a kind as data), `Themia.Sdk/Model/Configs/MetricConfig.cs`; `Themia.Sdk.WinUI/Facts/` (`FactPanel.cs`
-draws a plan, `FactCurveDrawing.cs` a forecast), `Themia.Sdk.WinUI/Widgets/MetricView.cs` (+ `.Preview.cs`: the one view),
+`Themia.Sdk/Modules/MetricKind.cs` (a kind as data), `Themia.Sdk/Model/Configs/MetricConfig.cs`; `Themia.Sdk.WinUI/Facts/` (`FactRowsView.cs`), `Themia.Sdk.WinUI/Widgets/MetricView.cs` (+ `.Preview.cs`: the one view),
 `Widgets/Details/SystemMetric.cs` (the system families' half over the hub), `Modules/MetricModule.cs`, `Shell/MetricMenuLines.cs`,
 `Themia.Core/Storage/KindMerges.cs` (the one in-place replacement: the graph kinds); the families are their projects: Weather facts, Air
 facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and Moon times (`src/Widgets/Themia.Widget.<Family>`, each a
@@ -12496,7 +12514,8 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
 `MetricRulesTests` (Core), `MetricFitTests` (every kind), each family's, `GraphMergeTests.S14713_`, `ReadyMadeGroupsTests`.
 
 - **[S-21960]** **One card, one plan, three classes.** Every one-fact kind gives a record (`FactCard`) and `FactCardPlan.Of(card, width,
-  height, ...)` alone says what of it stands in a box, in which wording and where; `FactPanel` draws that and chooses nothing. No title bar
+  height, ...)` alone says what of it stands in a box, in which wording and where. *(Since 2026-12-25 every
+  kind is drawn on the meters' card, [S-22611], [S-22958]; the plan gives no card its parts any more.)* No title bar
   and no glyph before the name at any size. A kind is **Live** (a reading that moves: natural 300 x 60), **Moment** (fixed for the day: a
   time, a date, a single pollen: 300 x 30, typed as a live one) or **Constant** (a count, a size, a maker: 300 x 30, its name secondary, its
   figure Body 400, never a picture, a graph or a colour). Every box from 20 x 20 up is drawn. Lengths that hold text grow with the user's
@@ -12580,8 +12599,8 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
 - **[S-21972]** **The styles that went** (thin row, row, tile, graph behind, graph below) load as Card in the box they were saved with, logged
   (`MetricStyles`, [S-21330]); on a kind without a style the key itself, a stored trend and chart type are unknown keys, dropped loudly. Tests
   `MetricFitTests.S21972_`.
-- **[S-21973]** **The hours are a setting** where the service sends a fact by the hour (`MetricKind.Hours`): the weather's Automatic (24, from 560 wide
-  48), 12, 24 or 48; the air's Automatic (the four days), 24, 48 or 96. One not offered is the nearest, loudly. A shared setting
+- **[S-21973]** **The hours are a setting** where the service sends a fact by the hour (`MetricKind.Hours`): the weather's Automatic (24 at every size,
+  WR-180), 12, 24 or 48; the air's Automatic (24), 24 or 48. One not offered is the nearest, loudly. A shared setting
   (`SharedSettings.MetricSpan`). Tests `MetricRulesTests.S21973_`, `MetricFitTests.S21973_`.
 - **[S-21974]** **What every record must hold in every box** is one shared check (`tests/Shared/FactPlans.cs`, `FactPlans.Hold`): the scheme's 50 boxes, on
   a card and on a transparent one: every part inside, no text over another, the same inset left and right, whole DIPs, nothing the reach did
@@ -12605,8 +12624,8 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   "512 of 931 GB") is not taken to say a piece more beside it, nor for a larger type. An end of the rail that says the shown figure is left
   off, its place kept: no figure stands twice. Tests `FactCardPlanTests.S21979_`, and `FactPlans.NeverLess` for every record.
 - **[S-22440]** **The day's track**, the picture of every card about the sun (`SunTrack` in `Themia.Sdk/Facts/SunTrack.cs`, its words in
-  `Localization/Locales/facts-sky/`): the day from midnight to midnight, on the clock the card writes, as one line. First to last light is the
-  faintest text's grey, sunrise to sunset the third text's over it; now is the one accent dot, the card's own moment an upright mark in the
+  `Localization/Locales/facts-sky/`): the day from midnight to midnight, on the clock the card writes, as one line. Sunrise to sunset is the sun's
+  yellow, first to last light its fainter step under it; now is the one accent dot, the card's own moment an upright mark in the
   primary text. A day whose light ends past midnight, or whose rise is after its set on that clock, is light at both ends of the line; a day
   without a rise and a set is light from end to end or not at all; one end alone reaches midnight. Under it the own moment's name, then
   Sunrise, Sunset, Midnight at both ends and Noon, each only where it touches none before it. The track of a length has no own moment: its
@@ -18648,7 +18667,7 @@ quarters), `Samples/SampleHours.cs`, `Sync/WebInterests.cs` (`HoursInterest`, `A
   weather's cadence ([S-3780]), the air's never faster than hourly ([S-5101]). Synced by `WebSync` like the other answers
   ([S-2663]), kept on the online shelf ([S-5161]: `OnlineSource.Hours`/`AirHours`, a day at most).
 - **[S-12703]** *(Retired by [S-14713]: no frame of its own; the metrics' one graph, [S-14220].)* A slot of a plot of
-  equal cells stands on its cell's middle (`HourGraphRules.X`: the rain's quarter hours, [S-21203]).
+  equal cells stands on its cell's middle (`HourGraphRules.X`: the rain's quarter hours, [S-21202]).
 - **[S-12704]** *(Retired by [S-14712]: a metric's sizing.)*
 - **[S-12705]** *(Retired by [S-14711]: the window is the metric's span, `MetricRules.Hours` from the hour before the one
   under way.)*

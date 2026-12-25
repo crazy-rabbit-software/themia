@@ -57,7 +57,7 @@ public readonly record struct MoonTimes(DateTimeOffset? Rise, DateTimeOffset? Se
 public static class MoonPhase
 {
     /// <summary>Mean length of a lunation, days.</summary>
-    private const double SynodicMonth = 29.53058867;
+    public const double SynodicMonth = 29.53058867;
 
     /// <summary>The new moon of 2000-01-06 18:14 UTC, as a Julian day. The anchor of the model.</summary>
     private const double KnownNewMoon = 2451550.1;

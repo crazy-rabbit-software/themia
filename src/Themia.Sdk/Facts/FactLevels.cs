@@ -111,6 +111,21 @@ public static class FactLevels
         return Say(locale, UvWord(level), Colour(AirQualityRules.Tone(level))) with { Held = [.. UvWords(locale).Select(w => new FactWords(w))] };
     }
 
+    /// <summary>[S-22958] A level's word and what comes ("Low, up to 2 at 1 PM"), the word alone where that has no room.</summary>
+    public static FactWords With(FactWords level, FactWords? more)
+    {
+        ArgumentNullException.ThrowIfNull(level);
+        if (more is null)
+        {
+            return level;
+        }
+
+        static IReadOnlyList<string> Both(FactWords first, FactWords second) => [.. second.Ways.Select(way => Str.Facts_With.Format(("fact", first.Ways[0]), ("more", way))), .. first.Ways];
+        var levels = level.Held.Append(level).ToList();
+        var coming = more.Held.Append(more).ToList();
+        return new FactWords([.. Both(level, more)]) { Held = [.. levels.SelectMany(l => coming.Select(c => new FactWords([.. Both(l, c)])))] };
+    }
+
     /// <summary>Which of <see cref="UvWords"/> it is.</summary>
     public static UvLevel UvStep(double index) => AirQualityRules.Uv(Math.Round(index, MidpointRounding.AwayFromZero));
 

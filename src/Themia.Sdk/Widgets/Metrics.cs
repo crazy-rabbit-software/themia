@@ -55,24 +55,23 @@ public interface IMetricStyle : IMetric, IMeterStyle;
 /// <summary>[S-21973] A single metric whose graph covers hours: how many is a setting (<see cref="MetricKind.Hours"/>).</summary>
 public interface IMetricSpan : IMetric
 {
-    /// <summary>The hours its graph covers; 0: by the card's width.</summary>
+    /// <summary>The hours its graph covers; 0: the kind's own.</summary>
     int Span { get; set; }
 }
 
 /// <summary>[S-21973] The hours a kind's graph can cover.</summary>
 /// <param name="Automatic">What it covers by itself.</param>
-/// <param name="Wide">What it covers by itself on a card from 560 wide.</param>
 /// <param name="Choices">What the user can fix it to, the fewest first.</param>
-public sealed record MetricHours(int Automatic, int Wide, IReadOnlyList<int> Choices)
+public sealed record MetricHours(int Automatic, IReadOnlyList<int> Choices)
 {
-    /// <summary>The weather's: a day, two on a wide card.</summary>
-    public static MetricHours Weather { get; } = new(24, 48, [12, 24, 48]);
+    /// <summary>The weather's: a day, at every size (WR-180).</summary>
+    public static MetricHours Weather { get; } = new(24, [12, 24, 48]);
 
-    /// <summary>The air's: the four days its forecast has.</summary>
-    public static MetricHours Air { get; } = new(96, 96, [24, 48, 96]);
+    /// <summary>The air's: a day, a bar an hour.</summary>
+    public static MetricHours Air { get; } = new(24, [24, 48]);
 
-    /// <summary>The hours covered with <paramref name="stored"/> set, on a card from 560 wide or on a narrower one.</summary>
-    public int Of(int stored, bool wide) => Choices.Contains(stored) ? stored : wide ? Wide : Automatic;
+    /// <summary>The hours covered with <paramref name="stored"/> set.</summary>
+    public int Of(int stored) => Choices.Contains(stored) ? stored : Automatic;
 }
 
 /// <summary>

@@ -91,11 +91,9 @@ public sealed class FactSegmentsTests
             Assert.All(bars.Where((_, i) => i != steps.Now), b => Assert.Equal(rail, b.Role));
         }
 
-        // The views' own: the meter's bar (alone and in parts) and the air card's marks.
+        // The views' own: the meter's bar (alone and in parts).
         var role = $"{nameof(ColourRole)}.{rail}";
         var tracks = Regex.Matches(File.ReadAllText(RepoFiles.At("src", "Themia.Sdk.WinUI", "Kit", "Family", "ChartBlock.cs")), @"(?:_track|var part) = \(?new Border \{ Background = Family\.Brush\(([\w.]+)\)");
         Assert.Equal([role, role], tracks.Select(m => m.Groups[1].Value));
-        var marks = Regex.Match(File.ReadAllText(RepoFiles.At("src", "Widgets", "Themia.Widget.AirQuality", "AirQualityView.cs")), @"Family\.Brush\(lit \?\? ([\w.]+)\)");
-        Assert.Equal(role, marks.Groups[1].Value);
     }
 }
