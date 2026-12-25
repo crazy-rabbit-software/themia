@@ -16,7 +16,7 @@ namespace Themia.App.Shell.Gallery;
 /// [S-3583] settings › General, its Licence, Data and About tabs, open on the stand-in display:
 /// <c>-pro-&lt;state&gt;</c> for each licence state the License page's render showed (<c>free</c>,
 /// <c>refused</c> (a refusal said on top), <c>pro</c>, <c>grace</c>, <c>offline</c>), and
-/// <c>-pro-developer</c>, <c>-pro-onsale</c> (the Store's price on Upgrade), <c>-pro-buying</c> (the
+/// <c>-pro-developer</c> and <c>-pro-developer-with</c> (a development build's two licence tabs), <c>-pro-onsale</c> (the Store's price on Upgrade), <c>-pro-buying</c> (the
 /// Store's dialog waited for); <c>-backup</c>, <c>-backup-done</c> (how an export and an import went,
 /// under their lines), <c>-backup-import</c> (the question an import asks, over a made-up file, its
 /// <c>-popup0</c>), <c>-backup-reset</c> (the reset's "are you sure?"); <c>-about</c>,
@@ -47,6 +47,9 @@ internal static partial class EditBarRender
         {
             await SettingsShot(screen, outDir, theme, "general" + name, host, p, view => Click(view, click)).ConfigureAwait(true);
         }
+
+        // [S-20670] A development build's other licence tab.
+        await SettingsShot(screen, outDir, theme, "general-pro-developer-with", new RenderSettingsHost(), p + "/with").ConfigureAwait(true);
 
         // [S-23623] Moments of the confetti as the tab opens with Pro, posed: a picture sees no compositor animation.
         foreach (var ms in new[] { 150, 400, 800, 1300, 1800 })

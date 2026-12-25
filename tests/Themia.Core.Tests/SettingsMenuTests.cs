@@ -99,7 +99,7 @@ public sealed partial class SettingsMenuTests
     [
         .. SettingsMenu.General(host), .. SettingsMenu.Desktop(host), SettingsMenu.Appearance(host), SettingsMenu.Accounts(host), SettingsMenu.Formats(host),
         SettingsMenu.Motion(host),
-        SettingsMenu.Pro(host), SettingsMenu.Backup(host), SettingsMenu.Uninstall(host), SettingsMenu.Versions(host), SettingsMenu.About(host),
+        .. SettingsMenu.Pro(host), SettingsMenu.Backup(host), SettingsMenu.Uninstall(host), SettingsMenu.Versions(host), SettingsMenu.About(host),
     ];
 
     private static T At<T>(FakeHost host, params string[] path)

@@ -1,4 +1,5 @@
 using Themia.App.Shell;
+using Themia.Core.Licensing;
 using Themia.Core.Localization;
 using Themia.Core.Settings;
 using Themia.Core.Shell;
@@ -35,11 +36,11 @@ public sealed partial class SettingsMenuTests
         Assert.Null(SettingsPages.Appearance(new FakeHost()).Sections[0].Lines.OfType<SettingsPreview>().Single().Name);
     }
 
-    /// <summary>[S-20310] The General page's five tabs, what stands on each, every section open.</summary>
+    /// <summary>[S-20310] The General page's five tabs, as the Store's build has them, what stands on each, every section open.</summary>
     [Fact]
     public void S20310_general_is_five_tabs_whose_sections_stand_open()
     {
-        var page = SettingsPages.General(new FakeHost());
+        var page = SettingsPages.General(Licensed(LicenseTier.Free, LicenseBasis.StoreFree));
         IEnumerable<SettingsLine> On(string tab) => page.Sections.Where(s => page.Tabs.Single(t => t.Key == tab).Sections.Contains(s.Key)).SelectMany(s => s.Lines);
 
         Assert.Equal(["General", "Licence", "Data", "Versions", "About"], page.Tabs.Select(t => t.Title));
@@ -99,7 +100,7 @@ public sealed partial class SettingsMenuTests
         var notes = SettingsPages.Lines(SettingsPages.General(new FakeHost())).OfType<SettingsNote>()
             .Where(n => n.Text.Length > 0 && !n.Key.StartsWith("versions/", StringComparison.Ordinal));
 
-        Assert.Equal(["pro/states", "pro/without/status/detail", "pro/with/status/detail"], notes.Select(n => n.Key));
+        Assert.Equal(["pro/status/detail", "pro/with/status/detail"], notes.Select(n => n.Key));
         Assert.DoesNotContain(SettingsPages.Lines(SettingsPages.General(new FakeHost())), l => l is SettingsReading { Text: "Open-Meteo" });
     }
 
@@ -110,7 +111,7 @@ public sealed partial class SettingsMenuTests
         var host = new FakeHost();
         var versions = SettingsMenu.Versions(host).Lines.OfType<SettingsSubmenu>().ToList();
         Assert.NotEmpty(versions);
-        IReadOnlyList<SettingsLine>[] opened = [.. versions.Select(v => v.Lines), .. versions.SelectMany(v => v.Lines.OfType<SettingsSubmenu>()).Select(m => m.Lines), .. SettingsMenu.Pro(host).Lines.OfType<SettingsSubmenu>().Select(s => s.Lines)];
+        IReadOnlyList<SettingsLine>[] opened = [.. versions.Select(v => v.Lines), .. versions.SelectMany(v => v.Lines.OfType<SettingsSubmenu>()).Select(m => m.Lines), .. SettingsMenu.Pro(host).Select(s => s.Lines)];
         Assert.All(opened, lines => Assert.All(SettingsRows.Levels(lines, 0, l => l.Inset), level => Assert.Equal(0, level)));
     }
 
@@ -333,7 +334,7 @@ public sealed partial class SettingsMenuTests
             SettingsLine[] roots =
             [
                 .. SettingsMenu.General(host), .. SettingsMenu.Desktop(host), SettingsMenu.Appearance(host), SettingsMenu.Accounts(host), SettingsMenu.Formats(host),
-                SettingsMenu.Motion(host), SettingsMenu.Backup(host), SettingsMenu.Pro(host), SettingsMenu.About(host),
+                SettingsMenu.Motion(host), SettingsMenu.Backup(host), .. SettingsMenu.Pro(host), SettingsMenu.About(host),
             ];
             return roots.SelectMany(r => r is SettingsSubmenu s && !s.Page ? s.Lines : [r]).SelectMany(l => l is SettingsSubmenu { Card: true } c ? c.Lines : [l]);
         }

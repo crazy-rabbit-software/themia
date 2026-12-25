@@ -76,7 +76,7 @@ public sealed partial class SettingsMenuTests
     // ---- [S-3570] Licence --------------------------------------------------------------------------
 
     [Fact]
-    public void S20670_a_store_build_shows_its_own_state_alone_and_a_build_without_a_package_both()
+    public void S20670_a_store_build_has_the_one_tab_and_a_build_without_a_package_one_for_each_licence()
     {
         var free = new LicenseStatus(LicenseTier.Free, LicenseBasis.StoreFree);
         var pro = new LicenseStatus(LicenseTier.Pro, LicenseBasis.StorePro);
@@ -85,16 +85,16 @@ public sealed partial class SettingsMenuTests
         foreach (var basis in Enum.GetValues<LicenseBasis>().Where(b => b != LicenseBasis.DeveloperBuild))
         {
             var status = new LicenseStatus(LicenseTier.Free, basis);
-            Assert.Equal([new ProState("pro", null, status, Real: true)], SettingsMenu.ProStates(status));
+            Assert.Equal([new ProState("pro", "Licence", status, Real: true)], SettingsMenu.ProStates(status));
         }
 
         Assert.Equal(
-            [new ProState("pro/without", "Without Pro", free, Real: false), new ProState("pro/with", "With Pro", pro, Real: false)],
+            [new ProState("pro", "Licence (Free)", free, Real: false), new ProState("pro/with", "Licence (Pro)", pro, Real: false)],
             SettingsMenu.ProStates(new LicenseStatus(LicenseTier.Unrestricted, LicenseBasis.DeveloperBuild)));
     }
 
     [Fact]
-    public void S20670_both_contents_are_the_lines_the_store_build_has_in_that_state()
+    public void S20670_each_tab_has_exactly_the_lines_the_store_build_has_in_that_state()
     {
         static string[] Texts(SettingsSubmenu lines) => [.. lines.Lines.Select(l => l switch
         {
@@ -104,29 +104,26 @@ public sealed partial class SettingsMenuTests
             _ => "-",
         })];
 
-        var tab = At<SettingsSubmenu>(new FakeHost(), "pro");
-        Assert.Equal(["pro/states", "pro/without", "pro/with"], KeysOf(tab));
-
         var free = Licensed(LicenseTier.Free, LicenseBasis.StoreFree);
         free.FakeLicence.CanPurchase = true;
-        Assert.Equal(Texts(At<SettingsSubmenu>(free, "pro")), Texts((SettingsSubmenu)tab.Lines[1]));
-        Assert.Equal(Texts(At<SettingsSubmenu>(Licensed(LicenseTier.Pro, LicenseBasis.StorePro), "pro")), Texts((SettingsSubmenu)tab.Lines[2]));
+        Assert.Equal(Texts(At<SettingsSubmenu>(free, "pro")), Texts(At<SettingsSubmenu>(new FakeHost(), "pro")));
+        Assert.Equal(Texts(At<SettingsSubmenu>(Licensed(LicenseTier.Pro, LicenseBasis.StorePro), "pro")), Texts(At<SettingsSubmenu>(new FakeHost(), "pro/with")));
 
-        // Under each other on the one tab, each under its heading.
-        Assert.Equal([null, "Without Pro", "With Pro"], SettingsPages.Sectioned(tab.Lines, null, "pro").Select(s => s.Heading));
+        // Side by side on the page.
+        Assert.Equal(["Licence (Free)", "Licence (Pro)"], SettingsPages.General(new FakeHost()).Tabs.Skip(1).Take(2).Select(t => t.Title));
     }
 
     [Theory]
-    [InlineData("pro/without", "pro/without/upgrade")]
-    [InlineData("pro/without", "pro/without/restore")]
+    [InlineData("pro", "pro/upgrade")]
+    [InlineData("pro", "pro/restore")]
     [InlineData("pro/with", "pro/with/restore")]
     public void S20670_a_button_of_a_state_that_is_not_this_copys_asks_the_store_nothing_and_says_so(string state, string button)
     {
         var host = new FakeHost();
-        At<SettingsCommand>(host, "pro", state, button).Run();
+        At<SettingsCommand>(host, state, button).Run();
 
         Assert.Equal((0, 0, 0), (host.FakeLicence.Purchases, host.FakeLicence.Restores, host.Mutations));
-        Assert.Equal(Str.Shell_License_NothingAsked.Text(), At<SettingsNote>(host, "pro", state, button + "/outcome").Text);
+        Assert.Equal(Str.Shell_License_NothingAsked.Text(), At<SettingsNote>(host, state, button + "/outcome").Text);
     }
 
     [Theory]
@@ -201,9 +198,9 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S23620_the_tab_is_called_licence_whatever_this_copy_is()
+    public void S23620_the_tab_is_called_licence_with_pro_and_without()
         => Assert.All(
-            new[] { new FakeHost(), Licensed(LicenseTier.Free, LicenseBasis.StoreFree), Licensed(LicenseTier.Pro, LicenseBasis.StorePro) },
+            new[] { Licensed(LicenseTier.Free, LicenseBasis.StoreFree), Licensed(LicenseTier.Pro, LicenseBasis.StorePro) },
             host => Assert.Equal("Licence", At<SettingsSubmenu>(host, "pro").Text));
 
     [Fact]
@@ -483,11 +480,11 @@ public sealed partial class SettingsMenuTests
         static List<string> Keys(IReadOnlyList<SettingsLine> lines) => [.. lines.SelectMany(l => l is SettingsSubmenu s ? (IEnumerable<string>)[s.Key, .. Keys(s.Lines)] : [l.Key])];
 
         var host = Licensed(LicenseTier.Free, LicenseBasis.StoreFree);
-        var english = Keys([SettingsMenu.Pro(host), SettingsMenu.Backup(host), SettingsMenu.About(host)]);
+        var english = Keys([.. SettingsMenu.Pro(host), SettingsMenu.Backup(host), SettingsMenu.About(host)]);
         try
         {
             Strings.SetLocale(Locale.Ar);
-            Assert.Equal(english, Keys([SettingsMenu.Pro(host), SettingsMenu.Backup(host), SettingsMenu.About(host)]));
+            Assert.Equal(english, Keys([.. SettingsMenu.Pro(host), SettingsMenu.Backup(host), SettingsMenu.About(host)]));
             Assert.Equal("إعادة تعيين كل الإعدادات…", At<SettingsReading>(host, "backup", "backup/reset").Text);
         }
         finally
