@@ -59,19 +59,25 @@ internal static class ListWalk
         BoxWalk.Contain(state.Sentence, (w, h) => Says(MessageLayout.Lay(w, h, said), said.Wordings.Count, acts: state.Action is not null));
 
         // Of two cards without the button the message has, the larger never says it shorter either.
-        for (var w = 20; state.Action is not null && w <= 800; w += 10)
+        if (state.Action is not null)
         {
-            for (var h = 20; h <= 800; h += 10)
+            var sides = BoxSides.Of(state.Sentence);
+            var laid = sides.Select(w => sides.Select(h => MessageLayout.Lay(w, h, said)).ToArray()).ToArray();
+            for (var x = 0; x < sides.Length; x++)
             {
-                var lay = MessageLayout.Lay(w, h, said);
-                foreach (var next in new[] { MessageLayout.Lay(w + 10, h, said), MessageLayout.Lay(w, h + 10, said) }.Where(n => lay is { Wording: >= 0, Action.Width: <= 0 } && n.Action.Width <= 0))
+                for (var y = 0; y < sides.Length; y++)
                 {
-                    Assert.True(next.Wording >= 0 && next.Wording <= lay.Wording, $"{state.Sentence} {w}x{h}: {lay} then {next}");
+                    var lay = laid[x][y];
+                    foreach (var (nx, ny) in new[] { (x + 1, y), (x, y + 1) }.Where(n => n.Item1 < sides.Length && n.Item2 < sides.Length && lay is { Wording: >= 0, Action.Width: <= 0 }))
+                    {
+                        var next = laid[nx][ny];
+                        Check.True(next.Action.Width > 0 || (next.Wording >= 0 && next.Wording <= lay.Wording), $"{state.Sentence} {sides[x]}x{sides[y]}: {lay} then {next}");
+                    }
                 }
             }
         }
 
-        Assert.True(MessageLayout.Lay(least, 30, said).Wording >= 0, $"{state.Sentence}: no words at {least} x 30");
+        Check.True(MessageLayout.Lay(least, 30, said).Wording >= 0, $"{state.Sentence}: no words at {least} x 30");
 
         static IEnumerable<string> Says(MessageLay lay, int wordings, bool acts)
         {
@@ -110,7 +116,7 @@ internal static class ListWalk
         for (var width = 110; width <= 800; width += 10)
         {
             var parts = values.Select(v => Parts(Lay(v(width), style, width))).Distinct().ToList();
-            Assert.True(parts.Count == 1, $"{state} {style} {width}: {string.Join(" | ", parts)}");
+            Check.True(parts.Count == 1, $"{state} {style} {width}: {string.Join(" | ", parts)}");
         }
 
         static string Parts(ItemRowLay lay) => string.Join(", ", lay.Pieces.Select(p => $"{p.At} {p.Words.Runs.Count}")) + (lay.Bar is null ? "" : ", bar") + (lay.Lead is null ? "" : ", lead");

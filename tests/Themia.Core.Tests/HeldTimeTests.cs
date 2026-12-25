@@ -23,7 +23,7 @@ public sealed class HeldTimeTests
                     for (var minute = 0; minute < 24 * 60; minute += 7)
                     {
                         var time = new TimeOnly(minute / 60, minute % 60, 59);
-                        Assert.True(Wide(LocaleFormat.Time(locale, time, cycle, seconds)) <= held, $"{locale} {cycle}: {LocaleFormat.Time(locale, time, cycle, seconds)}");
+                        Check.True(Wide(LocaleFormat.Time(locale, time, cycle, seconds)) <= held, $"{locale} {cycle}: {LocaleFormat.Time(locale, time, cycle, seconds)}");
                     }
                 }
             }
@@ -34,7 +34,7 @@ public sealed class HeldTimeTests
     public void S22444_no_full_hour_of_a_sentence_is_wider()
         => Assert.All(Enum.GetValues<Locale>(), locale => Assert.All(
             Enumerable.Range(0, 24),
-            h => Assert.True(Wide(LocaleFormat.HourSaid(locale, h)) <= HeroFit.Ems(HeldTime.HourSaid(locale)), $"{locale}: {LocaleFormat.HourSaid(locale, h)}")));
+            h => Check.True(Wide(LocaleFormat.HourSaid(locale, h)) <= HeroFit.Ems(HeldTime.HourSaid(locale)), $"{locale}: {LocaleFormat.HourSaid(locale, h)}")));
 
     [Fact]
     public void S22444_no_weekday_month_or_date_of_a_year_is_wider()
@@ -52,7 +52,7 @@ public sealed class HeldTimeTests
                 var held = HeroFit.Ems(HeldTime.Date(locale, style));
                 for (var day = new DateOnly(2027, 1, 1); day.Year == 2027; day = day.AddDays(1))
                 {
-                    Assert.True(Wide(LocaleFormat.Date(locale, day, style)) <= held, $"{locale} {style}: {LocaleFormat.Date(locale, day, style)} over {HeldTime.Date(locale, style)}");
+                    Check.True(Wide(LocaleFormat.Date(locale, day, style)) <= held, $"{locale} {style}: {LocaleFormat.Date(locale, day, style)} over {HeldTime.Date(locale, style)}");
                 }
             }
         }
@@ -71,7 +71,7 @@ public sealed class HeldTimeTests
         foreach (var locale in Enum.GetValues<Locale>())
         {
             var held = HeroFit.Ems(HeldTime.Length(locale, TimeSpan.FromMinutes(limit)));
-            Assert.All(Enumerable.Range(1, limit - 1), m => Assert.True(Wide(Formatting.Duration(locale, TimeSpan.FromMinutes(m))) <= held, $"{locale}: {m} min"));
+            Assert.All(Enumerable.Range(1, limit - 1), m => Check.True(Wide(Formatting.Duration(locale, TimeSpan.FromMinutes(m))) <= held, $"{locale}: {m} min"));
         }
     }
 

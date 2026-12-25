@@ -72,10 +72,10 @@ public sealed class MeterLayoutTests
     {
         foreach (var facts in All)
         {
-            foreach (var (width, height, hidden, gauge) in MeterWalk.Boxes())
+            foreach (var (width, height, hidden, gauge) in MeterWalk.Boxes(facts.Title))
             {
                 // A graph alone says nothing: no title bar has room there, or the user hid it (S22608).
-                Assert.True(MeterWalk.Told(facts, width, height, hidden, gauge).Count > 0 || ((hidden || width < 100) && !facts.Bare), $"{facts.Title} {width}x{height}");
+                Check.True(MeterWalk.Told(facts, width, height, hidden, gauge).Count > 0 || ((hidden || width < 100) && !facts.Bare), $"{facts.Title} {width}x{height}");
             }
         }
     }
@@ -94,13 +94,13 @@ public sealed class MeterLayoutTests
             }
 
             var figures = Singles.Select(f => Figure(MeterWalk.Fit(f, width, height, hidden, gauge), f)).ToList();
-            Assert.True(figures.All(f => f is not null), $"{where}: no figure");
-            Assert.True(figures.Select(f => (f!.Runs[0].Step, f.Box.Y, f.Box.Height)).Distinct().Count() == 1, $"{where}: {string.Join(", ", figures.Select(f => $"{f!.Runs[0].Step} at {f.Box.Y}"))}");
+            Check.True(figures.All(f => f is not null), $"{where}: no figure");
+            Check.True(figures.Select(f => (f!.Runs[0].Step, f.Box.Y, f.Box.Height)).Distinct().Count() == 1, $"{where}: {string.Join(", ", figures.Select(f => $"{f!.Runs[0].Step} at {f.Box.Y}"))}");
 
             // The name, where the body says it.
             var names = Singles.Select(f => MeterWalk.Fit(f, width, height, hidden, gauge).Parts.OfType<MeterText>()
                 .FirstOrDefault(t => f.Title == t.Runs[0].Text || f.ShortTitles.Contains(t.Runs[0].Text) || t.Runs[0].Text.EndsWith("(P:)", StringComparison.Ordinal))).OfType<MeterText>().ToList();
-            Assert.True(names.Select(n => (n.Runs[0].Step, n.Box.Y)).Distinct().Count() <= 1, $"{where}: names {string.Join(", ", names.Select(n => $"{n.Runs[0].Step} at {n.Box.Y}"))}");
+            Check.True(names.Select(n => (n.Runs[0].Step, n.Box.Y)).Distinct().Count() <= 1, $"{where}: names {string.Join(", ", names.Select(n => $"{n.Runs[0].Step} at {n.Box.Y}"))}");
         }
     }
 
@@ -120,7 +120,7 @@ public sealed class MeterLayoutTests
         foreach (var (width, height, _, _) in MeterWalk.Boxes().Where(b => b is { Hidden: false, Gauge: false }))
         {
             var stands = double.IsFinite(MeterLayout.Body(width, height).Width);
-            Assert.True(stands || !HeadForms.IsList(width, height), $"{width}x{height}");
+            Check.True(stands || !HeadForms.IsList(width, height), $"{width}x{height}");
             Assert.Equal(width >= 100 && height >= 60, stands);
         }
     }
@@ -158,11 +158,11 @@ public sealed class MeterLayoutTests
     {
         foreach (var facts in All.Append(new MeterFacts("Cores", new MeterWord("12"))))
         {
-            foreach (var (width, height, hidden, gauge) in MeterWalk.Boxes())
+            foreach (var (width, height, hidden, gauge) in MeterWalk.Boxes(facts.Title))
             {
                 // Two directions stand in two pieces each, a mark and a figure that keeps its room ([S-22613]).
                 var most = facts.Directions.Count > 1 ? 5 : 3;
-                Assert.True(MeterWalk.Fit(facts, width, height, hidden, gauge).Parts.OfType<MeterText>().Count() <= most, $"{facts.Title} {width}x{height}");
+                Check.True(MeterWalk.Fit(facts, width, height, hidden, gauge).Parts.OfType<MeterText>().Count() <= most, $"{facts.Title} {width}x{height}");
             }
         }
     }
@@ -244,7 +244,7 @@ public sealed class MeterLayoutTests
     {
         foreach (var facts in All)
         {
-            foreach (var (width, height, hidden, gauge) in MeterWalk.Boxes())
+            foreach (var (width, height, hidden, gauge) in MeterWalk.Boxes(facts.Title))
             {
                 foreach (var level in gauge ? new[] { false } : [false, true])
                 {
@@ -252,7 +252,7 @@ public sealed class MeterLayoutTests
                     var parts = MeterWalk.Fit(facts, width, height, hidden, gauge, level).Parts;
                     var chart = !gauge && !level && !facts.Bare && MeterSize.Of(room, MeterSize.Alone(facts, room), true).Graph is not null;
                     var graph = chart || parts.Any(p => p is MeterArch);
-                    Assert.True(graph != parts.Any(p => p is MeterText), $"{facts.Title} {width}x{height}{(gauge ? " gauge" : level ? " bar" : string.Empty)}{(hidden ? " hidden" : string.Empty)}");
+                    Check.True(graph != parts.Any(p => p is MeterText), $"{facts.Title} {width}x{height}{(gauge ? " gauge" : level ? " bar" : string.Empty)}{(hidden ? " hidden" : string.Empty)}");
                 }
             }
         }
@@ -297,7 +297,7 @@ public sealed class MeterLayoutTests
             {
                 var bars = MeterBars.Of(facts, width, 130);
                 Assert.Equal(0, bars.Min(b => b.X));
-                Assert.True(ReferenceEquals(facts, Drive) || width == bars.Max(b => b.X + b.Width), $"{facts.Title} {width}");
+                Check.True(ReferenceEquals(facts, Drive) || width == bars.Max(b => b.X + b.Width), $"{facts.Title} {width}");
                 Assert.All(bars.GroupBy(b => b.X), slot => Assert.Equal(130, slot.Max(b => b.Bottom)));
                 Assert.All(bars, b => Assert.True(b.Top >= 0 && b.Top < b.Bottom && b.Width > 0));
             }
@@ -459,7 +459,7 @@ public sealed class MeterLayoutTests
         foreach (var (width, height, hidden, _) in MeterWalk.Boxes().Where(b => b.Gauge))
         {
             var rings = Singles.Select(f => MeterWalk.Fit(f, width, height, hidden, true).Parts.OfType<MeterArch>().SingleOrDefault()).Select(a => (a?.Box, a?.Stroke)).Distinct().ToList();
-            Assert.True(rings.Count == 1, $"{width}x{height}: {string.Join(", ", rings)}");
+            Check.True(rings.Count == 1, $"{width}x{height}: {string.Join(", ", rings)}");
         }
     }
 
@@ -488,7 +488,7 @@ public sealed class MeterLayoutTests
             var band = face.Parts.OfType<MeterArch>().First();
             var tall = height - MeterWalk.Room(width, height).Bar;
             Assert.Equal((FamilySpace.Inset, FamilySpace.Inset, width - (2 * FamilySpace.Inset), tall - (2 * FamilySpace.Inset)), (band.Box.X, band.Box.Y, band.Box.Width, band.Box.Height));
-            Assert.True(band.Stroke >= 6, $"{width}x{height}: {band.Stroke}");
+            Check.True(band.Stroke >= 6, $"{width}x{height}: {band.Stroke}");
             Assert.Single(face.Parts);
         }
     }
@@ -530,7 +530,7 @@ public sealed class MeterLayoutTests
     {
         foreach (var facts in All)
         {
-            foreach (var (width, height, hidden, _) in MeterWalk.Boxes().Where(b => !b.Gauge))
+            foreach (var (width, height, hidden, _) in MeterWalk.Boxes(facts.Title).Where(b => !b.Gauge))
             {
                 var parts = MeterWalk.Fit(facts, width, height, hidden, level: true).Parts;
                 var bars = parts.OfType<MeterArch>().ToList();
@@ -588,7 +588,7 @@ public sealed class MeterLayoutTests
 
             // The point stays on the scale: past it by no more than what it stands over it anywhere.
             var point = MeterArches.Point(arch)!.Value;
-            Assert.True(point.X >= -3 && point.Y >= -3 && point.X + point.Width <= 279 && point.Y + point.Height <= 109, $"{share}: {point}");
+            Check.True(point.X >= -3 && point.Y >= -3 && point.X + point.Width <= 279 && point.Y + point.Height <= 109, $"{share}: {point}");
         }
 
         Assert.Null(MeterArches.Point(Scale(0.7, straight) with { Held = null }));
@@ -614,7 +614,7 @@ public sealed class MeterLayoutTests
             var arch = Scale(share, straight: true);
             var point = MeterArches.Point(arch)!.Value;
             Assert.Equal(Math.Round(point.X), point.X, 6);
-            Assert.All(MeterArches.Track(arch, 2), s => Assert.True((s.To * 276) <= point.X - 2.9 || (s.From * 276) >= point.X + point.Width + 2.9, $"{share}: {s}"));
+            Assert.All(MeterArches.Track(arch, 2), s => Check.True((s.To * 276) <= point.X - 2.9 || (s.From * 276) >= point.X + point.Width + 2.9, $"{share}: {s}"));
         }
     }
 
@@ -624,13 +624,13 @@ public sealed class MeterLayoutTests
     {
         foreach (var facts in All)
         {
-            foreach (var (width, height, _, gauge) in MeterWalk.Boxes().Where(b => b.Hidden))
+            foreach (var (width, height, _, gauge) in MeterWalk.Boxes(facts.Title).Where(b => b.Hidden))
             {
                 foreach (var level in new[] { false, true })
                 {
                     var parts = MeterWalk.Fit(facts, width, height, hidden: true, gauge, level).Parts;
                     Assert.Equal(facts.Bare, parts.Any(p => p is MeterText));
-                    Assert.True(facts.Bare || (gauge || level ? parts.Count == 1 : MeterSize.Of(MeterWalk.Room(width, height, true), true).Graph == MeterLayout.Edge(MeterWalk.Room(width, height, true)).End), $"{facts.Title} {width}x{height}");
+                    Check.True(facts.Bare || (gauge || level ? parts.Count == 1 : MeterSize.Of(MeterWalk.Room(width, height, true), true).Graph == MeterLayout.Edge(MeterWalk.Room(width, height, true)).End), $"{facts.Title} {width}x{height}");
                 }
             }
         }
