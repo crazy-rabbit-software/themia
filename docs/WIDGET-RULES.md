@@ -916,6 +916,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   next full or new one. Meaning: WR-176..WR-190 hold for all five.
 - **WR-201 One look for every single value.** 2026-12-25, the same "Build your picks": the weather's, the air's, the sun's and the moon's single values have the system's card. The
   title bar says the value and the body is the graph of that one value; one without a graph is words; a small card is name, figure and one line.
+- **WR-202 The forecast's body is its days alone.** 2026-12-25: "the forecast widget should show the tomorrow stays dry text on the topright and not in
+  the body, the body should only contain the individual forecasts for the days." Meaning: the sentence stands at the title bar's end.
 - **WR-210 The habit and screen time widgets are styles of one widget each.** 2026-12-25: "we have a widget that can have many layouts, so i want you
   to propose a few different layouts for the same widget / content so that the user can choose what he likes most. (how we do it for the cpu widget for
   example)", then, choosing from the drawings: "Build these layouts. Habit tracker: 1 List, 3 Week, 4 Run, 8 Big checks; Habit history: 1 Squares, 3 A row per

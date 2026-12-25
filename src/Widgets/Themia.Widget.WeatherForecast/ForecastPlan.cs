@@ -34,11 +34,10 @@ public readonly record struct ForecastPlace(int Index, double X, double Y, doubl
 }
 
 /// <summary>
-/// [S-21211] The forecast's one arrangement: which form a box takes, whether the sentence stands over the days, where the days start and how
-/// they are laid. Pure; every length a whole DIP that grows with the user's text size.
+/// [S-21211] The forecast's one arrangement: which form a box takes, where the days start and how they are laid. The body is the days alone: the
+/// sentence is the title bar's ([S-21210]). Pure; every length a whole DIP that grows with the user's text size.
 /// </summary>
 /// <param name="Form">What the card is.</param>
-/// <param name="Says">Whether the sentence stands over the days.</param>
 /// <param name="Top">Where the days start in the body.</param>
 /// <param name="Height">Their room, to the card's foot.</param>
 /// <param name="ItemWidth">One day's box.</param>
@@ -46,7 +45,7 @@ public readonly record struct ForecastPlace(int Index, double X, double Y, doubl
 /// <param name="Across">How many days stand side by side.</param>
 /// <param name="Down">[S-21213] Days in a column where the days run down columns; 0: they run across, line by line, and scroll.</param>
 /// <param name="Gap">The room between two days (a grid's on no card).</param>
-public sealed record ForecastPlan(ForecastForm Form, bool Says, double Top, double Height, double ItemWidth, double ItemHeight, int Across, int Down, double Gap)
+public sealed record ForecastPlan(ForecastForm Form, double Top, double Height, double ItemWidth, double ItemHeight, int Across, int Down, double Gap)
 {
     /// <summary>The most days it asks for and shows: open-meteo's own.</summary>
     public const int MostDays = 14;
@@ -57,11 +56,8 @@ public sealed record ForecastPlan(ForecastForm Form, bool Says, double Top, doub
     /// <summary>[S-21213] The least of a column where the days stand in several.</summary>
     public const double ColumnWidth = 300;
 
-    /// <summary>[S-21210] The sentence stands where this much stays for rows, and for cells, under it.</summary>
-    private const double RowsLeast = 120, CellsLeast = 100;
-
     /// <summary>The narrowest curve and the lowest; a lower one is the table.</summary>
-    private const double CurveWidth = 160, CurveHeight = 200;
+    private const double CurveWidth = 160, CurveHeight = 144;
 
     private const double DayWidth = 160, DayHeight = 100, PanelHeight = 130, NarrowWidth = 100, StackHeight = 110;
     private const double LowRow = 20, RowsOver = 5;
@@ -84,7 +80,7 @@ public sealed record ForecastPlan(ForecastForm Form, bool Says, double Top, doub
     /// <summary>Whether it lists days (a card of today alone does not).</summary>
     public bool Lists => Form != ForecastForm.Today;
 
-    /// <summary>Whether the frame's block stands for the face: a list of days, its sentence over them.</summary>
+    /// <summary>Whether the days stand for the face: a list of them, nothing beside it.</summary>
     public bool Blocks => Lists && Form != ForecastForm.Stack;
 
     /// <summary>[S-21211] The form of <paramref name="box"/>.</summary>
@@ -98,11 +94,11 @@ public sealed record ForecastPlan(ForecastForm Form, bool Says, double Top, doub
     {
         ArgumentNullException.ThrowIfNull(widths);
 
-        // [S-21186] Where neither a title bar nor the sentence's block says it, the days do.
+        // [S-21186] Where no title bar says it, the days do.
         var plan = Laid(style, box, days, widths, apart);
         return plan with
         {
-            Marks = old && box.Bar <= 0 && plan is { Blocks: true, Says: false },
+            Marks = old && box.Bar <= 0 && plan.Blocks,
             Closer = plan.Form == ForecastForm.Narrow ? Math.Min(FamilySpace.S2, CardForms.Side(box.Bare)) : 0,
         };
     }
@@ -112,7 +108,7 @@ public sealed record ForecastPlan(ForecastForm Form, bool Says, double Top, doub
         var scale = CardForms.Grown;
         var (w, h) = ((box.Width / scale) + LayoutMath.Tolerance, (box.Height / scale) + LayoutMath.Tolerance);
         double Of(double length) => CardForms.Of(length);
-        ForecastPlan Rows(ForecastForm form, double top, double row) => new(form, false, top, Math.Max(0, box.Body - top), box.Width, row, 1, 0, 0);
+        ForecastPlan Rows(ForecastForm form, double top, double row) => new(form, top, Math.Max(0, box.Body - top), box.Width, row, 1, 0, 0);
 
         if (w < NarrowWidth)
         {
@@ -129,29 +125,24 @@ public sealed record ForecastPlan(ForecastForm Form, bool Says, double Top, doub
             return Rows(ForecastForm.Today, 0, 0);
         }
 
-        var block = AnswerPlan.BlockBand;
-        var under = box.Body - block;
         if (style == ForecastStyle.Curve && w >= CurveWidth && h >= CurveHeight)
         {
             var columns = Math.Clamp((int)Math.Floor((box.Width + LayoutMath.Tolerance) / Of(ForecastCurve.Column)), 1, Math.Max(1, Math.Min(days, MostDays)));
-            return new ForecastPlan(ForecastForm.Curve, true, block, under, box.Width / columns, under, columns, 0, 0);
+            return new ForecastPlan(ForecastForm.Curve, 0, box.Body, box.Width / columns, box.Body, columns, 0, 0);
         }
 
         if (style == ForecastStyle.Grid && h >= PanelHeight)
         {
-            var says = under + LayoutMath.Tolerance >= Of(CellsLeast);
             var (width, height) = (Of(CellWidth), Of(CellHeight));
             var across = Math.Max(1, (int)Math.Floor((box.Width + apart + LayoutMath.Tolerance) / (width + apart)));
 
             // [S-21214] On no card the cells stand closer where only that keeps the last line of them whole.
-            var stand = says ? under : box.Body;
-            var lines = (int)Math.Floor((stand + FamilySpace.S1 + LayoutMath.Tolerance) / (height + FamilySpace.S1));
-            apart = lines > 1 ? Math.Min(apart, Math.Floor((stand - (lines * height) + LayoutMath.Tolerance) / (lines - 1))) : apart;
-            return new ForecastPlan(ForecastForm.Grid, says, says ? block : 0, says ? under : box.Body, width, height, across, 0, apart);
+            var lines = (int)Math.Floor((box.Body + FamilySpace.S1 + LayoutMath.Tolerance) / (height + FamilySpace.S1));
+            apart = lines > 1 ? Math.Min(apart, Math.Floor((box.Body - (lines * height) + LayoutMath.Tolerance) / (lines - 1))) : apart;
+            return new ForecastPlan(ForecastForm.Grid, 0, box.Body, width, height, across, 0, apart);
         }
 
-        var sentence = h >= PanelHeight && under + LayoutMath.Tolerance >= Of(RowsLeast);
-        var over = sentence ? block : h < PanelHeight ? Of(RowsOver) : 0;
+        var over = h < PanelHeight ? Of(RowsOver) : 0;
         var room = box.Body - over;
 
         // [S-21213] As many columns as each still says all that a single one says in this box.
@@ -163,12 +154,12 @@ public sealed record ForecastPlan(ForecastForm Form, bool Says, double Top, doub
 
         if (beside == 1)
         {
-            return Rows(ForecastForm.Table, over, CardForms.Row) with { Says = sentence };
+            return Rows(ForecastForm.Table, over, CardForms.Row);
         }
 
         // The days run down, the first column first, whole ones; as many in each as the held days need.
         var down = Math.Max(1, Math.Min((int)Math.Floor((room + LayoutMath.Tolerance) / CardForms.Row), (int)Math.Ceiling(days / (double)beside)));
-        return new ForecastPlan(ForecastForm.Table, sentence, over, room, Math.Floor(box.Width / beside), CardForms.Row, beside, down, 0);
+        return new ForecastPlan(ForecastForm.Table, over, room, Math.Floor(box.Width / beside), CardForms.Row, beside, down, 0);
     }
 
     /// <summary>Where a narrow card's rows start: under its stack of three lines.</summary>
@@ -217,15 +208,15 @@ public sealed record ForecastPlan(ForecastForm Form, bool Says, double Top, doub
 
     // ---- the natural sizes ------------------------------------------------------------------------------
 
-    /// <summary>[S-21211] A new card without its bar: the sentence over six rows, over two lines of cells, over the curve.</summary>
+    /// <summary>[S-21211] A new card without its bar: six rows, two lines of cells, the curve.</summary>
     public static (double Width, double Height) Natural(ForecastStyle style, double apart)
     {
         const double foot = 4;
         return style == ForecastStyle.Grid
-            ? ((GridAcross * CellWidth) + ((GridAcross - 1) * apart), AnswerBlock + (GridLines * CellHeight) + ((GridLines - 1) * apart) + foot)
-            : (ColumnWidth, AnswerBlock + (TableRows * RowHeight) + foot);
+            ? ((GridAcross * CellWidth) + ((GridAcross - 1) * apart), (GridLines * CellHeight) + ((GridLines - 1) * apart) + foot)
+            : (ColumnWidth, (TableRows * RowHeight) + foot);
     }
 
     private const int GridAcross = 4, GridLines = 2, TableRows = 6;
-    private const double AnswerBlock = 56, RowHeight = 30;
+    private const double RowHeight = 30;
 }

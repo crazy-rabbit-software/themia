@@ -11,17 +11,17 @@ parts), `ForecastCurve.cs` (the curve, laid out), `ForecastDaysView.cs`, `Foreca
 `WeatherForecastMenu.cs`, `Samples/`, `Preview/` (Debug renders: `--state sample|stale|loading|offline|failed|noPlace`), `Localization/Locales/` (its own
 `WeatherForecastStr`). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 
-- **[S-21210]** **Its sentence** (`ForecastSay`) stands over the days in every style: the longest dry run of two days or more that starts by the day
+- **[S-21210]** **Its sentence** (`ForecastSay`) stands at the end of the title bar in every style, quiet, and never in the body, which is the days alone (WR-202): the longest dry run of two days or more that starts by the day
   after tomorrow ("Dry tomorrow to Sunday", "Dry from Friday" where it runs to the last held day, "Dry all week"), else the next dry day ("Saturday
-  stays dry"), else "Rain every day". Under it the wet days, today's first ("Rain today and again on Monday"), or that no rain is in sight. A wet day
+  stays dry"), else "Rain every day". The card's tooltip adds the wet days, today's first ("Rain today and again on Monday"), or that no rain is in sight. A wet day
   is the group's one ([S-21189]); snow is said as snow where every day named has it; a day whose rain is not known is neither wet nor dry. Every
-  sentence has shorter wordings, the one that fits is drawn. It gives way where fewer than four rows, or one line of cells, would stay under it; the
-  curve always has it. Tests `ForecastSayTests.S21210_`.
-- **[S-21211]** **One arrangement** (`ForecastPlan`): a new card is 300 x 270 (the grid 320 x 290), its title bar in it. Under 100 wide it is today as a
+  sentence has shorter wordings, the one that fits beside the title is drawn, and it leaves before the title does ([S-22485]).
+  Rolled up, the skies stand in its place; without a title bar the tooltip alone says it. Tests `ForecastSayTests.S21210_`, `ForecastPlanTests.S21210_`.
+- **[S-21211]** **One arrangement** (`ForecastPlan`): a new card is 300 x 214 (the grid 320 x 234), its title bar in it. Under 100 wide it is today as a
   stack with the next days as rows of 20 under it (from 110 high, where a name and its high fit, on Caption or else all on the legible floor), under 160 wide rows of day, sky, high and low (from
-  130 high), under 100 high today alone on the frame's small forms: the same in every style. A grid is one from 130 high, a curve from 160 x 200; below
+  130 high), under 100 high today alone on the frame's small forms, the sentence its second line there: the same in every style. A grid is one from 130 high, a curve from 160 x 144; below
   that both are the table. Tests `ForecastPlanTests.S21211_`.
-- **[S-21218]** **An old forecast** ([S-21186]) is marked in every box: by its title bar, by the sentence or today's face, and where only the days stand
+- **[S-21218]** **An old forecast** ([S-21186]) is marked in every box: by its title bar, by today's face, and where only the days stand
   by the warning glyph at the end of their first line, whose room every row keeps, or in the corner of a grid's last cell there. Its figures are secondary. Tests
   `ForecastPlanTests.S21218_`.
 - **[S-21212]** **Table**: a row of 30 a day, touching, its parts in columns at one place on every row: the day (today strong), the sky, the chance of a
@@ -35,7 +35,7 @@ parts), `ForecastCurve.cs` (the curve, laid out), `ForecastDaysView.cs`, `Foreca
   the right; on no card a block of the grid apart, closer (4 at least) where only that keeps the last line whole, each on a card of its own. Tests `ForecastPlanTests.S21214_`.
 - **[S-21215]** **Temperature curve** (`ForecastCurve`): a day for every 60 of width, sharing it, 14 at most, not scrolled: its name, its sky, and across all
   of them the highs and the lows as two quiet lines from edge to edge on one scale (what is predicted is never the accent), each figure clear of its line
-  over its whole width. Rain is a bar on the axis in the accent, 10 mm its full height, the chance under it; from 220 under the sentence the amount
+  over its whole width. Rain is a bar on the axis in the accent, 10 mm its full height, the chance under it; from 220 of the days' room the amount
   over the chance, from 270 the day's strongest wind. Under 150 no lines, "13° 6°" as text. A day with no figure breaks its line. Time runs left to
   right in every language. Tests `ForecastPlanTests.S21215_`.
 - **[S-21216]** **What it remembers**: its place, its style, its title bar. No parts, no density, no column titles, no precipitation switch: the card's size

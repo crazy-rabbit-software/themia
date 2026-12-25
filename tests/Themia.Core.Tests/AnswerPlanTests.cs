@@ -269,7 +269,7 @@ public sealed class AnswerPlanTests
         var steps = new HashSet<double>();
         for (var width = 160; width <= 400; width++)
         {
-            foreach (var plan in new[] { Lay(width, 130, sheet), Lay(width, 110, sheet), AnswerPlan.Block(sheet, new AnswerBox(width, 300), Measure) })
+            foreach (var plan in new[] { Lay(width, 130, sheet), Lay(width, 110, sheet) })
             {
                 var said = plan.Pieces.Single(p => p.Text is { } text && ladder.Contains(text));
                 var room = width - said.X - CardForms.Side(false);

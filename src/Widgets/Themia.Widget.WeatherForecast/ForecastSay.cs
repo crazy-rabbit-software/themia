@@ -1,6 +1,7 @@
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 
 namespace Themia.Widget.WeatherForecast;
 
@@ -19,7 +20,7 @@ public readonly record struct ForecastRun(int First, int Last)
 }
 
 /// <summary>
-/// [S-21210] The sentence over the days and its line: which days are good, when does it rain. By the group's one rule of a wet day
+/// [S-21210] The title bar's sentence, and the line its tooltip adds: which days are good, when does it rain. By the group's one rule of a wet day
 /// (<see cref="WeatherWords.IsWet(ForecastDay)"/>); a day whose rain is not known is neither wet nor dry. Pure.
 /// </summary>
 public static class ForecastSay
@@ -112,7 +113,7 @@ public static class ForecastSay
         ];
     }
 
-    /// <summary>The line under it: the wet days, today's always named first where it is wet; longest first.</summary>
+    /// <summary>The tooltip's second line: the wet days, today's always named first where it is wet; longest first.</summary>
     public static IReadOnlyList<string> Line(ForecastWeek week)
     {
         ArgumentNullException.ThrowIfNull(week);
@@ -195,15 +196,12 @@ public static class ForecastSay
         => [.. new[] { Day(week, day), Day(week, day, NameWidth.Short) }.Select(say).Distinct(StringComparer.Ordinal)];
 }
 
-/// <summary>[S-21210] [S-21211] The forecast's sheets for the answer frame. Pure.</summary>
+/// <summary>[S-21210] [S-21211] What the title bar says, and the forecast's sheet of today alone for the answer frame. Pure.</summary>
 public static class ForecastSheet
 {
-    /// <summary>The sentence and its line, over the days.</summary>
-    public static AnswerSheet Block(ForecastWeek week, string? stale)
-    {
-        ArgumentNullException.ThrowIfNull(week);
-        return new AnswerSheet { Answer = Texts(week, ForecastSay.Answer(week)), Line = Texts(week, ForecastSay.Line(week)), Stale = stale };
-    }
+    /// <summary>[S-21210] The sentence as the title bar says it at its end, longest first; quiet, as a list's phrase is.</summary>
+    public static IReadOnlyList<IReadOnlyList<MeterRun>> Bar(ForecastWeek week)
+        => [.. ForecastSay.Answer(week).Select(words => (IReadOnlyList<MeterRun>)[new MeterRun(words, MeterStep.Caption, ColourRole.TextSecondary)])];
 
     /// <summary>[S-21211] Today alone, for a card with no room for days, the same in every style.</summary>
     public static AnswerSheet Small(ForecastWeek week, string? stale)
@@ -234,7 +232,7 @@ public static class ForecastSheet
         };
     }
 
-    /// <summary>What the pointer reads of a card too small for its words.</summary>
+    /// <summary>What the pointer reads of the card: the sentence, the wet days, how old it is.</summary>
     public static string Tooltip(ForecastWeek week, string? stale)
         => string.Join("\n", new[] { ForecastSay.Answer(week).FirstOrDefault(), ForecastSay.Line(week).FirstOrDefault(), stale }.Where(l => !string.IsNullOrEmpty(l)));
 
