@@ -601,26 +601,6 @@ public static class ItemLayout
     public static int Columns(double width, ItemFlow flow = ItemFlow.Across, double least = ColumnLeast)
         => flow == ItemFlow.One || !double.IsFinite(width) ? 1 : Math.Max(1, (int)Math.Floor((width + LayoutMath.Tolerance) / least));
 
-    /// <summary>[S-21605] The least and the most room a graph under a list takes.</summary>
-    public const double GraphLeast = 80, GraphMost = 170;
-
-    /// <summary>
-    /// [S-21605] The room a graph under the list takes at the foot of <paramref name="lay"/> (the scheme: "lists that are short by nature and whose
-    /// figure has a course"): a List in one column whose every one of <paramref name="count"/> items stands whole, with
-    /// <see cref="GraphLeast"/> left under the last and the gap; at most <see cref="GraphMost"/>; else 0, and a list that grows takes it back.
-    /// </summary>
-    public static double GraphRoom(ItemLay lay, int count, double height)
-    {
-        ArgumentNullException.ThrowIfNull(lay);
-        if (count <= 0 || lay.Columns != 1 || !ItemDensities.IsRow(lay.Style) || !double.IsFinite(height))
-        {
-            return 0;
-        }
-
-        var left = height - (lay.Stack is { } stack ? stack.Top(stack.Lines.Count) : count * lay.Step);
-        return left + LayoutMath.Tolerance >= GraphLeast ? Math.Min(Math.Floor(left + LayoutMath.Tolerance), GraphMost) : 0;
-    }
-
     /// <summary>[S-21600] The column at <paramref name="at"/>: equal shares of the width, <paramref name="gap"/> between two (items standing apart), every edge on a pixel.</summary>
     private static (double X, double Width) Column(int at, int columns, double width, double gap, double raster)
     {

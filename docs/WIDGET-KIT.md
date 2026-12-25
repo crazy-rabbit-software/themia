@@ -3558,9 +3558,8 @@ the title is cut, and is not there while the list searches, loads, is empty, in 
 that is wrong only; a part that is 0 is left out.
 
 **Over and under the list.** A block stands over it only where the answer is none of its items: the forecast's sentence, the
-bin's size (`HeadFrame.Block`). A graph stands under it only for `networkAdapters`, `drives` and `screenTimeApps`, short lists
-whose figure has a course: in one column, when every item stands whole and at least 80 are left, at most 170 high
-(`ItemList.Graph`, [S-21605]).
+bin's size (`HeadFrame.Block`). No graph stands under a list (WR-193): a list whose figures have a course
+draws each item's own (`ItemStyle.ChartRows`, `ItemStyle.ChartColumns`, `Item.Course`, [S-22700]).
 
 **Width of one column.** Height never follows it.
 

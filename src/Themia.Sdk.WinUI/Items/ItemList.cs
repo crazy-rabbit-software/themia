@@ -50,9 +50,6 @@ public sealed partial class ItemList : Panel, IStatusRoom
     private double _statusRoom;
     private ItemView? _roomed;
 
-    /// <summary>[S-21605] The graph's room at the foot as arranged; 0 for none.</summary>
-    private double _graphRoom;
-
     /// <summary>[S-16639] The items of this read not drawn yet: one is drawn when its place comes into the card.</summary>
     private readonly ItemDue _due = new();
 
@@ -177,38 +174,6 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// item's own parts (<see cref="ItemTable.Fields"/>). The columns stand in the user's order of the parts.
     /// </summary>
     public IReadOnlyList<ItemField>? Fields { get; set; }
-
-    /// <summary>
-    /// [S-21605] The graph under the list, for a kind whose list is short by nature and whose figure has a course (<see cref="ListGraph"/>); it is
-    /// drawn where every item stands whole over it (<see cref="ItemLayout.GraphRoom"/>), at the foot from edge to edge. Null for none.
-    /// </summary>
-    public ListGraph? Graph
-    {
-        get => _graph;
-        set
-        {
-            if (!ReferenceEquals(value, _graph))
-            {
-                if (_graph is not null)
-                {
-                    Children.Remove(_graph);
-                }
-
-                _graph = value;
-                if (value is not null)
-                {
-                    Children.Add(value);
-                }
-
-                InvalidateMeasure();
-            }
-        }
-    }
-
-    private ListGraph? _graph;
-
-    /// <summary>The graph's room under <paramref name="lay"/> in a list <paramref name="height"/> tall.</summary>
-    private double GraphRoom(ItemLay lay, double height) => _graph is null || _state is not null || _alone ? 0 : ItemLayout.GraphRoom(lay, _items.Count, height);
 
     /// <summary>[S-16955] Whether there is anything to walk or scroll to: a click takes the keyboard then.</summary>
     public bool WantsKeys => _state is null && _items.Count > 0;
@@ -353,11 +318,6 @@ public sealed partial class ItemList : Panel, IStatusRoom
                 {
                     grounds.Add(new DipRect(0, line.Y, width, bottom - line.Y));
                 }
-            }
-
-            if (_graphRoom > 0)
-            {
-                grounds.Add(new DipRect(0, height - _graphRoom, width, _graphRoom));
             }
 
             return grounds;
@@ -733,7 +693,6 @@ public sealed partial class ItemList : Panel, IStatusRoom
         }
 
         _titles.Measure(new Size(width, lay.Header));
-        _graph?.Measure(new Size(width, GraphRoom(lay, height)));
 
         // [S-20520] The item a card is asks for its own height alone: a face that stands at the card's top is the item's box.
         return new Size(width, !LightsItems && _state is null && lay.Foot is { } foot ? Math.Min(height, foot) : height);
@@ -803,18 +762,10 @@ public sealed partial class ItemList : Panel, IStatusRoom
         // [S-20795] Titles with no room for a row under them leave to the rows.
         _titles.Opacity = _lay.Header > 0 ? 1 : 0;
         _titles.Arrange(new Rect(0, 0, finalSize.Width, _lay.Header));
-        var graphWas = _graphRoom;
-        _graphRoom = GraphRoom(_lay, finalSize.Height);
-        if (_graph is not null)
-        {
-            _graph.Opacity = _graphRoom > 0 ? 1 : 0;
-            _graph.Arrange(new Rect(0, finalSize.Height - _graphRoom, finalSize.Width, _graphRoom));
-        }
-
         _message.Arrange(_state is null ? default : new Rect(0, 0, finalSize.Width, finalSize.Height));
         ApplyRoom();
         Clip = new Microsoft.UI.Xaml.Media.RectangleGeometry { Rect = new Rect(0, 0, finalSize.Width, finalSize.Height) };
-        if (Apart && (resized || graphWas != _graphRoom || !SameBoxes(before, _lay)))
+        if (Apart && (resized || !SameBoxes(before, _lay)))
         {
             GroundsChanged?.Invoke();
         }
