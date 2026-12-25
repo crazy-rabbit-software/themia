@@ -17,7 +17,7 @@ using Themia.Widget.Stock;
 namespace Themia.Widget.Stock;
 
 /// <summary>
-/// [S-17700] A stock's price or a pair's exchange rate with its history, in one arrangement for every size ([S-21120]); offered as
+/// [S-17700] A stock's price or a pair's exchange rate with its history, on the system widgets' card ([S-22630]); offered as
 /// two widgets, Stock and Exchange rate (its presets). SPEC.md beside this file.
 /// </summary>
 public sealed class StockModule : IWidgetModule
@@ -67,27 +67,24 @@ public sealed class StockModule : IWidgetModule
         Label = StockStr.Widget_Stocks_Label.Local(),
         Description = StockStr.WidgetsA_Catalog_Stocks_Description.Local(),
         Glyph = Glyphs.Stocks,
-        Traits = WidgetTraits.HasItems,
+        Traits = WidgetTraits.None,
         Sizing = c => Sizing((StockConfig)c),
         Links = LinkUse.Of([LinkTopicId.HoveredInstant], [LinkTopicId.HoveredInstant]), // [S-17707] its graph's moments
         Add = new(AddFolderId.Markets, 0, 0),
         Presets = Presets,
     };
 
-    /// <summary>[S-21100] A new card: its body under the lists' title bar.</summary>
+    /// <summary>[S-21100] A new card, a system widget's.</summary>
     internal static WidgetSizing Sizing(StockConfig config)
-        => HeadLayout.Over(WidgetSizing.Of(StockForms.NaturalWidth, StockForms.NaturalHeight), config.Head);
+        => HeadLayout.Over(Themia.Sdk.Readings.MeterLayout.Natural, config.Head);
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
         StockMenu.Lines(menu, (StockConfig)config);
 
-        // [S-17702] The graph's type, where there are candles to choose.
-        if (((StockConfig)config).HasPeriods)
-        {
-            ChartMenuLines.Add(menu, (StockConfig)config);
-        }
+        // [S-17702] The graph's type: candles only where there are periods.
+        ChartMenuLines.Add(menu, (StockConfig)config);
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new StockView(host);

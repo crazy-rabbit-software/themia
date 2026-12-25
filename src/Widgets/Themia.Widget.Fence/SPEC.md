@@ -90,12 +90,10 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   its items stay where it showed them ([S-13009]), one undo step that brings it back with them. An empty fence goes at once.
 - **[S-10912]** **A click on the title rolls it up**, as Fences' roll-up ([S-13012]): the fence shrinks to its title bar, gliding ([S-13028]);
   a click again unrolls it to the height it had (its layouts keep its open box; an undo after it leaves it rolled up on the
-  box the undo restores). The Layout tab's "Roll up on click" turns that off, and then nothing rolls it up (root [S-20161]). A double-click renames
+  box the undo restores). The Layout tab's "Roll up on click" turns that on; off, as in a new fence, nothing rolls it up (root [S-20161]). A double-click renames
   instead: its first click's roll-up is taken back. Every kind's with a head since 2026-12-22 (root [S-20160]..[S-20164]).
-- **[S-10913]** **Hover peek**: while the pointer rests on a rolled-up fence it opens, and rolls up again when the pointer
-  leaves the fence (its icons are the fence's: the pointer over one has not left; not while its rename box or a drag holds
-  it); a click while it peeks keeps it open. The Layout tab's "Open on hover" turns that off (root [S-20163]). A rolled-up fence takes a desktop icon
-  dragged onto its title bar, at its end (root [S-20461]), and with Open on hover opens under it first (root [S-20462]); files dropped on it are taken too.
+- **[S-10913]** **A rolled-up fence opens by a click or its search alone**, never under the pointer (WR-190, root [S-20163]). It takes a desktop
+  icon dragged onto its title bar, at its end (root [S-20461]); files dropped on it are taken too.
 - **[S-10914]** **Its page** ([S-2340]): Fence name (typed in its box), Shows (What I put in it, Desktop items that match, Files
   that match from a folder or drive, [S-13022], [S-13023]; for a search: Look in, Changed, At most), Sort by (As placed, Name, Item type, Date modified, Size:
   the fence's standing order, the desktop's own sort rule, [S-13013]), and New items › its rules
@@ -150,6 +148,6 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
 Needs a manual pass on the live desktop: its min, natural and max on the showcase views ([S-1810]); an icon moved into a
 fence, inside it and out of it with no jump at the edge; the fence moved with its icons; the band reaching into a fence;
 F2 in a fence; a drag off the desktop onto Explorer; a drop from Explorer onto it (and a right-drag with the shell's
-menu); a folder icon taking a drop; roll-up by a click and hover peek with the pointer over its icons; the wheel's scroll
+menu); a folder icon taking a drop; roll-up by a click; the wheel's scroll
 and its thumb; a resize landing on any whole cells; Remove fence's question; two displays of different scale; the light
 theme's labels over a light card.

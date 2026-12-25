@@ -114,9 +114,9 @@ public sealed class MusicConfigTests
             return (natural.Width, natural.Height);
         }
 
-        Assert.Equal((300d, 60d), Of(new MusicConfig()));
-        Assert.Equal((300d, 380d), Of(new MusicConfig { Style = MusicStyle.Cover }));
-        Assert.Equal((300d, 60d), Of(new MusicConfig { Style = MusicStyle.Cover, HiddenParts = [MusicPart.Cover] }));
+        Assert.Equal((300d, 130d), Of(new MusicConfig()));
+        Assert.Equal((300d, 330d), Of(new MusicConfig { Style = MusicStyle.Cover }));
+        Assert.Equal((300d, 130d), Of(new MusicConfig { Style = MusicStyle.Cover, HiddenParts = [MusicPart.Cover] }));
         Assert.Equal((160d, 160d), Of(new MusicConfig { HiddenParts = Hiding(MusicPart.Cover) }));
     }
 
@@ -132,11 +132,11 @@ public sealed class MusicConfigTests
         Assert.Equal(("Northern Lights", "Aurora Quartet", "Long Winter", "Windows Media Player"), (says.Title, says.Artist, says.Album, says.Player));
         Assert.Equal(("1:14", "2:28 left"), (says.Elapsed, says.Left));
 
-        // The room of a time is the same for every track: an hour-long one moves no part.
+        // The room of a time is this song's widest: no second moves a part.
         var hour = MusicWords.Says(Track with { Timeline = new TrackTimeline(TimeSpan.FromSeconds(74), TimeSpan.FromSeconds(3750)) }, TimeSpan.FromSeconds(74), covered: true, Locale.En);
         Assert.Equal("1:01:16 left", hour.Left);
-        Assert.Equal(("88:88:88", "88:88:88 left"), (says.ElapsedWidest, says.LeftWidest));
-        Assert.Equal((says.ElapsedWidest, says.LeftWidest), (hour.ElapsedWidest, hour.LeftWidest));
+        Assert.Equal(("8:88", "8:88 left"), (says.ElapsedWidest, says.LeftWidest));
+        Assert.Equal(("8:88:88", "8:88:88 left"), (hour.ElapsedWidest, hour.LeftWidest));
 
         // Between two seconds the two times still add up to the length: 1:14 and 2:28 of 3:42.
         Assert.Equal("2:28 left", MusicWords.Left(TimeSpan.FromSeconds(74.6), TimeSpan.FromSeconds(222.3), Locale.En));

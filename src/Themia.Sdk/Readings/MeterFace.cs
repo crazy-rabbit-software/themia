@@ -20,7 +20,8 @@ public enum MeterStep
 }
 
 /// <summary>A stretch of a text on one step in one role.</summary>
-public readonly record struct MeterRun(string Text, MeterStep Step, ColourRole Role);
+/// <param name="AtEnd">Whether it stands at the end of the room it is held in, as a figure does: what is free is before it.</param>
+public readonly record struct MeterRun(string Text, MeterStep Step, ColourRole Role, bool AtEnd = false);
 
 /// <summary>[S-20958] One thing drawn, where it stands in the body, in whole DIPs.</summary>
 /// <param name="Box">Its box; a text's is its ink's width.</param>

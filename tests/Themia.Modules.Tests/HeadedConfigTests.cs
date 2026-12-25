@@ -38,7 +38,7 @@ public sealed class HeadedConfigTests
     [MemberData(nameof(Kinds))]
     public void S20160_the_head_is_copied_stored_and_repaired(string kind)
     {
-        var config = Make(kind, h => (h.Place, h.RollUp, h.RolledUp, h.HoverPeek, h.Peeking) = (HeadPlace.Bottom, true, true, false, true));
+        var config = Make(kind, h => (h.Place, h.RollUp, h.RolledUp, h.Peeking) = (HeadPlace.Bottom, true, true, true));
 
         var copy = Assert.IsAssignableFrom<IHeaded>(config.Clone()).Head;
         Assert.NotSame(((IHeaded)config).Head, copy);
@@ -47,7 +47,7 @@ public sealed class HeadedConfigTests
         var back = Assert.IsAssignableFrom<IHeaded>(JsonSerializer.Deserialize(json, StateJson.WidgetConfig)).Head;
         foreach (var head in new[] { copy, back })
         {
-            Assert.Equal((HeadPlace.Bottom, true, true, false, false), (head.Place, head.RollUp, head.RolledUp, head.HoverPeek, head.Peeking));
+            Assert.Equal((HeadPlace.Bottom, true, true, false), (head.Place, head.RollUp, head.RolledUp, head.Peeking));
         }
 
         var broken = Make(kind, h => (h.RollUp, h.RolledUp) = (false, true));
@@ -76,8 +76,8 @@ public sealed class HeadedConfigTests
     }
 
     [Fact]
-    public void S20161_only_a_new_fence_rolls_up_by_itself()
-        => Assert.Equal(["fence"], ModuleCatalog.Widgets.Where(w => w.CreateDefault() is IHeaded { Head.RollUp: true }).Select(w => w.Id.Value));
+    public void S20161_no_new_widget_rolls_up()
+        => Assert.Equal([], ModuleCatalog.Widgets.Where(w => w.CreateDefault() is IHeaded { Head.RollUp: true }).Select(w => w.Id.Value));
 
     [Fact]
     public void S20293_a_lists_layout_tab_reads_the_lists_lines_then_the_kinds_own_then_the_heads()
@@ -120,10 +120,11 @@ public sealed class HeadedConfigTests
             return [.. menu.StyleLines];
         }
 
-        // Off, the pointer's line has nothing to say and is not there (WR-136).
         Assert.Equal([Str.Kit_HeadPlace.Text(), Str.Kit_HeadRollUpOnClick.Text()], Lines().Select(l => l.Text));
+
+        // WR-190: rolling up on, there is still nothing about the pointer.
         head.RollUp = true;
-        Assert.Equal(Str.Kit_HeadPeek.Text(), Lines()[2].Text);
+        Assert.Equal(2, Lines().Count);
 
         // Hidden while rolled up: it stands open, the option greyed with why.
         head.RolledUp = true;

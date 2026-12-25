@@ -41,7 +41,7 @@ public static class BatteryFacts
             // [S-22609] The last fifth, while it is not charging.
             Regions = answer.Standing == BatteryStanding.Charging ? [] : [new(0, BatteryAnswer.Low / 100.0, ColourRole.Critical)],
             Hover = asides,
-            Plot = ChargeCourse.Plot(percent / 100.0, answer.Ahead, answer.Standing == BatteryStanding.Charging, span),
+            Plot = new MeterPlot(span, 1),
             Tooltip = ReadingTexts.Values([titles[0], words.Lead.Text, words.Share, words.Context[0], asides]),
         };
     }

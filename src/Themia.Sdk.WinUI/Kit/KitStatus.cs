@@ -40,6 +40,7 @@ public sealed partial class KitStatus : StackPanel
         HorizontalAlignment = HorizontalAlignment.Right;
         VerticalAlignment = VerticalAlignment.Top;
         Margin = new Thickness(0, FamilySpace.S1, FamilySpace.Inset, 0);
+        RenderTransform = _stands;
         Canvas.SetZIndex(this, 1);
         Grid.SetRowSpan(this, Span);
         Grid.SetColumnSpan(this, Span);
@@ -85,11 +86,11 @@ public sealed partial class KitStatus : StackPanel
     {
         _top = top ?? _placedTop;
         _end = end ?? FamilySpace.Inset;
-        if (_before is null)
-        {
-            Margin = Margin with { Top = _top, Right = _end };
-        }
+        Margin = Margin with { Top = _top, Right = _end };
     }
+
+    /// <summary>[S-22620] How far from its own place it stands, before the end it stands before.</summary>
+    private readonly Microsoft.UI.Xaml.Media.TranslateTransform _stands = new();
 
     private double _top = FamilySpace.S1;
     private double _end = FamilySpace.Inset;
@@ -139,7 +140,7 @@ public sealed partial class KitStatus : StackPanel
         if (end is null)
         {
             LayoutUpdated -= OnLayoutUpdated;
-            Margin = Margin with { Top = _top, Right = _end };
+            (_stands.X, _stands.Y) = (0, 0);
         }
         else
         {
@@ -163,9 +164,12 @@ public sealed partial class KitStatus : StackPanel
         // Over the view's top where the end stands there: a head (or a list) on the card's top edge is lifted by the inset the
         // card gives the view (ListEdge), so the top is negative; held at 0 the mark stood under the middle of the row.
         var top = box.Top - slot.Top + ((box.Height - ActualHeight) / 2);
-        if (Math.Abs(Margin.Right - right) > LayoutMath.Tolerance || Math.Abs(Margin.Top - top) > LayoutMath.Tolerance)
+
+        // [S-22620] Moved, never laid out again: a margin set from here asked for another pass, which could ask for this again without end.
+        var (x, y) = (_end - right, top - _top);
+        if (Math.Abs(_stands.X - x) > LayoutMath.Tolerance || Math.Abs(_stands.Y - y) > LayoutMath.Tolerance)
         {
-            Margin = Margin with { Top = top, Right = right };
+            (_stands.X, _stands.Y) = (x, y);
         }
     }
 
@@ -202,9 +206,11 @@ public sealed partial class KitStatus : StackPanel
             width = Math.Max(0, DesiredSize.Width - Margin.Left - Margin.Right) + FamilySpace.S2;
         }
 
-        _room = width;
-        if (Parent is Panel view)
+        // [S-22621] Said again only when it changed (a part built since asks for itself, <see cref="Ask"/>): a list says how it is every minute.
+        if (Parent is Panel view && (width != _room || !_told))
         {
+            _told = true;
+            _room = width;
             foreach (var part in Rooms(view))
             {
                 part.StatusRoom(width);
@@ -214,7 +220,13 @@ public sealed partial class KitStatus : StackPanel
 
     private double _room;
 
-    /// <summary>[S-12834] Every part of the view that leaves the status room, however deep it stands (a list in the view's body).</summary>
+    /// <summary>Whether the view's parts have heard <see cref="_room"/> at all.</summary>
+    private bool _told;
+
+    /// <summary>
+    /// [S-12834] Every part of the view that leaves the status room, however deep it stands (a list in the view's body). [S-22621] A list's own
+    /// items are never walked: a thousand of them took most of a second, and it hands the room to its first one itself.
+    /// </summary>
     private static IEnumerable<IStatusRoom> Rooms(DependencyObject node)
     {
         IEnumerable<UIElement> children = node switch
@@ -229,6 +241,11 @@ public sealed partial class KitStatus : StackPanel
             if (child is IStatusRoom part)
             {
                 yield return part;
+            }
+
+            if (child is Themia.Sdk.WinUI.Items.ItemList or KitList or Themia.Sdk.WinUI.Lists.ListFaceView)
+            {
+                continue;
             }
 
             foreach (var deeper in Rooms(child))
@@ -262,6 +279,12 @@ public sealed partial class KitStatus : StackPanel
             if (node is Panel panel && panel.Children.OfType<KitStatus>().FirstOrDefault() is { } status)
             {
                 return status;
+            }
+
+            // [S-22623] Its status stands in the widget: past the view every other widget of the desktop was searched too.
+            if (node is IWidgetView)
+            {
+                return null;
             }
         }
 

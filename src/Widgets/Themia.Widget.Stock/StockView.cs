@@ -10,22 +10,21 @@ using Themia.Core.Model;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
-using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.Samples;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Readings;
 using Themia.Widget.Stock;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-17700] [S-21100] A stock's price or a pair's rate under the lists' title bar (<see cref="HeadFrame"/>): the facts
-/// (<see cref="StockFactRules"/>) of its quote (<c>IWidgetHost.Quotes</c>) or of the one rates table (<c>IWidgetHost.Rates</c>),
-/// drawn for the card's size (<see cref="StockFace"/>). Only the subject's feed asks anything. With no answer the name and
+/// [S-17700] [S-22630] A stock's price or a pair's rate on the system widgets' card (<see cref="MeterFrame"/>): the facts
+/// (<see cref="StockFactRules"/>) of its quote (<c>IWidgetHost.Quotes</c>) or of the one rates table (<c>IWidgetHost.Rates</c>). Only the subject's feed asks anything. With no answer the name and
 /// "--" with why stand, no graph ([S-21106]); a service that failed with nothing held says so with Retry ([S-18673]).
 /// </summary>
 internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware,
@@ -35,21 +34,14 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
     public ContentInset Inset => ContentInset.None;
 
     /// <summary>[S-20056] On its card, or transparent without padding.</summary>
-    public void ApplyGround(WidgetGround ground)
-    {
-        _frame.Ground = ground;
-        _frame.Apart = ground == WidgetGround.Transparent;
-        _face.Bare = ground == WidgetGround.Transparent;
-    }
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
     /// <inheritdoc />
     public CardOpen? Opens => _config.Shows == StockShows.Stock ? _config.Page() : null;
 
     private readonly IWidgetHost _host;
 
-    private readonly HeadFrame _frame = new();
-    private readonly StockFace _face = new();
-    private readonly OpensLight _opensLight;
+    private readonly MeterFrame _frame;
 
     private readonly SkyFeed<QuoteInterest, TickerQuote> _quote;
 
@@ -58,10 +50,6 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     private StockConfig _config = new();
     private IWidgetSurface? _surface;
-    private WidgetArea _area;
-
-    /// <summary>What is shown now; the bar's end is drawn from it again as the card's width changes.</summary>
-    private StockFacts? _facts;
 
     public StockView(IWidgetHost host)
     {
@@ -74,15 +62,9 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
             () => SkyFeeds.Rates(host.Rates),
             () => _config.Shows == StockShows.ExchangeRate ? new RatesInterest(OnlineCadence.Rates) : null,
             Render);
-        _frame.Head.Searchable = false;
-        _frame.Head.Trail = _old;
-        _frame.Titled(BarName);
-        _frame.Least(static () => new HeadItem(StockForms.Least.Width, StockForms.Least.Height, Own: true), host);
-        _frame.BodySized = Stand;
-        _frame.Add(_face);
+        _frame = new MeterFrame(host, Titles, this);
         _frame.Message(_fault);
         Children.Add(_frame);
-        _opensLight = new OpensLight(this, () => _surface?.EditMode != true && Opens is not null);
         JoinInstants();
     }
 
@@ -101,10 +83,9 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         _frame.Attach(_surface);
 
         // [S-1311] The session follows the clock, not the refresh: with a 30-minute refresh it must still say "Market closed"
-        // at the bell; a rate's day and the problem glyph move between fetches. A render, never a fetch.
+        // at the bell; a rate's age and the problem mark move between fetches. A render, never a fetch.
         _quote.Attach(ticker, TimeSpan.FromMinutes(1));
         _rates.Attach(ticker, TimeSpan.FromMinutes(1));
-        _opensLight.Attach();
         ApplyConfig(config);
         _links.Join(_surface?.Links);
     }
@@ -112,24 +93,12 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
     /// <inheritdoc />
     public void Bind(IWidgetSurface surface) => _surface = surface;
 
-    public void ApplySize(WidgetArea area)
-    {
-        _area = area;
-        Stand(_frame.Size(area));
-        DrawBar();
-    }
-
-    /// <summary>[S-21120] The body's slot: the whole card where the title bar gave way in a small one, and the body then says the name.</summary>
-    private void Stand(WidgetArea slot)
-    {
-        _face.Hidden = _config.Head.Place == HeadPlace.Hidden;
-        _face.Named = _config.Head.Place == HeadPlace.Hidden || (_area.IsMeasured && slot.Height < _area.Height);
-    }
+    public void ApplySize(WidgetArea area) => _frame.Size(area);
 
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as StockConfig ?? new StockConfig();
-        _frame.Show(_config.Head);
+        _frame.Use(_config.Head, MeterStyle.Bars);
         _quote.Reload();
         _rates.Reload();
     }
@@ -140,7 +109,6 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         _frame.Detach();
         _links.Leave();
         _standsAt = null;
-        _opensLight.Detach();
         _quote.Detach();
         _rates.Detach();
     }
@@ -155,35 +123,23 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
     private readonly MessageView _fault = new();
 
     /// <summary>
-    /// [S-18673] Nothing held: a real error (by the one rule, <see cref="OnlineParts.Fault"/>) is the message with Retry in place of
-    /// the face; loading, offline and no quote keep the face with "--" (WR-53). True when the message shows.
+    /// [S-18673] Nothing held: a real error (by the one rule, <see cref="OnlineParts.Fault"/>) is the message with Retry in the body's
+    /// place; loading, offline and no quote keep the card with "--" (WR-53). True when the message shows.
     /// </summary>
     private bool Fault(FetchStatus status, Action retry)
     {
         var shown = OnlineParts.ShowFault(_fault, status, retry);
-        _face.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
-        if (shown)
-        {
-            // The bar keeps the name alone.
-            _facts = null;
-            _old.Visibility = Visibility.Collapsed;
-            _frame.Head.Phrase = null;
-            _frame.Head.More = string.Empty;
-            _frame.Retitle();
-        }
-
+        _frame.Say(shown);
         return shown;
     }
 
-    /// <summary>The facts in the body and the bar, <paramref name="problems"/> why an old answer still stands.</summary>
-    private void Show(StockFacts facts, IReadOnlyList<string> problems)
+    /// <summary>The facts on the card, <paramref name="problems"/> why an old answer still stands.</summary>
+    private void Show(MeterFacts facts, IReadOnlyList<string> problems)
     {
         Fault(FetchStatus.Ok, static () => { });
-        ToolTipService.SetToolTip(this, facts.Tooltip.Length > 0 ? facts.Tooltip : null);
-        _facts = facts;
-        _face.Show(facts, problems);
-        ToolTipService.SetToolTip(_old, problems.Count > 0 ? string.Join('\n', problems) : null);
-        DrawBar();
+        var tooltip = string.Join('\n', new[] { facts.Tooltip }.Concat(problems).Where(t => t.Length > 0));
+        ToolTipService.SetToolTip(this, tooltip.Length > 0 ? tooltip : null);
+        _frame.Show(facts with { Tooltip = string.Empty });
     }
 
     private void Render()
@@ -215,7 +171,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         var rate = held?.Value is { } table ? ExchangeRules.Cross(table, basis, quote) : null;
 
         // [S-5145] No table yet: how the sync went; the latest day lacks one of the two: said.
-        if (rate is null || held?.Value is not { } shown)
+        if (rate is null || held?.Value is null)
         {
             if (held is null && Fault(_rates.Status, _rates.Refresh))
             {
@@ -224,7 +180,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
 
             _history = [];
             Show(
-                StockFactRules.NoRate(locale, basis, quote, held is null ? OnlineParts.Caption(_rates.Status) : Str.Online_Rates_Missing.Text()),
+                StockFactRules.Nothing(Titles(), held is null ? OnlineParts.Caption(_rates.Status) : Str.Online_Rates_Missing.Text()),
                 []);
             return;
         }
@@ -234,7 +190,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         _history = rate.Days is { } days && days.Count == rate.History.Count
             ? [.. rate.History.Select((v, i) => (PairRate.Noon(days[i], offset), ExchangeRules.Format(v), string.Empty))]
             : [];
-        Show(AtInstant(StockFactRules.Rate(locale, rate, shown, Age(held, problems)), InstantCaption.Day), problems);
+        Show(AtInstant(StockFactRules.Rate(locale, _config, rate, Age(held, problems)), InstantCaption.Day), problems);
     }
 
     /// <summary>[S-1311] [S-20091] The price, or what the shares owned are worth; the period's bars the graph.</summary>
@@ -253,8 +209,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
 
             _history = [];
             _ = ShowLogoAsync(null);
-            var company = _config.DisplayName.Trim();
-            Show(StockFactRules.Nothing(locale, name, name, name, string.Equals(company, name, StringComparison.OrdinalIgnoreCase) ? string.Empty : company, StockQuoteLines.Caption(status, _config.Symbol)), []);
+            Show(StockFactRules.Nothing(Titles(), StockQuoteLines.Caption(status, _config.Symbol)), []);
             return;
         }
 

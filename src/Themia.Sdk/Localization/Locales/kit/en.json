@@ -33,7 +33,6 @@
     "kit.headPlaceBottom",
     "kit.headPlaceHidden",
     "kit.headRollUpOnClick",
-    "kit.headPeek",
     "kit.headHiddenWhy"
   ],
   "kit.ownerProblem": "{name}: {reason}",
@@ -89,6 +88,5 @@
   "kit.headPlaceBottom": "Bottom",
   "kit.headPlaceHidden": "Hidden",
   "kit.headRollUpOnClick": "Roll up on click",
-  "kit.headPeek": "Open on hover",
   "kit.headHiddenWhy": "The title bar is hidden."
 }

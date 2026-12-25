@@ -64,7 +64,8 @@ public sealed class MeterSpanTests
         var (one, whole) = (track.Read(), Track(values, 900).Read());
         Assert.Equal(whole.Means, one.Means);
         Assert.Equal(whole.Peaks, one.Peaks);
-        Assert.Equal(whole with { Means = one.Means, Peaks = one.Peaks }, one);
+        Assert.Equal(whole.Readings, one.Readings);
+        Assert.Equal(whole with { Means = one.Means, Peaks = one.Peaks, Readings = one.Readings }, one);
 
         // The series begun again (another drive): what was is gone.
         track.Take([0.4], 1);
@@ -216,20 +217,6 @@ public sealed class MeterSpanTests
         Assert.Equal(new MeterWord("Free: 15 GB"), MeterWord.In("Free: 15 GB", "15 GB"));
     }
 
-    [Fact]
-    public void S20966_the_way_ahead_starts_where_the_past_ends_with_or_without_one()
-    {
-        var plot = new MeterPlot(Track(Enumerable.Repeat(0.6, 3600)).Read(), 1) { Ahead = new MeterAhead(0.25, 0.6, 0) };
-        var curve = MeterPlots.Curve(plot, 400, 104);
-        Assert.Equal((100.0, 42.0), (Math.Round(curve.Line[0][^1].X, 6), Math.Round(curve.Line[0][^1].Y, 6)));
-        Assert.Equal((new Themia.Sdk.Kit.ChartPoint(100, 42), new Themia.Sdk.Kit.ChartPoint(400, 102)), curve.Ahead!.Value);
-        Assert.Null(curve.Peak);
-
-        var alone = MeterPlots.Curve(plot with { Span = MeterSpan.Empty, Ahead = new MeterAhead(0, 1, 1) }, 400, 104);
-        Assert.Empty(alone.Line);
-        Assert.Equal((MeterPlots.NowMark, MeterPlots.NowMark), (alone.Ahead!.Value.Now.X, alone.Ahead.Value.Now.Y));
-    }
-
     [Theory]
     [InlineData(MeterPressure.Normal, true, ColourRole.TextPrimary)]
     [InlineData(MeterPressure.Elevated, true, ColourRole.Caution)]
@@ -250,52 +237,21 @@ public sealed class MeterSpanTests
 
     private static readonly SeriesPoint Lost = new(0, Missed: true), Asleep = new(double.NaN), Answer = new(12);
 
-    private static (MeterSpan Span, IReadOnlyList<bool> Missed) Probed(params SeriesPoint[] points)
-    {
-        var track = new MeterSpanTrack(3600, 5);
-        double[] values = [.. points.Select(p => p.Answer ?? double.NaN)];
-        track.Take(values, points.Length);
-        var span = track.Read();
-        return (span, span.Missed(points, points.Length));
-    }
-
-    private static IEnumerable<SeriesPoint> Of(SeriesPoint point, int count) => Enumerable.Repeat(point, count);
-
     [Fact]
-    public void S21387_a_part_is_missed_where_it_was_asked_and_nothing_answered()
+    public void S21387_a_reading_is_missed_where_it_was_asked_and_nothing_answered()
     {
-        // Six probes a part: answered, one lost among answers, all lost, asleep, asked in vain once.
-        var (span, missed) = Probed([.. Of(Answer, 6), Lost, .. Of(Answer, 5), .. Of(Lost, 6), .. Of(Asleep, 6), Lost]);
-        Assert.Equal(6, span.PartReadings);
-        Assert.Equal([false, false, true, false, true], missed.TakeLast(5));
-        Assert.DoesNotContain(true, missed.SkipLast(5));
-
-        // The newest points alone, of a series that had more: the same parts.
-        SeriesPoint[] all = [.. Of(Answer, 720), .. Of(Lost, 12)];
-        var held = Probed(all);
-        Assert.Equal(held.Missed, held.Span.Missed([.. all.TakeLast(720)], all.Length));
-        Assert.Equal(2, held.Missed.Count(m => m));
-    }
-
-    [Fact]
-    public void S21387_the_stretch_stands_over_the_gap_it_leaves_in_the_line()
-    {
-        var (span, missed) = Probed([.. Of(Answer, 360), .. Of(Lost, 60), .. Of(Answer, 264), .. Of(Lost, 36)]);
-        var curve = MeterPlots.Curve(new MeterPlot(span) { Missed = missed }, 1190, 60);
-        Assert.Equal([(590.0, 700.0), (1130.0, 1190.0)], curve.Missed.Select(m => (Math.Round(m.From), Math.Round(m.To))));
-        Assert.Empty(MeterPlots.Curve(new MeterPlot(span), 1190, 60).Missed);
-        for (var width = 20; width <= 800; width += 13)
+        SeriesPoint[] points = [Answer, Lost, Answer, Asleep, Lost];
+        static MeterSpan Read(SeriesPoint[] points)
         {
-            Assert.All(MeterPlots.Curve(new MeterPlot(span) { Missed = missed }, width, 40).Missed, m => Assert.True(m.From >= 0 && m.To <= width && m.To > m.From));
+            var track = new MeterSpanTrack(3600, 5);
+            track.Take([.. points.Select(p => p.Answer ?? double.NaN)], points.Length);
+            return track.Read();
         }
-    }
 
-    [Fact]
-    public void S21387_a_host_that_never_answered_is_the_line_at_the_foot_alone()
-    {
-        var (span, missed) = Probed([.. Of(Lost, 720)]);
-        var curve = MeterPlots.Curve(new MeterPlot(span) { Missed = missed }, 300, 60);
-        Assert.Empty(curve.Line);
-        Assert.Equal([(0.0, 300.0)], curve.Missed);
+        Assert.Equal([false, true, false, false, true], Read(points).Missed(points));
+
+        // More points held than there are bars, and fewer.
+        Assert.Equal([false, true, false, false, true], Read(points).Missed([Lost, Lost, .. points]));
+        Assert.Equal([false, false, false, false, true], Read(points).Missed([Lost]));
     }
 }

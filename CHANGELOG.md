@@ -20,7 +20,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Fences have their own item size and style, background and text colour, and can show their icons as a grid, a list or a horizontal list.
 - Every list widget has a title bar: fences, folders, recent files, contacts, mail, tasks, notes, the calendars, the scratchpad, the feed, the forecast, meetings, notifications, the clipboard, habits, the mixer and the lists of devices, drives, adapters, processes and apps. Where a search helps, it has a search button.
 - A title bar can stand at the top or at the bottom, or be hidden.
-- Every widget with a title bar can roll up to it with a click and open while you point at it. Both can be switched off for each widget.
+- Every widget with a title bar can roll up to it with a click. It is off until you switch it on for a widget.
 - Rolled up, a title bar says a little about what is inside: the icons a fence or folder holds, unread mail, the number of contacts or notes, tasks due, meetings left today, drives, connected devices, the next days' weather.
 - A scratchpad can have a name of its own.
 - Dragging an icon in a fence makes room for it straight away: the other items slide aside and show where it will land.
@@ -39,11 +39,14 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Smooth graphs, a new motion setting: live lines glide from one reading to the next.
 - The General settings have a Versions tab with the notes of every version.
 - Dates and times in the settings can be picked from a calendar and a clock, or typed.
-- A rolled-up fence takes a desktop icon dropped on its title bar. With Open on hover it opens under the icon first.
+- A rolled-up fence takes a desktop icon dropped on its title bar.
 - Row dividers, on the Appearance page, show in every widget that lists rows: contacts, drives, mail, meetings, files and the rest, in a list of any density and in a table.
 
 ### Changed
 
+- Stocks and exchange rates look like the system widgets: the price and the change in the title bar, the graph below as bars, an area or candlesticks.
+- Now playing has the same title bar as other widgets, with the song and its time, and a large progress bar you can drag. The title bar can be hidden.
+- In a bar chart, each bar is one update.
 - System widgets are simpler: they share one text size and spacing, the title bar says the values and the rest is the graph.
 - The Appearance page has tabs: Theme, Cards, Items, Text and Motion, with the live preview above them.
 - Microsoft and Google accounts show their own logo.
@@ -111,6 +114,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Fixed
 
+- Themia no longer stops for a moment every minute while contacts refresh or the network adapters are read.
+- The numbers in a system widget's title bar keep their place while they change.
 - Widgets could start paused although Themia had started well the times before.
 - After safe mode, widgets you started one by one no longer come up paused again.
 - Tasks no longer opens the web page of your task service.
@@ -131,7 +136,6 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Sliders with steps show a tick for every step, and the thumb stands on one.
 - Buttons inside an opened setting line up with the names around them.
 - A rolled-up widget with its title bar at the bottom stands at the bottom of its place, where it can be clicked. Before, it was drawn at the top.
-- A rolled-up fence opened by an icon held over it rolls up again as soon as the icon is carried off.
 - Renaming an item in a folder's grid no longer makes its name thinner and narrower.
 - Text you edit in place (a rename, a title, a new task) no longer jumps by a pixel when the box opens.
 - Renaming an item in a folder's grid no longer nudges its icon at 100 % display scale.
@@ -151,6 +155,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Removed
 
+- Opening a rolled-up widget by pointing at it. Click its title bar instead.
+- The setting that shows a stock market's opening hours. They are in the tooltip.
 - The Character, Divider, CPU cores and GPU engines widgets.
 - The Week planner. The calendar's week shows the same days.
 - Daily and app limits in Screen time.

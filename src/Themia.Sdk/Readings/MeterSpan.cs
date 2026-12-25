@@ -46,30 +46,17 @@ public sealed record MeterSpan(int Seconds, IReadOnlyList<double> Means, IReadOn
 
     public bool HasReadings => PeakPart >= 0;
 
-    /// <summary>How many readings of the series one part holds.</summary>
-    public int PartReadings { get; init; } = 1;
+    /// <summary>[S-22604] The newest readings themselves, oldest first, one for each update: what the bars are. A reading that said nothing is NaN.</summary>
+    public IReadOnlyList<double> Readings { get; init; } = [];
 
     /// <summary>
-    /// [S-21387] Which parts were asked in vain: one flag a part, set where a probe went unanswered and none was answered. A part nobody
-    /// asked in (the PC slept) is a gap, not a miss.
+    /// [S-21387] Which of <see cref="Readings"/> were asked in vain. A moment nobody asked in (the PC slept) is a gap, not a miss.
     /// </summary>
-    /// <param name="points">The newest points of the series, oldest first.</param>
-    /// <param name="added">How many points the series ever had, the newest one counted.</param>
-    public IReadOnlyList<bool> Missed(IReadOnlyList<SeriesPoint> points, long added)
+    /// <param name="points">The newest points of the series, oldest first, the newest one <see cref="Readings"/>' newest.</param>
+    public IReadOnlyList<bool> Missed(IReadOnlyList<SeriesPoint> points)
     {
         ArgumentNullException.ThrowIfNull(points);
-        var (missed, answered) = (new bool[Means.Count], new bool[Means.Count]);
-        for (var i = 0; i < points.Count; i++)
-        {
-            var part = ((added - points.Count + i) / PartReadings) - Last + Means.Count - 1;
-            if (part >= 0 && part < Means.Count)
-            {
-                missed[part] |= points[i].Missed;
-                answered[part] |= points[i].Answer is { } value && double.IsFinite(value);
-            }
-        }
-
-        return [.. missed.Zip(answered, static (m, a) => m && !a)];
+        return [.. Enumerable.Range(points.Count - Readings.Count, Readings.Count).Select(i => i >= 0 && points[i].Missed)];
     }
 }
 
@@ -82,12 +69,17 @@ public sealed class MeterSpanTrack
     /// <summary>The most parts a span is cut into: half a minute of an hour.</summary>
     public const int Parts = 120;
 
+    /// <summary>[S-22604] The most readings kept for the bars: more than the widest card has room for.</summary>
+    public const int MostReadings = 500;
+
     private readonly double _atRest;
     private readonly int _seconds;
     private readonly int _period;
     private readonly int _size;
     private readonly int _count;
     private readonly LinkedList<Part> _parts = [];
+    private readonly Queue<double> _readings = new();
+    private readonly int _every;
     private long _first = -1;
     private long _busy = -1;
     private double _now = double.NaN;
@@ -105,7 +97,8 @@ public sealed class MeterSpanTrack
     /// <param name="spanSeconds">The span, one of <see cref="MeterTiming.SpanChoices"/>.</param>
     /// <param name="periodSeconds">The series' spacing.</param>
     /// <param name="atRest">A value under it is nothing (<see cref="MeterWords.AtRest"/> for a rate): what <see cref="MeterSpan.Quiet"/> counts.</param>
-    public MeterSpanTrack(int spanSeconds, int periodSeconds, double atRest = 0)
+    /// <param name="barSeconds">[S-22604] How far apart the kept readings lie; 0: every one. For a value that hardly moves (a battery's charge).</param>
+    public MeterSpanTrack(int spanSeconds, int periodSeconds, double atRest = 0, int barSeconds = 0)
     {
         _atRest = atRest;
         _seconds = MeterTiming.NearestSpan(spanSeconds);
@@ -113,10 +106,15 @@ public sealed class MeterSpanTrack
         Points = MeterTiming.Points(_seconds, _period);
         _size = Math.Max(1, Points / Parts);
         _count = Math.Max(2, Points / _size);
+        _every = Math.Max(1, barSeconds / _period);
+        Wanted = Math.Max(Points, MeterTiming.Points(MostReadings * _every * _period, _period));
     }
 
     /// <summary>The readings a span holds.</summary>
     public int Points { get; }
+
+    /// <summary>The newest readings it asks a series for: the span's and the bars'.</summary>
+    public int Wanted { get; }
 
     /// <summary>How many readings of the series it has taken or passed.</summary>
     public long Added { get; private set; }
@@ -130,6 +128,7 @@ public sealed class MeterSpanTrack
         if (added < Added)
         {
             _parts.Clear();
+            _readings.Clear();
             (Added, _first, _busy, _now) = (0, -1, -1, double.NaN);
         }
 
@@ -152,6 +151,15 @@ public sealed class MeterSpanTrack
             while (_parts.First!.Value.Id <= id - _count)
             {
                 _parts.RemoveFirst();
+            }
+        }
+
+        if (at % _every == 0)
+        {
+            _readings.Enqueue(value);
+            if (_readings.Count > MostReadings)
+            {
+                _readings.Dequeue();
             }
         }
 
@@ -198,12 +206,12 @@ public sealed class MeterSpanTrack
 
         if (top is null)
         {
-            return new MeterSpan(_seconds, means, peaks, last) { PartReadings = _size };
+            return new MeterSpan(_seconds, means, peaks, last) { Readings = [.. _readings] };
         }
 
         return new MeterSpan(_seconds, means, peaks, last)
         {
-            PartReadings = _size,
+            Readings = [.. _readings],
             Average = sum / count,
             Highest = top.Top,
             Lowest = low,

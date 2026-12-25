@@ -47,7 +47,7 @@ internal sealed partial class MusicView : IWidgetPreviewState
             var drawn = (MusicConfig)_config.Clone();
             drawn.HiddenParts = [.. PartRules.All<MusicPart>().Except(set)];
             _drawn = drawn;
-            _config = drawn;
+            ApplyConfig(drawn);
             return ShowSampleAsync();
         }
 

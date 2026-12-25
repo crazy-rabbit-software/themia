@@ -140,39 +140,22 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    /// <summary>[S-20462] The rolled-up fence the held icon is over and whether on its title bar, as last told.</summary>
-    private (string? Fence, bool Lit) _over;
+    /// <summary>[S-20461] The rolled-up fence on whose title bar the held icon is, as last seen.</summary>
+    private string? _over;
 
     /// <summary>
-    /// [S-20462] The held icon <paramref name="held"/> is at <paramref name="pointer"/> (null: held no more): a rolled-up fence there hears
-    /// it as the pointer over it, which opens it where Open on hover is on, and rolls up again when the icon leaves it. True when what
-    /// the icon would land in may be another than at the last step.
+    /// [S-20461] The held icon is at <paramref name="pointer"/> (null: held no more). True when it came onto the title bar of a rolled-up
+    /// fence or left it: what it would land in is another then, on the same cell too.
     /// </summary>
-    private bool HoldOver((double X, double Y)? pointer, string? held)
+    private bool HoldOver((double X, double Y)? pointer)
     {
-        var at = pointer is { } p ? _host.RolledUnder(this, p) : null;
-        var fence = at is not null && pointer is { } on ? _host.RolledFenceUnder(this, on, held) : null;
-        var (was, had) = _over;
-        var now = (fence, at?.OnHead ?? false);
-        if (now == (was, had))
+        var now = pointer is { } p && _host.RolledUnder(this, p) is { OnHead: true, Fence: var on } ? on.Widget.Id : null;
+        if (string.Equals(now, _over, StringComparison.Ordinal))
         {
             return false;
         }
 
         _over = now;
-        if (!string.Equals(was, fence, StringComparison.Ordinal))
-        {
-            if (was is not null)
-            {
-                (CardFor(was)?.View as IWidgetHoldsIcons)?.HoverHeld(false);
-            }
-
-            if (fence is not null)
-            {
-                (CardFor(fence)?.View as IWidgetHoldsIcons)?.HoverHeld(true);
-            }
-        }
-
         return true;
     }
 
@@ -225,7 +208,7 @@ internal sealed partial class DesktopWindow
 
         var landing = at is { } point ? _host.DeskDragLanding(this, point) : null;
         (double X, double Y)? pointer = at is { } dip && landing is not null ? GridGeometry.FractionAt(new DipPoint(dip.X, dip.Y), Metrics) : null;
-        var elsewhere = HoldOver(pointer, landing?.Held);
+        var elsewhere = HoldOver(pointer);
         if (!elsewhere && landing is { } same && _dragged.Count > 0 && same.Landed[same.Held] == _draggedAt)
         {
             return;

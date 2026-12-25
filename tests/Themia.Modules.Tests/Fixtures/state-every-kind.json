@@ -52,7 +52,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "spanSeconds": 3600
@@ -80,7 +79,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "spanSeconds": 3600
@@ -108,7 +106,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "spanSeconds": 3600,
@@ -138,7 +135,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "spanSeconds": 3600
@@ -180,7 +176,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -207,7 +202,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "spanSeconds": 3600
@@ -236,7 +230,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "spanSeconds": 3600
@@ -272,7 +265,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -312,7 +304,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -338,7 +329,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -364,7 +354,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "label": "",
@@ -393,7 +382,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "phases": [
@@ -476,7 +464,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -535,7 +522,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -557,6 +543,12 @@
           "scale": 1,
           "config": {
             "kind": "music",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "title": ""
+            },
             "style": "side",
             "hiddenParts": [],
             "hideWhenIdle": "never"
@@ -583,7 +575,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "locationName": "",
@@ -614,7 +605,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -640,16 +630,14 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
-            "chart": "Line",
+            "chart": "Bars",
             "shows": "stock",
             "symbol": "",
             "market": "Listed",
             "displayName": "",
             "range": "Day",
-            "hiddenParts": [],
             "showExtendedHours": false,
             "baseCurrency": "",
             "quoteCurrency": ""
@@ -679,7 +667,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -733,7 +720,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -765,7 +751,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -917,7 +902,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -945,7 +929,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "spanSeconds": 3600
@@ -977,7 +960,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -1008,7 +990,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -1101,7 +1082,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -1128,7 +1108,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "spanSeconds": 3600
@@ -1219,7 +1198,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -1249,7 +1227,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -1301,7 +1278,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -1328,7 +1304,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -1375,7 +1350,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "phase": "Idle",
@@ -1404,7 +1378,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "time": "07:00",
@@ -1446,7 +1419,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -1473,7 +1445,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "shows": "any",
@@ -1511,7 +1482,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -1537,7 +1507,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "minutes": 30,
@@ -1628,7 +1597,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -1654,7 +1622,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -1680,7 +1647,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "scale": "Auto",
@@ -1709,7 +1675,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "locationName": "",
@@ -1743,7 +1708,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }

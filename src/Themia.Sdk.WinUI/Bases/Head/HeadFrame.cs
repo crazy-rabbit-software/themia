@@ -42,8 +42,7 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
     private double _band = HeadLayout.NaturalBand;
 
     /// <param name="ownsTopEdge">The kind's view owns the card's top edge (<see cref="IWidgetTopEdge"/>, a fence): the card adds no inset over it to take back.</param>
-    /// <param name="held">What else keeps a widget open for now open (a fence: a drag of the desktop's icons).</param>
-    public HeadFrame(bool ownsTopEdge = false, Func<bool>? held = null)
+    public HeadFrame(bool ownsTopEdge = false)
     {
         if (!ownsTopEdge)
         {
@@ -54,7 +53,7 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
         RowDefinitions.Add(_second);
         Children.Add(Body);
         Children.Add(Head);
-        _roll = new HeadRoll(this, held);
+        _roll = new HeadRoll(this);
         _roll.BodyChanged += Stand;
         Head.Keys = on => _surface?.RequestTextInput(on);
         Head.BoxChanged += Refit;
@@ -235,9 +234,6 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
         _surface = surface;
         _roll.Attach(surface);
     }
-
-    /// <summary>[S-20462] An icon of the desktop is held over the widget, or no more: rolled up, it opens on that as on the pointer alone.</summary>
-    public void Hover(bool inside) => _roll.Hover(inside);
 
     /// <summary>The view leaves its card: what the head held open is closed, a rename kept as it was.</summary>
     public void Detach()

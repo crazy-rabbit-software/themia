@@ -47,12 +47,6 @@ public interface IDesktopFences
     void Remove(string fenceId, bool putBack);
 
     /// <summary>
-    /// [S-13041] Whether a drag of the desktop's own icons runs now through the shell (one that left the desktop and came
-    /// back): over a fence the surface takes it as a drop on the desktop (the one drop computation), never the fence.
-    /// </summary>
-    bool DeskDragRunning { get; }
-
-    /// <summary>
     /// [S-13005] Files from outside dropped on the fence: into the user's desktop folder through the shell's own drop
     /// target (as a drop on empty desktop: copy, move, link, the right-drag menu, virtual files), and what arrives under
     /// their names lands in the fence, not on the free desktop. [S-13102] What the drop did is one step of the undo log.

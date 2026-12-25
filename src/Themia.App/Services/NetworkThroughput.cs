@@ -11,7 +11,7 @@ namespace Themia.App.Services;
 /// <para>
 /// Read by the system hub alone, once per due tick for every network widget ([S-2501]), so no tile
 /// measures a rate over the few milliseconds since another one's read, and the session totals are the
-/// process's, not a tile's. Single-threaded: every read happens on the UI thread's tick.
+/// process's, not a tile's. [S-22622] Off the UI thread, one read at a time.
 /// </para>
 /// </summary>
 internal static class NetworkThroughput
@@ -19,12 +19,21 @@ internal static class NetworkThroughput
     private const string Scope = "metrics";
 
     private static readonly ThroughputTracker Tracker = new();
+    private static readonly Lock Reading = new();
 
     /// <summary>
     /// This tick's sample: totals, each counted adapter busiest first, and the session totals. Null
     /// when Windows would not report the statistics; an empty adapter list is "no connection".
     /// </summary>
     public static ThroughputSample? Read()
+    {
+        lock (Reading)
+        {
+            return ReadOne();
+        }
+    }
+
+    private static ThroughputSample? ReadOne()
     {
         var now = Environment.TickCount64;
         var counters = new List<InterfaceCounters>(4);

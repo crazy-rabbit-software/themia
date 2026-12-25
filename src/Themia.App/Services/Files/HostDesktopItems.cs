@@ -538,8 +538,6 @@ internal sealed class NoFences : IDesktopFences
 {
     public static NoFences Instance { get; } = new();
 
-    public bool DeskDragRunning => false;
-
     public string? DesktopFolder => null;
 
     public DesktopItem ItemOf(string key)

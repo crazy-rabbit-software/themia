@@ -26,8 +26,7 @@ hour behind says), `BatteryFacts.cs` (all of it as the card's facts), `BatteryVi
   against its last, over the minutes it holds; nothing with under a minute held, with no change, or where the charge went the other
   way (just unplugged after a charge). The hub keeps the series from the readings the widget asked for before, one a second: 3600
   points in memory, no further read of the battery.
-- **[S-21443]** **The way ahead**: from the charge now a straight line to empty (charging: to full) at the estimated moment; none without an
-  estimate. The rule is the SDK's (`ChargeCourse`, [S-21460]).
+- **[S-21443]** *(Retired 2026-12-25 by [S-22604]: the chart has a bar a minute of the charge, no way ahead.)*
 - **[S-21444]** The leading figure and the track turn Critical at or under 20 % (`BatteryAnswer.Low`, Windows' battery saver's default) while it is
   not charging; at every other charge neither has a colour but the text's and the accent.
 - **[S-21445]** **One design**: the item's Row, Thin row and Tile, and the choice of its parts, are gone. A placed battery that still names one

@@ -45,7 +45,7 @@ public sealed class MeterLayoutTests
         Contexts = ["419 GB free"],
     };
 
-    private static readonly MeterFacts Battery = Load with { Title = "Battery", Figure = Percent("78"), Share = 0.78, Contexts = ["3h 41m left"], Plot = Plot() with { Ahead = new(0.5, 0.78, 0) } };
+    private static readonly MeterFacts Battery = Load with { Title = "Battery", Figure = Percent("78"), Share = 0.78, Contexts = ["3h 41m left"], Plot = Plot() };
 
     private static readonly MeterFacts Ping = Load with { Title = "Ping (1.1.1.1)", ShortTitles = ["Ping"], Figure = new("12", " ms", Held: "888"), Share = null, Plot = Plot(null), Contexts = ["Quick"] };
 
@@ -107,9 +107,9 @@ public sealed class MeterLayoutTests
     public void S22602_a_low_card_without_a_graph_says_two_directions_on_the_line_of_one_figure()
     {
         var one = Figure(MeterWalk.Fit(Load, 300, 50), Load)!;
-        var two = MeterWalk.Fit(Network, 300, 50).Parts.OfType<MeterText>().Single(t => t.Runs.Any(r => r.Text == "3.4"));
-        Assert.Equal((one.Runs[0].Step, one.Box.Y), (two.Runs.First(r => r.Text == "3.4").Step, two.Box.Y));
-        Assert.Contains(two.Runs, r => r.Text == Network.Directions[1].Figure.Value);
+        var two = MeterWalk.Fit(Network, 300, 50).Parts.OfType<MeterText>().Where(t => t.Runs.Any(r => r.Text == "3.4")).ToList();
+        Assert.Equal(2, two.Count);
+        Assert.All(two, t => Assert.Equal((one.Runs[0].Step, one.Box.Y), (t.Runs.First(r => r.Text == "3.4").Step, t.Box.Y)));
     }
 
     /// <summary>WR-187: the values are the title bar's, so it stands wherever name and figure have room beside each other, and everywhere a list has one.</summary>
@@ -159,7 +159,9 @@ public sealed class MeterLayoutTests
         {
             foreach (var (width, height, hidden, gauge) in MeterWalk.Boxes())
             {
-                Assert.True(MeterWalk.Fit(facts, width, height, hidden, gauge).Parts.OfType<MeterText>().Count() <= 3, $"{facts.Title} {width}x{height}");
+                // Two directions stand in two pieces each, a mark and a figure that keeps its room ([S-22613]).
+                var most = facts.Directions.Count > 1 ? 5 : 3;
+                Assert.True(MeterWalk.Fit(facts, width, height, hidden, gauge).Parts.OfType<MeterText>().Count() <= most, $"{facts.Title} {width}x{height}");
             }
         }
     }
@@ -323,10 +325,89 @@ public sealed class MeterLayoutTests
     [Fact]
     public void S22604_a_gap_has_no_bar_and_a_reading_of_nothing_has_one()
     {
-        var bars = Read(Load with { Plot = Plot(1, [.. Enumerable.Repeat(0.0, 1200), .. Enumerable.Repeat(double.NaN, 1200), .. Enumerable.Repeat(0.4, 1200)]) }, 300, 100);
+        // 37 bars in 300: 12 readings of nothing, 13 the PC slept through, 12 again.
+        var bars = Read(Load with { Plot = Plot(1, [.. Enumerable.Repeat(0.0, 12), .. Enumerable.Repeat(double.NaN, 13), .. Enumerable.Repeat(0.4, 12)]) }, 300, 100);
         Assert.Equal(MeterBars.Least, bars[0].Bottom - bars[0].Top);
-        Assert.DoesNotContain(bars, b => b.X > 120 && b.X < 180);
-        Assert.Contains(bars, b => b.X > 220);
+        Assert.Equal(24, bars.Count);
+        Assert.DoesNotContain(bars, b => b.X > 100 && b.X < 200);
+    }
+
+    /// <summary>WR-178: "one bar should represent one update. right now the newest bar is updated multiple times".</summary>
+    [Fact]
+    public void S22604_an_update_is_a_bar_of_its_own_and_no_bar_changes_after()
+    {
+        const int Slots = 37;
+        double[] all = [.. Enumerable.Range(0, 200).Select(i => 0.1 + (0.8 * (i * 37 % 101) / 101.0))];
+        var track = new MeterSpanTrack(3600, 1);
+        double[]? before = null;
+        for (var i = 0; i < all.Length; i++)
+        {
+            track.Take([all[i]], i + 1);
+            double[] tall = [.. Read(Load with { Plot = new MeterPlot(track.Read(), 1) }, 300, 100).GroupBy(b => b.X).OrderBy(g => g.Key).Select(g => 100 - g.Min(b => b.Top))];
+            Assert.Equal(Math.Min(i + 1, Slots), tall.Length);
+            Assert.Equal(Math.Round(all[i] * 100), tall[^1]);
+            if (before is not null)
+            {
+                Assert.Equal(before.TakeLast(tall.Length - 1), tall.SkipLast(1));
+            }
+
+            before = tall;
+        }
+    }
+
+    [Fact]
+    public void S22604_a_slow_value_has_a_bar_a_minute_that_stays()
+    {
+        double[] charge = [.. Enumerable.Range(0, 3600).Select(i => 1 - (i / 7200.0))];
+        var track = new MeterSpanTrack(300, 1, barSeconds: 60);
+        track.Take(charge, charge.Length);
+        var bars = track.Read().Readings;
+        Assert.Equal(60, bars.Count);
+        track.Take([.. Enumerable.Repeat(0.5, 59)], charge.Length + 59);
+        Assert.Equal(61, track.Read().Readings.Count);
+        Assert.Equal(bars, track.Read().Readings.Take(60));
+        Assert.True(track.Wanted >= 3600);
+    }
+
+    [Fact]
+    public void S21387_a_reading_nothing_answered_is_a_mark_at_the_foot()
+    {
+        var plot = Plot(null, 12, double.NaN, double.NaN, 12) with { Missed = [false, true, false, false] };
+        var bars = Read(Ping with { Plot = plot }, 300, 100);
+        Assert.Equal([MeterTone.First, MeterTone.Missed, MeterTone.First], bars.OrderBy(b => b.X).Select(b => b.Tone));
+        Assert.Equal(MeterBars.Least, bars.Single(b => b.Tone == MeterTone.Missed) is var lost ? lost.Bottom - lost.Top : 0);
+    }
+
+    // ---- values that change ------------------------------------------------------------------------------
+
+    /// <summary>WR-189: "keep the text from layout shifting when the values updates. maybe give the values fixed amount of space that they maximally need".</summary>
+    [Fact]
+    public void S22613_a_value_that_changes_moves_nothing_beside_it_in_the_title_bar()
+    {
+        static double Ruler(string text, MeterStep step) => text.Length * (step == MeterStep.BodyStrong ? 9 : 7);
+        static double[] Places(MeterWord down, MeterWord up)
+        {
+            var facts = Network with { Directions = [Way("Down", "↓", 0.5) with { Figure = down }, Way("Up", "↑", 0.1) with { Figure = up }] };
+            var words = MeterLayout.Overview(facts).Words[0];
+            var held = MeterLayout.Overview(MeterLayout.Widest(facts)).Words[0];
+            var slack = MeterLayout.Slack(words, held, Ruler);
+            var at = 0.0;
+            List<double> places = [];
+            for (var i = 0; i < words.Count; i++)
+            {
+                at += slack[i].Before;
+                // A figure stands at its unit, every other run at its start.
+                places.Add(words[i].Step == MeterStep.BodyStrong ? at + Ruler(words[i].Text, words[i].Step) : at);
+                at += Ruler(words[i].Text, words[i].Step) + slack[i].After;
+            }
+
+            return [.. places, at];
+        }
+
+        static MeterWord Kilo(string value) => new(value, " KB/s", " K", value, "888", " MB/s");
+        var places = Places(Rate("3.4"), Rate("0.2"));
+        Assert.Equal(places, Places(Rate("888"), Kilo("12")));
+        Assert.Equal(places, Places(Kilo("0"), Rate("56")));
     }
 
     [Fact]
@@ -349,15 +430,6 @@ public sealed class MeterLayoutTests
         Assert.Equal(37, MeterBars.Of(Drive with { Share = 0.999 }, 304, 130).Count);
         Assert.Contains(MeterBars.Of(Drive with { Share = 0.001 }, 304, 130), b => b.Tone == MeterTone.First);
         Assert.Empty(MeterBars.Of(None, 304, 130));
-    }
-
-    [Fact]
-    public void S22604_the_battery_way_ahead_runs_from_now_to_empty()
-    {
-        var ahead = Read(Battery, 300, 100).Where(b => b.Tone == MeterTone.Ahead).OrderBy(b => b.X).ToList();
-        Assert.Equal(300, ahead[^1].X + ahead[^1].Width);
-        Assert.Equal(MeterBars.Least, ahead[^1].Bottom - ahead[^1].Top);
-        Assert.Equal(ahead.OrderBy(b => b.Top).Select(b => b.X), ahead.Select(b => b.X));
     }
 
     // ---- the gauge --------------------------------------------------------------------------------------

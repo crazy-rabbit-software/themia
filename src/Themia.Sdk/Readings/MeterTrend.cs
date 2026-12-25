@@ -1,0 +1,100 @@
+using Themia.Core.Widgets;
+using Themia.Sdk.Kit;
+
+namespace Themia.Sdk.Readings;
+
+/// <summary>[S-22631] How a history that is over is drawn.</summary>
+public enum TrendLook
+{
+    /// <summary>Bars from the foot, as every system widget's.</summary>
+    Bars,
+
+    /// <summary>The line over its wash.</summary>
+    Area,
+
+    /// <summary>A candle a period.</summary>
+    Candles,
+}
+
+/// <summary>[S-22631] A history that is over, oldest first, with what it did: the graph's one colour (WR-168).</summary>
+/// <param name="Values">The values.</param>
+/// <param name="Role">What the change says: a gain, a loss, or neither.</param>
+/// <param name="Look">How it is drawn.</param>
+public sealed record MeterTrend(IReadOnlyList<double> Values, ColourRole Role, TrendLook Look = TrendLook.Bars)
+{
+    /// <summary>Each period's open, high, low and close; empty: there are none, and candles are drawn as bars.</summary>
+    public IReadOnlyList<Candle> Periods { get; init; } = [];
+}
+
+/// <summary>[S-22631] Where a trend stands in its field. Pure.</summary>
+public static class MeterTrends
+{
+    /// <summary>How much of the field the lowest bar has: a price is never near nothing, so its bars tell the moves apart and all stand.</summary>
+    public const double Foot = 0.2;
+
+    /// <summary>The bars: one a value where they have their room, else one a run of values, up to the last of it. The first begins at one side, the last ends at the other.</summary>
+    public static IReadOnlyList<MeterBar> Bars(IReadOnlyList<double> values, double width, double height)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        if (values.Count == 0 || width < 1 || height < 1)
+        {
+            return [];
+        }
+
+        var count = Math.Min(values.Count, Math.Max(1, (int)Math.Floor((width + MeterBars.Gap) / MeterBars.Pitch)));
+        double[] shown = [.. Enumerable.Range(1, count).Select(i => values[(int)((long)i * values.Count / count) - 1])];
+        var (low, high) = (shown.Min(), shown.Max());
+        double At(int i) => Math.Round(i * (width + MeterBars.Gap) / count);
+        return
+        [
+            .. shown.Select((v, i) =>
+            {
+                var share = high > low ? Foot + ((1 - Foot) * (v - low) / (high - low)) : 0.5;
+                return new MeterBar(At(i), At(i + 1) - MeterBars.Gap - At(i), height - Math.Max(MeterBars.Least, Math.Round(share * height)), height, MeterTone.First);
+            }),
+        ];
+    }
+
+    /// <summary>The line from side to side, its highest and lowest half a stroke inside the field.</summary>
+    public static IReadOnlyList<ChartPoint> Line(IReadOnlyList<double> values, double width, double height)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        if (values.Count < 2 || width < 1 || height < 1)
+        {
+            return [];
+        }
+
+        var y = Scale(values.Min(), values.Max(), height);
+        return [.. values.Select((v, i) => new ChartPoint(i * width / (values.Count - 1), y(v)))];
+    }
+
+    /// <summary>The candles: body and wick in whole DIPs, the first at one side and the last at the other.</summary>
+    public static IReadOnlyList<CandleShape> Candles(IReadOnlyList<Candle> periods, double width, double height)
+    {
+        ArgumentNullException.ThrowIfNull(periods);
+        if (periods.Count == 0 || width < 1 || height < 1)
+        {
+            return [];
+        }
+
+        var count = Math.Min(periods.Count, Math.Max(1, (int)Math.Floor((width + MeterBars.Gap) / MeterBars.Pitch)));
+        var shown = ChartPlot.Bucket(periods, count);
+        var y = Scale(shown.Min(c => c.Low), shown.Max(c => c.High), height);
+        double At(int i) => Math.Round(i * (width + MeterBars.Gap) / shown.Count);
+        return
+        [
+            .. shown.Select((c, i) =>
+            {
+                var (left, wide) = (At(i), At(i + 1) - MeterBars.Gap - At(i));
+                var (top, foot) = (y(Math.Max(c.Open, c.Close)), y(Math.Min(c.Open, c.Close)));
+                return new CandleShape(left, top, wide, Math.Max(FamilyShape.Hairline, foot - top), left + (wide / 2), y(c.High), y(c.Low), c.Rises);
+            }),
+        ];
+    }
+
+    private static Func<double, double> Scale(double low, double high, double height)
+    {
+        const double Air = FamilyShape.Stroke;
+        return v => high > low ? Air + ((height - (2 * Air)) * (high - v) / (high - low)) : height / 2;
+    }
+}

@@ -90,77 +90,24 @@ public sealed class RollUpsTests
     // ---- open for now ([S-20163]) ------------------------------------------------------------------
 
     [Fact]
-    public void S10913_the_pointer_opens_it_and_leaving_ends_it()
-    {
-        var peek = new HeadPeek { Inside = true };
-        Assert.True(peek.Step(rolledUp: true, hoverPeek: true, searching: false, held: false));
-        Assert.Null(peek.Step(true, true, false, false));
-        peek.Inside = false;
-        Assert.False(peek.Step(true, true, false, false));
-
-        peek.Inside = true;
-        Assert.Null(peek.Step(true, hoverPeek: false, false, false));
-        Assert.Null(peek.Step(rolledUp: false, true, false, false));
-    }
-
-    [Fact]
-    public void S20163_what_held_it_open_letting_go_rolls_it_up_again()
-    {
-        // Failed first: a fence left while its rename box was open stopped listening and stayed open.
-        var peek = new HeadPeek { Inside = true };
-        peek.Step(true, true, false, false);
-        peek.Inside = false;
-        Assert.Null(peek.Step(true, true, false, held: true));
-        Assert.False(peek.Step(true, true, false, held: false));
-    }
-
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void S20454_what_opened_under_a_held_icon_rolls_up_when_it_is_carried_off(bool pointerTold)
-    {
-        // Failed first: the drag that carries the icon counted as one begun in the fence, and held it open wherever it went.
-        var peek = new HeadPeek();
-        peek.CarriedOver();
-        Assert.True(peek.Step(true, hoverPeek: true, false, held: false, dragging: true));
-        Assert.Null(peek.Step(true, true, false, false, dragging: true));
-
-        // Off it by the pointer's own place or by the word of what carries it, whichever comes first; the other then asks nothing.
-        peek.Inside = false;
-        Assert.False(peek.Step(true, true, false, false, dragging: true));
-        if (pointerTold)
-        {
-            Assert.Null(peek.Step(true, true, false, false, dragging: true));
-        }
-
-        peek.CarriedOff();
-        Assert.False(peek.Carried);
-    }
-
-    [Fact]
-    public void S20454_a_drag_begun_in_it_still_holds_it_open_and_a_new_card_starts_clean()
-    {
-        var peek = new HeadPeek { Inside = true };
-        peek.Step(true, true, false, false);
-        peek.CarriedOver();
-        peek.Inside = false;
-        Assert.Null(peek.Step(true, true, false, false, dragging: true));
-        Assert.False(peek.Step(true, true, false, false, dragging: false));
-
-        // Its card taken away under a held icon: the next step opens nothing.
-        peek.CarriedOver();
-        peek.Step(true, true, false, false, dragging: true);
-        peek.Left();
-        Assert.Null(peek.Step(true, true, false, false, dragging: true));
-    }
-
-    [Fact]
     public void S20164_a_search_opens_a_rolled_up_widget_until_it_closes()
     {
-        // Failed first: with the pointer's opening off, the search of a rolled-up fence found into a body nobody saw.
+        // Failed first: the search of a rolled-up fence found into a body nobody saw.
         var peek = new HeadPeek();
-        Assert.True(peek.Step(true, hoverPeek: false, searching: true, held: false));
-        Assert.False(peek.Step(true, false, searching: false, held: false));
+        Assert.True(peek.Step(rolledUp: true, searching: true, renaming: false));
+        Assert.Null(peek.Step(true, true, false));
+        Assert.False(peek.Step(true, searching: false, renaming: false));
+        Assert.Null(peek.Step(rolledUp: false, searching: true, renaming: false));
+    }
+
+    [Fact]
+    public void S20163_a_rename_begun_in_it_holds_it_open_and_opens_none()
+    {
+        var peek = new HeadPeek();
+        Assert.Null(peek.Step(true, false, renaming: true));
+        peek.Step(true, true, false);
+        Assert.Null(peek.Step(true, searching: false, renaming: true));
+        Assert.False(peek.Step(true, false, renaming: false));
     }
 
     // ---- the overview ([S-20165]) ------------------------------------------------------------------

@@ -236,9 +236,6 @@ public static class SharedSettings
     /// <summary>[S-20161] Whether a click on the head rolls the widget up, held while there is a head to click.</summary>
     public static SharedSetting<IHeaded> HeadRollUp { get; } = new("headRollUp", (a, b) => a.Head.RollUp == b.Head.RollUp, (from, to) => RollUps.Allow(to.Head, from.Head.RollUp), held => held.Head.Place != HeadPlace.Hidden);
 
-    /// <summary>[S-10913] Whether a rolled-up widget opens under the pointer, held while it rolls up.</summary>
-    public static SharedSetting<IHeaded> HeadPeek { get; } = new("headPeek", (a, b) => a.Head.HoverPeek == b.Head.HoverPeek, (from, to) => to.Head.HoverPeek = from.Head.HoverPeek, held => RollUps.Rolls(held.Head));
-
     /// <summary>[S-1464] When the music atoms paint nothing.</summary>
     public static SharedSetting<IHidesWhenIdle> HideWhenIdle { get; } = new("hideWhenIdle", (a, b) => a.HideWhenIdle == b.HideWhenIdle, (from, to) => to.HideWhenIdle = from.HideWhenIdle);
 
@@ -276,7 +273,7 @@ public static class SharedSettings
     public static IReadOnlyList<SharedSetting> All { get; } =
     [
         Place, CalendarAccounts, MailAccounts, ContactAccounts, DiskScope, Drive, Day, NetworkAdapter, PingHost, GpuAdapter, AudioOutput,
-        ExchangePair, StockSymbol, StockTimeframe, ScreenTimePeriod, ChartType, MetricSpan, TimeSpan, ListDensity, HeadPlacement, HeadRollUp, HeadPeek, HideWhenIdle,
+        ExchangePair, StockSymbol, StockTimeframe, ScreenTimePeriod, ChartType, MetricSpan, TimeSpan, ListDensity, HeadPlacement, HeadRollUp, HideWhenIdle,
         .. HostCadences.All.Select(Refresh),
     ];
 

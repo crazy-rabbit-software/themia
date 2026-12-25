@@ -35,7 +35,7 @@ public sealed class FactSeries
             if (watch.Added != track.Added)
             {
                 var missing = watch.Added < track.Added ? watch.Added : watch.Added - track.Added;
-                track.Take([.. watch.History((int)Math.Min(track.Points, missing)).Select(_value)], watch.Added);
+                track.Take([.. watch.History((int)Math.Min(track.Wanted, missing)).Select(_value)], watch.Added);
             }
 
             return track.Read();
@@ -59,7 +59,7 @@ public sealed class FactSeries
 
         Release();
         _series = series;
-        _track = new MeterSpanTrack(MeterTiming.MaxSpanSeconds, series.Key.PeriodSeconds);
+        _track = new MeterSpanTrack(MeterTiming.MaxSpanSeconds, series.Key.PeriodSeconds, barSeconds: series.Key.Source == SystemSource.Battery ? MeterTiming.ChargeBarSeconds : 0);
         _watch = hub.WatchSeries(series, _ => changed());
     }
 

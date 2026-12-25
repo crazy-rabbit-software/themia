@@ -92,7 +92,9 @@ public sealed partial class ItemView
                     // The slot its card gives it: arranged narrower than it asks, its own width stays what it asked.
                     var width = Math.Min(ActualWidth, Microsoft.UI.Xaml.Controls.Primitives.LayoutInformation.GetLayoutSlot(this).Width - Margin.Left - Margin.Right);
                     var gap = BaseStyles.BeforeControls(NameRoom(width, controls));
-                    if (width > 0 && gap != controls.Margin.Left)
+
+                    // [S-22620] By a whole DIP: the columns are rounded to the screen's pixels, and a gap that followed the rounding never settled.
+                    if (width > 0 && Math.Abs(gap - controls.Margin.Left) >= 1)
                     {
                         controls.Margin = new Thickness(gap, 0, 0, 0);
                     }

@@ -93,16 +93,6 @@ public sealed class StockTests
     }
 
     [Fact]
-    public void S1311_the_market_s_state_is_on_by_default_and_a_coin_has_none()
-    {
-        Assert.True(new StockConfig().ShowsSession);
-        Assert.False(((StockConfig)new StockConfig { HiddenParts = [StockPart.MarketState] }.Clone()).ShowsSession);
-        Assert.False(new StockConfig { Market = QuoteMarket.Crypto }.ShowsSession);
-        Assert.Equal("Market open", MarketQuote.SessionLine(Locale.En, MarketPhase.Open));
-        Assert.Equal(string.Empty, MarketQuote.SessionLine(Locale.En, MarketPhase.Unknown));
-    }
-
-    [Fact]
     public void S17700_the_subject_the_pair_the_title_bar_and_the_graph_round_trip_through_the_file()
     {
         var config = (StockConfig)ConfigJson.Read("stock", """
@@ -115,14 +105,13 @@ public sealed class StockTests
     }
 
     [Theory]
-    [InlineData("Area")]
-    [InlineData("Bars")]
-    public void S17702_a_saved_graph_of_a_type_that_is_gone_is_the_line_said_and_the_rest_is_kept(string chart)
+    [InlineData("Line")]
+    public void S17702_a_saved_graph_of_a_type_that_is_gone_is_the_bars_said_and_the_rest_is_kept(string chart)
     {
         var config = (StockConfig)ConfigJson.Read("stock", $$"""{ "kind": "stock", "chart": "{{chart}}", "symbol": "MSFT" }""");
-        Assert.Equal((ChartType.Line, "MSFT"), (config.Chart, config.Symbol));
+        Assert.Equal((ChartType.Bars, "MSFT"), (config.Chart, config.Symbol));
         Assert.Single(new StockConfig { Chart = Enum.Parse<ChartType>(chart) }.Repair());
-        Assert.Equal([ChartType.Line, ChartType.Candles], ((IChartLooks)config).ChartTypes);
+        Assert.Equal([ChartType.Bars, ChartType.Area, ChartType.Candles], ((IChartLooks)config).ChartTypes);
         Assert.IsNotAssignableFrom<IStyled>(config);
     }
 
@@ -138,12 +127,18 @@ public sealed class StockTests
     }
 
     [Fact]
-    public void S17702_the_graph_s_type_is_offered_only_where_there_are_candles()
+    public void S17702_candles_are_offered_only_where_there_are_periods()
     {
-        bool Offered(StockConfig config) => SharedSettings.ChartType.Holds(config);
-        Assert.True(Offered(new StockConfig()));
-        Assert.False(Offered(new StockConfig { Market = QuoteMarket.Crypto }));
-        Assert.False(Offered(new StockConfig { Shows = StockShows.ExchangeRate }));
+        Assert.Contains(ChartType.Candles, ((IChartLooks)new StockConfig()).ChartTypes);
+        foreach (var config in new StockConfig[] { new() { Market = QuoteMarket.Crypto, Chart = ChartType.Candles }, new() { Shows = StockShows.ExchangeRate, Chart = ChartType.Candles } })
+        {
+            Assert.Equal([ChartType.Bars, ChartType.Area], ((IChartLooks)config).ChartTypes);
+            Assert.Equal(ChartType.Bars, ChartLooks.Effective(config));
+
+            // Kept for when a stock is shown again.
+            Assert.Empty(config.Repair());
+            Assert.Equal(ChartType.Candles, config.Chart);
+        }
     }
 
     private static SyncInterests Wants(StockConfig config)
