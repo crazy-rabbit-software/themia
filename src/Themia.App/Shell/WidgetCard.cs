@@ -716,7 +716,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         if (_editLook && !editing)
         {
             // [S-23584] The marks fade as they stood; the grips are gone at once.
-            _markers.Visibility = Visibility.Collapsed;
+            _markers?.Visibility = Visibility.Collapsed;
             Lift(false);
             return;
         }
