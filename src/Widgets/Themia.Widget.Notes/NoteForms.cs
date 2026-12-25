@@ -110,6 +110,9 @@ public static class NoteForms
     public static bool Holds(double width, bool bare, double name, double phrase, int buttons)
         => CardForms.Side(bare) + name + Gap + phrase + FamilySpace.S2 + (buttons * FamilyShape.LineButton) + HeadLayout.ButtonOverhang - HeadLayout.Overhang(bare) + HeadLayout.SideInset(bare) <= width;
 
+    /// <summary>[S-23715] What stands either side of the text full screen, <paramref name="width"/> wide: its lines as wide as they ever are, in the middle.</summary>
+    public static double FullInset(double width) => Math.Max(FamilySpace.S6, Math.Floor((width - Widest) / 2));
+
     /// <summary>Lay a small card. <paramref name="wide"/> says how wide a text is on a step.</summary>
     public static NotePlan Lay(NoteForm form, NoteSaid said, double width, double height, bool bare, Func<string, TypeStep, double> wide)
     {

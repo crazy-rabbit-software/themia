@@ -119,7 +119,7 @@ public sealed class NoteMenusTests
     [Fact]
     public void S20236_the_heads_more_holds_the_notes_own_commands_alone()
     {
-        Assert.Equal([NoteMenuItem.Rename, NoteMenuItem.Delete], NoteMenus.More(noteShown: true));
+        Assert.Equal([NoteMenuItem.FullScreen, NoteMenuItem.Rename, NoteMenuItem.Delete], NoteMenus.More(noteShown: true));
         Assert.Empty(NoteMenus.More(noteShown: false));
     }
 

@@ -40,6 +40,13 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
 - **[S-23545]** The control takes colours, face and sizes as values, not the family's brushes: the card tells the view when the design was applied
   (`IWidgetLookAware`), and the text is drawn again where one of them changed (theme, card colour, text levels, weights, tracking, font, text size).
   Tests `NoteTypeTests.S23545_`; `--check still-text`.
+- **[S-23714]** **Full screen** (owner, 2026-12-25: "you should also be able to make the notes fullscreen as well") is on the widget's menu and first in the title bar's "…", in the
+  words and with the icon the scratchpad has (root [S-23710]). It is no button of its own there: the bar has its three already (WR-69). Not for a note that cannot be written in. Tests `NoteMenusTests.S20236_`.
+- **[S-23715]** **The note full screen** is the card's own text control, moved: one text, one undo history, saved as ever ([S-128]), and nothing to write in on the card
+  meanwhile. Its lines are at most 600 wide in the middle of the display (`NoteForms.FullInset`), which scrolls over its whole width. In the toolbar stand the note's name, the picker ([S-1364]) and
+  the words of a write that failed ([S-1362]). From a card of any size, one too small for its text too. The line at the top and the caret come along; back on the card, a note nobody scrolled
+  stands where it stood to the pixel, else at the line read last, the caret in sight where something was typed (`NotePlace.Back`). A note deleted elsewhere meanwhile, or unreadable, closes it.
+  Tests `NotesLayoutTests.S23715_`, `NoteFormsTests.S23715_`; `--check full-view` (root [S-23717]).
 - **[S-23546]** **Links** (`NoteLinks`, pure): `[words](address)` and an address typed as it is (`https://`, `http://`, `www.`; a sentence's punctuation after it is not
   its), its words underlined, its marks and address as every mark. Only http, https, www and mailto are links; anything else is the text it is. Ctrl+click
   opens one, as in an editor; a click alone writes in it; the menu of a right-click on one has "Open link". Opened by the host's launcher, never by the
@@ -176,7 +183,7 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
 - **[S-20297]** **Rolled up** (root [S-20160]) a note says how many notes this PC keeps, a glyph and the number: the picker behind the
   chevron chooses among them. The chevron and "…" go with the body.
 - **[S-20236]** **The head's buttons**: the chevron ("Choose a note": every note, the shown one checked, then New note) and,
-  while a note is shown, "…" (Rename…, Delete note…; `NoteMenus.More`), then the search icon. The title is cut before a
+  while a note is shown, "…" (Full screen, Rename…, Delete note…; `NoteMenus.More`), then the search icon. The title is cut before a
   button goes: they are the only way to another note on the card. Rename… and a double-click on the title rename the note in the
   title's own place (root [S-18802]), for every widget showing it; Delete asks beside "…" ([S-1500]). Clear note stays the
   widget's page's ([S-130]). Tests `NoteMenusTests.S20236_`.
@@ -208,7 +215,8 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
   sample with "Coffee beans" selected and each menu open (`<png>-popup<n>.png`). (Tests `NoteMenusTests`, Core's
   `ContextMenuTests`.)
 
-Needs a manual pass: the widget on a live desktop ([S-128]..[S-130], [S-1346], [S-1347], [S-1349],
+Needs a manual pass: full screen on a live desktop ([S-23715]: typing, Escape, the picker and the selection's bar over it, Alt+Tab, an input
+method); the widget on a live desktop ([S-128]..[S-130], [S-1346], [S-1347], [S-1349],
 [S-1364]..[S-1366], [S-14772], [S-20235]..[S-20237], [S-23540], [S-23546]: a word clicked on the card and left again by a click elsewhere and by Escape, nothing moving; a box ticked by a click; a link
 Ctrl+clicked and opened from the right-click menu; typing saved and shown in a second widget of the same note, no fill or accent
 line on the focused text box, the head's picker, "…", rename box, question and search (typed in,

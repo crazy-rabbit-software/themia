@@ -16791,9 +16791,11 @@ notes fullscreen as well".
   card. So at each place of the screen it is the card's colour. *(It was the solid control fill, one grey for every design.)* It is always opaque, so where the card is see-through
   it is the nearest opaque ground: with the wallpaper known but not blurred on the cards, the blurred one; with none known, the card's colour whole; for a widget on no card, the card it would stand
   on (`WidgetGrounds.FullScreen`). Liquid glass is as clear as on the card, less so only where the text would be hard to read elsewhere on the display. The rim, glow, lens, grain and border are a card's and left out.
-  Tests `WidgetGroundTests.S23711_`.
+  Tests `WidgetGroundTests.S23711_`; `--check full-view`.
 - **[S-23713]** **It has the keys while it is open**: the lease ([S-800]) is its card's, asked for as it opens, on every press in it and after a question
   asked over it. When another app comes to the front, or edit mode begins, it closes and takes no keys back; a question of Themia's own does not close it.
+- **[S-23717]** **`Themia.exe --check full-view <outDir> --wallpaper <picture>`** puts a note and a scratchpad full screen by their menu line in eleven looks and measures the ground against the card's
+  at the same place (at most 2 of 255 apart where the card is opaque or blurred), a PNG of each; then takes a note's text there and back, short, scrolled and from a card too small for it.
 
 ## Removed widgets (R7-REMOVE)
 

@@ -35,6 +35,9 @@ public enum NoteMenuItem
     /// <summary>[S-23546] Open the link that was right-clicked.</summary>
     OpenLink,
 
+    /// <summary>[S-23714] The head's "…": the note over the whole display.</summary>
+    FullScreen,
+
     /// <summary>[S-20236] The head's "…": rename the note shown.</summary>
     Rename,
 
@@ -81,7 +84,7 @@ public readonly record struct NotePick(string? Id, string Title, bool Shown, str
 /// [S-20236] [S-14772] Which of the note's actions stand where (owner, 2026-11-20: "actions that can be inlined into a menu
 /// that opens at the mouse location after selecting text should be"): every format acts on the selection or its lines, so
 /// all of them are the selection's menu (the toolbar's buttons were nine: Bold, Italic, Strikethrough, Code, Heading, the
-/// bulleted, numbered and task lists, Quote); what acts on the note itself (Rename…, Delete note…) is the head's "…"; which
+/// bulleted, numbered and task lists, Quote); what acts on the note itself (Full screen, Rename…, Delete note…) is the head's "…"; which
 /// note shows, and a new one, is the head's picker. Clear note stays the widget's page's ([S-130]); undo and redo are the
 /// text's menu's and its keys', as in every Windows text.
 /// </summary>
@@ -182,11 +185,11 @@ public static class NoteMenus
     }
 
     /// <summary>
-    /// [S-20236] The head's "…": what acts on the note shown, Rename… and Delete note… (asked first), while a note is
+    /// [S-20236] The head's "…": what acts on the note shown, Full screen ([S-23714]), Rename… and Delete note… (asked first), while a note is
     /// shown; a picture of the widget shows the button as the desktop does, opening nothing. Nothing else: the formats are
     /// the selection's, Clear note is the widget's page's.
     /// </summary>
-    public static IReadOnlyList<NoteMenuItem> More(bool noteShown) => noteShown ? [NoteMenuItem.Rename, NoteMenuItem.Delete] : [];
+    public static IReadOnlyList<NoteMenuItem> More(bool noteShown) => noteShown ? [NoteMenuItem.FullScreen, NoteMenuItem.Rename, NoteMenuItem.Delete] : [];
 
     /// <summary>
     /// [S-1364] [S-20236] The head's picker: every note on this PC by its title (untitled ones by

@@ -65,7 +65,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     }
 
     /// <summary>[S-20164] The card menu's lines: the head's own.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => _frame.Actions;
+    public IReadOnlyList<WidgetAction> ContextActions => Editable ? [.. _frame.Actions, FullScreen.Line(EnterFullScreen)] : _frame.Actions;
 
     private const string Scope = "notes";
 
@@ -276,6 +276,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
             scroll.ViewChanged += OnTextScrolled;
         }
 
+        Land();
         FitLinesSoon();
     }
 
@@ -428,6 +429,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
         if (newDocument)
         {
+            _came = null;
             _editor.Reset(text ?? string.Empty);
         }
         else if (!_dirty && text is not null)
@@ -456,9 +458,16 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
             _ => null,
         };
 
+        if (sentence is not null && _full is { } full)
+        {
+            // [S-23715] Deleted elsewhere, or unreadable: the card says so.
+            full.Close();
+            return;
+        }
+
         var note = !Finding && sentence is null;
         var small = note && Small;
-        ShowsText = note && !small;
+        ShowsText = IsFullScreen || (note && !small);
         _found.Visibility = Seen(Finding);
         _small.Visibility = Seen(small);
         _frame.Visibility = Seen(!small);
@@ -578,7 +587,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         }
 
         _editor.PlaceHint();
-        var room = box.ActualHeight - TextInset.Top;
+        var room = box.ActualHeight - box.Padding.Top;
         var bottoms = _editor.LineBottoms(room);
         var foot = NotesLayout.CutLine(room, bottoms);
         if (Math.Abs(box.Padding.Bottom - foot) > 0.01)
@@ -605,7 +614,14 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     }
 
     /// <summary>Typing asks for the keyboard: the editor, and the head's boxes.</summary>
-    private void UpdateKeyboard() => _surface?.RequestTextInput(!_detached && (_editorFocused || _headFocused));
+    private void UpdateKeyboard()
+    {
+        // [S-23713] Full screen asks for them itself, and is told by its host when another app takes them.
+        if (!IsFullScreen)
+        {
+            _surface?.RequestTextInput(!_detached && (_editorFocused || _headFocused));
+        }
+    }
 
     private void OnSaveTick(DispatcherQueueTimer sender, object args) => Flush();
 
@@ -695,6 +711,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     {
         var entries = NoteMenus.More(noteShown: true).Select(item => item switch
         {
+            NoteMenuItem.FullScreen => new ItemMenuEntry(Glyphs.FullScreen, Str.Kit_FullScreen.Text(), EnterFullScreen),
             NoteMenuItem.Rename => new ItemMenuEntry(Glyphs.Rename, NotesStr.WidgetsC_Notes_RenameEllipsis.Text(), Rename),
             _ => new ItemMenuEntry(Glyphs.Delete, NotesStr.WidgetsC_Notes_DeleteNoteEllipsis.Text(), () => _ = DeleteAsync(shown), Danger: true),
         });
@@ -710,6 +727,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         }
 
         // Before anything is unhooked: this is the last chance the last sentence has.
+        _full?.Close(keepsKeys: false);
         Flush();
         _detached = true;
         _frame.Detach();

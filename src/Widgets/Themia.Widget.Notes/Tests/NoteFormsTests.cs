@@ -365,4 +365,12 @@ public sealed class NoteFormsTests
     private static bool Whole(double value) => Math.Abs(value - Math.Round(value)) < 0.001;
 
     private static bool Meet(GraphBox a, GraphBox b) => a.X < b.X + b.Width && b.X < a.X + a.Width && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height;
+
+    [Theory]
+    [InlineData(1920, 660)]
+    [InlineData(1001, 200)]
+    [InlineData(600, FamilySpace.S6)]
+    [InlineData(0, FamilySpace.S6)]
+    public void S23715_the_note_full_screen_is_a_column_in_the_middle(double width, double side)
+        => Assert.Equal(side, NoteForms.FullInset(width));
 }

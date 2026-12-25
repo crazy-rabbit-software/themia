@@ -284,6 +284,48 @@ internal sealed class MarkdownEditor
         _ = _box is null ? null : Scroller?.ChangeView(null, 0, null, disableAnimation: true);
     }
 
+    /// <summary>[S-23715] What of the text is in sight now. The text object's "client" coordinates count from the text's top, not from what is in sight.</summary>
+    public NotePlace Place()
+    {
+        var offset = Scroller?.VerticalOffset ?? 0;
+        if (offset <= 0)
+        {
+            return new NotePlace(0, 0, Selection().Start, CaretSeen());
+        }
+
+        var first = Box.Document.GetRangeFromPoint(new Windows.Foundation.Point(0, offset + 1), PointOptions.ClientCoordinates).StartPosition;
+        return new NotePlace(Math.Clamp(first, 0, _text.Length), offset, Selection().Start, CaretSeen());
+    }
+
+    /// <summary>[S-23715] Put <paramref name="place"/> at the top again, in a control of another width too, and the caret in sight if it was. Laid out before.</summary>
+    public void Stand(NotePlace place)
+    {
+        Box.UpdateLayout();
+        if (Scroller is not { } scroll)
+        {
+            return;
+        }
+
+        // The same place in the same control is the same scroll, part way down its line; else the line its first character stands on now.
+        var at = Math.Min(place.First, _text.Length);
+        Box.Document.GetRange(at, at).GetRect(PointOptions.ClientCoordinates, out var rect, out _);
+        var line = at == 0 ? 0 : rect.Top - NoteType.Half;
+        var target = Math.Abs(line - place.Offset) <= rect.Height + (2 * NoteType.Half) ? place.Offset : line;
+        scroll.ChangeView(null, Math.Max(0, target), null, disableAnimation: true);
+        Box.UpdateLayout();
+        if (place.CaretSeen && !CaretSeen())
+        {
+            Box.Document.Selection.ScrollIntoView(PointOptions.None);
+        }
+    }
+
+    private bool CaretSeen()
+    {
+        Box.Document.Selection.GetRect(PointOptions.ClientCoordinates, out var rect, out _);
+        var above = Scroller?.VerticalOffset ?? 0;
+        return rect.Bottom > above && rect.Top < above + Box.ActualHeight - Box.Padding.Top - Box.Padding.Bottom;
+    }
+
     /// <summary>The text's own scroller, which its template makes; null before that.</summary>
     public ScrollViewer? Scroller => _scroller ??= Find<ScrollViewer>(Box);
 
