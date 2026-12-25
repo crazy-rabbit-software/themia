@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Themia.Widget.Bluetooth.Tests;
 
-/// <summary>[S-21670] [S-22709] The Bluetooth device's card: what it says, and its battery as the whole body.</summary>
+/// <summary>[S-21670] The Bluetooth device's card: what it says, and its battery as the whole body.</summary>
 public sealed class DeviceCardTests
 {
     private static readonly BluetoothDeviceEntry Keyboard = new("Keychron K3", "keyboard", true, BluetoothDeviceKind.Keyboard, 46, -52);
@@ -65,6 +65,27 @@ public sealed class DeviceCardTests
         Assert.Equal("Keychron K3", ((BluetoothDeviceConfig)config.Clone()).DeviceName);
         Themia.App.Shell.Config.BluetoothMenu.Choose(config, string.Empty, paired);
         Assert.Equal(string.Empty, config.DeviceName);
+    }
+
+    /// <summary>Before, a card too small for "Not connected" drew nothing at all (WR-10).</summary>
+    [Fact]
+    public void S21670_a_card_too_small_for_the_reason_still_says_there_is_no_reading()
+    {
+        static double Wide(string text, MeterStep step) => text.Length * (step == MeterStep.Least ? 5 : 6);
+        foreach (var facts in new[] { Card("phone").Facts, Card("mouse").Facts })
+        {
+            foreach (var style in new[] { MeterStyle.Bar, MeterStyle.Rise, MeterStyle.Gauge })
+            {
+                for (var width = 20; width <= 320; width += 10)
+                {
+                    foreach (var height in new[] { 20, 30, 40, 80, 400 })
+                    {
+                        var parts = MeterLayout.Fit(facts, new MeterRoom(width, height, 0, Named: false, Style: style), Wide).Parts;
+                        Assert.True(parts.OfType<MeterText>().Any(), $"{width}x{height} {style}: nothing drawn");
+                    }
+                }
+            }
+        }
     }
 
     [Fact]

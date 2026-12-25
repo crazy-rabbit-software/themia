@@ -6800,7 +6800,8 @@ the one-fact system widgets ([S-22611]). Pure `Themia.Sdk/Readings/`, drawing `T
   the hub for them. A share of a whole is said in percent, the amount its line.
 - **[S-22612]** **The bar** (`MeterArch.Straight`): one thick bar in its regions over all of the body. A body too low for the gauge's band has it too.
 - **[S-22709]** **The bar that fills from below** (`MeterStyle.Rise`, `MeterArch.Upright`): the bar style's box, filled from its foot. One Bluetooth device offers it
-  (WR-193), the system widgets do not. Test `ItemSharesTests.S22709_`.
+  (WR-193), the system widgets do not. A card too small for the reason there is no reading says "--", never nothing (WR-10). Test `ItemSharesTests.S22709_`,
+  `DeviceCardTests.S21670_`.
 - **[S-22613]** **A value that changes moves nothing beside it** (WR-189, `MeterLayout.Slack`): each figure and each unit in the title bar has the room of its
   widest ("888", " MB/s"), the figure ending at its unit, so the marks, the other direction and the name stay where they are.
 - **[S-22620]** **Laying out never asks for itself again**: the mark over a widget is moved before the end it stands before (`KitStatus`, a
@@ -17465,7 +17466,10 @@ every list, one height a size: a larger size buys lines, never size. What stands
   (`IItemListLayout.Kinds`). No item has a ground of its own on a card.
 - **[S-22701]** **Their heights**: a cell 70, a line 30, a row with a standing bar or a graph 46; columns and side-by-side graphs are as high as the card.
 - **[S-22702]** **Side by side** (`Fit`, `Slot`): as many as keep their least (a cell or graph 82 with 12 between, a column 36 with 8 between), never more
-  places than there are items; all equally wide, the outer ones one inset from the card's edges, their boxes touching.
+  places than there are items; all equally wide, the outer ones one inset from the card's edges, their boxes touching to the
+  pixel at every scale. The layout checks compare what each draws (`dw`), as the outer boxes run on to the card's edge.
+- **[S-22716]** **Measured where it was arranged** (`Settled`): a box whose measured and arranged width differ by Windows' rounding alone is laid in the arranged one. A name
+  that fitted only the wider one had the two passes undo each other until the layout failed (a card 399 wide at 150 %).
 - **[S-22703]** **Where the parts stand** (`Lay`). Cell: the icon and the figure on one line, the name, the bar. Line: icon, name, the bar in the middle, the figure;
   the bars of all lines begin at one place, none under 240 wide. Standing: the bar, the icon, the name over one detail, the figure large. Column: the bar, under it
   the icon and the number without its percent sign (the icon gives way first). A graph's row: the name over the rates, the graph at the right; its column: the graph, the name, the rates.
