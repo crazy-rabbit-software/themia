@@ -7096,6 +7096,9 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   ([S-23862]), so a fault in it is caught before the frame. Guarded by `--check layout-cycle --part switch`: Add widget to Add icon and back on displays of every size, on a real surface too.
 - **[S-23951]** **A start after a freeze stands on the plain desktop**: edit mode, an open gallery and an open page are never saved, so the copy that
   starts again ([S-23863]) comes back into none of them. The same check starts from the state an open gallery leaves.
+- **[S-23952]** **The log names a layout without end** (`RestlessParts`): one that reached the frame carries no stack, so each surface is laid once more with
+  its parts listened to, and the log says the display, what was open on it and the parts that changed their size over and over, or the one without which it ends, by their types and a
+  widget's kind; never a name or a word they show. Held by `--part rescue`.
 - **[S-22621]** **A list is drawn again only when it changed**: a refresh that brought the same people, its ring, and a resize draw nothing of
   the contacts again; the room the mark takes is told when it changed, and a list's own items are never walked for it.
 - **[S-22622]** **The network is read off the UI thread** (`ThisPc.NetworkSource`): Windows walks every adapter for it. The points of a whole

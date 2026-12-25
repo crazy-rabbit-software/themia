@@ -32,8 +32,8 @@ internal static class LayoutRescue
 
     public static void Forget(DesktopWindow surface) => Surfaces.Remove(surface);
 
-    /// <summary>The UI thread threw and nobody caught it: look at the surfaces as soon as it is done with this.</summary>
-    public static void Ask()
+    /// <summary>The UI thread threw <paramref name="error"/> and nobody caught it: look at the surfaces as soon as it is done with this.</summary>
+    public static void Ask(Exception? error)
     {
         if (_asked || Surfaces.Count == 0 || DispatcherQueue.GetForCurrentThread() is not { } queue)
         {
@@ -43,6 +43,11 @@ internal static class LayoutRescue
         _asked = queue.TryEnqueue(DispatcherQueuePriority.High, () =>
         {
             _asked = false;
+            if (RestlessParts.IsCycle(error))
+            {
+                Surfaces.ForEach(s => s.SayRestless());
+            }
+
             Check();
             WatchFrames(queue);
         });
