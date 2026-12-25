@@ -33,12 +33,12 @@ public sealed partial class KitConformanceTests
 
     /// <summary>
     /// [S-7062] The files that start a process themselves, each for a reason: the one launcher
-    /// (<c>ShellLauncher</c>), the purge's helper after exit, git for a folder's status, a file the
+    /// (<c>ShellLauncher</c>), the purge's helper after exit, git for a folder's status, [S-23863] Themia itself again when it draws no more, a file the
     /// shell's own operations open, and [S-23644] the full-screen check's other program (Themia itself once more, Debug only).
     /// </summary>
     private static readonly string[] StartsAProcessAllowed =
     [
-        "DataPurge.cs", "FullScreenCheck.cs", "GitStatus.cs", "ShellFileOps.cs", "ShellLauncher.cs",
+        "AppHost.Frozen.cs", "DataPurge.cs", "FullScreenCheck.cs", "GitStatus.cs", "ShellFileOps.cs", "ShellLauncher.cs",
     ];
 
     private static string Code(string path)
