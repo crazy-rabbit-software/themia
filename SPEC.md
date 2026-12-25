@@ -6186,6 +6186,9 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   whether or not more follow; the title bar's count says that they do. A cut one fades by what is hidden of it and at least as if that were a line of Caption
   (16), so a tall cell that loses two pixels of its last line does not look chopped; the first row in sight, which does
   not fade by its place ([S-20794]), fades by that least. A Horizontal list's items fade so at the card's right edge. Test `MailDriveLayoutTests.S21608_`.
+- **[S-22720]** **A small list** (`HeadForms.IsSmallList`): the clipboard and the notifications are their title bar and their items from 110 x 100, not a face of their own ([S-22110] under that). Every other
+  list keeps [S-22110]'s sizes.
+- **[S-22722]** Under 160 wide (`HeadForms.HasSearch`) such a list's bar has no search button: it says how many there are.
 - **[S-22110]** **One face for every list's small forms** (`ListFaces`, `ListFace`): from 160 x 100, or 110 x 200, a list is its title bar and
   items; a Horizontal list, whose items stand beside one another, from 160 wide alone (`ListFace.Across`);
   under that its kind hands over words and the box picks the form. Word (under 60 wide, or under 200 x 54): the answer, or its
@@ -6816,6 +6819,8 @@ the one-fact system widgets ([S-22611]). Pure `Themia.Sdk/Readings/`, drawing `T
 - **[S-22630]** **A change after the figure** (`MeterFacts.Change`, a stock's) stands in its own colour after it, and a smaller fact before it
   (`Detail`, one share's price before the worth); all in the room of their widest ([S-22613]). In a narrow title bar the detail goes first, then
   the figure is rounded, then the change goes. A lead (a logo) stands before the name. Tests `StockFactsTests.S21108_`.
+- **[S-22724]** **A second quiet fact, and one button** (the Recycle Bin's "37 items" and Empty): without a change `Detail` stands before the figure and leaves the title bar first; a kind's one
+  button (`MeterFrame.Button`) stands at the bar's end, and an old reading's sign takes its place. Tests `BinFactsTests.S21692_`.
 - **[S-22631]** **A history that is over** (`MeterFacts.Trend`, `MeterTrends`, drawn by `MeterTrendView`) fills a meter's bars' field, to the same margins:
   bars (as wide as the field gives them, the last the last value), the area under its line, or candles. It is scaled from its lowest, which keeps a fifth of the
   height, to its highest. Tests `MeterTrendTests.S22631_`.
@@ -17342,6 +17347,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
 
 - **[S-21591]** **The lead by its class** (`ItemLeadKind`, `ItemLeads`), one class for the whole list, so every text starts at one place, also beside
   a lead that is missing: a **mark** (an outline glyph, a task's ring, a swatch) 16 in every size, on line 1; a **picture** (a file's or a program's
+- **[S-22721]** **`ItemLines.EndFirst`**: an item whose second line is a sentence keeps its end (a time) on the name's line, never at the sentence's; under 160 wide it leaves. Tests `NotificationsTests.S22060_`.
   icon, a drive's) 16, and 32 in Regular; a **person** (a photo, initials) 32, absent in Compact. 32 stands centred in the item. The text starts
   at 12, 36 or 52. A picture missing beside others is its glyph, in Regular in a disc of 32; **where no item of a list has a picture there is no
   lead**: "icons should not just be used as fillers". Marks and people always lead. The lead's box is never rounded but as a disc, so nothing in it is clipped.

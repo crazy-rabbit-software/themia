@@ -217,6 +217,9 @@ public sealed record ItemLines
     /// <summary>The end stands at the right of the last line, for every item of the list (the sentence kinds and a folder's Regular).</summary>
     public bool EndLast { get; init; }
 
+    /// <summary>[S-22721] The end stays at the right of line 1 in a narrow item too, from 160 wide where the name keeps its room; under that it leaves.</summary>
+    public bool EndFirst { get; init; }
+
     /// <summary>
     /// Its lines say the item's end themselves (a phone number under the name in a narrow card, at the left as every fact there): it is not
     /// drawn at the right as well.

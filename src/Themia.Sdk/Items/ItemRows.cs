@@ -335,7 +335,7 @@ public static class ItemRows
 
         // The second line of a sentence item is its own words (a subject, a message): its end stands on line 1 once the name keeps its least, so it cuts none
         // of them and hangs under no name alone. A state or a feed's age moves to the last line.
-        var speaks = lines.Wide is not null;
+        var speaks = lines.Wide is not null || lines.EndFirst;
 
         // [S-21596] A card's tile says its reading from 110 wide, so an item says it at every width that holds it.
         var onLast = words is not null && !slid && density != ItemDensity.Compact && (narrow ? !speaks && (width >= Slim || (reads && right - start >= alike)) : lines.EndLast);
