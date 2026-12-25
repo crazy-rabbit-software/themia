@@ -7,10 +7,11 @@ usage: python scripts/test.py [--changed [RANGE] | --all] [--project core|module
 --changed (the default): the test classes a change touches (scripts/changes.py: a changed test file's classes, a
 module's own Tests/, the classes that name the types a shared change reaches, the tests named after a SPEC tag on a
 changed line, the source-scanning guards), each printed with why; RANGE defaults to the branch against winui with the
-uncommitted and untracked files. --all: both suites whole (before an install or a merge). --filter keeps the tests
-whose Namespace.Class.Method holds TEXT, --spec those named after a SPEC tag (S1480_...): with neither --changed nor
---all they narrow both suites whole. Builds into --artifacts (default artifacts/), Debug, nodeReuse off.
-Exits 1 when a test fails.
+uncommitted and untracked files. --all, before an install or a merge: both suites whole and, not narrowed by --project,
+--filter or --spec, the check scripts' own tests (scripts/tests, Python's unittest; they need numpy and Pillow).
+--filter keeps the tests whose Namespace.Class.Method holds TEXT, --spec those named after a SPEC tag (S1480_...): with
+neither --changed nor --all they narrow both suites whole. Builds into --artifacts (default artifacts/), Debug, nodeReuse off.
+Exits 1 when a test fails, a Python one included.
 """
 import argparse
 import os
@@ -38,6 +39,13 @@ def build(root, csproj, art, config='Debug'):
         print(p.stdout[-6000:] + p.stderr[-2000:])
         sys.exit(f'build of {csproj} failed')
     print(f'built {os.path.basename(csproj)} in {time.monotonic() - started:.0f} s')
+
+
+def scripts_tests(root):
+    """The check scripts' own tests; whether they passed."""
+    print('scripts/tests:')
+    return subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', os.path.join(root, 'scripts', 'tests')],
+                          cwd=root).returncode == 0
 
 
 def main():
@@ -82,7 +90,8 @@ def main():
         build(root, RUNNER[0], art, 'Release')
         for p in runs:
             build(root, PROJECTS[p][0], art)
-    failed = False
+    # First, as they take seconds; a failure there leaves the suites to run all the same.
+    failed = a.all and not (a.project or a.filter or a.spec) and not scripts_tests(root)
     for p, classes in runs.items():
         dll = os.path.join(art, 'bin', PROJECTS[p][1])
         if not os.path.exists(dll):
