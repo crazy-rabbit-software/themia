@@ -1296,6 +1296,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         // they toggle. [S-1746] None of them changes how the widget looks: that is its settings' job.
         IReadOnlyList<WidgetAction> actions = _running && _view is IWidgetContextActions { ContextActions: { } own } ? own : [];
         var refresh = actions.FirstOrDefault(action => action.Quick == QuickCommand.Refresh);
+        var rename = actions.FirstOrDefault(action => action.Quick == QuickCommand.Rename);
 
         var cards = _host.LayoutForCards;
         var facts = new CardMenuFacts(
@@ -1305,14 +1306,15 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             // Outside edit mode the menu acts on the widget clicked: no selection holds it ([S-12953]).
             SelectionCount: _host.EditMode ? _host.SelectionCount : 1,
             CanPaste: _host.CanPaste,
-            CanRefresh: refresh.Invoke is not null);
+            CanRefresh: refresh.Invoke is not null,
+            CanRename: rename.Invoke is not null);
 
         // [S-14321] Beside the desktop's lines the widget's Refresh says it is the widget's.
         string Words(WidgetAction action)
             => facts.EditMode ? action.Text : ShellMenus.WidgetLine(action.Text, Str.Desktop_Menu_Refresh.Text(), Str.Shell_Card_RefreshWidget.Text());
 
         var entries = new List<ItemMenuEntry>();
-        var refreshInRow = false;
+        var inRow = new HashSet<WidgetAction>();
         foreach (var item in ShellMenus.ForCard(facts))
         {
             switch (item.Command)
@@ -1320,12 +1322,18 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
                 case ShellCommand.Refresh:
                     // [S-15830] The widget's Refresh in the icon row, its words the tooltip; no key does it (F5 is the desktop's).
                     entries.Add(new ItemMenuEntry(refresh.Glyph, Words(refresh), refresh.Invoke, Quick: item.Quick));
-                    refreshInRow = true;
+                    _ = inRow.Add(refresh);
+                    continue;
+
+                case ShellCommand.Rename:
+                    // [S-23420] The widget's Rename in the icon row, its words ("Rename", "Rename fence") the tooltip and its name.
+                    entries.Add(new ItemMenuEntry(rename.Glyph, rename.Text, rename.Invoke, Quick: item.Quick));
+                    _ = inRow.Add(rename);
                     continue;
 
                 case ShellCommand.WidgetActions:
                     entries.AddRange(actions
-                        .Where(action => !(refreshInRow && action == refresh))
+                        .Where(action => !inRow.Contains(action))
                         .Select(action => new ItemMenuEntry(action.Glyph, Words(action), action.Invoke)));
                     continue;
 
