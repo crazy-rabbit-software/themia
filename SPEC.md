@@ -6809,7 +6809,7 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   buttons that fill the body, in words where they fit, else as glyphs; in a card under 100 wide one under the other.
 - **[S-23301]** **What turns the whole timer on or off stands in the title bar** (`TimeAction.InBar`; WR-230): at the bar's right end after the time, before
   the roll-up chevron, an alarm's switch or a session's Start and End, the button the title bars' own (`ToolLine.Button`). The body's line then holds
-  its words alone and the bar gets the room. The bar holds it only beside the whole time and 48 of the name, beside the whole name in a bar with a
+  its words alone and the bar gets the room. The bar holds it only beside the whole time in its long wording and 96 of the name (so a wider card never says less), beside the whole name in a bar with a
   chevron (`TimeFrameLayout.InBar`); narrower, with the title bar hidden or in a card too small for one, it stands on the body's line as every
   button does. Whatever the size it is a line of the card's menu. Tests `TimeFrameTests.S23301_`.
 - **[S-23302]** **Rolled up it stays** (`HeadView.TrailStays`): it acts on the widget itself, where a list's tools go with their list.

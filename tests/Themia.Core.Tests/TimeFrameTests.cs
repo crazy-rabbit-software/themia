@@ -199,9 +199,9 @@ public sealed class TimeFrameTests
         var toggle = TimeFrameLayout.ControlRoom(Act("Switch off") with { On = true });
         Assert.Equal((48, 32, 0), (toggle, TimeFrameLayout.ControlRoom(Act("Start")), TimeFrameLayout.ControlRoom(null)));
 
-        // A long name is cut down to 48, no further; a wider line never loses the control again.
-        Assert.True(TimeFrameLayout.InBar(48 + 60 + 48, 400, 60, toggle, chevron: false));
-        Assert.False(TimeFrameLayout.InBar(48 + 60 + 47, 400, 60, toggle, chevron: false));
+        // A long name is cut down to 96, no further; a wider line never loses the control again.
+        Assert.True(TimeFrameLayout.InBar(96 + 60 + 48, 400, 60, toggle, chevron: false));
+        Assert.False(TimeFrameLayout.InBar(96 + 60 + 47, 400, 60, toggle, chevron: false));
 
         // A bar with a chevron cuts no name, it drops the time: there the whole name has to fit.
         Assert.False(TimeFrameLayout.InBar(400, 400, 60, toggle, chevron: true));

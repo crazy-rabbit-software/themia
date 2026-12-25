@@ -86,7 +86,7 @@ public static class TimeFrameLayout
     public static double TimeRoom(double wide, bool chevron) => wide <= 0 ? 0 : wide + HeadForms.PhraseGap + (chevron ? HeadForms.PhraseEnd : 0);
 
     /// <summary>[S-23301] The least of a name the title bar keeps beside its control: a longer one ends in an ellipsis.</summary>
-    private const double LeastName = 4 * FamilySpace.Inset;
+    private const double LeastName = 8 * FamilySpace.Inset;
 
     /// <summary>[S-23301] What a control takes of the title bar's line, the gap before it with it: the family's switch, else a title bar's button.</summary>
     public static double ControlRoom(TimeAction? action)
