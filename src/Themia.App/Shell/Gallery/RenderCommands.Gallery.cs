@@ -32,6 +32,7 @@ internal static partial class RenderCommands
         LayoutCycleCheck.Command,
         StartupCheck.Command,
         SwitchCheck.Command,
+        ResourceCheck.Command,
         DropCheck.Command,
         DeskFilesCheck.Command,
         DesktopItemsCheck.Command,
