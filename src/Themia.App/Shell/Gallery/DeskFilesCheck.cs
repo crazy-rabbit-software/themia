@@ -37,7 +37,7 @@ internal static partial class DeskFilesCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "desk-files",
-        "<out.txt> [--part rename|files] [--displays 1|2]",
+        "<out.txt> [--part rename|files|parity] [--displays 1|2]",
         """
         the desktop's file work through the real host and the shell, on a folder and a clipboard of the check's own, PASS or
         FAIL [S-23200]: every way into a rename and out of it, new, delete, copy, cut, paste and their undo, the keys
@@ -56,7 +56,7 @@ internal static partial class DeskFilesCheck
             var other => throw run.Usage($"--displays {other}: 1 or 2"),
         };
         var part = run.Option("--part");
-        if (part is not (null or "rename" or "files"))
+        if (part is not (null or "rename" or "files" or "parity"))
         {
             throw run.Usage($"--part {part}: rename or files");
         }
@@ -68,17 +68,25 @@ internal static partial class DeskFilesCheck
         try
         {
             desk = await Desk.OpenAsync(folder, twice, report).ConfigureAwait(true);
-            if (part != "files")
+            if (part is null or "rename")
             {
                 await RenamesAsync(desk).ConfigureAwait(true);
             }
 
             desk.Dispose();
             desk = null;
-            if (part != "rename")
+            if (part is null or "files")
             {
                 desk = await Desk.OpenAsync(folder, twice, report).ConfigureAwait(true);
                 await FilesAsync(desk).ConfigureAwait(true);
+                desk.Dispose();
+                desk = null;
+            }
+
+            if (part is null or "parity")
+            {
+                desk = await Desk.OpenAsync(folder, twice, report).ConfigureAwait(true);
+                await ParityAsync(desk).ConfigureAwait(true);
             }
         }
         catch (Exception ex)
@@ -339,6 +347,15 @@ internal static partial class DeskFilesCheck
             Win32.PostMessage(window, 0x0101, (nint)key, unchecked((nint)0xC0000001));
             await TurnsAsync().ConfigureAwait(true);
             Hold(false, false);
+        }
+
+        /// <summary>This thread's own idea of Alt (no real key).</summary>
+        public static unsafe void HoldAlt(bool held)
+        {
+            var keys = stackalloc byte[256];
+            new Span<byte>(keys, 256).Clear();
+            keys[0x12] = keys[0xA4] = held ? (byte)0x80 : (byte)0;
+            Win32.SetKeyboardState(keys);
         }
 
         /// <summary>This thread's own idea of Ctrl and Shift (no real key).</summary>

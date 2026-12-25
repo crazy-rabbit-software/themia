@@ -65,6 +65,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Row dividers, on the Appearance page, show in every widget that lists rows: contacts, drives, mail, files and the rest, in a list of any density and in a table.
 - Icons on the desktop can be renamed with a slow second click on the name, and Tab goes on to the next one.
 - Links in a note: Ctrl and a click opens one, or a right-click.
+- Photos, videos and documents on the desktop show a small picture of what is in them.
+- F2 with several icons selected renames them all, numbered.
+- Alt+F4 on the desktop opens the Windows shut-down dialog. Ctrl+D deletes and Ctrl+R refreshes, as in Explorer.
 
 ### Changed
 
@@ -195,6 +198,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The name box opens every time after New folder.
 - Ctrl+Z works right after deleting an icon, after copying and pasting a file on the desktop, after changing only upper and lower case in a name, and after renaming an icon of your own.
 - A renamed icon keeps its place, also in a fence.
+- Emails from the new Outlook, attachments from web mail and files from older programs can be dragged onto the desktop.
+- A file saved to the desktop right after deleting something there shows up at once.
+- Copying something while cut files are still being moved no longer loses the copy.
 - Themia no longer stops for a moment every minute while contacts refresh or the network adapters are read.
 - The numbers in a system widget's title bar keep their place while they change.
 - Widgets could start paused although Themia had started well the times before.

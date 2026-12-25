@@ -27,6 +27,7 @@ internal static partial class AppIcons
     private const uint IldTransparent = 0x1;
     private const int IdoShgioiLink = 0x0FFFFFFE;
     private const int SlotGetIcon = 10; // IImageList: IUnknown (3) + Add .. Remove (7)
+    private const int SlotGetOverlayImage = 30; // after GetItemFlags (29), the last but one
 
     /// <summary>[S-5512] The shortcut arrow's overlay number, asked of the system once (0: not asked yet); under <see cref="AppIcons.OneAtATime"/>.</summary>
     private static int _linkOverlay;
@@ -57,6 +58,91 @@ internal static partial class AppIcons
         {
             Log.Warn(Scope, "could not extract a desktop item's icon", ex);
             return null;
+        }
+    }
+
+    /// <summary>
+    /// [S-23741] The thumbnail of the file <paramref name="path"/> as Explorer's desktop shows it at <paramref name="size"/> (physical)
+    /// pixels, the item's overlay (a sync engine's state, never the shortcut arrow) over it; null when it has none. Not cached. UI thread.
+    /// </summary>
+    public static async Task<ImageSource?> LoadPictureAsync(string path, int size)
+    {
+        try
+        {
+            if (await ExtractSerialisedAsync(path, Math.Clamp(size, 16, 256), ThumbnailOnly).ConfigureAwait(true) is not { } picture)
+            {
+                return null;
+            }
+
+            await OneAtATime.WaitAsync().ConfigureAwait(true);
+            Pixels? overlay;
+            try
+            {
+                overlay = await Task.Run(() => ExtractOverlay(path)).ConfigureAwait(true);
+            }
+            finally
+            {
+                OneAtATime.Release();
+            }
+
+            if (overlay is not null && overlay.Width == overlay.Height)
+            {
+                var side = Math.Max(picture.Width, picture.Height);
+                picture = new Pixels(side, side, DesktopIconOverlay.OnThumbnail(picture.Bgra, picture.Width, picture.Height, overlay.Bgra, overlay.Width));
+            }
+
+            return ToBitmap(picture);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn(Scope, "could not load a desktop item's thumbnail", ex);
+            return null;
+        }
+    }
+
+    /// <summary>[S-23741] The picture of the overlay the shell gives the file, alone; null when it has none or only the shortcut arrow.</summary>
+    private static unsafe Pixels? ExtractOverlay(string path)
+    {
+        using var apartment = ComApi.Apartment.Enter(ComApi.MultiThreaded);
+        var list = default(ComPtr);
+        nint icon = 0;
+        try
+        {
+            var info = default(OverlaidFileInfo);
+            fixed (char* at = path)
+            {
+                if (SHGetFileInfoW(at, 0, &info, (uint)sizeof(OverlaidFileInfo), ShgfiIcon | ShgfiSysIconIndex | ShgfiOverlayIndex) == 0)
+                {
+                    return null;
+                }
+            }
+
+            if (info.Icon != 0)
+            {
+                DestroyIcon(info.Icon);
+            }
+
+            var overlay = DesktopIconOverlay.Drawn((info.IconIndex >> 24) & 0xFF, LinkOverlay());
+            var iid = ImageListIid;
+            nint got;
+            if (overlay == 0 || SHGetImageList(ShilExtraLarge, &iid, &got) < 0 || got == 0)
+            {
+                return null;
+            }
+
+            using var overlays = new ComPtr(got);
+            int image;
+            var find = (delegate* unmanaged[Stdcall]<nint, int, int*, int>)ComApi.Slot(got, SlotGetOverlayImage);
+            return find(got, overlay, &image) < 0 ? null : FromList(ShilExtraLarge, image, 0, ref list, ref icon);
+        }
+        finally
+        {
+            if (icon != 0)
+            {
+                DestroyIcon(icon);
+            }
+
+            list.Dispose();
         }
     }
 

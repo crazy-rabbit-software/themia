@@ -14346,7 +14346,8 @@ the desktop icon, Recent files and the shell, and the shared rules (the SDK's `F
   a press on a selected item narrowing on release (a multi-item drag keeps it), background click clears, right-click,
   the band, the selection keys (Ctrl+arrows, Space/Ctrl+Space, Ctrl+A among them) and the look; the selection stays,
   drawn inactive, while the user is elsewhere ([S-6626]). The widget's own keys via the lease (`IWidgetKeys`): Enter opens,
-  Delete, F2, Menu, Ctrl+C/X/V (`WidgetKey.Copy/Cut/Paste`, Ctrl alone; other chords still never reach widgets),
+  Delete, F2, Menu, Ctrl+C/X/V (`WidgetKey.Copy/Cut/Paste`, Ctrl alone) and Explorer's other chords ([S-23743]; any other never
+  reaches a widget),
   Backspace (`WidgetKey.Back`); Escape clears selection and focus. Double-click mode opens on double-click; Single opens
   on a plain click (Ctrl/Shift only select).
 - **[S-1329]** The file clipboard is the real Windows one: the shell's data object (CF_HDROP, shell ID lists) plus
@@ -14495,8 +14496,8 @@ shortcut S-28..S-34.
 - **[S-1020]** Who takes a drop (`SurfaceDrops.Route`): over a widget whose view implements
   `IWidgetDropTarget` (Folder, a desktop icon), that view, **outside edit mode only**; over any other widget or
   the surface's own controls (toolbar, view bar, notices), nobody: the no-drop cursor, never a hand-on
-  to the desktop behind the widget. Bare surface is the desktop. A drag carrying nothing droppable (no
-  paths, virtual files, links or shell items) is refused everywhere. The view hit is the card under
+  to the desktop behind the widget. Bare surface is the desktop. What the drag carries decides nothing here: the folder's
+  own target is asked ([S-23740]). The view hit is the card under
   the pointer. One case goes before every route: the desktop's own drag of its icons over empty desktop,
   or over one of the dragged icons themselves, moves the icons, whatever it carries ([S-5546],
   `DesktopCommands.MovesIcons`).
@@ -14670,7 +14671,7 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   while one is pending, as [S-1333]); a rename's old and new keys are kept for [S-5520]. Registered
   at start, dropped on quit.
 - **[S-5512]** An item's icon is the shell's as Explorer's list draws it: the system image list's
-  image (the extra-large list at up to 48 pixels, the jumbo list above) with the item's overlay
+  image (the extra-large list at up to 48 pixels, the jumbo list above; a file's thumbnail in its place, [S-23741]) with the item's overlay
   (a share, a sync engine's state) composed by the image list itself, extracted off the UI thread
   one at a time with every other icon ([S-1324]) and cached per item and size. **Never the shortcut
   arrow** (owner, 2026-12-17, WR-104: "dont show the shortcut icon on the bottom left in any of the
@@ -16000,13 +16001,42 @@ against the DESKTOP section's rules; what it found missing is here.
   notifications, on a folder of the check's own in place of the desktop (`DesktopFolders.StandIn`) and a clipboard of its own
   (`FileClipboard.StandIn`), on one display and on two that show one view: the renames (every way in and out, names, files,
   links, own icons, a fence's items), selection, the keys, delete, new, copy, cut, paste and their undo, sort, the menus, the
-  views, icon sizes and layouts. Nothing of the user's is touched and what it leaves in the Recycle Bin is taken out again. Keys
+  views, icon sizes and layouts, and the parity of [S-23740]..[S-23746]. Nothing of the user's is touched and what it leaves in the Recycle Bin is taken out again. Keys
   are posted, not pressed; its windows do become active, so run it on a Windows desktop of its own (`scripts/own-desktop.py`),
   where neither they nor a prompt reaches the user's screen. The rules' tests: `DesktopRenameFlowTests`.
 
 Needs a manual pass on the live desktop: the slow second click with a real mouse, a rename of a folder in use (the shell's
-prompt), opening icons, and a drag to Explorer, the Recycle Bin and an app. Left, against Explorer: F2 with several selected
-renames the focused one alone (Explorer numbers them all), and Ctrl+D and Ctrl+R do nothing.
+prompt), opening icons, and a drag to Explorer, the Recycle Bin and an app.
+
+The owner, 2026-12-25: "we now replace the windows desktop shell completely so we need to have at least the same amount of
+functionality as them. for example when i drag an image from a website, does that work without problems and in the same way? or
+when i drag an email etc. it needs to feature match what windows offers natively."
+
+- **[S-23740]** **Windows decides what can be dropped.** Themia read a drag first and refused one that read empty, so three
+  kinds Windows takes were refused: files a browser holds back till the drop (a mail of the new Outlook, an attachment of a web
+  mail: `CF_HDROP` offered, `GetData` failing while the drag runs), virtual files under a name Windows cleans ("RE: Budget?.msg"),
+  and virtual files with ANSI names. The desktop, a fence and a folder now ask the folder's own shell target whatever the drag
+  reads as; it answers None to what it does not take (selected text, a bare picture, as on Explorer's desktop). A drop whose names
+  cannot be read lands what comes next at its point ([S-5591]). `--check drop` drops twelve sources (a web image, a link, mails of both
+  Outlooks, attachments, old programs' files, text) into Windows' target straight and through the surface: the same files both ways.
+- **[S-23741]** **Thumbnails**, as on Explorer's desktop: a file with one (a photo, a video, a document its program draws) shows it in
+  the icon's place, the icon standing till it is there, a sync engine's mark over it (`DesktopIconOverlay.OnThumbnail`), read again
+  when the file changes. None for a file in the cloud alone (it would be downloaded), nor with Explorer's "Always show icons, never
+  thumbnails". One is made at a time, beside the icons, so a long video holds up no icon.
+- **[S-23742]** **Alt+F4 on the desktop** opens Windows' own shut-down dialog, as on Explorer's (`ShutDownDialog`), and nothing
+  closes a surface but Themia (`AppWindow.Closing` is refused).
+- **[S-23743]** **Explorer's other chords**: Ctrl+D deletes (`WidgetKey.DeleteFile`, a key of its own, so Ctrl+D takes nothing out of a
+  list of tasks or habits), Ctrl+R refreshes, Ctrl+Insert copies, Shift+Insert pastes.
+- **[S-23744]** **F2 with several selected**: the name typed is every one's, numbered ("Trip (1).jpg", "Trip (2).png"), each keeping its
+  extension and place, a number already taken passed over (`DesktopRename.Several`); one operation, one undo step.
+- **[S-23745]** **Files other programs save are seen at once.** The shell's notifications stop for a while after a delete of
+  Themia's on the desktop: a file saved then got no icon. The desktop's folders are watched on disk too (`FolderWatch.OfDesktop`),
+  renames with both names; the shell's notifications still tell of shell items, icons and overlays.
+- **[S-23746]** **A finished cut empties its own clipboard alone** (`FileClipboardContent.Sequence`): what the user copied or cut
+  while the files were still moving was wiped before. A cut made in Explorer and pasted here empties it too, as Explorer does.
+
+Tests `DesktopParityRulesTests`, `--check desk-files --part parity`, `--check drop`. Needs a manual pass: real drags from a
+browser, both Outlooks and Explorer (the right button's menu too), and the shut-down dialog itself, asked for but never opened.
 - **[S-13103]** **The background menu's Undo line**, as Explorer's ("Undo Delete", "Undo Rename", "Undo Copy", "Undo
   Move", "Undo New folder", "Undo New", "Undo Shortcut"; Ctrl+Z beside it), after Paste shortcut, while Ctrl+Z would take
   back one of the desktop's file steps ([S-5597], [S-13102]); an arrangement's step (a move of icons) gets no line, as

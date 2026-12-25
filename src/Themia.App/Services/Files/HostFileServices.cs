@@ -56,7 +56,7 @@ internal sealed class HostFileClipboard : IFileClipboard
 
     public IReadOnlyList<string> SaveVirtualFiles(string destination) => FileClipboard.SaveVirtualFiles(destination);
 
-    public void CompleteCut() => FileClipboard.CompleteCut();
+    public void CompleteCut(FileClipboardContent pasted) => FileClipboard.CompleteCut(pasted);
 }
 
 /// <summary>[S-1321] <see cref="IWidgetHost.Folders"/>: the disk, the change notifications, git and the registry.</summary>
@@ -104,7 +104,7 @@ internal sealed class HostFileOps : IShellFileOps
     public Task<FileOpOutcome> RecycleAsync(IReadOnlyList<string> paths) => ShellFileOps.RecycleAsync(paths);
 
     public Task<FileOpOutcome> RenameAsync(string path, string newName)
-        => HostDesktopItems.Instance.RenamingAsync(path, newName, () => ShellFileOps.RenameAsync(path, newName));
+        => HostDesktopItems.Instance.RenamingAsync([(path, Path.Combine(Path.GetDirectoryName(path) ?? string.Empty, newName))], () => ShellFileOps.RenameAsync(path, newName));
 
     public string? NewFolder(string destination) => ShellFileOps.NewFolder(destination);
 

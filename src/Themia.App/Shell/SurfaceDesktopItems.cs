@@ -116,6 +116,8 @@ internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow sur
 
     public Task<ImageSource?> IconAsync(DesktopItem item, int pixels) => inner.IconAsync(item, pixels);
 
+    public Task<ImageSource?> PictureAsync(DesktopItem item, int pixels) => inner.PictureAsync(item, pixels);
+
     /// <summary>[S-19345] The host's fences, a fence's cells counted on <paramref name="surface"/>'s display.</summary>
     private sealed class SurfaceFences(IDesktopFences inner, DesktopWindow surface) : IDesktopFences
     {

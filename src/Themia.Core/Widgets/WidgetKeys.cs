@@ -28,6 +28,9 @@ public static class WidgetKeys
     private const int VkA = 0x41;
     private const int VkC = 0x43;
     private const int VkV = 0x56;
+    private const int VkD = 0x44;
+    private const int VkR = 0x52;
+    private const int VkInsert = 0x2D;
     private const int VkX = 0x58;
     private const int VkY = 0x59;
     private const int VkZ = 0x5A;
@@ -56,7 +59,9 @@ public static class WidgetKeys
         {
             return virtualKey switch
             {
-                VkC => WidgetKey.Copy,
+                VkC or VkInsert => WidgetKey.Copy,
+                VkD => WidgetKey.DeleteFile,
+                VkR => WidgetKey.Refresh,
                 VkX => WidgetKey.Cut,
                 VkV => WidgetKey.Paste,
                 VkA => WidgetKey.SelectAll,
@@ -119,6 +124,12 @@ public static class WidgetKeys
         if (ctrl || alt)
         {
             return null;
+        }
+
+        // [S-23743] The old clipboard chords, which Explorer still answers: Ctrl+Insert (above) and Shift+Insert.
+        if (shift && virtualKey == VkInsert)
+        {
+            return WidgetKey.Paste;
         }
 
         return virtualKey switch

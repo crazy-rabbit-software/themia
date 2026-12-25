@@ -11,54 +11,38 @@ public sealed class SurfaceDropTests
 {
     // ---- routing ([S-1020]) ---------------------------------------------------------------------
 
-    [Theory]
-    [InlineData(DropContent.Files)]
-    [InlineData(DropContent.VirtualFiles)]
-    [InlineData(DropContent.Urls)]
-    [InlineData(DropContent.ShellItems)]
-    public void S1020_a_widget_that_takes_drops_gets_them_outside_edit_mode(DropContent content)
-        => Assert.Equal(DropRoute.Widget, SurfaceDrops.Route(SurfaceHit.Widget, editMode: false, widgetTakesDrops: true, content));
+    [Fact]
+    public void S1020_a_widget_that_takes_drops_gets_them_outside_edit_mode()
+        => Assert.Equal(DropRoute.Widget, SurfaceDrops.Route(SurfaceHit.Widget, editMode: false, widgetTakesDrops: true));
 
     [Fact]
     public void S1020_a_widget_takes_no_drop_while_editing()
-        => Assert.Equal(DropRoute.Refuse, SurfaceDrops.Route(SurfaceHit.Widget, editMode: true, widgetTakesDrops: true, DropContent.Files));
+        => Assert.Equal(DropRoute.Refuse, SurfaceDrops.Route(SurfaceHit.Widget, editMode: true, widgetTakesDrops: true));
 
     [Fact]
     public void S1020_a_widget_without_drops_refuses_rather_than_passing_to_the_desktop_behind_it()
-        => Assert.Equal(DropRoute.Refuse, SurfaceDrops.Route(SurfaceHit.Widget, editMode: false, widgetTakesDrops: false, DropContent.Files));
+        => Assert.Equal(DropRoute.Refuse, SurfaceDrops.Route(SurfaceHit.Widget, editMode: false, widgetTakesDrops: false));
 
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void S1020_bare_surface_is_the_desktop(bool editMode)
-        => Assert.Equal(DropRoute.Desktop, SurfaceDrops.Route(SurfaceHit.Empty, editMode, widgetTakesDrops: false, DropContent.Files | DropContent.Urls));
+        => Assert.Equal(DropRoute.Desktop, SurfaceDrops.Route(SurfaceHit.Empty, editMode, widgetTakesDrops: false));
 
     [Theory]
-    [InlineData(false, DropContent.Files)]
-    [InlineData(true, DropContent.Files)]
-    [InlineData(false, DropContent.VirtualFiles)]
-    [InlineData(true, DropContent.VirtualFiles)]
-    [InlineData(false, DropContent.Urls)]
-    [InlineData(true, DropContent.Urls)]
-    [InlineData(false, DropContent.ShellItems)]
-    [InlineData(true, DropContent.ShellItems)]
-    public void S1021_a_drop_on_bare_desktop_goes_to_the_desktop_folder_in_edit_mode_and_outside_it(bool editMode, DropContent content)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S1021_a_drop_on_bare_desktop_goes_to_the_desktop_folder_in_edit_mode_and_outside_it(bool editMode)
     {
-        Assert.Equal(DropRoute.Desktop, SurfaceDrops.Route(SurfaceHit.Empty, editMode, widgetTakesDrops: false, content));
+        Assert.Equal(DropRoute.Desktop, SurfaceDrops.Route(SurfaceHit.Empty, editMode, widgetTakesDrops: false));
 
         // Whether a widget elsewhere takes drops changes nothing about bare desktop.
-        Assert.Equal(DropRoute.Desktop, SurfaceDrops.Route(SurfaceHit.Empty, editMode, widgetTakesDrops: true, content));
+        Assert.Equal(DropRoute.Desktop, SurfaceDrops.Route(SurfaceHit.Empty, editMode, widgetTakesDrops: true));
     }
 
     [Fact]
     public void S1020_the_surface_controls_refuse()
-        => Assert.Equal(DropRoute.Refuse, SurfaceDrops.Route(SurfaceHit.Chrome, editMode: true, widgetTakesDrops: false, DropContent.Files));
-
-    [Theory]
-    [InlineData(SurfaceHit.Empty)]
-    [InlineData(SurfaceHit.Widget)]
-    public void S1020_nothing_droppable_is_refused_everywhere(SurfaceHit hit)
-        => Assert.Equal(DropRoute.Refuse, SurfaceDrops.Route(hit, editMode: false, widgetTakesDrops: true, DropContent.None));
+        => Assert.Equal(DropRoute.Refuse, SurfaceDrops.Route(SurfaceHit.Chrome, editMode: true, widgetTakesDrops: false));
 
     // ---- forced effect as keys ([S-1023]) -------------------------------------------------------
 

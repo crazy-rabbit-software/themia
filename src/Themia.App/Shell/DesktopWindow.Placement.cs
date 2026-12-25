@@ -47,6 +47,7 @@ internal sealed partial class DesktopWindow
             // [S-23200] A desktop with no taskbar (Explorer not running, a check's own desktop) has no switcher to be left out of.
             Log.Info(Scope, $"no taskbar to keep the surface out of (0x{ex.HResult:X8})");
         }
+        appWindow.Closing += OnClosing;
         AppIcon.Apply(appWindow);
         _ = _appWindow; // retained for placement and future presenter work
 
@@ -211,6 +212,26 @@ internal sealed partial class DesktopWindow
         Relayout();
     }
 
+    /// <summary>
+    /// [S-23742] Someone asks the surface to close: Alt+F4 on the desktop, or a tool that closes windows. It is the desktop, so it stays,
+    /// and Alt+F4 opens what it opens on Explorer's desktop, Windows' shut-down dialog. Themia's own closing never asks.
+    /// </summary>
+    private void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        args.Cancel = true;
+        try
+        {
+            if (IsDown(Windows.System.VirtualKey.Menu))
+            {
+                ShutDownDialog.Show();
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error(Scope, "answering Alt+F4 on the desktop failed", ex);
+        }
+    }
+
     public void CloseSurface()
     {
         if (_closed)
@@ -227,6 +248,7 @@ internal sealed partial class DesktopWindow
         // [S-802] A surface going away takes a lease one of its widgets held with it.
         _host.KeyboardEndOn(this);
         _window.Activated -= OnWindowActivated;
+        _appWindow!.Closing -= OnClosing;
 
         // [S-1021] Before the cards go: a drag in flight may be talking to one of their views.
         DetachDropTarget();

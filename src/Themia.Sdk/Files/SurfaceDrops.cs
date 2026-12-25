@@ -108,22 +108,15 @@ public static class SurfaceDrops
     /// controls, a drag is refused rather than passed to whatever lies behind — the user is pointing
     /// at the widget, and a file landing on the Desktop behind a clock would be a surprise. Bare
     /// surface is the desktop, in edit mode and outside it ([S-1021]), so it goes where the desktop
-    /// would put it: the Desktop folder. A drag that carries nothing droppable is refused everywhere.
+    /// would put it: the Desktop folder. [S-23740] What the drag carries is not asked here: a browser holds a download's files
+    /// back till the drop, so a drag that reads empty may hold a mail. The folder's own target knows, and answers None to nothing.
     /// </summary>
-    public static DropRoute Route(SurfaceHit hit, bool editMode, bool widgetTakesDrops, DropContent content)
+    public static DropRoute Route(SurfaceHit hit, bool editMode, bool widgetTakesDrops) => hit switch
     {
-        if (content == DropContent.None)
-        {
-            return DropRoute.Refuse;
-        }
-
-        return hit switch
-        {
-            SurfaceHit.Widget => !editMode && widgetTakesDrops ? DropRoute.Widget : DropRoute.Refuse,
-            SurfaceHit.Empty => DropRoute.Desktop,
-            _ => DropRoute.Refuse,
-        };
-    }
+        SurfaceHit.Widget => !editMode && widgetTakesDrops ? DropRoute.Widget : DropRoute.Refuse,
+        SurfaceHit.Empty => DropRoute.Desktop,
+        _ => DropRoute.Refuse,
+    };
 
     /// <summary>
     /// [S-1023] The key state that makes the shell's drop target do <paramref name="forced"/>: Shift

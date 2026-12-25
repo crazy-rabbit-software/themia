@@ -40,7 +40,8 @@ internal partial class FolderView
         {
             if (drag.Paths.Count == 0)
             {
-                return drag.VirtualFiles > 0 && drag.Allowed.HasFlag(DropEffect.Copy) ? DropEffect.Copy : DropEffect.None;
+                // [S-23740] Files with no path yet, or held back till the drop: the folder's own target says whether there are any.
+                return drag.Allowed.HasFlag(DropEffect.Copy) ? DropEffect.Copy : DropEffect.None;
             }
 
             var effect = FileDrops.Choose(drag.Ctrl, drag.Shift, drag.Allowed & (DropEffect.Copy | DropEffect.Move));

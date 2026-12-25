@@ -98,6 +98,9 @@ internal sealed class HostDesktopItems : IDesktopItems
     private DispatcherQueue? _dispatcher;
     private bool _reading;
     private bool _again;
+
+    /// <summary>Renames of Themia's under way: the desktop is read when the last is done.</summary>
+    private int _holds;
     private int _generation;
 
     private HostDesktopItems()
@@ -306,7 +309,63 @@ internal sealed class HostDesktopItems : IDesktopItems
     }
 
     /// <inheritdoc />
-    public bool TryIcon(DesktopItem item, int pixels, out ImageSource? image) => _icons.TryGet(IconKey(item, pixels), out image);
+    public bool TryIcon(DesktopItem item, int pixels, out ImageSource? image)
+        => _shown.TryGetValue(IconKey(item, pixels), out image) || _icons.TryGet(IconKey(item, pixels), out image);
+
+    /// <summary>[S-23741] The thumbnails held, by path, change time and size, and the one each item shows now.</summary>
+    private readonly LoadCache<ImageSource> _pictures = new(IconCap, StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, ImageSource?> _shown = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>[S-23741] The files, as they were, that have no thumbnail: not asked again till they change.</summary>
+    private readonly HashSet<string> _plain = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <inheritdoc />
+    public async Task<ImageSource?> PictureAsync(DesktopItem item, int pixels)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        if (item.Kind != DesktopItemKind.File || DesktopItemKeys.IsOwn(item.Key) || DesktopItemKeys.IsShellItem(item.Key))
+        {
+            return null;
+        }
+
+        var slot = IconKey(item, pixels);
+        ImageSource? picture = null;
+        if (await Task.Run(() => DesktopItemStat.PictureStamp(item.Key)).ConfigureAwait(true) is { } stamp)
+        {
+            var key = $"{stamp.ToString(System.Globalization.CultureInfo.InvariantCulture)}|{slot}|{item.Look}";
+            if (_plain.Contains(key))
+            {
+                return null;
+            }
+
+            picture = await LoadWatch.Of(_pictures.GetAsync(key, () => AppIcons.LoadPictureAsync(item.Key, pixels))).ConfigureAwait(true);
+            if (picture is null)
+            {
+                if (_plain.Count >= IconCap)
+                {
+                    _plain.Clear();
+                }
+
+                _plain.Add(key);
+            }
+        }
+
+        if (_shown.Count >= IconCap)
+        {
+            _shown.Clear();
+        }
+
+        if (picture is null)
+        {
+            _shown.Remove(slot);
+        }
+        else
+        {
+            _shown[slot] = picture;
+        }
+
+        return picture;
+    }
 
     /// <inheritdoc />
     public Task<ImageSource?> IconAsync(DesktopItem item, int pixels)
@@ -315,6 +374,12 @@ internal sealed class HostDesktopItems : IDesktopItems
         if (DesktopItemKeys.IsOwn(item.Key))
         {
             return OwnPictureAsync(item.Key, pixels);
+        }
+
+        // [S-23741] A picture drawn before stands, so a card built anew never blinks through the type's icon.
+        if (_shown.GetValueOrDefault(IconKey(item, pixels)) is { } picture)
+        {
+            return Task.FromResult<ImageSource?>(picture);
         }
 
         return LoadWatch.Of(_icons.GetAsync(IconKey(item, pixels), () => AppIcons.LoadOverlaidAsync(item.Key, item.Name, item.Kind, pixels)));
@@ -366,7 +431,7 @@ internal sealed class HostDesktopItems : IDesktopItems
         if (_notifications is null && window != 0)
         {
             _notifications = DesktopNotifications.Register(window);
-            ShellFileOps.Completed += OnOwnOperation;
+            WatchFolders(dispatcher);
         }
 
         Read();
@@ -378,7 +443,8 @@ internal sealed class HostDesktopItems : IDesktopItems
     /// </summary>
     public void Stop()
     {
-        ShellFileOps.Completed -= OnOwnOperation;
+        _folders.ForEach(static folder => folder.Dispose());
+        _folders.Clear();
         _notifications?.Dispose();
         _notifications = null;
         _generation++;
@@ -413,15 +479,17 @@ internal sealed class HostDesktopItems : IDesktopItems
     }
 
     /// <summary>
-    /// [S-23208] Themia did something in a folder itself: with the desktop's among them it is read now. Windows reports its own
-    /// changes late, and one that looks like the last (a folder made again, a change of case alone) not at all. Any thread.
+    /// [S-23745] The desktop's folders on disk, watched beside the shell's notifications: the shell's stop for a while after a delete
+    /// of its own there, so a file another program saved meanwhile was never heard of. Themia's own file work is heard here too
+    /// ([S-23208]). The shell's still tell of what is no file: the shell items, the icons, the overlays.
     /// </summary>
-    private void OnOwnOperation(IReadOnlyList<string> folders)
+    private readonly List<FolderWatch> _folders = [];
+
+    private void WatchFolders(DispatcherQueue dispatcher)
     {
-        if (_dispatcher is { } dispatcher && DesktopFolders.All().Any(desktop => folders.Any(folder => FileDrops.SamePath(folder, desktop)))
-            && !dispatcher.TryEnqueue(Read))
+        foreach (var folder in DesktopFolders.All().Where(Directory.Exists).Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            Log.Warn(Scope, "could not queue a read of the desktop after Themia's own change; it is read on the next one");
+            _folders.Add(FolderWatch.OfDesktop(folder, Read, _renames.Add, dispatcher));
         }
     }
 
@@ -429,16 +497,21 @@ internal sealed class HostDesktopItems : IDesktopItems
     /// [S-23208] A rename of <paramref name="path"/> to <paramref name="name"/> by Themia (<paramref name="rename"/>, the shell's): every
     /// read of the desktop knows it from before the shell is asked, so the icon keeps its place whichever read sees it first. UI thread.
     /// </summary>
-    public async Task<FileOpOutcome> RenamingAsync(string path, string name, Func<Task<FileOpOutcome>> rename)
+    public async Task<FileOpOutcome> RenamingAsync(IReadOnlyList<(string Old, string New)> pairs, Func<Task<FileOpOutcome>> rename)
     {
         if (_notifications is null)
         {
             return await rename().ConfigureAwait(true);
         }
 
-        var now = Path.Combine(Path.GetDirectoryName(path) ?? string.Empty, name);
         var went = false;
-        _renames.Expect(path, now);
+        foreach (var (old, now) in pairs)
+        {
+            _renames.Expect(old, now);
+        }
+
+        // [S-23744] Read once, when they all are done: several renames are one step.
+        _holds++;
         try
         {
             var outcome = await rename().ConfigureAwait(true);
@@ -447,7 +520,13 @@ internal sealed class HostDesktopItems : IDesktopItems
         }
         finally
         {
-            _renames.Settle(path, now, went);
+            // One of several may have gone through before the shell stopped: a listing that does not show it makes it none.
+            foreach (var (old, now) in pairs)
+            {
+                _renames.Settle(old, now, went || pairs.Count > 1);
+            }
+
+            _holds--;
             Read();
         }
     }
@@ -455,7 +534,7 @@ internal sealed class HostDesktopItems : IDesktopItems
     /// <summary>Read the namespace off the UI thread; while one read runs, a second request queues one more.</summary>
     private void Read()
     {
-        if (_dispatcher is not { } dispatcher)
+        if (_dispatcher is not { } dispatcher || _holds > 0)
         {
             return;
         }
@@ -555,6 +634,30 @@ internal sealed class HostDesktopItems : IDesktopItems
 /// <summary>[S-5610] A desktop item's size and dates, read from disk on the thread pool for its tip.</summary>
 internal static class DesktopItemStat
 {
+    /// <summary>
+    /// [S-23741] When the file at <paramref name="path"/> last changed, for its thumbnail; null when it gets none: Explorer is set to
+    /// "Always show icons, never thumbnails", the file is in the cloud alone (its picture would download it), it is gone or unreadable.
+    /// </summary>
+    public static long? PictureStamp(string path)
+    {
+        try
+        {
+            using var settings = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", writable: false);
+            if (settings?.GetValue("IconsOnly") is int and not 0)
+            {
+                return null;
+            }
+
+            var info = new FileInfo(path);
+            return info.Exists && !CloudBadges.WouldDownload((int)info.Attributes) ? info.LastWriteTimeUtc.Ticks : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            Log.Debug("desktop-items", $"a desktop item's file could not be looked at for its thumbnail ({ex.GetType().Name})");
+            return null;
+        }
+    }
+
     /// <summary>The size (a file's) and dates of <paramref name="path"/>, or null when it is gone or cannot be read (logged, without its name).</summary>
     public static (long? Size, DateTimeOffset? Modified, DateTimeOffset? Created)? Read(string path, bool folder)
     {

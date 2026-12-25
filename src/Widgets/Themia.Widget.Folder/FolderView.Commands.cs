@@ -139,7 +139,7 @@ internal partial class FolderView
                 {
                     if (await _widgetHost.FileOps.MoveAsync(content.Paths, destination).ConfigureAwait(true) == FileOpOutcome.Done)
                     {
-                        _widgetHost.FileClipboard.CompleteCut();
+                        _widgetHost.FileClipboard.CompleteCut(content);
                     }
                 }
                 else

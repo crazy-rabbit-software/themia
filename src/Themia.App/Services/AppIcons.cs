@@ -158,9 +158,13 @@ internal static partial class AppIcons
         }
     }
 
+    /// <summary>[S-23741] One thumbnail at a time, beside the icons: a long video's must not hold up every icon after it.</summary>
+    private static readonly SemaphoreSlim OnePictureAtATime = new(1, 1);
+
     private static async Task<Pixels?> ExtractSerialisedAsync(string path, int size, int flags)
     {
-        await OneAtATime.WaitAsync().ConfigureAwait(false);
+        var gate = flags == ThumbnailOnly ? OnePictureAtATime : OneAtATime;
+        await gate.WaitAsync().ConfigureAwait(false);
 
         try
         {
@@ -168,7 +172,7 @@ internal static partial class AppIcons
         }
         finally
         {
-            OneAtATime.Release();
+            gate.Release();
         }
     }
 

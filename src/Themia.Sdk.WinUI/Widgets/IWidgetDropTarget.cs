@@ -69,8 +69,6 @@ public interface IWidgetDrag
     /// <summary>How many things the drag carries, for logs.</summary>
     int ItemCount { get; }
 
-    /// <summary>Whether the drag carries anything at all a widget or the desktop could take.</summary>
-    bool IsEmpty { get; }
 
     DropContent Content { get; }
 

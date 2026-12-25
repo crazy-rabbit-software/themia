@@ -137,6 +137,38 @@ public static class DesktopRename
         return null;
     }
 
+    /// <summary>
+    /// [S-23744] The names F2 gives several items: <paramref name="full"/>, the full name typed for <paramref name="named"/>,
+    /// numbered from 1 with that one first ("Trip (1).jpg", "Trip (2).png"), each keeping its own extension. A number whose name
+    /// is in the item's folder in <paramref name="listing"/>, one of these items' own among them, is passed over.
+    /// </summary>
+    public static IReadOnlyList<(string Key, string FullName)> Several(DesktopItem named, IReadOnlyList<DesktopItem> others, string full, IReadOnlyList<DesktopItem> listing)
+    {
+        ArgumentNullException.ThrowIfNull(named);
+        ArgumentNullException.ThrowIfNull(others);
+        ArgumentNullException.ThrowIfNull(full);
+        ArgumentNullException.ThrowIfNull(listing);
+        var taken = new HashSet<string>(listing.Select(i => i.Key), StringComparer.OrdinalIgnoreCase);
+        var stem = full[..^Kept(named, full).Length];
+        var number = 0;
+        var names = new List<(string, string)>(others.Count + 1);
+        foreach (var item in (IEnumerable<DesktopItem>)[named, .. others])
+        {
+            string name;
+            do
+            {
+                name = $"{stem} ({(++number).ToString(System.Globalization.CultureInfo.InvariantCulture)}){Kept(item, FileName(item.Key))}";
+            }
+            while (taken.Contains($@"{Folder(item.Key)}\{name}"));
+
+            names.Add((item.Key, name));
+        }
+
+        return names;
+
+        static string Kept(DesktopItem item, string name) => item.Kind == DesktopItemKind.Folder ? string.Empty : Extension(name);
+    }
+
     /// <summary>The names of the items in <paramref name="key"/>'s own folder, from the listing (its own name left out).</summary>
     public static IReadOnlyList<string> Siblings(string key, IEnumerable<DesktopItem> listing)
     {

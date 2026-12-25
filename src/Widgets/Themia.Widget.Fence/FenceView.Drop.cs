@@ -18,7 +18,7 @@ internal sealed partial class FenceView : IWidgetDropTarget
     {
         try
         {
-            if (!Acts || WidgetId is null || Searches || drag.IsEmpty || Fences.DesktopFolder is not { } desktop)
+            if (!Acts || WidgetId is null || Searches || Fences.DesktopFolder is not { } desktop)
             {
                 return DropEffect.None;
             }
@@ -42,7 +42,7 @@ internal sealed partial class FenceView : IWidgetDropTarget
     {
         try
         {
-            return !Acts || WidgetId is not { } id || Searches || drag.IsEmpty ? DropEffect.None : Fences.DropFiles(id, drag);
+            return !Acts || WidgetId is not { } id || Searches ? DropEffect.None : Fences.DropFiles(id, drag);
         }
         catch (Exception ex)
         {

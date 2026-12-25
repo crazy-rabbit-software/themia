@@ -351,7 +351,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
         }
 
         var view = card?.View as IWidgetDropTarget;
-        var route = SurfaceDrops.Route(hit, EditMode, view is not null, drag.Content);
+        var route = SurfaceDrops.Route(hit, EditMode, view is not null);
 
         if (route != DropRoute.Widget || card is null || view is null)
         {
