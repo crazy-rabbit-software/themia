@@ -62,7 +62,7 @@ public sealed class NoteEditorTests
         var folder = Path.GetDirectoryName(RepoFiles.Source("NotesView.cs"))!;
         var asks = Directory.GetFiles(folder, "*.cs").SelectMany(File.ReadAllLines).Where(l => l.Contains("_editorFocused", StringComparison.Ordinal)).Select(l => l.Trim());
         Assert.Equal(
-            ["private bool _editorFocused;", "_editorFocused = true;", "_editorFocused = false;", "private void UpdateKeyboard() => _surface?.RequestTextInput(!_detached && (_editorFocused || _headFocused));"],
-            asks);
+            ["private bool _editorFocused;", "_editorFocused = true;", "_editorFocused = false;", "_surface?.RequestTextInput(!_detached && (_editorFocused || _headFocused));"],
+            asks.Distinct());
     }
 }

@@ -61,7 +61,7 @@ internal sealed partial class NotesView
             _form = _hold.Holds(_config.Head, room: form == NoteForm.Page) ? NoteForm.Page : form;
         }
 
-        _editor.Narrow = _form == NoteForm.Text;
+        _editor.Narrow = _form == NoteForm.Text && !IsFullScreen;
         if (_form == NoteForm.Page || _config.Head.Place == HeadPlace.Hidden)
         {
             _frame.Show(_config.Head);
@@ -88,7 +88,10 @@ internal sealed partial class NotesView
             return;
         }
 
-        var padding = new Thickness(TextInset.Side, TextInset.Top, TextEnd, _editor.Box.Padding.Bottom);
+        var side = _fullRoom is { } room ? NoteForms.FullInset(room.ActualWidth) : 0;
+        var padding = _fullRoom is null
+            ? new Thickness(TextInset.Side, TextInset.Top, TextEnd, _editor.Box.Padding.Bottom)
+            : new Thickness(side, 0, side, _editor.Box.Padding.Bottom);
         if (_editor.Box.Padding != padding)
         {
             _editor.Box.Padding = padding;
@@ -118,6 +121,7 @@ internal sealed partial class NotesView
         Head.Phrase = ItemFact.Of(phrase, unsaved ? ColourRole.Caution : ColourRole.TextSecondary);
 
         // [S-21721] A small card has the mark in the count's place.
+        TellFullScreen();
         _status.Show(unsaved && phrase.Length == 0 && !Small ? [_unsaved] : [], busy: false, false);
     }
 

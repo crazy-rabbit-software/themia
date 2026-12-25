@@ -85,7 +85,7 @@ internal sealed partial class NotesView
         }
 
         // A small card has no bar: the menu stands at what it says.
-        ItemMenu.Open(Barred && _picker.Visibility == Visibility.Visible ? _picker : this, entries);
+        ItemMenu.Open(_fullPicker is { } full ? full : Barred && _picker.Visibility == Visibility.Visible ? _picker : this, entries);
     }
 
     /// <summary>

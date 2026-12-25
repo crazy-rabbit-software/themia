@@ -5,6 +5,21 @@ using Themia.Core.Model;
 namespace Themia.Core.Notes;
 
 /// <summary>
+/// [S-23715] What of a note is in sight: the first character at the top, the scroll that has it there, where the caret is and
+/// whether it is in sight.
+/// </summary>
+public readonly record struct NotePlace(int First, double Offset, int Caret, bool CaretSeen)
+{
+    /// <summary>
+    /// Where the card's text stands as full screen ends at <paramref name="now"/>: untouched since it came there (<paramref name="full"/>, from
+    /// <paramref name="card"/>), as the card had it, to the pixel; with the caret moved or the text changed alone, there too, but the caret in
+    /// sight; scrolled, at what is read now.
+    /// </summary>
+    public static NotePlace Back(NotePlace card, NotePlace full, NotePlace now, bool sameText)
+        => now.First != full.First ? now : card with { Caret = now.Caret, CaretSeen = now.CaretSeen && !(sameText && now.Caret == full.Caret) };
+}
+
+/// <summary>
 /// [S-1363] [S-21710] The note widget's body: the head, and under it the text alone, the inset the text's own ([S-6703]). A larger card
 /// gives the text more room, never a note list beside it (switching notes is the head's, [S-1364]).
 /// </summary>
