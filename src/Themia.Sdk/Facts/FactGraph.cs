@@ -87,53 +87,6 @@ public sealed record FactCourse(IReadOnlyList<double> Values, double Low, double
     }
 }
 
-/// <summary>[S-21967] A course's points in its box. Pure.</summary>
-public static class FactCourses
-{
-    /// <summary>What a drawn-out curve keeps free over its highest point for a figure, and under its lowest.</summary>
-    public const double Over = 19, Bare = FamilySpace.S1, Under = FamilySpace.S1;
-
-    /// <summary>The least height of a plot whose points carry words.</summary>
-    public const double Worded = 40;
-
-    /// <summary>Where the value <paramref name="at"/> (a part of one too) stands across: now, the second value, on the inset; the last on the edge.</summary>
-    public static double X(double at, int count, double width, double inset)
-        => count < 3 ? inset : inset + ((at - 1) * (width - inset) / (count - 2));
-
-    /// <summary>The height of <paramref name="value"/> in a plot <paramref name="height"/> high.</summary>
-    public static double Y(FactCourse course, double value, double height)
-    {
-        ArgumentNullException.ThrowIfNull(course);
-        var top = height < Worded ? Bare : Over;
-        return top + ((height - top - Under) * (1 - Math.Clamp((value - course.Low) / (course.High - course.Low), 0, 1)));
-    }
-
-    /// <summary>The line through <paramref name="values"/>, in stretches between gaps, from the card's edge.</summary>
-    public static IReadOnlyList<IReadOnlyList<ChartPoint>> Line(FactCourse course, IReadOnlyList<double> values, double width, double height, double inset)
-    {
-        ArgumentNullException.ThrowIfNull(values);
-        var stretches = new List<IReadOnlyList<ChartPoint>>();
-        var run = new List<ChartPoint>();
-        for (var i = 0; i <= values.Count; i++)
-        {
-            if (i < values.Count && double.IsFinite(values[i]))
-            {
-                run.Add(new ChartPoint(X(i, values.Count, width, inset), Y(course, values[i], height)));
-                continue;
-            }
-
-            if (run.Count > 1)
-            {
-                stretches.Add(run);
-            }
-
-            run = [];
-        }
-
-        return stretches;
-    }
-}
-
 /// <summary>[S-21967] A service's hours as a course's values and its axis' words. Pure.</summary>
 public static class FactHours
 {

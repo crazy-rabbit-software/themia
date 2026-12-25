@@ -151,7 +151,6 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
             Note = note,
 
             // From 130 high the guide stands first and what comes after it.
-            NoteInContext = false,
             Context = [against],
             ContextTall = all,
             Tile = all,
@@ -241,7 +240,7 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
             AirWords.Pollen(p.Type),
         }).ToList();
         var other = Row([AirFactsStr.AirFacts_Row_Other.Text(), AirFactsStr.AirFacts_Row_OtherShort.Text()],
-            others.Count > 0 ? others : [AirFactsStr.Online_Air_PollenNone.Text()]) with { Keeps = true };
+            others.Count > 0 ? others : [AirFactsStr.Online_Air_PollenNone.Text()]);
         var level = (PollenLevel)steps.Now;
         FactWords from = level < PollenLevel.Moderate
             ? AirFactsStr.AirFacts_Say_ModerateFrom.Format(("count", LocaleFormat.Integer(moderate)))
@@ -283,11 +282,11 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
         rows.AddRange(ranked.Skip(1).Select(p =>
         {
             var (word, count) = (FactLevels.Pollen(Said, p.Type, Air.Pollen[p.Type]).Word!, Number(Air.Pollen[p.Type]) + AirFactRules.Grains);
-            return Row([AirWords.Pollen(p.Type)], [AirFactsStr.AirFacts_Say_LevelCount.Format(("level", word), ("count", count)), word]) with { Keeps = true };
+            return Row([AirWords.Pollen(p.Type)], [AirFactsStr.AirFacts_Say_LevelCount.Format(("level", word), ("count", count)), word]);
         }));
         if (Air.Pollen.Count > ranked.Count)
         {
-            rows.Add(Row([AirFactsStr.AirFacts_Row_Others.Text(), AirFactsStr.AirFacts_Row_OthersShort.Text()], [FactLevels.PollenWords(Said)[0]]) with { Keeps = true });
+            rows.Add(Row([AirFactsStr.AirFacts_Row_Others.Text(), AirFactsStr.AirFacts_Row_OthersShort.Text()], [FactLevels.PollenWords(Said)[0]]));
         }
 
         return card with { Picture = steps, Context = [who], Rows = rows };

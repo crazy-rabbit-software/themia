@@ -3610,56 +3610,34 @@ The agenda has one size: an event is its name over its time and place, its calen
 ### 20.11 The one-fact card
 
 Every kind of one reading (the facts of the CPU, the graphics card, memory, battery, drives, network, ping, weather, air, sun
-and moon) is one card laid by one plan (SPEC METRICS, [S-21960]..[S-21974]). The kind gives a record, `FactCard`;
-it stands on the meters' card (`FactMeter`, SPEC [S-22611], [S-22958]): name, figure and one line, or under a title bar the one graph of the
-fact itself. A family writes no layout, no drawing and no light of its own. No title bar and no glyph before the name at any size: the first line names the fact and its subject ("Free on System
-(C:)"), and the host, adapter or window stands in the context.
+and moon) gives one record, `FactCard` (SPEC METRICS, [S-21960]..[S-21979]). `FactMeter.Of` puts it on the meters' card (SPEC
+[S-22611], [S-22958]): name, figure and one line, or under a title bar the one graph of the fact itself. A family writes no
+layout, no drawing and no light of its own. No glyph before the name at any size: the first line names the fact and its
+subject ("Free on System (C:)"). The forms by box, the type and the title bar are the meters' card's (SPEC [S-22602]).
 
-- **Three classes** (`FactClass`). **Live**, a reading that moves: natural 300 x 60. **Moment**, fixed for the day (a time, a
-  date, a single pollen): 300 x 30. **Constant**, what nobody waits to see change (a core count, a maker): 300 x 30, its name
-  secondary, its figure Body regular at every size, never a picture, graph or colour.
-- **The figure** is the only thing above Body: Title from 60 high, Big 28 from 130 high. A word, a date or an address never
-  passes Title. The unit is regular and secondary.
-- **The reason.** From 260 wide and 50 to 129 high exactly one stands under the figure: a word or short note, or a picture 60
-  wide. From 130 high the note opens the context instead.
-- **The context** is facts joined by ", " (inside a list item it is " · "), a limit first ("of 931 GB"), each whole or absent,
-  each once per card.
-- **From 260 wide the name stands left and the figure right**, at every height; under 260 all stands left in the order name,
-  figure, context. A line under 50 high keeps left and right. From 560 wide the left column stays 276, so the figure never
-  drifts from its name.
-
-| Box | What stands there |
-|---|---|
-| under 30 wide, or under 60 wide and 40 high | the shortest figure, centred |
-| under 60 wide, from 40 high | the tag over the figure, centred as one |
-| under 50 high | one line, centred in the height: tag or name and figure; from 260 wide the context between them |
-| 60 to 99 wide | tag, figure, up to five short lines of context; under 90 high a small picture stands instead of the context |
-| 100 to 259 wide, under 88 high | the name; under it the figure and what context fits; the two lines centred in the height as one |
-| 100 to 259 wide, from 88 high | name, figure, up to three lines of context, a bare picture or graph at the foot; the ladder from 160 high |
-| from 260 wide, 50 to 129 high | the head of 60, under 88 high centred in the height as one; from 88 high at the top, the ladder under it |
-| from 260 wide, from 130 high | the larger head, the ladder under it |
-
-- **The ladder** adds the kind's picture, its partner facts as rows of 30, its causes, the one graph. Its own graph on a card
-  under 200 high follows the picture and takes the rest. When all is said the rest stays empty.
-- **Pictures are records** (`FactPictures.cs`): `FactRail`, `FactScale`, `FactSteps`, `FactTrack`, `FactCycle`, `FactTicks`,
-  `FactProbes`. The card draws each small, 60 wide under the figure, and large, in one slot 34 high. A picture none of these is
-  becomes a record of the card first.
-- **One graph at most.** Its own history or forecast stands from 100 x 88. A graph of another reading (the load under a
-  temperature) always has its label and stands from 200 high only, after rows and causes. What was measured is the accent; what
-  is predicted is grey with one accent dot at now.
+- **Three classes** (`FactClass`), each with its natural size (`FactSizes.Natural`). **Live**, a reading that moves: 300 x 60.
+  **Moment**, fixed for the day (a time, a date, a single pollen): 300 x 30. **Constant**, what nobody waits to see change (a
+  core count, a maker): 300 x 30, never a picture, graph or colour.
+- **The one line** is the first there is of: the card's own (`Says`), the level's word, the note, the limit ("of 931 GB"), the
+  first piece of the context. A word the figure holds already ("Fair 25") is not said again.
+- **Pictures are records** (`FactPictures.cs`): `FactSteps`, `FactTrack` and `FactCycle` are the card's graph, a `FactRail` its
+  gauge; `FactScale`, `FactTicks` and `FactProbes` are data no card draws today. A picture none of these is becomes a record
+  first, and `FactMeter` says how it is drawn.
+- **One graph at most, of the fact itself**: its history (`FactHistory`) or its forecast (`FactCourse`). A graph of another
+  reading (`Other`), partner rows and causes are not drawn (WR-181).
 - **Levels come from one table**, `FactLevels`: every judging word, where it begins, its colour past the level, and why, for the
   whole app. A kind that is not in it says no such word and stands a fact there instead. The level is taken from the number as
-  written, so word and figure agree; a word the figure holds already ("Fair 25") is not said again. Past a level the number, its
-  word and its picture take the colour together, at every size; the unit, the name and a healthy state never do. A long official
-  name has a short one beside it.
-- **Reach** (`FactReach`) says the most a box may show. The view holds the feeds of that and lets go of the rest, never faster
-  than before. The hours of a forecast are held with `FactReach.Context`, so the natural size can already say its reason.
+  written, so word and figure agree. A long official name has a short one beside it.
+- **Reach** (`FactReach.Card`) says what a card asks its feeds for, the same at every size: its line and its own graph. The view
+  holds those feeds and no others.
 - **Values are handed over as values**, and the card words them: `FactCard.Stale`, `FactFigure.Of` and `.Percent`,
   `FactLine.Of`, `FactSay.In`, `.Since`, `.Until`. Names, tags, notes and context are finished texts in every wording
-  (`FactWords`). Write the tags first: without them a long name has nothing to give way to under 100 wide.
-- **Styles**: one, Card. **Gauge** is offered by `driveUsed`, `driveFree` and `batteryHealth` only, because an arc shows a share
-  of a whole that is full or empty. An index is steps, and its steps say more than an arc.
-- **Test**: every full record goes through `FactPlans.Hold` (`tests/Shared`).
+  (`FactWords`). Write the tags first: without them a long name has nothing to give way to on a narrow card.
+- **Widest values** (`Held`, `FactHolds.With`): give a live figure and phrase the room of the widest it can get, so nothing
+  moves while the value does.
+- **Styles**: one, Card. **Gauge** (`FactSizes.Gauge`, 160 x 130) is offered by `driveUsed`, `driveFree` and `batteryHealth`
+  only, because an arc shows a share of a whole that is full or empty.
+- **Test**: every full record goes through `MeterWalk.Holds` or, with many states, `MeterWalk.Sweep` (`tests/Shared`).
 
 ### 20.12 The shared frames
 

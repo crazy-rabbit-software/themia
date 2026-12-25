@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.SystemData;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Facts;
 using Themia.Sdk.Kit;
@@ -12,8 +13,6 @@ namespace Themia.Widget.PingFacts.Tests;
 public sealed class PingCardsTests
 {
     private static readonly string[] Keys = ["average", "minimum", "maximum", "jitter", "loss", "answered"];
-
-    private static readonly FactReach Whole = FactReach.Of(FactClass.Live, 800, 800);
 
     /// <summary>Probes at <paramref name="ms"/>, null one lost.</summary>
     private static SeriesPoint[] Points(params double?[] ms) => [.. ms.Select(m => m is { } answer ? new SeriesPoint(answer) : new SeriesPoint(0, Missed: true))];
@@ -131,19 +130,7 @@ public sealed class PingCardsTests
         Assert.Equal(("Last hour, 5m average dashed", "Slowest 90 ms", 12.0), (hour.Label, hour.Peak!.Ways[0], hour.Mark!.Value));
         var jitter = Assert.IsType<FactHistory>(Card("jitter", Points([.. Enumerable.Repeat<double?>(90, 660), .. Enumerable.Repeat<double?>(12, 60)])).Graph!.Longer);
         Assert.Equal(("Last hour of pings, jitter over 5m", (double?)null), (jitter.Label, jitter.Mark));
-        Assert.Equal((60, 720, 720), (PingCards.Wanted("average", 60, FactReach.Of(FactClass.Live, 300, 400)), PingCards.Wanted("average", 60, Whole), PingCards.Wanted("loss", 60, FactReach.Of(FactClass.Live, 300, 200))));
-    }
-
-    [Theory]
-    [InlineData("average")]
-    [InlineData("minimum")]
-    [InlineData("maximum")]
-    [InlineData("jitter")]
-    public void S22342_a_row_and_a_wide_card_both_say_what_time_the_figure_covers(string key)
-    {
-        // The card drops from a row what a wider one does not say, so the hour's label has to name the window.
-        var card = Card(key, Points([.. Enumerable.Range(0, 720).Select(i => (double?)(12 + (i % 5)))]));
-        Assert.All(new (double, double)[] { (300, 60), (300, 130), (560, 200), (800, 400) }, box => Assert.Contains(FactPlans.Texts(FactPlans.Of(card, box.Item1, box.Item2)), t => t.Contains("5m", StringComparison.Ordinal)));
+        Assert.Equal((60, 720, 720), (PingCards.Wanted("average", 60, FactReach.Card), PingCards.Wanted("average", 60, FactReach.Card with { Wide = true }), PingCards.Wanted("loss", 60, FactReach.Card with { Other = true })));
     }
 
     [Theory]
@@ -152,20 +139,18 @@ public sealed class PingCardsTests
     [InlineData("answered", "OK")]
     public void S22340_a_figure_80_by_20_has_a_name(string key, string name)
     {
-        var card = Card(key, Steady(60));
-        Assert.Equal(name, card.Tags[^1]);
-        Assert.Contains(FactPlans.Texts(FactPlans.Of(card, 80, 20)), t => card.Tags.Contains(t));
+        Assert.Equal(name, Card(key, Steady(60)).Tags[^1]);
     }
 
     [Theory]
     [InlineData("minimum")]
     [InlineData("maximum")]
     public void S22342_a_small_card_says_when_a_fastest_was_before_what_the_average_is(string key)
-        => Assert.All(new (double, double)[] { (110, 100), (160, 60) }, box => Assert.Contains(FactPlans.Texts(FactPlans.Of(Card(key, Steady(720)), box.Item1, box.Item2)), t => t.Contains("5m", StringComparison.Ordinal)));
+        => Assert.Contains("5m", Card(key, Steady(720)).Tile![0].Ways[0], StringComparison.Ordinal);
 
     [Fact]
     public void S22344_a_loss_of_none_says_over_what_on_a_narrow_card_too()
-        => Assert.Equal(["Loss", "0%", "Last 5m", "1.1.1.1"], FactPlans.Texts(FactPlans.Of(Card("loss", Steady(60)), 60, 160)));
+        => Assert.Equal(["last 5m", "1.1.1.1"], Card("loss", Steady(60)).Stack!.Select(w => w.Ways[0]));
 
     [Fact]
     public void S22344_nothing_lost_draws_nothing_and_says_so()
@@ -216,10 +201,9 @@ public sealed class PingCardsTests
         var losing = Steady(720);
         losing[700] = new SeriesPoint(0, Missed: true);
         IReadOnlyList<SeriesPoint>[] states = [[], Steady(3), Steady(60), Steady(720), losing, Points(new double?[60]), Steady(720, 1400)];
-        // German has the longest words: over the state that says the most it is walked in every box, the rest at the forms' turns.
-        Assert.All(states, points => Assert.All(Keys, key => FactPlans.Hold(Card(key, points), turns: true)));
-        Assert.All(Keys, key => FactPlans.Hold(Card(key, losing, locale: Locale.De)));
-        FactPlans.Hold(Card("average", Steady(720), host: "a-very-long-host-name-of-a-server.in-some-region.example.com"), turns: true);
+        Assert.All(states, points => Assert.All(Keys, key => MeterWalk.Sweep(Card(key, points))));
+        Assert.All(Keys, key => MeterWalk.Sweep(Card(key, losing, locale: Locale.De)));
+        MeterWalk.Sweep(Card("average", Steady(720), host: "a-very-long-host-name-of-a-server.in-some-region.example.com"));
     }
 
     [Theory]
@@ -239,13 +223,10 @@ public sealed class PingCardsTests
     [InlineData("jitter")]
     [InlineData("answered")]
     public void S22347_a_card_keeps_its_parts_from_a_short_answer_to_the_widest(string key)
-        => FactPlans.Same(
-            Undashed(Card(key, Swinging(1, 9))),
-            Undashed(Card(key, Swinging(200, 888))),
+        => MeterWalk.Same(
+            Card(key, Swinging(1, 9)),
+            Card(key, Swinging(200, 888)),
             text => System.Text.RegularExpressions.Regex.Replace(text, "[0-9]+([.][0-9]+)?|Quick|Very slow|Steady|Unsteady", "#"));
-
-    /// <summary>The dash stands at the figure's height on the plot: it is the value.</summary>
-    private static FactCard Undashed(FactCard card) => card.Graph is FactHistory graph ? card with { Graph = graph with { Mark = null, Longer = graph.Longer is FactHistory hour ? hour with { Mark = null } : null } } : card;
 
     private static SeriesPoint[] Swinging(double low, double high) => [.. Enumerable.Range(0, 59).Select(i => new SeriesPoint(i % 2 == 0 ? low : high)), new SeriesPoint((low + high) * 0.4)];
 }

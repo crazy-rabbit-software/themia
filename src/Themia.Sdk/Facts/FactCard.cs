@@ -19,7 +19,7 @@ public enum FactClass
     Constant,
 }
 
-/// <summary>[S-21977] What comes from a feed that only a large enough box asks.</summary>
+/// <summary>[S-21977] What a feed is still to bring: the card keeps its place.</summary>
 [Flags]
 public enum FactAwaits
 {
@@ -56,12 +56,9 @@ public sealed class FactWords
     /// <summary>It keeps its first letter at the start of a line too ("of 931 GB", a unit).</summary>
     public bool AsIs { get; init; }
 
-    /// <summary>[S-21964] It shares its line with no other piece: joined by a comma the two would read as one sentence.</summary>
-    public bool Alone { get; init; }
-
     /// <summary>
     /// [S-21976] The same phrase with the widest values it can have ("until Wednesday evening"), each in as many wordings, the longest first: the
-    /// plan gives the phrase their room and writes the present one. None: the phrase is as wide as it is.
+    /// card gives the phrase their room and writes the present one. None: the phrase is as wide as it is.
     /// </summary>
     public IReadOnlyList<FactWords> Held { get; init; } = [];
 
@@ -79,13 +76,7 @@ public sealed record FactFigure(params IReadOnlyList<FigurePart> Parts)
     /// <summary>Whether it says its limit itself ("of 931 GB"): the card then does not say it again.</summary>
     public bool Limited { get; init; }
 
-    /// <summary>
-    /// [S-21963] On a short figure: the card's own figure in another notation, the days to go for the date they lead to. It gives way to that figure
-    /// from where it fits, whose digits are not weighed against its own. Never on another quantity (a share for an amount).
-    /// </summary>
-    public bool StandIn { get; init; }
-
-    /// <summary>[S-21976] The figure with the widest values it can have ("888 MB/s"): the plan gives it their room and writes the present one. None: it is as wide as it is.</summary>
+    /// <summary>[S-21976] The figure with the widest values it can have ("888 MB/s"): the card gives it their room and writes the present one. None: it is as wide as it is.</summary>
     public IReadOnlyList<FactFigure> Held { get; init; } = [];
 
     public string Text => string.Concat(Parts.Select(p => p.Number + p.Unit));
@@ -118,14 +109,6 @@ public sealed record FactFigure(params IReadOnlyList<FigurePart> Parts)
         return false;
     }
 
-    /// <summary>
-    /// [S-21979] Whether two of a card's wordings give one quantity, whatever its value: "200 MB" and "0.2 of 32 GB", "310" and "Hazardous 310", "78%" and
-    /// "On battery". A share is never an amount, also where they have the same digits ("50%" for "50 of 100 GB").
-    /// </summary>
-    internal static bool Alike(FactFigure one, FactFigure other) => Share(one) == Share(other) || !(Share(one) ? other : one).Text.Any(char.IsDigit);
-
-    private static bool Share(FactFigure figure) => figure.Text.AsSpan().IndexOfAny('%', '\u066A') >= 0;
-
     public static FactFigure Of(string number, string unit = "") => new(new FigurePart(number, unit));
 
     /// <summary>[S-21963] A length of time, a clock time and a part of a whole, each as the app writes it everywhere.</summary>
@@ -134,9 +117,6 @@ public sealed record FactFigure(params IReadOnlyList<FigurePart> Parts)
     public static FactFigure Of(TimeOnly time) => Read(LocaleFormat.Time(Strings.Current, time));
 
     public static FactFigure Percent(double fraction) => Read(Formatting.Percent(Strings.Current, fraction));
-
-    /// <summary>The number alone of a one-part figure; null where it has no unit or more parts.</summary>
-    internal FactFigure? Bare => Parts is [{ Unit.Length: > 0 } only] ? Of(only.Number) with { Held = [.. Held.Select(h => h.Bare).OfType<FactFigure>()] } : null;
 
     /// <summary>
     /// A formatted reading as a figure: every run of digits a number, the rest up to the next its unit ("4:38 PM", "3h 41m", "1,013 hPa").
@@ -217,12 +197,6 @@ public sealed record FactLine(Cards.FactRow Row)
 
     public FactRange? Range { get; init; }
 
-    /// <summary>It stands though the card says the same figure already: another fact that reads alike.</summary>
-    public bool Keeps { get; init; }
-
-    /// <summary>[S-21966] Its name is a name of its own (a program's) and may end in an ellipsis: the first of a ranked list is never the one left out.</summary>
-    public bool Cuts { get; init; }
-
     /// <summary>[S-21976] The widest its value can be ("100%"): its name leaves that room. None: the value is as wide as it is.</summary>
     public string? Held { get; init; }
 
@@ -261,13 +235,10 @@ public sealed record FactCauses(string Title, IReadOnlyList<FactLine> Rows);
 
 /// <summary>
 /// [S-21960] [S-21961] What one of the 82 one-fact kinds gives the one card that draws them all: its class, its names, its figure and
-/// everything it could say, each in the wordings it has. What stands in a box, and in which wording, is <see cref="FactCardPlan"/>'s.
+/// everything it could say, each in the wordings it has. What of it stands on the card, and in which wording, is <see cref="Themia.Sdk.Readings.FactMeter"/>'s.
 /// </summary>
 public sealed record FactCard(FactClass Class, IReadOnlyList<string> Names, IReadOnlyList<FactFigure> Figures)
 {
-    /// <summary>[S-21976] The widest each of <see cref="Names"/> can be, in their order ("Wind, Wednesday"), where a name holds a day. None: a name is as wide as it is.</summary>
-    public IReadOnlyList<string> HeldNames { get; init; } = [];
-
     /// <summary>One or two words for a card under 100 wide, the longest first.</summary>
     public IReadOnlyList<string> Tags { get; init; } = [];
 
@@ -279,14 +250,8 @@ public sealed record FactCard(FactClass Class, IReadOnlyList<string> Names, IRea
 
     public FigureKind Kind { get; init; }
 
-    /// <summary>An address: a narrow card says it on two lines, and never a piece of it where the whole fits.</summary>
-    public bool Address { get; init; }
-
     /// <summary>What stands for a word that fits no small card (a battery's type, a drive's kind).</summary>
     public string? Glyph { get; init; }
-
-    /// <summary>[S-21962] The kind's own glyph, its view's to give: it stands alone where the box is too narrow for the least figure (20 wide at a scale over 1).</summary>
-    public string? Sign { get; init; }
 
     /// <summary>"of 931 GB": the first piece of the context where the figure stands without it.</summary>
     public FactWords? Limit { get; init; }
@@ -296,9 +261,6 @@ public sealed record FactCard(FactClass Class, IReadOnlyList<string> Names, IRea
 
     /// <summary>[S-22958] The one line of the meters' card, where it is neither the level's word nor <see cref="Note"/>; null: it is one of them.</summary>
     public FactWords? Says { get; init; }
-
-    /// <summary>Whether the reason opens the context of a card from 130 high; not where <see cref="ContextTall"/> says it itself.</summary>
-    public bool NoteInContext { get; init; } = true;
 
     public FactLevel? Level { get; init; }
 
@@ -327,7 +289,7 @@ public sealed record FactCard(FactClass Class, IReadOnlyList<string> Names, IRea
     public FactGraph? Graph { get; init; }
 
     /// <summary>
-    /// [S-21977] What the kind asks a feed for only where a box has room, whether it is read or not: the plan keeps its place, so a card does
+    /// [S-21977] What the kind asks a feed for, whether it is read or not: the card keeps its place, so it does
     /// not turn when it comes. A kind whose causes or graph are always there says nothing here.
     /// </summary>
     public FactAwaits Awaits { get; init; }
@@ -335,25 +297,9 @@ public sealed record FactCard(FactClass Class, IReadOnlyList<string> Names, IRea
     /// <summary>[S-21969] Its reading comes over the network and can get old: the first line keeps the place of the mark that says so, on a new one too.</summary>
     public bool Ages { get; init; }
 
-    /// <summary>
-    /// [S-21976] The kind's fullest card, with the longest figure it can have and every part it ever shows, never drawn: the form, the figure's
-    /// size and side and the places of a graph and of causes are its, whatever this one's value or state. None: the card is its own measure.
-    /// </summary>
-    public FactCard? Held { get; init; }
-
     /// <summary>[S-21978] The plate it lies on where the card has no ground of its own: a figure that warns never stands on a bare wallpaper. Null: none.</summary>
     public ColourRole? Plate => Off is not null ? null
         : Level?.Colour switch { ColourRole.Critical => ColourRole.CriticalGround, ColourRole.Caution => ColourRole.CautionGround, _ => null };
-
-    internal bool HasGraph => Graph is not null || (Awaits & (FactAwaits.Graph | FactAwaits.OtherGraph)) != 0;
-
-    internal bool HasCauses => Causes is not null || Awaits.HasFlag(FactAwaits.Causes);
-
-    /// <summary>[S-21970] The name under the gauge's arc, the longest first ("C: free"); none: <see cref="Names"/>.</summary>
-    public IReadOnlyList<string> GaugeNames { get; init; } = [];
-
-    /// <summary>[S-21970] Where the levels begin on the gauge, 0..1.</summary>
-    public IReadOnlyList<double> Marks { get; init; } = [];
 
     /// <summary>[S-21969] Why there is no reading; not null: there is none, the figure is "--".</summary>
     public IReadOnlyList<FactWords>? Off { get; init; }

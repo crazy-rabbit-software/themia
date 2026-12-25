@@ -46,11 +46,6 @@ public sealed class SunMetricTests
     }
 
     [Fact]
-    public void S22445_a_time_never_stands_without_a_name_from_40_by_40()
-        => Assert.All(Enum.GetValues<SunTimeKind>(), kind => Assert.All(new[] { (40.0, 40.0), (50, 40), (60, 60), (100, 30) }, box
-            => Assert.True(FactPlans.Of(SunTimeRules.Card(kind, Noon, 47.37, 8.54, Zone), box.Item1, box.Item2).Shows(FactSpot.Name), $"{kind} {box}")));
-
-    [Fact]
     public void S22445_the_short_name_says_that_it_is_the_sun_before_the_bare_word()
     {
         Assert.Equal(["Sunrise", "Sun ↑", "Rise"], SunTimeRules.Card(SunTimeKind.Sunrise, Noon, 47.37, 8.54, Zone).Tags);

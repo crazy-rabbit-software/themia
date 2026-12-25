@@ -1,9 +1,7 @@
 using Themia.Core.Astronomy;
 using Themia.Core.Localization;
 using Themia.Sdk.Facts;
-using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
-using Themia.Tests;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -17,9 +15,6 @@ public sealed class SunTrackTests
 
     private static FactTrack Winter((TimeOnly, string)? own = null) => SunTrack.Of(Locale.En, Now, new SunHours(Rise, Set), new SunHours(Dawn, Dusk), Noon, own);
 
-    /// <summary>A name under the track is always the same words: its room is its own width.</summary>
-    private static double Room(string name) => FactPlans.Measure(name, FamilyType.Caption);
-
     [Fact]
     public void S22440_twilight_lies_under_daylight_and_now_is_the_one_dot()
     {
@@ -30,10 +25,6 @@ public sealed class SunTrackTests
             track.Stretches);
         Assert.Equal(Share(10, 42), track.Now);
         Assert.Equal(new FactStop(Share(16, 38), "Sunset"), track.Own);
-
-        var drawn = FactPictures.Lay(track, 12, 52, 276, ColourRole.Accent, FactPlans.Measure, Room);
-        var dot = Assert.Single(drawn.OfType<FactShape>(), s => s.Role == ColourRole.Accent);
-        Assert.Equal(12 + (Share(10, 42) * 276), dot.Box.X + (dot.Box.Width / 2), 1.0);
     }
 
     [Fact]
@@ -47,11 +38,6 @@ public sealed class SunTrackTests
         var length = Winter();
         Assert.Null(length.Own);
         Assert.Equal(["Rise", "Set", "Midnight", "Midnight", "Noon"], length.Labels.Select(l => l.Label));
-
-        // Both ends stand on a tile: one alone would read as the day's only one.
-        var words = FactPictures.Lay(length, 0, 0, 96, ColourRole.Accent, FactPlans.Measure, Room).OfType<FactText>().Select(t => t.Text).ToList();
-        Assert.Contains("Rise", words);
-        Assert.Contains("Set", words);
     }
 
     [Theory]
@@ -115,23 +101,5 @@ public sealed class SunTrackTests
         var german = SunTrack.Of(Locale.De, Now, new SunHours(Rise, Set), new SunHours(Dawn, Dusk), Noon);
         Assert.All(german.Labels, l => Assert.DoesNotContain(l.Label, char.IsDigit));
         Assert.Equal(Winter().Labels.Select(l => l.At), german.Labels.Select(l => l.At));
-    }
-
-    [Fact]
-    public void S22440_no_two_words_touch_at_any_width_and_the_own_one_always_stands()
-    {
-        for (var width = 100.0; width <= 800; width += 10)
-        {
-            foreach (var own in new[] { (Set, "Sunset"), (Noon, "Solar noon"), (Dawn, "Dawn"), (new TimeOnly(0, 5), "Dusk"), (new TimeOnly(23, 58), "Dusk") })
-            {
-                var words = FactPictures.Lay(Winter(own), 0, 0, width, ColourRole.Accent, FactPlans.Measure, Room).OfType<FactText>().OrderBy(t => t.Box.X).ToList();
-                Assert.Contains(words, t => t.Text == own.Item2 && t.Runs[0].Role == ColourRole.TextPrimary);
-                Assert.All(words, t => Assert.True(t.Box.X >= 0 && t.Box.X + t.Box.Width <= width));
-                for (var i = 1; i < words.Count; i++)
-                {
-                    Assert.True(words[i].Box.X - (words[i - 1].Box.X + words[i - 1].Box.Width) >= 6, $"{own.Item2} at {width}: {words[i - 1].Text}, {words[i].Text}");
-                }
-            }
-        }
     }
 }

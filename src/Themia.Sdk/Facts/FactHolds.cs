@@ -54,7 +54,7 @@ public static class FactHolds
     }
 
     private static FactWords Hold(FactWords words, IReadOnlyList<FactWords> widest)
-        => new(words.Ways) { AsIs = words.AsIs, Alone = words.Alone, Held = [.. words.Held, .. widest.Where(w => w.Ways.Count == words.Ways.Count)] };
+        => new(words.Ways) { AsIs = words.AsIs, Held = [.. words.Held, .. widest.Where(w => w.Ways.Count == words.Ways.Count)] };
 
     private static FactLine Hold(FactLine line, IReadOnlyList<FactLine> widest)
         => line with { Held = widest.Where(w => w.Row.Name == line.Row.Name).Select(w => w.Held ?? w.Row.Values[0].Text).Append(line.Held).OfType<string>().MaxBy(t => t.Length) };

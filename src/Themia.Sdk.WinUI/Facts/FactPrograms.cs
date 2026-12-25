@@ -55,7 +55,7 @@ public sealed class FactPrograms(ProcessSort by)
         ArgumentNullException.ThrowIfNull(say);
         return programs.Count == 0 ? null : new FactCauses(
             title,
-            [.. programs.Select(p => FactLine.Of(p.Name, say(p.Sample), p.Short is { } brief ? [brief] : []) with { Lead = new FactAppLead(p.File), Keeps = true, Cuts = true })]);
+            [.. programs.Select(p => FactLine.Of(p.Name, say(p.Sample), p.Short is { } brief ? [brief] : []) with { Lead = new FactAppLead(p.File) })]);
     }
 
     /// <summary>Read the list where <paramref name="wanted"/>, else let go; <paramref name="changed"/>: it came in, or the programs' names did.</summary>

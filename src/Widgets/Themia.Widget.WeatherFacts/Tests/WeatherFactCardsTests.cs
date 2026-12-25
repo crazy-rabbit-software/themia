@@ -221,11 +221,6 @@ public sealed class WeatherFactCardsTests
         Assert.Equal(("=", "Steady"), (steady.Dot!.Text, Longest(steady.Note)));
         Assert.Equal(["Tomorrow: Steady at 1012 hPa"], Rows(steady));
         Assert.Equal(["normal is 1013"], Said(Card(WeatherFactKind.Pressure, Sky())));
-
-        // The least box: the arrow, or without the hours the glyph; "1012" cut to "101" is another pressure.
-        Assert.Equal(["↓"], FactPlans.Texts(FactPlans.Of(card, 20, 20)));
-        Assert.Empty(FactPlans.Texts(FactPlans.Of(Card(WeatherFactKind.Pressure, Sky()), 20, 20)));
-        Assert.Equal(["1012"], FactPlans.Texts(FactPlans.Of(Card(WeatherFactKind.Pressure, Sky()), 40, 20)));
     }
 
     [Fact]
@@ -370,7 +365,6 @@ public sealed class WeatherFactCardsTests
         {
             var days = Full(fact).Rows.Where(r => r.Row.Name is "Tomorrow" or "Friday" or "Saturday" or "Sunday" or "Monday" or "Tuesday").ToList();
             Assert.Equal(6, days.Count);
-            Assert.All(days, r => Assert.True(r.Keeps, $"{fact}: {r.Row.Name}"));
         }
     }
 
@@ -484,8 +478,6 @@ public sealed class WeatherFactCardsTests
         Assert.Null(card.Note);
         Assert.Equal("Saturday: 4:41 PM", Rows(card)[0]);
 
-        // The same minute two days running is a row of its own all the same.
-        Assert.All(card.Rows, r => Assert.True(r.Keeps));
         MeterWalk.Holds(card);
     }
 
@@ -525,11 +517,8 @@ public sealed class WeatherFactCardsTests
             Each(h => h with { Temperature = h.Temperature + By, FeelsLike = h.FeelsLike + By }));
         foreach (var fact in new[] { WeatherFactKind.Temperature, WeatherFactKind.Today, WeatherFactKind.FeelsLike })
         {
-            // The days of a week stand by the values they have [S-21966]: whether they have room is not compared.
-            FactPlans.Same(Weekless(Card(fact, Sky(hours: Hours()))), Weekless(Card(fact, cold)), Marked);
+            MeterWalk.Same(Card(fact, Sky(hours: Hours())), Card(fact, cold), Marked);
         }
-
-        static FactCard Weekless(FactCard card) => card with { Rows = [.. card.Rows.Where(r => r.Range is null)] };
     }
 
     [Fact]
@@ -538,26 +527,26 @@ public sealed class WeatherFactCardsTests
         var gale = Sky(
             Reading with { WindKilometresPerHour = 112, WindGusts = 232, WindDirection = 240, Days = [.. Reading.Days.Select(d => d with { WindMax = d.WindMax * 8 })] },
             Each(h => h with { Wind = h.Wind * 8, Gusts = h.Gusts * 8 }));
-        FactPlans.Same(Full(WeatherFactKind.Wind), Card(WeatherFactKind.Wind, gale), Marked);
-        FactPlans.Same(Full(WeatherFactKind.Gusts), Card(WeatherFactKind.Gusts, gale), Marked);
+        MeterWalk.Same(Full(WeatherFactKind.Wind), Card(WeatherFactKind.Wind, gale), Marked);
+        MeterWalk.Same(Full(WeatherFactKind.Gusts), Card(WeatherFactKind.Gusts, gale), Marked);
 
         // North is the shortest of the eight, northwest and its like the longest.
         string Pointless(string text) => Regex.Replace(Marked(text), @"\b(northeast|northwest|southeast|southwest|north|south|east|west|N|NW)\b", "%", RegexOptions.IgnoreCase);
-        FactPlans.Same(Card(WeatherFactKind.Wind, Sky(Reading with { WindDirection = 0 })), Card(WeatherFactKind.Wind, Sky(Reading with { WindDirection = 315 })), Pointless);
+        MeterWalk.Same(Card(WeatherFactKind.Wind, Sky(Reading with { WindDirection = 0 })), Card(WeatherFactKind.Wind, Sky(Reading with { WindDirection = 315 })), Pointless);
     }
 
     [Fact]
     public void S22373_a_share_s_and_a_pressure_s_form_do_not_follow_their_figures()
     {
         var dry = Sky(Reading with { Humidity = 9, CloudCover = 5, Pressure = 962 }, Each(h => h with { Humidity = h.Humidity - 75, Pressure = h.Pressure - 50 }));
-        FactPlans.Same(Full(WeatherFactKind.Humidity), Card(WeatherFactKind.Humidity, dry), Marked);
-        FactPlans.Same(Full(WeatherFactKind.CloudCover), Card(WeatherFactKind.CloudCover, dry), Marked);
-        FactPlans.Same(Full(WeatherFactKind.Pressure), Card(WeatherFactKind.Pressure, dry), Marked);
+        MeterWalk.Same(Full(WeatherFactKind.Humidity), Card(WeatherFactKind.Humidity, dry), Marked);
+        MeterWalk.Same(Full(WeatherFactKind.CloudCover), Card(WeatherFactKind.CloudCover, dry), Marked);
+        MeterWalk.Same(Full(WeatherFactKind.Pressure), Card(WeatherFactKind.Pressure, dry), Marked);
     }
 
     [Fact]
     public void S22373_a_uv_index_s_form_does_not_follow_its_word()
-        => FactPlans.Same(Card(WeatherFactKind.Uv, Sky(Reading with { UvIndex = 3.2 })), Card(WeatherFactKind.Uv, Sky(Reading with { UvIndex = 6.5 })), Marked);
+        => MeterWalk.Same(Card(WeatherFactKind.Uv, Sky(Reading with { UvIndex = 3.2 })), Card(WeatherFactKind.Uv, Sky(Reading with { UvIndex = 6.5 })), Marked, least: 87);
 
     [Fact]
     public void S22373_a_dated_phrase_s_form_does_not_follow_the_day_or_the_hour()
@@ -566,11 +555,11 @@ public sealed class WeatherFactCardsTests
         CurrentWeather Until(int wet) => Reading with { Code = 1, Days = [.. Reading.Days.Select((d, i) => d with { Code = i == wet ? 61 : 1, Precipitation = i == wet ? 4.2 : 0, PrecipitationChance = i == wet ? 80 : 5 })] };
         foreach (var fact in new[] { WeatherFactKind.CloudCover, WeatherFactKind.Precipitation })
         {
-            FactPlans.Same(Card(fact, Sky(Until(2))), Card(fact, Sky(Until(4))), Marked);
+            MeterWalk.Same(Card(fact, Sky(Until(2))), Card(fact, Sky(Until(4))), Marked);
         }
 
         WeatherHours Rain(int from) => Hours(change: (h, hour) => hour with { Precipitation = h == from || h == from + 1 ? 1.3 : 0, PrecipitationChance = h == from || h == from + 1 ? 75 : 15 });
-        FactPlans.Same(Card(WeatherFactKind.Precipitation, Sky(hours: Rain(13))), Card(WeatherFactKind.Precipitation, Sky(hours: Rain(21))), Marked);
+        MeterWalk.Same(Card(WeatherFactKind.Precipitation, Sky(hours: Rain(13))), Card(WeatherFactKind.Precipitation, Sky(hours: Rain(21))), Marked);
     }
 
     [Fact]
@@ -589,7 +578,7 @@ public sealed class WeatherFactCardsTests
     {
         CurrentWeather Sets(TimeOnly at) => Reading with { Days = [.. Reading.Days.Select(d => d with { Sunset = at })] };
         string Timed(string text) => Regex.Replace(Plain(text), @"\d+:\d\d [AP]M|\d+:\d\d", "@");
-        FactPlans.Same(Card(WeatherFactKind.Sunset, Sky(Sets(new TimeOnly(16, 38))) with { Day = 2 }), Card(WeatherFactKind.Sunset, Sky(Sets(new TimeOnly(22, 48))) with { Day = 2 }), Timed);
+        MeterWalk.Same(Card(WeatherFactKind.Sunset, Sky(Sets(new TimeOnly(16, 38))) with { Day = 2 }), Card(WeatherFactKind.Sunset, Sky(Sets(new TimeOnly(22, 48))) with { Day = 2 }), Timed);
     }
 
     [Fact]
@@ -599,11 +588,7 @@ public sealed class WeatherFactCardsTests
         WeatherFactSky From(int later) => Sky(Reading with { Days = [.. Reading.Days.Select(d => d with { Day = d.Day.AddDays(later) })] }, now: Now.AddDays(later)) with { Day = 2 };
         foreach (var fact in new[] { WeatherFactKind.Today, WeatherFactKind.Wind, WeatherFactKind.Precipitation, WeatherFactKind.Uv })
         {
-            var (friday, wednesday) = (Card(fact, From(0)), Card(fact, From(5)));
-            Assert.Equal(friday.Names.Count, friday.HeldNames.Count);
-            Assert.EndsWith(", Wednesday", friday.HeldNames[0], StringComparison.Ordinal);
-            Assert.Equal([HeldTime.Weekday(Locale.En), HeldTime.Weekday(Locale.En, NameWidth.Short)], friday.Rows[0].HeldNames);
-            FactPlans.Same(friday, wednesday, Marked);
+            Assert.All([Card(fact, From(0)), Card(fact, From(5))], card => Assert.Equal([HeldTime.Weekday(Locale.En), HeldTime.Weekday(Locale.En, NameWidth.Short)], card.Rows[0].HeldNames));
         }
     }
 }

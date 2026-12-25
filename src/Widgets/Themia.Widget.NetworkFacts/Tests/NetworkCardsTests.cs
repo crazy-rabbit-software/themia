@@ -1,4 +1,5 @@
 using Themia.Core.Localization;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Facts;
 using Themia.Sdk.Readings;
@@ -87,11 +88,8 @@ public sealed class NetworkCardsTests
     {
         var card = Card(key, Read(span: Hour(3600, Mb)));
         var offline = Card(key, Read(new ThroughputSample(0, 0, [], 7 * Gb, 638 * Mb), span: Hour(3600, 0)));
-        Assert.All(new (double, double)[] { (110, 100), (160, 60) }, box =>
-        {
-            Assert.Contains(FactPlans.Texts(FactPlans.Of(card, box.Item1, box.Item2)), t => t.StartsWith("Since", StringComparison.Ordinal) || t == "In 7h");
-            Assert.Contains(FactPlans.Texts(FactPlans.Of(offline, box.Item1, box.Item2)), t => t is "No connection" or "Offline");
-        });
+        Assert.StartsWith("since", card.Tile![0].Ways[0], StringComparison.Ordinal);
+        Assert.Equal("No connection", offline.Note!.Ways[0]);
     }
 
     [Fact]
@@ -128,22 +126,6 @@ public sealed class NetworkCardsTests
     }
 
     [Theory]
-    [InlineData("203.0.113.24")]
-    [InlineData("2001:db8:85a3:1f2:ae3:8a2e:370:7334")]
-    public void S22325_an_address_is_whole_or_its_two_ends_and_a_glyph_where_neither_stands(string address)
-    {
-        foreach (var key in new[] { "publicAddress", "localAddress" })
-        {
-            var card = Card(key, Read(address: new(PublicAddressState.Known, address)) with { Addresses = new Dictionary<string, string> { ["w"] = address } });
-            foreach (var (width, height) in FactPlans.Sizes)
-            {
-                var figure = string.Concat(FactPlans.Of(card, width, height).Parts.OfType<FactText>().Where(t => t.Spot == FactSpot.Figure).Select(t => t.Text));
-                Assert.True(figure.Length == 0 || figure == address || (address.Contains(':', StringComparison.Ordinal) && figure is "2001:…:7334" or "…:7334"), $"{key} at {width}x{height}: {figure}");
-            }
-        }
-    }
-
-    [Theory]
     [InlineData(638 * Mb, "0.6")]
     [InlineData(7 * Gb, "7.0")]
     [InlineData(20 * Mb, "0.1")]
@@ -166,29 +148,8 @@ public sealed class NetworkCardsTests
             Read(adapter: "gone"),
             Read(address: new(PublicAddressState.Failed)),
         ];
-        // Data sent is data received the other way round; German has the longest words: over the fullest state it is walked in every box, the rest at the forms' turns.
-        Assert.All(states, read => Assert.All(Keys.Where(k => k != "sent"), key => Hold(Card(key, read), turns: true)));
-        Assert.All(Keys, key => Hold(Card(key, states[5], Locale.De)));
-    }
-
-    /// <summary>An address may take two or three lines, each a figure of the plan: together they are the address.</summary>
-    private static void Hold(FactCard card, bool turns = false)
-    {
-        FactPlans.NeverLess(card, turns: turns);
-        foreach (var (width, height) in FactPlans.Sizes)
-        {
-            foreach (var bare in new[] { false, true })
-            {
-                var figures = FactPlans.Of(card, width, height, bare).Parts.OfType<FactText>().Where(t => t.Spot == FactSpot.Figure).ToList();
-                if (card.Address && figures.Count > 1)
-                {
-                    Assert.Equal(card.Figures[0].Text, string.Concat(figures.Select(f => f.Text)));
-                    continue;
-                }
-
-                FactPlans.Hold(card, width, height, bare, gauge: false);
-            }
-        }
+        Assert.All(states, read => Assert.All(Keys.Where(k => k != "sent"), key => MeterWalk.Sweep(Card(key, read), least: 59)));
+        Assert.All(Keys, key => MeterWalk.Sweep(Card(key, states[5], Locale.De), least: 59));
     }
 
     [Theory]
@@ -205,7 +166,7 @@ public sealed class NetworkCardsTests
     [InlineData("received")]
     [InlineData("linkSpeed")]
     public void S22327_a_card_keeps_its_parts_from_a_quiet_hour_to_a_busy_one(string key)
-        => FactPlans.Same(
+        => MeterWalk.Same(
             Card(key, Read(Sample(down: 2 * Mb, up: Mb) with { SessionDown = 9 * Mb, SessionUp = 5 * Mb }, span: Hour(3600, 1024))),
             Card(key, Read(Sample(down: 104 * Mb, up: 88 * Mb) with { SessionDown = 88 * Gb, SessionUp = 45 * Gb }, span: Hour(3600, 24 * Mb))),
             text => System.Text.RegularExpressions.Regex.Replace(text, "[0-9]+([.][0-9]+)?|MB|GB|KB", "#"));

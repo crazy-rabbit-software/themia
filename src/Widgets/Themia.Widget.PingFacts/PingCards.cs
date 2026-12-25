@@ -92,7 +92,6 @@ internal static class PingCards
             Tags = Tags(locale, key),
             Dot = key == "jitter" && ms < 9.95 ? FactFigure.Of(LocaleFormat.Number(locale, ms, 1)) with { Held = [FactFigure.Of(LocaleFormat.Integer(locale, (long)Widest))] } : Dot(locale, ms),
             Level = level,
-            NoteInContext = false,
             Context = [lead, Span(locale, window.Count), read.Host],
             ContextTall = [lead, read.Host],
 
@@ -236,7 +235,7 @@ internal static class PingCards
             if (ms is { } read)
             {
                 // Two statistics may read alike: each still stands.
-                rows.Add(FactLine.Of(name.Text(locale), Formatting.Latency(locale, read), shorter) with { Keeps = true, Held = Formatting.Latency(locale, Widest) });
+                rows.Add(FactLine.Of(name.Text(locale), Formatting.Latency(locale, read), shorter) with { Held = Formatting.Latency(locale, Widest) });
             }
         }
 
@@ -271,7 +270,7 @@ internal static class PingCards
 
         if (stats.Jitter is { } jitter && key != "jitter")
         {
-            rows.Add(FactLine.Of(PingFactsStr.Details_Ping_Jitter.Text(locale), Swing(locale, jitter)) with { Keeps = true, Held = Formatting.Latency(locale, Widest) });
+            rows.Add(FactLine.Of(PingFactsStr.Details_Ping_Jitter.Text(locale), Swing(locale, jitter)) with { Held = Formatting.Latency(locale, Widest) });
         }
 
         return rows;

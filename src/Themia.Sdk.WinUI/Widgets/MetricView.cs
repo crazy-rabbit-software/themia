@@ -21,7 +21,7 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-21960] Every single-metric widget's view: the meters' card (<see cref="MeterFrame"/>). A family subclasses it for its data and hands each read to <see cref="Present"/> as a record (<see cref="FactCard"/>);
-/// what of it stands, and where, is the plan's alone. <see cref="Reach"/> says what this box may show at most, so a family asks its feeds for
+/// what of it stands, and where, is that card's alone. <see cref="Reach"/> says what the card may show at most, so a family asks its feeds for
 /// that and nothing else ([S-21971]). Without a reading the figure is "--" and why the context; a real failure of an online reading is the
 /// message base (<see cref="PresentFault"/>). The whole card is one item that lights and opens its kind's source ([S-14705]..[S-14707]).
 /// </summary>
@@ -57,10 +57,10 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         Children.Add(_frame);
     }
 
-    /// <summary>[S-21960] The plan keeps its own inset and draws to the card's edges, so nothing is given back.</summary>
+    /// <summary>[S-21960] The card keeps its own inset and draws to the card's edges, so nothing is given back.</summary>
     public ContentInset Inset => ContentInset.None;
 
-    /// <summary>[S-21971] What a card this large may show at most; nothing before its size is known.</summary>
+    /// <summary>[S-21971] What the card may show; nothing before its size is known.</summary>
     protected FactReach Reach { get; private set; }
 
     /// <summary>
@@ -116,7 +116,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         OnDetach();
     }
 
-    /// <summary>[S-21971] The card's box: what it may show changes with it, and the family asks for more or lets go.</summary>
+    /// <summary>[S-21971] The card's box; from the first one on the family asks for what the card may show.</summary>
     public void ApplySize(WidgetArea area)
     {
         if (!area.IsMeasured)
@@ -126,11 +126,10 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
 
         _frame.Size(area);
 
-        // It says one line and its own graph, so it asks its source for nothing else (WR-181).
-        var reach = new FactReach(Context: true, Rows: false, Causes: false, Graph: true, Other: false, Wide: false);
-        if (reach != Reach)
+        // Its reach is the same at every size: only the first one changes what the family asks for.
+        if (Reach != FactReach.Card)
         {
-            Reach = reach;
+            Reach = FactReach.Card;
             if (_attached && _config is { } config)
             {
                 OnApply(config);

@@ -103,7 +103,7 @@ internal static class MemoryCards
         return Card(locale, kind, figures) with
         {
             // Without its unit it is in the whole's, as its neighbours are: "0.31" beside "15".
-            Dot = FactFigure.Of(figures[0].Parts[0].Number) with { StandIn = true },
+            Dot = FactFigure.Of(figures[0].Parts[0].Number),
             Limit = FactBytes.Limit(locale, whole),
             SmallPicture = new FactRail(part / whole),
             Picture = new FactRail(part / whole, said),
@@ -200,7 +200,7 @@ internal static class MemoryCards
     // ---- the neighbours -----------------------------------------------------------------------------------
 
     /// <summary>Each is a fact of its own: it stands though its figure happens to read like the card's.</summary>
-    private static IReadOnlyList<FactLine> Rows(params ReadOnlySpan<FactLine?> rows) => [.. rows.ToArray().OfType<FactLine>().Select(row => row with { Keeps = true })];
+    private static IReadOnlyList<FactLine> Rows(params ReadOnlySpan<FactLine?> rows) => [.. rows.ToArray().OfType<FactLine>()];
 
     private static ulong Free(PerformanceFigures f) => Math.Min(f.PhysicalAvailable, f.PhysicalTotal);
 

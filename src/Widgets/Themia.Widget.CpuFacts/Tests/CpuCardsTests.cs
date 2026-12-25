@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Facts;
 using Themia.Sdk.Readings;
@@ -51,7 +52,7 @@ public sealed class CpuCardsTests
             Read(Figures with { Load = 1, Mhz = 1200, Temperature = new CpuTemperature(104, CpuTemperatureSource.HwInfo), Uptime = new TimeSpan(214, 23, 59, 0), Processes = 1999, Threads = 48_700, Handles = 1_148_320 }),
             Read(Figures with { Load = null, BaseMhz = null, Cores = null, Logical = null, Name = null, Uptime = TimeSpan.FromMinutes(4) }),
         ];
-        Assert.All(states, read => FactPlans.Hold(CpuCards.Of(key, read)));
+        Assert.All(states, read => MeterWalk.Sweep(CpuCards.Of(key, read)));
     }
 
     [Theory]
@@ -59,14 +60,14 @@ public sealed class CpuCardsTests
     [InlineData("speed")]
     [InlineData("processes")]
     public void S21975_a_card_keeps_its_parts_while_the_load_and_the_heat_move(string key)
-        => FactPlans.Same(
+        => MeterWalk.Same(
             CpuCards.Of(key, Read(Figures with { Load = 0.04, Temperature = new CpuTemperature(52, CpuTemperatureSource.CoreTemp) })),
             CpuCards.Of(key, Read(Figures with { Load = 1, Temperature = new CpuTemperature(70, CpuTemperatureSource.CoreTemp) })),
             text => System.Text.RegularExpressions.Regex.Replace(text, "[0-9]+", "#"));
 
     [Fact]
     public void S21975_the_up_time_keeps_its_parts_from_one_restart_to_another()
-        => FactPlans.Same(
+        => MeterWalk.Same(
             CpuCards.Of("uptime", Read(Figures with { Uptime = new TimeSpan(2, 5, 0, 0) })),
             CpuCards.Of("uptime", Read(Figures with { Uptime = new TimeSpan(4, 13, 0, 0) })),
             text => System.Text.RegularExpressions.Regex.Replace(text, "[0-9]+|Mon|Tue|Wed|Thu|Fri|Sat|Sun|AM|PM", "#"));
@@ -76,10 +77,10 @@ public sealed class CpuCardsTests
     public void S21975_the_natural_card_names_its_fact_and_says_its_figure(string key)
     {
         var card = CpuCards.Of(key, Read(Figures));
-        var (width, height) = FactCardPlan.Natural(card.Class);
-        var texts = FactPlans.Texts(FactPlans.Of(card, width, height));
-        Assert.Contains(texts, t => card.Names.Contains(t));
-        Assert.Contains(card.Figures[0].Text, texts);
+        var (width, height) = FactSizes.Natural(card.Class);
+        var facts = FactMeter.Of(card);
+        Assert.Contains(facts.Title, card.Names);
+        Assert.Contains(MeterWalk.Told(facts, width, height), t => t.Contains(facts.Figure.Value, StringComparison.Ordinal));
     }
 
     [Theory]
@@ -140,7 +141,7 @@ public sealed class CpuCardsTests
         {
             var card = CpuCards.Of("uptime", Read(Figures with { Uptime = up }));
             var bare = card.Context[0].Ways[2]["since ".Length..];
-            Assert.All(FactPlans.Sizes, box => Assert.DoesNotContain(bare, FactPlans.Texts(FactPlans.Of(card, box.Width, box.Height))));
+            Assert.DoesNotContain(bare, MeterWalk.Told(FactMeter.Of(card), 300, 60));
         }
 
         FactPicture? Rail(TimeSpan up) => CpuCards.Of("uptime", Read(Figures with { Uptime = up })).Picture;
@@ -167,18 +168,12 @@ public sealed class CpuCardsTests
     public void S21975_a_count_says_what_it_belongs_to_on_a_small_card(string key)
     {
         var card = CpuCards.Of(key, Read(Figures));
-        if (key != "handles")
-        {
-            // Six digits leave no phrase its room beside them.
-            Assert.Contains(FactPlans.Of(card, 160, 60).Parts, p => p.Spot == FactSpot.Context);
-        }
-
-        Assert.Contains(FactPlans.Of(card, 110, 100).Parts, p => p.Spot == FactSpot.Context);
+        Assert.NotEmpty(card.Tile ?? card.Context);
     }
 
     [Fact]
     public void S21975_a_thousandth_process_does_not_turn_the_card()
-        => FactPlans.Same(
+        => MeterWalk.Same(
             CpuCards.Of("processes", Read(Figures with { Processes = 999 })),
             CpuCards.Of("processes", Read(Figures with { Processes = 1000 })),
             text => System.Text.RegularExpressions.Regex.Replace(text, "[0-9,]+", "#"));

@@ -12478,93 +12478,57 @@ the height so that the top and bottom spacing is the same as on other widgets." 
 widgets too." / "add premade groups for the air facts and weather facts." / "split all the other widgets that are alike to
 the weather and air facts into individual metrics too. use the same base component for all of them. you should also have
 the option to show trendlines as well or just the trend with arrows." Every one-reading widget is a **single metric** on
-one base, since 2026-12-23 **one card laid by one plan** ([S-21960]..[S-21974]). Owning files: `Themia.Sdk/Facts/`: `FactCard.cs` (the record a
-kind gives), `FactCardPlan.cs` (the one pure plan), `FactPlan.cs` (its parts, and `FactReach`, what a box may show at most),
-`FactPictures.cs` (the seven pictures), `FactGraph.cs` (the graphs), `FactLevels.cs` (the one table of levels), their words in
+one base, since 2026-12-23 **one record a kind** ([S-21960]..[S-21979]), since 2026-12-25 drawn on the meters' card ([S-22611], [S-22958]). Owning files: `Themia.Sdk/Facts/`: `FactCard.cs` (the record a
+kind gives), `FactSizes.cs` (the natural sizes, and `FactReach`, what a card may ask its feeds for),
+`FactPictures.cs` (the pictures as data), `FactGraph.cs` (the graphs), `FactLevels.cs` (the one table of levels), their words in
 `Localization/Locales/facts/`; `Themia.Sdk/Widgets/Metrics.cs` (the styles, the natural size, the span, the plainest record),
 `Themia.Sdk/Modules/MetricKind.cs` (a kind as data), `Themia.Sdk/Model/Configs/MetricConfig.cs`; `Themia.Sdk.WinUI/Facts/` (`FactRowsView.cs`), `Themia.Sdk.WinUI/Widgets/MetricView.cs` (+ `.Preview.cs`: the one view),
 `Widgets/Details/SystemMetric.cs` (the system families' half over the hub), `Modules/MetricModule.cs`, `Shell/MetricMenuLines.cs`,
 `Themia.Core/Storage/KindMerges.cs` (the one in-place replacement: the graph kinds); the families are their projects: Weather facts, Air
 facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and Moon times (`src/Widgets/Themia.Widget.<Family>`, each a
-`ThemiaWidgetFamily`, [S-6901], with its own `SPEC.md`). Tests: `FactCardPlanTests`, `FactLevelsTests`,
+`ThemiaWidgetFamily`, [S-6901], with its own `SPEC.md`). `Themia.Sdk/Readings/FactMeter.cs` puts a record on the meters' card. Tests: `FactCardTests`, `FactLevelsTests`,
 `MetricRulesTests` (Core), `MetricFitTests` (every kind), each family's, `GraphMergeTests.S14713_`, `ReadyMadeGroupsTests`.
 
-- **[S-21960]** **One card, one plan, three classes.** Every one-fact kind gives a record (`FactCard`) and `FactCardPlan.Of(card, width,
-  height, ...)` alone says what of it stands in a box, in which wording and where. *(Since 2026-12-25 every
-  kind is drawn on the meters' card, [S-22611], [S-22958]; the plan gives no card its parts any more.)* No title bar
-  and no glyph before the name at any size. A kind is **Live** (a reading that moves: natural 300 x 60), **Moment** (fixed for the day: a
-  time, a date, a single pollen: 300 x 30, typed as a live one) or **Constant** (a count, a size, a maker: 300 x 30, its name secondary, its
-  figure Body 400, never a picture, a graph or a colour). Every box from 20 x 20 up is drawn. Lengths that hold text grow with the user's
-  text size (`CardForms.Of`). The inset is 12 left and right, 0 on a transparent card. Tests `FactCardPlanTests.S21960_`,
-  `MetricFitTests.S21960_`.
+- **[S-21960]** **One record, three classes.** Every one-fact kind gives a record (`FactCard`), and `FactMeter.Of` puts it on the meters' card, which alone
+  says what of it stands in a box and where ([S-22611], [S-22958]). *(The one-fact card's own plan, `FactCardPlan`, is gone since 2026-12-25.)* No glyph
+  before the name. A kind is **Live** (a reading that moves: natural 300 x 60), **Moment** (fixed for the day: a time, a date, a single pollen:
+  300 x 30) or **Constant** (a count, a size, a maker: 300 x 30, never a picture, a graph or a colour); the sizes are `FactSizes.Natural`. Tests
+  `FactCardTests.S21960_`, `MetricFitTests.S21960_`.
 - **[S-21961]** **The record.** Names, figures, tags, the context's pieces and a row's name are each given in every wording they have, the
-  longest first; the plan takes the longest that fits **whole** and leaves a thing out when none does: nothing is cut, scaled or said twice.
+  longest first; the card takes the longest that fits **whole**.
   What the card can word itself it takes as a value and words through the app's one formatter: a length of time, a clock time and a share
   (`FactFigure.Of`, `FactFigure.Percent`, `FactLine.Of`, `FactSay.In`/`Since`/`Until`), since when an old reading holds (`FactCard.Stale`),
   an hour on the axis (`FactHours`).
-- **[S-21962]** **Eight forms by box**, tested in this order: under 30 wide, or under 60 by under 40, the figure alone; under 60 wide a tag over
-  it; under 50 high one line (from 260 wide with the context
-  between; where name and figure do not fit side by side and it is 32 high, the tag over the figure; its sides grow from 4 at 100 wide to 12 at 116); 60 to 99 wide tag, figure, meaning (4 in from the
-  sides at 60 wide, 8 from 68, whatever the name); 100 to 259 wide under 88 high two
-  lines, else the stack; from 260 wide the head of 60, and with a graph the larger head from the first height at which it says all the smaller
-  one does. One alignment: under 60 wide everything stands in the middle, from there everything stands left on the inset (a figure whole in
-  Caption that is wider than the text's room in the middle). A name is a whole word or it is not there. Test `FactCardPlanTests.S21962_`.
-  A number wider than its box is never cut: a degree sign with no room goes, then the kind's glyph stands for
-  the number. That glyph is 16 where it keeps 4 to every side, else 12.
-- **[S-21963]** **The figure** is its numbers strong and their units regular and secondary. Its step grows with the box: Caption, Body strong,
-  Title, Big 28 (a number only; a word, a date and an address never over Title), and without a graph up to Hero ([S-21977]). A formatted text is
-  split by `FactFigure.Read`. A larger card never has a smaller figure, fewer of its digits, or a number without the unit a smaller one gave it:
-  whole in Caption goes before one in Body with fewer digits, and a name joins it on one line only where it stays as whole as it stands alone.
-  No narrower card has it on a larger step than the head of 260 wide, nor that than the head of 560. In Caption for a larger one stands only a
-  figure that adds its level's word ("High 230/m³"); an old reading's time never takes that word's place. Tests `FactCardPlanTests.S21963_`.
-  A short figure that is the card's own in another notation, the days to go for the date, says so (`FactFigure.StandIn`): only then may the
-  figure that takes its place have fewer digits.
-  Of a figure in words the longest that fits stands, and only the whole one in a larger type.
-- **[S-21964]** **The context** is a line of pieces joined by commas, each once: a piece the card has said already (its figure, its note,
-  the level's word in "Fair 25") is left out, so is a partner row with the figure's own text (`FactLine.Keeps` for another fact that reads alike). A piece that is a
-  sentence of its own (`FactWords.Alone`) shares its line with no other.
-- **[S-21965]** **Seven pictures**, one slot of 34 under the head and one of 60 wide under the figure: the rail, the scale with its two levels,
-  the steps, the day or week track, the moon's cycle, the ping's ticks and probes (`FactPictures`). A picture answers something the words do
-  not; a kind has one, or none.
-  An end says nothing the figure or the lines above it say. Where a scale has no room for both levels' labels,
-  the one the value is nearer to stands.
+- **[S-21962]** *(Retired 2026-12-25 with the one-fact card's own plan: the forms by box are the meters' card's, [S-22602].)*
+- **[S-21963]** **The figure** is its numbers and their units; a formatted text is split by `FactFigure.Read`, and two figures written alike are one. The card
+  shows the first; an amount of a whole ("419 of 931 GB") stands as its share, or without the whole, which its line says ([S-22611]). Its short
+  form (`FactCard.ShortFigures`) stands where the whole has no room. Tests `FactCardTests.S21963_`.
+- **[S-21964]** **The one line** under the figure is the card's own (`FactCard.Says`), else the level's word, else the note, the limit, or the first
+  piece of the context. A word the figure holds already ("Fair 25") is not said again, nor in the pointer's words. Test `FactCardTests.S21964_`.
+- **[S-21965]** **The pictures are data** (`FactPictures.cs`): the rail, the scale with its two levels, the steps, the day or week track, the moon's cycle, the
+  ping's ticks and probes; a kind has one, or none. The meters' card draws the steps, the track and the cycle ([S-22958]) and a rail as the gauge ([S-21970]).
 - **[S-22400]** **The level segments** (`FactSegments`): one a band of an index (five of the UV, six of the air on either scale, four of a pollen),
-  4 high, 2 apart, all as wide as each other, only the present one lit, in the accent or past a level in its colour; no pollen in the air is grey.
-  One that is not lit has the role of a meter's track (`ColourRole.Track`), as every part not reached has in the family.
+  only the present one lit, none where no pollen is in the air. The meters' card draws them as one place among steps, each in its own colour ([S-22952]).
   Bands, words and which one holds are the table's ([S-21968]), so segment, word and colour never disagree. The weather's UV and the air's share them.
-- **[S-21966]** **The ladder**: the head, then the picture, then the fact's own graph or its partner rows, then its causes; from 560 wide the
-  rows stand in a column of their own that ends at the inset. In this order each has its place, and nothing stands before all ahead of it has:
-  the fact's own graph, three rows, the other graph, the causes, the rest of the rows. Rows are 30 high (`FactRowsView`); where one needs a
-  shorter name all take theirs. The causes always stand under the rows or beside them: what is read later, or comes with a larger card, moves no row.
-  A name that may be cut is cut only where its row is full as it stands.
-- **[S-21967]** **One graph a card**: its history (the meters' plot, `MeterPlot`), or what is expected (`FactCourse`: the weather group's hour
-  graph on a fixed or stepped scale, now on the inset, a limit across it, the highest and the lowest written). A graph of something else than
-  the fact stands from 200 high only, after everything else;
-  on a wide card with nothing beside its rows it has the right half from the top. It begins under what is over it and takes the rest to the foot, so no bare room
-  stands between them; the small picture of a narrow card follows its lines the same way. A card too narrow for its label has what the line is
-  without how long ("CPU load").
+- **[S-21966]** **Partner facts and causes** (`FactLine`, `FactCauses`) are in the record, in the order a reader wants them; the meters' card draws none (WR-181,
+  [S-22611]). *(The ladder that placed them is retired 2026-12-25 with the plan.)*
+- **[S-21967]** **One graph a card, of the fact itself**: its history (`FactHistory`), or what is expected (`FactCourse`, on a fixed or stepped scale). A graph of
+  something else than the fact (`Other`) is never drawn. A service's hours start an hour before now. Tests `FactCardTests.S21967_`.
 - **[S-21968]** **One table of levels** (`FactLevels`): every judging word and colour of the one-fact cards, with where it begins and why, in one
-  file, a long one with a shorter one. A colour is only ever past a level, and its word goes before the limit and
-  before a longer name, so no colour stands alone where a line has room; a word a narrower card says beside the figure stays until the limit fits with it. The worst air is "Hazardous" on both indexes. Tests `FactLevelsTests.S21968_`.
-- **[S-21969]** **States.** Not read yet, not here, offline: "--" and the reason as the only context, no picture, rows or graph. An old reading
-  kept (`FactCard.Stale`): nothing moves and nothing is added but its mark. The figure is secondary text, its unit tertiary, a level's word keeps its
-  colour; the warning mark stands behind the name on the first line, beside the figure where the name fills that, from 60 wide; where neither has
-  room, and under 60, the quieter figure alone says it. A kind whose reading can get old (`FactCard.Ages`) keeps the mark's place on a new reading too.
-  The time it was read is the pointer's words'. A real error with nothing held is the message base ([S-18673]). The pointer's words say everything the card would.
-- **[S-21976]** **A card is laid by its widest value, never by the present one**, so its form, its lines and its wordings stay while the
-  value moves. A family hands its kind's fullest card with it (`FactCard.Held`: the longest figure in each place, every part a state may lack):
-  the form, the figure's step and side, and the places of a graph and of causes are that card's in every state. A figure, a phrase and a row say how wide they can get (`Held`, and `HeldNames`
-  for a name that holds a day), a level's word has the room of every word its reading can get
-  (`FactLevels`); the present text is written in that room. Without it a text is as wide as it is. Tests `FactCardPlanTests.S21976_`.
-  The words at a rail's or a strip's ends are held too, and a held wording that opens a line is measured with its capital.
+  file, a long one with a shorter one. A colour is only ever past a level, and its word goes before the note and the limit. The worst air is "Hazardous" on both indexes. Tests `FactLevelsTests.S21968_`.
+- **[S-21969]** **States.** Not read yet, not here, offline: "--" and the reason as the only line, no picture or graph. An old reading
+  kept (`FactCard.Stale`) stands in tertiary text, in no level's colour, with the meters' card's own sign of an old reading. The time it was read is the pointer's
+  words'. A real error with nothing held is the message base ([S-18673]). The pointer's words say everything the record does. Test `FactCardTests.S21969_`.
+- **[S-21976]** **A card is laid by its widest value, never by the present one**, so it stays while the value moves. A figure, a phrase and a row say how wide
+  they can get (`Held`, and `HeldNames` for a name that holds a day), a level's word has every word its reading can get (`FactLevels`); the meters'
+  card gives the figure and the line that room ([S-22613]). Without it a text is as wide as it is. Tests `FactCardTests.S21976_`, each family's
+  over `MeterWalk.Same`.
 - **[S-21970]** **Two styles**: **Card** and, on a drive's used and free and a battery's health only (a share of a whole that does not change),
-  **Gauge** (natural 160 x 130; the arc in the level's colour, a mark at each level, the figure and the name; under 100 x 90 it is the card).
-  With a limit the arc begins at 150 x 126, where the limit stands under its figure ("419 GB of 931 GB"): it never drops a fact for its picture.
-  Nor a unit: it begins where a figure stands whole in it, so one too wide for the small arc has the large one alone, or none.
+  **Gauge** (natural 160 x 130, `FactSizes.Gauge`): the meters' gauge of the record's rail ([S-22612]).
   Only those three configs have a style (`IMetricStyle`); every other card has none, in its config or on its page. Tests `MetricRulesTests.S21970_`, `MetricFitTests.S21970_`.
-- **[S-21971]** **A card reads what its box shows.** `FactReach.Of(class, width, height)` is the most a box may show; the view hands it to the family
-  when it changes, which holds the feeds of that and lets go of the rest, never faster than before. A place's hours are asked by the card
-  as soon as it says a sentence ("up to 13° at 3 PM"): one cached request a place, never by the background sync.
+- **[S-21971]** **A card asks for what it shows.** `FactReach.Card` is that at every size: the fact's neighbours in words and its own graph, no causes, no other
+  graph, no longer time (WR-181). The view hands it to the family, which holds those feeds alone, never faster than before. A place's hours are asked by the
+  card as soon as it says a sentence ("up to 13° at 3 PM"): one cached request a place, never by the background sync. Test `FactCardTests.S21971_`.
 - **[S-22240]** **A part of a whole in bytes** is said one way everywhere on a card (`FactBytes`): the figure "2.2 of 8 GB", its short form "2.2 GB", its
   limit "of 8 GB", what is left of it and a partner row. Beside its whole the part is in the whole's unit, with one decimal under 10 and two under
   0.95: "0.87 of 931 GB", "0.04 of 1.8 TB", so the whole beside itself is as wide as the pair gets, and its form never follows the digits. Alone,
@@ -12578,27 +12542,15 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
 - **[S-21973]** **The hours are a setting** where the service sends a fact by the hour (`MetricKind.Hours`): the weather's Automatic (24 at every size,
   WR-180), 12, 24 or 48; the air's Automatic (24), 24 or 48. One not offered is the nearest, loudly. A shared setting
   (`SharedSettings.MetricSpan`). Tests `MetricRulesTests.S21973_`, `MetricFitTests.S21973_`.
-- **[S-21974]** **What every record must hold in every box** is one shared check (`tests/Shared/FactPlans.cs`, `FactPlans.Hold`): the scheme's 50 boxes, on
-  a card and on a transparent one: every part inside, no text over another, the same inset left and right, whole DIPs, nothing the reach did
-  not announce. **A box that contains another never says less than it** (`FactPlans.NeverLess`: every ten from 20 to 800 both ways, and one DIP
-  either side of every turn): a form says only what the next larger one says too, and the first piece of a context that has no room ends it.
-  Lines of words begin at the top inset and bare room stays at the foot; a time and a figure stand whole, only a name may end in an ellipsis.
-  The days of a week have one scale and one set of columns, and say their sky and their chance of rain all or none, and stand together
-  by the widest value they have, not by the widest there can be: a forecast comes whole and does not move while it is read.
-  A program's name may be cut with an ellipsis (`FactLine.Cuts`), so the first of a ranked list is never the one left out.
-  A row too wide for the left half of a wide card stands in the right one; a phrase the narrowest head has no room for is on no head under 560.
-  A row too wide for its card, a second line of context and a larger figure keep their place free, so none pushes a row out when it comes.
-  What is compared: the name, the figure's digits, unit and size, every phrase, every row, the causes, the graph, how old a reading is.
-- **[S-21977]** **The figure takes the spare room** (coordinator, 2026-12-24) on a card without a graph, from 88 high and 100 wide: name, figure, its
-  line, picture and rows under each other (from 560 wide the rows may stand beside), the figure on the largest of 96, 68, 40 and 28 on which
-  everything the card can say still stands, its unit two steps under it, regular; at 400 x 400 it is at 68 or 96. Nothing else grows to fill a
-  card; bare room stays at the foot. A record says what it reads only in a large enough box (`FactCard.Awaits`: causes, a graph): its place is
-  kept while it comes. Tests `FactCardPlanTests.S21977_`.
+- **[S-21974]** **What every record must hold in every box** is one shared check (`tests/Shared/MeterWalk.cs`): the record on the meters' card, from 20 to 800
+  both ways, with and without the title bar: every part inside, none on another, whole DIPs (`Holds` at every ten, `Sweep` at the forms' turns for a kind
+  of many states, `Same` for two states of one form). A word or a figure that has no shorter form ("Akkubetrieb", an address) is cut in a card
+  narrower than itself, so its sweep begins where it fits. Tests `MetricFitTests.S21974_`, each family's.
+- **[S-21977]** **What is still to be read has its place** (`FactCard.Awaits`): a graph a kind has asked for and not yet got keeps its place while it comes, so the
+  card does not move. *(The figure that took a large card's spare room is retired 2026-12-25 with the plan: the meters' card types its figure.)*
 - **[S-21978]** **A figure that warns has a ground** on a Transparent one-fact card too (`FactCard.Plate`, `MetricView`): the plate of [S-20969], the
-  level's own ground under the whole card, on which everything stands as on a card. Tests `FactCardPlanTests.S21978_`.
-- **[S-21979]** **One quantity leads a card** (coordinator, 2026-12-24) as it widens: a wording of the figure that says another quantity ("55%" for
-  "512 of 931 GB") is not taken to say a piece more beside it, nor for a larger type. An end of the rail that says the shown figure is left
-  off, its place kept: no figure stands twice. Tests `FactCardPlanTests.S21979_`, and `FactPlans.NeverLess` for every record.
+  level's own ground under the whole card, on which everything stands as on a card. Tests `FactCardTests.S21978_`.
+- **[S-21979]** *(Retired 2026-12-25 with the one-fact card's own plan: the figure a card shows is one, [S-21963].)*
 - **[S-22440]** **The day's track**, the picture of every card about the sun (`SunTrack` in `Themia.Sdk/Facts/SunTrack.cs`, its words in
   `Localization/Locales/facts-sky/`): the day from midnight to midnight, on the clock the card writes, as one line. Sunrise to sunset is the sun's
   yellow, first to last light its fainter step under it; now is the one accent dot, the card's own moment an upright mark in the
@@ -12611,7 +12563,7 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   sun times and the weather's sunrise and sunset; a family gives the kind's names, its clock's zone and its days (the sky's, or the service's
   own times). The figure is the next time it comes, tomorrow's once today's is over, "tomorrow" said in every form that has lines: the time alone would read as today's.
   The reason is "in 5h 56m": whole minutes, rounded down, the last one 1m; the least box says its hours, cut ("21h"), never a day: they
-  stand in for the time (`FactFigure.StandIn`), the same moment in another notation. The daylight's own short length ("8h") does not. The
+  are its short figure, the same moment in another notation. The
   context is what it means: first or last light, how long that is from sunrise or sunset, how high the sun stands at noon. The rows are the
   day's other end, the daylight, then the same moment in two weeks and a month with what differs, in three and six months the time alone; no
   difference is said across a clock change. The picture is [S-22440]'s of the moment's own day. Where the sun does not do it the figure is

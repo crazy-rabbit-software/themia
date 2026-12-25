@@ -33,7 +33,7 @@ public static class SunCards
         return new FactCard(FactClass.Moment, names, [FactHeld.Time(days.Clock(at))])
         {
             Tags = tags ?? names,
-            Dot = FactHeld.Short(until) with { StandIn = true },
+            Dot = FactHeld.Short(until),
             Note = reason,
             Context = [.. when, .. means],
             Line = [.. when, reason],
@@ -231,7 +231,7 @@ public static class SunCards
     private static FactLine Row(string[] names, string value, string? longer, string held)
     {
         FactValue[] values = longer is null ? [FactValue.Figure(value)] : [FactValue.Plain(longer), FactValue.Figure(value)];
-        return new FactLine(new FactRow(names[0], values) { Shorter = names[1..] }) { Keeps = true, Held = held };
+        return new FactLine(new FactRow(names[0], values) { Shorter = names[1..] }) { Held = held };
     }
 
     private static (DateOnly Date, bool Compared, string[] Names)[] Dates(DateOnly from) =>
@@ -288,7 +288,7 @@ public static class SunCards
         }
 
         var said = FactHeld.Of(Say(more, yesterday), Say(Widest, true), Say(-Widest, true), Say(Widest, false), Say(-Widest, false));
-        return (said, new FactLine(new FactRow(FactCard.Capital(said.Ways[^1]), FactValue.Plain(By(more)), FactValue.Figure(Span(more)))) { Keeps = true, Held = Span(Widest) });
+        return (said, new FactLine(new FactRow(FactCard.Capital(said.Ways[^1]), FactValue.Plain(By(more)), FactValue.Figure(Span(more)))) { Held = Span(Widest) });
 
         string By(int minutes) => (yesterday ? Str.FactsSky_Since_Yesterday : Str.FactsSky_Within_TwoWeeks).Format(("span", Span(minutes)));
 

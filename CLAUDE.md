@@ -234,8 +234,8 @@ is one project marked `[assembly: ThemiaWidgetFamily]` that declares each kind w
 config ([S-6901]); the file lists (`folder`, `recentFiles`, `fileQuery`) are one family with one view over a source each
 (`FolderView` over `FileListSource`, what a kind may do in `FileListConfig.Use`, [S-20250]); a kind being tried out has the trait
 `Experimental`, which the gallery and its page say ([S-20280]); a family's kinds share one add-page family (`AddFolderId`, `AddTree`). Every one-reading widget is a
-**single metric**, one card laid by one plan (SPEC METRICS, [S-21960]..[S-21974]; docs/WIDGET-KIT.md 20.11): its kinds
-as data (`MetricKind`), a `MetricModule` each, the read given as a `FactCard` record, `FactCardPlan` saying what of it stands in a box
+**single metric**, one record on the meters' card (SPEC METRICS, [S-21960]..[S-21979]; docs/WIDGET-KIT.md 20.11): its kinds
+as data (`MetricKind`), a `MetricModule` each, the read given as a `FactCard` record, `FactMeter` putting it on the meters' card
 and the one view `MetricView` drawing it; no style but Card, and Gauge on a drive's used and free and a battery's health alone
 (`IMetricStyle`); every judging word and its colour from the one table `FactLevels`; one item that lights and opens its
 kind's source (`MetricKind.Opens`, [S-14706]); a system family's facts

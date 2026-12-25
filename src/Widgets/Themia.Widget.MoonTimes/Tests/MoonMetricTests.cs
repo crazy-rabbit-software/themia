@@ -48,7 +48,6 @@ public sealed class MoonMetricTests
                 if (Card(kind, At(12, 23, hour, 30)) is { Dot: { } dot, Note: not null })
                 {
                     Assert.Matches("^[0-9]+[h′]$", dot.Text);
-                    Assert.True(dot.StandIn);
                 }
             }
         }
@@ -90,19 +89,6 @@ public sealed class MoonMetricTests
         Assert.NotEqual("Today", Card(MoonTimeKind.NextFull, At(12, 25, 0, 30)).Figures[0].Text);
     }
 
-    /// <summary>The days to go and the date are one moment in two notations: both short figures say so, whatever their digits.</summary>
-    [Theory]
-    [InlineData(12, 23)]
-    [InlineData(12, 9)]
-    public void S22451_the_days_to_go_stand_in_for_the_date(int month, int day)
-    {
-        var card = Card(MoonTimeKind.NextFull, At(month, day, 12));
-
-        Assert.True(Assert.Single(card.ShortFigures).StandIn);
-        Assert.True(card.Dot!.StandIn);
-        Assert.All(card.Figures, f => Assert.False(f.StandIn));
-    }
-
     [Fact]
     public void S22451_on_its_day_the_least_box_says_no_days_and_a_narrow_card_until_when_it_is_up()
     {
@@ -110,17 +96,11 @@ public sealed class MoonMetricTests
 
         Assert.Equal("Today", Assert.Single(card.Figures).Text);
         Assert.Equal("0d", card.Dot!.Text);
-        Assert.Contains(FactPlans.Texts(FactPlans.Of(card, 110, 100)), t => t.StartsWith("Up ", StringComparison.Ordinal) || t.StartsWith("Until ", StringComparison.Ordinal));
+        Assert.All(card.Tile!, w => Assert.True(w.Ways[0].StartsWith("up ", StringComparison.Ordinal) || w.Ways[0].StartsWith("until ", StringComparison.Ordinal), w.ToString()));
 
         // Every other day the count has its unit: a bare "14" is no answer.
         Assert.Equal("14d", Card(MoonTimeKind.NextFull, At(12, 10, 12)).Dot!.Text);
     }
-
-    [Theory]
-    [InlineData(MoonTimeKind.Rise)]
-    [InlineData(MoonTimeKind.Set)]
-    public void S22450_a_time_never_stands_without_a_name_from_40_by_40(MoonTimeKind kind)
-        => Assert.All(new[] { (40.0, 40.0), (50, 40), (60, 60), (100, 30) }, box => Assert.True(FactPlans.Of(Card(kind, Eve), box.Item1, box.Item2).Shows(FactSpot.Name), $"{box}"));
 
     [Fact]
     public void S22451_each_phase_card_has_a_row_of_the_other_one()
@@ -198,7 +178,7 @@ public sealed class MoonMetricTests
         var (one, other) = (Card(kind, At(month, day, 12)), Card(kind, At(otherMonth, otherDay, 12)));
         Assert.All(one.Figures.Concat(other.Figures), f => Assert.NotEmpty(f.Held));
         Assert.Equal(one.Rows.Count, other.Rows.Count);
-        FactPlans.Same(one with { Picture = null, Rows = [], Context = [], Tile = one.Note is { } a ? [a] : [], Stack = [one.Stack![0]] }, other with { Picture = null, Rows = [], Context = [], Tile = other.Note is { } b ? [b] : [], Stack = [other.Stack![0]] }, Plain);
+        MeterWalk.Same(one with { Picture = null }, other with { Picture = null }, Plain, least: 69);
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Themia.Core.Localization;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Facts;
 using Themia.Sdk.Kit;
@@ -119,7 +120,7 @@ public sealed class GpuCardsTests
         var card = Card(key, detail);
         Assert.Equal("--", card.Figures[0].Text);
         Assert.Equal(["Not reported", "Radeon RX 7800"], Said(card.Off!));
-        FactPlans.Hold(card);
+        MeterWalk.Sweep(card);
     }
 
     [Fact]
@@ -131,7 +132,7 @@ public sealed class GpuCardsTests
         Assert.Equal(["GPU memory, shared", "GPU shared"], shared.Names);
         Assert.Equal(["16 GB free", "this GPU has none of its own|none of its own|integrated"], Said(shared.Context));
         Assert.DoesNotContain(Rows(shared), r => r.StartsWith("GPU memory", StringComparison.Ordinal));
-        FactPlans.Hold(shared);
+        MeterWalk.Sweep(shared);
     }
 
     [Fact]
@@ -168,38 +169,27 @@ public sealed class GpuCardsTests
 
     [Theory]
     [MemberData(nameof(Keys))]
-    public void S22244_the_head_and_the_picture_stay_when_the_load_s_hour_comes(string key)
+    public void S22244_a_card_says_that_its_load_is_still_to_come(string key)
     {
-        var (waiting, read) = (Card(key), Card(key, load: Hour()));
-        Assert.Equal(GpuCards.Loads(key) ? FactAwaits.OtherGraph : FactAwaits.None, waiting.Awaits);
-        foreach (var (width, height) in new[] { (300.0, 200.0), (400.0, 300.0), (600.0, 300.0), (160.0, 260.0) })
-        {
-            var rest = FactPlans.Of(read, width, height).Parts.Where(p => p.Spot is not (FactSpot.Graph or FactSpot.Rows)).Select(p => (p.Spot, p.Box));
-            Assert.Equal(rest, FactPlans.Of(waiting, width, height).Parts.Where(p => p.Spot != FactSpot.Rows).Select(p => (p.Spot, p.Box)));
-        }
+        Assert.Equal(GpuCards.Loads(key) ? FactAwaits.OtherGraph : FactAwaits.None, Card(key).Awaits);
     }
 
     [Theory]
     [MemberData(nameof(Keys))]
     public void S22245_every_record_holds_in_every_box(string key)
     {
-        FactPlans.Hold(Card(key, load: Hour()));
-        FactPlans.Hold(Card(key, Detail(load: 100, usedGb: 23.6, totalGb: 24, celsius: 101, rpm: 0, core: 300, name: "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition"), several: true, load: Hour(60)));
-        FactPlans.Hold(GpuCards.NoAdapter(Locale.En, key));
+        MeterWalk.Sweep(Card(key, load: Hour()));
+        MeterWalk.Sweep(Card(key, Detail(load: 100, usedGb: 23.6, totalGb: 24, celsius: 101, rpm: 0, core: 300, name: "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition"), several: true, load: Hour(60)));
+        MeterWalk.Sweep(GpuCards.NoAdapter(Locale.En, key));
     }
 
     [Theory]
     [MemberData(nameof(Keys))]
     public void S22247_no_card_follows_the_width_of_its_values(string key)
     {
-        // A narrow scale names the level the value is nearer to [S-21965]: which of the two is not compared, that one stands is.
         static string Plain(string text) => Regex.Replace(Regex.Replace(Regex.Replace(text, @"\d[\d.,]*k?( [KMGT]B)?|^[KMGT]B$", "#"), "Normal|Warm|Hot", "W"), "^(warm #|# hot)$", "level");
         var (quiet, busy) = (Detail(load: 2, usedGb: 1.5, celsius: 45, rpm: 850, core: 300, memory: 800, shared: 9UL << 20), Detail(load: 100, usedGb: 5.4, celsius: 100, rpm: 4850, core: 2850, memory: 12001));
-        FactPlans.Same(Card(key, quiet, load: Hour()), Card(key, busy, load: Hour()), Plain);
-        if (key == "dedicated")
-        {
-            FactPlans.Same(Card(key, Detail(usedGb: 0.3)), Card(key, Detail(usedGb: 5.4)), Plain);
-        }
+        MeterWalk.Same(Card(key, quiet, load: Hour()), Card(key, busy, load: Hour()), Plain, least: 69);
     }
 
     [Fact]

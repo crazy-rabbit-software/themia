@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Storage;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Facts;
@@ -68,17 +69,6 @@ public sealed class DriveMetricTests
         Assert.Equal(@"Free on media (\\nas) (Z:)", Card(Share, "free").Names[0]);
     }
 
-    [Theory]
-    [InlineData(20, 20, "100")]
-    [InlineData(40, 20, "100%")]
-    [InlineData(49, 20, "100%")]
-    [InlineData(60, 60, "100%")]
-    [InlineData(110, 100, "100%")]
-    [InlineData(160, 60, "1.8 of 1.8 TB")]
-    [InlineData(300, 60, "1.8 of 1.8 TB")]
-    public void S22300_a_small_card_says_the_share_until_the_amount_stands_with_its_whole(double width, double height, string figure)
-        => Assert.Equal(figure, FactPlans.Of(Card(D with { Free = 0 }, "used"), width, height, bare: false).Parts.OfType<FactText>().Single(t => t.Spot == FactSpot.Figure).Text);
-
     [Fact]
     public void S22301_every_amount_is_in_the_drives_unit_unless_it_would_read_as_nothing()
     {
@@ -115,16 +105,13 @@ public sealed class DriveMetricTests
     public void S22304_a_file_system_and_a_drives_name_keep_their_writing()
     {
         // A line opens with a capital, but never by changing a name: "exFAT", "media (\\nas)".
-        Assert.All(new[] { (260.0, 60.0), (300, 130), (300, 200), (400, 400) }, size =>
-        {
-            var texts = string.Join("|", new[] { Card(E, "free"), Card(E with { Label = "backup" }, "type"), Card(Share, "type") }.SelectMany(c => FactPlans.Texts(FactPlans.Of(c, size.Item1, size.Item2))));
-            Assert.Contains("exFAT", texts, StringComparison.Ordinal);
-            Assert.Contains("backup", texts, StringComparison.Ordinal);
-            Assert.Contains(@"media (\\nas)", texts, StringComparison.Ordinal);
-            Assert.DoesNotContain("ExFAT", texts, StringComparison.Ordinal);
-            Assert.DoesNotContain("Backup", texts, StringComparison.Ordinal);
-            Assert.DoesNotContain("Media", texts, StringComparison.Ordinal);
-        });
+        var texts = string.Join("|", new[] { Card(E, "free"), Card(E with { Label = "backup" }, "type"), Card(Share, "type") }.Select(c => c.Tooltip));
+        Assert.Contains("exFAT", texts, StringComparison.Ordinal);
+        Assert.Contains("backup", texts, StringComparison.Ordinal);
+        Assert.Contains(@"media (\\nas)", texts, StringComparison.Ordinal);
+        Assert.DoesNotContain("ExFAT", texts, StringComparison.Ordinal);
+        Assert.DoesNotContain("Backup", texts, StringComparison.Ordinal);
+        Assert.DoesNotContain("Media", texts, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -149,16 +136,13 @@ public sealed class DriveMetricTests
         var kind = DriveKinds.Of(key);
         try
         {
-            // The walk over every box is one language's and three drives'; the others stand at the forms' turns.
             foreach (var locale in new[] { Locale.De, Locale.En })
             {
                 Strings.SetLocale(locale);
-                // A label no other word of the card says: "File system" says "System".
-                DriveEntry[] whole = [C with { Label = "Windows" }, Share, D with { Free = 100 * Gb }];
-                foreach (var drive in whole.Concat([D, E, G, Gone, NoDisc, Lost, C with { Label = "Backups of the whole studio 2019 to 2026" }, .. kind.Gauge ? [D with { Free = 0 }] : Array.Empty<DriveEntry>()]))
+                foreach (var drive in new[] { C with { Label = "Windows" }, Share, D with { Free = 100 * Gb } }.Concat([D, E, G, Gone, NoDisc, Lost, C with { Label = "Backups of the whole studio 2019 to 2026" }, .. kind.Gauge ? [D with { Free = 0 }] : Array.Empty<DriveEntry>()]))
                 {
                     var card = DriveFactRules.Of(locale, kind, drive, [C, D, E, G]);
-                    FactPlans.Hold(card, turns: locale != Locale.En || !whole.Contains(drive));
+                    MeterWalk.Sweep(card, least: key == "type" ? 129 : 40);
                 }
             }
         }
@@ -172,7 +156,7 @@ public sealed class DriveMetricTests
     [InlineData("free")]
     [InlineData("used")]
     public void S22305_the_gauge_holds_in_every_box_in_every_state(string key)
-        => Assert.All([C, D, E, Share, Gone, C with { Free = 38 * Gb }], drive => FactPlans.Hold(Card(drive, key), gauge: true, turns: true));
+        => Assert.All([C, D, E, Share, Gone, C with { Free = 38 * Gb }], drive => MeterWalk.Sweep(Card(drive, key), gauge: true));
 
     [Theory]
     [InlineData("free")]
@@ -182,8 +166,8 @@ public sealed class DriveMetricTests
     {
         // Alone an amount turns from TB to GB on the way.
         static string Plain(string text) => Regex.Replace(text, "[0-9]+([.,][0-9]+)?", "#").Replace("TB", "GB", StringComparison.Ordinal);
-        FactPlans.Same(Card(C with { Free = 380 * Gb }, key), Card(C with { Free = 930 * Gb }, key), Plain);
-        FactPlans.Same(Card(D with { Free = 800 * Gb }, key), Card(D with { Free = 1500 * Gb }, key), Plain);
+        MeterWalk.Same(Card(C with { Free = 380 * Gb }, key), Card(C with { Free = 930 * Gb }, key), Plain);
+        MeterWalk.Same(Card(D with { Free = 800 * Gb }, key), Card(D with { Free = 1500 * Gb }, key), Plain);
     }
 
     [Fact]

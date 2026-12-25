@@ -177,7 +177,7 @@ internal static class GpuCards
         {
             Names = integrated ? [GpuFactsStr.GpuFacts_SharedOnly.Text(locale), .. card.Names.Skip(1)] : card.Names,
             Limit = FactBytes.Limit(locale, total),
-            Dot = FactFigure.Of(card.Figures[0].Parts[0].Number) with { StandIn = true },
+            Dot = FactFigure.Of(card.Figures[0].Parts[0].Number),
             SmallPicture = new FactRail(share),
             Picture = new FactRail(share, Used(locale, share)),
             Context = [Free(locale, used, total), integrated
