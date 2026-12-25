@@ -51,6 +51,9 @@ public sealed partial class IconFacts : Canvas
     /// <summary>The thing has a level and the cell a place for it.</summary>
     private bool _leveled;
 
+    private bool _onGround;
+    private bool _renaming;
+
     public IconFacts()
     {
         IsHitTestVisible = false;
@@ -88,6 +91,16 @@ public sealed partial class IconFacts : Canvas
             Put(_tint, level);
             _bar.Show(DeskThingCell.Fill(share, level.Width, _alarm));
         }
+
+        Reveal();
+    }
+
+    /// <summary>[S-23774] Draw the level where there is one: said again with the places, for a row laid at its real width has a level the first one had no room for.</summary>
+    private void Reveal()
+    {
+        _bar.Visibility = _leveled && !_renaming ? Visibility.Visible : Visibility.Collapsed;
+        _bed.Visibility = !_onGround ? _bar.Visibility : Visibility.Collapsed;
+        _tint.Visibility = _alarm ? _bar.Visibility : Visibility.Collapsed;
     }
 
     /// <summary>
@@ -100,12 +113,12 @@ public sealed partial class IconFacts : Canvas
     public void Ink(bool onGround, Brush? ink, ColourRole role, bool row, bool renaming)
     {
         _words.Visibility = renaming ? Visibility.Collapsed : Visibility.Visible;
-        _bar.Visibility = _leveled && !renaming ? Visibility.Visible : Visibility.Collapsed;
+        (_onGround, _renaming) = (onGround, renaming);
+        Reveal();
         _answer.Ground(ink);
         _bolt.Ground(ink);
         _line.Opacity = (onGround && !_alarm, _dim) switch { (true, true) => Quieter, (false, false) => 1, _ => Quiet };
         _bar.Opacity = _dim ? Quiet : 1;
-        _bed.Visibility = !onGround && _bar.Visibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
         var drawn = onGround ? role : role switch
         {
             ColourRole.Critical => ColourRole.OnWallpaperCritical,
@@ -115,7 +128,6 @@ public sealed partial class IconFacts : Canvas
         _bar.Bare(!onGround || _alarm);
         _bar.Role(drawn);
         _tint.Background = Family.Brush(drawn);
-        _tint.Visibility = _alarm ? _bar.Visibility : Visibility.Collapsed;
         _bar.Strength(row && onGround && role == ColourRole.Accent ? FamilyShape.SecondShade : 1);
     }
 
