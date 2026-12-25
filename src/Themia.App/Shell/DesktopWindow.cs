@@ -105,6 +105,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         _ghostLayer = new Canvas { IsHitTestVisible = false };
 
         // [S-5571] A screen reader sees the desktop's list outside edit mode.
+        LayoutRescue.Watch(this);
         _root = new DesktopRoot(() => !_closed && !EditMode)
         {
             // Transparent, not null: the root still has to receive the pointer input that edit mode

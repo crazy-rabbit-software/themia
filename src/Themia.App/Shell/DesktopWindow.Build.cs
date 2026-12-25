@@ -100,6 +100,7 @@ internal sealed partial class DesktopWindow
         SwitchProfile.Lap("cards placed");
         JoinShow(plan, built, last);
         SwitchProfile.Lap("cards in the wave");
+        RescueLayout();
         if (!last)
         {
             return;

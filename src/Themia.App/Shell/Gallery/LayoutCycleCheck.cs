@@ -21,11 +21,12 @@ internal static partial class LayoutCycleCheck
     private const string Scope = "layout-cycle";
 
     public static RenderCommand Command { get; } = new(
-        RenderVerb.Check, "layout-cycle", "<out.txt> [--part known|kinds|mixed|gallery] [--scale 1,1.5] [--seconds n] [--seed n] [--kinds a,b] [--shard i/n]", """
-        No layout goes round without end [S-23861]. Four parts, one after the other without --part; each can run beside the others.
+        RenderVerb.Check, "layout-cycle", "<out.txt> [--part known|kinds|mixed|gallery|rescue] [--scale 1,1.5] [--seconds n] [--seed n] [--kinds a,b] [--shard i/n]", """
+        No layout goes round without end [S-23861]. Five parts, one after the other without --part; each can run beside the others.
         known: the cards that did, as they stood. kinds: every kind in every style at every width and height of the grid up to twice its natural size
         (--shard 1/4: a quarter of them; --kinds a,b). mixed: --seconds (60) of kinds, settings, looks, states, content scales and sizes dealt by
         --seed; a finding names its seed. gallery: --seconds of the widget gallery opened, resized, searched letter by letter and scrolled.
+        rescue: a layout without end put on a real surface: the widget it is in stops, all else goes on [S-23862].
         --scale: the displays' scales (known has its own, else 1.5). Exit 1 on a finding, named with the elements that go round
         """, run => RunAsync(run, run.PathArg(0)));
 
@@ -35,7 +36,7 @@ internal static partial class LayoutCycleCheck
     private static async Task<int> RunAsync(RenderRun run, string outPath)
     {
         var report = new CheckReport(Scope, outPath);
-        run.App.DebugSettings.LayoutCycleTracingLevel = LayoutCycleTracingLevel.High;
+        if (run.Option("--part") != "rescue") { run.App.DebugSettings.LayoutCycleTracingLevel = LayoutCycleTracingLevel.High; }
         using var trace = new DebugOutput();
         try
         {
@@ -44,10 +45,16 @@ internal static partial class LayoutCycleCheck
             var window = harness.MakeWindow("Themia layout cycle", new Grid());
             window.Show(1200, 900);
             harness.UseServices(sampleMachine: true);
-            var parts = (run.Option("--part") ?? "known,mixed,gallery,kinds").Split(',');
+            var parts = (run.Option("--part") ?? "known,mixed,gallery,kinds,rescue").Split(',');
             foreach (var part in parts)
             {
                 var clock = Stopwatch.StartNew();
+                if (part == "rescue")
+                {
+                    await RescueAsync(report).ConfigureAwait(true);
+                    continue;
+                }
+
                 foreach (var scale in part == "known" ? [1.5, 1.75] : Numbers(run.Option("--scale") ?? "1.5"))
                 {
                     using var stage = await Stage.OpenAsync(report, trace, window, scale).ConfigureAwait(true);
@@ -60,7 +67,7 @@ internal static partial class LayoutCycleCheck
                         "kinds" => await KindsAsync(stage, harness, only, [.. (run.Option("--shard") ?? "1/1").Split('/').Select(s => Number(s, 1))]).ConfigureAwait(true),
                         "mixed" => await MixedAsync(stage, harness, only, seconds, seed).ConfigureAwait(true),
                         "gallery" => await GalleryAsync(stage, harness, seconds, seed).ConfigureAwait(true),
-                        _ => throw new ArgumentException($"no part {part}: known, kinds, mixed, gallery"),
+                        _ => throw new ArgumentException($"no part {part}: known, kinds, mixed, gallery, rescue"),
                     };
                     report.Expect(laid > 0 && stage.Found == 0, $"{part} at {scale:P0}: {laid} layouts, {stage.Found} without an end, {clock.Elapsed.TotalSeconds:0} s");
                 }

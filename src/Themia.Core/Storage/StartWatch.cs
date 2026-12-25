@@ -13,11 +13,12 @@ public sealed class StartWatch
     private readonly BootGuard _guard;
     private bool _good;
 
-    public StartWatch(BootGuard guard)
+    /// <param name="paused">[S-23863] Safe whatever the guard says: the last start froze.</param>
+    public StartWatch(BootGuard guard, bool paused = false)
     {
         ArgumentNullException.ThrowIfNull(guard);
         _guard = guard;
-        Safe = guard.Begin();
+        Safe = guard.Begin() || paused;
     }
 
     /// <summary>[S-890] This start is a safe one: the widgets are paused until the user starts them.</summary>
