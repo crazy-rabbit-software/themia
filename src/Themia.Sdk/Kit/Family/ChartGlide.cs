@@ -7,6 +7,70 @@ namespace Themia.Sdk.Kit;
 /// </summary>
 public readonly record struct ChartLive(long Slot, double Step);
 
+/// <summary>[S-6334] What one draw of a live history does with its glide.</summary>
+public enum GlideAct
+{
+    /// <summary>Drawn where it stands, nothing gliding.</summary>
+    Settle,
+
+    /// <summary>A glide starts with this draw.</summary>
+    Start,
+
+    /// <summary>The same slot again while its glide runs: drawn as the glide's draw was, the glide going on.</summary>
+    Keep,
+}
+
+/// <summary>One draw's glide: how many slots it moves over (0 settled), from how far to the right (DIPs) and how long.</summary>
+public readonly record struct GlideStep(GlideAct Act, int Moved = 0, double From = 0, TimeSpan Over = default);
+
+/// <summary>
+/// [S-6334] A chart's glide from draw to draw (<see cref="ChartGlide"/>'s rules over time): a live history that moved one or two slots on
+/// at a steady pace starts a glide, the same slot drawn again keeps the one that runs, anything else (another history, another width, an
+/// unsteady pace, the first move) is drawn settled. The one clock of every graph, a line's and the bars'. Pure: the time is handed in.
+/// </summary>
+public sealed class GlideClock
+{
+    private ChartLive? _live;
+    private long _movedAt;
+    private (long Slot, double Width, long Until, int Moved)? _running;
+
+    /// <summary>Whether the last draw left a glide under way.</summary>
+    public bool Gliding => _running is not null;
+
+    /// <summary>The chart is drawn <paramref name="width"/> wide at <paramref name="now"/> (ms); <paramref name="live"/> null where it may not glide (the switch off, no live history).</summary>
+    public GlideStep Step(ChartLive? live, double width, long now)
+    {
+        var was = _live;
+        _live = live;
+        var moved = ChartGlide.Moved(was, live);
+        if (live is { } at && moved > 0)
+        {
+            var over = _movedAt > 0 ? ChartGlide.Over(now - _movedAt) : null;
+            _movedAt = now;
+
+            // The first move of a history, or an unsteady one: there is no pace to glide at yet.
+            _running = over is { } time ? (at.Slot, width, now + (long)time.TotalMilliseconds, moved) : null;
+            return over is { } glides ? new GlideStep(GlideAct.Start, moved, moved * at.Step, glides) : default;
+        }
+
+        if (live is { } same && was?.Slot == same.Slot)
+        {
+            if (_running is { } running && running.Slot == same.Slot && Math.Abs(running.Width - width) < 0.5 && now < running.Until)
+            {
+                return new GlideStep(GlideAct.Keep, running.Moved);
+            }
+        }
+        else
+        {
+            // Another history, one that jumped, or none: its pace starts again.
+            _movedAt = 0;
+        }
+
+        _running = null;
+        return default;
+    }
+}
+
 /// <summary>
 /// [S-6334] Smooth graphs (WR-72, owner 2026-12-11: "for the whole application there should be a smooth mode that can be
 /// enabled that smoothens out the graph movements over time. so that they dont jitter every second."): the rules of a

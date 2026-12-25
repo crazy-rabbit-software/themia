@@ -54,7 +54,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Stocks show the company's logo.
 - New widgets: Disk read, Disk write, Screen time apps and Habit history.
 - Clock, date, timers, volume and brightness have new styles: a thin row, a row or a tile.
-- Smooth graphs, a new motion setting: live lines glide from one reading to the next.
+- Smooth graphs, a new motion setting: live graphs glide from one reading to the next, and lines are drawn as curves.
 - The General settings have a Versions tab with the notes of every version.
 - Dates and times in the settings can be picked from a calendar and a clock, or typed.
 - A rolled-up fence takes a desktop icon dropped on its title bar.

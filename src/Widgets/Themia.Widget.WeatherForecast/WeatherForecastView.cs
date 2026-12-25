@@ -59,6 +59,9 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
         Body.Children.Add(_mark);
         Face.Picture = Sky;
         Frame.GroundsChanged += () => GroundsChanged?.Invoke();
+
+        // [S-23521] The curves are drawn as Smooth graphs says.
+        Themia.Sdk.WinUI.Kit.GlideLayer.Follow(this, Place);
     }
 
     /// <inheritdoc />

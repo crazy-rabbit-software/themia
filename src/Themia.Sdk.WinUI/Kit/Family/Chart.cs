@@ -44,21 +44,19 @@ public sealed partial class Chart : Grid
     private readonly Canvas _canvas = new();
     private Canvas _into;
 
-    // [S-6334] The last draw's live history and its series as the owner gave them, when its window last moved on
-    // (Environment.TickCount64; 0: not yet), and the glide under way: its slot, the box it was laid for, when it ends and
-    // the samples it draws before the series' first.
-    private ChartLive? _live;
+    // [S-6334] The last draw's series as the owner gave them, and the glide under way with the samples it draws before the
+    // series' first.
+    private readonly GlideLayer _glide;
     private IReadOnlyList<ChartSample> _shown = [];
     private IReadOnlyList<ChartSample> _shownSecond = [];
-    private long _movedAt;
-    private (long Slot, double Width, long Until, IReadOnlyList<ChartSample> Lead, IReadOnlyList<ChartSample> LeadSecond)? _glide;
-    private bool _glides;
+    private IReadOnlyList<ChartSample> _lead = [];
+    private IReadOnlyList<ChartSample> _leadSecond = [];
 
     /// <summary>[S-6334] Whether the last draw left its line gliding (what a check reads; the motion is the compositor's).</summary>
-    public bool Gliding => _glide is not null;
+    public bool Gliding => _glide.Gliding;
 
     /// <summary>[S-6334] How many samples the glide under way draws before the line's first (0: none, or no glide).</summary>
-    public int GlideLead => _glide?.Lead.Count ?? 0;
+    public int GlideLead => Gliding ? _lead.Count : 0;
 
     // What is drawn in the chart's role (a sample with no role of its own): recoloured in place when the role changes.
     private readonly List<(Shape? Shape, Border? Bar, bool Fill)> _roled = [];
@@ -76,7 +74,9 @@ public sealed partial class Chart : Grid
         Children.Add(_back);
         Children.Add(_plot);
         Children.Add(_canvas);
+        _glide = new GlideLayer(_series);
         SizeChanged += (_, _) => Draw();
+        GlideLayer.Follow(this, Draw);
     }
 
     /// <summary>What it draws now.</summary>
@@ -251,10 +251,7 @@ public sealed partial class Chart : Grid
         }
 
         Settle();
-        if (glide is { } start)
-        {
-            Slide(start.From, start.Over);
-        }
+        _glide.Run(glide);
 
         Frame = frame;
         Drawn?.Invoke(frame);
@@ -268,58 +265,28 @@ public sealed partial class Chart : Grid
     /// samples and the glide; anything else (the mode off, a written chart, another history, an unsteady pace) is drawn
     /// settled, the layer at rest.
     /// </summary>
-    private (double From, TimeSpan Over)? Glide(ref ChartModel model, ref IReadOnlyList<ChartSample> samples, bool written, double w, double h)
+    private GlideStep Glide(ref ChartModel model, ref IReadOnlyList<ChartSample> samples, bool written, double w, double h)
     {
-        var (was, before, beforeSecond) = (_live, _shown, _shownSecond);
-        var live = model.Live;
-        (_live, _shown, _shownSecond) = (live, model.Series, model.Second);
-
-        var smooth = live is not null && FamilyMotion.SmoothGraphs && !written && !model.Laid
-            && model.Type is ChartType.Area or ChartType.Line && ChartPlot.HasLine(model.Series) && SystemMotion.AnimationsEnabled;
-        if (!smooth || live is not { } at)
-        {
-            _plot.Clip = null;
-            _movedAt = 0;
-            Rest();
-            return null;
-        }
+        var (before, beforeSecond) = (_shown, _shownSecond);
+        (_shown, _shownSecond) = (model.Series, model.Second);
+        var lined = !written && !model.Laid && model.Type is ChartType.Area or ChartType.Line && ChartPlot.HasLine(model.Series);
+        var live = lined ? model.Live : null;
+        var step = _glide.Step(live, w);
 
         // The glide's samples stand outside the plot: the series' layer is cut at its box.
-        _plot.Clip = new RectangleGeometry { Rect = new Rect(0, 0, w, h) };
-        var now = Environment.TickCount64;
-        var moved = ChartGlide.Moved(was, live);
-        if (moved > 0)
+        _plot.Clip = live is not null && GlideLayer.Allowed ? new RectangleGeometry { Rect = new Rect(0, 0, w, h) } : null;
+        if (step.Act == GlideAct.Start && live is { } at)
         {
-            var over = _movedAt > 0 ? ChartGlide.Over(now - _movedAt) : null;
-            _movedAt = now;
-            if (over is not { } time)
-            {
-                // The first move of a history, or an unsteady one: there is no pace to glide at yet.
-                Rest();
-                return null;
-            }
-
-            var lead = ChartGlide.Lead(before, model.Series, moved, at.Step);
-            var leadSecond = ChartGlide.Lead(beforeSecond, model.Second, moved, at.Step);
-            _glide = (at.Slot, w, now + (long)time.TotalMilliseconds, lead, leadSecond);
-            Leading(ref model, ref samples, lead, leadSecond);
-            return (moved * at.Step, time);
+            _lead = ChartGlide.Lead(before, model.Series, step.Moved, at.Step);
+            _leadSecond = ChartGlide.Lead(beforeSecond, model.Second, step.Moved, at.Step);
         }
 
-        if (was is { } last && last.Slot == at.Slot && _glide is { } running && running.Slot == at.Slot && Math.Abs(running.Width - w) < 0.5 && now < running.Until)
+        if (step.Act != GlideAct.Settle)
         {
-            Leading(ref model, ref samples, running.Lead, running.LeadSecond);
-            return null;
+            Leading(ref model, ref samples, _lead, _leadSecond);
         }
 
-        if (was is not { } same || same.Slot != at.Slot)
-        {
-            // Another history, or one that jumped: its pace starts again.
-            _movedAt = 0;
-        }
-
-        Rest();
-        return null;
+        return step;
     }
 
     /// <summary>[S-6334] The series and the second series with a glide's samples before their first.</summary>
@@ -334,38 +301,6 @@ public sealed partial class Chart : Grid
         {
             model = model with { Second = [.. leadSecond, .. model.Second] };
         }
-    }
-
-    /// <summary>[S-6334] Start the series' layer <paramref name="from"/> DIPs to the right and glide it home, evenly, on the compositor.</summary>
-    private void Slide(double from, TimeSpan over)
-    {
-        if (!_glides)
-        {
-            ElementCompositionPreview.SetIsTranslationEnabled(_series, true);
-            _glides = true;
-        }
-
-        var visual = ElementCompositionPreview.GetElementVisual(_series);
-        var compositor = visual.Compositor;
-        var home = compositor.CreateScalarKeyFrameAnimation();
-        home.InsertKeyFrame(0f, (float)from);
-        home.InsertKeyFrame(1f, 0f, compositor.CreateLinearEasingFunction());
-        home.Duration = over;
-        visual.StartAnimation("Translation.X", home);
-    }
-
-    /// <summary>[S-6334] The series' layer where it is drawn, no glide under way (nothing to do for a chart that never glided).</summary>
-    private void Rest()
-    {
-        _glide = null;
-        if (!_glides)
-        {
-            return;
-        }
-
-        var visual = ElementCompositionPreview.GetElementVisual(_series);
-        visual.StopAnimation("Translation.X");
-        visual.Properties.InsertVector3("Translation", System.Numerics.Vector3.Zero);
     }
 
     /// <summary>The value scale in the frame's band: where a value stands on the line and as a column's top.</summary>
@@ -462,6 +397,9 @@ public sealed partial class Chart : Grid
                 continue;
             }
 
+            // [S-23520] The run as it is drawn, a curve with Smooth graphs on, cut at its samples for the roles.
+            var known = Enumerable.Range(first, last - first + 1).Select(i => new ChartPoint(samples[i].X, plot.Y(samples[i].Value))).ToList();
+            var pieces = SmoothLine.Between(known, FamilyMotion.SmoothGraphs && !model.Laid);
             var start = first;
             while (start < last)
             {
@@ -472,12 +410,7 @@ public sealed partial class Chart : Grid
                     end++;
                 }
 
-                var points = new List<ChartPoint>(end - start + 1);
-                for (var i = start; i <= end; i++)
-                {
-                    points.Add(new ChartPoint(samples[i].X, plot.Y(samples[i].Value)));
-                }
-
+                List<ChartPoint> points = [known[start - first], .. pieces.Skip(start - first).Take(end - start).SelectMany(p => p)];
                 var outline = ChartPlot.Outline(points, type, h);
                 if (outline.Area.Count > 0)
                 {
@@ -564,7 +497,7 @@ public sealed partial class Chart : Grid
                 points.Add(new ChartPoint(second[i].X, plot.Y(second[i].Value)));
             }
 
-            yield return points;
+            yield return SmoothLine.Through(points, FamilyMotion.SmoothGraphs && !model.Laid);
         }
     }
 

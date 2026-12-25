@@ -1,6 +1,7 @@
 using System.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Themia.App.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
@@ -9,11 +10,15 @@ using Windows.Foundation;
 
 namespace Themia.Sdk.WinUI.Readings;
 
-/// <summary>[S-22604] The bars <see cref="MeterBars"/> lays, drawn in their field of the card: one shape a tone; [S-22966] or the area or the line in their place.</summary>
-internal sealed partial class MeterBarsView : Panel
+/// <summary>[S-22604] The bars <see cref="MeterBars"/> lays, drawn in their field of the card: one shape a tone; [S-22966] or the area or the line in their place. [S-23522] With Smooth graphs on a history glides on by an update instead of stepping.</summary>
+public sealed partial class MeterBarsView : Panel
 {
     private readonly Dictionary<MeterTone, DrawnPath> _shapes = [];
     private readonly MeterTraceView _trace = new();
+
+    /// <summary>What glides: the bars and the line, in the card's box, cut at their field while they do.</summary>
+    private readonly Canvas _moving = new();
+    private readonly GlideLayer _glide;
     private ChartType _chart;
     private MeterFacts? _facts;
     private bool _bare;
@@ -29,11 +34,21 @@ internal sealed partial class MeterBarsView : Panel
             var shape = new DrawnPath();
             shape.Shape.Fill = Family.Brush(MeterBars.RoleOf(tone));
             _shapes[tone] = shape;
-            Children.Add(shape.Shape);
+            _moving.Children.Add(shape.Shape);
         }
 
-        Children.Add(_trace);
+        _moving.Children.Add(_trace);
+        Children.Add(_moving);
+        _glide = new GlideLayer(_moving);
+        GlideLayer.Follow(this, () =>
+        {
+            _drawn = default;
+            InvalidateArrange();
+        });
     }
+
+    /// <summary>[S-23522] Whether its last draw glides (what a check reads; the motion is the compositor's).</summary>
+    public bool Gliding => _glide.Gliding;
 
     /// <param name="chart">How a history is drawn.</param>
     /// <param name="bare">Whether no card is under it (Transparent).</param>
@@ -67,7 +82,7 @@ internal sealed partial class MeterBarsView : Panel
 
         foreach (var part in Children)
         {
-            part.Arrange(ReferenceEquals(part, _trace) ? new Rect(_field.Side, _field.Top, finalSize.Width, finalSize.Height) : new Rect(0, 0, finalSize.Width, finalSize.Height));
+            part.Arrange(new Rect(0, 0, finalSize.Width, finalSize.Height));
         }
 
         return finalSize;
@@ -77,8 +92,14 @@ internal sealed partial class MeterBarsView : Panel
     {
         var (wide, high) = (Math.Max(0, width - (2 * _field.Side)), Math.Max(0, height - _field.Top - _field.Bottom));
         var traced = _chart != ChartType.Bars && _facts is { } read && MeterTraces.Draws(read);
-        _trace.Show(traced ? MeterTraces.Of(_facts!, _chart, wide, high) : MeterTrace.None, _bare);
-        var bars = traced || _facts is not { } facts ? [] : MeterBars.Of(facts, wide, high);
+        var step = _glide.Step(_facts is { } history ? MeterBars.Live(history, traced, wide) : null, wide);
+        Clip = step.Moved > 0 ? new RectangleGeometry { Rect = new Rect(_field.Side, 0, wide, height) } : null;
+        Canvas.SetLeft(_trace, _field.Side);
+        Canvas.SetTop(_trace, _field.Top);
+
+        // A curve's first bend needs the value before it: one more than the glide passes over.
+        _trace.Show(traced ? MeterTraces.Of(_facts!, _chart, wide, high, FamilyMotion.SmoothGraphs, step.Moved > 0 ? step.Moved + 1 : 0) : MeterTrace.None, _bare);
+        var bars = traced || _facts is not { } facts ? [] : MeterBars.Of(facts, wide, high, step.Moved);
         foreach (var (tone, shape) in _shapes)
         {
             var outline = new StringBuilder();
@@ -93,5 +114,7 @@ internal sealed partial class MeterBarsView : Panel
             shape.Shape.Opacity = MeterBars.Strength(tone, _bare);
             shape.Show(outline.ToString());
         }
+
+        _glide.Run(step);
     }
 }

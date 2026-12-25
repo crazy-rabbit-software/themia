@@ -171,7 +171,7 @@ internal static class DesignApplier
                 }
             }
 
-            // [S-6334] Smooth graphs: in force for every chart from its next reading.
+            // [S-6334] Smooth graphs: every graph on screen is drawn again where it changed ([S-23521]).
             FamilyMotion.Set(design.SmoothGraphs);
 
             // [S-6510] The app-wide item layer, for an item painted before it stands in a card.

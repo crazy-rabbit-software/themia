@@ -30,6 +30,12 @@ internal sealed partial class MeterTrendView : Panel
         {
             Children.Add(part);
         }
+
+        GlideLayer.Follow(this, () =>
+        {
+            _drawn = default;
+            InvalidateArrange();
+        });
     }
 
     /// <param name="bare">Whether no card is under it (Transparent).</param>
@@ -84,7 +90,7 @@ internal sealed partial class MeterTrendView : Panel
         switch (trend.Look)
         {
             case TrendLook.Area or TrendLook.Line:
-                var points = MeterTrends.Line(trend.Values, width, height, trend.Ahead);
+                var points = SmoothLine.Through(MeterTrends.Line(trend.Values, width, height, trend.Ahead), FamilyMotion.SmoothGraphs);
                 (_line.Stroke, _line.Opacity) = (brush, _dim ? strength : 1);
                 (_wash.Fill, _wash.Opacity) = (brush, MeterPlots.WashOf(_bare) * (_dim ? strength : 1));
                 _line.Data = Outline(points, null);
