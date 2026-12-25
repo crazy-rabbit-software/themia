@@ -4062,7 +4062,7 @@ also allow me to create "groups" by connecting the widgets in the editor togethe
   old shape exists: a file without places is repaired loudly where read ([S-17222]).
 - **[S-17226]** **Volume in Quick settings** (owner, 2026-11-24: *"volume slider should go into the quick settings too"*): the
   Volume widget has its own section there, "Volume", under Brightness's, a wide box (its natural 300 × 60), drawn
-  as Brightness's item so the two read as a pair ([S-21007]); no longer on Media. The Mixer stays on Media.
+  as Brightness's item so the two read as a pair ([S-22840]); no longer on Media. The Mixer stays on Media.
 
 The owner's widget review (owner, 2026-12-06: *"i want to review every widget we have in themia now. i want to do this very
 easily though. somehow i need to be able per widget to add a comment for you, to have a few premade comments ... also have the
@@ -6636,21 +6636,16 @@ files: `Themia.Sdk/Cards/` (the rules, pure) and `Themia.Sdk.WinUI/Cards/` (thei
   The rule is asked on a new size, a new type or text size or new data, never for a pass that only measures again: a card says new
   data through `PlacedPanel.Again`, and none on it invalidates its measure itself. Tests `PlacedPanelGuardTests.S21005_`.
   The ruler counts every space of a text, those at its end too (`RuledText`), which a text block leaves out of its width.
-- **[S-21006]** **Two marks, two meanings**: a slider with a thumb is dragged (`LevelSlider`), a bar without one is only read (`ChartBar`). A
+- **[S-21006]** **Two marks, two meanings**: a slider with a thumb (`LevelSlider`) and the thick bar (`SeekBar`) are dragged, a thin bar without a thumb is only read (`ChartBar`). A
   reading never moves a held thumb. It moves by a percent, or by the `Step` its card states (a track's 0.1).
   The square button of a line is 22 (`CardParts.Square`).
-- **[S-21007]** **A level's card** (`LevelCard`, Brightness and Volume): from its box alone, the level line (the name, its figure and its
-  context over the slider), the block in a card about as high as wide (the name, the figure large, the slider), a centred stack (the name over the
-  figure, a bar under them where it stands), one line, or the figure alone. The box alone picks the name's wording: it is measured with the widest figure ("100%") and
-  the muted word held, never the level or the state of the moment, and a larger box never says a shorter one: its type (Body, then Caption), its button and its form give way first. A
-  form stands by its lines' own heights with an inset over and under them, 4 at least, so a 60 high card at a scale of 1.05 (57) keeps its line and its context.
-  Muted, the word is whole at the figure's size, else at 12, else at 9, else it is the crossed speaker. From 600 wide the level has the left half whatever stands in the right one, so
-  its slider and its button never move under the hand. More levels and rows of facts ([S-21003]) stand under the first, whole or not at all, from 600 wide in the right half. A
-  card that contains another says all of it, its slider and its button too, and whether a part stands never follows the level of the moment.
-  No text is at the card's edge: "100" in a 20 wide one is written in the least type (9).
-  No icon stands for the kind, its name does. Nothing to set is the message base ([S-18670]) in place of the card. Tests `LevelCardTests`, `BrightnessCardTests`, `VolumeCardTests`.
-- **[S-21008]** **It is drawn as planned** (`LevelCardView`, `CardTexts`): the view stands texts, sliders, bars and rows in the plan's boxes and
-  says what was moved, held or pressed; it reads nothing. A kind with no level to set gives it a state (`Absent`), which it says on the message base over the whole card. A reading never moves a held thumb.
+- **[S-22840]** **A level that is set by hand** (`LevelLayout`, `LevelBar`; Brightness and Volume, WR-195): the title bar says its name and how far it is, with the room of the
+  widest it can say held, so nothing moves with the level; the body is the system widgets' one thick bar (`SeekBar`) within their margins, dragged from anywhere on it. A button (a volume's mute)
+  stands before it: on a plate as high as the bar and at most 44 wide where the bar is 22 high or more, else its glyph alone, and none where the bar would be shorter than 40. A silenced level's bar is grey. A larger
+  card is the same one larger, nothing more is said in it. Nothing to set is the message base ([S-18670]) in place of the bar. A reading never moves a held bar. Tests `LevelLayoutTests`,
+  `VolumeCardTests`, `BrightnessCardTests`.
+- [S-21007] (a level's card in five forms, `LevelCard`) retired by [S-22840].
+- **[S-21008]** **It is drawn as planned** (`CardTexts`): a view stands the texts in the plan's boxes and reads nothing.
 - **[S-21580]** **A card's small table** (`CardTable`, `CardTableView`; tests `CardTableTests`): rows 30 high with their texts in columns, 12 in at both
   sides, 12 between two; a column has a stated width, its longest text's (figures all one width, the note after a text counted) or the rest; its look is Body primary, Body
   secondary, Caption secondary or a bar 4 high as wide as the column (what is over at .45 on the fill alone). A row is normal, strong (its main
@@ -12458,7 +12453,7 @@ placement they will just be a collection of regular widgets like any others").
   kind had a head. A body that fills any height (a month, a note, a fence) has no row to cut. Tests `HeadedBoxesTests.S20450_`.
 - **[S-11340]** *(Now playing and Now playing, large, the groups: retired 2026-12-24, one widget under a header is no group, [S-2472].)*
 - **[S-16512]** *(Retired with [S-11340]: Now playing is one widget, `music`, [S-16500], its cover the style `cover`; no group holds it.)*
-- **[S-11341]** **Sound**: the volume (300 × 30, its one line, [S-21013]) over the mixer (300 × 150, its title bar and four apps).
+- **[S-11341]** **Sound**: the volume (300 × 60, its title bar and its bar, [S-21013]) over the mixer (300 × 150, its title bar and four apps).
 - **[S-11342]** **Quick settings**: Wi-Fi, Bluetooth, Do not disturb and Night light, four Medium tiles
   (120) in a row.
 - **[S-11343]** **Power**: Lock, Sleep, Restart and Shut down, four Medium tiles (120) in a row.
@@ -17491,11 +17486,12 @@ every list, one height a size: a larger size buys lines, never size. What stands
   click, the hover, the keys, the fade and the heights.
 - **[S-21617]** **Stepping through a list** (`ItemList.Top`, `CanGoBack`, `CanGoOn`, `GoTo`, `Scrolled`): a kind with a page control scrolls the list to an item, its heading
   at the card's top.
-- **[S-21618]** **An item with a slider** (the mixer): on one line (Compact) the name in a column as wide as the longest name shown, at most 40 % of the row, from
-  380 the word for its state in a column of its own (48), the slider in the rest, 12 between them, so every row's slider starts and ends at one place; under
-  260 the name in Caption over a bar with the level, no slider; up to 380 the slider waits until 40 % of the row holds the longest name shown in Caption, and the names
-  are Body where it holds that: a name whole over its bar is not cut for a slider. In Regular the state stands at the slider's right end on the name's line. Its button is 22
+- **[S-21618]** **An item with a slider** (the mixer): on one line (Compact) the name in a column as wide as the longest name shown, at most 40 % of the row, in Body where that holds it and
+  else in Caption, the slider in the rest, 12 between them, so every row's slider starts and ends at one place; under
+  260 the name in Caption over a bar with the level, no slider. In Regular the slider stands under the name. Its button is 22
   square. A slider's colour is a role (`ItemSlider.Role`): a muted app's is quiet.
+- **[S-22841]** **A list's slider is the thick bar** (WR-195; `SeekBar`, `ItemSliders.Bar`): 16 high, as the glyphs on its line, without a thumb, dragged from anywhere on it; no word says what the
+  item's bar and its name's colour show. Tests `ListItemTests.S21618_`, `MixerItemsTests.S21021_`.
 - **[S-21612]** **A context before the end** (`ItemLines.Before`: "Contoso Chat · 3m"): on line 1, whole or not at all, by the width alone
   and in every row of a list or in none: from where a name of 32 letters stands whole beside the list's widest context and end (`ItemRows.NameWhole`, 224), so a longer
   name may be cut for it and a shorter one never is. One measure for every kind and item size: with "Contoso Chat · 59m" from about 370 without a lead,
@@ -18382,10 +18378,10 @@ item base's machinery above draws them; what each base is stands in one place, t
   centred; down it the band kept has its middle at 40 % of the picture as far as the picture reaches, so a horizon and a head
   stay in it. The box is always covered and the picture keeps its shape. Its users: the gallery and the video stream. Tests
   `PictureCropTests.S21340_`.
-- **[S-21341]** **The buttons over a picture stand on one plate** (`PicturePlate`, `PicturePlates`): line buttons on the scrim at the
-  picture's lower end corner, 8 from its edges, there only under the pointer or with the keyboard focus. All of them from 160
-  wide, the main one alone in a narrower picture, none under 30 either way or where the plate
-  would cover more than a third of the picture. They are the right-click menu's, never one that is only there. Its users: the gallery and the video stream. Tests `PictureCropTests.S21341_`.
+- [S-21341] (the buttons over a picture on one plate) retired by [S-22843].
+- **[S-22843]** **A picture that is a widget's whole content** (`PictureFrame`; the gallery and the video stream, WR-195): under a title bar it stands framed, with the system widgets' margins and
+  corners of 4 (on a Transparent ground to the sides); where no title bar stands it reaches the card's edges in the card's corners. Nothing is drawn on it either way: words and buttons are the title bar's
+  and the right-click menu's. Tests `PictureFrameTests`.
 - **[S-18720]** **The checks judge a picture card by the base** (Debug's layout dump, `--layout-json`): the base names its
   picture (`pictures`, `PictureMark`) and its parts (`pictureBase`: the picture's box, the foot item's room, over or under,
   the chip's box where it shows; the ink drawn inside the picture marked `pic`). What the widget holds in the picture is the

@@ -6,6 +6,7 @@ using Themia.Sdk.Bases;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Readings;
 using Windows.Foundation;
 
 namespace Themia.Sdk.WinUI.Items;
@@ -22,7 +23,6 @@ public sealed partial class ItemView
     private Slider? _slider;
     private ItemSlider? _sliding;
     private bool _echoing;
-    private ColourRole _sliderRole;
     private bool _thumbHeld;
 
     /// <summary>[S-19740] The slider it draws, or null where its items have none.</summary>
@@ -70,31 +70,35 @@ public sealed partial class ItemView
         slider.Visibility = Visibility.Visible;
     }
 
-    /// <summary>[S-21594] A list item's slider: made with the item's parts, standing where <see cref="ItemRows"/> puts it.</summary>
+    /// <summary>[S-22841] A list item's slider: the readings' thick bar.</summary>
+    private SeekBar? _seek;
+
+    /// <summary>[S-21594] [S-22841] A list item's slider: made with the item's parts, standing where <see cref="ItemRows"/> puts it, its colour following the part's.</summary>
     private void ShowListedSlider(Item item)
     {
         _sliding = _icon is null && _style != ItemStyle.Table ? item.Slider : null;
-        if (_sliding is null)
+        if (_sliding is not { } part)
         {
             return;
         }
 
-        // [S-21618] A slider takes its colour as it is made: one of another role is made again, never under a held thumb.
-        if (_slider is not null && _sliderRole != _sliding.Role && !_thumbHeld)
+        if (_seek is null)
         {
-            _listed!.Children.Remove(_slider);
-            _slider = null;
-        }
-
-        if (_slider is null)
-        {
-            _slider = MakeSlider(_sliderRole = _sliding.Role);
-            _slider.VerticalAlignment = VerticalAlignment.Top;
-            _listed!.Children.Add(_slider);
+            _seek = new SeekBar(1);
+            _seek.Moved += value =>
+            {
+                if (_sliding is { Enabled: true } moved)
+                {
+                    moved.Set(value);
+                }
+            };
+            _seek.HeldChanged += Hold;
+            _listed!.Children.Add(_seek);
             Relay();
         }
 
-        Slide(_slider, _sliding);
+        _seek.Step = part.Step;
+        _seek.Show(part.Percent / 100, part.Enabled, part.Name, part.Role);
     }
 
     /// <summary>The slider at the part's level, never under a held thumb.</summary>
@@ -127,18 +131,9 @@ public sealed partial class ItemView
     }
 
     /// <summary>The family's row slider, its value and its thumb told to the part that is drawn.</summary>
-    private Slider MakeSlider(ColourRole role = ColourRole.Accent)
+    private Slider MakeSlider()
     {
         var slider = ControlsBlock.RowSlider(0, 100, 0);
-        if (role != ColourRole.Accent)
-        {
-            foreach (var state in new[] { string.Empty, "PointerOver", "Pressed" })
-            {
-                slider.Resources["SliderTrackValueFill" + state] = Family.Brush(role);
-                slider.Resources["SliderThumbBackground" + state] = Family.Brush(role);
-            }
-        }
-
         slider.StepFrequency = 1;
         slider.IsTabStop = false;
         slider.ValueChanged += (_, args) =>

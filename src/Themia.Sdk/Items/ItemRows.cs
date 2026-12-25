@@ -185,14 +185,11 @@ public static class ItemRows
     /// <summary>The gap before an end, a button, a column.</summary>
     private const double Gap = FamilySpace.ColumnGap;
 
-    /// <summary>[S-21618] From where an item's one line has its slider, and from where also the word for its state, in a column at least this wide.</summary>
-    public const double SliderFrom = 260, StateFrom = 380, StateColumn = 48;
+    /// <summary>[S-21618] From where an item's one line has its slider, and the least width of a column of such items.</summary>
+    public const double SliderFrom = 260, SliderColumn = 380;
 
     /// <summary>[S-21618] The most of the row a name takes before a slider: a kind that has a shorter wording for a name measures it against this.</summary>
     public const double NameShare = 0.4;
-
-    /// <summary>How wide a text in Caption is of what it is in Body at most: its letters are drawn a little wider than their size.</summary>
-    private const double CaptionShare = 0.9;
 
     /// <summary>The room over and under a bar between two lines.</summary>
     private const double BarBand = 6;
@@ -450,14 +447,13 @@ public static class ItemRows
             pieces.Add(new ItemPiece(ItemPieceAt.Also, new GraphBox(start + named + FamilySpace.S2, y + Drop(), Math.Min(room - named, needs), caption.LineHeight), also, caption));
         }
 
-        // [S-21618] One line with a slider: the name, what it is doing in a column of its own, the slider to the right; every row's at one place.
-        // Under 260 the name over a bar that says the level, for the slider would have no travel worth it. A slider comes, up to 380, only where its column holds
-        // the list's widest name as whole as the line over the bar did: there in Caption, in Body once that holds it.
+        // [S-21618] One line with a slider: the name and the slider to the right, every row's at one place. Under 260 the name over a bar that says the
+        // level, for the slider would have no travel worth it. The names' column is the list's widest, in Body where that holds it, else in Caption.
         void Slides(double y)
         {
             var widest = Math.Max(names, measure.Of(name, nameStep));
             var share = Whole(width * NameShare);
-            if (width < SliderFrom || (width < StateFrom && Math.Ceiling(widest * CaptionShare) > share))
+            if (width < SliderFrom)
             {
                 var over = Whole((height - caption.LineHeight - FamilySpace.LeastInset - FamilyShape.Track) / 2);
                 pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(start, over, Math.Max(0, first - start), caption.LineHeight), name, caption with { SemiBold = item.Strong }));
@@ -469,18 +465,7 @@ public static class ItemRows
             var column = small ? share : Whole(widest);
             var x = start + column + Gap;
             pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(start, small ? y + Drop() : y, column, small ? caption.LineHeight : body.LineHeight), name, small ? caption with { SemiBold = item.Strong } : nameStep));
-            if (width >= StateFrom && hold > 0)
-            {
-                var state = Math.Max(StateColumn, hold);
-                if (words is not null)
-                {
-                    pieces.Add(new ItemPiece(ItemPieceAt.End, new GraphBox(x, y + Drop(), state, caption.LineHeight), words, caption));
-                }
-
-                x += state + Gap;
-            }
-
-            slider = new GraphBox(x, Whole((height - ItemSliders.Band) / 2), Math.Max(0, first - x), ItemSliders.Band);
+            slider = new GraphBox(x, Whole((height - ItemSliders.Bar) / 2), Math.Max(0, first - x), ItemSliders.Bar);
         }
 
         void Stack()
@@ -543,7 +528,7 @@ public static class ItemRows
             y += nameTall;
             if (slides)
             {
-                slider = new GraphBox(start, y, right - start, ItemSliders.Band);
+                slider = new GraphBox(start, y + Whole((ItemSliders.Band - ItemSliders.Bar) / 2), right - start, ItemSliders.Bar);
                 y += ItemSliders.Band;
             }
 

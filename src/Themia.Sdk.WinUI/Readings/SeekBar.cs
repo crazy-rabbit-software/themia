@@ -15,13 +15,19 @@ public sealed partial class SeekBar : Grid
     private readonly MeterArchView _bar = new();
     private readonly LevelSlider _slider;
     private double _share;
+    private ColourRole _role = ColourRole.Accent;
 
     /// <param name="step">The least it moves by, on 0..100.</param>
     public SeekBar(double step)
     {
         FlowDirection = FlowDirection.LeftToRight;
         _slider = new LevelSlider { Step = step, Opacity = 0, Height = double.NaN, VerticalAlignment = VerticalAlignment.Stretch };
-        _slider.Moved += percent => Moved?.Invoke(percent);
+        _slider.Moved += percent =>
+        {
+            _share = percent / 100;
+            Draw();
+            Moved?.Invoke(percent);
+        };
         _slider.HeldChanged += held => HeldChanged?.Invoke(held);
         Children.Add(_bar);
         Children.Add(_slider);
@@ -34,15 +40,27 @@ public sealed partial class SeekBar : Grid
     /// <summary>It was taken (true) or let go.</summary>
     public event Action<bool>? HeldChanged;
 
+    /// <summary>The least it moves by, on 0..100 (<see cref="LevelSlider.Step"/>).</summary>
+    public double Step
+    {
+        set => _slider.Step = value;
+    }
+
     /// <summary>Whether the hand is on it.</summary>
     public bool Held => _slider.Held;
 
-    /// <summary>Filled to <paramref name="share"/> (0..1).</summary>
+    /// <summary>Filled to <paramref name="share"/> (0..1), unless the hand is on it: a reading never moves a held bar.</summary>
     /// <param name="seeks">Whether it can be dragged; else it is only read.</param>
     /// <param name="name">What it is, for a screen reader.</param>
-    public void Show(double share, bool seeks, string name)
+    /// <param name="role">What its filled part is drawn in: the accent, or a quiet text's for a level that is silenced.</param>
+    public void Show(double share, bool seeks, string name, ColourRole role = ColourRole.Accent)
     {
-        _share = double.IsFinite(share) ? Math.Clamp(share, 0, 1) : 0;
+        _role = role;
+        if (!Held)
+        {
+            _share = double.IsFinite(share) ? Math.Clamp(share, 0, 1) : 0;
+        }
+
         _slider.Visibility = seeks ? Visibility.Visible : Visibility.Collapsed;
         _slider.Show(_share * 100, name: name);
         Draw();
@@ -53,7 +71,7 @@ public sealed partial class SeekBar : Grid
         var (width, height) = (Math.Floor(ActualWidth), Math.Floor(ActualHeight));
         if (width >= 1 && height >= 1)
         {
-            _bar.Show(new MeterArch(new(0, 0, width, height), _share, ColourRole.Accent, height, Math.Min(height / 2, FamilySpace.S3), []) { Straight = true });
+            _bar.Show(new MeterArch(new(0, 0, width, height), _share, _role, height, Math.Min(height / 2, FamilySpace.S3), []) { Straight = true });
         }
     }
 }
