@@ -24,6 +24,9 @@ public enum DeviceAccess
 {
     Allowed,
     Denied,
+
+    /// <summary>[S-23822] Windows does not say (an app without a package): asking for a position tells.</summary>
+    Unspecified,
 }
 
 /// <summary>What Windows' locator says of itself as it changes ([S-2851]).</summary>
@@ -111,18 +114,29 @@ public static class DeviceLocationRules
             : now.State == DeviceLocationState.Off || (joined && now.State is DeviceLocationState.Denied or DeviceLocationState.Unavailable) ? DeviceLocation.Locating
             : now;
 
-    /// <summary>[S-2851] Windows answered the access request: denied is denied; allowed keeps what is held (positions come).</summary>
+    /// <summary>
+    /// [S-23822] The user asked again (Refresh, Retry), or the network came back: Windows is asked anew where it gave no position; a
+    /// position held, a first one still being read and no widget wanting any change nothing.
+    /// </summary>
+    public static DeviceLocation Again(DeviceLocation now)
+        => now.State is DeviceLocationState.Denied or DeviceLocationState.Unavailable ? DeviceLocation.Locating : now;
+
+    /// <summary>[S-2851] Windows answered the access request: denied is denied; allowed, or not said, keeps what is held (positions come).</summary>
     public static DeviceLocation Access(DeviceLocation now, DeviceAccess access)
         => now.State == DeviceLocationState.Off ? now
             : access == DeviceAccess.Denied ? DeviceLocation.Denied
             : now.State is DeviceLocationState.Denied or DeviceLocationState.Unavailable ? DeviceLocation.Locating
             : now;
 
-    /// <summary>[S-2851] The locator said how it stands: turned off is denied; back on looks again; nothing to give is unavailable unless a position is held.</summary>
+    /// <summary>
+    /// [S-2851] The locator said how it stands: turned off is denied; back on looks again. [S-23822] Nothing to give yet says nothing
+    /// while the first position is read (a locator just started says so before it has looked): that read's own end does
+    /// (<see cref="Failed"/>).
+    /// </summary>
     public static DeviceLocation Status(DeviceLocation now, DeviceStatus status) => now.State == DeviceLocationState.Off ? now : status switch
     {
         DeviceStatus.Disabled => DeviceLocation.Denied,
-        DeviceStatus.NotAvailable => now.IsLocated ? now : DeviceLocation.Unavailable,
+        DeviceStatus.NotAvailable => now.State == DeviceLocationState.Denied ? DeviceLocation.Locating : now,
         _ => now.State is DeviceLocationState.Denied or DeviceLocationState.Unavailable ? DeviceLocation.Locating : now,
     };
 

@@ -197,7 +197,8 @@ public class MailFeedTests
     [Fact]
     public void S7042_a_failed_account_beside_a_working_one_is_the_headers_one_stale_line()
     {
-        var at = DateTimeOffset.Now.AddMinutes(-5);
+        // [S-23823] Older than the allowance: a copy younger than that says nothing yet.
+        var at = DateTimeOffset.Now.AddMinutes(-20);
         MailAccountOutcome[] outcomes = [Ok("w"), Failed("h", FetchStatus.Unreachable) with { At = at }];
 
         var screen = Screen([Work, Home], [], outcomes, 3, MailFolder.Inbox);

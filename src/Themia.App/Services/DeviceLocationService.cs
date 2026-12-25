@@ -79,7 +79,14 @@ internal sealed class DeviceLocationService : IDisposable
         ArgumentNullException.ThrowIfNull(by);
         var joined = by.Any(id => !_by.Contains(id));
         _by = by;
-        var next = DeviceLocationRules.Wanted(_current, by.Count > 0, joined);
+        Turn(DeviceLocationRules.Wanted(_current, by.Count > 0, joined));
+    }
+
+    /// <summary>[S-23822] Ask Windows again where it gave no position (the user's Refresh, the network back). UI thread.</summary>
+    public void LookAgain() => Turn(DeviceLocationRules.Again(_current));
+
+    private void Turn(DeviceLocation next)
+    {
         if (next == _current)
         {
             return;
@@ -139,9 +146,15 @@ internal sealed class DeviceLocationService : IDisposable
                 return;
             }
 
-            var allowed = access == GeolocationAccessStatus.Allowed;
+            // [S-23822] Not said is not a no: the first position then says it (UnauthorizedAccessException).
+            var allowed = access != GeolocationAccessStatus.Denied;
             Log.Info(Scope, $"access to the device's location: {access}");
-            Publish(DeviceLocationRules.Access(_current, allowed ? DeviceAccess.Allowed : DeviceAccess.Denied));
+            Publish(DeviceLocationRules.Access(_current, access switch
+            {
+                GeolocationAccessStatus.Allowed => DeviceAccess.Allowed,
+                GeolocationAccessStatus.Denied => DeviceAccess.Denied,
+                _ => DeviceAccess.Unspecified,
+            }));
 
             // The locator is made either way: its status says when location is turned on or off in
             // Settings, so a denied start recovers on its own the moment the user allows it.

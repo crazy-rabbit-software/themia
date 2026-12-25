@@ -200,6 +200,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The scratchpad in full screen has the background of its card. Escape leaves it.
 - On some screens the blurred wallpaper behind widgets was too dark along the right edge.
 - A link in a note that is scrolled down opens again with Ctrl and a click.
+- With Use my location, widgets no longer show a warning while your location or the first weather is still loading. If location is turned off in Windows, the widget says so and opens the setting.
 - Typing in a search or a settings box no longer loses letters or puts the old text back while the widget updates in the background.
 - A folder shown as a grid no longer freezes Themia at some sizes.
 - On a transparent background, gauges and progress bars start right under their title.

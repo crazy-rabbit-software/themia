@@ -57,6 +57,12 @@ public sealed class SyncSchedule(TimeSpan interval)
         }
     }
 
+    /// <summary>
+    /// [S-23823] The first attempt that got no answer from the network: another follows within a minute, so nothing is said of it
+    /// (a PC just started or woken asks before its network is up).
+    /// </summary>
+    public bool Passing => Failures == 1 && Status is FetchStatus.Offline or FetchStatus.Unreachable or FetchStatus.TimedOut;
+
     public void Succeeded(DateTimeOffset now)
     {
         LastSuccess = now;

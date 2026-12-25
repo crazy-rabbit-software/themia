@@ -38,8 +38,8 @@ internal sealed class FeedSync : IDisposable
     /// <summary>The last good answer for a feed, regardless of age; never asks.</summary>
     public static Fetched<FeedDocument>? Peek(string url) => FeedService.Peek(url);
 
-    /// <summary>How the last attempt for a feed went (its value may be null: a failure with nothing held).</summary>
-    public Fetched<FeedDocument>? Last(string url) => _answers.Last(url);
+    /// <summary>What a widget draws of a feed: its newest articles, and how the last attempt went where that is to be told ([S-23823]).</summary>
+    public Fetched<FeedDocument>? Last(string url) => _answers.Answer(url);
 
     public bool Busy(string url) => _answers.Busy(url);
 

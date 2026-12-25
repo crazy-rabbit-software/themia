@@ -2,6 +2,7 @@ using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Settings;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 
 namespace Themia.App.Shell.Config;
@@ -46,6 +47,19 @@ public static class DevicePlaceRows
         DeviceLocationState.Unavailable => Str.Shell_Place_DeviceUnavailable.Text(),
         _ => Str.Shell_Place_DeviceLocating.Text(),
     };
+
+    /// <summary>[S-23822] What helps, on the card: Windows' setting where location is off, asking again where Windows found nothing; nothing while it looks.</summary>
+    public static ItemStateAction? Helps(DeviceLocationState waits, Action openSettings, Action again)
+    {
+        ArgumentNullException.ThrowIfNull(openSettings);
+        ArgumentNullException.ThrowIfNull(again);
+        return waits switch
+        {
+            DeviceLocationState.Denied => new ItemStateAction(Str.Shell_Place_DeviceSettings.Text(), openSettings) { Shorter = Str.Common_Settings.Text(), Glyph = Glyphs.Settings },
+            DeviceLocationState.Unavailable => ItemStateAction.Retry(again),
+            _ => null,
+        };
+    }
 
     /// <summary>[S-22523] <see cref="Sentence"/> said shorter, longest first.</summary>
     public static IReadOnlyList<string> Shorter(DeviceLocationState waits) => waits switch
