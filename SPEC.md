@@ -135,6 +135,18 @@ Sections, grouped by area (file order below; search for the heading).
   line stands on the device pixel a card's edge on it is painted at (`GridGeometry.LinePixel`, [S-19622]) and covers
   whole physical pixels (`CrispLine`) so it stays sharp at any DPI. The overlay is
   two geometry paths, rebuilt only on layout. `--render grid <outDir>` renders it in both themes.
+- **[S-23423]** **Two lines go through the centre of the view** (owner, 2026-12-25: "in edit mode there should be alignement
+  helper lines that go through the center of the screen / view"): one across, one down, drawn with the grid in edit mode on
+  every display (`SnapGridOverlay`, `GridGeometry.CentrePixel`). The centre is that of the **visible desktop**, the whole
+  cells the display's own work area holds (`ScreenMetrics.GridArea`), not of the whole display: the layout begins at the
+  visible desktop's corner ([S-19100]) and nothing is placed behind a taskbar. As many cells lie on one side as on the other,
+  so a widget with equal room on both sides has its middle on the line. With an odd number of cells the line runs through
+  the middle of a cell, never moved to a grid line beside it, where it would be half a cell wrong; there a widget of an odd
+  number of cells stands in the middle, with an even number one of an even number. The strip narrower than a cell at the right
+  and the foot ([S-19621]) is no widget's ground and not counted. A picture's grid (the gallery's) has no centre lines.
+  Tests `TenDipCellTests.S23423_`.
+- **[S-23424]** They are a little thicker than the major lines (`CentreWidthPx`: 3 px at 100 %, 4 at 150 %) and stronger
+  (0.55), in the same theme brush, on whole pixels, and lie under the widgets as the grid does.
 
 ## Constraints
 

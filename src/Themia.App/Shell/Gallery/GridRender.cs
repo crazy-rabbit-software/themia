@@ -26,7 +26,7 @@ internal static class GridRender
         "grid",
         "<outDir>",
         """
-        the edit-mode snap grid alone (every 5th line heavier) with a clock snapped to it, both themes over a dark and a light
+        the edit-mode snap grid alone (every 5th line heavier, the two centre lines [S-23423]) with a clock snapped to it, both themes over a dark and a light
         wallpaper, at the window's own DPI (grid-<theme>-<wall>.png) [S-06c]
         """,
         RunAsync);
@@ -48,7 +48,8 @@ internal static class GridRender
         harness.MakeWindow("Themia grid render", new Grid { Children = { screen } }).Show(ScreenWidth, ScreenHeight);
         var scale = harness.Window.Scale;
         var host = new NoticeRender.RenderCardHost(harness.Ticker);
-        var metrics = new ScreenMetrics(ScreenWidth, ScreenHeight);
+        // [S-23423] A taskbar at the foot: the visible desktop is an odd number of rows, its centre inside a cell.
+        var metrics = new ScreenMetrics(ScreenWidth, ScreenHeight) { Allowed = new FracRect(0, 0, 1, 49.2 / 54) };
 
         foreach (var theme in new[] { AppTheme.Dark, AppTheme.Light })
         {
@@ -61,11 +62,12 @@ internal static class GridRender
                 screen.Background = wall;
 
                 var grid = new SnapGridOverlay();
-                grid.Draw(metrics, scale);
+                grid.Draw(metrics, scale, metrics);
                 screen.Children.Add(grid);
 
-                // A widget on the grid, so the major lines can be judged against a snapped edge.
-                var rect = GridGeometry.Settle(new FracRect(0.1, 0.18, 0.3, 0.3), metrics);
+                // A widget on the grid, so the lines can be judged against a snapped edge: as many cells free on either side,
+                // so the centre line runs through its middle.
+                var rect = GridGeometry.GridDims(metrics).Frac(new Core.Widgets.CellBox(33, 8, 30, 14));
                 var cell = GridGeometry.PaintedCell(rect, metrics, scale);
                 var layer = new Canvas { Width = ScreenWidth, Height = ScreenHeight };
                 var card = harness.Track(new WidgetCard(host, WidgetInstance.Create(new WidgetId("clock"), rect)) { Width = cell.Width, Height = cell.Height });

@@ -25,23 +25,29 @@ internal sealed partial class SnapGridOverlay : Grid
     /// <summary>[S-06c] One in five lines, so it can carry a stronger alpha without the wash.</summary>
     private const double MajorOpacity = 0.26;
 
+    /// <summary>[S-23424] Two lines alone, to line widgets up by: they must be found at a glance.</summary>
+    private const double CentreOpacity = 0.55;
+
     private readonly Path _minor = Lines(MinorOpacity);
     private readonly Path _major = Lines(MajorOpacity);
+    private readonly Path _centre = Lines(CentreOpacity);
 
     public SnapGridOverlay()
     {
         IsHitTestVisible = false;
         Children.Add(_minor);
         Children.Add(_major);
+        Children.Add(_centre);
     }
 
     /// <summary>
     /// Draw the grid of <paramref name="metrics"/> (DIPs) at <paramref name="scale"/> physical pixels
     /// per DIP. Lines sit where the snap rounds to (every <see cref="GridGeometry.CellDip"/> from the layout's corner) on
     /// the device pixel a card's edge there is painted on ([S-19622], <see cref="GridGeometry.LinePixel"/>), so a card's
-    /// edge and its line are one pixel at any DPI.
+    /// edge and its line are one pixel at any DPI. [S-23423] <paramref name="centred"/>: the screen whose visible desktop the
+    /// two centre lines go through the middle of (the desktop's grid, the same layout); null for none (a picture's grid).
     /// </summary>
-    public void Draw(ScreenMetrics metrics, double scale)
+    public void Draw(ScreenMetrics metrics, double scale, ScreenMetrics? centred = null)
     {
         // The arrangement's grid drawn over the display: its lines on the display's own DIPs.
         var (cols, rows) = GridGeometry.GridDims(metrics);
@@ -52,6 +58,35 @@ internal sealed partial class SnapGridOverlay : Grid
             width,
             height,
             scale);
+        DrawCentre(metrics, scale, centred);
+    }
+
+    /// <summary>[S-23423] [S-23424] The two centre lines, over the grid's own.</summary>
+    private void DrawCentre(ScreenMetrics metrics, double scale, ScreenMetrics? centred)
+    {
+        if (centred is not { IsUsable: true } screen)
+        {
+            _centre.Data = null;
+            return;
+        }
+
+        var width = GridGeometry.CentreWidthPx(scale);
+        var x = GridGeometry.CrispLine(GridGeometry.CentrePixel(true, screen, scale), scale, width);
+        var y = GridGeometry.CrispLine(GridGeometry.CentrePixel(false, screen, scale), scale, width);
+
+        // One shape, so where they cross is no darker spot.
+        var half = width / (scale > 0 && double.IsFinite(scale) ? scale : 1) / 2;
+        _centre.StrokeThickness = 0;
+        _centre.Fill = _centre.Stroke;
+        _centre.Data = new GeometryGroup
+        {
+            FillRule = FillRule.Nonzero,
+            Children =
+            {
+                new RectangleGeometry { Rect = new Rect(x - half, 0, 2 * half, metrics.Height) },
+                new RectangleGeometry { Rect = new Rect(0, y - half, metrics.Width, 2 * half) },
+            },
+        };
     }
 
     /// <summary>

@@ -496,7 +496,8 @@ internal sealed partial class DesktopWindow
         }
 
         AtLayoutCorner(_gridOverlay, metrics);
-        _gridOverlay.Draw(metrics.Local(), RasterScale);
+        // [S-23423] The centre of this display's own visible desktop, whatever another display showing the view reserves.
+        _gridOverlay.Draw(metrics.Local(), RasterScale, OwnMetrics.Local());
         _gridOverlay.Visibility = Visibility.Visible;
     }
 

@@ -330,7 +330,7 @@ internal static class SceneRender
         if (edit is not null)
         {
             var grid = new SnapGridOverlay();
-            grid.Draw(metrics, job.Scale);
+            grid.Draw(metrics, job.Scale, metrics);
             screen.Children.Add(grid);
         }
 
