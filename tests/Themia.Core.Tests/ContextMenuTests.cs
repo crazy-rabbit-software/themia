@@ -351,6 +351,19 @@ public sealed class ContextMenuTests
     public void S1745_travel_past_three_dips_on_either_axis_is_a_drag(double dx, double dy, bool travelled)
         => Assert.Equal(travelled, CardGestures.Travelled(dx, dy));
 
+    /// <summary>
+    /// [S-23970] Regression (owner, 2026-12-25: "edit mode in context menu should also get an icon"): the line was a toggle, whose
+    /// slot shows its check or nothing, so its pencil was never drawn. No menu builds it with a state.
+    /// </summary>
+    [Fact]
+    public void S23970_edit_mode_is_a_command_under_its_pencil_in_every_menu()
+    {
+        var lines = RepoFiles.CSharp(RepoFiles.Src).SelectMany(File.ReadLines).Where(l => l.Contains("Glyphs.Edit, Str.Shell_Menu_EditMode.Text()", StringComparison.Ordinal)).ToList();
+
+        Assert.Equal(4, lines.Count);
+        Assert.All(lines, l => Assert.DoesNotContain("Checked", l, StringComparison.Ordinal));
+    }
+
     // ---- [S-12952] one leading column ------------------------------------------------------------------
 
     [Fact]
