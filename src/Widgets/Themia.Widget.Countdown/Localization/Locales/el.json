@@ -2,7 +2,6 @@
   "countdown.setup": "Διάλεξε μια ημερομηνία για την αντίστροφη μέτρηση",
   "widget.countdown.label": "Αντίστροφη μέτρηση",
   "widgetsA.catalog.countdown.description": "Ο χρόνος που απομένει ως μια ημερομηνία που σε ενδιαφέρει",
-  "widgetsA.countdown.ago": "πριν από {duration}",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Αυτόματα",
   "widgetsA.countdown.format.days": "Μόνο ημέρες",

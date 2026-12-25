@@ -46,8 +46,7 @@ internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSurfaceA
 
     public CountdownView(IWidgetHost host)
     {
-        _frame = new TimeFrameView(host);
-        _frame.Head.Titled(static () => CountdownFormatter.Untitled(Strings.Current), () => _config.Label, Rename);
+        _frame = new TimeFrameView(host, () => _config.Label, Rename);
         Children.Add(_frame);
     }
 

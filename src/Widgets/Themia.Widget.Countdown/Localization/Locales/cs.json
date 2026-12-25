@@ -3,7 +3,6 @@
   "countdown.setup": "Vyber datum, ke kterému se má odpočítávat",
   "widget.countdown.label": "Odpočet",
   "widgetsA.catalog.countdown.description": "Zbývající čas do data, na kterém ti záleží",
-  "widgetsA.countdown.ago": "před {duration}",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Automaticky",
   "widgetsA.countdown.format.days": "Jen dny",

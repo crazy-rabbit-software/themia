@@ -2,7 +2,6 @@
   "countdown.setup": "Choisissez une date à décompter",
   "widget.countdown.label": "Compte à rebours",
   "widgetsA.catalog.countdown.description": "Le temps restant avant une date qui compte pour toi",
-  "widgetsA.countdown.ago": "il y a {duration}",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Automatique",
   "widgetsA.countdown.format.days": "Jours seulement",

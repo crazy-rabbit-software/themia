@@ -1,14 +1,15 @@
-using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
+using System.Text.Json.Serialization;
+using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Timers;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Stopwatch;
-using Themia.App.Shell;
 
 [assembly: ThemiaWidget("stopwatch", typeof(StopwatchModule))]
 
@@ -32,7 +33,7 @@ public sealed class StopwatchModule : IWidgetModule
         Description = StopwatchStr.Stopwatch_Desc.Local(),
         Glyph = Glyph,
         Traits = WidgetTraits.None,
-        Sizing = c => StopwatchCard.Sizing((StopwatchConfig)c),
+        Sizing = c => TimeFrameLayout.Natural(((StopwatchConfig)c).Head),
         Add = new(AddFolderId.Time, 0, 3),
     };
 

@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Sdk.Timers;
 using Themia.Widget.Pomodoro;
 
 namespace Themia.Core.Widgets;
@@ -35,13 +36,6 @@ public static class PomodoroWords
         return Own(plan.Current) ? [name] : [name, PomodoroStr.Pomodoro_Break.Text(locale)];
     }
 
-    /// <summary>[S-21560] The name in the narrowest line, which has no room for the round: "Focus", "Break".</summary>
-    public static string Least(Locale locale, PomodoroPlan plan)
-    {
-        ArgumentNullException.ThrowIfNull(plan);
-        return plan.Round is null ? Names(locale, plan)[^1] : Name(locale, plan);
-    }
-
     /// <summary>[S-21561] [S-21563] The line under the name: what comes when ("Short break at 10:51 AM"), or that it stands and what comes then ("Paused, then short break").</summary>
     public static IReadOnlyList<string> Context(Locale locale, PomodoroPlan plan, TimeZoneInfo zone)
     {
@@ -51,7 +45,7 @@ public static class PomodoroWords
         }
 
         var time = Clock(locale, ends, zone);
-        var until = PomodoroStr.Pomodoro_To.Format(locale, ("time", time));
+        var until = PomodoroStr.Pomodoro_Until.Format(locale, ("time", TimeWords.Bare(time)));
         return plan.Next switch
         {
             null => [PomodoroStr.Pomodoro_DoneAt.Format(locale, ("time", time)), until],
@@ -62,37 +56,6 @@ public static class PomodoroWords
 
         string At(string phase) => PomodoroStr.Pomodoro_PhaseAt.Format(locale, ("phase", phase), ("time", time));
     }
-
-    /// <summary>
-    /// [S-21561] [S-21563] The two facts: when it ends (or that it stands) and what comes next. [S-21569] <paramref name="titled"/>: the title
-    /// bar says the phase and its round; without one the first fact does ("Focus 2 of 4", "to 10:51 AM").
-    /// </summary>
-    public static IReadOnlyList<(string Label, string Value)> Facts(Locale locale, PomodoroPlan plan, TimeZoneInfo zone, bool titled = true) =>
-    [
-        (titled, plan.Ends) switch
-        {
-            (true, { } ends) => (PomodoroStr.Pomodoro_Fact_Ends.Text(locale), Clock(locale, ends, zone)),
-            (true, null) => (PomodoroStr.Pomodoro_Fact_Timer.Text(locale), Standing(locale, plan)),
-            (false, { } ends) => (Names(locale, plan)[0], PomodoroStr.Pomodoro_To.Format(locale, ("time", Clock(locale, ends, zone)))),
-            (false, null) => (Names(locale, plan)[0], Standing(locale, plan)),
-        },
-        (PomodoroStr.Pomodoro_Fact_Next.Text(locale), plan.Next is { } next ? PomodoroCycle.Label(locale, next) : PomodoroStr.Pomodoro_Done.Text(locale)),
-    ];
-
-    /// <summary>[S-21561] Under the strip's start: "1h 24m left in the cycle"; under a minute it says one, as it still runs.</summary>
-    public static string CycleLeft(Locale locale, PomodoroPlan plan)
-        => PomodoroStr.Pomodoro_CycleLeft.Format(locale, ("time", Formatting.Duration(locale, TimeSpan.FromMinutes(Math.Max(1, (long)plan.CycleLeft.TotalMinutes)))));
-
-    /// <summary>[S-21561] Under the strip's end, beside what is left: "ends 12:06 PM"; empty while it stands.</summary>
-    public static string CycleEnds(Locale locale, PomodoroPlan plan, TimeZoneInfo zone)
-        => plan.CycleEnds is { } ends ? PomodoroStr.Pomodoro_CycleEnds_Beside.Format(locale, ("time", Clock(locale, ends, zone))) : string.Empty;
-
-    /// <summary>[S-21561] The one line under a strip too narrow for two: "Cycle ends 12:06 PM", or what is left while it stands.</summary>
-    public static string CycleAlone(Locale locale, PomodoroPlan plan, TimeZoneInfo zone)
-        => plan.CycleEnds is { } ends ? PomodoroStr.Pomodoro_CycleEnds_Alone.Format(locale, ("time", Clock(locale, ends, zone))) : CycleLeft(locale, plan);
-
-    /// <summary>[S-21562] A row's length, in the app's one wording: "25m".</summary>
-    public static string Minutes(Locale locale, PlannedPhase phase) => Formatting.Duration(locale, TimeSpan.FromSeconds(phase.Seconds));
 
     private static string Standing(Locale locale, PomodoroPlan plan)
         => (plan.Ready ? PomodoroStr.Pomodoro_Ready : PomodoroStr.Pomodoro_Paused).Text(locale);

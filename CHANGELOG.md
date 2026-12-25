@@ -62,6 +62,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The next meeting is simpler: its name, how long until it, when and where, and Join.
 - Weather summary, rain, air quality, sun and moon look like the system widgets: the title bar says it, the rest is one large graph.
 - Single values of the weather, the air, the sun and the moon share the look of the system's single values, with a graph of the value on larger cards.
+- The alarm, countdown, stopwatch, pomodoro and focus session look like the system widgets: the time in the title bar, the buttons below it and one large bar. The alarm's bar is its week, the stopwatch's a bar for each lap, and a ringing alarm shows two large buttons.
 - Now playing has the same title bar as other widgets, with the song and its time, and a large progress bar you can drag. The title bar can be hidden.
 - Screen time has six styles: 7 days, a bar or a gauge against your usual day, 7 days with your usual as a line, 30 days, and days split by app. Click a day to see its time.
 - Screen time apps has six styles: icons and bars, columns, a list, a split bar, a split gauge and areas.

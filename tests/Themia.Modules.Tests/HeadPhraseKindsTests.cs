@@ -138,12 +138,12 @@ public sealed class HeadPhraseKindsTests
     [Fact]
     public void S22494_rolled_up_a_timer_says_what_follows_its_title_only_beside_all_of_the_rest()
     {
-        // "Focus", "2 of 4", "24m 30s", as the frame shares them out rolled up.
-        var (name, aside, time) = (Strong("Focus"), 42.0, HeadLayout.PartGap + 8 + Strong("24m 30s"));
+        // "Focus", "2 of 4", "24:30", as the frame shares them out rolled up.
+        var (name, aside, time) = (Strong("Focus"), 42.0, TimeFrameLayout.TimeRoom(Strong("24:30"), chevron: true));
         var stood = false;
         for (var card = 60; card <= 400; card++)
         {
-            var stands = TimeFrameLayout.BarAside(TimeFrameLayout.BarRoom(card, apart: false, chevron: true), name, aside, time);
+            var stands = TimeFrameLayout.Aside(TimeFrameLayout.TitleRoom(card, apart: false, chevron: true), name, aside, time);
             Assert.True(stands || !stood, $"{card}: gone again");
             stood = stands;
             var said = HeadForms.Up(card - (2 * HeadLayout.Side), name + (stands ? aside : 0), 0, 0, 0, 24, time, mark: true, lead: false, name);
@@ -152,7 +152,6 @@ public sealed class HeadPhraseKindsTests
         }
 
         Assert.True(stood);
-        Assert.Contains("trail = Head.Head.OverviewRoom;", File.ReadAllText(RepoFiles.Source("TimeFrameView.cs")), StringComparison.Ordinal);
     }
 
     /// <summary>A text's width at the title's type, about: an even width a letter.</summary>

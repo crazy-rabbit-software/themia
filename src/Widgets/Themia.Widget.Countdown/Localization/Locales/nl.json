@@ -2,7 +2,6 @@
   "countdown.setup": "Kies een datum om naar af te tellen",
   "widget.countdown.label": "Aftellen",
   "widgetsA.catalog.countdown.description": "Resterende tijd tot een datum die je belangrijk vindt",
-  "widgetsA.countdown.ago": "{duration} geleden",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Automatisch",
   "widgetsA.countdown.format.days": "Alleen dagen",

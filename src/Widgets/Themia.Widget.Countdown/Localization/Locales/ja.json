@@ -2,7 +2,6 @@
   "countdown.setup": "カウントダウンする日付を選択",
   "widget.countdown.label": "カウントダウン",
   "widgetsA.catalog.countdown.description": "大切な日までの残り時間",
-  "widgetsA.countdown.ago": "{duration}前",
   "widgetsA.countdown.dateTime": "{date} {time}",
   "widgetsA.countdown.format.auto": "自動",
   "widgetsA.countdown.format.days": "日数のみ",

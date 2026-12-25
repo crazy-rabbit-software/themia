@@ -2,7 +2,6 @@
   "countdown.setup": "카운트다운할 날짜 선택",
   "widget.countdown.label": "카운트다운",
   "widgetsA.catalog.countdown.description": "중요한 날짜까지 남은 시간",
-  "widgetsA.countdown.ago": "{duration} 전",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "자동",
   "widgetsA.countdown.format.days": "일만",

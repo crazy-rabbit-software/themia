@@ -1,28 +1,16 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
-using Themia.Sdk;
 using Themia.Sdk.Timers;
 using Themia.Widget.Countdown;
-using Themia.Sdk.Bases.Head;
 
 namespace Themia.Core.Widgets;
 
 /// <summary>
-/// [S-21530] What a countdown says on the timers' frame ([S-21510]): the time left in the units that matter by how much is left, the day and
-/// the time it counts to, the whole wait as a strip from the day it was set, and how much of it is over. Past its moment it says how long ago
-/// that was, with no strip. Pure.
+/// [S-21530] What a countdown says on the timers' card ([S-21510]): the time left in the units that matter in its title bar, and how much of the wait is
+/// over as the bar; the day it counts to where no title bar stands. Past its moment it says how long ago that was, its bar full. Pure.
 /// </summary>
 public static class CountdownShown
 {
-    /// <summary>From this many days on the smallest cards say days alone.</summary>
-    public const int DaysAlone = 100;
-
-    /// <summary>The panel from which the days in its last line are written out.</summary>
-    private const double LongDays = 364;
-
-    /// <summary>[S-21530] Its card before anyone resizes it: the time left with its two facts, and the wait under it.</summary>
-    public static WidgetSizing Sizing(HeadConfig head) => HeadLayout.Over(WidgetSizing.Of(300, 130 - HeadLayout.NaturalBand), head);
-
     /// <summary>The name it reads: its own, or "Untitled".</summary>
     public static string Name(CountdownConfig config, Locale locale)
     {
@@ -65,70 +53,30 @@ public static class CountdownShown
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
         var date = Date(locale, day, today);
 
-        // In another year the weekday joins where the card is wide.
-        TimeFact On(string label) => new(label, date)
-        {
-            LongValue = day.Year == today.Year ? null : Strings.Format(locale, Str.Timers_WeekdayDate, ("weekday", LocaleFormat.WeekdayName(locale, day.DayOfWeek, NameWidth.Short)), ("date", date)),
-        };
         var time = LocaleFormat.Time(locale, there.DateTime);
         var name = Name(config, locale);
-        var tip = $"{name}, {CountdownFormatter.FullTargetLabel(target, zone, locale)}";
-        string[] context = [CountdownStr.WidgetsA_Countdown_DateTime.Format(locale, ("date", date), ("time", time)), date];
-        var at = new TimeFact(CountdownStr.Countdown_At.Text(locale), time);
-        if (target <= now)
-        {
-            var gone = now - target;
-            var length = Ago(locale, gone);
-            var little = new TimeWord("\u2212" + Little(locale, gone, both: false));
-            var ago = new TimeWord(gone < TimeSpan.FromMinutes(1) ? length : CountdownStr.WidgetsA_Countdown_Ago.Format(locale, ("duration", Formatting.Duration(locale, gone, 1))));
-            return new TimeShown
-            {
-                Name = name,
-                Figure = length,
-                Tiny = little,
-                Short = little,
-                Line = new TimePair(new TimeWord(name), little),
-                Mini = new TimePair(new TimeWord(name), ago),
-                Context = context,
-                Facts = [On(CountdownStr.Countdown_WasOn.Text(locale)), at],
-                Tooltip = $"{tip}, {length}",
-            };
-        }
-
-        var left = target - now;
-        var figure = Left(locale, left, config.Format);
-        var progress = Progress(config, now);
-        var largest = Little(locale, left, both: false);
-        var both = new TimeWord(Little(locale, left, both: config.Format != CountdownFormat.Days));
+        var gone = target <= now;
+        var left = (target - now).Duration();
+        var figure = gone ? Ago(locale, left) : Left(locale, left, config.Format);
+        var largest = Formatting.Duration(locale, left, 1);
         return new TimeShown
         {
-            Name = name,
+            Names = [name],
             Figure = figure,
-            Widest = Left(locale, Widest(left), config.Format),
-            LongFigure = config.Format == CountdownFormat.Auto && left.TotalDays >= 1 ? Left(locale, left, CountdownFormat.DaysHoursMinutes) : null,
-            Tiny = new TimeWord(left.TotalDays >= DaysAlone ? LocaleFormat.Integer(locale, (long)left.TotalDays) : largest),
-            Short = both,
-            Line = new TimePair(new TimeWord(name), new TimeWord(largest)),
-            Mini = new TimePair(new TimeWord(name), both),
-            Context = context,
-            Facts = [On(CountdownStr.Countdown_On.Text(locale)), at],
-            Strip = progress is null ? null : room => CountdownSpan.Strip(locale, config.Created, target, now, zone, every: room.CardHeight >= CountdownSpan.EveryFrom),
-            Foot = progress is { } share ? [new TimeSegment(1, TimeTone.Now, share)] : [],
-            Tail = progress is { } over ? room => (Set(locale, config.Created, now, zone, room.CardWidth >= LongDays), CountdownStr.Countdown_WaitOver.Format(locale, ("percent", LocaleFormat.Percent(locale, Math.Floor(over * 100))))) : null,
-            Tooltip = $"{tip}, {figure}",
+            Widest = gone ? null : Left(locale, Widest(left), config.Format),
+            Short = gone ? ["\u2212" + largest] : [Formatting.Duration(locale, left, 2), largest],
+            Line = [CountdownStr.WidgetsA_Countdown_DateTime.Format(locale, ("date", date), ("time", time)), date],
+
+            // Under the title bar the bar is alone; one whose wait has no known start has none, and says its day.
+            LineUntitled = true,
+            Bar = Progress(config, now) is { } share ? TimeBar.Of(share) : null,
+            Tooltip = $"{name}, {CountdownFormatter.FullTargetLabel(target, zone, locale)}, {figure}",
         };
     }
 
     /// <summary>"Sat, Dec 26", in another year "Jul 3, 2027".</summary>
     private static string Date(Locale locale, DateOnly day, DateOnly today)
         => LocaleFormat.Date(locale, day, day.Year == today.Year ? DateStyle.WeekdayMonthDayShort : DateStyle.Medium);
-
-    private static string Set(Locale locale, DateTimeOffset created, DateTimeOffset now, TimeZoneInfo zone, bool whole)
-    {
-        var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(created, zone).DateTime);
-        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
-        return CountdownStr.Countdown_Set.Format(locale, ("day", whole && day.Year == today.Year ? TimeWords.LongDay(locale, day, DateStyle.MonthDay) : Date(locale, day, today)));
-    }
 
     // ---- the lengths ------------------------------------------------------------------------------------
 
@@ -147,19 +95,11 @@ public static class CountdownShown
         };
     }
 
-    /// <summary>The same units with two figures each, the days with those they have: hours that go from 9 to 23 move no step.</summary>
+    /// <summary>The same units, minutes and seconds with two figures each; days and hours with those they have, as they lose one once in the wait.</summary>
     private static TimeSpan Widest(TimeSpan left)
     {
         var days = left.TotalDays >= 1 ? long.Parse(new string('8', ((long)left.TotalDays).ToString(System.Globalization.CultureInfo.InvariantCulture).Length), System.Globalization.CultureInfo.InvariantCulture) : 0;
-        return new TimeSpan((int)days, left.TotalHours >= 1 ? 20 : 0, left.TotalMinutes >= 1 ? 48 : 0, 48);
-    }
-
-    /// <summary>"3d 5h", "5:18h", "18:20": the smallest cards'; <paramref name="both"/> false: the largest unit alone.</summary>
-    private static string Little(Locale locale, TimeSpan span, bool both)
-    {
-        var days = (long)span.TotalDays;
-        return days == 0 ? both ? ShortSpan.Two(locale, span) : ShortSpan.One(locale, span)
-            : Formatting.Duration(locale, span, both && days < DaysAlone ? 2 : 1);
+        return new TimeSpan((int)days, left.TotalHours < 1 ? 0 : left.Hours < 10 ? 8 : 20, left.TotalMinutes >= 1 ? 48 : 0, 48);
     }
 
     /// <summary>[S-140] "2 days ago", "5 hours ago", "just now".</summary>

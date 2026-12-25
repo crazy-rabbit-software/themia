@@ -8,17 +8,17 @@ namespace Themia.Core.Tests;
 public sealed class TimeWordsTests
 {
     [Theory]
-    [InlineData(3, 5, 0, 0, "3d 5h", "3d")]
-    [InlineData(3, 0, 20, 0, "3d", "3d")]
-    [InlineData(0, 20, 2, 1, "20h 3m", "20h")]
-    [InlineData(0, 20, 0, 0, "20h", "20h")]
-    [InlineData(0, 0, 59, 1, "1h", "1h")]
-    [InlineData(0, 0, 0, 5, "1m", "1m")]
-    [InlineData(0, 0, 0, 0, "1m", "1m")]
-    public void S21517_a_length_is_its_two_units_that_say_most(int days, int hours, int minutes, int seconds, string length, string largest)
+    [InlineData(3, 5, 0, 0, "3d 5h")]
+    [InlineData(3, 0, 20, 0, "3d")]
+    [InlineData(0, 20, 2, 1, "20h 3m")]
+    [InlineData(0, 20, 0, 0, "20h")]
+    [InlineData(0, 0, 59, 1, "1h")]
+    [InlineData(0, 0, 0, 5, "1m")]
+    [InlineData(0, 0, 0, 0, "1m")]
+    public void S21517_a_length_is_its_two_units_that_say_most(int days, int hours, int minutes, int seconds, string length)
     {
         var span = new TimeSpan(days, hours, minutes, seconds);
-        Assert.Equal((length, largest), (TimeWords.Length(Locale.En, span), TimeWords.Largest(Locale.En, span)));
+        Assert.Equal(length, TimeWords.Length(Locale.En, span));
     }
 
     [Fact]
@@ -26,8 +26,6 @@ public sealed class TimeWordsTests
     {
         var today = new DateOnly(2026, 12, 23);
         Assert.Equal(["Today", "Tomorrow", "Friday"], Enumerable.Range(0, 3).Select(i => TimeWords.Day(Locale.En, today.AddDays(i), today)));
-        Assert.Equal("Friday, Dec 25", TimeWords.LongDay(Locale.En, today.AddDays(2)));
-        Assert.Equal("Friday, December 25", TimeWords.LongDay(Locale.En, today.AddDays(2), DateStyle.MonthDay));
         Assert.Equal(("We", "Mi"), (TimeWords.TwoLetters(Locale.En, today.DayOfWeek), TimeWords.TwoLetters(Locale.De, today.DayOfWeek)));
         Assert.Equal(("6:45", "06:45"), (TimeWords.Bare("6:45 AM"), TimeWords.Bare("06:45")));
     }

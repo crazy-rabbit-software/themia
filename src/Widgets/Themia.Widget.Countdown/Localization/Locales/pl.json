@@ -2,7 +2,6 @@
   "countdown.setup": "Wybierz datę do odliczania",
   "widget.countdown.label": "Odliczanie",
   "widgetsA.catalog.countdown.description": "Czas pozostały do ważnej dla Ciebie daty",
-  "widgetsA.countdown.ago": "{duration} temu",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Automatycznie",
   "widgetsA.countdown.format.days": "Tylko dni",

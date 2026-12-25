@@ -2,7 +2,6 @@
   "countdown.setup": "లెక్కించడానికి ఒక తేదీని ఎంచుకోండి",
   "widget.countdown.label": "కౌంట్‌డౌన్",
   "widgetsA.catalog.countdown.description": "మీకు ముఖ్యమైన ఒక తేదీ వరకు మిగిలిన సమయం",
-  "widgetsA.countdown.ago": "{duration} క్రితం",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "స్వయంచాలకం",
   "widgetsA.countdown.format.days": "రోజులు మాత్రమే",

@@ -50,8 +50,7 @@ internal sealed partial class AlarmView : Grid, IWidgetView, IWidgetOpens, IWidg
     public AlarmView(IWidgetHost host)
     {
         _host = host;
-        _frame = new TimeFrameView(host);
-        _frame.Head.Titled(static () => AlarmStr.Alarm_Label.Text(), () => _config.Label, Rename);
+        _frame = new TimeFrameView(host, () => _config.Label, Rename);
         Children.Add(_frame);
     }
 

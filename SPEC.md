@@ -6642,54 +6642,40 @@ files: `Themia.Sdk/Cards/` (the rules, pure) and `Themia.Sdk.WinUI/Cards/` (thei
 
 ### The frame of the alarm and the timers (TIME)
 
-What the alarm, the countdown, the stopwatch, the pomodoro and the focus session share (WR-171: rules in place of a base). Owning files:
-`Themia.Sdk/Timers/` (the rules, pure) and `Themia.Sdk.WinUI/Timers/` (their drawing), on the controls' shared parts; tests `TimeFrameTests`.
+What the alarm, the countdown, the stopwatch, the pomodoro and the focus session share (WR-171, WR-197: the system widgets' design). Owning files:
+`Themia.Sdk/Timers/` (the rules, pure) and `Themia.Sdk.WinUI/Timers/` (their drawing), on the meters' and the controls' shared parts; tests
+`TimeFrameTests` and, over every kind's real words, `TimerWalk`.
 
-- **[S-21510]** **One frame, laid out by the box alone** (`TimeFrameLayout`): under 40 wide the least word or glyph, under 30 high a line,
-  under 100 wide two centred lines, under 50 high one row, under 90 a row of two lines, else a tile; from 200 by 130 a panel under the
-  lists' title bar. A kind hands it words, figures and buttons (`TimeShown`) and places nothing itself. In a panel the figure stands at the
-  top left, two facts beside it (one group, 24 after it, at most 240 wide) or, in a card under 260 or where they do not fit, under it. What
-  does not fit whole is left out, the longest wording first; only a name the user typed may end in an ellipsis, one the kind words takes its shorter wording. What is left over stays empty at the foot.
-- **[S-21511]** **The figure is one translated sentence** (`TimeFigure`): what holds a digit is the figure, the words round it its unit,
-  smaller and secondary, a narrow space after the digits. A card with nothing to count says one sentence whole instead
-  (`TimeShown.Says`), its buttons beside it in a row and under it in a higher card.
-- **[S-21512]** **One table of steps** (`TimeSteps`): 14 in a thin row, 20 in a row, 28 in a tile, 40 in a panel, 68 from 400 by 300 (a card that
-  has a table in any phase: only once the table has a column of its own, so a larger card never shows fewer of its rows) or from 800 by 180; picked from the widest text the figure can have, the next smaller where that does not fit. A larger panel never draws the
-  figure smaller and never loses its facts or its strip to a larger one; a card of any form says all that a smaller one it holds says:
-  the name, the figure, when that is (every word of it: where not every fact has a line, one line says them all), a button (a ring's answers come before its words).
-  A line and a figure's name take the longer of the kind's two short words where it is whole, the shorter one before none.
-- **[S-21513]** **Its buttons** (`TimeAction`): in the title bar at the bar's size; in a row at the end from 260 wide, where they cost
-  the name no letter and the words beside it nothing (the figure takes its smaller step first), in a tile on the first
-  line (one under 160 wide, and until the whole name stands beside them all), 22 square, with the bar hidden at the end of the figure's line, the facts between the two where they fit. A switch keeps its one size. What must be
-  answered (`Answers`) takes the strip's place in a panel, the end of a row, the foot of a tile, as words, there under what the card says of the moment once it is high enough for both, up to 8 apart from it by half of the height left. In the title bar all glyph
-  buttons stand (three too), or the first alone, or none (`TimeFrameLayout.BarButtons`): more than one never costs the title a letter.
-- **[S-21514]** **The strip shows the whole span** (`TimeStrip`): segments 4 high, 4 apart, past ones the accent at 45 %, the present one the
-  accent, what is to come the track, what is set but off grey; its labels take the longest wording that stays 6 apart, else those in the
-  way go and never the last. A sentence may stand in its place. In rows, tiles and a panel with no room for it the span is the running
-  line ([S-21002]). Either stands 12 under the last line over it at every size, 8 only where the card ends before: bare room is under the
-  strip, never over it. In a panel a fact that leaves the running line no 8 clear goes; a row too low for text and line has no line.
-  A tile draws it too from 150 by 138 where one line says every fact (else from 180 high), its last line from 230: the heights at which a
-  panel has them, whose facts give way to that one line first.
-- **[S-21515]** **A title bar's aside** (`HeadView.Aside`): regular secondary words after the title ("2 of 4", "paused"), no part of the name.
-  It is the first to leave the bar, before any button (`TimeFrameLayout.BarAside`): no button comes or goes with a state's word.
-  On a card's edge the last glyph stands as the title bar's own does ([S-22487]).
-- **[S-21516]** **Rows under the strip** are facts ([S-21003]) or the kind's own table: whole ones, facts never a single one and with a caption over
-  them once three fit, a table from its heading and one row; from 560 wide
-  in a column of their own. The first column is then as wide as the figure with its facts beside it (264 at least), where that leaves the
-  rows a column of 236.
+- **[S-21510]** **One card, the system widgets' own** (`TimeFrameLayout`; WR-197, [S-22601]): the lists' title bar says the name and, at its right end, the
+  time; the body has the meters' margins (12, 8 in a card under 100 wide) and one thick bar fills it. Over the bar one line 28 high says what the time
+  means, the buttons at its right; a larger card is the same one larger, and nothing joins. Too low for the line and a bar of 8 under it the bar stands
+  alone. With the title bar hidden the line says the time too, and stands only where the bar keeps 16: the bar goes first (WR-187). Under 100
+  wide the time stands in the middle, the main button under it where there is room, the bar under both; a card one line high says the name and the time.
+  With nothing to draw yet a low card says its line. A kind hands it words, buttons and a bar (`TimeShown`) and places nothing itself.
+- **[S-21511]** **The time is one translated sentence** (`TimeFigure`): what holds a digit is semibold at the body's size, the words round it its unit,
+  small and secondary, a narrow space after the digits. It holds the room of its widest (`TimeShown.Widest`), so a tick moves nothing (WR-189). It is quiet while it does not
+  run and in the caution colour while an alarm rings. Where it would cut the name its shorter wording stands ("6:45").
+- **[S-21512]** **Nothing is cut**: of the line's wordings the longest that is whole stands, else none; of the names the longest that is whole beside the
+  time, and only one the user typed may end in an ellipsis. Every size and place is the box's: a card of the same form one step wider or higher never
+  says less. No card is empty: one too small for any word or button has the kind's glyph. Tests `TimeFrameTests.S21512_` and each kind's walk.
+- **[S-21513]** **Its buttons** (`TimeAction`) are 28 square, 4 apart, at the line's right: the main one in the accent, the others their glyph alone until the
+  pointer is on them; greyed in their place where they do nothing. All of them stand where the words keep 100, else the main one alone; every one is a
+  line of the card's menu. A switch keeps its one size. What must be answered now (`Answers`) takes the line's and the bar's place as two large
+  buttons that fill the body, in words where they fit, else as glyphs; in a card under 100 wide one under the other.
+- **[S-21514]** **The bar** (`TimeBar`, `TimeBars`) is the meters' thick bar ([S-22612]), its corners half its height, 12 at most: one share filled in the accent over
+  its track; or sections 2 apart, each in its own colour and strength, round only at the bar's two ends; or a chart of equal columns from the foot. Nothing is
+  written on it. Names of its sections stand under them where the bar keeps 12, in the longest wording whose names all stay apart. A tick
+  writes only the stretch that changed.
+- **[S-21515]** **A title bar's aside** (`HeadView.Aside`): regular secondary words after the title ("2 of 4"), no part of the name. It stands only where the
+  whole title, it and the time fit (`TimeFrameLayout.Aside`), so it is the first to leave.
+- **[S-21516]** *(Retired 2026-12-25 with the timers' new design, WR-197: facts and tables under the strip; a larger card says nothing more, WR-180.)*
 - **[S-21517]** **The frame's words** (`TimeWords`): the time until a moment is `Formatting.Duration`'s in two units ([S-22030]), a begun minute counted whole; "in 20h 3m";
-  "Today", "Tomorrow", else the weekday; "Friday, Dec 25"; two letters of a weekday. Tests `TimeWordsTests`.
+  "Today", "Tomorrow", else the weekday; two letters of a weekday. Tests `TimeWordsTests`.
 - **[S-21518]** **What warns has a ground** (`TimeShown.Plate`): on a Transparent card an alarm that rings lies on the plate of [S-20969], the
   level's own ground under the whole card at every size, on which everything stands as on a card. Test `TimeFrameTests.S21518_`.
-- **[S-21519]** **No card leaves a half of itself empty** (`TimeFrameLayout.Broad`, `TimeStripLayout.Stands`): a tile from 200 wide (a card of
-  300 by 130 at a scale over 1) says beside its figure what the panel of its width says first: the two facts, with the strip under them,
-  or after them where it is too low; else the strip after its own line of words, on that line; a ring's words beside the figure, its answers
-  under both. Each stands whole or not at all, and none that the panel would not have. A panel too low for the strip under its facts stands
-  it after the figure.
-- **[S-21549]** **The box alone decides the form, never the phase** (`TimeShown.Phases`): a kind hands the frame its card in every phase in its
-  widest words (paused, a break, past an hour, refused), and a look stands only where it keeps them all: the figure's step, the buttons, the
-  facts' width, the strip. A row of such a card has its buttons once the name in full and a word of the phase stand beside them; a word
-  button is as wide as the widest word any phase has there. Walked for every kind by `TimerWalk.Moves` and `TimerWalk.Shortened`.
+- **[S-21519]** *(Retired 2026-12-25 with the timers' new design, WR-197: what a tile said beside its figure; the bar fills the card, [S-21510].)*
+- **[S-21549]** **The box alone decides what stands, never the phase**: running, paused, past an hour or refused, the bar, its names and the buttons keep their
+  boxes. Walked for every kind by `TimerWalk.Moves`.
 - **[S-21550]** **A timer's time in the smallest boxes** (`ShortSpan`): alone in a box 20 wide "5′" (whole minutes begun), "1h" from an hour, "42″" under a
   minute; in one 40 wide "5:47", from an hour "1:02h", the seconds gone. Tests `ShortSpanTests`.
 - **[S-21661]** **A card drawn whole from one pure rule** (`CardFace`, `CardPart`; `CardFaceView`): for a box the rule gives a list of parts, a
@@ -17411,7 +17397,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   has its own. The overview keeps its room before the full title does; the title is cut behind an ellipsis down to its first four letters (or the whole of a
   shorter one), and never to fewer. A wider bar never says less. Tests `HeadPhraseKindsTests.S22493_` (every kind with a title bar, 60 to 400 wide).
 - **[S-22494]** **Rolled up, a timer keeps its time** (`TimeFrameView`): the overview of the pomodoro, the focus session, the stopwatch, the alarm and the countdown
-  is the time left, run or due, and stays as every figure does ([S-22490]). What stands after the title ("2 of 4", "paused") stands only where the whole
+  is the time left, run or due, and stays as every figure does ([S-22490]). What stands after the title ("2 of 4") stands only where the whole
   title, it, the time and the chevron fit; it is the first to leave. Test `HeadPhraseKindsTests.S22494_`.
 - **[S-22495]** **An overview that warns has a ground on no card** (`HeadPhrase.PlateOf`, `HeadView`): rolled up on Transparent an overview in words with a critical or a
   caution part ("1 almost full") lies on a plate of its colour's own ground, radius 4, in the gaps it keeps, as a phrase does ([S-22491]). A plain overview,
@@ -18123,8 +18109,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   Tests `ItemControlsTests.S18693_`.
 - **[S-18694]** *(Retired 2026-12-24 with the gauge base's sizing, [S-17861]: no gauge has controls of its own.)*
 - **[S-18700]** *(Retired 2026-12-24: no kind's Style picks its base; the timers have a frame of their own, [S-21510]. `BaseStyles` keeps the Gauge look's words, [S-19402].)*
-- **[S-21585]** **The stopwatch, the pomodoro and the focus session have one design and no Style** (WR-171): they stand on the timers' one frame
-  ([S-21510]), their size decides what the styles did. A style a file still names (row, thin, tile, gauge) is an unknown key: dropped at load and
+- **[S-21585]** **The stopwatch, the pomodoro and the focus session have one design and no Style** (WR-171): they stand on the timers' one card
+  ([S-21510]). A style a file still names (row, thin, tile, gauge) is an unknown key: dropped at load and
   logged, the widget and the rest of its config kept. They paint no items of the item layer. Tests `SizeFollowsCardTests.S21585_`,
   `TimeStylesHostTests.S21585_`.
 - **[S-19740]** **The slider part** (the session lead's design, told the owner 2026-12-09: "Volume and Brightness are the item

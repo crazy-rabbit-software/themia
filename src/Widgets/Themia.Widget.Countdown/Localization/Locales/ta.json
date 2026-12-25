@@ -2,7 +2,6 @@
   "countdown.setup": "எண்ணுவதற்கு ஒரு தேதியைத் தேர்ந்தெடுக்கவும்",
   "widget.countdown.label": "கவுண்ட்டவுன்",
   "widgetsA.catalog.countdown.description": "உங்களுக்கு முக்கியமான ஒரு தேதி வரை மீதமுள்ள நேரம்",
-  "widgetsA.countdown.ago": "{duration} முன்பு",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "தானியங்கு",
   "widgetsA.countdown.format.days": "நாட்கள் மட்டும்",

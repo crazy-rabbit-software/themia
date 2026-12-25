@@ -2,7 +2,6 @@
   "countdown.setup": "Выберите дату для обратного отсчёта",
   "widget.countdown.label": "Обратный отсчет",
   "widgetsA.catalog.countdown.description": "Сколько осталось до важной для вас даты",
-  "widgetsA.countdown.ago": "{duration} назад",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Авто",
   "widgetsA.countdown.format.days": "Только дни",

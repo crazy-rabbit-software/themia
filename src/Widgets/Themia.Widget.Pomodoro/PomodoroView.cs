@@ -14,7 +14,6 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-21566] The Pomodoro on the timers' one frame: <see cref="PomodoroCard"/> says what it reads, <see cref="TimeFrameView"/> where it stands,
-/// and the phases to come are drawn here (<see cref="CardTableView"/>). Every control is on the card's menu, the two nudges there alone.
 /// </summary>
 internal sealed partial class PomodoroView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetSizeAware, IWidgetContextActions, IWidgetInset, IWidgetGroundAware
 {
@@ -27,7 +26,6 @@ internal sealed partial class PomodoroView : Grid, IWidgetView, IWidgetSurfaceAw
     private readonly TimeFrameView _frame;
 
     /// <summary>Bare: the frame's box for it already stands on the inset.</summary>
-    private readonly CardTableView _list = new() { Scrolls = true, Bare = true };
 
     private readonly PomodoroActs _acts;
 
@@ -49,7 +47,7 @@ internal sealed partial class PomodoroView : Grid, IWidgetView, IWidgetSurfaceAw
     public PomodoroView(IWidgetHost host)
     {
         _acts = new PomodoroActs(() => SetRunning(!_running), () => Nudge(-1), () => Nudge(+1), Reset, Skip);
-        _frame = new TimeFrameView(host) { Table = _list, TableLaid = List };
+        _frame = new TimeFrameView(host, renames: false);
         Children.Add(_frame);
 
         ApplyPhases();
@@ -96,22 +94,7 @@ internal sealed partial class PomodoroView : Grid, IWidgetView, IWidgetSurfaceAw
         Render();
     }
 
-    public void ApplySize(WidgetArea area)
-    {
-        var titled = Titled;
-        _area = area;
-        _frame.Size(area);
-        if (_ticker is not null && titled != Titled)
-        {
-            Render();
-        }
-    }
-
-    private WidgetArea _area;
-
-    /// <summary>[S-21569] The card has its title bar, or is too small for one; one not measured yet counts as such.
-    /// The area begins one inset under the card's top edge, which the frame's negative margin takes back: the card is that much taller.</summary>
-    private bool Titled => PomodoroCard.Titled(_config.Head.Place != HeadPlace.Hidden, _area.Width, _area.Height - _frame.Head.Margin.Top);
+    public void ApplySize(WidgetArea area) => _frame.Size(area);
 
     private void ApplyPhases()
     {
@@ -285,18 +268,7 @@ internal sealed partial class PomodoroView : Grid, IWidgetView, IWidgetSurfaceAw
         _ends = _running ? PomodoroPlan.End(_ends, _clock(), _state.RemainingSeconds) : null;
         var (locale, plan) = (Strings.Current, Plan());
 
-        // The title is the phase, not a name of the widget: nobody renames it.
-        _frame.Head.Head.Title = PomodoroWords.Name(locale, plan);
-        _frame.Show(PomodoroCard.Shown(locale, plan, TimeZoneInfo.Local, _acts, Titled), PomodoroWords.Round(locale, plan));
-    }
-
-    private void List(TimeRowsPlan? room)
-    {
-        if (room is { } given)
-        {
-            var (shape, rows) = PomodoroCard.List(Strings.Current, Plan(), TimeZoneInfo.Local, given);
-            _list.Show(shape, rows);
-        }
+        _frame.Show(PomodoroCard.Shown(locale, plan, TimeZoneInfo.Local, _acts));
     }
 
     public void Detach()

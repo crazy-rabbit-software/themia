@@ -1,5 +1,5 @@
-using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
+using System.Text.Json.Serialization;
 using Themia.App.Shell;
 using Themia.App.Shell.Config;
 using Themia.App.Widgets;
@@ -7,9 +7,10 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Timers;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Alarm;
-using Themia.Sdk.Kit;
 
 [assembly: ThemiaWidget("alarm", typeof(AlarmModule))]
 
@@ -35,7 +36,7 @@ public sealed class AlarmModule : IWidgetModule
         Label = AlarmStr.Alarm_Label.Local(),
         Description = AlarmStr.Alarm_Desc.Local(),
         Glyph = Glyph,
-        Sizing = static config => AlarmShown.Sizing(((AlarmConfig)config).Head),
+        Sizing = static config => TimeFrameLayout.Natural(((AlarmConfig)config).Head),
         Traits = WidgetTraits.None,
         Add = new(AddFolderId.Time, 0, 1),
     };

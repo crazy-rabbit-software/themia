@@ -6,41 +6,53 @@ using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.Timers;
 using Themia.Sdk.WinUI.Bases.Head;
+using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.Sdk.WinUI.Timers;
 
 /// <summary>
-/// [S-21510] The alarm's, the countdown's, the stopwatch's, the pomodoro's and the focus session's one view: the lists' title bar
-/// (<see cref="HeadFrame"/>) with the kind's buttons or its switch at its end, and the body <see cref="TimeFrameLayout"/> lays out. A
-/// kind hands it a <see cref="TimeShown"/> on every tick, and its table's element where it has one.
+/// [S-21510] The alarm's, the countdown's, the stopwatch's, the pomodoro's and the focus session's one view, the system widgets' own design: the
+/// lists' title bar (<see cref="HeadFrame"/>) with the name and the time, and the body <see cref="TimeFrameLayout"/> lays out. A kind hands it a
+/// <see cref="TimeShown"/> on every tick.
 /// </summary>
 /// <example>
-/// The kind's view: <c>_frame = new TimeFrameView(host)</c>, <c>_frame.Head.Titled(...)</c>, <c>Children.Add(_frame)</c>;
-/// <c>Attach(surface)</c>, then <c>Use(config.Head)</c> on every attach and config; <c>Size(area)</c>, <c>Ground</c>, <c>Show(shown)</c>,
-/// <c>Head.Actions</c> on the card's menu, <c>Detach()</c>. Its <see cref="ContentInset"/> is <see cref="ContentInset.None"/>.
+/// The kind's view: <c>_frame = new TimeFrameView(host)</c>, <c>Children.Add(_frame)</c>; <c>Attach(surface)</c>, then <c>Use(config.Head)</c> on every
+/// attach and config; <c>Size(area)</c>, <c>Ground</c>, <c>Show(shown)</c>, <c>Head.Actions</c> on the card's menu, <c>Detach()</c>. Its
+/// <see cref="ContentInset"/> is <see cref="ContentInset.None"/>.
 /// </example>
 public sealed partial class TimeFrameView : Grid
 {
     private readonly TimeFace _face = new();
-    private readonly StackPanel _words = new() { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S2, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(HeadLayout.PartGap, 0, 0, 0) };
-    private readonly StackPanel _glyphs = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-    private readonly List<FrameworkElement> _bar = [];
-
+    private readonly TextRuler _ruler = new();
     private readonly Border _plate = new() { CornerRadius = new CornerRadius(ShellMetrics.OverlayRadius), IsHitTestVisible = false, Visibility = Visibility.Collapsed };
 
+    private HeadConfig _head = new();
     private WidgetGround _ground;
     private ColourRole? _plated;
+    private bool _bare;
     private WidgetArea _area;
     private TimeShown? _shown;
-    private string _shape = string.Empty;
+    private readonly bool _renames;
 
-    public TimeFrameView(IWidgetHost host)
+    /// <param name="host">The widget's host.</param>
+    /// <param name="title">Where the kind's config holds its title (an alarm's name); left out, the head's own.</param>
+    /// <param name="keep">What keeps a typed title.</param>
+    /// <param name="renames">Whether the title is a name the user may change; a phase's is not.</param>
+    public TimeFrameView(IWidgetHost host, Func<string>? title = null, Action<string>? keep = null, bool renames = true)
     {
+        _renames = renames;
         Head.Head.Searchable = false;
-        Head.Least(static () => TimeFrameLayout.Body, host);
+        if (renames)
+        {
+            Head.Titled(Title, title, keep);
+        }
+
+        // [S-22601] The area begins one inset under the card's top edge.
+        Head.Least(() => TimeFrameLayout.Least(_area.Width, _area.Height - ListEdge.Margin.Top), host);
         Head.BodySized = Stand;
         Head.Add(_face);
 
@@ -50,24 +62,10 @@ public sealed partial class TimeFrameView : Grid
         Children.Add(Head);
     }
 
-    /// <summary>The title bar and the body under it: its title and its menu lines are the kind's to ask for.</summary>
+    /// <summary>The title bar and the body under it.</summary>
     public HeadFrame Head { get; } = new();
 
-    /// <summary>A table of the kind's own (<see cref="TimeRows.Own"/>), drawn by the kind in the box it is told (<see cref="TableLaid"/>): rows of 30 under a heading of 20. Facts need none.</summary>
-    public FrameworkElement? Table
-    {
-        get => _face.Table;
-        set => _face.Table = value;
-    }
-
-    /// <summary>Told in the measure pass, before the table is measured: how many whole rows, in what box; null: none.</summary>
-    public Action<TimeRowsPlan?>? TableLaid
-    {
-        get => _face.TableLaid;
-        set => _face.TableLaid = value;
-    }
-
-    /// <summary>[S-20056] On its card, or transparent: the words and the title then reach the card's edges.</summary>
+    /// <summary>[S-20056] On its card, or transparent: the words and the bar then reach the card's edges.</summary>
     public WidgetGround Ground
     {
         set
@@ -81,16 +79,15 @@ public sealed partial class TimeFrameView : Grid
     private void Grounded()
     {
         var transparent = _ground == WidgetGround.Transparent;
-        var bare = transparent && _plated is null;
+        _bare = transparent && _plated is null;
         _plate.Visibility = transparent && _plated is not null ? Visibility.Visible : Visibility.Collapsed;
         if (_plated is { } role)
         {
             _plate.Background = Family.Brush(role);
         }
 
-        Head.Ground = bare ? WidgetGround.Transparent : _ground == WidgetGround.Transparent ? WidgetGround.Card : _ground;
-        Head.Apart = bare;
-        _face.Bare = bare;
+        Head.Ground = _bare ? WidgetGround.Transparent : WidgetGround.Card;
+        Head.Apart = _bare;
         if (_area.IsMeasured)
         {
             Stand(Head.Size(_area));
@@ -104,46 +101,45 @@ public sealed partial class TimeFrameView : Grid
     /// <summary>The title bar as the config has it now.</summary>
     public void Use(HeadConfig head)
     {
-        ArgumentNullException.ThrowIfNull(head);
+        _head = head ?? throw new ArgumentNullException(nameof(head));
         Head.Show(head);
-        Stand();
+        if (_area.IsMeasured)
+        {
+            Stand(Head.Size(_area));
+        }
     }
 
     public void Size(WidgetArea area)
     {
         _area = area;
         Stand(Head.Size(area));
+        Word();
     }
 
     private void Stand(WidgetArea slot)
-    {
-        _slot = slot;
-        Stand();
-    }
+        => _face.Stand(_area.IsMeasured ? Math.Max(0, _area.Height - slot.Height) : 0, _head.Place != HeadPlace.Hidden, _bare);
 
-    private WidgetArea _slot;
-    private string _aside = string.Empty;
-
-    private void Stand()
-    {
-        var barred = _area.IsMeasured && _slot.Height < _area.Height;
-        _face.Under(barred, barred ? _area.Height - _slot.Height : 0);
-        Fold();
-    }
-
-    /// <summary>Draw <paramref name="shown"/>; <paramref name="aside"/> stands after the title ("2 of 4", "paused").</summary>
-    public void Show(TimeShown shown, string aside = "")
+    /// <summary>Draw <paramref name="shown"/>.</summary>
+    public void Show(TimeShown shown)
     {
         _shown = shown ?? throw new ArgumentNullException(nameof(shown));
-        _aside = aside ?? string.Empty;
         if (shown.Plate != _plated)
         {
             _plated = shown.Plate;
             Grounded();
         }
 
-        Head.Head.Overview(shown.Short.Glyph ? string.Empty : shown.Short.Text, shown.Short.Role ?? ColourRole.TextSecondary);
-        Bar(shown);
+        // The time whole, and where that would cut the name its shorter wording ("6:45").
+        IReadOnlyList<IReadOnlyList<MeterRun>> words = [], held = [];
+        if (shown.Figure.Length > 0)
+        {
+            var brief = shown.Short.Count > 0 ? shown.Short[0] : shown.Figure;
+            (words, held) = ([shown.Runs, shown.Cut(brief)], [shown.Held, shown.Cut(FigureTemplate.Of(brief))]);
+        }
+
+        Head.Head.Overview(words, 0, held);
+        Head.Head.Answer(words, held);
+        Word();
         _face.Show(shown);
     }
 
@@ -154,130 +150,51 @@ public sealed partial class TimeFrameView : Grid
         return [.. (shown.Answers.Count > 0 ? shown.Answers : shown.Actions).Where(a => a.Enabled).Select(a => new WidgetAction(a.Glyph, a.Name, a.Run))];
     }
 
-    /// <summary>The kind's title bar ends in its buttons: 24 line buttons, a word or the switch at their one size.</summary>
-    private void Bar(TimeShown shown)
+    // ---- the title ----------------------------------------------------------------------------
+
+    /// <summary>The bar's line, and what the time takes of it at its widest.</summary>
+    private (double Line, double Time) Room()
     {
-        // What must be answered stands in the body, and nothing beside it in the bar.
-        var actions = shown.Answers.Count > 0 ? [] : shown.Actions;
-        var shape = string.Concat(actions.Select(a => a.On is not null ? 's' : a.Word is null ? 'g' : a.Main ? 'M' : 'w'));
-        if (shape != _shape)
-        {
-            _shape = shape;
-            _bar.Clear();
-            _words.Children.Clear();
-            _glyphs.Children.Clear();
-            Head.Head.Trail = null;
-            var glyphs = shape.Length > 0 && shape.All(c => c == 'g');
-            for (var i = 0; i < actions.Count; i++)
-            {
-                var index = i;
-                _bar.Add(glyphs ? Line(index, actions[i]) : Word(actions[i], () => Press(index)));
-            }
+        var line = _area.IsMeasured ? TimeFrameLayout.TitleRoom(_area.Width, _bare, _head.RollUp) : double.PositiveInfinity;
+        var time = _shown is { Figure.Length: > 0 } shown ? TimeFrameLayout.TimeRoom(Math.Max(Wide(shown.Runs), Wide(shown.Held)), _head.RollUp) : 0;
+        return (line, time);
 
-            Head.Head.Trail = actions.Count == 0 ? null : glyphs ? _glyphs : _words;
-        }
-
-        for (var i = 0; i < actions.Count; i++)
-        {
-            if (_bar[i] is Border tool)
-            {
-                Tell(tool, actions[i]);
-            }
-            else
-            {
-                TimeButtons.Tell(_bar[i], actions[i], Look(actions[i]));
-            }
-        }
-
-        Fold();
+        double Wide(IReadOnlyList<MeterRun> runs) => runs.Sum(r => _ruler.Wide(r.Text, MeterSteps.Of(r.Step)));
     }
 
-    /// <summary>The bar's glyph buttons that stand at the card's width (<see cref="TimeFrameLayout.BarButtons"/>), and the aside where they leave it room.</summary>
-    private void Fold()
+    /// <summary>[S-21510] The first name that is whole beside the time, else the shortest.</summary>
+    private string Title()
     {
-        if (!_area.IsMeasured)
+        if (_shown is not { } shown)
         {
-            Head.Head.Aside = _aside;
-            return;
+            return string.Empty;
         }
 
-        var chevron = Head.Head.Rolled is not null;
-        var room = TimeFrameLayout.BarRoom(_area.Width, Head.Head.EdgeToEdge, chevron);
-        var (name, aside) = Head.Head.Rooms(_aside);
-        var stand = TimeFrameLayout.BarButtons(room, name, _glyphs.Children.Count);
-        var trail = TimeFrameLayout.GlyphsWide(stand);
-        if (Head.Head.Rolled == true)
-        {
-            // [S-22494] Rolled up the time stands in the buttons' place.
-            trail = Head.Head.OverviewRoom;
-        }
-        else if (_words.Children.Count > 0)
-        {
-            _words.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-            trail = _words.DesiredSize.Width;
-        }
-
-        Head.Head.Aside = TimeFrameLayout.BarAside(room, name, aside, trail) ? _aside : string.Empty;
-        if (_glyphs.Children.Count == 0)
-        {
-            return;
-        }
-
-        for (var i = 0; i < _glyphs.Children.Count; i++)
-        {
-            _glyphs.Children[i].Visibility = i < stand ? Visibility.Visible : Visibility.Collapsed;
-
-            // [S-22487] On a card's edge the last button's box ends there, its glyph at the box's end.
-            if (_glyphs.Children[i] is Border tool)
-            {
-                ToolLine.Flush(tool, Head.Head.EdgeToEdge && !chevron && i == stand - 1);
-            }
-        }
-
-        _glyphs.Visibility = stand > 0 ? Visibility.Visible : Visibility.Collapsed;
-
-        // The last glyph stands on the inset, its button's padding past it; before the chevron it is a button beside a button.
-        _glyphs.Margin = new Thickness(HeadLayout.PartGap, 0, chevron ? 0 : -HeadLayout.Overhang(Head.Head.EdgeToEdge), 0);
+        var names = shown.Titles ?? shown.Names;
+        var (line, time) = Room();
+        return names.FirstOrDefault(n => _ruler.Wide(n, FamilyType.BodyStrong) + time <= line) ?? names[^1];
     }
 
-    private static TimeButtonLook Look(TimeAction action) => action.On is not null ? TimeButtonLook.Switch : action.Word is null ? TimeButtonLook.Glyph : TimeButtonLook.Word;
-
-    private FrameworkElement Word(TimeAction action, Action press)
+    /// <summary>[S-21515] The title again, and the aside where it has room.</summary>
+    private void Word()
     {
-        var element = TimeButtons.Make(action, Look(action), press);
-        if (element is Button { Content: TextBlock } button)
+        if (_renames)
         {
-            button.Height = FamilyShape.SmallButton;
-            button.Padding = new Thickness(FamilySpace.S2, 0, FamilySpace.S2, 0);
+            Head.Retitle();
+        }
+        else
+        {
+            Head.Head.Title = Title();
         }
 
-        _words.Children.Add(element);
-        return element;
-    }
-
-    private Border Line(int index, TimeAction action)
-    {
-        var tool = ToolLine.Button(action.Glyph, action.Name, () => Press(index));
-        _glyphs.Children.Add(tool);
-        return tool;
-    }
-
-    private static void Tell(Border tool, TimeAction action)
-    {
-        if (tool.Child is FontIcon icon)
+        var aside = _shown?.Aside ?? string.Empty;
+        if (aside.Length > 0)
         {
-            icon.Glyph = action.Glyph;
+            var (line, time) = Room();
+            var (name, wide) = Head.Head.Rooms(aside);
+            aside = TimeFrameLayout.Aside(line, name, wide, time) ? aside : string.Empty;
         }
 
-        ToolLine.Retip(tool, action.Name);
-        ToolLine.SetEnabled(tool, action.Enabled, action.Main ? ColourRole.Accent : ColourRole.TextSecondary);
-    }
-
-    private void Press(int index)
-    {
-        if (_shown is { Answers.Count: 0 } shown && index < shown.Actions.Count && shown.Actions[index].Enabled)
-        {
-            shown.Actions[index].Run();
-        }
+        Head.Head.Aside = aside;
     }
 }

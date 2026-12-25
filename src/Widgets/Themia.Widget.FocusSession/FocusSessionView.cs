@@ -45,7 +45,6 @@ internal sealed partial class FocusSessionView : Grid, IWidgetView, IWidgetSurfa
     {
         _host = host;
         _frame = new TimeFrameView(host);
-        _frame.Head.Titled(() => FocusSessionStr.Panels_Focus_Label.Text());
         Children.Add(_frame);
     }
 
@@ -121,7 +120,7 @@ internal sealed partial class FocusSessionView : Grid, IWidgetView, IWidgetSurfa
         }
 
         var plan = Plan;
-        _frame.Show(FocusSessionCard.Shown(Strings.Current, _config, plan, TimeZoneInfo.Local, Toggle));
+        _frame.Show(FocusSessionCard.Shown(Strings.Current, plan, TimeZoneInfo.Local, Toggle));
 
         // The pace first: Subscribe calls back at once, into this method.
         if (plan.Pace != _pace && _ticker is not null)

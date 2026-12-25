@@ -2,7 +2,6 @@
   "countdown.setup": "Zaɓi ranar da za a ƙirga zuwa gare ta",
   "widget.countdown.label": "Ƙirga baya",
   "widgetsA.catalog.countdown.description": "Lokacin da ya rage har zuwa wata rana mai muhimmanci a gare ka",
-  "widgetsA.countdown.ago": "{duration} da suka wuce",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Kai tsaye",
   "widgetsA.countdown.format.days": "Kwanaki kawai",

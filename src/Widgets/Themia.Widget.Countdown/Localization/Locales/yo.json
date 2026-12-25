@@ -2,7 +2,6 @@
   "countdown.setup": "Yan ọjọ́ tí a ó kà dé",
   "widget.countdown.label": "Ìkàsẹ̀yìn",
   "widgetsA.catalog.countdown.description": "Àkókò tó kù títí di ọjọ́ kan tó ṣe pàtàkì sí ọ",
-  "widgetsA.countdown.ago": "{duration} sẹ́yìn",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Aládàáṣe",
   "widgetsA.countdown.format.days": "Ọjọ́ nìkan",

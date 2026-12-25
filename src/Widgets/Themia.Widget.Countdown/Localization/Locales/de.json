@@ -2,7 +2,6 @@
   "countdown.setup": "Datum zum Herunterzählen auswählen",
   "widget.countdown.label": "Countdown",
   "widgetsA.catalog.countdown.description": "Die verbleibende Zeit bis zu einem Termin, der dir wichtig ist",
-  "widgetsA.countdown.ago": "vor {duration}",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Automatisch",
   "widgetsA.countdown.format.days": "Nur Tage",

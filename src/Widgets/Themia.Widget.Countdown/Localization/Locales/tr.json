@@ -2,7 +2,6 @@
   "countdown.setup": "Geri sayım için bir tarih seçin",
   "widget.countdown.label": "Geri sayım",
   "widgetsA.catalog.countdown.description": "Önem verdiğiniz bir tarihe kalan süre",
-  "widgetsA.countdown.ago": "{duration} önce",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Otomatik",
   "widgetsA.countdown.format.days": "Yalnızca gün",

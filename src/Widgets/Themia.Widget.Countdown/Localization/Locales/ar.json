@@ -2,7 +2,6 @@
   "countdown.setup": "اختر تاريخًا للعد التنازلي",
   "widget.countdown.label": "العد التنازلي",
   "widgetsA.catalog.countdown.description": "الوقت المتبقي حتى تاريخ يهمك",
-  "widgetsA.countdown.ago": "منذ {duration}",
   "widgetsA.countdown.dateTime": "{date}، {time}",
   "widgetsA.countdown.format.auto": "تلقائي",
   "widgetsA.countdown.format.days": "الأيام فقط",

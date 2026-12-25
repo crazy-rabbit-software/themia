@@ -3,14 +3,13 @@
 The module `pomodoro` ([S-6911]): a focus and break timer that runs through its phases, its ringtone
 sounding on each flip. Its tags are this file's alone; the root `SPEC.md` holds the host's sections and
 what the pomodoro shares with the alarm (the ringtones themselves [S-1461]..[S-1463], the cue's player
-[S-153], reached through the SDK's `SoundCue`; the keyboard lease [S-800]) and with the timers (their one frame [S-21510]..[S-21516], a
-card's small table [S-21580], a time in the smallest boxes [S-21550]).
+[S-153], reached through the SDK's `SoundCue`; the keyboard lease [S-800]) and with the timers (their one card [S-21510]..[S-21518], a time in the smallest boxes [S-21550]).
 
 Owning files: everything in this folder: `PomodoroModule.cs` (descriptor, view factory, menu
 lines, JSON context, glyph), `PomodoroConfig.cs` (the phases, Repeat, the sound),
 `PomodoroCycle.cs` (the cycle as arithmetic, the nudge, the key map `PomodoroKeys`),
-`PomodoroSections.cs` (the sectioned progress), `PomodoroPlan.cs` (the round, the times on the clock, what comes next),
-`PomodoroWords.cs` (its lines), `PomodoroCard.cs` (what the frame is told, the list, the sizing), `PomodoroView.cs`, `PomodoroMenu.cs` (its
+`PomodoroSections.cs` (the sectioned progress), `PomodoroPlan.cs` (the round, when the phase ends, what comes next),
+`PomodoroWords.cs` (its lines), `PomodoroCard.cs` (what the card is told), `PomodoroView.cs`, `PomodoroMenu.cs` (its
 properties-menu lines), `Preview/` (Debug renders), `Localization/Locales/` (its own `PomodoroStr`).
 Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 
@@ -57,9 +56,9 @@ from the tests that pinned them under those numbers, which are the root's geomet
   so none was added).
 - **[S-8115]** **One sectioned progress** (owner, 2026-11-20, as [S-8112]; `PomodoroSections`): a
   section per phase, its length its share of the whole cycle (the current phase's as it runs now, a
-  nudge included), a gap of the family's least space (4, `FamilySpace.S1`) between two; the phases done
-  filled and faded, the current one filling from its start with its progress in the full accent, the ones to come the track. One colour: the
-  words say which phase it is. It is the frame's strip ([S-21565]) and, in a tile or a row, the running line at its foot. Tests
+  nudge included), 2 between two; the phases done
+  filled and faded, the current one filling from its start with its progress in the full accent, the ones to come the track; breaks in a
+  colour of their own ([S-21565]). Tests
   `PomodoroSectionsTests`.
 - **[S-8116]** *(Retired: the caption "Focus · 3 of 8", which counted the breaks; the round, [S-21560].)*
 - **[S-6035]** *(Retired: the Ring, Bar and Digits styles.)*
@@ -67,29 +66,24 @@ from the tests that pinned them under those numbers, which are the root's geomet
   its ring, bar, arrangements and Controls blocks: [S-21566].)*
 - **[S-18704]** *(Retired: one item on the bases with its styles Row, Thin row, Tile and Gauge; [S-21566]. A stored style is dropped at load,
   said in the log ([S-21585]).)*
-- **[S-21560]** **The round**: a focus phase says which of the cycle's focus phases it is, "Focus" and "2 of 4" in the title, "Focus 2 of 4" or
-  "Focus 2" on one line, so it is never taken for the focus session; a break says its name, "Break" where that has no room; the narrowest line says "Focus" alone. The person's own names
-  stand where the kinds' do.
-- **[S-21561]** **The times on the clock** are the running timer's alone: when the phase ends (now and its rest, held while a tick falls up to 2 s
-  early or late), when each phase to come starts, when the cycle ends.
-- **[S-21562]** **The list** ([S-21580]): one list in every form, under the strip or from 560 wide in a column of its own: the phases after
-  the next one, each with its start while the timer runs. The title says the current phase, the facts the next, the strip those over, so none is
-  a row. Rows past the room are a scroll away. The lengths leave in a box under 236 wide.
+- **[S-21560]** **The round**: a focus phase says which of the cycle's focus phases it is, "Focus" and "2 of 4" in the title bar, "Focus 2 of 4" or "Focus 2" in a card one line
+  high; a break says its name. The person's own names stand where the kinds' do.
+- **[S-21561]** **The time on the clock** is the running timer's alone: when the phase ends (now and its rest, held while a tick falls up to 2 s early or late):
+  "Short break at 10:51 AM", "Break at 10:51 AM", "Until 10:51".
+- **[S-21562]** *(Retired 2026-12-25 with the timers' new design, WR-197: the list of the phases to come.)*
 - **[S-21563]** **Standing** it says "Paused", or "Ready" at a phase not begun, its figure secondary, and no time of the clock anywhere, as each second would
   move them.
-- **[S-21564]** Where nothing comes after the next phase there is no list, nor a column for it; the last phase's next is the first where the cycle repeats, else "Done".
-- **[S-21565]** **The strip** is the cycle ([S-8115]); under it what is left of the cycle and when it ends, in a narrow card its end alone. A
-  length is the app's one wording (`Formatting.Duration`: "1h 24m", "25m").
-- **[S-21566]** **The card** on the timers' one frame: the time left is the figure, beside it when it ends and what comes next. On its face Start or Pause,
-  Reset and Skip; the nudges ([S-8111]) are the menu's and the keys', every control that acts a line of the card's menu. A new card is 300 by
+- **[S-21564]** After the last phase comes the first where the cycle repeats, else "Done at 10:51 AM".
+- **[S-21565]** **The bar** is the cycle ([S-8115]): focus phases in the accent, breaks in green, dim while they are to come and faded once past, so which is which shows
+  without a word. Tests `PomodoroCardTests.S21565_`.
+- **[S-21566]** **The timers' card** (root [S-21510]; WR-197; the owner's pick, 2026-12-25: "Buttons above the bar"): the title bar says the phase, its round and the time left; under it what comes
+  next, with Start or Pause, Reset and Skip; the nudges ([S-8111]) are the menu's and the keys', every control that acts a line of the card's menu. A new card is 300 by
   130 with its title bar, which is the phase and is not renamed. Tests `PomodoroCardTests.S21566_`.
-- **[S-21567]** From 300 by 130 on, in every state, the card has its facts and its strip, its title bar hidden too (root [S-21519]). Tests `PomodoroCardTests.S21567_`.
-- **[S-21568]** **A larger card never says less**: at every box from 20 to 800, with its title bar, without it and transparent, in every state,
-  one step wider or higher it keeps its name, its figure, what that means and its button, and no text is cut. Tests `PomodoroCardTests.S21568_`.
-- **[S-21569]** **The phase and its round are always said**: with the title bar hidden, where the card is large enough to have one, the first fact says them
-  ("Focus 2 of 4", "to 10:51 AM"; standing "Focus 2 of 4", "Paused"). Focus or a break, running or not: the box alone decides the card's form. Tests
-  `PomodoroCardTests.S21569_`.
-- **[S-1466]** The time left `M:SS`, never coloured; its step is picked from the longest phase's widest time, "88:88" at least (`PomodoroCard.Widest`). Skip loads the next phase in full,
+- **[S-21567]** *(Retired 2026-12-25 with the timers' new design, WR-197: facts beside the figure.)*
+- **[S-21568]** **Whole at every size** (root [S-21512]): from 20 to 800, with its title bar, without it and transparent, in every state. Tests `PomodoroCardTests.S21568_`.
+- **[S-21569]** **The box alone decides what stands** (root [S-21549]): focus or a break, running or not, the buttons and the bar keep their boxes. With the title bar hidden
+  the round is not said: the bar shows it. Tests `PomodoroCardTests.S21569_`.
+- **[S-1466]** The time left `M:SS`, never coloured; it holds the room of the longest phase's widest time, "88:88" at least (`PomodoroCard.Widest`). Skip loads the next phase in full,
   silently, keeping the running state ([S-8114] at the cycle's end).
 - **[S-11304]** *(Retired 2026-11-20: the Size setting (Small, Medium, Large) is gone, owner: "the size
   should not be settable, it is set by the size of the widget." The card is the size: [S-8117].)*

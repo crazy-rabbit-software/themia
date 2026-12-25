@@ -2,7 +2,6 @@
   "countdown.setup": "الٹی گنتی کے لیے ایک تاریخ منتخب کریں",
   "widget.countdown.label": "الٹی گنتی",
   "widgetsA.catalog.countdown.description": "آپ کی کسی اہم تاریخ تک باقی وقت",
-  "widgetsA.countdown.ago": "{duration} پہلے",
   "widgetsA.countdown.dateTime": "{date}، {time}",
   "widgetsA.countdown.format.auto": "خودکار",
   "widgetsA.countdown.format.days": "صرف دن",

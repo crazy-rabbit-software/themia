@@ -3688,10 +3688,10 @@ running line or an event's row, look here: where a part does not fit, the shared
   PM"), with a figure at its right, facts in columns and one graph that ends in an axis with "Now". The title bar stands from
   160 x 130. A kind fills an `AnswerSheet`, a pure function of its data, with each form's wordings, longest first. For the
   weather, the rain, the air, the sun and the moon.
-- **The timers' frame** (`TimeFrameView`, TIME [S-21510]..[S-21517]): a figure picked from its widest text, two facts beside or
-  under it, a strip that shows the whole span 12 under them, the buttons in the title bar or at the row's end. A panel under the
-  title bar from 200 x 130. What must be answered now takes the strip's place, in words. A kind fills `TimeShown`. For `alarm`,
-  `countdown`, `stopwatch`, `pomodoro`, `focusSession`.
+- **The timers' frame** (`TimeFrameView`, TIME [S-21510]..[S-21518]): the system widgets' card for what runs or is due. The title bar says the name
+  and the time, one line with the buttons at its right says what that means, and one thick bar fills the rest: a share, sections or columns
+  (`TimeBar`). What must be answered now fills the body as two large buttons. A kind fills `TimeShown`. For `alarm`, `countdown`,
+  `stopwatch`, `pomodoro`, `focusSession`.
 - **The schedule** (`Themia.Sdk/Schedule`, SCHEDULE [S-21860]..[S-21874]), for the calendars and the meetings. An **event of a list**
   (`EventEntryLayout`, drawn by `EventEntryView`; `Item.Event`) is the calendar's colour as a bar, its name and under it its time and
   place, 50 high in every card. The month's list keeps the **event row** (`EventRow`, `EventRowView`): the time column, the colour, name,

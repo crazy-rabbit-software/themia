@@ -2,7 +2,6 @@
   "countdown.setup": "Chagua tarehe ya kuhesabu kuelekea",
   "widget.countdown.label": "Kuhesabu kurudi nyuma",
   "widgetsA.catalog.countdown.description": "Muda uliobaki hadi tarehe muhimu kwako",
-  "widgetsA.countdown.ago": "{duration} zilizopita",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Kiotomatiki",
   "widgetsA.countdown.format.days": "Siku tu",

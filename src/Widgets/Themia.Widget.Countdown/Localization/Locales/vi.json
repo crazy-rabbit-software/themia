@@ -2,7 +2,6 @@
   "countdown.setup": "Chọn ngày để đếm ngược",
   "widget.countdown.label": "Đếm ngược",
   "widgetsA.catalog.countdown.description": "Thời gian còn lại đến một ngày bạn quan tâm",
-  "widgetsA.countdown.ago": "{duration} trước",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Tự động",
   "widgetsA.countdown.format.days": "Chỉ ngày",
