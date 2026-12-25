@@ -26,7 +26,6 @@ menu lines, JSON context), `FocusSessionConfig.cs` (length, do not disturb), `Fo
   tick moves on.
 - **[S-21572]** **Do not disturb** as Windows says it: on, off (switched off by the person), or Start will turn it on. The card says a word of it only where Windows refuses it: the
   session runs without it and says so, with a warning: "Until 11:00 AM, not muted", "Not muted".
-- **[S-21573]** *(Retired 2026-12-25 with the timers' new design, WR-197: the session in blocks of five minutes with their times; one plain bar, [S-21575].)*
 - **[S-21574]** **Windows' own session** gives no end: while it runs and none of Themia's does, the card says that sentence, with no time, no bar and no button (Start
   stays in the menu); in a narrow card "On in Windows". There is no state "not available on this PC": Themia's session is its own countdown and runs on every PC; only do not disturb can
   be refused ([S-21572]).

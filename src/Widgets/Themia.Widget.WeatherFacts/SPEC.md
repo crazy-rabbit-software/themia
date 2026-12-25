@@ -54,10 +54,6 @@ with their translations, and the words of the records). Tests: `Tests/WeatherFac
 - **[S-22373]** **A fact's form follows no live value**: every figure and phrase keeps the room of its widest values (`WeatherFactHeld`): the same
   record written again with the widest hour, the widest weekday and "midnight", its numbers at "-88°", "100%", "88.8 mm", "888" ("88" for the UV
   index, "8888" for a pressure), its direction the longest of the eight, its UV word the widest of the five. Tests `WeatherFactCardsTests.S22373_`.
-- **[S-11105]** *(Retired by [S-13900]: no widget of picked facts.)*
-- **[S-11106]** *(Retired by [S-13901]: one row, no pick to size.)*
-- **[S-11107]** *(Retired by [S-13903]: no Facts pick on the menu.)*
-- **[S-12402]** *(Retired by [S-13901]: one row fills the card.)*
 - **[S-13900]** **A widget a fact** (owner, 2026-11-19: "weather facts shows all the weather facts but these should
   actually be separate widgets, all of them, each of those widgets should basically just hold one of the rows that the
   weather facts widget held. the weather widget should be called weather summary or similar. with changes like that the
@@ -81,12 +77,6 @@ with their translations, and the words of the records). Tests: `Tests/WeatherFac
   ([S-2035]; every kind declares it, `MetricOpens.Weather`, [S-14706]), and so do Enter and the card menu's first line, "Open on MSN
   Weather" ([S-14707]); Refresh is on its card menu ([S-730]).
 
-- **[S-14608]** *(Retired 2026-12-23 with the trend setting and the graph styles, [S-21970], [S-21972].)* **Trend** ([S-14603]; owner, 2026-11-20: "you should also have the option to show trendlines as well or
-  just the trend with arrows."): feels like, humidity, wind, precipitation, pressure, UV and gusts draw an arrow and the
-  graph styles ([S-19400]) over the place's hours (the weather graphs' one hourly answer, asked only while the arrow or a
-  graph style reads them): the arrow this hour against the last ("previous hour"), rounded as shown, and the graph the hours
-  from the last one on (where it was and where it goes); cloud cover, which the hours do not carry, an arrow from the last two readings the card saw;
-  today's high and low and the sun's times none (no Trend line).
 - **[S-13905]** **The weather graphs are these metrics' graphs** ([S-14710], [S-14713]): every fact with hours has its
   graph over the place's hours, on the card where its box has the room. **Temperature** (`weatherTemperature`, the temperature now, "14°", first in
   the facts' order) is the temperature graph's metric; a placed temperature, humidity, wind, pressure, UV or rain graph is its fact ([S-14713]).
@@ -100,23 +90,5 @@ with their translations, and the words of the records). Tests: `Tests/WeatherFac
   current request asks for and keeps fourteen days, [S-720]): the high and low, the chance of rain (else the amount), the
   strongest wind, the highest UV, the sun's times; a day past the reply is "--". The day is in its name ("Wind, Friday"), what is said of the
   present and the hours goes. Tests `WeatherFactCardsTests.S15560_`.
-- **[S-15561]** *(Retired 2026-11-21: the sky as a row of words; then the day part `weatherSky`, itself gone 2026-11-22 with
-  the composed forecast.)*
-- **[S-15562]** *(Retired 2026-11-21: the day as a metric row; then the day part `weatherDay`, itself gone 2026-11-22 with
-  the composed forecast.)*
-
-- **[S-13910]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; the weather forecast is one widget again, [S-6163].)* Weather forecast (`weatherDays`), a container of day parts.
-- **[S-13911]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; the weather forecast is one widget again, [S-6163].)* Its page (place, layout, spacing, start, days, Edit layout).
-- **[S-13912]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; the weather forecast is one widget again, [S-6163].)* Its day box.
-- **[S-13913]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; the weather forecast is one widget again, [S-6163].)* Its own view.
-- **[S-13914]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; the weather forecast is one widget again, [S-6163].)* Adding and removing parts.
-- **[S-13915]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; the weather forecast is one widget again, [S-6163].)* A new forecast put together already.
-- **[S-13916]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; the weather forecast is one widget again, [S-6163].)* Its day box and its size are one.
-- **[S-13917]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; the weather forecast is one widget again, [S-6163].)* Its layout editing and the parts' shelf.
-- **[S-13918]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; the weather forecast is one widget again, [S-6163].)* Days, a count that scrolls.
-- **[S-13919]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; the weather forecast is one widget again, [S-6163].)* The day parts (`weatherDay`, `weatherHigh`, `weatherLow`, `weatherSky` with a day).
-- **[S-13920]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; the weather forecast is one widget again, [S-6163].)* Temperature range (`weatherRange`).
-- **[S-13921]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; the weather forecast is one widget again, [S-6163].)* A short text's card.
-- **[S-13922]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; the weather forecast is one widget again, [S-6163].)* Its days' outlines in edit mode.
 
 Needs a live pass: the cards against the real service, a group of fact cards placed and joined on the desktop.

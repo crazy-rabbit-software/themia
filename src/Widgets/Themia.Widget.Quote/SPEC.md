@@ -44,9 +44,6 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   `WordArrangementTests.S21290_`.
 - **[S-21291]** A quote steps down before it is cut: at most 40, down to 12; where 12 does not hold it, as many whole lines as there is room for, ended after a word, and
   the tooltip has all of it with its author.
-- **[S-21292]** *(Retired 2026-12-25 by [S-21290]: the author is the title bar's.)*
-- **[S-21293]** *(Retired 2026-12-25 with [S-21294].)*
-- **[S-21294]** *(Retired 2026-12-25, WR-194: a larger card is the same card, larger; it says nothing of the quotes to come, nor when it turns.)*
 - **[S-21295]** The quote takes the card's alignment.
 - **[S-21296]** **A shuffled lap shows every quote once** (`QuoteRotation.Order`): each lap through the list is dealt by its number and the
   seed, the same on every start and every PC, and never begins with the quote the lap before ended on.

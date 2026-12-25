@@ -90,9 +90,6 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
   ([S-619]), `TasksConfig.HasImportance`, [S-6070]): Google Tasks has no importance, so there it could only empty the list, and the filter
   leaves it out there as it does on this PC, so a value kept from another account cannot hide every
   task (user request 2026-10-19).
-- **[S-2044]** *(Retired 2026-12-17, owner, WR-112: "when using the tasks widget i dont want you to open the microsoft todo
-  webpage in any case for example.")* A click on the card opened the task service of its account on the web (Microsoft To
-  Do, Google Tasks); [S-18854] holds what is true now.
 - **[S-18854]** **The task widget opens no web page** (owner, 2026-12-17, WR-112, in place of [S-2044]). Nothing done in
   the task widget opens a web page: the view is no `IWidgetOpens` (a click on the
   card, on its empty room or its head's title does nothing), and no file of the module names

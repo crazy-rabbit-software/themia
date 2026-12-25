@@ -21,7 +21,6 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`); the nowcast's own tests s
   where no end is in the window, "Dry for 2h"; in a narrow bar "45m" or "Dry". Every wording keeps the room of the longest span. Tests `RainNextHourTests.S21201_`.
 - **[S-21202]** **A bar a quarter of an hour** (`RainFacts.Bars`, [S-22951]): the next eight, the one under way first, on a scale of 3 mm/h that only heavier rain raises, so
   a drizzle never draws as a downpour; a dry quarter is a quiet stub. Tests `RainNextHourTests.S21202_`.
-- **[S-21203]** *(Retired 2026-12-25 by [S-21202], the meters' card.)*
 - **[S-16435]** **The card lights under the pointer** (WR-13, [S-15745]): it is one item that opens the forecast on a click
   ([S-2037]), so the item layer's hover fill lights it whole under the pointer and its pressed fill pressed, never in edit mode or while it has no place.
 - **[S-5127]** Every option is on the properties menu ([S-3719]): Appearance ([S-3723]) and the title bar's, then the weather family's location search

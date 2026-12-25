@@ -8,7 +8,6 @@ hub's performance feed, the JSON context), `Localization/Locales/` (its own `Mem
 Tests: `Tests/MemoryCardsTests.cs`, `Tests/MemoryMetricTests.cs`.
 
 - Drawn on the system meters' card ([S-22611], owner 2026-12-25): the name, the figure, one line, a graph only of the fact itself.
-- **[S-11017]** *(Retired by [S-14630]: no card of picked facts.)*
 - **[S-14630]** **A widget a fact** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."): `memoryAvailable` "Memory available", `memoryCommitted` "Memory committed", `memoryCached` "Memory cached", `memoryPagedPool` "Paged pool", `memoryNonPagedPool` "Non-paged pool", `memoryPageFile` "Page file", the family **Memory facts** under System
   (`AddFolderId.MemoryFacts`). Each reads the hub's performance figures and says its fact ([S-22250]).
   Memory in use (`memoryInUse`) retired 2026-12-11: owner, 2026-12-11, WR-58: "cpu load, memory in use, these "old" widgets are not needed anymore as they dont match the design properly anymore", "only remove the ones that have a replacement implemented already". The memory reading (`memory`)

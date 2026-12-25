@@ -55,14 +55,6 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
   many headlines are of today; nothing with none (root [S-21603]). Tests `RssTests.S22097_`.
 - **[S-22098]** **Its small forms** (root [S-22110], `RssSpec.Face`) say "5 today" ("0 today" too), the newest headline with its age and, from Dense, its feed, and the ones
   after it. Test `RssTests.S22098_`.
-- **[S-1305]** *(Retired by [S-11403]: the lines, the columns and the fields are the config's.)* Rss ladder (the kit's rich look, `KitLadder.Plan` over `RssSpec.Spec` ([S-7031]) on the
-  family's rows, [S-6711]): one row per headline, its title the name (one line, ending in an
-  ellipsis), its age the value, the site's name on the second line and the summary on the third,
-  the site's icon as the lead; the lines grow with the tile both ways, the rows that fit whole show
-  and the rest is a scroll away with the shared fade ([S-1281]). By tier: XS and S the headline
-  (S with its icon and age); Wide one line per headline with icon and age; M and Tall two lines
-  (the site's name); L three (the summary); XL three in two columns, read left to right. With no
-  feed the card's Set up row says "Add a feed" ([S-1862]).
 - **[S-1306]** No reading pane at any size (retired: it read one item beside the list; user
   decision, the feed is its headlines). A click on a row focuses it; a double-click opens it
   everywhere, as every list on this desktop, through the host's launcher ([S-7062]; fixed: the

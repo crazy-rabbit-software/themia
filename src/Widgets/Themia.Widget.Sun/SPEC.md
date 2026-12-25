@@ -17,7 +17,6 @@ Owning files: everything in this folder: `SunModule.cs` (descriptor, view factor
   ([S-22444]), so nothing moves as the minutes run down. Tests `SunTests.S21251_`.
 - **[S-21252]** **The gauge** ([S-22952], the meters' band) is filled from sunrise to now in the sun's yellow, full at sunset; at night from sunset to now in the moon's colour. Tests
   `SunTests.S21251_`.
-- **[S-21253]** *(Retired 2026-12-25 by [S-21251], the meters' card.)*
 - **[S-21254]** **Where nothing rises or sets** the title bar says "Sun" and "Light all day" or "Dark all day", the gauge full or empty; the date of the next sunset or sunrise is on
   hover. Tests `SunTests.S21254_`.
 - **[S-21255]** **One look.** The day bar and the base styles (thin row, row, tile) went on 2026-12-23: a small or flat card has its

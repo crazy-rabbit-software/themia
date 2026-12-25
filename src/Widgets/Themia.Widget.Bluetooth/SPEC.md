@@ -34,14 +34,11 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   what "Each item shows" says, in every list type; more than the card holds scroll. A busy ring over the content's top end turns
   while a pass is out ([S-12481]).
 - **[S-1255]** The tooltip says all of a device: its name, type, "Connected" or "Not connected", battery and, asked for, "Weak signal".
-- **[S-11310]** *(Retired: Lines with the device items, [S-16660]; Rows on 2026-12-22, WR-124: the card decides how many devices
-  are seen, [S-19970].)* No device cap: every device is listed and more than the card holds scroll.
 - **[S-1256]** The signal, its detail `BluetoothDetail.Signal` (left out on a new card, [S-19013]): RSSI from the association endpoint's
   `System.Devices.Aep.SignalStrength`, plus a passive 3 s LE advertisement scan per refresh matched by
   device address. An implausible reading (≥ 0, < -127) is none (orig. [S-16]).
 - **[S-1257]** The connection word (its detail `BluetoothDetail.Connection`, shown on a new card, [S-19013]) is "Connected", in the
   battery's place of a device that tells none and in a table's Status; off, neither says it. "Not connected" is always said.
-- **[S-1258]** *(Retired: the debug widget gallery and its fixtures are gone, [S-1863].)*
 - **[S-3255]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Appearance ([S-3723]), then **Connected only** (paired but not connected
   left out), a divider, and what a row shows (the item base's parts: the icon, the name, **Battery** ([S-3252]: slower, it
@@ -66,14 +63,10 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   never answer. Then, within the 8 s budget, a GATT Battery Service read for a connected LE device the
   property left without one. A disconnected device shows none (the property keeps a stale value);
   255, out-of-range or a non-integer value is no reading. No reading is no figure and no bar, never "–" or 0%. A failed property query is logged and the list still shows.
-- **[S-3253]** *(Retired: where the battery stands is the shared item's, root [S-22121].)*
 - **[S-3254]** 20% and below is low: the battery's figure and its bar are in the Critical role, as the tray draws it, and the item says
   "Low" (`DeviceRules.IsLowBattery`).
 - **[S-3961]** No connection dot and no count badge: a device not connected is quieter and says so; every other one is connected, and the
   title bar counts them ([S-22132]).
-- **[S-1569]** *(Retired: no Bluetooth detail panel. A short list on a large tile stays the list;
-  the rows' second line and tooltip carry each device's facts.)*
-- **[S-1988]** *(Retired with the detail panel: the Bluetooth list takes no lease keys.)*
 - **[S-3794]** Bluetooth: no device-count and no refresh setting; the list holds at most 30 devices
   and fills the tile.
 - **[S-2024]** A click on the card ([S-2000]) opens Windows' Bluetooth & devices page
@@ -120,16 +113,12 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
 - **[S-21670]** **What it says of a device** (`DeviceCard`, on the meters' card, root [S-22600]): its icon and name in the title bar, its battery at the right of it, red
   when it is low ([S-3254]). A device that is not connected says "Not connected" and no battery: Windows keeps the last level it saw. One that reports none says "Connected".
   Why there is nothing to read has a shorter wording that is as true. Tests `DeviceCardTests.S21670_`.
-- **[S-21671]** *(Retired 2026-12-25, WR-193: the card is the meters', [S-22715].)*
 - **[S-22715]** **The battery is the whole body** (owner, 2026-12-25, WR-193): a bar over the card (a new one's), the same bar filling from below (root [S-22709]), or
   the gauge. With the title bar hidden the graph stands alone. Tests `DeviceCardTests.S22715_`.
 - **[S-21672]** **The title bar is the meters'**, with the device's name. A stored `base`, `hiddenParts`, `partOrder`, `hiddenDetails` or `otherDevices` is
   dropped on load and said in the log ([S-1050]).
-- **[S-21673]** *(Retired 2026-12-25, WR-193: the body is the battery alone, no other text or device.)*
-- **[S-21674]** *(Retired 2026-12-25, WR-193: the body is the battery alone, no other text or device.)*
 - **[S-21675]** **Low** (20 % and under, [S-3254]) colours the figure and the filled part of the bar; nothing else takes a colour, and a device that is not connected is a
   state, never a warning. On a Transparent card the plate of root [S-20969] comes under it. Tests `DeviceCardTests.S21670_`.
-- **[S-21676]** *(Retired 2026-12-25, WR-193: the one device's card says no signal and scans for none; the list does, [S-22133].)*
 - **[S-16664]** **Every paired device can be chosen** (WR-73, owner, 2026-12-11: "in the bluetooth device widget i am not able
   to select what device it should show. it only shows first one connected but i should be able to select my headphones for
   example."): the Device line (and the list's checklist, [S-16661]) offers the host's last pass, and the page follows the

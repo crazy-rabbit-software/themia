@@ -8,7 +8,6 @@ hub's addresses, public address and throughput, the JSON context), `NetworkCards
 Tests: `Tests/NetworkMetricTests.cs`, `Tests/NetworkCardsTests.cs`, `Tests/NetworkAdapterTests.cs` (the Adapter setting over every kind that holds it).
 
 - Drawn on the system meters' card ([S-22611], owner 2026-12-25): the name, the figure, one line, a graph only of the fact itself.
-- **[S-11020]** *(Retired by [S-14640]: no card of picked facts.)*
 - **[S-14640]** **A widget a fact** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."): `networkLocalAddress` "Local address", `networkReceived` "Data received", `networkSent` "Data sent", `networkLinkSpeed` "Link speed", `networkPublicAddress` "Public address", the family **Network facts** under System
   (`AddFolderId.NetworkFacts`). The addresses are read before the throughput on a tick ([S-2501]), so the throughput's read
   is a new reading of one tick. *(Removed 2026-12-08:
@@ -32,7 +31,6 @@ Tests: `Tests/NetworkMetricTests.cs`, `Tests/NetworkCardsTests.cs`, `Tests/Netwo
   while it is asked; no answer from the service has no reading and says that.
 - **[S-22325]** An address is a name: whole, never a made-up short form ("2M"). A long
   one that a small card cannot hold has its end ("…:7334").
-- **[S-22326]** *(Retired 2026-12-25: the least card's own figures went with the one-fact card's plan, [S-21962].)*
 - **[S-22327]** Every card holds the one card's rules in every box, state and language; every number is the meters' or the app's
   formatters'.
 - **[S-2019]** A click on the card ([S-2000]) opens Windows' network status page (`ms-settings:network-status`); every kind declares it (`NetworkKinds`, `MetricKind.Opens`, [S-14706]), as do the card menu's first line and Enter ([S-14707]).

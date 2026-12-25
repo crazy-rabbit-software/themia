@@ -13,16 +13,10 @@ words and the pickers' values), `CountdownShown.cs` (what it says on the card), 
 - **[S-140]** A countdown reads its name ([S-6037], [S-18703]), the duration and the absolute
   local target. A target in the past is not hidden: it reads "2 days ago", in the plain
   text and never a figure under zero, because how long ago a deadline went is the thing you want to know.
-- **[S-141]** *(Retired: the wordings "3d 5h", "5 hrs", "in a moment"; the units by what is left are [S-21531].)*
 - **[S-142]** It is worded again every second only where it says seconds (that format, and Auto within the last hour), else twice a
   minute; a countdown with no target does not wake at all (`CountdownShown.Tick`).
-- **[S-143]** *(Retired: one target per widget, [S-6036]; there are no rows to keep.)*
 - **[S-144]** A cleared, impossible or non-existent (DST-skipped) target leaves the countdown pointing
   where it did. Writing "now" is what the original did, and it silently retargeted a timer mid-edit.
-- **[S-6030]** *(Retired: the Text, Ring and Flip styles; [S-18703]. Debug: `--state sample`, a launch in three
-  days, set two days ago.)*
-- **[S-6031]** *(Retired: the Ring style; the gauge draws the share gone, [S-18703].)*
-- **[S-6032]** *(Retired: the Flip style, [S-18703].)*
 - **[S-6036]** A countdown widget counts to **one** target (user decision): `CountdownConfig` is its
   name (one line, at most 60 characters; the title of its bar, [S-21530]; renamed there too), its target (an instant kept in UTC), its format and when
   the target was set (`Created`, [S-1448]). Several countdowns are several widgets; there is no
@@ -38,24 +32,13 @@ words and the pickers' values), `CountdownShown.cs` (what it says on the card), 
   target, a new target restarting its progress ([S-1448]) and a DST-skipped one changing nothing
   ([S-144]); then **Format** (Auto, Days only, Days · Hours · Min, Days · Hours · Min · Sec).
   (Tests `CountdownMenuTests`.)
-- **[S-1445]** *(Retired: one target per widget, [S-6036]; removing a countdown is removing its widget.)*
-  The format is chosen on the properties menu only ([S-1746]); original C-60 and C-61 are moot.
-- **[S-1446]** *(Retired: one target per widget, [S-6036]; nothing is featured and there is no "Next" line.)*
-- **[S-1447]** *(Retired: the face by the tile's size, a reading's shape as 8s; the step is the frame's, root [S-21512].)* No controls: there is
-  nothing to start or stop. The whole instant is the card's tooltip.
-- **[S-11303]** *(Retired: the timers' sized face, then a value sized on the widest reading of its format; [S-21530].)*
-- **[S-18703]** *(Retired 2026-12-23, WR-171: one item on the bases and its styles Row, Thin row, Tile, Gauge; [S-21530]. A stored style is dropped
-  at load, with one line in the log.)*
 - **[S-21530]** **One design, the timers' card** (`CountdownShown`, root [S-21510]; WR-197), 300 by 130 before anyone resizes it: its name and the time left in
   the title bar, and the bar alone under it, filled by how much of the wait is over (the owner's pick, 2026-12-25: "Bar alone"). With the title bar hidden the line
   says the time left and the day and time it counts to (the year only in another one). Past its moment: how long ago, the bar full.
   Without a target the card asks to be set up ([S-1862]). Tests `CountdownShownTests.S21530_`.
 - **[S-21531]** **The units are those that matter by what is left**: days and hours ("3d 5h"), within a day hours and minutes, within an hour minutes and seconds; where
   that has no room the largest unit alone. A format of its own says its own units; Days only says the hours on its last day, never "0d". Tests `CountdownShownTests.S21531_`.
-- **[S-21532]** *(Retired 2026-12-25 with the timers' new design, WR-197: the wait as segments of days, weeks, months or years; one bar, [S-21530].)*
 - **[S-1448]** `CountdownConfig.Created` (set with the target on the properties menu): the bar runs from then to the target. Unknown (unset) or not before the
   target there is no bar, and the card says its day.
-- **[S-1986]** *(Retired: one target per widget, [S-6036]; with no list the countdown takes no keys.)*
 
 Needs a manual pass: the last hour's seconds and the moment itself on the live desktop.
-- **[S-11803]** *(Retired: a card sized for its own target; every card has the size its user gave it, [S-21530].)*

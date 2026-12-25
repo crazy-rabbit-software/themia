@@ -9,8 +9,6 @@ Owning files: everything in this folder: `MoonKinds.cs`, `MoonMetric.cs` (module
 
 - **[S-11125]** The times: the next moonrise and moonset ([S-3104]), the next full moon and the next new moon ([S-1491]) as dates, on the
   reading's lunation; what each says is [S-22450] and [S-22451].
-- **[S-11126]** *(Retired by [S-14695]: one row, no pick to size.)*
-- **[S-11127]** *(Retired by [S-14695]: no Times pick on the menu.)*
 - **[S-14695]** **A widget a time** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."): `moonrise` "Moonrise", `moonset` "Moonset", `nextFullMoon` "Next full moon", `nextNewMoon` "Next new moon", the family **Moon times** under Weather
   (`AddFolderId.MoonTimes`), worked out again each minute. Its
   options: Appearance and the sky's shared Location ([S-3101]). With the reading (`moon`) its rise, set and next full moon

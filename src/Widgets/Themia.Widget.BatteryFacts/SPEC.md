@@ -8,8 +8,6 @@ bases, the part over the hub's charge and battery pack feeds, the JSON context),
 `Tests/BatteryMetricTests.cs`.
 
 - Drawn on the system meters' card ([S-22611], owner 2026-12-25): the name, the figure, one line, a graph only of the fact itself.
-- **[S-11025]** *(Retired by [S-14660]: no card of picked facts.)*
-- **[S-9800]** *(Retired: battery facts read the hub's charge and battery pack feeds, [S-14660].)*
 - **[S-14660]** **A widget a fact** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."): `batteryStatus` "Battery state", `batteryTime` "Battery time left", `batteryHealth` "Battery health", `batteryFullCapacity` "Battery capacity", `batteryDesignCapacity` "Battery when new", `batteryCycles` "Battery cycles", `batteryRate` "Battery drain", `batteryVoltage` "Battery voltage", `batteryTemperature` "Battery temperature", `batteryChemistry` "Battery type", `batteryManufacturer` "Battery maker", the family **Battery facts** under Devices &
   power (`AddFolderId.BatteryFacts`). A kind is called on the add page what its card calls itself.
 - **[S-22282]** **What each says** is one record (`BatteryFactRules.Of`) of one read: the charge, the pack, the hour. A piece the battery does not give is

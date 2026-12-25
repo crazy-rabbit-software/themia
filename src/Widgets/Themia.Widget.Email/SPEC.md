@@ -30,10 +30,6 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   one line per account that failed or needs signing in, a tap → Accounts where only the user can mend it) and a busy ring
   only for a refresh the user asked for. The card menu offers Refresh and Write email ([S-558]);
   the folder [S-20] and the style are settings only ([S-1746], root [S-23694]).
-- **[S-543]** *(Retired by [S-16971]: the subject, the account and the date are the item's parts, shown and ordered in the item
-  base's one checklist ([S-16950]); the table's columns are those parts in that order; the preview is a switch.)*
-- **[S-6403]** *(Retired by [S-16971]: Mail's styles are the item base's arrangements; a stored `listFields`, `rowColumns` or
-  `lines` is dropped at load, a stored `compact` style is read as the default.)*
 - **[S-16971]** **Mail on the item base** (owner, 2026-11-23: "same should be done for email and contacts too"; "there should
   also be a base style where this data is shown as a table"): a message is an item (`MailSpec.Base`): its sender the title
   (unread strong and primary, read plain and secondary, [S-2270]), what it says on its lines [S-22040], in a wide card [S-22041], in a table [S-22042]; the kinds of list [S-22043]
@@ -41,8 +37,6 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   listed ([S-1286]) and the card decides how many are seen, a new one five (root [S-19929], WR-124: the Rows setting is gone). It
   stays a kit view through `ItemKit` ([S-16958]): a click opens a message, the Menu key and a right click its menu
   ([S-544]), Delete deletes it where its account allows. Tests `EmailItemTests`, `EmailMenuTests`.
-- **[S-19990]** *(Retired by [S-22043]: List and Table.)*
-- **[S-20535]** *(Retired by [S-22043]: no Grid.)*
 - **[S-19991]** **A List's density** (WR-114): `EmailConfig.Density`, Dense on a new list (40 tall), Regular
   60, Compact 30 on one line; a value that is no density is repaired to Dense, a config stored before it gets Dense. Tests
   `EmailItemTests.S16971_`, `EmailMenuTests.S22043_S19991_`.
@@ -64,17 +58,6 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   is removed for good (Graph DELETE; IMAP `\Deleted` + `UID EXPUNGE`, UIDPLUS-scoped). A change shows
   at once and waits in the account's queue until the provider has it ([S-2610], [S-2624]); a refusal
   is the status's warning tooltip and the next probe fetches the truth.
-- **[S-11402]** *(Retired by [S-16971]: its rows are the item base's, a new card five ([S-19929]),
-  one face a message, the table's widths the base's.)*
-- **[S-1280]** *(Retired by [S-11402]: what a row shows is its lines, never the tile.)* Mail's ladder (the kit's message and table looks on the family's rows, [S-7032],
-  [S-7034]): a Row block per message, the sender the name (BodyStrong while unread), the time the
-  value, the subject with the account after it ("Quarterly numbers · Work") on the second line
-  from a regular tile, the preview on the third from an expanded one; the rows that fit whole, the
-  rest a scroll away. The table's column titles from 140px of height. No provider name and no
-  folder summary ([S-1285], retired). With no mail account the Set up row says "Add an account to
-  show your mail" ([S-1862]).
-- **[S-1282]** *(Retired by [S-2270]: no envelope leads a row.)* Unread is the strong name alone: no
-  accent envelope, no accent bar, no accent time.
 - **[S-2270]** No row leads: an envelope on every row tells nothing ([S-6711]: a lead only where it
   tells rows apart), so the sender's name starts at the inset, in line with the content's text edge. Unread
   is told by the name alone: BodyStrong in the primary role unread, Body in the secondary role read
@@ -101,9 +84,6 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   whole shelf the sync keeps per folder (`EmailConfig.FetchCount` = `MailShelves.MaxPerFolder`, 50),
   newest first, and the list scrolls past the rows that fit, so a big tile is never half empty and
   resizing never refetches. A `maxCount` left in a hand-edited file is ignored.
-- **[S-1287]** *(Retired by [S-16971]: the table's columns are the parts shown, the user's alone.)*
-- **[S-1289]** *(Retired by [S-12481]: no card header, so no header buttons. The order is the page's
-  setting; writing a new email is the card menu's line, one per account, [S-558].)*
 
 - **[S-19015]** **Mail's detail:** `EmailDetail.Preview`, the message's first words, stored once in
   `hiddenDetails` (shown on a new card, [S-22045]); it shares the subject's slot, so it is a detail and no part (SPEC PARTS, [S-19010],
