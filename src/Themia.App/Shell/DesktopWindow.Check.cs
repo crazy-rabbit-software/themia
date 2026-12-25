@@ -31,9 +31,6 @@ internal sealed partial class DesktopWindow
         Relayout();
     }
 
-    /// <summary>[S-23500] How many cards stand on this surface.</summary>
-    internal int CardCountForCheck => _cards.Count;
-
     /// <summary>[S-20221] Whether a move is held now.</summary>
     internal bool DebugMoving => _move is not null;
 
