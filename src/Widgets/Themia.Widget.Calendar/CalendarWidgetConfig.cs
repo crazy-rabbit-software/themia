@@ -63,15 +63,15 @@ public enum MonthStyle
     Events = 1,
 }
 
-/// <summary>[S-22920] The week's two looks: its events as blocks, or with their names.</summary>
+/// <summary>[S-22920] The week's two looks: its events with their names, or as blocks.</summary>
 [JsonConverter(typeof(StyleJsonConverter<WeekStyle>))]
 public enum WeekStyle
 {
-    /// <summary>The days across, their events blocks down the hours.</summary>
-    Blocks = 0,
+    /// <summary>The days across, their events down the hours with their start and name.</summary>
+    Hours = 0,
 
-    /// <summary>The same with every event's name beside it, for a card with the room.</summary>
-    Hours = 1,
+    /// <summary>The same as blocks alone.</summary>
+    Blocks = 1,
 }
 
 /// <summary>[S-22910] The day's two looks.</summary>
@@ -164,19 +164,48 @@ public abstract class CalendarWeekDaysConfig : CalendarKindConfig
 }
 
 /// <summary>
-/// [S-17685] [S-21890] The week calendar (kind <c>calendarWeek</c>): when the week has room, its events as blocks (a new one's) or
-/// with their names. The strip shows how long each day is booked, so it is a kind of its own (WR-85).
+/// [S-17685] [S-21890] The week calendar (kind <c>calendarWeek</c>): its events with their start and name (a new one's) or as
+/// blocks. The strip shows how long each day is booked, so it is a kind of its own (WR-85).
 /// </summary>
 public sealed class CalendarWeekConfig : CalendarWeekDaysConfig, IStyled
 {
     private static readonly StyleOption[] WeekStyles =
     [
-        StyleOption.Of(WeekStyle.Blocks, CalendarStr.Styles_Calendar_Blocks.Local(), 0xE8FD),
         StyleOption.Of(WeekStyle.Hours, CalendarStr.Styles_Calendar_Names.Local(), 0xE8BF),
+        StyleOption.Of(WeekStyle.Blocks, CalendarStr.Styles_Calendar_Blocks.Local(), 0xE8FD),
     ];
 
-    /// <summary>[S-22920] Blocks or with names.</summary>
-    public WeekStyle Style { get; set; } = WeekStyle.Blocks;
+    /// <summary>[S-22920] With names or blocks.</summary>
+    public WeekStyle Style { get; set; } = WeekStyle.Hours;
+
+    /// <summary>[S-22925] The first hour of a day it shows, 0 to 23.</summary>
+    public int FromHour { get; set; } = DayHours.Default.From;
+
+    /// <summary>[S-22925] The hour its days end at, 24 midnight.</summary>
+    public int ToHour { get; set; } = DayHours.Default.To;
+
+    /// <summary>[S-22925] The hours its days show.</summary>
+    [JsonIgnore]
+    public DayHours Hours
+    {
+        get => new DayHours(FromHour, ToHour) is { Valid: true } hours ? hours : DayHours.Default;
+        set => (FromHour, ToHour) = (value.From, value.To);
+    }
+
+    /// <summary>[S-22926] The days of the week it shows ("mon" to "sun"), Monday first; absent for all seven.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string[]? Days { get; set; }
+
+    /// <summary>[S-22926] The days it shows as <see cref="AlarmDays"/>' mask, never none: the last one stays.</summary>
+    [JsonIgnore]
+    public int ShownDays
+    {
+        get => AlarmDays.Mask(Days) is > 0 and var mask ? mask : AlarmDays.Every;
+        set => Days = value is 0 ? Days : value == AlarmDays.Every ? null : AlarmDays.Of(value);
+    }
+
+    [JsonIgnore]
+    public override IReadOnlyList<CalendarSetting> ShownSettings => [CalendarSetting.WeekFrom, CalendarSetting.ShownDays, CalendarSetting.DayHours];
 
     IReadOnlyList<StyleOption> IStyled.Styles => WeekStyles;
 
@@ -190,7 +219,26 @@ public sealed class CalendarWeekConfig : CalendarWeekDaysConfig, IStyled
     {
         var copy = CopyWeekTo(new CalendarWeekConfig());
         copy.Style = Style;
+        (copy.FromHour, copy.ToHour) = (FromHour, ToHour);
+        copy.Days = Days is null ? null : [.. Days];
         return copy;
+    }
+
+    protected override void RepairOwn(List<string> repairs)
+    {
+        base.RepairOwn(repairs);
+        if (!new DayHours(FromHour, ToHour).Valid)
+        {
+            repairs.Add("calendar week hours were not a part of a day");
+            Hours = DayHours.Default;
+        }
+
+        if (Days is not null && !Days.SequenceEqual(AlarmDays.Normalized(Days) ?? [], StringComparer.Ordinal))
+        {
+            repairs.Add("calendar week days were not days of the week");
+        }
+
+        Days = ShownDays == AlarmDays.Every ? null : AlarmDays.Of(ShownDays);
     }
 }
 

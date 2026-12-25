@@ -29,6 +29,9 @@ public sealed class ShowcaseViewsTests
     private static List<ShowcaseKind> AllKinds()
         => [.. ModuleCatalog.Widgets.Select(w => w.Id).ToArray().Select(k => new ShowcaseKind(k, k.ToString(), ""))];
 
+    /// <summary>[S-22921] The week's large size (1540 by 860) leaves no room beside it on these screens: its sizes take a second view ([S-1812]).</summary>
+    private static List<ShowcaseKind> OneViewKinds() => [.. AllKinds().Where(k => k.Kind.Value != "calendarWeek")];
+
     private static DipRect Dips(WidgetInstance w, ScreenMetrics screen)
         => new(w.X * screen.Width, w.Y * screen.Height, w.W * screen.Width, w.H * screen.Height);
 
@@ -75,7 +78,7 @@ public sealed class ShowcaseViewsTests
     public void S1810_one_view_per_kind_with_its_min_natural_and_max_at_their_size(string name)
     {
         var screen = Named(name);
-        var kinds = AllKinds();
+        var kinds = OneViewKinds();
         var views = ShowcaseViews.Build(kinds, screen);
 
         Assert.Equal(kinds.Count, views.Count);
@@ -208,7 +211,7 @@ public sealed class ShowcaseViewsTests
     {
         var state = AppState.CreateDefault();
         var own = state.Views.Select(v => v.Id).ToList();
-        var kinds = AllKinds();
+        var kinds = OneViewKinds();
 
         Assert.Equal(0, ShowcaseViews.Replace(state, ShowcaseViews.Build(kinds, FullHd)));
         var shown = ShowcaseViews.ViewId(Notes);

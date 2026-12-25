@@ -85,14 +85,19 @@ public sealed class CalendarKindsTests
     }
 
     [Fact]
-    public void S22910_S22921_the_week_is_blocks_or_has_names_and_the_day_is_a_bar_or_a_timeline()
+    public void S22910_S22921_the_week_has_names_or_is_blocks_and_the_day_is_a_bar_or_a_timeline()
     {
         var module = new CalendarWeekModule().Descriptor;
-        Assert.Equal(WeekStyle.Blocks, new CalendarWeekConfig().Style);
-        var week = new CalendarWeekConfig { Style = WeekStyle.Hours };
-        Assert.Equal(WeekStyle.Hours, Assert.IsType<CalendarWeekConfig>(week.Clone()).Style);
-        Assert.Equal([CalendarSetting.WeekFrom], week.ShownSettings);
-        Assert.Equal((new Themia.Sdk.SizeDip(300, 230), new Themia.Sdk.SizeDip(770, 430)), (module.Sizing(new CalendarWeekConfig()).Natural, module.Sizing(week).Natural));
+        Assert.Equal((WeekStyle.Hours, new DayHours(8, 24)), (new CalendarWeekConfig().Style, new CalendarWeekConfig().Hours));
+        var week = new CalendarWeekConfig { Style = WeekStyle.Blocks, FromHour = 6, ToHour = 20, Days = ["mon", "tue"] };
+        var copy = Assert.IsType<CalendarWeekConfig>(week.Clone());
+        Assert.Equal((WeekStyle.Blocks, new DayHours(6, 20), 0b110), (copy.Style, copy.Hours, copy.ShownDays));
+        week.ShownDays = 0; // the last day stays
+        Assert.Equal(0b110, week.ShownDays);
+        week.ShownDays = Themia.Core.Widgets.AlarmDays.Every;
+        Assert.Null(week.Days);
+        Assert.Equal([CalendarSetting.WeekFrom, CalendarSetting.ShownDays, CalendarSetting.DayHours], week.ShownSettings);
+        Assert.Equal((new Themia.Sdk.SizeDip(770, 430), new Themia.Sdk.SizeDip(300, 230)), (module.Sizing(new CalendarWeekConfig()).Natural, module.Sizing(week).Natural));
         Assert.False(typeof(Themia.Core.Widgets.IStyled).IsAssignableFrom(typeof(CalendarStripConfig)));
 
         var day = new CalendarDayModule().Descriptor;

@@ -40,7 +40,7 @@ public static class CalendarSizing
         return config.Style == DayStyle.Timeline ? Card(300, 340) : Card(300, 130);
     }
 
-    /// <summary>[S-22920] A new week: its blocks 300 by 230 with the title bar, with names 770 by 430.</summary>
+    /// <summary>[S-22920] A new week: 770 by 430 with the title bar, as blocks 300 by 230.</summary>
     public static WidgetSizing WeekSizing(CalendarWeekConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);

@@ -33,6 +33,14 @@ public static class ScheduleWords
         return clock;
     }
 
+    /// <summary>A full hour of the day, 24 its end: "9 AM" on the 12-hour clock, "09:00" on the other.</summary>
+    public static string Hour(Locale locale, int hour)
+    {
+        var said = LocaleFormat.Time(locale, new TimeOnly(hour % 24, 0));
+        var brief = said.Replace(":00", string.Empty, StringComparison.Ordinal);
+        return brief.Any(c => !char.IsDigit(c)) ? brief : said;
+    }
+
     /// <summary>"11:00–11:45"; on the 12-hour clock inside one half of a day its name once, "11:00–11:45 AM".</summary>
     public static string Range(Locale locale, CalendarEvent item, TimeZoneInfo zone)
     {

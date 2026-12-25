@@ -93,7 +93,7 @@ public sealed class OfficeConfigTests
 
     [Theory]
     [InlineData("calendar", "month", CalendarStyle.Month)]
-    [InlineData("calendarWeek", "blocks", CalendarStyle.Week)]
+    [InlineData("calendarWeek", "hours", CalendarStyle.Week)]
     [InlineData("calendarStrip", null, CalendarStyle.Week)]
     [InlineData("calendarDay", "bar", CalendarStyle.Day)]
     [InlineData("calendarYear", null, CalendarStyle.Year)]
@@ -134,7 +134,7 @@ public sealed class OfficeConfigTests
     public static TheoryData<string, string[]> KindKeys() => new()
     {
         { "calendar", ["style"] },
-        { "calendarWeek", ["style", "weekFrom"] },
+        { "calendarWeek", ["fromHour", "style", "toHour", "weekFrom"] },
         { "calendarStrip", ["weekFrom"] },
         { "calendarDay", ["joinOnly", "style"] },
         { "calendarYear", ["hiddenParts"] },
@@ -159,7 +159,7 @@ public sealed class OfficeConfigTests
         { new CalendarWidgetConfig { Style = MonthStyle.Events }, [] },
         { new CalendarDayConfig(), [] },
         { new CalendarYearConfig(), [] },
-        { new CalendarWeekConfig(), [CalendarSetting.WeekFrom] },
+        { new CalendarWeekConfig(), [CalendarSetting.WeekFrom, CalendarSetting.ShownDays, CalendarSetting.DayHours] },
         { new CalendarStripConfig(), [CalendarSetting.WeekFrom] },
         { new CalendarAgendaConfig(), [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount] },
     };

@@ -4,6 +4,7 @@ using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Storage;
 using Themia.Sdk;
+using Themia.Widget.Calendar;
 using Xunit;
 
 namespace Themia.Modules.Tests;
@@ -70,13 +71,20 @@ public sealed class CalendarHostTests
     }
 
     [Fact]
-    public void S22910_S22920_a_saved_week_is_blocks_and_a_day_saved_as_a_list_is_its_bar()
+    public void S22910_S22921_a_saved_week_has_names_and_a_day_saved_as_a_list_is_its_bar()
     {
         var parsed = StateDocument.Parse(StateWith(Week, """{"kind":"calendarWeek","weekFrom":"today"}""").ToJsonString());
-        Assert.Equal((WeekStyle.Blocks, WeekFirstDay.Today), (ConfigOf<CalendarWeekConfig>(parsed, Week).Style, ConfigOf<CalendarWeekConfig>(parsed, Week).WeekFrom));
+        Assert.Equal((WeekStyle.Hours, WeekFirstDay.Today), (ConfigOf<CalendarWeekConfig>(parsed, Week).Style, ConfigOf<CalendarWeekConfig>(parsed, Week).WeekFrom));
 
-        var hours = StateDocument.Parse(StateWith(Week, """{"kind":"calendarWeek","style":"hours"}""").ToJsonString());
-        Assert.Equal(WeekStyle.Hours, ConfigOf<CalendarWeekConfig>(hours, Week).Style);
+        var blocks = StateDocument.Parse(StateWith(Week, """{"kind":"calendarWeek","style":"blocks","fromHour":6,"toHour":20}""").ToJsonString());
+        Assert.Equal((WeekStyle.Blocks, new DayHours(6, 20)), (ConfigOf<CalendarWeekConfig>(blocks, Week).Style, ConfigOf<CalendarWeekConfig>(blocks, Week).Hours));
+
+        // [S-22925] Hours that are no part of a day are the default ones, said in the log.
+        var wrong = StateDocument.Parse(StateWith(Week, """{"kind":"calendarWeek","fromHour":20,"toHour":6,"days":["sat","mon","someday"]}""").ToJsonString());
+        Assert.Equal(DayHours.Default, ConfigOf<CalendarWeekConfig>(wrong, Week).Hours);
+        Assert.Contains(wrong.Repairs, r => r.Contains("week hours", StringComparison.Ordinal));
+        Assert.Equal(["mon", "sat"], ConfigOf<CalendarWeekConfig>(wrong, Week).Days!);
+        Assert.Contains(wrong.Repairs, r => r.Contains("week days", StringComparison.Ordinal));
 
         // A look the day no longer has is its first one, said in the log.
         var kind = new WidgetId("calendarDay");

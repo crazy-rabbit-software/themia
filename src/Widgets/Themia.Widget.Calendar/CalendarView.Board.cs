@@ -52,6 +52,9 @@ internal sealed partial class CalendarView
             e => names is not null && names.TryGetValue(e.AccountId, out var name) ? name : string.Empty), _ruler.Wide);
     }
 
+    /// <summary>[S-22926] The week's days on screen: those of its seven that are shown.</summary>
+    private IReadOnlyList<DateOnly> WeekDays => WeekBoard.Shown(Range().First, (_config as CalendarWeekConfig)?.ShownDays ?? AlarmDays.Every);
+
     /// <summary>[S-22902] What the title bar says at its right end.</summary>
     private string BoardPhrase()
     {
@@ -59,7 +62,7 @@ internal sealed partial class CalendarView
         return _config switch
         {
             CalendarDayConfig => DayBoard.Phrase(facts, _anchor),
-            CalendarWeekConfig => WeekBoard.Phrase(facts, Range().First),
+            CalendarWeekConfig => WeekBoard.Phrase(WeekBoard.Of(facts, WeekDays), Range().First),
             CalendarStripConfig => WeekBoard.Booked(facts, Range().First),
             CalendarYearConfig => _anchor.Year == Today.Year ? CalendarStr.Calendar_DaysLeft.Plural(WeekOfYear.DaysLeft(Today)) : string.Empty,
             _ => AgendaBoard.Phrase(facts),
@@ -137,7 +140,8 @@ internal sealed partial class CalendarView
         {
             CalendarDayConfig day => DayBoard.Of(facts, _anchor, day.Style, body),
             CalendarStripConfig => WeekBoard.Strip(facts, Range().First, body),
-            _ => WeekBoard.Of(facts, Range().First, _config is CalendarWeekConfig { Style: WeekStyle.Hours }, body),
+            CalendarWeekConfig week => WeekBoard.Of(facts, WeekDays, week.Style == WeekStyle.Hours, week.Hours, body),
+            _ => throw new InvalidOperationException($"{_config.GetType().Name} has no board"),
         });
 
         void Lay(IReadOnlyList<BoardPart> parts)
@@ -233,7 +237,16 @@ internal sealed partial class CalendarView
             case BoardDay day:
                 var room = new Border { Background = Family.Brush(ColourRole.Clear) };
                 ChoosesDay(room, day.Day, CalendarRules.DayItems(facts.Events, facts.Birthdays, day.Day, facts.Scope.Zone));
-                LinkDay(room, day.Day);
+                if (_config is CalendarWeekConfig)
+                {
+                    // [S-22927] A day is most of the card's height: lit, it is a pillar behind the events. It says its day and stays as it is.
+                    PublishDay(room, day.Day);
+                }
+                else
+                {
+                    LinkDay(room, day.Day);
+                }
+
                 return room;
 
             default:
@@ -290,6 +303,7 @@ internal sealed partial class CalendarView
         block.TextWrapping = text.Lines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap;
         block.MaxLines = text.Lines;
         block.TextTrimming = TextTrimming.CharacterEllipsis;
+        block.Foreground = Family.Brush(text.Pieces[^1].Role); // the ellipsis takes the text's colour
         foreach (var piece in text.Pieces)
         {
             block.Inlines.Add(Family.Run(text.Step with { SemiBold = piece.Strong || text.Step.SemiBold }, piece.Role, piece.Text));

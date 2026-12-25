@@ -8,6 +8,7 @@ using Themia.Core.Office;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Schedule;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk.WinUI.Parts;
@@ -73,6 +74,16 @@ internal static class CalendarMenu
                 week.WeekFrom, value => week.WeekFrom = value),
         ],
 
+        // [S-22926] Which days of the week it shows, a switch each from the week's first; the last one stays on.
+        (CalendarSetting.ShownDays, CalendarWeekConfig week) => [ShownDays(menu, week)],
+
+        // [S-22925] The hours its days show. A start past the end takes it along, so the other line is said again.
+        (CalendarSetting.DayHours, CalendarWeekConfig week) =>
+        [
+            menu.Choice(Glyphs.Sun, CalendarStr.Calendar_Hours_From.Text(), HoursOf(0, 23), week.Hours.From, hour => Set(menu, week, week.Hours.Starting(hour))),
+            menu.Choice(Glyphs.Moon, CalendarStr.Calendar_Hours_To.Text(), HoursOf(1, 24), week.Hours.To, hour => Set(menu, week, week.Hours.Ending(hour))),
+        ],
+
         (CalendarSetting.AgendaRange, CalendarAgendaConfig agenda) => [AgendaRange(menu, agenda)],
 
         // [S-571] How many entries the agenda lists.
@@ -80,6 +91,26 @@ internal static class CalendarMenu
 
         _ => [],
     };
+
+    private static SettingsLine ShownDays(WidgetMenuLines menu, CalendarWeekConfig week)
+    {
+        var locale = Strings.Current;
+        var lines = AlarmDays.From(CalendarDays.FirstDay(week.EffectiveWeekStart)).Select(SettingsLine (day) =>
+            menu.Toggle(null, LocaleFormat.WeekdayName(locale, day, NameWidth.Wide), AlarmDays.Has(week.ShownDays, day), on =>
+            {
+                week.ShownDays = on ? week.ShownDays | AlarmDays.Bit(day) : week.ShownDays & ~AlarmDays.Bit(day);
+                menu.Outdate();
+            }));
+        return WidgetMenuLines.Submenu(Glyphs.ColumnsLayout, CalendarStr.Calendar_ShownDays.Text(), [.. lines], value: AlarmWords.Days(locale, week.ShownDays));
+    }
+
+    private static List<(int, string)> HoursOf(int first, int last) => [.. Enumerable.Range(first, last - first + 1).Select(h => (h, ScheduleWords.Hour(Strings.Current, h)))];
+
+    private static void Set(WidgetMenuLines menu, CalendarWeekConfig week, DayHours hours)
+    {
+        week.Hours = hours;
+        menu.Outdate();
+    }
 
     /// <summary>[S-3636] [S-20387] How far ahead the agenda looks, from today to a year: the slider with the steps ([S-20122]).</summary>
     private static SettingsLine AgendaRange(WidgetMenuLines menu, CalendarAgendaConfig agenda)

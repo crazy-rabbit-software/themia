@@ -644,7 +644,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         // period; the agenda the day its list starts with.
         Head.Title = Layout == CalendarStyle.Agenda
             ? AgendaTitle()
-            : _config is CalendarWeekDaysConfig ? BoardWords.Span(Range().First, Range().Last, Strings.Current)
+            : _config is CalendarWeekDaysConfig ? BoardWords.Days(WeekDays[0], WeekDays[^1], Strings.Current)
             : Layout == CalendarStyle.Month ? CalendarForms.MonthTitle(_anchor, CalendarForms.TitleRoom(_card.Width, _shape, _problems.Count > 0), Strings.Current, t => _ruler.Wide(t, FamilyType.BodyStrong))
             : CalendarRules.Title(Layout, _anchor, Today, Shown, Strings.Current);
         UpdateState();
