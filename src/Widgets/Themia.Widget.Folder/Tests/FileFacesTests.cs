@@ -143,6 +143,30 @@ public sealed class FileFacesTests
         Assert.True(plan.Grid.Value.Height <= 70);
     }
 
+    /// <summary>Before, a grid whose whole cells divide back to a hair more than themselves gave the same height over and over: Themia stood still for good.</summary>
+    [Fact]
+    public async Task S22212_the_small_face_finds_its_height_on_every_displays_grid()
+    {
+        var found = Task.Run(() =>
+        {
+            foreach (var scale in new[] { 1, 1.25, 1.5, 1.75, 2, 2.25, 3 })
+            {
+                foreach (var content in new[] { 0.75, 0.9, 1, 1.1, 1.25, 1.5, 2 })
+                {
+                    for (var pixels = Math.Floor(8 * scale); pixels <= Math.Ceiling(12 * scale); pixels++)
+                    {
+                        var grid = new ItemGrid(pixels / scale / content, scale);
+                        for (var height = 60.0; height <= 400; height += 3.7)
+                        {
+                            Assert.False(HeadForms.IsList(300, FolderForms.FaceTall(300, height, grid)), $"{height} on {grid}");
+                        }
+                    }
+                }
+            }
+        });
+        await found.WaitAsync(TimeSpan.FromSeconds(20));
+    }
+
     [Theory]
     [InlineData(ItemDensity.Compact)]
     [InlineData(ItemDensity.Dense)]
