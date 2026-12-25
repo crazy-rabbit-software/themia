@@ -8,10 +8,18 @@ public abstract record MeterMark(GraphBox Box);
 
 /// <summary>A filled box: a bar, a square, a dot (a radius of half its side).</summary>
 /// <param name="Strength">Its opacity on its card.</param>
-public sealed record MeterFill(GraphBox Box, ColourRole Role, double Strength = 1, double Radius = 0) : MeterMark(Box);
+public sealed record MeterFill(GraphBox Box, ColourRole Role, double Strength = 1, double Radius = 0) : MeterMark(Box)
+{
+    /// <summary>[S-22691] The data's own colour (<c>#RRGGBB</c>) in place of the role's; null: the role's.</summary>
+    public string? Colour { get; init; }
+}
 
 /// <summary>A stretch of the gauge's band, from <paramref name="From"/> to <paramref name="To"/> of its length; round where it is the band's own end.</summary>
-public sealed record MeterBand(MeterArch Arch, double From, double To, ColourRole Role, double Strength = 1) : MeterMark(Arch.Box);
+public sealed record MeterBand(MeterArch Arch, double From, double To, ColourRole Role, double Strength = 1) : MeterMark(Arch.Box)
+{
+    /// <summary>[S-22691] The data's own colour (<c>#RRGGBB</c>) in place of the role's; null: the role's.</summary>
+    public string? Colour { get; init; }
+}
 
 /// <summary>A picture the kind has (an app's icon), by what the kind calls it; null: its own glyph for none.</summary>
 public sealed record MeterIcon(GraphBox Box, string? Key) : MeterMark(Box);

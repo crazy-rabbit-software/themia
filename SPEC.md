@@ -6790,6 +6790,10 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   stretches of the gauge's band, icons, names beside a row, targets for the pointer) for a field so wide and so high; the title bar, the margins, the small and the transparent card are the meters' own. The marks share one
   set of sizes (`MeterMarkLayout`: 4 between a few bars, 2 between many, corners of 2, of 5 on a thick bar), stand on whole DIPs from end to end of the field, and where there is no room for the gap it leaves. A mark's
   target may be larger than it and answers hover, a click and the menu by the kind's key. Screen time, Screen time apps and Habit history draw through it. Tests `MeterMarksTests.S22690_`, `PictureWalk`.
+- **[S-22691]** **An app in a graph has its icon's colour** (`AppColours`, `ScreenTimeColours`; a mark's `Colour`, WR-210): the hue most of the icon's coloured part has; white, black and grey count
+  only in an icon with nothing else, and an app without an icon starts from the glyph's grey. It is made light enough for a dark card or dark enough for a light one, and an app that would look like a busier one
+  in the same graph is a shade lighter or darker, else the next hue, so no two are alike. The apps that share one part are the track's grey. Read once an app and theme from the icon the widgets ask for anyway;
+  until then the app is grey. Screen time apps and Screen time by app draw so; a sample's apps, which have no icon here, bring their colours (`IScreenTimeSource.ColourOf`). Tests `AppColoursTests.S22691_`.
 - **[S-22620]** **Laying out never asks for itself again**: the mark over a widget is moved before the end it stands before (`KitStatus`, a
   transform), never by a margin set after a pass, and an item's gap before its controls follows by whole DIPs: rounded to the screen's
   pixels it never settled. WinUI gives such a loop up after 250 rounds, the desktop frozen meanwhile ("Layout cycle detected").

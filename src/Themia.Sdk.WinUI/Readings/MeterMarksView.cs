@@ -174,7 +174,7 @@ public sealed partial class MeterMarksView : Panel
         switch (mark, element)
         {
             case (MeterFill fill, Border { IsHitTestVisible: false } box):
-                box.Background = Family.Brush(fill.Role);
+                box.Background = Paint(fill.Colour, fill.Role);
                 box.Opacity = fill.Strength;
                 var round = Math.Min(fill.Radius, Math.Min(fill.Box.Width, fill.Box.Height) / 2);
                 box.CornerRadius = new CornerRadius(round);
@@ -186,7 +186,7 @@ public sealed partial class MeterMarksView : Panel
                 bend.Show(band);
                 return true;
             case (MeterTarget { Along: { } along } target, Bend { Target: true } bend):
-                bend.Show(along with { Role = ColourRole.Clear });
+                bend.Show(along with { Role = ColourRole.Clear, Colour = null });
                 Say(bend, target);
                 return true;
             case (MeterName words, TextBlock text):
@@ -199,6 +199,8 @@ public sealed partial class MeterMarksView : Panel
                 return false;
         }
     }
+
+    private static Brush Paint(string? colour, ColourRole role) => colour is null ? Family.Brush(role) : Family.Data(colour);
 
     private static void Say(FrameworkElement element, MeterTarget target)
     {
@@ -225,7 +227,7 @@ public sealed partial class MeterMarksView : Panel
             _path.Show(DrawnPath.Line(MeterArches.Line(band.Arch, band.From, band.To)));
             var shape = _path.Shape;
             shape.StrokeThickness = band.Arch.Stroke;
-            shape.Stroke = Family.Brush(band.Role);
+            shape.Stroke = Paint(band.Colour, band.Role);
             shape.Opacity = band.Strength;
             shape.StrokeStartLineCap = band.From <= 0 ? PenLineCap.Round : PenLineCap.Flat;
             shape.StrokeEndLineCap = band.To >= 1 ? PenLineCap.Round : PenLineCap.Flat;
