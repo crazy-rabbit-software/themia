@@ -170,7 +170,7 @@ public sealed class StateWriterTests : IDisposable
                 s.Views[0].AddRange(kept);
                 s.Views.Add(ViewState.Create("Half made"));
                 s.Design.CornerRadiusPx = 30;
-                s.Preferences.LockWidgets = true;
+                s.Preferences.GameModeSuspend = true;
                 throw new InvalidOperationException("a command's bug");
             },
             UndoAction.Delete);

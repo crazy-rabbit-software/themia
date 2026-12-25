@@ -19,14 +19,12 @@ using Windows.Foundation;
 namespace Themia.App.Shell.Gallery;
 
 /// <summary>
-/// [S-2008] [S-11874]..[S-11879] Debug only: the locked desktop's moves, off-screen, to PNGs.
+/// [S-2008] [S-11874]..[S-11879] Debug only: the moves of the desktop outside edit mode, off-screen, to PNGs.
 /// <c>Themia.exe --render drag &lt;outDir&gt;</c> writes, for both themes over a dark and a light stand-in
-/// wallpaper: <c>drag-move-…</c> a clock moved on the locked desktop, the local grid round where it lands;
-/// <c>drag-icons-&lt;size&gt;-…</c> desktop icons at each icon size on the widget grid, beside a clock, packed by
-/// Auto arrange's rule, with the edit-mode grid drawn faintly to judge the cells; <c>drag-lasso-…</c> a mixed
-/// lasso selection (icons in their selection look with their corners, [S-11889], cards with their corners) under the band;
-/// [S-14310] <c>drag-group-…</c> several cards selected beside selected icons (the selection's frame's four corners round the
-/// cards, none of their own) and <c>drag-groupmove-…</c> two of them moved together (the frame's corners with the block).
+/// wallpaper: <c>drag-move-…</c> a desktop icon moved, the local grid round where it lands, and <c>drag-groupmove-…</c> two
+/// selected icons moved together; <c>drag-icons-&lt;size&gt;-…</c> desktop icons at each icon size on the widget grid, beside
+/// a clock, packed by Auto arrange's rule, with the edit-mode grid drawn faintly to judge the cells; <c>drag-lasso-…</c> a
+/// band over icons and a clock: the icons it selects in their look, the clock left alone ([S-12950]).
 /// [S-13970] <c>--icon-layout below|beside|icononly</c> draws instead, on a larger screen, the icons and the fences in that
 /// icon layout at medium and large icons (<c>drag-icons-&lt;layout&gt;-&lt;size&gt;-…</c>, <c>drag-fences-&lt;layout&gt;-&lt;size&gt;-…</c>),
 /// dark over the dark wallpaper and light over the light one, an icon pointed at and one focused among them (icon only's
@@ -42,9 +40,9 @@ internal static class DragRender
         "drag",
         "<outDir> [--icon-layout below|beside|icononly] [--fence-looks] [--things [--rows]]",
         """
-        the locked desktop, both themes over a dark and a light wallpaper [S-11874]..[S-11879]: a move with its local grid
-        (drag-move-*), icons on the widget grid at each icon size (drag-icons-*), a mixed lasso selection of icons and cards
-        (drag-lasso-*), several cards selected and moved (the frame's corners, drag-group-*, drag-groupmove-*, [S-14310]),
+        the locked desktop, both themes over a dark and a light wallpaper [S-11874]..[S-11879]: an icon's move with its local
+        grid (drag-move-*), two selected icons moved together (drag-groupmove-*), icons on the widget grid at each icon size
+        (drag-icons-*), a lasso over icons and a card, which takes the icons (drag-lasso-*),
         fences (drag-fences-*, in Liquid glass drag-fences-glass-*, [S-13000])
         --icon-layout instead: that layout's icons and fences at medium and large icons [S-13970]..[S-13976]
         --fence-looks instead: a Grid, a List and a Horizontal list fence on Card, Transparent and in item colours of its
@@ -103,7 +101,6 @@ internal static class DragRender
                 await MoveAsync(screen, ticker, metrics, scale, System.IO.Path.Combine(outDir, $"drag-move-{tag}-{wallName}.png"), several: false).ConfigureAwait(true);
                 await MoveAsync(screen, ticker, metrics, scale, System.IO.Path.Combine(outDir, $"drag-groupmove-{tag}-{wallName}.png"), several: true).ConfigureAwait(true);
                 await LassoAsync(screen, ticker, metrics, scale, System.IO.Path.Combine(outDir, $"drag-lasso-{tag}-{wallName}.png")).ConfigureAwait(true);
-                await GroupAsync(screen, ticker, metrics, scale, System.IO.Path.Combine(outDir, $"drag-group-{tag}-{wallName}.png")).ConfigureAwait(true);
                 await FencesAsync(screen, ticker, metrics, scale, System.IO.Path.Combine(outDir, $"drag-fences-{tag}-{wallName}.png")).ConfigureAwait(true);
                 foreach (var size in new[] { DesktopIconSize.Small, DesktopIconSize.Medium, DesktopIconSize.Large })
                 {
@@ -177,11 +174,9 @@ internal static class DragRender
     }
 
     /// <summary>
-    /// [S-11874] [S-11881] [S-11886] A clock mid-move on the locked desktop: the card where it lands, the round
-    /// local grid round it, its corner marks and the marks of the cards near it fading with the grid (one
-    /// touching it, one a little apart, one past the fade without any), a desktop icon beside. [S-14310]
-    /// <paramref name="several"/>: a date beside it, both selected, move with it: the selection's frame's four corners go
-    /// round the two where they land, neither shows its own; the neighbours' marks fade as before.
+    /// [S-11874] [S-11881] [S-11886] A desktop icon mid-move outside edit mode: the icon where it lands, the round local grid
+    /// round it, its corner marks and the marks of the widgets near it fading with the grid (one touching it, one a little
+    /// apart, one past the fade without any). <paramref name="several"/>: a second icon beside it, both selected, moves with it.
     /// </summary>
     private static async Task MoveAsync(Grid screen, Ticker ticker, ScreenMetrics metrics, double scale, string path, bool several)
     {
@@ -194,14 +189,11 @@ internal static class DragRender
         var layer = new Canvas { Width = ScreenWidth, Height = ScreenHeight };
         screen.Children.Add(layer);
 
-        var clock = GridGeometry.Settle(new FracRect(0.42, 0.33, 0.3, 0.24), metrics);
-        var moving = new List<WidgetCard> { new(host, WidgetInstance.Create(new WidgetId("clock"), clock)) };
-        Place(layer, moving[0], clock, metrics, scale);
+        var moving = new List<WidgetCard> { await IconAsync(layer, host, metrics, scale, new FracRect(0.45, 0.4, 0, 0), "app").ConfigureAwait(true) };
         if (several)
         {
-            var date = GridGeometry.Settle(new FracRect(clock.Right, clock.Y, 0.14, clock.H), metrics);
-            moving.Add(new WidgetCard(host, WidgetInstance.Create(new WidgetId("date"), date)));
-            Place(layer, moving[1], date, metrics, scale);
+            var first = moving[0].LiveRect;
+            moving.Add(await IconAsync(layer, host, metrics, scale, new FracRect(first.Right, first.Y, 0, 0), "selected").ConfigureAwait(true));
             selected.UnionWith(moving.Select(c => c.Model.Id));
         }
 
@@ -217,7 +209,7 @@ internal static class DragRender
 
         await IconAsync(layer, host, metrics, scale, new FracRect(0.02, 0.04, 0, 0), "app").ConfigureAwait(true);
 
-        // [S-11889] An icon just below where the clock lands: its corners fade in with the grid like a card's.
+        // [S-11889] An icon below where the icon lands: its corners fade in with the grid like a card's.
         standing.Add(await IconAsync(layer, host, metrics, scale, new FracRect(0.36, 0.6, 0, 0), "app").ConfigureAwait(true));
 
         // The marks on their plates over every card, at the strengths the locked move gives them.
@@ -230,8 +222,6 @@ internal static class DragRender
             card.ShowMoveMarks(borders.TryGetValue(card.Model.Id, out var alpha) ? alpha : null);
         }
 
-        // [S-14310] Several moving: the frame's corners round them, none of their own.
-        RenderFrame.Round(markers, [.. cards.Select(c => (c, GridGeometry.PaintedCell(c.LiveRect, metrics, scale)))], selected, editing: false, scale, [host]);
         screen.Children.Add(markers.Halos);
         screen.Children.Add(markers.Inks);
 
@@ -240,21 +230,21 @@ internal static class DragRender
         await RenderHarness.SaveAsync(screen, path, "drag").ConfigureAwait(true);
     }
 
-    /// <summary>[S-11877] A mixed selection under the band: two icons selected (their look), a clock selected (its corners), one icon and one card not.</summary>
+    /// <summary>[S-11877] [S-12950] A band over two icons and a clock: the icons selected (their look), the clock left alone; one icon and one card beside.</summary>
     private static async Task LassoAsync(Grid screen, Ticker ticker, ScreenMetrics metrics, double scale, string path)
     {
         screen.Children.Clear();
         DesktopCell.Apply(DesktopIconSize.Medium);
         var clock = WidgetInstance.Create(new WidgetId("clock"), GridGeometry.Settle(new FracRect(0.2, 0.08, 0.3, 0.24), metrics));
         var other = WidgetInstance.Create(new WidgetId("clock"), GridGeometry.Settle(new FracRect(0.62, 0.55, 0.3, 0.24), metrics));
-        var selected = new HashSet<string>(StringComparer.Ordinal) { clock.Id };
+        var selected = new HashSet<string>(StringComparer.Ordinal);
         var host = new NoticeRender.RenderCardHost(ticker) { Selected = selected };
         var layer = new Canvas { Width = ScreenWidth, Height = ScreenHeight };
         screen.Children.Add(layer);
 
         Place(layer, new WidgetCard(host, clock), clock.Rect, metrics, scale);
         Place(layer, new WidgetCard(host, other), other.Rect, metrics, scale);
-        // [S-11889] The selected icons in the desktop's one selection: their corners over their highlight.
+        // [S-11889] The selected icons in the desktop's one selection: their highlight alone.
         selected.Add((await IconAsync(layer, host, metrics, scale, new FracRect(0.02, 0.04, 0, 0), "selected").ConfigureAwait(true)).Model.Id);
         selected.Add((await IconAsync(layer, host, metrics, scale, new FracRect(0.02, 0.26, 0, 0), "ownSelected").ConfigureAwait(true)).Model.Id);
         await IconAsync(layer, host, metrics, scale, new FracRect(0.02, 0.6, 0, 0), "app").ConfigureAwait(true);
@@ -274,50 +264,6 @@ internal static class DragRender
             card.ApplySelection();
         }
 
-        screen.Children.Add(markers.Halos);
-        screen.Children.Add(markers.Inks);
-
-        await RenderHarness.SettleAsync(screen, System.IO.Path.GetFileName(path)).ConfigureAwait(true);
-        await RenderHarness.SaveAsync(screen, path, "drag").ConfigureAwait(true);
-    }
-
-    /// <summary>
-    /// [S-14310] Several cards selected on the locked desktop beside selected icons: a clock, a date touching it and a
-    /// countdown under them in the desktop's one selection draw no corners of their own; the selection's frame's four corners
-    /// (a locked selected card's look) go round the three; the two selected icons keep their highlight alone ([S-11889]) and
-    /// are not in the frame; one icon and one card are not selected.
-    /// </summary>
-    private static async Task GroupAsync(Grid screen, Ticker ticker, ScreenMetrics metrics, double scale, string path)
-    {
-        screen.Children.Clear();
-        DesktopCell.Apply(DesktopIconSize.Medium);
-        var clock = WidgetInstance.Create(new WidgetId("clock"), GridGeometry.Settle(new FracRect(0.2, 0.08, 0.3, 0.24), metrics));
-        var date = WidgetInstance.Create(new WidgetId("date"), GridGeometry.Settle(new FracRect(clock.Rect.Right, clock.Rect.Y, 0.14, clock.Rect.H), metrics));
-        var countdown = WidgetInstance.Create(new WidgetId("countdown"), GridGeometry.Settle(new FracRect(clock.Rect.X, clock.Rect.Bottom, 0.25, 0.24), metrics));
-        var other = WidgetInstance.Create(new WidgetId("clock"), GridGeometry.Settle(new FracRect(0.68, 0.6, 0.28, 0.24), metrics));
-        var selected = new HashSet<string>(StringComparer.Ordinal) { clock.Id, date.Id, countdown.Id };
-        var host = new NoticeRender.RenderCardHost(ticker) { Selected = selected };
-        var layer = new Canvas { Width = ScreenWidth, Height = ScreenHeight };
-        screen.Children.Add(layer);
-
-        foreach (var widget in new[] { clock, date, countdown, other })
-        {
-            Place(layer, new WidgetCard(host, widget), widget.Rect, metrics, scale);
-        }
-
-        selected.Add((await IconAsync(layer, host, metrics, scale, new FracRect(0.02, 0.04, 0, 0), "selected").ConfigureAwait(true)).Model.Id);
-        selected.Add((await IconAsync(layer, host, metrics, scale, new FracRect(0.02, 0.26, 0, 0), "ownSelected").ConfigureAwait(true)).Model.Id);
-        await IconAsync(layer, host, metrics, scale, new FracRect(0.02, 0.6, 0, 0), "app").ConfigureAwait(true);
-
-        // The cards' marks on their plates, over every card, and the frame's corners with them, as the surface draws them.
-        var markers = new EditMarkerLayer();
-        var cards = layer.Children.OfType<WidgetCard>().ToList();
-        foreach (var card in cards)
-        {
-            markers.Add(card);
-        }
-
-        RenderFrame.Round(markers, [.. cards.Select(c => (c, GridGeometry.PaintedCell(c.LiveRect, metrics, scale)))], selected, editing: false, scale, [host]);
         screen.Children.Add(markers.Halos);
         screen.Children.Add(markers.Inks);
 

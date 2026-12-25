@@ -100,7 +100,7 @@ public sealed class StateChangeTests
         Assert.False(design.Preferences || design.Whole || design.Arranged);
         Assert.Empty(design.Configs);
 
-        Assert.True(writer.Write(s => s.Preferences.LockWidgets = !s.Preferences.LockWidgets));
+        Assert.True(writer.Write(s => s.Preferences.GameModeSuspend = !s.Preferences.GameModeSuspend));
         var preferences = writer.TakeChange();
         Assert.True(preferences.Preferences);
         Assert.False(preferences.Design || preferences.Arranged);

@@ -219,30 +219,23 @@ internal sealed partial class AppHost : IDesktopDesk
     }
 
     /// <summary>
-    /// [S-5540] [S-11877] The key a widget is selected under on the locked desktop
-    /// (<see cref="DesktopPicks.KeyOf"/>): a desktop item the listing holds under its own key, an own icon
-    /// under its own, any other widget its card key; null for a desktop item not listed, and [S-12953] for every
-    /// widget that is no icon while Lock widgets is on.
+    /// [S-5540] [S-11877] The key a widget is selected under outside edit mode (<see cref="DesktopPicks.KeyOf"/>): a desktop
+    /// item the listing holds under its own key, an own icon under its own; null for a desktop item not listed, and [S-12953]
+    /// for every widget that is no icon.
     /// </summary>
-    private string? DeskKey(WidgetInstance widget)
-        => DesktopPicks.KeyOf(widget, key => HostDesktopItems.Instance.Find(key) is not null, State.Preferences.LockWidgets);
+    private static string? DeskKey(WidgetInstance widget)
+        => DesktopPicks.KeyOf(widget, key => HostDesktopItems.Instance.Find(key) is not null);
 
-    /// <summary>The name type-to-find and a sort read of <paramref name="key"/>: the listing's, an own icon's as drawn, a card's kind's.</summary>
+    /// <summary>The name type-to-find and a sort read of <paramref name="key"/>: the listing's, or an own icon's as drawn.</summary>
     private string? DeskName(string key)
         => HostDesktopItems.Instance.Find(key)?.Name
-            ?? (DeskPlace(key) is { } at
-                ? at.Widget.Config is IDesktopItemConfig { Item.Length: 0 } own ? own.OwnName
-                    : at.Widget.Config is not IDesktopItemConfig ? ModuleCatalog.Of(at.Widget.Kind).Name
-                    : null
-                : null);
+            ?? (DeskPlace(key) is { Widget.Config: IDesktopItemConfig { Item.Length: 0 } own } ? own.OwnName : null);
 
-    /// <summary>
-    /// [S-11877] Whether the desktop's one selection holds <paramref name="widget"/> (an icon or a card).
-    /// </summary>
+    /// <summary>[S-11877] Whether the desktop's one selection holds <paramref name="widget"/> (an icon; no other widget is ever in it).</summary>
     public bool DeskSelects(WidgetInstance widget) => DesktopPicks.Selects(_desk, widget, DeskKey);
 
     /// <summary>
-    /// [S-11879] A move on the locked desktop begins on <paramref name="heldId"/> in <paramref name="layout"/>:
+    /// [S-11879] A move outside edit mode begins on the desktop icon <paramref name="heldId"/> in <paramref name="layout"/>:
     /// what it carries (<see cref="DesktopPicks.Moving"/>), and the press that began it no longer narrows
     /// the selection on its release.
     /// </summary>
@@ -250,7 +243,7 @@ internal sealed partial class AppHost : IDesktopDesk
     {
         LayoutDesk();
         _desk.CancelPress();
-        return DesktopPicks.Moving(layout, _desk, heldId, DeskKey, State.Preferences.LockWidgets);
+        return DesktopPicks.Moving(layout, _desk, heldId, DeskKey);
     }
 
     /// <summary>[S-11878] Whether a move of <paramref name="widgets"/> gives another target anything: a desktop item's file, an own icon's path target.</summary>
@@ -304,9 +297,9 @@ internal sealed partial class AppHost : IDesktopDesk
     }
 
     /// <summary>
-    /// [S-5540] [S-11877] The widgets as they sit now on every display, desktop icons and cards alike, in
-    /// physical screen pixels, handed to the selection (whose order is the desktop's), and the first widget
-    /// of each key remembered. A card that draws nothing on the locked desktop ([S-873]) is left out.
+    /// [S-5540] [S-11877] The desktop icons as they sit now on every display, in physical screen pixels, handed to the
+    /// selection (whose order is the desktop's), and the first widget of each key remembered. An icon that draws nothing
+    /// ([S-873]) is left out.
     /// </summary>
     private void LayoutDesk()
     {
@@ -333,8 +326,8 @@ internal sealed partial class AppHost : IDesktopDesk
                 }
 
                 var r = widget.Rect;
-                // [S-13045] A fence gives way to the icons in the selection; [S-5540] each box knows the widget that shows it.
-                boxes.Add(new DesktopBox(key, display, corner.X + (r.X * bounds.Width), corner.Y + (r.Y * bounds.Height), r.W * bounds.Width, r.H * bounds.Height, widget.Config is IHoldsDesktopItems, widget.Id));
+                // [S-5540] Each box knows the widget that shows it.
+                boxes.Add(new DesktopBox(key, display, corner.X + (r.X * bounds.Width), corner.Y + (r.Y * bounds.Height), r.W * bounds.Width, r.H * bounds.Height, widget.Id));
             }
 
             display++;
@@ -367,7 +360,7 @@ internal sealed partial class AppHost : IDesktopDesk
     /// <summary>
     /// [S-5502] [S-5544] A left or right press on empty desktop: the selection goes (a band may follow), the desktop takes the keys.
     /// [S-13020] <paramref name="inFence"/>: the press was on empty body of a fence (its band); it names no place on the free
-    /// desktop for a paste, and the band never takes that fence.
+    /// desktop for a paste.
     /// </summary>
     public void DesktopEmptyPressed(DesktopWindow surface, Point dip, bool ctrl, bool shift, bool inFence = false)
     {
@@ -377,7 +370,6 @@ internal sealed partial class AppHost : IDesktopDesk
         var metrics = surface.Metrics;
         if (!inFence)
         {
-            _bandExcept = null;
             _emptyPress = metrics.IsUsable && Fraction(dip, metrics) is var (pressX, pressY) ? (surface, pressX, pressY) : null;
         }
 
@@ -392,34 +384,7 @@ internal sealed partial class AppHost : IDesktopDesk
         RepaintDesk();
     }
 
-    /// <summary>
-    /// [S-11879] A widget card pressed with Ctrl or Shift on the locked desktop: in (or out of) the desktop's one selection
-    /// under its card key, by the icons' rules (Ctrl toggles, Shift adds the range from the anchor), as a click. The
-    /// desktop is active (the selection's look) from then on. False for a widget with no key.
-    /// [S-14320] The desktop takes the keys, as after a press on an icon or on empty desktop ([S-5550]): Delete, Escape, the
-    /// arrows and the Menu key reach the selection the press made (before, the press on a card ended the desktop's hold of
-    /// them and no one had them, so Delete on cards picked by hand went nowhere).
-    /// </summary>
-    public bool DeskPick(DesktopWindow surface, WidgetInstance widget, bool ctrl, bool shift)
-    {
-        GestureOn(surface);
-        LayoutDesk();
-        if (DeskKey(widget) is not { } key)
-        {
-            return false;
-        }
-
-        FinishRename();
-        _desk.Press(key, ctrl, shift);
-        _desk.Release(key);
-        DesktopTakeKeys(surface);
-
-        _deskActive = true;
-        RepaintDesk();
-        return true;
-    }
-
-    /// <summary>[S-11877] Escape on the locked desktop: the one selection, icons and cards, is cleared.</summary>
+    /// <summary>[S-11877] Escape outside edit mode: the one selection is cleared.</summary>
     public void ClearDeskSelection()
     {
         if (_desk.Clear())
@@ -428,7 +393,7 @@ internal sealed partial class AppHost : IDesktopDesk
         }
     }
 
-    /// <summary>[S-13018] How many widgets the running band touches now (icons, cards, a fence's items): none offers its area.</summary>
+    /// <summary>[S-13018] How many icons the running band touches now (a fence's items too): none offers its area.</summary>
     public int BandCaught { get; private set; }
 
     /// <summary>[S-5544] The band starts.</summary>
@@ -464,8 +429,7 @@ internal sealed partial class AppHost : IDesktopDesk
             window.ShowDesktopBand(Themia.Core.Desktop.DesktopBand.On(band, info.Bounds, info.WorkArea, window.BandScale));
         }
 
-        // [S-13045] A fence it touches gives way to the icons it catches: the selection's own rule.
-        List<string> hits = [.. Themia.Core.Desktop.DesktopBand.Hits(band, _desk.Boxes).Where(key => _bandExcept is null || !string.Equals(key, _bandExcept, StringComparison.Ordinal))];
+        List<string> hits = [.. Themia.Core.Desktop.DesktopBand.Hits(band, _desk.Boxes)];
         BandCaught = hits.Count;
         _desk.Band(hits);
         RepaintDesk();
@@ -638,7 +602,7 @@ internal sealed partial class AppHost : IDesktopDesk
 
     /// <summary>
     /// [S-14320] What Delete does to the desktop's one selection now (<see cref="DesktopDelete"/>, outside edit mode): each
-    /// selected key's widget where the user is, a desktop icon with its icon, a card without.
+    /// selected icon's widget where the user is.
     /// </summary>
     private DeskRemoval DeskRemovalNow()
     {
@@ -651,14 +615,13 @@ internal sealed partial class AppHost : IDesktopDesk
             }
         }
 
-        return DesktopDelete.Of(picked, editMode: false, State.Preferences.LockWidgets);
+        return DesktopDelete.Of(picked, editMode: false);
     }
 
     /// <summary>
     /// [S-5545] [S-5583] [S-14320] Delete and Shift+Delete on the desktop, and the menus' Delete line: the shell's own "delete"
     /// on the selected desktop items' files, with the shell's own prompt as the user set it up (the Recycle Bin, or for good
-    /// with Shift), as Explorer's desktop; the selected own icons' widgets and, while Lock widgets is off, the selected widget
-    /// cards are removed (<see cref="RemoveWidgets"/>: one undoable step, no prompt, no file touched; Shift changes nothing for
+    /// with Shift), as Explorer's desktop; the selected own icons' widgets are removed (<see cref="RemoveWidgets"/>: one undoable step, no prompt, no file touched; Shift changes nothing for
     /// them). A mixed selection does both.
     /// </summary>
     internal void DeleteSelection(bool permanent)

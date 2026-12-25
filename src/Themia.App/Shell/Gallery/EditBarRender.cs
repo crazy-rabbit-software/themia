@@ -853,7 +853,7 @@ internal static partial class EditBarRender
         canvas.Children.Add(markers.Inks);
 
         // [S-2460] Several selected: the frame round them, [S-14310] and no marks of their own.
-        RenderFrame.Round(markers, [.. cards.Zip(widgets).Select(c => (c.First, new DipRect(c.Second.Spec.X, c.Second.Spec.Y, c.Second.Spec.W, c.Second.Spec.H)))], host.Selected, editing: true, screen.XamlRoot?.RasterizationScale ?? 1, [host]);
+        RenderFrame.Round(markers, [.. cards.Zip(widgets).Select(c => (c.First, new DipRect(c.Second.Spec.X, c.Second.Spec.Y, c.Second.Spec.W, c.Second.Spec.H)))], host.Selected, screen.XamlRoot?.RasterizationScale ?? 1, [host]);
 
         // [S-20480] A card about files or devices shows its sample, never this PC's; a Contact's page finds the people a Contacts card holds.
         if (layout.Any(c => SampleKinds.Contains(c.Kind.Value) || c.Kind.Value == PeopleKind))
@@ -1066,7 +1066,7 @@ internal static partial class EditBarRender
         canvas.Children.Add(markers.Inks);
 
         // [S-2460] Several selected: the frame round them, [S-14310] and no marks of their own.
-        RenderFrame.Round(markers, [.. cards.Zip(models).Select(c => (c.First, new DipRect(c.Second.Spec.X, c.Second.Spec.Y, c.Second.Spec.W, c.Second.Spec.H)))], host.Selected, editing: true, screen.XamlRoot?.RasterizationScale ?? 1, [host]);
+        RenderFrame.Round(markers, [.. cards.Zip(models).Select(c => (c.First, new DipRect(c.Second.Spec.X, c.Second.Spec.Y, c.Second.Spec.W, c.Second.Spec.H)))], host.Selected, screen.XamlRoot?.RasterizationScale ?? 1, [host]);
 
         await RenderHarness.SettleAsync(screen, System.IO.Path.GetFileName(path)).ConfigureAwait(true);
         await RenderHarness.SaveAsync(screen, path, "editbar").ConfigureAwait(true);

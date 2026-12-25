@@ -182,9 +182,6 @@ internal sealed partial class DesktopWindow
         _host.KeyboardPress(this, card);
     }
 
-    /// <inheritdoc cref="IWidgetCardHost.DeskPick"/>
-    public bool DeskPick(WidgetCard card, bool ctrl, bool shift) => !_closed && !EditMode && _host.DeskPick(this, card.Model, ctrl, shift);
-
     /// <summary>
     /// [S-800] The host's lease gave <paramref name="card"/> the keyboard: become activatable and the
     /// foreground window, and put focus where the holder's keys reach this surface's handler.
@@ -439,7 +436,7 @@ internal sealed partial class DesktopWindow
         switch (LeaseKeyRouting.Decide(phase, key, TextHasFocus()))
         {
             case LeaseKeyRoute.EndLease:
-                // [S-11877] Escape clears the desktop's one selection, icons and cards, and ends the hold.
+                // [S-11877] Escape clears the desktop's one selection, of icons, and ends the hold.
                 _host.ClearDeskSelection();
                 _host.DesktopKeysEnd(giveBack: true);
                 args.Handled = true;

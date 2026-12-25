@@ -472,7 +472,6 @@ public static class SettingsTransfer
         }
 
         Toggle(Str.Shell_Settings_General_GameMode, old.GameModeSuspend, @new.GameModeSuspend);
-        Toggle(Str.Shell_Menu_LockWidgets, old.LockWidgets, @new.LockWidgets);
 
         // [S-3770] [S-3780] The formats and cadences every widget shares.
         void Value(string label, string before, string after)

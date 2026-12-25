@@ -18,9 +18,6 @@ public enum ShellCommand
     /// <summary>[S-65] Enter or leave edit mode: one line, "Edit mode", checked while on.</summary>
     ToggleEditMode,
 
-    /// <summary>[S-12951] Lock widgets on or off: one line under Edit mode, checked while on ([S-12950]).</summary>
-    ToggleLockWidgets,
-
     Delete,
 
     /// <summary>[S-1744] The picker, opened where the right-click was.</summary>
@@ -39,27 +36,20 @@ public enum ShellCommand
     Settings,
 
     /// <summary>
-    /// [S-14320] [S-14321] Delete on the card menu outside edit mode: what Del does on the desktop's one selection
-    /// (<see cref="Desktop.DesktopDelete"/>); [S-15831] the icon row's Delete.
-    /// </summary>
-    DeleteOnDesktop,
-
-    /// <summary>
     /// [S-15830] The widget's own Refresh, pulled out of its view's commands (<see cref="WidgetActions"/>) into the icon row:
     /// only for one widget, whose Refresh it is ([S-15833]); the host supplies its words and what it does.
     /// </summary>
     Refresh,
 
     /// <summary>
-    /// [S-15832] The widget's settings outside edit mode: its page (several selected: the page of several, [S-11754]), edit
-    /// mode entered for it, as Alt+Enter on a focused card; the icon row's Settings.
+    /// [S-15832] The widget's settings outside edit mode: its page, edit mode entered for it; the icon row's Settings.
     /// </summary>
     WidgetSettings,
 
     /// <summary>
     /// [S-14321] Where the desktop's background menu goes on the card menu outside edit mode: its lines exactly as
-    /// <see cref="Desktop.DesktopBackground.Menu"/> gives them (View, Sort by, Refresh, Paste, New, …, Edit mode, Lock
-    /// widgets, Add widget, Show more options); the host supplies them.
+    /// <see cref="Desktop.DesktopBackground.Menu"/> gives them (View, Sort by, Refresh, Paste, New, …, Edit mode,
+    /// Add widget, Show more options); the host supplies them.
     /// </summary>
     DesktopMenu,
 }
@@ -75,7 +65,7 @@ public readonly record struct ShellMenuItem(ShellCommand Command, bool Enabled =
         ShellCommand.Cut => QuickCommand.Cut,
         ShellCommand.Copy => QuickCommand.Copy,
         ShellCommand.Paste => QuickCommand.Paste,
-        ShellCommand.Delete or ShellCommand.DeleteOnDesktop => QuickCommand.Delete,
+        ShellCommand.Delete => QuickCommand.Delete,
         ShellCommand.Refresh => QuickCommand.Refresh,
         ShellCommand.WidgetSettings => QuickCommand.Settings,
         _ => null,
@@ -90,9 +80,8 @@ public readonly record struct ShellMenuItem(ShellCommand Command, bool Enabled =
 /// <param name="EditMode">Whether the desktop is in edit mode.</param>
 /// <param name="CanBringToFront">It is not already in front of everything it overlaps.</param>
 /// <param name="CanSendToBack">It is not already behind everything it overlaps.</param>
-/// <param name="SelectionCount">How many widgets the commands act on ([S-1592]).</param>
+/// <param name="SelectionCount">How many widgets the commands act on ([S-1592]); outside edit mode the one clicked.</param>
 /// <param name="CanPaste">Themia's widget clipboard holds something.</param>
-/// <param name="WidgetsLocked">[S-12951] Lock widgets is on: its line is checked.</param>
 /// <param name="CanRefresh">[S-15830] The widget's view offers a Refresh now (a line with the refresh glyph among its commands).</param>
 public readonly record struct CardMenuFacts(
     bool EditMode,
@@ -100,7 +89,6 @@ public readonly record struct CardMenuFacts(
     bool CanSendToBack,
     int SelectionCount,
     bool CanPaste,
-    bool WidgetsLocked = false,
     bool CanRefresh = false);
 
 /// <summary>What the empty-surface menu depends on.</summary>
@@ -148,25 +136,21 @@ public static class ShellMenus
 
         items.Add(ShellMenuItem.Divider);
         items.Add(new(ShellCommand.ToggleEditMode));
-        items.Add(LockLine(facts.WidgetsLocked));
         return items;
     }
 
     /// <summary>
     /// [S-1758] [S-14321] A widget card's menu outside edit mode, while the widget is being used rather than arranged
     /// (owner, 2026-11-20: "the right click menu that appears when over a widget should be extended and look (in terms of
-    /// style) the same as the one on the desktop"; asked, "Widget + desktop menu"): the view's own commands, then Delete
-    /// (what Del does on the desktop's one selection, [S-14320]; not while Lock widgets holds the widgets), then the
+    /// style) the same as the one on the desktop"; asked, "Widget + desktop menu"): the view's own commands, then the
     /// desktop's background menu whole ([S-5548]), so a right-click on a widget never loses the desktop's menu. Its Edit
-    /// mode, Lock widgets and Add widget are the desktop menu's, once. No Cut, Copy or Paste of widgets and no layering:
-    /// those arrange the desktop, and outside edit mode there is nowhere to paste a widget (user report 2026-10-17: "I
-    /// right click and cut a widget, nothing happens").
+    /// mode and Add widget are the desktop menu's, once. [S-12950] No Delete, no Cut, Copy or Paste of widgets and no layering:
+    /// those arrange the desktop, and outside edit mode the widget is held where it is.
     /// <para>
-    /// [S-15830]..[S-15833] (owner, 2026-11-21: "add a top row for the right click menus on the widgets if it makes sense. for
+    /// [S-15830]..[S-15832] (owner, 2026-11-21: "add a top row for the right click menus on the widgets if it makes sense. for
     /// example for the delete button or the refresh button") The widget's own commands that are short, frequent and have a
-    /// clear picture stand in Windows' icon row: its Refresh (one widget only: it is that widget's), Widget settings and
-    /// Delete, in the row's order (Refresh, Settings, Delete), each once; the rest of its commands and the desktop's menu are
-    /// the list. With fewer than two of them (Lock widgets on and no Refresh) there is no row ([S-1741]).
+    /// clear picture stand in Windows' icon row: its Refresh, then Widget settings; the rest of its commands and the desktop's
+    /// menu are the list. A widget with no Refresh has one such command, a labelled line, and no row ([S-1741]).
     /// </para>
     /// </summary>
     private static List<ShellMenuItem> ForCardInUse(CardMenuFacts facts)
@@ -179,11 +163,6 @@ public static class ShellMenus
 
         items.Add(new(ShellCommand.WidgetActions));
         items.Add(new(ShellCommand.WidgetSettings));
-        if (!facts.WidgetsLocked)
-        {
-            items.Add(new(ShellCommand.DeleteOnDesktop));
-        }
-
         items.Add(ShellMenuItem.Divider);
         items.Add(new(ShellCommand.DesktopMenu));
         return items;
@@ -207,14 +186,6 @@ public static class ShellMenus
         ArgumentNullException.ThrowIfNull(text);
         return string.Equals(text, desktopRefresh, StringComparison.Ordinal) ? widgetRefresh : text;
     }
-
-    /// <summary>
-    /// [S-12951] Lock widgets, right under Edit mode on edit mode's card menu (and the desktop's own, [S-5548], [S-5582],
-    /// which the card menu outside edit mode holds whole, [S-14321]): a
-    /// command that flips the one setting (its home is General › Desktop icons, [S-3590]), checked while it is on, as
-    /// Windows' View toggles. Not on edit mode's empty-surface menu, an action menu that holds no setting ([S-1744]).
-    /// </summary>
-    public static ShellMenuItem LockLine(bool widgetsLocked) => new(ShellCommand.ToggleLockWidgets, Checked: widgetsLocked);
 
     /// <summary>
     /// [S-1744] The menu of empty surface, in edit mode and not while placing: what is done there —
@@ -298,24 +269,14 @@ public static class CardGestures
     public static bool ContentTakesInput(bool editMode) => !editMode;
 
     /// <summary>
-    /// [S-2008] Whether a left press on a card of the locked desktop that travels past
-    /// <see cref="DragThreshold"/> moves the card (and the selection it is in, [S-11879]): on a real desktop
-    /// card whose view does not drag its own content (<paramref name="ownsDrags"/>). The move never turns
-    /// edit mode on: there is no other outcome (owner, 2026-11-15: "when dragging widgets it goes into full
-    /// edit mode, i dont want that"). [S-12950] Never on a card Lock widgets holds (<paramref name="pinned"/>:
-    /// <see cref="Desktop.WidgetLock.Pins"/>): its press stays its own.
+    /// [S-2008] [S-13060] Whether a left press on a card outside edit mode that travels past <see cref="DragThreshold"/> moves
+    /// it (with the selection it is in, [S-11879]): a desktop icon on a real desktop, pressed anywhere but in its rename box
+    /// (<paramref name="typing"/>: the drag selects its text). [S-12950] No other widget moves there
+    /// (<see cref="Desktop.WidgetLock"/>): the press stays its own. The move never turns edit mode on (owner, 2026-11-15:
+    /// "when dragging widgets it goes into full edit mode, i dont want that").
     /// </summary>
-    public static bool MovesLocked(bool editMode, bool preview, bool leftButton, bool ownsDrags, bool pinned)
-        => !editMode && !preview && leftButton && !ownsDrags && !pinned;
-
-    /// <summary>
-    /// [S-13060] <see cref="MovesLocked(bool, bool, bool, bool, bool)"/> for a press on <paramref name="part"/> of the
-    /// view, heard by the card whether a part took it first or not (<paramref name="handled"/>), so the move arms on the
-    /// first press whatever is under the pointer: a list row, a button, a slider's track, a chart, a text box at rest
-    /// (<see cref="Widgets.PressGesture.CardMayMove"/>). A thumb's drag, a text being typed in and a part's own drag stay theirs.
-    /// </summary>
-    public static bool MovesLocked(bool editMode, bool preview, bool leftButton, bool ownsDrags, bool pinned, Widgets.PressPart part, bool handled)
-        => MovesLocked(editMode, preview, leftButton, ownsDrags, pinned) && Widgets.PressGesture.CardMayMove(part, handled);
+    public static bool MovesLocked(bool editMode, bool preview, bool leftButton, bool isIcon, bool typing)
+        => !editMode && !preview && leftButton && !typing && !Desktop.WidgetLock.Holds(editMode, isIcon);
 
     /// <summary>
     /// [S-2000] Whether a click on the card (one no child of the view took) opens what the widget is

@@ -628,18 +628,8 @@ internal sealed partial class AppHost : IDesktopFences
             return false;
         }
 
-        _bandExcept = DesktopItemKeys.Widget(fenceId);
-        if (surface.BeginDesktopBandFrom(press))
-        {
-            return true;
-        }
-
-        _bandExcept = null;
-        return false;
+        return surface.BeginDesktopBandFrom(press);
     }
-
-    /// <summary>[S-13020] The fence a band began in: never in its own band's hits.</summary>
-    private string? _bandExcept;
 
     /// <inheritdoc />
     public Task<IReadOnlyList<FoundFile>> SearchAsync(FenceRuleSet rules, FenceQuery query, CancellationToken token)

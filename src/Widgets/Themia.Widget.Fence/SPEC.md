@@ -52,8 +52,8 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   name the card's text colour; the fence's own item background and text draw both alike ([S-20213]).
 - **[S-10904]** **Every gesture on an item is a desktop icon's** ([S-13011]): its icon is the desktop's (press, Ctrl, Shift,
   double-click, right-click, F2, the move). A press in the body between its icons never moves the fence: a left press there
-  starts the desktop's own band ([S-13020]); a press on the title bar is the card's (it moves the fence, its icons with it,
-  and what is selected with it, [S-2008]); in edit mode the card has every press.
+  starts the desktop's own band ([S-13020]); a press on the title bar is the card's (its click rolls it up); the fence
+  moves in edit mode alone, its icons with it ([S-12950]), where the card has every press.
 - **[S-10905]** **The keys with the fence's lease are the desktop's** ([S-5541]..[S-5545]), sent from the fence: arrows,
   Enter, F2, Delete, Ctrl+C/X, Alt+Enter, F5, the Menu key, type-to-find; Ctrl+V and Ctrl+Shift+N land what they bring in
   this fence ([S-13005], [S-13101]), from one of its icons too. F2 with no item of it focused renames the fence ([S-10910]).

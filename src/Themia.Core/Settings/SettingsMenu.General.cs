@@ -7,7 +7,7 @@ using Themia.Sdk;
 namespace Themia.Core.Settings;
 
 /// <summary>
-/// [S-3525] General, the General tab's first section: start with Windows, the language, game mode and Lock widgets (snap
+/// [S-3525] General, the General tab's first section: start with Windows, the language and game mode (snap
 /// to grid is the edit bar's, [S-2330]); [S-2315] the desktop icons are a section of their own (<see cref="Desktop"/>).
 /// Start with Windows and game mode show something Windows owns or decides, so the host reads Windows for them rather
 /// than trusting what Themia last wrote.
@@ -48,11 +48,6 @@ public static partial class SettingsMenu
         {
             Value = host.Suspended ? Str.Shell_Settings_General_PausedNow.Text() : null,
         });
-
-        // [S-12950] [S-12951] Lock widgets: this is its one place ([S-3590]); the desktop's menus' Lock widgets line
-        // is a command that flips it, as View › flips the icon size.
-        lines.Add(new SettingsToggle(Keys.LockWidgets, Str.Shell_Menu_LockWidgets.Text(), Glyphs.Lock, state.Preferences.LockWidgets,
-            on => host.Mutate(s => s.Preferences.LockWidgets = on, relayout: false)));
         return lines;
     }
 

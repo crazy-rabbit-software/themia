@@ -109,7 +109,6 @@ public sealed class StateCopyGuardTests
             GameModeSuspend = true,
             DesktopIconSize = DesktopIconSize.Large,
             DesktopIconLayout = DesktopIconLayout.Beside,
-            LockWidgets = true,
             RunAtStartup = true,
             Region = new RegionPreferences { Clock = ClockHours.Twelve, WeekStart = FirstWeekday.Monday, Temperature = TemperatureScale.Fahrenheit },
             RecentColours = ["#123456"],

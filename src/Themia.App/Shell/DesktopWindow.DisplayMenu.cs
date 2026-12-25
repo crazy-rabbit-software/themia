@@ -37,7 +37,7 @@ internal sealed partial class DesktopWindow
         public IReadOnlyList<MenuDisplay> Displays => [.. Host.Displays.Select(d => new MenuDisplay(d.Id, d.ShortName, d.Describe(), d.Info))];
 
         /// <summary>
-        /// [S-3531] A change made on the page; one the cards are not laid out again for (Lock widgets, a format, a cadence)
+        /// [S-3531] A change made on the page; one the cards are not laid out again for (a format, a cadence)
         /// still shows on it: the surface draws the open page again only after a change that relays it out.
         /// </summary>
         public void Mutate(Action<AppState> change, bool relayout = true)

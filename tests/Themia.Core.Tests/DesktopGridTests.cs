@@ -10,7 +10,7 @@ namespace Themia.Core.Tests;
 
 /// <summary>
 /// [S-2008] [S-11874]..[S-11879] The locked desktop's moves, its local grid, desktop icons on the widget
-/// grid, the one selection over icons and cards, and when an icon's move becomes the shell's drag.
+/// grid, the one selection of icons, and when an icon's move becomes the shell's drag.
 /// </summary>
 public sealed class DesktopGridTests
 {
@@ -35,187 +35,51 @@ public sealed class DesktopGridTests
 
     private static WidgetInstance Icon(string id, string key, FracRect rect) => new() { Id = id, Config = new DeskIconFake { Item = key }, Rect = rect };
 
-    // ---- [S-2008] -----------------------------------------------------------------------------------
+    // ---- [S-2008] [S-12950] ---------------------------------------------------------------------------
 
     [Fact]
-    public void S2008_dragging_a_locked_widget_moves_it_and_never_turns_on_edit_mode()
+    public void S2008_dragging_an_icon_moves_it_and_never_turns_on_edit_mode()
     {
-        // Regression (owner, 2026-11-15): a locked widget dragged went into full edit mode. The press on the
-        // locked desktop starts no edit-mode press at all; it is the card's move.
+        // Regression (owner, 2026-11-15): a widget dragged outside edit mode went into full edit mode. The press there starts no
+        // edit-mode press at all; on an icon it is its move.
         Assert.Equal(CardPress.None, CardGestures.Press(editMode: false, leftButton: true, ctrl: false, onHandle: false));
-        Assert.True(CardGestures.MovesLocked(editMode: false, preview: false, leftButton: true, ownsDrags: false, pinned: false));
-
-        // A view that drags its own content keeps its press; a preview and the right button never move.
-        Assert.False(CardGestures.MovesLocked(editMode: false, preview: false, leftButton: true, ownsDrags: true, pinned: false));
-        Assert.False(CardGestures.MovesLocked(editMode: false, preview: true, leftButton: true, ownsDrags: false, pinned: false));
-        Assert.False(CardGestures.MovesLocked(editMode: false, preview: false, leftButton: false, ownsDrags: false, pinned: false));
-
-        // In edit mode the edit press moves, as before.
-        Assert.False(CardGestures.MovesLocked(editMode: true, preview: false, leftButton: true, ownsDrags: false, pinned: false));
-    }
-
-    // ---- [S-12950] Lock widgets ------------------------------------------------------------------------
-
-    [Fact]
-    public void S12950_a_locked_widget_dragged_does_not_move_and_an_icon_still_does()
-    {
-        // Regression (owner, 2026-11-17): "you should be able to lock the desktop in which case you should only be able
-        // to move the desktop icons but not any other widgets". Before the lock a widget's drag always moved it.
-        var view = ViewState.Create("Home");
-        view.Add(Icon("i", @"C:\d\a.txt", new FracRect(0, 0, 0.1, 0.1)));
-        view.Add(Card("clock", new FracRect(0.2, 0, 0.3, 0.2)));
-
-        Assert.True(WidgetLock.Pins(view.Design, "clock", lockWidgets: true, editMode: false));
-        Assert.False(WidgetLock.Pins(view.Design, "i", lockWidgets: true, editMode: false));
-        Assert.False(CardGestures.MovesLocked(editMode: false, preview: false, leftButton: true, ownsDrags: false,
-            pinned: WidgetLock.Pins(view.Design, "clock", lockWidgets: true, editMode: false)));
-        Assert.True(CardGestures.MovesLocked(editMode: false, preview: false, leftButton: true, ownsDrags: false,
-            pinned: WidgetLock.Pins(view.Design, "i", lockWidgets: true, editMode: false)));
-
-        // Off (the default), everything moves as before.
-        Assert.False(new AppPreferences().LockWidgets);
-        Assert.False(WidgetLock.Pins(view.Design, "clock", lockWidgets: false, editMode: false));
+        Assert.True(CardGestures.MovesLocked(editMode: false, preview: false, leftButton: true, isIcon: true, typing: false));
     }
 
     [Fact]
-    public void S12950_edit_mode_moves_everything_whatever_the_lock()
+    public void S12950_outside_edit_mode_every_widget_but_an_icon_is_held_and_edit_mode_holds_none()
     {
-        var view = ViewState.Create("Home");
-        view.Add(Card("clock", new FracRect(0.2, 0, 0.3, 0.2)));
+        // Owner, 2026-12-25: "the widgets should always be locked when not in edit mode. (except for the icon widgets)".
+        var icon = Icon("i", @"C:\d\a.txt", new FracRect(0, 0, 0.1, 0.1));
+        var card = Card("clock", new FracRect(0.2, 0, 0.3, 0.2));
 
-        Assert.False(WidgetLock.Pins(view.Design, "clock", lockWidgets: true, editMode: true));
-        Assert.False(WidgetLock.Holds(lockWidgets: true, editMode: true, isIcon: false));
-        Assert.Equal(["clock"], WidgetLock.Movable(view.Design, ["clock"], lockWidgets: true, editMode: true));
+        Assert.False(WidgetLock.Holds(editMode: false, WidgetLock.IsIcon(icon)));
+        Assert.True(WidgetLock.Holds(editMode: false, WidgetLock.IsIcon(card)));
+        Assert.False(WidgetLock.Holds(editMode: true, WidgetLock.IsIcon(icon)));
+        Assert.False(WidgetLock.Holds(editMode: true, WidgetLock.IsIcon(card)));
     }
 
-    [Fact]
-    public void S12950_a_mixed_selection_moves_only_its_icons_while_widgets_are_locked()
-    {
-        var view = ViewState.Create("Home");
-        view.Add(Icon("i", @"C:\d\a.txt", new FracRect(0, 0, 0.1, 0.1)));
-        view.Add(Icon("j", @"C:\d\b.txt", new FracRect(0, 0.1, 0.1, 0.1)));
-        view.Add(Card("clock", new FracRect(0.2, 0, 0.3, 0.2)));
-        string? KeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true);
-        var selection = new DesktopSelection();
-        selection.SetLayout(view.Design.Widgets.Select((w, k) => new DesktopBox(KeyOf(w)!, 0, k * 10, 0, 5, 5)), _ => null);
-        selection.SelectAll();
-
-        Assert.Equal(["i", "j"], DesktopPicks.Moving(view.Design, selection, "i", KeyOf, lockWidgets: true));
-        Assert.Equal(["i", "j", "clock"], DesktopPicks.Moving(view.Design, selection, "i", KeyOf, lockWidgets: false));
-    }
-
-    // ---- [S-12953] Locked widgets are not selected ------------------------------------------------------
-
-    /// <summary>A view of an icon, a card and an own icon, laid out in the selection by <paramref name="locked"/>'s keys.</summary>
-    private static (ViewState View, DesktopSelection Selection, Func<WidgetInstance, string?> KeyOf) LockedDesk(bool locked)
-    {
-        var view = ViewState.Create("Home");
-        view.Add(Icon("i", @"C:\d\a.txt", new FracRect(0, 0, 0.1, 0.1)));
-        view.Add(Card("clock", new FracRect(0.2, 0, 0.2, 0.1)));
-        view.Add(new WidgetInstance { Id = "own", Config = new DeskIconFake { ItemId = "own" }, Rect = new FracRect(0.5, 0, 0.1, 0.1) });
-        string? KeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true, widgetsLocked: locked);
-        var selection = new DesktopSelection();
-        selection.SetLayout(
-            view.Design.Widgets.Select(w => (W: w, Key: KeyOf(w))).Where(p => p.Key is not null)
-                .Select(p => new DesktopBox(p.Key!, 0, p.W.Rect.X * 100, p.W.Rect.Y * 100, p.W.Rect.W * 100, p.W.Rect.H * 100)),
-            _ => null);
-        return (view, selection, KeyOf);
-    }
-
-    [Fact]
-    public void S12953_locked_icons_are_selected_and_cards_are_refused()
-    {
-        // Owner, 2026-11-19: "when the widgets are locked you should also not be able to select them except for the
-        // desktop icons of course". Before, a locked card was picked as any (the lock only held its move).
-        var (view, selection, keyOf) = LockedDesk(locked: true);
-        Assert.Null(keyOf(view.Design.Widgets[1]));
-        Assert.NotNull(keyOf(view.Design.Widgets[0]));
-        Assert.NotNull(keyOf(view.Design.Widgets[2]));
-        Assert.True(WidgetLock.Selectable(lockWidgets: true, isIcon: true));
-        Assert.False(WidgetLock.Selectable(lockWidgets: true, isIcon: false));
-        Assert.True(WidgetLock.Selectable(lockWidgets: false, isIcon: false));
-
-        // A Ctrl or Shift press on a locked card is not a pick: it stays the widget's own press.
-        Assert.False(DesktopPicks.PicksOnPress(editMode: false, leftButton: true, ctrl: true, shift: false, widgetsLocked: true));
-        Assert.False(DesktopPicks.PicksOnPress(editMode: false, leftButton: true, ctrl: false, shift: true, widgetsLocked: true));
-        Assert.True(DesktopPicks.PicksOnPress(editMode: false, leftButton: true, ctrl: true, shift: false, widgetsLocked: false));
-
-        // An icon's press selects it; Ctrl+A takes the icons and never the card.
-        selection.Press(keyOf(view.Design.Widgets[0])!, ctrl: false, shift: false);
-        selection.Release(keyOf(view.Design.Widgets[0])!);
-        Assert.Equal(["i"], DesktopPicks.Selected(view.Design, selection, keyOf));
-        selection.SelectAll();
-        Assert.Equal(["i", "own"], DesktopPicks.Selected(view.Design, selection, keyOf));
-        Assert.False(DesktopPicks.Selects(selection, view.Design.Widgets[1], keyOf));
-        Assert.Equal(["i", "own"], DesktopPicks.Moving(view.Design, selection, "i", keyOf, lockWidgets: true));
-    }
-
-    [Fact]
-    public void S12953_a_lasso_while_locked_catches_icons_only()
-    {
-        var (view, selection, keyOf) = LockedDesk(locked: true);
-        selection.BeginBand(ctrl: false, shift: false);
-        selection.Band(DesktopBand.Hits(new BandRect(0, 0, 100, 20), selection.Ordered));
-        selection.EndBand();
-
-        Assert.Equal(["i", "own"], DesktopPicks.Selected(view.Design, selection, keyOf));
-        Assert.DoesNotContain(selection.Ordered, b => b.Key == DesktopItemKeys.Widget("clock"));
-
-        // Unlocked, the same band takes the card too.
-        var (_, open, openKeyOf) = LockedDesk(locked: false);
-        open.BeginBand(ctrl: false, shift: false);
-        open.Band(DesktopBand.Hits(new BandRect(0, 0, 100, 20), open.Ordered));
-        open.EndBand();
-        Assert.Equal(["i", "clock", "own"], DesktopPicks.Selected(view.Design, open, openKeyOf));
-    }
-
-    [Fact]
-    public void S12953_turning_the_lock_on_lets_go_of_the_selected_cards_and_keeps_the_icons()
-    {
-        var (view, selection, openKeyOf) = LockedDesk(locked: false);
-        selection.SelectAll();
-        Assert.Equal(["i", "clock", "own"], DesktopPicks.Selected(view.Design, selection, openKeyOf));
-
-        // The lock turns on: the next layout has no key for the card, so the selection lets it go.
-        string? lockedKeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true, widgetsLocked: true);
-        selection.SetLayout(
-            view.Design.Widgets.Select(w => (W: w, Key: lockedKeyOf(w))).Where(p => p.Key is not null)
-                .Select(p => new DesktopBox(p.Key!, 0, p.W.Rect.X * 100, p.W.Rect.Y * 100, p.W.Rect.W * 100, p.W.Rect.H * 100)),
-            _ => null);
-        Assert.False(selection.IsSelected(DesktopItemKeys.Widget("clock")));
-        Assert.Equal(["i", "own"], DesktopPicks.Selected(view.Design, selection, lockedKeyOf));
-        Assert.Equal(2, selection.Count);
-    }
+    // ---- [S-12953] [S-11877] [S-11879] The one selection holds icons -------------------------------------
 
     /// <summary>
-    /// [S-12954] The host's one desk as it runs a gesture: lays the view out (by <paramref name="locked"/>'s keys) before each
-    /// step and again after it, as every repaint of the icons does, so a rule that forgets across a layout fails here.
+    /// [S-12954] The host's one desk as it runs a gesture: lays the view out before each step and again after it, as every
+    /// repaint of the icons does, so a rule that forgets across a layout fails here.
     /// </summary>
-    private sealed class Desk(ViewState view, bool locked)
+    private sealed class Desk(ViewState view)
     {
         public DesktopSelection Selection { get; } = new();
 
-        public string? KeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true, widgetsLocked: locked);
+        public static string? KeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true);
 
         public void Layout() => Selection.SetLayout(
             view.Design.Widgets.Select(w => (W: w, Key: KeyOf(w))).Where(p => p.Key is not null)
                 .Select(p => new DesktopBox(p.Key!, 0, p.W.Rect.X * 100, p.W.Rect.Y * 100, p.W.Rect.W * 100, p.W.Rect.H * 100)),
             _ => null);
 
-        /// <summary>A left click on <paramref name="id"/>: an icon's press is the desk's; a card's only when it picks.</summary>
+        /// <summary>A left click on the icon <paramref name="id"/>.</summary>
         public void Click(string id, bool ctrl = false, bool shift = false)
         {
-            var widget = view.Design.Widgets.FirstOrDefault(w => w.Id == id)!;
-            if (!WidgetLock.IsIcon(widget) && !DesktopPicks.PicksOnPress(editMode: false, leftButton: true, ctrl, shift, locked))
-            {
-                return;
-            }
-
-            if (KeyOf(widget) is not { } key)
-            {
-                return;
-            }
-
+            var key = KeyOf(view.Design.Widgets.First(w => w.Id == id))!;
             Layout();
             Selection.Press(key, ctrl, shift);
             Layout();
@@ -241,144 +105,54 @@ public sealed class DesktopGridTests
         }
 
         public List<string> Selected => DesktopPicks.Selected(view.Design, Selection, KeyOf);
+
+        public List<string> Moving(string held) => DesktopPicks.Moving(view.Design, Selection, held, KeyOf);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void S12954_unlocked_cards_and_icons_are_picked_together_and_locked_icons_by_every_gesture(bool locked)
+    [Fact]
+    public void S12954_icons_are_selected_by_every_gesture_and_no_other_widget_by_any()
     {
-        // Owner, 2026-11-19: "selecting mutliple widgets in non edit mode is not possible anymore. only in locked mode it
-        // should not be possible." and "the desktop icons should also be selectable in locked mode. make sure of that".
         var view = ViewState.Create("Home");
         view.Add(Card("clock", new FracRect(0, 0, 0.2, 0.1)));
         view.Add(Card("tasks", new FracRect(0, 0.2, 0.2, 0.2)));
         view.Add(Icon("a", @"C:\d\a.txt", new FracRect(0.8, 0, 0.1, 0.1)));
         view.Add(Icon("b", @"C:\d\b.txt", new FracRect(0.8, 0.1, 0.1, 0.1)));
         view.Add(new WidgetInstance { Id = "own", Config = new DeskIconFake { ItemId = "own" }, Rect = new FracRect(0.8, 0.2, 0.1, 0.1) });
-        var desk = new Desk(view, locked);
+        var desk = new Desk(view);
         desk.Layout();
-        List<string> Allowed(params string[] ids) => [.. ids.Where(id => !locked || WidgetLock.IsIcon(view.Design.Widgets.FirstOrDefault(w => w.Id == id)!))];
 
-        // Ctrl+click: the cards while unlocked, the icons always.
-        desk.Click("clock", ctrl: true);
-        desk.Click("tasks", ctrl: true);
+        // [S-12953] A card has no key: nothing can reach it.
+        Assert.Null(Desk.KeyOf(view.Design.Widgets[0]));
+        Assert.Equal(3, desk.Selection.Ordered.Count);
+
+        // Ctrl+click adds; again takes one out.
         desk.Click("a", ctrl: true);
         desk.Click("own", ctrl: true);
-        Assert.Equal(Allowed("clock", "tasks", "a", "own"), desk.Selected);
-
-        // Ctrl+click again takes one out.
+        Assert.Equal(["a", "own"], desk.Selected);
         desk.Click("a", ctrl: true);
-        Assert.Equal(Allowed("clock", "tasks", "own"), desk.Selected);
-
-        // A click on one of the selection selects it alone on the release, across the layouts between.
-        desk.Click("own");
         Assert.Equal(["own"], desk.Selected);
 
-        // Shift+click: the icons' range; a card's Shift+click is its own press while locked.
+        // Shift+click: the range; a click on one of the selection selects it alone on the release, across the layouts between.
         desk.Click("a");
         desk.Click("b", shift: true);
         Assert.Equal(["a", "b"], desk.Selected);
-        desk.Click("clock", shift: true);
-        Assert.Equal(locked ? ["a", "b"] : ["clock", "tasks", "a"], desk.Selected);
+        desk.Click("b");
+        Assert.Equal(["b"], desk.Selected);
 
-        // The band over everything.
+        // The band over everything, the arrows, Ctrl+A.
         desk.Band(new BandRect(0, 0, 100, 100));
-        Assert.Equal(Allowed("clock", "tasks", "a", "b", "own"), desk.Selected);
-
-        // Ctrl+A and the arrows.
+        Assert.Equal(["a", "b", "own"], desk.Selected);
         desk.Click("a");
         desk.Key(WidgetKey.Down);
         Assert.Equal(["b"], desk.Selected);
         desk.Key(WidgetKey.SelectAll);
-        Assert.Equal(Allowed("clock", "tasks", "a", "b", "own"), desk.Selected);
+        Assert.Equal(["a", "b", "own"], desk.Selected);
+        Assert.False(DesktopPicks.Selects(desk.Selection, view.Design.Widgets[0], Desk.KeyOf));
 
-        // A move of the selection by an icon carries what the lock lets move.
-        Assert.Equal(Allowed("clock", "tasks", "a", "b", "own"), DesktopPicks.Moving(view.Design, desk.Selection, "a", desk.KeyOf, locked));
-    }
-
-    [Fact]
-    public void S11877_a_locked_move_or_lasso_takes_what_it_touches_and_never_a_neighbour_it_only_touches()
-    {
-        // There are no groups (owner, 2026-11-17): three cards edge to edge are three widgets. The held one moves
-        // alone while nothing is selected; a band takes the cards it touches, and the move carries the selection.
-        var view = ViewState.Create("Home");
-        view.Add(Card("a", new FracRect(0, 0, 0.1, 0.1)));
-        view.Add(Card("b", new FracRect(0.1, 0, 0.1, 0.1)));
-        view.Add(Card("c", new FracRect(0.2, 0, 0.1, 0.1)));
-        view.Add(Card("lone", new FracRect(0.6, 0.6, 0.1, 0.1)));
-        string? KeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true);
-        var selection = new DesktopSelection();
-        selection.SetLayout(view.Design.Widgets.Select(w => new DesktopBox(KeyOf(w)!, 0, w.Rect.X * 100, w.Rect.Y * 100, w.Rect.W * 100, w.Rect.H * 100)), _ => null);
-
-        Assert.Equal(["b"], DesktopPicks.Moving(view.Design, selection, "b", KeyOf));
-        Assert.Equal(["lone"], DesktopPicks.Moving(view.Design, selection, "lone", KeyOf));
-
-        selection.BeginBand(ctrl: false, shift: false);
-        selection.Band(DesktopBand.Hits(new BandRect(12, 2, 27, 7), selection.Ordered));
-        selection.EndBand();
-        Assert.Equal(["b", "c"], DesktopPicks.Selected(view.Design, selection, KeyOf));
-        Assert.True(DesktopPicks.Selects(selection, view.Design.Widgets[1], KeyOf));
-        Assert.False(DesktopPicks.Selects(selection, view.Design.Widgets[0], KeyOf));
-        Assert.Equal(["b", "c"], DesktopPicks.Moving(view.Design, selection, "c", KeyOf));
-    }
-
-    /// <summary>
-    /// Issue #217: in a text being typed in, Shift+click extends the text's selection. Taken as a pick it gave the desktop
-    /// the keys, and the next arrow moved the icons' selection. A box at rest is picked like the rest of the card.
-    /// </summary>
-    [Fact]
-    public void S11879_issue_217_a_press_in_a_text_being_typed_in_is_never_a_pick()
-    {
-        Assert.False(DesktopPicks.PicksOnPress(editMode: false, leftButton: true, ctrl: false, shift: true, part: PressPart.Typing));
-        Assert.False(DesktopPicks.PicksOnPress(editMode: false, leftButton: true, ctrl: true, shift: false, part: PressPart.Typing));
-        Assert.All(
-            Enum.GetValues<PressPart>().Where(p => p != PressPart.Typing),
-            p => Assert.True(DesktopPicks.PicksOnPress(editMode: false, leftButton: true, ctrl: false, shift: true, part: p)));
-    }
-
-    [Fact]
-    public void S11879_widgets_are_picked_with_ctrl_or_shift_and_move_as_one_block_while_unlocked()
-    {
-        // The owner, 2026-11-19: "in non edit mode when the dashboard is not locked i should be able to select multiple
-        // widgets and move them around together." A plain press stays the widget's; Ctrl or Shift picks it.
-        Assert.True(DesktopPicks.PicksOnPress(editMode: false, leftButton: true, ctrl: true, shift: false));
-        Assert.True(DesktopPicks.PicksOnPress(editMode: false, leftButton: true, ctrl: false, shift: true));
-        Assert.False(DesktopPicks.PicksOnPress(editMode: false, leftButton: true, ctrl: false, shift: false));
-        Assert.False(DesktopPicks.PicksOnPress(editMode: false, leftButton: false, ctrl: true, shift: false));
-        Assert.False(DesktopPicks.PicksOnPress(editMode: true, leftButton: true, ctrl: true, shift: false));
-
-        var view = ViewState.Create("Home");
-        view.Add(Card("clock", new FracRect(0, 0, 0.1, 0.1)));
-        view.Add(Card("weather", new FracRect(0.5, 0, 0.1, 0.1)));
-        view.Add(Icon("i", @"C:\d\a.txt", new FracRect(0.8, 0.8, 0.05, 0.05)));
-        view.Add(Card("tasks", new FracRect(0.3, 0.5, 0.1, 0.1)));
-        string? KeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true);
-        var selection = new DesktopSelection();
-        selection.SetLayout(view.Design.Widgets.Select(w => new DesktopBox(KeyOf(w)!, 0, w.Rect.X * 100, w.Rect.Y * 100, w.Rect.W * 100, w.Rect.H * 100)), _ => null);
-
-        // Ctrl+clicks, as the card hands them to the selection (a press and its release).
-        foreach (var id in new[] { "clock", "weather" })
-        {
-            var key = KeyOf(view.Design.Widgets.FirstOrDefault(w => w.Id == id)!)!;
-            selection.Press(key, ctrl: true, shift: false);
-            selection.Release(key);
-        }
-
-        var icon = KeyOf(view.Design.Widgets[2])!;
-        selection.Press(icon, ctrl: true, shift: false);
-        selection.Release(icon);
-
-        Assert.Equal(["clock", "weather", "i"], DesktopPicks.Selected(view.Design, selection, KeyOf));
-        Assert.Equal(["clock", "weather", "i"], DesktopPicks.Moving(view.Design, selection, "weather", KeyOf, lockWidgets: false));
-        Assert.Equal(["tasks"], DesktopPicks.Moving(view.Design, selection, "tasks", KeyOf, lockWidgets: false));
-
-        // Ctrl+click again takes one out; with Lock widgets on the picked widgets stay and the icon moves.
-        var weather = KeyOf(view.Design.Widgets[1])!;
-        selection.Press(weather, ctrl: true, shift: false);
-        selection.Release(weather);
-        Assert.Equal(["clock", "i"], DesktopPicks.Selected(view.Design, selection, KeyOf));
-        Assert.Equal(["i"], DesktopPicks.Moving(view.Design, selection, "i", KeyOf, lockWidgets: true));
+        // [S-11879] A move carries the selection when it holds the held icon, the held one alone otherwise.
+        Assert.Equal(["a", "b", "own"], desk.Moving("a"));
+        desk.Click("a");
+        Assert.Equal(["b"], desk.Moving("b"));
     }
 
     [Theory]

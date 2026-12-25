@@ -380,7 +380,7 @@ public sealed class AppStateStoreTests : IDisposable
           "schemaVersion": 4,
           "activeViewId": "v",
           "design": { "borderStyle": "wavy", "fontScale": 1.25 },
-          "preferences": { "language": "klingon", "lockWidgets": true },
+          "preferences": { "language": "klingon", "runAtStartup": true },
           "viewBars": { "A": { "anchor": "middle", "hidden": true } },
           "views": [
             {
@@ -409,7 +409,7 @@ public sealed class AppStateStoreTests : IDisposable
         Assert.Equal(WidgetBorderStyle.Solid, state.Design.BorderStyle);
         Assert.Equal(1.25, state.Design.FontScale);
         Assert.Equal(AppLanguage.System, state.Preferences.Language);
-        Assert.True(state.Preferences.LockWidgets);
+        Assert.True(state.Preferences.RunAtStartup);
         Assert.Equal(ViewBarAnchor.BottomLeft, state.ViewBars["A"].Anchor);
         Assert.True(state.ViewBars["A"].Hidden);
         Assert.Null(state.Views[0].Widgets[0].Align);

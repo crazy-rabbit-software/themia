@@ -66,11 +66,10 @@ Themia.exe --render iconpicker <out.png> [--search t] [--initials]
 Themia.exe --render viewbar|notices|menu|motion|grid <outDir>   # notices takes --theme: every notice shape [S-881a]
 Themia.exe --render desktop <outDir> [--icon-size small|medium|large] [--icon-layout below|beside|icononly]   # a stand-in desktop
            # of icons of both sources, their states, the band and the tips [S-5605]; the desktop's icon size [S-5593] and layout [S-13970]
-Themia.exe --render drag <outDir>   # the locked desktop: a move with its local grid, icons on the widget grid at each icon
-           # size, a mixed lasso selection (icons and cards), several cards selected and moved (the frame's corners,
-           # drag-group-*, drag-groupmove-*, [S-14310]), both themes [S-11874]..[S-11879]; --icon-layout below|beside|icononly
+Themia.exe --render drag <outDir>   # the locked desktop: an icon's move with its local grid, icons on the widget grid at each icon
+           # size, a lasso selection of icons, several icons moved (drag-groupmove-*), both themes [S-11874]..[S-11879]; --icon-layout below|beside|icononly
            # instead: that layout's icons and fences at medium and large [S-13970]..[S-13976]
-Themia.exe --check desk-select <out.txt> [--locked] [--live] [--twice] [--glass] [--icon-layout below|beside|icononly] [--fence grid|list|horizontal]   # the locked
+Themia.exe --check desk-select <out.txt> [--live] [--twice] [--glass] [--icon-layout below|beside|icononly] [--fence grid|list|horizontal]   # the locked
            # desktop's one selection through a real host and surface: --live drives it with real input (SendInput, over every
            # window), PASS or FAIL [S-12954]; host-level it also moves an icon into the fence and one on the free desktop, drawn
            # mid-move to <out>.move-fence.png / .move-free.png [S-13046], and two icons on the free desktop and into the fence,
@@ -80,10 +79,10 @@ python scripts/own-desktop.py <log> <timeout s> Themia.exe --check desk-files <o
            # file work through a real host and the shell, on a folder and a clipboard of its own: every way into a rename and out
            # of it, select, new, delete, copy, cut, paste, undo, menus, views; PASS or FAIL [S-23200]. own-desktop.py runs any
            # check on a Windows desktop nobody sees, so nothing takes the user's screen or focus
-Themia.exe --check first-drag <out.txt> [--locked] [--kinds a,b]   # every kind's first press on a row, a button, a track,
+Themia.exe --check first-drag <out.txt> [--kinds a,b]   # a desktop icon moves, every other kind stays [S-12950]: a first press on a row, a button, a track,
            # a thumb, a text box, a chart, an empty spot, dragged through the card's own steps off-screen, PASS or FAIL [S-13060]
 Themia.exe --check drag-bench <out.txt> [--frames n] [--events n]   # what each stage of a move's pointer step costs on a real
-           # surface of 21 widgets, locked and edit mode, solid and Liquid glass [S-11890]
+           # surface of 21 widgets, an icon on the locked desktop and widgets in edit mode, solid and Liquid glass [S-11890]
 Themia.exe --render editbar <outDir> [--theme light|dark] [--only bar|pages|general|appearance|display|views|select|marks|follow|indents]   # the edit bar (editbar-*: nothing,
            # one, several selected, problems, an entry open, Add widget lit (-gallery), narrow), placing; every page's flyout with
            # its pickers open (page-*-general*, -accounts*, -display*, -views*, -appearance*); the selection's page
@@ -167,8 +166,8 @@ src/Themia.Core/   pure logic, no UI types, no Windows dependency. The host's ru
   AccountForm, UninstallPlan; SettingsPages: the edit bar's five pages over them)
   Shell/ (EditBarLayout, SelectionPage, PageNavigation: where a settings page stands, its view only drawing it) Motion/ Licensing/ Net/ Sync/   Accounts/HostProviders.cs (the five account providers as modules)
   Desktop/ (the desktop layer's rules: DesktopReconcile, DesktopViews (which items each view shows, and what becomes of new ones there), DesktopGrid (icons on the widget grid: their box, arrivals,
-  auto arrange, a drop back), DesktopSelection with DesktopPicks (the locked desktop's one selection of icons and
-  cards), DesktopDragOut, DesktopSort, DesktopBackground, DesktopFences (which items stand in a fence: membership,
+  auto arrange, a drop back), DesktopSelection with DesktopPicks (the locked desktop's one selection,
+  of icons), DesktopDragOut, DesktopSort, DesktopBackground, DesktopFences (which items stand in a fence: membership,
   routing by rules, making and removing one, laying its icons on the icon grid, the one drop cell; FenceCells, its rect on the grid), DesktopDeleteUndo and DesktopFileUndo (Explorer's undo of the desktop's file steps))
   Services/ (the service sync's engine: ServiceClient, ServiceMemory, ServiceEntries, FixtureReplay; Sync/ServiceShelf)
   Model/FirstRunDesktop.cs (the first-run seed as data: ids and config fragments)
@@ -502,8 +501,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   of several ("For all of them" and Appearance, [S-11754], [S-11755]). One selected card shows its marks; **two or more
   show none of their own** ([S-14310], owner 2026-11-20: "when mutliple widgets are selected the individual widgets
   corners in the group should not be highlighted / show up"): the selection's frame alone marks them (edit mode: its
-  hairline, markers and grips, the members' grips inert; the locked desktop: its four corners round the display's
-  selected cards, never an icon, moving with a locked move), counted by one rule (`SelectionRules.Framed`, the marks by
+  hairline, markers and grips, the members' grips inert; the widget gallery: its four corners round the picks), counted by one rule (`SelectionRules.Framed`, the marks by
   `SelectionRules.MarksShown(…, framed)`, re-applied by `DesktopWindow.SyncFrame`); a selected
   card's grips and move area are lifted over every card (`WidgetCard.MarkerLift` on `EditMarkerLayer.Lifts`,
   `SelectionRules.PressTarget`, [S-1597]; a member of several its move area alone) so one under another keeps all its
@@ -547,20 +545,19 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   writes a store, the clipboard or anything another widget reads; a view whose host already hands it
   sample data (the meters over the sample PC) has none. The sample PC and a gallery service reach a
   picture's cards only through their host (`SampleWorld`, `PreviewCardHost.Samples`), never a static.
-- **The locked desktop** ([S-2008], [S-11874]..[S-11879]): outside edit mode a widget pressed and dragged moves
-  (with the selection it is in, [S-11879]) on the first press whatever part is under it ([S-13060]: the card arms on
-  every press, handled ones too; parts act on the release, never the press), snapped, the local
-  grid round where it lands (`LocalGrid`: a faint rectangle fading out of the box, [S-11886]) with the moving and nearby cards' corner
-  marks ([S-11881]; several selected moving: the selection's frame's corners instead of theirs, [S-14310]); edit mode never turns
-  on by a drag; **Lock widgets** ([S-12950], [S-12951]; its home General › Desktop icons, the menus' line under Edit
-  mode flips it) keeps every widget where it is outside edit mode, icons alone move (`WidgetLock`: a mixed selection
-  moves its icons; edit mode moves everything); a move may land over any widget (no keep-apart rule, [S-11959]
+- **The locked desktop** ([S-2008], [S-11874]..[S-11879], [S-12950]; owner, 2026-12-25: "locking widgets should not be a
+  separate thing anymore. the widgets should always be locked when not in edit mode. (except for the icon widgets)"):
+  outside edit mode only desktop icons move, are selected or are deleted; every other widget, a fence's card included,
+  stays, and a press on it is its own. One rule, Core's `WidgetLock` (`IsIcon`, `Holds`), never a setting, a menu line or a
+  flag. An icon pressed and dragged moves (with the selection it is in, [S-11879]) on the first press ([S-13060]), snapped,
+  the local grid round where it lands (`LocalGrid`: a faint rectangle fading out of the box, [S-11886]) with the moving
+  icons' and nearby cards' corner marks ([S-11881]); edit mode never turns on by a drag; a move may land over any widget (no keep-apart rule, [S-11959]
   retired). Edit mode is entered and left by one checked menu line, **Edit mode** ([S-65]). Desktop icons are widgets for placement (`DesktopGrid`: whole cells, arrivals in reading order);
   an icon's move becomes the shell's drag only off the desktop or over a drop target (`DesktopDragOut`); on the desktop the
   icons themselves move and nothing is under the pointer ([S-16460]); the shell's drag it becomes carries the held icon alone
   however many move, never a stack or a count ([S-13046]..[S-13048], `DragGhost.OfMove`). Several icons land in a fence
   together or not at all, by where the held icon drops (`DesktopFences.Land`'s `held`, [S-16461]..[S-16463]). One
-  selection of icons and cards (`DesktopSelection` + `DesktopPicks`), one lasso; `--render drag` draws them. A
+  selection, of icons alone (`DesktopSelection` + `DesktopPicks`), one lasso; `--render drag` draws them. A
   selected icon shows its highlight alone; its corners only in edit mode and a move ([S-11889]). Ctrl+Z / Ctrl+Y
   on the desktop step the one history; a desktop delete's step puts its items back from the Recycle Bin
   (`DesktopDeleteStep`, an `IUndoEffect` the undo log carries both ways, [S-5597]), and a paste, a drop from outside,

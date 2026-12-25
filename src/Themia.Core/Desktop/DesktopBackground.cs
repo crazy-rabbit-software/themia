@@ -9,9 +9,6 @@ public enum DesktopMenuCommand
     /// <summary>[S-65] "Edit mode" (unchecked here): enter edit mode, as the card menu's line and Ctrl+Alt+W do.</summary>
     EditMode,
 
-    /// <summary>[S-12951] "Lock widgets", checked while on: flips the one setting ([S-12950]).</summary>
-    LockWidgets,
-
     /// <summary>Enter edit mode and open Add widget ([S-11707]).</summary>
     AddWidget,
 
@@ -125,7 +122,6 @@ public sealed record DesktopMenuEntry(DesktopMenuCommand? Command, DesktopMenuGr
 /// <param name="HasTerminal">Windows Terminal is installed.</param>
 /// <param name="IconSize">[S-5593] The desktop's icon size.</param>
 /// <param name="Sort">[S-5596] What the icons were last sorted by.</param>
-/// <param name="WidgetsLocked">[S-12951] Lock widgets is on.</param>
 /// <param name="Undo">[S-13103] The desktop file step Ctrl+Z would take back, or null (<see cref="DesktopFileUndo.Offered"/>).</param>
 /// <param name="IconLayout">[S-13970] The desktop's icon layout.</param>
 public readonly record struct DesktopBackgroundFacts(
@@ -133,7 +129,6 @@ public readonly record struct DesktopBackgroundFacts(
     bool HasTerminal,
     DesktopIconSize IconSize = DesktopIconSize.Medium,
     DesktopSortBy Sort = DesktopSortBy.Name,
-    bool WidgetsLocked = false,
     DesktopUndoName? Undo = null,
     DesktopIconLayout IconLayout = DesktopIconLayout.Below)
 {
@@ -141,7 +136,7 @@ public readonly record struct DesktopBackgroundFacts(
     public static DesktopBackgroundFacts Of(AppState state, bool clipboardHasFiles, bool hasTerminal, DesktopUndoName? undo = null)
     {
         ArgumentNullException.ThrowIfNull(state);
-        return new(clipboardHasFiles, hasTerminal, state.Preferences.DesktopIconSize, state.Desktop.Sort, state.Preferences.LockWidgets, undo, state.Preferences.DesktopIconLayout);
+        return new(clipboardHasFiles, hasTerminal, state.Preferences.DesktopIconSize, state.Desktop.Sort, undo, state.Preferences.DesktopIconLayout);
     }
 }
 
@@ -164,7 +159,7 @@ public static class DesktopBackground
     /// **Refresh**; **Paste** and **Paste shortcut** while the clipboard holds files, and **New ›**
     /// (Folder, Shortcut; the host appends the shell's file types); **Display settings**,
     /// **Personalise** and, where Windows Terminal is installed, **Open in Terminal**; Themia's own
-    /// **Edit mode**, **Lock widgets** (checked while on, [S-12951]) and **Add widget**, where an app's lines go; **Show more options** last. One
+    /// **Edit mode** and **Add widget**, where an app's lines go; **Show more options** last. One
     /// separator between the groups, never two in a row and none at an end. [S-13103] **Undo …** after Paste shortcut
     /// while Ctrl+Z would take back one of the desktop's file steps (a delete, a copy, a move, a new folder, a shortcut,
     /// a rename), as Explorer's own line ("Undo Delete").
@@ -219,7 +214,6 @@ public static class DesktopBackground
 
         lines.Add(DesktopMenuEntry.Separator);
         lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.EditMode));
-        lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.LockWidgets, facts.WidgetsLocked));
         lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.AddWidget));
         lines.Add(DesktopMenuEntry.Separator);
         lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.ShowMoreOptions));

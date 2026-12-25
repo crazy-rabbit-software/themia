@@ -31,7 +31,7 @@ namespace Themia.App.Widgets;
 /// back as its <see cref="IHabitLists.Changed"/>, so this view draws only what the pool holds.
 /// </para>
 /// </summary>
-internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetKeys, IWidgetOwnsDrags, IWidgetContextActions, IWidgetGroundAware
+internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetKeys, IWidgetContextActions, IWidgetGroundAware
 {
     private readonly KitList _list;
     private readonly HabitLook _look = new();

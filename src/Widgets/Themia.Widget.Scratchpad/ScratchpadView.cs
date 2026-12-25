@@ -50,7 +50,7 @@ namespace Themia.App.Widgets;
 /// actually saw: a press it never sees the end of was a widget being dragged, and is discarded.
 /// </para>
 /// </summary>
-internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IWidgetGroundAware, IWidgetOwnsDrags, IWidgetTopEdge, IWidgetInset
+internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IWidgetGroundAware, IWidgetTopEdge, IWidgetInset
 {
     /// <summary>[S-20056] The pad is the card's box: a drawing keeps its place and its ends.</summary>
     public ContentInset Inset => ContentInset.None;

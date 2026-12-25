@@ -16,21 +16,20 @@ using Windows.Foundation;
 namespace Themia.App.Shell.Gallery;
 
 /// <summary>
-/// [S-11877] [S-11879] [S-12953] Debug only: <c>Themia.exe --check desk-select &lt;out.txt&gt; [--locked] [--live] [--twice]
+/// [S-11877] [S-11879] [S-12953] Debug only: <c>Themia.exe --check desk-select &lt;out.txt&gt; [--live] [--twice]
 /// [--glass]</c>. The locked desktop's one selection through the app's own wiring: a real <see cref="AppHost"/> over a detached
 /// store with its desk started as at the app's start, and a real <see cref="DesktopWindow"/> on a stand-in display whose view
 /// holds cards of several sorts (a clock, a calendar, a list, a text widget, the weather, a fence), two own icons and two
 /// desktop items of one name, the user's and the Public desktop's (a listing of them handed to the host; [S-5540]: with
 /// <c>--twice</c> the user's is on the other display's view too, as the owner's Quartus on Home and Today).
-/// Without <c>--live</c> the host's gestures are called as the presses call them (Ctrl+press on each card, a band over
-/// everything; a click, Ctrl+click, Shift+click and a band on the two of one name). With <c>--live</c> the stand-in display is put on the primary screen over every window and driven with real
+/// Without <c>--live</c> the host's gestures are called as the presses call them (a band over everything; every card pressed and dragged first, which neither
+/// selects nor moves it ([S-12950]); a click, Ctrl+click, Shift+click and a band on the two of one name). With <c>--live</c> the stand-in display is put on the primary screen over every window and driven with real
 /// input (SendInput: the pointer, Ctrl, Shift, the arrows, Ctrl+A), so every press goes through XAML's routing as the user's:
 /// Ctrl+click on every card and icon (first while another app has the foreground), the band, a click and Shift+click on icons,
 /// Down, Ctrl+A, a click on one icon of a selection, and a drag of the selection by an icon. Before each press it checks the
 /// point is its own window (else it stops) and puts the pointer back at the end; keys are sent only while its surface has the
-/// foreground. Each step says what the selection holds against what Lock widgets wants (off: cards and icons alike; on: icons
-/// only) and the last line is PASS or FAIL. [S-14310] Without <c>--live</c> it also checks the marks of several cards selected:
-/// the selection's frame's four corners alone round them, none of their own, a card alone its own, through a locked move too.
+/// foreground. Each step says what the selection holds against what it should (icons only, [S-12953]) and the last line is PASS or
+/// FAIL. [S-14310] Without <c>--live</c> it also checks edit mode's marks of several selected: the frame alone, none of their own.
 /// [S-13046]..[S-13048] It moves icons one and several on the free desktop, into the fence and out of it, drawn mid-move: each
 /// moving icon a ghost where it lands and [S-16460] no picture under the pointer while the move stays on the desktop; the
 /// shell's drag a move becomes carries the held icon alone (one icon's square, no badge). [S-16461] [S-16463] Two desktop items moved
@@ -51,12 +50,12 @@ internal static partial class DeskSelectCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "desk-select",
-        "<out.txt> [--locked] [--twice] [--glass] [--icon-layout below|beside|icononly] [--fence grid|list|horizontal] [--live]",
+        "<out.txt> [--twice] [--glass] [--icon-layout below|beside|icononly] [--fence grid|list|horizontal] [--live]",
         """
         the locked desktop's one selection through a real host and surface, PASS or FAIL [S-12954]: an icon begun in every look a
         fence gives one and changed to every other, none an error card [S-19951]; the host's gestures
-        (Ctrl+press on every card, a band, a click, Ctrl+click and Shift+click on two desktop items of one name [S-5510]),
-        the several cards' frame [S-14310], Delete outside edit mode [S-14320], a card's menu [S-14321]; an icon moved into the
+        (every card pressed and dragged, held where it is [S-12950], a band, a click, Ctrl+click and Shift+click on two desktop items of one name [S-5510]),
+        edit mode's frame round several [S-14310], Delete outside edit mode [S-14320], a card's menu [S-14321]; an icon moved into the
         fence and one on the free desktop, drawn mid-move to <out>.move-fence.png / .move-fence-icon.png / .move-free.png
         [S-13046] [S-13047], two icons moved on the free desktop, out of the fence and into it, nothing under the pointer
         (<out>.move-several-free.png / .move-several-out.png / .move-several-fence.png) [S-13048] [S-16460], two into the fence
@@ -69,7 +68,6 @@ internal static partial class DeskSelectCheck
         .reorder-... / .style-...) [S-20220] [S-20222] [S-20223]; Escape's answer to a held move [S-20221]; one let go in the
         empty room under the items [S-20460]; one held on the title bar of the fence rolled up
         at the top and at the bottom (<out>.rolled-... / -bottom.png) [S-20461] [S-20463]
-        --locked     Lock widgets on: the selection holds icons only [S-12953]
         --twice      a second display left of it, the user's twin on its view too [S-5540]
         --glass      Liquid glass
         --icon-layout below|beside|icononly   the desktop's icon layout the icons and ghosts are drawn in [S-13970]
@@ -99,7 +97,7 @@ internal static partial class DeskSelectCheck
             var other => throw run.Usage($"--fence {other}: grid, list or horizontal"),
         };
 
-        var (locked, live, twice, glass) = (run.Has("--locked"), run.Has("--live"), run.Has("--twice"), run.Has("--glass"));
+        var (live, twice, glass) = (run.Has("--live"), run.Has("--twice"), run.Has("--glass"));
         var report = new CheckReport(Scope, outPath);
         void Say(string line) => report.Say(line);
         StandInDesktop? desk = null;
@@ -109,7 +107,6 @@ internal static partial class DeskSelectCheck
         try
         {
             var state = AppState.CreateDefault();
-            state.Preferences.LockWidgets = locked;
             state.Preferences.DesktopIconLayout = layout;
             if (glass)
             {
@@ -206,13 +203,8 @@ internal static partial class DeskSelectCheck
             WidgetInstance Model(int i) => ScratchViews.Layout(running.State.Views[0]).Find(items[i].Widget.Id) ?? items[i].Widget;
             int Index(string name) => names.IndexOf(name);
 
-            // What Lock widgets lets the selection hold of what the gesture reaches ([S-12953]).
-            // [S-13045] And a fence only while no icon is selected.
-            List<string> Allowed(IEnumerable<string> reached)
-            {
-                List<string> allowed = [.. reached.Where(n => !locked || icons.Contains(n))];
-                return allowed.Exists(icons.Contains) ? allowed.FindAll(n => n != "fence") : allowed;
-            }
+            // [S-12953] What the selection holds of what a gesture reaches: the icons.
+            List<string> Allowed(IEnumerable<string> reached) => [.. reached.Where(icons.Contains)];
 
             void Expect(string step, IEnumerable<string>? wanted)
             {
@@ -223,7 +215,7 @@ internal static partial class DeskSelectCheck
                     + (ok || wanted is null ? string.Empty : $", wanted [{string.Join(",", names.Where(wanted.Contains))}]"));
             }
 
-            Say($"desk-select-check: lock widgets {(locked ? "on" : "off")}, {(live ? "real input" : "the host's gestures")}, {view.Widgets.Count} widget(s), metrics {surface.Metrics.Width:0}x{surface.Metrics.Height:0}");
+            Say($"desk-select-check: {(live ? "real input" : "the host's gestures")}, {view.Widgets.Count} widget(s), metrics {surface.Metrics.Width:0}x{surface.Metrics.Height:0}");
             var metrics = surface.Metrics;
             var start = new Point(metrics.Width * 0.02, metrics.Height * 0.02);
             var end = new Point(metrics.Width * 0.97, metrics.Height * 0.80);
@@ -232,13 +224,20 @@ internal static partial class DeskSelectCheck
             if (!live)
             {
                 CheckLooks(surface, report);
+
+                // [S-12950] A card pressed and dragged outside edit mode stays where it is and is in no selection.
                 foreach (var name in cards)
                 {
-                    var picked = surface.CardFor(items[Index(name)].Widget.Id) is { } card && surface.DeskPick(card, ctrl: true, shift: false);
-                    Say($"     ctrl+press {name}: picked {picked}");
+                    var card = surface.CardFor(items[Index(name)].Widget.Id)!;
+                    var (was, stored, at) = (card.LiveRect, Model(Index(name)).Rect, surface.CentreOf(card));
+                    card.CheckPress(card, at, handled: false);
+                    var followed = card.CheckMove(new Point(at.X + 60, at.Y + 40));
+                    card.CheckRelease();
+                    var moved = followed || card.LiveRect != was || Model(Index(name)).Rect != stored;
+                    report.Expect(!moved, $"press and drag {name}: moved {moved}");
                 }
 
-                Expect("after ctrl+press on every card", Allowed(cards));
+                Expect("after a press on every card", []);
                 host.DesktopEmptyPressed(surface, start, ctrl: false, shift: false);
                 Expect("after a press on empty desktop", []);
                 host.DesktopBandBegin(ctrl: false, shift: false);
@@ -302,31 +301,12 @@ internal static partial class DeskSelectCheck
                     report.Expect(renameOk, $"F2 on twinU after a press on the other display's copy: box on {(onHome == homeOf ? "that copy" : onHome ?? "none")}; after a press on this one's: {(onHere == here ? "this copy" : onHere ?? "none")}");
                 }
 
-                // [S-13045] The icons before the fence, whatever the gesture.
-                bool Pick(string name, bool ctrl = true, bool shift = false)
-                    => surface.CardFor(items[Index(name)].Widget.Id) is { } picked && surface.DeskPick(picked, ctrl, shift);
-                host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
-                Pick("fence");
-                Expect("ctrl+press fence", Allowed(["fence"]));
-                Click("iconA", ctrl: true);
-                Expect("ctrl+click iconA", ["iconA"]);
-                Pick("fence");
-                Expect("ctrl+press fence with iconA", ["iconA"]);
-                Pick("clock");
-                Expect("ctrl+press clock with iconA", Allowed(["clock", "iconA"]));
-                host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
-                Pick("fence");
-                Click("iconB", shift: true);
-                var ranged = names.Where(n => running.DeskSelects(Model(Index(n)))).ToList();
-                var rangeOk = ranged.Contains("iconB") && !ranged.Contains("fence");
-                report.Expect(rangeOk, $"ctrl+press fence, shift+click iconB: selected [{string.Join(",", ranged)}] (the range, no fence)");
                 host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
                 host.Key(WidgetKey.SelectAll, shift: false, items[Index("iconA")].Widget.Id);
-                Expect("Ctrl+A", Allowed(names));
+                Expect("Ctrl+A", icons);
+                report.Expect(!shown.DebugFrame.Shown, $"Ctrl+A: a selection's frame outside edit mode {shown.DebugFrame.Shown}");
+                host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
 
-                // [S-14310] Several cards selected: the selection's frame's four corners alone round them (no hairline, no grip)
-                // and none of their own; one card alone, icons beside it or not: its own corners and no frame. The count crosses
-                // 1 and 2 both ways. A locked move of several carries the frame's corners with the block.
                 DipRect CellOf(WidgetCard card)
                     => new(Microsoft.UI.Xaml.Controls.Canvas.GetLeft(card), Microsoft.UI.Xaml.Controls.Canvas.GetTop(card), card.Width, card.Height);
                 bool Round(IReadOnlyList<WidgetCard> members)
@@ -336,48 +316,6 @@ internal static partial class DeskSelectCheck
                     return Math.Abs(box.X - cells.Min(c => c.X)) < 1 && Math.Abs(box.Y - cells.Min(c => c.Y)) < 1
                         && Math.Abs(box.X + box.Width - cells.Max(c => c.X + c.Width)) < 1 && Math.Abs(box.Y + box.Height - cells.Max(c => c.Y + c.Height)) < 1;
                 }
-
-                void ExpectFrame(string step, IEnumerable<string> selectedNow)
-                {
-                    var allowed = Allowed(selectedNow);
-                    var wantFramed = allowed.Where(cards.Contains).ToList();
-                    wantFramed = wantFramed.Count >= SelectionRules.FrameMinimum ? wantFramed : [];
-                    var wantMarked = names.Where(n => cards.Contains(n) && allowed.Contains(n) && !wantFramed.Contains(n)).ToList();
-                    var framed = names.Where(n => shown.CardFor(items[Index(n)].Widget.Id) is { } card && shown.FramedWith(card) > 0).ToList();
-                    var marked = names.Where(n => shown.CardFor(items[Index(n)].Widget.Id) is { MarksDrawn: true }).ToList();
-                    var frame = shown.DebugFrame;
-                    var members = framed.Select(n => shown.CardFor(items[Index(n)].Widget.Id)!).ToList();
-                    var drawnRight = wantFramed.Count == 0 ? !frame.Shown : frame.Shown && frame.CornersOnly && Round(members);
-                    var ok = framed.SequenceEqual(names.Where(wantFramed.Contains)) && marked.SequenceEqual(wantMarked) && drawnRight;
-                    report.Expect(ok, $"{step}: framed [{string.Join(",", framed)}], own marks [{string.Join(",", marked)}], frame {(frame.Shown ? frame.CornersOnly ? "corners" : "edit look" : "none")}"
-                        + (ok ? string.Empty : $", wanted framed [{string.Join(",", wantFramed)}] own marks [{string.Join(",", wantMarked)}]"));
-                }
-
-                ExpectFrame("Ctrl+A: the cards framed", Allowed(names));
-                host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
-                Pick("clock");
-                ExpectFrame("ctrl+press clock", ["clock"]);
-                Pick("tasks");
-                ExpectFrame("ctrl+press tasks with clock", ["clock", "tasks"]);
-                Click("iconA", ctrl: true);
-                ExpectFrame("ctrl+click iconA with clock and tasks", ["clock", "tasks", "iconA"]);
-                if (!locked)
-                {
-                    var clockCard = surface.CardFor(items[Index("clock")].Widget.Id)!;
-                    var tasksCard = surface.CardFor(items[Index("tasks")].Widget.Id)!;
-                    surface.BeginMove(clockCard, clockCard.TransformToVisual((UIElement)clockCard.Parent).TransformPoint(new Point(clockCard.ActualWidth / 2, clockCard.ActualHeight / 2)));
-                    surface.PreviewMove(clockCard, 0.03, 0.02);
-                    surface.FlushMove();
-                    var moveOk = !clockCard.MarksDrawn && !tasksCard.MarksDrawn && shown.DebugFrame is { Shown: true, CornersOnly: true } && Round([clockCard, tasksCard]);
-                    report.Expect(moveOk, $"a locked move of clock and tasks: own marks clock {clockCard.MarksDrawn}, tasks {tasksCard.MarksDrawn}; frame's corners round them where they land {shown.DebugFrame.Shown && Round([clockCard, tasksCard])}");
-                    surface.CancelMove(clockCard);
-                    ExpectFrame("the move called off", ["clock", "tasks", "iconA"]);
-                }
-
-                Pick("tasks");
-                ExpectFrame("ctrl+press tasks again (out)", ["clock", "iconA"]);
-                host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
-                ExpectFrame("a press on empty desktop", []);
 
                 // [S-13046] A desktop icon's move: the whole icon where it lands as its ghost, over every card (a fence included);
                 // whole again where it landed. Drawn mid-move. [S-16460] Nothing else under the pointer (owner, 2026-11-23: "when
@@ -597,7 +535,7 @@ internal static partial class DeskSelectCheck
                 await OwnAsync(new Point((ownHome.X + (ownHome.W / 2)) * metrics.Width, (ownHome.Y + (ownHome.H / 2)) * metrics.Height), "out-of-fence",
                     () => !Fenced("iconA") && !Overlaps(Model(Index("iconA")).Rect, Model(Index("fence")).Rect)).ConfigureAwait(true);
 
-                // [S-14310] Edit mode, the same rule: two selected show no marks and no grips of their own and the frame in its
+                // [S-14310] Edit mode: two selected show no marks and no grips of their own and the frame in its
                 // edit look (hairline, markers, grips) round them; every card not selected keeps its own; one selected again
                 // (narrowed, or one of two taken out) shows its own and the frame goes.
                 host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
@@ -627,10 +565,8 @@ internal static partial class DeskSelectCheck
                 host.Select(null);
                 host.SetEditMode(false);
 
-                // [S-14320] Delete on widgets picked by hand outside edit mode (owner, 2026-11-20: "deleting widgets with delete does
-                // not work in non edit mode without the lock enabled"): the pick hands the desktop the keys as a press on empty desktop
-                // does (before, the press on a card left them with no one); Delete (and Shift+Delete) removes the cards and an own
-                // icon, Lock widgets on the icon alone; no file is in it; Ctrl+Z puts them back where they were, with their config.
+                // [S-14320] [S-12950] Delete outside edit mode: an own icon goes (Shift+Delete too), no card is reached by it, no file
+                // is in it; Ctrl+Z puts it back where it was, with its config.
                 bool Present(string name) => ScratchViews.Layout(running.State.Views[0]).Find(items[Index(name)].Widget.Id) is not null;
                 string Shape(string name) => ScratchViews.Layout(running.State.Views[0]).Find(items[Index(name)].Widget.Id) is { } w
                     ? $"{w.Kind}@{w.Rect} {w.Config.GetType().Name}"
@@ -638,46 +574,38 @@ internal static partial class DeskSelectCheck
                 foreach (var permanent in new[] { false, true })
                 {
                     host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
-                    var emptyTakes = ReferenceEquals(host.DesktopKeysSurface, surface);
-                    host.DesktopKeysEnd(giveBack: false, keepActive: true);
-                    string[] chosen = ["clock", "notes", "iconB"];
+                    string[] chosen = ["iconB"];
                     var shapes = chosen.ToDictionary(n => n, Shape);
-                    Pick("clock");
-                    Pick("notes");
-                    var pickTakes = ReferenceEquals(host.DesktopKeysSurface, surface);
-                    Click("iconB", ctrl: true);
+                    Click("iconB");
                     host.Key(permanent ? WidgetKey.PermanentDelete : WidgetKey.Delete, shift: permanent, widgetId: null);
                     var gone = chosen.Where(n => !Present(n)).ToList();
-                    List<string> wanted = locked ? ["iconB"] : [.. chosen];
                     var kept = names.Except(chosen).All(Present);
                     host.Key(WidgetKey.Undo, shift: false, widgetId: null);
                     var back = chosen.All(n => Shape(n) == shapes[n]);
-                    // The keys as an empty press gets them: an off-screen stand-in display may be refused the foreground (it reads
-                    // as covered), and then neither has them; the check asks that the pick does what the press on empty desktop does.
-                    var deleteOk = gone.SequenceEqual(wanted) && kept && back && (locked || pickTakes == emptyTakes);
-                    report.Expect(deleteOk, $"ctrl+press clock and notes, ctrl+click iconB, {(permanent ? "Shift+Delete" : "Delete")}: gone [{string.Join(",", gone)}]"
-                        + $", the rest kept {kept}, Ctrl+Z put them back as they were {back}, the desktop's keys after an empty press {emptyTakes}, after the picks {pickTakes}");
+                    report.Expect(gone.SequenceEqual(chosen) && kept && back, $"click iconB, {(permanent ? "Shift+Delete" : "Delete")}: gone [{string.Join(",", gone)}]"
+                        + $", the rest kept {kept}, Ctrl+Z put it back as it was {back}");
                 }
 
                 // [S-14321] A card's menu outside edit mode, host-level (built, never shown: its popup would stand on the user's
-                // screen): the right-click puts the card alone in the desktop's one selection (Lock widgets on: none) and gives the
-                // desktop the keys; its lines are the widget's, Delete (not while locked), then the desktop's background menu whole.
+                // screen): the right-click puts the card in no selection ([S-12953]) and gives the desktop the keys; its lines are the
+                // widget's (no Delete, [S-12950]), then the desktop's background menu whole.
                 host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
                 var emptyKeys = ReferenceEquals(host.DesktopKeysSurface, surface);
                 host.DesktopKeysEnd(giveBack: false, keepActive: true);
                 var notesCard = surface.CardFor(items[Index("notes")].Widget.Id)!;
-                host.CardMenuOpening(surface, notesCard.Model);
+                host.CardMenuOpening(surface);
                 var menuAt = surface.CentreOf(notesCard);
                 var cardLines = notesCard.CardMenu(menuAt).ConvertAll(e => e.Text);
                 var deskLines = host.DesktopMenuLines(surface, menuAt).ConvertAll(e => e.Text);
                 var held = names.Where(n => running.DeskSelects(Model(Index(n)))).ToList();
                 var keysNow = ReferenceEquals(host.DesktopKeysSurface, surface);
-                var hasDelete = cardLines.Contains(Str.Shell_Card_DeleteWidget.Text());
-                // [S-15832] Widget settings, locked or not.
+                var hasDelete = cardLines.Contains(Str.Common_Delete.Text());
+
+                // [S-15832] Widget settings.
                 var hasSettings = cardLines.Contains(Str.Shell_Card_WidgetSettings.Text());
                 var endsWithDesk = deskLines.Count > 0 && cardLines.Count > deskLines.Count && cardLines.Skip(cardLines.Count - deskLines.Count).SequenceEqual(deskLines);
-                var menuOk = held.SequenceEqual(locked ? [] : ["notes"]) && keysNow == emptyKeys && hasDelete != locked && hasSettings && endsWithDesk;
-                report.Expect(menuOk, $"right-click notes: selected [{string.Join(",", held)}], the desktop's keys {keysNow} (an empty press: {emptyKeys}), Delete widget {hasDelete}, Widget settings {hasSettings}"
+                var menuOk = held.Count == 0 && keysNow == emptyKeys && !hasDelete && hasSettings && endsWithDesk;
+                report.Expect(menuOk, $"right-click notes: selected [{string.Join(",", held)}], the desktop's keys {keysNow} (an empty press: {emptyKeys}), Delete {hasDelete}, Widget settings {hasSettings}"
                     + $", ends with the desktop's {deskLines.Count} lines {endsWithDesk}: [{string.Join(" | ", cardLines)}]");
                 host.ClearDeskSelection();
 
@@ -921,14 +849,14 @@ internal static partial class DeskSelectCheck
                 ok = ok && await Press(start, end, 0, 10).ConfigureAwait(true);
                 Expect("band over everything", Allowed(names));
 
-                // [S-5540] [S-6620] Icons by a click, Shift+click, the arrows; a card's Shift+click (the range) while unlocked.
+                // [S-5540] [S-6620] Icons by a click, Shift+click, the arrows; a card's Shift+click changes nothing.
                 ok = ok && await Click(empty).ConfigureAwait(true);
                 ok = ok && await Click(Centre("iconA")).ConfigureAwait(true);
                 Expect("click iconA", ["iconA"]);
                 ok = ok && await Click(Centre("iconB"), VkShift).ConfigureAwait(true);
                 Expect("shift+click iconB", ["iconA", "iconB"]);
                 ok = ok && await Click(Centre("clock"), VkShift).ConfigureAwait(true);
-                Expect("shift+click clock", locked ? ["iconA", "iconB"] : null);
+                Expect("shift+click clock", ["iconA", "iconB"]);
                 ok = ok && await Click(Centre("iconA")).ConfigureAwait(true);
                 ok = ok && await Keys(0, VkDown).ConfigureAwait(true);
                 Expect("click iconA, Down", ["iconB"]);

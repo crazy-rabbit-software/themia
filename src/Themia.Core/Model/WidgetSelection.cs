@@ -181,11 +181,11 @@ public sealed class WidgetSelection
 public static class SelectionRules
 {
     /// <summary>
-    /// [S-31b] [S-11877] [S-11881] [S-11889] Whether a widget draws its marks: always in edit mode; on the locked
-    /// desktop while a block moves (<paramref name="moveAlpha"/>: its strength, 1 moving, the local grid's near where
-    /// the block lands), and while it is selected (its four corners) unless it is a desktop <paramref name="icon"/>: a
-    /// selected, hovered or highlighted icon shows its highlight alone (owner, 2026-11-16: "when highlighting a folder it
-    /// should not show the corners"), its corners only where a widget's are about placing (edit mode, a move).
+    /// [S-31b] [S-11881] [S-11889] Whether a widget draws its marks: always in edit mode; outside it while a block moves
+    /// (<paramref name="moveAlpha"/>: its strength, 1 moving, the local grid's near where the block lands), and while it is
+    /// picked in the widget gallery (its four corners). A selected, hovered or highlighted desktop <paramref name="icon"/>
+    /// shows its highlight alone (owner, 2026-11-16: "when highlighting a folder it should not show the corners"), its corners
+    /// only where a widget's are about placing (edit mode, a move).
     /// [S-14310] Never while it is one of a selection's frame of several (<paramref name="framed"/>: how many widgets the
     /// frame it is in goes round, <see cref="Framed{T}"/>; 0 in none): the frame alone marks the block (owner, 2026-11-20:
     /// "when mutliple widgets are selected the individual widgets corners in the group should not be highlighted / show
@@ -199,8 +199,8 @@ public static class SelectionRules
 
     /// <summary>
     /// [S-2460] [S-14310] The widgets the selection's frame goes round on one display, in the order given: of the widgets
-    /// <paramref name="drawn"/> there, the selected ones; in edit mode every one, on the locked desktop its cards and never a
-    /// desktop icon (an icon's highlight is its mark there, [S-11889]). None when fewer than <see cref="FrameMinimum"/> are:
+    /// <paramref name="drawn"/> there, the selected ones; in edit mode every one, in the widget gallery's pick its cards and
+    /// never a desktop icon ([S-11889]). None when fewer than <see cref="FrameMinimum"/> are:
     /// no frame then, and every one keeps its own marks. The surface counts "several" by this alone, so the frame and the
     /// members' missing marks always agree.
     /// </summary>

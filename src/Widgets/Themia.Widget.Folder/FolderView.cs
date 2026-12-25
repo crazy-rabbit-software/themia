@@ -32,7 +32,7 @@ namespace Themia.App.Widgets;
 /// shell ([S-1330]).
 /// </para>
 /// </summary>
-internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwnsDrags, IWidgetSurfaceAware,
+internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware,
     IWidgetSizeAware, IWidgetKeys, IWidgetContextActions, IWidgetGroundAware, IWidgetInset
 {
     /// <inheritdoc />

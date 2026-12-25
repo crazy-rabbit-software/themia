@@ -18,8 +18,9 @@ using Windows.Foundation;
 namespace Themia.App.Shell.Gallery;
 
 /// <summary>
-/// [S-13060] Debug only: <c>Themia.exe --check first-drag &lt;out.txt&gt; [--kinds a,b] [--locked] [--probe]</c>. The first
-/// press on a widget, dragged past the threshold, moves it, whatever is under the pointer. A real <see cref="AppHost"/> over a
+/// [S-13060] [S-12950] Debug only: <c>Themia.exe --check first-drag &lt;out.txt&gt; [--kinds a,b] [--probe]</c>. Outside edit
+/// mode the first press on a desktop icon, dragged past the threshold, moves it, whatever is under the pointer, and every
+/// other widget stays where it is, whatever part is pressed and dragged. A real <see cref="AppHost"/> over a
 /// detached store and a real <see cref="DesktopWindow"/> on a stand-in display parked off-screen show every widget kind (or
 /// <c>--kinds</c>) in batches, each on its sample. For every card the check finds, in its real visual tree, a list row (an
 /// item), a button, a slider's track and thumb, a text box, a chart and an empty spot, and presses there, moves past the
@@ -29,7 +30,7 @@ namespace Themia.App.Shell.Gallery;
 /// controls route it (ButtonBase, ToggleSwitch, Thumb, Slider and the text boxes take the press; ScrollViewer does not) and
 /// as this app's own parts do. Posted mouse messages would be truer, but WinUI's input reads pointer messages only: none
 /// reaches XAML (<c>--probe</c> shows it). Per kind and spot: moved or stayed against what it should, a foreground taken
-/// mid-press, focus left in the part; the last line PASS or FAIL. Never moves the real mouse, activates no window.
+/// mid-press; the last line PASS or FAIL. Never moves the real mouse, activates no window.
 /// </summary>
 internal static partial class FirstDragCheck
 {
@@ -43,12 +44,11 @@ internal static partial class FirstDragCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "first-drag",
-        "<out.txt> [--locked] [--kinds a,b] [--probe]",
+        "<out.txt> [--kinds a,b] [--probe]",
         """
         every kind's first press on a row, a button, a track, a thumb, a text box, a chart, an empty spot, dragged through
-        the card's own steps on a real host and surface off-screen: moved or stayed as it should, no foreground taken
-        mid-press, no focus left in the part; PASS or FAIL [S-13060]
-        --locked     Lock widgets on: only desktop icons move [S-12950]
+        the card's own steps on a real host and surface off-screen: a desktop icon moves, every other widget stays, no
+        foreground taken mid-press; PASS or FAIL [S-13060] [S-12950]
         --kinds a,b  those kinds only
         --probe      posts a click to every window of the surface instead and says how many pointer events XAML raised
                      (none: WinUI reads pointer messages, not posted mouse ones)
@@ -56,10 +56,9 @@ internal static partial class FirstDragCheck
         run => RunAsync(
             run.PathArg(0),
             run.Option("--kinds")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.Ordinal),
-            run.Has("--locked"),
             run.Has("--probe")));
 
-    private static async Task<int> RunAsync(string outPath, HashSet<string>? only, bool locked, bool probe)
+    private static async Task<int> RunAsync(string outPath, HashSet<string>? only, bool probe)
     {
         var report = new CheckReport(Scope, outPath);
         void Say(string line) => report.Say(line);
@@ -75,7 +74,7 @@ internal static partial class FirstDragCheck
         try
         {
             var kinds = ModuleCatalog.Widgets.Where(d => only is null || only.Contains(d.Id.Value)).OrderBy(d => d.Id.Value, StringComparer.Ordinal).ToList();
-            Say($"first-drag-check: lock widgets {(locked ? "on" : "off")}, {kinds.Count} kind(s)");
+            Say($"first-drag-check: {kinds.Count} kind(s)");
             if (probe)
             {
                 await ProbeAsync(kinds.Take(1).ToList(), Say).ConfigureAwait(true);
@@ -86,7 +85,7 @@ internal static partial class FirstDragCheck
             var tested = 0;
             for (var start = 0; start < kinds.Count; start += Batch)
             {
-                using var desk = await Desk.StartAsync(kinds.Skip(start).Take(Batch).ToList(), locked).ConfigureAwait(true);
+                using var desk = await Desk.StartAsync(kinds.Skip(start).Take(Batch).ToList()).ConfigureAwait(true);
                 foreach (var (kind, card) in desk.Cards)
                 {
                     Console.WriteLine($"  pressing {kind.Id.Value}");
@@ -100,7 +99,7 @@ internal static partial class FirstDragCheck
                             continue;
                         }
 
-                        var outcome = await DragAsync(desk, card, kind, found, sign, locked).ConfigureAwait(true);
+                        var outcome = await DragAsync(desk, card, found, sign).ConfigureAwait(true);
                         sign = -sign;
                         tested++;
                         results.Add($"{spot.ToString().ToLowerInvariant()} {outcome.Text}");
@@ -157,7 +156,7 @@ internal static partial class FirstDragCheck
     /// The press at <paramref name="found"/>, a move past the threshold out to <see cref="Reach"/> (left or right by
     /// <paramref name="sign"/>) and the release, through the card's own steps; then whether the card moved as it should.
     /// </summary>
-    private static async Task<Outcome> DragAsync(Desk desk, WidgetCard card, WidgetDescriptor kind, Found found, int sign, bool locked)
+    private static async Task<Outcome> DragAsync(Desk desk, WidgetCard card, Found found, int sign)
     {
         var model = () => ScratchViews.Layout(desk.Host.State.Views[0]).Find(card.Model.Id)?.Rect;
         var before = model();
@@ -179,7 +178,7 @@ internal static partial class FirstDragCheck
             for (var step = 1; step <= steps; step++)
             {
                 var dx = sign * Math.Max(3.5, Reach * step / steps);
-                _ = card.CheckMove(new Point(found.At.X + dx, found.At.Y), found.Routing.HandlesMoves);
+                _ = card.CheckMove(new Point(found.At.X + dx, found.At.Y));
                 await RenderSettle.FramesAsync(1).ConfigureAwait(true);
             }
 
@@ -198,86 +197,59 @@ internal static partial class FirstDragCheck
 
         var moved = model() != before;
         var midPress = desk.Surface.CheckForegroundMidPress - taken;
-        var focusKept = found.Routing.FocusesOnPress && FocusIsIn(found.Part);
 
-        // What should happen: a widget that is not locked moves by any press but a thumb's or a part's own drag; a desktop
-        // icon moves locked too ([S-12950]).
-        var movable = !(locked && card.View is not IDesktopIconView) && card.View is not IWidgetOwnsDrags;
-        var should = movable && !found.Routing.OwnDrag && found.Spot != Spot.Thumb;
-        var ok = moved == should && midPress == 0 && !(moved && focusKept);
+        // [S-12950] What should happen: a desktop icon moves by any press but one in its rename box; no other widget moves.
+        var should = card.View is IDesktopIconView && found.Spot != Spot.Text;
+        var ok = moved == should && midPress == 0;
         var why = found.Routing.Why;
-        var text = $"{(ok ? "ok" : "FAIL")} {(moved ? "moved" : "stayed")}{(should ? string.Empty : " (its own)")}"
+        var text = $"{(ok ? "ok" : "FAIL")} {(moved ? "moved" : "stayed")}{(should ? string.Empty : " (held)")}"
             + (midPress > 0 ? ", took the foreground mid-press" : string.Empty)
-            + (moved && focusKept ? ", left focus in the part" : string.Empty)
             + (ok ? string.Empty : $" [{found.Part.GetType().Name}{(why is null ? string.Empty : ": " + why)}]");
         return new Outcome(ok, text);
-    }
-
-    private static bool FocusIsIn(UIElement part)
-    {
-        if (part.XamlRoot is not { } root)
-        {
-            return false;
-        }
-
-        for (var at = FocusManager.GetFocusedElement(root) as DependencyObject; at is not null; at = VisualTreeHelper.GetParent(at))
-        {
-            if (ReferenceEquals(at, part))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     // ---- what stands under a press --------------------------------------------------------------
 
     /// <summary>
     /// What a press at a point meets before the card hears it, as XAML routes it: <see cref="Handled"/>, a part took the
-    /// press (the card's plain press handler never runs); <see cref="HandlesMoves"/>, it handles the moves after it too;
+    /// press (the card's plain press handler never runs);
     /// <see cref="FocusesOnPress"/>, it takes the focus on the press; <see cref="OwnDrag"/>, the drag is the part's own.
     /// </summary>
-    private readonly record struct Routing(bool Handled, bool HandlesMoves, bool FocusesOnPress, bool OwnDrag, string? Why);
+    private readonly record struct Routing(bool Handled, bool FocusesOnPress, bool OwnDrag, string? Why);
 
     /// <summary>
     /// The routing of a press on <paramref name="source"/>, walked up to <paramref name="card"/>: WinUI's controls as their
     /// sources route a left press (ButtonBase handles and focuses it and captures, its moves go on; Thumb handles it and its
     /// drag's moves; Slider's track handles it and the moves; the text boxes handle and focus it and select by the moves;
-    /// ScrollViewer leaves it); this app's parts as their code does (a seek bar scrubs; a fence's body and items and the
+    /// ScrollViewer leaves it); this app's parts as their code does (a fence's body and items and the
     /// folder take the press for their own band and drags; a widget that is one button takes it).
     /// </summary>
     private static Routing Route(UIElement source, WidgetCard card)
     {
         for (var at = source as DependencyObject; at is not null && !ReferenceEquals(at, card); at = VisualTreeHelper.GetParent(at))
         {
-            if (at is UIElement marked && PressParts.Marked(marked, out var part) && part == Themia.Core.Widgets.PressPart.Thumb)
-            {
-                return new(true, true, false, true, "a seek bar's thumb scrubs");
-            }
-
             switch (at)
             {
                 case Thumb:
-                    return new(true, true, false, true, "a thumb drags itself");
+                    return new(true, false, true, "a thumb drags itself");
                 case Themia.Sdk.WinUI.Kit.TrackSlider { IsEnabled: true }:
-                    return new(true, false, false, false, "the family slider's track waits for its release");
+                    return new(true, false, false, "the family slider's track waits for its release");
                 case ButtonBase { IsEnabled: true } button:
-                    return new(true, false, button.IsTabStop, false, "a button takes the press");
+                    return new(true, button.IsTabStop, false, "a button takes the press");
                 case ToggleSwitch { IsEnabled: true }:
-                    return new(true, false, true, false, "a toggle switch takes the press");
+                    return new(true, true, false, "a toggle switch takes the press");
                 case Slider { IsEnabled: true }:
-                    return new(true, true, false, false, "a slider's track takes the press and its moves");
+                    return new(true, false, false, "a slider's track takes the press and its moves");
                 case TextBox or RichEditBox or PasswordBox:
-                    return new(true, true, true, false, "a text box takes the press and selects by the moves");
+                    return new(true, true, false, "a text box takes the press and selects by the moves");
                 case FrameworkElement fe when fe.GetType().Name is "FenceView" or "FolderView":
-                    return new(true, false, false, true, "its own band and drags");
+                    return new(true, false, true, "its own band and drags");
                 case IWidgetButton when at is UIElement { IsHitTestVisible: true }:
-                    return new(true, false, false, false, "the widget's one button takes the press");
+                    return new(true, false, false, "the widget's one button takes the press");
             }
         }
 
-        return new(false, false, false, false, null);
+        return new(false, false, false, null);
     }
 
     /// <summary>The topmost element of <paramref name="card"/> under <paramref name="at"/> (the surface's DIPs).</summary>
@@ -382,8 +354,7 @@ internal static partial class FirstDragCheck
         Spot.Row => ItemMark.IsItem(part),
         Spot.Button => part is ButtonBase or ToggleSwitch || (part is IWidgetButton && part.IsHitTestVisible),
         Spot.Track => part is Slider,
-        Spot.Thumb => (part is Thumb && Ancestor<Slider>(part) is not null)
-            || (PressParts.Marked(part, out var marked) && marked == Themia.Core.Widgets.PressPart.Thumb),
+        Spot.Thumb => part is Thumb && Ancestor<Slider>(part) is not null,
         Spot.Text => part is TextBox or RichEditBox or PasswordBox,
         Spot.Chart => IsChart(part),
         _ => false,
@@ -492,10 +463,9 @@ internal static partial class FirstDragCheck
 
         public List<(WidgetDescriptor Kind, WidgetCard Card)> Cards { get; }
 
-        public static async Task<Desk> StartAsync(IReadOnlyList<WidgetDescriptor> kinds, bool locked)
+        public static async Task<Desk> StartAsync(IReadOnlyList<WidgetDescriptor> kinds)
         {
             var state = AppState.CreateDefault();
-            state.Preferences.LockWidgets = locked;
             var view = state.Views[0];
             view.RemoveAll(_ => true);
 
@@ -597,7 +567,7 @@ internal static partial class FirstDragCheck
     /// </summary>
     private static async Task ProbeAsync(List<WidgetDescriptor> kinds, Action<string> say)
     {
-        using var desk = await Desk.StartAsync(kinds, locked: false).ConfigureAwait(true);
+        using var desk = await Desk.StartAsync(kinds).ConfigureAwait(true);
         var tree = new List<(nint Hwnd, string Class)>();
         Walk(desk.Surface.Hwnd, tree);
         var card = desk.Cards[0].Card;

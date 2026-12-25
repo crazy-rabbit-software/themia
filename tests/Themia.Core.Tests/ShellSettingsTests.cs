@@ -99,7 +99,6 @@ public sealed class ShellSettingsTests : IDisposable
         state.Preferences.Language = AppLanguage.Japanese;
         state.Preferences.GameModeSuspend = true;
         state.Preferences.DesktopIconSize = DesktopIconSize.Small;
-        state.Preferences.LockWidgets = true;
         state.Desktop.Known.Add(@"C:\Users\Public\Desktop\Report.docx");
         view.Color = "#3366CC";
         state.DefaultViewForNewDisplays = view.Id;
@@ -125,7 +124,6 @@ public sealed class ShellSettingsTests : IDisposable
         Assert.Equal(AppLanguage.Japanese, back.Preferences.Language);
         Assert.True(back.Preferences.GameModeSuspend);
         Assert.Equal(DesktopIconSize.Small, back.Preferences.DesktopIconSize);
-        Assert.True(back.Preferences.LockWidgets);
         Assert.Equal([@"C:\Users\Public\Desktop\Report.docx"], back.Desktop.Known);
         Assert.Equal("#3366CC", back.Views[0].Color);
         Assert.Equal(view.Id, back.DefaultViewForNewDisplays);
@@ -189,15 +187,13 @@ public sealed class ShellSettingsTests : IDisposable
     }
 
     [Fact]
-    public void S12950_lock_widgets_is_stored_as_lockWidgets_and_a_file_without_it_loads_off()
+    public void S12950_a_file_that_still_holds_lockWidgets_loads_with_it_dropped_loudly()
     {
-        var without = StateDocument.Parse(StateFile.Replace(
-            "\"monitorViews\": {},", "\"monitorViews\": {}, \"preferences\": { \"gameModeSuspend\": true },", StringComparison.Ordinal));
-        Assert.False(without.State!.Preferences.LockWidgets);
-
-        var with = StateDocument.Parse(StateFile.Replace(
+        var stored = StateDocument.Parse(StateFile.Replace(
             "\"monitorViews\": {},", "\"monitorViews\": {}, \"preferences\": { \"lockWidgets\": true },", StringComparison.Ordinal));
-        Assert.True(with.State!.Preferences.LockWidgets);
+
+        Assert.Equal(ParseRefusal.None, stored.Refusal);
+        Assert.Contains("preferences: dropped the unknown key 'lockWidgets'", stored.Repairs);
     }
 
     [Fact]
@@ -222,10 +218,10 @@ public sealed class ShellSettingsTests : IDisposable
     {
         // [S-9960] retired: the assistants' server switch is gone; a file that still holds it loads without it, said once.
         var result = StateDocument.Parse(StateFile.Replace(
-            "\"monitorViews\": {},", "\"monitorViews\": {}, \"preferences\": { \"lockWidgets\": true, \"mcpServer\": true },", StringComparison.Ordinal));
+            "\"monitorViews\": {},", "\"monitorViews\": {}, \"preferences\": { \"runAtStartup\": true, \"mcpServer\": true },", StringComparison.Ordinal));
 
         Assert.Equal(ParseRefusal.None, result.Refusal);
-        Assert.True(result.State!.Preferences.LockWidgets);
+        Assert.True(result.State!.Preferences.RunAtStartup);
         Assert.Equal(["preferences: dropped the unknown key 'mcpServer'"], result.Repairs.Where(r => r.StartsWith("preferences:", StringComparison.Ordinal)));
         Assert.DoesNotContain("mcpServer", SettingsTransfer.Serialize(result.State), StringComparison.Ordinal);
     }
@@ -280,7 +276,6 @@ public sealed class ShellSettingsTests : IDisposable
         var current = AppState.CreateDefault();
         var incoming = AppState.CreateDefault();
         incoming.Preferences.GameModeSuspend = true;
-        incoming.Preferences.LockWidgets = true;
         incoming.Design.UnlockAnimationMs = 900;
         incoming.DisabledMonitors.Add("X");
         incoming.MonitorScales["X"] = 0.75;
@@ -288,13 +283,11 @@ public sealed class ShellSettingsTests : IDisposable
         var preview = SettingsTransfer.Compare(current, incoming, [], []);
 
         Assert.Contains(preview.Changes, c => c.StartsWith("Pause widgets during full-screen apps", StringComparison.Ordinal));
-        Assert.Contains(preview.Changes, c => c.StartsWith("Lock widgets", StringComparison.Ordinal));
         Assert.Contains(preview.Changes, c => c.StartsWith("Unlock animation length", StringComparison.Ordinal));
 
         SettingsTransfer.Apply(current, incoming);
 
         Assert.True(current.Preferences.GameModeSuspend);
-        Assert.True(current.Preferences.LockWidgets);
         Assert.Equal(900, current.Design.UnlockAnimationMs);
         Assert.Equal(["X"], current.DisabledMonitors);
         Assert.Equal(0.75, current.MonitorScales["X"]);
