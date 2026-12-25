@@ -58,17 +58,7 @@ public sealed class NoteReadingTests
         => Assert.Equal(["Groceries"], NoteReading.Of("Groceries", "Groceries").Select(l => l.Words));
 
     [Fact]
-    public void S21720_a_list_keeps_one_pitch_and_a_heading_and_a_text_stand_off()
-    {
-        var lines = NoteReading.Of("- [ ] a\n- b\n# c\n- d\ne\nf");
-        Assert.Equal(
-            [(2, 2), (2, 2), (10, 2), (2, 2), (6, 2), (6, 2)],
-            lines.Select((l, i) => NoteReading.Gaps(l, i > 0 ? lines[i - 1] : null)));
-        Assert.Equal((2, 2), NoteReading.Gaps(NoteReading.Of("# c")[0], null));
-    }
-
-    [Fact]
-    public void S21722_a_tick_changes_one_letter_of_the_note()
+    public void S1358_a_tick_changes_one_letter_of_the_note()
     {
         var open = NoteReading.Open(NoteReading.Of(Note)).Single();
         var ticked = NoteEditing.ToggleTaskLine(Note, open.Line)!;
@@ -76,24 +66,5 @@ public sealed class NoteReadingTests
         Assert.Equal(1, Note.Zip(ticked).Count(p => p.First != p.Second));
         Assert.Equal(Note, NoteEditing.ToggleTaskLine(ticked, open.Line));
         Assert.Empty(NoteReading.Open(NoteReading.Of(ticked)));
-    }
-
-    [Fact]
-    public void S21721_the_first_open_tasks_are_the_ones_that_stand_ahead()
-    {
-        var lines = NoteReading.Of("Words\n- [x] a\n- [ ] b\n- [ ] c\n- [ ] \n- [ ] d\n- [ ] e\n- [ ] f");
-        Assert.Equal(["b", "c", "d", "e"], NoteReading.Ahead(lines).Select(l => l.Words));
-        Assert.Empty(NoteReading.Ahead(NoteReading.Of("Words\n- [x] a")));
-    }
-
-    [Fact]
-    public void S21721_a_tick_moves_no_line_and_any_other_edit_may()
-    {
-        static IReadOnlyList<ReadLine> Read(string note) => NoteReading.Of(note);
-        Assert.True(NoteReading.OnlyTicked(Read("- [ ] a\n- [ ] b"), Read("- [ ] a\n- [x] b")));
-        Assert.True(NoteReading.OnlyTicked(Read("- [x] a"), Read("- [ ] a")));
-        Assert.False(NoteReading.OnlyTicked(Read("- [ ] a"), Read("- [ ] a\n- [ ] b")));
-        Assert.False(NoteReading.OnlyTicked(Read("- [ ] a"), Read("- a")));
-        Assert.False(NoteReading.OnlyTicked(Read("- [ ] a"), Read("- [ ] c")));
     }
 }

@@ -10,57 +10,69 @@ files stay Core's.
 
 Owning files: everything in this folder: `NotesModule.cs` (descriptor, view factory, menu lines,
 JSON context), `NotesConfig.cs` (the note shown), `NotesView.cs` (the note through
-its host, the debounce, its head) with `NotesView.Forms.cs` (read, small, written in) and `NotesView.Picker.cs` (the head's note
-picker, "…" and search), `NoteReading.cs` (the note's lines without their marks), `NoteForms.cs` (the forms and the small cards laid),
-`NotePhrase.cs` ("3 left", "Edited yesterday"), `NoteReadView.cs` and `NoteSmallView.cs` (their views), `MarkdownEditor.cs` (the editor and
-its menus), `Markdown/` (`NoteMarkdown`, `NoteEditing`, `NoteHistory`, `NoteText`: the grammar, the keys and commands, undo, the lines to
-redraw), `NotesLayout.cs` (the sizing, whole lines), `NoteSearch.cs` (what the head's search finds, pure), `NoteMenus.cs` (which action
+its host, the debounce, its head) with `NotesView.Forms.cs` (its text or a small card) and `NotesView.Picker.cs` (the head's note
+picker, "…" and search), `NoteReading.cs` (the note's lines without their marks, for the small cards and the count), `NoteForms.cs` (the forms and the
+small cards laid), `NotePhrase.cs` ("3 left", "Edited yesterday"), `NoteSmallView.cs` (their view), `MarkdownEditor.cs` (the text and
+its menus), `NoteType.cs` (its type), `NoteRtf.cs` (a whole note as one rich text), `Markdown/` (`NoteMarkdown`, `NoteLinks`, `NoteEditing`, `NoteHistory`, `NoteText`: the grammar, the links, the keys and
+commands, undo, the lines to redraw), `NotesLayout.cs` (the sizing, whole lines), `NoteSearch.cs` (what the head's search finds, pure), `NoteMenus.cs` (which action
 stands where: the selection's menu, the text's menu, the head's picker and "…"), `NotesMenu.cs` (its properties-menu lines), `Preview/`
-(Debug renders: `--state sample|writing|search|searching|searchClosed|title|selection|context|picker|more|notsaved|confirm|long|text|empty|gone|code|codeWriting|clicked`),
+(Debug renders: `--state sample|writing|search|searching|searchClosed|title|selection|context|picker|more|notsaved|confirm|long|text|empty|gone|code|marks`),
 `Localization/Locales/` (its own `NotesStr`, 40 languages). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`); the
 store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
 
-- **[S-21710]** **A note is read, and written in where it is clicked.** A new one is 300 × 230 (`NotesLayout.Sizing`: 300 × 200 of text under the
-  head's 30); its card takes any size. At rest it stands clean, without a mark of its markdown ([S-21720]); a click on a task's ring ticks it, a
-  click anywhere else opens the text itself there ([S-21722]). A larger card shows more of the note, never larger type, and never a list of
+- **[S-23540]** **The note is one text, read and written in** (owner, 2026-12-25: "the notes widget changes its style based on editing or viewing. i dont
+  like that, i want it changing its style immeadiately, being a wysiwyg editor but with markdown. it should always show the annotating elements like
+  the # or * but it should show them in a less visible color. basically there should not be any layout shift when clicking into it to edit."). The
+  same control ([S-1366]) stands before, during and after: the note's markdown source, each line set as what it is while it is typed
+  ([S-23541]), its marks always there, tertiary ([S-1358]). A click puts the caret at the character clicked; no character moves for it, nor as the keys
+  leave, and the scroll stays where it was. The control has one colour in every state, its hint too: else it set the whole text in another one as it took
+  the keys, over every mark's (Themia light on a dark Windows). An empty note's hint stands on the line the
+  first letter will. Nothing in the view asks whether the text has the keys but the keyboard's lease. A note's first heading
+  that is its name stands too, as any line: it is the note's text. Tests `NoteEditorTests.S23540_`; `--check still-text` ([S-23547]).
+- **[S-23541]** **Its type** (`NoteType`, pure) is the family's: Body 14 on 20, a heading of the first level Title 20 on 28, of the second and third
+  BodyStrong, a bold span BodyStrong, code Consolas; the marks of a run on the run's own size. In a card with no room for a title bar the first
+  level is BodyStrong too: larger it stood a word a line. Every line 2 over and under. Tests `NoteTypeTests.S23541_`; render `--state marks`.
+- **[S-23543]** A wrapped line of a list or a quote stands under its words, not under its mark: indented as wide as the mark is drawn, at most 80; none
+  behind a tab. Tests `NoteTypeTests.S23543_`.
+- **[S-23544]** **Where the text stands**: in every card from 100 × 90, under the title bar from 160 wide, alone in a narrower one (`NoteForm.Text`). A smaller card
+  has no two lines of it and says what is in the note ([S-21721]); a click there opens nothing, since it could only put something else in its place.
+  Tests `NoteFormsTests.S23544_`.
+- **[S-23545]** The control takes colours, face and sizes as values, not the family's brushes: the card tells the view when the design was applied
+  (`IWidgetLookAware`), and the text is drawn again where one of them changed (theme, card colour, text levels, weights, tracking, font, text size).
+  Tests `NoteTypeTests.S23545_`; `--check still-text`.
+- **[S-23546]** **Links** (`NoteLinks`, pure): `[words](address)` and an address typed as it is (`https://`, `http://`, `www.`; a sentence's punctuation after it is not
+  its), its words underlined, its marks and address as every mark. Only http, https, www and mailto are links; anything else is the text it is. Ctrl+click
+  opens one, as in an editor; a click alone writes in it; the menu of a right-click on one has "Open link". Opened by the host's launcher, never by the
+  view. Tests `NoteMarkdownTests.S23546_`, `NoteMenusTests.S23546_`.
+- **[S-23547]** **`Themia.exe --check still-text <out.txt> [--long]`** measures every character's place in the card at rest, with the keys and the caret in the text,
+  after a letter typed and taken back (its line drawn alone set as the whole note was), and at rest again, from the top and scrolled: four notes at six sizes, light and dark, in a serif, at text size 1.5 and
+  without a title bar. Then a design changed under a standing note, and notes of 300, 1000 and 3000 lines typed in, with the time a letter takes (`--long`: these two alone).
+- **[S-21710]** A new note is 300 × 230 (`NotesLayout.Sizing`: 300 × 200 of text under the head's 30); its card takes any size. A larger card shows more of
+  the note, never larger type, and never a list of
   notes beside it (user decision; the head's picker switches notes, its search finds them, [S-20237]); nowhere a word count or "Saved"
-  ([S-1362]). On a Transparent card title and text start at its edge (`IWidgetInset` None; the text keeps its own insets).
-- **[S-21720]** **The note as it is read** (`NoteReading`, pure): one line for each source line with something on it, in order, with its
-  place in the note: an open task a ring of 16 (stroke 2, secondary) and its words, a done one the ring with a check, struck and secondary; a bullet a dot of
-  4; a numbered line its number; a heading of any level BodyStrong, 10 over it; a text 6 over it; a quote secondary; a rule a hairline; the lines
-  between fences as typed. A list's lines are 24 apart (Body's 20, 2 over and under), an indent level 24 in, never past half the
-  room. A mark the editor does not know ([S-1350], [S-1351]) stays text. Blank lines draw nothing. The name in the title bar is not said again: a
-  first heading that is the note's name is left out. The text runs at most 600 wide. Reading never writes: no byte of the note changes.
-  Tests `NoteReadingTests`.
+  ([S-1362]). On a Transparent card title and text start at its edge (`IWidgetInset` None; the text keeps its own insets). The text runs at most 600 wide.
+- **[S-21720]** **What a note says** (`NoteReading`, pure), for the small cards and "3 left": one line for each source line with something on it, in order,
+  without its marks; a mark the editor does not know ([S-1350], [S-1351]) is text; a first heading that is the note's name is left out there, the name
+  being said over it. It never writes. Tests `NoteReadingTests`.
 - **[S-21721]** **A small note** (`NoteForms`, `NoteSmallView`): under 60 wide "3 left" or its number alone; under 30 high, and under 60 high, one line: the name, the
   open tasks after it, "3 left" at its end (under 160 wide the name and the number); 60 to 89 high from 100 wide two lines, "3 left" beside
-  them where the first task still stands whole, else the number at the name's end, a long name cut before it; 60 to 99 wide "3 left", or the name and the number where both stand, over the open tasks; from 90 high
-  under 160 wide the name, "3 left" and the open tasks. The lines stand 8 from the edge, 4 under 70 wide. A task there stands whole on as many lines as it needs, the last on those left; on
+  them where the first task still stands whole, else the number at the name's end, a long name cut before it; 60 to 99 wide "3 left", or the name and the number where both stand, over the open tasks.
+  From 100 × 90 the text itself stands ([S-23544]). The lines stand 8 from the edge, 4 under 70 wide. A task there stands whole on as many lines as it needs, the last on those left; on
   one line a first task that stands whole is not cut for the start of a second, nor for the name's larger step. A
-  name of which not five letters stand gives its place to what is left. From 160 × 90 the title bar stands: with less than 100 under it
-  only the open tasks, 20 each, still ticked by their rings; else the whole note, scrolled. Where one of its first four open tasks would stand past
-  the room, those stand first and the rest of the note under them, so a larger card never says less of what is left
-  (`NoteReading.Ahead`); a tick moves no line until the card's size or the text changes. A note with no open task shows its first lines
+  name of which not five letters stand gives its place to what is left. A note with no open task shows its first lines
   there (a done task never, it would read as one to do) and no count; without room for the name its first letter. The hint of an empty note is whole or not
-  there: the name says enough. A click opens the text
-  to write in where the card holds a line of it (96 × 52). Tests `NoteFormsTests`.
-- **[S-21722]** **Read and written in one place.** The text to write in is the editor of [S-1366], its marks shown, in the reading view's inset,
-  on its type (Body, a heading BodyStrong: no larger title) and its pitch (20 a line, 2 over and under a paragraph). It opens with the caret at the
-  character clicked and its line where it stood: what the reading view leaves out over it (the name, blank lines) is scrolled away
-  (`NotesLayout.LeadFoot` gives a short text the room to scroll), a text that starts higher stands lower by the difference. It goes when the keys leave it
-  for anything but its own menus, and the note is read again with the caret's line where it was. A click on a ring is an edit as any:
-  that line's one letter, written at once, a step of the text's undo (`MarkdownEditor.Tick`). The lines are drawn again once the
-  text is on show: the control puts its own face on all of it as it is first laid out (`MarkdownEditor.Shown`). Tests `NoteReadingTests.S21722_`, `NoteEditorTests.S21722_`,
-  `NoteFormsTests.S21722_`; render `--state writing`.
+  there: the name says enough. Tests `NoteFormsTests`.
+- **[S-21722]** *(Retired 2026-12-25 by [S-23540]: no reading view the text to write in took the place of, no rings.)*
 - **[S-21723]** **What the bar says beside the name** (`NotePhrase`): "3 left", nothing while no task is open; from 400 wide also when the note was
   last written, "3 left · Edited yesterday"; "Not saved, trying again" in its place from 280 wide ([S-1362]). It is the head's phrase ([S-21603]): it stands
   only where the name, it and the buttons all stand whole; where the longer words do not, "3 left" alone may, asked of every wording an age can take, so that none comes or goes as the hours pass. Never while searching or without a note. The bar says how long ago in words
   (`LocaleFormat.Relative`, one unit; yesterday and the days before it by the calendar), the picker beside each note, at the line's end ([S-21724]), as
   every list says an age (`KitText.Compact`: "18m", "3h", "2d", then the day). Tests `NotePhraseTests`.
-- **[S-21725]** **The text control is made when the note is first written in** (`MarkdownEditor.Make`, from `NotesView.OpenText` alone), with nothing
+- **[S-21725]** **The text control is made once its view stands in its window** (`MarkdownEditor.Make`, from `NotesView.BuildEditor` alone), with nothing
   waiting to be laid out. A `RichEditBox` runs the window's waiting layout inside its own constructor: made with each view, it laid out the
-  card placed before it while the next was being built, and two notes placed together at 125 % failed (E_FAIL). Until then the
-  editor holds the text itself: loaded, read, ticked and undone the same. Tests `NoteEditorTests.S21725_`.
+  card placed before it while the next was being built, and two notes placed together at 125 % failed (E_FAIL). The view is loaded before its first
+  picture, so the text is there in it; a card that has no room for the text makes none. Until then the editor holds the text itself. The control puts its
+  own face on all of its text as it is first laid out, so the lines are drawn again then ([S-7067]). Tests `NoteEditorTests.S21725_`.
 - **[S-21724]** A menu line can say a few words at its end, where another has its key (`ItemMenuEntry.Detail`, shared).
 - **[S-128]** The note is handed to the note pool on a 400 ms debounce and flushed on blur, on
   switching note and on detach; the debounce is a write-rate limit, not a correctness path. A change
@@ -111,9 +123,9 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
 - **[S-1357]** Paste is plain text only, line endings normalised to `\n`. Native drag-and-drop is kept
   (RichEdit moves text correctly); whatever formatting a drop brings is overwritten when the touched
   lines are redrawn (original S-23, adapted).
-- **[S-1358]** Tasks: `- [ ] ` / `- [x] ` (`X` too); where the text is written in a done item is struck and dimmed (secondary); a click that
+- **[S-1358]** Tasks: `- [ ] ` / `- [x] ` (`X` too); a done item is struck and dimmed (secondary); a click that
   leaves the caret on the box toggles it, length-preserving. The box is a mark, tertiary like
-  the other marks (never the accent, [S-6706]); the ring is the reading view's ([S-21720]).
+  the other marks (never the accent, [S-6706]). Marks are never struck, slanted or underlined themselves.
 - **[S-1359]** The formats (the text's menus, [S-14772]): heading cycles H1 → H2 → H3 → body (level from the first
   touched line); bullet / numbered / task / quote apply to every touched line, replace any other block marker,
   and strip when every line already has them; the menus light the formats in force at the selection (a row's icon as
@@ -123,12 +135,15 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
   runs of single-character typing coalesce, Enter and pastes are steps of their own, no timers, 200
   steps. The control's own stack is off — it would also hold every formatting pass (original S-22).
 - **[S-1361]** Only the lines an edit touched, plus lines whose parse changed (a fence opened or
-  closed), are redrawn (`NoteText.LinesToRedraw`); replacements never split a surrogate pair.
+  closed), are redrawn (`NoteText.LinesToRedraw`); a whole note (shown, or drawn in another design), and an edit of more than 50 lines, is
+  set as one rich text (`NoteRtf`), the caret and the scroll kept, and read back: a text that came back as another is never taken for an edit. Its weights
+  are set after it, run by run; a note of over 300 heavy runs has the control's own bold (700), which a rich text brings. A line's end is set as the line.
+  Drawn run by run a note of 300 lines took 2.5 s, and one batch of it all brought the process down (0xC0000005 in the control). Replacements never split a surrogate pair.
 - **[S-1362]** No word or character count, and no "Saved" (user requirement). The note's last write
   failing (the pool's save events) is said once: "Not saved, trying again" in the warning's colour as the bar's phrase, from 280 wide where it stands
   whole beside the name (the search button gives it its room, [S-21723]), else the problem glyph in the head (`KitStatus`) with those words as its tooltip; a small card has the glyph in the count's place ([S-21721]).
-- **[S-1363]** The body is the text alone under the head ([S-20235]), in the card's inset (12, [S-6703]; 4 under a title bar). The text to write in
-  is Body, 14 on 20, headings BodyStrong; two weights (a bold span 600); the markdown marks tertiary, a done
+- **[S-1363]** The body is the text alone under the head ([S-20235]), in the card's inset (12, [S-6703]; 4 under a title bar). The text is set
+  by [S-23541]; the markdown marks tertiary, a done
   task, code and a quote secondary (code in the family's code face as well, [S-7067]), everything else primary, given to the RichEdit as the roles' opaque
   colours on the card ([S-6738]). A note it cannot show (deleted, unreadable, no notes on this PC) is a
   message under the head ([S-6714]; the warning for an unreadable one).
@@ -174,9 +189,9 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
   flushed first, so it is found too. The pool keeps every text it has read, so a note's file is read once at most, on the first
   letter; every further letter looks through texts in memory. Tests `NoteSearchTests.S20237_`; renders
   `--state search|searching|searchClosed`.
-- **[S-14773]** **Whole lines at the foot** (WR-5: no part row), read and written in: the view ends where the last line that fits does, so
-  no line is cut mid-height at rest (`NotesLayout.CutLine`, measured on the laid-out lines whenever the text or the box
-  changes); the lines past it are the scrolling's. (Tests `NotesLayoutTests.S14773_`.)
+- **[S-14773]** **Whole lines at the foot** (WR-5: no part row): the text ends where the last line that fits does, so
+  no line is cut mid-height (`NotesLayout.CutLine`, measured on the laid-out lines whenever the text or the box
+  changes while it stands at its top; scrolled, the foot is left alone, so nothing moves under the reader); the lines past it are the scrolling's. (Tests `NotesLayoutTests.S14773_`.)
 - **[S-14772]** **The selection's menu at the pointer**: letting go of the left button over text it selected (a drag, a
   double-click; not a click, which places the caret or ticks a box, [S-1358]; not in a note that cannot be typed in)
   opens the selection's bar where the pointer let go, down and to the right of it ([S-1748]): the one menu look
@@ -194,8 +209,8 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
   `ContextMenuTests`.)
 
 Needs a manual pass: the widget on a live desktop ([S-128]..[S-130], [S-1346], [S-1347], [S-1349],
-[S-1364]..[S-1366], [S-14772], [S-20235]..[S-20237], [S-21722]: a ring ticked and a word clicked on the card, back to reading
-on a click elsewhere and on Escape, not while the text's menu is open; typing saved and shown in a second widget of the same note, no fill or accent
+[S-1364]..[S-1366], [S-14772], [S-20235]..[S-20237], [S-23540], [S-23546]: a word clicked on the card and left again by a click elsewhere and by Escape, nothing moving; a box ticked by a click; a link
+Ctrl+clicked and opened from the right-click menu; typing saved and shown in a second widget of the same note, no fill or accent
 line on the focused text box, the head's picker, "…", rename box, question and search (typed in,
 a find opened, Escape), the selection's bar after a drag and a double-click and gone on typing,
 a click and Escape, a format from it landing on the selection, the right-click and Shift+F10 menus, Clear and Delete with

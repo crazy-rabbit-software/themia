@@ -7,6 +7,7 @@
     "notes.head.count",
     "notes.left",
     "notes.notSavedTrying",
+    "notes.openLink",
     "widgetsC.notes.settings.clear.nothing",
     "widgetsC.notes.moreOptions"
   ],
@@ -21,6 +22,7 @@
   "notes.namePlaceholder": "Note title",
   "notes.newName": "New note",
   "notes.newNote": "New note",
+  "notes.openLink": "Open link",
   "notes.placeholder": "Type your notes here...",
   "widget.notes.fmt.bold": "Bold",
   "widget.notes.fmt.bullet": "Bullet list",

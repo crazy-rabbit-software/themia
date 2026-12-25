@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Themia.App.Widgets;
 using Themia.Core.Notes;
 using Themia.Tests;
@@ -7,7 +6,7 @@ using Xunit;
 namespace Themia.Widget.Notes.Tests;
 
 /// <summary>The note's text without its control, and what the control needs of the view that shows it, read from the source: it runs in no test.</summary>
-public sealed partial class NoteEditorTests
+public sealed class NoteEditorTests
 {
     /// <summary>The body of a method that says <c>{</c> and <c>}</c> alone at a member's depth.</summary>
     private static string Body(string file, string signature)
@@ -18,51 +17,28 @@ public sealed partial class NoteEditorTests
         return text[from..text.IndexOf("\n    }\n", from, StringComparison.Ordinal)];
     }
 
-    [GeneratedRegex(@"Box\.UpdateLayout\(\);\s*Restyle\(\);")]
-    private static partial Regex LaidOutThenDrawn();
-
-    /// <summary>
-    /// [S-21722] The control puts its own face on the whole text the first time it is laid out, so code lost its face when a note was
-    /// opened to write in: the lines are drawn again once the text is on show and laid out, before the caret is placed in them.
-    /// </summary>
+    /// <summary>[S-21725] A note is loaded before its text is on show: with no control made.</summary>
     [Fact]
-    public void S21722_the_lines_are_drawn_again_once_the_text_is_on_show()
-    {
-        var open = Body("NotesView.Forms.cs", "private void OpenText(");
-        var (seen, drawn, caret) = (open.IndexOf("UpdateBody();", StringComparison.Ordinal), open.IndexOf("_editor.Shown();", StringComparison.Ordinal), open.IndexOf("_editor.PlaceCaret(", StringComparison.Ordinal));
-
-        Assert.True(seen >= 0 && seen < drawn && drawn < caret, open);
-        Assert.Matches(LaidOutThenDrawn(), Body("MarkdownEditor.cs", "public void Shown()"));
-    }
-
-    /// <summary>[S-21725] A note is loaded, read and ticked before anything is written in it: with no control made.</summary>
-    [Fact]
-    public void S21725_the_text_is_held_read_and_ticked_without_its_control()
+    public void S21725_the_text_is_held_without_its_control()
     {
         var edited = new List<string>();
-        var editor = new MarkdownEditor { FontSize = 15, IsReadOnly = false };
+        var editor = new MarkdownEditor { IsReadOnly = false };
         editor.TextEdited += edited.Add;
 
         editor.Reset("- [ ] Bread\r\nMilk");
         Assert.Equal("- [ ] Bread\nMilk", editor.Text);
-        Assert.False(editor.Tick(1));
-        Assert.True(editor.Tick(0));
-        Assert.Equal("- [x] Bread\nMilk", editor.Text);
-        Assert.Equal([editor.Text], edited);
-
-        editor.IsReadOnly = true;
-        Assert.False(editor.Tick(0));
         editor.Load("Tea");
+        editor.Narrow = true;
         editor.RefreshTexts();
         editor.Detach();
         Assert.Equal("Tea", editor.Text);
-        Assert.Single(edited);
+        Assert.Empty(edited);
         Assert.False(editor.Made);
     }
 
     /// <summary>
     /// [S-21725] The control's constructor runs the layout the window has waiting: made with a view, it laid out the cards placed before it in the
-    /// middle of building the next, and two notes at 125 % failed (E_FAIL). It is made in one place, reached only as the note is opened to write in.
+    /// middle of building the next, and two notes at 125 % failed (E_FAIL). It is made in one place, and only once the view is loaded.
     /// </summary>
     [Fact]
     public void S21725_no_control_is_made_while_a_view_is_built()
@@ -73,10 +49,20 @@ public sealed partial class NoteEditorTests
         Assert.Contains("new RichEditBox", Body("MarkdownEditor.cs", "public RichEditBox Make()"), StringComparison.Ordinal);
 
         Assert.Equal(["NotesView.cs"], code.Where(f => f.Value.Contains(".Make()", StringComparison.Ordinal)).Select(f => f.Key));
-        Assert.Matches(@"UpdateLayout\(\);\s*var box = _editor\.Make\(\);", Body("NotesView.cs", "private void BuildEditor()"));
+        Assert.Matches(@"!IsLoaded[^}]*return;\s*}\s*(//[^\n]*\s*)?UpdateLayout\(\);\s*var box = _editor\.Make\(\);", Body("NotesView.cs", "private void BuildEditor()"));
+    }
 
-        var calls = code.SelectMany(f => Regex.Matches(f.Value, @"(?<!void )BuildEditor\(\);").Select(_ => f.Key));
-        Assert.Equal(["NotesView.Forms.cs"], calls);
-        Assert.Contains("BuildEditor();", Body("NotesView.Forms.cs", "private void OpenText("), StringComparison.Ordinal);
+    /// <summary>
+    /// [S-23540] (owner, 2026-12-25: "the notes widget changes its style based on editing or viewing. i dont like that") One text for reading and
+    /// writing: nothing of the view asks whether the text has the keys but the keyboard's lease. That no character moves is <c>--check still-text</c>'s.
+    /// </summary>
+    [Fact]
+    public void S23540_the_keys_in_the_text_change_nothing_but_the_keyboards_lease()
+    {
+        var folder = Path.GetDirectoryName(RepoFiles.Source("NotesView.cs"))!;
+        var asks = Directory.GetFiles(folder, "*.cs").SelectMany(File.ReadAllLines).Where(l => l.Contains("_editorFocused", StringComparison.Ordinal)).Select(l => l.Trim());
+        Assert.Equal(
+            ["private bool _editorFocused;", "_editorFocused = true;", "_editorFocused = false;", "private void UpdateKeyboard() => _surface?.RequestTextInput(!_detached && (_editorFocused || _headFocused));"],
+            asks);
     }
 }

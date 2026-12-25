@@ -48,10 +48,14 @@ public enum NoteSpanStyle
 
     /// <summary>The <c>[ ]</c> / <c>[x]</c> of a task line: the run a click toggles.</summary>
     Box = 32,
+
+    /// <summary>[S-23546] The words of a link: Ctrl+click opens it.</summary>
+    Link = 64,
 }
 
 /// <summary>One styled run. <see cref="Text"/> is verbatim source; the style is presentation only.</summary>
-public readonly record struct NoteSpan(string Text, NoteSpanStyle Style)
+/// <param name="Target">[S-23546] What the link this run is part of opens, its marks included; null outside a link.</param>
+public readonly record struct NoteSpan(string Text, NoteSpanStyle Style, string? Target = null)
 {
     public bool Has(NoteSpanStyle flag) => (Style & flag) == flag;
 }
@@ -61,6 +65,9 @@ public readonly record struct NoteSpan(string Text, NoteSpanStyle Style)
 /// <param name="Checked">Task lines only.</param>
 public sealed record NoteLine(NoteLineKind Kind, int Indent, bool Checked, IReadOnlyList<NoteSpan> Spans)
 {
+    /// <summary>[S-23543] How long the mark a list's or a quote's line begins with is, its indent included; 0 for any other line.</summary>
+    public int Mark { get; init; }
+
     /// <summary>The line's source, rebuilt from its spans ([S-1352]: always the exact source).</summary>
     public string Source => string.Concat(Spans.Select(s => s.Text));
 
@@ -182,7 +189,7 @@ public static partial class NoteMarkdown
         {
             Push(spans, quote.Groups[1].Value + quote.Groups[2].Value, NoteSpanStyle.Marker);
             Inline(quote.Groups[3].Value, spans, NoteSpanStyle.None);
-            return new NoteLine(NoteLineKind.Quote, IndentOf(quote.Groups[1].Value), false, spans);
+            return new NoteLine(NoteLineKind.Quote, IndentOf(quote.Groups[1].Value), false, spans) { Mark = quote.Groups[3].Index };
         }
 
         if (TaskRegex().Match(line) is { Success: true } task)
@@ -195,21 +202,21 @@ public static partial class NoteMarkdown
 
             // A done item reads as done: struck through (and dimmed by the editor).
             Inline(task.Groups[5].Value, spans, isChecked ? NoteSpanStyle.Strike : NoteSpanStyle.None);
-            return new NoteLine(NoteLineKind.Task, IndentOf(task.Groups[1].Value), isChecked, spans);
+            return new NoteLine(NoteLineKind.Task, IndentOf(task.Groups[1].Value), isChecked, spans) { Mark = task.Groups[5].Index };
         }
 
         if (BulletRegex().Match(line) is { Success: true } bullet)
         {
             Push(spans, bullet.Groups[1].Value + bullet.Groups[2].Value, NoteSpanStyle.Marker);
             Inline(bullet.Groups[3].Value, spans, NoteSpanStyle.None);
-            return new NoteLine(NoteLineKind.Bullet, IndentOf(bullet.Groups[1].Value), false, spans);
+            return new NoteLine(NoteLineKind.Bullet, IndentOf(bullet.Groups[1].Value), false, spans) { Mark = bullet.Groups[3].Index };
         }
 
         if (OrderedRegex().Match(line) is { Success: true } ordered)
         {
             Push(spans, ordered.Groups[1].Value + ordered.Groups[2].Value, NoteSpanStyle.Marker);
             Inline(ordered.Groups[3].Value, spans, NoteSpanStyle.None);
-            return new NoteLine(NoteLineKind.Ordered, IndentOf(ordered.Groups[1].Value), false, spans);
+            return new NoteLine(NoteLineKind.Ordered, IndentOf(ordered.Groups[1].Value), false, spans) { Mark = ordered.Groups[3].Index };
         }
 
         Inline(line, spans, NoteSpanStyle.None);
@@ -217,20 +224,20 @@ public static partial class NoteMarkdown
     }
 
     /// <summary>Append a run, merging it into the previous one when the styles match.</summary>
-    private static void Push(List<NoteSpan> spans, string text, NoteSpanStyle style)
+    private static void Push(List<NoteSpan> spans, string text, NoteSpanStyle style, string? target = null)
     {
         if (text.Length == 0)
         {
             return;
         }
 
-        if (spans.Count > 0 && spans[^1].Style == style)
+        if (spans.Count > 0 && spans[^1].Style == style && spans[^1].Target == target)
         {
             spans[^1] = spans[^1] with { Text = spans[^1].Text + text };
             return;
         }
 
-        spans.Add(new NoteSpan(text, style));
+        spans.Add(new NoteSpan(text, style, target));
     }
 
     /// <summary>
@@ -249,14 +256,14 @@ public static partial class NoteMarkdown
     /// is on the same line with at least one character between them; otherwise it is literal text,
     /// so the concatenation invariant holds for any input.
     /// </summary>
-    private static void Inline(string src, List<NoteSpan> spans, NoteSpanStyle emphasis)
+    private static void Inline(string src, List<NoteSpan> spans, NoteSpanStyle emphasis, string? target = null)
     {
         var plainStart = 0;
         var i = 0;
 
         void Flush(int upTo)
         {
-            Push(spans, src[plainStart..upTo], emphasis);
+            Push(spans, src[plainStart..upTo], emphasis, target);
         }
 
         while (i < src.Length)
@@ -271,13 +278,34 @@ public static partial class NoteMarkdown
                 if (close > i + 1)
                 {
                     Flush(i);
-                    Push(spans, "`", emphasis | NoteSpanStyle.Marker);
-                    Push(spans, src[(i + 1)..close], emphasis | NoteSpanStyle.Code);
-                    Push(spans, "`", emphasis | NoteSpanStyle.Marker);
+                    Push(spans, "`", emphasis | NoteSpanStyle.Marker, target);
+                    Push(spans, src[(i + 1)..close], emphasis | NoteSpanStyle.Code, target);
+                    Push(spans, "`", emphasis | NoteSpanStyle.Marker, target);
                     i = close + 1;
                     plainStart = i;
                     continue;
                 }
+            }
+
+            // [S-23546] A link, before the emphasis: an underscore in an address is no mark. Never inside another.
+            if (target is null && c == '[' && NoteLinks.Labelled(src, i) is { } labelled)
+            {
+                Flush(i);
+                Push(spans, "[", emphasis | NoteSpanStyle.Marker, labelled.Target);
+                Inline(src[(i + 1)..labelled.LabelEnd], spans, emphasis | NoteSpanStyle.Link, labelled.Target);
+                Push(spans, src[labelled.LabelEnd..labelled.End], emphasis | NoteSpanStyle.Marker, labelled.Target);
+                i = labelled.End;
+                plainStart = i;
+                continue;
+            }
+
+            if (target is null && NoteLinks.Bare(src, i) is { } bare)
+            {
+                Flush(i);
+                Push(spans, src[i..bare.End], emphasis | NoteSpanStyle.Link, bare.Target);
+                i = bare.End;
+                plainStart = i;
+                continue;
             }
 
             if (two is "**" or "__" && (emphasis & NoteSpanStyle.Bold) == 0)
@@ -286,9 +314,9 @@ public static partial class NoteMarkdown
                 if (close > i + 2 && (two == "**" || UnderscoreOk(src, i, close + 1)))
                 {
                     Flush(i);
-                    Push(spans, two, emphasis | NoteSpanStyle.Marker);
-                    Inline(src[(i + 2)..close], spans, emphasis | NoteSpanStyle.Bold);
-                    Push(spans, two, emphasis | NoteSpanStyle.Marker);
+                    Push(spans, two, emphasis | NoteSpanStyle.Marker, target);
+                    Inline(src[(i + 2)..close], spans, emphasis | NoteSpanStyle.Bold, target);
+                    Push(spans, two, emphasis | NoteSpanStyle.Marker, target);
                     i = close + 2;
                     plainStart = i;
                     continue;
@@ -301,9 +329,9 @@ public static partial class NoteMarkdown
                 if (close > i + 2)
                 {
                     Flush(i);
-                    Push(spans, "~~", emphasis | NoteSpanStyle.Marker);
-                    Inline(src[(i + 2)..close], spans, emphasis | NoteSpanStyle.Strike);
-                    Push(spans, "~~", emphasis | NoteSpanStyle.Marker);
+                    Push(spans, "~~", emphasis | NoteSpanStyle.Marker, target);
+                    Inline(src[(i + 2)..close], spans, emphasis | NoteSpanStyle.Strike, target);
+                    Push(spans, "~~", emphasis | NoteSpanStyle.Marker, target);
                     i = close + 2;
                     plainStart = i;
                     continue;
@@ -318,9 +346,9 @@ public static partial class NoteMarkdown
                 if (close > i + 1 && src[i + 1] != c && src[close - 1] != c && (c == '*' || UnderscoreOk(src, i, close)))
                 {
                     Flush(i);
-                    Push(spans, c.ToString(), emphasis | NoteSpanStyle.Marker);
-                    Inline(src[(i + 1)..close], spans, emphasis | NoteSpanStyle.Italic);
-                    Push(spans, c.ToString(), emphasis | NoteSpanStyle.Marker);
+                    Push(spans, c.ToString(), emphasis | NoteSpanStyle.Marker, target);
+                    Inline(src[(i + 1)..close], spans, emphasis | NoteSpanStyle.Italic, target);
+                    Push(spans, c.ToString(), emphasis | NoteSpanStyle.Marker, target);
                     i = close + 1;
                     plainStart = i;
                     continue;

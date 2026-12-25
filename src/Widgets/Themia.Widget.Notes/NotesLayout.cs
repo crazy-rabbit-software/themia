@@ -44,12 +44,4 @@ public static class NotesLayout
 
         return whole > 0 ? Math.Max(0, room - whole) : 0;
     }
-
-    /// <summary>
-    /// [S-21722] The text to write in opens with the clicked line where it stood, so what the reading view leaves out over it (the name again,
-    /// blank lines) is scrolled away: <paramref name="lead"/> of it. A text of <paramref name="content"/> that is no longer than its room
-    /// cannot scroll, so the foot takes what is missing: this much of <paramref name="room"/>, all empty.
-    /// </summary>
-    public static double LeadFoot(double room, double content, double lead)
-        => lead > 0 && content > lead && double.IsFinite(room) ? Math.Max(0, room - (content - lead)) : 0;
 }

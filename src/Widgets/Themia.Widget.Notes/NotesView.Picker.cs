@@ -216,7 +216,7 @@ internal sealed partial class NotesView
 
         if (_state == NoteState.Ready)
         {
-            Write(0, null);
+            Write();
         }
     }
 

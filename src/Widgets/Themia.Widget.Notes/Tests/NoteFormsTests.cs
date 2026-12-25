@@ -33,10 +33,24 @@ public sealed class NoteFormsTests
     [InlineData(90, 400, NoteForm.Pile)]
     [InlineData(110, 60, NoteForm.Row)]
     [InlineData(300, 60, NoteForm.Row)]
-    [InlineData(110, 100, NoteForm.Tile)]
+    [InlineData(100, 90, NoteForm.Text)]
+    [InlineData(150, 400, NoteForm.Text)]
     [InlineData(160, 90, NoteForm.Page)]
     [InlineData(800, 800, NoteForm.Page)]
     public void S21721_the_form_is_the_cards_shape(double w, double h, NoteForm form) => Assert.Equal(form, NoteForms.Fit(new HeadConfig(), w, h));
+
+    [Fact]
+    public void S23544_a_card_with_room_for_lines_has_the_text_and_every_larger_one_too()
+    {
+        static bool Text(double w, double h) => NoteForms.Fit(new HeadConfig(), w, h) is NoteForm.Page or NoteForm.Text;
+        for (var w = 20.0; w <= 400; w += 10)
+        {
+            for (var h = 20.0; h <= 400; h += 10)
+            {
+                Assert.Equal(w >= 100 && h >= 90, Text(w, h));
+            }
+        }
+    }
 
     [Fact]
     public void S21721_a_small_card_says_the_name_what_is_left_and_the_open_tasks()
@@ -45,7 +59,6 @@ public sealed class NoteFormsTests
         Assert.Equal(["3 left"], Words(Lay(40, 20)));
         Assert.Equal(["Groceries", "3"], Words(Lay(80, 20)));
         Assert.Equal(["3 left", "Coffee beans"], Words(Lay(60, 60)));
-        Assert.Equal(["Groceries", "3 left", "Coffee beans", "Flowers for Mia"], Words(Lay(120, 90)));
         Assert.Equal(["Groceries", "3", "Coffee beans"], Words(Lay(80, 60)));
         Assert.Equal(["Groceries", "Coffee beans, Flowers for Mia, Bread", "3 left"], Words(Lay(300, 30)));
         Assert.Equal(["3 left", "Groceries", "Coffee beans, Flowers for Mia, Bread"], Words(Lay(300, 60)));
@@ -56,7 +69,7 @@ public sealed class NoteFormsTests
     {
         var said = Said("The key hangs in the shed.\nMarch");
         Assert.Equal(["G"], Words(Lay(20, 20, said)));
-        Assert.Equal(["Groceries", "The key hangs in the shed.", "March"], Words(Lay(110, 100, said)));
+        Assert.Equal(["Groceries", "The key hangs in the shed., March"], Words(Lay(300, 60, said)));
     }
 
     [Fact]
@@ -71,7 +84,7 @@ public sealed class NoteFormsTests
     [Fact]
     public void S21721_a_task_whole_in_a_narrow_card_is_whole_in_the_next_form()
     {
-        foreach (var (w, h) in new[] { (90.0, 90.0), (90, 100), (100, 100) })
+        foreach (var (w, h) in new[] { (90.0, 90.0), (90, 100) })
         {
             Assert.Equal(2, Lay(w, h).Texts.Single(t => t.Words == "Flowers for Mia").Rows);
         }
@@ -89,11 +102,11 @@ public sealed class NoteFormsTests
     [Fact]
     public void S21721_a_task_is_whole_on_as_many_lines_as_it_needs_while_the_card_reaches()
     {
-        var plan = Lay(110, 200, Said("- [ ] Mend the gate by the compost heap\n- [ ] Bread"));
+        var plan = Lay(90, 200, Said("- [ ] Mend the gate by the compost heap\n- [ ] Bread"));
         var mend = plan.Texts.Single(t => t.Words.StartsWith("Mend", StringComparison.Ordinal));
         Assert.Equal((3, 48), (mend.Rows, mend.Box.Height));
         Assert.Equal(mend.Box.Y + 52, plan.Texts[^1].Box.Y);
-        Assert.Equal(2, Lay(110, 90, Said("- [ ] Mend the gate by the compost heap")).Texts[^1].Rows);
+        Assert.Equal(2, Lay(90, 70, Said("- [ ] Mend the gate by the compost heap")).Texts[^1].Rows);
     }
 
     [Theory]
@@ -129,7 +142,7 @@ public sealed class NoteFormsTests
                 for (var h = 20.0; h <= 800; h += 10)
                 {
                     var small = Says(w, h);
-                    foreach (var (lw, lh) in new[] { (w + 10, h), (w, h + 10) }.Where(b => NoteForms.Fit(new HeadConfig(), b.Item1, b.Item2) != NoteForm.Page))
+                    foreach (var (lw, lh) in new[] { (w + 10, h), (w, h + 10) }.Where(b => NoteForms.Fit(new HeadConfig(), b.Item1, b.Item2) is not (NoteForm.Page or NoteForm.Text)))
                     {
                         Assert.True(small.IsSubsetOf(Says(lw, lh)), $"{name} {w}x{h} [{string.Join(", ", small)}] then {lw}x{lh} [{string.Join(", ", Says(lw, lh))}]");
                     }
@@ -217,14 +230,14 @@ public sealed class NoteFormsTests
     [Fact]
     public void S21721_a_done_task_is_never_told_as_one_to_do_and_an_empty_note_gives_its_hint()
     {
-        Assert.Equal(["Groceries"], Words(Lay(110, 100, Said("- [x] Oat milk"))));
-        Assert.Equal(["Groceries", Hint], Words(Lay(110, 100, Said(""))));
+        Assert.Equal(["Groceries"], Words(Lay(110, 60, Said("- [x] Oat milk"))));
+        Assert.Equal(["Groceries", Hint], Words(Lay(150, 80, Said(""))));
     }
 
     [Fact]
     public void S21721_the_warning_stands_in_the_counts_place()
     {
-        foreach (var (w, h) in new[] { (20.0, 20.0), (80, 20), (60, 60), (110, 60), (110, 100), (300, 30), (300, 60) })
+        foreach (var (w, h) in new[] { (20.0, 20.0), (80, 20), (60, 60), (110, 60), (300, 30), (300, 60) })
         {
             var plan = Lay(w, h, Said(unsaved: true));
             Assert.Equal((16, 16), (plan.Warning.Width, plan.Warning.Height));
@@ -246,7 +259,7 @@ public sealed class NoteFormsTests
                 {
                     var plan = Lay(w, h, said, bare);
                     var at = $"{plan.Form} {w}x{h}";
-                    if (plan.Form == NoteForm.Page)
+                    if (plan.Form is NoteForm.Page or NoteForm.Text)
                     {
                         Assert.Empty(plan.Texts);
                         continue;
@@ -281,7 +294,7 @@ public sealed class NoteFormsTests
             for (var h = 20.0; h <= 300; h += 10)
             {
                 var plan = Lay(w, h);
-                foreach (var larger in new[] { Lay(w + 10, h), Lay(w, h + 10) }.Where(p => p.Form == plan.Form && p.Form != NoteForm.Page))
+                foreach (var larger in new[] { Lay(w + 10, h), Lay(w, h + 10) }.Where(p => p.Form == plan.Form && p.Form is not (NoteForm.Page or NoteForm.Text)))
                 {
                     Assert.True(larger.Texts.Count >= plan.Texts.Count, $"{plan.Form} {w}x{h}");
                     // A narrow card's name and number are a line's, once both stand.
@@ -292,20 +305,12 @@ public sealed class NoteFormsTests
     }
 
     [Fact]
-    public void S21722_the_text_stands_in_one_inset_whether_read_or_written()
+    public void S21710_the_text_stands_in_the_cards_inset()
     {
         Assert.Equal((12, 4), NoteForms.PageInset(new HeadConfig(), bar: true, bare: false));
         Assert.Equal((0, 4), NoteForms.PageInset(new HeadConfig(), bar: true, bare: true));
         Assert.Equal((12, 10), NoteForms.PageInset(new HeadConfig { Place = HeadPlace.Hidden }, bar: false, bare: false));
     }
-
-    [Theory]
-    // A text of seven lines read from its second: the foot takes one line's pitch so the text can scroll by it.
-    [InlineData(196, 168, 24, 52)]
-    [InlineData(196, 168, 0, 0)]
-    [InlineData(100, 168, 24, 0)]
-    public void S21722_a_short_text_scrolls_by_what_was_left_out_over_it(double room, double content, double lead, double foot)
-        => Assert.Equal(foot, NotesLayout.LeadFoot(room, content, lead));
 
     [Fact]
     public void S21723_the_bars_words_stand_whole_or_not_at_all()

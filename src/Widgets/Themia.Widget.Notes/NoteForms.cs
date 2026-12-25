@@ -14,8 +14,11 @@ namespace Themia.Core.Notes;
 /// <summary>[S-21721] How a note stands in its card.</summary>
 public enum NoteForm
 {
-    /// <summary>The title bar with the note under it, or, where the user has hidden the bar, the note alone: read, ticked and written in.</summary>
+    /// <summary>The title bar with the note's text under it, or, where the user has hidden the bar, the text alone.</summary>
     Page,
+
+    /// <summary>[S-23544] The note's text alone, in a card too narrow for a title bar.</summary>
+    Text,
 
     /// <summary>What is left, alone: a number, or "3 left".</summary>
     Count,
@@ -28,17 +31,11 @@ public enum NoteForm
 
     /// <summary>What is left, with the name where both stand, over the open tasks, in a narrow card.</summary>
     Pile,
-
-    /// <summary>The name, what is left, and the open tasks a line each.</summary>
-    Tile,
-
-    /// <summary>The text to write in alone: a small card whose words were clicked.</summary>
-    Writing,
 }
 
 /// <summary>
 /// What a small card has to say: the note's name, how many tasks are left, and the open tasks, or its first lines where none is open (never a
-/// done task, which without its ring would read as one to do).
+/// done task, which would read as one to do).
 /// </summary>
 /// <param name="Unsaved">The note's last write failed: the warning stands in the count's place.</param>
 /// <param name="Quiet">The lines are the hint of a note with nothing in it.</param>
@@ -67,17 +64,14 @@ public sealed record NotePlan(NoteForm Form, IReadOnlyList<SmallText> Texts, Gra
 /// </summary>
 public static class NoteForms
 {
-    /// <summary>The smallest card with a title bar, and the room under it from which all of the note stands there, not its open tasks alone.</summary>
-    public const double BarWide = 160, BarHigh = 90, WholeFrom = 100;
+    /// <summary>The smallest card with a title bar.</summary>
+    public const double BarWide = 160, BarHigh = 90;
 
     /// <summary>The widest a line of the note runs.</summary>
     public const double Widest = 600;
 
     /// <summary>What stands under the title bar, over the first line's own half gap.</summary>
     public const double UnderBar = 4;
-
-    /// <summary>The smallest card a click opens the text of.</summary>
-    public static readonly SizeDip WriteLeast = new(OneSize.BarLeast, 52);
 
     /// <summary>The narrowest the title bar keeps its picker and "…" in however long the name is; in a narrower one they go before the name is cut.</summary>
     public const double ButtonsLeast = 200;
@@ -101,18 +95,15 @@ public static class NoteForms
             : width < CardForms.Narrow ? NoteForm.Pile
             : height < CardForms.Head ? NoteForm.Line
             : height < CardForms.Of(BarHigh) ? NoteForm.Row
-            : width < CardForms.Of(BarWide) ? NoteForm.Tile
+            : width < CardForms.Of(BarWide) ? NoteForm.Text
             : NoteForm.Page;
     }
-
-    /// <summary>Whether a page with <paramref name="room"/> under its bar shows the open tasks alone.</summary>
-    public static bool Low(double room) => room < CardForms.Of(WholeFrom);
 
     /// <summary>The page's first line from the top of its room, and what stands beside its lines: the inset, less under a title bar, none on a Transparent card.</summary>
     public static (double Side, double Top) PageInset(HeadConfig head, bool bar, bool bare)
     {
         ArgumentNullException.ThrowIfNull(head);
-        return (CardForms.Side(bare), bar && head.Place == HeadPlace.Top ? UnderBar : bare ? 0 : FamilySpace.Inset - NoteReading.Half);
+        return (CardForms.Side(bare), bar && head.Place == HeadPlace.Top ? UnderBar : bare ? 0 : FamilySpace.Inset - NoteType.Half);
     }
 
     /// <summary>Whether <paramref name="phrase"/> stands whole in a title bar <paramref name="width"/> wide beside the whole name and <paramref name="buttons"/> buttons.</summary>
@@ -138,9 +129,6 @@ public static class NoteForms
                 break;
             case NoteForm.Pile:
                 pen.Pile();
-                break;
-            case NoteForm.Tile:
-                pen.Tile();
                 break;
         }
 
@@ -372,33 +360,6 @@ public static class NoteForms
             }
 
             return lines;
-        }
-
-        public void Tile()
-        {
-            var side = CardForms.Side(bare);
-            var room = width - (2 * side);
-
-            // The name's line has air of its own over it: with it the ink stands about as far from the top as from the side.
-            var top = bare ? 0 : FamilySpace.S2;
-            Put(said.Name, new GraphBox(side, top, room, FamilyType.BodyStrong.LineHeight), FamilyType.BodyStrong, ColourRole.TextPrimary);
-            top += FamilyType.BodyStrong.LineHeight;
-            if (said.Unsaved || said.Left > 0)
-            {
-                var line = new GraphBox(side, top, room, Small.LineHeight);
-                if (said.Unsaved)
-                {
-                    Warning = line with { Width = FamilyShape.Icon, Height = FamilyShape.Icon };
-                }
-                else
-                {
-                    Put(said.LeftWords, line, Small, _quiet);
-                }
-
-                top += Small.LineHeight;
-            }
-
-            Stack(side, top, room, 0, Ink);
         }
 
         private void End(string left, GraphBox box, TypeStep step, ColourRole role)

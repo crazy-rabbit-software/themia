@@ -38,6 +38,9 @@ public sealed class NoteMarkdownTests
         "**bold** *italic* ~~strike~~ `code`",
         "***bold italic***",
         "**unclosed bold",
+        "[words](https://example.com/a_b_(c)) and https://example.com/x_y_z.",
+        "**[bold *link*](www.example.com)** [no](nothing) [](https://a.b) [open](https://a.b",
+        "👩‍👩‍👧 **🍞** `🍞` [🍞](https://example.com/🍞)",
         "*unclosed italic",
         "`unclosed code",
         "~~unclosed strike",
@@ -232,4 +235,47 @@ public sealed class NoteMarkdownTests
         Assert.True(a.Matches(b));
         Assert.False(a.Matches(c));
     }
+
+    private static (string Text, string Target)[] Links(string source)
+        => [.. NoteMarkdown.Parse(source)[0].Spans.Where(x => x.Has(NoteSpanStyle.Link)).Select(x => (x.Text, x.Target!))];
+
+    [Theory]
+    [InlineData("[here](https://example.com/a_b_c)", "here", "https://example.com/a_b_c")]
+    [InlineData("see [the wiki](https://en.wikipedia.org/wiki/Oat_(crop)).", "the wiki", "https://en.wikipedia.org/wiki/Oat_(crop)")]
+    [InlineData("[write](mailto:mia@example.com)", "write", "mailto:mia@example.com")]
+    [InlineData("go to https://example.com/a_b_c, then", "https://example.com/a_b_c", "https://example.com/a_b_c")]
+    [InlineData("(www.example.com)", "www.example.com", "https://www.example.com")]
+    [InlineData("**https://example.com**", "https://example.com", "https://example.com")]
+    [InlineData("[words](https://example.com", "https://example.com", "https://example.com")] // not closed yet: the address in it is one
+    [InlineData("[](https://example.com)", "https://example.com", "https://example.com")]
+    public void S23546_a_link_is_its_words_and_what_they_open(string source, string words, string target)
+        => Assert.Equal([(words, target)], Links(source));
+
+    [Theory]
+    [InlineData("[file](C:\\a.txt)")]
+    [InlineData("[file](file:///c:/a.txt)")]
+    [InlineData("[run](javascript:alert(1))")]
+    [InlineData("[note](other)")]
+    [InlineData("[words] (https)")]
+    [InlineData("http://")]
+    [InlineData("xhttps://example.com")]
+    [InlineData("`https://example.com`")]
+    public void S23546_what_is_not_opened_is_text(string source) => Assert.Empty(Links(source));
+
+    [Fact]
+    public void S23546_a_click_anywhere_on_a_link_finds_it_its_marks_included_and_beside_it_none()
+    {
+        const string Source = "a [**b** c](https://x.yz) d";
+        var line = NoteMarkdown.Parse(Source)[0];
+        for (var i = -1; i <= Source.Length; i++)
+        {
+            Assert.Equal(i is >= 2 and < 25 ? "https://x.yz" : null, NoteLinks.At(line, i));
+        }
+
+        Assert.Equal(["**", "**", "[", "](https://x.yz)"], line.Spans.Where(x => x.Has(NoteSpanStyle.Marker)).Select(x => x.Text).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void S23546_a_line_of_brackets_alone_is_read_at_once()
+        => Assert.Equal(20_000, NoteMarkdown.Parse(new string('[', 20_000))[0].Source.Length);
 }

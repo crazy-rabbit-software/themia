@@ -14,11 +14,12 @@ namespace Themia.App.Widgets;
 /// note's name being renamed; <c>selection</c>, "Coffee beans" selected and the selection's bar open where the pointer let go,
 /// and <c>context</c>, the text's menu opened there by a right-click ([S-14772]); <c>picker</c> and <c>more</c>, the head's
 /// two menus open over sample notes; <c>notsaved</c>, the head with the problem glyph ([S-1362]);
-/// <c>long</c>, <c>empty</c> and <c>gone</c>, a note of many lines, of none, and one deleted; <c>code</c>, a note with code in a sentence and lines of code, and <c>codeWriting</c>, the same opened to write in; <c>writing</c>, the sample as a click on its third task leaves it, <c>clicked</c>, the same with the word after the caret marked ([S-21722]). Nothing is saved, deleted or renamed: there is no pool behind them.
+/// <c>long</c>, <c>empty</c> and <c>gone</c>, a note of many lines, of none, and one deleted; <c>code</c>, a note with code in a sentence and lines of code; <c>marks</c>, one with every mark there is ([S-23541]); <c>writing</c>,
+/// the sample with the keys in it, to lay over <c>sample</c> ([S-23540]). Nothing is saved, deleted or renamed: there is no pool behind them.
 /// </summary>
 internal sealed partial class NotesView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "search", "searching", "searchClosed", "title", "selection", "context", "picker", "more", "notsaved", "long", "text", "empty", "gone", "code", "codeWriting", "writing", "clicked"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "search", "searching", "searchClosed", "title", "selection", "context", "picker", "more", "notsaved", "long", "text", "empty", "gone", "code", "marks", "writing"];
 
     private const string LongNote = "# Notes from the allotment meeting on Saturday morning\n"
         + "The water is turned on again in the second week of March, and everyone checks their own tap before then.\n"
@@ -34,6 +35,11 @@ internal sealed partial class NotesView : IWidgetPreviewState
         + "```\nplug     room      watts\nlamp     hall          9\nheater   kitchen    1500\n```\n\n"
         + "- [ ] Write down what `heater` costs a month";
 
+    private const string MarksNote = "# Heading one\n## Heading two\n### Heading three\n"
+        + "Some **bold**, *italic*, ~~struck~~ and `code`, and **bold with *italic* in it**.\n"
+        + "- [ ] A task that is long enough to go on to a second line, whatever the card\n- [x] A task that is **done**\n- A bullet\n  - One under it, also long enough to go on to a second line\n1. A number\n"
+        + "> A quote with a [link](https://example.com/a_page) in it\n\n---\nwww.example.com, an **unclosed mark and snake_case_words 🍞\n```\nlines   of code\n```";
+
     public async Task ShowPreviewStateAsync(string state)
     {
         await ShowSampleAsync().ConfigureAwait(true);
@@ -43,19 +49,12 @@ internal sealed partial class NotesView : IWidgetPreviewState
         }
 
         // [S-21720] A long note, one of text only, one with nothing in it, and one that was deleted.
-        if (state is "long" or "text" or "empty" or "gone" or "code" or "codeWriting")
+        if (state is "long" or "text" or "empty" or "gone" or "code" or "marks")
         {
             _state = state == "gone" ? NoteState.Deleted : NoteState.Unbound;
-            _pictureName = state == "gone" ? null : state switch { "long" => "Allotment", "text" => "Plumber", "code" or "codeWriting" => "Home lab", _ => "Ideas" };
-            _editor.Reset(state switch { "long" => LongNote, "text" => TextNote, "code" or "codeWriting" => CodeNote, _ => string.Empty });
+            _pictureName = state == "gone" ? null : state switch { "long" => "Allotment", "text" => "Plumber", "code" => "Home lab", "marks" => "Every mark", _ => "Ideas" };
+            _editor.Reset(state switch { "long" => LongNote, "text" => TextNote, "code" => CodeNote, "marks" => MarksNote, _ => string.Empty });
             Lay();
-            if (state == "codeWriting" && !Small)
-            {
-                KeepWriting();
-                OpenText(0, null);
-                await Task.Delay(300).ConfigureAwait(true);
-            }
-
             return;
         }
 
@@ -81,34 +80,23 @@ internal sealed partial class NotesView : IWidgetPreviewState
                 Rename();
                 break;
 
-            case "writing" or "clicked":
-                if (Small)
+            case "writing":
+                if (await TextMadeAsync().ConfigureAwait(true))
                 {
-                    break;
-                }
-
-                // On the "f" of the third task's "for", as the pointer would.
-                KeepWriting();
-                _reader.Pick(new Windows.Foundation.Point(TextInset.Side + FamilySpace.TextEdge - FamilySpace.Inset + _ruler.Wide("Flowers f", FamilyType.Body) - _ruler.Wide("f", FamilyType.Body) + 1, _area?.Height < 130 ? 34 : 64));
-                if (state == "clicked")
-                {
-                    await Task.Delay(300).ConfigureAwait(true);
-                    _editor.Box.SelectionHighlightColorWhenNotFocused = _editor.Box.SelectionHighlightColor;
-                    var word = _editor.Box.Document.Selection;
-                    word.SetRange(word.StartPosition, word.StartPosition + "for".Length);
+                    _editor.Box.Focus(FocusState.Programmatic);
+                    // On a line that stands in the smallest card too: a click never is on one that does not.
+                    var milk = SampleNote.IndexOf("milk", StringComparison.Ordinal);
+                    _editor.Box.Document.Selection.SetRange(milk, milk);
                 }
 
                 break;
 
             case "selection" or "context":
-                if (Small)
+                if (!await TextMadeAsync().ConfigureAwait(true))
                 {
                     break;
                 }
 
-                KeepWriting();
-                OpenText(0, null);
-                _editor.Box.UpdateLayout();
                 var at = SelectForPicture("Coffee beans");
                 if (state == "selection")
                 {
@@ -143,15 +131,15 @@ internal sealed partial class NotesView : IWidgetPreviewState
         await Task.Delay(900).ConfigureAwait(true);
     }
 
-    /// <summary>A render's cards take the keys from each other: this one's text stands all the same.</summary>
-    private void KeepWriting()
+    /// <summary>The text's control is there and laid out; false in a card that has no room for the text.</summary>
+    private async Task<bool> TextMadeAsync()
     {
-        if (!_editor.Made)
+        for (var i = 0; i < 40 && ShowsText && !(_editor.Made && _editor.Box.ActualHeight > 0); i++)
         {
-            BuildEditor();
+            await Task.Delay(25).ConfigureAwait(true);
         }
 
-        _editor.Box.LostFocus -= OnEditorLostFocus;
+        return ShowsText && _editor.Made;
     }
 
     /// <summary>Select <paramref name="words"/> of the sample as the pointer would and say where it let go (the selection's end).</summary>

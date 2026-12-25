@@ -10,7 +10,7 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class NotesView : IWidgetSample
 {
-    private const string SampleNote = "# Groceries\n- [x] Oat milk\n- [ ] Coffee beans\n- [ ] Flowers for Mia\n- [ ] Bread\n\nThe bakery closes at six today.";
+    private const string SampleNote = "# Saturday\n- [x] Oat milk\n- [ ] Coffee beans\n- [ ] Flowers for Mia\n- [ ] Bread\n\nThe bakery closes at **six** today.";
 
     private const string SampleName = "Groceries";
 

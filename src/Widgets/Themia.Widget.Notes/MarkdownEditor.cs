@@ -24,10 +24,10 @@ using Themia.Widget.Notes;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-1366] The note editor: markdown edited in place over a <see cref="RichEditBox"/>, with the
+/// [S-1366] [S-23540] The note's text, read and written in: markdown in place over a <see cref="RichEditBox"/>, with the
 /// markdown source as the one truth. Syntax markers stay on screen, dimmed; their effect (weight,
 /// slant, strike, size, a monospace face) is applied to the text around them as character
-/// formatting. Nothing is ever read back from the control's formatting — the text is read, parsed
+/// formatting, the same whether the text has the keys or not. Nothing is ever read back from the control's formatting — the text is read, parsed
 /// (<see cref="NoteMarkdown"/>) and drawn again, so what is saved is exactly what was typed.
 /// <para>
 /// Every key the original intercepted goes through the pure rules in <see cref="NoteEditing"/>
@@ -45,7 +45,7 @@ namespace Themia.App.Widgets;
 /// </para>
 /// <para>
 /// A composition, not a subclass: the view places <see cref="Box"/>, and this class owns its behaviour. The control is made when the note is
-/// first written in (<see cref="Make"/>): until then the text stands here alone, read, ticked and loaded without it.
+/// first on show (<see cref="Make"/>): until then the text stands here alone, loaded without it.
 /// </para>
 /// </summary>
 internal sealed class MarkdownEditor
@@ -74,8 +74,9 @@ internal sealed class MarkdownEditor
     /// </summary>
     private bool _finalMark;
 
-    private string? _baseFont;
-    private double _fontSize = FamilyType.Body.FontSize;
+    /// <summary>[S-23545] What the text is drawn with now; null before the control is made.</summary>
+    private Look? _look;
+    private FontFamily? _designFont;
     private bool _composing;
     private bool _readOnly;
     private bool _detached;
@@ -93,7 +94,7 @@ internal sealed class MarkdownEditor
     /// <summary>
     /// Make the text control. Its constructor runs whatever layout the window has waiting, inside itself: made with a card's view, it laid out the
     /// cards placed before it in the middle of building the next one, which failed at some scales (E_FAIL). So the caller has nothing
-    /// waiting (<c>UpdateLayout</c>), and no view makes it before its note is written in.
+    /// waiting (<c>UpdateLayout</c>), and no view makes it before it stands in its window ([S-21725]).
     /// </summary>
     public RichEditBox Make()
     {
@@ -124,12 +125,11 @@ internal sealed class MarkdownEditor
 
         _box = box;
         BuildMenu(box);
-        box.FontSize = _fontSize;
         box.IsReadOnly = _readOnly;
         ScrollViewer.SetHorizontalScrollBarVisibility(box, ScrollBarVisibility.Disabled);
         WithWritable(() => Replace(_text));
         box.Document.Selection.SetRange(0, 0);
-        Restyle();
+        Follow(_designFont);
 
         box.TextChanged += OnTextChanged;
         box.SelectionChanged += OnSelectionChanged;
@@ -137,7 +137,7 @@ internal sealed class MarkdownEditor
         box.PreviewKeyDown += OnPreviewKeyDown;
         box.TextCompositionStarted += OnCompositionStarted;
         box.TextCompositionEnded += OnCompositionEnded;
-        box.ActualThemeChanged += OnThemeChanged;
+        box.Loaded += OnLoaded;
         box.LostFocus += OnLostFocus;
         box.AddHandler(UIElement.PointerPressedEvent, _pressed, handledEventsToo: true);
         box.AddHandler(UIElement.PointerReleasedEvent, _released, handledEventsToo: true);
@@ -146,21 +146,46 @@ internal sealed class MarkdownEditor
 
     private RichEditBox? _box;
 
-    /// <summary>Whether the note was written in: the text control is there.</summary>
+    /// <summary>Whether the text was on show: its control is there.</summary>
     public bool Made => _box is not null;
 
     /// <summary>The text control, once it is made (<see cref="Make"/>). The view places it and gives it its chrome.</summary>
-    public RichEditBox Box => _box ?? throw new InvalidOperationException("the text control is made when the note is written in");
+    public RichEditBox Box => _box ?? throw new InvalidOperationException("the text control is made when the note is on show");
 
     /// <summary>
     /// The text is on show: lay it out and draw every line once more. The control puts its own face on the whole text the first time
-    /// it is laid out, so code drawn while it was hidden lost its face ([S-7067]).
+    /// it is laid out, so code drawn before that lost its face ([S-7067]).
     /// </summary>
-    public void Shown()
+    private void OnLoaded(object sender, RoutedEventArgs args)
     {
         Box.UpdateLayout();
         Restyle();
+        Box.UpdateLayout();
+        PlaceHint();
     }
+
+    /// <summary>[S-23540] An empty note's hint stands on the line the first letter will: the control has it higher, on lines of its own.</summary>
+    public void PlaceHint()
+    {
+        if (_text.Length > 0 || (_hint ??= Find<TextBlock>(Box)) is not { ActualHeight: > 0 } hint)
+        {
+            return;
+        }
+
+        var line = FamilyType.Body.LineHeight;
+        if (hint.LineHeight != line)
+        {
+            (hint.LineHeight, hint.LineStackingStrategy) = (line, LineStackingStrategy.BlockLineHeight);
+            Box.UpdateLayout();
+        }
+
+        Box.Document.GetRange(0, 0).GetPoint(HorizontalCharacterAlignment.Left, VerticalCharacterAlignment.Baseline, PointOptions.ClientCoordinates, out var text);
+        var moved = hint.RenderTransform as TranslateTransform;
+        var stands = hint.TransformToVisual(Box).TransformPoint(default).Y + hint.BaselineOffset - (moved?.Y ?? 0);
+        hint.RenderTransform = new TranslateTransform { Y = Box.Padding.Top + text.Y - stands };
+    }
+
+    private TextBlock? _hint;
 
     /// <summary>The note as it stands, with <c>\n</c> line endings.</summary>
     public string Text => _text;
@@ -198,26 +223,6 @@ internal sealed class MarkdownEditor
 
     /// <summary>Raised after every edit the user made (typing, a command, undo, paste) — never for <see cref="Load"/>.</summary>
     public event Action<string>? TextEdited;
-
-    /// <summary>The text's size in DIPs, a heading's too ([S-21722]: it is told by its weight).</summary>
-    public double FontSize
-    {
-        get => _fontSize;
-        set
-        {
-            if (Math.Abs(value - _fontSize) < 0.01)
-            {
-                return;
-            }
-
-            _fontSize = value;
-            if (_box is not null)
-            {
-                _box.FontSize = value;
-                Restyle();
-            }
-        }
-    }
 
     /// <summary>A note that is gone, or no note at all: shown, not editable.</summary>
     public bool IsReadOnly
@@ -274,67 +279,21 @@ internal sealed class MarkdownEditor
         WithWritable(() => Replace(clean));
         Select(0, 0);
         Commit(record: false, raise: false);
-    }
-
-    /// <summary>
-    /// [S-21722] Tick the task on the source line <paramref name="line"/>, or untick it, as an edit of the user's: one step of undo, one
-    /// <see cref="TextEdited"/>. False where that line is no task (any more).
-    /// </summary>
-    public bool Tick(int line)
-    {
-        if (_readOnly || _detached || line < 0 || line >= _lines.Count || NoteEditing.ToggleTaskLine(_text, line) is not { } toggled)
-        {
-            return false;
-        }
-
-        var (start, end) = Selection();
-        Apply(new NoteEdit(toggled, start, end));
-        return true;
-    }
-
-    /// <summary>Put the caret at <paramref name="offset"/> of the note.</summary>
-    public void PlaceCaret(int offset)
-    {
-        var at = Math.Clamp(offset, 0, _text.Length);
-        Box.Document.Selection.SetRange(at, at);
-    }
-
-    /// <summary>The caret's place in the note, and the source line it is on.</summary>
-    public (int Offset, int Line) Caret
-    {
-        get
-        {
-            var (_, end) = Selection();
-            return (end, NoteEditing.LineIndexAt(_text, end));
-        }
-    }
-
-    /// <summary>
-    /// The baseline of the first text line of the source line <paramref name="line"/> as laid out now, in DIPs from the top of the text's room and
-    /// from the text's own top however far it is scrolled; null before it was laid out.
-    /// </summary>
-    public double? BaselineOf(int line)
-    {
-        if (line < 0 || line >= _lineStarts.Length || Scroller is not { } scroll)
-        {
-            return null;
-        }
-
-        Box.Document.GetRange(_lineStarts[line], _lineStarts[line]).GetPoint(HorizontalCharacterAlignment.Left, VerticalCharacterAlignment.Baseline, PointOptions.ClientCoordinates, out var point);
-        return point.Y + scroll.VerticalOffset;
+        _ = _box is null ? null : Scroller?.ChangeView(null, 0, null, disableAnimation: true);
     }
 
     /// <summary>The text's own scroller, which its template makes; null before that.</summary>
-    public ScrollViewer? Scroller => _scroller ??= Find(Box);
+    public ScrollViewer? Scroller => _scroller ??= Find<ScrollViewer>(Box);
 
     private ScrollViewer? _scroller;
 
-    private static ScrollViewer? Find(DependencyObject at)
+    private static T? Find<T>(DependencyObject at)
+        where T : DependencyObject
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(at); i++)
         {
             var child = VisualTreeHelper.GetChild(at, i);
-            if ((child as ScrollViewer ?? Find(child)) is { } found)
+            if ((child as T ?? Find<T>(child)) is { } found)
             {
                 return found;
             }
@@ -342,17 +301,6 @@ internal sealed class MarkdownEditor
 
         return null;
     }
-
-    /// <summary>
-    /// [S-21722] The keys left the text for one of its own menus: it is still being written in. <see cref="MenuLeft"/> says when that is over
-    /// without the keys coming back.
-    /// </summary>
-    public bool InMenu => _menuOpen || (Box.XamlRoot is { } root && FocusManager.GetFocusedElement(root) is DependencyObject focused && InPopup(root, focused));
-
-    /// <summary>The text's menu closed.</summary>
-    public event Action? MenuLeft;
-
-    private bool _menuOpen;
 
     /// <summary>[S-1359] Run a format on the selection, focusing the note first so the caret lands where the command left it.</summary>
     public void Run(NoteCommand command)
@@ -401,7 +349,7 @@ internal sealed class MarkdownEditor
         box.PreviewKeyDown -= OnPreviewKeyDown;
         box.TextCompositionStarted -= OnCompositionStarted;
         box.TextCompositionEnded -= OnCompositionEnded;
-        box.ActualThemeChanged -= OnThemeChanged;
+        box.Loaded -= OnLoaded;
         box.LostFocus -= OnLostFocus;
         box.RemoveHandler(UIElement.PointerPressedEvent, _pressed);
         box.RemoveHandler(UIElement.PointerReleasedEvent, _released);
@@ -512,7 +460,16 @@ internal sealed class MarkdownEditor
         _lines = NoteMarkdown.Parse(now);
         _lineStarts = LineStarts(now);
 
-        Draw(NoteText.LinesToRedraw(before, beforeLines, now, _lines));
+        // [S-1361] Most of a long note (another one shown, a page pasted, a fence opened at its top) is quicker drawn whole than line by line.
+        var redraw = NoteText.LinesToRedraw(before, beforeLines, now, _lines);
+        if (redraw.Count > WholeFrom)
+        {
+            DrawWhole();
+        }
+        else
+        {
+            Draw(redraw);
+        }
 
         if (record)
         {
@@ -527,6 +484,9 @@ internal sealed class MarkdownEditor
             TextEdited?.Invoke(now);
         }
     }
+
+    /// <summary>The lines from which the text is drawn whole.</summary>
+    private const int WholeFrom = 50;
 
     private static int[] LineStarts(string text)
     {
@@ -554,18 +514,178 @@ internal sealed class MarkdownEditor
         Tertiary,
     }
 
-    private readonly record struct FormatKey(float Points, int Weight, bool Italic, bool Strike, bool Mono, Ink Ink);
+    private readonly record struct FormatKey(NoteLetters Letters, bool Italic, bool Strike, bool Link, Ink Ink);
 
-    /// <summary>Forget every cached format and draw every line: the size or the theme changed.</summary>
+    /// <summary>
+    /// [S-23545] What the text is drawn with, as values: the control takes no brush and no text step, so what the design has is asked again when it
+    /// may have changed (<see cref="Follow"/>).
+    /// </summary>
+    private sealed record Look(string Face, double Scale, bool Narrow, TypeLook Type, Color Primary, Color Secondary, Color Tertiary)
+    {
+        public Color Of(Ink ink) => ink switch { Ink.Secondary => Secondary, Ink.Tertiary => Tertiary, _ => Primary };
+    }
+
+    /// <summary>[S-23545] Draw the text as the design has it now, on <paramref name="font"/> (null: Windows' own); nothing where that is as it was.</summary>
+    public void Follow(FontFamily? font)
+    {
+        _designFont = font;
+        if (_box is not { } box || _detached)
+        {
+            return;
+        }
+
+        // [S-6738] The control draws a text colour without its alpha: the roles as the opaque colours they show on the card.
+        var look = new Look(NoteType.Face(font?.Source), FamilyType.TextScale, _narrow, FamilyLook.Type,
+            HexBrush.OnCard(ColourRole.TextPrimary), HexBrush.OnCard(ColourRole.TextSecondary), HexBrush.OnCard(ColourRole.TextTertiary));
+        box.FontSize = FamilyType.Body.FontSize;
+        if (look != _look)
+        {
+            _look = look;
+            box.FontFamily = new FontFamily(look.Face);
+            Restyle();
+        }
+    }
+
+    /// <summary>[S-23541] The card has no room for larger headings.</summary>
+    public bool Narrow
+    {
+        get => _narrow;
+        set
+        {
+            if (value != _narrow)
+            {
+                _narrow = value;
+                Follow(_designFont);
+            }
+        }
+    }
+
+    private bool _narrow;
+
+    /// <summary>Forget every cached format and draw the whole text: what it stands on (its size, its colours, its face) changed.</summary>
     private void Restyle()
     {
         _formats.Clear();
-        Draw(Enumerable.Range(0, _lines.Count));
+        _hang.Clear();
+        DrawWhole();
     }
 
-    private void Draw(IEnumerable<int> lines)
+    /// <summary>
+    /// [S-1361] Draw every line at once, as one rich text (<see cref="NoteRtf"/>); the caret and the scroll stay. The control is asked for its text
+    /// after: what it made of the rich text must never be taken for an edit.
+    /// </summary>
+    private void DrawWhole()
     {
-        if (_box?.Document is not { } document)
+        if (_box is not { } box || _look is not { } look || _lines.Count == 0)
+        {
+            return;
+        }
+
+        var coarse = _lines.Sum(line => line.Spans.Count(span => NoteType.Of(line, span, look.Narrow) is NoteLetters.Strong or NoteLetters.Title)) > HeavyMost;
+        if (coarse != _coarse)
+        {
+            _coarse = coarse;
+            _formats.Clear();
+        }
+
+        var (start, end) = Selection();
+        var scrolled = Scroller?.VerticalOffset ?? 0;
+        var paragraphs = _lines.ConvertAll(line => new NoteParagraph(
+            Twips(NoteType.Step(NoteType.Of(line, look.Narrow)).LineHeight),
+            Twips(NoteType.Half),
+            Twips(Hang(line)),
+            [.. line.Spans.Select(span => (span.Text, LookOf(KeyFor(line, span))))],
+            LookOf(EndOf(line))));
+        var rtf = NoteRtf.Of([look.Face, FamilyType.CodeFont], [.. Enum.GetValues<Ink>().Select(ink => look.Of(ink)).Select(c => (c.R, c.G, c.B))], paragraphs);
+
+        _drawing = true;
+        try
+        {
+            WithWritable(() =>
+            {
+                box.Document.SetText(TextSetOptions.FormatRtf, rtf);
+                if (!string.Equals(ReadControl(), _text, StringComparison.Ordinal))
+                {
+                    Log.Error(Scope, "the control read the note's rich text as another text; it stands plain");
+                    box.Document.SetText(TextSetOptions.None, _text.Replace('\n', '\r'));
+                }
+            });
+            Draw(() =>
+            {
+                for (var i = 0; i < _lines.Count && !_coarse; i++)
+                {
+                    Weigh(_lines[i], _lineStarts[i]);
+                }
+
+                // The last line's end is the control's own: the rich text sets none.
+                DrawLine(_lines.Count - 1);
+            });
+            Select(start, end);
+        }
+        finally
+        {
+            _drawing = false;
+        }
+
+        _ = Scroller?.ChangeView(null, scrolled, null, disableAnimation: true);
+    }
+
+    /// <summary>The weights of a line that stands as the rich text set it: every run that is not regular, those beside each other at once.</summary>
+    private void Weigh(NoteLine line, int at)
+    {
+        var from = at;
+        var weight = Regular;
+        void Set(int next)
+        {
+            if (weight != Regular && at > from)
+            {
+                Box.Document.GetRange(from, at).CharacterFormat.Weight = weight;
+            }
+
+            (from, weight) = (at, next);
+        }
+
+        foreach (var span in line.Spans)
+        {
+            if (WeightOf(KeyFor(line, span)) is var own && own != weight)
+            {
+                Set(own);
+            }
+
+            at += span.Text.Length;
+        }
+
+        Set(WeightOf(EndOf(line)));
+        at++;
+        Set(Regular);
+    }
+
+    private const int Regular = 400;
+    private const int Bold = 700;
+
+    /// <summary>
+    /// [S-1361] The note has more heavy runs than are weighed one by one in good time (thousands of lines took seconds): they are in the control's
+    /// own bold, which a rich text brings. Decided as the whole note is drawn, so a line drawn after stands as the ones beside it.
+    /// </summary>
+    private bool _coarse;
+    private const int HeavyMost = 300;
+
+    /// <summary>The whole text is being set again: the caret's way through it is no step of the user's.</summary>
+    private bool _drawing;
+
+    private static int Twips(double dips) => (int)Math.Round(dips * Points * 20);
+
+        private void Draw(IEnumerable<int> lines) => Draw(() =>
+    {
+        foreach (var index in lines)
+        {
+            DrawLine(index);
+        }
+    });
+
+    private void Draw(Action draw)
+    {
+        if (_box?.Document is not { } document || _look is null)
         {
             return;
         }
@@ -574,10 +694,7 @@ internal sealed class MarkdownEditor
 
         try
         {
-            foreach (var index in lines)
-            {
-                DrawLine(index);
-            }
+            draw();
         }
         catch (Exception ex)
         {
@@ -591,7 +708,7 @@ internal sealed class MarkdownEditor
     }
 
     /// <summary>
-    /// [S-1352] Every span gets a whole format — the spans cover the line exactly, so this also
+    /// [S-1352] Every span gets a whole format: the spans cover the line exactly, so this also
     /// resets whatever a drop or an inherited format left on it.
     /// </summary>
     private void DrawLine(int index)
@@ -603,39 +720,108 @@ internal sealed class MarkdownEditor
 
         var line = _lines[index];
         var at = _lineStarts[index];
-
-        // [S-6700] [S-21722] Every line is Body's exactly, with the half gap over and under it a line of a list has where it is read
-        // (RichEdit's lengths are in points).
-        var paragraph = Box.Document.GetRange(at, at + line.Spans.Sum(s => s.Text.Length)).ParagraphFormat;
-        paragraph.SetLineSpacing(LineSpacingRule.Exactly, (float)(FamilyType.Body.LineHeight * Points));
-        paragraph.SpaceBefore = paragraph.SpaceAfter = (float)(NoteReading.Half * Points);
-
+        Pitch(Box.Document.GetRange(at, at + line.Spans.Sum(s => s.Text.Length)), NoteType.Of(line, _look!.Narrow), Hang(line));
         foreach (var span in line.Spans)
         {
-            var range = Box.Document.GetRange(at, at + span.Text.Length);
-            var key = KeyFor(line, span);
-            range.CharacterFormat = Format(key);
-
-            // The face is set on the range itself as well: a whole-format assignment carries the
-            // weight, slant and colour, but the control keeps the run's face.
-            range.CharacterFormat.Name = key.Mono ? FamilyType.CodeFont : _baseFont ?? "Segoe UI";
+            Put(Box.Document.GetRange(at, at + span.Text.Length), KeyFor(line, span));
             at += span.Text.Length;
         }
+
+        // The line's end too: an empty line's caret, and the first letter typed there, are set as it is.
+        Put(Box.Document.GetRange(at, at + 1), EndOf(line));
+    }
+
+    /// <summary>How a line's end is set: as its plain words.</summary>
+    private FormatKey EndOf(NoteLine line) => new(NoteType.Of(line, _look!.Narrow), false, false, false, Ink.Primary);
+
+    private void Put(ITextRange range, FormatKey key)
+    {
+        range.CharacterFormat = Format(key);
+
+        // The face is set on the range itself as well: a whole-format assignment carries the
+        // weight, slant and colour, but the control keeps the run's face.
+        range.CharacterFormat.Name = Face(key.Letters);
+    }
+
+    /// <summary>[S-6700] The lines of a paragraph: its step's exactly, half a list's gap over and under it, a wrapped line under its words, not its mark.</summary>
+    private static void Pitch(ITextRange range, NoteLetters letters, double hang)
+    {
+        var paragraph = range.ParagraphFormat;
+        paragraph.SetLineSpacing(LineSpacingRule.Exactly, (float)(NoteType.Step(letters).LineHeight * Points));
+        paragraph.SpaceBefore = paragraph.SpaceAfter = (float)(NoteType.Half * Points);
+        paragraph.SetIndents((float)(-hang * Points), (float)(hang * Points), 0);
+    }
+
+    /// <summary>[S-23543] How far a list's or a quote's wrapped lines stand in: as wide as its mark is drawn, no more than a narrow card has room for.</summary>
+    private double Hang(NoteLine line)
+    {
+        // A tab stands where the control's own stops are: behind one, the lines begin at the edge.
+        var mark = line.Mark == 0 ? string.Empty : line.Source[..line.Mark];
+        if (mark.Length == 0 || mark.Contains('\t', StringComparison.Ordinal))
+        {
+            return 0;
+        }
+
+        if (!_hang.TryGetValue(mark, out var wide))
+        {
+            // Whole DIPs: the same whether the line is drawn alone or with the note.
+            wide = _hang[mark] = Math.Round(Math.Min(Wide(mark + End) - Wide(End), NoteType.HangMost * FamilyType.TextScale));
+        }
+
+        return wide;
+    }
+
+    /// <summary>A text's width does not count the spaces it ends in: measured before this one, they are.</summary>
+    private const string End = "|";
+
+    private readonly Dictionary<string, double> _hang = new(StringComparer.Ordinal);
+
+    private double Wide(string words)
+    {
+        var probe = Family.Text(NoteType.Step(NoteType.Plain), text: words);
+        probe.FontFamily = new FontFamily(Face(NoteType.Plain));
+        probe.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        return probe.DesiredSize.Width;
     }
 
     private FormatKey KeyFor(NoteLine line, NoteSpan span)
     {
-        // [S-6700] Two weights: a heading and a bold span are 600, everything else 400.
-        var heading = line.Kind is NoteLineKind.Heading1 or NoteLineKind.Heading2 or NoteLineKind.Heading3;
-        var weight = span.Has(NoteSpanStyle.Bold) || heading ? FontWeights.SemiBold.Weight : FontWeights.Normal.Weight;
-        var mono = span.Has(NoteSpanStyle.Code) || line.Kind is NoteLineKind.Code or NoteLineKind.Fence;
+        var letters = NoteType.Of(line, span, _look!.Narrow);
 
         // [S-1358] The marks (and a task's box) are tertiary, never the accent; a done task, code and a quote are secondary.
         var ink = span.Has(NoteSpanStyle.Box) || span.Has(NoteSpanStyle.Marker) ? Ink.Tertiary
-            : mono || line.Kind == NoteLineKind.Quote || (line.Kind == NoteLineKind.Task && line.Checked) ? Ink.Secondary
+            : letters == NoteLetters.Code || line.Kind == NoteLineKind.Quote || (line.Kind == NoteLineKind.Task && line.Checked) ? Ink.Secondary
             : Ink.Primary;
 
-        return new FormatKey((float)(_fontSize * Points), weight, span.Has(NoteSpanStyle.Italic), span.Has(NoteSpanStyle.Strike), mono, ink);
+        // A mark is never struck, slanted or underlined: it is no word of the note.
+        var mark = span.Has(NoteSpanStyle.Marker);
+        return new FormatKey(letters, !mark && span.Has(NoteSpanStyle.Italic), !mark && span.Has(NoteSpanStyle.Strike), !mark && span.Has(NoteSpanStyle.Link), ink);
+    }
+
+    private string Face(NoteLetters letters) => letters == NoteLetters.Code ? FamilyType.CodeFont : _look!.Face;
+
+    /// <summary>[S-2135] The design's weight for a run's step, as every text of the family has it.</summary>
+    private int WeightOf(FormatKey key)
+    {
+        var step = NoteType.Step(key.Letters);
+        var weight = _look!.Type.WeightOf(FamilyType.BaseOf(step), step.SemiBold);
+        return !_coarse ? weight : weight > (Regular + Bold) / 2 ? Bold : Regular;
+    }
+
+    /// <summary>[S-2136] A run's look, with the design's tracking for its step.</summary>
+    private NoteRunLook LookOf(FormatKey key)
+    {
+        var step = NoteType.Step(key.Letters);
+        var size = FamilyType.BaseOf(step);
+        return new NoteRunLook(
+            key.Letters == NoteLetters.Code ? 1 : 0,
+            (int)Math.Round(step.FontSize * Points * 2),
+            _coarse && WeightOf(key) == Bold,
+            Twips(step.FontSize * _look!.Type.TrackingOf(size) / 1000),
+            key.Italic,
+            key.Strike,
+            key.Link,
+            (int)key.Ink);
     }
 
     private ITextCharacterFormat Format(FormatKey key)
@@ -645,34 +831,20 @@ internal sealed class MarkdownEditor
             return cached;
         }
 
+        var look = LookOf(key);
         var format = Box.Document.GetDefaultCharacterFormat().GetClone();
-        _baseFont ??= string.IsNullOrWhiteSpace(format.Name) ? "Segoe UI" : format.Name;
-
-        format.Name = key.Mono ? FamilyType.CodeFont : _baseFont;
-        format.Size = key.Points;
-        format.Weight = key.Weight;
+        format.Name = Face(key.Letters);
+        format.Size = look.HalfPoints / 2f;
+        format.Weight = WeightOf(key);
+        format.Spacing = look.Tracking / 20f;
         format.Italic = key.Italic ? FormatEffect.On : FormatEffect.Off;
         format.Strikethrough = key.Strike ? FormatEffect.On : FormatEffect.Off;
-        format.Underline = UnderlineType.None;
-        format.ForegroundColor = Color(key.Ink);
+        format.Underline = key.Link ? UnderlineType.Single : UnderlineType.None;
+        format.ForegroundColor = _look!.Of(key.Ink);
 
         _formats[key] = format;
         return format;
     }
-
-    /// <summary>
-    /// [S-6738] The text roles, as the opaque colours they show on the card: the control draws a text
-    /// colour without its alpha, so the secondary and tertiary roles — white at 77 % and 53 % in the dark
-    /// theme — would otherwise all come out as the primary.
-    /// </summary>
-    private static Color Color(Ink ink) => HexBrush.OnCard(ink switch
-    {
-        Ink.Secondary => ColourRole.TextSecondary,
-        Ink.Tertiary => ColourRole.TextTertiary,
-        _ => ColourRole.TextPrimary,
-    });
-
-    private void OnThemeChanged(FrameworkElement sender, object args) => Restyle();
 
     // -----------------------------------------------------------------------------------------
     // Input
@@ -703,7 +875,7 @@ internal sealed class MarkdownEditor
 
     private void OnSelectionChanged(object sender, RoutedEventArgs args)
     {
-        if (_composing || _detached)
+        if (_composing || _detached || _drawing)
         {
             return;
         }
@@ -860,7 +1032,51 @@ internal sealed class MarkdownEditor
         or VirtualKey.LeftWindows or VirtualKey.RightWindows;
 
     /// <summary>[S-14772] A press in the text (to place the caret, to select again, a right-click) closes the selection's bar.</summary>
-    private void OnPointerPressed(object sender, PointerRoutedEventArgs args) => CloseBar();
+    private void OnPointerPressed(object sender, PointerRoutedEventArgs args)
+    {
+        CloseBar();
+        _pressedLink = LinkAt(OffsetAt(args.GetCurrentPoint(Box).Position));
+    }
+
+    /// <summary>[S-23546] The link the last press was on, for a Ctrl+click and the menu a right-click opens; null elsewhere.</summary>
+    private string? _pressedLink;
+
+    /// <summary>[S-23546] A link was Ctrl+clicked, or its menu's line chosen: open it.</summary>
+    public event Action<string>? LinkOpened;
+
+    /// <summary>The place in the note of the character under <paramref name="at"/>, a point of <see cref="Box"/>; -1 beside the text.</summary>
+    private int OffsetAt(Windows.Foundation.Point at)
+    {
+        var room = new Windows.Foundation.Point(at.X - Box.Padding.Left, at.Y - Box.Padding.Top);
+        var range = Box.Document.GetRangeFromPoint(room, PointOptions.ClientCoordinates);
+        foreach (var start in new[] { range.StartPosition, range.StartPosition - 1 })
+        {
+            if (start < 0 || start >= _text.Length)
+            {
+                continue;
+            }
+
+            // The nearest place between two characters: the one after it, or the one before it.
+            Box.Document.GetRange(start, start + 1).GetRect(PointOptions.ClientCoordinates, out var rect, out _);
+            if (room.X >= rect.Left && room.X <= rect.Right && room.Y >= rect.Top - NoteType.Half && room.Y <= rect.Bottom + NoteType.Half)
+            {
+                return start;
+            }
+        }
+
+        return -1;
+    }
+
+    private string? LinkAt(int offset)
+    {
+        if (offset < 0 || offset > _text.Length)
+        {
+            return null;
+        }
+
+        var line = NoteEditing.LineIndexAt(_text, offset);
+        return line < _lines.Count ? NoteLinks.At(_lines[line], offset - _lineStarts[line]) : null;
+    }
 
     /// <summary>
     /// [S-1358] A click on a task's <c>[ ]</c> ticks it; length-preserving, so the caret stays put. [S-14772] Letting go over
@@ -868,13 +1084,28 @@ internal sealed class MarkdownEditor
     /// </summary>
     private void OnPointerReleased(object sender, PointerRoutedEventArgs args)
     {
-        if (_readOnly || _detached)
+        if (_detached)
         {
             return;
         }
 
         var point = args.GetCurrentPoint(Box);
         var left = point.Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonReleased;
+
+        // [S-23546] Ctrl+click, let go on the link it was pressed on: a click alone writes in it, as in any editor. The control selected the
+        // sentence for it: the caret stands where it was clicked instead.
+        if (left && _pressedLink is { } link && Down(VirtualKey.Control) && OffsetAt(point.Position) is >= 0 and var on && LinkAt(on) == link)
+        {
+            Select(on, on);
+            LinkOpened?.Invoke(link);
+            return;
+        }
+
+        if (_readOnly)
+        {
+            return;
+        }
+
         var (start, end) = Selection();
 
         if (NoteMenus.OpensOnRelease(left, start, end, _readOnly))
@@ -947,8 +1178,6 @@ internal sealed class MarkdownEditor
             {
                 _bar = null;
             }
-
-            MenuLeft?.Invoke();
         });
         _bar = shown;
     }
@@ -964,7 +1193,7 @@ internal sealed class MarkdownEditor
     private List<ItemMenuEntry> Entries(NoteMenuOpening opening)
     {
         var (start, end) = Selection();
-        var lines = NoteMenus.Text(opening, start != end, _readOnly, _history.CanUndo, _history.CanRedo, NoteEditing.ActiveMarks(_text, start, end));
+        var lines = NoteMenus.Text(opening, start != end, _readOnly, _menuLink is not null, _history.CanUndo, _history.CanRedo, NoteEditing.ActiveMarks(_text, start, end));
         return [.. lines.Select(Entry)];
     }
 
@@ -982,6 +1211,7 @@ internal sealed class MarkdownEditor
             NoteMenuItem.Paste => new(Glyphs.Paste, NotesStr.Common_Paste.Text(), () => _ = PasteAsync(), Disabled: line.Disabled, Quick: line.Quick, Shortcut: KeyChord.Ctrl(ChordKey.V)),
             NoteMenuItem.Undo => new(Glyphs.Undo, NotesStr.WidgetsC_Notes_Editor_Undo.Text(), () => Step(redo: false), Disabled: line.Disabled, Shortcut: KeyChord.Ctrl(ChordKey.Z)),
             NoteMenuItem.Redo => new(Glyphs.Reset, NotesStr.WidgetsC_Notes_Editor_Redo.Text(), () => Step(redo: true), Disabled: line.Disabled, Shortcut: KeyChord.Ctrl(ChordKey.Y)),
+            NoteMenuItem.OpenLink => new(Glyphs.OpenExternal, NotesStr.Notes_OpenLink.Text(), OpenMenuLink),
             NoteMenuItem.SelectAll => new(null, Str.Folder_SelectAll.Text(), () => Box.Document.Selection.SetRange(0, _text.Length), Shortcut: KeyChord.Ctrl(ChordKey.A)),
             _ => Format(line),
         };
@@ -1010,6 +1240,16 @@ internal sealed class MarkdownEditor
         return new ItemMenuEntry(glyph, name, () => Run(command), Disabled: line.Disabled, Checked: line.On, Quick: line.Quick, Shortcut: keys);
     }
 
+    private string? _menuLink;
+
+    private void OpenMenuLink()
+    {
+        if (_menuLink is { } link)
+        {
+            LinkOpened?.Invoke(link);
+        }
+    }
+
     /// <summary>[S-1110] Re-read the texts this editor set once (the placeholder) after the language changed; the menus are built on every open.</summary>
     public void RefreshTexts()
     {
@@ -1027,18 +1267,14 @@ internal sealed class MarkdownEditor
     {
         // One with an icon row, whatever the note holds: Cut, Copy and Paste always stand in it (NoteMenus.Text).
         var menu = (CommandBarFlyout)ItemMenu.Build(Entries(NoteMenuOpening.Context))!;
-        menu.Closed += (_, _) =>
-        {
-            _menuOpen = false;
-            MenuLeft?.Invoke();
-        };
         menu.Opening += (_, _) =>
         {
-            _menuOpen = true;
             CloseBar();
             ItemMenu.Fill(menu, Entries(NoteMenuOpening.Context));
         };
 
+        // [S-23546] A right-click on a link has a line that opens it; the keyboard's menu asks the caret.
+        box.ContextRequested += (_, args) => _menuLink = args.TryGetPosition(box, out var at) ? LinkAt(OffsetAt(at)) : LinkAt(Selection().Start);
         box.ContextFlyout = menu;
     }
 }

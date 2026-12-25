@@ -64,6 +64,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - A rolled-up fence takes a desktop icon dropped on its title bar.
 - Row dividers, on the Appearance page, show in every widget that lists rows: contacts, drives, mail, files and the rest, in a list of any density and in a table.
 - Icons on the desktop can be renamed with a slow second click on the name, and Tab goes on to the next one.
+- Links in a note: Ctrl and a click opens one, or a right-click.
 
 ### Changed
 
@@ -83,6 +84,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Importing settings asks with what changes alone, without the notes under it.
 - The contact widget has a title bar with the name, job and company, and two large buttons with the number and the address that call or write. It shows no initials any more, and says the same at every size.
 - The menu of a person lists all their numbers and addresses.
+- A note looks the same while you read it and while you write in it: the text takes its style as you type, the signs for it stay in a fainter colour, and nothing moves when you click into it.
 - Widgets always stay where they are outside edit mode; only desktop icons can be moved, selected and deleted there. The Lock widgets setting is gone.
 - The empty part of a gauge or progress bar is plain; its sections get their colour only when the value reaches them.
 - The clock's seconds are switched on the Layout tab itself, no longer inside Details.

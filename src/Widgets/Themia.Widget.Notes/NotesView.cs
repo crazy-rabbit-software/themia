@@ -33,15 +33,15 @@ namespace Themia.App.Widgets;
 /// rather than quietly showing another ([S-1347]).
 /// </para>
 /// <para>
-/// The note stands to be read (<see cref="NoteReadView"/>, or <see cref="NoteSmallView"/> in a small card) until its words are clicked; then
-/// <see cref="MarkdownEditor"/> has its place until the keys leave it ([S-21722]; its formats are the text's own menus, [S-14772]). This view
-/// binds both to the pool, saves on a debounce, on a tick and on blur and detach, and draws the head ([S-20235]: the note's name,
+/// The note is one text (<see cref="MarkdownEditor"/>), read and written in where it stands ([S-23540]; its formats are the text's own menus,
+/// [S-14772]); a card with no room for its lines says what is in it (<see cref="NoteSmallView"/>). This view
+/// binds both to the pool, saves on a debounce and on blur and detach, and draws the head ([S-20235]: the note's name,
 /// what is left of its tasks, its picker and "…", the search icon, the problem glyph while a write failed) over the text alone.
 /// A note it cannot show is a message under the head. It shows the one note at every size; another is picked or searched for in
 /// the head, never from a list beside the text.
 /// </para>
 /// </summary>
-internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetTopEdge, IWidgetInset, IWidgetGroundAware, IWidgetContextActions, IWidgetKeys
+internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetTopEdge, IWidgetInset, IWidgetGroundAware, IWidgetLookAware, IWidgetContextActions, IWidgetKeys
 {
     /// <summary>[S-21710] The text keeps its own insets, none on a Transparent card (<see cref="NoteForms.PageInset"/>): the card moves nothing.</summary>
     public ContentInset Inset => ContentInset.None;
@@ -55,6 +55,13 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         _frame.Apart = _bare;
         PadText();
         Lay();
+    }
+
+    /// <summary>[S-23545] The text is drawn with values, not with brushes: the design's now.</summary>
+    public void ApplyLook(FontFamily? font)
+    {
+        _editor.Follow(font);
+        FitLinesSoon();
     }
 
     /// <summary>[S-20164] The card menu's lines: the head's own.</summary>
@@ -137,11 +144,8 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         FillHead();
 
         _editor.TextEdited += OnTextEdited;
-
-        _editor.MenuLeft += OnMenuLeft;
-        _reader.Ticked += OnTicked;
-        _reader.Picked += OnPicked;
-        _small.Tapped += OnSmallTapped;
+        _editor.LinkOpened += OnLinkOpened;
+        Loaded += OnLoaded;
 
         // The dispatcher timer is the debounce. Where there is no dispatcher queue (a design-time or
         // test host) the note is still handed over on blur and on detach; only save-as-you-type is lost.
@@ -175,7 +179,6 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         };
 
         _frame.Least(static () => OneSize.FormsDecide);
-        _frame.Add(_reader);
         _frame.Add(_found);
         _frame.Add(_message);
         Children.Add(_frame);
@@ -201,6 +204,11 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     /// </summary>
     private void BuildEditor()
     {
+        if (_editor.Made || _detached || !IsLoaded || !ShowsText)
+        {
+            return;
+        }
+
         // Nothing may wait to be laid out as the control is made (MarkdownEditor.Make).
         UpdateLayout();
         var box = _editor.Make();
@@ -214,6 +222,14 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         box.Resources["TextControlBackgroundFocused"] = clear;
         box.Resources["TextControlBackgroundDisabled"] = clear;
         box.Resources["TextControlBackgroundReadOnly"] = clear;
+
+        // [S-23540] One colour in every state: the control sets the whole text in another one as it takes the keys, over every mark's, where a state's
+        // is not the one before (Themia light on a dark Windows). The hint too, which Windows' own dims on focus.
+        foreach (var state in new[] { string.Empty, "PointerOver", "Focused", "Disabled", "ReadOnly" })
+        {
+            box.Resources["TextControlForeground" + state] = Family.Brush(ColourRole.TextPrimary);
+            box.Resources["TextControlPlaceholderForeground" + state] = Family.Brush(ColourRole.TextTertiary);
+        }
 
         // No frame at rest, under the pointer or on focus: the border is no thickness in every state
         // (the focused state's own thickness, which draws the accent line past the box's, included),
@@ -238,9 +254,38 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         // [S-14773] Whole lines at the foot: measured once the text or the box is laid out again.
         box.TextChanged += (_, _) => FitLinesSoon();
         box.SizeChanged += (_, _) => FitLinesSoon();
+        box.Loaded += OnTextLoaded;
         box.GotFocus += OnEditorGotFocus;
         box.LostFocus += OnEditorLostFocus;
+        PadText();
         _frame.Add(box);
+        UpdateBody();
+    }
+
+    /// <summary>
+    /// [S-21725] The view stands in its window and nothing is being built: the note's text is made, before it is first drawn. One that comes on
+    /// show later (a card made larger) is made after the pass that asked for it.
+    /// </summary>
+    private void OnLoaded(object sender, RoutedEventArgs args) => BuildEditor();
+
+    private void OnTextLoaded(object sender, RoutedEventArgs args)
+    {
+        if (_editor.Scroller is { } scroll)
+        {
+            scroll.ViewChanged -= OnTextScrolled;
+            scroll.ViewChanged += OnTextScrolled;
+        }
+
+        FitLinesSoon();
+    }
+
+    /// <summary>Back at its top, the text's foot is measured again: scrolled, it was left alone.</summary>
+    private void OnTextScrolled(object? sender, ScrollViewerViewChangedEventArgs args)
+    {
+        if (!args.IsIntermediate && sender is ScrollViewer { VerticalOffset: 0 })
+        {
+            FitLinesSoon();
+        }
     }
 
     /// <inheritdoc />
@@ -277,9 +322,6 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     {
         _config = config as NotesConfig ?? new NotesConfig();
         StandHead();
-
-        // [S-6700] The note is Body at the text size every widget follows: no size of its own.
-        _editor.FontSize = FamilyType.Body.FontSize;
 
         Resolve();
     }
@@ -386,9 +428,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
         if (newDocument)
         {
-            StopWriting();
             _editor.Reset(text ?? string.Empty);
-            _reader.ToTop();
         }
         else if (!_dirty && text is not null)
         {
@@ -403,8 +443,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     private bool Editable => _state is NoteState.Ready or NoteState.Unbound;
 
     /// <summary>
-    /// The body under the head: what the search found while it has words in it ([S-20237]), else the note, to read or, while it is written in, its
-    /// text ([S-21722]); or [S-1347] [S-6714] what the widget says when it cannot show one: the note's glyph for a note that is gone or a PC with
+    /// The body under the head: what the search found while it has words in it ([S-20237]), else the note's text; or [S-1347] [S-6714] what the widget says when it cannot show one: the note's glyph for a note that is gone or a PC with
     /// no notes, the warning for a note whose file could not be read. A small card has the note's words alone ([S-21721]).
     /// </summary>
     private void UpdateBody()
@@ -419,13 +458,17 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
         var note = !Finding && sentence is null;
         var small = note && Small;
+        ShowsText = note && !small;
         _found.Visibility = Seen(Finding);
         _small.Visibility = Seen(small);
         _frame.Visibility = Seen(!small);
-        _reader.Visibility = Seen(note && !small && !_writing);
         if (_editor.Made)
         {
-            _editor.Box.Visibility = Seen(note && !small && _writing);
+            _editor.Box.Visibility = Seen(ShowsText);
+        }
+        else if (ShowsText && IsLoaded)
+        {
+            DispatcherQueue.TryEnqueue(BuildEditor);
         }
 
         if (note || Finding)
@@ -447,11 +490,14 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         {
             ShowFound();
         }
-        else if (note && !_writing)
+        else if (small)
         {
-            Read();
+            Say();
         }
     }
+
+    /// <summary>The note's text is what the body shows.</summary>
+    private bool ShowsText { get; set; }
 
     private static Visibility Seen(bool seen) => seen ? Visibility.Visible : Visibility.Collapsed;
 
@@ -491,6 +537,19 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         _saveTimer?.Start(); // restarts the countdown, so a run of keystrokes is one write
     }
 
+    /// <summary>[S-23546] An address as the browser's, a mail one as the mail app's.</summary>
+    private void OnLinkOpened(string link)
+    {
+        if (link.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase))
+        {
+            _host.Launcher.OpenMailLink(link);
+        }
+        else
+        {
+            _host.Launcher.Open(link);
+        }
+    }
+
     /// <summary>[S-14773] A fit of the foot is asked: one, after the layout the change asks for.</summary>
     private bool _fitPosted;
 
@@ -506,29 +565,26 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
     /// <summary>
     /// [S-14773] No line cut mid-height at the foot: the line the inset's foot would cut is not drawn, the foot's padding
-    /// taking the room down to where the last whole line ends (<see cref="NotesLayout.CutLine"/>); scrolled, the lines
-    /// under the room are the text's, as any field's.
+    /// taking the room down to where the last whole line ends (<see cref="NotesLayout.CutLine"/>). Scrolled, the
+    /// foot stays as it is: nothing under the reader's eyes may move, and the lines there are the scrolling's.
     /// </summary>
     private void FitLines()
     {
         _fitPosted = false;
         var box = _editor.Box;
-        if (_detached || !(box.ActualHeight > 0))
+        if (_detached || !(box.ActualHeight > 0) || _editor.Scroller is not { VerticalOffset: 0 })
         {
             return;
         }
 
-        StandLine();
-        var room = box.ActualHeight - TextTop - TextFoot;
+        _editor.PlaceHint();
+        var room = box.ActualHeight - TextInset.Top;
         var bottoms = _editor.LineBottoms(room);
-        var foot = TextFoot + (bottoms.Count > 0 && bottoms[^1] > room + 0.5 ? NotesLayout.CutLine(room, bottoms)
-            : NotesLayout.LeadFoot(room, bottoms.Count > 0 ? bottoms[^1] : 0, _lead));
+        var foot = NotesLayout.CutLine(room, bottoms);
         if (Math.Abs(box.Padding.Bottom - foot) > 0.01)
         {
             box.Padding = box.Padding with { Bottom = foot };
         }
-
-        ScrollToLead();
     }
 
     /// <summary>
@@ -546,10 +602,6 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         _editorFocused = false;
         Flush();
         UpdateKeyboard();
-        if (!_editor.InMenu)
-        {
-            StopWriting();
-        }
     }
 
     /// <summary>Typing asks for the keyboard: the editor, and the head's boxes.</summary>
@@ -683,7 +735,8 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
             _editor.Box.LostFocus -= OnEditorLostFocus;
         }
 
-        _editor.MenuLeft -= OnMenuLeft;
+        _editor.LinkOpened -= OnLinkOpened;
+        Loaded -= OnLoaded;
         _clock?.Dispose();
         _clock = null;
         _editor.Detach();

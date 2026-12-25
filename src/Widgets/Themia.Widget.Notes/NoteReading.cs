@@ -29,7 +29,7 @@ public readonly record struct ReadRun(string Text, NoteSpanStyle Style, int At);
 
 /// <summary>One line of a note to read: the source line it is, its indent, its mark (a number) and its words without their marks.</summary>
 /// <param name="Line">The source line's index.</param>
-/// <param name="At">Where its words start in the note: where a click past them puts the caret.</param>
+/// <param name="At">Where its words start in the note.</param>
 /// <param name="End">Where the source line ends in the note.</param>
 public sealed record ReadLine(ReadKind Kind, int Line, int At, int End, int Indent, string Mark, IReadOnlyList<ReadRun> Runs)
 {
@@ -38,13 +38,10 @@ public sealed record ReadLine(ReadKind Kind, int Line, int At, int End, int Inde
 
     /// <summary>A line of a list: its words stand after a ring, a dot or a number.</summary>
     public bool Marked => Kind is ReadKind.Bullet or ReadKind.Ordered or ReadKind.Open or ReadKind.Done;
-
-    /// <summary>A task, done or not: a click on its ring ticks it.</summary>
-    public bool Ticks => Kind is ReadKind.Open or ReadKind.Done;
 }
 
 /// <summary>
-/// [S-21720] A note as it is read: the lines of its markdown (<see cref="NoteMarkdown"/>) without their marks. Every line with something on it is
+/// [S-21720] What a note says, for its small cards and its count: the lines of its markdown (<see cref="NoteMarkdown"/>) without their marks. Every line with something on it is
 /// there once and in its order, told by its place in the note; a mark the editor does not know is text; the note itself is never written. Pure.
 /// </summary>
 public static class NoteReading
@@ -75,39 +72,6 @@ public static class NoteReading
 
     /// <summary>The tasks still open, by their words: what "3 left" counts and the small cards show.</summary>
     public static IReadOnlyList<ReadLine> Open(IReadOnlyList<ReadLine> lines) => [.. lines.Where(l => l.Kind == ReadKind.Open && l.Words.Length > 0)];
-
-    /// <summary>
-    /// The open tasks that stand first in a card whose room ends before them: the first few, as many as the largest card shows that has the open tasks
-    /// alone. So a larger one, with the rest of the note after them, never says less of what is left.
-    /// </summary>
-    public static IReadOnlyList<ReadLine> Ahead(IReadOnlyList<ReadLine> lines) => [.. Open(lines).Take(AheadMost)];
-
-    private const int AheadMost = 4;
-
-    /// <summary>Whether <paramref name="after"/> is <paramref name="before"/> but for tasks ticked or unticked: the lines then stay where they are.</summary>
-    public static bool OnlyTicked(IReadOnlyList<ReadLine> before, IReadOnlyList<ReadLine> after)
-    {
-        ArgumentNullException.ThrowIfNull(before);
-        ArgumentNullException.ThrowIfNull(after);
-        return before.Count == after.Count && before.Zip(after).All(p => p.First.Line == p.Second.Line
-            && (p.First.Kind == p.Second.Kind || (p.First.Ticks && p.Second.Ticks)) && p.First.Words == p.Second.Words);
-    }
-
-    /// <summary>What stands over a line's words and under them, in a list its neighbours' halves of the pitch.</summary>
-    /// <param name="before">The line drawn before it; null: it is the first.</param>
-    public static (double Over, double Under) Gaps(ReadLine line, ReadLine? before)
-    {
-        ArgumentNullException.ThrowIfNull(line);
-        return (before is null || line.Marked ? Half
-            : line.Kind == ReadKind.Heading ? HeadingOver
-            : line.Kind == ReadKind.Code && before.Kind == ReadKind.Code ? 0
-            : TextOver, line.Kind == ReadKind.Code ? 0 : Half);
-    }
-
-    /// <summary>Half of what stands between two lines of a list, whose pitch is the text's line and twice this.</summary>
-    public const double Half = 2;
-
-    private const double HeadingOver = 10, TextOver = 6;
 
     private static bool Says(ReadLine line, string? name)
         => name is not null && line.Kind == ReadKind.Heading && string.Equals(line.Words, name.Trim(), StringComparison.CurrentCultureIgnoreCase);
