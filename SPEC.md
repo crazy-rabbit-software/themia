@@ -2948,7 +2948,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-2327]** **One flyout at a time**, nothing open as edit mode starts. A page's entry opens its
   flyout, or closes it again; another entry swaps it. It closes on Escape (after going back out of a
   sub-page or an opened card first), on a press anywhere that is not the bar or the flyout (which then
-  does what it does: a press on a widget selects it; the galleries alone stay open under it, [S-13715]),
+  does what it does: a press on a widget selects it; the galleries as every page, [S-23751]),
   when a gallery opens ([S-14910], [S-23460]), when a placement starts,
   and as edit mode ends; Escape with no flyout open backs out of placing, the selection, then edit mode
   ([S-1583]). Keys: Tab and Shift+Tab walk the bar then the flyout; Left and Right walk the bar (mirrored
@@ -3115,8 +3115,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   `--check gallery` presses both; renders `select-<theme>-copied`, `-cut`.
 - **[S-23425]** **A bar entry opens its page from the widget gallery at once** (owner, 2026-12-25: "when i am in add widget menu i
   cannot click directly to the Fence menu of a selected fence"): the selection's entry and every page's close the gallery and
-  open their page in one click. By itself the selection's page never takes the gallery's place ([S-14916]) nor that of a page
-  that stays open ([S-13715]) (`SelectionPage.MayReplace`). Test `OpenFlyoutTests.S23425_`; `--check gallery` presses every
+  open their page in one click. By itself the selection's page never takes the gallery's place ([S-14916])
+  (`SelectionPage.MayReplace`). Test `OpenFlyoutTests.S23425_`; `--check gallery` presses every
   entry with a fence, a clock and a header selected.
 - **[S-20282]** One widget of an experimental kind ([S-20280]): the caption begins with "Experimental" ("Experimental · The files
   whose names match…"), where it cannot be cut away.
@@ -3545,7 +3545,7 @@ right-click cancelling); the keys of [S-13617]; the pictures drawing in the runn
 packaged Store build, their cache across openings, after a design or language change and dropped a minute
 after closing; a screen reader on the rail, the family heads and the tiles.
 
-#### Unplaced icons ([S-13700]..[S-13715])
+#### Unplaced icons ([S-13700]..[S-13715], [S-23751], [S-23752])
 
 **2026-12-25: the page is the Not on view tab of Add icon's gallery** ([S-23460]; from 2026-11-23 it was the widget gallery's, [S-16727]; owner: *"not on home should be a tab in the widget gallery now. it should be removed from the topbar root. the normal Add widget page should also be removed. the widget gallery will be the new add widget page"*): no entry on
 the bar; its icons, their drag onto the desktop, desktop icons dropped onto it, its search, title and grid are the tab's, in the
@@ -3678,7 +3678,7 @@ icons' desktop), `Shell/IconPreviewHost.cs` (the icons' host), `Shell/IconMarks.
   whole cells of it ([S-11875]), so every icon stands on the cells it takes when placed. It spans the area's whole width and
   its rows. Tests `UnplacedItemsTests.S13712_`.
 - **[S-13713]** **Desktop icons moved onto the page leave the view** (owner, 2026-11-21: "that way it should also be possible
-  to move desktop icons back to it"): the inverse of placing. While the page is open ([S-13715]) a move of desktop icons in
+  to move desktop icons back to it"): the inverse of placing. While the page is open ([S-23752]) a move of desktop icons in
   edit mode held by an icon ([S-1584]) with the pointer over the page's panel (`DesktopWindow.OverNotOnPage`) **lights the
   page** as a drop target (the one item look's drop target, `SelectionCue.DropTarget`, a step out round its parts), shows
   **the held icon's picture under the pointer** ([S-13048]; the drag's picture is over every layer of the surface, the bar's
@@ -3699,13 +3699,18 @@ icons' desktop), `Shell/IconPreviewHost.cs` (the icons' host), `Shell/IconMarks.
   band's icons alone, **Shift adds** them, **Ctrl toggles** each against what was selected (`SelectionBand.Mode`, [S-6625]);
   let go, what it selected stays. A click on empty room with no key held clears the selection ([S-6620]). `--render editbar`
   draws one halfway (`page-<theme>-unplaced-band.png`).
-- **[S-13715]** **The page stays open** (owner, 2026-11-21: "it should not close when i click outside of it"): the one
-  flyout with no light dismiss (`SettingsPages.StaysOpen`, [S-2327]): a press outside it does what it does and the page
-  stays; it closes by its entry, Escape, Done (leaving edit mode), opening another page or the add page, and for a placement
-  (its drag off, [S-13705], after which it opens again). Since 2026-11-23 it is a gallery's tab ([S-16727], since 2026-12-25 Add icon's, [S-23460]): the gallery
-  steps aside for its drag and comes back on the tab, and the desktop stays usable beside the gallery as it was beside the page. While it is open **the desktop stays usable** beside it: widgets and
-  icons are selected and moved, and a selection made there does not open the selection's page over it on its own (the
-  selection's entry on the bar opens it, closing this one). Tests `UnplacedItemsTests.S13715_`.
+- **[S-13715]** *(Retired 2026-12-25 by [S-23751] and [S-23752]: from 2026-11-21 the page, and with it both galleries, stayed open
+  under a press outside it; owner then: "it should not close when i click outside of it".)* A selection made on the desktop still
+  opens no page over it on its own ([S-23425]).
+- **[S-23751]** **A click away closes the galleries** (owner, 2026-12-25: "the add icon and add widget popups dont close when i
+  click away"), as it closes every page of the bar ([S-2327]; `OpenFlyout.PressedOutside`): on empty desktop, on a widget (the click
+  then selects it, or opens its settings where it is selected already, [S-23590]), and on another display, which closes whatever
+  hangs from this one's bar (`AppHost.PressedOn`). Not a press on the bar (its entry switches or closes), one inside the gallery or
+  in a menu of its own, nor one that places something: a widget or icon dragged off closes or brings the gallery back as [S-16408]
+  and [S-13705] say. Tests `OpenFlyoutTests.S23751_`; `--check editmode`.
+- **[S-23752]** **Not on view closes on the release**, since desktop icons are dragged onto it ([S-13713]): a press outside it that
+  lets go where it went down closes it; one that drags an icon, moves a widget or draws a lasso leaves it open, so several icons
+  can be lassoed and taken there. Every other tab closes at the press. Tests `OpenFlyoutTests.S23752_`; `--check editmode`.
 
 Needs a live pass: the drag off the page onto the desktop (the icons under the real pointer from its first frame, the
 release landing them, on another display too, a fence too, and the page opening again), a desktop icon dragged onto the

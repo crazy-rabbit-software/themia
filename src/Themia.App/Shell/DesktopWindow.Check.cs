@@ -54,18 +54,41 @@ internal sealed partial class DesktopWindow
         OnGeometryPreview(card);
     }
 
-    /// <summary>[S-23590] A click on <paramref name="card"/>: the press and the release of the card's own steps, without the pointer.</summary>
-    internal void ClickForCheck(WidgetCard card)
+    /// <summary>
+    /// [S-23590] A click on <paramref name="card"/> in edit mode, on its middle or on <paramref name="handle"/>: its own press, move
+    /// and release and what the surface hears of them, in the order the pointer's events come, without the pointer.
+    /// <paramref name="dx"/>, <paramref name="dy"/>: how far the pointer goes while it is down (DIPs).
+    /// </summary>
+    internal void ClickForCheck(WidgetCard card, double dx = 0, double dy = 0, ResizeHandle? handle = null)
     {
-        var narrow = !RequestPress(card, onHandle: false);
-        BeginMove(card);
-        CommitMove(card);
-        if (narrow)
+        var at = CentreOf(card);
+        var to = new Point(at.X + dx, at.Y + dy);
+        card.CheckEditPress(at, handle);
+        PressForBarMenu(card, at);
+        if (dx != 0 || dy != 0)
         {
-            RequestClick(card);
+            _ = card.CheckMove(to); // ignore: whether it moves is read off the desktop
+            FlushMove();
         }
 
-        PressEnded(card);
+        card.CheckRelease();
+        ReleaseForBarMenu(to);
+    }
+
+    /// <summary>[S-23751] A press on empty desktop in edit mode as the bar's flyout hears it, let go <paramref name="dx"/> DIPs along.</summary>
+    internal void PressEmptyForCheck(Point at, double dx = 0)
+    {
+        PressForBarMenu(_root, at);
+        ReleaseForBarMenu(new Point(at.X + dx, at.Y));
+    }
+
+    /// <summary>[S-23751] A press on the open gallery's own window, as the bar's flyout hears it.</summary>
+    internal void PressGalleryForCheck()
+    {
+        if (_widgetGallery is { } gallery)
+        {
+            PressForBarMenu(gallery, new Point(0, 0));
+        }
     }
 
     /// <summary>

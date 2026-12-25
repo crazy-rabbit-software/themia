@@ -130,6 +130,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
 
         // [S-3521] A press anywhere outside the edit bar's open menu closes it, the presses the cards take too.
         _root.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnPressForBarMenu), handledEventsToo: true);
+        _root.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler(OnReleaseForBarMenu), handledEventsToo: true);
         AttachShellCleanup();
         AttachSession();
         _root.PointerMoved += OnRootPointerMoved;

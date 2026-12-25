@@ -1,3 +1,4 @@
+using Themia.App.Shell;
 using Themia.Core.Model;
 
 namespace Themia.App.Services;
@@ -24,6 +25,15 @@ internal sealed partial class AppHost
         var changed = onHandle ? Selection.Set(view.Id, widgetId) : Selection.Press(view, widgetId);
         ChangeSelection(changed);
         return changed;
+    }
+
+    /// <summary>[S-23751] A press on <paramref name="surface"/>: what hangs open from every other display's bar closes.</summary>
+    public void PressedOn(DesktopWindow surface)
+    {
+        foreach (var other in _windows.Where(w => !ReferenceEquals(w, surface)).ToList())
+        {
+            other.PressedElsewhere();
+        }
     }
 
     /// <summary>[S-23581] Whether the pointer moves or resizes widgets now, on any display.</summary>

@@ -1015,6 +1015,16 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
                 return;
         }
 
+        EditPress(handle, e.GetCurrentPoint(ParentSurface()).Position, () => CapturePointer(e.Pointer));
+        e.Handled = _dragging;
+    }
+
+    /// <summary>
+    /// [S-1745] A plain left press in edit mode, on <paramref name="handle"/> or on the card (null), at <paramref name="at"/> (the
+    /// surface's DIPs): the selection it makes and the drag it may become. <paramref name="take"/> takes the pointer for the card.
+    /// </summary>
+    private void EditPress(ResizeHandle? handle, Point at, Func<bool> take)
+    {
         _activeHandle = handle;
 
         // [S-1593] A press on a widget already in a multi-selection keeps the selection, so the drag
@@ -1023,9 +1033,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
         Focus(FocusState.Pointer);
         _dragStartRect = LiveRect;
-        _dragStartPoint = e.GetCurrentPoint(ParentSurface()).Position;
+        _dragStartPoint = at;
         _moved = false;
-        _dragging = CapturePointer(e.Pointer);
+        _dragging = take();
 
         if (_dragging && _activeHandle is null)
         {
@@ -1036,8 +1046,6 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             // The press could not be held: no release will end it.
             _host.PressEnded(this);
         }
-
-        e.Handled = _dragging;
     }
 
     private void OnPointerMoved(object sender, PointerRoutedEventArgs e)

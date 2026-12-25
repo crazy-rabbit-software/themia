@@ -13,8 +13,7 @@ namespace Themia.App.Shell;
 /// [S-2325]..[S-2327] The edit bar's flyouts on this display, one mechanism for every one of them: a page's
 /// entry, or the selection's, opens its flyout hung from it; one open at a time; it closes on its entry
 /// again, Escape (after going back out of what it opened), a press anywhere that is not the bar or the
-/// flyout, the add menu opening, a placement, and leaving edit mode. Nothing is open as edit mode starts.
-/// [S-13715] The Unplaced icons page alone stays open under a press outside it, so the desktop is used beside it.
+/// flyout (the galleries too, [S-23751]), the add menu opening, a placement, and leaving edit mode. Nothing is open as edit mode starts.
 /// </summary>
 internal sealed partial class DesktopWindow
 {
@@ -192,13 +191,14 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>[S-2343] The selection's flyout: its page built over the selection as it is now.</summary>
-    private void OpenSelectionPage(bool focus) => Step(() => OpenSelectionPageNow(focus));
+    /// <param name="focus">The keyboard into it.</param>
+    /// <param name="asked">[S-23425] The user asked for it (its entry, a click on the widget selected).</param>
+    private void OpenSelectionPage(bool focus, bool asked = false) => Step(() => OpenSelectionPageNow(focus, asked));
 
-    private void OpenSelectionPageNow(bool focus)
+    private void OpenSelectionPageNow(bool focus, bool asked)
     {
-        // [S-23425] The bar's entry asked (focus): its page opens whatever is open. On its own it never takes the gallery's
-        // place ([S-14916]) nor that of a page that stays ([S-13715]).
-        if (_closed || !EditMode || _host.Placing is not null || !_selectionOffer.Shows || !SelectionPage.MayReplace(_open, asked: focus))
+        // [S-23425] Asked for, its page opens whatever is open. On its own it never takes the gallery's place ([S-14916]).
+        if (_closed || !EditMode || _host.Placing is not null || !_selectionOffer.Shows || !SelectionPage.MayReplace(_open, asked))
         {
             return;
         }
@@ -317,30 +317,92 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    /// <summary>
-    /// [S-2327] A press anywhere on the surface that is not the bar or the open flyout closes it, and the
-    /// press goes on to do what it does. [S-23592] A press on a widget is that widget's: its click opens or closes the
-    /// selection's page, so closing it here would open it again; another widget's press closes it as it selects that one
-    /// (<see cref="SyncProperties"/>). A selected widget takes its presses on the marks' lift plate ([S-1597]). [S-13715] The Unplaced icons page has no light
-    /// dismiss (owner, 2026-11-21: "it should not close when i click outside of it"): the press goes on, the page stays.
-    /// </summary>
+    /// <summary>[S-23752] Where a press outside the icon gallery's Not on view began (the root's DIPs), until it lets go; null for none.</summary>
+    private Windows.Foundation.Point? _outsidePress;
+
+    /// <summary>The press placed something, or gave it up ([S-1587]): it is no press outside what that opened or brought back.</summary>
+    private bool _pressPlaced;
+
     private void OnPressForBarMenu(object sender, PointerRoutedEventArgs e)
+        => PressForBarMenu(e.OriginalSource as DependencyObject, e.GetCurrentPoint(_root).Position);
+
+    private void OnReleaseForBarMenu(object sender, PointerRoutedEventArgs e)
+        => ReleaseForBarMenu(e.GetCurrentPoint(_root).Position);
+
+    /// <summary>
+    /// [S-2327] [S-23751] A press anywhere on the surface that is not the bar or the open flyout closes it, a gallery as every page
+    /// (owner, 2026-12-25: "the add icon and add widget popups dont close when i click away"), and the press goes on to do what it
+    /// does. [S-23592] A press on a widget is that widget's: its click opens or closes the selection's page, so closing it here
+    /// would open it again; another widget's press closes it as it selects that one (<see cref="SyncProperties"/>). A selected
+    /// widget takes its presses on the marks' lift plate ([S-1597]). [S-23752] Not on view waits for the release, since icons are
+    /// dragged onto it (<see cref="ReleaseForBarMenu"/>).
+    /// </summary>
+    private void PressForBarMenu(DependencyObject? source, Windows.Foundation.Point at)
     {
-        FrameworkElement? open = _flyout;
-        if (open is null || e.OriginalSource is not DependencyObject source || (_flyout is not null && _open.StaysOpen))
+        _outsidePress = null;
+        if (_pressPlaced)
+        {
+            _pressPlaced = false;
+            return;
+        }
+
+        _host.PressedOn(this);
+        if (source is null || !_open.IsOpen)
         {
             return;
         }
 
+        var (onWidget, there) = (false, false);
         for (var node = source; node is not null; node = VisualTreeHelper.GetParent(node))
         {
-            if (ReferenceEquals(node, open) || ReferenceEquals(node, _editBar) || (_open.IsSelection && (node is WidgetCard || ReferenceEquals(node, _markerLayer.Lifts))))
+            if (ReferenceEquals(node, _flyout) || ReferenceEquals(node, _editBar) || ReferenceEquals(node, _widgetGallery))
             {
                 return;
             }
+
+            onWidget |= node is WidgetCard || ReferenceEquals(node, _markerLayer.Lifts);
+            there |= ReferenceEquals(node, _root);
         }
 
-        CloseFlyout(focusEntry: false);
+        // A part its own press took out of the tree: it stood in what is open (or on the desktop, which draws none anew on a press).
+        if (!there)
+        {
+            return;
+        }
+
+        switch (_open.PressedOutside(onWidget, takesIcons: OpenNotOnPage is not null))
+        {
+            case OutsidePress.Closes:
+                CloseFlyout(focusEntry: false);
+                break;
+            case OutsidePress.ClosesOnClick:
+                _outsidePress = at;
+                break;
+        }
+    }
+
+    /// <summary>[S-23752] The press outside Not on view let go: a click closes it; an icon dragged, a lasso or a widget moved leaves it open.</summary>
+    private void ReleaseForBarMenu(Windows.Foundation.Point at)
+    {
+        if (_outsidePress is not { } from)
+        {
+            return;
+        }
+
+        _outsidePress = null;
+        if (OpenNotOnPage is not null && !CardGestures.Travelled(at.X - from.X, at.Y - from.Y))
+        {
+            CloseFlyout(focusEntry: false);
+        }
+    }
+
+    /// <summary>[S-23751] A press on another display: it is outside this one's open flyout. Not one that places something here or there.</summary>
+    internal void PressedElsewhere()
+    {
+        if (!_closed && _open.IsOpen && _host.Placing is null)
+        {
+            CloseFlyout(focusEntry: false);
+        }
     }
 
     /// <summary>[S-2327] Escape goes back out of what the flyout opened, then closes it; Page Up / Down, Home and End scroll it.</summary>

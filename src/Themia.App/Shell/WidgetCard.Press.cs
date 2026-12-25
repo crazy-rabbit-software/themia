@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Themia.App.Widgets;
+using Themia.Core.Geometry;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
@@ -168,6 +169,9 @@ internal sealed partial class WidgetCard
 
         LeasePress(source, atSurface, left: true, right: false, handled);
     }
+
+    /// <summary>A debug check's plain left press in edit mode, on <paramref name="handle"/> or on the card: <see cref="CheckMove"/> and <see cref="CheckRelease"/> go on from it.</summary>
+    internal void CheckEditPress(Point atSurface, ResizeHandle? handle) => EditPress(handle, atSurface, static () => true);
 
     /// <summary>
     /// A debug check's move with the button held (the card hears moves a part inside handled too). The check holds the
