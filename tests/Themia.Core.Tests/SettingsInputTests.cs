@@ -159,9 +159,96 @@ public sealed class SettingsInputTests
         Assert.Equal(new TimeOnly(18, 35), MomentEntry.WithHalf(held, pm: true));
         Assert.Equal(new TimeOnly(9, 0), MomentEntry.WithHour(null, 9));
 
-        Assert.Equal(24, MomentEntry.Hours(use24: true, pm: false).Count);
         Assert.Equal(["12", "1", "11"], new[] { 12, 13, 23 }.Select(h => MomentEntry.HourText(h, use24: false)));
-        Assert.Equal(Enumerable.Range(12, 12), MomentEntry.Hours(use24: false, pm: true));
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public void S23310_every_number_on_the_dial_is_read_where_it_stands(bool use24, bool pm)
+    {
+        foreach (var size in new[] { 200.0, 232.0 })
+        {
+            foreach (var part in Enum.GetValues<DialPart>())
+            {
+                var numbers = ClockDial.Numbers(part, use24, pm);
+                Assert.Equal(part == DialPart.Hour && use24 ? 24 : 12, numbers.Distinct().Count());
+                Assert.All(numbers, n =>
+                {
+                    var (x, y) = ClockDial.At(part, n, use24, size);
+                    var half = ClockDial.Handle(size) / 2;
+                    Assert.InRange(x, half, size - half);
+                    Assert.InRange(y, half, size - half);
+                    Assert.Equal(n, ClockDial.Read(part, x, y, size, use24, pm, fives: true));
+                });
+            }
+
+            Assert.All(Enumerable.Range(0, 60), m =>
+            {
+                var (x, y) = ClockDial.At(DialPart.Minute, m, use24, size);
+                Assert.Equal(m, ClockDial.Read(DialPart.Minute, x, y, size, use24, pm, fives: false));
+            });
+        }
+    }
+
+    [Fact]
+    public void S23310_a_dial_has_twelve_at_the_top_midnight_inside_and_nothing_in_its_middle()
+    {
+        Assert.Equal((100, 19), ClockDial.At(DialPart.Hour, 12, use24: true, 200));
+        Assert.Equal((100, 49), ClockDial.At(DialPart.Hour, 0, use24: true, 200));
+        Assert.Equal((100, 19), ClockDial.At(DialPart.Hour, 0, use24: false, 200));
+        Assert.Null(ClockDial.Read(DialPart.Minute, 101, 99, 200, true, false, fives: true));
+
+        // Pressed between two numbers the nearest of them; dragged there, the minute itself.
+        var (x, y) = ClockDial.At(DialPart.Minute, 58, true, 200);
+        Assert.Equal(0, ClockDial.Read(DialPart.Minute, x, y, 200, true, false, fives: true));
+        Assert.Equal(58, ClockDial.Read(DialPart.Minute, x, y, 200, true, false, fives: false));
+    }
+
+    [Fact]
+    public void S23311_the_keys_go_round_the_dial_each_hand_alone()
+    {
+        TimeOnly held = new(23, 58);
+
+        Assert.Equal(new TimeOnly(0, 58), ClockDial.Step(held, DialPart.Hour, 1, far: false));
+        Assert.Equal(new TimeOnly(11, 58), ClockDial.Step(held, DialPart.Hour, 1, far: true));
+        Assert.Equal(new TimeOnly(23, 3), ClockDial.Step(held, DialPart.Minute, 1, far: true));
+        Assert.Equal(new TimeOnly(23, 59), ClockDial.Step(new TimeOnly(23, 0), DialPart.Minute, -1, far: false));
+        Assert.Equal(new TimeOnly(23, 0), ClockDial.Step(TimeOnly.MinValue, DialPart.Hour, -1, far: false));
+    }
+
+    [Fact]
+    public void S23312_the_title_goes_up_to_the_months_and_the_years_and_a_pick_comes_down_again()
+    {
+        Assert.Equal((CalendarLevel.Months, CalendarLevel.Years, CalendarLevel.Years), (MomentCalendar.Up(CalendarLevel.Days), MomentCalendar.Up(CalendarLevel.Months), MomentCalendar.Up(CalendarLevel.Years)));
+        Assert.Equal((CalendarLevel.Months, CalendarLevel.Days), (MomentCalendar.Down(CalendarLevel.Years), MomentCalendar.Down(CalendarLevel.Months)));
+
+        DateOnly shown = new(2026, 12, 24);
+        Assert.Equal(Enumerable.Range(1, 12).Select(m => (DateOnly?)new DateOnly(2026, m, 1)), MomentCalendar.Of(CalendarLevel.Months, shown));
+        Assert.Equal(Enumerable.Range(2019, 12).Select(y => (DateOnly?)new DateOnly(y, 12, 1)), MomentCalendar.Of(CalendarLevel.Years, shown));
+
+        // The calendar's two ends have no year before or after them.
+        Assert.Equal(2, MomentCalendar.Of(CalendarLevel.Years, DateOnly.MinValue).Count(d => d is null));
+        Assert.Null(MomentCalendar.Of(CalendarLevel.Years, DateOnly.MaxValue)[^1]);
+    }
+
+    [Fact]
+    public void S23312_the_keys_move_through_the_months_and_the_years()
+    {
+        DateOnly from = new(2026, 12, 24);
+        DateOnly? To(CalendarLevel level, MomentKey key, bool mirrored = false) => MomentCalendar.Move(level, from, key, mirrored);
+
+        Assert.Equal(new DateOnly(2027, 1, 1), To(CalendarLevel.Months, MomentKey.Right));
+        Assert.Equal(new DateOnly(2026, 11, 1), To(CalendarLevel.Months, MomentKey.Right, mirrored: true));
+        Assert.Equal(new DateOnly(2026, 8, 1), To(CalendarLevel.Months, MomentKey.Up));
+        Assert.Equal(new DateOnly(2025, 12, 1), To(CalendarLevel.Months, MomentKey.PageUp));
+        Assert.Equal(new DateOnly(2026, 1, 1), To(CalendarLevel.Months, MomentKey.Home));
+        Assert.Equal(new DateOnly(2030, 12, 1), To(CalendarLevel.Years, MomentKey.Down));
+        Assert.Equal(new DateOnly(2036, 12, 1), To(CalendarLevel.Years, MomentKey.PageDown));
+        Assert.Equal(new DateOnly(2029, 12, 1), To(CalendarLevel.Years, MomentKey.End));
+        Assert.Null(MomentCalendar.Move(CalendarLevel.Months, DateOnly.MaxValue, MomentKey.Right));
+        Assert.Null(MomentCalendar.Move(CalendarLevel.Years, DateOnly.MinValue, MomentKey.Up));
     }
 
     [Fact]

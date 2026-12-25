@@ -72,6 +72,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - While you move, resize or place a widget, the edit bar and the grid step aside: only the grid around that widget and its corners stay.
 - Edit mode fades in and out, with the bar sliding in from the top.
 - Rename in a widget's right-click menu is an icon in the top row.
+- A time is picked on a clock dial: the hour, then the minutes. It can still be typed.
+- The calendar for picking a date is larger, and a click on its title shows the months and then the years.
 - An alarm's switch and a focus session's Start and End are in the title bar, on the right.
 - A click on the clock no longer opens Windows' Clock app.
 - Switching views answers at once: the new view starts to appear with the next frame instead of after a pause, and is complete sooner.

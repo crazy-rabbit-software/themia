@@ -1,104 +1,161 @@
+using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Kit;
 using static Themia.App.Shell.RowFrame;
 using P = Themia.Sdk.Kit.ShellMetrics.Page;
 
 namespace Themia.App.Shell;
 
 /// <summary>
-/// [S-20124] A time of day to pick: the hours (24, or 12 under AM and PM, as the user's clock counts), then the minutes in
-/// fives; any other minute is typed in the row's box. Each pick stores the time it makes. The arrow keys move through a grid.
+/// [S-20124] [S-23310] The time picker, one for every time picked: the time in large tiles, its hour and its minutes (AM and PM after them, as the user's clock
+/// counts), and the dial (<see cref="ClockFace"/>) that sets the tile chosen. An hour picked goes on to the minutes; a tile goes back. The dial stands
+/// beside the time where there is room, else under it. Letting go stores the time; any time is typed in the row's box too.
 /// </summary>
 internal static class ClockPicker
 {
-    private const int Across = 6;
+    /// <summary>Where the page keeps which tile of the row keyed <paramref name="key"/> is being set.</summary>
+    public static string PartKey(string key) => key + "#part";
 
-    /// <summary>Its width: six cells.</summary>
-    public const double Width = Across * P.MomentTime;
-
-    public static StackPanel Of(PageRow row)
+    public static FrameworkElement Of(IInputPage page, PageRow row, double width)
     {
         var moment = row.Moment!;
         var locale = Strings.Current;
         var use24 = RegionFormat.Current.Use24Hour;
-        var held = moment.Time;
-        var pm = held is { Hour: >= 12 };
+        var time = moment.Time;
+        var part = page.Typed.TryGetValue(PartKey(row.Key), out var kept) && kept == nameof(DialPart.Minute) ? DialPart.Minute : DialPart.Hour;
 
         // A time alone needs no day; of both, it waits for the day it falls on.
         var enabled = !row.Disabled && (moment.Parts != MomentParts.Both || moment.Date is not null);
-        void Pick(TimeOnly time) => Do(() => moment.Set(moment.Parts == MomentParts.Both ? moment.Date : null, time));
 
-        Button Cell(string text, string tag, string said, bool holds, Func<TimeOnly> time)
+        var tiles = P.MomentDialLeast + Fluent.Space6;
+        var beside = width >= tiles + P.MomentDialLeast;
+        var face = new ClockFace(beside ? Math.Min(P.MomentDial, width - tiles) : Math.Min(P.MomentDial, width), use24)
         {
-            var cell = MomentField.Cell(P.MomentTime, row.Key + tag);
-            cell.IsEnabled = enabled;
-            MomentField.Say(cell, LocaleFormat.Digits(locale, text), holds);
-            AutomationProperties.SetName(cell, said + " " + text);
-            cell.Click += (_, _) => Pick(time());
-            return cell;
+            IsEnabled = enabled,
+            Opacity = enabled ? 1 : P.GreyedOpacity,
+            Tag = row.Key + "#dial",
+        };
+
+        Button Tile(string tag, double across, double tall)
+        {
+            var tile = MomentField.Cell(row.Key + tag, across, tall);
+            tile.IsEnabled = enabled;
+            return tile;
         }
 
-        var stack = new StackPanel { Width = Width };
-        void Head(Str words)
-        {
-            var head = CaptionText(words.Text());
-            head.Margin = new Thickness(0, Fluent.Space1, 0, Fluent.Space1);
-            stack.Children.Add(head);
-        }
+        var hour = Tile("#hour", P.MomentTile, P.MomentTileTall);
+        var minute = Tile("#minute", P.MomentTile, P.MomentTileTall);
+        var am = Tile("#am", P.MomentHalf, P.MomentTileTall / 2);
+        var pm = Tile("#pm", P.MomentHalf, P.MomentTileTall / 2);
 
-        Head(Str.SettingsPages_Moment_Hour);
+        var colon = Fluent.Text(FamilyType.Regular(FamilyType.Big40), "TextFillColorSecondaryBrush");
+        colon.Text = ":";
+        colon.TextAlignment = TextAlignment.Center;
+        colon.Width = Fluent.Space4;
+        colon.VerticalAlignment = VerticalAlignment.Center;
+        var head = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            FlowDirection = FlowDirection.LeftToRight,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children = { hour, colon, minute },
+        };
         if (!use24)
         {
-            Button Half(bool afternoon)
-            {
-                var half = MomentField.Cell(Width / 2, row.Key + "#half" + (afternoon ? 1 : 0));
-                half.IsEnabled = enabled;
-                MomentField.Say(half, afternoon ? LocaleFormat.Pm(locale) : LocaleFormat.Am(locale), held is not null && pm == afternoon);
-                half.Click += (_, _) => Pick(MomentEntry.WithHalf(held, afternoon));
-                return half;
-            }
-
-            stack.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { Half(false), Half(true) } });
+            head.Children.Add(new StackPanel { Margin = new Thickness(Fluent.Space2, 0, 0, 0), Children = { am, pm } });
         }
 
-        var hour = Str.SettingsPages_Moment_Hour.Text();
-        stack.Children.Add(Cells([.. MomentEntry.Hours(use24, pm).Select(h => Cell(MomentEntry.HourText(h, use24), "#hour" + h, hour, held?.Hour == h, () => MomentEntry.WithHour(held, h)))]));
-        Head(Str.SettingsPages_Moment_Minutes);
-        var minutes = Str.SettingsPages_Moment_Minutes.Text();
-        stack.Children.Add(Cells([.. Enumerable.Range(0, 60 / MomentEntry.MinuteStep).Select(i => i * MomentEntry.MinuteStep).Select(m =>
-            Cell(m.ToString("00", System.Globalization.CultureInfo.InvariantCulture), "#minute" + m, minutes, held?.Minute == m, () => MomentEntry.WithMinute(held, m)))]));
-        return stack;
+        void Set(DialPart to)
+        {
+            part = to;
+            page.Typed[PartKey(row.Key)] = to.ToString();
+            Say();
+        }
+
+        void Keep(TimeOnly picked) => Do(() => moment.Set(moment.Parts == MomentParts.Both ? moment.Date : null, picked));
+
+        void Half(bool afternoon)
+        {
+            time = MomentEntry.WithHalf(time, afternoon);
+            Say();
+            Keep(time.Value);
+        }
+
+        void Say()
+        {
+            Two(hour, time is { } h ? LocaleFormat.Digits(locale, MomentEntry.HourText(h.Hour, use24)) : "–", part == DialPart.Hour, Str.SettingsPages_Moment_Hour);
+            Two(minute, time is { } m ? LocaleFormat.Digits(locale, m.Minute.ToString("00", CultureInfo.InvariantCulture)) : "–", part == DialPart.Minute, Str.SettingsPages_Moment_Minutes);
+            Tell(am, LocaleFormat.Am(locale), FamilyType.Body, time is { Hour: < 12 });
+            Tell(pm, LocaleFormat.Pm(locale), FamilyType.Body, time is { Hour: >= 12 });
+            face.Show(part, time);
+        }
+
+        hour.Click += (_, _) => Set(DialPart.Hour);
+        minute.Click += (_, _) => Set(DialPart.Minute);
+        am.Click += (_, _) => Half(false);
+        pm.Click += (_, _) => Half(true);
+        face.Moved += moved =>
+        {
+            time = moved;
+            Say();
+        };
+        face.Kept += (picked, pointer) =>
+        {
+            // The page may be drawn again by the write: what is set next is said first.
+            if (pointer && part == DialPart.Hour)
+            {
+                Set(DialPart.Minute);
+            }
+
+            Keep(picked);
+        };
+        face.Entered += () => Set(DialPart.Minute);
+        Say();
+
+        var picker = new Grid();
+        if (beside)
+        {
+            face.HorizontalAlignment = HorizontalAlignment.Right;
+        }
+        else
+        {
+            picker.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            picker.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            picker.RowSpacing = Fluent.Space3;
+            face.HorizontalAlignment = HorizontalAlignment.Left;
+            Grid.SetRow(face, 1);
+        }
+
+        picker.Children.Add(head);
+        picker.Children.Add(face);
+        return picker;
     }
 
-    /// <summary>The cells six to a line, the arrow keys moving among them.</summary>
-    private static Grid Cells(IReadOnlyList<Button> cells)
+    private static void Two(Button tile, string digits, bool chosen, Str name)
     {
-        var grid = new Grid { XYFocusKeyboardNavigation = XYFocusKeyboardNavigationMode.Enabled };
-        for (var i = 0; i < Across; i++)
-        {
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(P.MomentTime) });
-        }
+        Tell(tile, digits, FamilyType.Regular(FamilyType.Big40), chosen);
+        AutomationProperties.SetName(tile, name.Text() + ", " + digits);
+    }
 
-        for (var i = 0; i < cells.Count; i++)
-        {
-            if (i % Across == 0)
-            {
-                grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            }
-
-            Grid.SetColumn(cells[i], i % Across);
-            Grid.SetRow(cells[i], i / Across);
-            grid.Children.Add(cells[i]);
-        }
-
-        return grid;
+    /// <summary>A tile's words: the one chosen on a quiet ground in the accent's text, for the accent itself is the hand's.</summary>
+    private static void Tell(Button tile, string text, TypeStep step, bool chosen)
+    {
+        var words = Fluent.Text(step);
+        words.Text = text;
+        words.Foreground = !tile.IsEnabled ? Family.Brush(ColourRole.TextDisabled)
+            : chosen ? ShellBrush.Of(ShellRole.AccentText) : Family.Brush(ColourRole.TextSecondary);
+        words.HorizontalAlignment = HorizontalAlignment.Center;
+        words.VerticalAlignment = VerticalAlignment.Center;
+        MomentField.Dress(tile, words, chosen ? Family.Brush(ColourRole.Track) : null);
+        AutomationProperties.SetItemStatus(tile, chosen ? "selected" : string.Empty);
     }
 }

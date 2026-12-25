@@ -861,7 +861,15 @@ internal sealed partial class PageView : ContentControl, IInputPage
         _model ??= _build();
         if (Find(_model, key) is not { } row)
         {
-            return false;
+            // A button inside what a row opened (a picker's own), by its tag.
+            UpdateLayout();
+            if (Tagged(this, key) is not Button inside)
+            {
+                return false;
+            }
+
+            new Microsoft.UI.Xaml.Automation.Peers.ButtonAutomationPeer(inside).Invoke();
+            return true;
         }
 
         // [S-2351] Drawn as the keys would leave it: a section it asks puts the keyboard on its answer, its ring drawn.

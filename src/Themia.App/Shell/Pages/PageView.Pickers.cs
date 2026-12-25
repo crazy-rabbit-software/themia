@@ -52,6 +52,7 @@ internal sealed partial class PageView
             // [S-2303] Inside an opened card it unfolds or folds; on the page it is the one card open.
             // ignore: whether it is open now; the drawing says it.
             _ = _nav.ToggleCard(row.Key, inside);
+            MomentField.Forget(this, row);
             // [S-2347] The card with what it opened, scrolled only as far as it takes to stand whole in sight.
             Redraw(() =>
             {
