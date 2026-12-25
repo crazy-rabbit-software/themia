@@ -167,7 +167,7 @@ Sections, grouped by area (file order below; search for the heading).
   they are dropped on it ([S-13713]). `--check editmode <outDir>` draws each and checks it.
 - **[S-23588]** **The widgets near what is held show their corners** (owner, 2026-12-25: "when moving the widgets in the edit mode the
   corners close to the widget that gets moved should show up"): as on the locked desktop ([S-11881]), a widget near where the held one
-  would land shows its marks at the local grid's strength there (`LocalGrid.Borders`, `EditChromeLook.MarksOf`), for a move, a resize
+  would land shows its four corners at the local grid's strength there (`LocalGrid.Borders`, `EditChromeLook.MarksOf`), for a move, a resize
   and a placement alike. Let go, they rise to whole with all others, never dipping first. Tests `EditChromeTests.S23588_`,
   `--check editmode` (`moving-near`).
 - **[S-23582]** **It comes and goes softly**: every part moves from what is drawn to where it belongs on the shell's one

@@ -183,7 +183,7 @@ internal sealed partial class DesktopWindow
 
         if (look.OtherMarks >= 1)
         {
-            _nearMarks = NoneNear;
+            SetNear(NoneNear);
         }
 
         DrawMarks();
@@ -214,10 +214,30 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-23588] The widgets near <paramref name="box"/>, where what is held would land, show their marks, fading as the local grid does; none with null.</summary>
     private void MarkNear(FracRect? box)
     {
-        _nearMarks = box is { } at
-            ? LocalGrid.Borders(at, [], _cards.Where(c => c.Visibility == Visibility.Visible && c.IsShown(EditMode)).Select(c => (c.Model.Id, c.LiveRect)), Metrics)
-            : NoneNear;
+        SetNear(box is { } at
+            ? LocalGrid.Borders(at, [], _cards.Where(c => !_heldMarks.Contains(c) && c.Visibility == Visibility.Visible && c.IsShown(EditMode)).Select(c => (c.Model.Id, c.LiveRect)), Metrics)
+            : NoneNear);
         DrawMarks();
+    }
+
+    /// <summary>[S-23588] Near what is held a widget shows its corners alone, as the held one does; its edge bars are back with all marks.</summary>
+    private void SetNear(Dictionary<string, double> near)
+    {
+        if (near.Count == 0 && _nearMarks.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var card in _cards)
+        {
+            var (was, now) = (_nearMarks.ContainsKey(card.Model.Id), near.ContainsKey(card.Model.Id));
+            if (was != now)
+            {
+                card.ShowCornersAlone(now);
+            }
+        }
+
+        _nearMarks = near;
     }
 
     /// <summary>[S-23584] Edit mode begins: whatever was still going of it is taken away or taken over.</summary>
