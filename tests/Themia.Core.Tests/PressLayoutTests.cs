@@ -297,15 +297,12 @@ public sealed class PressLayoutTests
     }
 
     [Fact]
-    public void S21061_a_power_buttons_glyph_stands_bare_and_a_low_card_says_its_name()
+    public void S21061_a_power_buttons_glyph_stands_bare_and_a_low_card_from_100_wide_says_its_name()
     {
         PressPlan Of(PowerAction action, double w, double h) => PressLayout.Of(Button(action), w, h, Ruler);
 
-        Assert.Equal((null, "Lock"), (Of(PowerAction.Lock, 40, 20).Mark, Of(PowerAction.Lock, 40, 20).Name!.Text));
-        Assert.Equal((new GraphBox(0, 0, 40, 20), null), (Of(PowerAction.Hibernate, 40, 20).Mark!.Value, Of(PowerAction.Hibernate, 40, 20).Name));
-
-        // Beside its name on a low card a bare glyph keeps 6, and 2 only where the name needs the room.
-        foreach (var (w, h, gap) in new[] { (100.0, 30.0, 6.0), (100, 20, 6), (80, 20, 2) })
+        // Beside its name on a low card a bare glyph keeps 6.
+        foreach (var (w, h, gap) in new[] { (100.0, 30.0, 6.0), (100, 20, 6) })
         {
             var low = PressLayout.Of(Button(PowerAction.Shutdown, PowerLook.Failed), w, h, new PressMeasures((text, step) => text.Length * (step == PressStep.Body ? 7.4 : 5.9)));
             Assert.Equal(("Shut down", gap), (low.Name!.Text, low.Name.Box.X - low.Mark!.Value.X - low.Mark.Value.Width));
@@ -319,6 +316,43 @@ public sealed class PressLayoutTests
         Assert.Equal("Display\noff", Of(PowerAction.ScreenOff, 60, 60).Name!.Text);
         Assert.Equal("Display", Of(PowerAction.ScreenOff, 50, 50).Name!.Text);
         Assert.Equal("Display off", Of(PowerAction.ScreenOff, 110, 100).Name!.Text);
+    }
+
+    /// <summary>
+    /// [S-23971] Regression (owner, 2026-12-25: "some of the small power buttons in my gallery show a text, they should all show an
+    /// icon"): "Lock" and "Sleep" fitted a card of 4 cells and stood there instead of their glyphs.
+    /// </summary>
+    [Fact]
+    public void S23971_a_row_of_small_power_buttons_is_a_row_of_glyphs_of_one_size_in_one_place()
+    {
+        foreach (var (name, _, of) in Plans())
+        {
+            var runs = name.EndsWith("Armed", StringComparison.Ordinal);
+            for (var w = 20; w < 100; w += 5)
+            {
+                for (var h = 20; h < 50; h += 5)
+                {
+                    var plan = of(w, h);
+                    Assert.True(plan is { Name: null, Fact: null, Mark: not null }, $"{name} {w}x{h}: \"{plan.Name?.Text}\"");
+
+                    // Armed, the line that runs out stands under it.
+                    Assert.Equal((name, new GraphBox(0, 0, w, runs && h < 30 ? h - 3 : h), runs), (name, plan.Mark!.Value, plan.Run is not null));
+                    Assert.Equal(16, PressLayout.Glyph(plan.Mark.Value));
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S23971_every_power_button_of_every_size_shows_its_glyph()
+    {
+        foreach (var (name, _, of) in Plans())
+        {
+            Assert.All(from w in Sides from h in Sides select (w, h), s => Assert.True(of(s.w, s.h).Mark is not null, $"{name} {s.w}x{s.h}"));
+        }
+
+        // Armed and as high as a button that shows its name, it still asks in words where they fit.
+        Assert.Equal("Again?", PressLayout.Of(Button(PowerAction.Shutdown, PowerLook.Armed), 80, 50, Ruler).Name!.Text);
     }
 
     [Fact]
@@ -350,7 +384,7 @@ public sealed class PressLayoutTests
 
         Assert.Equal(("Click again to shut down", "Closes all apps"), (Of(300, 60).Name!.Text, Of(300, 60).Fact!.Text));
         Assert.Equal(("Click again", "to shut down"), (Of(110, 100).Name!.Text, Of(110, 100).Fact!.Text));
-        Assert.Equal(("Click again", "Click again to shut down"), (Of(130, 30).Name!.Text, Of(180, 30).Name!.Text));
+        Assert.Equal(("Click again", "Click again to shut down"), (Of(130, 30).Name!.Text, Of(200, 30).Name!.Text));
         Assert.Equal("Again?", Of(60, 60).Name!.Text);
 
         Assert.Equal(new GraphBox(12, 52, 276, 2), Of(300, 60).Run!.Value);
@@ -358,7 +392,7 @@ public sealed class PressLayoutTests
 
         // A low card: under the glyph, which moves up for it; none under a word.
         Assert.Equal((new GraphBox(6, 18, 8, 2), 17.0), (Of(20, 20).Run!.Value, Of(20, 20).Mark!.Value.Height));
-        Assert.Null(Of(80, 20).Run);
+        Assert.Null(Of(120, 20).Run);
         Assert.Null(PressLayout.Of(Button(PowerAction.Shutdown), 300, 60, Ruler).Run);
     }
 }

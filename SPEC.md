@@ -13863,7 +13863,7 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   first; a small card says no more than the narrowest tile that contains it.
 - **[S-21059]** On a Transparent card a state that says something in a colour of its own lies on a plate with a card's corners and inset, never on a
   bare wallpaper: an armed power button on the critical ground ([S-21058]), a refused toggle and a failed power button on the caution one. An accent lamp needs none.
-- **[S-21051]** The forms: **a low card** one line, the glyph and the name in Caption, from a tile's width (160) on and 30 high the name in Body and the
+- **[S-21051]** The forms: **a low card** one line, the glyph and the name in Caption (under 100 wide the glyph alone, [S-23971]), from a tile's width (160) on and 30 high the name in Body and the
   short fact at the right inset; from 50 high the mark over the name; **under 100 wide** the only centred one: glyph over the name, the short fact under it;
   **under 160 wide** the same at the left inset, from 100 high the **tile**: the glyph at the inset, the
   name (Caption, of the same weight as on a line) from 52 and the short fact under it; **larger** the 60 high line of glyph, name and long fact, which stays at the top of
@@ -13879,10 +13879,15 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   kept over the foot. A row the long fact says already is left out where that one stands.
 - **[S-21069]** In a pressed card's row the value is said shorter before the label is ("Edge and 2 more", "3 apps", then "Stops playing"): a wider card never says a shorter
   label or value. From 600 wide the rows move into the right half only where every one says there what it does in the whole width, else they stay under the line. Tests `PressLayoutTests.S21069_`.
-- **[S-21061]** A power button too low for glyph and name says its name in the middle where it fits, else shows the glyph: a glyph alone does not
-  tell hibernate from sleep. From 100 wide it is the glyph and the name at the left inset. Beside its name on a low card the glyph keeps 6, and 2 only where the name has no room otherwise.
+- **[S-21061]** *(Amended 2026-12-25 by [S-23971]: never its name instead of the glyph.)* A low power button is from 100 wide the glyph and the name at the left inset.
+  Beside its name the glyph keeps 6, and 2 only where the name has no room otherwise.
+- **[S-23971]** **A small power button is its icon** (owner, 2026-12-25: "some of the small power buttons in my gallery show a text, they should all
+  show an icon"): under 100 wide and too low for a name under the glyph (50) it is the glyph alone, 16, in the middle, whatever the
+  action, its name's length or its state, so a row of them is a row of icons; no size of a power button is without its glyph. There armed is the critical glyph over the line that runs out, failed the
+  caution one with the warning glyph, unavailable the disabled one; the tooltip says each in words ([S-1913], [S-1914], [S-1915]). Armed at 50 to 59 high it asks
+  beside the glyph where that fits. Tests `PressLayoutTests.S23971_`.
 - **[S-21065]** Armed, the line at the foot ([S-21002]) runs out over the time left, moved by the compositor and started once an arming; a card too low for a
-  word and a line has the word alone, and no word lies on the line: a question on two lines has no fact under it at 60 high. Test `PressLayoutTests.S21065_`.
+  word and a line has the word alone (under 100 wide the glyph and the line, [S-23971]), and no word lies on the line: a question on two lines has no fact under it at 60 high. Test `PressLayoutTests.S21065_`.
 - Needs a live pass on real hardware: every switch is untested against this PC's state by design
   (no test touches the user's radios or settings).
 
