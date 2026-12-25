@@ -175,6 +175,7 @@ internal static class PageRows
             {
                 Text = string.Join(", ", gauges.Gauges.Select(g => $"{g.Text} {g.Value}")),
                 Picker = () => new UsageGauges(gauges.Gauges),
+                Celebrates = gauges.Gauges.Any(g => g.Unlimited),
             },
             SettingsTiles tiles => row with { Picker = () => new PictureTiles(tiles.Tiles, live?.Desk) },
             SettingsReading reading => row with

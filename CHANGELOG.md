@@ -18,6 +18,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - System widgets come in three styles: a bar chart, a gauge that follows the card's edges, and a progress bar, with coloured sections for high values.
 - The CPU widget can show each processor.
 - Themia Free now includes 3 views, and Settings shows how many views and widgets you use.
+- With Themia Pro, the Licence tab in Settings thanks you with confetti and shows your views and widgets as unlimited.
 - The mail, calendar and contacts servers under Add an account show the logos of the services they are for.
 - Exporting settings says what the file holds. Everything that asks "are you sure?" now asks in a Windows dialog.
 - Add a view offers seven ready-made views: Focus, My day, This PC, Weather, Music, News and stocks, and Files. Each is shown with its real widgets, in your look and over your wallpaper.
@@ -103,7 +104,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - A stock's graph is green while the price is up and red while it is down; an exchange rate's graph does the same.
 - Mail and Notifications as a Grid show their entries as icons the size of desktop icons, with Item style and Item size on the Layout tab, as Contacts does.
 - Mail, contacts, tasks, calendars and meetings share one way to choose accounts, and show all of them unless you pick some.
-- The General settings are in tabs: General, Updates, Themia Pro, Data, Versions and About. Nothing is folded away, and texts that only explained are gone.
+- The General settings are in tabs: General, Updates, Licence, Data, Versions and About. Nothing is folded away, and texts that only explained are gone.
 - Support and Privacy policy are entries of their own under About.
 - Settings you change in steps, such as how often the weather updates, are sliders.
 - Settings that follow Windows say so by name, with what Windows says now, such as Windows (24-hour).

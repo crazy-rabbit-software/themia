@@ -114,7 +114,7 @@ internal static partial class EditBarRender
             await LookAndAccountsShots(screen, outDir, theme).ConfigureAwait(true);
         }
 
-        // [S-3583] Themia Pro in each licence state, the settings file with its questions, About and the uninstall.
+        // [S-3583] The licence in each licence state, the settings file with its questions, About and the uninstall.
         await ProShots(screen, outDir, theme).ConfigureAwait(true);
         await BackupShots(screen, outDir, theme).ConfigureAwait(true);
         await AboutShots(screen, outDir, theme).ConfigureAwait(true);
@@ -232,7 +232,7 @@ internal static partial class EditBarRender
 
         // ---- [S-3583] a made-up licence: a developer build unless a state is given ----------------
 
-        public Core.Licensing.LicenseStatus Status { get; init; } = new(Core.Licensing.LicenseTier.Unrestricted, Core.Licensing.LicenseBasis.DeveloperBuild);
+        public Core.Licensing.LicenseStatus Status { get; set; } = new(Core.Licensing.LicenseTier.Unrestricted, Core.Licensing.LicenseBasis.DeveloperBuild);
 
         public bool CanPurchase { get; init; }
 

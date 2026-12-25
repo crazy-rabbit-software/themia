@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Media;
 using Themia.App.Widgets;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
+using Themia.Core.Motion;
 using Themia.Core.Settings;
 using Themia.Core.Shell;
 using Themia.Sdk.Kit;
@@ -158,6 +159,15 @@ internal sealed partial class PageView : ContentControl, IInputPage
     /// <summary>[S-2347] Asked to scroll an element whole into sight, as little as it takes (the opened card with its rows, a deep link's row).</summary>
     public event Action<FrameworkElement>? BringIntoView;
 
+    /// <summary>[S-23623] A copy with Pro came into sight on the page (its tab chosen, or Pro just turned on).</summary>
+    public event Action? Celebrated;
+
+    /// <summary>[S-23623] When <see cref="Celebrated"/> is said: as Pro comes into sight, not at every drawing of it.</summary>
+    private readonly ConfettiCue _cue = new();
+
+    /// <summary>[S-23623] This drawing shows a copy with Pro.</summary>
+    private bool _showsPro;
+
     /// <summary>Whether a sub-page stands in the page's place.</summary>
     public bool Deep => _nav.Steps.Count > 0;
 
@@ -266,6 +276,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
         _drawnKeys.Clear();
         _used.Clear();
         _grips.Clear();
+        _showsPro = false;
         Drawings++;
         // [S-2361] A sub-page whose row went closes; [S-2351] a section whose row went (a view deleted, a list's item
         // removed) goes with it.
@@ -308,6 +319,11 @@ internal sealed partial class PageView : ContentControl, IInputPage
             if (focused is not null)
             {
                 Refocus(focused.Value);
+            }
+
+            if (_cue.Falls(_showsPro))
+            {
+                Celebrated?.Invoke();
             }
         }
         catch (Exception ex)
@@ -471,6 +487,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
             }
 
             AddCards(section.Rows, false);
+            _showsPro |= section.Rows.Any(r => r.Celebrates);
             first = false;
         }
     }

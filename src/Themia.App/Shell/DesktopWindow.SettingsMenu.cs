@@ -188,7 +188,7 @@ internal sealed partial class DesktopWindow
 
         public SettingsOutcomes Outcomes => Host.SettingsOutcomes;
 
-        // ---- [S-3570] Themia Pro ------------------------------------------------------------------
+        // ---- [S-3570] Licence ---------------------------------------------------------------------
 
         public Core.Licensing.LicenseStatus Status => Host.LicenceMenu.Status;
 

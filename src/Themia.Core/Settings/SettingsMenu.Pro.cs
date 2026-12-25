@@ -5,7 +5,7 @@ using Themia.Core.Localization;
 namespace Themia.Core.Settings;
 
 /// <summary>
-/// [S-3570] What settings › Themia Pro reads and asks for: the licence as the Store last gave it, whether Pro
+/// [S-3570] What settings › Licence reads and asks for: the licence as the Store last gave it, whether Pro
 /// can be bought here and at what price, why a create was refused (said once), and the Store's purchase
 /// and its asking again. How each ended is said under its line (<see cref="ISettingsMenuHost.Outcomes"/>).
 /// </summary>
@@ -31,15 +31,14 @@ public interface ILicenceMenuHost
 }
 
 /// <summary>
-/// [S-20670] One state the Themia Pro tab shows: its lines' key, the heading over them (none where it is alone), the licence they
+/// [S-20670] One state the Licence tab shows: its lines' key, the heading over them (none where it is alone), the licence they
 /// read, and whether it is this copy's own (<paramref name="Real"/>): only then do its buttons reach the Store.
 /// </summary>
 internal sealed record ProState(string Key, string? Heading, LicenseStatus Status, bool Real);
 
 /// <summary>
-/// [S-3570]..[S-3574] Themia Pro, a tab of the General page, after Karpo's settings › Karpo Pro (karpo-app,
-/// docs/widgets.md §339): what this copy is and why, the free allowance where it
-/// applies, Upgrade with the Store's price, and Restore purchases.
+/// [S-3570]..[S-3574] Licence, a tab of the General page, after Karpo's settings › Karpo Pro (karpo-app,
+/// docs/widgets.md §339): what this copy is and why, what it holds as gauges ([S-23621] of no limit with Pro), Upgrade with the Store's price, and Restore purchases.
 /// </summary>
 public static partial class SettingsMenu
 {
@@ -65,13 +64,13 @@ public static partial class SettingsMenu
             ];
     }
 
-    /// <summary>[S-3570] The Themia Pro tab's lines: its state's, or [S-20670] each state's under its heading.</summary>
+    /// <summary>[S-3570] [S-23620] The Licence tab's lines: its state's, or [S-20670] each state's under its heading.</summary>
     public static SettingsSubmenu Pro(ISettingsMenuHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
 
         var states = ProStates(host.Licence.Status);
-        return new SettingsSubmenu(Keys.Pro, ProName, null, states is [{ Real: true } real]
+        return new SettingsSubmenu(Keys.Pro, Str.Shell_License_Tab.Text(), null, states is [{ Real: true } real]
             ? StateLines(host, real)
             :
             [
@@ -80,7 +79,7 @@ public static partial class SettingsMenu
             ]);
     }
 
-    /// <summary>[S-3570] What a copy of <paramref name="state"/> is told: what it is and why, the free allowance, the Store's lines.</summary>
+    /// <summary>[S-3570] What a copy of <paramref name="state"/> is told: what it is and why, what it holds, the Store's lines.</summary>
     private static List<SettingsLine> StateLines(ISettingsMenuHost host, ProState state)
     {
         var (key, status) = (state.Key, state.Status);
@@ -96,10 +95,14 @@ public static partial class SettingsMenu
 
         lines.Add(new SettingsReading(key + "/status", LicenseText.Title(status), status.Tier == LicenseTier.Free ? Glyphs.Certificate : Glyphs.Themia, null));
         lines.Add(new SettingsNote(key + "/status/detail", LicenseText.Detail(status)));
-        if (status.IsLimited)
+
+        // [S-23622] The thank-you is Pro's detail; while the Store cannot confirm it, the detail says that and the thank-you follows.
+        if (status is { Tier: LicenseTier.Pro, Basis: not LicenseBasis.StorePro })
         {
-            lines.Add(Allowance(host, key));
+            lines.Add(new SettingsNote(key + "/status/thanks", LicenseText.Thanks()));
         }
+
+        lines.Add(Usage(host, key, status));
 
         lines.Add(new SettingsSeparator(key + "/-store"));
         lines.AddRange(Store(host, state));
@@ -107,13 +110,15 @@ public static partial class SettingsMenu
     }
 
     /// <summary>
-    /// [S-3571] What is used of the free allowance, two gauges side by side under the words (owner, 2026-12-25): "2 of 3"
-    /// views and "12 of 20" widgets (every view and its widgets).
+    /// [S-3571] What this copy holds, two gauges side by side under the words (owner, 2026-12-25): "2 of 3" views and "12 of 20"
+    /// widgets (every view and its widgets) of the free allowance; [S-23621] with Pro "12 · Unlimited", full.
     /// </summary>
-    private static SettingsGauges Allowance(ISettingsMenuHost host, string key)
+    private static SettingsGauges Usage(ISettingsMenuHost host, string key, LicenseStatus status)
     {
         var usage = LicenseUsage.Of(host.State);
-        static SettingsGauge Gauge(Str name, int used, int limit) => new(name.Text(), Of(used, limit), (double)used / limit);
+        SettingsGauge Gauge(Str name, int used, int limit) => status.IsLimited
+            ? new(name.Text(), Of(used, limit), (double)used / limit)
+            : new(name.Text(), Str.Shell_License_Unlimited.Format(("count", used)), 1) { Unlimited = true };
         return new SettingsGauges(key + "/usage",
         [
             Gauge(Str.Settings_License_QuotaViews, usage.Views, LicenseRules.FreeViewLimit),

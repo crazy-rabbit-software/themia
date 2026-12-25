@@ -1,5 +1,7 @@
 {
   "$englishOnly": [
+    "shell.license.tab",
+    "shell.license.unlimited",
     "shell.license.nothingAsked",
     "shell.license.bothStates",
     "shell.license.withPro",
@@ -36,7 +38,9 @@
   "shell.license.developerBuild": "Developer build",
   "shell.license.checking": "Checking your licence…",
   "shell.license.developerDetail": "Not installed from the Microsoft Store, so there is no licence to check and nothing is limited.",
-  "shell.license.proDetail": "Unlimited widgets and views. Thank you for supporting Themia.",
+  "shell.license.tab": "Licence",
+  "shell.license.unlimited": "{count} · Unlimited",
+  "shell.license.proDetail": "Thank you for supporting Themia. You help us keep making it better.",
   "shell.license.graceUntil": "The Microsoft Store can't be reached right now. Pro stays on until {date}.",
   "shell.license.graceOpen": "The Microsoft Store can't be reached right now. Pro stays on until the Store confirms it.",
   "shell.license.checkingDetail": "Asking the Microsoft Store. Until it answers, the free limits apply.",

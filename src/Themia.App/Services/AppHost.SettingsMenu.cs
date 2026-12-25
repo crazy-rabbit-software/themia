@@ -24,7 +24,7 @@ internal sealed partial class AppHost
     /// </summary>
     public event Action? SettingsOutdated;
 
-    /// <summary>[S-3570] What settings › Themia Pro reads and does, the same on every display.</summary>
+    /// <summary>[S-3570] What settings › Licence reads and does, the same on every display.</summary>
     public Licensing.LicenceMenu LicenceMenu { get; }
 
     /// <summary>[S-3575] What settings › Back up &amp; reset does to the settings file.</summary>

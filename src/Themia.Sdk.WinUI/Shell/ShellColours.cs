@@ -26,6 +26,18 @@ public static class ShellColours
     /// <summary>[S-1760] A star of the warp, in the colour its rule gives it.</summary>
     public static Color Star(byte r, byte g, byte b) => Color.FromArgb(0xFF, r, g, b);
 
+    /// <summary>[S-23621] The rainbow of a copy with Pro, its gauges' fill and its confetti: seven hues of one lightness and strength (OKLCH 0.74, 0.13), soft on both themes.</summary>
+    public static IReadOnlyList<Color> Rainbow { get; } =
+    [
+        Color.FromArgb(0xFF, 0xF1, 0x87, 0x90),
+        Color.FromArgb(0xFF, 0xE6, 0x96, 0x4F),
+        Color.FromArgb(0xFF, 0xC5, 0xA9, 0x3B),
+        Color.FromArgb(0xFF, 0x69, 0xC2, 0x7E),
+        Color.FromArgb(0xFF, 0x07, 0xBF, 0xDE),
+        Color.FromArgb(0xFF, 0x82, 0xA8, 0xFD),
+        Color.FromArgb(0xFF, 0xCF, 0x8F, 0xDE),
+    ];
+
     /// <summary>The hacker tiles' green phosphor, its dim trace and the screen behind it, as in the original.</summary>
     public static Color Phosphor { get; } = Color.FromArgb(0xFF, 0x39, 0xFF, 0x7A);
 

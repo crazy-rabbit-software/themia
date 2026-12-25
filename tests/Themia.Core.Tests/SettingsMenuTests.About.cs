@@ -73,7 +73,7 @@ public sealed partial class SettingsMenuTests
         return host;
     }
 
-    // ---- [S-3570] Themia Pro -----------------------------------------------------------------------
+    // ---- [S-3570] Licence --------------------------------------------------------------------------
 
     [Fact]
     public void S20670_a_store_build_shows_its_own_state_alone_and_a_build_without_a_package_both()
@@ -171,12 +171,40 @@ public sealed partial class SettingsMenuTests
     [Theory]
     [InlineData(LicenseBasis.StorePro)]
     [InlineData(LicenseBasis.OfflineGrace)]
-    public void S3571_pro_has_no_allowance_and_no_upgrade_but_restore(LicenseBasis basis)
+    public void S23621_pro_has_the_same_two_gauges_full_and_unlimited_and_no_upgrade_but_restore(LicenseBasis basis)
     {
         var host = Licensed(LicenseTier.Pro, basis, DateTimeOffset.UtcNow.AddDays(3));
+        var usage = LicenseUsage.Of(host.State);
+        var pro = At<SettingsSubmenu>(host, "pro");
 
-        Assert.Equal(["pro/status", "pro/status/detail", "-", "pro/restore", "pro/restore/outcome"], KeysOf(At<SettingsSubmenu>(host, "pro")));
+        Assert.Equal(["pro/status", "pro/status/detail", "pro/usage", "-", "pro/restore", "pro/restore/outcome"], KeysOf(pro).Where(k => k != "pro/status/thanks"));
+        Assert.Equal(
+            [
+                new SettingsGauge("Views", usage.Views + " · Unlimited", 1) { Unlimited = true },
+                new SettingsGauge("Widgets", usage.Widgets + " · Unlimited", 1) { Unlimited = true },
+            ],
+            At<SettingsGauges>(host, "pro", "pro/usage").Gauges);
+        Assert.Contains(SettingsRows.Cards(pro.Lines), card => card[0].Key == "pro/status" && card[^1].Key == "pro/usage");
     }
+
+    [Theory]
+    [InlineData(LicenseTier.Pro, LicenseBasis.StorePro, 1)]
+    [InlineData(LicenseTier.Pro, LicenseBasis.OfflineGrace, 1)]
+    [InlineData(LicenseTier.Free, LicenseBasis.StoreFree, 0)]
+    [InlineData(LicenseTier.Free, LicenseBasis.Checking, 0)]
+    public void S23622_a_copy_with_pro_says_thank_you_once_over_its_gauges(LicenseTier tier, LicenseBasis basis, int times)
+    {
+        var lines = At<SettingsSubmenu>(Licensed(tier, basis, DateTimeOffset.UtcNow.AddDays(3)), "pro").Lines;
+
+        Assert.StartsWith("Thank you for supporting Themia.", LicenseText.Thanks(), StringComparison.Ordinal);
+        Assert.Equal(times, lines.TakeWhile(l => l is not SettingsGauges).Count(l => l is SettingsNote n && n.Text == LicenseText.Thanks()));
+    }
+
+    [Fact]
+    public void S23620_the_tab_is_called_licence_whatever_this_copy_is()
+        => Assert.All(
+            new[] { new FakeHost(), Licensed(LicenseTier.Free, LicenseBasis.StoreFree), Licensed(LicenseTier.Pro, LicenseBasis.StorePro) },
+            host => Assert.Equal("Licence", At<SettingsSubmenu>(host, "pro").Text));
 
     [Fact]
     public void S3572_upgrade_is_greyed_with_why_while_pro_is_not_on_sale()
