@@ -8,7 +8,7 @@ The long form of the short rules in [CLAUDE.md](../CLAUDE.md): read a subject he
 ```
 src/Themia.Sdk/    the widget SDK, pure (docs/WIDGET-KIT.md 4.2): no assembly of ours; Core builds on it.
   Localization/ (+ Locales/*.json: the host's Str; StringTable, LocalText) Diagnostics/ (Log) Links/ Time/ (CalendarDays) Shell/ (Glyphs)
-  Kit/ (the widget kit's pure parts: KitItem, KitAction/KitMenu, KitKeys, KitSpec/KitPlanner (rich, lined, table, schedule, check looks), KitPages/KitDays, KitChecks, KitScreens, KitFreshness, IKitConfig, IKitSource)
+  Kit/ (the widget kit's pure parts: KitItem, KitAction/KitMenu, KitKeys, KitSpec, KitPlan/KitChecks (a check list's plan), KitScreens, KitFreshness, IKitConfig, IKitSource)
   Services/ (the service layer: ServiceDescriptor and its strategy sets, sign-in members, RateLimitRules, ServiceFailures, paging, GraphQL/form envelopes)
   Model/ (WidgetConfig, FillChoice, RefreshPreferences, ContentAlign; Configs/: the shared config bases QuickToggle-,
   PowerButton-, Weather-, SkyPlace-, GaugeConfig and the config contracts ISetupRule, IPlaced, IContentAligned)
@@ -41,8 +41,7 @@ src/Themia.Core/   pure logic, no UI types, no Windows dependency. The host's ru
   Model/ReadyMadeGroups.cs (the ready-made groups as data: kinds, boxes in DIPs, config fragments, starters; the gallery hides them, [S-16723])
   Model/WidgetSelection.cs (the edit-mode selection of widgets; SelectionRules: lasso, Tab, PressTarget)
 src/Themia.Sdk.WinUI/  the widget SDK, WinUI: IWidgetModule, IWidgetHost (+ IShellLauncher), WidgetMenuLines, view
-                   Kit/ (KitList, the look-agnostic list shell, over an IKitLook: KitRichLook, KitTableLook, KitScheduleLook, KitCheckLook or
-                   a widget's own; KitStatus, KitStatePanel, KitBinding, KitMenuLines: the kit's UI parts),
+                   Kit/ (KitList, the check list, over an IKitLook: KitCheckLook or a widget's own; KitStatus, KitStatePanel, KitBinding, KitMenuLines: the kit's UI parts),
                    contracts (IWidgetView, IWidgetSurface, IWidgetKeys, IWidgetDropTarget, ...), Ticker, Fluent,
                    ThemeBrush, ItemFill, ItemMenu, RowFocus, WidgetItems, ConfirmDialog, RingPart,
                    UiLanguage, ScrollFade, Notices, the bases (Bases/: Items' tile, Gauge's GaugeView; Items/: the
@@ -232,7 +231,7 @@ guards (`FamilyGuardTests`, `scripts/family-check.ps1`) hold shrink-only lists o
 "The widget kit (KIT)", [S-7000]..[S-7071]; design and as-built in docs/WIDGET-KIT.md 5, 6 and 11.2;
 RSS, `src/Widgets/Themia.Widget.Rss`, is the reference). A list widget writes: its config as an
 `IKitConfig` (Needs, Configured, AccountIds, Shows: its setup rule follows); a spec file with its
-`KitSpec` (row look, optional `KitShow` fields, columns, time, untitled and empty sentences), the
+`KitSpec` (optional `KitShow` fields, columns, time, untitled and empty sentences), the
 mapping of its data to `KitItem`s (an id that is stable or a position on purpose, plain text, a
 `Uri` link) and its `KitAction`s per item (Open, OpenTo "<verb> on <Service>", CopyLink, CopyText,
 Refresh; no view or sort switch exists); an `IKitSource` over its host contract (`Read` gives items,
@@ -240,9 +239,8 @@ one `KitOutcome` per source, the title; `Changed`; `Busy`; `Show(refresh)`); a v
 that owns a `KitBinding` and forwards to it (`Attach`, `ApplyConfig` to `Apply`, `ApplySize` to
 `Size`, `HandleKey`, `ContextActions` to `CardActions`, `Detach` to `Dispose`; children `List`, `State`
 and last `Status`, `Status.Place(this)`); its page lines from `KitMenuLines`
-(`Count`, `Shows`), its accounts from `AccountMenuLines` ([S-20030]; a free input is the menu's ask or list, [S-3719]). The kit decides the screen (`KitScreens`), the plan
-(`KitPlanner`: the rows, lines and fields the config states), the row look (`IKitLook`: a widget's own lead, end part or look
-of its own, never a row of its own, [S-7074]), the keys (`KitKeys`: click focuses, double-click/Enter opens, Ctrl+C copies), the menu
+(`Count`, `Shows`), its accounts from `AccountMenuLines` ([S-20030]; a free input is the menu's ask or list, [S-3719]). The kit decides the screen (`KitScreens`), the items
+(`ItemKit` on the item base, [S-16958]; a check list alone is a `KitList`, [S-7074]), the keys (a click or Enter opens, Ctrl+C copies), the menu
 (`KitMenu`, through `ItemMenu`), the stale rule (`KitFreshness`: a problem glyph, the age on the
 Refresh line, never on the widget) and opening (through `IWidgetHost.Launcher` only). A kit view
 builds no scroll viewer, row focus, menu entry, ring or empty state of its own, and the kit's

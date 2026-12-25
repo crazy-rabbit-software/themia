@@ -167,34 +167,20 @@ public sealed class RssTests
 
     // ---- [S-1305] the ladder -----------------------------------------------------------------
 
-    // The size tiers as content slots (the card less a 36 header).
-    private static KitPlan Plan(RssConfig config, double width)
-        => KitPlanner.Plan(new WidgetArea(width, 400), RssSpec.Spec, ((IKitConfig)config).Choices);
-
     [Fact]
     public void S11403_a_new_feed_is_four_headlines_in_regular_in_one_column()
     {
         var config = new RssConfig();
-        var narrow = Plan(config, 220);
-        var wide = Plan(config, 430);
-
-        Assert.Equal(narrow with { ColumnWidth = 0 }, wide with { ColumnWidth = 0 });
-        Assert.Equal((1, 2), (wide.Columns, wide.Lines));
-        Assert.True(wide.Subtitle && wide.When && wide.Preview);
-        Assert.False(wide.Lead);
         Assert.Equal(new Themia.Sdk.SizeDip(300, HeadLayout.NaturalBand + (4 * 60)), new RssModule().Descriptor.Sizing(config).Natural);
-        Assert.Equal((ItemDensity?)ItemDensity.Regular, wide.Density);
-        Assert.Equal(60d, wide.RowHeight);
+        Assert.Equal(ItemDensity.Regular, config.RowsShown.Density);
+        Assert.Equal(KitShow.Subtitle | KitShow.When | KitShow.Preview, config.Shows);
     }
 
     [Fact]
     public void S11403_S17330_compact_is_one_line()
     {
         var config = new RssConfig { Density = ItemDensity.Compact };
-        var plan = Plan(config, 600);
-
-        Assert.Equal((1, 30d, 1), (plan.Lines, plan.RowHeight, plan.Columns));
-        Assert.True(plan.When);
+        Assert.Equal((1, 30d), (config.RowsShown.Lines, config.RowsShown.RowNatural));
         Assert.Equal(HeadLayout.NaturalBand + (4 * 30), new RssModule().Descriptor.Sizing(config).Natural.Height);
     }
 
@@ -202,23 +188,7 @@ public sealed class RssTests
     public void S11403_S17943_a_feed_is_one_column_at_every_width()
     {
         // WR-18: the headlines never flow into a second column as the card widens (they would move on a resize).
-        var config = new RssConfig();
-        Assert.Equal(1, Plan(config, 900).Columns);
-        Assert.Equal(1, Plan(config, 600).Columns);
-        Assert.Equal(1, Plan(config, 440).Columns);
-        Assert.Equal(1, Plan(config, 300).Columns);
-        Assert.Equal(1, Plan(new RssConfig { Density = Themia.Sdk.Items.ItemDensity.Compact }, 600).Columns);
-    }
-
-    [Fact]
-    public void S11403_switched_off_fields_take_their_lines_with_them()
-    {
-        // [S-17330] [S-17470] A headline keeps its row's height, its title standing centred.
-        var config = new RssConfig { HiddenParts = [Themia.Core.Model.RssPart.Source, Themia.Core.Model.RssPart.Preview, Themia.Core.Model.RssPart.Date] };
-        var plan = Plan(config, 400);
-
-        Assert.False(plan.Lead || plan.Subtitle || plan.When || plan.Preview);
-        Assert.Equal((2, 60d), (plan.Lines, plan.RowHeight));
+        Assert.All(new[] { 300.0, 440, 600, 900 }, width => Assert.Equal(1, ItemLayout.Columns(width, RssSpec.Spec.Flow, RssSpec.Spec.ColumnLeast)));
     }
 
     [Fact]

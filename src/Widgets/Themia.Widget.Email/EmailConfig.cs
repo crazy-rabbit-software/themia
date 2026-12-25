@@ -91,8 +91,6 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitCo
 
     KitShow IKitConfig.Shows => KitShow.When | KitShow.Subtitle;
 
-    KitChoices IKitConfig.Choices => new(KitShow.When | KitShow.Subtitle) { Rows = new KitRowsChoice(((IKitRows)this).Rows, 1) };
-
     /// <summary>
     /// [S-541] The accounts to merge into the list, by id. Empty means every mail account Themia is
     /// signed in to, so a widget keeps working when an account is added rather than needing a visit

@@ -73,7 +73,7 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
   on the events held is a kit outcome (the office feed's, `OfficeScreens.Outcomes`, [S-7077]: its label, its problem in the kit's
   failure vocabulary, `SyncProblems.ToFetchStatus`, when its events are from); the problem
   glyph and the ring stand in the head before its search icon in every kind (`KitStatus`, [S-20230]); the card menu's Refresh line says the age of the oldest copy.
-- **[S-3652]** The agenda's one open gesture ([S-7065]): a click focuses a row (the ring), a
+- **[S-3652]** The agenda's one open gesture: a click focuses a row (the ring), a
   double-click or Enter opens its event where it lives ([S-1268]); a row's menu offers Open, and Join where its meeting has a link; a birthday
   offers nothing (`AgendaSpec.Actions`). Its cursor keys are its list's; Left, Right, Page Up and Page Down turn it by its days, Home goes to today, Escape lets the
   cursor and the selected day go. The other styles keep their click and Enter ([S-2710]).

@@ -3,7 +3,7 @@
 The module `deviceBatteries` ([S-6911]): one list of the battery of every connected peripheral
 Windows reports one for (issue 146). Its tags are [S-10000]..[S-10099], this file's alone; the root
 `SPEC.md` holds the host's battery source (Peripheral batteries (DEVICE-BATTERIES), [S-4470]..[S-4473])
-and the kit ([S-7000]..[S-7073]).
+and the kit ([S-7000]..[S-7072]).
 
 Owning files: everything in this folder: `DeviceBatteriesModule.cs` (descriptor, view factory, menu
 lines, JSON context), `DeviceBatteriesConfig.cs` (an `IKitConfig`), `DeviceBatteriesRules.cs` (the

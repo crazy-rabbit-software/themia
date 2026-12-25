@@ -105,21 +105,16 @@ public sealed partial class KitConformanceTests
     }
 
     /// <summary>
-    /// [S-7065] One open gesture (decided, Q1/Q2): in every list of items a click focuses a row and a
-    /// double-click (or Enter) opens it, the kit's list and the lists that follow it. The kit's list
-    /// and Recent files check no edit mode for it: the card makes its widget inert there ([S-1751]).
+    /// [S-7075] A check list's row opens on a double-click, its first click only focuses. It checks no edit mode for it: the
+    /// card makes its widget inert there ([S-1751]).
     /// </summary>
-    [Theory]
-    [InlineData("KitList.cs", true)]
-    public void S7065_a_list_row_opens_on_a_double_click_and_a_click_only_focuses(string file, bool leavesEditModeToTheCard)
+    [Fact]
+    public void S7075_a_check_lists_row_opens_on_a_double_click()
     {
-        var code = Code(RepoFiles.Source(file));
+        var code = Code(RepoFiles.Source("KitList.cs"));
 
         Assert.Matches(@"\.DoubleTapped \+=", code);
-        if (leavesEditModeToTheCard)
-        {
-            Assert.DoesNotMatch(@"\bEditMode\b", code);
-        }
+        Assert.DoesNotMatch(@"\bEditMode\b", code);
     }
 
     [Fact]

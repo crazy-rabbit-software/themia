@@ -21,14 +21,11 @@ public static class ClipboardSpec
     public const string ColourLead = "colour:";
 
     public static KitSpec Spec { get; } = new(
-        KitRowLook.Rich,
         KitShow.Lead | KitShow.When,
         static () => string.Empty,
         static () => ClipboardStr.WidgetsA_Clipboard_Empty.Text(),
         KitTime.Compact)
     {
-        ClickRuns = true,
-
         // [S-21600] A copied text is a sentence: in two columns it was cut where one column said it whole.
         Flow = Sdk.Items.ItemFlow.One,
     };

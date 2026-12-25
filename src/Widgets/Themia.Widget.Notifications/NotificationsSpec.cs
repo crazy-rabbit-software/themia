@@ -33,7 +33,6 @@ public static class NotificationsSpec
     public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End];
 
     public static KitSpec Spec { get; } = new(
-        KitRowLook.Line,
         KitShow.Lead | KitShow.Subtitle | KitShow.When,
         static () => string.Empty,
         static () => NotificationsStr.Panels_Notifications_None.Text(),

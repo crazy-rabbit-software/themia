@@ -17,11 +17,11 @@ A missing number is a section that was a plan and is done; the numbers of the ot
 ```
 Themia.Sdk  (pure, tested; what modules may use)     Themia.Sdk.WinUI  (WinUI parts modules may use)
 -----------------------------------------------      -------------------------------------------
-KitItem, KitLead, KitBadge, KitTone, KitTime         KitList          rows, columns, groups, overflow
+KitItem, KitLead, KitBadge, KitTone, KitTime         ItemKit          items on the item base's ItemList
 KitAction, KitActionKind  ---- KitMenu.Entries -->   KitMenu          -> ItemMenuEntry, KeyChord
 KitKeys (one key map)                                KitStatus        busy ring, problem glyph
-KitPlan = KitPlanner.Plan(area, spec, choices)       KitStatePanel    loading / empty / problem + link
-KitScreen = KitScreens.Decide(...)                   KitBinding       source <-> KitList, Detach-safe
+KitPlan = KitChecks.Plan(...) (a check list)         KitStatePanel    loading / empty / problem + link
+KitScreen = KitScreens.Decide(...)                   KitBinding       source <-> ItemKit, Detach-safe
 KitFreshness (the one stale rule)                    KitMenuLines     standard properties-menu lines
 IKitConfig  (setup, interest, shown rows)            IWidgetModule, IWidgetView & co, Fluent, Glyphs
 Module contracts, ids (WidgetId, ProviderId, ...)
@@ -32,8 +32,8 @@ src/Widgets/Themia.Widget.<Name>/          config, KitSpec, view, settings rows,
 ```
 
 A kit widget's own code is its project: its config, a `KitSpec` (which fields, which actions,
-which sentences), a view of about a hundred lines that hands the spec and the source to
-`KitList`, and properties-menu lines made of `KitMenuLines`. What it shows comes from a host service
+which sentences), a view of about a hundred lines that hands the spec and the source to a
+`KitBinding`, and properties-menu lines made of `KitMenuLines`. What it shows comes from a host service
 behind `IWidgetHost` (mail, tasks, feeds, quotes), never from a request of its own.
 
 ## 4. Modules: widgets and providers as projects
@@ -453,12 +453,10 @@ Left/Right and PgUp/PgDn page instead ([S-3624]). Optional type-ahead goes throu
 
 ### 5.4 The plan
 
-A kit list states its rows (`IKitRows`, section 17.3): how many, how many lines each, and in a table which columns.
-`KitPlanner.Plan(area, spec, choices)` turns them, the spec's optional fields and the user's choices into one `KitPlan`
-(its look, columns, lines, lead, subtitle, preview, time, badges, a table's columns at their widths), the same at every
-size of the list's range: the box only gives the columns their widths. Rows are the family's Row block (16.2); more
-items than rows scroll inside them. Concise first ([S-666]): no field adds a control, a detail pane, a counts footer or
-another widget's job.
+A list on the item base is laid by `ItemLayout` ([S-16940]..[S-16945]) in the density and arrangement its config states
+(`IListLayout`). A check list states its rows (`IKitRows`, section 17.3) and is planned by `KitChecks.Plan(area, spec, choices)`: one
+`KitPlan` (its columns, lines, subtitle, time, add row), the same at every size of the list's range. Concise first ([S-666]): no field
+adds a control, a detail pane, a counts footer or another widget's job.
 
 ### 5.5 Screens: the one state machine
 
@@ -554,16 +552,14 @@ A `sealed partial class KitList : Grid` that a kit view puts in its slot and fee
 - Fields: lead (icon, initials, site icon through `FaviconCache`, status dot, avatar), title (Body,
   BodyStrong when emphasised, wrapping to the look's lines), subtitle and when (Caption, tertiary),
   preview (Caption, secondary), badges, tooltips (whole title, subtitle and link).
-- Focus: one model (the cursor is the item id, so it survives a refresh, a resize and a language change). A click
-  focuses; a double-click or Enter runs the primary action ([S-1288], [S-1306]). The card's [S-1751] guard makes it
+- Focus: one model (the cursor is the item id, so it survives a refresh, a resize and a language change). In a check list a click
+  focuses and a double-click or Enter runs the primary action ([S-1288]); in every other list the click runs it ([S-7075]). The card's [S-1751] guard makes it
   inert in edit mode; `KitList` adds no check of its own.
 - Menus: `ItemMenu.Attach(row, () => KitMenu.Entries(item, spec.Actions(item)))`, so every row's
   menu is read fresh on each right-tap; the Menu key goes through `ItemMenu.Open`.
 - Keys: implements the body of `IWidgetKeys.HandleKey`/`HandleText` through `KitKeys`; the view
   forwards to it (one line each).
-- Rows (G2, 2026-10-29): every look is the family's Row block (16.2), one row of 28, 40 or 56 for
-  one, two or three lines as its config states ([S-2440]), whole rows only (`KitPlanner.Fit`); a row
-  has no controls of its own (the hover actions are retired, [S-7033]: the menu and keys carry them).
+- Rows: the item base's ([S-16958]); a row has no controls of its own but an item's one action.
 - Detach: every hook disposed, every handler unsubscribed, safe twice.
 
 ### 6.2 `KitStatus`
@@ -584,7 +580,7 @@ its own in a list): the widget's glyph in its lead (in the caution role for a pr
 `KitScreen` of a problem kind), "--" its name, one sentence its detail line (several sources' failures in one,
 `KitScreen.Details` in its tooltip) and at its end one button, where an item's action stands: Accounts when
 `OffersAccounts`, else the grant page, else the widget's own action; else "--". A kit list on the item base
-(`KitBinding.Arranged`) draws the same state in its own first item (`ItemKit.ShowState`, `Stated(KitScreen)`). A face
+([S-16958]) draws the same state in its own first item (`ItemKit.ShowState`, `Stated(KitScreen)`). A face
 that is no list (the calendar's month) says the state worked out here as the message in its place
 (`MessageView.Show(ItemListState)`). The Set up state is not here: the card owns it, with the config's
 `ISetupRule.SetupSentence` ([S-1862]), the panel's plain rows under it (`ShowFace`).
@@ -1118,9 +1114,7 @@ whole cells), `Lay` for a stack, `Rows` / `Reach` / `Count` for like rows, `RowR
 own number, get-only, never stored and never a line, SPEC [S-19929]; `Lines` 1 or 2, copied in `Clone`, held to range in
 `Repair` where they are the user's) and `IListLayout` for its Layout tab, state
 `Sizing = c => KitSizing.Sizing(choice, addFooter)` (its natural) where `choice` is the rows as
-drawn (a one-line style has one line). An `IKitConfig` passes its rows to the plan by itself (`IKitConfig.Choices`); a view that
-plans itself passes `KitChoices.Rows`. The kit then plans one column, its lines, every field it has
-on, at every size; the rows keep their one size, the last one the card reaches cut by its foot; more items scroll
+drawn (a one-line style has one line). The list then stands at every size; the rows keep their one size, the last one the card reaches cut by its foot; more items scroll
 inside them (SPEC [S-14810]).
 
 Rows, list rows and their fills run edge to edge and carry the 12 side inset as their own padding; a chart, a tile's ground
@@ -1439,8 +1433,8 @@ language. No frame and no kind has a wording of its own for these.
 - **Tests** walk every 10 from 20 to 800 both ways, in every style and state, and skip nothing: never less said, every
   size a step, whole DIPs, no part over another or past the card, left equal to right. `CardWalk` and `BoxWalk`
   (`tests/Shared`) are the shared walks.
-- **Guards to run for a changed kind**: `WidgetStylesTests.S6001_`; `StateFixtureTests` (the every-kind fixture holds the kind's
-  new default config); `FamilyGuardTests.S6730_`; `ModuleConformanceTests.S6570_` (`HasItems` exactly when the view paints
+- **Guards to run for a changed kind**: `WidgetStylesTests.S6001_`; `EveryKindTests` (its default config loads and writes
+  back); `FamilyGuardTests.S6730_`; `ModuleConformanceTests.S6570_` (`HasItems` exactly when the view paints
   items); `HeadedBoxesTests.S20450_` (headed lists only); `SpecTagGuardTests`; `SettingsInputGuardTests`. A guard is not
   weakened for a kind.
 - **The gallery and the ready-made groups keep their small forms.** Never take a box out of `CuratedLayouts` or

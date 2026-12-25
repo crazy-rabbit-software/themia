@@ -1388,7 +1388,7 @@ strings in `Locales/panels/`; tests `WindowsPanelsTests`, the module host's `Win
   headings and the "See more" folds went with the item base, owner 2026-11-23). **Clear all** is the card
   menu's line ([S-12481]) and clears Windows' own list (`ClearNotifications`); an app's notifications are cleared
   and one is dismissed from the row's menu or with Delete, through `RemoveNotification` (the heading's
-  and the row's × are gone: a row has no controls of its own, G2, 2026-10-29, as the kit's [S-7033]).
+  and the row's × are gone: a row has no controls of its own, G2, 2026-10-29).
 - **[S-4403]** Access: a packaged Themia declares `userNotificationListener` (Package.appxmanifest).
   Windows' answer is Allowed (the list), Denied ("Notification access is off for Themia" and **Open
   settings** → `ms-settings:privacy-notifications`), Unspecified (never decided: **Allow** calls
@@ -1403,7 +1403,7 @@ strings in `Locales/panels/`; tests `WindowsPanelsTests`, the module host's `Win
   of a dotted or packaged id (`5319275A.WhatsAppDesktop_…!App` → WhatsAppDesktop). Icons come from the
   shared app-icon service as `shell:AppsFolder\<AUMID>` (packaged apps included, [S-3960]); the bell
   until one comes, and where none does.
-- **[S-4406]** A double-click (or Enter) on a notification opens its app; a click only focuses its row ([S-7065]; it opened on a click): `ShellLauncher.OpenApp`, the AUMID's Apps-folder
+- **[S-4406]** A click (or Enter) on a notification opens its app ([S-7075]): `ShellLauncher.OpenApp`, the AUMID's Apps-folder
   item, through its own allow list (`NotificationRules.AppTarget`: letters, digits, `. _ - ! { } \ :`
   and space, ≤ 512, no `..`, not rooted with a slash). The notification stays in Windows' list.
 - **[S-4407]** A dismissal shows at once: the feed hides the ids it dismissed until Windows' list no

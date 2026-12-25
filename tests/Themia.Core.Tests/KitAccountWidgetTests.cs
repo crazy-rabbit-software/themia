@@ -49,21 +49,6 @@ public sealed class KitAccountWidgetTests
         Assert.Same(goneScreen, KitScreens.SwitchedOff(Locale.En, goneScreen, [], ["home"]));
     }
 
-    [Fact]
-    public void S7050_a_kit_configs_choices_are_its_fields_by_default()
-        => Assert.Equal(new KitChoices(KitShow.When), ((IKitConfig)new Fields()).Choices);
-
-    private sealed class Fields : IKitConfig
-    {
-        public FeatureId? Needs => null;
-
-        public bool Configured => true;
-
-        public IReadOnlyList<string> AccountIds => [];
-
-        public KitShow Shows => KitShow.When;
-    }
-
     /// <summary>[S-7020] Alt+Shift+Up / Down move the focused item a place, not past the ends; with nothing focused they do nothing.</summary>
     [Fact]
     public void S7020_move_up_and_down_move_the_focused_item_within_the_list()

@@ -1275,15 +1275,14 @@ view (current bluetooth))". The device items below became the item base; their r
   the widget. Tests `ItemBaseTests.S17330_`.
 - **[S-17331]** **The Compact row**: one line, 30 on the default grid whatever its item has: the name (Body) and one fact after it, the end
   at the right, all on one base line ([S-21592], [S-21593]). Tests `ItemBaseTests.S16946_`, `ListItemTests`.
-- **[S-17332]** **The kit draws the item row** (a kit view builds no row of its own): a kit list in a density
-  (`KitRowsChoice.Density`, `KitRowsChoice.Of`; the plan's `KitPlan.Density`, its lines following it: Regular two, Compact one,
-  its rows `ItemLayout.RowNatural`'s 60 or 30, the add row 30 under them) draws each item as the item base's `ItemView` in that
-  density, standing as its `RowBlock`'s face (`RowBlock.Face`, `KitItemFace`): the kit's lead (its glyph; the site's icon) or
-  the widget's own (`KitRichLook.LeadAt`, the check) in the item's lead slot at its class's side ([S-21591]: `KitRichLook.Leads`), what
-  its look says on its lines (`KitRichLook.Lines`, `KitCheckLook.Lines`, [S-21592]; else the subtitle and the preview the plainest way), the time or a reading in the item's end, an age rewritten on the ticker; the check
-  look's done struck through. The row keeps the kit's keyboard ring, divider, pointer, menu and keys; a rename's box stands in
-  the face's title (`RowBlock.Words`). A list without a density keeps the family's rows of its lines (the agenda, the
-  mixer, screen time). Tests `KitRowsTests.S17332_`. The status glyph's room at the list's top end corner ([S-12813]) is the face's own (`ItemView.Room`), never its block's: taken from its texts before its end, the glyph standing there ([S-12834]), so the first row's end stands where every row's does in every state (WR-21).
+- **[S-17332]** **A check list draws the item row**: a list in a density (`KitRowsChoice.Of`; `KitPlan.Density`, its lines following it:
+  Regular two, Compact one, its rows `ItemLayout.RowNatural`'s 60 or 30, the add row 30 under them) draws each item as the item base's
+  `ItemView` in that density, standing as its `RowBlock`'s face (`RowBlock.Face`, `KitItemFace`): the check in the item's lead slot
+  ([S-21591]), what its look says on its lines (`KitCheckLook.Lines`, [S-21592]; else the subtitle), the due or a reading in the item's
+  end; done struck through. The row keeps the list's keyboard ring, divider, pointer, menu and keys; a rename's box stands in the face's
+  title (`RowBlock.Words`). Tests `KitRowsTests.S17332_`. The status glyph's room at the list's top end corner ([S-12813]) is the face's
+  own (`ItemView.Room`), never its block's: taken from its texts before its end, the glyph standing there ([S-12834]), so the first row's
+  end stands where every row's does in every state (WR-21).
 - **[S-17333]** **The lists on the one row** and where each starts (the user switches, [S-17330]): Mail (the sender's
   monogram, the mail glyph where the slot holds no two initials; sender over subject, the age at the end), Notifications (the
   app's icon), Contacts (the person's monogram or picture), Recent files (the file's own icon; name over folder), Feed (the
@@ -1527,7 +1526,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   its base line, a reading Body with its bar 40 before it. Where both have no room the figure stands alone (`ItemField.Bare`); the bar comes back before the next
   column does. A name longer than 120 keeps 120 before another column stands, or what its kind says (`ItemField.Least` on the name's field);
   beside a reading alone it keeps 60, so a narrow table says its readings.
-- **[S-21609]** **A heading in a list is 30 tall** in every item size (`KitPlanner.Heading`, `KitHeights`), whole cells, the items after it touching it.
+- **[S-21609]** **A heading in a list is 30 tall** in every item size (`KitChecks.Heading`, `KitHeights`), whole cells, the items after it touching it.
 - **[S-21610]** **From where a card is a list** (`HeadForms.IsList`): 160 wide and 100 tall, or 110 wide and 200 tall. A smaller one is the kind's own
   small face over the whole card (`HeadFrame.SmallFace`) in place of the title bar and the items; a message, a rolled-up widget, an open search and
   a rename win over it. The frame tells it what the card stands on (`HeadFrame.Ground`), a kind does not. Test
@@ -1752,11 +1751,11 @@ every list, one height a size: a larger size buys lines, never size. What stands
   draws one List item from the card's top edge, its card one item tall, so an item looks the
   same alone as in its list ([S-16637]).
 
-- **[S-16958]** **A kit widget on the item base** (`ItemKit`, `KitBinding.Arranged`): a kit list (Notifications,
-  Email) keeps its source, its screens, its state (drawn inside the list's own first item, `ItemKit.ShowState`, [S-16959]), its status and its actions ([S-7061]); its items are mapped onto the
-  base's and drawn by one `ItemList` in the config's arrangement in place of the kit's rows: a click or Enter runs an item's
-  primary action, a right click or the Menu key the kit's menu of it, Delete its delete action, the end's button the
-  widget's (Join).
+- **[S-16958]** **A kit widget on the item base** (`ItemKit`, `KitBinding`): a list widget (Notifications, Email, News, the clipboard
+  history) keeps its source, its screens, its state (drawn inside the list's own first item, `ItemKit.ShowState`, [S-16959]), its status
+  and its actions ([S-7061]); its items are mapped onto the base's (`KitText.Row`) and drawn by one `ItemList` in the config's
+  arrangement: a click or Enter runs an item's primary action, a right click or the Menu key the kit's menu of it, Ctrl+C its first
+  copy, Delete its delete action, the end's button the widget's (Join).
 - **[S-16959]** **Nothing to list keeps the face, its reason inside its first item** *(retired 2026-12-10)*: owner,
   2026-12-10, WR-44 and WR-46: a list with nothing to show is the quiet message in place of its items ([S-18670]).
 - **[S-20522]** **A read keeps the light under the pointer** (WR-13): a list draws its items again on every read (the network

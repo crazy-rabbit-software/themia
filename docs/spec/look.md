@@ -1256,7 +1256,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   room over the stated rows (whole pixels, the rest under the last), no gap between rows and no cap: the rows' hover
   bands touch one another and the card's edges; a row's texts and lead stay centred in it, so the first and last text
   stand about the inset from the card's edges. One rule, `ItemSize` (`Rows`, `Natural` before the box is measured); a
-  list takes the pitch, its rows stacked with no spacing (`KitPlan.RowHeight`, `KitPlanner.ListHeight(area)`). Fewer
+  list takes the pitch, its rows stacked with no spacing (`KitPlan.RowHeight`, `KitChecks.ListHeight(area)`). Fewer
   items than the config's rows leave the rest of those rows empty ([S-12800]). The add row ([S-3850], `AddFooterRow`)
   stands on the foot's inset under the rows. Under a search box or a table's column titles the rows' room starts under
   them. The folder's and the contacts' grids keep their foot inside the inset for their cells' marks ([S-12800]). Tests
@@ -1327,7 +1327,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   is fine if it happens, but there should not be a space at the top"). A list whose rows are the first thing in its
   card stands the inset over its view's top (`ListEdge`), so its first row's band reaches the card's top edge and its
   text stands about the inset under it, the same in every list; its rows run touching at their size, the last cut by
-  the card's foot edge ([S-14810], `ItemSize.Rows`: the view's height and the top inset; `KitPlanner.ListHeight`).
+  the card's foot edge ([S-14810], `ItemSize.Rows`: the view's height and the top inset; `KitChecks.ListHeight`).
   Under a tool line, a search box or column titles the rows start under them. A table's column titles are a band on the
   card's top edge as a row is (their Caption line with the inset over it in whole cells, 30 on the default grid), their
   words centred in it as a row's text, the first row right under it. A list keeps a place for every row its config
