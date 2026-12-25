@@ -111,13 +111,12 @@ internal sealed class NightLightToggleSource : ToggleSource
             return;
         }
 
-        if (!_usable)
+        var stored = Stored();
+        if (NightLightFollow.Blocked(_usable, stored))
         {
             Publish(ToggleReading.Blocked(ToggleBlock.TurnedOff), read);
             return;
         }
-
-        var stored = Stored();
 
         // The handler is only asked where the value does not read.
         var answered = stored is null ? await handler.ValueAsync().ConfigureAwait(false) : null;

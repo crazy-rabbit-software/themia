@@ -13473,7 +13473,8 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   (callback; 1 standard and 2 high savings are on), Windows 11 24H2 and later only (`NotOnWindows`
   elsewhere). Night light: switched through the Display handler; its state is the CloudStore
   blue-light value, read and followed ([S-3919]); Karpo's hand-written Bond rewrite of that value is
-  not ported.
+  not ported. The handler's "not applicable" blocks the tile only where that value does not read: on Windows 11 26300
+  it says so to every program while night light is on and it takes a switch. Tests `ToggleFollowingTests.S3911_`.
 - **[S-3912]** Rotation lock: `GetAutoRotationState` read as Windows' handler reads it (no sensor or
   not supported: no hardware; remote, multimon, docked, laptop: not now; else locked while disabled),
   switched by `SetAutoRotation` (user32 ordinal 2507), followed through HKLM `…\AutoRotation`.

@@ -82,6 +82,20 @@ public class ToggleFollowingTests
         Assert.Null(NightLightValue.Read(value));
     }
 
+    [Theory]
+    [InlineData("434201000A0201002A06D9A1BAD9062A2B0E15434201001000C614F7CDB1AEFB90E5EE01C21E0000000000", true)]
+    [InlineData("434201000A0201002A06D9A1BAD9062A2B0E1343420100C614F7CDB1AEFB90E5EE01C21E0100000000", false)]
+    public void S3919_a_value_of_windows_26300_reads_with_its_field_thirty(string hex, bool on)
+        => Assert.Equal(on, NightLightValue.Read(Convert.FromHexString(hex))!.Value.On);
+
+    [Fact]
+    public void S3911_a_handler_that_says_it_does_not_apply_blocks_only_where_no_value_reads()
+    {
+        Assert.False(NightLightFollow.Blocked(usable: false, NightLightValue.Read(On)));
+        Assert.True(NightLightFollow.Blocked(usable: false, stored: null));
+        Assert.False(NightLightFollow.Blocked(usable: true, stored: null));
+    }
+
     [Fact]
     public void S3919_the_smallest_value_of_the_shape_reads() =>
         Assert.False(NightLightValue.Read(Convert.FromHexString("434201000A0201002A06012A2B0E0843420100C6140100000000"))!.Value.On);

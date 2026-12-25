@@ -19,6 +19,7 @@ namespace Themia.Core.Widgets;
 ///   10 00                            field 0 (int32), only while night light is on
 ///   D0 0A &lt;varint&gt;                  field 10 (int32), on some PCs and not on others
 ///   C6 14 &lt;varint&gt;                  field 20: when it last changed, as a FILETIME
+///   C2 1E &lt;byte&gt;                    field 30 (bool), on Windows 11 26300 and later
 ///   00
 /// </code>
 /// Anything that is not exactly this shape reads as nothing (null), never as off.
@@ -43,6 +44,8 @@ public static class NightLightValue
     private static ReadOnlySpan<byte> TenField => [0xD0, 0x0A];
 
     private static ReadOnlySpan<byte> ChangedField => [0xC6, 0x14];
+
+    private static ReadOnlySpan<byte> ThirtyField => [0xC2, 0x1E];
 
     /// <summary>What <paramref name="data"/> says, or null where it is not exactly the shape above.</summary>
     public static State? Read(ReadOnlySpan<byte> data)
@@ -81,8 +84,18 @@ public static class NightLightValue
             ten = stored;
         }
 
-        if (!Take(inner, ref part, ChangedField) || Varint(inner, ref part) is not { } changed
-            || part != inner.Length - 1 || inner[part] != 0x00)
+        if (!Take(inner, ref part, ChangedField) || Varint(inner, ref part) is not { } changed)
+        {
+            return null;
+        }
+
+        // What it means is not known; it is a boolean and nothing else.
+        if (Take(inner, ref part, ThirtyField) && (part >= inner.Length || inner[part++] > 1))
+        {
+            return null;
+        }
+
+        if (part != inner.Length - 1 || inner[part] != 0x00)
         {
             return null;
         }
@@ -147,6 +160,13 @@ public sealed class NightLightFollow
             _expect = before is { } was ? (on, was) : null;
         }
     }
+
+    /// <summary>
+    /// [S-3911] Whether night light cannot be switched here: the handler says it does not apply and there is no value to say
+    /// otherwise. The handler's word alone is not enough: on Windows 11 26300 it answers "not applicable" to every program but
+    /// Windows' own panel, while night light is on and it takes a switch.
+    /// </summary>
+    public static bool Blocked(bool usable, NightLightValue.State? stored) => !usable && stored is null;
 
     /// <summary>What the tile shows from the value (<paramref name="stored"/>) and the handler's answer.</summary>
     public bool? Shown(NightLightValue.State? stored, bool? handler)
