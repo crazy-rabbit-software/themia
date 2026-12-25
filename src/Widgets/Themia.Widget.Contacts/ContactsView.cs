@@ -392,7 +392,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
     private List<ItemMenuEntry> BuildMenu(Contact contact) => ContactMenu.Of(contact, _widgetHost, () => _ = Refresh(force: true));
 }
 
-/// <summary>[S-587] A person's menu: their name and role, write, copy the address, call, message, copy the number, copy the name, Refresh.</summary>
+/// <summary>[S-587] A person's menu: their name and role, write (their further addresses under it), copy the address, call (their further numbers under it), message, copy the number, copy the name, Refresh.</summary>
 internal static class ContactMenu
 {
     private const string Scope = "contacts-widget";
@@ -408,12 +408,14 @@ internal static class ContactMenu
         if (ContactLinks.Build(ContactLinkKind.Email, contact.Email) is not null)
         {
             menu.Add(new(Glyphs.Mail, ContactsStr.CtxMenu_SendEmail.Text(), () => host.Launcher.OpenContactLink(ContactLinkKind.Email, contact.Email)));
+            Others(ContactLinkKind.Email, Glyphs.Mail, contact.OtherEmails);
             menu.Add(new(Glyphs.Copy, ContactsStr.CtxMenu_CopyEmail.Text(), () => Copy(contact.Email!)));
         }
 
         if (ContactLinks.Build(ContactLinkKind.Call, contact.Phone) is not null)
         {
             menu.Add(new(Glyphs.Call, ContactsStr.CtxMenu_Call.Text(), () => host.Launcher.OpenContactLink(ContactLinkKind.Call, contact.Phone)));
+            Others(ContactLinkKind.Call, Glyphs.Call, contact.OtherPhones);
             menu.Add(new(Glyphs.Unread, ContactsStr.CtxMenu_Message.Text(), () => host.Launcher.OpenContactLink(ContactLinkKind.Message, contact.Phone)));
         }
 
@@ -426,6 +428,10 @@ internal static class ContactMenu
         menu.Add(ItemMenuEntry.Separator);
         menu.Add(new(Glyphs.Refresh, Str.Common_Refresh.Text(), refresh));
         return menu;
+
+        // [S-23673] Every further address and number by itself, under the action it takes.
+        void Others(ContactLinkKind kind, string glyph, IEnumerable<string> values)
+            => menu.AddRange(values.Where(v => ContactLinks.Build(kind, v) is not null).Select(v => new ItemMenuEntry(glyph, v, () => host.Launcher.OpenContactLink(kind, v))));
     }
 
     private static void Copy(string text)

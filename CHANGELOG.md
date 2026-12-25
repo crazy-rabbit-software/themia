@@ -73,6 +73,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Startup, unlock and view change animations run as a wave across the screen, from the side of the view you go to. Joined widgets move together.
 - The size and layout of desktop icons are set where Windows has them: right-click the desktop, then View. They are gone from the General settings.
 - Importing settings asks with what changes alone, without the notes under it.
+- The contact widget has a title bar with the name, job and company, and two large buttons with the number and the address that call or write. It shows no initials any more, and says the same at every size.
+- The menu of a person lists all their numbers and addresses.
 - Widgets always stay where they are outside edit mode; only desktop icons can be moved, selected and deleted there. The Lock widgets setting is gone.
 - The empty part of a gauge or progress bar is plain; its sections get their colour only when the value reaches them.
 - The clock's seconds are switched on the Layout tab itself, no longer inside Details.
