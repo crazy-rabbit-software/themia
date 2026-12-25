@@ -101,18 +101,17 @@ public sealed class CalendarKindsTests
         Assert.False(typeof(Themia.Core.Widgets.IStyled).IsAssignableFrom(typeof(CalendarStripConfig)));
 
         var day = new CalendarDayModule().Descriptor;
-        Assert.Equal(DayStyle.Bar, new CalendarDayConfig().Style);
-        Assert.Equal(new Themia.Sdk.SizeDip(300, 130), day.Sizing(new CalendarDayConfig()).Natural);
-        Assert.Equal(new Themia.Sdk.SizeDip(300, 340), day.Sizing(new CalendarDayConfig { Style = DayStyle.Timeline }).Natural);
+        Assert.Equal(new Themia.Sdk.SizeDip(300, 330), day.Sizing(new CalendarDayConfig()).Natural);
+        Assert.False(typeof(Themia.Core.Widgets.IStyled).IsAssignableFrom(typeof(CalendarDayConfig)));
     }
 
     [Theory]
     [InlineData("meetings")]
     [InlineData("upNext")]
-    public void S22915_a_placed_list_of_meetings_becomes_the_days_timeline(string old)
+    public void S22915_a_placed_list_of_meetings_becomes_the_day(string old)
     {
         var day = Assert.IsType<CalendarDayConfig>(Themia.Core.Tests.ConfigJson.Read(old, $$"""{ "kind": "{{old}}", "accountIds": ["a"] }"""));
-        Assert.Equal((DayStyle.Timeline, "a"), (day.Style, day.AccountIds.Single()));
+        Assert.Equal("a", day.AccountIds.Single());
         Assert.Empty(day.Repair());
     }
 

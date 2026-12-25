@@ -13,6 +13,21 @@ public sealed record EventScope(DateTimeOffset Now, TimeZoneInfo Zone, Locale Lo
     public DateOnly Today => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(Now, Zone).DateTime);
 }
 
+/// <summary>[S-23342] The widths of a day's column of times: the widest on the user's clock, and without the half of the day.</summary>
+public readonly record struct EventTimes(double Whole, double Brief);
+
+/// <summary>[S-23342] An event that still runs beside a row's own: its lane, its colour, whether it is over, and where on the row's own time it ends (1: with it or after it).</summary>
+/// <param name="GoesOn">It still runs when the next event begins.</param>
+public readonly record struct EventBeside(int Lane, string? Colour, bool Quiet, double Ends, bool GoesOn);
+
+/// <summary>[S-23342] What a row of one day's list knows of the day: the times' column, its lane among the events it overlaps, and where now is in it.</summary>
+/// <param name="EndBrief">Its end without the half of the day.</param>
+/// <param name="Lane">Its bar's place: 0, or further in while others run beside it.</param>
+/// <param name="Beside">What began before it and still runs.</param>
+/// <param name="GoesOn">It still runs when the next event begins: its bar goes on into that row.</param>
+/// <param name="Now">How much of it has passed, 0 to 1, on the one row that marks now; null on every other.</param>
+public sealed record EventTrack(EventTimes Times, string EndBrief = "", int Lane = 0, IReadOnlyList<EventBeside>? Beside = null, bool GoesOn = false, double? Now = null);
+
 /// <summary>
 /// [S-21870] One event (or birthday) as every list of the calendar and meeting widgets says it: its facts in words, its state, and nothing of
 /// where they stand (<see cref="EventRowLayout"/>). An empty text is a fact it does not have.
@@ -97,6 +112,9 @@ public sealed record EventRow
 
     /// <summary>Joining is what the user needs now: from <see cref="NextMeetingRules.LeadIn"/> before its start until its end. Join takes the accent then only.</summary>
     public bool Near { get; init; }
+
+    /// <summary>[S-23342] Its place in a day's list, whose rows say their times in a column; null in every other list.</summary>
+    public EventTrack? Track { get; init; }
 
     /// <summary>Whether its text is quiet.</summary>
     public bool Quiet => Over || Declined;

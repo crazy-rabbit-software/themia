@@ -73,7 +73,7 @@ public sealed partial class ItemView
         var shows = item.Event is not null && _icon is null && _style != ItemStyle.Table;
         if (shows && _event is null)
         {
-            _event = new Themia.Sdk.WinUI.Schedule.EventEntryView();
+            _event = new Themia.Sdk.WinUI.Schedule.EventEntryView(() => Acted?.Invoke(this));
             _event.SizeChanged += (_, _) => Rule(); // [S-20495] its text starts elsewhere in a narrow row
             Children.Add(_event);
         }

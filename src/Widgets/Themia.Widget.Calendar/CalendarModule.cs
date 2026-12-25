@@ -112,12 +112,9 @@ public sealed class CalendarStripModule : CalendarKindModule
     };
 }
 
-/// <summary>[S-17686] The day (kind <c>calendarDay</c>): one day as a thick bar, or its events in time order with Join.</summary>
+/// <summary>[S-17686] The day (kind <c>calendarDay</c>): one day's events in time order, with Join.</summary>
 public sealed class CalendarDayModule : CalendarKindModule
 {
-    /// <summary>[S-22915] What a replaced list of meetings is set to; its own row settings are not the day's.</summary>
-    private const string Timeline = """{ "style": "timeline" }""";
-
     public override WidgetDescriptor Descriptor { get; } = new()
     {
         Id = new("calendarDay"),
@@ -134,8 +131,8 @@ public sealed class CalendarDayModule : CalendarKindModule
         Links = CalendarLinks,
         Add = new(AddFolderId.CalendarMail, 0, 5),
 
-        // [S-22915] The Meetings list's job is the day's now, a placed one becomes its timeline.
-        Merges = [new MergeFrom("meetings") { Writes = Timeline }, new MergeFrom("upNext") { Writes = Timeline }],
+        // [S-22915] The Meetings list's job is the day's now, a placed one becomes it.
+        Merges = [new MergeFrom("meetings"), new MergeFrom("upNext")],
     };
 }
 

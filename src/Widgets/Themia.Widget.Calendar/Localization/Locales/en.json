@@ -1,5 +1,5 @@
 {
-  "$englishOnly": ["calendar.head.today", "calendar.yearNumbers", "styles.calendar.events", "styles.calendar.strip", "calendar.desc.month", "calendar.desc.week", "calendar.desc.strip", "calendar.desc.day", "calendar.desc.year", "calendar.desc.agenda", "calendar.board.done", "calendar.board.doneShort", "calendar.board.nothing", "calendar.board.free", "calendar.board.freeDay", "calendar.week", "calendar.daysLeft", "calendar.nextAt", "calendar.nextShort", "calendar.nextUntil", "calendar.nothingUntil", "calendar.freeToday", "calendar.free", "calendar.nothingPlanned", "calendar.daysShort", "calendar.comingAllDay", "calendar.birthdayWhen", "styles.calendar.blocks", "styles.calendar.names", "styles.calendar.bar", "styles.calendar.timeline", "calendar.day.joinOnly.label", "calendar.hours.from", "calendar.hours.to", "calendar.shownDays"],
+  "$englishOnly": ["calendar.head.today", "calendar.yearNumbers", "styles.calendar.events", "styles.calendar.strip", "calendar.desc.month", "calendar.desc.week", "calendar.desc.strip", "calendar.desc.day", "calendar.desc.year", "calendar.desc.agenda", "calendar.board.done", "calendar.board.doneShort", "calendar.board.nothing", "calendar.board.free", "calendar.board.freeDay", "calendar.week", "calendar.daysLeft", "calendar.nextAt", "calendar.nextShort", "calendar.nextUntil", "calendar.nothingUntil", "calendar.freeToday", "calendar.free", "calendar.nothingPlanned", "calendar.daysShort", "calendar.comingAllDay", "calendar.birthdayWhen", "styles.calendar.blocks", "styles.calendar.names", "calendar.day.joinOnly.label", "calendar.hours.from", "calendar.hours.to", "calendar.shownDays"],
   "calendar.agendaEvents.label": "Agenda events",
   "calendar.noUpcoming": "Nothing coming up",
   "calendar.today": "Today",
@@ -35,7 +35,7 @@
   "calendar.desc.month": "The month's days with your events and birthdays",
   "calendar.desc.week": "The days of the week with your events, their times and names",
   "calendar.desc.strip": "How long each day of the week is booked",
-  "calendar.desc.day": "One day as a bar, or its events in time order with Join",
+  "calendar.desc.day": "One day's events in time order, with Join for online meetings",
   "calendar.desc.year": "The twelve months of the year",
   "calendar.desc.agenda": "What is coming up, day by day",
   "calendar.head.today": {
@@ -59,8 +59,6 @@
   "calendar.birthdayWhen": "birthday · {when}",
   "styles.calendar.blocks": "Blocks",
   "styles.calendar.names": "With names",
-  "styles.calendar.bar": "Bar",
-  "styles.calendar.timeline": "Timeline",
   "calendar.day.joinOnly.label": "Only online meetings",
   "calendar.hours.from": "Day starts at",
   "calendar.hours.to": "Day ends at",

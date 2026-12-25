@@ -33,8 +33,8 @@ public sealed class CalendarSizingTests
     {
         var agenda = new CalendarAgendaConfig { AgendaDays = 9999 };
         Assert.NotEmpty(agenda.Repair());
-        var day = (CalendarDayConfig)new CalendarDayConfig { Style = DayStyle.Timeline, JoinOnly = true }.Clone();
-        Assert.Equal((DayStyle.Timeline, true), (day.Style, day.JoinOnly));
+        var day = (CalendarDayConfig)new CalendarDayConfig { JoinOnly = true }.Clone();
+        Assert.True(day.JoinOnly);
 
         var copy = (CalendarStripConfig)new CalendarStripConfig { WeekFrom = WeekFirstDay.Today }.Clone();
         Assert.Equal(WeekFirstDay.Today, copy.WeekFrom);

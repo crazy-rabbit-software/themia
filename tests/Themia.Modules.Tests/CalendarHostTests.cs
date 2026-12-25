@@ -86,13 +86,12 @@ public sealed class CalendarHostTests
         Assert.Equal(["mon", "sat"], ConfigOf<CalendarWeekConfig>(wrong, Week).Days!);
         Assert.Contains(wrong.Repairs, r => r.Contains("week days", StringComparison.Ordinal));
 
-        // A look the day no longer has is its first one, said in the log.
+        // [S-23340] The day has one look: a card stored with its bar or its timeline stays, its key dropped, said in the log.
         var kind = new WidgetId("calendarDay");
-        var day = StateDocument.Parse(StateWith(kind, """{"kind":"calendarDay","style":"list","showBirthdays":false}""").ToJsonString());
+        var day = StateDocument.Parse(StateWith(kind, """{"kind":"calendarDay","style":"bar","showBirthdays":false}""").ToJsonString());
         Assert.Equal(ParseRefusal.None, day.Refusal);
         Assert.False(ConfigOf<CalendarDayConfig>(day, kind).ShowBirthdays);
-        Assert.Equal(DayStyle.Bar, ConfigOf<CalendarDayConfig>(day, kind).Style);
-        Assert.Contains(day.Repairs, r => r.Contains("style unknown", StringComparison.Ordinal));
+        Assert.Contains(day.Repairs, r => r.Contains("unknown config key 'style'", StringComparison.Ordinal));
     }
 
     [Fact]

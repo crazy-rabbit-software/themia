@@ -451,7 +451,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// </summary>
     private void Draw()
     {
-        _draw = _style == ItemStyle.Table ? _draw with { Columns = TableColumns(out var inner), Inner = inner } : _draw with { EndWidth = LineEnd(), Ends = (LineEnd(ItemEndKind.Reading), LineEnd(ItemEndKind.Text)), NameWidth = LineName(), ContextWidth = LineContext(), Led = Leads(), KeepsLead = _items.Any(i => i.Lines?.KeepsLead == true), OfEvents = _items.Any(i => i.Event is not null) };
+        _draw = _style == ItemStyle.Table ? _draw with { Columns = TableColumns(out var inner), Inner = inner } : _draw with { EndWidth = LineEnd(), Ends = (LineEnd(ItemEndKind.Reading), LineEnd(ItemEndKind.Text)), NameWidth = LineName(), ContextWidth = LineContext(), Led = Leads(), KeepsLead = _items.Any(i => i.Lines?.KeepsLead == true), OfEvents = _items.Any(i => i.Event is not null), Times = _items.FirstOrDefault(i => i.Event?.Track is not null)?.Event?.Track?.Times };
         _due.Reset(Math.Min(_items.Count, _views.Count));
         ShowTitles(_draw);
 

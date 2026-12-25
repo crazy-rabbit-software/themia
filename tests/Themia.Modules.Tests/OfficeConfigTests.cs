@@ -95,7 +95,7 @@ public sealed class OfficeConfigTests
     [InlineData("calendar", "month", CalendarStyle.Month)]
     [InlineData("calendarWeek", "hours", CalendarStyle.Week)]
     [InlineData("calendarStrip", null, CalendarStyle.Week)]
-    [InlineData("calendarDay", "bar", CalendarStyle.Day)]
+    [InlineData("calendarDay", null, CalendarStyle.Day)]
     [InlineData("calendarYear", null, CalendarStyle.Year)]
     [InlineData("calendarAgenda", null, CalendarStyle.Agenda)]
     public void S17683_each_calendar_kind_stores_its_own_style_and_draws_its_span(string kind, string? style, CalendarStyle layout)
@@ -136,7 +136,7 @@ public sealed class OfficeConfigTests
         { "calendar", ["style"] },
         { "calendarWeek", ["fromHour", "style", "toHour", "weekFrom"] },
         { "calendarStrip", ["weekFrom"] },
-        { "calendarDay", ["joinOnly", "style"] },
+        { "calendarDay", ["joinOnly"] },
         { "calendarYear", ["hiddenParts"] },
         { "calendarAgenda", ["agendaCount", "agendaDays"] },
     };

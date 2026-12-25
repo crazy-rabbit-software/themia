@@ -49,6 +49,9 @@ public sealed record AgendaLines(IReadOnlyList<Item> Items, IReadOnlyList<DateOn
         return From(EventRows.Led(lines), facts.Today);
     }
 
+    /// <summary>[S-23340] <paramref name="rows"/> of one day, without a heading.</summary>
+    public static AgendaLines Rows(DateOnly day, IEnumerable<EventRow> rows) => From([.. rows.Select(r => new EventLine(r.AllDay ? EventLineKind.AllDay : EventLineKind.Event, day, Row: r))], day);
+
     private static AgendaLines From(IReadOnlyList<EventLine> lines, DateOnly today)
     {
         var items = new List<Item>();
