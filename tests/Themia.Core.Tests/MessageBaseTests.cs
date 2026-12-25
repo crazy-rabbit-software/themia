@@ -17,7 +17,7 @@ public sealed class MessageBaseTests
     private static readonly MessageLabel Retry = new(59, 47);
 
     /// <summary>A failed load: its ladder and Retry.</summary>
-    private static readonly MessageMeasure Failed = Said([Reach, "No answer", "Failed"], action: true);
+    internal static readonly MessageMeasure Failed = Said([Reach, "No answer", "Failed"], action: true);
 
     /// <summary>The same on a card without a title bar: the widget's name first.</summary>
     private static readonly MessageMeasure Named = Failed with { Name = Text("Air quality", FamilyType.CaptionSize) };
@@ -31,7 +31,7 @@ public sealed class MessageBaseTests
         Labels = [new(170, 140), new(59, 45)], ActionGlyph = true,
     };
 
-    private static readonly Dictionary<string, MessageMeasure> Every = new()
+    internal static readonly Dictionary<string, MessageMeasure> Every = new()
     {
         ["failed"] = Failed,
         ["failed, named"] = Named,
@@ -50,67 +50,11 @@ public sealed class MessageBaseTests
     };
 
     /// <summary>Text as the view measures it: about 0.44 em a letter, broken between its words.</summary>
-    private static MessageText Text(string text, double size)
+    internal static MessageText Text(string text, double size)
         => new(Math.Ceiling(text.Length * size * 0.44), [.. text.Split(' ').Select(w => Math.Ceiling(w.Length * size * 0.44))], size * 0.3);
 
-    private static MessageMeasure Said(string[] wordings, bool action = false)
+    internal static MessageMeasure Said(string[] wordings, bool action = false)
         => new([.. wordings.Select(w => new MessageWords(Text(w, FamilyType.BodySize), Text(w, FamilyType.CaptionSize)))], 0, action ? [Retry] : [], action);
-
-    /// <summary>
-    /// What a message drawn so says: every wording from the drawn one down, since a longer one says the shorter. Without the button it has, its
-    /// longer wordings and its name are left out: they give way to it ([S-22526]).
-    /// </summary>
-    private static IEnumerable<string> Facts(MessageLay lay, MessageMeasure m) => All(lay, m).Where(f => !Yields(lay, m) || !(f == "the name" || Longer(f)));
-
-    private static bool Yields(MessageLay lay, MessageMeasure m) => m.Labels is { Count: > 0 } && lay.Action.Width <= 0;
-
-    private static bool Longer(string fact) => fact.StartsWith("wording", StringComparison.Ordinal);
-
-    private static IEnumerable<string> All(MessageLay lay, MessageMeasure m)
-    {
-        if (Drawn(lay).Any())
-        {
-            yield return "that something is the matter";
-        }
-
-        if (lay.Sentence.Width > 0 && lay.Wording >= 0)
-        {
-            for (var n = lay.Wording; n < m.Wordings.Count; n++)
-            {
-                yield return $"wording {n}";
-            }
-
-            if (lay.Glyph.Width > 0)
-            {
-                yield return "the picture";
-            }
-
-            if (lay.Name.Width > 0)
-            {
-                yield return "the name";
-            }
-
-            // The type's step is one too: no larger card sets its words smaller.
-            foreach (var step in new[] { 9, 12, 14 }.Where(s => (lay.Caption ? 12 : 14) * lay.Scale >= s - 0.001))
-            {
-                yield return $"words of {step}";
-            }
-        }
-
-        if (lay.Detail.Width > 0)
-        {
-            yield return "the detail";
-        }
-
-        if (lay.Action.Width > 0)
-        {
-            yield return "the action";
-            for (var n = lay.Label; n >= 0 && n < m.Labels!.Count; n++)
-            {
-                yield return $"label {n}";
-            }
-        }
-    }
 
     /// <summary>A trouble's mark without room for a pixel of it was drawn at a scale of nothing: its size over that was no number, and the card threw at every layout.</summary>
     [Fact]
@@ -122,73 +66,8 @@ public sealed class MessageBaseTests
             for (var height = 0.0; height <= 60; height += 0.5)
             {
                 var lay = MessageLayout.Lay(width, height, said);
-                Assert.True(lay.Scale > 0 && lay.GlyphSize >= 0 && lay.Glyph.Width >= 0 && lay.Glyph.Height >= 0, $"{width}x{height}: {lay}");
+                Check.True(lay.Scale > 0 && lay.GlyphSize >= 0 && lay.Glyph.Width >= 0 && lay.Glyph.Height >= 0, $"{width}x{height}: {lay}");
             }
-        }
-    }
-
-    [Fact]
-    public void S22522_a_larger_card_never_says_less()
-    {
-        foreach (var (state, m) in Every)
-        {
-            BoxWalk.Contain(state, (w, h) => Facts(MessageLayout.Lay(w, h, m), m));
-        }
-    }
-
-    [Fact]
-    public void S22526_without_its_button_a_larger_card_never_says_less_either()
-    {
-        foreach (var (state, m) in Every.Where(e => e.Value.Labels is { Count: > 0 }))
-        {
-            for (var width = 20.0; width <= 800; width += 10)
-            {
-                for (var height = 20.0; height <= 800; height += 10)
-                {
-                    var lay = MessageLayout.Lay(width, height, m);
-                    foreach (var next in new[] { MessageLayout.Lay(width + 10, height, m), MessageLayout.Lay(width, height + 10, m) }.Where(n => Yields(lay, m) && Yields(n, m)))
-                    {
-                        Assert.True(!All(lay, m).Except(All(next, m)).Any(), $"{state} {width}x{height}: {lay} then {next}");
-                    }
-                }
-            }
-        }
-    }
-
-    /// <summary>
-    /// A box that shows the button never loses it in a larger one. "Start a list" stood in 110x100 and in no 160x100 nor 200x50. Only where the
-    /// title bar comes between the two, which is the box's alone ([S-22528]), may what is left be too low for it: under 120 high, never above.
-    /// </summary>
-    [Fact]
-    public void S22526_a_box_that_shows_the_button_never_loses_it_in_a_larger_one()
-    {
-        var list = Said(["Pick or start a list kept on this PC", "No list"], action: true) with { Labels = [new(92, 76)], Pictured = false };
-        MessageMeasure[] kinds = [list, list with { ActionGlyph = false }, .. Every.Values.Where(m => m.Labels is { Count: > 0 })];
-        foreach (var item in new[] { HeadItem.Row(60, FamilyShape.Row1, lead: true), new HeadItem(60, 40, Own: true) })
-        {
-            var lost = new List<string>();
-            foreach (var m in kinds)
-            {
-                bool Bar(double w, double h) => HeadForms.Fit(w, h, HeadLayout.NaturalBand, 90, item) == HeadForm.Bar;
-                bool Acts(double w, double h) => MessageLayout.Lay(w, Bar(w, h) ? h - HeadLayout.NaturalBand : h, m).Action.Width > 0;
-                for (var w = 20.0; w <= 400; w += 5)
-                {
-                    for (var h = 20.0; h <= 300; h += 5)
-                    {
-                        if (Acts(w, h) && new[] { (W: w + 5, H: h), (W: w, H: h + 5) }.Any(n => !Acts(n.W, n.H) && (Bar(n.W, n.H) == Bar(w, h) || n.H >= 120)))
-                        {
-                            lost.Add($"{m.Wordings[^1].Caption.Width}/{m.Labels![^1].Small}/{m.ActionGlyph} {w}x{h}");
-                        }
-                    }
-                }
-            }
-
-            Assert.True(lost.Count == 0, $"{lost.Count}: {string.Join(", ", lost.Take(40))}");
-        }
-
-        foreach (var (w, h) in new[] { (110, 100), (160, 100), (200, 50) })
-        {
-            Assert.True(MessageLayout.Lay(w, h == 50 ? h : h - HeadLayout.NaturalBand, list).Action.Width > 0, $"{w}x{h}");
         }
     }
 
@@ -205,7 +84,7 @@ public sealed class MessageBaseTests
         var note = Said(["This note was deleted", "Deleted"], action: true) with { Labels = [new(114, 96)], Pictured = false };
         foreach (var body in new[] { height, height - HeadLayout.NaturalBand }.Where(b => b >= 50))
         {
-            Assert.True(MessageLayout.Lay(width, body, note).Action.Width > 0, $"{width}x{body}");
+            Check.True(MessageLayout.Lay(width, body, note).Action.Width > 0, $"{width}x{body}");
         }
     }
 
@@ -222,71 +101,6 @@ public sealed class MessageBaseTests
         Assert.Null(MessageRules.Mark(setup));
     }
 
-    /// <summary>A deleted note was at 14 in 180x60 and at 12 in 200x60: the same words never stand smaller in a larger box.</summary>
-    [Fact]
-    public void S22522_the_same_words_never_fall_a_step_in_a_larger_box()
-    {
-        static double Size(MessageLay lay) => (lay.Caption ? 12 : 14) * lay.Scale;
-        var note = Said(["This note was deleted", "Deleted"], action: true) with { Labels = [new(114, 96)], Pictured = false };
-        foreach (var (state, m) in Every.Append(new("deleted note", note)).Append(new("deleted note, no glyph", note with { ActionGlyph = false })))
-        {
-            for (var width = 20.0; width <= 500; width += 5)
-            {
-                for (var height = 20.0; height <= 260; height += 5)
-                {
-                    var lay = MessageLayout.Lay(width, height, m);
-                    foreach (var next in new[] { MessageLayout.Lay(width + 5, height, m), MessageLayout.Lay(width, height + 5, m) })
-                    {
-                        Assert.True(next.Wording != lay.Wording || Size(next) >= Size(lay) - 0.001, $"{state} {width}x{height}: {lay} then {next}");
-                    }
-                }
-            }
-        }
-    }
-
-    /// <summary>The bar stands by the box, whatever the body says: under it the message takes the wording that fits there.</summary>
-    [Fact]
-    public void S22528_under_a_title_bar_the_message_says_what_the_body_holds()
-    {
-        var band = HeadLayout.NaturalBand;
-        foreach (var item in new[] { HeadItem.Row(60, FamilyShape.Row1, lead: true), new HeadItem(60, 40, Own: true) })
-        {
-            HeadForm Form(double w, double h) => HeadForms.Fit(w, h, band, 90, item);
-            MessageLay At(double w, double h, MessageMeasure m) => MessageLayout.Lay(w, Form(w, h) == HeadForm.Bar ? h - band : h, m);
-            foreach (var (state, m) in Every)
-            {
-                // Two cards alike in their bar: the larger says all the smaller does.
-                foreach (var bar in new[] { true, false })
-                {
-                    var said = new Dictionary<(double W, double H), HashSet<string>>();
-                    for (var w = 20.0; w <= 800; w += 10)
-                    {
-                        for (var h = 20.0; h <= 800; h += 10)
-                        {
-                            if (Form(w, h) == HeadForm.Bar == bar)
-                            {
-                                said[(w, h)] = [.. Facts(At(w, h, m), m)];
-                            }
-                        }
-                    }
-
-                    Assert.NotEmpty(said);
-                    foreach (var ((w, h), facts) in said)
-                    {
-                        Assert.True(facts.Count > 0, $"{state} {w}x{h} is empty");
-                        foreach (var next in new[] { (w + 10, h), (w, h + 10) })
-                        {
-                            Assert.True(!said.TryGetValue(next, out var more) || facts.IsSubsetOf(more), $"{state}: {w}x{h} says more than {next}");
-                        }
-                    }
-                }
-            }
-        }
-
-        var under = MessageLayout.Lay(200, 100 - band, Failed);
-        Assert.Equal((HeadForm.Bar, 0, true), (HeadForms.Fit(200, 100, band, 90, new HeadItem(60, 40, Own: true)), under.Wording, under.Action.Width > 0));
-    }
-
     [Fact]
     public void S22524_every_part_stands_inside_every_card_centred_on_a_step_and_apart()
     {
@@ -297,31 +111,31 @@ public sealed class MessageBaseTests
                 for (var height = 20.0; height <= 800; height += height < 200 ? 10 : 100)
                 {
                     var lay = MessageLayout.Lay(width, height, m);
-                    var at = $"{state} {width}x{height} {lay}";
+                    string At() => $"{state} {width}x{height} {lay}";
                     var boxes = Drawn(lay).ToList();
-                    Assert.True(boxes.Count > 0, at);
+                    Check.True(boxes.Count > 0, $"{At()}");
                     var (across, down) = (FamilySpace.CentredInsetAt(width) - 0.01, FamilySpace.CentredInsetAt(height) - 0.01);
-                    Assert.True(boxes.All(b => b.X >= across && b.Right <= width - across && b.Y >= down && b.Bottom <= height - down), at);
+                    Check.True(boxes.All(b => b.X >= across && b.Right <= width - across && b.Y >= down && b.Bottom <= height - down), $"{At()}");
 
                     var block = lay.Block;
-                    Assert.True(Math.Abs(width - block.Right - block.X) < 0.01 && Math.Abs(height - block.Bottom - block.Y) < 0.01, at);
+                    Check.True(Math.Abs(width - block.Right - block.X) < 0.01 && Math.Abs(height - block.Bottom - block.Y) < 0.01, $"{At()}");
 
                     // One of the family's sizes; under them only the shortest words, or the mark.
-                    Assert.True(lay.Scale is > 0 and <= 1, at);
-                    Assert.True(lay.Scale >= 0.999 || lay is { Form: MessageForm.Icon or MessageForm.Dash or MessageForm.Text, Says: <= 1 }, at);
-                    Assert.True(lay.GlyphSize is 0 or 16 or 32 || lay.Form == MessageForm.Icon, at);
-                    Assert.True(lay.Form != MessageForm.Icon || lay.GlyphSize is >= ScaleFloor.Glyph and <= 16, at);
-                    Assert.True(lay.Form == MessageForm.Icon || lay.Scale >= 0.999 || Math.Abs((lay.Caption ? 12 : 14) * lay.Scale - ScaleFloor.Text) < 0.001, at);
+                    Check.True(lay.Scale is > 0 and <= 1, $"{At()}");
+                    Check.True(lay.Scale >= 0.999 || lay is { Form: MessageForm.Icon or MessageForm.Dash or MessageForm.Text, Says: <= 1 }, $"{At()}");
+                    Check.True(lay.GlyphSize is 0 or 16 or 32 || lay.Form == MessageForm.Icon, $"{At()}");
+                    Check.True(lay.Form != MessageForm.Icon || lay.GlyphSize is >= ScaleFloor.Glyph and <= 16, $"{At()}");
+                    Check.True(lay.Form == MessageForm.Icon || lay.Scale >= 0.999 || Math.Abs((lay.Caption ? 12 : 14) * lay.Scale - ScaleFloor.Text) < 0.001, $"{At()}");
 
                     // The picture beside the sentence alone, at its own step; the button beside every wording.
-                    Assert.True(lay.Form == MessageForm.Icon || lay.GlyphSize == 0 || (lay.Wording == 0 && !lay.Caption), at);
-                    Assert.True(lay.Action.Width <= 0 || Math.Abs(lay.Action.Width - m.Action(lay.Label, lay.Small)) < 0.01, at);
+                    Check.True(lay.Form == MessageForm.Icon || lay.GlyphSize == 0 || (lay.Wording == 0 && !lay.Caption), $"{At()}");
+                    Check.True(lay.Action.Width <= 0 || Math.Abs(lay.Action.Width - m.Action(lay.Label, lay.Small)) < 0.01, $"{At()}");
                     for (var i = 0; i < boxes.Count; i++)
                     {
                         for (var j = i + 1; j < boxes.Count; j++)
                         {
-                            Assert.True(boxes[i].Right <= boxes[j].X + 0.01 || boxes[j].Right <= boxes[i].X + 0.01
-                                || boxes[i].Bottom <= boxes[j].Y + 0.01 || boxes[j].Bottom <= boxes[i].Y + 0.01, at);
+                            Check.True(boxes[i].Right <= boxes[j].X + 0.01 || boxes[j].Right <= boxes[i].X + 0.01
+                                || boxes[i].Bottom <= boxes[j].Y + 0.01 || boxes[j].Bottom <= boxes[i].Y + 0.01, $"{At()}");
                         }
                     }
                 }
@@ -360,7 +174,7 @@ public sealed class MessageBaseTests
                 {
                     var lay = MessageLayout.Lay(width, height, m);
                     var size = (lay.Caption ? 12 : 14) * lay.Scale;
-                    Assert.True(lay.Form == MessageForm.Icon || steps.Any(s => Math.Abs(size - s) < 0.001), $"{state} {width}x{height}: {size}");
+                    Check.True(lay.Form == MessageForm.Icon || steps.Any(s => Math.Abs(size - s) < 0.001), $"{state} {width}x{height}: {size}");
                 }
             }
         }
@@ -385,7 +199,7 @@ public sealed class MessageBaseTests
                 {
                     var least = m.Wordings.Min(w => w.Caption.Width) * ScaleFloor.Text / FamilyType.CaptionSize;
                     var fits = least <= width - (2 * FamilySpace.CentredInsetAt(width));
-                    Assert.True(!fits || MessageLayout.Lay(width, height, m).Form is not (MessageForm.Icon or MessageForm.Dash), $"{state} {width}x{height}");
+                    Check.True(!fits || MessageLayout.Lay(width, height, m).Form is not (MessageForm.Icon or MessageForm.Dash), $"{state} {width}x{height}");
                 }
             }
         }
@@ -433,7 +247,7 @@ public sealed class MessageBaseTests
         var m = Said(["Kein Netz", "Not connected"]);
         for (var width = 40.0; width <= 300; width += 10)
         {
-            Assert.True(MessageLayout.Lay(width, 60, m).Wording is 0 or -1, $"{width}");
+            Check.True(MessageLayout.Lay(width, 60, m).Wording is 0 or -1, $"{width}");
         }
     }
 
@@ -445,7 +259,7 @@ public sealed class MessageBaseTests
             var words = FetchState.Wordings(Locale.En, status);
             Assert.All(words, w => Assert.False(string.IsNullOrWhiteSpace(w)));
             Assert.True(words.Zip(words.Skip(1)).All(p => p.Second.Length < p.First.Length), string.Join(" / ", words));
-            Assert.True(words[^1].Length <= 10, $"{status}: {words[^1]}");
+            Check.True(words[^1].Length <= 10, $"{status}: {words[^1]}");
         }
 
         Assert.Equal(["Can't reach the service", "No answer", "Failed"], FetchState.Wordings(Locale.En, FetchStatus.Unreachable));
@@ -527,18 +341,18 @@ public sealed class MessageBaseTests
         foreach (var (state, m) in Every)
         {
             var glyphs = 0;
-            for (var width = 20.0; width <= 800; width += 10)
+            foreach (var width in BoxSides.Of(state))
             {
-                for (var height = 20.0; height <= 400; height += 10)
+                foreach (var height in BoxSides.Of(state).Where(h => h <= 400))
                 {
                     var lay = MessageLayout.Lay(width, height, m);
                     glyphs += lay.Glyph.Width > 0 ? 1 : 0;
-                    Assert.True(lay.Form != (m.Pictured ? MessageForm.Dash : MessageForm.Icon), $"{state} {width}x{height}");
-                    Assert.True(lay.Form != MessageForm.Dash || lay is { Wording: -1, Sentence.Width: > 0, Action.Width: 0 }, $"{state} {width}x{height}");
+                    Check.True(lay.Form != (m.Pictured ? MessageForm.Dash : MessageForm.Icon), $"{state} {width}x{height}");
+                    Check.True(lay.Form != MessageForm.Dash || lay is { Wording: -1, Sentence.Width: > 0, Action.Width: 0 }, $"{state} {width}x{height}");
                 }
             }
 
-            Assert.True(glyphs > 0 == m.Pictured, $"{state}: {glyphs}");
+            Check.True(glyphs > 0 == m.Pictured, $"{state}: {glyphs}");
             Assert.Equal(m.Pictured ? MessageForm.Icon : MessageForm.Dash, MessageLayout.Lay(20, 20, m).Form);
         }
     }
@@ -582,14 +396,15 @@ public sealed class MessageBaseTests
             var button = m.ActionGlyph ? MessageLayout.SmallActionHeight : m.Labels!.Min(l => l.Small);
             for (var width = 20.0; width <= 400; width += 5)
             {
-                for (var height = 20.0; height <= 200; height += 2)
+                // Its room is under 100 high either way: every second DIP to there, then every cell.
+                for (var height = 20.0; height <= 200; height += height < 100 ? 2 : 10)
                 {
                     var (across, down) = (width - (2 * FamilySpace.CentredInsetAt(width)), height - (2 * FamilySpace.CentredInsetAt(height)));
                     var beside = word + FamilySpace.ColumnGap + button <= across && down >= MessageLayout.SmallActionHeight;
                     var under = Math.Max(word, button) <= across
                         && FamilyType.Caption.LineHeight + FamilySpace.S1 + MessageLayout.SmallActionHeight <= height - (2 * FamilySpace.InsetAt(height));
                     var lay = MessageLayout.Lay(width, height, m);
-                    Assert.True(lay.Action.Width > 0 || !(beside || under), $"{state} {width}x{height}: {lay}");
+                    Check.True(lay.Action.Width > 0 || !(beside || under), $"{state} {width}x{height}: {lay}");
                 }
             }
         }
@@ -617,7 +432,7 @@ public sealed class MessageBaseTests
             {
                 var lay = MessageLayout.Lay(width, height, Named);
                 var strip = height - (2 * FamilySpace.CentredInsetAt(height)) < 36;
-                Assert.True(strip ? lay.Name.Width <= 0 : lay.Name.Width > 0 || lay.Wording is -1 or 2, $"{width}x{height}: {lay}");
+                Check.True(strip ? lay.Name.Width <= 0 : lay.Name.Width > 0 || lay.Wording is -1 or 2, $"{width}x{height}: {lay}");
                 Assert.Equal(0, MessageLayout.Lay(width, height, Failed).Name.Width);
             }
         }
@@ -636,7 +451,7 @@ public sealed class MessageBaseTests
                 {
                     var looks = alike.Select(m => MessageLayout.Lay(width, height, m with { Pictured = pictured }))
                         .Select(l => (l.Form, l.GlyphSize, l.Small, l.Caption, l.SentenceLines)).Distinct().ToList();
-                    Assert.True(looks.Count == 1, $"{width}x{height}: {string.Join(" / ", looks)}");
+                    Check.True(looks.Count == 1, $"{width}x{height}: {string.Join(" / ", looks)}");
                 }
             }
         }
@@ -709,14 +524,14 @@ public sealed class MessageBaseTests
     {
         foreach (var (state, m) in Every)
         {
-            for (var width = 20.0; width <= 800; width += 10)
+            foreach (var width in BoxSides.Of(state))
             {
-                for (var height = 20.0; height <= 400; height += 10)
+                foreach (var height in BoxSides.Of(state).Where(h => h <= 400))
                 {
                     var lay = MessageLayout.Lay(width, height, m);
-                    Assert.True(lay.Form != MessageForm.Line || lay.GlyphSize == 0 || lay.SentenceLines <= MessageLayout.BesideLines, $"{state} {width}x{height} {lay}");
-                    Assert.True(lay.Form != MessageForm.Line || lay.SentenceLines <= MessageLayout.PictureLines, $"{state} {width}x{height} {lay}");
-                    Assert.True(lay.Form != MessageForm.Stack || height - lay.Block.Bottom >= FamilySpace.InsetAt(height) - 0.01, $"{state} {width}x{height} {lay}");
+                    Check.True(lay.Form != MessageForm.Line || lay.GlyphSize == 0 || lay.SentenceLines <= MessageLayout.BesideLines, $"{state} {width}x{height} {lay}");
+                    Check.True(lay.Form != MessageForm.Line || lay.SentenceLines <= MessageLayout.PictureLines, $"{state} {width}x{height} {lay}");
+                    Check.True(lay.Form != MessageForm.Stack || height - lay.Block.Bottom >= FamilySpace.InsetAt(height) - 0.01, $"{state} {width}x{height} {lay}");
                 }
             }
         }
@@ -820,7 +635,7 @@ public sealed class MessageBaseTests
         Assert.Equal(MessageCase.Quiet, MessageRules.Of(Screen(KitScreenKind.Loading)));
     }
 
-    private static IEnumerable<DipRect> Drawn(MessageLay lay)
+    internal static IEnumerable<DipRect> Drawn(MessageLay lay)
         => new[] { lay.Glyph, lay.Name, lay.Sentence, lay.Detail, lay.Action }.Where(b => b.Width > 0 && b.Height > 0);
 
     /// <summary>A body its title bar left no height once laid the message at scale 0, whose NaN boxes took the app down.</summary>

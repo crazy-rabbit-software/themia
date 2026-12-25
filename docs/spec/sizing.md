@@ -2214,7 +2214,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   longer wordings up to the whole sentence, all of it on the Body step, the picture, the detail line. Each level says all the one before said, and the
   richest that fits is drawn, so a card that contains another never says less (but where its button first fits, for which the sentence
   shortens, [S-22526]), and never sets the same words smaller: they are Body only where
-  everything they share the card with has room beside them. Tests `MessageBaseTests.S22522_` (every box from 20 to 800, both ways).
+  everything they share the card with has room beside them. Tests `MessageBoxTests.S22522_` (the boxes from 20 to 800, both ways).
 - **[S-22523]** **A reason is a ladder of wordings**, longest first, each the same said shorter ("Can't reach the service", "No
   answer", "Failed"): `ItemListState.Shorter`, `KitScreen.Shorter`, `KitStated.Shorter`; without one the sentence is all of it. The
   shared ones are `FetchState.Shorter` and the area `Locales/message/`; the kit's screens, the Set up, the wait for the device's
@@ -2239,13 +2239,13 @@ item base's machinery above draws them; what each base is stands in one place, t
   sentence shortens first and the picture goes before the button does. Where not even that fits, a click on the card runs the action
   (`MessageView.CardAction`), on a real desktop outside edit mode, as a click that opens ([S-2000]). A box that shows the button never
   loses it in a larger one, but where the title bar comes ([S-22528]) and leaves under it too little, in a card under 120 high. Tests
-  `MessageBaseTests.S22526_`.
+  `MessageBaseTests.S22526_`, `MessageBoxTests.S22526_`.
 - **[S-22527]** **Loading is quiet**: the word at the secondary text level, no strong weight, never an ellipsis alone ([S-18672]).
 - **[S-22528]** **A title bar does not follow the state** (the coordinator's ruling, 2026-12-24): whether a card shows its bar is
   the box's and the body's item's alone ([S-20791]), the same with the kind's face and with a message, for the bar says which
   widget it is that failed. Under it the message says the wording the body holds; where the face stands without a bar, or as the
   headline, the message has the whole card. A message handed to the frame (`HeadFrame.Message`) begins at the bar's foot, without
-  one at the card's edge. Tests `MessageBaseTests.S22528_`.
+  one at the card's edge. Tests `MessageBoxTests.S22528_`.
 - **[S-22529]** **A picture says which trouble it is; a message that is no trouble has none** (design rule D3; owner, 2026-12-23: "icons
   should not just be used as fillers", which outranks the glyph of the stacked design he chose before, WR-52): a failure's warning, the
   network's without one (`KitScreen.Offline`), Windows' location glyph while that is awaited, the pause of a paused card
