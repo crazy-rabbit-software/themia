@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Numerics;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
@@ -9,18 +10,18 @@ using Themia.Core.Motion;
 
 namespace Themia.App.Shell.Motion;
 
-/// <summary>One widget taking part in a show: its card and its logical geometry.</summary>
-internal readonly record struct MotionActor(WidgetCard Card, FracRect Rect);
+/// <summary>One widget taking part in a show: its logical geometry, its cell on the surface, and its place in the wave ([S-23510]).</summary>
+internal readonly record struct MotionPart(FracRect Rect, DipRect Cell, WavePart Wave);
 
 /// <summary>
-/// Everything a show needs from its surface: the cards in cascade order, the layer they sit on, and
+/// Everything a show needs from its surface: the widgets taking part, the layer their cards sit on, and
 /// the surface's size in DIPs.
 /// </summary>
 internal sealed record MotionStage(
     UIElement Layer,
     double Width,
     double Height,
-    IReadOnlyList<MotionActor> Actors,
+    IReadOnlyList<MotionPart> Parts,
     double CornerRadius);
 
 /// <summary>
@@ -29,8 +30,12 @@ internal sealed record MotionStage(
 /// <para>
 /// Purely cosmetic ([S-1013]): it moves the cards' composition visuals, never their layout, so the
 /// hit region, the drag geometry and the saved rects never see a half-animated box, and every widget
-/// is live and clickable from the first frame. Its end is event-driven: the finite animations join one
-/// scoped batch, whose completion takes the overlay and the tiles down. No timer decides it.
+/// is live and clickable from the first frame. Its end is event-driven: the finite animations join
+/// scoped batches, and the last one's completion takes the overlay and the tiles down. No timer decides it.
+/// </para>
+/// <para>
+/// [S-23502] The cards may come one after the other (<see cref="Add"/>), as the surface builds them: each starts at its own point of
+/// the wave, counted from the show's start, or at once where that has passed.
 /// </para>
 /// </summary>
 internal sealed class MotionShow
@@ -43,14 +48,30 @@ internal sealed class MotionShow
     /// <summary>[S-1017] Every visual a keyframe track moves (the cards', the shaken layer): put at rest when the show ends.</summary>
     private readonly List<Visual> _moved = [];
     private readonly Action<MotionShow> _ended;
-    private CompositionScopedBatch? _batch;
+    private readonly MotionStage _stage;
+    private readonly IntroSchedule _schedule;
+    private readonly MotionKit _kit;
+    private readonly Compositor _compositor;
+    private readonly SheetOffsets? _sheets;
+    private readonly long _started = Stopwatch.GetTimestamp();
+
+    /// <summary>Batches whose animations have not all completed yet, and whether every card has been added.</summary>
+    private int _playing;
+    private bool _all;
     private bool _over;
 
-    private MotionShow(IntroMode mode, IntroAnimation style, Action<MotionShow> ended)
+    private MotionShow(MotionStage stage, IntroMode mode, IntroAnimation style, double ms, Action<MotionShow> ended)
     {
         Mode = mode;
         Style = style;
+        _stage = stage;
         _ended = ended;
+        _compositor = ElementCompositionPreview.GetElementVisual(stage.Layer).Compositor;
+        _kit = new MotionKit(_compositor);
+        _schedule = IntroSchedule.For(style, mode, ms, [.. stage.Parts.Select(p => p.Wave.Start)]);
+        _sheets = IntroSheets.AxisFor(style) is { } axis
+            ? IntroSheets.Offsets(stage.Parts.Select(p => p.Rect), axis, axis == SheetAxis.X ? stage.Width : stage.Height)
+            : null;
     }
 
     public IntroMode Mode { get; }
@@ -64,10 +85,10 @@ internal sealed class MotionShow
     public HyperspaceOverlay? Overlay { get; private set; }
 
     /// <summary>
-    /// Start a show <paramref name="ms"/> long in all ([S-1760]): the overlay, the cascade and every
+    /// Start a show <paramref name="ms"/> long in all ([S-1760]): the overlay, the wave and every
     /// widget's own animation fit inside it. <paramref name="mountOverlay"/> puts the overlay's element under the widgets
-    /// before anything starts, so its first frame is already black. <paramref name="ended"/> runs once,
-    /// on the UI thread, when the last finite animation has finished — or at once if nothing played.
+    /// before anything starts, so its first frame is already black. The cards follow through <see cref="Add"/> and
+    /// <see cref="Complete"/>. <paramref name="ended"/> runs once, on the UI thread, when the last finite animation has finished.
     /// </summary>
     public static MotionShow Start(
         MotionStage stage,
@@ -77,55 +98,90 @@ internal sealed class MotionShow
         Action<FrameworkElement> mountOverlay,
         Action<MotionShow> ended)
     {
-        var show = new MotionShow(mode, style, ended);
-        var compositor = ElementCompositionPreview.GetElementVisual(stage.Layer).Compositor;
-        var kit = new MotionKit(compositor);
-        var loops = new List<HackerTile.Built>();
-        var schedule = IntroSchedule.For(style, mode, ms, stage.Actors.Count);
-
-        if (schedule.Overlay)
+        var show = new MotionShow(stage, mode, style, ms, ended);
+        if (show._schedule.Overlay)
         {
-            show.Overlay = new HyperspaceOverlay(stage.Width, stage.Height, schedule);
+            show.Overlay = new HyperspaceOverlay(stage.Width, stage.Height, show._schedule);
             mountOverlay(show.Overlay.Element);
+            show.InBatch(() =>
+            {
+                show.Overlay.StartTimeline(show._kit);
+                show.Shake();
+            });
+
+            // Loops and expressions never finish, so they stay out of the batch; they leave with the
+            // elements that carry them.
+            show.Overlay.StartField(show._kit);
         }
 
-        show._batch = compositor.CreateScopedBatch(CompositionBatchTypes.Animation);
-        show._batch.Completed += (_, _) => show.Finish();
+        Log.Debug(Scope, $"intro {mode}/{style} {show._schedule.TotalMs:0} ms over {stage.Parts.Count} widget(s){(show.Overlay is null ? string.Empty : ", with the overlay")}");
+        return show;
+    }
+
+    /// <summary>[S-23502] Cards of the stage, each with its part's index, take their places in the show; before the frame that first draws them.</summary>
+    public void Add(IReadOnlyList<(WidgetCard Card, int Part)> cards)
+    {
+        if (_over || cards.Count == 0)
+        {
+            return;
+        }
+
+        var late = Stopwatch.GetElapsedTime(_started).TotalMilliseconds;
+        var tiles = new List<HackerTile.Built>();
+        InBatch(() =>
+        {
+            foreach (var (card, part) in cards)
+            {
+                if (IntroMotion.UsesTiles(Style))
+                {
+                    tiles.Add(Cover(card, part, late));
+                }
+                else if (IntroTracks.For(Style) is { } tracks)
+                {
+                    Animate(card, _stage.Parts[part], tracks, Math.Max(0, _schedule.DelayMs(part) - late));
+                }
+            }
+        });
+
+        foreach (var built in tiles)
+        {
+            built.StartLoops(_kit);
+        }
+    }
+
+    /// <summary>[S-23502] No further card comes: the show ends when what runs has finished.</summary>
+    public void Complete()
+    {
+        _all = true;
+        if (_playing == 0)
+        {
+            Finish();
+        }
+    }
+
+    /// <summary>Run <paramref name="start"/>, whose finite animations the show waits for.</summary>
+    private void InBatch(Action start)
+    {
+        var batch = _compositor.CreateScopedBatch(CompositionBatchTypes.Animation);
+        _playing++;
+        batch.Completed += (_, _) =>
+        {
+            _playing--;
+            if (_all && _playing == 0)
+            {
+                Finish();
+            }
+        };
 
         try
         {
-            show.Overlay?.StartTimeline(kit);
-
-            if (show.Overlay is not null)
-            {
-                show.Shake(kit, stage, schedule);
-            }
-
-            if (IntroMotion.UsesTiles(style))
-            {
-                loops.AddRange(show.CoverAll(kit, stage, schedule));
-            }
-            else if (IntroTracks.For(style) is { } tracks)
-            {
-                show.AnimateAll(kit, stage, tracks, style, schedule);
-            }
+            start();
         }
         finally
         {
             // Ended whatever happened above, so a failure part-way still completes and cleans up.
-            show._batch.End();
+            batch.End();
         }
-
-        // Loops and expressions never finish, so they stay out of the batch; they leave with the
-        // elements that carry them.
-        show.Overlay?.StartField(kit);
-        foreach (var built in loops)
-        {
-            built.StartLoops(kit);
-        }
-
-        Log.Debug(Scope, $"intro {mode}/{style} {schedule.TotalMs:0} ms over {stage.Actors.Count} widget(s){(show.Overlay is null ? string.Empty : ", with the overlay")}");
-        return show;
     }
 
     /// <summary>
@@ -135,51 +191,34 @@ internal sealed class MotionShow
     /// </summary>
     public void Stop() => Finish();
 
-    private void AnimateAll(MotionKit kit, MotionStage stage, IntroTracks tracks, IntroAnimation style, IntroSchedule schedule)
+    private void Animate(WidgetCard card, MotionPart part, IntroTracks tracks, double delayMs)
     {
-        SheetOffsets? sheets = IntroSheets.AxisFor(style) is { } axis
-            ? IntroSheets.Offsets(stage.Actors.Select(a => a.Rect), axis, axis == SheetAxis.X ? stage.Width : stage.Height)
-            : null;
-
-        for (var i = 0; i < stage.Actors.Count; i++)
+        var start = Style switch
         {
-            var (card, rect) = stage.Actors[i];
-            var start = style switch
-            {
-                IntroAnimation.Hyperspace => Hyperspace.FromOffset(rect, stage.Width, stage.Height),
-                _ when sheets is { } s && IntroSheets.AxisFor(style) is { } a => IntroSheets.StartFor(rect, a, s),
-                _ => (0.0, 0.0),
-            };
+            IntroAnimation.Hyperspace => Hyperspace.FromOffset(part.Rect, _stage.Width, _stage.Height),
+            _ when _sheets is { } sheets && IntroSheets.AxisFor(Style) is { } axis => IntroSheets.StartFor(part.Rect, axis, sheets),
+            _ => (0.0, 0.0),
+        };
 
-            Animate(kit, card, tracks, start, schedule.WidgetMs, schedule.DelayMs(i));
-        }
-    }
-
-    private void Animate(MotionKit kit, WidgetCard card, IntroTracks tracks, (double X, double Y) start, double ms, double delayMs)
-    {
+        var ms = _schedule.WidgetMs;
         var visual = ElementCompositionPreview.GetElementVisual(card);
         _moved.Add(visual);
-        var (w, h) = SizeOf(card);
-        var width = (float)w;
-        var height = (float)h;
 
-        if (tracks.Axis == IntroAxis.Tilt)
-        {
-            // Flip turns about the painted surface's top edge, toward the viewer.
-            visual.CenterPoint = new Vector3(width / 2, 0, 0);
-            visual.RotationAxis = Vector3.UnitX;
-        }
-        else
-        {
-            visual.CenterPoint = new Vector3(width / 2, height / 2, 0);
-            visual.RotationAxis = Vector3.UnitZ;
-        }
+        // [S-23511] The point the card turns and grows about is its body's, seen from the card: cards that are one sheet move as one.
+        // Flip turns about the painted surface's top edge, toward the viewer.
+        var tilts = tracks.Axis == IntroAxis.Tilt;
+        var body = part.Wave.Body;
+        var pivot = new Vector3(
+            (float)(body.X + (body.Width / 2) - part.Cell.X),
+            (float)(body.Y + (tilts ? 0 : body.Height / 2) - part.Cell.Y),
+            0);
+        visual.CenterPoint = pivot;
+        visual.RotationAxis = tilts ? Vector3.UnitX : Vector3.UnitZ;
 
         if (tracks.Perspective)
         {
             // Perspective about the same pivot. Flat at rest — a z = 0 point is untouched by it — and
             // reset at the end anyway, so a card never keeps a transform it did not ask for.
-            var pivot = new Vector3(width / 2, 0, 0);
             var perspective = Matrix4x4.Identity;
             perspective.M34 = -1f / (float)IntroTracks.PerspectiveDips;
             visual.TransformMatrix = Matrix4x4.CreateTranslation(-pivot) * perspective * Matrix4x4.CreateTranslation(pivot);
@@ -188,45 +227,37 @@ internal sealed class MotionShow
 
         if (tracks.Opacity.Length > 0)
         {
-            visual.StartAnimation("Opacity", kit.Scalar(tracks.Opacity, ms, delayMs));
+            visual.StartAnimation("Opacity", _kit.Scalar(tracks.Opacity, ms, delayMs));
         }
 
         if (tracks.Scale.Length > 0)
         {
-            visual.StartAnimation("Scale", kit.Scale(tracks.Scale, ms, delayMs));
+            visual.StartAnimation("Scale", _kit.Scale(tracks.Scale, ms, delayMs));
         }
 
         if (tracks.Move.Length > 0)
         {
             ElementCompositionPreview.SetIsTranslationEnabled(card, true);
-            visual.StartAnimation("Translation", kit.Move(tracks.Move, start, ms, delayMs));
+            visual.StartAnimation("Translation", _kit.Move(tracks.Move, start, ms, delayMs));
         }
 
         if (tracks.Rotation.Length > 0)
         {
-            visual.StartAnimation("RotationAngleInDegrees", kit.Scalar(tracks.Rotation, ms, delayMs));
+            visual.StartAnimation("RotationAngleInDegrees", _kit.Scalar(tracks.Rotation, ms, delayMs));
         }
     }
 
-    /// <summary>[S-1007] Every card gets its tile, opaque at once, fading out on its own timing.</summary>
-    private List<HackerTile.Built> CoverAll(MotionKit kit, MotionStage stage, IntroSchedule schedule)
+    /// <summary>[S-1007] The card's tile, opaque at once, fading out on its own timing; the card came <paramref name="late"/> ms into the show.</summary>
+    private HackerTile.Built Cover(WidgetCard card, int part, double late)
     {
-        var built = new List<HackerTile.Built>(stage.Actors.Count);
+        var (width, height) = SizeOf(card);
+        var tile = HackerTile.Build(part, width, height, _stage.CornerRadius);
+        card.SetMotionCover(tile.Tile);
+        _covered.Add(card);
 
-        for (var i = 0; i < stage.Actors.Count; i++)
-        {
-            var card = stage.Actors[i].Card;
-            var (width, height) = SizeOf(card);
-            var tile = HackerTile.Build(i, width, height, stage.CornerRadius);
-            card.SetMotionCover(tile.Tile);
-            _covered.Add(card);
-
-            var timing = schedule.Tile(i);
-            ElementCompositionPreview.GetElementVisual(tile.Tile).StartAnimation("Opacity", kit.FadeOut(timing.RevealMs, timing.FadeMs));
-            built.Add(tile);
-        }
-
-        return built;
+        var timing = _schedule.Tile(part);
+        ElementCompositionPreview.GetElementVisual(tile.Tile).StartAnimation("Opacity", _kit.FadeOut(Math.Max(0, timing.RevealMs - late), timing.FadeMs));
+        return tile;
     }
 
     /// <summary>
@@ -240,20 +271,20 @@ internal sealed class MotionShow
     }
 
     /// <summary>[S-1006] The widget layer takes the warp's hits, on the overlay's scaled clock; the stars stay steady.</summary>
-    private void Shake(MotionKit kit, MotionStage stage, IntroSchedule schedule)
+    private void Shake()
     {
-        var visual = ElementCompositionPreview.GetElementVisual(stage.Layer);
+        var visual = ElementCompositionPreview.GetElementVisual(_stage.Layer);
         _moved.Add(visual);
-        visual.CenterPoint = new Vector3((float)(stage.Width / 2), (float)(stage.Height / 2), 0);
+        visual.CenterPoint = new Vector3((float)(_stage.Width / 2), (float)(_stage.Height / 2), 0);
         visual.RotationAxis = Vector3.UnitZ;
-        ElementCompositionPreview.SetIsTranslationEnabled(stage.Layer, true);
+        ElementCompositionPreview.SetIsTranslationEnabled(_stage.Layer, true);
 
         var move = Hyperspace.Shake.Select(k => new MoveKey(k.At, 0, k.X, k.Y, MotionEase.Linear)).ToArray();
         var roll = Hyperspace.Shake.Select(k => new MotionKey(k.At, k.Degrees, MotionEase.Linear)).ToArray();
-        var duration = schedule.Scaled(Hyperspace.ShakeMs);
-        var delay = schedule.Scaled(Hyperspace.StaticMs);
-        visual.StartAnimation("Translation", kit.Move(move, (0, 0), duration, delay));
-        visual.StartAnimation("RotationAngleInDegrees", kit.Scalar(roll, duration, delay));
+        var duration = _schedule.Scaled(Hyperspace.ShakeMs);
+        var delay = _schedule.Scaled(Hyperspace.StaticMs);
+        visual.StartAnimation("Translation", _kit.Move(move, (0, 0), duration, delay));
+        visual.StartAnimation("RotationAngleInDegrees", _kit.Scalar(roll, duration, delay));
     }
 
     /// <summary>
@@ -318,7 +349,6 @@ internal sealed class MotionShow
         _covered.Clear();
         _tilted.Clear();
         _moved.Clear();
-        _batch = null;
 
         try
         {

@@ -41,7 +41,7 @@ internal sealed class MotionKit
 
     /// <summary>
     /// A scalar track. The first key's value is held through the delay, so a widget waiting for its
-    /// turn in the cascade is already in its start pose rather than flashing in at rest first.
+    /// turn in the wave is already in its start pose rather than flashing in at rest first.
     /// </summary>
     public ScalarKeyFrameAnimation Scalar(IReadOnlyList<MotionKey> keys, double durationMs, double delayMs)
     {

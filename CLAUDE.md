@@ -110,6 +110,7 @@ Themia.exe --check inline <out.txt> [--kinds a,b]   # every widget's inline box 
            # state at min, natural and max: a finding per part that moved, grew or went; FAIL on any [S-13950]
 Themia.exe --check family <out.json> [--theme light|dark] [--kinds a,b]   # the family's render walk [S-6731]; run by
            # scripts/family-check.ps1 over both themes against its baseline
+Themia.exe --check switch <rounds> <out.txt> --times   # how long a view switch takes, press to first frame to rest, and what each stage costs [S-23500]
 Themia.exe --check switch|startup|drop|ui-bench|clock-style|desktop-items|desktop-menu …   # the rest: --render list says each
 Themia.exe --render gallery <outDir> [--theme light|dark] [--category Id] [--edit] [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100]
            # the widget gallery: every tab, searches, a widget clicked, the Not on view tab, several picked, a drag

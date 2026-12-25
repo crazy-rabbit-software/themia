@@ -63,7 +63,7 @@ internal static class SwitchCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "switch",
-        "<rounds> [<out.txt>] [--ordinary | --show <view>] [--per-view] [--dwell ms] [--state <state.json>] [--edit-menus] [--busy <pictures> [--stream <url>] [--soak s]]",
+        "<rounds> [<out.txt>] [--ordinary | --show <view>] [--per-view] [--dwell ms] [--state <state.json>] [--times] [--edit-menus] [--busy <pictures> [--stream <url>] [--soak s]]",
         """
         what switching views costs and whether it leaks, on a real host and surface off-screen: every showcase view and an
         empty one, <rounds> times, then working set, private bytes, the managed heap, the cards still alive [S-1884], the views
@@ -73,6 +73,8 @@ internal static class SwitchCheck
         --show <view>          that view alone, measured, drawn to <out>.png and, every list scrolled to its end, <out>.scrolled.png [S-1887]
         --ordinary             the same for one view of eight everyday widgets [S-1885]
         --state <state.json>   the views from a copy of a state file (read, never written)
+        --times                how long a switch takes between two full desktops (widgets and icons): from the press to the first
+                               changed frame, to every card there, to rest, and the stages, <rounds> times [S-23500]
         --edit-menus           what edit mode's menus hold and give back, each first open timed [S-3593]
         --busy <pictures>      the long-running desktop: two displays, seven galleries over that folder, a video stream
                                (--stream <url>), the visualizer and the system widgets, measured every 30 s for --soak s [S-6601]
@@ -90,7 +92,8 @@ internal static class SwitchCheck
         var ordinary = run.Has("--ordinary") || editMenus;
         var dwell = Whole(run, "--dwell", 250);
         var options = new Options(run.Option("--state"), run.Option("--busy"), run.Option("--stream"), Whole(run, "--soak", 0));
-        return editMenus
+        return run.Has("--times") ? SwitchTimes.RunAsync(rounds, outPath, dwell, run.Option("--state"))
+            : editMenus
             ? EditMenusAsync(outPath)
             : RunAsync(rounds, outPath, ordinary, dwell, run.Has("--per-view"), run.Option("--show"), options);
     }

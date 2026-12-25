@@ -7,7 +7,7 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// The intro animations ([S-1000..S-1012]): the per-moment resolver, arming, the cascade, every
+/// The intro animations ([S-1000..S-1012]): the per-moment resolver, arming, the wave, every
 /// style's keyframes, the sheets, the hyperspace warp and star field, and the hacker tiles. Ports
 /// of the original's <c>introSheets.test.ts</c>, <c>hyperspace.test.ts</c> and <c>hacker.test.ts</c>
 /// where they pinned a rule that still applies.
@@ -127,28 +127,111 @@ public sealed class MotionTests
     }
 
     // -----------------------------------------------------------------------------------------
-    // S-1002 cascade, S-1010 reduced motion
+    // S-1002 [S-23510] the wave, S-1010 reduced motion
     // -----------------------------------------------------------------------------------------
 
-    [Fact]
-    public void S1002_the_cascade_steps_45ms_and_caps_at_540ms_when_the_length_has_room()
-    {
-        var few = IntroSchedule.For(IntroAnimation.Scale, IntroMode.Startup, 3000, 5);
-        Assert.Equal(0, few.DelayMs(0));
-        Assert.Equal(45, few.DelayMs(1), 6);
-        Assert.Equal(180, few.DelayMs(4), 6);
+    /// <summary>A wave over <paramref name="widgets"/> widgets that crosses the whole screen.</summary>
+    private static double[] Wave(int widgets) => [.. Enumerable.Range(0, widgets).Select(i => widgets < 2 ? 0 : i / (widgets - 1.0))];
 
-        var many = IntroSchedule.For(IntroAnimation.Scale, IntroMode.Startup, 3000, 40);
-        Assert.Equal(540, many.DelayMs(39), 6);
-        Assert.Equal(0, many.DelayMs(-3));
+    private static WavePart[] Over(WaveFrom from, params DipRect[] cells)
+        => IntroWave.Of(cells, [.. cells.Select(_ => true)], [.. cells.Select(_ => -1)], 1000, 1000, 1, from);
+
+    [Fact]
+    public void S1002_a_widget_starts_when_the_wave_reaches_it_whatever_the_number_of_widgets()
+    {
+        // A widget's place decides, not how many there are: forty widgets take no longer to start than five.
+        var few = IntroSchedule.For(IntroAnimation.Scale, IntroMode.Startup, 500, Wave(5));
+        var many = IntroSchedule.For(IntroAnimation.Scale, IntroMode.Startup, 500, Wave(40));
+        Assert.Equal(0, few.DelayMs(0));
+        Assert.Equal(300, few.DelayMs(4), 6);
+        Assert.Equal(300, many.DelayMs(39), 6);
+        Assert.Equal(few.WidgetMs, many.WidgetMs, 6);
+    }
+
+    [Fact]
+    public void S23510_the_wave_goes_by_where_a_widget_stands_not_by_its_place_in_the_drawing_order()
+    {
+        // Regression (owner, 2026-12-24: "not all at the same time"): the delays followed the widget list, so neighbours started at
+        // moments with nothing to do with each other and no wave could be seen.
+        DipRect right = new(800, 0, 100, 100), left = new(0, 0, 100, 100), middle = new(400, 0, 100, 100), below = new(0, 800, 100, 100);
+        var wave = Over(WaveFrom.TopLeft, right, left, middle, below);
+
+        Assert.Equal(0, wave[1].Start);
+        Assert.True(wave[1].Start < wave[3].Start && wave[3].Start < wave[2].Start + 0.01 && wave[2].Start < wave[0].Start);
+
+        // One speed: twice as far across is twice as late.
+        Assert.Equal(wave[0].Start, 2 * wave[2].Start, 6);
+
+        var back = Over(WaveFrom.TopRight, right, left, middle, below);
+        Assert.Equal(0, back[0].Start);
+        Assert.True(back[0].Start < back[2].Start && back[2].Start < back[1].Start);
+    }
+
+    [Fact]
+    public void S23510_the_wave_comes_from_the_side_of_the_view_it_leads_to()
+    {
+        Assert.Equal(WaveFrom.TopRight, IntroWave.From(IntroMode.Transition, 0, 2, rightToLeft: false));
+        Assert.Equal(WaveFrom.TopLeft, IntroWave.From(IntroMode.Transition, 2, 0, rightToLeft: false));
+        Assert.Equal(WaveFrom.TopLeft, IntroWave.From(IntroMode.Transition, 0, 2, rightToLeft: true));
+        Assert.Equal(WaveFrom.TopRight, IntroWave.From(IntroMode.Transition, 2, 0, rightToLeft: true));
+
+        // The view left was deleted, and the moments that lead nowhere: from where reading starts.
+        Assert.Equal(WaveFrom.TopLeft, IntroWave.From(IntroMode.Transition, -1, 2, rightToLeft: false));
+        Assert.Equal(WaveFrom.TopLeft, IntroWave.From(IntroMode.Startup, 0, 2, rightToLeft: false));
+        Assert.Equal(WaveFrom.TopRight, IntroWave.From(IntroMode.Unlock, -1, -1, rightToLeft: true));
+    }
+
+    [Fact]
+    public void S23511_joined_cards_start_together_and_move_about_one_point()
+    {
+        DipRect a = new(0, 0, 100, 100), b = new(100, 0, 100, 100), c = new(200, 0, 100, 60), alone = new(320, 0, 100, 100);
+        var wave = Over(WaveFrom.TopLeft, a, alone, b, c);
+
+        Assert.Equal(wave[0], wave[2]);
+        Assert.Equal(wave[0], wave[3]);
+        Assert.Equal(new DipRect(0, 0, 300, 100), wave[0].Body);
+        Assert.Equal(alone, wave[1].Body);
+        Assert.True(wave[1].Start > wave[0].Start);
+
+        // A card that takes no part in joins (a desktop icon) is its own body, box against box.
+        var icons = IntroWave.Of([a, b], [false, false], [-1, -1], 1000, 1000, 1, WaveFrom.TopLeft);
+        Assert.Equal(a, icons[0].Body);
+        Assert.True(icons[1].Start > icons[0].Start);
+
+        // What a fence holds moves with it.
+        var held = IntroWave.Of([new(0, 0, 300, 300), new(10, 10, 50, 50), new(200, 200, 50, 50)], [true, false, false], [-1, 0, 0], 1000, 1000, 1, WaveFrom.TopLeft);
+        Assert.Equal(held[0], held[1]);
+        Assert.Equal(held[0], held[2]);
+    }
+
+    [Fact]
+    public void S23511_a_sheet_over_most_of_the_screen_ripples_card_by_card()
+    {
+        // Ten cards edge to edge over the whole width are one sheet; moved as one, everything would go at the same time.
+        DipRect[] row = [.. Enumerable.Range(0, 10).Select(i => new DipRect(i * 100, 0, 100, 1000))];
+        var wave = Over(WaveFrom.TopLeft, row);
+        for (var i = 1; i < row.Length; i++)
+        {
+            Assert.True(wave[i].Start > wave[i - 1].Start);
+            Assert.Equal(row[i], wave[i].Body);
+        }
+    }
+
+    [Fact]
+    public void S23510_a_view_with_no_widget_or_no_size_still_has_a_wave()
+    {
+        Assert.Empty(Over(WaveFrom.TopLeft));
+        var flat = IntroWave.Of([new(0, 0, 10, 10)], [true], [-1], 0, 0, 1, WaveFrom.TopRight);
+        Assert.Equal(0, flat[0].Start);
+        Assert.Throws<ArgumentException>(() => IntroWave.Of([new(0, 0, 10, 10)], [], [-1], 10, 10, 1, WaveFrom.TopLeft));
     }
 
     [Theory]
     [InlineData(IntroAnimation.Sides)]
     [InlineData(IntroAnimation.TopBottom)]
-    public void S1004_sheets_take_no_cascade(IntroAnimation style)
+    public void S1004_sheets_take_no_wave(IntroAnimation style)
     {
-        var schedule = IntroSchedule.For(style, IntroMode.Startup, 500, 20);
+        var schedule = IntroSchedule.For(style, IntroMode.Startup, 500, Wave(20));
         for (var i = 0; i < 20; i++)
         {
             Assert.Equal(0, schedule.DelayMs(i));
@@ -183,7 +266,7 @@ public sealed class MotionTests
         {
             foreach (var widgets in new[] { 1, 2, 3, 12, 40, 200 })
             {
-                var schedule = IntroSchedule.For(style, mode, ms, widgets);
+                var schedule = IntroSchedule.For(style, mode, ms, Wave(widgets));
 
                 for (var i = 0; i < widgets; i++)
                 {
@@ -196,8 +279,8 @@ public sealed class MotionTests
                 Assert.Equal(ms, schedule.EndMs(widgets - 1), 6);
                 Assert.Equal(ms, schedule.LastEndMs, 6);
 
-                // The cascade never eats more than its share of the widgets' time.
-                Assert.True(schedule.WidgetMs >= ((ms - schedule.BaseDelayMs) * (1 - IntroSchedule.CascadeShare)) - 1e-6);
+                // The wave never eats more than its share of the widgets' time.
+                Assert.True(schedule.WidgetMs >= ((ms - schedule.BaseDelayMs) * (1 - IntroSchedule.WaveShare)) - 1e-6);
             }
         }
     }
@@ -207,12 +290,12 @@ public sealed class MotionTests
     {
         // Regression: each widget used to take the whole 500 ms after a cascade of up to 540 ms, so
         // twenty widgets took 1040 ms; under the hyperspace overlay the show took 4640 ms.
-        var cascade = IntroSchedule.For(IntroAnimation.Scale, IntroMode.Startup, 500, 20);
-        Assert.Equal(500, cascade.EndMs(19), 6);
-        Assert.Equal(200, cascade.DelayMs(19), 6);
-        Assert.Equal(300, cascade.WidgetMs, 6);
+        var wave = IntroSchedule.For(IntroAnimation.Scale, IntroMode.Startup, 500, Wave(20));
+        Assert.Equal(500, wave.EndMs(19), 6);
+        Assert.Equal(300, wave.DelayMs(19), 6);
+        Assert.Equal(200, wave.WidgetMs, 6);
 
-        var warp = IntroSchedule.For(IntroAnimation.Hyperspace, IntroMode.Startup, 500, 20);
+        var warp = IntroSchedule.For(IntroAnimation.Hyperspace, IntroMode.Startup, 500, Wave(20));
         Assert.Equal(500, warp.TotalMs);
         Assert.Equal(500, warp.EndMs(19), 6);
     }
@@ -220,7 +303,7 @@ public sealed class MotionTests
     [Fact]
     public void S1760_the_overlay_timeline_is_scaled_as_one_piece()
     {
-        var schedule = IntroSchedule.For(IntroAnimation.Hyperspace, IntroMode.Unlock, 900, 4);
+        var schedule = IntroSchedule.For(IntroAnimation.Hyperspace, IntroMode.Unlock, 900, Wave(4));
         Assert.True(schedule.Overlay);
         Assert.Equal(900 / Hyperspace.NaturalMs, schedule.TimeScale, 9);
         Assert.Equal(schedule.Scaled(Hyperspace.JumpMs), schedule.BaseDelayMs, 9);
@@ -231,7 +314,7 @@ public sealed class MotionTests
         Assert.True(schedule.Scaled(Hyperspace.JumpMs + Hyperspace.DecelMs) <= 900 + 1e-6);
 
         // No overlay on a view change, and no scaling without one.
-        var change = IntroSchedule.For(IntroAnimation.Hyperspace, IntroMode.Transition, 900, 4);
+        var change = IntroSchedule.For(IntroAnimation.Hyperspace, IntroMode.Transition, 900, Wave(4));
         Assert.False(change.Overlay);
         Assert.Equal(1, change.TimeScale);
         Assert.Equal(0, change.BaseDelayMs);
@@ -240,9 +323,9 @@ public sealed class MotionTests
     [Fact]
     public void S1760_an_unplayable_length_is_clamped_first()
     {
-        Assert.Equal(IntroMotion.MaxMs, IntroSchedule.For(IntroAnimation.Fade, IntroMode.Startup, 99_999, 3).TotalMs);
-        Assert.Equal(IntroMotion.DefaultMs, IntroSchedule.For(IntroAnimation.Fade, IntroMode.Startup, double.NaN, 3).TotalMs);
-        Assert.Equal(0, IntroSchedule.For(IntroAnimation.Fade, IntroMode.Startup, 500, 0).LastEndMs);
+        Assert.Equal(IntroMotion.MaxMs, IntroSchedule.For(IntroAnimation.Fade, IntroMode.Startup, 99_999, Wave(3)).TotalMs);
+        Assert.Equal(IntroMotion.DefaultMs, IntroSchedule.For(IntroAnimation.Fade, IntroMode.Startup, double.NaN, Wave(3)).TotalMs);
+        Assert.Equal(0, IntroSchedule.For(IntroAnimation.Fade, IntroMode.Startup, 500, Wave(0)).LastEndMs);
     }
 
     [Fact]
@@ -596,7 +679,7 @@ public sealed class MotionTests
         Assert.Equal(overlay, IntroMotion.PlaysOverlay(style, mode));
 
         // Under the overlay every widget waits for the jump, on the overlay's own (scaled) clock.
-        var schedule = IntroSchedule.For(style, mode, Hyperspace.NaturalMs, 3);
+        var schedule = IntroSchedule.For(style, mode, Hyperspace.NaturalMs, Wave(3));
         Assert.Equal(overlay ? Hyperspace.JumpMs : 0, schedule.BaseDelayMs, 6);
     }
 
@@ -610,13 +693,13 @@ public sealed class MotionTests
     [InlineData(3333)]
     public void S1007_a_tile_covers_65_percent_of_its_widget_time_and_the_last_ends_on_the_length(double ms)
     {
-        var schedule = IntroSchedule.For(IntroAnimation.Hacker, IntroMode.Startup, ms, 3);
+        var schedule = IntroSchedule.For(IntroAnimation.Hacker, IntroMode.Startup, ms, Wave(3));
         var first = schedule.Tile(0);
         Assert.Equal(Math.Round(schedule.WidgetMs * 0.65), first.RevealMs);
         Assert.Equal(schedule.WidgetMs, first.EndMs, 6);
 
         var third = schedule.Tile(2);
-        Assert.Equal(first.RevealMs + (2 * schedule.StepMs), third.RevealMs, 6);
+        Assert.Equal(first.RevealMs + (2 * (schedule.DelayMs(1) - schedule.DelayMs(0))), third.RevealMs, 6);
         Assert.Equal(first.FadeMs, third.FadeMs);
         Assert.Equal(ms, third.EndMs, 6);
     }

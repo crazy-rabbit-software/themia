@@ -608,6 +608,21 @@ Owning files: `Themia.Core/Widgets/WidgetLiveness.cs`, `Themia.Core/Widgets/Fold
   round every view and card still alive is a LEAK too, and each breach fails the check.
   `--per-view` prints each view's cost while shown; `--show` measures one view and draws it, then
   with every list scrolled to its end. `--busy` is the long-running desktop on two displays ([S-6601]).
+- **[S-23500]** Debug check: `--check switch <rounds> [<out.txt>] --times [--dwell ms] [--state <state.json>]` times a view switch on a
+  real host and surface off-screen: two full desktops (some twenty widgets of many kinds and forty icons each), each switch from the press
+  (`AppHost.ShowView`) to the first frame after it, to the frame every card stands in and to rest, the longest the UI thread was held,
+  their medians, and what each stage took (`SwitchProfile`, Debug only). It fails where the first frame waited for the last card.
+- **[S-23501]** **Edit marks are built when they are first shown.** A card's eight grips, their halos and its lift
+  (`WidgetCard.Markers`, on `EditMarkerLayer`) come with edit mode or an icon's move, never with the card: outside edit mode they were
+  some thirty hidden parts a card, a sixth of a view switch.
+- **[S-23502]** **A view switch answers the press with the next frame** (owner, 2026-12-24: "when i click on switch view it takes kind of
+  long for it to switch. is this something that we can speed up?"). The pass that changes the view takes the old cards off and lights the
+  view bar's chip; every frame after it builds as many of the new cards as 10 ms hold (`DesktopWindow.Build`), in the order the intro's
+  wave reaches them ([S-23510]), and each joins the wave as it comes: at its own moment, or at once where that has passed. The whole view
+  used to be built, laid out and drawn in one go before anything was seen. The old view's cards still go before the first new one is built
+  ([S-1882]); the release sweep waits for the last. Another layout pass meanwhile goes on with what is left; a move or a resize has the
+  rest built at once. The surface's first layout, a resume and a language change build whole. Measured ([S-23500], Debug, 60 cards,
+  Scale 500 ms, median of 12): first frame 646 to 71 ms, every card 646 to 482 ms, at rest 1166 to 760 ms.
 - **[S-1884]** Debug builds keep a weak census of every card and attached view (`LiveCensus`) for the
   switch check: after a collection, a card of a view no display shows that is still alive is a leak.
 - **[S-1885]** Baseline (switch check `--ordinary`, Debug build, one 1920x1080 stand-in display at
@@ -14253,11 +14268,11 @@ Ported from the original's `src/SPEC.md` [S-15], [S-16], [S-23], [S-24], [S-26],
   Hyperspace, Hacker. Lengths are 100..5000 ms (the original's stepper); load clamps out-of-range
   values into it and a non-finite one to 500. A length is the **whole** show's ([S-1760]).
 - **[S-1760]** **The length is the animation's whole wall time** (user requirement: it used to run far
-  longer): the overlay, the wait for its jump, the cascade across every widget and the last widget's
+  longer): the overlay, the wait for its jump, the wave across every widget and the last widget's
   own animation all fit inside it, and the last widget comes to rest exactly on it
-  (`IntroSchedule.For`, tested for every style, moment, length and 1..200 widgets). The cascade keeps
-  its 45 ms step and 540 ms cap while there is room, but takes at most 40 % of the widgets' time; each
-  widget animates for what the cascade leaves. Hyperspace's overlay timeline (static, accel, cruise,
+  (`IntroSchedule.For`, tested for every style, moment, length and 1..200 widgets). The wave
+  over a whole screen takes 60 % of the widgets' time whatever their number ([S-23512]); each
+  widget animates for what the wave leaves. Hyperspace's overlay timeline (static, accel, cruise,
   jump, decel, fade; 4.5 s natural) is played faster or slower as one piece to the length, so the
   widgets wait for the scaled jump, the shake and the veil follow the same clock, and the overlay's
   fade ends with the show. Before, each widget took the whole length after its cascade (20 widgets
@@ -14266,9 +14281,19 @@ Ported from the original's `src/SPEC.md` [S-15], [S-16], [S-23], [S-24], [S-26],
   that the user can see (loaded, usable size) plays Startup; a layout of a different view than the last
   plays View change. Every other rebuild is silent: a rename, a widget placed, pasted, restored or
   synced in, a settings change, a game-mode resume. A widget added to a live desktop never animates.
-- **[S-1002]** Widgets cascade in the view's widget order: widget *i* starts `min(i·45, 540)` ms after
-  the first, squeezed when the length has no room for that ([S-1760]). A card that draws nothing
-  does not animate.
+- **[S-1002]** Widgets start one after the other as a wave over the screen reaches them ([S-23510]), not in the view's widget order.
+  A card that draws nothing does not animate.
+- **[S-23510]** **The wave** (owner, 2026-12-24: "for the animations like scale or flip, it should animated it staggered in a wave pattern
+  over the screen, not all at the same time."; `IntroWave`): a front leaves one upper corner and crosses the screen at one speed, seven
+  parts across to three down; a widget starts as it passes the widget's middle, the first at once. A view change to a later view of the
+  view bar comes from the right, to an earlier one from the left (the other way round in a language read from right to left); startup
+  and unlock from where reading starts. Every style but the two sheets ([S-1004]) runs it, Hacker's tiles too.
+- **[S-23511]** Cards that are joined ([S-2240]) move as one body: one start, turned and scaled about one point; so does a fence with the
+  icons it holds. A joined sheet whose members span more than half of the wave's way ripples card by card: moved as one, the
+  whole screen would go at the same time.
+- **[S-23512]** The wave never makes a show longer: it takes 60 % of the length over a whole screen, less over a part of one, and every
+  widget plays for the rest (`IntroSchedule.WaveShare`). Before, the delays followed the widget list, so neighbours had nothing to do with
+  each other, and took 40 %, which the arrivals' steep easing hid.
 - **[S-1003]** The keyframe styles are the original's keyframes as data (`IntroTracks`), with its
   curve `cubic-bezier(0.22, 1, 0.36, 1)`: Fade (opacity), Scale (opacity, 0.94→1, 16 DIP rise), Slide
   (opacity, 40 DIP rise), Flip (−32° about the top edge with a 900-DIP perspective), Blur (opacity and
@@ -14278,7 +14303,7 @@ Ported from the original's `src/SPEC.md` [S-15], [S-16], [S-23], [S-24], [S-26],
 - **[S-1004]** Sides and Top and bottom slide the view in from two opposite edges as two **rigid
   sheets** (`IntroSheets`): a widget joins the near sheet when its centre is in the first half of the
   axis, otherwise the far one; each sheet has one offset, sized by its deepest member plus 24 DIPs, so
-  the sheet arrives whole; no cascade. Opaque by 12% of the trip.
+  the sheet arrives whole; no wave. Opaque by 12% of the trip.
 - **[S-1005]** Hyperspace at **Startup or Unlock** (never on a view change) plays a full-screen
   overlay under the widgets: a black veil and a 100-star field around a core at 68% of the height.
   The warp (`Hyperspace.Warp`): static 900 ms, a tease to 0.06 over 1220 ms, a 280-ms smoothstep snap
@@ -14297,7 +14322,7 @@ Ported from the original's `src/SPEC.md` [S-15], [S-16], [S-23], [S-24], [S-26],
 - **[S-1007]** Hacker covers each widget with its own **tile** (`HackerTile`, through
   `WidgetCard.SetMotionCover`): opaque green phosphor from the first frame, one of five panels by
   index (console log, molecule, CCTV, hex dump, radar, oscilloscope; neighbours never repeat), then a
-  fade that reveals the widget. Cover 65% of the length, fade the rest, the cascade added to the
+  fade that reveals the widget. Cover 65% of the length, fade the rest, the wave added to the
   reveal, all inside the length: the last tile is gone exactly at it ([S-1760]). Panels move by compositor loops, not a
   redrawn canvas. The palette is the style's own, deliberately not the accent.
 - **[S-1010]** Nothing plays — no intro, no overlay — while Windows' **Animation effects**
@@ -14309,7 +14334,7 @@ Ported from the original's `src/SPEC.md` [S-15], [S-16], [S-23], [S-24], [S-26],
   change replaces a show still running.
 - **[S-1013]** Purely cosmetic: intros move the cards' composition visuals, never their layout, so the
   hit region, drag geometry and saved rects never see a half-animated box, and every widget takes clicks
-  from the first frame. The show ends on its animations' completion (one scoped batch), not a timer.
+  from the first frame. The show ends on its animations' completion (a scoped batch for each slice of cards), not a timer.
 - **[S-1014]** The settings menu's Appearance › Motion ([S-3529]): one section per moment (Startup,
   Unlock, View change) with the style, the length of the whole animation (100..5000 ms) and Play it
   now ([S-6330]: live values never move, so there is no switch for them). Any change replays that moment on the
@@ -14317,7 +14342,7 @@ Ported from the original's `src/SPEC.md` [S-15], [S-16], [S-23], [S-24], [S-26],
 - **[S-1015]** Every intro runs on the compositor (`MotionKit`): keyframe and expression animations,
   no per-frame managed timer, no layout pass, no redraw of a widget.
 - **[S-1016]** Debug: `Themia.exe --render motion <outDir>` freezes the intros mid-flight on a stand-in
-  screen, posed from the same Core data (keyframe styles at 250 ms of 500, Sides at 60 ms, Hyperspace
+  screen, posed from the same Core data (keyframe styles at 250 ms of 500, the wave of Scale and Flip at 40 to 360 ms from either side ([S-23510]), Sides at 60 ms, Hyperspace
   at 600/2300/2900/3450/3800 ms of its natural 4.5 s, Hacker tiles through the real hook). It proves the choreography, not the
   compositor's playback.
 - **[S-1017]** A show never leaves a card mid-flight. Every layout pass of a surface first ends a show still

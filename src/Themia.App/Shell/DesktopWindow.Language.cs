@@ -43,6 +43,7 @@ internal sealed partial class DesktopWindow
         // A suspended surface has no cards; it builds them fresh, in the new language, when it resumes.
         if (!_suspended)
         {
+            DropBuild();
             foreach (var card in _cards)
             {
                 _host.KeyboardRemoved(card);

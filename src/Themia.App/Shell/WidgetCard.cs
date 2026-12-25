@@ -398,13 +398,10 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         // grips are physical corners and keep their places, so a drag on the left grip still moves
         // the left edge.
         UiLanguage.ApplyFlow(this);
-        _markers = UiLanguage.KeepLeftToRight(BuildMarkers());
-
         Children.Add(_glassLift);
         Children.Add(_surface);
         Children.Add(_dividers);
         Children.Add(_stroke);
-        Children.Add(_markers);
 
         Background = Family.Brush(ColourRole.Clear); // makes the whole card hit-testable for drags
 
@@ -719,7 +716,13 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         // widget gallery shows its four corners alone, in the accent: no handles, no grips. [S-14310] One of a selection's frame of several shows
         // none and its grips take no press: the frame marks and resizes the block.
         _markersShown = SelectionRules.MarksShown(editing, selected, editing ? null : _moveMarks, icon: _view is IDesktopIconView, framed: _host.FramedWith(this));
-        _markers.Visibility = editing && _markersShown ? Visibility.Visible : Visibility.Collapsed;
+        if (_markers is null && !_markersShown && !(editing && selected))
+        {
+            // [S-23501] No marks to show and none built.
+            return;
+        }
+
+        Markers().Visibility = editing && _markersShown ? Visibility.Visible : Visibility.Collapsed;
 
         // [S-1597] A selected card's grips and move area stand above every card, so one under another keeps all of them.
         Lift(editing && selected);
@@ -936,7 +939,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         }
 
         cover.IsHitTestVisible = false;
-        Children.Insert(Children.IndexOf(_markers), cover);
+        Children.Insert(_markers is not null && Children.IndexOf(_markers) is >= 0 and var marks ? marks : Children.Count, cover);
     }
 
     // -----------------------------------------------------------------------------------------

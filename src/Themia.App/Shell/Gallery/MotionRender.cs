@@ -21,7 +21,7 @@ namespace Themia.App.Shell.Gallery;
 /// <para>
 /// A render target cannot see compositor animations, so each frame is posed from the same Core data
 /// the compositor plays (<see cref="IntroTracks"/>, <see cref="Hyperspace"/>): real cards on a
-/// stand-in screen, every card at its own point of the cascade. The hacker frame uses the real tiles
+/// stand-in screen, every card at its own point of the wave. The hacker frame uses the real tiles
 /// through the real card hook. What this proves is the choreography — where every widget, star and
 /// tile is at a given moment — not the compositor's playback, which only the live app shows.
 /// </para>
@@ -34,12 +34,22 @@ internal static class MotionRender
 
     private static readonly (WidgetId Kind, FracRect Rect)[] Scene =
     [
-        (new WidgetId("clock"), new FracRect(0.03, 0.05, 0.22, 0.28)),
-        (new WidgetId("cpu"), new FracRect(0.27, 0.05, 0.2, 0.28)),
-        (new WidgetId("memory"), new FracRect(0.03, 0.36, 0.22, 0.3)),
-        (new WidgetId("pomodoro"), new FracRect(0.62, 0.08, 0.17, 0.5)),
-        (new WidgetId("countdown"), new FracRect(0.8, 0.08, 0.17, 0.25)),
-        (new WidgetId("notes"), new FracRect(0.55, 0.62, 0.42, 0.3)),
+        (new WidgetId("clock"), new FracRect(0.02, 0.04, 0.17, 0.27)),
+        (new WidgetId("cpu"), new FracRect(0.215, 0.04, 0.17, 0.27)),
+        (new WidgetId("date"), new FracRect(0.41, 0.04, 0.17, 0.27)),
+        (new WidgetId("countdown"), new FracRect(0.605, 0.04, 0.17, 0.27)),
+        (new WidgetId("sun"), new FracRect(0.8, 0.04, 0.17, 0.27)),
+        (new WidgetId("memory"), new FracRect(0.02, 0.36, 0.17, 0.27)),
+
+        // [S-23511] Two cards that meet: one sheet, one move.
+        (new WidgetId("notes"), new FracRect(0.25, 0.36, 0.2, 0.27)),
+        (new WidgetId("tasks"), new FracRect(0.45, 0.36, 0.2, 0.27)),
+        (new WidgetId("ping"), new FracRect(0.8, 0.36, 0.17, 0.27)),
+        (new WidgetId("pomodoro"), new FracRect(0.02, 0.68, 0.17, 0.27)),
+        (new WidgetId("battery"), new FracRect(0.215, 0.68, 0.17, 0.27)),
+        (new WidgetId("moon"), new FracRect(0.41, 0.68, 0.17, 0.27)),
+        (new WidgetId("stopwatch"), new FracRect(0.605, 0.68, 0.17, 0.27)),
+        (new WidgetId("gpu"), new FracRect(0.8, 0.68, 0.17, 0.27)),
     ];
 
     public static RenderCommand Command { get; } = new(
@@ -47,8 +57,8 @@ internal static class MotionRender
         "motion",
         "<outDir>",
         """
-        the intros frozen mid-flight on a stand-in screen of real cards [S-1016]: rest, each keyframe style 250 ms in, Sides
-        60 ms in, Hyperspace's moments (600..3800 ms) and Hacker's tiles over the cards, each a PNG
+        the intros frozen mid-flight on a stand-in screen of real cards [S-1016]: rest, each keyframe style 250 ms in, the
+        wave of Scale and Flip every 80 ms, from the left and (a later view) from the right [S-23510], Sides 60 ms in, Hyperspace's moments (600..3800 ms) and Hacker's tiles over the cards, each a PNG
         """,
         RunAsync);
 
@@ -112,11 +122,23 @@ internal static class MotionRender
 
         await Save("rest").ConfigureAwait(true);
 
-        // The keyframe styles, 250 ms into a 500 ms intro: the cascade shows across the cards.
+        // The keyframe styles, 250 ms into a 500 ms intro: the wave shows across the cards.
         foreach (var style in new[] { IntroAnimation.Fade, IntroAnimation.Scale, IntroAnimation.Slide, IntroAnimation.Sides, IntroAnimation.TopBottom, IntroAnimation.Flip, IntroAnimation.Blur })
         {
             PoseCards(cards, style, IntroMode.Startup, 250);
             await Save($"{style}-250ms").ConfigureAwait(true);
+        }
+
+        // [S-23510] The wave over the screen: the startup's from the left, a later view's from the right.
+        foreach (var style in new[] { IntroAnimation.Scale, IntroAnimation.Flip })
+        {
+            foreach (var ms in new[] { 40.0, 120, 200, 280, 360 })
+            {
+                PoseCards(cards, style, IntroMode.Startup, ms);
+                await Save($"wave-{style}-{ms:000}ms").ConfigureAwait(true);
+                PoseCards(cards, style, IntroMode.Transition, ms, WaveFrom.TopRight);
+                await Save($"wave-{style}-later-{ms:000}ms").ConfigureAwait(true);
+            }
         }
 
         // Sides early, so the two sheets are visibly travelling as blocks.
@@ -150,14 +172,16 @@ internal static class MotionRender
     }
 
     /// <summary>
-    /// Every card as it is <paramref name="ms"/> into the intro, after its own share of the cascade
+    /// Every card as it is <paramref name="ms"/> into the intro, after its own share of the wave
     /// ([S-1760]). Hyperspace is posed on its natural clock (a show <see cref="Hyperspace.NaturalMs"/>
     /// long), so the moments below are the warp's own.
     /// </summary>
-    private static void PoseCards(List<WidgetCard> cards, IntroAnimation style, IntroMode mode, double ms)
+    private static void PoseCards(List<WidgetCard> cards, IntroAnimation style, IntroMode mode, double ms, WaveFrom from = WaveFrom.TopLeft)
     {
         var tracks = IntroTracks.For(style)!;
-        var schedule = IntroSchedule.For(style, mode, style == IntroAnimation.Hyperspace ? Hyperspace.NaturalMs : IntroMs, cards.Count);
+        DipRect[] cells = [.. Scene.Select(c => new DipRect(c.Rect.X * ScreenWidth, c.Rect.Y * ScreenHeight, c.Rect.W * ScreenWidth, c.Rect.H * ScreenHeight))];
+        var wave = IntroWave.Of(cells, [.. cells.Select(_ => true)], [.. cells.Select(_ => -1)], ScreenWidth, ScreenHeight, 1, from);
+        var schedule = IntroSchedule.For(style, mode, style == IntroAnimation.Hyperspace ? Hyperspace.NaturalMs : IntroMs, [.. wave.Select(w => w.Start)]);
         SheetOffsets? sheets = IntroSheets.AxisFor(style) is { } axis
             ? IntroSheets.Offsets(Scene.Select(s => s.Rect), axis, axis == SheetAxis.X ? ScreenWidth : ScreenHeight)
             : null;
@@ -173,19 +197,20 @@ internal static class MotionRender
             };
 
             var pose = tracks.At((ms - schedule.DelayMs(i)) / schedule.WidgetMs, start);
-            Pose(cards[i], tracks, pose);
+            Pose(cards[i], tracks, pose, cells[i], wave[i].Body);
         }
     }
 
-    private static void Pose(WidgetCard card, IntroTracks tracks, IntroPose pose)
+    private static void Pose(WidgetCard card, IntroTracks tracks, IntroPose pose, DipRect cell, DipRect body)
     {
         card.Opacity = pose.Opacity;
-        card.RenderTransformOrigin = new Point(0.5, 0.5);
+        var pivot = new Point((body.X + (body.Width / 2) - cell.X) / cell.Width, (body.Y + (body.Height / 2) - cell.Y) / cell.Height);
+        card.RenderTransformOrigin = pivot;
 
         if (tracks.Axis == IntroAxis.Tilt)
         {
             card.RenderTransform = new CompositeTransform { TranslateX = pose.X, TranslateY = pose.Y, ScaleX = pose.Scale, ScaleY = pose.Scale };
-            card.Projection = new PlaneProjection { RotationX = pose.Rotation, CenterOfRotationY = 0 };
+            card.Projection = new PlaneProjection { RotationX = pose.Rotation, CenterOfRotationX = pivot.X, CenterOfRotationY = (body.Y - cell.Y) / cell.Height };
             return;
         }
 

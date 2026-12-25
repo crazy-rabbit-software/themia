@@ -20,7 +20,7 @@ public enum IntroMode
 
 /// <summary>
 /// The rules every intro shares, kept out of the UI so they can be pinned: which style and length a
-/// moment plays ([S-1000]), the cascade between widgets ([S-1002]), and which styles bring the
+/// moment plays ([S-1000]), the wave across the widgets ([S-1002]), and which styles bring the
 /// full-screen overlay ([S-1005]).
 /// </summary>
 public static class IntroMotion
@@ -33,12 +33,6 @@ public static class IntroMotion
 
     /// <summary>[S-1000] Each moment's default length.</summary>
     public const double DefaultMs = 500;
-
-    /// <summary>[S-1002] Delay added per widget, in paint order, while the length has room for it ([S-1760]).</summary>
-    public const double StaggerStepMs = 45;
-
-    /// <summary>[S-1002] The cascade's cap, so a dense view does not trail in for seconds.</summary>
-    public const double StaggerCapMs = 540;
 
     /// <summary>[S-1000] The style a moment plays. The one resolver every caller goes through.</summary>
     public static IntroAnimation StyleFor(DesignState design, IntroMode mode)
