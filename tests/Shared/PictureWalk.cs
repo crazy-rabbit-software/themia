@@ -10,7 +10,7 @@ internal static class PictureWalk
 
     public static void Every(MeterFacts facts, string what, bool over = false)
     {
-        var picture = facts.Picture;
+        var picture = facts.Picture as MeterMarks;
         Assert.NotNull(picture);
         foreach (var width in Lengths)
         {

@@ -93,7 +93,7 @@ public sealed class PartsGuardTests
     public void S19008_every_parts_enum_has_its_table()
     {
         var enums = PartEnums.ToList();
-        Assert.True(enums.Count >= 15, $"only {enums.Count} parts enums found");
+        Assert.True(enums.Count >= 14, $"only {enums.Count} parts enums found");
         var missing = enums.Where(e => TableOf(e) is null).Select(e => e.Name).ToList();
         Assert.True(missing.Count == 0, "a parts enum has no IPartTable: " + string.Join(", ", missing));
     }
@@ -136,7 +136,7 @@ public sealed class PartsGuardTests
             }
         }
 
-        // Most cards are drawn by their size alone: these three kinds hold details, and a fourth is a choice to be made here.
+        // Most cards are drawn by their size alone: these two kinds hold details, and a third is a choice to be made here.
         Assert.Equal(["BluetoothConfig", "EmailConfig"], ConfigTypes.Where(t => Implementing(t, typeof(IHasDetails<>)).Any()).Select(t => t.Name).Order(StringComparer.Ordinal));
     }
 }

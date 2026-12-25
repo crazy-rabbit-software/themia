@@ -51,7 +51,7 @@ public sealed class ScreenTimeTests
     private static MeterFacts Facts(ScreenTimeStyle style, string? pinned = null, string? focus = null, IScreenTimeSource? source = null)
         => ScreenTimeFacts.Of(source ?? Even, style, pinned, focus);
 
-    private static List<MeterFill> Bars(MeterFacts facts, double width = 276, double height = 80) => [.. facts.Picture!.Lay(width, height).OfType<MeterFill>()];
+    private static List<MeterFill> Bars(MeterFacts facts, double width = 276, double height = 80) => [.. ((MeterMarks)facts.Picture!).Lay(width, height).OfType<MeterFill>()];
 
     [Fact]
     public void S22651_the_title_bar_says_the_days_time_in_every_style()
