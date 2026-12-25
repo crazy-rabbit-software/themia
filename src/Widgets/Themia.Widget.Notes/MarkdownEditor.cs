@@ -180,8 +180,10 @@ internal sealed class MarkdownEditor
         }
 
         Box.Document.GetRange(0, 0).GetPoint(HorizontalCharacterAlignment.Left, VerticalCharacterAlignment.Baseline, PointOptions.ClientCoordinates, out var text);
+
+        // The hint's words begin in its own padding, the box's.
         var moved = hint.RenderTransform as TranslateTransform;
-        var stands = hint.TransformToVisual(Box).TransformPoint(default).Y + hint.BaselineOffset - (moved?.Y ?? 0);
+        var stands = hint.TransformToVisual(Box).TransformPoint(default).Y + hint.Padding.Top + hint.BaselineOffset - (moved?.Y ?? 0);
         hint.RenderTransform = new TranslateTransform { Y = Box.Padding.Top + text.Y - stands };
     }
 
@@ -541,7 +543,7 @@ internal sealed class MarkdownEditor
         if (look != _look)
         {
             _look = look;
-            box.FontFamily = new FontFamily(look.Face);
+            box.FontFamily = Font;
             Restyle();
         }
     }
@@ -776,10 +778,13 @@ internal sealed class MarkdownEditor
 
     private readonly Dictionary<string, double> _hang = new(StringComparer.Ordinal);
 
+    /// <summary>The design's font, or Windows' own.</summary>
+    private FontFamily Font => _designFont ?? FontFamily.XamlAutoFontFamily;
+
     private double Wide(string words)
     {
         var probe = Family.Text(NoteType.Step(NoteType.Plain), text: words);
-        probe.FontFamily = new FontFamily(Face(NoteType.Plain));
+        probe.FontFamily = Font;
         probe.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
         return probe.DesiredSize.Width;
     }
