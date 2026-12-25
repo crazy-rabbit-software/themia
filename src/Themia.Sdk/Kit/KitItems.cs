@@ -152,6 +152,19 @@ public static class KitItems
 /// <summary>[S-7003] How the kit writes numbers and times, through <see cref="LocaleFormat"/> only.</summary>
 public static class KitText
 {
+    /// <summary>[S-16958] A kit item as the item base's: its title (or the spec's "Untitled"), its time at its end where <paramref name="dated"/>, its tooltip or its link.</summary>
+    public static Items.Item Row(KitItem item, KitSpec spec, bool dated, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(spec);
+        var when = dated ? When(Strings.Current, item.When, spec.Time, now) : string.Empty;
+        return new Items.Item(
+            item.Id,
+            item.Title.Length > 0 ? item.Title : spec.Untitled(),
+            End: when.Length > 0 ? Items.ItemEnd.Text(when) : null,
+            Tooltip: item.Tooltip ?? item.Link?.OriginalString ?? string.Empty);
+    }
+
     /// <summary>
     /// [S-7003] A count as a badge writes it: 999, 1.2k, 12k, 3.4M, in the language's digits, never
     /// rounded up (1,999 is 1.9k, not 2k: a badge does not claim more than there is).

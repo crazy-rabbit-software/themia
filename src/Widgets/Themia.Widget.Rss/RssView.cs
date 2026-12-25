@@ -36,7 +36,7 @@ namespace Themia.App.Widgets;
 /// </para>
 /// </summary>
 internal sealed partial class RssView : Grid, IWidgetView, IWidgetSurfaceAware,
-    IWidgetSizeAware, IWidgetContextActions, IWidgetKeys, IWidgetGroundAware
+    IWidgetSizeAware, IWidgetContextActions, IWidgetKeys, IWidgetGrounds
 {
     private readonly KitBinding _binding;
 
@@ -61,20 +61,24 @@ internal sealed partial class RssView : Grid, IWidgetView, IWidgetSurfaceAware,
     public RssView(IWidgetHost host)
     {
         _source = new FeedSource(host.Feeds);
-        _binding = new KitBinding(host, RssSpec.Spec, RssSpec.Actions)
+        var kit = new ItemKit(host, (item, now) => RssSpec.Base(item, _config.Drawn(), _config.Shows, now), () => _config.Drawn())
         {
-            Look = new KitRichLook { Leads = Themia.Sdk.Items.ItemLeadKind.None, Lines = (item, density) => RssSpec.Lines(item, density, _config.Shows) },
+            CanOpen = () => _surface is not { EditMode: true } && !host.IsPreview,
         };
+        kit.List.GroundsChanged += () => GroundsChanged?.Invoke();
+        _binding = new KitBinding(host, RssSpec.Spec, kit, RssSpec.Actions);
 
         // [S-22097] "News" until the user gives it another title: each headline says its feed, and several names are no title.
         _frame.Head.Searched += query => _binding.Query = query;
-        _frame.Head.PickFirst = () => _binding.List.Focus(0);
+        _frame.Head.PickFirst = () => kit.List.Point(0);
         _frame.Titled(static () => RssStr.Rss_Head_Title.Text());
         _frame.BodySized = _binding.Size;
-        _frame.Over(_binding.List);
+        _frame.Over(kit.List);
         _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
         _frame.Message(_binding.State);
         Children.Add(_frame);
+
+        _frame.GroundsChanged += () => GroundsChanged?.Invoke();
 
         // Rolled up, the head says how many headlines the feeds hold; open, how many are from today.
         _binding.Drawn += () =>
@@ -96,6 +100,12 @@ internal sealed partial class RssView : Grid, IWidgetView, IWidgetSurfaceAware,
     public void Bind(IWidgetSurface surface) => _surface = surface;
 
     /// <inheritdoc />
+    public event Action? GroundsChanged;
+
+    /// <summary>[S-16640] While they stand apart, every headline's box (under the head).</summary>
+    public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds => _frame.Grounds(_binding.List.Grounds);
+
+    /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
     public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
     /// <summary>[S-1303] The head's own, and Refresh: the network now, past the cache and any back-off.</summary>

@@ -90,6 +90,14 @@ public static class ClipboardSpec
             };
     }
 
+    /// <summary>[S-22105] An entry as the list draws it: its lines, its colour's swatch, and when it was copied where <paramref name="ages"/>.</summary>
+    public static Item Base(KitItem item, ItemDensity density, bool ages, DateTimeOffset now)
+        => KitText.Row(item, Spec, ages, now) with
+        {
+            Lead = item.Lead.Kind == KitLeadKind.None ? null : new ItemLead(string.Empty, Key: item.Lead.Value),
+            Lines = Lines(item, density),
+        };
+
     /// <summary>
     /// [S-22107] What the list's small forms say (root [S-22110]): there is no count worth one, so the text copied last and its age; the texts after it. Where no text fits, <paramref name="glyph"/>.
     /// </summary>
