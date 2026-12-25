@@ -1,10 +1,11 @@
 # Header (header)
 
-The module `header` ([S-6911]). Its tags are [S-9600]..[S-9699] and [S-21300]..[S-21304], this file's alone; the root
+The module `header` ([S-6911]). Its tags are [S-9600]..[S-9699], [S-21300]..[S-21304], [S-23700] and [S-23703], this file's alone; the root
 `SPEC.md` holds the host's sections.
 
 Owning files: everything in this folder. Debug states: `sample`, `plain` (with an icon), `placed`,
-`captioned` (a long title and caption), `untitled`. Tests: `Tests/HeaderTests.cs` (run by
+`captioned` (a long title and caption), `untitled`; `--check inline` draws each with its title being renamed, and the other
+alignments. Tests: `Tests/HeaderTests.cs` (run by
 `tests/Themia.Modules.Tests`).
 
 - **[S-9600]** A title of the person's own over the widgets under it (owner, 2026-11-16: "you should be
@@ -36,6 +37,13 @@ Owning files: everything in this folder. Debug states: `sample`, `plain` (with a
   a ready-made group comes with one preplaced at its top where its name is not written already ([S-12485], [S-21303]). Groupable like any widget: in a
   group it joins its mates as one panel ([S-2249]).
 
+- **[S-23700]** **Its title is renamed where it stands** (owner, 2026-12-25: "widget rename (of the header for example) context menu action
+  should go into the toprow of context menu actions as single icon"): Rename in the bar of its menu (root [S-23420]) and a double-click on it
+  open the one inline box (root [S-13950]) in place of the title, in the lists' bar and in a heading alike, all of it selected. Enter or losing the keys keeps what is
+  typed (one line, at most 80 characters), Escape takes it back; left empty, or as the quiet "Title" it opened with, it is cleared and the quiet word
+  stands again (`HeaderText.Typed`). The glyph, the place and the caption stay where they are throughout; the title takes its new size when it is kept.
+  Tests `HeaderTests.S23700_`; `--check inline --kinds header` in every form.
+- **[S-23703]** A box that shows the glyph alone ([S-21302]) has no title to type over: its Rename is greyed, its page's Title stays.
 - **[S-15563]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric
   widgets stay"; a repeater's row of places is gone with the repeater.)* A header with no title of its own named its place alone.
 

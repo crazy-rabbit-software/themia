@@ -1398,6 +1398,17 @@ module author's guide is docs/WIDGET-KIT.md 16.
   never moved or dropped: `InlineFit.FootKey`), and the head's title renamed in place.
 - **[S-20451]** It judges the head of every kind that has one, on the sample machine (this PC's processes and adapters move between two
   drawings); a kind whose preview lists no such state has its head driven by the check itself.
+- **[S-23701]** **A word face's text is typed over where a rule placed it** (the header's title): the panel that lays its parts by a rule
+  (`PlacedPanel.Seat`) stands the box in the part's place and lays nothing anew. The box takes the free room of the part's line (`WordPart.Free`, `Typed`), its
+  letters where the part's stand: on from the start; as much on both sides of a line in the middle; back from a line's end. A glyph before the words never moves, so
+  a line in the middle is then typed on from its start, and one at the end inside its own box, where longer words scroll. The check holds a box's
+  left edge, middle or right edge to its words', by its alignment. Tests `WordArrangementTests.S23701_`, `InlineFitTests.S23701_`.
+- **[S-23702]** **Words of two lines are typed over in two** (a heading's title): the box wraps inside the lines they had and never grows taller. From
+  20 up its letters are the variable font's family's, as a Caption's ([S-20455]), 16 thousandths closer: plain Segoe UI's are other letters at 40. They are another
+  optical cut than the words', so a large title is up to a hundredth and a half wider or narrower while it is typed. Its height is judged at a whole scale (`--check inline --raster 100`, [S-20457]). In a title bar the
+  mark before the title stays while it is renamed. Test `InlineFitTests.S23702_`.
+- **[S-23704]** **A view writes a change into the widget's stored config** (`IWidgetSurface.Stored`): the config it was handed may be the copy at the device's
+  place ([S-2853]), which nothing saves, so a header's new title was lost there.
 - **[S-20455]** **A Caption's box draws its words' face** (a folder tile's name renamed in place): the platform's box does not know the
   variable font's optical sizes by their names and drew plain Segoe UI, thinner and narrower than the name; it is set to the family itself, 12
   thousandths closer (`InlineFit.BoxFace`), and its box is the name's. A name cut in its tile opens whole from its start, in the room the
@@ -16245,7 +16256,7 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   context menu action should go into the toprow of context menu actions as single icon"): the line of its view's commands
   with the rename glyph (`WidgetAction.Quick`: a title bar's "Rename", [S-20164], a fence's "Rename fence", a task list's "Rename list…"),
   its words the tooltip and the accessible name; in and outside edit mode, for one widget only ([S-15833]), greyed for a widget with no name to change
-  (no title bar, a hidden one, a name that is not the user's word). Renders `card-desktop-rename`, `card-edit-rename`.
+  (no title bar, a hidden one, a name that is not the user's word); a Header's title is one ([S-23700]). Renders `card-desktop-rename`, `card-edit-rename`.
 - **[S-15831]** *(Retired 2026-12-25 by [S-23690]: a widget with neither Refresh nor Rename had no bar and Widget settings
   as a line.)*
 - **[S-15832]** **Widget settings** (the gear, always the bar's last, on an item's menu too, [S-23693]) opens the widget's
@@ -17610,7 +17621,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-21130]** **A mark and more words in the title bar**: a kind may stand a 16 mark before the title (`HeadView.Lead`, a company's logo)
   and, after it in the secondary text, what the title is short for (`HeadView.More`, the company of a symbol). The words stand only whole, beside
   all else the bar has with a button's room to spare for the status, so nothing gives way for them; the mark leaves before the title gives
-  anything up ([S-22485]). An open search or rename box shows neither, a rolled-up bar no words. Test `ListItemTests.S21130_`.
+  anything up ([S-22485]). An open search shows neither, a rename box the mark alone ([S-23702]), a rolled-up bar no words. Test `ListItemTests.S21130_`.
 - **[S-22483]** **One baseline in the title bar** (`HeadForms.OntoBaseline`): the phrase and a text among the bar's parts (the calendar's "2h 45m to
   come") are of a smaller step than the title and stand on its baseline, as the fonts measure both, by whole device pixels. The title's aside is
   a run of the title's own text and shares its baseline. Test `ListItemTests.S22483_`.

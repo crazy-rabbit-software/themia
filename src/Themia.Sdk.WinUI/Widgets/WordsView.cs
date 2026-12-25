@@ -54,6 +54,9 @@ public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, I
     private readonly HeadFrame? _frame;
     private IWidgetSurface? _surface;
 
+    /// <summary>The card it stands on; null before it is bound.</summary>
+    protected IWidgetSurface? Surface => _surface;
+
     /// <summary>The body a title bar needs under it (a card from 90 high and 100 wide), and one no card has: words with nothing to title.</summary>
     private static readonly HeadItem BarFrom = new(FamilySpace.S3 * 8, WordFill.Barred - HeadLayout.NaturalBand, Own: true), NoBar = new(0, double.MaxValue / 4, Own: true);
 
@@ -142,6 +145,7 @@ public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, I
     {
         Strings.Changed -= OnLanguage;
         _light.Set(false);
+        EndName(null);
         _frame?.Detach();
         OnDetach();
     }
@@ -159,6 +163,12 @@ public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, I
 
     public void ApplySize(WidgetArea area)
     {
+        if (area != Area)
+        {
+            // The box is set in its words' type, which another size may change: what was typed is kept.
+            EndName(_naming?.Text);
+        }
+
         Area = area;
         _ = _frame?.Size(area);
         Draw();
@@ -217,12 +227,25 @@ public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, I
         private readonly List<TextBlock> _texts = [];
         private FontIcon? _glyph;
         private Rectangle? _rule;
+        private WordPlan _plan = WordPlan.Empty;
+
+        /// <summary>The part of <paramref name="role"/> as it is drawn now, and its words; null where the box has none.</summary>
+        public (WordPart Part, TextBlock Words)? Drawn(string role)
+            => !_plan.Bar && _plan.Of(role) is { } part ? (part, _texts[_plan.Parts.ToList().IndexOf(part)]) : null;
+
+        /// <summary>[S-23701] What an input standing in for a text takes: the free room of its line.</summary>
+        protected override GraphBox Room(UIElement part, GraphBox box)
+        {
+            var (x, width, _) = _plan.Parts[_texts.IndexOf((TextBlock)part)].Typed();
+            return box with { X = x, Width = width };
+        }
 
         public void Redraw() => Again();
 
         protected override void Lay(double width, double height)
         {
             var plan = view.Arrange(width, height, view._ruler.Measure);
+            _plan = plan;
             view.Tip(plan.LeftOut ? view.Whole : null);
             if (view.Bar(plan) is { } bar)
             {

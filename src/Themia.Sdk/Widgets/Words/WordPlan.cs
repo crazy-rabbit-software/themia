@@ -31,9 +31,33 @@ public sealed record WordPart(string Role, string Text, TypeStep Step, WordTone 
     /// <summary>[S-21290] A mark whose ink fills a part of its line (an opening quotation mark, high in one language and low in another): its ink stands in the box's middle, not its line.</summary>
     public bool ByInk { get; init; }
 
+    /// <summary>[S-23701] The stretch of its line that is its own to type in, up to what stands beside it; null: its box alone.</summary>
+    public (double From, double To)? Free { get; init; }
+
     public double Right => X + Width;
 
     public double Bottom => Y + Height;
+
+    /// <summary>
+    /// [S-23701] Where an input standing in for it types: its letters where the part's are, and the free room of its line with them. In the middle as much on
+    /// both sides; a line in the middle with its glyph before it is typed on from its start, since the glyph never moves.
+    /// </summary>
+    public (double X, double Width, ContentAlign Align) Typed()
+    {
+        var (from, to) = Free is { } free ? (Math.Min(X, free.From), Math.Max(Right, free.To)) : (X, Right);
+        switch (Align)
+        {
+            case ContentAlign.Left:
+                return (X, to - X, Align);
+            case ContentAlign.Right:
+                return (from, Right - from, Align);
+            case ContentAlign.Center when from >= X && Lines == 1:
+                return (X, to - X, ContentAlign.Left);
+            default:
+                var side = Math.Min(X - from, to - Right);
+                return (X - side, Width + (2 * side), Align);
+        }
+    }
 }
 
 /// <summary>[S-21280] The glyph of a word face, a square in whole DIPs from the card's corner.</summary>

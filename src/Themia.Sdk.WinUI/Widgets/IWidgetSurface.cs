@@ -19,6 +19,12 @@ public interface IWidgetSurface
     void RequestSave();
 
     /// <summary>
+    /// [S-23704] The widget's own stored config: what a view that changes its config writes into before <see cref="RequestSave"/>. The one it was
+    /// handed may be a copy (a place at the device's location, [S-2853]), which is never stored. Null where there is no widget behind the view.
+    /// </summary>
+    Themia.Core.Model.WidgetConfig? Stored => null;
+
+    /// <summary>
     /// Ask for, or give up, the keyboard.
     /// <para>
     /// Outside edit mode the surface carries <c>WS_EX_NOACTIVATE</c>, so it never becomes the

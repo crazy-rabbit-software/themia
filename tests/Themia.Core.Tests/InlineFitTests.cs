@@ -1,3 +1,4 @@
+using Themia.Core.Model;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -100,6 +101,44 @@ public class InlineFitTests
 
         // The check still reads it as its words' face.
         Assert.Equal(InkMeter.FaceOf("Segoe UI Variable", 12), InkMeter.FaceOf(InlineFit.BoxFace("Segoe UI Variable Text", 12).Face, 12));
+    }
+
+    [Fact]
+    public void S23702_a_headings_box_is_set_in_the_family_as_a_captions_is()
+    {
+        // Failed first: a title of 40 was drawn in plain Segoe UI while it was typed, its "C" another letter.
+        foreach (var size in new double[] { 20, 28, 40, 68, 96 })
+        {
+            Assert.Equal(("Segoe UI Variable", -16), InlineFit.BoxFace(InkMeter.FaceOf("Segoe UI Variable", size), size));
+        }
+    }
+
+    [Fact]
+    public void S23702_a_large_text_may_ink_a_little_wider_and_its_height_is_judged_at_a_whole_scale()
+    {
+        // "Weather" at 96: 366.6 wide at rest. Plain Segoe UI's "This PC" was 3.4 of 315 narrower.
+        InkEdges words = new(12, 69, 378.6, 141), box = new(12, 69, 382, 141), higher = box with { Top = 67, Bottom = 139 };
+        Assert.Null(InlineFit.Inked(words, box, 1, wide: 3.7));
+        Assert.NotNull(InlineFit.Inked(words, box, 1));
+        Assert.NotNull(InlineFit.Inked(words, box with { Right = 385 }, 1, wide: 3.7));
+        Assert.NotNull(InlineFit.Inked(words, higher, 1, wide: 3.7));
+        Assert.Null(InlineFit.Inked(words, higher, 1, wide: 3.7, across: true));
+    }
+
+    [Theory]
+    [InlineData(ContentAlign.Left, 100, true)]
+    [InlineData(ContentAlign.Left, 40, false)]
+    [InlineData(ContentAlign.Center, 40, true)]
+    [InlineData(ContentAlign.Center, 100, false)]
+    [InlineData(ContentAlign.Right, -20, true)]
+    [InlineData(ContentAlign.Right, 40, false)]
+    public void S23701_a_box_wider_than_its_words_holds_them_where_its_text_is_held(ContentAlign align, double x, bool stands)
+    {
+        // The words are 60 wide at 100; the box is 180.
+        InlinePart[] rest = [new("text My day", 100, 6, 60, 28)];
+        var box = new InlinePart("box", x, 6, 180, 28, Align: align);
+
+        Assert.Equal(stands, InlineFit.Judge((300, 40), (300, 40), box, rest, []).Count == 0);
     }
 
     [Fact]

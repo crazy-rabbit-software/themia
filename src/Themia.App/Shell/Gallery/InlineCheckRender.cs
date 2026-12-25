@@ -2,6 +2,7 @@
 using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Themia.App.Services;
@@ -14,6 +15,7 @@ using Themia.Sdk;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
+using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Shell.Gallery;
@@ -115,6 +117,15 @@ internal static class InlineCheckRender
         ("weatherForecast", null, "sample", "title", Judged.Open),
         ("habitTracker", null, "sample", "title", Judged.Open),
 
+        // [S-23701] The header's title in every form it has (HeaderSizes): alone, with a glyph, a place, a caption, in the middle and at the end.
+        ("header", null, "sample", "renaming", Judged.Open),
+        ("header", null, "plain", "renamingPlain", Judged.Open),
+        ("header", null, "placed", "renamingPlaced", Judged.Open),
+        ("header", null, "captioned", "renamingCaptioned", Judged.Open),
+        ("header", null, "untitled", "renamingUntitled", Judged.Open),
+        ("header", null, "centred", "renamingCentred", Judged.Open),
+        ("header", null, "ended", "renamingEnded", Judged.Open),
+
         // [S-3850] The add row on the card's foot with none, a few and more rows than fit, and under a section (WR-110).
         ("tasks", null, "few", "few", Judged.Rests),
         ("tasks", null, "empty", "empty", Judged.Rests),
@@ -122,6 +133,10 @@ internal static class InlineCheckRender
         ("habitTracker", null, "few", "few", Judged.Rests),
         ("habitTracker", null, "empty", "empty", Judged.Rests),
     ];
+
+    /// <summary>[S-23701] The boxes that give the header each of its forms, beside its min, natural and max: the lists' bar, a heading of one line, of two, a tall one, a narrow one.</summary>
+    private static readonly CheckedSize[] HeaderSizes =
+        [new("bar", 300, 30), new("narrow bar", 80, 30), new("60 high", 300, 60), new("two lines", 200, 90), new("tall", 600, 200), new("narrow", 100, 60)];
 
     /// <summary>How a case is judged.</summary>
     private enum Judged
@@ -189,7 +204,7 @@ internal static class InlineCheckRender
 
                 var kind = picked.Id;
                 int? style = styleName is not null && WidgetStyles.Find(kind, styleName) is { } found ? found.Value : null;
-                foreach (var tier in SizeFit.CheckedAt(SizeFit.Of(kind, style)))
+                foreach (var tier in SizeFit.CheckedAt(SizeFit.Of(kind, style)).Concat(name == "header" && look is null ? HeaderSizes : []))
                 {
                     var label = $"{name}{(styleName is null ? string.Empty : "/" + styleName)} {open} {tier.Name}{(look is null ? string.Empty : " [serif]")}";
                     var before = await DrawAsync(page, host, kind, style, tier, rest).ConfigureAwait(true);
@@ -197,6 +212,8 @@ internal static class InlineCheckRender
                     IReadOnlyList<string> findings = (how, after.Box) switch
                     {
                         (Judged.Closed or Judged.Rests, not null) => ["a box is still open"],
+                        // [S-23703] A box with no word in it (a header's glyph alone) has nothing to type over.
+                        (Judged.Open, null) when !before.Parts.Any(p => p.Key.StartsWith(TextKey, StringComparison.Ordinal)) => [],
                         (Judged.Open or Judged.Filters, null) => ["no box is open"],
                         _ => [.. InlineFit.Judge(before.Card, after.Card, after.Box, before.Parts, after.Parts, filters: how == Judged.Filters), .. Inked(before, after), .. Hinted(before, after)],
                     };
@@ -234,7 +251,9 @@ internal static class InlineCheckRender
             yield break;
         }
 
-        if (InkOf(restPixels, words) is { } was && InkOf(openPixels, box) is { } now && InlineFit.Inked(was, now, 1 / openPixels.Scale) is { } finding)
+        var large = words.Type is { } type && type.Size >= FamilyType.Title.FontSize;
+        var across = large && openPixels.Scale != Math.Round(openPixels.Scale);
+        if (InkOf(restPixels, words) is { } was && InkOf(openPixels, box) is { } now && InlineFit.Inked(was, now, 1 / openPixels.Scale, large ? (was.Right - was.Left) * 0.015 : 0, across) is { } finding)
         {
             yield return finding;
         }
@@ -490,7 +509,11 @@ internal static class InlineCheckRender
         // The box: a text box, or the one search box whole (the line's magnifier is the line's own).
         if (node is TextBox or AutoSuggestBox or SearchBox)
         {
-            box ??= Place(card, (FrameworkElement)node, "box", listed) with { Type = node is TextBox text ? TypeOf(text.FontFamily, text.FontSize, text.FontWeight.Weight) : null };
+            box ??= Place(card, (FrameworkElement)node, "box", listed) with
+            {
+                Type = node is TextBox text ? TypeOf(text.FontFamily, text.FontSize, text.FontWeight.Weight) : null,
+                Align = (node as TextBox)?.TextAlignment switch { TextAlignment.Center => ContentAlign.Center, TextAlignment.Right => ContentAlign.Right, _ => ContentAlign.Left },
+            };
             return;
         }
 
@@ -555,6 +578,15 @@ internal static class InlineCheckRender
     private static InlinePart Place(WidgetCard card, FrameworkElement element, string key, bool listed)
     {
         var at = element.TransformToVisual(card).TransformPoint(new Windows.Foundation.Point(0, 0));
+
+        // A text held at its box's middle or end says the box of its letters' width from the box's left edge: its box is the one it was given.
+        if (element is TextBlock { TextAlignment: TextAlignment.Center or TextAlignment.Right, HorizontalAlignment: HorizontalAlignment.Stretch, Parent: PlacedPanel }
+            && LayoutInformation.GetLayoutSlot(element) is { Width: > 0 } slot)
+        {
+            var from = ((UIElement)element.Parent).TransformToVisual(card).TransformPoint(new Windows.Foundation.Point(slot.X, slot.Y));
+            return new InlinePart(key, from.X, at.Y, slot.Width, element.ActualHeight, listed);
+        }
+
         return new InlinePart(key, at.X, at.Y, element.ActualWidth, element.ActualHeight, listed);
     }
 }

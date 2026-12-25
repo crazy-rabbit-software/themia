@@ -1,3 +1,4 @@
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 
 namespace Themia.Sdk.Kit;
@@ -23,10 +24,14 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
     /// Variable Text") draws as plain Segoe UI. That is the words' look at 14, but thinner and narrower than a Caption's words
     /// (a folder tile's name went from 45 to 44 wide and lost weight as its rename opened). A Caption's box takes the family itself, whose
     /// default stands a little wider than the words, and draws it closer by as much: measured on the renders at 150 %, its ink begins and
-    /// ends on the same pixels across.
+    /// ends on the same pixels across. [S-23702] The same from 20 up (a heading's title): plain Segoe UI's letters are other letters there ("C", "s"),
+    /// seen at once at 40, while the family's are the words' own, drawn closer by 16: over many titles the width nearest theirs, within a hundredth and a half of it.
     /// </summary>
     public static (string Face, int Tracking) BoxFace(string face, double fontSize)
-        => fontSize <= FamilyType.Caption.FontSize && (face ?? string.Empty).StartsWith(VariableFamily, StringComparison.OrdinalIgnoreCase) ? (VariableFamily, -12) : (face ?? string.Empty, 0);
+        => !(face ?? string.Empty).StartsWith(VariableFamily, StringComparison.OrdinalIgnoreCase) ? (face ?? string.Empty, 0)
+            : fontSize <= FamilyType.Caption.FontSize ? (VariableFamily, -12)
+            : fontSize >= FamilyType.Title.FontSize ? (VariableFamily, -16)
+            : (face!, 0);
 
     private const string VariableFamily = "Segoe UI Variable";
 
@@ -70,11 +75,14 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
     /// box, their ink's edges within <paramref name="pixel"/> (a device pixel in DIPs) of each other. A different face, size,
     /// weight, width or baseline moves an edge; null is the rule kept.
     /// </summary>
-    public static string? Inked(InkEdges words, InkEdges box, double pixel)
+    /// <param name="wide">[S-23702] How much wider or narrower besides: a hundredth and a half of a large text's width, its letters being another cut of the face.</param>
+    /// <param name="across">[S-23702] Its width alone: a large text drawn off-screen at a scale that is no whole number, where a box's text stands up to two pixels off
+    /// its place on the screen ([S-20457]); <c>--raster 100</c> judges its height.</param>
+    public static string? Inked(InkEdges words, InkEdges box, double pixel, double wide = 0, bool across = false)
     {
         var near = pixel + 0.01;
-        return Math.Abs(words.Left - box.Left) <= near && Math.Abs(words.Top - box.Top) <= near
-            && Math.Abs(words.Right - box.Right) <= near && Math.Abs(words.Bottom - box.Bottom) <= near
+        return Math.Abs(words.Left - box.Left) <= near + wide && Math.Abs(words.Right - box.Right) <= near + wide
+            && (across || (Math.Abs(words.Top - box.Top) <= near && Math.Abs(words.Bottom - box.Bottom) <= near))
             ? null
             : $"the box's text inks {box} where its words inked {words}";
     }
@@ -97,8 +105,8 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
     /// <summary>
     /// [S-13950] The inline check's judgement of a widget drawn at rest (<paramref name="rest"/>) and with its box open
     /// (<paramref name="open"/>), each part by its key: the card keeps its size; the words the box stands in for (the part
-    /// drawn at rest and not open that the box covers most) are the box's box (their left edge, top and height; the box
-    /// may take their whole room to the right); every other part is drawn where it was and as large, none gone. A box
+    /// drawn at rest and not open that the box covers most) are the box's box (the edge or middle its text is held at, top and height; the box
+    /// may take the rest of their line's room, [S-23701]); every other part is drawn where it was and as large, none gone. A box
     /// that replaces no words (a search box that is always there, taking the keys) only has to move nothing. Each
     /// finding is one line; none is the rule kept.
     /// <para>
@@ -180,7 +188,7 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
         }
 
         if (box is { } stands && words is { } replaced
-            && (!Near(stands.X, replaced.X) || !Near(stands.Y, replaced.Y) || !Near(stands.Height, replaced.Height) || stands.Width < replaced.Width - Tolerance))
+            && (!Near(Held(stands, stands.Align), Held(replaced, stands.Align)) || !Near(stands.Y, replaced.Y) || !Near(stands.Height, replaced.Height) || stands.Width < replaced.Width - Tolerance))
         {
             findings.Add($"the box {stands.Box} is not the box of \"{replaced.Key}\" {replaced.Box}");
         }
@@ -244,6 +252,14 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
     /// <summary>[S-20110] The name that glyph carries, by which the inline check knows it.</summary>
     public const string SearchName = "inline-search";
 
+    /// <summary>[S-23701] Where across a part its text is held: its left edge, its middle or its right edge.</summary>
+    private static double Held(InlinePart part, ContentAlign align) => align switch
+    {
+        ContentAlign.Center => part.X + (part.Width / 2),
+        ContentAlign.Right => part.X + part.Width,
+        _ => part.X,
+    };
+
     /// <summary>Whether a filtering search holds a part to its place: everything round the list but the list's own viewport.</summary>
     private static bool Held(InlinePart part) => !part.Listed && !part.Key.StartsWith(ScrollKey, StringComparison.Ordinal);
 
@@ -255,7 +271,8 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
 /// in the card, and whether it is one of a list's (inside the list's viewport).
 /// </summary>
 /// <param name="Type">A text's type (the words', or the box's text): what <see cref="InlineFit.Typed"/> compares.</param>
-public readonly record struct InlinePart(string Key, double X, double Y, double Width, double Height, bool Listed = false, InlineType? Type = null)
+/// <param name="Align">Where the open box's text stands across it.</param>
+public readonly record struct InlinePart(string Key, double X, double Y, double Width, double Height, bool Listed = false, InlineType? Type = null, ContentAlign Align = ContentAlign.Left)
 {
     /// <summary>The box, as a finding prints it.</summary>
     public string Box => $"({X:0.#},{Y:0.#} {Width:0.#}x{Height:0.#})";

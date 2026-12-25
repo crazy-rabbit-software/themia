@@ -55,6 +55,20 @@ public abstract partial class PlacedPanel : Panel
         _boxes[part] = box;
     }
 
+    /// <summary>[S-23701] What stands in for a part now (an inline box for its words): it takes the part's room, the part is not drawn, and nothing else is laid anew.</summary>
+    private (UIElement Part, UIElement Stand)? _seat;
+
+    /// <summary>[S-23701] <paramref name="stand"/>, a child already, takes the place of <paramref name="part"/>; null gives it back (<see cref="WordsPlace"/>).</summary>
+    internal void Seat(UIElement part, UIElement? stand)
+    {
+        _seat = stand is null ? null : (part, stand);
+        InvalidateMeasure();
+        InvalidateArrange();
+    }
+
+    /// <summary>[S-23701] The room an input standing in for <paramref name="part"/> takes: its own box, or more of its line where nothing else stands.</summary>
+    protected virtual GraphBox Room(UIElement part, GraphBox box) => box;
+
     /// <summary>Whether <paramref name="part"/> is drawn now.</summary>
     protected bool Shows(UIElement part) => _boxes.ContainsKey(part);
 
@@ -77,6 +91,15 @@ public abstract partial class PlacedPanel : Panel
         foreach (var part in _parts)
         {
             var shown = _boxes.TryGetValue(part, out var box);
+            if (_seat is { } seat && seat.Part == part)
+            {
+                // The words stay away while the input stands for them; where the part has no place now, neither is drawn.
+                seat.Stand.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+                var room = shown ? Room(part, box) : default;
+                seat.Stand.Measure(new Size(room.Width, room.Height));
+                shown = false;
+            }
+
             var visibility = shown ? Visibility.Visible : Visibility.Collapsed;
             if (part.Visibility != visibility)
             {
@@ -95,11 +118,14 @@ public abstract partial class PlacedPanel : Panel
     protected sealed override Size ArrangeOverride(Size finalSize)
     {
         var scale = XamlRoot?.RasterizationScale ?? 1;
-        foreach (var (part, box) in _boxes)
+        foreach (var (part, own) in _boxes)
         {
+            var stand = _seat is { } seat && seat.Part == part ? seat.Stand : null;
+            var box = stand is null ? own : Room(part, own);
+
             // A text's edges are its box's: at the end of a line the end is held, so it never passes the inset by the layout's rounding.
-            var (x, width) = part is TextBlock text ? CardPixels.On(box.X, box.Width, scale, text.TextAlignment == TextAlignment.Right) : (box.X, box.Width);
-            part.Arrange(new Rect(x, box.Y, width, box.Height));
+            var (x, width) = part is TextBlock text ? CardPixels.On(box.X, box.Width, scale, (stand is TextBox typed ? typed.TextAlignment : text.TextAlignment) == TextAlignment.Right) : (box.X, box.Width);
+            (stand ?? part).Arrange(new Rect(x, box.Y, width, box.Height));
         }
 
         return finalSize;
