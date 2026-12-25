@@ -118,7 +118,7 @@ public sealed class ScreenTimeAppsTests
         });
         foreach (var style in Graphs)
         {
-            var drawn = facts.Card(style, null, null, Ruler).Picture!.Lay(276, 90)
+            var drawn = ((MeterMarks)facts.Card(style, null, null, Ruler).Picture!).Lay(276, 90)
                 .Select(m => m switch { MeterFill f => (f.Colour, f.Role, f.Strength), MeterBand b => (b.Colour, b.Role, b.Strength), _ => (null, ColourRole.Clear, 0) }).Where(d => d.Strength > 0).ToList();
             Assert.All(drawn, d => Assert.Equal(1, d.Strength));
             var apps = drawn.Where(d => d.Colour is not null).Select(d => d.Colour!).ToList();
