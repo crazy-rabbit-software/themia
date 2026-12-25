@@ -6,6 +6,7 @@ using Themia.Core.Desktop;
 using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Widgets;
+using Windows.Graphics.Imaging;
 
 namespace Themia.App.Shell;
 
@@ -131,8 +132,20 @@ internal sealed class Backdrop
     /// </summary>
     public async Task<ImageSource?> PlainAsync(CancellationToken cancel, int downscale = 1)
     {
-        var placed = await Task.Run(() => _owner.Source.PictureAsync(Display, downscale, cancel), cancel).ConfigureAwait(true);
-        return placed is null || cancel.IsCancellationRequested ? null : ToBitmap(placed);
+        using var picture = await Task.Run(
+            async () => await _owner.Source.PictureAsync(Display, downscale, cancel).ConfigureAwait(false) is { } placed
+                ? SoftwareBitmap.CreateCopyFromBuffer(placed.Pixels.AsBuffer(), BitmapPixelFormat.Bgra8, placed.Width, placed.Height, BitmapAlphaMode.Premultiplied)
+                : null,
+            cancel).ConfigureAwait(true);
+        if (picture is null || cancel.IsCancellationRequested)
+        {
+            return null;
+        }
+
+        // [S-23909] Not a WriteableBitmap: that keeps its pixels in memory beside the graphics card's for as long as it is shown.
+        var source = new SoftwareBitmapSource();
+        await source.SetBitmapAsync(picture).AsTask(cancel).ConfigureAwait(true);
+        return source;
     }
 
     private static WriteableBitmap ToBitmap(WallpaperPicture picture)

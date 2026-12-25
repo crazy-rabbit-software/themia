@@ -150,8 +150,9 @@ public static class WallpaperLayout
     /// size, BGRA premultiplied) laid over it where the plan puts it, repeated when it tiles. The image's
     /// own transparency shows the background colour, as Windows does. Never reads outside either buffer.
     /// </summary>
-    public static WallpaperPicture Compose(int width, int height, RgbColor background, WallpaperPlan plan, ReadOnlySpan<byte> image)
+    public static WallpaperPicture Compose(int width, int height, RgbColor background, WallpaperPlan plan, byte[] image)
     {
+        ArgumentNullException.ThrowIfNull(image);
         if (width <= 0 || height <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(width), "a picture has at least one pixel");
@@ -162,7 +163,9 @@ public static class WallpaperLayout
             throw new ArgumentException($"a {plan.Width}×{plan.Height} image needs {(long)plan.Width * plan.Height * 4} bytes, not {image.Length}", nameof(image));
         }
 
-        var pixels = new byte[width * height * 4];
+        // [S-23909] The image just as large as the picture (Fill, Stretch or Span as decoded): made into it where it lies. At a display's
+        // own pixels a second array would be another 32 MB.
+        var pixels = plan is { X: 0, Y: 0 } && plan.Width == width && plan.Height == height ? image : new byte[width * height * 4];
         for (var y = 0; y < height; y++)
         {
             for (var x = 0; x < width; x++)
