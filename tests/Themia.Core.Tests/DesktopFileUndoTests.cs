@@ -47,7 +47,7 @@ public sealed class DesktopFileUndoTests
         Assert.Null(DesktopFileUndo.Record(DesktopFileUndoKind.Move, [Desk + "stranger.txt"], [Docs + "a.txt"]));
         Assert.Null(DesktopFileUndo.Record(DesktopFileUndoKind.Copy, [], [Docs + "a.txt"]));
         Assert.Null(DesktopFileUndo.Record(DesktopFileUndoKind.NewFolder, ["::{20D04FE0-3AEA-1069-A2D8-08002B30309D}"], []));
-        Assert.Null(DesktopFileUndo.Renamed(Desk + "a.txt", Desk + "A.TXT"));
+        Assert.Null(DesktopFileUndo.Renamed([(Desk + "a.txt", Desk + "a.txt")]));
     }
 
     // ---- undo ---------------------------------------------------------------------------------------------------------
@@ -80,7 +80,7 @@ public sealed class DesktopFileUndoTests
     [Fact]
     public void S13102_undo_of_a_rename_takes_the_old_name_back_and_keeps_its_icon_waiting_for_it()
     {
-        var step = DesktopFileUndo.Renamed(Desk + "old.txt", Desk + "new.txt")!;
+        var step = DesktopFileUndo.Renamed([(Desk + "old.txt", Desk + "new.txt")])!;
 
         var plan = DesktopFileUndo.Undo(step, There(Desk + "new.txt"));
 
@@ -124,7 +124,7 @@ public sealed class DesktopFileUndoTests
         var folder = new DesktopFileStep(DesktopFileUndoKind.NewFolder, [new DesktopFileChange(null, Desk + "New folder")]);
         Assert.Equal([new DesktopFileAction(DesktopFileOp.MakeFolder, Desk + "New folder")], DesktopFileUndo.Redo(folder, There()).Actions);
 
-        var rename = DesktopFileUndo.Renamed(Desk + "old.txt", Desk + "new.txt")!;
+        var rename = DesktopFileUndo.Renamed([(Desk + "old.txt", Desk + "new.txt")])!;
         Assert.Equal([new DesktopFileAction(DesktopFileOp.Rename, Desk + "old.txt", Name: "new.txt")], DesktopFileUndo.Redo(rename, There(Desk + "old.txt")).Actions);
 
         // A shortcut the shell's wizard made is not made again; a place taken is never written over.
@@ -141,7 +141,7 @@ public sealed class DesktopFileUndoTests
         var history = new LayoutHistory(state);
 
         Assert.False(history.Commit(state, UndoAction.Change));
-        var rename = DesktopFileUndo.Renamed(Desk + "old.txt", Desk + "new.txt")!;
+        var rename = DesktopFileUndo.Renamed([(Desk + "old.txt", Desk + "new.txt")])!;
         Assert.True(history.Commit(state, UndoAction.DesktopFiles, rename));
         Assert.Equal(UndoAction.DesktopFiles, history.NextUndo);
         Assert.Same(rename, history.NextUndoEffect);
@@ -154,7 +154,7 @@ public sealed class DesktopFileUndoTests
     [Fact]
     public void S13103_the_background_menu_offers_undo_for_the_desktops_own_file_steps_only()
     {
-        var rename = DesktopFileUndo.Renamed(Desk + "old.txt", Desk + "new.txt")!;
+        var rename = DesktopFileUndo.Renamed([(Desk + "old.txt", Desk + "new.txt")])!;
         Assert.Equal(DesktopUndoName.Rename, DesktopFileUndo.Offered(UndoAction.DesktopFiles, rename));
         Assert.Equal(DesktopUndoName.Delete, DesktopFileUndo.Offered(UndoAction.DeleteDesktopItems, null));
         Assert.Null(DesktopFileUndo.Offered(UndoAction.Move, null));

@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml.Media;
+using Themia.Core.Desktop;
 using Themia.Core.Files;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -49,7 +50,7 @@ public interface IDesktopItems
     /// <summary>[S-5545] Whether <paramref name="key"/> is cut and still on the clipboard: drawn faded, as Explorer does.</summary>
     bool IsCut(string key);
 
-    /// <summary>[S-5543] The widget (its id) whose item shows its rename box now, or null.</summary>
+    /// <summary>[S-5543] [S-23201] The widget (its id) whose item shows its rename box on this display now, or null: one box, on the display the user is on, however many show the view.</summary>
     string? RenamingWidget { get; }
 
     /// <summary>
@@ -78,8 +79,11 @@ public interface IDesktopItems
     /// </summary>
     void Press(string key, bool ctrl, bool shift, string? widgetId);
 
-    /// <summary>[S-6621] The release of a press that was no drag.</summary>
-    void Release(string key);
+    /// <summary>
+    /// [S-6621] The release of a press that was no drag. [S-23204] True for a second click on the one icon already selected:
+    /// on its name, its rename box opens unless the click becomes a double-click.
+    /// </summary>
+    bool Release(string key);
 
     /// <summary>
     /// [S-5548] A right click on <paramref name="key"/>: it joins the selection as Explorer's does, and the
@@ -125,10 +129,10 @@ public interface IDesktopItems
     void SetDropTarget(string? widgetId);
 
     /// <summary>
-    /// [S-5543] The rename box's text is to be committed: null when the box may close (renamed through the
-    /// shell's own operation, or unchanged), else the sentence saying why it stays.
+    /// [S-5543] The rename box's text is to be committed, the box left by <paramref name="end"/> ([S-23202]): null when the box
+    /// may close (renamed through the shell's own operation, unchanged, or given up), else the sentence saying why it stays.
     /// </summary>
-    string? CommitRename(string key, string text);
+    string? CommitRename(string key, string text, RenameEnd end);
 
     /// <summary>[S-5543] The rename box closes without a rename (Escape).</summary>
     void CancelRename();

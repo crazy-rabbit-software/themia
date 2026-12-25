@@ -108,8 +108,12 @@ public static class DesktopFileUndo
         }
 
         var changes = files.Select(to => new DesktopFileChange(
-            kind is DesktopFileUndoKind.Copy or DesktopFileUndoKind.Move && byName.TryGetValue(DesktopRename.FileName(to), out var from) ? from : null,
+            kind is DesktopFileUndoKind.Copy or DesktopFileUndoKind.Move ? SourceOf(DesktopRename.FileName(to)) : null,
             to)).ToList();
+
+        string? SourceOf(string name) => byName.TryGetValue(name, out var same) ? same
+            : DesktopLandings.CopiedFrom(name, byName.Keys) is { } copied ? byName[copied]
+            : null;
 
         // A move whose arrival came from no source is not a move Themia can take back: it stays a step of nothing.
         if (kind == DesktopFileUndoKind.Move)
@@ -120,11 +124,18 @@ public static class DesktopFileUndo
         return changes.Count == 0 ? null : new DesktopFileStep(kind, changes);
     }
 
-    /// <summary>[S-13102] The step of one rename the shell carried out: <paramref name="before"/> to <paramref name="after"/>.</summary>
-    public static DesktopFileStep? Renamed(string before, string after)
-        => DesktopItemKeys.IsValid(before) && DesktopItemKeys.IsValid(after) && !DesktopItemKeys.Comparer.Equals(before, after)
-            ? new DesktopFileStep(DesktopFileUndoKind.Rename, [new DesktopFileChange(before, after)])
-            : null;
+    /// <summary>
+    /// [S-13102] The step of the renames the shell carried out and one read of the desktop heard: each old key to its new one.
+    /// [S-23205] A change of case alone is one, as in Explorer. Null when there is none.
+    /// </summary>
+    public static DesktopFileStep? Renamed(IReadOnlyList<(string Old, string New)> renames)
+    {
+        ArgumentNullException.ThrowIfNull(renames);
+        List<DesktopFileChange> changes = [.. renames
+            .Where(r => DesktopItemKeys.IsValid(r.Old) && DesktopItemKeys.IsValid(r.New) && !string.Equals(r.Old, r.New, StringComparison.Ordinal))
+            .Select(r => new DesktopFileChange(r.Old, r.New))];
+        return changes.Count > 0 ? new DesktopFileStep(DesktopFileUndoKind.Rename, changes) : null;
+    }
 
     /// <summary>
     /// [S-13102] Undo: a copy, a new folder or a shortcut goes to the Recycle Bin; a move goes back into the folder it came
@@ -199,7 +210,9 @@ public static class DesktopFileUndo
         var left = 0;
         foreach (var change in step.Changes)
         {
-            if (exists(change.To) || Folder(change.To) is not { } desktop)
+            // [S-23205] A rename by case alone finds its own file under the new name: no place taken.
+            var itself = step.Kind == DesktopFileUndoKind.Rename && DesktopItemKeys.Comparer.Equals(change.From, change.To);
+            if ((exists(change.To) && !itself) || Folder(change.To) is not { } desktop)
             {
                 left++;
                 continue;

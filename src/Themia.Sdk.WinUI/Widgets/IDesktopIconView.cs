@@ -37,6 +37,9 @@ public interface IDesktopIconView
     /// </summary>
     void DragOut(PointerPoint point);
 
+    /// <summary>[S-23202] The user pressed elsewhere: the open rename box is committed as it stands and closes. Nothing without one.</summary>
+    void FinishRename();
+
     /// <summary>
     /// [S-20222] While a move carries the icon it is drawn in <paramref name="held"/>, the look of what it is over now (a fence's
     /// own, or the desktop's on the free desktop), in place of the look its config and the host say; null ends it.

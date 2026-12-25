@@ -291,6 +291,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         WatchBin(false);
         WatchThing();
         _pressed = false;
+        StopSecondClick();
         CloseBox();
         _cell.Icon.Cancel();
         _dragIconRequest++;
@@ -336,6 +337,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     /// <summary>A left press outside edit mode is the desktop's selection's; the card still gets the press (the lease, [S-800]).</summary>
     private void OnPressed(object sender, PointerRoutedEventArgs e)
     {
+        StopSecondClick();
         var point = e.GetCurrentPoint(this);
         if (!Acts || !point.Properties.IsLeftButtonPressed || _box is not null)
         {
@@ -357,6 +359,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     /// </summary>
     public void DragOut(PointerPoint point)
     {
+        StopSecondClick();
         _pressed = false;
         if (Acts)
         {
@@ -404,13 +407,52 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
 
     private void OnReleased(object sender, PointerRoutedEventArgs e)
     {
-        if (_pressed)
+        if (_pressed && _host.DesktopItems.Release(Key) && OnName(e.GetCurrentPoint(this).Position))
         {
-            _host.DesktopItems.Release(Key);
+            StartSecondClick();
         }
 
         _pressed = false;
     }
+
+    /// <summary>[S-23204] Whether <paramref name="at"/> is on the icon's name.</summary>
+    private bool OnName(Windows.Foundation.Point at)
+        => _name.Visibility == Visibility.Visible && _name.ActualWidth > 0
+            && _name.TransformToVisual(this).TransformBounds(new Windows.Foundation.Rect(0, 0, _name.ActualWidth, _name.ActualHeight)).Contains(at);
+
+    /// <summary>
+    /// [S-23204] A second, slow click on the name of the one selected icon renames it, as Explorer's desktop: once the time
+    /// Windows allows a double-click is over, unless the click became one, or anything else was pressed or typed meanwhile.
+    /// </summary>
+    private void StartSecondClick()
+    {
+        if (!Renamable || DesktopCommands.OpensOn(_config, twice: false))
+        {
+            return;
+        }
+
+        _secondClick ??= DispatcherQueue.CreateTimer();
+        _secondClick.IsRepeating = false;
+        _secondClick.Interval = TimeSpan.FromMilliseconds(DoubleClick.DoubleClickTime);
+        _secondClick.Tick -= OnSecondClick;
+        _secondClick.Tick += OnSecondClick;
+        _secondClick.Start();
+    }
+
+    private void StopSecondClick() => _secondClick?.Stop();
+
+    private void OnSecondClick(Microsoft.UI.Dispatching.DispatcherQueueTimer sender, object args)
+    {
+        if (Acts && _box is null && _host.DesktopItems.IsSelected(Key) && _host.DesktopItems.IsFocused(Key))
+        {
+            _host.DesktopItems.Key(WidgetKey.Rename, shift: false, WidgetId);
+        }
+    }
+
+    /// <summary>[S-23204] Windows' own double-click time.</summary>
+    private static readonly Windows.UI.ViewManagement.UISettings DoubleClick = new();
+
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _secondClick;
 
     private void OnPressLost(object sender, PointerRoutedEventArgs e) => _pressed = false;
 
@@ -429,6 +471,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     /// <summary>[S-5530] A double-click opens the selection, and is the icon's, never the card's.</summary>
     private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
+        StopSecondClick();
         if (_surface?.EditMode == true)
         {
             return;
@@ -444,11 +487,13 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     /// <summary>[S-5548] [S-5582] A right-click is the desktop's menu for the selection, never the card's menu.</summary>
     private void OnRightTapped(object sender, RightTappedRoutedEventArgs e)
     {
-        if (_surface?.EditMode == true)
+        // [S-23202] In the rename box the right button is the box's: its own menu (Cut, Copy, Paste), the name still open.
+        if (_surface?.EditMode == true || (_box is { } box && WithinBox(e.OriginalSource as DependencyObject, box)))
         {
             return;
         }
 
+        StopSecondClick();
         e.Handled = true;
         if (!Acts || XamlRoot is not { } root)
         {
@@ -461,6 +506,19 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         var (x, y) = _host.ExplorerMenus.ToScreen(window, (int)Math.Round(at.X * scale), (int)Math.Round(at.Y * scale));
         // [S-5545] Shift held: the shell's classic menu at once, as Explorer.
         _host.DesktopItems.Context(Key, x, y, window, classic: SelectionInput.ShiftHeld());
+    }
+
+    private static bool WithinBox(DependencyObject? at, TextBox box)
+    {
+        for (; at is not null; at = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(at))
+        {
+            if (ReferenceEquals(at, box))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>The window this view is drawn in, for the menus and the drag's source surface.</summary>
@@ -606,10 +664,16 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         box.GotFocus += (_, _) => _surface?.RequestTextInput(true);
         box.LostFocus += (_, _) =>
         {
+            // [S-23202] The box's own menu has the focus while it is open; it comes back to the box.
+            if (!_closingBox && (box.ContextFlyout?.IsOpen == true || box.SelectionFlyout?.IsOpen == true))
+            {
+                return;
+            }
+
             _surface?.RequestTextInput(false);
             if (!_closingBox)
             {
-                Commit(box);
+                Commit(box, RenameEnd.Leave);
             }
         };
         box.KeyDown += (_, args) =>
@@ -617,7 +681,13 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
             if (args.Key == Windows.System.VirtualKey.Enter)
             {
                 args.Handled = true;
-                Commit(box);
+                Commit(box, RenameEnd.Enter);
+            }
+            else if (args.Key == Windows.System.VirtualKey.Tab)
+            {
+                // [S-23206] As Explorer: this name is taken and the next icon's is open (Shift+Tab: the one before).
+                args.Handled = true;
+                Commit(box, SelectionInput.ShiftHeld() ? RenameEnd.Previous : RenameEnd.Next);
             }
             else if (args.Key == Windows.System.VirtualKey.Escape)
             {
@@ -633,15 +703,24 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         };
     }
 
-    /// <summary>Enter or a click elsewhere: committed through the host; a name it refuses keeps the box and says why.</summary>
-    private void Commit(TextBox box)
+    /// <inheritdoc />
+    public void FinishRename()
+    {
+        if (_box is { } box)
+        {
+            Commit(box, RenameEnd.Leave);
+        }
+    }
+
+    /// <summary>[S-5543] [S-23202] Committed through the host, by how the box was left; a name refused on Enter or Tab keeps the box and says why.</summary>
+    private void Commit(TextBox box, RenameEnd end)
     {
         if (!ReferenceEquals(box, _box))
         {
             return;
         }
 
-        if (_host.DesktopItems.CommitRename(Key, box.Text) is { } why)
+        if (_host.DesktopItems.CommitRename(Key, box.Text, end) is { } why)
         {
             var tip = new ToolTip { Content = why };
             ToolTipService.SetToolTip(box, tip);

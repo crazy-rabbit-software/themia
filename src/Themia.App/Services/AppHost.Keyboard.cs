@@ -1,6 +1,7 @@
 using Themia.App.Interop;
 using Themia.App.Shell;
 using Themia.Core.Diagnostics;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 
 namespace Themia.App.Services;
@@ -121,8 +122,15 @@ internal sealed partial class AppHost
     /// <summary>[S-802] A card left its surface (deleted, its view switched away, the surface rebuilt).</summary>
     public void KeyboardRemoved(WidgetCard card)
     {
+        // [S-23211] A desktop icon that goes while it has the keys (deleted, its file gone) leaves them to the desktop, as Explorer's:
+        // Ctrl+Z right after brings it back, the arrows go on.
+        var left = ReferenceEquals(_keyboard.Holder, card) && card.Model.Config is IDesktopItemConfig ? _keyboardSurface : null;
         ApplyLease(null, _keyboard.Remove(card));
         RemoveFromSession(card);
+        if (left is { IsAlive: true })
+        {
+            DesktopTakeKeys(left);
+        }
     }
 
     /// <summary>

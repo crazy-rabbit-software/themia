@@ -38,7 +38,15 @@ internal sealed partial class DesktopWindow
         _presenter = appWindow.Presenter as OverlappedPresenter;
         ApplyChromeless();
 
-        appWindow.IsShownInSwitchers = false;
+        try
+        {
+            appWindow.IsShownInSwitchers = false;
+        }
+        catch (NotImplementedException ex)
+        {
+            // [S-23200] A desktop with no taskbar (Explorer not running, a check's own desktop) has no switcher to be left out of.
+            Log.Info(Scope, $"no taskbar to keep the surface out of (0x{ex.HResult:X8})");
+        }
         AppIcon.Apply(appWindow);
         _ = _appWindow; // retained for placement and future presenter work
 

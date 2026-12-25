@@ -1,3 +1,4 @@
+using Themia.App.Interop;
 using Themia.App.Services.Files;
 using Themia.App.Shell;
 using Microsoft.UI.Xaml.Input;
@@ -36,7 +37,7 @@ internal sealed partial class AppHost : IDesktopFences
     public IDesktopFences Fences => this;
 
     /// <inheritdoc />
-    public string? DesktopFolder => DesktopFolderPath();
+    public string? DesktopFolder => DesktopFolders.Own();
 
     /// <summary>[S-11875] A free desktop icon's box on <paramref name="screen"/>'s widget grid, as fractions.</summary>
     internal (double W, double H) DeskIconBox(ScreenMetrics screen) => DeskIconSize(screen);
@@ -439,7 +440,7 @@ internal sealed partial class AppHost : IDesktopFences
     public DropEffect DropFiles(string fenceId, Themia.App.Widgets.IWidgetDrag drag)
     {
         ArgumentNullException.ThrowIfNull(drag);
-        if (DesktopFences.Find(State, fenceId) is not { } at || DesktopFolderPath() is not { } desktop)
+        if (DesktopFences.Find(State, fenceId) is not { } at || DesktopFolders.Own() is not { } desktop)
         {
             return DropEffect.None;
         }
@@ -456,7 +457,7 @@ internal sealed partial class AppHost : IDesktopFences
     /// <summary>[S-13005] New › Folder from a fence: made in the desktop folder, landing in the fence with its rename box open ([S-5552]).</summary>
     public void NewFolder(string fenceId)
     {
-        if (DesktopFences.Find(State, fenceId) is not { } at || DesktopFolderPath() is not { } desktop)
+        if (DesktopFences.Find(State, fenceId) is not { } at || DesktopFolders.Own() is not { } desktop)
         {
             return;
         }

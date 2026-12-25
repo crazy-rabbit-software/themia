@@ -267,23 +267,19 @@ internal sealed partial class AppHost
         }
 
         // [S-5591] A drop's, a paste's or New ›'s arrivals land where they were expected (spots).
-        var made = new Dictionary<string, string>(DesktopItemKeys.Comparer);
         var unplaced = DesktopReconcile.Apply(
             state, plan, screen, (DeskCellDip.Width, DeskCellDip.Height),
-            (item, rect) =>
-            {
-                var widget = NewItemWidget(kind.Id, item, rect);
-                made[item.Key] = widget.Id;
-                return widget;
-            },
+            (item, rect) => NewItemWidget(kind.Id, item, rect),
             spots, MetricsOf);
 
         // [S-5552] New ›'s arrival, if it landed, is renamed once this change is applied.
         for (var i = 0; i < spots.Count && i < plan.Arrivals.Count; i++)
         {
-            if (spots[i] is { Renames: true } && made.TryGetValue(plan.Arrivals[i].Key, out var id))
+            // [S-23207] Every view that shows all icons got one of its own: the one renamed is the view's the command was given on.
+            if (spots[i] is { Renames: true } spot
+                && state.FindView(spot.ViewId)?.Widgets.FirstOrDefault(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, plan.Arrivals[i].Key)) is { } landed)
             {
-                _renameArrival = (plan.Arrivals[i].Key, id);
+                _renameArrival = (plan.Arrivals[i].Key, landed.Id);
             }
         }
         if (unplaced.Count > 0)

@@ -1,3 +1,4 @@
+using Themia.App.Interop;
 using Themia.App.Services.Files;
 using Themia.App.Shell;
 using Themia.App.Widgets;
@@ -29,7 +30,7 @@ internal sealed partial class AppHost
 
     public void Context(string key, int screenX, int screenY, nint owner, bool classic)
     {
-        CloseRenameFor(null);
+        FinishRename();
         GestureOn(_windows.FirstOrDefault(w => w.IsAlive && w.Hwnd == owner));
         LayoutDesk();
         _desk.Context(key);
@@ -266,7 +267,7 @@ internal sealed partial class AppHost
     {
         try
         {
-            if (files.Count == 0 || DesktopFolderPath() is not { } desktop)
+            if (files.Count == 0 || DesktopFolders.Own() is not { } desktop)
             {
                 return;
             }
@@ -407,7 +408,7 @@ internal sealed partial class AppHost
     /// </summary>
     public void CardMenuOpening(DesktopWindow surface, WidgetInstance widget)
     {
-        CloseRenameFor(null);
+        FinishRename();
         _landings.ClearOpen();
         GestureOn(surface);
         LayoutDesk();
@@ -613,7 +614,7 @@ internal sealed partial class AppHost
                 OpenSettingsPage("ms-settings:personalization");
                 break;
             case DesktopMenuCommand.OpenInTerminal:
-                if (DesktopFolderPath() is { } desktop)
+                if (DesktopFolders.Own() is { } desktop)
                 {
                     ShellFileOps.OpenTerminal(desktop);
                 }
@@ -676,7 +677,7 @@ internal sealed partial class AppHost
     private void NewOnDesktop(DesktopWindow surface, Point dip, Func<string, string?> make)
     {
         var metrics = surface.Metrics;
-        if (!metrics.IsUsable || DesktopFolderPath() is not { } desktop)
+        if (!metrics.IsUsable || DesktopFolders.Own() is not { } desktop)
         {
             return;
         }
