@@ -359,6 +359,9 @@ internal sealed partial class AppHost : IDisposable
         // Seed the file on a fresh profile so the starting layout survives a restart even if the
         // user never touches anything.
         _writer.SaveSoon();
+#if GALLERY_EDITOR
+        EditGalleryFromStart();
+#endif
     }
 
     /// <summary>[S-41] A save was asked for: the quiet time starts again.</summary>

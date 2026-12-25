@@ -4201,8 +4201,8 @@ auto for search"). Owning files: Core `Widgets/CuratedLayout.cs` (the model), `C
   (`CuratedBento.FirstFree`). Laid, a tab is tiles that know their slot (column, section, place) and its sections' areas.
 - **[S-16744]** **Columns scroll, never shrink or stack**: on a narrower view the columns stay on their line at their widths
   and the well scrolls across ([S-17161]); the owner's "Columns shrink, then stack" of the first build was replaced 2026-11-23.
-- **[S-16745]** **The editor** (Debug builds only, `WidgetGalleryView.Editor.cs` compiled under `DEBUG` alone: the Store's
-  Release app has no trace of it): the head's pencil, "Edit gallery", turns it on for the tab shown (a search is emptied and
+- **[S-16745]** **The editor** (Debug builds and the owner's own, [S-24000]; `WidgetGalleryView.Editor.cs` compiled under `GALLERY_EDITOR`
+  alone: the Store's app has no trace of it): the head's pencil, "Edit gallery", turns it on for the tab shown (a search is emptied and
   greyed, Not on view left; a tab with no file begins as its automatic bento), "Done editing" off. On: each column its dashed
   outline and a band of tools (its width in blocks, Add section, Remove column, [S-17163]), its right edge a strip dragged to
   set its width in whole blocks; each section its heading line, titled or not: the title
@@ -4215,6 +4215,9 @@ auto for search"). Owning files: Core `Widgets/CuratedLayout.cs` (the model), `C
   Delete removes the picked widgets. Ctrl+Z and Ctrl+Y step the session's edits (every tab's), the head's Undo and Redo too; the
   head says how many tabs are not saved; Save writes them. The session's layouts stand in for the build's files until the next
   build.
+- **[S-24000]** **The owner's own build** (owner, 2026-12-26: "as a default here start themia in gallery edit mode"): `publish.ps1 -GalleryEditor` makes the
+  Release build with the gallery's editor and review in it, writing into the checkout it was published from; started with `--autostart --edit-gallery`
+  it goes into edit mode with the gallery open and being edited, on the main display. No other start does, nor one after a freeze ([S-23863]). The Store's package never has it.
 - **[S-16746]** **The files** (`CuratedLayouts`): one a tab, `src/Themia.Core/Widgets/GalleryLayouts/<tab>.json` (the tab's id in
   camelCase), embedded in Core and read where a gallery opens; checked where read: a pick the build lacks, a preset or style its
   kind lacks dropped loudly (logged), a size outside 1..400 cells held to it, a column's width missing or outside 1..400 blocks

@@ -342,7 +342,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _input.PointerCaptureLost += (_, _) =>
         {
             EndPress();
-#if DEBUG
+#if GALLERY_EDITOR
             EditLost();
 #endif
         };
@@ -353,7 +353,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
         AutomationProperties.SetName(this, (ForIcons ? Str.IconGallery_Add : Str.WidgetGallery_Entry).Text());
-#if DEBUG
+#if GALLERY_EDITOR
         BuildEditor();
 #endif
     }
@@ -608,7 +608,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
         var line = _line - (ForIcons ? 0 : (2 * G.GroundHalf) + (2 * FamilyShape.Hairline) + G.Pad);
-#if DEBUG
+#if GALLERY_EDITOR
         TabsFitAsShipped = tabs + G.Pad + G.SearchLeast <= line;
         line -= EditorRoom();
 #endif
@@ -638,7 +638,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// <summary>[S-16566] Whether every tab is in sight (the line does not scroll), for a check.</summary>
     internal bool AllTabsShown => _tabScroll is { } scroll && scroll.ScrollableWidth <= 0.5;
 
-#if DEBUG
+#if GALLERY_EDITOR
     /// <summary>[S-16566] Whether every tab fits the line without the Debug build's own buttons in it (Review, Edit), for a check.</summary>
     internal bool TabsFitAsShipped { get; private set; }
 #endif
@@ -692,7 +692,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _base = _categories[_at];
         _scroll = 0;
         _scrollX = 0;
-#if DEBUG
+#if GALLERY_EDITOR
         EndReviewing();
 #endif
         Present(_base);
@@ -742,7 +742,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
         SyncIconTabs();
-#if DEBUG
+#if GALLERY_EDITOR
         PlaceEditor();
 #endif
     }
@@ -845,7 +845,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _base = WidgetGallery.Find(_page, _categories, _search.Text) ?? _categories[Math.Clamp(_at, 0, _categories.Count - 1)];
         _scroll = 0;
         _scrollX = 0;
-#if DEBUG
+#if GALLERY_EDITOR
         EndReviewing();
 #endif
         Present(_base);
@@ -876,7 +876,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             return null;
         }
 
-#if DEBUG
+#if GALLERY_EDITOR
         // [S-16745] What the owner's editor changed this session stands in for the build's file.
         if (EditedLayouts.TryGetValue(content.Id, out var edited))
         {
@@ -895,7 +895,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// <summary>[S-16740] Whether the tab shown is a curated one (its sheet the owner's layout).</summary>
     internal bool ShowsCurated => _base is { } shown && !Searching && CuratedOf(shown) is not null;
 
-#if !DEBUG
+#if !GALLERY_EDITOR
     /// <summary>[S-16745] The owner's editor is Debug's alone: never on in this build.</summary>
     private static bool Editing => false;
 
@@ -1039,7 +1039,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             FinishBuild();
         }
 
-#if DEBUG
+#if GALLERY_EDITOR
         PlaceEditor();
 #endif
         Trim();
@@ -1071,7 +1071,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         ShowScroll();
         Sync();
         Animate([.. leaving.Except(coming)], coming);
-#if DEBUG
+#if GALLERY_EDITOR
         PlaceEditor();
 #endif
         Trim();
@@ -1366,7 +1366,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         EndPress();
         ShowScroll();
         Sync();
-#if DEBUG
+#if GALLERY_EDITOR
         PlaceEditor();
 #endif
     }
@@ -1432,7 +1432,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             }
         }
 
-#if DEBUG
+#if GALLERY_EDITOR
         if (ReviewKey(key) is { } reviewed)
         {
             return reviewed;
@@ -1655,7 +1655,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
         _cards.Clear();
-#if DEBUG
+#if GALLERY_EDITOR
         DropReviewCard();
 #endif
         LeaveIcons();
@@ -1782,7 +1782,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
     private void OnMoved(object sender, PointerRoutedEventArgs e)
     {
-#if DEBUG
+#if GALLERY_EDITOR
         if (EditMoved(e))
         {
             return;
@@ -1865,7 +1865,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
     private void OnReleased(object sender, PointerRoutedEventArgs e)
     {
-#if DEBUG
+#if GALLERY_EDITOR
         if (EditReleased(e))
         {
             return;
@@ -2030,7 +2030,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             _marks.Frame.Hide();
         }
 
-#if DEBUG
+#if GALLERY_EDITOR
         PlacePickGrip();
 #endif
     }

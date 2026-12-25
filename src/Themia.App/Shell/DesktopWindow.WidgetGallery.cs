@@ -82,6 +82,16 @@ internal sealed partial class DesktopWindow
         }
     }
 
+#if GALLERY_EDITOR
+    /// <summary>[S-24000] The gallery open and being edited, as the start of a build with its editor asks.</summary>
+    internal void EditGalleryFromStart()
+        => Step(() =>
+        {
+            OpenWidgetGallery();
+            _widgetGallery?.ToggleEditing();
+        });
+#endif
+
     /// <summary>[S-14910] [S-23460] A gallery's window under the bar, over <paramref name="page"/>. Only in edit mode and not while placing; any other flyout, the other gallery too, closes first.</summary>
     private void OpenGallery(OpenFlyout which, WidgetGalleryCommands commands, AddPage page)
     {

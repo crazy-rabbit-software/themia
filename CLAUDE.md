@@ -14,7 +14,7 @@ python scripts/test.py                 # the test classes a change touches (--ch
 python scripts/test.py --all           # Core.Tests (Core, the SDK's rules) and Modules.Tests (every module's Tests/, conformance) whole
 python scripts/test.py --spec 1480     # or --filter Clock: tests named after a SPEC tag, or holding a name (both suites)
 powershell -ExecutionPolicy Bypass -File scripts/new-module.ps1 -Kind widget -Name <Name> -Label "<English name>"   # or -Kind provider
-powershell -ExecutionPolicy Bypass -File scripts/publish.ps1      # Native AOT, unpackaged (-Run to start it)
+powershell -ExecutionPolicy Bypass -File scripts/publish.ps1      # Native AOT, unpackaged (-Run to start it; -GalleryEditor: the owner's copy, [S-24000])
 powershell -ExecutionPolicy Bypass -File scripts/package.ps1      # unsigned Store .msixupload, see docs/STORE.md
 ```
 

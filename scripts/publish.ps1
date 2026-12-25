@@ -14,6 +14,8 @@
 [CmdletBinding()]
 param(
     [string] $Configuration = 'Release',
+    # The owner's own copy: with the editor of the widget gallery, which writes into this checkout ([S-24000]).
+    [switch] $GalleryEditor,
     [switch] $Run
 )
 
@@ -42,7 +44,7 @@ if (Test-Path $nested) {
 }
 
 Write-Host 'Publishing Themia (Native AOT)...' -ForegroundColor Cyan
-dotnet publish $project -c $Configuration
+dotnet publish $project -c $Configuration "-p:GalleryEditor=$($GalleryEditor.IsPresent.ToString().ToLowerInvariant())"
 if ($LASTEXITCODE -ne 0) {
     throw "dotnet publish failed with exit code $LASTEXITCODE."
 }
