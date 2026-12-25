@@ -11,7 +11,6 @@
   "widgetsA.calendar.allDayOn": "Весь день · {date}",
   "widgetsA.calendar.birthday": "День рождения",
   "widgetsA.calendar.noEvents": "Нет событий",
-  "widgetsA.calendar.now": "Сейчас",
   "widgetsA.calendar.previous": "Назад",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} день",

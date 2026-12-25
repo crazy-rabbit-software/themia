@@ -10,29 +10,22 @@ namespace Themia.Widget.Calendar;
 
 /// <summary>
 /// [S-21898] A list of events for the item list: every event and birthday an item (<see cref="Item.Event"/>), a day's heading over its first
-/// (<see cref="Item.Heading"/>), today's free time a quiet line under the event before it (<see cref="Item.After"/>). The agenda's own, and what a
+/// (<see cref="Item.Heading"/>): the agenda's own, and what a
 /// search found in any calendar. Pure.
 /// </summary>
 /// <param name="Items">The items, in order.</param>
 /// <param name="Days">The day each is listed under, item for item.</param>
 public sealed record AgendaLines(IReadOnlyList<Item> Items, IReadOnlyList<DateOnly> Days)
 {
-    /// <summary>[S-21898] From how high the list says the free time between today's events.</summary>
-    public const double FreeFrom = 360;
-
-    /// <summary>The agenda from today to <paramref name="last"/>, at most <paramref name="most"/> entries; <paramref name="gaps"/>: with the free time of today.</summary>
-    public static AgendaLines Of(BoardFacts facts, DateOnly last, int most, bool gaps)
+    /// <summary>
+    /// The agenda from today to <paramref name="last"/>, at most <paramref name="most"/> entries; <paramref name="titled"/>: the title bar says the
+    /// day it starts with, so the list does not.
+    /// </summary>
+    public static AgendaLines Of(BoardFacts facts, DateOnly last, int most, bool titled)
     {
         ArgumentNullException.ThrowIfNull(facts);
-        var lines = EventRows.Lines(facts.Events, facts.Birthdays, facts.Today, last, facts.Scope, new EventListing(Gaps: gaps), most).ToList();
-        if (lines is [{ Kind: EventLineKind.Heading } first, ..] && first.Day > facts.Today)
-        {
-            // Nothing left today: the list says until when.
-            var date = LocaleFormat.Date(facts.Locale, first.Day, DateStyle.WeekdayMonthDayShort);
-            lines[0] = first with { Text = CalendarStr.Calendar_NothingUntil.Format(facts.Locale, ("day", date)), Unit = string.Empty };
-        }
-
-        return From(lines, facts.Today);
+        var lines = EventRows.Lines(facts.Events, facts.Birthdays, facts.Today, last, facts.Scope, new EventListing(), most);
+        return From(titled && lines is [{ Kind: EventLineKind.Heading }, ..] ? [.. lines.Skip(1)] : lines, facts.Today);
     }
 
     /// <summary>[S-20232] What a search found, each day under its heading, in the order found.</summary>
@@ -67,15 +60,7 @@ public sealed record AgendaLines(IReadOnlyList<Item> Items, IReadOnlyList<DateOn
             switch (line.Kind)
             {
                 case EventLineKind.Heading:
-                    heading = new ItemHeading(line.Text, line.Unit, line.End, line.Day == today);
-                    break;
-
-                case EventLineKind.Free:
-                    if (items.Count > 0 && days[^1] == line.Day)
-                    {
-                        items[^1] = items[^1] with { After = line.Text };
-                    }
-
+                    heading = new ItemHeading(line.Text, Current: line.Day == today);
                     break;
 
                 default:

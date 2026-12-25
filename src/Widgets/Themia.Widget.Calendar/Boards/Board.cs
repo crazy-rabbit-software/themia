@@ -41,13 +41,13 @@ public enum BoardPaint
 public sealed record BoardFill(GraphBox Box, BoardPaint Paint, ColourRole Role = ColourRole.Clear, string? Colour = null, double Opacity = 1, double Radius = 0, CalendarEvent? Opens = null)
     : BoardPart(Box);
 
-/// <summary>A day's track (<see cref="DayTrack"/>).</summary>
-public sealed record BoardTrack(GraphBox Box, DayTrack Track, double Mark, bool Axis, double Over) : BoardPart(Box);
+/// <summary>[S-22910] One event of a thick bar: from 0 to 1 along it, and which of how many <paramref name="Lanes"/> it stands in where events overlap.</summary>
+public readonly record struct BarRegion(double From, double To, int Lane, int Lanes, string? Colour, double Opacity, CalendarEvent Event);
 
-/// <summary>An event's row (<see cref="EventRowLayout"/>); <paramref name="Joins"/>: with its Join; <paramref name="Folds"/>: a long name takes a second line.</summary>
-public sealed record BoardRow(GraphBox Box, EventRow Row, bool Joins, bool Folds = false) : BoardPart(Box);
+/// <summary>[S-22910] The system widgets' thick bar, a day along it: a neutral ground with rounded corners, its events regions of it.</summary>
+public sealed record BoardBar(GraphBox Box, double Radius, IReadOnlyList<BarRegion> Regions) : BoardPart(Box);
 
-/// <summary>An event's Join alone, where its facts are a line of the board.</summary>
+/// <summary>An event's Join.</summary>
 public sealed record BoardJoin(GraphBox Box, EventRow Row) : BoardPart(Box);
 
 /// <summary>The room of one day: a click chooses it, the pointer on it lights it in the other calendars.</summary>
@@ -60,69 +60,15 @@ public sealed record BoardFacts(IReadOnlyList<CalendarEvent> Events, IReadOnlyLi
 
     public Locale Locale => Scope.Locale;
 
-    private readonly CalendarEvent? _next = NextMeetingRules.Pick(Events, Scope.Now);
-
-    /// <summary>The first day shown, before which nothing is known; null: today or before.</summary>
-    public DateOnly? First { get; init; }
-
-    /// <summary>The mark of a failed sync stands at the top right corner of the board.</summary>
-    public bool Marked { get; init; }
-
-    /// <summary>The event that comes next, a running one counted; null where the days shown start after today, whose next event is another one.</summary>
-    public CalendarEvent? Next => First > Today ? null : _next;
-
-    /// <summary>[S-21871] The lines of the days' events; only the one next event is next in them.</summary>
-    public IReadOnlyList<EventLine> Lines(DateOnly first, DateOnly last, EventListing listing)
-    {
-        var lines = EventRows.Lines(Events, Birthdays, first, last, Scope, listing);
-        return Next is not null ? lines : [.. lines.Select(l => l.Row is { Next: true } row ? l with { Row = row with { Next = false, Soon = string.Empty } } : l)];
-    }
-
-    public bool IsNext(CalendarEvent item) => Next is { } next && CalendarShare.Key(next).Equals(CalendarShare.Key(item));
+    /// <summary>The event that comes next, a running one counted; null with nothing to come.</summary>
+    public CalendarEvent? Next { get; } = NextMeetingRules.Pick(Events, Scope.Now);
 
     public bool Over(CalendarEvent item) => BusyTime.Over(item, Scope.Now, Scope.Zone);
-
-    /// <summary>The width of a row's time column.</summary>
-    public double Times { get; } = EventRowLayout.TimeColumn(Scope.Locale, Wide);
 }
 
 /// <summary>[S-21880] The parts of a board as they are laid, the later over the earlier. Every box is whole DIPs. Pure.</summary>
 public sealed class BoardSheet
 {
-    /// <summary>The side inset, and the lines of the four steps the boards use.</summary>
-    public const double Side = FamilySpace.Inset;
-
-    /// <summary>[S-20827] Where the mark of a failed sync stands on a board <paramref name="width"/> wide without a title bar: at the right end of its headline's line.</summary>
-    public static GraphBox Mark(double width) => new(width - Side - FamilyShape.Icon, Of(6), FamilyShape.Icon, FamilyShape.Icon);
-
-    /// <summary>
-    /// [S-20827] Where the mark stands in a card of any size without a title bar, and the room the board gives it at its end or over it: from 100 by 100 none,
-    /// its lines go round the corner; smaller the board is laid in what is left. No mark where only its one text stands (20 by 20, 40 by 20).
-    /// </summary>
-    public static (GraphBox Mark, double End, double Top) MarkIn(double width, double height)
-    {
-        if (width >= Of(100) && height >= Of(100))
-        {
-            return (Mark(width), 0, 0);
-        }
-
-        var (end, top) = CalendarForms.MarkAt(width, height);
-        if (end <= 0 && top <= 0)
-        {
-            return default;
-        }
-
-        var icon = FamilyShape.Icon;
-        var y = top > 0 ? 1 : height < Of(48) ? Math.Round((height - icon) / 2) : Of(6);
-        return (new GraphBox(top > 0 ? Math.Round((width - icon) / 2) : width - icon - 1, y, icon, icon), end, top);
-    }
-
-    /// <summary>
-    /// [S-20055] How far a transparent board without a title bar stands over its card, at the top and at the foot: the room a board keeps there
-    /// at the least. A low one is centred and keeps none, so it takes the form of its real height.
-    /// </summary>
-    public static (double Top, double Foot) Over(double height) => height < Of(100) ? default : (Of(6), Of(2));
-
     private readonly List<BoardPart> _parts = [];
 
     public IReadOnlyList<BoardPart> Parts => _parts;
@@ -133,9 +79,6 @@ public sealed class BoardSheet
     public static double LineOf(TypeStep step) => Math.Ceiling(step.LineHeight);
 
     public static double Caption => LineOf(FamilyType.Caption);
-
-    /// <summary>The step of a card's one line: Body, and Caption under 24 high, where Body's letters would stand on the card's edge.</summary>
-    public static TypeStep Lone(double height) => height < Of(24) ? FamilyType.Caption : FamilyType.Body;
 
     public void Add(BoardPart part)
     {
@@ -192,13 +135,6 @@ public sealed class BoardSheet
         var air = Math.Floor((text.Step.LineHeight - text.Step.FontSize) / 2);
         return top + 2 > text.Box.Y + air && top < text.Box.Y + text.Box.Height - air;
     }
-
-    /// <summary>A track whose events stand at <paramref name="y"/> (its box starts over them, for the mark of now).</summary>
-    public void Track(double x, double y, double width, DayTrack track, double mark = DayTrack.Mark, bool axis = false, double over = DayTrack.NowOver)
-        => Add(new BoardTrack(new GraphBox(x, y - over, width, mark + (2 * over) + (axis ? AxisHeight - over : 0)), track, mark, axis, over));
-
-    /// <summary>From the events' foot to the hours' foot under a track.</summary>
-    public static double AxisHeight => FamilySpace.S1 + Caption;
 }
 
 /// <summary>[S-21881] The words of the boards and which of several wordings a room holds. Pure.</summary>
@@ -254,19 +190,6 @@ public static class BoardWords
         return Strings.Format(locale, Str.WidgetsA_Calendar_Range, ("from", from), ("to", to));
     }
 
-    /// <summary>How wide <paramref name="text"/> is on two lines, parted where that is narrowest; a single word its own width.</summary>
-    public static double OnTwoLines(string text, TypeStep step, Func<string, TypeStep, double> wide)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-        var least = wide(text, step);
-        for (var at = text.IndexOf(' ', StringComparison.Ordinal); at > 0; at = text.IndexOf(' ', at + 1))
-        {
-            least = Math.Min(least, Math.Max(wide(text[..at], step), wide(text[(at + 1)..], step)));
-        }
-
-        return least + 1;
-    }
-
     /// <summary>The family's least step, 9 and strong: a word alone in a card with no room for Caption.</summary>
     public static TypeStep Least => MeterSteps.Of(MeterStep.Least);
 
@@ -289,99 +212,45 @@ public static class BoardWords
     }
 }
 
-/// <summary>[S-21882] Rows of events under or beside a picture: whole ones only, and what is left said. Pure.</summary>
-public static class BoardRows
+/// <summary>[S-22911] Events that overlap stand side by side: each its lane, and how many lanes its group has. Pure.</summary>
+public static class BoardLanes
 {
-    /// <summary>
-    /// The <paramref name="lines"/> from <paramref name="from"/> in a column: <paramref name="heightOf"/> gives a line's height; a heading or a
-    /// free line never ends the column. Where not all of today stands and a line is free, "2 more today". Returns the first line not drawn.
-    /// </summary>
-    public static int Lay(BoardSheet sheet, BoardFacts facts, IReadOnlyList<EventLine> lines, int from, GraphBox room, Func<EventLine, double> heightOf, bool joins = true, bool counts = true)
+    /// <summary>The lane of each of <paramref name="spans"/>, which are in the order of their starts.</summary>
+    public static IReadOnlyList<(int Lane, int Lanes)> Of(IReadOnlyList<(double From, double To)> spans)
     {
-        ArgumentNullException.ThrowIfNull(sheet);
-        ArgumentNullException.ThrowIfNull(facts);
-        ArgumentNullException.ThrowIfNull(lines);
-        ArgumentNullException.ThrowIfNull(heightOf);
-        var (y, foot, i) = (room.Y, room.Y + room.Height, from);
-
-        // Free time and the count stand where the names of the events' rows do; a narrow card's rows have their time over the name.
-        var rows = lines.Where(l => l.Kind == EventLineKind.Event).Select(heightOf).DefaultIfEmpty(EventRowLayout.Dense).Min();
-        var start = room.Width < EventRowLayout.JoinFrom ? BoardSheet.Side + BoardSheet.Of(10) : EventRowLayout.TextStart(room.Width, rows, facts.Times, facts.Wide);
-        for (; i < lines.Count; i++)
+        ArgumentNullException.ThrowIfNull(spans);
+        var laid = new (int Lane, int Lanes)[spans.Count];
+        var ends = new List<double>();
+        var first = 0;
+        for (var i = 0; i < spans.Count; i++)
         {
-            var line = lines[i];
-            var height = heightOf(line);
-            var needs = height + (line.IsItem ? 0 : i + 1 < lines.Count ? heightOf(lines[i + 1]) : room.Height);
-            if (y + needs > foot)
+            if (ends.Count > 0 && spans[i].From >= ends.Max())
             {
-                break;
+                Close(i);
             }
 
-            Line(sheet, facts, line, new GraphBox(room.X, y, room.Width, height), joins, start);
-            y += height;
+            var lane = ends.FindIndex(e => e <= spans[i].From);
+            if (lane < 0)
+            {
+                lane = ends.Count;
+                ends.Add(0);
+            }
+
+            ends[lane] = spans[i].To;
+            laid[i] = (lane, 0);
         }
 
-        // The timed ones, as the headline counts them.
-        var rest = lines.Skip(i).Count(l => l.Kind == EventLineKind.Event && l.Day == facts.Today);
-        if (counts && rest > 0 && i > from && foot - y >= BoardSheet.Caption)
+        Close(spans.Count);
+        return laid;
+
+        void Close(int until)
         {
-            var wide = room.Width - start - BoardSheet.Side;
-            var more = BoardWords.Pick([CalendarStr.Calendar_Board_MoreToday.Plural(facts.Locale, rest), "+" + LocaleFormat.Integer(facts.Locale, rest)], FamilyType.Caption, wide, facts.Wide);
-            sheet.Text(room.X + start, y, wide, FamilyType.Caption, more ?? string.Empty, ColourRole.TextTertiary);
+            for (; first < until; first++)
+            {
+                laid[first] = laid[first] with { Lanes = ends.Count };
+            }
+
+            ends.Clear();
         }
-
-        return i;
-    }
-
-    private static void Line(BoardSheet sheet, BoardFacts facts, EventLine line, GraphBox box, bool joins, double start)
-    {
-        var side = BoardSheet.Side;
-        switch (line.Kind)
-        {
-            case EventLineKind.Heading:
-                var end = facts.Wide(line.End, FamilyType.Caption);
-                var shows = line.End.Length > 0 && facts.Wide(line.Text, FamilyType.BodyStrong) + end + FamilySpace.S2 <= box.Width - (2 * side);
-                var step = FamilyType.Body;
-                var y = box.Y + Math.Max(0, box.Height - BoardSheet.LineOf(step) - FamilySpace.S1);
-                var room = box.Width - (2 * side) - (shows ? end + FamilySpace.S2 : 0);
-
-                // A date is never cut: in the narrowest column its weekday alone.
-                var day = BoardWords.Pick([line.Text], FamilyType.BodyStrong, room, facts.Wide) ?? LocaleFormat.WeekdayName(facts.Locale, line.Day.DayOfWeek, NameWidth.Short);
-                List<EventPiece> said = [new(day, ColourRole.TextPrimary, Strong: true)];
-                if (line.Unit.Length > 0 && facts.Wide(line.Text, FamilyType.BodyStrong) + facts.Wide(" " + line.Unit, step) + 1 <= room)
-                {
-                    said.Add(new EventPiece(" " + line.Unit, ColourRole.TextSecondary));
-                }
-
-                sheet.Text(box.X + side, y, room, step, said);
-                if (shows)
-                {
-                    sheet.Text(box.X + box.Width - side - end, y + ((BoardSheet.LineOf(step) - BoardSheet.Caption) / 2), end, FamilyType.Caption, line.End, ColourRole.TextSecondary, BoardAlign.End);
-                }
-
-                break;
-
-            case EventLineKind.Free:
-                sheet.Text(box.X + start, box.Y + ((box.Height - BoardSheet.Caption) / 2), box.Width - start - side, FamilyType.Caption, line.Text, ColourRole.TextTertiary);
-                break;
-
-            default:
-                sheet.Add(new BoardRow(box, line.Row!, joins, Folds: line.Row!.Next || box.Width < EventRowLayout.JoinFrom || (line.Kind == EventLineKind.AllDay && start <= side + BoardSheet.Of(10))));
-                break;
-        }
-    }
-
-    /// <summary>A line's height under or beside a picture: a row <paramref name="row"/>, the next event <paramref name="next"/>; on a card under 260 wide every event 60, under 180 its narrow form's 70.</summary>
-    public static double HeightOf(EventLine line, double width, double row, double next)
-    {
-        ArgumentNullException.ThrowIfNull(line);
-        return line.Kind switch
-        {
-            EventLineKind.Heading => BoardSheet.Of(34),
-            EventLineKind.Free or EventLineKind.AllDay => EventRowLayout.QuietLine,
-            _ when width < EventRowLayout.TimesFrom => BoardSheet.Of(70),
-            _ when width < EventRowLayout.JoinFrom => EventRowLayout.Regular,
-            _ => line.Row!.Next ? Math.Max(row, next) : row,
-        };
     }
 }

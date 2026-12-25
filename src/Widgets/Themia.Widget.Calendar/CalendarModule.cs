@@ -70,7 +70,7 @@ public sealed class CalendarModule : CalendarKindModule
     };
 }
 
-/// <summary>[S-17685] [S-19201] The week (kind <c>calendarWeek</c>): its seven days, a track each or as columns over the hours.</summary>
+/// <summary>[S-17685] [S-19201] The week (kind <c>calendarWeek</c>): its seven days, their events as blocks or with their names.</summary>
 public sealed class CalendarWeekModule : CalendarKindModule
 {
     public override WidgetDescriptor Descriptor { get; } = new()
@@ -112,16 +112,19 @@ public sealed class CalendarStripModule : CalendarKindModule
     };
 }
 
-/// <summary>[S-17686] The day (kind <c>calendarDay</c>): what is left of one day, on its hours.</summary>
+/// <summary>[S-17686] The day (kind <c>calendarDay</c>): one day as a thick bar, or its events in time order with Join.</summary>
 public sealed class CalendarDayModule : CalendarKindModule
 {
+    /// <summary>[S-22915] What a replaced list of meetings is set to; its own row settings are not the day's.</summary>
+    private const string Timeline = """{ "style": "timeline" }""";
+
     public override WidgetDescriptor Descriptor { get; } = new()
     {
         Id = new("calendarDay"),
         ConfigType = typeof(CalendarDayConfig),
         CreateDefault = () => new CalendarDayConfig(),
         Json = CalendarJsonContext.Default,
-        Keywords = ["calendar", "day calendar", "today", "day", "timeline", "schedule", "events"],
+        Keywords = ["calendar", "day calendar", "today", "day", "timeline", "schedule", "events", "meetings", "up next", "join", "online meetings"],
         Providers = CalendarProviders,
         Label = CalendarStr.Styles_Calendar_Day.Local(),
         Description = CalendarStr.Calendar_Desc_Day.Local(),
@@ -130,6 +133,9 @@ public sealed class CalendarDayModule : CalendarKindModule
         Traits = WidgetTraits.HasItems,
         Links = CalendarLinks,
         Add = new(AddFolderId.CalendarMail, 0, 5),
+
+        // [S-22915] The Meetings list's job is the day's now, a placed one becomes its timeline.
+        Merges = [new MergeFrom("meetings") { Writes = Timeline }, new MergeFrom("upNext") { Writes = Timeline }],
     };
 }
 

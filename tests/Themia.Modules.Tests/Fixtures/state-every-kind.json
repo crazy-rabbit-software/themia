@@ -1579,6 +1579,12 @@
           "scale": 1,
           "config": {
             "kind": "meeting",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "title": ""
+            },
             "pick": "Next",
             "chosen": "",
             "hiddenDetails": [],
@@ -1727,7 +1733,7 @@
           "scale": 1,
           "config": {
             "kind": "calendarWeek",
-            "style": "tracks",
+            "style": "blocks",
             "weekFrom": "week",
             "accountIds": [],
             "calendars": {},

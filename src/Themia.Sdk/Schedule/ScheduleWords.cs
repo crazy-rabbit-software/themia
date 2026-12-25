@@ -129,9 +129,6 @@ public static class ScheduleWords
         return booked > TimeSpan.Zero ? events + Dot + Length(locale, booked) : events;
     }
 
-    /// <summary>"2h 45m to come".</summary>
-    public static string ToCome(Locale locale, TimeSpan time) => Strings.Format(locale, Str.Schedule_ToCome, ("time", Length(locale, time)));
-
     /// <summary>"45m free".</summary>
     public static string Free(Locale locale, TimeSpan time) => Strings.Format(locale, Str.Schedule_Free, ("time", Length(locale, time)));
 

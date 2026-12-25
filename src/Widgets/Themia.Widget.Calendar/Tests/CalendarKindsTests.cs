@@ -81,14 +81,14 @@ public sealed class CalendarKindsTests
         Assert.Contains(Themia.Core.Links.LinkTopicId.SelectedDate, descriptor.Links.Publishes);
         Assert.Contains(Themia.Core.Links.LinkTopicId.SelectedDate, descriptor.Links.Follows);
 
-        Assert.Equal(new Themia.Sdk.SizeDip(350, 230), descriptor.Sizing(strip).Natural);
+        Assert.Equal(new Themia.Sdk.SizeDip(300, 130), descriptor.Sizing(strip).Natural);
     }
 
     [Fact]
-    public void S21890_the_week_is_its_tracks_or_its_hours_and_the_day_has_one_look()
+    public void S22910_S22921_the_week_is_blocks_or_has_names_and_the_day_is_a_bar_or_a_timeline()
     {
         var module = new CalendarWeekModule().Descriptor;
-        Assert.Equal(WeekStyle.Tracks, new CalendarWeekConfig().Style);
+        Assert.Equal(WeekStyle.Blocks, new CalendarWeekConfig().Style);
         var week = new CalendarWeekConfig { Style = WeekStyle.Hours };
         Assert.Equal(WeekStyle.Hours, Assert.IsType<CalendarWeekConfig>(week.Clone()).Style);
         Assert.Equal([CalendarSetting.WeekFrom], week.ShownSettings);
@@ -96,8 +96,19 @@ public sealed class CalendarKindsTests
         Assert.False(typeof(Themia.Core.Widgets.IStyled).IsAssignableFrom(typeof(CalendarStripConfig)));
 
         var day = new CalendarDayModule().Descriptor;
-        Assert.False(typeof(Themia.Core.Widgets.IStyled).IsAssignableFrom(typeof(CalendarDayConfig)));
-        Assert.Equal(new Themia.Sdk.SizeDip(300, 340), day.Sizing(new CalendarDayConfig()).Natural);
+        Assert.Equal(DayStyle.Bar, new CalendarDayConfig().Style);
+        Assert.Equal(new Themia.Sdk.SizeDip(300, 130), day.Sizing(new CalendarDayConfig()).Natural);
+        Assert.Equal(new Themia.Sdk.SizeDip(300, 340), day.Sizing(new CalendarDayConfig { Style = DayStyle.Timeline }).Natural);
+    }
+
+    [Theory]
+    [InlineData("meetings")]
+    [InlineData("upNext")]
+    public void S22915_a_placed_list_of_meetings_becomes_the_days_timeline(string old)
+    {
+        var day = Assert.IsType<CalendarDayConfig>(Themia.Core.Tests.ConfigJson.Read(old, $$"""{ "kind": "{{old}}", "accountIds": ["a"] }"""));
+        Assert.Equal((DayStyle.Timeline, "a"), (day.Style, day.AccountIds.Single()));
+        Assert.Empty(day.Repair());
     }
 
     [Fact]

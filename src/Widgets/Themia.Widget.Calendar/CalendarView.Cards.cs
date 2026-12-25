@@ -21,9 +21,8 @@ using Themia.Widget.Calendar;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-21820] What the cards of the month, the year and the week strip share: a part's words in its box, the lists of events and of what lasts whole
-/// days, today's round, and the figure in the title bar. Where a part stands is its kind's rule (<see cref="MonthCard"/>, <see cref="YearCard"/>,
-/// <see cref="StripCard"/>).
+/// [S-21820] What the cards of the month and the year share: a part's words in its box, the lists of events and of what lasts whole
+/// days, today's round, and the figure in the title bar. Where a part stands is its kind's rule (<see cref="MonthCard"/>, <see cref="YearCard"/>).
 /// </summary>
 internal sealed partial class CalendarView
 {
@@ -57,14 +56,10 @@ internal sealed partial class CalendarView
     private GraphBox? _corner;
 
     /// <summary>Whether everything of the card stands clear of <paramref name="mark"/> with at most a line cut short.</summary>
-    private bool StandsBeside(GraphBox mark, double width, double height) => _config switch
-    {
-        Themia.Core.Model.CalendarYearConfig { DrawsNumbers: var numbers } => CalendarBar.Beside(YearCard.Of(width, height, 0, numbers).Parts, mark) is not null,
-        Themia.Core.Model.CalendarStripConfig => CalendarBar.Beside(StripCard.Of(width, height, 0).Parts, mark) is not null,
-        _ => CalendarBar.Beside(MonthCard.Of(width, height, 0, 6).Parts, mark) is not null,
-    };
+    private static bool StandsBeside(GraphBox mark, double width, double height)
+        => CalendarBar.Beside(MonthCard.Of(width, height, 0, 6).Parts, mark) is not null;
 
-    /// <summary>[S-20820] The card of the month, the year or the strip in <paramref name="width"/> by <paramref name="height"/>, its bar beside that.</summary>
+    /// <summary>[S-20820] The card of the month in <paramref name="width"/> by <paramref name="height"/>, its bar beside that.</summary>
     private void DrawCard(double width, double height)
     {
         HideList();
@@ -99,21 +94,7 @@ internal sealed partial class CalendarView
 
         var panel = new CardPanel { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(at, 0, 0, 0), Width = width, Height = Math.Max(0, headed ? whole - band : height) };
         var all = headed ? whole : height;
-        switch (_config)
-        {
-            case Themia.Core.Model.CalendarYearConfig:
-                DrawYear(panel, width, all, band);
-                break;
-
-            case Themia.Core.Model.CalendarStripConfig:
-                DrawStrip(panel, width, all, band);
-                break;
-
-            default:
-                DrawMonth(panel, width, all, band);
-                break;
-        }
-
+        DrawMonth(panel, width, all, band);
         _content.Children.Add(panel);
     }
 
@@ -190,37 +171,14 @@ internal sealed partial class CalendarView
     {
         Head.PhraseFigure = HeadPhrase.NoFigure;
         Head.Phrase = !ready || _shape.Form != CalendarForm.Headed ? null
-            : Boarded ? HeadPhrase.Of(new ItemFact([.. BoardFigure().Select(p => new ItemRun(p.Text, p.Role, p.Strong))]))
+            : Boarded ? BoardPhrase() is { Length: > 0 } said ? HeadPhrase.Of(ItemFact.Of(said)) : null
             : HeadPhrase.Wordings(Figure(), HeadPhrase.NoFigure).Words.FirstOrDefault(w =>
                 CalendarForms.Figured(_card.Width, WidestTitle, _ruler.Wide(w.Text, FamilyType.Caption), _problems.Count > 0));
     }
 
-    /// <summary>[S-21827] What a card's bar says: the week of its day, of a year the days left too, of a strip its booked hours.</summary>
+    /// <summary>[S-21827] What the month's bar says: the week of its day.</summary>
     private ItemFact? Figure()
-    {
-        var today = Today;
-        switch (_config)
-        {
-            case Themia.Core.Model.CalendarYearConfig:
-                return _anchor.Year != today.Year ? null
-                    : ItemFact.Of(CalendarStr.Calendar_WeekAndLeft.Format(("week", WeekText(today)), ("left", CalendarStr.Calendar_DaysLeft.Plural(WeekOfYear.DaysLeft(today)))));
-
-            case Themia.Core.Model.CalendarStripConfig:
-                var (first, last) = Range();
-                var booked = Booked(first, last);
-                return booked <= TimeSpan.Zero ? null : ItemFact.Of(CardWords.Booked(Strings.Current, booked));
-
-            default:
-                return (SelectedInView ? _selected : InView(today) ? today : null) is { } day ? ItemFact.Of(WeekText(day)) : null;
-        }
-    }
-
-    /// <summary>[S-21860] The time booked from <paramref name="first"/> to <paramref name="last"/>.</summary>
-    private TimeSpan Booked(DateOnly first, DateOnly last)
-    {
-        var (from, to) = CalendarRules.FetchWindow(first, last, TimeZoneInfo.Local);
-        return BusyTime.Booked(Events, from, to);
-    }
+        => (SelectedInView ? _selected : InView(Today) ? Today : null) is { } day ? ItemFact.Of(WeekText(day)) : null;
 
     // ---- days --------------------------------------------------------------------------------------------
 

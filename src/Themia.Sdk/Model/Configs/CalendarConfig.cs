@@ -44,9 +44,6 @@ public enum CalendarSetting
     /// <summary>[S-571] Agenda: how many entries.</summary>
     AgendaCount,
 
-    /// <summary>[S-21898] Agenda: its items' size.</summary>
-    AgendaSize,
-
     /// <summary>[S-11543] Day: the hours its grid shows.</summary>
     DayHours,
 }

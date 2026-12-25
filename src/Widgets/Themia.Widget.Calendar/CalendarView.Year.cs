@@ -6,6 +6,7 @@ using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Schedule;
@@ -15,114 +16,55 @@ using Themia.Widget.Calendar;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-21834] [S-21835] The year: how far off the next trip, holiday or birthday is, over small months whose days are coloured where something
-/// lasts them whole; beside them in a wide card what comes after it and what is over. Where each part stands is <see cref="YearCard"/>'s.
+/// [S-22930] [S-21835] The year: small months whose days are coloured where something lasts them whole, and in one line over them the next trip,
+/// holiday or birthday. Where each stands is <see cref="YearCard"/>'s.
 /// </summary>
 internal sealed partial class CalendarView
 {
-    private YearCard YearOf(double width, double height, double band)
+    /// <summary>[S-22930] Draw the year into <paramref name="room"/>, the body inside its margins.</summary>
+    private void DrawYear(CardPanel panel, GraphBox room)
     {
-        var card = YearCard.Of(width, height, band, _config is CalendarYearConfig { DrawsNumbers: true });
-        return _corner is { } mark && CalendarBar.Beside(card.Parts, mark) is { } beside ? card with { Parts = beside } : card;
-    }
-
-    private void DrawYear(CardPanel panel, double width, double height, double band)
-    {
-        var (locale, today) = (Strings.Current, Today);
-        var card = YearOf(width, height, band);
+        var card = YearCard.Of(room, _config is CalendarYearConfig { DrawsNumbers: true });
         var coming = YearsDays();
 
-        // A year gone by leads with what it ended on.
-        var gone = coming.Next is null && _anchor.Year < today.Year && coming.Earlier.Count > 0;
+        // A year gone by says what it ended on.
+        var gone = coming.Next is null && _anchor.Year < Today.Year && coming.Earlier.Count > 0;
         ComingItem? lead = gone ? coming.Earlier[0] : coming.Next;
-        var earlier = gone ? [.. coming.Earlier.Skip(1)] : coming.Earlier;
-        var parts = card.Parts.Select(p => p.Part).ToHashSet();
-        foreach (var part in card.Parts)
+        if (card.Months is not null)
         {
-            var room = part.Box.Width;
-            switch (part.Part)
+            DrawMonths(panel, card);
+        }
+
+        if (card.Next is not { } next)
+        {
+            return;
+        }
+
+        if (card.Months is not null)
+        {
+            // [S-22931] When, then what: "Tomorrow  Weekend in the mountains, Dec 26 – 27".
+            var when = Headline(lead, gone);
+            var line = Line(FamilyType.Body, PartSide.Start, 1, new Said(when, Strong: true));
+            var left = next.Width - _ruler.Wide(when, FamilyType.BodyStrong) - FamilySpace.S2;
+            if (lead is { } item && left >= 40 * Unit)
             {
-                case YearPart.When:
-                    Say(panel, part, WhenWords(lead, gone, part));
-                    break;
-
-                case YearPart.Name when lead is null && LeftOnBar:
-                    break;
-
-                case YearPart.Name:
-                    // One line says the days before the name: a smaller card says them too.
-                    var oneLine = height < 48 * Unit;
-                    var dated = !parts.Contains(YearPart.Dates) && !oneLine;
-                    var name = lead is not { } item ? LeftInYear()
-                        : dated ? DatedName(item, room, part.Lines)
-                        : parts.Contains(YearPart.Dates) ? NameOf(item)
-                        : Fitting(part.Step!.Value, room, NamedWith(item, ComingRules.Dates(locale, item)), NamedWith(item, FirstDay(item)), FirstDay(item));
-                    // Without a colour before it the name starts at the edge.
-                    var bare = lead is null && parts.Contains(YearPart.Bar);
-                    var named = !bare ? part : part with { Box = part.Box with { X = FamilySpace.Inset, Width = room + part.Box.X - FamilySpace.Inset } };
-                    name = part.Lines > 1 ? name : Named(name, part.Step!.Value, named.Box.Width);
-                    Say(panel, named, new Said(name, part.Step == FamilyType.Body ? ColourRole.TextPrimary : ColourRole.TextSecondary));
-                    break;
-
-                case YearPart.Dates:
-                    // A date that does not stand whole is not said.
-                    if (lead is { } days && _ruler.Wide(FirstDay(days), FamilyType.Caption) <= room)
-                    {
-                        // Under a name that takes fewer lines than it may the days come right after it.
-                        var over = card.Parts.FirstOrDefault(p => p.Part == YearPart.Name);
-                        var said = CardWords.Lines(NameOf(days), over.Box.Width, t => _ruler.Wide(t, FamilyType.Caption));
-                        var under = over.Lines > 1 && said < over.Lines
-                            ? part with { Box = part.Box with { Y = over.Box.Y + (said * FamilyType.Caption.LineHeight) } } : part;
-                        Say(panel, under, new Said(Fitting(FamilyType.Caption, room, ComingRules.Dates(locale, days), FirstDay(days)), parts.Contains(YearPart.Name) ? ColourRole.TextPrimary : ColourRole.TextSecondary));
-                    }
-
-                    break;
-
-                case YearPart.Bar:
-                    if (lead is { } marked)
-                    {
-                        panel.Stand(Bar(MarkOf(marked.Item, ShowColors), 1), part.Box);
-                    }
-
-                    break;
-
-                case YearPart.Line:
-                    var when = Headline(lead, gone);
-                    var rest = lead is { } l ? NameOf(l) : LeftOnBar ? string.Empty : LeftInYear();
-                    var left = room - _ruler.Wide(when, FamilyType.BodyStrong) - 8;
-                    if (lead is { } spoken)
-                    {
-                        rest = DatedName(spoken, left, 1);
-                    }
-
-                    rest = Named(rest, FamilyType.Caption, left);
-                    var line = Line(FamilyType.Body, PartSide.Start, 1, new Said(when, Strong: true));
-                    line.Inlines.Add(Family.Run(FamilyType.Caption, ColourRole.TextSecondary, "  " + rest));
-                    panel.Stand(line, part.Box);
-                    break;
-
-                case YearPart.Months:
-                    DrawMonths(panel, part.Box, card);
-                    break;
-
-                case YearPart.List:
-                    var all = ComingLines(room, (CalendarStr.Calendar_AfterThat.Text(), coming.After), (CalendarStr.Calendar_Earlier.Text(), earlier));
-                    if (all.Count > 0)
-                    {
-                        List(panel, part.Box, all);
-                    }
-
-                    break;
-
-                case YearPart.Rows:
-                    var rows = coming.After.Count > 0 ? coming.After : gone ? earlier : [];
-                    if (rows.Count > 0)
-                    {
-                        List(panel, part.Box, ComingLines(room, (null, rows)));
-                    }
-
-                    break;
+                line.Inlines.Add(Family.Run(FamilyType.Caption, ColourRole.TextSecondary, "  " + Named(DatedName(item, left), FamilyType.Caption, left)));
             }
+
+            panel.Stand(line, next with { Height = FamilyType.Body.LineHeight });
+            return;
+        }
+
+        // A card too small for a month: how far off, over its name where two lines stand.
+        var small = FamilyType.Caption.LineHeight;
+        var two = lead is not null && next.Height >= 2 * small && next.Width >= 60 * Unit;
+        var top = next.Y + Math.Max(0, (next.Height - (two ? 2 : 1) * small) / 2);
+        var part = new CardPart<YearPart>(YearPart.When, new GraphBox(next.X, top, next.Width, small), FamilyType.Caption, two ? PartSide.Start : PartSide.Middle, 1);
+        Say(panel, part, WhenWords(lead, gone, part));
+        if (two)
+        {
+            var under = part with { Part = YearPart.Name, Box = part.Box with { Y = top + small } };
+            Say(panel, under, new Said(Named(NameOf(lead!.Value), FamilyType.Caption, next.Width), ColourRole.TextSecondary));
         }
     }
 
@@ -140,33 +82,20 @@ internal sealed partial class CalendarView
         return ComingRules.Of(own, _anchor.Year == today.Year + 1 ? Birthdays : [], today, Math.Max(0, last.DayNumber - today.DayNumber));
     }
 
-    /// <summary>[S-21831] A name with its days in <paramref name="lines"/> lines: the days whole, else the first of them, else the name alone; never a cut date.</summary>
-    private string DatedName(ComingItem item, double room, int lines)
+    /// <summary>[S-22931] A name with its days in one line: the days whole, else the first of them, else the name alone; never a cut date.</summary>
+    private string DatedName(ComingItem item, double room)
     {
-        var name = NameOf(item);
-        foreach (var days in new[] { ComingRules.Dates(Strings.Current, item), FirstDay(item) })
+        foreach (var days in new[] { ComingRules.Dates(Strings.Current, item), LocaleFormat.Date(Strings.Current, item.First, DateStyle.MonthDayShort) })
         {
-            var said = NamedWith(item, days);
-            if (_ruler.Wide(name, FamilyType.Caption) <= room * lines && CardWords.Lines(said, room, t => _ruler.Wide(t, FamilyType.Caption)) <= lines && (lines > 1 || _ruler.Wide(said, FamilyType.Caption) <= room))
+            var said = $"{NameOf(item)}, {days.Replace(' ', '\u00A0')}";
+            if (_ruler.Wide(said, FamilyType.Caption) <= room)
             {
                 return said;
             }
         }
 
-        return name;
+        return NameOf(item);
     }
-
-    private static string NamedWith(ComingItem item, string days) => $"{NameOf(item)}, {days.Replace(' ', '\u00A0')}";
-
-    private static string FirstDay(ComingItem item) => LocaleFormat.Date(Strings.Current, item.First, DateStyle.MonthDayShort);
-
-    /// <summary>[S-21827] The title bar says the days left in the year.</summary>
-    private bool LeftOnBar => _shape.Form == CalendarForm.Headed && Head.Phrase is not null;
-
-    private string LeftInYear()
-        => _anchor.Year == Today.Year
-            ? CalendarStr.Calendar_LeftIn.Format(("left", CalendarStr.Calendar_DaysLeft.Plural(WeekOfYear.DaysLeft(Today))), ("year", Number(Today.Year)))
-            : string.Empty;
 
     private string Headline(ComingItem? lead, bool gone)
         => lead is not { } item ? CalendarStr.Calendar_NothingPlanned.Text()
@@ -205,29 +134,32 @@ internal sealed partial class CalendarView
     }
 
     /// <summary>[S-21835] The small months, whole lines of them, today's the last of those shown where not all twelve stand.</summary>
-    private void DrawMonths(CardPanel panel, GraphBox box, YearCard card)
+    private void DrawMonths(CardPanel panel, YearCard card)
     {
         var today = Today;
         var year = _anchor.Year;
         var byDay = CalendarFit.ByDay(Events, Birthdays, new DateOnly(year, 1, 1), new DateOnly(year, 12, 31), TimeZoneInfo.Local);
-        var block = card.Block;
         var from = YearCard.From(card.Shown, year == today.Year ? today.Month : null);
-        var (side, gap) = (Math.Round(block.Day * Unit), Math.Round(block.Gap * Unit));
         for (var i = 0; i < card.Shown; i++)
         {
             var month = from + i;
-            var x = Math.Round(box.X + (i % card.Columns * block.PitchX * Unit));
-            var y = Math.Round(box.Y + (i / card.Columns * block.PitchY * Unit));
-            var current = year == today.Year && month == today.Month;
-            panel.Stand(Line(FamilyType.Caption, PartSide.Start, 1, new Said(LocaleFormat.MonthName(Strings.Current, month, NameWidth.Short), current ? ColourRole.TextPrimary : ColourRole.TextSecondary, current)),
-                x, y, block.Width * Unit, FamilyType.Caption.LineHeight);
-            if (block.Written)
+            var (x, y) = card.At(i, (CalendarFit.MiniMonth(year, month, _config.EffectiveWeekStart).ToList().FindLastIndex(d => d is not null) / 7) + 1);
+            (x, y) = (Math.Round(x), Math.Round(y));
+            if (card.Named)
             {
-                Numbers(panel, year, month, x, y + Math.Round(18 * Unit), side, byDay);
+                var current = year == today.Year && month == today.Month;
+                panel.Stand(Line(FamilyType.Caption, PartSide.Start, 1, new Said(LocaleFormat.MonthName(Strings.Current, month, NameWidth.Short), current ? ColourRole.TextPrimary : ColourRole.TextSecondary, current)),
+                    x, y, 7 * card.Pitch, FamilyType.Caption.LineHeight);
+                y += Math.Round(CardForms.Of(YearCard.Name));
+            }
+
+            if (card.Written)
+            {
+                Numbers(panel, year, month, x, y, Math.Floor(card.Pitch), byDay);
             }
             else
             {
-                Squares(panel, year, month, x, y + Math.Round(block.Under * Unit), side, gap, byDay);
+                Squares(panel, year, month, x, y, card.Pitch * YearCard.Square, card.Pitch * (1 - YearCard.Square), byDay);
             }
         }
     }

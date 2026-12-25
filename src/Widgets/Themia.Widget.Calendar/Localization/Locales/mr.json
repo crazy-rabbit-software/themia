@@ -11,7 +11,6 @@
   "widgetsA.calendar.allDayOn": "पूर्ण दिवस · {date}",
   "widgetsA.calendar.birthday": "वाढदिवस",
   "widgetsA.calendar.noEvents": "इव्हेंट नाहीत",
-  "widgetsA.calendar.now": "आता",
   "widgetsA.calendar.previous": "मागील",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} दिवस",

@@ -11,7 +11,6 @@
   "widgetsA.calendar.allDayOn": "Cả ngày · {date}",
   "widgetsA.calendar.birthday": "Sinh nhật",
   "widgetsA.calendar.noEvents": "Không có sự kiện",
-  "widgetsA.calendar.now": "Bây giờ",
   "widgetsA.calendar.previous": "Trước",
   "widgetsA.calendar.settings.agendaRange.days": {
     "other": "{count} ngày"

@@ -3606,8 +3606,7 @@ Nothing to say is an empty place, no "0" and no dash ([S-21606]).
 | `mixer` | Compact, Regular | picture | List | "3 playing" |
 | `screenTimeApps` | Compact, Regular | picture | List | "7 days, 23h 8m" |
 
-The agenda and the meetings have the three sizes too, List and Table; their lead is the time column with the calendar's colour
-(20.12).
+The agenda has one size: an event is its name over its time and place, its calendar's colour before them (20.12).
 
 ### 20.11 The one-fact card
 
@@ -3693,8 +3692,7 @@ running line or an event's row, look here: where a part does not fit, the shared
   under it, a strip that shows the whole span 12 under them, the buttons in the title bar or at the row's end. A panel under the
   title bar from 200 x 130. What must be answered now takes the strip's place, in words. A kind fills `TimeShown`. For `alarm`,
   `countdown`, `stopwatch`, `pomodoro`, `focusSession`.
-- **The schedule** (`Themia.Sdk/Schedule`, SCHEDULE [S-21860]..[S-21874]), for the calendars and the meetings. The **event row**
-  (`EventRow`, drawn by `EventRowView`) says an event one way: the time column, the calendar's colour 2 wide, name, place,
-  length, Join; the next one Strong with how long until it, never taller. The **day track** (`DayTrack`, drawn by
-  `DayTrackView`) stands the events at their true place on a rail, over one span of hours for all days of a card (`DaySpan`),
-  with now as a mark. Booked and free time, overlaps and every wording come from `BusyTime` and `ScheduleWords`.
+- **The schedule** (`Themia.Sdk/Schedule`, SCHEDULE [S-21860]..[S-21874]), for the calendars and the meetings. An **event of a list**
+  (`EventEntryLayout`, drawn by `EventEntryView`; `Item.Event`) is the calendar's colour as a bar, its name and under it its time and
+  place, 50 high in every card. The month's list keeps the **event row** (`EventRow`, `EventRowView`): the time column, the colour, name,
+  place, length, Join. All days of a card share one span of hours (`DaySpan`). Booked and free time, overlaps and every wording come from `BusyTime` and `ScheduleWords`.

@@ -894,6 +894,12 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   "Device batteries: Columns, Standing bar first, Cells with bar, Table, One line, bar in the middle", "Bluetooth devices: Columns, Cells with bar, One
   line, bar in the middle, Standing bar first, Table", "Top processes: As today", "Network adapters: Chart beside the name, Charts side by side",
   "One Bluetooth device: Bar fills the card, Fills from below, Gauge".
+- **WR-196 The calendars look like the system widgets.** 2026-12-25, on pictures of every calendar by the system widgets' rules: "the year one
+  should be kept more like it is now. meeting should be removed completely and its functionality should be put into the normal day widget
+  next meeting should not show the thick progress bar on the bottom other than that build as recommended". Meaning: WR-176..WR-189 hold for the
+  agenda, the day, the week, the week strip, the year and the next meeting: the title bar says the period and one figure, the graph or the list
+  fills the body, nothing is written on it, a larger card says nothing more. The day is a bar or a timeline with Join, and takes the place of the
+  list of meetings; the week is blocks or With names; the strip is a bar chart; the year stays its small months. The month was not part of it.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";

@@ -12,7 +12,6 @@
   "widgetsA.calendar.allDayOn": "Sepanjang hari · {date}",
   "widgetsA.calendar.birthday": "Hari jadi",
   "widgetsA.calendar.noEvents": "Tiada acara",
-  "widgetsA.calendar.now": "Sekarang",
   "widgetsA.calendar.previous": "Sebelumnya",
   "widgetsA.calendar.settings.agendaRange.days": {
     "other": "{count} hari"

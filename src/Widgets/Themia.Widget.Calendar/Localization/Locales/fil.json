@@ -11,7 +11,6 @@
   "widgetsA.calendar.allDayOn": "Buong araw · {date}",
   "widgetsA.calendar.birthday": "Kaarawan",
   "widgetsA.calendar.noEvents": "Walang event",
-  "widgetsA.calendar.now": "Ngayon",
   "widgetsA.calendar.previous": "Nakaraan",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} araw",

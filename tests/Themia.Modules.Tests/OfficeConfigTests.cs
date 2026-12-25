@@ -93,9 +93,9 @@ public sealed class OfficeConfigTests
 
     [Theory]
     [InlineData("calendar", "month", CalendarStyle.Month)]
-    [InlineData("calendarWeek", "tracks", CalendarStyle.Week)]
+    [InlineData("calendarWeek", "blocks", CalendarStyle.Week)]
     [InlineData("calendarStrip", null, CalendarStyle.Week)]
-    [InlineData("calendarDay", null, CalendarStyle.Day)]
+    [InlineData("calendarDay", "bar", CalendarStyle.Day)]
     [InlineData("calendarYear", null, CalendarStyle.Year)]
     [InlineData("calendarAgenda", null, CalendarStyle.Agenda)]
     public void S17683_each_calendar_kind_stores_its_own_style_and_draws_its_span(string kind, string? style, CalendarStyle layout)
@@ -136,9 +136,9 @@ public sealed class OfficeConfigTests
         { "calendar", ["style"] },
         { "calendarWeek", ["style", "weekFrom"] },
         { "calendarStrip", ["weekFrom"] },
-        { "calendarDay", [] },
+        { "calendarDay", ["joinOnly", "style"] },
         { "calendarYear", ["hiddenParts"] },
-        { "calendarAgenda", ["agendaCount", "agendaDays", "density"] },
+        { "calendarAgenda", ["agendaCount", "agendaDays"] },
     };
 
     [Theory]
@@ -161,7 +161,7 @@ public sealed class OfficeConfigTests
         { new CalendarYearConfig(), [] },
         { new CalendarWeekConfig(), [CalendarSetting.WeekFrom] },
         { new CalendarStripConfig(), [CalendarSetting.WeekFrom] },
-        { new CalendarAgendaConfig(), [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount, CalendarSetting.AgendaSize] },
+        { new CalendarAgendaConfig(), [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount] },
     };
 
     [Theory]

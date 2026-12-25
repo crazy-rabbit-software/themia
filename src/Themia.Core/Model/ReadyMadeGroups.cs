@@ -135,15 +135,15 @@ public static class ReadyMadeGroups
         new("networkDownload", new(0, 480, 344, 120)),
     ]) { Starter = 2 };
 
-    /// <summary>[S-2474] My day: the clock on top, the date joined under it ([S-12805]), the next meeting and the tasks under them.</summary>
+    /// <summary>[S-2474] My day: the clock on top, the date joined under it ([S-12805]), the next meeting, the day's bar and the tasks under them.</summary>
     public static ReadyMadeGroup MyDay { get; } = new("myDay", Str.Groups_Recipe_MyDay, Str.Groups_Recipe_MyDayAbout, Glyphs.Calendar, AddFolderId.CalendarMail,
     [
         // The clock as tall as its face at the column's width (a taller one stood room over and under it).
         new("clock", new(0, 0, 320, 84)),
         new("date", new(0, 84, 320, 52)),
-        new("meeting", new(0, 136, 320, 60)),
-        new("meetings", new(0, 196, 320, HeadLayout.NaturalBand + 120), Config: AfterNext),
-        new("tasks", new(0, 346, 320, 210)),
+        new("meeting", new(0, 136, 320, HeadLayout.NaturalBand + 60)),
+        new("calendarDay", new(0, 226, 320, 130)),
+        new("tasks", new(0, 356, 320, 210)),
     ]) { Starter = 1 };
 
     /// <summary>
@@ -312,11 +312,11 @@ public static class ReadyMadeGroups
         new("power/shutdown", new(300, 0, 100, 100)),
     ]);
 
-    /// <summary>[S-11409] The meeting block over the meetings after it: what the Next meeting card was.</summary>
+    /// <summary>[S-11409] The next meeting over the day's timeline with its Join buttons.</summary>
     public static ReadyMadeGroup NextMeetings { get; } = new("nextMeetings", Str.Groups_Recipe_NextMeeting, Str.Groups_Recipe_NextMeetingAbout, Glyphs.Meeting, AddFolderId.CalendarMail,
     [
-        new("meeting", new(0, 0, 320, 60)),
-        new("meetings", new(0, 60, 320, HeadLayout.NaturalBand + 120), Config: AfterNext),
+        new("meeting", new(0, 0, 320, HeadLayout.NaturalBand + 60)),
+        new("calendarDay", new(0, 90, 320, 230), Config: """{ "style": "timeline" }"""),
     ]);
 
     /// <summary>[S-11409] The inbox beside the task list.</summary>
@@ -335,9 +335,6 @@ public static class ReadyMadeGroups
 
     /// <summary>[S-21960] A single metric's height in a group: the one line, a fact that does not move and one that does alike.</summary>
     private static double Row => FactCardPlan.Natural(FactClass.Moment).Height;
-
-    /// <summary>[S-16964] A Meetings list under a Meeting: the next meeting left out (it stands over it), compact rows.</summary>
-    private const string AfterNext = """{ "afterNext": true, "style": "list", "density": "Compact" }""";
 
     /// <summary>[S-14607] Single metrics stacked from <paramref name="top"/>, <paramref name="width"/> wide, one thin row each, touching.</summary>
     private static IEnumerable<ReadyMadeWidget> Metrics(double top, double width, params string[] kinds)

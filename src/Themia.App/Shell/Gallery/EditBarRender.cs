@@ -457,7 +457,6 @@ internal static partial class EditBarRender
 
         // [S-19010] An item base kind's details beside its checklist: the Details card (Contacts' search box: Controls) on the
         // Layout tab.
-        PropsCard[] meetings = [new(new WidgetId("meetings"), 140, 160, 320, 200, true)];
         PropsCard[] meeting = [new(new WidgetId("meeting"), 140, 160, 320, 60, true)];
         PropsCard[] email = [new(new WidgetId("email"), 140, 160, 320, 220, true, Config: """{ "density": "Regular" }""")];
         PropsCard[] emailTable = [new(new WidgetId("email"), 140, 160, 500, 230, true, Style: "table")];
@@ -548,7 +547,6 @@ internal static partial class EditBarRender
             (clock, "parts-clock-details", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (habits, "parts-habittracker-details", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (habitHistory, "habithistory", null, null, null),
-            (meetings, "details-meetings", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (meeting, "details-meeting", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             // [S-20116] Mail's Each item shows, the preview under the subject; [S-22042] a Table's Columns, the preview one of them.
             (email, "shows-email", "tab:style" + TabThen + "style/w/" + Str.Items_Parts.Text(), null, null),

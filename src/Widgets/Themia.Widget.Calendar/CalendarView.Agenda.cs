@@ -7,6 +7,7 @@ using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Schedule;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Items;
@@ -22,8 +23,8 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class CalendarView
 {
-    /// <summary>An event's row: its name, and Join at its end.</summary>
-    private static readonly ItemShape EventShape = new(Lead: false, Subtitle: true, End: true, Bar: false, Note: false, Action: true) { Flow = ItemFlow.One };
+    /// <summary>[S-22900] An event's two lines.</summary>
+    private static readonly ItemShape EventShape = new(Lead: false, Subtitle: true, End: false, Bar: false, Note: false) { Flow = ItemFlow.One, Tall = EventEntryLayout.Tall };
 
     /// <summary>[S-21898] The agenda and what a search found.</summary>
     private readonly ItemList _list;
@@ -60,7 +61,7 @@ internal sealed partial class CalendarView
         var agenda = _config as CalendarAgendaConfig ?? new CalendarAgendaConfig();
         var facts = Facts();
         var height = _area.Height + FamilySpace.ContentTop;
-        var lines = AgendaLines.Of(facts, facts.Today.AddDays(agenda.EffectiveAgendaDays - 1), agenda.EffectiveAgendaCount, height >= BoardSheet.Of(AgendaLines.FreeFrom));
+        var lines = AgendaLines.Of(facts, facts.Today.AddDays(agenda.EffectiveAgendaDays - 1), agenda.EffectiveAgendaCount, titled: Head.Visibility == Visibility.Visible);
 
         // [S-16458] Nothing in its whole range is the message in place of the list (WR-46); the first load says it loads.
         if (lines.Items.Count == 0)
@@ -100,7 +101,7 @@ internal sealed partial class CalendarView
             MarkAt(_area.Width - KitStatus.Side - 1, FamilySpace.S1, _area.Width);
         }
 
-        _list.Arrangement = ItemDensities.Style((_config as CalendarAgendaConfig)?.Drawn() ?? ItemDensity.Dense);
+        _list.Arrangement = ItemStyle.List;
         _list.Visibility = Visibility.Visible;
         _list.Size(marked ? _area with { Width = _area.Width - CalendarForms.MarkRoom } : _area);
         _list.Show(lines.Items, new ItemDraw([], EventShape));

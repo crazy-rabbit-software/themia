@@ -1,256 +1,112 @@
 using Themia.Sdk.Cards;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.Widget.Calendar;
 
-/// <summary>[S-21834] What a year's card can say, beside its title bar.</summary>
+/// <summary>[S-22930] What a year's card says where no month stands.</summary>
 public enum YearPart
 {
     /// <summary>How far off the next trip, holiday or birthday is.</summary>
     When,
 
-    /// <summary>Its name, with its days behind it where they have no line of their own.</summary>
+    /// <summary>Its name.</summary>
     Name,
-
-    /// <summary>Its days: "Dec 26 – 27".</summary>
-    Dates,
-
-    /// <summary>Its colour.</summary>
-    Bar,
-
-    /// <summary>When and name on one line.</summary>
-    Line,
-
-    /// <summary>The small months.</summary>
-    Months,
-
-    /// <summary>What comes after it, then what is over, under their headings.</summary>
-    List,
-
-    /// <summary>The next of those, without headings.</summary>
-    Rows,
 }
 
 /// <summary>
-/// [S-21834] The year's card by its size alone. Its months are blocks of one size at every size of the card, never stretched, whole ones only,
-/// the room beside them left free (the owner's rule); the list beside them, from the width the design names, never moves or resizes them. Pure.
+/// [S-22930] [S-22931] The year's card by its size alone: the small months fill it, as many as stand at their least size and never fewer lines than the
+/// room holds, the days growing with the card; what comes next is one line over them where it costs no month. A card too small for a month says
+/// how far off the next trip, holiday or birthday is. Pure.
 /// </summary>
-public sealed record YearCard(IReadOnlyList<CardPart<YearPart>> Parts, int Columns, int Lines, YearBlock Block)
+/// <param name="Next">The line of what comes next; null: none.</param>
+/// <param name="Months">The months' room; null: a card of words.</param>
+/// <param name="Columns">How many months stand in a line.</param>
+/// <param name="Lines">How many lines of them.</param>
+/// <param name="Pitch">From one day to the next.</param>
+/// <param name="Named">Whether each month has its name over it; a small card's one has none.</param>
+/// <param name="Written">Whether the days are numbers.</param>
+public sealed record YearCard(GraphBox? Next, GraphBox? Months, int Columns, int Lines, double Pitch, bool Named, bool Written)
 {
-    /// <summary>[S-21834] From here the list stands beside the months; from here a low card has them beside its headline.</summary>
-    public const double BesideWidth = 600, LowWidth = 800;
+    /// <summary>[S-22930] A day square and the gap beside it are at least and at most this wide: larger, the room goes between the months.</summary>
+    public const double LeastPitch = 9, MostPitch = 26;
 
-    private const double RowHeight = 40, ListWidth = 228, LowList = 280;
+    /// <summary>[S-22930] A day's number has its line's height, square.</summary>
+    public const double NumberPitch = FamilyType.CaptionLine;
 
-    /// <summary>From here a card of one line says of what it counts the days: its name, or its date.</summary>
-    private const double NamedWidth = 160;
+    /// <summary>What the days of the least card's one month are at least.</summary>
+    private const double BarePitch = 6;
 
-    /// <summary>From here a name and its days stand in one line of the quiet text, and from here how far off it is before them.</summary>
-    private const double SentenceWidth = 260, LineWidth = 320;
+    /// <summary>Between two months, and between two lines of them.</summary>
+    public const double Across = 12, Down = 8;
 
-    public int Shown => Math.Min(12, Columns * Lines);
+    /// <summary>A month's name with the room under it; the line of what comes next with its own.</summary>
+    public const double Name = 18, NextLine = 26;
 
-    /// <summary>The card <paramref name="width"/> by <paramref name="height"/>, <paramref name="band"/> of it the title bar's; with <paramref name="numbers"/> its days are numbers where a month of them stands whole.</summary>
-    public static YearCard Of(double width, double height, double band, bool numbers = false)
+    /// <summary>A day square's share of its pitch, the rest the gap.</summary>
+    public const double Square = 7d / 9;
+
+    /// <summary>The ways the months stand: whole lines of them, a year's twelve at the most.</summary>
+    private static readonly (int Columns, int Lines)[] Ways =
+        [(12, 1), (6, 2), (4, 3), (3, 4), (2, 6), (1, 12), (4, 2), (2, 4), (6, 1), (3, 2), (2, 3), (1, 6), (4, 1), (2, 2), (1, 4), (3, 1), (1, 3), (2, 1), (1, 2), (1, 1)];
+
+    public int Shown => Columns * Lines;
+
+    /// <summary>The weeks of a month that stand under its name, with numbers the weekday letters over them.</summary>
+    private static int Rows(bool written) => written ? 7 : 6;
+
+    /// <summary>The card's body <paramref name="room"/>; with <paramref name="numbers"/> its days are numbers where a month of them stands whole.</summary>
+    public static YearCard Of(GraphBox room, bool numbers)
     {
-        if (numbers)
+        var name = CardForms.Of(Name);
+        var line = CardForms.Of(NextLine);
+        var written = numbers && Best(room.Width, room.Height, true) is not null;
+        if (Best(room.Width, room.Height, written) is not { } whole)
         {
-            var written = Of(width, height, band, YearBlock.Numbers, numbers);
-            var month = written.Parts.FirstOrDefault(p => p.Part == YearPart.Months);
-            if (written.Shown > 0 && month.Box.Width >= CardForms.Of(YearBlock.Numbers.Width) && month.Box.Height >= CardForms.Of(YearBlock.Numbers.Height))
-            {
-                return written;
-            }
+            var bare = Math.Min(room.Width / 7, room.Height / 6);
+            return bare >= CardForms.Of(BarePitch)
+                ? new YearCard(null, room, 1, 1, bare, false, false)
+                : new YearCard(room, null, 0, 0, 0, false, false);
         }
 
-        return Of(width, height, band, YearBlock.Squares, numbers);
-    }
-
-    private static YearCard Of(double width, double height, double band, YearBlock block, bool numbers)
-    {
-        var card = new CardDraft<YearPart>(width, height, band);
-        var (w, h) = (card.Width, card.Height);
-        var s = FamilySpace.Inset;
-        if (card.Barred)
+        if (Best(room.Width, room.Height - line, written) is { } under && under.Columns * under.Lines >= whole.Columns * whole.Lines)
         {
-            return Barred(card, s, block, numbers);
+            return new YearCard(room with { Height = line }, room with { Y = room.Y + line, Height = room.Height - line }, under.Columns, under.Lines, under.Pitch, true, written);
         }
 
-        var inner = w - (2 * s);
-        if (h < 30 || w < 40 || (w < 100 && h < 48))
+        return new YearCard(null, room, whole.Columns, whole.Lines, whole.Pitch, true, written);
+
+        // The most months, and of those the largest days.
+        (int Columns, int Lines, double Pitch)? Best(double width, double height, bool digits)
         {
-            if (w < NamedWidth)
+            (int Columns, int Lines, double Pitch)? best = null;
+            foreach (var (columns, lines) in Ways)
             {
-                card.Line(YearPart.When, Middle(h, 16));
-            }
-            else
-            {
-                card.Words(YearPart.Name, s, Middle(h, 16), inner - 72, FamilyType.Caption);
-                card.Words(YearPart.When, w - s - 68, Middle(h, 16), 68, FamilyType.Caption, PartSide.End);
-            }
-        }
-        else if (w < 100)
-        {
-            var top = Math.Min(8, Middle(h, 34));
-            card.Line(YearPart.When, top);
-            card.Line(YearPart.Dates, top + 18);
-        }
-        else if (h < 48)
-        {
-            if (w < NamedWidth)
-            {
-                card.Words(YearPart.When, s, Middle(h, 20), inner, FamilyType.BodyStrong);
-            }
-            else if (w < SentenceWidth)
-            {
-                // The name with its day needs the quiet text's room, as in a lower card.
-                card.Words(YearPart.Name, s, Middle(h, 16), inner - 72, FamilyType.Caption);
-                card.Words(YearPart.When, w - s - 68, Middle(h, 16), 68, FamilyType.Caption, PartSide.End);
-            }
-            else
-            {
-                card.Room(YearPart.Bar, s, Middle(h, 16), FamilyShape.Stroke, 16);
-                card.Words(YearPart.Name, s + 10, Middle(h, 20), inner - 10 - 72, FamilyType.Body);
-                card.Words(YearPart.When, w - s - 68, Middle(h, 16), 68, FamilyType.Caption, PartSide.End);
-            }
-        }
-        else if (h < 90)
-        {
-            if (w >= SentenceWidth)
-            {
-                var top = Math.Min(8, Middle(h, 44));
-                card.Words(YearPart.When, s, top, inner, FamilyType.Title);
-                card.Words(YearPart.Name, s, top + 28, inner, FamilyType.Caption);
-            }
-            else if (w >= NamedWidth && h >= 60)
-            {
-                var top = Math.Min(8, Middle(h, 52));
-                card.Words(YearPart.When, s, top, inner, FamilyType.BodyStrong);
-                card.Words(YearPart.Name, s, top + 20, inner, FamilyType.Caption, lines: 2);
-            }
-            else
-            {
-                // Its days before its name: both do not stand in these.
-                var named = w >= NamedWidth;
-                var top = Math.Min(10, Middle(h, 36));
-                card.Words(YearPart.When, s, top, named ? inner - 70 : inner, FamilyType.BodyStrong);
-                card.Words(YearPart.Dates, named ? w - s - 68 : s, named ? top + 2 : top + 20, named ? 68 : inner, FamilyType.Caption, named ? PartSide.End : PartSide.Start);
-                if (named)
+                var pitch = Math.Min(
+                    (width - ((columns - 1) * CardForms.Of(Across))) / (7 * columns),
+                    (height - (lines * name) - ((lines - 1) * CardForms.Of(Down))) / (Rows(digits) * lines));
+                pitch = Math.Min(pitch, CardForms.Of(digits ? NumberPitch * 1.5 : MostPitch));
+                if (pitch >= CardForms.Of(digits ? NumberPitch : LeastPitch)
+                    && (best is not { } b || columns * lines > b.Columns * b.Lines || (columns * lines == b.Columns * b.Lines && pitch > b.Pitch + 0.01)))
                 {
-                    card.Words(YearPart.Name, s, top + 20, inner, FamilyType.Caption);
+                    best = (columns, lines, pitch);
                 }
             }
-        }
-        else if (w < CalendarBar.LeastWidth)
-        {
-            var tall = h >= 200;
-            // A narrow one keeps the third line a lower one gives its name.
-            var over = tall && w < 110 ? 16 : 0;
-            card.Words(YearPart.When, s, 8, inner, FamilyType.BodyStrong);
-            card.Words(YearPart.Name, s, 30, inner, FamilyType.Caption, lines: h < 98 || (tall && over == 0) ? 2 : 3);
-            card.Words(YearPart.Dates, s, tall ? 64 + over : h < 98 ? 66 : 78, inner, FamilyType.Caption);
-            if (tall && block.Width <= inner)
-            {
-                // As many as under a bar, so a wider card shows no fewer.
-                var lines = Math.Clamp(block.Down(h - 106 - over), 1, 12);
-                Months(card, block, s, 90 + over, 1, lines);
-                return new YearCard(card.Parts, 1, lines, block);
-            }
-        }
-        else if (h < (w < SentenceWidth ? 140 : 120))
-        {
-            var text = block.PitchX - 4;
-            Months(card, block, s, 10, 1, 1);
-            card.Words(YearPart.When, s + text, 10, inner - text, FamilyType.BodyStrong);
-            card.Words(YearPart.Name, s + text, 32, inner - text, FamilyType.Caption, lines: 2);
-            card.Words(YearPart.Dates, s + text, 66, inner - text, FamilyType.Caption);
-            return new YearCard(card.Parts, 1, 1, block);
-        }
-        else
-        {
-            // Four at most, as under a bar: taller it shows no fewer.
-            var columns = block.Across(inner, 4);
-            var sentence = w >= SentenceWidth;
-            card.Words(YearPart.When, s, sentence ? 2 : 6, inner, sentence ? FamilyType.Title : FamilyType.BodyStrong);
-            card.Words(YearPart.Name, s, sentence ? 30 : 26, inner, FamilyType.Caption, lines: sentence ? 1 : 2);
-            Months(card, block, s, sentence ? 48 : 62, columns, 1);
-            return new YearCard(card.Parts, columns, 1, block);
-        }
 
-        return new YearCard(card.Parts, 0, 0, block);
+            return best;
+        }
     }
 
-    private static YearCard Barred(CardDraft<YearPart> card, double s, YearBlock block, bool numbers)
+    /// <summary>Where the month at <paramref name="index"/> starts: the first at the room's edge, the last ending at the other, the lines from top to foot.</summary>
+    /// <param name="weeks">How many weeks the one month of a small card has: it stands in the middle by them.</param>
+    public (double X, double Y) At(int index, int weeks = 6)
     {
-        var (w, h) = (card.Width, card.Height);
-        var most = numbers ? 4 : 6;
-        if (w >= LowWidth && card.Whole < 300 && block.Across(w - LowList - s - s, most) >= 4)
-        {
-            // One line, as over the months of a narrower low card: the rows have the room its list has under its heading.
-            card.Words(YearPart.Line, s, 6, LowList - s, FamilyType.BodyStrong);
-            card.Room(YearPart.Rows, 0, 32, LowList, h - 32);
-            var (across, down) = Even(block.Across(w - LowList - s - s, most), block.Down(h - 8));
-            Months(card, block, LowList + s, 8, across, down);
-            return new YearCard(card.Parts, across, down, block);
-        }
-
-        // The months beside a list stand where a new card has them: 332 wide, or as wide as four of its own blocks.
-        var four = (2 * FamilySpace.Inset) + block.RoomOf(4);
-        var beside = w >= BesideWidth && w - ListWidth >= (numbers ? (2 * FamilySpace.Inset) + YearBlock.Numbers.RoomOf(4) : four);
-        var months = beside ? four : w;
-        var room = months - (2 * s);
-        var two = w < SentenceWidth;
-
-        // The large headline comes where it costs no line of months.
-        var slim = card.Whole < (two ? 260 : 244) || (w >= LineWidth && card.Whole < 326);
-        double top;
-        if (slim && w < LineWidth)
-        {
-            card.Words(YearPart.When, s, 6, room, FamilyType.BodyStrong);
-            card.Words(YearPart.Name, s, 26, room, FamilyType.Caption, lines: two ? 2 : 1);
-            top = two ? 60 : 44;
-        }
-        else if (slim)
-        {
-            card.Words(YearPart.Line, s, 6, room, FamilyType.BodyStrong);
-            top = 32;
-        }
-        else
-        {
-            card.Words(YearPart.When, s, 6, room, FamilyType.Title);
-            card.Words(YearPart.Name, s, 34, room, FamilyType.Caption, lines: two ? 2 : 1);
-            top = two ? 76 : 60;
-        }
-
-        var (columns, lines) = Even(block.Across(room, 4), block.Down(h - top));
-        Months(card, block, s, top, columns, lines);
-        var foot = top + (lines * block.PitchY);
-
-        // What comes next has rows once the whole year stands: before that every taller card gives its room to the months.
-        if (beside)
-        {
-            card.Room(YearPart.List, months, 2, w - months, h - 2);
-        }
-        else if (!slim && columns * lines >= 12 && h - foot >= RowHeight)
-        {
-            card.Room(YearPart.Rows, 0, foot, w, h - foot);
-        }
-
-        return new YearCard(card.Parts, columns, lines, block);
-    }
-
-    private static void Months(CardDraft<YearPart> card, YearBlock block, double x, double y, int columns, int lines)
-        => card.Room(YearPart.Months, x, y, block.RoomOf(columns), ((lines - 1) * block.PitchY) + block.Height);
-
-    /// <summary>As many lines as the twelve need, all of them even where all twelve stand.</summary>
-    private static (int Columns, int Lines) Even(int columns, int lines)
-    {
-        if (columns * lines >= 12)
-        {
-            columns = Enumerable.Range(1, columns).Last(c => 12 % c == 0 && 12 / c <= lines);
-        }
-
-        return (columns, Math.Min(lines, (12 + columns - 1) / columns));
+        var room = Months!.Value;
+        var (column, row) = (index % Columns, index / Columns);
+        var wide = 7 * Pitch;
+        var high = CardForms.Of(Named ? Name : 0) + (Rows(Written) * Pitch);
+        return (room.X + (Columns > 1 ? column * (room.Width - wide) / (Columns - 1) : Named ? 0 : (room.Width - wide) / 2),
+            room.Y + (Lines > 1 ? row * (room.Height - high) / (Lines - 1) : Named ? 0 : (room.Height - (weeks * Pitch)) / 2));
     }
 
     /// <summary>
@@ -258,34 +114,4 @@ public sealed record YearCard(IReadOnlyList<CardPart<YearPart>> Parts, int Colum
     /// before it; another year (null) starts with its own first.
     /// </summary>
     public static int From(int shown, int? current) => current is { } month ? Math.Clamp(month - shown + 1, 1, 13 - Math.Clamp(shown, 1, 12)) : 1;
-
-    private static double Middle(double room, double size) => Math.Max(0, Math.Floor((room - size) / 2));
-}
-
-/// <summary>[S-21835] A small month at its one size: its name over six weeks of days <paramref name="Day"/> wide, <paramref name="Gap"/> apart; with numbers the weekday letters over them.</summary>
-public readonly record struct YearBlock(double Day, double Gap, double Under, bool Written)
-{
-    /// <summary>A day a square of 7, 2 apart: the design's.</summary>
-    public static YearBlock Squares { get; } = new(7, 2, 18, false);
-
-    /// <summary>A day its number, under the letters.</summary>
-    public static YearBlock Numbers { get; } = new(FamilyType.CaptionLine, 0, 18 + FamilyType.CaptionLine, true);
-
-    public double Width => (7 * (Day + Gap)) - Gap;
-
-    public double Height => Under + (6 * (Day + Gap)) - Gap;
-
-    /// <summary>From one month to the next.</summary>
-    public double PitchX => Width + 19;
-
-    public double PitchY => Height + 10;
-
-    /// <summary>The room <paramref name="columns"/> take.</summary>
-    public double RoomOf(int columns) => ((columns - 1) * PitchX) + Width;
-
-    /// <summary>The whole months a line of <paramref name="room"/> holds, at most <paramref name="most"/>.</summary>
-    public int Across(double room, int most) => Math.Clamp((int)Math.Floor((room - Width) / PitchX) + 1, 1, most);
-
-    /// <summary>The whole lines of months <paramref name="room"/> holds over 4 at its foot.</summary>
-    public int Down(double room) => Math.Clamp((int)Math.Floor((room - FamilySpace.S1 - Height) / PitchY) + 1, 1, 12);
 }

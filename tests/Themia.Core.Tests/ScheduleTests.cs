@@ -167,37 +167,4 @@ public sealed class ScheduleTests
         Assert.Equal(new DaySpan(7, 16), DaySpan.Of([], [Today], Zone, new DaySpan(7, 16)));
         Assert.Equal(DaySpan.Usual, DaySpan.Of([Timed("no", At(5), 30) with { Declined = true }], [Today], Zone));
     }
-
-    [Fact]
-    public void S21866_events_stand_at_their_place_and_never_over_the_ends()
-    {
-        var track = DayTrack.Of(Sample, Today, DaySpan.Usual, Now, Zone, e => e.SourceIndex == 1 ? "#ff9660" : null);
-        Assert.Equal(5, track.Marks.Count);
-        Assert.Equal([true, false, false, false, false], track.Marks.Select(m => m.Over));
-        Assert.Equal((60, 14), DayTrack.Place(track.Marks[1], 240));
-        Assert.Equal((90, 19), DayTrack.Place(track.Marks[2], 240));
-        Assert.Equal(2.7 / 12, track.Now!.Value, 6);
-        Assert.Null(DayTrack.Of(Sample, Today.AddDays(1), DaySpan.Usual, Now, Zone, _ => null).Now);
-        Assert.Null(DayTrack.Of(Sample, Today, DaySpan.Usual, At(6), Zone, _ => null).Now);
-        Assert.NotNull(DayTrack.Of(Sample, Today.AddDays(3), DaySpan.Usual, Now, Zone, _ => null).AllDay);
-        for (var width = 20; width <= 800; width += 13)
-        {
-            Assert.All(track.Marks, m =>
-            {
-                var (x, wide) = DayTrack.Place(m, width);
-                Assert.True(x >= 0 && wide >= DayTrack.LeastMark && x + wide <= width && x == Math.Round(x));
-            });
-        }
-    }
-
-    [Fact]
-    public void S21867_the_hours_are_the_ends_and_even_steps_between()
-    {
-        string[] Of(int first, int end, double width) => [.. DayTrack.Hours(new DaySpan(first, end), width, 24, Locale.De).Select(h => h.Text)];
-        Assert.Equal(["08", "12", "16", "20"], Of(8, 20, 200));
-        Assert.Equal(["04", "08", "12", "16", "20", "24"], Of(4, 24, 200));
-        Assert.Equal(["00", "08", "16", "24"], Of(0, 24, 200));
-        Assert.Equal(["08", "20"], Of(8, 20, 70));
-        Assert.Empty(Of(8, 20, 40));
-    }
 }

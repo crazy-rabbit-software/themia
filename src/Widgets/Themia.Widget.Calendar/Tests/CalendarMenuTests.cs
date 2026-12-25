@@ -82,7 +82,7 @@ public sealed class CalendarMenuTests
     }
 
     [Fact]
-    public void S19200_S20045_the_weeks_offer_their_first_day_the_agenda_its_range_count_and_item_size_and_none_its_rows()
+    public void S19200_S20045_S22914_the_weeks_offer_their_first_day_the_agenda_its_range_and_count_the_day_its_online_meetings()
     {
         Assert.Equal(
             [CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_Label.Text()],
@@ -91,8 +91,9 @@ public sealed class CalendarMenuTests
             [CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_Label.Text()],
             Build(new CalendarWeekConfig()).StyleLines.Select(l => l.Text));
         Assert.Empty(Build(new CalendarDayConfig()).StyleLines);
+        Assert.Contains(Build(new CalendarDayConfig()).Lines, l => l.Text == CalendarStr.Calendar_Day_JoinOnly_Label.Text());
         Assert.Equal(
-            [Range, CalendarStr.Calendar_AgendaEvents_Label.Text(), Str.Kit_Density.Text()],
+            [Range, CalendarStr.Calendar_AgendaEvents_Label.Text()],
             Build(new CalendarAgendaConfig()).StyleLines.Select(l => l.Text));
     }
 

@@ -11,7 +11,6 @@
   "widgetsA.calendar.allDayOn": "တစ်နေကုန် · {date}",
   "widgetsA.calendar.birthday": "မွေးနေ့",
   "widgetsA.calendar.noEvents": "ဖြစ်ရပ် မရှိပါ",
-  "widgetsA.calendar.now": "ယခု",
   "widgetsA.calendar.previous": "ယခင်",
   "widgetsA.calendar.settings.agendaRange.days": {
     "other": "{count} ရက်"

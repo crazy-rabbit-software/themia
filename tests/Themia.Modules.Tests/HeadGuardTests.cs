@@ -108,7 +108,7 @@ public partial class HeadGuardTests
     public void S18801_the_guard_reads_the_kinds_that_have_a_head()
     {
         // The rule above is only as good as what it finds: the kinds the head was built for are among the modules it reads.
-        Holds("a frame of its own", Headed, "Bluetooth", "Calendar", "Clipboard", "Contacts", "DeviceBatteries", "Drives", "Email", "Fence", "Folder", "HabitHistory", "HabitTracker", "Meetings", "Mixer", "NetworkAdapters", "Notes", "Notifications", "Rss", "Scratchpad", "ScreenTime", "ScreenTimeApps", "Tasks", "TopProcesses");
+        Holds("a frame of its own", Headed, "Bluetooth", "Calendar", "Clipboard", "Contacts", "DeviceBatteries", "Drives", "Email", "Fence", "Folder", "HabitHistory", "HabitTracker", "Meeting", "Mixer", "NetworkAdapters", "Notes", "Notifications", "Rss", "Scratchpad", "ScreenTime", "ScreenTimeApps", "Tasks", "TopProcesses");
 
         // And those whose head a shared view holds: a kind that leaves its frame for one of these moves down here, never out.
         Holds("the timers' or the meters' frame", SharedFrame().IsMatch, "Alarm", "Battery", "Countdown", "Drive", "FocusSession", "Pomodoro", "Stopwatch");

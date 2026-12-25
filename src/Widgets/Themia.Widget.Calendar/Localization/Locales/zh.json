@@ -11,7 +11,6 @@
   "widgetsA.calendar.allDayOn": "全天 · {date}",
   "widgetsA.calendar.birthday": "生日",
   "widgetsA.calendar.noEvents": "没有日程",
-  "widgetsA.calendar.now": "现在",
   "widgetsA.calendar.previous": "上一个",
   "widgetsA.calendar.settings.agendaRange.days": {
     "other": "{count}天"

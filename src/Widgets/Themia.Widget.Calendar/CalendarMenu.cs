@@ -44,6 +44,12 @@ internal static class CalendarMenu
 
         menu.Lines.Add(OfficeMenuLines.CalendarAccounts(menu, calendar, office));
 
+        // [S-22914] The day's own filter: what the Meetings widget showed.
+        if (calendar is CalendarDayConfig day)
+        {
+            menu.Lines.Add(menu.Toggle(Glyphs.Meeting, CalendarStr.Calendar_Day_JoinOnly_Label.Text(), day.JoinOnly, on => day.JoinOnly = on));
+        }
+
         // [S-575] What the view shows besides the events, apart from where they come from; only
         // while a chosen account has the contacts the birthdays are read from.
         if (OfficeMenuLines.Birthdays(menu, calendar, office) is { } birthdays)
@@ -56,9 +62,6 @@ internal static class CalendarMenu
     /// <summary>[S-3601] A kind's own lines for one setting: what it shows and so how large it is ([S-11540]..[S-11546], [S-17683]).</summary>
     private static IEnumerable<SettingsLine> StyleLines(WidgetMenuLines menu, CalendarKindConfig config, CalendarSetting setting) => (setting, config) switch
     {
-        // [S-21898] The agenda's items' size, every list's.
-        (CalendarSetting.AgendaSize, CalendarAgendaConfig agenda) => [KitMenuLines.Density(menu, agenda)],
-
         // [S-3637] Where the week's days start (the week's and the week strip's).
         (CalendarSetting.WeekFrom, CalendarWeekDaysConfig week) =>
         [
