@@ -2811,7 +2811,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   step the history, [S-885]), no search, no fold and no close button.
 - **[S-2329]** **The bar never moves** (owner, 2026-11-15: "the topbar should never move"): it stands 8 under
   the work area's top on every display, whatever is selected or dragged, and its flyouts hang under it. A
-  selected widget its page covers is seen through the page instead ([S-2344]). *(2026-11-14 to -15 it went
+  selected widget its page covers is behind the page ([S-23421]). *(2026-11-14 to -15 it went
   to the foot while it or its flyout covered a selected widget; removed whole.)*
 - **[S-2330]** **No toggle at the bar's root** (owner, 2026-11-21: "keep widgets from overlapping should not be a
   selectable option anymore"). *(2026-11-15 to -21 the bar had one, **Keep widgets from overlapping**, `EditBarToggles`,
@@ -2876,7 +2876,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   `-accounts-imap*`, `-accounts-caldav`; `-views`, `-views-icon`, `-colour`, `-rename`, `-delete`,
   `-many`, `-many-end`; `-display`, `-display-type`, `-position`, `-bar-views`, `-new`, `-end`), and the
   selection's page beside real cards in edit mode (`select-<theme>-covered` and `-covered-two`, selected
-  cards under their page seen through it, [S-2344]; `select-<theme>-one`, `-style`, `-header`,
+  cards under their page, behind it, [S-23421]; `select-<theme>-one`, `-style`, `-header`,
   `-background`, `-appearance-end`, `-two`, `-many`, `-toggle`, `-weather`, `-weather-location`,
   `-setup-weather`, `-desktop-icon`, `-vocabulary`, `-vocabulary-colour`, `-vocabulary-feeds`,
   `-vocabulary-confirm`, `-vocabulary-confirm-end`, `-fence`, `-fence-rules`, `-fence-found`,
@@ -3199,14 +3199,10 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   the page puts it away, its ticker paused, instead of disposing it); built again for another display size or language,
   and let go as edit mode ends and with the display. Its cards were built on every opening: about half of what opening
   the page cost.
-- **[S-2344]** **A selected widget under its page is seen through it** (owner, 2026-11-15: "it should shine
-  through the edit flyout ... it is just to see it visually"): where the selection's page covers a selected
-  widget's card (as drawn now, so it follows a setting that changes the widget and a new selection), the
-  page's ground is left at 55 % (`ShellMetrics.Flyout.ShineThrough`) inside the card's box, a window cut on
-  the outline's own lines and round where it takes a panel's corner (`FlyoutPlacement.ShineThrough`: one
-  window per covered part, cut to the panel, never two over one spot, joined widgets one window); the cards
-  and words stay on top, readable. The page still takes every press there: the widget never does. Other
-  pages cover what is under them. Tests `EditBarLayoutTests.S2344_`.
+- **[S-2344]** *(Retired 2026-12-25 by [S-23421]: from 2026-11-15 the page's ground was thinned over a selected widget it covered.)*
+- **[S-23421]** **The selected widget is simply behind its page** (owner, 2026-12-25: "the widget that is selected should not
+  shimmer behind the settings dropdown anymore, it should just be behind it like normally"): the selection's flyout has one
+  opaque ground as every other page's, whatever it covers.
 - **[S-2343]** Selecting a widget adds its entry and **opens its flyout, once per selection**: closed by
   the user it stays closed for that selection; nothing selected removes the entry and closes it. **While
   the pointer holds a widget** (a press on it, its move, its resize) nothing opens and an open page goes as soon as the widget starts to move or to change its size
@@ -3221,10 +3217,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   Tests `DesktopViewTests.S2343_`. The card's Set up button selects the widget alone and opens its page at the row its
   module names ([S-1862]). Enter from the selection opens its flyout with the keyboard in it ([S-1974]).
 
-Needs a live pass (2026-11-15, [S-2343], [S-2344], [S-2330]): the page opening on a click and at a drag's
-and a resize's end, and going as a move starts; a selected widget seen through its page as its settings
-change it (scale, size, style) and as the selection changes, a press there going to the page; the bar's
-toggle flipped (a drag held inside the work area). Needs a live pass: the bar and its flyouts on every display at mixed DPI and with a top taskbar (the bar
+Needs a live pass (2026-11-15, [S-2343], [S-2330]): the page opening on a click and at a drag's
+and a resize's end, and going as a move starts. Needs a live pass: the bar and its flyouts on every display at mixed DPI and with a top taskbar (the bar
 8 under the work area, a flyout pushed in at a screen edge with its beak over its entry, 70 % of a short
 display); the pointer (hover fills, a press outside closing a flyout and selecting a widget, an item
 dragged to a new place, a colour's spectrum dragged); the keyboard (Tab and the arrows along the bar,

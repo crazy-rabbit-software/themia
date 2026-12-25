@@ -504,7 +504,7 @@ internal static partial class EditBarRender
             (groundMixed, "ground-mixed", "tab:appearance", null, null),
             (header, "ground-one-look", "tab:style" + TabThen + "ground", null, null),
 
-            // [S-2344] A selected widget under its own page: seen through it, live as its settings change.
+            // [S-23421] A selected widget under its own page: covered by it, as anything else is.
             (covered, "covered", null, null, null),
             (coveredGroup, "covered-two", null, null, null),
             (under, "under-another", null, null, null),
@@ -918,9 +918,6 @@ internal static partial class EditBarRender
         canvas.UpdateLayout();
 
         flyout.Place(FlyoutPlacement.Place(bar.EntryBox(null, canvas) ?? barRect, barRect, area, flyout.ContentHeight));
-
-        // [S-2344] The selected cards it covers seen through it, as the surface shows them.
-        flyout.ShineThrough([.. widgets.Where(w => w.Spec.Selected).Select(w => new DipRect(w.Spec.X, w.Spec.Y, w.Spec.W, w.Spec.H))]);
         canvas.UpdateLayout();
         if (scrollToEnd)
         {

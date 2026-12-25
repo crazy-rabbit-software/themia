@@ -439,7 +439,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   as in Karpo's) and the eyedropper; layout and rules in `ColourPicker`. Stored as `#RRGGBB`.
 - **The edit bar** ([S-2320]..[S-2329], Karpo's command bar, `karpo-app` docs/widgets.md §575): one 48-DIP row
   per display, one width, at the top, never moved or dragged ([S-2329]; a selected widget under its page is
-  seen through it instead, [S-2344]): the pages' entries (General, Accounts, Display, Views, Appearance;
+  behind it, as anything else, [S-23421]): the pages' entries (General, Accounts, Display, Views, Appearance;
   `SettingsPages.Entries`), the divider and the selection's entry in its kept room, no toggle (the grid is always on,
   no Snap to grid, [S-06]; widgets always go over the screen edge, no Over the edge, [S-2330]; widgets may always
   overlap, no Keep widgets from overlapping, [S-11959] retired), the problems' room,

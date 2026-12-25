@@ -158,7 +158,6 @@ internal sealed partial class DesktopWindow
         }
 
         ShowEditBar();
-        ShineSelection();
     }
 
     /// <summary>[S-2343] A widget selected again by a command (not the pointer): its flyout opened again.</summary>

@@ -128,12 +128,6 @@ public static class ShellMetrics
 
         /// <summary>Kept from the work area's sides.</summary>
         public const double EdgeMargin = 12;
-
-        /// <summary>
-        /// [S-2344] How much of the ground is left over a selected widget the selection's page covers:
-        /// enough for the page's words to read, little enough for the widget to be seen through it.
-        /// </summary>
-        public const double ShineThrough = 0.55;
     }
 
     /// <summary>

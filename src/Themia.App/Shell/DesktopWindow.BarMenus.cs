@@ -405,32 +405,5 @@ internal sealed partial class DesktopWindow
         flyout.Place(_open.PageId is { } page && SettingsPages.BarWide(page)
             ? FlyoutPlacement.Wide(entry, bar, area, flyout.ContentHeightAt(bar.Width))
             : FlyoutPlacement.Place(entry, bar, area, flyout.ContentHeight));
-        ShineSelection();
-    }
-
-    /// <summary>
-    /// [S-2344] The selection's page lets the selected widgets it covers be seen through it, as their
-    /// cards are drawn now; every other page covers what is under it.
-    /// </summary>
-    private void ShineSelection()
-    {
-        if (_flyout is not { } flyout)
-        {
-            return;
-        }
-
-        var under = new List<DipRect>();
-        if (_open.IsSelection)
-        {
-            foreach (var card in _cards)
-            {
-                if (_host.Selection.Contains(card.Model.Id) && card.Visibility == Visibility.Visible && card.Width > 0 && card.Height > 0)
-                {
-                    under.Add(new DipRect(Canvas.GetLeft(card), Canvas.GetTop(card), card.Width, card.Height));
-                }
-            }
-        }
-
-        flyout.ShineThrough(under);
     }
 }
