@@ -27,6 +27,12 @@ public static class ItemStyles
         ItemStyle.DenseList => StyleOption.Of(style, Str.Items_Style_DenseList.Local(), 0xE8E4),
         ItemStyle.Grid => StyleOption.Of(style, Str.Items_Style_Grid.Local(), 0xF0E2),
         ItemStyle.Table => StyleOption.Of(style, Str.Items_Style_Table.Local(), 0xE80A),
+        ItemStyle.Cells => StyleOption.Of(style, Str.Items_Style_Cells.Local(), 0xECA5),
+        ItemStyle.Lines => StyleOption.Of(style, Str.Items_Style_Lines.Local(), 0xE8FD),
+        ItemStyle.Standing => StyleOption.Of(style, Str.Items_Style_Standing.Local(), 0xE8E4),
+        ItemStyle.Columns => StyleOption.Of(style, Str.Items_Style_Columns.Local(), 0xE9D9),
+        ItemStyle.ChartRows => StyleOption.Of(style, Str.Items_Style_ChartRows.Local(), 0xE9D9),
+        ItemStyle.ChartColumns => StyleOption.Of(style, Str.Items_Style_ChartColumns.Local(), 0xE9D2),
         _ => StyleOption.Of(style, Str.Items_Style_List.Local(), 0xEA37),
     };
 }

@@ -23,7 +23,7 @@ public static class DeviceItems
     /// <summary>
     /// [S-17180] What a device list draws with <paramref name="hidden"/> left out: its reading at the end, a single device's bar under it.
     /// </summary>
-    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(Parts, hidden, reading: true, barAt: ItemBarAt.Value);
+    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(Parts, hidden, reading: true, barAt: ItemBarAt.Value) with { Thick = true };
 
     /// <summary>[S-16634] [S-17180] A device list's sizing in its arrangement, its items drawn as <see cref="Shape"/> says, a Grid's and a Horizontal list's in <paramref name="cells"/> ([S-19900]; null: the base's).</summary>
     public static WidgetSizing Sizing(IItemList config, ItemCells? cells = null, WidgetGround ground = WidgetGround.Card)

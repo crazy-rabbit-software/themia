@@ -25,6 +25,9 @@ public enum MeterStyle
 
     /// <summary>[S-22612] One thick bar in its regions, the figure over it.</summary>
     Bar,
+
+    /// <summary>[S-22709] The same bar filling from its foot; one Bluetooth device's alone.</summary>
+    Rise,
 }
 
 /// <summary>[S-22600] A system meter: its layout is a choice of three, the same three for every kind.</summary>

@@ -14,7 +14,7 @@ public static class MeterArches
     {
         if (arch.Straight)
         {
-            return arch.Box.Width;
+            return arch.Upright ? arch.Box.Height : arch.Box.Width;
         }
 
         var (wide, leg, r) = Middle(arch);

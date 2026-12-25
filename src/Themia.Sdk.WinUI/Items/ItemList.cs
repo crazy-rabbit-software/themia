@@ -138,6 +138,11 @@ public sealed partial class ItemList : Panel, IStatusRoom
                 return new HeadItem(width, height);
             }
 
+            if (ItemShares.Shares(_style))
+            {
+                return new HeadItem((2 * FamilySpace.Inset) + (_style == ItemStyle.Columns ? ItemShares.ColumnLeast : ItemShares.CellLeast), height > 0 ? height : ItemShares.StandLeast);
+            }
+
             // [S-21594] Under 160 a list's item is its name alone; a table keeps its leads beside the names.
             return HeadItem.Row(RowNarrow.Named(_draw.Shape.Lead && _style == ItemStyle.Table ? FamilyShape.Icon : 0), height, _draw.Shape.Lead && Told());
         }
@@ -613,7 +618,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     /// <summary>[S-21618] The widest name where the items' one line has a slider after it; 0 for any other list.</summary>
     private double LineName()
-        => _style == ItemStyle.ColumnList && _items.Any(i => i.Slider is not null)
+        => _style == ItemStyle.Lines || (_style == ItemStyle.ColumnList && _items.Any(i => i.Slider is not null))
             ? _items.Max(i => ItemRuler.Measure.Of(ItemRows.Name(i), FamilyType.Body with { SemiBold = i.Strong })) : 0;
 
     /// <summary>[S-21612] The widest context before an end (<see cref="ItemLines.Before"/>).</summary>
@@ -712,6 +717,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         foreach (var box in lay.Boxes.Where(b => b.Index < sizes.Length))
         {
             sizes[box.Index] = new Size(box.Width, box.Height);
+            _views[box.Index].Sides(box.Start, box.End);
         }
 
         Divide(lay);
@@ -765,6 +771,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
                 continue;
             }
 
+            view.Sides(box.Start, box.End);
             if (late)
             {
                 view.Measure(new Size(box.Width, box.Height));

@@ -81,7 +81,7 @@ public static class BatteryItems
 
         // An icon's cell is too narrow for the words: it says them in one. A table says them in the state's column, or the battery's would be as wide as
         // they are and stand in no narrow card.
-        var cell = style is ItemStyle.Grid or ItemStyle.RowList;
+        var cell = style is ItemStyle.Grid or ItemStyle.RowList || ItemShares.Is(style);
         var details = !hidden.Contains(ItemPart.Subtitle);
         var end = percent is { } read ? ItemEnd.Percent(locale, read / 100.0)
             : table && (details || !away) ? ItemEnd.Text(LevelTold.Unknown)

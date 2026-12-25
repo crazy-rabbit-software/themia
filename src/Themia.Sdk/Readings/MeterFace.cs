@@ -39,6 +39,9 @@ public sealed record MeterArch(GraphBox Box, double Share, ColourRole? Role, dou
     /// <summary>[S-22612] It lies straight along its box: the bar style's, not the gauge's.</summary>
     public bool Straight { get; init; }
 
+    /// <summary>[S-22709] A straight one that fills from its foot up.</summary>
+    public bool Upright { get; init; }
+
     /// <summary>[S-22606] What the second of two directions fills after <see cref="Share"/>, in the accent's other step.</summary>
     public double Then { get; init; }
 }

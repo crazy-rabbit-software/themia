@@ -58,7 +58,7 @@ public static partial class MeterLayout
             var wide = _w - (2 * side);
             var thick = _h - (2 * end);
             var (share, role) = Filled();
-            Parts.Add(new MeterArch(new(side, end, wide, thick), share, role, thick, Math.Min(thick / 2, FamilySpace.S3), Ways.Count > 1 ? [] : f.Regions) { Straight = true, Then = Then });
+            Parts.Add(new MeterArch(new(side, end, wide, thick), share, role, thick, Math.Min(Math.Min(wide, thick) / 2, FamilySpace.S3), Ways.Count > 1 ? [] : f.Regions) { Straight = true, Upright = room.Style == MeterStyle.Rise, Then = Then });
         }
 
         /// <summary>What the second direction fills after the first.</summary>
@@ -74,7 +74,7 @@ public static partial class MeterLayout
 
             // A low region the share is not in stays on the track, the value over it plain.
             var share = ShareOf(f);
-            return (share, f.Regions.Count == 0 || MeterBars.Regions(f, share).Count < f.Regions.Count ? ColourRole.Accent : null);
+            return (share, f.Regions.Count == 0 || MeterBars.Regions(f, share).Count < f.Regions.Count ? f.Fill : null);
         }
 
         private void Gauges()

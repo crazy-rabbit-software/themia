@@ -30,7 +30,7 @@ internal sealed partial class MeterArchView : Canvas
             return;
         }
 
-        if (_shown?.Straight != arch.Straight)
+        if (_shown?.Straight != arch.Straight || _shown?.Upright != arch.Upright)
         {
             Children.Clear();
             _stretches.Clear();
@@ -113,10 +113,21 @@ internal sealed partial class MeterArchView : Canvas
 
         protected override void Draw(Look look, Brush? brush)
         {
-            var (from, to) = (Math.Round(look.Of.From * look.Width), Math.Round(look.Of.To * look.Width));
+            var upright = look.Arch!.Upright;
+            var length = upright ? look.Height : look.Width;
+            var (from, to) = (Math.Round(look.Of.From * length), Math.Round(look.Of.To * length));
             var (start, end) = (look.Of.RoundStart ? look.Radius : 0, look.Of.RoundEnd ? look.Radius : 0);
-            (_border.Width, _border.Height, _border.CornerRadius) = (Math.Max(1, to - from), look.Height, new CornerRadius(start, end, end, start));
-            SetLeft(_border, from);
+            if (upright)
+            {
+                (_border.Width, _border.Height, _border.CornerRadius) = (look.Width, Math.Max(1, to - from), new CornerRadius(end, end, start, start));
+                SetTop(_border, length - Math.Max(to, from + 1));
+            }
+            else
+            {
+                (_border.Width, _border.Height, _border.CornerRadius) = (Math.Max(1, to - from), look.Height, new CornerRadius(start, end, end, start));
+                SetLeft(_border, from);
+            }
+
             if (brush is not null)
             {
                 _border.Background = brush;

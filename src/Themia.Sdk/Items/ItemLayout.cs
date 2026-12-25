@@ -30,6 +30,9 @@ public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool
     /// <summary>[S-21600] How its items stand in a wide card.</summary>
     public ItemFlow Flow { get; init; }
 
+    /// <summary>[S-22704] Its table's bars are as thick as the bars of the other list types (<see cref="ItemShares.TableBar"/>).</summary>
+    public bool Thick { get; init; }
+
     /// <summary>
     /// [S-21600] The least width of a column of its items: where one says all it says in a wide card, so that two columns never say less than
     /// one did just before (300 unless the kind's item needs more).
@@ -70,6 +73,12 @@ public readonly record struct ItemPlace(int Index, double X, double Y, double Wi
     public double Right => X + Width;
 
     public double Bottom => Y + Height;
+
+    /// <summary>[S-22702] What the item keeps free at its start and its end where items share the card's width (<see cref="ItemShares.Slot"/>).</summary>
+    public double Start { get; init; }
+
+    /// <inheritdoc cref="Start"/>
+    public double End { get; init; }
 }
 
 /// <summary>
@@ -392,6 +401,7 @@ public static class ItemLayout
             // [S-18646] The base's grid is of tiles, one size for every kind; a kind with its own cell (the forecast's day) its own.
             ItemStyle.Grid => cells.CellWidth is { } own ? (ItemSize.Optimal(own, grid), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), grid)) : TileLayout.Size(grid),
             ItemStyle.Table => (0, ItemSize.Optimal(TableNatural, grid)),
+            _ when ItemShares.Is(style) => (0, ItemShares.Tall(style) is > 0 and var tall ? ItemSize.Optimal(tall, grid) : 0),
             _ => throw new ArgumentOutOfRangeException(nameof(style), style, "an arrangement of the item base"),
         };
     }
@@ -447,6 +457,14 @@ public static class ItemLayout
                 header = titles && height + LayoutMath.Tolerance >= 2 * h ? h : 0;
                 (across, columns, pitch) = (false, 1, h);
                 break;
+            case ItemStyle.Cells:
+                (across, columns, pitch) = (false, ItemShares.Fit(style, width, count), h);
+                break;
+            case ItemStyle.Columns or ItemStyle.ChartColumns:
+                // As many as keep their least share the width: a step of the scroll is one of them, and none is ever cut.
+                var beside = ItemShares.Fit(style, width, count);
+                (across, columns, pitch) = (true, 1, Math.Max(0, (width - ((beside - 1) * g)) / beside));
+                break;
             default:
                 (across, columns, pitch) = (false, Columns(width, shape.Flow, shape.ColumnLeast), h);
                 break;
@@ -462,6 +480,18 @@ public static class ItemLayout
         {
             var at = line - first;
             var start = header + ItemSize.OnPixels(at * (pitch + g), raster);
+            if (ItemShares.Stands(style))
+            {
+                var beside = ItemShares.Fit(style, width, count);
+                if (at >= beside)
+                {
+                    break;
+                }
+
+                boxes.Add(ItemShares.Slot(style, at, beside, width, g, raster) with { Index = line, Height = height });
+                continue;
+            }
+
             if (line > first && start >= header + viewport - LayoutMath.Tolerance)
             {
                 break;
@@ -485,7 +515,11 @@ public static class ItemLayout
                     break;
                 }
 
-                if (across)
+                if (style == ItemStyle.Cells)
+                {
+                    boxes.Add(ItemShares.Slot(style, c, columns, width, g, raster) with { Index = index, Y = start, Height = line == first && shows > 0 ? Math.Min(length, shows) : length });
+                }
+                else if (across)
                 {
                     boxes.Add(new ItemPlace(index, start, 0, length, Reach(h, height)));
                 }
@@ -632,6 +666,12 @@ public static class ItemLayout
                 var across = cells.Icon is not null && least == 1 ? 1 : Math.Min(GridColumns, rows);
                 return WidgetSizing.Of(Run(Math.Max(across, least), w), Run((rows + across - 1) / across, h));
 
+            case ItemStyle.Cells:
+                return WidgetSizing.Of(NaturalWidth, Run((rows + GridColumns - 1) / GridColumns, h));
+
+            case ItemStyle.Columns or ItemStyle.ChartColumns:
+                return WidgetSizing.Of(NaturalWidth, StandingNatural);
+
             case ItemStyle.Table:
                 return WidgetSizing.Of(TableWidth, (titles ? h : 0) + (rows * h));
 
@@ -639,6 +679,9 @@ public static class ItemLayout
                 return WidgetSizing.Of(NaturalWidth, Run(rows, h));
         }
     }
+
+    /// <summary>[S-22706] A new list of columns: enough height to read them by.</summary>
+    private const double StandingNatural = 100;
 
     /// <summary>[S-16954] <paramref name="config"/>'s sizing on <paramref name="ground"/> for a kind whose items have <paramref name="offered"/>'s parts.</summary>
     public static WidgetSizing Sizing(IItemList config, IReadOnlyList<ItemPart> offered, bool reading = false, bool action = false, ItemCells? cells = null, WidgetGround ground = WidgetGround.Card)
