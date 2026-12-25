@@ -240,8 +240,6 @@
   },
   "shell.about.whatChanges": "Co se změní",
   "shell.about.noChanges": "Nic: nastavení jsou stejná",
-  "shell.about.goodToKnow": "Dobré vědět",
-  "shell.about.keptAs": "Nastavení, která máš teď, se uloží vedle {file} jako {backup}.",
   "shell.accounts.unavailable": "Účty teď nejsou k dispozici. Viz themia.log.",
   "shell.accounts.none": "Zatím žádné účty. Přidej nějaký níže.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -482,18 +480,6 @@
   "shell.transfer.notState": "Tohle není soubor nastavení Themia.",
   "shell.transfer.newer": "Tato nastavení pocházejí z novější verze Themia. Aktualizuj Themia a pak je importuj.",
   "shell.transfer.unrecognised": "Soubor se nepodařilo načíst jako nastavení Themia.",
-  "shell.transfer.displaysAway": {
-    "one": "{count} displej uvedený v souboru není připojený. Jeho pohled zůstane zachovaný a vrátí se, až se displej připojí.",
-    "few": "{count} displeje uvedené v souboru nejsou připojené. Jejich pohledy zůstanou zachované a vrátí se, až se displeje připojí.",
-    "other": "{count} displejů uvedených v souboru není připojeno. Jejich pohledy zůstanou zachované a vrátí se, až se displeje připojí."
-  },
-  "shell.transfer.repairedOne": "Jednu věc v souboru bylo nutné opravit, aby šel načíst: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "V souboru bylo nutné opravit {count} položku, aby šel načíst.",
-    "few": "V souboru bylo nutné opravit {count} položky, aby šel načíst.",
-    "other": "V souboru bylo nutné opravit {count} položek, aby šel načíst."
-  },
-  "shell.transfer.startupKept": "Spouštění s Windows zůstane na tomto PC beze změny.",
   "shell.transfer.renames": "Přejmenuje pohled „{old}“ na „{new}“",
   "shell.transfer.viewDetail": "„{name}“: {detail}",
   "shell.transfer.addsView": {

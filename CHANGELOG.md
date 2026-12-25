@@ -70,6 +70,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - A click on the clock no longer opens Windows' Clock app.
 - Switching views answers at once: the new view starts to appear with the next frame instead of after a pause, and is complete sooner.
 - Startup, unlock and view change animations run as a wave across the screen, from the side of the view you go to. Joined widgets move together.
+- Importing settings asks with what changes alone, without the notes under it.
 - Widgets always stay where they are outside edit mode; only desktop icons can be moved, selected and deleted there. The Lock widgets setting is gone.
 - The empty part of a gauge or progress bar is plain; its sections get their colour only when the value reaches them.
 - The clock's seconds are switched on the Layout tab itself, no longer inside Details.

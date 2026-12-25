@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "Abin da ke canzawa",
   "shell.about.noChanges": "Babu komai: saitunan iri ɗaya ne",
-  "shell.about.goodToKnow": "Abin da ya kamata ka sani",
-  "shell.about.keptAs": "Ana ajiye saitunan da kake da su yanzu kusa da {file}, a matsayin {backup}.",
   "shell.accounts.unavailable": "Babu asusu a yanzu. Duba themia.log.",
   "shell.accounts.none": "Babu asusu tukuna. Ƙara ɗaya a ƙasa.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "Wannan ba fayil na saitunan Themia ba ne.",
   "shell.transfer.newer": "Waɗannan saituna sun fito daga sabuwar sigar Themia. Sabunta Themia, sannan shigo da su.",
   "shell.transfer.unrecognised": "Ba a iya karanta fayil ɗin a matsayin saitunan Themia ba.",
-  "shell.transfer.displaysAway": {
-    "one": "Allo {count} da aka ambata a fayil ba a haɗa shi ba. Ana ajiye duban sa, kuma zai dawo idan an haɗa shi.",
-    "other": "Fuskoki {count} da aka ambata a fayil ba a haɗa su ba. Ana ajiye duban su, kuma za su dawo idan an haɗa su."
-  },
-  "shell.transfer.repairedOne": "Abu ɗaya a fayil ɗin dole ne aka gyara shi kafin a karanta: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "Abu {count} a fayil ɗin dole ne aka gyara shi kafin a karanta.",
-    "other": "Abubuwa {count} a fayil ɗin dole ne aka gyara su kafin a karanta."
-  },
-  "shell.transfer.startupKept": "Fara tare da Windows yana nan yadda yake a wannan kwamfuta.",
   "shell.transfer.renames": "Yana sake sunan duba “{old}” zuwa “{new}”",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

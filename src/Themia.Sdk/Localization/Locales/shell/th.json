@@ -226,8 +226,6 @@
   },
   "shell.about.whatChanges": "สิ่งที่จะเปลี่ยนแปลง",
   "shell.about.noChanges": "ไม่มี: การตั้งค่าเหมือนเดิม",
-  "shell.about.goodToKnow": "ข้อควรรู้",
-  "shell.about.keptAs": "การตั้งค่าที่คุณมีอยู่ตอนนี้จะถูกเก็บไว้ข้าง {file} เป็น {backup}",
   "shell.accounts.unavailable": "บัญชีไม่พร้อมใช้งานในขณะนี้ ดูที่ themia.log",
   "shell.accounts.none": "ยังไม่มีบัญชี เพิ่มบัญชีด้านล่าง",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -462,14 +460,6 @@
   "shell.transfer.notState": "นี่ไม่ใช่ไฟล์การตั้งค่า Themia",
   "shell.transfer.newer": "การตั้งค่าเหล่านี้มาจาก Themia เวอร์ชันที่ใหม่กว่า อัปเดต Themia แล้วนำเข้าอีกครั้ง",
   "shell.transfer.unrecognised": "ไม่สามารถอ่านไฟล์เป็นการตั้งค่า Themia ได้",
-  "shell.transfer.displaysAway": {
-    "other": "จอแสดงผล {count} จอที่ระบุในไฟล์ไม่ได้เชื่อมต่ออยู่ มุมมองของจอเหล่านั้นจะถูกเก็บไว้ และจะกลับมาเมื่อเชื่อมต่อ"
-  },
-  "shell.transfer.repairedOne": "มีหนึ่งรายการในไฟล์ที่ต้องซ่อมแซมเพื่อให้อ่านได้: {detail}",
-  "shell.transfer.repaired": {
-    "other": "มี {count} รายการในไฟล์ที่ต้องซ่อมแซมเพื่อให้อ่านได้"
-  },
-  "shell.transfer.startupKept": "เริ่มพร้อม Windows ยังคงเป็นเหมือนเดิมบนพีซีเครื่องนี้",
   "shell.transfer.renames": "เปลี่ยนชื่อมุมมอง “{old}” เป็น “{new}”",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

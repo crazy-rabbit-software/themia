@@ -226,8 +226,6 @@
   },
   "shell.about.whatChanges": "更改内容",
   "shell.about.noChanges": "无：设置相同",
-  "shell.about.goodToKnow": "须知",
-  "shell.about.keptAs": "当前设置会以 {backup} 的名称保留在 {file} 旁边。",
   "shell.accounts.unavailable": "帐户当前不可用。请查看 themia.log。",
   "shell.accounts.none": "还没有帐户。请在下方添加。",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -462,14 +460,6 @@
   "shell.transfer.notState": "这不是 Themia 设置文件。",
   "shell.transfer.newer": "这些设置来自更新版本的 Themia。请先更新 Themia，然后再导入。",
   "shell.transfer.unrecognised": "无法将该文件读取为 Themia 设置。",
-  "shell.transfer.displaysAway": {
-    "other": "文件中指定的 {count} 台显示器未连接。其视图会保留，并在连接后恢复。"
-  },
-  "shell.transfer.repairedOne": "为读取文件，修复了文件中的一处内容：{detail}。",
-  "shell.transfer.repaired": {
-    "other": "为读取文件，修复了文件中的 {count} 处内容。"
-  },
-  "shell.transfer.startupKept": "“随 Windows 启动”在此电脑上保持不变。",
   "shell.transfer.renames": "将视图“{old}”重命名为“{new}”",
   "shell.transfer.viewDetail": "“{name}”：{detail}",
   "shell.transfer.addsView": {

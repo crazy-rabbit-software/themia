@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "Ano ang magbabago",
   "shell.about.noChanges": "Wala: pareho ang mga setting",
-  "shell.about.goodToKnow": "Mabuting malaman",
-  "shell.about.keptAs": "Itinatago ang kasalukuyan mong mga setting sa tabi ng {file}, bilang {backup}.",
   "shell.accounts.unavailable": "Hindi available ang mga account sa ngayon. Tingnan ang themia.log.",
   "shell.accounts.none": "Wala pang account. Magdagdag sa ibaba.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "Hindi ito file ng mga setting ng Themia.",
   "shell.transfer.newer": "Galing ang mga setting na ito sa mas bagong bersyon ng Themia. I-update ang Themia, tapos i-import ang mga ito.",
   "shell.transfer.unrecognised": "Hindi mabasa ang file bilang mga setting ng Themia.",
-  "shell.transfer.displaysAway": {
-    "one": "Hindi nakakonekta ang {count} display na binanggit sa file. Itinatago ang mga view nito, at babalik kapag nakakonekta na.",
-    "other": "Hindi nakakonekta ang {count} display na binanggit sa file. Itinatago ang mga view nito, at babalik kapag nakakonekta na."
-  },
-  "shell.transfer.repairedOne": "Kinailangang ayusin ang isang bagay sa file para mabasa ito: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "Kinailangang ayusin ang {count} bagay sa file para mabasa ito.",
-    "other": "Kinailangang ayusin ang {count} bagay sa file para mabasa ito."
-  },
-  "shell.transfer.startupKept": "Mananatili sa PC na ito ang Magsimula kasabay ng Windows gaya ng dati.",
   "shell.transfer.renames": "Papalitan ang pangalan ng view na “{old}” ng “{new}”",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "ಏನು ಬದಲಾಗುತ್ತದೆ",
   "shell.about.noChanges": "ಏನೂ ಇಲ್ಲ: ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಒಂದೇ ಆಗಿವೆ",
-  "shell.about.goodToKnow": "ತಿಳಿದಿರಲಿ",
-  "shell.about.keptAs": "ಈಗಿನ ನಿನ್ನ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು {file} ಪಕ್ಕದಲ್ಲಿ {backup} ಆಗಿ ಇರಿಸಲಾಗುತ್ತದೆ.",
   "shell.accounts.unavailable": "ಖಾತೆಗಳು ಈಗ ಲಭ್ಯವಿಲ್ಲ. themia.log ನೋಡು.",
   "shell.accounts.none": "ಇನ್ನೂ ಯಾವುದೇ ಖಾತೆಗಳಿಲ್ಲ. ಕೆಳಗೆ ಒಂದನ್ನು ಸೇರಿಸು.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "ಇದು Themia ಸೆಟ್ಟಿಂಗ್‌ಗಳ ಫೈಲ್ ಅಲ್ಲ.",
   "shell.transfer.newer": "ಈ ಸೆಟ್ಟಿಂಗ್‌ಗಳು Themia ದ ಹೊಸ ಆವೃತ್ತಿಯಿಂದ ಬಂದಿವೆ. Themia ಅಪ್‌ಡೇಟ್ ಮಾಡು, ನಂತರ ಅವುಗಳನ್ನು ಆಮದು ಮಾಡು.",
   "shell.transfer.unrecognised": "ಫೈಲ್ ಅನ್ನು Themia ಸೆಟ್ಟಿಂಗ್‌ಗಳಾಗಿ ಓದಲು ಆಗಲಿಲ್ಲ.",
-  "shell.transfer.displaysAway": {
-    "one": "ಫೈಲ್‌ನಲ್ಲಿ ಹೆಸರಿಸಿದ {count} ಡಿಸ್‌ಪ್ಲೇ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. ಅದರ ವೀಕ್ಷಣೆಯನ್ನು ಇರಿಸಲಾಗಿದೆ, ಅದು ಸಂಪರ್ಕಗೊಂಡಾಗ ಮರಳಿ ಬರುತ್ತದೆ.",
-    "other": "ಫೈಲ್‌ನಲ್ಲಿ ಹೆಸರಿಸಿದ {count} ಡಿಸ್‌ಪ್ಲೇಗಳು ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. ಅವುಗಳ ವೀಕ್ಷಣೆಗಳನ್ನು ಇರಿಸಲಾಗಿದೆ, ಅವು ಸಂಪರ್ಕಗೊಂಡಾಗ ಮರಳಿ ಬರುತ್ತವೆ."
-  },
-  "shell.transfer.repairedOne": "ಫೈಲ್ ಓದಲು ಅದರಲ್ಲಿನ ಒಂದು ಅಂಶವನ್ನು ಸರಿಪಡಿಸಬೇಕಾಯಿತು: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "ಫೈಲ್ ಓದಲು ಅದರಲ್ಲಿನ {count} ಅಂಶವನ್ನು ಸರಿಪಡಿಸಬೇಕಾಯಿತು.",
-    "other": "ಫೈಲ್ ಓದಲು ಅದರಲ್ಲಿನ {count} ಅಂಶಗಳನ್ನು ಸರಿಪಡಿಸಬೇಕಾಯಿತು."
-  },
-  "shell.transfer.startupKept": "ಈ PC ಯಲ್ಲಿ Windows ಜೊತೆಗೆ ಪ್ರಾರಂಭಿಸು ಸೆಟ್ಟಿಂಗ್ ಹಾಗೆಯೇ ಇರುತ್ತದೆ.",
   "shell.transfer.renames": "“{old}” ವೀಕ್ಷಣೆಯನ್ನು “{new}” ಎಂದು ಮರುಹೆಸರಿಸುತ್ತದೆ",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

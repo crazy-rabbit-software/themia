@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "Τι αλλάζει",
   "shell.about.noChanges": "Τίποτα: οι ρυθμίσεις είναι ίδιες",
-  "shell.about.goodToKnow": "Καλό να ξέρεις",
-  "shell.about.keptAs": "Οι ρυθμίσεις που έχεις τώρα φυλάσσονται δίπλα στο {file}, ως {backup}.",
   "shell.accounts.unavailable": "Οι λογαριασμοί δεν είναι διαθέσιμοι αυτή τη στιγμή. Δες το themia.log.",
   "shell.accounts.none": "Δεν υπάρχουν λογαριασμοί ακόμα. Πρόσθεσε έναν παρακάτω.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "Αυτό δεν είναι αρχείο ρυθμίσεων του Themia.",
   "shell.transfer.newer": "Αυτές οι ρυθμίσεις προέρχονται από νεότερη έκδοση του Themia. Ενημέρωσε το Themia και μετά εισήγαγέ τες.",
   "shell.transfer.unrecognised": "Δεν ήταν δυνατή η ανάγνωση του αρχείου ως ρυθμίσεων του Themia.",
-  "shell.transfer.displaysAway": {
-    "one": "{count} οθόνη που αναφέρεται στο αρχείο δεν είναι συνδεδεμένη. Η προβολή της φυλάσσεται και επιστρέφει όταν συνδεθεί.",
-    "other": "{count} οθόνες που αναφέρονται στο αρχείο δεν είναι συνδεδεμένες. Οι προβολές τους φυλάσσονται και επιστρέφουν όταν συνδεθούν."
-  },
-  "shell.transfer.repairedOne": "Ένα στοιχείο του αρχείου χρειάστηκε επιδιόρθωση για να διαβαστεί: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "{count} στοιχείο του αρχείου χρειάστηκε επιδιόρθωση για να διαβαστεί.",
-    "other": "{count} στοιχεία του αρχείου χρειάστηκαν επιδιόρθωση για να διαβαστούν."
-  },
-  "shell.transfer.startupKept": "Η Εκκίνηση με τα Windows μένει όπως είναι σε αυτόν τον υπολογιστή.",
   "shell.transfer.renames": "Μετονομάζει την προβολή «{old}» σε «{new}»",
   "shell.transfer.viewDetail": "«{name}»: {detail}",
   "shell.transfer.addsView": {

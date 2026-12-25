@@ -4604,9 +4604,9 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
 - **[S-3577]** An import's file, once read ([S-495]), is asked about in Windows' own dialog over the page's window before anything changes
   (owner, 2026-12-25: "when importing settings there should also be a systme modal that confirms first by telling them that the
   current configuration will be overwritten"; Import, and Cancel, the default): "Import these settings?", first that it replaces the
-  current settings, then **What changes** (a line each, "Nothing: the settings are the same" when it holds what is there now) and
-  **Good to know** (the repairs, the displays not here, Start with Windows staying, where the current settings are kept), each cut at
-  six lines with "and N more" (`SettingsMenu.ImportQuestion` over `SettingsTransfer.Compare`, the one preview). Only Import takes it
+  current settings, then **What changes** (a line each, "Nothing: the settings are the same" when it holds what is there now), cut at
+  six lines with "and N more", and nothing after it (owner, 2026-12-25: "in settings import it should not show the good to know"; where the
+  current settings are kept is said once it is done, [S-3576]) (`SettingsMenu.ImportQuestion` over `SettingsTransfer.Compare`, the one preview). Only Import takes it
   ([S-497]). The file's lines stay greyed while it is asked.
 - **[S-3578]** **Reset all settings…** is a row with one button, Reset,
   that asks in Windows' own dialog over the page's window (owner, 2026-12-25: "reset all settings should be confirmed via system modal and not by
@@ -5189,8 +5189,8 @@ itself is ⚙ › General › About ([S-3580]). Owning files: `Themia.Core/Stora
   with a reason and change nothing.
 - **[S-496]** Before anything changes, the question says what will ([S-3577]): views matched by id, then by name;
   renamed, added and removed views; per view the widgets added, removed and changed; every design
-  value before → after. Repairs, displays named in the file that are not connected, and Start with
-  Windows staying put are notes, not changes.
+  value before → after. Repairs go to the log; displays named in the file that are not connected and Start with
+  Windows staying put are no changes and are not said.
 - **[S-497]** On confirm, what the user has now is written beside the state file as
   `state.before-import-<yyyyMMdd-HHmmss>.json` — the in-memory state, since a debounced save may not
   have landed — and if that backup cannot be written nothing is imported.

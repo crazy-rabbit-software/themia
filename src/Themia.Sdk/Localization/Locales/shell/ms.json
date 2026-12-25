@@ -226,8 +226,6 @@
   },
   "shell.about.whatChanges": "Apa yang berubah",
   "shell.about.noChanges": "Tiada: seting adalah sama",
-  "shell.about.goodToKnow": "Perlu diketahui",
-  "shell.about.keptAs": "Seting yang kamu ada sekarang disimpan di sebelah {file}, sebagai {backup}.",
   "shell.accounts.unavailable": "Akaun tidak tersedia sekarang. Lihat themia.log.",
   "shell.accounts.none": "Belum ada akaun. Tambah satu di bawah.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -462,14 +460,6 @@
   "shell.transfer.notState": "Ini bukan fail seting Themia.",
   "shell.transfer.newer": "Seting ini datang daripada versi Themia yang lebih baharu. Kemas kini Themia, kemudian importnya.",
   "shell.transfer.unrecognised": "Fail tidak dapat dibaca sebagai seting Themia.",
-  "shell.transfer.displaysAway": {
-    "other": "{count} skrin yang dinamakan dalam fail tidak disambungkan. Paparannya disimpan, dan kembali apabila skrin itu disambungkan."
-  },
-  "shell.transfer.repairedOne": "Satu perkara dalam fail perlu dibaiki untuk dibaca: {detail}.",
-  "shell.transfer.repaired": {
-    "other": "{count} perkara dalam fail perlu dibaiki untuk dibaca."
-  },
-  "shell.transfer.startupKept": "Mula bersama Windows kekal seperti sedia ada pada PC ini.",
   "shell.transfer.renames": "Menamakan semula paparan “{old}” kepada “{new}”",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

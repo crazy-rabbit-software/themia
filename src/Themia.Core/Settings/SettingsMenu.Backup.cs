@@ -30,7 +30,7 @@ public interface IBackupMenuHost
 /// </summary>
 public static partial class SettingsMenu
 {
-    /// <summary>[S-3577] How many lines of each part of an import's question are listed before "and N more".</summary>
+    /// <summary>[S-3577] How many changes an import's question lists before "and N more".</summary>
     public const int PreviewLines = 6;
 
     /// <summary>[S-3575] The Data tab's lines about the settings file.</summary>
@@ -71,35 +71,25 @@ public static partial class SettingsMenu
 
     /// <summary>
     /// [S-3577] [S-496] The question an import asks in Windows' dialog before anything changes: that the settings there are now
-    /// are replaced, what changes, a line each ("Nothing" when the file holds what is there now), then what is good to
-    /// know (repairs, displays not here, what stays this PC's, where the current settings are kept),
-    /// each part cut at <see cref="PreviewLines"/> with "and N more". Import does it; Cancel leaves everything as it was.
+    /// are replaced, then what changes, a line each ("Nothing" when the file holds what is there now), cut at
+    /// <see cref="PreviewLines"/> with "and N more". Import does it; Cancel leaves everything as it was.
     /// </summary>
-    public static SettingsConfirm ImportQuestion(ImportPreview preview, string stateName, string backupName, Action import)
+    public static SettingsConfirm ImportQuestion(IReadOnlyList<string> changes, Action import)
     {
-        ArgumentNullException.ThrowIfNull(preview);
+        ArgumentNullException.ThrowIfNull(changes);
         ArgumentNullException.ThrowIfNull(import);
 
-        var detail = new StringBuilder(Str.SettingsMenu_ImportReplaces.Text()).Append("\n\n");
-        Part(detail, Str.Shell_About_WhatChanges.Text(), preview.Changes.Count > 0 ? preview.Changes : [Str.Shell_About_NoChanges.Text()]);
-        detail.Append('\n');
-        Part(detail, Str.Shell_About_GoodToKnow.Text(), [.. preview.Notes, Str.Shell_About_KeptAs.Format(("file", stateName), ("backup", backupName))]);
-
-        return new SettingsConfirm(Str.Shell_About_ImportConfirm.Text(), Str.Common_Import.Text(), import, detail.ToString().TrimEnd('\n'));
-    }
-
-    /// <summary>One part of an import's question: its heading, a line each, and how many more there are.</summary>
-    private static void Part(StringBuilder detail, string heading, IReadOnlyList<string> lines)
-    {
-        detail.Append(heading).Append('\n');
-        foreach (var line in lines.Take(PreviewLines))
+        var detail = new StringBuilder(Str.SettingsMenu_ImportReplaces.Text()).Append("\n\n").Append(Str.Shell_About_WhatChanges.Text());
+        foreach (var line in changes.Count > 0 ? changes.Take(PreviewLines) : [Str.Shell_About_NoChanges.Text()])
         {
-            detail.Append("• ").Append(line).Append('\n');
+            detail.Append("\n• ").Append(line);
         }
 
-        if (lines.Count > PreviewLines)
+        if (changes.Count > PreviewLines)
         {
-            detail.Append(Str.Shell_About_AndMore.Plural(lines.Count - PreviewLines)).Append('\n');
+            detail.Append('\n').Append(Str.Shell_About_AndMore.Plural(changes.Count - PreviewLines));
         }
+
+        return new SettingsConfirm(Str.Shell_About_ImportConfirm.Text(), Str.Common_Import.Text(), import, detail.ToString());
     }
 }

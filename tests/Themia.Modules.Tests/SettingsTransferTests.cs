@@ -50,8 +50,6 @@ public sealed class SettingsTransferTests : IDisposable
     private static AppState Copy(AppState state)
         => StateDocument.Parse(SettingsTransfer.Serialize(state)).State!;
 
-    private static string[] Displays => ["\\\\.\\DISPLAY1"];
-
     [Fact]
     public void S494_an_export_reads_back_as_the_same_document()
     {
@@ -122,10 +120,9 @@ public sealed class SettingsTransferTests : IDisposable
     {
         var state = Sample();
 
-        var preview = SettingsTransfer.Compare(Locale.En, state, Copy(state), [], Displays);
+        var changes = SettingsTransfer.Compare(Locale.En, state, Copy(state));
 
-        Assert.Empty(preview.Changes);
-        Assert.Empty(preview.Notes);
+        Assert.Empty(changes);
     }
 
     [Fact]
@@ -135,9 +132,9 @@ public sealed class SettingsTransferTests : IDisposable
         var incoming = Copy(state);
         incoming.Views[0].Name = "Office";
 
-        var preview = SettingsTransfer.Compare(Locale.En, state, incoming, [], Displays);
+        var changes = SettingsTransfer.Compare(Locale.En, state, incoming);
 
-        var line = Assert.Single(preview.Changes);
+        var line = Assert.Single(changes);
         Assert.Contains("Renames", line, StringComparison.Ordinal);
         Assert.Contains("Office", line, StringComparison.Ordinal);
     }
@@ -154,10 +151,10 @@ public sealed class SettingsTransferTests : IDisposable
             view.Id = Guid.NewGuid().ToString("n");
         }
 
-        var preview = SettingsTransfer.Compare(Locale.En, state, incoming, [], Displays);
+        var changes = SettingsTransfer.Compare(Locale.En, state, incoming);
 
-        Assert.DoesNotContain(preview.Changes, c => c.StartsWith("Removes", StringComparison.Ordinal));
-        Assert.DoesNotContain(preview.Changes, c => c.StartsWith("Adds", StringComparison.Ordinal));
+        Assert.DoesNotContain(changes, c => c.StartsWith("Removes", StringComparison.Ordinal));
+        Assert.DoesNotContain(changes, c => c.StartsWith("Adds", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -171,9 +168,9 @@ public sealed class SettingsTransferTests : IDisposable
         work.Add(WidgetInstance.Create(new WidgetId("notes"), new FracRect(0.1, 0.5, 0.2, 0.2)));
         work.Add(WidgetInstance.Create(new WidgetId("memory"), new FracRect(0.5, 0.5, 0.2, 0.2)));
 
-        var preview = SettingsTransfer.Compare(Locale.En, state, incoming, [], Displays);
+        var changes = SettingsTransfer.Compare(Locale.En, state, incoming);
 
-        var line = Assert.Single(preview.Changes);
+        var line = Assert.Single(changes);
         Assert.Equal("“Work”: 2 widgets added, 1 widget removed, 1 widget changed", line);
     }
 
@@ -186,10 +183,10 @@ public sealed class SettingsTransferTests : IDisposable
         incoming.Views.Add(ViewState.Create("Travel"));
         incoming.ActiveViewId = incoming.Views[0].Id;
 
-        var preview = SettingsTransfer.Compare(Locale.En, state, incoming, [], Displays);
+        var changes = SettingsTransfer.Compare(Locale.En, state, incoming);
 
-        Assert.Contains("Adds the view “Travel” with 0 widgets", preview.Changes);
-        Assert.Contains("Removes the view “Work” and its 2 widgets", preview.Changes);
+        Assert.Contains("Adds the view “Travel” with 0 widgets", changes);
+        Assert.Contains("Removes the view “Work” and its 2 widgets", changes);
     }
 
     [Fact]
@@ -201,11 +198,11 @@ public sealed class SettingsTransferTests : IDisposable
         incoming.Design.PrimaryColor = "#FF8800";
         incoming.Design.BorderWidthPx = 3;
 
-        var preview = SettingsTransfer.Compare(Locale.En, state, incoming, [], Displays);
+        var changes = SettingsTransfer.Compare(Locale.En, state, incoming);
 
-        Assert.Contains("Theme: System → Dark", preview.Changes);
-        Assert.Contains("Accent colour: theme → #FF8800", preview.Changes);
-        Assert.Contains("Border width: 1px → 3px", preview.Changes);
+        Assert.Contains("Theme: System → Dark", changes);
+        Assert.Contains("Accent colour: theme → #FF8800", changes);
+        Assert.Contains("Border width: 1px → 3px", changes);
     }
 
     [Fact]
@@ -215,27 +212,12 @@ public sealed class SettingsTransferTests : IDisposable
         var incoming = Copy(state);
         incoming.Design.Theme = AppTheme.Dark;
 
-        var preview = SettingsTransfer.Compare(Locale.De, state, incoming, [], Displays);
+        var changes = SettingsTransfer.Compare(Locale.De, state, incoming);
 
-        var line = Assert.Single(preview.Changes);
+        var line = Assert.Single(changes);
         Assert.Equal(
             $"{Strings.Get(Locale.De, Str.Settings_Theme_Label)}: {Strings.Get(Locale.De, Str.Settings_Theme_System)} → {Strings.Get(Locale.De, Str.Settings_Theme_Dark)}",
             line);
-    }
-
-    [Fact]
-    public void S496_displays_that_are_not_connected_and_repairs_are_notes_not_changes()
-    {
-        var state = Sample();
-        var incoming = Copy(state);
-        incoming.MonitorViews["\\\\.\\DISPLAY9"] = incoming.Views[1].Id;
-
-        var preview = SettingsTransfer.Compare(Locale.En, state, incoming, ["widget 'x' was off-screen"], Displays);
-
-        Assert.Empty(preview.Changes);
-        Assert.Equal(2, preview.Notes.Count);
-        Assert.Contains(preview.Notes, n => n.Contains("isn't connected", StringComparison.Ordinal));
-        Assert.Contains(preview.Notes, n => n.Contains("off-screen", StringComparison.Ordinal));
     }
 
     [Fact]

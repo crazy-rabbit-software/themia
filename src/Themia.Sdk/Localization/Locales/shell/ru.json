@@ -247,8 +247,6 @@
   },
   "shell.about.whatChanges": "Что изменится",
   "shell.about.noChanges": "Ничего: параметры совпадают",
-  "shell.about.goodToKnow": "Полезно знать",
-  "shell.about.keptAs": "Текущие параметры сохраняются рядом с {file} как {backup}.",
   "shell.accounts.unavailable": "Учетные записи сейчас недоступны. См. themia.log.",
   "shell.accounts.none": "Учетных записей пока нет. Добавьте ниже.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -492,20 +490,6 @@
   "shell.transfer.notState": "Это не файл параметров Themia.",
   "shell.transfer.newer": "Эти параметры из более новой версии Themia. Обновите Themia, затем импортируйте их.",
   "shell.transfer.unrecognised": "Не удалось прочитать файл как параметры Themia.",
-  "shell.transfer.displaysAway": {
-    "one": "{count} дисплей из файла не подключен. Его вид сохранен и вернется, когда дисплей подключится.",
-    "few": "{count} дисплея из файла не подключены. Их виды сохранены и вернутся, когда дисплеи подключатся.",
-    "many": "{count} дисплеев из файла не подключены. Их виды сохранены и вернутся, когда дисплеи подключатся.",
-    "other": "{count} дисплея из файла не подключены. Их виды сохранены и вернутся, когда дисплеи подключатся."
-  },
-  "shell.transfer.repairedOne": "Чтобы прочитать файл, пришлось исправить в нем один элемент: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "Чтобы прочитать файл, пришлось исправить в нем {count} элемент.",
-    "few": "Чтобы прочитать файл, пришлось исправить в нем {count} элемента.",
-    "many": "Чтобы прочитать файл, пришлось исправить в нем {count} элементов.",
-    "other": "Чтобы прочитать файл, пришлось исправить в нем {count} элемента."
-  },
-  "shell.transfer.startupKept": "Параметр «Запускать вместе с Windows» на этом ПК не меняется.",
   "shell.transfer.renames": "Переименовывает вид «{old}» в «{new}»",
   "shell.transfer.viewDetail": "«{name}»: {detail}",
   "shell.transfer.addsView": {

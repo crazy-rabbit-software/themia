@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "என்ன மாறும்",
   "shell.about.noChanges": "எதுவும் இல்லை: அமைப்புகள் ஒன்றே",
-  "shell.about.goodToKnow": "தெரிந்துகொள்ள வேண்டியது",
-  "shell.about.keptAs": "இப்போதுள்ள அமைப்புகள் {file} க்கு அருகில் {backup} ஆக வைக்கப்படும்.",
   "shell.accounts.unavailable": "கணக்குகள் இப்போது கிடைக்கவில்லை. themia.log ஐப் பார்க்கவும்.",
   "shell.accounts.none": "இன்னும் கணக்குகள் இல்லை. கீழே ஒன்றைச் சேர்க்கவும்.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "இது Themia அமைப்புகள் கோப்பு அல்ல.",
   "shell.transfer.newer": "இந்த அமைப்புகள் Themia இன் புதிய பதிப்பிலிருந்து வந்தவை. Themia ஐப் புதுப்பித்து, பின்னர் இறக்குமதி செய்யவும்.",
   "shell.transfer.unrecognised": "கோப்பை Themia அமைப்புகளாகப் படிக்க முடியவில்லை.",
-  "shell.transfer.displaysAway": {
-    "one": "கோப்பில் குறிப்பிட்ட {count} திரை இணைக்கப்படவில்லை. அதன் காட்சி வைக்கப்பட்டு, அது இணையும்போது திரும்பும்.",
-    "other": "கோப்பில் குறிப்பிட்ட {count} திரைகள் இணைக்கப்படவில்லை. அவற்றின் காட்சிகள் வைக்கப்பட்டு, அவை இணையும்போது திரும்பும்."
-  },
-  "shell.transfer.repairedOne": "படிக்க, கோப்பில் ஒரு விஷயம் சரிசெய்யப்பட வேண்டியிருந்தது: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "படிக்க, கோப்பில் {count} விஷயம் சரிசெய்யப்பட வேண்டியிருந்தது.",
-    "other": "படிக்க, கோப்பில் {count} விஷயங்கள் சரிசெய்யப்பட வேண்டியிருந்தன."
-  },
-  "shell.transfer.startupKept": "Windows உடன் தொடங்கு இந்த PC இல் உள்ளபடியே இருக்கும்.",
   "shell.transfer.renames": "“{old}” காட்சியை “{new}” என மறுபெயரிடும்",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

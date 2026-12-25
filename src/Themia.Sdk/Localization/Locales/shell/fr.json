@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "Ce qui change",
   "shell.about.noChanges": "Rien : les paramètres sont identiques",
-  "shell.about.goodToKnow": "Bon à savoir",
-  "shell.about.keptAs": "Vos paramètres actuels sont conservés à côté de {file}, sous le nom {backup}.",
   "shell.accounts.unavailable": "Les comptes ne sont pas disponibles pour le moment. Consultez themia.log.",
   "shell.accounts.none": "Aucun compte pour l’instant. Ajoutez-en un ci-dessous.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "Ce n’est pas un fichier de paramètres Themia.",
   "shell.transfer.newer": "Ces paramètres proviennent d’une version plus récente de Themia. Mettez Themia à jour, puis importez-les.",
   "shell.transfer.unrecognised": "Impossible de lire le fichier comme des paramètres Themia.",
-  "shell.transfer.displaysAway": {
-    "one": "{count} écran indiqué dans le fichier n’est pas connecté. Sa vue est conservée et revient quand il l’est.",
-    "other": "{count} écrans indiqués dans le fichier ne sont pas connectés. Leurs vues sont conservées et reviennent quand ils le sont."
-  },
-  "shell.transfer.repairedOne": "Un élément du fichier a dû être réparé pour être lu : {detail}.",
-  "shell.transfer.repaired": {
-    "one": "{count} élément du fichier a dû être réparé pour être lu.",
-    "other": "{count} éléments du fichier ont dû être réparés pour être lus."
-  },
-  "shell.transfer.startupKept": "Démarrer avec Windows reste inchangé sur ce PC.",
   "shell.transfer.renames": "Renomme la vue « {old} » en « {new} »",
   "shell.transfer.viewDetail": "« {name} » : {detail}",
   "shell.transfer.addsView": {

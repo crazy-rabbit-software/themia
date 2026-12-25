@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "ఏమి మారుతుంది",
   "shell.about.noChanges": "ఏమీ లేదు: సెట్టింగ్‌లు ఒకేలా ఉన్నాయి",
-  "shell.about.goodToKnow": "తెలుసుకోవడం మంచిది",
-  "shell.about.keptAs": "మీ వద్ద ఇప్పుడు ఉన్న సెట్టింగ్‌లు {file} పక్కన, {backup}గా ఉంచబడతాయి.",
   "shell.accounts.unavailable": "ప్రస్తుతం ఖాతాలు అందుబాటులో లేవు. themia.log చూడండి.",
   "shell.accounts.none": "ఇంకా ఖాతాలు లేవు. కింద ఒకదాన్ని జోడించండి.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "ఇది Themia సెట్టింగ్‌ల ఫైల్ కాదు.",
   "shell.transfer.newer": "ఈ సెట్టింగ్‌లు Themia యొక్క కొత్త వెర్షన్ నుండి వచ్చాయి. Themiaను నవీకరించి, ఆపై వాటిని దిగుమతి చేయండి.",
   "shell.transfer.unrecognised": "ఫైల్‌ను Themia సెట్టింగ్‌లుగా చదవడం సాధ్యం కాలేదు.",
-  "shell.transfer.displaysAway": {
-    "one": "ఫైల్‌లో పేర్కొన్న {count} డిస్‌ప్లే కనెక్ట్ చేయబడలేదు. దాని వీక్షణ ఉంచబడుతుంది, అది కనెక్ట్ అయినప్పుడు తిరిగి వస్తుంది.",
-    "other": "ఫైల్‌లో పేర్కొన్న {count} డిస్‌ప్లేలు కనెక్ట్ చేయబడలేదు. వాటి వీక్షణలు ఉంచబడతాయి, అవి కనెక్ట్ అయినప్పుడు తిరిగి వస్తాయి."
-  },
-  "shell.transfer.repairedOne": "ఫైల్‌లోని ఒక అంశాన్ని చదవడానికి మరమ్మతు చేయాల్సి వచ్చింది: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "ఫైల్‌లోని {count} అంశాన్ని చదవడానికి మరమ్మతు చేయాల్సి వచ్చింది.",
-    "other": "ఫైల్‌లోని {count} అంశాలను చదవడానికి మరమ్మతు చేయాల్సి వచ్చింది."
-  },
-  "shell.transfer.startupKept": "Windowsతో ప్రారంభించు ఈ PCలో అలాగే ఉంటుంది.",
   "shell.transfer.renames": "“{old}” వీక్షణ పేరును “{new}”గా మారుస్తుంది",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

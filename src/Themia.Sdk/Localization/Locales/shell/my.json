@@ -226,8 +226,6 @@
   },
   "shell.about.whatChanges": "ပြောင်းလဲမည့်အရာ",
   "shell.about.noChanges": "ဘာမှမရှိ: ဆက်တင်များ တူညီသည်",
-  "shell.about.goodToKnow": "သိထားသင့်သည်",
-  "shell.about.keptAs": "သင့်ယခု ဆက်တင်များကို {file} ဘေးတွင် {backup} အဖြစ် ထားရှိသည်။",
   "shell.accounts.unavailable": "အကောင့်များ ယခု မရနိုင်ပါ။ themia.log ကို ကြည့်ပါ။",
   "shell.accounts.none": "အကောင့် မရှိသေးပါ။ အောက်တွင် တစ်ခု ထည့်ပါ။",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -462,14 +460,6 @@
   "shell.transfer.notState": "ဤဖိုင်သည် Themia ဆက်တင်ဖိုင် မဟုတ်ပါ။",
   "shell.transfer.newer": "ဤဆက်တင်များသည် Themia ဗားရှင်းအသစ်မှ လာသည်။ Themia ကို အပ်ဒိတ်လုပ်ပြီးမှ တင်သွင်းပါ။",
   "shell.transfer.unrecognised": "ဖိုင်ကို Themia ဆက်တင်များအဖြစ် မဖတ်နိုင်ခဲ့ပါ။",
-  "shell.transfer.displaysAway": {
-    "other": "ဖိုင်တွင် ဖော်ပြထားသော မျက်နှာပြင် {count} ခု ချိတ်ဆက်မထားပါ။ ၎င်းတို့၏ မြင်ကွင်းများကို ထားရှိပြီး ချိတ်ဆက်သည့်အခါ ပြန်ပေါ်မည်။"
-  },
-  "shell.transfer.repairedOne": "ဖိုင်ရှိ အရာတစ်ခုကို ဖတ်နိုင်ရန် ပြုပြင်ရသည်: {detail}။",
-  "shell.transfer.repaired": {
-    "other": "ဖိုင်ရှိ အရာ {count} ခုကို ဖတ်နိုင်ရန် ပြုပြင်ရသည်။"
-  },
-  "shell.transfer.startupKept": "Windows နှင့်အတူ စတင်ခြင်းသည် ဤ PC တွင် ရှိသည့်အတိုင်း ကျန်မည်။",
   "shell.transfer.renames": "“{old}” မြင်ကွင်းကို “{new}” ဟု အမည်ပြောင်းမည်",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

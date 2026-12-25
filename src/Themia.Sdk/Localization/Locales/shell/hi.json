@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "क्या बदलता है",
   "shell.about.noChanges": "कुछ नहीं: सेटिंग्स समान हैं",
-  "shell.about.goodToKnow": "जानने योग्य",
-  "shell.about.keptAs": "आपकी अभी की सेटिंग्स {file} के पास, {backup} के रूप में रखी जाती हैं।",
   "shell.accounts.unavailable": "खाते अभी उपलब्ध नहीं हैं। themia.log देखें।",
   "shell.accounts.none": "अभी कोई खाता नहीं। नीचे एक जोड़ें।",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "यह Themia सेटिंग्स फ़ाइल नहीं है।",
   "shell.transfer.newer": "ये सेटिंग्स Themia के नए संस्करण से हैं। Themia अपडेट करें, फिर इन्हें आयात करें।",
   "shell.transfer.unrecognised": "फ़ाइल को Themia सेटिंग्स के रूप में पढ़ा नहीं जा सका।",
-  "shell.transfer.displaysAway": {
-    "one": "फ़ाइल में नामित {count} डिस्प्ले कनेक्ट नहीं है। उसका व्यू रखा जाता है, और कनेक्ट होने पर लौट आता है।",
-    "other": "फ़ाइल में नामित {count} डिस्प्ले कनेक्ट नहीं हैं। उनके व्यू रखे जाते हैं, और कनेक्ट होने पर लौट आते हैं।"
-  },
-  "shell.transfer.repairedOne": "फ़ाइल की एक चीज़ को पढ़ने के लिए ठीक करना पड़ा: {detail}।",
-  "shell.transfer.repaired": {
-    "one": "फ़ाइल की {count} चीज़ को पढ़ने के लिए ठीक करना पड़ा।",
-    "other": "फ़ाइल की {count} चीज़ों को पढ़ने के लिए ठीक करना पड़ा।"
-  },
-  "shell.transfer.startupKept": "Windows के साथ शुरू करें इस PC पर जैसा है वैसा ही रहता है।",
   "shell.transfer.renames": "व्यू “{old}” का नाम “{new}” करता है",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

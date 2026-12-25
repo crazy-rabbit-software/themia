@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "Cosa cambia",
   "shell.about.noChanges": "Niente: le impostazioni sono uguali",
-  "shell.about.goodToKnow": "Da sapere",
-  "shell.about.keptAs": "Le impostazioni attuali vengono conservate accanto a {file}, come {backup}.",
   "shell.accounts.unavailable": "Gli account non sono disponibili al momento. Vedi themia.log.",
   "shell.accounts.none": "Ancora nessun account. Aggiungine uno qui sotto.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "Non è un file di impostazioni di Themia.",
   "shell.transfer.newer": "Queste impostazioni provengono da una versione più recente di Themia. Aggiorna Themia, poi importale.",
   "shell.transfer.unrecognised": "Impossibile leggere il file come impostazioni di Themia.",
-  "shell.transfer.displaysAway": {
-    "one": "{count} schermo indicato nel file non è collegato. La sua vista viene conservata e torna quando lo sarà.",
-    "other": "{count} schermi indicati nel file non sono collegati. Le loro viste vengono conservate e tornano quando lo saranno."
-  },
-  "shell.transfer.repairedOne": "Un elemento del file è stato riparato per poterlo leggere: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "{count} elemento del file è stato riparato per poterlo leggere.",
-    "other": "{count} elementi del file sono stati riparati per poterlo leggere."
-  },
-  "shell.transfer.startupKept": "Avvia con Windows resta invariato su questo PC.",
   "shell.transfer.renames": "Rinomina la vista “{old}” in “{new}”",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

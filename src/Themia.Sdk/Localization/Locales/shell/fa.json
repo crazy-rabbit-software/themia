@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "چه چیزی تغییر می‌کند",
   "shell.about.noChanges": "هیچ: تنظیمات یکسان است",
-  "shell.about.goodToKnow": "خوب است بدانید",
-  "shell.about.keptAs": "تنظیمات فعلی شما کنار {file}، با نام {backup} نگه داشته می‌شود.",
   "shell.accounts.unavailable": "حساب‌ها اکنون در دسترس نیستند. themia.log را ببینید.",
   "shell.accounts.none": "هنوز حسابی نیست. در پایین یکی اضافه کنید.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "این فایل تنظیمات Themia نیست.",
   "shell.transfer.newer": "این تنظیمات از نسخه جدیدتر Themia است. Themia را به‌روزرسانی کنید، سپس آن‌ها را وارد کنید.",
   "shell.transfer.unrecognised": "فایل به‌عنوان تنظیمات Themia خوانده نشد.",
-  "shell.transfer.displaysAway": {
-    "one": "{count} نمایشگر نام‌برده در فایل وصل نیست. نمای آن نگه داشته می‌شود و با وصل شدن برمی‌گردد.",
-    "other": "{count} نمایشگر نام‌برده در فایل وصل نیستند. نماهای آن‌ها نگه داشته می‌شوند و با وصل شدن برمی‌گردند."
-  },
-  "shell.transfer.repairedOne": "یک مورد در فایل برای خوانده شدن باید ترمیم می‌شد: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "{count} مورد در فایل برای خوانده شدن باید ترمیم می‌شد.",
-    "other": "{count} مورد در فایل برای خوانده شدن باید ترمیم می‌شد."
-  },
-  "shell.transfer.startupKept": "اجرا همراه Windows در این رایانه همان‌طور که هست می‌ماند.",
   "shell.transfer.renames": "نام نمای «{old}» را به «{new}» تغییر می‌دهد",
   "shell.transfer.viewDetail": "«{name}»: {detail}",
   "shell.transfer.addsView": {

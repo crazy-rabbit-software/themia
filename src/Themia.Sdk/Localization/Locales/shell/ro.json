@@ -240,8 +240,6 @@
   },
   "shell.about.whatChanges": "Ce se schimbă",
   "shell.about.noChanges": "Nimic: setările sunt aceleași",
-  "shell.about.goodToKnow": "Bine de știut",
-  "shell.about.keptAs": "Setările pe care le ai acum sunt păstrate lângă {file}, ca {backup}.",
   "shell.accounts.unavailable": "Conturile nu sunt disponibile acum. Vezi themia.log.",
   "shell.accounts.none": "Niciun cont încă. Adaugă unul mai jos.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -482,18 +480,6 @@
   "shell.transfer.notState": "Acesta nu e un fișier de setări Themia.",
   "shell.transfer.newer": "Aceste setări provin dintr-o versiune mai nouă de Themia. Actualizează Themia, apoi importă-le.",
   "shell.transfer.unrecognised": "Fișierul nu a putut fi citit ca setări Themia.",
-  "shell.transfer.displaysAway": {
-    "one": "{count} afișaj numit în fișier nu e conectat. Vizualizarea lui e păstrată și revine când se conectează.",
-    "few": "{count} afișaje numite în fișier nu sunt conectate. Vizualizările lor sunt păstrate și revin când se conectează.",
-    "other": "{count} de afișaje numite în fișier nu sunt conectate. Vizualizările lor sunt păstrate și revin când se conectează."
-  },
-  "shell.transfer.repairedOne": "Un element din fișier a trebuit reparat ca să poată fi citit: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "{count} element din fișier a trebuit reparat ca să poată fi citit.",
-    "few": "{count} elemente din fișier au trebuit reparate ca să poată fi citite.",
-    "other": "{count} de elemente din fișier au trebuit reparate ca să poată fi citite."
-  },
-  "shell.transfer.startupKept": "Pornirea odată cu Windows rămâne cum e pe acest PC.",
   "shell.transfer.renames": "Redenumește vizualizarea „{old}” în „{new}”",
   "shell.transfer.viewDetail": "„{name}”: {detail}",
   "shell.transfer.addsView": {

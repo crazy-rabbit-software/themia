@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "Wat verandert",
   "shell.about.noChanges": "Niets: de instellingen zijn hetzelfde",
-  "shell.about.goodToKnow": "Goed om te weten",
-  "shell.about.keptAs": "De instellingen die je nu hebt, worden naast {file} bewaard als {backup}.",
   "shell.accounts.unavailable": "Accounts zijn nu niet beschikbaar. Zie themia.log.",
   "shell.accounts.none": "Nog geen accounts. Voeg er hieronder een toe.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "Dit is geen Themia-instellingenbestand.",
   "shell.transfer.newer": "Deze instellingen komen uit een nieuwere versie van Themia. Werk Themia bij en importeer ze dan.",
   "shell.transfer.unrecognised": "Het bestand kan niet worden gelezen als Themia-instellingen.",
-  "shell.transfer.displaysAway": {
-    "one": "{count} beeldscherm uit het bestand is niet aangesloten. De weergave ervan blijft bewaard en komt terug zodra het is aangesloten.",
-    "other": "{count} beeldschermen uit het bestand zijn niet aangesloten. Hun weergaven blijven bewaard en komen terug zodra ze zijn aangesloten."
-  },
-  "shell.transfer.repairedOne": "Eén ding in het bestand moest worden hersteld om het te kunnen lezen: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "{count} ding in het bestand moest worden hersteld om het te kunnen lezen.",
-    "other": "{count} dingen in het bestand moesten worden hersteld om het te kunnen lezen."
-  },
-  "shell.transfer.startupKept": "Starten met Windows blijft zoals het op deze pc is.",
   "shell.transfer.renames": "Wijzigt de naam van weergave “{old}” in “{new}”",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

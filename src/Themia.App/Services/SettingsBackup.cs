@@ -94,12 +94,12 @@ internal sealed class SettingsBackup(AppHost host, SettingsOutcomes outcomes)
                 return;
             }
 
-            var displays = host.Displays.Select(d => d.Id).ToList();
-            var preview = SettingsTransfer.Compare(host.State, incoming, read.Repairs, displays);
-            var stateName = Path.GetFileName(host.StatePath);
-            var backupName = Path.GetFileName(SettingsTransfer.BackupPath(host.StatePath, DateTime.Now));
+            if (read.Repairs.Count > 0)
+            {
+                Log.Warn(Scope, $"the file to import needed {read.Repairs.Count} repair(s): {string.Join("; ", read.Repairs)}");
+            }
 
-            await Ask(row, Win32Interop.GetWindowFromWindowId(owner), SettingsMenu.ImportQuestion(preview, stateName, backupName, () =>
+            await Ask(row, Win32Interop.GetWindowFromWindowId(owner), SettingsMenu.ImportQuestion(SettingsTransfer.Compare(host.State, incoming), () =>
             {
                 if (host.ImportState(incoming, out var backup) is { } problem)
                 {
