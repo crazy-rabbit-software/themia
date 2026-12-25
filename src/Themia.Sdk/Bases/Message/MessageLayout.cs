@@ -177,6 +177,12 @@ public static class MessageLayout
 
         // One least size for words, never one between it and Caption.
         var scale = chosen.Scale >= 1 ? 1 : least[chosen.Index].Form == MessageForm.Icon ? chosen.Scale : ScaleFloor.Text / least[chosen.Index].Step.FontSize;
+        if (scale <= 0)
+        {
+            // No room for anything within the insets: nothing drawn, at a scale a part can be laid at.
+            return new MessageLay(MessageForm.Icon, 0, default, default, 0, default, default);
+        }
+
         return Place(least[chosen.Index], m, width, height, scale) with { Says = least[chosen.Index].Form == MessageForm.Text ? 1 : 0 };
     }
 

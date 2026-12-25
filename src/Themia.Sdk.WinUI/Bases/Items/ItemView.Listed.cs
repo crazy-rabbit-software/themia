@@ -343,7 +343,7 @@ public sealed partial class ItemView
             }
         }
 
-        var leads = lay.Lead is not null && Item?.Lead is not null && !_listDraw.Hidden.Contains(ItemPart.Lead);
+        var leads = lay.Lead is { Width: > 0 } && Item?.Lead is not null && !_listDraw.Hidden.Contains(ItemPart.Lead);
         Stand(_lead, leads);
         if (leads)
         {
@@ -470,21 +470,22 @@ internal sealed partial class ItemRowPanel(ItemView item) : Panel
     /// <summary>The box standing in for the name while it is renamed.</summary>
     public FrameworkElement? StandIn => item.Foreign(Children);
 
-    /// <summary>[S-22716] The box it was arranged in last (<see cref="ItemShares.Settled"/>).</summary>
-    private Size _arranged;
+    /// <summary>[S-22716] [S-23860] Measured in the box it is arranged in.</summary>
+    private readonly LaidRoom _room = new();
 
     protected override Size MeasureOverride(Size availableSize)
     {
         var size = new Size(
             double.IsFinite(availableSize.Width) ? availableSize.Width : ItemLayout.NaturalWidth,
             double.IsFinite(availableSize.Height) ? availableSize.Height : ItemLayout.RowNatural(ItemDensities.Of(item.Arrangement)));
-        Lay(item.LayIn(ItemShares.Settled(size.Width, size.Height, _arranged.Width, _arranged.Height) ? _arranged : size), arrange: false);
+        var room = _room.Measured(size.Width, size.Height);
+        Lay(item.LayIn(new Size(room.Width, room.Height)), arrange: false);
         return size;
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        _arranged = finalSize;
+        _room.Arranged(finalSize.Width, finalSize.Height);
         Lay(item.LayIn(finalSize), arrange: true);
         return finalSize;
     }

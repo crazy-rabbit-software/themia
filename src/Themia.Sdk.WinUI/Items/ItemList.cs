@@ -37,6 +37,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
     private IReadOnlyList<ItemPart> _parts = [];
     private ItemLay _lay = new(ItemStyle.List, false, 1, 0, 0, 0, 0, 0, []);
     private Size _arranged;
+
+    /// <summary>[S-23860] Measured in the box it is arranged in: a line or an item only the wider of the two holds came and went without end.</summary>
+    private readonly LaidRoom _room = new();
     private WidgetArea _area;
     private ItemStyle _style;
     private ItemCells _cells = ItemCells.Base;
@@ -579,7 +582,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// <summary>[S-21618] The widest name where the items' one line has a slider after it; 0 for any other list.</summary>
     private double LineName()
         => _style == ItemStyle.Lines || (_style == ItemStyle.ColumnList && _items.Any(i => i.Slider is not null))
-            ? _items.Max(i => ItemRuler.Measure.Of(ItemRows.Name(i), FamilyType.Body with { SemiBold = i.Strong })) : 0;
+            ? _items.Select(i => ItemRuler.Measure.Of(ItemRows.Name(i), FamilyType.Body with { SemiBold = i.Strong })).DefaultIfEmpty().Max() : 0;
 
     /// <summary>[S-21612] The widest context before an end (<see cref="ItemLines.Before"/>).</summary>
     private double LineContext() => _items.Select(i => ItemRuler.Measure.Of(i.Lines?.Before, FamilyType.Caption)).DefaultIfEmpty().Max();
@@ -669,6 +672,12 @@ public sealed partial class ItemList : Panel, IStatusRoom
         _message.Measure(_state is null ? default : new Size(width, height));
 
         // The measure's own lay: the arranged one (what the grounds are) is the arrange's alone.
+        var asked = new Size(width, height);
+        var room = _room.Measured(width, height);
+        width = room.Width;
+
+        // [S-20520] Asking for its own foot alone, it is arranged as low as that: its height stays what it was asked in.
+        height = LightsItems || _state is not null || Math.Abs(room.Height - height) < 4 ? room.Height : height;
         var lay = LayIn(width, height);
 
         // [S-16639] An item whose place came into the box (the first layout, a resize) is drawn before it is measured.
@@ -695,7 +704,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         _titles.Measure(new Size(width, lay.Header));
 
         // [S-20520] The item a card is asks for its own height alone: a face that stands at the card's top is the item's box.
-        return new Size(width, !LightsItems && _state is null && lay.Foot is { } foot ? Math.Min(height, foot) : height);
+        return new Size(asked.Width, !LightsItems && _state is null && lay.Foot is { } foot ? Math.Min(asked.Height, foot) : asked.Height);
     }
 
     protected override Size ArrangeOverride(Size finalSize)
@@ -703,6 +712,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         var before = _lay;
         var resized = finalSize != _arranged;
         _arranged = finalSize;
+        _room.Arranged(finalSize.Width, finalSize.Height);
         _lay = LayIn(finalSize.Width, finalSize.Height);
         _first = _lay.First;
         var shown = new bool[_views.Count];

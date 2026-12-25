@@ -29,6 +29,7 @@ internal static partial class RenderCommands
         FirstDragCheck.Command,
         DragBench.Command,
         UiBench.Command,
+        LayoutCycleCheck.Command,
         StartupCheck.Command,
         SwitchCheck.Command,
         DropCheck.Command,

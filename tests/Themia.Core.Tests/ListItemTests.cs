@@ -931,6 +931,14 @@ public sealed class ListItemTests
     }
 
     [Fact]
+    public void S21604_a_picture_alone_in_no_room_is_none()
+    {
+        var cell = new ItemIconCell(DesktopIconSize.Medium, DesktopIconLayout.IconOnly);
+        Assert.Null(ItemRows.Cell(new Item("a", "Priya Nair") { Lead = new ItemLead("x") }, cell, 0, 0, ListWalk.Measure).Lead);
+        Assert.NotNull(ItemRows.Cell(new Item("a", "Priya Nair") { Lead = new ItemLead("x") }, cell, 60, 60, ListWalk.Measure).Lead);
+    }
+
+    [Fact]
     public void S21604_a_card_narrower_than_its_cells_beside_keeps_the_name_before_the_picture()
     {
         var icon = ItemCells.Icons(DesktopIconSize.Large, DesktopIconLayout.Beside, value: false).Icon!;

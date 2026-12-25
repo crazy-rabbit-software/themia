@@ -112,6 +112,21 @@ public sealed class MessageBaseTests
         }
     }
 
+    /// <summary>A trouble's mark without room for a pixel of it was drawn at a scale of nothing: its size over that was no number, and the card threw at every layout.</summary>
+    [Fact]
+    public void S22521_a_card_of_no_room_draws_nothing_at_a_scale_that_can_be_laid()
+    {
+        var said = new MessageMeasure([]);
+        for (var width = 0.0; width <= 60; width += 1.5)
+        {
+            for (var height = 0.0; height <= 60; height += 0.5)
+            {
+                var lay = MessageLayout.Lay(width, height, said);
+                Assert.True(lay.Scale > 0 && lay.GlyphSize >= 0 && lay.Glyph.Width >= 0 && lay.Glyph.Height >= 0, $"{width}x{height}: {lay}");
+            }
+        }
+    }
+
     [Fact]
     public void S22522_a_larger_card_never_says_less()
     {

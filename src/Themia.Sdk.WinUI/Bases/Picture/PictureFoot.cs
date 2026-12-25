@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Picture;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI.Items;
 using Windows.Foundation;
 
@@ -63,17 +64,23 @@ internal sealed partial class PictureFoot : Panel
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var room = new Size(double.IsFinite(availableSize.Width) ? availableSize.Width : 0, double.IsFinite(availableSize.Height) ? availableSize.Height : 0);
+        var asked = new Size(double.IsFinite(availableSize.Width) ? availableSize.Width : 0, double.IsFinite(availableSize.Height) ? availableSize.Height : 0);
+        var laid = _room.Measured(asked.Width, asked.Height);
+        var room = new Size(laid.Width, laid.Height);
         foreach (var child in Children)
         {
             child.Measure(ReferenceEquals(child, _item) ? Of(room) : room);
         }
 
-        return room;
+        return asked;
     }
+
+    /// <summary>[S-23860] Measured in the box it is arranged in: its item's form is the same in both.</summary>
+    private readonly LaidRoom _room = new();
 
     protected override Size ArrangeOverride(Size finalSize)
     {
+        _room.Arranged(finalSize.Width, finalSize.Height);
         foreach (var child in Children)
         {
             if (Fits && ReferenceEquals(child, _item))

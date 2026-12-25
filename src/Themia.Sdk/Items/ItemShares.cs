@@ -216,7 +216,7 @@ public static class ItemShares
         /// <summary>The bar standing first, then the icon, the name over what else there is to say, and the figure large.</summary>
         public ItemRowLay Standing()
         {
-            var tall = Math.Min(StandTall, _h - FamilySpace.S1);
+            var tall = Math.Clamp(_h - FamilySpace.S1, 0, StandTall);
             GraphBox? bar = _barred && _item.Bar is not null ? new(_x, Whole((_h - tall) / 2), StandBar, tall) : null;
             var (lead, text) = Led(_barred ? _x + StandBar + FamilySpace.S3 : _x);
             var right = _right - _mark;
@@ -286,7 +286,7 @@ public static class ItemShares
         {
             var narrow = _w < Narrow;
             var wide = Math.Min(narrow ? PlotShort : Math.Floor(_w * PlotShare), Math.Max(0, _right - _x));
-            var tall = Math.Min(PlotTall, _h - FamilySpace.S1);
+            var tall = Math.Clamp(_h - FamilySpace.S1, 0, PlotTall);
             Named(_x, _right - wide - FamilySpace.S2, _item.Facts ?? []);
             return Done(null, null, _x) with { Plot = new(_right - wide, Whole((_h - tall) / 2), wide, tall) };
         }

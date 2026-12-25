@@ -809,7 +809,8 @@ public static class ItemRows
         var side = Math.Min(cell.IconSide, Math.Min(width, height));
         if (cell.Layout == DesktopIconLayout.IconOnly)
         {
-            return new ItemRowLay([]) { Lead = new GraphBox(Whole((width - side) / 2), Whole((height - side) / 2), side, side) };
+            // An item out of its list's box is laid in none: a picture of no size cannot be drawn.
+            return new ItemRowLay([]) { Lead = side <= 0 ? null : new GraphBox(Whole((width - side) / 2), Whole((height - side) / 2), side, side) };
         }
 
         var beside = cell.Layout == DesktopIconLayout.Beside;
@@ -883,7 +884,7 @@ public static class ItemRows
         GraphBox? track = null;
         if (bar)
         {
-            var (from, wide) = beside ? (x, room) : (FamilySpace.Inset, width - (2 * FamilySpace.Inset));
+            var (from, wide) = beside ? (x, room) : (FamilySpace.Inset, Math.Max(0, width - (2 * FamilySpace.Inset)));
             track = new GraphBox(from, y + FamilySpace.S1, wide, FamilyShape.Track);
             y += barTall;
         }

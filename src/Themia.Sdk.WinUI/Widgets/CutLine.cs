@@ -20,6 +20,9 @@ public sealed partial class CutLine : Panel
     /// <summary>The width the part was last laid out at; NaN before the first layout.</summary>
     private double _width = double.NaN;
 
+    /// <summary>The width its part was last measured in.</summary>
+    private double _given = double.NaN;
+
     /// <summary>The width the lines ask of their block at most, unscaled: what the block keeps for them however it scales.</summary>
     public double Least
     {
@@ -64,7 +67,9 @@ public sealed partial class CutLine : Panel
         var part = Children[0];
         if (double.IsFinite(availableSize.Width))
         {
-            part.Measure(availableSize);
+            // [S-23860] At the width it is arranged in where that is this one but for Windows' rounding, or the arrange asks for another measure without end.
+            var width = _given = Math.Abs(_width - availableSize.Width) < 4 ? _width : availableSize.Width;
+            part.Measure(new Size(width, availableSize.Height));
             return new Size(Math.Min(part.DesiredSize.Width, availableSize.Width), part.DesiredSize.Height);
         }
 
@@ -77,6 +82,7 @@ public sealed partial class CutLine : Panel
         Whole = Holds is { Visibility: Visibility.Visible } held ? Math.Max(asked, held.DesiredSize.Width) : asked;
         if (double.IsFinite(_width))
         {
+            _given = _width;
             part.Measure(new Size(_width, availableSize.Height));
         }
 
@@ -95,7 +101,13 @@ public sealed partial class CutLine : Panel
         {
             // The width it stands in now: measured again there, so its texts are cut at it rather than clipped.
             _width = finalSize.Width;
-            part.Measure(new Size(finalSize.Width, double.PositiveInfinity));
+
+            // [S-23860] In a box as wide as it asked for it is cut nowhere: measured there again it could ask for another, without end.
+            if (!(finalSize.Width <= _given && part.DesiredSize.Width <= finalSize.Width))
+            {
+                _given = finalSize.Width;
+                part.Measure(new Size(finalSize.Width, double.PositiveInfinity));
+            }
         }
 
         part.Arrange(new Rect(0, 0, finalSize.Width, finalSize.Height));
