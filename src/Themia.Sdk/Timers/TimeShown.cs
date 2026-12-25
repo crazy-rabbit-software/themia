@@ -22,6 +22,9 @@ public sealed record TimeAction(string Glyph, string Name, Action Run)
     /// <summary>A switch, and how it stands; null: a button.</summary>
     public bool? On { get; init; }
 
+    /// <summary>[S-23301] Its place is the title bar's right end; in a card whose bar has no room for it, or none, it stands on the body's line.</summary>
+    public bool InBar { get; init; }
+
     /// <summary>False: greyed in its place, never taken away.</summary>
     public bool Enabled { get; init; } = true;
 }
@@ -63,6 +66,12 @@ public sealed record TimeShown
 
     /// <summary>The buttons, or the switch, at the line's end.</summary>
     public IReadOnlyList<TimeAction> Actions { get; init; } = [];
+
+    /// <summary>[S-23301] What the title bar holds at its end; null: nothing of the kind's belongs there.</summary>
+    public TimeAction? BarAction => Actions.FirstOrDefault(static a => a.InBar);
+
+    /// <summary>[S-23301] What the body still shows while the title bar holds <see cref="BarAction"/>.</summary>
+    public TimeShown UnderBar => BarAction is null ? this : this with { Actions = [.. Actions.Where(static a => !a.InBar)] };
 
     /// <summary>What must be answered now (Snooze, Dismiss): two large buttons in place of the line and the bar.</summary>
     public IReadOnlyList<TimeAction> Answers { get; init; } = [];

@@ -42,8 +42,10 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
     private double _band = HeadLayout.NaturalBand;
 
     /// <param name="ownsTopEdge">The kind's view owns the card's top edge (<see cref="IWidgetTopEdge"/>, a fence): the card adds no inset over it to take back.</param>
-    public HeadFrame(bool ownsTopEdge = false)
+    /// <param name="trailStays">[S-23302] The kind's part in the head acts on the widget itself, so it stays while the widget is rolled up.</param>
+    public HeadFrame(bool ownsTopEdge = false, bool trailStays = false)
     {
+        Head = new HeadView { TrailStays = trailStays };
         if (!ownsTopEdge)
         {
             ListEdge.Apply(this);
@@ -62,7 +64,7 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
     }
 
     /// <summary>The head: its title, parts, search and overview are the kind's to fill.</summary>
-    public HeadView Head { get; } = new();
+    public HeadView Head { get; }
 
     /// <summary>Everything beside the head; its rows and columns are the kind's own, a block over a list stands outside it (<see cref="Block"/>).</summary>
     public Grid Body { get; } = new();

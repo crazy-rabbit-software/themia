@@ -29,10 +29,12 @@ rules and the book under its config are the module host's `AlarmTests`.
 - **[S-18705]** *(Retired 2026-12-23, WR-171: one item on the bases and its styles Row, Thin row, Tile; [S-21520]. A stored style is dropped at
   load, with one line in the log.)*
 - **[S-21520]** **One design, the timers' card** (`AlarmShown`, root [S-21510]; WR-197), 300 by 130 before anyone resizes it: its name and its time in the title
-  bar, under it when it rings and how long that is ("Tomorrow, in 20h 3m") with its switch, and its week as the bar. The length is the time that
+  bar with its switch ([S-23303]), under it when it rings and how long that is ("Tomorrow, in 20h 3m"), and its week as the bar. The length is the time that
   passes, over midnight and over a change of the clock; a time already past today is tomorrow's. Switched off its time is quiet, it says "Off, weekdays
   when on" and makes up no next ring. While it rings its time is in the caution colour and Snooze (the main one) and Dismiss fill the card; snoozed, its
   time is when it rings again, its line when it first rang, with Dismiss. Tests `AlarmShownTests.S21520_`.
+- **[S-23303]** **Its switch is in the title bar** (root [S-23301]; WR-230), at the right after the time. What answers a ring stays in the card: Snooze and
+  Dismiss while it rings, Dismiss while it is snoozed. Test `AlarmShownTests.S23303_`.
 - **[S-21521]** **The week as its bar** (the owner's pick, 2026-12-25: "Week with day names"): seven sections from the region's first day, the next ring's in the
   accent, the other days it rings on faded, all of them grey while it is off; under each its day in two letters, else one, the next ring's in the primary text. One that rings
   once has its one day. Tests `AlarmShownTests.S21521_`.

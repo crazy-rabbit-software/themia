@@ -104,6 +104,13 @@ public sealed class AlarmShownTests
     }
 
     [Fact]
+    public void S23303_its_switch_belongs_in_the_title_bar_and_what_answers_a_ring_in_the_card()
+    {
+        Assert.All(States().Where(s => s.Item1 is "set" or "once" or "off"), s => Assert.NotNull(s.Item2.BarAction?.On));
+        Assert.All(States().Where(s => s.Item1 is "ringing" or "snoozed"), s => Assert.Null(s.Item2.BarAction));
+    }
+
+    [Fact]
     public void S21520_ringing_its_two_answers_are_the_card()
     {
         var shown = Shown(WakeUp(), new AlarmStatus(AlarmPhase.Ringing), Utc(2026, 12, 24, 6, 46));

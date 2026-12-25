@@ -85,6 +85,20 @@ public static class TimeFrameLayout
     /// <summary>What a time <paramref name="wide"/> takes of that line, the gap before it with it.</summary>
     public static double TimeRoom(double wide, bool chevron) => wide <= 0 ? 0 : wide + HeadForms.PhraseGap + (chevron ? HeadForms.PhraseEnd : 0);
 
+    /// <summary>[S-23301] The least of a name the title bar keeps beside its control: a longer one ends in an ellipsis.</summary>
+    private const double LeastName = 4 * FamilySpace.Inset;
+
+    /// <summary>[S-23301] What a control takes of the title bar's line, the gap before it with it: the family's switch, else a title bar's button.</summary>
+    public static double ControlRoom(TimeAction? action)
+        => action is null ? 0 : HeadForms.PhraseEnd + (action.On is not null ? SwitchWidth : FamilyShape.LineButton);
+
+    /// <summary>
+    /// [S-23301] Whether the title bar holds the kind's control beside its name and its whole time: the time never leaves for it, and in a bar with a
+    /// chevron, whose line never cuts a name, neither does the name. <paramref name="title"/>: the shortest the name may be said.
+    /// </summary>
+    public static bool InBar(double line, double title, double time, double control, bool chevron)
+        => control > 0 && (chevron ? title : Math.Min(title, LeastName)) + time + control <= line;
+
     /// <summary>The body's parts in <paramref name="room"/> (<see cref="MeterRoom.Bar"/> high its title bar; not <see cref="MeterRoom.Named"/>: the user hid it).</summary>
     public static IReadOnlyList<TimeSpot> Fit(TimeShown shown, MeterRoom room, MeterRuler ruler)
     {

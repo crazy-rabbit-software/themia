@@ -6677,6 +6677,12 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   pointer is on them; greyed in their place where they do nothing. All of them stand where the words keep 100, else the main one alone; every one is a
   line of the card's menu. A switch keeps its one size. What must be answered now (`Answers`) takes the line's and the bar's place as two large
   buttons that fill the body, in words where they fit, else as glyphs; in a card under 100 wide one under the other.
+- **[S-23301]** **What turns the whole timer on or off stands in the title bar** (`TimeAction.InBar`; WR-230): at the bar's right end after the time, before
+  the roll-up chevron, an alarm's switch or a session's Start and End, the button the title bars' own (`ToolLine.Button`). The body's line then holds
+  its words alone and the bar gets the room. The bar holds it only beside the whole time and 48 of the name, beside the whole name in a bar with a
+  chevron (`TimeFrameLayout.InBar`); narrower, with the title bar hidden or in a card too small for one, it stands on the body's line as every
+  button does. Whatever the size it is a line of the card's menu. Tests `TimeFrameTests.S23301_`.
+- **[S-23302]** **Rolled up it stays** (`HeadView.TrailStays`): it acts on the widget itself, where a list's tools go with their list.
 - **[S-21514]** **The bar** (`TimeBar`, `TimeBars`) is the meters' thick bar ([S-22612]), its corners half its height, 12 at most: one share filled in the accent over
   its track; or sections 2 apart, each in its own colour and strength, round only at the bar's two ends; or a chart of equal columns from the foot. Nothing is
   written on it. Names of its sections stand under them where the bar keeps 12, in the longest wording whose names all stay apart. A tick

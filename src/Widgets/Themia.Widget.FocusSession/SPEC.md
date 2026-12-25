@@ -30,9 +30,11 @@ menu lines, JSON context), `FocusSessionConfig.cs` (length, do not disturb), `Fo
 - **[S-21574]** **Windows' own session** gives no end: while it runs and none of Themia's does, the card says that sentence, with no time, no bar and no button (Start
   stays in the menu); in a narrow card "On in Windows". There is no state "not available on this PC": Themia's session is its own countdown and runs on every PC; only do not disturb can
   be refused ([S-21572]).
-- **[S-21575]** **The timers' card** (root [S-21510]; WR-197; the owner's pick, 2026-12-25: "Button above the bar"): the title bar says "Focus session", "Focus" where that has no room, and the time
-  left (its length, quiet, before it runs); under it when it ends with one button, Start or End; the bar is the time gone. It ticks by the second only while a session runs. A
+- **[S-21575]** **The timers' card** (root [S-21510]; WR-197): the title bar says "Focus session", "Focus" where that has no room, and the time
+  left (its length, quiet, before it runs); under it when it ends; the bar is the time gone. It ticks by the second only while a session runs. A
   new card is 300 by 130 with its title bar. Tests `FocusSessionCardTests.S21575_`.
+- **[S-23304]** **Start and End stand in the title bar** (root [S-23301]; WR-230), at the right after the time. Windows' own session, which Themia cannot
+  end, has neither. Test `FocusSessionCardTests.S23304_`.
 - **[S-21576]** **Whole at every size** (root [S-21512]) and **the box alone decides what stands** (root [S-21549]), in every state. Tests `FocusSessionCardTests.S21576_`.
 - **[S-4427]** Keys: Space/Enter start or end; Up/Right/+ and Down/Left/− change the length while idle.
 - **[S-4428]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it

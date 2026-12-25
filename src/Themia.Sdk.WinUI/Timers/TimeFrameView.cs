@@ -37,6 +37,12 @@ public sealed partial class TimeFrameView : Grid
     private WidgetArea _area;
     private TimeShown? _shown;
     private readonly bool _renames;
+    private readonly Func<string>? _own;
+
+    /// <summary>[S-23301] The title bar's control, which one it is (a switch or a button), and whether it stands there now.</summary>
+    private FrameworkElement? _control;
+    private bool _switches;
+    private bool _inBar;
 
     /// <param name="host">The widget's host.</param>
     /// <param name="title">Where the kind's config holds its title (an alarm's name); left out, the head's own.</param>
@@ -44,7 +50,7 @@ public sealed partial class TimeFrameView : Grid
     /// <param name="renames">Whether the title is a name the user may change; a phase's is not.</param>
     public TimeFrameView(IWidgetHost host, Func<string>? title = null, Action<string>? keep = null, bool renames = true)
     {
-        _renames = renames;
+        (_renames, _own) = (renames, title);
         Head.Head.Searchable = false;
         if (renames)
         {
@@ -63,7 +69,7 @@ public sealed partial class TimeFrameView : Grid
     }
 
     /// <summary>The title bar and the body under it.</summary>
-    public HeadFrame Head { get; } = new();
+    public HeadFrame Head { get; } = new(trailStays: true);
 
     /// <summary>[S-20056] On its card, or transparent: the words and the bar then reach the card's edges.</summary>
     public WidgetGround Ground
@@ -107,6 +113,12 @@ public sealed partial class TimeFrameView : Grid
         {
             Stand(Head.Size(_area));
         }
+
+        if (_shown is not null)
+        {
+            Word();
+            Body();
+        }
     }
 
     public void Size(WidgetArea area)
@@ -114,10 +126,16 @@ public sealed partial class TimeFrameView : Grid
         _area = area;
         Stand(Head.Size(area));
         Word();
+        Body();
     }
 
     private void Stand(WidgetArea slot)
-        => _face.Stand(_area.IsMeasured ? Math.Max(0, _area.Height - slot.Height) : 0, _head.Place != HeadPlace.Hidden, _bare);
+    {
+        _band = _area.IsMeasured ? Math.Max(0, _area.Height - slot.Height) : 0;
+        _face.Stand(_band, _head.Place != HeadPlace.Hidden, _bare);
+    }
+
+    private double _band;
 
     /// <summary>Draw <paramref name="shown"/>.</summary>
     public void Show(TimeShown shown)
@@ -140,7 +158,16 @@ public sealed partial class TimeFrameView : Grid
         Head.Head.Overview(words, 0, held);
         Head.Head.Answer(words, held);
         Word();
-        _face.Show(shown);
+        Body();
+    }
+
+    /// <summary>[S-23301] The body, without what the title bar holds: with no bar drawn (hidden, or too small a card) it shows the control itself.</summary>
+    private void Body()
+    {
+        if (_shown is { } shown)
+        {
+            _face.Show(_inBar && _band > 0 ? shown.UnderBar : shown);
+        }
     }
 
     /// <summary>The card menu's lines for what the buttons of <paramref name="shown"/> do now.</summary>
@@ -156,11 +183,45 @@ public sealed partial class TimeFrameView : Grid
     private (double Line, double Time) Room()
     {
         var line = _area.IsMeasured ? TimeFrameLayout.TitleRoom(_area.Width, _bare, _head.RollUp) : double.PositiveInfinity;
-        var time = _shown is { Figure.Length: > 0 } shown ? TimeFrameLayout.TimeRoom(Math.Max(Wide(shown.Runs), Wide(shown.Held)), _head.RollUp) : 0;
-        return (line, time);
-
-        double Wide(IReadOnlyList<MeterRun> runs) => runs.Sum(r => _ruler.Wide(r.Text, MeterSteps.Of(r.Step)));
+        var control = _inBar ? TimeFrameLayout.ControlRoom(_shown?.BarAction) : 0;
+        var time = _shown is { Figure.Length: > 0 } shown ? TimeFrameLayout.TimeRoom(Math.Max(Wide(shown.Runs), Wide(shown.Held)), _head.RollUp && control <= 0) : 0;
+        return (line, time + control);
     }
+
+    /// <summary>[S-23301] The kind's control at the bar's end, where the bar has the room for it.</summary>
+    private void Control()
+    {
+        if (_shown?.BarAction is not { } action)
+        {
+            _inBar = false;
+        }
+        else
+        {
+            // The room the time takes in its shorter wording: the control never costs it.
+            var own = _own?.Invoke() ?? _head.Title;
+            var title = (string.IsNullOrWhiteSpace(own) ? _shown.Titles ?? _shown.Names : [own]).Min(n => _ruler.Wide(n, FamilyType.BodyStrong));
+            var brief = _shown.Short.Count > 0 ? _shown.Short[0] : _shown.Figure;
+            var time = brief.Length > 0 ? TimeFrameLayout.TimeRoom(Math.Max(Wide(_shown.Cut(brief)), Wide(_shown.Cut(FigureTemplate.Of(brief)))), false) : 0;
+            var line = _area.IsMeasured ? TimeFrameLayout.TitleRoom(_area.Width, _bare, _head.RollUp) : double.PositiveInfinity;
+            _inBar = TimeFrameLayout.InBar(line, title, time, TimeFrameLayout.ControlRoom(action), _head.RollUp);
+            if (_control is null || _switches != action.On is not null)
+            {
+                _switches = action.On is not null;
+                _control = TimeButtons.InBar(action, () => _shown?.BarAction?.Run());
+            }
+
+            TimeButtons.TellInBar(_control, action);
+        }
+
+        // Taken out, never only hidden: a bar that ends in a button lets it stand past the inset, and the time would stand there instead.
+        var stands = _inBar ? _control : null;
+        if (!ReferenceEquals(Head.Head.Trail, stands))
+        {
+            Head.Head.Trail = stands;
+        }
+    }
+
+    private double Wide(IReadOnlyList<MeterRun> runs) => runs.Sum(r => _ruler.Wide(r.Text, MeterSteps.Of(r.Step)));
 
     /// <summary>[S-21510] The first name that is whole beside the time, else the shortest.</summary>
     private string Title()
@@ -178,6 +239,7 @@ public sealed partial class TimeFrameView : Grid
     /// <summary>[S-21515] The title again, and the aside where it has room.</summary>
     private void Word()
     {
+        Control();
         if (_renames)
         {
             Head.Retitle();

@@ -178,6 +178,38 @@ public sealed class TimeFrameTests
     }
 
     [Fact]
+    public void S23301_what_the_title_bar_holds_leaves_the_body_and_the_bar_gets_its_room()
+    {
+        var alarm = Alarm() with { Actions = [Act("Switch off") with { On = true, InBar = true }] };
+        var under = TimerWalk.Fit(alarm.UnderBar, 300, 130);
+        Assert.Equal("Line Bar Label", Slots(under));
+        Assert.True(under.Single(s => s.Slot == TimeSlot.Bar).Box.Height > TimerWalk.Fit(alarm, 300, 130).Single(s => s.Slot == TimeSlot.Bar).Box.Height);
+
+        // Without a title bar the body has it: it is never out of reach.
+        Assert.Contains(TimerWalk.Fit(alarm, 300, 130, hidden: true), s => s.Slot == TimeSlot.Button);
+        var faults = TimerWalk.Faults(alarm.UnderBar);
+        Assert.True(faults.Count == 0, string.Join("; ", faults.Take(12)));
+        Assert.Same(Timer().Bar!.GetType(), Timer().UnderBar.Bar!.GetType());
+        Assert.Equal(3, Timer().UnderBar.Actions.Count);
+    }
+
+    [Fact]
+    public void S23301_the_title_bar_holds_a_control_only_beside_the_whole_time()
+    {
+        var toggle = TimeFrameLayout.ControlRoom(Act("Switch off") with { On = true });
+        Assert.Equal((48, 32, 0), (toggle, TimeFrameLayout.ControlRoom(Act("Start")), TimeFrameLayout.ControlRoom(null)));
+
+        // A long name is cut down to 48, no further; a wider line never loses the control again.
+        Assert.True(TimeFrameLayout.InBar(48 + 60 + 48, 400, 60, toggle, chevron: false));
+        Assert.False(TimeFrameLayout.InBar(48 + 60 + 47, 400, 60, toggle, chevron: false));
+
+        // A bar with a chevron cuts no name, it drops the time: there the whole name has to fit.
+        Assert.False(TimeFrameLayout.InBar(400, 400, 60, toggle, chevron: true));
+        Assert.True(TimeFrameLayout.InBar(508, 400, 60, toggle, chevron: true));
+        Assert.False(TimeFrameLayout.InBar(1000, 40, 0, 0, chevron: false));
+    }
+
+    [Fact]
     public void S21518_a_ring_brings_its_ground_and_nothing_else_does()
     {
         Assert.Equal(ColourRole.CautionGround, Ringing().Plate);

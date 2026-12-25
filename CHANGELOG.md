@@ -64,6 +64,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - A selected widget no longer shows through its settings.
 - A widget's Alignment stands on the Layout tab of its settings.
 - Rename in a widget's right-click menu is an icon in the top row.
+- An alarm's switch and a focus session's Start and End are in the title bar, on the right.
 - A click on the clock no longer opens Windows' Clock app.
 - Widgets always stay where they are outside edit mode; only desktop icons can be moved, selected and deleted there. The Lock widgets setting is gone.
 - The empty part of a gauge or progress bar is plain; its sections get their colour only when the value reaches them.
