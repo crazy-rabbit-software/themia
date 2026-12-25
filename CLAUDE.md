@@ -592,7 +592,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   flag. An icon pressed and dragged moves (with the selection it is in, [S-11879]) on the first press ([S-13060]), snapped,
   the local grid round where it lands (`LocalGrid`: a faint rectangle fading out of the box, [S-11886]) with the moving
   icons' and nearby cards' corner marks ([S-11881]); edit mode never turns on by a drag; a move may land over any widget (no keep-apart rule, [S-11959]
-  retired). Edit mode is entered and left by one checked menu line, **Edit mode** ([S-65]). Desktop icons are widgets for placement (`DesktopGrid`: whole cells, arrivals in reading order);
+  retired). Edit mode is entered and left by one menu line, **Edit mode**, its pencil on and off, never a check ([S-65], [S-23970]). Desktop icons are widgets for placement (`DesktopGrid`: whole cells, arrivals in reading order);
   an icon's move becomes the shell's drag only off the desktop or over a drop target (`DesktopDragOut`); on the desktop the
   icons themselves move and nothing is under the pointer ([S-16460]); the shell's drag it becomes carries the held icon alone
   however many move, never a stack or a count ([S-13046]..[S-13048], `DragGhost.OfMove`). Several icons land in a fence

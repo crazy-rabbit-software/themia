@@ -876,10 +876,9 @@ busy desktop ([S-6601]), Debug, private bytes.
   edit mode on a global hotkey, and everything that menu offered on the edit toolbar.
 - **[S-65]** **Ctrl+Alt+W** toggles edit mode, registered `MOD_NOREPEAT` so a held key does not
   toggle it dozens of times a second. Edit mode is reached by this hotkey and by launching Themia
-  again ([S-66]); the line **Edit mode** leads there too and back out: one toggle line with one wording on every
+  again ([S-66]); the line **Edit mode** leads there too and back out: one line with one wording on every
   right-click menu (a card's in and outside edit mode, [S-1743], [S-1758]; empty surface's in edit mode, [S-1744]; a
-  desktop icon's of either source, [S-5582]; empty desktop's, [S-5551]), its pencil and a check mark while edit mode
-  is on, as Windows' own View toggles (`ItemMenuEntry.Checked`), running the one toggle (`ShellCommand.ToggleEditMode`,
+  desktop icon's of either source, [S-5582]; empty desktop's, [S-5551]), under its pencil on and off ([S-23970]), running the one toggle (`ShellCommand.ToggleEditMode`,
   `SetEditMode`; `shell.menu.editMode`, English only so far). *(Until 2026-11-14 the line read Edit layout / Done
   editing on a card and Edit widgets on empty desktop, and a desktop icon's menu had none; user report: "the right
   click context menu does not allow to lock / unlock". 2026-11-14 to -16 it was Unlock widgets / Lock widgets with a
@@ -15285,7 +15284,7 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   above go to the one selection. Escape ends the hold and hands the keyboard back; a click on
   another app or a card ends it. The selection stays (drawn inactive) when the keys go elsewhere.
 - **[S-5551]** **Themia's lines in the background menu**: empty desktop's Windows 11 menu ([S-5548])
-  holds **Edit mode** (unchecked, turning edit mode on, [S-65]: the line every right-click menu has, as Ctrl+Alt+W) and
+  holds **Edit mode** (turning edit mode on, [S-65]: the line every right-click menu has, as Ctrl+Alt+W) and
   **Add widget** (edit mode on, then the add page under that display's bar, [S-11707], as the surface
   menu's Add widget, [S-1744]), so edit mode is reachable with no widget on screen and no shortcut known.
   One group where Windows puts an app's lines: after Display settings, Personalise and Open in Terminal,
@@ -15349,7 +15348,7 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   say, Delete in the bar. **A selection of both sources**: Open
   and, where every one has a path to say, Copy path; Rename and Delete greyed. **Every menu** then holds, after a separator,
   **Create fence from selection** ([S-13008], [S-21750]) and, while every icon is a desktop item's, Hide from this view ([S-5527]), then
-  **Edit mode** ([S-65], unchecked), and last, after another, **Show more options** where the shell
+  **Edit mode** ([S-65]), and last, after another, **Show more options** where the shell
   has a classic menu for the selection: for desktop items theirs, for one own icon whose path is there that
   path's (the shell's own lines for the target, its Rename and Delete the target's), for any other own icon
   and a selection of both sources none (`DeskMenu.Classic`). Never two separators in a row and none at an end.
@@ -16438,7 +16437,7 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   follows the pointer to be placed, [S-1587]) and **Select
   all** ([S-1582], off with no widget); then the ways into the bar's menus in the bar's order,
   **Display** and **View**, with the bar's Settings (each opened under its button on that display, [S-3540],
-  [S-3534]); and Edit mode, checked ([S-65]). Snap is not here: it is the bar's alone ([S-3516]). Outside edit
+  [S-3534]); and Edit mode, which leaves it ([S-65]). Snap is not here: it is the bar's alone ([S-3516]). Outside edit
   mode empty surface is click-through; while placing, the right-click cancels the placement and opens
   nothing.
 - **[S-1745]** In edit mode a press on a card that travels half a grid cell or more (`CardGestures.MovesInEdit`, [S-23754])
@@ -16478,12 +16477,15 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   round right to left. The view drop-down's New view / Duplicate use the same pictures.
 - **[S-12952]** **One leading column** (owner, 2026-11-17: "there is one column too much on the left side in the
   context menu"): every Themia menu has one leading slot, as Windows 11's desktop menu. A line shows its icon there; a
-  toggle (Edit mode) shows the check in that same slot while on and nothing while off (its own glyph is
+  toggle shows the check in that same slot while on and nothing while off (its own glyph is
   not drawn, as Explorer's View › Auto arrange icons); the chosen line of a set (View › sizes, Sort by) shows the dot
   (`MenuMarks.Slot`). `ItemMenu` builds plain items only: never a `ToggleMenuFlyoutItem`, `RadioMenuFlyoutItem` or
   `AppBarToggleButton`, each of which makes WinUI reserve a check column beside the icons. The view bar's select menu
   too (2026-11-17): the shown view's line shows the dot in the slot where every other view shows its mark (`ViewBar.ViewMenu`);
   no file is excepted. Tests `ContextMenuTests.S12952_`; `--render menu` and `--render viewbar` draw them.
+- **[S-23970]** **Edit mode keeps its icon** (owner, 2026-12-25: "edit mode in context menu should also get an icon"): the line **Edit mode**
+  ([S-65]) is an ordinary command, its pencil in the slot in every right-click menu, edit mode on or off, and carries no check: that edit
+  mode is on is plain from the screen. Test `ContextMenuTests.S23970_`; `--check menus` wants the pencil on each.
 - **[S-1755]** The pictures are Windows', never shipped with Themia: the standard-contrast `theme-light` /
   `theme-dark` SVGs under `%WINDIR%\SystemApps\MicrosoftWindows.Client.FileExp_cw5n1h2txyewy\FileExplorerExtensions\Assets\images`,
   one file per picture (`MenuArtRules.FileName`), each read once per theme and kept. A Windows without
