@@ -1082,8 +1082,7 @@ FormChoice choice = FormFit.Fit(forms, cardWidth, cardHeight);         // choice
 
 How to put a face on it:
 
-1. **List its forms in a pure class beside its layout** (`RowForms` is the model; the tile and the button, whose parts
-   have sizes of their own, use `GrowingFit` instead, [S-20707]: `TileForms`): an enum, and a function from the
+1. **List its forms in a pure class beside its layout** (`RowForms` is the model): an enum, and a function from the
    measured parts to a `FormNeed` or null (this item has nothing for that form). Three to five are enough: everything;
    without the second line; icon and value; the value; and a stacked variant where the box can be far from the natural
    shape. Drop in this order: what decorates (a bar beside a number, a second line), names, icons; the value goes last.
@@ -1597,10 +1596,9 @@ running line or an event's row, look here: where a part does not fit, the shared
   its source's `Say`; one with a feed needs only `MeterCard`. Two directions are never added up (`MeterDirection`): two halves
   on the same step with the same rows. Natural 300 x 130, no styles. For `cpu`, `gpu`, `memory`, `disk`, `diskRead`,
   `diskWrite`, `network`, `networkDownload`, `networkUpload`, `ping`, `battery`, `drive`.
-- **The answer frame** (`AnswerView`, ANSWER [S-21180]..[S-21189]): a question about time answered in one sentence ("Rain from 2
-  PM"), with a figure at its right, facts in columns and one graph that ends in an axis with "Now". The title bar stands from
-  160 x 130. A kind fills an `AnswerSheet`, a pure function of its data, with each form's wordings, longest first. For the
-  weather, the rain, the air, the sun and the moon.
+- **The answer frame** (`AnswerView`, ANSWER [S-21180]..[S-21189]): the forecast's card where no day beside today has room: a picture, a name, a
+  reading, one sentence and its line (`AnswerSheet`, a pure function of the data, each in wordings, longest first). The title bar stands
+  from 160 x 130. Its axis (`AnswerAxis`) and its words are the forecast curve's too.
 - **The timers' frame** (`TimeFrameView`, TIME [S-21510]..[S-21518]): the system widgets' card for what runs or is due. The title bar says the name
   and the time, one line with the buttons at its right says what that means, and one thick bar fills the rest: a share, sections or columns
   (`TimeBar`). What must be answered now fills the body as two large buttons. A kind fills `TimeShown`. For `alarm`, `countdown`,

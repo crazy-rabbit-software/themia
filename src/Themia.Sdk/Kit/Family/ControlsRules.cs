@@ -38,8 +38,8 @@ public static class ControlsRules
     /// <summary>A slider's least width: less than this and it gives way.</summary>
     public const double MinSlider = 80;
 
-    /// <summary>A switch's width: Windows' toggle switch track (the Tile's switch look draws the same).</summary>
-    public const double SwitchWidth = TileRules.SwitchWidth;
+    /// <summary>A switch's width: Windows' toggle switch's track.</summary>
+    public const double SwitchWidth = 40;
 
     /// <summary>[S-14283] A switch's track's height: its ink, centred in the template's own height (Windows' template's <c>OuterBorder</c>; drawn, the template's own is read).</summary>
     public const double SwitchTrack = 20;

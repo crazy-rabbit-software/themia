@@ -19,9 +19,6 @@ namespace Themia.Sdk.WinUI.Items;
 /// <param name="EndWidth">[S-21593] The widest end among the list's items: what a bar or a slider on an item's one line stands before, so they line up; 0 its own.</param>
 public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Shape, bool Stock = false, IReadOnlyList<ItemColumn>? Columns = null, double Inner = 0, double EndWidth = 0)
 {
-    /// <summary>[S-18649] The kind's widest value (<see cref="Themia.Sdk.Bases.ITileValue"/>): a tile's value draws at the one step it fits; null for none.</summary>
-    public Themia.Sdk.Kit.ReadoutText? Widest { get; init; }
-
     /// <summary>
     /// [S-19407] The value block's room held to this widest value in a row and a thin row (WR-15): the arrow and the figure stand
     /// still as the reading runs, the figure on the block's end; null for the value's own width.
@@ -74,13 +71,11 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
 /// subtitle after it on that line in Body secondary (dropped where the title leaves it no room), the end in Body, no bar ([S-18642], WR-42), a button its own smaller one ([S-18648], WR-45).
 /// <b>Dense list</b> (the Dense density, [S-17470]): the List item tighter, 40 tall: a 24 lead, the title (Body) over its subtitle
 /// (Caption), the end in Caption, all centred down the row.
-/// <b>Row list</b> (a kind's own columns alone, no base's) and a kind's own grid cell (the forecast's day): a column of its parts, centred as one block: the title, the 32 lead, the end's slot, a bar under the
-/// row (standing up in a row list), the subtitle, the note, each at one place in every cell ([S-17742]). <b>Grid</b>: the tile ([S-18646], <c>ItemView.Tile.cs</c>): the lead top left, the end top right, the title over
-/// the subtitle under them, the bar along the foot.
+/// <b>Grid</b> and <b>Row list</b>: the desktop's icon cell ([S-19900], [S-19940]).
 /// <b>Table</b>: each part in its column. [S-17730] [S-17740] A reading is the value block in every arrangement (its number and
 /// its unit at one size on one line, at the arrangement's density); a bar at the value (the devices', the readings') lies under
-/// that line, as wide as the block is tall (<see cref="ItemLayout.BlockSide"/>), the line centred over it; in a row the block
-/// ends one inset from the item's edge (<see cref="ItemLayout.EndPlace"/>) and an item without a bar ends its line on that edge
+/// that line; the block
+/// ends one inset from the item's edge and an item without a bar ends its line on that edge
 /// (WR-21); a table's bar is its column. A part the user left out ([S-16670]) takes no room and is not drawn: the others close
 /// up. The item is its box edge to edge (WR-3): the list lights it under the pointer.
 /// </summary>
@@ -90,7 +85,6 @@ public sealed partial class ItemView : Grid, IRuledRow
     private readonly ItemLeadSlot _lead;
     private readonly TextBlock _title;
     private readonly TextBlock _subtitle;
-    private readonly TextBlock _note;
     private readonly TextBlock _figure;
 
     /// <summary>[S-19405] A reading's trend arrow before its figure, on the value's line; collapsed for an end without one.</summary>
@@ -102,7 +96,6 @@ public sealed partial class ItemView : Grid, IRuledRow
     private readonly ChartBar _bar;
     private readonly Panel? _texts;
     private readonly ItemBarAt _barAt;
-    private readonly bool _vertical;
 
     /// <summary>[S-18650] The row item's face whose first grid row is its line of parts (the List's, a bar under it).</summary>
     private bool _lineRow;
@@ -117,48 +110,38 @@ public sealed partial class ItemView : Grid, IRuledRow
     private readonly ItemIconCell? _icon;
 
     /// <summary>
-    /// An item in <paramref name="style"/>, its bar under the row or (<paramref name="barAt"/> Value) under its value. [S-18646] A
-    /// Grid's item is the tile, or, where its kind states its own cell (<paramref name="ownCell"/>: the forecast's day), the
-    /// stack of its parts in that cell. [S-16942] A Row list's item is always that stack, in its kind's own column. [S-19900] A
+    /// An item in <paramref name="style"/>, its bar under the row or (<paramref name="barAt"/> Value) under its value. [S-19900] A
     /// Grid's item, and [S-19940] a Row list's, in the desktop's icon cell (<paramref name="icon"/>), a table's row and a row of a list
     /// (<paramref name="listed"/>) are the one list item ([S-21594], <c>ItemView.Listed.cs</c>); a row that is not is a single item's face.
     /// </summary>
-    public ItemView(IWidgetHost host, ItemStyle style, ItemBarAt barAt = ItemBarAt.Under, bool ownCell = false, ItemIconCell? icon = null, bool listed = false)
+    public ItemView(IWidgetHost host, ItemStyle style, ItemBarAt barAt = ItemBarAt.Under, ItemIconCell? icon = null, bool listed = false)
     {
         ArgumentNullException.ThrowIfNull(host);
         _style = style;
-        _icon = style is ItemStyle.Grid or ItemStyle.RowList ? icon : null;
-        _tile = style == ItemStyle.Grid && !ownCell && _icon is null;
+        _icon = style is ItemStyle.Grid or ItemStyle.RowList ? icon ?? ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below).Icon : null;
 
-        // [S-17740] A bar at the value lies under the value's line in every arrangement but a table, whose bar is its column, and
-        // the tile, whose bar runs along its foot; a bar under the row stands up in a row list's column and is a track under a
-        // card's parts.
+        // [S-17740] A bar at the value lies under the value's line in every arrangement but a table, whose bar is its column.
         _barAt = barAt;
-        _atValue = barAt == ItemBarAt.Value && style != ItemStyle.Table && !_tile;
+        _atValue = barAt == ItemBarAt.Value && style != ItemStyle.Table;
         listed = _icon is not null || ItemShares.Is(style) || style is ItemStyle.Table or ItemStyle.DenseList || (listed && ItemDensities.IsRow(style));
         Background = Family.Brush(ColourRole.Clear);
 
         // [S-12831] An item of its widget: the layout dump and the item check see its box.
         ItemMark.Mark(this);
 
-        var vertical = _icon is null && (style == ItemStyle.RowList || (style == ItemStyle.Grid && !_tile));
-        _vertical = vertical;
         var compact = style == ItemStyle.ColumnList;
 
         // [S-17330] A single item's row takes its lead from ItemLayout, a list's item its side as it is laid (ItemLeads).
         var (side, glyph) = style switch
         {
             _ when ItemDensities.IsRow(style) => (ItemLayout.LeadSide(ItemDensities.Of(style)), ItemLayout.LeadGlyph(ItemDensities.Of(style))),
-            _ when _tile => (Themia.Sdk.Bases.TileLayout.LeadSide, Themia.Sdk.Bases.TileLayout.LeadGlyph),
-            _ when vertical => (FamilyShape.IconLarge, FamilyShape.IconLarge),
             _ => (FamilyShape.Icon, FamilyShape.Icon),
         };
         _lead = new ItemLeadSlot(host, side, glyph, listed);
 
         _title = Line(FamilyType.Body, ColourRole.TextPrimary);
         // [S-17331] A compact row's subtitle stands on the title's line, so in its type.
-        _subtitle = Line(vertical || compact ? FamilyType.Body : FamilyType.Caption, ColourRole.TextSecondary);
-        _note = Line(FamilyType.Caption, ColourRole.TextSecondary);
+        _subtitle = Line(compact ? FamilyType.Body : FamilyType.Caption, ColourRole.TextSecondary);
         _end = Line(FamilyType.Body, ColourRole.TextSecondary);
         _second = Line(FamilyType.Body, ColourRole.TextSecondary);
         // [S-17742] An end text cut with its ellipsis where its card is narrower than it (a row's end column takes its whole width).
@@ -177,8 +160,7 @@ public sealed partial class ItemView : Grid, IRuledRow
         {
             Family.Step(words, button.Type);
         }
-        // [S-16942] A row list's bar under the row stands up in its column, filling from the foot.
-        _bar = new ChartBar(vertical: ItemShares.Upright(style) || _vertical && style == ItemStyle.RowList && !_atValue);
+        _bar = new ChartBar(vertical: ItemShares.Upright(style));
 
         // [S-17730] [S-17740] A reading's number and its unit on one line, the unit at the number's size (owner, 2026-12-09: "the
         // unit should be shown in the same font size as the value itself"), at the arrangement's density; right-aligned at the
@@ -202,7 +184,7 @@ public sealed partial class ItemView : Grid, IRuledRow
         _line = new Grid { Children = { _arrow, _figure, _ends, _action } };
         foreach (var part in new FrameworkElement[] { _arrow, _figure, _ends, _action })
         {
-            part.VerticalAlignment = vertical ? VerticalAlignment.Top : VerticalAlignment.Center;
+            part.VerticalAlignment = VerticalAlignment.Center;
         }
 
         // [S-19405] The arrow stands before the figure on its line, its gap after it; the end's other parts in the second column.
@@ -220,30 +202,18 @@ public sealed partial class ItemView : Grid, IRuledRow
         if (_atValue)
         {
             // The bar under the value, its gap over it. [S-18680] In a row it is the block's width (60) and ends on the item's
-            // right inset whatever the value's width (WR-55); in a card or a column it is as wide as the block is tall, centred.
-            var row = !_tile && !vertical;
-            _bar.Width = row ? ItemLayout.BlockWide(density) : ItemLayout.BlockSide(density);
+            // right inset whatever the value's width (WR-55).
+            _bar.Width = ItemLayout.BlockWide(density);
             _bar.Height = FamilyShape.Track;
-            _bar.HorizontalAlignment = row ? HorizontalAlignment.Right : HorizontalAlignment.Center;
+            _bar.HorizontalAlignment = HorizontalAlignment.Right;
             _bar.Margin = new Thickness(0, ItemLayout.BarGap(density), 0, 0);
             _block.Children.Add(_bar);
         }
 
-        if (_tile)
-        {
-            BuildTile();
-        }
-        else if (vertical)
-        {
-            BuildStack();
-        }
-        else
-        {
-            _texts = compact
-                ? new ItemLinePanel { VerticalAlignment = VerticalAlignment.Center, Children = { _title, _subtitle } }
-                : new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _title, _subtitle } };
-            BuildRow(compact);
-        }
+        _texts = compact
+            ? new ItemLinePanel { VerticalAlignment = VerticalAlignment.Center, Children = { _title, _subtitle } }
+            : new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _title, _subtitle } };
+        BuildRow(compact);
     }
 
     /// <summary>The padding its face was built with, before the status mark's room; read once, on the first <see cref="Pad"/>.</summary>
@@ -267,12 +237,9 @@ public sealed partial class ItemView : Grid, IRuledRow
     /// <paramref name="width"/> from its texts, between them and the end, and returns the part the mark stands before (centred
     /// on it); a row with none ends its parts that much sooner and returns null (the mark keeps the card's top end corner).
     /// [S-18676] A face that is no row shortens only the line the mark stands on, never the whole item (<see cref="ItemRoom"/>):
-    /// a table row's widest flexible column gives it before the end (the mark before the end); a column's or a cell's centred
-    /// title moves back while it stays whole (the mark in the corner), else the mark stands before the title; a tile's end
-    /// moves back in its head band where the band holds it whole, else its lead gives way ([S-19847]). <paramref name="reach"/>: how
-    /// much of the item the card shows from its left (a last column cut by the card's edge). 0: as laid.
+    /// a table row's widest flexible column gives it before the end (the mark before the end). 0: as laid.
     /// </summary>
-    public FrameworkElement? Room(double width, double reach = double.PositiveInfinity)
+    public FrameworkElement? Room(double width)
     {
         var room = double.IsFinite(width) ? Math.Max(0, width) : 0;
         _right = 0;
@@ -284,18 +251,6 @@ public sealed partial class ItemView : Grid, IRuledRow
         if (_fit is { } fit)
         {
             return RowRoom(room, fit);
-        }
-
-        if (_tile)
-        {
-            Pad();
-            return TileRoom(room);
-        }
-
-        if (_vertical)
-        {
-            Pad();
-            return StackRoom(room, reach);
         }
 
         var row = ItemDensities.IsRow(_style) && ColumnDefinitions.Count > 2;
@@ -350,76 +305,6 @@ public sealed partial class ItemView : Grid, IRuledRow
 
     private void Rule() => RowRule.Draw(this, ref _divider, _divided, _divided ? TextStart : 0);
 
-    /// <summary>
-    /// [S-18676] A column's or a grid cell's title, centred at its top: moved back from the mark as far as it must while whole
-    /// (its box that much narrower at its end, its words centred in it); where it cannot, the mark stands before its words.
-    /// </summary>
-    private FrameworkElement? StackRoom(double room, double reach)
-    {
-        if (room <= 0 || _title.Visibility != Visibility.Visible)
-        {
-            _title.Margin = default;
-            _title.HorizontalAlignment = HorizontalAlignment.Stretch;
-            return null;
-        }
-
-        var width = RenderSize.Width;
-        var box = Math.Max(0, width - Padding.Left - Padding.Right);
-        var shift = ItemRoom.Title(width, reach, box, Math.Min(box, WordsWidth(_title)), room);
-
-        // The words' own box, centred where the stretched line centred them: the mark stands before the words, not the cell.
-        _title.HorizontalAlignment = HorizontalAlignment.Center;
-        var back = shift ?? 0;
-        _title.Margin = new Thickness(0, 0, back + back, 0);
-        return shift is null ? _title : null;
-    }
-
-    /// <summary>
-    /// The width <paramref name="line"/>'s words take whole, measured on a copy out of the tree: measuring the line itself in an
-    /// arrange pass would give it a constraint its panel does not, and the layout would never settle.
-    /// </summary>
-    private static double WordsWidth(TextBlock line)
-    {
-        var copy = new TextBlock
-        {
-            Text = line.Text,
-            FontSize = line.FontSize,
-            FontFamily = line.FontFamily,
-            FontWeight = line.FontWeight,
-            CharacterSpacing = line.CharacterSpacing,
-            TextWrapping = TextWrapping.NoWrap,
-        };
-        copy.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-        return copy.DesiredSize.Width;
-    }
-
-    /// <summary>
-    /// [S-18676] A tile's head band: its end moved back by the mark's room where the band holds it whole there (the mark in the
-    /// tile's corner); [S-19847] else its lead gives way and the mark keeps the corner (<see cref="TileLayout.MarkPlace"/>); a
-    /// tile without a lead keeps its end where it was and the mark before it.
-    /// </summary>
-    private FrameworkElement? TileRoom(double room)
-    {
-        if (Children.OfType<TilePanel>().FirstOrDefault() is not { } panel)
-        {
-            return null;
-        }
-
-        // [S-20702] A lone tile in another shape than its own has no head band: its form says where the mark stands, or that it has no room.
-        panel.MarkRoom = room;
-        if (!panel.OwnShape)
-        {
-            panel.LeadGives = false;
-            panel.Mark = 0;
-            return room > 0 ? panel.Marked : null;
-        }
-
-        var place = panel.Place(room);
-        panel.LeadGives = panel.Leads && !place.Lead;
-        panel.Mark = place.Corner ? room : 0;
-        return room > 0 && !place.Corner ? ShownEnd() : null;
-    }
-
     /// <summary>The part shown on the value block's line in the row's end column (the reading, the end's texts, the button), or null.</summary>
     private FrameworkElement? ShownEnd()
         => _block.Visibility != Visibility.Visible ? null
@@ -461,7 +346,7 @@ public sealed partial class ItemView : Grid, IRuledRow
 
     /// <summary>
     /// [S-16631] [S-16943] The row faces: the lead, the texts, the end; the bar under them. [S-17730] Or the bar under the
-    /// item's value, in its end's block (<see cref="ItemLayout.EndPlace"/>), every part centred down the item; every item's
+    /// item's value, in its end's block, every part centred down the item; every item's
     /// end stands one inset from its right edge with a bar or without (WR-21).
     /// </summary>
     private void BuildRow(bool compact)
@@ -512,66 +397,6 @@ public sealed partial class ItemView : Grid, IRuledRow
     }
 
     /// <summary>
-    /// [S-16942] [S-16944] [S-17742] The column faces: the parts stacked 4 apart from the cell's top, each centred across it:
-    /// the title, the lead, the end's slot (the value block, [S-17740]), a bar under the row (standing up in the room left in a
-    /// row list, the subtitle and the note at its foot; a track in a card), the subtitle and the note. A part the kind draws keeps its slot in every cell, empty where an item has none of it, so the
-    /// parts of every cell stand at one place; a part the kind does not draw takes no room (<see cref="Show"/>).
-    /// </summary>
-    private void BuildStack()
-    {
-        var standing = _style == ItemStyle.RowList;
-        Padding = standing
-            ? new Thickness(FamilySpace.S1, FamilySpace.ContentTop, FamilySpace.S1, FamilySpace.Inset)
-            : new Thickness(FamilySpace.S2, FamilySpace.S2, FamilySpace.S2, FamilySpace.S2);
-        _title.TextAlignment = TextAlignment.Center;
-        _subtitle.TextAlignment = TextAlignment.Center;
-        _note.TextAlignment = TextAlignment.Center;
-        _figure.TextAlignment = TextAlignment.Center;
-        _figure.TextTrimming = TextTrimming.CharacterEllipsis;
-        _title.MinHeight = FamilyType.Body.LineHeight;
-        _subtitle.MinHeight = FamilyType.Body.LineHeight;
-        _note.MinHeight = FamilyType.Caption.LineHeight;
-        foreach (var part in new FrameworkElement[] { _figure, _ends, _action, _lead })
-        {
-            part.HorizontalAlignment = HorizontalAlignment.Center;
-        }
-
-        _block.VerticalAlignment = VerticalAlignment.Top;
-
-        // The stacks (a stack's spacing skips a part not drawn) from the cell's top (WR-1; the room a kind's parts leave in the
-        // one cell is at its foot, WR-5): every cell's parts at one place.
-        var top = new StackPanel { Spacing = FamilySpace.S1, VerticalAlignment = VerticalAlignment.Top, Children = { _title, _lead, _block } };
-        var under = new StackPanel { Spacing = FamilySpace.S1, VerticalAlignment = VerticalAlignment.Top, Children = { _subtitle, _note } };
-        if (standing && !_atValue)
-        {
-            // A row list's bar under the row stands up in the room its parts leave in the column, the subtitle and the note
-            // under it at the column's foot.
-            RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-            RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            _bar.HorizontalAlignment = HorizontalAlignment.Center;
-            _bar.Margin = new Thickness(0, FamilySpace.S1, 0, FamilySpace.S1);
-            Place(top, 0, 0);
-            Place(_bar, 1, 0);
-            Place(under, 2, 0);
-            return;
-        }
-
-        var stack = new StackPanel { Spacing = FamilySpace.S1, VerticalAlignment = VerticalAlignment.Top, Children = { top } };
-        if (!_atValue)
-        {
-            // A card's bar under the row: the track across it under the end.
-            _bar.HorizontalAlignment = HorizontalAlignment.Stretch;
-            _bar.Height = FamilyShape.Track;
-            _bar.Margin = new Thickness(FamilySpace.S2, 0, FamilySpace.S2, 0);
-            stack.Children.Add(_bar);
-        }
-
-        stack.Children.Add(under);
-        Children.Add(stack);
-    }
-
-    /// <summary>
     /// [S-16631] Show <paramref name="item"/> without the parts <paramref name="draw"/> leaves out; what is the same as before
     /// is not touched (a drive's picture is asked once).
     /// </summary>
@@ -593,27 +418,19 @@ public sealed partial class ItemView : Grid, IRuledRow
         }
         else
         {
-            // [S-17742] A card's or a column's lead keeps its slot where its list draws leads.
-            var keeps = (_vertical || _tile) && draw.Shape.Lead;
-            _lead.Visibility = Shown(keeps);
-            if (keeps)
-            {
-                _lead.Show(new ItemLead(string.Empty), draw.Stock);
-            }
+            _lead.Visibility = Visibility.Collapsed;
         }
 
         _title.Text = item.Title;
         Family.Step(_title, item.Strong ? FamilyType.BodyStrong : FamilyType.Body);
         _title.Foreground = Family.Brush(item.Muted ? ColourRole.TextSecondary : ColourRole.TextPrimary);
-        _title.Visibility = Shown(_vertical || _tile || draw.Draws(item, ItemPart.Title));
+        _title.Visibility = Shown(draw.Draws(item, ItemPart.Title));
 
-        // The row faces and the tile carry the note on the subtitle's line; a kind's own columns draw it on its own. [S-17742] A card's or a column's subtitle and note keep their lines where its list draws them, empty
-        // on an item without.
-        var rowFace = ItemDensities.IsRow(_style) || _tile;
+        // The note stands on the subtitle's line.
         var note = draw.Draws(item, ItemPart.Note) ? item.Note : string.Empty;
         var subtitle = draw.Draws(item, ItemPart.Subtitle) ? item.Subtitle : string.Empty;
-        _subtitle.Text = rowFace && note.Length > 0 ? (subtitle.Length > 0 ? $"{subtitle} · {note}" : note) : subtitle;
-        _subtitle.Visibility = Shown(_subtitle.Text.Length > 0 || ((_vertical || _tile) && draw.Shape.Subtitle));
+        _subtitle.Text = note.Length > 0 ? (subtitle.Length > 0 ? $"{subtitle} · {note}" : note) : subtitle;
+        _subtitle.Visibility = Shown(_subtitle.Text.Length > 0);
         _subtitle.Foreground = Family.Brush(item.SubtitleRole);
         if (_texts is ItemLinePanel)
         {
@@ -621,31 +438,16 @@ public sealed partial class ItemView : Grid, IRuledRow
             Family.Step(_subtitle, item.SmallSubtitle ? FamilyType.Caption : FamilyType.Body);
         }
 
-        _note.Text = note;
-        _note.Visibility = Shown(!rowFace && (note.Length > 0 || (_vertical && draw.Shape.Note)));
         if (_lineRow && _fit is null)
         {
             // [S-18650] The line's room held where the draw asks: its parts are centred in it (each part's own alignment).
             RowDefinitions[0].MinHeight = draw.HoldsLine ? ItemLayout.ListLine(draw.Shape) : 0;
         }
 
-        if (_tile)
-        {
-            TileTitle(draw.Shape.Controls > 0);
-        }
-
-        // [S-18681] A tile whose kind states its widest value without a unit draws the number alone (WR-56: the stock's price).
-        var bare = _tile && draw.Widest is { } widest && string.IsNullOrWhiteSpace(widest.Unit);
-        ShowEnd(item.End is { } end && !draw.Hidden.Contains(ItemPart.End) ? end : null, unit: !bare);
+        ShowEnd(item.End is { } end && !draw.Hidden.Contains(ItemPart.End) ? end : null);
         // [S-19407] The held line: the reading's figure, or a text end that holds its room (ItemEnd.Holds).
         var holding = _figure.Visibility == Visibility.Visible ? _figure : _ends.Visibility == Visibility.Visible && item.End is { Holds: true } ? _end : null;
-        HoldValue(!_tile && !_vertical && holding is not null ? draw.Held : null, holding ?? _figure);
-        if (_tile)
-        {
-            // [S-18649] One value size per kind (WR-51): its widest value's step, never the value's own.
-            Family.Step(_figure, Themia.Sdk.Bases.TileLayout.ValueStep(draw.Widest, draw.Shape.Lead || _lead.Visibility == Visibility.Visible, draw.Shape.Controls > 0));
-        }
-
+        HoldValue(holding is not null ? draw.Held : null, holding ?? _figure);
         // [S-18642] The thin row item draws no bar (WR-42): its value stands alone at its end. [S-19743] A slider shown is the share.
         if (item.Bar is { } bar && !draw.Hidden.Contains(ItemPart.Bar) && Themia.Sdk.Bases.ItemSliders.DrawsBar(_style, item.Slider is not null))
         {
@@ -659,32 +461,13 @@ public sealed partial class ItemView : Grid, IRuledRow
         }
         else
         {
-            // [S-17742] A bar under a card's or a column's parts keeps its slot, undrawn, where its list draws bars there; a bar at
-            // the value takes no room (WR-10: the line stands at its place over it either way).
-            var keeps = (_vertical && draw.Shape.Under) || (_tile && draw.Shape.Bar);
-            _bar.Visibility = Shown(keeps);
-            _bar.Opacity = 0;
+            // A bar at the value takes no room (WR-10: the line stands at its place over it either way).
+            _bar.Visibility = Visibility.Collapsed;
         }
 
-        if (_style == ItemStyle.RowList && !_atValue && RowDefinitions.Count == 3)
-        {
-            // [S-17742] A column whose list draws no bar under the row has no standing room to keep for one: its subtitle and
-            // note follow its end, and the room the cell leaves is at its foot (WR-5), never between its parts.
-            RowDefinitions[1].Height = _bar.Visibility == Visibility.Visible ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
-        }
-
-        // [S-17742] A card's or a column's end slot: as tall as the tallest end its list draws, its end at the slot's top.
         var drawsEnd = _line.Children.Any(c => c.Visibility == Visibility.Visible);
         var valueBar = _atValue && _bar.Visibility == Visibility.Visible;
-        if (_vertical)
-        {
-            _block.Height = draw.Shape.End ? ItemLayout.EndSlot(draw.Shape) : double.NaN;
-            _block.Visibility = Shown(draw.Shape.End || drawsEnd || valueBar);
-        }
-        else
-        {
-            _block.Visibility = Shown(drawsEnd || valueBar);
-        }
+        _block.Visibility = Shown(drawsEnd || valueBar);
 
         LayValue();
 
@@ -710,7 +493,7 @@ public sealed partial class ItemView : Grid, IRuledRow
     }
 
     /// <summary>[S-16948] [S-17740] The end slot: a reading (the value block's line in every arrangement), a text, or the action's button.</summary>
-    private void ShowEnd(ItemEnd? end, bool unit = true)
+    private void ShowEnd(ItemEnd? end)
     {
         ToolTipService.SetToolTip(_figure, null);
         ShowArrow(end is { Kind: ItemEndKind.Reading } ? end.Arrow : null);
@@ -742,13 +525,7 @@ public sealed partial class ItemView : Grid, IRuledRow
                 // alone where it has no unit (a Turkish "%55" is all figure). [S-17740] The same line in every arrangement.
                 _figure.Visibility = Visibility.Visible;
                 _figure.Foreground = Family.Brush(end.Role);
-                Runs(_figure, end.Value, end.Unit, unit);
-                if (!unit && Themia.Sdk.Kit.ReadoutRules.Behind(end.Unit) is { Length: > 0 } of)
-                {
-                    // [S-18681] The unit the tile leaves out is in the value's tooltip.
-                    ToolTipService.SetToolTip(_figure, end.Value + of);
-                }
-
+                Runs(_figure, end.Value, end.Unit);
                 return;
 
             default:
@@ -765,7 +542,7 @@ public sealed partial class ItemView : Grid, IRuledRow
     /// [S-17730] A reading's runs on <paramref name="line"/>: its figure, then its unit as <see cref="Themia.Sdk.Kit.ReadoutRules.Behind"/> says (where <paramref name="unit"/>)
     /// regular and secondary; [S-19406] a reading of several figures ("3.4 GB / 7.8 GB") each figure so and each unit so (WR-11).
     /// </summary>
-    private static void Runs(TextBlock line, string value, string unit, bool withUnit)
+    private static void Runs(TextBlock line, string value, string unit, bool withUnit = true)
     {
         line.Inlines.Clear();
         var parts = withUnit && unit.Trim().Length == 0 ? Themia.Sdk.Kit.ReadoutRules.Parts(value) : [(value, true)];
@@ -852,11 +629,6 @@ public sealed partial class ItemView : Grid, IRuledRow
     /// </summary>
     private void LayValue()
     {
-        if (_vertical || _tile)
-        {
-            return;
-        }
-
         // [S-18680] In a row the value ends on the item's right inset with a bar or without (WR-55, owner 2026-12-10:
         // "Right edge"): values line up down a view; one wider than its bar grows to the left, the bar where it is.
         _figure.HorizontalAlignment = HorizontalAlignment.Right;

@@ -82,10 +82,6 @@ public sealed partial class ItemView
             // Its card may be the size it was: what was measured on the other ground is measured again.
             _bare = value;
             InvalidateMeasure();
-            foreach (var panel in Children.OfType<TilePanel>())
-            {
-                panel.InvalidateMeasure();
-            }
         }
     }
 

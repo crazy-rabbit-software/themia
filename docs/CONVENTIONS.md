@@ -192,11 +192,11 @@ where one fits. The bases below hold for the lists, for the message base, and fo
 
 ## Bases
 
-**Bases** (docs/WIDGET-RULES.md WR-25..WR-39; SPEC "The item bases (BASES)", [S-18640]..[S-18646], the gauge
+**Bases** (docs/WIDGET-RULES.md WR-25..WR-39; SPEC "The item bases (BASES)", [S-18640]..[S-18645], the gauge
 [S-17860]..[S-17862], its segments [S-18660]..[S-18662]): a base is one item's layout with optional parts, code of its
 own in the SDK (`Themia.Sdk/Bases/<Base>` pure and tested, `Themia.Sdk.WinUI/Bases/<Base>` its view; the item base's
-machinery in `Items/`): the row item (60 tall), the thin row item (one line, 30 tall), the tile (110 x 100,
-`TileLayout`; all in `ItemBase`, `ItemBases`; no column item, narrow or normal: WR-40) and the gauge (a 240 degree arc,
+machinery in `Items/`): the row item (60 tall), the thin row item (one line, 30 tall; both in
+`ItemBase`, `ItemBases`; no column item, narrow or normal: WR-40) and the gauge (a 240 degree arc,
 the value and one name line centred in it, optional coloured segments that always show, the value drawn over each in
 that segment's colour (WR-43): `GaugeSegments`, `GaugeLayout`, drawn by `MeterArchView`; a usage gauge's sections are
 the one pressure rule's, `MeterPressures`). A widget maps its data to the base's record and builds no layout; a list,

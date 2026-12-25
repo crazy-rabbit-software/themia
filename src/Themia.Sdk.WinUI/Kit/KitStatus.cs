@@ -291,7 +291,7 @@ public sealed partial class KitStatus : StackPanel
         return null;
     }
 
-    /// <summary>[S-20702] Whether the status over <paramref name="part"/> says its data is old (its problem glyph, not a fetch under way).</summary>
+    /// <summary>Whether the status over <paramref name="part"/> says its data is old (its problem glyph, not a fetch under way).</summary>
     internal static bool Stale(FrameworkElement part) => Over(part) is { _problem.Visibility: Visibility.Visible };
 
     /// <summary>Nothing to say: the glyph hidden, the ring stopped.</summary>

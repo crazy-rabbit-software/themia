@@ -28,8 +28,7 @@ public readonly record struct StatusLook(ColourRole Glyph, bool MainAction);
 public static class StatusRules
 {
     /// <summary>
-    /// The least room words are worth drawing in: about twelve characters of Body (a tile's name and state,
-    /// <see cref="TileRules"/>).
+    /// The least room words are worth drawing in: about twelve characters of Body (a name and its state).
     /// </summary>
     public const double MinSentence = 96;
 

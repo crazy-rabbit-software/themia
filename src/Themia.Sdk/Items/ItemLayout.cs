@@ -145,7 +145,7 @@ public sealed record ItemLay(ItemStyle Style, bool Across, int Columns, double P
 /// Every item has one size in whole grid cells, from the parts the list draws: <b>List</b> the device item (the inset, the
 /// 36 of its lines, the inset: 60), down from the card's top edge the card's whole
 /// width, from 600 in equal columns of 300 and more ([S-21600]); <b>Column list</b> the Compact row (30), <b>Dense list</b> 40; <b>Row list</b> a kind's own column of the parts (the forecast's day) side by side from
-/// the card's left edge, or one line of the desktop's icon cells ([S-19940], the Horizontal list); <b>Grid</b> tiles of one size ([S-18646], <see cref="TileLayout"/>) from the card's left and top edges, the whole
+/// the card's left edge, or one line of the desktop's icon cells ([S-19940], the Horizontal list); <b>Grid</b> cells of one size (the desktop's icon cell, [S-19900]) from the card's left and top edges, the whole
 /// columns the width holds; <b>Table</b>
 /// rows of 28 under the column titles. On a Transparent widget the items stand one grid block apart, each on its own card (<see cref="Apart"/>; not in a table). The first line
 /// shown is the scroll's (<see cref="ItemScroll"/>). Pure.
@@ -371,8 +371,8 @@ public static class ItemLayout
 
             // [S-21591] One height a size, whatever an item has: 30, 40, 60.
             ItemStyle.List or ItemStyle.DenseList or ItemStyle.ColumnList => (0, ItemSize.Optimal(shape.Tall > 0 ? shape.Tall : RowNatural(ItemDensities.Of(style)), grid)),
-            // [S-18646] The base's grid is of tiles, one size for every kind; a kind with its own cell (the forecast's day) its own.
-            ItemStyle.Grid => cells.CellWidth is { } own ? (ItemSize.Optimal(own, grid), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), grid)) : TileLayout.Size(grid),
+            // [S-19900] The desktop's icon cell, or a kind's own (the forecast's day).
+            ItemStyle.Grid => cells.CellWidth is { } own ? (ItemSize.Optimal(own, grid), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), grid)) : throw new ArgumentException("A grid states its cell.", nameof(cells)),
             ItemStyle.Table => (0, ItemSize.Optimal(TableNatural, grid)),
             _ when ItemShares.Is(style) => (0, ItemShares.Tall(style) is > 0 and var tall ? ItemSize.Optimal(tall, grid) : 0),
             _ => throw new ArgumentOutOfRangeException(nameof(style), style, "an arrangement of the item base"),

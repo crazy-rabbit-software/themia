@@ -2,7 +2,7 @@
 
 The module `topProcesses` ([S-6911]): the busiest processes, by processor or by memory. Its tags are
 this file's alone; the root `SPEC.md` holds the host's sections and what the lists share (the item bases
-[S-18640]..[S-18646], the item list [S-16940]..[S-16955], the message base [S-18670]..[S-18675], the system hub
+[S-18640]..[S-18645], the item list [S-16940]..[S-16955], the message base [S-18670]..[S-18675], the system hub
 [S-2500]..[S-2513]); the process rules are the SDK's `ProcessTable` with their root tags ([S-2410] the snapshot,
 [S-2411] the ranking, [S-2413] grouping, [S-2414] the share, [S-2433] the icons, [S-2437] End task).
 

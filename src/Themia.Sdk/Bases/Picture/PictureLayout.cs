@@ -140,7 +140,7 @@ public static class PictureLayout
     public static double ItemHeight(PictureSpec spec)
     {
         ArgumentNullException.ThrowIfNull(spec);
-        return spec.Item is { } itemBase && itemBase != ItemBase.Tile ? ItemBases.Size(itemBase, spec.Shape, ItemGrid.Default()).Height : 0;
+        return spec.Item is { } itemBase ? ItemBases.Size(itemBase, spec.Shape, ItemGrid.Default()).Height : 0;
     }
 
     /// <summary>
