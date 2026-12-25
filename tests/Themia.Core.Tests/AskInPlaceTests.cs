@@ -103,17 +103,4 @@ public sealed class AskInPlaceTests
         Assert.Equal(new AskAnswer(false, string.Empty, string.Empty), asks.Accept("w/Name", " ", allowEmpty: false, refuse: null));
         Assert.Equal(new AskAnswer(true, string.Empty, null), asks.Accept("w/Name", " ", allowEmpty: true, refuse: null));
     }
-
-    [Fact]
-    public void S3727_only_the_answer_of_the_open_question_does_it()
-    {
-        var asks = new AskInPlace();
-        Assert.False(asks.Answer("view:work/delete"));
-
-        asks.Toggle("view:work/delete");
-        Assert.False(asks.Answer("view:home/delete"));
-        Assert.True(asks.Answer("view:work/delete"));
-        Assert.Null(asks.Open);
-        Assert.False(asks.Answer("view:work/delete"));
-    }
 }

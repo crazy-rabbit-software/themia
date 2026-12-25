@@ -6,6 +6,7 @@ using Themia.Core.Storage;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Tests;
 using Xunit;
@@ -42,7 +43,7 @@ public sealed class RainNextHourTests
         var config = new RainNextHourConfig();
         Assert.IsNotAssignableFrom<IStyled>(config);
         Assert.IsNotAssignableFrom<IMetricStyle>(config);
-        Assert.IsNotAssignableFrom<IChartLooks>(config);
+        Assert.Equal([ChartType.Bars, ChartType.Area, ChartType.Line], ((IChartLooks)config).ChartTypes);
         config.Head.Title = "Out";
         Assert.Equal("Out", ((RainNextHourConfig)config.Clone()).Head.Title);
         Assert.Equal((300, 160), (Kind.Sizing(config).Natural.Width, Kind.Sizing(config).Natural.Height));
@@ -58,12 +59,12 @@ public sealed class RainNextHourTests
     [InlineData("tile")]
     public void S21200_a_saved_style_of_the_old_card_opens_as_the_one_look_its_place_kept(string style)
     {
-        var json = $$"""{ "style": "{{style}}", "trend": "Arrow", "chart": "area", "span": 120, "latitude": 47.4, "longitude": 8.5, "locationName": "Zurich" }""";
+        var json = $$"""{ "style": "{{style}}", "trend": "Arrow", "span": 120, "latitude": 47.4, "longitude": 8.5, "locationName": "Zurich" }""";
         var config = JsonSerializer.Deserialize(json, RainNextHourJsonContext.Default.RainNextHourConfig)!;
         Assert.Equal((47.4, 8.5, "Zurich"), (config.Latitude!.Value, config.Longitude!.Value, config.LocationName));
         Assert.Empty(config.Repair());
         var again = JsonNode.Parse(JsonSerializer.Serialize(config, RainNextHourJsonContext.Default.RainNextHourConfig))!.AsObject();
-        Assert.All(new[] { "style", "trend", "chart", "span" }, name => Assert.False(again.ContainsKey(name), name));
+        Assert.All(new[] { "style", "trend", "span" }, name => Assert.False(again.ContainsKey(name), name));
     }
 
     [Fact]

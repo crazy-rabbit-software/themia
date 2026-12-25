@@ -8,8 +8,8 @@ using Themia.Sdk;
 namespace Themia.App.Services;
 
 /// <summary>
-/// [S-5525]..[S-5529] Which desktop icons each view shows, carried out: the Views card's choice and list, and the icon
-/// menu's Hide from this view. The rules are Core's (<see cref="DesktopViews"/>); each change is one undo step.
+/// [S-5525]..[S-5529] The desktop icons of each view, carried out: placed on it, taken off it, the icon menu's Hide from this
+/// view. The rules are Core's (<see cref="DesktopViews"/>); each change is one undo step.
 /// </summary>
 internal sealed partial class AppHost
 {
@@ -24,68 +24,14 @@ internal sealed partial class AppHost
     private ScreenMetrics DeskScreenOf(Arrangement layout) => ArrangementMetricsOf(layout).Screen;
 
     /// <summary>
-    /// [S-5528] Set which desktop icons a view shows, one undo step: to None its item widgets go; to All every listed item
-    /// it lacks is laid in at the first free spots ([S-5521]); to Chosen what it shows now is its chosen set.
-    /// </summary>
-    public void SetViewDesktopIcons(string viewId, ViewDesktopIcons value)
-    {
-        if (State.FindView(viewId) is not { } current || current.DesktopIcons == value)
-        {
-            return;
-        }
-
-        IReadOnlyList<DesktopItem> unplaced = [];
-        Mutate(state =>
-        {
-            if (state.FindView(viewId) is not { } view || !DesktopViews.Set(view, value))
-            {
-                return;
-            }
-
-            if (value == ViewDesktopIcons.All && ItemKind is { } kind && HostDesktopItems.Instance.HasListing)
-            {
-                unplaced = DesktopViews.Fill(view.Arrangement, HostDesktopItems.Instance.Items, DeskScreenOf(view.Arrangement), (DeskCellDip.Width, DeskCellDip.Height),
-                    (item, rect) => NewItemWidget(kind.Id, item, rect));
-            }
-        });
-
-        Log.Info(Scope, $"a view shows {value} desktop icons now");
-        if (unplaced.Count > 0)
-        {
-            Log.Info(Scope, $"{unplaced.Count} desktop item(s) found no free cell on the view; Add widget lists them");
-        }
-    }
-
-    /// <summary>[S-5527] Show one desktop item on a view at its first free spot, or hide it from that view; one undo step.</summary>
-    public void ShowDesktopItemOn(string viewId, string key, bool shown)
-    {
-        if (State.FindView(viewId) is not { } current || ItemKind is not { } kind)
-        {
-            return;
-        }
-
-        if (!shown)
-        {
-            if (DesktopViews.Shown(current).Contains(key))
-            {
-                Mutate(state => _ = state.FindView(viewId) is { } view ? DesktopViews.Hide(view, [key]) : 0, undo: UndoAction.Delete);
-            }
-
-            return;
-        }
-
-        PlaceDesktopItems(viewId, [key]);
-    }
-
-    /// <summary>
     /// [S-5527] [S-13703] Place the desktop items <paramref name="keys"/> on a view at its next free cells, in the desktop's
     /// order (<see cref="DesktopViews.Fill"/>, the arrivals' and Auto arrange's reading order, [S-11876]); one undo step.
-    /// An item the view shows already, or one no longer listed, is left; nothing on a view that shows no desktop icons.
+    /// An item the view shows already, or one no longer listed, is left.
     /// </summary>
     public void PlaceDesktopItems(string viewId, IReadOnlyList<string> keys)
     {
         ArgumentNullException.ThrowIfNull(keys);
-        if (State.FindView(viewId) is not { } current || ItemKind is not { } kind || !DesktopViews.Holds(current))
+        if (State.FindView(viewId) is not { } current || ItemKind is not { } kind)
         {
             return;
         }
@@ -114,8 +60,7 @@ internal sealed partial class AppHost
 
     /// <summary>
     /// [S-13713] Desktop icons let go over the open Unplaced icons page: <paramref name="keys"/> leave the view (out of its fences,
-    /// their icons off it, <see cref="UnplacedItems.Unplace"/>), one undo step, so the page lists them again. The view's
-    /// Desktop icons value stays (an All view stays All, the decision of 2026-11-21: as Hide from this view, [S-5527]). Returns
+    /// their icons off it, <see cref="UnplacedItems.Unplace"/>), one undo step, so the page lists them again. Returns
     /// the keys that left.
     /// </summary>
     public IReadOnlyList<string> UnplaceDesktopItems(string viewId, IReadOnlyList<string> keys)
@@ -127,7 +72,6 @@ internal sealed partial class AppHost
         }
 
         IReadOnlyList<string> left = [];
-        var value = current.DesktopIcons;
         Mutate(state =>
         {
             if (state.FindView(viewId) is { } view)
@@ -136,7 +80,7 @@ internal sealed partial class AppHost
             }
         }, undo: UndoAction.Delete);
 
-        Log.Info(Scope, $"{left.Count} desktop icon(s) dropped on the Unplaced icons page left a view that shows {value} desktop icons; it still does");
+        Log.Info(Scope, $"{left.Count} desktop icon(s) dropped on the Unplaced icons page left the view");
         return left;
     }
 

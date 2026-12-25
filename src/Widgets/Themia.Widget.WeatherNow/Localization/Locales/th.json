@@ -1,4 +1,8 @@
 {
   "widget.weatherCurrent.label": "สรุปสภาพอากาศ",
-  "widgetsA.catalog.weather.description": "สภาพอากาศในที่ที่คุณอยู่"
+  "widgetsA.catalog.weather.description": "สภาพอากาศในที่ที่คุณอยู่",
+  "weatherNow.feelsLike": "รู้สึกเหมือน",
+  "weatherNow.wind": "ลม",
+  "weatherNow.humidity": "ความชื้น",
+  "weatherNow.rain": "ฝน"
 }

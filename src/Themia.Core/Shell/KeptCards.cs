@@ -18,7 +18,7 @@ public sealed record PageMarks(
 /// row's, or a tool's at a card's head) and what it holds that the card is drawn with: a question asked after a step of its
 /// own, what is typed in its field. Its card is drawn anew when it opens, closes or holds something else; no other card is.
 /// </summary>
-public sealed record PageAsked(string Key, string? Question, string? Typed);
+public sealed record PageAsked(string Key, string? Typed);
 
 /// <summary>
 /// [S-2361] A page drawn again over the same rows (a card opened or closed, a picker unfolded, a tab, a sub-page and back,
@@ -67,11 +67,11 @@ public static class KeptCards
                 marks.Add((4, key, answered.ToString(System.Globalization.CultureInfo.InvariantCulture)));
             }
 
-            // [S-2351] The section asked in place stands in the card of what asked it: opened, closed, a question or a
-            // text in it draws that card anew.
+            // [S-2351] The section asked in place stands in the card of what asked it: opened, closed, a text
+            // in it draws that card anew.
             if (page.Asked is { } asked && string.Equals(asked.Key, key, StringComparison.Ordinal))
             {
-                marks.Add((5, key, $"{asked.Question}\n{asked.Typed}"));
+                marks.Add((5, key, asked.Typed ?? string.Empty));
             }
         }
 

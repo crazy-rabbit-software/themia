@@ -68,15 +68,13 @@ public sealed class RecentFilesListTests
             return lines;
         }
 
-        // The path is the Folder's only part in the table and the grid, so the card of parts goes with it there.
+        // The path is the Folder's only part in the table and the grid, so its switch goes with it there; in the list the date is left, a switch alone.
         var recent = Build(new RecentFilesModule(), new RecentFilesConfig { Style = style });
         var folder = Build(new FolderModule(), new FolderConfig { Style = style });
         var details = Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details);
-        Assert.Equal(folder.StyleLines.Select(l => l.Text).Where(t => style == FolderStyle.List || t != details), recent.StyleLines.Select(l => l.Text));
-        if (style == FolderStyle.List)
-        {
-            Assert.Equal([FolderStr.FileList_DateOpened.Text()], recent.StyleLines.Single(l => l.Text == details).Children!.Select(l => l.Text));
-        }
+        Assert.Equal(
+            folder.StyleLines.Select(l => l.Text == details ? FolderStr.FileList_DateOpened.Text() : l.Text).Where(t => t != FolderStr.Folder_Settings_Path.Text()),
+            recent.StyleLines.Select(l => l.Text));
 
         // [S-20218] Sort by stands on Content, as in every list that sorts; a Table sorts from its column titles.
         string[] content = style == FolderStyle.Details

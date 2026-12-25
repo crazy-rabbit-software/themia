@@ -103,9 +103,17 @@ internal static class PageRows
         return row with
         {
             IconKey = row.Icon is null ? null : string.Join('|', source, GlyphOf(line), line.GlyphColour, line.Disabled, line.IconFile, line.Picture),
-            ShowsKey = row.Shows is null || line is not SettingsIcon shown ? null : string.Join('|', shown.Head.Glyph, line.GlyphColour),
+            ShowsKey = line switch
+            {
+                _ when row.Shows is null => null,
+                SettingsIcon shown => string.Join('|', shown.Head.Glyph, line.GlyphColour),
+                SettingsSubmenu named => string.Join('|', named.Services),
+                _ => null,
+            },
             PickerKey = line switch
             {
+                SettingsGauges gauges => string.Join('|', gauges.Gauges),
+                SettingsTiles tiles => string.Join('|', tiles.Tiles.Select(t => $"{t.Key}{t.Text}{t.Boxes.Count}")),
                 SettingsFont font => "font|" + font.Current,
                 SettingsIcon icon => string.Join('|', "icon", icon.Current, icon.DefaultName, icon.DefaultText),
                 _ => null,
@@ -160,6 +168,12 @@ internal static class PageRows
             SettingsSeparator => row,
             SettingsHeading heading => row with { Text = heading.Text },
             SettingsNote note => row with { Text = note.Text, Danger = note.Critical, Busy = note.Busy, Bullet = note.Bullet },
+            SettingsGauges gauges => row with
+            {
+                Text = string.Join(", ", gauges.Gauges.Select(g => $"{g.Text} {g.Value}")),
+                Picker = () => new UsageGauges(gauges.Gauges),
+            },
+            SettingsTiles tiles => row with { Picker = () => new PictureTiles(tiles.Tiles) },
             SettingsReading reading => row with
             {
                 Text = reading.Text,
@@ -290,6 +304,7 @@ internal static class PageRows
             {
                 Text = submenu.Text,
                 Value = submenu.Value,
+                Shows = submenu.Services.Count > 0 ? () => MenuPictures.Marks(submenu.Services) : null,
                 Icon = Icon(submenu.Glyph, submenu.GlyphColour),
                 Rows = Under(submenu.Lines, key),
                 Run = submenu.Run,

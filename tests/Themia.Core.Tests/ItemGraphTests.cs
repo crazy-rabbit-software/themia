@@ -232,7 +232,6 @@ public sealed class ItemGraphTests
         }
 
         Assert.Equal((area.Low, area.High), (typed.Low, typed.High));
-        Assert.Contains(type, ChartLooks.Graphs);
     }
 
     [Fact]

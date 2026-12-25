@@ -162,7 +162,7 @@ public sealed partial class SettingsMenuTests
             // ignore: a command, as the view bar's chip; the Display page's View choice is the setting.
         }
 
-        public void Add()
+        public void Add(ViewTemplate? filled)
         {
             // ignore: a command, not a setting.
         }
@@ -180,18 +180,6 @@ public sealed partial class SettingsMenuTests
         public void Reorder(string viewId, string targetId)
         {
             // ignore: a command, not a setting.
-        }
-
-        public IReadOnlyList<Themia.Sdk.DesktopItem> DesktopItems => [];
-
-        public void SetDesktopIcons(string viewId, ViewDesktopIcons value)
-        {
-            // ignore: the ownership guard only reads the lines.
-        }
-
-        public void ShowDesktopItem(string viewId, string key, bool shown)
-        {
-            // ignore: the ownership guard only reads the lines.
         }
     }
 

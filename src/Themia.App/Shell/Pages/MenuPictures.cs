@@ -30,6 +30,11 @@ internal static class MenuPictures
             return Draw(logo);
         }
 
+        if (ServiceMarks.Of(picture) is { } mark)
+        {
+            return Bitmap(Path.Combine("services", mark.File), mark.Name);
+        }
+
         var (file, name) = picture switch
         {
             MenuPicture.ThemiaLogo => ("themia-logo.png", Str.Shell_About_ThemiaLogo),
@@ -37,6 +42,26 @@ internal static class MenuPictures
             _ => throw new ArgumentOutOfRangeException(nameof(picture), picture, null),
         };
 
+        return Bitmap(file, name.Text());
+    }
+
+    /// <summary>[S-22968] Services' marks side by side, each named in its tip too.</summary>
+    public static FrameworkElement Marks(IReadOnlyList<MenuPicture> pictures)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Fluent.Space2 };
+        foreach (var picture in pictures)
+        {
+            var mark = Create(picture);
+            ToolTipService.SetToolTip(mark, ServiceMarks.Of(picture)?.Name);
+            row.Children.Add(mark);
+        }
+
+        return row;
+    }
+
+    /// <summary>A file of <c>Assets</c> at the column's size, called <paramref name="name"/>.</summary>
+    private static Image Bitmap(string file, string name)
+    {
         var uri = new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", file));
         ImageSource source;
         if (file.EndsWith(".svg", StringComparison.Ordinal))
@@ -61,7 +86,7 @@ internal static class MenuPictures
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        AutomationProperties.SetName(image, name.Text());
+        AutomationProperties.SetName(image, name);
         return image;
     }
 

@@ -1,4 +1,8 @@
 {
   "widget.weatherCurrent.label": "കാലാവസ്ഥാ സംഗ്രഹം",
-  "widgetsA.catalog.weather.description": "നിങ്ങൾ ഉള്ളിടത്തെ കാലാവസ്ഥ"
+  "widgetsA.catalog.weather.description": "നിങ്ങൾ ഉള്ളിടത്തെ കാലാവസ്ഥ",
+  "weatherNow.feelsLike": "അനുഭവപ്പെടുന്നത്",
+  "weatherNow.wind": "കാറ്റ്",
+  "weatherNow.humidity": "ആർദ്രത",
+  "weatherNow.rain": "മഴ"
 }

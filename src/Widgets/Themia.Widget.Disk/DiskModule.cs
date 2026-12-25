@@ -59,7 +59,7 @@ public abstract class DiskWidgetModule : IWidgetModule
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
         DiskMenu.Lines(menu, (DiskRateConfig)config, DriveList.Now());
-        MeterMenuLines.Span(menu, (DiskRateConfig)config);
+        MeterMenuLines.Add(menu, (DiskRateConfig)config);
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new MeterCard(host, new DiskSource(host, _role));

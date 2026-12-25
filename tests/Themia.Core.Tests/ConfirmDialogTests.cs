@@ -4,31 +4,18 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// [S-1500] A widget's confirmation opens as a popup of its own, never inside the desktop surface's
-/// window, whose region is cut to the cards and clipped the scratchpad's clear to its tile. The rule is
-/// a property of the App's flyout, so these tests read the repository.
+/// [S-1500] [S-3727] Everything Themia asks before it does it is Windows' own dialog (owner, 2026-12-25: "these kinds of
+/// confirmations should be done via system modals"), through the one way to ask. These tests read the repository.
 /// </summary>
-public sealed class ConfirmFlyoutTests
+public sealed class ConfirmDialogTests
 {
-    [Fact]
-    public void S1500_the_confirmation_is_never_constrained_to_the_surface_window()
-    {
-        var source = File.ReadAllText(RepoFiles.Source("ConfirmFlyout.cs"));
-
-        Assert.Contains("ShouldConstrainToRootBounds = false", source, StringComparison.Ordinal);
-        Assert.DoesNotContain("ShouldConstrainToRootBounds = true", source, StringComparison.Ordinal);
-    }
-
     /// <summary>
-    /// A hand-built confirmation (a flyout with a Cancel button) takes the flyout's default, which
-    /// is constrained to the window: the scratchpad's clear was clipped to the tile and the folder's
-    /// delete, opening under it, was not drawn at all.
+    /// A hand-built confirmation is a flyout with a Cancel button.
     /// </summary>
     [Fact]
-    public void S1500_no_widget_builds_its_own_confirmation_flyout()
+    public void S1500_no_widget_builds_its_own_confirmation()
     {
         var handBuilt = RepoFiles.ViewSources()
-            .Where(path => Path.GetFileName(path) != "ConfirmFlyout.cs")
             .Where(path =>
             {
                 var source = File.ReadAllText(path);
@@ -42,10 +29,12 @@ public sealed class ConfirmFlyoutTests
     }
 
     [Theory]
-    [InlineData("ScratchpadView.cs", "ConfirmFlyout.AskAsync(")]
-    [InlineData("FolderView.Commands.cs", "ConfirmFlyout.AskAsync(")]
-    [InlineData("ClipboardView.cs", "ConfirmFlyout.AskAsync(")]
-    [InlineData("NotesView.Picker.cs", "ConfirmFlyout.AskAsync(")]
+    [InlineData("FenceView.cs", "ConfirmDialog.AskAsync(")]
+    [InlineData("PageView.Asks.cs", "ConfirmDialog.AskAsync(")]
+    [InlineData("ScratchpadView.cs", "ConfirmDialog.AskAsync(")]
+    [InlineData("FolderView.Commands.cs", "ConfirmDialog.AskAsync(")]
+    [InlineData("ClipboardView.cs", "ConfirmDialog.AskAsync(")]
+    [InlineData("NotesView.Picker.cs", "ConfirmDialog.AskAsync(")]
     public void S1500_the_destructive_widget_actions_ask_through_the_one_confirmation(string file, string call)
     {
         var source = File.ReadAllText(RepoFiles.Source(file));
@@ -68,8 +57,7 @@ public sealed class ConfirmFlyoutTests
 
         var offenders = RepoFiles.ViewSources()
             .Concat(surface)
-            .Where(path => File.ReadAllText(path).Contains("ContentDialog", StringComparison.Ordinal)
-                && Path.GetFileName(path) != "ConfirmFlyout.cs")
+            .Where(path => File.ReadAllText(path).Contains("ContentDialog", StringComparison.Ordinal))
             .Select(Path.GetFileName)
             .ToArray();
 

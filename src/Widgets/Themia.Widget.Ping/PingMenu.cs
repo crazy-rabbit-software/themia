@@ -13,6 +13,6 @@ internal static class PingMenu
         ArgumentNullException.ThrowIfNull(config);
 
         menu.Lines.Add(PingHostLine.Line(menu, config.Host, value => config.Host = value));
-        MeterMenuLines.Span(menu, config);
+        MeterMenuLines.Add(menu, config);
     }
 }

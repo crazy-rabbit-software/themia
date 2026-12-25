@@ -100,7 +100,7 @@ public sealed class LicensingTests
     }
 
     [Fact]
-    public void S1065_free_tier_refuses_the_twenty_first_widget_and_third_view()
+    public void S1065_free_tier_refuses_the_twenty_first_widget_and_fourth_view()
     {
         var nineteen = new LicenseUsage(19, 1);
         Assert.False(LicenseRules.WouldExceed(LicenseTier.Free, nineteen, 1));
@@ -117,8 +117,8 @@ public sealed class LicensingTests
         Assert.False(LicenseRules.WouldExceed(LicenseTier.Free, usage, 1, 0));
         Assert.True(usage.Views <= LicenseRules.FreeViewLimit);
 
-        Assert.False(LicenseRules.WouldExceed(LicenseTier.Free, new LicenseUsage(0, 1), 0, 1));
-        Assert.True(LicenseRules.WouldExceed(LicenseTier.Free, new LicenseUsage(0, 2), 0, 1));
+        Assert.False(LicenseRules.WouldExceed(LicenseTier.Free, new LicenseUsage(0, 2), 0, 1));
+        Assert.True(LicenseRules.WouldExceed(LicenseTier.Free, new LicenseUsage(0, 3), 0, 1));
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public sealed class LicensingTests
         }
 
         Assert.Equal("Developer build", LicenseText.Title(Locale.En, new LicenseStatus(LicenseTier.Unrestricted, LicenseBasis.DeveloperBuild)));
-        Assert.Contains("views", LicenseText.Refusal(Locale.En, new LicenseUsage(3, 2), 0, 1), StringComparison.Ordinal);
+        Assert.Contains("views", LicenseText.Refusal(Locale.En, new LicenseUsage(3, 3), 0, 1), StringComparison.Ordinal);
         Assert.Contains("widgets", LicenseText.Refusal(Locale.En, new LicenseUsage(10, 1), 1, 0), StringComparison.Ordinal);
     }
 }

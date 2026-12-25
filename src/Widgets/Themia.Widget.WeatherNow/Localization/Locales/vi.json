@@ -1,4 +1,8 @@
 {
   "widget.weatherCurrent.label": "Tóm tắt thời tiết",
-  "widgetsA.catalog.weather.description": "Thời tiết nơi bạn ở"
+  "widgetsA.catalog.weather.description": "Thời tiết nơi bạn ở",
+  "weatherNow.feelsLike": "Cảm giác như",
+  "weatherNow.wind": "Gió",
+  "weatherNow.humidity": "Độ ẩm",
+  "weatherNow.rain": "Mưa"
 }

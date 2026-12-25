@@ -47,6 +47,7 @@
           "config": {
             "kind": "cpu",
             "style": "bars",
+            "chart": "Bars",
             "processors": false,
             "head": {
               "place": "Top",
@@ -75,6 +76,7 @@
           "config": {
             "kind": "memory",
             "style": "bars",
+            "chart": "Bars",
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -102,6 +104,7 @@
           "config": {
             "kind": "disk",
             "style": "bars",
+            "chart": "Bars",
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -131,6 +134,7 @@
           "config": {
             "kind": "battery",
             "style": "bars",
+            "chart": "Bars",
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -198,6 +202,7 @@
           "config": {
             "kind": "network",
             "style": "bars",
+            "chart": "Bars",
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -225,6 +230,7 @@
           "config": {
             "kind": "ping",
             "style": "bars",
+            "chart": "Bars",
             "host": "1.1.1.1",
             "head": {
               "place": "Top",
@@ -577,6 +583,7 @@
           "scale": 1,
           "config": {
             "kind": "weatherNow",
+            "chart": "Bars",
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -940,6 +947,7 @@
           "config": {
             "kind": "gpu",
             "style": "bars",
+            "chart": "Bars",
             "adapter": 0,
             "head": {
               "place": "Top",
@@ -1120,6 +1128,7 @@
           "config": {
             "kind": "networkDownload",
             "style": "bars",
+            "chart": "Bars",
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -1145,7 +1154,8 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "batteryTime"
+            "kind": "batteryTime",
+            "chart": "Bars"
           }
         },
         {
@@ -1165,6 +1175,7 @@
           "scale": 1,
           "config": {
             "kind": "pingAverage",
+            "chart": "Bars",
             "host": "1.1.1.1",
             "window": 60
           }
@@ -1705,6 +1716,7 @@
           "scale": 1,
           "config": {
             "kind": "rainNextHour",
+            "chart": "Bars",
             "head": {
               "place": "Top",
               "rollUp": false,

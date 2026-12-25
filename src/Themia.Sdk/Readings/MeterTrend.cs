@@ -12,6 +12,9 @@ public enum TrendLook
     /// <summary>The line over its wash.</summary>
     Area,
 
+    /// <summary>The line alone.</summary>
+    Line,
+
     /// <summary>A candle a period.</summary>
     Candles,
 }

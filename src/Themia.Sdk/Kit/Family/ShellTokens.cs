@@ -586,9 +586,6 @@ public static class ShellMetrics
         public const double IconsTall = 400;
 
         public const double FontListHeight = 360;
-
-        /// <summary>[S-1500] A question's widest line before it wraps.</summary>
-        public const double QuestionMaxWidth = 260;
     }
 }
 

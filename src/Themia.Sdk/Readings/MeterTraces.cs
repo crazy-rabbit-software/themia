@@ -1,0 +1,289 @@
+using Themia.Core.Widgets;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+
+namespace Themia.Sdk.Readings;
+
+/// <summary>A line, or the outline of what is filled, in its colour.</summary>
+public readonly record struct MeterShape(IReadOnlyList<ChartPoint> Points, ColourRole Role);
+
+/// <summary>[S-22966] A graph over time drawn as an area or as a line, in the place and on the scale of its bars.</summary>
+/// <param name="Washes">What is filled under the lines; none of a line alone.</param>
+/// <param name="Lines">The lines, whole between two gaps, cut only where the colour changes.</param>
+/// <param name="Missed">The updates asked in vain, at the foot as in the bars.</param>
+public sealed record MeterTrace(IReadOnlyList<MeterShape> Washes, IReadOnlyList<MeterShape> Lines, IReadOnlyList<MeterBar> Missed)
+{
+    public static MeterTrace None { get; } = new([], [], []);
+}
+
+/// <summary>[S-22966] A picture's hours as an area or a line.</summary>
+public sealed record MeterTraced(GraphBox Box, MeterTrace Trace) : MeterPart(Box);
+
+/// <summary>
+/// [S-22966] The area and the line of a meter's graph (WR-198): a point an update as the bars have a bar, the newest at the right edge; a gap
+/// stays a gap. Of the area and the line only what stands in a region has its colour. Pure.
+/// </summary>
+public static class MeterTraces
+{
+    /// <summary>The air over the highest point and under the lowest, so half a line is never cut.</summary>
+    private const double Air = FamilyShape.Stroke;
+
+    /// <summary>How wide a point alone between two gaps is.</summary>
+    private const double Alone = FamilySpace.S1;
+
+    /// <summary>Whether <paramref name="facts"/> has a course over time a line can show: the processors side by side and a share without a history have none.</summary>
+    public static bool Draws(MeterFacts facts)
+    {
+        ArgumentNullException.ThrowIfNull(facts);
+        return !facts.Bare && facts.Cores.Count == 0 && !facts.Level && Plots(facts).Any(p => p is not null);
+    }
+
+    /// <summary>The history of <paramref name="facts"/> in a field <paramref name="width"/> by <paramref name="height"/>.</summary>
+    public static MeterTrace Of(MeterFacts facts, ChartType type, double width, double height)
+    {
+        if (!Draws(facts) || width <= Alone || height <= 2 * Air)
+        {
+            return MeterTrace.None;
+        }
+
+        var plots = Plots(facts);
+        var plot = plots.First(p => p is not null)!;
+        var slots = MeterBars.Updates(width);
+        var shown = Math.Min(slots, plots.Max(p => p?.Span.Readings.Count ?? 0));
+
+        // An area's second direction stands on the first; lines cross as they are.
+        var stacked = type == ChartType.Area;
+        double Value(int series, int fromNow) => plots[series]?.Span.Readings is { } read && fromNow < read.Count ? read[^(fromNow + 1)] : double.NaN;
+        double Under(int series, int fromNow) => stacked && series == 1 && Value(0, fromNow) is var first && double.IsFinite(first) ? first : 0;
+        var highest = Enumerable.Range(0, shown).SelectMany(i => Enumerable.Range(0, plots.Length).Select(s => Under(s, i) + Value(s, i))).Where(double.IsFinite).DefaultIfEmpty(0).Max();
+        var top = Math.Max(plot.Top ?? highest, plot.Floor);
+        double X(int fromNow) => slots == 1 ? width : (slots - 1 - fromNow) * width / (slots - 1);
+
+        var pen = new Pen(type, width, height);
+        for (var series = 0; series < plots.Length; series++)
+        {
+            var run = new List<Point>();
+            var regions = series == 0 && plot.Top is 1 && facts.Regions.Count > 0 ? facts : null;
+            for (var i = shown - 1; i >= 0; i--)
+            {
+                if (Value(series, i) is var value && double.IsFinite(value))
+                {
+                    var under = Under(series, i);
+                    run.Add(new(X(i), Math.Clamp((under + value) / top, 0, 1), Math.Clamp(under / top, 0, 1)));
+                    continue;
+                }
+
+                pen.Draw(run, series == 0 ? ColourRole.Accent : ColourRole.AccentSecond, regions);
+                run = [];
+                if (series == 0 && plot.Missed is { } missed && i < missed.Count && missed[^(i + 1)] && MeterBars.Slot(slots - 1 - i, slots, width) is var (from, to) && to > from)
+                {
+                    pen.Missed.Add(new(from, to - from, height - MeterBars.Least, height, MeterTone.Missed));
+                }
+            }
+
+            pen.Draw(run, series == 0 ? ColourRole.Accent : ColourRole.AccentSecond, regions);
+        }
+
+        return pen.Trace;
+    }
+
+    /// <summary>[S-22951] What is expected, now at the left edge: each step's colour halfway to its neighbours, a dry one that of the wet beside it.</summary>
+    public static MeterTrace Of(MeterColumns columns, ChartType type, double width, double height)
+    {
+        ArgumentNullException.ThrowIfNull(columns);
+        if (columns.Empty || width <= Alone || height <= 2 * Air)
+        {
+            return MeterTrace.None;
+        }
+
+        var count = MeterPictures.Count(columns.Bars.Count, width);
+        var span = Math.Max(columns.High - columns.Low, 1e-9);
+        bool Known(int i) => i >= 0 && i < count && (columns.Bars[i].Quiet || double.IsFinite(columns.Bars[i].Value));
+        Point At(int i) => new(count == 1 ? 0 : i * width / (count - 1), columns.Bars[i].Quiet ? 0 : Math.Clamp((columns.Bars[i].Value - columns.Low) / span, 0, 1), 0);
+        ColourRole Role(int i, int beside) => !columns.Bars[i].Quiet ? columns.Bars[i].Role : Known(beside) && !columns.Bars[beside].Quiet ? columns.Bars[beside].Role : ColourRole.TextDisabled;
+
+        var pen = new Pen(type, width, height);
+        var (run, role) = (new List<Point>(), ColourRole.Accent);
+        void To(Point from, Point to, ColourRole next)
+        {
+            if (run.Count > 0 && next != role)
+            {
+                pen.Draw(run, role, null);
+                run = [];
+            }
+
+            if (run.Count == 0)
+            {
+                run.Add(from);
+            }
+
+            role = next;
+            run.Add(to);
+        }
+
+        for (var i = 0; i < count; i++)
+        {
+            if (!Known(i))
+            {
+                continue;
+            }
+
+            var here = At(i);
+            if (Known(i + 1))
+            {
+                var there = At(i + 1);
+                var half = new Point((here.X + there.X) / 2, (here.Share + there.Share) / 2, 0);
+                To(here, half, Role(i, i + 1));
+                To(half, there, Role(i + 1, i));
+            }
+            else
+            {
+                if (!Known(i - 1))
+                {
+                    pen.Draw([here], Role(i, -1), null);
+                }
+
+                pen.Draw(run, role, null);
+                run = [];
+            }
+        }
+
+        return pen.Trace;
+    }
+
+    private static MeterPlot?[] Plots(MeterFacts facts) => facts.Directions.Count > 1 ? [facts.Directions[0].Plot, facts.Directions[1].Plot] : [facts.Plot];
+
+    /// <summary>A value on the way, as a share of the graph's height, and what it stands on.</summary>
+    private readonly record struct Point(double X, double Share, double Under);
+
+    private sealed class Pen(ChartType type, double width, double height)
+    {
+        private readonly List<MeterShape> _washes = [], _lines = [];
+
+        public List<MeterBar> Missed { get; } = [];
+
+        public MeterTrace Trace => new(_washes, _lines, Missed);
+
+        /// <summary>One stretch without a gap in <paramref name="role"/>, or cut at the regions of <paramref name="regions"/>.</summary>
+        public void Draw(IReadOnlyList<Point> run, ColourRole role, MeterFacts? regions)
+        {
+            if (run.Count == 0)
+            {
+                return;
+            }
+
+            if (run.Count == 1)
+            {
+                var x = Math.Clamp(run[0].X - Alone, 0, width - Alone);
+                run = [run[0] with { X = x }, run[0] with { X = x + Alone }];
+            }
+
+            if (regions is not null)
+            {
+                Cut(run, regions);
+                return;
+            }
+
+            _lines.Add(new([.. run.Select(p => new ChartPoint(p.X, Y(p.Share)))], role));
+            Fill([.. run.Select(p => new ChartPoint(p.X, Y(p.Share)))], [.. run.Select(p => new ChartPoint(p.X, Foot(p.Under)))], role);
+        }
+
+        /// <summary>[S-22609] Only what stands in a region has its colour, of the line and of what is under it.</summary>
+        private void Cut(IReadOnlyList<Point> run, MeterFacts facts)
+        {
+            double[] edges = [.. facts.Regions.SelectMany(r => new[] { r.From, r.To }).Distinct()];
+            var points = new List<Point> { run[0] };
+            for (var i = 1; i < run.Count; i++)
+            {
+                var (a, b) = (run[i - 1], run[i]);
+                points.AddRange(edges.Where(e => (e - a.Share) * (e - b.Share) < 0).Select(e => new Point(a.X + ((b.X - a.X) * (e - a.Share) / (b.Share - a.Share)), e, 0)).OrderBy(p => p.X));
+                points.Add(b);
+            }
+
+            var open = new Dictionary<(double From, ColourRole Role), List<ChartPoint>>();
+            var (line, tone) = (new List<ChartPoint>(), ColourRole.Accent);
+            void End((double From, ColourRole Role) part)
+            {
+                var over = open[part];
+                Fill(over, [.. over.Select(p => p with { Y = Foot(part.From) })], part.Role);
+                open.Remove(part);
+            }
+
+            for (var i = 1; i < points.Count; i++)
+            {
+                var (a, b) = (points[i - 1], points[i]);
+                var parts = Parts(facts, (a.Share + b.Share) / 2);
+                foreach (var gone in open.Keys.Where(k => !parts.Any(p => (p.From, p.Role) == k)).ToList())
+                {
+                    End(gone);
+                }
+
+                for (var p = 0; p < parts.Count; p++)
+                {
+                    var part = parts[p];
+                    double Top(double share) => Y(p == parts.Count - 1 ? share : part.To);
+                    if (!open.TryGetValue((part.From, part.Role), out var over))
+                    {
+                        open[(part.From, part.Role)] = over = [new(a.X, Top(a.Share))];
+                    }
+
+                    over.Add(new(b.X, Top(b.Share)));
+                }
+
+                if (line.Count > 0 && parts[^1].Role != tone)
+                {
+                    _lines.Add(new(line, tone));
+                    line = [];
+                }
+
+                tone = parts[^1].Role;
+                if (line.Count == 0)
+                {
+                    line.Add(new(a.X, Y(a.Share)));
+                }
+
+                line.Add(new(b.X, Y(b.Share)));
+            }
+
+            foreach (var part in open.Keys.ToList())
+            {
+                End(part);
+            }
+
+            _lines.Add(new(line, tone));
+        }
+
+        /// <summary>The regions up to <paramref name="share"/>, those of one colour as one.</summary>
+        private static List<(double From, double To, ColourRole Role)> Parts(MeterFacts facts, double share)
+        {
+            var parts = new List<(double From, double To, ColourRole Role)>();
+            foreach (var (from, to, tone) in MeterBars.Parts(facts, Math.Max(share, 1e-4), MeterTone.First))
+            {
+                var role = MeterBars.RoleOf(tone);
+                if (parts.Count > 0 && parts[^1].Role == role)
+                {
+                    parts[^1] = parts[^1] with { To = to };
+                }
+                else
+                {
+                    parts.Add((from, to, role));
+                }
+            }
+
+            return parts;
+        }
+
+        private void Fill(IReadOnlyList<ChartPoint> over, IReadOnlyList<ChartPoint> under, ColourRole role)
+        {
+            if (type == ChartType.Area)
+            {
+                _washes.Add(new([.. over, .. under.Reverse()], role));
+            }
+        }
+
+        private double Y(double share) => Air + ((height - (2 * Air)) * (1 - share));
+
+        /// <summary>What is filled reaches the field's foot.</summary>
+        private double Foot(double share) => share <= 0 ? height : Y(share);
+    }
+}

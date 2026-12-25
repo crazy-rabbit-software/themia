@@ -53,7 +53,7 @@ public static class StateRepair
 
             repairs.AddRange(view.Repair());
 
-            // [S-5525] Which desktop icons it shows: an unknown value is All; a None view holds no item widget.
+            // [S-5525] What it does with new desktop icons: an unknown value is Placed.
             repairs.AddRange(Desktop.DesktopViews.Repair(view));
         }
 

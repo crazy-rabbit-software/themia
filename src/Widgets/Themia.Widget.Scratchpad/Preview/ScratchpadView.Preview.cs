@@ -6,12 +6,11 @@ using Themia.Widget.Scratchpad;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// Debug renders only: <c>drawing</c> shows a small sample drawing, <c>empty</c> a pad with none, <c>inks</c> and <c>nibs</c> the drawing with the chosen ink's or nib's choices open, where a press on it opens them ([S-21712]); <c>confirm</c> draws a sample stroke and opens the clear confirmation beside the widget
-/// ([S-1500]), drawn inside the render's window (<see cref="ConfirmFlyout.RenderInWindow"/>).
+/// Debug renders only: <c>drawing</c> shows a small sample drawing, <c>empty</c> a pad with none, <c>inks</c> and <c>nibs</c> the drawing with the chosen ink's or nib's choices open, where a press on it opens them ([S-21712]).
 /// </summary>
 internal sealed partial class ScratchpadView : IWidgetPreviewState
 {
-    IReadOnlyList<string> IWidgetPreviewState.PreviewStates { get; } = ["drawing", "empty", "inks", "nibs", "confirm"];
+    IReadOnlyList<string> IWidgetPreviewState.PreviewStates { get; } = ["drawing", "empty", "inks", "nibs"];
 
     Task IWidgetPreviewState.ShowPreviewStateAsync(string state)
     {
@@ -32,23 +31,7 @@ internal sealed partial class ScratchpadView : IWidgetPreviewState
             void Add(string color, double width, List<double> points) => _config.Strokes.Add(new InkStroke { Color = color, Width = width, Points = points });
         }
 
-        if (state != "confirm")
-        {
-            return Task.CompletedTask;
-        }
-
-        _config.Strokes.Add(new InkStroke
-        {
-            Color = ScratchpadConfig.DefaultPenColor,
-            Points = [0.2, 0.6, 0.35, 0.35, 0.5, 0.55, 0.65, 0.3, 0.8, 0.5],
-        });
-        Stand();
-
-        // [S-1501] Clear is the card menu's command: its question opens beside the widget.
-        _ = AskToClearAsync(this);
-
-        // The flyout opens with an animation; the render draws it once it has settled.
-        return Task.Delay(900);
+        return Task.CompletedTask;
     }
 
     /// <summary>The choices a press on the chosen <paramref name="tool"/> opens, on a card whose row has it alone.</summary>

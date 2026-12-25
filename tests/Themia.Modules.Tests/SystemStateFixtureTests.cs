@@ -28,17 +28,16 @@ public sealed class SystemStateFixtureTests
     [InlineData("graphBelow")]
     public void S21412_a_placed_disk_of_an_old_style_loads_as_the_one_design_and_says_what_it_dropped(string style)
     {
-        var old = Fixture().Replace("\"kind\": \"disk\",", $"\"kind\": \"disk\",\n            \"chart\": \"Bars\",\n            \"style\": \"{style}\",", StringComparison.Ordinal);
+        var old = Fixture().Replace("\"kind\": \"disk\",", $"\"kind\": \"disk\",\n            \"style\": \"{style}\",", StringComparison.Ordinal);
         foreach (var kind in new[] { "disk", "diskRead", "diskWrite" })
         {
             var parsed = StateDocument.Parse(old.Replace("\"kind\": \"disk\",", $"\"kind\": \"{kind}\",", StringComparison.Ordinal));
 
-            // Its drive stays; the key that is gone and the style that is are said, one line each, nothing else of the file touched.
+            // Its drive stays; the style that is gone is said, nothing else of the file touched.
             var disk = Assert.IsAssignableFrom<DiskRateConfig>(Assert.Single(parsed.State!.Views).Widgets[3].Config);
             Assert.Equal((kind, "D:\\"), (disk.Kind.Value, disk.Drive));
             Assert.Equal(MeterStyle.Bars, disk.Style);
-            Assert.Equal(2, parsed.Repairs.Count);
-            Assert.Contains(parsed.Repairs, r => r.Contains("chart", StringComparison.Ordinal));
+            Assert.Single(parsed.Repairs);
             Assert.Contains(parsed.Repairs, r => r.Contains("style unknown; bars", StringComparison.Ordinal));
         }
     }

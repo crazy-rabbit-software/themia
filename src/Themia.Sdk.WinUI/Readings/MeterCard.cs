@@ -79,7 +79,7 @@ public sealed partial class MeterCard : Grid, IWidgetView, IWidgetOpens, IWidget
     {
         if (config is IHeaded { Head: { } head })
         {
-            _frame.Use(head, (config as IMeterStyle)?.Style ?? MeterStyle.Bars);
+            _frame.Use(head, (config as IMeterStyle)?.Style ?? MeterStyle.Bars, ChartLooks.Drawn(config));
         }
     }
 

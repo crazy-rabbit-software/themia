@@ -546,7 +546,10 @@ public sealed class MeterLayoutTests
         }
 
         var bar = MeterWalk.Fit(Regioned with { Share = 0.95 }, 300, 130, level: true).Parts.OfType<MeterArch>().Single();
-        Assert.Equal([null, ColourRole.Caution, ColourRole.Critical], MeterArches.Track(bar, 2).Select(t => t.Role is ColourRole.Caution or ColourRole.Critical ? t.Role : null));
+
+        // [S-22609] The empty track is divided and plain (owner: "they should not be color filled at least. i think the division should stay"); a scale's is its colours.
+        Assert.Equal([null, null, null], MeterArches.Track(bar, 2).Select(t => t.Role));
+        Assert.Equal([null, ColourRole.Caution, ColourRole.Critical], MeterArches.Track(bar with { Scale = true }, 2).Select(t => t.Role is ColourRole.Caution or ColourRole.Critical ? t.Role : null));
         Assert.Equal(3, MeterArches.Value(bar, 2).Count);
     }
 

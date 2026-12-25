@@ -21,6 +21,7 @@
           "scale": 1,
           "config": {
             "kind": "weatherNow",
+            "chart": "Bars",
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -107,6 +108,7 @@
           "scale": 1,
           "config": {
             "kind": "rainNextHour",
+            "chart": "Bars",
             "head": {
               "place": "Top",
               "rollUp": false,

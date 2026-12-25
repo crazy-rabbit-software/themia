@@ -83,26 +83,9 @@ public sealed class DesktopFencesTests
         Assert.Equal([Desk + "b.txt"], DesktopViews.Free(home));
         Assert.Empty(DesktopReconcile.Unplaced(home, [File("a.txt"), File("b.txt")]));
 
-        // Set to All: what it lacks is laid in, never the fenced item a second time.
-        home.DesktopIcons = ViewDesktopIcons.Chosen;
-        DesktopViews.Set(home, ViewDesktopIcons.All);
+        // Placed again: never the fenced item a second time.
         Assert.Empty(DesktopViews.Fill(home.Design, [File("a.txt"), File("b.txt")], Screen, (90, 100), Create));
         Assert.Equal(["b.txt"], FreeKeys(home));
-    }
-
-    [Fact]
-    public void S13001_a_view_set_to_none_keeps_its_fences_items()
-    {
-        var home = ViewState.Create("Home");
-        var fence = Fence("f", "a.txt");
-        home.Add(fence);
-        home.Add(Icon("b.txt", new FracRect(0, 0, 0.09, 0.125)));
-
-        DesktopViews.Set(home, ViewDesktopIcons.None);
-
-        Assert.Empty(FreeKeys(home));
-        Assert.Equal(["a.txt"], Names(fence));
-        Assert.Empty(DesktopViews.Repair(home));
     }
 
     [Fact]
@@ -267,15 +250,15 @@ public sealed class DesktopFencesTests
         Assert.Equal(["photo list.txt"], Names(anything));
         Assert.Equal(["plain.txt"], FreeKeys(home));
 
-        // Work has no fence: every item arrives free, as an All view's.
+        // Work has no fence: every item arrives free, as new icons are placed.
         Assert.Equal(["holiday photo.jpg", "photo list.txt", "plain.txt"], FreeKeys(work).Order());
     }
 
     [Fact]
-    public void S13004_a_fences_rule_takes_new_items_on_a_chosen_or_none_view_too()
+    public void S13004_a_fences_rule_takes_new_items_on_a_view_that_leaves_new_icons_off_too()
     {
         var home = ViewState.Create("Home");
-        home.DesktopIcons = ViewDesktopIcons.None;
+        home.NewIcons = NewDesktopIcons.Unplaced;
         var state = new AppState { Views = [home], ActiveViewId = home.Id };
         var docs = Fence("docs");
         F(docs).Rules.Types.Add(FenceFileType.Documents);

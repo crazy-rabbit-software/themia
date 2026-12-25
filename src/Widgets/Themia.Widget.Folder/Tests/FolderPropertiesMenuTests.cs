@@ -24,8 +24,8 @@ public sealed class FolderPropertiesMenuTests
 
     [Theory]
     [InlineData(FolderStyle.List, new[] { "density", "details", "ext" })]
-    [InlineData(FolderStyle.Details, new[] { "titles", "details", "columns", "ext" })]
-    [InlineData(FolderStyle.Grid, new[] { "itemStyle", "itemSize", "details", "ext" })]
+    [InlineData(FolderStyle.Details, new[] { "titles", "path", "columns", "ext" })]
+    [InlineData(FolderStyle.Grid, new[] { "itemStyle", "itemSize", "path", "ext" })]
     public void S11203_S19017_S18820_S19961_each_kind_offers_its_own_lines_then_what_it_draws_and_the_path_always_no_search_box(FolderStyle style, string[] expected)
     {
         var names = new Dictionary<string, string>
@@ -37,17 +37,21 @@ public sealed class FolderPropertiesMenuTests
             [Str.Kit_Density.Text()] = "density",
             [Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Controls)] = "controls",
             [Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details)] = "details",
+            [FolderStr.Folder_Settings_Path.Text()] = "path",
             [Str.Folder_ShowExtMenu.Text()] = "ext",
         };
 
         var lines = Build(new FolderConfig { Style = style }).StyleLines;
         Assert.Equal(expected, lines.Select(l => names[l.Text]));
 
-        // [S-19017] The path and, in the list alone, the date modified are its parts in the Details card at the top; [S-18820] no
+        // [S-19017] The path and, in the list alone, the date modified are its parts in the Details card; the path alone is its switch, no card round it. [S-18820] no
         // search box to stand: the head's search icon is the one search.
-        Assert.Equal(
-            style == FolderStyle.List ? [FolderStr.Folder_Settings_Path.Text(), FolderStr.WidgetsB_Settings_Folder_DateModified.Text()] : [FolderStr.Folder_Settings_Path.Text()],
-            lines[expected.IndexOf("details")].Children!.Select(l => l.Text));
+        if (style == FolderStyle.List)
+        {
+            Assert.Equal(
+                [FolderStr.Folder_Settings_Path.Text(), FolderStr.WidgetsB_Settings_Folder_DateModified.Text()],
+                lines[expected.IndexOf("details")].Children!.Select(l => l.Text));
+        }
     }
 
     [Fact]

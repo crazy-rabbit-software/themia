@@ -574,13 +574,26 @@ public sealed partial class SettingsMenuTests
             Assert.True(provider.Logo is not { } logo || BrandLogos.Of(logo)?.Name == provider.Label.Text(), provider.Id.Value);
         }
 
-        foreach (var picture in Enum.GetValues<MenuPicture>().Where(p => p is not (MenuPicture.ThemiaLogo or MenuPicture.Lometics)))
+        foreach (var picture in Enum.GetValues<MenuPicture>().Where(p => p is not (MenuPicture.ThemiaLogo or MenuPicture.Lometics) && ServiceMarks.Of(p) is null))
         {
             var logo = BrandLogos.Of(picture);
             Assert.True(logo is { Box: > 0, Shapes.Count: > 0 }, picture.ToString());
             Assert.All(logo!.Shapes, s => Assert.Matches("^#[0-9A-F]{6}$", s.Fill));
             Assert.All(logo.Shapes, s => Assert.Matches("^M[0-9.]+ [0-9.]+.*z$", s.Path));
         }
+    }
+
+    /// <summary>[S-22968] A server's card shows the services it is for, only ones that offer that server; a brand's own card has its logo already.</summary>
+    [Fact]
+    public void S22968_a_servers_card_shows_the_services_it_is_for()
+    {
+        var lines = SettingsMenu.Accounts(new FakeHost { Accounts = new FakeAccounts() }).Lines.OfType<SettingsSubmenu>().ToDictionary(l => l.Key);
+        string[] Names(ProviderId provider) => [.. lines[SettingsMenu.Keys.AddAccount + "/" + provider.Value].Services.Select(s => ServiceMarks.Of(s)!.Value.Name)];
+
+        Assert.Equal(["Gmail", "iCloud", "Yahoo Mail", "GMX", "Fastmail"], Names(HostProviders.Imap));
+        Assert.Equal(["iCloud", "Nextcloud", "Fastmail", "Synology"], Names(HostProviders.CalDav));
+        Assert.Equal(Names(HostProviders.CalDav), Names(HostProviders.CardDav));
+        Assert.Empty(Names(HostProviders.Microsoft));
     }
 
     /// <summary>[S-20650] The logo stands on the account's card and on the card that adds one; a warning in its place while it needs signing in.</summary>

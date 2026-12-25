@@ -98,6 +98,7 @@ public static class DisplayMenu
         // [S-20331] Off, nothing under it reaches anything: it is not shown (what was set is kept for when it is on again).
         if (on)
         {
+            lines.Add(new SettingsSeparator(Keys.On(id) + "/-"));
             lines.AddRange(Shown(host, id));
         }
 
@@ -142,6 +143,7 @@ public static class DisplayMenu
         yield return new SettingsSlider(Keys.Scale(id), Str.Display_WidgetScale_Label.Text(), Glyphs.Scale, scale * 100,
             DesignNumbers.DisplayScale.Min * 100, DesignNumbers.DisplayScale.Max * 100, DesignNumbers.DisplayScale.Step * 100, v => SettingsMenu.Percent(v / 100), v => host.SetScale(id, v / 100));
 
+        yield return new SettingsSeparator(Keys.ViewBar(id) + "/-bar");
         foreach (var line in ViewBar(host, id))
         {
             yield return line;

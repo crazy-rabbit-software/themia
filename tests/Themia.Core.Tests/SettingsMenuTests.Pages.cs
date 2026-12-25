@@ -161,7 +161,7 @@ public sealed partial class SettingsMenuTests
         var views = SettingsPages.Views(world.Views);
 
         Assert.Equal([DisplayMenu.Keys.Heading, DisplayMenu.Keys.All], display.Sections.Select(s => s.Key));
-        Assert.Equal([ViewsMenu.Keys.Heading], views.Sections.Select(s => s.Key));
+        Assert.Equal([ViewsMenu.Keys.Heading, ViewsMenu.Keys.Add], views.Sections.Select(s => s.Key));
         Assert.All(views.Sections[0].Lines.OfType<SettingsSubmenu>(), i => Assert.NotNull(i.Order));
     }
 
@@ -242,7 +242,7 @@ public sealed partial class SettingsMenuTests
         Assert.Equal(SettingsRowKind.Text, SettingsRows.KindOf(new SettingsField("f", "F", null, string.Empty, _ => { })));
         Assert.Equal(SettingsRowKind.Text, SettingsRows.KindOf(new SettingsAsk("a", "A", null, string.Empty, string.Empty, _ => null, _ => { })));
         Assert.Equal(SettingsRowKind.Action, SettingsRows.KindOf(new SettingsCommand("c", "C", null, Nothing)));
-        Assert.Equal(SettingsRowKind.Ask, SettingsRows.KindOf(SettingsCommand.Asking("q", "Q", null, new SettingsConfirm("Sure?", "Do", Nothing))));
+        Assert.Equal(SettingsRowKind.Action, SettingsRows.KindOf(SettingsCommand.Asking("q", "Q", null, new SettingsConfirm("Sure?", "Do", Nothing))));
         Assert.Equal(SettingsRowKind.Item, SettingsRows.KindOf(new SettingsItem("i", "I", null, [])));
         Assert.Equal(SettingsRowKind.Note, SettingsRows.KindOf(new SettingsNote("n", "N")));
         Assert.Equal(SettingsRowKind.Note, SettingsRows.KindOf(new SettingsReading("r", "R", null, "1")));

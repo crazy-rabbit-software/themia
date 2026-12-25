@@ -90,9 +90,8 @@ public sealed class TasksMenuTests
             ],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
 
-        // [S-20044] [S-19003] The Layout tab: the density, then the due date, its part, in the Details card.
-        Assert.Equal([Str.Kit_Density.Text(), Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details)], lines.StyleLines.Select(l => l.Text));
-        Assert.Equal([TasksStr.WidgetsC_Tasks_Settings_ShowDue_Label.Text()], lines.StyleLines[1].Children!.Select(l => l.Text));
+        // [S-20044] [S-19003] The Layout tab: the density, then the due date, its one part, the switch alone.
+        Assert.Equal([Str.Kit_Density.Text(), TasksStr.WidgetsC_Tasks_Settings_ShowDue_Label.Text()], lines.StyleLines.Select(l => l.Text));
     }
 
     [Fact]

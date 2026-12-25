@@ -198,3 +198,19 @@ internal sealed partial class AirMetricView : MetricView
 [JsonSerializable(typeof(AirOliveConfig))]
 [JsonSerializable(typeof(AirRagweedConfig))]
 internal sealed partial class AirFactsJsonContext : JsonSerializerContext;
+
+/// <summary>[S-22966] A kind of the family with a graph over time, and so with a type of it.</summary>
+public abstract class AirGraphConfig(string key) : AirMetricConfig(key), IGraphLook
+{
+    /// <inheritdoc />
+    public ChartType Chart { get; set; } = ChartType.Bars;
+
+    public override WidgetConfig Clone()
+    {
+        var copy = (AirGraphConfig)base.Clone();
+        copy.Chart = Chart;
+        return copy;
+    }
+
+    public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. ChartLooks.Repair(this, Kind.Value)];
+}

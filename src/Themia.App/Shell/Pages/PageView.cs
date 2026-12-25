@@ -147,7 +147,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
     FrameworkElement IInputPage.RowOf(PageRow row, int level, bool first) => RowOf(row, level, inside: true, first);
 
     /// <inheritdoc/>
-    void IInputPage.UseTool(PageRow row, PageTool tool, bool inside) => UseTool(row, tool, inside);
+    void IInputPage.UseTool(PageTool tool) => UseTool(tool);
 
     /// <inheritdoc/>
     void IInputPage.FocusHead(string key) => Refocus(new FocusTag(key + "#head", 0));
@@ -269,13 +269,10 @@ internal sealed partial class PageView : ContentControl, IInputPage
         Drawings++;
         // [S-2361] A sub-page whose row went closes; [S-2351] a section whose row went (a view deleted, a list's item
         // removed) goes with it.
-        if (_nav.Prune(Nav(_model)))
-        {
-            _question = null;
-        }
+        _ = _nav.Prune(Nav(_model)); // ignore: whether a section went; this drawing says it.
 
         // [S-2361] [S-2351] What this drawing's cards are drawn with: the section asked in place is its card's.
-        var asked = _nav.Asks.Open is { } open ? new PageAsked(open, _question?.Question, _typed.GetValueOrDefault(open + "#ask")) : null;
+        var asked = _nav.Asks.Open is { } open ? new PageAsked(open, _typed.GetValueOrDefault(open + "#ask")) : null;
         _marks = new PageMarks(_nav.Open, _nav.Unfolded, _typed, _refused, _lookups.Answered, asked);
 
         try
@@ -335,7 +332,6 @@ internal sealed partial class PageView : ContentControl, IInputPage
     public bool Open(IReadOnlyList<string> path)
     {
         ArgumentNullException.ThrowIfNull(path);
-        _question = null;
         _model ??= _build();
 
         // [S-3534] [S-2345] Its tab, its sub-pages, its cards opened and a picker inside one unfolded, a line that asks asked.
@@ -400,7 +396,6 @@ internal sealed partial class PageView : ContentControl, IInputPage
     public void Close()
     {
         _nav.Close();
-        _question = null;
         _closedAt = null;
         foreach (var asked in _typed.Keys.Where(k => k.EndsWith("#ask", StringComparison.Ordinal)).ToList())
         {
@@ -445,7 +440,6 @@ internal sealed partial class PageView : ContentControl, IInputPage
             var strip = PageTabButton.Strip(model.Tabs.Select(t => (t.Key, t.Title)), tab.Key, key =>
             {
                 _nav.ChooseTab(Nav(_model!), key);
-                _question = null;
                 Redraw();
             });
             strip.Margin = new Thickness(0, first ? 0 : P.TabsGap - P.CardGap, 0, P.TabsGap);
@@ -491,7 +485,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
         Border? foot = null;
         foreach (var card in SettingsRows.Cards(rows, r => r.Kind))
         {
-            if (card[0] is var lead && CommandField.Foot(lead) && AskOf(lead) is null && card.Skip(1).All(r => r.Kind == SettingsRowKind.Note))
+            if (card[0] is var lead && CommandField.Foot(lead) && card.Skip(1).All(r => r.Kind == SettingsRowKind.Note))
             {
                 foot = new Border
                 {
@@ -885,7 +879,6 @@ internal sealed partial class PageView : ContentControl, IInputPage
     internal void DebugTab(string key)
     {
         _nav.ChooseTab(Nav(_model ??= _build()), key);
-        _question = null;
         Redraw();
     }
 
@@ -935,7 +928,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
             return false;
         }
 
-        UseTool(row, tools[index], inside: Nav(_model).CardOf(key) is not null);
+        UseTool(tools[index]);
         return true;
     }
 #endif

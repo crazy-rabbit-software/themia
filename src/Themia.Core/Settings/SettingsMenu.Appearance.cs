@@ -128,7 +128,7 @@ public static partial class SettingsMenu
         foreach (var preset in DesignPresets.All)
         {
             var id = preset.Id;
-            options.Add(new SettingsRadio(key + "/" + id, preset.Label, match == id, () => PickPreset(host, key, id)));
+            options.Add(new SettingsRadio(key + "/" + id, preset.Label, match == id, () => PickPreset(host, id)));
         }
 
         if (match is null)
@@ -140,10 +140,9 @@ public static partial class SettingsMenu
     }
 
     /// <summary>
-    /// [S-6483] Apply a preset; asked first where it would overwrite a look of the user's own, [S-2351] in place in the
-    /// Style card (<paramref name="key"/>'s).
+    /// [S-6483] Apply a preset; asked first where it would overwrite a look of the user's own ([S-3727]).
     /// </summary>
-    private static void PickPreset(ISettingsMenuHost host, string key, DesignPresetId id)
+    private static void PickPreset(ISettingsMenuHost host, DesignPresetId id)
     {
         var design = host.State.Design;
         if (DesignPresets.Match(design) == id)
@@ -155,7 +154,7 @@ public static partial class SettingsMenu
 
         if (DesignPresets.ReplacesCustomLook(design, id))
         {
-            host.Confirm(key, new SettingsConfirm(
+            host.Confirm(new SettingsConfirm(
                 Str.Shell_Appearance_ReplaceLook_Title.Text(),
                 Str.Shell_Appearance_ReplaceLook_Action.Text(),
                 Apply,

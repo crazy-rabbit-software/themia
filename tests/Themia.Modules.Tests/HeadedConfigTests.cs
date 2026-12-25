@@ -9,6 +9,7 @@ using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
+using Themia.Widget.Folder;
 using Xunit;
 
 namespace Themia.Modules.Tests;
@@ -100,11 +101,12 @@ public sealed class HeadedConfigTests
         Assert.Equal([.. icons, .. head], Layout("contacts", "grid"));
         Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text(), .. head], Layout("contacts", "table"));
 
-        // A Folder: under the list's lines its details, a Table's columns and the extensions.
+        // A Folder: under the list's lines its details (one alone on the level itself, [S-19003]), a Table's columns and the extensions.
         string[] own = [Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), Str.Folder_ShowExtMenu.Text()];
+        var path = FolderStr.Folder_Settings_Path.Text();
         Assert.Equal([Str.Kit_Density.Text(), .. own, .. head], Layout("folder", "list"));
-        Assert.Equal([.. icons, .. own, .. head], Layout("folder", "grid"));
-        Assert.Equal([Str.Items_ColumnTitles.Text(), own[0], "Details columns", own[1], .. head], Layout("folder", "details"));
+        Assert.Equal([.. icons, path, own[1], .. head], Layout("folder", "grid"));
+        Assert.Equal([Str.Items_ColumnTitles.Text(), path, "Details columns", own[1], .. head], Layout("folder", "details"));
     }
 
     [Fact]

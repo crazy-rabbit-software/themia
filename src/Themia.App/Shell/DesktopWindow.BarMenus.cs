@@ -131,9 +131,6 @@ internal sealed partial class DesktopWindow
         _keptPreview = null;
     }
 
-    /// <summary>[S-2351] An "are you sure?" asked after a step of its own, in place in the card of the open flyout's row keyed <paramref name="at"/>.</summary>
-    private void ConfirmOnFlyout(string at, SettingsConfirm confirm) => _flyout?.Page.ConfirmAt(at, PageRows.QuestionOf(confirm));
-
     /// <summary>[S-2327] A page's entry opens its flyout, or closes it again; another open closes first.</summary>
     private void TogglePage(SettingsPageId page) => Step(() =>
     {

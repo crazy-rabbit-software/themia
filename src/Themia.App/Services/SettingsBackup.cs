@@ -1,5 +1,6 @@
 using Microsoft.UI;
 using Microsoft.Windows.Storage.Pickers;
+using Themia.App.Widgets;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Settings;
@@ -11,7 +12,7 @@ namespace Themia.App.Services;
 /// [S-3575]..[S-3578] What settings › Back up &amp; reset does to the settings file, the About page's flows run
 /// from the menu's lines: Windows' Save and Open dialogs (<c>Microsoft.Windows.Storage.Pickers</c>,
 /// which take a window id and work unpackaged) owned by the window of the display whose settings it is,
-/// the import's question asked beside that menu, the file opened through the one launcher, the reset.
+/// the import's question and the reset's in Windows' dialog, the file opened through the one launcher, the reset.
 /// How each ended is said under its line; a dialog cancelled says nothing.
 /// </summary>
 internal sealed class SettingsBackup(AppHost host, SettingsOutcomes outcomes)
@@ -63,13 +64,11 @@ internal sealed class SettingsBackup(AppHost host, SettingsOutcomes outcomes)
 
     /// <summary>
     /// [S-495]..[S-497] Pick a file in Windows' Open dialog, read it through the store's own
-    /// validation, ask beside the menu what it would change (<see cref="SettingsMenu.ImportQuestion"/>,
-    /// through <paramref name="confirm"/>), and only on Import keep the current settings beside the
+    /// validation, ask in Windows' dialog what it would change (<see cref="SettingsMenu.ImportQuestion"/>), and only on Import keep the current settings beside the
     /// state file and take it.
     /// </summary>
-    public async void Import(WindowId owner, Action<SettingsConfirm> confirm)
+    public async void Import(WindowId owner)
     {
-        ArgumentNullException.ThrowIfNull(confirm);
         if (Busy)
         {
             return;
@@ -100,9 +99,7 @@ internal sealed class SettingsBackup(AppHost host, SettingsOutcomes outcomes)
             var stateName = Path.GetFileName(host.StatePath);
             var backupName = Path.GetFileName(SettingsTransfer.BackupPath(host.StatePath, DateTime.Now));
 
-            // Asked, not yet done: the line is free again while the question stands.
-            outcomes.Say(row, null);
-            confirm(SettingsMenu.ImportQuestion(preview, stateName, backupName, () =>
+            await Ask(row, Win32Interop.GetWindowFromWindowId(owner), SettingsMenu.ImportQuestion(preview, stateName, backupName, () =>
             {
                 if (host.ImportState(incoming, out var backup) is { } problem)
                 {
@@ -111,7 +108,7 @@ internal sealed class SettingsBackup(AppHost host, SettingsOutcomes outcomes)
                 }
 
                 outcomes.Say(row, new MenuOutcome(Str.SettingsMenu_Imported.Format(("backup", Path.GetFileName(backup)))));
-            }));
+            })).ConfigureAwait(true);
         }
         catch (Exception ex)
         {
@@ -137,8 +134,41 @@ internal sealed class SettingsBackup(AppHost host, SettingsOutcomes outcomes)
         }
     }
 
+    /// <summary>[S-3578] Ask in Windows' dialog over <paramref name="owner"/>; Cancel, a closed dialog and one that could not be shown leave everything as it was.</summary>
+    public async void AskReset(WindowId owner)
+    {
+        if (Busy)
+        {
+            return;
+        }
+
+        const string row = SettingsMenu.Keys.BackupReset;
+        outcomes.Say(row, new MenuOutcome(string.Empty, Busy: true));
+        try
+        {
+            await Ask(row, Win32Interop.GetWindowFromWindowId(owner), SettingsMenu.ResetQuestion(Path.GetFileName(host.StatePath), Reset)).ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            // An async void: nothing may escape it.
+            Log.Error(Scope, "reset failed", ex);
+            outcomes.Say(row, null);
+        }
+    }
+
+    /// <summary>[S-3577] [S-3578] <paramref name="question"/> in Windows' dialog over <paramref name="owner"/>, the file's lines greyed meanwhile; done only on its button.</summary>
+    private async Task Ask(string row, nint owner, SettingsConfirm question)
+    {
+        var sure = await ConfirmDialog.OverAsync(owner, question.Question, question.Detail, question.Accept).ConfigureAwait(true);
+        outcomes.Say(row, null);
+        if (sure)
+        {
+            question.Done();
+        }
+    }
+
     /// <summary>[S-892] Back to a fresh profile, what is there now kept beside the settings file. Already asked.</summary>
-    public void Reset()
+    private void Reset()
     {
         const string row = SettingsMenu.Keys.BackupReset;
         if (host.ResetAll(out var backup) is { } problem)
@@ -151,5 +181,5 @@ internal sealed class SettingsBackup(AppHost host, SettingsOutcomes outcomes)
     }
 
     /// <summary>[S-3576] One of Windows' dialogs is up: nothing else of the file is started.</summary>
-    private bool Busy => outcomes.Busy(SettingsMenu.Keys.BackupExport) || outcomes.Busy(SettingsMenu.Keys.BackupImport);
+    private bool Busy => outcomes.Busy(SettingsMenu.Keys.BackupExport) || outcomes.Busy(SettingsMenu.Keys.BackupImport) || outcomes.Busy(SettingsMenu.Keys.BackupReset);
 }

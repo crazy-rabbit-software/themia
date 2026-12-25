@@ -1,4 +1,8 @@
 {
   "widget.weatherCurrent.label": "Àkópọ̀ ojú ọjọ́",
-  "widgetsA.catalog.weather.description": "Ipò ojú ọjọ́ níbi tí o wà"
+  "widgetsA.catalog.weather.description": "Ipò ojú ọjọ́ níbi tí o wà",
+  "weatherNow.feelsLike": "Bí ó ṣe rí lára",
+  "weatherNow.wind": "Afẹ́fẹ́",
+  "weatherNow.humidity": "Ọ̀rinrin",
+  "weatherNow.rain": "Òjò"
 }

@@ -771,10 +771,10 @@ internal static partial class DeskSelectCheck
                     surface.PressEnded(held);
                     await stand.ReadyAsync($"{name} dropped on the page").ConfigureAwait(true);
                     var stays = surface.OpenUnplacedPart is { DropShown: false };
-                    var all = running.State.Views[0].DesktopIcons == ViewDesktopIcons.All;
+                    var all = running.State.Views[0].NewIcons == NewDesktopIcons.Placed;
                     var ok = over && lit && picture && Listed(key) && !OnView(key) && !InFence(key) && stays && all;
                     report.Expect(ok, $"{name} moved onto the open page ({tag}, in a fence before {fencedBefore}): over it {over}, the page lit {lit}, the picture under the pointer {picture}"
-                        + $", listed on the page {Listed(key)}, off the view {!OnView(key)}, the page still open and unlit {stays}, the view still All {all}");
+                        + $", listed on the page {Listed(key)}, off the view {!OnView(key)}, the page still open and unlit {stays}, new icons still placed {all}");
                 }
 
                 async Task FromPageAsync(string name, string tag, double x, double y)

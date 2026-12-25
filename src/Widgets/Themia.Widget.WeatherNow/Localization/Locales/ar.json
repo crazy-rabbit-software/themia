@@ -1,4 +1,8 @@
 {
   "widget.weatherCurrent.label": "ملخص الطقس",
-  "widgetsA.catalog.weather.description": "الأحوال الجوية حيث أنت"
+  "widgetsA.catalog.weather.description": "الأحوال الجوية حيث أنت",
+  "weatherNow.feelsLike": "الإحساس",
+  "weatherNow.wind": "الرياح",
+  "weatherNow.humidity": "الرطوبة",
+  "weatherNow.rain": "مطر"
 }

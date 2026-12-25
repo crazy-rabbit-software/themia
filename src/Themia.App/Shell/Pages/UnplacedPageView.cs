@@ -22,8 +22,7 @@ using P = Themia.Sdk.Kit.ShellMetrics.Page;
 namespace Themia.App.Shell;
 
 /// <summary>[S-13700] What the Unplaced icons page shows now: the view's unplaced items.</summary>
-/// <param name="Holds">Whether the view shown on the page's display shows desktop icons at all (<see cref="DesktopViews.Holds"/>).</param>
-internal sealed record UnplacedModel(bool Holds, IReadOnlyList<DesktopItem> Items)
+internal sealed record UnplacedModel(IReadOnlyList<DesktopItem> Items)
 {
     /// <summary>[S-13711] The page's title: "Not on &lt;view&gt;" (<see cref="UnplacedItems.Title"/>).</summary>
     public string Title { get; init; } = string.Empty;
@@ -103,7 +102,7 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
 
     /// <summary>[S-13707] The desktop icon's kind (the one whose config is an <see cref="IDesktopItemConfig"/>), or null in a build without it.</summary>
     private readonly WidgetDescriptor? _kind = ModuleCatalog.Widgets.FirstOrDefault(d => typeof(IDesktopItemConfig).IsAssignableFrom(d.ConfigType));
-    private UnplacedModel _model = new(true, []);
+    private UnplacedModel _model = new([]);
     private bool _disposed;
 
     /// <summary>The item a press is on and where it began.</summary>
@@ -196,7 +195,7 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
         catch (Exception ex)
         {
             Log.Error(Scope, "the unplaced icons could not be read; the page shows none", ex);
-            _model = new(true, []);
+            _model = new([]);
         }
 
         _search.Visibility = UnplacedItems.Searches(_model.Items.Count) ? Visibility.Visible : Visibility.Collapsed;
@@ -302,8 +301,7 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
 
         _desk.Visibility = _shown.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         _noteCard.Visibility = items.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
-        _note.Text = !_model.Holds ? Str.Unplaced_Page_NoneHere.Text()
-            : _model.Items.Count == 0 ? Str.Unplaced_Page_None.Text()
+        _note.Text = _model.Items.Count == 0 ? Str.Unplaced_Page_None.Text()
             : Str.AddMenu_NoResults.Format(("query", (query ?? string.Empty).Trim()));
         Fill();
         Paint();
@@ -442,10 +440,7 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
         root.AddHandler(DoubleTappedEvent, new DoubleTappedEventHandler((_, e) =>
         {
             e.Handled = true;
-            if (_model.Holds)
-            {
-                Do(() => _commands.Place([key]));
-            }
+            Do(() => _commands.Place([key]));
         }), handledEventsToo: true);
         return new Cell(key, root, view);
     }
@@ -483,7 +478,7 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
     /// <summary>[S-13705] Past the drag's dead zone the press drags what it acts on off the page, onto the desktop.</summary>
     private void OnMoved(UIElement cell, PointerRoutedEventArgs e)
     {
-        if (_press is not { } press || !e.GetCurrentPoint(cell).Properties.IsLeftButtonPressed || !_model.Holds)
+        if (_press is not { } press || !e.GetCurrentPoint(cell).Properties.IsLeftButtonPressed)
         {
             return;
         }
@@ -536,7 +531,7 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
 
         if (key == WidgetKey.Enter)
         {
-            if (_selection.Count > 0 && _model.Holds)
+            if (_selection.Count > 0)
             {
                 Do(() => _commands.Place(_selection.Selected));
             }

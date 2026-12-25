@@ -20,9 +20,9 @@ public sealed class WeatherNowMenuTests
     }
 
     [Fact]
-    public void S6174_nothing_stands_under_style()
+    public void S21195_the_graphs_type_is_its_one_look()
     {
-        Assert.Empty(Build(new WeatherNowConfig()).StyleLines);
+        Assert.Equal([Str.Chart_Type.Text()], Build(new WeatherNowConfig()).StyleLines.Select(l => l.Text));
     }
 
     [Fact]

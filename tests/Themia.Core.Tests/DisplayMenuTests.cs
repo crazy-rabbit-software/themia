@@ -206,10 +206,34 @@ public sealed class DisplayMenuTests
         var host = new FakeHost();
         Assert.Equal(
             [DisplayMenu.Keys.On("a"), DisplayMenu.Keys.View("a"), DisplayMenu.Keys.Scale("a"), Bar("a")],
-            Card(host, "a").Lines.Where(l => !l.Inset).Select(l => l.Key));
+            Card(host, "a").Lines.Where(l => !l.Inset && l is not SettingsSeparator).Select(l => l.Key));
 
         host.State.DisabledMonitors.Add("a");
         Assert.Equal([DisplayMenu.Keys.On("a")], Card(host, "a").Lines.Select(l => l.Key));
+    }
+
+    /// <summary>[S-22969] Three groups with a line between: whether Themia is here, the widgets' part, the view bar's.</summary>
+    [Fact]
+    public void S22969_a_displays_rows_stand_in_groups()
+    {
+        var groups = Card(new FakeHost(), "a").Lines.Aggregate(new List<List<string>> { new() }, (all, line) =>
+        {
+            if (line is SettingsSeparator)
+            {
+                all.Add([]);
+            }
+            else
+            {
+                all[^1].Add(line.Key);
+            }
+
+            return all;
+        });
+
+        Assert.Equal(3, groups.Count);
+        Assert.Equal([DisplayMenu.Keys.On("a")], groups[0]);
+        Assert.Equal([DisplayMenu.Keys.View("a"), DisplayMenu.Keys.Scale("a")], groups[1]);
+        Assert.Equal(DisplayMenu.Keys.ViewBar("a"), groups[2][0]);
     }
 
     [Fact]
@@ -218,14 +242,14 @@ public sealed class DisplayMenuTests
         var host = new FakeHost();
         var b = Bar("a");
         var lines = Card(host, "a").Lines;
-        Assert.DoesNotContain(lines, l => l is SettingsHeading or SettingsSeparator);
-        Assert.All(lines.Where(l => l.Key.StartsWith(b + "/", StringComparison.Ordinal)), l => Assert.True(l.Inset, l.Key));
+        Assert.DoesNotContain(lines, l => l is SettingsHeading);
+        Assert.All(lines.Where(l => l is not SettingsSeparator && l.Key.StartsWith(b + "/", StringComparison.Ordinal)), l => Assert.True(l.Inset, l.Key));
         Assert.All(In<SettingsSubmenu>(host, "a", b + "/views").Lines.OfType<SettingsToggle>().Skip(1), t => Assert.True(t.Marked));
 
         In<SettingsToggle>(host, "a", b).Set(false);
 
         lines = Card(host, "a").Lines;
-        Assert.DoesNotContain(lines, l => l.Key.StartsWith(b + "/", StringComparison.Ordinal));
+        Assert.DoesNotContain(lines, l => l is not SettingsSeparator && l.Key.StartsWith(b + "/", StringComparison.Ordinal));
         Assert.False(In<SettingsToggle>(host, "a", b).On);
         In<SettingsToggle>(host, "a", b).Set(true);
         Assert.Contains(Card(host, "a").Lines, l => l.Key == b + "/type");
@@ -250,7 +274,7 @@ public sealed class DisplayMenuTests
 
         Assert.Equal(
             [DisplayMenu.Keys.On("a"), DisplayMenu.Keys.Scale("a"), Bar("a"), Bar("a") + "/type", Bar("a") + "/labels", Bar("a") + "/position", Bar("a") + "/size"],
-            Card(host, "a").Lines.Select(l => l.Key));
+            Card(host, "a").Lines.Where(l => l is not SettingsSeparator).Select(l => l.Key));
         Assert.DoesNotContain(DisplayMenu.Root(host), l => l.Key == DisplayMenu.Keys.All || l.Key == DisplayMenu.Keys.NewDisplays);
     }
 

@@ -67,6 +67,17 @@ internal static class SceneRender
         run => DrawAsync(run, ReadRecipe(run)),
         Theme: args => RecipeTheme(args));
 
+    /// <summary>[S-22971] A prefilled view, drawn as a scene of its own.</summary>
+    public static RenderCommand View { get; } = new(
+        RenderVerb.Render,
+        "view",
+        "<id> <out.png> [--screen WxH] [--theme light|dark] [--scale <n>]",
+        """
+        a view Add a view offers filled, as a display of --screen DIPs (1920x1080 when not given) lays it, on a sample wallpaper [S-22971]
+        """,
+        run => DrawAsync(run, ReadView(run)),
+        Theme: args => RecipeTheme(args));
+
     /// <summary>
     /// The application theme a scene is drawn in, chosen before the resources load: the scene's own (dark unless it says
     /// light); null when the file or the scene cannot be read, which the run then refuses.
@@ -176,6 +187,29 @@ internal static class SceneRender
         // [S-2475] The placed widgets as they stand on the desktop; --edit draws them selected under the bar, their page open.
         var file = ReadyMadeScene.Of(recipe, states, edit: run.Has("--edit"), RecipeTheme(run.Args));
         return Finish(run, file, file.Scenes[0], Path.Combine(Environment.CurrentDirectory, "recipe.json"), outPath, scale, sampleWhereOffered: true);
+    }
+
+    private static Job ReadView(RenderRun run)
+    {
+        if (ViewTemplates.Find(run.Arg(0)) is not { } template)
+        {
+            throw run.Usage($"no prefilled view \"{run.Arg(0)}\" (has: {string.Join(", ", ViewTemplates.All.Select(t => t.Id))})");
+        }
+
+        var screen = SceneScreen.Default;
+        if (run.Option("--screen") is { } asked)
+        {
+            var parts = asked.Split('x');
+            if (parts.Length != 2 || !int.TryParse(parts[0], CultureInfo.InvariantCulture, out var w) || !int.TryParse(parts[1], CultureInfo.InvariantCulture, out var h) || w < 320 || h < 320)
+            {
+                throw run.Usage($"--screen {asked}: WxH in DIPs, as 1536x864");
+            }
+
+            screen = new SceneScreen(w, h);
+        }
+
+        var file = ViewTemplateScene.Of(template, screen, RecipeTheme(run.Args));
+        return Finish(run, file, file.Scenes[0], Path.Combine(Environment.CurrentDirectory, "view.json"), run.Arg(1), Scale(run), sampleWhereOffered: true);
     }
 
     /// <summary>The scene's widgets built and its wallpaper found: the job, or a usage error saying why not.</summary>
@@ -375,7 +409,6 @@ internal static class SceneRender
         }
 
         // [S-1500] A confirmation a state opens is drawn inside the window, as on --render widget.
-        ConfirmFlyout.RenderInWindow = true;
         var shot = Path.GetFileName(job.OutPath);
         await RenderHarness.SettleAsync(canvas, shot).ConfigureAwait(true);
 

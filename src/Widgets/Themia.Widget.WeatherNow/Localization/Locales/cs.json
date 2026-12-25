@@ -1,5 +1,9 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widget.weatherCurrent.label": "Přehled počasí",
-  "widgetsA.catalog.weather.description": "Počasí tam, kde jsi"
+  "widgetsA.catalog.weather.description": "Počasí tam, kde jsi",
+  "weatherNow.feelsLike": "Pocitově",
+  "weatherNow.wind": "Vítr",
+  "weatherNow.humidity": "Vlhkost",
+  "weatherNow.rain": "Déšť"
 }

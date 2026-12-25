@@ -207,7 +207,6 @@ public sealed partial class DockGuardTests
         => Assert.Equal(
             [
                 "src/Themia.App/Shell/WidgetCard.Fault.cs",
-                "src/Themia.Sdk.WinUI/Widgets/ConfirmFlyout.cs",
                 "src/Themia.Sdk.WinUI/Widgets/ItemMenu.cs",
                 "src/Widgets/Themia.Widget.Folder/FolderView.Commands.cs",
                 "src/Widgets/Themia.Widget.Scratchpad/ScratchpadView.FullScreen.cs",

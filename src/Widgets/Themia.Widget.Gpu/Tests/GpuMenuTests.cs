@@ -35,7 +35,7 @@ public sealed class GpuMenuTests
         var menu = Build(new GpuConfig(), [Two[0]]);
 
         Assert.Empty(Own(menu));
-        Assert.Empty(menu.StyleLines);
+        Assert.Equal(Str.Chart_Type.Text(), Assert.Single(menu.StyleLines).Text); // [S-22966]
     }
 
     [Fact]

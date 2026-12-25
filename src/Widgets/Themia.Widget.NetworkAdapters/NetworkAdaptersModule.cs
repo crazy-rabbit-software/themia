@@ -63,6 +63,7 @@ public sealed class NetworkAdaptersModule : IWidgetModule
 
         // [S-19927] The Layout tab: every list's.
         ListLayoutLines.Add(menu, list, AdapterRows.Parts, ItemMenuLines.DevicePartName);
+        ChartMenuLines.Add(menu, list);
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new NetworkAdaptersView(host);

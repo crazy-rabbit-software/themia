@@ -98,7 +98,7 @@ public static partial class SettingsMenu
         lines.Add(new SettingsNote(key + "/status/detail", LicenseText.Detail(status)));
         if (status.IsLimited)
         {
-            lines.AddRange(Allowance(host, key));
+            lines.Add(Allowance(host, key));
         }
 
         lines.Add(new SettingsSeparator(key + "/-store"));
@@ -107,15 +107,18 @@ public static partial class SettingsMenu
     }
 
     /// <summary>
-    /// [S-3571] The free allowance as readings, the way Windows reads out storage: "12 of 20" widgets
-    /// (every view and its widgets) and "2 of 2" views.
+    /// [S-3571] What is used of the free allowance, two gauges side by side under the words (owner, 2026-12-25): "2 of 3"
+    /// views and "12 of 20" widgets (every view and its widgets).
     /// </summary>
-    private static IEnumerable<SettingsLine> Allowance(ISettingsMenuHost host, string key)
+    private static SettingsGauges Allowance(ISettingsMenuHost host, string key)
     {
         var usage = LicenseUsage.Of(host.State);
-        yield return new SettingsSeparator(key + "/-usage");
-        yield return new SettingsReading(key + "/widgets", Str.Settings_License_QuotaWidgets.Text(), Glyphs.Grid, Of(usage.Widgets, LicenseRules.FreeWidgetLimit));
-        yield return new SettingsReading(key + "/views", Str.Settings_License_QuotaViews.Text(), Glyphs.View, Of(usage.Views, LicenseRules.FreeViewLimit));
+        static SettingsGauge Gauge(Str name, int used, int limit) => new(name.Text(), Of(used, limit), (double)used / limit);
+        return new SettingsGauges(key + "/usage",
+        [
+            Gauge(Str.Settings_License_QuotaViews, usage.Views, LicenseRules.FreeViewLimit),
+            Gauge(Str.Settings_License_QuotaWidgets, usage.Widgets, LicenseRules.FreeWidgetLimit),
+        ]);
     }
 
     /// <summary>[S-3571] "12 of 20", in the language's numbers.</summary>

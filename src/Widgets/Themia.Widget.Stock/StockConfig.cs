@@ -37,7 +37,7 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
     /// <summary>[S-17700] What it shows: a stock (the default) or an exchange rate.</summary>
     public StockShows Shows { get; set; } = StockShows.Stock;
 
-    /// <summary>[S-17702] How its graph draws the history: candles (a stock's own periods), bars as the system widgets', or a filled line.</summary>
+    /// <summary>[S-17702] How its graph draws the history: candles (a stock's own periods), bars as the system widgets', a filled line, or the line alone.</summary>
     public ChartType Chart { get; set; } = ChartType.Candles;
 
     /// <summary>Nothing is written in the graph (WR-187).</summary>
@@ -47,10 +47,10 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
         set { }
     }
 
-    IReadOnlyList<ChartType> IChartLooks.ChartTypes => HasPeriods ? Types : Lines;
+    IReadOnlyList<ChartType> IChartLooks.ChartTypes => HasPeriods ? Types : ChartLooks.Graphs;
 
-    /// <summary>[S-17702] A stock's, and those of a history without periods.</summary>
-    private static readonly IReadOnlyList<ChartType> Types = [ChartType.Candles, ChartType.Bars, ChartType.Area], Lines = [ChartType.Bars, ChartType.Area];
+    /// <summary>[S-17702] A stock's; a history without periods has every graph's.</summary>
+    private static readonly IReadOnlyList<ChartType> Types = [ChartType.Candles, .. ChartLooks.Graphs];
 
     ChartType IChartLooks.DefaultChart => HasPeriods ? ChartType.Candles : ChartType.Bars;
 

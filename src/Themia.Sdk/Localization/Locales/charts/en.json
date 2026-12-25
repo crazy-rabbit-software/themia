@@ -1,5 +1,6 @@
 {
   "$englishOnly": [
+    "chart.graph",
     "chart.type",
     "chart.type.area",
     "chart.type.line",
@@ -16,7 +17,8 @@
     "metric.open.drive",
     "text.open.player"
   ],
-  "chart.type": "Chart type",
+  "chart.graph": "Graph",
+  "chart.type": "Graph type",
   "chart.type.area": "Area",
   "chart.type.line": "Line",
   "chart.type.bars": "Bars",

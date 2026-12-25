@@ -22,6 +22,7 @@ internal sealed partial class MeterPanel : PlacedPanel
     private readonly List<Written> _texts = [];
     private readonly List<MeterArchView> _arcs = [];
     private readonly List<MeterPiecesView> _drawn = [];
+    private readonly List<MeterTraceView> _traces = [];
     private readonly List<SkyMoonDisc> _moons = [];
     private MeterFacts? _facts;
     private MeterRoom _room;
@@ -38,9 +39,9 @@ internal sealed partial class MeterPanel : PlacedPanel
     }
 
     /// <summary>What of the card is not the panel's: its title bar's height, whether the body may name the card, its ground, its layout.</summary>
-    public void Stand(double bar, bool named, bool edgeless, MeterStyle style)
+    public void Stand(double bar, bool named, bool edgeless, MeterStyle style, ChartType chart)
     {
-        var room = new MeterRoom(0, 0, bar, named, edgeless, style);
+        var room = new MeterRoom(0, 0, bar, named, edgeless, style, chart);
         if (room != _room)
         {
             _room = room;
@@ -56,7 +57,7 @@ internal sealed partial class MeterPanel : PlacedPanel
         }
 
         var face = MeterLayout.Fit(facts, _room with { Width = width, Height = height + _room.Bar }, (text, step) => _ruler.Wide(text, MeterSteps.Of(step)));
-        var (texts, arcs, drawn, moons) = (0, 0, 0, 0);
+        var (texts, arcs, drawn, traces, moons) = (0, 0, 0, 0, 0);
         foreach (var part in face.Parts)
         {
             switch (part)
@@ -77,6 +78,11 @@ internal sealed partial class MeterPanel : PlacedPanel
                     var view = Next(_drawn, ref drawn, static () => new MeterPiecesView());
                     view.Show(picture.Pieces);
                     Put(view, picture.Box);
+                    break;
+                case MeterTraced traced:
+                    var line = Next(_traces, ref traces, static () => new MeterTraceView());
+                    line.Show(traced.Trace, _room.Edgeless);
+                    Put(line, traced.Box);
                     break;
                 case MeterMoon moon:
                     var disc = Next(_moons, ref moons, static () => new SkyMoonDisc());

@@ -162,7 +162,6 @@ internal static class InlineCheckRender
             var window = RenderRaster.MakeWindow(harness, "Themia inline check", new Grid { Children = { page } });
             UiLanguage.ApplyLanguageOnly(page);
             RenderRaster.Show(window, Width, Height);
-            ConfirmFlyout.RenderInWindow = true;
 
             // The sample machine: this PC's processes, adapters and drives move between the two drawings.
             harness.UseServices(sampleMachine: true);

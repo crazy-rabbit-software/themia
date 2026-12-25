@@ -1,5 +1,6 @@
 using Themia.App.Services;
 using Themia.App.Shell.Motion;
+using Themia.App.Widgets;
 using Themia.Core.Model;
 using Themia.Core.Motion;
 using Themia.Core.Settings;
@@ -171,7 +172,13 @@ internal sealed partial class DesktopWindow
 
         public void SetLanguage(AppLanguage language) => Host.SetLanguage(language);
 
-        public void Confirm(string at, SettingsConfirm confirm) => surface.ConfirmOnFlyout(at, confirm);
+        public async void Confirm(SettingsConfirm confirm)
+        {
+            if (await ConfirmDialog.AskAsync(surface._root, confirm.Question, confirm.Accept, confirm.Detail).ConfigureAwait(true))
+            {
+                RowFrame.Do(confirm.Done);
+            }
+        }
 
         public ILicenceMenuHost Licence => this;
 
@@ -201,22 +208,11 @@ internal sealed partial class DesktopWindow
 
         public void Export() => Host.Backup.Export(surface.WindowId);
 
-        public void Import() => Host.Backup.Import(surface.WindowId, confirm =>
-        {
-            // [S-2351] Asked in place under Import settings, this display's menu open again at its Data tab if it closed meanwhile.
-            if (surface.SettingsOpenAt(SettingsMenu.Keys.Backup))
-            {
-                Confirm(SettingsMenu.Keys.BackupImport, confirm);
-            }
-            else
-            {
-                Core.Diagnostics.Log.Warn(Scope, "the settings menu could not be opened to ask about the import; nothing was imported");
-            }
-        });
+        public void Import() => Host.Backup.Import(surface.WindowId);
 
         public void OpenFile() => Host.Backup.OpenFile();
 
-        public void Reset() => Host.Backup.Reset();
+        public void AskReset() => Host.Backup.AskReset(surface.WindowId);
 
         // ---- [S-3580] About -----------------------------------------------------------------------
 

@@ -58,7 +58,6 @@ internal sealed partial class DesktopWindow
         var view = ViewForThisMonitor(_host.State);
         var metrics = Metrics;
         return new UnplacedModel(
-            DesktopViews.Holds(view),
             _host.UnplacedDesktopItems(view.Id))
         {
             Box = UnplacedItems.Dips(_host.DeskIconBox(metrics), metrics),

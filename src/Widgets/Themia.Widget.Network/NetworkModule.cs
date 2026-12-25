@@ -63,7 +63,7 @@ public abstract class NetworkReadingModule : IWidgetModule
     {
         ArgumentNullException.ThrowIfNull(menu);
         menu.Lines.Add(AdapterMenuLines.Adapter(menu, (NetworkReadingConfig)config, AdapterList.Now()));
-        MeterMenuLines.Span(menu, (NetworkReadingConfig)config);
+        MeterMenuLines.Add(menu, (NetworkReadingConfig)config);
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new MeterCard(host, new NetworkMeter(_role));

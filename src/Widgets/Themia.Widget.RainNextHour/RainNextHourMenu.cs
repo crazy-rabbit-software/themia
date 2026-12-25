@@ -18,5 +18,6 @@ internal static class RainNextHourMenu
 
         menu.Lines.AddRange(WeatherPlaceRows.Lines(menu, config));
         menu.Lines.AddRange(WeatherPlaceRows.Credit(config));
+        ChartMenuLines.Add(menu, config);
     }
 }

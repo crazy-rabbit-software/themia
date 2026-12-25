@@ -50,9 +50,9 @@ public sealed partial class SettingsMenuTests
                     Assert.Equal(SettingsRowKind.Text, SettingsRows.KindOf(line));
                     break;
 
-                // A command asked first asks in place, in its own card.
+                // [S-3727] A command asked first is a button as any other: Windows' dialog asks.
                 case SettingsCommand { Confirm: not null }:
-                    Assert.Equal(SettingsRowKind.Ask, SettingsRows.KindOf(line));
+                    Assert.Equal(SettingsRowKind.Action, SettingsRows.KindOf(line));
                     break;
 
                 // A page of its own holds many lines, never one input alone.
@@ -62,39 +62,19 @@ public sealed partial class SettingsMenuTests
                     break;
             }
 
-            // A tool that asks first asks in place in its thing's card, and does nothing else of its own.
+            // A tool that asks first does nothing else of its own.
             foreach (var tool in (line as SettingsSubmenu)?.Tools ?? [])
             {
                 Assert.False(tool.Confirm is not null && tool.Run is not null, $"'{tool.Key}' both asks and runs");
             }
         }
 
-        // The walk saw the asking lines.
-        Assert.Contains(lines, l => l is SettingsCommand { Confirm: not null });
+        // The walk saw the asking tools.
         Assert.Contains(lines, l => l is SettingsSubmenu { Tools: var tools } && tools.Any(t => t.Confirm is not null));
     }
 
     [Fact]
-    public void S2351_a_page_asks_only_at_a_line_of_its_own()
-    {
-        // The hosts' one way to ask after a step of their own names the line it opens at; the views' host asks nothing.
-        foreach (var method in typeof(ISettingsMenuHost).GetMethods().Where(m => m.GetParameters().Any(p => p.ParameterType == typeof(SettingsConfirm))))
-        {
-            var parameters = method.GetParameters();
-            Assert.Equal(("at", typeof(string)), (parameters[0].Name, parameters[0].ParameterType));
-        }
-
-        Assert.DoesNotContain(typeof(IViewsMenuHost).GetMethods(), m => m.GetParameters().Any(p => p.ParameterType == typeof(SettingsConfirm)));
-        Assert.Null(typeof(SettingsTool).GetProperty("Ask", BindingFlags.Public | BindingFlags.Instance));
-
-        // Where the questions after a step open: the import's under Import settings, the preset's in the Style card.
-        var host = new FakeHost();
-        Assert.NotNull(SettingsPages.PathTo(SettingsPages.General(host), SettingsMenu.Keys.BackupImport));
-        Assert.NotNull(SettingsPages.PathTo(SettingsPages.Appearance(host), SettingsMenu.Keys.Appearance + "/style"));
-    }
-
-    [Fact]
-    public void S2351_a_view_and_an_account_ask_their_delete_and_sign_out_in_their_card()
+    public void S3727_a_views_delete_asks_first_and_does_nothing_unasked()
     {
         var world = new World();
         var view = SettingsPages.Views(world.Views).Sections.SelectMany(s => s.Lines).OfType<SettingsSubmenu>().First(s => s.Card);

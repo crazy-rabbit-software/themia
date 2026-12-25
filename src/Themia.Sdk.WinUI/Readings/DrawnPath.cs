@@ -10,7 +10,7 @@ namespace Themia.Sdk.WinUI.Readings;
 /// [S-22623] A shape drawn again with every reading: its outline is written as path data and handed over as one object, and only when it is another.
 /// Built of a geometry a bar, eight cards made hundreds of objects a second, which the garbage collector stopped the UI thread for.
 /// </summary>
-internal sealed class DrawnPath
+public sealed class DrawnPath
 {
     private string _data = string.Empty;
 
@@ -30,15 +30,25 @@ internal sealed class DrawnPath
     public static void Rectangle(StringBuilder into, double x, double y, double width, double height)
         => into.Append(CultureInfo.InvariantCulture, $"M{x:0.###},{y:0.###}h{width:0.###}v{height:0.###}h{-width:0.###}z");
 
+    /// <summary>A line more through <paramref name="points"/> in <paramref name="into"/>, or <paramref name="closed"/> the outline of an area.</summary>
+    public static void Line(StringBuilder into, IReadOnlyList<Themia.Sdk.Kit.ChartPoint> points, bool closed = false)
+    {
+        for (var i = 0; i < points.Count; i++)
+        {
+            into.Append(CultureInfo.InvariantCulture, $"{(i == 0 ? 'M' : 'L')}{points[i].X:0.###},{points[i].Y:0.###}");
+        }
+
+        if (closed)
+        {
+            into.Append('z');
+        }
+    }
+
     /// <summary>A line through <paramref name="points"/>.</summary>
     public static string Line(IReadOnlyList<Themia.Sdk.Kit.ChartPoint> points)
     {
         var data = new StringBuilder();
-        foreach (var point in points)
-        {
-            data.Append(CultureInfo.InvariantCulture, $"{(data.Length == 0 ? 'M' : 'L')}{point.X:0.###},{point.Y:0.###}");
-        }
-
+        Line(data, points);
         return data.ToString();
     }
 }

@@ -11,6 +11,9 @@ namespace Themia.Core.Widgets;
 /// <param name="At">The hour's stamp: an instant for a temperature, the end of the hour for a precipitation sum.</param>
 public sealed record WeatherHour(DateTimeOffset At)
 {
+    /// <summary>[S-21195] The sky's WMO code, 0 to 99; an hour's own, not the day's.</summary>
+    public int? Code { get; init; }
+
     public double? Temperature { get; init; }
 
     public double? FeelsLike { get; init; }
@@ -74,7 +77,7 @@ public static class WeatherHoursWire
 {
     /// <summary>What the weather graphs ask the forecast API's <c>hourly</c> block for.</summary>
     public const string HourlyFields =
-        "temperature_2m,apparent_temperature,precipitation,precipitation_probability,uv_index"
+        "weather_code,temperature_2m,apparent_temperature,precipitation,precipitation_probability,uv_index"
         + ",wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,pressure_msl";
 
     /// <summary>What the air graph asks the air-quality API's <c>hourly</c> block for.</summary>
@@ -116,6 +119,7 @@ public static class WeatherHoursWire
 
                 hours[at] = new WeatherHour(at)
                 {
+                    Code = At(block.Owner, "weather_code", i, 0, 99) is { } code ? (int)code : null,
                     Temperature = At(block.Owner, "temperature_2m", i, -90, 60),
                     FeelsLike = At(block.Owner, "apparent_temperature", i, -100, 70),
                     Precipitation = At(block.Owner, "precipitation", i, 0, 500),

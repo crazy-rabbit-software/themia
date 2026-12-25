@@ -264,7 +264,7 @@ internal static class RowFrame
 
     /// <summary>[S-3549] An icon button at a row's end: its words the tooltip and its name; [S-2351] one that asks first asks in its card.</summary>
     public static Button ToolButton(IInputPage page, PageRow row, PageTool tool, bool inside)
-        => IconButton(row.Key, tool, () => page.UseTool(row, tool, inside));
+        => IconButton(row.Key, tool, () => page.UseTool(tool));
 
     /// <summary>An icon button of what is keyed <paramref name="key"/> (a row, the header card): its words the tooltip and its name.</summary>
     public static Button IconButton(string key, PageTool tool, Action run)
@@ -338,10 +338,17 @@ internal static class RowFrame
     /// [S-2308] The ground of what a row opened: the secondary card fill across the card, 12 over and under what stands on it;
     /// what stands on it takes its own level's x ([S-20120]). Square at its foot <paramref name="inside"/> a card.
     /// </summary>
-    public static Border Opened(FrameworkElement body, bool inside) => new()
+    public static Border Opened(FrameworkElement body, bool inside)
+    {
+        var ground = Ground(body, inside);
+        ground.Padding = new Thickness(0, I.Pad, 0, I.Pad);
+        return ground;
+    }
+
+    /// <summary>[S-22969] The ground alone, for rows, which keep their own room over and under them. See-through: one inside another is a step further off the card.</summary>
+    public static Border Ground(FrameworkElement body, bool inside) => new()
     {
         Background = ShellBrush.Of(ShellRole.CardSecondary),
-        Padding = new Thickness(0, I.Pad, 0, I.Pad),
         CornerRadius = inside ? new CornerRadius(0) : new CornerRadius(0, 0, P.CardRadius, P.CardRadius),
         Child = body,
     };

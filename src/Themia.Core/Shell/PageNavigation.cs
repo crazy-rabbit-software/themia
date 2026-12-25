@@ -340,43 +340,6 @@ public sealed class PageNavigation
     }
 
     /// <summary>
-    /// [S-2351] [S-3727] A question asked after a step of its own at the row keyed <paramref name="at"/>: the cards it stands
-    /// in open (a picker inside one unfolded, the card's other unfolded pickers kept where the card was open already); on the
-    /// page itself it is the one card open.
-    /// </summary>
-    public void AskAt(NavPage page, string at)
-    {
-        ArgumentNullException.ThrowIfNull(page);
-        ArgumentNullException.ThrowIfNull(at);
-        Asks.Show(at);
-        var path = page.PathTo(at);
-
-        // [S-20312] On the tab its row stands on, whichever was shown while the step before the question was made.
-        if (path.Count > 0 && page.Sections.FirstOrDefault(s => s.Rows.Any(r => r.Key == path[0])) is { } section
-            && page.Tabs.FirstOrDefault(t => t.Sections.Contains(section.Key)) is { } tab)
-        {
-            Tab = tab.Key;
-        }
-
-        if (path.Count > 1)
-        {
-            if (Open != path[0])
-            {
-                Fold(path[0]);
-            }
-
-            foreach (var key in path.Skip(1).Take(path.Count - 2))
-            {
-                _unfolded.Add(key);
-            }
-        }
-        else if (Open != at)
-        {
-            Fold(null);
-        }
-    }
-
-    /// <summary>
     /// [S-2328] A render's click on a line that asks keyed <paramref name="key"/>: the cards along the way opened as a click on
     /// each would (the first the one open, the ones under it unfolded), for its section to be asked in place. True where the
     /// line stands inside a card.

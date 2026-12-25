@@ -18,6 +18,11 @@ public static class MetricMenuLines
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
+        if (config is IGraphLook graph)
+        {
+            ChartMenuLines.Add(menu, graph);
+        }
+
         if (config is IMetricSpan span && Span(menu, span) is { } line)
         {
             menu.StyleLines.Add(line);

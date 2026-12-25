@@ -4,5 +4,9 @@
   ],
   "widget.weatherCurrent.label": "Weather summary",
   "widgetsA.catalog.weather.description": "Conditions where you are",
-  "weatherNow.title": "Weather"
+  "weatherNow.title": "Weather",
+  "weatherNow.feelsLike": "Feels like",
+  "weatherNow.wind": "Wind",
+  "weatherNow.humidity": "Humidity",
+  "weatherNow.rain": "Rain"
 }

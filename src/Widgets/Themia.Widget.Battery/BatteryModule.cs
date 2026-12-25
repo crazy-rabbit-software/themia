@@ -46,7 +46,7 @@ public sealed class BatteryModule : IWidgetModule
     {
         ArgumentNullException.ThrowIfNull(menu);
         menu.Lines.Add(SettingsLine.Separator);
-        MeterMenuLines.Span(menu, (BatteryConfig)config);
+        MeterMenuLines.Add(menu, (BatteryConfig)config);
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new BatteryView(host);

@@ -24,7 +24,7 @@ internal interface IInputPage
     FrameworkElement RowOf(PageRow row, int level, bool first);
 
     /// <summary>[S-3549] A row's icon button used: it does its thing, or asks first in its card.</summary>
-    void UseTool(PageRow row, PageTool tool, bool inside);
+    void UseTool(PageTool tool);
 
     /// <summary>The keyboard on the head of the row keyed <paramref name="key"/>.</summary>
     void FocusHead(string key);

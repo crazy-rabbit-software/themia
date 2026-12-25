@@ -58,9 +58,9 @@ public sealed class NetworkPublicAddressModule() : NetworkMetricModule("publicAd
 
 public sealed class NetworkLocalAddressConfig() : NetworkAdapterMetricConfig("localAddress");
 
-public sealed class NetworkReceivedConfig() : NetworkAdapterMetricConfig("received");
+public sealed class NetworkReceivedConfig() : NetworkAdapterGraphConfig("received");
 
-public sealed class NetworkSentConfig() : NetworkAdapterMetricConfig("sent");
+public sealed class NetworkSentConfig() : NetworkAdapterGraphConfig("sent");
 
 public sealed class NetworkLinkSpeedConfig() : NetworkAdapterMetricConfig("linkSpeed");
 

@@ -56,7 +56,7 @@ public sealed class CpuModule : IWidgetModule
             menu.Lines.Add(menu.Toggle(Glyphs.Cpu, CpuStr.Cpu_Processors.Text(), cpu.Processors, on => cpu.Processors = on));
         }
 
-        MeterMenuLines.Span(menu, cpu);
+        MeterMenuLines.Add(menu, cpu);
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new MeterCard(host, new CpuMeter());

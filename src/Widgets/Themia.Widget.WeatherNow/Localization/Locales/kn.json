@@ -1,4 +1,8 @@
 {
   "widget.weatherCurrent.label": "ಹವಾಮಾನ ಸಾರಾಂಶ",
-  "widgetsA.catalog.weather.description": "ನೀನು ಇರುವಲ್ಲಿನ ಹವಾಮಾನ ಸ್ಥಿತಿ"
+  "widgetsA.catalog.weather.description": "ನೀನು ಇರುವಲ್ಲಿನ ಹವಾಮಾನ ಸ್ಥಿತಿ",
+  "weatherNow.feelsLike": "ಅನಿಸುವುದು",
+  "weatherNow.wind": "ಗಾಳಿ",
+  "weatherNow.humidity": "ಆರ್ದ್ರತೆ",
+  "weatherNow.rain": "ಮಳೆ"
 }

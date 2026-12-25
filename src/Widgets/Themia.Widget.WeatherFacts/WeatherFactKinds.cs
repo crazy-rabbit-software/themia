@@ -127,25 +127,25 @@ public sealed class WeatherSunriseModule() : WeatherFactModule(WeatherFactKind.S
 
 public sealed class WeatherSunsetModule() : WeatherFactModule(WeatherFactKind.Sunset);
 
-public sealed class WeatherTemperatureConfig() : WeatherFactConfig(WeatherFactKind.Temperature);
+public sealed class WeatherTemperatureConfig() : WeatherGraphConfig(WeatherFactKind.Temperature);
 
 public sealed class WeatherHighLowConfig() : WeatherFactConfig(WeatherFactKind.Today);
 
-public sealed class WeatherFeelsLikeConfig() : WeatherFactConfig(WeatherFactKind.FeelsLike);
+public sealed class WeatherFeelsLikeConfig() : WeatherGraphConfig(WeatherFactKind.FeelsLike);
 
-public sealed class WeatherHumidityConfig() : WeatherFactConfig(WeatherFactKind.Humidity);
+public sealed class WeatherHumidityConfig() : WeatherGraphConfig(WeatherFactKind.Humidity);
 
-public sealed class WeatherWindConfig() : WeatherFactConfig(WeatherFactKind.Wind);
+public sealed class WeatherWindConfig() : WeatherGraphConfig(WeatherFactKind.Wind);
 
-public sealed class WeatherPrecipitationConfig() : WeatherFactConfig(WeatherFactKind.Precipitation);
+public sealed class WeatherPrecipitationConfig() : WeatherGraphConfig(WeatherFactKind.Precipitation);
 
-public sealed class WeatherPressureConfig() : WeatherFactConfig(WeatherFactKind.Pressure);
+public sealed class WeatherPressureConfig() : WeatherGraphConfig(WeatherFactKind.Pressure);
 
 public sealed class WeatherUvConfig() : WeatherFactConfig(WeatherFactKind.Uv);
 
 public sealed class WeatherCloudCoverConfig() : WeatherFactConfig(WeatherFactKind.CloudCover);
 
-public sealed class WeatherGustsConfig() : WeatherFactConfig(WeatherFactKind.Gusts);
+public sealed class WeatherGustsConfig() : WeatherGraphConfig(WeatherFactKind.Gusts);
 
 public sealed class WeatherSunriseConfig() : WeatherFactConfig(WeatherFactKind.Sunrise);
 

@@ -25,7 +25,7 @@ public sealed class ClockMenuTests
     public void S1478_the_digital_clock_offers_seconds_under_style_and_no_date_and_no_size()
         => Assert.Equal(
             [ClockStr.Clock_SecondsLabel.Text()],
-            Build(new ClockConfig { Style = ClockStyle.Digital }).StyleLines.SelectMany(l => l.Children!).Select(l => l.Text));
+            Build(new ClockConfig { Style = ClockStyle.Digital }).StyleLines.Select(l => l.Text));
 
     [Fact]
     public void S1478_the_zone_and_beside_a_city_its_offset_and_no_link_to_the_time_format()
@@ -61,8 +61,9 @@ public sealed class ClockMenuTests
     {
         // [S-1476] retired: the line under the time follows the readout's step ([S-6701]); the text size is the settings'.
         var look = Build(new ClockConfig { Style = ClockStyle.Digital, TimeZoneId = "Asia/Tokyo" }).StyleLines;
-        Assert.Equal([PartGroups.Name(PartGroup.Details)], look.Select(l => l.Text));
-        Assert.Equal([ClockStr.Clock_SecondsLabel.Text()], look[0].Children!.Select(l => l.Text));
+
+        // [S-19003] The seconds are on the level itself, in no card of their own (owner, 2026-12-25).
+        Assert.Equal([ClockStr.Clock_SecondsLabel.Text()], look.Select(l => l.Text));
     }
 
     [Fact]
@@ -81,7 +82,7 @@ public sealed class ClockMenuTests
     public void S1478_the_seconds_switch_turns_them_the_other_way()
     {
         var config = new ClockConfig { Style = ClockStyle.Digital, HiddenParts = [Themia.Core.Model.ClockPart.Seconds] };
-        Build(config).StyleLines.Single().Children!.Single(l => l.Text == ClockStr.Clock_SecondsLabel.Text()).Action!();
+        Build(config).StyleLines.Single(l => l.Text == ClockStr.Clock_SecondsLabel.Text()).Action!();
 
         Assert.True(config.DrawsSeconds);
     }

@@ -19,51 +19,40 @@ namespace Themia.App.Shell;
 /// <summary>
 /// [S-2351] What a page asks, asked in place (owner, 2026-11-20: "fence name setting opens a new subpage where i can
 /// enter the name, this should be a section not an own page. this type of settings component should not exist anywhere
-/// in themia settings"): a line of text (Rename…, Add…, a path typed, a fence's name) or a question (Delete…, Reset all,
-/// Sign out) opens as the one inner level of the card of what asks it, under a hairline on the secondary card fill as an
+/// in themia settings"): a line of text (Rename…, Add…, a path typed) opens as the one inner level of the card of what asks it, under a hairline on the secondary card fill as an
 /// inline picker does: the field holding what it holds (selected), why it is refused under it, the accept in its own
-/// words (greyed while refused); or the question, what goes with it, its action and Cancel. Enter gives it; Escape, a
+/// words (greyed while refused). Enter gives it; Escape, a
 /// press anywhere else on the page or the head again closes it, keeping nothing. One at a time per page
-/// (<see cref="AskInPlace"/>, Core's rules). Never a page of its own.
+/// (<see cref="AskInPlace"/>, Core's rules). Never a page of its own. An "are you sure?" is Windows' dialog ([S-3727], <see cref="Confirm"/>).
 /// </summary>
 internal sealed partial class PageView
 {
-    /// <summary>[S-2351] A question asked after a step of its own (<see cref="ConfirmAt"/>) at the open section's row; null for none.</summary>
-    private PageQuestion? _question;
-
     /// <summary>[S-2351] A press away from the open section closed it at this drawing: it is drawn closed on the release, unless something drew since.</summary>
     private int? _closedAt;
 
-    /// <summary>[S-2351] What a row's card asks now: the section's key, the row holding it, its field or its question.</summary>
-    private readonly record struct Asked(string Key, string Holder, PageEdit? Edit, PageQuestion? Question);
+    /// <summary>[S-2351] What a row's card asks now: the section's key, the row holding it and its field.</summary>
+    private readonly record struct Asked(string Key, string Holder, PageEdit Edit);
 
-    /// <summary>
-    /// [S-2351] [S-3727] A question asked after a step of its own (an import's, once its file is read; a preset over a
-    /// look of one's own), in place in the card of the row keyed <paramref name="at"/>: the cards along the way open, the
-    /// section scrolled into sight; only its action does it.
-    /// </summary>
-    public void ConfirmAt(string at, PageQuestion question)
+    /// <summary>[S-3727] An "are you sure?" in Windows' dialog over the page's window; only its action does it. The page may have gone meanwhile: what it asked for is done all the same.</summary>
+    private async void Confirm(PageQuestion question)
     {
-        ArgumentNullException.ThrowIfNull(at);
-        ArgumentNullException.ThrowIfNull(question);
-        _model ??= _build();
-        var keys = FromKeys();
-        _question = question;
-        _typed.Remove(at + "#ask");
-
-        // The cards it stands in open (a picker inside one unfolded); on the page itself it is the one card open.
-        _nav.AskAt(Nav(_model), at);
-        Ask(at, keys);
+        if (await ConfirmDialog.AskAsync(this, question.Question, question.Accept, question.Detail).ConfigureAwait(true))
+        {
+            Do(question.Done);
+            if (IsLoaded)
+            {
+                Rebuild();
+            }
+        }
     }
 
     /// <summary>
-    /// [S-2351] A click on what asks (an asking row's head, a tool that asks first): its section opens in its card (the
+    /// [S-2351] A click on what asks (an asking row's head): its section opens in its card (the
     /// one open on the page where the card stands on the page; any other section closes), or, open, closes keeping nothing.
     /// </summary>
     private void ToggleAsk(string key, string holder, bool inside)
     {
         var keys = FromKeys();
-        _question = null;
         _typed.Remove(key + "#ask");
         if (!_nav.ToggleAsk(key, holder, inside))
         {
@@ -94,18 +83,10 @@ internal sealed partial class PageView
             return;
         }
 
-        // [S-3727] A danger's keyboard on Cancel, so Enter straight after it keeps everything; any other question's on its action.
-        var tag = asked.Key + (asked.Question is null ? "#field" : asked.Question.Danger ? "#cancel" : "#accept");
-        var how = keys ? FocusState.Keyboard : FocusState.Programmatic;
-        switch (Tagged(this, tag))
+        if (Tagged(this, asked.Key + "#field") is TextBox box)
         {
-            case TextBox box:
-                box.Focus(how);
-                box.SelectAll();
-                break;
-            case Control control:
-                control.Focus(how);
-                break;
+            box.Focus(keys ? FocusState.Keyboard : FocusState.Programmatic);
+            box.SelectAll();
         }
     }
 
@@ -119,7 +100,6 @@ internal sealed partial class PageView
             return false;
         }
 
-        _question = null;
         Redraw(() =>
         {
             if (holder is not null)
@@ -135,15 +115,14 @@ internal sealed partial class PageView
     private void DropAsk()
     {
         _nav.Asks.Cancel();
-        _question = null;
     }
 
-    /// <summary>[S-2351] [S-3549] A tool used (its click, its key on its row): one that asks first opens its question in its card; any other does its thing.</summary>
-    private void UseTool(PageRow row, PageTool tool, bool inside)
+    /// <summary>[S-3549] A tool used (its click, its key on its row): one that asks first asks ([S-3727]); any other does its thing.</summary>
+    private void UseTool(PageTool tool)
     {
-        if (tool.Question is not null)
+        if (tool.Question is { } question)
         {
-            ToggleAsk(tool.Key, row.Key, inside);
+            Confirm(question);
         }
         else
         {
@@ -151,40 +130,21 @@ internal sealed partial class PageView
         }
     }
 
-    /// <summary>[S-2351] What <paramref name="row"/>'s card asks now: its own line or question, a question asked at it, or one of its tools'; null for nothing.</summary>
+    /// <summary>[S-2351] What <paramref name="row"/>'s card asks now, its line of text; null for nothing.</summary>
     private Asked? AskOf(PageRow row)
-    {
-        if (_nav.Asks.Open is not { } open)
-        {
-            return null;
-        }
-
-        if (open == row.Key)
-        {
-            if (row.Kind == SettingsRowKind.Ask)
-            {
-                return new Asked(open, row.Key, row.Edit, row.Question);
-            }
-
-            return _question is { } asked ? new Asked(open, row.Key, null, asked) : null;
-        }
-
-        return row.Tools?.FirstOrDefault(t => t.Key == open && t.Question is not null) is { Question: { } question }
-            ? new Asked(open, row.Key, null, question)
-            : null;
-    }
+        => row is { Kind: SettingsRowKind.Ask, Edit: { } edit } && _nav.Asks.IsOpen(row.Key) ? new Asked(row.Key, row.Key, edit) : null;
 
     /// <summary>[S-2351] What is asked now, found on the page as built; null for nothing.</summary>
     private Asked? AskedNow() => _nav.Asks.Open is { } open && _model is not null && HolderOf(_model, open) is { } row ? AskOf(row) : null;
 
-    /// <summary>[S-2351] The row whose card holds the section keyed <paramref name="key"/> (its own, or the one whose tool it is), at any depth.</summary>
+    /// <summary>[S-2351] The row that asks keyed <paramref name="key"/>, at any depth.</summary>
     private static PageRow? HolderOf(PageModel model, string key)
     {
         static PageRow? In(IReadOnlyList<PageRow> rows, string key)
         {
             foreach (var row in rows)
             {
-                if (row.Key == key || (row.Tools?.Any(t => t.Key == key) ?? false))
+                if (row.Key == key)
                 {
                     return row;
                 }
@@ -217,8 +177,7 @@ internal sealed partial class PageView
         var inside = holder is not null && e.OriginalSource is DependencyObject source && Under(source, holder);
         if (_nav.Asks.PressedOutside(inside))
         {
-            _question = null;
-            _closedAt = Drawings;
+                _closedAt = Drawings;
         }
     }
 
@@ -259,9 +218,7 @@ internal sealed partial class PageView
     private Border AskSection(Asked asked, PageRow row)
     {
         var key = asked.Key;
-        var part = asked.Question is { } question
-            ? AskField.Question(key, question, () => Answer(key, question), () => CloseAsk())
-            : AskField.Line(key, asked.Edit!, row.Text, _typed.GetValueOrDefault(key + "#ask"), typed => _typed[key + "#ask"] = typed, typed => Give(key, asked.Edit!, typed), () => CloseAsk());
+        var part = AskField.Line(key, asked.Edit, row.Text, _typed.GetValueOrDefault(key + "#ask"), typed => _typed[key + "#ask"] = typed, typed => Give(key, asked.Edit, typed), () => CloseAsk());
         var section = Opened(Within(part, SettingsRows.Opened(row.Level)), inside: row.Inside);
         section.Tag = asked.Key + "#ask";
         return section;
@@ -288,16 +245,5 @@ internal sealed partial class PageView
             }
         });
         return true;
-    }
-
-    /// <summary>[S-2351] [S-3727] A question's action: done once, its section closed and the page drawn again.</summary>
-    private void Answer(string key, PageQuestion question)
-    {
-        if (_nav.Asks.Answer(key))
-        {
-            _question = null;
-            Do(question.Done);
-            Rebuild();
-        }
     }
 }

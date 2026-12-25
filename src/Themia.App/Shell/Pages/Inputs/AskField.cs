@@ -15,7 +15,7 @@ using P = Themia.Sdk.Kit.ShellMetrics.Page;
 
 namespace Themia.App.Shell;
 
-/// <summary>[S-2351] [S-20121] What a row asks in place: a line of text with its accept, or an "are you sure?".</summary>
+/// <summary>[S-2351] [S-20121] What a row asks in place: a line of text with its accept.</summary>
 internal static class AskField
 {
     /// <summary>
@@ -102,59 +102,5 @@ internal static class AskField
             Children = { box, accept },
         };
         return new StackPanel { Spacing = Fluent.Space1, Children = { line, why } };
-    }
-
-    /// <summary>
-    /// [S-2351] [S-3727] An "are you sure?": the question, what goes with it under it in Caption, then its action (the
-    /// accent's, the critical colour's for a danger) and Cancel. Only the action does it; Cancel or Escape closes it.
-    /// </summary>
-    public static StackPanel Question(string key, PageQuestion question, Action accepted, Action cancelled)
-    {
-        var asked = Fluent.Text(FamilyType.Body, "TextFillColorPrimaryBrush");
-        asked.Text = question.Question;
-        asked.TextWrapping = TextWrapping.Wrap;
-        var stack = new StackPanel { Spacing = Fluent.Space1, Children = { asked } };
-        if (question.Detail is { Length: > 0 } detail)
-        {
-            stack.Children.Add(CaptionText(detail));
-        }
-
-        var accept = new Button
-        {
-            Content = question.Accept,
-            MinWidth = P.ActionLeast,
-            MaxWidth = P.ButtonMost,
-            Height = P.Control,
-            Padding = new Thickness(P.Label, 0, P.Label, 0),
-            Tag = key + "#accept",
-        };
-        Fluent.ApplyStyle(accept, "AccentButtonStyle");
-        if (question.Danger)
-        {
-            var critical = ThemeBrush.Of("SystemFillColorCriticalBrush", Colors.IndianRed);
-            accept.Resources["AccentButtonBackground"] = critical;
-            accept.Resources["AccentButtonBackgroundPointerOver"] = critical;
-            accept.Resources["AccentButtonBackgroundPressed"] = critical;
-        }
-
-        var cancel = new Button
-        {
-            Content = Str.Common_Cancel.Text(),
-            MinWidth = P.ActionLeast,
-            Height = P.Control,
-            Padding = new Thickness(P.Label, 0, P.Label, 0),
-            Tag = key + "#cancel",
-        };
-        accept.Click += (_, _) => accepted();
-        cancel.Click += (_, _) => cancelled();
-
-        stack.Children.Add(new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = Fluent.Space2,
-            Margin = new Thickness(0, Fluent.Space2, 0, 0),
-            Children = { accept, cancel },
-        });
-        return stack;
     }
 }

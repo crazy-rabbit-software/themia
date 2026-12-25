@@ -151,6 +151,7 @@ public static class StockFactRules
     private static TrendLook Look(StockConfig config) => ChartLooks.Effective(config) switch
     {
         ChartType.Area => TrendLook.Area,
+        ChartType.Line => TrendLook.Line,
         ChartType.Candles => TrendLook.Candles,
         _ => TrendLook.Bars,
     };

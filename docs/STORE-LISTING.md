@@ -3,7 +3,7 @@
 The text and answers for Themia's first submission, in the order Partner Center asks for them. The
 steps around it (reservation, identity, the Pro add-on, building the package) are in
 [STORE.md](STORE.md). Facts here follow the app as built: 80 widget types, the free tier of
-20 widgets and 2 views ([S-1065]), Pro as a one-time add-on, no telemetry.
+20 widgets and 3 views ([S-1065]), Pro as a one-time add-on, no telemetry.
 
 ## Pricing and availability
 
@@ -114,7 +114,7 @@ Partner Center asks for these in two places.
 > it.
 >
 > No account is needed to test. Account widgets (mail, calendar, tasks) are optional and sign in
-> with the tester's own account. The free version allows 20 widgets and 2 views. The Themia Pro
+> with the tester's own account. The free version allows 20 widgets and 3 views. The Themia Pro
 > add-on that lifts these limits is submitted after this first version, so it cannot be bought yet.
 
 Drop the last sentence once the add-on is published. These notes follow SPEC [S-65] (Ctrl+Alt+W

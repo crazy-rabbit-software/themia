@@ -64,7 +64,7 @@ public sealed class ViewsMenuTests
             Mutations++;
         }
 
-        public void Add() => Log.Add("add");
+        public void Add(ViewTemplate? filled) => Log.Add("add " + (filled?.Id ?? "empty"));
 
         public void Duplicate(string viewId) => Log.Add("duplicate " + viewId);
 
@@ -73,12 +73,6 @@ public sealed class ViewsMenuTests
         public void Reorder(string viewId, string targetId) => Log.Add($"reorder {viewId} {targetId}");
 
         public void Show(string viewId) => Log.Add("show " + viewId);
-
-        public IReadOnlyList<DesktopItem> DesktopItems { get; set; } = [];
-
-        public void SetDesktopIcons(string viewId, ViewDesktopIcons value) => Log.Add($"icons {viewId} {value}");
-
-        public void ShowDesktopItem(string viewId, string key, bool shown) => Log.Add($"{(shown ? "show" : "hide")} {key} on {viewId}");
     }
 
     private static readonly string Work = ViewsMenu.Keys.View("work");
@@ -90,7 +84,7 @@ public sealed class ViewsMenuTests
         where T : SettingsLine
         => Assert.IsType<T>(Card(host, id).Lines.Single(l => l.Key == key));
 
-    private static List<SettingsSubmenu> Cards(FakeHost host) => [.. ViewsMenu.Root(host).OfType<SettingsSubmenu>()];
+    private static List<SettingsSubmenu> Cards(FakeHost host) => [.. ViewsMenu.Root(host).OfType<SettingsSubmenu>().Where(c => c.Card)];
 
     [Fact]
     public void S2313_the_page_is_your_views_each_a_card_then_add_a_view()
@@ -105,14 +99,14 @@ public sealed class ViewsMenuTests
         Assert.All(Cards(new FakeHost()), c => Assert.True(c.Card));
 
         var page = SettingsPages.Views(new FakeHost());
-        Assert.Equal([ViewsMenu.Keys.Heading], page.Sections.Select(s => s.Key));
+        Assert.Equal([ViewsMenu.Keys.Heading, ViewsMenu.Keys.Add], page.Sections.Select(s => s.Key));
     }
 
     [Fact]
     public void S2313_no_line_acts_on_the_selected_view_every_line_is_one_views()
     {
         var host = new FakeHost();
-        var loose = ViewsMenu.Root(host).Where(l => l is not SettingsSubmenu and not SettingsHeading and not SettingsSeparator).ToList();
+        var loose = ViewsMenu.Root(host).Where(l => l is not SettingsSubmenu { Card: true } and not SettingsHeading and not SettingsSeparator).ToList();
 
         // Only the truly global line stands outside a card.
         Assert.Equal([ViewsMenu.Keys.Add], loose.Select(l => l.Key));
@@ -139,10 +133,10 @@ public sealed class ViewsMenuTests
     }
 
     [Fact]
-    public void S2313_opened_a_view_holds_name_icon_colour_and_desktop_icons()
+    public void S2313_opened_a_view_holds_name_icon_colour_and_what_it_does_with_new_icons()
     {
         var host = new FakeHost();
-        string[] own = [ViewsMenu.Keys.Name("work"), ViewsMenu.Keys.Icon("work"), ViewsMenu.Keys.Colour("work"), ViewsMenu.Keys.DesktopIcons("work")];
+        string[] own = [ViewsMenu.Keys.Name("work"), ViewsMenu.Keys.Icon("work"), ViewsMenu.Keys.Colour("work"), ViewsMenu.Keys.NewIcons("work")];
 
         // [S-20899] No layouts: a view has one arrangement and nothing here names a screen size.
         Assert.Equal(own, Card(host, "work").Lines.Select(l => l.Key));
@@ -247,13 +241,18 @@ public sealed class ViewsMenuTests
     }
 
     [Fact]
-    public void S1065_add_a_view_asks_the_host()
+    public void S1065_S22971_add_a_view_opens_what_it_may_start_as_and_a_pick_asks_the_host()
     {
+        // Core's registry holds no widget, so no prefilled view is offered here (ViewTemplatesTests has them): the empty one always is.
         var host = new FakeHost();
+        var add = Assert.IsType<SettingsSubmenu>(ViewsMenu.Root(host).Single(l => l.Key == ViewsMenu.Keys.Add));
+        var tile = Assert.IsType<SettingsTiles>(Assert.Single(add.Lines)).Tiles[0];
 
-        Assert.IsType<SettingsCommand>(ViewsMenu.Root(host).Single(l => l.Key == ViewsMenu.Keys.Add)).Run();
+        Assert.Equal((ViewsMenu.Keys.Start("empty"), Str.ViewTemplates_Empty.Text()), (tile.Key, tile.Text));
+        Assert.Empty(tile.Boxes);
+        tile.Run();
 
-        Assert.Equal(["add"], host.Log);
+        Assert.Equal(["add empty"], host.Log);
     }
 
     [Fact]
@@ -315,54 +314,22 @@ public sealed class ViewsMenuTests
     }
 
     [Fact]
-    public void S5529_a_views_card_chooses_its_desktop_icons_all_chosen_or_none()
+    public void S5529_a_views_card_switches_whether_new_desktop_icons_are_placed_on_it()
     {
         var host = new FakeHost();
-        var choice = In<SettingsChoice>(host, "work", ViewsMenu.Keys.DesktopIcons("work"));
+        var key = ViewsMenu.Keys.NewIcons("work");
+        Assert.True(In<SettingsToggle>(host, "work", key).On);
+        Assert.Null(In<SettingsToggle>(host, "work", key).Value);
 
-        Assert.Equal(Str.Desktop_ViewIcons_Label.Text(), choice.Text);
-        Assert.Equal([Str.Desktop_ViewIcons_All.Text(), Str.Desktop_ViewIcons_Chosen.Text(), Str.Desktop_ViewIcons_None.Text()], choice.Options.Select(o => o.Text));
-        Assert.Equal(Str.Desktop_ViewIcons_All.Text(), choice.Value);
+        In<SettingsToggle>(host, "work", key).Set(false);
 
-        choice.Options[2].Pick();
-        Assert.Equal(["icons work None"], host.Log);
+        // That view's alone; off, the line says where a new icon waits.
+        Assert.Equal(NewDesktopIcons.Unplaced, host.State.FindView("work")!.NewIcons);
+        Assert.Equal(NewDesktopIcons.Placed, host.State.FindView("home")!.NewIcons);
+        Assert.Equal(Str.Desktop_ViewIcons_Waiting.Format(("view", "Work")), In<SettingsToggle>(host, "work", key).Value);
+        Assert.Equal(1, host.Mutations);
 
-        // While All (or None) there is no list.
-        Assert.DoesNotContain(Card(host, "work").Lines, l => l.Key == ViewsMenu.Keys.ChosenIcons("work"));
-    }
-
-    [Fact]
-    public void S5529_a_chosen_view_lists_the_desktops_items_to_tick_a_step_in_under_the_choice()
-    {
-        const string Desk = @"C:\Users\a\Desktop\";
-        var host = new FakeHost
-        {
-            DesktopItems =
-            [
-                new(Desk + "z.txt", "z.txt", DesktopItemKind.File),
-                new(Desk + "Projects", "Projects", DesktopItemKind.Folder),
-                new("::{20D04FE0-3AEA-1069-A2D8-08002B30309D}", "This PC", DesktopItemKind.ShellItem),
-            ],
-        };
-        var work = host.State.FindView("work")!;
-        work.DesktopIcons = ViewDesktopIcons.Chosen;
-        work.Add(new WidgetInstance { Id = "z", Config = new DeskIconFake { Item = Desk + "z.txt" }, Rect = new FracRect(0, 0, 0.1, 0.1) });
-
-        var list = In<SettingsTicks>(host, "work", ViewsMenu.Keys.ChosenIcons("work"));
-
-        Assert.True(list.Inset);
-        Assert.Equal(Str.Desktop_ViewIcons_Count.Format(("shown", "1"), ("all", "3")), list.Value);
-        var ticks = list.Lines;
-        Assert.Equal(["This PC", "Projects", "z.txt"], ticks.Select(t => t.Text));
-        Assert.Equal([false, false, true], ticks.Select(t => t.On));
-        Assert.Equal(ViewsMenu.Keys.ChosenIcon("work", Desk + "Projects"), ticks[1].Key);
-
-        ticks[1].Set(true);
-        ticks[2].Set(false);
-        Assert.Equal([$"show {Desk}Projects on work", $"hide {Desk}z.txt on work"], host.Log);
-
-        // Nothing on the desktop: one note says so.
-        host.DesktopItems = [];
-        Assert.True(In<SettingsNote>(host, "work", ViewsMenu.Keys.ChosenIcons("work")).Inset);
+        In<SettingsToggle>(host, "work", key).Set(true);
+        Assert.Equal(NewDesktopIcons.Placed, host.State.FindView("work")!.NewIcons);
     }
 }

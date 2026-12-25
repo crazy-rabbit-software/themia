@@ -2435,10 +2435,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   account) or one whose lines open further is a **sub-page**: it stands in the page's place behind a
   32-DIP back head (the back arrow and its title in BodyStrong; the whole head goes back). Inside an
   expander a picker is **folded** ([S-2348]): its head as any picker's, its body unfolding under its line on a
-  click. A line of text asked on its own (a list's Add… or Rename…, a path typed, a fence's name) and an "are you
-  sure?" (a preset over one's own look, deleting a view, signing out, an import, a reset, an uninstall, a widget's
-  Confirm) are **never** pages of their own: they are asked in place, in their own card ([S-2351]); only their
-  button does it. *(Until 2026-11-20 they were pages of their own behind a back head, the question their head.)*
+  click. A line of text asked on its own (a list's Add… or Rename…, a path typed, a fence's name) is **never** a page of
+  its own: it is asked in place, in its own card ([S-2351]); an "are you sure?" is Windows' dialog ([S-3727]). *(Until 2026-11-20 they were pages of their own behind a back head, the question their head.)*
 - **[S-2304]** **Cards** (`SettingsRows.Cards`), Windows' settings cards: each row a card of its own,
   with the notes under it (what holds against it, how a try went); options of a choice standing open,
   and the things of one list, share one card; a heading's card holds the rows under it to the next
@@ -2700,11 +2698,10 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-2313]** **Views** (Karpo's Layouts, `LayoutsRows`): under **Your views** every view in the user's order a card:
   its mark in its colour, its name, under it where it is shown ("Shown on this display, LG HDR WQHD"; "Not shown on a
   display") and its widgets; at its head's end **Show on this display** ([S-20334]), **Duplicate view** ([S-900]) and **Delete view** (Delete; asked first
-  with what goes with it, in place in its card, [S-2351]; greyed on the last view, [S-12]) and the grip ([S-901]: dragged or Ctrl+Up / Down,
+  with what goes with it, in Windows' dialog, [S-3727]; greyed on the last view, [S-12]) and the grip ([S-901]: dragged or Ctrl+Up / Down,
   `AppHost.ReorderView`). Opened: **Name** (a text box, `ViewOps.Rename`, [S-1707]), **Icon** (the icon picker, its
-  default the initials, [S-903]), **Colour** ([S-3810]), **Desktop icons** (All, Chosen, None; while Chosen the list of
-  the desktop's items to tick, [S-5529]), nothing about screen sizes ([S-20890]). Then **Add a
-  view** ([S-1065]). A view chip's View settings opens the page at that view's card ([S-3546]). Keys hold the ids
+  default the initials, [S-903]), **Colour** ([S-3810]), **Place new desktop icons** ([S-5529]), nothing about screen sizes ([S-20890]). Then **Add a
+  view**, empty or prefilled ([S-1065], [S-22971]). A view chip's View settings opens the page at that view's card ([S-3546]). Keys hold the ids
   (`view:<id>/name`).
 - **[S-2314]** **Display** (Karpo's Displays, `DisplayThing`): under **Displays** every connected display in Windows'
   order, never moved, a card: its name, under it its resolution (and "Themia is off here"), **This display** at its end on the
@@ -2904,6 +2901,12 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   their level's stand ([S-20120]); a mark of their own (a view's, `SettingsLine.Marked`, a colour, a picture, a file's icon) stays.
 - **[S-2349]** *(Retired by [S-20330]..[S-20333] (2026-12-22): a display's view bar is a switch with its rows a step in under it,
   and the views on it a list of their own, no headings with a glyph and nothing greyed under them. A heading has no glyph any more.)*
+- **[S-22968]** **A server's card shows the services it is for** (owner, 2026-12-25: "there should be shown the most famous mail server
+  logos on the right side so that people know where to setup what. same for caldav and carddav"): under Add an account, at the head's
+  end, their marks at the icon's size, each named in a tip and to a screen reader: Mail server Gmail, iCloud, Yahoo Mail, GMX and
+  Fastmail; Calendar and Contacts server iCloud, Nextcloud, Fastmail and Synology. Each is the icon the service publishes for itself,
+  a file beside the app, so looking at the page tells no one. Only services that take a password there. Test
+  `SettingsMenuTests.S22968_`.
 - **[S-20330]** **The Displays page by levels** (owner, 2026-12-22, WR-138): a display's card is named by the display, its resolution
   alone under it (with "Themia is off here" while it is), **This display** at its end on the page's own; neither its scale nor
   its view is said there again, both stand in the card. Test `DisplayMenuTests.S20330_`.
@@ -2913,6 +2916,11 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   [S-13401]), Position, Size and **Views on the bar** stand a step in under it; off, none of them is shown. Views on the bar
   says "All views" or "2 of 5 views" at its end and opens in the card on **All views**, then a switch per view with its mark.
   Tests `DisplayMenuTests.S20332_`.
+- **[S-22969]** **What a card opened stands on a ground of its own** (owner, 2026-12-25: "the display settings are not nicely sectioned
+  yet. some of the menus look weird because they expand but the section looks the same as the parent section you cant really tell that
+  much"): on every page an opened card's rows stand on the secondary card fill, as a picker's options do ([S-2308]), and what is
+  opened among them a step further off (the fill is see-through). A display's rows stand in three groups with a line between:
+  Show Themia here; View and Widget scale; the View bar with its rows. Test `DisplayMenuTests.S22969_`.
 - **[S-20333]** **With one view nothing asks which view**: a display's View, Views on the bar and New displays show (and the heading
   All displays over it) are shown from the second view on. Test `DisplayMenuTests.S20333_`.
 - **[S-20334]** **Show on this display is a tool on a view's head**, the first of the three: greyed on the view this display shows, its
@@ -3102,36 +3110,30 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   component should not exist anywhere in themia settings. implement and replace everywhere."): a line that asks for one
   line of text (a widget's `Ask`: a fence's name and rules' texts, a list's Add… and an item's Rename…, a desktop icon's
   Name, target and emoji, a folder's or a gallery's path typed, a feed's address, a quote's author, a note's, a habit
-  list's or a task list's Rename…, the calendar's custom range) or one question (a widget's `Confirm`, ⚙'s Reset all
-  (the uninstall alone asks in Windows' dialog, [S-20681]), a view's Delete, an account's Sign out, an import's question, a preset over one's own look) is a
+  list's or a task list's Rename…, the calendar's custom range) is a
   **section in its own card**: its row (`SettingsRowKind.Ask`) its words, what it holds at its end as a picker's head
   says it, and the expand chevron (down, up while open; never a sub-page's); a click opens it in place as the card's
   one inner level ([S-2303], under a hairline on the secondary card fill, [S-2317]'s `AskSection`), scrolled into sight
   as little as it takes ([S-2347]), the cards under it gliding down as a card opening does, nothing else moving. A line
   of text: the field holding what it holds, selected, the keyboard in it; its hint while empty; why the check refuses
   what is typed under it in Caption, critical ([S-3721]: nothing said while it is only empty); the accept in its own
-  words at the field's end, greyed while refused. A question: its words, what goes with it, its action (critical for a
-  danger) and Cancel, the keyboard on Cancel for a danger and on the action else ([S-3727]); opened from the keys (its
-  head or tool pressed with Enter or Space, a render's click standing for them) that keyboard focus is the keys' and draws
+  words at the field's end, greyed while refused. Opened from the keys (its
+  head pressed with Enter or Space, a render's click standing for them) that keyboard focus is the keys' and draws
   its ring, and so does the head a section closed from the keys gives the keyboard back to: the posted drawing ([S-2361])
   makes the control anew, and a programmatic focus on it took the pointer's look (no ring), and every later drawing gives
   the control it makes the focus as the keys left it (`FocusTag.Keys`). Enter gives the text as the
   accept does and closes it; Escape, Cancel, its head again or a press anywhere else on the page closes it, giving
   nothing; one section is open at a time per page, and one on the page itself is the card open there ([S-2308]); a tab, a
-  deep link or the page going close it too. A tool that asks first (Delete, Sign out) opens its question in its thing's
-  card; a question that comes after a step of its own (an import's once its file is read, a preset over a look of one's
-  own) opens at the line it belongs to (`ISettingsMenuHost.Confirm(at, …)`, `PageView.ConfirmAt`). What is typed lives
+  deep link or the page going close it too. **An "are you sure?" is
+  no section since 2026-12-25: it is Windows' dialog** ([S-3727]). What is typed lives
   through a drawing of the page. The rules are Core's (`AskInPlace`: open, one at a time, a press outside, accept,
-  refuse, answer); what a line asks it carries (`ItemMenuEntry.Ask`/`.Confirm`, `SettingsCommand.Asking`,
-  `SettingsTool.Confirm`): the SDK has no callback that asks anywhere else, and the old page-of-its-own path (the page's
-  ask and question steps, `PageView.Ask`/`Confirm`, a tool's `Ask`, the hosts' ask callbacks) is gone. A text the widget
+  refuse); what a line asks it carries (`ItemMenuEntry.Ask`): the SDK has no callback that asks anywhere else. A text the widget
   holds stays a box at its line's end ([S-2332]); a search stays its inline lookup ([S-3722]); a page of its own holds
-  many lines (a view's chosen desktop icons, [S-5529]), never one input. Rename on the desktop (F2) and a widget's own
+  many lines, never one input. Rename on the desktop (F2) and a widget's own
   inline boxes ([S-13950]) are not settings and are untouched. Tests `AskInPlaceTests.S2351_`,
   `SettingsMenuTests.S2351_` (no line of any page opens a page of its own for one input), `AskInPlaceGuardTests.S2351_`
   (no widget's line, nothing in the SDK), `WidgetMenuLinesTests.S2351_`; renders `select-*-fence*`, `-vocabulary-add*`,
-  `-vocabulary-rename`, `-vocabulary-confirm*` and ⚙'s `page-*-views-delete`, `-accounts-signout`,
-  `-general-backup-reset`, `-general-backup-import`, `-general-uninstall-*confirm`, `-appearance-replace`.
+  `-vocabulary-rename`.
 - **[S-2352]** **A searchable list of ticked lines** (owner, 2026-12-11, of the screen-time widgets' hidden apps: "hidden
   apps should just be a searchable list with a tick mark when the app is shown"): the row model's `SettingsTicks` (its words,
   glyph, the box's hint, its lines, each a `SettingsToggle`, and what it says at its end) is a lookup's card
@@ -3465,8 +3467,7 @@ icons' desktop), `Shell/IconPreviewHost.cs` (the icons' host), `Shell/IconMarks.
   exactly as the desktop draws it** ([S-13707]: never a list row), with **no words over them** but the page's title
   ([S-13711]; owner, 2026-11-20: "remove the text from the on desktop not home page"; before, "On the desktop, not on <view>"
   over the page and "n selected" or a hint how to drag them over the icons), and **no buttons** over them ([S-13704] retired;
-  owner, 2026-11-21: "it should not show the place on this view button": none, and nothing in its place). A view
-  that shows no desktop icons (None, [S-5525]) lists none and says so, pointing at Views › Desktop icons; with every
+  owner, 2026-11-21: "it should not show the place on this view button": none, and nothing in its place). With every
   icon placed the page says that.
 - **[S-13701]** *(Its entry on the bar is retired 2026-11-23 with the bar's Unplaced icons button, [S-16727].)* Its
   **count badge** stands on the gallery's Not on view tab (Windows' InfoBadge look: the accent pill beside the tab's words, at
@@ -3567,12 +3568,9 @@ icons' desktop), `Shell/IconPreviewHost.cs` (the icons' host), `Shell/IconMarks.
   carries (`UnplacedItems.Taken`: each by its key, once; never an own icon, which stands for no file, a card or a fence, nor an
   icon whose fence moves too) **leave the view** (`UnplacedItems.Unplace` through `AppHost.UnplaceDesktopItems`, one undo
   step): out of the view's fences, their icons off it; the files stay and other views keep theirs; everything else the move
-  carried goes back where it was; the page lists them at once ([S-13706]) and stays open. **The view's Desktop icons value
-  stays** (decided 2026-11-21): an **All** view stays All, as Hide from this view and Remove from this view leave it
-  ([S-5527], [S-5524]): All says where a *new* item arrives ([S-5526]), and an item taken off the view is known, so no read of
-  the desktop brings it back; it stays off until it is placed again or the view is set to All again ([S-5528]). Switching the
-  view to Chosen was not done: it would also stop new files arriving on it, a second effect of one drag. A Chosen view's
-  chosen set loses them; a None view shows none. Logged with the view's value. Dragging icons off the page onto the desktop
+  carried goes back where it was; the page lists them at once ([S-13706]) and stays open. The view's setting for new icons
+  stays ([S-5527]): an item taken off is known, so no read of the desktop brings it back until it is placed again.
+  Dragging icons off the page onto the desktop
   still places them ([S-13705]). Tests `UnplacedItemsTests.S13713_`; `--check desk-select` moves a fenced icon and a free one
   onto the open page and drags each back off it (`<out>.unplace-fence.png`, `.unplace-free.png`, PASS or FAIL);
   `--render editbar` draws one being dropped (`page-<theme>-unplaced-drop.png`).
@@ -4471,8 +4469,7 @@ place), `Shell/DesktopWindow.SettingsMenu.cs` (`RequestAccounts`); an account's 
 - **[S-3559]** While ⚙ is open it follows the accounts and their numbers (`AccountsChanged`,
   `SyncHost.StatsChanged`) and every flow's progress, written into its lines in place ([S-3531]).
 - **[S-3560]** Debug renders (`--render editbar`, [S-2328]): `page-<theme>-accounts`,
-  `-accounts-account`, `-account-again`, `-signout` (its "are you sure?" in place in its card, [S-2351]),
-  `-add`, `-signin`, `-imap`, `-imap-filled`, `-imap-testing`, `-imap-failed`, `-caldav`, over a stand-in host with three made-up
+  `-accounts-account`, `-account-again`, `-add`, `-signin`, `-imap`, `-imap-filled`, `-imap-testing`, `-imap-failed`, `-caldav`, over a stand-in host with three made-up
   accounts and their numbers; no sign-in, server or account file is reached, and the password drawn
   is made up for the picture.
 - **[S-3561]** The vocabulary of [S-3524] grows what forms need, for every menu: `SettingsReading`
@@ -4519,8 +4516,10 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   Upgrade and Restore purchases look as in the Store's build but ask nothing, and a press says "The Microsoft Store isn't asked in
   a development build." under its line. The usage is this copy's real one, which may be over the free limits. The packaged
   build shows its real state alone.
-- **[S-3571]** The free allowance as readings: **Widgets** "12 of 20" (every view's) and **Views** "2 of 2", in the
-  language's numbers. Pro has none.
+- **[S-3571]** Under the words of Themia Free, in their card, what is used of the allowance as two gauges side by side (owner,
+  2026-12-25: "two gauges (side by side) that show the number or views and number of widgets"): **Views** "2 of 3" and **Widgets**
+  "12 of 20" (every view's), in the language's numbers over the system widgets' gauge, drawn in the page's own colours; one that is
+  full is in the caution colour (`SettingsGauges`, `UsageGauges`). Pro has none.
 - **[S-3572]** Where Pro is not had, **Upgrade** with the Store's price once it has said it
   ("Upgrade · CHF 19.00"; asked the first time ⚙ opens, again later while it has not answered), a button at the end of a
   row that says "Themia Pro"; greyed, the row saying "not on sale yet", while the add-on's id is the placeholder
@@ -4538,7 +4537,8 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   row says it, [S-3570].)*
 - **[S-3575]** The **Data** tab's first section ([S-20310]), the settings file: **Export settings** ([S-494]), **Import
   settings** ([S-495]..[S-498]) and **Open config file** with the file's path under it ([S-3578]), each a card with its button
-  (Export, Import, Open) at its end, then **Reset all settings…** ([S-892]). Each one's outcome stands under it.
+  (Export, Import, Open) at its end; Export says what a file holds and what not ("Views, widgets and preferences, not accounts or
+  notes.", owner, 2026-12-25: "for exporting settings it should mention what gets exported"), then **Reset all settings…** ([S-892]). Each one's outcome stands under it.
 - **[S-3576]** Export and Import open Windows' Save and Open dialogs (`Microsoft.Windows.Storage.Pickers`,
   a window id) owned by the window of the display whose ⚙ it is. While one is up the file's lines
   (Export, Import, Reset) are greyed. ⚙ stays open at the Data tab, and how it went stands under
@@ -4547,18 +4547,18 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   Themia Pro and Data is one for the app (`SettingsOutcomes`, every display's ⚙ says the
   same) and goes when the last settings menu closes, but what is still out, which says so again
   when ⚙ opens.
-- **[S-3577]** An import's file, once read ([S-495]), asks in place under Import settings, in its card on the Data tab ([S-20312]),
-  before anything changes ([S-2351], `ISettingsMenuHost.Confirm(at, …)`, Import and Cancel): "Import these settings?",
-  then **What changes** (a line
-  each, "Nothing: the settings are the same" when it holds what is there now) and **Good to know**
-  (the repairs, the displays not here, Start with Windows staying, where the current settings are
-  kept), each cut at twelve lines with "and N more" (`SettingsMenu.ImportQuestion` over
-  `SettingsTransfer.Compare`, the one preview). Only Import takes it ([S-497]); ⚙ is opened again at
-  the Data tab first where it was closed while the dialog was up.
+- **[S-3577]** An import's file, once read ([S-495]), is asked about in Windows' own dialog over the page's window before anything changes
+  (owner, 2026-12-25: "when importing settings there should also be a systme modal that confirms first by telling them that the
+  current configuration will be overwritten"; Import, and Cancel, the default): "Import these settings?", first that it replaces the
+  current settings, then **What changes** (a line each, "Nothing: the settings are the same" when it holds what is there now) and
+  **Good to know** (the repairs, the displays not here, Start with Windows staying, where the current settings are kept), each cut at
+  six lines with "and N more" (`SettingsMenu.ImportQuestion` over `SettingsTransfer.Compare`, the one preview). Only Import takes it
+  ([S-497]). The file's lines stay greyed while it is asked.
 - **[S-3578]** **Open config file** opens `state.json` in what edits JSON here (its folder before it
-  has been written), through the one launcher ([S-7062]). **Reset all settings…** asks first as a
-  destructive question ([S-3727]: "Reset all settings?", the page's words of what goes and where it
-  is kept, Reset in the critical colour, the keyboard on Cancel); only Reset resets ([S-892]).
+  has been written), through the one launcher ([S-7062]). **Reset all settings…** is a row with one button, Reset,
+  that asks in Windows' own dialog over the page's window (owner, 2026-12-25: "reset all settings should be confirmed via system modal and not by
+  having its own section"; `TaskDialog`, `SettingsMenu.ResetQuestion`: "Reset all settings?", what goes and where it is kept, Reset, and Cancel, the
+  default); only Reset resets ([S-892]).
 - **[S-3580]** The **About** tab of the General page ([S-20310]), as Karpo's About Karpo
   (`Karpo.Core/KarpoMenu.About.cs`, docs/widgets.md §579, §630, §638; owner, 2026-11-15: "the about themia
   section does not look like the karpo one"): **Themia**'s card, its mark, its name over one Caption line
@@ -4586,8 +4586,7 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
 - **[S-3583]** Debug renders (`--render editbar`, [S-2328]): `page-<theme>-general-pro-free`, `-pro-refused`, `-pro-pro`, `-pro-grace`,
   `-pro-offline` (the License page's `--license` states, gone with the page), `-pro-developer`,
   `-pro-onsale` (the price on Upgrade), `-pro-buying` (the Store waited for); `-backup`,
-  `-backup-done` (outcomes under the lines), `-backup-import` (an import's question over a made-up
-  file, its level), `-backup-reset` (its "are you sure?" level); `-about`, `-uninstall` (its row: Windows' dialog is no
+  `-backup-done` (outcomes under the lines), `-about`, `-uninstall` (its row: Windows' dialog is no
   part of a picture), over a stand-in host: no Store, file dialog, file or install is reached.
 - **[S-3584]** *(Retired by [S-3585]: the window that had no page left is gone with it.)*
 - **[S-3585]** There is **no settings window** (user request 2026-10-25, the last step of the move
@@ -4737,17 +4736,14 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
   ([S-2370]; a number with a natural range is a `Slider`, [S-20123]; until 2026-11-19 up to twenty steps were a choice of ticks and more a box that refused what lay outside
   the range): a typed number read in the box's unit, held to the range and rounded to the nearest step. A number
   asked once on its own (the calendar's custom range in days) still says its range in its own words.
-- **[S-3727]** A **confirmed** row (`WidgetMenuLines.Confirm`, a `WidgetConfirm` the line carries,
-  `ItemMenuEntry.Confirm`; ⚙'s `SettingsCommand.Asking`, `SettingsTool.Confirm`) asks first, **in place in its own
-  card** ([S-2351]): the question, and under it what goes with it where the row says (`detail`: the habits and
-  streaks of a habit list, a note's text for every widget showing it, a task list's tasks), then the action and
-  Cancel; only the action runs it and saves (and closes it), Cancel, Escape, a press elsewhere or its head again
-  change nothing; the line has no action of its own, so nothing runs it unasked. A danger row's words and icon are the
-  critical colour, and so is its question's action, the keyboard on Cancel so Enter straight after it keeps
-  everything; any other question's keyboard is on its action. (Karpo asks in Windows' task dialog and closes its
-  menu; Themia's page stands on a no-activate desktop surface where a dialog cannot be owned reliably, so the
-  question stays in its card, as everything else the page asks does.) Tests `ConfirmLookTests` (the widgets' own
-  questions, which still stand beside what they ask about).
+- **[S-3727]** **Every "are you sure?" is Windows' dialog** (owner, 2026-12-25: "when deleting a view a system modal should be the
+  confirmation and not an inline section expand. [...] these kinds of confirmations should be done via system modals"; until then it was
+  asked in place, [S-2351]). A **confirmed** row (`WidgetMenuLines.Confirm`, `SettingsCommand.Asking`, `SettingsTool.Confirm`) opens it over
+  the page it stands on (`ConfirmDialog.OverAsync`, Windows' task dialog, `Interop.TaskDialog`): the question, under it what goes with it where the row
+  says (`detail`: a habit list's habits and streaks, a note's text for every widget showing it, a task list's tasks), then the action in its own words and
+  Cancel, the default, so an Enter straight after it keeps everything. Only the action runs it and saves; Cancel, Escape and a closed dialog change
+  nothing, and one that cannot be shown is a no and logged. The row draws as any command's (a danger's words and icon in the critical colour), and
+  has no action of its own, so nothing runs it unasked. A line of text is still asked in its card ([S-2351]). Tests `ConfirmDialogTests`.
 - **[S-3728]** A **note** (`WidgetMenuLines.Note`) is words only, in the tertiary colour and the 12-DIP
   size, where a row's words start, wrapped in full within the menu's width (a data source's credit);
   never lit, never picked, skipped by the keys.
@@ -4776,13 +4772,17 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
   nothing. A mixed selection's slider says Mixed ([S-2376]). Leaving its level mid-drag stores nothing.
 - **[S-3732]** An **ordered list**'s item rows ([S-3729], `ItemMenuEntry.Order`, `MenuOrder`) are
   **dragged up and down** inside their level (user request 2026-10-19): a mouse press that travels 4
-  DIPs ([S-913]) starts it (the row fades), an accent drop line shows
-  the gap it lands in, and the release moves the item by as many places as the pointer travelled whole
-  steps of its height (`PageView.Draggable`; less than half a step leaves it where it is) and saves once. It is drawn in the panel's own window with the pointer captured, never an OLE
+  DIPs ([S-913]) starts it, the others give way as it passes them ([S-22970]), and the release moves the item there and saves once.
+  It is drawn in the panel's own window with the pointer captured, never an OLE
   drag. Ctrl+Up / Down on a focused item line moves it a place ([S-3748]), the focus staying
   on it. Each item line carries a grip before its chevron and says both ways in its tooltip and its
   automation help ("Drag to reorder, or press Ctrl+Up or Ctrl+Down"). A release on the
   line it started on is not a click.
+- **[S-22970]** **A list reorders while it is dragged** (owner, 2026-12-25: "reordering the views should also be instant, right now it only
+  swaps place when releasing. the background of the item should also not be transparent when reordering."): on every page (views, a widget's
+  lists) the held card or row follows the pointer over the others, solid (its fill laid over the flyout's own sheet, `EditMarkers.Over`), and each one it passes steps aside once it is half covered, so what is seen is the
+  order the release writes; the held one never leaves the list. The rule is Core's (`ReorderDrag`, cards of any heights), the drawing
+  `PartField.Draggable`. Tests `ReorderDragTests.S22970_`.
 - **[S-3747]** *(Retired by [S-2302]: an item is dragged within its card.)*
 - **[S-3748]** *(Retired by [S-2302]: Ctrl+Up / Down on an item.)*
 - **[S-3733]** *(Retired by [S-3718]: a level opens in place in the one rectangle, so no submenu
@@ -4790,7 +4790,7 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
 - **[S-3734]** *(Retired by [S-2325]: the flyout is as tall as its page up to 70 % of the work area.)*
 - **[S-3735]** *(Retired by [S-2342]: What it shows, Header, Appearance.)*
 - **[S-3736]** *(Retired by [S-2302], [S-2351]: a text is a box in its row, or asked in place in its own card; never a page of its own.)*
-- **[S-3737]** *(Retired by [S-2351]: an "are you sure?" is asked in place in its own card.)*
+- **[S-3737]** *(Retired by [S-3727]: an "are you sure?" is Windows' dialog.)*
 - **[S-3738]** *(Retired by [S-2303]: nothing slides; a sub-page stands in the page's place.)* A level's rows (and its head) slid in 16 DIPs over 167 ms, decelerating
   (cubic-bezier (0, 0)–(0, 1)): entering from the end, going back from the start, right to left
   mirrored; only their offset moves, never their opacity, and not at all while Windows' animations
@@ -5064,7 +5064,8 @@ How a widget declares its parts: docs/WIDGET-KIT.md 15.
 - **[S-19003]** **One page structure, one builder.** `PartLines.Add<TPart, TTable>(menu, config)` adds to the lines under the
   looks (`WidgetMenuLines.StyleLines`: the Layout tab) one card per
   group that has a part the look offers, in `PartGroup`'s order (Content, Details, Progress, Controls: one closed set for every
-  widget, its words and glyphs `PartGroups`'), each part a switch named by the table. No widget builds a part's switch by
+  widget, its words and glyphs `PartGroups`'), each part a switch named by the table. A group of one part has no card: its switch stands on the level
+  itself (owner, 2026-12-25: "showing or hiding seconds for the clock should not be hidden under details section. it should be shown one level higher."). No widget builds a part's switch by
   hand. The item lists keep their one reorderable checklist of parts (`ItemMenuLines.Parts`, [S-16672], [S-16950]) over the
   same contract and rules.
 - **[S-19004]** **Turning a part on or off** (`PartRules.Set`) keeps the list in the enum's order. Where the face is its parts
@@ -5128,7 +5129,7 @@ itself is ⚙ › General › About ([S-3580]). Owning files: `Themia.Core/Stora
   so an import can never accept what a restart would refuse. Empty, non-JSON, newer-schema and
   view-less documents (any other app's JSON would otherwise read as "one blank view") are refused
   with a reason and change nothing.
-- **[S-496]** Before anything changes, the question beside ⚙ says what will ([S-3577]): views matched by id, then by name;
+- **[S-496]** Before anything changes, the question says what will ([S-3577]): views matched by id, then by name;
   renamed, added and removed views; per view the widgets added, removed and changed; every design
   value before → after. Repairs, displays named in the file that are not connected, and Start with
   Windows staying put are notes, not changes.
@@ -6765,7 +6766,16 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   (`MeterLayout.Overview`), in the longest wording that is whole beside the name. Hidden by the user, or under 100 wide, nothing is said and the graph
   has the whole card; hover says it. Why there is no reading is said in the graph's place.
 - **[S-22609]** **Regions** (`MeterFacts.Regions`): usage from 70 % Caution, from 90 % Critical; a battery's last fifth Critical, only while the
-  charge is in it and it is not charging. The gauge and the bar show them on their track; of a chart's bar only the part inside a region has its colour.
+  charge is in it and it is not charging. The gauge's and the bar's empty track is divided where a region begins but is plain: a region has its colour only where the
+  value fills it (WR-186); of a chart's bar only the part inside a region has its colour. A picture that is a scale (the UV index, the air, pollen;
+  `MeterArch.Scale`) keeps its colours on the track. Tests `MeterLayoutTests`.
+- **[S-22966]** **Every graph is bars, an area or a line** (WR-198, `IGraphLook`, `ChartLooks.Graphs`, `MeterTraces`): the shared setting **Graph type**
+  ([S-6752], `chartType`) on every system widget's graph style, the single values with a history, the weather, rain, the network adapters, the battery and the
+  stock, whose bars have open and close and so have **Candles** first. It is offered only while a graph is drawn (not for the gauge, the bar, the
+  processors side by side). The area and the line have the bars' place and scale, a point an update; a gap stays a gap; two directions are stacked in an
+  area and cross as lines; only what stands in a region has its colour; an hour ahead keeps its bar's colour. Tests `MeterTracesTests`, `ChartLooksTests`.
+- **[S-22967]** **A graph in a frame** (`MeterFramed`): words and icons in lines of their own over and under a graph, never on it (WR-187); the graph is
+  drawn as every other is, in the type chosen, in the box that is left. Tests `WeatherNowTests.S22967_`, `S21195_`.
 - The processors, a bar each in place of the hour, are the CPU's own setting (its `SPEC.md`).
 - **[S-22611]** **One-fact system widgets** (`FactMeter` over `FactCard`, WR-181): a family of the processor, graphics, memory, battery, drives, network
   and ping stands on this card with its name, its figure and one line, and a graph only of the fact itself. No rows, no causes, nothing asked of
@@ -10287,10 +10297,10 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
 - **[S-832]** Applying a preset writes its fields in one mutation and leaves every other field alone.
 - **[S-833]** The picker shows the matching preset, or Custom; only owned fields are compared, colours
   case-insensitively, numbers within 0.001.
-- **[S-6483]** Picking a preset while the design reads as Custom first asks beside the settings menu
-  (the app's one "are you sure?", [S-3527]): "Replace your custom look?", naming the preset and what it
+- **[S-6483]** Picking a preset while the design reads as Custom first asks in Windows' dialog
+  (the app's one "are you sure?", [S-3727]): "Replace your custom look?", naming the preset and what it
   replaces (theme, colours, font, border, corners, spacing) and what stays (text size, widget scale,
-  motion); Replace, or Cancel. Cancel, Escape or a click away write nothing, and Style still says
+  motion); Replace, or Cancel. Cancel, Escape or a closed dialog write nothing, and Style still says
   Custom. A design that is a preset is never asked about: nothing of the user's is lost. The rule is
   `DesignPresets.ReplacesCustomLook`.
 - **[S-6510]** **Two layers.** The card's background ([S-823]) and the **item background** — what the things a widget draws inside its card are
@@ -11851,12 +11861,19 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
 - **[S-1064]** Tier: no package identity: **Unrestricted** ("Developer build"); the Store's "owned":
   Pro; "not owned": Free; no answer: Pro only inside the offline grace, else Free. An unknown or
   corrupt state never unlocks Pro.
-- **[S-1065]** Free tier: every widget type, at most **20 widgets** (all views) and **2 views** (the
+- **[S-1065]** Free tier: every widget type, at most **20 widgets** (all views) and **3 views** (owner, 2026-12-25: "views should be raised to 3 for free users"; the
   original allowed 10 widgets; raised so the first-run seed, [S-893], leaves room to add). Gates at every create: placement start and landing, paste (net of a cut's original;
   a selection pastes whole or not at all), duplicate and new view. A newly seen display creates nothing ([S-1705]), so it needs no gate. A refusal creates nothing and says why in a notice ([S-881]) whose "See plans"
   opens ⚙ › Themia Pro on that display, which says it once on top ([S-3573]). Nothing
   is ever deleted or hidden for being over the limit; moving, editing and deleting are never gated.
   Import is a replacement, not a create, and is not gated.
+- **[S-22971]** **A new view may start filled** (owner, 2026-12-25: "when adding a view there should be a few views that you can choose from that are
+  prefilled with ideas of how you could use themia. create a few nice premade layouts for this."). **Add a view** opens on tiles, each a small desktop with a box per widget over
+  its name, what it is for in its tooltip: **Empty view**, then **Focus** (the clock, a focus session, a note, the tasks), **My day** (clock, date, next meeting and the day; mail and tasks), **This PC**
+  (processes and drives; CPU, GPU, memory, disk and network), **Weather**, **Music**, **News and stocks** and **Files**. They are data (`ViewTemplates`: blocks at a desktop's edges, their
+  widgets touching, in DIPs), laid in whole grid cells at the display's grid and scale and the user's own look. A template whose kinds a build lacks is not offered. The view is shown on this display and has the template's
+  name and icon; a widget that needs an account, a feed or a place asks for it as when added by hand. The free limits count its view and its widgets
+  ([S-1065]: refused whole, with the notice). Rendered as `page-*-views-add` and, whole, by `--render view <id> <out.png>`. Tests `ViewTemplatesTests.S22971_`.
 - **[S-1066]** Offline grace: 7 days from the last Store "owned" on this PC, when the Store cannot be
   asked (also before its first answer, so a Pro user never starts limited). A confirmation dated
   more than 10 minutes in the future gives none.
@@ -13319,21 +13336,11 @@ the quote and the scratchpad are modules of their own, each with its SPEC.md and
   (S-171's refusal rule unchanged). This supersedes S-171's "no geocoding service" reason.
 - [S-1495], [S-1990], [S-1496], [S-6404], [S-6405]: moved with the Quote widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Quote/`).
 - [S-1497], [S-1498], [S-1499]: moved with the Scratchpad widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Scratchpad/`).
-- **[S-1500]** Clear asks first (user bug: the question was clipped to the tile), through the
-  widgets' one confirmation `ConfirmFlyout` (also the folder's delete, [S-1330]): the question, the
-  action (accent) and Cancel, beside the button. It is never constrained to the root (inside the
-  surface's window the region of the time clipped it to the card): it opens as its own popup window,
-  which the framework keeps in the display's work area, flipping to the side with room — at any tile
-  size, either theme, either direction. Escape, a click elsewhere or Cancel are "no". It is every
-  widget's one way to ask (`ConfirmFlyout.AskAsync`, optionally with a detail line under the
-  question): the clipboard's clear and the notes' delete
-  ([S-1364]) too, which were `ContentDialog`s centred on the monitor-sized surface and drawn inside
-  its region. No widget view and no part of the surface opens a `ContentDialog`, and every flyout or menu a widget opens (a rename box, a note, `ItemMenu`) is its own popup
-  likewise. The scratchpad's clear is its card menu's command, asked beside the widget ([S-1501]);
-  in full screen it is on the toolbar, asked beside its button. Tests read the source (`ConfirmFlyoutTests`); renders (`--state confirm` for
-  Scratchpad, Clipboard, Notes) draw the question inside the render's
-  window, as a windowed popup cannot be drawn to a bitmap; a live pass checks it on a small tile at
-  a display edge.
+- **[S-1500]** Clear asks first, through the one confirmation of Themia, `ConfirmDialog` (Sdk.WinUI; also the folder's delete, [S-1330], the
+  notes' delete, [S-1364], and the scratchpad's clear, [S-1501]): Windows' own dialog over the window that asks ([S-3727]), with the question,
+  optionally a line of detail, the action and Cancel, the default. Escape, a closed dialog or Cancel are "no". The host installs what shows it as it starts
+  (`ConfirmDialog.Shown`). No widget view and no part of the surface opens a `ContentDialog`, and every flyout or menu a widget opens (a rename box, a note,
+  `ItemMenu`) is its own popup window, never clipped to the card. Tests read the source (`ConfirmDialogTests`); a dialog is no part of a render.
 
 ## Device and location (DEVICE-AND-LOCATION)
 
@@ -14530,8 +14537,8 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   (1) a rename heard from the notifications rewrites the key of every widget of the old item in
   every view, keeping its place; (2) an item no longer listed (deleted, moved or renamed away) has
   its widgets removed from every view; (3) an item not in the known set is new and gets one widget
-  on every view set to show all desktop icons, at its next free cell ([S-5521]), and a drop's own view at the drop
-  point ([S-5591]); never on a Chosen or None view ([S-5526]); (4) the known set becomes the listing. An item
+  on every view that places new desktop icons, at its next free cell ([S-5521]), and a drop's own view at the drop
+  point ([S-5591]); on a view that does not it waits among the unplaced ones ([S-5526]); (4) the known set becomes the listing. An item
   known but in no view stays unplaced, by the user's own removal ([S-5523], [S-5524]). It runs after
   each read and after an undo or redo (which may bring back a widget whose item has gone), only
   while a listing is held. A rename made while Themia was not running reads as a removal and an
@@ -14563,39 +14570,26 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   and is listed nowhere once removed. Outside edit mode Delete is the shell's own delete of
   a desktop item's file, with the shell's prompt ([S-5545]), and removes an own icon's widget ([S-5583]) and, while Lock
   widgets is off, a widget card's ([S-14320]). Both are `DesktopDelete.Of`'s one table.
-- **[S-5525]** **Each view chooses its desktop icons** (the owner, 2026-11-16): a view's setting **Desktop icons**
-  (`ViewState.DesktopIcons`, `ViewDesktopIcons`): **All** (the default for every view, new or loaded: left out of
-  the file), **Chosen** or **None**. It governs the desktop's items alone: an own icon ([S-5600]) is a widget placed on
-  the view under every value. The items a view shows are the item widgets it holds, each at a place of that view's own
-  (a view keeps its own arrangement); a Chosen view's chosen set is exactly those, never a second list
-  (`DesktopViews.Shown`). Load makes an unknown value All and drops the item widgets a None view holds, loudly
-  (`DesktopViews.Repair`); a duplicated view keeps it; it is in the undo snapshot (`ViewShape.DesktopIcons`). Tests
-  `DesktopLayerTests.S5525_`.
-- **[S-5526]** **Where a new item arrives** (`DesktopReconcile.Apply`, `DesktopViews.Receives`/`Holds`): dropped,
-  pasted or made with New › on a view, it lands there at that point ([S-5591]) unless that view is None (shown nowhere
-  there, as Windows' desktop with its icons hidden: the file is still on the desktop); on **every other view set to
-  All** at its first free spot ([S-5521], each view on its own display's grid, a view no display shows on the primary
-  display's), never on a Chosen or None view; a view that already shows it gets no second. A deleted item leaves every
-  view, a rename keeps every view's place ([S-5520]). A None view is offered nothing under Add widget's On the desktop
-  ([S-5523]) and takes no stand-in ([S-5560]). Tests `DesktopLayerTests.S5526_`, `S5591_S5526_`.
-- **[S-5527]** **Picking for a view**: an item is shown on a view by placing its icon there (Add widget's On the
-  desktop, a drop on it) or by ticking it in the view's card ([S-5529]: at the first free spot, `DesktopViews.Fill`),
-  and hidden by unticking it or by **Hide from this view** in its icon's menu (`FileCommand.HideFromView`, while every
+- **[S-5525]** **A view's icons are the ones placed on it** (owner, 2026-12-25: "in the views settings you should not be able to choose the desktop
+  icons that are shown there. you should be able to configure the behaviour for new icons, if you want them autoplaced or not. (default
+  autoplaced.)"; until then a view was All, Chosen or None). What a view shows is the item widgets it holds, each at a place of that view's own
+  (`DesktopViews.Shown`); a view's one setting is what becomes of a **new** one (`ViewState.NewIcons`, `NewDesktopIcons`): **Placed** (the default for
+  every view: left out of the file) or **Unplaced**. An own icon ([S-5600]) is a widget placed on the view and no concern of it. An unknown value loads as
+  Placed, loudly; a duplicated view keeps it; it is in the undo snapshot. Tests `DesktopLayerTests.S5525_`.
+- **[S-5526]** **Where a new item arrives** (`DesktopReconcile.Apply`, `DesktopViews.Receives`): dropped,
+  pasted or made with New › on a view, it lands there at that point ([S-5591]), whatever the view's setting: the user put it there. On **every other view that
+  places new icons** it stands at the first free spot ([S-5521], each view on its own display's grid, a view no display shows on the primary
+  display's); on a view that does not it waits under the widget gallery's **Not on** the view ([S-13700]). A view that already shows it gets no second. A deleted item leaves every
+  view, a rename keeps every view's place ([S-5520]). Tests `DesktopLayerTests.S5526_`, `S5591_S5526_`.
+- **[S-5527]** **Placing and taking off**: an item is shown on a view by placing its icon there (the gallery's Not on tab, a drop on it), and leaves it by **Hide from this view** in its icon's menu (`FileCommand.HideFromView`, while every
   selected icon is a desktop item's: each off the view it stands on, `DesktopViews.Hide`) or edit mode's Remove from
-  this view ([S-5524]); the files stay, other views keep theirs, and the view's value stays (an item hidden from an All
-  view stays off it until the view is set to All again or it is placed there). There is no "Show on this view" line in
+  this view ([S-5524]); the files stay, other views keep theirs, and the view's setting stays: the item is known, so it is no new one and
+  stays off until it is placed again. There is no "Show on this view" line in
   the icon menu: an icon not on a view cannot be right-clicked there. Each is one undo step. Tests
   `DesktopLayerTests.S5527_`, `DesktopCommandsTests`.
-- **[S-5528]** **Switching** (`DesktopViews.Set`, `AppHost.SetViewDesktopIcons`, one undo step): All → Chosen keeps the
-  icons it shows as its chosen set, nothing moves; Chosen (or None) → All lays every listed item it lacks in at the first
-  free spots, in `DesktopItemOrder`, round its widgets; → None takes every item icon off it and **keeps no places**
-  (decided 2026-11-16: no second, parked list; the switch's undo brings them back, and All lays them out anew); None →
-  Chosen starts with none chosen. Tests `DesktopLayerTests.S5528_`.
-- **[S-5529]** **In the view's card** on the Views page ([S-2313], `ViewsMenu.DesktopIcons`): the choice **Desktop
-  icons** (All, Chosen, None; `view:<id>/desktop-icons`), and while Chosen under it **Icons on this view** ("3 of 7"),
-  a searchable list a step in, opened in the card ([S-2352]), of the desktop's items in `DesktopItemOrder`, each ticked while
-  this view shows it (`view:<id>/chosen-icons/<key>`; "There's nothing on the
-  desktop." with none). Rendered as `page-*-views-icons` and `-views-chosen` (`--render editbar --only pages`).
+- **[S-5528]** *(Retired 2026-12-25 by [S-5525]: a view has no All, Chosen or None to switch between; changing what becomes of new icons moves none.)*
+- **[S-5529]** **In the view's card** on the Views page ([S-2313], `ViewsMenu`): the switch **Place new desktop icons**
+  (`view:<id>/new-icons`), on by default; off, a line under it says where they wait. Rendered as `page-*-views-open` (`--render editbar --only views`). Tests `ViewsMenuTests`.
 - **[S-13015]** **One icon per item on a view** (the owner's report, 2026-11-19: "in one of my views some items are
   duplicated and move together"): a view never holds two icons of one desktop item, free or in a fence. Two item widgets of
   one key are one item to the one selection, the drag and every command (they share the key, [S-5540]), so a second icon
@@ -15211,8 +15205,7 @@ module's `FenceTests`.
   cells.
 - **[S-13001]** **One place per view**: a fence lives on one view; on that view each item it holds is a desktop icon of
   that view (its one item widget, [S-13015]) that the fence lays on a cell of its body ([S-13040]), and **never a free icon**
-  besides; a view's Desktop icons value (All, Chosen, None, [S-5525]) concerns the free desktop alone: an item in a fence is
-  always shown with its fence, a None view keeps its fences' items, and the Chosen view's list leaves them out
+  besides; an item in a fence is always shown with its fence, whatever becomes of new icons there ([S-5525])
   (`DesktopViews.Free` is the item widgets no fence holds; `Shown` = `Free` and the fences' items, `DesktopFences.Held`).
   Another view may show the same item free or in a fence of its own. Add widget's On the desktop ([S-5523]) offers no item a
   fence of that view holds. Tests `DesktopFencesTests.S13001_`.
@@ -15301,7 +15294,7 @@ module's `FenceTests`.
   ([S-13008]). What a fence says and draws small of it is the host's (`IDesktopFences.ItemOf`, `IDesktopItems.IconAsync`: the
   picture its view keeps, else the shell's icon of a local target, else the file glyph). Its icon is its widget: none is made
   for a key without one, and a deleted icon leaves no key (`Lay`). It is on no list of the shell's: a fence's rules and
-  Collect never take it, and a view's All, Chosen or None ([S-5525]) stays the desktop items'. Tests `FenceGridTests.S21750_`,
+  Collect never take it, and what becomes of new icons ([S-5525]) is the desktop items' alone. Tests `FenceGridTests.S21750_`,
   `DesktopCommandsTests`; `--check desk-select` moves one into the fence, inside it and out.
 - **[S-21751]** **A copied fence holds copies**: a copied own icon has an id of its own ([S-1411]), so a duplicated view and a
   pasted fence hold their own icons by the copies' keys, in order (`DesktopFences.Rekey`); a fence copied or cut takes its own
@@ -18622,7 +18615,7 @@ quarters), `Samples/SampleHours.cs`, `Sync/WebInterests.cs` (`HoursInterest`, `A
 `Services/Web/OnlineService.cs`, `WebSync`. Tests `WeatherGraphsTests` (`S127xx_`).
 
 - **[S-12700]** The hourly answer (the weather metrics' hours, [S-14603]): open-meteo's forecast API with
-  `hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,uv_index,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,pressure_msl`,
+  `hourly=weather_code,temperature_2m,apparent_temperature,precipitation,precipitation_probability,uv_index,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,pressure_msl`,
   `past_hours=1&forecast_hours=49`, `daily=sunrise,sunset&forecast_days=3`, always °C, km/h and mm, unix time.
   `WeatherHoursWire.Parse`: not JSON, an error document or no `hourly` block with a `time` array is rejected; an hour
   with a bad stamp is dropped, a figure null, a string or out of its physical range is null alone (a gap, never 0); time

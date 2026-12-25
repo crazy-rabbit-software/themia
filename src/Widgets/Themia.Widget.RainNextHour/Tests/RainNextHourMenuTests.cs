@@ -24,7 +24,7 @@ public sealed class RainNextHourMenuTests
     {
         var lines = Build(new RainNextHourConfig());
 
-        Assert.Empty(lines.StyleLines);
+        Assert.Equal(Str.Chart_Type.Text(), Assert.Single(lines.StyleLines).Text); // [S-22966]
         Assert.Collection(lines.Lines,
             use => Assert.Equal(Str.Shell_Place_UseDevice.Text(), use.Text),
             location => Assert.Equal(Str.Shell_Place_Location.Text(), location.Text),

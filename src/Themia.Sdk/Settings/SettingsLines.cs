@@ -21,6 +21,15 @@ public enum MenuPicture
 
     /// <summary>[S-20650] Google's G.</summary>
     GoogleLogo,
+
+    /// <summary>[S-22968] The services people reach through a mail, calendar or contacts server: each the icon it publishes itself (<see cref="ServiceMarks"/>).</summary>
+    Gmail,
+    ICloud,
+    Yahoo,
+    Gmx,
+    Fastmail,
+    Nextcloud,
+    Synology,
 }
 
 /// <summary>
@@ -114,6 +123,21 @@ public sealed record SettingsReading(string Key, string Text, string? Glyph, str
     /// <summary>[S-2318] A button standing in its line at its end (Karpo's <c>Beside</c>, §638: Lometics' site); null for none.</summary>
     public SettingsCommand? Beside { get; init; }
 }
+
+/// <summary>[S-22971] One box of a <see cref="SettingsTile"/>'s picture, in shares of it.</summary>
+public sealed record SettingsTileBox(double X, double Y, double Width, double Height);
+
+/// <summary>[S-22971] One thing picked by its picture: a small desktop with its widgets' boxes, its name under it, what it is about in its tip. An empty one shows its glyph alone.</summary>
+public sealed record SettingsTile(string Key, string Text, string About, string Glyph, IReadOnlyList<SettingsTileBox> Boxes, Action Run);
+
+/// <summary>[S-22971] Things picked by their pictures, side by side; a click does it.</summary>
+public sealed record SettingsTiles(string Key, IReadOnlyList<SettingsTile> Tiles) : SettingsLine(Key);
+
+/// <summary>[S-3571] One gauge of <see cref="SettingsGauges"/>: what it counts, how much of it ("2 of 3"), and how far that fills it (0..1, more is full).</summary>
+public sealed record SettingsGauge(string Text, string Value, double Share);
+
+/// <summary>[S-3571] What is used of an allowance as gauges side by side, the system widgets' own shape; nothing on them is pressed.</summary>
+public sealed record SettingsGauges(string Key, IReadOnlyList<SettingsGauge> Gauges) : SettingsLine(Key);
 
 /// <summary>
 /// [S-3561] [S-3736] A line of text typed in the menu itself (a form's field): a row of its words and
@@ -274,6 +298,9 @@ public sealed record SettingsSubmenu(string Key, string Text, string? Glyph, IRe
     /// <summary>[S-2310] A line under its name (a thing's: where a view is shown, a display's resolution).</summary>
     public string? Caption { get; init; }
 
+    /// <summary>[S-22968] The services it is for, their logos at its head's end (a server's card).</summary>
+    public IReadOnlyList<MenuPicture> Services { get; init; } = [];
+
     /// <summary>[S-2310] Icon buttons at its head's end, before the chevron (a view's Duplicate and Delete, an account's Sign out).</summary>
     public IReadOnlyList<SettingsTool> Tools { get; init; } = [];
 }
@@ -368,13 +395,12 @@ public sealed record SettingsCommand(string Key, string Text, string? Glyph, Act
     public string? Caption { get; init; }
 
     /// <summary>
-    /// [S-2351] [S-3727] It asks first, in place: its card opens on <see cref="SettingsConfirm.Question"/> and its
-    /// answers, and only the answer does it (<see cref="SettingsConfirm.Done"/>). Null for a command that just does it.
+    /// [S-3727] It asks first, in Windows' dialog (<see cref="SettingsConfirm.Question"/>), and only the answer does it (<see cref="SettingsConfirm.Done"/>). Null for a command that just does it.
     /// </summary>
     public SettingsConfirm? Confirm { get; init; }
 
     /// <summary>
-    /// [S-2351] A command asked first, in place in its card: only <paramref name="confirm"/>'s answer does it; its own
+    /// [S-3727] A command asked first in Windows' dialog: only <paramref name="confirm"/>'s answer does it; its own
     /// <see cref="Run"/> does nothing (refusing beats destroying something unasked).
     /// </summary>
     public static SettingsCommand Asking(string key, string text, string? glyph, SettingsConfirm confirm)

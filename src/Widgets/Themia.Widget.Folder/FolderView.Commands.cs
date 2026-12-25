@@ -190,7 +190,7 @@ internal partial class FolderView
                 ? FolderStr.WidgetsB_Folder_RecycleOne.Format(("name", Path.GetFileName(paths[0])))
                 : FolderStr.WidgetsB_Folder_RecycleMany.Plural(paths.Count);
 
-            if (!await ConfirmFlyout.AskAsync(this, question, Str.Common_Delete.Text()).ConfigureAwait(true))
+            if (!await ConfirmDialog.AskAsync(this, question, Str.Common_Delete.Text()).ConfigureAwait(true))
             {
                 return;
             }

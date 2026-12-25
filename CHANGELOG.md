@@ -13,6 +13,15 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 - System widgets come in three styles: a bar chart, a gauge that follows the card's edges, and a progress bar, with coloured sections for high values.
 - The CPU widget can show each processor.
+- Themia Free now includes 3 views, and Settings shows how many views and widgets you use.
+- The mail, calendar and contacts servers under Add an account show the logos of the services they are for.
+- Exporting settings says what the file holds. Everything that asks "are you sure?" now asks in a Windows dialog.
+- Add a view offers seven ready-made views: Focus, My day, This PC, Weather, Music, News and stocks, and Files.
+- Each view has a switch for placing new desktop icons on it. A view's icons are the ones you placed there.
+- Reordering views and lists shows the new order while you drag.
+- In Settings, what a card opens stands on a background of its own, and a display's settings are grouped.
+- Every graph can be bars, an area or a line; stocks have candlesticks too.
+- The weather summary shows what it feels like, the chance of rain, wind and humidity, and the coming hours with their weather icons.
 - Lists have a List type: list, horizontal list, grid or table, whichever suit what they show.
 - Drives, device batteries and Bluetooth devices have new layouts with thick bars: cells, one line each, a standing bar first, or columns as high as the card.
 - Network adapters show a graph for each adapter, beside its name or side by side.
@@ -47,7 +56,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Changed
 
-- Stocks and exchange rates look like the system widgets: the price and the change in the title bar, the graph below as candlesticks, bars or an area.
+- The empty part of a gauge or progress bar is plain; its sections get their colour only when the value reaches them.
+- The clock's seconds are switched on the Layout tab itself, no longer inside Details.
+- Stocks and exchange rates look like the system widgets: the price and the change in the title bar, the graph below as candlesticks, bars, an area or a line.
 - The Recycle Bin is one bar that shows how full it is, with the number of items and the size in the title bar. It no longer lists its items: a click opens the bin.
 - Clipboard and Notifications show the same rows at every size, also in a small card, and the title bar says how many there are.
 - A notification is its app's icon, its title, its message and the time. The app's name is no longer repeated, and a compact list with one line each takes the place of the table.

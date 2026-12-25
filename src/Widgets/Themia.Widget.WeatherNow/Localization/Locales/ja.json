@@ -1,4 +1,8 @@
 {
   "widget.weatherCurrent.label": "天気の概要",
-  "widgetsA.catalog.weather.description": "現在地の天気"
+  "widgetsA.catalog.weather.description": "現在地の天気",
+  "weatherNow.feelsLike": "体感",
+  "weatherNow.wind": "風",
+  "weatherNow.humidity": "湿度",
+  "weatherNow.rain": "雨"
 }
