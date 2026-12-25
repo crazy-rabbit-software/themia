@@ -117,10 +117,6 @@ internal sealed partial class AccountOfficeSource : IOfficeSource, IDisposable
         return await _outside.GetAsync(key, CalendarSync.NearInterval, force, ct => LoadEventsAsync(target, from, to, ct), cancellation).ConfigureAwait(true);
     }
 
-    /// <inheritdoc />
-    public IReadOnlyList<CalendarEvent> HeldEvents(DateTimeOffset from, DateTimeOffset to)
-        => [.. _calendars.Values.SelectMany(b => b.Spans).SelectMany(s => CalendarSync.Slice(s, from, to))];
-
     public async Task<Synced<IReadOnlyList<CalendarInfo>>> CalendarsAsync(string accountId, bool force, CancellationToken cancellation)
     {
         if (Calendar(accountId) is not { } box)
@@ -567,9 +563,6 @@ internal sealed partial class AccountOfficeSource : IOfficeSource, IDisposable
         public bool Loading { get; private set; } = true;
 
         public CancellationToken Cancellation => _cancel.Token;
-
-        /// <summary>[S-21662] What is held of its calendars.</summary>
-        public IEnumerable<CalendarSpan> Spans => _items.Values.Select(i => i.Span).OfType<CalendarSpan>();
 
         /// <summary>A calendar of the account, held by the engine (shown or not).</summary>
         public CalendarItem Item(string? calendarId)

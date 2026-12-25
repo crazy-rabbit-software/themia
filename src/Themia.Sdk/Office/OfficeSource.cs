@@ -40,10 +40,4 @@ public interface IOfficeSource
 
     /// <summary>[S-580] Up to <paramref name="max"/> of its contacts.</summary>
     Task<Synced<IReadOnlyList<Contact>>> ContactsAsync(string accountId, int max, bool force, CancellationToken cancellation);
-
-    /// <summary>
-    /// [S-21662] The events overlapping [<paramref name="from"/>, <paramref name="to"/>) the source holds now, of every calendar the calendar widgets have it
-    /// keep: read as they are, so nothing is asked, awaited or kept fresh for the caller. None where no calendar is held.
-    /// </summary>
-    IReadOnlyList<CalendarEvent> HeldEvents(DateTimeOffset from, DateTimeOffset to) => [];
 }
