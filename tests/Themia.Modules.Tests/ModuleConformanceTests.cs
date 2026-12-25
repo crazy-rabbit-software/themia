@@ -397,8 +397,10 @@ public sealed partial class ModuleConformanceTests
 
     /// <summary>
     /// The SDK's shared parts that paint items (a ring), by type name: those that paint directly, and
-    /// those built of them (the meters' shared view lays out the bars and tiles that paint).
+    /// those built of them (the meters' shared view lays out the bars and tiles that paint). Read once for every kind.
     /// </summary>
+    private static readonly Lazy<Regex> Painting = new(() => new Regex($@"\b(?:{string.Join('|', PaintingParts())})\b", RegexOptions.CultureInvariant));
+
     private static HashSet<string> PaintingParts()
     {
         var skip = new HashSet<string>(StringComparer.Ordinal) { "ItemFill.cs", "Fluent.cs" };
@@ -407,7 +409,8 @@ public sealed partial class ModuleConformanceTests
         var files = new[] { "Widgets", "Kit", "Items" }
             .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(Src, "Themia.Sdk.WinUI", folder), "*.cs", SearchOption.AllDirectories))
             .Where(f => !skip.Contains(Path.GetFileName(f)))
-            .Select(f => (Text: Code(f), Types: TopLevelType().Matches(Code(f)).Select(m => m.Groups[1].Value).ToList()))
+            .Select(Code)
+            .Select(text => (Text: text, Types: TopLevelType().Matches(text).Select(m => m.Groups[1].Value).ToList()))
             .ToList();
         var parts = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (text, types) in files.Where(f => PaintsDirectly().IsMatch(f.Text)))
@@ -459,8 +462,7 @@ public sealed partial class ModuleConformanceTests
             code = [.. code.Where(c => !based.Any(v => Regex.IsMatch(c, $@"partial class {v}\b")))];
         }
 
-        var parts = PaintingParts();
-        var paints = code.Any(c => PaintsDirectly().IsMatch(c) || parts.Any(p => Regex.IsMatch(c, $@"\b{p}\b")));
+        var paints = code.Any(c => PaintsDirectly().IsMatch(c) || Painting.Value.IsMatch(c));
 
         // A family's project is its kinds' code together ([S-6901]): it paints items exactly when one of its kinds says it has
         // them (the weather now's sky does not). A kind on the metric base is
