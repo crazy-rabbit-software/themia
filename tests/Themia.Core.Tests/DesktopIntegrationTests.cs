@@ -129,7 +129,7 @@ public sealed class DesktopIntegrationTests
         ScreenWindow[] windows = [Full(Left) with { Shell = true }, new(new DeviceRect(100, 100, 800, 600)), new(LeftWork), new(new DeviceRect(2600, 50, 500, 500)), Desktop];
         Assert.Equal(1, GameMode.FrontApp(Left, windows));
         Assert.Equal(3, GameMode.FrontApp(Right, windows));
-        Assert.Equal(-1, GameMode.FrontApp(Right, [Desktop, windows[3]]));
+        Assert.Equal(0, GameMode.FrontApp(Right, [Desktop, windows[3]]));
     }
 
     [Theory]

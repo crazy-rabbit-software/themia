@@ -103,7 +103,8 @@ public static class GameMode
 
     /// <summary>
     /// [S-23642] The topmost app window on <paramref name="display"/>, or -1: the one that could become full screen where it
-    /// stands without coming to the front, so it is listened to beside the window in front.
+    /// stands without coming to the front, so it is listened to beside the window in front. The desktop raised over it is that
+    /// window ([S-926]): it going away again is what brings a full-screen app back.
     /// </summary>
     public static int FrontApp(DeviceRect display, ReadOnlySpan<ScreenWindow> topDown)
     {
@@ -111,7 +112,7 @@ public static class GameMode
         {
             if (IsDesktopOver(topDown[i], display))
             {
-                return -1;
+                return i;
             }
 
             var rect = topDown[i].Rect;

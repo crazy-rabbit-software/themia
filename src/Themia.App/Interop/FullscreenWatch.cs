@@ -222,7 +222,9 @@ internal sealed unsafe class FullscreenWatch : IDisposable
         Win32.EventObjectReorder => hwnd == Win32.GetDesktopWindow(),
         Win32.EventObjectLocationChange => objectId == Win32.ObjIdWindow && childId == Win32.ChildIdSelf && _followed.Contains(hwnd)
             && (_covering.Contains(hwnd) || Covers(hwnd)),
-        EventObjectDestroy or Win32.EventObjectHide => objectId == Win32.ObjIdWindow && childId == Win32.ChildIdSelf && _covering.Contains(hwnd),
+
+        // What stood over a full-screen app gone (the raised desktop too): the app covers the display again, and Windows does not always name a new window in front.
+        EventObjectDestroy or Win32.EventObjectHide => objectId == Win32.ObjIdWindow && childId == Win32.ChildIdSelf && _followed.Contains(hwnd),
         Win32.EventObjectShow => objectId == Win32.ObjIdWindow && childId == Win32.ChildIdSelf && Covers(hwnd),
         _ => objectId == Win32.ObjIdWindow && childId == Win32.ChildIdSelf,
     };
