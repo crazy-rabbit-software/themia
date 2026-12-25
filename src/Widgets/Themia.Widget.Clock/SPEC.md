@@ -9,7 +9,7 @@ Owning files: everything in this folder: `ClockModule.cs` (descriptor, natural s
 `ClockFormatter.cs` (the reading, the city's line, what the plan is given), `WordClock.cs`, `ZoneCatalog*.cs`
 (the zone table and picker), `ClockView.cs`, `ClockMenu.cs` (its page's lines), `Preview/` (Debug renders),
 `Localization/Locales/` (its own `ClockStr`, the word clock's rules among them); in the SDK `Faces/ClockPlan.cs` (what a card
-holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTests` in `tests/Themia.Core.Tests`.
+holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTests` and `ClockBoxTests` (every rule over the boxes, a class a face and ground) in `tests/Themia.Core.Tests`.
 
 - **[S-50]** 24-hour time is zero-padded; 12-hour time is not, and carries AM/PM. Midnight and noon
   read as **12**, not 0.
@@ -125,7 +125,7 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   in a card too low or narrow for them. **Analog**: the time in figures wherever a dial of 48 or more has the room for it, by the widest time and never by the card's shape: beside the
   dial or under it, whichever leaves the larger dial (a city stands under it unless the card is clearly wider than high, 1.5 to 1: the dial is the picture there); so it stands in every larger card too, and a larger card's dial is never the smaller (`FaceGrowth.Hold`).
   **Words**: up to four lines, on the largest step that holds every sentence of the day whole; no sentence is cut. **Flip**: leaves of 1.4 by 1.3 of their figures,
-  side by side or one over the other, by the card alone: a city's name has leaves of 20 where it leaves no room for those of 28; the seconds of the figures in a card too low for leaves stand only where the leaves of a higher card hold them, so they never leave as it grows. Tests `ClockPlanTests.S21473_` walk 20 to 800 on both axes, in 12 and 24 hours, with seconds and a city, on both grounds.
+  side by side or one over the other, by the card alone: a city's name has leaves of 20 where it leaves no room for those of 28; the seconds of the figures in a card too low for leaves stand only where the leaves of a higher card hold them, so they never leave as it grows. Tests `ClockBoxTests.S21473_` walk 20 to 800 on both axes, in 12 and 24 hours, with seconds and a city, on both grounds.
 - **[S-21474]** **A city's line**: the zone's city, then how far it is from this PC's time and, where its date is another, "tomorrow" or "yesterday" first:
   "Tokyo · tomorrow, 8h ahead", half hours and quarters whole ("4h 45m ahead"), the offset left out before the day, the day before the
   city. The day is one comparison of the two dates (`ClockFormatter.Relations`). In a low card the city stands at the left inset and the time ends at the right one.
@@ -138,7 +138,7 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   (`FamilyType.Fitted`, the family's one size that is no step), so the figures stand no more than 4 from the nearer pair of the box's edges, a pixel or two kept for
   what round figures reach over their line, and the room its first digit and its last letter keep at their own sides let over the box's ends. Flip's leaves are fitted the same way; Words takes the largest size at which every sentence of the day stands whole, so a
   short sentence, or one that breaks between two sizes, stands further in. A city's line stays on the steps, by the box's height. Where a fact joins, the
-  time gives way to it; between boxes that say the same a larger one never draws it smaller. On a card the steps stay. Tests `ClockPlanTests.S21481_`.
+  time gives way to it; between boxes that say the same a larger one never draws it smaller. On a card the steps stay. Tests `ClockBoxTests.S21481_`, `ClockPlanTests.S21481_`.
 - **[S-21475]** **Cut styles**: a clock saved as Stacked, Minimal, Thin row, Row or Tile is Digital, the default an unknown style is repaired to, logged ([S-6004]):
   it stacks by itself in a tall card and names its city in a low one.
 - **[S-21478]** **The dial** (`DialPlan`, pure; `DialView`): the quarters from a side of 28, the hours from 60, the minutes from 120 and the numerals from 170, its
