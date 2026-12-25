@@ -51,7 +51,8 @@ public sealed class OpenFlyoutTests
         OpenFlyout[] all = [OpenFlyout.None, OpenFlyout.Selection, OpenFlyout.Gallery, OpenFlyout.Adding(), .. Enum.GetValues<SettingsPageId>().Select(OpenFlyout.Of)];
 
         Assert.All(all, open => Assert.True(SelectionPage.MayReplace(open, asked: true)));
-        Assert.Equal([OpenFlyout.Gallery, OpenFlyout.Unplaced], all.Where(open => !SelectionPage.MayReplace(open, asked: false)));
+        Assert.Equal(all.Where(open => open.IsGallery || open.IsIcons || open.StaysOpen), all.Where(open => !SelectionPage.MayReplace(open, asked: false)));
+        Assert.False(SelectionPage.MayReplace(OpenFlyout.Icons, asked: false));
     }
 
     [Fact]

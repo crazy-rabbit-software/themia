@@ -52,7 +52,7 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>[S-13713] The gallery's Not on view tab is open here and the move held on this display takes icons to it.</summary>
-    private bool BarTakesDrop => _move is { Takes.Count: > 0 } && OpenUnplacedPart is not null;
+    private bool BarTakesDrop => _move is { Takes.Count: > 0 } && OpenNotOnPage is not null;
 
     /// <summary>[S-23581] The cards a gesture on this display holds now.</summary>
     private IEnumerable<WidgetCard> HeldCards()
@@ -308,8 +308,8 @@ internal sealed partial class DesktopWindow
 
     private bool _ghostGrid;
 
-    /// <summary>[S-23581] A placement here lands where the pointer lets go (dragged off the gallery or its Not on view tab), not on a click.</summary>
-    internal bool DragsPlacement => (_galleryDragging && _galleryHeld) || _unplacedDrag;
+    /// <summary>[S-23581] A placement here lands where the pointer lets go (dragged off the widget or the icon gallery), not on a click.</summary>
+    internal bool DragsPlacement => (_galleryDragging && _galleryHeld) || _iconDrag;
 
 #if DEBUG
     /// <summary>Debug renders: the change under way drawn <paramref name="ms"/> in and held there; <see cref="FinishChromeForCheck"/> ends it.</summary>
