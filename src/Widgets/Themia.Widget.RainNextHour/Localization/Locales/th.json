@@ -1,6 +1,5 @@
 {
   "online.rain.label": "ฝนในชั่วโมงถัดไป",
   "online.rain.desc": "ฝนจะเริ่มหรือหยุดเมื่อใด เป็นช่วงละ {minutes} นาที",
-  "online.rain.outdated": "ไม่มีพยากรณ์สำหรับชั่วโมงถัดไป",
-  "online.rain.chance": "โอกาส {percent}"
+  "online.rain.outdated": "ไม่มีพยากรณ์สำหรับชั่วโมงถัดไป"
 }

@@ -8,7 +8,7 @@ using Themia.Widget.AirQuality;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-5100] Air quality, UV and pollen at a place. A weather-family widget: the same place picker and
+/// [S-5100] The air quality index at a place. A weather-family widget: the same place picker and
 /// the same header rule ([S-728]), so it derives from <see cref="WeatherConfig"/>; the sync tells the
 /// kinds apart ([S-5101]). It has one look, so it is no <see cref="IStyled"/> kind ([S-21239]).
 /// </summary>
@@ -28,11 +28,6 @@ public sealed class AirQualityConfig : WeatherConfig, IInterests, IHeaded
         {
             interests.Of<AirInterest>().Add(wants);
         }
-
-        if (HoursInterest(OnlineCadence.Air(interests.Refresh)) is { } hours)
-        {
-            interests.Of<AirHoursInterest>().Add(hours);
-        }
     }
 
     /// <summary>[S-5101] What it asks for, or null without a place; the running app's cadence ([S-3780]).</summary>
@@ -41,11 +36,7 @@ public sealed class AirQualityConfig : WeatherConfig, IInterests, IHeaded
     /// <summary>[S-5101] <see cref="Interest()"/> at a given cadence.</summary>
     public AirInterest? Interest(TimeSpan interval) => AirInterests.For(this, interval);
 
-    /// <summary>[S-21230] The place's air hours, which say how long the air stays as it is; null without a place.</summary>
-    public AirHoursInterest? HoursInterest(TimeSpan interval)
-        => WebInput.AreCoordinates(Latitude, Longitude) ? new AirHoursInterest(Latitude!.Value, Longitude!.Value, interval) : null;
-
-    /// <summary>[S-21238] Its title bar, the lists' own.</summary>
+    /// <summary>[S-22601] Its title bar, the lists' own.</summary>
     public HeadConfig Head { get; set; } = new();
 
     /// <summary>[S-5103] Auto picks by the place, not by the user's region: the index is about the air there.</summary>

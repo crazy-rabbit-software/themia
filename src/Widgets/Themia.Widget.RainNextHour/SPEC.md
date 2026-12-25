@@ -2,35 +2,26 @@
 
 The module `rainNextHour` ([S-6911]): will I get wet if I go now, for the next two hours at a place. Its tags are this file's alone; the root
 `SPEC.md` holds the host's sections and what the online widgets share (the nowcast's wire and rules [S-5122]..[S-5124] in the SDK's
-`RainNowcast.cs`, the stale rule [S-5160], the offline shelf [S-5161]; the background web sync [S-2663]; the weather's words [S-21189]; the answer
-frame it stands on [S-21180]..[S-21188]).
+`RainNowcast.cs`, the stale rule [S-5160], the offline shelf [S-5161]; the background web sync [S-2663]; the meters' card it stands on [S-22600]..[S-22613], [S-22950]..[S-22957]).
 
 Owning files: everything in this folder: `RainNextHourModule.cs` (descriptor, view factory, JSON context), `RainNextHourConfig.cs` (its place and
-its title bar), `RainSay.cs` (its answers in words per form, its facts), `RainBars.cs` (its bars, laid out), `RainNextHourView.cs` (it reads the
-nowcast and the days through `IWidgetHost.Weather` and draws the bars), `RainNextHourMenu.cs` (its properties-menu lines), `Samples/`, `Preview/`
-(Debug renders: `--state sample|now|on|heavy|dry|noDays|stale|loading|offline|failed|noPlace`), `Localization/Locales/` (its own `RainNextHourStr`).
+its title bar), `RainFacts.cs` (what the title bar says and the bars, pure), `RainNextHourView.cs` (it reads the
+nowcast through `IWidgetHost.Weather` and hands it to the card), `RainNextHourMenu.cs` (its properties-menu lines), `Samples/`, `Preview/`
+(Debug renders: `--state sample|now|on|heavy|dry|stale|loading|offline|failed|noPlace`), `Localization/Locales/` (its own `RainNextHourStr`).
 Tests: `Tests/` (run by `tests/Themia.Modules.Tests`); the nowcast's own tests stay Core's (`OnlineWidgetsTests`, `S5122_`..`S5124_`).
 
 - **[S-5120]** Rain in the next two hours at a place, a weather-family config like [S-5100], no setting beyond the place, the location name and its
   title bar.
-- **[S-5121]** `RainInterest`, and the weather's days at the same place (`WeatherInterest`: what follows the rain, the next wet days, [S-21202]); the weather cadence ([S-3780]). The sentence is re-read from the held
+- **[S-5121]** `RainInterest` alone, never the weather's days; the weather cadence ([S-3780]). The sentence is re-read from the held
   nowcast every minute, so "in 30 min" counts down between fetches.
-- **[S-21200]** **One look for every size**, on the answer frame: no Style, no trend, no chart type; a title bar as the lists have ([S-21188]) that says
-  "Next 2 hours"; a new card 300 x 160. A card saved as Graph below, Graph behind, Row, Thin row or Tile opens as this look in its box, its place kept.
+- **[S-21200]** **One look for every size**, on the meters' card (`MeterFrameView`, [S-22957]): no Style, no trend, no chart type; a title bar as the lists have that says
+  "Rain"; a new card 300 x 160. A card saved as Graph below, Graph behind, Row, Thin row or Tile opens as this look in its box, its place kept.
   Tests `RainNextHourTests.S21200_`.
-- **[S-21201]** **Its answer** (`RainSay.Sheet`) reads the window's quarters ([S-5123], [S-5124]): rain on its way ("Rain in 15m", under it how hard,
-  from when to when), raining ("Rain stops in 45m", or "Dry in 45m", until when; rain that comes back in the window is named instead), rain for
-  the whole window ("Rain for 2h"; an end is named only where the quarter after it is known to be dry; every length is `Formatting.Duration`'s), dry ("Dry for 2h", under it the next wet day, or that none is in sight). How hard it rains outranks
-  how much: the line goes smaller before it leaves the word out, and a row has its bars from where the whole line stands beside them. The minutes have their unit in every form but the Dot. A full hour is "11 AM", any other time "11:30 AM" (`RainSay.Clock`). The line never
-  says what a row under it says. Rain that the day still holds is named, never denied. Beside a wet answer the rain that comes in one go, in mm, over the hour's chance. A window too short to speak
-  for the hour says "Rain" and that it is not up to date. Every wording keeps the room of the longest span, time, word and weekday ([S-21182]). Tests `RainNextHourTests.S21201_`.
-- **[S-21202]** **Its facts**: what follows the rain ("Dry until Monday"), the heaviest quarters of rain on its way, then the coming wet days
-  ([S-21189]) one a row; with two columns the wet days have their own. The days are the weather's answer; not held, nothing is said of them.
-  Tests `RainNextHourTests.S21202_`.
-- **[S-21203]** **Its bars** (`RainBars`): eight equal slots over the card's width, a bar a wet quarter, at most 24 wide, on a fixed scale of 3 mm/h that
-  only heavier rain raises, so a drizzle never draws as a downpour; a dry quarter a dash. From 74 high a hairline says where moderate rain begins
-  (2.5 mm/h); its word stands over that line where the bars are as low, at the drier end first, else over bars little higher, never on one; where neither has room, neither line nor word. A time stands under the bar it is the start of. Dry, the graph is 44 high in every card, right under the words. The same bars stand small at a row's end and a tile's foot.
-  Tests `RainNextHourTests.S21203_`.
+- **[S-21201]** **The title bar says when** (WR-200, `RainFacts.Of`), read off the window's quarters ([S-5123], [S-5124]): "Starts in 30m", "Stops in 45m", "2h or more"
+  where no end is in the window, "Dry for 2h"; in a narrow bar "45m" or "Dry". Every wording keeps the room of the longest span. Tests `RainNextHourTests.S21201_`.
+- **[S-21202]** **A bar a quarter of an hour** (`RainFacts.Bars`, [S-22951]): the next eight, the one under way first, on a scale of 3 mm/h that only heavier rain raises, so
+  a drizzle never draws as a downpour; a dry quarter is a quiet stub. Tests `RainNextHourTests.S21202_`.
+- **[S-21203]** *(Retired 2026-12-25 by [S-21202], the meters' card.)*
 - **[S-16435]** **The card lights under the pointer** (WR-13, [S-15745]): it is one item that opens the forecast on a click
   ([S-2037]), so the item layer's hover fill lights it whole under the pointer and its pressed fill pressed, never in edit mode or while it has no place.
 - **[S-5127]** Every option is on the properties menu ([S-3719]): Appearance ([S-3723]) and the title bar's, then the weather family's location search

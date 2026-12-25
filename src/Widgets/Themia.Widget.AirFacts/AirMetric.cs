@@ -173,7 +173,7 @@ internal sealed partial class AirMetricView : MetricView
         var record = new AirRecord(_fact, air, Reach.Context ? _hours.Held?.Value : null, IndexScale(_config), _clock(), TimeZoneInfo.Local);
         if (Kind.Hours is { } hours)
         {
-            record = record with { Spans = (hours.Of(_config.Span, wide: false), hours.Of(_config.Span, wide: true)) };
+            record = record with { Span = hours.Of(_config.Span) };
         }
 
         Present(record.Card() with { Stale = OnlineParts.Since(held), Where = _config.LocationName });

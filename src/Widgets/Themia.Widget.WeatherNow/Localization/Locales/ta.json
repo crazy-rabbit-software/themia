@@ -1,5 +1,4 @@
 {
   "widget.weatherCurrent.label": "வானிலை சுருக்கம்",
-  "widgetsA.catalog.weather.description": "நீங்கள் இருக்கும் இடத்தின் வானிலை",
-  "widgetsC.weather.feelsShort": "உணர்வது {temperature}"
+  "widgetsA.catalog.weather.description": "நீங்கள் இருக்கும் இடத்தின் வானிலை"
 }

@@ -1,6 +1,5 @@
 {
   "online.rain.label": "በቀጣዩ ሰዓት ዝናብ",
   "online.rain.desc": "ዝናብ መቼ እንደሚጀምር ወይም እንደሚቆም፣ በ{minutes} ደቂቃ ደረጃዎች",
-  "online.rain.outdated": "ለቀጣዩ ሰዓት ትንበያ የለም",
-  "online.rain.chance": "{percent} ዕድል"
+  "online.rain.outdated": "ለቀጣዩ ሰዓት ትንበያ የለም"
 }

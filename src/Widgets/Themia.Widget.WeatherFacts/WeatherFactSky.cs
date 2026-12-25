@@ -19,7 +19,7 @@ public sealed record WeatherFactSky(CurrentWeather Reading, WeatherHours? Hours,
     public int Day { get; init; }
 
     /// <summary>[S-21973] The hours its graph spans, on a card and on one from 560 wide.</summary>
-    public (int Card, int Wide) Span { get; init; } = (MetricHours.Weather.Automatic, MetricHours.Weather.Wide);
+    public int Span { get; init; } = MetricHours.Weather.Automatic;
 
     /// <summary>Since when an old reading holds; null: it is a new one.</summary>
     public TimeOnly? Stale { get; init; }

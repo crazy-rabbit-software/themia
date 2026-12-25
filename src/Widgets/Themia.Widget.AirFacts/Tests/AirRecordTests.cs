@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Facts;
@@ -39,11 +40,11 @@ public sealed class AirRecordTests
     private static IEnumerable<string> Rows(FactCard card) => card.Rows.Select(r => $"{r.Row.Name}: {r.Row.Values[0].Text}");
 
     [Theory]
-    [InlineData(20, "Good 20", null)]
-    [InlineData(20.4, "Good 20", null)]
-    [InlineData(21, "Fair 21", null)]
-    [InlineData(41, "Moderate 41", ColourRole.Caution)]
-    [InlineData(81, "Very poor 81", ColourRole.Critical)]
+    [InlineData(20, "20", null)]
+    [InlineData(20.4, "20", null)]
+    [InlineData(21, "21", null)]
+    [InlineData(41, "41", ColourRole.Caution)]
+    [InlineData(81, "81", ColourRole.Critical)]
     public void S22402_the_index_is_its_word_and_its_whole_number_coloured_past_a_level(double index, string figure, ColourRole? colour)
     {
         var card = Card(AirFactKind.Index, Reading(index));
@@ -98,14 +99,14 @@ public sealed class AirRecordTests
     [Theory]
     [MemberData(nameof(Kinds))]
     public void S22401_every_record_holds_in_every_box(AirFactKind kind)
-        => Assert.All(["usual", "stale", "worst", "clean"], state => FactPlans.Hold(State(kind, state)));
+        => Assert.All(["usual", "stale", "worst", "clean"], state => MeterWalk.Holds(State(kind, state)));
 
     [Fact]
     public void S22402_the_index_without_its_hours_draws_its_bands_in_a_large_card()
     {
         Assert.Equal(1, Assert.IsType<FactSteps>(Card(AirFactKind.Index, Reading()).Picture).Now);
         Assert.Null(Card(AirFactKind.Index, Reading(), Hours(96, _ => 22)).Picture);
-        FactPlans.Hold(Card(AirFactKind.Index, Reading()));
+        MeterWalk.Holds(Card(AirFactKind.Index, Reading()));
     }
 
     [Fact]
@@ -127,7 +128,7 @@ public sealed class AirRecordTests
     public void S22404_the_index_s_rows_are_its_highest_ahead_then_the_days_and_its_course_starts_at_the_reading()
     {
         // 46 on Friday at 7 PM, 57 hours on; 30 each noon.
-        var card = Card(AirFactKind.Index, Reading(25), Hours(96, i => i == 57 ? 46 : i % 24 == 2 ? 30 : 22));
+        var card = (new AirRecord(AirFactKind.Index, Reading(25), Hours(96, i => i == 57 ? 46 : i % 24 == 2 ? 30 : 22), AirQualityScale.European, Now, TimeZoneInfo.Utc) { Span = 96 }).Card();
         Assert.Equal(["Highest index: 46 on Friday, 7 PM", "Tomorrow: Fair, 30", "Friday: Moderate, 46", "Saturday: Fair, 30"], Rows(card));
         Assert.Equal(["46, Fri 7 PM", "46, Fri"], card.Rows[0].Row.Values.Skip(1).Select(v => v.Text));
         var course = Assert.IsType<FactCourse>(card.Graph);
@@ -211,13 +212,13 @@ public sealed class AirRecordTests
     public void S22408_a_pollen_says_its_level_its_count_and_where_high_begins()
     {
         var grass = Card(AirFactKind.Grass, Reading(pollen: Grass));
-        Assert.Equal("Moderate 12/m³", grass.Figures[0].Text);
+        Assert.Equal("12/m³", grass.Figures[0].Text);
         Assert.Equal("high from 50", grass.Context[^1].Ways[0]);
         Assert.Equal(["Other pollen: None in the air"], Rows(grass));
 
         // Under one grain is none, and lights nothing.
         var mugwort = Card(AirFactKind.Mugwort, Reading(pollen: Grass));
-        Assert.Equal(("None 0/m³", "0", true), (mugwort.Figures[0].Text, mugwort.Dot!.Text, ((FactSteps)mugwort.Picture!).Quiet));
+        Assert.Equal(("0/m³", "0", true), (mugwort.Figures[0].Text, mugwort.Dot!.Text, ((FactSteps)mugwort.Picture!).Quiet));
         Assert.Equal("moderate from 10", Assert.Single(mugwort.Context).Ways[0]);
         Assert.Equal(["Other pollen: Grass, moderate", "Counts as high: From 50"], Rows(mugwort));
         Assert.Equal("Counts as high: From 20", Rows(Card(AirFactKind.Ragweed, Reading(pollen: Grass))).Last());
@@ -230,15 +231,15 @@ public sealed class AirRecordTests
     public void S22408_all_pollen_names_the_worst_then_the_next()
     {
         var one = Card(AirFactKind.Pollen, Reading(pollen: Grass));
-        Assert.Equal(("Moderate 12/m³", "only grass"), (one.Figures[0].Text, one.Context[0].Ways[0]));
+        Assert.Equal(("12/m³", "only grass"), (one.Figures[0].Text, one.Context[0].Ways[0]));
         Assert.Equal(["Grass: High from 50/m³", "All other pollen: None"], Rows(one));
 
         var two = Card(AirFactKind.Pollen, Reading(pollen: [(PollenType.Birch, 140), (PollenType.Grass, 22), (PollenType.Olive, 0)]));
-        Assert.Equal(("High 140/m³", "birch, then grass"), (two.Figures[0].Text, two.Context[0].Ways[0]));
+        Assert.Equal(("140/m³", "birch, then grass"), (two.Figures[0].Text, two.Context[0].Ways[0]));
         Assert.Equal(["Grass: Moderate, 22/m³", "All other pollen: None"], Rows(two));
 
         var none = Card(AirFactKind.Pollen, Reading(pollen: [(PollenType.Birch, 0)]));
-        Assert.Equal("None 0/m³", none.Figures[0].Text);
+        Assert.Equal("0/m³", none.Figures[0].Text);
 
         // [S-22411] It is said once.
         Assert.Empty(none.Context);

@@ -19,14 +19,14 @@ Owning files: everything in this folder: `MoonKinds.cs`, `MoonMetric.cs` (module
 - **[S-22450]** **Moonrise and moonset** (`MoonTimeRules`): the time, "in 4h 56m" (whole minutes, rounded down, the last one 1m; the least
   box its hours, cut, standing in for the time, `FactFigure.StandIn`), "tomorrow" or the weekday before it in every form where it is not today; until when it is up, or since when, and
   the lit share (100% only on the day it is full). A small card without room for the name says "Moon ↑" or "Rise". The picture is the next
-  24 hours, now at the left end: when it is up in the third text's grey, the own event's mark, Now, the other event and Midnight. The rows:
+  24 hours, now at the left end: when it is up in the moon's colour, the own event's mark, Now, the other event and Midnight. The rows:
   how long it is up, then the next full and new moon, the sooner first, each led by its moon (mirrored south of the equator). No event
   within a day: "--", "Up day and night" or "Not today". Tests `MoonMetricTests.S22450_`.
-- **[S-22451]** **Full and new moon**: a date ("Thu, Dec 24", "Dec 24"), all of its day "Today" ("0d" in the least box); on a small card the
+- **[S-22451]** **Full and new moon**: a date ("Dec 24"), all of its day "Today" ("0d" in the least box); on a small card the
   days to go, always with their unit ("15d"), stand in for the date (`FactFigure.StandIn`), in both notations the same moment; its room is the
   widest date's; the time to it counts days of the calendar and never hours, for the lunation is good to under a day. Then the lit share,
   growing or shrinking, and tonight's moon. On the day itself the share would say the phase again: its own card says when the moon is up
-  tonight (the share only where it is not), the other phase's card "Full moon today". The picture is the next five phases by date, the own one named. The rows: lit now, the moon
+  tonight (the share only where it is not), the other phase's card "Full moon today". The picture is how much of the way from the last one is over. The rows: lit now, the moon
   tonight (else its next rise or set), the other of the two phases. Tests `MoonMetricTests.S22451_`.
 
 Needs a live pass: the cards on a live desktop.

@@ -15,10 +15,6 @@ public sealed class RainNextHourConfig : WeatherConfig, IInterests, IHeaded
     /// <summary>[S-21200] Its title bar: where it stands, its title once renamed.</summary>
     public HeadConfig Head { get; set; } = new();
 
-    /// <summary>[S-21202] It reads the coming days too: what follows the rain, the next wet days.</summary>
-    [JsonIgnore]
-    public override bool ReadsWeather => true;
-
     /// <summary>[S-20660] The weather's shared cadence ([S-5121]).</summary>
     CadenceUse? IInterests.Cadence => new(HostCadences.Weather);
 
@@ -29,11 +25,6 @@ public sealed class RainNextHourConfig : WeatherConfig, IInterests, IHeaded
         if (Interest(OnlineCadence.Rain(interests.Refresh)) is { } rain)
         {
             interests.Of<RainInterest>().Add(rain);
-        }
-
-        if (WeatherInterests.For(this, interests.Unit, UpdateCadence.Interval(interests.Refresh, HostCadences.Weather)) is { } days)
-        {
-            interests.Of<WeatherInterest>().Add(days);
         }
     }
 

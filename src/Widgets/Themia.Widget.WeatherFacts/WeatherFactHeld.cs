@@ -56,6 +56,7 @@ internal static partial class WeatherFactHeld
             ShortFigures = Figures(c => c.ShortFigures),
             Dot = Figures(c => c.Dot is { } dot ? [dot] : []).FirstOrDefault(),
             Note = Words(c => c.Note is { } note ? [note] : []).FirstOrDefault(),
+            Says = Words(c => c.Says is { } says ? [says] : []).FirstOrDefault(),
             Context = Words(c => c.Context),
             Line = card.Line is null ? null : Words(c => c.Line ?? []),
             Rows = [.. card.Rows.Select((row, i) => row with { Held = row.Held ?? Row(i) })],

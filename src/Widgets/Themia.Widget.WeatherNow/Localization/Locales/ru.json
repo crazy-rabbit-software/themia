@@ -1,5 +1,4 @@
 {
   "widget.weatherCurrent.label": "Сводка погоды",
-  "widgetsA.catalog.weather.description": "Погода там, где вы находитесь",
-  "widgetsC.weather.feelsShort": "Ощущ. {temperature}"
+  "widgetsA.catalog.weather.description": "Погода там, где вы находитесь"
 }

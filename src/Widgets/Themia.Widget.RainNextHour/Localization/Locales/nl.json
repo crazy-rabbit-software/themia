@@ -1,6 +1,5 @@
 {
   "online.rain.label": "Regen komend uur",
   "online.rain.desc": "Wanneer regen begint of stopt, per {minutes} minuten",
-  "online.rain.outdated": "Geen verwachting voor het komende uur",
-  "online.rain.chance": "{percent} kans"
+  "online.rain.outdated": "Geen verwachting voor het komende uur"
 }

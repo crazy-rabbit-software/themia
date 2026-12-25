@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Tests;
 using Themia.Core.Time;
 using Themia.Core.Widgets;
 using Themia.Sdk.Facts;
@@ -114,7 +115,6 @@ public sealed class WeatherFactCardsTests
         var course = Assert.IsType<FactCourse>(card.Graph);
         Assert.Equal((0d, 20d, 9.4), (course.Low, course.High, course.Values[1]));
         Assert.Equal(["13°", "5°"], course.Peaks.Select(p => p.Label));
-        Assert.True(((FactCourse)course.Longer!).Values.Count > course.Values.Count);
     }
 
     [Fact]
@@ -278,11 +278,11 @@ public sealed class WeatherFactCardsTests
     }
 
     [Fact]
-    public void S22368_the_uv_index_is_a_word_with_its_number_and_its_step()
+    public void S22368_the_uv_index_is_its_number_with_its_word_in_the_line_and_its_step()
     {
         var card = Full(WeatherFactKind.Uv);
-        Assert.Equal((FigureKind.Text, "Low 1"), (card.Kind, Figure(card)));
-        Assert.Null(card.Level!.Word);
+        Assert.Equal((FigureKind.Number, "1"), (card.Kind, Figure(card)));
+        Assert.Equal("Low", card.Level!.Word);
         Assert.Equal(0, Assert.IsType<FactSteps>(card.SmallPicture).Now);
         Assert.Equal(["no protection needed", "up to 2 at 1 PM"], Said(card));
         Assert.Equal(["Highest today: 2 at 1 PM", "Tomorrow: Low, up to 2", "Friday: Moderate, up to 3"], Rows(card).Take(3));
@@ -332,11 +332,11 @@ public sealed class WeatherFactCardsTests
     {
         var fact = (WeatherFactKind)kind;
         var storm = Reading with { Temperature = -12.4, FeelsLike = -24.2, WindKilometresPerHour = 71, WindGusts = 112, Code = 67, Precipitation = 12.4, Humidity = 100, UvIndex = 11.4, CloudCover = 100, Pressure = 958 };
-        FactPlans.Hold(Full(fact));
-        FactPlans.Hold(Card(fact, Sky()));
-        FactPlans.Hold(Card(fact, Sky(storm, Hours())));
-        FactPlans.Hold(Card(fact, Sky(hours: Hours()) with { Stale = new TimeOnly(8, 12) }));
-        FactPlans.Hold(FactCard.Unread(FactClass.Live, WeatherFactCards.Names(fact, Locale.En), WeatherFactCards.Tags(fact, Locale.En), "No connection"));
+        MeterWalk.Holds(Full(fact));
+        MeterWalk.Holds(Card(fact, Sky()));
+        MeterWalk.Holds(Card(fact, Sky(storm, Hours())));
+        MeterWalk.Holds(Card(fact, Sky(hours: Hours()) with { Stale = new TimeOnly(8, 12) }));
+        MeterWalk.Holds(FactCard.Unread(FactClass.Live, WeatherFactCards.Names(fact, Locale.En), WeatherFactCards.Tags(fact, Locale.En), "No connection"));
     }
 
     [Theory]
@@ -424,14 +424,14 @@ public sealed class WeatherFactCardsTests
             Assert.Null(card.Note);
             Assert.Null(card.Graph);
             Assert.All(card.Rows.Take(1), r => Assert.Equal("Saturday", r.Row.Name));
-            FactPlans.Hold(card);
+            MeterWalk.Holds(card);
             Assert.Null(WeatherFactCards.Of(fact, Sky() with { Day = 9 }));
         }
 
         Assert.Equal("13° 4°", Figure(Card(WeatherFactKind.Today, Sky() with { Day = 2 })));
         Assert.Equal("9 km/h", Figure(Card(WeatherFactKind.Wind, Sky() with { Day = 2 })));
         Assert.Equal("8%", Figure(Card(WeatherFactKind.Precipitation, Sky() with { Day = 2 })));
-        Assert.Equal("Moderate 3", Figure(Card(WeatherFactKind.Uv, Sky() with { Day = 2 })));
+        Assert.Equal("3", Figure(Card(WeatherFactKind.Uv, Sky() with { Day = 2 })));
     }
 
     // ---- the sun's times -----------------------------------------------------------------------------------------------
@@ -452,7 +452,7 @@ public sealed class WeatherFactCardsTests
             var card = Card(fact, sky);
             Assert.NotNull(card.Note);
             Assert.IsType<FactTrack>(card.Picture);
-            FactPlans.Hold(card);
+            MeterWalk.Holds(card);
         }
     }
 
@@ -486,7 +486,7 @@ public sealed class WeatherFactCardsTests
 
         // The same minute two days running is a row of its own all the same.
         Assert.All(card.Rows, r => Assert.True(r.Keeps));
-        FactPlans.Hold(card);
+        MeterWalk.Holds(card);
     }
 
     [Fact]

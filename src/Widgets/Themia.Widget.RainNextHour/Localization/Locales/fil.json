@@ -1,6 +1,5 @@
 {
   "online.rain.label": "Ulan sa susunod na oras",
   "online.rain.desc": "Kailan magsisimula o titigil ang ulan, kada {minutes} minuto",
-  "online.rain.outdated": "Walang forecast para sa susunod na oras",
-  "online.rain.chance": "{percent} na tsansa"
+  "online.rain.outdated": "Walang forecast para sa susunod na oras"
 }

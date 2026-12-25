@@ -1,14 +1,16 @@
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Xunit;
 using static Themia.Core.Tests.OnlineReplies;
 
 namespace Themia.Widget.AirQuality.Tests;
 
 /// <summary>
-/// [S-5103]..[S-5106] [S-21239] The air quality widget: the index rules and their roles, and what a saved widget is
+/// [S-5103]..[S-5106] [S-21239] [S-22961] The air quality widget: the index rules and their roles, and what a saved widget is
 /// repaired to.
 /// </summary>
 public sealed class AirQualityTests
@@ -114,4 +116,33 @@ public sealed class AirQualityTests
     [InlineData(AirQualityScale.Us, 500, 1.0)]
     public void S5104_an_index_has_its_place_on_six_equal_bands(AirQualityScale scale, double index, double fraction)
         => Assert.Equal(fraction, AirQualityRules.ScalePosition(scale, index), 6);
+
+    [Fact]
+    public void S21239_a_new_card_is_300_by_160_and_30_lower_without_its_bar()
+    {
+        var config = new AirQualityConfig();
+        Assert.Equal((300, 160), (AirLayout.Sizing(config).Natural.Width, AirLayout.Sizing(config).Natural.Height));
+        config.Head.Place = HeadPlace.Hidden;
+        Assert.Equal((300, 130), (AirLayout.Sizing(config).Natural.Width, AirLayout.Sizing(config).Natural.Height));
+        var copy = Assert.IsType<AirQualityConfig>(config.Clone());
+        Assert.NotSame(config.Head, copy.Head);
+        Assert.Equal(HeadPlace.Hidden, copy.Head.Place);
+    }
+
+    [Fact]
+    public void S22961_the_bar_says_the_band_and_the_index_and_the_level_stands_among_the_six_bands()
+    {
+        var fair = AirIndexFacts.Of(Locale.En, AirQualityScale.European, 25);
+        Assert.Equal(("Air quality", "25", "Fair"), (fair.Title, fair.Figure.Value, fair.Detail!.Value));
+        var level = Assert.IsType<MeterLevel>(fair.Picture);
+        Assert.Equal((6, AirQualityRules.ScalePosition(AirQualityScale.European, 25), false), (level.Regions.Count, level.Share, level.Arched));
+
+        // The word is the band of the number that is written, never of the one before it was rounded.
+        Assert.Equal(("20", AirIndexFacts.Of(Locale.En, AirQualityScale.European, 20).Detail), (AirIndexFacts.Of(Locale.En, AirQualityScale.European, 20.4).Figure.Value, AirIndexFacts.Of(Locale.En, AirQualityScale.European, 20.4).Detail));
+        Assert.Contains("US", AirIndexFacts.Of(Locale.En, AirQualityScale.Us, 160).Tooltip, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void S22961_every_box_keeps_its_parts_apart_and_one_form_whatever_the_air()
+        => MeterWalk.OneForm(_ => "#", [.. new double[] { 5, 25, 92, 310 }.Select(i => AirIndexFacts.Of(Locale.En, AirQualityScale.European, i))]);
 }

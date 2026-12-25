@@ -1,6 +1,5 @@
 {
   "online.rain.label": "Gelecek saatte yağmur",
   "online.rain.desc": "Yağmurun başlayacağı veya duracağı zaman, {minutes} dakikalık adımlarla",
-  "online.rain.outdated": "Gelecek saat için tahmin yok",
-  "online.rain.chance": "{percent} olasılık"
+  "online.rain.outdated": "Gelecek saat için tahmin yok"
 }

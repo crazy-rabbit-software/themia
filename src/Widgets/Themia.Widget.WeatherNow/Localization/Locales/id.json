@@ -1,5 +1,4 @@
 {
   "widget.weatherCurrent.label": "Ringkasan cuaca",
-  "widgetsA.catalog.weather.description": "Kondisi di tempat Anda",
-  "widgetsC.weather.feelsShort": "Terasa {temperature}"
+  "widgetsA.catalog.weather.description": "Kondisi di tempat Anda"
 }

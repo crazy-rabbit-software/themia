@@ -1,5 +1,4 @@
 {
   "widget.weatherCurrent.label": "天気の概要",
-  "widgetsA.catalog.weather.description": "現在地の天気",
-  "widgetsC.weather.feelsShort": "体感 {temperature}"
+  "widgetsA.catalog.weather.description": "現在地の天気"
 }

@@ -36,7 +36,7 @@ public sealed class WeatherNowConfig : WeatherConfig, IInterests, IHeaded
         }
     }
 
-    /// <summary>[S-21194] The place's coming hours, the answer the weather graphs read too; null without a place.</summary>
+    /// <summary>[S-21192] The place's coming hours, the answer the weather graphs read too; null without a place.</summary>
     public HoursInterest? HoursInterest(TimeSpan interval)
         => WebInput.AreCoordinates(Latitude, Longitude) ? new HoursInterest(Latitude!.Value, Longitude!.Value, interval) : null;
 

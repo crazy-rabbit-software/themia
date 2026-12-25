@@ -13,7 +13,7 @@ internal sealed partial class AirQualityView : IWidgetSample
 {
     public Task ShowSampleAsync()
     {
-        HoldSample(SampleReading(poor: false), SampleAhead(poor: false), FetchStatus.Ok);
+        HoldSample(SampleReading(poor: false), FetchStatus.Ok);
         return Task.CompletedTask;
     }
 
@@ -32,29 +32,10 @@ internal sealed partial class AirQualityView : IWidgetSample
         return new Fetched<AirReading>(FetchStatus.Ok, AirQualityWire.Parse(json).Value, null, SampleDay.MinutesAgo(12));
     }
 
-    /// <summary>The sample place's coming hours; <paramref name="poor"/>: a bad day that clears in the evening.</summary>
-    internal static Fetched<AirHours> SampleAhead(bool poor)
-    {
-        var air = SampleHours.Air();
-        if (poor)
-        {
-            air = new AirHours([.. air.Hours.Select((hour, i) =>
-            {
-                // Bad until the evening, moderate through the night, fair from the morning on.
-                var index = i < 6 ? 72 + (6 * Math.Sin(i)) : i < 24 ? 70 - ((i - 6) * 40 / 18.0) : 30 + (5 * Math.Sin((i - 24) / 4.0));
-                return hour with { EuropeanAqi = Math.Round(index), UsAqi = Math.Round(index * 1.6) };
-            })]);
-        }
-
-        return new Fetched<AirHours>(FetchStatus.Ok, air, null, SampleDay.MinutesAgo(12));
-    }
-
-    /// <summary>The sample place, <paramref name="reading"/> held as the feed's answer and <paramref name="hours"/> as its hours'.</summary>
-    internal void HoldSample(Fetched<AirReading>? reading, Fetched<AirHours>? hours, FetchStatus status)
+    /// <summary>The sample place, <paramref name="reading"/> held as the feed's answer.</summary>
+    internal void HoldSample(Fetched<AirReading>? reading, FetchStatus status)
     {
         _config = new AirQualityConfig { Latitude = SamplePlace.Latitude, Longitude = SamplePlace.Longitude, LocationName = SamplePlace.LocationName, Scale = _config.Scale };
-        _clock = () => SampleDay.Now;
-        _hours.Preview(hours, status);
         _feed.Preview(reading, status);
     }
 }

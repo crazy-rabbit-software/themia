@@ -1,6 +1,5 @@
 {
   "online.rain.label": "未来一小时降雨",
   "online.rain.desc": "降雨何时开始或停止，每 {minutes} 分钟一档",
-  "online.rain.outdated": "没有未来一小时的预报",
-  "online.rain.chance": "降水概率 {percent}"
+  "online.rain.outdated": "没有未来一小时的预报"
 }

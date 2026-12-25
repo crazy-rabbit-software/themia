@@ -1,6 +1,5 @@
 {
   "online.rain.label": "ਅਗਲੇ ਘੰਟੇ ਮੀਂਹ",
   "online.rain.desc": "ਮੀਂਹ ਕਦੋਂ ਸ਼ੁਰੂ ਜਾਂ ਬੰਦ ਹੁੰਦਾ ਹੈ, {minutes}-ਮਿੰਟ ਦੇ ਕਦਮਾਂ ਵਿੱਚ",
-  "online.rain.outdated": "ਅਗਲੇ ਘੰਟੇ ਲਈ ਕੋਈ ਪੂਰਵ-ਅਨੁਮਾਨ ਨਹੀਂ",
-  "online.rain.chance": "{percent} ਸੰਭਾਵਨਾ"
+  "online.rain.outdated": "ਅਗਲੇ ਘੰਟੇ ਲਈ ਕੋਈ ਪੂਰਵ-ਅਨੁਮਾਨ ਨਹੀਂ"
 }

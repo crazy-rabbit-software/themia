@@ -1,16 +1,31 @@
+using Themia.Core.Astronomy;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Xunit;
 
 namespace Themia.Widget.Sun.Tests;
 
-/// <summary>[S-21250] [S-21255]..[S-21257] The sun's card: its one look, its size and its words in every box.</summary>
+/// <summary>[S-21250] [S-21255]..[S-21257] The sun's card: its one look, its size, its title bar and its gauge.</summary>
 public sealed class SunTests
 {
+    private const double Latitude = 47.37, Longitude = 8.54;
+
     private static readonly TimeZoneInfo Zurich = TimeZoneInfo.FindSystemTimeZoneById("W. Europe Standard Time");
+
+    private static DateTimeOffset At(int month, int day, int hour, int minute = 0)
+    {
+        var local = new DateTime(2026, month, day, hour, minute, 0);
+        return new DateTimeOffset(local, Zurich.GetUtcOffset(local));
+    }
+
+    private static MeterFacts Say(DateTimeOffset now, double latitude = Latitude, double longitude = Longitude, Locale locale = Locale.En)
+        => SunFacts.Of(locale, SunSky.Of(now, latitude, longitude), Zurich);
+
+    private static MeterLevel Gauge(MeterFacts facts) => Assert.IsType<MeterLevel>(facts.Picture);
 
     [Theory]
     [InlineData("arc")]
@@ -35,106 +50,61 @@ public sealed class SunTests
         Assert.Empty(SunLayout.Sizing(new SunConfig()).Problems());
     }
 
-    public static TheoryData<string, double, double, Locale> Skies => new()
-    {
-        { "2026-12-23T10:42:00+01:00", 47.37, 8.54, Locale.En },
-        { "2026-12-23T22:42:00+01:00", 47.37, 8.54, Locale.En },
-        { "2026-12-23T10:42:00+01:00", 47.37, 8.54, Locale.De },
-        { "2026-06-21T12:00:00+02:00", 78.2, 15.6, Locale.En },
-        { "2026-12-23T12:00:00+01:00", 78.2, 15.6, Locale.En },
-    };
-
-    /// <summary>What the card says stands whole and apart in every box, and a higher or wider card of the same form says no less.</summary>
-    [Theory]
-    [MemberData(nameof(Skies))]
-    public void S21250_every_box_from_20_to_800_holds_its_words_apart_and_a_larger_one_says_no_less(string at, double latitude, double longitude, Locale locale)
-    {
-        var sky = SunSky.Of(DateTimeOffset.Parse(at, System.Globalization.CultureInfo.InvariantCulture), latitude, longitude, Zurich);
-        CardWalk.Check(SunCard.Sheet(SunWords.Of(locale, sky, Zurich), sky.Pass is not null));
-    }
-
-    /// <summary>What a box says stays in every box that contains it: the event, the hours to it, its time, every row.</summary>
-    [Theory]
-    [InlineData(10, "Set", "5h", "4:38", "Last light")]
-    [InlineData(22, "Rise", "9h", "8:11", "First light")]
-    public void S21250_a_box_that_contains_another_never_says_less(int hour, string name, string span, string time, string row)
-    {
-        var sky = SunSky.Of(new DateTimeOffset(2026, 12, 23, hour, 42, 0, TimeSpan.FromHours(1)), 47.37, 8.54, Zurich);
-        CardWalk.KeepsSaying(SunCard.Sheet(SunWords.Of(Locale.En, sky, Zurich), path: true),
-            new("the event", name, $"Sun{name}"), new("the span", span), new("its time", time),
-            new(row, row), new("the sunset in a month", "Jan 23"), new("the noon", "Sun at noon"));
-    }
-
-    /// <summary>The frame draws a small line whole or not at all: the narrowest box of each small form still names the event, in every language.</summary>
     [Fact]
-    public void S21251_a_small_box_names_the_event_in_every_language()
+    public void S21251_by_day_the_bar_says_the_sunset_and_the_gauge_the_day_that_is_over()
     {
-        foreach (var locale in Enum.GetValues<Locale>())
+        var facts = Say(At(12, 23, 10, 42));
+        Assert.Equal(("Sunset", "4:38", "in 5h 56m"), (facts.Title, facts.Figure.Value, facts.Detail!.Value));
+        Assert.Equal((ColourRole.Sun, true), (Gauge(facts).Role!.Value, Gauge(facts).Arched));
+        Assert.InRange(Gauge(facts).Share, 0.28, 0.31);
+        Assert.True(Gauge(Say(At(12, 23, 15))).Share > Gauge(facts).Share);
+    }
+
+    [Fact]
+    public void S21251_from_sunset_on_everything_turns_to_the_sunrise()
+    {
+        var evening = Say(At(12, 23, 22));
+        Assert.Equal(("Sunrise", ColourRole.Moon), (evening.Title, Gauge(evening).Role!.Value));
+
+        // One night, over midnight too.
+        var early = Say(At(12, 24, 6));
+        Assert.Equal(evening.Figure.Value, early.Figure.Value);
+        Assert.True(Gauge(early).Share > Gauge(evening).Share);
+    }
+
+    [Fact]
+    public void S21254_a_polar_day_and_night_say_their_state_and_when_it_ends()
+    {
+        var day = Say(At(6, 21, 12), 78.22, 15.65);
+        Assert.Equal(("Sun", "Light all day", 1.0), (day.Title, day.Figure.Value, Gauge(day).Share));
+        Assert.Contains("\nNext sunset August ", day.Tooltip, StringComparison.Ordinal);
+
+        var night = Say(At(12, 21, 12), 78.22, 15.65);
+        Assert.Equal(("Dark all day", 0.0), (night.Figure.Value, Gauge(night).Share));
+        Assert.Contains("\nNext sunrise February ", night.Tooltip, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void S21254_no_day_of_the_year_and_no_latitude_is_without_words()
+    {
+        for (var day = 0; day < 365; day++)
         {
-            foreach (var hour in new[] { 10, 22 })
+            foreach (var hour in new[] { 0, 7, 13, 23 })
             {
-                var sky = SunSky.Of(new DateTimeOffset(2026, 12, 23, hour, 42, 0, TimeSpan.FromHours(1)), 47.37, 8.54, Zurich);
-                var words = SunWords.Of(locale, sky, Zurich);
-                var sheet = SunCard.Sheet(words, path: true);
-                foreach (var (width, height) in new[] { (60, 60), (100, 60), (100, 90), (100, 100) })
+                foreach (var latitude in new[] { -90, -66.6, 0, 66.6, 69.65, 78.22, 90 })
                 {
-                    Assert.True(
-                        CardWalk.Drawn(CardWalk.Lay(sheet, width, height)).Any(text => words.Tile.Over.Concat(words.TwoLines.Over).Append(words.Stack[0]).Any(text.Contains)),
-                        $"{locale} at {hour}, {width}x{height}: no name");
+                    var facts = Say(At(1, 1, 0).AddDays(day).AddHours(hour), latitude, 18.96);
+                    Assert.NotEmpty(facts.Figure.Value);
+                    Assert.InRange(Gauge(facts).Share, 0, 1);
                 }
             }
         }
     }
 
-    [Theory]
-    [InlineData("2026-06-21T12:00:00+02:00", "Light", "Aug")]
-    [InlineData("2026-12-23T12:00:00+01:00", "Dark", "Feb")]
-    public void S21254_a_day_without_a_rise_or_a_set_never_says_less_either(string at, string state, string back)
-    {
-        var sky = SunSky.Of(DateTimeOffset.Parse(at, System.Globalization.CultureInfo.InvariantCulture), 78.2, 15.6, Zurich);
-        CardWalk.KeepsSaying(SunCard.Sheet(SunWords.Of(Locale.En, sky, Zurich), path: false), new("the state", state), new("what ends it", back));
-    }
-
-    /// <summary>The form is chosen by the widest time and length, so it stands still while the minutes run down.</summary>
     [Fact]
-    public void S21251_the_card_keeps_its_parts_as_the_hours_run_down()
-    {
-        AnswerSheet At(int hour, int minute) => SunCard.Sheet(
-            SunWords.Of(Locale.En, SunSky.Of(new DateTimeOffset(2026, 12, 23, hour, minute, 0, TimeSpan.FromHours(1)), 47.37, 8.54, Zurich), Zurich), path: true);
-
-        CardWalk.Same(At(10, 42), At(8, 14));
-        CardWalk.Same(At(10, 42), At(14, 30));
-        CardWalk.Same(At(10, 42), At(16, 18));
-    }
-
-    /// <summary>The box alone gives the sentence its size: by day and by night, in every season, it has the same.</summary>
-    [Fact]
-    public void S21251_the_sentence_has_one_size_by_day_and_by_night_in_every_season()
-    {
-        AnswerSheet[] sheets =
-        [
-            .. from month in new[] { 3, 6, 9, 12 }
-               from hour in new[] { 1, 12, 22 }
-               let sky = SunSky.Of(new DateTimeOffset(2026, month, 21, hour, 42, 0, TimeSpan.FromHours(1)), 47.37, 8.54, Zurich)
-               select SunCard.Sheet(SunWords.Of(Locale.En, sky, Zurich), path: true),
-        ];
-        for (var width = 160; width <= 800; width += 10)
-        {
-            for (var height = 100; height <= 300; height += 10)
-            {
-                var steps = sheets.Select(sheet => CardWalk.Lay(sheet, width, height).Pieces.First(p => p.Part == AnswerPart.Text).Step.FontSize).Distinct().ToList();
-                Assert.True(steps.Count == 1 && (width < 320 || steps[0] == FamilyType.TitleSize), $"{width}x{height}: {string.Join(", ", steps)}");
-            }
-        }
-    }
+    public void S21251_every_box_keeps_its_parts_apart_and_one_form_as_the_hours_run_down()
+        => MeterWalk.OneForm(_ => "#", Say(At(12, 23, 8, 30)), Say(At(12, 23, 16, 30)), Say(At(6, 21, 12, 0)));
 
     [Fact]
-    public void S21254_a_day_nothing_rises_or_sets_on_has_no_path()
-    {
-        var sky = SunSky.Of(new DateTimeOffset(2026, 6, 21, 12, 0, 0, TimeSpan.FromHours(2)), 78.2, 15.6, Zurich);
-        var sheet = SunCard.Sheet(SunWords.Of(Locale.En, sky, Zurich), sky.Pass is not null);
-
-        Assert.DoesNotContain(CardWalk.Lay(sheet, 300, 160).Pieces, p => p.Part is AnswerPart.Graph);
-        Assert.DoesNotContain(CardWalk.Lay(sheet, 110, 100).Pieces, p => p.Part is AnswerPart.TileFoot);
-    }
+    public void S21251_german_keeps_its_24_hour_clock() => Assert.Equal("16:38", Say(At(12, 23, 10, 42), locale: Locale.De).Figure.Value);
 }

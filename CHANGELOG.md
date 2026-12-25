@@ -60,6 +60,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The calendar's week shows each day's events as blocks, or with their names. The week strip is a bar chart of how booked each day is.
 - The agenda shows each event as its name over its time and place, in one size.
 - The next meeting is simpler: its name, how long until it, when and where, and Join.
+- Weather summary, rain, air quality, sun and moon look like the system widgets: the title bar says it, the rest is one large graph.
+- Single values of the weather, the air, the sun and the moon share the look of the system's single values, with a graph of the value on larger cards.
 - Now playing has the same title bar as other widgets, with the song and its time, and a large progress bar you can drag. The title bar can be hidden.
 - In a bar chart, each bar is one update.
 - System widgets are simpler: they share one text size and spacing, the title bar says the values and the rest is the graph.

@@ -1,6 +1,5 @@
 {
   "online.rain.label": "Mvua saa ijayo",
   "online.rain.desc": "Mvua inapoanza au kukoma, kwa hatua za dakika {minutes}",
-  "online.rain.outdated": "Hakuna utabiri wa saa ijayo",
-  "online.rain.chance": "Uwezekano {percent}"
+  "online.rain.outdated": "Hakuna utabiri wa saa ijayo"
 }

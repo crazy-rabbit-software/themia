@@ -1,5 +1,4 @@
 {
   "widget.weatherCurrent.label": "Weeroverzicht",
-  "widgetsA.catalog.weather.description": "Het weer waar je bent",
-  "widgetsC.weather.feelsShort": "Voelt als {temperature}"
+  "widgetsA.catalog.weather.description": "Het weer waar je bent"
 }

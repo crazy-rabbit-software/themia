@@ -1,6 +1,5 @@
 {
   "online.rain.label": "Дощ найближчої години",
   "online.rain.desc": "Коли дощ почнеться чи скінчиться, кроками по {minutes} хв",
-  "online.rain.outdated": "Немає прогнозу на наступну годину",
-  "online.rain.chance": "Імовірність {percent}"
+  "online.rain.outdated": "Немає прогнозу на наступну годину"
 }

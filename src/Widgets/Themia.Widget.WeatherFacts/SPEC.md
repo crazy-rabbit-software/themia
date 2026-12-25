@@ -42,7 +42,7 @@ with their translations, and the words of the records). Tests: `Tests/WeatherFac
   where the sky's code is snow. It says from when to when (the first run of wet hours, `WeatherWords.IsWet`), how much, and until when it is dry
   after; "dry" never beside a likely day. Hours that end in the rain do not say when it ends. Its graph is the chance an hour, a bar at the hour
   it is for: the service stamps its end. Tests `WeatherFactCardsTests.S22367_`.
-- **[S-22368]** **The UV index** is its word with its number after it, the five steps under it, the highest still to come. Test
+- **[S-22368]** **The UV index** is its number; its word and the highest still to come are the line ("Low, up to 2 at 1 PM"), the five bands its graph ([S-22952]). Test
   `WeatherFactCardsTests.S22368_`.
 - **[S-22369]** **What to do about the sun**: nothing under 3, sun cream from 3, shade from 8, until the index as written is under it again; early
   in the day the hour it reaches 3; in the dark when the sun rises. Tests `WeatherFactCardsTests.S22369_`.

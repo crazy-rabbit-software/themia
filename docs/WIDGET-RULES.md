@@ -900,6 +900,12 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   agenda, the day, the week, the week strip, the year and the next meeting: the title bar says the period and one figure, the graph or the list
   fills the body, nothing is written on it, a larger card says nothing more. The day is a bar or a timeline with Join, and takes the place of the
   list of meetings; the week is blocks or With names; the strip is a bar chart; the year stays its small months. The month was not part of it.
+- **WR-200 The weather group looks like the system widgets.** 2026-12-25, of pictures with a pick marked for each widget: "Build your picks". The picks: weather
+  summary, a bar an hour of the temperature, the hours with rain in blue, the sky, the day's high and low and the temperature in the title bar; rain, a bar a quarter of
+  an hour, "Stops in 45m"; air quality, one thick bar in the scale's six coloured bands; sun, the gauge filled from sunrise to now; moon, the moons from tonight to the
+  next full or new one. Meaning: WR-176..WR-190 hold for all five.
+- **WR-201 One look for every single value.** 2026-12-25, the same "Build your picks": the weather's, the air's, the sun's and the moon's single values have the system's card. The
+  title bar says the value and the body is the graph of that one value; one without a graph is words; a small card is name, figure and one line.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";

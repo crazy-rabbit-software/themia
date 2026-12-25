@@ -1,6 +1,5 @@
 {
   "online.rain.label": "Hujan sejam ke depan",
   "online.rain.desc": "Kapan hujan mulai atau berhenti, per {minutes} menit",
-  "online.rain.outdated": "Tidak ada prakiraan untuk sejam ke depan",
-  "online.rain.chance": "Peluang {percent}"
+  "online.rain.outdated": "Tidak ada prakiraan untuk sejam ke depan"
 }

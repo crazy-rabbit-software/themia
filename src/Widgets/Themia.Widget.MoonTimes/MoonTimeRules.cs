@@ -150,6 +150,7 @@ public static class MoonTimeRules
             Note = reason,
             Context = [.. when, .. means],
             Line = [.. when, reason],
+            Says = when.FirstOrDefault() ?? reason,
             Tile = [.. when, reason, .. means],
             Stack = [FactHeld.Length(until, FactHeld.Day, u => new FactWords(FactSay.In(u).Ways[0], Formatting.Duration(u))), .. when, .. means],
             Picture = Track(sky, at, rises),
@@ -176,7 +177,7 @@ public static class MoonTimeRules
         {
             if (!next.IsRise)
             {
-                stretches.Add(new FactStretch(since, At(next.At), ColourRole.TextTertiary));
+                stretches.Add(new FactStretch(since, At(next.At), ColourRole.Moon));
             }
 
             (up, since) = (next.IsRise, At(next.At));
@@ -190,7 +191,7 @@ public static class MoonTimeRules
 
         if (up)
         {
-            stretches.Add(new FactStretch(since, 1, ColourRole.TextTertiary));
+            stretches.Add(new FactStretch(since, 1, ColourRole.Moon));
         }
 
         labels.Add(new FactStop(At(sky.Midnight(sky.Date(sky.Now).AddDays(1))), Str.FactsSky_Midnight.Text()));
@@ -228,7 +229,7 @@ public static class MoonTimeRules
         var date = sky.Date(at);
         FactFigure[] figures = days == 0
             ? [FactFigure.Of(Str.Common_Today.Text())]
-            : [FactHeld.Date(date, DateStyle.WeekdayMonthDayShort), FactHeld.Date(date, DateStyle.MonthDayShort)];
+            : [FactHeld.Date(date, DateStyle.MonthDayShort)];
         FactWords[] note = days == 0 ? [] : [FactHeld.Of(In(days), Counts.Select(d => (FactWords)In(d)))];
 
         // On the day of either phase the share says that phase again: its own card says when the moon is up, the other one names the phase.
@@ -346,7 +347,10 @@ public static class MoonTimeRules
                     i == own ? Word(full) : LocaleFormat.Date(Strings.Current, sky.Date(p.At), DateStyle.MonthDayShort),
                     i == own)),
             ],
-            sky.Southern);
+            sky.Southern)
+        {
+            Over = sky.Days(sky.Major(full)) == 0 ? 1 : Math.Clamp(1 - ((sky.Major(full) - sky.Now) / TimeSpan.FromDays(MoonPhase.SynodicMonth)), 0, 1),
+        };
     }
 
     // ---- words ----------------------------------------------------------------------------------------------
