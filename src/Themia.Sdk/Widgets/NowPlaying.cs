@@ -5,9 +5,10 @@ namespace Themia.App.Services;
 /// <summary>Which transport button was pressed. A closed set, so an unknown command cannot reach the session.</summary>
 public enum MediaTransport
 {
-    PlayPause = 0,
-    Next = 1,
-    Previous = 2,
+    Play = 0,
+    Pause = 1,
+    Next = 2,
+    Previous = 3,
 }
 
 /// <summary>One snapshot of whatever Windows is playing.</summary>

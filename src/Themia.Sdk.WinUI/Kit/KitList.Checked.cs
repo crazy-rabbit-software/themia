@@ -289,14 +289,23 @@ public sealed partial class KitList
     private void OnCheckTapped(object sender, TappedRoutedEventArgs args)
     {
         args.Handled = true;
+        Tick(sender);
+    }
+
+    private void Tick(object sender)
+    {
         if (sender is FrameworkElement { Tag: int index } marker && index < _items.Count)
         {
             Toggle(index, marker);
         }
     }
 
-    /// <summary>Two quick ticks are two ticks, not a rename: the row must not see them as a double-click.</summary>
-    private static void OnCheckDoubleTapped(object sender, DoubleTappedRoutedEventArgs args) => args.Handled = true;
+    /// <summary>[S-23846] Two quick ticks are two ticks, not a rename: the second comes as a double tap, which the row must not see.</summary>
+    private void OnCheckDoubleTapped(object sender, DoubleTappedRoutedEventArgs args)
+    {
+        args.Handled = true;
+        Tick(sender);
+    }
 
     /// <summary>[S-597] Toggle an item: its check flips on screen first (optimistic), then its action runs.</summary>
     private bool Toggle(int index, FrameworkElement? marker = null)

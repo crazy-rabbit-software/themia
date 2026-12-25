@@ -89,7 +89,7 @@ public sealed partial class ControlsBlock : Grid
             }
         };
 
-        return Add(ControlKind.Switch, toggle);
+        return Add(ControlKind.Switch, Taps.Each(toggle));
     }
 
     private readonly HashSet<ToggleSwitch> _setting = [];

@@ -9,7 +9,7 @@ namespace Themia.App.Services.Toggles;
 /// <para>
 /// <b>Nothing here polls.</b> Each source follows the notification Windows has for its setting (a radio's
 /// StateChanged, a registry key's change, a power-setting notification, Core Audio's callbacks) and reads
-/// again when it fires. <see cref="Refresh"/> is the one re-read a widget asks for, when the pointer
+/// again when it fires. <see cref="RefreshAsync"/> is the one re-read a widget asks for, when the pointer
 /// comes onto it, for what Windows announces nowhere (as the hibernate probe does, [S-1914]).
 /// </para>
 /// <para>
@@ -45,16 +45,13 @@ internal abstract class ToggleSource : IDisposable
     public abstract void Start();
 
     /// <summary>
-    /// Ask Windows to switch it <paramref name="on"/>; true where it did. Completes once the reading
-    /// after the switch has been taken, so the tile never flickers back to the old state between the
-    /// answer and the notification. Never throws.
+    /// Ask Windows to switch it <paramref name="on"/>; true where it took the switch, which it may carry out later: the
+    /// readings say when it is so ([S-23840], <see cref="SwitchDriver"/>, the one caller: never two at a time). Never throws.
     /// </summary>
     public abstract Task<bool> SetAsync(bool on);
 
-    /// <summary>Read again, for a setting whose availability Windows announces nowhere. Never blocks.</summary>
-    public virtual void Refresh()
-    {
-    }
+    /// <summary>Read again, for a setting whose state or availability Windows announces nowhere; completes with the reading. Never blocks.</summary>
+    public virtual Task RefreshAsync() => Task.CompletedTask;
 
     public void Dispose()
     {
@@ -123,7 +120,7 @@ internal abstract class ToggleSource : IDisposable
     });
 
     /// <summary>Run <paramref name="work"/> on the pool, logging a failure; for reads that publish themselves.</summary>
-    protected void OffThread(string what, Action work) => _ = Task.Run(() =>
+    protected Task OffThread(string what, Action work) => Task.Run(() =>
     {
         try
         {

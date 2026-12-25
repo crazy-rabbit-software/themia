@@ -1664,10 +1664,10 @@ registration path: when a table becomes a descriptor member, the table is delete
   (the style is the only setting, [S-1750]), no preview of its own (the shared view's states), no
   glyph of its own (the shared view draws all thirteen from `Glyphs`). Into the SDK first, each its
   own commit: the shared rules `QuickToggleRules` (with the decoders of what Windows answers, which
-  the host's sources call, so their tests stay Core's unchanged), `ToggleGate`, `ToggleFace`,
+  the host's sources call, so their tests stay Core's unchanged), the click's rule (since 2026-12-25 `SwitchIntent`, [S-23840]), `ToggleFace`,
   `SwitchFace` and `PixelRect` (out of `GridGeometry`; since 2026-11-21 `DipRect` and `DeviceRect`, [S-11894]) into `Themia.Sdk`; `QuickToggleView` with its
   Switch face and preview states into `Themia.Sdk.WinUI`. Contract added: `IWidgetHost.Toggles`
-  (`IQuickToggles.Acquire(QuickToggle, changed)` → `IToggleSource`: `Reading`, `SetAsync`, `Refresh`,
+  (`IQuickToggles.Acquire(QuickToggle, changed)` → `IToggleSource`: `Reading`, `Refused`, `Press`, `Refresh`,
   dispose to let go), keyed by the closed `QuickToggle` enum, which names the host's drivers, not
   widgets; the host's `ToggleHub` answers it (`HostToggles`; `ToggleLease` is the source). The
   drivers (`Services/Toggles/*`), `ReadingOrder`/`KeyFollow` ([S-3920], [S-3921]) and

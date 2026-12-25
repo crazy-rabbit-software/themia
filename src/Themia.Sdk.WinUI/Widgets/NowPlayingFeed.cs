@@ -29,6 +29,13 @@ public sealed class NowPlayingFeed : IDisposable
     private int _generation;
     private bool _detached = true;
 
+    /// <summary>[S-23845] Play and pause: what was pressed stands till the player follows.</summary>
+    private readonly SwitchDriver _playing;
+    private NowPlaying _now = NowPlaying.Of(MusicState.Loading);
+
+    /// <summary>What the session last said, for the switch's own thread: 1 playing, 0 paused, -1 no track.</summary>
+    private volatile int _read = -1;
+
     /// <param name="media">The host's media sessions.</param>
     /// <param name="changed">Raised on the view's thread with a new snapshot in <see cref="Now"/>.</param>
     public NowPlayingFeed(IMediaSessions media, Action changed)
@@ -37,10 +44,19 @@ public sealed class NowPlayingFeed : IDisposable
         ArgumentNullException.ThrowIfNull(changed);
         _media = media;
         _changed = changed;
+        _playing = new SwitchDriver("playback", SendAsync, () => _read < 0 ? null : _read == 1, Moved);
     }
 
-    /// <summary>What is playing, as last read.</summary>
-    public NowPlaying Now { get; private set; } = NowPlaying.Of(MusicState.Loading);
+    /// <summary>What is playing, as last read; [S-23845] playing or paused as the person wants it while the player still follows.</summary>
+    public NowPlaying Now
+    {
+        get => _now.HasTrack && _playing.Wanted is { } on ? _now with { State = on ? MusicState.Playing : MusicState.Paused } : _now;
+        private set
+        {
+            _now = value;
+            _read = value.State switch { MusicState.Playing => 1, MusicState.Paused => 0, _ => -1 };
+        }
+    }
 
     /// <summary>Set from the surface: a preview card presses, seeks and fetches nothing of the machine.</summary>
     public bool Preview { get; set; }
@@ -121,6 +137,7 @@ public sealed class NowPlayingFeed : IDisposable
             }
 
             Now = now;
+            _playing.Noticed();
             _changed();
         }
         catch (OperationCanceledException)
@@ -175,9 +192,34 @@ public sealed class NowPlayingFeed : IDisposable
     public TimeSpan Position() => MusicRules.Interpolate(Now.Timeline, Now.AnchoredAt, DateTimeOffset.UtcNow, Now.State == MusicState.Playing);
 
     /// <summary>
-    /// Ask the session to do something, and let its own change notification draw the result. Not
-    /// optimistic: a player that refuses keeps the button saying what the machine is doing.
+    /// [S-23845] Play or pause, the opposite of what is shown, shown at once: each click is one change, and one the player does
+    /// not follow goes back to what it is doing.
     /// </summary>
+    public void PlayPause()
+    {
+        if (_detached || Preview || _session is null || !_now.HasTrack)
+        {
+            return;
+        }
+
+        // The time stands where it is shown, whichever way it goes on from there.
+        _now = _now with { Timeline = _now.Timeline with { Position = Position() }, AnchoredAt = DateTimeOffset.UtcNow };
+        _playing.Press();
+    }
+
+    private async Task<bool> SendAsync(bool on)
+        => _session is { } session && await session.InvokeAsync(on ? MediaTransport.Play : MediaTransport.Pause, CancellationToken.None).ConfigureAwait(false);
+
+    /// <summary>The switch moved, on any thread.</summary>
+    private void Moved() => _queue?.TryEnqueue(() =>
+    {
+        if (!_detached)
+        {
+            _changed();
+        }
+    });
+
+    /// <summary>Ask the session for another track, and let its own change notification draw the result.</summary>
     public void Press(MediaTransport command)
     {
         if (_detached || Preview || _session is null)
@@ -213,7 +255,7 @@ public sealed class NowPlayingFeed : IDisposable
             return;
         }
 
-        Now = Now with { Timeline = Now.Timeline with { Position = target }, AnchoredAt = DateTimeOffset.UtcNow };
+        Now = _now with { Timeline = Now.Timeline with { Position = target }, AnchoredAt = DateTimeOffset.UtcNow };
         _changed();
         _ = SeekAsync(target);
     }
@@ -299,6 +341,7 @@ public sealed class NowPlayingFeed : IDisposable
         _detached = true;
         _reader?.Cancel();
         _reader = null;
+        _playing.Dispose();
         _session?.Dispose();
         _session = null;
     }

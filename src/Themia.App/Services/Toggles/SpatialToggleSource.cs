@@ -50,7 +50,7 @@ internal sealed class SpatialToggleSource : ToggleSource
         Bind();
     });
 
-    public override void Refresh() => OffThread("reading spatial sound", Bind);
+    public override Task RefreshAsync() => OffThread("reading spatial sound", Bind);
 
     /// <summary>The default output's configuration, followed, and read.</summary>
     private void Bind()

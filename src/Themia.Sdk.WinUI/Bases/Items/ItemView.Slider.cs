@@ -220,7 +220,7 @@ public sealed partial class ItemView
         {
             _leadHooked = true;
             _lead.CornerRadius = Family.Radius;
-            _lead.Tapped += OnLeadTapped;
+            Taps.Each(_lead, OnLeadTapped);
             _lead.PointerEntered += (_, _) => LeadFill(ColourRole.Subtle);
             _lead.PointerExited += (_, _) => LeadFill(ColourRole.Clear);
             _lead.PointerCaptureLost += (_, _) => LeadFill(ColourRole.Clear);
@@ -237,13 +237,15 @@ public sealed partial class ItemView
     private void LeadFill(ColourRole role) => _lead.Background = _leadPress is null ? null : Family.Brush(role);
 
     /// <summary>A press on a control lead is its own (the item's and the card's never see it, [S-2004]); it acts on the release.</summary>
-    private void OnLeadTapped(object sender, TappedRoutedEventArgs args)
+    private bool OnLeadTapped()
     {
-        if (_leadPress is { } press)
+        if (_leadPress is not { } press)
         {
-            press();
-            args.Handled = true;
+            return false;
         }
+
+        press();
+        return true;
     }
 }
 

@@ -92,7 +92,7 @@ public sealed partial class ItemControlsPanel : StackPanel
                     Run(index);
                 }
             };
-            return toggle;
+            return Taps.Each(toggle);
         }
 
         var square = ControlsBlock.IconButton(control.Glyph, control.Name, () => Run(index), main: main);

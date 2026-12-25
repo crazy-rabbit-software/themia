@@ -173,7 +173,6 @@ public sealed partial class ToolLine : Grid, IInked
         };
 
         Acts(element, tooltip, run);
-        element.DoubleTapped += (_, args) => args.Handled = true;
         return element;
     }
 
@@ -251,14 +250,15 @@ public sealed partial class ToolLine : Grid, IInked
 
         // [S-12831] The same looks for a render's --hover and --pressed: without them a button's fill was in no picture.
         PointerPreview.Register(element, pressed => Rest(element, !Acts(element) ? ColourRole.Clear : pressed ? ColourRole.SubtlePressed : ColourRole.Subtle));
-        element.Tapped += (_, args) =>
+        Taps.Each(element, () =>
         {
-            args.Handled = true;
             if (Acts(element))
             {
                 run();
             }
-        };
+
+            return true;
+        });
     }
 
     /// <summary>

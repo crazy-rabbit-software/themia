@@ -365,7 +365,13 @@ internal sealed class MediaSession : IMediaSession
             {
                 MediaTransport.Next => session.TrySkipNextAsync(),
                 MediaTransport.Previous => session.TrySkipPreviousAsync(),
-                _ => session.TryTogglePlayPauseAsync(),
+
+                // [S-23845] The state wanted, not the other one: a second click before the player followed the first asks for its own.
+                // A player with neither button of the two enabled is asked to toggle.
+                MediaTransport.Play when session.GetPlaybackInfo()?.Controls is { IsPlayEnabled: false, IsPlayPauseToggleEnabled: true } => session.TryTogglePlayPauseAsync(),
+                MediaTransport.Pause when session.GetPlaybackInfo()?.Controls is { IsPauseEnabled: false, IsPlayPauseToggleEnabled: true } => session.TryTogglePlayPauseAsync(),
+                MediaTransport.Play => session.TryPlayAsync(),
+                _ => session.TryPauseAsync(),
             };
 
             return await operation.AsTask(token).ConfigureAwait(false);

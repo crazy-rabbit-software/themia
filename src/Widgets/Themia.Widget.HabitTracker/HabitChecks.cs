@@ -8,6 +8,7 @@ using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
@@ -113,7 +114,8 @@ internal sealed partial class HabitChecks : PlacedPanel
     private sealed class Cell
     {
         private readonly HabitChecks _checks;
-        private readonly Grid _part = new() { VerticalAlignment = VerticalAlignment.Center };
+        // Not what a press lands on: a check drawn anew under a held press would take the click with it ([S-23842]).
+        private readonly Grid _part = new() { VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
         private readonly TextBlock _name = Family.Text(FamilyType.Caption);
         private IDisposable? _menu;
 
@@ -137,15 +139,16 @@ internal sealed partial class HabitChecks : PlacedPanel
                 Background = Family.Brush(ColourRole.Clear),
             };
             WidgetItems.Mark(Box);
-            Box.Tapped += (_, args) =>
+            Taps.Each(Box, () =>
             {
-                args.Handled = true;
                 if (Habit is { } id)
                 {
                     _checks.Pick(id);
                     _checks.Toggle(id);
                 }
-            };
+
+                return true;
+            });
         }
 
         public Border Box { get; }

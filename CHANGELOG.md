@@ -195,6 +195,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - While you move a widget in edit mode, the widgets near it show their corners again.
 - The grid in edit mode is fainter while nothing is moved.
 - In a fence's list, a drive's or a device's bar is shown again.
+- One click is one change on every switch: quick settings, mute, play and pause, alarms, task and habit checks, and the switches in Settings. Two quick clicks count as two, and a switch no longer jumps back while Windows catches up.
 - On a transparent background, gauges and progress bars start right under their title.
 - Night light no longer says "Blocked by Windows" on newer versions of Windows 11.
 - Switching views no longer uses a little more memory each time when a view has a folder, recent files or a small music widget.

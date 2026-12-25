@@ -54,6 +54,9 @@ public readonly record struct ToggleReading(bool? On, ToggleBlock Block, ToggleD
 
     public static ToggleReading Blocked(ToggleBlock block) => new(null, block);
 
+    /// <summary>[S-23841] A click counts: it can be switched, or Windows has not answered yet and the click waits for that.</summary>
+    public bool TakesClicks => Block is ToggleBlock.None or ToggleBlock.Reading;
+
     /// <summary>A click can switch it: known, and nothing in the way.</summary>
     public bool CanSwitch => Block == ToggleBlock.None && On is not null;
 }
@@ -125,17 +128,19 @@ public static class QuickToggleRules
 
     public static string Name(Locale locale, QuickToggle toggle) => Strings.Get(locale, NameId(toggle));
 
-    /// <summary>[S-3904] What the tile shows for a reading, with a click still on its way (<paramref name="pending"/>) shown at once.</summary>
-    public static ToggleLook Look(ToggleReading reading, bool? pending = null)
+    /// <summary>
+    /// [S-23840] What stands for <paramref name="read"/> while the person wants it <paramref name="wanted"/>: the wish, without
+    /// what the reading of the other state said besides. A setting that cannot be switched any more says so all the same.
+    /// </summary>
+    public static ToggleReading Shown(ToggleReading read, bool? wanted)
+        => wanted is not { } on || !read.TakesClicks || (read.CanSwitch && read.On == on) ? read : ToggleReading.Of(on);
+
+    /// <summary>[S-3904] What the tile shows for a reading.</summary>
+    public static ToggleLook Look(ToggleReading reading)
     {
         if (reading.Block is not ToggleBlock.None and not ToggleBlock.Reading)
         {
             return ToggleLook.Unavailable;
-        }
-
-        if (pending is { } wished)
-        {
-            return wished ? ToggleLook.On : ToggleLook.Off;
         }
 
         return reading.On switch

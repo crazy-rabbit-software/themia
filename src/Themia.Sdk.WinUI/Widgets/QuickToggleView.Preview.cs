@@ -60,11 +60,7 @@ public sealed partial class QuickToggleView : IWidgetPreviewState
 
             case "refused":
                 Sampled(on: false);
-                if (_switch.Press(_preview, DateTimeOffset.UtcNow) is not null)
-                {
-                    _switch.Settled(succeeded: false, DateTimeOffset.UtcNow);
-                }
-
+                _previewRefused = true;
                 break;
 
             default:

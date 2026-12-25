@@ -11,9 +11,7 @@ namespace Themia.App.Services.Toggles;
 /// </summary>
 internal sealed class SoundToggleSource : ToggleSource
 {
-    private readonly Lock _gate = new();
     private IAudioSubscription? _subscription;
-    private TaskCompletionSource<bool>? _switching;
 
     /// <summary>On the UI thread: the worker's snapshots come back on its dispatcher.</summary>
     public override void Start()
@@ -28,43 +26,18 @@ internal sealed class SoundToggleSource : ToggleSource
             AudioStatus.Unavailable => ToggleReading.Blocked(ToggleBlock.NoSwitch),
             _ => ToggleReading.Pending,
         });
-
-        TaskCompletionSource<bool>? switching;
-        lock (_gate)
-        {
-            switching = _switching;
-            _switching = null;
-        }
-
-        switching?.TrySetResult(Reading.On is not null);
     }
 
-    /// <summary>Queues the mute with the worker; done with the snapshot that follows it.</summary>
+    /// <summary>Queues the mute with the worker; the snapshot that follows says whether it is so ([S-23843]).</summary>
     public override Task<bool> SetAsync(bool on)
     {
-        var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        lock (_gate)
-        {
-            _switching?.TrySetResult(false);
-            _switching = done;
-        }
-
         CoreAudio.SetMute(null, Themia.Core.Widgets.MixerRules.MasterKey, muted: !on);
-        return done.Task;
+        return Task.FromResult(true);
     }
 
     protected override void Stop()
     {
         _subscription?.Dispose();
         _subscription = null;
-
-        TaskCompletionSource<bool>? switching;
-        lock (_gate)
-        {
-            switching = _switching;
-            _switching = null;
-        }
-
-        switching?.TrySetResult(false);
     }
 }
