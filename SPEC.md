@@ -11927,7 +11927,7 @@ FullscreenWatch,DesktopIcons,DesktopFolderView,ShellClicks}.cs`; host in `Servic
 - **[S-23642]** **Full screen where it stands is heard of the window itself**: `EVENT_OBJECT_LOCATIONCHANGE` on the threads of the window in
   front, the topmost app on each display and the full-screen apps (`FullscreenWatch.Follow`), and only a move that covers a display, or
   of a window that did, asks for a check; dragging any other window asks for none. The same threads tell of a full-screen app's end
-  (`EVENT_OBJECT_DESTROY`, `HIDE`: closed or crashed while another window has the foreground).
+  (`EVENT_OBJECT_DESTROY`, `HIDE`: closed or crashed while another window has the foreground), and of the raised desktop going away over one ([S-926]).
 - **[S-928]** Pausing = leave edit mode, then the surface of that display detaches its widgets (each widget
   already stops its timers, samplers, feeds and watchers on detach, and the shared services go idle
   with their last subscriber), leaves the z-order controller and hides. With every display paused the controller's hooks come
