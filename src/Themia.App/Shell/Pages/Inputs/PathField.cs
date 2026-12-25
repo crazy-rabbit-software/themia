@@ -47,11 +47,13 @@ internal static class PathField
             if (row.Edit!.Reason(picked) is { } why)
             {
                 page.Refused[row.Key] = why;
+                page.Typed[row.Key] = picked;
                 page.Redraw();
                 return;
             }
 
             page.Refused.Remove(row.Key);
+            page.Typed.Remove(row.Key);
             Do(() => row.Edit.Commit(picked));
         }));
         return new Grid { Width = P.ControlWide, Children = { box, button } };
@@ -86,6 +88,7 @@ internal static class PathField
             if (box.Text == shown)
             {
                 box.Text = whole;
+                TypedBox.Give(box);
                 box.Select(whole.Length, 0);
             }
         };

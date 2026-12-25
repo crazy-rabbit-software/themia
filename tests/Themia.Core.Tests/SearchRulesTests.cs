@@ -232,4 +232,14 @@ public sealed class SearchRulesTests
         Assert.False(PlaceQuery.Holds(false, gais.Label, gais.Latitude, gais.Longitude, gais));
         Assert.False(PlaceQuery.Holds(true, "Zürich, Zurich, Switzerland", 47.37, 8.54, gais));
     }
+
+    [Theory]
+    [InlineData(true, "Zuric", "", false, true)] // typed since: the user's
+    [InlineData(true, "", "Zurich", false, true)] // emptied by the user: as much theirs
+    [InlineData(true, "Zurich", "Zurich", false, false)] // given: the page may draw over it
+    [InlineData(true, "Zurich", "Zurich", true, true)] // an input method composes in it, whatever it says yet
+    [InlineData(false, "Zuric", "", false, false)] // the keyboard left it
+    [InlineData(true, "Zuric", null, false, false)] // a box nobody watches
+    public void S23820_words_typed_and_not_given_yet_are_held(bool keyboard, string text, string? given, bool composing, bool held)
+        => Assert.Equal(held, TypedWords.Held(keyboard, text, given, composing));
 }

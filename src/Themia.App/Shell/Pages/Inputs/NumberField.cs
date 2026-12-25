@@ -26,10 +26,14 @@ internal static class NumberField
     private static FrameworkElement Box(PageRow row)
     {
         var slider = row.Number!;
-        var box = TypedBox(row, P.ControlWide);
+        var box = EntryBox(row, P.ControlWide);
         box.Padding = new Thickness(Fluent.Space3, Fluent.Space1, P.SpinsRoom, Fluent.Space1);
 
-        void Step(int by) => Do(() => slider.Commit((slider.Value ?? slider.Min) + (by * slider.Step)));
+        void Step(int by)
+        {
+            TypedBox.Give(box);
+            Do(() => slider.Commit((slider.Value ?? slider.Min) + (by * slider.Step)));
+        }
 
         Button Spin(string glyph, int by, Str name)
         {
@@ -67,7 +71,7 @@ internal static class NumberField
     /// time's its own way, [S-20125]), held to the range and the grain on Enter or leaving it, Escape restoring what held; Up,
     /// Down and the wheel step it.
     /// </summary>
-    public static TextBox TypedBox(PageRow row, double width)
+    public static TextBox EntryBox(PageRow row, double width)
     {
         var slider = row.Number!;
         // [S-2376] A number the selected widgets do not agree on says Mixed (the dash stood here mis-encoded).
@@ -82,9 +86,11 @@ internal static class NumberField
             Tag = row.Key + "#box",
         };
         AutomationProperties.SetName(box, row.Text);
+        TypedBox.Watch(box);
 
         void Keep()
         {
+            TypedBox.Give(box);
             if (box.Text == shown)
             {
                 return;
@@ -97,10 +103,15 @@ internal static class NumberField
             else
             {
                 box.Text = shown;
+                TypedBox.Give(box);
             }
         }
 
-        void Step(int by) => Do(() => slider.Commit((slider.Value ?? slider.Min) + (by * slider.Step)));
+        void Step(int by)
+        {
+            TypedBox.Give(box);
+            Do(() => slider.Commit((slider.Value ?? slider.Min) + (by * slider.Step)));
+        }
 
         box.KeyDown += (_, e) =>
         {
@@ -112,6 +123,7 @@ internal static class NumberField
                     break;
                 case VirtualKey.Escape when box.Text != shown:
                     box.Text = shown;
+                    TypedBox.Give(box);
                     e.Handled = true;
                     break;
                 case VirtualKey.Up:

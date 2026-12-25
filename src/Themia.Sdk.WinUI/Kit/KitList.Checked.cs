@@ -473,6 +473,16 @@ public sealed partial class KitList
         }
 
         var text = editor.Box.Text;
+        if (editor.Id is null && keepAdding && text.Trim().Length > 0)
+        {
+            // [S-23821] The next item is typed into the same box, emptied: a new one takes no keys until it is loaded, and the
+            // first letters after Enter hung on how soon that was.
+            editor.Box.Text = string.Empty;
+            Added?.Invoke(text);
+            Redraw();
+            return;
+        }
+
         CloseEditor();
 
         if (editor.Id is { } id)
@@ -488,12 +498,12 @@ public sealed partial class KitList
 
         Added?.Invoke(text);
         Redraw();
-
-        if (keepAdding && text.Trim().Length > 0 && !_detached)
-        {
-            OpenAddEditor();
-        }
     }
+
+#if DEBUG
+    /// <summary>[S-23821] Debug checks: Enter in the box that stands open.</summary>
+    internal void DebugEnter() => CommitEdit(keepAdding: true);
+#endif
 
     /// <summary>Take an open editor down without committing it.</summary>
     public void CancelEdit() => CloseEditor();

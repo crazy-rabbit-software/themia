@@ -253,6 +253,12 @@ internal sealed class MarkdownEditor
     {
         ArgumentNullException.ThrowIfNull(text);
 
+        // [S-1348] A word an input method is composing is the user's too: it is raised, and saved, as it ends.
+        if (_composing)
+        {
+            return;
+        }
+
         var clean = NoteEditing.NormalizeNewlines(text);
         if (string.Equals(clean, _text, StringComparison.Ordinal))
         {

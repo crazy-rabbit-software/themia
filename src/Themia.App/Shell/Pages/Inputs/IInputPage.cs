@@ -17,6 +17,12 @@ internal interface IInputPage
     /// <summary>[S-2308] What is typed in a box that outlives a drawing, by its row's key.</summary>
     Dictionary<string, string> Typed { get; }
 
+    /// <summary>[S-23820] What is searched for in a picker standing open, by its row's key: a picker drawn anew goes on with it.</summary>
+    Dictionary<string, string> Searched { get; }
+
+    /// <summary>[S-23820] The page drawn again once nothing is pressed on it: asked as the keyboard leaves a box, which a press elsewhere does.</summary>
+    void Owe();
+
     /// <summary>[S-2361] The same rows drawn again after the event that asked, then <paramref name="after"/>.</summary>
     void Redraw(Action? after = null);
 

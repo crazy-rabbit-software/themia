@@ -383,6 +383,14 @@ internal partial class FolderView
         LinkDrive();
 
         var found = _source.Found(_search);
+        if (_renaming is { } typing && found.Any(e => string.Equals(e.FullPath, typing.Visual.Entry.FullPath, StringComparison.OrdinalIgnoreCase)))
+        {
+            // [S-23821] The name being typed is the user's: what changed in the folder is drawn once it is given or taken back.
+            _renderOwed = true;
+            return;
+        }
+
+        _renderOwed = false;
         _total = found.Count(e => _config.ListsHidden || !e.Hidden);
         _shown = FolderRules.Arrange(found, _config.Sort, _config.Descending, _config.ListsHidden, RenderCap);
         _selection.SetOrder([.. _shown.Select(e => e.FullPath)]);

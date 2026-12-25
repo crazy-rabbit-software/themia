@@ -28,7 +28,7 @@ namespace Themia.App.Shell;
 /// drawn by the container's own text in the symbol font, so no data template is needed.
 /// </para>
 /// </summary>
-internal sealed partial class IconPicker : Grid
+internal sealed partial class IconPicker : Grid, ISearchPicker
 {
     private const double Cell = ShellMetrics.Picker.Cell;
 
@@ -130,8 +130,15 @@ internal sealed partial class IconPicker : Grid
         };
     }
 
-    /// <summary>Type into the search box, for the debug render.</summary>
-    internal void SetQuery(string text) => _box.Text = text;
+    /// <inheritdoc/>
+    public SearchBox Box => _box;
+
+    /// <inheritdoc/>
+    public void SetQuery(string text)
+    {
+        _box.Text = text;
+        Refresh();
+    }
 
     private static IconSearch Search()
     {

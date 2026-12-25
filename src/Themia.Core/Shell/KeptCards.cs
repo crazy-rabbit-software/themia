@@ -2,7 +2,7 @@ namespace Themia.Core.Shell;
 
 /// <summary>
 /// [S-2361] What a settings page's own drawing state is, apart from its rows: the card opened in it, the pickers unfolded
-/// inside that card, what is typed in a lookup's box, why a text was refused, how many answers each lookup has had, and
+/// inside that card, what is typed that outlives a drawing (a refused text, a calendar turned), why a text was refused, and
 /// [S-2351] the section asked in place (<see cref="Asked"/>). Every map is by the row's key.
 /// </summary>
 public sealed record PageMarks(
@@ -10,7 +10,6 @@ public sealed record PageMarks(
     IReadOnlySet<string> Unfolded,
     IReadOnlyDictionary<string, string> Typed,
     IReadOnlyDictionary<string, string> Refused,
-    IReadOnlyDictionary<string, int> Answered,
     PageAsked? Asked = null);
 
 /// <summary>
@@ -22,13 +21,16 @@ public sealed record PageAsked(string Key, string? Typed);
 
 /// <summary>
 /// [S-2361] A page drawn again over the same rows (a card opened or closed, a picker unfolded, a tab, a sub-page and back,
-/// a lookup's typing or answer) keeps every card that would be drawn the same: a card is drawn from its rows and from the
+/// a refused text) keeps every card that would be drawn the same: a card is drawn from its rows and from the
 /// page's marks of its own rows only (<see cref="PageMarks"/>), so a card is kept while those marks are what it was drawn
 /// with (<see cref="Of"/>, compared by value); any other is drawn anew. Over new rows (the state changed) nothing is kept.
 /// Pure.
 /// </summary>
 public static class KeptCards
 {
+    /// <summary>The mark of the section asked in place.</summary>
+    internal const int AskedMark = 4;
+
     /// <summary>
     /// The marks a card holding the rows keyed <paramref name="keys"/> (its rows at every depth, and their tools) is drawn with:
     /// <paramref name="inside"/> another card (a sub-page's card is not), and each mark of <paramref name="page"/> that
@@ -62,16 +64,11 @@ public static class KeptCards
                 marks.Add((3, key, refused));
             }
 
-            if (page.Answered.TryGetValue(key, out var answered))
-            {
-                marks.Add((4, key, answered.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-            }
-
             // [S-2351] The section asked in place stands in the card of what asked it: opened, closed, a text
             // in it draws that card anew.
             if (page.Asked is { } asked && string.Equals(asked.Key, key, StringComparison.Ordinal))
             {
-                marks.Add((5, key, asked.Typed ?? string.Empty));
+                marks.Add((AskedMark, key, asked.Typed ?? string.Empty));
             }
         }
 
@@ -96,6 +93,17 @@ public sealed class CardMarks : IEquatable<CardMarks>
 
     /// <summary>How many of the page's marks name the card's rows.</summary>
     public int Count => _marks.Count;
+
+    /// <summary>
+    /// [S-23820] Whether the card is open where it was (it, the pickers unfolded in it, the section asked in it), whatever is
+    /// typed, refused or held: a box typed in keeps its card only then. A card the user opened, closed or folded is drawn.
+    /// </summary>
+    public bool StandsAs(CardMarks other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        static IEnumerable<(int, string)> Standing(CardMarks card) => card._marks.Where(m => m.Mark is 0 or 1 or KeptCards.AskedMark).Select(m => (m.Mark, m.Key));
+        return Inside == other.Inside && Standing(this).SequenceEqual(Standing(other));
+    }
 
     public bool Equals(CardMarks? other)
         => other is not null && Inside == other.Inside && _marks.SequenceEqual(other._marks);

@@ -301,7 +301,23 @@ public sealed partial class SearchBox : Grid, IStatusRoom
     public string Text
     {
         get => _suggest.Text;
-        set => _suggest.Text = value;
+        set
+        {
+            _suggest.Text = value;
+            Give();
+        }
+    }
+
+    /// <summary>[S-23820] What stands in the box now: WinUI's search box says a letter typed 150 ms after it, its text box at once.</summary>
+    public string Words => _box?.Text ?? _suggest.Text;
+
+    /// <summary>[S-23820] The words are given (a result picked with them): a page may draw over the box until something is typed again.</summary>
+    private void Give()
+    {
+        if (_box is not null)
+        {
+            TypedBox.Give(_box);
+        }
     }
 
     /// <summary>What the box says while it is empty (and what a screen reader calls it); a language changed says it anew.</summary>
@@ -438,6 +454,7 @@ public sealed partial class SearchBox : Grid, IStatusRoom
         _box.Tag = Tag;
         _box.IsSpellCheckEnabled = false;
         _box.IsTextPredictionEnabled = false;
+        TypedBox.Watch(_box);
         return _box;
     }
 
@@ -624,6 +641,11 @@ public sealed partial class SearchBox : Grid, IStatusRoom
             SearchMove.LetGo => LetGo,
             _ => null,
         };
+
+        if (move == SearchMove.PickBest)
+        {
+            Give();
+        }
 
         act?.Invoke();
         return act is not null;

@@ -25,6 +25,9 @@ internal partial class FolderView
 
     private RenameSession? _renaming;
 
+    /// <summary>[S-23821] The files changed under a name being typed: they are drawn once its box is gone.</summary>
+    private bool _renderOwed;
+
     /// <summary>A new folder or file to rename as soon as the reload shows it ([S-1331]).</summary>
     private string? _renameAfterLoad;
 
@@ -378,7 +381,21 @@ internal partial class FolderView
         }
     }
 
-    private static void EndRename(RenameSession session) => session.Box.StandOut();
+    private void EndRename(RenameSession session)
+    {
+        session.Box.StandOut();
+        if (_renderOwed)
+        {
+            // After this event: a press that ended the rename still finds the item it landed on.
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                if (_renderOwed)
+                {
+                    Render();
+                }
+            });
+        }
+    }
 
     private static void ShowNote(FrameworkElement at, string message)
     {

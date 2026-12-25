@@ -89,6 +89,8 @@ Themia.exe --render editbar <outDir> [--theme light|dark] [--only bar|pages|gene
            # beside real cards (select-*) [S-2328]; the edit marks (marks-*) and a block resized by the selection's frame
            # (marks-*-block*, [S-2460]); a flyout following its page as a card opens and closes (-follow-*, PASS or
            # FAIL, [S-2350]). There is no settings window [S-3585]
+Themia.exe --check typing <out.txt>   # every kind of text input of a settings page (and a widget's own boxes) typed into while the
+           # state changes and a search's answers come late and out of order: no letter lost, no box replaced, PASS or FAIL [S-23820]
 Themia.exe --check editmode <outDir> [--theme light|dark]   # edit mode through a real host: coming and going step by step, what
            # a move, a resize and a placement leave on the screen, the clicks that open and close a widget's settings, PASS or FAIL [S-23580]
 Themia.exe --check displays <outDir>   # one view on two stand-in displays, the taskbar left on one and right on the other,

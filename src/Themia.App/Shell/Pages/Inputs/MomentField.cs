@@ -33,7 +33,8 @@ internal static class MomentField
         var shown = row.Value ?? string.Empty;
         var box = new TextBox
         {
-            Text = shown,
+            // [S-23820] What could not be read stays in the box, why under the name.
+            Text = page.Refused.ContainsKey(row.Key) ? page.Typed.GetValueOrDefault(row.Key) ?? shown : shown,
             PlaceholderText = MomentEntry.Typable(moment.Parts, DateOnly.FromDateTime(DateTime.Today), new TimeOnly(18, 0)),
             Width = P.ControlWide,
             MinHeight = P.Control,
@@ -44,6 +45,7 @@ internal static class MomentField
             Tag = row.Key + "#box",
         };
         AutomationProperties.SetName(box, row.Text);
+        TypedBox.Watch(box);
 
         // While it is typed into it holds what reads back in every language, else what the user's formats write.
         box.GotFocus += (_, _) =>
@@ -51,34 +53,56 @@ internal static class MomentField
             if (box.Text == shown)
             {
                 box.Text = typable;
+                TypedBox.Give(box);
                 box.SelectAll();
             }
         };
 
         void Restore()
         {
-            page.Refused.Remove(row.Key);
             box.Text = shown;
+            TypedBox.Give(box);
+            Unrefuse();
         }
 
-        bool Keep()
+        bool Unrefuse()
         {
+            page.Typed.Remove(row.Key);
+            return page.Refused.Remove(row.Key);
+        }
+
+        bool Keep(bool left)
+        {
+            TypedBox.Give(box);
+            Action draw = left ? page.Owe : () => page.Redraw();
+            var refused = page.Refused.ContainsKey(row.Key);
             var typed = box.Text.Trim();
             if (typed == typable || typed == shown || (typed.Length == 0 && !moment.AllowEmpty))
             {
                 Restore();
+                if (refused)
+                {
+                    draw();
+                }
+
                 return true;
             }
 
             var read = typed.Length == 0 ? (null, null) : MomentEntry.Read(moment.Parts, typed, moment.Date, moment.Time);
             if (read is not { } picked)
             {
+                var said = refused && page.Typed.GetValueOrDefault(row.Key) == box.Text;
                 page.Refused[row.Key] = MomentEntry.Refusal(moment.Parts);
-                page.Redraw();
+                page.Typed[row.Key] = box.Text;
+                if (!said)
+                {
+                    draw();
+                }
+
                 return false;
             }
 
-            page.Refused.Remove(row.Key);
+            Unrefuse();
             Forget(page, row);
             Do(() => moment.Set(picked.Item1, picked.Item2));
             return true;
@@ -89,12 +113,17 @@ internal static class MomentField
             switch (e.Key)
             {
                 case VirtualKey.Enter:
-                    Keep();
+                    Keep(left: false);
                     e.Handled = true;
                     break;
                 case VirtualKey.Escape when box.Text != typable:
-                    page.Refused.Remove(row.Key);
                     box.Text = typable;
+                    TypedBox.Give(box);
+                    if (Unrefuse())
+                    {
+                        page.Redraw();
+                    }
+
                     e.Handled = true;
                     break;
                 case VirtualKey.F4:
@@ -104,7 +133,7 @@ internal static class MomentField
                     break;
             }
         };
-        box.LostFocus += (_, _) => Keep();
+        box.LostFocus += (_, _) => Keep(left: true);
 
         var button = Plain(new Button
         {

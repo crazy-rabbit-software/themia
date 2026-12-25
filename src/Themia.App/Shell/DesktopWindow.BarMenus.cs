@@ -239,6 +239,9 @@ internal sealed partial class DesktopWindow
         _flyout.Pressed += _redraws.Pressed;
         _flyout.LetGo += _redraws.LetGo;
 
+        // [S-23820] What waited for a box to be left is drawn as any change is: never under a press held on the page.
+        page.Owed += SyncBarMenu;
+
         // [S-2350] Hung again whenever its page grows or shrinks.
         _flyout.PageResized += PlaceFlyout;
         _flyoutLayer.Children.Add(_flyout);

@@ -59,7 +59,10 @@ internal sealed partial class PageView : ContentControl, IInputPage
     /// <summary>[S-2302] Why a text typed into a box was not kept, by the box's key.</summary>
     private readonly Dictionary<string, string> _refused = new(StringComparer.Ordinal);
 
-    /// <summary>[S-2308] What is typed in a lookup's box, by its row's key; [S-2351] in an open section's field, by its key and "#ask".</summary>
+    /// <summary>[S-23820] What is searched for in a font's or an icon's picker standing open, by its row's key.</summary>
+    private readonly Dictionary<string, string> _searched = new(StringComparer.Ordinal);
+
+    /// <summary>[S-2302] A text that could not be kept, by its box's row's key; [S-2351] what is typed in an open section's field, by its key and "#ask".</summary>
     private readonly Dictionary<string, string> _typed = new(StringComparer.Ordinal);
 
     /// <summary>[S-2308] The page's lookups: what they found, their boxes, their questions out.</summary>
@@ -132,6 +135,8 @@ internal sealed partial class PageView : ContentControl, IInputPage
             DropPreview();
         };
 
+        LostFocus += (_, _) => Left();
+
         // [S-2351] A press anywhere else on the page closes the section open, handled presses too (a head, a box).
         AddHandler(PointerPressedEvent, new PointerEventHandler(PressedOnPage), handledEventsToo: true);
         AddHandler(PointerReleasedEvent, new PointerEventHandler(ReleasedOnPage), handledEventsToo: true);
@@ -145,6 +150,12 @@ internal sealed partial class PageView : ContentControl, IInputPage
 
     /// <inheritdoc/>
     Dictionary<string, string> IInputPage.Typed => _typed;
+
+    /// <inheritdoc/>
+    Dictionary<string, string> IInputPage.Searched => _searched;
+
+    /// <inheritdoc/>
+    void IInputPage.Owe() => Owe();
 
     /// <inheritdoc/>
     void IInputPage.Redraw(Action? after) => Redraw(after);
@@ -259,6 +270,9 @@ internal sealed partial class PageView : ContentControl, IInputPage
     {
         _closed = false;
         var focused = FocusedTag();
+        var keyboard = XamlRoot is null ? null : FocusManager.GetFocusedElement(XamlRoot) as DependencyObject;
+        var was = _model?.Key;
+        _owed = false;
         if (rebuild || _model is null)
         {
             try
@@ -277,6 +291,8 @@ internal sealed partial class PageView : ContentControl, IInputPage
             }
         }
 
+        // [S-23820] The box the user is typing in, on this page still about the same thing: its card stands.
+        _typedIn = was == _model.Key && keyboard is not null && IsInside(keyboard) && (TypedBox.Holds(keyboard) || IsLive(keyboard)) ? keyboard as FrameworkElement : null;
         _drawn = [];
         _drawnKeys.Clear();
         _used.Clear();
@@ -289,7 +305,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
 
         // [S-2361] [S-2351] What this drawing's cards are drawn with: the section asked in place is its card's.
         var asked = _nav.Asks.Open is { } open ? new PageAsked(open, _typed.GetValueOrDefault(open + "#ask")) : null;
-        _marks = new PageMarks(_nav.Open, _nav.Unfolded, _typed, _refused, _lookups.Answered, asked);
+        _marks = new PageMarks(_nav.Open, _nav.Unfolded, _typed, _refused, asked);
 
         try
         {
@@ -321,7 +337,8 @@ internal sealed partial class PageView : ContentControl, IInputPage
 
             DropUndrawnPreview();
 
-            if (focused is not null)
+            // [S-23820] A control that stands keeps its keyboard, its caret and its selection as they are.
+            if (focused is not null && (keyboard is null || !IsInside(keyboard)))
             {
                 Refocus(focused.Value);
             }
@@ -424,6 +441,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
         }
 
         _kept.Clear();
+        _searched.Clear();
         _closed = true;
         _afterRedraw.Clear();
         _lookups.Close();
@@ -554,7 +572,25 @@ internal sealed partial class PageView : ContentControl, IInputPage
     {
         if (!_kept.TryGetValue(key, out var kept) || !kept.Marks.Equals(marks) || kept.Signature != signature || _used.Contains(kept.Card))
         {
-            kept = (marks, signature, draw());
+            if (kept.Card is { } card && !_used.Contains(card) && _typedIn is { } box && Under(box, card) && kept.Marks.StandsAs(marks))
+            {
+                if (IsLive(box))
+                {
+                    // A form's field: every letter changes the lines round it (what is missing, whether it can be added).
+                    var fresh = draw();
+                    kept = (marks, signature, CardSplice.Round(card, fresh, box) ? card : fresh);
+                }
+                else
+                {
+                    // What changed meanwhile is drawn once the words are given or the keyboard leaves.
+                    _owed = true;
+                }
+            }
+            else
+            {
+                kept = (marks, signature, draw());
+            }
+
             _kept[key] = kept;
         }
 
@@ -562,6 +598,47 @@ internal sealed partial class PageView : ContentControl, IInputPage
         _used.Add(kept.Card);
         return kept.Card;
     }
+
+    /// <summary>[S-23820] The box the user is typing in as this drawing is made; null for none.</summary>
+    private FrameworkElement? _typedIn;
+
+    /// <summary>[S-23820] A card stood for the box typed in while what it draws changed: it is drawn once that box is left.</summary>
+    private bool _owed;
+
+    /// <summary>[S-23820] Asked to draw the page once no press is held on it; none hears it: drawn after the event.</summary>
+    public event Action? Owed;
+
+    private void Owe()
+    {
+        if (_closed)
+        {
+            return;
+        }
+
+        if (Owed is { } hear)
+        {
+            hear();
+        }
+        else
+        {
+            Rebuild();
+        }
+    }
+
+    /// <summary>[S-23820] The keyboard left a control of the page: the card that stood for its box is drawn now.</summary>
+    private void Left()
+    {
+        if (_owed && XamlRoot is not null && !(FocusManager.GetFocusedElement(XamlRoot) is DependencyObject now && IsInside(now) && TypedBox.Holds(now)))
+        {
+            _owed = false;
+            Owe();
+        }
+    }
+
+    /// <summary>[S-3556] [S-23820] Whether <paramref name="element"/> is a form's field, which hands on every letter.</summary>
+    private bool IsLive(DependencyObject element)
+        => _model is { } model && element is TextBox or PasswordBox && element is FrameworkElement { Tag: string tag } && tag.EndsWith("#box", StringComparison.Ordinal)
+            && Find(model, tag[..^"#box".Length]) is { Edit.Live: not null };
 
     /// <summary>
     /// [S-2361] What <paramref name="row"/> draws, read once a model. [S-2311] A picker standing open (or the Appearance's
@@ -928,13 +1005,15 @@ internal sealed partial class PageView : ContentControl, IInputPage
         }
         else if (_nav.Open is { } open)
         {
-            _typed[open] = text;
-            Redraw();
+            _lookups.DebugType(open, text);
         }
     }
 
     /// <summary>[S-16720] Debug renders: the open lookup's result at <paramref name="index"/> picked as a click on it picks it.</summary>
     internal bool DebugPickFound(int index) => _nav.Open is { } open && _lookups.DebugPick(open, index);
+
+    /// <summary>[S-23820] Debug checks: what the lookup at <paramref name="key"/> lists now.</summary>
+    internal IReadOnlyList<string> DebugFound(string key) => _lookups.DebugFound(key);
 
     /// <summary>[S-15900] Debug renders: a lookup's search still running, which a render's settle waits for; null when none.</summary>
     internal string? DebugSearching => _lookups.DebugSearching;

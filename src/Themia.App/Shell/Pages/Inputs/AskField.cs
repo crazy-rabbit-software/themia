@@ -36,6 +36,7 @@ internal static class AskField
             Tag = key + "#field",
         };
         AutomationProperties.SetName(box, said);
+        TypedBox.Watch(box);
 
         var words = edit.Accept ?? Str.Common_Done.Text();
         var accept = new Button
