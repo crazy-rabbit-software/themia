@@ -32,6 +32,9 @@ public enum NoteMenuItem
     Redo,
     SelectAll,
 
+    /// <summary>[S-23546] Open the link that was right-clicked.</summary>
+    OpenLink,
+
     /// <summary>[S-20236] The head's "…": rename the note shown.</summary>
     Rename,
 
@@ -142,7 +145,7 @@ public static class NoteMenus
     /// row with the marks after them, and a paragraph's kinds go to its list (each checked while in force), with Undo, Redo
     /// and Select all: twelve icons are more than a row holds (<see cref="RowMost"/>).
     /// </summary>
-    public static IReadOnlyList<NoteMenuLine> Text(NoteMenuOpening opening, bool selected, bool readOnly, bool canUndo, bool canRedo, NoteMarks marks)
+    public static IReadOnlyList<NoteMenuLine> Text(NoteMenuOpening opening, bool selected, bool readOnly, bool link, bool canUndo, bool canRedo, NoteMarks marks)
     {
         var context = opening == NoteMenuOpening.Context;
         var lines = new List<NoteMenuLine>();
@@ -161,6 +164,13 @@ public static class NoteMenus
 
         if (context)
         {
+            // [S-23546] On a link, the way to open it.
+            if (link)
+            {
+                lines.Add(NoteMenuLine.Separator);
+                lines.Add(new NoteMenuLine(NoteMenuItem.OpenLink));
+            }
+
             lines.Add(NoteMenuLine.Separator);
             lines.Add(new NoteMenuLine(NoteMenuItem.Undo, Disabled: readOnly || !canUndo));
             lines.Add(new NoteMenuLine(NoteMenuItem.Redo, Disabled: readOnly || !canRedo));

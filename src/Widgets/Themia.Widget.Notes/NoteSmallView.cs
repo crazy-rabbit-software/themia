@@ -14,7 +14,7 @@ internal sealed partial class NoteSmallView : PlacedPanel
     private readonly List<TextBlock> _texts = [];
     private readonly FontIcon _warning = ToolLine.Problem(string.Empty);
 
-    private NoteForm _form = NoteForm.Tile;
+    private NoteForm _form = NoteForm.Row;
     private NoteSaid _said = new(string.Empty, 0, string.Empty, []);
     private bool _bare;
 

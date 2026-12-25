@@ -18,7 +18,7 @@ public sealed class NoteMenusTests
     [Fact]
     public void S14772_every_format_the_toolbar_had_is_the_selections_and_stands_in_its_row()
     {
-        var lines = NoteMenus.Text(NoteMenuOpening.Selected, selected: true, readOnly: false, canUndo: true, canRedo: false, None);
+        var lines = NoteMenus.Text(NoteMenuOpening.Selected, selected: true, readOnly: false, link: false, canUndo: true, canRedo: false, None);
 
         // The nine formats and nothing else: no clipboard, no undo, no list.
         Assert.Equal(RowOrder, lines.Select(l => l.Format!.Value));
@@ -36,7 +36,7 @@ public sealed class NoteMenusTests
     [Fact]
     public void S14772_the_texts_menu_is_cut_copy_paste_and_the_marks_in_its_row_a_paragraphs_kinds_undo_redo_select_all_in_its_list()
     {
-        var lines = NoteMenus.Text(NoteMenuOpening.Context, selected: true, readOnly: false, canUndo: true, canRedo: true, None);
+        var lines = NoteMenus.Text(NoteMenuOpening.Context, selected: true, readOnly: false, link: false, canUndo: true, canRedo: true, None);
         var split = ContextMenuLayout.Split([.. lines.Select(l => l.Divider ? MenuLine.Separator : MenuLine.Entry(l.Quick))]);
 
         Assert.Equal(
@@ -62,7 +62,7 @@ public sealed class NoteMenusTests
     {
         foreach (var opening in Enum.GetValues<NoteMenuOpening>())
         {
-            var lines = NoteMenus.Text(opening, selected: true, readOnly: false, canUndo: true, canRedo: true, None);
+            var lines = NoteMenus.Text(opening, selected: true, readOnly: false, link: false, canUndo: true, canRedo: true, None);
             var split = ContextMenuLayout.Split([.. lines.Select(l => l.Divider ? MenuLine.Separator : MenuLine.Entry(l.Quick))]);
             Assert.InRange(split.Row.Count, ContextMenuLayout.MinRow, NoteMenus.RowMost);
         }
@@ -71,7 +71,7 @@ public sealed class NoteMenusTests
     [Fact]
     public void S14772_with_nothing_selected_cut_and_copy_are_greyed_and_paste_and_the_formats_act_at_the_caret()
     {
-        var lines = NoteMenus.Text(NoteMenuOpening.Context, selected: false, readOnly: false, canUndo: false, canRedo: false, None);
+        var lines = NoteMenus.Text(NoteMenuOpening.Context, selected: false, readOnly: false, link: false, canUndo: false, canRedo: false, None);
 
         Assert.True(lines.Single(l => l.Item == NoteMenuItem.Cut).Disabled);
         Assert.True(lines.Single(l => l.Item == NoteMenuItem.Copy).Disabled);
@@ -84,7 +84,7 @@ public sealed class NoteMenusTests
     [Fact]
     public void S14772_a_note_that_cannot_be_typed_in_offers_copy_and_select_all_alone()
     {
-        var lines = NoteMenus.Text(NoteMenuOpening.Context, selected: true, readOnly: true, canUndo: true, canRedo: true, None);
+        var lines = NoteMenus.Text(NoteMenuOpening.Context, selected: true, readOnly: true, link: false, canUndo: true, canRedo: true, None);
 
         Assert.Equal(
             [NoteMenuItem.Copy, NoteMenuItem.SelectAll],
@@ -95,7 +95,7 @@ public sealed class NoteMenusTests
     public void S14772_a_format_in_force_at_the_selection_is_lit_the_others_are_not()
     {
         var marks = new NoteMarks(Bold: true, Italic: false, Strike: false, Code: false, Heading: 2, Block: NoteBlock.Task);
-        var lines = NoteMenus.Text(NoteMenuOpening.Selected, selected: true, readOnly: false, canUndo: false, canRedo: false, marks);
+        var lines = NoteMenus.Text(NoteMenuOpening.Selected, selected: true, readOnly: false, link: false, canUndo: false, canRedo: false, marks);
 
         Assert.Equal(
             [NoteCommand.Bold, NoteCommand.Heading, NoteCommand.Task],
@@ -103,7 +103,7 @@ public sealed class NoteMenusTests
         Assert.All(lines, l => Assert.NotNull(l.On));
 
         // Only the formats say whether they are in force.
-        var context = NoteMenus.Text(NoteMenuOpening.Context, selected: true, readOnly: false, canUndo: false, canRedo: false, marks);
+        var context = NoteMenus.Text(NoteMenuOpening.Context, selected: true, readOnly: false, link: false, canUndo: false, canRedo: false, marks);
         Assert.All(context.Where(l => l.Item != NoteMenuItem.Format), l => Assert.Null(l.On));
     }
 
@@ -154,4 +154,17 @@ public sealed class NoteMenusTests
     [InlineData("Groceries", false, "Choose a note")]
     public void S20235_the_title_is_the_shown_notes_name_or_asks_for_one(string? title, bool shown, string said)
         => Assert.Equal(said, NoteMenus.Title(title, shown, "Note title", "Choose a note"));
+
+    [Fact]
+    public void S23546_a_right_click_on_a_link_can_open_it_in_any_note()
+    {
+        foreach (var readOnly in new[] { false, true })
+        {
+            var on = NoteMenus.Text(NoteMenuOpening.Context, selected: false, readOnly, link: true, canUndo: false, canRedo: false, None);
+            Assert.False(on.Single(l => l.Item == NoteMenuItem.OpenLink).Disabled);
+        }
+
+        Assert.DoesNotContain(NoteMenus.Text(NoteMenuOpening.Context, false, false, link: false, false, false, None), l => l.Item == NoteMenuItem.OpenLink);
+        Assert.DoesNotContain(NoteMenus.Text(NoteMenuOpening.Selected, true, false, link: true, false, false, None), l => l.Item == NoteMenuItem.OpenLink);
+    }
 }
