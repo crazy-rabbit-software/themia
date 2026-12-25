@@ -35,10 +35,10 @@ public sealed class QuickToggleTests
     // ---- [S-16700] one kind, its target a setting -----------------------------------------------------------------
 
     [Fact]
-    public void S16700_one_kind_wifi_round_at_first_its_target_and_style_kept_by_clone()
+    public void S16700_one_kind_wifi_a_button_at_first_its_target_and_style_kept_by_clone()
     {
         var config = Assert.IsType<QuickToggleConfig>(WidgetConfig.CreateDefault(Kind));
-        Assert.Equal((QuickToggle.Wifi, QuickToggleStyle.Round), (config.Target, config.Style));
+        Assert.Equal((QuickToggle.Wifi, QuickToggleStyle.Button), (config.Target, config.Style));
 
         config.Target = QuickToggle.DoNotDisturb;
         config.Style = QuickToggleStyle.Switch;
@@ -55,12 +55,12 @@ public sealed class QuickToggleTests
     {
         foreach (var target in QuickToggleRules.All)
         {
-            var config = new QuickToggleConfig { Target = target, Style = QuickToggleStyle.Round };
+            var config = new QuickToggleConfig { Target = target, Style = QuickToggleStyle.Button };
             var json = JsonSerializer.Serialize<WidgetConfig>(config, StateJson.WidgetConfig);
             Assert.Equal(QuickToggleRules.Key(target), (string)JsonNode.Parse(json)!["target"]!);
 
             var back = Assert.IsType<QuickToggleConfig>(JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
-            Assert.Equal((target, QuickToggleStyle.Round, Kind), (back.Target, back.Style, back.Kind));
+            Assert.Equal((target, QuickToggleStyle.Button, Kind), (back.Target, back.Style, back.Kind));
         }
 
         Assert.Equal(Keys.Order(), QuickToggleRules.All.Select(QuickToggleRules.Key).Order());
@@ -248,7 +248,7 @@ public sealed class QuickToggleTests
                 ["y"] = 0.1,
                 ["w"] = 0.05,
                 ["h"] = 0.05,
-                ["config"] = new JsonObject { ["kind"] = Keys[i] + "Toggle", ["style"] = i % 2 == 0 ? "round" : "switch" },
+                ["config"] = new JsonObject { ["kind"] = Keys[i] + "Toggle", ["style"] = i % 2 == 0 ? "filled" : "switch" },
             });
         }
 
@@ -261,7 +261,7 @@ public sealed class QuickToggleTests
         for (var i = 0; i < Keys.Length; i++)
         {
             var widget = widgets[i]!;
-            Assert.Equal(($"t{i}", 0.05 * i, "quickToggle", Keys[i], i % 2 == 0 ? "round" : "switch"),
+            Assert.Equal(($"t{i}", 0.05 * i, "quickToggle", Keys[i], i % 2 == 0 ? "filled" : "switch"),
                 ((string)widget["id"]!, (double)widget["x"]!, (string)widget["config"]!["kind"]!, (string)widget["config"]!["target"]!, (string)widget["config"]!["style"]!));
             var config = Assert.IsType<QuickToggleConfig>(JsonSerializer.Deserialize(widget["config"]!.ToJsonString(), StateJson.WidgetConfig));
             Assert.Equal(Keys[i], QuickToggleRules.Key(config.Target));
@@ -271,13 +271,12 @@ public sealed class QuickToggleTests
     // ---- [S-21054] the sizes ------------------------------------------------------------------
 
     [Fact]
-    public void S21054_every_target_lands_at_one_size_a_tile_as_a_button_and_a_line_with_its_switch()
+    public void S21054_every_target_lands_at_one_size_in_every_style()
     {
         var sizing = ModuleCatalog.Of(Kind).Sizing;
         foreach (var target in QuickToggleRules.All)
         {
-            Assert.Equal(new SizeDip(110, 100), sizing(new QuickToggleConfig { Target = target }).Natural);
-            Assert.Equal(new SizeDip(300, 30), sizing(new QuickToggleConfig { Target = target, Style = QuickToggleStyle.Switch }).Natural);
+            Assert.All(Enum.GetValues<QuickToggleStyle>(), s => Assert.Equal(new SizeDip(110, 100), sizing(new QuickToggleConfig { Target = target, Style = s }).Natural));
         }
     }
 }

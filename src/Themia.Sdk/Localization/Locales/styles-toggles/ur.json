@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "گول بٹن",
-  "styles.toggles.switch": "سوئچ"
+  "styles.toggles.button": "بٹن",
+  "styles.toggles.filled": "بھرا ہوا",
+  "styles.toggles.switch": "سوئچ",
+  "styles.toggles.bar": "روشن پٹی"
 }

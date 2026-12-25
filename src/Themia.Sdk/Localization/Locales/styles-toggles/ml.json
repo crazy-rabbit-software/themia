@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "വൃത്താകൃതിയിലുള്ള ബട്ടൺ",
-  "styles.toggles.switch": "സ്വിച്ച്"
+  "styles.toggles.button": "ബട്ടൺ",
+  "styles.toggles.filled": "നിറഞ്ഞത്",
+  "styles.toggles.switch": "സ്വിച്ച്",
+  "styles.toggles.bar": "ലൈറ്റ് ബാർ"
 }

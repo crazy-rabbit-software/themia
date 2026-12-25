@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "Кругла кнопка",
-  "styles.toggles.switch": "Перемикач"
+  "styles.toggles.button": "Кнопка",
+  "styles.toggles.filled": "Заповнений",
+  "styles.toggles.switch": "Перемикач",
+  "styles.toggles.bar": "Світлова смуга"
 }

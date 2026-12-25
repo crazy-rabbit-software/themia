@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "Στρογγυλό κουμπί",
-  "styles.toggles.switch": "Διακόπτης"
+  "styles.toggles.button": "Κουμπί",
+  "styles.toggles.filled": "Γεμάτο",
+  "styles.toggles.switch": "Διακόπτης",
+  "styles.toggles.bar": "Φωτεινή μπάρα"
 }

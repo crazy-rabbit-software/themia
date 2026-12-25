@@ -1,5 +1,7 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "styles.toggles.round": "Butang bulat",
-  "styles.toggles.switch": "Suis"
+  "styles.toggles.button": "Butang",
+  "styles.toggles.filled": "Berisi",
+  "styles.toggles.switch": "Suis",
+  "styles.toggles.bar": "Bar cahaya"
 }

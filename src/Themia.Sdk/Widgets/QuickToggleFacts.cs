@@ -102,9 +102,29 @@ public static class QuickToggleFacts
         _ => null,
     };
 
-    /// <summary>[S-21051] The toggle's card: its names and what it says now.</summary>
-    public static PressCard Card(Locale locale, QuickToggle toggle, ToggleReading reading, ToggleLook look, bool refused, ToggleFeeds feeds, DateTimeOffset now)
-        => new(Names(locale, toggle), Of(locale, toggle, reading, look, refused, feeds, now), Disc: true) { Peers = AllNames.GetOrAdd(locale, l => [.. QuickToggleRules.All.Select(t => Names(l, t))]) };
+    /// <summary>[S-22800] The toggle's card: its names and, while it cannot be switched or Windows refused, why ([S-22806]).</summary>
+    public static ToggleCard Card(Locale locale, QuickToggle toggle, ToggleReading reading, ToggleLook look, bool refused)
+        => new(
+            Names(locale, toggle),
+            AllNames.GetOrAdd(locale, l => [.. QuickToggleRules.All.Select(t => Names(l, t))]),
+            look == ToggleLook.Unavailable || refused ? Of(locale, toggle, reading, look, refused, ToggleFeeds.None, default) : CardFacts.None);
+
+    /// <summary>
+    /// [S-22807] What stands under the pointer: the state in words ([S-3904]) and, a line each, what else is known of it (WR-180: a card says no
+    /// more when it is larger, so the facts are here).
+    /// </summary>
+    public static string Hover(Locale locale, QuickToggle toggle, ToggleReading reading, ToggleLook look, bool refused, ToggleFeeds feeds, DateTimeOffset now)
+    {
+        var tip = QuickToggleRules.Tooltip(locale, toggle, reading, look, refused);
+        if (refused || look is not (ToggleLook.On or ToggleLook.Off))
+        {
+            return tip;
+        }
+
+        var facts = Of(locale, toggle, reading, look, refused, feeds, now);
+        var first = facts.RowsSay ? facts.Short : facts.Long;
+        return string.Join('\n', [tip, .. first.Length > 0 ? [first] : Array.Empty<string>(), .. facts.Rows.Skip(facts.Said).Select(r => $"{r.Name}: {string.Join(' ', r.Values.Take(1).Select(v => v.Text))}")]);
+    }
 
     /// <summary>[S-21068] Every toggle's names by language.</summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<Locale, IReadOnlyList<PressNames>> AllNames = new();
@@ -298,12 +318,12 @@ public static class QuickToggleFacts
         string At(string share) => Strings.Format(locale, Str.Toggles_Fact_At, ("percent", share));
         string With(string name, string share) => Strings.Format(locale, Str.Toggles_Fact_DeviceAt, ("device", name), ("percent", share));
         var at = new FactWording(At(percent), At(full));
-        return detail.Device is { Length: > 0 } device ? CardFacts.Of(new FactWording(With(device, percent), With(HeldDevice, full)) { Given = device }, at) : CardFacts.Of(at, at);
+        return detail.Device is { Length: > 0 } device ? CardFacts.Of(new FactWording(With(device, percent), With(HeldDevice, full)), at) : CardFacts.Of(at, at);
     }
 
     /// <summary>Muted, with the output's name where the card has the room its name is held at.</summary>
     private static CardFacts Sound(Locale locale, string? device, string muted, Func<string, string> named)
-        => device is { Length: > 0 } ? CardFacts.Of(new FactWording(named(device), named(HeldDevice)) { Given = device }, new FactWording(muted)) : CardFacts.Of(muted, muted);
+        => device is { Length: > 0 } ? CardFacts.Of(new FactWording(named(device), named(HeldDevice)), new FactWording(muted)) : CardFacts.Of(muted, muted);
 
     /// <summary>[S-21056] Connected or not, each wording held by the wider of the two: a connection that goes changes the words and no form.</summary>
     private static IReadOnlyList<FactWording> Links(Locale locale, Str state, Str least)

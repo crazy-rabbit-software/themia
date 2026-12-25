@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "Nút tròn",
-  "styles.toggles.switch": "Công tắc"
+  "styles.toggles.button": "Nút",
+  "styles.toggles.filled": "Tô đầy",
+  "styles.toggles.switch": "Công tắc",
+  "styles.toggles.bar": "Thanh sáng"
 }

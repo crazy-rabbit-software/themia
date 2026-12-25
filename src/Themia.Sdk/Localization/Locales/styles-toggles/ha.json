@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "Maɓalli mai zagaye",
-  "styles.toggles.switch": "Maɓallin kunnawa"
+  "styles.toggles.button": "Maɓalli",
+  "styles.toggles.filled": "Cikakke",
+  "styles.toggles.switch": "Maɓallin kunnawa",
+  "styles.toggles.bar": "Sandar haske"
 }

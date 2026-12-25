@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "둥근 단추",
-  "styles.toggles.switch": "스위치"
+  "styles.toggles.button": "버튼",
+  "styles.toggles.filled": "채움",
+  "styles.toggles.switch": "스위치",
+  "styles.toggles.bar": "라이트 바"
 }

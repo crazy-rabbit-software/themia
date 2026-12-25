@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "ክብ አዝራር",
-  "styles.toggles.switch": "ማብሪያ ማጥፊያ"
+  "styles.toggles.button": "አዝራር",
+  "styles.toggles.filled": "የተሞላ",
+  "styles.toggles.switch": "ማብሪያ ማጥፊያ",
+  "styles.toggles.bar": "የብርሃን አሞሌ"
 }

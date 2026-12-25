@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "Botão redondo",
-  "styles.toggles.switch": "Interruptor"
+  "styles.toggles.button": "Botão",
+  "styles.toggles.filled": "Preenchido",
+  "styles.toggles.switch": "Interruptor",
+  "styles.toggles.bar": "Barra luminosa"
 }

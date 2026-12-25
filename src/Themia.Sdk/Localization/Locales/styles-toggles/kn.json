@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "ದುಂಡು ಬಟನ್",
-  "styles.toggles.switch": "ಸ್ವಿಚ್"
+  "styles.toggles.button": "ಬಟನ್",
+  "styles.toggles.filled": "ತುಂಬಿದ",
+  "styles.toggles.switch": "ಸ್ವಿಚ್",
+  "styles.toggles.bar": "ಲೈಟ್ ಬಾರ್"
 }

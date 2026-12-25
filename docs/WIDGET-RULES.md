@@ -863,6 +863,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   shown metrics from the center of the gauge again", and "when the header is hidden it should only show the graph, not additional information." Of every size: "in some of the sizes it still shows
   the text in the center of the gauge or on top of the bar / bar chart. this should not be."
 - **WR-188 The bar style.** 2026-12-25: "a bar style should also be implemented for the system widgets, with sections as well."
+- **WR-192 The quick toggle has four layouts.** 2026-12-25, shown five numbered drawings beside the look of that day (1 the whole card lights up, 2 a
+  title bar and a button filling the rest, 3 one button with icon and name in it, 4 a title bar and a large switch, 5 icon and name over a light bar):
+  "i like multiple of them, make them into different layouts then: 1, 2, 4, 5". They replace the round button and the small switch. In 1 the accent
+  fills the whole card while on, which the 2026-12-23 change had taken away.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";

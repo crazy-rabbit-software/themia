@@ -80,24 +80,21 @@ public static class PowerButtonFacts
                     new PressName(Strings.Get(locale, Str.WidgetsC_Power_Again), 2),
                 ]),
                 consequence with { Words = [.. consequence.Words.Skip(consequence.Brief)], Brief = 0 },
-                Disc: false,
                 WordFirst: true,
                 Runs: true),
-            PowerLook.Running => new PressCard(names, new CardFacts([new(Strings.Get(locale, Str.WidgetsC_Power_Working))], 0, consequence.Rows), Disc: false, WordFirst: true),
+            PowerLook.Running => new PressCard(names, new CardFacts([new(Strings.Get(locale, Str.WidgetsC_Power_Working))], 0, consequence.Rows), WordFirst: true),
             PowerLook.Failed => new PressCard(
                 new PressNames([
                     new PressName(PowerActionRules.FailureTitle(locale, action)),
                     .. names.Ways.Select(w => w with { Rank = w.Rank + 1 }),
                     .. Way(locale, Str.WidgetsC_Power_FailedShort, 3),
                 ]),
-                CardFacts.Of(PowerActionRules.FailureReason(locale, outcome) ?? string.Empty, PowerActionRules.ShortReasons(locale, outcome)) with { Rows = consequence.Rows },
-                Disc: false),
+                CardFacts.Of(PowerActionRules.FailureReason(locale, outcome) ?? string.Empty, PowerActionRules.ShortReasons(locale, outcome)) with { Rows = consequence.Rows }),
             PowerLook.Unavailable => new PressCard(
                 names,
                 CardFacts.Of(Strings.Get(locale, Str.WidgetsC_Power_HibernateUnavailable), Strings.Get(locale, Str.WidgetsC_Power_OffHere), StringCatalog.Raw(locale, Str.WidgetsC_Power_OffHereShort)),
-                Disc: false,
                 WordFirst: true),
-            _ => new PressCard(names, consequence, Disc: false, WordFirst: true),
+            _ => new PressCard(names, consequence, WordFirst: true),
         };
     }
 

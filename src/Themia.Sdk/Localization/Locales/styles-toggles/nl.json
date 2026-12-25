@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "Ronde knop",
-  "styles.toggles.switch": "Schakelaar"
+  "styles.toggles.button": "Knop",
+  "styles.toggles.filled": "Gevuld",
+  "styles.toggles.switch": "Schakelaar",
+  "styles.toggles.bar": "Lichtbalk"
 }

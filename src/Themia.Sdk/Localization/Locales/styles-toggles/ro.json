@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "Buton rotund",
-  "styles.toggles.switch": "Comutator"
+  "styles.toggles.button": "Buton",
+  "styles.toggles.filled": "Umplut",
+  "styles.toggles.switch": "Comutator",
+  "styles.toggles.bar": "Bară luminoasă"
 }

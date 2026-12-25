@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "Pulsante rotondo",
-  "styles.toggles.switch": "Interruttore"
+  "styles.toggles.button": "Pulsante",
+  "styles.toggles.filled": "Pieno",
+  "styles.toggles.switch": "Interruttore",
+  "styles.toggles.bar": "Barra luminosa"
 }

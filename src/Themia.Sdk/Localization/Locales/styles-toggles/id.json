@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "Tombol bulat",
-  "styles.toggles.switch": "Sakelar"
+  "styles.toggles.button": "Tombol",
+  "styles.toggles.filled": "Terisi",
+  "styles.toggles.switch": "Sakelar",
+  "styles.toggles.bar": "Bilah cahaya"
 }

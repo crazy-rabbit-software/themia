@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "Round button",
-  "styles.toggles.switch": "Switch"
+  "styles.toggles.button": "Button",
+  "styles.toggles.filled": "Filled",
+  "styles.toggles.switch": "Switch",
+  "styles.toggles.bar": "Light bar"
 }

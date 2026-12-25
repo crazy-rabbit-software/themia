@@ -5,7 +5,7 @@
       "width": 23,
       "sections": [
         {
-          "title": "Tile",
+          "title": "Button",
           "widgets": [
             {
               "pick": "quickToggle/wifi",
@@ -103,114 +103,228 @@
       ]
     },
     {
-      "width": 25,
+      "width": 23,
       "sections": [
         {
-          "title": "Round button",
+          "title": "Filled",
           "widgets": [
             {
               "pick": "quickToggle/wifi",
-              "style": "round",
+              "style": "filled",
               "x": 0,
               "y": 0,
-              "w": 12,
-              "h": 12
+              "w": 11,
+              "h": 11
             },
             {
               "pick": "quickToggle/bluetooth",
-              "style": "round",
-              "x": 13,
+              "style": "filled",
+              "x": 12,
               "y": 0,
-              "w": 12,
-              "h": 12
+              "w": 11,
+              "h": 11
             },
             {
               "pick": "quickToggle/airplaneMode",
-              "style": "round",
+              "style": "filled",
               "x": 0,
-              "y": 13,
-              "w": 12,
-              "h": 12
+              "y": 12,
+              "w": 11,
+              "h": 11
             },
             {
               "pick": "quickToggle/sound",
-              "style": "round",
-              "x": 13,
-              "y": 13,
-              "w": 12,
-              "h": 12
+              "style": "filled",
+              "x": 12,
+              "y": 12,
+              "w": 11,
+              "h": 11
             },
             {
               "pick": "quickToggle/microphone",
-              "style": "round",
+              "style": "filled",
               "x": 0,
-              "y": 26,
-              "w": 12,
-              "h": 12
+              "y": 24,
+              "w": 11,
+              "h": 11
             },
             {
               "pick": "quickToggle/spatialSound",
-              "style": "round",
-              "x": 13,
-              "y": 26,
-              "w": 12,
+              "style": "filled",
+              "x": 12,
+              "y": 24,
+              "w": 11,
               "h": 12
             },
             {
               "pick": "quickToggle/monoAudio",
-              "style": "round",
+              "style": "filled",
               "x": 0,
-              "y": 39,
-              "w": 12,
-              "h": 12
+              "y": 36,
+              "w": 11,
+              "h": 11
             },
             {
               "pick": "quickToggle/nightLight",
-              "style": "round",
-              "x": 13,
-              "y": 39,
-              "w": 12,
-              "h": 12
+              "style": "filled",
+              "x": 12,
+              "y": 37,
+              "w": 11,
+              "h": 11
             },
             {
               "pick": "quickToggle/colorFilters",
-              "style": "round",
+              "style": "filled",
               "x": 0,
-              "y": 52,
-              "w": 12,
-              "h": 12
+              "y": 48,
+              "w": 11,
+              "h": 11
             },
             {
               "pick": "quickToggle/rotationLock",
-              "style": "round",
-              "x": 13,
-              "y": 52,
-              "w": 12,
-              "h": 12
+              "style": "filled",
+              "x": 12,
+              "y": 49,
+              "w": 11,
+              "h": 11
             },
             {
               "pick": "quickToggle/energySaver",
-              "style": "round",
+              "style": "filled",
               "x": 0,
-              "y": 65,
-              "w": 12,
-              "h": 12
+              "y": 60,
+              "w": 11,
+              "h": 11
             },
             {
               "pick": "quickToggle/doNotDisturb",
-              "style": "round",
-              "x": 13,
-              "y": 65,
-              "w": 12,
-              "h": 12
+              "style": "filled",
+              "x": 12,
+              "y": 61,
+              "w": 11,
+              "h": 11
             },
             {
               "pick": "quickToggle/gameMode",
-              "style": "round",
+              "style": "filled",
               "x": 0,
-              "y": 78,
-              "w": 12,
+              "y": 72,
+              "w": 11,
+              "h": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 23,
+      "sections": [
+        {
+          "title": "Light bar",
+          "widgets": [
+            {
+              "pick": "quickToggle/wifi",
+              "style": "bar",
+              "x": 0,
+              "y": 0,
+              "w": 11,
+              "h": 11
+            },
+            {
+              "pick": "quickToggle/bluetooth",
+              "style": "bar",
+              "x": 12,
+              "y": 0,
+              "w": 11,
+              "h": 11
+            },
+            {
+              "pick": "quickToggle/airplaneMode",
+              "style": "bar",
+              "x": 0,
+              "y": 12,
+              "w": 11,
+              "h": 11
+            },
+            {
+              "pick": "quickToggle/sound",
+              "style": "bar",
+              "x": 12,
+              "y": 12,
+              "w": 11,
+              "h": 11
+            },
+            {
+              "pick": "quickToggle/microphone",
+              "style": "bar",
+              "x": 0,
+              "y": 24,
+              "w": 11,
+              "h": 11
+            },
+            {
+              "pick": "quickToggle/spatialSound",
+              "style": "bar",
+              "x": 12,
+              "y": 24,
+              "w": 11,
               "h": 12
+            },
+            {
+              "pick": "quickToggle/monoAudio",
+              "style": "bar",
+              "x": 0,
+              "y": 36,
+              "w": 11,
+              "h": 11
+            },
+            {
+              "pick": "quickToggle/nightLight",
+              "style": "bar",
+              "x": 12,
+              "y": 37,
+              "w": 11,
+              "h": 11
+            },
+            {
+              "pick": "quickToggle/colorFilters",
+              "style": "bar",
+              "x": 0,
+              "y": 48,
+              "w": 11,
+              "h": 11
+            },
+            {
+              "pick": "quickToggle/rotationLock",
+              "style": "bar",
+              "x": 12,
+              "y": 49,
+              "w": 11,
+              "h": 11
+            },
+            {
+              "pick": "quickToggle/energySaver",
+              "style": "bar",
+              "x": 0,
+              "y": 60,
+              "w": 11,
+              "h": 11
+            },
+            {
+              "pick": "quickToggle/doNotDisturb",
+              "style": "bar",
+              "x": 12,
+              "y": 61,
+              "w": 11,
+              "h": 11
+            },
+            {
+              "pick": "quickToggle/gameMode",
+              "style": "bar",
+              "x": 0,
+              "y": 72,
+              "w": 11,
+              "h": 11
             }
           ]
         }

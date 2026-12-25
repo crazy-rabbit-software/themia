@@ -3675,9 +3675,10 @@ running line or an event's row, look here: where a part does not fit, the shared
   fact, 30 high, name left and value right, whole or absent, with `Shorter` names; `RunningLine` is the thin line of a share or
   of time running out; `LevelSlider` has a thumb and is dragged, `ChartBar` has none and is read. The quick settings, power
   buttons, brightness, volume, the mixer and the music are built from them.
-- **The press face** (`PressFace`, [S-21050]): the whole card is one button. A plan (`PressPlan`, laid by `PressLayout` or
-  `SwitchLayout`) stands glyph, name, one fact and, on a larger card, rows of facts; the glyph is 16 at every size. The quick
-  settings and the power buttons stand on it; the round button and the switch are their two styles.
+- **The press face** (`PressFace`, [S-21050]): the whole card is one button. A plan (`PressPlan`, laid by `PressLayout`)
+  stands glyph, name, one fact and, on a larger card, rows of facts; the glyph is 16 at every size. The power buttons stand on it.
+- **The toggle's face** (`ToggleFace`, [S-22800]..[S-22807]): the quick settings' four layouts (Button, Filled, Switch, Light bar), planned by
+  `ToggleLayout`: glyph, name and one lamp in the accent while on.
 - **The meters' frame** (`MeterFrame`, METERCARD [S-20950]..[S-20966]): the title bar from 100 x 90, a lead figure at Big 28
   with one line of what it means and its peak, then the graph, its legend, rows, the programs. A kind returns `MeterFacts` from
   its source's `Say`; one with a feed needs only `MeterCard`. Two directions are never added up (`MeterDirection`): two halves

@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "丸いボタン",
-  "styles.toggles.switch": "スイッチ"
+  "styles.toggles.button": "ボタン",
+  "styles.toggles.filled": "塗りつぶし",
+  "styles.toggles.switch": "スイッチ",
+  "styles.toggles.bar": "ライトバー"
 }

@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "دکمه گرد",
-  "styles.toggles.switch": "کلید"
+  "styles.toggles.button": "دکمه",
+  "styles.toggles.filled": "توپر",
+  "styles.toggles.switch": "کلید",
+  "styles.toggles.bar": "نوار نورانی"
 }

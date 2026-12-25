@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "Yuvarlak düğme",
-  "styles.toggles.switch": "Anahtar"
+  "styles.toggles.button": "Düğme",
+  "styles.toggles.filled": "Dolu",
+  "styles.toggles.switch": "Anahtar",
+  "styles.toggles.bar": "Işık çubuğu"
 }

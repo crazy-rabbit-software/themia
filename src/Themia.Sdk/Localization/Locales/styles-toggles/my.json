@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "အဝိုင်း ခလုတ်",
-  "styles.toggles.switch": "ခလုတ်"
+  "styles.toggles.button": "ခလုတ်",
+  "styles.toggles.filled": "ဖြည့်ထား",
+  "styles.toggles.switch": "ခလုတ်",
+  "styles.toggles.bar": "အလင်းတန်း"
 }
