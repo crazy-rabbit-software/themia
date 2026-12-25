@@ -150,7 +150,7 @@ public sealed class HeadedConfigTests
         // As the host adds them: right after where the title stands, its first cell None, picked in place and saved at once.
         var saves = 0;
         var menu = new WidgetMenuLines(() => saves++);
-        HostLines.Add(menu, ModuleCatalog.Of(new WidgetId(kind)), config);
+        HostLines.Add(menu, config);
         var lines = menu.StyleLines.ToList();
         var line = Assert.IsType<SettingsIcon>(Assert.Single(lines, l => l.Text == Str.Kit_HeadIcon.Text()));
         Assert.Equal(Str.Kit_HeadPlace.Text(), lines[lines.IndexOf(line) - 1].Text);
