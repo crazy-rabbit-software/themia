@@ -71,37 +71,28 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
 - **[S-16973]** **Contact** (`contact`, owner: "contact should get a single too"): one person the user picks (**Person**: one of
   the people the contacts widgets read last, `ContactsSeen`); no one picked is the Set up message ([S-20521]); the one picked in no
   address book any more, every one of them having answered, is the same message in its own words: "This person is no longer in your contacts" and
-  Set up, which opens its page at Person (`ContactFacts.Gone`; one that did not answer is said instead). While nothing is read yet the card is "--"
-  and why (WR-10). A click writes to them, else calls them, a right-click their menu; the card lights as the
-  person ([S-11940]). Its page: the accounts, Person. Tests `ContactFaceTests.S16973_`, `ContactsMenuTests.S16973_`.
-- **[S-21663]** **Its buttons** (`ContactWay`): call, then write, always in this order, 22 x 22 with a mark of 16; one whose number or address is not
-  there, or cannot be opened, is not drawn. A press opens the phone link or a new mail through the host's launcher
-  (`OpenContactLink`), never while the desktop is arranged. Tests `ContactFaceTests.S21663_`.
-- **[S-21664]** **One design; the box picks its form** (owner, 2026-12-23, WR-171; `ContactFace`, pure; natural 300 x 60, no title bar: the person is the
-  title). The picture is their initials on a round ground of 32 at every size. The Style choice (Row, Thin row, Tile) and the parts are gone: a stored
-  `base`, `hiddenParts` or `partOrder` is dropped on load and said in the log ([S-1050]). Tests `ContactFaceTests.S21664_` walk every box from
-  20 to 800 on both axes: all whole, nothing over another, a larger card never says less. Render `--state named`: someone of whom only the name is known.
-- **[S-21665]** **The small forms**: under 54 high the longest of name, first name, initials that is whole, the initials with 4 at each side down to type 9, else the person glyph of 12, alike at every widget scale; from 200 wide the
-  name, from 240 the number, from 300 the buttons; under 110 wide the picture over the name, else the first name; under 100 high name, job and number,
-  from 180 wide the picture before them, from 240 the company and the buttons at the end; from 110 x 100 name, job and, from 120 wide, the number over two
-  equal buttons; from 200 x 100 picture, name, job and a line with the number and the buttons. What stands beside the name goes by the card's
-  width alone, so a long name is cut and moves nothing. A number is whole or not there: the buttons and the picture give way to it. What could not be read again is
-  an amber mark after the name in every box from 60 wide, the words giving way to it; under 60 the name is dimmed. Tests `ContactFaceTests.S21665_`.
-- **[S-21666]** **The card from 280 x 130**: the picture, the name (20; 14 where it is not whole) over job and company (the company leaves whole), then
-  rows of 30, label, value and its button: every number, every address, the account while several are connected, the next meeting and the last mail
-  ([S-21667], fuller where there is room). A row that does not stand whole over the inset at the foot is not drawn; the first number and address come first, then the meeting and the mail, when and where the meeting is, the company where
-  the head has no room for it, the account and the other numbers and addresses, last the mail's first words.
-  From 700 wide, where each half has the room of what it says, meeting and mail take the right half. Under 280 wide from 200 high the same as blocks, a label over its value, under two
-  buttons in words (one under the other where both words are not whole side by side), the company under the meeting and the mail; a number or an address too long for one line there is whole on two.
-- **[S-21667]** **What the desktop holds about them** (`ContactAbout`, pure): the next meeting they organize within seven days, not over, not declined, not
-  all day; the newest mail from them. Both are joined by any of the person's addresses, case aside, from what the calendar and mail widgets
-  have loaded (root [S-21662]) and looked at again each minute; nothing is asked for, so without those widgets, or without a match, the
-  rows are not there. The meeting is its name, on one line with how long until it at the end, on two over "in 18m · 11:00 AM · Room 4.12" in the
-  schedule's words (`ScheduleWords`), the place on a third line where both are not whole on one, its first part ("Room 4.12") on
-  the second while there is no third. The mail's age stands at the end of its line, on a narrow card of its label's. Tests `ContactFaceTests.S21667_`.
+  Set up, which opens its page at Person (`ContactFacts.Gone`; one that did not answer is said instead). While nothing is read yet the card says
+  why (WR-10). A right-click is their menu; the card lights as the
+  person ([S-11940]). Its page: the accounts, Person. Tests `ContactLayoutTests.S16973_`, `ContactsMenuTests.S16973_`.
+- **[S-23670]** **The Contact's card has no picture** (owner, 2026-12-25: "for the contact widget i would like you do design one without the initials /
+  profile image", WR-230): no photo, no initials and no person glyph at any size. It is the system widgets' card: the lists' title bar (`HeadFrame`; top, foot or hidden)
+  says the name and, at its end, job and company, the job alone or nothing where that is not whole beside the name; the body is the ways to reach them. A new card is 300 x 130.
+  A larger card says no more, at the same text sizes: no meeting, no mail, no account and no further number. The tooltip holds every number and address. The **Contacts** list is
+  another widget and keeps its initials ([S-16972], root [S-586]): there they tell the rows of many people apart. Tests `ContactLayoutTests.S23670_`.
+- **[S-23671]** **The two ways fill the body** (`ContactLayout.Fit`, pure): call, then write, as tiles one over the other, beside each other on a card four times as wide as
+  its body is high; one alone has it all. A tile is its icon and the number or the address, whole, never cut: Body, Caption, the icon over it on two lines on a tall narrow card, else what a press does ("Call", "Write"), else
+  the icon alone. Both say it the same way; only an address too long for its tile says "Write" beside a whole number. Without a title bar (hidden, or under 100 by 90) the name is the body's first line, the role at its end. Under about
+  80 high the name stands over the role with a square tile for each way at the end where the name keeps 80, with the number and the address in them on a very wide one;
+  a smaller card is the name, then the first name, then the icon of what a click does. Someone with neither a number nor an address: "No phone or email". A failed
+  sync's mark stands in the title bar, else in the card's corner, from 56 wide, where the first line alone gives it room. Under 160 a name that is not whole is the first name. Tests `ContactLayoutTests.S23671_` walk every box to 900 x 600. Renders `--state sample|many|phone|mail|named|stale|offline|gone|nobody`.
+- **[S-23672]** **A tile is pressed anywhere on it** (`ContactTile`, a standard button): the phone link or a new mail through the host's launcher (`OpenContactLink`), never while the
+  desktop is arranged. It is their first number and their first address that open something, else the first, said and not pressed. While a tile stands the rest of the card takes no click and does
+  not light; a card without one writes to them, else calls them ([S-1277]). Tests `ContactLayoutTests.S23672_`.
+- **[S-23673]** **Several numbers and addresses**: each further one is a line of the person's menu ([S-587]) under Call or Send email, in the list as on the card.
+- **[S-21663]**..**[S-21667]** *(Retired 2026-12-25 by [S-23670]..[S-23673]: the initials, the forms by size with their rows, the next meeting and the last mail.)*
 - **[S-20521]** **A Contact with no one picked is not set up** (WR-44: "when there is an error or the widget is not properly setup
   it should not show the individual items anymore"; WR-47: single items too): the card's Set up message (root [S-1862]) stands
-  in place of the face, "Choose a person" and Set up, which opens its page at Person; while no account brings people there is
+  in place of the body, "Choose a person" and Set up, which opens its page at Person; while no account brings people there is
   no Person line and it opens Accounts. A picked person without a contacts account is the same message in the account's words.
   The Contacts list keeps saying it under its head ([S-15785]). Before, the face stood there with "--" and "No one picked".
   Render `--state nobody`. Tests `ContactsMenuTests.S20521_`.

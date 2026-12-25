@@ -158,10 +158,13 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout, IHeade
 
 /// <summary>
 /// [S-16973] The Contact widget: one person the user picked (owner, 2026-11-23: "contact should get a single too"). Empty: none
-/// picked yet, so it waits to be set up ([S-20521]). What its card shows of them is the card's size alone ([S-21664]).
+/// picked yet, so it waits to be set up ([S-20521]). It has no style: what its card shows of them is [S-23671]'s.
 /// </summary>
-public sealed class ContactConfig : ContactsBaseConfig
+public sealed class ContactConfig : ContactsBaseConfig, IHeaded
 {
+    /// <summary>[S-23670] What its title bar remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
+
     /// <summary>[S-16973] The person's id in their address book; empty for none.</summary>
     public string Person { get; set; } = string.Empty;
 
@@ -171,12 +174,13 @@ public sealed class ContactConfig : ContactsBaseConfig
     /// <summary>[S-20521] What is missing first: the person, else the account.</summary>
     protected override string? SetupLine => Person.Length == 0 ? ContactsStr.Contacts_Setup_Person.Text() : base.SetupLine;
 
-    public override IReadOnlyList<string> Repair() => RepairShared("contact");
+    public override IReadOnlyList<string> Repair() => [.. RepairShared("contact"), .. Themia.Sdk.Bases.Head.RollUps.Repair(this, "contact")];
 
     public override WidgetConfig Clone()
     {
         var copy = CopySharedTo(new ContactConfig());
         copy.Person = Person;
+        copy.Head = Head.Clone();
         return copy;
     }
 }

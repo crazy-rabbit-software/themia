@@ -70,11 +70,10 @@ internal sealed partial class ContactsView : IWidgetPreviewState
     }
 }
 
-/// <summary>Debug renders only: <c>sample</c> (Ana), <c>alone</c> (nothing held about her), <c>many</c> (more numbers and addresses,
-/// a long name), <c>named</c> (only a name), <c>stale</c> (the last read failed), <c>offline</c> (it failed with nothing held), <c>gone</c> (the one picked is no longer there), <c>nobody</c> (none picked yet: the card's Set up, [S-20521]).</summary>
+/// <summary>Debug renders only: <c>sample</c> (Ana), <c>many</c> (more numbers and addresses, a long name and address), <c>phone</c> and <c>mail</c> (that way alone), <c>named</c> (only a name), <c>stale</c> (the last read failed), <c>offline</c> (it failed with nothing held), <c>gone</c> (the one picked is no longer there), <c>nobody</c> (none picked yet: the card's Set up, [S-20521]).</summary>
 internal sealed partial class ContactView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "alone", "many", "named", "stale", "offline", "gone", "nobody"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "many", "phone", "mail", "named", "stale", "offline", "gone", "nobody"];
 
     public Themia.Core.Model.WidgetConfig? DrawnConfig { get; private set; }
 
@@ -87,33 +86,33 @@ internal sealed partial class ContactView : IWidgetPreviewState
 
         var people = ContactsView.SamplePeople();
         _feed.Held = people;
-        _sample = null;
+        _sample = true;
         DrawnConfig = null;
-        var about = SampleAbout();
         switch (state)
         {
-            case "alone":
-                _sample = (about.Item1, [], []);
+            case "phone":
+                _feed.Held = [.. people.Where(IsSampled).Select(p => p with { Email = null })];
+                break;
+            case "mail":
+                _feed.Held = [.. people.Where(IsSampled).Select(p => p with { Phone = null })];
                 break;
             case "many":
                 _feed.Held = [.. people.Where(IsSampled).Select(p => p with
                 {
                     Name = "Alexandra Montgomery-Whitfield",
                     JobTitle = "Head of finance and operations",
+                    Email = "alexandra.montgomery-whitfield@lumen.example",
                     OtherPhones = ["+41 79 555 01 14", "+41 44 555 01 00"],
                     OtherEmails = ["ana@mail.example"],
                 })];
-                _sample = about;
                 break;
             case "named":
                 _feed.Held = [.. people.Where(IsSampled).Select(p => new Contact { Id = p.Id, Name = p.Name })];
-                _sample = (about.Item1, [], []);
                 break;
             case "stale":
                 _feed.Held = null;
                 _feed.Stop();
                 _feed.Hold(new OfficeLoad<IReadOnlyList<Contact>>(OfficeLoadState.Asked, people, true, [new OfficeProblem("work", FetchStatus.Offline, null)], new Dictionary<string, string> { ["work"] = "Work" }));
-                _sample = about;
                 break;
             case "offline":
                 _feed.Held = null;

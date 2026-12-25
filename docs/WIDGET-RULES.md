@@ -927,6 +927,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   Screen time apps: 2 Icons and bars, 3 Columns, 5 Icon, name, time, 8 One split bar, 9 Split gauge, 11 Areas". The first of each is a new card's.
   On seeing them built: "show different screentime apps in different colors. based on their app icon", "dont center habits in the grid if there are only 5 to
   display", "other than that i think they look good".
+- **WR-230 The contact has no picture.** 2026-12-25, shown two proposals with the initials in a round picture: "for the contact widget i would like you do
+  design one without the initials / profile image". Meaning: the card of one person shows no photo and no initials at any size; the title bar says who they are,
+  the ways to reach them fill the body (WR-176..WR-190). My reading, not his words: the Contacts list, another widget, keeps its initials.
 - **WR-197 The timers look like the system widgets.** 2026-12-25, the owner's picks from pictures: "Alarm: Week with day names; Countdown: Bar alone;
   Stopwatch: Lap bars, buttons above; Pomodoro: Buttons above the bar; Focus session: Button above the bar". Meaning: WR-176..WR-190 hold for the
   alarm, the countdown, the stopwatch, the pomodoro and the focus session: the title bar says the name and the time, one line with the buttons stands
