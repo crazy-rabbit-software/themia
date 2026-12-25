@@ -38,7 +38,7 @@ internal sealed unsafe class RotationToggleSource : ToggleSource
     });
 
     /// <summary>Docking, a second screen or folding a convertible change it without touching the key.</summary>
-    public override void Refresh() => OffThread("reading rotation", Read);
+    public override Task RefreshAsync() => OffThread("reading rotation", Read);
 
     public override Task<bool> SetAsync(bool on) => OffThread("switching rotation lock", () =>
     {
@@ -50,10 +50,10 @@ internal sealed unsafe class RotationToggleSource : ToggleSource
             return false;
         }
 
-        // Locked is "may not turn". Its answer is not a result: Windows' own handler ignores it too.
+        // Locked is "may not turn". Its answer is not a result: Windows' own handler ignores it too; the reading says whether it did.
         _ = ((delegate* unmanaged[Stdcall]<int, int>)export)(on ? 0 : 1);
         Read();
-        return Reading.On == on;
+        return true;
     }, false);
 
     private void Read()

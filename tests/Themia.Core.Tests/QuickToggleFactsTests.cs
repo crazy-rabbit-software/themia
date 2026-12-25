@@ -208,30 +208,4 @@ public sealed class QuickToggleFactsTests
         Assert.Equal(ToggleFeed.Battery, QuickToggleFacts.Feed(QuickToggle.EnergySaver, ToggleLook.Off));
         Assert.All(QuickToggleRules.All, t => Assert.Equal(ToggleFeed.None, QuickToggleFacts.Feed(t, ToggleLook.Unavailable)));
     }
-
-    [Fact]
-    public void S21049_a_refusal_is_said_until_the_next_reading_or_for_ten_seconds()
-    {
-        ToggleGate Refused()
-        {
-            var gate = new ToggleGate();
-            gate.Press(ToggleReading.Of(false), Now);
-            gate.Settled(succeeded: false, Now);
-            return gate;
-        }
-
-        var gate = Refused();
-        Assert.False(gate.Calm(Now.AddSeconds(9)));
-        Assert.True(gate.Refused);
-        Assert.True(gate.Calm(Now.AddSeconds(10)));
-        Assert.False(gate.Refused);
-
-        // A clock set back does not hold it for ever; a reading that says nothing does not end it.
-        Assert.True(Refused().Calm(Now.AddMinutes(-1)));
-        gate = Refused();
-        gate.Read(ToggleReading.Pending);
-        Assert.True(gate.Refused);
-        gate.Read(ToggleReading.Of(false));
-        Assert.False(gate.Refused);
-    }
 }

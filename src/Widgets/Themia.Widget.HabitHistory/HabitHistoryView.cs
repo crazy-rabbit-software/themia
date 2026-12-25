@@ -244,14 +244,16 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
         element.PointerEntered += (_, _) => Publish(HabitHistoryFacts.DayOf(_targets.GetValueOrDefault(element)));
         element.PointerExited += (_, _) => Publish(null);
         element.PointerCanceled += (_, _) => Publish(null);
-        element.Tapped += (_, args) =>
+        Taps.Each(element, () =>
         {
-            if (HabitHistoryFacts.TickOf(_targets.GetValueOrDefault(element)) is { } habit)
+            if (HabitHistoryFacts.TickOf(_targets.GetValueOrDefault(element)) is not { } habit)
             {
-                args.Handled = true;
-                Toggle(habit);
+                return false;
             }
-        };
+
+            Toggle(habit);
+            return true;
+        });
     }
 
     /// <summary>[S-11924] The day under this widget's own pointer, told to the view.</summary>

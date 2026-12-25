@@ -105,6 +105,13 @@ public static class AutostartRules
     /// </summary>
     public const string StartupTaskId = "ThemiaStartup";
 
+    /// <summary>
+    /// [S-23847] What the switch shows over what Windows <paramref name="said"/>: what the person <paramref name="wanted"/> from the
+    /// click on, till Windows answered; null where neither is known.
+    /// </summary>
+    public static AutostartStatus? Shown(AutostartStatus? said, bool? wanted)
+        => wanted is { } on ? new AutostartStatus(on ? AutostartState.On : AutostartState.Off) : said;
+
     public static AutostartMechanism MechanismFor(bool packaged)
         => packaged ? AutostartMechanism.StartupTask : AutostartMechanism.RunKey;
 

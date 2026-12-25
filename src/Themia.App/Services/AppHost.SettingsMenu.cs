@@ -2,6 +2,7 @@ using Themia.App.Interop;
 using Themia.Core.Diagnostics;
 using Themia.Core.Model;
 using Themia.Core.Shell;
+using Themia.Core.Widgets;
 
 namespace Themia.App.Services;
 
@@ -15,8 +16,13 @@ internal sealed partial class AppHost
     /// <summary>[S-3550] What settings › Accounts reads and does, the same on every display.</summary>
     public Themia.App.Services.Accounts.AccountsMenuHost AccountsMenu { get; }
 
-    /// <summary>[S-935] What Windows said of start with Windows when it was last read or changed; null until then.</summary>
-    public AutostartStatus? StartupStatus { get; private set; }
+    /// <summary>[S-935] What Windows said of start with Windows when it was last read or changed, [S-23847] or what a click wants meanwhile; null until then.</summary>
+    public AutostartStatus? StartupStatus => AutostartRules.Shown(_startupSaid, _startup?.Wanted);
+
+    private AutostartStatus? _startupSaid;
+
+    /// <summary>[S-23847] Its switch, made with the first click on it.</summary>
+    private SwitchDriver? _startup;
 
     /// <summary>
     /// [S-3531] Something a settings menu shows that is not the state changed (what Windows said of
@@ -88,17 +94,50 @@ internal sealed partial class AppHost
         }
     }
 
-    /// <summary>[S-933] [S-935] Turn start with Windows on or off; what Windows reached is what the menus show.</summary>
-    public async void SetStartup(bool on)
+    /// <summary>
+    /// [S-933] [S-935] Turn start with Windows on or off; the switch shows it at once ([S-23847]), then what Windows reached.
+    /// Windows' store is asked on this thread, one at a time.
+    /// </summary>
+    public void SetStartup(bool on)
     {
-        try
+        _startup ??= new SwitchDriver("start with Windows", SwitchStartupAsync, () => _startupSaid?.WillStart, () => OnUi(() => SettingsOutdated?.Invoke()));
+        _ = _startup.SetAsync(on);
+    }
+
+    /// <summary>Now where this is the UI thread, else posted to it: the switch's timer and answers come on any.</summary>
+    private void OnUi(Action action)
+    {
+        if (_dispatcher.HasThreadAccess)
         {
-            AdoptStartup(await Autostart.SetAsync(on).ConfigureAwait(true));
+            action();
         }
-        catch (Exception ex)
+        else if (!_dispatcher.TryEnqueue(() => action()))
         {
-            Log.Error(Scope, "changing the startup setting threw", ex);
+            Log.Warn(Scope, "a change of start with Windows was not shown: the dispatcher is shutting down");
         }
+    }
+
+    private Task<bool> SwitchStartupAsync(bool on)
+    {
+        var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        async void Set()
+        {
+            try
+            {
+                var status = await Autostart.SetAsync(on).ConfigureAwait(true);
+                AdoptStartup(status);
+                done.SetResult(status.WillStart == on);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(Scope, "changing the startup setting threw", ex);
+                done.TrySetResult(false);
+            }
+        }
+
+        // Not reached with the app closing: the switch gives up on its own.
+        OnUi(Set);
+        return done.Task;
     }
 
     /// <summary>
@@ -107,8 +146,8 @@ internal sealed partial class AppHost
     /// </summary>
     private void AdoptStartup(AutostartStatus status)
     {
-        var changed = StartupStatus != status;
-        StartupStatus = status;
+        var changed = _startupSaid != status;
+        _startupSaid = status;
         if (status.State != AutostartState.Unknown && State.Preferences.RunAtStartup != status.WillStart)
         {
             Mutate(s => s.Preferences.RunAtStartup = status.WillStart, relayout: false);

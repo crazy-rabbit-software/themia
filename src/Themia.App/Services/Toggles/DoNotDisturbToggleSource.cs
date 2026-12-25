@@ -62,7 +62,7 @@ internal sealed unsafe class DoNotDisturbToggleSource : ToggleSource
         Read();
     });
 
-    public override void Refresh() => OffThread("reading do not disturb", Read);
+    public override Task RefreshAsync() => OffThread("reading do not disturb", Read);
 
     public override Task<bool> SetAsync(bool on) => OffThread("switching do not disturb", () =>
     {
@@ -72,23 +72,26 @@ internal sealed unsafe class DoNotDisturbToggleSource : ToggleSource
             return false;
         }
 
+        // Taken, not yet so: Windows answers before the active profile follows ([S-23843]).
+        var taken = true;
+
         try
         {
             var off = Text(settings, SlotOffProfile) ?? QuickToggleRules.QuietOffProfile;
             if (on)
             {
-                Check(Put(settings, QuickToggleRules.QuietPriorityProfile), "put_UserSelectedProfile");
+                taken = Check(Put(settings, QuickToggleRules.QuietPriorityProfile), "put_UserSelectedProfile");
             }
             else
             {
                 if (!string.Equals(Text(settings, SlotUserSelected) ?? off, off, StringComparison.OrdinalIgnoreCase))
                 {
-                    Check(Put(settings, off), "put_UserSelectedProfile");
+                    taken = Check(Put(settings, off), "put_UserSelectedProfile");
                 }
 
                 if (Text(settings, SlotActiveMoment) is { Length: > 0 })
                 {
-                    TurnOffMoment(settings);
+                    taken &= TurnOffMoment(settings);
                 }
             }
         }
@@ -98,7 +101,7 @@ internal sealed unsafe class DoNotDisturbToggleSource : ToggleSource
         }
 
         Read();
-        return Reading.On == on;
+        return taken;
     }, false);
 
     private void Read()
@@ -166,19 +169,19 @@ internal sealed unsafe class DoNotDisturbToggleSource : ToggleSource
         }
     }
 
-    private static void TurnOffMoment(nint settings)
+    private static bool TurnOffMoment(nint settings)
     {
         nint moments = 0;
         var asked = ((delegate* unmanaged[Stdcall]<nint, nint*, int>)ComApi.Slot(settings, SlotMoments))(settings, &moments);
         if (asked < 0 || moments == 0)
         {
-            Check(asked, "get_QuietMomentsManager");
-            return;
+            _ = Check(asked, "get_QuietMomentsManager");
+            return false;
         }
 
         try
         {
-            Check(((delegate* unmanaged[Stdcall]<nint, int>)ComApi.Slot(moments, SlotTurnOffMoment))(moments), "TurnOffCurrentlyActiveQuietMoment");
+            return Check(((delegate* unmanaged[Stdcall]<nint, int>)ComApi.Slot(moments, SlotTurnOffMoment))(moments), "TurnOffCurrentlyActiveQuietMoment");
         }
         finally
         {
@@ -186,12 +189,14 @@ internal sealed unsafe class DoNotDisturbToggleSource : ToggleSource
         }
     }
 
-    private static void Check(int result, string what)
+    private static bool Check(int result, string what)
     {
         if (result < 0)
         {
             Log.Warn("toggles", $"IQuietHoursSettings {what} answered 0x{result:X8}");
         }
+
+        return result >= 0;
     }
 
     protected override void Stop()

@@ -30,7 +30,6 @@ internal sealed class NightLightToggleSource : ToggleSource
     private const string StateValue = "Data";
 
     private readonly Lock _gate = new();
-    private readonly NightLightFollow _follow = new();
     private SettingHandler? _handler;
     private RegistryWatch? _watch;
     private volatile bool _looked;
@@ -70,14 +69,8 @@ internal sealed class NightLightToggleSource : ToggleSource
             return false;
         }
 
-        var before = Stored();
+        // The handler writes the value on its own time: the watch says when.
         var done = await handler.SetAsync(on).ConfigureAwait(false);
-        if (done)
-        {
-            // The handler writes the value on its own time; until it moves, the tile shows where it went.
-            _follow.Switched(on, before);
-        }
-
         await ReadAsync().ConfigureAwait(false);
         return done;
     }
@@ -87,7 +80,7 @@ internal sealed class NightLightToggleSource : ToggleSource
     /// when the pointer comes by, not at start, because the handler only says so once its thread has
     /// run its loop for a while — and a wall-clock wait for that is not taken.
     /// </summary>
-    public override void Refresh() => OffThread("asking whether night light applies", () =>
+    public override Task RefreshAsync() => OffThread("asking whether night light applies", () =>
     {
         if (_handler is { } handler)
         {
@@ -120,7 +113,7 @@ internal sealed class NightLightToggleSource : ToggleSource
 
         // The handler is only asked where the value does not read.
         var answered = stored is null ? await handler.ValueAsync().ConfigureAwait(false) : null;
-        if (_follow.Shown(stored, answered) is not { } on)
+        if (NightLightFollow.Shown(stored, answered) is not { } on)
         {
             Publish(ToggleReading.Pending, read);
             return;

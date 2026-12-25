@@ -1,3 +1,4 @@
+using Microsoft.UI.Dispatching;
 using Themia.App.Services;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
@@ -19,6 +20,12 @@ public sealed class AudioFeed(IAudioOutputs audio, Action<AudioSnapshot> onSnaps
     private AudioWant? _want;
     private bool _picking;
 
+    /// <summary>[S-23844] The mutes asked for that no snapshot has confirmed, by row.</summary>
+    private readonly Dictionary<string, Muting> _mutes = new(StringComparer.Ordinal);
+    private readonly DispatcherQueue? _queue = DispatcherQueue.GetForCurrentThread();
+    private AudioSnapshot? _last;
+    private bool _fresh;
+
     /// <summary>Set from the surface before the first <see cref="Want"/>: a preview never writes.</summary>
     public bool Preview { get; set; }
 
@@ -34,7 +41,7 @@ public sealed class AudioFeed(IAudioOutputs audio, Action<AudioSnapshot> onSnaps
 
         if (_subscription is null)
         {
-            _subscription = audio.Subscribe(want, onSnapshot);
+            _subscription = audio.Subscribe(want, Take);
         }
         else
         {
@@ -51,12 +58,96 @@ public sealed class AudioFeed(IAudioOutputs audio, Action<AudioSnapshot> onSnaps
         }
     }
 
-    /// <summary>[S-447] Queue a mute for a row of this widget's device; nothing in a preview.</summary>
+    /// <summary>
+    /// [S-447] [S-23844] Queue a mute for a row of this widget's device; nothing in a preview. The row shows it from now on
+    /// (<see cref="Muted"/>), so a click right after turns this one round instead of asking for it again.
+    /// </summary>
     public void SetMute(string key, bool muted)
     {
-        if (!Preview && _want is { } want)
+        if (Preview || _want is not { } want)
         {
-            audio.SetMute(want.DeviceId, key, muted);
+            return;
+        }
+
+        if (!_mutes.TryGetValue(key, out var muting))
+        {
+            _mutes[key] = muting = new Muting(key, !muted, on => audio.SetMute(want.DeviceId, key, on), Again);
+        }
+
+        _ = muting.Switch.SetAsync(muted);
+    }
+
+    /// <summary>[S-23844] Whether the row <paramref name="key"/> shows muted where the snapshot says <paramref name="read"/>.</summary>
+    public bool Muted(string key, bool read)
+    {
+        if (!_mutes.TryGetValue(key, out var muting))
+        {
+            return read;
+        }
+
+        muting.Read = read;
+        if (_fresh)
+        {
+            muting.Switch.Noticed();
+        }
+
+        return muting.Switch.Wanted ?? read;
+    }
+
+    private void Take(AudioSnapshot snapshot)
+    {
+        _last = snapshot;
+        _fresh = true;
+        try
+        {
+            onSnapshot(snapshot);
+        }
+        finally
+        {
+            _fresh = false;
+        }
+
+        foreach (var (key, muting) in _mutes.Where(m => m.Value.Switch.Wanted is null).ToList())
+        {
+            muting.Switch.Dispose();
+            _mutes.Remove(key);
+        }
+    }
+
+    /// <summary>A mute was asked for or given up on: the last snapshot once more. From any thread.</summary>
+    private void Again() => _queue?.TryEnqueue(() =>
+    {
+        if (_subscription is not null && _last is { } last)
+        {
+            onSnapshot(last);
+        }
+    });
+
+    /// <summary>One row's mute on its way.</summary>
+    private sealed class Muting
+    {
+        private volatile bool _read;
+
+        public Muting(string key, bool read, Action<bool> set, Action changed)
+        {
+            _read = read;
+            Switch = new SwitchDriver(
+                $"mute of {key}",
+                on =>
+                {
+                    // Queued with the worker; the snapshots say when it is so.
+                    set(on);
+                    return Task.FromResult(true);
+                },
+                () => _read,
+                changed);
+        }
+
+        public SwitchDriver Switch { get; }
+
+        public bool Read
+        {
+            set => _read = value;
         }
     }
 
@@ -94,5 +185,11 @@ public sealed class AudioFeed(IAudioOutputs audio, Action<AudioSnapshot> onSnaps
         _subscription?.Dispose();
         _subscription = null;
         _want = null;
+        foreach (var muting in _mutes.Values)
+        {
+            muting.Switch.Dispose();
+        }
+
+        _mutes.Clear();
     }
 }

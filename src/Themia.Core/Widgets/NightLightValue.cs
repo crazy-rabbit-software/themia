@@ -137,30 +137,10 @@ public static class NightLightValue
 /// handler's item, made once in the process, keeps answering what it last knew, so a switch made
 /// elsewhere (Windows' panel, Settings, the sunset schedule) changes the value and fires the watch
 /// while the handler still says the old state. The handler answers only where the value does not read.
-/// <para>
-/// A switch of Themia's own is written by the handler on its own time: until the value moves from
-/// what it was just before the switch, the tile shows where the switch went, not the value that has
-/// not caught up yet. Any other value (the handler's write, or a change made elsewhere meanwhile)
-/// ends that, and the value stands again. Thread-safe.
-/// </para>
+/// A switch of Themia's own, which the handler writes on its own time, is <see cref="SwitchIntent"/>'s to wait for.
 /// </summary>
-public sealed class NightLightFollow
+public static class NightLightFollow
 {
-    private readonly Lock _gate = new();
-    private (bool On, NightLightValue.State Before)? _expect;
-
-    /// <summary>
-    /// Themia's own switch to <paramref name="on"/> was taken, the value having read
-    /// <paramref name="before"/> just before it. Nothing to wait for where the value did not read.
-    /// </summary>
-    public void Switched(bool on, NightLightValue.State? before)
-    {
-        lock (_gate)
-        {
-            _expect = before is { } was ? (on, was) : null;
-        }
-    }
-
     /// <summary>
     /// [S-3911] Whether night light cannot be switched here: the handler says it does not apply and there is no value to say
     /// otherwise. The handler's word alone is not enough: on Windows 11 26300 it answers "not applicable" to every program but
@@ -169,21 +149,5 @@ public sealed class NightLightFollow
     public static bool Blocked(bool usable, NightLightValue.State? stored) => !usable && stored is null;
 
     /// <summary>What the tile shows from the value (<paramref name="stored"/>) and the handler's answer.</summary>
-    public bool? Shown(NightLightValue.State? stored, bool? handler)
-    {
-        lock (_gate)
-        {
-            if (_expect is { } expect)
-            {
-                if (stored == expect.Before)
-                {
-                    return expect.On;
-                }
-
-                _expect = null;
-            }
-
-            return stored?.On ?? handler;
-        }
-    }
+    public static bool? Shown(NightLightValue.State? stored, bool? handler) => stored?.On ?? handler;
 }

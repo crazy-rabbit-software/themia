@@ -1,4 +1,3 @@
-using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -6,7 +5,6 @@ using Microsoft.UI.Xaml.Input;
 using Themia.App.Services;
 using Themia.App.Services.SystemData;
 using Themia.App.Shell;
-using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -28,7 +26,7 @@ namespace Themia.App.Widgets;
 /// a switch's track, a bar). As with the
 /// power widgets it is not a <see cref="Button"/>: in edit mode the press belongs to the card. The state
 /// comes from one shared source per toggle (<see cref="IWidgetHost.Toggles"/>, the host's) that follows Windows' own
-/// notifications; the clicks go through <see cref="ToggleGate"/> ([S-3905]). A debug render never
+/// notifications; every click is one change of it, the wanted state shown at once ([S-3905], <see cref="SwitchDriver"/>). A debug render never
 /// touches the machine ([S-1251]): it shows a made-up reading.
 /// </para>
 /// <para>
@@ -48,16 +46,11 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
     /// <summary>Windows' accent fill under the pointer and pressed (AccentFillColorSecondary, Tertiary).</summary>
     private const double HoverAccent = 0.9, PressedAccent = 0.8;
 
-    private const string Scope = "toggles";
-
     private QuickToggle _toggle = QuickToggle.Wifi;
     private readonly IWidgetHost _host;
     private readonly ToggleFace _face = new();
 
-    /// <summary>[S-21049] Fires once, when a refusal has been said long enough.</summary>
-    private readonly DispatcherQueueTimer? _calm = DispatcherQueue.GetForCurrentThread()?.CreateTimer();
     private QuickToggleStyle _style = QuickToggleStyle.Button;
-    private ToggleGate _switch = new();
 
     /// <summary>[S-21044] The host's feed the facts come from now, and what it last read.</summary>
     private ToggleFeed _feed;
@@ -71,6 +64,9 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
     private IWidgetSurface? _surface;
     private IToggleSource? _lease;
     private ToggleReading _preview = ToggleReading.Of(false);
+
+    /// <summary>A render's refused state; a real one is the source's.</summary>
+    private bool _previewRefused;
     private bool _hover;
     private bool _over;
     private bool _pressed;
@@ -80,11 +76,6 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
     {
         _host = host;
         Children.Add(_face);
-        if (_calm is not null)
-        {
-            _calm.IsRepeating = false;
-        }
-
         // The whole slot is hit-testable, edge to edge: the card is the switch.
         Background = Family.Brush(ColourRole.Clear);
     }
@@ -108,10 +99,6 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
         PointerCaptureLost += OnPointerLost;
         PointerCanceled += OnPointerLost;
         Strings.Changed += OnLanguage;
-        if (_calm is not null)
-        {
-            _calm.Tick += OnCalm;
-        }
 
         // [S-15742] What the card shows under the pointer and pressed, for the renders' --hover and --pressed (WR-13): the
         // same fill the pointer's own handlers paint, the whole card lit.
@@ -137,7 +124,6 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
     {
         _lease?.Dispose();
         _lease = null;
-        _switch = new ToggleGate();
 
         // [S-1251] A debug render reads nothing and switches nothing; [S-16724] the widget gallery's reads, never switches.
         if (_surface is not { IsPreview: true } || _surface.ReadsLive)
@@ -184,11 +170,6 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
         PointerCanceled -= OnPointerLost;
         Strings.Changed -= OnLanguage;
         PointerPreview.Forget(this);
-        if (_calm is not null)
-        {
-            _calm.Stop();
-            _calm.Tick -= OnCalm;
-        }
 
         Feed(ToggleFeed.None);
         _lease?.Dispose();
@@ -209,8 +190,8 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
 
         var locale = Strings.Current;
         var reading = Reading;
-        var look = _switch.Look(reading);
-        var refused = _switch.Refused && look is ToggleLook.On or ToggleLook.Off;
+        var look = QuickToggleRules.Look(reading);
+        var refused = (_lease?.Refused ?? _previewRefused) && look is ToggleLook.On or ToggleLook.Off;
         Feed(_over && !refused ? QuickToggleFacts.Feed(_toggle, look) : ToggleFeed.None);
 
         var card = QuickToggleFacts.Card(locale, _toggle, reading, look, refused);
@@ -295,18 +276,25 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
             return false;
         }
 
-        _ = PressAsync();
+        Press();
         return true;
     }
 
     /// <summary>Only a toggle that can be switched takes the keyboard from the app in front.</summary>
     public bool WantsKeys => !Inert && Reading.CanSwitch;
 
+    /// <summary>
+    /// [S-23842] Whether a press held is still held: the pointer may be lost, or leave and come back, with the button down
+    /// (another element or window took it for a moment); the release over the card is the click all the same.
+    /// </summary>
+    private static bool Holds(FrameworkElement card, PointerRoutedEventArgs e) => e.Pointer.IsInContact && e.GetCurrentPoint(card).Properties.IsLeftButtonPressed;
+
     private void OnPointerEntered(object sender, PointerRoutedEventArgs e)
     {
         // What Windows announces nowhere (a dock, a policy) shows the next time the pointer comes by.
         _lease?.Refresh();
         _over = true;
+        _pressed &= Holds(this, e);
         _hover = Hovers;
         Paint();
     }
@@ -329,18 +317,20 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
     {
         _over = false;
         _hover = false;
-        _pressed = false;
+        _pressed &= Holds(this, e);
         Paint();
     }
 
     private void OnPointerPressed(object sender, PointerRoutedEventArgs e)
     {
-        if (Inert || !Reading.CanSwitch || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (Inert || !Reading.TakesClicks || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             return;
         }
 
-        _pressed = CapturePointer(e.Pointer);
+        // Captured, a release outside is heard and is no click; not captured, one over the card still is ([S-23842]).
+        _ = CapturePointer(e.Pointer);
+        _pressed = true;
         e.Handled = true;
         Paint();
     }
@@ -362,7 +352,7 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
 
         if (inside && !Inert)
         {
-            _ = PressAsync();
+            Press();
         }
         else
         {
@@ -372,80 +362,28 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
 
     private void OnPointerLost(object sender, PointerRoutedEventArgs e)
     {
-        _pressed = false;
+        _pressed &= Holds(this, e);
         Paint();
     }
 
-    /// <summary>One click: <see cref="ToggleGate"/> decides, the shared source switches, this repaints.</summary>
-    private async Task PressAsync()
+    /// <summary>[S-3905] One click, one change: the shared source knows what is wanted, shows it at once and sends it.</summary>
+    private void Press()
     {
-        if (_switch.Press(Reading, DateTimeOffset.UtcNow) is not { } on)
+        if (_lease is { } lease)
         {
-            return;
+            lease.Press();
         }
-
-        Paint();
-
-        bool done;
-        try
+        else if (_preview.CanSwitch)
         {
-            if (_lease is { } lease)
-            {
-                done = await lease.SetAsync(on).ConfigureAwait(true);
-            }
-            else
-            {
-                // A debug render: the made-up reading flips, nothing else does.
-                _preview = ToggleReading.Of(on);
-                done = true;
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Error(Scope, $"{_toggle} could not be switched", ex);
-            done = false;
-        }
-
-        _switch.Settled(done, DateTimeOffset.UtcNow);
-        if (!done)
-        {
-            Calming(ToggleGate.RefusalShown);
-            Log.Warn(Scope, $"Windows did not switch {_toggle} {(on ? "on" : "off")}");
+            // A debug render: the made-up reading flips, nothing else does.
+            (_preview, _previewRefused) = (ToggleReading.Of(_preview.On != true), false);
         }
 
         Paint();
     }
 
-    /// <summary>[S-21049] Look again whether the refusal has been said long enough in <paramref name="left"/>.</summary>
-    private void Calming(TimeSpan left)
-    {
-        if (_calm is { } timer && !_detached)
-        {
-            timer.Stop();
-            timer.Interval = left;
-            timer.Start();
-        }
-    }
-
-    private void OnCalm(DispatcherQueueTimer sender, object args)
-    {
-        if (_switch.Calm(DateTimeOffset.UtcNow))
-        {
-            Paint();
-        }
-        else if (_switch.Refused)
-        {
-            // A timer may fire a hair early.
-            Calming(TimeSpan.FromMilliseconds(100));
-        }
-    }
-
-    /// <summary>The shared source moved; on this view's thread. [S-21049] A reading ends a refusal.</summary>
-    private void OnChanged()
-    {
-        _switch.Read(Reading);
-        Paint();
-    }
+    /// <summary>The shared source moved, a click was answered or its time is up; on this view's thread.</summary>
+    private void OnChanged() => Paint();
 
     /// <summary>[S-1110] The name and the state again, in the new language.</summary>
     private void OnLanguage(Locale locale)

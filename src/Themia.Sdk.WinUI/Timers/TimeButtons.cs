@@ -110,7 +110,7 @@ internal static class TimeButtons
                 press();
             }
         };
-        return toggle;
+        return Taps.Each(toggle);
     }
 
     /// <summary>What <paramref name="action"/> says now, on the element made for it, in <paramref name="spot"/>.</summary>

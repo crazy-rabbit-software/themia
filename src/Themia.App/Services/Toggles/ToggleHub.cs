@@ -100,7 +100,8 @@ internal static class ToggleHub
 
         if (last)
         {
-            entry.Source.Changed -= entry.OnChanged;
+            entry.Source.Changed -= entry.OnRead;
+            entry.Switch.Dispose();
             entry.Source.Dispose();
         }
     }
@@ -111,15 +112,34 @@ internal static class ToggleHub
         {
             Toggle = toggle;
             Source = source;
-            Source.Changed += OnChanged;
+            Switch = new SwitchDriver(
+                toggle.ToString(),
+                source.SetAsync,
+                () => source.Reading is { CanSwitch: true, On: var on } ? on : null,
+                OnChanged,
+                source.RefreshAsync);
+            Source.Changed += OnRead;
         }
 
         public QuickToggle Toggle { get; }
 
         public ToggleSource Source { get; }
 
+        /// <summary>[S-23840] The clicks of every widget showing it, and of the focus session: one wish for the one setting.</summary>
+        public SwitchDriver Switch { get; }
+
+        /// <summary>What is shown: the wish while it is on its way, unless Windows says the setting cannot be switched at all.</summary>
+        public ToggleReading Reading => QuickToggleRules.Shown(Source.Reading, Switch.Wanted);
+
         /// <summary>Guarded by the hub's lock.</summary>
         public List<ToggleLease> Leases { get; } = [];
+
+        /// <summary>The source read something else.</summary>
+        public void OnRead()
+        {
+            Switch.Noticed();
+            OnChanged();
+        }
 
         /// <summary>From any thread: hand the change to every widget, each on its own thread.</summary>
         public void OnChanged()
@@ -162,11 +182,22 @@ internal sealed class ToggleLease : IToggleSource
 
     internal ToggleHub.Entry Entry { get; }
 
-    public ToggleReading Reading => Entry.Source.Reading;
+    public ToggleReading Reading => Entry.Reading;
 
-    public Task<bool> SetAsync(bool on) => Entry.Source.SetAsync(on);
+    public bool Refused => Entry.Switch.Refused;
 
-    public void Refresh() => Entry.Source.Refresh();
+    public void Press()
+    {
+        if (Entry.Source.Reading.TakesClicks)
+        {
+            Entry.Switch.Press();
+        }
+    }
+
+    /// <summary>Switch it <paramref name="on"/> (the focus session's hold); completes once it is so, or is not to be. Never throws.</summary>
+    public Task<bool> SetAsync(bool on) => Entry.Switch.SetAsync(on);
+
+    public void Refresh() => _ = Entry.Source.RefreshAsync();
 
     internal void Post()
     {

@@ -12,7 +12,7 @@ namespace Themia.App.Shell;
 /// what a row does is bound late (<see cref="Bind"/>): a kept card's controls do what the newest model's row of the same
 /// key does, never what the model they were drawn from said.
 /// </summary>
-internal sealed class PageBinding
+internal sealed class PageBinding(Func<PageModel> build)
 {
     /// <summary>The newest model's rows by their keys (at every depth, and the buttons beside them).</summary>
     private Dictionary<string, PageRow> _live = new(StringComparer.Ordinal);
@@ -20,12 +20,35 @@ internal sealed class PageBinding
     private PageHeader? _header;
 
     /// <summary>
-    /// <paramref name="raw"/> made the newest, and its rows with every handler bound late: a control drawn from a bound row
-    /// runs the handler of the row of its key in whichever model is the newest when it runs (nothing where none is).
+    /// The page's rows built, and with every handler bound late: a control drawn from a bound row runs the handler of the
+    /// row of its key in whichever model is the newest when it runs (nothing where none is).
     /// </summary>
-    public PageModel Bind(PageModel raw)
+    public PageModel Bind()
     {
-        ArgumentNullException.ThrowIfNull(raw);
+        var raw = build();
+        Adopt(raw);
+        return raw with
+        {
+            Sections = [.. raw.Sections.Select(s => s with { Rows = [.. s.Rows.Select(Bound)] })],
+            Header = raw.Header is { } header ? header with { Tools = [.. header.Tools.Select(t => Bound(t, () => _header?.Tools))] } : null,
+        };
+    }
+
+    /// <summary>
+    /// [S-23848] A click on a switch turns the state it has now, never the one it was drawn with: the page is drawn after the
+    /// click that changed it, so a second quick click would ask for the same again and be lost.
+    /// </summary>
+    private void Flip(string key)
+    {
+        Adopt(build());
+        if (Live(key) is { } row)
+        {
+            row.Toggle?.Invoke(!row.On);
+        }
+    }
+
+    private void Adopt(PageModel raw)
+    {
         var live = new Dictionary<string, PageRow>(StringComparer.Ordinal);
         void Index(PageRow row)
         {
@@ -48,11 +71,6 @@ internal sealed class PageBinding
 
         _live = live;
         _header = raw.Header;
-        return raw with
-        {
-            Sections = [.. raw.Sections.Select(s => s with { Rows = [.. s.Rows.Select(Bound)] })],
-            Header = raw.Header is { } header ? header with { Tools = [.. header.Tools.Select(t => Bound(t, () => _header?.Tools))] } : null,
-        };
     }
 
     private PageRow? Live(string key) => _live.GetValueOrDefault(key);
@@ -62,7 +80,7 @@ internal sealed class PageBinding
         var key = row.Key;
         return row with
         {
-            Toggle = row.Toggle is null ? null : on => Live(key)?.Toggle?.Invoke(on),
+            Toggle = row.Toggle is null ? null : _ => Flip(key),
             Run = row.Run is null ? null : () => Live(key)?.Run?.Invoke(),
             Rows = row.Rows is { } rows ? [.. rows.Select(Bound)] : null,
             Number = row.Number?.Rebound(() => Live(key)?.Number),

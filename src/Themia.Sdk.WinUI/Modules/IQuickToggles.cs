@@ -18,17 +18,20 @@ public interface IQuickToggles
     IToggleSource Acquire(QuickToggle toggle, Action changed);
 }
 
-/// <summary>One widget's hold on a toggle's shared source: what it reads, a switch, a re-read.</summary>
+/// <summary>One widget's hold on a toggle's shared source: what it reads, a click, a re-read.</summary>
 public interface IToggleSource : IDisposable
 {
-    /// <summary>[S-3903] What the source last read; <see cref="ToggleReading.Pending"/> until Windows answers.</summary>
+    /// <summary>
+    /// [S-3903] What the widget shows: what the person wants while a switch is on its way ([S-23840]), else what the source last
+    /// read; <see cref="ToggleReading.Pending"/> until Windows answers.
+    /// </summary>
     ToggleReading Reading { get; }
 
-    /// <summary>
-    /// Ask Windows to switch it <paramref name="on"/>; true where it did. Completes once the reading
-    /// after the switch has been taken. Never throws.
-    /// </summary>
-    Task<bool> SetAsync(bool on);
+    /// <summary>[S-21049] Windows did not do the last switch, and that is still to be said.</summary>
+    bool Refused { get; }
+
+    /// <summary>[S-3905] One click: the opposite of what is shown, however quickly it follows the last. Does nothing where it cannot be switched.</summary>
+    void Press();
 
     /// <summary>Read again, for what Windows announces nowhere (the pointer coming by). Never blocks.</summary>
     void Refresh();

@@ -107,50 +107,15 @@ public class ToggleFollowingTests
     [Fact]
     public void S3919_the_value_wins_over_a_stale_handler()
     {
-        var follow = new NightLightFollow();
-        Assert.False(follow.Shown(NightLightValue.Read(Off), handler: true));
-        Assert.True(follow.Shown(NightLightValue.Read(On), handler: false));
+        Assert.False(NightLightFollow.Shown(NightLightValue.Read(Off), handler: true));
+        Assert.True(NightLightFollow.Shown(NightLightValue.Read(On), handler: false));
     }
 
     [Fact]
     public void S3919_the_handler_answers_only_where_the_value_does_not_read()
     {
-        var follow = new NightLightFollow();
-        Assert.True(follow.Shown(null, handler: true));
-        Assert.Null(follow.Shown(null, handler: null));
-    }
-
-    /// <summary>Themia's own switch: the handler writes the value on its own time, so the old value does not flick the tile back.</summary>
-    [Fact]
-    public void S3919_an_own_switch_shows_where_it_went_until_the_value_moves()
-    {
-        var follow = new NightLightFollow();
-        var before = NightLightValue.Read(Off);
-        follow.Switched(true, before);
-
-        Assert.True(follow.Shown(before, handler: false));
-        Assert.True(follow.Shown(NightLightValue.Read(On), handler: false));
-
-        // Once the value has moved, it stands again: switched off elsewhere, it shows off.
-        Assert.False(follow.Shown(NightLightValue.Read(Off), handler: true));
-    }
-
-    /// <summary>A change made elsewhere right after Themia's own switch is a new value, and it stands.</summary>
-    [Fact]
-    public void S3919_a_change_elsewhere_after_an_own_switch_stands()
-    {
-        var follow = new NightLightFollow();
-        follow.Switched(false, NightLightValue.Read(CapturedOn));
-
-        Assert.True(follow.Shown(NightLightValue.Read(On), handler: false));
-    }
-
-    [Fact]
-    public void S3919_an_own_switch_over_an_unread_value_waits_for_nothing()
-    {
-        var follow = new NightLightFollow();
-        follow.Switched(true, null);
-        Assert.False(follow.Shown(NightLightValue.Read(Off), handler: true));
+        Assert.True(NightLightFollow.Shown(null, handler: true));
+        Assert.Null(NightLightFollow.Shown(null, handler: null));
     }
 
     // ---- readings in order ---------------------------------------------------------------------

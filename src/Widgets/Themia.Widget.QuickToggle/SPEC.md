@@ -6,7 +6,7 @@ to select what they toggle, this means that they should actually be merged into 
 the gallery and everywhere else they should still appear as if they were multiple widgets though. but in the backend it is
 the same one."*; earlier, *"Toggles should stay apart"*: each stays its own card). What every target shares is the host's
 and the SDK's (root `SPEC.md`, Quick-setting toggles: [S-3900]..[S-3921]; the view `QuickToggleView`, its face
-`ToggleFace` and its pure plan `ToggleLayout` ([S-22800]..[S-22807]), the rules `QuickToggleFacts` and `QuickToggleRules` with each target's row (`QuickToggleTarget`), `ToggleGate`, the style
+`ToggleFace` and its pure plan `ToggleLayout` ([S-22800]..[S-22807]), the rules `QuickToggleFacts` and `QuickToggleRules` with each target's row (`QuickToggleTarget`), a click's rule `SwitchIntent` (root [S-23840]), the style
 `QuickToggleStyle` and the config `QuickToggleConfig` in the SDK, its source behind `IWidgetHost.Toggles` in the host); the
 presets it is offered as are the registry's ([S-16680]..[S-16687]).
 
@@ -63,7 +63,7 @@ Toggles line; the JSON context), `Localization/Locales/` (its own `QuickToggleSt
 - **[S-21047]** A name too long for its box is a short one of the language's own ("Quiet", "Airplane"); which size, and whether there is a label at all, the box says for every toggle alike ([S-21068]). A language's short names are no longer
   than "Bluetooth", which every language has; English and German have them, one without falls back to its long names. Test `QuickToggleFactsTests.S21047_`.
 - **[S-21048]** *(Replaced 2026-12-25 by [S-22801]: the owner took the whole card in the accent back as one of four, WR-192.)* A name that is no style is the first one, and that is logged ([S-6004]).
-- **[S-21049]** A refused click is said until the next press, the next reading, or for 10 seconds, whichever comes first (`ToggleGate`).
+- **[S-21049]** A refused click is said until the next press, the next reading, or for 10 seconds, whichever comes first (`SwitchIntent`).
 - **[S-21053]** *(Replaced 2026-12-25 by [S-22806].)*
 - **[S-21054]** Every target lands at 110×100 in every style, so a change of style never resizes a card.
 - **[S-21055]** *(Replaced 2026-12-25 by [S-22803].)*

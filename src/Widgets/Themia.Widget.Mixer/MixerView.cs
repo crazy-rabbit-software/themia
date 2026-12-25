@@ -256,6 +256,10 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             var main = MixerRules.BuildRows(grouped, options);
             var quiet = MixerRules.QuietRows(grouped, options);
 
+            // [S-23844] What was asked for, till Windows says so.
+            main = [.. main.Select(r => r with { Muted = _feed.Muted(r.Key, r.Muted) })];
+            quiet = [.. quiet.Select(r => r with { Muted = _feed.Muted(r.Key, r.Muted) })];
+
             // [S-446] Keep each dragged level until a snapshot confirms it or its row is gone.
             _overrides = MixerRules.ReconcileOverrides(_overrides, [.. main, .. quiet]);
             main = MixerRules.ApplyOverrides(main, _overrides);
@@ -413,6 +417,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         if (_unavailable is null && _shown.TryGetValue(key, out var shown))
         {
             _feed.SetMute(key, !shown.Row.Muted);
+            Show();
         }
     }
 

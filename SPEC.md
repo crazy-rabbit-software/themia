@@ -13543,8 +13543,8 @@ account).
 ## Quick-setting toggles (QUICK-TOGGLES)
 
 The toggle widgets of Karpo's Quick settings (`karpo-app`, docs\widgets.md §117: the ones a click
-flips where they stand), each its own card. SDK: `QuickToggleRules` (each target's row, `QuickToggleTarget`), `ToggleGate`
-(`Themia.Sdk`), `QuickToggleView` (drawn by `ToggleFace` from `ToggleLayout`) and `IQuickToggles` (`Themia.Sdk.WinUI`); Core:
+flips where they stand), each its own card. SDK: `QuickToggleRules` (each target's row, `QuickToggleTarget`), `SwitchIntent`
+with `SwitchDriver` (`Themia.Sdk`), `QuickToggleView` (drawn by `ToggleFace` from `ToggleLayout`) and `IQuickToggles` (`Themia.Sdk.WinUI`); Core:
 `ToggleFollowing` (`ReadingOrder`, `KeyFollow`), `NightLightValue`; App: `Services/Toggles/*` (one
 source per toggle, `ToggleHub`); tests `QuickToggleTests`.
 
@@ -13576,10 +13576,8 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   press, and the reason in the tooltip ("Bluetooth: This PC does not have it"). The tooltip is
   otherwise "Wi-Fi: On" and what else is known ([S-22807]); after a refused click, "…: Windows did not switch it" while the card says it ([S-21049]).
   In edit mode the press is the card's ([S-1911]).
-- **[S-3905]** Clicks go through `ToggleGate`: a click asks for the opposite of what is read and the
-  tile shows it at once; while that switch is on its way every click does nothing; a click within
-  400 ms of the last is the same click (a double-click never flips back). When Windows answers, the
-  source's reading stands. Space or Enter switch it while the widget holds the keyboard lease
+- **[S-3905]** One click is one change ([S-23840]): a click asks for the opposite of what the tile shows, which shows it at once;
+  a double-click is two. Every tile of one setting shows the one wish. Space or Enter switch it while the widget holds the keyboard lease
   ([S-800]); a toggle that cannot be switched does not take the keyboard (`WantsKeys`).
 - **[S-3906]** *(Replaced 2026-12-23 by [S-21050]..[S-21055], 2026-12-25 by [S-22800]..[S-22807]: the glyph, the name and the lamp; never "On" or "Off" in words, [S-17151].)*
 - **[S-11307]** *(Retired 2026-11-15 by [S-11882]: a quick toggle's and a power button's Size (Small, Medium,
@@ -13703,8 +13701,26 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   Display handler's answer is used only where the value does not read: its item, made once per run,
   kept saying the old state after a switch in Windows' panel, Settings or the schedule (the reported
   bug). After Themia's own switch the tile shows where it went until the value moves from what it was
-  just before; any other value then stands (`NightLightFollow`). The value's holder key is watched
+  just before ([S-23840]); a value that reads always stands over the handler's (`NightLightFollow`). The value's holder key is watched
   with everything under it.
+- **[S-23840]** **One click, one change, always** (owner, 2026-12-25: "the toggle button sometimes still bugs so that i have to click it
+  twice or similar. this should not be"). An on/off control whose state is somebody else's (Windows, a player, an audio session) is one
+  `SwitchIntent`, run by one `SwitchDriver` a thing, shared by every control that shows it: the control shows the wanted state at once
+  and sends it; a click meanwhile turns the newest wish round, one switch is sent at a time and the last wish wins; a reading that still says the old
+  state is ignored till the wish is confirmed, or for 5 s after Windows took it (20 s for one never answered), then read afresh; then the
+  reading stands, and one that did not happen is a refusal ([S-21049]). No click is dropped for coming soon after another. In use: the quick
+  settings, mute ([S-23844]), play and pause ([S-23845]), start with Windows ([S-23847]). Tests `SwitchIntentTests`.
+- **[S-23841]** A click before the first reading (a view just switched to) waits for it, up to 5 s, and is done then; two are none.
+- **[S-23842]** A press on a tile stands through a lost capture or a pointer that left and came back while held; a check drawn anew under a held press keeps it.
+- **[S-23843]** A source answers only whether Windows took the switch. Whether it is so is the reading's to say, so do not disturb and
+  rotation lock, whose value follows a moment later, are no longer called refused.
+- **[S-23844]** Mute (Volume, Mixer) is one switch a device or app (`AudioFeed`): the second of two quick clicks takes the first back.
+- **[S-23845]** Play and pause ask the player for the state wanted, never "the other one" (`NowPlayingFeed.PlayPause`); a player that takes neither is still asked to toggle.
+- **[S-23846]** The second of two quick taps counts (`Taps.Each`): WinUI raises DoubleTapped for it in place of Tapped, and its own toggle
+  switch hears only the latter. Alarm switches, task and habit checks, title-bar tools and a list's switches go through it. Tests `TapGuardTests`.
+- **[S-23847]** Start with Windows shows the click at once, then what Windows reached (`AutostartRules.Shown`).
+- **[S-23848]** A switch on a settings page turns the state it has at the click, not the one the row was drawn with (`PageBinding`): the
+  page is drawn after the click that changed it.
 - **[S-3920]** Readings are taken in order (`ReadingOrder`): every read takes a ticket before asking
   Windows, and a reading older than the one last shown is dropped, so two quick changes made
   elsewhere (or a notification and the switch's own read) can never end on the earlier state.

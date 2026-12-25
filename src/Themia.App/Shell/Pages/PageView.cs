@@ -97,7 +97,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
     private readonly Dictionary<string, (CardMarks Marks, string Signature, FrameworkElement Card)> _kept = new(StringComparer.Ordinal);
 
     /// <summary>[S-2361] The rows' handlers bound late, by key, to the newest model's: a kept card does what the newest rows do.</summary>
-    private readonly PageBinding _binding = new();
+    private readonly PageBinding _binding;
 
     /// <summary>[S-2361] The signature of each row of the model drawn, read once a model.</summary>
     private readonly Dictionary<PageRow, string> _signatures = new(ReferenceEqualityComparer.Instance);
@@ -120,6 +120,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
         Gallery.LiveCensus.ShellBuilt(this);
 #endif
         _build = build ?? throw new ArgumentNullException(nameof(build));
+        _binding = new PageBinding(_build);
         _lookups = new LookupField(this);
         IsTabStop = false;
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
@@ -263,7 +264,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
             try
             {
                 // [S-2361] Its handlers bound late: a card kept from the drawing before does what the new rows do.
-                _model = _binding.Bind(_build());
+                _model = _binding.Bind();
                 _signatures.Clear();
 
                 // [S-3534] New rows end a card's light, as they did when every card was drawn anew.

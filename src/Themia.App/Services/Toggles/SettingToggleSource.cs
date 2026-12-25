@@ -74,7 +74,7 @@ internal sealed class SettingToggleSource(SettingPlace place) : ToggleSource
     }
 
     /// <summary>Whether Windows still offers it (the handler may say it no longer applies), then the value.</summary>
-    public override void Refresh() => OffThread("asking whether it applies", () =>
+    public override Task RefreshAsync() => OffThread("asking whether it applies", () =>
     {
         if (_handler is { } handler)
         {

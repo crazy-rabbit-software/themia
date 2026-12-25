@@ -110,7 +110,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
 
         _previous = Bare(ControlsBlock.IconButton(Glyphs.Previous, MusicStr.WidgetsB_Music_Previous.Text(), () => _feed.Press(MediaTransport.Previous)));
         _next = Bare(ControlsBlock.IconButton(Glyphs.Next, MusicStr.WidgetsB_Music_Next.Text(), () => _feed.Press(MediaTransport.Next)));
-        _play = ControlsBlock.IconButton(Glyphs.Play, MusicStr.WidgetsB_Music_Play.Text(), () => _feed.Press(MediaTransport.PlayPause), main: true);
+        _play = ControlsBlock.IconButton(Glyphs.Play, MusicStr.WidgetsB_Music_Play.Text(), () => _feed.PlayPause(), main: true);
         _body = new Body(this);
         _frame.Head.Searchable = false;
         _frame.Titled(Song);
@@ -442,7 +442,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         switch (key)
         {
             case WidgetKey.Space or WidgetKey.Enter when now.CanPlayPause:
-                _feed.Press(MediaTransport.PlayPause);
+                _feed.PlayPause();
                 return true;
             case WidgetKey.Left when now.CanPrevious:
                 _feed.Press(MediaTransport.Previous);

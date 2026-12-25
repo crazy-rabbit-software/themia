@@ -135,9 +135,11 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
             return null;
         }
 
+        // [S-23844] What was asked for, till Windows says so.
+        var muted = _feed.Muted(MixerRules.MasterKey, output.Muted);
         return _overrides.TryGetValue(MixerRules.MasterKey, out var held)
-            ? (held, output.Muted && held <= 0)
-            : (output.Level, output.Muted);
+            ? (held, muted && held <= 0)
+            : (output.Level, muted);
     }
 
     /// <summary>What it asks Core Audio for: the device alone.</summary>
@@ -224,6 +226,7 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
         }
 
         _feed.SetMute(MixerRules.MasterKey, !current.Muted);
+        Lay();
         return true;
     }
 

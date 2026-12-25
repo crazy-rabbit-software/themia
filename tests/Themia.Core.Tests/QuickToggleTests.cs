@@ -8,8 +8,8 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// The quick-setting toggle widgets: the decoders of what Windows answers, the click
-/// gate, the look and the tile's state. [S-3903..S-3915] Nothing here touches the machine. Which kinds
+/// The quick-setting toggle widgets: the decoders of what Windows answers,
+/// the look and the tile's state. [S-3903..S-3915] Nothing here touches the machine. Which kinds
 /// are toggles, their configs and their names are the module test host's QuickToggleHostTests (the
 /// toggles are module projects).
 /// </summary>
@@ -38,11 +38,17 @@ public class QuickToggleTests
         Assert.Equal(ToggleLook.Unavailable, QuickToggleRules.Look(ToggleReading.Blocked(ToggleBlock.NoSwitch)));
         Assert.Equal(ToggleLook.Unavailable, QuickToggleRules.Look(new ToggleReading(true, ToggleBlock.NotNow)));
 
-        Assert.Equal(ToggleLook.On, QuickToggleRules.Look(ToggleReading.Of(false), pending: true));
-        Assert.Equal(ToggleLook.Off, QuickToggleRules.Look(ToggleReading.Of(true), pending: false));
+        var detailed = ToggleReading.Of(true, new ToggleDetail { Level = 0.6 });
+        Assert.Equal(ToggleReading.Of(true), QuickToggleRules.Shown(ToggleReading.Of(false), wanted: true));
+        Assert.Equal(ToggleReading.Of(false), QuickToggleRules.Shown(detailed, wanted: false));
+        Assert.Equal(detailed, QuickToggleRules.Shown(detailed, wanted: true));
+        Assert.Equal(detailed, QuickToggleRules.Shown(detailed, wanted: null));
+
+        // [S-23840] A radio that reads nothing for a moment while it switches still shows where it goes.
+        Assert.Equal(ToggleReading.Of(true), QuickToggleRules.Shown(ToggleReading.Pending, wanted: true));
 
         // A switch on its way never hides that the thing went away meanwhile.
-        Assert.Equal(ToggleLook.Unavailable, QuickToggleRules.Look(ToggleReading.Blocked(ToggleBlock.NoHardware), pending: true));
+        Assert.Equal(ToggleLook.Unavailable, QuickToggleRules.Look(QuickToggleRules.Shown(ToggleReading.Blocked(ToggleBlock.NoHardware), wanted: true)));
     }
 
     [Fact]
@@ -69,80 +75,6 @@ public class QuickToggleTests
                 Assert.Equal(block == ToggleBlock.None, reason is null);
             }
         }
-    }
-
-    // ---- the click gate ------------------------------------------------------------------------
-
-    [Fact]
-    public void S3905_a_click_asks_for_the_opposite_and_shows_it_until_windows_answers()
-    {
-        var gate = new ToggleGate();
-        var off = ToggleReading.Of(false);
-
-        Assert.True(gate.Press(off, T0));
-        Assert.Equal(ToggleLook.On, gate.Look(off));
-
-        gate.Settled(succeeded: true, T0);
-        Assert.Null(gate.Pending);
-        Assert.False(gate.Refused);
-        Assert.Equal(ToggleLook.On, gate.Look(ToggleReading.Of(true)));
-    }
-
-    [Fact]
-    public void S3905_clicks_while_a_switch_is_on_its_way_do_nothing()
-    {
-        var gate = new ToggleGate();
-        var on = ToggleReading.Of(true);
-
-        Assert.False(gate.Press(on, T0));
-        Assert.Null(gate.Press(on, T0 + TimeSpan.FromSeconds(1)));
-        Assert.Null(gate.Press(on, T0 + TimeSpan.FromSeconds(5)));
-        Assert.False(gate.Pending);
-    }
-
-    [Fact]
-    public void S3905_a_double_click_is_one_switch()
-    {
-        var gate = new ToggleGate();
-
-        Assert.True(gate.Press(ToggleReading.Of(false), T0));
-        gate.Settled(succeeded: true, T0);
-
-        // The answer came fast; the second half of the double-click must not flip it back.
-        Assert.Null(gate.Press(ToggleReading.Of(true), T0 + TimeSpan.FromMilliseconds(250)));
-        Assert.False(gate.Press(ToggleReading.Of(true), T0 + ToggleGate.DoubleClick));
-    }
-
-    [Fact]
-    public void S3905_a_refused_switch_says_so_until_the_next_click()
-    {
-        var gate = new ToggleGate();
-
-        Assert.True(gate.Press(ToggleReading.Of(false), T0));
-        gate.Settled(succeeded: false, T0);
-        Assert.True(gate.Refused);
-        Assert.Equal(ToggleLook.Off, gate.Look(ToggleReading.Of(false)));
-
-        Assert.True(gate.Press(ToggleReading.Of(false), T0 + TimeSpan.FromSeconds(2)));
-        Assert.False(gate.Refused);
-    }
-
-    [Fact]
-    public void S3905_an_unknown_or_blocked_toggle_takes_no_click()
-    {
-        var gate = new ToggleGate();
-        Assert.Null(gate.Press(ToggleReading.Pending, T0));
-        Assert.Null(gate.Press(ToggleReading.Blocked(ToggleBlock.TurnedOff), T0 + TimeSpan.FromSeconds(1)));
-        Assert.Null(gate.Pending);
-    }
-
-    [Fact]
-    public void S3905_a_clock_set_back_does_not_swallow_clicks_forever()
-    {
-        var gate = new ToggleGate();
-        Assert.True(gate.Press(ToggleReading.Of(false), T0));
-        gate.Settled(succeeded: true, T0);
-        Assert.False(gate.Press(ToggleReading.Of(true), T0 - TimeSpan.FromMinutes(5)));
     }
 
     // ---- the tile ------------------------------------------------------------------------------

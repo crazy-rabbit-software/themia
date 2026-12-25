@@ -13,7 +13,7 @@ it says and how far its bar is, pure), `VolumeView.cs` (the SDK's `LevelBar` und
 (its own `VolumeStr`, 30 languages). Tests: its device choice beside the mixer's is the module host's
 `AudioHostTests`, its menu `Tests/VolumeMenuTests.cs`, its card `Tests/VolumeCardTests.cs`.
 
-- **[S-2730]** Its controls: a mute button (glyph by level, crossed out while muted) and the 0..100 bar. No level meter. Options
+- **[S-2730]** Its controls: a mute button (glyph by level, crossed out while muted; one click one change, root [S-23844]) and the 0..100 bar. No level meter. Options
   ([S-2734]): output device and "Allow changes".
 - **[S-21013]** **In the system widgets' style** (WR-195, root [S-22840], Brightness's pair): the title bar says "Volume" and "62%" at its end,
   the body is the mute and the one thick bar, which is dragged. A new one is 300 x 60; a larger one is the same one larger, with nothing more
