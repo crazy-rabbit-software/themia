@@ -1,7 +1,7 @@
-using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
+using Themia.App.Services;
 using Themia.App.Widgets;
 using Themia.Core.Geometry;
 using Themia.Core.Shell;
@@ -23,7 +23,7 @@ namespace Themia.App.Shell;
 internal sealed partial class DesktopWindow
 {
     private readonly NoticeStack _notices = new();
-    private readonly Dictionary<long, (NoticeCard Card, DispatcherQueueTimer? Timer)> _noticeCards = [];
+    private readonly Dictionary<long, (NoticeCard Card, HeldTimer? Timer)> _noticeCards = [];
     private StackPanel? _noticeLayer;
     private bool _noticeResizeHooked;
 
@@ -46,25 +46,21 @@ internal sealed partial class DesktopWindow
         var card = new NoticeCard(notice, c => DismissNotice(c.Notice.Id));
         layer.Children.Add(card);
 
-        DispatcherQueueTimer? timer = null;
+        HeldTimer? timer = null;
         if (NoticeStack.Lifetime(notice) is { } lifetime)
         {
-            timer = _window.DispatcherQueue.CreateTimer();
-            timer.Interval = lifetime;
-            timer.IsRepeating = false;
-            timer.Tick += (_, _) =>
+            timer = new HeldTimer(_window.DispatcherQueue, () =>
             {
-                timer.Stop();
                 if (!_closed)
                 {
                     DismissNotice(notice.Id);
                 }
-            };
-            timer.Start();
+            });
+            timer.Start(lifetime);
 
             // [S-883] Never vanish under a hand on its way to the button; the full time again after.
             card.PointerEntered += (_, _) => timer.Stop();
-            card.PointerExited += (_, _) => timer.Start();
+            card.PointerExited += (_, _) => timer.Start(lifetime);
         }
 
         _noticeCards[notice.Id] = (card, timer);

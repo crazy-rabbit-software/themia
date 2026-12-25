@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Themia.App.Services;
 using Themia.App.Widgets;
 using Themia.Core.Geometry;
 using Themia.Core.Shell;
@@ -50,6 +51,9 @@ internal sealed partial class PageFlyout : Grid
 
     public PageFlyout(PageView page)
     {
+#if DEBUG
+        Gallery.LiveCensus.ShellBuilt(this);
+#endif
         Page = page ?? throw new ArgumentNullException(nameof(page));
         Width = F.Width;
 
@@ -159,7 +163,7 @@ internal sealed partial class PageFlyout : Grid
     /// <summary>[S-2347] The opened item waiting for the page and the flyout to settle at their new sizes.</summary>
     private FrameworkElement? _pending;
 
-    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _glide;
+    private HeldTimer? _glide;
 
     private (double From, double To, System.Diagnostics.Stopwatch Since)? _gliding;
 
@@ -237,8 +241,8 @@ internal sealed partial class PageFlyout : Grid
             }
 
             _gliding = (from, to, System.Diagnostics.Stopwatch.StartNew());
-            _glide ??= NewGlide();
-            _glide.Start();
+            _glide ??= new HeldTimer(DispatcherQueue, GlideOn, repeats: true);
+            _glide.Start(TimeSpan.FromMilliseconds(PageReveal.FrameMs));
         }
         catch (Exception ex)
         {
@@ -251,27 +255,21 @@ internal sealed partial class PageFlyout : Grid
     /// <summary>[S-2347] [S-23621] Whether the page moves: glides, its rainbow, its confetti (Windows' animation effects on); a render's stands still.</summary>
     public bool Glides { get; init; } = Motion.SystemMotion.AnimationsEnabled;
 
-    private Microsoft.UI.Dispatching.DispatcherQueueTimer NewGlide()
+    /// <summary>[S-2347] The next step of the glide.</summary>
+    private void GlideOn()
     {
-        var timer = DispatcherQueue.CreateTimer();
-        timer.Interval = TimeSpan.FromMilliseconds(PageReveal.FrameMs);
-        timer.IsRepeating = true;
-        timer.Tick += (_, _) =>
+        if (_gliding is not { } glide)
         {
-            if (_gliding is not { } glide)
-            {
-                StopGlide();
-                return;
-            }
+            StopGlide();
+            return;
+        }
 
-            var elapsed = glide.Since.Elapsed.TotalMilliseconds;
-            _ = _scroll.ChangeView(null, PageReveal.Glide(glide.From, glide.To, elapsed), null, disableAnimation: true);
-            if (PageReveal.Done(elapsed))
-            {
-                StopGlide();
-            }
-        };
-        return timer;
+        var elapsed = glide.Since.Elapsed.TotalMilliseconds;
+        _ = _scroll.ChangeView(null, PageReveal.Glide(glide.From, glide.To, elapsed), null, disableAnimation: true);
+        if (PageReveal.Done(elapsed))
+        {
+            StopGlide();
+        }
     }
 
     private void StopGlide()

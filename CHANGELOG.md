@@ -184,6 +184,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 - On a transparent background, gauges and progress bars start right under their title.
 - Night light no longer says "Blocked by Windows" on newer versions of Windows 11.
+- Switching views no longer uses a little more memory each time when a view has a folder, recent files or a small music widget.
 - With Add widget open, a click on the selected widget's name in the bar opens its settings at once.
 - Pause during full-screen apps works for each screen on its own: a video or game pauses the widgets of the screen it covers, those on your other screens go on, and clicking on another screen no longer brings back the ones behind the video.
 - A full-screen app is noticed when it starts, ends, is minimised or leaves full screen, without another click. A maximized window does not count as one.

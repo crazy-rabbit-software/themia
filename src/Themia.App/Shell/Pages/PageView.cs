@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Themia.App.Services;
 using Themia.App.Widgets;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
@@ -66,7 +67,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
 
     private PageModel? _model;
 
-    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _lit;
+    private HeldTimer? _lit;
 
     /// <summary>
     /// [S-2346] The panel the page stands in: a drawing of new rows fills a new one and puts it in this one's place; [S-2361] a
@@ -115,6 +116,9 @@ internal sealed partial class PageView : ContentControl, IInputPage
 
     public PageView(Func<PageModel> build)
     {
+#if DEBUG
+        Gallery.LiveCensus.ShellBuilt(this);
+#endif
         _build = build ?? throw new ArgumentNullException(nameof(build));
         _lookups = new LookupField(this);
         IsTabStop = false;
@@ -673,15 +677,8 @@ internal sealed partial class PageView : ContentControl, IInputPage
         var rest = card.Background;
         card.Background = ShellBrush.Of(ShellRole.ControlHover);
         _litCard = (card, rest);
-        _lit = DispatcherQueue.CreateTimer();
-        _lit.Interval = TimeSpan.FromMilliseconds(P.LitMs);
-        _lit.IsRepeating = false;
-        _lit.Tick += (_, _) =>
-        {
-            card.Background = rest;
-            _litCard = null;
-        };
-        _lit.Start();
+        _lit ??= new HeldTimer(DispatcherQueue, Unlight);
+        _lit.Start(TimeSpan.FromMilliseconds(P.LitMs));
     }
 
     /// <summary>[S-3534] The card lit now and the fill it goes back to.</summary>
