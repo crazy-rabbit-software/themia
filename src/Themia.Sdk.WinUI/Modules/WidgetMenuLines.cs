@@ -151,15 +151,16 @@ public sealed class WidgetMenuLines
         => Text(glyph, text, current, set, placeholder) with { Lines = true };
 
     /// <summary>
-    /// A switch: on while on; a click turns it the other way and saves. Under a submenu it is
+    /// A switch: on while on; a click turns it the other way and saves. It stores what it is asked for, never the other of
+    /// what it was built with: over several widgets that differ it shows off, and one click sets every one on ([S-11751]). Under a submenu it is
     /// best without a <paramref name="glyph"/>: Explorer's switches are a tick and words.
     /// </summary>
     public SettingsToggle Toggle(string? glyph, string text, bool on, Action<bool> set)
     {
         ArgumentNullException.ThrowIfNull(set);
-        return new SettingsToggle(text, text, glyph, on, _ =>
+        return new SettingsToggle(text, text, glyph, on, asked =>
         {
-            set(!on);
+            set(asked);
             _save();
         });
     }

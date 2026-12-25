@@ -15,7 +15,7 @@ public static class DevicePlaceRows
 {
     /// <summary>
     /// The switch; while it is on and no position is held, a note saying what Windows says (finding
-    /// it, turned off, not available), and while location is turned off, the line that opens
+    /// it, under a ring; turned off, not available), and while location is turned off, the line that opens
     /// Windows' location settings, where it is turned on.
     /// </summary>
     public static IReadOnlyList<SettingsLine> Lines(WidgetMenuLines menu, IPlaced config)
@@ -29,7 +29,7 @@ public static class DevicePlaceRows
             return lines;
         }
 
-        lines.Add(WidgetMenuLines.Note(Sentence(waits)));
+        lines.Add(WidgetMenuLines.Note(Sentence(waits)) with { Busy = waits == DeviceLocationState.Locating });
         if (waits == DeviceLocationState.Denied)
         {
             var opens = Str.Shell_Place_DeviceSettings.Text();

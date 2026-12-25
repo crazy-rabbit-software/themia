@@ -361,6 +361,9 @@ internal static partial class EditBarRender
     /// <summary>[S-16720] <c>--case</c>: the one selection case drawn; null: every one.</summary>
     private static string? _case;
 
+    /// <summary>[S-2855] The cases of a widget at the device's location; the state follows (<see cref="PlaceRender.Device"/>).</summary>
+    private const string DeviceCase = "weather-device-";
+
     /// <summary>[S-16720] What a case's typed words end with to have the first result picked after the search answers.</summary>
     private const string PickFirst = ">pick";
 
@@ -471,6 +474,7 @@ internal static partial class EditBarRender
         PropsCard[] contactsGrid = [new(new WidgetId("contacts"), 140, 160, 240, 230, true, Style: "grid")];
         PropsCard[] contactsHorizontal = [new(new WidgetId("contacts"), 140, 160, 400, 130, true, Style: "rowList")];
         PropsCard[] contactsTable = [new(new WidgetId("contacts"), 140, 160, 320, 210, true, Style: "table")];
+        PropsCard[] weatherDevice = [.. weather.Select(card => card with { Config = """{"useDeviceLocation":true}""" })];
         PropsCard[] forecast = [new(new WidgetId("weatherForecast"), 140, 160, 300, 200, true)];
 
 
@@ -534,6 +538,12 @@ internal static partial class EditBarRender
             (weather, "weather-location-picked", "w/" + Str.Shell_Place_Location.Text(), "zur" + PickFirst, null),
             (weather, "weather-location-wait", "w/" + Str.Shell_Place_Location.Text(), PlaceRender.Unanswered, null),
             (weather, "weather-location-none", "w/" + Str.Shell_Place_Location.Text(), "qqqq", null),
+
+            // [S-2855] Use my location on, by where Windows' location stands (DeviceCase): found, being looked for, off, not to be had.
+            (weatherDevice, DeviceCase + "located", null, null, null),
+            (weatherDevice, DeviceCase + "locating", null, null, null),
+            (weatherDevice, DeviceCase + "denied", null, null, null),
+            (weatherDevice, DeviceCase + "unavailable", null, null, null),
             (stock, "stock-symbol", "w/" + Str.Stocks_Tab_Symbols.Text(), "micro", null),
             (stock, "stock-symbol-open", "w/" + Str.Stocks_Tab_Symbols.Text(), null, null),
             (stock, "stock-symbol-wait", "w/" + Str.Stocks_Tab_Symbols.Text(), SymbolRender.Unanswered, null),
@@ -610,6 +620,7 @@ internal static partial class EditBarRender
 
         foreach (var (layout, name, click, type, lines) in cases.Where(c => _case is null || c.Name == _case))
         {
+            AppServices.DebugDeviceLocation = name.StartsWith(DeviceCase, StringComparison.Ordinal) ? PlaceRender.Device(name[DeviceCase.Length..]) : null;
             await SelectionShot(screen, ticker, layout, System.IO.Path.Combine(outDir, $"select-{theme}-{name}.png"), click, type, lines, scrollToEnd: name.EndsWith("-end", StringComparison.Ordinal)).ConfigureAwait(true);
         }
 

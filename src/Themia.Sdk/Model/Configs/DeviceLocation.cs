@@ -103,10 +103,13 @@ public static class DeviceLocationRules
 
     /// <summary>
     /// [S-2851] Whether any widget wants the location changed: wanted from <see cref="DeviceLocationState.Off"/>
-    /// starts locating; not wanted is off, whatever was held (the position is forgotten).
+    /// starts locating; not wanted is off, whatever was held (the position is forgotten). [S-2856] A switch just turned on
+    /// (<paramref name="joined"/>) looks again where Windows gave no position to the widgets before it.
     /// </summary>
-    public static DeviceLocation Wanted(DeviceLocation now, bool wanted)
-        => !wanted ? DeviceLocation.Off : now.State == DeviceLocationState.Off ? DeviceLocation.Locating : now;
+    public static DeviceLocation Wanted(DeviceLocation now, bool wanted, bool joined = false)
+        => !wanted ? DeviceLocation.Off
+            : now.State == DeviceLocationState.Off || (joined && now.State is DeviceLocationState.Denied or DeviceLocationState.Unavailable) ? DeviceLocation.Locating
+            : now;
 
     /// <summary>[S-2851] Windows answered the access request: denied is denied; allowed keeps what is held (positions come).</summary>
     public static DeviceLocation Access(DeviceLocation now, DeviceAccess access)

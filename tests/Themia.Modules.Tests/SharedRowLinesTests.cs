@@ -129,6 +129,25 @@ public sealed class SharedRowLinesTests
         Assert.True(((IPlaced)sun).HasLocation);
     }
 
+    /// <summary>The switch shows off while they differ, so one click turns it on for all: with the first widget on it, the click turned every one off and the switch stood as before.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S11751_a_mixed_switch_turns_on_for_every_holder_whichever_comes_first(bool first)
+    {
+        var (weather, sun) = (Placed(Weather, "Zurich", 47.4), Placed(Sun, "Zurich", 47.4));
+        ((IPlaced)weather).UseDeviceLocation = first;
+        ((IPlaced)sun).UseDeviceLocation = !first;
+        var spread = new List<WidgetConfig>();
+
+        var use = SharedRowLines.Of(SharedSettings.Place, true, [(Weather, weather), (Sun, sun)], Build, spread.Add).OfType<Themia.Core.Settings.SettingsToggle>().Single();
+        Assert.False(use.On);
+        use.Set(!use.On);
+
+        Assert.NotEmpty(spread);
+        Assert.All(spread, c => Assert.True(((IPlaced)c).UseDeviceLocation));
+    }
+
     [Fact]
     public void S11751_while_the_holders_disagree_the_line_that_differs_says_mixed()
     {
