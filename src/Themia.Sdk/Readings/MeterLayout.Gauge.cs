@@ -1,3 +1,4 @@
+using Themia.Sdk.Bases.Gauge;
 using Themia.Core.Widgets;
 using Themia.Core.Model;
 using Themia.Sdk.Cards;
@@ -33,6 +34,12 @@ public static partial class MeterLayout
         /// <summary>The body's graph in its style; the bar chart is <see cref="MeterBars"/>'s, which the view draws.</summary>
         private void Styled()
         {
+            if (f.Picture is { } picture)
+            {
+                Pictured(picture);
+                return;
+            }
+
             if (room.Style == MeterStyle.Bars)
             {
                 return;
@@ -41,24 +48,49 @@ public static partial class MeterLayout
             var (side, end) = Edge(room);
             if (room.Style == MeterStyle.Gauge && Arched(_w - (2 * side), _h - (2 * end)))
             {
-                Gauges();
+                Gauges(Filled(), Ways.Count > 1 ? [] : f.Regions);
                 return;
             }
 
-            Level();
+            Level(Filled(), Ways.Count > 1 ? [] : f.Regions);
+        }
+
+        /// <summary>[S-22950] A picture, in the margins every graph has; its bars reach a transparent card's sides as a meter's do.</summary>
+        private void Pictured(MeterPicture picture)
+        {
+            var (side, end) = Edge(room);
+            var inset = room.Edgeless ? 0 : side;
+            var box = new GraphBox(inset, end, _w - (2 * inset), _h - (2 * end));
+            switch (picture)
+            {
+                case MeterLevel { Arched: true } level when Arched(_w - (2 * side), _h - (2 * end)):
+                    Gauges((level.Share, level.Role), level.Regions);
+                    break;
+                case MeterLevel level:
+                    Level((level.Share, level.Role), level.Regions);
+                    break;
+                case MeterColumns columns:
+                    Parts.Add(new MeterDrawn(box, MeterPictures.Of(columns, box.Width, box.Height)));
+                    break;
+                case MeterStrip strip:
+                    Parts.Add(new MeterDrawn(box, MeterPictures.Of(strip, box.Width, box.Height)));
+                    break;
+                case MeterMoons moons:
+                    Parts.AddRange(MeterPictures.Of(moons, box.Width, box.Height).Select(m => m with { Box = m.Box with { X = m.Box.X + box.X, Y = m.Box.Y + box.Y } }));
+                    break;
+            }
         }
 
         /// <summary>
         /// [S-22612] The bar style (WR-188: "a bar style should also be implemented for the system widgets, with sections as well"): one thick bar
         /// from side to side over all of its space, in the gauge's regions. Two directions are one bar ([S-22606]).
         /// </summary>
-        private void Level()
+        private void Level((double Share, ColourRole? Role) filled, IReadOnlyList<GaugeSegment> regions)
         {
             var (side, end) = Edge(room);
             var wide = _w - (2 * side);
             var thick = _h - (2 * end);
-            var (share, role) = Filled();
-            Parts.Add(new MeterArch(new(side, end, wide, thick), share, role, thick, Math.Min(Math.Min(wide, thick) / 2, FamilySpace.S3), Ways.Count > 1 ? [] : f.Regions) { Straight = true, Upright = room.Style == MeterStyle.Rise, Then = Then });
+            Parts.Add(new MeterArch(new(side, end, wide, thick), filled.Share, filled.Role, thick, Math.Min(Math.Min(wide, thick) / 2, FamilySpace.S3), regions) { Straight = true, Upright = room.Style == MeterStyle.Rise, Then = Then });
         }
 
         /// <summary>What the second direction fills after the first.</summary>
@@ -77,7 +109,7 @@ public static partial class MeterLayout
             return (share, f.Regions.Count == 0 || MeterBars.Regions(f, share).Count < f.Regions.Count ? f.Fill : null);
         }
 
-        private void Gauges()
+        private void Gauges((double Share, ColourRole? Role) filled, IReadOnlyList<GaugeSegment> regions)
         {
             var (side, end) = Edge(room);
             var box = new GraphBox(side, end, _w - (2 * side), _h - (2 * end));
@@ -85,8 +117,7 @@ public static partial class MeterLayout
             // "it should still be fat like the current gauge and should still have proper spacing on the sides."
             var stroke = Math.Min(Math.Clamp(Math.Round(Math.Min(box.Width, box.Height) * 0.2), FamilySpace.S2, FamilySpace.S4 + FamilySpace.S2), Math.Floor(Math.Min(box.Width, box.Height) / 3));
             var radius = Math.Min(FamilySpace.S3 + (stroke / 2), Math.Min(box.Width, box.Height) / 3);
-            var (share, role) = Filled();
-            Parts.Add(new MeterArch(box, share, role, stroke, radius, Ways.Count > 1 ? [] : f.Regions) { Then = Then });
+            Parts.Add(new MeterArch(box, filled.Share, filled.Role, stroke, radius, regions) { Then = Then });
         }
     }
 

@@ -106,11 +106,17 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     /// <summary>[S-22630] What it did, after the figure in its own colour ("+1.51%"); null: nothing to say.</summary>
     public MeterChange? Change { get; init; }
 
-    /// <summary>[S-22630] A smaller figure before the main one, where the title bar has room for all ("418.62", a share's price before what the holding is worth; [S-22724] "37 items" before a size); null: none.</summary>
+    /// <summary>[S-22630] A smaller figure before the main one, where the title bar has room for all ("418.62", a share's price before what the holding is worth; [S-22724] "37 items" before a size; the day's "13° 6°"); null: none.</summary>
     public MeterWord? Detail { get; init; }
 
     /// <summary>[S-22631] A history that is over (a price's day), drawn in place of <see cref="Plot"/>; null: none.</summary>
     public MeterTrend? Trend { get; init; }
+
+    /// <summary>[S-22950] A graph of its own kind, in place of all the others; null: none.</summary>
+    public MeterPicture? Picture { get; init; }
+
+    /// <summary>[S-22955] Its graph stands only under a title bar, on a card of 80 and more high: a smaller card says the value in words, as a fact without a graph does.</summary>
+    public bool Worded { get; init; }
 
     /// <summary>
     /// [S-22609] The regions of the share that say something (from 70 % Caution, from 90 % Critical), the rest neutral; empty: none. A region that

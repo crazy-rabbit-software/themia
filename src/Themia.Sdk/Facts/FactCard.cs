@@ -294,6 +294,9 @@ public sealed record FactCard(FactClass Class, IReadOnlyList<string> Names, IRea
     /// <summary>The one reason under the figure; none: the level's word.</summary>
     public FactWords? Note { get; init; }
 
+    /// <summary>[S-22958] The one line of the meters' card, where it is neither the level's word nor <see cref="Note"/>; null: it is one of them.</summary>
+    public FactWords? Says { get; init; }
+
     /// <summary>Whether the reason opens the context of a card from 130 high; not where <see cref="ContextTall"/> says it itself.</summary>
     public bool NoteInContext { get; init; } = true;
 

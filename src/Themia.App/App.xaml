@@ -16,12 +16,29 @@
                 card's base ground of each theme (SolidBackgroundFillColorBase) at 85 %, so the text over it keeps its contrast
                 on any picture. A colour per theme: the themed widget brush is made from it (DesignApplier).
             -->
+            <!-- [S-22956] The steps of a scale known by its colours, the sun and the moon: a graph's alone, deeper on a light card. -->
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Default">
                     <Color x:Key="ThemiaScrim">#D9202020</Color>
+                    <Color x:Key="ThemiaLevelGood">#FF3CC8B4</Color>
+                    <Color x:Key="ThemiaLevelFair">#FF6CCB5F</Color>
+                    <Color x:Key="ThemiaLevelModerate">#FFF2C811</Color>
+                    <Color x:Key="ThemiaLevelPoor">#FFF7893B</Color>
+                    <Color x:Key="ThemiaLevelBad">#FFE8484F</Color>
+                    <Color x:Key="ThemiaLevelExtreme">#FFA65FD0</Color>
+                    <Color x:Key="ThemiaSun">#FFF2C811</Color>
+                    <Color x:Key="ThemiaMoon">#FFE6E3DA</Color>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Light">
                     <Color x:Key="ThemiaScrim">#D9F3F3F3</Color>
+                    <Color x:Key="ThemiaLevelGood">#FF1FA896</Color>
+                    <Color x:Key="ThemiaLevelFair">#FF4CAF50</Color>
+                    <Color x:Key="ThemiaLevelModerate">#FFE3B000</Color>
+                    <Color x:Key="ThemiaLevelPoor">#FFEC7424</Color>
+                    <Color x:Key="ThemiaLevelBad">#FFD9363E</Color>
+                    <Color x:Key="ThemiaLevelExtreme">#FF8E44B8</Color>
+                    <Color x:Key="ThemiaSun">#FFF0B400</Color>
+                    <Color x:Key="ThemiaMoon">#FFF0D98A</Color>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
 

@@ -16,13 +16,13 @@ internal static class MeterWalk
         return Math.Ceiling(text.Sum(c => " .,:il()/".Contains(c, StringComparison.Ordinal) ? 0.27 : "MWm%".Contains(c, StringComparison.Ordinal) ? 0.85 : 0.54) * size);
     }
 
-    public static MeterRoom Room(double width, double height, bool hidden = false, bool gauge = false)
-        => new(width, height, !hidden && double.IsFinite(MeterLayout.Body(width, height).Width) ? HeadLayout.NaturalBand : 0, !hidden, Style: gauge ? MeterStyle.Gauge : MeterStyle.Bars);
+    public static MeterRoom Room(double width, double height, bool hidden = false, bool gauge = false, MeterFacts? facts = null)
+        => new(width, height, !hidden && double.IsFinite(MeterLayout.Body(width, height, facts).Width) ? HeadLayout.NaturalBand : 0, !hidden, Style: gauge ? MeterStyle.Gauge : MeterStyle.Bars);
 
     /// <summary>The face in a box: every part inside the card, on whole DIPs, none on another, no text cut but a name.</summary>
     public static MeterFace Fit(MeterFacts facts, double width, double height, bool hidden = false, bool gauge = false, bool level = false)
     {
-        var room = Room(width, height, hidden, gauge);
+        var room = Room(width, height, hidden, gauge, facts);
         room = level ? room with { Style = MeterStyle.Bar } : room;
         var face = MeterLayout.Fit(facts, room, Ruler);
         var tall = height - room.Bar;
@@ -47,9 +47,21 @@ internal static class MeterWalk
         return face;
     }
 
+    /// <summary>[S-22611] A single value's card on the meters' card: in every box its parts stand apart inside it.</summary>
+    public static void Holds(Themia.Sdk.Facts.FactCard card) => Holds(FactMeter.Of(card));
+
+    /// <summary>In every box the parts stand apart inside it; under 40 wide a figure like "1012" has no shorter form and is cut there.</summary>
+    public static void Holds(MeterFacts facts)
+    {
+        foreach (var (width, height, hidden, _) in Boxes().Where(b => !b.Gauge && b.Width >= 40))
+        {
+            Fit(facts, width, height, hidden);
+        }
+    }
+
     /// <summary>[S-22608] All a card says in a box: its body's texts and, under a title bar, the answer at the bar's end.</summary>
     public static IReadOnlyList<string> Told(MeterFacts facts, double width, double height, bool hidden = false, bool gauge = false)
-        => [.. Fit(facts, width, height, hidden, gauge).Parts.Select(Said), .. Room(width, height, hidden, gauge).Bar > 0 ? [string.Concat(MeterLayout.Overview(facts).Words[0].Select(r => r.Text))] : Array.Empty<string>()];
+        => [.. Fit(facts, width, height, hidden, gauge).Parts.Select(Said), .. Room(width, height, hidden, gauge, facts).Bar > 0 ? [string.Concat(MeterLayout.Overview(facts).Words[0].Select(r => r.Text))] : Array.Empty<string>()];
 
     public static string Said(MeterPart part) => part switch
     {

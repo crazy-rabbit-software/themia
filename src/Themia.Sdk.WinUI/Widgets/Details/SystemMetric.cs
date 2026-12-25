@@ -66,7 +66,7 @@ public sealed partial class SystemMetricView : MetricView, ISystemMetricHost
     /// <param name="kind">The kind.</param>
     /// <param name="part">The family's part for the kind.</param>
     public SystemMetricView(IWidgetHost host, MetricKind kind, SystemMetricPart part)
-        : base(host, kind, meter: true)
+        : base(host, kind)
     {
         _host = host;
         _part = part ?? throw new ArgumentNullException(nameof(part));

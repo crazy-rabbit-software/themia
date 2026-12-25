@@ -79,10 +79,10 @@ public sealed class GraphMergeTests
         var ping = Merged(Load("""{ "kind": "pingHistory", "host": "example.org", "graphSpanSeconds": 1800, "chart": "Line" }"""));
         Assert.Equal(("pingAverage", "example.org"), (ping.Kind.Value, ((IPingHost)ping.Config).Host));
 
-        Assert.Equal("airPm10", Merged(Load("""{ "kind": "airQualityGraph", "measure": "Pm10", "hours": 96 }""")).Kind.Value);
+        Assert.Equal("airPm10", Merged(Load("""{ "kind": "airQualityGraph", "measure": "Pm10", "hours": 48 }""")).Kind.Value);
         Assert.Equal("airOzone", Merged(Load("""{ "kind": "airQualityGraph", "measure": "ozone" }""")).Kind.Value);
         Assert.Equal("airIndex", Merged(Load("""{ "kind": "airQualityGraph", "measure": "NitrogenDioxide" }""")).Kind.Value);
-        Assert.Equal(96, ((IMetricSpan)Merged(Load("""{ "kind": "airQualityGraph", "measure": "Pm25", "hours": 96 }""")).Config).Span);
+        Assert.Equal(48, ((IMetricSpan)Merged(Load("""{ "kind": "airQualityGraph", "measure": "Pm25", "hours": 48 }""")).Config).Span);
     }
 
     [Fact]
