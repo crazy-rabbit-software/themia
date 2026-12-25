@@ -2,7 +2,7 @@
 
 The module `desktopItem` ([S-6911]): the one kind for everything drawn and used as Explorer's desktop
 draws an icon. Its tags are [S-5600]..[S-5699] and [S-9500]..[S-9515], this file's alone, with
-[S-11204] of the sizing, [S-11934], [S-11949] of the view links and [S-21764], [S-21766] of the icons
+[S-11204] of the sizing, [S-11934], [S-11949] of the view links and [S-21764], [S-21766], [S-23223] of the icons
 of drives and devices. The desktop's icon size is the host's one setting ([S-5593], root `SPEC.md`); this file says what the icon does with it. The second
 block was the Shortcut module's: the kind `shortcut` was merged into this one on 2026-11-14, and a tag
 of it is kept where an own icon still behaves so. The root `SPEC.md` holds the host's side: "The desktop
@@ -310,12 +310,16 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
 
 ## An icon that stands for a drive or a device
 
-What it is, what it says and how it is drawn is the root's ([S-21760]..[S-21777], a network's [S-23220]..[S-23224] with its page and tiles);
-here are the page and the tiles of a drive's and a device's.
+What it is, what it says and how it is drawn is the root's ([S-21760]..[S-21777], a network's [S-23220]..[S-23222], [S-23224]);
+here are its page and its tiles.
 
 - **[S-21764]** **A drive's or a device's icon ([S-21760]) has as settings the thing, the name and, for a device, a picture**
   (seven, or Automatic: by what its list says it is), the way out where Windows does not know the type. It has no name lines of its own: its second line is the fact's. Tests
   `DeskThingsTests.S21764_`, `ThingMenuTests.S21764_`.
+- **[S-23223]** **Wi-Fi icon and LAN icon in the gallery**: two more tiles of the kind `desktopItem` ([S-21766]), each asking on its page
+  which one: the saved Wi-Fi networks, or the adapters, by name; a chosen one that is gone stays offered. All four
+  tiles stand on Devices & power, each drawing a made-up thing of its kind. The rows of Network adapters
+  have "Show as desktop icon" ([S-21767]). Tests `ThingMenuTests.S23223_`.
 - **[S-21766]** **Drive icon and Device icon in the gallery**: two tiles of the one kind `desktopItem` (its presets, beside the
   shortcut's), each made waiting for its thing, whose page (`ThingMenu`) asks which: the drives Windows lists, or every paired
   Bluetooth device and those whose battery Windows reports that are not among them. A chosen one that is not there stays offered.

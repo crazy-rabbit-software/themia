@@ -15341,10 +15341,6 @@ module's `FenceTests`.
   way, with Wi-Fi off or among several it opens Windows' Wi-Fi page, an adapter Windows' network page. The menu of a Wi-Fi network has
   Connect or Disconnect, whichever can be done now, and else what a device's has ([S-21763]). A connection asked for here that does
   not come about is said in a notice; one of Windows' own attempts is not. Tests `DeskNetworksTests.S23222_`, `DesktopCommandsTests.S23222_`.
-- **[S-23223]** **Wi-Fi icon and LAN icon in the gallery**: two more tiles of the kind `desktopItem` ([S-21766]), each asking on its page
-  which one: the saved Wi-Fi networks, or the adapters, by name; a chosen one that is gone stays offered. All four
-  tiles stand on Devices & power, each drawing a made-up thing of its kind. The rows of Network adapters
-  have "Show as desktop icon" ([S-21767]). Tests `ThingMenuTests.S23223_`.
 - **[S-23224]** **A network's picture** is a drawn one, as a device's ([S-21775]): a router, a cable's plug, a SIM card, a globe for any other (a
   VPN's). What it last ran over is remembered, so one that is gone keeps it. Tests `DeskNetworksTests.S23224_`.
 - **[S-21770]** **A thing's cell** (`DeskThingCell`, `IconFacts`) is a file icon's whose name takes one line and whose second line is
