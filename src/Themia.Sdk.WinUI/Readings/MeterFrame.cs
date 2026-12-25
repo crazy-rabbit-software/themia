@@ -35,6 +35,7 @@ public sealed partial class MeterFrame : Grid
     private ColourRole? _plated;
     private readonly MeterBarsView _bars = new();
     private readonly MeterTrendView _trend = new();
+    private readonly MeterMarksView _picture = new();
     private MeterStyle _style;
     private MeterField? _field;
 
@@ -64,6 +65,10 @@ public sealed partial class MeterFrame : Grid
         Children.Add(_bars);
         Children.Add(_trend);
         Children.Add(_frame);
+
+        // [S-22690] Over the title bar's grid, whose body would take the pointer: its things are pointed at.
+        ListEdge.Apply(_picture);
+        Children.Add(_picture);
         if (opens is not null)
         {
             _light = new OpensLight(opens as FrameworkElement ?? this, () => _surface?.EditMode != true && opens.Opens is not null);
@@ -242,9 +247,13 @@ public sealed partial class MeterFrame : Grid
     private void Bars()
     {
         var shown = RollUps.IsUp(_head) || _field is null || _message?.Visibility == Visibility.Visible ? null : _facts;
-        _bars.Show(shown is { Trend: null } ? shown : null, _edgeless, _field ?? default);
+        _bars.Show(shown is { Trend: null, Picture: null } ? shown : null, _edgeless, _field ?? default);
         _trend.Show(shown?.Trend, _edgeless, shown?.Stale is not null, _field ?? default);
+        _picture.Show(shown is { Bare: false } ? shown.Picture as MeterMarks : null, _field ?? default);
     }
+
+    /// <summary>[S-22690] The kind's own graph: how its icons are made, and what the kind does with the things in it that can be pointed at.</summary>
+    public MeterMarksView Picture => _picture;
 
     private FrameworkElement? _message;
 

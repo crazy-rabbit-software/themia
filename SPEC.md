@@ -6801,6 +6801,10 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   `DeviceCardTests.S21670_`.
 - **[S-22613]** **A value that changes moves nothing beside it** (WR-189, `MeterLayout.Slack`): each figure and each unit in the title bar has the room of its
   widest ("888", " MB/s"), the figure ending at its unit, so the marks, the other direction and the name stay where they are.
+- **[S-22690]** **A graph a kind lays itself** (`MeterFacts.Picture`, `MeterMarks`, `MeterMarksView`): in place of the bars, the gauge or the bar a kind may give marks (filled boxes,
+  stretches of the gauge's band, icons, names beside a row, targets for the pointer) for a field so wide and so high; the title bar, the margins, the small and the transparent card are the meters' own. The marks share one
+  set of sizes (`MeterMarkLayout`: 4 between a few bars, 2 between many, corners of 2, of 5 on a thick bar), stand on whole DIPs from end to end of the field, and where there is no room for the gap it leaves. A mark's
+  target may be larger than it and answers hover, a click and the menu by the kind's key. Screen time, Screen time apps and Habit history draw through it. Tests `MeterMarksTests.S22690_`, `PictureWalk`.
 - **[S-22620]** **Laying out never asks for itself again**: the mark over a widget is moved before the end it stands before (`KitStatus`, a
   transform), never by a margin set after a pass, and an item's gap before its controls follows by whole DIPs: rounded to the screen's
   pixels it never settled. WinUI gives such a loop up after 250 rounds, the desktop frozen meanwhile ("Layout cycle detected").
