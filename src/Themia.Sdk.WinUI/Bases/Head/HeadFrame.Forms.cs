@@ -1,6 +1,6 @@
-using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Themia.App.Services;
 using Themia.App.Widgets;
 using Themia.Core.Geometry;
 using Themia.Core.Localization;
@@ -36,7 +36,7 @@ public sealed partial class HeadFrame
     private readonly HashSet<MessageView> _messages = [];
 
     /// <summary>A card opening from its head glides through every height on the way: it keeps the head until it has landed.</summary>
-    private DispatcherQueueTimer? _opening;
+    private HeldTimer? _opening;
 
     /// <summary>Longer than the host glides a card (its page reveal).</summary>
     private const double OpeningMs = 500;
@@ -131,7 +131,7 @@ public sealed partial class HeadFrame
     /// <summary>The form of the card as last sized.</summary>
     private void Fit()
     {
-        var keeps = !_card.IsMeasured || _up || _opening is not null || _config.RolledUp || Head.Searching || Head.Renaming;
+        var keeps = !_card.IsMeasured || _up || _opening is { IsRunning: true } || _config.RolledUp || Head.Searching || Head.Renaming;
         _form = keeps ? HeadForm.Bar
             : _takes is { } takes
             ? takes(new SizeDip(_card.Width, CardHeight)) ? HeadForm.Headline : _place == HeadPlace.Hidden ? HeadForm.Body : HeadForm.Bar
@@ -229,19 +229,8 @@ public sealed partial class HeadFrame
             return;
         }
 
-        _opening?.Stop();
-        _opening = queue.CreateTimer();
-        _opening.IsRepeating = false;
-        _opening.Interval = TimeSpan.FromMilliseconds(OpeningMs);
-        _opening.Tick += (_, _) => Landed();
-        _opening.Start();
-    }
-
-    private void Landed()
-    {
-        _opening?.Stop();
-        _opening = null;
-        Refit();
+        _opening ??= new HeldTimer(queue, Refit);
+        _opening.Start(TimeSpan.FromMilliseconds(OpeningMs));
     }
 
     // ---- the headline ([S-20793]) ----------------------------------------------------------------------

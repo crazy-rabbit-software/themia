@@ -328,7 +328,20 @@ internal static class SwitchCheck
             Say(Timed("first open: General", () => surface.OpenPage(Core.Settings.SettingsPageId.General, [])));
             Say(Timed("first open: Appearance", () => surface.OpenPage(Core.Settings.SettingsPageId.Appearance, [])));
             await Task.Delay(1000).ConfigureAwait(true);
-            Measured(Measure("every bar menu opened", host, view));
+
+            // [S-2311] The Appearance page stands open on a preview of real cards: those in sight beside the view's own.
+            var previews = Descendants(surface.DebugRoot).OfType<WidgetCard>().Count(c => view.Widgets.All(w => w.Id != c.Model.Id));
+            Measured(Measure("every bar menu opened", host, view, previews: previews));
+
+            // [S-23730] A row that a way into settings lands on glides into sight and lights; a notice runs out, one is closed.
+            surface.OpenPage(Core.Settings.SettingsPageId.Views, [Core.Settings.ViewsMenu.Keys.Heading, Core.Settings.ViewsMenu.Keys.View(view.Id)]);
+            var closed = new Notice(NoticeKind.Info, "Closed");
+            surface.ShowNotice(new Notice(NoticeKind.Info, "Runs out"));
+            surface.ShowNotice(closed);
+            surface.DismissNotice(closed.Id);
+
+            // a timing, not a wait: the longest a notice of this kind stands, and the light, are over by then.
+            await Task.Delay(7000).ConfigureAwait(true);
 
             host.SetEditMode(false);
             await Task.Delay(1500).ConfigureAwait(true);
@@ -340,6 +353,9 @@ internal static class SwitchCheck
             host.SetEditMode(false);
             await Task.Delay(1500).ConfigureAwait(true);
             Measured(Measure("after Done again", host, view));
+
+            var held = LiveCensus.LiveShell();
+            report.Say("pages and notices still alive: " + string.Join(", ", held.Select(v => $"{v.Type} x{v.Count}")) + (held.Count > 0 ? "  LEAK" : string.Empty), held.Count);
         }
         catch (Exception ex)
         {
@@ -372,16 +388,16 @@ internal static class SwitchCheck
     /// <summary>
     /// A full collection, then the process's figures and the census, checked against the rule: the
     /// views attached must be exactly the live widgets ([S-1880]) and no card of another view may be
-    /// alive. A breach is printed as LEAK (and <c>Leak</c> is true).
+    /// alive. A breach is printed as LEAK (and <c>Leak</c> is true). <paramref name="previews"/>: the cards an open page shows.
     /// </summary>
-    private static (string Line, bool Leak) Measure(string label, AppHost host, ViewState? shown = null, ViewState? alsoShown = null)
+    private static (string Line, bool Leak) Measure(string label, AppHost host, ViewState? shown = null, ViewState? alsoShown = null, int previews = 0)
     {
         Collect();
 
         using var process = Process.GetCurrentProcess();
         process.Refresh();
         var mb = 1024.0 * 1024.0;
-        var expected = (shown?.Widgets.Count ?? 0) + (alsoShown?.Widgets.Count ?? 0);
+        var expected = (shown?.Widgets.Count ?? 0) + (alsoShown?.Widgets.Count ?? 0) + previews;
         var live = WidgetLiveness.Live(host.State, [DisplayId, SecondId], FeatureSet.None).Count;
         var cards = LiveCensus.LiveCards();
 
@@ -389,7 +405,7 @@ internal static class SwitchCheck
         // only the hub's disk source holds it ([S-4655]: the meter is read from start, whatever view is shown).
         var system = AppServices.System;
         var hubTicks = (system is { HoldsTicker: true } ? 1 : 0) + (Themia.App.Services.Drives.DriveService.TicksForTheHubAlone ? 1 : 0);
-        var leak = !(cards == expected && LiveCensus.Attached == live && host.Ticker.SubscriptionCount - hubTicks <= live);
+        var leak = !(cards == expected && LiveCensus.Attached == live + previews && host.Ticker.SubscriptionCount - hubTicks <= live);
         var verdict = leak ? "  LEAK" : string.Empty;
 
         return ($"{label,-40} ws {process.WorkingSet64 / mb,7:0.0} MB  private {process.PrivateMemorySize64 / mb,7:0.0} MB  " +

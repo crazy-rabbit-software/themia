@@ -36,6 +36,9 @@ internal sealed partial class NoticeCard : Grid
     {
         ArgumentNullException.ThrowIfNull(notice);
         ArgumentNullException.ThrowIfNull(dismiss);
+#if DEBUG
+        Gallery.LiveCensus.ShellBuilt(this);
+#endif
 
         Notice = notice;
 

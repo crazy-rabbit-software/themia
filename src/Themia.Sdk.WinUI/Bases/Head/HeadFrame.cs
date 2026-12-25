@@ -240,6 +240,7 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
     public void Detach()
     {
         _roll.Detach();
+        _opening?.Stop();
         Head.EndRename(null);
         Head.CloseSearch();
         _surface = null;

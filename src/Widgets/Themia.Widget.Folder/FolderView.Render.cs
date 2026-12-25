@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml;
+using Themia.App.Services;
 using Themia.App.Services.Files;
 using Themia.App.Shell;
 using Themia.Core.Localization;
@@ -830,30 +831,24 @@ internal partial class FolderView
             return false;
         }
 
-        if (_wait is null)
+        _wait ??= new HeldTimer(DispatcherQueue, () =>
         {
-            _wait = DispatcherQueue.CreateTimer();
-            _wait.Interval = TimeSpan.FromSeconds(1);
-            _wait.IsRepeating = false;
-            _wait.Tick += (_, _) =>
+            _waited = true;
+            if (!_detached && _source.Snapshot.Status == FolderListingStatus.Loading)
             {
-                _waited = true;
-                if (!_detached && _source.Snapshot.Status == FolderListingStatus.Loading)
-                {
-                    Render();
-                }
-            };
-        }
+                Render();
+            }
+        });
 
         if (!_wait.IsRunning)
         {
-            _wait.Start();
+            _wait.Start(TimeSpan.FromSeconds(1));
         }
 
         return true;
     }
 
-    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _wait;
+    private HeldTimer? _wait;
     private bool _waited;
 
     /// <summary>[S-1320] [S-16976] A table row's cells, one for each chosen column; the last that stands ends the row ([S-6411]).</summary>

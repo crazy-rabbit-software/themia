@@ -29,7 +29,9 @@ internal sealed class MediaSession : IMediaSession
 
     private GlobalSystemMediaTransportControlsSessionManager? _manager;
     private GlobalSystemMediaTransportControlsSession? _session;
-    private bool _disposed;
+
+    /// <summary>Set on the view's thread, read on WinRT's: whoever hooks asks again after hooking, so a teardown in between leaves no handler.</summary>
+    private volatile bool _disposed;
 
     /// <summary>
     /// Kept as fields so the exact delegate instance can be handed back to <c>-=</c>. Subscribing
@@ -106,6 +108,10 @@ internal sealed class MediaSession : IMediaSession
             _manager = manager;
             _manager.CurrentSessionChanged += _onCurrentSessionChanged;
             OnSessionSwapped();
+            if (_disposed)
+            {
+                manager.CurrentSessionChanged -= _onCurrentSessionChanged;
+            }
         }
         catch (OperationCanceledException)
         {
@@ -138,13 +144,19 @@ internal sealed class MediaSession : IMediaSession
                 return;
             }
 
-            _session = _manager?.GetCurrentSession();
+            var session = _manager?.GetCurrentSession();
+            _session = session;
 
-            if (_session is not null)
+            if (session is not null)
             {
-                _session.MediaPropertiesChanged += _onMediaPropertiesChanged;
-                _session.PlaybackInfoChanged += _onPlaybackInfoChanged;
-                _session.TimelinePropertiesChanged += _onTimelineChanged;
+                session.MediaPropertiesChanged += _onMediaPropertiesChanged;
+                session.PlaybackInfoChanged += _onPlaybackInfoChanged;
+                session.TimelinePropertiesChanged += _onTimelineChanged;
+                if (_disposed)
+                {
+                    _session = null;
+                    Unhook(session);
+                }
             }
         }
         catch (Exception ex)
@@ -406,11 +418,14 @@ internal sealed class MediaSession : IMediaSession
         var session = _session;
         _session = null;
 
-        if (session is null)
+        if (session is not null)
         {
-            return;
+            Unhook(session);
         }
+    }
 
+    private void Unhook(GlobalSystemMediaTransportControlsSession session)
+    {
         try
         {
             session.MediaPropertiesChanged -= _onMediaPropertiesChanged;

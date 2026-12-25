@@ -431,17 +431,13 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
             return;
         }
 
-        _secondClick ??= DispatcherQueue.CreateTimer();
-        _secondClick.IsRepeating = false;
-        _secondClick.Interval = TimeSpan.FromMilliseconds(DoubleClick.DoubleClickTime);
-        _secondClick.Tick -= OnSecondClick;
-        _secondClick.Tick += OnSecondClick;
-        _secondClick.Start();
+        _secondClick ??= new HeldTimer(DispatcherQueue, OnSecondClick);
+        _secondClick.Start(TimeSpan.FromMilliseconds(DoubleClick.DoubleClickTime));
     }
 
     private void StopSecondClick() => _secondClick?.Stop();
 
-    private void OnSecondClick(Microsoft.UI.Dispatching.DispatcherQueueTimer sender, object args)
+    private void OnSecondClick()
     {
         if (Acts && _box is null && _host.DesktopItems.IsSelected(Key) && _host.DesktopItems.IsFocused(Key))
         {
@@ -452,7 +448,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     /// <summary>[S-23204] Windows' own double-click time.</summary>
     private static readonly Windows.UI.ViewManagement.UISettings DoubleClick = new();
 
-    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _secondClick;
+    private HeldTimer? _secondClick;
 
     private void OnPressLost(object sender, PointerRoutedEventArgs e) => _pressed = false;
 

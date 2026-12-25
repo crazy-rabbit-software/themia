@@ -652,6 +652,20 @@ Owning files: `Themia.Core/Widgets/WidgetLiveness.cs`, `Themia.Core/Widgets/Fold
   Scale 500 ms, median of 12): first frame 646 to 71 ms, every card 646 to 482 ms, at rest 1166 to 760 ms.
 - **[S-1884]** Debug builds keep a weak census of every card and attached view (`LiveCensus`) for the
   switch check: after a collection, a card of a view no display shows that is still alive is a leak.
+- **[S-23730]** The census keeps the surface's passing parts too (an edit page's flyout, its page, a notice): `--check switch 1 <out.txt>
+  --edit-menus` lands on a row (which glides into sight and lights), lets a notice run out and closes one, and fails on any of them alive
+  after Done. The Appearance page's preview cards ([S-2311]) are counted as shown while it is open.
+- **[S-23731]** **A timer that is held lets go when it stands still** (`HeldTimer`, Sdk.WinUI). A `DispatcherQueueTimer` is no XAML object: the
+  collector cannot see the circle of a view that holds a timer whose Tick holds the view, and `Stop` does not break it. Every Folder and Recent
+  files widget, of every view ever shown, was kept with its card that way (the wait of [S-22208]); an edit page after its first glide or lit row,
+  and a desktop icon after a second click ([S-23204]), had the same circle. `HeldTimer` hears its ticks only from its start until it ran out or was
+  stopped, so its holder stops it in Detach and is free. A dispatcher timer in a field has its Tick taken off again in the same file, or is a
+  `HeldTimer` (`HeldTimerGuardTests`).
+- **[S-23732]** **What follows one of the app's brushes does so on screen only.** The family's brushes live as long as the app, and a property
+  callback on one holds its owner natively, where no list of ours shows it. A `LevelSlider` followed its colour from its constructor and let go
+  on Unloaded, which a slider that is built and never shown has none of: every now playing card too small for its progress was kept, and
+  recoloured its unseen slider at each change of theme or accent. It copies the colour when built and follows from Loaded to Unloaded.
+- **[S-23733]** A media session hooked while its widget goes (its events come on WinRT's threads) is unhooked again by whoever hooked it.
 - **[S-1885]** Baseline (switch check `--ordinary`, Debug build, one 1920x1080 stand-in display at
   100%): the empty surface is about 155 MB working set; eight everyday widgets (clock, CPU, memory,
   folder, shortcuts, notes, now playing, volume) add about 40 MB. Per view of seven showcase widgets,

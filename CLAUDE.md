@@ -290,7 +290,8 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
 - **Persisted writes are atomic** (temp file + rename) and single-writer. Token refresh and every
   read-modify-write are single-flight.
 - **RAII for every Win32/COM/GDI/clipboard handle** (`SafeHandle`, `using`); free on every path.
-  Subscribe in `Attach`, unsubscribe in `Detach`.
+  Subscribe in `Attach`, unsubscribe in `Detach`. A dispatcher timer a view holds is a `HeldTimer`, stopped in `Detach` ([S-23731]: a
+  `DispatcherQueueTimer` whose Tick holds its holder is never collected, stopped or not). `--check switch 2 <out.txt>` finds a view that stays.
 - **No new wall-clock timing in correctness paths.** No "sleep until it is probably ready"; be event-driven.
 - **Design tokens, not literals:** `Fluent.*` spacing and type, theme brushes via
   `ThemeBrush.Of(...)` (Themia.Sdk.WinUI), never a hard-coded colour or font size.

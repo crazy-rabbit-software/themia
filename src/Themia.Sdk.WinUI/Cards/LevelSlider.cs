@@ -56,7 +56,7 @@ public sealed partial class LevelSlider : Grid
         Children.Add(_slider);
         Loaded += (_, _) => Follow();
         Unloaded += (_, _) => Unfollow();
-        Follow();
+        Copy();
     }
 
     /// <summary>The hand moved it: 0..100.</summary>
@@ -89,7 +89,14 @@ public sealed partial class LevelSlider : Grid
         if (role != _role)
         {
             _role = role;
-            Follow();
+            if (IsLoaded)
+            {
+                Follow();
+            }
+            else
+            {
+                Copy();
+            }
         }
 
         if (Held)
@@ -117,7 +124,11 @@ public sealed partial class LevelSlider : Grid
         }
     }
 
-    /// <summary>Take the role's colour now and on every change of the theme or the accent (the role's brush is recoloured in place).</summary>
+    /// <summary>
+    /// Take the role's colour now and on every change of the theme or the accent (the role's brush is recoloured in place). [S-23732] Only while it
+    /// is on screen: the brush is the app's and lives as long, so one that follows it holds this slider and the whole card it is a part of. A
+    /// slider that was built and never shown (a part its card has no room for) has no Unloaded to let go on.
+    /// </summary>
     private void Follow()
     {
         Unfollow();
@@ -126,8 +137,8 @@ public sealed partial class LevelSlider : Grid
             return;
         }
 
-        _followed = role;
         Copy();
+        _followed = role;
         _following = role.RegisterPropertyChangedCallback(SolidColorBrush.ColorProperty, (_, _) => Copy());
     }
 
@@ -142,7 +153,7 @@ public sealed partial class LevelSlider : Grid
 
     private void Copy()
     {
-        if (_followed is { } role)
+        if (Family.Brush(_role) is SolidColorBrush role)
         {
             (_fill.Color, _fill.Opacity) = (role.Color, role.Opacity);
         }
