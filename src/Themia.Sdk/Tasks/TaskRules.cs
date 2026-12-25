@@ -249,9 +249,6 @@ public static class TaskRules
         }
     }
 
-    /// <summary>The header count: open tasks among those shown.</summary>
-    public static int OpenCount(IEnumerable<TaskItem> tasks) => tasks.Count(t => !t.Completed);
-
     /// <summary>
     /// [S-784] Completed tasks after the open ones, each part in its own order — the way To Do and
     /// Google Tasks both show a list with completed tasks in it. Returns the input itself when there

@@ -208,9 +208,6 @@ internal sealed partial class AppHost : IDisposable
     /// <summary>[S-1580] The widgets the edit commands act on: one or many, from one view.</summary>
     public WidgetSelection Selection { get; } = new();
 
-    /// <summary>The most recently picked selected widget, for commands about one widget; null when none.</summary>
-    public string? SelectedWidgetId => Selection.Primary;
-
     public event Action? SelectionChanged;
 
     /// <summary>[S-1580] Select exactly this widget, or nothing for null.</summary>
@@ -337,9 +334,6 @@ internal sealed partial class AppHost : IDisposable
         // knows the user's choice and the caches are restored: never a debug render.
         AppServices.Feeds = new Web.FeedSync(Sync, Ticker);
         AppServices.WebSync = new Web.WebSync(Sync, Ticker);
-
-        // [S-9925] The kit services' entries, on the same terms: interests, cadence, shelves.
-        AppServices.Services = new Kit.ServiceSync(Sync, Accounts, Ticker);
 
         // [S-4623] Alarms ring whether or not a widget shows them, from the first moment.
         StartAlarms();
@@ -492,8 +486,6 @@ internal sealed partial class AppHost : IDisposable
         AppServices.Feeds = null;
         AppServices.WebSync?.Dispose();
         AppServices.WebSync = null;
-        AppServices.Services?.Dispose();
-        AppServices.Services = null;
         AppServices.Tasks?.Dispose();
         AppServices.Tasks = null;
         AppServices.Habits = null;

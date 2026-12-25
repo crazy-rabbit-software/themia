@@ -69,18 +69,6 @@ public static class LineRules
     /// <summary>[S-12834] <see cref="Band"/> on the default grid: what a kind's sizing counts for its line before its card's grid is known.</summary>
     public static double NaturalBand => Band(Themia.Core.Widgets.ItemGrid.Default());
 
-    /// <summary>
-    /// [S-14500] A tool line with the card's inset over it, as one natural length from the card's top edge: what a sizing
-    /// counts for it in whole cells (<c>ItemSize.Optimal</c>), <see cref="Band"/> and the inset on every grid.
-    /// </summary>
-    public const double BandOver = FamilySpace.Inset + FamilySpace.HeaderLine + FamilySpace.HeaderGap;
-
-    /// <summary>
-    /// [S-12834] A line standing on the card's top edge (a state's or a set-up's compact row, a list's first): one row of
-    /// 28 grown to whole cells of <paramref name="grid"/> (30 on the default grid), the rows under it starting on a grid line.
-    /// </summary>
-    public static double EdgeRow(Themia.Core.Widgets.ItemGrid grid) => grid.Whole(FamilyShape.Row1);
-
     /// <summary>How far a last button reaches past the inset: its glyph sits on the inset.</summary>
     public const double ButtonOverhang = (FamilyShape.LineButton - FamilyShape.Icon) / 2;
 

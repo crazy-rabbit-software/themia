@@ -155,7 +155,7 @@ public sealed class LookTokensTests
     {
         var fresh = new LookTokens();
 
-        Assert.Equal(new FrostLook(BoxBlur.BackdropRadius, 1, 0), LookRules.Frost(fresh));
+        Assert.Equal(new FrostLook(3, 1, 0), LookRules.Frost(fresh));
         Assert.False(LookRules.Frost(fresh).Treats);
         Assert.Equal(TypeLook.Default, fresh.Type());
         Assert.Equal(0, LookRules.AccentShare(fresh));

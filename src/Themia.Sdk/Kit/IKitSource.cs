@@ -42,14 +42,8 @@ public sealed record KitRead(
     IReadOnlyList<KitAccount>? Accounts = null,
     IReadOnlyList<string>? Chosen = null)
 {
-    /// <summary>[S-9904] The sentence for an empty list whose reason the source's rules know ("No active cycle"), or null for the spec's own.</summary>
-    public LocalText? EmptySentence { get; init; }
-
     /// <summary>[S-22523] The empty list's sentence said shorter, longest first ("0 unread", "0"), for a small card; empty: the shared word.</summary>
     public IReadOnlyList<LocalText> EmptyShorter { get; init; } = [];
-
-    /// <summary>[S-9919] Where the user widens what an account may read, for a service that grants per resource; null otherwise.</summary>
-    public Uri? GrantPage { get; init; }
 
     /// <summary>[S-3567] The ids of the signed-in accounts that have the widget's category switched off (WR-106): a widget naming only those says so.</summary>
     public IReadOnlyList<string> SwitchedOff { get; init; } = [];

@@ -6,8 +6,7 @@
     "focusSession.until",
     "focusSession.untilNotMuted",
     "focusSession.notMuted",
-    "focusSession.wouldEnd",
-    "focusSession.end"
+    "focusSession.wouldEnd"
   ],
   "panels.focus.desc": "Time to focus, with notifications held back",
   "panels.focus.end": "End session",
@@ -22,6 +21,5 @@
   "focusSession.until": "Until {time}",
   "focusSession.untilNotMuted": "Until {time}, not muted",
   "focusSession.notMuted": "Not muted",
-  "focusSession.wouldEnd": "Would end {time}",
-  "focusSession.end": "End"
+  "focusSession.wouldEnd": "Would end {time}"
 }

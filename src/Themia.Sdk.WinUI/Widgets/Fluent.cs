@@ -89,19 +89,6 @@ public static class Fluent
     /// <summary>The icon size Windows pairs with body text.</summary>
     public const double IconSize = FamilyShape.Icon;
 
-    /// <summary>Fluent draws a chart line at 2px: 1px reads as a hairline artefact, 3px as a border.</summary>
-    public const double ChartStroke = FamilyShape.Stroke;
-
-    /// <summary>
-    /// The alpha of an area wash under a chart line.
-    /// <para>
-    /// The one place an opacity is legitimate rather than a colour stand-in: it is applied to the
-    /// <i>shape</i>, never to the shared accent brush, which is the same object every other accent
-    /// surface in the app paints with.
-    /// </para>
-    /// </summary>
-    public const double ChartWash = FamilyShape.Wash;
-
     // ---- pieces ----------------------------------------------------------------------------
 
     /// <summary>A 16px icon in one of the named text colours.</summary>

@@ -112,14 +112,6 @@ public static class AirQualityRules
         return (band + inside) / 6.0;
     }
 
-    /// <summary>[S-6170] The gauge's arc: the accent while the air is good (a chart's role, [S-6706]), Caution, then Critical.</summary>
-    public static ColourRole ArcRole(AirTone tone) => tone switch
-    {
-        AirTone.Good => ColourRole.Accent,
-        AirTone.Caution => ColourRole.Caution,
-        _ => ColourRole.Critical,
-    };
-
     /// <summary>[S-5104] The first two bands are good, the next two caution, the last two critical.</summary>
     public static AirTone Tone(AirBand band) => band switch
     {

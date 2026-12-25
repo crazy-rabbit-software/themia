@@ -3,7 +3,6 @@
     "notifications.byApp",
     "notifications.part.title",
     "notifications.part.subtitle",
-    "notifications.part.note",
     "notifications.part.end",
     "notifications.head.count"
   ],
@@ -24,7 +23,6 @@
   "notifications.byApp": "Grouped by app",
   "notifications.part.title": "Title",
   "notifications.part.subtitle": "Message",
-  "notifications.part.note": "App",
   "notifications.part.end": "Time",
   "notifications.head.count": {
     "one": "{count} notification",

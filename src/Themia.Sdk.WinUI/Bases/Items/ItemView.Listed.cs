@@ -34,9 +34,6 @@ public sealed partial class ItemView
     /// <summary>The end's words are being written here; any other change of them is the ticker's.</summary>
     private bool _writing;
 
-    /// <summary>Whether it is a list's item.</summary>
-    internal bool IsListed => _listed is not null;
-
     private ItemRowPanel BuildListed()
     {
         _pieces[(ItemPieceAt.Name, 0)] = _title;

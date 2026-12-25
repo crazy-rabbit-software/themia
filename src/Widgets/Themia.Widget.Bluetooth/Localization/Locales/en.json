@@ -41,7 +41,6 @@
   "widgetsA.bluetooth.status.radioOff": "Bluetooth is turned off",
   "widgetsA.bluetooth.unknownDevice": "Unknown device",
   "widgetsA.catalog.bluetooth.description": "Paired devices and their battery",
-  "widget.battery.label": "Battery",
   "bluetooth.list.label": "Bluetooth devices",
   "bluetooth.list.short": "Bluetooth",
   "bluetooth.list.offline": "Offline",

@@ -5,8 +5,6 @@ using Themia.Core.Localization;
 using Themia.Core.Settings;
 using Themia.Core.Sync;
 using Themia.Sdk;
-using Themia.Sdk.Services;
-using Windows.ApplicationModel.DataTransfer;
 
 namespace Themia.App.Services.Accounts;
 
@@ -114,10 +112,10 @@ internal sealed class AccountsMenuHost : IAccountsMenuHost, IDisposable
     }
 
     // -----------------------------------------------------------------------------------------
-    // Sign-ins: the browser, a device code
+    // Sign-ins, in the browser
     // -----------------------------------------------------------------------------------------
 
-    public void SignIn(ProviderId provider, ServiceAuth member, string row)
+    public void SignIn(ProviderId provider, string row)
     {
         if (Service is not { } service)
         {
@@ -125,31 +123,15 @@ internal sealed class AccountsMenuHost : IAccountsMenuHost, IDisposable
             return;
         }
 
-        var cancellation = Begin(row);
-        switch (member)
+        if (AccountService.UnavailableReason(provider) is { } reason)
         {
-            case OAuthPkceLoopback:
-                if (AccountService.UnavailableReason(provider) is { } reason)
-                {
-                    Menu.Say(row, new AccountStatus(reason, Failed: true));
-                    End(row);
-                    return;
-                }
-
-                Menu.Say(row, new AccountStatus(Str.Shell_Accounts_OpeningBrowser.Text(), Busy: true));
-                _ = RunBrowserAsync(service, provider, row, cancellation);
-                break;
-
-            case OAuthDeviceCode:
-                Menu.Say(row, new AccountStatus(Str.SignIn_WaitingCode.Text(), Busy: true));
-                _ = RunDeviceAsync(service, provider, row, cancellation);
-                break;
-
-            default:
-                Log.Warn(Scope, $"{provider} offers no sign-in a line can run");
-                End(row);
-                break;
+            Menu.Say(row, new AccountStatus(reason, Failed: true));
+            return;
         }
+
+        var cancellation = Begin(row);
+        Menu.Say(row, new AccountStatus(Str.Shell_Accounts_OpeningBrowser.Text(), Busy: true));
+        _ = RunBrowserAsync(service, provider, row, cancellation);
     }
 
     public void Cancel(string row)
@@ -199,45 +181,6 @@ internal sealed class AccountsMenuHost : IAccountsMenuHost, IDisposable
         }
     }
 
-    /// <summary>[S-9919] The device-code sign-in: the code and its page under the line, then who signed in.</summary>
-    private async Task RunDeviceAsync(AccountService service, ProviderId provider, string row, CancellationToken cancellation)
-    {
-        try
-        {
-            // The code arrives off the UI thread (the request runs on the pool); it is shown on it.
-            var account = await service.SignInWithDeviceCodeAsync(provider, session => Post(() =>
-            {
-                if (!cancellation.IsCancellationRequested)
-                {
-                    Menu.Say(row, new AccountStatus(Str.SignIn_DeviceExplain.Format(("provider", provider.Label())), Busy: true)
-                    {
-                        Code = session.UserCode,
-                        Page = session.VerificationUri,
-                    });
-                }
-            }), cancellation).ConfigureAwait(true);
-
-            Say(row, new AccountStatus(Str.Shell_Accounts_SignedInAs.Format(("provider", provider.Label()), ("address", account.Address))), cancellation);
-        }
-        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
-        {
-            // ignore: the user cancelled, or the menu closed.
-        }
-        catch (AccountException ex)
-        {
-            Say(row, new AccountStatus(ex.Message, Failed: true), cancellation);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(Scope, $"{provider} sign-in failed unexpectedly", ex);
-            Say(row, new AccountStatus(Str.Shell_Accounts_FlowFailed.Format(("reason", ex.Message)), Failed: true), cancellation);
-        }
-        finally
-        {
-            End(row, cancellation);
-        }
-    }
-
     // -----------------------------------------------------------------------------------------
     // The forms: Test connection and Add
     // -----------------------------------------------------------------------------------------
@@ -270,8 +213,6 @@ internal sealed class AccountsMenuHost : IAccountsMenuHost, IDisposable
                 => Str.SettingsAccounts_ConnectedTo.Format(("host", await service.TestImapAsync(server, port, user, password, token).ConfigureAwait(true))),
             AccountFormKind.Imap
                 => Str.Shell_Accounts_Connected.Format(("address", (await service.AddImapAsync(address, server, port, user, password, nickname, token).ConfigureAwait(true)).Address)),
-            AccountFormKind.Token
-                => Str.Shell_Accounts_SignedInAs.Format(("provider", provider.Label()), ("address", (await service.AddPastedTokenAsync(provider, password, token).ConfigureAwait(true)).Address)),
             _ when what == AccountTry.Test
                 => Str.SettingsAccounts_ConnectedTo.Format(("host", await service.TestDavAsync(provider, server, address, password, token).ConfigureAwait(true))),
             AccountFormKind.CalDav
@@ -369,30 +310,6 @@ internal sealed class AccountsMenuHost : IAccountsMenuHost, IDisposable
         {
             Log.Error(Scope, $"{what} failed unexpectedly", ex);
             Menu.Say(row, new AccountStatus(Str.Shell_Accounts_DidNotWork.Format(("reason", ex.Message)), Failed: true));
-        }
-    }
-
-    public void Open(Uri page)
-    {
-        ArgumentNullException.ThrowIfNull(page);
-        if (ShellLauncher.Open(page.AbsoluteUri) != LaunchOutcome.Opened)
-        {
-            Log.Warn(Scope, "a provider's page could not be opened");
-        }
-    }
-
-    public void Copy(string text)
-    {
-        try
-        {
-            var package = new DataPackage();
-            package.SetText(text);
-            Clipboard.SetContent(package);
-        }
-        catch (Exception ex)
-        {
-            // The clipboard can be held by another app for a moment: the code stays on the line.
-            Log.Warn(Scope, "the code could not be copied", ex);
         }
     }
 

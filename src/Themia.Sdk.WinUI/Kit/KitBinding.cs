@@ -229,33 +229,6 @@ public sealed class KitBinding : IDisposable
         Render();
     }
 
-    /// <summary>
-    /// A widget whose style changes its look (Mail's table): the list is made again for the new spec
-    /// and drawn; the view puts the returned list where the old one was. The status, the state panel,
-    /// the source and the cursor's item stay.
-    /// </summary>
-    public KitList UseSpec(KitSpec spec)
-    {
-        ArgumentNullException.ThrowIfNull(spec);
-
-        if (ReferenceEquals(spec, _spec))
-        {
-            return List;
-        }
-
-        _spec = spec;
-        List.Detach();
-        _list = NewList(spec);
-
-        if (_attached)
-        {
-            List.Attach();
-            Render();
-        }
-
-        return List;
-    }
-
     /// <summary>[S-660] The content area changed.</summary>
     public void Size(WidgetArea area)
     {
@@ -319,9 +292,8 @@ public sealed class KitBinding : IDisposable
             var all = KitItems.Clean(read.Items, read.WebHosts);
             var items = KitSearch.Found(all, Query);
             var hidden = KitSearch.HidesAll(all.Count, items.Count, Query);
-            var empty = hidden ? Str.Kit_HeadNoMatch.Text()
-                : read.EmptySentence is { } own ? own.Text() : _spec.Empty();
-            Screen = KitScreens.Decide(Strings.Current, read.Accounts, read.Chosen ?? [], read.Outcomes, items.Count, empty, grantPage: read.GrantPage, now: _clock(), switchedOff: read.SwitchedOff, emptyShorter: hidden ? null : [.. read.EmptyShorter.Select(w => w.Text())]);
+            var empty = hidden ? Str.Kit_HeadNoMatch.Text() : _spec.Empty();
+            Screen = KitScreens.Decide(Strings.Current, read.Accounts, read.Chosen ?? [], read.Outcomes, items.Count, empty, now: _clock(), switchedOff: read.SwitchedOff, emptyShorter: hidden ? null : [.. read.EmptyShorter.Select(w => w.Text())]);
 
             if (Screen.Kind == KitScreenKind.NoAccounts)
             {

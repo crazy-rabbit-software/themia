@@ -223,28 +223,6 @@ public static class HabitLists
         => habits.Any(h => h.Id == id) ? [.. habits.Where(h => h.Id != id)] : habits;
 
     /// <summary>
-    /// [S-1425] Move one habit up (<paramref name="delta"/> −1) or down (+1), keeping every other habit's
-    /// order. Past either end, or an unknown id, is a no-op returning the input itself, so the caller
-    /// writes nothing.
-    /// </summary>
-    public static IReadOnlyList<Habit> MoveHabit(IReadOnlyList<Habit> habits, string id, int delta)
-    {
-        var from = IndexOf(habits, id);
-        var to = from + delta;
-
-        if (from < 0 || delta == 0 || to < 0 || to >= habits.Count)
-        {
-            return habits;
-        }
-
-        var next = habits.ToList();
-        var moved = next[from];
-        next.RemoveAt(from);
-        next.Insert(to, moved);
-        return next;
-    }
-
-    /// <summary>
     /// [S-1425] [S-786] The habits in the order a drag left them (<paramref name="ids"/>, the kit's list's new order): an
     /// id it does not hold is ignored, a habit the order does not name keeps its place after the named ones. The same
     /// order is the input itself, so the caller writes nothing.

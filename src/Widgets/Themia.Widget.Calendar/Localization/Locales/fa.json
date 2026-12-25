@@ -9,7 +9,6 @@
   "styles.calendar.week": "هفته",
   "styles.calendar.year": "سال",
   "widgetsA.calendar.allDayOn": "تمام روز · {date}",
-  "widgetsA.calendar.birthday": "تولد",
   "widgetsA.calendar.noEvents": "رویدادی نیست",
   "widgetsA.calendar.previous": "قبلی",
   "widgetsA.calendar.settings.agendaRange.days": {

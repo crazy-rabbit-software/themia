@@ -221,25 +221,6 @@ public sealed class HabitListsTests : IDisposable
         Assert.DoesNotContain(after, h => h.Log.Contains("2026-06-15"));
     }
 
-    [Theory]
-    [InlineData("b", -1, "b,a,c")]
-    [InlineData("b", 1, "a,c,b")]
-    [InlineData("a", 1, "b,a,c")]
-    public void S1425_move_up_and_down_keeps_the_others_in_order(string id, int delta, string expected)
-        => Assert.Equal(expected, string.Join(',', HabitLists.MoveHabit(Three(), id, delta).Select(h => h.Id)));
-
-    [Theory]
-    [InlineData("a", -1)]
-    [InlineData("c", 1)]
-    [InlineData("zzz", 1)]
-    [InlineData("b", 0)]
-    public void S1425_a_move_past_either_end_writes_nothing(string id, int delta)
-    {
-        var habits = Three();
-
-        Assert.Same(habits, HabitLists.MoveHabit(habits, id, delta));
-    }
-
     [Fact]
     public void S1425_a_drag_writes_the_new_order_and_the_same_order_writes_nothing()
     {

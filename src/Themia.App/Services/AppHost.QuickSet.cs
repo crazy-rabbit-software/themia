@@ -13,9 +13,6 @@ namespace Themia.App.Services;
 /// </summary>
 internal sealed partial class AppHost
 {
-    /// <summary>[S-3701] What the strip offers on the display showing <paramref name="shownViewId"/>.</summary>
-    public QuickSetOffer QuickSetFor(string shownViewId) => QuickSet.For(State, Selection, shownViewId);
-
     /// <summary>[S-11754] The selection page's model on the display showing <paramref name="shown"/>; null while nothing there is selected.</summary>
     public SelectionModel? SelectionModelFor(Arrangement? shown) => SelectionPage.Of(State, Selection, shown);
 

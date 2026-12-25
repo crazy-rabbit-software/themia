@@ -20,6 +20,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows nepovolil přístup k rádiím",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth je vypnuté",
   "widgetsA.bluetooth.unknownDevice": "Neznámé zařízení",
-  "widgetsA.catalog.bluetooth.description": "Spárovaná zařízení a jejich baterie",
-  "widget.battery.label": "Baterie"
+  "widgetsA.catalog.bluetooth.description": "Spárovaná zařízení a jejich baterie"
 }

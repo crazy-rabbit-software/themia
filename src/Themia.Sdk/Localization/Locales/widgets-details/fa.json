@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "ظرفیت شارژ کامل",
   "details.battery.designCapacity": "ظرفیت طراحی",
   "details.battery.cycles": "تعداد چرخه",
-  "details.battery.chargeRate": "نرخ شارژ",
   "details.battery.dischargeRate": "نرخ تخلیه",
   "details.battery.voltage": "ولتاژ",
   "details.battery.temperature": "دما",

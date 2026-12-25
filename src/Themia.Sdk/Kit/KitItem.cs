@@ -64,7 +64,6 @@ public enum KitLeadKind
     Icon,
     Initials,
     SiteIcon,
-    StatusDot,
 
     /// <summary>[S-7037] The item's check: a ring, or a filled tick when done; a click toggles it.</summary>
     Check,

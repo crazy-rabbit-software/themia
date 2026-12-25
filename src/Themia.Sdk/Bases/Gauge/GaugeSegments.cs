@@ -79,22 +79,6 @@ public static class GaugeSegments
     public static bool Warns(ColourRole role) => role is ColourRole.Caution or ColourRole.Critical;
 
     /// <summary>
-    /// [S-18661] The gap between two segments in degrees on a ring of <paramref name="radius"/> (the stroke's middle), the
-    /// face drawn at <paramref name="pixels"/> device pixels a DIP: <see cref="GaugeLayout.Gap"/> rounded to whole device
-    /// pixels, never under one.
-    /// </summary>
-    public static double GapDegrees(double radius, double pixels)
-    {
-        if (radius <= 0 || !double.IsFinite(pixels) || pixels <= 0)
-        {
-            return 0;
-        }
-
-        var dip = Math.Max(1, Math.Round(GaugeLayout.Gap * pixels, MidpointRounding.AwayFromZero)) / pixels;
-        return 2 * Math.Asin(Math.Min(1, dip / (2 * radius))) * 180 / Math.PI;
-    }
-
-    /// <summary>
     /// [S-18661] The track as drawn: each segment of the <see cref="Whole"/> track over its share of the sweep, cut back by
     /// half of <paramref name="gap"/> degrees at each end that meets another (flat there), round at the arc's own two ends.
     /// </summary>

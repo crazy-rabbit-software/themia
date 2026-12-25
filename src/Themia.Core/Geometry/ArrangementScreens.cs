@@ -60,17 +60,6 @@ public static class ArrangementScreens
     }
 
     /// <summary>
-    /// [S-19605] The screen geometry is written on for <paramref name="layout"/>: the metrics <paramref name="metricsOf"/> gives
-    /// it (the host's: the display's that shows it) where they may write and are of its grid, else the screen it was made on
-    /// (<see cref="Own"/>; no <paramref name="metricsOf"/>, as no display shows it).
-    /// </summary>
-    public static ScreenMetrics WriteScreen(Arrangement layout, Func<Arrangement, ArrangementMetrics>? metricsOf)
-    {
-        ArgumentNullException.ThrowIfNull(layout);
-        return metricsOf?.Invoke(layout) is { Writable: true } metrics && GridGeometry.GridDims(metrics.Screen) == layout.Grid ? metrics.Screen : Own(layout);
-    }
-
-    /// <summary>
     /// [S-19605] The metrics <paramref name="layout"/> is laid out on among <paramref name="surfaces"/> (the primary
     /// first): the first that shows it, settled or not ([S-854]: a refit waits for it); none showing it, <see cref="Unshown"/>.
     /// </summary>

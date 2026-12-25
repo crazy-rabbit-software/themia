@@ -59,15 +59,6 @@ public static class TileRules
     public static double Below(bool label, bool state)
         => (label || state ? FamilySpace.S2 : 0) + (label ? FamilyType.Body.LineHeight : 0) + (state ? FamilyType.Caption.LineHeight : 0);
 
-    /// <summary>
-    /// [S-15740] A ringed tile's arm ring (a power button's) round its glyph of <paramref name="glyph"/>: the glyph is
-    /// <see cref="RingShare"/> of the ring, so the ring stands clear of it. The ring is drawn over the glyph's box, past
-    /// it on every side, never laid out: the glyph is the face's mark at its full step as every tile's, its name 8 under it
-    /// (WR-7: "Keep them together"; the ring's room had stood as a band between them, a 16 glyph in a 28 mark, the name 34
-    /// under a 27 glyph at 300 × 100); armed, the ring is the face's ink and the face is centred on it with its sentence.
-    /// </summary>
-    public static double RingAround(double glyph) => glyph > 0 && double.IsFinite(glyph) ? glyph / RingShare : 0;
-
     /// <summary>[S-6715] [S-6736] The roles of a tile of <paramref name="look"/> in <paramref name="state"/>.</summary>
     public static TileRoles Roles(TileLook look, TileState state) => (look, state) switch
     {
@@ -85,20 +76,11 @@ public static class TileRules
     public const int NameLines = 2;
 
     /// <summary>
-    /// [S-11882] The glyph's steps a Tile or Round tile climbs as its box grows (a round tile's circle, a
-    /// ringed tile's ring): the Readout steps, then the Hero steps up to 136 ([S-6737]: a one-readout widget).
-    /// </summary>
-    public static IReadOnlyList<TypeStep> GlyphSteps => [FamilyType.Big28, FamilyType.Big40, FamilyType.Hero68, FamilyType.Hero96, FamilyType.Hero136];
-
-    /// <summary>
     /// [S-11882] The room a name needs beside nothing, on <paramref name="name"/>'s step: a short name
     /// ("Wi-Fi", "Lock") on one line, as the 100-wide tile always held at Body (76 in the inset), grown
     /// with the name's step.
     /// </summary>
     public static double NameRoom(TypeStep name) => 76 * name.FontSize / FamilyType.BodySize;
-
-    /// <summary>[S-12806] The least inset round a glyph in a box too small for the family's: 4.</summary>
-    public const double TightInset = FamilySpace.S1;
 
     /// <summary>
     /// [S-11882] [S-11804] Where a new Tile or Round tile lands: the 28 glyph, its name on two lines and (a

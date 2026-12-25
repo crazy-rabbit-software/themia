@@ -2,23 +2,14 @@ using Themia.App.Services.Accounts;
 using Themia.Core.Accounts;
 using Themia.Core.Sync;
 using Themia.Sdk;
-using Themia.Sdk.Services;
 
 namespace Themia.Core.Settings;
 
 /// <summary>
 /// [S-3553] What stands under a line of settings › Accounts while it is being done or once it is done: a
-/// browser sign-in waiting, a device code to enter (<see cref="Code"/> on <see cref="Page"/>), a
-/// rename or a sign-out that failed. <see cref="Busy"/> draws the ring before the words.
+/// browser sign-in waiting, a rename or a sign-out that failed. <see cref="Busy"/> draws the ring before the words.
 /// </summary>
-public sealed record AccountStatus(string Text, bool Busy = false, bool Failed = false)
-{
-    /// <summary>[S-9919] A device-code sign-in's code, once the provider has given it.</summary>
-    public string? Code { get; init; }
-
-    /// <summary>[S-9919] Where the code is entered.</summary>
-    public Uri? Page { get; init; }
-}
+public sealed record AccountStatus(string Text, bool Busy = false, bool Failed = false);
 
 /// <summary>
 /// [S-3554] [S-3557] What settings › Accounts holds that is not the accounts: the forms being filled in
@@ -30,7 +21,6 @@ public sealed record AccountStatus(string Text, bool Busy = false, bool Failed =
 public sealed class AccountsMenuState
 {
     private readonly Dictionary<string, AccountStatus> _status = new(StringComparer.Ordinal);
-    private readonly Dictionary<ProviderId, AccountForm> _tokens = [];
 
     public AccountForm Imap { get; } = new(AccountFormKind.Imap, HostProviders.Imap);
 
@@ -45,20 +35,8 @@ public sealed class AccountsMenuState
     public AccountForm? FormFor(ProviderId provider)
         => provider == HostProviders.Imap ? Imap : provider == HostProviders.CalDav ? CalDav : provider == HostProviders.CardDav ? CardDav : null;
 
-    /// <summary>[S-9915] The pasted-token form of a provider whose sign-in is a token.</summary>
-    public AccountForm Token(ProviderId provider)
-    {
-        if (!_tokens.TryGetValue(provider, out var form))
-        {
-            form = new AccountForm(AccountFormKind.Token, provider);
-            _tokens[provider] = form;
-        }
-
-        return form;
-    }
-
     /// <summary>Every form there is now.</summary>
-    public IEnumerable<AccountForm> Forms => [Imap, CalDav, CardDav, .. _tokens.Values];
+    public IEnumerable<AccountForm> Forms => [Imap, CalDav, CardDav];
 
     /// <summary>What stands under the line of <paramref name="row"/>, or null.</summary>
     public AccountStatus? Status(string row) => _status.GetValueOrDefault(row);
@@ -121,8 +99,8 @@ public interface IAccountsMenuHost
     /// <summary>The forms and what stands under the lines.</summary>
     AccountsMenuState Menu { get; }
 
-    /// <summary>[S-1783] [S-9919] Sign in to <paramref name="provider"/> with <paramref name="member"/> (the browser, a device code), saying how it goes under <paramref name="row"/>.</summary>
-    void SignIn(ProviderId provider, ServiceAuth member, string row);
+    /// <summary>[S-1783] Sign in to <paramref name="provider"/> in the browser, saying how it goes under <paramref name="row"/>.</summary>
+    void SignIn(ProviderId provider, string row);
 
     /// <summary>[S-3555] Test or add what <paramref name="form"/> holds; how it went comes back on the form.</summary>
     void Try(AccountForm form, AccountTry what);
@@ -138,10 +116,4 @@ public interface IAccountsMenuHost
 
     /// <summary>[S-3551] Forget an account on this PC; a failure is said under <paramref name="row"/>.</summary>
     void SignOut(string accountId, string row);
-
-    /// <summary>Open a provider's page (where a code is entered, where a token is made, what an account may read).</summary>
-    void Open(Uri page);
-
-    /// <summary>[S-9919] Put a device code on the clipboard.</summary>
-    void Copy(string text);
 }

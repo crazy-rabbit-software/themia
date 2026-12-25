@@ -91,9 +91,9 @@ internal sealed class RenderHarness : IDisposable
         _services = true;
     }
 
-    /// <summary>A preview card host on the render's ticker and design; [S-9929] its kit cards replay <paramref name="fixtureState"/>.</summary>
-    public NoticeRender.RenderCardHost CardHost(string? fixtureState = null)
-        => new(Ticker) { Design = Design, FixtureState = fixtureState };
+    /// <summary>A preview card host on the render's ticker and design.</summary>
+    public NoticeRender.RenderCardHost CardHost()
+        => new(Ticker) { Design = Design };
 
     /// <summary>A card the render built: detached on dispose.</summary>
     public WidgetCard Track(WidgetCard card)

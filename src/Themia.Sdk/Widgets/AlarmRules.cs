@@ -245,9 +245,6 @@ public sealed class AlarmBook
     /// <summary>Whether any of them rings now.</summary>
     public bool AnyRinging => _set.Values.Any(entry => entry.Ringing is not null);
 
-    /// <summary>The keys ringing now.</summary>
-    public IReadOnlyList<string> RingingKeys => [.. _set.Where(pair => pair.Value.Ringing is not null).Select(pair => pair.Key)];
-
     public IReadOnlyCollection<string> Keys => _set.Keys;
 
     /// <summary>The alarm the book holds for <paramref name="key"/>, or null.</summary>

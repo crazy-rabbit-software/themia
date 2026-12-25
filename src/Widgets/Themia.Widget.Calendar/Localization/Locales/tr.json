@@ -9,7 +9,6 @@
   "styles.calendar.week": "Hafta",
   "styles.calendar.year": "Yıl",
   "widgetsA.calendar.allDayOn": "Tüm gün · {date}",
-  "widgetsA.calendar.birthday": "Doğum günü",
   "widgetsA.calendar.noEvents": "Etkinlik yok",
   "widgetsA.calendar.previous": "Önceki",
   "widgetsA.calendar.settings.agendaRange.days": {

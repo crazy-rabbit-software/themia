@@ -46,9 +46,6 @@ public sealed partial class KitList : Grid, IStatusRoom
     private readonly List<IDisposable> _rowHooks = [];
     private readonly List<Border> _rowElements = [];
 
-    /// <summary>[S-7034] The column titles over the rows (a table look's).</summary>
-    private readonly Grid _columnHeader = new();
-
     /// <summary>Each drawn time, so the ages are rewritten without rebuilding the rows.</summary>
     private readonly List<(TextBlock Text, KitWhen? When, KitTime Time)> _times = [];
 
@@ -103,10 +100,7 @@ public sealed partial class KitList : Grid, IStatusRoom
         // card's inset (its band and leading over it, KitPlan.RowOver), the last row's on the foot's (KitPlanner.Reach).
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        _columnHeader.Visibility = Visibility.Collapsed;
-        SetRow(_columnHeader, 0);
         SetRow(_scroll, 1);
-        Children.Add(_columnHeader);
 
         if (Checked)
         {
@@ -132,9 +126,6 @@ public sealed partial class KitList : Grid, IStatusRoom
 
     /// <summary>[S-1564] An empty list takes no keyboard.</summary>
     public bool WantsKeys => _items.Count > 0;
-
-    /// <summary>The focused item's place, or negative for none.</summary>
-    public int CursorIndex => _cursorIndex;
 
     /// <summary>[S-12815] A line of the widget's own stands over the list (a day's line): the rows start under it, not on the card's top edge.</summary>
     public bool UnderLine { get; set; }
@@ -181,10 +172,10 @@ public sealed partial class KitList : Grid, IStatusRoom
         _plan = plan;
         _area = area;
 
-        // [S-12815] The rows stand on the card's top edge unless the table's column titles or a line of the widget's own
-        // stand over them.
+        // [S-12815] The rows stand on the card's top edge unless a line of the widget's own
+        // stands over them.
         FrameworkElement part = Checked ? _checkHost! : _scroll;
-        if (plan.ColumnHeader || UnderLine)
+        if (UnderLine)
         {
             part.Margin = default;
         }
@@ -245,15 +236,6 @@ public sealed partial class KitList : Grid, IStatusRoom
         _fade = null;
     }
 
-    /// <summary>[S-7061] Rewrite every drawn time for <paramref name="now"/> (the ages on the ticker).</summary>
-    public void Retime(DateTimeOffset now)
-    {
-        foreach (var (text, when, time) in _times)
-        {
-            text.Text = KitText.When(Strings.Current, when, time, now);
-        }
-    }
-
     // ---- rows --------------------------------------------------------------------------------
 
     /// <summary>A draw of the plan at <paramref name="now"/>: the look's context, wired to this list's shared parts.</summary>
@@ -303,8 +285,6 @@ public sealed partial class KitList : Grid, IStatusRoom
         {
             _rows.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         }
-
-        _columnHeader.Visibility = _look.Titles(_columnHeader, draw) ? Visibility.Visible : Visibility.Collapsed;
 
         var sectioned = Sectioned;
         bool Heads(int i) => sectioned && _items[i].Group is { Heading: not null } group && (i == 0 || _items[i - 1].Group?.Key != group.Key);
@@ -443,14 +423,9 @@ public sealed partial class KitList : Grid, IStatusRoom
         }
     }
 
-    /// <summary>The row (or heading, or column titles) standing at the list's top end corner, under the status.</summary>
+    /// <summary>The row (or heading) standing at the list's top end corner, under the status.</summary>
     private FrameworkElement? TopEndRow()
     {
-        if (_plan.ColumnHeader && _columnHeader.Visibility == Visibility.Visible)
-        {
-            return _columnHeader;
-        }
-
         if (Checked)
         {
             if (_checks is not { } panel || panel.Children.Count == 0)
@@ -510,7 +485,7 @@ public sealed partial class KitList : Grid, IStatusRoom
         }
 
         var content = _heights.Total;
-        var room = KitPlanner.ListRoom(_plan, KitPlanner.ListHeight(_area), _area.Grid());
+        var room = KitPlanner.ListRoom(KitPlanner.ListHeight(_area));
         _scroll.Height = content <= room + LayoutMath.Tolerance || !_lines.Contains(true)
             ? Math.Min(content, room)
             : KitChecks.ViewEnd([.. _lines.Select((_, line) => _heights.Start(line + 1))], room, _lines);

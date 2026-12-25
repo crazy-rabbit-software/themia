@@ -67,53 +67,7 @@ public sealed class AgendaLabelTests
 
     // ---- filing --------------------------------------------------------------------------------
 
-    [Fact]
-    public void S105_AnEventStillRunningIsFiledUnderToday()
-        => Assert.Equal(Today, AgendaRules.FiledUnder(Today.AddDays(-2), Today));
-
-    [Fact]
-    public void S105_FutureAndCurrentDaysKeepTheirOwnHeading()
-    {
-        Assert.Equal(Today, AgendaRules.FiledUnder(Today, Today));
-        Assert.Equal(Today.AddDays(5), AgendaRules.FiledUnder(Today.AddDays(5), Today));
-    }
-
     // ---- in progress ---------------------------------------------------------------------------
-
-    private static readonly DateTimeOffset Noon = new(2026, 9, 24, 12, 0, 0, TimeSpan.Zero);
-
-    [Fact]
-    public void S105_RunningEventIsInProgress()
-        => Assert.True(AgendaRules.IsInProgress(false, Noon.AddMinutes(-30), Noon.AddMinutes(30), Noon));
-
-    [Fact]
-    public void S105_BoundariesAreHalfOpen()
-    {
-        // Starting exactly now has started; ending exactly now has ended.
-        Assert.True(AgendaRules.IsInProgress(false, Noon, Noon.AddMinutes(30), Noon));
-        Assert.False(AgendaRules.IsInProgress(false, Noon.AddMinutes(-30), Noon, Noon));
-    }
-
-    [Fact]
-    public void S105_NotYetStartedIsNotInProgress()
-        => Assert.False(AgendaRules.IsInProgress(false, Noon.AddMinutes(1), Noon.AddMinutes(30), Noon));
-
-    /// <summary>An event with no stated end has not been stated to have finished.</summary>
-    [Fact]
-    public void S105_NoEndMeansStillRunning()
-        => Assert.True(AgendaRules.IsInProgress(false, Noon.AddHours(-3), null, Noon));
-
-    /// <summary>
-    /// An all-day entry is a label on a date, not a span of the clock. Treating it as in progress
-    /// would mark every one of them "Now" from midnight onwards.
-    /// </summary>
-    [Fact]
-    public void S105_AllDayIsNeverInProgress()
-        => Assert.False(AgendaRules.IsInProgress(true, Noon.AddHours(-12), Noon.AddHours(12), Noon));
-
-    [Fact]
-    public void S105_NoStartIsNotInProgress()
-        => Assert.False(AgendaRules.IsInProgress(false, null, Noon.AddHours(1), Noon));
 
     // ---- monograms -----------------------------------------------------------------------------
 

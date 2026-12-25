@@ -4,13 +4,12 @@ using Themia.Sdk;
 
 namespace Themia.Core.Settings;
 
-/// <summary>[S-3554] Which form: a mail server, a calendar or contacts server, or a service's pasted token.</summary>
+/// <summary>[S-3554] Which form: a mail server, a calendar server or a contacts server.</summary>
 public enum AccountFormKind
 {
     Imap,
     CalDav,
     CardDav,
-    Token,
 }
 
 /// <summary>[S-3555] What a form's try does: signs in and keeps nothing (Test), or signs in and keeps the account (Add).</summary>
@@ -79,7 +78,7 @@ public sealed class AccountForm
     /// <summary>How the last try went; null while the form is being filled in.</summary>
     public AccountOutcome? Outcome { get; private set; }
 
-    /// <summary>Whether a password (or token) has been typed; what it is is never shown.</summary>
+    /// <summary>Whether a password has been typed; what it is is never shown.</summary>
     public bool HasPassword => _password.Length > 0;
 
     /// <summary>[S-522] The provider Themia knows the address's mail server of, or null (a mail server's form only).</summary>
@@ -110,17 +109,12 @@ public sealed class AccountForm
     /// [S-3555] What the form lacks before it can be tried, in the page's words; null when it can be.
     /// A mail server needs the address and its password, and a server: the one Themia knows, or the
     /// one set by hand (a host name, a port from 1 to 65535). A calendar or contacts server needs the
-    /// user name and its password, and its address. A pasted token needs the token.
+    /// user name and its password, and its address.
     /// </summary>
     public string? Problem
     {
         get
         {
-            if (Kind == AccountFormKind.Token)
-            {
-                return HasPassword ? null : Str.SettingsAccounts_PasteToken.Text();
-            }
-
             var at = Address.LastIndexOf('@');
             var named = Kind == AccountFormKind.Imap ? at > 0 && at < Address.Length - 1 : Address.Length > 0;
             if (!named || !HasPassword)
@@ -178,7 +172,7 @@ public sealed class AccountForm
 
     public bool SetNickname(string? typed) => Edit(Nickname, typed, v => Nickname = v);
 
-    /// <summary>The password (or token) typed, in place of the one before, which is wiped. Taken as typed: a space is a letter of it.</summary>
+    /// <summary>The password typed, in place of the one before, which is wiped. Taken as typed: a space is a letter of it.</summary>
     public bool SetPassword(string? typed)
     {
         var next = typed ?? string.Empty;

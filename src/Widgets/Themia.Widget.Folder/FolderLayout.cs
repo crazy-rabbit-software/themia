@@ -94,8 +94,8 @@ public static class FolderLayout
     public static double OverTitles(ItemGrid grid, bool breadcrumb, HeadPlace head = HeadPlace.Top)
         => HeadOver(grid, head) + (breadcrumb ? CrumbBand(grid, head) : 0);
 
-    /// <summary>The details table's titles: a Caption line and 8, as the kit's table ([S-7034]).</summary>
-    public static double ColumnHeaderHeight => KitPlanner.ColumnHeaderHeight;
+    /// <summary>The details table's titles: a Caption line and 8.</summary>
+    public static double ColumnHeaderHeight => FamilyType.Caption.LineHeight + FamilySpace.S2;
 
     /// <summary>Where a row's name starts inside its own inset: after the 16 lead and its gap.</summary>
     public static double NameStart => RowRules.NameStart(Lead);

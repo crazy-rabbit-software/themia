@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows ለሬዲዮዎቹ መዳረሻ አልሰጠም",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth ጠፍቷል",
   "widgetsA.bluetooth.unknownDevice": "ያልታወቀ መሣሪያ",
-  "widgetsA.catalog.bluetooth.description": "የተጣመሩ መሣሪያዎችና ባትሪያቸው",
-  "widget.battery.label": "ባትሪ"
+  "widgetsA.catalog.bluetooth.description": "የተጣመሩ መሣሪያዎችና ባትሪያቸው"
 }

@@ -14,8 +14,6 @@ public sealed record SamplePerson(string Name, string Email, string? JobTitle = 
 /// </summary>
 public static class SampleCast
 {
-    public const string WorkDomain = "lumen.example";
-
     /// <summary>Whose desktop it is.</summary>
     public static SamplePerson Owner { get; } = new("Robin Keller", "robin.keller@lumen.example", "Product manager", "Lumen Labs", "+41 44 555 01 22");
 

@@ -9,7 +9,6 @@
   "styles.calendar.week": "สัปดาห์",
   "styles.calendar.year": "ปี",
   "widgetsA.calendar.allDayOn": "ทั้งวัน · {date}",
-  "widgetsA.calendar.birthday": "วันเกิด",
   "widgetsA.calendar.noEvents": "ไม่มีกิจกรรม",
   "widgetsA.calendar.previous": "ก่อนหน้า",
   "widgetsA.calendar.settings.agendaRange.days": {

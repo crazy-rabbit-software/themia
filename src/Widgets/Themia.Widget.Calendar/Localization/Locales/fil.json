@@ -9,7 +9,6 @@
   "styles.calendar.week": "Linggo",
   "styles.calendar.year": "Taon",
   "widgetsA.calendar.allDayOn": "Buong araw · {date}",
-  "widgetsA.calendar.birthday": "Kaarawan",
   "widgetsA.calendar.noEvents": "Walang event",
   "widgetsA.calendar.previous": "Nakaraan",
   "widgetsA.calendar.settings.agendaRange.days": {

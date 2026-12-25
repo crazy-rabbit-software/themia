@@ -105,24 +105,7 @@ internal sealed partial class AppHost
         SettleSurfaces();
     }
 
-    /// <summary>[S-20898] Debug checks only: a read of the desktop that lists <paramref name="items"/>, as the shell's listing hands it on.</summary>
-    internal void ListDesktopForCheck(IReadOnlyList<Themia.Sdk.DesktopItem> items)
-    {
-        Files.HostDesktopItems.Instance.AdoptForCheck(items);
-        OnDesktopListed(items, []);
-    }
-
-    /// <summary>[S-13007] Debug checks only: Fences' "Create fence here" line on <paramref name="rect"/> (a fraction of <paramref name="surface"/>'s layout).</summary>
-    internal void CreateFenceForCheck(DesktopWindow surface, Themia.Core.Geometry.FracRect rect) => CreateFence(surface, rect, []);
-
-    /// <summary>[S-5554] Debug checks only: the background menu's Sort by <paramref name="by"/> line on <paramref name="surface"/>.</summary>
-    internal void SortForCheck(DesktopWindow surface, Themia.Core.Desktop.DesktopSortBy by) => SortDesk(surface, by);
-
 #endif
-    /// <summary>A connected display by its stable id, or null.</summary>
-    public MonitorTarget? FindDisplay(string id)
-        => _displays.FindIndex(d => d.Id == id) is var at and >= 0 ? _displays[at] : null;
-
     /// <summary>The surface whose display contains a point, in physical screen pixels — taskbar included.</summary>
     public DesktopWindow? SurfaceAt(int x, int y)
     {

@@ -61,14 +61,14 @@ public sealed partial class ViewLinksConformanceTests
     [Fact]
     public void S11907_specs_topic_table_is_the_one_the_descriptors_make()
     {
-        var spec = File.ReadAllText(RepoFiles.At("SPEC.md")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        var spec = File.ReadAllText(RepoFiles.At("docs", "spec", "surface.md")).Replace("\r\n", "\n", StringComparison.Ordinal);
         var start = spec.IndexOf(TableStart, StringComparison.Ordinal);
         var end = spec.IndexOf(TableEnd, StringComparison.Ordinal);
-        Assert.True(start >= 0 && end > start, "SPEC.md has no view-links table markers");
+        Assert.True(start >= 0 && end > start, "docs/spec/surface.md has no view-links table markers");
 
         var shown = spec[(start + TableStart.Length)..end].Trim('\n');
         var made = Table();
-        Assert.True(made == shown, "SPEC.md's view-links table is not the descriptors'; it should read:\n" + made);
+        Assert.True(made == shown, "docs/spec/surface.md's view-links table is not the descriptors'; it should read:\n" + made);
     }
 
     /// <summary>The topic table: each topic, its value, its lifetime, who publishes it and who follows it.</summary>

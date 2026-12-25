@@ -192,14 +192,11 @@ internal static class NoticeRender
         Fill = DesignApplier.Brush("SolidBackgroundFillColorBaseBrush", Colors.Black),
     };
 
-    /// <summary>A preview card host for the renders: the stand-in wallpaper's screen and backdrop while one is in use ([S-2119]), and the kit services' preview state. Also the motion render's ([S-1016]).</summary>
+    /// <summary>A preview card host for the renders: the stand-in wallpaper's screen and backdrop while one is in use ([S-2119]). Also the motion render's ([S-1016]).</summary>
     internal sealed class RenderCardHost(Ticker ticker) : PreviewCardHost(ticker)
     {
         /// <summary>The render's screen: the stand-in wallpaper's while one is in use ([S-2119]).</summary>
         protected override ScreenMetrics? Screen => RenderWallpaper.Screen;
-
-        /// <summary>[S-9929] The preview state this host's kit service cards replay; null for <c>items</c>.</summary>
-        public string? FixtureState { get; set; }
 
         /// <summary>[S-2119] The stand-in wallpaper's backdrop while one is in use.</summary>
         public override Backdrop? Backdrop => RenderWallpaper.Backdrop;

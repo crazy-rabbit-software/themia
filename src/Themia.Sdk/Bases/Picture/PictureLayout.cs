@@ -78,36 +78,6 @@ public sealed record PictureSpec(
     /// scale it is drawn at, in the room's middle; null: the row's own forms choose in the room.
     /// </summary>
     public PictureItemFit? ItemFit { get; init; }
-
-    /// <summary>The least height a foot band is drawn in: at the thin row's scale there its text is at the floor (<see cref="ScaleFloor.Text"/>).</summary>
-    public const double LeastFoot = 20;
-
-    /// <summary>
-    /// [S-20884] The spec with its foot band at a card's size: a list's thin row over the whole width, at its own size up to a new
-    /// card (<paramref name="natural"/>), larger with a larger one (at most <see cref="MostFoot"/>), in a strip lower than it
-    /// the strip itself with the row at the strip's scale, without buttons (<see cref="FootPressed"/>). Lower still: no foot.
-    /// </summary>
-    public PictureSpec Banded(double width, double height, SizeDip natural)
-    {
-        if (!(width > 0) || !(height >= LeastFoot))
-        {
-            return this with { Item = null };
-        }
-
-        var band = PictureLayout.Band;
-        var scale = height < band ? height / band : Math.Clamp(Math.Min(width / natural.Width, height / natural.Height), 1, MostFoot);
-        return this with
-        {
-            ItemRoom = band * scale,
-            ItemFit = new PictureItemFit(width / scale, band, scale) { Listed = true },
-        };
-    }
-
-    /// <summary>The most a foot band grows over a list's row: it is chrome, the picture is what grows.</summary>
-    public const double MostFoot = 1.6;
-
-    /// <summary>Whether a foot band in a card this high holds buttons: at the row's own size, where their glyphs read.</summary>
-    public static bool FootPressed(double height) => height + LayoutMath.Tolerance >= PictureLayout.Band;
 }
 
 /// <summary>[S-20880] The foot item's box at scale 1, the scale it is drawn at, and how far it stands off the room's middle (at scale 1).</summary>

@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows에서 무선 장치에 대한 액세스를 허용하지 않았습니다",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth가 꺼져 있습니다",
   "widgetsA.bluetooth.unknownDevice": "알 수 없는 장치",
-  "widgetsA.catalog.bluetooth.description": "페어링된 장치와 배터리",
-  "widget.battery.label": "배터리"
+  "widgetsA.catalog.bluetooth.description": "페어링된 장치와 배터리"
 }

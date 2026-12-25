@@ -166,11 +166,6 @@ public sealed class FamilyBlockRulesTests
         var missing = TileRules.Roles(TileLook.Tile, TileState.Unavailable);
         Assert.Null(missing.Fill);
         Assert.Equal(ColourRole.TextDisabled, missing.Glyph);
-
-        // Half its circle, 16 at least; the whole box of a tile.
-        Assert.Equal(34, ButtonForms.GlyphIn(TileLook.Round, 68, 1));
-        Assert.Equal(16, ButtonForms.GlyphIn(TileLook.Round, 28, 1));
-        Assert.Equal(28, ButtonForms.GlyphIn(TileLook.Tile, 28, 1));
     }
 
     [Theory]
@@ -191,19 +186,6 @@ public sealed class FamilyBlockRulesTests
             Assert.NotEqual(ColourRole.Accent, roles.Glyph);
             Assert.Equal(state == TileState.On, roles.Fill is not null || roles.Circle is not null);
         }
-    }
-
-    [Theory]
-    [InlineData(28, 37.333)]
-    [InlineData(96, 128)]
-    [InlineData(12, 16)]
-    public void S15740_a_ringed_glyph_is_the_mark_and_its_ring_stands_round_it(double glyph, double ring)
-    {
-        // The ring's room no longer stands between the glyph and its name (WR-7): the glyph is the mark at its step, the
-        // ring three quarters out from it, drawn past the mark's box.
-        Assert.Equal(ring, TileRules.RingAround(glyph), 3);
-        Assert.Equal(TileRules.RingShare, glyph / TileRules.RingAround(glyph), 6);
-        Assert.Equal(0, TileRules.RingAround(0));
     }
 
     [Fact]
@@ -303,15 +285,6 @@ public sealed class FamilyBlockRulesTests
     }
 
     [Theory]
-    [InlineData(1, 4)]
-    [InlineData(2, 2)]
-    [InlineData(3, 2)]
-    [InlineData(0, 4)]
-    [InlineData(9, 2)]
-    public void S12807_a_rows_band_is_what_its_height_leaves_over_and_under_its_text(int lines, double band)
-        => Assert.Equal(band, FamilyShape.RowBand(lines));
-
-    [Theory]
     [InlineData(10, 28)]    // 12 + 28 = 40: four cells
     [InlineData(12, 24)]    // 12 + 24 = 36: three cells of 12
     [InlineData(9.6, 26.4)] // 12 + 26.4 = 38.4: four cells of 9.6
@@ -326,12 +299,9 @@ public sealed class FamilyBlockRulesTests
     }
 
     [Fact]
-    public void S12834_a_line_on_the_cards_top_edge_and_a_field_over_rows_end_on_grid_lines()
+    public void S12834_a_field_over_rows_ends_on_a_grid_line()
     {
         var grid = ItemGrid.Default();
-
-        // The compact state or Set up line on the card's top edge: a row of 28 in whole cells.
-        Assert.Equal(30, LineRules.EdgeRow(grid), 6);
 
         // A widget's search field: the family's control of 28 from where it stands, grown to the next grid line.
         Assert.Equal(28, LineRules.Under(grid, FamilySpace.Inset, FamilyShape.Button), 6);

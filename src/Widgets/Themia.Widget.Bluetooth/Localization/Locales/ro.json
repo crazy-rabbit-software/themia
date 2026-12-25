@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows nu a acordat acces la emițătoare",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth este dezactivat",
   "widgetsA.bluetooth.unknownDevice": "Dispozitiv necunoscut",
-  "widgetsA.catalog.bluetooth.description": "Dispozitivele asociate și bateria lor",
-  "widget.battery.label": "Baterie"
+  "widgetsA.catalog.bluetooth.description": "Dispozitivele asociate și bateria lor"
 }

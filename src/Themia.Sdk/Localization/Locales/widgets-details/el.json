@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "Χωρητικότητα πλήρους φόρτισης",
   "details.battery.designCapacity": "Ονομαστική χωρητικότητα",
   "details.battery.cycles": "Αριθμός κύκλων",
-  "details.battery.chargeRate": "Ρυθμός φόρτισης",
   "details.battery.dischargeRate": "Ρυθμός εκφόρτισης",
   "details.battery.voltage": "Τάση",
   "details.battery.temperature": "Θερμοκρασία",

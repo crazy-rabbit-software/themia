@@ -95,25 +95,6 @@ public sealed class GaugeBaseTests
         Assert.Empty(GaugeSegments.Value(Load, 0, gap));
     }
 
-    [Theory]
-    [InlineData(1.0)]
-    [InlineData(1.25)]
-    [InlineData(1.5)]
-    [InlineData(2.0)]
-    [InlineData(0.75 * 1.5)]
-    [InlineData(0.1)]
-    public void S18661_the_gap_between_segments_is_whole_device_pixels_never_under_one(double pixels)
-    {
-        const double r = 66;
-        var degrees = GaugeSegments.GapDegrees(r, pixels);
-        var dip = 2 * r * Math.Sin(degrees * Math.PI / 360);
-        var drawn = dip * pixels;
-        Assert.Equal(Math.Round(drawn), drawn, 6);
-        Assert.True(drawn >= 1 - 1e-9);
-        Assert.Equal(Math.Max(1, Math.Round(GaugeLayout.Gap * pixels, MidpointRounding.AwayFromZero)), drawn, 6);
-        Assert.Equal(0, GaugeSegments.GapDegrees(0, pixels));
-    }
-
     [Fact]
     public void S18661_the_track_is_drawn_in_its_segments_a_gap_between_two_round_at_the_arcs_ends()
     {

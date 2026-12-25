@@ -21,30 +21,12 @@ internal sealed partial class AccountService
     // Tokens
     // -----------------------------------------------------------------------------------------
 
-    /// <summary>
-    /// [S-530] A bearer token for an OAuth account (Microsoft, Google): the stored
-    /// one while it has more than five minutes to live, else a fresh one. Refresh is single-flight per
-    /// account. A password account has no token and is refused.
-    /// </summary>
-    /// <exception cref="AccountException">
-    /// <see cref="AccountError.SignInRequired"/> when only the user can mend it; a network error otherwise.
-    /// </exception>
-    public async Task<string> GetAccessTokenAsync(string accountId, CancellationToken cancellation = default)
-        => (await TokenAsync(Require(accountId), cancellation).ConfigureAwait(false)).Token;
-
     /// <summary>The token and the sealed form it came from, so a 401 can say which token it rejected.</summary>
     private async Task<(string Token, string? Sealed)> TokenAsync(Account account, CancellationToken cancellation)
     {
-        var auth = AccountRules.AuthOf(account);
-        if (auth == AccountAuth.Password)
+        if (account.Provider.Auth() == AccountAuth.Password)
         {
             throw new AccountException(AccountError.Refused, $"{account.Label} signs in with a password, not a token.");
-        }
-
-        if (auth == AccountAuth.Token)
-        {
-            // [S-9919] A pasted token has nothing to renew: it works until the service says it does not.
-            return (OpenOrThrow(account, account.SealedAccessToken, SecretKind.Token), account.SealedAccessToken);
         }
 
         if (TokenExpiry.IsUsable(account.ExpiresAt, Now)
@@ -130,20 +112,14 @@ internal sealed partial class AccountService
         }
     }
 
-    /// <summary>[S-9910] The renewal of an account's sign-in, built from the member that signed it in.</summary>
+    /// <summary>[S-9910] The renewal of an account's sign-in, built from its provider's data.</summary>
     private static RequestTemplate RefreshRequest(Account account, string refreshToken)
     {
         var module = ProviderCatalog.Of(account.Provider);
-        ServiceAuth member = (ServiceAuth?)module.SignIn.Find<OAuthPkceLoopback>() ?? module.SignIn.Find<OAuthDeviceCode>()
+        var member = module.SignIn
             ?? throw new AccountException(AccountError.Refused, $"{account.Provider.Label()} has no sign-in to renew.");
-        var tokenUrl = member switch
-        {
-            OAuthPkceLoopback browser => browser.TokenUrl,
-            OAuthDeviceCode device => device.TokenUrl,
-            _ => throw new AccountException(AccountError.Refused, $"{account.Provider.Label()} has no sign-in to renew."),
-        };
 
-        return RequestTemplate.Form(tokenUrl, OAuthRequests.Refresh(member, refreshToken, SecretOrThrow(module, member)));
+        return RequestTemplate.Form(member.TokenUrl, OAuthRequests.Refresh(member, refreshToken, SecretOrThrow(module, member)));
     }
 
     /// <summary>
@@ -249,7 +225,7 @@ internal sealed partial class AccountService
 
         if (error == AccountError.SignInRequired)
         {
-            MarkProblem(account.Id, AccountRules.AuthOf(account) == AccountAuth.Password
+            MarkProblem(account.Id, account.Provider.Auth() == AccountAuth.Password
                 ? Str.Shell_Accounts_PasswordRefused.Text()
                 : Str.Shell_Accounts_ProviderRefused.Format(("provider", account.Provider.Label())));
         }
@@ -262,14 +238,14 @@ internal sealed partial class AccountService
     }
 
     /// <summary>
-    /// [S-531] [S-9903] The one renewal step of both send paths: send with the account's proof, and when an account
+    /// [S-531] The one renewal step of both send paths: send with the account's proof, and when an account
     /// that can renew is answered 401 (rejected before its stored expiry: revoked, rotated elsewhere), renew once,
     /// under its gate, and send once more with the new token.
     /// </summary>
     private async Task<AccountReply> SendRenewingAsync(Account account, string? token, string? sealedToken, Func<string?, Task<AccountReply>> send, CancellationToken cancellation)
     {
         var reply = await send(token).ConfigureAwait(false);
-        if (reply.Status == 401 && AccountRules.AuthOf(account) == AccountAuth.OAuthRefresh)
+        if (reply.Status == 401 && account.Provider.Auth() == AccountAuth.OAuthRefresh)
         {
             var (renewed, _) = await RefreshAsync(account.Id, sealedToken, cancellation).ConfigureAwait(false);
             reply = await send(renewed).ConfigureAwait(false);
@@ -277,10 +253,6 @@ internal sealed partial class AccountService
 
         return reply;
     }
-
-    /// <summary>An authorized GET; the body as text.</summary>
-    public async Task<string> GetStringAsync(string accountId, Uri url, CancellationToken cancellation = default, params (string Name, string Value)[] headers)
-        => (await SendAsync(accountId, Get(url, headers), cancellation).ConfigureAwait(false)).Body;
 
     /// <summary>An authorized GET of a JSON document, parsed through a source-generated contract.</summary>
     /// <exception cref="AccountException"><see cref="AccountError.BadResponse"/> when the body is not that shape.</exception>
@@ -361,7 +333,7 @@ internal sealed partial class AccountService
         var removed = new List<string>();
         string? cursor = null;
         Uri? url = first;
-        var pager = new ServicePager(dialect == DeltaDialect.Graph ? PagingKind.BodyLink : PagingKind.PageToken, maxItems, MaxPages, maxItems, 1, stopOnEmptyPage: false);
+        var pager = new ServicePager(dialect == DeltaDialect.Graph ? PagingKind.BodyLink : PagingKind.PageToken, maxItems, MaxPages, stopOnEmptyPage: false);
 
         while (url is not null)
         {
@@ -381,7 +353,7 @@ internal sealed partial class AccountService
             removed.AddRange(read.Removed);
             cursor = read.Cursor;
 
-            url = NextPage(first, url, pager.Next(url, null, read.Items.Count, dialect == DeltaDialect.Graph ? read.NextLink : read.NextPageToken), pager);
+            url = NextPage(first, url, pager.Next(url, read.Items.Count, dialect == DeltaDialect.Graph ? read.NextLink : read.NextPageToken), pager);
         }
 
         if (items.Count > maxItems)
@@ -476,7 +448,7 @@ internal sealed partial class AccountService
                 return;
         }
 
-        SetToken(request, AccountRules.MemberOf(account)?.Scheme ?? TokenScheme.Bearer, secret ?? string.Empty);
+        request.Headers.Authorization = new("Bearer", secret ?? string.Empty);
     }
 
     private string OpenOrThrow(Account account, string? sealedSecret, SecretKind what)
@@ -496,7 +468,6 @@ internal sealed partial class AccountService
     private enum SecretKind
     {
         SignIn,
-        Token,
         Password,
     }
 
@@ -504,13 +475,10 @@ internal sealed partial class AccountService
     private static string SecretProblem(SecretKind kind, SecretState state) => (state, kind) switch
     {
         (SecretState.Absent, SecretKind.SignIn) => Str.Shell_Secret_AbsentSignIn.Text(),
-        (SecretState.Absent, SecretKind.Token) => Str.Shell_Secret_AbsentToken.Text(),
         (SecretState.Absent, _) => Str.Shell_Secret_AbsentPassword.Text(),
         (SecretState.Plaintext, SecretKind.SignIn) => Str.Shell_Secret_PlainSignIn.Text(),
-        (SecretState.Plaintext, SecretKind.Token) => Str.Shell_Secret_PlainToken.Text(),
         (SecretState.Plaintext, _) => Str.Shell_Secret_PlainPassword.Text(),
         (_, SecretKind.SignIn) => Str.Shell_Secret_UnreadableSignIn.Text(),
-        (_, SecretKind.Token) => Str.Shell_Secret_UnreadableToken.Text(),
         _ => Str.Shell_Secret_UnreadablePassword.Text(),
     };
 
@@ -531,7 +499,7 @@ internal sealed partial class AccountService
         Func<JsonElement, string?> nextPage)
     {
         var items = new List<T>();
-        var pager = new ServicePager(paging, maxItems, MaxPages, maxItems, 1);
+        var pager = new ServicePager(paging, maxItems, MaxPages);
         Uri? url = first;
 
         while (url is not null)
@@ -570,7 +538,7 @@ internal sealed partial class AccountService
                 throw new AccountException(AccountError.BadResponse, $"{url.Host} sent a page that does not parse: {ex.Message}", reply.Status, ex);
             }
 
-            url = NextPage(first, url, pager.Next(url, null, count, next), pager);
+            url = NextPage(first, url, pager.Next(url, count, next), pager);
         }
 
         return items;

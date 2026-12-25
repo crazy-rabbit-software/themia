@@ -68,14 +68,6 @@ public static class BirthdayRules
             ? $"{birthday.Name} ({age.ToString(CultureInfo.InvariantCulture)})"
             : birthday.Name;
 
-    /// <summary>The first word of the name, for a chip too narrow for the whole of it.</summary>
-    public static string FirstName(string name)
-    {
-        var trimmed = name.Trim();
-        var space = trimmed.IndexOf(' ', StringComparison.Ordinal);
-        return space > 0 ? trimmed[..space] : trimmed;
-    }
-
     /// <summary>
     /// A birthday from parts (Google People's <c>{year, month, day}</c>): null without a name or a
     /// valid month and day; a year outside <see cref="EarliestYear"/>..9999 is dropped, not kept.

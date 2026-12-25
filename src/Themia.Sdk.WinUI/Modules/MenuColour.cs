@@ -19,8 +19,6 @@ public sealed class MenuColour
 
     public const double OpacityMax = 1.0;
 
-    public const double OpacityStep = 0.05;
-
     private readonly Action<string>? _setColour;
     private readonly Action<FillChoice>? _setFill;
     private readonly Action<FillChoice?>? _previewFill;
@@ -104,9 +102,6 @@ public sealed class MenuColour
     /// <summary>A fill's Transparent holds.</summary>
     public bool TransparentHolds => Fill is { Kind: FillKind.Transparent };
 
-    /// <summary>A fill holds a colour, so its Opacity means something.</summary>
-    public bool HasOpacity => Fill is { Kind: FillKind.Colour };
-
     /// <summary>A fill's colour's opacity; 1 when it is not a colour (a colour picked next starts opaque).</summary>
     public double Opacity => Fill is { Kind: FillKind.Colour } colour ? colour.Opacity : 1.0;
 
@@ -144,40 +139,6 @@ public sealed class MenuColour
         {
             Store(FillChoice.Transparent());
         }
-    }
-
-    /// <summary>A fill's opacity, on the colour that holds; nothing while no colour holds.</summary>
-    public void ChooseOpacity(double opacity)
-    {
-        if (Fill is { Kind: FillKind.Colour } colour)
-        {
-            Store(FillChoice.Of(colour.Colour, opacity));
-        }
-    }
-
-    /// <summary>
-    /// [S-3731] A fill's Opacity as the colour submenu's inline slider (10 % to 100 % in fives,
-    /// written as <paramref name="format"/> writes a fraction): a drag previews the colour at that
-    /// opacity, the release stores it once. Null for a colour, which has no opacity; at a fixed 100 %
-    /// while the fill holds no colour (the host greys it).
-    /// </summary>
-    public MenuSlider? OpacitySlider(Func<double, string> format)
-    {
-        ArgumentNullException.ThrowIfNull(format);
-        if (!IsFill)
-        {
-            return null;
-        }
-
-        var colour = Fill is { Kind: FillKind.Colour } held ? held.Colour : null;
-        return new MenuSlider(
-            HasOpacity ? Opacity : (Mixed ? null : OpacityMax),
-            OpacityMin,
-            OpacityMax,
-            OpacityStep,
-            format,
-            ChooseOpacity,
-            _previewFill is { } preview && colour is not null ? v => preview(v is { } o ? FillChoice.Of(colour, o) : null) : null);
     }
 
     /// <summary>What the custom colour dialog gave: the colour, and for a fill its alpha as the opacity.</summary>

@@ -22,16 +22,11 @@ public readonly record struct CalendarPeriod(
 
     public const int WeekMinDays = 1;
 
-    public const int WeekMaxDays = 14;
-
     /// <summary>
     /// [S-16452] The most days the week's day strip shows: more than any screen holds at its 40 a day (the days never run
     /// out, [S-14410]: the card shows every day it reaches), so the bound never leaves room at a wide card's right.
     /// </summary>
     public const int StripMostDays = 128;
-
-    /// <summary>[S-3637] A working week, which settings name beside the whole one.</summary>
-    public const int WorkWeekDays = 5;
 
     public const int AgendaDefaultCount = 20;
 

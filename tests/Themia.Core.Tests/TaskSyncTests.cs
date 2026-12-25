@@ -176,68 +176,6 @@ public sealed class TaskSyncTests
 
     // ---- [S-596] the Today fan-out -------------------------------------------------------------------
 
-    private static readonly IReadOnlyList<TaskListInfo> TwoLists = [new("L1", "One", true), new("L2", "Two", false)];
-
-    [Fact]
-    public async Task S596_fans_out_across_lists()
-    {
-        var got = await TaskFanOut.AcrossListsAsync(
-            TwoLists,
-            (id, _) => Task.FromResult<IReadOnlyList<TaskItem>>([new TaskItem($"{id}-t", id, "x", false)]),
-            CancellationToken.None);
-
-        Assert.Equal(["L1-t", "L2-t"], got.Select(t => t.Id));
-    }
-
-    [Fact]
-    public async Task S596_skips_a_failing_list()
-    {
-        var skipped = new List<string>();
-        var got = await TaskFanOut.AcrossListsAsync(
-            TwoLists,
-            (id, _) => id == "L1"
-                ? Task.FromException<IReadOnlyList<TaskItem>>(new AccountException(AccountError.Forbidden, "no"))
-                : Task.FromResult<IReadOnlyList<TaskItem>>([new TaskItem("t", id, "x", false)]),
-            CancellationToken.None,
-            (list, _) => skipped.Add(list.Id));
-
-        Assert.Equal(["t"], got.Select(t => t.Id));
-        Assert.Equal(["L1"], skipped);
-    }
-
-    [Fact]
-    public async Task S596_surfaces_the_error_when_every_list_fails()
-    {
-        var error = await Assert.ThrowsAsync<AccountException>(() => TaskFanOut.AcrossListsAsync(
-            TwoLists,
-            (_, _) => Task.FromException<IReadOnlyList<TaskItem>>(new AccountException(AccountError.SignInRequired, "sign in")),
-            CancellationToken.None));
-
-        Assert.Equal(AccountError.SignInRequired, error.Error);
-    }
-
-    [Fact]
-    public async Task S596_an_account_with_no_lists_has_an_empty_Today_not_an_error()
-        => Assert.Empty(await TaskFanOut.AcrossListsAsync([], (_, _) => throw new InvalidOperationException(), CancellationToken.None));
-
-    [Fact]
-    public async Task S596_stops_at_fifty_lists()
-    {
-        var lists = Enumerable.Range(0, 80).Select(i => new TaskListInfo($"L{i}", "x", false)).ToList();
-        var asked = 0;
-
-        await TaskFanOut.AcrossListsAsync(
-            lists,
-            (_, _) =>
-            {
-                asked++;
-                return Task.FromResult<IReadOnlyList<TaskItem>>([]);
-            },
-            CancellationToken.None);
-
-        Assert.Equal(TaskRules.TodayMaxLists, asked);
-    }
-
     // ---- [S-612] when a task was finished ------------------------------------------------------------
 
     [Fact]

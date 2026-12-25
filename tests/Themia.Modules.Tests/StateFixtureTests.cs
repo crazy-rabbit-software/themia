@@ -9,8 +9,7 @@ namespace Themia.Modules.Tests;
 
 /// <summary>
 /// [S-44] A state file of the shape users have: one widget of every kind with its default config,
-/// generated once (Fixtures/state-every-kind.json, ids w00.., not anyone's real file). The module
-/// registry work (docs/WIDGET-KIT.md section 11.1, M2) moves every per-kind table; this pins that
+/// generated once (Fixtures/state-every-kind.json, ids w00.., not anyone's real file). This pins that
 /// such a file still loads with no repair and writes back byte for byte.
 /// </summary>
 public sealed class StateFixtureTests

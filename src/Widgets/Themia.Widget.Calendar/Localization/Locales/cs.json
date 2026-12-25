@@ -10,7 +10,6 @@
   "styles.calendar.week": "Týden",
   "styles.calendar.year": "Rok",
   "widgetsA.calendar.allDayOn": "Celý den · {date}",
-  "widgetsA.calendar.birthday": "Narozeniny",
   "widgetsA.calendar.noEvents": "Žádné události",
   "widgetsA.calendar.previous": "Předchozí",
   "widgetsA.calendar.settings.agendaRange.days": {

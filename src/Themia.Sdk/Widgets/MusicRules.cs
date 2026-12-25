@@ -208,13 +208,6 @@ public static class MusicRules
         _ => false,
     };
 
-    /// <summary>
-    /// [S-1465] The fraction of the bar under a pointer at <paramref name="x"/> on a bar
-    /// <paramref name="width"/> wide, 0..1. Off either end is the end, and a bar not laid out yet is 0.
-    /// </summary>
-    public static double ScrubFraction(double x, double width)
-        => width > 0 && double.IsFinite(x) ? Math.Clamp(x / width, 0, 1) : 0;
-
     /// <summary>[S-1465] The position a fraction of the bar stands for. Nothing to seek in a track with no length.</summary>
     public static TimeSpan SeekTarget(double fraction, TimeSpan duration)
         => duration > TimeSpan.Zero && double.IsFinite(fraction)

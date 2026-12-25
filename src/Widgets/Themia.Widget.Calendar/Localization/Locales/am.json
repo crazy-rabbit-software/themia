@@ -9,7 +9,6 @@
   "styles.calendar.week": "ሳምንት",
   "styles.calendar.year": "ዓመት",
   "widgetsA.calendar.allDayOn": "ሙሉ ቀን · {date}",
-  "widgetsA.calendar.birthday": "የልደት ቀን",
   "widgetsA.calendar.noEvents": "ምንም ክስተት የለም",
   "widgetsA.calendar.previous": "ያለፈው",
   "widgetsA.calendar.settings.agendaRange.days": {

@@ -61,13 +61,6 @@ public sealed record Account
     public DateTimeOffset AddedAt { get; init; }
 
     /// <summary>
-    /// [S-9919] Which of its provider's sign-in members signed it in, when the provider offers more than
-    /// one kind (a device code and a pasted token); null for the provider's only flow (Microsoft and
-    /// Google's browser, the password forms).
-    /// </summary>
-    public SignInKind? SignedInWith { get; init; }
-
-    /// <summary>
     /// [S-3563] [S-3564] The categories switched off for this account (WR-106): none for a new account, every one of
     /// them a category its provider offers (<see cref="AccountCategories.Of"/>). What it feeds is
     /// <see cref="AccountCategories.Synced"/> of its provider's features and these.
@@ -129,9 +122,6 @@ public sealed class StoredAccount
 
     public DateTimeOffset? AddedAt { get; set; }
 
-    /// <summary>[S-9919] <c>browser</c>, <c>deviceCode</c> or <c>pastedToken</c>; absent for the provider's only flow.</summary>
-    public string? SignIn { get; set; }
-
     /// <summary>[S-3564] The categories switched off (<c>mail</c>, <c>calendar</c>, <c>contacts</c>, <c>tasks</c>); absent when every one is on.</summary>
     public List<string?>? SyncOff { get; set; }
 
@@ -155,7 +145,6 @@ public sealed class StoredAccount
             Password = account.SealedPassword,
             ExpiresAt = account.ExpiresAt,
             AddedAt = account.AddedAt,
-            SignIn = account.SignedInWith is { } kind ? SignInKinds.Wire(kind) : null,
             SyncOff = account.Off.IsEmpty ? null : [.. account.Off.Members.Select(f => (string?)f.Value)],
         };
     }

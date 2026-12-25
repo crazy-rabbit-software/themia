@@ -46,10 +46,6 @@ public readonly record struct LineInk(double Over, double Under)
         return new LineInk(Math.Max(line.Over, baseline - reach), line.Under);
     }
 
-    /// <summary>Whether <paramref name="text"/> draws no capital or figure: dashes, dots and spaces (a placeholder).</summary>
-    public static bool Capless(string? text)
-        => !string.IsNullOrEmpty(text) && text.All(c => c is '-' or '‒' or '–' or '—' or '−' or '.' or '·' or ' ');
-
     /// <summary>A text line on <paramref name="step"/>: its leading over its capitals and under its baseline.</summary>
     public static LineInk Of(TypeStep step)
     {

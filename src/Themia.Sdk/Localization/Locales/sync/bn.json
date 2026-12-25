@@ -1,6 +1,5 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "sync.updated": "আপডেট হয়েছে {time}",
   "sync.stateUpdated": "{state} · আপডেট হয়েছে {time}",
   "sync.pending": {
     "one": "{count}টি পরিবর্তন সিঙ্কের অপেক্ষায়",

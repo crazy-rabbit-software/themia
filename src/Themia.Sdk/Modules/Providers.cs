@@ -5,9 +5,6 @@ namespace Themia.Sdk;
 /// <summary>
 /// [S-6910] A provider module: an account or data service widgets read from, declared with
 /// <c>[assembly: ThemiaProvider(id, typeof(M))]</c> (docs/WIDGET-KIT.md section 4.3). It has no UI.
-/// A member is added here when a table of the host's moves onto it, and the table goes in the same
-/// commit (the kit's sign-in strategies, its service descriptor and its build secret come with
-/// section 11.2's steps).
 /// </summary>
 public interface IProviderModule
 {
@@ -43,26 +40,18 @@ public interface IProviderModule
     /// </summary>
     CadenceRow? Cadence { get; }
 
-    /// <summary>
-    /// [S-9910] How its accounts sign in, in the order settings › Accounts offers them: the members of
-    /// the closed set the host runs (<c>ServiceSignIn</c>). None for a provider whose accounts the host
-    /// adds through a password form (IMAP, CalDAV, CardDAV).
-    /// </summary>
-    Services.ProviderSignIn SignIn => Services.ProviderSignIn.None;
-
-    /// <summary>[S-9902] Its kit service, or null for a provider whose data the host reads itself (mail, calendars, contacts, tasks).</summary>
-    Services.ServiceDescriptor? Service => null;
+    /// <summary>[S-9910] How its accounts sign in in the browser; null for a provider whose accounts the host adds through a password form (IMAP, CalDAV, CardDAV).</summary>
+    Services.OAuthPkceLoopback? SignIn => null;
 
     /// <summary>
-    /// [S-9917] Its key in <c>THEMIA_CLIENT_SECRETS</c> when a sign-in member's secret is
+    /// [S-9917] Its key in <c>THEMIA_CLIENT_SECRETS</c> when its sign-in needs a secret:
     /// <see cref="Services.ClientSecretRule.BuildTime"/>; null otherwise.
     /// </summary>
     string? BuildSecret => null;
 }
 
 /// <summary>
-/// The features the host itself serves from a signed-in account ([S-502]); a kit service's feature
-/// is its provider's id (docs/WIDGET-KIT.md section 5.7).
+/// The features the host itself serves from a signed-in account ([S-502]).
 /// </summary>
 public static class HostFeatures
 {

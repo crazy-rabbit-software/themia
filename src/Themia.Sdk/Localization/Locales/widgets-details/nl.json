@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "Volledige oplaadcapaciteit",
   "details.battery.designCapacity": "Ontwerpcapaciteit",
   "details.battery.cycles": "Aantal cycli",
-  "details.battery.chargeRate": "Oplaadsnelheid",
   "details.battery.dischargeRate": "Ontlaadsnelheid",
   "details.battery.voltage": "Spanning",
   "details.battery.temperature": "Temperatuur",

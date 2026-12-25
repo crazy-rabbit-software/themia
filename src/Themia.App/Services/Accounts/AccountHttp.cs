@@ -31,9 +31,6 @@ internal sealed record AccountReply(int Status, string Body, Uri FinalUrl, strin
     /// <c>Last-Modified</c>, rate-limit budgets).
     /// </summary>
     public IReadOnlyDictionary<string, string> Headers { get; init; } = NoHeaders;
-
-    /// <summary>The body as it came, for a caller that reads bytes (a kit service's reply).</summary>
-    public byte[] Raw { get; init; } = [];
 }
 
 /// <summary>
@@ -62,9 +59,6 @@ internal sealed class RequestTemplate
     /// <summary>Extra headers the caller wants (Accept, Prefer, Depth, a provider's own).</summary>
     public List<(string Name, string Value)> Headers { get; } = [];
 
-    /// <summary>[S-9905] An entity tag the caller holds: the server answers 304 when it still matches.</summary>
-    public string? IfNoneMatch { get; set; }
-
     /// <summary>A form post, the shape every token endpoint takes.</summary>
     public static RequestTemplate Form(Uri url, IEnumerable<KeyValuePair<string, string>> fields)
     {
@@ -85,11 +79,6 @@ internal sealed class RequestTemplate
             {
                 request.Content.Headers.ContentType = MediaTypeHeaderValue.Parse(ContentType);
             }
-        }
-
-        if (IfNoneMatch is { } tag && EntityTagHeaderValue.TryParse(tag, out var entity))
-        {
-            request.Headers.IfNoneMatch.Add(entity);
         }
 
         foreach (var (name, value) in Headers)
@@ -147,6 +136,5 @@ internal static class AccountHttp
         => new(answer.Status, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: false).GetString(answer.Body), answer.FinalUrl, answer.ContentType, answer.ETag)
         {
             Headers = answer.Headers,
-            Raw = answer.Body,
         };
 }

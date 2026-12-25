@@ -55,6 +55,9 @@ public sealed class HeadedConfigTests
         var broken = Make(kind, h => (h.RollUp, h.RolledUp) = (false, true));
         Assert.NotEmpty(broken.Repair());
         Assert.False(((IHeaded)broken).Head.RolledUp);
+        var strange = Make(kind, h => (h.Place, h.Title) = ((HeadPlace)9, "Desk"));
+        Assert.NotEmpty(strange.Repair());
+        Assert.Equal((HeadPlace.Top, "Desk"), (((IHeaded)strange).Head.Place, Assert.IsAssignableFrom<IHeaded>(strange.Clone()).Head.Title));
         ((IHeaded)broken).Head = null!;
         broken.Repair();
         Assert.NotNull(((IHeaded)broken).Head);

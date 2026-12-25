@@ -188,10 +188,6 @@ public sealed class KitTests
         => Assert.Equal(2, KitMenu.Lines([Open, Open with { Label = "Again" }, CopyLink]).Count);
 
     [Fact]
-    public void S7010_no_action_kind_changes_how_a_widget_looks()
-        => Assert.DoesNotContain(Enum.GetNames<KitActionKind>(), n => n is "View" or "Sort" or "Column" or "Show" or "Style" or "Filter");
-
-    [Fact]
     public void S7012_every_kit_icon_and_action_kind_has_its_glyph()
     {
         Assert.All(Enum.GetValues<KitIcon>(), icon => Assert.False(string.IsNullOrEmpty(KitIcons.Glyph(icon))));
@@ -272,7 +268,7 @@ public sealed class KitTests
         var area = new WidgetArea(width, height);
         var plan = KitPlanner.Plan(area, Rich, KitShow.All);
 
-        Assert.True(KitPlanner.ListRoom(plan, KitPlanner.ListHeight(area)) > 0, tier);
+        Assert.True(KitPlanner.ListRoom(KitPlanner.ListHeight(area)) > 0, tier);
 
         // [S-14810] The rows keep their one size, their natural in whole cells, at every tier.
         Assert.Equal(ItemGrid.Default().Whole(FamilyShape.RowHeight(plan.Lines)), plan.RowHeight, 6);
@@ -299,7 +295,7 @@ public sealed class KitTests
             Assert.Equal(room, plan.Reach.Room, 6);
             Assert.Equal((int)Math.Ceiling((room - 0.5) / optimal), plan.Reach.Shown);
             Assert.True(plan.Reach.Shown >= rows);
-            Assert.Equal(room, KitPlanner.ListRoom(plan, KitPlanner.ListHeight(new WidgetArea(300, height))), 6);
+            Assert.Equal(room, KitPlanner.ListRoom(KitPlanner.ListHeight(new WidgetArea(300, height))), 6);
         }
     }
 

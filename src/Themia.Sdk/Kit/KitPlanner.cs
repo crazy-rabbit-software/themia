@@ -27,12 +27,6 @@ public enum KitRowLook
     Line,
 
     /// <summary>
-    /// [S-7034] One line of the user's columns in the user's order (<see cref="KitColumn"/>), each at
-    /// least its own width, with the columns' titles over them where the config has them. Mail.
-    /// </summary>
-    Table,
-
-    /// <summary>
     /// [S-7037] An item with a check: the lead is the check (a ring, the accent's filled tick when done,
     /// the ring in the item's tone when it is late), the title struck through when done, the due as its
     /// value in the item's tone, the subtitle (a list's name) on the second line. Rows in one or two
@@ -42,23 +36,8 @@ public enum KitRowLook
     Check,
 }
 
-/// <summary>[S-7034] A table look's column: which field of the item it shows.</summary>
-public enum KitColumn
-{
-    Title,
-    Subtitle,
-    Preview,
-    When,
-
-    /// <summary>The item's first badge.</summary>
-    Badge,
-}
-
-/// <summary>[S-7034] One table column at the width it gets: a fixed width, or a share of what is left.</summary>
-public readonly record struct KitColumnFit(KitColumn Column, double Width, double Star);
-
-/// <summary>[S-7030] What the user chose for a kit list: the optional fields on and a table's columns in their order.</summary>
-public sealed record KitChoices(KitShow Shows, IReadOnlyList<KitColumn>? Columns = null)
+/// <summary>[S-7030] What the user chose for a kit list: the optional fields on.</summary>
+public sealed record KitChoices(KitShow Shows)
 {
     /// <summary>[S-7037] How many items the list holds (two columns only when one would not hold them).</summary>
     public int Count { get; init; }
@@ -121,12 +100,6 @@ public sealed record KitSpec(
     /// <summary>[S-21600] The least width of a column of its items (<see cref="Items.ItemShape.ColumnLeast"/>).</summary>
     public double ColumnLeast { get; init; } = Items.ItemLayout.ColumnLeast;
 
-    /// <summary>[S-7034] A table column's title, in the current language.</summary>
-    public Func<KitColumn, string>? ColumnHeading { get; init; }
-
-    /// <summary>[S-7034] How a table's time column writes it.</summary>
-    public KitTime ColumnTime { get; init; } = KitTime.Stamp;
-
     /// <summary>
     /// [S-7038] The check look's add row ("Add a task"), in the current language; its box says the same while it is empty
     /// ([S-15793]: a click changes nothing but the caret).
@@ -163,8 +136,6 @@ public sealed record KitSpec(
 /// <param name="Preview">The preview: on the third line under a subtitle, else on the second.</param>
 /// <param name="When">The time, as the row's value.</param>
 /// <param name="Badges">[S-7032] The first badge after the subtitle.</param>
-/// <param name="ColumnHeader">[S-7034] The table's column titles over its rows.</param>
-/// <param name="Table">[S-7034] The table's columns at their widths, in the user's order; null for any other look.</param>
 /// <param name="RowHeight">The rows' one height: <see cref="FamilyShape.RowHeight"/> of <see cref="Lines"/> in whole cells, its one fixed size ([S-14810], <see cref="KitPlanner.Reach"/>).</param>
 /// <param name="HeadingHeight">[S-12834] [S-21609] A group heading's height: 30 in whole cells, whatever its rows' (<see cref="KitPlanner.Heading"/>).</param>
 public readonly record struct KitPlan(
@@ -177,8 +148,6 @@ public readonly record struct KitPlan(
     bool Preview,
     bool When,
     bool Badges = false,
-    bool ColumnHeader = false,
-    IReadOnlyList<KitColumnFit>? Table = null,
     double RowHeight = FamilyShape.Row1,
     double HeadingHeight = FamilyShape.Row1)
 {
@@ -217,31 +186,10 @@ public readonly record struct KitPlan(
 /// </summary>
 public static class KitPlanner
 {
-    /// <summary>[S-7034] The table's column titles: one Caption line and the gap under it.</summary>
-    public static double ColumnHeaderHeight => FamilyType.Caption.LineHeight + FamilySpace.S2;
-
-    /// <summary>
-    /// [S-14500] [S-12815] The column titles' natural band, as one length from the card's top edge: their Caption line with
-    /// the card's inset over it, what a table's sizing counts (<see cref="KitSizing.Parts"/>) in whole cells of its grid (30
-    /// on the default grid of 10, a one-line row's).
-    /// </summary>
-    public static double TitlesOver => FamilySpace.Inset + FamilyType.Caption.LineHeight;
-
-    /// <summary>
-    /// [S-12834] [S-14500] [S-12815] The column titles' band on <paramref name="grid"/>, standing on the card's top edge as a
-    /// row does: <see cref="TitlesOver"/> grown to end on a grid line, the titles centred in it as a row's text and the rows
-    /// starting right under it on that line (WR-1: no room over the titles nor between them and the first row; WR-5, WR-6).
-    /// On the default grid of 10: 30.
-    /// </summary>
-    public static double TitlesBand(Themia.Core.Widgets.ItemGrid grid) => grid.Whole(TitlesOver);
-
-    /// <summary>[S-7034] The gap between table columns: the family's column gap.</summary>
-    public const double ColumnGap = FamilySpace.ColumnGap;
-
     /// <param name="shows">The optional fields the user has on (the spec's <see cref="KitSpec.Optional"/> bounds them).</param>
     public static KitPlan Plan(WidgetArea area, KitSpec spec, KitShow shows) => Plan(area, spec, new KitChoices(shows));
 
-    /// <param name="choices">What the user chose: the optional fields (bounded by the spec's <see cref="KitSpec.Optional"/>), a table's columns.</param>
+    /// <param name="choices">What the user chose: the optional fields (bounded by the spec's <see cref="KitSpec.Optional"/>).</param>
     public static KitPlan Plan(WidgetArea area, KitSpec spec, KitChoices choices)
     {
         ArgumentNullException.ThrowIfNull(spec);
@@ -264,18 +212,14 @@ public static class KitPlanner
     public static double ListHeight(WidgetArea area) => Math.Max(0, area.Height + FamilySpace.Inset);
 
     /// <summary>
-    /// [S-6712] [S-14810] The room <paramref name="plan"/>'s rows stand in down a list <paramref name="height"/> tall: under the
-    /// table's column titles when it has them; the rows at their fixed size from its top, the last one its end reaches cut.
+    /// [S-6712] [S-14810] The room a list's rows stand in down a list <paramref name="height"/> tall: the
+    /// rows at their fixed size from its top, the last one its end reaches cut.
     /// </summary>
-    public static double ListRoom(KitPlan plan, double height, ItemGrid? grid = null)
-    {
-        var room = height - (plan.ColumnHeader ? TitlesBand(grid ?? ItemGrid.Default()) : 0);
-        return double.IsFinite(room) ? Math.Max(0, room) : 0;
-    }
+    public static double ListRoom(double height) => double.IsFinite(height) ? Math.Max(0, height) : 0;
 
     /// <summary>
     /// [S-12807] [S-14810] Rows of <paramref name="lines"/> lines in <paramref name="area"/> (less
-    /// <paramref name="reserved"/>: a table's titles, an add row): at their one fixed size, touching, from the view's top,
+    /// <paramref name="reserved"/>: an add row): at their one fixed size, touching, from the view's top,
     /// as many as the card reaches (<see cref="ItemSize.Rows"/>); one before the box is measured.
     /// </summary>
     public static RowReach Reach(WidgetArea area, int lines, double reserved = 0, bool edge = true)
@@ -296,7 +240,7 @@ public static class KitPlanner
         var on = choices.Shows & spec.Optional;
         bool Has(KitShow field) => (on & field) == field;
 
-        return spec.Look == KitRowLook.Table ? SizedTable(area, choices, choices.Rows, Has) : Sized(area, spec, choices.Rows, Has);
+        return Sized(area, spec, choices.Rows, Has);
     }
 
     /// <summary>
@@ -315,72 +259,5 @@ public static class KitPlanner
         var columns = ColumnsOf(area, spec, rows);
         return new KitPlan(spec.Look, columns, Math.Max(0, area.Width) / columns, lines, has(KitShow.Lead), subtitle, preview, has(KitShow.When), has(KitShow.Badges) && subtitle, HeadingHeight: Heading(area)) { Density = rows.Density }
             .With(rows.Density is null ? Reach(area, lines) : Reach(area, rows));
-    }
-
-    /// <summary>
-    /// [S-11401] A table that states its rows: one line a row, every one of the user's columns
-    /// (<see cref="TableColumns"/>; its width range holds them, <see cref="TableLeast"/>), its column
-    /// titles where the user has them on.
-    /// </summary>
-    private static KitPlan SizedTable(WidgetArea area, KitChoices choices, KitRowsChoice rows, Func<KitShow, bool> has)
-    {
-        var width = Math.Max(0, area.Width);
-        var lead = has(KitShow.Lead);
-        var chosen = choices.Columns is { Count: > 0 } picked ? picked : [KitColumn.Title];
-        var fits = TableColumns(chosen, InnerWidth(width, lead), ColumnGap);
-        // [S-12807] [S-14500] Under the titles' band (whole cells from the card's top edge) the rows' room starts.
-        return new KitPlan(KitRowLook.Table, 1, width, 1, lead, false, false, false, ColumnHeader: rows.ColumnTitles, Table: fits).With(Reach(area, 1, rows.ColumnTitles ? TitlesOver : 0));
-    }
-
-    /// <summary>A row's width inside its side insets and past its lead: what its text has to share.</summary>
-    public static double InnerWidth(double width, bool lead)
-        => Math.Max(0, width - (2 * FamilySpace.Inset) - (lead ? RowRules.NameStart(FamilyShape.Icon) : 0));
-
-    /// <summary>[S-7034] The narrowest each column can be and still say anything.</summary>
-    public static double MinWidth(KitColumn column) => column switch
-    {
-        KitColumn.When => 56,
-        KitColumn.Badge => 84,
-        KitColumn.Title => 80,
-        _ => 96,
-    };
-
-    /// <summary>
-    /// [S-11401] The least card width a table of <paramref name="chosen"/> columns takes: every column at
-    /// its <see cref="MinWidth"/>, the gaps between them, the row's insets and its lead. A table's width
-    /// range starts there, so no width drops a column.
-    /// </summary>
-    public static double TableLeast(IReadOnlyList<KitColumn> chosen, bool lead)
-    {
-        ArgumentNullException.ThrowIfNull(chosen);
-        var columns = chosen.Distinct().ToList();
-        var text = columns.Sum(MinWidth) + (Math.Max(0, columns.Count - 1) * ColumnGap);
-        return Math.Ceiling(text + (2 * FamilySpace.Inset) + (lead ? RowRules.NameStart(FamilyShape.Icon) : 0));
-    }
-
-    /// <summary>
-    /// [S-7034] [S-11401] A table's columns at <paramref name="width"/> (the row's inner width), every one the
-    /// user chose, in the user's order: the title, the time and the badge have fixed widths, the subtitle and
-    /// the preview share what is left (with neither, the first column takes the slack).
-    /// </summary>
-    public static IReadOnlyList<KitColumnFit> TableColumns(IReadOnlyList<KitColumn> chosen, double width, double gap)
-    {
-        ArgumentNullException.ThrowIfNull(chosen);
-
-        var kept = chosen.Distinct().ToList();
-        var hasStar = kept.Any(c => c is KitColumn.Subtitle or KitColumn.Preview);
-
-        return
-        [
-            .. kept.Select(c => c switch
-            {
-                KitColumn.Subtitle or KitColumn.Preview => new KitColumnFit(c, 0, 1),
-
-                // With no flexible column the first one takes the slack, so the row still fills.
-                _ when !hasStar && c == kept[0] => new KitColumnFit(c, 0, 1),
-                KitColumn.Title => new KitColumnFit(c, Math.Clamp(width * 0.28, MinWidth(c), 200), 0),
-                _ => new KitColumnFit(c, MinWidth(c), 0),
-            }),
-        ];
     }
 }

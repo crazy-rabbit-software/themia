@@ -5,22 +5,12 @@
     "chart.type.area",
     "chart.type.line",
     "chart.type.bars",
-    "chart.type.candles",
-    "chart.noData",
-    "metric.trend",
-    "metric.trend.none",
-    "metric.trend.arrow",
-    "text.open.player"
+    "chart.type.candles"
   ],
   "chart.graph": "Graph",
   "chart.type": "Graph type",
   "chart.type.area": "Area",
   "chart.type.line": "Line",
   "chart.type.bars": "Bars",
-  "chart.type.candles": "Candlestick",
-  "chart.noData": "No data yet",
-  "metric.trend": "Trend",
-  "metric.trend.none": "None",
-  "metric.trend.arrow": "Arrow",
-  "text.open.player": "Open the player"
+  "chart.type.candles": "Candlestick"
 }

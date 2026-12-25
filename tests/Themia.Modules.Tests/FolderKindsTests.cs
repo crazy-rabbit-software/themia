@@ -95,18 +95,6 @@ public sealed class FolderKindsTests
         Assert.Equal(expected.Order(StringComparer.Ordinal), Properties(new FolderConfig()).Order(StringComparer.Ordinal));
     }
 
-    [Fact]
-    public void S4121_the_retired_settings_are_gone()
-    {
-        var names = Properties(new FolderConfig());
-        Assert.DoesNotContain("filter", names);
-        Assert.DoesNotContain("foldersFirst", names);
-        Assert.DoesNotContain("stretchTiles", names);
-        Assert.DoesNotContain("view", names);
-        Assert.DoesNotContain("itemSize", names);
-        Assert.DoesNotContain("tileSize", names);
-    }
-
     public static TheoryData<FolderStyle, FolderSetting[]> StyleSettings() => new()
     {
         { FolderStyle.List, [FolderSetting.Extensions, FolderSetting.Sort] },

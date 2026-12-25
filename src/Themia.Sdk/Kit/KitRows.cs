@@ -27,12 +27,11 @@ public interface IKitRows
 
 /// <summary>
 /// [S-2440] What a kit list with rows of its own shows, for its plan: rows of a number of lines (its
-/// <paramref name="Rows"/> its natural height's), with a table's column titles over them where
-/// <paramref name="ColumnTitles"/> ([S-11401]).
+/// <paramref name="Rows"/> its natural height's).
 /// </summary>
 /// <param name="Density">[S-17332] The rows are the item base's row in this density (its lines follow: Regular two, Compact one, its
 /// height the row's, <see cref="Items.ItemLayout.RowNatural"/>); null: the family's rows of <paramref name="Lines"/> lines.</param>
-public readonly record struct KitRowsChoice(int Rows, int Lines, bool ColumnTitles = false, Items.ItemDensity? Density = null)
+public readonly record struct KitRowsChoice(int Rows, int Lines, Items.ItemDensity? Density = null)
 {
     /// <summary>[S-17332] The choice's rows in <paramref name="density"/>: its lines follow it.</summary>
     public static KitRowsChoice Of(int rows, Items.ItemDensity density)
@@ -44,8 +43,8 @@ public readonly record struct KitRowsChoice(int Rows, int Lines, bool ColumnTitl
 
 /// <summary>
 /// [S-2440] [S-14500] The size of a kit list that states its rows: its rows (28 or 40 each by its lines) at their optimal
-/// (whole grid cells, three a row of 28 on the default grid) from the card's top edge to its foot edge, under a table's
-/// column titles and over the add row where it has them, each part whole cells; the rows a new card stands are its natural height, and
+/// (whole grid cells, three a row of 28 on the default grid) from the card's top edge to its foot edge, over the
+/// add row where it has one, each part whole cells; the rows a new card stands are its natural height, and
 /// its height takes every cell from one row up, the rows keeping their size, as many as it reaches ([S-14810], owner,
 /// 2026-11-20: "the widget items should actually have a fixed size"). The width in its range. Pure, so every kit list shares it.
 /// </summary>
@@ -84,18 +83,15 @@ public static class KitSizing
     /// <summary>
     /// [S-2440] [S-14500] The height of the parts that stand with the rows, each its own whole cells of the default grid:
     /// <paramref name="over"/> (a kind's own line over its rows, as its natural length from the card's top edge: a day line),
-    /// a table's column titles (<see cref="KitPlanner.TitlesOver"/>, [S-11401]) and the add row (a row of 28, [S-3850]).
+    /// and the add row (a row of 28, [S-3850]).
     /// The rows reach the card's top edge where nothing stands over them and its foot edge where no add row stands under
     /// them: no inset over or under them.
     /// </summary>
-    public static double Parts(KitRowsChoice choice, bool addFooter, double over = 0)
+    public static double Parts(bool addFooter, double over = 0)
     {
         static double Part(double length) => length > 0 && double.IsFinite(length) ? ItemSize.Optimal(length, ItemGrid.Default()) : 0;
-        return Part(over) + Part(choice.ColumnTitles ? KitPlanner.TitlesOver : 0) + Part(addFooter ? FamilyShape.Row1 : 0);
+        return Part(over) + Part(addFooter ? FamilyShape.Row1 : 0);
     }
-
-    /// <summary>[S-14500] A row's optimal height on the default grid: its natural (28 or 40 by its lines) in whole cells.</summary>
-    public static double RowOptimal(int lines) => ItemSize.Optimal(FamilyShape.RowHeight(lines), ItemGrid.Default());
 
     /// <summary>
     /// [S-2440] [S-14500] A new card of a kit list showing <paramref name="shown"/> (the config's rows and the lines its rows really
@@ -105,6 +101,6 @@ public static class KitSizing
     public static WidgetSizing Sizing(KitRowsChoice shown, bool addFooter, double width = KitSizing.NaturalWidth, double over = 0)
     {
         var row = ItemSize.Optimal(shown.RowNatural, ItemGrid.Default());
-        return WidgetSizing.Of(width, Parts(shown, addFooter, over) + (ClampRows(shown.Rows) * row));
+        return WidgetSizing.Of(width, Parts(addFooter, over) + (ClampRows(shown.Rows) * row));
     }
 }

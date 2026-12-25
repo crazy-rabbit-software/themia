@@ -9,7 +9,6 @@
   "styles.calendar.week": "সপ্তাহ",
   "styles.calendar.year": "বছর",
   "widgetsA.calendar.allDayOn": "সারাদিন · {date}",
-  "widgetsA.calendar.birthday": "জন্মদিন",
   "widgetsA.calendar.noEvents": "কোনো ইভেন্ট নেই",
   "widgetsA.calendar.previous": "আগের",
   "widgetsA.calendar.settings.agendaRange.days": {

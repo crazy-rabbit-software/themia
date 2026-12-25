@@ -300,7 +300,4 @@ internal sealed partial class WidgetCard
             ring.Background = new SolidColorBrush(HexBrush.Colour(LiquidGlass.Shade, alpha));
         }
     }
-
-    /// <summary>[S-2123] The lift stands on the surface's box (the gap's inset), its rings reaching out from it.</summary>
-    private void PlaceLift() => _glassLift.Margin = _surface.Margin;
 }

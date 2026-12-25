@@ -9,7 +9,6 @@
   "styles.calendar.week": "Tuần",
   "styles.calendar.year": "Năm",
   "widgetsA.calendar.allDayOn": "Cả ngày · {date}",
-  "widgetsA.calendar.birthday": "Sinh nhật",
   "widgetsA.calendar.noEvents": "Không có sự kiện",
   "widgetsA.calendar.previous": "Trước",
   "widgetsA.calendar.settings.agendaRange.days": {

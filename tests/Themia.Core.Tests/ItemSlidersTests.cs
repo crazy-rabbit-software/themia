@@ -26,10 +26,9 @@ public sealed class ItemSlidersTests
     public void S19741_the_row_item_keeps_its_60_with_the_title_over_the_slider()
     {
         // The title's line over the thumb's band, centred down the row: room over and under it, the row its base's one height (WR-19).
-        Assert.Equal(20 + 22, ItemSliders.RowStack);
         var row = ItemSize.Optimal(ItemLayout.ListNatural(Level), ItemGrid.Default());
         Assert.Equal(60, row);
-        Assert.True((row - ItemSliders.RowStack) / 2 >= FamilySpace.S2);
+        Assert.True((row - (20 + 22)) / 2 >= FamilySpace.S2);
     }
 
     [Fact]
@@ -80,7 +79,6 @@ public sealed class ItemSlidersTests
         Assert.Equal((200.0, 400 - 200 - ItemSliders.Gap), ItemSliders.NameFirst(400, 200));
         Assert.Equal((400 - ItemSliders.Least - ItemSliders.Gap, ItemSliders.Least), ItemSliders.NameFirst(400, 1000));
         Assert.Equal((0.0, 50.0), ItemSliders.NameFirst(50, 10));
-        Assert.Equal(150, ItemSliders.NameFirst(ItemSliders.NameFirstMiddle(150), 150).Name);
         Assert.False(new ItemSlider(50, _ => { }).NameWhole);
     }
 

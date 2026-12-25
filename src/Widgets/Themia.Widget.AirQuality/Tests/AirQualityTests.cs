@@ -96,14 +96,6 @@ public sealed class AirQualityTests
     }
 
     [Fact]
-    public void S5104_a_bands_colour_is_the_accent_then_caution_then_critical_and_never_green()
-    {
-        Assert.Equal(ColourRole.Accent, AirQualityRules.ArcRole(AirTone.Good));
-        Assert.Equal(ColourRole.Caution, AirQualityRules.ArcRole(AirTone.Caution));
-        Assert.Equal(ColourRole.Critical, AirQualityRules.ArcRole(AirTone.Critical));
-    }
-
-    [Fact]
     public void S23391_it_is_a_bar_or_a_gauge_the_bar_on_a_new_card()
     {
         Assert.Equal(["bar", "gauge"], WidgetStyles.For(new Themia.Sdk.WidgetId("airQuality")).Select(s => s.Name));

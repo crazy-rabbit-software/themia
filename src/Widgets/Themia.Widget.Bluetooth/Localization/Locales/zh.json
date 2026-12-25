@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows 未授予对无线电的访问权限",
   "widgetsA.bluetooth.status.radioOff": "蓝牙已关闭",
   "widgetsA.bluetooth.unknownDevice": "未知设备",
-  "widgetsA.catalog.bluetooth.description": "已配对设备及其电量",
-  "widget.battery.label": "电池"
+  "widgetsA.catalog.bluetooth.description": "已配对设备及其电量"
 }

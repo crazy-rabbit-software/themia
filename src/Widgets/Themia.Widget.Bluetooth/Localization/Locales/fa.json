@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows اجازه دسترسی به رادیوها را نداده است",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth خاموش است",
   "widgetsA.bluetooth.unknownDevice": "دستگاه ناشناخته",
-  "widgetsA.catalog.bluetooth.description": "دستگاه‌های جفت‌شده و باتری آن‌ها",
-  "widget.battery.label": "باتری"
+  "widgetsA.catalog.bluetooth.description": "دستگاه‌های جفت‌شده و باتری آن‌ها"
 }

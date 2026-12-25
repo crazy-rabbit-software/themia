@@ -258,13 +258,6 @@ public static class LocaleFormat
     // -----------------------------------------------------------------------------------------
 
     /// <summary>
-    /// [S-1115] Whether <paramref name="locale"/> writes its own digits rather than 0–9: Arabic
-    /// (Arabic-Indic ٠–٩) and Persian (Extended Arabic-Indic ۰–۹, Windows' fa-IR). Urdu and Bengali keep Latin digits, as Windows does for ur-PK and the
-    /// clock's type ladder needs for Bengali ([S-1114]).
-    /// </summary>
-    public static bool HasNativeDigits(Locale locale) => LocaleData.For(locale).DigitZero is not null;
-
-    /// <summary>
     /// [S-1115] <paramref name="text"/> with its ASCII digits written as <paramref name="locale"/>'s
     /// own (Arabic "09:41" → "٠٩:٤١"); unchanged for a Latin-digit language. For numbers the app
     /// composes itself; never for text that has to stay as typed (URLs, addresses, symbols, what

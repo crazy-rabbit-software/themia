@@ -224,22 +224,6 @@ public sealed partial class PictureView : Grid
         Lay();
     }
 
-    /// <summary>
-    /// [S-18721] Light the foot item as the item a click on the card acts on (<paramref name="state"/>: under the pointer, pressed
-    /// or at rest): the item layer's fill over its whole band, edge to edge, under its parts; nothing moves or changes size
-    /// (WR-12). A widget whose picture covers the card's own light calls it (its <c>OpensLight</c>'s paint).
-    /// </summary>
-    public void LightItem(ItemState state)
-    {
-        var lit = state != ItemState.Rest;
-        if (lit)
-        {
-            ItemFill.Paint(_footLight, ItemRole.Row, state);
-        }
-
-        _footLight.Visibility = lit ? Visibility.Visible : Visibility.Collapsed;
-    }
-
     /// <summary>[S-18714] Say <paramref name="state"/> in place of the picture, the chip and the item.</summary>
     public void Say(ItemListState state)
     {

@@ -83,12 +83,6 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    /// <summary>
-    /// [S-3576] settings open at <paramref name="path"/> on this display, for a question asked once Windows'
-    /// dialog has gone (an import's): opened again where it was closed meanwhile. Whether it is open.
-    /// </summary>
-    private bool SettingsOpenAt(string key) => _open.PageId == SettingsPageId.General || RequestSettings(key);
-
     /// <summary>[S-3572] [S-3576] This display's window: what the Store's dialog and Windows' file dialogs are owned by.</summary>
     private Microsoft.UI.WindowId WindowId => Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_hwnd);
 

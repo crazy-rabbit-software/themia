@@ -8,7 +8,7 @@ using Themia.Sdk.Services;
 
 namespace Themia.App.Services.Accounts;
 
-/// <summary>[S-9910] Signing in: one method per sign-in member, and the host's password forms, each verifying before anything is saved.</summary>
+/// <summary>[S-9910] Signing in: in the browser, and through the host's password forms, each verifying before anything is saved.</summary>
 internal sealed partial class AccountService
 {
     /// <summary>How long a browser sign-in may take before the wait is given up.</summary>
@@ -27,7 +27,7 @@ internal sealed partial class AccountService
     public static string? UnavailableReason(ProviderId provider)
     {
         var module = ProviderCatalog.Of(provider);
-        return module.SignIn.Find<OAuthPkceLoopback>() is { ClientSecret: ClientSecretRule.BuildTime } && SecretOf(module) is null
+        return module.SignIn is { ClientSecret: ClientSecretRule.BuildTime } && SecretOf(module) is null
             ? Str.Shell_Accounts_SecretMissing.Format(("provider", module.Label.Text()))
             : null;
     }
@@ -36,9 +36,9 @@ internal sealed partial class AccountService
     private static string? SecretOf(IProviderModule module)
         => module.BuildSecret is { } key ? BuildSecrets.ClientSecret(key) : null;
 
-    private static string? SecretOrThrow(IProviderModule module, ServiceAuth member)
+    private static string? SecretOrThrow(IProviderModule module, OAuthPkceLoopback member)
     {
-        if (member is not OAuthPkceLoopback { ClientSecret: ClientSecretRule.BuildTime })
+        if (member.ClientSecret != ClientSecretRule.BuildTime)
         {
             return null;
         }
@@ -58,7 +58,7 @@ internal sealed partial class AccountService
         ArgumentNullException.ThrowIfNull(openBrowser);
 
         var module = ProviderCatalog.Of(provider);
-        var member = module.SignIn.Find<OAuthPkceLoopback>()
+        var member = module.SignIn
             ?? throw new ArgumentOutOfRangeException(nameof(provider), provider, "no browser sign-in");
         var secret = SecretOrThrow(module, member);
 
@@ -103,7 +103,7 @@ internal sealed partial class AccountService
         }
 
         var who = member.Identity is { } endpoint
-            ? await WhoAsync(endpoint, grant.AccessToken, member.Scheme, provider, cancellation).ConfigureAwait(false)
+            ? await WhoAsync(endpoint, grant.AccessToken, provider, cancellation).ConfigureAwait(false)
             : throw new AccountException(AccountError.BadResponse, Str.Shell_Accounts_WhoUnknown.Format(("provider", provider.Label())));
 
         return await UpsertAsync(new Account
@@ -120,12 +120,12 @@ internal sealed partial class AccountService
     }
 
     /// <summary>[S-535] [S-9916] Who a new token belongs to, read from the member's identity endpoint.</summary>
-    private static async Task<ServiceIdentity> WhoAsync(IdentityEndpoint endpoint, string token, TokenScheme scheme, ProviderId provider, CancellationToken cancellation)
+    private static async Task<ServiceIdentity> WhoAsync(IdentityEndpoint endpoint, string token, ProviderId provider, CancellationToken cancellation)
     {
         var request = new RequestTemplate(HttpMethod.Get, endpoint.Url);
         request.Headers.Add(("Accept", "application/json"));
 
-        var reply = await AccountHttp.SendAsync(request, CredentialKind.Bearer, r => SetToken(r, scheme, token), cancellation)
+        var reply = await AccountHttp.SendAsync(request, CredentialKind.Bearer, r => r.Headers.Authorization = new("Bearer", token), cancellation)
             .ConfigureAwait(false);
 
         if (!reply.IsSuccess)
@@ -136,136 +136,6 @@ internal sealed partial class AccountService
 
         return IdentityAnswers.Read(endpoint, reply.Body)
             ?? throw new AccountException(AccountError.BadResponse, Str.Shell_Accounts_WhoUnknown.Format(("provider", provider.Label())));
-    }
-
-    /// <summary>[S-9911] A token on a request, in its member's scheme.</summary>
-    private static void SetToken(HttpRequestMessage request, TokenScheme scheme, string token)
-    {
-        if (scheme == TokenScheme.Raw)
-        {
-            request.Headers.TryAddWithoutValidation("Authorization", token);
-        }
-        else
-        {
-            request.Headers.Authorization = new("Bearer", token);
-        }
-    }
-
-    // -----------------------------------------------------------------------------------------
-    // The device code (OAuthDeviceCode) and the pasted token (PastedToken): kit services
-    // -----------------------------------------------------------------------------------------
-
-    /// <summary>
-    /// [S-9919] Sign in with a device code (RFC 8628): ask the provider for a code, hand it to
-    /// <paramref name="show"/> (the page shows it and offers the provider's page), poll at the
-    /// interval the provider names (five seconds more after every <c>slow_down</c>) until the user
-    /// allows Themia, declines, or the code runs out; then prove who signed in ([S-9916]) and save.
-    /// No secret exists in this flow.
-    /// </summary>
-    public async Task<AccountInfo> SignInWithDeviceCodeAsync(ProviderId provider, Action<DeviceCodeSession> show, CancellationToken cancellation = default)
-    {
-        ArgumentNullException.ThrowIfNull(show);
-
-        var module = ProviderCatalog.Of(provider);
-        var member = module.SignIn.Find<OAuthDeviceCode>()
-            ?? throw new ArgumentOutOfRangeException(nameof(provider), provider, "no device-code sign-in");
-        var descriptor = module.Service
-            ?? throw new AccountException(AccountError.Refused, Str.Shell_Accounts_WhoUnknown.Format(("provider", provider.Label())));
-
-        var start = await AccountHttp.SendAsync(RequestTemplate.Form(member.DeviceUrl, OAuthRequests.DeviceAuthorization(member)), CredentialKind.None, null, cancellation)
-            .ConfigureAwait(false);
-
-        var grant = DeviceGrant.Parse(start.Status, start.Body)
-            ?? throw new AccountException(AccountError.Refused,
-                Str.SignIn_DeviceUnavailable.Format(("provider", provider.Label()), ("reason", ErrorBody.Message(start.Body) ?? $"HTTP {start.Status}")), start.Status);
-
-        var session = new DeviceCodeSession(grant.UserCode, grant.VerificationUri, grant.IntervalSeconds, grant.ExpiresInSeconds, Now);
-        show(session);
-
-        var step = new DeviceStep(DevicePoll.Pending, session.Interval, null);
-        while (true)
-        {
-            // Server-directed: RFC 8628 says how long to wait, and the code's own lifetime ends it.
-            await Task.Delay(step.Delay, cancellation).ConfigureAwait(false);
-
-            var poll = await AccountHttp.SendAsync(RequestTemplate.Form(member.TokenUrl, OAuthRequests.DevicePoll(member, grant.DeviceCode)), CredentialKind.None, null, cancellation)
-                .ConfigureAwait(false);
-
-            var answer = CodeExchange.Parse(poll.Status, poll.Body);
-            var outcome = DeviceCodeSession.Classify(ErrorBody.OAuthCode(poll.Body), answer.Grant is not null);
-            step = session.Next(outcome, Now, ErrorBody.Message(poll.Body));
-
-            if (outcome == DevicePoll.Success && answer.Grant is { } token)
-            {
-                var who = await ServiceWhoAsync(descriptor, token.AccessToken, member.Scheme, provider, cancellation).ConfigureAwait(false);
-                return await UpsertAsync(new Account
-                {
-                    Id = AccountIds.Service(provider, who.Id),
-                    Provider = provider,
-                    Address = who.Address,
-                    DisplayName = who.Name,
-                    SealedAccessToken = Dpapi.Seal(token.AccessToken),
-                    SealedRefreshToken = Dpapi.SealOrNull(token.RefreshToken),
-                    ExpiresAt = token.ExpiresIn is null && token.RefreshToken is null ? null : TokenExpiry.FromExpiresIn(token.ExpiresIn, Now),
-                    AddedAt = Now,
-                    SignedInWith = SignInKind.DeviceCode,
-                }, cancellation).ConfigureAwait(false);
-            }
-
-            if (step.Done)
-            {
-                throw new AccountException(outcome == DevicePoll.Expired ? AccountError.TimedOut : AccountError.Refused, step.Message ?? Str.Shell_Accounts_SignInFailedNoReason.Text(), poll.Status);
-            }
-        }
-    }
-
-    /// <summary>
-    /// [S-9915] Add an account from a pasted token: its member's shape first, then the provider's
-    /// identity request with it ([S-9916]); only a token that passes both is sealed and kept. It is
-    /// never logged, and never renewed (<see cref="AccountAuth.Token"/>).
-    /// </summary>
-    public async Task<AccountInfo> AddPastedTokenAsync(ProviderId provider, string pasted, CancellationToken cancellation = default)
-    {
-        var module = ProviderCatalog.Of(provider);
-        var member = module.SignIn.Find<PastedToken>()
-            ?? throw new ArgumentOutOfRangeException(nameof(provider), provider, "no pasted-token sign-in");
-        var descriptor = module.Service
-            ?? throw new AccountException(AccountError.Refused, Str.Shell_Accounts_WhoUnknown.Format(("provider", provider.Label())));
-
-        var token = member.Shape.Accept(pasted)
-            ?? throw new AccountException(AccountError.Refused, Str.SignIn_TokenShape.Format(("provider", provider.Label())));
-
-        var who = await ServiceWhoAsync(descriptor, token, member.Scheme, provider, cancellation).ConfigureAwait(false);
-
-        return await UpsertAsync(new Account
-        {
-            Id = AccountIds.Service(provider, who.Id),
-            Provider = provider,
-            Address = who.Address,
-            DisplayName = who.Name,
-            SealedAccessToken = Dpapi.Seal(token),
-            AddedAt = Now,
-            SignedInWith = SignInKind.PastedToken,
-        }, cancellation).ConfigureAwait(false);
-    }
-
-    /// <summary>[S-9916] Who a kit service's token belongs to: its descriptor's identity request, classified as every reply is.</summary>
-    private static async Task<ServiceIdentity> ServiceWhoAsync(ServiceDescriptor descriptor, string token, TokenScheme scheme, ProviderId provider, CancellationToken cancellation)
-    {
-        var reply = await SendWithTokenAsync(descriptor, descriptor.Identity.Build(), token, scheme, cancellation).ConfigureAwait(false);
-
-        var envelope = descriptor.Transport == TransportKind.GraphQL ? GraphQLEnvelope.Read(reply.Body.Span, string.Empty) : null;
-        var verdict = ServiceFailures.Classify(descriptor, reply, Now, graphQL: envelope);
-        if (!verdict.Ok)
-        {
-            throw new AccountException(verdict.Status == FetchStatus.SignInRequired ? AccountError.SignInRequired : AccountError.Refused,
-                Str.Shell_Accounts_WhoUnknownReason.Format(("provider", provider.Label()), ("reason", FetchState.Message(verdict.Status))), reply.Status);
-        }
-
-        var body = envelope is { } graph ? graph.Data : reply.Body;
-        return descriptor.Identity.Answer(body, out var problem)
-            ?? throw new AccountException(AccountError.BadResponse,
-                Str.Shell_Accounts_WhoUnknownReason.Format(("provider", provider.Label()), ("reason", problem ?? "no account named")));
     }
 
     // -----------------------------------------------------------------------------------------

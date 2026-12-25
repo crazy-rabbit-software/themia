@@ -48,26 +48,4 @@ public sealed class ConfigSnapshotTests
         Assert.Equal(47.42, snapshot.Latitude);
         Assert.Equal(9.37, snapshot.Longitude);
     }
-
-    [Theory]
-    [MemberData(nameof(EveryKind))]
-    public void S13a_EveryConfigClonesToADistinctInstanceOfTheSameType(WidgetId kind)
-    {
-        var live = WidgetConfig.CreateDefault(kind);
-        var snapshot = live.Clone();
-
-        Assert.NotSame(live, snapshot);
-        Assert.Equal(live.GetType(), snapshot.GetType());
-    }
-
-    public static TheoryData<WidgetId> EveryKind()
-    {
-        var data = new TheoryData<WidgetId>();
-        foreach (var kind in ModuleCatalog.Widgets.Select(w => w.Id).ToArray())
-        {
-            data.Add(kind);
-        }
-
-        return data;
-    }
 }
