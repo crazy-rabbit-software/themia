@@ -197,11 +197,10 @@ public sealed partial class TimeFrameView : Grid
         }
         else
         {
-            // The room the time takes in its shorter wording: the control never costs it.
+            // The time in its whole wording: a card one step narrower, without the control, says it so.
             var own = _own?.Invoke() ?? _head.Title;
             var title = (string.IsNullOrWhiteSpace(own) ? _shown.Titles ?? _shown.Names : [own]).Min(n => _ruler.Wide(n, FamilyType.BodyStrong));
-            var brief = _shown.Short.Count > 0 ? _shown.Short[0] : _shown.Figure;
-            var time = brief.Length > 0 ? TimeFrameLayout.TimeRoom(Math.Max(Wide(_shown.Cut(brief)), Wide(_shown.Cut(FigureTemplate.Of(brief)))), false) : 0;
+            var time = _shown.Figure.Length > 0 ? TimeFrameLayout.TimeRoom(Math.Max(Wide(_shown.Runs), Wide(_shown.Held)), false) : 0;
             var line = _area.IsMeasured ? TimeFrameLayout.TitleRoom(_area.Width, _bare, _head.RollUp) : double.PositiveInfinity;
             _inBar = TimeFrameLayout.InBar(line, title, time, TimeFrameLayout.ControlRoom(action), _head.RollUp);
             if (_control is null || _switches != action.On is not null)
