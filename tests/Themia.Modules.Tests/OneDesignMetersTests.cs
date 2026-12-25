@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+using System.Text.Json.Nodes;
 using Themia.Core.Model;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
@@ -11,9 +11,6 @@ namespace Themia.Modules.Tests;
 /// <summary>[S-21400] [S-22600] Every system meter has the same two layouts: one saved in a look it no longer has loads as the bars, said.</summary>
 public sealed class OneDesignMetersTests
 {
-    private static string Fixture([CallerFilePath] string here = "")
-        => File.ReadAllText(Path.Combine(Path.GetDirectoryName(here)!, "Fixtures", "state-every-kind.json"));
-
     [Theory]
     [InlineData("gpu", "number")]
     [InlineData("gpu", "graphBehind")]
@@ -24,13 +21,13 @@ public sealed class OneDesignMetersTests
     [InlineData("ping", "graphBelow")]
     public void S21400_a_saved_look_there_no_longer_is_loads_as_the_bars_and_is_said(string kind, string style)
     {
-        var fixture = Fixture();
-        var now = $"\"kind\": \"{kind}\",\n            \"style\": \"bars\",\n            \"";
-        Assert.Contains(now, fixture.ReplaceLineEndings("\n"), StringComparison.Ordinal);
-        var old = fixture.ReplaceLineEndings("\n").Replace(now, $"\"kind\": \"{kind}\",\n            \"style\": \"{style}\",\n            \"", StringComparison.Ordinal);
+        var root = JsonNode.Parse(EveryKind.Json)!;
+        var saved = root["views"]![0]!["widgets"]!.AsArray().Single(w => (string?)w!["config"]!["kind"] == kind)!["config"]!;
+        Assert.Equal("bars", (string?)saved["style"]);
+        saved["style"] = style;
 
-        var before = StateDocument.Parse(fixture);
-        var parsed = StateDocument.Parse(old);
+        var before = StateDocument.Parse(EveryKind.Json);
+        var parsed = StateDocument.Parse(root.ToJsonString());
 
         // Every widget is there, the card's own settings with it.
         Assert.Equal(before.State!.Views.Sum(v => v.Widgets.Count), parsed.State!.Views.Sum(v => v.Widgets.Count));
