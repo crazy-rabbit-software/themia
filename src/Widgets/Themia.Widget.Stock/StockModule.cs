@@ -75,7 +75,7 @@ public sealed class StockModule : IWidgetModule
         Presets = Presets,
     };
 
-    /// <summary>[S-23400] Whose data it shows: the central bank's rates, a listed symbol's prices or a coin's.</summary>
+    /// <summary>[S-23849] Whose data it shows: the central bank's rates, a listed symbol's prices or a coin's.</summary>
     private static IReadOnlyList<DataSource> Sources(StockConfig config)
         => [config.Shows == StockShows.ExchangeRate ? DataSources.EuropeanCentralBank : config.Market == QuoteMarket.Crypto ? DataSources.CoinGecko : DataSources.YahooFinance];
 

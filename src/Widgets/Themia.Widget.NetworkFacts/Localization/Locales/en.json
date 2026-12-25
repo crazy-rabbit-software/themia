@@ -36,7 +36,6 @@
     "networkFacts.card.tagLink",
     "networkFacts.card.idle"
   ],
-  "details.settings.network.public.desc": "Asks api.ipify.org, at most every {minutes} minutes",
   "networkFacts.networkLocalAddress.label": "Local address",
   "networkFacts.networkLocalAddress.desc": "This PC's address on its network",
   "networkFacts.networkReceived.label": "Data received",

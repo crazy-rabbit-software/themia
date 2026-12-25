@@ -3,6 +3,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Storage;
+using Themia.Sdk;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -400,16 +401,16 @@ public sealed partial class SettingsMenuTests
     // ---- [S-3580] About Themia ---------------------------------------------------------------------
 
     [Fact]
-    public void S3580_about_is_the_name_card_the_studio_with_its_site_then_support_and_the_policy_no_weather_source()
+    public void S3580_about_is_the_name_card_the_studio_with_its_site_then_support_and_the_policy_then_the_sources()
     {
         var host = new FakeHost();
         var about = At<SettingsSubmenu>(host, SettingsMenu.Keys.About);
 
         Assert.Equal("About", about.Text);
-        Assert.Equal(["about/name", "-", "about/lometics", "-", "about/support", "-", "about/privacy"], KeysOf(about));
+        Assert.Equal(["about/name", "-", "about/lometics", "-", "about/support", "-", "about/privacy", "-", "about/sources"], KeysOf(about).Take(9));
 
-        // Four cards, none beside another (WR-131: "support and privacy policy should be their own two entries").
-        Assert.Equal(4, SettingsRows.Cards(about.Lines).Count);
+        // Four cards, none beside another (WR-131: "support and privacy policy should be their own two entries"), then the sources'.
+        Assert.Equal(5, SettingsRows.Cards(about.Lines).Count);
 
         // Karpo's two cards: the mark, the name over one line; Lometics GmbH's site a button beside it.
         var name = At<SettingsReading>(host, "about", "about/name");
@@ -425,6 +426,32 @@ public sealed partial class SettingsMenuTests
 
         // Uninstall is the Data tab's last section, never About's.
         Assert.DoesNotContain(about.Lines, l => l.Key == SettingsMenu.Keys.Uninstall);
+    }
+
+    [Fact]
+    public void S23849_the_data_sources_are_listed_once_each_with_what_they_are_for_their_site_and_what_their_terms_ask_for()
+    {
+        var host = new FakeHost();
+        var lines = At<SettingsSubmenu>(host, "about").Lines.SkipWhile(l => l.Key != "about/sources").ToList();
+        Assert.Equal("Data sources", Assert.IsType<SettingsHeading>(lines[0]).Text);
+
+        foreach (var source in DataSources.All)
+        {
+            var row = Assert.IsType<SettingsReading>(Assert.Single(lines, l => l.Key == "about/source/" + source.Name));
+            Assert.Equal((source.Name, source.Used.Text(), source.Glyph), (row.Text, row.Caption, row.Glyph));
+            row.Beside!.Run();
+            Assert.Equal(source.Site, host.FakeAbout.Opened[^1]);
+        }
+
+        Assert.Equal("open-meteo.com", At<SettingsReading>(host, "about", "about/source/Open-Meteo").Beside!.Text);
+        var licence = At<SettingsReading>(host, "about", "about/source/Open-Meteo/licence");
+        Assert.Equal(("Licence of Open-Meteo data", "CC BY 4.0"), (licence.Text, licence.Beside!.Text));
+        licence.Beside.Run();
+        Assert.Equal("https://creativecommons.org/licenses/by/4.0/", host.FakeAbout.Opened[^1].AbsoluteUri);
+        Assert.Equal(
+            $"Generated using Copernicus Atmosphere Monitoring Service information {DateTime.Today.Year}",
+            At<SettingsNote>(host, "about", $"about/source/{DataSources.Copernicus.Name}/credit").Text);
+        Assert.Equal(0, host.Mutations);
     }
 
     [Fact]

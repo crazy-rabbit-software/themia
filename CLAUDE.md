@@ -504,8 +504,10 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   those `LinkTopics`, `S11906_`), keys through `LinkKeys` only, joins through `WidgetLinks` and draws the one
   look through `LinkLights`/`LinkLook`/`LinkCard` (hover fill; selected fill and accent pill; others at
   0.6 or 0.3). SPEC's topic table is made from the descriptors (`S11907_`).
-- **Data sources** ([S-23400]): a widget that shows an outside service's data says so in its descriptor (`WidgetDescriptor.Sources`, a metric's
-  `MetricKind.Sources`, out of `DataSources`); its settings then end on a link to each (`HostLines`). Never a credit line of its own.
+- **Data sources** ([S-23849]): a widget that shows an outside service's data says so in its descriptor (`WidgetDescriptor.Sources`, a metric's
+  `MetricKind.Sources`, out of `DataSources`); About lists `DataSources.All` once, with each site and licence. Never a source line on a widget or its settings.
+- **On/off controls** ([S-23840]..[S-23848]): one click is one change. State that is somebody else's (Windows, a player) goes through one `SwitchDriver`
+  (`SwitchIntent`) a thing, never a guard that drops clicks; a tap that switches is hooked with `Taps.Each`, never `Tapped` alone.
 - **One menu structure** ([S-23690]..[S-23697]; owner, 2026-12-25: "all should have a topbar", "similar actions in the similar
   places"): every right-click menu has a bar in the one slot order (`QuickCommand`: Cut, Copy, Paste, formats, Rename, Share,
   Duplicate, Delete, Refresh, Settings), then lines by `MenuSection` (Open, Act, Copy | Remove | Arrange | Themia), sorted by

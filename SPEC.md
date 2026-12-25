@@ -2656,17 +2656,17 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-20391]** *(Retired 2026-12-23, the one card of [S-21960]: no chart type is left; the span is a line of the widget's own, [S-21973].)* **A single metric's graph is set where every graph's is** (WR-130): Chart type and the span stand on the Layout
   tab under the style that draws them, no more among the content's lines. Test `MetricFitTests.S14703_`.
 - **[S-20392]** **A graph's span is a slider with its steps** ([S-20122]), shortest first: a single metric's hours, the ping statistics' window (10 to 300 probes) and a stock's Timeframe (1 day to 10 years).
-- **[S-20393]** *(Replaced 2026-12-25 by [S-23400]: every widget's sources, each a link.)*
-- **[S-23400]** **A widget's settings end on its sources** (owner, 2026-12-25, WR-220: "the datasoruces for the widgets should be linked on the bottom of
-  the widget settings with an icon as well"; "when the data source is shown like open meteo it should also show a link to it"): the last lines
-  of the Content tab, one a source, a link icon and "Source: Open-Meteo", each opening the service's site in the browser through the one launcher
-  (`HostLines.Add`, the same on every kind; drawn as an action with nothing else to say, [S-2318]; its tooltip is the address). Where the source's
-  terms ask for the licence to be linked too, that is the line under it (Open-Meteo: CC BY 4.0). A widget says its sources in one place, its
-  descriptor (`WidgetDescriptor.Sources`, from its config; a metric's `MetricKind.Sources`), out of the one list of every service (`DataSources`):
-  the weather's and the rain's Open-Meteo; the air's the Copernicus service (CAMS), then Open-Meteo; a stock's Yahoo Finance, a coin's
-  CoinGecko, an exchange rate's the European Central Bank; the photo of the day's Bing; the public address's ipify. What is the user's own (accounts,
-  feeds, streams, a host pinged) is no source. A source is named nowhere else on a page. Tests `DataSourceTests.S23400_`: what a kind says is what it asks for, and a module that reads the web
-  without saying whose it is fails.
+- **[S-20393]** *(Replaced 2026-12-25 by [S-23849].)*
+- **[S-23400]** *(Replaced 2026-12-25 by [S-23849]: the sources stand in About, once, no more on each widget's page.)*
+- **[S-23849]** **The data sources are listed once, in About** (owner, 2026-12-25, WR-231: "the sources in the individual widgets should not be shown
+  there anymore, all the sources should be listed under an own section in about"): the About tab's last section, under the heading **Data sources**, one card: each
+  service with the icon of what it is used for, its name over that use ("Weather"), and a button with its address that opens its site through the one launcher.
+  What its terms ask for stands under it: Open-Meteo's licence with a button to its text (CC BY 4.0), and the Copernicus service's own sentence with the year.
+  No widget and no widget's settings name a source. They are Open-Meteo (weather, rain), the Copernicus service (CAMS; air, handed out by Open-Meteo), the European
+  Central Bank (exchange rates), Yahoo Finance (stocks), CoinGecko (coins), Bing (the photo of the day) and ipify (the public address). What is the user's own
+  (accounts, feeds, streams, a host pinged) is no source. The list is `DataSources.All`; a widget says its own in its descriptor
+  (`WidgetDescriptor.Sources`, from its config; a metric's `MetricKind.Sources`). Tests `DataSourceTests.S23849_`: what a kind says is what it asks for, a module
+  that reads the web without saying whose it is fails, and so does a source that is not on About's list; `SettingsMenuTests.S23849_`.
 - **[S-20394]** **A coordinate is a number in its range** ([S-20123]; `SkyPlaceRows`): latitude 90 and longitude 180 either side
   of 0, to four decimals, on a slider or typed; a number past the end is the end, no number is not kept ([S-171]). They are
   asked only while there is a place: one of the two alone is none. Test `SunMenuTests.S3107_`.
@@ -4768,8 +4768,8 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   "Version x.y.z · .NET x · Windows App SDK y"; **Lometics GmbH**'s card, its mark, its name over the studio's
   line ([S-493]), its site a button "lometics.com" in its line ([S-2318]); then **Support** (its button the mail address)
   and **Privacy policy** (its button Open), two cards of their own (owner, 2026-12-22, WR-131: "support and privacy policy
-  should be their own two entries", [S-1072]). The weather's source does not stand here (WR-131: "dont show weather source in
-  general settings"): its credit is the weather widgets'. Every link opens through the one launcher. Uninstall is the Data
+  should be their own two entries", [S-1072]). Last the data sources, a section of
+  their own ([S-23849]). Every link opens through the one launcher. Uninstall is the Data
   tab's ([S-3582]); there is no Quit ([S-3532]).
 - **[S-3581]** A line may show a picture instead of a glyph in its icon column (`SettingsLine.Picture`,
   `MenuPicture`: Themia's mark `Assets/themia-logo.png`, decoded at the column's size; Lometics' mark
@@ -17205,7 +17205,7 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
 - **[S-20660]** **Refresh, on the widgets' pages** (owner, 2026-12-23, WR-161: "Updates tab in General settings should be removed, these
   settings should go into the widgets but should be marked as global settings somewhere"): the Content tab of every widget
   whose data has a cadence has one line **Refresh** (`RefreshLine`, a slider of steps, [S-20122]), after the widget's own lines
-  in a card of its own, before the sources ([S-23400]). Which widgets is not a list: each config that
+  in a card of its own, at the end. Which widgets is not a list: each config that
   asks for data names its cadence (`IInterests.Cadence`, a required member), the host adds the line (`HostLines`), and
   `RefreshLineTests.S20660_` changes every cadence under every kind and preset and holds the name against what the sync
   then asks for. No line: exchange rates (every 3 hours, [S-5147]), contacts ([S-3782]), tasks kept on this PC alone. Air

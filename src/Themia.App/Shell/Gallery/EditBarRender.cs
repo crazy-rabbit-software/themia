@@ -599,11 +599,9 @@ internal static partial class EditBarRender
             ([folder[0] with { Style = "grid" }], "style-folder-grid", "tab:style", null, null),
             (forecast, "details-forecast", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (rate, "rate-currency", "w/" + Str.Online_Rates_Settings_Base_Label.Text(), "e", null),
-            // [S-23400] The sources at the bottom: two of them, and one with the public address's note over it.
-            (air, "sources-air", null, null, null),
+            // [S-23849] No source at the bottom of a page.
+            (air, "sources-none-air", null, null, null),
             (air, "air-layout", "tab:style", null, null),
-            (rate, "sources-rate", null, null, null),
-            (new PropsCard[] { new(new WidgetId("networkPublicAddress"), 140, 160, 300, 84, true) }, "sources-address", null, null, null),
             (clock, "clock-zone", "w/Timezone", "york", null),
             (weather, "setup-weather", SetupOpen, null, null),
             (icon, "desktop-icon", null, null, null),

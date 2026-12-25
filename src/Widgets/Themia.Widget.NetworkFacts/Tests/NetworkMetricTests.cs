@@ -12,14 +12,14 @@ namespace Themia.Widget.NetworkFacts.Tests;
 public sealed class NetworkMetricTests
 {
     [Fact]
-    public void S2417_only_the_public_address_s_card_asks_the_public_service_and_its_page_says_whom()
+    public void S2417_only_the_public_address_s_card_asks_the_public_service_and_its_page_names_none()
     {
         Assert.DoesNotContain(FeedKey.Create(SystemSource.PublicAddress), SystemInterests.For(new NetworkLocalAddressConfig(), @"C:\").Feeds);
         Assert.Contains(FeedKey.Create(SystemSource.PublicAddress), SystemInterests.For(new NetworkPublicAddressConfig(), @"C:\").Feeds);
 
         var menu = new WidgetMenuLines(() => { });
         ((IWidgetModule)new NetworkPublicAddressModule()).MenuLines(menu, new NetworkPublicAddressConfig());
-        Assert.True(Assert.Single(menu.Lines).Note);
+        Assert.Empty(menu.Lines);
 
         // [S-14962] Another fact's page has its Adapter line alone, no note.
         var local = new WidgetMenuLines(() => { });

@@ -93,15 +93,14 @@ public sealed partial class SettingsMenuTests
         }
     }
 
-    /// <summary>[S-20313] No text on the General page only explains: a note says how something stands or went, or is a version's.</summary>
+    /// <summary>[S-20313] No text on the General page only explains: a note says how something stands or went, or is a version's, or what a source's terms ask for ([S-23849]).</summary>
     [Fact]
     public void S20313_no_note_of_the_general_page_only_explains()
     {
         var notes = SettingsPages.Lines(SettingsPages.General(new FakeHost())).OfType<SettingsNote>()
             .Where(n => n.Text.Length > 0 && !n.Key.StartsWith("versions/", StringComparison.Ordinal));
 
-        Assert.Equal(["pro/status/detail", "pro/with/status/detail"], notes.Select(n => n.Key));
-        Assert.DoesNotContain(SettingsPages.Lines(SettingsPages.General(new FakeHost())), l => l is SettingsReading { Text: "Open-Meteo" });
+        Assert.Equal(["pro/status/detail", "pro/with/status/detail", "about/source/Copernicus (CAMS)/credit"], notes.Select(n => n.Key));
     }
 
     /// <summary>[S-20640] A version's points and what unfolds past them, and both contents of the Themia Pro tab, stand at their level: no line asks for a step of its own.</summary>
