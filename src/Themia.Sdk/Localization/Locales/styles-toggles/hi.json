@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "गोल बटन",
-  "styles.toggles.switch": "स्विच"
+  "styles.toggles.button": "बटन",
+  "styles.toggles.filled": "भरा हुआ",
+  "styles.toggles.switch": "स्विच",
+  "styles.toggles.bar": "लाइट बार"
 }

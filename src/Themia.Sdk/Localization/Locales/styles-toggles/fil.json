@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "Bilog na button",
-  "styles.toggles.switch": "Switch"
+  "styles.toggles.button": "Button",
+  "styles.toggles.filled": "Puno",
+  "styles.toggles.switch": "Switch",
+  "styles.toggles.bar": "Light bar"
 }

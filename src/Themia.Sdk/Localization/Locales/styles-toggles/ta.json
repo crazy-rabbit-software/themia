@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "வட்டப் பொத்தான்",
-  "styles.toggles.switch": "ஸ்விட்ச்"
+  "styles.toggles.button": "பொத்தான்",
+  "styles.toggles.filled": "நிரப்பியது",
+  "styles.toggles.switch": "ஸ்விட்ச்",
+  "styles.toggles.bar": "ஒளிப் பட்டை"
 }

@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "గుండ్రని బటన్",
-  "styles.toggles.switch": "స్విచ్"
+  "styles.toggles.button": "బటన్",
+  "styles.toggles.filled": "నిండినది",
+  "styles.toggles.switch": "స్విచ్",
+  "styles.toggles.bar": "లైట్ బార్"
 }

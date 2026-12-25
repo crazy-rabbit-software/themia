@@ -1,5 +1,7 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "styles.toggles.round": "Kulaté tlačítko",
-  "styles.toggles.switch": "Přepínač"
+  "styles.toggles.button": "Tlačítko",
+  "styles.toggles.filled": "Vyplněné",
+  "styles.toggles.switch": "Přepínač",
+  "styles.toggles.bar": "Světelný pruh"
 }

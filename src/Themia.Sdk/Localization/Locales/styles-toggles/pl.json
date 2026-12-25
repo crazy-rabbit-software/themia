@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "Okrągły przycisk",
-  "styles.toggles.switch": "Przełącznik"
+  "styles.toggles.button": "Przycisk",
+  "styles.toggles.filled": "Wypełniony",
+  "styles.toggles.switch": "Przełącznik",
+  "styles.toggles.bar": "Pasek świetlny"
 }

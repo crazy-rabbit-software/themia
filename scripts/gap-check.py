@@ -106,6 +106,10 @@ POWER = {'power'}
 # the action buttons on the right side of the text and right align them"), alone too. [S-16517]
 TRANSPORT_RIGHT = {'music'}
 
+# WR-192 (owner, 2026-12-25: "make them into different layouts then: 1, 2, 4, 5"): the quick setting's Light bar has its lamp
+# along the card's foot, icon and name in the middle of the room over it. The lamp has to reach the foot's inset. [S-22804]
+LAMP_AT_FOOT = {('quickToggle', 'bar')}
+
 # [S-6754] The graph kinds: drawn on the one chart, their plot edge to edge in every state.
 GRAPH = re.compile(r'(History|Graph)$')
 GRAPHS = set()
@@ -245,7 +249,7 @@ def judge(kind, card, layout, style='', natural=None):
     if field_box(layout) is None and not listed(layout):
         if graph(kind, style) and plot_box(layout) is None and grown:
             found.append('WR-10 no plot')
-        return found + plotted(layout, w, h) + placed(kind, layout, (top, foot, left, right), w, h, plot_box(layout) is not None)
+        return found + plotted(layout, w, h) + placed(kind, layout, (top, foot, left, right), w, h, plot_box(layout) is not None, style)
     if kind_class == 'tile':
         # Centred, as the owner granted: the bands over and under the face alike.
         if abs(top - foot) > TOLERANCE:
@@ -355,7 +359,7 @@ def plotted(layout, w, h):
     return [] if fine else [f'plot neither edge to edge nor on the inset {l:.1f}..{r:.1f} x {t:.1f}..{b:.1f} of {w:.0f}x{h:.0f}']
 
 
-def placed(kind, layout, measured, w, h, plot):
+def placed(kind, layout, measured, w, h, plot, style=''):
     """Where the content of a card that is no list stands (D6): from the inset at the top left on, the room it leaves under and beside
     it empty; or, one object alone, in the middle. How much room is left is the size check's list, never judged."""
     top, foot, left, right = measured
@@ -368,7 +372,8 @@ def placed(kind, layout, measured, w, h, plot):
     if laid:
         first = min(top, min(i['y'] - d for i, d in laid)), min(foot, min(h - i['y'] - i['h'] - d for i, d in laid))
         last = min(left, min(i['x'] - d for i, d in laid)), min(right, min(w - i['x'] - i['w'] - d for i, d in laid))
-    if first[0] > sizing.inset_at(h) + TOLERANCE and not (plot and foot <= EDGE) and not alike(top, foot, h) and not alike(*first, h) \
+    lit_foot = (kind, style) in LAMP_AT_FOOT and foot <= sizing.inset_at(h) + TOLERANCE
+    if first[0] > sizing.inset_at(h) + TOLERANCE and not lit_foot and not (plot and foot <= EDGE) and not alike(top, foot, h) and not alike(*first, h) \
             and abs(first[0] - (LINE - (h - first[1]))) > TOLERANCE:
         found.append(f'content neither from the top nor in the middle {top:.1f}/{foot:.1f}')
     align = layout.get('align', 'center') if layout else 'center'
@@ -751,6 +756,10 @@ def self_test():
                                                                  items=[{'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 330, 'h': 30}]), ['power@thin'], False),
         ('a quick setting on the switch row in a taller card', card(330, 130, 4.0, 106.0, 12, 12,
                                                                     items=[{'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 330, 'h': 30}]), ['quickToggle@switch'], False),
+        # [S-22804] The light bar along the foot, on that style alone, and only where it stands there.
+        ('a quick setting over its light bar', card(400, 400, 162, 12, 12, 12), ['quickToggle@bar'], False),
+        ('a light bar off the foot', card(400, 400, 162, 60, 12, 12), ['quickToggle@bar'], True),
+        ('content at the foot in another style', card(400, 400, 162, 12, 12, 12), ['quickToggle@button'], True),
         ('a power button\'s face, no item, at the top of a taller card', card(330, 130, 7.3, 106.7, 14, 265.3), ['power'], False),
         # [S-16514] A face that is its picture edge to edge (now playing's cover alone, a placeholder fill with its glyph in
         # the middle); a picture inside the card waives nothing.

@@ -1351,7 +1351,7 @@
           "config": {
             "kind": "quickToggle",
             "target": "wifi",
-            "style": "round"
+            "style": "button"
           }
         },
         {

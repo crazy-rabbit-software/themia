@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "ਗੋਲ ਬਟਨ",
-  "styles.toggles.switch": "ਸਵਿੱਚ"
+  "styles.toggles.button": "ਬਟਨ",
+  "styles.toggles.filled": "ਭਰਿਆ",
+  "styles.toggles.switch": "ਸਵਿੱਚ",
+  "styles.toggles.bar": "ਲਾਈਟ ਬਾਰ"
 }

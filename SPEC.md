@@ -3874,8 +3874,8 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
 - **[S-16724]** **Quick settings square, in their real state** (owner: *"all the widgets in the quick settings should be shown
   squared. they should also have their proper state, so if airplane mode is on or off for example it should properly
   show"*): every toggle and power button of the tab is square on the display's cells (`GalleryPiece.Square`,
-  `GallerySizes.Squared`: as many DIPs down as across, to a cell, held to its sizing; a Switch, whose height its sizing keeps,
-  stays a line) at both sizes it is shown, and kept at that size (no column stretches it). A quick toggle there reads this PC's
+  `GallerySizes.Squared`: as many DIPs down as across, to a cell, held to its sizing,
+  in every style) at both sizes it is shown, and kept at that size (no column stretches it). A quick toggle there reads this PC's
   own state as a placed card does (the gallery's preview host `ReadsLive`: `IWidgetSurface.ReadsLive`, the toggle's source
   read, never switched; no sample over it): airplane mode, Wi-Fi, Bluetooth and the rest as they are now. The power buttons
   have no state. Tests `WidgetGalleryPlacementTests.S16724_`.
@@ -11312,7 +11312,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   faces are centred on their measured ink the same way where their width stops them ([S-12804], [S-12808]). Tests
   `InkCentringTests.S14201_`; renders `--render widget quickToggle|lock|shutdown --state on|hover|armed --sizes range` and
   `--sizes 600x200,520x600,900x300`, `scripts/gap-check.py --kinds` the twenty tiles, clock and date.
-- **[S-14202]** *(Replaced 2026-12-23 by [S-21053]: a toggle not read yet says "Checking" and never "--".)*
+- **[S-14202]** *(Replaced 2026-12-23 by [S-22806]: a toggle not read yet dims its glyph and never says "--".)*
 - **[S-14203]** *(Replaced 2026-11-22 by [S-15740]: the glyph is the mark itself and the ring stands round it, so it can
   never outgrow it; `TileRules.RingGlyph` is gone.)*
 - **[S-12834]** **What stands over a list is whole cells, and the rows start right under it** (owner, 2026-11-19,
@@ -13366,7 +13366,7 @@ account).
 
 The toggle widgets of Karpo's Quick settings (`karpo-app`, docs\widgets.md §117: the ones a click
 flips where they stand), each its own card. SDK: `QuickToggleRules` (each target's row, `QuickToggleTarget`), `ToggleGate`
-(`Themia.Sdk`), `QuickToggleView` (on the family's `TileBlock`) and `IQuickToggles` (`Themia.Sdk.WinUI`); Core:
+(`Themia.Sdk`), `QuickToggleView` (drawn by `ToggleFace` from `ToggleLayout`) and `IQuickToggles` (`Themia.Sdk.WinUI`); Core:
 `ToggleFollowing` (`ReadingOrder`, `KeyFollow`), `NightLightValue`; App: `Services/Toggles/*` (one
 source per toggle, `ToggleHub`); tests `QuickToggleTests`.
 
@@ -13393,24 +13393,24 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   interface or Settings handler is not there for an app), `NotSupported` (the output cannot do
   spatial sound), `TurnedOff` (Windows says the setting does not apply, or a radio's hardware switch
   holds it). Nothing ever elevates: what needs more than the user's rights is one of these.
-- **[S-3904]** The whole card is a Windows 11 quick-settings button: hover and press are the card's own light, the state is the
-  round button's or the switch's ([S-21053]), never the card's fill. Unavailable: no hover, no
+- **[S-3904]** The whole card is a Windows 11 quick-settings button: hover and press are the card's own light and a lighter
+  accent, the state is the lamp's of its style ([S-22800], [S-22806]). Unavailable: no hover, no
   press, and the reason in the tooltip ("Bluetooth: This PC does not have it"). The tooltip is
-  otherwise "Wi-Fi: On"; after a refused click, "…: Windows did not switch it" while the card says it ([S-21049]).
+  otherwise "Wi-Fi: On" and what else is known ([S-22807]); after a refused click, "…: Windows did not switch it" while the card says it ([S-21049]).
   In edit mode the press is the card's ([S-1911]).
 - **[S-3905]** Clicks go through `ToggleGate`: a click asks for the opposite of what is read and the
   tile shows it at once; while that switch is on its way every click does nothing; a click within
   400 ms of the last is the same click (a double-click never flips back). When Windows answers, the
   source's reading stands. Space or Enter switch it while the widget holds the keyboard lease
   ([S-800]); a toggle that cannot be switched does not take the keyboard (`WantsKeys`).
-- **[S-3906]** *(Replaced 2026-12-23 by [S-21050]..[S-21055]: the glyph, the name and one fact, in the forms of [S-21051]; never "On" or "Off" in words, [S-17151].)*
+- **[S-3906]** *(Replaced 2026-12-23 by [S-21050]..[S-21055], 2026-12-25 by [S-22800]..[S-22807]: the glyph, the name and the lamp; never "On" or "Off" in words, [S-17151].)*
 - **[S-11307]** *(Retired 2026-11-15 by [S-11882]: a quick toggle's and a power button's Size (Small, Medium,
   Large) and the fixed card it named are gone; the card is resized freely.)*
 - **[S-11312]** *(Retired 2026-11-15 by [S-11882]: the glyph alone is now what a box too small for the words
   shows, not a Size.)*
 - **[S-11882]** **A quick toggle and a power button have no size limits** (owner, 2026-11-15: "widgets like the toggle buttons
   should not have size limitations"): the card is resized freely on both axes as every widget's, with no Size setting. What it
-  draws in its box is [S-21051]'s.
+  draws in its box is [S-22800]'s, a power button's [S-21051]'s.
 - **[S-15740]** *(Amended 2026-12-23: no widget draws a ringed Tile block any more, [S-1912], [S-21065].)* A ringed Tile block's glyph is its
   mark, the ring round it past the mark's box, never laid out (`TileRules.RingAround`, the glyph three quarters of it). Test
   `FamilyBlockRulesTests.S15740_`.
@@ -13432,9 +13432,9 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   "100%" (it stood right-aligned, off its line); its line's held box is marked as the reading's (`HoldMark`). Test
   `FamilyBlockRulesTests.S11882_`.
 - **[S-15764]** **A card keeps its places in every state** (WR-10, WR-12): glyph, name and fact stand where they stood whatever they
-  say; only their words and colours change ([S-21053], [S-21062]).
+  say; only their words and colours change ([S-22806], [S-21062]), and a switch's knob changes ends ([S-22803]).
 - **[S-15765]** *(Retired 2026-12-23 by [S-3904]: the card lights itself, in both styles.)*
-- **[S-15766]** *(Replaced 2026-12-23 by [S-21053]: "Checking".)*
+- **[S-15766]** *(Replaced 2026-12-25 by [S-22806].)*
 - **[S-15768]** *(Retired with the CPU cores widget, [S-17479]: no meter of items to light item by item.)*
 - **[S-15762]** **A metric's readout never runs past its room** (the status mark's room at its end; WR-14): the readout's
   fit states its face (`MetricRules.ReadoutFace`: the value on the 28 step its main reading, the caption and the unit
@@ -13447,7 +13447,7 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   it wrapped its last word onto a second line and read that line's foot; a descender on the drawn line went unseen. A
   wrapping text XAML laid on one line is measured unwrapped. signOut's failure at 600 × 200, 520 × 600 and 900 × 300 had
   stood 4.0 to 4.7 DIP low, its "g" in the inset foot.
-- **[S-15757]** *(Replaced 2026-12-23 by [S-21049], [S-21053]: the card says "Windows did not switch it", on a tile "Not switched".)*
+- **[S-15757]** *(Replaced 2026-12-23 by [S-21049], [S-22806]: the card says "Windows did not switch it", on a tile "Not switched".)*
 - **[S-15741]** **A short tile keeps its words, scaled down with its glyph** (WR-7: "All together, scaled"; WR-14): where
   no glyph step holds its words at their own size, the 28 glyph, its name and (a toggle's) state line are still planned
   and the block is scaled down as one into the inset box (the tile's `ReadingFit`) while its smallest text stays at 9 or
@@ -13535,48 +13535,44 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   signal the parent asked again before the key is looked for (`KeyFollow`), so a key coming back in
   between is never lost behind a parent that will not signal again.
 - **[S-3916]** Styles ([S-6000]): one `QuickToggleStyle` on `QuickToggleConfig`, shared by
-  all thirteen targets (never an enum per target): **Round button** (`round`, the default) and **Switch** (`switch`),
-  [S-21053]. Tile is gone ([S-21048]). Every style is
+  all thirteen targets (never an enum per target): **Button** (`button`, the default), **Filled** (`filled`), **Switch**
+  (`switch`) and **Light bar** (`bar`), [S-22800]..[S-22804]. Every style is
   drawn over the same whole-card hit target, so the click gate ([S-3905]), Space/Enter under the
   lease, edit mode, the tooltip and "never a header" ([S-3901]) are the same in each; only the
   drawing differs.
-- **[S-3917]** *(Replaced 2026-12-23 by [S-21053].)*
-- **[S-3918]** *(Replaced 2026-12-23 by [S-21053], [S-21055].)*
-- **[S-21040]** The round button's line while off is `ControlStrongStrokeColorDefault` (`ColourRole.ControlStrongStroke`), the colour Windows
-  draws its own switch with while it is off, so both styles read alike in every theme. Test `PressLayoutTests`, `ColourRole`'s own.
+- **[S-3917]** *(Replaced 2026-12-25 by [S-22806].)*
+- **[S-3918]** *(Replaced 2026-12-25 by [S-22803], [S-22806].)*
+- **[S-21040]** *(Replaced 2026-12-25 by [S-22806]: an off lamp is a quiet track without a line.)*
 - **[S-21058]** `ColourRole.CriticalGround` (`SystemFillColorCriticalBackground`, opaque in both themes): the plate under a critical state on a
   card with no ground of its own. Test `FamilyTokensTests.S21058_`.
 - **[S-21126]** `ColourRole.GainGround` (`SystemFillColorSuccessBackground`, opaque in both themes): the plate under a price that is up on a card
   with no ground of its own, opposite `CriticalGround` ([S-21058]). Test `FamilyTokensTests.S21126_`.
-- **[S-21050]** **A pressed card is planned, then drawn** (a quick toggle and a power button; owner, 2026-12-23, WR-171: design rules in place of
-  the Tile block): `PressLayout` and `SwitchLayout` (pure) give a `PressPlan` for the card's box from the names, the facts and how wide
+- **[S-21050]** **A power button's card is planned, then drawn** (a quick toggle's is [S-22800]'s since 2026-12-25; owner, 2026-12-23, WR-171: design rules in place of
+  the Tile block): `PressLayout` (pure) gives a `PressPlan` for the card's box from the names, the facts and how wide
   each text is drawn; `PressFace` draws it. The glyph is 16 and the steps are the family's at every size: a larger card adds facts and never makes
   one larger, and what is left stays empty at the foot. Tests `PressLayoutTests` walk every box from 20 to 800: whole DIPs, inside the card,
   nothing on another part, never less said in a larger one, in the words that are drawn. The card is one press and nothing on it an item, so its page has no lines for items (`WidgetTraits.HasItems` is gone
   from both kinds).
 - **[S-21056]** **No fixed word is cut** (a state, a reason, a consequence, a time, a row's label): a fact is a list of wordings (`CardFacts`), each saying the
-  same shorter; a tile gives it a second line where its height has one; where none fits it leaves whole. Only a name the PC gave (an output's) ends in
-  "…", the rest of its sentence whole. A wording stands by the widest it can get (`FactWording.Held`: "10:48 PM", "888.8 Mbps", "100%", "Not connected"), so no
+  same shorter; a tile gives it a second line where its height has one; where none fits it leaves whole. A wording stands by the widest it can get (`FactWording.Held`: "10:48 PM", "888.8 Mbps", "100%", "Not connected"), so no
   live value changes a card's form. Under a tile's width (160), on a line and in a tile the short ones alone. Tests `PressLayoutTests.S21056_`.
 - **[S-21057]** **A name is a list of ways** (`PressNames`), ranked by how much each says: a larger card never draws one of a higher rank, and a fact stands
   only with one that says all of it. Every form a box can hold is planned and the one that says the most drawn (`PressPlan.Most`), the box's own form
   first; a small card says no more than the narrowest tile that contains it.
 - **[S-21059]** On a Transparent card a state that says something in a colour of its own lies on a plate with a card's corners and inset, never on a
-  bare wallpaper: an armed power button on the critical ground ([S-21058]), a refused toggle and a failed power button on the caution one.
-- **[S-21051]** The forms: **a low card** one line, the mark (a round button 20) and the name in Caption, from a tile's width (160) on and 30 high the name in Body and the
-  short fact at the right inset; from 50 high the mark over the name; **under 100 wide** the only centred one: glyph (its button 28) over the name, the short fact under it;
-  **under 160 wide** the same at the left inset, from 90 high (a power button 100) the **tile**: the glyph (its button 32) at the inset, the
+  bare wallpaper: an armed power button on the critical ground ([S-21058]), a refused toggle and a failed power button on the caution one. An accent lamp needs none.
+- **[S-21051]** The forms: **a low card** one line, the glyph and the name in Caption, from a tile's width (160) on and 30 high the name in Body and the
+  short fact at the right inset; from 50 high the mark over the name; **under 100 wide** the only centred one: glyph over the name, the short fact under it;
+  **under 160 wide** the same at the left inset, from 100 high the **tile**: the glyph at the inset, the
   name (Caption, of the same weight as on a line) from 52 and the short fact under it; **larger** the 60 high line of glyph, name and long fact, which stays at the top of
   every larger card, a name too long for Body in Caption, on two lines where it needs them. From 600 wide ([S-21069]) the line and the rows
   stand in two halves with the two insets between them, on a transparent card too.
 - **[S-21067]** **The box alone picks a form and its alignment, never the name** (cards of one size are a row of equals). Under 100 wide one object in the
-  middle, from 100 on everything at the left inset, at every height; nothing nearer to an edge than 4. A round button stands at one place in every card of
-  a size, and so does a switch over its words. Tests `PressLayoutTests.S21067_`.
+  middle, from 100 on everything at the left inset, at every height; nothing nearer to an edge than 4. A toggle's:
+  [S-22800]. Tests `PressLayoutTests.S21067_`.
 - **[S-21068]** **Whether a toggle has a label, and in which size, is the box's too** (2026-12-24): measured with one held sample, every toggle's name in the
-  language as it would be said there (`PressCard.Peers`: the whole one, else the short one, [S-21047]). Where all of them fit in Caption all are in Caption, else all in
-  the least form (9) where that holds them, nothing between; else no toggle of that size has a label and the button stands in the middle. By the same sample a line is in
-  Body or in Caption, and the Switch style's low card has its switch only where every whole name fits beside it. From 160 wide and
-  60 high the line follows the tile where every whole name fits beside the button or the switch, for all of them at one width. Tests `PressLayoutTests.S21068_`.
+  language (`ToggleCard.Peers`: the whole one, else the short one, [S-21047]). Where every whole name fits in the form's larger step all stand in it, else
+  in its smaller one, else in the least form (9) where the form has one; else no toggle of that size has a label. Tests `ToggleLayoutTests.S21068_`.
 - **[S-21052]** **Rows of facts** ([S-21003]) stand under the line from 60 on, or in the right half of a card from 600 wide, whole ones only, with 4
   kept over the foot. A row the long fact says already is left out where that one stands.
 - **[S-21069]** In a pressed card's row the value is said shorter before the label is ("Edge and 2 more", "3 apps", then "Stops playing"): a wider card never says a shorter

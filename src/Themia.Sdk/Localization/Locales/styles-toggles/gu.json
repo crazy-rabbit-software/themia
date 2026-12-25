@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "ગોળ બટન",
-  "styles.toggles.switch": "સ્વિચ"
+  "styles.toggles.button": "બટન",
+  "styles.toggles.filled": "ભરેલું",
+  "styles.toggles.switch": "સ્વિચ",
+  "styles.toggles.bar": "લાઇટ બાર"
 }

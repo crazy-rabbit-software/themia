@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "زر دائري",
-  "styles.toggles.switch": "مفتاح تبديل"
+  "styles.toggles.button": "زر",
+  "styles.toggles.filled": "ممتلئ",
+  "styles.toggles.switch": "مفتاح تبديل",
+  "styles.toggles.bar": "شريط ضوئي"
 }

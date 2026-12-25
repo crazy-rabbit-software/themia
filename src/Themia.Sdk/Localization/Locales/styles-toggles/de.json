@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "Runde Taste",
-  "styles.toggles.switch": "Schalter"
+  "styles.toggles.button": "Taste",
+  "styles.toggles.filled": "Gefüllt",
+  "styles.toggles.switch": "Schalter",
+  "styles.toggles.bar": "Leuchtbalken"
 }

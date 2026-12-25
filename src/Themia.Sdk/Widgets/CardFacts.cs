@@ -13,36 +13,11 @@ public sealed record FactWording(string Text, string Held)
     {
     }
 
-    /// <summary>The part of <see cref="Text"/> the PC gave (a device's name): the only thing that may be cut; null: nothing.</summary>
-    public string? Given { get; init; }
-
-    /// <summary>What is drawn in <paramref name="room"/>, the given part cut where it is longer than the held one; null where the wording has no place.</summary>
+    /// <summary>What is drawn in <paramref name="room"/>; null where the wording has no place.</summary>
     public string? In(double room, Func<string, double> width)
     {
         ArgumentNullException.ThrowIfNull(width);
-        if (width(Held) > room)
-        {
-            return null;
-        }
-
-        if (width(Text) <= room)
-        {
-            return Text;
-        }
-
-        if (Given is { Length: > 1 } given && Text.IndexOf(given, StringComparison.Ordinal) is >= 0 and var at)
-        {
-            for (var left = given.Length - 1; left > 0; left--)
-            {
-                var cut = Text[..at] + given[..left].TrimEnd() + "\u2026" + Text[(at + given.Length)..];
-                if (width(cut) <= room)
-                {
-                    return cut;
-                }
-            }
-        }
-
-        return null;
+        return width(Held) <= room && width(Text) <= room ? Text : null;
     }
 }
 

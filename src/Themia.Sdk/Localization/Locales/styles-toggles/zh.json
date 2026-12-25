@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "圆形按钮",
-  "styles.toggles.switch": "开关"
+  "styles.toggles.button": "按钮",
+  "styles.toggles.filled": "填充",
+  "styles.toggles.switch": "开关",
+  "styles.toggles.bar": "灯条"
 }

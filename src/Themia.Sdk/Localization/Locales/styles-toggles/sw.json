@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "Kitufe cha mviringo",
-  "styles.toggles.switch": "Swichi"
+  "styles.toggles.button": "Kitufe",
+  "styles.toggles.filled": "Imejazwa",
+  "styles.toggles.switch": "Swichi",
+  "styles.toggles.bar": "Upau wa mwanga"
 }

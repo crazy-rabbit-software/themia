@@ -1,4 +1,6 @@
 {
-  "styles.toggles.round": "Bọ́tìnnì ribiti",
-  "styles.toggles.switch": "Ìtàn-ìpa"
+  "styles.toggles.button": "Bọ́tìnnì",
+  "styles.toggles.filled": "Kíkún",
+  "styles.toggles.switch": "Ìtàn-ìpa",
+  "styles.toggles.bar": "Ọ̀pá ìmọ́lẹ̀"
 }

@@ -24,21 +24,20 @@ namespace Themia.App.Widgets;
 /// sound, mono audio, color filters, game mode. One view for the one kind, parameterised by the toggle its config
 /// targets ([S-16700]: the Toggles line; a new target lets go of the old source and follows the new one).
 /// <para>
-/// <b>The whole card is the switch</b> ([S-21053]): the state is the round button's (filled in the accent while on, a line while
-/// off) or Windows' own switch's, never the card's, whose fill only answers the pointer. As with the
+/// <b>The whole card is the switch</b> ([S-22800]): what is lit in the accent while it is on is its style's lamp (the card, a button,
+/// a switch's track, a bar). As with the
 /// power widgets it is not a <see cref="Button"/>: in edit mode the press belongs to the card. The state
 /// comes from one shared source per toggle (<see cref="IWidgetHost.Toggles"/>, the host's) that follows Windows' own
 /// notifications; the clicks go through <see cref="ToggleGate"/> ([S-3905]). A debug render never
 /// touches the machine ([S-1251]): it shows a made-up reading.
 /// </para>
 /// <para>
-/// <b>Styles</b> ([S-3916]): Round (<see cref="PressLayout"/>) and Switch (<see cref="SwitchLayout"/>). Only where things stand
-/// differs; the click gate, the keys and edit mode are one path. What the card says beside the name is
-/// <see cref="QuickToggleFacts"/>', from the toggle's own source and, while a part that shows it can stand, one of the host's
-/// feeds ([S-21044]).
+/// <b>Styles</b> ([S-3916]): the four of <see cref="ToggleLayout"/>. Only where things stand differs; the click gate, the keys and edit mode are
+/// one path. The card says the name alone; what else is known is <see cref="QuickToggleFacts"/>' under the pointer ([S-22807]), from the toggle's own
+/// source and, while the pointer is there, one of the host's feeds ([S-21044]).
 /// </para>
 /// </summary>
-public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetTopEdge, IWidgetButton, IWidgetSizeAware, IWidgetInset, IWidgetGroundAware
+public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetTopEdge, IWidgetButton, IWidgetInset, IWidgetCorners, IWidgetGroundAware
 {
     /// <summary>[S-20055] The card's drawing reaches every edge itself and leaves its inset out on a transparent card (<see cref="ApplyGround"/>).</summary>
     public ContentInset Inset => ContentInset.None;
@@ -46,15 +45,18 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
     /// <summary>[S-5700] The card's content owns its top edge.</summary>
     public bool OwnsTopEdge => true;
 
+    /// <summary>Windows' accent fill under the pointer and pressed (AccentFillColorSecondary, Tertiary).</summary>
+    private const double HoverAccent = 0.9, PressedAccent = 0.8;
+
     private const string Scope = "toggles";
 
     private QuickToggle _toggle = QuickToggle.Wifi;
     private readonly IWidgetHost _host;
-    private readonly PressFace _face = new();
+    private readonly ToggleFace _face = new();
 
     /// <summary>[S-21049] Fires once, when a refusal has been said long enough.</summary>
     private readonly DispatcherQueueTimer? _calm = DispatcherQueue.GetForCurrentThread()?.CreateTimer();
-    private QuickToggleStyle _style = QuickToggleStyle.Round;
+    private QuickToggleStyle _style = QuickToggleStyle.Button;
     private ToggleGate _switch = new();
 
     /// <summary>[S-21044] The host's feed the facts come from now, and what it last read.</summary>
@@ -69,8 +71,8 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
     private IWidgetSurface? _surface;
     private IToggleSource? _lease;
     private ToggleReading _preview = ToggleReading.Of(false);
-    private WidgetArea _area;
     private bool _hover;
+    private bool _over;
     private bool _pressed;
     private bool _detached = true;
 
@@ -155,16 +157,12 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
             Follow();
         }
 
-        _style = config is QuickToggleConfig { Style: var chosen } && Enum.IsDefined(chosen) ? chosen : QuickToggleStyle.Round;
+        _style = config is QuickToggleConfig { Style: var chosen } && Enum.IsDefined(chosen) ? chosen : QuickToggleStyle.Button;
         Paint();
     }
 
-    /// <summary>The card's box: which facts have a place on it. Where they stand is the face's own box's.</summary>
-    public void ApplySize(WidgetArea area)
-    {
-        _area = area;
-        Paint();
-    }
+    /// <summary>[S-22801] The card's corners, for the style that fills it.</summary>
+    public void ApplyCorners(CornerRadius corners) => _face.Corners = corners;
 
     /// <inheritdoc />
     public void ApplyGround(WidgetGround ground) => _face.Bare = ground == WidgetGround.Transparent;
@@ -213,38 +211,35 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
         var reading = Reading;
         var look = _switch.Look(reading);
         var refused = _switch.Refused && look is ToggleLook.On or ToggleLook.Off;
-        Feed(PressLayout.HasFacts(_area.Width, _area.Height) ? QuickToggleFacts.Feed(_toggle, look) : ToggleFeed.None);
+        Feed(_over && !refused ? QuickToggleFacts.Feed(_toggle, look) : ToggleFeed.None);
 
-        var card = QuickToggleFacts.Card(locale, _toggle, reading, look, refused, _feeds, _sample?.Now ?? DateTimeOffset.Now);
-        var able = look != ToggleLook.Unavailable;
-        _face.Show(
-            _style == QuickToggleStyle.Switch
-                ? (width, height, measures) => SwitchLayout.Of(card, able, refused, width, height, measures)
-                : (width, height, measures) => PressLayout.Of(card, width, height, measures),
-            Ink(look, refused));
+        var card = QuickToggleFacts.Card(locale, _toggle, reading, look, refused);
+        var (style, on) = (_style, look == ToggleLook.On);
+        _face.Show((width, height, measures) => ToggleLayout.Of(card, style, on, width, height, measures), Ink(look, refused));
 
-        LinkLook.Opens(this, Inert || !able || look == ToggleLook.Unknown ? ItemState.Rest : _pressed ? ItemState.Pressed : _hover ? ItemState.Hover : ItemState.Rest);
-        var tooltip = QuickToggleRules.Tooltip(locale, _toggle, reading, look, refused);
+        LinkLook.Opens(this, Inert || look is ToggleLook.Unavailable or ToggleLook.Unknown ? ItemState.Rest : _pressed ? ItemState.Pressed : _hover ? ItemState.Hover : ItemState.Rest);
+        var tooltip = QuickToggleFacts.Hover(locale, _toggle, reading, look, refused, _feeds, _sample?.Now ?? DateTimeOffset.Now);
         ToolTipService.SetToolTip(this, tooltip);
         AutomationProperties.SetHelpText(this, tooltip);
         AutomationProperties.SetItemStatus(this, QuickToggleRules.StateText(locale, look));
     }
 
-    /// <summary>[S-21053] What each state is drawn with.</summary>
-    private PressInk Ink(ToggleLook look, bool refused)
+    /// <summary>[S-22806] What each state is drawn with; the accent answers the pointer as Windows' accent button does.</summary>
+    private ToggleInk Ink(ToggleLook look, bool refused)
     {
         var glyph = refused ? Glyphs.Warning : QuickToggleRules.Glyph(_toggle, on: look != ToggleLook.Off);
+        var strength = _pressed ? PressedAccent : _hover ? HoverAccent : 1;
         return look switch
         {
-            _ when refused => new PressInk(glyph, ColourRole.Caution, DiscLook.Off, Fact: ColourRole.Caution, SwitchOn: look == ToggleLook.On, Plate: ColourRole.CautionGround),
-            ToggleLook.On => new PressInk(glyph, ColourRole.TextOnAccent, DiscLook.On, SwitchOn: true),
-            ToggleLook.Off => new PressInk(glyph, ColourRole.TextPrimary, DiscLook.Off, SwitchOn: false),
-            ToggleLook.Unavailable => new PressInk(glyph, ColourRole.TextDisabled, Name: ColourRole.TextTertiary),
-            _ => new PressInk(glyph, ColourRole.TextTertiary, DiscLook.Waiting, Fact: ColourRole.TextTertiary),
+            _ when refused => new ToggleInk(glyph, false, ColourRole.Caution, Trouble: ColourRole.Caution, Plate: ColourRole.CautionGround),
+            ToggleLook.On => new ToggleInk(glyph, true, ColourRole.TextPrimary, Strength: strength),
+            ToggleLook.Off => new ToggleInk(glyph, false, ColourRole.TextPrimary),
+            ToggleLook.Unavailable => new ToggleInk(glyph, false, ColourRole.TextDisabled, ColourRole.TextTertiary),
+            _ => new ToggleInk(glyph, false, ColourRole.TextTertiary),
         };
     }
 
-    /// <summary>[S-21044] Follow <paramref name="feed"/> alone, and only while the card has a place for what it says; what the last one read goes with it.</summary>
+    /// <summary>[S-21044] Follow <paramref name="feed"/> alone, and only while the pointer is on the card; what the last one read goes with it.</summary>
     private void Feed(ToggleFeed feed)
     {
         if (feed == _feed)
@@ -311,6 +306,7 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
     {
         // What Windows announces nowhere (a dock, a policy) shows the next time the pointer comes by.
         _lease?.Refresh();
+        _over = true;
         _hover = Hovers;
         Paint();
     }
@@ -331,6 +327,7 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
 
     private void OnPointerExited(object sender, PointerRoutedEventArgs e)
     {
+        _over = false;
         _hover = false;
         _pressed = false;
         Paint();

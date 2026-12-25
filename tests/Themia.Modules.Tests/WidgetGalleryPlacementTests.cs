@@ -287,7 +287,7 @@ public sealed class WidgetGalleryPlacementTests
     /// ... the other styles should also be shown ... you should just add headers to the columns or individual sections there
     /// ... order them as well so that the actions dont interweave with the toggle buttons". Quick settings is sections under
     /// headings: the toggles in their first style each at the size it has new and right after it at its least, then each other
-    /// style once, then the power buttons in their order, each at its two sizes; every tile and round one square on the
+    /// style once, then the power buttons in their order, each at its two sizes; every one square on the
     /// display's cells (to a cell); laid with no title over a card and no piece of one section among another's.
     /// </summary>
     [Theory]
@@ -336,20 +336,13 @@ public sealed class WidgetGalleryPlacementTests
         Assert.Equal("lock", order[0]);
         Assert.Equal([false, true], power.Take(2).Select(p => p.Least));
 
-        // Square on the display's cells: as many DIPs down as across, to a cell; a switch keeps its height.
+        // Square on the display's cells: as many DIPs down as across, to a cell, in every style.
         var (cols, rows) = GridGeometry.GridDims(screen);
         var (pw, ph) = (screen.Width / cols, screen.Height / rows);
-        foreach (var piece in quick.Pieces.Where(p => p.Style is null || styles.First(o => o.Value == p.Style).Name != "switch"))
+        foreach (var piece in quick.Pieces)
         {
             var asked = sizes.Of(piece);
             Assert.True(Math.Abs((asked.W * pw) - (asked.H * ph)) <= Math.Max(pw, ph) + 1e-9, $"{piece.Key}: {asked.W}x{asked.H} cells is {asked.W * pw}x{asked.H * ph} DIPs");
-        }
-
-        // A switch keeps its line, wider than tall (regression: squared, its line stood in the middle of a tall card).
-        foreach (var piece in quick.Pieces.Where(p => p.Style is { } style && styles.First(o => o.Value == style).Name == "switch"))
-        {
-            var asked = sizes.Of(piece);
-            Assert.True(asked.W * pw > 2 * asked.H * ph, $"{piece.Key}: {asked.W}x{asked.H} cells");
         }
 
         // Laid: no titles, the headings over their sections, no piece of one section among another's.

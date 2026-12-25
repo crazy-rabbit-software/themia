@@ -37,11 +37,17 @@ public enum QuickToggle
 [JsonConverter(typeof(StyleJsonConverter<QuickToggleStyle>))]
 public enum QuickToggleStyle
 {
-    /// <summary>[S-3917] A round button holding the icon, accent-filled while on, the name and its fact beside or under it.</summary>
-    Round = 0,
+    /// <summary>[S-22802] The system widgets' title bar, and a button filling the rest of the card: the accent while on.</summary>
+    Button = 0,
 
-    /// <summary>[S-3918] The name and its fact, and Windows' own switch at the end; no glyph.</summary>
-    Switch = 1,
+    /// <summary>[S-22801] The whole card in the accent while on, the glyph and the name in its middle.</summary>
+    Filled = 1,
+
+    /// <summary>[S-22803] As <see cref="Button"/>, with a switch in the button's place: its knob, with the glyph, at the end that says the state.</summary>
+    Switch = 2,
+
+    /// <summary>[S-22804] The glyph and the name over a bar along the foot that lights in the accent while on.</summary>
+    Bar = 3,
 }
 
 /// <summary>
@@ -53,15 +59,17 @@ public sealed class QuickToggleConfig : WidgetConfig, IStyled
 {
     private static readonly StyleOption[] ToggleStyles =
     [
-        StyleOption.Of(QuickToggleStyle.Round, Str.Styles_Toggles_Round.Local(), 0xEA3B),
+        StyleOption.Of(QuickToggleStyle.Button, Str.Styles_Toggles_Button.Local(), 0xE7C4),
+        StyleOption.Of(QuickToggleStyle.Filled, Str.Styles_Toggles_Filled.Local(), 0xE73B),
         StyleOption.Of(QuickToggleStyle.Switch, Str.Styles_Toggles_Switch.Local(), 0xEC11),
+        StyleOption.Of(QuickToggleStyle.Bar, Str.Styles_Toggles_Bar.Local(), 0xE90E),
     ];
 
     /// <summary>[S-16700] The setting this widget switches: its Toggles line; Wi-Fi at first.</summary>
     public QuickToggle Target { get; set; } = QuickToggle.Wifi;
 
     /// <summary>[S-3916] How the toggle is drawn; copied by <see cref="Clone"/>.</summary>
-    public QuickToggleStyle Style { get; set; } = QuickToggleStyle.Round;
+    public QuickToggleStyle Style { get; set; } = QuickToggleStyle.Button;
 
     IReadOnlyList<StyleOption> IStyled.Styles => ToggleStyles;
 
