@@ -54,8 +54,8 @@ public sealed class DesktopItemModule : IWidgetModule
         Traits = WidgetTraits.StartsTransparent | WidgetTraits.NeverJoins,
         Links = LinkUse.Of([LinkTopicId.HoveredApp, LinkTopicId.HoveredFile], [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp, LinkTopicId.HoveredFile]),
 
-        // [S-5523] Its tile in Files makes an own icon; the view's unplaced desktop items are listed in "On the desktop".
-        Add = new(AddFolderId.Files, 0, 1, Popular: 10),
+        // [S-23463] Add icon offers it, never the widget gallery: no place among Popular.
+        Add = new(AddFolderId.Files, 0, 1),
         Presets =
         [
             new WidgetPreset
@@ -64,7 +64,7 @@ public sealed class DesktopItemModule : IWidgetModule
                 Label = DesktopItemStr.Shortcut_Label.Local(),
                 Description = DesktopItemStr.Shortcut_Desc.Local(),
                 Glyph = Glyph,
-                Add = new(AddFolderId.Files, 0, 1, Popular: 10),
+                Add = new(AddFolderId.Files, 0, 1),
                 Apply = _ => { }, // ignore: a new desktop icon is a shortcut already
                 Holds = config => config is DesktopItemConfig { IsDesktopItem: false, Thing: null },
             },

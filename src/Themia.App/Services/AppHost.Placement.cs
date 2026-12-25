@@ -143,26 +143,43 @@ internal sealed partial class AppHost
     public bool ShowThing(DeskThing thing, DesktopWindow target)
     {
         ArgumentNullException.ThrowIfNull(thing);
+        return PlaceIcons([new Themia.Core.Desktop.IconOffer(string.Empty, thing.Name, Themia.Core.Desktop.IconGroup.Own) { Thing = thing }], target).Count > 0;
+    }
+
+    /// <summary>
+    /// [S-23460] Own icons placed at the next free places of the view <paramref name="target"/> shows, one undo step; where
+    /// nothing is free, in the corner over what is there. Returns the new widgets' ids; none when none was placed.
+    /// </summary>
+    public IReadOnlyList<string> PlaceIcons(IReadOnlyList<Themia.Core.Desktop.IconOffer> icons, DesktopWindow target)
+    {
+        ArgumentNullException.ThrowIfNull(icons);
         ArgumentNullException.ThrowIfNull(target);
         if (ItemKind is not { } kind || !target.Surface.Writable || State.FindView(target.CurrentViewId) is not { } view)
         {
             Log.Debug(Scope, "no desktop icon put: the display has not settled");
-            return false;
+            return [];
         }
 
         var screen = target.Metrics;
         var size = DeskIconSize(screen);
-        var rect = DesktopGrid.Arrive(DesktopGrid.Occupied(ShownArrangement(view, target.Surface)), size, null, null, screen) ?? new FracRect(0, 0, size.W, size.H);
-        var widget = WidgetInstance.Create(kind.Id, rect);
-        ((IDesktopItemConfig)widget.Config).Thing = thing.Clone();
-        var plan = new PastePlan([widget], [widget.Id], []);
-        if (!AllowPaste(plan))
+        var taken = DesktopGrid.Occupied(ShownArrangement(view, target.Surface));
+        var made = new List<WidgetInstance>(icons.Count);
+        foreach (var icon in icons)
         {
-            return false;
+            var rect = DesktopGrid.Arrive(taken, size, null, null, screen) ?? new FracRect(0, 0, size.W, size.H);
+            taken.Add(rect);
+            made.Add(NewIconWidget(kind.Id, icon, rect));
+        }
+
+        string[] ids = [.. made.Select(w => w.Id)];
+        var plan = new PastePlan(made, ids, []);
+        if (ids.Length == 0 || !AllowPaste(plan))
+        {
+            return [];
         }
 
         Mutate(state => state.ApplyPlacement(plan, view.Id, shown => EditArrangement(shown, target.Surface)), undo: UndoAction.Add);
-        return true;
+        return ids;
     }
 
     private PlacementKeyWatcher? PlacementKeys()

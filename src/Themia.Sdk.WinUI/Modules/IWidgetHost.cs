@@ -32,6 +32,9 @@ public interface IWidgetHost
     /// <summary>[S-1251] The card is a preview (a debug render): a view whose buttons act on the machine is inert.</summary>
     bool IsPreview { get; }
 
+    /// <summary>[S-23460] What the view draws of this PC's drives, devices and networks is live: a card on the desktop, and an icon Add icon offers, which acts on nothing but shows what it will.</summary>
+    bool ShowsThisPc => !IsPreview;
+
     /// <summary>Open settings › Accounts, for a widget whose empty state is "sign in". False where there is none to open (a debug render).</summary>
     bool ShowAccounts();
 

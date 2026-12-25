@@ -31,7 +31,11 @@ internal sealed class StandInDesktop : IDisposable
         => new(new AppHost(
             DispatcherQueue.GetForCurrentThread() ?? throw new InvalidOperationException("a stand-in desktop is built on the UI thread"),
             AppStateStore.Detached(Path.Combine(Path.GetTempPath(), $"themia-{name}", "state.json")),
-            state));
+            state)
+        {
+            // [S-23460] No picture and no check names this PC's drives, devices and networks.
+            Things = SampleThings.Feeds,
+        });
 
     /// <summary>A display's bounds off-screen: <paramref name="width"/> × <paramref name="height"/> pixels, <paramref name="left"/> pixels right of the far corner.</summary>
     public static Win32.Rect OffScreen(int width, int height, int left = 0)

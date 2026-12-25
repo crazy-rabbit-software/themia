@@ -1,0 +1,26 @@
+{
+  "$englishOnly": [
+    "iconGallery.add",
+    "iconGallery.thisPc",
+    "iconGallery.hint",
+    "iconGallery.hintShort",
+    "iconGallery.shortcut",
+    "iconGallery.own",
+    "iconGallery.drives",
+    "iconGallery.devices",
+    "iconGallery.wifi",
+    "iconGallery.adapters",
+    "iconGallery.placed"
+  ],
+  "iconGallery.add": "Add icon",
+  "iconGallery.thisPc": "This PC",
+  "iconGallery.hint": "Drag an icon onto your desktop to add it",
+  "iconGallery.hintShort": "Drag to add",
+  "iconGallery.shortcut": "Shortcut",
+  "iconGallery.own": "File, app or website",
+  "iconGallery.drives": "Drives",
+  "iconGallery.devices": "Devices",
+  "iconGallery.wifi": "Wi-Fi networks",
+  "iconGallery.adapters": "Network adapters",
+  "iconGallery.placed": "On this view"
+}

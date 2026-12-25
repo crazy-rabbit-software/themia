@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Themia.App.Interop;
 using Themia.App.Services;
+using Themia.Core.Desktop;
 using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Localization;
@@ -633,10 +634,10 @@ internal static partial class DeskSelectCheck
                     report.Expect(handOk, $"a move of iconA with iconB handed to the shell's drag: a picture under the pointer before {shownBefore}, its picture carried {carried}, the held icon alone {alone} ({said}), its cards back {back}");
                 }
 
-                // [S-13708] An icon dragged off the Unplaced icons page (the one placement session, edit mode): under the pointer
+                // [S-13708] An icon dragged off the Not on view page (the one placement session, edit mode): under the pointer
                 // it is the icon as the desktop draws it, with its corners, beside the desktop's own in edit mode. Drawn, then given up.
                 var loose = new DesktopItem(Path.Combine(Path.GetTempPath(), "themia-desk-select-check", "Placed from the page (Check).txt"), "Placed from the page (Check).txt", DesktopItemKind.File);
-                host.BeginPlacement([loose], metrics);
+                host.BeginPlacement([IconOffer.Of(loose)], metrics);
                 if (host.Placing is { } placing)
                 {
                     surface.ShowGhosts(placing.Outlines(0.30, 0.80, metrics, surface.SizesNow));
@@ -652,7 +653,7 @@ internal static partial class DeskSelectCheck
                     report.Fail("an icon placed from the page: no placement began");
                 }
 
-                // [S-13713] [S-13715] The Unplaced icons page open in edit mode stays open beside the desktop (owner, 2026-11-21: "it
+                // [S-13713] [S-13715] The Not on view page open in edit mode stays open beside the desktop (owner, 2026-11-21: "it
                 // should not close when i click outside of it, that way it should also be possible to move desktop icons back to it"):
                 // a desktop item selected and moved onto it leaves the view, the page lit and the move's picture over it while it is
                 // there, the page still open after (no page of the selection's over it); dragged off the page onto the free desktop it
@@ -661,7 +662,7 @@ internal static partial class DeskSelectCheck
                 host.SetEditMode(true);
                 await stand.ReadyAsync("edit mode").ConfigureAwait(true);
                 surface.OpenPage(Themia.Core.Settings.SettingsPageId.DesktopItems, []);
-                await stand.ReadyAsync("the Unplaced icons page open").ConfigureAwait(true);
+                await stand.ReadyAsync("the Not on view page open").ConfigureAwait(true);
                 var homeViewId = running.State.Views[0].Id;
                 bool Listed(string key) => host.UnplacedDesktopItems(homeViewId).Any(i => DesktopItemKeys.Comparer.Equals(i.Key, key));
                 bool OnView(string key) => Themia.Core.Desktop.DesktopViews.Shown(running.State.Views[0]).Contains(key);
@@ -673,7 +674,7 @@ internal static partial class DeskSelectCheck
                 async Task ToPageAsync(string name, string tag)
                 {
                     var key = KeyOf(name);
-                    var page = surface.OpenUnplacedPart;
+                    var page = surface.OpenNotOnPage;
                     var fencedBefore = InFence(key);
                     if (CardOfKey(key) is not { } held || page is null)
                     {
@@ -687,7 +688,7 @@ internal static partial class DeskSelectCheck
                     var press = held.TransformToVisual(layer).TransformPoint(new Point(held.ActualWidth / 2, held.ActualHeight * 0.3));
                     var pressAt = layer.TransformToVisual(surface.DebugRoot).TransformPoint(press);
                     var target = page.TransformToVisual(surface.DebugRoot).TransformPoint(new Point(page.ActualWidth * 0.6, Math.Max(8, page.ActualHeight * 0.5)));
-                    var over = surface.OverUnplacedPage(target);
+                    var over = surface.OverNotOnPage(target);
                     surface.BeginMove(held, press);
                     surface.PreviewMove(held, (target.X - pressAt.X) / metrics.Width, (target.Y - pressAt.Y) / metrics.Height);
                     surface.FlushMove();
@@ -698,7 +699,7 @@ internal static partial class DeskSelectCheck
                     surface.CommitMove(held);
                     surface.PressEnded(held);
                     await stand.ReadyAsync($"{name} dropped on the page").ConfigureAwait(true);
-                    var stays = surface.OpenUnplacedPart is { DropShown: false };
+                    var stays = surface.OpenNotOnPage is { DropShown: false };
                     var all = running.State.Views[0].NewIcons == NewDesktopIcons.Placed;
                     var ok = over && lit && picture && Listed(key) && !OnView(key) && !InFence(key) && stays && all;
                     report.Expect(ok, $"{name} moved onto the open page ({tag}, in a fence before {fencedBefore}): over it {over}, the page lit {lit}, the picture under the pointer {picture}"
@@ -708,10 +709,10 @@ internal static partial class DeskSelectCheck
                 async Task FromPageAsync(string name, string tag, double x, double y)
                 {
                     var key = KeyOf(name);
-                    surface.DebugUnplacedDrag([key]);
+                    surface.DebugIconDrag([key]);
                     var placed = host.Placing is not null && host.CompletePlacement(surface, x, y);
                     await stand.ReadyAsync($"{name} placed from the page").ConfigureAwait(true);
-                    var reopened = surface.OpenUnplacedPart is not null;
+                    var reopened = surface.OpenNotOnPage is not null;
                     var ok = placed && !Listed(key) && OnView(key) && !InFence(key) && reopened;
                     report.Expect(ok, $"{name} dragged off the page onto the free desktop ({tag}): placed {placed}, off the page {!Listed(key)}, on the view {OnView(key)}, free {!InFence(key)}, the page open again {reopened}");
                 }

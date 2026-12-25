@@ -95,7 +95,6 @@ public sealed class AddPageTests
     {
         Assert.Equal("kind:clock", new AddWidgetTile(new WidgetId("clock")).Key);
         Assert.Equal("group:myDay", new AddGroupTile(ReadyMadeGroups.MyDay).Key);
-        Assert.Equal("item:a.txt", new AddItemTile(new DesktopItem("a.txt", "a", DesktopItemKind.File)).Key);
     }
 
     [Fact]
@@ -222,7 +221,7 @@ public sealed class AddPageTests
         var popular = new AddShelf(AddFolderId.Popular, LocalText.Fixed("Popular"), Kind("own0"), [new AddLeaf(Kind("own0"), Again: true)]);
         WidgetId[] offered = [.. own.Cast<AddLeaf>().Select(l => l.Kind), .. families.Cast<AddShelf>().SelectMany(f => f.Rows.Cast<AddLeaf>().Select(l => l.Kind))];
 
-        var page = AddPage.Of(popular, browse, offered, [], null, null);
+        var page = AddPage.Of(popular, browse, offered, []);
 
         Assert.Equal(380, page.Rail.Single(i => i.Id == AddFolderId.Weather).Count);
         Assert.Equal(380, page.Homes.Count);
@@ -334,59 +333,25 @@ public sealed class AddPageTests
     // ---- [S-13617] the keys -----------------------------------------------------------------------
 
 
-    // ---- [S-11709] the desktop icon kind ----------------------------------------------------------
+    // ---- [S-23463] the desktop icon kind ----------------------------------------------------------
 
     [Fact]
-    public void S11709_the_desktop_icon_kind_has_its_tile_and_its_subject_lists_the_unplaced_items_too()
+    public void S23463_no_desktop_icon_stands_in_the_widget_gallery_under_any_name()
     {
+        // Owner, 2026-12-25: "right now there are just the widgets, but newly we also have the desktop icons that we can add, so
+        // create a separate top menu entry for those". A fence is a widget and stays.
         var itemKind = new WidgetId("desktopItem");
-        DesktopItem[] unplaced = [new("::{645FF040-5081-101B-9F08-00AA002F954E}", "Recycle Bin", DesktopItemKind.ShellItem), new("a.txt", "a", DesktopItemKind.File)];
+        Assert.True(ModuleCatalog.Of(itemKind).IsDesktopIcon);
+        Assert.Equal(itemKind, Assert.Single(ModuleCatalog.Widgets, w => w.IsDesktopIcon).Id);
 
-        var page = AddPage.Of(Every, ReadyMadeGroups.Offered(), itemKind, unplaced);
-        var files = page.Sections(AddFolderId.Files);
-
-        // The tile (it makes an own icon): among the subject's widgets, once, and at home there.
-        var widgets = files.Single(s => s.Kind == AddSectionKind.Widgets);
-        var shortcut = new AddWidgetTile(itemKind, "shortcut");
-        Assert.Single(widgets.Tiles, t => t.Equals(shortcut));
-        Assert.Single(AllTiles(page, withStart: false), t => t.Equals(shortcut));
-        Assert.Equal([AddFolderId.Files], page.Homes.Single(h => h.Kind == itemKind && h.Pick.Preset == "shortcut").Path.Select(s => s.Id));
-        Assert.Equal("Shortcut", ModuleCatalog.Of(itemKind).AddLabel!.Value.Text(Locale.En));
-        Assert.Equal("Desktop icon", ModuleCatalog.Of(itemKind).Label.Text(Locale.En));
-
-        // And the view's unplaced desktop items, in the same subject, as given.
-        var desktop = files.Single(s => s.Kind == AddSectionKind.Desktop);
-        Assert.Equal(unplaced, desktop.Tiles.Cast<AddItemTile>().Select(t => t.Item));
-        Assert.True(files.ToList().IndexOf(widgets) < files.ToList().IndexOf(desktop));
-        Assert.DoesNotContain(page.Rail.Where(t => t.Id != AddFolderId.Files).SelectMany(t => page.Sections(t.Id)), s => s.Kind == AddSectionKind.Desktop);
-
-        // Nothing unplaced (or none given, or no item kind): no section, the tile stays.
-        foreach (var bare in new[] { AddPage.Of(Every, ReadyMadeGroups.Offered(), itemKind, []), AddPage.Of(Every, ReadyMadeGroups.Offered(), itemKind), AddPage.Of(Every, ReadyMadeGroups.Offered(), null, unplaced), Page })
+        Assert.DoesNotContain(AllTiles(Page, withStart: true).OfType<AddWidgetTile>(), t => t.Kind == itemKind);
+        Assert.DoesNotContain(Page.Homes, h => h.Kind == itemKind);
+        foreach (var query in new[] { "shortcut", "drive icon", "Wi-Fi icon", "desktop icon" })
         {
-            Assert.DoesNotContain(bare.Sections(AddFolderId.Files), s => s.Kind == AddSectionKind.Desktop);
-            Assert.Contains(shortcut, bare.Sections(AddFolderId.Files).Single(s => s.Kind == AddSectionKind.Widgets).Tiles);
+            Assert.DoesNotContain(Page.Find(query).SelectMany(s => s.Tiles).OfType<AddWidgetTile>(), t => t.Kind == itemKind);
         }
-    }
 
-    [Fact]
-    public void S11709_the_desktop_icon_kind_is_among_popular()
-    {
-        var itemKind = new WidgetId("desktopItem");
-        var popular = Page.Sections(AddFolderId.Start).Single(s => s.Kind == AddSectionKind.Popular);
-
-        Assert.Contains(new AddWidgetTile(itemKind, "shortcut"), popular.Tiles);
-        Assert.Equal(10, ModuleCatalog.Of(itemKind).Add!.Popular);
-    }
-
-    [Fact]
-    public void S21766_a_drives_and_a_devices_icon_are_at_home_in_devices_and_not_among_popular()
-    {
-        var itemKind = new WidgetId("desktopItem");
-        var popular = Page.Sections(AddFolderId.Start).Single(s => s.Kind == AddSectionKind.Popular);
-        foreach (var preset in new[] { "drive", "device", "wifi", "adapter" })
-        {
-            Assert.Equal([AddFolderId.Devices], Page.Homes.Single(h => h.Kind == itemKind && h.Pick.Preset == preset).Path.Select(s => s.Id));
-            Assert.DoesNotContain(new AddWidgetTile(itemKind, preset), popular.Tiles);
-        }
+        Assert.Contains(AllTiles(Page, withStart: false).OfType<AddWidgetTile>(), t => t.Kind == new WidgetId("fence"));
+        Assert.All(Page.Rail.Skip(1), tab => Assert.DoesNotContain(CuratedLayouts.Load(tab.Id, 0)?.Columns.SelectMany(c => c.Sections).SelectMany(s => s.Widgets) ?? [], w => w.Pick.StartsWith(itemKind.ToString(), StringComparison.Ordinal)));
     }
 }

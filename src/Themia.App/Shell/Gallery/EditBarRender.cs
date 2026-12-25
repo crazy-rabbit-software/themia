@@ -164,6 +164,7 @@ internal static partial class EditBarRender
 
         // [S-16728] Add widget lit: the widget gallery open under it.
         await Shot(screen, Bar(new EditBarState(null, 0, null, false, wide) { AddOpen = true }), outDir, $"editbar-{theme}-gallery.png").ConfigureAwait(true);
+        await Shot(screen, Bar(new EditBarState(null, 0, null, false, wide) { IconsOpen = true }), outDir, $"editbar-{theme}-icons.png").ConfigureAwait(true);
 
         var hint = new TextBlock
         {
@@ -180,6 +181,7 @@ internal static partial class EditBarRender
     {
         var commands = new EditBarCommands(
             Add: () => { },
+            AddIcon: () => { },
             Page: _ => { },
             Selection: () => { },
             IntoFlyout: () => { },

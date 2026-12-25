@@ -10,7 +10,7 @@ using Path = Microsoft.UI.Xaml.Shapes.Path;
 namespace Themia.App.Shell;
 
 /// <summary>
-/// [S-06a]/[S-06c] The edit-mode snap grid (and [S-13712] the same grid over the Unplaced icons page's icons): two <see cref="Path"/>s, the fine lines and every
+/// [S-06a]/[S-06c] The edit-mode snap grid: two <see cref="Path"/>s, the fine lines and every
 /// <see cref="GridGeometry.MajorEvery"/>th line heavier, each one geometry group rather than a few
 /// thousand elements. Redrawn only when the surface lays out, never per frame.
 /// </summary>
@@ -100,7 +100,7 @@ internal sealed partial class SnapGridOverlay : Grid
     /// <summary>
     /// [S-13712] The same grid over an area <paramref name="width"/> by <paramref name="height"/> DIPs at the desktop's pitch
     /// (<paramref name="pitch"/>, a grid cell on the display the area stands for), counted from the area's corner
-    /// (<see cref="UnplacedItems.GridLines"/>): the Unplaced icons page's icon area, whose icons stand on those cells.
+    /// (<see cref="UnplacedItems.GridLines"/>): a drawing of a display at another size.
     /// </summary>
     public void Draw(double width, double height, (double X, double Y) pitch, double scale)
         => Draw(UnplacedItems.GridLines(width, pitch.X), UnplacedItems.GridLines(height, pitch.Y), width, height, scale);

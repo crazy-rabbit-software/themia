@@ -162,11 +162,10 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        // [S-16727] Unplaced icons is the widget gallery's Not on view tab now: a way to its page opens the gallery there.
+        // [S-23460] Unplaced icons is the icon gallery's Not on view tab: a way to its page opens the gallery there.
         if (page == SettingsPageId.DesktopItems)
         {
-            OpenWidgetGallery();
-            _widgetGallery?.ShowUnplaced();
+            OpenIconGallery(NotOnViewTab);
             return;
         }
 

@@ -43,7 +43,7 @@ public sealed record SettingsTab(string Key, string Title, IReadOnlyList<string>
 /// [S-2300]..[S-2306] [S-13700] The edit bar's six pages over the settings' lines, after Karpo's edit bar
 /// (karpo-app, docs/widgets.md §575): <b>General</b> ([S-2315]), <b>Accounts</b> ([S-2312]), <b>Display</b>
 /// (every display a card, [S-2314]), <b>Views</b> (every view a card, [S-2313]) and <b>Appearance</b> ([S-2316]), the
-/// pages' entries; and <b>Unplaced icons</b> ([S-13700]), its entry beside Add widget ([S-13701]).
+/// pages' entries; and <b>Unplaced icons</b> ([S-13700]), a tab of the icon gallery ([S-23460]).
 /// The lines stay what they are (<see cref="SettingsMenu"/>, <see cref="DisplayMenu"/>,
 /// <see cref="ViewsMenu"/>): a page only groups them, one rule for all ([S-2301]), so every setting
 /// has exactly one home ([S-2306]).
@@ -54,9 +54,8 @@ public static class SettingsPages
     public static IReadOnlyList<SettingsPageId> Order { get; } = Enum.GetValues<SettingsPageId>();
 
     /// <summary>
-    /// [S-2320] The pages whose entries stand at the bar's start, in its order: every page but Unplaced icons, whose entry
-    /// stands beside Add widget (owner, 2026-11-21: "the selector settings page should be moved next to add widget and
-    /// given another icon", [S-13701]).
+    /// [S-2320] The pages whose entries stand at the bar's start, in its order: every page but Unplaced icons, a tab of the
+    /// icon gallery Add icon opens ([S-23460]).
     /// </summary>
     public static IReadOnlyList<SettingsPageId> Entries { get; } = [.. Order.Where(p => p != SettingsPageId.DesktopItems)];
 
@@ -79,7 +78,7 @@ public static class SettingsPages
         SettingsPageId.Accounts => Glyphs.Contact,
         SettingsPageId.Display => Glyphs.Display,
         SettingsPageId.Views => Glyphs.View,
-        SettingsPageId.DesktopItems => Glyphs.UnplacedIcons,
+        SettingsPageId.DesktopItems => Glyphs.AddIcon,
         SettingsPageId.Appearance => Glyphs.Palette,
         _ => throw new ArgumentOutOfRangeException(nameof(page), page, "not a page"),
     };

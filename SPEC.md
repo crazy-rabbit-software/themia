@@ -2462,8 +2462,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   then the ways to add one, [S-2312]), **Display** (every display a card, then what every display shares,
   [S-2314]), **Views** (every view a card, then Add a view, [S-2313]) and **Appearance** (the live preview
   over five tabs, [S-20645]), their entries at the bar's
-  start (`SettingsPages.Entries`); and **Unplaced icons** (the desktop's icons the display's view does not place, its
-  icon alone with a count badge, [S-13700]), its entry right beside Add widget ([S-13701]). The lines are
+  start (`SettingsPages.Entries`); and **Unplaced icons** (the desktop's icons the display's view does not place, [S-13700]),
+  no entry of its own: it is the Not on view tab of Add icon's gallery ([S-23460]). The lines are
   the settings' own (`SettingsMenu.*`, `DisplayMenu.Root`, `ViewsMenu.Root`); a page only groups them
   (`SettingsPages.General` … `.Appearance`).
 - **[S-2301]** One rule makes a page of lines (`SettingsPages.Sectioned`): a heading line starts a
@@ -2852,11 +2852,10 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   16 icon, 8, its words in Body, 12; no fill or rim until pointed at); 8, a 1-DIP hairline 20 tall, 8
   (drawn only while something is selected, its room always kept); the **selection's room**, 256 DIPs
   always kept ([S-2324]); a 16 gutter; the **problems' room** (a 40 icon button while there are
-  problems; Themia keeps no standing list of them yet, so the room stays empty); 4; the **Widget gallery**'s button (40,
-  its icon alone, [S-14910]); 4; **Add widget**
+  problems; Themia keeps no standing list of them yet, so the room stays empty); 4; **Add widget**
   ([S-3501]; a command bar's button as the entries, no fill nor rim until pointed at, as Karpo's "+ Add", its §575;
   owner, 2026-11-19: "the individual settings components between karpo and themia should bascially be the same ...
-  same with the topbar"); 4; **Unplaced icons** (its icon alone, 40, and its count badge, [S-13701]); 8; **Done** (the one accent button, at
+  same with the topbar"); 4; **Add icon** (as Add widget, [S-23460]); 8; **Done** (the one accent button, at
   least 80, ending 8 from the bar's end). One width whatever is selected and however many problems there
   are. There is no grip (the bar is never dragged), no Undo or Redo (Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z still
   step the history, [S-885]), no search, no fold and no close button.
@@ -2890,7 +2889,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-2321]** The entry whose flyout is open is lit: the subtle fill and the accent's 16 × 3 pill at
   its foot. Each entry's words are its tooltip and its name.
 - **[S-2322]** On a display too narrow for the bar the pages' entries
-  show their **icon alone** (40 wide, their words the tooltip); then the selection's room narrows, never under 40.
+  show their **icon alone** (40 wide, their words the tooltip); then the selection's room narrows, never under 40; then Add widget
+  and Add icon show their icon alone the same way.
 - **[S-2323]** The divider stands between the pages and the selection only while something is selected.
 - **[S-2324]** The selection's entry in its room (`EditBarLayout.Fit`): its natural width, cut short with
   an ellipsis where it does not fit but never under 12 + 16 + 8 + 40 + 12, else its icon alone.
@@ -2899,16 +2899,15 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   the wheel, Page Up / Down, Home and End), centred on its entry 12 under the bar, pushed in to stay 12
   from the work area's sides and its foot; radius 8, Windows' own colours always (the ground
   `SolidBackgroundFillColorBase`, the cards `CardBackgroundFillColorDefault` with `CardStrokeColorDefault`),
-  never the widgets' look. No title: the entry names the page. The Unplaced icons page's is as wide as the bar instead
-  ([S-13707]).
+  never the widgets' look. No title: the entry names the page. The two galleries are windows of their own size ([S-14911]).
 - **[S-2326]** Its **beak**: 8 tall and 16 across at its top, its tip over the entry's middle, held to the
   top's straight (the corner's radius and half the beak in from either end), so a flyout pushed in at a
   screen edge still points at its entry; the beak and the panel one outline with one rim and one shadow.
 - **[S-2327]** **One flyout at a time**, nothing open as edit mode starts. A page's entry opens its
   flyout, or closes it again; another entry swaps it. It closes on Escape (after going back out of a
   sub-page or an opened card first), on a press anywhere that is not the bar or the flyout (which then
-  does what it does: a press on a widget selects it; the Unplaced icons page alone stays open under it, [S-13715]),
-  when the add page opens ([S-11707]), when a placement starts,
+  does what it does: a press on a widget selects it; the galleries alone stay open under it, [S-13715]),
+  when a gallery opens ([S-14910], [S-23460]), when a placement starts,
   and as edit mode ends; Escape with no flyout open backs out of placing, the selection, then edit mode
   ([S-1583]). Keys: Tab and Shift+Tab walk the bar then the flyout; Left and Right walk the bar (mirrored
   right to left); Enter or Space opens an entry; Down from the bar goes into the open flyout; F6 reaches
@@ -3404,7 +3403,8 @@ renders `Gallery/PickerRender.cs`, `EditBarRender.Parts.cs` (`AddPageShot`). Tes
   opens it and closes it again, Add marked with the accent's pill while it is open; a press outside it
   and the bar closes it, as do a placement and leaving edit mode.
 - **[S-11708]** *(Retired by [S-13617]: the keys walk the rail too, and a family's head.)*
-- **[S-11709]** [S-5523] The desktop icon kind (`desktopItem`) has its tile like any kind, **Shortcut**, at
+- **[S-11709]** *(Its tiles, the shortcut's and those of [S-21766] and [S-23223], and the On the desktop tiles are retired 2026-12-25:
+  desktop icons are added from Add icon, [S-23460], [S-23463].)* The desktop icon kind (`desktopItem`) had its tile like any kind, **Shortcut**, at
   home in Files & apps and among Popular: it places an own icon that waits for its target ([S-9511]; its preset `shortcut`,
   beside a drive's and a device's in Devices, [S-21766]). The
   tile's name is the tile's alone (`WidgetDescriptor.AddLabel`, `TileName`: a kind of two sources whose
@@ -3444,8 +3444,7 @@ renders `Gallery/PickerRender.cs`, `EditBarRender.Parts.cs` (`AddPageShot`). Tes
   page opens on Start, built afresh each time ([S-1109]). The rail scrolls on its own where it is taller than the page.
 - **[S-13611]** A subject's **content** (beside the rail, 16 off it, scrolling): its name in Title (20), 12 over
   **Ready-made** (the groups whose `Home` is the subject or a family of it, in `ReadyMadeGroups.All`' order),
-  **Widgets** (the subject's own, in the tree's order, a family of one among them), [S-5523] **On the desktop** (the
-  view's unplaced desktop items, in the subject the desktop icon kind is at home in), then **each family of two or
+  **Widgets** (the subject's own, in the tree's order, a family of one among them), then **each family of two or
   more** as one stack ([S-13612]), in the tree's order. Every kind stands exactly once ([S-11705]): a family's in its
   stack alone.
 - **[S-13612]** *(Retired 2026-11-23 with the add page, [S-16728]: Add widget opens the widget gallery)*
@@ -3506,7 +3505,7 @@ after closing; a screen reader on the rail, the family heads and the tiles.
 
 #### Unplaced icons ([S-13700]..[S-13715])
 
-**2026-11-23: the page is the widget gallery's Not on view tab** ([S-16727]; owner: *"not on home should be a tab in the widget gallery now. it should be removed from the topbar root. the normal Add widget page should also be removed. the widget gallery will be the new add widget page"*): no entry on
+**2026-12-25: the page is the Not on view tab of Add icon's gallery** ([S-23460]; from 2026-11-23 it was the widget gallery's, [S-16727]; owner: *"not on home should be a tab in the widget gallery now. it should be removed from the topbar root. the normal Add widget page should also be removed. the widget gallery will be the new add widget page"*): no entry on
 the bar; its icons, their drag onto the desktop, desktop icons dropped onto it, its search, title and grid are the tab's, in the
 gallery's well. Where an entry below says "the page" it is that tab; "under the bar, as wide as the bar" and "its entry" are
 retired with it.
@@ -3524,9 +3523,9 @@ show the place on this view button / -it should show a title though / -it should
 way it should also be possible to move desktop icons back to it"*.
 Owning files: Core `Desktop/UnplacedItems.cs`, `Settings/SettingsPages.cs` (`SettingsPageId.DesktopItems`,
 `DesktopItems()`, `Entries`, `BarWide`), `Shell/EditBarLayout.cs` (`BarPartKind.Unplaced`), `Geometry/FlyoutPlacement.cs`
-(`Wide`), `Model/PlacementPayload.cs` (`GhostOutline.Config`); App `Shell/Pages/UnplacedPageView.cs` (+ `.Icons.cs`: the
+(`Wide`), `Model/PlacementPayload.cs` (`GhostOutline.Config`); App `Shell/Pages/IconPageView.cs` (+ `.Icons.cs`: the
 icons' desktop), `Shell/IconPreviewHost.cs` (the icons' host), `Shell/IconMarks.cs` (their corners),
-`Shell/DesktopWindow.UnplacedPage.cs`, `DesktopWindow.IconGhosts.cs` (a placement's icons, [S-13708]),
+`Shell/DesktopWindow.IconGallery.cs`, `DesktopWindow.IconGhosts.cs` (a placement's icons, [S-13708]),
 `DesktopWindow.BarMenus.cs` (`PlaceFlyout`, `OnPressForBarMenu`), `DesktopWindow.Selection.cs` (a move let go over the page,
 [S-13713]), `DesktopWindow.DragPicture.cs` (the picture over the flyouts), `Shell/SnapGridOverlay.cs` (the grid, [S-13712]),
 `PageFlyout.ContentHeightAt`, `.Panel`, `AppHost.DesktopViews.cs` (`PlaceDesktopItems`, `UnplaceDesktopItems`), `AppHost.Desktop.cs` (`UnplacedDesktopItems`,
@@ -3540,19 +3539,18 @@ icons' desktop), `Shell/IconPreviewHost.cs` (the icons' host), `Shell/IconMarks.
   bar's order), its one line a live part of the page host's (`SettingsPreview` with its `Name`, drawn as the
   Appearance's preview is, [S-2311]); it sets nothing. It is **per display**: it lists the items of the desktop's
   listing (the user's and the public desktop, the one listing desktop icons come from, [S-5510]) that **the view
-  shown on that display** shows nowhere, neither a free icon of it nor in a fence of it (`UnplacedItems.Of`, the same
-  list Add widget's On the desktop offers, [S-5523]), in `DesktopItemOrder`. Each item is **its desktop icon, drawn
+  shown on that display** shows nowhere, neither a free icon of it nor in a fence of it (`UnplacedItems.Of`, [S-5523]), in `DesktopItemOrder`. Each item is **its desktop icon, drawn
   exactly as the desktop draws it** ([S-13707]: never a list row), with **no words over them** but the page's title
   ([S-13711]; owner, 2026-11-20: "remove the text from the on desktop not home page"; before, "On the desktop, not on <view>"
   over the page and "n selected" or a hint how to drag them over the icons), and **no buttons** over them ([S-13704] retired;
   owner, 2026-11-21: "it should not show the place on this view button": none, and nothing in its place). With every
   icon placed the page says that.
 - **[S-13701]** *(Its entry on the bar is retired 2026-11-23 with the bar's Unplaced icons button, [S-16727].)* Its
-  **count badge** stands on the gallery's Not on view tab (Windows' InfoBadge look: the accent pill beside the tab's words, at
-  most "99+", `UnplacedItems.Badge`; the screen reader hears "n desktop icons are not on this view"), while the display's view
+  **count badge** stands on the Not on view tab of Add icon's gallery ([S-23460]; Windows' InfoBadge look: the accent pill beside the
+  tab's words, at most "99+", `UnplacedItems.Badge`; the screen reader hears "n desktop icons are not on this view"), while the display's view
   leaves any icon unplaced.
-- **[S-13702]** **Search**: from nine items on (`UnplacedItems.SearchFrom`) a search box over the icons narrows them to
-  the names holding every typed word, any case (`UnplacedItems.Matching`); nothing matching says so.
+- **[S-13702]** **Search**: the gallery's own search box, always open ([S-16557]), narrows the shown tab's icons to those whose name,
+  or whose group's heading, holds every typed word, any case (`IconOffers.Matching`); nothing matching says so.
 - **[S-13703]** **Selection and placing**: the icons are selected as files are (`ItemSelection`, [S-6620]: click,
   Ctrl/Shift+click, the desktop's band from empty room, [S-13714], the arrows across a row and down to the same column of the next row as laid, Page Up/Down,
   Home/End, Ctrl+A, Ctrl+Space), painted in the desktop icon's selection look (`SelectionLook.DesktopIcon`, through the
@@ -3602,7 +3600,7 @@ icons' desktop), `Shell/IconPreviewHost.cs` (the icons' host), `Shell/IconMarks.
   it, `ModuleHost.CreateView`, over a preview host on the desktop's listing, `IconPreviewHost`) attached to the icon's own
   config (`GhostOutline.Config`: a snapshot payload's outlines carry each widget's), in the box it lands in at the icon
   size and layout in force, with the corner marks an icon shows in edit mode (`IconMarks`), at `SelectionLook.Landing` as
-  a moving icon's ghost where it lands ([S-13046]). The same for Add widget's On the desktop tile and a copy or move of
+  a moving icon's ghost where it lands ([S-13046]). The same for Add icon's icons ([S-23460]) and a copy or move of
   icons in edit mode. Made as the placement first shows them, moved with the pointer, let go when it ends
   (`DesktopWindow.IconGhosts.cs`). `--check desk-select` draws one placed beside the desktop's icons in edit mode
   (`<out>.place-icon.png`, PASS or FAIL).
@@ -3619,7 +3617,7 @@ icons' desktop), `Shell/IconPreviewHost.cs` (the icons' host), `Shell/IconMarks.
   fence's card the same way (`IDesktopItems.GroundOf`: the card's words and ground): in a light fence its name dark and its
   highlight the black wash, as the fence's own cells already were ([S-13019]); in a dark fence and on the free desktop as
   on the wallpaper (owner's call 2026-11-20 on the audit, "Light fence: dark names and highlight").
-- **[S-13710]** **The hint names what is placed**: while icons dragged off the page (or Add widget's On the desktop tile)
+- **[S-13710]** **The hint names what is placed**: while icons dragged off the page (or off Add icon's This PC, [S-23460])
   are placed, the line that takes the bar's place ([S-3500]) names one by its own name ("Click to place Report.docx")
   and several by their count ("Click to place 2 icons"), never "a copy of": placing an unplaced icon on a view copies
   no file (`PlacementPayload.ForIcons`, its `IconNames`; `PlacementHint.Verb`). Every other placement is worded as
@@ -3639,7 +3637,7 @@ icons' desktop), `Shell/IconPreviewHost.cs` (the icons' host), `Shell/IconMarks.
   its rows. Tests `UnplacedItemsTests.S13712_`.
 - **[S-13713]** **Desktop icons moved onto the page leave the view** (owner, 2026-11-21: "that way it should also be possible
   to move desktop icons back to it"): the inverse of placing. While the page is open ([S-13715]) a move of desktop icons in
-  edit mode held by an icon ([S-1584]) with the pointer over the page's panel (`DesktopWindow.OverUnplacedPage`) **lights the
+  edit mode held by an icon ([S-1584]) with the pointer over the page's panel (`DesktopWindow.OverNotOnPage`) **lights the
   page** as a drop target (the one item look's drop target, `SelectionCue.DropTarget`, a step out round its parts), shows
   **the held icon's picture under the pointer** ([S-13048]; the drag's picture is over every layer of the surface, the bar's
   flyouts too: over the page the icons would not land on the desktop, the only place a desktop move shows it, [S-16460]), and fades the moving cards as a hand-off does, with no local grid ([S-78]). Let go there, the desktop items it
@@ -3662,7 +3660,7 @@ icons' desktop), `Shell/IconPreviewHost.cs` (the icons' host), `Shell/IconMarks.
 - **[S-13715]** **The page stays open** (owner, 2026-11-21: "it should not close when i click outside of it"): the one
   flyout with no light dismiss (`SettingsPages.StaysOpen`, [S-2327]): a press outside it does what it does and the page
   stays; it closes by its entry, Escape, Done (leaving edit mode), opening another page or the add page, and for a placement
-  (its drag off, [S-13705], after which it opens again). Since 2026-11-23 it is the gallery's tab ([S-16727]): the gallery
+  (its drag off, [S-13705], after which it opens again). Since 2026-11-23 it is a gallery's tab ([S-16727], since 2026-12-25 Add icon's, [S-23460]): the gallery
   steps aside for its drag and comes back on the tab, and the desktop stays usable beside the gallery as it was beside the page. While it is open **the desktop stays usable** beside it: widgets and
   icons are selected and moved, and a selection made there does not open the selection's page over it on its own (the
   selection's entry on the bar opens it, closing this one). Tests `UnplacedItemsTests.S13715_`.
@@ -3968,22 +3966,47 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   run by run), then **Power buttons**: lock, sign out, sleep, hibernate, restart, shut down, screen off
   (`WidgetGallery.PowerOrder`), each at its two sizes. A toggle shown in a style drags out in it. No toggle among the
   actions, no action among the toggles. Tests `WidgetGalleryPlacementTests.S16724_`.
-- **[S-16727]** **Not on view is the gallery's last tab** (owner: *"not on home should be a tab in the widget gallery now. it should be removed from the topbar root. the normal Add widget page should also be removed. the widget gallery will be the new add widget page"*): the Unplaced icons page ([S-13700]..)
+- **[S-16727]** *(Since 2026-12-25 the tab of Add icon's gallery, not of the widget gallery: [S-23460]; what the tab does stands.)*
+  **Not on view is the gallery's last tab** (owner: *"not on home should be a tab in the widget gallery now. it should be removed from the topbar root. the normal Add widget page should also be removed. the widget gallery will be the new add widget page"*): the Unplaced icons page ([S-13700]..)
   is the last tab of the gallery's head, named as the page's title was ("Not on Home", `UnplacedItems.Title`), with its count
-  badge ([S-13701]); the bar's Unplaced icons button is gone. Chosen, the well holds the page (`UnplacedPageView`, as wide as
+  badge ([S-13701]); the bar's Unplaced icons button is gone. Chosen, the well holds the page (`IconPageView`, as wide as
   the well, scrolling down) in place of the cards: its icons as the desktop draws them on its grid, its search and its
   selection; dragged onto the desktop they are placed ([S-13705], the gallery stepping aside meanwhile and back on the tab
-  after); desktop icons moved onto the well leave the view ([S-13713], `DesktopWindow.OverUnplacedPage`: the well while the
+  after); desktop icons moved onto the well leave the view ([S-13713], `DesktopWindow.OverNotOnPage`: the well while the
   tab is shown). The tab and its page follow the state and the desktop's listing ([S-13706]). A way to the page
   (`OpenPage(DesktopItems)`, a deep link) opens the gallery on the tab. Another tab or a search brings the cards back.
 - **[S-16728]** **The widget gallery is the add page** (owner, quoted above): the bar's Add widget opens and closes the gallery
   (its beak under Add widget, [S-16558]; Add widget marked while it is open); the gallery's own button and the add page are
-  gone, the bar being the pages' entries, the selection, the problems, Add widget and Done (`EditBarLayout`). Every way that
+  gone, the bar being the pages' entries, the selection, the problems, Add widget, Add icon ([S-23460]) and Done (`EditBarLayout`). Every way that
   opened the add page opens the gallery: the surface menu's and the desktop's Add widget, Ctrl+N and Ctrl+Alt+Shift+W
   ([S-1998]), and a lassoed area's Add widget here ([S-13018]: Enter's one widget goes into the area). The add page's code is
   removed (its view, flyout, rail, preview, pictures and their cache, keys and layout, `--render picker`, `--render editbar`'s
   `-add*`, `--check add-pictures`); the gallery reads its model (`AddPage`, `AddTree`, the search). Tests
   `EditBarLayoutTests.S16728_`.
+- **[S-23460]** **Add icon** (owner, 2026-12-25: *"there should be a new add entry in the menu topbar, right now there are just the
+  widgets, but newly we also have the deskopt icons that we can add, so create a separate top menu entry for those, same gallery
+  style though."*; *"not on home should also go into the new add icons menu"*): the bar's entry beside Add widget opens the same
+  window, its beak under Add icon, over the same wallpaper with the same tabs and search. Two tabs. **This PC**: a new shortcut,
+  then every thing of this PC a desktop icon can stand for ([S-21760], [S-23220]): its drives, its Bluetooth devices, its saved
+  Wi-Fi networks and its network adapters, each in a group under a heading (a group with none has no heading), each drawn by the
+  desktop's own icon view with its live state, ready to be placed and pointing at its thing already. **Not on <view>**: the page of
+  [S-13700], with all it can do, its count on the tab. An icon is dragged onto the desktop
+  (the gallery steps aside and is back after, as [S-13705]), placed by a double-click or Enter at the next free cells, and several
+  are selected as on the desktop ([S-13703]). A shortcut placed opens its page, as it asks what it opens; every other icon needs
+  no page. Desktop icons are taken off the view on Not on view alone. The way to the Unplaced icons page (`OpenPage(DesktopItems)`)
+  opens this tab. The feeds are read while the tab is open and no longer; the saved networks through the calls of [S-23221] alone,
+  so Windows never asks for the location; no name goes into a log; renders and checks read made-up things (`SampleThings`).
+  Core `Desktop/IconOffers.cs`, Sdk `Devices/DeskThings.Offers.cs`; App `Shell/DesktopWindow.IconGallery.cs`,
+  `Shell/Pages/IconPageView.cs`, `Services/Devices/ThingFeeds.cs`. Tests `IconOffersTests`, `EditBarLayoutTests`,
+  `OpenFlyoutTests`; `--check gallery`, `--render gallery` (`-icons`, `-icons-picked`, `-icons-search`, `-icons-not-on`).
+- **[S-23461]** **What is placed is marked**: a thing the view has an icon of already has a check at its corner, "On this
+  view" for a screen reader, by its kind and which it is, never its name (`DeskThings.Same`). It can be placed again. The mark
+  follows the view. Test `IconOffersTests.S23461_`.
+- **[S-23462]** **The groups** stand under one another, each from a row of its own, box against box as the desktop lays icons
+  (`IconOffers.Lay`); Up and Down go to the nearest icon across in the next row, over a heading too (`IconSheet.Beside`). Test
+  `IconOffersTests.S23462_`.
+- **[S-23463]** **No icon in Add widget**: the kind of desktop icons is in no category, search or layout of the widget gallery
+  (`WidgetDescriptor.IsDesktopIcon`, `ModuleCatalog.Picks`); fences are widgets and stay. Test `AddPageTests.S23463_`.
 - **[S-16730]** **The Not on view page has no title of its own** (owner, 2026-11-23, via the coordinator: the page showed its
   name twice, the tab's and its own): the tab says "Not on <view>" ([S-16727]); the page in the well starts with its search box
   or its icons. Its icons' area is still named so for a screen reader ([S-13711]).
@@ -4085,12 +4108,12 @@ able to set the width of a column in blocks exactly."*). Owning files as above; 
   columns right of it move, none narrows; one undo step a drag. Add column adds one `NewColumn` blocks wide.
 - **[S-17164]** **Not on view's grid reaches the foot** (owner, 2026-11-23: *"not on home should have the grid expand all the
   way to the bottom as it does in other screens as well."*): with icons to show, the page's icons' area (and the desktop's
-  grid drawn on it, [S-13712]) is at least as tall as the well leaves under its search box (`UnplacedPageView.FillHeight`,
+  grid drawn on it, [S-13712]) is at least as tall as the well leaves under its search box (`IconPageView.FillHeight`,
   set by the gallery to the well's height), as the other tabs' grid fills their well.
 - **[S-17227]** **Not on view looks as the other tabs do** (owner, 2026-11-24: *"the grid on not on home should look the same
   as in the other pages"*): on the Not on view tab the well is what every other tab shows (no grid since [S-17650]), down to
   its foot, with icons to show or none; the Unplaced page hosted there draws no grid of its own and its icons' area has no padding of its own, so
-  its icons stand on the same cell lines (`UnplacedPageView.InGallery`). The page elsewhere keeps its own grid ([S-13712]).
+  its icons stand on the same cell lines (`IconPageView`, the one place it is shown).
 - **[S-17650]** **No grid in the gallery** (owner, 2026-12-08: *"for the gallery preview you should not actually show the
   desktop grid inside the gallery preview"*): the well draws the wallpaper and the cards alone, on every tab, a search and
   Not on view; the cards still stand on the display's cells. The layout editor (Debug, [S-16745]) shows the grid while it is
@@ -14647,14 +14670,10 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   reconcile has seen. Load keeps it a list of distinct (case-insensitive), non-empty keys of at
   most `DesktopItemKeys.MaxLength` characters, dropping the rest loudly. In a new state
   it is empty, so every item arrives on every view that shows all desktop icons (every view of a new state, [S-5525]).
-- **[S-5523]** **Unplaced items stay reachable**: Add widget's
-  Files subject has an **On the desktop** folder listing the items with no widget in the view being
-  added to, in `DesktopItemOrder`; picking one places its widget like any widget ([S-1587]). With
-  none unplaced the row is not there (`DesktopReconcile.Unplaced` reads the keys only: an own icon
-  places no item). The edit bar's **Unplaced icons** page lists the same per display, to place, drag or put in a
-  fence ([S-13700]). The kind has its own tile too, **Shortcut**, among the subject's widgets and in
-  Popular ([S-11709]): it makes an own icon that waits for its target ([S-9511]), with the desktop's
-  icons shown or not. *(Retired 2026-11-14: "the item kind is never offered on its own".)*
+- **[S-5523]** **Unplaced items stay reachable**: the **Not on view** tab of Add icon ([S-23460], [S-13700]) lists, per display, the
+  items with no widget in the view shown there, in `DesktopItemOrder`, to place or drag onto the view or into a fence
+  (`DesktopReconcile.Unplaced` reads the keys only: an own icon places no item). Its This PC tab has the **Shortcut**, an own icon
+  that waits for its target ([S-9511]). *(Until 2026-12-25 also in Add widget's Files subject, On the desktop, [S-23463].)* *(Retired 2026-11-14: "the item kind is never offered on its own".)*
 - **[S-5524]** **Two deletes, apart.** In edit mode Delete (the properties menu's, the card menu's,
   the key) removes the item's widget from this view only: the file stays on the desktop, its
   widgets in other views stay, and it is listed under [S-5523]. Its button on the properties menu's
@@ -15291,7 +15310,7 @@ module's `FenceTests`.
   that view (its one item widget, [S-13015]) that the fence lays on a cell of its body ([S-13040]), and **never a free icon**
   besides; an item in a fence is always shown with its fence, whatever becomes of new icons there ([S-5525])
   (`DesktopViews.Free` is the item widgets no fence holds; `Shown` = `Free` and the fences' items, `DesktopFences.Held`).
-  Another view may show the same item free or in a fence of its own. Add widget's On the desktop ([S-5523]) offers no item a
+  Another view may show the same item free or in a fence of its own. Add icon's Not on view tab ([S-5523]) offers no item a
   fence of that view holds. Tests `DesktopFencesTests.S13001_`.
 - **[S-13002]** **Load** (`DesktopFences.Repair`, after every config's own repair): in each fence an invalid key and a
   repeat go; an item in two fences of one view stays in the first (the view's order) and leaves the others; an unusable

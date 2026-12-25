@@ -22,12 +22,14 @@ namespace Themia.App.Shell;
 
 /// <summary>What the edit bar's entries and buttons do, given by the surface (or a render's stand-in).</summary>
 /// <param name="Add">[S-16728] Add widget: the widget gallery opened under the bar, or closed again.</param>
+/// <param name="AddIcon">[S-23460] Add icon: the icon gallery opened under the bar, or closed again.</param>
 /// <param name="Page">[S-2327] A page's entry: its flyout opened, or closed again.</param>
 /// <param name="Selection">[S-2343] The selection's entry: its flyout opened, or closed again.</param>
 /// <param name="IntoFlyout">[S-2327] Down from the bar: the keyboard into the open flyout.</param>
 /// <param name="Done">Leaves edit mode.</param>
 internal sealed record EditBarCommands(
     Action Add,
+    Action AddIcon,
     Action<SettingsPageId> Page,
     Action Selection,
     Action IntoFlyout,
@@ -42,6 +44,9 @@ internal sealed record EditBarState(BarSelection? Selection, int Errors, Setting
 {
     /// <summary>[S-16728] The widget gallery is open: Add widget is marked as an open entry is.</summary>
     public bool AddOpen { get; init; }
+
+    /// <summary>[S-23460] The icon gallery is open: Add icon is marked.</summary>
+    public bool IconsOpen { get; init; }
 }
 
 /// <summary>
@@ -51,7 +56,7 @@ internal sealed record EditBarState(BarSelection? Selection, int Errors, Setting
 /// Appearance) 4 apart, no fill until pointed at, the open one on the subtle fill with the accent's pill at
 /// its foot; 8, a hairline 20 tall while something is selected, 8; the selection's entry in its 256 room;
 /// a 16 gutter; the problems' button while there are any, in its room; 4; Add widget (it opens the widget gallery,
-/// [S-16728]); 8; Done (the one accent button, at least 80). On a narrow display the pages'
+/// [S-16728]); 4; Add icon (the icon gallery, [S-23460]); 8; Done (the one accent button, at least 80). On a narrow display the pages'
 /// entries show their icon alone (their words the tooltip). Laid out by <see cref="EditBarLayout"/>. No grip, no undo, no
 /// search, no close.
 /// <para>
@@ -77,6 +82,8 @@ internal sealed partial class EditBar : Grid
     private Button? _errors;
     private Button? _add;
     private Rectangle? _addPill;
+    private Button? _addIcon;
+    private Rectangle? _addIconPill;
     private Button? _done;
 
     private EditBarCommands _commands;
@@ -123,7 +130,7 @@ internal sealed partial class EditBar : Grid
         _row.Children.Clear();
         _pages.Clear();
 
-        // [S-16727] Every page's entry; Unplaced icons is the widget gallery's Not on view tab, no entry of the bar's.
+        // [S-16727] Every page's entry; Unplaced icons is the icon gallery's Not on view tab, no entry of the bar's.
         foreach (var page in SettingsPages.Entries)
         {
             var entry = new Entry(SettingsPages.Glyph(page), SettingsPages.Name(page)) { Tag = "page:" + page };
@@ -152,15 +159,8 @@ internal sealed partial class EditBar : Grid
         // [S-3501] A command bar's button as the pages' entries are, Karpo's "+ Add" (§575: no fill nor rim until
         // pointed at, Done the one accent button); [S-16728] it opens the widget gallery under the bar, and while that is
         // open the accent's pill marks it.
-        _addPill = Entry.Pill();
-        var addWords = Entry.Labelled(Glyphs.Add, Str.Shell_Toolbar_AddWidget.Text(), null);
-        addWords.VerticalAlignment = VerticalAlignment.Center;
-        _add = new Button { Content = new Grid { Children = { addWords, _addPill } }, Tag = "add" };
-        _add.Click += (_, _) => commands.Add();
-        Entry.Subtle(_add);
-        _add.VerticalContentAlignment = VerticalAlignment.Stretch;
-        AutomationProperties.SetName(_add, Str.Shell_Toolbar_AddWidget.Text());
-        _row.Children.Add(_add);
+        (_add, _addPill) = AddButton(Glyphs.Add, Str.Shell_Toolbar_AddWidget.Text(), "add", commands.Add);
+        (_addIcon, _addIconPill) = AddButton(Glyphs.AddIcon, Str.IconGallery_Add.Text(), "add-icon", commands.AddIcon);
 
         // Done: the one accent button.
         _done = new Button { Content = Entry.Labelled(Glyphs.Done, Str.Common_Done.Text(), null), MinWidth = B.DoneLeast, Tag = "done" };
@@ -174,6 +174,42 @@ internal sealed partial class EditBar : Grid
         Show(_state);
     }
 
+    /// <summary>[S-3501] One of the two adding buttons, on the row: its words after its glyph, the accent's pill under them.</summary>
+    private (Button Button, Rectangle Pill) AddButton(string glyph, string words, string tag, Action run)
+    {
+        var pill = Entry.Pill();
+        var labelled = Entry.Labelled(glyph, words, null);
+        labelled.VerticalAlignment = VerticalAlignment.Center;
+        var button = new Button { Content = new Grid { Children = { labelled, pill } }, Tag = tag };
+        button.Click += (_, _) => run();
+        Entry.Subtle(button);
+        button.VerticalContentAlignment = VerticalAlignment.Stretch;
+        AutomationProperties.SetName(button, words);
+        _row.Children.Add(button);
+        return (button, pill);
+    }
+
+    /// <summary>[S-16728] Lay an adding button where the plan has it, marked as an open entry is while its gallery is open.</summary>
+    private static void LayAdd(Button button, Rectangle pill, BarPart part, bool open)
+    {
+        Canvas.SetLeft(button, part.X);
+        button.Width = part.Width;
+
+        // [S-2322] On the narrowest displays its icon alone, its words the tooltip.
+        ((StackPanel)((Grid)button.Content).Children[0]).Children[1].Visibility = part.IconOnly ? Visibility.Collapsed : Visibility.Visible;
+        button.Padding = part.IconOnly ? new Thickness(0) : new Thickness(B.Lead, 0, B.Lead, 0);
+        ToolTipService.SetToolTip(button, part.IconOnly ? AutomationProperties.GetName(button) : null);
+        pill.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        if (open)
+        {
+            button.Background = ThemeBrush.Of("SubtleFillColorSecondaryBrush", Colors.Gray);
+        }
+        else
+        {
+            button.ClearValue(Control.BackgroundProperty);
+        }
+    }
+
     /// <summary>[S-3593] Edit mode ended: the buttons and the add menu go; <see cref="Fill"/> builds them again.</summary>
     public void Release()
     {
@@ -182,8 +218,8 @@ internal sealed partial class EditBar : Grid
         _pages.Clear();
         _selection = null;
         _divider = null;
-        _addPill = null;
-        _errors = _add = _done = null;
+        _addPill = _addIconPill = null;
+        _errors = _add = _addIcon = _done = null;
     }
 
     /// <summary>[S-2320] Lay the bar out for <paramref name="state"/>: the selection's entry, the problems, the open entry lit.</summary>
@@ -200,6 +236,7 @@ internal sealed partial class EditBar : Grid
             state.Selection is { } selection ? Measure(selection.Words) : null,
             state.Errors > 0,
             Measure(Str.Shell_Toolbar_AddWidget.Text()),
+            Measure(Str.IconGallery_Add.Text()),
             Measure(Str.Common_Done.Text()),
             state.Widest);
 
@@ -247,18 +284,8 @@ internal sealed partial class EditBar : Grid
             _errors!.Visibility = Visibility.Collapsed;
         }
 
-        var add = plan.Of(BarPartKind.Add)!.Value;
-        Canvas.SetLeft(_add, add.X);
-        _add!.Width = add.Width;
-        _addPill!.Visibility = state.AddOpen ? Visibility.Visible : Visibility.Collapsed;
-        if (state.AddOpen)
-        {
-            _add.Background = ThemeBrush.Of("SubtleFillColorSecondaryBrush", Colors.Gray);
-        }
-        else
-        {
-            _add.ClearValue(Control.BackgroundProperty);
-        }
+        LayAdd(_add!, _addPill!, plan.Of(BarPartKind.Add)!.Value, state.AddOpen);
+        LayAdd(_addIcon!, _addIconPill!, plan.Of(BarPartKind.AddIcon)!.Value, state.IconsOpen);
         var done = plan.Of(BarPartKind.Done)!.Value;
         Canvas.SetLeft(_done, done.X);
         _done!.Width = done.Width;
@@ -305,10 +332,10 @@ internal sealed partial class EditBar : Grid
         return new Themia.Core.Geometry.DipRect(box.X, box.Y, box.Width, box.Height);
     }
 
-    /// <summary>[S-16558] [S-16728] Where Add widget (the gallery's button) is, in <paramref name="layer"/>'s coordinates: null before it is laid out.</summary>
-    public Themia.Core.Geometry.DipRect? GalleryBox(UIElement layer)
+    /// <summary>[S-16558] [S-16728] Where Add widget (the gallery's button; [S-23460] Add icon with <paramref name="icons"/>) is, in <paramref name="layer"/>'s coordinates: null before it is laid out.</summary>
+    public Themia.Core.Geometry.DipRect? GalleryBox(UIElement layer, bool icons = false)
     {
-        if (_add is not { ActualWidth: > 0 } shown)
+        if ((icons ? _addIcon : _add) is not { ActualWidth: > 0 } shown)
         {
             return null;
         }

@@ -21,8 +21,8 @@ public static class ModuleCatalog
     /// <summary>Every widget, in the registry's order (by id).</summary>
     public static IReadOnlyList<WidgetDescriptor> Widgets => Current.Widgets;
 
-    /// <summary>[S-16680] Every entry the add page and the gallery offer: each kind's presets, or the kind itself.</summary>
-    public static IEnumerable<WidgetPick> Picks => Current.Widgets.SelectMany(w => w.Picks);
+    /// <summary>[S-16680] Every entry the widget gallery offers (no desktop icon, [S-23463]): each kind's presets, or the kind itself.</summary>
+    public static IEnumerable<WidgetPick> Picks => Current.Widgets.Where(w => !w.IsDesktopIcon).SelectMany(w => w.Picks);
 
     /// <summary>
     /// Install the registry. Once per process: a second install is a host bug, refused loudly, as is

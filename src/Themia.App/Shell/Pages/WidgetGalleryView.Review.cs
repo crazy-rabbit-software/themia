@@ -172,11 +172,6 @@ internal sealed partial class WidgetGalleryView
             ToggleEditing();
         }
 
-        if (_unplaced is not null)
-        {
-            Show(_at);
-        }
-
         _reviewOn = true;
         _reviewToggle.IsChecked = true;
         _reviewBook = WidgetReviews.Load(ReviewFolder()) ?? new WidgetReviewBook();
@@ -228,7 +223,7 @@ internal sealed partial class WidgetGalleryView
     {
         for (var i = 0; i < _categories.Count && i < _tabs.Children.Count; i++)
         {
-            ((PageTabButton)_tabs.Children[i]).Chosen = !_reviewOn && !Searching && i == _at && _unplaced is null;
+            ((PageTabButton)_tabs.Children[i]).Chosen = !_reviewOn && !Searching && i == _at;
         }
     }
 
@@ -1072,7 +1067,7 @@ internal sealed partial class WidgetGalleryView
     /// <summary>[S-17246] [S-17248] The table over the well's left, the preview and the notes down its right, while reviewing.</summary>
     private void PlaceReview()
     {
-        var on = _reviewOn && _frame is not null && _unplaced is null;
+        var on = _reviewOn && _frame is not null && !ForIcons;
         var shown = on ? Visibility.Visible : Visibility.Collapsed;
         _reviewTableBox.Visibility = shown;
         _reviewPreviewBox.Visibility = shown;

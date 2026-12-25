@@ -125,43 +125,12 @@ internal static class ThingMenu
         });
     }
 
-    /// <summary>
-    /// [S-21766] The devices an icon can stand for, by name: every paired Bluetooth one, and those whose battery Windows
-    /// reports that are not among them (a controller, a mouse on its own receiver), told apart by name.
-    /// </summary>
+    /// <summary>[S-21766] The devices the choice offers (<see cref="DeskThings.Devices"/>).</summary>
     internal static IReadOnlyList<Device> Devices(Locale locale, BluetoothSnapshot paired, DeviceBatterySnapshot batteries)
-    {
-        ArgumentNullException.ThrowIfNull(batteries);
-        var list = new List<Device>();
-        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        void Add(DeskThing? thing)
-        {
-            if (thing is not null && (thing.Name.Length == 0 || names.Add(thing.Name)) && !list.Exists(d => d.Value == ValueOf(thing)))
-            {
-                list.Add(new(thing, thing.Name.Length > 0 ? thing.Name : Strings.Get(locale, Str.Desktop_Thing_UnknownDevice)));
-            }
-        }
+        => [.. DeskThings.Devices(locale, paired, batteries).Select(t => new Device(t, DeskThings.Called(locale, t)))];
 
-        if (paired.Status == BluetoothStatus.Ok)
-        {
-            DeviceRules.Arrange(paired.Devices, connectedOnly: false, string.Empty).ForEach(device => Add(DeskThings.Of(device)));
-        }
-
-        foreach (var reading in batteries.Readings)
-        {
-            Add(DeskThings.Of(batteries.Readings, reading.Id));
-        }
-
-        return [.. list.OrderBy(d => d.Text, StringComparer.CurrentCultureIgnoreCase)];
-    }
-
-    /// <summary>[S-23223] The networks an icon of <paramref name="kind"/> can stand for: every Wi-Fi one Windows has saved, or every adapter, by name.</summary>
-    internal static IReadOnlyList<Device> Networks(DeskThingKind kind, NetworkLinksSnapshot read)
-    {
-        ArgumentNullException.ThrowIfNull(read);
-        var things = kind == DeskThingKind.Wifi ? read.Wifi.Select(DeskThings.Of) : read.Adapters.Select(DeskThings.Of);
-        return [.. things.Select(t => new Device(t, t.Name)).OrderBy(d => d.Text, StringComparer.CurrentCultureIgnoreCase)];
-    }
+    /// <summary>[S-23223] The networks of <paramref name="kind"/> the choice offers (<see cref="DeskThings.Networks"/>).</summary>
+    internal static IReadOnlyList<Device> Networks(DeskThingKind kind, NetworkLinksSnapshot read) => [.. DeskThings.Networks(kind, read).Select(t => new Device(t, t.Name))];
 
     private static string ValueOf(DeskThing thing) => thing.Chosen ? $"{thing.Kind}|{thing.Id}" : string.Empty;
 }

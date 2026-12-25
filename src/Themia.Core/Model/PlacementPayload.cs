@@ -131,8 +131,7 @@ public sealed class PlacementPayload
     public SizeDip? Basis { get; private init; }
 
     /// <summary>
-    /// [S-13710] The names of the unplaced desktop icons this payload places (a drag off the Unplaced icons page, Add widget's On
-    /// the desktop tile), in its order; empty for anything else. Placing one on a view copies no file: the hint names it
+    /// [S-13710] The names of the unplaced desktop icons this payload places (a drag off the icon gallery), in its order; empty for anything else. Placing one on a view copies no file: the hint names it
     /// (<see cref="PlacementHint.Verb"/>).
     /// </summary>
     public IReadOnlyList<string> IconNames { get; private init; } = [];

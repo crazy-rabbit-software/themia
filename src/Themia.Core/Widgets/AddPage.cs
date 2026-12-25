@@ -36,12 +36,6 @@ public sealed record AddGroupTile(ReadyMadeGroup Group) : AddTile
     public override string Key => "group:" + Group.Id;
 }
 
-/// <summary>[S-5523] An unplaced desktop item: its widget placed, preset to it.</summary>
-public sealed record AddItemTile(DesktopItem Item) : AddTile
-{
-    public override string Key => "item:" + Item.Key;
-}
-
 /// <summary>[S-11701] What a section of the add page holds.</summary>
 public enum AddSectionKind
 {
@@ -56,9 +50,6 @@ public enum AddSectionKind
 
     /// <summary>[S-13612] One family of a subject: a stack under its head (<see cref="AddSection.Family"/>).</summary>
     Family,
-
-    /// <summary>[S-5523] This view's unplaced desktop items.</summary>
-    Desktop,
 }
 
 /// <summary>[S-11701] A section of the add page: a heading over its tiles. Never empty.</summary>
@@ -93,7 +84,7 @@ public sealed record AddRailItem(AddFolderId Id, LocalText Title, string Glyph, 
 /// [S-13610]..[S-13616] The add page, pure (Karpo's add list, <c>karpo-app</c> docs/widgets.md §593, grouped as
 /// Android's widget picker groups an app's widgets): a <b>rail</b> of Start, a subject per Browse folder and
 /// More while the tree leaves a kind out, each with its count; a subject's <b>content</b> its ready-made groups,
-/// its own widgets, its unplaced desktop items and each family of two or more as one stack
+/// its own widgets and each family of two or more as one stack
 /// (<see cref="AddFamily"/>); a <b>search</b> every widget and group that matches, flat. Built from
 /// <see cref="AddTree"/> (the subjects, the families, the homes, Popular) and <see cref="ReadyMadeGroups"/>, so
 /// the page the app draws is a drawing of what this returns. A subject's sections are made when it is first
@@ -141,19 +132,18 @@ public sealed class AddPage
 
     /// <summary>
     /// [S-13610] The page for <paramref name="offered"/> kinds (the catalogue's, in its order) and the
-    /// ready-made <paramref name="groups"/> this build can place. [S-5523] <paramref name="itemKind"/>, the
-    /// desktop icon kind, has its tile like any kind (it makes an own icon), and the view's
-    /// <paramref name="unplaced"/> desktop items are tiles too, in a section of the subject it is at home in.
+    /// ready-made <paramref name="groups"/> this build can place. [S-23463] The desktop icon is not among them: Add icon has it.
     /// </summary>
-    public static AddPage Of(IReadOnlyList<WidgetId> offered, IReadOnlyList<ReadyMadeGroup> groups, WidgetId? itemKind = null, IReadOnlyList<DesktopItem>? unplaced = null)
-        => Of(AddTree.Popular, AddTree.Browse, offered, groups, itemKind, unplaced);
+    public static AddPage Of(IReadOnlyList<WidgetId> offered, IReadOnlyList<ReadyMadeGroup> groups)
+        => Of(AddTree.Popular, AddTree.Browse, offered, groups);
 
     /// <summary>The page over a tree of its own (a test's part of the catalogue).</summary>
-    internal static AddPage Of(AddShelf popular, AddShelf browse, IReadOnlyList<WidgetId> offered, IReadOnlyList<ReadyMadeGroup> groups, WidgetId? itemKind, IReadOnlyList<DesktopItem>? unplaced)
+    internal static AddPage Of(AddShelf popular, AddShelf browse, IReadOnlyList<WidgetId> offered, IReadOnlyList<ReadyMadeGroup> groups)
     {
         ArgumentNullException.ThrowIfNull(offered);
         ArgumentNullException.ThrowIfNull(groups);
 
+        offered = [.. offered.Where(kind => !(ModuleCatalog.TryGet(kind, out var widget) && widget.IsDesktopIcon))];
         var have = new HashSet<WidgetId>(offered);
         var rail = new List<AddRailItem> { new(AddFolderId.Start, Str.AddMenu_Start.Local(), Glyphs.Home, 0) };
         var make = new Dictionary<AddFolderId, Func<IReadOnlyList<AddSection>>>();
@@ -206,10 +196,8 @@ public sealed class AddPage
             var mine = groups.Where(g => AddTree.SubjectOf(g.Home) == subject.Id).ToList();
             placedGroups.UnionWith(mine.Select(g => g.Id));
 
-            // [S-5523] The view's unplaced desktop items where the item kind itself is at home: not where a preset of it is (a drive's icon, [S-21766]).
-            IReadOnlyList<DesktopItem> items = itemKind is { } item && subject.Id == SubjectOfKind(item) && unplaced is { Count: > 0 } ? unplaced : [];
             var count = own.Count + families.Sum(f => f.Kinds.Count);
-            if (count == 0 && mine.Count == 0 && items.Count == 0)
+            if (count == 0 && mine.Count == 0)
             {
                 continue;
             }
@@ -220,7 +208,6 @@ public sealed class AddPage
                 var list = new List<AddSection>();
                 Add(list, subject.Id, AddSectionKind.ReadyMade, Str.Groups_Add_ReadyMade.Local(), [.. mine.Select(g => (AddTile)new AddGroupTile(g))]);
                 Add(list, subject.Id, AddSectionKind.Widgets, Str.AddMenu_Widgets.Local(), [.. own.Select(k => (AddTile)new AddWidgetTile(k))]);
-                Add(list, subject.Id, AddSectionKind.Desktop, Str.Desktop_Add_Folder.Local(), [.. items.Select(i => (AddTile)new AddItemTile(i))]);
                 foreach (var (shelf, kinds) in families)
                 {
                     AddTile[] tiles = [.. kinds.Select(k => (AddTile)new AddWidgetTile(k))];
@@ -266,10 +253,6 @@ public sealed class AddPage
             sections.Add(new AddSection($"{tab}/{kind}", kind, heading, tiles));
         }
     }
-
-    /// <summary>The subject <paramref name="kind"/>'s own placement is in; null for a kind with none.</summary>
-    private static AddFolderId? SubjectOfKind(WidgetId kind)
-        => ModuleCatalog.TryGet(kind, out var widget) && widget.Add is { } add ? AddTree.SubjectOf(add.Shelf) : null;
 
     // ---- [S-13615] the search -----------------------------------------------------------------
 

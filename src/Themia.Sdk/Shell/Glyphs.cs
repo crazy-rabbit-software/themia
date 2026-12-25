@@ -137,10 +137,10 @@ public static class Glyphs
     public static readonly string Lock = From(0xE72E);
 
     /// <summary>
-    /// [S-13701] The edit bar's Unplaced icons, beside Add widget: an app's icon with a plus, icons still to put on this view
+    /// [S-23460] The edit bar's Add icon, beside Add widget: an app's icon with a plus
     /// (Segoe "AppIconDefaultAdd"; owner, 2026-11-21: "given another icon", not a grid).
     /// </summary>
-    public static readonly string UnplacedIcons = From(0xEFDA);
+    public static readonly string AddIcon = From(0xEFDA);
 
     /// <summary>[S-14910] The edit bar's Widget gallery: a dashboard of tiles (Segoe "ViewDashboard").</summary>
     public static readonly string WidgetGallery = From(0xF246);

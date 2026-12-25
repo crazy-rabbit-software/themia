@@ -5,7 +5,7 @@ namespace Themia.Core.Shell;
 
 /// <summary>
 /// [S-2325]..[S-2327] [S-11707] [S-14910] The one flyout of the edit bar open on a display, as one value: none, a settings
-/// page's, the selection's, the Unplaced icons page's, the add page (into a lassoed area or not) or the widget gallery. One
+/// page's, the selection's, the Unplaced icons page's, the add page (into a lassoed area or not) the widget gallery or the icon gallery. One
 /// at a time: opening one is a step from the one open to it. What the bar marks as open is read from it.
 /// </summary>
 public abstract record OpenFlyout
@@ -22,6 +22,9 @@ public abstract record OpenFlyout
 
     /// <summary>[S-14910] The widget gallery.</summary>
     public static OpenFlyout Gallery { get; } = new WidgetGallery();
+
+    /// <summary>[S-23460] The icon gallery.</summary>
+    public static OpenFlyout Icons { get; } = new IconGallery();
 
     /// <summary>[S-13700] The Unplaced icons page: a settings page of its own that stays open under a press outside it ([S-13715]).</summary>
     public static OpenFlyout Unplaced { get; } = new UnplacedPage();
@@ -52,6 +55,9 @@ public abstract record OpenFlyout
     /// <summary>[S-14910] The widget gallery is open.</summary>
     public bool IsGallery => this is WidgetGallery;
 
+    /// <summary>[S-23460] The icon gallery is open.</summary>
+    public bool IsIcons => this is IconGallery;
+
     /// <summary>[S-13018] The lassoed area the open add page places into; null for none.</summary>
     public FracRect? AddArea => (this as Add)?.Area;
 
@@ -72,4 +78,6 @@ public abstract record OpenFlyout
     private sealed record Add(FracRect? Area) : OpenFlyout;
 
     private sealed record WidgetGallery : OpenFlyout;
+
+    private sealed record IconGallery : OpenFlyout;
 }

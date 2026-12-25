@@ -15,7 +15,7 @@ namespace Themia.App.Shell;
 /// [S-14910]..[S-14917] [S-16728] The widget gallery on this display, the add page (owner, 2026-11-23: "the widget gallery
 /// will be the new add widget page"): opened from Add widget, a window flush under the bar hung from it by a beak ([S-16558]),
 /// one of the bar's flyouts (one at a time); a drag off it is the one placement session, landing where the pointer lets go,
-/// the gallery stepping aside while it is aimed and coming back after. Its last tab is Not on view ([S-16727]).
+/// the gallery stepping aside while it is aimed and coming back after. The icon gallery is the same window ([S-23460], <c>.IconGallery.cs</c>).
 /// </summary>
 internal sealed partial class DesktopWindow
 {
@@ -36,7 +36,7 @@ internal sealed partial class DesktopWindow
 
     private bool _galleryReleaseHooked;
 
-    /// <summary>[S-16727] A placement of icons dragged off the Not on view tab: the gallery steps aside for it and comes back after.</summary>
+    /// <summary>[S-16727] A placement of icons dragged off the icon gallery: the gallery steps aside for it and comes back after.</summary>
     private bool _galleryIcons;
 
     /// <summary>[S-13018] The lassoed area the gallery was opened for: Enter's widget goes into it; null for none.</summary>
@@ -59,7 +59,7 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-14910] [S-16728] The bar's Add widget: the gallery opened, or closed again.</summary>
     private void ToggleWidgetGallery()
     {
-        if (_widgetGallery is not null)
+        if (_open.IsGallery)
         {
             CloseWidgetGallery();
         }
@@ -71,12 +71,21 @@ internal sealed partial class DesktopWindow
 
     /// <summary>
     /// [S-14910] [S-14912] The gallery's window on this display: every whole widget the add tree offers, by its subjects,
-    /// and [S-16727] the Not on view tab, built afresh each time it opens ([S-1109]). Only in edit mode and not while placing;
-    /// any other flyout closes first.
+    /// built afresh each time it opens ([S-1109]).
     /// </summary>
     internal void OpenWidgetGallery()
     {
-        if (_closed || !EditMode || _host.Placing is not null || _widgetGallery is not null)
+        if (!_open.IsGallery)
+        {
+            OpenGallery(OpenFlyout.Gallery, new WidgetGalleryCommands(BeginGalleryDrag, () => _ = _root.Focus(FocusState.Programmatic)) { PlaceHere = PlaceInArea },
+                AddPage.Of([.. ModuleCatalog.Widgets.Select(d => d.Id)], ReadyMadeGroups.Offered()));
+        }
+    }
+
+    /// <summary>[S-14910] [S-23460] A gallery's window under the bar, over <paramref name="page"/>. Only in edit mode and not while placing; any other flyout, the other gallery too, closes first.</summary>
+    private void OpenGallery(OpenFlyout which, WidgetGalleryCommands commands, AddPage page)
+    {
+        if (_closed || !EditMode || _host.Placing is not null)
         {
             return;
         }
@@ -84,19 +93,12 @@ internal sealed partial class DesktopWindow
         CloseFlyout(focusEntry: false);
         CloseWidgetGallery();
         _galleryArea = null;
-        var page = AddPage.Of([.. ModuleCatalog.Widgets.Select(d => d.Id)], ReadyMadeGroups.Offered());
-        var commands = new WidgetGalleryCommands(BeginGalleryDrag, () => _ = _root.Focus(FocusState.Programmatic))
-        {
-            PlaceHere = PlaceInArea,
-            Unplaced = UnplacedPart,
-            UnplacedTab = UnplacedTab,
-        };
         var gallery = new WidgetGalleryView(commands, Backdrop, _host.State.Design, page);
         _widgetGallery = gallery;
         _galleryLayer.Children.Add(gallery);
+        Become(which);
         PlaceWidgetGallery();
-        Become(OpenFlyout.Gallery);
-        Log.Info(Scope, $"widget gallery open on {_monitor.GdiName}: {gallery.Categories.Count} categories");
+        Log.Info(Scope, $"{(which.IsIcons ? "icon" : "widget")} gallery open on {_monitor.GdiName}: {gallery.Categories.Count} categories");
     }
 
     /// <summary>[S-14910] Close the gallery, its cards and samples with it; never while its own drag is aimed.</summary>
@@ -136,7 +138,7 @@ internal sealed partial class DesktopWindow
         var area = WorkArea;
         var bar = EditBarRect(area);
         // [S-19302] The gallery's cards stand on the display's own grid, at no view's zoom (the view's metrics stay for the doors).
-        gallery.Place(metrics.Local(), RasterScale, Local(area), bar.Y + bar.Height - corner.Y, Local(GridGeometry.AllowedDips(metrics)), SizesNow.Scale, _editBar.GalleryBox(_galleryLayer), corner);
+        gallery.Place(metrics.Local(), RasterScale, Local(area), bar.Y + bar.Height - corner.Y, Local(GridGeometry.AllowedDips(metrics)), SizesNow.Scale, _editBar.GalleryBox(_galleryLayer, _open.IsIcons), corner);
     }
 
     /// <summary>[S-13018] Enter's one widget into the lassoed area the gallery was opened for, at once; false: none, or it did not go.</summary>
@@ -206,6 +208,7 @@ internal sealed partial class DesktopWindow
 
         _galleryPayload = null;
         _galleryDragging = false;
+        _galleryIcons = false;
         if (WidgetGallery.AfterPlacing(landed: true) != GalleryAfter.Settings)
         {
             return;
@@ -264,12 +267,12 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        // [S-16727] Icons dragged off the Not on view tab: placed or given up, the gallery is back on that tab.
+        // [S-16727] Icons dragged off the icon gallery: placed or given up, the gallery is back on that tab.
         if (_galleryIcons)
         {
             _galleryIcons = false;
             _widgetGallery?.EndFollow();
-            _widgetGallery?.SyncUnplaced();
+            _widgetGallery?.SyncIcons();
         }
 
         if (!_galleryDragging)
@@ -290,7 +293,7 @@ internal sealed partial class DesktopWindow
     internal DipRect WorkAreaForCheck => WorkArea;
 
     /// <summary>Debug only: the gallery's button on the bar (surface DIPs), for the gallery's check ([S-16558]).</summary>
-    internal DipRect? GalleryButtonForCheck => _editBar.GalleryBox(_galleryLayer);
+    internal DipRect? GalleryButtonForCheck => _editBar.GalleryBox(_galleryLayer, _open.IsIcons);
 
     /// <summary>Debug only: the edit bar's foot on this display (DIPs), for the gallery's check ([S-16400]).</summary>
     internal double BarBottomForCheck => EditBarRect(WorkArea) is var bar ? bar.Y + bar.Height : 0;

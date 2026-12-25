@@ -1,5 +1,6 @@
 using Microsoft.UI.Dispatching;
 using Themia.App.Services;
+using Themia.App.Services.Devices;
 using Themia.App.Services.Toggles;
 using Themia.App.Services.Web;
 using Themia.Core.Files;
@@ -10,11 +11,11 @@ using Themia.Sdk.WinUI;
 namespace Themia.App.Shell;
 
 /// <summary>
-/// [S-13707] [S-13708] The host of a desktop icon drawn where nothing acts through it: the Unplaced icons page's icons and a
+/// [S-13707] [S-13708] The host of a desktop icon drawn where nothing acts through it: Add icon's icons and a
 /// placement's icons under the pointer. A preview card's host (<see cref="IsPreview"/>: the icon takes no gesture itself), but
 /// the desktop it reads is <paramref name="desk"/>: the page's, or the desktop's own for a placement.
 /// </summary>
-internal sealed class IconPreviewHost(IWidgetHost inner, IDesktopItems desk) : IWidgetHost
+internal sealed class IconPreviewHost(IWidgetHost inner, IDesktopItems desk, ThingFeeds things) : IWidgetHost
 {
     public Ticker Ticker => inner.Ticker;
 
@@ -24,6 +25,9 @@ internal sealed class IconPreviewHost(IWidgetHost inner, IDesktopItems desk) : I
 
     /// <summary>The icon acts on nothing itself: the page (or the placement) has its press, its drag and its keys.</summary>
     public bool IsPreview => true;
+
+    /// <summary>[S-23460] What a drive's, a device's or a network's icon shows is this PC's, as it will be once placed (a render's made-up feeds are nobody's).</summary>
+    public bool ShowsThisPc => things.Live;
 
     public bool ShowAccounts() => false;
 
@@ -55,13 +59,13 @@ internal sealed class IconPreviewHost(IWidgetHost inner, IDesktopItems desk) : I
 
     public ISystemFeeds? System => inner.System;
 
-    public IDrives Drives => inner.Drives;
+    public IDrives Drives => things.Drives;
 
-    public IDeviceBatteries DeviceBatteries => inner.DeviceBatteries;
+    public IDeviceBatteries DeviceBatteries => things.Batteries;
 
-    public IBluetoothDevices Bluetooth => inner.Bluetooth;
+    public IBluetoothDevices Bluetooth => things.Bluetooth;
 
-    public INetworkLinks Networks => inner.Networks;
+    public INetworkLinks Networks => things.Networks;
 
     public IAudioOutputs Audio => inner.Audio;
 
