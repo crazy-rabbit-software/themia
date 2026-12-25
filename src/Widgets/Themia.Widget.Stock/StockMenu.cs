@@ -32,7 +32,7 @@ internal static class StockMenu
         lines.Add(menu.Choice(glyph, StockStr.Stocks_Shows.Text(), shows, config.Shows, value => config.Shows = value));
         if (config.Shows == StockShows.ExchangeRate)
         {
-            // [S-5148] The pair: the base and the currency priced in it, the source's credit.
+            // [S-5148] The pair: the base and the currency priced in it.
             lines.AddRange(ExchangePairLines.Lines(menu, config, Glyphs.CurrencyExchange));
             return;
         }

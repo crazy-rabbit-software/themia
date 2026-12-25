@@ -76,7 +76,8 @@ internal sealed partial class MeterArchView : Canvas
         }
 
         _point.Visibility = Visibility.Visible;
-        (_point.Width, _point.Height, _point.CornerRadius) = (box.Width, box.Height, new CornerRadius(Math.Min(box.Width, box.Height) / 2));
+        var round = Math.Min(box.Width, box.Height) / 2;
+        (_point.Width, _point.Height, _point.CornerRadius) = (box.Width, box.Height, new CornerRadius(round));
         _point.BorderThickness = new Thickness(ring);
         SetLeft(_point, box.X);
         SetTop(_point, box.Y);

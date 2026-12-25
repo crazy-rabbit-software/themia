@@ -14,10 +14,6 @@ namespace Themia.Core.Model;
 /// </summary>
 public sealed class AirQualityConfig : WeatherConfig, IInterests, IHeaded, IMeterStyle
 {
-    /// <summary>[S-20393] The air's readings are the Copernicus service's, handed out by Open-Meteo: both ask to be credited.</summary>
-    [JsonIgnore]
-    public override string DataSource => "Copernicus Atmosphere Monitoring Service (CAMS) · Open-Meteo";
-
     /// <summary>[S-20660] The weather's shared cadence, hourly at the most ([S-5101]).</summary>
     CadenceUse? IInterests.Cadence => OnlineCadence.AirUse;
 

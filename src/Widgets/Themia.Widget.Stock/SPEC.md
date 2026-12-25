@@ -197,7 +197,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
 - **[S-5148]** Its options are all on the properties menu ([S-3719], user request 2026-10-19; the SDK's
   `ExchangePairLines`); it has no settings page. After **Shows** ([S-17700]): **Base currency** (Windows region first,
   naming it) and **Currency** (the default first, naming it), each a search ([S-3722]) over the published codes that start
-  with what is typed, the one that holds with the dot; then the source's credit as a note. (Tests `StockRateMenuTests`.)
+  with what is typed, the one that holds with the dot. (Tests `StockRateMenuTests`.)
 
 Needs a live pass: the widget against the real services (a listed symbol through a session and its extended hours, a
 coin, an ECB publication day and a weekend), the symbol search, the pointer's moments over a graph, offline with a

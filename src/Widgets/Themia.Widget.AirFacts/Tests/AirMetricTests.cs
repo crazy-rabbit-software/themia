@@ -69,9 +69,6 @@ public sealed class AirMetricTests
         Assert.Contains(menu.Lines, l => l.Search is not null);
         Assert.Contains(menu.Lines.Concat(menu.StyleLines), l => l.Shares == SharedSettings.MetricSpan.Key);
 
-        // The data's credit last (root [S-20393]).
-        Assert.Contains("CAMS", Assert.IsType<SettingsNote>(menu.Lines[^1]).Text, StringComparison.Ordinal);
-
         var copy = Assert.IsType<AirOzoneConfig>(new AirOzoneConfig { Latitude = 1, Longitude = 2, Span = 48 }.Clone());
         Assert.Equal((1d, 48), (copy.Latitude!.Value, copy.Span));
     }

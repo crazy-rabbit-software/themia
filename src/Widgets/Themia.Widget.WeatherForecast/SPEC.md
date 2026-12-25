@@ -42,7 +42,7 @@ parts), `ForecastCurve.cs` (the curve, laid out), `ForecastDaysView.cs`, `Foreca
   decides. A card saved as List opens as the Table, one saved as Horizontal list as the Temperature curve; the log says so. Tests
   `ForecastPlanTests.S21216_`, `WeatherForecastMenuTests`.
 - **[S-6173]** Its options are all on the properties menu ([S-3719]): Appearance ([S-3723]) and the title bar's, then behind a divider the location (the weather
-  family's search, [S-3722], [S-6174]) and the data's credit; how many days is the card's ([S-14410]: no Days line); the temperature unit is the app's
+  family's search, [S-3722], [S-6174]); how many days is the card's ([S-14410]: no Days line); the temperature unit is the app's
   ([S-3590], [S-3749]); how often it is asked is the Refresh line every weather widget shares (root [S-20660]). Tests `WeatherForecastMenuTests`.
 - **[S-2036]** A click on the card ([S-2000]) opens MSN Weather's forecast for the widget's place,
   in the UI language's market and the unit shown ([S-2006], `WeatherForecastModule.Opens`); nothing

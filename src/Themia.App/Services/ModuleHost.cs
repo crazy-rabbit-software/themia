@@ -44,10 +44,11 @@ internal static class ModuleHost
         };
         try
         {
-            Module(kind).MenuLines(lines, config);
+            var module = Module(kind);
+            module.MenuLines(lines, config);
 
-            // [S-20293] [S-20660] Then the lines that follow from what the config is.
-            HostLines.Add(lines, config);
+            // [S-20293] [S-20660] [S-23400] Then the lines that follow from what the widget is.
+            HostLines.Add(lines, module.Descriptor, config);
         }
         catch (Exception ex)
         {

@@ -25,7 +25,7 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`); the nowcast's own tests s
 - **[S-16435]** **The card lights under the pointer** (WR-13, [S-15745]): it is one item that opens the forecast on a click
   ([S-2037]), so the item layer's hover fill lights it whole under the pointer and its pressed fill pressed, never in edit mode or while it has no place.
 - **[S-5127]** Every option is on the properties menu ([S-3719]): Appearance ([S-3723]) and the title bar's, then the weather family's location search
-  ([S-2840], [S-3722]) and the data's credit ([S-20393]). It has no settings page. Tests `RainNextHourMenuTests`.
+  ([S-2840], [S-3722]). It has no settings page. Tests `RainNextHourMenuTests`.
 - **[S-2037]** A click on the card ([S-2000]) opens MSN Weather's forecast for the widget's place,
   in the UI language's market and the unit shown ([S-2006], `RainNextHourModule.Opens`); nothing
   while it has no place (it shows Set up then).

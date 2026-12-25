@@ -401,6 +401,7 @@ internal static partial class EditBarRender
         PropsCard[] two = [new(new WidgetId("clock"), 120, 160, 220, 160, true), new(new WidgetId("clock"), 120, 360, 220, 160, true)];
         PropsCard[] toggle = [new(new WidgetId("quickToggle"), 200, 260, 120, 120, true)];
         PropsCard[] weather = [new(new WidgetId("weatherNow"), 140, 160, 300, 200, true)];
+        PropsCard[] air = [new(new WidgetId("airQuality"), 140, 160, 300, 200, true)];
         PropsCard[] icon = [new(new WidgetId("desktopItem"), 200, 260, 76, 100, true)];
 
         // [S-5611] A desktop file, an own icon on a Windows location, and two files: each is a "Desktop icon".
@@ -594,6 +595,11 @@ internal static partial class EditBarRender
             ([folder[0] with { Style = "grid" }], "style-folder-grid", "tab:style", null, null),
             (forecast, "details-forecast", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (rate, "rate-currency", "w/" + Str.Online_Rates_Settings_Base_Label.Text(), "e", null),
+            // [S-23400] The sources at the bottom: two of them, and one with the public address's note over it.
+            (air, "sources-air", null, null, null),
+            (air, "air-layout", "tab:style", null, null),
+            (rate, "sources-rate", null, null, null),
+            (new PropsCard[] { new(new WidgetId("networkPublicAddress"), 140, 160, 300, 84, true) }, "sources-address", null, null, null),
             (clock, "clock-zone", "w/Timezone", "york", null),
             (weather, "setup-weather", SetupOpen, null, null),
             (icon, "desktop-icon", null, null, null),

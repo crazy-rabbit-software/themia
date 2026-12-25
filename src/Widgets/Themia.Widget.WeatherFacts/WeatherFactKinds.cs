@@ -64,6 +64,7 @@ internal static class WeatherFactKinds
         => new(id, fact.ToString(), Glyph(fact), fact is WeatherFactKind.Sunrise or WeatherFactKind.Sunset ? FactClass.Moment : FactClass.Live, name, label, description, keywords, create)
         {
             Opens = MetricOpens.Weather,
+            Sources = DataSources.Weather,
             Hours = WeatherFactRules.HasHours(fact) ? MetricHours.Weather : null,
             Merges = Merges(fact),
         };

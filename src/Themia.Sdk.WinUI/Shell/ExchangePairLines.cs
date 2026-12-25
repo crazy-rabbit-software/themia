@@ -9,8 +9,7 @@ namespace Themia.App.Shell.Config;
 
 /// <summary>
 /// [S-5148] A pair's lines on its page ([S-3719], any <see cref="IExchangePair"/>): the base and the currency priced in it,
-/// each a search over the published codes ([S-3722]), and the source's credit behind a divider (the ECB's terms: free reuse,
-/// with the source named).
+/// each a search over the published codes ([S-3722]).
 /// </summary>
 public static class ExchangePairLines
 {
@@ -25,8 +24,6 @@ public static class ExchangePairLines
         [
             WidgetMenuLines.Shared(SharedSettings.ExchangePair, Currency(menu, glyph, Str.Online_Rates_Settings_Base_Label.Text(), region, config.BaseCurrency, code => config.BaseCurrency = code)),
             WidgetMenuLines.Shared(SharedSettings.ExchangePair, Currency(menu, glyph, Str.Online_Rates_Settings_Quote_Label.Text(), quoteDefault, config.QuoteCurrency, code => config.QuoteCurrency = code)),
-            SettingsLine.Separator,
-            WidgetMenuLines.Note(Str.Online_Source.Format(("name", "European Central Bank"))),
         ];
     }
 

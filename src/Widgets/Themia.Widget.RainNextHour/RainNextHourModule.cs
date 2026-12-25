@@ -39,6 +39,7 @@ public sealed class RainNextHourModule : IWidgetModule
         Glyph = Glyphs.Rain,
         Sizing = c => HeadLayout.Over(WidgetSizing.Of(NaturalWidth, NaturalHeight - HeadLayout.NaturalBand), ((RainNextHourConfig)c).Head),
         Traits = WidgetTraits.None,
+        Sources = _ => DataSources.Weather,
         Add = new(AddFolderId.Weather, 0, 3),
 
         // [S-16201] The parts it was split into 21-22 Nov (its sentence and its total, both gone) fold back into it where placed.

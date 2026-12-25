@@ -89,22 +89,6 @@ public sealed class MetricFitTests
         }
     }
 
-    [Fact]
-    public void S20393_every_weather_kinds_page_credits_its_data_once_and_last()
-    {
-        var weather = ModuleRegistry.Widgets.Where(m => m.Descriptor.CreateDefault() is WeatherConfig).ToList();
-        Assert.Contains(weather, m => m.Descriptor.Id.Value == "weatherNow");
-        foreach (var module in weather)
-        {
-            var menu = Menu();
-            var config = (WeatherConfig)module.Descriptor.CreateDefault();
-            module.MenuLines(menu, config);
-
-            Assert.Equal(Str.Online_Source.Format(("name", config.DataSource)), Assert.IsType<SettingsNote>(menu.Lines[^1]).Text);
-            Assert.Single(menu.Lines, l => l is SettingsNote);
-        }
-    }
-
     // ---- [S-21960]..[S-21973] the one card ------------------------------------------------------------------------
 
     private static readonly HashSet<string> Constants = new(StringComparer.Ordinal)

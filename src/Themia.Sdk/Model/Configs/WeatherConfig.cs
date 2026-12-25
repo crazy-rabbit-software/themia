@@ -32,10 +32,6 @@ public abstract class WeatherConfig : WidgetConfig, IPlaced
         set => LocationName = value ?? string.Empty;
     }
 
-    /// <summary>[S-20393] Whose data it shows, as its page credits it.</summary>
-    [JsonIgnore]
-    public virtual string DataSource => "Open-Meteo";
-
     /// <summary>[S-2850] The place is the device's, from Windows' location; the chosen one is kept for when this goes off.</summary>
     public bool UseDeviceLocation { get; set; }
 

@@ -40,6 +40,7 @@ public sealed class WeatherForecastModule : IWidgetModule
         TransparentSizing = c => Sizing((WeatherForecastConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDate], [LinkTopicId.HoveredDate, LinkTopicId.SelectedDate]),
+        Sources = _ => DataSources.Weather,
         Add = new(AddFolderId.Weather, 0, 2, Popular: 2),
     };
 

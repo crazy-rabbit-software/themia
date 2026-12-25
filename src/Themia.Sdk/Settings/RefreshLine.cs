@@ -32,35 +32,16 @@ public static class RefreshLine
         };
     }
 
-    /// <summary>
-    /// [S-20660] Put <paramref name="line"/> after a page's own <paramref name="lines"/>, in a card of its own: before the note
-    /// that ends them (a source's credit), where there is one.
-    /// </summary>
+    /// <summary>[S-20660] Put <paramref name="line"/> after a page's own <paramref name="lines"/>, in a card of its own.</summary>
     public static void AddTo(IList<SettingsLine> lines, SettingsLine line)
     {
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(line);
-        var at = lines.Count;
-        while (at > 0 && lines[at - 1] is SettingsNote)
+        if (lines is [.., not SettingsSeparator])
         {
-            at--;
+            lines.Add(SettingsLine.Separator);
         }
 
-        if (at == 0 || lines[at - 1] is not SettingsSeparator)
-        {
-            // No note of its own behind a divider ends the lines: a note among them belongs to the line before it.
-            at = lines.Count;
-        }
-
-        if (at > 0 && lines[at - 1] is not SettingsSeparator)
-        {
-            lines.Insert(at++, SettingsLine.Separator);
-        }
-
-        lines.Insert(at++, line);
-        if (at < lines.Count)
-        {
-            lines.Insert(at, SettingsLine.Separator);
-        }
+        lines.Add(line);
     }
 }

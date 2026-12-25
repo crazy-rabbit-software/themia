@@ -488,6 +488,8 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   those `LinkTopics`, `S11906_`), keys through `LinkKeys` only, joins through `WidgetLinks` and draws the one
   look through `LinkLights`/`LinkLook`/`LinkCard` (hover fill; selected fill and accent pill; others at
   0.6 or 0.3). SPEC's topic table is made from the descriptors (`S11907_`).
+- **Data sources** ([S-23400]): a widget that shows an outside service's data says so in its descriptor (`WidgetDescriptor.Sources`, a metric's
+  `MetricKind.Sources`, out of `DataSources`); its settings then end on a link to each (`HostLines`). Never a credit line of its own.
 - **Item menus** through `ItemMenu`; icons through `Glyphs`; lists keep `RowFocus`/`ScrollFade`. One leading column
   ([S-12952]): a toggle or choice line shows its check or dot in the icon slot (`MenuMarks.Slot`), never a
   Toggle/RadioMenuFlyoutItem or AppBarToggleButton (`S12952_` guard, no file excepted; the view bar's select menu too).

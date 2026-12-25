@@ -40,14 +40,13 @@ public sealed class StockRateMenuTests
     }
 
     [Fact]
-    public void S5148_appearance_then_base_currency_and_the_source()
+    public void S5148_the_base_then_the_currency()
     {
         var lines = Build(new StockConfig());
 
         Assert.Equal(
             [Str.Online_Rates_Settings_Base_Label.Text(), Str.Online_Rates_Settings_Quote_Label.Text()],
             lines.Lines.Where(l => l.Search is not null).Select(l => l.Text));
-        Assert.True(lines.Lines[^1].Note);
     }
 
     [Fact]

@@ -40,10 +40,6 @@ public abstract class AirMetricConfig(string key) : WeatherConfig, IInterests, I
     [JsonIgnore]
     public AirFactKind Fact { get; } = Enum.Parse<AirFactKind>(key);
 
-    /// <summary>[S-20393] The air's readings are the Copernicus service's, handed out by Open-Meteo: both ask to be credited.</summary>
-    [JsonIgnore]
-    public override string DataSource => "Copernicus Atmosphere Monitoring Service (CAMS) · Open-Meteo";
-
     /// <inheritdoc />
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int Span { get; set; }

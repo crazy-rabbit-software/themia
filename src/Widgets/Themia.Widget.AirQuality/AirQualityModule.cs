@@ -34,6 +34,7 @@ public sealed class AirQualityModule : IWidgetModule
         Glyph = Glyph,
         Sizing = c => AirLayout.Sizing((AirQualityConfig)c),
         Traits = WidgetTraits.None,
+        Sources = _ => DataSources.Air,
         Add = new(AddFolderId.Weather, 0, 4),
     };
 

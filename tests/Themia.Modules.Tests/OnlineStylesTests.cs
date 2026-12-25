@@ -20,8 +20,7 @@ public sealed class OnlineStylesTests
         // [S-21190] The weather summary has one look, no Style choice.
         Assert.Empty(Names(new WidgetId("weatherNow")));
         Assert.Equal(["table", "curve", "grid"], Names(new WidgetId("weatherForecast")));
-        // [S-21239] The gauge went: the air card has one look.
-        Assert.Empty(Names(new WidgetId("airQuality")));
+        Assert.Equal(["bar", "gauge"], Names(new WidgetId("airQuality"))); // [S-23391]
 
         Assert.Equal(ForecastStyle.Table, new WeatherForecastConfig().Style);
     }

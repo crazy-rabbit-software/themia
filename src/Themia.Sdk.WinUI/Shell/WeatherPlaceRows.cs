@@ -50,17 +50,6 @@ public static class WeatherPlaceRows
         return WidgetMenuLines.Shared(SharedSettings.Place, LocationLine(menu, config, named: true));
     }
 
-    /// <summary>
-    /// [S-20393] The credit of the data every weather kind shows (Open-Meteo's licence, CC BY 4.0, asks for it to stay in
-    /// sight): a divider and one note, the last lines of its page. A single metric's page has it from
-    /// <see cref="MetricMenuLines.Add"/>, after its own lines.
-    /// </summary>
-    public static IReadOnlyList<SettingsLine> Credit(WeatherConfig config)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        return [SettingsLine.Separator, WidgetMenuLines.Note(Str.Online_Source.Format(("name", config.DataSource)))];
-    }
-
     /// <summary>[S-2848] Clear location, every place's: greyed while none is chosen, saying so ([S-2375]).</summary>
     internal static SettingsLine Clear(WidgetMenuLines menu, IPlaced config)
         => menu.Command(Glyphs.Dismiss, Str.Shell_Place_Clear.Text(), config.ClearLocation, disabled: !config.HasLocation) with

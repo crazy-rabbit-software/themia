@@ -125,7 +125,7 @@ public sealed class AirQualityTests
     [InlineData(21, 1)]
     [InlineData(92, 4)]
     [InlineData(400, 5)]
-    public void S23390_the_band_the_title_bar_names_is_the_lit_one(double index, int band)
+    public void S23391_the_band_the_title_bar_names_is_the_lit_one(double index, int band)
     {
         foreach (var gauge in new[] { false, true })
         {

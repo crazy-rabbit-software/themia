@@ -1694,6 +1694,7 @@
               "rolledUp": false,
               "title": ""
             },
+            "style": "bar",
             "scale": "Auto",
             "locationName": "",
             "useDeviceLocation": false

@@ -150,7 +150,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - A widget that cannot show its data says why, and offers a button where you can do something about it.
 - The app layout editor uses the same inputs as the settings pages. Click a pane in the picture to choose it; what it opens (app, web address, file or folder) is set in the rows below.
 - In the app layout editor, Escape first closes what is open on the page, then the window. Clearing a pane keeps the kind of thing it opens.
-- Air quality's page ends on the credit of its data, like every weather page. The single air readings credit the Copernicus Atmosphere Monitoring Service (CAMS) as well as Open-Meteo.
+- A widget's settings end on where its data comes from, each source a link to its site: weather, air quality, stocks, coins, exchange rates, Bing's photo of the day and the public address.
 - Row dividers is greyed, with the reason, while widgets are transparent and no list has rows that touch.
 - Stock: Shares owned is a number box with minus and plus buttons.
 - Greyed settings dim their icon as well as their words.

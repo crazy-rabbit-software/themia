@@ -20,7 +20,6 @@ internal static class WeatherNowMenu
         ArgumentNullException.ThrowIfNull(config);
 
         menu.Lines.AddRange(WeatherPlaceRows.Lines(menu, config));
-        menu.Lines.AddRange(WeatherPlaceRows.Credit(config));
         ChartMenuLines.Add(menu, config);
     }
 }
