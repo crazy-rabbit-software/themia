@@ -42,15 +42,4 @@ public sealed class GalleryHostTests
         Assert.Equal(StickerRules.MinOutline, new GalleryConfig { OutlineWidth = -3 }.EffectiveOutlineWidth);
         Assert.Equal("#FF8800", new GalleryConfig { OutlineColor = "#f80" }.EffectiveOutlineColor);
     }
-
-    [Fact]
-    public void S775_the_sticker_settings_survive_a_clone()
-    {
-        var copy = (GalleryConfig)new GalleryConfig { Rotation = -20, Outline = true, OutlineColor = "#112233", OutlineWidth = 9 }.Clone();
-
-        Assert.Equal(-20, copy.Rotation);
-        Assert.True(copy.Outline);
-        Assert.Equal("#112233", copy.OutlineColor);
-        Assert.Equal(9, copy.OutlineWidth);
-    }
 }

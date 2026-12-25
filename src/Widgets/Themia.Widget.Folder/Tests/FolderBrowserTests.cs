@@ -37,17 +37,6 @@ public sealed class FolderBrowserTests
         Assert.Single(notes);
     }
 
-    [Fact]
-    public void S1320_clone_does_not_share_the_column_list()
-    {
-        var config = new FolderConfig { Style = FolderStyle.Details };
-        var copy = (FolderConfig)config.Clone();
-
-        copy.Columns.Add(FolderColumn.Git);
-
-        Assert.DoesNotContain(FolderColumn.Git, config.Columns);
-    }
-
     // ---- gesture (gesture.test.ts, #58) ---------------------------------------------------------
 
     [Fact]

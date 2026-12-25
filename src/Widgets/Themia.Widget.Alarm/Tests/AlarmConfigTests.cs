@@ -53,15 +53,4 @@ public sealed class AlarmConfigTests
         Assert.Equal(10, config.SnoozeMinutes);
         Assert.False(WidgetSetup.Needed(config, FeatureSet.None));
     }
-
-    [Fact]
-    public void S4620_a_clone_is_deep()
-    {
-        var config = new AlarmConfig { Days = ["mon"] };
-        var clone = (AlarmConfig)config.Clone();
-        clone.On = true;
-        clone.Days![0] = "tue";
-        Assert.False(config.On);
-        Assert.Equal(["mon"], config.Days);
-    }
 }

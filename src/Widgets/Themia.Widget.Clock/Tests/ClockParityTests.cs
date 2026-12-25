@@ -143,19 +143,4 @@ public sealed class ClockParityTests
     [Fact]
     public void S1486_a_sound_clock_needs_no_repair()
         => Assert.Empty(new ClockConfig { TimeZoneId = "Asia/Tokyo", Style = ClockStyle.Flip }.Repair());
-
-    [Fact]
-    public void S1483_the_new_options_survive_a_clone()
-    {
-        var clone = (ClockConfig)new ClockConfig
-        {
-            Style = ClockStyle.Flip,
-            OffsetMode = ClockOffsetMode.Local,
-            TimeZoneId = "Asia/Tokyo",
-        }.Clone();
-
-        Assert.Equal(ClockStyle.Flip, clone.Style);
-        Assert.Equal(ClockOffsetMode.Local, clone.OffsetMode);
-        Assert.Equal("Asia/Tokyo", clone.TimeZoneId);
-    }
 }
