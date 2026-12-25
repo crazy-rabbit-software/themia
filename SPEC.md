@@ -1722,8 +1722,8 @@ module author's guide is docs/WIDGET-KIT.md 16.
   a real error alone ([S-18673]). `OnlineParts.State`, `OnlineParts.Fault`, `MetricView.PresentFault`.
 - **[S-6738]** A control that draws a text colour **without its alpha** (the note editor's RichEdit) is
   given the role's opaque equivalent on the card instead: the role over the card's fill over its base, as
-  the theme and the user's design have them now (`HexBrush.OnCard`, `HexColor.Over`; asked again when the
-  theme changes), so its secondary and tertiary text stay secondary and tertiary. Only a role, never a colour
+  the theme and the user's design have them now (`HexBrush.OnCard`, `HexColor.Over`; asked again when the card
+  is drawn in another design: `IWidgetLookAware`), so its secondary and tertiary text stay secondary and tertiary. Only a role, never a colour
   of its own.
 
 Needs a manual pass: the showcase views on the live desktop (the blocks change no widget yet, but
