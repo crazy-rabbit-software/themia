@@ -59,12 +59,19 @@ public static class FolderForms
     /// </summary>
     public static double FaceTall(double width, double height, ItemGrid grid)
     {
-        while (double.IsFinite(height) && HeadForms.IsList(width, height))
+        if (!double.IsFinite(height) || !HeadForms.IsList(width, height))
         {
-            height = (Math.Ceiling(height / grid.Pitch) - 1) * grid.Pitch;
+            return height;
         }
 
-        return height;
+        // Counted in whole cells: a height divided by its pitch can come back a hair over its cells, and the same height came out without end.
+        var cells = (int)Math.Ceiling(height / grid.Pitch) - 1;
+        while (cells > 0 && HeadForms.IsList(width, cells * grid.Pitch))
+        {
+            cells--;
+        }
+
+        return cells * grid.Pitch;
     }
 
     /// <summary>The richest form a whole item fits in, and the size of a Grid's; null where none does.</summary>

@@ -92,7 +92,8 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
 - **[S-22212]** **A Grid begins where a whole cell with its name fits** (`FolderForms.IsSmall`): the title bar and one Small cell, 120 high with the
   name under the icon. In a smaller card the small face stands ([S-22210]), laid as high as the most a list's size leaves it and in the card's
   middle (`FolderForms.FaceTall`), so 300 × 100 names the first file as 240 × 80 does. Item style "Icon only" is the exception: its icons stand
-  from a list's size on, and a rename opens its box beside the icon. Tests `FileFacesTests.S22212_`.
+  from a list's size on, and a rename opens its box beside the icon. The height is counted in whole cells: divided and multiplied back it
+  stayed the same on some displays' grids, and Themia stood still for good (2026-12-25). Tests `FileFacesTests.S22212_`.
 - **[S-20843]** **Columns leave a narrow table** in one order, the least first (`FolderColumns.Matters`): cloud, git, type (the
   icon says it), size, folder, date modified; the name stays. The user's own choice of columns is untouched. A List's own parts leave by the
   one list item's rules. Tests `FolderFormsTests.S20843_`.
