@@ -8,8 +8,6 @@
   "widgetsC.scratchpad.clearDrawing": "Zeichnung löschen",
   "widgetsC.scratchpad.draw": "Zeichnen",
   "widgetsC.scratchpad.eraseStrokes": "Striche radieren",
-  "widgetsC.scratchpad.exitFullScreen": "Vollbild beenden",
-  "widgetsC.scratchpad.fullScreen": "Vollbild",
   "widgetsC.scratchpad.penSizeTip": "Stiftbreite {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Werkzeuge anzeigen",
   "widgetsC.scratchpad.undo": "Rückgängig"

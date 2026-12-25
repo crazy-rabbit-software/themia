@@ -8,8 +8,6 @@
   "widgetsC.scratchpad.clearDrawing": "ล้างภาพวาด",
   "widgetsC.scratchpad.draw": "วาด",
   "widgetsC.scratchpad.eraseStrokes": "ลบเส้น",
-  "widgetsC.scratchpad.exitFullScreen": "ออกจากโหมดเต็มหน้าจอ",
-  "widgetsC.scratchpad.fullScreen": "เต็มหน้าจอ",
   "widgetsC.scratchpad.penSizeTip": "ขนาดปากกา {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "แสดงเครื่องมือ",
   "widgetsC.scratchpad.undo": "เลิกทำ"

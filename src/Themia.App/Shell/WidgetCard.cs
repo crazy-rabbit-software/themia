@@ -580,8 +580,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         ApplyFrost(fill);
 
         _fill.CornerRadius = inside;
-        _fill.Background = fill.Painted && fill.Colour is { } colour ? DesignApplier.UserBrush(HexColor.From(colour.R, colour.G, colour.B)) : null;
-        _fill.Opacity = fill.Painted ? fill.Opacity : 1;
+        (_fill.Background, _fill.Opacity) = FillInk(fill, Glass && Frosted ? LightBehind() : null);
 
         // [S-824] The border: style, width, colour and opacity, over the content.
         var border = DesignLook.Border(cardFill, design.BorderStyle, design.BorderWidthPx, design.BorderOpacity);
@@ -636,6 +635,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
         // [S-23545] What a view draws with values, not with the design's brushes.
         (_view as IWidgetLookAware)?.ApplyLook(DesignApplier.ContentFont);
+
+        // [S-23711] Its full screen stands on the same.
+        _fullScreen?.Paint();
     }
 
     /// <summary>[S-6563] What this card's background paints: its own choice (or one previewed, [S-3731]), or the app-wide one for Default.
@@ -767,6 +769,11 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
     public void ApplyEditMode(bool editing)
     {
+        if (editing)
+        {
+            LeaveFullScreen();
+        }
+
         ApplySelection();
         ApplyHidden();
         PaintLinkFill();

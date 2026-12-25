@@ -8,8 +8,6 @@
   "widgetsC.scratchpad.clearDrawing": "Очистить рисунок",
   "widgetsC.scratchpad.draw": "Рисовать",
   "widgetsC.scratchpad.eraseStrokes": "Стереть штрихи",
-  "widgetsC.scratchpad.exitFullScreen": "Выйти из полноэкранного режима",
-  "widgetsC.scratchpad.fullScreen": "Во весь экран",
   "widgetsC.scratchpad.penSizeTip": "Толщина пера {size} пкс",
   "widgetsC.scratchpad.settings.showTools.label": "Показывать инструменты",
   "widgetsC.scratchpad.undo": "Отменить"

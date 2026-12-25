@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "I-refresh · na-update {age}",
-  "kit.problemSeveral": "Hindi ma-load ang {name} at {count} pa"
+  "kit.problemSeveral": "Hindi ma-load ang {name} at {count} pa",
+  "kit.fullScreen": "Full screen",
+  "kit.exitFullScreen": "Lumabas sa full screen"
 }

@@ -8,8 +8,6 @@
   "widgetsC.scratchpad.clearDrawing": "డ్రాయింగ్‌ను క్లియర్ చేయి",
   "widgetsC.scratchpad.draw": "గీయి",
   "widgetsC.scratchpad.eraseStrokes": "గీతలను చెరిపివేయి",
-  "widgetsC.scratchpad.exitFullScreen": "పూర్తి స్క్రీన్ నుండి నిష్క్రమించు",
-  "widgetsC.scratchpad.fullScreen": "పూర్తి స్క్రీన్",
   "widgetsC.scratchpad.penSizeTip": "పెన్ పరిమాణం {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "సాధనాలను చూపించు",
   "widgetsC.scratchpad.undo": "రద్దు చేయి"

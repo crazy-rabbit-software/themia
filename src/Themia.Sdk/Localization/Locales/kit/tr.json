@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Yenile · {age} güncellendi",
-  "kit.problemSeveral": "{name} ve {count} tane daha yüklenemedi"
+  "kit.problemSeveral": "{name} ve {count} tane daha yüklenemedi",
+  "kit.fullScreen": "Tam ekran",
+  "kit.exitFullScreen": "Tam ekrandan çık"
 }

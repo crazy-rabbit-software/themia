@@ -84,5 +84,7 @@
   "kit.headPlaceBottom": "Bottom",
   "kit.headPlaceHidden": "Hidden",
   "kit.headRollUpOnClick": "Roll up on click",
-  "kit.headHiddenWhy": "The title bar is hidden."
+  "kit.headHiddenWhy": "The title bar is hidden.",
+  "kit.fullScreen": "Full screen",
+  "kit.exitFullScreen": "Exit full screen"
 }

@@ -10,9 +10,9 @@ using Themia.Sdk.WinUI.Kit;
 namespace Themia.App.Shell;
 
 /// <summary>
-/// [S-3500] The look the edit bar, the placement line, the picker's card and a widget's own toolbar
-/// over the desktop (the scratchpad's full screen) share: the flyouts' acrylic, their stroke, the
-/// overlay radius and a flyout's shadow, so each reads as one piece of Windows chrome.
+/// [S-3500] The look the placement line and a widget's toolbar in full screen ([S-23710]) share: a flyout's sheet, its stroke,
+/// the overlay radius and its shadow, so each reads as one piece of Windows chrome. The solid sheet, not the acrylic: that brush is
+/// Windows' theme's, so in Themia's other theme the bar was dark under dark glyphs.
 /// </summary>
 public static class ChromeFrame
 {
@@ -24,7 +24,7 @@ public static class ChromeFrame
         ArgumentNullException.ThrowIfNull(border);
 
         border.CornerRadius = new CornerRadius(ShellMetrics.OverlayRadius);
-        border.Background = ShellBrush.Of(ShellRole.Acrylic);
+        border.Background = ShellBrush.Of(ShellRole.Flyout);
         border.BorderBrush = ShellBrush.Of(ShellRole.FlyoutStroke);
         border.BorderThickness = new Thickness(FamilyShape.Hairline);
         border.Shadow = new ThemeShadow();

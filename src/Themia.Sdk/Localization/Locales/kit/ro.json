@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Reîmprospătează · actualizat {age}",
-  "kit.problemSeveral": "{name} și încă {count} nu s-au putut încărca"
+  "kit.problemSeveral": "{name} și încă {count} nu s-au putut încărca",
+  "kit.fullScreen": "Ecran complet",
+  "kit.exitFullScreen": "Ieși din ecran complet"
 }

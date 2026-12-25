@@ -8,8 +8,6 @@
   "widgetsC.scratchpad.clearDrawing": "I-clear ang drawing",
   "widgetsC.scratchpad.draw": "Gumuhit",
   "widgetsC.scratchpad.eraseStrokes": "Burahin ang mga guhit",
-  "widgetsC.scratchpad.exitFullScreen": "Lumabas sa full screen",
-  "widgetsC.scratchpad.fullScreen": "Full screen",
   "widgetsC.scratchpad.penSizeTip": "Laki ng pen {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Ipakita ang mga tool",
   "widgetsC.scratchpad.undo": "I-undo"

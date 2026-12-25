@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "రిఫ్రెష్ · అప్‌డేట్ అయింది {age}",
-  "kit.problemSeveral": "{name} మరియు మరో {count} లోడ్ కాలేదు"
+  "kit.problemSeveral": "{name} మరియు మరో {count} లోడ్ కాలేదు",
+  "kit.fullScreen": "పూర్తి స్క్రీన్",
+  "kit.exitFullScreen": "పూర్తి స్క్రీన్ నుండి నిష్క్రమించు"
 }

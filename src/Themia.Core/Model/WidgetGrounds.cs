@@ -110,4 +110,11 @@ public static class WidgetGrounds
             ? new FillChoice { Kind = FillKind.Card }
             : picked.Clone();
     }
+
+    /// <summary>
+    /// [S-23711] The fill of a widget's full screen: its card's own; a widget that stands on none has the card it would stand on,
+    /// since a display cannot be left see-through.
+    /// </summary>
+    public static FillChoice FullScreen(FillChoice appWide, FillChoice own)
+        => Of(appWide, own, null) == WidgetGround.Transparent ? On(WidgetGround.Card, appWide, own) : CardFill(appWide, own);
 }

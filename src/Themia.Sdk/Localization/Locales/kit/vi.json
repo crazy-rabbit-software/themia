@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Làm mới · đã cập nhật {age}",
-  "kit.problemSeveral": "Không thể tải {name} và {count} mục khác"
+  "kit.problemSeveral": "Không thể tải {name} và {count} mục khác",
+  "kit.fullScreen": "Toàn màn hình",
+  "kit.exitFullScreen": "Thoát toàn màn hình"
 }

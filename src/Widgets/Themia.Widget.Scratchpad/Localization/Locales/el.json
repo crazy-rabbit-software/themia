@@ -8,8 +8,6 @@
   "widgetsC.scratchpad.clearDrawing": "Απαλοιφή του σχεδίου",
   "widgetsC.scratchpad.draw": "Σχεδίαση",
   "widgetsC.scratchpad.eraseStrokes": "Σβήσιμο πινελιών",
-  "widgetsC.scratchpad.exitFullScreen": "Έξοδος από πλήρη οθόνη",
-  "widgetsC.scratchpad.fullScreen": "Πλήρης οθόνη",
   "widgetsC.scratchpad.penSizeTip": "Μέγεθος πένας {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Εμφάνιση εργαλείων",
   "widgetsC.scratchpad.undo": "Αναίρεση"

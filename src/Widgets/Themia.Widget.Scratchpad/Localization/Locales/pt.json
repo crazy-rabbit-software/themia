@@ -8,8 +8,6 @@
   "widgetsC.scratchpad.clearDrawing": "Limpar o desenho",
   "widgetsC.scratchpad.draw": "Desenhar",
   "widgetsC.scratchpad.eraseStrokes": "Apagar traços",
-  "widgetsC.scratchpad.exitFullScreen": "Sair da tela inteira",
-  "widgetsC.scratchpad.fullScreen": "Tela inteira",
   "widgetsC.scratchpad.penSizeTip": "Tamanho da caneta {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Mostrar ferramentas",
   "widgetsC.scratchpad.undo": "Desfazer"

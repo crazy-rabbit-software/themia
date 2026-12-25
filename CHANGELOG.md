@@ -196,6 +196,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The grid in edit mode is fainter while nothing is moved.
 - In a fence's list, a drive's or a device's bar is shown again.
 - One click is one change on every switch: quick settings, mute, play and pause, alarms, task and habit checks, and the switches in Settings. Two quick clicks count as two, and a switch no longer jumps back while Windows catches up.
+- The scratchpad in full screen has the background of its card. Escape leaves it.
 - On some screens the blurred wallpaper behind widgets was too dark along the right edge.
 - On a transparent background, gauges and progress bars start right under their title.
 - Night light no longer says "Blocked by Windows" on newer versions of Windows 11.

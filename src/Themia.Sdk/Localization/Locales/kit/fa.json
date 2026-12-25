@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "تازه‌سازی · به‌روزشده {age}",
-  "kit.problemSeveral": "بارگیری {name} و {count} مورد دیگر ممکن نشد"
+  "kit.problemSeveral": "بارگیری {name} و {count} مورد دیگر ممکن نشد",
+  "kit.fullScreen": "تمام‌صفحه",
+  "kit.exitFullScreen": "خروج از تمام‌صفحه"
 }

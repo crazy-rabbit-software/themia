@@ -8,8 +8,6 @@
   "widgetsC.scratchpad.clearDrawing": "चित्र साफ करा",
   "widgetsC.scratchpad.draw": "काढा",
   "widgetsC.scratchpad.eraseStrokes": "रेषा पुसा",
-  "widgetsC.scratchpad.exitFullScreen": "पूर्ण स्क्रीनमधून बाहेर पडा",
-  "widgetsC.scratchpad.fullScreen": "पूर्ण स्क्रीन",
   "widgetsC.scratchpad.penSizeTip": "पेनचा आकार {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "साधने दाखवा",
   "widgetsC.scratchpad.undo": "पूर्ववत करा"

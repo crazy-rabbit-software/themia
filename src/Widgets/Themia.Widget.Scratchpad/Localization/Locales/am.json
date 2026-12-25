@@ -8,8 +8,6 @@
   "widgetsC.scratchpad.clearDrawing": "ሥዕሉን አጽዳ",
   "widgetsC.scratchpad.draw": "ሣል",
   "widgetsC.scratchpad.eraseStrokes": "መስመሮችን አጥፋ",
-  "widgetsC.scratchpad.exitFullScreen": "ከሙሉ ማያ ገጽ ውጣ",
-  "widgetsC.scratchpad.fullScreen": "ሙሉ ማያ ገጽ",
   "widgetsC.scratchpad.penSizeTip": "የብዕር መጠን {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "መሣሪያዎቹን አሳይ",
   "widgetsC.scratchpad.undo": "ቀልብስ"

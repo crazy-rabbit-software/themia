@@ -46,19 +46,43 @@ internal sealed partial class WidgetCard
     }
 
     /// <summary>
-    /// [S-2133] [S-2140] After the fill and the glass are painted: a default solid card mixed toward the accent by its
-    /// share (<see cref="LookRules.AccentShare"/>; glass takes it in its tint), and the grain at the design's strength.
+    /// [S-2133] What a card paints <paramref name="fill"/> with: its colour at its opacity; a default solid card mixed toward the
+    /// accent by its share (<see cref="LookRules.AccentShare"/>); a default glass one ([S-2123]) its tint, as opaque as the
+    /// text needs over <paramref name="light"/> behind it (<see cref="LiquidGlass.TintOpacity"/>; null: not known).
     /// </summary>
+    private (Brush? Brush, double Opacity) FillInk(CardFill fill, double? light)
+    {
+        if (!fill.Painted || fill.Colour is not { } colour)
+        {
+            return (null, 1);
+        }
+
+        var tokens = _host.Design.Tokens ?? new LookTokens();
+        var opacity = fill.Opacity;
+        if (fill.Kind == FillKind.Default)
+        {
+            var dark = DesignApplier.IsDark;
+            if (Glass)
+            {
+                // [S-2134] Held to the text at the design's own levels: vibrant text asks more of the glass.
+                var look = GlassNow(dark);
+                colour = look.Tint;
+                opacity = LiquidGlass.TintOpacity(look, dark, light,
+                    LookRules.Label(ItemTextTier.Primary, dark, tokens), LookRules.Label(ItemTextTier.Secondary, dark, tokens));
+            }
+            else if (LookRules.AccentShare(tokens) is > 0 and var share)
+            {
+                colour = LookRules.AccentTinted(colour, DesignApplier.Accent, share);
+            }
+        }
+
+        return (DesignApplier.UserBrush(HexColor.From(colour.R, colour.G, colour.B)), opacity);
+    }
+
+    /// <summary>[S-2140] After the fill and the glass are painted: the grain at the design's strength.</summary>
     private void ApplyLook(CornerRadius radius, CardFill fill)
     {
         var tokens = _host.Design.Tokens ?? new LookTokens();
-        var share = LookRules.AccentShare(tokens);
-        if (!Glass && share > 0 && fill.Kind == FillKind.Default && fill.Painted && fill.Colour is { } card)
-        {
-            var mixed = LookRules.AccentTinted(card, DesignApplier.Accent, share);
-            _fill.Background = DesignApplier.UserBrush(HexColor.From(mixed.R, mixed.G, mixed.B));
-        }
-
         var grain = LookTokens.Number("grain")!.Clamp(tokens.Grain);
         var shows = grain > 0 && fill.Painted && (!_hidden || _host.EditMode || _editLook);
         _grain.Visibility = shows ? Visibility.Visible : Visibility.Collapsed;

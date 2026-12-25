@@ -79,7 +79,7 @@ internal sealed partial class ScratchpadView
             PadTool.Nib => NibMark(chosen ? null : InkPalette.Widths[index]),
             PadTool.Eraser => EraserMark(),
             PadTool.Undo => GlyphMark(Glyphs.Undo, static () => ScratchpadStr.WidgetsC_Scratchpad_Undo.Text(), Undo, () => _undo.Count > 0),
-            PadTool.FullScreen => GlyphMark(Glyphs.FullScreen, static () => ScratchpadStr.WidgetsC_Scratchpad_FullScreen.Text(), EnterFullScreen, static () => true),
+            PadTool.FullScreen => GlyphMark(Glyphs.FullScreen, static () => Str.Kit_FullScreen.Text(), EnterFullScreen, static () => true),
         };
         set.Marks.Add(mark);
         return mark.Button;

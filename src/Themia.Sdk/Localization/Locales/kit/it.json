@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Aggiorna · aggiornato {age}",
-  "kit.problemSeveral": "Impossibile caricare {name} e altri {count}"
+  "kit.problemSeveral": "Impossibile caricare {name} e altri {count}",
+  "kit.fullScreen": "Schermo intero",
+  "kit.exitFullScreen": "Esci da schermo intero"
 }

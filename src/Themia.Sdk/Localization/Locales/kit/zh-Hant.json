@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}：{reason}",
   "kit.refreshUpdated": "重新整理 · {age}更新",
-  "kit.problemSeveral": "無法載入 {name} 和另外 {count} 項"
+  "kit.problemSeveral": "無法載入 {name} 和另外 {count} 項",
+  "kit.fullScreen": "全螢幕",
+  "kit.exitFullScreen": "結束全螢幕"
 }

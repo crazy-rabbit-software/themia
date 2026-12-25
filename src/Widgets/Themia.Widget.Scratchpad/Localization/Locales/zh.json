@@ -8,8 +8,6 @@
   "widgetsC.scratchpad.clearDrawing": "清除绘图",
   "widgetsC.scratchpad.draw": "绘制",
   "widgetsC.scratchpad.eraseStrokes": "擦除笔画",
-  "widgetsC.scratchpad.exitFullScreen": "退出全屏",
-  "widgetsC.scratchpad.fullScreen": "全屏",
   "widgetsC.scratchpad.penSizeTip": "笔触大小 {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "显示工具",
   "widgetsC.scratchpad.undo": "撤销"

@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}፦ {reason}",
   "kit.refreshUpdated": "አድስ · {age} ዘምኗል",
-  "kit.problemSeveral": "{name} እና {count} ተጨማሪ ሊጫኑ አልቻሉም"
+  "kit.problemSeveral": "{name} እና {count} ተጨማሪ ሊጫኑ አልቻሉም",
+  "kit.fullScreen": "ሙሉ ማያ ገጽ",
+  "kit.exitFullScreen": "ከሙሉ ማያ ገጽ ውጣ"
 }

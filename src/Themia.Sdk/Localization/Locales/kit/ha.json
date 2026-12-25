@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Sabunta · an sabunta {age}",
-  "kit.problemSeveral": "Ba a iya loda {name} da ƙarin {count} ba"
+  "kit.problemSeveral": "Ba a iya loda {name} da ƙarin {count} ba",
+  "kit.fullScreen": "Cikakken allo",
+  "kit.exitFullScreen": "Fita daga cikakken allo"
 }

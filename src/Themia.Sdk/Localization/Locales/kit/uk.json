@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Оновити · оновлено {age}",
-  "kit.problemSeveral": "Не вдалося завантажити {name} і ще {count}"
+  "kit.problemSeveral": "Не вдалося завантажити {name} і ще {count}",
+  "kit.fullScreen": "На весь екран",
+  "kit.exitFullScreen": "Вийти з повноекранного режиму"
 }

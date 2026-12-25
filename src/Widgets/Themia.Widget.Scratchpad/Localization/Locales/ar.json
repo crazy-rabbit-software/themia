@@ -8,8 +8,6 @@
   "widgetsC.scratchpad.clearDrawing": "مسح الرسم",
   "widgetsC.scratchpad.draw": "رسم",
   "widgetsC.scratchpad.eraseStrokes": "مسح الخطوط",
-  "widgetsC.scratchpad.exitFullScreen": "الخروج من ملء الشاشة",
-  "widgetsC.scratchpad.fullScreen": "ملء الشاشة",
   "widgetsC.scratchpad.penSizeTip": "حجم القلم {size} بكسل",
   "widgetsC.scratchpad.settings.showTools.label": "إظهار الأدوات",
   "widgetsC.scratchpad.undo": "تراجع"
