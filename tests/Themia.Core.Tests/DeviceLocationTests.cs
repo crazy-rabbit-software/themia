@@ -77,6 +77,20 @@ public sealed class DeviceLocationTests
         Assert.Equal(DeviceLocation.Off, DeviceLocationRules.Wanted(Zurich, wanted: false));
     }
 
+    [Theory]
+    [InlineData(DeviceLocationState.Unavailable)]
+    [InlineData(DeviceLocationState.Denied)]
+    public void S2856_a_switch_turned_on_looks_again_where_windows_gave_nothing_before(DeviceLocationState state)
+    {
+        var now = new DeviceLocation(state);
+        Assert.Equal(DeviceLocation.Locating, DeviceLocationRules.Wanted(now, wanted: true, joined: true));
+
+        // Any other change of the state asks nothing again, and neither does a switch while a position is held.
+        Assert.Equal(now, DeviceLocationRules.Wanted(now, wanted: true));
+        Assert.Equal(Zurich, DeviceLocationRules.Wanted(Zurich, wanted: true, joined: true));
+        Assert.Equal(DeviceLocation.Off, DeviceLocationRules.Wanted(now, wanted: false, joined: true));
+    }
+
     [Fact]
     public void S2851_access_denied_is_denied_and_allowed_again_looks_again()
     {

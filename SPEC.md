@@ -7242,12 +7242,19 @@ their `SPEC.md`); this section keeps what they share. Shared rules in `Themia.Sd
   and the sentence of the state (finding it,
   turned off in Windows settings, not available), the view parked as under Set up ([S-1881]), so
   nothing is fetched or drawn for a place it does not have and no other place stands in.
-- **[S-2855]** Debug renders: `--render editbar` draws `props-*-device-off`, `-located`, `-locating`,
-  `-denied`, `-unavailable` and `-sun` over a stand-in state (`AppServices.DebugDeviceLocation`);
+- **[S-2855]** Debug renders: `--render editbar --only select` draws `select-*-weather-device-located`, `-locating`,
+  `-denied` and `-unavailable` over a stand-in state (`AppServices.DebugDeviceLocation`);
   `--device locating|denied|unavailable|located` on `--render widget` turns the switch on over one
   (located: Zurich). Neither asks Windows.
+- **[S-2856]** **A click on the switch always answers** (owner, 2026-12-25: "sometimes when clicking it nothing happens. there should be a
+  transitioning state / loading state immediately"). The switch turns and the note under it says "Finding your location…" behind a turning
+  ring, and the card says the same, before anything is asked of Windows: the service asks once the frame that shows it is drawn, and all
+  but the access question runs off the UI thread. A switch turned on while Windows gives other widgets no position (Denied, Unavailable) looks
+  again (`DeviceLocationRules.Wanted`, `joined`); one that joins while a position is held has it at once. Over several widgets that differ the
+  switch shows off and one click turns it on for all, whichever comes first (`WidgetMenuLines.Toggle` stores what it is asked for). Tests
+  `DeviceLocationTests.S2856_`, `DevicePlaceTests.S2851_`, `SharedRowLinesTests.S11751_a_mixed_switch_`.
 
-Needs a live pass (Use my location): Windows' permission prompt in the packaged build and the
+Needs a live pass (Use my location): the switch turned on, off and on again quickly; Windows' permission prompt in the packaged build and the
 unpackaged one; location turned off for the device and for Themia in Settings, then on again while
 Themia runs; a laptop moved more than 2 km (or a changed Wi-Fi place); no Wi-Fi to place it.
 - **[S-733]** Reading glyphs, checked against the font: droplet EB42, thermometer E9CA, wind E7BC;

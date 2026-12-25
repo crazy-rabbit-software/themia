@@ -1,4 +1,5 @@
 using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml.Media;
 using Themia.Core.Diagnostics;
 using Themia.Core.Model;
 using Windows.Devices.Geolocation;
@@ -22,6 +23,11 @@ namespace Themia.App.Services;
 /// rounded place as it holds any place's.
 /// </para>
 /// <para>
+/// [S-2856] A call into Windows' location may take a while to come back, so nothing here holds up the switch that asked: the state says
+/// Locating at once, Windows is asked once that is on screen, and everything after its answer on access (the locator, the first position,
+/// letting the locator go) is called off the UI thread.
+/// </para>
+/// <para>
 /// Every WinRT callback catches, logs and returns (nothing escapes a native callback); the
 /// answers are applied on the UI thread, in order, and <see cref="Changed"/> is raised there.
 /// </para>
@@ -38,12 +44,19 @@ internal sealed class DeviceLocationService : IDisposable
 
     private readonly DispatcherQueue _dispatcher;
     private DeviceLocation _current = DeviceLocation.Off;
-    private Geolocator? _locator;
-    private TypedEventHandler<Geolocator, PositionChangedEventArgs>? _moved;
-    private TypedEventHandler<Geolocator, StatusChangedEventArgs>? _status;
+    private Hearing? _hearing;
+
+    /// <summary>The widgets, by id, whose switch is on.</summary>
+    private IReadOnlySet<string> _by = new HashSet<string>(StringComparer.Ordinal);
 
     /// <summary>Bumped on every start and stop: an answer from an earlier start is dropped.</summary>
     private int _generation;
+
+    /// <summary>A locator and what hears it.</summary>
+    private sealed record Hearing(
+        Geolocator Locator,
+        TypedEventHandler<Geolocator, PositionChangedEventArgs> Moved,
+        TypedEventHandler<Geolocator, StatusChangedEventArgs> Status);
 
     public DeviceLocationService(DispatcherQueue dispatcher)
     {
@@ -57,28 +70,47 @@ internal sealed class DeviceLocationService : IDisposable
     public event Action? Changed;
 
     /// <summary>
-    /// [S-2851] Whether any widget uses the device's location (<c>DeviceLocationInterest.Wanted</c>),
-    /// on every state change: the locator starts on the first, stops (and the position is forgotten)
-    /// on the last. Single-flight: a start already running is not started again. UI thread.
+    /// [S-2851] The widgets that use the device's location (<c>DeviceLocationInterest.Of</c>), on every state change: the
+    /// locator starts on the first, stops (and the position is forgotten) on the last. [S-2856] One that joins while Windows
+    /// gives no position asks afresh. Single-flight: a start already running is not started again. UI thread.
     /// </summary>
-    public void SetWanted(bool wanted)
+    public void SetWanted(IReadOnlySet<string> by)
     {
-        var was = _current.State != DeviceLocationState.Off;
-        if (wanted == was)
+        ArgumentNullException.ThrowIfNull(by);
+        var joined = by.Any(id => !_by.Contains(id));
+        _by = by;
+        var next = DeviceLocationRules.Wanted(_current, by.Count > 0, joined);
+        if (next == _current)
         {
             return;
         }
 
-        Publish(DeviceLocationRules.Wanted(_current, wanted));
-        if (wanted)
+        var generation = ++_generation;
+        StopLocator();
+        Publish(next);
+        if (next.State == DeviceLocationState.Off)
         {
-            _ = StartAsync(++_generation);
+            Log.Info(Scope, "no widget uses the device's location; the locator is stopped");
         }
         else
         {
-            _generation++;
-            StopLocator();
-            Log.Info(Scope, "no widget uses the device's location; the locator is stopped");
+            OnceDrawn(() => _ = StartAsync(generation)); // ignore: it catches and logs all it throws
+        }
+    }
+
+    /// <summary>[S-2856] Runs <paramref name="then"/> on the UI thread once the frame that shows what stands now is drawn.</summary>
+    private void OnceDrawn(Action then)
+    {
+        CompositionTarget.Rendering += Drawing;
+
+        void Drawing(object? sender, object e)
+        {
+            // Raised before the frame: what is posted behind it runs after.
+            CompositionTarget.Rendering -= Drawing;
+            if (!_dispatcher.TryEnqueue(DispatcherQueuePriority.Low, () => then()))
+            {
+                Log.Warn(Scope, "the UI thread is gone; the device's location is not asked for");
+            }
         }
     }
 
@@ -93,6 +125,11 @@ internal sealed class DeviceLocationService : IDisposable
 
     private async Task StartAsync(int generation)
     {
+        if (generation != _generation)
+        {
+            return;
+        }
+
         try
         {
             // On the UI thread: where Windows asks the user, it asks from the app's window.
@@ -108,20 +145,17 @@ internal sealed class DeviceLocationService : IDisposable
 
             // The locator is made either way: its status says when location is turned on or off in
             // Settings, so a denied start recovers on its own the moment the user allows it.
-            var locator = new Geolocator
+            var hearing = await Task.Run(() => Hear(generation));
+            if (generation != _generation)
             {
-                DesiredAccuracy = PositionAccuracy.Default,
-                MovementThreshold = DeviceLocationRules.MovementThresholdMeters,
-            };
-            _moved = (_, e) => OnPosition(generation, e);
-            _status = (_, e) => OnStatus(generation, e);
-            locator.PositionChanged += _moved;
-            locator.StatusChanged += _status;
-            _locator = locator;
+                LetGo(hearing);
+                return;
+            }
 
+            _hearing = hearing;
             if (allowed)
             {
-                await FirstFixAsync(locator, generation);
+                FirstFix(hearing.Locator, generation);
             }
         }
         catch (Exception ex)
@@ -135,35 +169,44 @@ internal sealed class DeviceLocationService : IDisposable
         }
     }
 
-    private async Task FirstFixAsync(Geolocator locator, int generation)
+    /// <summary>A locator that is heard. Off the UI thread.</summary>
+    private Hearing Hear(int generation)
+    {
+        var hearing = new Hearing(
+            new Geolocator
+            {
+                DesiredAccuracy = PositionAccuracy.Default,
+                MovementThreshold = DeviceLocationRules.MovementThresholdMeters,
+            },
+            (_, e) => OnPosition(generation, e),
+            (_, e) => OnStatus(generation, e));
+        hearing.Locator.PositionChanged += hearing.Moved;
+        hearing.Locator.StatusChanged += hearing.Status;
+        return hearing;
+    }
+
+    /// <summary>The first position, read off the UI thread and applied on it.</summary>
+    private void FirstFix(Geolocator locator, int generation) => _ = Task.Run(async () => // ignore: it catches and logs all it throws
     {
         try
         {
             var fix = await locator.GetGeopositionAsync(FirstFixAge, FirstFixTimeout);
-            if (generation == _generation)
-            {
-                var point = fix.Coordinate.Point.Position;
-                Publish(DeviceLocationRules.Position(_current, point.Latitude, point.Longitude));
-            }
+            var point = fix.Coordinate.Point.Position;
+            var (latitude, longitude) = (point.Latitude, point.Longitude);
+            Apply(generation, () => Publish(DeviceLocationRules.Position(_current, latitude, longitude)));
         }
         catch (UnauthorizedAccessException)
         {
             // Turned off between the access answer and the read: the status event says the same.
-            if (generation == _generation)
-            {
-                Publish(DeviceLocationRules.Access(_current, DeviceAccess.Denied));
-            }
+            Apply(generation, () => Publish(DeviceLocationRules.Access(_current, DeviceAccess.Denied)));
         }
         catch (Exception ex)
         {
             // A timeout or no fix to give: unavailable until the locator reports a position.
             Log.Info(Scope, $"no first position from Windows: {ex.Message}");
-            if (generation == _generation)
-            {
-                Publish(DeviceLocationRules.Failed(_current));
-            }
+            Apply(generation, () => Publish(DeviceLocationRules.Failed(_current)));
         }
-    }
+    });
 
     /// <summary>A WinRT callback on a worker thread: read there, applied on the UI thread.</summary>
     private void OnPosition(int generation, PositionChangedEventArgs e)
@@ -197,9 +240,9 @@ internal sealed class DeviceLocationService : IDisposable
                 Publish(DeviceLocationRules.Status(_current, status));
 
                 // Turned back on in Settings: read a position at once rather than wait for a move.
-                if (was is DeviceLocationState.Denied or DeviceLocationState.Unavailable && _current.State == DeviceLocationState.Locating && _locator is { } locator)
+                if (was is DeviceLocationState.Denied or DeviceLocationState.Unavailable && _current.State == DeviceLocationState.Locating && _hearing is { } hearing)
                 {
-                    _ = FirstFixAsync(locator, generation);
+                    FirstFix(hearing.Locator, generation);
                 }
             });
         }
@@ -248,28 +291,24 @@ internal sealed class DeviceLocationService : IDisposable
 
     private void StopLocator()
     {
-        if (_locator is { } locator)
+        if (_hearing is { } hearing)
         {
-            try
-            {
-                if (_moved is not null)
-                {
-                    locator.PositionChanged -= _moved;
-                }
-
-                if (_status is not null)
-                {
-                    locator.StatusChanged -= _status;
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Warn(Scope, $"the locator could not be let go: {ex.Message}");
-            }
+            _hearing = null;
+            LetGo(hearing);
         }
-
-        _locator = null;
-        _moved = null;
-        _status = null;
     }
+
+    /// <summary>Hears a locator no more. Off the UI thread.</summary>
+    private static void LetGo(Hearing hearing) => _ = Task.Run(() => // ignore: it catches and logs all it throws
+    {
+        try
+        {
+            hearing.Locator.PositionChanged -= hearing.Moved;
+            hearing.Locator.StatusChanged -= hearing.Status;
+        }
+        catch (Exception ex)
+        {
+            Log.Warn(Scope, $"the locator could not be let go: {ex.Message}");
+        }
+    });
 }

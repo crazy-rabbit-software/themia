@@ -113,8 +113,8 @@ internal sealed partial class AppHost : IDisposable
         {
             _deviceLocation = new DeviceLocationService(dispatcher);
             AppServices.DeviceLocation = _deviceLocation;
-            _deviceLocation.SetWanted(Themia.Core.Widgets.DeviceLocationInterest.Wanted(state));
-            StateChanged += _ => _deviceLocation.SetWanted(Themia.Core.Widgets.DeviceLocationInterest.Wanted(State));
+            _deviceLocation.SetWanted(Themia.Core.Widgets.DeviceLocationInterest.Of(state));
+            StateChanged += _ => _deviceLocation.SetWanted(Themia.Core.Widgets.DeviceLocationInterest.Of(State));
             _deviceLocation.Changed += () => StateChanged?.Invoke(StateChange.All);
         }
 

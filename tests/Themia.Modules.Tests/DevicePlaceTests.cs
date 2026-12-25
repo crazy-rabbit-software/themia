@@ -85,6 +85,9 @@ public sealed class DevicePlaceTests
 
         Assert.Single(lines, l => l.Note && l.Text == Themia.App.Shell.Config.DevicePlaceRows.Sentence(state));
         Assert.DoesNotContain(lines, l => l.Text == Str.Shell_Place_DeviceSettings.Text());
+
+        // [S-2856] A ring turns while it looks, and only then.
+        Assert.Equal(state == DeviceLocationState.Locating, Assert.Single(lines.OfType<SettingsNote>(), l => l.Text == Themia.App.Shell.Config.DevicePlaceRows.Sentence(state)).Busy);
     }
 
     [Fact]
@@ -118,8 +121,9 @@ public sealed class DevicePlaceTests
     [Fact]
     public void S2851_windows_is_asked_only_while_a_widget_uses_its_location()
     {
-        Assert.False(DeviceLocationInterest.Wanted(State(Widget("weatherNow", device: false), Widget("sun", device: false))));
-        Assert.True(DeviceLocationInterest.Wanted(State(Widget("weatherNow", device: false), Widget("moon", device: true))));
+        Assert.Empty(DeviceLocationInterest.Of(State(Widget("weatherNow", device: false), Widget("sun", device: false))));
+        var moon = Widget("moon", device: true);
+        Assert.Equal([moon.Id], DeviceLocationInterest.Of(State(Widget("weatherNow", device: false), moon)));
     }
 
     [Theory]
