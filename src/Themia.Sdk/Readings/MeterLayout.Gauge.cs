@@ -29,6 +29,15 @@ public static partial class MeterLayout
         return (Math.Min(side, Math.Floor(room.Width / 3)), Math.Min(body < 4 * FamilySpace.Inset ? FamilySpace.S2 : side, Math.Floor(body / 3)));
     }
 
+    /// <summary>[S-22606] The gauge's band in <paramref name="box"/>, nothing filled: how thick and how round it is, in every widget alike.</summary>
+    public static MeterArch Band(GraphBox box)
+    {
+        // "it should still be fat like the current gauge and should still have proper spacing on the sides."
+        var least = Math.Min(box.Width, box.Height);
+        var stroke = Math.Min(Math.Clamp(Math.Round(least * 0.2), FamilySpace.S2, FamilySpace.S4 + FamilySpace.S2), Math.Floor(least / 3));
+        return new(box, 0, null, stroke, Math.Min(FamilySpace.S3 + (stroke / 2), least / 3), []);
+    }
+
     private sealed partial class Pen
     {
         /// <summary>The body's graph in its style; the bar chart is <see cref="MeterBars"/>'s, which the view draws.</summary>
@@ -75,6 +84,9 @@ public static partial class MeterLayout
                 case MeterStrip strip:
                     Parts.Add(new MeterDrawn(box, MeterPictures.Of(strip, box.Width, box.Height)));
                     break;
+                case MeterMarks:
+                    // [S-22690] The card draws the kind's own marks in its field (MeterMarksView), as it does the bar chart.
+                    break;
                 case MeterMoons moons:
                     Parts.AddRange(MeterPictures.Of(moons, box.Width, box.Height).Select(m => m with { Box = m.Box with { X = m.Box.X + box.X, Y = m.Box.Y + box.Y } }));
                     break;
@@ -114,10 +126,7 @@ public static partial class MeterLayout
             var (side, end) = Edge(room);
             var box = new GraphBox(side, end, _w - (2 * side), _h - (2 * end));
 
-            // "it should still be fat like the current gauge and should still have proper spacing on the sides."
-            var stroke = Math.Min(Math.Clamp(Math.Round(Math.Min(box.Width, box.Height) * 0.2), FamilySpace.S2, FamilySpace.S4 + FamilySpace.S2), Math.Floor(Math.Min(box.Width, box.Height) / 3));
-            var radius = Math.Min(FamilySpace.S3 + (stroke / 2), Math.Min(box.Width, box.Height) / 3);
-            Parts.Add(new MeterArch(box, filled.Share, filled.Role, stroke, radius, regions) { Then = Then });
+            Parts.Add(Band(box) with { Share = filled.Share, Role = filled.Role, Regions = regions, Then = Then });
         }
     }
 
