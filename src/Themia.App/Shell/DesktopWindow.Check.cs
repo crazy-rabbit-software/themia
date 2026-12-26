@@ -74,6 +74,9 @@ internal sealed partial class DesktopWindow
         return true;
     }
 
+    /// <summary>[S-24183] The open flyout's page (null while none is open).</summary>
+    internal PageView? OpenPageViewForCheck => _flyout?.Page;
+
     /// <summary>[S-23751] A press on empty desktop in edit mode as the bar's flyout hears it, let go <paramref name="dx"/> DIPs along.</summary>
     internal void PressEmptyForCheck(Point at, double dx = 0)
     {

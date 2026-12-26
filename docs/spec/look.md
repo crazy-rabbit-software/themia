@@ -808,12 +808,6 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
 - **[S-24181]** **A change of the type reaches every text on screen, and only those** (`LiveTable`, `Family.Remember`): a text keeps
   its step as long as it is drawn, also one no view holds in a field, and one that is gone is not touched (WinUI throws there, and the
   texts after it kept the old look). Tests `LiveTableTests`, `--check type-tokens`.
-- **[S-24180]** **Figures of one width off again** sets the font's own figures (`FontNumeralAlignment.Normal`), never clears the
-  value: WinUI refuses to clear `Typography.NumeralAlignment` once it was set (E_INVALIDARG), which ended Themia and kept every later
-  change of the appearance from being applied (owner, 2026-12-26). `--check type-tokens`, a live card of every kind.
-- **[S-24181]** **A change of the type reaches every text on screen, and only those** (`LiveTable`, `Family.Remember`): a text keeps
-  its step as long as it is drawn, also one no view holds in a field, and one that is gone is not touched (WinUI throws there, and the
-  texts after it kept the old look). Tests `LiveTableTests`, `--check type-tokens`.
 - **[S-2138]** **Inner surfaces**: `innerSurface` Theme keeps Windows' item fills ([S-6514]); Vibrant fills a Default
   layer's items with the theme's ink at a whisper, macOS's quaternary fill, a nested glass that takes its colour from
   what lies behind (`LookRules.Inner`, `ItemLook.Ink(..., tokens)`): a row clear at rest, lit by `innerHover` and

@@ -1,5 +1,6 @@
 using Themia.Core.Geometry;
 using Themia.Core.Model;
+using Themia.Core.Settings;
 using Themia.Core.Shell;
 using Xunit;
 
@@ -14,10 +15,36 @@ public sealed class EditChromeTests
         Assert.Equal(EditChromeLook.Whole, EditChrome.Wanted(editing: true, holds: false));
 
         var held = EditChrome.Wanted(editing: true, holds: true);
-        Assert.Equal(new EditChromeLook(Bar: 0, Grid: 0, Centre: 1, Marks: 1, OtherMarks: 0), held);
+        Assert.Equal(new EditChromeLook(Editing: 1, Bar: 0, Grid: 0, Centre: 1, Marks: 1, OtherMarks: 0), held);
 
         // The gallery's Not on view tab takes the icons moved onto it: it and its bar stay.
         Assert.Equal(held with { Bar = 1 }, EditChrome.Wanted(editing: true, holds: true, barTakesDrop: true));
+    }
+
+    [Fact]
+    public void S24183_an_appearance_page_leaves_the_bar_alone_and_a_gesture_shows_what_it_always_does()
+    {
+        var judged = EditChrome.Wanted(editing: true, holds: false, judgesLook: true);
+        Assert.Equal(new EditChromeLook(Editing: 1, Bar: 1, Grid: 0, Centre: 0, Marks: 0, OtherMarks: 0), judged);
+        Assert.Equal(EditChrome.Wanted(editing: true, holds: true), EditChrome.Wanted(editing: true, holds: true, judgesLook: true));
+        Assert.Equal(EditChromeLook.None, EditChrome.Wanted(editing: false, holds: false, judgesLook: true));
+
+        // Dropped with the page still open, edit mode itself never dips.
+        for (var ms = 0.0; ms <= EditChrome.AsideMs; ms += 10)
+        {
+            Assert.Equal(1, EditChrome.At(EditChrome.Wanted(editing: true, holds: true), judged, ms).Editing);
+        }
+    }
+
+    [Fact]
+    public void S24183_the_appearance_page_and_the_selections_appearance_tab_judge_the_look_and_nothing_else()
+    {
+        Assert.True(OpenFlyout.Of(SettingsPageId.Appearance).JudgesLook(tab: "any"));
+        Assert.True(OpenFlyout.Selection.JudgesLook("appearance"));
+        Assert.False(OpenFlyout.Selection.JudgesLook("style"));
+        Assert.False(OpenFlyout.Selection.JudgesLook(null));
+        Assert.All(Enum.GetValues<SettingsPageId>().Where(p => p != SettingsPageId.Appearance), p => Assert.False(OpenFlyout.Of(p).JudgesLook("appearance")));
+        Assert.All(new[] { OpenFlyout.None, OpenFlyout.Gallery, OpenFlyout.Icons }, o => Assert.False(o.JudgesLook("appearance")));
     }
 
     [Theory]
@@ -46,7 +73,7 @@ public sealed class EditChromeTests
     [Fact]
     public void S23582_every_part_starts_where_it_is_drawn_and_ends_where_it_belongs()
     {
-        var half = new EditChromeLook(0.4, 0.4, 0.4, 0.4, 0.4);
+        var half = new EditChromeLook(0.4, 0.4, 0.4, 0.4, 0.4, 0.4);
         Assert.Equal(half, EditChrome.At(half, EditChromeLook.None, 0));
         Assert.Equal(EditChromeLook.None, EditChrome.At(half, EditChromeLook.None, EditChrome.GoMs));
         Assert.Equal(EditChromeLook.Whole, EditChrome.At(half, EditChromeLook.Whole, double.NaN));

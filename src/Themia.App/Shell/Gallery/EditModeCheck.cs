@@ -169,6 +169,34 @@ internal static class EditModeCheck
                 report.Expect(Clicked() && menus == 1 && host.Selection.Count == 2, $"[S-24182] a right-click on {what} selected with another keeps both and opens the menu");
             }
 
+            // [S-24183] The Appearance page, and the Appearance tab of a widget's settings.
+            var bare = EditChrome.Wanted(editing: true, holds: false, judgesLook: true);
+            host.SelectMany(host.State.Views[0].Id, [a.Id, b.Id]);
+            surface.OpenPage(Core.Settings.SettingsPageId.Appearance, []);
+            await Rest("appearance").ConfigureAwait(true);
+            report.Expect(Look() == bare && other.ChromeForCheck.Look == bare, "[S-24183] the Appearance page: no grid, no lines, no marks, on either display");
+            surface.PressEmptyForCheck(new Point(20, root.ActualHeight * 0.7));
+            await stand.ReadyAsync("the page closed").ConfigureAwait(true);
+            report.Expect(Look() == EditChromeLook.Whole && other.ChromeForCheck.Look == EditChromeLook.Whole, "[S-24183] closed: everything is back");
+            host.Select(fence.Id);
+            surface.ClickForCheck(Card(fence));
+            await stand.ReadyAsync("the fence's settings").ConfigureAwait(true);
+            report.Expect(surface.SelectionPageOpen && Look() == EditChromeLook.Whole, "[S-24183] a widget's settings on their first tab: all of it");
+            surface.OpenPageViewForCheck!.DebugTab("appearance");
+            await Rest("appearance-tab").ConfigureAwait(true);
+            report.Expect(Look() == bare, "[S-24183] on their Appearance tab: none of it");
+            surface.BeginMove(Card(fence));
+            surface.PreviewMove(Card(fence), 0.02, 0);
+            await Rest("appearance-moving").ConfigureAwait(true);
+            report.Expect(Look() == held && Card(fence).MarksStrengthForCheck >= 1, "[S-24183] moved meanwhile, it shows what a move shows");
+            surface.CancelMove(Card(fence));
+            surface.PressEnded(Card(fence));
+            await stand.ReadyAsync("given up with the tab open").ConfigureAwait(true);
+            report.Expect(Look() == bare && surface.SelectionPageOpen, "[S-24183] and none of it after");
+            surface.OpenPageViewForCheck!.DebugTab("style");
+            await stand.ReadyAsync("another tab").ConfigureAwait(true);
+            report.Expect(Look() == EditChromeLook.Whole, "[S-24183] another tab: everything is back");
+            surface.ClickForCheck(Card(fence));
             host.Mutate(s => s.Views[0].RemoveAll(w => w.Id == fence.Id), undo: null);
             host.Select(b.Id);
             await stand.ReadyAsync("the fence gone").ConfigureAwait(true);

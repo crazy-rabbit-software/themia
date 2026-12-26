@@ -54,6 +54,25 @@ internal sealed partial class AppHost
         }
     }
 
+    /// <summary>[S-24183] An Appearance page stands open on a display: the grid, the lines and the marks are away on all of them.</summary>
+    public bool JudgesLook { get; private set; }
+
+    /// <summary>[S-24183] A page of the bar opened, closed or turned to another tab: what edit mode draws follows on every display.</summary>
+    public void SyncJudgesLook()
+    {
+        var judges = _windows.Exists(w => w.JudgesLook);
+        if (JudgesLook == judges)
+        {
+            return;
+        }
+
+        JudgesLook = judges;
+        foreach (var window in _windows.ToList())
+        {
+            window.SyncChrome();
+        }
+    }
+
     /// <summary>[S-23581] The placement aimed now lands where the pointer lets go (dragged off a display's gallery), not on a click.</summary>
     public bool DragsPlacement => _windows.Exists(w => w.DragsPlacement);
 
