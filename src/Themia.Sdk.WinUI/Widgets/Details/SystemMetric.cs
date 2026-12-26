@@ -30,7 +30,7 @@ public abstract class SystemMetricPart
 {
     /// <summary>
     /// Take a config (already the kind's) and hold the feeds the card needs now, letting go of the others: on Attach, on every config change
-    /// and whenever <see cref="ISystemMetricHost.Reach"/> changes. A feed held already is kept; what the feeds hold is presented at once.
+    /// and in another language. A feed held already is kept; what the feeds hold is presented at once.
     /// </summary>
     public abstract void Watch(ISystemFeeds hub, WidgetConfig config, ISystemMetricHost host);
 

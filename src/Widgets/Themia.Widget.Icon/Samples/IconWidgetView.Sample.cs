@@ -3,12 +3,8 @@ using Themia.Core.Widgets;
 
 namespace Themia.Widget.Icon;
 
-/// <summary>[S-11850] The gallery's picture of the Icon widget: the default icon, the star. It reads nothing.</summary>
+/// <summary>[S-11850] The gallery's picture of the Icon widget: the icon its config picked, the star with none. It reads nothing, so the card already shows it.</summary>
 internal sealed partial class IconWidgetView : IWidgetSample
 {
-    public Task ShowSampleAsync()
-    {
-        Show(new IconShown(IconWidgetModule.Default));
-        return Task.CompletedTask;
-    }
+    public Task ShowSampleAsync() => Task.CompletedTask;
 }

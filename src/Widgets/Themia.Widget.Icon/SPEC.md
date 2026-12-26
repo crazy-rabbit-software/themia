@@ -6,7 +6,7 @@ widget that just shows a selectable icon."), an icon kind on the icon base (root
 
 Owning files: everything in this folder: `IconWidgetModule.cs` (the kind, its module, its lines, the JSON context),
 `IconWidgetConfig.cs` (the pick, the name and their repair, `IconChoice`), `IconWidgetView.cs` (its view on the icon face),
-`Samples/` (the star), `Preview/` (Debug renders: `--state sample|picked|named|longname`), `Localization/Locales/` (its own `IconStr`).
+`Samples/` (the icon picked, the star with none), `Preview/` (Debug renders: `--state sample|picked|named|longname`), `Localization/Locales/` (its own `IconStr`).
 Tests: `Tests/IconTests.cs` (run by `tests/Themia.Modules.Tests`).
 
 - **[S-15010]** **What it shows** is its icon, filling its card, and the name the person gave it, if any ([S-21310]..[S-21312]), 80 square when new. Its colour is the item text's (Appearance › Item text, [S-6540]). It reads nothing, so it is
