@@ -22,7 +22,7 @@ parts), `ForecastCurve.cs` (the curve, laid out), `ForecastDaysView.cs`, `Foreca
   (`ForecastWidths.Narrow`: on Caption, or on the legible floor where that keeps the sky), from there the table's. A card under 60 high is one line, from 200 wide of
   as many days beside each other as it has hundreds. A grid is one from 160 wide, a curve from 120, where the days have 100 of height ([S-21215]); below that both are
   the table. Under 60 wide, or where the language's names have no room there, it is today alone: the high, over it the sky, between them the name, as far as the card holds
-  them whole; under 40 wide the sky comes first. Where the names stand and two of them have room, days follow under each other in blocks of 60. Tests `ForecastPlanTests.S21211_`.
+  them whole; under 40 wide the sky comes first. The title bar stands wherever what a style draws has its room under it, a table's one row included (root [S-24471]). Where the names stand and two of them have room, days follow under each other in blocks of 60. Tests `ForecastPlanTests.S21211_`.
 - **[S-21218]** **An old forecast** ([S-21186]) is marked once: by its title bar, else by the warning glyph in the top line of the days, wherever they are
   scrolled to. In a table or in small rows with room for it every row keeps the glyph's room at its end, a line of days after its last. Where there is none no other row changes and no high moves: in the marked one the glyph stands in
   the low's place, or, where rows say no low, in the name's, never the sky's or the high's. In a grid it stands in the corner of the line's last cell, in

@@ -103,6 +103,14 @@ public sealed record ForecastPlan(ForecastForm Form, double Height, double ItemW
         };
     }
 
+    /// <summary>[S-24471] What a style needs under the title bar: a day's row, a line of cells, the curve.</summary>
+    public static double LeastBody(ForecastStyle style) => style switch
+    {
+        ForecastStyle.Grid => CardForms.Of(CellHeight),
+        ForecastStyle.Curve => CardForms.Of(ForecastCurve.Least),
+        _ => CardForms.Row,
+    };
+
     private static ForecastPlan Laid(ForecastStyle style, AnswerBox box, int days, ForecastWidths widths, double apart)
     {
         var scale = CardForms.Grown;

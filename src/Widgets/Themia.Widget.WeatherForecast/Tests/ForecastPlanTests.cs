@@ -28,14 +28,14 @@ public sealed class ForecastPlanTests
 
     private static readonly ForecastWidths Widths = ForecastWidths.Of(Week, Measure);
 
-    private static AnswerBox Box(double width, double height, bool bare = false)
-        => new(width, height, Bar(width, height), bare);
+    private static AnswerBox Box(ForecastStyle style, double width, double height, bool bare = false)
+        => new(width, height, Bar(style, width, height), bare);
 
     /// <summary>The bar a card of this size has.</summary>
-    private static double Bar(double width, double height) => width >= AnswerBox.PanelWidth && height >= AnswerBox.PanelHeight ? 30 : 0;
+    private static double Bar(ForecastStyle style, double width, double height) => width >= AnswerBox.PanelWidth && height - 30 >= ForecastPlan.LeastBody(style) ? 30 : 0;
 
     private static ForecastPlan At(ForecastStyle style, double width, double height, bool bare = false, bool old = false)
-        => ForecastPlan.Of(style, Box(width, height, bare), Week.Days.Count, Widths, bare ? 10 : 0, old);
+        => ForecastPlan.Of(style, Box(style, width, height, bare), Week.Days.Count, Widths, bare ? 10 : 0, old);
 
     public static TheoryData<ForecastStyle> Styles => [.. Enum.GetValues<ForecastStyle>()];
 
@@ -120,13 +120,13 @@ public sealed class ForecastPlanTests
                     var plan = At(style, width, height, bare);
                     var places = plan.Lay(Week.Days.Count);
                     var at = $"{style} {width}x{height} {plan.Form}";
-                    Assert.True(plan.Height <= Box(width, height).Body + 1e-9, at);
+                    Assert.True(plan.Height <= Box(style, width, height).Body + 1e-9, at);
                     Assert.All(places, p => Assert.True(p.X >= 0 && p.X + p.Width <= Math.Max(width, plan.ItemWidth) + 1e-9 && p.Y >= 0 && p.Y < plan.Height, at));
                     Assert.All(places, p => Assert.True(p.X == Math.Round(p.X) && p.Y == Math.Round(p.Y), $"{at}: a whole DIP"));
                     Assert.All(places.Zip(places.Skip(1)), p => Assert.True(p.Second.X >= p.First.X + p.First.Width || p.Second.Y >= p.First.Bottom || p.Second.X + p.Second.Width <= p.First.X, $"{at}: apart"));
 
                     var whole = places.Count(p => p.Bottom <= plan.Height + 1e-9);
-                    if (plan.Form == last.Form && height > 60 && Bar(width, height) == Bar(width, height - 10))
+                    if (plan.Form == last.Form && height > 60 && Bar(style, width, height) == Bar(style, width, height - 10))
                     {
                         Assert.True(whole >= last.Whole, $"{at}: {whole} after {last.Whole}");
                     }
@@ -154,6 +154,19 @@ public sealed class ForecastPlanTests
         Assert.Equal((3, 5), (At(ForecastStyle.Table, 1500, 700).Across, At(ForecastStyle.Table, 1500, 700).Down));
     }
 
+    /// <summary>[S-24471] The table has its title bar down to one row, and the same rows under it; the cells and the curve from where one line of them stands.</summary>
+    [Fact]
+    public void S21211_the_title_bar_stands_wherever_a_day_does_under_it()
+    {
+        for (var height = 210; height >= 60; height -= 10)
+        {
+            Assert.Equal((30.0, ForecastForm.Table, 30.0), (Bar(ForecastStyle.Table, 300, height), At(ForecastStyle.Table, 300, height).Form, At(ForecastStyle.Table, 300, height).ItemHeight));
+        }
+
+        Assert.Equal((0.0, 0.0, 0.0), (Bar(ForecastStyle.Table, 300, 50), Bar(ForecastStyle.Grid, 300, 120), Bar(ForecastStyle.Curve, 300, 120)));
+        Assert.Equal((ForecastForm.Grid, ForecastForm.Curve), (At(ForecastStyle.Grid, 300, 130).Form, At(ForecastStyle.Curve, 300, 130).Form));
+    }
+
     /// <summary>Days stand in columns only where each says all that one column says there, so no wider card loses a part.</summary>
     [Fact]
     public void S21213_a_wider_table_never_loses_a_part_to_its_columns()
@@ -173,7 +186,7 @@ public sealed class ForecastPlanTests
         => from w in Enumerable.Range(2, 32).Concat([38, 45, 52, 60, 80])
            from h in Enumerable.Range(2, 14).Concat([18, 24, 40])
            from bare in new[] { false, true }
-           from bar in Bar(w * 10, h * 10) > 0 ? new[] { 30, 0 } : [0]
+           from bar in Bar(style, w * 10, h * 10) > 0 ? new[] { 30, 0 } : [0]
            let plan = ForecastPlan.Of(style, new AnswerBox(w * 10, h * 10, bar, bare), Week.Days.Count, Widths, bare ? 10 : 0, old)
            where plan.Form != ForecastForm.Curve
            let marked = plan.MarkedDay(Week.Days.Count, 0)

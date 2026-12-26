@@ -35,7 +35,8 @@ One frame for the cards that answer a question from data over time (the weather,
   body. The reading is secondary. A card too small for the glyph says it in its tooltip alone.
 - **[S-21187]** With nothing held the message base stands in the body's place, in its middle, loading and offline too ([S-18672]): the forecast, the one kind on
   this frame, is a list of days (WR-46, WR-52).
-- **[S-21188]** The title bar is the lists' (`HeadFrame`), from 160 x 130; hidden by its setting the body moves up.
+- **[S-21188]** The title bar is the lists' (`HeadFrame`), from 160 wide and as high as it and the least of what the kind draws under it ([S-24471]; the forecast's row 30, its cells and
+  its curve 100: `ForecastPlan.LeastBody`); hidden by its setting the body moves up.
   A message in the face's place has the bar from the same box on ([S-22528]). It is centred in what the card leaves it, the whole card
   without a bar: the frame's owner says it owns the card's top edge (`IWidgetTopEdge`), so no inset stands over it, and only a state panel, which lifts itself, stands the
   inset lower (`HeadLayout.MessageTop`). The frame lights the
