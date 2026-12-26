@@ -29,8 +29,8 @@ internal sealed class ViewPictures
 {
     private const string Scope = "view-pictures";
 
-    /// <summary>The small desktop the views are made for, in DIPs: a full 16:9 one the blocks of every view just fit, so their words are as large as they go.</summary>
-    private static readonly ScreenMetrics Desk = new(1280, 720);
+    /// <summary>The small desktop the views are made for, in DIPs: a 16:9 one every view has some wallpaper round it on.</summary>
+    private static readonly ScreenMetrics Desk = new(1600, 900);
 
     /// <summary>A picture is drawn this many times the size it is shown at, for its small words.</summary>
     private const double Sharp = 1.5;

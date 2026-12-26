@@ -70,7 +70,7 @@ Themia.exe --check typing <out.txt>   # every kind of text input of a settings p
            # state changes and a search's answers come late and out of order: no letter lost, no box replaced, PASS or FAIL [S-23820]
 Themia.exe --check refresh <out.txt>   # weather on the device's location over a stand-in network: no warning before a lasting failure;
            # Refresh in one widget's menu asks every source of two displays once [S-23824]
-Themia.exe --check add-view <outDir> [--theme light|dark] [--size WxH] [--at-100] [--items n] [--times]   # add-view mode through a real host over a
+Themia.exe --check add-view <outDir> [--theme light|dark] [--size WxH] [--at-100] [--items n] [--add id] [--times]   # add-view mode through a real host over a
            # stand-in desktop folder: every view previewed and timed, cancelled, added, undone, PASS or FAIL [S-24390]
 Themia.exe --check view-background <outDir> [--theme light|dark] [--at-100]   # a view's own background image through a real host on two stand-in
            # displays: drawn, shared, let go, away in add-view mode, its file gone and back, PASS or FAIL [S-24433]
