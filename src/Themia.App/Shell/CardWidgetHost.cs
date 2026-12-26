@@ -77,6 +77,8 @@ internal sealed class CardWidgetHost(IWidgetCardHost card) : IWidgetHost
 
     public INotes? Notes => AppServices.Notes;
 
+    public INotes? Drawings => AppServices.Drawings;
+
     public IHabitLists? Habits => AppServices.Habits;
 
     public IScreenTimeSource? ScreenTime => AppServices.ScreenTime;

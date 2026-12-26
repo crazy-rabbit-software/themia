@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "ဆွဲထားသော မျဉ်းများ ဖျက်ရန်",
   "widgetsC.scratchpad.penSizeTip": "ဘောပင် အရွယ် {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "ကိရိယာများ ပြရန်",
-  "widgetsC.scratchpad.undo": "နောက်ပြန်ရန်"
+  "widgetsC.scratchpad.undo": "နောက်ပြန်ရန်",
+  "scratchpad.chooseDrawing": "ပုံတစ်ပုံ ရွေးပါ",
+  "scratchpad.newDrawing": "ပုံ အသစ်",
+  "scratchpad.deleted": "ဤပုံကို ဖျက်လိုက်ပြီ",
+  "scratchpad.deleteDrawing": "ပုံ ဖျက်ရန်…",
+  "scratchpad.deleteQuestion": "ဤပုံကို ဖျက်မလား။",
+  "scratchpad.deleteBody": "\"{name}\" ကို ဤ PC မှ ဖျက်မည်ဖြစ်ပြီး ၎င်းကို ပြသော ဝစ်ဂျက်တိုင်းမှ ပျောက်သွားမည်။ ၎င်းကို ပြန်ယူ၍ မရပါ။",
+  "scratchpad.noDrawings": "ဤ PC ပေါ်တွင် ပုံ မရှိသေးပါ။",
+  "scratchpad.drawing": "ပုံ",
+  "scratchpad.unreadable": "ဤပုံကို ဖတ်၍ မရပါ။",
+  "scratchpad.notSaved": "မသိမ်းရသေးပါ၊ ထပ်ကြိုးစားနေသည်"
 }

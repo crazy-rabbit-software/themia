@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Futa mistari",
   "widgetsC.scratchpad.penSizeTip": "Ukubwa wa kalamu {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Onyesha zana",
-  "widgetsC.scratchpad.undo": "Tendua"
+  "widgetsC.scratchpad.undo": "Tendua",
+  "scratchpad.chooseDrawing": "Chagua mchoro",
+  "scratchpad.newDrawing": "Mchoro mpya",
+  "scratchpad.deleted": "Mchoro huu ulifutwa",
+  "scratchpad.deleteDrawing": "Futa mchoro…",
+  "scratchpad.deleteQuestion": "Futa mchoro huu?",
+  "scratchpad.deleteBody": "\"{name}\" utafutwa kwenye Kompyuta hii, kwa kila wijeti inayouonyesha. Hauwezi kurejeshwa.",
+  "scratchpad.noDrawings": "Bado hakuna michoro kwenye Kompyuta hii.",
+  "scratchpad.drawing": "Mchoro",
+  "scratchpad.unreadable": "Mchoro huu haukuweza kusomwa.",
+  "scratchpad.notSaved": "Halijahifadhiwa, inajaribu tena"
 }

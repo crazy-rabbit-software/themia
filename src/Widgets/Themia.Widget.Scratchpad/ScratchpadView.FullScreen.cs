@@ -21,6 +21,8 @@ internal sealed partial class ScratchpadView
 {
     private FullScreen? _full;
     private Border? _sheet;
+    private Grid? _fullRoom;
+    private TextBlock? _fullName;
     private readonly ToolSet _fullSet = new();
 
     /// <summary>[S-21713] While full screen: the paper it shows and where the drawing stands on it, in the drawing's own DIPs.</summary>
@@ -30,7 +32,7 @@ internal sealed partial class ScratchpadView
 
     private void EnterFullScreen()
     {
-        if (_detached || IsFullScreen || XamlRoot is null || _surface is not { } surface)
+        if (_detached || IsFullScreen || !_page.Drawable || XamlRoot is null || _surface is not { } surface)
         {
             return;
         }
@@ -42,13 +44,13 @@ internal sealed partial class ScratchpadView
         _paper = PadFrame.Paper(
             _plan.Draws ? new SizeDip(_pad.ActualWidth, _pad.ActualHeight) : null,
             _shown,
-            _config.Strokes,
-            PadFrame.Made(_config));
+            Drawing.Strokes,
+            PadFrame.Made(Drawing));
         _padHost.Children.Remove(_pad);
 
         // Always all of them, whatever Show tools says.
         Border clear = null!;
-        var clears = GlyphMark(Glyphs.Delete, static () => ScratchpadStr.WidgetsC_Scratchpad_ClearDrawing.Text(), () => _ = AskToClearAsync(clear), () => _config.Strokes.Count > 0);
+        var clears = GlyphMark(Glyphs.Delete, static () => ScratchpadStr.WidgetsC_Scratchpad_ClearDrawing.Text(), () => _ = AskToClearAsync(clear), () => Drawing.Strokes.Count > 0);
         clear = clears.Button;
         var inks = new StackPanel { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S1 };
         for (var i = 0; i < InkPalette.Inks.Count; i++)
@@ -62,12 +64,23 @@ internal sealed partial class ScratchpadView
             nibs.Children.Add(Make(_fullSet, PadTool.Nib, i));
         }
 
+        // [S-24568] Whose pad it is, and the way to another.
+        _fullName = Family.Text(FamilyType.BodyStrong);
+        _fullName.MaxWidth = ScratchpadLayout.Natural.Width;
+        _fullName.VerticalAlignment = VerticalAlignment.Center;
+        var named = new StackPanel { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S1, Padding = new Thickness(FamilySpace.S2, 0, 0, 0), Children = { _fullName } };
+        if (_page.Pool is not null)
+        {
+            named.Children.Add(_picker.Full());
+        }
+
         var tools = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = FamilySpace.S3,
             Children =
             {
+                named,
                 inks,
                 nibs,
                 new StackPanel { Orientation = Orientation.Horizontal, Children = { Make(_fullSet, PadTool.Eraser, 0), Make(_fullSet, PadTool.Undo, 0), clear } },
@@ -89,8 +102,26 @@ internal sealed partial class ScratchpadView
 
         var room = new Grid { Children = { _sheet }, Margin = new Thickness(FamilySpace.S6, 0, FamilySpace.S6, FamilySpace.S6) };
         room.SizeChanged += (_, e) => FitSheet(e.NewSize);
+        _fullRoom = room;
         _full = FullScreen.Open(this, surface, tools, room, OnLeavingFullScreen, OnLeftFullScreen);
+        Say();
         UpdateTools();
+    }
+
+    /// <summary>[S-24568] Another drawing is shown while full screen: its own paper; none to show: the card says why.</summary>
+    private void Repaper()
+    {
+        if (!_page.Drawable)
+        {
+            _full?.Close();
+            return;
+        }
+
+        _paper = PadFrame.Paper(null, default, Drawing.Strokes, PadFrame.Made(Drawing));
+        if (_fullRoom is { } room)
+        {
+            FitSheet(new Size(room.ActualWidth, room.ActualHeight));
+        }
     }
 
     /// <summary>What is under way was drawn on the paper; it ends there.</summary>
@@ -106,7 +137,8 @@ internal sealed partial class ScratchpadView
         _fullSet.Marks.Clear();
         _paper = null;
         _sheet?.Child = null;
-        _sheet = null;
+        (_sheet, _fullRoom, _fullName) = (null, null, null);
+        _picker.LeaveFull();
         _padHost.Children.Add(_pad);
         Stand();
         _surface?.RequestTextInput(false);

@@ -19,7 +19,12 @@ public enum LoadOutcome
     Recovered,
 }
 
-public readonly record struct LoadResult(AppState State, LoadOutcome Outcome, string? Detail);
+public readonly record struct LoadResult(AppState State, LoadOutcome Outcome, string? Detail)
+{
+    /// <summary>[S-24566] The drawings the file's widgets held, which the state no longer does: the host puts them in their store before it saves.</summary>
+    public IReadOnlyList<KeptDrawing> Drawings { get => field ?? []; init; }
+}
+
 /// <summary>
 /// Single-writer, atomic persistence for <see cref="AppState"/>.
 /// <para>
@@ -44,7 +49,7 @@ public sealed class AppStateStore : IAsyncDisposable
     private StateSnapshot? _pending;
     private bool _disposed;
 
-    /// <summary>[S-24051] The file at <see cref="Path"/> is still the one Themia 1.0.1 wrote: it is copied beside itself before the first write over it.</summary>
+    /// <summary>[S-24051] The file at <see cref="Path"/> is still the one in the older shape: it is copied beside itself before the first write over it.</summary>
     private volatile bool _holdsOldFile;
 
     /// <summary>False for a <see cref="Detached"/> store, which accepts saves and writes nothing.</summary>
@@ -135,7 +140,7 @@ public sealed class AppStateStore : IAsyncDisposable
             Log.Warn(Scope, $"state loaded with {parsed.Repairs.Count} repair(s): {string.Join("; ", parsed.Repairs)}");
         }
 
-        return new LoadResult(state, LoadOutcome.Loaded, parsed.Repairs.Count > 0 ? string.Join("; ", parsed.Repairs) : null);
+        return new LoadResult(state, LoadOutcome.Loaded, parsed.Repairs.Count > 0 ? string.Join("; ", parsed.Repairs) : null) { Drawings = parsed.Drawings };
     }
 
 

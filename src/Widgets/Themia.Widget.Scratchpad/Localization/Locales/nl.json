@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Streken wissen",
   "widgetsC.scratchpad.penSizeTip": "Pengrootte {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Hulpmiddelen weergeven",
-  "widgetsC.scratchpad.undo": "Ongedaan maken"
+  "widgetsC.scratchpad.undo": "Ongedaan maken",
+  "scratchpad.chooseDrawing": "Kies een tekening",
+  "scratchpad.newDrawing": "Nieuwe tekening",
+  "scratchpad.deleted": "Deze tekening is verwijderd",
+  "scratchpad.deleteDrawing": "Tekening verwijderen…",
+  "scratchpad.deleteQuestion": "Deze tekening verwijderen?",
+  "scratchpad.deleteBody": "“{name}” wordt van deze pc verwijderd, voor elke widget die hem toont. De tekening kan niet worden hersteld.",
+  "scratchpad.noDrawings": "Nog geen tekeningen op deze pc.",
+  "scratchpad.drawing": "Tekening",
+  "scratchpad.unreadable": "Deze tekening kan niet worden gelezen.",
+  "scratchpad.notSaved": "Niet opgeslagen, nieuwe poging"
 }

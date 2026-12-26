@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Стереть штрихи",
   "widgetsC.scratchpad.penSizeTip": "Толщина пера {size} пкс",
   "widgetsC.scratchpad.settings.showTools.label": "Показывать инструменты",
-  "widgetsC.scratchpad.undo": "Отменить"
+  "widgetsC.scratchpad.undo": "Отменить",
+  "scratchpad.chooseDrawing": "Выберите рисунок",
+  "scratchpad.newDrawing": "Новый рисунок",
+  "scratchpad.deleted": "Этот рисунок удален",
+  "scratchpad.deleteDrawing": "Удалить рисунок…",
+  "scratchpad.deleteQuestion": "Удалить этот рисунок?",
+  "scratchpad.deleteBody": "«{name}» будет удален с этого ПК для всех виджетов, где он показан. Восстановить его будет нельзя.",
+  "scratchpad.noDrawings": "На этом ПК пока нет рисунков.",
+  "scratchpad.drawing": "Рисунок",
+  "scratchpad.unreadable": "Не удалось прочитать этот рисунок.",
+  "scratchpad.notSaved": "Не сохранено, новая попытка"
 }

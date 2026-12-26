@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "清除筆畫",
   "widgetsC.scratchpad.penSizeTip": "畫筆粗細 {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "顯示工具",
-  "widgetsC.scratchpad.undo": "復原"
+  "widgetsC.scratchpad.undo": "復原",
+  "scratchpad.chooseDrawing": "選擇繪圖",
+  "scratchpad.newDrawing": "新增繪圖",
+  "scratchpad.deleted": "此繪圖已刪除",
+  "scratchpad.deleteDrawing": "刪除繪圖…",
+  "scratchpad.deleteQuestion": "要刪除此繪圖嗎？",
+  "scratchpad.deleteBody": "「{name}」將從此電腦中刪除，所有顯示它的小工具都會受影響。刪除後無法復原。",
+  "scratchpad.noDrawings": "此電腦上尚無繪圖。",
+  "scratchpad.drawing": "繪圖",
+  "scratchpad.unreadable": "無法讀取此繪圖。",
+  "scratchpad.notSaved": "未儲存，正在重試"
 }

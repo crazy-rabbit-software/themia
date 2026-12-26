@@ -754,6 +754,18 @@ internal static partial class EditBarRender
 
             AppServices.Notes = notes;
         }
+
+        if (AppServices.Drawings is null)
+        {
+            var drawings = new Services.Notes.NotePool(new Themia.Core.Notes.NoteStore(System.IO.Path.Combine(folder, "drawings"), extension: ".json"));
+            if (drawings.Notes.Count == 0)
+            {
+                drawings.Create("Floor plan");
+                drawings.Create("Ideas");
+            }
+
+            AppServices.Drawings = drawings;
+        }
     }
 
     /// <summary>[S-3724]..[S-3730] A stand-in widget's lines: one of each kind the SDK builds, as a ported widget would add them.</summary>

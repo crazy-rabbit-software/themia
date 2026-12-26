@@ -11,5 +11,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Padam strok",
   "widgetsC.scratchpad.penSizeTip": "Saiz pen {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Tunjukkan alatan",
-  "widgetsC.scratchpad.undo": "Buat asal"
+  "widgetsC.scratchpad.undo": "Buat asal",
+  "scratchpad.chooseDrawing": "Pilih lukisan",
+  "scratchpad.newDrawing": "Lukisan baharu",
+  "scratchpad.deleted": "Lukisan ini telah dipadam",
+  "scratchpad.deleteDrawing": "Padam lukisan…",
+  "scratchpad.deleteQuestion": "Padam lukisan ini?",
+  "scratchpad.deleteBody": "\"{name}\" akan dipadam daripada PC ini, bagi setiap widget yang menunjukkannya. Ia tidak boleh dipulihkan.",
+  "scratchpad.noDrawings": "Belum ada lukisan pada PC ini.",
+  "scratchpad.drawing": "Lukisan",
+  "scratchpad.unreadable": "Lukisan ini tidak dapat dibaca.",
+  "scratchpad.notSaved": "Tidak disimpan, mencuba lagi"
 }

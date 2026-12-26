@@ -128,7 +128,7 @@ internal sealed partial class NotesView
     private DateTimeOffset Now => _state == NoteState.Unbound ? SampleDay.Now : DateTimeOffset.Now;
 
     private DateTimeOffset? WrittenAt
-        => NotePhrase.Written(_state == NoteState.Unbound ? PictureNotes[0].UpdatedAt : _pool?.Find(_shownId)?.UpdatedAt ?? 0);
+        => NoteMeta.Written(_state == NoteState.Unbound ? PictureNotes[0].UpdatedAt : _pool?.Find(_shownId)?.UpdatedAt ?? 0);
 
     /// <summary>The keys in the note's text: a new note is made to be written in.</summary>
     private void Write()

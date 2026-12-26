@@ -9,7 +9,12 @@ namespace Themia.Core.Notes;
 /// <param name="Id">32 lowercase hex digits (<see cref="NoteStore.IsValidId"/>); also the body's file name.</param>
 /// <param name="Title">Already cleaned (<see cref="NoteStore.CleanTitle"/>): one line, never blank.</param>
 /// <param name="UpdatedAt">Unix seconds of the last body write. "Recently changed", never the list order.</param>
-public sealed record NoteMeta(string Id, string Title, long UpdatedAt);
+public sealed record NoteMeta(string Id, string Title, long UpdatedAt)
+{
+    /// <summary>[S-1343] Stored seconds as a local time; null for a note never written or a value no clock gives.</summary>
+    public static DateTimeOffset? Written(long seconds)
+        => seconds > 0 && seconds <= DateTimeOffset.MaxValue.ToUnixTimeSeconds() ? DateTimeOffset.FromUnixTimeSeconds(seconds).ToLocalTime() : null;
+}
 
 /// <summary>Whether a body was there to read.</summary>
 public enum NoteReadStatus

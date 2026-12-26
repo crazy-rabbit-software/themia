@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "መስመሮችን አጥፋ",
   "widgetsC.scratchpad.penSizeTip": "የብዕር መጠን {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "መሣሪያዎቹን አሳይ",
-  "widgetsC.scratchpad.undo": "ቀልብስ"
+  "widgetsC.scratchpad.undo": "ቀልብስ",
+  "scratchpad.chooseDrawing": "ሥዕል ይምረጡ",
+  "scratchpad.newDrawing": "አዲስ ሥዕል",
+  "scratchpad.deleted": "ይህ ሥዕል ተሰርዟል",
+  "scratchpad.deleteDrawing": "ሥዕሉን ሰርዝ…",
+  "scratchpad.deleteQuestion": "ይህ ሥዕል ይሰረዝ?",
+  "scratchpad.deleteBody": "«{name}» ከዚህ ፒሲ ይሰረዛል፣ ለሚያሳየው እያንዳንዱ ዊጀት። ሊመለስ አይችልም።",
+  "scratchpad.noDrawings": "እስካሁን በዚህ ፒሲ ላይ ሥዕሎች የሉም።",
+  "scratchpad.drawing": "ሥዕል",
+  "scratchpad.unreadable": "ይህን ሥዕል ማንበብ አልተቻለም።",
+  "scratchpad.notSaved": "አልተቀመጠም፣ እንደገና በመሞከር ላይ"
 }

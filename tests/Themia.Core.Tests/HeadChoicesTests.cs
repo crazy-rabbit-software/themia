@@ -51,4 +51,14 @@ public sealed class HeadChoicesTests
         Assert.Equal(0, HeadChoices.First(Lines, ""));
         Assert.Equal(-1, HeadChoices.First(Lines, "zzz"));
     }
+
+    [Fact]
+    public void S21723_a_document_s_age_is_said_as_everywhere()
+    {
+        var now = DateTimeOffset.FromUnixTimeSeconds(1_800_000_000).ToLocalTime();
+        var at = now.AddHours(-2);
+        var lines = HeadChoices.Documents([new("a", "Plan", at.ToUnixTimeSeconds()), new("b", "Garden", 0)], "a", "Untitled", "New", static _ => { }, static () => { }, now);
+
+        Assert.Equal([Themia.Sdk.Kit.KitText.Compact(Themia.Core.Localization.Strings.Current, at, now), null], lines.Take(2).Select(l => l.Detail));
+    }
 }

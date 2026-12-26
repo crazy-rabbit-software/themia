@@ -43,25 +43,9 @@ public sealed class NotePhraseTests
     [Fact]
     public void S21723_a_note_with_no_known_time_says_none()
     {
-        Assert.Null(NotePhrase.Written(0));
-        Assert.Null(NotePhrase.Written(long.MaxValue));
+        Assert.Null(NoteMeta.Written(0));
+        Assert.Null(NoteMeta.Written(long.MaxValue));
         Assert.Equal("1 left", NotePhrase.Bar(600, 1, null, Now, unsaved: false, _ => true));
-    }
-
-    [Theory]
-    [InlineData(-18)]
-    [InlineData(5)]
-    [InlineData(-120)]
-    [InlineData(-1440)]
-    [InlineData(-40 * 1440)]
-    public void S21723_when_is_said_as_everywhere(int minutes)
-    {
-        var at = Now.AddMinutes(minutes);
-        foreach (var locale in new[] { Locale.En, Locale.De })
-        {
-            Assert.Equal(KitText.Compact(locale, at, Now), NotePhrase.When(locale, at, Now));
-        }
-
     }
 
     [Theory]

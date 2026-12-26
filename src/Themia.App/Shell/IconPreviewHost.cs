@@ -86,6 +86,8 @@ internal sealed class IconPreviewHost(IWidgetHost inner, IDesktopItems desk, Thi
 
     public INotes? Notes => inner.Notes;
 
+    public INotes? Drawings => inner.Drawings;
+
     public IHabitLists? Habits => inner.Habits;
 
     public IScreenTimeSource? ScreenTime => inner.ScreenTime;

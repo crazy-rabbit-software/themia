@@ -1,5 +1,4 @@
 using Themia.Core.Localization;
-using Themia.Sdk.Kit;
 using Themia.Widget.Notes;
 
 namespace Themia.Core.Notes;
@@ -53,11 +52,4 @@ public static class NotePhrase
         return days == 1 && age >= TimeSpan.FromHours(1) ? NotesStr.Notes_EditedYesterday.Text()
             : NotesStr.Notes_Edited.Format(("when", LocaleFormat.Relative(Strings.Current, days > 1 ? TimeSpan.FromDays(-days) : age > TimeSpan.Zero ? -age : TimeSpan.Zero)));
     }
-
-    /// <summary>How long ago in a list, as every list says an age: "18m", "3h", "2d", then the day.</summary>
-    public static string When(Locale locale, DateTimeOffset written, DateTimeOffset now) => KitText.Compact(locale, written, now);
-
-    /// <summary>[S-1343] A note's stored seconds as a local time; null for a note never written or a value no clock gives.</summary>
-    public static DateTimeOffset? Written(long seconds)
-        => seconds > 0 && seconds <= DateTimeOffset.MaxValue.ToUnixTimeSeconds() ? DateTimeOffset.FromUnixTimeSeconds(seconds).ToLocalTime() : null;
 }

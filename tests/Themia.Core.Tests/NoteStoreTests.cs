@@ -290,6 +290,25 @@ public sealed class NoteStoreTests : IDisposable
     }
 
     [Fact]
+    public void S24565_drawings_are_kept_apart_from_the_notes_by_the_same_rules()
+    {
+        var state = Path.Combine(_dir, "state.json");
+        var (notes, drawings) = (new NoteStore(NoteStore.DirectoryBeside(state)), NoteStore.Drawings(state));
+        var id = NoteStore.NewId();
+        drawings.Create(id, "Floor plan", "{}");
+
+        Assert.Equal(Path.Combine(_dir, "drawings"), drawings.Directory);
+        Assert.True(File.Exists(Path.Combine(_dir, "drawings", id + ".json")));
+        Assert.Empty(notes.List());
+
+        // The index gone: found again from the files, the index itself never taken for one.
+        File.WriteAllText(Path.Combine(_dir, "drawings", NoteStore.IndexFileName), "{");
+        var again = NoteStore.Drawings(state);
+        Assert.Equal(id, Assert.Single(again.List()).Id);
+        Assert.Equal("{}", again.Read(id).Text);
+    }
+
+    [Fact]
     public void S1340_notes_live_beside_the_state_file()
         => Assert.Equal(Path.Combine(@"C:\profile", "notes"), NoteStore.DirectoryBeside(@"C:\profile\state.json"));
 

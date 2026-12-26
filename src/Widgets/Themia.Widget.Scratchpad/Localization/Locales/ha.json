@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Goge zane",
   "widgetsC.scratchpad.penSizeTip": "Girman alƙalami {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Nuna kayan aiki",
-  "widgetsC.scratchpad.undo": "Soke"
+  "widgetsC.scratchpad.undo": "Soke",
+  "scratchpad.chooseDrawing": "Zaɓi zane",
+  "scratchpad.newDrawing": "Sabon zane",
+  "scratchpad.deleted": "An goge wannan zane",
+  "scratchpad.deleteDrawing": "Goge zane…",
+  "scratchpad.deleteQuestion": "Goge wannan zane?",
+  "scratchpad.deleteBody": "Za a goge \"{name}\" daga wannan kwamfuta, ga kowane widget da ke nuna shi. Ba za a iya dawo da shi ba.",
+  "scratchpad.noDrawings": "Babu zane a wannan kwamfuta tukuna.",
+  "scratchpad.drawing": "Zane",
+  "scratchpad.unreadable": "Ba a iya karanta wannan zane ba.",
+  "scratchpad.notSaved": "Ba a adana ba, ana sake gwadawa"
 }

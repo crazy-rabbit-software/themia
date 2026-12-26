@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Wymaż linie",
   "widgetsC.scratchpad.penSizeTip": "Grubość pisaka {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Pokaż narzędzia",
-  "widgetsC.scratchpad.undo": "Cofnij"
+  "widgetsC.scratchpad.undo": "Cofnij",
+  "scratchpad.chooseDrawing": "Wybierz rysunek",
+  "scratchpad.newDrawing": "Nowy rysunek",
+  "scratchpad.deleted": "Ten rysunek został usunięty",
+  "scratchpad.deleteDrawing": "Usuń rysunek…",
+  "scratchpad.deleteQuestion": "Usunąć ten rysunek?",
+  "scratchpad.deleteBody": "Rysunek „{name}” zostanie usunięty z tego komputera we wszystkich widżetach, które go pokazują. Nie da się go odzyskać.",
+  "scratchpad.noDrawings": "Na tym komputerze nie ma jeszcze rysunków.",
+  "scratchpad.drawing": "Rysunek",
+  "scratchpad.unreadable": "Nie udało się odczytać tego rysunku.",
+  "scratchpad.notSaved": "Nie zapisano, trwa ponowna próba"
 }

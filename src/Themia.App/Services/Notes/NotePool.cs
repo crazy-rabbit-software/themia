@@ -27,6 +27,9 @@ internal sealed class NotePool : INotes
     private readonly NoteStore _store;
     private readonly Dictionary<string, string> _bodies = new(StringComparer.Ordinal);
     private readonly LinkedList<Pending> _queue = new();
+
+    /// <summary>What the disk refused, in order: tried again before the next change, so nothing after it meets a document that was never made.</summary>
+    private readonly List<Pending> _refused = [];
     private List<NoteMeta> _notes;
     private Task _saving = Task.CompletedTask;
     private bool _draining;
@@ -36,6 +39,41 @@ internal sealed class NotePool : INotes
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _notes = [.. store.List()];
         Log.Info(Scope, $"{_notes.Count} note(s) in {store.Directory}");
+    }
+
+    /// <summary>
+    /// [S-24566] Take in a document an older file kept elsewhere, under the id that file gives it, named uniquely from
+    /// <paramref name="baseName"/>. One this pool has already stays as it is: it was taken in before and may have changed since. On disk when
+    /// this returns true; where the disk refuses, it is kept in memory and written with the next try.
+    /// </summary>
+    public bool Adopt(string id, string baseName, string content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        if (Find(id) is not null)
+        {
+            return true;
+        }
+
+        var title = NoteStore.UniqueTitle(_notes, baseName);
+        var written = false;
+        try
+        {
+            written = _store.Create(id, title, content) is not null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Error(Scope, $"could not take in {id} in {_store.Directory}", ex);
+        }
+
+        _notes = NoteStore.Sorted([.. _notes, new NoteMeta(id, title, DateTimeOffset.UtcNow.ToUnixTimeSeconds())]);
+        _bodies[id] = content;
+        if (!written)
+        {
+            Enqueue(new Pending(PendingKind.Create, id, title, content));
+        }
+
+        RaiseChanged(null);
+        return written;
     }
 
     /// <summary>
@@ -117,6 +155,9 @@ internal sealed class NotePool : INotes
 
         _bodies[id!] = content;
 
+        // The order is by title: the list keeps it, and says when this one was written.
+        _notes = _notes.ConvertAll(n => n.Id == id ? n with { UpdatedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds() } : n);
+
         // A write to this note still waiting in the queue just takes the newer text.
         for (var node = _queue.First; node is not null; node = node.Next)
         {
@@ -188,6 +229,12 @@ internal sealed class NotePool : INotes
 
     private void Enqueue(Pending pending)
     {
+        for (var i = _refused.Count - 1; i >= 0; i--)
+        {
+            _queue.AddFirst(_refused[i]);
+        }
+
+        _refused.Clear();
         _queue.AddLast(pending);
 
         if (!_draining)
@@ -212,16 +259,21 @@ internal sealed class NotePool : INotes
             try
             {
                 ok = await Task.Run(() => Apply(pending)).ConfigureAwait(true);
+                if (!ok && _refused.Exists(r => r.Id == pending.Id))
+                {
+                    _refused.Add(pending);
+                }
             }
             catch (Exception ex)
             {
                 // Any failure, not only I/O: an exception escaping here would stop the queue for good.
-                // What is in memory is still right; the next change to this note tries the disk again.
+                // What is in memory is still right; the next change tries the disk again.
                 Log.Error(Scope, $"could not {pending.Kind.ToString().ToLowerInvariant()} note {pending.Id}", ex);
                 ok = false;
+                _refused.Add(pending);
             }
 
-            WriteFailed = !ok;
+            WriteFailed = !ok || _refused.Count > 0;
         }
 
         _draining = false;

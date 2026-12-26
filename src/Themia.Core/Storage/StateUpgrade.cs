@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json.Nodes;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
@@ -5,6 +7,12 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 
 namespace Themia.Core.Storage;
+
+/// <summary>[S-24566] A drawing an older state file held in its widget.</summary>
+/// <param name="Id">Its id in the drawings' store.</param>
+/// <param name="Title">The user's name for that scratchpad; null: they gave it none.</param>
+/// <param name="Content">The drawing as the store keeps one.</param>
+public sealed record KeptDrawing(string Id, string? Title, string Content);
 
 /// <summary>
 /// [S-24050] The state file of Themia 1.0.1, the version in the Microsoft Store since 2026-12-07, turned into the shape of
@@ -108,6 +116,52 @@ internal static class StateUpgrade
         }
 
         return given.Count == 0 ? null : $"the desktop icons' look is each view's own now: every view got {string.Join(", ", given)}";
+    }
+
+    /// <summary>
+    /// [S-24566] Until 2026-12-26 a scratchpad's drawing was in its widget's config, in 1.0.1 too; each is a document of its own now ([S-24565]) and the
+    /// widget names it. Every drawing, and every scratchpad the user gave a name, leaves its config for the list returned, stroke for stroke as
+    /// it is in the file. Its id is made from the widget and what is drawn, so the same file read again (a start that did not get to save) names the same
+    /// drawing and never makes a second one. An empty unnamed pad has nothing to keep: its widget starts a drawing as a new one does.
+    /// </summary>
+    public static IReadOnlyList<KeptDrawing> MoveDrawingsOut(JsonNode? document)
+    {
+        var kept = new List<KeptDrawing>();
+        foreach (var widget in Objects((document as JsonObject)?["views"]).SelectMany(v => Objects(v["widgets"])))
+        {
+            if (widget["config"] is not JsonObject config || Text(config, "kind") != "scratchpad" || config.ContainsKey("drawingId"))
+            {
+                continue;
+            }
+
+            var body = new JsonObject();
+            foreach (var key in (string[])["strokes", "shape", "across"])
+            {
+                if (config[key] is { } value)
+                {
+                    config.Remove(key);
+                    body[key] = value;
+                }
+            }
+
+            var title = Text(config["head"] as JsonObject, "title");
+            (config["head"] as JsonObject)?.Remove("title");
+            var named = !string.IsNullOrWhiteSpace(title);
+            if (body["strokes"] is not JsonArray { Count: > 0 } && !named)
+            {
+                continue;
+            }
+
+            var content = body.ToJsonString();
+            var id = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{Text(widget, "id")}\n{title}\n{content}")).AsSpan(0, 16));
+            config["drawingId"] = id;
+            if (kept.All(k => k.Id != id))
+            {
+                kept.Add(new KeptDrawing(id, named ? title : null, content));
+            }
+        }
+
+        return kept;
     }
 
     // ---- The colours ---------------------------------------------------------------------------------------------

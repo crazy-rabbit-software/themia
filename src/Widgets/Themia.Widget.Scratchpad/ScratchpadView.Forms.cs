@@ -58,19 +58,19 @@ internal sealed partial class ScratchpadView
     }
 
     /// <summary>Nothing is drawn, nor is a stroke under way.</summary>
-    private bool Blank => _config.Strokes.Count == 0 && _current.Count == 0;
+    private bool Blank => Drawing.Strokes.Count == 0 && _current.Count == 0;
 
     /// <summary>[S-21711] Plan the card for its size, its ground, its tools and what is drawn.</summary>
     private void Stand()
     {
-        var name = _config.Head.Title is { Length: > 0 } own ? own : ScratchpadStr.Widget_Scratchpad_Label.Text();
+        var name = HeadLayout.Title(_page.Name, ScratchpadStr.Widget_Scratchpad_Label.Text());
         var tools = PartRules.Shows(_config, ScratchpadPart.Tools);
         if (_area is { } area)
         {
             var ask = new PadAsk(
                 area.Width, area.Height, _bare, tools,
                 HeadLayout.Height(area.Grid(), _config.Head.Place), HeadStays: false,
-                PadFrame.Needs(_config.Strokes, PadFrame.Made(_config)),
+                PadFrame.Needs(Drawing.Strokes, PadFrame.Made(Drawing)),
                 InkPalette.Inks.Count, InkPalette.Widths.Count,
                 new PadWords(Wide(name, strong: true), Wide(ScratchpadStr.WidgetsC_Scratchpad_Draw.Text(), strong: true), Wide(_hint.Text, strong: false)));
             var plan = PadLayout.Lay(ask);
@@ -89,9 +89,9 @@ internal sealed partial class ScratchpadView
             _frame.Show(hidden);
         }
 
-        foreach (var button in _headButtons)
+        if (_headButton is { } button)
         {
-            _headTools.Want(button, tools);
+            _headTools.Want(button, tools && _page.Drawable);
         }
 
         Family.Step(_name, _plan.Strip ? FamilyType.Caption with { SemiBold = true } : FamilyType.BodyStrong);
@@ -104,6 +104,7 @@ internal sealed partial class ScratchpadView
             SetEraser(false);
         }
 
+        Say();
         UpdateTools();
         _face.Refresh();
         RenderAll();
@@ -122,11 +123,11 @@ internal sealed partial class ScratchpadView
     /// <summary>Where the drawing stands on the pad's size now.</summary>
     private PadView Placed()
     {
-        var made = PadFrame.Made(_config);
+        var made = PadFrame.Made(Drawing);
         var room = Room;
         return _paper is { } paper ? PadFrame.Zoomed(paper.At, room.Width > 0 ? room.Width / paper.Size.Width : 1)
-            : _plan.Draws ? PadFrame.Drawn(_config.Strokes, made, _plan)
-            : PadFrame.Cropped(_config.Strokes, made, room.Width, room.Height, _plan.Scale);
+            : _plan.Draws ? PadFrame.Drawn(Drawing.Strokes, made, _plan)
+            : PadFrame.Cropped(Drawing.Strokes, made, room.Width, room.Height, _plan.Scale);
     }
 
     /// <summary>
@@ -136,7 +137,7 @@ internal sealed partial class ScratchpadView
     private List<double> Kept(IReadOnlyList<InkPoint> points)
     {
         var (room, frame) = (Room, _shown.Frame);
-        var kept = _config.Strokes.Concat(_undo.SelectMany(change => change.Removed).Select(r => r.Stroke)).Distinct().ToList();
+        var kept = Drawing.Strokes.Concat(_undo.SelectMany(change => change.Removed).Select(r => r.Stroke)).Distinct().ToList();
         if (room.IsUsable && (kept.Count == 0 || !points.All(p => frame.Holds(room.At(p))) || !Inside(frame, room)))
         {
             var paper = PadFrame.Repapered(frame, room, kept);
@@ -145,8 +146,8 @@ internal sealed partial class ScratchpadView
                 stroke.Points = PadFrame.Moved(stroke.Points, frame, paper);
             }
 
-            _config.Shape = paper.Width / paper.Height;
-            _config.Across = paper.Width / _shown.Scale;
+            Drawing.Shape = paper.Width / paper.Height;
+            Drawing.Across = paper.Width / _shown.Scale;
             _shown = _shown with { Frame = paper };
             _paper = _paper is { } sheet ? (sheet.Size, PadFrame.Unscaled(_shown)) : null;
         }

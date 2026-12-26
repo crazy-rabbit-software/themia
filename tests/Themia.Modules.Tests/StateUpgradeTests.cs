@@ -398,6 +398,76 @@ public sealed class StateUpgradeTests : IDisposable
         Assert.Empty(StateDocument.Parse(saved).Repairs);
     }
 
+    /// <summary>A drawing as 1.0.1 and every build until 2026-12-26 wrote it into its widget.</summary>
+    private const string Drawn = """[{"color":"#0078D4","width":3,"points":[0.1034,0.25,0.5,0.7071]},{"color":"#F43F5E","width":8,"points":[0.9,0.1]}]""";
+
+    [Theory]
+    [InlineData("state-1.0.1.json")]
+    [InlineData("state-files-configured.json")]
+    public void S24566_a_scratchpad_s_drawing_moves_to_the_drawings_stroke_for_stroke(string file)
+    {
+        var document = JsonNode.Parse(File.ReadAllText(Path.Combine(Path.GetDirectoryName(Fixture())!, file)))!.AsObject();
+        var view = document["views"]![0]!.AsObject();
+        void Add(string id, string more) => view["widgets"]!.AsArray().Add(JsonNode.Parse(
+            $$$"""{"id":"{{{id}}}","x":0.1,"y":0.1,"w":0.2,"h":0.2,"config":{"kind":"scratchpad","penColor":"#10B981","penWidth":6{{{more}}}}}"""));
+        Add("pad-drawn", $$""","strokes":{{Drawn}},"shape":1.83,"across":480""");
+        Add("pad-named", $$""","strokes":{{Drawn}},"head":{"title":"Floor plan"}""");
+        Add("pad-titled", ""","strokes":[],"head":{"title":"Garden"}""");
+        Add("pad-empty", ""","strokes":[]""");
+
+        var parsed = StateDocument.Parse(document.ToJsonString());
+
+        Assert.True(parsed.State is not null, parsed.Problem);
+        Assert.True(parsed.Upgraded); // the file with the drawings in it is kept
+        Assert.Equal([null, "Floor plan", "Garden"], parsed.Drawings.Select(d => d.Title));
+        Assert.Equal(["pad-drawn", "pad-named", "pad-titled"], parsed.Drawings.Select(d => parsed.State!.Views.SelectMany(v => v.Widgets).Single(w => w.Id.StartsWith("pad", StringComparison.Ordinal) && Id(w.Id) == d.Id).Id));
+        Assert.Null(Id("pad-empty"));
+        Assert.All(parsed.Drawings, d => Assert.True(Themia.Core.Notes.NoteStore.IsValidId(d.Id)));
+
+        // Every number as it was written, and the pen still the widget's.
+        Assert.Equal($$"""{"strokes":{{Drawn}},"shape":1.83,"across":480}""", parsed.Drawings[0].Content);
+        var drawing = Themia.Widget.Scratchpad.PadDrawing.Read(parsed.Drawings[0].Content)!;
+        Assert.Equal((2, 1.83, 480.0), (drawing.Strokes.Count, drawing.Shape, drawing.Across));
+        Assert.Equal([0.1034, 0.25, 0.5, 0.7071], drawing.Strokes[0].Points);
+        Assert.Equal((6, "#10B981"), ((int)Config(parsed.State!, "pad-drawn")["penWidth"]!, (string)Config(parsed.State!, "pad-drawn")["penColor"]!));
+        Assert.DoesNotContain(parsed.Repairs, r => r.Contains("strokes", StringComparison.Ordinal) || r.Contains("scratchpad", StringComparison.OrdinalIgnoreCase));
+
+        // The same file read again names the same drawings; what is saved holds none and is not upgraded.
+        Assert.Equal(parsed.Drawings.Select(d => d.Id), StateDocument.Parse(document.ToJsonString()).Drawings.Select(d => d.Id));
+        var again = StateDocument.Parse(JsonSerializer.Serialize(parsed.State!, StateJson.AppState));
+        Assert.Equal((false, 0, 0), (again.Upgraded, again.Drawings.Count, again.Repairs.Count));
+
+        string? Id(string widget) => (string?)Config(parsed.State!, widget)["drawingId"];
+    }
+
+    [Theory]
+    [InlineData("7")]
+    [InlineData("null")]
+    [InlineData("{}")]
+    public void S24566_a_scratchpad_whose_strokes_are_none_loads_as_a_new_one(string strokes)
+    {
+        var parsed = StateDocument.Parse($$$"""{"schemaVersion":{{{AppState.CurrentSchemaVersion}}},"views":[{"id":"a","name":"A","widgets":[{"id":"w","x":0,"y":0,"w":0.1,"h":0.1,"config":{"kind":"scratchpad","strokes":{{{strokes}}},"head":7}}]}]}""");
+
+        Assert.Empty(parsed.Drawings);
+    }
+
+    [Fact]
+    public async Task S24566_the_file_with_the_drawings_is_kept_at_the_first_save()
+    {
+        var path = Path.Combine(_folder, "state.json");
+        var old = $$$"""{"schemaVersion":{{{AppState.CurrentSchemaVersion}}},"views":[{"id":"a","name":"A","widgets":[{"id":"w","x":0,"y":0,"w":0.1,"h":0.1,"config":{"kind":"scratchpad","strokes":{{{Drawn}}}}}]}]}""";
+        File.WriteAllText(path, old);
+
+        await using var store = new AppStateStore(path);
+        var loaded = store.Load();
+        Assert.Single(loaded.Drawings);
+        store.SaveSoon(StateSnapshot.Take(loaded.State));
+        await store.FlushAsync();
+
+        Assert.Equal(old, File.ReadAllText(Assert.Single(Directory.GetFiles(_folder), f => f != path)));
+        Assert.Empty(new AppStateStore(path).Load().Drawings);
+    }
+
     [Fact]
     public void S24050_what_was_upgraded_saves_and_loads_unchanged()
     {

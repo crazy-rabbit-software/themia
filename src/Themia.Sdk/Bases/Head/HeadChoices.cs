@@ -1,9 +1,13 @@
+using Themia.Core.Localization;
+using Themia.Core.Notes;
+using Themia.Sdk.Kit;
+
 namespace Themia.Sdk.Bases.Head;
 
 /// <summary>[S-24560] What a line of a title bar's picker is.</summary>
 public enum HeadChoiceKind
 {
-    /// <summary>A thing the widget can show (a note, a task list, a pad): a click shows it.</summary>
+    /// <summary>A thing the widget can show (a note, a task list, a drawing): a click shows it.</summary>
     Choice,
 
     /// <summary>Whose the choices under it are (an account's name): said, never clicked.</summary>
@@ -15,7 +19,7 @@ public enum HeadChoiceKind
     /// <summary>A line between two groups.</summary>
     Divider,
 
-    /// <summary>What makes a new one (New note, New list, New pad).</summary>
+    /// <summary>What makes a new one (New note, New list, New drawing).</summary>
     Make,
 }
 
@@ -38,6 +42,28 @@ public static class HeadChoices
 {
     /// <summary>[S-24561] From this many choices on, the menu has a search box: fewer are seen at a glance.</summary>
     public const int SearchFrom = 12;
+
+    /// <summary>
+    /// [S-1364] [S-20236] [S-24565] The picker of what is kept on this PC, the notes or the scratchpad's drawings: each by its title (a blank one by
+    /// <paramref name="untitled"/>), the one shown checked, with when it was last written as every list says an age, then
+    /// <paramref name="makeNew"/>.
+    /// </summary>
+    public static IReadOnlyList<HeadChoice> Documents(IReadOnlyList<NoteMeta> kept, string? shownId, string untitled, string makeNew, Action<string> pick, Action make, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(kept);
+        ArgumentNullException.ThrowIfNull(pick);
+        return
+        [
+            .. kept.Select(one => new HeadChoice(
+                HeadChoiceKind.Choice,
+                string.IsNullOrWhiteSpace(one.Title) ? untitled : one.Title,
+                string.Equals(one.Id, shownId, StringComparison.Ordinal),
+                NoteMeta.Written(one.UpdatedAt) is { } written ? KitText.Compact(Strings.Current, written, now) : null,
+                () => pick(one.Id))),
+            .. kept.Count > 0 ? [HeadChoice.Divider] : (HeadChoice[])[],
+            new HeadChoice(HeadChoiceKind.Make, makeNew, Run: make),
+        ];
+    }
 
     /// <summary>[S-24561] Whether the menu of <paramref name="lines"/> has a search box.</summary>
     public static bool Searches(IReadOnlyList<HeadChoice> lines)

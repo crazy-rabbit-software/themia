@@ -11,5 +11,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Mazat tahy",
   "widgetsC.scratchpad.penSizeTip": "Velikost pera {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Zobrazit nástroje",
-  "widgetsC.scratchpad.undo": "Zpět"
+  "widgetsC.scratchpad.undo": "Zpět",
+  "scratchpad.chooseDrawing": "Vyber kresbu",
+  "scratchpad.newDrawing": "Nová kresba",
+  "scratchpad.deleted": "Tato kresba byla odstraněna",
+  "scratchpad.deleteDrawing": "Odstranit kresbu…",
+  "scratchpad.deleteQuestion": "Odstranit tuto kresbu?",
+  "scratchpad.deleteBody": "„{name}“ bude odstraněna z tohoto počítače, ze všech widgetů, které ji zobrazují. Nepůjde ji obnovit.",
+  "scratchpad.noDrawings": "V tomto počítači zatím nejsou žádné kresby.",
+  "scratchpad.drawing": "Kresba",
+  "scratchpad.unreadable": "Tuto kresbu se nepodařilo přečíst.",
+  "scratchpad.notSaved": "Neuloženo, zkouší se to znovu"
 }

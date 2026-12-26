@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "रेषा पुसा",
   "widgetsC.scratchpad.penSizeTip": "पेनचा आकार {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "साधने दाखवा",
-  "widgetsC.scratchpad.undo": "पूर्ववत करा"
+  "widgetsC.scratchpad.undo": "पूर्ववत करा",
+  "scratchpad.chooseDrawing": "चित्र निवडा",
+  "scratchpad.newDrawing": "नवीन चित्र",
+  "scratchpad.deleted": "हे चित्र हटवले गेले",
+  "scratchpad.deleteDrawing": "चित्र हटवा…",
+  "scratchpad.deleteQuestion": "हे चित्र हटवायचे?",
+  "scratchpad.deleteBody": "\"{name}\" ते दाखवणाऱ्या प्रत्येक विजेटसाठी या PC वरून हटवले जाईल. ते परत मिळवता येणार नाही.",
+  "scratchpad.noDrawings": "या PC वर अद्याप चित्रे नाहीत.",
+  "scratchpad.drawing": "चित्र",
+  "scratchpad.unreadable": "हे चित्र वाचता आले नाही.",
+  "scratchpad.notSaved": "जतन झाले नाही, पुन्हा प्रयत्न करत आहे"
 }

@@ -38,12 +38,19 @@ public enum NoteOutcome
 /// caller (<c>NotePool</c>) runs every call off the UI thread in order. Disk failures throw
 /// <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/> for that caller to log.
 /// </para>
+/// <para>
+/// [S-24565] The scratchpad's drawings are kept by the same rules in a folder of their own (<see cref="Drawings"/>):
+/// <c>drawings\&lt;id&gt;.json</c>, the strokes as the widget writes them, which this store never reads into.
+/// </para>
 /// </summary>
 public sealed class NoteStore
 {
     public const int SchemaVersion = 1;
 
     public const string DirectoryName = "notes";
+
+    /// <summary>[S-24565] The drawings' folder beside the state file.</summary>
+    public const string DrawingsDirectoryName = "drawings";
 
     public const string IndexFileName = "index.json";
 
@@ -62,17 +69,29 @@ public sealed class NoteStore
 
     private readonly Lock _gate = new();
     private readonly TimeProvider _clock;
+    private readonly string _extension;
     private List<NoteMeta>? _index;
 
-    public NoteStore(string directory, TimeProvider? clock = null)
+    /// <param name="directory">Where they live.</param>
+    /// <param name="clock">The time each is stamped with.</param>
+    /// <param name="extension">What a body's file ends in: a note's markdown, a drawing's JSON.</param>
+    public NoteStore(string directory, TimeProvider? clock = null, string extension = ".md")
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
         Directory = directory;
         _clock = clock ?? TimeProvider.System;
+        _extension = extension;
     }
 
     /// <summary>Where the notes live.</summary>
     public string Directory { get; }
+
+    /// <summary>[S-24565] The drawings beside <paramref name="stateFile"/>.</summary>
+    public static NoteStore Drawings(string stateFile)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(stateFile);
+        return new NoteStore(Path.Combine(Path.GetDirectoryName(stateFile) ?? ".", DrawingsDirectoryName), extension: ".json");
+    }
 
     private string IndexPath => Path.Combine(Directory, IndexFileName);
 
@@ -338,7 +357,7 @@ public sealed class NoteStore
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Log.Error(Scope, $"could not read note {id}", ex);
+            Log.Error(Scope, $"could not read {id} in {Directory}", ex);
             return NoteRead.Failed;
         }
     }
@@ -456,7 +475,7 @@ public sealed class NoteStore
     // Disk
     // -----------------------------------------------------------------------------------------
 
-    private string BodyPath(string id) => Path.Combine(Directory, id + ".md");
+    private string BodyPath(string id) => Path.Combine(Directory, id + _extension);
 
     private long Now() => _clock.GetUtcNow().ToUnixTimeSeconds();
 
@@ -514,7 +533,7 @@ public sealed class NoteStore
     }
 
     /// <summary>
-    /// Every <c>&lt;id&gt;.md</c> in the folder, titled <see cref="Untitled"/>, stamped with its
+    /// Every body in the folder, titled <see cref="Untitled"/>, stamped with its
     /// file time. The text is the part that cannot be replaced, so it is always recovered.
     /// </summary>
     private List<NoteMeta> Adopt(bool loud)
@@ -528,7 +547,7 @@ public sealed class NoteStore
                 return notes;
             }
 
-            foreach (var file in System.IO.Directory.EnumerateFiles(Directory, "*.md"))
+            foreach (var file in System.IO.Directory.EnumerateFiles(Directory, "*" + _extension))
             {
                 var id = Path.GetFileNameWithoutExtension(file);
                 if (!IsValidId(id))

@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Pa àwọn ìlà rẹ́",
   "widgetsC.scratchpad.penSizeTip": "Ìtóbi kálámù {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Fi àwọn irinṣẹ́ hàn",
-  "widgetsC.scratchpad.undo": "Mú padà"
+  "widgetsC.scratchpad.undo": "Mú padà",
+  "scratchpad.chooseDrawing": "Yan àwòrán",
+  "scratchpad.newDrawing": "Àwòrán tuntun",
+  "scratchpad.deleted": "A ti pa àwòrán yìí rẹ́",
+  "scratchpad.deleteDrawing": "Pa àwòrán rẹ́…",
+  "scratchpad.deleteQuestion": "Pa àwòrán yìí rẹ́?",
+  "scratchpad.deleteBody": "A ó pa \"{name}\" rẹ́ kúrò lórí PC yìí, fún gbogbo wíjẹ́ẹ̀tì tó ń fi í hàn. A kò lè gbà á padà.",
+  "scratchpad.noDrawings": "Kò sí àwòrán kankan lórí PC yìí síbẹ̀.",
+  "scratchpad.drawing": "Àwòrán",
+  "scratchpad.unreadable": "A kò lè ka àwòrán yìí.",
+  "scratchpad.notSaved": "A kò fi pamọ́, a tún ń gbìyànjú"
 }

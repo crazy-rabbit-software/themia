@@ -38,9 +38,9 @@ public sealed class ScratchpadModule : IWidgetModule
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
-        => ScratchpadMenu.Lines(menu, (ScratchpadConfig)config);
+        => ScratchpadMenu.Lines(menu, (ScratchpadConfig)config, SettingsHost.Drawings);
 
-    public FrameworkElement CreateView(IWidgetHost host) => new ScratchpadView();
+    public FrameworkElement CreateView(IWidgetHost host) => new ScratchpadView(host);
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

@@ -588,7 +588,18 @@ internal sealed partial class AppHost
     /// loss the backup exists to prevent.
     /// </para>
     /// </summary>
-    public string? ImportState(AppState incoming, out string backup) => ReplaceState(incoming, SettingsTransfer.ImportOccasion, out backup);
+    /// <param name="drawings">[S-24566] The drawings an older file held in its widgets.</param>
+    public string? ImportState(AppState incoming, IReadOnlyList<KeptDrawing> drawings, out string backup)
+    {
+        var problem = ReplaceState(incoming, SettingsTransfer.ImportOccasion, out backup);
+        if (problem is null)
+        {
+            // The cards that name them hear of them.
+            TakeDrawings(drawings);
+        }
+
+        return problem;
+    }
 
     /// <summary>
     /// Replace the whole state, keeping the current one beside the state file under

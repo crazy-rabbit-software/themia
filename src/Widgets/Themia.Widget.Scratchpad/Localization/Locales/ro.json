@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Șterge trăsături",
   "widgetsC.scratchpad.penSizeTip": "Grosimea creionului {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Arată instrumentele",
-  "widgetsC.scratchpad.undo": "Anulează"
+  "widgetsC.scratchpad.undo": "Anulează",
+  "scratchpad.chooseDrawing": "Alege un desen",
+  "scratchpad.newDrawing": "Desen nou",
+  "scratchpad.deleted": "Acest desen a fost șters",
+  "scratchpad.deleteDrawing": "Șterge desenul…",
+  "scratchpad.deleteQuestion": "Ștergi acest desen?",
+  "scratchpad.deleteBody": "„{name}” va fi șters de pe acest PC, pentru fiecare widget care îl afișează. Nu poate fi recuperat.",
+  "scratchpad.noDrawings": "Niciun desen pe acest PC încă.",
+  "scratchpad.drawing": "Desen",
+  "scratchpad.unreadable": "Acest desen nu a putut fi citit.",
+  "scratchpad.notSaved": "Nesalvată, se încearcă din nou"
 }

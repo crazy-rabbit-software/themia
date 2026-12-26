@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Striche radieren",
   "widgetsC.scratchpad.penSizeTip": "Stiftbreite {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Werkzeuge anzeigen",
-  "widgetsC.scratchpad.undo": "Rückgängig"
+  "widgetsC.scratchpad.undo": "Rückgängig",
+  "scratchpad.chooseDrawing": "Zeichnung auswählen",
+  "scratchpad.newDrawing": "Neue Zeichnung",
+  "scratchpad.deleted": "Diese Zeichnung wurde gelöscht",
+  "scratchpad.deleteDrawing": "Zeichnung löschen…",
+  "scratchpad.deleteQuestion": "Diese Zeichnung löschen?",
+  "scratchpad.deleteBody": "„{name}“ wird von diesem PC gelöscht, für jedes Widget, das sie anzeigt. Sie kann nicht wiederhergestellt werden.",
+  "scratchpad.noDrawings": "Auf diesem PC gibt es noch keine Zeichnungen.",
+  "scratchpad.drawing": "Zeichnung",
+  "scratchpad.unreadable": "Diese Zeichnung konnte nicht gelesen werden.",
+  "scratchpad.notSaved": "Nicht gespeichert, neuer Versuch"
 }

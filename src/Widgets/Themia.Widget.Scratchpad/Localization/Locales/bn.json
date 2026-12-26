@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "স্ট্রোক মুছুন",
   "widgetsC.scratchpad.penSizeTip": "কলমের আকার {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "টুল দেখান",
-  "widgetsC.scratchpad.undo": "পূর্বাবস্থায় ফেরান"
+  "widgetsC.scratchpad.undo": "পূর্বাবস্থায় ফেরান",
+  "scratchpad.chooseDrawing": "একটি আঁকা বেছে নিন",
+  "scratchpad.newDrawing": "নতুন আঁকা",
+  "scratchpad.deleted": "এই আঁকাটি মুছে ফেলা হয়েছে",
+  "scratchpad.deleteDrawing": "আঁকা মুছুন…",
+  "scratchpad.deleteQuestion": "এই আঁকাটি মুছবেন?",
+  "scratchpad.deleteBody": "\"{name}\" এই PC থেকে মুছে ফেলা হবে, যে সব উইজেট এটি দেখায় সবগুলোর জন্য। এটি আর ফেরত পাওয়া যাবে না।",
+  "scratchpad.noDrawings": "এই PC-তে এখনও কোনো আঁকা নেই।",
+  "scratchpad.drawing": "আঁকা",
+  "scratchpad.unreadable": "এই আঁকাটি পড়া যায়নি।",
+  "scratchpad.notSaved": "সংরক্ষিত হয়নি, আবার চেষ্টা হচ্ছে"
 }

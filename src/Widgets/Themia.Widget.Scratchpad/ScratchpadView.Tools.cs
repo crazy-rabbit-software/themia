@@ -40,16 +40,13 @@ internal sealed partial class ScratchpadView
     private readonly ToolSet _headSet = new();
     private readonly ToolSet _flyoutSet = new();
 
-    /// <summary>The title bar's undo and full screen.</summary>
+    /// <summary>The title bar's: the way to another drawing ([S-24568]) and full screen.</summary>
     private readonly LineParts _headTools = new() { NameGivesWayFirst = true };
-    private readonly List<Border> _headButtons = [];
+    private Border? _headButton;
 
     private void BuildHeadTools()
     {
-        foreach (var tool in new[] { PadTool.Undo, PadTool.FullScreen })
-        {
-            _headButtons.Add(_headTools.Add(LinePartKind.Button, Make(_headSet, tool, 0)));
-        }
+        _headButton = _headTools.Add(LinePartKind.Button, Make(_headSet, PadTool.FullScreen, 0));
 
         _frame.Head.Trail = _headTools;
     }

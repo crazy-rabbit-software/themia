@@ -1,5 +1,4 @@
 using Themia.Core.Shell;
-using Themia.Sdk.Bases.Head;
 
 namespace Themia.Core.Notes;
 
@@ -182,23 +181,6 @@ public static class NoteMenus
     /// the selection's, Clear note is the widget's page's.
     /// </summary>
     public static IReadOnlyList<NoteMenuItem> More(bool noteShown) => noteShown ? [NoteMenuItem.FullScreen, NoteMenuItem.Rename, NoteMenuItem.Delete] : [];
-
-    /// <summary>
-    /// [S-1364] [S-20236] The head's picker ([S-24560]): every note on this PC by its title (untitled ones by
-    /// <paramref name="untitled"/>), the one shown checked, each with when it was last written (<paramref name="when"/>, from its
-    /// <see cref="NoteMeta.UpdatedAt"/>; [S-21723]), then New note.
-    /// </summary>
-    public static IReadOnlyList<HeadChoice> Picker(IReadOnlyList<NoteMeta> notes, string? shownId, string untitled, string newNote, Action<string> pick, Action make, Func<long, string?>? when = null)
-    {
-        ArgumentNullException.ThrowIfNull(notes);
-        ArgumentNullException.ThrowIfNull(pick);
-        return
-        [
-            .. notes.Select(note => new HeadChoice(HeadChoiceKind.Choice, Name(note.Title, untitled), string.Equals(note.Id, shownId, StringComparison.Ordinal), when?.Invoke(note.UpdatedAt), () => pick(note.Id))),
-            .. notes.Count > 0 ? [HeadChoice.Divider] : (HeadChoice[])[],
-            new HeadChoice(HeadChoiceKind.Make, newNote, Run: make),
-        ];
-    }
 
     /// <summary>
     /// [S-20235] The head's title: the shown note's title (<paramref name="untitled"/> for a blank one), or

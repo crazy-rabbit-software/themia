@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Borrar trazos",
   "widgetsC.scratchpad.penSizeTip": "Grosor del lápiz: {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Mostrar herramientas",
-  "widgetsC.scratchpad.undo": "Deshacer"
+  "widgetsC.scratchpad.undo": "Deshacer",
+  "scratchpad.chooseDrawing": "Elegir un dibujo",
+  "scratchpad.newDrawing": "Nuevo dibujo",
+  "scratchpad.deleted": "Este dibujo se eliminó",
+  "scratchpad.deleteDrawing": "Eliminar dibujo…",
+  "scratchpad.deleteQuestion": "¿Eliminar este dibujo?",
+  "scratchpad.deleteBody": "«{name}» se eliminará de este equipo para todos los widgets que lo muestran. No se podrá recuperar.",
+  "scratchpad.noDrawings": "Aún no hay dibujos en este equipo.",
+  "scratchpad.drawing": "Dibujo",
+  "scratchpad.unreadable": "No se pudo leer este dibujo.",
+  "scratchpad.notSaved": "No guardada, reintentando"
 }

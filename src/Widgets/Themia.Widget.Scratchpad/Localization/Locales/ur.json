@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "اسٹروکس مٹائیں",
   "widgetsC.scratchpad.penSizeTip": "قلم کا سائز {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "ٹولز دکھائیں",
-  "widgetsC.scratchpad.undo": "کالعدم کریں"
+  "widgetsC.scratchpad.undo": "کالعدم کریں",
+  "scratchpad.chooseDrawing": "ڈرائنگ چنیں",
+  "scratchpad.newDrawing": "نئی ڈرائنگ",
+  "scratchpad.deleted": "یہ ڈرائنگ حذف ہو گئی",
+  "scratchpad.deleteDrawing": "ڈرائنگ حذف کریں…",
+  "scratchpad.deleteQuestion": "یہ ڈرائنگ حذف کریں؟",
+  "scratchpad.deleteBody": "\"{name}\" اس PC سے، اسے دکھانے والے ہر ویجیٹ کے لیے، حذف ہو جائے گی۔ یہ بحال نہیں ہو سکتی۔",
+  "scratchpad.noDrawings": "اس PC پر ابھی کوئی ڈرائنگ نہیں۔",
+  "scratchpad.drawing": "ڈرائنگ",
+  "scratchpad.unreadable": "یہ ڈرائنگ پڑھی نہیں جا سکی۔",
+  "scratchpad.notSaved": "محفوظ نہیں ہوا، دوبارہ کوشش جاری ہے"
 }

@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "വരകൾ മായ്‌ക്കുക",
   "widgetsC.scratchpad.penSizeTip": "പേനയുടെ വലുപ്പം {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "ടൂളുകൾ കാണിക്കുക",
-  "widgetsC.scratchpad.undo": "പഴയപടിയാക്കുക"
+  "widgetsC.scratchpad.undo": "പഴയപടിയാക്കുക",
+  "scratchpad.chooseDrawing": "ഒരു ചിത്രം തിരഞ്ഞെടുക്കുക",
+  "scratchpad.newDrawing": "പുതിയ ചിത്രം",
+  "scratchpad.deleted": "ഈ ചിത്രം ഇല്ലാതാക്കി",
+  "scratchpad.deleteDrawing": "ചിത്രം ഇല്ലാതാക്കുക…",
+  "scratchpad.deleteQuestion": "ഈ ചിത്രം ഇല്ലാതാക്കണോ?",
+  "scratchpad.deleteBody": "\"{name}\" ഈ PC-യിൽ നിന്ന്, അത് കാണിക്കുന്ന എല്ലാ വിജറ്റിനും, ഇല്ലാതാക്കും. അത് വീണ്ടെടുക്കാനാവില്ല.",
+  "scratchpad.noDrawings": "ഈ PC-യിൽ ഇതുവരെ ചിത്രങ്ങളില്ല.",
+  "scratchpad.drawing": "ചിത്രം",
+  "scratchpad.unreadable": "ഈ ചിത്രം വായിക്കാനായില്ല.",
+  "scratchpad.notSaved": "സംരക്ഷിച്ചില്ല, വീണ്ടും ശ്രമിക്കുന്നു"
 }

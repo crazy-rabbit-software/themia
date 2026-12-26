@@ -31,9 +31,10 @@ public sealed class PadLayoutTests
     [InlineData(200, 100, false, "Ink* Nib* Eraser Undo FullScreen")]
     [InlineData(300, 130, false, "Ink0 Ink1 Ink2 Ink3 Ink4 Ink5 Nib* Eraser Undo FullScreen")]
     [InlineData(400, 130, false, "Ink0 Ink1 Ink2 Ink3 Ink4 Ink5 Nib0 Nib1 Nib2 Eraser Undo FullScreen")]
-    [InlineData(160, 160, true, "Ink* Eraser")]
-    [InlineData(200, 400, true, "Ink* Nib* Eraser")]
-    [InlineData(300, 230, true, "Ink0 Ink1 Ink2 Ink3 Ink4 Ink5 Nib0 Nib1 Nib2 Eraser")]
+    [InlineData(160, 160, true, "Ink* Eraser Undo")]
+    [InlineData(200, 400, true, "Ink* Nib* Eraser Undo")]
+    [InlineData(300, 230, true, "Ink0 Ink1 Ink2 Ink3 Ink4 Ink5 Nib* Eraser Undo")]
+    [InlineData(320, 230, true, "Ink0 Ink1 Ink2 Ink3 Ink4 Ink5 Nib0 Nib1 Nib2 Eraser Undo")]
     public void S21712_the_tools_of_a_box(double w, double h, bool titled, string tools)
     {
         var plan = PadLayout.Lay(Ask(w, h));
@@ -89,7 +90,7 @@ public sealed class PadLayoutTests
             var said = plan.Tools.Select(t => $"{t.Tool}").ToHashSet();
             if (plan.Titled)
             {
-                said.UnionWith(["Undo", "FullScreen"]);
+                said.Add("FullScreen");
             }
 
             return said;

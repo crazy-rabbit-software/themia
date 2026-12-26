@@ -116,6 +116,9 @@ internal static class AppServices
     /// </summary>
     public static Notes.NotePool? Notes { get; internal set; }
 
+    /// <summary>[S-24565] The scratchpad's drawings kept on this PC: the same pool over <c>drawings\</c> beside the state file.</summary>
+    public static Notes.NotePool? Drawings { get; internal set; }
+
     /// <summary>
     /// [S-2851] Windows' location for the widgets that use it: the host's one service, started only
     /// while a widget's Use my location is on. Null in a debug render, which never asks Windows.

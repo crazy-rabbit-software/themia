@@ -61,11 +61,7 @@ internal sealed partial class NotesView
 
     /// <summary>[S-1364] [S-20236] The picker's menu: every note with when it was written (the shown one checked), then New note.</summary>
     private IReadOnlyList<HeadChoice> PickerLines(IReadOnlyList<NoteMeta> notes, string? shownId)
-    {
-        var now = Now;
-        return NoteMenus.Picker(notes, shownId, NotesStr.Notes_NamePlaceholder.Text(), NotesStr.Notes_NewNote.Text(), Pick, NewNote,
-            at => NotePhrase.Written(at) is { } written ? NotePhrase.When(Strings.Current, written, now) : null);
-    }
+        => HeadChoices.Documents(notes, shownId, NotesStr.Notes_NamePlaceholder.Text(), NotesStr.Notes_NewNote.Text(), Pick, NewNote, Now);
 
     /// <summary>
     /// [S-20236] Rename the shown note in the head, in its name's own place (root [S-18802]; a double-click on the name does

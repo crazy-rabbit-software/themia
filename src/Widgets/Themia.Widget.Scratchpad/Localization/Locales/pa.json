@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "ਲਕੀਰਾਂ ਮਿਟਾਓ",
   "widgetsC.scratchpad.penSizeTip": "ਪੈੱਨ ਦਾ ਆਕਾਰ {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "ਟੂਲ ਦਿਖਾਓ",
-  "widgetsC.scratchpad.undo": "ਵਾਪਸ ਲਓ"
+  "widgetsC.scratchpad.undo": "ਵਾਪਸ ਲਓ",
+  "scratchpad.chooseDrawing": "ਡਰਾਇੰਗ ਚੁਣੋ",
+  "scratchpad.newDrawing": "ਨਵੀਂ ਡਰਾਇੰਗ",
+  "scratchpad.deleted": "ਇਹ ਡਰਾਇੰਗ ਮਿਟਾ ਦਿੱਤੀ ਗਈ ਸੀ",
+  "scratchpad.deleteDrawing": "ਡਰਾਇੰਗ ਮਿਟਾਓ…",
+  "scratchpad.deleteQuestion": "ਇਹ ਡਰਾਇੰਗ ਮਿਟਾਉਣੀ ਹੈ?",
+  "scratchpad.deleteBody": "\"{name}\" ਇਸ PC ਤੋਂ ਮਿਟਾ ਦਿੱਤੀ ਜਾਵੇਗੀ, ਇਸਨੂੰ ਦਿਖਾਉਣ ਵਾਲੇ ਹਰ ਵਿਜੇਟ ਲਈ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਲਿਆਂਦੀ ਜਾ ਸਕਦੀ।",
+  "scratchpad.noDrawings": "ਇਸ PC ਉੱਤੇ ਹਾਲੇ ਕੋਈ ਡਰਾਇੰਗ ਨਹੀਂ।",
+  "scratchpad.drawing": "ਡਰਾਇੰਗ",
+  "scratchpad.unreadable": "ਇਹ ਡਰਾਇੰਗ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ।",
+  "scratchpad.notSaved": "ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ, ਮੁੜ ਕੋਸ਼ਿਸ਼ ਹੋ ਰਹੀ ਹੈ"
 }

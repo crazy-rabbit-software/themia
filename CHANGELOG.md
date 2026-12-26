@@ -13,7 +13,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 - View switcher, a new widget: switch between your views from a card, in the same five styles as the view bar. It stays in its place on every view.
 - Pick the task list right in the title bar of the Tasks widget, as in Notes: the arrow opens the lists of every account and of this PC, and makes a new one.
-- Many notes or lists: the menu behind the arrow in the title bar has a search box.
+- The scratchpad can have several drawings: the arrow in its title bar picks one or makes a new one, each has a name, and two scratchpads can show the same one. What you have drawn is kept as a drawing of its own.
+- Many notes, lists or drawings: the menu behind the arrow in the title bar has a search box.
 - The week calendar stands on a grid of days and hours, and all its days are equally wide.
 - The search for a stock shows well-known ones to pick with one click before you type: NVIDIA, Apple, Microsoft, Nestlé, Bitcoin and more. The searches for currencies show the common pairs and currencies, your own first.
 - Point at a day in one widget and every other widget shows it: calendars, forecast, screen time, habits, tasks, the next event and the date keep that day and dim the rest, on every display.

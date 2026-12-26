@@ -59,7 +59,7 @@ public partial class App : Application
         Themia.Sdk.WinUI.AppIconSource.Install(Services.AppIcons.GetAsync, Services.AppIcons.DefaultSize);
         Widgets.ConfirmDialog.Shown = async (owner, question, detail, action)
             => await Interop.TaskDialog.AskAsync(owner, Themia.Core.Storage.AppStateStore.FolderName, question, detail ?? string.Empty, [action]).ConfigureAwait(true) is not null;
-        Themia.Sdk.WinUI.SettingsHost.Install(() => Services.AppServices.Notes, () => Services.AppServices.Habits, () => Services.AppServices.ScreenTime, Services.HostLauncher.Instance,
+        Themia.Sdk.WinUI.SettingsHost.Install(() => Services.AppServices.Notes, () => Services.AppServices.Drawings, () => Services.AppServices.Habits, () => Services.AppServices.ScreenTime, Services.HostLauncher.Instance,
             picker => WinRT.Interop.InitializeWithWindow.Initialize(picker, Interop.Win32.GetForegroundWindow()), Services.HostAppLayouts.Instance,
             () => Services.Office.OfficeSources.Current, () => Services.AppServices.Tasks,
             () => Services.AppServices.Accounts?.Accounts ?? [],
@@ -208,6 +208,7 @@ public partial class App : Application
         }
 
         _host = new AppHost(dispatcher, store, load.State);
+        _host.TakeDrawings(load.Drawings);
         _host.Start();
     }
 

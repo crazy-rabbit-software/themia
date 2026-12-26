@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "ಗೆರೆಗಳನ್ನು ಅಳಿಸು",
   "widgetsC.scratchpad.penSizeTip": "ಪೆನ್ ಗಾತ್ರ {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "ಪರಿಕರಗಳನ್ನು ತೋರಿಸು",
-  "widgetsC.scratchpad.undo": "ರದ್ದುಗೊಳಿಸು"
+  "widgetsC.scratchpad.undo": "ರದ್ದುಗೊಳಿಸು",
+  "scratchpad.chooseDrawing": "ಚಿತ್ರ ಆಯ್ಕೆಮಾಡು",
+  "scratchpad.newDrawing": "ಹೊಸ ಚಿತ್ರ",
+  "scratchpad.deleted": "ಈ ಚಿತ್ರವನ್ನು ಅಳಿಸಲಾಗಿದೆ",
+  "scratchpad.deleteDrawing": "ಚಿತ್ರ ಅಳಿಸು…",
+  "scratchpad.deleteQuestion": "ಈ ಚಿತ್ರವನ್ನು ಅಳಿಸಬೇಕೇ?",
+  "scratchpad.deleteBody": "\"{name}\" ಅನ್ನು ಈ PC ಯಿಂದ, ಅದನ್ನು ತೋರಿಸುವ ಎಲ್ಲಾ ವಿಜೆಟ್‌ಗಳಿಂದ ಅಳಿಸಲಾಗುತ್ತದೆ. ಅದನ್ನು ಮರಳಿ ಪಡೆಯಲು ಆಗುವುದಿಲ್ಲ.",
+  "scratchpad.noDrawings": "ಈ PC ಯಲ್ಲಿ ಇನ್ನೂ ಯಾವುದೇ ಚಿತ್ರಗಳಿಲ್ಲ.",
+  "scratchpad.drawing": "ಚಿತ್ರ",
+  "scratchpad.unreadable": "ಈ ಚಿತ್ರವನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ.",
+  "scratchpad.notSaved": "ಉಳಿಸಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲಾಗುತ್ತಿದೆ"
 }

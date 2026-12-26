@@ -9,6 +9,7 @@ namespace Themia.Sdk.WinUI;
 public static class SettingsHost
 {
     private static Func<INotes?>? _notes;
+    private static Func<INotes?>? _drawings;
     private static Func<IHabitLists?>? _habits;
     private static Func<Themia.App.Services.IScreenTimeSource?>? _screenTime;
     private static IShellLauncher? _launcher;
@@ -26,6 +27,9 @@ public static class SettingsHost
 
     /// <summary>[S-1348] The notes kept on this PC.</summary>
     public static INotes? Notes => Volatile.Read(ref _notes)?.Invoke();
+
+    /// <summary>[S-24565] The drawings kept on this PC (<see cref="IWidgetHost.Drawings"/>); null before the host is installed.</summary>
+    public static INotes? Drawings => Volatile.Read(ref _drawings)?.Invoke();
 
     /// <summary>[S-1420] The habit lists kept on this PC.</summary>
     public static IHabitLists? Habits => Volatile.Read(ref _habits)?.Invoke();
@@ -78,7 +82,7 @@ public static class SettingsHost
         => (Volatile.Read(ref _ownPicker) ?? throw new InvalidOperationException(NotInstalled))(picker);
 
     /// <summary>The host's stores, launcher, window and layout editor. Once per process.</summary>
-    internal static void Install(Func<INotes?> notes, Func<IHabitLists?> habits, Func<Themia.App.Services.IScreenTimeSource?> screenTime, IShellLauncher launcher, Action<object> ownPicker, IAppLayouts appLayouts,
+    internal static void Install(Func<INotes?> notes, Func<INotes?> drawings, Func<IHabitLists?> habits, Func<Themia.App.Services.IScreenTimeSource?> screenTime, IShellLauncher launcher, Action<object> ownPicker, IAppLayouts appLayouts,
         Func<Themia.App.Services.Office.IOfficeSource?> office, Func<Themia.App.Services.Tasks.ITaskSource?> tasks,
         Func<IReadOnlyList<Themia.App.Services.Accounts.AccountInfo>> accounts,
         Action<CadenceRow, int> setRefresh, Action<Action<Themia.Core.Model.RegionPreferences>> setFormat)
@@ -89,6 +93,7 @@ public static class SettingsHost
         ArgumentNullException.ThrowIfNull(office);
         ArgumentNullException.ThrowIfNull(tasks);
         ArgumentNullException.ThrowIfNull(notes);
+        ArgumentNullException.ThrowIfNull(drawings);
         ArgumentNullException.ThrowIfNull(habits);
         ArgumentNullException.ThrowIfNull(screenTime);
         ArgumentNullException.ThrowIfNull(launcher);
@@ -100,6 +105,7 @@ public static class SettingsHost
         }
 
         Volatile.Write(ref _notes, notes);
+        Volatile.Write(ref _drawings, drawings);
         Volatile.Write(ref _habits, habits);
         Volatile.Write(ref _screenTime, screenTime);
         Volatile.Write(ref _ownPicker, ownPicker);

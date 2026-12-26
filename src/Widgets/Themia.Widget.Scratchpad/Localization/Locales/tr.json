@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Çizgileri sil",
   "widgetsC.scratchpad.penSizeTip": "Kalem boyutu {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Araçları göster",
-  "widgetsC.scratchpad.undo": "Geri al"
+  "widgetsC.scratchpad.undo": "Geri al",
+  "scratchpad.chooseDrawing": "Bir çizim seçin",
+  "scratchpad.newDrawing": "Yeni çizim",
+  "scratchpad.deleted": "Bu çizim silindi",
+  "scratchpad.deleteDrawing": "Çizimi sil…",
+  "scratchpad.deleteQuestion": "Bu çizim silinsin mi?",
+  "scratchpad.deleteBody": "\"{name}\", onu gösteren tüm pencere öğeleri için bu bilgisayardan silinecek. Kurtarılamaz.",
+  "scratchpad.noDrawings": "Bu bilgisayarda henüz çizim yok.",
+  "scratchpad.drawing": "Çizim",
+  "scratchpad.unreadable": "Bu çizim okunamadı.",
+  "scratchpad.notSaved": "Kaydedilmedi, yeniden deneniyor"
 }

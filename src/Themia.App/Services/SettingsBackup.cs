@@ -101,7 +101,7 @@ internal sealed class SettingsBackup(AppHost host, SettingsOutcomes outcomes)
 
             await Ask(row, Win32Interop.GetWindowFromWindowId(owner), SettingsMenu.ImportQuestion(SettingsTransfer.Compare(host.State, incoming), () =>
             {
-                if (host.ImportState(incoming, out var backup) is { } problem)
+                if (host.ImportState(incoming, read.Drawings, out var backup) is { } problem)
                 {
                     outcomes.Say(row, new MenuOutcome(problem, Failed: true));
                     return;

@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Hapus goresan",
   "widgetsC.scratchpad.penSizeTip": "Ukuran pena {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Tampilkan alat",
-  "widgetsC.scratchpad.undo": "Urungkan"
+  "widgetsC.scratchpad.undo": "Urungkan",
+  "scratchpad.chooseDrawing": "Pilih gambar",
+  "scratchpad.newDrawing": "Gambar baru",
+  "scratchpad.deleted": "Gambar ini telah dihapus",
+  "scratchpad.deleteDrawing": "Hapus gambar…",
+  "scratchpad.deleteQuestion": "Hapus gambar ini?",
+  "scratchpad.deleteBody": "\"{name}\" akan dihapus dari PC ini, untuk setiap widget yang menampilkannya. Gambar tidak dapat dipulihkan.",
+  "scratchpad.noDrawings": "Belum ada gambar di PC ini.",
+  "scratchpad.drawing": "Gambar",
+  "scratchpad.unreadable": "Gambar ini tidak dapat dibaca.",
+  "scratchpad.notSaved": "Belum disimpan, mencoba lagi"
 }

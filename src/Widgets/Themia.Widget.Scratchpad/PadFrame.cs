@@ -1,3 +1,4 @@
+using Themia.Widget.Scratchpad;
 using Themia.Core.Model;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
@@ -63,12 +64,12 @@ public static class PadFrame
     /// <summary>The widest pad a file may say a drawing was made on.</summary>
     private const double Widest = 10000;
 
-    /// <summary>The size of the pad <paramref name="config"/>'s drawing was made on; one kept without its width is a new card's across.</summary>
-    public static SizeDip Made(ScratchpadConfig config)
+    /// <summary>The size of the pad <paramref name="drawing"/> was made on; one kept without its width is a new card's across.</summary>
+    public static SizeDip Made(PadDrawing drawing)
     {
-        ArgumentNullException.ThrowIfNull(config);
-        var shape = double.IsFinite(config.Shape) && config.Shape > 0 ? config.Shape : ScratchpadLayout.Natural.Width / ScratchpadLayout.Natural.Height;
-        var across = double.IsFinite(config.Across) && config.Across > 0 ? Math.Min(config.Across, Widest) : ScratchpadLayout.Natural.Width;
+        ArgumentNullException.ThrowIfNull(drawing);
+        var shape = double.IsFinite(drawing.Shape) && drawing.Shape > 0 ? drawing.Shape : ScratchpadLayout.Natural.Width / ScratchpadLayout.Natural.Height;
+        var across = double.IsFinite(drawing.Across) && drawing.Across > 0 ? Math.Min(drawing.Across, Widest) : ScratchpadLayout.Natural.Width;
         return new SizeDip(across, across / shape);
     }
 

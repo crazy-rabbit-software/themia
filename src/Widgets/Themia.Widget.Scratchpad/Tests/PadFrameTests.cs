@@ -117,10 +117,10 @@ public sealed class PadFrameTests
     [Fact]
     public void S21713_the_pad_of_a_drawing_kept_without_its_width_is_a_new_cards_across()
     {
-        Assert.Equal(new SizeDip(300, 200), PadFrame.Made(new ScratchpadConfig()));
-        Assert.Equal(new SizeDip(300, 100), PadFrame.Made(new ScratchpadConfig { Shape = 3 }));
-        Assert.Equal(new SizeDip(300, 300), PadFrame.Made(new ScratchpadConfig { Shape = 1, Across = double.NaN }));
-        Assert.Equal(new SizeDip(500, 250), PadFrame.Made(new ScratchpadConfig { Shape = 2, Across = 500 }));
+        Assert.Equal(new SizeDip(300, 200), PadFrame.Made(new PadDrawing()));
+        Assert.Equal(new SizeDip(300, 100), PadFrame.Made(new PadDrawing { Shape = 3 }));
+        Assert.Equal(new SizeDip(300, 300), PadFrame.Made(new PadDrawing { Shape = 1, Across = double.NaN }));
+        Assert.Equal(new SizeDip(500, 250), PadFrame.Made(new PadDrawing { Shape = 2, Across = 500 }));
     }
 
     [Fact]

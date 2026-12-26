@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Xóa nét vẽ",
   "widgetsC.scratchpad.penSizeTip": "Cỡ bút {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Hiện công cụ",
-  "widgetsC.scratchpad.undo": "Hoàn tác"
+  "widgetsC.scratchpad.undo": "Hoàn tác",
+  "scratchpad.chooseDrawing": "Chọn bản vẽ",
+  "scratchpad.newDrawing": "Bản vẽ mới",
+  "scratchpad.deleted": "Bản vẽ này đã bị xóa",
+  "scratchpad.deleteDrawing": "Xóa bản vẽ…",
+  "scratchpad.deleteQuestion": "Xóa bản vẽ này?",
+  "scratchpad.deleteBody": "\"{name}\" sẽ bị xóa khỏi PC này, cho mọi tiện ích đang hiển thị nó. Không thể khôi phục bản vẽ.",
+  "scratchpad.noDrawings": "Chưa có bản vẽ nào trên PC này.",
+  "scratchpad.drawing": "Bản vẽ",
+  "scratchpad.unreadable": "Không thể đọc bản vẽ này.",
+  "scratchpad.notSaved": "Chưa lưu được, đang thử lại"
 }

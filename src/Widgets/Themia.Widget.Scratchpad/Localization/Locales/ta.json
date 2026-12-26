@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "கோடுகளை அழி",
   "widgetsC.scratchpad.penSizeTip": "பேனா அளவு {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "கருவிகளைக் காட்டு",
-  "widgetsC.scratchpad.undo": "செயல்தவிர்"
+  "widgetsC.scratchpad.undo": "செயல்தவிர்",
+  "scratchpad.chooseDrawing": "வரைபடத்தைத் தேர்ந்தெடு",
+  "scratchpad.newDrawing": "புதிய வரைபடம்",
+  "scratchpad.deleted": "இந்த வரைபடம் நீக்கப்பட்டது",
+  "scratchpad.deleteDrawing": "வரைபடத்தை நீக்கு…",
+  "scratchpad.deleteQuestion": "இந்த வரைபடத்தை நீக்கவா?",
+  "scratchpad.deleteBody": "\"{name}\" இந்த PC இலிருந்து, அதைக் காட்டும் எல்லா விட்ஜெட்களுக்கும் நீக்கப்படும். அதை மீட்டெடுக்க முடியாது.",
+  "scratchpad.noDrawings": "இந்த PC இல் இன்னும் வரைபடங்கள் இல்லை.",
+  "scratchpad.drawing": "வரைபடம்",
+  "scratchpad.unreadable": "இந்த வரைபடத்தைப் படிக்க முடியவில்லை.",
+  "scratchpad.notSaved": "சேமிக்கப்படவில்லை, மீண்டும் முயல்கிறது"
 }

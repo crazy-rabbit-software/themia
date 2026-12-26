@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "획 지우기",
   "widgetsC.scratchpad.penSizeTip": "펜 크기 {size}px",
   "widgetsC.scratchpad.settings.showTools.label": "도구 표시",
-  "widgetsC.scratchpad.undo": "실행 취소"
+  "widgetsC.scratchpad.undo": "실행 취소",
+  "scratchpad.chooseDrawing": "그림 선택",
+  "scratchpad.newDrawing": "새 그림",
+  "scratchpad.deleted": "이 그림이 삭제되었습니다",
+  "scratchpad.deleteDrawing": "그림 삭제…",
+  "scratchpad.deleteQuestion": "이 그림을 삭제할까요?",
+  "scratchpad.deleteBody": "\"{name}\"이(가) 이 PC에서 삭제되며, 이 그림을 표시하는 모든 위젯에서 사라집니다. 복구할 수 없습니다.",
+  "scratchpad.noDrawings": "아직 이 PC에 그림이 없습니다.",
+  "scratchpad.drawing": "그림",
+  "scratchpad.unreadable": "이 그림을 읽을 수 없습니다.",
+  "scratchpad.notSaved": "저장되지 않음, 다시 시도 중"
 }

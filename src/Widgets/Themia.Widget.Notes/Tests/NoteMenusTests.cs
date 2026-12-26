@@ -120,7 +120,7 @@ public sealed class NoteMenusTests
         ];
 
         var done = new List<string>();
-        IReadOnlyList<HeadChoice> Lines(NoteMeta[] of, string? shown) => NoteMenus.Picker(of, shown, "Note title", "New note", done.Add, () => done.Add("new"));
+        IReadOnlyList<HeadChoice> Lines(NoteMeta[] of, string? shown) => HeadChoices.Documents(of, shown, "Note title", "New note", done.Add, () => done.Add("new"), DateTimeOffset.FromUnixTimeSeconds(20));
         var picks = Lines(notes, notes[2].Id);
 
         Assert.Equal([("Groceries", false), ("Note title", false), ("Work log", true), ("", false), ("New note", false)], picks.Select(p => (p.Text, p.Shown)));

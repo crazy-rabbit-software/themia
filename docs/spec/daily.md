@@ -253,6 +253,12 @@ Ports the original `widgets/others/notes` (SPEC S-01..S-38, `src/lib.rs`, `markd
   `notes\index.json` (`schemaVersion` + `{id, title, updatedAt}` rows) beside the state file
   (original data layer). The widget config holds only `NoteId`, so a note outlives its widget, view
   and layout, and two widgets can show one note.
+- **[S-24565]** **The scratchpad's drawings are kept by the same rules** (owner, 2026-12-26: "same should be implemented for scratchpad"):
+  `drawings\<id>.json` (the strokes, their pad's shape and width) plus `drawings\index.json` beside the state file, a second
+  `NoteStore` (`NoteStore.Drawings`) behind a second `NotePool` (`IWidgetHost.Drawings`, `SettingsHost.Drawings`), and never among the
+  notes. The widget's config holds only `drawingId`, so a drawing outlives its widget, a copy of a widget shows the same one, and
+  what is drawn in one widget stands in the others as the stroke ends (`PadPage`). A settings export holds no drawing, as it holds no note.
+  Tests `NoteStoreTests.S24565_`, `PadPageTests`.
 - **[S-1341]** Atomic and single-writer: every file is written to a unique temp sibling and moved
   over the target; every index read-modify-write runs under one lock; the index is read once and kept
   in memory (one process, one writer). A body is written before the index stamp, so a failed index

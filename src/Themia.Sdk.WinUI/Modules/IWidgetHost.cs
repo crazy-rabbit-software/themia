@@ -136,6 +136,9 @@ public interface IWidgetHost
     /// <summary>[S-1348] The notes kept on this PC: the host's one pool. Null where it keeps none (a debug render).</summary>
     INotes? Notes { get; }
 
+    /// <summary>[S-24565] The scratchpad's drawings kept on this PC, by the notes' rules: a body is a drawing's JSON. Null where it keeps none.</summary>
+    INotes? Drawings { get; }
+
     /// <summary>[S-1420] The habit lists kept on this PC: the host's one pool. Null where it keeps none.</summary>
     IHabitLists? Habits { get; }
 

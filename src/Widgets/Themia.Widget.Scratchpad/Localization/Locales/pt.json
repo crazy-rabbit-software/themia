@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Apagar traços",
   "widgetsC.scratchpad.penSizeTip": "Tamanho da caneta {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Mostrar ferramentas",
-  "widgetsC.scratchpad.undo": "Desfazer"
+  "widgetsC.scratchpad.undo": "Desfazer",
+  "scratchpad.chooseDrawing": "Escolher um desenho",
+  "scratchpad.newDrawing": "Novo desenho",
+  "scratchpad.deleted": "Este desenho foi excluído",
+  "scratchpad.deleteDrawing": "Excluir desenho…",
+  "scratchpad.deleteQuestion": "Excluir este desenho?",
+  "scratchpad.deleteBody": "\"{name}\" será excluído deste PC, em todos os widgets que o mostram. Não poderá ser recuperado.",
+  "scratchpad.noDrawings": "Ainda não há desenhos neste PC.",
+  "scratchpad.drawing": "Desenho",
+  "scratchpad.unreadable": "Não foi possível ler este desenho.",
+  "scratchpad.notSaved": "Não salva, tentando novamente"
 }

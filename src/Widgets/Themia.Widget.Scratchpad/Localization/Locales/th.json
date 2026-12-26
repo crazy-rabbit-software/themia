@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "ลบเส้น",
   "widgetsC.scratchpad.penSizeTip": "ขนาดปากกา {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "แสดงเครื่องมือ",
-  "widgetsC.scratchpad.undo": "เลิกทำ"
+  "widgetsC.scratchpad.undo": "เลิกทำ",
+  "scratchpad.chooseDrawing": "เลือกภาพวาด",
+  "scratchpad.newDrawing": "ภาพวาดใหม่",
+  "scratchpad.deleted": "ภาพวาดนี้ถูกลบแล้ว",
+  "scratchpad.deleteDrawing": "ลบภาพวาด…",
+  "scratchpad.deleteQuestion": "ลบภาพวาดนี้หรือไม่",
+  "scratchpad.deleteBody": "\"{name}\" จะถูกลบออกจากพีซีเครื่องนี้ สำหรับทุกวิดเจ็ตที่แสดงภาพวาดนี้ และจะไม่สามารถกู้คืนได้",
+  "scratchpad.noDrawings": "ยังไม่มีภาพวาดบนพีซีเครื่องนี้",
+  "scratchpad.drawing": "ภาพวาด",
+  "scratchpad.unreadable": "อ่านภาพวาดนี้ไม่ได้",
+  "scratchpad.notSaved": "ยังไม่ได้บันทึก กำลังลองอีกครั้ง"
 }

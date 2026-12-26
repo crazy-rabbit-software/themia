@@ -37,7 +37,7 @@ public readonly record struct PadWords((double Body, double Small) Name, (double
 /// <summary>[S-21711] Where everything in a scratchpad's card stands, under its title bar when it has one.</summary>
 public sealed record PadPlan
 {
-    /// <summary>The title bar stands: it holds the name, undo and full screen.</summary>
+    /// <summary>The title bar stands: it holds the name, the way to another drawing and full screen.</summary>
     public bool Titled { get; init; }
 
     /// <summary>The drawing's box.</summary>
@@ -246,7 +246,7 @@ public static class PadLayout
     private static List<PadToolBox> Row(PadAsk ask, double w, double side, double top, bool titled)
     {
         List<PadToolBox> tools = [];
-        PadTool[] ends = titled ? [PadTool.Eraser]
+        PadTool[] ends = titled ? [PadTool.Eraser, PadTool.Undo]
             : w >= TitledFrom ? [PadTool.Eraser, PadTool.Undo, PadTool.FullScreen]
             : [PadTool.FullScreen];
         var end = w - side + Overhang - (ends.Length * Tool);

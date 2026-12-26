@@ -12,7 +12,7 @@ namespace Themia.App.Shell.Config;
 
 /// <summary>
 /// [S-1501] The scratchpad's options, all on its page ([S-3719]): Appearance ([S-3723]),
-/// the pen's colour and size, and apart from the pen whether its tools are shown. It has no settings page.
+/// the drawing it shows ([S-24568]), the pen's colour and size, and apart from the pen whether its tools are shown. It has no settings page.
 /// <para>
 /// Clearing the drawing is <b>not</b> here. It lives on the pad itself, behind a confirmation,
 /// because that is where the drawing is and because two ways to destroy the same thing is one too
@@ -28,11 +28,28 @@ internal static class ScratchpadMenu
     private static ColorPreset[] PenColors() =>
         [.. InkPalette.Inks];
 
-    public static void Lines(WidgetMenuLines menu, ScratchpadConfig config)
+    private static DocumentWords Words() => new(
+        ScratchpadStr.Scratchpad_Drawing.Text(),
+        ScratchpadStr.Scratchpad_NoDrawings.Text(),
+        ScratchpadStr.Scratchpad_Deleted.Text(),
+        ScratchpadStr.Scratchpad_NoDrawings.Text(),
+        ScratchpadStr.Scratchpad_Drawing.Text(),
+        ScratchpadStr.Scratchpad_NewDrawing.Text(),
+        ScratchpadStr.Scratchpad_Drawing.Text(),
+        ScratchpadStr.Scratchpad_DeleteDrawing.Text(),
+        ScratchpadStr.Scratchpad_DeleteQuestion.Text(),
+        static name => ScratchpadStr.Scratchpad_DeleteBody.Format(("name", name)));
+
+    /// <param name="pool">The drawings on this PC, or null where the host has none to offer.</param>
+    public static void Lines(WidgetMenuLines menu, ScratchpadConfig config, INotes? pool)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
+
+        // [S-24568] Which drawing it shows, and the drawings themselves.
+        menu.Lines.Add(DocumentMenuLines.Of(menu, Glyphs.Photo, Words(), pool, config.DrawingId, id => config.DrawingId = id));
+        menu.Lines.Add(SettingsLine.Separator);
 
         // A pen always has a colour: no Default line.
         menu.Lines.Add(menu.Colour(ScratchpadStr.Scratchpad_PenColorLabel.Text(), config.EffectivePenColor, value => config.PenColor = value,

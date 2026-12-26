@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "रेखाएँ मिटाएँ",
   "widgetsC.scratchpad.penSizeTip": "पेन का आकार {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "टूल दिखाएँ",
-  "widgetsC.scratchpad.undo": "पूर्ववत करें"
+  "widgetsC.scratchpad.undo": "पूर्ववत करें",
+  "scratchpad.chooseDrawing": "चित्र चुनें",
+  "scratchpad.newDrawing": "नया चित्र",
+  "scratchpad.deleted": "यह चित्र हटा दिया गया",
+  "scratchpad.deleteDrawing": "चित्र हटाएँ…",
+  "scratchpad.deleteQuestion": "यह चित्र हटाएँ?",
+  "scratchpad.deleteBody": "\"{name}\" इस PC से, इसे दिखाने वाले हर विजेट के लिए, हटा दिया जाएगा। यह वापस नहीं मिल सकता।",
+  "scratchpad.noDrawings": "इस PC पर अभी कोई चित्र नहीं।",
+  "scratchpad.drawing": "चित्र",
+  "scratchpad.unreadable": "यह चित्र पढ़ा नहीं जा सका।",
+  "scratchpad.notSaved": "सहेजा नहीं गया, फिर से प्रयास जारी"
 }

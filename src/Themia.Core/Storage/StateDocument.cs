@@ -18,8 +18,11 @@ public readonly record struct ParseResult(
     Exception? Error,
     IReadOnlyList<string> Repairs)
 {
-    /// <summary>[S-24051] The document was Themia 1.0.1's and was upgraded: the file it came from still holds the old one.</summary>
+    /// <summary>[S-24051] The document was in an older shape that held what this one does not, and was upgraded: the file it came from still holds the old one.</summary>
     public bool Upgraded { get; init; }
+
+    /// <summary>[S-24566] The drawings its widgets held, for the drawings' own store.</summary>
+    public IReadOnlyList<KeptDrawing> Drawings { get => field ?? []; init; }
 
     public static ParseResult Refused(ParseRefusal refusal, string problem, Exception? error = null)
         => new(null, refusal, problem, error, []);
@@ -90,6 +93,9 @@ public static class StateDocument
         // [S-24432] The desktop icons' one look goes to every view.
         var look = StateUpgrade.GiveViewsTheIconLook(document);
 
+        // [S-24566] What a scratchpad drew goes to the drawings' own store.
+        var drawings = StateUpgrade.MoveDrawingsOut(document);
+
         // [S-14713] A placed widget of a kind merged into another becomes it first, in its place.
         var dropped = KindMerges.Replace(document);
         dropped.AddRange(DropUnknownKinds(document));
@@ -132,7 +138,11 @@ public static class StateDocument
         }
 
         dropped.AddRange(StateRepair.Repair(parsed));
-        return new ParseResult(parsed, ParseRefusal.None, null, null, [.. upgrade ?? [], .. (string[])(look is null ? [] : [look]), .. dropped]) { Upgraded = upgrade is not null };
+        return new ParseResult(parsed, ParseRefusal.None, null, null, [.. upgrade ?? [], .. (string[])(look is null ? [] : [look]), .. dropped])
+        {
+            Upgraded = upgrade is not null || drawings.Count > 0,
+            Drawings = drawings,
+        };
     }
 
     /// <summary>

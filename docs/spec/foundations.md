@@ -849,6 +849,12 @@ step, pure, on the parsed JSON), `Storage/StateDocument.cs`, `Storage/AppStateSt
 - **[S-24051]** The old file is never lost: before the first save over it, a copy goes beside it as `state.before-upgrade-<stamp>.json`
   (whole or not at all, `AtomicFile`). Where that fails nothing is saved over the old file, an error is logged, and the next
   save tries again. Loading writes nothing.
+- **[S-24566]** **A drawing leaves the state file** ([S-24565]): 1.0.1 and every build until 2026-12-26 kept a scratchpad's strokes in its widget.
+  Each drawing, and each scratchpad the user named, goes to the drawings' own store as it stands in the file (`StateUpgrade.MoveDrawingsOut`,
+  at the app's start and for an import), named by the user's title or "Scratchpad", "Scratchpad 2"; the widget then shows it. Its id
+  is made from the widget and the strokes, so a start that never got to save makes no second one. The drawings are on
+  the disk before the state without them is saved (`AppHost.TakeDrawings`), and the old file is kept as after any upgrade ([S-24051]).
+  Tests `StateUpgradeTests.S24566_`.
 - **[S-24052]** A widget's box, fractions of the whole monitor then, is whole cells of its view's grid, counted from the corner of the visible desktop
   ([S-19100], [S-20890]): each edge on its nearest line, so within half a cell of where it was, and shared edges stay shared. The
   view's visible part becomes the arrangement's area. A view that showed the desktop icons chosen for it, or none, lets new ones

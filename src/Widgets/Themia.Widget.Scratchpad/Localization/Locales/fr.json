@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Effacer des traits",
   "widgetsC.scratchpad.penSizeTip": "Épaisseur du stylo : {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Afficher les outils",
-  "widgetsC.scratchpad.undo": "Annuler"
+  "widgetsC.scratchpad.undo": "Annuler",
+  "scratchpad.chooseDrawing": "Choisir un dessin",
+  "scratchpad.newDrawing": "Nouveau dessin",
+  "scratchpad.deleted": "Ce dessin a été supprimé",
+  "scratchpad.deleteDrawing": "Supprimer le dessin…",
+  "scratchpad.deleteQuestion": "Supprimer ce dessin ?",
+  "scratchpad.deleteBody": "« {name} » sera supprimé de ce PC, pour tous les widgets qui l’affichent. Il ne pourra pas être récupéré.",
+  "scratchpad.noDrawings": "Aucun dessin sur ce PC pour l’instant.",
+  "scratchpad.drawing": "Dessin",
+  "scratchpad.unreadable": "Ce dessin n’a pas pu être lu.",
+  "scratchpad.notSaved": "Non enregistrée, nouvel essai"
 }

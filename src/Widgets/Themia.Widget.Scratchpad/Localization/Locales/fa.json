@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "پاک کردن خط‌ها",
   "widgetsC.scratchpad.penSizeTip": "اندازه قلم {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "نمایش ابزارها",
-  "widgetsC.scratchpad.undo": "واگرد"
+  "widgetsC.scratchpad.undo": "واگرد",
+  "scratchpad.chooseDrawing": "انتخاب نقاشی",
+  "scratchpad.newDrawing": "نقاشی جدید",
+  "scratchpad.deleted": "این نقاشی حذف شده است",
+  "scratchpad.deleteDrawing": "حذف نقاشی…",
+  "scratchpad.deleteQuestion": "این نقاشی حذف شود؟",
+  "scratchpad.deleteBody": "«{name}» از این رایانه و از همه ویجت‌هایی که آن را نشان می‌دهند حذف می‌شود. قابل بازیابی نیست.",
+  "scratchpad.noDrawings": "هنوز نقاشی‌ای در این رایانه نیست.",
+  "scratchpad.drawing": "نقاشی",
+  "scratchpad.unreadable": "این نقاشی خوانده نشد.",
+  "scratchpad.notSaved": "ذخیره نشد، تلاش دوباره"
 }

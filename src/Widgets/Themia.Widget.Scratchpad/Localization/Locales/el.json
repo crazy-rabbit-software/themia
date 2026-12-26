@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Σβήσιμο πινελιών",
   "widgetsC.scratchpad.penSizeTip": "Μέγεθος πένας {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Εμφάνιση εργαλείων",
-  "widgetsC.scratchpad.undo": "Αναίρεση"
+  "widgetsC.scratchpad.undo": "Αναίρεση",
+  "scratchpad.chooseDrawing": "Διάλεξε ένα σχέδιο",
+  "scratchpad.newDrawing": "Νέο σχέδιο",
+  "scratchpad.deleted": "Αυτό το σχέδιο διαγράφηκε",
+  "scratchpad.deleteDrawing": "Διαγραφή σχεδίου…",
+  "scratchpad.deleteQuestion": "Διαγραφή αυτού του σχεδίου;",
+  "scratchpad.deleteBody": "Το σχέδιο «{name}» θα διαγραφεί από αυτόν τον υπολογιστή, για κάθε γραφικό στοιχείο που το εμφανίζει. Δεν μπορεί να ανακτηθεί.",
+  "scratchpad.noDrawings": "Δεν υπάρχουν ακόμα σχέδια σε αυτόν τον υπολογιστή.",
+  "scratchpad.drawing": "Σχέδιο",
+  "scratchpad.unreadable": "Δεν ήταν δυνατή η ανάγνωση αυτού του σχεδίου.",
+  "scratchpad.notSaved": "Δεν αποθηκεύτηκε, γίνεται νέα προσπάθεια"
 }

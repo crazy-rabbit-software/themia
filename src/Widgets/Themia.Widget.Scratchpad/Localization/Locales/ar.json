@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "مسح الخطوط",
   "widgetsC.scratchpad.penSizeTip": "حجم القلم {size} بكسل",
   "widgetsC.scratchpad.settings.showTools.label": "إظهار الأدوات",
-  "widgetsC.scratchpad.undo": "تراجع"
+  "widgetsC.scratchpad.undo": "تراجع",
+  "scratchpad.chooseDrawing": "اختر رسمًا",
+  "scratchpad.newDrawing": "رسم جديد",
+  "scratchpad.deleted": "حُذف هذا الرسم",
+  "scratchpad.deleteDrawing": "حذف الرسم…",
+  "scratchpad.deleteQuestion": "هل تريد حذف هذا الرسم؟",
+  "scratchpad.deleteBody": "سيُحذف «{name}» من هذا الكمبيوتر، لكل أداة تعرضه. لا يمكن استرداده.",
+  "scratchpad.noDrawings": "لا توجد رسوم على هذا الكمبيوتر بعد.",
+  "scratchpad.drawing": "الرسم",
+  "scratchpad.unreadable": "تعذرت قراءة هذا الرسم.",
+  "scratchpad.notSaved": "لم تُحفظ، جارٍ إعادة المحاولة"
 }

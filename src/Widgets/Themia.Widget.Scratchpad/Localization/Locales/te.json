@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "గీతలను చెరిపివేయి",
   "widgetsC.scratchpad.penSizeTip": "పెన్ పరిమాణం {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "సాధనాలను చూపించు",
-  "widgetsC.scratchpad.undo": "రద్దు చేయి"
+  "widgetsC.scratchpad.undo": "రద్దు చేయి",
+  "scratchpad.chooseDrawing": "డ్రాయింగ్‌ను ఎంచుకోండి",
+  "scratchpad.newDrawing": "కొత్త డ్రాయింగ్",
+  "scratchpad.deleted": "ఈ డ్రాయింగ్ తొలగించబడింది",
+  "scratchpad.deleteDrawing": "డ్రాయింగ్‌ను తొలగించు…",
+  "scratchpad.deleteQuestion": "ఈ డ్రాయింగ్‌ను తొలగించాలా?",
+  "scratchpad.deleteBody": "\"{name}\" ఈ PC నుండి, దాన్ని చూపించే ప్రతి విడ్జెట్ నుండి తొలగించబడుతుంది. దాన్ని తిరిగి పొందడం సాధ్యం కాదు.",
+  "scratchpad.noDrawings": "ఈ PCలో ఇంకా డ్రాయింగ్‌లు లేవు.",
+  "scratchpad.drawing": "డ్రాయింగ్",
+  "scratchpad.unreadable": "ఈ డ్రాయింగ్‌ను చదవలేకపోయాము.",
+  "scratchpad.notSaved": "సేవ్ కాలేదు, మళ్లీ ప్రయత్నిస్తోంది"
 }

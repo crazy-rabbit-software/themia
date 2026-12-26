@@ -124,7 +124,7 @@ screen-time history, the launcher, the picker's owner window); a config's sync w
 clipboard history through `IKeepsClipboardHistory`; the account widgets read `Office` (calendars, contacts, meetings),
 `Mail` and `Tasks` (`ITaskSource`, its feeds and `ILocalTaskLists`) and a kit widget `Services`, while the sync
 services behind them stay host code; their menu lines read `SettingsHost.Office`, `Tasks` and `AccountsWith(feature)`
-and choose accounts with `AccountMenuLines` (or the SDK's `OfficeMenuLines`, [S-20030]). The stores' files (`notes/`,
+and choose accounts with `AccountMenuLines` (or the SDK's `OfficeMenuLines`, [S-20030]). The stores' files (`notes/`, `drawings/`,
 `habits.json`, `usage_stats.json`) stay host code with their validation; `LocalStoreFixtureTests` pins their shapes. A
 host test that needs a real widget (the seed, placement, the add menu, styles over every kind) lives in
 `tests/Themia.Modules.Tests`, which has every widget and Core's internals; Core's own tests run over a registry of no

@@ -180,6 +180,30 @@ internal sealed partial class AppHost : IDisposable
 
         // [S-1340] The notes every Notes widget shares, in notes\ beside the state file.
         AppServices.Notes = new Notes.NotePool(new Themia.Core.Notes.NoteStore(Themia.Core.Notes.NoteStore.DirectoryBeside(store.Path)));
+
+        // [S-24565] The drawings every Scratchpad widget shares, in drawings\ beside the state file.
+        AppServices.Drawings = new Notes.NotePool(Themia.Core.Notes.NoteStore.Drawings(store.Path));
+    }
+
+    /// <summary>
+    /// [S-24566] The drawings a file kept in its widgets go to the drawings' own store before the state without them is saved. Any the disk
+    /// refuses now stay in memory for its next try, and the file they came from is kept beside the new one ([S-24051]).
+    /// </summary>
+    internal void TakeDrawings(IReadOnlyList<Themia.Core.Storage.KeptDrawing> drawings)
+    {
+        if (drawings.Count == 0 || AppServices.Drawings is not { } pool)
+        {
+            return;
+        }
+
+        // What the title bar said over it: the user's word, else the widget's own name.
+        var kind = ModuleCatalog.TryFind("scratchpad", out var pad) ? pad.Label.Text() : string.Empty;
+        var kept = drawings.Count(d => pool.Adopt(d.Id, d.Title ?? kind, d.Content));
+        Log.Info(Scope, $"{kept} of {drawings.Count} drawing(s) moved out of the settings");
+        if (kept == drawings.Count)
+        {
+            SaveSoon();
+        }
     }
 
     public AppState State { get; }
@@ -418,6 +442,12 @@ internal sealed partial class AppHost : IDisposable
                     await notes.FlushAsync().ConfigureAwait(true);
                 }
 
+                // [S-24565] The last stroke, likewise.
+                if (AppServices.Drawings is { } drawings)
+                {
+                    await drawings.FlushAsync().ConfigureAwait(true);
+                }
+
                 // [S-2606] A change queued a moment before exit, and the last sync's shelves.
                 await Sync.FlushAsync().ConfigureAwait(true);
             }
@@ -498,6 +528,7 @@ internal sealed partial class AppHost : IDisposable
         AppServices.Tasks = null;
         AppServices.Habits = null;
         AppServices.Notes = null;
+        AppServices.Drawings = null;
         AppServices.Accounts = null;
         Accounts.SignedOut -= Sync.Purge;
         Accounts.Dispose();

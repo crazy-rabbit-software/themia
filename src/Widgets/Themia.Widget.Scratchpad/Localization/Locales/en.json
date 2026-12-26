@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Erase strokes",
   "widgetsC.scratchpad.penSizeTip": "Pen size {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Show tools",
-  "widgetsC.scratchpad.undo": "Undo"
+  "widgetsC.scratchpad.undo": "Undo",
+  "scratchpad.chooseDrawing": "Choose a drawing",
+  "scratchpad.newDrawing": "New drawing",
+  "scratchpad.deleted": "This drawing was deleted",
+  "scratchpad.deleteDrawing": "Delete drawing…",
+  "scratchpad.deleteQuestion": "Delete this drawing?",
+  "scratchpad.deleteBody": "\"{name}\" will be deleted from this PC, for every widget showing it. It cannot be recovered.",
+  "scratchpad.noDrawings": "No drawings on this PC yet.",
+  "scratchpad.drawing": "Drawing",
+  "scratchpad.unreadable": "This drawing could not be read.",
+  "scratchpad.notSaved": "Not saved, trying again"
 }

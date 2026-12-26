@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "擦除笔画",
   "widgetsC.scratchpad.penSizeTip": "笔触大小 {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "显示工具",
-  "widgetsC.scratchpad.undo": "撤消"
+  "widgetsC.scratchpad.undo": "撤消",
+  "scratchpad.chooseDrawing": "选择绘图",
+  "scratchpad.newDrawing": "新建绘图",
+  "scratchpad.deleted": "此绘图已删除",
+  "scratchpad.deleteDrawing": "删除绘图…",
+  "scratchpad.deleteQuestion": "要删除此绘图吗？",
+  "scratchpad.deleteBody": "“{name}”将从此电脑中删除，所有显示它的小组件都会受影响。删除后无法恢复。",
+  "scratchpad.noDrawings": "此电脑上还没有绘图。",
+  "scratchpad.drawing": "绘图",
+  "scratchpad.unreadable": "无法读取此绘图。",
+  "scratchpad.notSaved": "未保存，正在重试"
 }

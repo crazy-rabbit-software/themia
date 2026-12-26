@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "線を消す",
   "widgetsC.scratchpad.penSizeTip": "ペンの太さ {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "ツールを表示",
-  "widgetsC.scratchpad.undo": "元に戻す"
+  "widgetsC.scratchpad.undo": "元に戻す",
+  "scratchpad.chooseDrawing": "絵を選択",
+  "scratchpad.newDrawing": "新しい絵",
+  "scratchpad.deleted": "この絵は削除されました",
+  "scratchpad.deleteDrawing": "絵を削除…",
+  "scratchpad.deleteQuestion": "この絵を削除しますか?",
+  "scratchpad.deleteBody": "「{name}」はこの PC から削除され、表示しているすべてのウィジェットから消えます。復元できません。",
+  "scratchpad.noDrawings": "この PC にはまだ絵がありません。",
+  "scratchpad.drawing": "絵",
+  "scratchpad.unreadable": "この絵を読み込めませんでした。",
+  "scratchpad.notSaved": "未保存、再試行しています"
 }

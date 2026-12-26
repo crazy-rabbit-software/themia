@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "સ્ટ્રોક ભૂંસો",
   "widgetsC.scratchpad.penSizeTip": "પેનનું કદ {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "સાધનો બતાવો",
-  "widgetsC.scratchpad.undo": "પૂર્વવત્ કરો"
+  "widgetsC.scratchpad.undo": "પૂર્વવત્ કરો",
+  "scratchpad.chooseDrawing": "ચિત્ર પસંદ કરો",
+  "scratchpad.newDrawing": "નવું ચિત્ર",
+  "scratchpad.deleted": "આ ચિત્ર કાઢી નખાયું છે",
+  "scratchpad.deleteDrawing": "ચિત્ર કાઢી નાખો…",
+  "scratchpad.deleteQuestion": "આ ચિત્ર કાઢી નાખીએ?",
+  "scratchpad.deleteBody": "\"{name}\" આ PC પરથી, તેને બતાવતાં દરેક વિજેટ માટે, કાઢી નખાશે. તે પાછું મેળવી શકાશે નહીં.",
+  "scratchpad.noDrawings": "આ PC પર હજી કોઈ ચિત્રો નથી.",
+  "scratchpad.drawing": "ચિત્ર",
+  "scratchpad.unreadable": "આ ચિત્ર વાંચી શકાયું નહીં.",
+  "scratchpad.notSaved": "સાચવી નથી, ફરી પ્રયાસ ચાલુ છે"
 }

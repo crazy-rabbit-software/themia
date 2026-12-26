@@ -10,5 +10,15 @@
   "widgetsC.scratchpad.eraseStrokes": "Burahin ang mga guhit",
   "widgetsC.scratchpad.penSizeTip": "Laki ng pen {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Ipakita ang mga tool",
-  "widgetsC.scratchpad.undo": "I-undo"
+  "widgetsC.scratchpad.undo": "I-undo",
+  "scratchpad.chooseDrawing": "Pumili ng drawing",
+  "scratchpad.newDrawing": "Bagong drawing",
+  "scratchpad.deleted": "Binura ang drawing na ito",
+  "scratchpad.deleteDrawing": "Burahin ang drawing…",
+  "scratchpad.deleteQuestion": "Burahin ang drawing na ito?",
+  "scratchpad.deleteBody": "Buburahin ang \"{name}\" sa PC na ito, para sa bawat widget na nagpapakita nito. Hindi na ito mababawi.",
+  "scratchpad.noDrawings": "Wala pang drawing sa PC na ito.",
+  "scratchpad.drawing": "Drawing",
+  "scratchpad.unreadable": "Hindi mabasa ang drawing na ito.",
+  "scratchpad.notSaved": "Hindi na-save, sinusubukan ulit"
 }

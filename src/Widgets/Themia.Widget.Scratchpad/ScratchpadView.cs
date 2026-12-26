@@ -27,14 +27,8 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// A surface to draw on.
 /// <para>
-/// <b>The drawing is kept as strokes, not as a picture.</b> The original web widget serialised its
-/// canvas to a base64 PNG and stored that in the widget's config; here that would be wrong three
-/// times over. The state file is one document written atomically by a single writer, so a few
-/// hundred kilobytes of base64 would be rewritten in full every time <i>any</i> widget saved —
-/// dragging a clock across the desktop would rewrite the sketch. A bitmap is also pinned to the
-/// size it was captured at, so every resize resamples it and the drawing goes soft, while strokes
-/// are redrawn at whatever size the widget now is and stay sharp. And strokes can be undone, erased
-/// one at a time and read in the file; a PNG can only be replaced. See <see cref="ScratchpadConfig"/>.
+/// [S-24565] The widget is a window onto a drawing kept on this PC (<see cref="PadDrawing"/>, <see cref="IWidgetHost.Drawings"/>), as a Notes widget is onto a
+/// note: its config holds only which. The drawing is strokes, not a picture, so it stays sharp at every size and can be erased one stroke at a time.
 /// </para>
 /// <para>
 /// <b>What the eraser does changed with it.</b> The original cut pixels with
@@ -108,8 +102,11 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     /// <summary>[S-1498] The eraser is the chosen tool (the row's, or full screen's).</summary>
     private bool _eraserOn;
 
-    public ScratchpadView()
+    /// <param name="host">Where the drawings are kept.</param>
+    public ScratchpadView(IWidgetHost host)
     {
+        _host = host;
+        _picker = new HeadPicker(_headTools, this, Glyphs.Photo, () => ScratchpadStr.Scratchpad_ChooseDrawing.Text(), () => _page.Pool is { } pool && !_detached ? PickerLines(pool.Notes) : [], on => _surface?.RequestTextInput(on));
         FillHead();
 
         // The clear role rather than no brush: a panel with a null background is not hit-testable at
@@ -133,6 +130,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         _face = new Face(this);
         _face.Tapped += OnFaceTapped;
         _frame.Add(_face);
+        _frame.Add(_message);
 
         _pad.PointerPressed += OnPointerPressed;
         _pad.PointerMoved += OnPointerMoved;
@@ -150,10 +148,10 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     /// <summary>[S-20240] The head's title and the body beside it; where it stands is the frame's (root [S-20290]). The pad measures itself.</summary>
     private void FillHead()
     {
-        // [S-20240] A drawing has no words to search. [S-20299] Its name is the user's own word for the pad, the widget's while there is none.
+        // [S-20240] A drawing has no words to search. [S-24567] Its name is the drawing's, the widget's while there is none.
         _frame.Least(static () => OneSize.FormsDecide);
         _frame.Head.Searchable = false;
-        _frame.Titled(static () => ScratchpadStr.Widget_Scratchpad_Label.Text());
+        _frame.Titled(static () => ScratchpadStr.Widget_Scratchpad_Label.Text(), () => _page.Name, Rename);
         BuildHeadTools();
         Children.Add(_frame);
     }
@@ -178,7 +176,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     /// <summary>[S-21711] A press on a drawing that is not drawn on opens it full screen.</summary>
     private void OnFaceTapped(object sender, TappedRoutedEventArgs args)
     {
-        if (!_plan.Draws)
+        if (!_plan.Draws && _page.Drawable)
         {
             args.Handled = true;
             EnterFullScreen();
@@ -193,7 +191,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     /// </summary>
     private async Task AskToClearAsync(FrameworkElement anchor)
     {
-        if (_config.Strokes.Count == 0)
+        if (Drawing.Strokes.Count == 0)
         {
             return;
         }
@@ -214,12 +212,21 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     {
         get
         {
-            List<WidgetAction> actions = [.. _frame.Actions];
+            List<WidgetAction> actions = [.. Named ? _frame.Actions : [], .. _page.Pool is null ? [] : _picker.Actions];
+            if (!_page.Drawable)
+            {
+                return actions;
+            }
 
             actions.Add(FullScreen.Line(EnterFullScreen));
-            if (_config.Strokes.Count > 0)
+            if (Drawing.Strokes.Count > 0)
             {
                 actions.Add(new(Glyphs.Delete, ScratchpadStr.WidgetsC_Scratchpad_ClearDrawing.Text(), () => _ = AskToClearAsync(this), MenuSection.Remove));
+            }
+
+            if (_page.State == PadState.Ready && _page.Id is { } id)
+            {
+                actions.Add(new(Glyphs.Delete, ScratchpadStr.Scratchpad_DeleteDrawing.Text(), () => _ = DeleteAsync(id), MenuSection.Remove));
             }
 
             return actions;
@@ -237,6 +244,13 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     {
         // Nothing to tick: a drawing changes when it is drawn on.
         Strings.Changed += OnLanguage;
+        _page.Pool = _host.Drawings;
+        if (_page.Pool is not null)
+        {
+            _page.Pool.Changed += OnPoolChanged;
+            _page.Pool.SaveStateChanged += TellUnsaved;
+        }
+
         _frame.Attach(_surface);
         ApplyConfig(config);
     }
@@ -245,25 +259,15 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     private void OnLanguage(Locale locale)
     {
         _frame.Relabel();
+        _picker.Relabel();
         _hint.Text = ScratchpadStr.Scratchpad_DrawHere.Text();
         Stand();
     }
 
     public void ApplyConfig(WidgetConfig config)
     {
-        var incoming = config as ScratchpadConfig ?? new ScratchpadConfig();
-
-        if (!ReferenceEquals(incoming, _config))
-        {
-            // A different config object means a different widget's drawing — a paste, a duplicate,
-            // a view switch. Whatever is half-drawn here belongs to the old one, and the undo stack
-            // refers to strokes that are no longer on this pad.
-            AbandonStroke();
-            _undo.Clear();
-            _config = incoming;
-        }
-
-        Stand();
+        _config = config as ScratchpadConfig ?? new ScratchpadConfig();
+        Resolve();
     }
 
     public void Detach()
@@ -281,6 +285,11 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         _detached = true;
         _frame.Detach();
         Strings.Changed -= OnLanguage;
+        if (_page.Pool is not null)
+        {
+            _page.Pool.Changed -= OnPoolChanged;
+            _page.Pool.SaveStateChanged -= TellUnsaved;
+        }
 
         ReleaseCapture();
 
@@ -303,7 +312,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         // Left button (or a pen's tip or eraser end) only: a right press opens the card's context
         // menu and must not paint.
         var properties = args.GetCurrentPoint(_pad).Properties;
-        if (_detached || !(_plan.Draws || IsFullScreen) || !(properties.IsLeftButtonPressed || properties.IsEraser))
+        if (_detached || !_page.Drawable || !(_plan.Draws || IsFullScreen) || !(properties.IsLeftButtonPressed || properties.IsEraser))
         {
             return;
         }
@@ -460,9 +469,9 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         var radius = _config.EffectivePenWidth * InkGeometry.EraserScale / 2;
         var target = room.At(probe);
 
-        for (var i = _config.Strokes.Count - 1; i >= 0; i--)
+        for (var i = Drawing.Strokes.Count - 1; i >= 0; i--)
         {
-            var points = InkGeometry.Unpack(_config.Strokes[i].Points);
+            var points = InkGeometry.Unpack(Drawing.Strokes[i].Points);
             var scaled = new List<InkPoint>(points.Count);
 
             foreach (var point in points)
@@ -478,9 +487,9 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
             // One undo entry for the whole sweep, not one per stroke: an eraser drag is a single
             // thing the user did, and undoing it twenty times is not undo.
             _erasing ??= new Change(ChangeKind.Erase);
-            _erasing.Removed.Add((i, _config.Strokes[i]));
+            _erasing.Removed.Add((i, Drawing.Strokes[i]));
 
-            _config.Strokes.RemoveAt(i);
+            Drawing.Strokes.RemoveAt(i);
 
             if (i < _visuals.Count)
             {
@@ -511,7 +520,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
 
         if (_current.Count > 0)
         {
-            if (_config.Strokes.Count >= InkGeometry.MaxStrokes)
+            if (Drawing.Strokes.Count >= InkGeometry.MaxStrokes)
             {
                 // Refusing beats dropping the oldest stroke: the pad is the user's, and silently
                 // deleting part of their drawing to make room for more of it is not a trade they
@@ -529,7 +538,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
                 Points = Kept(_current),
             };
 
-            _config.Strokes.Add(stroke);
+            Drawing.Strokes.Add(stroke);
             Remember(new Change(ChangeKind.Add));
 
             // The line that was drawn live IS the stroke's visual once it is a single point or more
@@ -546,8 +555,8 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
 
         if (changed)
         {
-            // The store coalesces; there is no second debounce here, and no second writer.
-            _surface?.RequestSave();
+            // The pool coalesces; there is no second debounce here, and no second writer.
+            _page.Save();
         }
 
         UpdateTools();
@@ -593,9 +602,9 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         {
             change.Removed.Clear();
 
-            for (var i = 0; i < _config.Strokes.Count; i++)
+            for (var i = 0; i < Drawing.Strokes.Count; i++)
             {
-                change.Removed.Add((i, _config.Strokes[i]));
+                change.Removed.Add((i, Drawing.Strokes[i]));
             }
         }
 
@@ -619,8 +628,8 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
 
         switch (change.Kind)
         {
-            case ChangeKind.Add when _config.Strokes.Count > 0:
-                _config.Strokes.RemoveAt(_config.Strokes.Count - 1);
+            case ChangeKind.Add when Drawing.Strokes.Count > 0:
+                Drawing.Strokes.RemoveAt(Drawing.Strokes.Count - 1);
                 break;
 
             case ChangeKind.Clear:
@@ -628,7 +637,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
                 // Ascending, so each stroke lands back at the index it was taken from.
                 foreach (var (index, stroke) in change.Removed)
                 {
-                    _config.Strokes.Insert(Math.Clamp(index, 0, _config.Strokes.Count), stroke);
+                    Drawing.Strokes.Insert(Math.Clamp(index, 0, Drawing.Strokes.Count), stroke);
                 }
 
                 break;
@@ -638,21 +647,21 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         }
 
         Stand();
-        _surface?.RequestSave();
+        _page.Save();
     }
 
     private void ClearAll()
     {
-        if (_config.Strokes.Count == 0)
+        if (Drawing.Strokes.Count == 0)
         {
             return;
         }
 
         Remember(new Change(ChangeKind.Clear));
-        _config.Strokes.Clear();
+        Drawing.Strokes.Clear();
 
         Stand();
-        _surface?.RequestSave();
+        _page.Save();
     }
 
     /// <summary>[S-1498] Choose the eraser, or the pen again.</summary>
@@ -705,7 +714,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         _live = null;
         _shown = Placed();
 
-        foreach (var stroke in _config.Strokes)
+        foreach (var stroke in Drawing.Strokes)
         {
             _visuals.Add(Draw(stroke));
         }
