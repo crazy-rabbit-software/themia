@@ -166,7 +166,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
     {
         _ticker = ticker;
         _frame.Attach(_surface);
-        _feed.Attach(DispatcherQueue);
+        _feed.Attach(DispatcherQueue, ticker.Hold());
         _opensLight.Attach();
 
         // [S-1110] The words follow the app's language. A static event: Detach unsubscribes.

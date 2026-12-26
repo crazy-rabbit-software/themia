@@ -25,6 +25,7 @@ public sealed class NowPlayingFeed : IDisposable
     private readonly Action _changed;
     private IMediaSession? _session;
     private DispatcherQueue? _queue;
+    private Ticker.Guard? _guard;
     private CancellationTokenSource? _reader;
     private int _generation;
     private bool _detached = true;
@@ -68,9 +69,12 @@ public sealed class NowPlayingFeed : IDisposable
     public int Generation => _generation;
 
     /// <summary>Open the session (once) and start listening on <paramref name="queue"/>'s thread.</summary>
-    public void Attach(DispatcherQueue queue)
+    /// <param name="guard">[S-24306] The card's, this feed's to let go: while nobody sees it a player's news waits, and is read once when it is in sight again. Null: read at once.</param>
+    public void Attach(DispatcherQueue queue, Ticker.Guard? guard = null)
     {
         _queue = queue;
+        _guard?.Dispose();
+        _guard = guard;
         _detached = false;
         _session ??= _media.Open(OnSessionChanged);
         _ = StartAsync();
@@ -101,9 +105,21 @@ public sealed class NowPlayingFeed : IDisposable
             return;
         }
 
-        if (_queue is not { } queue || !queue.TryEnqueue(Reload))
+        if (_queue is not { } queue || !queue.TryEnqueue(News))
         {
             Log.Debug(Scope, "a session change arrived with no dispatcher to draw it on");
+        }
+    }
+
+    private void News()
+    {
+        if (_guard is { } guard)
+        {
+            guard.Run(Reload);
+        }
+        else
+        {
+            Reload();
         }
     }
 
@@ -342,6 +358,8 @@ public sealed class NowPlayingFeed : IDisposable
         _reader?.Cancel();
         _reader = null;
         _playing.Dispose();
+        _guard?.Dispose();
+        _guard = null;
         _session?.Dispose();
         _session = null;
     }
