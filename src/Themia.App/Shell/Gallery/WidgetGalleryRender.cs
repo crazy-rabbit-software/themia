@@ -494,11 +494,11 @@ internal static class WidgetGalleryRender
                     kept &= sheet.Tiles.Count > 0 && sheet.Tiles.All(t => t.Slot is { } slot && sheet.Columns[slot.Column].Holds(t.Box));
                 }
 
-                // [S-16721] A title over every card where the tab has them (a tab in sections, [S-23980], its headings instead), each over its own
+                // [S-16721] A title over every card where the tab has them (no shipped one, [S-23983]: its sections' headings alone, where it has any), each over its own
                 // card's top; [S-17223] a group of touching cards stands under one title across it.
                 titled &= sheet.Title > 0
                     ? gallery.Labels.Count == sheet.Tiles.Count(t => t.Group is null) + sheet.Groups.Count + sheet.Headings.Count
-                    : sheet.Title == 0 && gallery.Labels.Count == sheet.Headings.Count && sheet.Headings.Count > 0;
+                    : sheet.Title == 0 && gallery.Labels.Count == sheet.Headings.Count;
                 columns.Add($"{gallery.Categories[i].Id} {sheet.Columns.Count} ({string.Join("+", sheet.Columns.Select(c => c.W))}) ragged {WidgetGallery.Ragged(sheet)}");
                 holed += h;
                 foreach (var scrolled in new[] { 0, gallery.MostScroll })
@@ -581,7 +581,7 @@ internal static class WidgetGalleryRender
             Expect(whole, $"{at}: whole widgets and ready-made groups only: no family's small part");
             Expect(holed == 0, $"{at}: [S-16552] every category a column bento: no cell of a column empty between its cards ({holed})");
             Expect(sampled.Count == 0, $"{at}: [S-23981] every one-reading card of the Weather tab says its sample's reading ({string.Join(", ", sampled)})");
-            Expect(titled, $"{at}: [S-16721] [S-16725] [S-17223] a small title over every card, one across a group of touching cards; a tab in sections its headings alone");
+            Expect(titled, $"{at}: [S-16721] [S-16725] [S-17223] a small title over every card, one across a group of touching cards; a tab in sections its headings alone, or none");
             Expect(acrossKept, $"{at}: [S-17161] the tabs wider than the view ({(across.Count == 0 ? "none" : string.Join(", ", across))}) scroll across by whole cells to their last column, nothing narrowed");
             Expect(curated.Count > 0 && kept, $"{at}: [S-16740] [S-16743] the curated tabs ({string.Join(", ", curated)}) draw their layouts: every widget a slot of its file, inside its column");
             Expect(gallery.Categories.SelectMany(c => c.Pieces).All(p => p.Group is null), $"{at}: [S-16723] no ready-made group in the gallery");
