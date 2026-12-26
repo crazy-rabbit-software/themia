@@ -513,6 +513,9 @@ busy desktop ([S-6601]), Debug, private bytes.
 - **[S-24304]** **The local grid is one small picture** (`LocalGridPicture`): the lines in the box and its fade, drawn when the block
   reaches another cell, let go once it has faded. It was ten shapes of the display's size on each display: 512 MB of graphics
   memory after a move over two 4K displays, now 171.
+- **[S-24306]** **A player's news waits while nobody sees the music card.** Players say where they are in a song every few seconds, and
+  each time the card read the session and was laid again; now that is done once, when it is in sight again (`NowPlayingFeed.Attach`). The folder
+  widget does the same ([S-24305]). Two full desktops with nobody at the PC: 250 ms of processor time a minute, now 93.
 - **[S-6611]** The GC's gen0 budget is 4 MB (`GCgen0size`, compiled into the Native AOT binary as a
   runtime option, `Themia.App.csproj`), so its ceiling is 6 MB instead of about 15 MB: the managed heap
   holds a few MB of live objects, and the default budget kept 15 to 25 MB committed for garbage not yet
