@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "Cire daga wannan duba",
   "desktop.automation.list": "Tebur",
   "desktop.viewIcons.placeNew": "Sanya sababbin gumakan tebur",
+  "desktop.viewIcons.size": "Girman gumakan tebur",
+  "desktop.viewIcons.layout": "Tsarin gumakan tebur",
   "desktop.viewIcons.waiting": "Sababbin gumaka suna jira a taskar widget, a ƙarƙashin Ba a kan {view} ba.",
   "desktop.hideFromView": "Ɓoye daga wannan duba",
   "desktop.restore.skipped": {

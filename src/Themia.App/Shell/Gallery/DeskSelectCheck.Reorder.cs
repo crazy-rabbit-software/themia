@@ -134,7 +134,7 @@ internal static partial class DeskSelectCheck
             surface.CommitMove(Card(7));
             var after = Side(7);
             var fits = Same(overBox, Card(7).LiveRect);
-            var desktop = DesktopLook.Desktop.IconSide;
+            var desktop = surface.Layout.View.IconLook.IconSide;
             report.Expect(before == desktop && over == look.IconSide && off == desktop && after == look.IconSide && fits && restored && !Card(7).IsFaulted,
                 $"a free icon held over the fence ({name}): icon {before:0} free, {over:0} over it (the fence's {look.IconSide:0}), {off:0} off it again, {after:0} after the drop; in the box it lands in {fits}; the fence's items back while it is off {restored}");
 

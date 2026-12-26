@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "Retirer de cette vue",
   "desktop.automation.list": "Bureau",
   "desktop.viewIcons.placeNew": "Placer les nouvelles icônes du Bureau",
+  "desktop.viewIcons.size": "Taille des icônes du Bureau",
+  "desktop.viewIcons.layout": "Disposition des icônes du Bureau",
   "desktop.viewIcons.waiting": "Les nouvelles icônes attendent dans la galerie de widgets, sous « Absentes de {view} ».",
   "desktop.hideFromView": "Masquer de cette vue",
   "desktop.restore.skipped": {

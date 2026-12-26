@@ -54,7 +54,7 @@ public static class DesktopDisplays
     /// <paramref name="connected"/> are the ids of every connected display (switched off for Themia or
     /// not: the state says which); <paramref name="shown"/> the views the live surfaces show; <paramref name="primary"/> the
     /// primary display's, or the first shown one's while the primary is switched off (null while neither has a surface); <paramref name="listing"/> the desktop's items
-    /// as last read; <paramref name="cellDip"/> the item widget's cell.
+    /// as last read; <paramref name="cellOf"/> the item widget's cell on a view.
     /// <list type="number">
     /// <item>A stand-in that is gone, shows another item now or was moved off its cell is the user's
     /// own from then on (its record goes, the widget stays); one whose item another shown view shows
@@ -76,9 +76,10 @@ public static class DesktopDisplays
         IReadOnlyList<DesktopShownView> shown,
         DesktopShownView? primary,
         IReadOnlyList<DesktopItem> listing,
-        (double Width, double Height) cellDip)
+        Func<ViewState, SizeDip> cellOf)
     {
         ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(cellOf);
         ArgumentNullException.ThrowIfNull(connected);
         ArgumentNullException.ThrowIfNull(shown);
         ArgumentNullException.ThrowIfNull(listing);
@@ -128,7 +129,7 @@ public static class DesktopDisplays
                 .Select(state.FindView)
                 .OfType<ViewState>();
 
-            var size = DesktopGrid.IconSize(new SizeDip(cellDip.Width, cellDip.Height), main.Screen);
+            var size = DesktopGrid.IconSize(cellOf(target), main.Screen);
             var occupied = DesktopGrid.Occupied(main.Layout, removes);
             var added = new HashSet<string>(DesktopItemKeys.Comparer);
             foreach (var view in stranded)
@@ -168,7 +169,7 @@ public static class DesktopDisplays
             // [S-11887] The view's icons settled by the one rule: valid ones stay, an icon outside the visible area the view
             // was made on, of another box or on another icon is laid round them, the widgets and the stand-ins just laid in.
             var own = ArrangementScreens.Own(view.Layout);
-            var size = DesktopGrid.IconSize(new SizeDip(cellDip.Width, cellDip.Height), own);
+            var size = DesktopGrid.IconSize(cellOf(held), own);
             // [S-13042] A fence's icons are its own to lay: the settle moves the free ones.
             var icons = DesktopFences.FreeIcons(view.Layout).Where(w => !removes.Contains(w.Id)).ToList();
             var others = view.Layout.Widgets.Where(w => !removes.Contains(w.Id) && w.Config is not IDesktopItemConfig).Select(w => w.Rect).ToList();
@@ -191,7 +192,7 @@ public static class DesktopDisplays
     /// [S-5560]..[S-5562] Carry out <paramref name="plan"/>: stand-ins taken away, widgets moved, new
     /// stand-ins made by <paramref name="create"/> and recorded with their cells.
     /// </summary>
-    public static void Apply(AppState state, DesktopDisplayPlan plan, (double Width, double Height) cellDip, Func<DesktopItem, FracRect, WidgetInstance> create)
+    public static void Apply(AppState state, DesktopDisplayPlan plan, Func<DesktopItem, FracRect, WidgetInstance> create)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(plan);

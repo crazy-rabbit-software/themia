@@ -76,7 +76,7 @@ internal sealed partial class DesktopItemView : IWidgetSample
     /// <summary>Draw an own icon: a copy of the card's config (its name lines, its click) changed by <paramref name="set"/>; nothing is stored.</summary>
     private void ShowOwn(Action<DesktopItemConfig> set)
     {
-        var shown = new DesktopItemConfig { LabelLines = _config.LabelLines, ClickMode = _config.ClickMode, HeldLook = _config.HeldLook };
+        var shown = new DesktopItemConfig { LabelLines = _config.LabelLines, ClickMode = _config.ClickMode, HeldLook = _config.HeldLook, ViewLook = _config.ViewLook };
         _heldFace = null;
         set(shown);
         _config = shown;

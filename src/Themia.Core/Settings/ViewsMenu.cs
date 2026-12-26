@@ -83,7 +83,7 @@ public static class ViewsMenu
 
     /// <summary>
     /// [S-2313] One view's card: its head (mark, name, where it is shown and its widgets, Show on this display, Duplicate and
-    /// Delete), and opened its Name, Icon, Colour and what it does with new desktop icons.
+    /// Delete), and opened its Name, Icon, Colour, what it does with new desktop icons and how it draws them.
     /// </summary>
     private static SettingsSubmenu View(IViewsMenuHost host, ViewState view, SettingsOrder order)
     {
@@ -93,6 +93,18 @@ public static class ViewsMenu
         var widgets = Str.Shell_Views_WidgetCount.Plural(view.Widgets.Count);
         var here = ShownOn(state, host.DisplayId) == id;
         var last = state.Views.Count <= 1;
+
+        SettingsRadio Size(DesktopIconSize value, Str text) => new(
+            Keys.IconSize(id) + "/" + value.ToString().ToLowerInvariant(), text.Text(), view.IconSize == value, () => Set(target => target.IconSize = value));
+        SettingsRadio Layout(DesktopIconLayout value, Str text) => new(
+            Keys.IconLayout(id) + "/" + value.ToString().ToLowerInvariant(), text.Text(), view.IconLayout == value, () => Set(target => target.IconLayout = value));
+        void Set(Action<ViewState> set) => host.Mutate(s =>
+        {
+            if (s.FindView(id) is { } target)
+            {
+                set(target);
+            }
+        });
 
         List<SettingsLine> lines =
         [
@@ -130,6 +142,20 @@ public static class ViewsMenu
             {
                 Value = view.NewIcons == NewDesktopIcons.Placed ? null : Str.Desktop_ViewIcons_Waiting.Format(("view", view.Name)),
             },
+
+            // [S-24430] How its desktop icons are drawn, the setting its desktop's own View › menu sets too.
+            new SettingsChoice(Keys.IconSize(id), Str.Desktop_ViewIcons_Size.Text(), Glyphs.View,
+            [
+                Size(DesktopIconSize.Small, Str.Desktop_Icons_Small),
+                Size(DesktopIconSize.Medium, Str.Desktop_Icons_Medium),
+                Size(DesktopIconSize.Large, Str.Desktop_Icons_Large),
+            ]),
+            new SettingsChoice(Keys.IconLayout(id), Str.Desktop_ViewIcons_Layout.Text(), Glyphs.BulletList,
+            [
+                Layout(DesktopIconLayout.Below, Str.Desktop_Icons_TextBelow),
+                Layout(DesktopIconLayout.Beside, Str.Desktop_Icons_TextBeside),
+                Layout(DesktopIconLayout.IconOnly, Str.Desktop_Icons_IconOnly),
+            ]),
         ];
 
         return new SettingsSubmenu(key, view.Name, Mark(view), lines)
@@ -233,5 +259,11 @@ public static class ViewsMenu
 
         /// <summary>[S-5529] A view's switch for new desktop icons.</summary>
         public static string NewIcons(string viewId) => View(viewId) + "/new-icons";
+
+        /// <summary>[S-24430] The size of a view's desktop icons.</summary>
+        public static string IconSize(string viewId) => View(viewId) + "/icon-size";
+
+        /// <summary>[S-24430] How a view's desktop icons lay out their names.</summary>
+        public static string IconLayout(string viewId) => View(viewId) + "/icon-layout";
     }
 }

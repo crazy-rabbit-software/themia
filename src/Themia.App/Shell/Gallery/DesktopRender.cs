@@ -75,9 +75,8 @@ internal static class DesktopRender
         // [S-13970] The desktop's icon layout for this render: the cell and where the name stands follow it.
         var size = Choice(run, "--icon-size", DesktopIconSize.Medium, "small|medium|large");
         var layout = Choice(run, "--icon-layout", DesktopIconLayout.Below, "below|beside|icononly");
-        DesktopCell.Apply(size);
-        DesktopCell.Apply(layout);
-        var grid = DesktopCell.Grid(size, layout);
+        var look = new DesktopLook(size, layout);
+        var grid = look.Cell;
 
         // [S-13974] Room under the last row for icon only's names, which stand past their cells.
         var hangRoom = DesktopCell.NameOverhangs(layout) ? (DesktopCell.HoverLines * Themia.Sdk.Kit.FamilyType.CaptionLine) + Cell : 0;
@@ -113,7 +112,9 @@ internal static class DesktopRender
                     var x = Cell + (column * box.Width);
                     var y = Cell + (row * box.Height);
                     var rect = new FracRect(x / ScreenWidth, y / ScreenHeight, box.Width / ScreenWidth, box.Height / ScreenHeight);
-                    var card = new WidgetCard(host, WidgetInstance.Create(kind.Id, rect)) { Width = box.Width, Height = box.Height };
+                    var icon = WidgetInstance.Create(kind.Id, rect);
+                    ((IDesktopItemConfig)icon.Config).ViewLook = look;
+                    var card = new WidgetCard(host, icon) { Width = box.Width, Height = box.Height };
                     Canvas.SetLeft(card, x);
                     Canvas.SetTop(card, y);
                     layer.Children.Add(harness.Track(card));

@@ -23,6 +23,8 @@
   "desktop.delete.fromView": "Odebrat z tohoto pohledu",
   "desktop.automation.list": "Plocha",
   "desktop.viewIcons.placeNew": "Umísťovat nové ikony plochy",
+  "desktop.viewIcons.size": "Velikost ikon plochy",
+  "desktop.viewIcons.layout": "Rozložení ikon plochy",
   "desktop.viewIcons.waiting": "Nové ikony čekají v galerii widgetů v části Mimo pohled {view}.",
   "desktop.hideFromView": "Skrýt z tohoto pohledu",
   "desktop.restore.skipped": {

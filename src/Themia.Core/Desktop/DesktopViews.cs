@@ -6,7 +6,7 @@ namespace Themia.Core.Desktop;
 
 /// <summary>
 /// [S-5525]..[S-5529] The desktop items on each view, as pure rules. The items a view shows are the item widgets it holds (a
-/// widget with a key) and those its fences hold; its <see cref="ViewState.NewIcons"/> says only whether an item new on the
+/// widget with a key) and those its fences hold; its <see cref="ViewState.NewIcons"/> says whether an item new on the
 /// desktop is placed on it. Own icons ([S-5600]) are the view's placed widgets and are never touched here.
 /// </summary>
 public static class DesktopViews
@@ -76,7 +76,33 @@ public static class DesktopViews
     }
 
     /// <summary>
-    /// [S-5525] [S-13015] Load: an undefined value is Placed, and an item shown twice keeps its first icon (<see cref="Dedupe"/>); each repair is said.
+    /// [S-24431] The view's icon size or layout is another than its free icons were laid in: every one of them keeps its place in the
+    /// arrangement, which grows or shrinks with the icon's box (<see cref="DesktopGrid.Rebox"/>: no two overlap, none on a widget),
+    /// on <paramref name="on"/>, the metrics what the change works on is laid out on; nothing is written on provisional ones ([S-854]).
+    /// A fence and the icons it holds keep their own ([S-19950]). Whether the look changed.
+    /// </summary>
+    public static bool FollowLook(ViewState view, ArrangementMetrics on)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        var now = view.IconLook;
+        if (view.LaidIn is not { } was || was == now)
+        {
+            view.LaidIn = now;
+            return false;
+        }
+
+        if (!on.Writable)
+        {
+            return false;
+        }
+
+        _ = DesktopGrid.Rebox(view.Arrangement, was.Cell, now.Cell, on.Screen); // ignore: whether an icon moved; the look changed whatever stood there
+        view.LaidIn = now;
+        return true;
+    }
+
+    /// <summary>
+    /// [S-5525] [S-13015] Load: an undefined value is Placed, an undefined icon size or layout Explorer's, and an item shown twice keeps its first icon (<see cref="Dedupe"/>); each repair is said.
     /// </summary>
     public static IReadOnlyList<string> Repair(ViewState view)
     {
@@ -86,6 +112,19 @@ public static class DesktopViews
         {
             view.NewIcons = NewDesktopIcons.Placed;
             repairs.Add($"view '{view.Id}' had an unknown value for new desktop icons; they are placed");
+        }
+
+        // [S-24430] A number that names no icon size or layout (the names are read strictly) is Explorer's default.
+        if (!Enum.IsDefined(view.IconSize))
+        {
+            view.IconSize = DesktopIconSize.Medium;
+            repairs.Add($"view '{view.Id}' had an unknown desktop icon size; medium icons");
+        }
+
+        if (!Enum.IsDefined(view.IconLayout))
+        {
+            view.IconLayout = DesktopIconLayout.Below;
+            repairs.Add($"view '{view.Id}' had an unknown desktop icon layout; text below the icons");
         }
 
         if (Dedupe(view) is > 0 and var twice)

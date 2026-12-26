@@ -133,10 +133,11 @@ public sealed class ViewsMenuTests
     }
 
     [Fact]
-    public void S2313_opened_a_view_holds_name_icon_colour_and_what_it_does_with_new_icons()
+    public void S2313_opened_a_view_holds_name_icon_colour_and_its_desktop_icons()
     {
         var host = new FakeHost();
-        string[] own = [ViewsMenu.Keys.Name("work"), ViewsMenu.Keys.Icon("work"), ViewsMenu.Keys.Colour("work"), ViewsMenu.Keys.NewIcons("work")];
+        string[] own = [ViewsMenu.Keys.Name("work"), ViewsMenu.Keys.Icon("work"), ViewsMenu.Keys.Colour("work"), ViewsMenu.Keys.NewIcons("work"),
+            ViewsMenu.Keys.IconSize("work"), ViewsMenu.Keys.IconLayout("work")];
 
         // [S-20899] No layouts: a view has one arrangement and nothing here names a screen size.
         Assert.Equal(own, Card(host, "work").Lines.Select(l => l.Key));
@@ -328,5 +329,22 @@ public sealed class ViewsMenuTests
 
         In<SettingsToggle>(host, "work", key).Set(true);
         Assert.Equal(NewDesktopIcons.Placed, host.State.FindView("work")!.NewIcons);
+    }
+
+    [Fact]
+    public void S24430_a_views_card_sets_the_size_and_the_layout_of_its_own_desktop_icons()
+    {
+        // Owner, 2026-12-26: "the desktop icon style/size/etc should be scoped per view and not global".
+        var host = new FakeHost();
+        In<SettingsChoice>(host, "work", ViewsMenu.Keys.IconSize("work")).Options.Single(o => o.Key.EndsWith("/large", StringComparison.Ordinal)).Pick();
+        In<SettingsChoice>(host, "work", ViewsMenu.Keys.IconLayout("work")).Options.Single(o => o.Key.EndsWith("/icononly", StringComparison.Ordinal)).Pick();
+
+        Assert.Equal(new DesktopLook(DesktopIconSize.Large, DesktopIconLayout.IconOnly), host.State.FindView("work")!.IconLook);
+        Assert.Equal(DesktopLook.Default, host.State.FindView("home")!.IconLook);
+        Assert.Equal(2, host.Mutations);
+        Assert.EndsWith("/large", In<SettingsChoice>(host, "work", ViewsMenu.Keys.IconSize("work")).Options.Single(o => o.Holds).Key, StringComparison.Ordinal);
+
+        // A copy of the view looks as the view does.
+        Assert.Equal(host.State.FindView("work")!.IconLook, ViewOps.Duplicate(host.State, "work")!.IconLook);
     }
 }

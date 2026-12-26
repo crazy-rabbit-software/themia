@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "Ondoa kwenye mwonekano huu",
   "desktop.automation.list": "Eneo-kazi",
   "desktop.viewIcons.placeNew": "Weka aikoni mpya za eneo-kazi",
+  "desktop.viewIcons.size": "Ukubwa wa aikoni za eneo-kazi",
+  "desktop.viewIcons.layout": "Mpangilio wa aikoni za eneo-kazi",
   "desktop.viewIcons.waiting": "Aikoni mpya husubiri kwenye matunzio ya wijeti, chini ya Haziko kwenye {view}.",
   "desktop.hideFromView": "Ficha kwenye mwonekano huu",
   "desktop.restore.skipped": {

@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "Gỡ khỏi dạng xem này",
   "desktop.automation.list": "Màn hình nền",
   "desktop.viewIcons.placeNew": "Đặt biểu tượng mới trên màn hình nền",
+  "desktop.viewIcons.size": "Kích thước biểu tượng màn hình nền",
+  "desktop.viewIcons.layout": "Bố cục biểu tượng màn hình nền",
   "desktop.viewIcons.waiting": "Biểu tượng mới chờ trong thư viện tiện ích, ở mục Không có trên {view}.",
   "desktop.hideFromView": "Ẩn khỏi dạng xem này",
   "desktop.restore.skipped": {

@@ -80,7 +80,6 @@ public sealed class ShellSettingsTests : IDisposable
         var state = Parse(json);
 
         Assert.NotNull(state.Preferences);
-        Assert.Equal(DesktopIconSize.Medium, state.Preferences.DesktopIconSize);
         Assert.Empty(state.DisabledMonitors);
         Assert.Empty(state.MonitorScales);
     }
@@ -98,7 +97,7 @@ public sealed class ShellSettingsTests : IDisposable
         state.Design.UnlockAnimationMs = 900;
         state.Preferences.Language = AppLanguage.Japanese;
         state.Preferences.GameModeSuspend = true;
-        state.Preferences.DesktopIconSize = DesktopIconSize.Small;
+        view.IconLook = new DesktopLook(DesktopIconSize.Small, DesktopIconLayout.IconOnly);
         state.Desktop.Known.Add(@"C:\Users\Public\Desktop\Report.docx");
         view.Color = "#3366CC";
         state.DefaultViewForNewDisplays = view.Id;
@@ -123,7 +122,7 @@ public sealed class ShellSettingsTests : IDisposable
         Assert.Equal(900, back.Design.UnlockAnimationMs);
         Assert.Equal(AppLanguage.Japanese, back.Preferences.Language);
         Assert.True(back.Preferences.GameModeSuspend);
-        Assert.Equal(DesktopIconSize.Small, back.Preferences.DesktopIconSize);
+        Assert.Equal(new DesktopLook(DesktopIconSize.Small, DesktopIconLayout.IconOnly), back.Views[0].IconLook);
         Assert.Equal([@"C:\Users\Public\Desktop\Report.docx"], back.Desktop.Known);
         Assert.Equal("#3366CC", back.Views[0].Color);
         Assert.Equal(view.Id, back.DefaultViewForNewDisplays);

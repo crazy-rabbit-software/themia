@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "இந்தக் காட்சியிலிருந்து அகற்று",
   "desktop.automation.list": "டெஸ்க்டாப்",
   "desktop.viewIcons.placeNew": "புதிய டெஸ்க்டாப் ஐகான்களை வை",
+  "desktop.viewIcons.size": "டெஸ்க்டாப் ஐகான் அளவு",
+  "desktop.viewIcons.layout": "டெஸ்க்டாப் ஐகான் தளவமைப்பு",
   "desktop.viewIcons.waiting": "புதிய ஐகான்கள் விட்ஜெட் கேலரியில், “{view} இல் இல்லாதவை” என்பதன் கீழ் காத்திருக்கும்.",
   "desktop.hideFromView": "இந்தக் காட்சியிலிருந்து மறை",
   "desktop.restore.skipped": {

@@ -98,7 +98,9 @@
           }
         ]
       },
-      "newIcons": "Unplaced"
+      "newIcons": "Unplaced",
+      "iconSize": "Large",
+      "iconLayout": "Beside"
     },
     {
       "id": "v-work",
@@ -167,8 +169,6 @@
   "preferences": {
     "language": "System",
     "gameModeSuspend": false,
-    "desktopIconSize": "Medium",
-    "desktopIconLayout": "Below",
     "region": {
       "clock": "System",
       "weekStart": "System",

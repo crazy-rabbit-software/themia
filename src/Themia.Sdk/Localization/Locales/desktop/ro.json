@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "Elimină din această vizualizare",
   "desktop.automation.list": "Desktop",
   "desktop.viewIcons.placeNew": "Plasează pictogramele noi de pe desktop",
+  "desktop.viewIcons.size": "Mărimea pictogramelor de pe desktop",
+  "desktop.viewIcons.layout": "Aspectul pictogramelor de pe desktop",
   "desktop.viewIcons.waiting": "Pictogramele noi așteaptă în galeria de widgeturi, la Lipsesc din {view}.",
   "desktop.hideFromView": "Ascunde din această vizualizare",
   "desktop.restore.skipped": {

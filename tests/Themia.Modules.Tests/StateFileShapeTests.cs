@@ -43,6 +43,8 @@ public sealed class StateFileShapeTests
             Icon = "\uE80F",
             Color = "#336699",
             NewIcons = NewDesktopIcons.Unplaced,
+            IconSize = DesktopIconSize.Large,
+            IconLayout = DesktopIconLayout.Beside,
         };
         home.Design.MadeOn(new GridSpace(200, 100));
         home.Add(clock);

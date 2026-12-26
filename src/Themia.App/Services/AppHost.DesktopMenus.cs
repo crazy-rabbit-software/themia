@@ -405,7 +405,7 @@ internal sealed partial class AppHost
 
         // [S-23884] Known now: once the menu is open it covers the place.
         var landing = LandingAt(surface, dip, []);
-        var facts = DesktopBackgroundFacts.Of(State, HostFileClipboard.Instance.HasFiles, ShellFileOps.TerminalPath() is not null, DeskUndo.Offered());
+        var facts = DesktopBackgroundFacts.Of(State, State.FindView(surface.CurrentViewId) ?? State.ActiveView(), HostFileClipboard.Instance.HasFiles, ShellFileOps.TerminalPath() is not null, DeskUndo.Offered());
         var templates = ShellNewTemplates.GetAsync() is { IsCompletedSuccessfully: true } read ? read.Result : [];
         return DesktopBackgroundEntries(
             onWidget ? DesktopBackground.OnWidget(facts) : DesktopBackground.Menu(facts),
@@ -551,15 +551,15 @@ internal sealed partial class AppHost
 
         if (DesktopBackground.SizeOf(command) is { } size)
         {
-            // [S-5593] A size line sets the one icon size, for every display.
-            SetDesktopIconSize(size);
+            // [S-24430] A size line sets the icon size of the view in sight here.
+            SetDesktopIconSize(surface.CurrentViewId, size);
             return;
         }
 
         if (DesktopBackground.LayoutOf(command) is { } layout)
         {
-            // [S-13970] A layout line sets the one icon layout, for every display and every fence.
-            SetDesktopIconLayout(layout);
+            // [S-24430] A layout line sets the icon layout of the view in sight here.
+            SetDesktopIconLayout(surface.CurrentViewId, layout);
             return;
         }
 

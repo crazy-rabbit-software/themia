@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "Bu görünümden kaldır",
   "desktop.automation.list": "Masaüstü",
   "desktop.viewIcons.placeNew": "Yeni masaüstü simgelerini yerleştir",
+  "desktop.viewIcons.size": "Masaüstü simgelerinin boyutu",
+  "desktop.viewIcons.layout": "Masaüstü simgelerinin düzeni",
   "desktop.viewIcons.waiting": "Yeni simgeler pencere öğesi galerisinde, “{view} görünümünde yok” altında bekler.",
   "desktop.hideFromView": "Bu görünümden gizle",
   "desktop.restore.skipped": {

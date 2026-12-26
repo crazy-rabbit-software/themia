@@ -216,9 +216,9 @@ add them." And: "the icons / desktop folder contents should also always be place
   adds, Escape cancels, Tab goes on to Add and Cancel. Every other key does nothing: no edit key reaches the widgets behind.
 - **[S-24394]** **The view shown is the view added**, made once and whole (`NewViews`): the widgets as [S-22971] lays them and **every item of the desktop folder**, each once, clear
   of every widget and of each other, inside the visible desktop. An item another view keeps in a fence stands here too (a fence is its view's own); a fence the new view brings
-  holds what its rules say and the rest stands free. The view's **Place new desktop icons** is on. Tests `NewViewsTests.S24394_` (every view, 0 to 400 items, three displays and a
+  holds what its rules say and the rest stands free. The view's **Place new desktop icons** is on, and its icons are drawn as those of the view the user is on ([S-24430]). Tests `NewViewsTests.S24394_` (every view, 0 to 400 items, three displays and a
   small one, the taskbar at the foot and at a side, the three icon layouts).
-- **[S-24395]** The icons fill the free cells as Windows fills a desktop: down the first column, then the next, at the desktop's icon size and layout, in line with each other round
+- **[S-24395]** The icons fill the free cells as Windows fills a desktop: down the first column, then the next, at the view's icon size and layout, in line with each other round
   the widgets; only where that leaves some out does each take the first cells it fits.
 - **[S-24396]** Where they do not all find room, the widgets give way first: made smaller together (85, 70, then 60 %) while each keeps its least size.
 - **[S-24397]** Where that is not enough, all of them stand in one fence, **Desktop**, in the largest free room beside the widgets, and it scrolls. Nothing is left out and nothing

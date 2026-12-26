@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "حذف از این نما",
   "desktop.automation.list": "دسکتاپ",
   "desktop.viewIcons.placeNew": "قرار دادن نمادهای جدید دسکتاپ",
+  "desktop.viewIcons.size": "اندازه نمادهای دسکتاپ",
+  "desktop.viewIcons.layout": "چیدمان نمادهای دسکتاپ",
   "desktop.viewIcons.waiting": "نمادهای جدید در گالری ویجت‌ها، زیر «در {view} نیست» منتظر می‌مانند.",
   "desktop.hideFromView": "پنهان کردن از این نما",
   "desktop.restore.skipped": {

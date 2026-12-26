@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "ဤမြင်ကွင်းမှ ဖယ်ရှားရန်",
   "desktop.automation.list": "ဒက်စ်တော့",
   "desktop.viewIcons.placeNew": "ဒက်စ်တော့ အိုင်ကွန်အသစ်များ ထားရန်",
+  "desktop.viewIcons.size": "ဒက်စ်တော့ အိုင်ကွန် အရွယ်အစား",
+  "desktop.viewIcons.layout": "ဒက်စ်တော့ အိုင်ကွန် အပြင်အဆင်",
   "desktop.viewIcons.waiting": "အိုင်ကွန်အသစ်များကို ဝစ်ဂျက် ပြခန်းရှိ “{view} တွင် မရှိ” အောက်တွင် တွေ့နိုင်သည်။",
   "desktop.hideFromView": "ဤမြင်ကွင်းမှ ဖျောက်ရန်",
   "desktop.restore.skipped": {

@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "이 보기에서 제거",
   "desktop.automation.list": "바탕 화면",
   "desktop.viewIcons.placeNew": "새 바탕 화면 아이콘 배치",
+  "desktop.viewIcons.size": "바탕 화면 아이콘 크기",
+  "desktop.viewIcons.layout": "바탕 화면 아이콘 레이아웃",
   "desktop.viewIcons.waiting": "새 아이콘은 위젯 갤러리의 ‘{view}에 없음’에서 기다립니다.",
   "desktop.hideFromView": "이 보기에서 숨기기",
   "desktop.restore.skipped": {

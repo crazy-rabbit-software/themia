@@ -87,6 +87,9 @@ public static class StateDocument
         // [S-24050] A file of the released 1.0.1 becomes this build's shape before anything else reads it.
         var upgrade = StateUpgrade.FromRelease101(document);
 
+        // [S-24432] The desktop icons' one look goes to every view.
+        var look = StateUpgrade.GiveViewsTheIconLook(document);
+
         // [S-14713] A placed widget of a kind merged into another becomes it first, in its place.
         var dropped = KindMerges.Replace(document);
         dropped.AddRange(DropUnknownKinds(document));
@@ -129,7 +132,7 @@ public static class StateDocument
         }
 
         dropped.AddRange(StateRepair.Repair(parsed));
-        return new ParseResult(parsed, ParseRefusal.None, null, null, [.. upgrade ?? [], .. dropped]) { Upgraded = upgrade is not null };
+        return new ParseResult(parsed, ParseRefusal.None, null, null, [.. upgrade ?? [], .. (string[])(look is null ? [] : [look]), .. dropped]) { Upgraded = upgrade is not null };
     }
 
     /// <summary>

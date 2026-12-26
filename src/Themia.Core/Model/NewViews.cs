@@ -7,8 +7,8 @@ using Themia.Sdk;
 
 namespace Themia.Core.Model;
 
-/// <summary>[S-24394] The display a new view is made on: its grid with the visible part, its widget scale, what is on the desktop, and how desktop icons are drawn.</summary>
-public sealed record NewViewDesk(ScaleScreen On, double Scale, IReadOnlyList<DesktopItem> Items, DesktopIconSize IconSize, DesktopIconLayout IconLayout)
+/// <summary>[S-24394] The display a new view is made on: its grid with the visible part, its widget scale, what is on the desktop, and how the desktop icons of the view the user is on are drawn, which the new one takes ([S-24430]).</summary>
+public sealed record NewViewDesk(ScaleScreen On, double Scale, IReadOnlyList<DesktopItem> Items, DesktopLook Look)
 {
     /// <summary>What the view is called when no template names it.</summary>
     public string Name { get; init; } = string.Empty;
@@ -52,7 +52,9 @@ public static class NewViews
     {
         if (template is null)
         {
-            yield return ViewState.Create(desk.Name, desk.On.Grid, desk.On.Area);
+            var empty = ViewState.Create(desk.Name, desk.On.Grid, desk.On.Area);
+            empty.IconLook = desk.Look;
+            yield return empty;
             yield break;
         }
 
@@ -60,6 +62,7 @@ public static class NewViews
         foreach (var compact in Compacts)
         {
             var view = ViewTemplates.View(template, desk.On, size * compact);
+            view.IconLook = desk.Look;
             if (compact < 1 && !Stands(view, desk))
             {
                 yield break;
@@ -134,7 +137,7 @@ public static class NewViews
 
         var fence = WidgetInstance.Create(kind.Id, new FracRect(0, 0, 1, 1));
         var held = (IHoldsDesktopItems)fence.Config;
-        (held.Name, held.IconSize, held.IconLayout) = (Str.Shell_View_DefaultName.Text(), desk.IconSize, desk.IconLayout);
+        (held.Name, held.IconSize, held.IconLayout) = (Str.Shell_View_DefaultName.Text(), desk.Look.Size, desk.Look.Layout);
 
         var screen = desk.On.Metrics;
         var grid = desk.On.Grid;
@@ -201,7 +204,7 @@ public static class NewViews
     /// <summary>A free icon's box in whole cells ([S-11875]).</summary>
     private static (int W, int H) IconBox(NewViewDesk desk)
     {
-        var (w, h) = DesktopGrid.IconSize(DesktopCell.Grid(desk.IconSize, desk.IconLayout), desk.On.Metrics);
+        var (w, h) = DesktopGrid.IconSize(desk.Look.Cell, desk.On.Metrics);
         return (Math.Max(1, GridSpace.Nearest(w * desk.On.Grid.Cols)), Math.Max(1, GridSpace.Nearest(h * desk.On.Grid.Rows)));
     }
 

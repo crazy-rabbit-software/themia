@@ -9,8 +9,7 @@ using Themia.Sdk.WinUI.Kit;
 namespace Themia.Widget.DesktopItem;
 
 /// <summary>
-/// [S-13970]..[S-13975] The icon and its name in the desktop's one icon layout in force (<see cref="DesktopCell.CurrentLayout"/>,
-/// never the icon's own; [S-19951] its fence's while one holds it): text below (Explorer's), text beside (the name to the icon's right, from its start) or icon only
+/// [S-13970]..[S-13975] The icon and its name in its view's icon layout ([S-24430], never the icon's own; [S-19951] its fence's while one holds it): text below (Explorer's), text beside (the name to the icon's right, from its start) or icon only
 /// (the icon centred in its cell; the name, shown while the icon is pointed at, keyboard-focused or renamed, on a plate
 /// under the icon drawn over the neighbours: the view's overhang, <see cref="IWidgetOverhang"/>, which its card lifts
 /// above every card).

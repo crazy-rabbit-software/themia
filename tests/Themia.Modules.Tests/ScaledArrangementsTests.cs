@@ -575,11 +575,11 @@ public sealed partial class ScaledArrangementsTests
         world.State.MonitorViews["main"] = view.Id;
         world.State.MonitorViews["gone"] = away.Id;
         var listing = new[] { new DesktopItem(@"C:\Users\a\Desktop\x", "x", DesktopItemKind.File) };
-        DesktopDisplayPlan Plan() => DesktopDisplays.Plan(world.State, ["main"], [new DesktopShownView(world.On(0), world.Surfaces[0].Screen)], new DesktopShownView(world.On(0), world.Surfaces[0].Screen), listing, (IconCell.Width, IconCell.Height));
+        DesktopDisplayPlan Plan() => DesktopDisplays.Plan(world.State, ["main"], [new DesktopShownView(world.On(0), world.Surfaces[0].Screen)], new DesktopShownView(world.On(0), world.Surfaces[0].Screen), listing, _ => IconCell);
 
         var plan = Plan();
         Assert.Single(plan.Adds);
-        world.Change(on => DesktopDisplays.Apply(world.State, plan, (IconCell.Width, IconCell.Height), (item, rect) =>
+        world.Change(on => DesktopDisplays.Apply(world.State, plan, (item, rect) =>
         {
             var icon = WidgetInstance.Create(new WidgetId("desktopItem"), rect);
             ((IDesktopItemConfig)icon.Config).Item = item.Key;

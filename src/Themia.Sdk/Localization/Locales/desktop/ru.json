@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "Убрать из этого вида",
   "desktop.automation.list": "Рабочий стол",
   "desktop.viewIcons.placeNew": "Размещать новые значки рабочего стола",
+  "desktop.viewIcons.size": "Размер значков рабочего стола",
+  "desktop.viewIcons.layout": "Макет значков рабочего стола",
   "desktop.viewIcons.waiting": "Новые значки ждут в галерее виджетов, в разделе «Нет на виде {view}».",
   "desktop.hideFromView": "Скрыть из этого вида",
   "desktop.restore.skipped": {

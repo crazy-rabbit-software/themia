@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "從此檢視中移除",
   "desktop.automation.list": "桌面",
   "desktop.viewIcons.placeNew": "放置新的桌面圖示",
+  "desktop.viewIcons.size": "桌面圖示大小",
+  "desktop.viewIcons.layout": "桌面圖示版面配置",
   "desktop.viewIcons.waiting": "新圖示會放在小工具圖庫的「不在 {view} 上」底下。",
   "desktop.hideFromView": "在此檢視中隱藏",
   "desktop.restore.skipped": {

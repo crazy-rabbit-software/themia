@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "ਇਸ ਵਿਊ ਤੋਂ ਹਟਾਓ",
   "desktop.automation.list": "ਡੈਸਕਟਾਪ",
   "desktop.viewIcons.placeNew": "ਨਵੇਂ ਡੈਸਕਟਾਪ ਆਈਕਨ ਰੱਖੋ",
+  "desktop.viewIcons.size": "ਡੈਸਕਟਾਪ ਆਈਕਨ ਦਾ ਆਕਾਰ",
+  "desktop.viewIcons.layout": "ਡੈਸਕਟਾਪ ਆਈਕਨ ਦਾ ਖਾਕਾ",
   "desktop.viewIcons.waiting": "ਨਵੇਂ ਆਈਕਨ ਵਿਜੇਟ ਗੈਲਰੀ ਵਿੱਚ “{view} ਉੱਤੇ ਨਹੀਂ” ਹੇਠ ਉਡੀਕ ਕਰਦੇ ਹਨ।",
   "desktop.hideFromView": "ਇਸ ਵਿਊ ਤੋਂ ਲੁਕਾਓ",
   "desktop.restore.skipped": {

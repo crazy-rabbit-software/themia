@@ -94,8 +94,8 @@ public sealed class DesktopSettleTests(ITestOutputHelper output)
         home.AddRange(HomeIcons.Select(i => new WidgetInstance { Id = i.Id, Config = new DeskIconFake { Target = "shell:" + i.Id }, Rect = Dip(60, i.Y, 48, 64) }));
 
         var shown = new DesktopShownView(home.Design, Owner);
-        var plan = DesktopDisplays.Plan(state, ["main"], [shown], shown, [], (76, 100));
-        DesktopDisplays.Apply(state, plan, (76, 100), (_, _) => throw new InvalidOperationException("no stand-in here"));
+        var plan = DesktopDisplays.Plan(state, ["main"], [shown], shown, [], _ => new SizeDip(76, 100));
+        DesktopDisplays.Apply(state, plan, (_, _) => throw new InvalidOperationException("no stand-in here"));
 
         // One column at x = 60, in the order the icons stood, each 100 under the one above.
         var column = home.Design.Widgets.Where(w => w.Config is IDesktopItemConfig).OrderBy(w => w.Rect.Y).ToList();
@@ -108,7 +108,7 @@ public sealed class DesktopSettleTests(ITestOutputHelper output)
         Valid([.. column.Select(w => w.Rect)], HomeWidgets, Owner, Box);
 
         // Settled: the next start writes nothing.
-        Assert.False(DesktopDisplays.Plan(state, ["main"], [shown], shown, [], (76, 100)).Changes(state));
+        Assert.False(DesktopDisplays.Plan(state, ["main"], [shown], shown, [], _ => new SizeDip(76, 100)).Changes(state));
     }
 
     [Fact]
@@ -207,7 +207,7 @@ public sealed class DesktopSettleTests(ITestOutputHelper output)
     public void S5593_S11887_an_icon_size_change_and_back_keeps_the_column_and_the_row_in_order(DesktopIconSize start)
     {
         var sizes = new[] { DesktopIconSize.Small, DesktopIconSize.Medium, DesktopIconSize.Large };
-        (double W, double H) BoxOf(DesktopIconSize s) => DesktopGrid.IconSize(DesktopCell.Grid(s), Owner);
+        (double W, double H) BoxOf(DesktopIconSize s) => DesktopGrid.IconSize(DesktopCell.Grid(s, DesktopIconLayout.Below), Owner);
 
         // A column of seven and a row of four, settled at the start size round the owner's widgets.
         var first = BoxOf(start);

@@ -147,22 +147,22 @@ public sealed class UnplacedItemsTests
     {
         // Owner, 2026-11-19: "it should show the icons exactly how they would look like on the desktop".
         var screen = new ScreenMetrics(1920, 1080);
-        var (w, h) = DesktopGrid.IconSize(DesktopCell.Grid(size), screen);
+        var (w, h) = DesktopGrid.IconSize(DesktopCell.Grid(size, DesktopIconLayout.Below), screen);
         var box = UnplacedItems.Dips((w, h), screen);
 
         Assert.Equal(w * screen.Width, box.Width, 9);
         Assert.Equal(h * screen.Height, box.Height, 9);
 
         // At least Explorer's cell at that size: whole grid cells round it up, never down.
-        Assert.True(box.Width >= DesktopCell.Grid(size).Width - 1e-9 && box.Height >= DesktopCell.Grid(size).Height - 1e-9);
+        Assert.True(box.Width >= DesktopCell.Grid(size, DesktopIconLayout.Below).Width - 1e-9 && box.Height >= DesktopCell.Grid(size, DesktopIconLayout.Below).Height - 1e-9);
     }
 
     [Fact]
     public void S13707_icons_stand_box_against_box_in_rows_as_wide_as_the_page_holds()
     {
         var screen = new ScreenMetrics(1920, 1080);
-        var medium = UnplacedItems.Dips(DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Medium), screen), screen);
-        var large = UnplacedItems.Dips(DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Large), screen), screen);
+        var medium = UnplacedItems.Dips(DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), screen), screen);
+        var large = UnplacedItems.Dips(DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Large, DesktopIconLayout.Below), screen), screen);
 
         // Cells per row: as many whole boxes as the width holds, at least one.
         Assert.Equal((int)Math.Floor(1848 / medium.Width), UnplacedItems.Columns(1848, medium.Width));
@@ -185,7 +185,7 @@ public sealed class UnplacedItemsTests
         // Owner, 2026-11-21: "it should show the grid too": the desktop's cells, so every icon box (whole cells) stands on lines.
         var screen = new ScreenMetrics(1920, 1080);
         var pitch = (X: GridGeometry.CellDip, Y: GridGeometry.CellDip);
-        var box = UnplacedItems.Dips(DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Medium), screen), screen);
+        var box = UnplacedItems.Dips(DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), screen), screen);
         var lines = UnplacedItems.GridLines(3 * box.Width, pitch.X);
         var at = lines.Select(l => l.At).ToList();
         var rows = UnplacedItems.GridLines(2 * box.Height, pitch.Y).Select(l => l.At).ToList();
@@ -256,14 +256,14 @@ public sealed class UnplacedItemsTests
         var home = ViewState.Create("Home");
         var state = new AppState { Views = [home], ActiveViewId = home.Id };
         DesktopItem[] listing = [File("a.txt"), File("b.txt")];
-        DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, listing, []), Screen, (90, 100), Create);
+        DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, listing, []), Screen, _ => new SizeDip(90, 100), Create);
         Assert.Empty(UnplacedItems.Of(home, listing));
 
         Assert.Equal([Desk + "a.txt"], UnplacedItems.Unplace(home, [Desk + "a.txt"]));
 
         // The next read of the desktop does not bring it back; a new file still arrives.
         DesktopItem[] more = [.. listing, File("new.txt")];
-        DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, more, []), Screen, (90, 100), Create);
+        DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, more, []), Screen, _ => new SizeDip(90, 100), Create);
         Assert.Equal(["a.txt"], Names(UnplacedItems.Of(home, more)));
     }
 

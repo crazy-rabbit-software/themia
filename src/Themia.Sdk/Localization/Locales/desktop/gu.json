@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "આ વ્યૂમાંથી દૂર કરો",
   "desktop.automation.list": "ડેસ્કટોપ",
   "desktop.viewIcons.placeNew": "નવાં ડેસ્કટોપ આઇકન મૂકો",
+  "desktop.viewIcons.size": "ડેસ્કટોપ આઇકનનું કદ",
+  "desktop.viewIcons.layout": "ડેસ્કટોપ આઇકનનું લેઆઉટ",
   "desktop.viewIcons.waiting": "નવાં આઇકન વિજેટ ગૅલેરીમાં “{view} પર નથી” હેઠળ રાહ જુએ છે.",
   "desktop.hideFromView": "આ વ્યૂમાંથી છુપાવો",
   "desktop.restore.skipped": {

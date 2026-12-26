@@ -32,6 +32,9 @@ namespace Themia.App.Shell.Gallery;
 /// </summary>
 internal static class DragRender
 {
+    /// <summary>[S-24430] The look of the view being drawn: its free icons take it.</summary>
+    private static DesktopLook _look = DesktopLook.Default;
+
     private static double ScreenWidth = 960;
     private static double ScreenHeight = 540;
 
@@ -125,7 +128,7 @@ internal static class DragRender
             }
         }
 
-        DesktopCell.Apply(DesktopIconSize.Medium);
+        _look = new DesktopLook(DesktopIconSize.Medium, _look.Layout);
         return RenderCommandLine.Passed;
     }
 
@@ -136,7 +139,7 @@ internal static class DragRender
     private static async Task LayoutAsync(Grid screen, Ticker ticker, ScreenMetrics metrics, double scale, DesktopIconLayout layout, string outDir)
     {
         var name = layout.ToString().ToLowerInvariant();
-        DesktopCell.Apply(layout);
+        _look = new DesktopLook(_look.Size, layout);
         try
         {
             var walls = Wallpapers().ToList();
@@ -156,8 +159,7 @@ internal static class DragRender
         }
         finally
         {
-            DesktopCell.Apply(DesktopIconSize.Medium);
-            DesktopCell.Apply(DesktopIconLayout.Below);
+            _look = DesktopLook.Default;
         }
     }
 
@@ -181,7 +183,7 @@ internal static class DragRender
     private static async Task MoveAsync(Grid screen, Ticker ticker, ScreenMetrics metrics, double scale, string path, bool several)
     {
         screen.Children.Clear();
-        DesktopCell.Apply(DesktopIconSize.Medium);
+        _look = new DesktopLook(DesktopIconSize.Medium, _look.Layout);
         var selected = new HashSet<string>(StringComparer.Ordinal);
         var host = new NoticeRender.RenderCardHost(ticker) { Selected = selected };
         var local = new LocalGridOverlay();
@@ -234,7 +236,7 @@ internal static class DragRender
     private static async Task LassoAsync(Grid screen, Ticker ticker, ScreenMetrics metrics, double scale, string path)
     {
         screen.Children.Clear();
-        DesktopCell.Apply(DesktopIconSize.Medium);
+        _look = new DesktopLook(DesktopIconSize.Medium, _look.Layout);
         var clock = WidgetInstance.Create(new WidgetId("clock"), GridGeometry.Settle(new FracRect(0.2, 0.08, 0.3, 0.24), metrics));
         var other = WidgetInstance.Create(new WidgetId("clock"), GridGeometry.Settle(new FracRect(0.62, 0.55, 0.3, 0.24), metrics));
         var selected = new HashSet<string>(StringComparer.Ordinal);
@@ -281,7 +283,7 @@ internal static class DragRender
     private static async Task FencesAsync(Grid screen, Ticker ticker, ScreenMetrics metrics, double scale, string path, DesktopIconSize size = DesktopIconSize.Medium)
     {
         screen.Children.Clear();
-        DesktopCell.Apply(size);
+        _look = new DesktopLook(size, _look.Layout);
         var host = new NoticeRender.RenderCardHost(ticker);
         var grid = new SnapGridOverlay();
         grid.Draw(metrics, scale);
@@ -295,12 +297,13 @@ internal static class DragRender
             return;
         }
 
-        var box = DesktopGrid.IconSize(DesktopCell.Grid(DesktopCell.Current), metrics);
+        var box = DesktopGrid.IconSize(_look.Cell, metrics);
         var (cols, rows) = GridGeometry.GridDims(metrics);
         FracRect Cells(int c, int r, double w, double h) => new(c / (double)cols, r / (double)rows, w, h);
 
         // Free icons in a column at the work area's edge, and one on the row of the fence's first cells, past it.
         var view = ViewState.Create("render");
+        view.IconLook = _look;
         var states = new Dictionary<string, string>(StringComparer.Ordinal);
         WidgetInstance Icon(FracRect at, string state)
         {
@@ -322,7 +325,7 @@ internal static class DragRender
             held.Name = "Work";
 
             // [S-19950] A fence has its own item size and style: here the picture's, so its cells stand on the free icons' rows.
-            (held.IconSize, held.IconLayout) = (size, DesktopCell.CurrentLayout);
+            (held.IconSize, held.IconLayout) = (size, _look.Layout);
             ScratchViews.Place(view, fence);
             for (var i = 0; i < count; i++)
             {
@@ -339,7 +342,7 @@ internal static class DragRender
         var title = FenceGrid.TitleCells;
 
         // [S-13976] A fence of text beside's wide boxes is a list: one box across.
-        var wide = FenceGrid.MinAcross(DesktopCell.Grid(size)) == 1 ? 1 : 3;
+        var wide = FenceGrid.MinAcross(_look.Cell) == 1 ? 1 : 3;
         Fence(Cells(1 + across, 1, wide * box.W, (title / (double)rows) + (FenceGrid.RowsOf(6, wide) * box.H)), 6, ["document", "selected", "hover", "twoWords", "link", "selected"], _ => { });
         Icon(Cells(1 + ((wide + 1) * across), 1 + title, 0, 0), "document");
         Fence(Cells(2 + ((wide + 2) * across), 1, wide * box.W, 0), 6, ["document"], f => RollUps.Roll(f.Head, up: true));
@@ -410,6 +413,7 @@ internal static class DragRender
 
             var grid = GridGeometry.GridDims(metrics);
             var view = ViewState.Create("render", grid);
+            view.IconLook = _look;
             var states = new Dictionary<string, string>(StringComparer.Ordinal);
             var fences = new List<WidgetInstance>();
             WidgetInstance Icon(string look)
@@ -472,8 +476,7 @@ internal static class DragRender
     {
         string[] looks = rows ? ["driveSystem", "driveFullLongName", "deviceLongName", "devicePen", "deviceUnread"] : ["driveSystem", "driveFull", "device", "devicePen", "driveAway", "devicePhone", "deviceUnknown", "deviceCharging", "web", "document"];
         var walls = Wallpapers().ToList();
-        DesktopCell.Apply(size);
-        DesktopCell.Apply(layout);
+        _look = new DesktopLook(size, layout);
         foreach (var theme in new[] { AppTheme.Dark, AppTheme.Light })
         {
             var design = new DesignState { Theme = theme };
@@ -487,6 +490,7 @@ internal static class DragRender
             screen.Children.Add(layer);
             var grid = GridGeometry.GridDims(metrics);
             var view = ViewState.Create("render", grid);
+            view.IconLook = _look;
             var states = new Dictionary<string, string>(StringComparer.Ordinal);
             var fences = new List<WidgetInstance>();
             (ItemStyle Kind, ItemDensity Density, CellBox Box, int Count)[] boxes = rows ?
@@ -584,7 +588,7 @@ internal static class DragRender
     private static async Task IconsAsync(Grid screen, Ticker ticker, ScreenMetrics metrics, double scale, DesktopIconSize size, string path)
     {
         screen.Children.Clear();
-        DesktopCell.Apply(size);
+        _look = new DesktopLook(size, _look.Layout);
         var host = new NoticeRender.RenderCardHost(ticker);
         var grid = new SnapGridOverlay();
         grid.Draw(metrics, scale);
@@ -595,7 +599,7 @@ internal static class DragRender
         var clockRect = GridGeometry.Settle(new FracRect(0.25, 0.0, 0.3, 0.24), metrics);
         Place(layer, new WidgetCard(host, WidgetInstance.Create(new WidgetId("clock"), clockRect)), clockRect, metrics, scale);
 
-        var box = DesktopGrid.IconSize(DesktopCell.Grid(size), metrics);
+        var box = DesktopGrid.IconSize(_look.Cell, metrics);
         var packed = DesktopGrid.Pack([.. Enumerable.Range(0, 12).Select(i => new FracRect(i * 0.001, 0.9, box.W, box.H))], [clockRect], box, metrics);
         string[] states = ["thisPc", "recycleBin", "app", "web", "twoWords", "longName", "layout", "selected", "ownTwoWords", "hover", "focus", "app"];
         for (var i = 0; i < packed.Count; i++)
@@ -618,10 +622,12 @@ internal static class DragRender
     private static async Task<WidgetCard> IconAsync(Canvas layer, IWidgetCardHost host, ScreenMetrics metrics, double scale, FracRect at, string state)
     {
         var kind = ModuleCatalog.Widgets.First(d => typeof(IDesktopItemConfig).IsAssignableFrom(d.ConfigType));
-        var (w, h) = DesktopGrid.IconSize(DesktopCell.Grid(DesktopCell.Current), metrics);
+        var (w, h) = DesktopGrid.IconSize(_look.Cell, metrics);
         var rect = GridGeometry.Settle(new FracRect(at.X, at.Y, w, h), metrics);
         rect = rect with { W = w, H = h };
-        var card = new WidgetCard(host, WidgetInstance.Create(kind.Id, rect));
+        var icon = WidgetInstance.Create(kind.Id, rect);
+        ((IDesktopItemConfig)icon.Config).ViewLook = _look;
+        var card = new WidgetCard(host, icon);
         Place(layer, card, rect, metrics, scale);
         if (card.View is IWidgetPreviewState preview)
         {

@@ -23,6 +23,8 @@
   "desktop.delete.fromView": "Alih keluar daripada paparan ini",
   "desktop.automation.list": "Desktop",
   "desktop.viewIcons.placeNew": "Letakkan ikon desktop baharu",
+  "desktop.viewIcons.size": "Saiz ikon desktop",
+  "desktop.viewIcons.layout": "Reka letak ikon desktop",
   "desktop.viewIcons.waiting": "Ikon baharu menunggu dalam galeri widget, di bawah Tiada pada {view}.",
   "desktop.hideFromView": "Sembunyikan daripada paparan ini",
   "desktop.restore.skipped": {

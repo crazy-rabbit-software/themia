@@ -39,6 +39,7 @@ internal sealed partial class DesktopWindow
             OpenGallery(OpenFlyout.Icons, new WidgetGalleryCommands(BeginGalleryDrag, () => _ = _root.Focus(FocusState.Programmatic))
             {
                 Icons = () => new IconPageView(IconCommands()),
+                DeskLayout = () => ViewForThisMonitor(_host.State).IconLayout,
             }, AddPage.Of([], []));
         }
 
@@ -88,13 +89,13 @@ internal sealed partial class DesktopWindow
 
     /// <summary>
     /// [S-23460] [S-24145] What the page shows now: what this display's view does not place ([S-13700]), then what this PC's feeds last read,
-    /// [S-23461] what the view has marked; [S-13707] in the box the desktop gives an icon on this display, [S-24040] in the layout the
+    /// [S-23461] what the view has marked; [S-13707] in the box the view gives an icon on this display ([S-24430]), [S-24040] in the layout the
     /// gallery's switch shows.
     /// </summary>
     private IconPageModel IconsNow()
     {
         var view = ViewForThisMonitor(_host.State);
-        var look = new DesktopLook(DesktopCell.Current, WidgetGalleryView.IconLayout);
+        var look = new DesktopLook(view.IconSize, WidgetGalleryView.IconLayoutOver(view.IconLayout));
         return new IconPageModel(
         [
             .. _host.UnplacedDesktopItems(view.Id).Select(IconOffer.Of),
@@ -139,7 +140,7 @@ internal sealed partial class DesktopWindow
         }
 
         // [S-16408] A new shortcut's page opens where it lands, as a widget's does: it asks what it opens.
-        var payload = _host.BeginPlacement(items, Metrics, grip);
+        var payload = _host.BeginPlacement(items, Layout.View, Metrics, grip);
         _galleryPayload = items is [{ Waits: true }] ? payload : null;
         if (payload is null)
         {

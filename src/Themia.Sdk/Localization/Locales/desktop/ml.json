@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "ഈ കാഴ്ചയിൽ നിന്ന് നീക്കം ചെയ്യുക",
   "desktop.automation.list": "ഡെസ്‌ക്‌ടോപ്പ്",
   "desktop.viewIcons.placeNew": "പുതിയ ഐക്കണുകൾ വയ്ക്കുക",
+  "desktop.viewIcons.size": "ഡെസ്ക്ടോപ്പ് ഐക്കൺ വലുപ്പം",
+  "desktop.viewIcons.layout": "ഡെസ്ക്ടോപ്പ് ഐക്കൺ ലേഔട്ട്",
   "desktop.viewIcons.waiting": "പുതിയ ഐക്കണുകൾ വിജറ്റ് ഗാലറിയിൽ “{view}-ൽ ഇല്ലാത്തവ” എന്നതിന് കീഴിൽ കാത്തിരിക്കുന്നു.",
   "desktop.hideFromView": "ഈ കാഴ്ചയിൽ നിന്ന് മറയ്ക്കുക",
   "desktop.restore.skipped": {

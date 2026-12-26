@@ -161,7 +161,7 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        _host.StepDesktopIconSize(delta);
+        _host.StepDesktopIconSize(CurrentViewId, delta);
         e.Handled = true;
     }
 

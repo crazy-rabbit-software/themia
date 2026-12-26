@@ -11,6 +11,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Added
 
+- Each view has its own desktop icon size and layout. Set them with a right-click on the desktop under View, with Ctrl and the mouse wheel, or in the view's settings. Your views keep the look they have now.
 - Appearance, Motion: one switch turns all animations off. Then nothing in Themia moves by itself.
 - Where widgets are paused and you can see the desktop, a small line says so, for example while you present.
 - Settings, Data: Themia says what it does with your data. It never collects usage data and never sends any data to us.

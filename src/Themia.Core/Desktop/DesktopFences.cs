@@ -55,9 +55,9 @@ public static partial class DesktopFences
 
     /// <summary>
     /// [S-19951] Every desktop icon of <paramref name="view"/> given the look it is drawn and sized in: an icon a
-    /// fence holds the fence's own (<see cref="DesktopLook.Of(IHoldsDesktopItems)"/>), a free one none, so the desktop's
-    /// (<see cref="IDesktopItemConfig.HeldLook"/>). Never stored, so the host runs it whenever membership, a fence's item size
-    /// or style, or the state's own objects may have changed: at start, in every change and after an undo step. Returns
+    /// fence holds the fence's own (<see cref="DesktopLook.Of(IHoldsDesktopItems)"/>), a free one the view's
+    /// ([S-24430], <see cref="ViewState.IconLook"/>; <see cref="IDesktopItemConfig.HeldLook"/>, <see cref="IDesktopItemConfig.ViewLook"/>). Never stored, so the host runs it whenever membership, a fence's item size
+    /// or style, the view's, or the state's own objects may have changed: at start, in every change and after an undo step. Returns
     /// whether an icon's look is another now (the icons are drawn again then).
     /// </summary>
     public static bool Dress(ViewState view)
@@ -73,15 +73,16 @@ public static partial class DesktopFences
             }
         }
 
+        // [S-24431] A view seen first is as it was made: its boxes came with its look.
+        view.LaidIn ??= view.IconLook;
+
         var changed = false;
         foreach (var icon in view.Widgets.Select(w => w.Config).OfType<IDesktopItemConfig>())
         {
             DesktopLook? look = looks.TryGetValue(DesktopItemKeys.Of(icon), out var held) ? held : null;
-            if (icon.HeldLook != look)
-            {
-                icon.HeldLook = look;
-                changed = true;
-            }
+            var before = DesktopLook.Of(icon);
+            (icon.HeldLook, icon.ViewLook) = (look, view.IconLook);
+            changed |= DesktopLook.Of(icon) != before;
         }
 
         return changed;

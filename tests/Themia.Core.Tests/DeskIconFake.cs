@@ -28,6 +28,8 @@ internal sealed class DeskIconFake : WidgetConfig, IDesktopItemConfig
 
     public Themia.Sdk.DesktopLook? HeldLook { get; set; }
 
+    public Themia.Sdk.DesktopLook ViewLook { get; set; } = Themia.Sdk.DesktopLook.Default;
+
     public string OwnName => Label.Length > 0 ? Label : Target;
 
     public bool RenameOwn(string? typed)
@@ -55,5 +57,6 @@ internal sealed class DeskIconFake : WidgetConfig, IDesktopItemConfig
         Layout = Layout?.Clone(),
         Thing = Thing?.Clone(),
         ClickMode = ClickMode,
+        ViewLook = ViewLook,
     };
 }

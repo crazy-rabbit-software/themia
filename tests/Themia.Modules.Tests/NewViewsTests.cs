@@ -42,7 +42,7 @@ public sealed class NewViewsTests
                     foreach (var count in new[] { 0, 5, 40, 150, 400 })
                     {
                         var what = $"{id} on {name}{(side ? " taskbar left" : "")}, {layout}, {count} items";
-                        var desk = new NewViewDesk(Screen(width, height, side), 1, Items(count), DesktopIconSize.Medium, layout) { Name = "View 2" };
+                        var desk = new NewViewDesk(Screen(width, height, side), 1, Items(count), new DesktopLook(DesktopIconSize.Medium, layout)) { Name = "View 2" };
                         Holds(NewViews.Make(ViewTemplates.Find(id), desk), desk, what);
                     }
                 }
@@ -53,6 +53,7 @@ public sealed class NewViewsTests
     private static void Holds(ViewState view, NewViewDesk desk, string what)
     {
         Assert.Equal(NewDesktopIcons.Placed, view.NewIcons);
+        Assert.True(view.IconLook == desk.Look, $"{what}: drawn {view.IconLook}, not as the view the user is on");
         Assert.Empty(view.CheckInvariants());
         Assert.Equal(desk.Items.Select(i => i.Key).Order(), DesktopViews.Shown(view).Order());
         var icons = view.Arrangement.Widgets.Where(w => w.Config is IDesktopItemConfig).ToList();
@@ -64,7 +65,7 @@ public sealed class NewViewsTests
         var widgets = view.Arrangement.Widgets.Where(w => w.Config is not IDesktopItemConfig).Select(w => (Widget: w, Box: Cells(w, desk))).ToList();
         var free = icons.Where(w => !held.Contains(((IDesktopItemConfig)w.Config).Item)).Select(w => Cells(w, desk)).ToList();
 
-        var (w, h) = DesktopGrid.IconSize(DesktopCell.Grid(desk.IconSize, desk.IconLayout), screen);
+        var (w, h) = DesktopGrid.IconSize(desk.Look.Cell, screen);
         Assert.All(free, icon => Assert.Equal(GridBoxes.Cells(new FracRect(0, 0, w, h), desk.On.Grid).Box with { X = icon.X, Y = icon.Y }, icon));
         Assert.All(free, icon => Assert.True(area.Holds(icon), $"{what}: an icon off the desktop at {icon}"));
         Assert.All(free, icon => Assert.All(widgets, w => Assert.False(icon.Overlaps(w.Box), $"{what}: an icon under {w.Widget.Kind} at {icon}")));
@@ -81,7 +82,7 @@ public sealed class NewViewsTests
             Assert.True(widgets.TrueForAll(w => ReferenceEquals(w.Widget, widget) || !w.Box.Overlaps(box)), $"{what}: the fence is on a widget");
             var cells = FenceCells.Of(widget, config, screen);
             Assert.True(cells.Shown >= Math.Min(6, config.Items.Count), $"{what}: the fence shows {cells.Shown} of {config.Items.Count}");
-            Assert.Equal((desk.IconSize, desk.IconLayout), (config.IconSize, config.IconLayout));
+            Assert.Equal((desk.Look.Size, desk.Look.Layout), (config.IconSize, config.IconLayout));
             Assert.False(DesktopFences.Lay(view.Arrangement, screen), $"{what}: the fence's icons were not on their cells");
         }
     }
@@ -102,7 +103,7 @@ public sealed class NewViewsTests
     [Fact]
     public void S24395_icons_fill_the_desktop_as_Windows_does_down_a_column_then_the_next()
     {
-        var desk = new NewViewDesk(Screen(1920, 1080, side: false), 1, Items(40), DesktopIconSize.Medium, DesktopIconLayout.Below);
+        var desk = new NewViewDesk(Screen(1920, 1080, side: false), 1, Items(40), DesktopLook.Default);
         var view = NewViews.Make(null, desk);
         var at = view.Arrangement.Widgets.Select(w => Cells(w, desk)).ToList();
 
@@ -117,18 +118,18 @@ public sealed class NewViewsTests
     public void S24396_the_widgets_give_way_before_the_icons_go_into_a_fence()
     {
         var screen = Screen(1366, 768, side: false);
-        double Wide(int items) => NewViews.Make(ViewTemplates.Files, new NewViewDesk(screen, 1, Items(items), DesktopIconSize.Medium, DesktopIconLayout.Below))
+        double Wide(int items) => NewViews.Make(ViewTemplates.Files, new NewViewDesk(screen, 1, Items(items), DesktopLook.Default))
             .Arrangement.Widgets.Where(w => w.Config is not IDesktopItemConfig).Max(w => w.W);
 
         var smaller = Enumerable.Range(1, 90).FirstOrDefault(n => Wide(n) < Wide(1) - 1e-9);
         Assert.InRange(smaller, 30, 90);
-        Assert.DoesNotContain(NewViews.Make(ViewTemplates.Files, new NewViewDesk(screen, 1, Items(smaller), DesktopIconSize.Medium, DesktopIconLayout.Below)).Widgets, w => w.Config is IHoldsDesktopItems);
+        Assert.DoesNotContain(NewViews.Make(ViewTemplates.Files, new NewViewDesk(screen, 1, Items(smaller), DesktopLook.Default)).Widgets, w => w.Config is IHoldsDesktopItems);
     }
 
     [Fact]
     public void S24397_more_than_the_desktop_holds_stand_in_one_fence_that_scrolls()
     {
-        var desk = new NewViewDesk(Screen(1366, 768, side: false), 1, Items(400), DesktopIconSize.Medium, DesktopIconLayout.Below);
+        var desk = new NewViewDesk(Screen(1366, 768, side: false), 1, Items(400), DesktopLook.Default);
         var view = NewViews.Make(ViewTemplates.Day, desk);
 
         var fence = Assert.Single(view.Arrangement.Widgets, w => w.Config is IHoldsDesktopItems);
@@ -141,7 +142,7 @@ public sealed class NewViewsTests
     [Fact]
     public void S24394_the_same_display_and_desktop_give_the_same_places()
     {
-        var desk = new NewViewDesk(Screen(1920, 1080, side: true), 1.25, Items(60), DesktopIconSize.Large, DesktopIconLayout.Beside);
+        var desk = new NewViewDesk(Screen(1920, 1080, side: true), 1.25, Items(60), new DesktopLook(DesktopIconSize.Large, DesktopIconLayout.Beside));
         Assert.Equal(
             NewViews.Make(ViewTemplates.Music, desk).Arrangement.Widgets.Select(w => (w.Kind, w.Rect)),
             NewViews.Make(ViewTemplates.Music, desk).Arrangement.Widgets.Select(w => (w.Kind, w.Rect)));

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Themia.Core.Desktop;
+using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Shell;
@@ -26,14 +27,14 @@ public sealed class DesktopViewTests
     public void S5593_each_size_has_explorers_icon_and_a_cell_that_grows_with_it(DesktopIconSize size, double icon, double width, double height)
     {
         Assert.Equal(icon, DesktopCell.Icon(size));
-        Assert.Equal(new SizeDip(width, height), DesktopCell.Size(size, 2));
-        Assert.Equal(new SizeDip(width, height), DesktopCell.Grid(size));
+        Assert.Equal(new SizeDip(width, height), DesktopCell.Size(size, DesktopIconLayout.Below, 2));
+        Assert.Equal(new SizeDip(width, height), DesktopCell.Grid(size, DesktopIconLayout.Below));
 
         // One name line less is one 16-DIP line less, at every size; the room round the icon never changes.
-        Assert.Equal(new SizeDip(width, height - 16), DesktopCell.Size(size, 1));
+        Assert.Equal(new SizeDip(width, height - 16), DesktopCell.Size(size, DesktopIconLayout.Below, 1));
         Assert.Equal(icon + 3 + 2 + 32 + 1, DesktopCell.HighlightHeight(size, 32));
-        Assert.Equal(width - DesktopCell.NameApart, DesktopCell.NameWidth(size, 0));
-        Assert.Equal(new DesktopCellFit(icon, 2), DesktopCell.Fit(size, 5));
+        Assert.Equal(width - DesktopCell.NameApart, DesktopCell.NameWidth(size, DesktopIconLayout.Below, 0));
+        Assert.Equal(new DesktopCellFit(icon, 2), DesktopCell.Fit(size, DesktopIconLayout.Below, 5));
     }
 
     [Theory]
@@ -57,62 +58,92 @@ public sealed class DesktopViewTests
         Assert.Equal(DesktopIconSize.Medium, DesktopCell.Step(DesktopIconSize.Medium, 0));
     }
 
-    [Fact]
-    public void S5593_the_size_in_force_is_medium_until_applied_and_an_unknown_one_is_medium()
-    {
-        // The one static of the rule; nothing else in this assembly reads it, and it is put back.
-        var before = DesktopCell.Current;
-        try
-        {
-            DesktopCell.Apply(DesktopIconSize.Medium);
-            Assert.True(DesktopCell.Apply(DesktopIconSize.Large));
-            Assert.Equal(DesktopIconSize.Large, DesktopCell.Current);
-            Assert.False(DesktopCell.Apply(DesktopIconSize.Large));
-            Assert.True(DesktopCell.Apply((DesktopIconSize)42));
-            Assert.Equal(DesktopIconSize.Medium, DesktopCell.Current);
-        }
-        finally
-        {
-            DesktopCell.Apply(before);
-        }
-    }
-
     // ---- the settings as stored --------------------------------------------------------------------
 
     [Fact]
-    public void S5593_a_new_state_has_medium_icons_sorted_by_name()
+    public void S5593_S13970_a_new_view_has_medium_icons_with_the_text_below_sorted_by_name()
     {
-        var preferences = new AppPreferences();
-
-        Assert.Equal(DesktopIconSize.Medium, preferences.DesktopIconSize);
+        Assert.Equal(new DesktopLook(DesktopIconSize.Medium, DesktopIconLayout.Below), ViewState.Create("New").IconLook);
+        Assert.Equal(DesktopLook.Default, ViewState.Create("New").IconLook);
         Assert.Equal(DesktopSortBy.Name, new AppState().Desktop.Sort);
     }
 
     [Fact]
-    public void S5593_the_icon_size_is_copied_and_written_by_name()
-    {
-        var preferences = new AppPreferences { DesktopIconSize = DesktopIconSize.Large };
-
-        Assert.Equal(DesktopIconSize.Large, preferences.Clone().DesktopIconSize);
-
-        var json = JsonSerializer.Serialize(preferences, AppStateJsonContext.Default.AppPreferences).Replace(" ", string.Empty, StringComparison.Ordinal);
-        Assert.Contains("\"desktopIconSize\":\"Large\"", json, StringComparison.Ordinal);
-        Assert.Equal(DesktopIconSize.Large, JsonSerializer.Deserialize(json, AppStateJsonContext.Default.AppPreferences)!.DesktopIconSize);
-    }
-
-    [Fact]
-    public void S5593_S5596_a_number_that_names_no_size_or_sort_is_repaired_to_the_default()
+    public void S5593_S5596_S13970_a_number_that_names_no_size_layout_or_sort_is_repaired_to_the_default()
     {
         var state = AppState.CreateDefault();
-        state.Preferences.DesktopIconSize = (DesktopIconSize)42;
+        state.Views[0].IconLook = new DesktopLook((DesktopIconSize)42, (DesktopIconLayout)42);
         state.Desktop.Sort = (DesktopSortBy)42;
 
         var repairs = StateRepair.Repair(state);
 
-        Assert.Equal(DesktopIconSize.Medium, state.Preferences.DesktopIconSize);
+        Assert.Equal(DesktopLook.Default, state.Views[0].IconLook);
         Assert.Equal(DesktopSortBy.Name, state.Desktop.Sort);
         Assert.Contains(repairs, r => r.Contains("desktop icon size", StringComparison.Ordinal));
+        Assert.Contains(repairs, r => r.Contains("desktop icon layout", StringComparison.Ordinal));
         Assert.Contains(repairs, r => r.Contains("desktop sort", StringComparison.Ordinal));
+    }
+
+    // ---- [S-24430] [S-24431] a look a view -----------------------------------------------------------
+
+    private static readonly ScreenMetrics Screen = new(1920, 1080);
+
+    /// <summary>A view of three icons in a column, one of them in a fence, as the host leaves it after a change.</summary>
+    private static ViewState Iconic(string name)
+    {
+        var view = ViewState.Create(name, GridGeometry.GridDims(Screen));
+        var (w, h) = DesktopGrid.IconSize(DesktopLook.Default.Cell, Screen);
+        for (var i = 0; i < 3; i++)
+        {
+            view.Add(new WidgetInstance { Id = $"{name}-{i}", Config = new DeskIconFake { Item = $@"C:\Desk\{i}.txt" }, Rect = GridGeometry.Settle(new FracRect(0.01, 0.02 + (i * h), w, h), Screen) });
+        }
+
+        view.Add(new WidgetInstance { Id = $"{name}-fence", Config = new FenceFake { Items = { @"C:\Desk\2.txt" } }, Rect = GridGeometry.Settle(new FracRect(0.5, 0.1, 0.3, 0.4), Screen) });
+        Settled(view);
+        return view;
+    }
+
+    /// <summary>What follows every change of the state for a view: its icons re-laid for its look, then dressed in it.</summary>
+    private static bool Settled(ViewState view)
+    {
+        var followed = DesktopViews.FollowLook(view, new ArrangementMetrics(Screen, 1, true));
+        DesktopFences.Dress(view);
+        return followed;
+    }
+
+    private static DesktopLook LookOf(ViewState view, int icon) => DesktopLook.Of((IDesktopItemConfig)view.Design.Find($"{view.Name}-{icon}")!.Config);
+
+    [Fact]
+    public void S24430_S24431_one_views_icons_take_another_look_and_box_and_the_other_views_do_not()
+    {
+        var (work, home) = (Iconic("work"), Iconic("home"));
+        var before = home.Design.Widgets.Select(w => w.Rect).ToList();
+        Assert.False(Settled(work));
+
+        work.IconLook = new DesktopLook(DesktopIconSize.Large, DesktopIconLayout.Beside);
+        Assert.True(Settled(work));
+        Assert.False(Settled(home));
+
+        // The free icons are drawn in it, in its box, none over another.
+        var box = DesktopGrid.IconSize(work.IconLook.Cell, Screen);
+        var free = Enumerable.Range(0, 2).Select(i => work.Design.Find($"work-{i}")!.Rect).ToList();
+        Assert.All(free, r => Assert.Equal((box.W, box.H), (r.W, r.H)));
+        Assert.True(free[0].Bottom <= free[1].Y + 1e-9 || free[0].Right <= free[1].X + 1e-9);
+        Assert.Equal((work.IconLook, work.IconLook), (LookOf(work, 0), LookOf(work, 1)));
+
+        // [S-19950] The one the fence holds keeps the fence's; the other view is as it was.
+        Assert.Equal(DesktopLook.Of(new FenceFake()), LookOf(work, 2));
+        Assert.Equal(before, home.Design.Widgets.Select(w => w.Rect));
+        Assert.Equal(DesktopLook.Default, LookOf(home, 0));
+    }
+
+    [Fact]
+    public void S24431_nothing_is_laid_on_a_display_not_settled_and_it_follows_once_it_is()
+    {
+        var work = Iconic("work");
+        work.IconSize = DesktopIconSize.Large;
+        Assert.False(DesktopViews.FollowLook(work, new ArrangementMetrics(Screen, 1, false)));
+        Assert.True(Settled(work));
     }
 
     // ---- [S-2343] the selection's page and a drag ---------------------------------------------------

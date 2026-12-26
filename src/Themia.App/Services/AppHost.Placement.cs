@@ -164,7 +164,7 @@ internal sealed partial class AppHost
         }
 
         var screen = target.Metrics;
-        var size = DeskIconSize(screen);
+        var size = DeskIconSize(view, screen);
         var taken = DesktopGrid.Occupied(ShownArrangement(view, target.Surface));
         var made = new List<WidgetInstance>(icons.Count);
         foreach (var icon in icons)

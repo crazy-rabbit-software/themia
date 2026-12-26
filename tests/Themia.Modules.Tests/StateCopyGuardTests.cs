@@ -108,8 +108,6 @@ public sealed class StateCopyGuardTests
         {
             Language = AppLanguage.German,
             GameModeSuspend = true,
-            DesktopIconSize = DesktopIconSize.Large,
-            DesktopIconLayout = DesktopIconLayout.Beside,
             RunAtStartup = true,
             Region = new RegionPreferences { Clock = ClockHours.Twelve, WeekStart = FirstWeekday.Monday, Temperature = TemperatureScale.Fahrenheit },
             RecentColours = ["#123456"],
@@ -290,6 +288,7 @@ public sealed class StateCopyGuardTests
         source.Icon = "";
         source.Color = "#336699";
         source.NewIcons = NewDesktopIcons.Unplaced;
+        source.IconLook = new DesktopLook(DesktopIconSize.Large, DesktopIconLayout.Beside);
         source.Design.MadeOn(GridBoxes.Of(new SizeDip(2560, 1440)));
         source.Add(VariedWidget());
         var target = ViewState.Create("Plain");

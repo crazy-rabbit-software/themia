@@ -87,7 +87,7 @@ public sealed class DesktopRenameFlowTests
         Assert.Empty(plan.Gone);
         Assert.Empty(plan.Arrivals);
         Assert.True(plan.Changes(state));
-        DesktopReconcile.Apply(state, plan, new ScreenMetrics(1000, 800), (90, 100), (item, rect) => throw new InvalidOperationException(item.Name));
+        DesktopReconcile.Apply(state, plan, new ScreenMetrics(1000, 800), _ => new SizeDip(90, 100), (item, rect) => throw new InvalidOperationException(item.Name));
         Assert.Equal(Desk + "ReadMe.txt", Assert.IsType<DeskIconFake>(Assert.Single(state.Views[0].Widgets).Config).Item);
         Assert.False(DesktopReconcile.Plan(state, [Item("ReadMe.txt")], []).Changes(state));
     }

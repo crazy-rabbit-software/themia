@@ -8,8 +8,8 @@ namespace Themia.Sdk;
 public readonly record struct DesktopCellFit(double Icon, int Lines);
 
 /// <summary>
-/// [S-5593] The desktop's icon size, Explorer's View › Large, Medium and Small icons: one setting for
-/// the whole desktop, never an icon's own. Medium is Explorer's default and a new state's.
+/// [S-5593] The size of the desktop's icons, Explorer's View › Large, Medium and Small icons: one setting a view
+/// ([S-24430]), never an icon's own. Medium is Explorer's default and a new state's.
 /// </summary>
 [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<DesktopIconSize>))]
 public enum DesktopIconSize
@@ -26,8 +26,8 @@ public enum DesktopIconSize
 
 /// <summary>
 /// [S-13970] How the desktop lays out each icon and its name (owner, 2026-11-19: "desktop icons should not only have the
-/// size settings as they have now, they should also have different types"): one setting for the whole desktop, every
-/// view and every display, never an icon's own, beside the icon size. [S-19950] A fence has one of its own, for the icons it
+/// size settings as they have now, they should also have different types"): one setting a view ([S-24430]), never an
+/// icon's own, beside the icon size. [S-19950] A fence has one of its own, for the icons it
 /// holds. Text below is Explorer's own and a new state's.
 /// </summary>
 [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<DesktopIconLayout>))]
@@ -44,8 +44,8 @@ public enum DesktopIconLayout
 }
 
 /// <summary>
-/// [S-19950] How a desktop icon is drawn: an icon size and an icon layout together. The desktop's for a free icon
-/// (<see cref="Desktop"/>), its fence's own for one a fence holds (owner, 2026-12-22, WR-123: "fences themselves should not
+/// [S-19950] How a desktop icon is drawn: an icon size and an icon layout together. Its view's for a free icon
+/// ([S-24430]), its fence's own for one a fence holds (owner, 2026-12-22, WR-123: "fences themselves should not
 /// follow the desktop icon size or style anymore. they should have their own.").
 /// <para>
 /// [S-19957] A fence is a list too ("fences should also get this structure."): in the kind List its icons are rows, the small
@@ -92,8 +92,8 @@ public readonly record struct DesktopLook(DesktopIconSize Size, DesktopIconLayou
     /// <summary>[S-11204] An icon's own cell in it for <paramref name="lines"/> name lines.</summary>
     public SizeDip CellOf(int lines) => IsRow ? Cell : DesktopCell.Size(Size, Layout, lines);
 
-    /// <summary>The desktop's own, in force now (<see cref="DesktopCell.Current"/>, <see cref="DesktopCell.CurrentLayout"/>): every free icon's.</summary>
-    public static DesktopLook Desktop => new(DesktopCell.Current, DesktopCell.CurrentLayout);
+    /// <summary>[S-24430] The free icons' of a view that names none: medium icons with the name below, Explorer's own.</summary>
+    public static DesktopLook Default { get; } = new(DesktopIconSize.Medium, DesktopIconLayout.Below);
 
     /// <summary>
     /// [S-13971] The icon grid's cell in it: an icon with both name lines. [S-19957] A row's is as tall as the item base's at its
@@ -124,11 +124,11 @@ public readonly record struct DesktopLook(DesktopIconSize Size, DesktopIconLayou
         return new(fence.Style == ItemStyle.List ? DesktopIconSize.Small : fence.IconSize, DesktopIconLayout.IconOnly);
     }
 
-    /// <summary>[S-19951] The look <paramref name="icon"/> is drawn in: its fence's while one holds it, else the desktop's.</summary>
+    /// <summary>[S-19951] The look <paramref name="icon"/> is drawn in: its fence's while one holds it, else its view's.</summary>
     public static DesktopLook Of(Themia.Core.Model.IDesktopItemConfig icon)
     {
         ArgumentNullException.ThrowIfNull(icon);
-        return icon.HeldLook ?? Desktop;
+        return icon.HeldLook ?? icon.ViewLook;
     }
 }
 
@@ -150,8 +150,7 @@ public readonly record struct DesktopLook(DesktopIconSize Size, DesktopIconLayou
 /// </para>
 /// <para>
 /// [S-13971] Those are text below's (<see cref="DesktopIconLayout.Below"/>). Text beside and icons only have cells of
-/// their own at each size, from the family's steps (<see cref="Size(DesktopIconSize, DesktopIconLayout, int)"/>); the
-/// one-argument forms read the layout in force (<see cref="CurrentLayout"/>), as the size's readers read <see cref="Current"/>.
+/// their own at each size, from the family's steps (<see cref="Size(DesktopIconSize, DesktopIconLayout, int)"/>).
 /// </para>
 /// </summary>
 public static class DesktopCell
@@ -203,45 +202,6 @@ public static class DesktopCell
     /// <summary>The narrowest a name is worth showing in.</summary>
     public const double MinNameWidth = FamilyShape.IconLarge;
 
-    /// <summary>
-    /// [S-5593] The size in force: the host applies the one setting (<see cref="Apply"/>) before anything
-    /// is drawn and whenever it changes, as it does the regional formats, so the kind's sizing, the
-    /// host's grid and every view read one value. A fence's icons follow the fence's own instead ([S-19950]). Medium until applied.
-    /// </summary>
-    public static DesktopIconSize Current { get; private set; } = DesktopIconSize.Medium;
-
-    /// <summary>
-    /// [S-13970] The layout in force, put there as the size is (<see cref="Apply(DesktopIconLayout)"/>): every free icon's
-    /// view, the kind's sizing and the host's grid read this one value; a fence has its own ([S-19950]). Text below until applied.
-    /// </summary>
-    public static DesktopIconLayout CurrentLayout { get; private set; } = DesktopIconLayout.Below;
-
-    /// <summary>[S-5593] Put <paramref name="size"/> in force; an unknown value is Medium. Returns whether it changed.</summary>
-    public static bool Apply(DesktopIconSize size)
-    {
-        var known = Enum.IsDefined(size) ? size : DesktopIconSize.Medium;
-        if (known == Current)
-        {
-            return false;
-        }
-
-        Current = known;
-        return true;
-    }
-
-    /// <summary>[S-13970] Put <paramref name="layout"/> in force; an unknown value is Text below. Returns whether it changed.</summary>
-    public static bool Apply(DesktopIconLayout layout)
-    {
-        var known = Enum.IsDefined(layout) ? layout : DesktopIconLayout.Below;
-        if (known == CurrentLayout)
-        {
-            return false;
-        }
-
-        CurrentLayout = known;
-        return true;
-    }
-
     /// <summary>[S-5593] The icon's side at <paramref name="size"/>: Explorer's 96, 48 and 32.</summary>
     public static double Icon(DesktopIconSize size) => size switch
     {
@@ -276,9 +236,6 @@ public static class DesktopCell
     /// <summary>[S-11204] The name's lines: 1 or 2, a new one 2.</summary>
     public static int ClampLines(int lines) => Math.Clamp(lines, 1, 2);
 
-    /// <summary>[S-11204] What the cell draws at <paramref name="size"/> for <paramref name="lines"/> name lines, in the layout in force.</summary>
-    public static DesktopCellFit Fit(DesktopIconSize size, int lines) => Fit(size, CurrentLayout, lines);
-
     /// <summary>
     /// [S-11204] [S-13974] What the cell draws at <paramref name="size"/> in <paramref name="layout"/> for
     /// <paramref name="lines"/> name lines: the icon and them; in icon only the lines of the name shown on hover
@@ -286,9 +243,6 @@ public static class DesktopCell
     /// </summary>
     public static DesktopCellFit Fit(DesktopIconSize size, DesktopIconLayout layout, int lines)
         => new(Icon(size), layout == DesktopIconLayout.IconOnly ? HoverLines : ClampLines(lines));
-
-    /// <summary>[S-11204] [S-5593] The one cell at <paramref name="size"/> for <paramref name="lines"/> name lines, in the layout in force.</summary>
-    public static SizeDip Size(DesktopIconSize size, int lines) => Size(size, CurrentLayout, lines);
 
     /// <summary>
     /// [S-11204] [S-5593] [S-13971] The one cell at <paramref name="size"/> in <paramref name="layout"/> for
@@ -307,10 +261,7 @@ public static class DesktopCell
         };
     }
 
-    /// <summary>[S-5588] The icon grid's cell at <paramref name="size"/> in the layout in force: an icon with both name lines, whatever an icon's own lines are.</summary>
-    public static SizeDip Grid(DesktopIconSize size) => Grid(size, CurrentLayout);
-
-    /// <summary>[S-5588] [S-13971] The icon grid's cell at <paramref name="size"/> in <paramref name="layout"/>: an icon with both name lines.</summary>
+    /// <summary>[S-5588] [S-13971] The icon grid's cell at <paramref name="size"/> in <paramref name="layout"/>: an icon with both name lines, whatever an icon's own lines are.</summary>
     public static SizeDip Grid(DesktopIconSize size, DesktopIconLayout layout) => Size(size, layout, 2);
 
     /// <summary>[S-5601] The room an icon of <paramref name="size"/> and a name <paramref name="nameHeight"/> tall take from the cell's top inset to under the name: what the cell's height counts.</summary>
@@ -324,9 +275,6 @@ public static class DesktopCell
     /// </summary>
     public static Themia.Core.Geometry.DipRect Highlight(double width, double height)
         => new(0, 0, double.IsFinite(width) ? Math.Max(0, width) : 0, double.IsFinite(height) ? Math.Max(0, height) : 0);
-
-    /// <summary>The width a name wraps at in a cell of <paramref name="size"/> drawn <paramref name="actualWidth"/> wide (not measured yet: the cell's own), in the layout in force.</summary>
-    public static double NameWidth(DesktopIconSize size, double actualWidth) => NameWidth(size, CurrentLayout, actualWidth);
 
     /// <summary>
     /// [S-13971] The width a name wraps at in a cell of <paramref name="size"/> in <paramref name="layout"/> drawn

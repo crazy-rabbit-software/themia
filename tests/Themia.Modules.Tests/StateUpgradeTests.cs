@@ -373,6 +373,31 @@ public sealed class StateUpgradeTests : IDisposable
         Assert.False((bool)Config(state, "fence-0-open")["head"]!["rolledUp"]!);
     }
 
+    [Theory]
+    [InlineData("state-1.0.1.json")]
+    [InlineData("state-files-configured.json")]
+    public void S24432_the_desktops_one_icon_look_goes_to_every_view_that_has_none(string file)
+    {
+        // The released file, and one of this schema as it was written until 2026-12-26.
+        var document = JsonNode.Parse(File.ReadAllText(Path.Combine(Path.GetDirectoryName(Fixture())!, file)))!.AsObject();
+        var preferences = document["preferences"]!.AsObject();
+        (preferences["desktopIconSize"], preferences["desktopIconLayout"]) = ("Large", "Beside");
+        document["views"]![0]!["iconSize"] = "Small";
+
+        var parsed = StateDocument.Parse(document.ToJsonString());
+
+        Assert.True(parsed.State is not null, parsed.Problem);
+        Assert.Equal(new DesktopLook(DesktopIconSize.Small, DesktopIconLayout.Beside), parsed.State!.Views[0].IconLook);
+        Assert.All(parsed.State.Views.Skip(1), v => Assert.Equal(new DesktopLook(DesktopIconSize.Large, DesktopIconLayout.Beside), v.IconLook));
+        Assert.Contains(parsed.Repairs, r => r.Contains("each view's own now", StringComparison.Ordinal));
+        Assert.DoesNotContain(parsed.Repairs, r => r.Contains("unknown key", StringComparison.Ordinal));
+
+        // Once: what is written holds no such preference any more.
+        var saved = JsonSerializer.Serialize(parsed.State, StateJson.AppState);
+        Assert.DoesNotContain("desktopIconSize", saved, StringComparison.Ordinal);
+        Assert.Empty(StateDocument.Parse(saved).Repairs);
+    }
+
     [Fact]
     public void S24050_what_was_upgraded_saves_and_loads_unchanged()
     {

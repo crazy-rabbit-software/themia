@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "Yọ kúrò nínú ìwò yìí",
   "desktop.automation.list": "Ojú-iṣẹ́",
   "desktop.viewIcons.placeNew": "Gbé àwọn àmì ojú-iṣẹ́ tuntun kalẹ̀",
+  "desktop.viewIcons.size": "Ìwọ̀n àwọn àmì ojú-iṣẹ́",
+  "desktop.viewIcons.layout": "Ìtò àwọn àmì ojú-iṣẹ́",
   "desktop.viewIcons.waiting": "Àwọn àmì tuntun ń dúró nínú àkójọ wíjẹ́ẹ̀tì, lábẹ́ Kò sí lórí {view}.",
   "desktop.hideFromView": "Bò ó mọ́lẹ̀ nínú ìwò yìí",
   "desktop.restore.skipped": {

@@ -159,7 +159,7 @@ internal sealed partial class AppHost
 
                 if (layout is not null && metrics is { } screen && layout.Widgets.Any(w => w.Config is IHoldsDesktopItems))
                 {
-                    DesktopFences.Land(layout, [.. landings.Select(l => l.Id)], held, screen, DeskIconSize(screen), searched: SearchedFences, pointer: pointer);
+                    DesktopFences.Land(layout, [.. landings.Select(l => l.Id)], held, screen, DeskIconSize(layout.View, screen), searched: SearchedFences, pointer: pointer);
                 }
             },
             undo: undo);
@@ -167,13 +167,11 @@ internal sealed partial class AppHost
 
     /// <summary>
     /// [S-889] A change threw and the writer took it back whole. What the change put in force outside the state follows
-    /// the state again (the desktop's icon size and layout, the app-wide fill, the sizings noted), the user is told, and every surface draws
+    /// the state again (the desktop icons' looks, the app-wide fill, the sizings noted), the user is told, and every surface draws
     /// the state as it is: a card the change took away and the restore put back is a card again.
     /// </summary>
     private void TakenBack()
     {
-        DesktopCell.Apply(State.Preferences.DesktopIconSize);
-        DesktopCell.Apply(State.Preferences.DesktopIconLayout);
         DressIcons();
         WidgetGrounds.Apply(State.Design.Background);
 
@@ -188,13 +186,12 @@ internal sealed partial class AppHost
     }
 
     /// <summary>
-    /// What follows every change in the same step, before its commit. True when the desktop's icons followed another
-    /// icon size or layout, a setting no undo takes back: the change is adopted without a step.
+    /// What follows every change in the same step, before its commit.
     /// </summary>
-    private bool SettleChange()
+    private void SettleChange()
     {
-        // [S-5593] [S-13972] Another desktop icon size or layout is in force before the icons are laid below. The icons follow a setting, which no undo takes back: adopted without a step.
-        var adopted = ApplyDesktopIconLook();
+        // [S-24431] A view whose icon size or layout changed has its icons in their new boxes before they are laid below.
+        FollowIconLooks();
 
         // [S-19951] An icon a fence holds is sized and drawn by the fence's own item size and style.
         DressIcons();
@@ -217,8 +214,6 @@ internal sealed partial class AppHost
         {
             CloseShown();
         }
-
-        return adopted;
     }
 
     private void LayFencesOrSay()
@@ -599,10 +594,6 @@ internal sealed partial class AppHost
         Select(null);
         Clipboard.Clear();
 
-        // [S-5593] [S-13970] The incoming views were laid out at the incoming icon size and layout: they are put in force
-        // as they are, so the mutation below fits nothing from the old box to theirs.
-        DesktopCell.Apply(incoming.Preferences.DesktopIconSize);
-        DesktopCell.Apply(incoming.Preferences.DesktopIconLayout);
         WidgetGrounds.Apply(incoming.Design.Background);
 
         var replaced = Mutate(state =>

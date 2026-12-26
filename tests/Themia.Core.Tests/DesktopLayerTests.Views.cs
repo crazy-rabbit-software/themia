@@ -52,7 +52,7 @@ public sealed partial class DesktopLayerTests
         state.Views.Add(second);
 
         var plan = DesktopReconcile.Plan(state, [File("a.txt")], []);
-        DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create);
+        DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
 
         Assert.Equal([Desk + "a.txt"], Keys(placing));
         Assert.Equal([Desk + "a.txt"], Keys(second));
@@ -62,7 +62,7 @@ public sealed partial class DesktopLayerTests
         // It waits among what is not on the view; new icons placed again bring in the next one, never the one that waits.
         Assert.Equal([Desk + "a.txt"], DesktopReconcile.Unplaced(leaving, [File("a.txt")]).Select(i => i.Key));
         leaving.NewIcons = NewDesktopIcons.Placed;
-        DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, [File("a.txt"), File("b.txt")], []), Screen, (90, 100), Create);
+        DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, [File("a.txt"), File("b.txt")], []), Screen, _ => new SizeDip(90, 100), Create);
         Assert.Equal([Desk + "b.txt"], Keys(leaving));
     }
 
@@ -73,7 +73,7 @@ public sealed partial class DesktopLayerTests
         var screen = new ScreenMetrics(1000, 1000) { Allowed = new FracRect(0, 0, 1, 1) };
         var plan = DesktopReconcile.Plan(state, [File("photo.jpg")], []);
 
-        DesktopReconcile.Apply(state, plan, screen, (100, 250), Create, [new DesktopLandingSpot(leaving.Id, 0.55, 0.3)], _ => screen);
+        DesktopReconcile.Apply(state, plan, screen, _ => new SizeDip(100, 250), Create, [new DesktopLandingSpot(leaving.Id, 0.55, 0.3)], _ => screen);
 
         NearRect(new FracRect(0.5, 0.18, 0.1, 0.25), Assert.Single(leaving.Design.Widgets).Rect);
         var first = Assert.Single(placing.Design.Widgets);
@@ -92,7 +92,7 @@ public sealed partial class DesktopLayerTests
         state.Desktop.Known = [Desk + "old.txt", Desk + "gone.txt"];
 
         var plan = DesktopReconcile.Plan(state, [File("new.txt")], [(Desk + "old.txt", Desk + "new.txt")]);
-        DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create);
+        DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
 
         Assert.Equal([Desk + "new.txt"], Keys(all));
         Assert.Equal(here, all.Design.Widgets[0].Rect);
@@ -108,7 +108,7 @@ public sealed partial class DesktopLayerTests
         all.Add(Widget(Desk + "a.txt", new FracRect(0.3, 0.4, 0.09, 0.125)));
 
         var plan = DesktopReconcile.Plan(state, [File("a.txt")], []);
-        DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create);
+        DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
 
         Assert.Single(all.Widgets);
     }

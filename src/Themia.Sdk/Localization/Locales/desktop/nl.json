@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "Uit deze weergave verwijderen",
   "desktop.automation.list": "Bureaublad",
   "desktop.viewIcons.placeNew": "Nieuwe bureaubladpictogrammen plaatsen",
+  "desktop.viewIcons.size": "Grootte van bureaubladpictogrammen",
+  "desktop.viewIcons.layout": "Indeling van bureaubladpictogrammen",
   "desktop.viewIcons.waiting": "Nieuwe pictogrammen wachten in de widgetgalerie, onder Niet op {view}.",
   "desktop.hideFromView": "Verbergen in deze weergave",
   "desktop.restore.skipped": {
