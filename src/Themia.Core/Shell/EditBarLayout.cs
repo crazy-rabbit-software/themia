@@ -149,7 +149,7 @@ public static class EditBarLayout
 
         // Add and Done are Windows' standard and accent buttons: their rim round the entry's room. [S-16728] Add widget opens
         // the widget gallery (owner, 2026-11-23: "the widget gallery will be the new add widget page"); [S-23460] Add icon
-        // opens the desktop icons' own gallery beside it, Not on view its second tab (owner, 2026-12-25: "create a separate top
+        // opens the desktop icons' own gallery beside it, the icons not on the view first in it (owner, 2026-12-25: "create a separate top
         // menu entry for those, same gallery style though"; "not on home should also go into the new add icons menu").
         double Adding(BarPartKind kind, double? said)
         {

@@ -96,7 +96,7 @@ public static class IconOffers
     private const string ShortcutId = "shortcut";
 
     /// <summary>
-    /// [S-23460] The This PC tab: a new shortcut, then what the feeds know of this PC: its drives, its devices, the Wi-Fi networks
+    /// [S-23460] What of this PC the page offers: a new shortcut, then what the feeds know of this PC: its drives, its devices, the Wi-Fi networks
     /// it has saved and its network adapters. [S-23461] Those <paramref name="layout"/> has an icon of are marked.
     /// </summary>
     public static IReadOnlyList<IconOffer> ThisPc(Locale locale, string shortcut, DeskThingPc pc, Arrangement? layout)
@@ -112,10 +112,10 @@ public static class IconOffers
         ];
     }
 
-    /// <summary>The words over a group; null for the one that has none.</summary>
-    public static string? Heading(IconGroup group) => group switch
+    /// <summary>The words over a group; [S-24145] over the desktop's own icons "Not on" the <paramref name="view"/> they are not on.</summary>
+    public static string Heading(IconGroup group, string? view) => group switch
     {
-        IconGroup.Desktop => null,
+        IconGroup.Desktop => UnplacedItems.Title(view),
         IconGroup.Own => Str.IconGallery_Own.Text(),
         IconGroup.Drives => Str.IconGallery_Drives.Text(),
         IconGroup.Devices => Str.IconGallery_Devices.Text(),
@@ -135,14 +135,14 @@ public static class IconOffers
     /// [S-13702] The icons whose name, or whose group's words, hold every word of <paramref name="query"/> (any case, any order);
     /// all of them for a query of nothing but spaces. The order stays.
     /// </summary>
-    public static IReadOnlyList<IconOffer> Matching(IReadOnlyList<IconOffer> icons, string? query)
+    public static IReadOnlyList<IconOffer> Matching(IReadOnlyList<IconOffer> icons, string? query, string? view)
     {
         ArgumentNullException.ThrowIfNull(icons);
         var words = (query ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return words.Length == 0
             ? icons
             : [.. icons.Where(icon => words.All(word => icon.Name.Contains(word, StringComparison.OrdinalIgnoreCase)
-                || Heading(icon.Group)?.Contains(word, StringComparison.OrdinalIgnoreCase) == true))];
+                || Heading(icon.Group, view).Contains(word, StringComparison.OrdinalIgnoreCase)))];
     }
 
     /// <summary>[S-24026] What stands between two groups side by side.</summary>
@@ -176,18 +176,14 @@ public static class IconOffers
             }
 
             var columns = Math.Min(most, i - from);
-            var headed = Heading(group) is not null;
-            var wide = Math.Max(columns * box.Width, headed ? Math.Min(width, words(group)) : 0);
+            var wide = Math.Max(columns * box.Width, Math.Min(width, words(group)));
             if (x > 0 && x + wide > width + Lattice.Epsilon)
             {
                 (x, top) = (0, foot + Under);
             }
 
-            var y = top + (headed ? heading : 0);
-            if (headed)
-            {
-                headings.Add((group, new DipRect(x, top, wide, heading)));
-            }
+            var y = top + heading;
+            headings.Add((group, new DipRect(x, top, wide, heading)));
 
             for (var n = 0; n < i - from; n++)
             {

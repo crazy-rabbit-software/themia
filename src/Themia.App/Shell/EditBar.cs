@@ -130,7 +130,7 @@ internal sealed partial class EditBar : Grid
         _row.Children.Clear();
         _pages.Clear();
 
-        // [S-16727] Every page's entry; Unplaced icons is the icon gallery's Not on view tab, no entry of the bar's.
+        // [S-16727] Every page's entry; Unplaced icons is a group of the icon gallery's page, no entry of the bar's.
         foreach (var page in SettingsPages.Entries)
         {
             var entry = new Entry(SettingsPages.Glyph(page), SettingsPages.Name(page)) { Tag = "page:" + page };

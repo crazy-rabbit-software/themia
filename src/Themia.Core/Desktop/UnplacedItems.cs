@@ -23,14 +23,13 @@ public readonly record struct IconGrip(string Key, double X, double Y)
 }
 
 /// <summary>
-/// [S-13700]..[S-13708] The edit bar's <b>Not on view</b> page, the icon gallery's second tab (owner, 2026-11-19: "in edit mode there should be a
+/// [S-13700]..[S-13708] The desktop's icons <b>not on the view</b>, the first group of Add icon's page ([S-24145]; owner, 2026-11-19: "in edit mode there should be a
 /// page with the desktop icons that are on the physical desktop folder but are not placed on the given view"): what it
-/// lists for the view a display shows, what its tab's badge says, which fences take its
-/// items and how a drag lays several of them out. Pure: the listing, the view and the screen are handed in.
+/// lists for the view a display shows, what its heading and count say and how a drag lays several of them out. Pure: the listing, the view and the screen are handed in.
 /// </summary>
 public static class UnplacedItems
 {
-    /// <summary>[S-13701] The most the tab's badge counts; more says this and a plus.</summary>
+    /// <summary>[S-13701] The most the group's count says; more says this and a plus.</summary>
     public const int BadgeMost = 99;
 
     /// <summary>[S-13705] A drag's block of icons is this many wide, row after row (the desktop's reading order, [S-11876]).</summary>
@@ -45,7 +44,7 @@ public static class UnplacedItems
         => DesktopReconcile.Unplaced(view, listing);
 
     /// <summary>
-    /// [S-13711] The page's title, one line over its icons (owner, 2026-11-21: "it should show a title though"): "Not on
+    /// [S-13711] The group's heading (owner, 2026-11-21: "it should show a title though"): "Not on
     /// &lt;view&gt;", the name of the view the page's display shows. A name of nothing but spaces reads as the view it is.
     /// </summary>
     public static string Title(string? viewName)
@@ -124,7 +123,7 @@ public static class UnplacedItems
         return [.. Enumerable.Range(0, count + 1).Select(i => (Math.Min(i * pitch, extent), GridGeometry.IsMajorLine(i)))];
     }
 
-    /// <summary>[S-13701] The tab's badge for <paramref name="count"/> unplaced items: none for none, at most "99+".</summary>
+    /// <summary>[S-13701] The group's count for <paramref name="count"/> unplaced items: none for none, at most "99+".</summary>
     public static string? Badge(int count)
         => count <= 0 ? null : count > BadgeMost ? LocaleFormat.Integer(BadgeMost) + "+" : LocaleFormat.Integer(count);
 

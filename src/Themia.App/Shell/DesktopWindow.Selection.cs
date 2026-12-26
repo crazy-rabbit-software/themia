@@ -347,12 +347,12 @@ internal sealed partial class DesktopWindow
         var (pressX, pressY) = GridGeometry.FractionAt(new DipPoint(move.Press.X, move.Press.Y), metrics);
         var reached = GridGeometry.PointAt(pressX + dxFrac, pressY + dyFrac, metrics);
         var pointer = new Point(reached.X, reached.Y);
-        var overPage = !leaving && move.Takes.Count > 0 && OverNotOnPage(pointer);
+        var overPage = !leaving && move.Takes.Count > 0 && OverIconPage(pointer);
         var away = leaving || overPage;
         var leavingChanged = first || away != (move.Leaving || move.OverPage);
         if (first || overPage != move.OverPage)
         {
-            ShowNotOnDrop(overPage);
+            ShowIconDrop(overPage);
         }
 
         move.Leaving = leaving;
@@ -559,7 +559,7 @@ internal sealed partial class DesktopWindow
         HandedMove = (ToScreen(move.Press), move.Picture);
         CompositionTarget.Rendering -= OnMoveFrame;
         _host.EndHandOffPreview();
-        ShowNotOnDrop(false);
+        ShowIconDrop(false);
         ShowLocalGrid(null);
         ShowMoveBorders(null, move);
         HoldOver(null);
@@ -631,7 +631,7 @@ internal sealed partial class DesktopWindow
     private void LandMove(WidgetCard card, MoveSession move)
     {
         _host.EndHandOffPreview();
-        ShowNotOnDrop(false);
+        ShowIconDrop(false);
         ShowLocalGrid(null);
         ShowMoveBorders(null, move);
         foreach (var (moving, _) in move.Cards)

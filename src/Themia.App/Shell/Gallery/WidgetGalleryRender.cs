@@ -2,6 +2,7 @@
 using Microsoft.UI.Xaml;
 using Themia.App.Services;
 using Themia.App.Services.Files;
+using Themia.Core.Desktop;
 using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
@@ -39,7 +40,7 @@ internal static partial class WidgetGalleryRender
         "<outDir> [--theme light|dark] [--category Id] [--edit] [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100]",
         """
         the widget gallery through a real host and surface in edit mode: every tab (or --category's), searches, a widget
-        clicked, the icon gallery (This PC, Not on view), several picked, a drag under way (gallery-<theme>-<w>x<h>-*.png) [S-14917] [S-16410]
+        clicked, the icon gallery, several picked, a drag under way (gallery-<theme>-<w>x<h>-*.png) [S-14917] [S-16410]
         [S-16722] [S-16727]; --width/--height the stand-in display's pixels (1920 × 1080), --displays more displays after it
         (their Time, System and Quick settings tabs, a search) [S-16561], --wallpaper its wallpaper [S-16563], --raster 100 at 100 %;
         --edit: the owner's editor on --category's tab (Time), then a widget picked in it (-edit, -edit-picked) [S-16745], its
@@ -286,41 +287,33 @@ internal static partial class WidgetGalleryRender
             host.CancelPlacement();
             await stand.ReadyAsync("the click given up").ConfigureAwait(true);
 
-            // [S-23460] The icon gallery under Add icon: This PC (one drive on the view already, two picked, a search), Not on view.
+            // [S-23460] The icon gallery under Add icon: one drive on the view already, two icons picked, a search; [S-24145] six files not on the view.
             HostDesktopItems.Instance.AdoptForCheck([.. new[] { "Budget.xlsx", "Holiday plan.docx", "Readme.txt", "Invoice.pdf", "Garden.jpg", "Song.mp3" }
                 .Select(name => new DesktopItem(@"C:\Users\Public\Desktop\" + name, name, DesktopItemKind.File))]);
             surface.OpenIconGallery();
             await stand.ReadyAsync("the icon gallery").ConfigureAwait(true);
-            _ = surface.DebugThingPlace([surface.DebugGallery!.IconPage!.KeysForCheck[2]], 0.03, 0.06);
+            _ = surface.DebugIconPlace([surface.DebugGallery!.IconPage!.KeysOf(IconGroup.Drives)[1]], 0.03, 0.06);
             await Shot("icons").ConfigureAwait(true);
-            surface.DebugGallery!.IconPage!.DebugSelect([.. surface.DebugGallery.IconPage.KeysForCheck.Skip(4).Take(2)]);
+            surface.DebugGallery!.IconPage!.DebugSelect([.. surface.DebugGallery.IconPage.KeysOf(IconGroup.Devices).Take(2)]);
             await Shot("icons-picked").ConfigureAwait(true);
             surface.DebugGallery.Search("wi-fi");
             await Shot("icons-search").ConfigureAwait(true);
             surface.DebugGallery.Search(string.Empty);
-            surface.OpenIconGallery(DesktopWindow.NotOnViewTab);
-            await Shot("icons-not-on").ConfigureAwait(true);
 
-            // [S-24040] Both tabs in the other icon layouts; [S-24043] in icon only the name of the icon the keyboard is on.
+            // [S-24040] In the other icon layouts; [S-24043] in icon only the name of the icon the keyboard is on.
             var layoutBefore = WidgetGalleryView.IconLayout;
             foreach (var layout in new[] { DesktopIconLayout.Beside, DesktopIconLayout.IconOnly })
             {
                 var named = layout.ToString().ToLowerInvariant();
                 surface.DebugGallery!.ShowIconsIn(layout);
-                await Shot("icons-not-on-" + named).ConfigureAwait(true);
-                surface.OpenIconGallery();
-                await stand.ReadyAsync("This PC " + named).ConfigureAwait(true);
-                surface.DebugGallery.IconPage!.DebugSelect([surface.DebugGallery.IconPage.KeysForCheck[5]]);
+                await stand.ReadyAsync("the icons " + named).ConfigureAwait(true);
+                surface.DebugGallery.IconPage!.DebugSelect([surface.DebugGallery.IconPage.KeysOf(IconGroup.Devices)[1]]);
                 _ = surface.DebugGallery.IconPage.DebugKey(WidgetKey.Right);
                 await Shot("icons-" + named).ConfigureAwait(true);
-                surface.OpenIconGallery(DesktopWindow.NotOnViewTab);
-                await stand.ReadyAsync("Not on view " + named).ConfigureAwait(true);
             }
 
             // [S-24041] Carried from there an icon is as it lands: in the desktop's layout.
-            surface.OpenIconGallery();
-            await stand.ReadyAsync("This PC, to drag").ConfigureAwait(true);
-            surface.DebugThingDrag([surface.DebugGallery!.IconPage!.KeysForCheck[3]]);
+            surface.DebugIconDrag([surface.DebugGallery!.IconPage!.KeysOf(IconGroup.Drives)[0]]);
             surface.ShowGhosts(stand.Host.Placing?.Outlines(0.5, 0.5, surface.Metrics, surface.SizesNow) ?? []);
             await Shot("icons-icononly-carried").ConfigureAwait(true);
             stand.Host.CancelPlacement();
@@ -765,25 +758,32 @@ internal static partial class WidgetGalleryRender
 
             Expect(moved && gallery.Picked.Count > 0, $"an arrow moves the pick (the search box {(gallery.SearchHasKeys ? "has" : "has not")} the keys)");
 
-            // [S-23460] The icon gallery in its place, under Add icon: This PC first, its icons drawn; Not on view takes icons let go
-            // on it; Add widget swaps back.
+            // [S-23460] [S-24145] The icon gallery in its place, under Add icon, one page: the desktop's icons not on the view first, counted,
+            // then this PC's; icons let go anywhere on it leave the view; Add widget swaps back.
+            HostDesktopItems.Instance.AdoptForCheck([.. new[] { "Budget.xlsx", "Readme.txt", "Song.mp3" }.Select(name => new DesktopItem(@"C:\Users\Public\Desktop\" + name, name, DesktopItemKind.File))]);
             surface.OpenIconGallery();
             await stand.ReadyAsync("the icon gallery").ConfigureAwait(true);
             var icons = surface.DebugGallery!;
-            var thisPc = icons.IconRoom is { } r1 && !surface.OverNotOnPage(new Point(r1.X + (r1.Width / 2), r1.Y + (r1.Height / 2)));
             var iconsDrawn = icons.IconPage?.KeysForCheck.Count ?? 0;
             icons.Search("photos");
             var matched = icons.IconPage?.KeysForCheck.Count ?? 0;
             icons.Search(string.Empty);
-            surface.OpenIconGallery(DesktopWindow.NotOnViewTab);
-            await stand.ReadyAsync("the Not on view tab").ConfigureAwait(true);
-            var takes = surface.OpenNotOnPage is not null && icons.IconRoom is { } r2 && surface.OverNotOnPage(new Point(r2.X + (r2.Width / 2), r2.Y + (r2.Height / 2)));
-            Expect(icons.ForIcons && thisPc && takes, $"[S-23460] the icon gallery: This PC takes no icon off the view {thisPc}, Not on view does {takes}");
-            Expect(iconsDrawn > 10 && matched == 1, $"[S-23460] [S-13702] This PC draws {iconsDrawn} icons, a search for one drive's name {matched}");
-            surface.OpenIconGallery();
-            await stand.ReadyAsync("This PC again").ConfigureAwait(true);
+            var takes = icons.IconRoom is { } room && surface.OverIconPage(new Point(room.X + (room.Width / 2), room.Y + (room.Height / 2)));
+            Expect(icons.ForIcons && takes && icons.TabsShown is null or { Width: 0 }, $"[S-23460] [S-24145] the icon gallery: one page, no tabs; icons let go on it leave the view {takes}");
+            Expect(iconsDrawn > 10 && matched == 1, $"[S-23460] [S-13702] it draws {iconsDrawn} icons, a search for one drive's name {matched}");
+            var waiting = icons.IconPage!.KeysOf(IconGroup.Desktop);
+            Expect(waiting.Count == 3 && icons.IconPage.KeysForCheck.Take(3).SequenceEqual(waiting) && icons.IconPage.HeadingOf(IconGroup.Desktop) == (UnplacedItems.Title(host.State.Views[0].Name), "3"),
+                $"[S-24145] the desktop's icons not on the view stand first under {icons.IconPage.HeadingOf(IconGroup.Desktop)}");
+            var tookFile = surface.DebugIconPlace([waiting[0]], 0.3, 0.8);
+            await stand.ReadyAsync("a file placed").ConfigureAwait(true);
+            Expect(tookFile && icons.IconPage.KeysOf(IconGroup.Desktop).SequenceEqual(waiting.Skip(1)) && icons.IconPage.HeadingOf(IconGroup.Desktop)?.Count == "2", "[S-24145] one placed: it leaves the group, two are counted");
+            _ = surface.DebugIconPlace([.. waiting.Skip(1)], 0.6, 0.8);
+            await stand.ReadyAsync("the rest placed").ConfigureAwait(true);
+            Expect(icons.IconPage.HeadingOf(IconGroup.Desktop) is null && icons.IconPage.HeadingOf(IconGroup.Drives) is not null, "[S-24145] with every icon on the view the group is gone");
+            HostDesktopItems.Instance.AdoptForCheck([]);
+            await stand.ReadyAsync("no files").ConfigureAwait(true);
             var standing = surface.Layout.Widgets.Count;
-            var tookIcons = surface.DebugThingPlace([.. icons.IconPage!.KeysForCheck.Skip(1).Take(2)]);
+            var tookIcons = surface.DebugIconPlace([.. icons.IconPage!.KeysOf(IconGroup.Drives).Take(2)]);
             await stand.ReadyAsync("two things placed").ConfigureAwait(true);
             Expect(tookIcons && surface.Layout.Widgets.Count == standing + 2 && surface.DebugGallery is { ForIcons: true } still && still.IconPage!.PlacedForCheck == 2,
                 $"[S-23461] [S-24140] two drives taken by a click and placed by the next: {surface.Layout.Widgets.Count - standing} icons more on the view, {surface.DebugGallery?.IconPage?.PlacedForCheck} marked as on it, the gallery still open");
@@ -791,7 +791,7 @@ internal static partial class WidgetGalleryRender
             surface.OpenWidgetGallery();
             await stand.ReadyAsync("the widget gallery again").ConfigureAwait(true);
             gallery = surface.DebugGallery!;
-            Expect(!gallery.ForIcons && gallery.Screen.Widgets.Count > 0 && !surface.OverNotOnPage(new Point(0, 0)), "[S-23460] Add widget: the cards back");
+            Expect(!gallery.ForIcons && gallery.Screen.Widgets.Count > 0 && surface.OpenIconPage is null, "[S-23460] Add widget: the cards back");
 
             // [S-23470] Transparent: every widget shown so, on the cells of its place, none over another.
             gallery.ShowCategory(AddFolderId.Time);

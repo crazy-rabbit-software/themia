@@ -208,7 +208,6 @@ internal static class EditModeCheck
             {
                 ("the widget gallery", surface.OpenWidgetGallery),
                 ("the icon gallery", () => surface.OpenIconGallery()),
-                ("Not on view", () => surface.OpenIconGallery(DesktopWindow.NotOnViewTab)),
             })
             {
                 async Task Opened()
@@ -234,13 +233,13 @@ internal static class EditModeCheck
                 report.Expect(surface.DebugGallery is null, $"{name}: a click on the other display closes it");
             }
 
-            // [S-23752] What is dragged to Not on view, or lassoed for it, leaves it open.
-            surface.OpenIconGallery(DesktopWindow.NotOnViewTab);
-            await stand.ReadyAsync("Not on view").ConfigureAwait(true);
+            // [S-23752] What is dragged to Add icon, or lassoed for it, leaves it open.
+            surface.OpenIconGallery();
+            await stand.ReadyAsync("Add icon").ConfigureAwait(true);
             surface.PressEmptyForCheck(outside, dx: 60);
-            report.Expect(surface.DebugGallery is not null, "Not on view: a lasso leaves it open");
+            report.Expect(surface.DebugGallery is not null, "Add icon: a lasso leaves it open");
             surface.ClickForCheck(Card(c), dy: 40);
-            report.Expect(surface.DebugGallery is not null, "Not on view: a drag on the desktop leaves it open");
+            report.Expect(surface.DebugGallery is not null, "Add icon: a drag on the desktop leaves it open");
             surface.PressEmptyForCheck(outside);
             host.Select(b.Id);
             surface.ClickForCheck(Card(b));

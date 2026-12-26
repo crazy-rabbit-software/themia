@@ -9,20 +9,15 @@ using Themia.Sdk;
 namespace Themia.App.Shell;
 
 /// <summary>
-/// [S-23460]..[S-23462] [S-13700]..[S-13713] The icon gallery on this display, opened from Add icon: This PC (a shortcut, the drives, the
-/// devices, the networks an icon can stand for) and Not on view (the desktop's icons the view shown here does not place), each read
-/// for this display's view every time it is drawn. Icons are dragged onto the desktop or taken by a click or Enter and placed by the
+/// [S-23460]..[S-23462] [S-24145] [S-13700]..[S-13713] The icon gallery on this display, opened from Add icon, one page: the desktop's icons
+/// the view shown here does not place, then what of this PC an icon can stand for (a shortcut, the drives, the devices, the networks and the
+/// rest), read for this display's view every time it is drawn. Icons are dragged onto the desktop or taken by a click or Enter and placed by the
 /// next click ([S-24140]): the one placement session, the gallery stepping aside meanwhile; desktop icons
-/// moved onto Not on view leave the view (the inverse, [S-13713]). The rules are Core's (<see cref="IconOffers"/>,
+/// moved onto the page leave the view (the inverse, [S-13713]). The rules are Core's (<see cref="IconOffers"/>,
 /// <see cref="UnplacedItems"/>).
 /// </summary>
 internal sealed partial class DesktopWindow
 {
-    /// <summary>The tabs' keys.</summary>
-    internal const string ThisPcTab = "thisPc";
-
-    internal const string NotOnViewTab = "notOnView";
-
     /// <summary>[S-23460] The bar's Add icon: the icon gallery opened, or closed again.</summary>
     private void ToggleIconGallery()
     {
@@ -36,64 +31,50 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    /// <summary>[S-23460] The icon gallery on <paramref name="tab"/>, as the widget gallery opens: in edit mode, not while placing, any other flyout closed first.</summary>
-    internal void OpenIconGallery(string tab = ThisPcTab)
+    /// <summary>[S-23460] The icon gallery, as the widget gallery opens: in edit mode, not while placing, any other flyout closed first.</summary>
+    internal void OpenIconGallery()
     {
         if (!_open.IsIcons)
         {
             OpenGallery(OpenFlyout.Icons, new WidgetGalleryCommands(BeginGalleryDrag, () => _ = _root.Focus(FocusState.Programmatic))
             {
-                IconTabs =
-                [
-                    new IconTab(ThisPcTab, () => (Str.IconGallery_ThisPc.Text(), 0, null), () => new IconPageView(ThisPcCommands())),
-                    new IconTab(NotOnViewTab, NotOnWords, () => new IconPageView(NotOnCommands())) { TakesIcons = true },
-                ],
+                Icons = () => new IconPageView(IconCommands()),
             }, AddPage.Of([], []));
         }
 
         if (_open.IsIcons)
         {
-            _widgetGallery?.ShowIcons(tab);
+            _widgetGallery?.ShowIcons();
 
             // [S-23862] Laid here, where a layout that throws costs the gallery and not the frame.
             RescueLayout();
         }
     }
 
-    /// <summary>[S-13700] The Not on view page, over this display's view.</summary>
-    private IconPageCommands NotOnCommands() => new(
-        Read: NotOnNow,
-        Drag: (keys, grip, held) => BeginIconDrag([.. keys.Select(HostDesktopItems.Instance.Find).OfType<DesktopItem>().Select(IconOffer.Of)], grip, held),
+    /// <summary>[S-23460] The page of icons, over this display's view.</summary>
+    private IconPageCommands IconCommands() => new(
+        Read: IconsNow,
+        Drag: (keys, grip, held) => BeginIconDrag(Offered(keys), grip, held),
         Icon: HostDesktopItems.Instance.IconAsync,
         Things: _host.Things);
 
-    /// <summary>[S-23460] The This PC page, over this display's view.</summary>
-    private IconPageCommands ThisPcCommands() => new(
-        Read: ThisPcNow,
-        Drag: (keys, grip, held) => BeginIconDrag(Offered(keys), grip, held),
-        Icon: HostDesktopItems.Instance.IconAsync,
-        Things: _host.Things)
-    {
-        Follows = true,
-    };
-
-    /// <summary>The offers of <paramref name="keys"/> as This PC has them now: one gone meanwhile is left.</summary>
+    /// <summary>The offers of <paramref name="keys"/> as the page has them now: one gone meanwhile is left.</summary>
     private IReadOnlyList<IconOffer> Offered(IReadOnlyList<string> keys)
     {
-        var icons = ThisPcNow().Icons;
+        var icons = IconsNow().Icons;
         return [.. keys.Select(key => icons.FirstOrDefault(i => DesktopItemKeys.Comparer.Equals(i.Key, key))).OfType<IconOffer>()];
     }
 
-    /// <summary>[S-13713] The Not on view page while the icon gallery shows it here; null otherwise.</summary>
-    internal IconPageView? OpenNotOnPage => _widgetGallery is { TakesIcons: true } gallery ? gallery.IconPage : null;
+    /// <summary>[S-13713] The page of icons while it is open here; null otherwise.</summary>
+    internal IconPageView? OpenIconPage => _widgetGallery?.IconPage;
 
     /// <summary>
-    /// [S-13713] Whether <paramref name="at"/> (the root's DIPs) is over the gallery's Not on view tab here, its well:
+    /// [S-13713] Whether <paramref name="at"/> (the root's DIPs) is over the open page of icons here, its well:
     /// where a move of desktop icons let go takes them off the view.
     /// </summary>
-    internal bool OverNotOnPage(Windows.Foundation.Point at)
+    internal bool OverIconPage(Windows.Foundation.Point at)
     {
-        if (!EditMode || _widgetGallery is not { TakesIcons: true, IconRoom: { } room })
+        if (!EditMode || _widgetGallery is not { IconRoom: { } room })
         {
             return false;
         }
@@ -103,50 +84,30 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>[S-13713] The page lit as a drop target, or not; a move's every step says which.</summary>
-    private void ShowNotOnDrop(bool over) => OpenNotOnPage?.DropOver(over);
+    private void ShowIconDrop(bool over) => OpenIconPage?.DropOver(over);
 
     /// <summary>
-    /// [S-13700] What the page shows now: what this display's view does not place; [S-13707] its icons in
-    /// the box the desktop gives an icon on this display (<see cref="UnplacedItems.Box"/>: it follows the icon size).
+    /// [S-23460] [S-24145] What the page shows now: what this display's view does not place ([S-13700]), then what this PC's feeds last read,
+    /// [S-23461] what the view has marked; [S-13707] in the box the desktop gives an icon on this display, [S-24040] in the layout the
+    /// gallery's switch shows.
     /// </summary>
-    private IconPageModel NotOnNow()
+    private IconPageModel IconsNow()
     {
         var view = ViewForThisMonitor(_host.State);
-        return Boxed(new IconPageModel([.. _host.UnplacedDesktopItems(view.Id).Select(IconOffer.Of)])
-        {
-            Title = UnplacedItems.Title(view.Name),
-            None = Str.Unplaced_Page_None.Text(),
-        });
-    }
-
-    /// <summary>[S-23460] What This PC shows now: what its feeds last read; [S-23461] what this display's view has marked.</summary>
-    private IconPageModel ThisPcNow()
-    {
-        var things = _host.Things;
-        var view = ViewForThisMonitor(_host.State);
-        return Boxed(new IconPageModel(IconOffers.ThisPc(Strings.Current, Str.IconGallery_Shortcut.Text(),
-            things.Pc, _host.ShownArrangement(view, Surface)))
-        {
-            Title = Str.IconGallery_ThisPc.Text(),
-        });
-    }
-
-    private IconPageModel Boxed(IconPageModel model)
-    {
-        // [S-24040] In the layout the gallery's switch shows, at the desktop's icon size.
         var look = new DesktopLook(DesktopCell.Current, WidgetGalleryView.IconLayout);
-        return model with { Look = look, Box = UnplacedItems.Box(look, Metrics) };
+        return new IconPageModel(
+        [
+            .. _host.UnplacedDesktopItems(view.Id).Select(IconOffer.Of),
+            .. IconOffers.ThisPc(Strings.Current, Str.IconGallery_Shortcut.Text(), _host.Things.Pc, _host.ShownArrangement(view, Surface)),
+        ])
+        {
+            View = view.Name,
+            Look = look,
+            Box = UnplacedItems.Box(look, Metrics),
+        };
     }
 
-    /// <summary>[S-13701] The Not on view tab's words ("Not on" this display's view), its count, and that count said.</summary>
-    private (string Title, int Count, string? Said) NotOnWords()
-    {
-        var view = ViewForThisMonitor(_host.State);
-        var count = _closed ? 0 : _host.UnplacedDesktopItems(view.Id).Count;
-        return (UnplacedItems.Title(view.Name), count, count > 0 ? Str.Unplaced_Badge.Plural(count) : null);
-    }
-
-    /// <summary>[S-13706] A read of the desktop came in: the icon gallery's tab and its page follow it.</summary>
+    /// <summary>[S-13706] A read of the desktop came in: the icon gallery follows it.</summary>
     private void OnDesktopListedForIcons()
     {
         if (_closed || !EditMode)
@@ -190,16 +151,13 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    /// <summary>A check's hand: these desktop items dragged off the page, as a press past the dead zone on them does.</summary>
-    internal void DebugIconDrag(IReadOnlyList<string> keys) => NotOnCommands().Drag(keys, IconGrip.Middle(keys), true);
+    /// <summary>A check's hand: these icons dragged off the page, as a press past the dead zone on them does.</summary>
+    internal void DebugIconDrag(IReadOnlyList<string> keys) => IconCommands().Drag(keys, IconGrip.Middle(keys), true);
 
-    /// <summary>A check's hand: these icons of This PC dragged off it.</summary>
-    internal void DebugThingDrag(IReadOnlyList<string> keys) => ThisPcCommands().Drag(keys, IconGrip.Middle(keys), true);
-
-    /// <summary>A check's hand: these icons of This PC taken by a click and placed by the next one, at a fraction of the display.</summary>
-    internal bool DebugThingPlace(IReadOnlyList<string> keys, double x = 0.5, double y = 0.5)
+    /// <summary>A check's hand: these icons taken by a click and placed by the next one, at a fraction of the display.</summary>
+    internal bool DebugIconPlace(IReadOnlyList<string> keys, double x = 0.5, double y = 0.5)
     {
-        ThisPcCommands().Drag(keys, IconGrip.Middle(keys), false);
+        IconCommands().Drag(keys, IconGrip.Middle(keys), false);
         return _host.CompletePlacement(this, x, y);
     }
 }

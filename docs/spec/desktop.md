@@ -648,7 +648,7 @@ module's own.
   one at a time with every other icon ([S-1324]) and cached per item and size. **Never the shortcut
   arrow** (owner, 2026-12-17, WR-104: "dont show the shortcut icon on the bottom left in any of the
   views"): in every icon layout and wherever a desktop icon is drawn (the desktop, a fence, the
-  gallery's Not on view tab, a move's or a drag's picture, all of them this one image). The overlay the
+  Add icon's page, a move's or a drag's picture, all of them this one image). The overlay the
   shell gives is composed unless it is the system's link overlay (`SHGetIconOverlayIndex` with
   `IDO_SHGIOI_LINK`, the shell's own 2 if it does not answer; the rule `DesktopIconOverlay`); no
   overlay is made up for an item. A key the shell cannot parse any more (a moment before its
@@ -677,9 +677,9 @@ module's own.
   reconcile has seen. Load keeps it a list of distinct (case-insensitive), non-empty keys of at
   most `DesktopItemKeys.MaxLength` characters, dropping the rest loudly. In a new state
   it is empty, so every item arrives on every view that shows all desktop icons (every view of a new state, [S-5525]).
-- **[S-5523]** **Unplaced items stay reachable**: the **Not on view** tab of Add icon ([S-23460], [S-13700]) lists, per display, the
+- **[S-5523]** **Unplaced items stay reachable**: the **Not on** group of Add icon ([S-24145], [S-13700]) lists, per display, the
   items with no widget in the view shown there, in `DesktopItemOrder`, to place or drag onto the view or into a fence
-  (`DesktopReconcile.Unplaced` reads the keys only: an own icon places no item). Its This PC tab has the **Shortcut**, an own icon
+  (`DesktopReconcile.Unplaced` reads the keys only: an own icon places no item). Beside them stands the **Shortcut**, an own icon
   that waits for its target ([S-9511]). *(Until 2026-12-25 also in Add widget's Files subject, On the desktop, [S-23463].)* *(Retired 2026-11-14: "the item kind is never offered on its own".)*
 - **[S-5524]** **Two deletes, apart.** In edit mode Delete (the properties menu's, the card menu's,
   the key) removes the item's widget from this view only: the file stays on the desktop, its
@@ -699,7 +699,7 @@ module's own.
 - **[S-5526]** **Where a new item arrives** (`DesktopReconcile.Apply`, `DesktopViews.Receives`): dropped,
   pasted or made with New › on a view, it lands there at that point ([S-5591]), whatever the view's setting: the user put it there. On **every other view that
   places new icons** it stands at the first free spot ([S-5521], each view on its own display's grid, a view no display shows on the primary
-  display's); on a view that does not it waits under the widget gallery's **Not on** the view ([S-13700]). A view that already shows it gets no second. A deleted item leaves every
+  display's); on a view that does not it waits in Add icon under **Not on** the view ([S-24145]). A view that already shows it gets no second. A deleted item leaves every
   view, a rename keeps every view's place ([S-5520]). Tests `DesktopLayerTests.S5526_`, `S5591_S5526_`.
 - **[S-5527]** **Placing and taking off**: an item is shown on a view by placing its icon there (the gallery's Not on tab, a drop on it), and leaves it by **Hide from this view** in its icon's menu (`FileCommand.HideFromView`, while every
   selected icon is a desktop item's: each off the view it stands on, `DesktopViews.Hide`) or edit mode's Remove from
@@ -1306,7 +1306,7 @@ module's `FenceTests`.
   that view (its one item widget, [S-13015]) that the fence lays on a cell of its body ([S-13040]), and **never a free icon**
   besides; an item in a fence is always shown with its fence, whatever becomes of new icons there ([S-5525])
   (`DesktopViews.Free` is the item widgets no fence holds; `Shown` = `Free` and the fences' items, `DesktopFences.Held`).
-  Another view may show the same item free or in a fence of its own. Add icon's Not on view tab ([S-5523]) offers no item a
+  Another view may show the same item free or in a fence of its own. Add icon ([S-5523]) offers no item a
   fence of that view holds. Tests `DesktopFencesTests.S13001_`.
 - **[S-13002]** **Load** (`DesktopFences.Repair`, after every config's own repair): in each fence an invalid key and a
   repeat go; an item in two fences of one view stays in the first (the view's order) and leaves the others; an unusable

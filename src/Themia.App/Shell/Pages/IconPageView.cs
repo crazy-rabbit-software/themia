@@ -27,11 +27,8 @@ namespace Themia.App.Shell;
 /// <summary>[S-13700] [S-23460] What a page of Add icon shows now: its icons, each group's together.</summary>
 internal sealed record IconPageModel(IReadOnlyList<IconOffer> Icons)
 {
-    /// <summary>[S-13711] The page's name for a screen reader: its tab's words.</summary>
-    public string Title { get; init; } = string.Empty;
-
-    /// <summary>What the page says with no icon to show.</summary>
-    public string None { get; init; } = string.Empty;
+    /// <summary>[S-24145] The name of the view the page's display shows: what the desktop's own icons listed here are not on.</summary>
+    public string View { get; init; } = string.Empty;
 
     /// <summary>
     /// [S-13707] The box the desktop gives an icon on the page's display, in DIPs (<see cref="UnplacedItems.Dips"/> of the
@@ -55,11 +52,7 @@ internal sealed record IconPageCommands(
     Func<IconPageModel> Read,
     Action<IReadOnlyList<string>, IconGrip, bool> Drag,
     Func<DesktopItem, int, Task<ImageSource?>> Icon,
-    ThingFeeds Things)
-{
-    /// <summary>[S-23460] The page lists things of this PC: it follows their feeds while it stands.</summary>
-    public bool Follows { get; init; }
-}
+    ThingFeeds Things);
 
 /// <summary>
 /// [S-13700]..[S-13713] [S-23460]..[S-23462] A page of Add icon, in the gallery's well: the icons to place, each the desktop's own icon view (<c>.Icons.cs</c>)
@@ -110,7 +103,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
     /// <summary>[S-13707] The desktop icon's kind (the one whose config is an <see cref="IDesktopItemConfig"/>), or null in a build without it.</summary>
     private readonly WidgetDescriptor? _kind = ModuleCatalog.Widgets.FirstOrDefault(d => typeof(IDesktopItemConfig).IsAssignableFrom(d.ConfigType));
     private readonly IDisposable? _following;
-    private readonly List<(IconGroup Group, FrameworkElement Label)> _headings = [];
+    private readonly List<(IconGroup Group, Heading Label)> _headings = [];
     private IconPageModel _model = new([]);
     private string _filter = string.Empty;
     private bool _disposed;
@@ -166,6 +159,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
             IsTabStop = true,
             UseSystemFocusVisuals = true,
         };
+        AutomationProperties.SetName(_desk, Str.IconGallery_Add.Text());
         _desk.KeyDown += OnKey;
         _desk.GotFocus += (_, _) => Paint();
         _desk.LostFocus += (_, _) => Paint();
@@ -185,7 +179,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
         }
 
         Refresh();
-        if (commands.Follows && commands.Things.Live)
+        if (commands.Things.Live)
         {
             _following = commands.Things.Watch(_ticker, Refresh);
         }
@@ -234,7 +228,6 @@ internal sealed partial class IconPageView : Grid, IDisposable
             _model = new([]);
         }
 
-        AutomationProperties.SetName(_desk, _model.Title);
         Draw();
     }
 
@@ -255,6 +248,12 @@ internal sealed partial class IconPageView : Grid, IDisposable
     internal IReadOnlyList<string> KeysForCheck => [.. _shown.Select(c => c.Key)];
 
     internal int PlacedForCheck => _shown.Count(c => c.Placed.Visibility == Visibility.Visible);
+
+    /// <summary>The icons of <paramref name="group"/> drawn now, for a check.</summary>
+    internal IReadOnlyList<string> KeysOf(IconGroup group) => [.. _shown.Zip(_icons.Groups).Where(c => c.Second == group).Select(c => c.First.Key)];
+
+    /// <summary>[S-24145] The heading over <paramref name="group"/> and its count, for a check; null: no such group is shown.</summary>
+    internal (string Words, string? Count)? HeadingOf(IconGroup group) => _headings.Find(h => h.Group == group) is { Label: { } label } ? label.Said : null;
 
     /// <summary>[S-23864] How many icons' views are drawn, for a check.</summary>
     internal int DrawnForCheck => _shown.Count(c => c.View is not null);
@@ -320,13 +319,13 @@ internal sealed partial class IconPageView : Grid, IDisposable
             return;
         }
 
-        var icons = IconOffers.Matching(_model.Icons, _filter);
+        var icons = IconOffers.Matching(_model.Icons, _filter, _model.View);
         _selection.SetOrder([.. icons.Select(i => i.Key)]);
         SyncCells(icons);
 
         _desk.Visibility = _shown.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        _noteCard.Visibility = icons.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
-        _note.Text = _model.Icons.Count == 0 ? _model.None : Str.AddMenu_NoResults.Format(("query", _filter.Trim()));
+        _noteCard.Visibility = icons.Count > 0 || _model.Icons.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        _note.Text = Str.AddMenu_NoResults.Format(("query", _filter.Trim()));
         Fill();
         Paint();
     }
@@ -397,11 +396,17 @@ internal sealed partial class IconPageView : Grid, IDisposable
         }
 
         // The children follow the order shown; the ones that stay are not taken off and put back unless it changed.
-        var headed = groups.Distinct().Where(g => IconOffers.Heading(g) is not null).ToList();
+        var headed = groups.Distinct().ToList();
         if (!_headings.Select(h => h.Group).SequenceEqual(headed))
         {
             _headings.Clear();
-            _headings.AddRange(headed.Select(g => (g, (FrameworkElement)Words(g))));
+            _headings.AddRange(headed.Select(g => (g, new Heading())));
+        }
+
+        foreach (var (group, label) in _headings)
+        {
+            // [S-24145] The desktop's own icons waiting here are counted.
+            label.Say(IconOffers.Heading(group, _model.View), group == IconGroup.Desktop ? groups.Count(g => g == group) : 0);
         }
 
         IReadOnlyList<UIElement> children = [.. _shown.Select(c => (UIElement)c.Root), .. _headings.Select(h => (UIElement)h.Label)];
@@ -845,16 +850,37 @@ internal sealed partial class IconPageView : Grid, IDisposable
     private Windows.Foundation.Point Inside(Windows.Foundation.Point at)
         => new(Math.Clamp(at.X, 0, Math.Max(0, _icons.Area.Width)), Math.Clamp(at.Y, 0, Math.Max(0, _icons.Area.Height)));
 
-    /// <summary>[S-24026] A group's heading: it stands on the wallpaper, so it is drawn as the icons' names are.</summary>
-    private static WallpaperLabel Words(IconGroup group) => new(FamilyType.BodyStrong)
+    /// <summary>
+    /// [S-24026] A group's heading: it stands on the wallpaper, so it is drawn as the icons' names are; [S-24145] with a count beside it
+    /// where the group has one.
+    /// </summary>
+    private sealed partial class Heading : StackPanel
     {
-        Text = IconOffers.Heading(group)!,
-        Wraps = false,
-        MaxLines = 1,
-        Alignment = TextAlignment.Left,
-        VerticalAlignment = VerticalAlignment.Bottom,
-        Margin = new Thickness(Fluent.Space1, 0, Fluent.Space1, Fluent.Space1),
-    };
+        private readonly WallpaperLabel _words = new(FamilyType.BodyStrong) { Wraps = false, MaxLines = 1, Alignment = TextAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+
+        private readonly CountPill _count = new() { VerticalAlignment = VerticalAlignment.Center };
+
+        public Heading()
+        {
+            Orientation = Orientation.Horizontal;
+            Spacing = Fluent.Space2;
+            VerticalAlignment = VerticalAlignment.Bottom;
+            Margin = new Thickness(Fluent.Space1, 0, Fluent.Space1, Fluent.Space1);
+            IsHitTestVisible = false;
+            Children.Add(_words);
+            Children.Add(_count);
+        }
+
+        public (string Words, string? Count) Said => (_words.Text, _count.Visibility == Visibility.Visible ? _count.Text : null);
+
+        public void Say(string words, int count)
+        {
+            _words.Text = words;
+            _count.Text = UnplacedItems.Badge(count);
+            _count.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            AutomationProperties.SetName(_count, count > 0 ? Str.Unplaced_Badge.Plural(count) : string.Empty);
+        }
+    }
 
     /// <summary>A page card: the cards' fill and rim, radius 4.</summary>
     private static Border Card(UIElement child) => new()
@@ -939,7 +965,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
         /// <summary>[S-24026] The sheet at <paramref name="width"/>: a heading's room as wide as its words were measured.</summary>
         private IconSheet Lay(double width)
         {
-            List<IconGroup> headed = [.. Groups.Distinct().Where(g => IconOffers.Heading(g) is not null)];
+            List<IconGroup> headed = [.. Groups.Distinct()];
             return IconOffers.Lay(Groups, width, Box, Heading, g => Children[Groups.Count + headed.IndexOf(g)].DesiredSize.Width);
         }
     }

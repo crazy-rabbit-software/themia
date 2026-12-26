@@ -164,10 +164,10 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        // [S-23460] Unplaced icons is the icon gallery's Not on view tab: a way to its page opens the gallery there.
+        // [S-24145] Unplaced icons is the first group of the icon gallery: a way to its page opens that.
         if (page == SettingsPageId.DesktopItems)
         {
-            OpenIconGallery(NotOnViewTab);
+            OpenIconGallery();
             return;
         }
 
@@ -324,7 +324,7 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    /// <summary>[S-23752] Where a press outside the icon gallery's Not on view began (the root's DIPs), until it lets go; null for none.</summary>
+    /// <summary>[S-23752] Where a press outside the icon gallery began (the root's DIPs), until it lets go; null for none.</summary>
     private Windows.Foundation.Point? _outsidePress;
 
     /// <summary>The press placed something, or gave it up ([S-1587]): it is no press outside what that opened or brought back.</summary>
@@ -341,7 +341,7 @@ internal sealed partial class DesktopWindow
     /// (owner, 2026-12-25: "the add icon and add widget popups dont close when i click away"), and the press goes on to do what it
     /// does. [S-23592] A press on a widget is that widget's: its click opens or closes the selection's page, so closing it here
     /// would open it again; another widget's press closes it as it selects that one (<see cref="SyncProperties"/>). A selected
-    /// widget takes its presses on the marks' lift plate ([S-1597]). [S-23752] Not on view waits for the release, since icons are
+    /// widget takes its presses on the marks' lift plate ([S-1597]). [S-23752] Add icon waits for the release, since icons are
     /// dragged onto it (<see cref="ReleaseForBarMenu"/>).
     /// </summary>
     private void PressForBarMenu(DependencyObject? source, Windows.Foundation.Point at)
@@ -377,7 +377,7 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        switch (_open.PressedOutside(onWidget, takesIcons: OpenNotOnPage is not null))
+        switch (_open.PressedOutside(onWidget))
         {
             case OutsidePress.Closes:
                 CloseFlyout(focusEntry: false);
@@ -388,7 +388,7 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    /// <summary>[S-23752] The press outside Not on view let go: a click closes it; an icon dragged, a lasso or a widget moved leaves it open.</summary>
+    /// <summary>[S-23752] The press outside Add icon let go: a click closes it; an icon dragged, a lasso or a widget moved leaves it open.</summary>
     private void ReleaseForBarMenu(Windows.Foundation.Point at)
     {
         if (_outsidePress is not { } from)
@@ -397,7 +397,7 @@ internal sealed partial class DesktopWindow
         }
 
         _outsidePress = null;
-        if (OpenNotOnPage is not null && !CardGestures.MovesInEdit(at.X - from.X, at.Y - from.Y))
+        if (OpenIconPage is not null && !CardGestures.MovesInEdit(at.X - from.X, at.Y - from.Y))
         {
             CloseFlyout(focusEntry: false);
         }

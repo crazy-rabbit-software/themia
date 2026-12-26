@@ -11,6 +11,6 @@ public enum NewDesktopIcons
     /// <summary>A new item is placed at the first free spot ([S-5526]). The default.</summary>
     Placed,
 
-    /// <summary>A new item stays off the view, listed in the gallery's Not on view tab ([S-13700]), until it is placed there.</summary>
+    /// <summary>A new item stays off the view, listed in Add icon ([S-24145]), until it is placed there.</summary>
     Unplaced,
 }

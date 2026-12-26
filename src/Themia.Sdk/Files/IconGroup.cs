@@ -3,7 +3,7 @@ namespace Themia.Core.Desktop;
 /// <summary>[S-23460] What an icon of Add icon is of, in the order the groups stand: this PC's own things first, its networks, which can be many, last.</summary>
 public enum IconGroup
 {
-    /// <summary>[S-13700] An item of the desktop the view does not place: the Not on tab's one group, under no heading.</summary>
+    /// <summary>[S-13700] [S-24145] An item of the desktop the view does not place.</summary>
     Desktop = 0,
 
     /// <summary>An icon the user points at a file, an app, a folder or a website.</summary>

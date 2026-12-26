@@ -12,7 +12,7 @@ namespace Themia.App.Shell.Gallery;
 internal static partial class WidgetGalleryRender
 {
     /// <summary>
-    /// The three layouts in both tabs: each icon in that layout's box, none over another or a heading, the selection, the checks and
+    /// The three layouts: each icon in that layout's box, none over another or a heading, the selection, the checks and
     /// the scroll kept, the arrows by place, a search, an icon placed in the desktop's own layout, and the choice kept over a closing.
     /// </summary>
     private static async Task IconLayoutsAsync(StandInDesktop stand, DesktopWindow surface, Action<bool, string> expect)
@@ -61,7 +61,7 @@ internal static partial class WidgetGalleryRender
         gallery.ShowIconsIn(DesktopIconLayout.IconOnly);
         await stand.ReadyAsync("an icon to drag").ConfigureAwait(true);
         var before = surface.Layout.Widgets.Select(w => w.Id).ToHashSet(StringComparer.Ordinal);
-        surface.DebugThingDrag([keys[1]]);
+        surface.DebugIconDrag([keys[1]]);
         var outlines = host.Placing?.Outlines(0.5, 0.5, metrics, surface.SizesNow) ?? [];
         surface.ShowGhosts(outlines);
         await stand.ReadyAsync("an icon carried").ConfigureAwait(true);
@@ -79,7 +79,7 @@ internal static partial class WidgetGalleryRender
 
         // [S-24042] A page taller than the well keeps its top row over a switch, and is where it was after switching back.
         HostDesktopItems.Instance.AdoptForCheck([.. Enumerable.Range(0, 900).Select(i => $"File {i:000}.txt").Select(name => new DesktopItem(@"C:\Users\Public\Desktop\" + name, name, DesktopItemKind.File))]);
-        surface.OpenIconGallery(DesktopWindow.NotOnViewTab);
+        surface.OpenIconGallery();
         await stand.ReadyAsync("many icons").ConfigureAwait(true);
         gallery = surface.DebugGallery!;
         expect(WidgetGalleryView.IconLayout == DesktopIconLayout.IconOnly && gallery.IconPage!.SheetForCheck.Cells[0].Height < land.Height, "[S-24041] opened again, the gallery still shows icons only");

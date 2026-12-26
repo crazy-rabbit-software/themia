@@ -32,17 +32,8 @@ internal sealed record WidgetGalleryCommands(Action<Arrangement, IReadOnlyList<s
     /// <summary>[S-13018] Enter's pick put where the gallery was opened for (a lassoed area) at once; false: it is placed as a drag is.</summary>
     public Func<Arrangement, IReadOnlyList<string>, bool>? PlaceHere { get; init; }
 
-    /// <summary>[S-23460] The icon gallery's tabs; none: it is the widget gallery.</summary>
-    public IReadOnlyList<IconTab> IconTabs { get; init; } = [];
-}
-
-/// <summary>[S-23460] A tab of the icon gallery.</summary>
-/// <param name="Words">Its words, the count on its badge (0: no badge), and that count said.</param>
-/// <param name="Make">Its page, built each time it is shown.</param>
-internal sealed record IconTab(string Key, Func<(string Title, int Count, string? Said)> Words, Func<IconPageView> Make)
-{
-    /// <summary>[S-13713] Desktop icons let go over it leave the view.</summary>
-    public bool TakesIcons { get; init; }
+    /// <summary>[S-23460] The icon gallery's page, built as it is shown; null: it is the widget gallery.</summary>
+    public Func<IconPageView>? Icons { get; init; }
 }
 
 /// <summary>
@@ -60,7 +51,7 @@ internal sealed record IconTab(string Key, Func<(string Title, int Count, string
 /// group is picked whole), the arrows move the pick. [S-24140] A click on a card, Enter or a drag hands the pick to the surface
 /// (<see cref="WidgetGalleryCommands.Drag"/>), which starts the one placement session; while it is aimed the gallery
 /// steps aside and the cards picked up follow the ghost (<see cref="Follow"/>) from exactly where they stood.
-/// [S-23460] The icon gallery is this window too: its tabs are pages of desktop icons (<see cref="IconPageView"/>) in the well.
+/// [S-23460] The icon gallery is this window too: a page of desktop icons (<see cref="IconPageView"/>) in the well, no tabs.
 /// </summary>
 internal sealed partial class WidgetGalleryView : Grid, IDisposable
 {
@@ -158,8 +149,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// <summary>[S-16721] [S-16725] The titles and headings of the sheet shown, each on its box of the sheet.</summary>
     private readonly List<(FrameworkElement Label, CellBox Box)> _labels = [];
 
-    /// <summary>[S-23460] The icon gallery's tabs, the one shown with its page, and the room it stands in.</summary>
-    private readonly List<(IconTab Tab, PageTabButton Button)> _iconTabs = [];
+    /// <summary>[S-23460] The icon gallery's page and the room it stands in.</summary>
     private readonly ScrollViewer _iconRoom = new()
     {
         HorizontalScrollMode = ScrollMode.Disabled,
@@ -168,7 +158,6 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         Visibility = Visibility.Collapsed,
     };
 
-    private IconTab? _iconTab;
     private IconPageView? _iconPage;
     private readonly Host _host;
 
@@ -255,15 +244,6 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             _tabs.Children.Add(new PageTabButton(id.ToString(), category.Title.Text(), () => ShowCategory(id)));
         }
 
-        // [S-23460] The icon gallery's tabs: This PC, and the desktop's icons this view does not place.
-        foreach (var tab in commands.IconTabs)
-        {
-            var button = new PageTabButton(tab.Key, string.Empty, () => ShowIcons(tab.Key));
-            _iconTabs.Add((tab, button));
-            _tabs.Children.Add(button);
-        }
-
-        SyncIconTabs();
         AutomationProperties.SetName(_tabs, Str.WidgetGallery_Categories.Text());
         var tabScroll = _tabScroll = new ScrollViewer
         {
@@ -291,7 +271,6 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _hint.Text = Hint.Text();
         _hint.VerticalAlignment = VerticalAlignment.Center;
         _hint.TextWrapping = TextWrapping.NoWrap;
-        _hint.Margin = new Thickness(G.Pad, 0, 0, 0);
         _head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         _head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         _head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -301,7 +280,10 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _switch = ForIcons ? PictureSwitch.IconLayouts(ShowIconsIn) : PictureSwitch.Grounds(ShowOn);
         _switch.Margin = new Thickness(G.Pad, 0, 0, 0);
         SyncSwitch();
-        SetColumn(_hint, 1);
+
+        // [S-24145] The icon gallery has no tabs: its hint stands where they would.
+        SetColumn(_hint, ForIcons ? 0 : 1);
+        _hint.Margin = new Thickness(ForIcons ? Fluent.Space1 : G.Pad, 0, 0, 0);
         SetColumn(_switch, 2);
         SetColumn(_search, 3);
         _tabs.SizeChanged += (_, _) => ShareHead();
@@ -372,14 +354,11 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// <summary>[S-14912] The sheet shown: its tiles.</summary>
     internal GallerySheet? Sheet => _laid;
 
-    /// <summary>[S-23460] Whether this is the icon gallery: pages of icons in place of the bento.</summary>
-    internal bool ForIcons => _commands.IconTabs.Count > 0;
+    /// <summary>[S-23460] Whether this is the icon gallery: a page of icons in place of the bento.</summary>
+    internal bool ForIcons => _commands.Icons is not null;
 
     /// <summary>[S-23460] The page of icons shown; null in the widget gallery.</summary>
     internal IconPageView? IconPage => _iconPage;
-
-    /// <summary>[S-13713] Whether the page shown takes desktop icons off the view.</summary>
-    internal bool TakesIcons => _iconTab is { TakesIcons: true };
 
     /// <summary>[S-23460] The room the page of icons stands in (surface DIPs); null while none is shown.</summary>
     internal DipRect? IconRoom => _iconPage is not null && _frame is { } frame ? frame.Well : null;
@@ -761,36 +740,24 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     }
 
     /// <summary>
-    /// [S-23460] The icon gallery's tab <paramref name="key"/>: its page in the well, narrowed by the words in the search. Icons are
-    /// dragged off it onto the desktop; on the one that takes them, desktop icons let go leave the view ([S-13713]).
+    /// [S-23460] The icon gallery's page in the well, narrowed by the words in the search. Icons are
+    /// dragged off it onto the desktop; desktop icons let go on it leave the view ([S-13713]).
     /// </summary>
-    internal void ShowIcons(string key)
+    internal void ShowIcons()
     {
-        if (_disposed || _frame is not { } frame || _iconTabs.Find(t => t.Tab.Key == key) is not { Tab: { } tab })
+        if (_disposed || _frame is not { } frame || _commands.Icons is not { } make || _iconPage is not null)
         {
             return;
         }
 
-        if (!ReferenceEquals(tab, _iconTab))
-        {
-            LeaveIcons();
-            _iconTab = tab;
-            _iconPage = tab.Make();
-            _iconPage.Filter = _search.Text;
-            _iconPage.Width = Math.Max(0, frame.Well.Width);
-            _iconPage.FillHeight = frame.Well.Height;
-            _iconRoom.Content = _iconPage;
-            _ = _iconRoom.ChangeView(null, 0, null, disableAnimation: true);
-        }
-
+        _iconPage = make();
+        _iconPage.Filter = _search.Text;
+        _iconPage.Width = Math.Max(0, frame.Well.Width);
+        _iconPage.FillHeight = frame.Well.Height;
+        _iconRoom.Content = _iconPage;
+        _ = _iconRoom.ChangeView(null, 0, null, disableAnimation: true);
         _iconRoom.Visibility = Visibility.Visible;
         _input.Visibility = Visibility.Collapsed;
-        foreach (var (each, button) in _iconTabs)
-        {
-            button.Chosen = ReferenceEquals(each, tab);
-        }
-
-        SyncIconTabs();
 #if GALLERY_EDITOR
         PlaceEditor();
 #endif
@@ -803,7 +770,6 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _iconRoom.Content = null;
         _iconPage?.Dispose();
         _iconPage = null;
-        _iconTab = null;
     }
 
     /// <summary>
@@ -813,24 +779,12 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// </summary>
     private void SyncGrid(bool well = true) => _grid.Visibility = well && EditorOn ? Visibility.Visible : Visibility.Collapsed;
 
-    /// <summary>[S-13706] The state or the desktop's listing changed: the icon gallery's tabs and its page follow.</summary>
+    /// <summary>[S-13706] The state or the desktop's listing changed: the icon gallery's page follows.</summary>
     internal void SyncIcons()
     {
         if (!_disposed && ForIcons)
         {
-            SyncIconTabs();
             _iconPage?.Refresh();
-        }
-    }
-
-    /// <summary>[S-13701] Each icon tab's words, and its count.</summary>
-    private void SyncIconTabs()
-    {
-        foreach (var (tab, button) in _iconTabs)
-        {
-            var (title, count, said) = tab.Words();
-            button.Title = title;
-            button.Count(Themia.Core.Desktop.UnplacedItems.Badge(count), said);
         }
     }
 
@@ -1455,7 +1409,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// [S-14913] [S-16407] The gallery's keys: the arrows move the pick from piece to piece (the sheet scrolled to show it),
     /// Enter places the pick, Page Up/Down scroll by a page, Home and End to the top and the foot, Ctrl+A picks every piece,
     /// Escape lets the pick go, then empties the search (with nothing of that it is not the gallery's: it closes). While the
-    /// search box has the keys they are its own but Escape. [S-16727] On the Not on view tab the keys are its page's.
+    /// search box has the keys they are its own but Escape. [S-16727] In the icon gallery the keys are its page's.
     /// </summary>
     public bool HandleKey(VirtualKey key, bool ctrl)
     {

@@ -19,7 +19,7 @@ internal static partial class LayoutCycleCheck
     /// <summary>How often a head may be shared out anew for one display: the tabs' first width, and what the shares then leave.</summary>
     private const int MostShares = 4;
 
-    /// <summary>Add widget's window with its cards still coming, Add icon's in its place on both tabs, and back.</summary>
+    /// <summary>Add widget's window with its cards still coming, Add icon's in its place, and back.</summary>
     private static async Task<int> SwitchAsync(Stage stage, RenderHarness harness, int seconds, int seed)
     {
         var laid = 0;
@@ -34,7 +34,7 @@ internal static partial class LayoutCycleCheck
             foreach (var icons in new[] { false, true, false })
             {
                 using var gallery = new WidgetGalleryView(
-                    new WidgetGalleryCommands((_, _, _, _) => { }, () => { }) { IconTabs = icons ? SampleTabs(round % 3 * 40) : [] },
+                    new WidgetGalleryCommands((_, _, _, _) => { }, () => { }) { Icons = icons ? () => SamplePage(round % 3 * 40) : null },
                     null, harness.Design, icons ? AddPage.Of([], []) : AddPage.Of([.. ModuleCatalog.Widgets.Select(d => d.Id)], ReadyMadeGroups.Offered()));
                 var shares = 0;
                 All<SearchBox>(gallery).First().SizeChanged += (_, _) => shares++;
@@ -45,7 +45,7 @@ internal static partial class LayoutCycleCheck
                     gallery.Place(new ScreenMetrics(width, height), stage.Scale, work, 56, work, 1, null);
                     if (icons)
                     {
-                        gallery.ShowIcons("a");
+                        gallery.ShowIcons();
                     }
                 });
                 laid++;
@@ -53,14 +53,6 @@ internal static partial class LayoutCycleCheck
                 {
                     await Task.Delay(16).ConfigureAwait(true);
                     stage.Lay(said + ", later");
-                }
-
-                if (icons)
-                {
-                    stage.Lay(said + ", the other tab", () => gallery.ShowIcons("b"));
-                    laid++;
-                    await Task.Delay(16).ConfigureAwait(true);
-                    stage.Lay(said + ", the other tab, later");
                 }
 
                 stage.Settled(shares <= MostShares, $"{said}: its head was shared out {shares} times, the hint {gallery.HintShown}, the search {gallery.SearchBoxShown?.Width:0.##} wide, the tabs' line {gallery.TabsShown?.Width:0.##}");
@@ -108,10 +100,8 @@ internal static partial class LayoutCycleCheck
                 await Task.Delay(tab * 35 % 200).ConfigureAwait(true);
                 gallery.ScrollTo(tab % 3 * gallery.MostScroll / 2);
 
-                surface.OpenIconGallery(tab % 4 == 3 ? DesktopWindow.NotOnViewTab : DesktopWindow.ThisPcTab);
+                surface.OpenIconGallery();
                 await Task.Delay(tab * 50 % 180).ConfigureAwait(true);
-                surface.DebugGallery!.ShowIcons(DesktopWindow.NotOnViewTab);
-                await Task.Delay(16).ConfigureAwait(true);
                 opened++;
                 if (tab % 5 == 4)
                 {
@@ -142,17 +132,12 @@ internal static partial class LayoutCycleCheck
         }
     }
 
-    private static IReadOnlyList<IconTab> SampleTabs(int count)
+    /// <summary>Add icon's page over the sample PC and <paramref name="count"/> icons not on the view.</summary>
+    private static IconPageView SamplePage(int count)
     {
-        IconPageCommands Page(IReadOnlyList<IconOffer> icons) => new(() => new IconPageModel(icons) { None = "None", Box = new SizeDip(96, 112) }, (_, _, _) => { }, (_, _) => Task.FromResult<Microsoft.UI.Xaml.Media.ImageSource?>(null), SampleThings.Feeds);
-        var things = SampleThings.Feeds;
-        var pc = IconOffers.ThisPc(Strings.Current, Str.IconGallery_Shortcut.Text(), things.Pc, new ViewState { Id = "v", Name = string.Empty }.Design);
-        IReadOnlyList<IconOffer> many = [.. Enumerable.Range(0, count).Select(i => pc[0] with { Key = "sample:" + i })];
-        return
-        [
-            new IconTab("a", () => (Str.IconGallery_ThisPc.Text(), 0, null), () => new IconPageView(Page(pc))),
-            new IconTab("b", () => (UnplacedItems.Title("Home"), count, count > 0 ? "x" : null), () => new IconPageView(Page(many))),
-        ];
+        var pc = IconOffers.ThisPc(Strings.Current, Str.IconGallery_Shortcut.Text(), SampleThings.Feeds.Pc, new ViewState { Id = "v", Name = string.Empty }.Design);
+        IReadOnlyList<IconOffer> icons = [.. Enumerable.Range(0, count).Select(i => pc[0] with { Key = "sample:" + i, Group = IconGroup.Desktop }), .. pc];
+        return new(new(() => new IconPageModel(icons) { Box = new SizeDip(96, 112) }, (_, _, _) => { }, (_, _) => Task.FromResult<Microsoft.UI.Xaml.Media.ImageSource?>(null), SampleThings.Feeds));
     }
 }
 #endif

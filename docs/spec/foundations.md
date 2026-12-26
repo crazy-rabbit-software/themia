@@ -137,7 +137,7 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
   ([S-14310]). A resize keeps the marks of what is resized, whose grip is held. The same while something is placed (from the add page, a
   paste, or dragged off the gallery), the local grid round where it would land; the line "Click to place" stands in the bar's room only
   where a click places it, not under a drag. On the drop, on Escape or when it is given up everything comes back, the flyout as
-  it stood. A nudge with the arrow keys hides nothing. The gallery with its Not on view tab open stays while icons are moved:
+  it stood. A nudge with the arrow keys hides nothing. Add icon open stays while icons are moved:
   they are dropped on it ([S-13713]). `--check editmode <outDir>` draws each and checks it.
 - **[S-23588]** **The widgets near what is held show their corners** (owner, 2026-12-25: "when moving the widgets in the edit mode the
   corners close to the widget that gets moved should show up"): as on the locked desktop ([S-11881]), a widget near where the held one

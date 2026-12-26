@@ -101,6 +101,6 @@ internal sealed partial class DesktopWindow
 
     /// <summary>Where the open gallery stands, for the log: never what is searched for.</summary>
     private string GallerySaid() => _widgetGallery is not { } gallery ? string.Empty
-        : gallery.ForIcons ? $", the icon gallery open on {(gallery.TakesIcons ? NotOnViewTab : ThisPcTab)}"
+        : gallery.ForIcons ? ", the icon gallery open"
         : $", the widget gallery open on {(gallery.Searching ? "a search" : gallery.Category.Id)}, {WidgetGalleryView.Ground}, scrolled {gallery.Scrolled}";
 }
