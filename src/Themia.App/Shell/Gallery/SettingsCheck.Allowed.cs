@@ -1,6 +1,8 @@
 #if DEBUG
+using Themia.Core.Localization;
 using Themia.Core.Settings;
 using Themia.Sdk;
+using Themia.Sdk.Samples;
 
 namespace Themia.App.Shell.Gallery;
 
@@ -47,6 +49,9 @@ internal static partial class SettingsCheck
         new(["fence"], "Look in", "what of this PC's files it holds (FenceSourceTests)"),
         new(["fence"], "Changed", "what of this PC's files it holds (FenceSourceTests)"),
         new(["fence"], "At most", "what of this PC's files it holds (FenceSourceTests)"),
+        // On the week's first day a week from today is the same seven days.
+        .. CalendarDays.StartOfWeek(SampleDay.Today, RegionFormat.Current.WeekStart) == SampleDay.Today
+            ? (Allowance[])[new(["calendarStrip", "calendarWeek"], "Starts on", "the same week today, the first day of it (CalendarKindsTests)")] : [],
         new(["viewSwitcher"], "Show on every view", "which views it stands on, not how it looks (EveryViewTests, --check switch --widget)"),
     ];
 
