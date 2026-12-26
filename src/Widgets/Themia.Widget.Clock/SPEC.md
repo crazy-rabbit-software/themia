@@ -6,7 +6,7 @@ the host's sections (styles [S-6000]; the flip card [S-6740], `FlipCard` in the 
 the family's steps [S-6700]; the regional clock [S-3770]).
 
 Owning files: everything in this folder: `ClockModule.cs` (descriptor, natural sizes, JSON context), `ClockConfig.cs`,
-`ClockFormatter.cs` (the reading, the city's line, what the plan is given), `WordClock.cs`, `ZoneCatalog*.cs`
+`ClockFormatter.cs` (the reading, the city's line, what the plan is given), `WordClock.cs`
 (the zone table and picker), `ClockView.cs`, `ClockMenu.cs` (its page's lines), `Preview/` (Debug renders),
 `Localization/Locales/` (its own `ClockStr`, the word clock's rules among them); in the SDK `Faces/ClockPlan.cs` (what a card
 holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTests` and `ClockBoxTests` (every rule over the boxes, a class a face and ground) in `tests/Themia.Core.Tests`.
