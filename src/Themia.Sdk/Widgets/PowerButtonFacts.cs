@@ -100,19 +100,24 @@ public static class PowerButtonFacts
     private static IEnumerable<PressName> Way(Locale locale, Str words, int rank, bool brief = false)
         => StringCatalog.Raw(locale, words) is { } text ? [new PressName(text, rank, Brief: brief)] : [];
 
+    /// <summary>[S-24071] What the action does to the apps and the PC, in a few words, for an icon's tip: "Closes all apps".</summary>
+    public static string Effect(Locale locale, PowerAction action) => Strings.Get(locale, Effects(action).Brief);
+
     /// <summary>[S-21062] What a press does to the apps and the PC, whole and in fewer words.</summary>
     private static CardFacts Consequence(Locale locale, PowerAction action)
     {
-        var (longFact, brief, least) = action switch
-        {
-            PowerAction.Shutdown or PowerAction.Restart or PowerAction.SignOut => (Str.WidgetsC_Power_ClosesAllLong, Str.WidgetsC_Power_ClosesAll, Str.WidgetsC_Power_ClosesAllShort),
-            PowerAction.Sleep => (Str.WidgetsC_Power_SleepLong, Str.WidgetsC_Power_StaysOpen, Str.WidgetsC_Power_StaysOpenShort),
-            PowerAction.Hibernate => (Str.WidgetsC_Power_SavesLong, Str.WidgetsC_Power_Saves, Str.WidgetsC_Power_SavesShort),
-            PowerAction.ScreenOff => (Str.WidgetsC_Power_KeyLong, Str.WidgetsC_Power_Key, Str.WidgetsC_Power_KeyShort),
-            _ => (Str.WidgetsC_Power_LockLong, Str.WidgetsC_Power_StaysOpen, Str.WidgetsC_Power_StaysOpenShort),
-        };
+        var (longFact, brief, least) = Effects(action);
         return CardFacts.Of(Strings.Get(locale, longFact), Strings.Get(locale, brief), StringCatalog.Raw(locale, least));
     }
+
+    private static (Str Long, Str Brief, Str Least) Effects(PowerAction action) => action switch
+    {
+        PowerAction.Shutdown or PowerAction.Restart or PowerAction.SignOut => (Str.WidgetsC_Power_ClosesAllLong, Str.WidgetsC_Power_ClosesAll, Str.WidgetsC_Power_ClosesAllShort),
+        PowerAction.Sleep => (Str.WidgetsC_Power_SleepLong, Str.WidgetsC_Power_StaysOpen, Str.WidgetsC_Power_StaysOpenShort),
+        PowerAction.Hibernate => (Str.WidgetsC_Power_SavesLong, Str.WidgetsC_Power_Saves, Str.WidgetsC_Power_SavesShort),
+        PowerAction.ScreenOff => (Str.WidgetsC_Power_KeyLong, Str.WidgetsC_Power_Key, Str.WidgetsC_Power_KeyShort),
+        _ => (Str.WidgetsC_Power_LockLong, Str.WidgetsC_Power_StaysOpen, Str.WidgetsC_Power_StaysOpenShort),
+    };
 
     private static List<FactRow> Rows(Locale locale, PowerAction action, PowerFeeds feeds)
     {

@@ -1,3 +1,4 @@
+using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Sdk;
@@ -101,6 +102,24 @@ public static class PowerActionRules
         PowerAction.SignOut,
         PowerAction.ScreenOff,
     ];
+
+    /// <summary>[S-24071] An action's key: its camelCase name, as its config writes it (<c>signOut</c>).</summary>
+    public static string Key(PowerAction action) => WidgetStyles.WireName(action);
+
+    /// <summary>The action of <paramref name="key"/>; null for one this build does not know.</summary>
+    public static PowerAction? OfKey(string? key) => All.Cast<PowerAction?>().FirstOrDefault(a => string.Equals(Key(a!.Value), key, StringComparison.Ordinal));
+
+    /// <summary>[S-1910] The icon of each action, on its widget, in the add page and on the desktop.</summary>
+    public static string Glyph(PowerAction action) => action switch
+    {
+        PowerAction.Shutdown => Glyphs.Power,
+        PowerAction.Restart => Glyphs.Reset,
+        PowerAction.Sleep => Glyphs.Moon,
+        PowerAction.Hibernate => Glyphs.Hibernate,
+        PowerAction.Lock => Glyphs.Lock,
+        PowerAction.SignOut => Glyphs.SignOut,
+        _ => Glyphs.Display,
+    };
 
     /// <summary>
     /// [S-1913] The actions a stray click must not run: shut down, restart and sign out close every

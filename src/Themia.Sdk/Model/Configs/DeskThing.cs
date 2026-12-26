@@ -23,6 +23,33 @@ public enum DeskThingKind
 
     /// <summary>[S-23220] A network adapter (Ethernet, a VPN's, Wi-Fi's own): its id.</summary>
     Adapter = 4,
+
+    /// <summary>[S-24065] A reading of this PC: which one is its id (<see cref="DeskReading"/>), of what is <see cref="DeskThing.Which"/>.</summary>
+    Reading = 5,
+
+    /// <summary>[S-24069] A quick setting: its key (<see cref="QuickToggleRules.Key"/>).</summary>
+    Toggle = 6,
+
+    /// <summary>[S-24071] A power action: its key (<see cref="PowerActionRules.Key"/>).</summary>
+    Power = 7,
+
+    /// <summary>[S-24074] The weather at a place: its coordinates (<see cref="DeskThings.PlaceOf"/>); its name is the place's.</summary>
+    Weather = 8,
+
+    /// <summary>[S-24075] A stock or a coin: its symbol; <see cref="DeskThing.Which"/> says a coin (<see cref="DeskThings.Coin"/>).</summary>
+    Stock = 9,
+
+    /// <summary>[S-24075] A pair of currencies: "CHF/EUR".</summary>
+    Rate = 10,
+
+    /// <summary>[S-24079] Today, and the next event of the calendars; <see cref="DeskThing.Which"/> is the one account it reads, null all of them.</summary>
+    Calendar = 11,
+
+    /// <summary>[S-24084] What Windows is playing.</summary>
+    Playing = 12,
+
+    /// <summary>[S-24086] The unread emails of the inboxes; <see cref="DeskThing.Which"/> is the one account it reads, null all of them.</summary>
+    Mail = 13,
 }
 
 /// <summary>
@@ -39,6 +66,9 @@ public sealed class DeskThing
 
     /// <summary>Which one (<see cref="DeskThingKind"/> says by what); empty until it is chosen.</summary>
     public string Id { get; set; } = string.Empty;
+
+    /// <summary>[S-24064] What of the thing where it has more than one: the host asked, a graphics or network adapter. Null: the thing's own choice.</summary>
+    public string? Which { get; set; }
 
     /// <summary>What it was last called, never shown while its feed names it. The user's own name for the icon is the icon's label.</summary>
     public string Name { get; set; } = string.Empty;
@@ -61,9 +91,9 @@ public sealed class DeskThing
 
     /// <summary>Whether it is a device: a Bluetooth one, or one a battery is known of.</summary>
     [JsonIgnore]
-    public bool IsDevice => Kind is DeskThingKind.Bluetooth or DeskThingKind.Battery;
+    public bool IsDevice => Enum.IsDefined(Kind) && DeskThingRules.Of(Kind).IsDevice;
 
-    public DeskThing Clone() => new() { Kind = Kind, Id = Id, Name = Name, Volume = Volume, Device = Device, Picture = Picture, Medium = Medium };
+    public DeskThing Clone() => new() { Kind = Kind, Id = Id, Which = Which, Name = Name, Volume = Volume, Device = Device, Picture = Picture, Medium = Medium };
 
     /// <summary>
     /// Load repair, each said: an id that names nothing of its kind is no choice (the icon waits for one), a name is one line.
@@ -79,13 +109,18 @@ public sealed class DeskThing
         }
 
         var id = Id ?? string.Empty;
-        var usable = Kind == DeskThingKind.Drive ? DiskRules.Root(id) ?? string.Empty
-            : id.Length <= MaxId && !id.Any(char.IsControl) ? id
-            : string.Empty;
+        var usable = DeskThingRules.Of(Kind).Usable(id);
         if (!string.Equals(usable, Id, StringComparison.Ordinal))
         {
             Id = usable;
             notes.Add("desktop icon's thing was unusable; made whole");
+        }
+
+        var which = Which is null || !Chosen ? null : DeskThingRules.Of(Kind).UsableWhich(this);
+        if (!string.Equals(which, Which, StringComparison.Ordinal))
+        {
+            Which = which;
+            notes.Add("desktop icon's thing named an unusable part of it; its own choice stands");
         }
 
         var name = DeviceRules.DisplayName(Name);
@@ -108,7 +143,7 @@ public sealed class DeskThing
             notes.Add("desktop icon's kind of device was unusable; dropped");
         }
 
-        if (Medium is { } medium && (Kind is not (DeskThingKind.Wifi or DeskThingKind.Adapter) || !Enum.IsDefined(medium)))
+        if (Medium is { } medium && (!DeskThingRules.Of(Kind).HasMedium || !Enum.IsDefined(medium)))
         {
             Medium = null;
             notes.Add("desktop icon's kind of network was unusable; dropped");

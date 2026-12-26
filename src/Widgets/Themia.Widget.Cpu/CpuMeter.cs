@@ -6,6 +6,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Readings;
@@ -26,6 +27,9 @@ internal sealed class CpuMeter : MeterSource
 
     /// <inheritdoc />
     public override CardOpen? Opens(WidgetConfig config) => CpuModule.Opens;
+
+    /// <summary>[S-24068] The processor's load as a desktop icon.</summary>
+    public override DeskThing? Icon(WidgetConfig config) => DeskThings.Of(Strings.Current, DeskReading.Cpu);
 
     public override WidgetId Kind => new("cpu");
 

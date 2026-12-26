@@ -195,7 +195,7 @@ public static class QuickToggleFacts
     };
 
     /// <summary>[S-21046] <see cref="Blocked"/> in fewer words, the longest first; null where the language has none, none where it is short already.</summary>
-    private static IReadOnlyList<string?> BlockedShort(Locale locale, ToggleBlock block) => block switch
+    public static IReadOnlyList<string?> BlockedShort(Locale locale, ToggleBlock block) => block switch
     {
         ToggleBlock.NoHardware => [StringCatalog.Raw(locale, Str.Toggles_Block_NoHardware_Short)],
         ToggleBlock.NotOnWindows => [StringCatalog.Raw(locale, Str.Toggles_Block_NotOnWindows_Short)],

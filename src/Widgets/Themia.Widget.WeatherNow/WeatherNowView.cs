@@ -6,6 +6,7 @@ using Themia.Core.Model;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
@@ -28,6 +29,7 @@ internal sealed partial class WeatherNowView : MeterFrameView
     private readonly SkyFeed<WeatherInterest, CurrentWeather> _feed;
     private readonly SkyFeed<HoursInterest, WeatherHours> _hours;
     private readonly TextRuler _ruler = new();
+    private readonly IWidgetHost _host;
     private WeatherNowConfig _config = new();
 
     /// <summary>[S-11850] A sample's fixed moment; null on the desktop.</summary>
@@ -36,6 +38,7 @@ internal sealed partial class WeatherNowView : MeterFrameView
     public WeatherNowView(IWidgetHost host)
         : base(host)
     {
+        _host = host;
         _feed = new(
             () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.Reading, host.Weather.Show),
             () => WeatherInterests.For(_config),
@@ -50,9 +53,12 @@ internal sealed partial class WeatherNowView : MeterFrameView
     /// <inheritdoc />
     public override CardOpen? Opens => WeatherNowModule.Opens(_config, RegionFormat.Current.Temperature, Strings.Current);
 
-    /// <summary>[S-730] "Refresh": the network now, past both the back-off and the cache.</summary>
+    /// <summary>[S-730] "Refresh": the network now, past both the back-off and the cache. [S-24078] Its icon is of a place that was chosen: the PC's own is stored nowhere.</summary>
     protected override IReadOnlyList<WidgetAction> Lines =>
-        _config.HasLocation ? [new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), Refresh)] : [];
+        !_config.HasLocation ? [] : _config.UseDeviceLocation ? [Again]
+            : [Again, DeskThingLines.Action(_host, DeskThings.Weather(_config.LocationName, _config.Latitude!.Value, _config.Longitude!.Value))];
+
+    private WidgetAction Again => new(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), Refresh);
 
     protected override void Start(Ticker ticker, WidgetConfig config)
     {

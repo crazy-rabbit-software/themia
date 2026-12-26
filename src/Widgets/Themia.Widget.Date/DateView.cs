@@ -6,6 +6,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Faces;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Faces;
@@ -16,8 +17,9 @@ namespace Themia.Widget.Date;
 /// [S-10800] Today, as <see cref="DateFace"/> plans it for the card, drawn ([S-21476]): it chooses nothing itself. Turns over within a minute of
 /// midnight.
 /// </summary>
-internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWidgetSizeAware, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware, IWidgetCorners
+internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWidgetSizeAware, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware, IWidgetCorners, IWidgetContextActions
 {
+    private readonly IWidgetHost _host;
     private readonly FacePanel _face = new();
     private readonly ArtPanel _art = new() { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
     private bool _bare;
@@ -29,11 +31,15 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
     /// <summary>[S-11850] The sample's day; null on the desktop (today).</summary>
     private DateOnly? _frozen;
 
-    public DateView()
+    public DateView(IWidgetHost host)
     {
+        _host = host;
         Children.Add(_face);
         Children.Add(_art);
     }
+
+    /// <summary>[S-24082] Today as a desktop icon, which has the next event of the accounts signed in besides.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => [DeskThingLines.Action(_host, DeskThings.Calendar(Strings.Current))];
 
     /// <summary>[S-11883] A day that runs over the card's edge is cut by the card's corners.</summary>
     public void ApplyCorners(CornerRadius corners) => CornerRadius = corners;

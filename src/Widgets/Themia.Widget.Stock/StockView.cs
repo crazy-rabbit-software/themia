@@ -10,6 +10,7 @@ using Themia.Core.Model;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
@@ -69,7 +70,11 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
     }
 
     /// <summary>[S-20164] The title bar's own commands, then Refresh.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, .. Refresh];
+    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, .. Refresh, .. Icon];
+
+    /// <summary>[S-24078] The same stock, coin or rate as a desktop icon.</summary>
+    private IReadOnlyList<WidgetAction> Icon => _config.Shows == StockShows.ExchangeRate ? [DeskThingLines.Action(_host, DeskThings.Pair(_config.EffectiveBase, _config.EffectiveQuote))]
+        : _config.EffectiveSymbol.Length == 0 ? [] : [DeskThingLines.Action(_host, DeskThings.Stock(_config.EffectiveSymbol, _config.Market, _config.DisplayName))];
 
     /// <summary>[S-1311] Refresh: the network now, past the cache and any back-off.</summary>
     private IReadOnlyList<WidgetAction> Refresh => _config.Shows == StockShows.ExchangeRate

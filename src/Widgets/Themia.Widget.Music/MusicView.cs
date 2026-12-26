@@ -11,6 +11,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Parts;
@@ -38,7 +39,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
     public ContentInset Inset => ContentInset.None;
 
     /// <summary>[S-20164] The title bar's own commands.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => _frame.Actions;
+    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, DeskThingLines.Action(_host, DeskThings.Playing(Strings.Current))];
 
     /// <inheritdoc />
     public CardOpen? Opens => MusicModule.Opens(_feed.Now);
@@ -87,6 +88,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
     /// <summary>The ticker subscription at the cadence the view needs now (<see cref="Ticker.Slot"/>).</summary>
     private readonly Ticker.Slot _tick = new();
     private MusicConfig _config = new();
+    private readonly IWidgetHost _host;
     private IWidgetSurface? _surface;
     private CancellationTokenSource? _artwork;
     private string _artKey = string.Empty;
@@ -95,6 +97,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     public MusicView(IWidgetHost host)
     {
+        _host = host;
         _feed = new NowPlayingFeed(host.Media, Present);
 
         // [S-1113] Media transport and its timeline keep their order and direction in every language.

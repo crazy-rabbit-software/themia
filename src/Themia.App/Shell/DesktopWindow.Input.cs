@@ -122,10 +122,14 @@ internal sealed partial class DesktopWindow
             IsDown(Windows.System.VirtualKey.Control),
             IsDown(Windows.System.VirtualKey.Menu));
 
-        switch (LeaseKeyRouting.Decide(phase, key, TextHasFocus()))
+        switch (LeaseKeyRouting.Decide(phase, key, TextHasFocus(), args.KeyStatus.WasKeyDown))
         {
             case LeaseKeyRoute.EndLease:
                 _host.KeyboardEscape();
+                args.Handled = true;
+                break;
+
+            case LeaseKeyRoute.Drop:
                 args.Handled = true;
                 break;
 
@@ -456,12 +460,16 @@ internal sealed partial class DesktopWindow
     {
         var shift = IsDown(Windows.System.VirtualKey.Shift);
         var key = WidgetKeys.FromVirtualKey((int)args.Key, shift, IsDown(Windows.System.VirtualKey.Control), IsDown(Windows.System.VirtualKey.Menu));
-        switch (LeaseKeyRouting.Decide(phase, key, TextHasFocus()))
+        switch (LeaseKeyRouting.Decide(phase, key, TextHasFocus(), args.KeyStatus.WasKeyDown))
         {
             case LeaseKeyRoute.EndLease:
                 // [S-11877] Escape clears the desktop's one selection, of icons, and ends the hold.
                 _host.ClearDeskSelection();
                 _host.DesktopKeysEnd(giveBack: true);
+                args.Handled = true;
+                break;
+
+            case LeaseKeyRoute.Drop:
                 args.Handled = true;
                 break;
 

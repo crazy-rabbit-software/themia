@@ -391,7 +391,7 @@ public sealed class DeskThingsTests
         Assert.False(bad.Chosen);
         Assert.NotEmpty(notes);
 
-        Assert.False(new DeskThing { Kind = (DeskThingKind)9, Id = @"E:\" }.Repair(notes));
+        Assert.False(new DeskThing { Kind = (DeskThingKind)99, Id = @"E:\" }.Repair(notes));
 
         notes.Clear();
         Assert.True(DeskThings.Of(Locale.En, Stick()).Repair(notes));

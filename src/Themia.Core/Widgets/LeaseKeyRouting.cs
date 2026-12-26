@@ -19,6 +19,9 @@ public enum LeaseKeyRoute
     /// <summary>Offer it to the holder's view (<c>IWidgetKeys.HandleKey</c>); it says whether it used it.</summary>
     ToHolder,
 
+    /// <summary>[S-24061] Nobody's: a key held down that would run something again and again.</summary>
+    Drop,
+
     /// <summary>End the lease (and hand the keyboard back).</summary>
     EndLease,
 }
@@ -37,7 +40,8 @@ public static class LeaseKeyRouting
     /// <param name="phase">The pass the key is in.</param>
     /// <param name="key">The key as <see cref="WidgetKeys.FromVirtualKey"/> maps it; null = no widget key.</param>
     /// <param name="textFocused">Whether a text editor on the surface has focus.</param>
-    public static LeaseKeyRoute Decide(KeyPhase phase, WidgetKey? key, bool textFocused)
+    /// <param name="held">The key was down already: Windows repeats it.</param>
+    public static LeaseKeyRoute Decide(KeyPhase phase, WidgetKey? key, bool textFocused, bool held = false)
     {
         if (key is not { } widgetKey)
         {
@@ -49,6 +53,12 @@ public static class LeaseKeyRouting
             return phase == KeyPhase.Bubble ? LeaseKeyRoute.EndLease : LeaseKeyRoute.Pass;
         }
 
-        return phase == KeyPhase.Preview && !textFocused ? LeaseKeyRoute.ToHolder : LeaseKeyRoute.Pass;
+        if (phase != KeyPhase.Preview || textFocused)
+        {
+            return LeaseKeyRoute.Pass;
+        }
+
+        // [S-24061] Enter and Space open, switch and run: held down they do it once, so a key resting on a shut down never confirms it.
+        return held && widgetKey is (WidgetKey.Enter or WidgetKey.Space) ? LeaseKeyRoute.Drop : LeaseKeyRoute.ToHolder;
     }
 }

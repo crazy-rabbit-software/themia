@@ -23,26 +23,49 @@ public sealed class IconOffersTests
     private static readonly NetworkLinksSnapshot Networks = new(NetworkLinksStatus.Ok, WifiRadio.On,
         [new WifiNetwork("Office", false), new WifiNetwork("Home", true)], [new NetworkAdapterEntry("a-1", "Ethernet", AdapterMedium.Ethernet, true)]);
 
-    private static IReadOnlyList<IconOffer> Offers(Arrangement? layout = null, NetworkLinksSnapshot? networks = null)
-        => IconOffers.ThisPc(Locale.En, "Shortcut", Drives, Paired, new DeviceBatterySnapshot(DeviceBatteryStatus.Ok, []), networks ?? Networks, layout);
+    private static IReadOnlyList<IconOffer> Offers(Arrangement? layout = null, NetworkLinksSnapshot? networks = null, DeskReadingFacts? readings = null)
+        => IconOffers.ThisPc(Locale.En, "Shortcut", new DeskThingPc(Drives, Paired, new DeviceBatterySnapshot(DeviceBatteryStatus.Ok, []), networks ?? Networks, readings ?? DeskReadingFacts.None, Hibernates: false), layout);
 
     [Fact]
     public void S23460_a_shortcut_then_this_pcs_drives_devices_networks_and_adapters_each_group_together()
     {
-        var offers = Offers();
+        var all = Offers();
+        Assert.Equal(QuickToggleRules.All.Count, all.Count(o => o.Group == IconGroup.QuickSettings));
+        Assert.Equal(PowerActionRules.All.Count - 1, all.Count(o => o.Group == IconGroup.Power));
+        Assert.Equal(all.Select(o => o.Group).Order(), all.Select(o => o.Group));
+        IReadOnlyList<IconOffer> offers = [.. all.Where(o => o.Group is not (IconGroup.QuickSettings or IconGroup.Power or IconGroup.Weather or IconGroup.Markets or IconGroup.CalendarMail or IconGroup.Music))];
 
-        Assert.Equal(["Shortcut", "Windows (C:)", "Photos (E:)", "Headphones", "Home", "Office", "Ethernet"], offers.Select(o => o.Name));
-        Assert.Equal([IconGroup.Own, IconGroup.Drives, IconGroup.Drives, IconGroup.Devices, IconGroup.Wifi, IconGroup.Wifi, IconGroup.Adapters], offers.Select(o => o.Group));
+        Assert.Equal(["Shortcut", "Windows (C:)", "Photos (E:)", "Headphones", "CPU", "Memory", "GPU", "Network", "Ping", "Home", "Office", "Ethernet"], offers.Select(o => o.Name));
+        Assert.Equal([IconGroup.Own, IconGroup.Drives, IconGroup.Drives, IconGroup.Devices, .. Enumerable.Repeat(IconGroup.System, 5), IconGroup.Wifi, IconGroup.Wifi, IconGroup.Adapters], offers.Select(o => o.Group));
         Assert.True(offers[0].Waits);
         Assert.All(offers.Skip(1), o => Assert.True(o.Thing!.Chosen));
         Assert.All(offers, o => Assert.False(o.Placed));
     }
 
     [Fact]
-    public void S23460_a_feed_not_read_yet_offers_nothing_and_the_shortcut_is_always_there()
+    public void S23460_S24065_a_feed_not_read_yet_offers_nothing_and_what_every_pc_has_is_always_there()
     {
-        var bare = IconOffers.ThisPc(Locale.En, "Shortcut", [], BluetoothSnapshot.Of(BluetoothStatus.Loading), DeviceBatterySnapshot.Loading, NetworkLinksSnapshot.Of(NetworkLinksStatus.Loading), null);
-        Assert.Equal("Shortcut", Assert.Single(bare).Name);
+        var bare = IconOffers.ThisPc(Locale.En, "Shortcut", new DeskThingPc([], BluetoothSnapshot.Of(BluetoothStatus.Loading), DeviceBatterySnapshot.Loading, NetworkLinksSnapshot.Of(NetworkLinksStatus.Loading), DeskReadingFacts.None, Hibernates: false), null);
+        Assert.Equal(["Shortcut", "CPU", "Memory", "GPU", "Network", "Ping"], bare.Where(o => o.Group <= IconGroup.System).Select(o => o.Name));
+        Assert.All(bare.Where(o => o.Group > IconGroup.System), o => Assert.True(o.Group is IconGroup.QuickSettings or IconGroup.Power or IconGroup.Weather or IconGroup.Markets or IconGroup.CalendarMail or IconGroup.Music));
+    }
+
+    [Fact]
+    public void S24065_a_battery_and_a_temperature_are_offered_only_where_this_pc_has_them()
+    {
+        var all = Offers(readings: new DeskReadingFacts(Battery: true, CpuTemperature: true, GpuTemperature: true)).Where(o => o.Group == IconGroup.System);
+        Assert.Equal(["CPU", "Memory", "GPU", "Network", "Battery", "CPU temperature", "GPU temperature", "Ping"], all.Select(o => o.Name));
+    }
+
+    [Fact]
+    public void S24074_S24075_what_has_to_be_chosen_first_is_one_tile_that_waits_and_is_never_marked()
+    {
+        var view = ViewState.Create("Home");
+        view.Add(new WidgetInstance { Id = "w", Rect = new FracRect(0, 0, 0.1, 0.1), Config = new DeskIconFake { Thing = new() { Kind = DeskThingKind.Weather } } });
+        var web = Offers(view.Design).Where(o => o.Group is IconGroup.Weather or IconGroup.Markets).ToList();
+        Assert.Equal(["Weather", "Stock or coin"], web.Where(o => o.Waits).Select(o => o.Name));
+        Assert.Equal(DeskThingKind.Rate, Assert.Single(web, o => !o.Waits).Thing!.Kind);
+        Assert.All(web, o => Assert.False(o.Placed));
     }
 
     [Fact]
@@ -53,7 +76,7 @@ public sealed class IconOffersTests
         Assert.Equal(offers.Select(o => o.Key), Offers().Select(o => o.Key));
         Assert.Equal(offers.Count, offers.Select(o => o.Key).Distinct(DesktopItemKeys.Comparer).Count());
         Assert.All(offers, o => Assert.True(DesktopItemKeys.IsOwn(o.Key) && DesktopItemKeys.IsOwnId(o.Key[DesktopItemKeys.OwnPrefix.Length..])));
-        Assert.All(offers.Skip(1), o => Assert.DoesNotContain(o.Thing!.Id, o.Key, StringComparison.OrdinalIgnoreCase));
+        Assert.All(offers.Where(o => o.Thing is { Chosen: true }), o => Assert.DoesNotContain(o.Thing!.Id, o.Key, StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]

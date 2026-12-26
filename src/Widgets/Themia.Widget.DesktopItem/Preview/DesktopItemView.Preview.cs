@@ -1,9 +1,14 @@
+using Themia.App.Widgets;
+using Themia.App.Services;
 using Themia.App.Shell.Gallery;
+using Themia.App.Services.Web;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
+using Themia.Sdk.Samples;
 
 namespace Themia.Widget.DesktopItem;
 
@@ -38,6 +43,10 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
         "device", "deviceLow", "deviceNoReading", "deviceAway", "deviceLongName", "deviceWaiting",
         "deviceMouse", "deviceKeyboard", "devicePen", "deviceController", "devicePhone", "deviceWatch", "deviceUnknown", "deviceCharging", "driveShareAway", "driveEditing", "deviceUnread", "driveFullLongName",
         "wifi", "wifiConnecting", "wifiAway", "wifiOff", "wifiWaiting", "ethernet", "ethernetAway", "cellular", "vpn",
+        "cpu", "cpuBusy", "memory", "memoryFull", "gpu", "network", "networkAway", "battery", "batteryLow", "batteryCharging", "batteryNone", "cpuTemperature", "cpuTemperatureHot", "cpuTemperatureAway", "gpuTemperature", "ping", "pingHost", "pingAway", "readingWaiting",
+        "toggleOn", "toggleOff", "toggleMuted", "toggleBlocked", "toggleRefused", "togglePending", "toggleWaiting", "power", "powerArmed", "powerFailed", "powerUnavailable", "powerScreen", "powerWaiting",
+        "weather", "weatherNight", "weatherRain", "weatherOld", "weatherOffline", "weatherWaiting", "stock", "stockFalling", "coin", "stockUnknown", "stockWaiting", "rate", "rateReading",
+        "calendar", "calendarRunning", "calendarFree", "calendarOld", "playing", "playingPaused", "playingNoCover", "playingNothing", "mail", "mailMany", "mailNone", "mailOffline", "mailNoAccount",
     ];
 
     public async Task ShowPreviewStateAsync(string state)
@@ -210,6 +219,142 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
                 break;
             case "vpn":
                 ShowAdapter("Work VPN", AdapterMedium.Other, connected: true);
+                break;
+            // ---- a reading of this PC ([S-24065]) ----
+            case "cpu" or "memory" or "gpu" or "network" or "battery" or "cpuTemperature" or "gpuTemperature" or "ping":
+                ShowReading(DeskThings.ReadingOf(state)!.Value);
+                break;
+            case "cpuBusy":
+                ShowReading(DeskReading.Cpu, DeskThings.SampleRead(DeskReading.Cpu) with { Cpu = new(0.94, "94%", true), Points = [.. Enumerable.Range(0, 60).Select(t => new SeriesPoint(Math.Min(0.97, 0.3 + (t * 0.012))))] });
+                break;
+            case "memoryFull":
+                ShowReading(DeskReading.Memory, new DeskReadingRead(true) { Memory = new(16UL << 30, 1UL << 30) });
+                break;
+            case "networkAway":
+                ShowReading(DeskReading.Network, new DeskReadingRead(true) { Network = new(0, 0, [], 0, 0) });
+                break;
+            case "batteryLow":
+                ShowReading(DeskReading.Battery, new DeskReadingRead(true) { Battery = new(true, 12, OnMains: false, Charging: false, null) });
+                break;
+            case "batteryCharging":
+                ShowReading(DeskReading.Battery, new DeskReadingRead(true) { Battery = new(true, 46, OnMains: true, Charging: true, null) });
+                break;
+            case "batteryNone":
+                ShowReading(DeskReading.Battery, new DeskReadingRead(true) { Battery = new(false, null, OnMains: true, Charging: false, null) });
+                break;
+            case "cpuTemperatureHot":
+                ShowReading(DeskReading.CpuTemperature, new DeskReadingRead(true) { Processor = new(Temperature: new CpuTemperature(97, CpuTemperatureSource.CoreTemp)) });
+                break;
+            case "cpuTemperatureAway":
+                ShowReading(DeskReading.CpuTemperature, new DeskReadingRead(true) { Processor = new() });
+                break;
+            case "pingHost":
+                ShowReading(DeskReading.Ping, which: "example.com");
+                break;
+            case "pingAway":
+                ShowReading(DeskReading.Ping, new DeskReadingRead(true) { Ping = new(new(0, "--", false, Value: 0), null) });
+                break;
+            case "readingWaiting":
+                ShowThing(new DeskThing { Kind = DeskThingKind.Reading }, thing => DeskThings.Reading(Strings.Current, thing, DeskReadingRead.None));
+                break;
+            // ---- a quick setting, a power action ([S-24069], [S-24071]) ----
+            case "toggleOn":
+                ShowToggle(QuickToggle.Bluetooth, ToggleReading.Of(true));
+                break;
+            case "toggleOff":
+                ShowToggle(QuickToggle.NightLight, ToggleReading.Of(false));
+                break;
+            case "toggleMuted":
+                ShowToggle(QuickToggle.Microphone, ToggleReading.Of(false));
+                break;
+            case "toggleBlocked":
+                ShowToggle(QuickToggle.RotationLock, ToggleReading.Blocked(ToggleBlock.NoHardware));
+                break;
+            case "toggleRefused":
+                ShowToggle(QuickToggle.DoNotDisturb, ToggleReading.Of(false), refused: true);
+                break;
+            case "togglePending":
+                ShowToggle(QuickToggle.Wifi, ToggleReading.Pending);
+                break;
+            case "toggleWaiting":
+                ShowThing(new DeskThing { Kind = DeskThingKind.Toggle }, thing => DeskThings.Toggle(Strings.Current, thing, ToggleReading.Pending, refused: false));
+                break;
+            case "power":
+                ShowPower(PowerAction.Shutdown);
+                break;
+            case "powerArmed":
+                ShowPower(PowerAction.Shutdown, PowerLook.Armed);
+                break;
+            case "powerFailed":
+                ShowPower(PowerAction.Restart, PowerLook.Failed, PowerOutcome.Error(PowerActionRules.AccessDenied));
+                break;
+            case "powerUnavailable":
+                ShowPower(PowerAction.Hibernate, PowerLook.Unavailable);
+                break;
+            case "powerScreen":
+                ShowPower(PowerAction.ScreenOff);
+                break;
+            case "powerWaiting":
+                ShowThing(new DeskThing { Kind = DeskThingKind.Power }, thing => DeskThings.Power(Strings.Current, thing, PowerLook.Rest, PowerOutcome.Ok));
+                break;
+            // ---- the shared sync's answers ([S-24074]..[S-24076]) ----
+            case "weather":
+                ShowWeather(SampleWeather.Reading());
+                break;
+            case "weatherNight":
+                ShowWeather(SampleWeather.Reading() with { Code = 0, Temperature = -3.2 }, hour: 23);
+                break;
+            case "weatherRain":
+                ShowWeather(SampleWeather.Reading() with { Code = 63 });
+                break;
+            case "weatherOld":
+                ShowWeather(SampleWeather.Reading() with { Code = 1, Temperature = 18.3 }, FetchStatus.Offline);
+                break;
+            case "weatherOffline":
+                ShowWeather(null, FetchStatus.Offline);
+                break;
+            case "weatherWaiting" or "stockWaiting":
+                ShowThing(new DeskThing { Kind = state == "stockWaiting" ? DeskThingKind.Stock : DeskThingKind.Weather }, thing => thing.Kind == DeskThingKind.Stock
+                    ? DeskThings.Stock(Strings.Current, thing, null, FetchStatus.Loading, SampleDay.Now) : DeskThings.Weather(Strings.Current, thing, null, FetchStatus.Loading, SampleDay.Now));
+                break;
+            case "stock" or "stockFalling":
+                ShowStock(rising: state == "stock");
+                break;
+            case "coin":
+                ShowStock(rising: true, "bitcoin", QuoteMarket.Crypto, "Bitcoin (BTC)");
+                break;
+            case "stockUnknown":
+                ShowThing(DeskThings.Stock("NOPE", QuoteMarket.Listed, string.Empty), thing => DeskThings.Stock(Strings.Current, thing, null, FetchStatus.Empty, SampleDay.Now));
+                break;
+            case "rate":
+                ShowThing(DeskThings.Pair("CHF", "EUR"), thing => DeskThings.Rate(Strings.Current, thing, SampleRates.Table(), FetchStatus.Ok, SampleDay.Now));
+                break;
+            case "rateReading":
+                ShowThing(DeskThings.Pair("CHF", "EUR"), thing => DeskThings.Rate(Strings.Current, thing, null, FetchStatus.Loading, SampleDay.Now));
+                break;
+            case "calendar":
+                ShowThing(DeskThings.Calendar(Strings.Current), thing => DeskThings.SampleCalendar(Strings.Current, thing));
+                break;
+            case "calendarRunning" or "calendarFree" or "calendarOld":
+                var events = SampleSchedule.Events(SampleDay.Today, TimeZoneInfo.Local, freeToday: state == "calendarFree", running: state == "calendarRunning");
+                ShowThing(DeskThings.Calendar(Strings.Current), thing => DeskThings.Calendar(Strings.Current, thing, NextMeetingRules.Pick(events, SampleDay.Now), [], state == "calendarOld", SampleDay.Now, TimeZoneInfo.Local));
+                break;
+            case "playing" or "playingPaused":
+                await ShowPlayingAsync(NowPlayingFeed.SampleTrack(SampleDay.Now) with { State = state == "playing" ? MusicState.Playing : MusicState.Paused }).ConfigureAwait(true);
+                break;
+            case "playingNoCover":
+                ShowPlaying(NowPlayingFeed.SampleTrack(SampleDay.Now));
+                break;
+            case "playingNothing":
+                ShowPlaying(NowPlaying.Of(MusicState.Idle));
+                break;
+            case "mail" or "mailMany" or "mailNone":
+                ShowThing(DeskThings.Mail(Strings.Current), thing => DeskThings.SampleMail(Strings.Current, thing, state switch { "mail" => 4, "mailMany" => 2480, _ => 0 }));
+                break;
+            case "mailOffline" or "mailNoAccount":
+                Themia.Core.Mail.MailAccount[] boxes = state == "mailNoAccount" ? [] : [new("sample", Themia.Core.Accounts.HostProviders.Google, "Work", "work@example.com", null)];
+                ShowThing(DeskThings.Mail(Strings.Current), thing => DeskThings.Mail(Strings.Current, thing, boxes,
+                    [new("sample", Themia.Core.Mail.MailAccountState.Failed, FetchStatus.Offline, null)], SampleDay.Now));
                 break;
             case "driveShareAway":
                 ShowDrive(new DriveEntry(@"Z:\", VolumeKind.Network, DriveState.Disconnected, Share: @"\\nas\media"));

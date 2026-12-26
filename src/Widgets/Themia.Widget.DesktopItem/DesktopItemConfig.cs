@@ -2,8 +2,11 @@ using System.Text.Json.Serialization;
 using Themia.Core.Accounts;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Sync;
+using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 
 namespace Themia.Widget.DesktopItem;
 
@@ -28,7 +31,7 @@ namespace Themia.Widget.DesktopItem;
 /// launched. The host's one layout editor finds it by its <see cref="ItemId"/> (<see cref="IHoldsAppLayouts"/>).
 /// </para>
 /// </summary>
-public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetupRule, IHoldsAppLayouts, IAppLayoutItem
+public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetupRule, IHoldsAppLayouts, IAppLayoutItem, IReadsSystem, IInterests
 {
     /// <inheritdoc />
     public string Item { get; set; } = string.Empty;
@@ -118,14 +121,22 @@ public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetup
     bool ISetupRule.SetsUpInPlace => true;
 
     /// <summary>[S-1862] What the Set up row says while it opens nothing.</summary>
-    string? ISetupRule.SetupSentence => Thing?.Kind switch
+    string? ISetupRule.SetupSentence => (Thing is { } thing ? ThingKind.Of(thing.Kind).Setup : DesktopItemStr.Shortcut_Setup).Text();
+
+    /// <summary>[S-24062] What the hub keeps reading for the thing on a view that is not shown, so its history has no gap; nothing for any other icon.</summary>
+    SystemInterests IReadsSystem.SystemWants(string systemRoot) => IsThing ? DeskThingRules.Of(Thing!).Wants(Thing!, systemRoot) : SystemInterests.None;
+
+    /// <summary>[S-24062] The shared cadence of a thing that is synced; none for one read from this PC.</summary>
+    CadenceUse? IInterests.Cadence => Thing is { Chosen: true } ? DeskThingRules.Of(Thing).Cadence : null;
+
+    /// <summary>[S-24062] What the background sync keeps fresh for the thing.</summary>
+    void IInterests.AddInterests(InterestsBuilder interests)
     {
-        null => DesktopItemStr.Shortcut_Setup.Text(),
-        DeskThingKind.Drive => DesktopItemStr.DriveIcon_Setup.Text(),
-        DeskThingKind.Wifi => DesktopItemStr.WifiIcon_Setup.Text(),
-        DeskThingKind.Adapter => DesktopItemStr.AdapterIcon_Setup.Text(),
-        _ => DesktopItemStr.DeviceIcon_Setup.Text(),
-    };
+        if (IsThing && Thing!.Chosen)
+        {
+            DeskThingRules.Of(Thing).AddInterests(Thing, interests);
+        }
+    }
 
     /// <summary>[S-1411] This icon, for the host's one layout editor, while it is the layout with this id.</summary>
     public IAppLayoutItem? FindLayout(string itemId) => IsLayout && string.Equals(ItemId, itemId, StringComparison.Ordinal) ? this : null;

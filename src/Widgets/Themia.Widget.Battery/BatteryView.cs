@@ -10,6 +10,7 @@ using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Readings;
@@ -49,7 +50,7 @@ internal sealed partial class BatteryView : Grid, IWidgetView, IWidgetOpens, IWi
     public ContentInset Inset => ContentInset.None;
 
     /// <inheritdoc />
-    public IReadOnlyList<WidgetAction> ContextActions => _frame.Actions;
+    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, DeskThingLines.Action(_host, DeskThings.Of(Strings.Current, DeskReading.Battery))];
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
 

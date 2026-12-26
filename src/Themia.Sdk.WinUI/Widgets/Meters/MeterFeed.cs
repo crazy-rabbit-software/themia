@@ -113,8 +113,8 @@ public sealed class MeterFeed : IMeterFeed
     /// <summary>[S-2001] What a click on the card opens.</summary>
     public CardOpen? Opens => Source.Opens(_config);
 
-    /// <summary>[S-1167] The source's commands for the card's menu.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => Source.ContextActions(this);
+    /// <summary>[S-1167] The source's commands for the card's menu, [S-24068] then the line that makes a desktop icon of it.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => Source.Icon(_config) is { } icon ? [.. Source.ContextActions(this), DeskThingLines.Action(_host, icon)] : Source.ContextActions(this);
 
     /// <summary>[S-1123] [S-6706] The role a reading paints in.</summary>
     public ColourRole Role(MeterReading reading) => MeterPlan.Role(Source.PressureOf(reading), reading.Absent);

@@ -9,6 +9,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Facts;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Facts;
@@ -59,6 +60,9 @@ internal sealed partial class CpuMetricPart(string key) : SystemMetricPart
     private readonly FactPrograms _programs = new(ProcessSort.Cpu);
     private ISystemFeeds? _hub;
     private ISystemMetricHost? _host;
+
+    /// <summary>[S-24068] The temperature as a desktop icon.</summary>
+    public override DeskThing? Icon => key == "temperature" ? DeskThings.Of(Strings.Current, DeskReading.CpuTemperature) : null;
 
     public override void Watch(ISystemFeeds hub, WidgetConfig config, ISystemMetricHost host)
     {

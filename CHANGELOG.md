@@ -23,6 +23,13 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The widget gallery can show every widget on a card or transparent. A widget added from it looks as it did there.
 - The desktop icons of drives, devices and networks are live tiles: a drive or a battery fills its tile, a connection's traffic runs across it as a graph, and a large icon has the number in it. They work in every icon size and layout.
 - Drives, network shares, Bluetooth devices, saved Wi-Fi networks and network connections as desktop icons. They move, line up and go into fences as any desktop icon does.
+- CPU, memory, GPU, network, battery, temperatures and ping as desktop icons, each with its figure and, where it has one, its last minute as a graph. They are under System in Add icon, and the widgets of the same readings have Show as desktop icon in their menu.
+- Quick settings such as Bluetooth, night light or the microphone, and shut down, restart, sleep, lock and sign out as desktop icons. A double-click switches or runs them; shutting down asks for a second one. Their page can set a single click instead.
+- The weather of a place, a stock, a coin and an exchange rate as desktop icons: the sky with its temperature, and the price as a small graph. A double-click opens the page behind it.
+- Today as a desktop icon, with your next event under it. A double-click opens the event, its menu has Join.
+- The song that is playing as a desktop icon, with play, pause, next and previous in its menu. A double-click opens the player.
+- Your unread emails as a desktop icon. A double-click opens the inbox.
+- Holding Enter or Space on a quick setting switches it once, not again and again.
 - Opening a Wi-Fi network's icon connects to it; its menu has Connect and Disconnect.
 - The date widget has nineteen new styles, among them a desk calendar, a tear-off block, a flip board, wheels, a watch window, a stamp, the week as pills, a small month and rings for the year.
 - System widgets come in three styles: a bar chart, a gauge that follows the card's edges, and a progress bar, with coloured sections for high values.

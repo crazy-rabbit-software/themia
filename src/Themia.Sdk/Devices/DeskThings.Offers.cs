@@ -54,25 +54,26 @@ public static partial class DeskThings
         return [.. things.OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase)];
     }
 
-    /// <summary>What a list calls <paramref name="thing"/>: its name, or that it has none.</summary>
+    /// <summary>What a list calls <paramref name="thing"/>: its name, or that it has none, or what is yet to be chosen.</summary>
     public static string Called(Locale locale, DeskThing thing)
     {
         ArgumentNullException.ThrowIfNull(thing);
-        return thing.Name.Length > 0 ? thing.Name : Strings.Get(locale, Str.Desktop_Thing_UnknownDevice);
+        return thing.Name.Length > 0 ? thing.Name : DeskThingRules.Of(thing).Unchosen(locale);
     }
 
-    /// <summary>[S-23461] Whether both stand for one thing: its kind and which, whatever it was last called.</summary>
+    /// <summary>[S-23461] [S-24064] Whether both stand for one thing: its kind, which and what of it, whatever it was last called.</summary>
     public static bool Same(DeskThing a, DeskThing b)
     {
         ArgumentNullException.ThrowIfNull(a);
         ArgumentNullException.ThrowIfNull(b);
-        return a.Kind == b.Kind && string.Equals(a.Id, b.Id, StringComparison.OrdinalIgnoreCase);
+        return a.Kind == b.Kind && string.Equals(a.Id, b.Id, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(a.Which ?? string.Empty, b.Which ?? string.Empty, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>[S-23460] An own icon's id for the offer of <paramref name="thing"/>: the same at every read, and it says nothing of the thing.</summary>
     public static string OfferId(DeskThing thing)
     {
         ArgumentNullException.ThrowIfNull(thing);
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{thing.Kind}|{thing.Id}")))[..32];
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(thing.Which is { } which ? $"{thing.Kind}|{thing.Id}|{which}" : $"{thing.Kind}|{thing.Id}")))[..32];
     }
 }
