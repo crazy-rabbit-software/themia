@@ -372,9 +372,14 @@ the title bar says the period and one short figure at its right end, and the bod
 - **[S-22923]** The week's title bar says how long is still to come of it, another week's how long it is booked, as the strip's does. Test `BoardTests.S22923_`.
 - **[S-22924]** **A week with nothing in it** is a quiet dash a day, as blocks and as the strip, in every size: no card is blank. Test `BoardTests.S22924_`.
 - **[S-22925]** **The week's hours are set** (owner: "the week should show a define day time range that you can configure", "like from 8 to 12 in the evening"): **Day starts at** and
-  **Day ends at**, full hours, 8 to midnight in a new one (`DayHours`, `fromHour`, `toHour`), the same for every event and card, both looks. They stand at the left where the days beside
-  them keep their names. A start set past the end takes it along. An event outside them is not lost: it stands at their edge with its own time; what is left of the night before is not
+  **Day ends at**, 8 to midnight in a new one (`DayHours`, `dayStarts`, `dayEnds`), the same for every event and card, both looks. Each is a time on the clock dial ([S-24012]). The full hours
+  stand at the left where the days beside them keep their names. An event outside them is not lost: it stands at their edge with its own time; what is left of the night before is not
   said again. Tests `BoardTests.S22925_`, `CalendarMenuTests.S22925_`, `CalendarHostTests.S22910_S22921_`.
+- **[S-24012]** **When the week's day starts and ends is picked as a time** (owner, 2026-12-26: "times or ranges like that should never be selectable by just having a full list of them"): two
+  rows, each the box and the clock dial every time is picked with, by the quarter of an hour; a typed time goes to the nearest quarter. Midnight is the day's start at one end and its end at the
+  other, so midnight to midnight is the whole day; there is no switch for it. A day is **an hour long at the least and never goes past midnight**: an end set nearer takes the other along, a start
+  after 11 PM is 11 PM. Stored as "08:30"; what is no such day is the default one, said in the log. The hours at the left are the full ones, whatever quarter the day starts at.
+  Tests `BoardTests.S24012_`, `CalendarMenuTests.S22925_S24012_`, `CalendarMenuTests.S24012_`.
 - **[S-22926]** **The week's days are chosen** (owner: "you should be able to set the days that are shown"): **Days of the week**, a switch a day of the week, all seven in a new one (`days`,
   absent for all); the last one stays on. The title bar says and counts those days alone, and fewer days have their names in a smaller card. Tests `BoardTests.S22926_`,
   `CalendarMenuTests.S22926_`.

@@ -320,17 +320,17 @@ public static class WeekBoard
         }
     }
 
-    /// <summary>[S-22925] The hours at the left, from the first one on; the last at the foot where their step meets it.</summary>
+    /// <summary>[S-22925] [S-24012] The full hours at the left, from the first one on; the day's end at the foot where their step meets it.</summary>
     private static void Scale(BoardSheet sheet, BoardFacts facts, DayHours hours, GraphBox room)
     {
         var (caption, high) = (BoardSheet.Caption, room.Height);
         var step = new[] { 1, 2, 3, 4, 6, 12 }.FirstOrDefault(s => high * s / (hours.To - hours.From) >= 2.5 * caption, 24);
-        for (var hour = hours.From; hour <= hours.To; hour += step)
+        for (var hour = (int)Math.Ceiling(hours.From); hour <= hours.To; hour += step)
         {
-            sheet.Text(room.X, room.Y + Math.Max(0, hour == hours.To ? high - caption : (hours.At(hour) * high) - (hour == hours.From ? 1 : 2)), room.Width, FamilyType.Caption, ScheduleWords.Hour(facts.Locale, hour), ColourRole.TextTertiary);
+            sheet.Text(room.X, room.Y + Math.Clamp((hours.At(hour) * high) - (hour == hours.From ? 1 : 2), 0, high - caption), room.Width, FamilyType.Caption, ScheduleWords.Hour(facts.Locale, hour), ColourRole.TextTertiary);
         }
     }
 
     private static double ScaleWide(BoardFacts facts, DayHours hours)
-        => Math.Ceiling(Enumerable.Range(hours.From, hours.To - hours.From + 1).Max(h => facts.Wide(ScheduleWords.Hour(facts.Locale, h), FamilyType.Caption))) + FamilySpace.S2;
+        => Math.Ceiling(Enumerable.Range((int)Math.Ceiling(hours.From), (int)hours.To - (int)Math.Ceiling(hours.From) + 1).Max(h => facts.Wide(ScheduleWords.Hour(facts.Locale, h), FamilyType.Caption))) + FamilySpace.S2;
 }

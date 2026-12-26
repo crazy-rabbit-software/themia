@@ -134,7 +134,7 @@ public sealed class OfficeConfigTests
     public static TheoryData<string, string[]> KindKeys() => new()
     {
         { "calendar", ["style"] },
-        { "calendarWeek", ["fromHour", "style", "toHour", "weekFrom"] },
+        { "calendarWeek", ["dayEnds", "dayStarts", "style", "weekFrom"] },
         { "calendarStrip", ["weekFrom"] },
         { "calendarDay", ["joinOnly"] },
         { "calendarYear", ["hiddenParts"] },

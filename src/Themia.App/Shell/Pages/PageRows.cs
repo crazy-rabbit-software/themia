@@ -237,7 +237,7 @@ internal static class PageRows
                 Text = moment.Text,
                 Value = moment.Value,
                 Icon = Icon(moment.Glyph),
-                Moment = new PageMoment(moment.Parts, moment.Date, moment.Time, moment.Set, moment.AllowEmpty),
+                Moment = new PageMoment(moment.Parts, moment.Date, moment.Time, moment.Set, moment.AllowEmpty, moment.Step, moment.Span),
             },
             SettingsDuration duration => row with
             {

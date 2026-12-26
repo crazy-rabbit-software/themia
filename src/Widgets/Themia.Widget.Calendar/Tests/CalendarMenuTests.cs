@@ -133,20 +133,51 @@ public sealed class CalendarMenuTests
     }
 
     [Fact]
-    public void S22925_the_weeks_hours_are_picked_from_the_full_hours_and_the_other_end_follows()
+    public void S22925_S24012_the_weeks_day_starts_and_ends_at_a_time_picked_on_the_dial()
     {
         var config = new CalendarWeekConfig();
-        var from = Assert.IsType<SettingsChoice>(Line(Build(config).StyleLines, CalendarStr.Calendar_Hours_From.Text()));
-        Assert.Equal((24, ScheduleWords.Hour(Strings.Current, 8)), (from.Options.Count, from.Value));
-        from.Options[6].Action!();
-        var to = Assert.IsType<SettingsChoice>(Line(Build(config).StyleLines, CalendarStr.Calendar_Hours_To.Text()));
-        Assert.Equal((24, ScheduleWords.Hour(Strings.Current, 24)), (to.Options.Count, to.Value));
-        to.Options[17].Action!();
-        Assert.Equal((new DayHours(6, 18), 2), (config.Hours, _saves));
+        SettingsMoment Starts() => Assert.IsType<SettingsMoment>(Line(Build(config).StyleLines, CalendarStr.Calendar_Hours_From.Text()));
+        SettingsMoment Ends() => Assert.IsType<SettingsMoment>(Line(Build(config).StyleLines, CalendarStr.Calendar_Hours_To.Text()));
+
+        Assert.Equal((MomentParts.Time, 15, new TimeOnly(8, 0)), (Starts().Parts, Starts().Step, Starts().Time));
+        Assert.Equal((MomentParts.Time, 15, TimeOnly.MinValue), (Ends().Parts, Ends().Step, Ends().Time));
+        Starts().Set(null, new TimeOnly(6, 30));
+        Ends().Set(null, new TimeOnly(18, 0));
+        Assert.Equal((new DayHours(new TimeOnly(6, 30), new TimeOnly(18, 0)), 2), (config.Hours, _saves));
 
         // A start past the end: the end is an hour later.
-        from.Options[20].Action!();
-        Assert.Equal(new DayHours(20, 21), config.Hours);
+        Starts().Set(null, new TimeOnly(20, 0));
+        Assert.Equal(new DayHours(new TimeOnly(20, 0), new TimeOnly(21, 0)), config.Hours);
+    }
+
+    [Fact]
+    public void S24012_six_in_the_evening_picked_by_way_of_six_in_the_morning_leaves_the_start_alone()
+    {
+        var config = new CalendarWeekConfig();
+        string? kept = null;
+        void Pick(string row, TimeOnly time)
+        {
+            var line = Assert.IsType<SettingsMoment>(Line(Build(config).StyleLines, row));
+            kept = line.Span!.Pick(kept, () => line.Set(null, time));
+        }
+
+        var (starts, ends) = (CalendarStr.Calendar_Hours_From.Text(), CalendarStr.Calendar_Hours_To.Text());
+        Pick(ends, new TimeOnly(6, 0));
+        Assert.Equal(new TimeOnly(5, 0), config.Hours.Starts);
+        Pick(ends, new TimeOnly(18, 0));
+        Assert.Equal(new DayHours(new TimeOnly(8, 0), new TimeOnly(18, 0)), config.Hours);
+
+        // And the start back from the afternoon.
+        kept = null;
+        Pick(starts, new TimeOnly(13, 0));
+        Pick(starts, new TimeOnly(21, 0));
+        Pick(starts, new TimeOnly(9, 0));
+        Assert.Equal(new DayHours(new TimeOnly(9, 0), new TimeOnly(18, 0)), config.Hours);
+
+        // The other end set elsewhere since is where it was set.
+        config.Hours = config.Hours.Ending(new TimeOnly(16, 0));
+        Pick(starts, new TimeOnly(10, 0));
+        Assert.Equal(new DayHours(new TimeOnly(10, 0), new TimeOnly(16, 0)), config.Hours);
     }
 
     [Fact]

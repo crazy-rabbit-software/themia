@@ -425,6 +425,7 @@ internal static partial class EditBarRender
         PropsCard[] gallery = [new(new WidgetId("gallery"), 140, 160, 300, 220, true, Style: "slideshow", Config: """{ "path": "D:\\Northwind\\Photos" }""")];
         PropsCard[] galleryPicture = [new(new WidgetId("gallery"), 140, 160, 300, 220, true, Config: """{ "source": "file", "filePath": "D:\\Northwind\\Photos\\Harbour.png", "outline": true }""")];
         PropsCard[] deviceBatteries = [new(new WidgetId("deviceBatteries"), 140, 160, 300, 180, true)];
+        PropsCard[] week = [new(new WidgetId("calendarWeek"), 140, 160, 770, 430, true)];
         PropsCard[] agenda = [new(new WidgetId("calendarAgenda"), 140, 160, 320, 240, true)];
 
         // [S-2332] [S-9602] A header: its title and caption typed in place, its place its Location alone.
@@ -579,6 +580,13 @@ internal static partial class EditBarRender
             (galleryPicture, "gallery-picture", "tab:content", null, null),
             (deviceBatteries, "device-batteries", "tab:content", null, null),
             (agenda, "agenda-layout", "tab:style", null, null),
+
+            // [S-24012] The week's day: its two ends, each on the dial, the minutes by the quarter.
+            (week, "calendar-week", "tab:style", null, null),
+            (week, "calendar-week-starts", "tab:style" + TabThen + "style/w/Day starts at", null, null),
+            (week, "calendar-week-starts-minutes", "tab:style" + TabThen + "style/w/Day starts at" + TabThen + "style/w/Day starts at#minute", null, null),
+            (week, "calendar-week-ends-picked", "tab:style" + TabThen + "style/w/Day ends at" + TabThen + "style/w/Day ends at#pm", null, null),
+            (week, "calendar-week-ends", "tab:style" + TabThen + "style/w/Day ends at", null, null),
             (fileQueryNew, "setup-file-query", SetupOpen, null, null),
             (folder, "details-folder", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             // [S-19914] Contacts' Layout tab, every list's ([S-19927]): the kind of list, under it the kind's own lines (a List's
