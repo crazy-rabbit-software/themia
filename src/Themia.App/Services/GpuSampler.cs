@@ -194,6 +194,7 @@ internal static partial class GpuSampler
         private readonly GpuKernel _kernel;
         private readonly GpuDriverDemand _demand = new();
         private Nvml? _nvml;
+        private readonly GpuEngines _engines = new();
         private bool _baselined;
 
         public Session()
@@ -235,7 +236,7 @@ internal static partial class GpuSampler
         {
             Reconcile(shown);
 
-            var engines = _counters?.Engines() ?? [];
+            _engines.Read(_counters?.Engines() ?? []);
             var dedicated = _counters?.Dedicated() ?? [];
             var shared = _counters?.Shared() ?? [];
 
@@ -256,7 +257,7 @@ internal static partial class GpuSampler
 
                 var driver = _nvml?.Read(adapter.Name, ordinal);
 
-                var counters = GpuRules.Utilization(engines, adapter.Luid);
+                var counters = _engines.Utilization(adapter.Luid);
 
                 readings.Add(new GpuReading(adapter.Name, GpuRules.ChooseUtilization(driver, counters))
                 {
@@ -264,7 +265,7 @@ internal static partial class GpuSampler
                     HasLoad = baselined || driver is not null,
 
                     // [S-6322] The engines are always the counters' (the driver gives one figure only).
-                    Engines = baselined ? GpuRules.EngineLoads(engines, adapter.Luid) : [],
+                    Engines = baselined ? _engines.Loads(adapter.Luid) : [],
                 });
 
                 anyLoad |= readings[^1].HasLoad;

@@ -31,7 +31,7 @@ public readonly record struct GpuEngineLoad(GpuEngineKind Kind, double Percent);
 
 /// <summary>
 /// The decisions behind the GPU meter that do not need a GPU to test: how a performance-counter instance name maps onto an adapter, how one load figure is
-/// made out of a few hundred engine counters.
+/// made (<see cref="GpuEngines"/> adds up the engine counters).
 /// </summary>
 public static class GpuRules
 {
@@ -82,46 +82,6 @@ public static class GpuRules
 
     private static ReadOnlySpan<char> EngineToken(string instance)
         => Token(instance, "phys_", "_engtype_") is { Length: > 0 } token && token.Contains("_eng_", StringComparison.OrdinalIgnoreCase) ? token : [];
-
-    /// <summary>
-    /// [S-434] One load figure for an adapter, from its engine counters.
-    /// <para>
-    /// The counters are per process <i>and</i> per engine, so each engine's share is the sum across
-    /// processes, and the adapter's load is its busiest engine — the figure Task Manager shows. The
-    /// original summed only the 3D engine, which reads near zero while the card decodes video or
-    /// runs compute. Junk readings (negative, not finite) count as nothing; the result is 0..100.
-    /// </para>
-    /// </summary>
-    public static double Utilization(IEnumerable<(string Instance, double Percent)> engines, string luid)
-    {
-        ArgumentNullException.ThrowIfNull(engines);
-
-        var perEngine = new Dictionary<string, double>(StringComparer.Ordinal);
-
-        foreach (var (instance, percent) in engines)
-        {
-            if (!double.IsFinite(percent) || percent <= 0)
-            {
-                continue;
-            }
-
-            if (!IsOf(instance, luid))
-            {
-                continue;
-            }
-
-            var engine = EngineOf(instance) ?? string.Empty;
-            perEngine[engine] = perEngine.GetValueOrDefault(engine) + percent;
-        }
-
-        var busiest = 0.0;
-        foreach (var value in perEngine.Values)
-        {
-            busiest = Math.Max(busiest, value);
-        }
-
-        return Math.Clamp(busiest, 0, 100);
-    }
 
     /// <summary>
     /// [S-435] The load the meter reports: the driver's own figure when the driver gives one, the
@@ -183,41 +143,6 @@ public static class GpuRules
         }
 
         return at == name.Length;
-    }
-
-    /// <summary>
-    /// [S-6322] Each engine type's load on one adapter, in <see cref="GpuEngineKind"/> order, for
-    /// the types the adapter has (an engine counted at 0 % is still there; one never listed is not
-    /// drawn). A type's load is its busiest engine: per-engine sums across processes, then the
-    /// maximum, as the adapter's own load is ([S-434]); 0..100.
-    /// </summary>
-    public static IReadOnlyList<GpuEngineLoad> EngineLoads(IEnumerable<(string Instance, double Percent)> engines, string luid)
-    {
-        ArgumentNullException.ThrowIfNull(engines);
-
-        var perEngine = new Dictionary<string, (GpuEngineKind Kind, double Sum)>(StringComparer.OrdinalIgnoreCase);
-        var byToken = perEngine.GetAlternateLookup<ReadOnlySpan<char>>();
-
-        foreach (var (instance, percent) in engines)
-        {
-            if (!IsOf(instance, luid) || EngineKindOf(instance) is not { } kind)
-            {
-                continue;
-            }
-
-            var engine = EngineToken(instance) is { Length: > 0 } token ? token : kind.ToString();
-            var add = double.IsFinite(percent) && percent > 0 ? percent : 0;
-            byToken[engine] = (kind, (byToken.TryGetValue(engine, out var known) ? known.Sum : 0) + add);
-        }
-
-        var busiest = new SortedDictionary<GpuEngineKind, double>();
-
-        foreach (var (kind, sum) in perEngine.Values)
-        {
-            busiest[kind] = Math.Max(busiest.GetValueOrDefault(kind), Math.Clamp(sum, 0, 100));
-        }
-
-        return [.. busiest.Select(pair => new GpuEngineLoad(pair.Key, pair.Value))];
     }
 
     /// <summary>
