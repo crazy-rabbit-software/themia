@@ -118,10 +118,9 @@ public enum WidgetKey
     NewFolder,
 
     /// <summary>
-    /// [S-6626] Not a key: the session left the widget (a press on another widget, another app taking
-    /// the foreground) while Escape was not pressed. Sent instead of <see cref="Escape"/> only to a
-    /// view that keeps its selection then (<c>IWidgetKeys.KeepsSelectionWhenLeft</c>), which draws it
-    /// inactive, as the desktop keeps its icons selected while another window is active.
+    /// [S-24250] Not a key: the user went from the widget to another one, the desktop or another app, and did not press Escape. Sent
+    /// right before the <see cref="Escape"/> that ends the selection (<see cref="SessionInput.Leaving"/>), so what was typed is kept
+    /// where Escape would take it back.
     /// </summary>
     Deactivate,
 }

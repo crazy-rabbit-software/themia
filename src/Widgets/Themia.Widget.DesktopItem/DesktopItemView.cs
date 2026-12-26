@@ -336,9 +336,6 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     /// <summary>[S-5542] A letter typed with the lease finds the next icon whose name starts so.</summary>
     public bool HandleText(char character) => Acts && _host.DesktopItems.Type(character);
 
-    /// <summary>[S-6626] Going elsewhere keeps the icons selected, as the desktop keeps its icons selected.</summary>
-    public bool KeepsSelectionWhenLeft => true;
-
     // ---- the pointer ([S-5540], [S-5549]) ------------------------------------------------------------
 
     /// <summary>A left press outside edit mode is the desktop's selection's; the card still gets the press (the lease, [S-800]).</summary>

@@ -360,7 +360,12 @@ internal partial class FolderView
         {
             if (await _widgetHost.FileOps.RenameAsync(path, name).ConfigureAwait(true) == FileOpOutcome.Done)
             {
-                // Keep the renamed item selected once the reload draws it under its new name.
+                // Keep the renamed item selected once the reload draws it under its new name, unless the user has gone elsewhere ([S-24250]).
+                if (!_active)
+                {
+                    return;
+                }
+
                 var renamed = Path.Combine(Path.GetDirectoryName(path) ?? string.Empty, name);
                 _selection.SetOrder([.. _shown.Select(e => e.FullPath), renamed]);
                 _selection.SelectOnly(renamed);

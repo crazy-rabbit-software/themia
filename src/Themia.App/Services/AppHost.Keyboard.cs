@@ -133,12 +133,19 @@ internal sealed partial class AppHost
         }
     }
 
-    /// <summary>
-    /// [S-802] The lease ends if <paramref name="surface"/> holds it: the surface lost activation (a
-    /// click on the desktop or in another app — the cheap signal that needs no global mouse hook),
-    /// entered edit mode, or is closing.
-    /// </summary>
+    /// <summary>[S-802] <paramref name="surface"/> entered edit mode or is closing: its lease and the session with it end.</summary>
     public void KeyboardEndOn(DesktopWindow surface)
+    {
+        KeyboardLostOn(surface);
+        LeaveSessionOn(surface);
+    }
+
+    /// <summary>
+    /// [S-802] The lease ends if <paramref name="surface"/> holds it: the surface lost activation. [S-24251] The session is not over by
+    /// that alone: another app taking over ends it (<see cref="OnOutsidePress"/>), a window of Themia's own (a widget's menu, its
+    /// Properties, a question it asks) does not, so what is selected stays for what that window is about.
+    /// </summary>
+    public void KeyboardLostOn(DesktopWindow surface)
     {
         if (ReferenceEquals(_keyboardSurface, surface))
         {
@@ -149,8 +156,6 @@ internal sealed partial class AppHost
         {
             DesktopKeysEnd(giveBack: false);
         }
-
-        LeaveSessionOn(surface);
     }
 
     private void ApplyLease(DesktopWindow? gainedOn, LeaseChange<WidgetCard> change, bool escaped = false)

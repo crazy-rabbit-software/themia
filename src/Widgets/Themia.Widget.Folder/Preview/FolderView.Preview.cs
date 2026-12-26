@@ -11,8 +11,7 @@ namespace Themia.App.Widgets;
 /// stock icons and thumbnails, and never a name, path or picture of this PC. "sample" is the
 /// folder's sample (<see cref="ShowSampleAsync"/>), "pictures" the sample pictures (the sample day's illustrations),
 /// "selected" the documents with two items selected, a third under the pointer and the focus moved
-/// on by Ctrl+Right ([S-6627]), "inactive" the same selection after the widget lost the keyboard
-/// ([S-6626]), and "fullname" a tile whose long name is selected and shown in full ([S-6629]). [S-15779] "empty" an empty
+/// on by Ctrl+Right ([S-6627]), and "fullname" a tile whose long name is selected and shown in full ([S-6629]). [S-15779] "empty" an empty
 /// folder and "missing" a folder that is not there: the face kept, why in the state row where the first item would be.
 /// </summary>
 internal partial class FolderView : IWidgetPreviewState, IWidgetPreviewMenus
@@ -55,7 +54,7 @@ internal partial class FolderView : IWidgetPreviewState, IWidgetPreviewMenus
 
     public IReadOnlyList<string> PreviewStates => _place is null ? _source.PreviewStates : FolderStates;
 
-    private static readonly string[] FolderStates = ["sample", "pictures", "selected", "inactive", "fullname", "renaming", "search", "searching", "searchClosed", "empty", "missing"];
+    private static readonly string[] FolderStates = ["sample", "pictures", "selected", "fullname", "renaming", "search", "searching", "searchClosed", "empty", "missing"];
 
     public async Task ShowPreviewStateAsync(string state)
     {
@@ -101,7 +100,7 @@ internal partial class FolderView : IWidgetPreviewState, IWidgetPreviewMenus
 
         var path = state switch
         {
-            "selected" or "inactive" or "fullname" => SampleFiles.Write("Documents", SampleFiles.Documents),
+            "selected" or "fullname" => SampleFiles.Write("Documents", SampleFiles.Documents),
             "pictures" => await SamplePictureFiles.WriteAsync("Pictures", SamplePictures.Names).ConfigureAwait(true),
             "empty" => SampleFiles.Write("Empty", []),
             "missing" => SampleFiles.Write("Empty", []) is { } beside ? System.IO.Path.Combine(System.IO.Path.GetDirectoryName(beside)!, "Archive") : null,
@@ -117,12 +116,12 @@ internal partial class FolderView : IWidgetPreviewState, IWidgetPreviewMenus
 
         // [S-6627] The four items the state acts on built first: a card of one row builds only the rows in sight and one
         // viewport more, and the state was skipped there, the least card drawn as the sample (the audit of 2026-12-09).
-        if (state is "selected" or "inactive")
+        if (state is "selected")
         {
             RealizeThrough(3);
         }
 
-        if (state is "selected" or "inactive" && _visuals.Count >= 4)
+        if (state is "selected" && _visuals.Count >= 4)
         {
             // The calls a click, a Ctrl+click, a pointer over a third and Ctrl+Right make.
             _active = true;
@@ -131,11 +130,6 @@ internal partial class FolderView : IWidgetPreviewState, IWidgetPreviewMenus
             HandleKey(WidgetKey.FocusRight);
             HandleKey(WidgetKey.FocusDown);
             _visuals[3].Hovered = true;
-
-            if (state == "inactive")
-            {
-                HandleKey(WidgetKey.Deactivate);
-            }
 
             RefreshSelectionVisuals();
 

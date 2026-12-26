@@ -286,7 +286,7 @@ internal sealed partial class DesktopWindow
         {
             // [S-1972] An arrow held while the keyboard went elsewhere never sees its key-up.
             FlushNudge();
-            _host.KeyboardEndOn(this);
+            _host.KeyboardLostOn(this);
         }
     }
 

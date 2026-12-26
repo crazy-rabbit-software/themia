@@ -24,7 +24,7 @@ internal partial class FolderView
     /// <summary>The item a left press landed on, for its release ([S-6621]).</summary>
     private int? _pressed;
 
-    /// <summary>[S-6626] Whether the widget has the keyboard: a selection without it is drawn inactive.</summary>
+    /// <summary>[S-24250] The user is working in the widget: from a press or a key in it until they are done with it, which ends its selection.</summary>
     private bool _active;
 
     /// <summary>[S-6412] The item whose empty part was pressed: a click there selects it on release.</summary>
@@ -308,7 +308,7 @@ internal partial class FolderView
     }
 
     /// <summary>
-    /// [S-6627] One item's look, the desktop's: hover, selection (inactive without the keyboard), the
+    /// [S-6627] One item's look, the desktop's: hover, selection, the
     /// focus after keyboard use, a drop target, all through the one selection chrome laid over the
     /// item's fill. [S-6629] A selected tile's cut-short name shows in full.
     /// </summary>
@@ -333,28 +333,31 @@ internal partial class FolderView
 
     // ---- keys -----------------------------------------------------------------------------------
 
-    /// <summary>[S-6626] The selection stays, drawn inactive, while the user is in another widget or window.</summary>
-    public bool KeepsSelectionWhenLeft => true;
-
     /// <inheritdoc />
     public bool HandleKey(WidgetKey key)
     {
+        // [S-24250] Being left is heard in every form of the card, rolled up or small too.
+        if (key is WidgetKey.Deactivate or WidgetKey.Escape)
+        {
+            return Leave(keepsName: key == WidgetKey.Deactivate);
+        }
+
         if (_frame.TakesNoKeys || IsAlone)
         {
             return false;
         }
 
-        if (_renaming is not null && key != WidgetKey.Escape)
+        if (_renaming is not null)
         {
             // The rename box has the caret; the lease routes nothing else to a view while text has focus.
             return false;
         }
 
-        // [S-6626] Keys arrive only while the widget holds the lease.
-        _active = key != WidgetKey.Deactivate;
+        // Keys arrive only while the widget holds the lease.
+        _active = true;
 
         // [S-6623] The selection keys, the same in every item-selecting widget.
-        if (key is not (WidgetKey.Escape or WidgetKey.Deactivate) && MoveCursor(key))
+        if (MoveCursor(key))
         {
             PointCursor();
             return true;
@@ -422,29 +425,34 @@ internal partial class FolderView
                 GoBack();
                 return true;
 
-            case WidgetKey.Escape:
-                // Escape, a press on the empty space, edit mode ([S-802]): drop the focus, the
-                // selection and any open rename; the paste target (this folder) is untouched.
-                CancelRename();
-                _typeAhead.Reset();
-                _selection.Clear();
-                RefreshSelectionVisuals();
-                PointCursor();
-                return true;
-
-            case WidgetKey.Deactivate:
-                // [S-6626] The user went to another widget or window: the selection stays, drawn
-                // inactive as the desktop's; the focus cue and a half-typed name go.
-                CommitRename();
-                _typeAhead.Reset();
-                _selection.Deactivate();
-                RefreshSelectionVisuals();
-                PointCursor();
-                return true;
-
             default:
                 return false;
         }
+    }
+
+    /// <summary>
+    /// [S-24250] The user is done with the list: Escape, a press on its empty space, on another widget, on the desktop or in another
+    /// app, edit mode. The selection and the focus go; the paste target (this folder) is untouched. A name being typed is kept where they
+    /// went elsewhere (<paramref name="keepsName"/>), as Explorer keeps it, and taken back by Escape.
+    /// </summary>
+    private bool Leave(bool keepsName)
+    {
+        _active = false;
+        if (keepsName)
+        {
+            CommitRename();
+        }
+        else
+        {
+            CancelRename();
+        }
+
+        _typeAhead.Reset();
+        _selection.CancelPress();
+        _selection.Clear();
+        RefreshSelectionVisuals();
+        PointCursor();
+        return true;
     }
 
     /// <summary>The name typed so far ([S-1993]).</summary>

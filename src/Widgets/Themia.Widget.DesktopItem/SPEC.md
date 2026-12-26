@@ -125,7 +125,7 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
   under the pointer (33 %) and an inactive selection under it (18 %) are estimates: they could not be
   captured cleanly. The file widgets' look (`SelectionLook.Rows`, [S-6627]) is not changed by it. What is drawn comes from the host's one desktop selection ([S-5540]): selected, the
   focus cue after keyboard use ([S-6628]), hovered under the pointer, a drag's drop target ([S-5549]),
-  and inactive while the desktop does not have the keyboard (`KeepsSelectionWhenLeft`, [S-6626]). A cut
+  and inactive while the desktop does not have the keyboard ([S-6626]). A cut
   desktop item and a hidden one have their icon faded (`SelectionLook.Faded`, [S-5545], [S-5547]).
 - **[S-5606]** The name is a `WallpaperLabel` ([S-6733]): light in either theme over its shadow, as
   Windows' desktop draws its icons' names, so it reads on a light or busy wallpaper. It **wraps on whole

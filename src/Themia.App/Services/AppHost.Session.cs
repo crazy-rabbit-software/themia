@@ -26,8 +26,14 @@ internal sealed partial class AppHost
     private OutsideClickWatcher? _outsideWatch;
 
     /// <summary>[S-814] A press on <paramref name="surface"/>: in <paramref name="card"/>, or on the chrome (null).</summary>
-    public void SessionPress(DesktopWindow surface, WidgetCard? card, PressTarget target, bool extending)
+    public void SessionPress(DesktopWindow surface, WidgetCard? card, PressTarget target, bool extending, bool left = true)
     {
+        // [S-24252] A press on a widget ends the desktop's selection of icons too, as one on empty desktop does; the right button keeps it.
+        if (left && !extending && card is { View: not Themia.Sdk.WinUI.IDesktopIconView })
+        {
+            ClearDeskSelection();
+        }
+
         var typing = card is not null && _keyboard.Typing && ReferenceEquals(_keyboard.Holder, card);
         ApplySession(surface, card is null ? null : surface, _session.Press(card, target, extending, typing));
     }
@@ -45,7 +51,7 @@ internal sealed partial class AppHost
     /// <summary>[S-815] Escape ended the session.</summary>
     private void FinishSession() => ApplySession(null, null, _session.Finish(), escaped: true);
 
-    /// <summary>[S-815] <paramref name="surface"/> lost the keyboard, entered edit mode or is closing.</summary>
+    /// <summary>[S-815] <paramref name="surface"/> entered edit mode or is closing.</summary>
     private void LeaveSessionOn(DesktopWindow surface)
     {
         if (ReferenceEquals(_sessionSurface, surface))
@@ -74,7 +80,6 @@ internal sealed partial class AppHost
         }
 
         // The one place a view drops its selection or cursor ([S-802]): Escape, guarded by the card.
-        // [S-6626] A widget the user only went away from keeps its item selection, drawn inactive.
         if (change.Left is { } left)
         {
             LeaveWidget(left, escaped);
@@ -115,20 +120,32 @@ internal sealed partial class AppHost
         }
     }
 
-    /// <summary>
-    /// [S-6626] Tell a widget the user is done with it: Escape, so it drops its selection and cursor —
-    /// except that a view keeping its item selection when left (<see cref="IWidgetKeys.KeepsSelectionWhenLeft"/>)
-    /// hears <see cref="WidgetKey.Deactivate"/> when the user only went elsewhere: not on Escape
-    /// itself, and not on entering edit mode, where cards are inert ([S-1751]).
-    /// </summary>
+    /// <summary>[S-24250] Tell a widget the user is done with it: its selection and cursor go, whatever its kind (<see cref="SessionInput.Leaving"/>).</summary>
     private void LeaveWidget(WidgetCard card, bool escaped)
     {
-        var keeps = !escaped && !_editMode && card.View is IWidgetKeys { KeepsSelectionWhenLeft: true };
-        card.SendKey(keeps ? WidgetKey.Deactivate : WidgetKey.Escape);
+        foreach (var key in SessionInput.Leaving(escaped, _editMode))
+        {
+            card.SendKey(key);
+        }
     }
+
+#if DEBUG
+    /// <summary>[S-24250] A debug check's press in another app's window, as the outside watcher tells it.</summary>
+    internal void OutsidePressForCheck() => OnOutsidePress();
+
+    /// <summary>[S-24250] A debug check tells the outside presses itself: the user's own, at this PC meanwhile, are not heard.</summary>
+    internal bool DeafForCheck { get; set; }
+#endif
 
     private OutsideClickWatcher? OutsideWatch()
     {
+#if DEBUG
+        if (DeafForCheck)
+        {
+            return null;
+        }
+#endif
+
         if (_outsideWatch is null && !_disposed)
         {
             try

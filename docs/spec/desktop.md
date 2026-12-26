@@ -428,8 +428,8 @@ the desktop icon, Recent files and the shell, and the shared rules (the SDK's `F
   changes beneath).
 - **[S-1327]** Selection is the desktop's, through the one item selection ([S-6620]..[S-6629]): click, Ctrl, Shift,
   a press on a selected item narrowing on release (a multi-item drag keeps it), background click clears, right-click,
-  the band, the selection keys (Ctrl+arrows, Space/Ctrl+Space, Ctrl+A among them) and the look; the selection stays,
-  drawn inactive, while the user is elsewhere ([S-6626]). The widget's own keys via the lease (`IWidgetKeys`): Enter opens,
+  the band, the selection keys (Ctrl+arrows, Space/Ctrl+Space, Ctrl+A among them) and the look; the selection ends
+  when the user goes elsewhere ([S-24250]). The widget's own keys via the lease (`IWidgetKeys`): Enter opens,
   Delete, F2, Menu, Ctrl+C/X/V (`WidgetKey.Copy/Cut/Paste`, Ctrl alone) and Explorer's other chords ([S-23743]; any other never
   reaches a widget),
   Backspace (`WidgetKey.Back`); Escape clears selection and focus. Double-click mode opens on double-click; Single opens

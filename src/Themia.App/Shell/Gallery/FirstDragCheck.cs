@@ -446,7 +446,7 @@ internal static partial class FirstDragCheck
     // ---- the desk -------------------------------------------------------------------------------
 
     /// <summary>A host and a surface off-screen (a <see cref="StandInDesktop"/>), holding one batch of kinds on their samples.</summary>
-    private sealed class Desk : IDisposable
+    internal sealed class Desk : IDisposable
     {
         private Desk(StandInDesktop stand, DesktopWindow surface, List<(WidgetDescriptor Kind, WidgetCard Card)> cards)
         {
