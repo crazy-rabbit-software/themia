@@ -3,7 +3,7 @@
 WR-52): a card that shows the message shows no items and no face, so the item and gap rules do not apply to it; these do.
 
 - inset: every part (glyph, sentence, detail, action) stands at least the inset inside every edge of the card (a line, in a
-  card of one line's height, inside its sides): the inset of a centred form, a tenth of the side, 12 from 120 up ([S-20603],
+  card or under a title bar of one line's height, inside its sides): the inset of a centred form, a tenth of the side, 12 from 120 up ([S-20603],
   scripts/sizing.py);
 - centred: the parts' block is centred across and down the card (a line down its middle);
 - the action is never cut (its natural width, the small one in a line);
@@ -16,6 +16,7 @@ import re
 from sizing import centred_inset_at
 
 TOL = 0.75
+ROW = 30
 
 
 def parts(message):
@@ -36,8 +37,10 @@ def judge(card):
         right = max(b['x'] + b['w'] for b in boxes)
         foot = max(b['y'] + b['h'] for b in boxes)
         bands = {'left': left, 'top': top, 'right': w - right, 'foot': h - foot}
-        # A line stands in a card of one line's height: centred down it, the inset across alone.
-        edges = ('left', 'right') if m.get('form') == 'line' else tuple(bands)
+        # A line stands in a card of one line's height: centred down it, the inset across alone. A sentence alone in the one row a list's title bar leaves
+        # it ([S-24471]) does as well: it stands where that row's words do.
+        row = len(boxes) == 1 and m.get('h', h) < h and m['h'] <= ROW + TOL
+        edges = ('left', 'right') if m.get('form') == 'line' or row else tuple(bands)
         near = [f'{edge} {bands[edge]:.1f}' for edge in edges if bands[edge] < centred_inset_at(w if edge in ('left', 'right') else h) - TOL]
         if near:
             found.append('message inside the inset: ' + ', '.join(near))
@@ -76,6 +79,10 @@ def self_test():
                                                                                 action={'x': 120, 'y': 84, 'w': 60, 'h': 28})]}, False),
         ('a line centred down a thin card', {'w': 300, 'h': 30, 'messages': [{'form': 'line', 'glyph': {'x': 80, 'y': 7, 'w': 16, 'h': 16},
                                                                                  'sentence': {'x': 104, 'y': 5, 'w': 116, 'h': 20}}]}, False),
+        ('a sentence in the one row under a title bar', {'w': 160, 'h': 60, 'messages': [{'x': 0, 'y': 30, 'w': 160, 'h': 30, 'form': 'text',
+                                                                                         'sentence': {'x': 55, 'y': 35, 'w': 50, 'h': 20}}]}, False),
+        ('a sentence as low in a higher body', {'w': 160, 'h': 80, 'messages': [{'x': 0, 'y': 30, 'w': 160, 'h': 50, 'form': 'text',
+                                                                                'sentence': {'x': 55, 'y': 55, 'w': 50, 'h': 20}}]}, True),
         ('a line off centre down', {'w': 300, 'h': 40, 'messages': [{'form': 'line', 'glyph': {'x': 80, 'y': 7, 'w': 16, 'h': 16},
                                                                         'sentence': {'x': 104, 'y': 5, 'w': 116, 'h': 20}}]}, True),
         ('one sentence without its full stop', {'w': 300, 'h': 180, 'messages': [msg(says='No output device')]}, False),
