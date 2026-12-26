@@ -278,6 +278,9 @@ internal static class LinksCheck
         {
             report.Say($"links-check: {Cards(desk).Count()} widgets on two displays, a view each");
             await SeenAsync().ConfigureAwait(true);
+
+            // A card drawn again under the pointer lets go of what is pointed at: on a busy PC the samples are laid out only now.
+            await desk.ReadyAsync("the samples at rest", looks: false).ConfigureAwait(true);
             Expect(Changed(), [], "nothing pointed at");
 
             await PointedAsync("today", "calendar", LinkTopics.HoveredDate, new DateLink(Today),
