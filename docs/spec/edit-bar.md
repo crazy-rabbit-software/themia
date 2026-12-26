@@ -281,7 +281,8 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   lists that might take a while to load."): while a lookup asks, a ring turns beside "Searching…" and three rows stand where the results will
   (`WaitingRows`): a result's circle and words as bare shapes, breathing one after the other. They come in after 180 ms, so an answer that is there at once
   shows none, go on over the next letters, and stand still with Windows' animation effects off. The results' room is the same with and without them. A list a
-  page still reads (an account's calendars, its task lists) has the ring beside its sentence.
+  page still reads (an account's calendars, its task lists) has the ring beside its sentence. A File query that has found nothing yet has the same rows
+  ([S-24246]).
 - **[S-13609]** A lookup asks once typing settles (`SettingsSearch.Settle`) and the latest question wins
   (`LookupAnswers`): an answer to anything typed before is dropped, so a slow answer never replaces a newer one.
 - **[S-16409]** **Only the user's words are typed**, and a question cut short is asked again (owner, 2026-11-23: *"when

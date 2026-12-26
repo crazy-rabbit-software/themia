@@ -131,4 +131,12 @@ public sealed class FileQueryListTests
         Assert.Equal(FolderListingStatus.NotFound, FileQuerySource.StatusOf(new FileQueryResult([], 0, 0, [@"C:\Archive", @"C:\Old"], false)));
         Assert.Equal(FolderListingStatus.AccessDenied, FileQuerySource.StatusOf(new FileQueryResult([], 0, 1, [@"C:\Archive"], false)));
     }
+
+    [Fact]
+    public void S24246_a_search_under_way_says_what_it_has_and_how_far_it_is()
+    {
+        Assert.Equal("1,204 folders searched", FilePhrases.Searched(1204));
+        Assert.Equal("1 folder searched", FilePhrases.Searched(1));
+        Assert.Equal("42 so far, 1,204 folders searched", FilePhrases.SoFar(42, 1204));
+    }
 }

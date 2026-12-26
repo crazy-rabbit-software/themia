@@ -97,6 +97,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Text has two inputs, Header and Body: neither changes the other, and either can stay empty. A double-click on the header or on the text types over that one in the widget. What was typed before is the body.
 - Focus session, pomodoro, stopwatch and alarm say when they end in the title bar, with their buttons beside it; under it stands the bar alone.
 - A widget's styles open from one line on its Layout tab.
+- File query lists files as it finds them and says how many folders it has searched. It is faster, and a new, renamed or deleted file shows at once, however many folders it looks in.
 - One click on a headline in News opens it, as in the mail list. It took a double-click.
 - While the Appearance page or a widget's Appearance tab is open, the grid and the corners are hidden, so the widgets can be seen as they will look.
 - Stocks and exchange rates show the change right after the name, and the price with its currency at the right.

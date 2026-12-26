@@ -236,6 +236,7 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetSurf
         MeasureTable();
         Lay();
         ApplyHeader();
+        ShowSearching(_source.Snapshot.Status);
         RefreshGitCells();
     }
 

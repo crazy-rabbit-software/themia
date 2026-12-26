@@ -30,6 +30,9 @@ internal sealed class FolderWatch : Themia.Sdk.WinUI.IFolderWatch
 
     /// <summary>[S-23745] What a rename calls with the old and the new path, before the change it is; null: nobody asks.</summary>
     private readonly Action<string, string>? _renamed;
+
+    /// <summary>[S-24242] Told each change with its path before it is posted, on the watcher's own thread; null for changes that were lost.</summary>
+    private readonly Action<string?, bool>? _touched;
     private int _pending;
     private int _pendingWritten;
     private int _disposed;
@@ -40,12 +43,13 @@ internal sealed class FolderWatch : Themia.Sdk.WinUI.IFolderWatch
 
     private volatile bool _watching;
 
-    private FolderWatch(string path, Action changed, DispatcherQueue queue, bool subfolders, NotifyFilters notify, IReadOnlyList<string>? names = null, bool unnamed = false, Action? written = null, Action<string, string>? renamed = null)
+    private FolderWatch(string path, Action changed, DispatcherQueue queue, bool subfolders, NotifyFilters notify, IReadOnlyList<string>? names = null, bool unnamed = false, Action? written = null, Action<string, string>? renamed = null, Action<string?, bool>? touched = null)
     {
         _subfolders = subfolders;
         _unnamed = unnamed;
         _written = written;
         _renamed = renamed;
+        _touched = touched;
         _path = path;
         _changed = changed;
         _queue = queue;
@@ -115,14 +119,14 @@ internal sealed class FolderWatch : Themia.Sdk.WinUI.IFolderWatch
     /// <summary>
     /// [S-20264] Watch a query's folder for the files whose names match <paramref name="names"/>, arriving, going or renamed
     /// (<paramref name="changed"/>) and being written (<paramref name="written"/>); both run on <paramref name="queue"/>'s
-    /// thread. Any thread.
+    /// thread; before them <paramref name="touched"/> hears each path on the watcher's own ([S-24242]: whether it was only written; null: changes were lost). Any thread.
     /// </summary>
-    public static FolderWatch OfFiles(string path, Action changed, Action written, DispatcherQueue queue, bool subfolders, IReadOnlyList<string> names)
-        => new(path, changed, queue, subfolders, NotifyFilters.FileName | NotifyFilters.Size | NotifyFilters.LastWrite, names, unnamed: true, written);
+    public static FolderWatch OfFiles(string path, Action changed, Action written, Action<string?, bool> touched, DispatcherQueue queue, bool subfolders, IReadOnlyList<string> names)
+        => new(path, changed, queue, subfolders, NotifyFilters.FileName | NotifyFilters.Size | NotifyFilters.LastWrite, names, unnamed: true, written, touched: touched);
 
     /// <summary>[S-20264] Watch a query's folder for the folders below it alone. Any thread.</summary>
-    public static FolderWatch OfFolders(string path, Action changed, DispatcherQueue queue)
-        => new(path, changed, queue, subfolders: true, NotifyFilters.DirectoryName, unnamed: true);
+    public static FolderWatch OfFolders(string path, Action changed, Action<string?, bool> touched, DispatcherQueue queue)
+        => new(path, changed, queue, subfolders: true, NotifyFilters.DirectoryName, unnamed: true, touched: touched);
 
     /// <summary>
     /// [S-23745] Watch one of the desktop's folders for its items arriving, going and renamed, each rename told first
@@ -137,6 +141,15 @@ internal sealed class FolderWatch : Themia.Sdk.WinUI.IFolderWatch
         {
             // Not posted when the UI thread is shutting down: nothing will draw it then.
             _ = _queue.TryEnqueue(DispatcherQueuePriority.Low, () => DeliverRenamed(rename.OldFullPath, rename.FullPath));
+        }
+
+        if (_touched is not null)
+        {
+            _touched(e.FullPath, e.ChangeType == WatcherChangeTypes.Changed);
+            if (e is RenamedEventArgs { OldName: not null } from)
+            {
+                _touched(from.OldFullPath, false);
+            }
         }
 
         if (_written is not null && e.ChangeType == WatcherChangeTypes.Changed)
@@ -160,11 +173,18 @@ internal sealed class FolderWatch : Themia.Sdk.WinUI.IFolderWatch
         }
 
         Log.Debug(Scope, _unnamed ? $"watcher error on a query's folder: {error.GetType().Name}" : $"watcher error on '{_path}': {error.Message}");
+        _touched?.Invoke(null, false);
         Post();
     }
 
     private void OnOperation(IReadOnlyList<string> folders)
     {
+        // [S-24242] Who is told each path hears it from the watcher, which names the file: a folder alone would be searched whole.
+        if (_touched is not null && _watching)
+        {
+            return;
+        }
+
         if (folders.Any(folder => _subfolders ? FileDrops.IsWithin(folder, _path) : FileDrops.SamePath(folder, _path)))
         {
             Post();

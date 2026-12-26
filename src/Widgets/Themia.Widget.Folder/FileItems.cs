@@ -254,4 +254,10 @@ public static class FilePhrases
             : folders.Count == 1 ? FolderStr.FileQuery_InFolder.Format(("files", count), ("folder", folders.First()))
             : FolderStr.FileQuery_InFolders.Plural(folders.Count, ("files", count));
     }
+
+    /// <summary>[S-24243] "1,204 folders searched": how far a search is, never a share of a whole nobody knows.</summary>
+    public static string Searched(int folders) => FolderStr.FileQuery_Searched.Plural(folders, ("folders", LocaleFormat.Integer(folders)));
+
+    /// <summary>[S-24243] "42 found, 1,204 folders searched".</summary>
+    public static string SoFar(int files, int folders) => FolderStr.FileQuery_SoFar.Format(("files", LocaleFormat.Integer(files)), ("searched", Searched(folders)));
 }

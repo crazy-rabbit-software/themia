@@ -51,6 +51,10 @@ internal partial class FolderView
     private Canvas _overlay = null!;
     private SelectionLabel _fullName = null!;
     private KitStatePanel _status = null!;
+
+    /// <summary>[S-24243] What stands in the list's place while a search has found nothing yet: how far it is, and rows to come.</summary>
+    private StackPanel? _searching;
+    private TextBlock? _searchedText;
     private ScrollFade? _fade;
 
     /// <summary>What the list is laid in: the card, and on a Transparent one its rows' own insets beside it ([S-20851]).</summary>
@@ -412,6 +416,7 @@ internal partial class FolderView
 
         var status = _source.Snapshot.Status;
         ShowFace();
+        ShowSearching(status);
         if (status == FolderListingStatus.Ok && _shown.Count == 0)
         {
             ShowMessage(StatusKind.Empty, _search.Length > 0
@@ -421,7 +426,7 @@ internal partial class FolderView
             return;
         }
 
-        if (Waits(status))
+        if (_searching is not null || Waits(status))
         {
             _status.Hide();
             _scroll.Visibility = Visibility.Collapsed;
@@ -864,6 +869,44 @@ internal partial class FolderView
 
     private HeldTimer? _wait;
     private bool _waited;
+
+    /// <summary>
+    /// [S-24243] A search that has found nothing yet says how far it is in the first row, the search's rows ([S-24101]) under it where its files
+    /// will stand; gone with the first file or the search's end.
+    /// </summary>
+    private void ShowSearching(FolderListingStatus status)
+    {
+        if (status != FolderListingStatus.Loading || _source.Progress is not { Length: > 0 } progress)
+        {
+            if (_searching is { } gone)
+            {
+                _frame.Body.Children.Remove(gone);
+                (_searching, _searchedText) = (null, null);
+            }
+
+            return;
+        }
+
+        if (_searching is null)
+        {
+            _searchedText = Family.Text(FamilyType.Caption, ColourRole.TextSecondary, progress);
+            _searchedText.VerticalAlignment = VerticalAlignment.Center;
+            _searchedText.TextTrimming = TextTrimming.CharacterEllipsis;
+            _searching = new StackPanel
+            {
+                IsHitTestVisible = false,
+                Children =
+                {
+                    new Border { Child = _searchedText, Height = FolderLayout.RowHeight, Padding = Family.SideInset },
+                    new WaitingRows(Family.SideInset, _rowPitch),
+                },
+            };
+            SetRow(_searching, 2);
+            _frame.Add(_searching);
+        }
+
+        _searchedText!.Text = progress;
+    }
 
     /// <summary>[S-1320] [S-16976] A table row's cells, one for each chosen column; the last that stands ends the row ([S-6411]).</summary>
     private ItemCell[] CellsOf(FolderEntry entry, DateTimeOffset now)
