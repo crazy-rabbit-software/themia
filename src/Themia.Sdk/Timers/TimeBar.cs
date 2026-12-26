@@ -38,6 +38,9 @@ public sealed record TimeBar(IReadOnlyList<TimeBlock> Blocks)
     /// <summary>A name a section in wordings, the longest first: the first whose names all stay apart.</summary>
     public IReadOnlyList<IReadOnlyList<TimeLabel>> Labels { get; init; } = [];
 
+    /// <summary>[S-1113] Whether it runs the way the language is written: named sections stand over their names. A stretch of time runs left to right in every language.</summary>
+    public bool RunsWithText => Labels.Count > 0;
+
     /// <summary>One bar filled to <paramref name="share"/>.</summary>
     public static TimeBar Of(double share) => new([new TimeBlock(1, double.IsFinite(share) ? Math.Clamp(share, 0, 1) : 0)]);
 }

@@ -68,7 +68,7 @@ internal static partial class SettingsCheck
 
                 foreach (var setting in tries.GroupBy(t => t.Path))
                 {
-                    if (LookAllowed.FirstOrDefault(a => setting.Key.StartsWith(a.Setting, StringComparison.Ordinal)) is { Why: { Length: > 0 } why })
+                    if (LookAllowed.FirstOrDefault(a => setting.Key.Split(" › ").Any(k => k.StartsWith(a.Setting, StringComparison.Ordinal))) is { Why: { Length: > 0 } why })
                     {
                         report.Say($"ok   {setting.Key}: {why}");
                         continue;
@@ -145,7 +145,7 @@ internal static partial class SettingsCheck
         async Task<Shot> DrawAsync(IReadOnlyList<(string Path, string To)> made, AppTheme theme)
         {
             var state = Host(made).State;
-            if (!made.Any(m => m.Path.EndsWith("/theme", StringComparison.Ordinal)))
+            if (!made.Any(m => m.Path.EndsWith("/mode", StringComparison.Ordinal)))
             {
                 state.Design.Theme = theme;
             }

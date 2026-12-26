@@ -48,6 +48,11 @@ internal static partial class SettingsCheck
     /// <summary>[S-24285] The same of the app's own settings.</summary>
     private static readonly (string Setting, string Why)[] LookAllowed =
     [
+        ("motion/animations", "what moves, and a still card moves nothing (--check still-parts)"),
+        ("motion/smoothGraphs", "how a graph goes from one reading to the next (--check smooth-graph)"),
+        ("motion/startup", "the cards' way in (MotionTests, --render motion)"),
+        ("motion/unlock", "the cards' way in (MotionTests, --render motion)"),
+        ("motion/transition", "the way from view to view (--check switch)"),
     ];
 }
 #endif

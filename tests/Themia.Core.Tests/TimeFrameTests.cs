@@ -326,4 +326,12 @@ public sealed class TimeFrameTests
     [Fact]
     public void S21511_a_unit_is_marked_as_one()
         => Assert.Equal([true, false, true], TimeFigure.Runs("vor 2 Tagen").Select(r => r.Unit));
+
+    /// <summary>In Arabic an alarm's Monday stood over Friday: its names ran from the right, its days from the left.</summary>
+    [Fact]
+    public void S21514_a_bar_with_names_runs_as_they_do_and_one_of_time_left_to_right()
+    {
+        Assert.True((TimeBar.Of(1) with { Labels = [[new TimeLabel("Mo", false)]] }).RunsWithText);
+        Assert.False(TimeBar.Of(0.5).RunsWithText);
+    }
 }

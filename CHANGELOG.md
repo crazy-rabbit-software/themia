@@ -252,6 +252,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The small month of the date widget follows Alignment: it stood in the middle whatever was chosen.
 - Every text of the app is translated into all 40 languages: about half of them were still English. Many of the older translations are corrected.
 - In Arabic, the weekdays under an alarm are no longer the same two letters seven times.
+- In Arabic, Persian and Urdu, the bars of an alarm stand over their own days.
 - Your layout and settings are no longer lost when another program holds the settings file while Themia starts.
 - Screen time no longer starts from zero after its file could not be read once.
 - Desktop icons on a screen where Themia is switched off are shown on another screen instead of nowhere.
