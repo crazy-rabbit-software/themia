@@ -53,7 +53,7 @@ internal partial class FolderView
     private KitStatePanel _status = null!;
 
     /// <summary>[S-24243] What stands in the list's place while a search has found nothing yet: how far it is, and rows to come.</summary>
-    private StackPanel? _searching;
+    private Grid? _searching;
     private TextBlock? _searchedText;
     private ScrollFade? _fade;
 
@@ -892,15 +892,15 @@ internal partial class FolderView
             _searchedText = Family.Text(FamilyType.Caption, ColourRole.TextSecondary, progress);
             _searchedText.VerticalAlignment = VerticalAlignment.Center;
             _searchedText.TextTrimming = TextTrimming.CharacterEllipsis;
-            _searching = new StackPanel
+            _searching = new Grid
             {
                 IsHitTestVisible = false,
-                Children =
-                {
-                    new Border { Child = _searchedText, Height = FolderLayout.RowHeight, Padding = Family.SideInset },
-                    new WaitingRows(Family.SideInset, _rowPitch),
-                },
+                RowDefinitions = { new RowDefinition { Height = GridLength.Auto }, new RowDefinition() },
             };
+            var waiting = new WaitingRows(Family.SideInset, _rowPitch);
+            SetRow(waiting, 1);
+            _searching.Children.Add(new Border { Child = _searchedText, Height = FolderLayout.RowHeight, Padding = Family.SideInset });
+            _searching.Children.Add(waiting);
             SetRow(_searching, 2);
             _frame.Add(_searching);
         }

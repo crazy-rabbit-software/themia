@@ -453,6 +453,12 @@ public sealed partial class ModuleConformanceTests
             .Where(f => !f.StartsWith(tests, StringComparison.OrdinalIgnoreCase) && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
             .Select(Code).ToList();
 
+        // [S-24240] The gallery's one light is its card's, over the photo of the day: a picture is no item, and no item background goes on it ([S-6571]).
+        if (id == "gallery")
+        {
+            code = [.. code.Select(c => c.Replace("OpensLight", string.Empty, StringComparison.Ordinal))];
+        }
+
         // [S-19400] A family of several bases (the rain's graph beside its sentence and its total): the views over the
         // metric base are those kinds', so a kind of its own is judged by its own code alone.
         var family = ModuleRegistry.Widgets.Any(m => m.GetType().Assembly == Module(id).GetType().Assembly && m is MetricModule);
