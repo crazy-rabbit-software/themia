@@ -765,7 +765,7 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
 - **[S-22623]** **A reading writes what stands, it builds nothing** (`MeterArchView`, `DrawnPath`, `HeadView`): the band's stretches, the bars' shapes and the
   title bar's runs are kept and written again where they changed, a name's width and the mark over the bar are remembered. Built anew each second they
   were most of the garbage, and each collection stopped the desktop for about 60 ms. `--check meter-draw` judges it. The tasks too are drawn again only when changed ([S-22621]).
-- **[S-22950]** **A picture in the graph's place** (`MeterFacts.Picture`, `MeterPictures`, drawn by `MeterPiecesView`): what is no history of a load (the hours ahead, a
+- **[S-22950]** **A picture in the graph's place** (`MeterFacts.Picture`, `MeterPictures`, drawn by `BarView`): what is no history of a load (the hours ahead, a
   place on a scale, a day, a month) stands where a meter's bars, gauge or bar do, in their margins and on every size as they do, whatever the style; so
   WR-176..WR-190 hold for it. An answer in words ("Stops in 45m") says its least one ("45m") before it goes a step down. Tests `MeterPicturesTests.S22950_`.
 - **[S-22951]** **Bars ahead** (`MeterColumns`): a bar a step of time, now the first, over the whole width; where they would be under 5.5 wide with their gap, neighbouring steps share

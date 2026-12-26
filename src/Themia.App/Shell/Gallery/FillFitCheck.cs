@@ -171,7 +171,7 @@ internal static class FillFitCheck
 
             foreach (var look in new[] { TrendLook.Bars, TrendLook.Area })
             {
-                yield return new($"trend {look} {width}x{height}", width, height, () => Shown(new MeterTrendView(), v => v.Show(new MeterTrend([.. values.Take(60)], ColourRole.Accent, look), bare: false, dim: false, default)), look == TrendLook.Bars);
+                yield return new($"trend {look} {width}x{height}", width, height, () => Shown(new MeterTrendView(), v => v.Show(new MeterTrend([.. values.Take(60)], ColourRole.Accent, look), bare: false, dim: false, default, alone: false)), look == TrendLook.Bars);
             }
 
             yield return new($"processors {width}x{height}", width, height, () => Shown(new MeterBarsView(), v => v.Show(new MeterFacts("CPU", new MeterWord("50", "%")) { Cores = [.. values.Take(12)] }, ChartType.Bars, bare: false, default)), Columns: true);

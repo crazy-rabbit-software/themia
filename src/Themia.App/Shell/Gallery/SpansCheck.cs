@@ -9,6 +9,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
+using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk.WinUI.Readings;
 
 namespace Themia.App.Shell.Gallery;
@@ -175,7 +176,7 @@ internal static class SpansCheck
     /// <summary>The drawn graph: of the views that can draw one the largest that does; a card has some that stand empty.</summary>
     private static async Task<(int Width, byte[] Pixels)?> GraphAsync(WidgetCard card)
     {
-        foreach (var view in ListDrawCheck.All<FrameworkElement>(card).Where(static e => e is MeterBarsView or MeterPiecesView or MeterTraceView && e.Visibility == Visibility.Visible && e.ActualWidth > 0 && e.ActualHeight > 0)
+        foreach (var view in ListDrawCheck.All<FrameworkElement>(card).Where(static e => e is MeterBarsView or BarView or MeterTraceView && e.Visibility == Visibility.Visible && e.ActualWidth > 0 && e.ActualHeight > 0)
             .OrderByDescending(static e => e.ActualWidth * e.ActualHeight).ToList())
         {
             var picture = await GraphMovesCheck.PixelsAsync(view).ConfigureAwait(true);
