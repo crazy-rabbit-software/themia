@@ -74,6 +74,19 @@ public sealed partial class HeadFrame
         Refit();
     }
 
+    /// <summary>
+    /// [S-24471] The small <paramref name="face"/> of a list: it stands only where the title bar and one item of the body do not (<see cref="HeadForms.IsList"/>).
+    /// <paramref name="across"/>: whether the items stand beside one another now.
+    /// </summary>
+    public void SmallList(FrameworkElement face, Func<bool>? across = null)
+        => SmallFace(face, size => !HeadForms.IsList(size.Width, size.Height, across?.Invoke() ?? false, ListLeast));
+
+    /// <summary>[S-24471] How tall the title bar, where it is to stand, and one whole item under it are on the card's grid.</summary>
+    public double ListLeast => HeadLayout.Height(_card.Grid(Raster), _place) + (_least?.Invoke().Height ?? double.PositiveInfinity);
+
+    /// <summary>[S-24471] Whether its body is a list.</summary>
+    internal bool OfList => _items is not null || _rows is not null;
+
     private FrameworkElement? _small;
     private Func<SizeDip, bool>? _takes;
     private Func<SizeDip, bool>? _barred;

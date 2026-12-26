@@ -56,21 +56,23 @@ public static class HeadForms
     public const int Marks = 3;
 
     /// <summary>
-    /// [S-21610] Whether a card <paramref name="width"/> by <paramref name="height"/> is a list, its title bar over its items: from 160 wide and 100 tall,
-    /// a narrow one from 110 wide and 200 tall. Smaller is the kind's small forms (<c>HeadFrame.SmallFace</c>).
+    /// [S-21610] [S-24471] Whether a card <paramref name="width"/> by <paramref name="height"/> is a list, its title bar over its items: from 160 wide and as
+    /// tall as the bar and one item, at most 100, a narrow one from 110 wide and 200 tall. Smaller is the kind's small forms (<c>HeadFrame.SmallFace</c>).
     /// </summary>
     /// <param name="across">Its items stand beside one another (a Horizontal list): a narrow card however high holds one of them, so its tile stands there, which names more.</param>
-    public static bool IsList(double width, double height, bool across = false)
+    /// <param name="least">How tall the title bar and one whole item under it are; not known: 100.</param>
+    public static bool IsList(double width, double height, bool across = false, double least = ListTall)
     {
         bool Holds(double w, double h) => width + LayoutMath.Tolerance >= w && height + LayoutMath.Tolerance >= h;
-        return Holds(ListWide, ListTall) || (!across && Holds(NarrowWide, NarrowTall));
+        return Holds(ListWide, Math.Min(ListTall, least)) || (!across && Holds(NarrowWide, NarrowTall));
     }
 
     /// <summary>
-    /// [S-22720] Whether a box holds a title bar and the same rows a larger one has: from 110 wide and 100 high. A list whose small card is the list
+    /// [S-22720] Whether a box holds a title bar and the same rows a larger one has: from 110 wide and as high as both, at most 100. A list whose small card is the list
     /// itself draws its small face (<see cref="Themia.Sdk.Lists.ListFace"/>) only under that.
     /// </summary>
-    public static bool IsSmallList(double width, double height) => width + LayoutMath.Tolerance >= NarrowWide && height + LayoutMath.Tolerance >= ListTall;
+    public static bool IsSmallList(double width, double height, double least = ListTall)
+        => width + LayoutMath.Tolerance >= NarrowWide && height + LayoutMath.Tolerance >= Math.Min(ListTall, least);
 
     /// <summary>[S-24220] Whether a box holds one row of a list whose rows are their name alone: from 100 wide, where a short name
     /// stand, and 30 high.</summary>

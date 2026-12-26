@@ -75,7 +75,7 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
         _frame.Titled(() => Kind.Label.Text());
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
 
-        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
+        _frame.SmallList(_small);
         _small.Show(new ListFace { Glyph = Kind.Glyph });
         _frame.Over(_list);
         Children.Add(_frame);

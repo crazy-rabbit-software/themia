@@ -78,7 +78,7 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         _frame.Head.ShortTitle = static said => said == NetworkAdaptersStr.NetworkAdapters_Label.Text() ? Str.WidgetsC_Location_Network.Text() : null;
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
 
-        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
+        _frame.SmallList(_small);
         _small.Show(new ListFace { Glyph = Glyphs.Network });
         _frame.Over(_list);
         Children.Add(_frame);

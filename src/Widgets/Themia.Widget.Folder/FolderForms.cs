@@ -44,13 +44,14 @@ public static class FolderForms
     }
 
     /// <summary>
-    /// [S-22212] Whether the small face stands in a card <paramref name="width"/> by <paramref name="height"/>: under the size of a list, and for a
+    /// [S-22212] Whether the small face stands in a card <paramref name="width"/> by <paramref name="height"/>: under the size of a list ([S-24471]), and for a
     /// Grid until a whole cell with its name fits. Icons alone, where the user chose them, need no more than a list's size.
     /// </summary>
     public static bool IsSmall(FileListConfig config, double width, double height, ItemGrid grid)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return !HeadForms.IsList(width, height) || (config.Style == FolderStyle.Grid && !config.IconsAlone && Fits(config, width, height, grid) is null);
+        var least = FolderLayout.Over(grid, header: false, breadcrumb: false, config.Head.Place) + FolderLayout.ItemPitch(config, grid);
+        return !HeadForms.IsList(width, height, least: least) || (config.Style == FolderStyle.Grid && !config.IconsAlone && Fits(config, width, height, grid) is null);
     }
 
     /// <summary>

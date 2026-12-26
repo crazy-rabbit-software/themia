@@ -86,7 +86,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
         _frame.BodySized = _binding.Size;
         _frame.Over(kit.List);
         _frame.Message(_binding.State);
-        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
+        _frame.SmallList(_small);
         _binding.Drawn += ShowSmall;
         Children.Add(_frame);
         Strings.Changed += OnLanguage;

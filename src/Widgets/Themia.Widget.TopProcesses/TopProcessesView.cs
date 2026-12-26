@@ -85,7 +85,7 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         _frame.Head.ShortTitle = static said => said == TopProcessesStr.Details_Catalog_Processes_Label.Text() ? TopProcessesStr.Details_Processes_ColCount.Text() : null;
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
 
-        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
+        _frame.SmallList(_small);
         _small.Show(new ListFace { Glyph = Glyphs.Program });
         _frame.Over(_list);
         Children.Add(_frame);

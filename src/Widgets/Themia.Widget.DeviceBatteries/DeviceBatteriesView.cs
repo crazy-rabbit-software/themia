@@ -59,7 +59,7 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
         _list.GroundsChanged += () => GroundsChanged?.Invoke();
         _frame.Head.Searchable = false;
         _frame.Titled(static () => DeviceBatteriesStr.DeviceBatteries_Label.Text());
-        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
+        _frame.SmallList(_small);
 
         // [S-22126] A count without its word says nothing: the phrase stands whole or not at all, and a narrow bar has the short title.
         _frame.Head.PhraseFigure = HeadPhrase.NoFigure;
