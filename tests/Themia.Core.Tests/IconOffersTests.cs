@@ -85,7 +85,7 @@ public sealed class IconOffersTests
     [Fact]
     public void S24026_the_groups_stand_side_by_side_and_wrap_whole()
     {
-        var sheet = Lay(700, (IconGroup.Own, 1), (IconGroup.Drives, 3), (IconGroup.Devices, 2), (IconGroup.Wifi, 2));
+        var sheet = Lay(680, (IconGroup.Own, 1), (IconGroup.Drives, 3), (IconGroup.Devices, 2), (IconGroup.Wifi, 2));
 
         // One icon's group is as wide as its heading; the devices no longer fit beside the drives.
         Assert.Equal([(IconGroup.Own, 0.0, 0.0), (IconGroup.Drives, 164, 0), (IconGroup.Devices, 0, 162), (IconGroup.Wifi, 224, 162)], sheet.Headings.Select(h => (h.Group, h.Box.X, h.Box.Y)));
@@ -142,7 +142,7 @@ public sealed class IconOffersTests
     [Fact]
     public void S24027_up_and_down_go_to_the_icon_over_or_under_across_the_groups()
     {
-        // Own; drives in two rows beside it is not possible at 330: own, five drives (3 and 2), one network.
+        // Under one another: own, five drives in rows of three and two, one network.
         var sheet = Lay(330, (IconGroup.Own, 1), (IconGroup.Drives, 5), (IconGroup.Wifi, 1));
         Assert.Equal(1, sheet.Beside(0, down: true));
         Assert.Equal(4, sheet.Beside(1, down: true));
@@ -152,7 +152,7 @@ public sealed class IconOffersTests
         Assert.Equal(0, sheet.Beside(0, down: false));
 
         // Side by side: down from the drives goes to what stands under them, not to the start of the row.
-        sheet = Lay(700, (IconGroup.Own, 1), (IconGroup.Drives, 3), (IconGroup.Devices, 2), (IconGroup.Wifi, 2));
+        sheet = Lay(680, (IconGroup.Own, 1), (IconGroup.Drives, 3), (IconGroup.Devices, 2), (IconGroup.Wifi, 2));
         Assert.Equal(6, sheet.Beside(2, down: true));
         Assert.Equal(7, sheet.Beside(3, down: true));
         Assert.Equal(3, sheet.Beside(7, down: false));
