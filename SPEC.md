@@ -4354,8 +4354,8 @@ layout files (`GalleryLayouts/system.json`, `devices.json`, `quickSettings.json`
 - **[S-23992]** **The one-fact widgets are on view**, at the end of their tab by family (CPU, memory, GPU, network and ping facts on
   System; battery and drive facts on Devices): one-line cards 3 blocks tall, no title over them, their place alone groups them. A
   battery's health and a drive's used and free space show their three styles there, laid as the other readings are.
-- **[S-23993]** **Quick settings stays as the owner arranged it**; only Brightness and Volume lost their title bars, which their
-  sections' titles say.
+- **[S-23993]** **Quick settings stays as the owner arranged it**, his titles over the groups that need one; only Brightness and Volume
+  have none, which their own title bars say.
 
 The owner's widget review (owner, 2026-12-06: *"i want to review every widget we have in themia now. i want to do this very
 easily though. somehow i need to be able per widget to add a comment for you, to have a few premade comments ... also have the
