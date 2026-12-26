@@ -39,22 +39,28 @@ internal static class TimeButtons
     }
 
     /// <summary>
-    /// [S-23301] The control a title bar holds at its end, running what <paramref name="press"/> runs: the family's switch, else the title bars' own button
-    /// (<see cref="ToolLine.Button"/>, as a list's tools). It keeps its place before the name does.
+    /// [S-23301] The controls a title bar holds at its end, each running <paramref name="press"/> with its place: the family's switch, else the title
+    /// bars' own buttons (<see cref="ToolLine.Button"/>, as a list's tools). They keep their place before the name does.
     /// </summary>
-    public static FrameworkElement InBar(TimeAction action, Action press)
+    public static FrameworkElement InBar(IReadOnlyList<TimeAction> actions, Action<int> press)
     {
+        var action = actions[0];
         if (action.On is null)
         {
             var parts = new LineParts { NameGivesWayFirst = true };
-            parts.Add(LinePartKind.Button, ToolLine.Button(action.Glyph, action.Name, press));
+            for (var i = 0; i < actions.Count; i++)
+            {
+                var at = i;
+                parts.Add(LinePartKind.Button, ToolLine.Button(actions[i].Glyph, actions[i].Name, () => press(at)));
+            }
+
             return parts;
         }
 
         // A click beside the knob is the switch's all the same, never the bar's own.
         var held = new Border
         {
-            Child = Switch(action, press),
+            Child = Switch(action, () => press(0)),
             Height = TimeFrameLayout.SwitchHeight,
             Margin = new Thickness(FamilySpace.S2, 0, 0, 0),
             Background = Family.Brush(ColourRole.Clear),
@@ -64,23 +70,32 @@ internal static class TimeButtons
         return held;
     }
 
-    /// <summary>What <paramref name="action"/> says now, on the title bar's control made for it.</summary>
-    public static void TellInBar(FrameworkElement control, TimeAction action)
+    /// <summary>What <paramref name="actions"/> say now, on the title bar's controls made for them.</summary>
+    public static void TellInBar(FrameworkElement control, IReadOnlyList<TimeAction> actions)
     {
         switch (control)
         {
             case Border { Child: ToggleSwitch toggle }:
-                Turn(toggle, action);
-                Name(toggle, action.Name);
+                Turn(toggle, actions[0]);
+                Name(toggle, actions[0].Name);
                 break;
-            case LineParts parts when parts.Children[0] is Border { Child: FontIcon icon } button:
-                if (icon.Glyph != action.Glyph)
+            case LineParts parts:
+                foreach (var (part, action) in parts.Children.Zip(actions))
                 {
-                    icon.Glyph = action.Glyph;
+                    if (part is not Border { Child: FontIcon icon } button)
+                    {
+                        continue;
+                    }
+
+                    if (icon.Glyph != action.Glyph)
+                    {
+                        icon.Glyph = action.Glyph;
+                    }
+
+                    ToolLine.SetEnabled(button, action.Enabled, ColourRole.TextSecondary);
+                    Name(button, action.Name);
                 }
 
-                ToolLine.SetEnabled(button, action.Enabled, ColourRole.TextSecondary);
-                Name(button, action.Name);
                 break;
         }
     }

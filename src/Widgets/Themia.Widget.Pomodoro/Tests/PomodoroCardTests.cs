@@ -37,6 +37,7 @@ public sealed class PomodoroCardTests
     {
         Assert.Equal(["Start", "Reset", "Skip to the next phase"], Shown(Plan(running: false)).Actions.Select(a => a.Name));
         Assert.Equal([true, false, false], Shown(Plan(running: false)).Actions.Select(a => a.Main));
+        Assert.Equal(["Pause", "Skip to the next phase"], Shown(Plan()).BarActions.Select(a => a.Name));
         Assert.Equal(("Pause", true), (Shown(Plan()).Actions[0].Name, Shown(Plan()).Actions[0].Main));
         Assert.Equal([true, true], PomodoroCard.Nudges(Locale.En, Plan(), Acts).Select(a => a.Enabled));
         Assert.Equal([false, true], PomodoroCard.Nudges(Locale.En, Plan(remaining: 200, index: 1, length: 300), Acts).Select(a => a.Enabled));

@@ -50,11 +50,19 @@ public sealed class FocusSessionCardTests
     }
 
     [Fact]
+    public void S24107_the_title_bar_says_when_it_ends_and_the_body_is_the_bar_alone()
+    {
+        Assert.Equal(2, Shown(Idle).Asides.Count);
+        Assert.StartsWith("Would end ", Shown(Idle).Asides[0], StringComparison.Ordinal);
+        Assert.Equal(TimeSlot.Bar, Assert.Single(TimerWalk.Fit(Shown(Idle).UnderBar, 300, 130)).Slot);
+    }
+
+    [Fact]
     public void S23304_start_and_end_belong_in_the_title_bar_and_nothing_of_windows_own_session_does()
     {
-        Assert.Equal(Glyphs.Play, Shown(Idle).BarAction?.Glyph);
-        Assert.Equal(Glyphs.Stop, Shown(Running(ToggleReading.Of(true))).BarAction?.Glyph);
-        Assert.Null(Shown(Idle with { WindowsFocus = true }).BarAction);
+        Assert.Equal(Glyphs.Play, Assert.Single(Shown(Idle).BarActions).Glyph);
+        Assert.Equal(Glyphs.Stop, Assert.Single(Shown(Running(ToggleReading.Of(true))).BarActions).Glyph);
+        Assert.Empty(Shown(Idle with { WindowsFocus = true }).BarActions);
     }
 
     [Fact]
@@ -62,7 +70,7 @@ public sealed class FocusSessionCardTests
     {
         var shown = Shown(Running(ToggleReading.Blocked(ToggleBlock.NoSwitch)));
         Assert.Equal((Glyphs.Warning, "Not muted"), (shown.Warning, shown.Line[^1]));
-        Assert.Contains(TimerWalk.Fit(shown, 200, 130), s => s.Slot == TimeSlot.Warning);
+        Assert.Contains(TimerWalk.Fit(shown, 200, 130, hidden: true), s => s.Slot == TimeSlot.Warning);
 
         // Switched off by the person it is no fault, and before the start it is not known.
         Assert.Null(Shown(Running(ToggleReading.Of(false))).Warning);

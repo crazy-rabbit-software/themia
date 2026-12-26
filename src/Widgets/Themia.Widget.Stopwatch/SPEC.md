@@ -35,8 +35,8 @@ key map `StopwatchKeys`), `StopwatchLaps.cs` (what the laps say), `StopwatchCard
 - **[S-18701]**, **[S-18702]** *(Retired: one item on the bases with its styles Row, Thin row, Tile and Gauge, its laps as thin rows; the
   arc said the seconds again. [S-21555]. A stored style is dropped at load, said in the log ([S-21585]).)*
 - **[S-21555]** **The card** (root [S-21510]; WR-197; the owner's pick, 2026-12-25: "Lap bars, buttons above"): the title bar says "Stopwatch" (the user's own word where they
-  renamed it) and the total; under it the lap under way ("Lap 6, 0:31", paused "Paused, lap 6, 0:31.0", before the first lap "No laps yet" or "Paused") with Start,
-  Pause or Resume, Lap and Reset; the laps fill the rest ([S-21554]). A new card is 300 by 130 with its title bar. No start time: the record
+  renamed it) and the total, after the title (root [S-24107]) the lap under way ("Lap 6, 0:31", paused "Paused, lap 6, 0:31.0", before the first lap "No laps yet" or "Paused") with Start,
+  Pause or Resume, Lap and, once it stands, Reset, which take turns (the other is a line of the menu); the laps fill the rest ([S-21554]). A new card is 300 by 130 with its title bar. No start time: the record
   keeps when the current run began, which is another moment after a pause. Tests `StopwatchCardTests.S21555_`.
 - **[S-21551]** A lap has its length and its share of the longest lap; the one under way first, newest first after it.
 - **[S-21554]** **A column a lap** ([S-21514]): the last twelve, as high as the lap is long against the longest of all, the finished ones faded, the one under way in the accent; the

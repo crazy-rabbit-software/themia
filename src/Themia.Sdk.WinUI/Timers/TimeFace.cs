@@ -40,10 +40,16 @@ internal sealed partial class TimeFace : PlacedPanel
     public void Show(TimeShown shown)
     {
         _shown = shown ?? throw new ArgumentNullException(nameof(shown));
-        var said = shown.Tooltip.Length > 0 ? shown.Tooltip : $"{shown.Names[0]}, {(shown.Figure.Length > 0 ? shown.Figure : shown.Line.FirstOrDefault())}";
+        // [S-24107] What a narrow title bar has no room to say, the pointer is told over the bar.
+        var tip = shown.Tooltip.Length > 0 ? shown.Tooltip : shown.Draws ? shown.Line.FirstOrDefault() : null;
+        if (!Equals(ToolTipService.GetToolTip(this), tip))
+        {
+            ToolTipService.SetToolTip(this, tip);
+        }
+
+        var said = shown.Tooltip.Length > 0 ? shown.Tooltip : string.Join(", ", new[] { shown.Names[0], shown.Figure, shown.Line.FirstOrDefault() }.Where(static s => !string.IsNullOrEmpty(s)));
         if (AutomationProperties.GetName(this) != said)
         {
-            ToolTipService.SetToolTip(this, shown.Tooltip.Length > 0 ? shown.Tooltip : null);
             AutomationProperties.SetName(this, said);
         }
 

@@ -55,9 +55,9 @@ public static class PomodoroCard
         ArgumentNullException.ThrowIfNull(acts);
         return
         [
-            (ControlKey.Toggle, new TimeAction(plan.Running ? Glyphs.Pause : Glyphs.Play, (plan.Running ? PomodoroStr.WidgetsC_Pomodoro_Pause : PomodoroStr.WidgetsC_Pomodoro_Start).Text(locale), acts.Toggle) { Main = true }),
+            (ControlKey.Toggle, new TimeAction(plan.Running ? Glyphs.Pause : Glyphs.Play, (plan.Running ? PomodoroStr.WidgetsC_Pomodoro_Pause : PomodoroStr.WidgetsC_Pomodoro_Start).Text(locale), acts.Toggle) { Main = true, InBar = true }),
             (ControlKey.Reset, new TimeAction(Glyphs.Reset, PomodoroStr.Pomodoro_Reset.Text(locale), acts.Reset)),
-            (ControlKey.Next, new TimeAction(Glyphs.Next, PomodoroStr.WidgetsC_Pomodoro_Skip.Text(locale), acts.Skip)),
+            (ControlKey.Next, new TimeAction(Glyphs.Next, PomodoroStr.WidgetsC_Pomodoro_Skip.Text(locale), acts.Skip) { InBar = true }),
         ];
     }
 

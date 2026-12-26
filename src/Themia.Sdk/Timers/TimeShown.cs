@@ -58,7 +58,7 @@ public sealed record TimeShown
     /// <summary>What stands over the bar beside the buttons, the longest wording first: the first that is whole.</summary>
     public IReadOnlyList<string> Line { get; init; } = [];
 
-    /// <summary>[S-21530] The line stands only where no title bar says the time: under one the bar is alone.</summary>
+    /// <summary>[S-21530] The line stands only where no title bar says the time: a title bar does not say it either ([S-24107]).</summary>
     public bool LineUntitled { get; init; }
 
     /// <summary>A caution glyph before the line.</summary>
@@ -67,11 +67,24 @@ public sealed record TimeShown
     /// <summary>The buttons, or the switch, at the line's end.</summary>
     public IReadOnlyList<TimeAction> Actions { get; init; } = [];
 
-    /// <summary>[S-23301] What the title bar holds at its end; null: nothing of the kind's belongs there.</summary>
-    public TimeAction? BarAction => Actions.FirstOrDefault(static a => a.InBar);
+    /// <summary>[S-23301] [S-24107] What the title bar holds at its end, the main one first; none: nothing of the kind's belongs there.</summary>
+    public IReadOnlyList<TimeAction> BarActions => [.. Actions.Where(static a => a.InBar)];
 
-    /// <summary>[S-23301] What the body still shows while the title bar holds <see cref="BarAction"/>.</summary>
-    public TimeShown UnderBar => BarAction is null ? this : this with { Actions = [.. Actions.Where(static a => !a.InBar)] };
+    /// <summary>[S-24107] Whether there is something to draw under the title bar: the body is then that alone.</summary>
+    public bool Draws => Bar is { Blocks.Count: > 0 };
+
+    /// <summary>[S-24107] What the title bar says after the title, the longest wording first: the <see cref="Aside"/> with the line, then it alone.</summary>
+    public IReadOnlyList<string> Asides
+    {
+        get
+        {
+            var lines = Draws && !LineUntitled ? Line : [];
+            return Aside.Length == 0 ? lines : [.. lines.Select(l => $"{Aside} \u00B7 {l}"), Aside];
+        }
+    }
+
+    /// <summary>[S-23301] [S-24107] What the body still shows while the title bar holds <see cref="BarActions"/>: no button, what the title bar has no room for is the card menu's.</summary>
+    public TimeShown UnderBar => BarActions.Count == 0 ? this : this with { Actions = [] };
 
     /// <summary>What must be answered now (Snooze, Dismiss): two large buttons in place of the line and the bar.</summary>
     public IReadOnlyList<TimeAction> Answers { get; init; } = [];

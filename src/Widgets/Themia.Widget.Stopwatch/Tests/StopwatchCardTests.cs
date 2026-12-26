@@ -101,6 +101,16 @@ public sealed class StopwatchCardTests
         Assert.Equal([("Resume", true, true), ("Lap", false, false), ("Reset", true, false)], Of(StopwatchState.Start(T0).Pause(Now)));
     }
 
+    [Fact]
+    public void S24107_the_title_bar_holds_two_buttons_the_lap_while_it_runs_and_reset_once_it_stands()
+    {
+        static string[] Held(StopwatchState state) => [.. Shown(state, Now).BarActions.Select(a => a.Name)];
+
+        Assert.Equal(["Start", "Lap"], Held(StopwatchState.None));
+        Assert.Equal(["Pause", "Lap"], Held(StopwatchState.Start(T0)));
+        Assert.Equal(["Resume", "Reset"], Held(StopwatchState.Start(T0).Pause(Now)));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

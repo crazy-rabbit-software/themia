@@ -50,7 +50,8 @@ public sealed record TimeSpot(TimeSlot Slot, GraphBox Box)
 
 /// <summary>
 /// [S-21510] The alarm and the timers by the system widgets' rules (WR-197): the title bar says the name and the time, the body has their margins
-/// (<see cref="MeterLayout.Edge"/>) and is filled by one thick bar; over it one line says what the time means, the buttons at its right. A larger card is
+/// (<see cref="MeterLayout.Edge"/>) and is filled by one thick bar, alone under a title bar ([S-24107]: that says what the time means and holds the
+/// buttons); without one a line over it does. A larger card is
 /// the same one larger, a low one its bar alone, nothing is written on the bar, and what stands never follows the time of the moment. Pure.
 /// </summary>
 public static class TimeFrameLayout
@@ -88,9 +89,12 @@ public static class TimeFrameLayout
     /// <summary>[S-23301] The least of a name the title bar keeps beside its control: a longer one ends in an ellipsis.</summary>
     private const double LeastName = 8 * FamilySpace.Inset;
 
-    /// <summary>[S-23301] What a control takes of the title bar's line, the gap before it with it: the family's switch, else a title bar's button.</summary>
-    public static double ControlRoom(TimeAction? action)
-        => action is null ? 0 : HeadForms.PhraseEnd + (action.On is not null ? SwitchWidth : FamilyShape.LineButton);
+    /// <summary>[S-23301] What the controls take of the title bar's line, the gap before them with it: the family's switch, else a title bar's buttons.</summary>
+    public static double ControlRoom(IReadOnlyList<TimeAction> actions)
+    {
+        ArgumentNullException.ThrowIfNull(actions);
+        return actions.Count == 0 ? 0 : HeadForms.PhraseEnd + actions.Sum(static a => a.On is not null ? SwitchWidth : FamilyShape.LineButton);
+    }
 
     /// <summary>
     /// [S-23301] Whether the title bar holds the kind's control beside its name and its whole time: the time never leaves for it, and in a bar with a
@@ -170,9 +174,11 @@ public static class TimeFrameLayout
         private void Rest(double x, double y, double wide, double high, bool said)
         {
             var figure = !said && shown.Figure.Length > 0;
-            var line = shown.Line.Count > 0 && !(said && shown is { LineUntitled: true, Bar: not null });
+
+            // [S-24107] Under a title bar, which says the line, the body is its bar alone.
+            var line = shown.Line.Count > 0 && !(said && shown.Draws);
             var head = shown.Actions.Count > 0 ? Button : figure ? Strong : line ? Small : 0;
-            var bar = shown.Bar is not null;
+            var bar = shown.Bar is not null && (shown.Draws || !said || shown.Actions.Count > 0);
             if (bar && high < head + Gap + (said ? LeastBar : LeastBare))
             {
                 // Too low for both: the bar alone, and the words where there is nothing to draw yet.
