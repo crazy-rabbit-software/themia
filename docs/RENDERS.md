@@ -75,7 +75,8 @@ Themia.exe --check add-view <outDir> [--theme light|dark] [--size WxH] [--at-100
 Themia.exe --check view-background <outDir> [--theme light|dark] [--at-100]   # a view's own background image through a real host on two stand-in
            # displays: drawn, shared, let go, away in add-view mode, its file gone and back, PASS or FAIL [S-24433]
 Themia.exe --check editmode <outDir> [--theme light|dark]   # edit mode through a real host: coming and going step by step, what
-           # a move, a resize and a placement leave on the screen, the clicks that open and close a widget's settings, PASS or FAIL [S-23580]
+           # a move, a resize and a placement leave on the screen, the clicks that open and close a widget's settings, and the
+           # corners of what is dragged after a page, a pause, a display gone and back, measured, PASS or FAIL [S-23580] [S-24580]
 Themia.exe --check displays <outDir>   # one view on two stand-in displays, the taskbar left on one and right on the other,
            # through a real host and surfaces: the layout begun at each display's visible corner, every card clear of both
            # taskbars, placement at the far edges, a widget dragged over each taskbar staying there (the visible minimum kept),

@@ -57,6 +57,34 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>
+    /// [S-24580] <paramref name="card"/> pressed on its middle and dragged by <paramref name="dx"/>, <paramref name="dy"/> (DIPs), held there, in edit
+    /// mode or (a desktop icon) on the locked desktop; <see cref="LetGoForCheck"/> lands it.
+    /// </summary>
+    internal void HoldForCheck(WidgetCard card, double dx, double dy)
+    {
+        var at = CentreOf(card);
+        if (EditMode)
+        {
+            card.CheckEditPress(at, handle: null);
+        }
+        else
+        {
+            card.CheckPress(card, at, handled: false);
+        }
+
+        PressForBarMenu(card, at);
+        _ = card.CheckMove(new Point(at.X + dx, at.Y + dy)); // ignore: whether it moves is read off the desktop
+        FlushMove();
+    }
+
+    /// <summary>[S-24580] The card held by <see cref="HoldForCheck"/> let go where it is.</summary>
+    internal void LetGoForCheck(WidgetCard card)
+    {
+        card.CheckRelease();
+        ReleaseForBarMenu(CentreOf(card));
+    }
+
+    /// <summary>
     /// [S-24182] A right-click on <paramref name="card"/> in edit mode, in the order the pointer's events come: the press as the bar's
     /// flyout and the surface hear it, then the right-click where the part pressed is still there to hear it. False where it is gone.
     /// </summary>

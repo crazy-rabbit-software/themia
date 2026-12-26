@@ -297,6 +297,8 @@ internal sealed partial class DesktopWindow
         DropBuild();
         var cards = WidgetLiveness.Reconcile(_cards, c => c.Model, wanted);
 
+        // [S-24581] The widget the pointer holds is gone (deleted, its view switched): the gesture with it, while its card still stands.
+        GiveUpGone([.. cards.Release]);
         foreach (var stale in cards.Release)
         {
             // [S-802] A card holding the keyboard and now gone must not keep the surface focusable

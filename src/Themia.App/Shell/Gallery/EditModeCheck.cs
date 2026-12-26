@@ -22,7 +22,7 @@ namespace Themia.App.Shell.Gallery;
 /// each with what stays on the screen; and the clicks that open and close a widget's settings. A PNG each and
 /// <c>editmode.txt</c> (PASS or FAIL).
 /// </summary>
-internal static class EditModeCheck
+internal static partial class EditModeCheck
 {
     private const string Scope = "editmode-check";
     private const string DisplayId = "editmode-check";
@@ -323,6 +323,8 @@ internal static class EditModeCheck
             await Steps("leave").ConfigureAwait(true);
             await Rest("left").ConfigureAwait(true);
             report.Expect(Look() == EditChromeLook.None, "left: nothing of it is drawn");
+
+            await Corners(stand, surface, other, report, Shot).ConfigureAwait(true);
         }
         catch (Exception ex)
         {

@@ -406,6 +406,9 @@ internal sealed partial class WidgetCard
 #if DEBUG
     /// <summary>[S-23588] A debug check's reading: how strongly this card's marks are drawn.</summary>
     internal double MarksStrengthForCheck => _markersShown ? _marksStrength : 0;
+
+    /// <summary>[S-24582] A debug check's reading: whether this card shows its corners without its edge bars.</summary>
+    internal bool CornersAloneForCheck => _cornersAlone;
 #endif
 
     /// <summary>[S-23584] Edit mode has ended and its look fades: what the card draws of it stays as it stood, out of reach, until told it is gone.</summary>

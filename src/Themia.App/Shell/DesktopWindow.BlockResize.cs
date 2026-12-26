@@ -184,7 +184,7 @@ internal sealed partial class DesktopWindow
         session.Stepped = true;
 
         // [S-2343] [S-3710] [S-23581] Nothing hangs over the selection while it is resized; the local grid stands round it.
-        _host.HoldWidgets(true);
+        _host.SyncHolds();
         StandBlock(session);
     }
 
@@ -234,7 +234,7 @@ internal sealed partial class DesktopWindow
             _host.Land(this, [.. session.Cards.Select((c, i) => new Landing(c.Card.Model.Id, session.Now[i]))], UndoAction.Resize);
         }
 
-        _host.HoldWidgets(false);
+        _host.SyncHolds();
         PressEnded(session.Cards[0].Card);
     }
 }

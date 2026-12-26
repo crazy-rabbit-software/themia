@@ -61,6 +61,61 @@ internal sealed partial class DesktopWindow
             : _sizing is { } sizing ? [sizing.Card]
             : [];
 
+    /// <summary>[S-23581] Whether the pointer moves or resizes widgets of this display now: past the first step, not at the press.</summary>
+    internal bool HoldsWidgets => !_closed && (_move is { Moved: true } || _blockResize is { Stepped: true } || _sizing is not null);
+
+    /// <summary>
+    /// [S-24581] What the pointer holds here is given up, everything back where it was and nothing stored: its display goes or pauses, or
+    /// the widget it holds is gone. No release is heard for it any more.
+    /// </summary>
+    private void GiveUpHeld()
+    {
+        if (_move is { } move)
+        {
+            move.Anchor.GiveUpMove();
+        }
+
+        if (_sizing is { } sizing)
+        {
+            _sizing = null;
+            sizing.Card.GiveUpSizing();
+            LetGoHeldBoxes([sizing.Card]);
+        }
+
+        if (_blockResize is { } block)
+        {
+            _blockResize = null;
+            _markerLayer.Frame.ReleaseHeld();
+            LetGoHeldBoxes(block.Cards.ConvertAll(c => c.Card));
+        }
+    }
+
+    /// <summary>[S-24581] The widgets a resize held stand as they are stored.</summary>
+    private void LetGoHeldBoxes(List<WidgetCard> held)
+    {
+        ShowLocalGrid(null);
+        foreach (var card in held)
+        {
+            PositionCard(card, Standing(card));
+        }
+
+        LetGoFences();
+        EndFencing();
+        JoinCards();
+        PressEnded(held[0]);
+    }
+
+    /// <summary>[S-24581] <see cref="GiveUpHeld"/> where a held widget is one of <paramref name="gone"/>, the cards about to leave the surface.</summary>
+    private void GiveUpGone(IReadOnlyCollection<WidgetCard> gone)
+    {
+        if ((_move is { } move && gone.Contains(move.Anchor))
+            || (_sizing is { } sizing && gone.Contains(sizing.Card))
+            || (_blockResize is { } block && block.Cards.Exists(c => gone.Contains(c.Card))))
+        {
+            GiveUpHeld();
+        }
+    }
+
     /// <summary>[S-23580] The display on its way to what it shows now; nothing where it is there or on its way already.</summary>
     internal void SyncChrome()
     {
@@ -99,9 +154,10 @@ internal sealed partial class DesktopWindow
         if (to == _chromeTo)
         {
             DrawChrome(_chrome);
-            if (_addGoes is { } gone)
+            if (_chromeRun is null)
             {
-                FinishAddViewBar(gone);
+                // [S-24582] There already: no frame will end what waits for it.
+                ChromeStands();
             }
 
             return;
@@ -259,7 +315,8 @@ internal sealed partial class DesktopWindow
             var (was, now) = (_nearMarks.ContainsKey(card.Model.Id), near.ContainsKey(card.Model.Id));
             if (was != now)
             {
-                card.ShowCornersAlone(now);
+                // [S-24580] One that is moved now shows its corners alone whatever it was near before.
+                card.ShowCornersAlone(now || (_move is { Moved: true } move && move.Cards.Exists(c => ReferenceEquals(c.Card, card))));
             }
         }
 

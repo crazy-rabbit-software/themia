@@ -1153,6 +1153,16 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         _host.PressEnded(this);
     }
 
+    /// <summary>[S-24581] The resize held is given up by the surface: the pointer is let go, and its release does nothing.</summary>
+    internal void GiveUpSizing()
+    {
+        // First: letting the pointer go is heard as the resize's end, which lands it.
+        _dragging = false;
+        _activeHandle = null;
+        _narrowOnRelease = false;
+        ReleasePointerCaptures();
+    }
+
     /// <summary>
     /// [S-2008] The pointer for the card's move: taken from every element inside that holds it (a button holds it from its
     /// press: the card's capture would fail and the press end as the button's click, a toggle flipped by a drag), then
