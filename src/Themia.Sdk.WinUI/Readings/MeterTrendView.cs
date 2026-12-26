@@ -25,7 +25,7 @@ internal sealed partial class MeterTrendView : Panel
     private MeterTrend? _trend;
     private bool _bare, _dim, _alone;
     private MeterField _field;
-    private Size _drawn;
+    private Size _asked, _drawn;
     private double _scale;
 
     public MeterTrendView()
@@ -64,6 +64,7 @@ internal sealed partial class MeterTrendView : Panel
     protected override Size MeasureOverride(Size availableSize)
     {
         // Laid here: a text is measured before it is arranged.
+        _asked = availableSize;
         Lay(availableSize.Width - (2 * _field.Side), availableSize.Height - _field.Top - _field.Bottom);
         foreach (var part in Children)
         {
@@ -78,7 +79,9 @@ internal sealed partial class MeterTrendView : Panel
         if (finalSize != _drawn || _scale != (XamlRoot?.RasterizationScale ?? 1))
         {
             _drawn = finalSize;
-            Draw(_frame?.Width ?? 0, _frame?.Height ?? 0);
+
+            // [S-24202] The box given is on whole pixels, the one asked about a part of one beside it.
+            Draw((_frame?.Width ?? 0) + finalSize.Width - _asked.Width, (_frame?.Height ?? 0) + finalSize.Height - _asked.Height);
         }
 
         foreach (var part in Children)
