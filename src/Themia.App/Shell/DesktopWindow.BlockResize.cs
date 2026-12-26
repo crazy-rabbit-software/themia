@@ -112,7 +112,10 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        var box = GridGeometry.PaintedCell(BlockGeometry.Bounds([.. cards.Select(c => c.LiveRect)]), Metrics, RasterScale);
+        // [S-24503] Round the cards as a move paints them, or round their lines.
+        var box = cards.TrueForAll(c => c.Carried is not null)
+            ? DipRect.FromEdges(cards.Min(c => c.Cell.X), cards.Min(c => c.Cell.Y), cards.Max(c => c.Cell.Right), cards.Max(c => c.Cell.Bottom))
+            : GridGeometry.PaintedCell(BlockGeometry.Bounds([.. cards.Select(c => c.LiveRect)]), Metrics, RasterScale);
         var (width, height) = BlockResize.Free([.. cards.Select(c => c.Limits)], cards.Count);
         _markerLayer.Frame.Show(box, RasterScale, width, height, cornersOnly: _move is { Moved: true });
     }
@@ -188,16 +191,14 @@ internal sealed partial class DesktopWindow
         StandBlock(session);
     }
 
-    /// <summary>[S-2460] The members where the block lands; [S-20904] where they will stand once it has.</summary>
+    /// <summary>[S-2460] The members where the block lands, [S-24502] in the pointer's cells on every display.</summary>
     private void StandBlock(BlockResizeSession session)
     {
-        var places = Settle(session.Cards.Select((c, i) => (c.Card.Model.Id, session.Now[i])).ToDictionary(c => c.Id, c => c.Item2, StringComparer.Ordinal));
         for (var i = 0; i < session.Cards.Count; i++)
         {
             var card = session.Cards[i].Card;
-            var rect = places?.Place(card.Model.Id) ?? session.Now[i];
-            card.PreviewResize(rect);
-            PositionCard(card, rect);
+            card.PreviewResize(session.Now[i]);
+            PositionCard(card, session.Now[i]);
         }
 
         FollowFences(session.Cards.Select(c => c.Card));

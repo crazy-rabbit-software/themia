@@ -658,8 +658,7 @@ Tests: `MultiSelectPlacementTests`, `WidgetClipboardTests`, `WidgetTransferTests
   before a second Escape leaves edit mode.
 - **[S-1584]** Dragging a selected card moves **every selected widget on that display** (a selected
   group whole, [S-2452]; an entered member alone) by one
-  translation: the block's bounding box is moved, its top-left snapped to the grid or an edge flush
-  on the work area's ([S-06], [S-6609]), and the move stops where the first of its
+  translation: the block's bounding box is moved, its top-left snapped to the grid ([S-06], [S-24500]), and the move stops where the first of its
   widgets would keep less than the visible minimum on the work area ([S-6608]) — never resized — and
   each rect is then kept in reach ([S-09]). Offsets between the widgets never change. That is where the block
   **lands**, and while it is dragged it is drawn there, on the grid ([S-11891]). A card's own grip resizes that card
@@ -819,8 +818,7 @@ makes a composition one thing. Several widgets selected together are arranged an
   member (and of every gap between them) scales to a whole cell exactly: the block's length over the greatest common
   divisor of the edges' distances from the anchored edge (`BlockResize.CommonStep`), when that is at most 8 cells
   (`MostCommonStep`). Two equal widgets side by side grow a cell each, together (a step of 2); 20 and 30 cells grow 2
-  and 3 cells a step of 5. Where the exact step is coarser (17 and 23 cells: 40) or an edge is off the whole cells (a
-  magnet's flush edge, [S-6609]), the block goes cell by cell and each edge lands on its nearest line, the block's own
+  and 3 cells a step of 5. Where the exact step is coarser (17 and 23 cells: 40) or an edge is off the whole cells (a hand edit), the block goes cell by cell and each edge lands on its nearest line, the block's own
   length exactly the cells dragged. The pointer takes the step nearest it (half a step and more goes on). Tests
   `BlockResizeTests.S2461_`.
 - **[S-2462]** **Each member's sizing stops the block.** The block stops at the last length at which every member stays
@@ -1311,8 +1309,7 @@ card: its items open, each by its own click ([S-2005]).
   an icon on the locked desktop and widgets in edit mode, solid and Liquid glass. Tests `DragPipelineTests.S11890_`.
 - **[S-11891]** **The dragged cards stick to the grid** (owner, 2026-11-19: "now the items dont stick to the grid
   anymore when moving in the preview. they should always stick to the grid"; replaces the same day's glue to the
-  pointer): while dragged a block is drawn at the one translation it lands at, the snapped move ([S-1584]: on the grid
-  or an edge magnet, [S-6609]; kept in reach, [S-6608]; on the lines at any scale, [S-11892]; over any card that stays,
+  pointer): while dragged a block is drawn at the one translation it lands at, the snapped move ([S-1584]: on the grid, one cell at a time, [S-24500], as large as it was, [S-24502], [S-24503]; kept in reach, [S-6608]; on the lines at any scale, [S-11892]; over any card that stays,
   [S-11959] retired), stepping cell by cell; the local grid lights that
   box ([S-11874]), and the drop leaves it there. Tests
   `DragPipelineTests.S11891_`.

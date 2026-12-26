@@ -63,7 +63,7 @@ internal sealed partial class WidgetCard
             var inSet = set(card);
             var joins = card.Visibility == Visibility.Visible && card.IsShown(editMode) && inSet is not null
                 && CardJoins.Joins(ModuleCatalog.Of(card.Model.Kind).Traits, card.DrawsSurface);
-            cells[i] = GridGeometry.PaintedCell(card.LiveRect, metrics, rasterScale);
+            cells[i] = card.Carried ?? GridGeometry.PaintedCell(card.LiveRect, metrics, rasterScale);
             sets[i] = joins ? inSet : null;
         }
 
@@ -88,6 +88,9 @@ internal sealed partial class WidgetCard
     /// where its surface is painted and its own edit markers stand.
     /// </summary>
     public DipRect Cell { get; private set; }
+
+    /// <summary>[S-24503] The cell a move has the card at while it carries it (<see cref="BlockMove.Painted"/>); null: its live rect's.</summary>
+    public DipRect? Carried { get; set; }
 
     /// <summary>
     /// [S-11890] The card is carried by a move to <paramref name="cell"/> (its live rect on whole device pixels, the

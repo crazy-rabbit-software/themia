@@ -76,7 +76,7 @@ public static class ArrangementScaling
     /// <summary>
     /// [S-20895] [S-20900] What a change made of <paramref name="shown"/> (the view as <paramref name="on"/> shows it, whose boxes were
     /// <paramref name="before"/>, by widget) written into the view's design. On a screen at least as fine as the design's, across
-    /// and down, the design moves to that screen's grid, its boxes the shown ones: nothing is lost, for growing and shrinking
+    /// and down, or of its grid with less of it visible, the design moves to that screen's grid, its boxes the shown ones: nothing is lost, for growing and shrinking
     /// back is the identity ([S-20893]). On any other the design keeps its grid and every box the change left alone, whatever
     /// that screen forced them to: only the widgets the change moved, sized or placed get a design box, the one whose place there
     /// is nearest to where they were left (<see cref="Settling"/>). <paramref name="kept"/>: how <paramref name="shown"/> was worked out ([S-20902]);
@@ -120,10 +120,14 @@ public static class ArrangementScaling
         return WrittenBack.OnItsGrid;
     }
 
-    /// <summary>[S-20895] Whether an edit on <paramref name="on"/> puts <paramref name="design"/> on that screen's grid: at least as fine, across and down. It lands just where it was let go then. Not on its own screen, where it is shown otherwise only for what cannot be reached.</summary>
+    /// <summary>
+    /// [S-20895] Whether an edit on <paramref name="on"/> puts <paramref name="design"/> on that screen: one at least as fine, across and down,
+    /// [S-24502] or of the design's very grid, however much of it is visible (a taskbar or a dock more). It lands just where it was let go then.
+    /// Not on its own screen, where it is shown otherwise only for what cannot be reached.
+    /// </summary>
     internal static bool TakesIts(Arrangement design, ScaleTarget on)
         => on.Screen is var there && ArrangementScreens.Made(design, there) is var made && there != made
-            && there.Grid.Cols >= made.Grid.Cols && there.Grid.Rows >= made.Grid.Rows && there.Area.Cols >= made.Area.Cols && there.Area.Rows >= made.Area.Rows;
+            && (there.Grid == made.Grid || (there.Grid.Cols >= made.Grid.Cols && there.Grid.Rows >= made.Grid.Rows && there.Area.Cols >= made.Area.Cols && there.Area.Rows >= made.Area.Rows));
 
     /// <summary>Whether <paramref name="design"/> shows on <paramref name="on"/> just as <paramref name="shown"/> stands (its fences' icons aside: they are laid by their fence); it is laid on <paramref name="probe"/>.</summary>
     private static bool Shows(Arrangement design, Arrangement shown, Arrangement probe, ScaleTarget on, ScaleSolution? kept)

@@ -179,30 +179,6 @@ public sealed class ScaledArrangements
             id => !places.ContainsKey(id) ? null : fences?.Landed.Contains(id) == true ? true : fences?.Free.ContainsKey(id) == true ? false : null);
     }
 
-    /// <summary>[S-20904] The same for a placement: the widgets <paramref name="plan"/> adds and the ones it moves, as <see cref="WidgetTransfer.ApplyPlacement"/> lands them.</summary>
-    public SettledPlaces? Settle(ViewState view, SurfaceMetrics surface, PastePlan plan)
-    {
-        ArgumentNullException.ThrowIfNull(view);
-        ArgumentNullException.ThrowIfNull(plan);
-
-        // [S-13015] An icon the view has already moves that one, or none: only the landing knows.
-        if (Settled(view, surface) is not { } shown
-            || plan.Added.Any(w => view.Find(w.Id) is null && w.Config is IDesktopItemConfig { Item.Length: > 0 } item && DesktopViews.ShowsItem(view, item.Item)))
-        {
-            return null;
-        }
-
-        // The moved ones last in the drawing order, then the new ones.
-        var moved = plan.Added.Where(w => shown.Arrangement.Find(w.Id) is not null).ToList();
-        var places = moved.ToDictionary(w => w.Id, w => w.Rect, StringComparer.Ordinal);
-        return Settle(
-            shown,
-            [.. shown.Arrangement.Widgets.Where(w => !places.ContainsKey(w.Id)).Select(w => At(w, null)),
-                .. moved.Select(w => At(shown.Arrangement.Find(w.Id)!, w.Rect)),
-                .. plan.Added.Where(w => !places.ContainsKey(w.Id))],
-            held: null);
-    }
-
     /// <summary>[S-20904] Whether a gesture on <paramref name="surface"/> has anything to settle: not on a display of the design's own grid or a finer one.</summary>
     public bool Settles(ViewState view, SurfaceMetrics surface)
     {
@@ -230,7 +206,6 @@ public sealed class ScaledArrangements
         }
         else
         {
-            shown.Asked.Last?.Stop();
             shown.Asked.Last = search;
         }
 

@@ -58,7 +58,7 @@ internal sealed partial class DesktopWindow
     private IEnumerable<WidgetCard> HeldCards()
         => _move is { } move ? move.Cards.Select(c => c.Card)
             : _blockResize is { } block ? block.Cards.Select(c => c.Card)
-            : _sizing is { } sizing ? [sizing.Card]
+            : _sizing is { } sizing ? [sizing]
             : [];
 
     /// <summary>[S-23581] Whether the pointer moves or resizes widgets of this display now: past the first step, not at the press.</summary>

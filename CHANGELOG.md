@@ -251,6 +251,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - An exchange rate can be typed as a pair, such as EUR/CHF. Picking the currency of the other side turns the pair round.
 - The search for a time zone shows its results again.
 - With Bulgaria as the Windows region, exchange rates start from the euro.
+- A widget keeps its size while you move it, and goes one grid line at a time over the whole screen. With a taskbar or a dock shown it could grow and shrink on the way, or skip a line.
+- The arrow keys move a widget past the edge of the taskbar instead of stopping there.
 - Files dragged from the Desktop folder in File Explorer onto the desktop no longer end in a message about the same destination: they get their icon where you drop them, or it moves there. The files stay as they are.
 - Ctrl+Z on the desktop takes back a file moved there by dragging, too.
 - The first few percent of a progress bar follow the round corner of the bar; they stood out over it. This goes for every bar: timers, meters, lists, music and desktop icons.

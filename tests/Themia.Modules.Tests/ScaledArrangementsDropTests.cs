@@ -28,7 +28,7 @@ public sealed class ScaledArrangementsDropTests
     }
 
     /// <summary>A desk as people lay one: columns of icons at the left, cards none to two cells apart, some flush with an edge, two hung over one where <paramref name="hung"/>.</summary>
-    private static ViewState Desk(Random random, ScreenMetrics screen, int cards, int icons, bool hung)
+    internal static ViewState Desk(Random random, ScreenMetrics screen, int cards, int icons, bool hung)
     {
         var made = ScaleScreen.Of(screen);
         var (grid, cols, rows) = (made.Grid, made.Area.Cols, made.Area.Rows);
@@ -233,7 +233,7 @@ public abstract class ScaledDropDisplayTests(int width, int height)
             said.Add($"{(drop.Within(1) >= least && still.Within(1) >= 0.995 && main.Within(0) >= 1 ? "" : "SHORT ")}{name}: {drop}; icons: {still}; stored: {main}");
         }
 
-        Assert.True(!said.Exists(s => s.StartsWith("SHORT", StringComparison.Ordinal)), string.Join(Environment.NewLine, said));
+        Assert.True(!said.Exists(s => s.StartsWith("SHORT", StringComparison.Ordinal)), string.Join(" | ", said.Where(s => s.StartsWith("SHORT", StringComparison.Ordinal))));
     }
 }
 

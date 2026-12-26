@@ -356,8 +356,8 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         }
     }
 
-    /// <summary>[S-20904] The card a grip sizes now and the rect the pointer gives it, which is what lands; the card shows where that will stand.</summary>
-    private (WidgetCard Card, FracRect Rect)? _sizing;
+    /// <summary>The card a grip sizes now.</summary>
+    private WidgetCard? _sizing;
 
     /// <summary>A resize in progress: follow it. Moves go through <see cref="PreviewMove"/>.</summary>
     public void OnGeometryPreview(WidgetCard card)
@@ -370,13 +370,8 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
             return;
         }
 
-        _sizing = (card, rect);
-        StandSizing(card, rect);
-    }
-
-    private void StandSizing(WidgetCard card, FracRect rect)
-    {
-        PositionCard(card, Settle(new Dictionary<string, FracRect>(StringComparer.Ordinal) { [card.Model.Id] = rect })?.Place(card.Model.Id) ?? rect);
+        _sizing = card;
+        PositionCard(card, rect);
         FollowFences([card]);
 
         // [S-2244] The card being resized is free; its neighbours get their corners back.
@@ -390,7 +385,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     /// <summary>A resize ended: landed where the card shows it, as one undo step ([S-884], [S-15662]). A resize never leaves its screen ([S-78]).</summary>
     public void OnGeometryCommitted(WidgetCard card)
     {
-        var rect = _sizing is { } sizing && ReferenceEquals(sizing.Card, card) ? sizing.Rect : card.LiveRect;
+        var rect = card.LiveRect;
         _sizing = null;
         ShowLocalGrid(null);
         PositionCard(card, rect);

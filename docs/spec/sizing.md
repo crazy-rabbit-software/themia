@@ -313,7 +313,7 @@ range from before 2026-12-23, only its natural stands: [S-20600] wins.
   ([S-14500]). The gap and the content scale are inside the cells. The content gets the spare room under a cell and
   lays it out as it lays out any size in its range. So the painted box ([S-2446]), a resize, a Shift+arrow, a refit
   ([S-2447]), a new widget (its Natural rounded up) and a display, DPI or scale change all give whole cells; a widget
-  standing on a grid line ends on one. Positions stay the gesture's (the grid, the work-area magnet [S-6609]), so the
+  standing on a grid line ends on one. Positions stay the gesture's (the grid), so the
   size is what being shown changes; a card's edge stored off its line is put on the nearest ([S-11892], [S-19624]). A
   scene and the add page's pictures paint whole cells too (one path, no off-grid layout). The overlay draws each line
   on the whole DIP a card edge there is put on (`GridGeometry.WholeDip`, [S-11872]), so edge and line share their

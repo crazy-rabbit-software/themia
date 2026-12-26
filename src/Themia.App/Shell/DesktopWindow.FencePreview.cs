@@ -42,20 +42,12 @@ internal sealed partial class DesktopWindow
             return false;
         }
 
-        // [S-20904] What no fence takes stands where the drop will leave it; an icon over a fence that does not take it stays under
-        // the pointer, the drop alone puts it beside.
-        var places = moving.Any(c => !next.Landed.Contains(c.Model.Id)) ? Settle(landed!, next) : null;
+        // An icon over a fence that does not take it stays under the pointer, the drop alone puts it beside.
         foreach (var card in moving)
         {
             var id = card.Model.Id;
             var at = next.Rects.TryGetValue(id, out var rect) ? rect : landed![id];
-            if (!next.Free.TryGetValue(id, out var free) || Lattice.Same(free, at))
-            {
-                at = places?.Place(id) ?? at;
-            }
-
-            card.SetLiveRect(at);
-            card.FollowMove(GridGeometry.PaintedCell(at, Metrics, RasterScale));
+            Carry(card, at);
 
             // Never collapsed: the held card has the pointer, and one that goes loses it.
             card.SetTucked(next.Hidden.Contains(id));

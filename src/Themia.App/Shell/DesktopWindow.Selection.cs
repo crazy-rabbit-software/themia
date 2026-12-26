@@ -411,7 +411,7 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>
-    /// [S-11890] The moving cards where the block lands ([S-20904]: where they will stand once it has); [S-20220] where a fence is in it, as letting go now would leave them, the
+    /// [S-11890] The moving cards where the block lands, [S-24502] in the pointer's cell on every display; [S-20220] where a fence is in it, as letting go now would leave them, the
     /// fence's items making room. <paramref name="away"/>: they would land elsewhere, so no fence of this display takes them.
     /// </summary>
     private void StandMove(MoveSession move, bool away)
@@ -427,13 +427,21 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        var places = away ? null : Settle(at, null);
         foreach (var (moving, _) in move.Cards)
         {
-            var rect = places?.Place(moving.Model.Id) ?? at[moving.Model.Id];
-            moving.SetLiveRect(rect);
-            moving.FollowMove(GridGeometry.PaintedCell(rect, Metrics, RasterScale));
+            Carry(moving, at[moving.Model.Id]);
         }
+    }
+
+    /// <summary>[S-24503] A card a move carries at <paramref name="rect"/>: as large as it was where the pointer has it, else (a cell of a fence) that box's cell.</summary>
+    private void Carry(WidgetCard card, FracRect rect)
+    {
+        var painted = _move is { } move && move.Cards.Find(c => ReferenceEquals(c.Card, card)) is { Card: not null } held && Lattice.Same(rect, move.Block.At(held.Start, move.Block.Landing))
+            ? move.Block.Painted(held.Start, RasterScale)
+            : GridGeometry.PaintedCell(rect, Metrics, RasterScale);
+        card.SetLiveRect(rect);
+        card.Carried = painted;
+        card.FollowMove(painted);
     }
 
     /// <summary>[S-20220] A layout pass put every card where the state has it: the held move's cards and the fences under it stand as the move has them.</summary>

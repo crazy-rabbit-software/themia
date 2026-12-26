@@ -138,9 +138,6 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-2460] The frame held by <see cref="HoldBlockForCheck"/> let go.</summary>
     internal void LetBlockGoForCheck() => EndBlockResize();
 
-    /// <summary>[S-20904] The gesture held now is drawn at the pointer still: where it will stand is being worked out.</summary>
-    internal bool DebugSettling => _settling is not null;
-
     /// <summary>[S-1970] One edit-mode key as the key map decided it (<see cref="EditKeys.Decide"/>), pressed on this display.</summary>
     internal bool EditKeyForCheck(EditKeyAction action) => RunEditKey(action);
 
