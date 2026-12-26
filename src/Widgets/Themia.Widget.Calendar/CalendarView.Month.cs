@@ -175,6 +175,12 @@ internal sealed partial class CalendarView
             var strength = own ? 1 : NeighbourShade;
             shape.Background = Shaded(mark, NamedShade * strength);
             MakeOpenable(shape, span.Event);
+            if (!Openable(span.Event))
+            {
+                var days = span.Last.DayNumber - span.First.DayNumber + 1;
+                ChoosesUnder(shape, at => span.First.AddDays(Math.Clamp((int)(at * days), 0, days - 1)));
+            }
+
             panel.Stand(shape, span.Box);
             var words = Line(FamilyType.Caption, PartSide.Start, 1, new Said(Named(Title(span.Event), FamilyType.Caption, Math.Floor(span.Words.Width)), !own ? ColourRole.TextDisabled : over ? ColourRole.TextSecondary : ColourRole.TextPrimary));
             LinkEvent(words, span.Event);
@@ -196,6 +202,13 @@ internal sealed partial class CalendarView
         LinkEvent(shape, span.Event);
         panel.Stand(shape, span.Box);
     }
+
+    /// <summary>[S-24644] What stands over a day's room and opens nothing: a click on it chooses the day it is on, said by how far along it the click is.</summary>
+    private void ChoosesUnder(FrameworkElement element, Func<double, DateOnly> day) => element.Tapped += (_, args) =>
+    {
+        args.Handled = true;
+        ToggleDay(day(args.GetPosition(element).X / Math.Max(1, element.ActualWidth)));
+    };
 
     /// <summary>What a neighbour month's events keep of their strength in a cell that names them.</summary>
     private const double NeighbourShade = 0.5;
@@ -259,7 +272,14 @@ internal sealed partial class CalendarView
             }
             else
             {
+                ToolTipService.SetToolTip(element, name.Text);
                 LinkOther(element, day.Date);
+                WidgetItems.Mark(element);
+            }
+
+            if (name.Item.Event is not { } opens || !Openable(opens))
+            {
+                ChoosesUnder(element, _ => day.Date);
             }
 
             panel.Stand(element, name.Box);

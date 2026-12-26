@@ -320,15 +320,15 @@ every size; where its parts stand is one pure rule by the card's size (`MonthCar
   drawn: "A and B should be both implemented as two different layouts."): two layouts, **Month** and **Wall calendar**, laid by one rule (`MonthGrid.Of`) and drawn by one drawing. The weeks fill the
   card from the weekdays to its foot, every day as wide and as high as the next; nothing stands beside or under them, no list, no weeks' numbers (the title bar says the week, [S-21827]).
   The month's days are equally strong, over or not, a neighbour month's grey; numbers are regular. Tests `MonthGridTests.S24640_`.
-- **[S-24641]** **From 120 × 120 on** the card is its month; with a hidden or no title bar the month's name stands in its place, where that leaves the weeks 116 of height. A smaller card says today: the day's
+- **[S-24641]** **From 140 × 120 on** the card is its month; with a hidden or no title bar the month's name stands in its place, where that leaves the weeks 116 of height. A smaller card says today: the day's
   number; the date; the date and when the next event starts; the day in the largest step under its weekday and month, from 200 wide with the month's squares beside it ([S-21824]). The type, the weekdays' wording and what a cell says are chosen as for six weeks, so paging
   changes none of them, and a larger card never has smaller numbers. Lines and circles stand on whole pixels. Tests `MonthGridTests.S24641_`, `CalendarCardsTests.S24641_`.
 - **[S-24642]** **Month**: a day is its number in the middle of its cell, Caption, Body or 20 by the cell, today in a true circle of the accent. Under it a dot a calendar with events that day and one for a birthday,
-  three at the most, quieter on days that are over; hairlines between the weeks from rows of 32. A declined event has no dot. Tests `MonthGridTests.S24642_`.
+  three at the most, quieter on days that are over; a hairline under the weekdays, and between the weeks from rows of 32. A declined event has no dot. Tests `MonthGridTests.S24642_`.
 - **[S-24643]** **A trip is one soft shape** behind its days' numbers: what lasts whole days over more than one, or 24 hours and more; a night train is not one. Round where it begins and ends, straight at a week's end it goes
   on over; it ends with the month on view. A second one on the same days is a line round them in its own colour, a third its calendar's dot. Tests `MonthGridTests.S24643_`.
 - **[S-24644]** **The chosen day is marked by itself**, not by a fill: a ring round its number in the Month (round today's circle too), a frame round its cell in the Wall calendar. Its cell lights under the pointer. A click on
-  any part of a day chooses it, its tooltip names its events.
+  a day chooses it, its tooltip names its events; a name opens its event, and one with nowhere to open chooses the day it stands on.
 - **[S-24645]** **Wall calendar**: a grid of hairlines as the week's, a day's number in its cell's corner, today's cell tinted and its number in the circle. A line stops where a bar goes through it. Tests `MonthGridTests.S24645_`.
 - **[S-24646]** **A cell names its events** from 56 by 49 on: a stripe in the calendar's colour and the name, on two lines where every event of the day stands and a line is left; what does not stand is
   "+2" beside the number. The first to give way is what was declined (struck where it stands), then what is over today, then what stands at one time on four days of a week or more (a daily standup). In cells under 76 wide the lines stand closer. A name opens, joins and has its menu

@@ -94,7 +94,7 @@ public sealed record MonthGrid(
     IReadOnlyList<MonthSpan> Spans)
 {
     /// <summary>[S-24641] The least room of a month: seven numbers beside each other, the weekdays over six weeks of them. A smaller card says today.</summary>
-    public const double LeastWidth = 120, LeastHeight = 120;
+    public const double LeastWidth = 140, LeastHeight = 120;
 
     /// <summary>[S-24646] The least cell that says its events by name.</summary>
     public const double NamedColumn = 56, NamedRow = 49;
@@ -141,8 +141,6 @@ public sealed record MonthGrid(
         public double Hair => CalendarSizing.WholeLine(FamilyShape.Hairline, Scale);
     }
 
-    private static double SideOf(GraphBox room) => room.Width >= CardForms.Of(CalendarBar.LeastWidth) ? FamilySpace.Inset : FamilySpace.S1;
-
     private static Frame FrameOf(GraphBox room, int weeks, double start, double end, double foot, double scale)
     {
         var s = double.IsFinite(scale) && scale > 0 ? scale : 1;
@@ -169,7 +167,7 @@ public sealed record MonthGrid(
 
     private static MonthGrid Numbers(MonthFacts facts, GraphBox room, IReadOnlyList<DateOnly> weeks, double scale)
     {
-        var side = SideOf(room);
+        var side = FamilySpace.Inset;
         var frame = FrameOf(room, weeks.Count, side, room.Width - side, FamilySpace.S1, scale);
         var (six, column) = (frame.SixRow, frame.Column);
 
@@ -233,20 +231,21 @@ public sealed record MonthGrid(
             return [.. marks.Select((m, i) => new MonthDot(m.Item, m.Stands, new GraphBox(from + (i * (dot + between)), round.Y + disc + gap, dot, dot)))];
         }
 
-        var ruled = six >= CardForms.Of(32);
+        // Between low rows no line has room: the one under the weekdays stands alone.
+        var ruled = six >= CardForms.Of(32) ? weeks.Count : 1;
         var (label, letters) = LettersOf(facts, room, frame, 0);
         return new MonthGrid(MonthLook.Numbers, label, letters, step, false,
-            ruled ? [.. Enumerable.Range(0, weeks.Count).Select(r => new GraphBox(room.X + side, frame.Y(r), room.Width - (2 * side), frame.Hair))] : [], days, spans);
+            [.. Enumerable.Range(0, ruled).Select(r => new GraphBox(room.X + side, frame.Y(r), room.Width - (2 * side), frame.Hair))], days, spans);
     }
 
     // ---- the wall calendar -------------------------------------------------------------------------------
 
     private static MonthGrid Wall(MonthFacts facts, GraphBox room, IReadOnlyList<DateOnly> weeks, double scale)
     {
-        var side = SideOf(room);
+        var side = FamilySpace.Inset;
         var small = room.Width < CardForms.Of(260);
-        var pad = side < FamilySpace.Inset ? 2.0 : small ? 3 : room.Width < CardForms.Of(600) ? 5 : 6;
-        var frame = FrameOf(room, weeks.Count, side - pad, room.Width - side, side < FamilySpace.Inset ? 2 : small ? 6 : 8, scale);
+        var pad = small ? 3.0 : room.Width < CardForms.Of(600) ? 5 : 6;
+        var frame = FrameOf(room, weeks.Count, side - pad, room.Width - side, small ? 6 : 8, scale);
         var (six, column, hair, caption) = (frame.SixRow, frame.Column, frame.Hair, FamilyType.Caption);
         var named = column >= CardForms.Of(NamedColumn) && six >= CardForms.Of(NamedRow);
         var tight = named && column < CardForms.Of(76);

@@ -37,7 +37,7 @@ public sealed class MonthGridTests
             Whole("Trip", month.AddDays(8), 6, 1), Whole("Closed", month.AddDays(9), 2, 2)];
 
     private static IEnumerable<(double Width, double Height)> Rooms()
-        => from w in Enumerable.Range(12, 89) from h in Enumerable.Range(12, 69) where w % 3 == 0 && h % 3 == 0 select (w * 10.0, h * 10.0);
+        => from w in Enumerable.Range(14, 87) from h in Enumerable.Range(12, 69) where w % 3 == 2 && h % 3 == 0 select (w * 10.0, h * 10.0);
 
     public static TheoryData<MonthLook> Looks => [MonthLook.Numbers, MonthLook.Wall];
 
