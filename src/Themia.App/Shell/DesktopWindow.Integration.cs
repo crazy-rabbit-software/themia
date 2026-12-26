@@ -61,6 +61,7 @@ internal sealed partial class DesktopWindow
 
         // [S-1017] A show in flight ends with every card at rest before the cards go.
         _show?.Stop();
+        DropAddView();
 
         // [S-802] A lease on a widget that is about to go away ends with it.
         _host.KeyboardEndOn(this);

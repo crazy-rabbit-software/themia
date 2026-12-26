@@ -36,6 +36,12 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        if (AddsView)
+        {
+            // [S-24393] The mode had it on its way down.
+            return;
+        }
+
         // [S-24141] Enter places what waits for a click; the Enter still held that began it does not.
         if (args.Key == Windows.System.VirtualKey.Enter && _host.Placing is not null && !_host.DragsPlacement)
         {
@@ -87,6 +93,10 @@ internal sealed partial class DesktopWindow
     private void OnPreviewKeyDown(object sender, KeyRoutedEventArgs args)
     {
         ForgetPress();
+        if (AddViewKeyDown(args))
+        {
+            return;
+        }
 
         // [S-20221] Escape while a move is held gives the move up, before it is anything else's.
         if (args.Key == Windows.System.VirtualKey.Escape && _move is { Moved: true } move)

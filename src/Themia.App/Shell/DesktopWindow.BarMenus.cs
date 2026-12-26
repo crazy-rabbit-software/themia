@@ -86,7 +86,7 @@ internal sealed partial class DesktopWindow
             SettingsPageId.General => () => PageRows.Of(SettingsPages.General(settings)),
             SettingsPageId.Accounts => () => PageRows.Of(SettingsPages.Accounts(settings)),
             SettingsPageId.Display => () => PageRows.Of(SettingsPages.Display(display)),
-            SettingsPageId.Views => () => PageRows.Of(SettingsPages.Views(views), desk: Backdrop),
+            SettingsPageId.Views => () => PageRows.Of(SettingsPages.Views(views)),
 
             // [S-2311] Its preview: this display's wallpaper and real cards in the design as it stands; [S-2364] kept.
             _ => () => PageRows.Of(SettingsPages.Appearance(settings), KeptPreview, Backdrop),
@@ -164,6 +164,8 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        CancelAddView();
+
         // [S-24145] Unplaced icons is the first group of the icon gallery: a way to its page opens that.
         if (page == SettingsPageId.DesktopItems)
         {
@@ -206,6 +208,7 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        CancelAddView();
         if (!_open.IsSelection)
         {
             CloseFlyout(focusEntry: false);

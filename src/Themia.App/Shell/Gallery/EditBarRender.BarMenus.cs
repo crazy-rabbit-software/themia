@@ -32,8 +32,6 @@ internal static partial class EditBarRender
     /// <summary>[S-2328] The Views page's shots; <c>--render editbar --only views</c> draws these alone.</summary>
     private static async Task ViewsShots(Grid screen, string outDir, string theme)
     {
-        // [S-23465] The views' pictures stand on it.
-        using var wallpaper = System.IO.File.Exists(PreviewWallpaper) ? RenderWallpaper.Use(PreviewWallpaper, new Core.Geometry.ScreenMetrics(1920, 1200)) : null;
         var work = ViewsMenu.Keys.View("work");
         (string Name, int Views, string? Key, string? Click)[] views =
         [
@@ -41,8 +39,7 @@ internal static partial class EditBarRender
             ("-open", 5, work, null),
             ("-icon", 5, ViewsMenu.Keys.Icon("work"), null),
             ("-colour", 5, ViewsMenu.Keys.Colour("work"), null),
-            ("-add", 2, ViewsMenu.Keys.Add, null),
-            ("-add-end", 2, ViewsMenu.Keys.Add, "<end>"),
+            ("-few", 2, null, null),
             ("-many", 40, null, null),
             ("-many-end", 40, null, "<end>"),
         ];
@@ -50,7 +47,7 @@ internal static partial class EditBarRender
         foreach (var (name, count, key, click) in views)
         {
             var host = new RenderViewsHost(count);
-            var view = new PageView(() => PageRows.Of(SettingsPages.Views(host), desk: RenderWallpaper.Backdrop));
+            var view = new PageView(() => PageRows.Of(SettingsPages.Views(host)));
             host.Page = view;
             await PageShot(screen, System.IO.Path.Combine(outDir, $"page-{theme}-views{name}.png"), SettingsPageId.Views, view, () => SettingsPages.Views(host), key, page =>
             {
@@ -171,7 +168,7 @@ internal static partial class EditBarRender
             Page?.Show();
         }
 
-        public void Add(ViewTemplate? filled)
+        public void Add()
         {
             // ignore: a render adds no view.
         }

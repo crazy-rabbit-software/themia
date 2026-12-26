@@ -558,6 +558,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
             : _widgetGallery is { Building: true } ? "the gallery's cards still being built"
             : _show is not null ? $"its {_show.Mode} intro playing"
             : _chromeRun is not null ? "edit mode's look on its way"
+            : AddViewBusyForCheck is { } adds ? adds
             : _glides.Count > 0 ? $"{_glides.Count} card(s) gliding"
             : null;
 

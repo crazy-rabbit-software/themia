@@ -157,11 +157,11 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>[S-1002] [S-23510] The wave over the layout's widgets that draw something, before any card of it is built.</summary>
-    private IntroPlan PlanIntro(Arrangement layout, DipPoint from)
+    private IntroPlan PlanIntro(Arrangement layout, DipPoint from) => PlanIntro(layout, from, Metrics, HiddenByFences(layout));
+
+    private IntroPlan PlanIntro(Arrangement layout, DipPoint from, ScreenMetrics screen, HashSet<string> hidden)
     {
-        var screen = Metrics;
         var scale = RasterScale;
-        var hidden = HiddenByFences(layout);
         var shown = layout.Widgets.Where(w => !hidden.Contains(w.Id)).ToList();
         var index = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var widget in shown)

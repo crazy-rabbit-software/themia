@@ -103,6 +103,7 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        CancelAddView();
         CloseFlyout(focusEntry: false);
         CloseWidgetGallery();
         _galleryArea = null;

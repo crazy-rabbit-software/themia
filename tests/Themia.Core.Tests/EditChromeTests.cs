@@ -10,6 +10,18 @@ namespace Themia.Core.Tests;
 public sealed class EditChromeTests
 {
     [Fact]
+    public void S24390_while_a_view_is_added_edit_mode_draws_nothing_and_its_end_is_the_locked_desktop()
+    {
+        var adds = EditChrome.Wanted(editing: true, holds: false, addsView: true);
+
+        Assert.Equal(new EditChromeLook(1, 0, 0, 0, 0, 0), adds);
+        Assert.Equal(EditChromeLook.None, EditChrome.Wanted(editing: false, holds: false, addsView: true));
+
+        // The bar slides away as fast as it does for a move, and back.
+        Assert.Equal(EditChrome.AsideMs, EditChrome.Ms(adds));
+    }
+
+    [Fact]
     public void S23580_a_gesture_leaves_the_centre_lines_and_the_held_widgets_marks_alone()
     {
         Assert.Equal(EditChromeLook.Whole, EditChrome.Wanted(editing: true, holds: false));

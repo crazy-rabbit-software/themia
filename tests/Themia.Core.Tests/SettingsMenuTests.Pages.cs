@@ -163,7 +163,7 @@ public sealed partial class SettingsMenuTests
         var views = SettingsPages.Views(world.Views);
 
         Assert.Equal([DisplayMenu.Keys.Heading, DisplayMenu.Keys.All], display.Sections.Select(s => s.Key));
-        Assert.Equal([ViewsMenu.Keys.Heading, ViewsMenu.Keys.Add], views.Sections.Select(s => s.Key));
+        Assert.Equal([ViewsMenu.Keys.Heading], views.Sections.Select(s => s.Key));
         Assert.All(views.Sections[0].Lines.OfType<SettingsSubmenu>(), i => Assert.NotNull(i.Order));
     }
 

@@ -22,6 +22,7 @@ internal static partial class RenderCommands
         DisplaysCheck.Command,
         FullScreenCheck.Command,
         EditModeCheck.Command,
+        AddViewCheck.Command,
         ScaledRender.Command,
 
         // the real-host checks and the benches
@@ -30,7 +31,6 @@ internal static partial class RenderCommands
         DragBench.Command,
         UiBench.Command,
         LayoutCycleCheck.Command,
-        ViewPicturesCheck.Command,
         StartupCheck.Command,
         SwitchCheck.Command,
         ResourceCheck.Command,

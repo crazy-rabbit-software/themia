@@ -64,7 +64,7 @@ public sealed class ViewsMenuTests
             Mutations++;
         }
 
-        public void Add(ViewTemplate? filled) => Log.Add("add " + (filled?.Id ?? "empty"));
+        public void Add() => Log.Add("add");
 
         public void Duplicate(string viewId) => Log.Add("duplicate " + viewId);
 
@@ -99,7 +99,7 @@ public sealed class ViewsMenuTests
         Assert.All(Cards(new FakeHost()), c => Assert.True(c.Card));
 
         var page = SettingsPages.Views(new FakeHost());
-        Assert.Equal([ViewsMenu.Keys.Heading, ViewsMenu.Keys.Add], page.Sections.Select(s => s.Key));
+        Assert.Equal([ViewsMenu.Keys.Heading], page.Sections.Select(s => s.Key));
     }
 
     [Fact]
@@ -241,18 +241,15 @@ public sealed class ViewsMenuTests
     }
 
     [Fact]
-    public void S1065_S22971_add_a_view_opens_what_it_may_start_as_and_a_pick_asks_the_host()
+    public void S24390_add_a_view_is_one_button_that_asks_the_host()
     {
-        // Core's registry holds no widget, so no prefilled view is offered here (ViewTemplatesTests has them): the empty one always is.
         var host = new FakeHost();
-        var add = Assert.IsType<SettingsSubmenu>(ViewsMenu.Root(host).Single(l => l.Key == ViewsMenu.Keys.Add));
-        var tile = Assert.IsType<SettingsTiles>(Assert.Single(add.Lines)).Tiles[0];
+        var add = Assert.IsType<SettingsCommand>(ViewsMenu.Root(host).Single(l => l.Key == ViewsMenu.Keys.Add));
 
-        Assert.Equal((ViewsMenu.Keys.Start("empty"), Str.ViewTemplates_Empty.Text()), (tile.Key, tile.Text));
-        Assert.Null(tile.Picture);
-        tile.Run();
+        Assert.Equal((Str.SettingsPages_Views_Add.Text(), null, null), (add.Text, add.Value, add.Caption));
+        add.Run();
 
-        Assert.Equal(["add empty"], host.Log);
+        Assert.Equal(["add"], host.Log);
     }
 
     [Fact]

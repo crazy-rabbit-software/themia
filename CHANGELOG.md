@@ -56,7 +56,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - With Themia Pro, the Licence tab in Settings thanks you with confetti and shows your views and widgets as unlimited.
 - The mail, calendar and contacts servers under Add an account show the logos of the services they are for.
 - Exporting settings says what the file holds. Everything that asks "are you sure?" now asks in a Windows dialog.
-- Add a view offers seven ready-made views: Focus, My day, This PC, Weather, Music, News and stocks, and Files. Each is shown with its real widgets, in your look and over your wallpaper.
+- Add a view shows each view on your own screen before you add it: seven ready-made ones, Focus, My day, This PC, Weather, Music, News and stocks, and Files, and an empty one. Pick one at the bottom of the screen, then press Add.
+- A new view has all your desktop icons on it from the start, clear of its widgets.
 - Each view has a switch for placing new desktop icons on it. A view's icons are the ones you placed there.
 - Reordering views and lists shows the new order while you drag.
 - In Settings, what a card opens stands on a background of its own, and a display's settings are grouped.

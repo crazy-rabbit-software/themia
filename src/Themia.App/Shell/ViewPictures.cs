@@ -10,6 +10,7 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
@@ -100,7 +101,9 @@ internal sealed class ViewPictures
 
                 if (!Kept.TryGetValue(id, out var picture))
                 {
-                    if (ViewTemplates.Find(id) is not { } template)
+                    // [S-24391] The empty view is the wallpaper alone.
+                    var template = ViewTemplates.Find(id);
+                    if (template is null && id != AddViewMode.Empty)
                     {
                         Log.Warn(Scope, $"no view '{id}' to draw; its tile keeps its glyph");
                         continue;
@@ -109,7 +112,7 @@ internal sealed class ViewPictures
                     ticker ??= new Ticker(_dispatcher) { Still = true };
                     samples ??= new SampleWorld(ticker, _dispatcher);
                     ground ??= await GroundAsync().ConfigureAwait(true);
-                    if (await DrawAsync(template, new Host(ticker, _backdrop) { Design = design, Samples = samples }, ground, width, stop).ConfigureAwait(true) is not { } drawn)
+                    if (await DrawAsync(id, template, new Host(ticker, _backdrop) { Design = design, Samples = samples }, ground, width, stop).ConfigureAwait(true) is not { } drawn)
                     {
                         continue;
                     }
@@ -135,10 +138,10 @@ internal sealed class ViewPictures
     private async Task<ImageSource?> GroundAsync()
         => _backdrop is null ? null : await _backdrop.PlainAsync(CancellationToken.None, Math.Max(1, (int)(_backdrop.Display.Width / Desk.Width))).ConfigureAwait(true);
 
-    private async Task<ImageSource?> DrawAsync(ViewTemplate template, Host host, ImageSource? ground, double width, CancellationToken stop)
+    private async Task<ImageSource?> DrawAsync(string id, ViewTemplate? template, Host host, ImageSource? ground, double width, CancellationToken stop)
     {
         var grid = new GridSpace((int)(Desk.Width / GridGeometry.CellDip), (int)(Desk.Height / GridGeometry.CellDip));
-        var widgets = ViewTemplates.View(template, new ScaleScreen(grid, grid)).Design.Widgets;
+        IReadOnlyList<WidgetInstance> widgets = template is null ? [] : ViewTemplates.View(template, new ScaleScreen(grid, grid)).Design.Widgets;
         var rects = SizeFit.ShownAll(widgets, w => SizeFit.Limits(w, Desk, 1), Desk);
         var scene = new Canvas { Width = Desk.Width, Height = Desk.Height, Background = ShellBrush.Of(ShellRole.CardSecondary) };
         scene.Children.Add(new Image { Source = ground, Stretch = Stretch.UniformToFill, Width = Desk.Width, Height = Desk.Height });
@@ -187,7 +190,7 @@ internal sealed class ViewPictures
         }
         catch (Exception ex)
         {
-            Log.Warn(Scope, $"the view '{template.Id}' could not be drawn; its tile keeps its glyph", ex);
+            Log.Warn(Scope, $"the view '{id}' could not be drawn; its tile keeps its glyph", ex);
             return null;
         }
         finally

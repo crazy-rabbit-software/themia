@@ -41,21 +41,16 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   is ever deleted or hidden for being over the limit; moving, editing and deleting are never gated.
   Import is a replacement, not a create, and is not gated.
 - **[S-22971]** **A new view may start filled** (owner, 2026-12-25: "when adding a view there should be a few views that you can choose from that are
-  prefilled with ideas of how you could use themia. create a few nice premade layouts for this."). **Add a view** opens on tiles, each a picture of the view ([S-23465]) over
-  its name, what it is for in its tooltip: **Empty view**, then **Focus** (the clock, a focus session, a note, the tasks), **My day** (clock, date, next event and the day; mail and tasks), **This PC**
-  (processes and drives; CPU, GPU, memory, disk and network), **Weather**, **Music**, **News and stocks** and **Files**. They are data (`ViewTemplates`: blocks at a desktop's edges, their
-  widgets touching, in DIPs), laid in whole grid cells at the display's grid and scale and the user's own look. A template whose kinds a build lacks is not offered. The view is shown on this display and has the template's
-  name and icon; a widget that needs an account, a feed or a place asks for it as when added by hand. The free limits count its view and its widgets
-  ([S-1065]: refused whole, with the notice). Rendered as `page-*-views-add` and, whole, by `--render view <id> <out.png>`. Tests `ViewTemplatesTests.S22971_`.
-- **[S-23465]** **Add a view shows the views themselves** (owner, 2026-12-25: "the Add a view previews should not only be schematical but real previews, they should
-  also be a little bigger"). Its tiles stand two across, 16:9 (they were four, with a box per widget). A picture is the view made for a 1280 × 720 desktop, its widgets
-  real cards on their samples ([S-11850]) in the user's own look, theme and language, joined as on the desktop, over the display's wallpaper (`ViewPictures`). The page shows
-  first, each tile its glyph; then one view after another is built a card at a time at low priority in a clipped stage, drawn to a bitmap and let go: nothing of it ticks or reads
-  this PC. A page that closes stops the one under way. The bitmaps are kept while the app runs and drawn again when the look, theme, language, width or wallpaper is
-  another. The empty view keeps its glyph. Rendered as `page-*-views-add` and `-add-end`.
-- **[S-24105]** **The pictures come in the real flyout too** (owner, 2026-12-26: "adding a view still does not have a proper "live" preview, just an icon that is
-  shown bigger"). The flyout hangs its page anew as it opens; the tiles took that for the page's end, stopped at the first view and never went on, so every
-  tile kept its glyph. Tiles stop only once they are gone, and go on when they come back. `--check view-pictures <out.txt>` opens the page as the user does and wants every picture.
+  prefilled with ideas of how you could use themia. create a few nice premade layouts for this."): **Focus** (the clock, a focus session, a note, the tasks), **My day** (clock,
+  date, next event and the day; mail and tasks), **This PC** (processes and drives; CPU, GPU, memory, disk and network), **Weather**, **Music**, **News and stocks** and **Files**.
+  They are data (`ViewTemplates`: blocks at a desktop's edges, their widgets touching, in DIPs), laid in whole grid cells at the display's grid and scale and the user's own
+  look. A template whose kinds a build lacks is not offered. The view has the template's name and icon; a widget that needs an account, a feed or a place asks for it as when
+  added by hand. The free limits count its view and its widgets ([S-1065]: refused whole, with the notice). Drawn whole by `--render view <id> <out.png>`. Tests `ViewTemplatesTests.S22971_`.
+- **[S-23465]** **Their pictures are real** (owner, 2026-12-25: "the Add a view previews should not only be schematical but real previews"). A picture is the view made for a
+  1280 × 720 desktop, its widgets real cards on their samples ([S-11850]) in the user's own look, theme and language, joined as on the desktop, over the display's wallpaper
+  (`ViewPictures`); the empty view's is the wallpaper alone. One view after another is built a card at a time at low priority in a clipped stage, drawn to a bitmap and let go:
+  nothing of it ticks or reads this PC. The bitmaps are kept while the app runs and drawn again when the look, theme, language, width or wallpaper is another. They show the
+  widgets, not the desktop's icons, which would be specks.
 - **[S-1066]** Offline grace: 7 days from the last Store "owned" on this PC, when the Store cannot be
   asked (also before its first answer, so a Pro user never starts limited). A confirmation dated
   more than 10 minutes in the future gives none.
@@ -201,6 +196,41 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   Microsoft account). Not verified here: anything needing a published Store listing (purchase
   dialog, price, licence events, offline grace with a real Store), and the sideloaded package itself
   (no certificate may be made on this machine) — see `docs/STORE.md`.
+
+### Add-view mode
+
+Owner, 2026-12-26: "there should just be an add a view button, not the previews yet, then it should go into add view mode where the topmenu is hidden and on the bottom there
+comes up a selector of the different premade views and also hte empy one. a horizontal selector, when you click it previews it on your screen, then there is also an add button to
+add them." And: "the icons / desktop folder contents should also always be placed on the previews / final added view as well, all of them."
+
+- **[S-24390]** **One button leads into a mode.** The Views page ends with **Add a view**, a button and nothing more; a way in from outside (`RequestSettings("views/add")`) does
+  the same and turns edit mode on. The page closes, the edit bar slides away as it does while a widget is moved ([S-23581]) with the grid, the marks and the view bar, and the bar
+  of views slides in at the foot of that display, inside its work area. It leaves as it came. The mode is on one display at a time, the one whose bar was used; the others stay as
+  they are, and beginning it on another ends it on the first. Tests `EditChromeTests.S24390_`, `ViewsMenuTests.S24390_`; `--check add-view <outDir>` drives all of this section
+  through a real host over a stand-in desktop folder.
+- **[S-24391]** **The bar of views** (`AddViewBar`, in the edit bar's look): the prefilled views in their order, then **Empty view** last, each a picture ([S-23465]) over its name,
+  what it is for in its tooltip; the one shown wears an accent ring. At its end, never scrolled away, **Add** in the accent and **Cancel** under it. The first view is shown as the
+  mode begins, so the screen is never a puzzle. Which views, their order and the one chosen are Core's (`AddViewMode`).
+- **[S-24392]** Where the views do not fit, the row scrolls sideways: by the wheel, a view a notch, by its scroll bar, and by itself so the view chosen is in sight.
+- **[S-24393]** **Keys**: Left and Right to the next view and Home and End to the first and the last, each shown at once (mirrored in a language written from the right), Enter
+  adds, Escape cancels, Tab goes on to Add and Cancel. Every other key does nothing: no edit key reaches the widgets behind.
+- **[S-24394]** **The view shown is the view added**, made once and whole (`NewViews`): the widgets as [S-22971] lays them and **every item of the desktop folder**, each once, clear
+  of every widget and of each other, inside the visible desktop. An item another view keeps in a fence stands here too (a fence is its view's own); a fence the new view brings
+  holds what its rules say and the rest stands free. The view's **Place new desktop icons** is on. Tests `NewViewsTests.S24394_` (every view, 0 to 400 items, three displays and a
+  small one, the taskbar at the foot and at a side, the three icon layouts).
+- **[S-24395]** The icons fill the free cells as Windows fills a desktop: down the first column, then the next, at the desktop's icon size and layout, in line with each other round
+  the widgets; only where that leaves some out does each take the first cells it fits.
+- **[S-24396]** Where they do not all find room, the widgets give way first: made smaller together (85, 70, then 60 %) while each keeps its least size.
+- **[S-24397]** Where that is not enough, all of them stand in one fence, **Desktop**, in the largest free room beside the widgets, and it scrolls. Nothing is left out and nothing
+  waits unplaced.
+- **[S-24398]** **Shown for real.** The view stands on the whole display over the user's own wallpaper and in their own look, their own widgets out of sight: real cards on their
+  samples on a preview's host, the icons the real ones. Nothing of it is stored, synced, asked of a service or undoable, no file is touched, and a click on it does nothing. A
+  click on a tile takes the last one down and builds this one a few cards a frame, in the user's own view-change animation from the click ([S-23502], [S-23510]; none where Windows'
+  animations are off). First cards within 300 ms (`--check add-view --times`). What a preview built goes with it.
+- **[S-24399]** **Add** puts the very view shown at the end of the views and shows it there, one undo step; edit mode goes on with its bar back. The real cards are built behind the
+  preview and take its place when they stand. Past the free limit nothing happens but the notice that says why ([S-1065]), over the bar, and the mode stays. **Cancel**, Escape,
+  leaving edit mode, opening a page or a gallery, a widget carried on any display, a full-screen app and a display that goes all end it: the view and the state from before, byte for
+  byte. An item that comes or goes, another size, look, icon size or language meanwhile: the preview is made again in place.
 
 ## Version notes (VERSIONS)
 

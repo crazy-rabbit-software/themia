@@ -156,7 +156,7 @@ public sealed partial class SettingOwnershipTests
             // ignore: a command.
         }
 
-        public void Add(ViewTemplate? filled)
+        public void Add()
         {
             // ignore: a command.
         }

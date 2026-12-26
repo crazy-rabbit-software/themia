@@ -240,6 +240,7 @@ internal sealed partial class DesktopWindow
         }
 
         _closed = true;
+        DropAddView();
         LayoutRescue.Forget(this);
         _host.SyncJudgesLook();
         EndPause("its surface is closed");

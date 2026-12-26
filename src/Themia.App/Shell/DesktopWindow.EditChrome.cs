@@ -70,7 +70,13 @@ internal sealed partial class DesktopWindow
         }
 
         var holds = _host.HoldsWidgets || _host.Placing is not null;
-        var to = EditChrome.Wanted(EditMode, holds, BarTakesDrop, _host.JudgesLook);
+        if (holds)
+        {
+            // [S-24399] What is carried may land here: on the view there is, not on one that is only shown.
+            CancelAddView();
+        }
+
+        var to = EditChrome.Wanted(EditMode, holds, BarTakesDrop, _host.JudgesLook, AddsView);
         if (holds)
         {
             var held = HeldCards().ToHashSet();
@@ -93,6 +99,11 @@ internal sealed partial class DesktopWindow
         if (to == _chromeTo)
         {
             DrawChrome(_chrome);
+            if (_addGoes is { } gone)
+            {
+                FinishAddViewBar(gone);
+            }
+
             return;
         }
 
@@ -160,6 +171,11 @@ internal sealed partial class DesktopWindow
         {
             EndLeaving();
         }
+
+        if (_addGoes is { } gone)
+        {
+            FinishAddViewBar(gone);
+        }
     }
 
     /// <summary>[S-23580] Every part at its strength in <paramref name="look"/>.</summary>
@@ -191,6 +207,13 @@ internal sealed partial class DesktopWindow
         // [S-23585] By edit mode's own strength: a gesture never moves the view bar.
         _viewBarSlide.Y = _viewBarRun.From * (EditMode ? 1 - look.Editing : look.Editing);
         _barLayer.Opacity = _viewBarRun.Fades ? look.Editing : 1;
+
+        // [S-24390] The view bar names the views there are: away with the edit bar while one is being added.
+        if ((_addView ?? _addGoes) is not null)
+        {
+            _barLayer.Opacity *= EditMode ? look.Bar : 1;
+            DrawAddViewBar(look);
+        }
     }
 
     /// <summary>Every card's marks at its strength, over the plates' own and never twice: they fade with edit mode as the bar does.</summary>

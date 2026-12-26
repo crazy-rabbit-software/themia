@@ -37,27 +37,24 @@ internal static class PageRows
         Widget,
     }
 
-    /// <summary>What a page's live parts are drawn with: its preview, and [S-23465] its display's wallpaper.</summary>
-    private sealed record Live(Func<FrameworkElement>? Preview, Backdrop? Desk);
-
     /// <summary>
     /// [S-2301] A settings page's sections as drawn; [S-2311] its preview (the Appearance's) built by
-    /// <paramref name="preview"/>, the page's host's: real cards on its display's wallpaper; [S-23465] <paramref name="desk"/> the wallpaper its small desktops stand on.
+    /// <paramref name="preview"/>, the page's host's: real cards on its display's wallpaper.
     /// </summary>
-    public static PageModel Of(SettingsPage page, Func<FrameworkElement>? preview = null, Backdrop? desk = null)
+    public static PageModel Of(SettingsPage page, Func<FrameworkElement>? preview = null)
     {
         ArgumentNullException.ThrowIfNull(page);
-        return new PageModel(page.Id.ToString(), [.. page.Sections.Select(s => new PageSection(s.Key, s.Heading, [.. s.Lines.Select(l => Of(l, preview, desk))]))])
+        return new PageModel(page.Id.ToString(), [.. page.Sections.Select(s => new PageSection(s.Key, s.Heading, [.. s.Lines.Select(l => Of(l, preview))]))])
         {
             Tabs = [.. page.Tabs.Select(t => new PageTab(t.Key, t.Title, t.Sections))],
         };
     }
 
     /// <summary>[S-2302] One settings line as a row; a line with a picture shows it as its icon ([S-3581]).</summary>
-    public static PageRow Of(SettingsLine line, Func<FrameworkElement>? preview = null, Backdrop? desk = null)
+    public static PageRow Of(SettingsLine line, Func<FrameworkElement>? preview = null)
     {
         ArgumentNullException.ThrowIfNull(line);
-        return Row(line, line.Key, Source.Settings, new Live(preview, desk));
+        return Row(line, line.Key, Source.Settings, preview);
     }
 
     /// <summary>
@@ -72,14 +69,14 @@ internal static class PageRows
     }
 
     /// <summary>The rows of <paramref name="lines"/> under the row keyed <paramref name="parent"/>.</summary>
-    private static List<PageRow> Children(IReadOnlyList<SettingsLine> lines, string parent, Source source, Live? live)
+    private static List<PageRow> Children(IReadOnlyList<SettingsLine> lines, string parent, Source source, Func<FrameworkElement>? preview)
     {
         var rows = new List<PageRow>(lines.Count);
         for (var i = 0; i < lines.Count; i++)
         {
             var line = lines[i];
             var key = source == Source.Settings ? line.Key : parent + "/" + (line is SettingsSeparator ? "-" + i : line.Key);
-            rows.Add(Row(line, key, source, live));
+            rows.Add(Row(line, key, source, preview));
         }
 
         return rows;
@@ -89,9 +86,9 @@ internal static class PageRows
     /// [S-2302] One line as its row keyed <paramref name="key"/>; [S-2317] its icon its own where it is a colour's, a
     /// picture's, a file's or the icon it chose; [S-2375] greyed, it says why.
     /// </summary>
-    private static PageRow Row(SettingsLine line, string key, Source source, Live? live)
+    private static PageRow Row(SettingsLine line, string key, Source source, Func<FrameworkElement>? preview)
     {
-        var row = RowOf(line, key, source, live) with
+        var row = RowOf(line, key, source, preview) with
         {
             Disabled = line.Disabled,
             Marked = line.Marked || line.GlyphColour is not null || line.Picture is not null || line.IconFile is not null,
@@ -117,7 +114,6 @@ internal static class PageRows
             PickerKey = line switch
             {
                 SettingsGauges gauges => string.Join('|', gauges.Gauges),
-                SettingsTiles tiles => string.Join('|', tiles.Tiles.Select(t => $"{t.Key}{t.Text}{t.Picture}")),
                 SettingsFont font => "font|" + font.Current,
                 SettingsIcon icon => string.Join('|', "icon", icon.Current, icon.DefaultName, icon.DefaultText),
                 _ => null,
@@ -158,14 +154,14 @@ internal static class PageRows
     private static PageRow Greyed(PageRow row, bool disabled, string? why)
         => disabled && !string.IsNullOrWhiteSpace(why) ? row with { Caption = why } : row;
 
-    private static PageRow RowOf(SettingsLine line, string key, Source source, Live? live)
+    private static PageRow RowOf(SettingsLine line, string key, Source source, Func<FrameworkElement>? preview)
     {
         var kind = SettingsRows.KindOf(line);
         var row = new PageRow(key, kind);
         Func<UIElement?>? Icon(string? glyph, string? colour = null) => source == Source.Widget
             ? glyph is null && line.IconFile is null ? null : () => ItemMenu.IconFor(glyph, line.Disabled, line.IconFile)
             : IconOf(glyph, colour);
-        List<PageRow> Under(IReadOnlyList<SettingsLine> lines, string at) => Children(lines, at, source, live);
+        List<PageRow> Under(IReadOnlyList<SettingsLine> lines, string at) => Children(lines, at, source, preview);
 
         return line switch
         {
@@ -178,7 +174,6 @@ internal static class PageRows
                 Picker = () => new UsageGauges(gauges.Gauges),
                 Celebrates = gauges.Gauges.Any(g => g.Unlimited),
             },
-            SettingsTiles tiles => row with { Picker = () => new PictureTiles(tiles.Tiles, live?.Desk) },
             SettingsReading reading => row with
             {
                 Text = reading.Text,

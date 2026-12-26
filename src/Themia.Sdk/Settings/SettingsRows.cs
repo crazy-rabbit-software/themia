@@ -42,9 +42,6 @@ public enum SettingsRowKind
     /// <summary>[S-3571] Gauges side by side: what is used of an allowance.</summary>
     Gauges,
 
-    /// <summary>[S-22971] Things picked by their pictures, side by side.</summary>
-    Tiles,
-
     /// <summary>[S-24352] The styles as tiles under their own head, bare on the page.</summary>
     Styles,
 
@@ -125,7 +122,6 @@ public static class SettingsRows
             SettingsItem => SettingsRowKind.Item,
             SettingsNote or SettingsReading => SettingsRowKind.Note,
             SettingsGauges => SettingsRowKind.Gauges,
-            SettingsTiles => SettingsRowKind.Tiles,
             SettingsHeading => SettingsRowKind.Heading,
             SettingsRadio => SettingsRowKind.Radio,
             SettingsChoice { Filter: not null } => SettingsRowKind.Lookup,
@@ -194,7 +190,7 @@ public static class SettingsRows
                     Close();
                     headed = true;
                     break;
-                case SettingsRowKind.Note or SettingsRowKind.Gauges or SettingsRowKind.Tiles:
+                case SettingsRowKind.Note or SettingsRowKind.Gauges:
                     break;
                 case SettingsRowKind.Radio or SettingsRowKind.Item when last == now:
                     break;

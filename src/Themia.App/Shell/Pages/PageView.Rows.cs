@@ -52,7 +52,6 @@ internal sealed partial class PageView
             SettingsRowKind.Item => PartField.Row(this, row),
             SettingsRowKind.Note => NoteRow(row, first),
             SettingsRowKind.Gauges => new Border { Padding = new Thickness(P.IconAt, Fluent.Space1, P.EndInset, Fluent.Space4), Child = row.Picker?.Invoke() },
-            SettingsRowKind.Tiles => new Border { Padding = new Thickness(P.IconAt, Fluent.Space3, P.EndInset, Fluent.Space3), Child = row.Picker?.Invoke() },
             SettingsRowKind.Heading => HeadingRow(row),
             SettingsRowKind.Radio => ChoiceField.Option(row),
             SettingsRowKind.SubPage => SubPageRow(row),

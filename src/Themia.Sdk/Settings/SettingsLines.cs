@@ -161,13 +161,6 @@ public sealed record SettingsReading(string Key, string Text, string? Glyph, str
     public SettingsCommand? Beside { get; init; }
 }
 
-/// <summary>[S-22971] One thing picked by its picture: its name under it, what it is about in its tip.</summary>
-/// <param name="Picture">[S-23465] What the host draws of it (a prefilled view's id); null: its glyph alone.</param>
-public sealed record SettingsTile(string Key, string Text, string About, string Glyph, string? Picture, Action Run);
-
-/// <summary>[S-22971] Things picked by their pictures, side by side; a click does it.</summary>
-public sealed record SettingsTiles(string Key, IReadOnlyList<SettingsTile> Tiles) : SettingsLine(Key);
-
 /// <summary>[S-3571] One gauge of <see cref="SettingsGauges"/>: what it counts, how much of it ("2 of 3"), and how far that fills it (0..1, more is full).</summary>
 public sealed record SettingsGauge(string Text, string Value, double Share)
 {
