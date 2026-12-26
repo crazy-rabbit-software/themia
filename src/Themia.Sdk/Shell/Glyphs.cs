@@ -317,6 +317,8 @@ public static class Glyphs
     // The About page.
     public static readonly string Themia = From(0xE8A9);
     public static readonly string Home = From(0xE80F);
+    /// <summary>A briefcase: the view switcher's sample.</summary>
+    public static readonly string Work = From(0xE821);
     public static readonly string Export = From(0xEDE1);
     public static readonly string Import = From(0xE8B5);
     public static readonly string Code = From(0xE943);

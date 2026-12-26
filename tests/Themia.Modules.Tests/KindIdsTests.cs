@@ -33,7 +33,7 @@ public sealed class KindIdsTests
         "recentFiles", "recycleBin", "rss",
         "scratchpad", "screenTime", "screenTimeApps",
         "solarNoon", "stock", "stopwatch",
-        "sun", "sunrise", "sunset", "tasks", "text", "topProcesses", "videoStream", "volume", "weatherCloudCover",
+        "sun", "sunrise", "sunset", "tasks", "text", "topProcesses", "videoStream", "viewSwitcher", "volume", "weatherCloudCover",
         "weatherFeelsLike", "weatherForecast", "weatherGusts", "weatherHighLow", "weatherHumidity", "weatherNow",
         "weatherPrecipitation", "weatherPressure", "weatherSunrise", "weatherSunset",
         "weatherTemperature", "weatherUv", "weatherWind",

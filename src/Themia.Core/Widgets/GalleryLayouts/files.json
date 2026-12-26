@@ -64,6 +64,33 @@
               "h": 19
             }
           ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "viewSwitcher",
+              "x": 0,
+              "y": 0,
+              "w": 40,
+              "h": 4
+            },
+            {
+              "pick": "viewSwitcher",
+              "style": "select",
+              "x": 41,
+              "y": 0,
+              "w": 27,
+              "h": 4
+            },
+            {
+              "pick": "viewSwitcher",
+              "style": "cycle",
+              "x": 69,
+              "y": 0,
+              "w": 27,
+              "h": 4
+            }
+          ]
         }
       ]
     },
@@ -121,6 +148,26 @@
               "y": 24,
               "w": 49,
               "h": 13
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "viewSwitcher",
+              "style": "arrows",
+              "x": 0,
+              "y": 0,
+              "w": 34,
+              "h": 4
+            },
+            {
+              "pick": "viewSwitcher",
+              "style": "dots",
+              "x": 35,
+              "y": 0,
+              "w": 14,
+              "h": 4
             }
           ]
         }

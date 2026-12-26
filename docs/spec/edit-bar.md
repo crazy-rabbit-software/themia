@@ -951,7 +951,7 @@ entry of `EditBar.cs`. Tests `AddPageTests`, `AddMenuTests` (the tree), `ReadyMa
   hour, air quality | sun, moon); **News & markets** (stocks, exchange rates | feed); **Music & media** (now playing,
   audio visualizer, volume, mixer | gallery, video stream); **Notes & tools** (notes,
   scratchpad, clipboard | habits, habit history, quote); **Files & apps** (folder,
-  shortcut, recent files, recycle bin); **System** (the CPU, memory, GPU, disk, network and ping readings, each
+  shortcut, recent files, recycle bin, the view switcher); **System** (the CPU, memory, GPU, disk, network and ping readings, each
   beside its facts' family › | the top processes, the CPU's cores, the GPU's engines, the network adapters, screen time;
   [S-17430]); **Devices & power** (Battery › meter and details, Power buttons › the
   seven | brightness, Bluetooth | drive, drive list); **Quick settings** (the thirteen
@@ -2822,6 +2822,17 @@ toolbar's snap switch. Rules in Core `ViewOps` and `ViewBarRules` (tests `ViewsT
   open (`…-menu.png`); `--only <prefix>` draws the shots whose name starts with it (`--only cycle`).
   `--render editbar --only display` draws the Display page's shots alone, `page-<theme>-display-type.png` with the Type
   (the styles) open.
+- **[S-24620]** **A widget can stand on every view as one** (`IOnEveryView`; the View switcher's Show on every view). Views hold
+  widgets of their own, so each view has one of it, as each has its own of a desktop icon, and they share an id
+  (`EveryViewId`). After every change and every undo step `EveryView.Follow` makes them one again by what differs from before the
+  change, so no command knows of it: moved, sized, coloured or set on one view, all follow; deleted or cut on one, or switched
+  off there, it goes from the others; a view made later gets it, last in the drawing order; a copy pasted beside it is another.
+  A view arranged on another grid has it at the same cells across and down and the same part of the free room, so at an edge it
+  stays at the edge. It may lie over what stands there, as any widget may. All of it is the change's own undo step
+  (`WidgetShape.EveryView`), and it counts as one widget for the licence. Views belong to no display, so it is on every
+  display's. The showcase views leave it off. Tests `EveryViewTests`, `--check switch 1 <out.txt> --widget`.
+- **[S-24621]** A card asks its display for the views (`IWidgetHost.Views`): all of them in order, the shown one marked, a change
+  told once; show one (from the last press, as the bar), duplicate one, open one's settings. A preview has none.
 
 Not ported: the original's chip "drag-over" highlight (the chip itself moves instead); the free-tier view-limit
 tooltip on the bar (licensing refuses through `AllowCreate`). Debug render:

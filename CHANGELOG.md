@@ -11,6 +11,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Added
 
+- View switcher, a new widget: switch between your views from a card, in the same five styles as the view bar. It stays in its place on every view.
 - The week calendar stands on a grid of days and hours, and all its days are equally wide.
 - The search for a stock shows well-known ones to pick with one click before you type: NVIDIA, Apple, Microsoft, Nestlé, Bitcoin and more. The searches for currencies show the common pairs and currencies, your own first.
 - Point at a day in one widget and every other widget shows it: calendars, forecast, screen time, habits, tasks, the next event and the date keep that day and dim the rest, on every display.
