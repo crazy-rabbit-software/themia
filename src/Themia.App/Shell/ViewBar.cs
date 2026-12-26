@@ -211,7 +211,7 @@ internal sealed partial class ViewBar : Grid
         _fill.Opacity = Math.Clamp(fill.Opacity, 0.2, 1);
 
         _stroke.RadiusX = _stroke.RadiusY = Math.Max(0, radius - (Fluent.Hairline / 2));
-        _stroke.Stroke = DesignApplier.UserBrush(design.BorderColor)
+        _stroke.Stroke = DesignApplier.UserBrush(design.BorderColours.In(DesignApplier.IsDark))
             ?? (look.Preview ? Family.Brush(ColourRole.TextTertiary) : ShellBrush.Of(ShellRole.CardStroke));
         var dashes = new DoubleCollection();
         if (look.Preview)

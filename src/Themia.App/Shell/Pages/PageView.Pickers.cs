@@ -105,7 +105,7 @@ internal sealed partial class PageView
             swatch.Margin = new Thickness(0, 0, Fluent.Space2, 0);
             swatch.Opacity = row.Disabled ? P.GreyedOpacity : 1;
             end.Children.Add(swatch);
-            said = Said(colour.Mixed ? Str.Groups_Page_Mixed.Text() : colour.IsFill ? ColorChoice.DescribeFill(colour.Fill!, colour.Options) : ColorChoice.Describe(colour.Chosen, colour.Options), FamilyType.Body, row.Disabled);
+            said = Said(colour.Mixed ? Str.Groups_Page_Mixed.Text() : colour.IsFill ? ColorChoice.DescribeFill(colour.Fill!, colour.Dark, colour.Options) : ColorChoice.Describe(colour.Chosen, colour.Options), FamilyType.Body, row.Disabled);
         }
         else if (row.Value is { Length: > 0 } value)
         {

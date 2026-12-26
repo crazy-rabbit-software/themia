@@ -25,8 +25,8 @@ public sealed class ViewWidget
     /// <summary>[S-6512] The widget's own item background; see <see cref="WidgetInstance.ItemBackground"/>.</summary>
     public FillChoice ItemBackground { get; set; } = new();
 
-    /// <summary>[S-6540] The widget's own item text colour, or empty; see <see cref="WidgetInstance.ItemTextColor"/>.</summary>
-    public string ItemTextColor { get; set; } = string.Empty;
+    /// <summary>[S-6540] The widget's own item text colours, or none; see <see cref="WidgetInstance.ItemTextColours"/>.</summary>
+    public ColourPair ItemTextColours { get; set; } = ColourPair.None;
 
     /// <summary>[S-6530] The widget's own content scale; see <see cref="WidgetInstance.Scale"/>.</summary>
     public double Scale { get; set; } = 1.0;
@@ -48,7 +48,7 @@ public sealed class ViewWidget
         Background = source.Background.Clone();
         BackgroundImage = source.BackgroundImage;
         ItemBackground = source.ItemBackground.Clone();
-        ItemTextColor = source.ItemTextColor;
+        ItemTextColours = source.ItemTextColours;
         Scale = source.Scale;
         Align = source.Align;
     }
@@ -61,7 +61,7 @@ public sealed class ViewWidget
         return Background.SameAs(other.Background)
             && string.Equals(BackgroundImage, other.BackgroundImage, StringComparison.Ordinal)
             && ItemBackground.SameAs(other.ItemBackground)
-            && string.Equals(ItemTextColor, other.ItemTextColor, StringComparison.Ordinal)
+            && ItemTextColours.SameAs(other.ItemTextColours)
             && Scale.Equals(other.Scale)
             && Align == other.Align;
     }

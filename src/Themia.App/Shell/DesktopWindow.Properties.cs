@@ -32,7 +32,7 @@ internal sealed partial class DesktopWindow
         SetBackground: fill => _host.SetBackground(ids, fill),
         SetStyle: style => _host.SetStyle(ids, style),
         SetItemBackground: fill => _host.SetItemBackground(ids, fill),
-        SetItemTextColor: hex => _host.SetItemTextColor(ids, hex),
+        SetItemText: colours => _host.SetItemText(ids, colours),
         SetScale: scale => _host.SetScale(ids, scale),
         SetAlign: align => _host.SetAlign(ids, align),
         Cut: _host.CutSelected,

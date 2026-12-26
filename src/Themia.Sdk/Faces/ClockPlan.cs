@@ -97,7 +97,7 @@ public static class ClockFace
     public static ClockPlan Digital(ClockSays says, double width, double height, bool bare, Func<string, TypeStep, double> measure, FacePlace place = FacePlace.Middle)
         => new Laying(says, width, height, bare, measure, place).Digital(FamilyType.Hero136);
 
-    /// <summary>[S-24341] The dial: its hands tell the time, no figures do.</summary>
+    /// <summary>[S-24411] The dial: its hands tell the time, no figures do.</summary>
     public static ClockPlan Analog(ClockSays says, double width, double height, bool bare, Func<string, TypeStep, double> measure, FacePlace place = FacePlace.Middle)
         => new Laying(says, width, height, bare, measure, place).Analog();
 
@@ -842,7 +842,7 @@ public static class ClockFace
         }
 
         /// <summary>
-        /// [S-24341] The dial alone tells the time: no figures at any size, in the lowest strip either. A city's name stands under it or beside it, whichever
+        /// [S-24411] The dial alone tells the time: no figures at any size, in the lowest strip either. A city's name stands under it or beside it, whichever
         /// leaves the larger dial.
         /// </summary>
         public ClockPlan Analog()

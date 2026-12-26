@@ -191,7 +191,10 @@ public sealed class WidgetMenuLinesTests
         Assert.Equal(0.5, colour.Opacity);
 
         colour.Choose("#405060");
-        Assert.True(FillChoice.Of("#405060", 0.5).SameAs(set[^1]));
+        // [S-24341] The mode in sight's colour: the other keeps its own.
+        Assert.Equal(0.5, set[^1].Opacity);
+        Assert.Equal(1, new[] { set[^1].Colours.Light, set[^1].Colours.Dark }.Count(c => c == "#405060"));
+        Assert.Equal(1, new[] { set[^1].Colours.Light, set[^1].Colours.Dark }.Count(c => c == "#102030"));
 
         Assert.Single(set);
         Assert.Equal(1, _saves);
@@ -216,7 +219,7 @@ public sealed class WidgetMenuLinesTests
     public void S3724_a_mixed_selection_holds_nothing_and_any_pick_sets_it()
     {
         var set = new List<FillChoice>();
-        var colour = MenuColour.OfFill(null, set.Add, new FillChoiceOptions { DefaultLabel = "Default" });
+        var colour = MenuColour.OfFill(null, set.Add, new FillChoiceOptions { DefaultLabel = "Default", Dark = true });
 
         Assert.True(colour.Mixed);
         Assert.False(colour.DefaultHolds);

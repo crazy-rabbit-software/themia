@@ -850,7 +850,7 @@ internal static partial class EditBarRender
             model.ItemBackground = spec.Items?.Clone() ?? (spec.ItemColor is { } items ? FillChoice.Of(items, 0.8) : new FillChoice());
             model.Background = spec.Background?.Clone() ?? new FillChoice();
             model.Scale = spec.Scale;
-            model.ItemTextColor = spec.ItemText;
+            model.ItemTextColours = ColourPair.Of(spec.ItemText);
             model.Align = spec.Align;
             if (spec.Config is { } fragment)
             {

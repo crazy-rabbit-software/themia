@@ -47,7 +47,7 @@ public sealed class FillChoiceTests
 
         Assert.Contains("\"background\": {", json, StringComparison.Ordinal);
         Assert.Contains("\"kind\": \"Colour\"", json, StringComparison.Ordinal);
-        Assert.Contains("\"colour\": \"#1B2030\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"dark\": \"#1B2030\"", json, StringComparison.Ordinal);
         Assert.Contains("\"opacity\": 0.55", json, StringComparison.Ordinal);
     }
 
@@ -73,19 +73,19 @@ public sealed class FillChoiceTests
     [Fact]
     public void S6560_kinds_are_read_case_insensitively()
     {
-        var design = JsonSerializer.Deserialize("""{ "background": { "kind": "colour", "colour": "#102030", "opacity": 0.5 } }""", StateJson.DesignState)!;
+        var design = JsonSerializer.Deserialize("""{ "background": { "kind": "colour", "colours": { "dark": "#102030" }, "opacity": 0.5 } }""", StateJson.DesignState)!;
         Assert.Equal(FillKind.Colour, design.Background.Kind);
     }
 
     [Fact]
     public void S6560_same_as_compares_what_is_drawn()
     {
-        Assert.True(FillChoice.Of("#AABBCC", 0.5).SameAs(new FillChoice { Kind = FillKind.Colour, Colour = "#aabbcc", Opacity = 0.5004 }));
+        Assert.True(FillChoice.Of("#AABBCC", 0.5).SameAs(new FillChoice { Kind = FillKind.Colour, Colours = ColourPair.Of("#aabbcc"), Opacity = 0.5004 }));
         Assert.False(FillChoice.Of("#AABBCC", 0.5).SameAs(FillChoice.Of("#AABBCC", 0.6)));
         Assert.False(FillChoice.Of("#AABBCC", 1).SameAs(FillChoice.Transparent()));
 
         // What a Default or Transparent choice remembers of an earlier colour does not count.
-        Assert.True(new FillChoice { Kind = FillKind.Transparent, Colour = "#123456", Opacity = 0.2 }.SameAs(FillChoice.Transparent()));
+        Assert.True(new FillChoice { Kind = FillKind.Transparent, Colours = ColourPair.Of("#123456"), Opacity = 0.2 }.SameAs(FillChoice.Transparent()));
         Assert.False(FillChoice.Default().SameAs(null));
     }
 
@@ -95,17 +95,17 @@ public sealed class FillChoiceTests
     public void S6561_a_bad_choice_is_repaired_to_the_default_loudly()
     {
         var state = AppState.CreateDefault();
-        state.Design.Background = new FillChoice { Kind = FillKind.Colour, Colour = "not a colour", Opacity = 0.5 };
+        state.Design.Background = new FillChoice { Kind = FillKind.Colour, Colours = new ColourPair(dark: "not a colour"), Opacity = 0.5 };
         state.Design.ItemBackground = new FillChoice { Kind = (FillKind)9 };
         var widget = state.Views[0].Widgets[0];
-        widget.Background = new FillChoice { Kind = FillKind.Colour, Colour = "#abcdef", Opacity = double.NaN };
-        widget.ItemBackground = new FillChoice { Kind = FillKind.Colour, Colour = "#abcdef", Opacity = 7 };
+        widget.Background = new FillChoice { Kind = FillKind.Colour, Colours = ColourPair.Of("#abcdef"), Opacity = double.NaN };
+        widget.ItemBackground = new FillChoice { Kind = FillKind.Colour, Colours = ColourPair.Of("#abcdef"), Opacity = 7 };
 
         var repairs = StateRepair.Repair(state);
 
         Assert.Equal(FillKind.Default, state.Design.Background.Kind);
         Assert.Equal(FillKind.Default, state.Design.ItemBackground.Kind);
-        Assert.Equal("#ABCDEF", widget.Background.Colour);
+        Assert.Equal("#ABCDEF", widget.Background.Colours.Dark);
         Assert.Equal(1, widget.Background.Opacity);
         Assert.Equal(1, widget.ItemBackground.Opacity);
         Assert.Contains(repairs, r => r.Contains("widget background colour", StringComparison.Ordinal));
@@ -127,6 +127,25 @@ public sealed class FillChoiceTests
         Assert.Equal(FillKind.Default, state.Design.ItemBackground.Kind);
         Assert.Equal(FillKind.Default, state.Views[0].Widgets[0].Background.Kind);
         Assert.DoesNotContain(repairs, r => r.Contains("background", StringComparison.Ordinal));
+    }
+
+    /// <summary>[S-24340] One colour for both modes is no key of this build: dropped by name, the fill the default, the file loads.</summary>
+    [Fact]
+    public void S24340_the_keys_of_the_one_colour_are_dropped_loudly_and_the_file_loads()
+    {
+        var file = System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(AppState.CreateDefault(), StateJson.AppState))!;
+        var fill = """{ "kind": "Colour", "colour": "#102030", "opacity": 0.5 }""";
+        file["design"]!["background"] = System.Text.Json.Nodes.JsonNode.Parse(fill);
+        file["design"]!["primaryColor"] = "#0078D4";
+        file["views"]![0]!["widgets"]![0]!["itemBackground"] = System.Text.Json.Nodes.JsonNode.Parse(fill);
+
+        var parsed = StateDocument.Parse(file.ToJsonString());
+
+        Assert.Equal(FillKind.Default, parsed.State!.Design.Background.Kind);
+        Assert.False(parsed.State.Design.AccentColours.IsSet);
+        Assert.Contains(parsed.Repairs, r => r.Contains("design: dropped the unknown key 'primaryColor'", StringComparison.Ordinal));
+        Assert.Contains(parsed.Repairs, r => r.Contains("design: dropped the unknown key 'colour' of 'background'", StringComparison.Ordinal));
+        Assert.Contains(parsed.Repairs, r => r.Contains("dropped the unknown key 'colour' of 'itemBackground'", StringComparison.Ordinal));
     }
 
     [Theory]
@@ -207,7 +226,7 @@ public sealed class FillChoiceTests
     public void S6564_default_has_no_opacity_of_its_own()
     {
         // A remembered colour and opacity behind Default change nothing.
-        var ink = ItemLook.Ink(ItemRole.Tile, ItemState.Hover, new FillChoice { Colour = "#336699", Opacity = 0.4 }, dark: false);
+        var ink = ItemLook.Ink(ItemRole.Tile, ItemState.Hover, new FillChoice { Colours = ColourPair.Of("#336699"), Opacity = 0.4 }, dark: false);
 
         Assert.Null(ink.Colour);
         Assert.Equal("ControlFillColorSecondaryBrush", ink.ThemeKey);
@@ -254,19 +273,20 @@ public sealed class FillChoiceTests
     [Fact]
     public void S6513_states_derive_from_the_item_colour_toward_the_themes_contrast()
     {
-        var layer = FillChoice.Of("#336699", 1);
-        var rest = new RgbColor(0x33, 0x66, 0x99);
+        var layer = FillChoice.Of(new ColourPair("#B0C8E0", "#203850"), 1);
+        var rest = new RgbColor(0x20, 0x38, 0x50);
+        var light = new RgbColor(0xB0, 0xC8, 0xE0);
 
         RgbColor Dark(ItemState state) => ItemLook.Ink(ItemRole.Row, state, layer, dark: true).Colour!.Value;
         RgbColor Light(ItemState state) => ItemLook.Ink(ItemRole.Row, state, layer, dark: false).Colour!.Value;
 
         Assert.Equal(DesignLook.Over(FillChoice.Alpha(ItemLook.HoverShift), new RgbColor(255, 255, 255), rest), Dark(ItemState.Hover));
-        Assert.Equal(DesignLook.Over(FillChoice.Alpha(ItemLook.HoverShift), new RgbColor(0, 0, 0), rest), Light(ItemState.Hover));
+        Assert.Equal(DesignLook.Over(FillChoice.Alpha(ItemLook.HoverShift), new RgbColor(0, 0, 0), light), Light(ItemState.Hover));
 
         // Lighter in dark theme, darker in light, and further the stronger the state.
         Assert.True(Dark(ItemState.Hover).R > rest.R && Dark(ItemState.Selected).R > Dark(ItemState.Hover).R);
         Assert.True(Dark(ItemState.SelectedHover).R > Dark(ItemState.Selected).R);
-        Assert.True(Light(ItemState.Hover).B < rest.B && Light(ItemState.Pressed).B > Light(ItemState.Hover).B);
+        Assert.True(Light(ItemState.Hover).B < light.B && Light(ItemState.Pressed).B > Light(ItemState.Hover).B);
     }
 
     [Fact]
@@ -290,11 +310,11 @@ public sealed class FillChoiceTests
 
         // [S-2122] Acrylic is a colour with an opacity over the frost; its items keep the Fluent fills.
         var acrylic = DesignPresets.Get(DesignPresetId.Acrylic).Values;
-        Assert.True(FillChoice.Of("#2C2C2C", 0.75).SameAs(acrylic.Background));
+        Assert.True(FillChoice.Of(new ColourPair("#FFFFFF", "#2C2C2C"), 0.75).SameAs(acrylic.Background));
         Assert.Equal(FillKind.Default, (acrylic.Items ?? new FillChoice()).Kind);
 
-        Assert.True(FillChoice.Of("#121214", 1).SameAs(DesignPresets.Get(DesignPresetId.Midnight).Values.Background));
-        Assert.True(FillChoice.Of("#FAF6EE", 1).SameAs(DesignPresets.Get(DesignPresetId.Paper).Values.Background));
+        Assert.True(FillChoice.Of(new ColourPair("#F6F5FA", "#121214"), 1).SameAs(DesignPresets.Get(DesignPresetId.Midnight).Values.Background));
+        Assert.True(FillChoice.Of(new ColourPair("#FAF6EE", "#322B24"), 1).SameAs(DesignPresets.Get(DesignPresetId.Paper).Values.Background));
 
         // [S-2123] Liquid glass's Default is the glass's own tint.
         Assert.Equal(FillKind.Default, DesignPresets.Get(DesignPresetId.LiquidGlass).Values.Background.Kind);
@@ -372,7 +392,7 @@ public sealed class FillChoiceTests
 
         selection.Replace(view.Id, ["a"]);
         var one = QuickSet.For(state, selection, view.Id);
-        Assert.Equal("#112233", one.Items?.Colour);
+        Assert.Equal("#112233", one.Items?.Colours.Dark);
         Assert.Equal(FillKind.Transparent, one.Background?.Kind);
 
         selection.Replace(view.Id, ["a", "b"]);

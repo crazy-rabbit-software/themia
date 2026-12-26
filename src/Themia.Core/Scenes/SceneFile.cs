@@ -80,7 +80,7 @@ public sealed record SceneWidget(
     string? Style = null,
     FillChoice? Background = null,
     FillChoice? Items = null,
-    string? ItemText = null,
+    ColourPair? ItemText = null,
     double? Scale = null,
     ContentAlign? Align = null,
     bool Bare = false,

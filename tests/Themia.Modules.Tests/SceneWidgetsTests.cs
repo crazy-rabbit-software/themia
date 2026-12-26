@@ -25,7 +25,7 @@ public sealed class SceneWidgetsTests
         {
             Bare = true,
             Items = FillChoice.Of("#2A3248", 0.6),
-            ItemText = "#FFFFFF",
+            ItemText = ColourPair.Of("#FFFFFF"),
             Scale = 1.5,
             Align = ContentAlign.Right,
         };
@@ -42,8 +42,8 @@ public sealed class SceneWidgetsTests
 
         // Bare is the shorthand, and what the widget names itself is over it.
         Assert.Equal(FillKind.Transparent, model.Background.Kind);
-        Assert.Equal("#2A3248", model.ItemBackground.Colour);
-        Assert.Equal("#FFFFFF", model.ItemTextColor);
+        Assert.Equal("#2A3248", model.ItemBackground.Colours.Dark);
+        Assert.Equal("#FFFFFF", model.ItemTextColours.Dark);
         Assert.Equal(1.5, model.Scale);
         Assert.Equal(ContentAlign.Right, model.Align);
         Assert.Equal(WidgetStyles.Find(new WidgetId("clock"), "flip")?.Value, WidgetStyles.Current(model.Config));

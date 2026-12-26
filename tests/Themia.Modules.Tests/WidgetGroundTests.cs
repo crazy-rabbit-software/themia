@@ -102,7 +102,7 @@ public sealed class WidgetGroundTests
         var card = WidgetGrounds.On(WidgetGround.Card, Bare, FillChoice.Default());
         Assert.Equal(FillKind.Card, card.Kind);
         Assert.Equal(FillKind.Default, FillChoice.Effective(Bare, card).Kind);
-        Assert.Equal("#445566", FillChoice.Effective(FillChoice.Of("#445566", 1), card).Colour);
+        Assert.Equal("#445566", FillChoice.Effective(FillChoice.Of("#445566", 1), card).Colours.Dark);
 
         // It is stored and loads as itself.
         Assert.Empty(card.Repair("background"));
@@ -132,7 +132,7 @@ public sealed class WidgetGroundTests
         var (state, view, all) = Page(FillChoice.Default(), Widget("a", FillChoice.Of("#101010", 1)), Widget("b", FillChoice.Transparent()));
 
         // The offer reads the card there is.
-        Assert.Equal("#101010", QuickSet.For(state, all, view.Id).Background?.Colour);
+        Assert.Equal("#101010", QuickSet.For(state, all, view.Id).Background?.Colours.Dark);
 
         Assert.Equal(1, QuickSet.SetBackground(view, ["a", "b"], state.Design.Background, FillChoice.Of("#334455", 1)));
         Assert.Equal(1, QuickSet.SetBackgroundImage(view, ["a", "b"], state.Design.Background, Lake));
@@ -237,7 +237,7 @@ public sealed class WidgetGroundTests
         Assert.Equal(0, QuickSet.SetBackground(view, ["list", "bare"], appWide, FillChoice.Default()));
         Assert.Equal(1, QuickSet.SetBackground(view, ["list", "bare"], appWide, FillChoice.Of("#334455", 0.5)));
         Assert.Equal(WidgetGround.Transparent, WidgetGrounds.Of(appWide, list));
-        Assert.Equal("#334455", QuickSet.For(state, all, view.Id).Background?.Colour);
+        Assert.Equal("#334455", QuickSet.For(state, all, view.Id).Background?.Colours.Dark);
         Assert.Equal(0, QuickSet.SetBackgroundImage(view, ["list", "bare"], appWide, Lake));
 
         // Its card, given back, has the colour; taken away again, the items keep it, until Default.

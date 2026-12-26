@@ -72,7 +72,7 @@ internal static class ColourField
             var paint = new Border();
             if (colour.IsFill)
             {
-                ColorChoice.PaintFill(paint, FillChoice.Default(), options);
+                ColorChoice.PaintFill(paint, FillChoice.Default(), colour.Dark, options);
             }
             else
             {
@@ -85,7 +85,7 @@ internal static class ColourField
         if (colour.AllowTransparent)
         {
             var clear = new Border();
-            ColorChoice.PaintFill(clear, FillChoice.Transparent(), options);
+            ColorChoice.PaintFill(clear, FillChoice.Transparent(), colour.Dark, options);
             first.Add(Pick(Slashed(Framed(clear)), Str.Shell_Fill_Transparent.Text(), colour.TransparentHolds, colour.ChooseTransparent));
         }
 
@@ -390,7 +390,7 @@ internal static class ColourField
         var swatch = new Border { Width = Fluent.IconSize + Fluent.Space1, Height = Fluent.IconSize + Fluent.Space1, VerticalAlignment = VerticalAlignment.Center };
         if (colour.IsFill && fill is not null)
         {
-            ColorChoice.PaintFill(swatch, fill, colour.Options);
+            ColorChoice.PaintFill(swatch, fill, colour.Dark, colour.Options);
         }
         else if (hex is not null)
         {

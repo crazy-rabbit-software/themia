@@ -86,8 +86,8 @@ public static class WidgetGrounds
             return kept;
         }
 
-        return own is { Kind: FillKind.Transparent, Colour.Length: > 0 } had
-            ? FillChoice.Of(had.Colour, had.Opacity)
+        return own is { Kind: FillKind.Transparent, Colours.IsSet: true } had
+            ? FillChoice.Of(had.Colours, had.Opacity)
             : CardFill(appWide, own.Kind == FillKind.Transparent ? FillChoice.Default() : own);
     }
 

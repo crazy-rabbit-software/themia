@@ -69,11 +69,8 @@ internal static partial class EditBarRender
             await SettingsShot(screen, outDir, theme, name, new RenderSettingsHost(), key, after: name.EndsWith("-end", StringComparison.Ordinal) ? f => f.Scroll(Windows.System.VirtualKey.End) : null).ConfigureAwait(true);
         }
 
-        // [S-2311] The preview in other styles: the page at its top with a preset applied (page-<theme>-appearance-<preset>),
-        // each preset in the theme it was made for (the render's theme is the app's; the page does not switch it).
-        var renderTheme = theme == "light" ? AppTheme.Light : AppTheme.Dark;
-        foreach (var preset in DesignPresets.All.Where(p => only is not "general" && p.Id is DesignPresetId.LiquidGlass or DesignPresetId.Paper or DesignPresetId.Midnight
-            && (p.Values.Theme == AppTheme.System || p.Values.Theme == renderTheme)).Select(p => p.Id))
+        // [S-2311] The preview in other styles: the page at its top with a preset applied (page-<theme>-appearance-<preset>).
+        foreach (var preset in DesignPresets.All.Where(p => only is not "general" && p.Id is DesignPresetId.LiquidGlass or DesignPresetId.Paper or DesignPresetId.Midnight).Select(p => p.Id))
         {
             var styled = new RenderSettingsHost();
             DesignPresets.Apply(styled.State.Design, preset);
@@ -127,7 +124,7 @@ internal static partial class EditBarRender
         // [S-3527] A preset picked over a look of one's own asks first, [S-2351] in place in the Style card.
         var custom = new RenderSettingsHost();
         custom.State.Design.CornerRadiusPx = 17;
-        custom.State.Design.PrimaryColor = "#3A6EA5";
+        custom.State.Design.AccentColours = ColourPair.Of("#3A6EA5");
         await SettingsShot(screen, outDir, theme, "appearance-replace", custom, a + "/style", view => Click(view, a + "/style/" + DesignPresets.All[1].Id)).ConfigureAwait(true);
 
         // [S-3560] Accounts over stand-in accounts.

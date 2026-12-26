@@ -350,7 +350,9 @@ public static class SettingsTransfer
             }
         }
 
-        string Colour(string hex) => string.IsNullOrEmpty(hex) ? Strings.Get(locale, Str.Shell_Transfer_ThemeColour) : hex;
+        string Colour(ColourPair pair) => !pair.IsSet ? Strings.Get(locale, Str.Shell_Transfer_ThemeColour)
+            : string.Equals(pair.Shared(dark: false), pair.Shared(dark: true), StringComparison.OrdinalIgnoreCase) ? pair.Shared(dark: true)
+            : Strings.Format(locale, Str.Shell_Transfer_LightDark, ("light", pair.In(dark: false)), ("dark", pair.In(dark: true)));
         string Px(double value) => Strings.Format(locale, Str.Shell_Transfer_Px, ("value", LocaleFormat.Number(locale, value, value % 1 == 0 ? 0 : 1)));
         string Percent(double value) => LocaleFormat.Percent(locale, Math.Round(value * 100));
         string Ms(double ms) => Strings.Format(locale, Str.Shell_Transfer_Ms, ("value", LocaleFormat.Integer(locale, (long)Math.Round(ms))));
@@ -361,7 +363,7 @@ public static class SettingsTransfer
         string Fill(FillChoice fill) => fill.Kind switch
         {
             FillKind.Transparent => Strings.Get(locale, Str.Shell_Fill_Transparent),
-            FillKind.Colour => Strings.Format(locale, Str.Shell_Fill_WithOpacity, ("colour", fill.Colour), ("percent", Percent(fill.Opacity))),
+            FillKind.Colour => Strings.Format(locale, Str.Shell_Fill_WithOpacity, ("colour", Colour(fill.Colours)), ("percent", Percent(fill.Opacity))),
             _ => Strings.Get(locale, Str.Shell_Transfer_ThemeColour),
         };
         string Theme(AppTheme theme) => Strings.Get(locale, theme switch
@@ -392,18 +394,18 @@ public static class SettingsTransfer
         });
 
         Line(Str.Settings_Theme_Label, old.Theme, @new.Theme, Theme);
-        Line(Str.Shell_Transfer_Accent, old.PrimaryColor, @new.PrimaryColor, Colour);
+        Line(Str.Shell_Transfer_Accent, old.AccentColours, @new.AccentColours, Colour);
         Line(Str.Settings_Style_WidgetBg_Label, Fill(old.Background), Fill(@new.Background), text => text);
         Line(Str.Shell_Appearance_BlurBehind, old.BlurBehind, @new.BlurBehind, OnOff);
         Line(Str.SettingsPages_Appearance_Material, old.Material, @new.Material, material => Strings.Get(locale, material == CardMaterial.LiquidGlass
             ? Str.Settings_Style_Preset_Name_LiquidGlass
             : Str.SettingsPages_Appearance_Solid));
         Line(Str.Shell_Items_Background, Fill(old.ItemBackground), Fill(@new.ItemBackground), text => text);
-        Line(Str.Shell_Items_Text, old.ItemTextColor, @new.ItemTextColor, Colour);
+        Line(Str.Shell_Items_Text, old.ItemTextColours, @new.ItemTextColours, Colour);
         Line(Str.Settings_Style_CornerRadius_Label, old.CornerRadiusPx, @new.CornerRadiusPx, Px);
         Line(Str.Settings_Style_Border, old.BorderStyle, @new.BorderStyle, Border);
         Line(Str.Settings_Style_BorderWidth_Label, old.BorderWidthPx, @new.BorderWidthPx, Px);
-        Line(Str.Shell_Appearance_BorderColour, old.BorderColor, @new.BorderColor, Colour);
+        Line(Str.Shell_Appearance_BorderColour, old.BorderColours, @new.BorderColours, Colour);
         Line(Str.Settings_Style_BorderOpacity_Label, old.BorderOpacity, @new.BorderOpacity, Percent);
         Line(Str.Settings_Font_FamilyLabel, old.FontFamily, @new.FontFamily, Font);
         Line(Str.Shell_Appearance_TextSize, old.FontScale, @new.FontScale, Percent);

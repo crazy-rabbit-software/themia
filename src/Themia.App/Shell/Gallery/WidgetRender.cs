@@ -104,7 +104,7 @@ internal static class WidgetRender
     /// <summary>[S-6547] The cards' own item colour and item text colour (<c>--own-items</c>, <c>--own-item-text</c>), empty to follow the design.</summary>
     private static FillChoice _ownItems = new();
 
-    private static string _ownItemText = string.Empty;
+    private static ColourPair _ownItemText = ColourPair.None;
 
     /// <summary>[S-14340] The arguments of the render being drawn (a batch job's, or the process's), for what reads them per card.</summary>
     private static string[] _args = Environment.GetCommandLineArgs();
@@ -219,7 +219,7 @@ internal static class WidgetRender
 
         // [S-6547] The widget's own item layer, over the app-wide one --design sets: the per-widget override.
         _ownItems = DesignText.Fill(RenderCommandLine.Option(args, "--own-items")) ?? new FillChoice();
-        _ownItemText = HexColor.Normalise(RenderCommandLine.Option(args, "--own-item-text"));
+        _ownItemText = DesignText.Colours(RenderCommandLine.Option(args, "--own-item-text")) ?? ColourPair.None;
 
         // [S-6590] --background-image <path>: the cards' own background image, a picture file's full path.
         _backgroundImage = RenderCommandLine.Option(args, "--background-image") is { } imagePath && BackgroundImage.IsImagePath(imagePath) ? imagePath : null;
@@ -504,7 +504,7 @@ internal static class WidgetRender
             model.BackgroundImage = _backgroundImage;
             model.Scale = _scale;
             model.ItemBackground = _ownItems.Clone();
-            model.ItemTextColor = _ownItemText;
+            model.ItemTextColours = _ownItemText;
             model.Align = _align;
             if (style is { } chosen)
             {

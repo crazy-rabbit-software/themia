@@ -83,7 +83,7 @@ internal static partial class DeskSelectCheck
                 view.RemoveAll(w => w.Id != fence.Id);
                 held.Items.Clear();
                 (held.IconSize, held.Scroll, held.Name) = (DesktopIconSize.Large, 0, "Work");
-                (fence.Background, fence.ItemBackground, fence.ItemTextColor) = (ground, FillChoice.Of("#2D6A4F", 1), "#FFD166");
+                (fence.Background, fence.ItemBackground, fence.ItemTextColours) = (ground, FillChoice.Of("#2D6A4F", 1), ColourPair.Of("#FFD166"));
                 surface.Layout.Find(fence.Id)!.Rect = GridBoxes.OnLines(new FracRect(0.25, 0.10, 0.45, 0.62), surface.Layout.Grid);
                 foreach (var icon in icons)
                 {

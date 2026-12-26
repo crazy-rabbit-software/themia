@@ -429,7 +429,7 @@ internal static class DragRender
             foreach (var (kind, box, count) in new[] { (ItemStyle.Grid, new CellBox(14, 4, 26, 36), 9), (ItemStyle.List, new CellBox(50, 4, 34, 34), 6), (ItemStyle.RowList, new CellBox(14, 50, 52, 13), 9) })
             {
                 var fence = WidgetInstance.Create(new WidgetId("fence"), grid.Frac(box));
-                (fence.Background, fence.ItemBackground, fence.ItemTextColor) = (ground, items, text);
+                (fence.Background, fence.ItemBackground, fence.ItemTextColours) = (ground, items, ColourPair.Of(text));
                 var held = (IHoldsDesktopItems)fence.Config;
                 (held.Name, held.Style) = ("Work", kind);
                 ScratchViews.Place(view, fence);
@@ -440,7 +440,7 @@ internal static class DragRender
             var layout = view.Design;
             DesktopFences.Dress(view);
             DesktopFences.Lay(layout, metrics);
-            var inks = fences.ToDictionary(f => f.Id, f => ItemLook.OnFence(design, f), StringComparer.Ordinal);
+            var inks = fences.ToDictionary(f => f.Id, f => ItemLook.OnFence(design, f, DesignApplier.IsDark), StringComparer.Ordinal);
             Services.Files.HostDesktopItems.Instance.Fenced = DesktopFences.On(layout).SelectMany(on => layout.Widgets
                 .Where(w => w.Config is IDesktopItemConfig icon && on.Fence.Items.Contains(icon.Item))
                 .Select(w => (w.Id, Ink: inks[on.Widget.Id]))).ToDictionary(p => p.Id, p => p.Ink, StringComparer.Ordinal);
@@ -549,7 +549,7 @@ internal static class DragRender
             Services.Files.HostDesktopItems.Instance.OwnIcon = own.GetValueOrDefault;
             DesktopFences.Dress(view);
             DesktopFences.Lay(view.Design, metrics);
-            var inks = fences.ToDictionary(f => f.Id, f => ItemLook.OnFence(design, f), StringComparer.Ordinal);
+            var inks = fences.ToDictionary(f => f.Id, f => ItemLook.OnFence(design, f, DesignApplier.IsDark), StringComparer.Ordinal);
             Services.Files.HostDesktopItems.Instance.Fenced = DesktopFences.On(view.Design).SelectMany(on => view.Design.Widgets
                 .Where(w => w.Config is IDesktopItemConfig icon && on.Fence.Items.Contains(icon.Item))
                 .Select(w => (w.Id, Ink: inks[on.Widget.Id]))).ToDictionary(p => p.Id, p => p.Ink, StringComparer.Ordinal);

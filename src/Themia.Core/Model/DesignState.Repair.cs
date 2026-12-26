@@ -22,10 +22,10 @@ public sealed partial class DesignState
         TransitionAnimationMs = Held(DesignNumbers.AnimationMs, TransitionAnimationMs, "transitionAnimationMs");
         UnlockAnimationMs = Held(DesignNumbers.AnimationMs, UnlockAnimationMs, "unlockAnimationMs");
 
-        // A malformed colour becomes empty, which means "use the theme's own" - the one value that
-        // is always renderable. Keeping the bad string would leave the widget with no fill at all.
-        PrimaryColor = HexColor.Normalise(PrimaryColor);
-        BorderColor = HexColor.Normalise(BorderColor);
+        // [S-24340] A side that is no colour becomes empty, which means "the other mode's, or the theme's own": always
+        // renderable. Keeping the bad string would leave the widget with no fill at all.
+        AccentColours = Colours(AccentColours, "accent colour");
+        BorderColours = Colours(BorderColours, "border colour");
 
         // [S-6561] The two fill choices: an unknown kind or a colour that is not one is the default,
         // the opacity 0..1, loudly. A missing one is the default, silently.
@@ -34,13 +34,8 @@ public sealed partial class DesignState
         ItemBackground ??= new FillChoice();
         repairs.AddRange(ItemBackground.Repair("item background"));
 
-        // [S-6543] The item text colour: a colour or empty (the theme's text colours), loudly.
-        var (itemText, itemTextRepair) = ItemLook.RepairTextColour(ItemTextColor);
-        ItemTextColor = itemText;
-        if (itemTextRepair is not null)
-        {
-            repairs.Add(itemTextRepair);
-        }
+        // [S-6543] The item text colours, on the same terms.
+        ItemTextColours = Colours(ItemTextColours, "item text colour");
 
         if (string.IsNullOrWhiteSpace(FontFamily))
         {
@@ -61,6 +56,17 @@ public sealed partial class DesignState
         UnlockAnimation = Member(UnlockAnimation, IntroAnimation.Scale, "unlockAnimation");
 
         return repairs;
+
+        ColourPair Colours(ColourPair? was, string what)
+        {
+            var (now, repair) = ColourPair.Repaired(was, what);
+            if (repair is not null)
+            {
+                repairs.Add(repair);
+            }
+
+            return now;
+        }
 
         // A number held to its range; not finite, its default.
         double Held(DesignNumber number, double was, string key)

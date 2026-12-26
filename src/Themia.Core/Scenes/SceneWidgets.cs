@@ -81,7 +81,7 @@ public static class SceneWidgets
             model.ItemBackground = items.Clone();
         }
 
-        model.ItemTextColor = widget.ItemText ?? model.ItemTextColor;
+        model.ItemTextColours = widget.ItemText ?? model.ItemTextColours;
         model.Scale = widget.Scale ?? model.Scale;
         model.Align = widget.Align ?? model.Align;
         return model;

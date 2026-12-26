@@ -359,9 +359,9 @@ public sealed class ContextMenuTests
         Assert.All(lines, l => Assert.DoesNotContain("Checked", l, StringComparison.Ordinal));
     }
 
-    /// <summary>[S-24340] In edit mode the same line of the desktop's and of a widget's menu reads Done, under the check of the bar's button.</summary>
+    /// <summary>[S-24410] In edit mode the same line of the desktop's and of a widget's menu reads Done, under the check of the bar's button.</summary>
     [Fact]
-    public void S24340_in_edit_mode_the_line_that_leaves_it_is_done_under_a_check()
+    public void S24410_in_edit_mode_the_line_that_leaves_it_is_done_under_a_check()
     {
         var lines = RepoFiles.CSharp(RepoFiles.Src).SelectMany(File.ReadLines)
             .Where(l => l.Contains("ShellCommand.ToggleEditMode", StringComparison.Ordinal) && l.Contains("new(Glyphs.Done, Str.Common_Done.Text()", StringComparison.Ordinal)).ToList();

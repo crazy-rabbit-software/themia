@@ -180,7 +180,7 @@ internal sealed partial class AppHost : IDesktopDesk
         var fenced = new Dictionary<string, FenceItemInk>(StringComparer.Ordinal);
         foreach (var fences in State.Views.Select(v => v.Arrangement).Select(FencesOf))
         {
-            var inks = fences.Fences.ToDictionary(on => on.Widget.Id, on => ItemLook.OnFence(State.Design, on.Widget, previewed?.Contains(on.Widget.Id, StringComparer.Ordinal) == true ? items : null), StringComparer.Ordinal);
+            var inks = fences.Fences.ToDictionary(on => on.Widget.Id, on => ItemLook.OnFence(State.Design, on.Widget, Shell.DesignApplier.IsDark, previewed?.Contains(on.Widget.Id, StringComparer.Ordinal) == true ? items : null), StringComparer.Ordinal);
             foreach (var (id, member) in fences.Members)
             {
                 fenced[id] = inks[member.Fence.Widget.Id];

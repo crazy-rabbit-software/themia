@@ -338,7 +338,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
         // [S-6512] The item fills are right before the view paints its first item, and what the view
         // paints while the card is built (it attaches in here too) is drawn from them.
-        _items.Apply(ItemLook.Effective(host.Design, model), ItemLook.TextColour(host.Design, model), DesignApplier.IsDark, host.Design.Tokens ?? new LookTokens());
+        _items.Apply(ItemLook.Effective(host.Design, model), ItemLook.TextColour(host.Design, model, DesignApplier.IsDark), DesignApplier.IsDark, host.Design.Tokens ?? new LookTokens());
         using var building = ItemPalette.Building(_items);
 
         // [S-891] Guarded: a view that throws while being built becomes an error card, not a hole.
@@ -563,7 +563,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         var radius = Corners(radiusPx);
 
         // [S-6510] The second layer: the view's items, on their own colour whatever the card's fill.
-        _items.Apply(ItemLook.Effective(design, Model, _preview?.Items), ItemLook.TextColour(design, Model, _preview?.Items), DesignApplier.IsDark, design.Tokens ?? new LookTokens());
+        _items.Apply(ItemLook.Effective(design, Model, _preview?.Items), ItemLook.TextColour(design, Model, DesignApplier.IsDark, _preview?.Items), DesignApplier.IsDark, design.Tokens ?? new LookTokens());
 
         // The content border is rounded too, so anything drawn edge to edge inside it - a meter's
         // graph reaches the bottom and both sides - is clipped to the card's corners instead of
@@ -596,7 +596,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             // [S-6481] The user's colour exactly, else the theme stroke for this weight: the card
             // hairline only for a solid 1px line, the strong stroke for anything heavier or broken.
             // [S-2102] The theme's hairline is Themia's own pair, a colour at its alpha.
-            var ink = DesignLook.Ink(border, design.BorderColor, DesignApplier.IsDark);
+            var ink = DesignLook.Ink(border, design.BorderColours, DesignApplier.IsDark);
             _stroke.Stroke = (ink.Colour is { } line ? DesignApplier.UserBrush(HexColor.From(line.R, line.G, line.B), ink.Alpha) : null)
                 ?? ThemeBrush.Of(ink.ThemeKey ?? DesignLook.StrongStrokeKey, Colors.Gray);
             _stroke.StrokeThickness = border.Thickness;
@@ -1462,7 +1462,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             // [S-15832] Its page, edit mode entered for it.
             ShellCommand.WidgetSettings => new(Glyphs.Settings, Str.Shell_Card_WidgetSettings.Text(), () => _host.RequestSettings(this), Quick: item.Quick),
             ShellCommand.AddWidget => new(Glyphs.Apps, Str.Shell_Toolbar_AddWidget.Text(), _host.RequestAddWidget, Section: item.Section),
-            // [S-65] [S-23970] [S-24340] One line: Edit mode under its pencil, and Done under a check in edit mode.
+            // [S-65] [S-23970] [S-24410] One line: Edit mode under its pencil, and Done under a check in edit mode.
             ShellCommand.ToggleEditMode when _host.EditMode => new(Glyphs.Done, Str.Common_Done.Text(), () => _host.RequestEditMode(false), Section: item.Section),
             ShellCommand.ToggleEditMode => new(Glyphs.Edit, Str.Shell_Menu_EditMode.Text(), () => _host.RequestEditMode(true), Section: item.Section),
             _ => ItemMenuEntry.Separator,

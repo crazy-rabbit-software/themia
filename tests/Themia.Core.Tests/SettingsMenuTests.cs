@@ -245,15 +245,15 @@ public sealed partial class SettingsMenuTests
     /// <summary>[S-3526] Every line of Appearance writes the one field of the design its page row wrote.</summary>
     [Theory]
     [InlineData("appearance/theme/theme", "Theme")]
-    [InlineData("appearance/theme/accent", "PrimaryColor")]
+    [InlineData("appearance/theme/accent", "AccentColours")]
     [InlineData("appearance/theme/background", "Background")]
     [InlineData("appearance/theme/blur", "BlurBehind")]
     [InlineData("appearance/items/background", "ItemBackground")]
-    [InlineData("appearance/items/text", "ItemTextColor")]
+    [InlineData("appearance/items/text", "ItemTextColours")]
     [InlineData("appearance/cards/radius", "CornerRadiusPx")]
     [InlineData("appearance/cards/border", "BorderStyle")]
     [InlineData("appearance/cards/borderWidth", "BorderWidthPx")]
-    [InlineData("appearance/cards/borderColour", "BorderColor")]
+    [InlineData("appearance/cards/borderColour", "BorderColours")]
     [InlineData("appearance/cards/borderOpacity", "BorderOpacity")]
     [InlineData("appearance/text/font", "FontFamily")]
     [InlineData("appearance/text/size", "FontScale")]
@@ -395,7 +395,7 @@ public sealed partial class SettingsMenuTests
     {
         var host = new FakeHost();
         host.State.Design.CornerRadiusPx = 17;
-        host.State.Design.PrimaryColor = "#123456";
+        host.State.Design.AccentColours = ColourPair.Of("#123456");
         Assert.Null(DesignPresets.Match(host.State.Design));
 
         var style = At<SettingsChoice>(host, "appearance", "appearance/style");

@@ -6,6 +6,7 @@
     "shell.motion.offAbove",
     "shell.paused.fullScreen",
     "shell.paused.presenting",
+    "shell.transfer.lightDark",
     "shell.about.sources",
     "shell.about.sourceLicence",
     "shell.about.sourceWeather",
@@ -562,6 +563,7 @@
     "other": "{count} widgets changed"
   },
   "shell.transfer.change": "{label}: {before} → {after}",
+  "shell.transfer.lightDark": "{light} in light mode, {dark} in dark mode",
   "shell.transfer.themeColour": "theme",
   "shell.transfer.px": "{value}px",
   "shell.transfer.ms": "{value}ms",

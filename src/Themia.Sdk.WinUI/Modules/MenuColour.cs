@@ -23,12 +23,13 @@ public sealed class MenuColour
     private readonly Action<FillChoice>? _setFill;
     private readonly Action<FillChoice?>? _previewFill;
 
-    private MenuColour(string? hex, FillChoice? fill, bool isFill, bool allowTransparent, ColorChoiceOptions options, Action<string>? setColour, Action<FillChoice>? setFill, Action<FillChoice?>? previewFill)
+    private MenuColour(string? hex, FillChoice? fill, bool isFill, bool allowTransparent, bool dark, ColorChoiceOptions options, Action<string>? setColour, Action<FillChoice>? setFill, Action<FillChoice?>? previewFill)
     {
         Hex = hex;
         Fill = fill;
         IsFill = isFill;
         AllowTransparent = allowTransparent;
+        Dark = dark;
         Options = options;
         _setColour = setColour;
         _setFill = setFill;
@@ -52,7 +53,21 @@ public sealed class MenuColour
             hex = HexColor.Normalise(options.Presets[0].Hex);
         }
 
-        return new MenuColour(hex, null, false, false, options, set, null, null);
+        return new MenuColour(hex, null, false, false, false, options, set, null, null);
+    }
+
+    /// <summary>
+    /// [S-24341] A light and a dark colour as the one colour of the mode in sight (<paramref name="dark"/>): it shows that
+    /// mode's, a pick sets that mode's alone, Default clears both. <paramref name="shared"/>: a colour that stands for itself in
+    /// both modes (an accent, <see cref="ColourPair.Shared"/>). Null for a selection whose colours differ.
+    /// </summary>
+    public static MenuColour OfPair(ColourPair? current, bool dark, Action<ColourPair> set, ColorChoiceOptions options, bool shared = false)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        return Of(
+            shared ? current?.Shared(dark) : current?.In(dark),
+            hex => set(hex.Length == 0 ? ColourPair.None : (current ?? ColourPair.None).With(dark, hex)),
+            options);
     }
 
     /// <summary>
@@ -70,7 +85,7 @@ public sealed class MenuColour
         // ignore: what Repair reports was logged when the state loaded; here it only keeps the line total.
         _ = fill?.Repair("menu fill");
         var colour = new ColorChoiceOptions { DefaultLabel = options.DefaultLabel, DefaultColor = options.DefaultColor, Presets = options.Presets };
-        return new MenuColour(null, fill, true, options.AllowTransparent, colour, null, set, preview);
+        return new MenuColour(null, fill, true, options.AllowTransparent, options.Dark, colour, null, set, preview);
     }
 
     /// <summary>A fill (Default, Transparent, Opacity), not a plain colour.</summary>
@@ -78,6 +93,9 @@ public sealed class MenuColour
 
     /// <summary>[S-20053] A fill that offers Transparent among its choices (<see cref="FillChoiceOptions.AllowTransparent"/>).</summary>
     public bool AllowTransparent { get; }
+
+    /// <summary>[S-24341] The mode whose colour this shows and sets; read only for a fill.</summary>
+    public bool Dark { get; }
 
     /// <summary>A colour's value, normalised (empty: the default); null when mixed or for a fill.</summary>
     public string? Hex { get; }
@@ -93,7 +111,7 @@ public sealed class MenuColour
 
     /// <summary>The swatch that holds (ringed and ticked), or empty for none.</summary>
     public string Chosen => IsFill
-        ? (Fill is { Kind: FillKind.Colour } colour ? HexColor.Normalise(colour.Colour) : string.Empty)
+        ? (Fill is { Kind: FillKind.Colour } colour ? HexColor.Normalise(colour.Colours.In(Dark)) : string.Empty)
         : Hex ?? string.Empty;
 
     /// <summary>Default holds (the app-wide fill, or the colour that follows the theme).</summary>
@@ -111,7 +129,7 @@ public sealed class MenuColour
         var picked = HexColor.Normalise(hex);
         if (IsFill)
         {
-            Store(FillChoice.Of(picked, Opacity));
+            Store((Fill ?? FillChoice.Default()).With(Dark, picked, Opacity));
         }
         else if (picked != Hex)
         {
@@ -146,7 +164,7 @@ public sealed class MenuColour
     {
         if (IsFill)
         {
-            Store(FillChoice.Of(hex, alpha));
+            Store((Fill ?? FillChoice.Default()).With(Dark, hex, alpha));
         }
         else
         {
@@ -174,6 +192,7 @@ public sealed class MenuColour
             Fill,
             IsFill,
             AllowTransparent,
+            Dark,
             Options,
             _setColour is null ? null : hex => live()?._setColour?.Invoke(hex),
             _setFill is null ? null : fill => live()?._setFill?.Invoke(fill),

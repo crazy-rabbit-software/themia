@@ -32,11 +32,11 @@ public sealed partial class SettingsMenuTests
     private static string Drawn(DesignState design)
     {
         var tokens = design.Tokens;
-        var accent = HexColor.TryParse(design.PrimaryColor, out var r, out var g, out var b) ? new RgbColor(r, g, b) : new RgbColor(0, 0x78, 0xD4);
-        var said = new List<object?> { design.Theme, design.PrimaryColor, tokens.Rendering, design.CornerRadiusPx, design.FontFamily, design.FontScale, tokens.Type(), design.ItemTextColor };
+        var said = new List<object?> { design.Theme, design.AccentColours, tokens.Rendering, design.CornerRadiusPx, design.FontFamily, design.FontScale, tokens.Type(), design.ItemTextColours };
         foreach (var dark in design.Theme switch { AppTheme.Dark => [true], AppTheme.Light => [false], _ => new[] { true, false } })
         {
             var card = DesignLook.Card(design.Background, dark, design.BlurBehind);
+            var accent = DesignLook.Accent(design, dark) ?? new RgbColor(0, 0x78, 0xD4);
             said.Add(card);
             if (DesignLook.Frosts(card, design.BlurBehind, picture: true, ownImage: false))
             {
@@ -70,7 +70,7 @@ public sealed partial class SettingsMenuTests
             else
             {
                 var border = DesignLook.Border(card, design.BorderStyle, design.BorderWidthPx, design.BorderOpacity);
-                said.AddRange(border.Visible ? [border.Thickness, border.Opacity, border.RoundCaps, .. border.Dashes, design.BorderColor] : []);
+                said.AddRange(border.Visible ? [border.Thickness, border.Opacity, border.RoundCaps, .. border.Dashes, design.BorderColours] : []);
             }
 
             if (!glass && card is { Kind: FillKind.Default, Painted: true })

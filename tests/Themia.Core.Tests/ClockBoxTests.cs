@@ -300,19 +300,19 @@ public sealed class ClockAnalogBoxTests(ClockShelf shelf) : ClockBoxTests(shelf,
                 where plan.Dial is { } dial && plan.Lines.Count == 0 && Math.Abs((2 * dial.X) + dial.Side - width) > 1
                 select $"{width}x{height}: {plan.Dial!.Value.X} + {plan.Dial.Value.Side}");
 
-    /// <summary>[S-24341] (owner, 2026-12-26: "for the analog clock it should not show the time as text").</summary>
+    /// <summary>[S-24411] (owner, 2026-12-26: "for the analog clock it should not show the time as text").</summary>
     [Theory]
     [InlineData(true, false)]
     [InlineData(true, true)]
     [InlineData(false, false)]
     [InlineData(false, true)]
-    public void S24341_an_analog_clock_is_a_dial_in_every_card_and_never_writes_the_time(bool seconds, bool city)
+    public void S24411_an_analog_clock_is_a_dial_in_every_card_and_never_writes_the_time(bool seconds, bool city)
         => None(from b in Boxes(true, seconds, city).All
                 where b.Plan.Look != ClockShown.Dial || b.Plan.Lines.Any(l => l.Part is not ("city" or "relation") || l.Runs.Any(r => r.Text.Contains("10:42", StringComparison.Ordinal) || r.Text.Contains("AM", StringComparison.Ordinal)))
                 select $"{b.Width}x{b.Height}: {b.Plan.Look} {string.Join(", ", b.Plan.Lines.Select(l => l.Part))}");
 
     [Fact]
-    public void S24341_a_dial_alone_fills_its_card()
+    public void S24411_a_dial_alone_fills_its_card()
         => None(from b in Boxes(true, false, false).All
                 where b.Width >= 60 && b.Height >= 60 && b.Plan.Dial!.Value.Side < Math.Min(b.Width, b.Height) - 24
                 select $"{b.Width}x{b.Height}: {b.Plan.Dial!.Value.Side}");

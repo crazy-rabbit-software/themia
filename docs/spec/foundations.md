@@ -784,6 +784,9 @@ What a Store user's `state.json` becomes when Themia is updated from 1.0.1 (sche
 step, pure, on the parsed JSON), `Storage/StateDocument.cs`, `Storage/AppStateStore.cs`. Tests `StateUpgradeTests` over
 `Fixtures/state-1.0.1.json`, a frozen file 1.0.1's own code wrote, with every kind it had. S-24050..S-23959.
 
+- **[S-24346]** 1.0.1's one colour goes to the side of the mode it was made for ([S-24340]): the mode set, or with Windows' the one
+  it reads in; the other side follows it. A design that was a style gets both of that style's sides, so it still is that style
+  (`StateUpgrade.UpgradeColours`). Test `StateUpgradeTests.S24346_`.
 - **[S-24050]** A document of schema 1 is turned into the current schema before anything else reads it
   (`StateUpgrade.FromRelease101`, called by `StateDocument.Parse`), so the app's own file and a settings import are read the
   same way. Views, their names, icons and colours, the displays' views, scales and view bars, the design, the preferences, the known desktop items,

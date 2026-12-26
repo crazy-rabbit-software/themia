@@ -97,14 +97,17 @@ public static class ItemLook
     /// on it at its opacity, and a state moves it toward the theme's contrast by a fixed step
     /// (<see cref="HoverShift"/> and its siblings) — so hover, press and selection are derived from
     /// the item colour, never from the card's. A track stands <see cref="TrackShift"/> off it.
-    /// Disabled is the rest fill at <see cref="DisabledFade"/> of the opacity.
+    /// Disabled is the rest fill at <see cref="DisabledFade"/> of the opacity. [S-24342] The colour is the mode's, moved where
+    /// the theme's text would not read on it; items with a text colour of their own (<paramref name="ownText"/>) keep
+    /// theirs, and the text is moved instead ([S-24343]). A state that would lift a fill past where text reads takes it
+    /// the other way.
     /// </summary>
     /// <remarks>
     /// [S-2138] With the design's items on vibrant surfaces (<see cref="InnerSurface.Vibrant"/>), what was Windows'
     /// fill is the theme's ink at <see cref="LookRules.Inner"/>'s opacity instead: a Default layer's every item, and a
     /// transparent layer's lit rows. A colour of the user's own stays theirs.
     /// </remarks>
-    public static ItemInk Ink(ItemRole role, ItemState state, FillChoice fill, bool dark, LookTokens? tokens = null)
+    public static ItemInk Ink(ItemRole role, ItemState state, FillChoice fill, bool dark, LookTokens? tokens = null, bool ownText = false)
     {
         ArgumentNullException.ThrowIfNull(fill);
         var vibrant = tokens is { InnerSurface: InnerSurface.Vibrant };
@@ -121,7 +124,7 @@ public static class ItemLook
             return lit ? new ItemInk(null, ThemeKey(ItemRole.Row, state), 1) : new ItemInk(null, ThemeKey(role, state), 0);
         }
 
-        if (fill.Kind != FillKind.Colour || !HexColor.TryParse(fill.Colour, out var r, out var g, out var b))
+        if (fill.Kind != FillKind.Colour || !HexColor.TryParse(fill.Colours.In(dark), out var r, out var g, out var b))
         {
             return vibrant
                 ? new ItemInk(LookRules.Ink(dark), null, LookRules.Inner(role, state, tokens!))
@@ -139,9 +142,14 @@ public static class ItemLook
             _ => 0,
         };
 
-        var colour = new RgbColor(r, g, b);
-        var contrast = dark ? new RgbColor(255, 255, 255) : new RgbColor(0, 0, 0);
-        var shown = shift > 0 ? DesignLook.Over(FillChoice.Alpha(shift), contrast, colour) : colour;
+        var own = new RgbColor(r, g, b);
+        var colour = ownText ? own : ReadableColour.Ground(own, dark);
+        var shown = shift > 0 ? DesignLook.Over(FillChoice.Alpha(shift), LookRules.Ink(dark), colour) : colour;
+        if (shift > 0 && role != ItemRole.Track && !ownText && ReadableColour.OfText(shown, dark) < ReadableColour.Text)
+        {
+            shown = DesignLook.Over(FillChoice.Alpha(shift), LookRules.Ink(!dark), colour);
+        }
+
         return new ItemInk(shown, null, opacity);
     }
 
@@ -149,22 +157,45 @@ public static class ItemLook
     /// [S-6541] The colour the text on a widget's items is drawn in: the widget's own when it has one,
     /// else the app-wide one, else empty (the theme's text colours). Apart from the item background:
     /// a widget with a background of its own and no text colour of its own takes the app-wide text
-    /// colour. Null widget: the app-wide one. Always a normalised <c>#RRGGBB</c> or empty. [S-20215] A fence's Default is the
+    /// colour. Null widget: the app-wide one. Always a normalised <c>#RRGGBB</c> or empty. [S-24343] The mode's, moved until it
+    /// reads on the items' ground (<see cref="Ground"/>). [S-20215] A fence's Default is the
     /// desktop icon's name, never the app-wide colour; on an item background of its own that covers its ground, black or white,
     /// whichever reads on it.
     /// </summary>
-    public static string TextColour(DesignState design, WidgetInstance? widget, FillChoice? previewed = null)
+    public static string TextColour(DesignState design, WidgetInstance? widget, bool dark, FillChoice? previewed = null)
     {
         ArgumentNullException.ThrowIfNull(design);
-        var own = HexColor.Normalise(widget?.ItemTextColor);
-        return own.Length > 0 ? own
-            : widget?.Config is IHoldsDesktopItems ? ReadsOn(Effective(design, widget, previewed))
-            : HexColor.Normalise(design.ItemTextColor);
+        var own = HexColor.Normalise(widget?.ItemTextColours.In(dark));
+        if (own.Length == 0 && widget?.Config is IHoldsDesktopItems)
+        {
+            return ReadsOn(Effective(design, widget, previewed), dark);
+        }
+
+        var text = own.Length > 0 ? own : HexColor.Normalise(design.ItemTextColours.In(dark));
+        if (!HexColor.TryParse(text, out var r, out var g, out var b) || Ground(design, widget, dark, previewed) is not { } ground)
+        {
+            return text;
+        }
+
+        var shown = ReadableColour.On(new RgbColor(r, g, b), ground);
+        return HexColor.From(shown.R, shown.G, shown.B);
+    }
+
+    /// <summary>[S-24343] What lies under an item's text as far as the design says: its fill of a colour over the card's; null where neither paints (the wallpaper does).</summary>
+    private static RgbColor? Ground(DesignState design, WidgetInstance? widget, bool dark, FillChoice? previewed)
+    {
+        var card = DesignLook.Card(FillChoice.Effective(design.Background, widget?.Background), dark, frosted: false).Colour;
+        var fill = Effective(design, widget, previewed);
+        return fill.Kind == FillKind.Colour && HexColor.TryParse(fill.Colours.In(dark), out var r, out var g, out var b)
+            ? card is { } under
+                ? DesignLook.Over(FillChoice.Alpha(fill.Opacity), new RgbColor(r, g, b), under)
+                : FillChoice.ClampOpacity(fill.Opacity) >= SelectionLook.CoversFrom ? new RgbColor(r, g, b) : null
+            : card;
     }
 
     /// <summary>[S-20215] Black or white, whichever reads on <paramref name="fill"/> where it covers its ground; empty where it does not.</summary>
-    private static string ReadsOn(FillChoice fill)
-        => fill.Kind == FillKind.Colour && FillChoice.ClampOpacity(fill.Opacity) >= SelectionLook.CoversFrom && HexColor.TryParse(fill.Colour, out var r, out var g, out var b)
+    private static string ReadsOn(FillChoice fill, bool dark)
+        => fill.Kind == FillKind.Colour && FillChoice.ClampOpacity(fill.Opacity) >= SelectionLook.CoversFrom && HexColor.TryParse(fill.Colours.In(dark), out var r, out var g, out var b)
             ? SelectionLook.LightGround(new RgbColor(r, g, b)) ? "#FFFFFF" : "#000000"
             : string.Empty;
 
@@ -172,26 +203,12 @@ public static class ItemLook
     /// [S-20214] [S-20215] What the icons <paramref name="fence"/> holds are drawn in, by the same two rules its card's item
     /// palette is: the fill at rest (their hover and selection are the desktop icon's wash over it) and the name.
     /// </summary>
-    public static FenceItemInk OnFence(DesignState design, WidgetInstance fence, FillChoice? previewed = null)
+    public static FenceItemInk OnFence(DesignState design, WidgetInstance fence, bool dark, FillChoice? previewed = null)
     {
         var fill = Effective(design, fence, previewed);
-        var colour = fill.Kind == FillKind.Colour ? HexColor.Normalise(fill.Colour) : string.Empty;
+        var colour = fill.Kind == FillKind.Colour ? HexColor.Normalise(fill.Colours.In(dark)) : string.Empty;
         var apart = fence.Config is IHoldsDesktopItems held && ItemLayout.Apart(held.Style, WidgetGrounds.Of(design.Background, fence));
-        return new(colour, colour.Length > 0 ? FillChoice.ClampOpacity(fill.Opacity) : 0, TextColour(design, fence, previewed), apart ? DesignLook.CornerRadius(design.CornerRadiusPx) : null);
-    }
-
-    /// <summary>
-    /// [S-6543] Bring a loaded item text colour inside its invariant: <c>#RRGGBB</c> (normalised) or
-    /// empty. Something that is not a colour is empty (the theme's, or the app-wide one for a
-    /// widget), with what changed for the load log; null when it was fine as it was.
-    /// </summary>
-    public static (string Colour, string? Repair) RepairTextColour(string? stored)
-    {
-        var colour = HexColor.Normalise(stored);
-        var repair = !string.IsNullOrWhiteSpace(stored) && colour.Length == 0
-            ? $"item text colour '{stored}' is not a colour; using the default"
-            : null;
-        return (colour, repair);
+        return new(colour, colour.Length > 0 ? FillChoice.ClampOpacity(fill.Opacity) : 0, TextColour(design, fence, dark, previewed), apart ? DesignLook.CornerRadius(design.CornerRadiusPx) : null);
     }
 
     /// <summary>[S-6542] The Fluent text colour each tier is without an item text colour.</summary>

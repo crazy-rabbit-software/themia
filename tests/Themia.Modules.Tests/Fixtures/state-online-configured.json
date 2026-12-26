@@ -9,15 +9,24 @@
           "id": "w00",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "weatherNow",
@@ -39,15 +48,24 @@
           "id": "w01",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "weatherForecast",
@@ -69,15 +87,24 @@
           "id": "w02",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "airQuality",
@@ -100,15 +127,24 @@
           "id": "w03",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "rainNextHour",
@@ -130,15 +166,24 @@
           "id": "w04",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "stock",
@@ -165,15 +210,24 @@
           "id": "w05",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "stock",
@@ -259,20 +313,35 @@
     "cornerRadiusPx": 4,
     "background": {
       "kind": "Default",
-      "colour": "",
+      "colours": {
+        "light": "",
+        "dark": ""
+      },
       "opacity": 1
     },
     "blurBehind": true,
     "itemBackground": {
       "kind": "Default",
-      "colour": "",
+      "colours": {
+        "light": "",
+        "dark": ""
+      },
       "opacity": 1
     },
-    "itemTextColor": "",
-    "primaryColor": "",
+    "itemTextColours": {
+      "light": "",
+      "dark": ""
+    },
+    "accentColours": {
+      "light": "",
+      "dark": ""
+    },
     "borderStyle": "Solid",
     "borderWidthPx": 1,
-    "borderColor": "",
+    "borderColours": {
+      "light": "",
+      "dark": ""
+    },
     "borderOpacity": 1,
     "introAnimation": "Scale",
     "introAnimationMs": 500,

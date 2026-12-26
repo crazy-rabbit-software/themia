@@ -569,15 +569,15 @@ public static class SceneParser
     {
         var text = Text(element, path);
         return DesignText.Fill(text)
-            ?? throw Refuse(path, $"\"{text}\" is not a fill (default, transparent or #RRGGBB[@percent])");
+            ?? throw Refuse(path, $"\"{text}\" is not a fill (default, transparent or #RRGGBB[/#RRGGBB][@percent])");
     }
 
-    private static string Colour(JsonElement element, string path)
+    private static ColourPair Colour(JsonElement element, string path)
     {
         var text = Text(element, path);
-        return HexColor.TryParse(text, out _, out _, out _)
-            ? HexColor.Normalise(text)
-            : throw Refuse(path, $"\"{text}\" is not a colour (#RRGGBB)");
+        return DesignText.Colours(text) is { IsSet: true } colours
+            ? colours
+            : throw Refuse(path, $"\"{text}\" is not a colour (#RRGGBB, or #RRGGBB/#RRGGBB for a light and a dark one)");
     }
 
     private static double Scale(JsonElement element, string path)

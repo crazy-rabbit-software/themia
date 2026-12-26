@@ -9,15 +9,24 @@
           "id": "w00",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "email",
@@ -52,15 +61,24 @@
           "id": "w01",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "email",
@@ -92,15 +110,24 @@
           "id": "w02",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "email",
@@ -132,15 +159,24 @@
           "id": "w03",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "calendarAgenda",
@@ -173,15 +209,24 @@
           "id": "w04",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "calendarStrip",
@@ -203,15 +248,24 @@
           "id": "w05",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "calendarYear",
@@ -235,15 +289,24 @@
           "id": "w06",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "calendar",
@@ -265,15 +328,24 @@
           "id": "w07",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "contacts",
@@ -303,15 +375,24 @@
           "id": "w08",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "contacts",
@@ -339,15 +420,24 @@
           "id": "w09",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "meeting",
@@ -377,15 +467,24 @@
           "id": "w10",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "meeting",
@@ -409,15 +508,24 @@
           "id": "w11",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "calendarWeek",
@@ -449,15 +557,24 @@
           "id": "w12",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "calendarWeek",
@@ -482,15 +599,24 @@
           "id": "w13",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "tasks",
@@ -529,15 +655,24 @@
           "id": "w14",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "tasks",
@@ -570,15 +705,24 @@
           "id": "w15",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "tasks",
@@ -737,20 +881,35 @@
     "cornerRadiusPx": 4,
     "background": {
       "kind": "Default",
-      "colour": "",
+      "colours": {
+        "light": "",
+        "dark": ""
+      },
       "opacity": 1
     },
     "blurBehind": true,
     "itemBackground": {
       "kind": "Default",
-      "colour": "",
+      "colours": {
+        "light": "",
+        "dark": ""
+      },
       "opacity": 1
     },
-    "itemTextColor": "",
-    "primaryColor": "",
+    "itemTextColours": {
+      "light": "",
+      "dark": ""
+    },
+    "accentColours": {
+      "light": "",
+      "dark": ""
+    },
     "borderStyle": "Solid",
     "borderWidthPx": 1,
-    "borderColor": "",
+    "borderColours": {
+      "light": "",
+      "dark": ""
+    },
     "borderOpacity": 1,
     "introAnimation": "Scale",
     "introAnimationMs": 500,

@@ -128,13 +128,13 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   hours over the minutes where that is a larger step, so Digital stacks by itself in a tall card. AM or PM keeps the step's own unit, the
   seconds the step at the regular weight; where the card does not hold them the seconds go first, then what the city says, then AM and PM, and the time stays whole
   ([S-21472]). The seconds join from figures of 28 on (in a strip where the card it grows into has those), in a card that draws the time no smaller for them, and stay in every larger one. The time is `LocaleFormat.Time`'s own, its separator too. It stands in the card's middle. A larger card never draws the time smaller. Under 40 wide every style is two hands; Flip and Words are the figures
-  in a card too low or narrow for them. **Analog** ([S-24341]): the dial alone, in every card.
+  in a card too low or narrow for them. **Analog** ([S-24411]): the dial alone, in every card.
   **Words**: up to four lines, on the largest step that holds every sentence of the day whole; no sentence is cut. **Flip**: leaves of 1.4 by 1.3 of their figures,
   side by side or one over the other, by the card alone: a city's name has leaves of 20 where it leaves no room for those of 28; the seconds of the figures in a card too low for leaves stand only where the leaves of a higher card hold them, so they never leave as it grows. Tests `ClockBoxTests.S21473_` walk 20 to 800 on both axes, in 12 and 24 hours, with seconds and a city, on both grounds.
-- **[S-24341]** **The analog clock never writes the time** (owner, 2026-12-26: "for the analog clock it should not show the time as text"): its hands
+- **[S-24411]** **The analog clock never writes the time** (owner, 2026-12-26: "for the analog clock it should not show the time as text"): its hands
   tell it, at every size, in the lowest strip too; no figures and no AM or PM. The dial fills its card. A city of its own stands under it or
   beside it, whichever leaves the larger dial: first all that the card's width has room for (the name, the day there, how far ahead), so a higher
-  card never says less, then the larger dial (`ClockFace.Analog`, `FaceGrowth.Hold`). Tests `ClockAnalogBoxTests.S24341_` over every box to 800.
+  card never says less, then the larger dial (`ClockFace.Analog`, `FaceGrowth.Hold`). Tests `ClockAnalogBoxTests.S24411_` over every box to 800.
 - **[S-21474]** **A city's line**: the zone's city, then how far it is from this PC's time and, where its date is another, "tomorrow" or "yesterday" first:
   "Tokyo · tomorrow, 8h ahead", half hours and quarters whole ("4h 45m ahead"), the offset left out before the day, the day before the
   city. The day is one comparison of the two dates (`ClockFormatter.Relations`). In a low card the city stands at the left inset and the time ends at the right one.

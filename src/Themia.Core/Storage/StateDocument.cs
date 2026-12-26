@@ -155,6 +155,8 @@ public static class StateDocument
                 design.Remove(key);
                 dropped.Add($"design: dropped the unknown key '{key}'");
             }
+
+            DropUnknownColourKeys(design, "design");
         }
 
         if (root["preferences"] is JsonObject preferences)
@@ -219,6 +221,8 @@ public static class StateDocument
                     dropped.Add($"widget '{id}' in view '{viewName}': dropped the unknown key '{key}'");
                 }
 
+                DropUnknownColourKeys(widget, $"widget '{id}' in view '{viewName}'");
+
                 if (widget["config"] is JsonObject config && ConfigKeys(config) is { } configKeys)
                 {
                     foreach (var key in config.Select(p => p.Key).Where(k => !configKeys.Contains(k)).ToList())
@@ -231,6 +235,26 @@ public static class StateDocument
         }
 
         return dropped;
+
+        // [S-24340] The keys of the fills a design and a widget hold: a file from before the colours were a light and a dark one
+        // names one, which this build does not read.
+        void DropUnknownColourKeys(JsonObject holder, string of)
+        {
+            var fillKeys = Keys(StateJson.Options.GetTypeInfo(typeof(FillChoice)));
+            foreach (var name in (string[])["background", "itemBackground"])
+            {
+                if (holder[name] is not JsonObject fill)
+                {
+                    continue;
+                }
+
+                foreach (var key in fill.Select(p => p.Key).Where(k => !fillKeys.Contains(k)).ToList())
+                {
+                    fill.Remove(key);
+                    dropped.Add($"{of}: dropped the unknown key '{key}' of '{name}'");
+                }
+            }
+        }
 
         // The keys a config of its kind has: its discriminator and its type's properties; null where the type is not
         // read property by property (a converter of its own, extension data), which then keeps what it is given.
