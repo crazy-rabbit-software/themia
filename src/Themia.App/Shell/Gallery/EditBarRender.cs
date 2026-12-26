@@ -417,6 +417,8 @@ internal static partial class EditBarRender
         ];
         PropsCard[] weatherIcon = [new(new WidgetId("desktopItem"), 200, 360, 76, 100, true, Config: """{"thing":{"kind":"weather"}}""")];
         PropsCard[] weatherIconHere = [new(new WidgetId("desktopItem"), 200, 360, 76, 100, true, Config: """{"thing":{"kind":"weather","id":"here","name":"My location"}}""")];
+        PropsCard[] contactIcon = [new(new WidgetId("desktopItem"), 200, 360, 76, 100, true, Config: """{"thing":{"kind":"contact"}}""")];
+        PropsCard[] contactIconChosen = [new(new WidgetId("desktopItem"), 200, 360, 76, 100, true, Config: """{"thing":{"kind":"contact","id":"sample-person","which":"sample","name":"Ana Silva"}}""")];
         PropsCard[] countdown = [new(new WidgetId("countdown"), 140, 160, 280, 180, true)];
 
         // [S-2351] A fence: its name and its rules' texts asked in place, in their own cards.
@@ -556,6 +558,8 @@ internal static partial class EditBarRender
 
             // [S-2855] Use my location on, by where Windows' location stands (DeviceCase): found, being looked for, off, not to be had.
             (weatherIcon, "weather-icon", null, null, null),
+            (contactIcon, "contact-icon", null, null, null),
+            (contactIconChosen, "contact-icon-chosen", null, null, null),
             (weatherIconHere, DeviceCase + "located-icon", null, null, null),
             (weatherIconHere, DeviceCase + "denied-icon", null, null, null),
             (weatherDevice, DeviceCase + "located", null, null, null),
