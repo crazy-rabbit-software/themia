@@ -4,6 +4,7 @@ using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -13,7 +14,8 @@ namespace Themia.Core.Tests;
 public sealed class DeskThingTileTests
 {
     private static DeskThingFace Face(double? level = null, string? mark = null, bool graphed = false)
-        => new(DeskThingState.Here, "Thing", new DeskThingPicture(Glyphs.Disk), [], [], Level: level, Mark: mark, Graphed: graphed);
+        => new(DeskThingState.Here, "Thing", new DeskThingPicture(Glyphs.Disk), [], [], Shows: graphed ? new GraphTile(Glyphs.Disk, ItemGraph.Empty)
+            : level is { } share ? new LevelTile(Glyphs.Disk, share) { Mark = mark } : null);
 
     public static TheoryData<double> Sides => [.. Enum.GetValues<DesktopIconSize>().Select(DesktopCell.Icon)];
 
@@ -72,5 +74,25 @@ public sealed class DeskThingTileTests
         Assert.Equal([120, 50, double.NaN], graph.Values);
         Assert.Equal([20, 0, 0], graph.Second);
         Assert.Equal((DeskThingTile.GraphSlots, 3L), (graph.Slots, graph.Added));
+    }
+
+    [Theory]
+    [InlineData("38 GB", "38", "GB")]
+    [InlineData("2.8 TB", "2.8", "TB")]
+    [InlineData("80%", "80", "%")]
+    [InlineData("%80", "%80", "")]
+    [InlineData("2:40", "2:40", "")]
+    public void S24020_a_number_is_its_figure_and_its_unit(string text, string value, string unit)
+    {
+        Assert.Equal(new TileNumber(value, unit), TileNumber.Of(text));
+        Assert.Equal("100", TileNumber.Of("7%", "100%").Widest);
+    }
+
+    [Fact]
+    public void S24020_a_level_and_a_strength_are_a_rows_bar_and_nothing_else_is()
+    {
+        Assert.Equal(0.5, Face(0.5).Level);
+        Assert.Equal(0.8, (Face() with { Shows = new StepsTile(Glyphs.Wifi, 4, 5) }).Level);
+        Assert.All(new DeskTile?[] { null, new GraphTile(Glyphs.Wifi, ItemGraph.Empty), new LitTile(Glyphs.Wifi, On: true) }, t => Assert.Null((Face() with { Shows = t }).Level));
     }
 }

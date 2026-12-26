@@ -242,7 +242,7 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
         _hovered = state is "hover" or "selectedHover";
         if (state == "driveBusy" && _heldFace is { } held)
         {
-            _heldFace = held with { Busy = true };
+            _heldFace = held with { Shows = held.Tile with { Busy = true } };
         }
 
         Render();

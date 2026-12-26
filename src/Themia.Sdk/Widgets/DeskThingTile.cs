@@ -46,7 +46,7 @@ public static class DeskThingTile
         ArgumentNullException.ThrowIfNull(face);
         var radius = side / 4;
         var inset = Math.Round(side / 12);
-        if (face.Graphed)
+        if (face.Shows is GraphTile)
         {
             var small = Math.Round(side * 0.34);
             var top = Math.Round(side * 0.5);
@@ -63,7 +63,7 @@ public static class DeskThingTile
         var inner = side - (2 * inset);
         var band = new MeterArch(new GraphBox(inset, inset, inner, inner), Math.Clamp(share, 0, 1), face.LevelRole, stroke, Math.Max(stroke / 2, radius - inset - (stroke / 2)), []);
         var glyph = Math.Round(side * 0.375);
-        if (face.Mark is null || side < MarkFrom)
+        if (face.Tile.Mark is null || side < MarkFrom)
         {
             return new(radius, Centred(side, (side + stroke) / 2, glyph), band, null, null);
         }

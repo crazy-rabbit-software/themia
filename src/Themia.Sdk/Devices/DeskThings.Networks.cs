@@ -2,6 +2,7 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 
 namespace Themia.Sdk.Devices;
 
@@ -100,7 +101,7 @@ public static partial class DeskThings
         }
 
         var (name, shown) = (DeviceRules.DisplayName(adapter.Name), NetworkPicture(adapter.Medium));
-        return adapter.Connected ? On(locale, name, shown, null) with { Graphed = true } : NotOn(locale, name, shown, Str.Details_Disk_NotConnected);
+        return adapter.Connected ? On(locale, name, shown, null) with { Shows = new GraphTile(shown.Glyph, ItemGraph.Empty) } : NotOn(locale, name, shown, Str.Details_Disk_NotConnected);
     }
 
     /// <summary>[S-23772] The adapter whose traffic is <paramref name="thing"/>'s: itself, or the one that is on the Wi-Fi network; null while there is none.</summary>
@@ -156,14 +157,14 @@ public static partial class DeskThings
             signal is { } has
                 ? [state, Strings.Format(locale, Str.Desktop_Thing_Tip_Signal, ("bars", LocaleFormat.Integer(locale, has)), ("most", LocaleFormat.Integer(locale, MostBars)))]
                 : [state],
-            Level: signal / (double)MostBars);
+            Shows: signal is { } lit ? new StepsTile(picture.Glyph, lit, MostBars) : null);
     }
 
     /// <summary>A network this PC is not on: why, in short "Offline".</summary>
     private static DeskThingFace NotOn(Locale locale, string name, DeskThingPicture picture, Str key)
     {
         var why = Strings.Get(locale, key);
-        return new(DeskThingState.Away, name, picture, [new(why), new(Strings.Get(locale, Str.Desktop_Thing_Offline))], [why], Faded: true);
+        return new(DeskThingState.Away, name, picture, [new(why), new(Strings.Get(locale, Str.Desktop_Thing_Offline))], [why]);
     }
 
     private static DeskThingPicture NetworkPicture(AdapterMedium medium) => new(DeviceItems.Glyph(medium), Medium: medium);

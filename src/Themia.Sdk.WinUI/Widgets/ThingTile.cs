@@ -62,7 +62,7 @@ public sealed partial class ThingTile : Canvas
         if (_own is null)
         {
             // [S-23771] A drive's glyph is lit while it reads or writes, as the light on a drive.
-            _glyph = Family.Glyph(face.Picture.Glyph, places.Glyph.Width, face.Busy ? ColourRole.Accent : ColourRole.TextPrimary);
+            _glyph = Family.Glyph(face.Picture.Glyph, places.Glyph.Width, face.Tile.Busy ? ColourRole.Accent : ColourRole.TextPrimary);
         }
 
         Put(_own ?? _glyph!, places.Glyph);
@@ -70,7 +70,7 @@ public sealed partial class ThingTile : Canvas
 
         Children.Remove(_mark);
         _mark = null;
-        if (places.Mark is { } at && face.Mark is { } mark)
+        if (places.Mark is { } at && face.Tile.Mark is { } mark)
         {
             _mark = Family.Glyph(mark, at.Width, ColourRole.TextSecondary);
             Put(_mark, at);
@@ -95,7 +95,7 @@ public sealed partial class ThingTile : Canvas
     /// <summary>[S-23772] An adapter's traffic as it is now; drawn only where the face has a plot.</summary>
     public void Course(ItemGraph graph)
     {
-        if (_face?.Graphed == true)
+        if (_face?.Shows is GraphTile)
         {
             _graph.Show(graph);
         }
