@@ -507,6 +507,9 @@ busy desktop ([S-6601]), Debug, private bytes.
   see-through as a whole; both stay with the process afterwards. So the grid is images of one row of pixels stretched over the
   display (`GridLines`, `LineStrip`), every strip at its own strength, and the marks of a card fade by card (`EditMarkerLayer.SetStrength`).
   Two displays of 3840x2160 with one clock: 482 MB of graphics memory after edit mode, now 268.
+- **[S-24304]** **The local grid is one small picture** (`LocalGridPicture`): the lines in the box and its fade, drawn when the block
+  reaches another cell, let go once it has faded. It was ten shapes of the display's size on each display: 512 MB of graphics
+  memory after a move over two 4K displays, now 171.
 - **[S-6611]** The GC's gen0 budget is 4 MB (`GCgen0size`, compiled into the Native AOT binary as a
   runtime option, `Themia.App.csproj`), so its ceiling is 6 MB instead of about 15 MB: the managed heap
   holds a few MB of live objects, and the default budget kept 15 to 25 MB committed for garbage not yet

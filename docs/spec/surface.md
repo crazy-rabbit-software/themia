@@ -1283,8 +1283,8 @@ card: its items open, each by its own click ([S-2005]).
   in**, their strength falling with their place round it ([S-11886]: a rectangle grown evenly out of the box) to
   nothing at `LocalGrid.RadiusCells` (6 cells) past it, on the lines the edit-mode overlay draws
   (`GridGeometry.CrispLine`), the target's own cells lit in the accent's wash; in ten strengths (`LocalGrid.Steps`),
-  under the cards: the whole screen's lines drawn once per screen in ten layers of one path each, a new target only
-  moving each layer's clip ([S-11890], `LocalGrid.Levels`), fading in as the move starts (`LocalGrid.FadeInMs`, 120 ms)
+  under the cards: one small picture of the box and its fade ([S-24304], `LocalGridPicture`), drawn again when the block
+  reaches another cell, fading in as the move starts (`LocalGrid.FadeInMs`, 120 ms)
   and out, slower, as it lands (`FadeOutMs`, 360 ms), an opacity transition. Not while the block is going to another
   display ([S-78]). Tests `DragPipelineTests.S11874_`; `--render drag` draws it (`drag-move-*`).
 - **[S-11886]** **Fainter, wider, rectangular, slower out** (owner, 2026-11-15: "the light grid … should be less

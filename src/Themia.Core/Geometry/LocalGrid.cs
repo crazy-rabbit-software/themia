@@ -1,8 +1,8 @@
 namespace Themia.Core.Geometry;
 
 /// <summary>
-/// [S-11890] One layer of the local grid: the grid's lines inside <paramref name="Region"/> (the surface's DIPs),
-/// drawn at <paramref name="Opacity"/> over the layers before it.
+/// [S-11890] One level of the local grid: the grid's lines inside <paramref name="Region"/> (the surface's DIPs),
+/// drawn at <paramref name="Opacity"/> over the levels before it.
 /// </summary>
 public readonly record struct GridLevel(DipRect Region, double Opacity);
 
@@ -124,12 +124,11 @@ public static class LocalGrid
     }
 
     /// <summary>
-    /// [S-11890] The local grid round <paramref name="target"/> as <see cref="Steps"/> nested layers of the whole grid,
-    /// each clipped to a rectangle: layer k holds the lines where the strength (<see cref="Strength"/>) is above
+    /// [S-11890] The local grid round <paramref name="target"/> as <see cref="Steps"/> nested rectangles of the whole
+    /// grid's lines: level k holds the lines where the strength (<see cref="Strength"/>) is above
     /// (k-1)/<see cref="Steps"/>, the box grown by the distance where <see cref="Falloff"/> falls to that, and is drawn
-    /// at the opacity that, over the layers under it, makes a line there <see cref="PeakOpacity"/> times its strength
-    /// rounded up to a step. The same picture as cutting every line into stretches at their own strengths, but the
-    /// lines are drawn once for the screen and a new target only moves the clips. Empty for an unusable screen.
+    /// at the opacity that, over the levels under it, makes a line there <see cref="PeakOpacity"/> times its strength
+    /// rounded up to a step (<see cref="LocalGridPicture"/> draws them). Empty for an unusable screen.
     /// </summary>
     public static IReadOnlyList<GridLevel> Levels(FracRect target, ScreenMetrics screen, double radiusCells = RadiusCells)
     {
