@@ -14,5 +14,6 @@
   "viewTemplates.news": "뉴스 및 주식",
   "viewTemplates.newsAbout": "뉴스 피드, 주식 세 종목, 명언.",
   "viewTemplates.files": "파일",
-  "viewTemplates.filesAbout": "다운로드, 최근 파일, 클립보드, 드라이브."
+  "viewTemplates.filesAbout": "다운로드, 최근 파일, 클립보드, 드라이브.",
+  "viewTemplates.chosen": "선택됨"
 }

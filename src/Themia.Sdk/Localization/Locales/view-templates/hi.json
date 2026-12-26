@@ -14,5 +14,6 @@
   "viewTemplates.news": "समाचार और स्टॉक",
   "viewTemplates.newsAbout": "एक समाचार फ़ीड, तीन स्टॉक और एक उद्धरण।",
   "viewTemplates.files": "फ़ाइलें",
-  "viewTemplates.filesAbout": "डाउनलोड, हाल की फ़ाइलें, क्लिपबोर्ड और ड्राइव।"
+  "viewTemplates.filesAbout": "डाउनलोड, हाल की फ़ाइलें, क्लिपबोर्ड और ड्राइव।",
+  "viewTemplates.chosen": "चुना गया"
 }

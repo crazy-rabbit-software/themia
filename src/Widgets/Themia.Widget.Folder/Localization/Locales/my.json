@@ -65,6 +65,11 @@
   "fileQuery.more": {
     "other": "နောက်ထပ် ဖိုင် {count} ခု"
   },
+  "fileQuery.searching": "ရှာနေသည်…",
+  "fileQuery.searched": {
+    "other": "ဖိုဒါ {folders} ခု ရှာပြီး"
+  },
+  "fileQuery.soFar": "ယခုအထိ {files} ခု၊ {searched}",
   "fileQuery.missing": {
     "other": "ဖိုဒါ {count} ခု မတွေ့ပါ"
   },

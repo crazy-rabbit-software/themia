@@ -1,5 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "widgetPrefs.formats.allWidgets": "كل الأدوات",
   "widgetPrefs.updates.weather": "الطقس",
   "widgetPrefs.updates.markets": "الأسهم",
   "widgetPrefs.updates.feeds": "موجزات الأخبار",

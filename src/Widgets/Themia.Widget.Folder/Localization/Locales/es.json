@@ -68,6 +68,12 @@
     "one": "{count} archivo más",
     "other": "{count} archivos más"
   },
+  "fileQuery.searching": "Buscando…",
+  "fileQuery.searched": {
+    "one": "{folders} carpeta revisada",
+    "other": "{folders} carpetas revisadas"
+  },
+  "fileQuery.soFar": "{files} hasta ahora, {searched}",
   "fileQuery.missing": {
     "one": "No se encontró {count} carpeta",
     "other": "No se encontraron {count} carpetas"

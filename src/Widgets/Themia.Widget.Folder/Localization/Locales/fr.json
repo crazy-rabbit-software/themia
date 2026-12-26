@@ -68,6 +68,12 @@
     "one": "{count} fichier de plus",
     "other": "{count} fichiers de plus"
   },
+  "fileQuery.searching": "Recherche…",
+  "fileQuery.searched": {
+    "one": "{folders} dossier parcouru",
+    "other": "{folders} dossiers parcourus"
+  },
+  "fileQuery.soFar": "{files} pour l’instant, {searched}",
   "fileQuery.missing": {
     "one": "{count} dossier introuvable",
     "other": "{count} dossiers introuvables"

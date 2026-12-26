@@ -5,6 +5,8 @@
   "settingsMenu.importSettings": "ቅንብሮችን አስመጣ",
   "settingsMenu.exportHolds": "እይታዎች፣ ዊጀቶች እና ምርጫዎች፤ መለያዎች ወይም ማስታወሻዎች አይደሉም።",
   "settingsMenu.importReplaces": "ይህ የአሁን ቅንብሮችዎን ይተካል፦ እያንዳንዱን እይታ እና ዊጀት፣ መልኩን እና ምርጫዎቹን።",
+  "settingsMenu.dataLocal": "Themia የአጠቃቀም ውሂብ በጭራሽ አይሰበስብም፣ ምንም ውሂብም ወደ እኛ አይልክም። ሁሉም ነገር በዚህ ፒሲ ላይ ይቆያል። እንደ የአየር ሁኔታ፣ አክሲዮኖች ወይም ቀን መቁጠሪያዎ ያሉ የመስመር ላይ ይዘቶችን የሚያሳዩ ዊጀቶች እነዚያን አገልግሎቶች በቀጥታ ይጠይቃሉ።",
+  "settingsMenu.uninstallSurvey": "ምክንያቱን ሊነግሩን የሚችሉበትን አጭር የዳሰሳ ጥናት በድር ጣቢያችን ላይ ይከፍታል።",
   "settingsMenu.resetAll": "ሁሉንም ቅንብሮች ዳግም አስጀምር…",
   "settingsMenu.reset": "ዳግም አስጀምር",
   "settingsMenu.exported": "እንደ {file} ተቀምጧል",

@@ -1,5 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "widgetPrefs.formats.allWidgets": "วิดเจ็ตทั้งหมด",
   "widgetPrefs.updates.weather": "สภาพอากาศ",
   "widgetPrefs.updates.markets": "หุ้น",
   "widgetPrefs.updates.feeds": "ฟีดข่าว",

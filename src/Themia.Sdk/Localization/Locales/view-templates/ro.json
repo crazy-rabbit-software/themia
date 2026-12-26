@@ -14,5 +14,6 @@
   "viewTemplates.news": "Știri și acțiuni",
   "viewTemplates.newsAbout": "Un flux de știri, trei acțiuni și un citat.",
   "viewTemplates.files": "Fișiere",
-  "viewTemplates.filesAbout": "Descărcările, fișierele recente, clipboardul și unitățile."
+  "viewTemplates.filesAbout": "Descărcările, fișierele recente, clipboardul și unitățile.",
+  "viewTemplates.chosen": "Aleasă"
 }

@@ -1,9 +1,12 @@
 {
   "text.label": "Teks",
   "text.desc": "Kata-kata anda sendiri, besar atau kecil",
+  "text.header": "Pengepala",
+  "text.body": "Isi",
   "text.why": "Tambah kata-kata anda",
   "text.weight": "Ketebalan",
   "text.semibold": "Separa tebal",
   "text.regular": "Biasa",
-  "text.sample": "Kembali pada 14:00\nMakan tengah hari, kemudian doktor gigi."
+  "text.sampleHeader": "Kembali pada 14:00",
+  "text.sample": "Makan tengah hari, kemudian doktor gigi."
 }

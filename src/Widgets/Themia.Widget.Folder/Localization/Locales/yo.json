@@ -65,6 +65,11 @@
   "fileQuery.more": {
     "other": "fáìlì {count} mìíràn"
   },
+  "fileQuery.searching": "Ó ń ṣàwárí…",
+  "fileQuery.searched": {
+    "other": "Fódà {folders} ni a ti wá"
+  },
+  "fileQuery.soFar": "{files} títí di ìsinsìnyí, {searched}",
   "fileQuery.missing": {
     "other": "A kò rí fódà {count}"
   },

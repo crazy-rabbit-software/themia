@@ -1,9 +1,12 @@
 {
   "text.label": "Ọ̀rọ̀",
   "text.desc": "Ọ̀rọ̀ tìrẹ, ńlá tàbí kékeré",
+  "text.header": "Àkọlé orí",
+  "text.body": "Ọ̀rọ̀ gangan",
   "text.why": "Ṣàfikún ọ̀rọ̀ rẹ",
   "text.weight": "Ìnípọn",
   "text.semibold": "Nípọn díẹ̀",
   "text.regular": "Déédéé",
-  "text.sample": "Mo ń padà bọ̀ ní 14:00\nOúnjẹ ọ̀sán, lẹ́yìn náà dókítà eyín."
+  "text.sampleHeader": "Mo ń padà bọ̀ ní 14:00",
+  "text.sample": "Oúnjẹ ọ̀sán, lẹ́yìn náà dókítà eyín."
 }

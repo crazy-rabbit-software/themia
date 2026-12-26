@@ -72,6 +72,13 @@
     "few": "ještě {count} soubory",
     "other": "ještě {count} souborů"
   },
+  "fileQuery.searching": "Hledá se…",
+  "fileQuery.searched": {
+    "one": "{folders} složka prohledána",
+    "few": "{folders} složky prohledány",
+    "other": "{folders} složek prohledáno"
+  },
+  "fileQuery.soFar": "Zatím {files}, {searched}",
   "fileQuery.missing": {
     "one": "{count} složka nenalezena",
     "few": "{count} složky nenalezeny",

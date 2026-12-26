@@ -5,6 +5,8 @@
   "settingsMenu.importSettings": "설정 가져오기",
   "settingsMenu.exportHolds": "보기, 위젯 및 기본 설정을 포함하며 계정과 메모는 포함하지 않습니다.",
   "settingsMenu.importReplaces": "모든 보기와 위젯, 모양, 기본 설정 등 현재 설정이 모두 바뀝니다.",
+  "settingsMenu.dataLocal": "Themia는 사용 데이터를 수집하지 않으며 어떤 데이터도 저희에게 보내지 않습니다. 모든 것은 이 PC에 남습니다. 날씨, 주식, 캘린더처럼 온라인 콘텐츠를 표시하는 위젯은 해당 서비스에 직접 요청합니다.",
+  "settingsMenu.uninstallSurvey": "웹사이트에서 짧은 설문 조사를 엽니다. 이유를 알려 주세요.",
   "settingsMenu.resetAll": "모든 설정 초기화…",
   "settingsMenu.reset": "초기화",
   "settingsMenu.exported": "{file}(으)로 저장됨",

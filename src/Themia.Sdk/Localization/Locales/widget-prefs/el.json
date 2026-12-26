@@ -1,5 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "widgetPrefs.formats.allWidgets": "Όλα τα γραφικά στοιχεία",
   "widgetPrefs.updates.weather": "Καιρός",
   "widgetPrefs.updates.markets": "Μετοχές",
   "widgetPrefs.updates.feeds": "Ροές ειδήσεων",

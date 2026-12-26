@@ -5,6 +5,8 @@
   "settingsMenu.importSettings": "Impor pengaturan",
   "settingsMenu.exportHolds": "Tampilan, widget, dan preferensi, bukan akun atau catatan.",
   "settingsMenu.importReplaces": "Ini mengganti pengaturan Anda saat ini: semua tampilan dan widget, penampilan, dan preferensi.",
+  "settingsMenu.dataLocal": "Themia tidak pernah mengumpulkan data penggunaan dan tidak pernah mengirim data apa pun kepada kami. Semuanya tetap di PC ini. Widget yang menampilkan konten online, seperti cuaca, saham, atau kalender Anda, langsung menghubungi layanan tersebut.",
+  "settingsMenu.uninstallSurvey": "Membuka survei singkat di situs web kami, tempat Anda dapat memberi tahu alasannya.",
   "settingsMenu.resetAll": "Atur ulang semua pengaturan…",
   "settingsMenu.reset": "Atur ulang",
   "settingsMenu.exported": "Disimpan sebagai {file}",

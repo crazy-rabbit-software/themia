@@ -68,6 +68,12 @@
     "one": "Faili {count} zaidi",
     "other": "Faili {count} zaidi"
   },
+  "fileQuery.searching": "Inatafuta…",
+  "fileQuery.searched": {
+    "one": "Folda {folders} imetafutwa",
+    "other": "Folda {folders} zimetafutwa"
+  },
+  "fileQuery.soFar": "{files} hadi sasa, {searched}",
   "fileQuery.missing": {
     "one": "Folda {count} haikupatikana",
     "other": "Folda {count} hazikupatikana"

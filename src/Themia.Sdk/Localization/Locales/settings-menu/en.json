@@ -1,8 +1,4 @@
 {
-  "$englishOnly": [
-    "settingsMenu.dataLocal",
-    "settingsMenu.uninstallSurvey"
-  ],
   "$comment": "[S-3520]..[S-3584] The edit bar's settings: its own words.",
   "settingsMenu.gameMode": "Pause during full-screen apps",
   "settingsMenu.findLanguage": "Find a language",

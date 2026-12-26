@@ -14,5 +14,6 @@
   "viewTemplates.news": "Haberler ve hisseler",
   "viewTemplates.newsAbout": "Bir haber akışı, üç hisse ve bir alıntı.",
   "viewTemplates.files": "Dosyalar",
-  "viewTemplates.filesAbout": "İndirilenler, son dosyalar, pano ve sürücüler."
+  "viewTemplates.filesAbout": "İndirilenler, son dosyalar, pano ve sürücüler.",
+  "viewTemplates.chosen": "Seçildi"
 }

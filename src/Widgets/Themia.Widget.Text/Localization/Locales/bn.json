@@ -1,9 +1,12 @@
 {
   "text.label": "লেখা",
   "text.desc": "আপনার নিজের কথা, বড় বা ছোট",
+  "text.header": "হেডার",
+  "text.body": "মূল লেখা",
   "text.why": "আপনার কথা যোগ করুন",
   "text.weight": "পুরুত্ব",
   "text.semibold": "আধা-বোল্ড",
   "text.regular": "সাধারণ",
-  "text.sample": "14:00-এ ফিরব\nদুপুরের খাবার, তারপর দাঁতের ডাক্তার।"
+  "text.sampleHeader": "14:00-এ ফিরব",
+  "text.sample": "দুপুরের খাবার, তারপর দাঁতের ডাক্তার।"
 }

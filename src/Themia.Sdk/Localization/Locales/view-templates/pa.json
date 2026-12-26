@@ -14,5 +14,6 @@
   "viewTemplates.news": "ਖ਼ਬਰਾਂ ਅਤੇ ਸਟਾਕ",
   "viewTemplates.newsAbout": "ਇੱਕ ਖ਼ਬਰ ਫ਼ੀਡ, ਤਿੰਨ ਸਟਾਕ ਅਤੇ ਇੱਕ ਹਵਾਲਾ।",
   "viewTemplates.files": "ਫ਼ਾਈਲਾਂ",
-  "viewTemplates.filesAbout": "ਡਾਊਨਲੋਡ, ਹਾਲੀਆ ਫ਼ਾਈਲਾਂ, ਕਲਿੱਪਬੋਰਡ ਅਤੇ ਡਰਾਈਵਾਂ।"
+  "viewTemplates.filesAbout": "ਡਾਊਨਲੋਡ, ਹਾਲੀਆ ਫ਼ਾਈਲਾਂ, ਕਲਿੱਪਬੋਰਡ ਅਤੇ ਡਰਾਈਵਾਂ।",
+  "viewTemplates.chosen": "ਚੁਣਿਆ ਗਿਆ"
 }

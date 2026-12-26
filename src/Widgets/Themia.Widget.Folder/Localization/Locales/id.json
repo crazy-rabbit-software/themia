@@ -65,6 +65,11 @@
   "fileQuery.more": {
     "other": "{count} file lagi"
   },
+  "fileQuery.searching": "Mencari…",
+  "fileQuery.searched": {
+    "other": "{folders} folder ditelusuri"
+  },
+  "fileQuery.soFar": "{files} sejauh ini, {searched}",
   "fileQuery.missing": {
     "other": "{count} folder tidak ditemukan"
   },

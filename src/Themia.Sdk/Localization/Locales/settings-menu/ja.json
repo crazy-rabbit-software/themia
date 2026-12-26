@@ -5,6 +5,8 @@
   "settingsMenu.importSettings": "設定をインポート",
   "settingsMenu.exportHolds": "ビュー、ウィジェット、環境設定が含まれます。アカウントとメモは含まれません。",
   "settingsMenu.importReplaces": "現在の設定 (すべてのビューとウィジェット、外観、環境設定) が置き換えられます。",
+  "settingsMenu.dataLocal": "Themia が使用状況データを収集したり、データを当社に送信したりすることは一切ありません。すべてこの PC に保存されます。天気、株価、カレンダーなどオンラインの内容を表示するウィジェットは、それぞれのサービスに直接問い合わせます。",
+  "settingsMenu.uninstallSurvey": "当社の Web サイトで簡単なアンケートを開きます。理由をお聞かせください。",
   "settingsMenu.resetAll": "すべての設定をリセット…",
   "settingsMenu.reset": "リセット",
   "settingsMenu.exported": "{file} として保存しました",

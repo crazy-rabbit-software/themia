@@ -6,6 +6,8 @@
   "settingsMenu.importSettings": "Import tetapan",
   "settingsMenu.exportHolds": "Paparan, widget dan keutamaan, bukan akaun atau nota.",
   "settingsMenu.importReplaces": "Ini menggantikan tetapan semasa anda: setiap paparan dan widget, penampilan serta keutamaan.",
+  "settingsMenu.dataLocal": "Themia tidak pernah mengumpul data penggunaan dan tidak pernah menghantar sebarang data kepada kami. Semuanya kekal pada PC ini. Widget yang menunjukkan kandungan dalam talian, seperti cuaca, saham atau kalendar anda, bertanya terus kepada perkhidmatan tersebut.",
+  "settingsMenu.uninstallSurvey": "Membuka tinjauan ringkas di laman web kami, tempat anda boleh memberitahu kami sebabnya.",
   "settingsMenu.resetAll": "Set semula semua tetapan…",
   "settingsMenu.reset": "Set semula",
   "settingsMenu.exported": "Disimpan sebagai {file}",

@@ -80,6 +80,16 @@
     "many": "{count} ملفًا آخر",
     "other": "{count} ملف آخر"
   },
+  "fileQuery.searching": "جارٍ البحث…",
+  "fileQuery.searched": {
+    "zero": "تم البحث في {folders} مجلد",
+    "one": "تم البحث في {folders} مجلد",
+    "two": "تم البحث في {folders} مجلدين",
+    "few": "تم البحث في {folders} مجلدات",
+    "many": "تم البحث في {folders} مجلدًا",
+    "other": "تم البحث في {folders} مجلد"
+  },
+  "fileQuery.soFar": "{files} حتى الآن، {searched}",
   "fileQuery.missing": {
     "zero": "{count} مجلد غير موجود",
     "one": "{count} مجلد غير موجود",

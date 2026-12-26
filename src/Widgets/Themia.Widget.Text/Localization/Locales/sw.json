@@ -1,9 +1,12 @@
 {
   "text.label": "Maandishi",
   "text.desc": "Maneno yako mwenyewe, makubwa au madogo",
+  "text.header": "Kichwa",
+  "text.body": "Maandishi makuu",
   "text.why": "Ongeza maneno yako",
   "text.weight": "Uzito",
   "text.semibold": "Nzito kiasi",
   "text.regular": "Kawaida",
-  "text.sample": "Nitarudi saa 14:00\nChakula cha mchana, kisha daktari wa meno."
+  "text.sampleHeader": "Nitarudi saa 14:00",
+  "text.sample": "Chakula cha mchana, kisha daktari wa meno."
 }

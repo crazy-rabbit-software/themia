@@ -14,5 +14,6 @@
   "viewTemplates.news": "Wiadomości i giełda",
   "viewTemplates.newsAbout": "Kanał wiadomości, trzy spółki i cytat.",
   "viewTemplates.files": "Pliki",
-  "viewTemplates.filesAbout": "Pobrane, ostatnie pliki, schowek i dyski."
+  "viewTemplates.filesAbout": "Pobrane, ostatnie pliki, schowek i dyski.",
+  "viewTemplates.chosen": "Wybrany"
 }

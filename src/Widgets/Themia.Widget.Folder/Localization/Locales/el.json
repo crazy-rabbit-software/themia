@@ -68,6 +68,12 @@
     "one": "{count} ακόμη αρχείο",
     "other": "{count} ακόμη αρχεία"
   },
+  "fileQuery.searching": "Αναζήτηση…",
+  "fileQuery.searched": {
+    "one": "{folders} φάκελος ελέγχθηκε",
+    "other": "{folders} φάκελοι ελέγχθηκαν"
+  },
+  "fileQuery.soFar": "{files} μέχρι τώρα, {searched}",
   "fileQuery.missing": {
     "one": "{count} φάκελος δεν βρέθηκε",
     "other": "{count} φάκελοι δεν βρέθηκαν"

@@ -14,5 +14,6 @@
   "viewTemplates.news": "News und Aktien",
   "viewTemplates.newsAbout": "Ein Newsfeed, drei Aktien und ein Zitat.",
   "viewTemplates.files": "Dateien",
-  "viewTemplates.filesAbout": "Downloads, zuletzt verwendete Dateien, die Zwischenablage und die Laufwerke."
+  "viewTemplates.filesAbout": "Downloads, zuletzt verwendete Dateien, die Zwischenablage und die Laufwerke.",
+  "viewTemplates.chosen": "Ausgewählt"
 }

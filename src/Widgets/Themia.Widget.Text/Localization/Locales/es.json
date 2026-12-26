@@ -1,9 +1,12 @@
 {
   "text.label": "Texto",
   "text.desc": "Tus propias palabras, grandes o pequeñas",
+  "text.header": "Encabezado",
+  "text.body": "Cuerpo",
   "text.why": "Agrega tus palabras",
   "text.weight": "Grosor",
   "text.semibold": "Seminegrita",
   "text.regular": "Normal",
-  "text.sample": "Vuelvo a las 14:00\nComida y luego el dentista."
+  "text.sampleHeader": "Vuelvo a las 14:00",
+  "text.sample": "Comida y luego el dentista."
 }

@@ -65,6 +65,11 @@
   "fileQuery.more": {
     "other": "還有 {count} 個檔案"
   },
+  "fileQuery.searching": "正在搜尋…",
+  "fileQuery.searched": {
+    "other": "已搜尋 {folders} 個資料夾"
+  },
+  "fileQuery.soFar": "目前 {files} 個，{searched}",
   "fileQuery.missing": {
     "other": "找不到 {count} 個資料夾"
   },

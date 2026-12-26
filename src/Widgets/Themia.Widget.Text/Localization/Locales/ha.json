@@ -1,9 +1,12 @@
 {
   "text.label": "Rubutu",
   "text.desc": "Kalmominka, manya ko ƙanana",
+  "text.header": "Kan rubutu",
+  "text.body": "Babban rubutu",
   "text.why": "Ƙara kalmominka",
   "text.weight": "Kauri",
   "text.semibold": "Ɗan kauri",
   "text.regular": "Na yau da kullum",
-  "text.sample": "Zan dawo da ƙarfe 14:00\nAbincin rana, sannan likitan haƙori."
+  "text.sampleHeader": "Zan dawo da ƙarfe 14:00",
+  "text.sample": "Abincin rana, sannan likitan haƙori."
 }

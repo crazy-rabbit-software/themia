@@ -14,5 +14,6 @@
   "viewTemplates.news": "الأخبار والأسهم",
   "viewTemplates.newsAbout": "موجز أخبار وثلاثة أسهم واقتباس.",
   "viewTemplates.files": "الملفات",
-  "viewTemplates.filesAbout": "التنزيلات والملفات الأخيرة والحافظة ومحركات الأقراص."
+  "viewTemplates.filesAbout": "التنزيلات والملفات الأخيرة والحافظة ومحركات الأقراص.",
+  "viewTemplates.chosen": "محدد"
 }

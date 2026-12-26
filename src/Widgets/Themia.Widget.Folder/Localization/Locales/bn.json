@@ -68,6 +68,12 @@
     "one": "আরও {count}টি ফাইল",
     "other": "আরও {count}টি ফাইল"
   },
+  "fileQuery.searching": "খোঁজা হচ্ছে…",
+  "fileQuery.searched": {
+    "one": "{folders}টি ফোল্ডার খোঁজা হয়েছে",
+    "other": "{folders}টি ফোল্ডার খোঁজা হয়েছে"
+  },
+  "fileQuery.soFar": "এখন পর্যন্ত {files}টি, {searched}",
   "fileQuery.missing": {
     "one": "{count}টি ফোল্ডার পাওয়া যায়নি",
     "other": "{count}টি ফোল্ডার পাওয়া যায়নি"

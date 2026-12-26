@@ -14,5 +14,6 @@
   "viewTemplates.news": "Новини й акції",
   "viewTemplates.newsAbout": "Стрічка новин, три акції й цитата.",
   "viewTemplates.files": "Файли",
-  "viewTemplates.filesAbout": "Завантаження, останні файли, буфер обміну й диски."
+  "viewTemplates.filesAbout": "Завантаження, останні файли, буфер обміну й диски.",
+  "viewTemplates.chosen": "Вибрано"
 }

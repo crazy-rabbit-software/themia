@@ -68,6 +68,12 @@
     "one": "ಇನ್ನೂ {count} ಫೈಲ್",
     "other": "ಇನ್ನೂ {count} ಫೈಲ್‌ಗಳು"
   },
+  "fileQuery.searching": "ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
+  "fileQuery.searched": {
+    "one": "{folders} ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಹುಡುಕಲಾಗಿದೆ",
+    "other": "{folders} ಫೋಲ್ಡರ್‌ಗಳಲ್ಲಿ ಹುಡುಕಲಾಗಿದೆ"
+  },
+  "fileQuery.soFar": "ಇಲ್ಲಿಯವರೆಗೆ {files}, {searched}",
   "fileQuery.missing": {
     "one": "{count} ಫೋಲ್ಡರ್ ಸಿಗಲಿಲ್ಲ",
     "other": "{count} ಫೋಲ್ಡರ್‌ಗಳು ಸಿಗಲಿಲ್ಲ"

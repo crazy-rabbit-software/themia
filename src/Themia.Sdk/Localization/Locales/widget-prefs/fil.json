@@ -1,5 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "widgetPrefs.formats.allWidgets": "Lahat ng widget",
   "widgetPrefs.updates.weather": "Panahon",
   "widgetPrefs.updates.markets": "Mga stock",
   "widgetPrefs.updates.feeds": "Mga news feed",

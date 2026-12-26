@@ -14,5 +14,6 @@
   "viewTemplates.news": "Berita dan saham",
   "viewTemplates.newsAbout": "Feed berita, tiga saham, dan kutipan.",
   "viewTemplates.files": "File",
-  "viewTemplates.filesAbout": "Unduhan, file terbaru, papan klip, dan drive."
+  "viewTemplates.filesAbout": "Unduhan, file terbaru, papan klip, dan drive.",
+  "viewTemplates.chosen": "Dipilih"
 }

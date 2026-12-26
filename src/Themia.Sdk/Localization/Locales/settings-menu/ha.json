@@ -5,6 +5,8 @@
   "settingsMenu.importSettings": "Shigo da saituna",
   "settingsMenu.exportHolds": "Duba, widget da abubuwan da ka fi so, ban da asusu ko bayanan rubutu.",
   "settingsMenu.importReplaces": "Wannan zai maye saitunanka na yanzu: kowane duba da widget, kamanni da abubuwan da ka fi so.",
+  "settingsMenu.dataLocal": "Themia ba ta taɓa tattara bayanan amfani kuma ba ta taɓa aiko mana da wani bayani ba. Komai yana nan a wannan kwamfuta. Widget masu nuna abubuwan intanet, kamar yanayi, hannun jari ko kalandarka, suna tambayar waɗannan ayyukan kai tsaye.",
+  "settingsMenu.uninstallSurvey": "Yana buɗe gajeren binciken ra'ayi a shafin yanar gizonmu, inda za ka iya gaya mana dalili.",
   "settingsMenu.resetAll": "Sake saita duk saituna…",
   "settingsMenu.reset": "Sake saitawa",
   "settingsMenu.exported": "An ajiye a matsayin {file}",

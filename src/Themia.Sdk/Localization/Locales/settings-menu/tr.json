@@ -5,6 +5,8 @@
   "settingsMenu.importSettings": "Ayarları içeri aktar",
   "settingsMenu.exportHolds": "Görünümler, pencere öğeleri ve tercihler; hesaplar veya notlar değil.",
   "settingsMenu.importReplaces": "Bu işlem geçerli ayarlarınızın yerini alır: tüm görünümler ve pencere öğeleri, tema ve renkler, tercihler.",
+  "settingsMenu.dataLocal": "Themia hiçbir zaman kullanım verisi toplamaz ve bize hiçbir zaman veri göndermez. Her şey bu bilgisayarda kalır. Hava durumu, hisseler veya takviminiz gibi çevrimiçi içerik gösteren pencere öğeleri bu hizmetlere doğrudan sorar.",
+  "settingsMenu.uninstallSurvey": "Web sitemizde, nedenini bize anlatabileceğiniz kısa bir anket açar.",
   "settingsMenu.resetAll": "Tüm ayarları sıfırla…",
   "settingsMenu.reset": "Sıfırla",
   "settingsMenu.exported": "{file} olarak kaydedildi",

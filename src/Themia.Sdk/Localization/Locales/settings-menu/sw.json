@@ -5,6 +5,8 @@
   "settingsMenu.importSettings": "Leta mipangilio",
   "settingsMenu.exportHolds": "Mionekano, wijeti na mapendeleo, si akaunti wala madokezo.",
   "settingsMenu.importReplaces": "Hii inabadilisha mipangilio yako ya sasa: kila mwonekano na wijeti, mandhari na mapendeleo.",
+  "settingsMenu.dataLocal": "Themia haikusanyi kamwe data ya matumizi na haitutumii kamwe data yoyote. Kila kitu hubaki kwenye Kompyuta hii. Wijeti zinazoonyesha maudhui ya mtandaoni, kama vile hali ya hewa, hisa au kalenda yako, huuliza huduma hizo moja kwa moja.",
+  "settingsMenu.uninstallSurvey": "Hufungua utafiti mfupi kwenye tovuti yetu, ambapo unaweza kutuambia sababu.",
   "settingsMenu.resetAll": "Weka upya mipangilio yote…",
   "settingsMenu.reset": "Weka upya",
   "settingsMenu.exported": "Imehifadhiwa kama {file}",

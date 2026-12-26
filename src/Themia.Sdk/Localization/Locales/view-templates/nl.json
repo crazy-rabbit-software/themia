@@ -14,5 +14,6 @@
   "viewTemplates.news": "Nieuws en aandelen",
   "viewTemplates.newsAbout": "Een nieuwsfeed, drie aandelen en een citaat.",
   "viewTemplates.files": "Bestanden",
-  "viewTemplates.filesAbout": "Downloads, recente bestanden, het klembord en de stations."
+  "viewTemplates.filesAbout": "Downloads, recente bestanden, het klembord en de stations.",
+  "viewTemplates.chosen": "Gekozen"
 }

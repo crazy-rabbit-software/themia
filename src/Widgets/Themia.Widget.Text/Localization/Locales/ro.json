@@ -1,9 +1,12 @@
 {
   "text.label": "Text",
   "text.desc": "Propriile tale cuvinte, mari sau mici",
+  "text.header": "Antet",
+  "text.body": "Text simplu",
   "text.why": "Adaugă cuvintele tale",
   "text.weight": "Grosime",
   "text.semibold": "Semialdin",
   "text.regular": "Normal",
-  "text.sample": "Revin la 14:00\nPrânz, apoi dentistul."
+  "text.sampleHeader": "Revin la 14:00",
+  "text.sample": "Prânz, apoi dentistul."
 }

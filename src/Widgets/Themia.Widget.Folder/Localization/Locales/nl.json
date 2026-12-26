@@ -68,6 +68,12 @@
     "one": "nog {count} bestand",
     "other": "nog {count} bestanden"
   },
+  "fileQuery.searching": "Zoeken…",
+  "fileQuery.searched": {
+    "one": "{folders} map doorzocht",
+    "other": "{folders} mappen doorzocht"
+  },
+  "fileQuery.soFar": "{files} tot nu toe, {searched}",
   "fileQuery.missing": {
     "one": "{count} map niet gevonden",
     "other": "{count} mappen niet gevonden"

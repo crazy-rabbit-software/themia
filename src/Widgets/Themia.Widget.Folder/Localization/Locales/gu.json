@@ -68,6 +68,12 @@
     "one": "વધુ {count} ફાઇલ",
     "other": "વધુ {count} ફાઇલો"
   },
+  "fileQuery.searching": "શોધી રહ્યાં છીએ…",
+  "fileQuery.searched": {
+    "one": "{folders} ફોલ્ડરમાં શોધ્યું",
+    "other": "{folders} ફોલ્ડરમાં શોધ્યું"
+  },
+  "fileQuery.soFar": "અત્યાર સુધી {files}, {searched}",
   "fileQuery.missing": {
     "one": "{count} ફોલ્ડર મળ્યું નહીં",
     "other": "{count} ફોલ્ડર મળ્યાં નહીં"

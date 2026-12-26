@@ -14,5 +14,6 @@
   "viewTemplates.news": "Habari na hisa",
   "viewTemplates.newsAbout": "Mlisho wa habari, hisa tatu na nukuu.",
   "viewTemplates.files": "Faili",
-  "viewTemplates.filesAbout": "Vipakuliwa, faili za hivi karibuni, ubao wa kunakili na hifadhi."
+  "viewTemplates.filesAbout": "Vipakuliwa, faili za hivi karibuni, ubao wa kunakili na hifadhi.",
+  "viewTemplates.chosen": "Imechaguliwa"
 }

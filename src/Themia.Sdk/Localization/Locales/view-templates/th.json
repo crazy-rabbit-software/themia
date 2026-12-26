@@ -14,5 +14,6 @@
   "viewTemplates.news": "ข่าวและหุ้น",
   "viewTemplates.newsAbout": "ฟีดข่าว หุ้นสามตัว และคำคม",
   "viewTemplates.files": "ไฟล์",
-  "viewTemplates.filesAbout": "ดาวน์โหลด ไฟล์ล่าสุด คลิปบอร์ด และไดรฟ์"
+  "viewTemplates.filesAbout": "ดาวน์โหลด ไฟล์ล่าสุด คลิปบอร์ด และไดรฟ์",
+  "viewTemplates.chosen": "เลือกแล้ว"
 }

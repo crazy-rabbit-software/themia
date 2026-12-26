@@ -1,11 +1,4 @@
 {
-  "$englishOnly": [
-    "shell.motion.animations",
-    "shell.motion.offAbove",
-    "shell.paused.fullScreen",
-    "shell.paused.presenting",
-    "shell.transfer.lightDark"
-  ],
   "shell.time.justNow": "Just now",
   "shell.fetch.notConfigured": "Not set up yet",
   "shell.fetch.loading": "Loading",

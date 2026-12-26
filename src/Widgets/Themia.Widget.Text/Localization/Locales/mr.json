@@ -1,9 +1,12 @@
 {
   "text.label": "मजकूर",
   "text.desc": "तुमचे स्वतःचे शब्द, मोठे किंवा लहान",
+  "text.header": "शीर्षलेख",
+  "text.body": "मुख्य मजकूर",
   "text.why": "तुमचे शब्द जोडा",
   "text.weight": "जाडी",
   "text.semibold": "अर्ध-ठळक",
   "text.regular": "नियमित",
-  "text.sample": "14:00 वाजता परत\nजेवण, नंतर दंतवैद्य."
+  "text.sampleHeader": "14:00 वाजता परत",
+  "text.sample": "जेवण, नंतर दंतवैद्य."
 }

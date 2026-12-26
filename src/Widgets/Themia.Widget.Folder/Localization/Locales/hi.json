@@ -68,6 +68,12 @@
     "one": "{count} और फ़ाइल",
     "other": "{count} और फ़ाइलें"
   },
+  "fileQuery.searching": "खोज रहे हैं…",
+  "fileQuery.searched": {
+    "one": "{folders} फ़ोल्डर में खोजा गया",
+    "other": "{folders} फ़ोल्डरों में खोजा गया"
+  },
+  "fileQuery.soFar": "अब तक {files}, {searched}",
   "fileQuery.missing": {
     "one": "{count} फ़ोल्डर नहीं मिला",
     "other": "{count} फ़ोल्डर नहीं मिले"

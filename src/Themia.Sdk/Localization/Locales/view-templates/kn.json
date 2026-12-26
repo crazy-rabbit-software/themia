@@ -14,5 +14,6 @@
   "viewTemplates.news": "ಸುದ್ದಿ ಮತ್ತು ಷೇರುಗಳು",
   "viewTemplates.newsAbout": "ಒಂದು ಸುದ್ದಿ ಫೀಡ್, ಮೂರು ಷೇರುಗಳು ಮತ್ತು ಒಂದು ಉಕ್ತಿ.",
   "viewTemplates.files": "ಫೈಲ್‌ಗಳು",
-  "viewTemplates.filesAbout": "ಡೌನ್‌ಲೋಡ್‌ಗಳು, ಇತ್ತೀಚಿನ ಫೈಲ್‌ಗಳು, ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಮತ್ತು ಡ್ರೈವ್‌ಗಳು."
+  "viewTemplates.filesAbout": "ಡೌನ್‌ಲೋಡ್‌ಗಳು, ಇತ್ತೀಚಿನ ಫೈಲ್‌ಗಳು, ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಮತ್ತು ಡ್ರೈವ್‌ಗಳು.",
+  "viewTemplates.chosen": "ಆಯ್ಕೆಯಾಗಿದೆ"
 }

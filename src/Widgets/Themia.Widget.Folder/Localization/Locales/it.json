@@ -68,6 +68,12 @@
     "one": "Altro {count} file",
     "other": "Altri {count} file"
   },
+  "fileQuery.searching": "Ricerca…",
+  "fileQuery.searched": {
+    "one": "{folders} cartella esaminata",
+    "other": "{folders} cartelle esaminate"
+  },
+  "fileQuery.soFar": "{files} finora, {searched}",
   "fileQuery.missing": {
     "one": "{count} cartella non trovata",
     "other": "{count} cartelle non trovate"

@@ -68,6 +68,12 @@
     "one": "{count} pang file",
     "other": "{count} pang file"
   },
+  "fileQuery.searching": "Naghahanap…",
+  "fileQuery.searched": {
+    "one": "{folders} folder ang nahanapan",
+    "other": "{folders} folder ang nahanapan"
+  },
+  "fileQuery.soFar": "{files} sa ngayon, {searched}",
   "fileQuery.missing": {
     "one": "{count} folder ang hindi nahanap",
     "other": "{count} folder ang hindi nahanap"

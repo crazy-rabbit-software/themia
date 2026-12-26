@@ -71,6 +71,13 @@
     "few": "încă {count} fișiere",
     "other": "încă {count} de fișiere"
   },
+  "fileQuery.searching": "Se caută…",
+  "fileQuery.searched": {
+    "one": "{folders} folder verificat",
+    "few": "{folders} foldere verificate",
+    "other": "{folders} de foldere verificate"
+  },
+  "fileQuery.soFar": "{files} până acum, {searched}",
   "fileQuery.missing": {
     "one": "{count} folder negăsit",
     "few": "{count} foldere negăsite",

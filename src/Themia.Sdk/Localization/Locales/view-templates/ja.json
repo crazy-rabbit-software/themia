@@ -14,5 +14,6 @@
   "viewTemplates.news": "ニュースと株価",
   "viewTemplates.newsAbout": "ニュース フィード、3 つの銘柄、名言。",
   "viewTemplates.files": "ファイル",
-  "viewTemplates.filesAbout": "ダウンロード、最近使ったファイル、クリップボード、ドライブ。"
+  "viewTemplates.filesAbout": "ダウンロード、最近使ったファイル、クリップボード、ドライブ。",
+  "viewTemplates.chosen": "選択済み"
 }

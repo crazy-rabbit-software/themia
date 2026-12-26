@@ -1,5 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "widgetPrefs.formats.allWidgets": "എല്ലാ വിജറ്റുകളും",
   "widgetPrefs.updates.weather": "കാലാവസ്ഥ",
   "widgetPrefs.updates.markets": "ഓഹരികൾ",
   "widgetPrefs.updates.feeds": "വാർത്താ ഫീഡുകൾ",

@@ -14,5 +14,6 @@
   "viewTemplates.news": "വാർത്തകളും ഓഹരികളും",
   "viewTemplates.newsAbout": "ഒരു വാർത്താ ഫീഡ്, മൂന്ന് ഓഹരികൾ, ഒരു ഉദ്ധരണി.",
   "viewTemplates.files": "ഫയലുകൾ",
-  "viewTemplates.filesAbout": "ഡൗൺലോഡുകൾ, സമീപകാല ഫയലുകൾ, ക്ലിപ്പ്ബോർഡ്, ഡ്രൈവുകൾ."
+  "viewTemplates.filesAbout": "ഡൗൺലോഡുകൾ, സമീപകാല ഫയലുകൾ, ക്ലിപ്പ്ബോർഡ്, ഡ്രൈവുകൾ.",
+  "viewTemplates.chosen": "തിരഞ്ഞെടുത്തു"
 }

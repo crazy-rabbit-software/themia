@@ -68,6 +68,12 @@
     "one": "Ƙarin fayil {count}",
     "other": "Ƙarin fayiloli {count}"
   },
+  "fileQuery.searching": "Ana bincike…",
+  "fileQuery.searched": {
+    "one": "Babban fayil {folders} da aka bincika",
+    "other": "Manyan fayiloli {folders} da aka bincika"
+  },
+  "fileQuery.soFar": "{files} zuwa yanzu, {searched}",
   "fileQuery.missing": {
     "one": "Ba a sami babban fayil {count} ba",
     "other": "Ba a sami manyan fayiloli {count} ba"
