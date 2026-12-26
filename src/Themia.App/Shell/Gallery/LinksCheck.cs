@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
+using Themia.Core.Localization;
 using Themia.App.Services;
 using Themia.App.Widgets;
 using Themia.Core.Geometry;
@@ -288,7 +289,10 @@ internal static class LinksCheck
                 ["clock", "mixer", "drives", "drive", "disk", "contacts", "email", "countdown", "airQuality"]).ConfigureAwait(true);
             await PointedAsync("yesterday", "screenTime", LinkTopics.HoveredDate, new DateLink(Today.AddDays(-1)), ["calendar", "calendarYear", "habitHistory", "habitTracker"],
                 ["date", "weatherNow", "clock", "mixer"]).ConfigureAwait(true);
-            await PointedAsync("tomorrow", "weatherForecast", LinkTopics.HoveredDate, new DateLink(Today.AddDays(1)), ["calendar", "calendarStrip", "tasks"],
+            // The strip is this week: on the week's last day tomorrow is not on it.
+            var start = RegionFormat.Current.WeekStart;
+            string[] strip = CalendarDays.StartOfWeek(Today, start) == CalendarDays.StartOfWeek(Today.AddDays(1), start) ? ["calendarStrip"] : [];
+            await PointedAsync("tomorrow", "weatherForecast", LinkTopics.HoveredDate, new DateLink(Today.AddDays(1)), ["calendar", "tasks", .. strip],
                 ["date", "weatherNow", "clock", "mixer"]).ConfigureAwait(true);
             await PointedAsync("event", "calendarAgenda", LinkTopics.HoveredEvent, null, ["calendar", "calendarWeek"], ["clock", "mixer", "drives"]).ConfigureAwait(true);
             await PointedAsync("task", "tasks", LinkTopics.HoveredDate, new DateLink(Today), ["calendar", "weatherForecast"], ["clock", "mixer", "calendarAgenda"]).ConfigureAwait(true);
