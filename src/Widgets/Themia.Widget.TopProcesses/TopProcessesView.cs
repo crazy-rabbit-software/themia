@@ -239,7 +239,7 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         _ranked = ranked;
         var items = TopProcessesRules.Items(locale, ranked, _config.SortBy, _config.GroupByName, ((IItemList)_config).Arrangement, _config.HiddenParts, ProcessApps.PathOf);
         _apps = items.ToDictionary(i => i.Item.Id, i => i.App, StringComparer.Ordinal);
-        _list.Fields = TopProcessesRules.Fields(locale, _config.SortBy);
+        _list.Fields = TopProcessesRules.Fields(locale, _config.SortBy, _config.GroupByName);
         _list.Cells = _config.Cells();
         _list.Show([.. items.Select(i => i.Item)], _config, TopProcessesRules.Parts, TopProcessesRules.Shape(_config.HiddenParts, ((IItemList)_config).Arrangement), stock: _host.IsPreview);
         Say();

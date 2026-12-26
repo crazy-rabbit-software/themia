@@ -147,11 +147,15 @@ public static class DriveRows
         return
         [
             new(ItemPart.Title, Title: Strings.Get(locale, Str.Details_Disk_Drive)),
-            new(ItemPart.End, Title: DrivesStr.Drives_Col_Full.Text(locale), Right: true) { Hold = Formatting.Percent(locale, 1) },
-            new(ItemPart.Subtitle, 0, Strings.Get(locale, Str.Details_Drive_Free), Right: true),
-            new(ItemPart.Subtitle, 1, DrivesStr.Drives_Col_Size.Text(locale), Right: true),
+            new(ItemPart.End, Title: DrivesStr.Drives_Col_Full.Text(locale), Right: true)
+            {
+                Hold = Formatting.Percent(locale, 1),
+                Others = [Strings.Get(locale, Str.Details_Disk_NotConnected), Strings.Get(locale, Str.Drives_NoMedia), Strings.Get(locale, Str.Drives_Pending)],
+            },
+            new(ItemPart.Subtitle, 0, Strings.Get(locale, Str.Details_Drive_Free), Right: true) { Hold = Formatting.BytesWidest(locale) },
+            new(ItemPart.Subtitle, 1, DrivesStr.Drives_Col_Size.Text(locale), Right: true) { Hold = Formatting.BytesWidest(locale) },
             .. counted ? [Rate(2, Str.Details_Disk_Read), Rate(3, Str.Details_Disk_Write)] : Array.Empty<ItemField>(),
-            new(ItemPart.Subtitle, 4, Strings.Get(locale, Str.Details_Drive_FileSystem)),
+            new(ItemPart.Subtitle, 4, Strings.Get(locale, Str.Details_Drive_FileSystem)) { Hold = "exFAT" },
         ];
     }
 

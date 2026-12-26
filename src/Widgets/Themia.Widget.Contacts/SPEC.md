@@ -31,7 +31,7 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   one does not fit whole it is not said. A wide card has a second column from where each still says all of it: Regular from 600, Compact from
   760, Dense from 840 (`ContactItems.ColumnLeast`, root [S-21600]). A card too small for the list (root [S-22110]) says the first person by what a list
   as wide says of them, then the names after them as large as the first, the same in every type and item size; never a count (`ContactItems.Face`). A **Table** has the columns
-  Name, Phone, Company, Email, Role, given room in that order ([S-21606]), no initials. Every part shows on a new list; the user leaves out Role
+  Name, Phone, Company, Email, Role, given room in that order ([S-21606]), no initials; the number is as wide as "+88 888 888 88 88", a name keeps 88 beside it and a longer company, address or role is cut (root [S-24470]). Every part shows on a new list; the user leaves out Role
   (company and job), Email or Phone. The kinds of list [S-19910] names, its
   items under the head ([S-18830]) (`ContactsModule.Sizing`: the base's sizing and the head's band of 30). Every person is
   listed and the card decides how many are seen, a new one five; the last is cut by its foot and the rest scroll in (root

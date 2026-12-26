@@ -186,10 +186,10 @@ public static class AdapterRows
         new(ItemPart.Title, Title: NetworkAdaptersStr.NetworkAdapters_Col_Adapter.Text(locale)),
         new(ItemPart.End, Title: Strings.Get(locale, Str.Details_Network_Download), Right: true) { Hold = MeterWords.RateHeld(locale), Bare = double.PositiveInfinity },
         new(ItemPart.Subtitle, 0, Strings.Get(locale, Str.Details_Network_Upload), Right: true) { Hold = MeterWords.RateHeld(locale) },
-        new(ItemPart.Subtitle, 1, Strings.Get(locale, Str.Details_Network_LocalAddress)),
-        new(ItemPart.Subtitle, 2, Strings.Get(locale, Str.Details_Network_LinkSpeed), Right: true),
-        new(ItemPart.Subtitle, 3, NetworkAdaptersStr.NetworkAdapters_Col_Received.Text(locale), Right: true),
-        new(ItemPart.Subtitle, 4, NetworkAdaptersStr.NetworkAdapters_Col_Sent.Text(locale), Right: true),
+        new(ItemPart.Subtitle, 1, Strings.Get(locale, Str.Details_Network_LocalAddress)) { Hold = "188.188.188.188" },
+        new(ItemPart.Subtitle, 2, Strings.Get(locale, Str.Details_Network_LinkSpeed), Right: true) { Hold = NetworkDetailRules.LinkSpeed(locale, 888_800_000) },
+        new(ItemPart.Subtitle, 3, NetworkAdaptersStr.NetworkAdapters_Col_Received.Text(locale), Right: true) { Hold = MeterWords.AmountHeld(locale) },
+        new(ItemPart.Subtitle, 4, NetworkAdaptersStr.NetworkAdapters_Col_Sent.Text(locale), Right: true) { Hold = MeterWords.AmountHeld(locale) },
     ];
 
     /// <summary>An upload at rest is an empty place: its column keeps its width (<see cref="ItemField.Hold"/>).</summary>

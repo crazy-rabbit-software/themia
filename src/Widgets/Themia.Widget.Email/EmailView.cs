@@ -65,12 +65,16 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
             Flow = ItemFlow.One,
         };
         kit.List.PartTitle = MailSpec.PartName;
-        kit.List.Fields = MailSpec.Fields();
+        kit.List.TableLeads = false;
         kit.List.GroundsChanged += () => GroundsChanged?.Invoke();
         _binding = new KitBinding(host, MailSpec.Spec(() => _config.Folder), kit, ActionsOf, Handle)
         {
             Decorate = LinkRow,
-            Redrawing = ForgetRows,
+            Redrawing = () =>
+            {
+                ForgetRows();
+                kit.List.Fields = MailSpec.Fields(Strings.Current, _source?.Targets.Count > 1, Themia.Sdk.Parts.PartRules.Shows(_config, EmailDetail.Preview));
+            },
         };
 
         // [S-18840] The head on the card's top edge, the messages right under it; its search finds them by sender and subject
@@ -138,11 +142,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
     private Item Map(KitItem item, DateTimeOffset now)
         => MailSpec.Base(item, _config, now, Strings.Current, _source?.Message(item.Id)?.FromAddress, _source?.Targets.Count > 1);
 
-    private void OnLanguage(Locale locale)
-    {
-        _binding.List.Fields = MailSpec.Fields();
-        _frame.Relabel();
-    }
+    private void OnLanguage(Locale locale) => _frame.Relabel();
 
     public void Bind(IWidgetSurface surface)
     {

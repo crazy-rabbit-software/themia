@@ -32,6 +32,8 @@ parts), `ForecastCurve.cs` (the curve, laid out), `ForecastDaysView.cs`, `Foreca
   wet day, the low, the bar from low to high on the scale of all held days, the high. From 380 wide the sky in words, from 450 the rain's amount; under
   260 no bar, the low beside the high. A part steps back sooner where the language's own widths need it. A dry day says neither chance nor amount. The list is
   cut by the card's foot under the lists' fade and scrolls by whole days (the wheel, the touchpad, the keys). Tests `ForecastPlanTests.S21212_`.
+- **[S-24474]** Each of the table's columns is as wide as the widest it ever says in the language (every day's name, "100%", "288 mm", "-88°" and "108°"), so other days
+  never move, add or drop one (`ForecastWidths.Of`). Test `ForecastPlanTests.S24474_`.
 - **[S-21213]** **The days run down columns only where each says all that a single one says there** (`ForecastWidths.SaysAsMuch`: the bar, the sky in
   words, the amount), at least 300 wide, so with the usual widths from 900: the first column first, each the same whole number of rows; they do not
   scroll. A wider table never loses a part. Tests `ForecastPlanTests.S21213_`.

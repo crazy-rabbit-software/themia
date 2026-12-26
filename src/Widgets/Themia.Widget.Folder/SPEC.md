@@ -298,8 +298,9 @@ states, edit mode leaving it inert, multi-monitor and mixed DPI.
   narrow for the words ([S-22488]: a "7" alone reads as its files), the git badge in its place where that shows; a query's "8 in 3 folders", "8+" at its bound; recent files none. None while the list is read or has nothing.
 - **[S-22205]** **Ages go on** (`FileListSource.Aged`): on the source's own tick the rows whose words read otherwise are written again, with the phrase;
   nothing is built, moved or loaded, and never while a name is being edited.
-- **[S-22206]** **The table's columns** (`FolderColumns.Lay` over `ItemTable`): each as wide as its longest value or title needs, whole or not there,
-  the last at the right edge; a column with nothing to say (no file online only, no repository) takes no room. The item count is the Size
+- **[S-22206]** **The table's columns** (`FolderColumns.Lay` over `ItemTable`): each as wide as its title and the widest it can ever say, whole or not there,
+  the last at the right edge, whatever files are listed (root [S-24470]); a type's or a folder's longer name is cut. Git has no room in a folder of no repository;
+  the cloud's marks have 16 and no title. The item count is the Size
   column's for a folder, no column of its own; Folder says the path from 560 wide where it fits. Tests `FolderFormsTests.S22206_`.
 - **[S-22207]** **A picture file leads with its picture** in a List too: a square cut from the middle with round corners. A file online only is never
   downloaded for it.

@@ -113,7 +113,8 @@ public static class TopProcessesRules
 
     /// <summary>[S-22181] A table's columns in the order they matter: Program, the ranked figure, the other one, and grouped how many processes it is. The ranked
     /// figure has no bar to leave (<see cref="ItemField.Bare"/>), so a name gives way to it.</summary>
-    public static IReadOnlyList<ItemField> Fields(Locale locale, ProcessSort sort)
+    /// <param name="grouped">Every process of a program is one row, which says how many it is.</param>
+    public static IReadOnlyList<ItemField> Fields(Locale locale, ProcessSort sort, bool grouped = true)
     {
         var cpu = TopProcessesStr.Details_Processes_ColCpu.Text(locale);
         var memory = TopProcessesStr.Details_Processes_ColMemory.Text(locale);
@@ -121,10 +122,13 @@ public static class TopProcessesRules
         return
         [
             new(ItemPart.Title, Title: TopProcessesStr.Details_Processes_ColProgram.Text(locale)),
-            new(ItemPart.End, Title: byMemory ? memory : cpu, Right: true) { Hold = HeldEnd(locale, sort), Bare = double.PositiveInfinity },
-            new(ItemPart.Subtitle, 0, byMemory ? cpu : memory, Right: true) { Hold = Held(locale, byMemory ? ProcessSort.Cpu : ProcessSort.Memory) },
-            new(ItemPart.Subtitle, 1, TopProcessesStr.Details_Processes_ColCount.Text(locale), Right: true),
+            new(ItemPart.End, Title: byMemory ? memory : cpu, Right: true) { Hold = Widest(sort), Bare = double.PositiveInfinity },
+            new(ItemPart.Subtitle, 0, byMemory ? cpu : memory, Right: true) { Hold = Widest(byMemory ? ProcessSort.Cpu : ProcessSort.Memory) },
+            .. grouped ? [new(ItemPart.Subtitle, 1, TopProcessesStr.Details_Processes_ColCount.Text(locale), Right: true) { Hold = LocaleFormat.Integer(locale, 888) }] : Array.Empty<ItemField>(),
         ];
+
+        // [S-24470] The widest of all it can be: a column never grows with a figure.
+        string Widest(ProcessSort figure) => figure == ProcessSort.Memory ? Formatting.BytesWidest(locale) : Held(locale, ProcessSort.Cpu);
     }
 
     /// <summary>

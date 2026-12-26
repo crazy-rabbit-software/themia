@@ -263,7 +263,7 @@ internal partial class FolderView
         _frame.Apart = _bare && !rows;
         _small.MaxHeight = FolderForms.FaceTall(_card.Width, _card.Height + FamilySpace.Inset, _card.Grid());
         _frame.Size(_area);
-        return _plan = FolderLayout.Plan(_area, _config, _shown.Count, _shown.Any(e => !e.IsDirectory), Navigates, _place?.Git is not null, form, _nameWidth, ColumnWidth);
+        return _plan = FolderLayout.Plan(_area, _config, _shown.Count, _shown.Any(e => !e.IsDirectory), Navigates, _place?.Git is not null, form, ColumnWidth);
     }
 
     private string ItemsKey(FolderPlan plan)
@@ -399,7 +399,6 @@ internal partial class FolderView
         _shown = FolderRules.Arrange(found, _config.Sort, _config.Descending, _config.ListsHidden, RenderCap);
         _selection.SetOrder([.. _shown.Select(e => e.FullPath)]);
 
-        MeasureTable();
 
         // [S-20166] Rolled up, the head shows some of what the folder holds, in the order it stands.
         var listed = _shown;
@@ -921,53 +920,10 @@ internal partial class FolderView
     /// <summary>[S-16976] The table row's width inside its side insets: the card's, the rows running edge to edge.</summary>
     private double TableInner() => Math.Max(0, _area.Width - (2 * FamilySpace.Inset));
 
-    private readonly TextRuler _ruler = new();
-
-    /// <summary>[S-22206] How wide the table's longest name is, and what the longest value or title of each chosen column needs.</summary>
-    private double _nameWidth;
-
-    private readonly Dictionary<FolderColumn, double> _widths = [];
-
-    private void MeasureTable()
-    {
-        _widths.Clear();
-        _nameWidth = 0;
-        if (_config.Style != FolderStyle.Details)
-        {
-            return;
-        }
-
-        var now = _source.Now;
-        // A spare DIP: a text is laid on whole pixels, and at 1.5 a box of its own width can round to less than it needs.
-        _nameWidth = Widest(_shown.Select(FileNamesDisplay), FamilyType.Body) + 1;
-        foreach (var column in _config.DetailColumns)
-        {
-            var title = _ruler.Wide(TitleOf(column), FamilyType.Caption);
-            _widths[column] = column switch
-            {
-                // A column with nothing to say is none.
-                FolderColumn.Cloud => _shown.Any(e => CloudBadges.State(e.Attributes) == CloudState.CloudOnly) ? FolderColumns.Width(column) : 0,
-                FolderColumn.Git when _place?.Git is null => 0,
-                FolderColumn.Folder => title,
-                _ => Math.Max(title, Widest(_shown.Select(e => CellText(e, column, now)), FamilyType.Caption)),
-            };
-        }
-
-        // The longest by its letters are the few worth measuring: a list may hold a thousand.
-        double Widest(IEnumerable<string> texts, TypeStep step)
-            => texts.Distinct(StringComparer.Ordinal).OrderByDescending(HeroFit.Ems).Take(Measured).Select(t => _ruler.Wide(t, step)).DefaultIfEmpty().Max();
-    }
-
-    /// <summary>How many of a column's texts are measured for its widest.</summary>
-    private const int Measured = 8;
-
-    /// <summary>What <paramref name="column"/> takes: what it keeps at least, more where a value needs it; 0: it has nothing to say.</summary>
+    /// <summary>[S-24470] What <paramref name="column"/> takes, whatever files are listed; 0: git's in a folder of no repository.</summary>
     private double ColumnWidth(FolderColumn column)
-        => _widths.TryGetValue(column, out var needs) && needs > 0 ? Math.Max(FolderColumns.Width(column, _area.Width >= FolderColumns.PathFrom), needs)
-            : 0;
-
-    /// <summary>A column's title, with the order's arrow where the list stands by it.</summary>
-    private string TitleOf(FolderColumn column) => Ordered(FolderColumns.Title(column, _config.DatesOpening), SortOf(column));
+        => column == FolderColumn.Git && _place?.Git is null ? 0
+            : FolderColumns.Held(column, Strings.Current, ItemRuler.Measure, _area.Width >= FolderColumns.PathFrom, _config.DatesOpening, _place is null ? 0 : _widgetHost.FileIcons.CountCap);
 
     private string Ordered(string title, FolderSort? sort) => sort is { } by && by == _config.Sort ? $"{title} {(_config.Descending ? "↓" : "↑")}" : title;
 
@@ -984,7 +940,7 @@ internal partial class FolderView
         FolderColumn.Modified => FolderFormatting.Modified(entry.Modified, now),
         FolderColumn.Type => _widgetHost.FileIcons.TypeName(entry),
         FolderColumn.Git => GitCode(entry),
-        FolderColumn.Folder => _source.PathOf(entry) is var path && _area.Width >= FolderColumns.PathFrom && _ruler.Wide(path, FamilyType.Caption) <= ColumnWidth(FolderColumn.Folder) ? path : _source.FolderOf(entry),
+        FolderColumn.Folder => _source.PathOf(entry) is var path && _area.Width >= FolderColumns.PathFrom && ItemRuler.Measure.Wide(path, FamilyType.Caption) <= ColumnWidth(FolderColumn.Folder) ? path : _source.FolderOf(entry),
         _ => string.Empty,
     };
 
@@ -1225,6 +1181,12 @@ internal partial class FolderView
             else if (column.Cell >= 0)
             {
                 var of = _config.DetailColumns[column.Cell];
+                if (of == FolderColumn.Cloud)
+                {
+                    // [S-24470] A column of marks 16 wide holds no word, and stands whether or not a file has one now.
+                    continue;
+                }
+
                 AddHeaderCell(FolderColumns.Title(of, _config.DatesOpening), column, inner, SortOf(of), FolderColumns.AlignsRight(of, last: column == columns[^1]) ? TextAlignment.Right : TextAlignment.Left);
             }
         }

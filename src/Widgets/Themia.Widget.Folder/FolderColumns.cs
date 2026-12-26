@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Themia.Core.Localization;
+using Themia.Core.Time;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Widget.Folder;
@@ -56,11 +57,11 @@ public static class FolderColumns
     /// <summary>[S-22206] The width of a table from which a file's folder is said with those over it.</summary>
     public const double PathFrom = 560;
 
-    /// <summary>[S-22206] What a column keeps at least, in Caption, so a value that comes or grows moves no column; the cloud is one 16 glyph.</summary>
+    /// <summary>[S-22206] What a column keeps at least, in Caption; the cloud is one 16 glyph without a title.</summary>
     public static double Width(FolderColumn column, bool path = false) => column switch
     {
         FolderColumn.Modified => 84,
-        FolderColumn.Type => 120,
+        FolderColumn.Type => path ? 170 : 120,
         FolderColumn.Cloud => FamilyShape.Icon,
         FolderColumn.Git => 24,
         FolderColumn.Folder => path ? 170 : 88,
@@ -68,50 +69,56 @@ public static class FolderColumns
     };
 
     /// <summary>
-    /// [S-22206] The table's columns in a row <paramref name="inner"/> wide (inside its insets), each at the width its list needs
-    /// (<paramref name="width"/>; 0: nothing to say, no column): <see cref="ItemTable.Choose"/> with the files' own order of what matters.
+    /// [S-24470] What <paramref name="column"/> is as wide as in <paramref name="locale"/>: at least <see cref="Width"/>, and its title and the widest date, size or count
+    /// it can ever have; the name of a type or a folder longer than its column is cut. By the words alone, never by the files listed.
+    /// </summary>
+    /// <param name="path">The table is wide enough for a file's folder with those over it (<see cref="PathFrom"/>).</param>
+    /// <param name="counted">Folders say how many items they have, counted up to this; 0: the list has no folders.</param>
+    public static double Held(FolderColumn column, Locale locale, ItemMeasure measure, bool path = false, bool opened = false, int counted = 0)
+    {
+        string[] texts = column switch
+        {
+            FolderColumn.Cloud => [],
+
+            // With the arrow of the order the list may stand by.
+            FolderColumn.Modified => [Title(column, opened, locale) + " ↓", HeldTime.Clock(locale), HeldTime.Date(locale, DateStyle.MonthDayShort), HeldTime.Date(locale, DateStyle.Medium)],
+            FolderColumn.Size => [Title(column, opened, locale) + " ↓", .. FileItems.Sizes(locale, counted > 0, counted).Split('\n')],
+            _ => [Title(column, opened, locale)],
+        };
+
+        // A spare DIP: a text is laid on whole pixels, and at 1.5 a box of its own width can round to less than it needs.
+        return Math.Max(Width(column, path), texts.Length == 0 ? 0 : Math.Ceiling(texts.Max(t => measure.Wide(t, FamilyType.Caption))) + 1);
+    }
+
+    /// <summary>
+    /// [S-22206] The table's columns in a row <paramref name="inner"/> wide (inside its insets), each <paramref name="width"/> wide (0: none, git's where
+    /// the folder is in no repository): <see cref="ItemTable.Choose"/> with the files' own order of what matters.
     /// A column's <see cref="ItemColumn.Cell"/> is its place in <paramref name="chosen"/>.
     /// </summary>
-    public static IReadOnlyList<ItemColumn> Lay(IReadOnlyList<FolderColumn> chosen, double inner, double name, Func<FolderColumn, double> width)
+    public static IReadOnlyList<ItemColumn> Lay(IReadOnlyList<FolderColumn> chosen, double inner, Func<FolderColumn, double> width)
     {
         ArgumentNullException.ThrowIfNull(chosen);
         ArgumentNullException.ThrowIfNull(width);
         var matters = Matters.ToList();
-
-        // One that does not fit ends the line: a lesser one that would, goes again as soon as the greater one comes in.
-        var stands = new HashSet<FolderColumn>();
-        var used = NameStart + Math.Min(Math.Max(0, name), ItemTable.NameLeast);
-        foreach (var column in chosen.Where(c => width(c) > 0).OrderBy(matters.IndexOf))
-        {
-            used += FamilySpace.ColumnGap + Math.Ceiling(width(column));
-            if (used > inner)
-            {
-                break;
-            }
-
-            stands.Add(column);
-        }
-
         return ItemTable.Choose(
-            [(new ItemField(ItemPart.Title), name), .. chosen.Select((c, i) => (new ItemField(ItemPart.Note, i), stands.Contains(c) ? width(c) : 0))],
+            [(new ItemField(ItemPart.Title), 0), .. chosen.Select((c, i) => (new ItemField(ItemPart.Note, i), width(c)))],
             field => field.Cell < 0 ? -1 : matters.IndexOf(chosen[field.Cell]),
             inner,
             lead: true);
     }
 
-    /// <summary>Where the names start: after the lead and its gap.</summary>
-    private const double NameStart = FamilyShape.Icon + FamilySpace.GlyphGap;
-
     /// <param name="opened">The list's dates are when each file was opened ([S-20252]).</param>
-    public static string Title(FolderColumn column, bool opened = false) => column switch
+    public static string Title(FolderColumn column, bool opened = false) => Title(column, opened, Strings.Current);
+
+    private static string Title(FolderColumn column, bool opened, Locale locale) => column switch
     {
-        FolderColumn.Modified when opened => FolderStr.FileList_ColOpened.Text(),
-        FolderColumn.Folder => FolderStr.Folder_Label_Label.Text(),
-        FolderColumn.Size => FolderStr.Folder_ColSize.Text(),
-        FolderColumn.Modified => FolderStr.Folder_ColModified.Text(),
-        FolderColumn.Type => FolderStr.Folder_ColType.Text(),
-        FolderColumn.Cloud => FolderStr.WidgetsB_Folder_ColCloud.Text(),
-        FolderColumn.Git => FolderStr.WidgetsB_Folder_ColGit.Text(),
+        FolderColumn.Modified when opened => FolderStr.FileList_ColOpened.Text(locale),
+        FolderColumn.Folder => FolderStr.Folder_Label_Label.Text(locale),
+        FolderColumn.Size => FolderStr.Folder_ColSize.Text(locale),
+        FolderColumn.Modified => FolderStr.Folder_ColModified.Text(locale),
+        FolderColumn.Type => FolderStr.Folder_ColType.Text(locale),
+        FolderColumn.Cloud => FolderStr.WidgetsB_Folder_ColCloud.Text(locale),
+        FolderColumn.Git => FolderStr.WidgetsB_Folder_ColGit.Text(locale),
         _ => column.ToString(),
     };
 

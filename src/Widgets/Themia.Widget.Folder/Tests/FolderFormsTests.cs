@@ -183,7 +183,7 @@ public sealed class FolderFormsTests
         IReadOnlyList<ItemColumn> before = [];
         for (var inner = 90.0; inner <= 780; inner += 10)
         {
-            var columns = FolderColumns.Lay(chosen, inner, 300, Needs);
+            var columns = FolderColumns.Lay(chosen, inner, Needs);
             Assert.DoesNotContain(columns, c => c.Cell >= 0 && chosen[c.Cell] == FolderColumn.Git);
             Assert.All(columns.Where(c => c.Cell >= 0), c => Assert.Equal(Needs(chosen[c.Cell]), c.Width));
             Check.True(before.All(b => columns.Any(c => (c.Part, c.Cell) == (b.Part, b.Cell))), $"{inner}: a column of the narrower row is gone");

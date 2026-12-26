@@ -103,10 +103,10 @@ public static class FolderLayout
     /// <summary>
     /// One layout pass. <paramref name="area"/> is the view's slot (the card less its top inset);
     /// <paramref name="anyFile"/> whether anything shown is a file ([S-6411]). <paramref name="form"/>: the form it stands in
-    /// (none given: the one its size holds, <see cref="FormOf"/>). <paramref name="name"/>: how wide its longest name is, and
-    /// <paramref name="width"/> how wide a column needs to be ([S-22206]); none given: what each keeps at least.
+    /// (none given: the one its size holds, <see cref="FormOf"/>). <paramref name="width"/>: how wide a column is ([S-24470]); none given: what
+    /// each keeps at least.
     /// </summary>
-    public static FolderPlan Plan(WidgetArea area, FileListConfig config, int count, bool anyFile, bool navigate, bool hasGit, FolderForm? form = null, double name = double.PositiveInfinity, Func<FolderColumn, double>? width = null)
+    public static FolderPlan Plan(WidgetArea area, FileListConfig config, int count, bool anyFile, bool navigate, bool hasGit, FolderForm? form = null, Func<FolderColumn, double>? width = null)
     {
         ArgumentNullException.ThrowIfNull(config);
 
@@ -123,7 +123,7 @@ public static class FolderLayout
         CellGrid? grid = config.Style == FolderStyle.Grid ? Cells(config, look, area.Width, height, area.Grid()) : null;
 
         IReadOnlyList<ItemColumn> table = grid is null && config.Style == FolderStyle.Details
-            ? FolderColumns.Lay(config.DetailColumns, area.Width - (2 * FamilySpace.Inset), Math.Max(ItemTable.NameLeast, double.IsFinite(name) ? name : area.Width), width ?? (c => FolderColumns.Width(c, area.Width >= FolderColumns.PathFrom)))
+            ? FolderColumns.Lay(config.DetailColumns, area.Width - (2 * FamilySpace.Inset), width ?? (c => FolderColumns.Width(c, area.Width >= FolderColumns.PathFrom)))
             : [];
         var lanes = grid is null && config.Style == FolderStyle.List ? FileItems.Columns(area.Width, !config.Use.HasFlag(FileListUse.Place), config.Drawn()) : 1;
         return new FolderPlan(

@@ -194,17 +194,23 @@ public static class ContactItems
         _ => ItemLayout.ColumnLeast,
     };
 
+    /// <summary>[S-21614] What a name keeps in a table before its number stands beside it: most stand whole, and a card 240 wide has both.</summary>
+    private const double NameLeast = 88;
+
+    /// <summary>[S-24470] What the numbers' column is as wide as, whoever is listed: a number with its country, area and extension, grouped.</summary>
+    private const string WidestNumber = "+88 888 888 88 88";
+
     /// <summary>
     /// [S-21606] What a table can say of a person, in the order it matters: the name, the number, whom they are with, the address, what they do. The company and
-    /// the role are the one part the user leaves out.
+    /// the role are the one part the user leaves out. The company, the address and the role are cut where they are longer ([S-24470]).
     /// </summary>
     public static IReadOnlyList<ItemField> Fields(Locale locale) =>
     [
-        new(ItemPart.Title),
-        new(ItemPart.End, Right: true),
-        new(ItemPart.Subtitle, 0, ContactsStr.Contacts_Part_Company.Text(locale)),
-        new(ItemPart.Note),
-        new(ItemPart.Subtitle, 1, ContactsStr.Contacts_Part_Role.Text(locale)),
+        new(ItemPart.Title) { Least = NameLeast },
+        new(ItemPart.End, Right: true) { Others = [WidestNumber] },
+        new(ItemPart.Subtitle, 0, ContactsStr.Contacts_Part_Company.Text(locale)) { Least = 72 },
+        new(ItemPart.Note) { Least = 120 },
+        new(ItemPart.Subtitle, 1, ContactsStr.Contacts_Part_Role.Text(locale)) { Least = 72 },
     ];
 
     /// <summary>[S-16972] A person's words for their parts: Name, Role, Email, Phone.</summary>

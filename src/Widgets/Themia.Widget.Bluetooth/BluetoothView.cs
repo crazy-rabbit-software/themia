@@ -182,7 +182,7 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
         _frame.Head.CountPhrase(phrase);
         _small.Show(BluetoothItems.Face(_facts, ((IItemList)_config).Arrangement, _config.HiddenParts, locale));
         _list.PartTitle = ItemMenuLines.DevicePartName;
-        _list.Fields = BatteryItems.Fields(BluetoothStr.Bluetooth_Device_Which.Text(locale), locale);
+        _list.Fields = BluetoothItems.Fields(_config.Shows, locale);
         var shape = BatteryItems.Shape(_config.HiddenParts, ((IItemList)_config).Arrangement);
         if (devices.Count > 0)
         {

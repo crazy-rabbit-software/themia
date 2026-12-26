@@ -460,7 +460,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     public IReadOnlyList<DipRect>? ViewGrounds => Grounds?.Select(r => new DipRect(r.X + Margin.Left, r.Y + Margin.Top, r.Width, r.Height)).ToList();
 
     /// <summary>
-    /// [S-16639] The items are to draw again: a table's columns from their texts as they are now, and every item due. The ones
+    /// [S-16639] The items are to draw again: a table's columns, and every item due. The ones
     /// the card holds are drawn at once (a read changes them in place, before the next layout); one past it is drawn when a
     /// scroll or a resize brings its place into the card (<see cref="Bring"/>, from the measure and the arrange).
     /// </summary>
@@ -510,73 +510,20 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     // ---- a table's columns -----------------------------------------------------------------------
 
-    /// <summary>[S-16956] The table's columns over the row's width: each part shown at its widest text on any row.</summary>
+    /// <summary>[S-16956] [S-24470] The table's columns over the row's width, by the width, the fields and the type alone: no item is asked.</summary>
     private IReadOnlyList<ItemColumn> TableColumns(out double inner)
     {
         inner = FamilySpace.Within(_area.IsMeasured ? _area.Width : ItemLayout.NaturalWidth);
-        var measure = ItemRuler.Measure;
 
         // Whether or not this card is high enough to draw them: a higher table never loses a column to its titles.
-        var over = Titles;
-        var all = TableFields();
-
-        var barred = !_draw.Hidden.Contains(ItemPart.Bar) && _items.Any(i => i.Bar is not null);
-
-        double Widest(ItemField field, bool bar = true)
-        {
-            var held = field.Hold.Length == 0 ? 0 : measure.Wide(field.Hold, field is { Part: ItemPart.End, Cell: < 0 } ? FamilyType.BodyStrong : FamilyType.Caption);
-            var widest = Math.Max(held, _items.Select(item => Cell(item, field, bar)).DefaultIfEmpty(0).Max());
-
-            // The column titles are part of their column's widest.
-            return widest > 0 && over ? Math.Max(widest, Title(field)) : widest;
-        }
-
-        double Title(ItemField field) => PartTitle is { } title ? measure.Wide(field.Title ?? title(field.Part), FamilyType.Caption) : 0;
-
-        // [S-21606] A column that may be cut is never narrower than its title: a fixed word is whole.
-        // A reading stands without its bar where both have no room.
-        ItemField Named(ItemField field) => over && field.Least > 0 ? field with { Least = Math.Max(field.Least, Title(field)) }
-            : barred && field is { Part: ItemPart.End, Cell: < 0 } ? field with { Bare = Widest(field, bar: false) } : field;
-
-        double Cell(Item item, ItemField field, bool bar)
-        {
-            if (field.Cell >= 0)
-            {
-                return field.Cell >= item.Cells.Count ? 0 : item.Cells[field.Cell].Glyph is not null ? FamilyShape.Icon : measure.Wide(item.Cells[field.Cell].Text, FamilyType.Caption);
-            }
-
-            return field.Part switch
-            {
-                ItemPart.Title => measure.Of(ItemRows.Name(item), FamilyType.Body),
-                ItemPart.Subtitle => measure.Wide(item.Subtitle, FamilyType.Caption),
-                ItemPart.Note => measure.Wide(item.Note, FamilyType.Caption),
-                ItemPart.Bar => item.Bar is null ? 0 : ItemRows.TableBar,
-                ItemPart.End when item.End is { Kind: ItemEndKind.Action } action => ItemRows.ButtonWide(action.Value, measure),
-                ItemPart.End => ItemRows.EndWide(ItemRows.EndOf(item, _draw.Hidden), measure) is var end && bar && item.Bar is not null && !_draw.Hidden.Contains(ItemPart.Bar)
-                    ? ItemRows.TableBar + (end > 0 ? FamilySpace.S2 + end : 0) : end,
-                _ => 0,
-            };
-        }
-
-        ItemPart[] order = [.. _parts];
-
-        // In the user's order of the parts; what one part has several of, in the kind's.
-        var shown = all.Where(f => _parts.Contains(f.Part)).OrderBy(f => Array.IndexOf(order, f.Part)).Select(f => (Field: Named(f), Widest: Widest(f))).ToList();
-        var lead = _parts.Contains(ItemPart.Lead) && !_draw.Hidden.Contains(ItemPart.Lead) && ItemLeads.InTable(_items);
-        return ItemTable.Choose(shown, f => all.FindIndex(a => a.Part == f.Part && a.Cell == f.Cell), inner, lead);
+        return ItemTable.Columns(Fields ?? ItemTable.Fields, [.. _parts.Where(p => !_draw.Hidden.Contains(p))], inner, ItemRuler.Measure, Titles ? PartTitle : null, TableLeads);
     }
 
-    /// <summary>[S-21606] What the table can say now: the kind's fields less the parts the user left out; a bar without its reading has a column of its own.</summary>
-    private List<ItemField> TableFields()
-    {
-        List<ItemField> fields = [.. (Fields ?? ItemTable.Fields).Where(f => !_draw.Hidden.Contains(f.Part))];
-        if (_draw.Hidden.Contains(ItemPart.End) && !_draw.Hidden.Contains(ItemPart.Bar) && _items.Any(i => i.Bar is not null))
-        {
-            fields.Add(new ItemField(ItemPart.Bar));
-        }
+    /// <summary>[S-21606] Whether a table of the kind's items has a column of leads: 16 of it hold a glyph or a picture, never a person's initials, whose kind says no.</summary>
+    public bool TableLeads { get; set; } = true;
 
-        return fields;
-    }
+    /// <summary>[S-24470] The table's columns as they stand; none in any other arrangement.</summary>
+    internal IReadOnlyList<ItemColumn> Columns => _style == ItemStyle.Table ? _draw.Columns ?? [] : [];
 
     private ItemField? FieldOf(ItemColumn column) => (Fields ?? ItemTable.Fields).FirstOrDefault(f => f.Part == column.Part && f.Cell == column.Cell);
 

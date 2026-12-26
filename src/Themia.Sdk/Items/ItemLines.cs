@@ -85,8 +85,6 @@ public static class ItemLeads
     /// <summary>Whether a lead has a picture of its own: a drive's, or one its widget draws. A kind that knows there is none (a program without an icon) gives no key.</summary>
     public static bool Pictured(ItemLead? lead) => lead is { Key: not null } or { Drive: not null };
 
-    /// <summary>[S-21606] Whether a table of <paramref name="items"/> has a column of leads: 16 of it hold a glyph or a picture, never a person's initials.</summary>
-    public static bool InTable(IEnumerable<Item> items) => OfList(items) is not (ItemLeadKind.None or ItemLeadKind.Person);
 }
 
 /// <summary>[S-21592] A piece of a text in one role; <paramref name="Strong"/>: at 600 whatever its line's step is.</summary>

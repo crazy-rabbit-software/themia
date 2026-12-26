@@ -298,6 +298,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
         // [S-19912] [S-19913] A Grid's and a Horizontal list's people stand in desktop icon cells at its item size and item style.
         _list.Cells = _config.Cells();
         _list.Fields = ContactItems.Fields(locale);
+        _list.TableLeads = false;
 
         // [S-3567] The named accounts signed in with contacts switched off say so, not that they are signed out.
         var screen = KitScreens.SwitchedOff(locale, _feed.Screen(locale), _config.AccountIds, [.. _widgetHost.AccountsSwitchedOff(HostFeatures.Contacts).Select(a => a.Id)]);

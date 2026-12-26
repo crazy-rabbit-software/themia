@@ -42,15 +42,17 @@ public static class MailSpec
 
     /// <summary>
     /// [S-22042] What the table can say of a message, in the order it matters: from whom, when, the subject, its first words, and the
-    /// account where several are read. The subject stands cut from 120, the first words from 160.
+    /// account where several are read. The subject stands cut from 96, the first words from 160.
     /// </summary>
-    public static IReadOnlyList<ItemField> Fields() =>
+    /// <param name="merged">Several accounts are read: each message says its own.</param>
+    /// <param name="preview">The config shows the first words.</param>
+    public static IReadOnlyList<ItemField> Fields(Locale locale, bool merged, bool preview = true) =>
     [
         new(ItemPart.Title) { Least = 60 },
-        new(ItemPart.End, Right: true),
+        new(ItemPart.End, Right: true) { Others = [KitText.CompactWidest(locale)] },
         new(ItemPart.Subtitle) { Least = 96 },
-        new(ItemPart.Subtitle, Cell: 0, Title: Str.Email_Col_Preview.Text()) { Least = 160 },
-        new(ItemPart.Note),
+        .. preview ? [new(ItemPart.Subtitle, Cell: 0, Title: Strings.Get(locale, Str.Email_Col_Preview)) { Least = 160 }] : Array.Empty<ItemField>(),
+        .. merged ? [new(ItemPart.Note) { Least = 60 }] : Array.Empty<ItemField>(),
     ];
 
     /// <summary>

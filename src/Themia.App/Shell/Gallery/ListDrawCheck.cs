@@ -22,7 +22,8 @@ namespace Themia.App.Shell.Gallery;
 /// the ones a scroll brings in are drawn as they come, and every item the card shows is the item of its place. It also says
 /// what a read costs on the UI thread (the median of thirty; said, not judged: a Debug build's times are not a release's).
 /// [S-21594] Then one list in every arrangement, of items with every sort of end (a reading, one with an arrow, a text, a button) and every
-/// other part (a bar, a slider, facts): each is built, laid and drawn, and each item's end stands in it once. PASS or FAIL.
+/// other part (a bar, a slider, facts): each is built, laid and drawn, and each item's end stands in it once.
+/// [S-24470] Then every kind's table at several widths, handed short, long, one, no and many items: its columns stay where they are. PASS or FAIL.
 /// </summary>
 internal static class ListDrawCheck
 {
@@ -37,8 +38,8 @@ internal static class ListDrawCheck
         """
         a list handed far more items than its card holds (the process list over 300 processes): each read draws only the
         items the box holds, a scroll draws the ones it brings in, every item shown is its place's; and what a read costs
-        on the UI thread; then a list in every arrangement with every sort of end, each drawn once, and a folder's rows down to the
-        card's foot, PASS or FAIL [S-16639] [S-21594] [S-21603]
+        on the UI thread; then a list in every arrangement with every sort of end, each drawn once, a folder's rows down to the
+        card's foot, and every table's columns the same whatever its items say, PASS or FAIL [S-16639] [S-21594] [S-21603] [S-24470]
         """,
         run => RunAsync(run, run.PathArg(0)));
 
@@ -61,6 +62,7 @@ internal static class ListDrawCheck
             await EndsAsync(report, page, new CardWidgetHost(host)).ConfigureAwait(true);
             await LengthAsync(report, page, new CardWidgetHost(host)).ConfigureAwait(true);
             await FootAsync(report, page, host).ConfigureAwait(true);
+            await ColumnsAsync(report, page, host).ConfigureAwait(true);
             if (!ModuleCatalog.TryFind(Kind, out var picked))
             {
                 report.Fail($"{Kind}: no such kind");
@@ -296,6 +298,72 @@ internal static class ListDrawCheck
                 }
             }
         }
+    }
+
+    /// <summary>[S-24470] Every kind that lists its items in a table, at four widths: the number, the place and the width of its columns are the same whatever its items say.</summary>
+    private static async Task ColumnsAsync(CheckReport report, Canvas page, IWidgetCardHost host)
+    {
+        ItemPart[] parts = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.Bar, ItemPart.End];
+        static Item Of(int i, string name, string words, ItemEnd? end) => new($"i{i}", name, new ItemLead(Glyphs.File), words, end, end is null ? null : new ItemBar(0.45), words)
+        {
+            Cells = [.. Enumerable.Range(0, 6).Select(_ => new ItemCell(words))],
+        };
+        var small = Of(0, "A", "1", ItemEnd.Reading("1", "%"));
+        var large = Of(1, new string('W', 60), "The quick brown fox jumps over the lazy dog", ItemEnd.Reading("88,888.8", "MB/s"));
+        (string Name, Item[] Items)[] contents =
+        [
+            ("short", [small]), ("long", [large]), ("empty cells", [Of(2, "Empty", string.Empty, null)]), ("no items", []),
+            ("many", [.. Enumerable.Range(0, 200).Select(i => (i % 3 == 0 ? large : small) with { Id = $"m{i}" })]),
+        ];
+        foreach (var kind in ModuleCatalog.Widgets.Where(k => WidgetStyles.For(k.Id).Any(s => s.Value == (int)ItemStyle.Table) && WidgetConfig.CreateDefault(k.Id) is IItemList))
+        {
+            var cards = new List<WidgetCard>();
+            try
+            {
+                double[] widths = [200, 300, 420, 620];
+                WidgetRender.Place(page, host, kind.Id, (int)ItemStyle.Table, [.. widths.Select(w => new CheckedSize("table", w, 300))], cards);
+                await RenderHarness.SettleAsync(page, $"{Scope} {kind.Id}").ConfigureAwait(true);
+                foreach (var (card, width) in cards.Zip(widths))
+                {
+                    if (card.ShowsSetup)
+                    {
+                        card.RunForPreview();
+                    }
+
+                    if (card.View is IWidgetPreviewState preview && preview.PreviewStates.Contains("sample"))
+                    {
+                        await preview.ShowPreviewStateAsync("sample").ConfigureAwait(true);
+                        await RenderHarness.SettleAsync(page, $"{Scope} {kind.Id}").ConfigureAwait(true);
+                    }
+
+                    if (Find(card.View!) is not { } list)
+                    {
+                        report.Fail($"{kind.Id}: no item list in its view");
+                        break;
+                    }
+
+                    report.Expect(Math.Abs(list.ActualWidth - width) <= 2, $"{kind.Id} {width:0} wide: its list is as wide ({list.ActualWidth:0})");
+                    IReadOnlyList<ItemColumn>? first = null;
+                    foreach (var (name, items) in contents)
+                    {
+                        list.Show(items, new ItemDraw([], ItemShape.Of(parts, [])), parts);
+                        list.UpdateLayout();
+                        first ??= list.Columns;
+                        report.Expect(first.Count > 0 && first.SequenceEqual(list.Columns), $"{kind.Id} {width:0} wide, {name}: {Said(list.Columns)}, as with any other items ({Said(first)})");
+                    }
+                }
+            }
+            finally
+            {
+                foreach (var card in cards)
+                {
+                    card.Detach();
+                    page.Children.Remove(card);
+                }
+            }
+        }
+
+        static string Said(IReadOnlyList<ItemColumn> columns) => string.Join(" ", columns.Select(c => $"{c.X:0}+{c.Width:0}"));
     }
 
     internal static IEnumerable<T> All<T>(DependencyObject node)

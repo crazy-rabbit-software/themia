@@ -37,7 +37,10 @@ public sealed record ForecastCell(ForecastCellKind Kind, GraphBox Box, bool End 
 /// <summary>[S-21211] What a small row says: the steps of its name and its high, their widths, and whether the sky and the low stand.</summary>
 public readonly record struct ForecastSmall(TypeStep Name, TypeStep High, double NameWidth, double HighWidth, bool Sky, bool Low);
 
-/// <summary>[S-21212] The widest each part is over all held days: every row's columns stand at one place, whatever is scrolled to.</summary>
+/// <summary>
+/// [S-21212] How wide each part is on every row, whatever is scrolled to. The table's columns ([S-24474]) are as wide as the widest they ever say in this language,
+/// never as the days held now say it; the small rows' parts are the widest over the held days.
+/// </summary>
 public sealed record ForecastWidths(double Name, double SmallName, double SmallHigh, double SmallLow, double LeastName, double LeastHigh, double Chance, double Amount, double Low, double High, double Coldest, double Warmest)
 {
     /// <summary>The columns' least: "Today", "75%", "2.6 mm", "-6°", "13°".</summary>
@@ -49,18 +52,21 @@ public sealed record ForecastWidths(double Name, double SmallName, double SmallH
         ArgumentNullException.ThrowIfNull(measure);
         double Widest(Func<ForecastDay, AnswerText> text, TypeStep step, double least = 0)
             => Math.Max(CardForms.Of(least), week.Days.Select(d => Math.Ceiling(measure(text(d), step))).DefaultIfEmpty(0).Max());
+        double Column(IEnumerable<string> said, TypeStep step, double least) => Math.Max(CardForms.Of(least), said.Max(s => Math.Ceiling(measure(s, step))));
+        IEnumerable<string> names = Enumerable.Range(0, 8).Select(i => WeatherReport.DayLabel(week.Locale, week.Today.AddDays(i), week.Today));
+        string[] degrees = [WeatherReport.Degrees(-88), WeatherReport.Degrees(108)];
         var (coldest, warmest) = ForecastCurve.Scale(week.Days.SelectMany(d => new[] { d.Low, d.High }));
         return new ForecastWidths(
-            Widest(d => ForecastRow.Name(week, d), AnswerType.Strong, NameLeast),
+            Column(names, AnswerType.Strong, NameLeast),
             Widest(d => ForecastRow.Name(week, d), AnswerType.CaptionStrong),
             Widest(d => WeatherReport.Degrees(d.High), AnswerType.CaptionStrong),
             Widest(d => WeatherReport.Degrees(d.Low), AnswerType.Caption),
             Widest(d => ForecastRow.Name(week, d), AnswerType.Least),
             Widest(d => WeatherReport.Degrees(d.High), AnswerType.Least),
-            Widest(d => ForecastRow.Chance(week, d), FamilyType.Body, ChanceLeast),
-            Widest(d => ForecastRow.Amount(week, d), FamilyType.Body, AmountLeast),
-            Widest(d => WeatherReport.Degrees(d.Low), FamilyType.Body, LowLeast),
-            Widest(d => WeatherReport.Degrees(d.High), AnswerType.Strong, HighLeast),
+            Column([WeatherReport.Chance(week.Locale, 100)], FamilyType.Body, ChanceLeast),
+            Column([WeatherReport.Precipitation(week.Locale, 8.8), WeatherReport.Precipitation(week.Locale, 288)], FamilyType.Body, AmountLeast),
+            Column(degrees, FamilyType.Body, LowLeast),
+            Column(degrees, AnswerType.Strong, HighLeast),
             coldest,
             warmest);
     }
@@ -81,7 +87,9 @@ public sealed record ForecastWidths(double Name, double SmallName, double SmallH
         bool Stands(double from, double more) => width + LayoutMath.Tolerance >= CardForms.Of(from) && room >= parts + more + ForecastRow.BarLeast;
         var bar = Stands(ForecastRow.BarFrom, 0);
         var said = bar && Stands(ForecastRow.WordsFrom, words);
-        return (room >= Both, room >= Chance + gap + Both, bar, said, said && Stands(ForecastRow.AmountFrom, words + Amount + gap));
+
+        // The low ends beside the high, so its column may reach into the room after the sky.
+        return (room + gap - FamilySpace.S1 >= Both, room >= Chance + gap + Both, bar, said, said && Stands(ForecastRow.AmountFrom, words + Amount + gap));
     }
 
     /// <summary>[S-21213] Whether a column <paramref name="width"/> wide says all that one <paramref name="whole"/> wide says.</summary>

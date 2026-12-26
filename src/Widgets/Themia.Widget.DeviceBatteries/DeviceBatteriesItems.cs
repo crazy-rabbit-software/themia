@@ -52,6 +52,13 @@ public static class DeviceBatteriesItems
         };
     }
 
+    /// <summary>[S-24470] A table's columns, each as wide as the widest word it can have.</summary>
+    public static IReadOnlyList<ItemField> Fields(Locale locale) => BatteryItems.Fields(
+        DeviceBatteriesStr.DeviceBatteries_Col_Device.Text(locale),
+        locale,
+        [DeviceBatteriesStr.DeviceBatteries_Low.Text(locale), DeviceBatteriesStr.DeviceBatteries_Charging.Text(locale)],
+        [.. Enum.GetValues<DeviceKind>().Select(k => KindLabel(k, locale))]);
+
     /// <summary>[S-22141] The list's answer in its title bar: how many are low; nothing while none is.</summary>
     public static ItemFact? Phrase(IReadOnlyList<BatteryFacts> devices, Locale locale)
         => devices.Count(d => d.Low) is > 0 and var low ? ItemFact.Of(DeviceBatteriesStr.DeviceBatteries_Head_Low.Format(locale, ("count", LocaleFormat.Integer(locale, low))), ColourRole.Critical) : null;
