@@ -123,10 +123,10 @@ public sealed record DesktopMenuEntry(DesktopMenuCommand? Command, DesktopMenuGr
 /// <summary>[S-5548] What the desktop's background menu depends on.</summary>
 /// <param name="ClipboardHasFiles">Files are on the clipboard.</param>
 /// <param name="HasTerminal">Windows Terminal is installed.</param>
-/// <param name="IconSize">[S-5593] The desktop's icon size.</param>
+/// <param name="IconSize">[S-5593] The view's icon size.</param>
 /// <param name="Sort">[S-5596] What the icons were last sorted by.</param>
 /// <param name="Undo">[S-13103] The desktop file step Ctrl+Z would take back, or null (<see cref="DesktopFileUndo.Offered"/>).</param>
-/// <param name="IconLayout">[S-13970] The desktop's icon layout.</param>
+/// <param name="IconLayout">[S-13970] The view's icon layout.</param>
 public readonly record struct DesktopBackgroundFacts(
     bool ClipboardHasFiles,
     bool HasTerminal,
@@ -135,11 +135,12 @@ public readonly record struct DesktopBackgroundFacts(
     DesktopUndoName? Undo = null,
     DesktopIconLayout IconLayout = DesktopIconLayout.Below)
 {
-    /// <summary>The facts of <paramref name="state"/>: its view settings and its last sort.</summary>
-    public static DesktopBackgroundFacts Of(AppState state, bool clipboardHasFiles, bool hasTerminal, DesktopUndoName? undo = null)
+    /// <summary>The facts of <paramref name="state"/> on <paramref name="view"/>, the one the menu opens on: how its icons are drawn ([S-24430]) and the last sort.</summary>
+    public static DesktopBackgroundFacts Of(AppState state, ViewState view, bool clipboardHasFiles, bool hasTerminal, DesktopUndoName? undo = null)
     {
         ArgumentNullException.ThrowIfNull(state);
-        return new(clipboardHasFiles, hasTerminal, state.Preferences.DesktopIconSize, state.Desktop.Sort, undo, state.Preferences.DesktopIconLayout);
+        ArgumentNullException.ThrowIfNull(view);
+        return new(clipboardHasFiles, hasTerminal, view.IconSize, state.Desktop.Sort, undo, view.IconLayout);
     }
 }
 

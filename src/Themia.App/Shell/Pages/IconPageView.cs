@@ -37,7 +37,7 @@ internal sealed record IconPageModel(IReadOnlyList<IconOffer> Icons)
     public SizeDip Box { get; init; }
 
     /// <summary>[S-24040] How each icon is drawn in that box: the desktop's icon size, in the layout the gallery's switch shows.</summary>
-    public DesktopLook Look { get; init; } = DesktopLook.Desktop;
+    public DesktopLook Look { get; init; } = DesktopLook.Default;
 }
 
 /// <summary>What a page of Add icon does, given by its display.</summary>

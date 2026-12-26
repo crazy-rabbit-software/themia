@@ -152,16 +152,19 @@ internal sealed partial class AppHost : IDesktopDesk
 
     private void OnDeskStateChanged(StateChange change)
     {
-        // [S-5593]..[S-5595] A view setting changed with this state: the icons are settled for it.
-        SettleDesktopViewSettings();
-
         // [S-13709] An icon a fence holds stands on the fence: its name and highlight follow the fence's ground, so an icon
         // that went into or out of a fence repaints, [S-20214] and one whose fence's item background or text changed.
         var moved = DressFenced();
 
         // [S-19951] A fence's item size or style changed: the icons it holds repaint in it.
+        // [S-24431] A free icon that came from a view of another look stands in this view's box.
         moved |= _iconsRedressed;
-        _iconsRedressed = false;
+        if (_iconsRedressed)
+        {
+            _iconsRedressed = false;
+            SettleDesktopDisplays();
+        }
+
         var before = _desk.Count;
         LayoutDesk();
         if (_desk.Count != before || moved)
@@ -1012,7 +1015,7 @@ internal sealed partial class AppHost : IDesktopDesk
 
             // [S-13041] [S-16461] Into a fence or out of one, all of them by where the held icon lands; one that left its view
             // leaves its fence there.
-            DesktopFences.Land(layout, ids, moving[held].Id, to, DeskIconSize(to), searched: SearchedFences, pointer: pointer);
+            DesktopFences.Land(layout, ids, moving[held].Id, to, DeskIconSize(targetView, to), searched: SearchedFences, pointer: pointer);
         }, undo: UndoAction.Move);
     }
 
@@ -1070,7 +1073,7 @@ internal sealed partial class AppHost : IDesktopDesk
         var carried = moving.ConvertAll(w => w.Rect);
         if (moving[held].Config is IDesktopItemConfig { HeldLook.IsRow: true })
         {
-            var grip = DesktopFences.Grip(heldRect, heldRect.X + (grabX / from.Width), DeskIconSize(from).W, from);
+            var grip = DesktopFences.Grip(heldRect, heldRect.X + (grabX / from.Width), DeskIconSize(sourceView, from).W, from);
             var by = grip.X - heldRect.X;
             carried = moving.ConvertAll(w => w.Config is IDesktopItemConfig { HeldLook.IsRow: true } && Lattice.Same(w.Rect.W, heldRect.W) ? w.Rect with { X = w.Rect.X + by, W = grip.W } : w.Rect);
             grabX -= by * from.Width;
@@ -1131,7 +1134,7 @@ internal sealed partial class AppHost : IDesktopDesk
         // An own icon sorts with the files, by its name as drawn.
         var ordered = DesktopSort.Order(widgets.Keys.Select(ItemOf), by, SortFacts);
         var others = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).Select(w => w.Rect).ToList();
-        var cells = DesktopSort.Arrange(ordered.Count, others, DeskIconSize(metrics), metrics);
+        var cells = DesktopSort.Arrange(ordered.Count, others, DeskIconSize(layout.View, metrics), metrics);
 
         Mutate(state =>
         {

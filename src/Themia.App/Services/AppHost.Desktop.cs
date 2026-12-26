@@ -26,7 +26,6 @@ internal sealed partial class AppHost
         _command.ShellRestarted += OnDesktopShellRestarted;
         _command.DesktopChanged += Files.HostDesktopItems.Instance.OnNotification;
         HostDesktopItems.Instance.Listed += OnDesktopListed;
-        _deskLookSettled = DeskLookOf(State);
         StartDesk();
         DesktopIcons.Hold();
 
@@ -49,94 +48,56 @@ internal sealed partial class AppHost
         DesktopIcons.Release();
     }
 
-    /// <summary>[S-5593] [S-13970] The desktop's icon size and layout as the icons were last settled for them.</summary>
-    private (DesktopIconSize Size, DesktopIconLayout Layout) _deskLookSettled;
+    /// <summary>[S-24430] An icon's box in DIPs at the icon size and layout of its view: what the desktop's Core rules size icons by.</summary>
+    private static SizeDip DeskCellOf(ViewState view) => view.IconLook.Cell;
 
-    /// <summary>[S-5593] [S-13970] The desktop's icon size and layout as <paramref name="state"/> has them.</summary>
-    private static (DesktopIconSize Size, DesktopIconLayout Layout) DeskLookOf(AppState state)
-        => (state.Preferences.DesktopIconSize, state.Preferences.DesktopIconLayout);
-
-    /// <summary>[S-11875] [S-13971] An icon's box in DIPs at the icon size and layout in force: what the desktop's Core rules size icons by.</summary>
-    private static SizeDip DeskCellDip => DesktopCell.Grid(DesktopCell.Current, DesktopCell.CurrentLayout);
-
-    /// <summary>[S-11875] An icon's box on a display: whole grid cells (<see cref="DesktopGrid.IconSize"/>).</summary>
-    private (double W, double H) DeskIconSize(ScreenMetrics screen) => DesktopGrid.IconSize(DeskCellDip, screen);
+    /// <summary>[S-11875] A free icon's box of <paramref name="view"/> on a display: whole grid cells (<see cref="DesktopGrid.IconSize"/>).</summary>
+    private static (double W, double H) DeskIconSize(ViewState view, ScreenMetrics screen) => DesktopGrid.IconSize(DeskCellOf(view), screen);
 
     /// <summary>
-    /// [S-5593] [S-13972] The desktop's icon size and layout as the state has them, put in force
-    /// (<see cref="DesktopCell.Apply(DesktopIconSize)"/>, <see cref="DesktopCell.Apply(DesktopIconLayout)"/>) inside the
-    /// mutation that changed them, whoever made it (View ›, the General page, Ctrl + wheel, an import): every icon of a
-    /// shown view keeps its place in the arrangement, which grows or shrinks with the icon's box
-    /// (<see cref="DesktopGrid.Rebox"/>: no two overlap, [S-11887]), at its new box in whole grid cells ([S-11875]); a
-    /// fence and its icons keep their own item size and style ([S-19950]). A view no display shows keeps
-    /// its rects; its icons are painted at the new box when it is shown. Returns whether either changed.
+    /// [S-24431] Inside the change that gave a view another icon size or layout, whoever made it (View ›, its card on the Views
+    /// page, Ctrl + wheel): its icons re-laid at their new box (<see cref="DesktopViews.FollowLook"/>), on a display's metrics or, shown
+    /// on none, on the screen the view was made on.
     /// </summary>
-    private bool ApplyDesktopIconLook()
+    private void FollowIconLooks()
     {
-        var (size, layout) = DeskLookOf(State);
-        var from = DeskCellDip;
-        if (!(DesktopCell.Apply(size) | DesktopCell.Apply(layout)))
+        foreach (var view in State.Views)
         {
-            return false;
-        }
-
-        var to = DeskCellDip;
-        foreach (var saved in State.Views.Select(v => v.Arrangement))
-        {
-            // [S-854] One on a display whose metrics are provisional rescales nothing. Each view as the change works on it, on
-            // its own metrics.
-            if (ArrangementMetricsOf(saved) is not { Writable: true } metrics)
+            if (DesktopViews.FollowLook(view, ArrangementMetricsOf(view.Arrangement)))
             {
-                continue;
+                Log.Info(Scope, $"view '{view.Name}': desktop icons are {view.IconSize}, {view.IconLayout} now");
             }
-
-            // [S-11887] The view's icons as one arrangement: no two overlap, none lands on a widget. [S-13042] A fence's
-            // icons keep its own box ([S-19950]): the free ones rescale.
-            DesktopGrid.Rebox(saved, from, to, metrics.Screen);
         }
-
-        Log.Info(Scope, $"desktop icons are {size}, {layout} now");
-        return true;
     }
 
-    /// <summary>
-    /// [S-5593] [S-13972] The desktop's icon size or layout changed (the state says so, whoever changed it): the displays'
-    /// rules run again for the new box.
-    /// </summary>
-    private void SettleDesktopViewSettings()
+    /// <summary>[S-24430] Another icon size for the desktop icons of the view <paramref name="viewId"/>, one undo step.</summary>
+    public void SetDesktopIconSize(string viewId, DesktopIconSize size)
     {
-        if (_deskLookSettled == DeskLookOf(State))
+        if (Enum.IsDefined(size) && State.FindView(viewId) is { } now && now.IconSize != size)
         {
-            return;
-        }
-
-        _deskLookSettled = DeskLookOf(State);
-        SettleDesktopDisplays();
-        RepaintDesk();
-    }
-
-    /// <summary>[S-5593] Another desktop icon size: one setting, stored and applied at once (the mutation puts it in force).</summary>
-    public void SetDesktopIconSize(DesktopIconSize size)
-    {
-        if (State.Preferences.DesktopIconSize != size && Enum.IsDefined(size))
-        {
-            Mutate(s => s.Preferences.DesktopIconSize = size, undo: null);
+            Mutate(s => s.FindView(viewId)!.IconSize = size);
             SettingsOutdated?.Invoke();
         }
     }
 
-    /// <summary>[S-13970] Another desktop icon layout: one setting, stored and applied at once (the mutation puts it in force), as the size.</summary>
-    public void SetDesktopIconLayout(DesktopIconLayout layout)
+    /// <summary>[S-24430] Another icon layout for the desktop icons of the view <paramref name="viewId"/>, one undo step.</summary>
+    public void SetDesktopIconLayout(string viewId, DesktopIconLayout layout)
     {
-        if (State.Preferences.DesktopIconLayout != layout && Enum.IsDefined(layout))
+        if (Enum.IsDefined(layout) && State.FindView(viewId) is { } now && now.IconLayout != layout)
         {
-            Mutate(s => s.Preferences.DesktopIconLayout = layout, undo: null);
+            Mutate(s => s.FindView(viewId)!.IconLayout = layout);
             SettingsOutdated?.Invoke();
         }
     }
 
-    /// <summary>[S-5593] Ctrl + mouse wheel on the desktop: one size up or down, as Explorer's.</summary>
-    public void StepDesktopIconSize(int notches) => SetDesktopIconSize(DesktopCell.Step(State.Preferences.DesktopIconSize, notches));
+    /// <summary>[S-5593] Ctrl + mouse wheel on the desktop: the icons of the view in sight there one size up or down, as Explorer's.</summary>
+    public void StepDesktopIconSize(string viewId, int notches)
+    {
+        if (State.FindView(viewId) is { } view)
+        {
+            SetDesktopIconSize(viewId, DesktopCell.Step(view.IconSize, notches));
+        }
+    }
 
     /// <summary>[S-5520] The item kind: the one widget whose config is an <see cref="IDesktopItemConfig"/>, or null in a build without it.</summary>
     private static WidgetDescriptor? ItemKind
@@ -253,7 +214,7 @@ internal sealed partial class AppHost
 
         // [S-5591] A drop's, a paste's or New ›'s arrivals land where they were expected (spots).
         var unplaced = DesktopReconcile.Apply(
-            state, plan, screen, (DeskCellDip.Width, DeskCellDip.Height),
+            state, plan, screen, DeskCellOf,
             (item, rect) => NewItemWidget(kind.Id, item, rect),
             spots, MetricsOf);
 
@@ -308,11 +269,11 @@ internal sealed partial class AppHost
             primary = new DesktopShownView(on, screen);
         }
 
-        var plan = DesktopDisplays.Plan(State, [.. _displays.Select(d => d.Id)], shown, primary, HostDesktopItems.Instance.Items, (DeskCellDip.Width, DeskCellDip.Height));
+        var plan = DesktopDisplays.Plan(State, [.. _displays.Select(d => d.Id)], shown, primary, HostDesktopItems.Instance.Items, DeskCellOf);
         if (plan.Changes(State))
         {
             Log.Info(Scope, $"desktop items on the displays: +{plan.Adds.Count} stand-in(s), -{plan.Removes.Count}, {plan.Moves.Count} laid on a free cell");
-            Mutate(state => DesktopDisplays.Apply(state, plan, (DeskCellDip.Width, DeskCellDip.Height), (item, rect) => NewItemWidget(kind.Id, item, rect)), undo: null);
+            Mutate(state => DesktopDisplays.Apply(state, plan, (item, rect) => NewItemWidget(kind.Id, item, rect)), undo: null);
         }
 
     }
@@ -328,7 +289,7 @@ internal sealed partial class AppHost
         var packed = 0;
         Mutate(state =>
         {
-            foreach (var (widget, rect) in DesktopGrid.Packs(state, SurfacesNow(), DeskCellDip))
+            foreach (var (widget, rect) in DesktopGrid.Packs(state, SurfacesNow()))
             {
                 widget.Rect = rect;
                 packed++;
@@ -396,19 +357,24 @@ internal sealed partial class AppHost
     /// [S-13705] Place icons of Add icon like any widget, from where they land: one, or several as one block
     /// (<see cref="UnplacedItems.Block"/>, a drag from the icon gallery). Returns what is being placed; null when nothing is.
     /// </summary>
-    public PlacementPayload? BeginPlacement(IReadOnlyList<Themia.Core.Desktop.IconOffer> items, ScreenMetrics screen, IconGrip grip)
+    public PlacementPayload? BeginPlacement(IReadOnlyList<Themia.Core.Desktop.IconOffer> items, ViewState view, ScreenMetrics screen, IconGrip grip)
     {
         ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(view);
         if (ItemKind is not { } kind || !screen.IsUsable || items.Count == 0)
         {
             return null;
         }
 
-        var block = UnplacedItems.Block(items.Count, DeskIconSize(screen));
+        var block = UnplacedItems.Block(items.Count, DeskIconSize(view, screen));
         var widgets = items.Select((item, i) => NewIconWidget(kind.Id, item, block[i])).ToList();
         // [S-19340] Laid on the grid of the display placing them: carried onto another view's as any copy.
         var holder = ViewState.Create(string.Empty, GridGeometry.GridDims(screen));
         holder.AddRange(widgets);
+
+        // [S-24430] Drawn as the icons of the view they are taken to.
+        holder.IconLook = view.IconLook;
+        _ = DesktopFences.Dress(holder); // ignore: a new icon always takes the look
 
         // [S-13710] Named by the icons' own names: the hint says what is placed.
         if (PlacementPayload.ForIcons(holder.Design, [.. items.Select(i => i.Name)], grip.In(block, [.. items.Select(i => i.Key)])) is { } payload)

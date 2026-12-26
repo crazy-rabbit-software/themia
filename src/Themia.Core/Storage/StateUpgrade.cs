@@ -72,6 +72,44 @@ internal static class StateUpgrade
         return notes;
     }
 
+    /// <summary>
+    /// [S-24432] The desktop's icon size and layout were one setting of the whole app, in 1.0.1 and in every build until 2026-12-26;
+    /// each view has its own now ([S-24430]). A file that still names the one gives it to every view that names none of its own, so
+    /// the desktop looks as it did. Works on a file of any schema this build reads (the number did not change with the keys);
+    /// returns what it did, or null where the file names neither.
+    /// </summary>
+    public static string? GiveViewsTheIconLook(JsonNode? document)
+    {
+        if (document is not JsonObject root || root["preferences"] is not JsonObject preferences)
+        {
+            return null;
+        }
+
+        var given = new List<string>();
+        foreach (var (was, now) in ((string, string)[])[("desktopIconSize", "iconSize"), ("desktopIconLayout", "iconLayout")])
+        {
+            if (!preferences.TryGetPropertyValue(was, out var value))
+            {
+                continue;
+            }
+
+            preferences.Remove(was);
+            if (value is null)
+            {
+                continue;
+            }
+
+            foreach (var view in Objects(root["views"]).Where(v => !v.ContainsKey(now)))
+            {
+                view[now] = value.DeepClone();
+            }
+
+            given.Add($"{now} {value.ToJsonString()}");
+        }
+
+        return given.Count == 0 ? null : $"the desktop icons' look is each view's own now: every view got {string.Join(", ", given)}";
+    }
+
     // ---- The colours ---------------------------------------------------------------------------------------------
 
     /// <summary>

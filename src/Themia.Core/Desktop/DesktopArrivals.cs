@@ -12,15 +12,16 @@ namespace Themia.Core.Desktop;
 /// </summary>
 public sealed class DesktopArrivals
 {
-    private readonly SizeDip _cell;
+    private readonly Func<ViewState, SizeDip> _cellOf;
     private readonly Func<Arrangement, ScreenMetrics> _screenOf;
     private readonly Dictionary<Arrangement, Occupancy> _rooms = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>Arrivals at the icon's cell <paramref name="cell"/> (DIPs), each arrangement laid out on <paramref name="screenOf"/>'s screen.</summary>
-    public DesktopArrivals(SizeDip cell, Func<Arrangement, ScreenMetrics> screenOf)
+    /// <summary>Arrivals at the icon's cell <paramref name="cellOf"/> its view has (DIPs), each arrangement laid out on <paramref name="screenOf"/>'s screen.</summary>
+    public DesktopArrivals(Func<ViewState, SizeDip> cellOf, Func<Arrangement, ScreenMetrics> screenOf)
     {
+        ArgumentNullException.ThrowIfNull(cellOf);
         ArgumentNullException.ThrowIfNull(screenOf);
-        (_cell, _screenOf) = (cell, screenOf);
+        (_cellOf, _screenOf) = (cellOf, screenOf);
     }
 
     /// <summary>
@@ -33,7 +34,7 @@ public sealed class DesktopArrivals
         ArgumentNullException.ThrowIfNull(create);
         var on = view.Arrangement;
         var screen = _screenOf(on);
-        if (!screen.IsUsable || DesktopGrid.Arrive(Room(on), DesktopGrid.IconSize(_cell, screen), x, y, screen) is not { } spot)
+        if (!screen.IsUsable || DesktopGrid.Arrive(Room(on), DesktopGrid.IconSize(_cellOf(view), screen), x, y, screen) is not { } spot)
         {
             return null;
         }

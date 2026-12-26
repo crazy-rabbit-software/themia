@@ -34,6 +34,9 @@ internal sealed record WidgetGalleryCommands(Action<Arrangement, IReadOnlyList<s
 
     /// <summary>[S-23460] The icon gallery's page, built as it is shown; null: it is the widget gallery.</summary>
     public Func<IconPageView>? Icons { get; init; }
+
+    /// <summary>[S-24430] The icon layout of the view the gallery is open over: what the icons' switch starts on.</summary>
+    public Func<DesktopIconLayout>? DeskLayout { get; init; }
 }
 
 /// <summary>
@@ -565,14 +568,17 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
     // ---- [S-24040] the icons' layout ------------------------------------------------------------------------------------
 
-    /// <summary>[S-24041] What the icons' switch was last put on, in either display's gallery, while the app runs; null: the desktop's.</summary>
+    /// <summary>[S-24041] What the icons' switch was last put on, in either display's gallery, while the app runs; null: the view's.</summary>
     private static DesktopIconLayout? _layoutPicked;
 
     /// <summary>[S-24042] The icon at the well's top when the layout was last switched and where that left the scroll: unmoved since, the same icon is kept.</summary>
     private (string? Top, double At)? _switched;
 
-    /// <summary>[S-24040] The layout the icon gallery shows its icons in: a preview, never the desktop's own setting ([S-13970]).</summary>
-    internal static DesktopIconLayout IconLayout => _layoutPicked ?? DesktopCell.CurrentLayout;
+    /// <summary>[S-24040] The layout the icon gallery shows its icons in: a preview, never the view's own setting ([S-24430]).</summary>
+    internal DesktopIconLayout IconLayout => IconLayoutOver(_commands.DeskLayout?.Invoke() ?? DesktopIconLayout.Below);
+
+    /// <summary>[S-24040] The layout the icons' switch shows over a view whose icons have <paramref name="desk"/>.</summary>
+    internal static DesktopIconLayout IconLayoutOver(DesktopIconLayout desk) => _layoutPicked ?? desk;
 
     /// <summary>[S-24040] [S-24042] Show the icons in <paramref name="layout"/>, the row at the well's top staying there.</summary>
     internal void ShowIconsIn(DesktopIconLayout layout)

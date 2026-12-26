@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "เอาออกจากมุมมองนี้",
   "desktop.automation.list": "เดสก์ท็อป",
   "desktop.viewIcons.placeNew": "วางไอคอนเดสก์ท็อปใหม่",
+  "desktop.viewIcons.size": "ขนาดไอคอนเดสก์ท็อป",
+  "desktop.viewIcons.layout": "เค้าโครงไอคอนเดสก์ท็อป",
   "desktop.viewIcons.waiting": "ไอคอนใหม่จะรออยู่ในแกลเลอรีวิดเจ็ต ใต้หัวข้อ ไม่อยู่บน {view}",
   "desktop.hideFromView": "ซ่อนจากมุมมองนี้",
   "desktop.restore.skipped": {

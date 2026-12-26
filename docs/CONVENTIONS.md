@@ -414,7 +414,7 @@ sections and search); a widget places itself in the tree through its descriptor;
 **The icon gallery** ([S-23460]..[S-23463]; owner, 2026-12-25): Add icon opens the same window (`WidgetGalleryView.ForIcons`) on one page
 ([S-24145]), an `IconPageView` of the desktop's own icon views: first the desktop's icons **not on the view**, counted, then a new shortcut and each
 drive, Bluetooth device, saved Wi-Fi network and adapter by itself, each type a column under its heading (`IconOffers.Lay`, [S-24150]; Core's
-`IconOffers.ThisPc` over `AppHost.Things`); what the view has is marked. Icons let go anywhere on it leave the view. Its head's switch shows them in each icon layout, a preview only: an icon lands in the desktop's ([S-24040], [S-24041]).
+`IconOffers.ThisPc` over `AppHost.Things`); what the view has is marked. Icons let go anywhere on it leave the view. Its head's switch shows them in each icon layout, a preview only: an icon lands in the view's ([S-24040], [S-24041]).
 Desktop icons are never in Add widget (`WidgetDescriptor.IsDesktopIcon`). Renders and checks read
 `SampleThings`, never this PC's names.
 
@@ -486,10 +486,10 @@ A desktop icon is one kind, `desktopItem`, with two sources ([S-5600]): a deskto
 reconcile's) or an own icon (what the Shortcut widget was), which may stand for a **live thing** (`DeskThing`: a drive,
 a Bluetooth or battery device, a saved Wi-Fi network, a network adapter; [S-21760], [S-23220]; faces in the SDK's
 `DeskThings`, the picture a live tile in the icon's slot, [S-24020]..[S-24025]: one closed model `DeskTile` (level, graph, steps, lit, lines, leaf, sky, picture) laid by `DeskThingTile`, drawn by `ThingTile`, a change of figures alone in place, a number in the picture or in the label and never in both; another kind of thing is a row in `DeskThingRules` (SDK, pure) and one in the module's `ThingKind` with its `LiveThing`, and no switch anywhere else, [S-24060]; today drives, devices, networks, readings, quick settings, power actions, weather, stocks and rates, the calendar, mail, what is playing, [S-24064]..[S-24087]; never a kind of their own; no Wi-Fi call that makes Windows ask for the location). Both are in the host's one desktop selection
-([S-5540], keys by `DesktopItemKeys.Of`), drawn in the SDK's one cell (`DesktopCell`, at the desktop's one
-icon size, [S-5593]: a preference the host puts in force, never an icon's own) with the highlight
+([S-5540], keys by `DesktopItemKeys.Of`), drawn in the SDK's one cell (`DesktopCell`, at its view's icon size and layout, [S-24430]: `ViewState.IconLook`,
+which the host writes on every icon as `IDesktopItemConfig.ViewLook`; never an icon's own, and nothing in force app-wide) with the highlight
 behind the whole cell in its own palette (`SelectionLook.DesktopIcon`); what a command does to a selection
-of both is the SDK's `DesktopCommands` ([S-5580]..[S-5587]). A view shows the desktop items placed on it; its one setting,
+of both is the SDK's `DesktopCommands` ([S-5580]..[S-5587]). A view shows the desktop items placed on it; its setting
 **Place new desktop icons** (on by default, in its card on the Views page), says whether a new item is placed there or waits in the gallery's Not on tab
 (Core's `DesktopViews`, [S-5525]..[S-5529]; owner, 2026-12-25). A new view is added in **add-view mode** ([S-24390]..[S-24399]): the edit bar away, the bar of views at the foot (`AddViewBar`, its rules Core's `AddViewMode`, its pictures `ViewPictures`, [S-23465]), the chosen one shown for real on a preview's host (`DesktopWindow.ViewPreview`); it is made by Core's `NewViews` (a prefilled `ViewTemplates` one, data only, [S-22971], or the empty one, with every item of the desktop folder on it) and Add stores that very view. The kind states
 `WidgetTraits.StartsTransparent` to start on no card.

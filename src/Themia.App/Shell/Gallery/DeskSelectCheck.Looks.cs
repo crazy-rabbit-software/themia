@@ -30,14 +30,12 @@ internal static partial class DeskSelectCheck
         return looks;
     }
 
-    /// <summary>Each look an icon begins in under the desktop's own (<paramref name="surface"/>'s), and every look after it.</summary>
+    /// <summary>Each look an icon begins in on a view of each icon layout, and every look after it.</summary>
     private static void CheckLooks(DesktopWindow surface, CheckReport report)
     {
         var looks = EveryLook();
-        var desktop = DesktopCell.CurrentLayout;
         foreach (var own in Enum.GetValues<DesktopIconLayout>())
         {
-            DesktopCell.Apply(own);
             var (tried, failed) = (0, new List<string>());
             foreach (var first in looks)
             {
@@ -45,7 +43,7 @@ internal static partial class DeskSelectCheck
                 var widget = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0.1, 0.1, 0.1, 0.1));
                 var config = (IDesktopItemConfig)widget.Config;
                 config.Item = @"C:\Users\Public\Desktop\look.txt";
-                config.HeldLook = first;
+                (config.HeldLook, config.ViewLook) = (first, new DesktopLook(DesktopIconSize.Medium, own));
                 var card = new WidgetCard(surface, widget);
                 tried++;
                 if (card.IsFaulted)
@@ -66,7 +64,7 @@ internal static partial class DeskSelectCheck
                         }
                         catch (Exception ex)
                         {
-                            failed.Add($"{first} to {look?.ToString() ?? "the desktop's"}: {ex.Message.ReplaceLineEndings(" ")}");
+                            failed.Add($"{first} to {look?.ToString() ?? "the view's"}: {ex.Message.ReplaceLineEndings(" ")}");
                         }
                     }
                 }
@@ -74,11 +72,9 @@ internal static partial class DeskSelectCheck
                 card.Detach();
             }
 
-            report.Expect(failed.Count == 0, $"an icon in every look of a fence, begun and changed ({own} on the desktop): {tried} looks, {failed.Count} failed"
+            report.Expect(failed.Count == 0, $"an icon in every look of a fence, begun and changed ({own} on the view): {tried} looks, {failed.Count} failed"
                 + (failed.Count == 0 ? string.Empty : $"; {string.Join(" | ", failed.Take(3))}"));
         }
-
-        DesktopCell.Apply(desktop);
     }
 }
 #endif

@@ -19,11 +19,12 @@ internal static partial class WidgetGalleryRender
     {
         var host = stand.Host;
         var metrics = surface.Metrics;
-        var desktops = DesktopCell.CurrentLayout;
+        var view = surface.Layout.View;
+        var desktops = view.IconLayout;
         surface.OpenIconGallery();
         await stand.ReadyAsync("the icon layouts").ConfigureAwait(true);
         var gallery = surface.DebugGallery!;
-        expect(WidgetGalleryView.IconLayout == desktops, $"[S-24040] the icons start in the desktop's layout ({WidgetGalleryView.IconLayout})");
+        expect(gallery.IconLayout == desktops, $"[S-24040] the icons start in the view's layout ({gallery.IconLayout})");
 
         var page = gallery.IconPage!;
         var keys = page.KeysForCheck.ToList();
@@ -34,7 +35,7 @@ internal static partial class WidgetGalleryRender
             var picked = page.SelectedForCheck.ToList();
             gallery.ShowIconsIn(layout);
             await stand.ReadyAsync("the icons " + layout).ConfigureAwait(true);
-            var box = UnplacedItems.Box(new DesktopLook(DesktopCell.Current, layout), metrics);
+            var box = UnplacedItems.Box(new DesktopLook(view.IconSize, layout), metrics);
             var sheet = page.SheetForCheck;
             List<DipRect> parts = [.. sheet.Cells, .. sheet.Headings.Select(h => h.Box)];
             var apart = !parts.Where((a, i) => parts.Skip(i + 1).Any(b => a.X < b.X + b.Width - 0.01 && b.X < a.X + a.Width - 0.01 && a.Y < b.Y + b.Height - 0.01 && b.Y < a.Y + a.Height - 0.01)).Any();
@@ -55,7 +56,7 @@ internal static partial class WidgetGalleryRender
             expect(found == 1 && page.KeysForCheck.SequenceEqual(keys), $"[S-24040] {layout}: a search finds {found}, emptied it shows all again");
         }
 
-        expect(DesktopCell.CurrentLayout == desktops && host.State.Preferences.DesktopIconLayout == desktops, "[S-24040] the desktop's own layout is as it was");
+        expect(surface.Layout.View.IconLayout == desktops, "[S-24040] the view's own layout is as it was");
 
         // [S-24041] Shown in another layout, an icon carried to the desktop is drawn and lands in the desktop's.
         gallery.ShowIconsIn(DesktopIconLayout.IconOnly);
@@ -65,7 +66,7 @@ internal static partial class WidgetGalleryRender
         var outlines = host.Placing?.Outlines(0.5, 0.5, metrics, surface.SizesNow) ?? [];
         surface.ShowGhosts(outlines);
         await stand.ReadyAsync("an icon carried").ConfigureAwait(true);
-        var land = UnplacedItems.Box(DesktopLook.Desktop, metrics);
+        var land = UnplacedItems.Box(view.IconLook, metrics);
         bool Desktops(FracRect rect) => Math.Abs((rect.W * metrics.Width) - land.Width) < 1 && Math.Abs((rect.H * metrics.Height) - land.Height) < 1;
         expect(outlines is [var held] && Desktops(held.Rect) && surface.IconGhostsShown == 1, $"[S-24041] under the pointer it is drawn in the desktop's box, {land.Width:0}x{land.Height:0}");
         _ = host.CompletePlacement(surface, 0.5, 0.5);
@@ -82,7 +83,7 @@ internal static partial class WidgetGalleryRender
         surface.OpenIconGallery();
         await stand.ReadyAsync("many icons").ConfigureAwait(true);
         gallery = surface.DebugGallery!;
-        expect(WidgetGalleryView.IconLayout == DesktopIconLayout.IconOnly && gallery.IconPage!.SheetForCheck.Cells[0].Height < land.Height, "[S-24041] opened again, the gallery still shows icons only");
+        expect(gallery.IconLayout == DesktopIconLayout.IconOnly && gallery.IconPage!.SheetForCheck.Cells[0].Height < land.Height, "[S-24041] opened again, the gallery still shows icons only");
         gallery.ShowIconsIn(DesktopIconLayout.Below);
         await stand.ReadyAsync("many icons below").ConfigureAwait(true);
         page = gallery.IconPage!;

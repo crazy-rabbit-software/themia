@@ -460,6 +460,7 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   same for all widgets on the whole deskop, the fences should respect it too") already offers Text below, Text beside and
   Icons only, on the General page and the desktop's View menu, never on an icon's own page. Asked whether he means that
   setting, one per view, or one per icon; nothing is built for this rule until he says.
+  Answered 2026-12-26: "the desktop icon style/size/etc should be scoped per view and not global" ([S-24430]).
 - **WR-106 An account's categories can be switched off one by one.** 2026-12-17, unasked, after he signed in to his
   Microsoft account on the new build: "for every account you should be able to switch off the sync of individual
   categories like mail calendar contacts or tasks for example."

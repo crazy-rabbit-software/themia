@@ -99,10 +99,14 @@ public sealed class DesktopItemTests
         var two = kind.Sizing(new DesktopItemConfig());
         Assert.Equal(new SizeDip(76, 100), two.Natural);
         Assert.Equal(new SizeDip(76, 84), kind.Sizing(new DesktopItemConfig { LabelLines = 1 }).Natural);
-        Assert.Equal(new DesktopCellFit(FamilyShape.IconHuge, 1), DesktopCell.Fit(DesktopIconSize.Medium, 1));
+        Assert.Equal(new DesktopCellFit(FamilyShape.IconHuge, 1), DesktopCell.Fit(DesktopIconSize.Medium, DesktopIconLayout.Below, 1));
 
-        // [S-5593] The cell is the desktop's at the icon size in force (medium until the host applies another).
-        Assert.Equal(DesktopCell.Size(DesktopCell.Current, 2), two.Natural);
+        // [S-24430] The cell is its view's icon size and layout (medium until it stands on one), a copy's its original's, its fence's over both.
+        var icon = new DesktopItemConfig { ViewLook = new DesktopLook(DesktopIconSize.Large, DesktopIconLayout.Beside) };
+        Assert.Equal(DesktopCell.Size(DesktopIconSize.Large, DesktopIconLayout.Beside, 2), kind.Sizing(icon).Natural);
+        Assert.Equal(icon.ViewLook, ((DesktopItemConfig)icon.Clone()).ViewLook);
+        icon.HeldLook = DesktopLook.Default;
+        Assert.Equal(two.Natural, kind.Sizing(icon).Natural);
     }
 
     [Fact]
@@ -156,7 +160,7 @@ public sealed class DesktopItemTests
     public void S5612_the_highlight_is_the_icons_whole_card_box_where_its_corners_are(DesktopIconSize size, double scale)
     {
         var screen = new Themia.Core.Geometry.ScreenMetrics(1920 / scale, 1080 / scale);
-        var cell = DesktopCell.Grid(size);
+        var cell = DesktopCell.Grid(size, DesktopIconLayout.Below);
         var rect = Themia.Core.Geometry.FracRect.FromDips(0.1, 0.1, cell.Width, cell.Height, screen);
         var card = Themia.Core.Geometry.GridGeometry.PaintedCell(rect, screen, scale);
 

@@ -82,11 +82,7 @@ internal sealed partial class AppHost : IDisposable
         // [S-3770] [S-3780] The shared regional formats and update cadences, before any widget or sync reads them.
         StartRegion();
 
-        // [S-5593] [S-13970] The desktop's icon size and layout, before any sizing is read or any icon drawn.
-        Themia.Sdk.DesktopCell.Apply(State.Preferences.DesktopIconSize);
-        Themia.Sdk.DesktopCell.Apply(State.Preferences.DesktopIconLayout);
-
-        // [S-19951] The icons fences hold, in their fences' own item size and style.
+        // [S-24430] [S-19951] Every desktop icon in its view's icon size and layout, or its fence's, before any sizing is read or any icon drawn.
         DressIcons();
         // [S-20060] And the app-wide fill, which says what a widget of the app's look stands on.
         WidgetGrounds.Apply(State.Design.Background);

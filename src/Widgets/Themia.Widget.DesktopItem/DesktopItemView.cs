@@ -57,14 +57,14 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
 
     /// <summary>
     /// [S-5593] [S-13970] The look this view is drawn in, the one when it last rendered (<see cref="DesktopLook.Of(IDesktopItemConfig)"/>):
-    /// the desktop's icon size and layout, [S-19951] its fence's while one holds it, [S-19957] a row in a fence's List.
+    /// its view's icon size and layout ([S-24430]), [S-19951] its fence's while one holds it, [S-19957] a row in a fence's List.
     /// </summary>
-    private DesktopLook _look = DesktopLook.Desktop;
+    private DesktopLook _look = DesktopLook.Default;
 
     /// <summary>[S-20222] The look a move gives the icon while it carries it, in place of <see cref="LookNow"/>'s own answer.</summary>
     private HeldIconLook? _held;
 
-    /// <summary>[S-19951] [S-20222] The look to draw now: what a move holds it over, else its fence's, else the desktop's.</summary>
+    /// <summary>[S-19951] [S-20222] The look to draw now: what a move holds it over, else its fence's, else its view's.</summary>
     private DesktopLook LookNow => _held?.Look ?? DesktopLook.Of(_config);
 
     /// <inheritdoc />

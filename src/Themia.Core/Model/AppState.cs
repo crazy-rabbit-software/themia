@@ -246,6 +246,32 @@ public sealed partial class ViewState : IJsonOnDeserialized
     public NewDesktopIcons NewIcons { get; set; }
 
     /// <summary>
+    /// [S-24430] The size of this view's desktop icons ([S-5593]): Medium by default, as Explorer's (left out of the file). Set
+    /// while the view is in sight by the desktop's own menu or Ctrl + wheel, or in the view's card on the Views page.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public DesktopIconSize IconSize { get; set; }
+
+    /// <summary>[S-24430] How this view's desktop icons lay out their names ([S-13970]): the text below by default, as Explorer's; set where the size is.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public DesktopIconLayout IconLayout { get; set; }
+
+    /// <summary>[S-24430] The look this view's free desktop icons are drawn and laid in: its icon size and icon layout.</summary>
+    [JsonIgnore]
+    public DesktopLook IconLook
+    {
+        get => new(IconSize, IconLayout);
+        set => (IconSize, IconLayout) = (value.Size, value.Layout);
+    }
+
+    /// <summary>
+    /// [S-24431] The look the free icons' boxes were last laid in, or null where the boxes came with the look (a file, an undo): what
+    /// tells a change of the look from a view that was made in it (<see cref="Desktop.DesktopViews.FollowLook"/>). Never stored.
+    /// </summary>
+    [JsonIgnore]
+    internal DesktopLook? LaidIn { get; set; }
+
+    /// <summary>
     /// [S-20890] The view's stored arrangement: every one of <see cref="Widgets"/> placed, on the grid it was made on. What the
     /// file, the undo history and a copy of the view hold.
     /// </summary>
@@ -287,6 +313,9 @@ public sealed partial class ViewState : IJsonOnDeserialized
         Icon = source.Icon;
         Color = source.Color;
         NewIcons = source.NewIcons;
+        IconSize = source.IconSize;
+        IconLayout = source.IconLayout;
+        LaidIn = null;
     }
 
     /// <summary>The widget <paramref name="id"/> of this view, its shared part, or null. Its box is the arrangement's (<see cref="Model.Arrangement.Find"/>).</summary>

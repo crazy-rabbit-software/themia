@@ -36,8 +36,8 @@ internal sealed partial class AppHost : IDesktopFences
     /// <summary>[S-13000] What a fence asks of the desktop: this host.</summary>
     public IDesktopFences Fences => this;
 
-    /// <summary>[S-11875] A free desktop icon's box on <paramref name="screen"/>'s widget grid, as fractions.</summary>
-    internal (double W, double H) DeskIconBox(ScreenMetrics screen) => DeskIconSize(screen);
+    /// <summary>[S-11875] The box a free desktop icon of what <paramref name="surface"/> shows has on its widget grid, as fractions.</summary>
+    internal static (double W, double H) DeskIconBox(DesktopWindow surface) => DeskIconSize(surface.Layout.View, surface.Metrics);
 
     /// <summary>[S-13042] A new icon for the desktop item <paramref name="key"/>, at the corner of nothing yet: the fence lays it.</summary>
     private WidgetInstance? FenceIcon(string key)
@@ -74,7 +74,7 @@ internal sealed partial class AppHost : IDesktopFences
     }
 
     /// <summary>
-    /// [S-19951] Every desktop icon of every view given its fence's look, or the desktop's while it is free
+    /// [S-19951] Every desktop icon of every view given its fence's look, or its view's while it is free ([S-24430])
     /// (<see cref="DesktopFences.Dress"/>), before a sizing is read or an icon drawn; the icons are drawn again with the next
     /// state change when one's is another.
     /// </summary>
@@ -100,7 +100,7 @@ internal sealed partial class AppHost : IDesktopFences
     /// </summary>
     internal FencePreview? FencePreview(DesktopWindow surface, IReadOnlyDictionary<string, FracRect> landed, string? held, (double X, double Y)? pointer)
         => FencesOf(surface.Layout) is { HasFences: true } fences && surface.Metrics is { IsUsable: true } screen
-            ? DesktopFences.Preview(fences, landed, held, screen, DeskIconSize(screen), SearchedFences, FenceShows, Sorted, pointer)
+            ? DesktopFences.Preview(fences, landed, held, screen, DeskIconSize(surface.Layout.View, screen), SearchedFences, FenceShows, Sorted, pointer)
             : null;
 
     /// <summary>[S-24268] Where the icons of <paramref name="surface"/>'s fences stand in the boxes <paramref name="sized"/> a resize still held shows them in (<see cref="DesktopFences.Resized"/>); null with no fence among them.</summary>
@@ -114,11 +114,11 @@ internal sealed partial class AppHost : IDesktopFences
         => FencesOf(surface.Layout) is { HasFences: true } fences
             ? DesktopFences.RolledUnder(fences, pointer.X, pointer.Y, surface.Metrics, new HashSet<string>(StringComparer.Ordinal), SearchedFences) : null;
 
-    /// <summary>[S-20222] What an icon held over <paramref name="fence"/> is drawn in: the fence's look on what its items stand on, [S-20463] <paramref name="onTitle"/> of it rolled up the icon alone; over none the desktop's.</summary>
-    internal HeldIconLook HeldLook(FenceOn? fence, bool onTitle)
+    /// <summary>[S-20222] What an icon held over <paramref name="fence"/> is drawn in: the fence's look on what its items stand on, [S-20463] <paramref name="onTitle"/> of it rolled up the icon alone; over none its view's, <paramref name="view"/>.</summary>
+    internal HeldIconLook HeldLook(ViewState view, FenceOn? fence, bool onTitle)
         => fence is { } on
             ? new HeldIconLook(onTitle ? DesktopLook.OnTitle(on.Fence) : DesktopLook.Of(on.Fence), HostDesktopItems.SurfaceOf(ItemLook.OnFence(State.Design, on.Widget, Shell.DesignApplier.IsDark)))
-            : new HeldIconLook(DesktopLook.Desktop, null);
+            : new HeldIconLook(view.IconLook, null);
 
     /// <summary>[S-13013] A fence's standing sort: its items in the order of <paramref name="by"/>, by Core's one sort (<see cref="DesktopSort.Order"/>).</summary>
     private IReadOnlyList<string> Order(IReadOnlyList<string> keys, DesktopSortBy by)
@@ -396,7 +396,7 @@ internal sealed partial class AppHost : IDesktopFences
     /// </summary>
     private void PutBackFenceItems(ViewState view, string fenceId)
     {
-        if (DesktopFences.PutBack(view, fenceId, DeskScreenOf(view.Arrangement), DeskCellDip) is var left and > 0)
+        if (DesktopFences.PutBack(view, fenceId, DeskScreenOf(view.Arrangement), DeskCellOf(view)) is var left and > 0)
         {
             Log.Info(Scope, $"{left} icon(s) of a removed fence found no free spot and stay where it kept them");
         }
@@ -670,7 +670,7 @@ internal sealed partial class AppHost : IDesktopFences
         foreach (var (layout, keys) in DesktopFences.Collect(state, listing, FenceIcon))
         {
             var items = keys.Where(key => DesktopItemKeys.IsOwn(key) || HostDesktopItems.Instance.Find(key) is not null).Select(ItemOf).ToList();
-            var left = DesktopFences.LetGo(layout, items, null, null, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height),
+            var left = DesktopFences.LetGo(layout, items, null, null, DeskScreenOf(layout), (DeskCellOf(layout.View).Width, DeskCellOf(layout.View).Height),
                 (item, rect) => NewItemWidget(kind.Id, item, rect));
             if (left.Count > 0)
             {

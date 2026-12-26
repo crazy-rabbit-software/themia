@@ -301,7 +301,7 @@ internal static partial class WidgetGalleryRender
             surface.DebugGallery.Search(string.Empty);
 
             // [S-24040] In the other icon layouts; [S-24043] in icon only the name of the icon the keyboard is on.
-            var layoutBefore = WidgetGalleryView.IconLayout;
+            var layoutBefore = surface.DebugGallery!.IconLayout;
             foreach (var layout in new[] { DesktopIconLayout.Beside, DesktopIconLayout.IconOnly })
             {
                 var named = layout.ToString().ToLowerInvariant();

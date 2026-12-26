@@ -21,7 +21,7 @@ public sealed class SettledMetricsTests
     private static readonly SurfaceMetrics Provisional = new("home", new ScreenMetrics(2560, 1440) { Allowed = new FracRect(0.3, 0, 0.7, 1) }, 1, Settled: false);
     private static readonly SurfaceMetrics OtherSize = new("home", new ScreenMetrics(3840, 2160) { Allowed = WorkArea }, 1, Settled: true);
     private static readonly SurfaceMetrics Real = new("home", new ScreenMetrics(2560, 1440) { Allowed = WorkArea }, 1, Settled: true);
-    private static readonly SizeDip SmallCell = DesktopCell.Grid(DesktopIconSize.Small);
+    private static readonly SizeDip SmallCell = DesktopCell.Grid(DesktopIconSize.Small, DesktopIconLayout.Below);
 
     /// <summary>The owner's Home (2026-11-15): seven small icons in one column 84 DIPs apart, one icon a little off its cell in the next, and a clock.</summary>
     private static AppState Home()
@@ -35,6 +35,8 @@ public sealed class SettledMetricsTests
         widgets.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.5, 0.1, 370 / 2560.0, 130 / 1440.0)));
         state.Views.Add(new ViewState { Id = "home", Name = "Home" }.Holding(widgets));
 
+        state.Views[0].IconSize = DesktopIconSize.Small;
+
         // Made on the 2560 x 1440 display, the boxes as they are.
         state.Views[0].Design.MadeOn(GridGeometry.GridDims(Real.Screen));
         return state;
@@ -44,7 +46,7 @@ public sealed class SettledMetricsTests
 
     private static void Arrange(AppState state, SurfaceMetrics surface)
     {
-        foreach (var (widget, rect) in DesktopGrid.Packs(state, [surface], SmallCell))
+        foreach (var (widget, rect) in DesktopGrid.Packs(state, [surface]))
         {
             widget.Rect = rect;
         }

@@ -72,11 +72,21 @@ public sealed record ViewShape(string Id, string Name, string? Icon, IReadOnlyLi
 
     /// <summary>[S-5528] Which desktop icons it shows: an undo of a switch to None brings the icons and the value back.</summary>
     public NewDesktopIcons NewIcons { get; init; }
+
+    /// <summary>[S-24431] Its desktop icons' size and layout: the boxes are made of them, so an undo puts both back.</summary>
+    public DesktopLook IconLook { get; init; }
+
+    /// <summary>Whether the two are alike in what is the view's own, its widgets and arrangement aside.</summary>
+    public bool SameOwn(ViewShape other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return Name == other.Name && Icon == other.Icon && Color == other.Color && NewIcons == other.NewIcons && IconLook == other.IconLook;
+    }
 }
 
 /// <summary>
-/// [S-886] The part of the state an undo restores: the views (name, icon, colour, which desktop icons
-/// they show, order), every widget's own look (<see cref="WidgetShape"/>) and every arrangement's boxes and drawing order
+/// [S-886] The part of the state an undo restores: the views (name, icon, colour, what becomes of new desktop icons, how
+/// the icons are drawn, order), every widget's own look (<see cref="WidgetShape"/>) and every arrangement's boxes and drawing order
 /// (<see cref="ArrangementBoxes"/>), but no widget's config.
 /// <para>
 /// <b>Not</b> the widgets' content. A config is the widget's own data — the text of a note, a
@@ -133,6 +143,7 @@ public sealed class LayoutShape
             {
                 Color = view.Color,
                 NewIcons = view.NewIcons,
+                IconLook = view.IconLook,
             });
         }
 
@@ -153,7 +164,7 @@ public sealed class LayoutShape
         {
             var mine = Views[v];
             var theirs = other.Views[v];
-            if (mine.Id != theirs.Id || mine.Name != theirs.Name || mine.Icon != theirs.Icon || mine.Color != theirs.Color || mine.NewIcons != theirs.NewIcons
+            if (mine.Id != theirs.Id || !mine.SameOwn(theirs)
                 || mine.Widgets.Count != theirs.Widgets.Count || !mine.Arrangement.SameLayout(theirs.Arrangement))
             {
                 return false;
@@ -203,6 +214,7 @@ public sealed class LayoutShape
             view.Icon = shape.Icon;
             view.Color = shape.Color;
             view.NewIcons = shape.NewIcons;
+            (view.IconLook, view.LaidIn) = (shape.IconLook, null);
 
             var widgets = new List<ViewWidget>(shape.Widgets.Count);
             var byId = new Dictionary<string, ViewWidget>(StringComparer.Ordinal);
@@ -329,8 +341,7 @@ public sealed record StepShapes(LayoutShape Before, LayoutShape After)
 
     private static ViewShape View(ViewShape now, ViewShape from, ViewShape to)
     {
-        var same = from.Name == to.Name && from.Icon == to.Icon && from.Color == to.Color && from.NewIcons == to.NewIcons;
-        var props = same ? now : to;
+        var props = from.SameOwn(to) ? now : to;
 
         // Membership: what the step added leaves, what it took comes back at its place; the order the step's where it changed it.
         var fromW = from.Widgets.ToDictionary(w => w.Id, StringComparer.Ordinal);
@@ -342,7 +353,7 @@ public sealed record StepShapes(LayoutShape Before, LayoutShape After)
             : nowW.TryGetValue(id, out var n) ? n : toW[id]).ToList();
 
         var placed = Placed(now.Arrangement, from.Arrangement, to.Arrangement, new HashSet<string>(order, StringComparer.Ordinal));
-        return new ViewShape(now.Id, props.Name, props.Icon, widgets, placed) { Color = props.Color, NewIcons = props.NewIcons };
+        return new ViewShape(now.Id, props.Name, props.Icon, widgets, placed) { Color = props.Color, NewIcons = props.NewIcons, IconLook = props.IconLook };
     }
 
     /// <summary>[S-19612] The arrangement put to what a step made of it: the boxes, the order and the grid the step changed, with the visible area it stated ([S-20901]), every other box as it is now.</summary>

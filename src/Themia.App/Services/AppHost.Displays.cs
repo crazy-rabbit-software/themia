@@ -75,7 +75,6 @@ internal sealed partial class AppHost
         }
 
         HostDesktopItems.Instance.Listed += OnDesktopListed;
-        _deskLookSettled = DeskLookOf(State);
         StartDeskForCheck(start: true);
         HostDesktopItems.Instance.Start(window, _dispatcher);
     }

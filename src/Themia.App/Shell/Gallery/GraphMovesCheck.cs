@@ -74,24 +74,23 @@ internal static class GraphMovesCheck
             }
 
             var icons = new IconHost(harness.Ticker);
-            var before = DesktopCell.Current;
             foreach (var size in only is null || only.Contains("desktopItem") ? Enum.GetValues<DesktopIconSize>() : [])
             {
-                DesktopCell.Apply(size);
+                var look = new DesktopLook(size, DesktopIconLayout.Below);
                 foreach (var reading in new[] { DeskReading.Cpu, DeskReading.Gpu, DeskReading.Network, DeskReading.Ping })
                 {
                     var kind = ModuleCatalog.Widgets.First(d => typeof(IDesktopItemConfig).IsAssignableFrom(d.ConfigType));
                     var icon = WidgetInstance.Create(kind.Id, new FracRect(0, 0, 0.1, 0.1));
                     var thing = DeskThings.Of(Strings.Current, reading);
                     ((IDesktopItemConfig)icon.Config).Thing = thing;
+                    ((IDesktopItemConfig)icon.Config).ViewLook = look;
                     var metrics = new ScreenMetrics(1920, 1080);
-                    var (w, h) = DesktopGrid.IconSize(DesktopCell.Grid(size), metrics);
+                    var (w, h) = DesktopGrid.IconSize(look.Cell, metrics);
                     var card = harness.Track(new WidgetCard(icons, icon) { Width = w * metrics.Width, Height = h * metrics.Height });
                     await StepAsync(page, card, hub, DeskThings.ReadingWants(thing).Series, $"icon-{size}-{reading}", outDir, report).ConfigureAwait(true);
                 }
             }
 
-            DesktopCell.Apply(before);
         }
         catch (Exception ex)
         {

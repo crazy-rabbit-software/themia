@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "ከዚህ እይታ አስወግድ",
   "desktop.automation.list": "ዴስክቶፕ",
   "desktop.viewIcons.placeNew": "አዲስ የዴስክቶፕ አዶዎችን አስቀምጥ",
+  "desktop.viewIcons.size": "የዴስክቶፕ አዶ መጠን",
+  "desktop.viewIcons.layout": "የዴስክቶፕ አዶ አቀማመጥ",
   "desktop.viewIcons.waiting": "አዲስ አዶዎች በዊጀት ማዕከሉ ውስጥ «በ{view} ላይ የሌሉ» በሚለው ስር ይጠብቃሉ።",
   "desktop.hideFromView": "ከዚህ እይታ ደብቅ",
   "desktop.restore.skipped": {

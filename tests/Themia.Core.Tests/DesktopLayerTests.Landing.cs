@@ -1,6 +1,7 @@
 using Themia.Core.Desktop;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
+using Themia.Sdk;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -24,7 +25,7 @@ public sealed partial class DesktopLayerTests
 
         // The arrivals come in DesktopItemOrder (other.txt, photo.jpg): photo.jpg was dropped on the display showing Work.
         var unplaced = DesktopReconcile.Apply(
-            state, plan, screen, (100, 250), Create,
+            state, plan, screen, _ => new SizeDip(100, 250), Create,
             [null, new DesktopLandingSpot(work.Id, 0.55, 0.3)],
             _ => screen);
 

@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "Aus dieser Ansicht entfernen",
   "desktop.automation.list": "Desktop",
   "desktop.viewIcons.placeNew": "Neue Desktopsymbole platzieren",
+  "desktop.viewIcons.size": "Größe der Desktopsymbole",
+  "desktop.viewIcons.layout": "Anordnung der Desktopsymbole",
   "desktop.viewIcons.waiting": "Neue Symbole warten in der Widget-Galerie unter „Nicht auf {view}“.",
   "desktop.hideFromView": "In dieser Ansicht ausblenden",
   "desktop.restore.skipped": {

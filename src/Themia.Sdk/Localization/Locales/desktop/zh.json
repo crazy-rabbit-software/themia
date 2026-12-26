@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "从此视图中移除",
   "desktop.automation.list": "桌面",
   "desktop.viewIcons.placeNew": "放置新的桌面图标",
+  "desktop.viewIcons.size": "桌面图标大小",
+  "desktop.viewIcons.layout": "桌面图标布局",
   "desktop.viewIcons.waiting": "新图标会在小组件库的“不在 {view} 上”下等待。",
   "desktop.hideFromView": "从此视图中隐藏",
   "desktop.restore.skipped": {

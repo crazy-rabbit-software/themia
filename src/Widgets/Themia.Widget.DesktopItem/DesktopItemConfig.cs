@@ -109,6 +109,10 @@ public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetup
 
     /// <inheritdoc />
     [JsonIgnore]
+    public DesktopLook ViewLook { get; set; } = DesktopLook.Default;
+
+    /// <inheritdoc />
+    [JsonIgnore]
     public string OwnName => OwnIconRules.Name(this);
 
     /// <inheritdoc />
@@ -279,6 +283,7 @@ public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetup
         Thing = Thing?.Clone(),
         LabelLines = LabelLines,
         ClickMode = ClickMode,
+        ViewLook = ViewLook,
     };
 
     private static string NewId() => Guid.NewGuid().ToString("n");

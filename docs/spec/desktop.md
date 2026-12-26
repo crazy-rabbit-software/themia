@@ -717,7 +717,7 @@ module's own.
   the icon menu: an icon not on a view cannot be right-clicked there. Each is one undo step. Tests
   `DesktopLayerTests.S5527_`, `DesktopCommandsTests`.
 - **[S-5529]** **In the view's card** on the Views page ([S-2313], `ViewsMenu`): the switch **Place new desktop icons**
-  (`view:<id>/new-icons`), on by default; off, a line under it says where they wait. Rendered as `page-*-views-open` (`--render editbar --only views`). Tests `ViewsMenuTests`.
+  (`view:<id>/new-icons`), on by default; off, a line under it says where they wait; then how the view draws its icons ([S-24430]). Rendered as `page-*-views-open` (`--render editbar --only views`). Tests `ViewsMenuTests`.
 - **[S-13015]** **One icon per item on a view** (the owner's report, 2026-11-19: "in one of my views some items are
   duplicated and move together"): a view never holds two icons of one desktop item, free or in a fence. Two item widgets of
   one key are one item to the one selection, the drag and every command (they share the key, [S-5540]), so a second icon
@@ -865,24 +865,19 @@ module's own.
   widget's does. Widgets are only placed by the user, so this is the one placement margin. Tests
   `DesktopSettleTests.S11888_`, `DesktopGridTests.S11876_`.
 - **[S-5593]** **The desktop's icon size** (2026-11-14; View › complete as Explorer's): **Large icons, Medium icons,
-  Small icons**, Explorer's 96, 48 and 32 DIPs, **one setting for the whole desktop** (`Preferences.DesktopIconSize`, a
+  Small icons**, Explorer's 96, 48 and 32 DIPs, **one setting a view** ([S-24430]; until 2026-12-26 one for the whole desktop: `ViewState.IconSize`, a
   `DesktopIconSize`, Medium by default; stored by name, a number that names none repaired to Medium, logged), never an
-  icon's own and the same on every display (a fence's icons follow the fence's own, [S-19950]). One setting, one place
-  ([S-3592], [S-23643]): the background menu's View › ([S-5557], Explorer's order, Large first). **The cell follows the
+  icon's own (a fence's icons follow the fence's own, [S-19950]): the background menu's View › ([S-5557], Explorer's order, Large first)
+  and the view's card. **The cell follows the
   size** (`DesktopCell`, [S-5601]): 76 × 100 at medium is Explorer's, measured; **124 × 148 at large and 60 × 84 at
   small are derived** from how Explorer spaces its icon view (the cell grows by what the icon grows, the name stays
   9-point text on two 16-DIP lines, every inset the same: icon + 28 across, icon + 52 down), **not measured**; a
-  capture of Explorer at those sizes should confirm them. The host puts the size in force (`DesktopCell.Apply`, as it
-  does the regional formats) before anything is drawn and **inside the very change that set it**, whoever made it
-  (`AppHost.ApplyDesktopIconLook` in `Mutate`): the kind's sizing follows (`DesktopCell.Current`, [S-11204]), every
-  icon of a shown view keeps its place in the arrangement, which grows or shrinks with the icon's box
+  capture of Explorer at those sizes should confirm them. **Inside the very change that set it**, whoever made it, the icons of that view follow ([S-24431]): every one keeps its place in the arrangement, which grows or shrinks with the icon's box
   (`DesktopGrid.Rescale`, [S-11887]: each arrangement's distances from its own corner scale with the box, then the one
   collision rule lays them, no two overlapping, none on a widget, inside the work area) at its new size in whole cells
-  ([S-11875]). A view no display shows keeps its rects; its icons paint at the new size. Not an undo step (no undo
-  takes a setting back). Each view draws its icon's square and highlight at the size and asks the shell for the icon at
+  ([S-11875]). One undo step. Each icon draws its icon's square and highlight at the size and asks the shell for the icon at
   the display's own pixels for it (`DesktopIconPixels.For`, [S-5563]: a large icon 96 at 100 %, 144 at 150 %, 192 at
-  200 %; a small one 32, 48, 64). An imported file's views were laid out at its own size, which is put in force as it
-  is. **Ctrl + mouse wheel** over empty desktop or a desktop icon, outside edit mode, steps the size one up or down and
+  200 %; a small one 32, 48, 64). **Ctrl + mouse wheel** over empty desktop or a desktop icon, outside edit mode, steps the size of the view in sight one up or down and
   stops at the ends (`DesktopCell.Step`, `DesktopWindow.OnDesktopWheel`; Explorer steps through more sizes, these are
   the menu's three); over any other widget the wheel is that widget's. The surface hears the wheel where it hears a
   press (Windows sends it to the window under the pointer, active or not): **not confirmed on a live desktop**. Tests
@@ -892,13 +887,28 @@ module's own.
   an option where the text shows to the right of it or where the text only shows when hovering. the sizes and aspect ratios
   of course may change for all of these different layout types. the layout type is the same for all widgets on the whole
   deskop, the fences should respect it too."; the fences no longer do since 2026-12-22, [S-19950]): **Text below icons** (Explorer's, a new state's), **Text beside icons**
-  ([S-13973]) and **Icons only** ([S-13974]), **one setting for the whole desktop** (`Preferences.DesktopIconLayout`, a
-  `DesktopIconLayout`: every view, every display, never an icon's own; stored by name, a number that names
-  none repaired to Text below, logged), beside the icon size and as it is ([S-5593]): the background menu's
-  View › sets it ([S-5557], [S-23643]). The host puts it in force
-  as it does the size (`DesktopCell.Apply`, `DesktopCell.CurrentLayout`) at start, in an import and **inside the very change
-  that set it** (`AppHost.ApplyDesktopIconLook`), so the kind's sizing, the host's grid and every free icon's view
-  read one value; Add icon's page shows the layout of its own switch ([S-24040]). Not an undo step. Tests `DesktopIconLayoutTests.S13970_`.
+  ([S-13973]) and **Icons only** ([S-13974]), **one setting a view** since 2026-12-26 ([S-24430]: `ViewState.IconLayout`, a `DesktopIconLayout`, never an icon's own; stored by name, a
+  number that names none repaired to Text below, logged), beside the icon size and as it is ([S-5593]), set where it is.
+  Add icon's page shows the layout of its own switch ([S-24040]). Tests `DesktopIconLayoutTests.S13970_`.
+- **[S-24430]** **How desktop icons are drawn is the view's** (owner, 2026-12-26: "the desktop icon style/size/etc should be scoped per
+  view and not global"): their size ([S-5593]) and their layout ([S-13970]) are two fields of the view (`ViewState.IconLook`), left out of the
+  file where they are Explorer's. What else there is of an icon's look is the icon's own (its name lines, [S-11204]) or the design's; the grid is
+  every widget's. **Set** by the desktop's right-click View › and Ctrl + wheel for the view in sight on that display, and in the view's card on the
+  Views page (**Desktop icon size**, **Desktop icon layout**) for any view. Two displays with different views each draw their own; switching the
+  view switches the look with it. A fence keeps its own item size and style ([S-19950]) and Add icon its own preview ([S-24041]). A new view starts
+  with the look of the view the user is on (`NewViewDesk.Look`), a duplicate with its original's. **No value in force anywhere**: the host writes the
+  view's look on every icon standing on it (`IDesktopItemConfig.ViewLook`, never stored, beside `HeldLook`; `DesktopFences.Dress`), and the sizing, the
+  drawing and the grid read it there (`DesktopLook.Of`). An icon moved to a view of another look takes that view's box
+  (`AppHost.OnDeskStateChanged` → the settle of [S-5595]). Tests `DesktopViewTests.S24430_`, `ViewsMenuTests.S24430_`, `NewViewsTests.S24394_`.
+- **[S-24431]** **The icons follow the look in the change that set it**, one undo step: `DesktopViews.FollowLook`, run on every view after every change
+  (`AppHost.FollowIconLooks`), compares the look with the one the free icons were last laid in (`ViewState.LaidIn`, never stored) and re-lays them by
+  [S-13972] on the display that shows the view, or, shown on none, on the screen it was made on. A view that arrives with its look (a load, an import,
+  a new view, an undo) is as it was laid: nothing is laid twice. A display not settled yet ([S-854]) writes nothing; it follows at the next change.
+  Tests `DesktopViewTests.S24431_`.
+- **[S-24432]** **A file from before keeps its look**: 1.0.1 and every build until 2026-12-26 wrote one size and one layout for the whole app
+  (`preferences.desktopIconSize`, `desktopIconLayout`). A file that names them gives them to every view that names none of its own, then drops them, said
+  in the log (`StateUpgrade.GiveViewsTheIconLook`; the schema number did not change with the keys, so it runs on any file this build reads).
+  Tests `StateUpgradeTests.S24432_` (the released file and one of today's schema).
 - **[S-13971]** **Each layout and size has its own cell** (`DesktopCell.Size(size, layout, lines)`, `Grid`): text below is
   Explorer's ([S-5601]: 60 × 84, 76 × 100, 124 × 148 at small, medium, large); **text beside** is the icon, its name's room
   (112, 136, 160) and the insets (4 round, 8 between): **160 × 40, 200 × 56, 272 × 104**, as tall as the icon or two
@@ -907,12 +917,12 @@ module's own.
   Not measured from Explorer (its desktop has no such views): the family's steps and the name's two lines. Tests
   `DesktopIconLayoutTests.S13971_` (every layout and size, 100 % to 200 %).
 - **[S-13972]** **A layout change re-lays the desktop as a size change does, by its one path**: a change of the icon size,
-  the layout or both is one change of the cell (`AppHost.ApplyDesktopIconLook` → `DesktopGrid.Rebox`: each view's free
+  the layout or both is one change of the cell (`DesktopViews.FollowLook`, [S-24431] → `DesktopGrid.Rebox`: the view's free
   icons keep their arrangement at the new box by `DesktopGrid.Rescale`, [S-11887], round the other widgets and round each
   fence where it stands): no second engine. A column stays a column in its order, a row a
   row, no two overlap, none lands on a widget or a fence, and a layout and back puts them where they were. A fence and
   the icons it holds do not change with it at all ([S-19950]).
-  Selection, the band, a move, a drop, the rename box and the hover all work on the cells of whatever layout is in force:
+  Selection, the band, a move, a drop, the rename box and the hover all work on the cells of whatever layout the view has:
   they are the grid's. Tests `DesktopIconLayoutTests.S13972_`.
 - **[S-13973]** **Text beside**: the icon at the cell's start and its name after it, from its start, on its 1 or 2 lines
   (the icon's Name lines, [S-11204]), wrapped on whole words and cut with an ellipsis, the two centred top to bottom
@@ -1154,7 +1164,7 @@ module's own.
   carries Explorer's dot ([S-5596]). Their words are Themia's (English only so far).
 - **[S-5557]** **View ›, complete as Explorer's** (2026-11-14): the menu's first line is **View ›**, where
   Explorer's own desktop menu has it, holding **Large icons**, **Medium icons** and **Small icons** (one of
-  a set: the size in force carries Explorer's dot; choosing one sets the desktop's icon size, [S-5593]), a separator, **Text below icons**, **Text beside
+  a set: the size in force carries Explorer's dot; choosing one sets the icon size of the view in sight there, [S-5593], [S-24430]), a separator, **Text below icons**, **Text beside
   icons** and **Icons only** (a set of their own, the layout in force with the dot, [S-13970]; as File Explorer's
   View lists its layouts after its sizes), a separator and **Auto arrange icons**, a
   one-shot with no check mark that packs the icons now ([S-5594]). No Show desktop icons and no Align icons

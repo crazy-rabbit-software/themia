@@ -70,7 +70,7 @@ internal sealed partial class DesktopWindow
             if (!_worn.TryGetValue(id, out var was) || was != worn)
             {
                 _worn[id] = worn;
-                icon.PreviewLook(_host.HeldLook(over, onTitle));
+                icon.PreviewLook(_host.HeldLook(Layout.View, over, onTitle));
             }
         }
 

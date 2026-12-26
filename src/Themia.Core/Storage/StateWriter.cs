@@ -60,8 +60,7 @@ public sealed class StateWriter
 
     /// <summary>
     /// [S-884] Apply a change: <paramref name="change"/>, then the owner's <paramref name="settle"/> (what follows every
-    /// change in the same step; true when it changed something no undo takes back, so the change is adopted without a
-    /// step), then the commit to the undo history (a step named <paramref name="undo"/> when the arrangement changed;
+    /// change in the same step), then the commit to the undo history (a step named <paramref name="undo"/> when the arrangement changed;
     /// a null <paramref name="undo"/> adopts the change without one, [S-5520]; <paramref name="effect"/> is what the
     /// step did outside the state, [S-5597]), then a save asked for.
     /// <para>
@@ -76,7 +75,7 @@ public sealed class StateWriter
     /// no snapshot is taken for it.
     /// </para>
     /// </summary>
-    public bool Write(Action<AppState> change, UndoAction? undo = UndoAction.Change, IUndoEffect? effect = null, Func<bool>? settle = null)
+    public bool Write(Action<AppState> change, UndoAction? undo = UndoAction.Change, IUndoEffect? effect = null, Action? settle = null)
     {
         ArgumentNullException.ThrowIfNull(change);
 
@@ -88,10 +87,7 @@ public sealed class StateWriter
         {
             change(State);
 
-            if (settle?.Invoke() == true)
-            {
-                undo = null;
-            }
+            settle?.Invoke();
         }
         catch (Exception ex)
         {

@@ -199,7 +199,7 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S23643_the_desktop_icons_are_set_from_the_desktops_menu_alone_and_nothing_is_lost()
+    public void S23643_general_sets_no_desktop_icons_and_the_desktops_menu_loses_nothing()
     {
         // Owner, 2026-12-25: "desktop icon settings should be removed from the general settings as they are already accessible via right click".
         Assert.DoesNotContain(SettingsPages.Lines(SettingsPages.General(new FakeHost())), l => l.Key.StartsWith("desktop", StringComparison.OrdinalIgnoreCase));

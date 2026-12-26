@@ -233,10 +233,11 @@ public static class DesktopGrid
     /// <summary>
     /// [S-5594] Auto arrange over every view <paramref name="surfaces"/> show, as the change works on it
     /// (<see cref="ViewState.Arrangement"/>): each once, for the first writable surface of its grid (list the primary first;
-    /// [S-854]: a surface not settled is left alone), its free icons packed (<see cref="Pack"/>) at <paramref name="cell"/>. A
+    /// [S-854]: a surface not settled is left alone), its free icons packed (<see cref="Pack"/>) at the box the view gives them
+    /// ([S-24430]). A
     /// view no surface shows keeps its icons where they are. Pure.
     /// </summary>
-    public static List<(WidgetInstance Widget, FracRect Rect)> Packs(AppState state, IReadOnlyList<SurfaceMetrics> surfaces, SizeDip cell)
+    public static List<(WidgetInstance Widget, FracRect Rect)> Packs(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(surfaces);
@@ -257,7 +258,7 @@ public static class DesktopGrid
             }
 
             var others = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).Select(w => FenceCells.Standing(w, layout.Grid)).ToList();
-            var packed = Pack([.. icons.Select(w => w.Rect)], others, IconSize(cell, surface.Screen), surface.Screen);
+            var packed = Pack([.. icons.Select(w => w.Rect)], others, IconSize(layout.View.IconLook.Cell, surface.Screen), surface.Screen);
             for (var i = 0; i < icons.Count; i++)
             {
                 if (packed[i] is { } rect)

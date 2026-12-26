@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "ఈ వీక్షణ నుండి తీసివేయి",
   "desktop.automation.list": "డెస్క్‌టాప్",
   "desktop.viewIcons.placeNew": "కొత్త డెస్క్‌టాప్ చిహ్నాలను ఉంచు",
+  "desktop.viewIcons.size": "డెస్క్‌టాప్ చిహ్నాల పరిమాణం",
+  "desktop.viewIcons.layout": "డెస్క్‌టాప్ చిహ్నాల లేఅవుట్",
   "desktop.viewIcons.waiting": "కొత్త చిహ్నాలు విడ్జెట్ గ్యాలరీలో, “{view}లో లేనివి” కింద వేచి ఉంటాయి.",
   "desktop.hideFromView": "ఈ వీక్షణ నుండి దాచు",
   "desktop.restore.skipped": {

@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "إزالة من هذا المشهد",
   "desktop.automation.list": "سطح المكتب",
   "desktop.viewIcons.placeNew": "وضع أيقونات سطح المكتب الجديدة",
+  "desktop.viewIcons.size": "حجم أيقونات سطح المكتب",
+  "desktop.viewIcons.layout": "تخطيط أيقونات سطح المكتب",
   "desktop.viewIcons.waiting": "تنتظر الأيقونات الجديدة في معرض الأدوات، ضمن «ليست في {view}».",
   "desktop.hideFromView": "إخفاء من هذا المشهد",
   "desktop.restore.skipped": {

@@ -3,7 +3,7 @@
 The module `desktopItem` ([S-6911]): the one kind for everything drawn and used as Explorer's desktop
 draws an icon. Its tags are [S-5600]..[S-5699] and [S-9500]..[S-9515], this file's alone, with
 [S-11204] of the sizing, [S-11934], [S-11949] of the view links and [S-21764], [S-21766], [S-23223] of the icons
-of drives and devices. The desktop's icon size is the host's one setting ([S-5593], root `SPEC.md`); this file says what the icon does with it. The second
+of drives and devices. The icons' size and layout are the view's ([S-24430], root `SPEC.md`); this file says what the icon does with it. The second
 block was the Shortcut module's: the kind `shortcut` was merged into this one on 2026-11-14, and a tag
 of it is kept where an own icon still behaves so. The root `SPEC.md` holds the host's side: "The desktop
 layer (DESKTOP)" [S-5500]..[S-5599] (the setting, the namespace, the reconcile, the one selection, the
@@ -65,8 +65,8 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
   and of a picture and an emoji the picture stays.
   **No migration** ([S-1050]): a stored widget of the kind `shortcut` is an unknown kind and is dropped
   at load, logged.
-- **[S-5601]** One cell, **Explorer's own**, at the desktop's icon size ([S-5593]: Large 96, Medium 48,
-  Small 32, one setting for every icon, never an icon's own). **At medium it is measured** (its desktop
+- **[S-5601]** One cell, **Explorer's own**, at its view's icon size ([S-5593]: Large 96, Medium 48,
+  Small 32, one setting a view, never an icon's own). **At medium it is measured** (its desktop
   list's item spacing, read from a Windows 11 desktop: 114 × 150 pixels at 150 %, so 76 × 100), **laid out inside as Explorer lays its own**
   (lossless captures of Explorer's desktop at 150 %, 2026-11-14): the highlight starts 3 under the cell's top
   and is the cell's whole width; inside it the 48 icon (`FamilyShape.IconHuge`) stands 3 down, the name 2
@@ -90,8 +90,8 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
   whole card box ([S-5612]), so it states that its fills reach every edge (`IWidgetCorners`) and is laid at the box; the
   name follows the box on every size change. `DesktopIconLayoutTests.S5614_`, `DesktopItemTests.S5614_`.
 - **[S-11204]** Converted to the sizing ([S-2438]): **one fixed size per its Name lines** (1 or 2, a new one
-  2; the one page line both sources share) **at the desktop's icon size and layout** (`DesktopCell.Current` and
-  `DesktopCell.CurrentLayout`, which the host puts in force, [S-5593], [S-13970]; text beside and icons only, root
+  2; the one page line both sources share) **at its view's icon size and layout** (`IDesktopItemConfig.ViewLook`, which the host
+  writes on it, [S-24430]; text beside and icons only, root
   `SPEC.md` [S-13971]); text below: at medium 76 × 100 with two, 76 × 84 with one; at large 124 × 148 and
   124 × 132; at small 60 × 84 and 60 × 68 (`DesktopCell.Size`), no handle. When the size changes the host
   refits every icon in that same change ([S-2447]) and the view draws its icon's square and highlight at
@@ -100,7 +100,7 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
   Shortcut's own name lines, retired 2026-11-14 into this line.)*
 
 - **[S-5613]** **The icon layout** ([S-13970]..[S-13975], root `SPEC.md`): the view draws its icon and name in the layout
-  in force, never its own (`DesktopItemView.Layout.cs`: `Relook`, through the SDK's `DesktopCellLayout`); a change of
+  of the view it stands on, never its own (`DesktopItemView.Layout.cs`: `Relook`, through the SDK's `DesktopCellLayout`); a change of
   layout is drawn at once, a rename box open moving with the name. In icons only the name is on the view's overhang
   (`IWidgetOverhang`), shown while pointed at, keyboard-focused or renamed, and the tip always names the item. Renders
   `--render desktop --icon-layout below|beside|icononly [--icon-size …]`.

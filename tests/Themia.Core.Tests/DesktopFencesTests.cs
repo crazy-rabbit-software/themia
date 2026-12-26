@@ -239,7 +239,7 @@ public sealed class DesktopFencesTests
         home.AddRange([pictures, anything]);
 
         var plan = DesktopReconcile.Plan(state, [File("holiday photo.jpg"), File("photo list.txt"), File("plain.txt")], []);
-        DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create);
+        DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
 
         // Home: the picture to the first matching fence, the list to the name rule's, the rest free.
         Assert.Equal(["holiday photo.jpg"], Names(pictures));
@@ -260,7 +260,7 @@ public sealed class DesktopFencesTests
         F(docs).Rules.Types.Add(FenceFileType.Documents);
         home.Add(docs);
 
-        DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, [File("a.pdf"), File("b.png")], []), Screen, (90, 100), Create);
+        DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, [File("a.pdf"), File("b.png")], []), Screen, _ => new SizeDip(90, 100), Create);
 
         Assert.Equal(["a.pdf"], Names(docs));
         Assert.Empty(FreeKeys(home));
@@ -277,7 +277,7 @@ public sealed class DesktopFencesTests
         home.AddRange([images, target]);
         var plan = DesktopReconcile.Plan(state, [File("x.png")], []);
 
-        DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create, [new DesktopLandingSpot(home.Id, null, null, Fence: "target")], _ => Screen);
+        DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create, [new DesktopLandingSpot(home.Id, null, null, Fence: "target")], _ => Screen);
 
         Assert.Equal(["x.png"], Names(target));
         Assert.Empty(Names(images));
@@ -293,7 +293,7 @@ public sealed class DesktopFencesTests
         F(images).Rules.Types.Add(FenceFileType.Images);
         home.Add(images);
 
-        DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, [File("x.png")], []), Screen, (90, 100), Create, [new DesktopLandingSpot(home.Id, 0.2, 0.5)], _ => Screen);
+        DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, [File("x.png")], []), Screen, _ => new SizeDip(90, 100), Create, [new DesktopLandingSpot(home.Id, 0.2, 0.5)], _ => Screen);
 
         Assert.Equal(["x.png"], FreeKeys(home));
         Assert.Empty(Names(images));
@@ -312,7 +312,7 @@ public sealed class DesktopFencesTests
 
         var plan = DesktopReconcile.Plan(state, [File("a.txt"), File("B2.txt"), File("c.txt")], [(Desk + "b.txt", Desk + "B2.txt")]);
         Assert.True(plan.Changes(state));
-        DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create);
+        DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
 
         Assert.Equal(["a.txt", "B2.txt", "c.txt"], Names(fence));
         Assert.Empty(FreeKeys(home));
@@ -329,7 +329,7 @@ public sealed class DesktopFencesTests
         var expected = new HashSet<string>([Desk + "back.txt"], DesktopItemKeys.Comparer);
 
         var plan = DesktopReconcile.Plan(state, [File("a.txt")], [], expected);
-        DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create);
+        DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
 
         Assert.Equal(["a.txt", "back.txt"], Names(fence));
         Assert.False(DesktopReconcile.Plan(state, [File("a.txt"), File("back.txt")], []).Changes(state));
@@ -348,7 +348,7 @@ public sealed class DesktopFencesTests
         state.Desktop.Known = [Desk + "a.txt", Desk + "gone.txt"];
 
         var plan = DesktopReconcile.Plan(state, [File("a.txt")], []);
-        DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create);
+        DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
 
         Assert.Equal([Desk + "a.txt", DesktopItemKeys.Of(own)], F(fence).Items);
         Assert.Same(own, home.Find("own")!.Config);

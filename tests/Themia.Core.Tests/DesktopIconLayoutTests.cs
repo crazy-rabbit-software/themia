@@ -360,38 +360,7 @@ public sealed class DesktopIconLayoutTests
         Assert.Equal(1, FenceGrid.MinAcross(beside));
     }
 
-    // ---- [S-13970] the one setting ----------------------------------------------------------------------------------
-
-    [Fact]
-    public void S13970_a_new_state_has_text_below_the_icons()
-    {
-        Assert.Equal(DesktopIconLayout.Below, new AppPreferences().DesktopIconLayout);
-        Assert.Equal(DesktopIconLayout.Below, AppState.CreateDefault().Preferences.DesktopIconLayout);
-    }
-
-    [Fact]
-    public void S13970_the_icon_layout_is_copied_and_written_by_name()
-    {
-        var preferences = new AppPreferences { DesktopIconLayout = DesktopIconLayout.IconOnly };
-
-        Assert.Equal(DesktopIconLayout.IconOnly, preferences.Clone().DesktopIconLayout);
-
-        var json = JsonSerializer.Serialize(preferences, AppStateJsonContext.Default.AppPreferences).Replace(" ", string.Empty, StringComparison.Ordinal);
-        Assert.Contains("\"desktopIconLayout\":\"IconOnly\"", json, StringComparison.Ordinal);
-        Assert.Equal(DesktopIconLayout.IconOnly, JsonSerializer.Deserialize(json, AppStateJsonContext.Default.AppPreferences)!.DesktopIconLayout);
-    }
-
-    [Fact]
-    public void S13970_a_number_that_names_no_layout_is_repaired_to_text_below_loudly()
-    {
-        var state = AppState.CreateDefault();
-        state.Preferences.DesktopIconLayout = (DesktopIconLayout)42;
-
-        var repairs = StateRepair.Repair(state);
-
-        Assert.Equal(DesktopIconLayout.Below, state.Preferences.DesktopIconLayout);
-        Assert.Contains(repairs, r => r.Contains("desktop icon layout", StringComparison.Ordinal));
-    }
+    // ---- [S-13970] a view's setting ----------------------------------------------------------------------------------
 
     [Theory]
     [InlineData(DesktopIconLayout.Below, DesktopMenuCommand.TextBelowIcons)]
@@ -417,60 +386,13 @@ public sealed class DesktopIconLayoutTests
     }
 
     [Fact]
-    public void S13970_the_menus_facts_read_the_layout_from_the_state()
+    public void S13970_the_menus_facts_read_the_layout_of_the_view_it_opens_on()
     {
         var state = AppState.CreateDefault();
-        state.Preferences.DesktopIconLayout = DesktopIconLayout.Beside;
+        state.Views[0].IconLayout = DesktopIconLayout.Beside;
 
-        Assert.Equal(DesktopIconLayout.Beside, DesktopBackgroundFacts.Of(state, false, false).IconLayout);
+        Assert.Equal(DesktopIconLayout.Beside, DesktopBackgroundFacts.Of(state, state.Views[0], false, false).IconLayout);
     }
 
     private static WidgetInstance Icon(string name, FracRect rect) => new() { Id = "icon-" + name, Config = new DeskIconFake { Item = Desk + name }, Rect = rect };
-}
-
-/// <summary>
-/// [S-13970] The layout in force: the one static of the rule, which the one-argument cell (<see cref="DesktopCell.Grid(DesktopIconSize)"/>)
-/// and every view read. Run alone, never beside a test that reads it, and put back.
-/// </summary>
-[Collection(DesktopCellInForceCollection.Name)]
-public sealed class DesktopIconLayoutInForceTests
-{
-    [Fact]
-    public void S13970_the_layout_in_force_is_text_below_until_applied_and_an_unknown_one_is_text_below()
-    {
-        var before = DesktopCell.CurrentLayout;
-        try
-        {
-            DesktopCell.Apply(DesktopIconLayout.Below);
-            Assert.Equal(DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), DesktopCell.Grid(DesktopIconSize.Medium));
-
-            Assert.True(DesktopCell.Apply(DesktopIconLayout.Beside));
-            Assert.Equal(DesktopIconLayout.Beside, DesktopCell.CurrentLayout);
-            Assert.False(DesktopCell.Apply(DesktopIconLayout.Beside));
-
-            // The cell in force follows it: the kind's sizing, the host's grid read this.
-            Assert.Equal(DesktopCell.Grid(DesktopIconSize.Large, DesktopIconLayout.Beside), DesktopCell.Grid(DesktopIconSize.Large));
-            Assert.Equal(DesktopCell.Size(DesktopIconSize.Small, DesktopIconLayout.Beside, 1), DesktopCell.Size(DesktopIconSize.Small, 1));
-
-            // [S-19950] A fence's cell is its own; a free icon wears the desktop's look, one a fence holds the fence's.
-            var fence = new FenceFake();
-            Assert.Equal(DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), DesktopLook.Of(fence).Cell);
-            Assert.Equal(DesktopIconLayout.Beside, DesktopLook.Of(new DeskIconFake()).Layout);
-            Assert.Equal(DesktopIconLayout.Below, DesktopLook.Of(new DeskIconFake { HeldLook = DesktopLook.Of(fence) }).Layout);
-
-            Assert.True(DesktopCell.Apply((DesktopIconLayout)42));
-            Assert.Equal(DesktopIconLayout.Below, DesktopCell.CurrentLayout);
-        }
-        finally
-        {
-            DesktopCell.Apply(before);
-        }
-    }
-}
-
-/// <summary>Tests that switch the desktop's icon layout in force run after every other, never beside one.</summary>
-[CollectionDefinition(Name, DisableParallelization = true)]
-public sealed class DesktopCellInForceCollection
-{
-    public const string Name = "Desktop cell in force";
 }

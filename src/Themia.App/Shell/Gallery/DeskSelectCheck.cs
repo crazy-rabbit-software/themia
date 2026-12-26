@@ -108,13 +108,13 @@ internal static partial class DeskSelectCheck
         try
         {
             var state = AppState.CreateDefault();
-            state.Preferences.DesktopIconLayout = layout;
             if (glass)
             {
                 DesignPresets.Apply(state.Design, DesignPresetId.LiquidGlass);
             }
 
             var view = state.Views[0];
+            view.IconLayout = layout;
             view.RemoveAll(_ => true);
             var items = new (string Name, WidgetInstance Widget)[]
             {
@@ -684,7 +684,7 @@ internal static partial class DeskSelectCheck
                 // [S-13708] An icon dragged off Add icon (the one placement session, edit mode): under the pointer
                 // it is the icon as the desktop draws it, with its corners, beside the desktop's own in edit mode. Drawn, then given up.
                 var loose = new DesktopItem(Path.Combine(Path.GetTempPath(), "themia-desk-select-check", "Placed from the page (Check).txt"), "Placed from the page (Check).txt", DesktopItemKind.File);
-                host.BeginPlacement([IconOffer.Of(loose)], metrics, IconGrip.Middle([loose.Key]));
+                host.BeginPlacement([IconOffer.Of(loose)], surface.Layout.View, metrics, IconGrip.Middle([loose.Key]));
                 if (host.Placing is { } placing)
                 {
                     surface.ShowGhosts(placing.Outlines(0.30, 0.80, metrics, surface.SizesNow));

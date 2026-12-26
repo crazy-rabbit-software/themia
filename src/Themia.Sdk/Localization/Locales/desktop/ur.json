@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "اس منظر سے ہٹائیں",
   "desktop.automation.list": "ڈیسک ٹاپ",
   "desktop.viewIcons.placeNew": "نئے ڈیسک ٹاپ آئیکنز رکھیں",
+  "desktop.viewIcons.size": "ڈیسک ٹاپ آئیکنز کا سائز",
+  "desktop.viewIcons.layout": "ڈیسک ٹاپ آئیکنز کا لے آؤٹ",
   "desktop.viewIcons.waiting": "نئے آئیکنز ویجیٹ گیلری میں “{view} پر نہیں” کے تحت منتظر رہتے ہیں۔",
   "desktop.hideFromView": "اس منظر سے چھپائیں",
   "desktop.restore.skipped": {

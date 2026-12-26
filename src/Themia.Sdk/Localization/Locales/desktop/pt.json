@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "Remover desta visualização",
   "desktop.automation.list": "Área de trabalho",
   "desktop.viewIcons.placeNew": "Posicionar novos ícones da área de trabalho",
+  "desktop.viewIcons.size": "Tamanho dos ícones da área de trabalho",
+  "desktop.viewIcons.layout": "Layout dos ícones da área de trabalho",
   "desktop.viewIcons.waiting": "Os novos ícones aguardam na galeria de widgets, em Fora de {view}.",
   "desktop.hideFromView": "Ocultar desta visualização",
   "desktop.restore.skipped": {

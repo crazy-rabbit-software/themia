@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "Remove from this view",
   "desktop.automation.list": "Desktop",
   "desktop.viewIcons.placeNew": "Place new desktop icons",
+  "desktop.viewIcons.size": "Desktop icon size",
+  "desktop.viewIcons.layout": "Desktop icon layout",
   "desktop.viewIcons.waiting": "New icons wait in the widget gallery, under Not on {view}.",
   "desktop.hideFromView": "Hide from this view",
   "desktop.restore.skipped": {

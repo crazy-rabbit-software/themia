@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "Hapus dari tampilan ini",
   "desktop.automation.list": "Desktop",
   "desktop.viewIcons.placeNew": "Tempatkan ikon desktop baru",
+  "desktop.viewIcons.size": "Ukuran ikon desktop",
+  "desktop.viewIcons.layout": "Tata letak ikon desktop",
   "desktop.viewIcons.waiting": "Ikon baru menunggu di galeri widget, pada bagian Tidak di {view}.",
   "desktop.hideFromView": "Sembunyikan dari tampilan ini",
   "desktop.restore.skipped": {

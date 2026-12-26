@@ -210,7 +210,7 @@ internal sealed partial class DesktopWindow
 
         var row = held.LiveRect;
         var (x, _) = GridGeometry.FractionAt(new DipPoint(press.X, press.Y), Metrics);
-        var grip = Themia.Core.Desktop.DesktopFences.Grip(row, x, _host.DeskIconBox(Metrics).W, Metrics);
+        var grip = Themia.Core.Desktop.DesktopFences.Grip(row, x, AppHost.DeskIconBox(this).W, Metrics);
         for (var i = 0; i < cards.Count; i++)
         {
             if (IsRow(cards[i].Card) && Lattice.Same(cards[i].Start.W, row.W))

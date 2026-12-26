@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "Quitar de esta vista",
   "desktop.automation.list": "Escritorio",
   "desktop.viewIcons.placeNew": "Colocar los iconos nuevos del escritorio",
+  "desktop.viewIcons.size": "Tamaño de los iconos del escritorio",
+  "desktop.viewIcons.layout": "Diseño de los iconos del escritorio",
   "desktop.viewIcons.waiting": "Los iconos nuevos esperan en la galería de widgets, en Fuera de {view}.",
   "desktop.hideFromView": "Ocultar de esta vista",
   "desktop.restore.skipped": {

@@ -121,7 +121,7 @@ public static partial class DesktopReconcile
     /// and gone widgets removed in every view; each arrival given a widget (<paramref name="create"/>) in every view
     /// that places new icons (<see cref="DesktopViews.Receives"/>), on its one arrangement ([S-19610],
     /// <see cref="DesktopArrivals"/>): at the first free spot of that layout's widget grid (<see cref="DesktopGrid.Arrive"/>,
-    /// [S-11876]: the icon's box, <paramref name="cellDip"/> in DIPs with the gap, in whole grid cells of the layout's
+    /// [S-11876]: the icon's box, <paramref name="cellOf"/> the view in DIPs with the gap, in whole grid cells of the layout's
     /// display, <paramref name="screenOf"/>, or of its own grid's screen for a layout no display shows, overlapping no
     /// widget; a full layout at the relative place of its cell on the first layout that had room); never on a view
     /// that leaves new icons off; the known set set. <paramref name="screen"/> (the primary display's) says a display is there at all, and
@@ -139,7 +139,7 @@ public static partial class DesktopReconcile
         AppState state,
         DesktopPlan plan,
         ScreenMetrics screen,
-        (double Width, double Height) cellDip,
+        Func<ViewState, SizeDip> cellOf,
         Func<DesktopItem, FracRect, WidgetInstance> create,
         IReadOnlyList<DesktopLandingSpot?>? spots = null,
         Func<Arrangement, ScreenMetrics?>? screenOf = null)
@@ -188,7 +188,7 @@ public static partial class DesktopReconcile
         // [S-11876] One room per view for the whole pass, so two arrivals never share a spot. A view is laid out on the screen
         // of the display that shows it (screenOf), one no display shows on the screen it was made on ([S-19605]); with no
         // screenOf at all, every view on the primary display's.
-        var arrivals = new DesktopArrivals(new SizeDip(cellDip.Width, cellDip.Height), layout => screenOf is null
+        var arrivals = new DesktopArrivals(cellOf, layout => screenOf is null
             ? screen
             : screenOf(layout) is { IsUsable: true } on ? on : ArrangementScreens.Own(layout));
         var shown = new Dictionary<ViewState, HashSet<string>>(ReferenceEqualityComparer.Instance);
@@ -213,7 +213,7 @@ public static partial class DesktopReconcile
             }
 
             var fence = DesktopFences.On(view.Arrangement).First(on => string.Equals(on.Widget.Id, fenceId, StringComparison.Ordinal));
-            var corner = DesktopGrid.IconSize(new SizeDip(cellDip.Width, cellDip.Height), ArrangementScreens.Own(view.Arrangement));
+            var corner = DesktopGrid.IconSize(cellOf(view), ArrangementScreens.Own(view.Arrangement));
             view.Add(create(item, new FracRect(fence.Widget.Rect.X, fence.Widget.Rect.Y, corner.W, corner.H)));
             fence.Fence.Items.Add(item.Key);
         }

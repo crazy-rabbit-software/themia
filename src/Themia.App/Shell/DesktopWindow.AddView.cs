@@ -157,7 +157,7 @@ internal sealed partial class DesktopWindow
     /// <summary>What a view is made for here and now.</summary>
     private NewViewDesk? Desk()
         => OwnMetrics is { IsUsable: true } metrics
-            ? new NewViewDesk(ScaleScreen.Of(metrics), SizesNow.Scale, HostDesktopItems.Instance.Items, _host.State.Preferences.DesktopIconSize, _host.State.Preferences.DesktopIconLayout)
+            ? new NewViewDesk(ScaleScreen.Of(metrics), SizesNow.Scale, HostDesktopItems.Instance.Items, ViewForThisMonitor(_host.State).IconLook)
             {
                 Name = Str.App_ViewN.Format(("n", _host.State.Views.Count + 1)),
             }

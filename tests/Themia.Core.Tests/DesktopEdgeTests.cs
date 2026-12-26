@@ -23,7 +23,7 @@ public sealed class DesktopEdgeTests
     /// <summary>A display of 900 x 1100 DIPs: a 90 x 110 cell is 0.1 x 0.1 of it.</summary>
     private static readonly ScreenMetrics Screen = new(900, 1100);
 
-    private static readonly (double, double) Cell = (90, 110);
+    private static readonly SizeDip Cell = new(90, 110);
 
     private static DesktopItem File(string name) => new(Desk + name, name, DesktopItemKind.File);
 
@@ -48,8 +48,8 @@ public sealed class DesktopEdgeTests
 
     private static DesktopDisplayPlan Settle(AppState state, string[] connected, params DesktopShownView[] shown)
     {
-        var plan = DesktopDisplays.Plan(state, connected, shown, shown.Length > 0 ? shown[0] : null, [File("a.txt"), File("b.txt"), File("c.txt")], Cell);
-        DesktopDisplays.Apply(state, plan, Cell, Create);
+        var plan = DesktopDisplays.Plan(state, connected, shown, shown.Length > 0 ? shown[0] : null, [File("a.txt"), File("b.txt"), File("c.txt")], _ => Cell);
+        DesktopDisplays.Apply(state, plan, Create);
         return plan;
     }
 
@@ -207,7 +207,7 @@ public sealed class DesktopEdgeTests
         Assert.Equal(2, state.Desktop.Fallbacks!.Count);
 
         // Settled: a second pass changes nothing.
-        Assert.False(DesktopDisplays.Plan(state, ["main"], [new(home.Design, Screen)], new(home.Design, Screen), [File("a.txt"), File("b.txt"), File("c.txt")], Cell).Changes(state));
+        Assert.False(DesktopDisplays.Plan(state, ["main"], [new(home.Design, Screen)], new(home.Design, Screen), [File("a.txt"), File("b.txt"), File("c.txt")], _ => Cell).Changes(state));
     }
 
     [Fact]

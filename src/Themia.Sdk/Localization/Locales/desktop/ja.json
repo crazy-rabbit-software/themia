@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "このビューから削除",
   "desktop.automation.list": "デスクトップ",
   "desktop.viewIcons.placeNew": "新しいデスクトップ アイコンを配置",
+  "desktop.viewIcons.size": "デスクトップ アイコンのサイズ",
+  "desktop.viewIcons.layout": "デスクトップ アイコンのレイアウト",
   "desktop.viewIcons.waiting": "新しいアイコンは、ウィジェット ギャラリーの「{view} にないアイコン」に入ります。",
   "desktop.hideFromView": "このビューで非表示にする",
   "desktop.restore.skipped": {

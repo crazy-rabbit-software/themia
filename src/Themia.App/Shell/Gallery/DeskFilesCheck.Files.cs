@@ -279,16 +279,47 @@ internal static partial class DeskFilesCheck
         {
             foreach (var layout in Enum.GetValues<DesktopIconLayout>())
             {
-                desk.Host.SetDesktopIconSize(size);
-                desk.Host.SetDesktopIconLayout(layout);
+                desk.Host.SetDesktopIconSize(desk.View.Id, size);
+                desk.Host.SetDesktopIconLayout(desk.View.Id, layout);
                 await Desk.TurnsAsync().ConfigureAwait(true);
                 var rects = desk.Free().Select(n => desk.RectOf(n)!.Value).ToList();
                 report.Expect(rects.Count >= 7 && rects.Distinct().Count() == rects.Count && desk.Held().Contains("Zebra"), $"{size} icons, {layout}: {rects.Count} free icons, each on its own cell, the fence's kept");
             }
         }
 
-        desk.Host.SetDesktopIconSize(DesktopIconSize.Medium);
-        desk.Host.SetDesktopIconLayout(default);
+        // [S-24430] A copy of the view goes its own way: the icons in sight follow the view shown, the one that is not keeps its look.
+        var (monitor, first) = (desk.Surfaces[0].Monitor.Id, desk.View.Id);
+        desk.Host.DuplicateView(first, monitor);
+        await Desk.TurnsAsync().ConfigureAwait(true);
+        var second = desk.Surfaces[0].CurrentViewId;
+        desk.Host.SetDesktopIconLayout(second, DesktopIconLayout.Below);
+        desk.Host.SetDesktopIconSize(second, DesktopIconSize.Large);
+        await Desk.TurnsAsync().ConfigureAwait(true);
+        bool Drawn(string id, DesktopLook look)
+        {
+            var surface = desk.Surfaces[0];
+            var box = DesktopGrid.IconSize(look.Cell, surface.Metrics);
+            var free = surface.Layout.Widgets.Where(w => w.Config is IDesktopItemConfig { HeldLook: null }).ToList();
+            return surface.CurrentViewId == id && surface.Layout.View.IconLook == look && free.Count > 0
+                && free.All(w => ((IDesktopItemConfig)w.Config).ViewLook == look && Math.Abs(w.Rect.W - box.W) < 1e-6 && Math.Abs(w.Rect.H - box.H) < 1e-6);
+        }
+
+        var last = new DesktopLook(Enum.GetValues<DesktopIconSize>()[^1], Enum.GetValues<DesktopIconLayout>()[^1]);
+        var large = new DesktopLook(DesktopIconSize.Large, DesktopIconLayout.Below);
+        report.Expect(second != first && Drawn(second, large), "[S-24430] a copy of the view with large icons, text below: its icons are drawn and boxed so");
+        desk.Host.ShowView(monitor, first);
+        await Desk.TurnsAsync().ConfigureAwait(true);
+        report.Expect(Drawn(first, last), $"[S-24430] the first view shown again still has {last.Size} icons, {last.Layout}");
+        desk.Host.ShowView(monitor, second);
+        await Desk.TurnsAsync().ConfigureAwait(true);
+        report.Expect(Drawn(second, large), "[S-24430] and the copy its large ones");
+        desk.Host.DeleteView(second);
+        await Desk.TurnsAsync().ConfigureAwait(true);
+        desk.Host.ShowView(monitor, first);
+        await Desk.TurnsAsync().ConfigureAwait(true);
+
+        desk.Host.SetDesktopIconSize(desk.View.Id, DesktopIconSize.Medium);
+        desk.Host.SetDesktopIconLayout(desk.View.Id, default);
         await File.WriteAllTextAsync(desk.Key("Arrives.txt"), "x").ConfigureAwait(true);
         await desk.UntilAsync(() => desk.WidgetOf("Arrives.txt") is not null).ConfigureAwait(true);
         report.Expect(desk.WidgetOf("Arrives.txt") is not null, "Place new desktop icons: a file that comes gets an icon by itself");
@@ -301,7 +332,7 @@ internal static partial class DeskFilesCheck
         await Desk.TurnsAsync().ConfigureAwait(true);
         report.Expect(desk.WidgetOf("Not here.txt") is null && desk.WidgetOf("Folder A") is not null, "new icons not placed: what was there stays, a file that comes gets none");
         var waiting = desk.Key("Not here.txt");
-        _ = desk.Host.BeginPlacement([IconOffer.Of(HostDesktopItems.Instance.Find(waiting)!)], desk.Surfaces[0].Metrics, IconGrip.Middle([waiting]));
+        _ = desk.Host.BeginPlacement([IconOffer.Of(HostDesktopItems.Instance.Find(waiting)!)], desk.View, desk.Surfaces[0].Metrics, IconGrip.Middle([waiting]));
         _ = desk.Host.CompletePlacement(desk.Surfaces[0], 0.5, 0.5);
         desk.Host.SetEditMode(false);
         await desk.UntilAsync(() => desk.WidgetOf("Not here.txt") is not null).ConfigureAwait(true);

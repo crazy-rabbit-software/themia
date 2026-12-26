@@ -189,13 +189,15 @@ public sealed class DesktopSortTests
     }
 
     [Fact]
-    public void S5596_the_menu_reads_the_icon_size_and_the_sort_from_the_state()
+    public void S5596_the_menu_reads_the_icon_size_from_the_view_and_the_sort_from_the_state()
     {
         var state = new AppState();
-        state.Preferences.DesktopIconSize = DesktopIconSize.Small;
+        var view = ViewState.Create("Work");
+        view.IconSize = DesktopIconSize.Small;
+        state.Views.Add(view);
         state.Desktop.Sort = DesktopSortBy.DateModified;
 
-        var facts = DesktopBackgroundFacts.Of(state, clipboardHasFiles: true, hasTerminal: false);
+        var facts = DesktopBackgroundFacts.Of(state, view, clipboardHasFiles: true, hasTerminal: false);
 
         Assert.Equal(new DesktopBackgroundFacts(true, false, DesktopIconSize.Small, DesktopSortBy.DateModified), facts);
     }

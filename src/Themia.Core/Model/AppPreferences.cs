@@ -16,19 +16,6 @@ public sealed partial class AppPreferences
     /// <summary>Hide the widgets while a full-screen game or presentation has the screen.</summary>
     public bool GameModeSuspend { get; set; }
 
-
-    /// <summary>
-    /// [S-5593] The desktop's icon size, Explorer's View › Large, Medium and Small icons: one size for
-    /// every desktop icon on every display, never an icon's own. Medium by default, as Explorer's.
-    /// </summary>
-    public DesktopIconSize DesktopIconSize { get; set; } = DesktopIconSize.Medium;
-
-    /// <summary>
-    /// [S-13970] How every desktop icon lays out its name (text below, text beside, icon only): one layout for every
-    /// desktop icon on every display and in every fence, never an icon's own. Text below by default, as Explorer's.
-    /// </summary>
-    public DesktopIconLayout DesktopIconLayout { get; set; } = DesktopIconLayout.Below;
-
     /// <summary>[S-3770] How every widget writes times and dates and measures temperature.</summary>
     public RegionPreferences Region { get; set; } = new();
 
@@ -50,8 +37,6 @@ public sealed partial class AppPreferences
         RunAtStartup = RunAtStartup,
         Language = Language,
         GameModeSuspend = GameModeSuspend,
-        DesktopIconSize = DesktopIconSize,
-        DesktopIconLayout = DesktopIconLayout,
         Region = Region.Clone(),
         Refresh = Refresh.Clone(),
         RecentColours = [.. RecentColours],

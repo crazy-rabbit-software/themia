@@ -97,7 +97,7 @@ public sealed partial class DesktopLayerTests
         state.Desktop.Known = [Desk + "a.lnk", Desk + "b.lnk"];
 
         var plan = DesktopReconcile.Plan(state, [File("b.lnk")], [(Desk + "a.lnk", Desk + "b.lnk")]);
-        DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create);
+        DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
 
         Assert.Equal([Desk + "b.lnk"], Keys(home));
     }

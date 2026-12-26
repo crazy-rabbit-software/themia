@@ -367,7 +367,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   display") and its widgets; at its head's end **Show on this display** ([S-20334]), **Duplicate view** ([S-900]) and **Delete view** (Delete; asked first
   with what goes with it, in Windows' dialog, [S-3727]; greyed on the last view, [S-12]) and the grip ([S-901]: dragged or Ctrl+Up / Down,
   `AppHost.ReorderView`). Opened: **Name** (a text box, `ViewOps.Rename`, [S-1707]), **Icon** (the icon picker, its
-  default the initials, [S-903]), **Colour** ([S-3810]), **Place new desktop icons** ([S-5529]), nothing about screen sizes ([S-20890]). Then **Add a
+  default the initials, [S-903]), **Colour** ([S-3810]), **Place new desktop icons** ([S-5529]), **Desktop icon size** and **Desktop icon layout** ([S-24430]), nothing about screen sizes ([S-20890]). Then **Add a
   view**, one button that leads into add-view mode ([S-24390]). A view chip's View settings opens the page at that view's card ([S-3546]). Keys hold the ids
   (`view:<id>/name`).
 - **[S-2314]** **Display** (Karpo's Displays, `DisplayThing`): under **Displays** every connected display in Windows'
@@ -381,7 +381,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   formats are the widgets' ([S-24372]). Motion is the Appearance's ([S-2316]).
 - **[S-23643]** **The desktop icons have no line on the General page** (owner, 2026-12-25: "desktop icon settings should be removed
   from the general settings as they are already accessible via right click"): their size ([S-5593]) and their layout ([S-13970])
-  are set by the desktop's own menu, View › ([S-5557]), every value of each a line there. Tests `SettingsMenuTests.S23643_`.
+  are the view's ([S-24430]): the desktop's own menu, View › ([S-5557]), sets the view in sight, every value of each a line there, and the view's card any view. Tests `SettingsMenuTests.S23643_`.
 - **[S-2317]** **Karpo's components, one to one** (`karpo-app` `Karpo.Dock/SettingsPanel.Layout.cs` `PanelMetrics`,
   `SettingsPanel.Paint.cs`, `SettingsPanel.Picker.cs`; docs/widgets.md §548, §551, §578, §592, §670), drawn with
   Themia's tokens (`ShellMetrics.Page`, `Fluent`, `ShellRole`), checked against Karpo's code 2026-11-15:
@@ -1590,13 +1590,13 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
 - **[S-24040]** **The icon layouts in Add icon** (owner, 2026-12-26: *"in the gallery on the topright for the add icon you should also be able
   to set the layout like on the desktop for the preview, e.g. text under icon, text besides, etc."*): where the widget gallery has
   Cards or Transparent ([S-23470]), before the search, the icon gallery has a switch of three small pictures: **Text below icons**,
-  **Text beside icons**, **Icons only** ([S-13970]'s, in the View menu's words). The page shows every icon in it, at the desktop's icon
-  size, in the box the desktop gives an icon of that layout (`UnplacedItems.Box`); a group's rows, the arrows, the band, the search and the
+  **Text beside icons**, **Icons only** ([S-13970]'s, in the View menu's words). The page shows every icon in it, at the view's icon
+  size, in the box the view gives an icon of that layout (`UnplacedItems.Box`); a group's rows, the arrows, the band, the search and the
   checks follow. What is selected stays selected. A check stands at its box's top end, with the name beside the icon at the icon's own corner, clear
   of a long name. Tests `UnplacedItemsTests.S24040_`; `--check gallery`, `--render gallery` (`-icons-beside`, `-icons-icononly`).
-- **[S-24041]** **It is a preview**: a desktop icon has no layout of its own, the desktop has one for all of them ([S-13970]), so the switch
-  changes the page alone, never that setting, and an icon added lands in the desktop's layout. Dragged off the page it is drawn that way
-  from the first frame, in the box it lands in ([S-13708]). The switch starts on the desktop's layout and, as [S-23470]'s, keeps its
+- **[S-24041]** **It is a preview**: a desktop icon has no layout of its own, the view has one for all of its icons ([S-24430]), so the switch
+  changes the page alone, never that setting, and an icon added lands in the view's layout. Dragged off the page it is drawn that way
+  from the first frame, in the box it lands in ([S-13708]). The switch starts on the view's layout and, as [S-23470]'s, keeps its
   place while the app runs, both displays' galleries together; it is not saved. `--check gallery` (`-icons-icononly-carried`).
 - **[S-24042]** **The scroll place over a switch**: the row of the icon that stood at the well's top is at the top again, its group's
   heading with it; at the page's top it stays there. Switched again without scrolling, the same icon is kept, so going through the

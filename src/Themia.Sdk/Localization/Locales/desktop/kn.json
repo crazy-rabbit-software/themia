@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "ಈ ವೀಕ್ಷಣೆಯಿಂದ ತೆಗೆದುಹಾಕು",
   "desktop.automation.list": "ಡೆಸ್ಕ್‌ಟಾಪ್",
   "desktop.viewIcons.placeNew": "ಹೊಸ ಡೆಸ್ಕ್‌ಟಾಪ್ ಐಕಾನ್‌ಗಳನ್ನು ಇರಿಸು",
+  "desktop.viewIcons.size": "ಡೆಸ್ಕ್‌ಟಾಪ್ ಐಕಾನ್ ಗಾತ್ರ",
+  "desktop.viewIcons.layout": "ಡೆಸ್ಕ್‌ಟಾಪ್ ಐಕಾನ್ ವಿನ್ಯಾಸ",
   "desktop.viewIcons.waiting": "ಹೊಸ ಐಕಾನ್‌ಗಳು ವಿಜೆಟ್ ಗ್ಯಾಲರಿಯಲ್ಲಿ “{view} ನಲ್ಲಿ ಇಲ್ಲ” ಅಡಿಯಲ್ಲಿ ಕಾಯುತ್ತವೆ.",
   "desktop.hideFromView": "ಈ ವೀಕ್ಷಣೆಯಿಂದ ಮರೆಮಾಡು",
   "desktop.restore.skipped": {

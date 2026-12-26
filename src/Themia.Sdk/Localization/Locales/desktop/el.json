@@ -22,6 +22,8 @@
   "desktop.delete.fromView": "Κατάργηση από αυτή την προβολή",
   "desktop.automation.list": "Επιφάνεια εργασίας",
   "desktop.viewIcons.placeNew": "Τοποθέτηση νέων εικονιδίων επιφάνειας εργασίας",
+  "desktop.viewIcons.size": "Μέγεθος εικονιδίων επιφάνειας εργασίας",
+  "desktop.viewIcons.layout": "Διάταξη εικονιδίων επιφάνειας εργασίας",
   "desktop.viewIcons.waiting": "Τα νέα εικονίδια περιμένουν στη συλλογή γραφικών στοιχείων, στην ενότητα «Λείπουν από: {view}».",
   "desktop.hideFromView": "Απόκρυψη από αυτή την προβολή",
   "desktop.restore.skipped": {

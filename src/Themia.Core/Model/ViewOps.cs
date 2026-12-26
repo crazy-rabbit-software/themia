@@ -28,6 +28,7 @@ public static class ViewOps
         copy.Icon = source.Icon;
         copy.Color = source.Color;
         copy.NewIcons = source.NewIcons;
+        copy.IconLook = source.IconLook;
 
         // [S-19612] Every widget under a fresh id, then the arrangement copied whole through the old ids' new ones: its grid,
         // each box and the drawing order.

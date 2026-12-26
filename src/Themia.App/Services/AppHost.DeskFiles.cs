@@ -206,7 +206,7 @@ internal sealed partial class AppHost
         {
             if (EditArrangement(view, surface.Surface) is { } layout)
             {
-                placed = DesktopPlacing.Place(layout, listed, at, fence, screen, DeskIconSize(screen), FenceIcon, SearchedFences);
+                placed = DesktopPlacing.Place(layout, listed, at, fence, screen, DeskIconSize(layout.View, screen), FenceIcon, SearchedFences);
             }
         }, undo: adds ? UndoAction.Add : UndoAction.Move);
         Log.Info(Scope, $"{listed.Count} desktop item(s) placed where they were let go, {placed} of them new on the view; no file touched");
