@@ -1577,12 +1577,12 @@ every list, one height a size: a larger size buys lines, never size. What stands
   click, the hover, the keys, the fade and the heights.
 - **[S-21617]** **Stepping through a list** (`ItemList.Top`, `CanGoBack`, `CanGoOn`, `GoTo`, `Scrolled`): a kind with a page control scrolls the list to an item, its heading
   at the card's top.
-- **[S-21618]** **An item with a slider** (the mixer): on one line (Compact) the name in a column as wide as the longest name shown, at most 40 % of the row, in Body where that holds it and
-  else in Caption, the slider in the rest, 12 between them, so every row's slider starts and ends at one place; under
-  260 the name in Caption over a bar with the level, no slider. In Regular the slider stands under the name. Its button is 22
+- **[S-21618]** **An item with a slider** (the mixer): its picture (16 in Compact, 32 in Regular), the slider in all the room, its button, centred on one line; no name
+  and no end, so every row's slider starts and ends at one place (owner, 2026-12-26, [S-24420]). The picture stands at every width; where a slider of 32
+  (`ItemRows.SliderLeast`) has no room beside the button, the button leaves. Its button is 22
   square. A slider's colour is a role (`ItemSlider.Role`): a muted app's is quiet.
 - **[S-22841]** **A list's slider is the thick bar** (WR-195; `SeekBar`, `ItemSliders.Bar`): 16 high, as the glyphs on its line, without a thumb, dragged from anywhere on it; no word says what the
-  item's bar and its name's colour show. Tests `ListItemTests.S21618_`, `MixerItemsTests.S21021_`.
+  item's bar shows. Tests `ListItemTests.S21618_`, `MixerItemsTests.S21021_`.
 - **[S-21612]** **A context before the end** (`ItemLines.Before`: "Contoso Chat · 3m"): on line 1, whole or not at all, by the width alone
   and in every row of a list or in none: from where a name of 32 letters stands whole beside the list's widest context and end (`ItemRows.NameWhole`, 224), so a longer
   name may be cut for it and a shorter one never is. One measure for every kind and item size: with "Contoso Chat · 59m" from about 370 without a lead,
@@ -2073,9 +2073,6 @@ item base's machinery above draws them; what each base is stands in one place, t
   in it). Tests `ItemSlidersTests.S19742_`.
 - **[S-19743]** **A slider shown is the share**: the item's bar is not drawn beside it on the row or the thin row.
   Tests `ItemSlidersTests.S19743_`.
-- **[S-19744]** **A list of sliders keeps its least travel**: its least width holds a lead, the start of the name (48), 8, the slider's 80 and
-  the controls beside it where its items have some (the mixer's mute, which has no value, [S-2771]; `MixerLayout`). A single item has
-  no least of its own ([S-20601]). Tests `MixerItemsTests`.
 - **[S-19745]** **A lead may be a control** (`ItemLead.Press`, `PressName`): a press on it runs it (on the release, never the
   item's or the card's click, [S-2004]), it lights under the pointer and pressed as a button does (the subtle fills, the one
   radius) and its name is its tooltip; the volume's speaker mutes (a mixer app's icon is no button: its mute is its own, [S-2771]). A reading's value takes its end's

@@ -1,7 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "mixer.cfg.activeLabel": "Hanya apl yang sedang berbunyi",
-  "mixer.cfg.iconsLabel": "Ikon apl",
   "mixer.cfg.systemLabel": "Bunyi sistem",
   "mixer.countPlaying": {
     "other": "{count} berbunyi"

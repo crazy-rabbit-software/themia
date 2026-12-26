@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "Только звучащие приложения",
-  "mixer.cfg.iconsLabel": "Значки приложений",
   "mixer.cfg.systemLabel": "Системные звуки",
   "mixer.countPlaying": {
     "one": "{count} воспроизводит",

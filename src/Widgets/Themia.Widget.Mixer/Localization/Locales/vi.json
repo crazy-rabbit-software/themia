@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "Chỉ ứng dụng đang phát",
-  "mixer.cfg.iconsLabel": "Biểu tượng ứng dụng",
   "mixer.cfg.systemLabel": "Âm thanh hệ thống",
   "mixer.countPlaying": {
     "other": "{count} đang phát"

@@ -19,8 +19,7 @@ public sealed class MixerItemsTests
 {
     private static readonly MixerRow Spotify = new("s", "Spotify", @"C:\Spotify.exe", 0.62, false, true, false, 1);
 
-    private static Item Of(MixerRow row, bool dimmed = false, bool icons = true, Action? mute = null)
-        => MixerItems.Item(row, dimmed, icons, mute ?? (() => { }), _ => { }, _ => { });
+    private static Item Of(MixerRow row, Action? mute = null) => MixerItems.Item(row, mute ?? (() => { }), _ => { }, _ => { });
 
     [Fact]
     public void S21022_compact_rows_by_default_or_regular_ones_their_rows_the_lists_heights()
@@ -36,7 +35,7 @@ public sealed class MixerItemsTests
         Assert.Equal((300.0, 150.0), (thin.Natural.Width, thin.Natural.Height));
         Assert.Equal(300.0, row.Natural.Height);
 
-        // [S-19744] Never narrower than an app's lead, the start of its name, the slider's least travel and the mute; no value.
+        // [S-19760] The slider and the mute; no value.
         Assert.False(MixerItems.Shape.Subtitle);
         Assert.Equal(1, MixerItems.Shape.Controls);
         Assert.Empty(row.Problems());
@@ -73,28 +72,30 @@ public sealed class MixerItemsTests
     }
 
     [Fact]
-    public void S2771_an_app_is_its_icon_its_name_its_slider_and_its_mute_button_and_no_number()
+    public void S24420_an_app_is_its_icon_its_slider_and_its_mute_button_its_name_the_tooltip_and_what_is_read_aloud()
     {
         var muted = 0;
         var item = Of(Spotify, mute: () => muted++);
 
-        Assert.Equal("Spotify", item.Title);
+        Assert.Equal("Spotify", item.Slider!.Name);
+        Assert.StartsWith("Spotify", item.Tooltip, StringComparison.Ordinal);
         Assert.Equal(@"C:\Spotify.exe", item.Lead!.Key);
         Assert.Null(item.Lead.Press);
         Assert.Null(item.End);
-        Assert.Equal(62, item.Slider!.Percent);
-        Assert.Empty(item.Subtitle);
-        Assert.False(item.Muted);
+        Assert.Equal((62, ColourRole.Accent), (item.Slider.Percent, item.Slider.Role));
 
         // The mute: one icon button at the item's end, its glyph the level's band.
         var button = Assert.Single(item.Controls);
-        Assert.Equal((Glyphs.Volume2, Str.Mixer_Mute.Text()), (button.Glyph, button.Name));
+        Assert.Equal((Glyphs.Volume2, "Spotify: " + Str.Mixer_Mute.Text()), (button.Glyph, button.Name));
         Assert.True(button.Quiet);
         button.Run();
         Assert.Equal(1, muted);
 
-        // [S-21021] No picture in the whole list (App icons off): no lead at all.
-        Assert.Null(Of(Spotify, icons: false).Lead);
+        // Drawn, a row has no words at all, whatever its app is called.
+        foreach (var density in new[] { ItemDensity.Compact, ItemDensity.Regular })
+        {
+            Assert.Empty(ItemRows.Lay(item, item.Lines!, density, 300, 60, new ItemMeasure(PlacedParts.Wide, _ => 12), controls: 22).Pieces);
+        }
     }
 
     [Fact]
@@ -105,20 +106,23 @@ public sealed class MixerItemsTests
         Assert.Equal(Glyphs.Apps, item.Lead!.Glyph);
         Assert.Equal(@"C:\Spotify.exe", item.Lead.Key);
         Assert.Equal((62, ColourRole.TextTertiary), (item.Slider!.Percent, item.Slider.Role));
-        Assert.True(item.Muted);
-        Assert.Equal((Glyphs.Mute, Str.Mixer_Unmute.Text()), (item.Controls[0].Glyph, item.Controls[0].Name));
+        Assert.Equal((Glyphs.Mute, "Spotify: " + Str.Mixer_Unmute.Text()), (item.Controls[0].Glyph, item.Controls[0].Name));
         Assert.Null(item.End);
     }
 
     [Fact]
-    public void S19761_a_quiet_app_is_secondary_and_says_so_and_a_nameless_one_is_unknown()
+    public void S19761_a_quiet_app_says_so_in_its_tooltip_and_a_nameless_one_is_unknown_with_the_glyph()
     {
-        var quiet = Of(Spotify with { Active = false }, dimmed: true);
-        Assert.True(quiet.Muted);
-        Assert.Contains("Spotify", quiet.Tooltip, StringComparison.Ordinal);
+        var quiet = Of(Spotify with { Active = false });
+        Assert.Equal(ColourRole.TextTertiary, quiet.Slider!.Role);
+        Assert.Equal(MixerStr.WidgetsB_Mixer_NotPlaying.Format(("name", "Spotify")), quiet.Tooltip);
 
-        Assert.Equal(MixerStr.Mixer_UnknownApp.Text(), Of(Spotify with { Name = "" }).Title);
-        Assert.Equal(MixerStr.Mixer_SystemSounds.Text(), Of(Spotify with { IsSystem = true }).Title);
+        // An app without an icon keeps its place in the column: the glyph every list has for an app.
+        Assert.Equal((Glyphs.Apps, (string?)null), (Of(Spotify with { Path = null }).Lead!.Glyph, Of(Spotify with { Path = null }).Lead!.Key));
+        Assert.True(MixerItems.Shape.OwnLeads);
+
+        Assert.Equal(MixerStr.Mixer_UnknownApp.Text(), Of(Spotify with { Name = "" }).Slider!.Name);
+        Assert.Equal(MixerStr.Mixer_SystemSounds.Text(), Of(Spotify with { IsSystem = true }).Slider!.Name);
         Assert.Null(Of(Spotify with { IsSystem = true }).Lead!.Key);
     }
 
@@ -150,7 +154,7 @@ public sealed class MixerItemsTests
     }
 
     [Fact]
-    public void S21021_no_row_says_what_its_app_does_its_name_and_its_bar_show_it()
+    public void S21021_no_row_says_what_its_app_does_its_bar_shows_it()
     {
         Assert.False(MixerItems.Shape.End);
         foreach (var row in new[] { Spotify, Spotify with { Active = false }, Spotify with { Muted = true } })
@@ -158,8 +162,9 @@ public sealed class MixerItemsTests
             Assert.Null(Of(row).End);
         }
 
-        Assert.Equal((false, ColourRole.Accent), (Of(Spotify).Muted, Of(Spotify).Slider!.Role));
-        Assert.True(Of(Spotify with { Active = false }).Muted);
+        Assert.Equal(
+            [ColourRole.Accent, ColourRole.TextTertiary, ColourRole.TextTertiary],
+            new[] { Spotify, Spotify with { Active = false }, Spotify with { Muted = true } }.Select(r => Of(r).Slider!.Role));
     }
 
     private static MixerSmallPlan Small(double width, double height, int heard = 3, bool pictures = true) => MixerCard.Small(width, height, PlacedParts.Wide, "Mixer", heard, pictures);
@@ -228,7 +233,7 @@ public sealed class MixerItemsTests
     public void S21021_an_app_at_0_percent_plays_and_is_drawn_as_muted()
     {
         var item = Of(Spotify with { Level = 0 });
-        Assert.Equal((true, ColourRole.TextTertiary), (item.Muted, item.Slider!.Role));
+        Assert.Equal(ColourRole.TextTertiary, item.Slider!.Role);
         Assert.Equal(["Spotify", "Edge"], PlayingApps.Heard([Spotify with { Name = "Edge", Level = 0 }, Spotify]).Select(r => r.Name));
     }
 
@@ -289,11 +294,10 @@ public sealed class MixerItemsTests
     }
 
     [Fact]
-    public void S21021_a_second_column_stands_only_where_each_bar_has_its_length()
+    public void S21021_a_second_column_stands_where_every_list_has_one()
     {
-        Assert.Equal([1, 1, 2, 3], new[] { 600.0, 759, 760, 1140 }.Select(w => ItemLayout.Columns(w, least: MixerItems.Shape.ColumnLeast)));
-        Assert.Equal((ItemLeadKind.Picture, true), (Of(Spotify).Lines!.Lead, Of(Spotify).Lines!.KeepsLead));
-        Assert.Equal(ItemLeadKind.None, Of(Spotify, icons: false).Lines!.Lead);
+        Assert.Equal([1, 1, 2, 3], new[] { 300.0, 599, 600, 900 }.Select(w => ItemLayout.Columns(w, least: MixerItems.Shape.ColumnLeast)));
+        Assert.Equal(ItemLeadKind.Picture, Of(Spotify).Lines!.Lead);
     }
 
     [Theory]
@@ -332,7 +336,7 @@ public sealed class MixerItemsTests
     {
         // Eight apps in their order, the first five heard; a card under 100 high keeps to those, as MixerView does. From there Regular draws the
         // rows that were chosen, twice as high as the lines before: the one step where fewer stand.
-        for (var width = 760.0; width <= 1200; width += 20)
+        for (var width = 600.0; width <= 1200; width += 20)
         {
             HashSet<int> before = [];
             for (var height = 60.0; height <= 700; height += 10)
@@ -340,7 +344,7 @@ public sealed class MixerItemsTests
                 var (body, columns) = (height - HeadLayout.NaturalBand, ItemLayout.Columns(width, least: MixerItems.Shape.ColumnLeast));
                 var low = MixerCard.OnlyHeard(height);
                 var (drawn, apps) = low ? (ItemStyle.ColumnList, Math.Min(5, MixerLayout.Whole(body) * columns)) : (style, 8);
-                var shape = MixerItems.Draw(true, MixerItems.Flow(drawn, apps, width, body, ground)).Shape;
+                var shape = MixerItems.Draw(MixerItems.Flow(drawn, apps, width, body, ground)).Shape;
                 HashSet<int> whole = [.. ItemLayout.Lay(drawn, apps, width, body, ground, shape, ItemCells.Base, ItemGrid.Default()).Boxes.Where(b => b.Y + b.Height <= body).Select(b => b.Index)];
                 Assert.True(before.IsSubsetOf(whole) || (low != MixerCard.OnlyHeard(height - 10) && style == ItemStyle.List), $"{width}x{height}: {string.Join(",", before)} then {string.Join(",", whole)}");
                 before = whole;
@@ -367,20 +371,6 @@ public sealed class MixerItemsTests
                 }
             }
         }
-    }
-
-    [Fact]
-    public void S21021_a_name_that_does_not_fit_goes_without_the_publishers_word()
-    {
-        static double Wide(string text, TypeStep step) => text.Length * step.FontSize / 2;
-        Assert.Equal("Microsoft Edge", MixerItems.Title("Microsoft Edge", 400, false, Wide));
-        Assert.Equal(["Edge", "Teams"], new[] { "Microsoft Edge", "Microsoft Teams" }.Select(n => MixerItems.Title(n, 150, true, Wide)));
-        Assert.Equal("Discord", MixerItems.Title("Discord", 110, true, Wide));
-
-        // A Regular item: the line over the slider.
-        Assert.Equal("Edge", MixerItems.Title("Microsoft Edge", 150, false, Wide, regular: true));
-        Assert.Equal("Microsoft Edge", MixerItems.Title("Microsoft Edge", 180, false, Wide, regular: true));
-        Assert.Equal("Edge", MixerItems.Title("Microsoft Edge", 180, true, Wide, regular: true));
     }
 
     [Fact]

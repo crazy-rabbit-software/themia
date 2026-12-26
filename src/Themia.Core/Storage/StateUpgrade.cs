@@ -475,9 +475,6 @@ internal static class StateUpgrade
             case "rss":
                 Parts(config, "hiddenParts", ("showSource", "source"), ("showPreview", "preview"), ("showDate", "date"));
                 break;
-            case "mixer":
-                Parts(config, "hiddenParts", ("showIcons", "icons"));
-                break;
             case "scratchpad":
                 Parts(config, "hiddenParts", ("showTools", "tools"));
                 break;

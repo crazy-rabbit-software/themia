@@ -93,7 +93,7 @@ public sealed class PartsGuardTests
     public void S19008_every_parts_enum_has_its_table()
     {
         var enums = PartEnums.ToList();
-        Assert.True(enums.Count >= 14, $"only {enums.Count} parts enums found");
+        Assert.True(enums.Count >= 13, $"only {enums.Count} parts enums found");
         var missing = enums.Where(e => TableOf(e) is null).Select(e => e.Name).ToList();
         Assert.True(missing.Count == 0, "a parts enum has no IPartTable: " + string.Join(", ", missing));
     }

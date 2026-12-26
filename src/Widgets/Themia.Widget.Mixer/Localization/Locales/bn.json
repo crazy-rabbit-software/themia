@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "শুধু এখন চলমান অ্যাপ",
-  "mixer.cfg.iconsLabel": "অ্যাপ আইকন",
   "mixer.cfg.systemLabel": "সিস্টেমের শব্দ",
   "mixer.countPlaying": {
     "one": "{count}টি বাজছে",

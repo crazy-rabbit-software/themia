@@ -1,35 +1,31 @@
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Shell.Gallery;
 using Themia.Core.Widgets;
-using Themia.Sdk.Items;
-using Themia.Sdk.Kit;
-using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
 /// Debug renders only ([S-1917]): <c>sample</c> is the mixer's sample (<see cref="ShowSampleAsync"/>); <c>one</c>, <c>three</c>
-/// and <c>six</c> that many apps playing (three at 62, 100 and 0 %; six one of them muted); <c>long</c> an app whose name outruns its row;
-/// <c>icons</c> the six with made-up icons and one Windows gave no name; <c>empty</c> nothing playing; <c>unavailable</c> a PC with no output device ([S-1940]); never this PC's.
+/// and <c>six</c> that many apps playing (three at 62, 100 and 0 %; six one of them muted); <c>icons</c> the six
+/// and one Windows gave neither a name nor an icon; <c>glyphs</c> three of which none has an icon; <c>empty</c> nothing playing; <c>unavailable</c> a PC with no output device ([S-1940]); never this PC's.
 /// </summary>
 internal sealed partial class MixerView : IWidgetPreviewState
 {
     private static readonly AudioSessionInfo[] Six =
     [
-        new("p1", "spotify.exe", "Spotify", null, 0.62, false, true, false),
-        new("p2", "msedge.exe", "Microsoft Edge", null, 1.0, false, true, false),
-        new("p3", "discord.exe", "Discord", null, 0.0, false, true, false),
-        new("p4", "steam.exe", "Steam", null, 0.62, true, true, false),
-        new("p5", "teams.exe", "Microsoft Teams", null, 0.35, false, true, false),
-        new("p6", "vlc.exe", "VLC media player", null, 0.8, false, true, false),
+        new("p1", "spotify.exe", "Spotify", "spotify", 0.62, false, true, false),
+        new("p2", "msedge.exe", "Microsoft Edge", "edge", 1.0, false, true, false),
+        new("p3", "discord.exe", "Discord", "discord", 0.0, false, true, false),
+        new("p4", "steam.exe", "Steam", "steam", 0.62, true, true, false),
+        new("p5", "teams.exe", "Microsoft Teams", "teams", 0.35, false, true, false),
+        new("p6", "vlc.exe", "VLC media player", "vlc", 0.8, false, true, false),
     ];
 
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "one", "three", "six", "long", "icons", "empty", "unavailable"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "one", "three", "six", "icons", "glyphs", "empty", "unavailable"];
 
     public Task ShowPreviewStateAsync(string state)
     {
+        _picture = SampleIcon;
         switch (state)
         {
             case "sample":
@@ -47,13 +43,12 @@ internal sealed partial class MixerView : IWidgetPreviewState
                 Hold(Playing(Six));
                 break;
 
-            case "long":
-                Hold(Playing([new("l1", "app.exe", "Contoso Conference Room Companion for Windows", null, 0.62, false, true, false), Six[0]]));
+            case "icons":
+                Hold(Playing([.. Six, new("p7", "x.exe", "", null, 0.5, false, true, false)]));
                 break;
 
-            case "icons":
-                _picture = MadeUp;
-                Hold(Playing([.. Six.Select(s => s with { Path = s.SessionKey }), new("p7", "x.exe", "", null, 0.5, false, true, false)]));
+            case "glyphs":
+                Hold(Playing([.. Six[..3].Select(s => s with { Path = null })]));
                 break;
 
             case "empty":
@@ -67,15 +62,6 @@ internal sealed partial class MixerView : IWidgetPreviewState
 
         return Task.CompletedTask;
     }
-
-    /// <summary>A plain square in a colour of its own: no program's icon, and nothing of this PC is read.</summary>
-    private static Border MadeUp(ItemLead lead, string? path, double side) => new()
-    {
-        Width = side,
-        Height = side,
-        CornerRadius = new CornerRadius(FamilySpace.S1),
-        Background = Family.Brush(path switch { "p1" => ColourRole.Accent, "p2" => ColourRole.AccentSecond, "p3" => ColourRole.Critical, "p4" => ColourRole.TextTertiary, _ => ColourRole.Caution }),
-    };
 
     private static AudioSnapshot Playing(AudioSessionInfo[] sessions) => new(AudioStatus.Ready, null, sessions, [], null, AudioTarget.Default);
 }

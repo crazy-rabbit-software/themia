@@ -33,7 +33,7 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
     /// </summary>
     public bool HoldsLine { get; init; }
 
-    /// <summary>[S-21618] The widest name among items with a slider on their one line: their sliders stand in one column after it; 0 its own.</summary>
+    /// <summary>[S-22703] The widest name among items with a course on their one line: their courses stand in one column after it; 0 its own.</summary>
     public double NameWidth { get; init; }
 
     /// <summary>[S-21596] The widest reading and the widest word among the items' ends on one line: each kind of end stands by its own.</summary>

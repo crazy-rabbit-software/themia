@@ -22,7 +22,7 @@ public sealed class MixerMenuTests
     }
 
     [Fact]
-    public void S1235_appearance_then_the_device_the_list_the_icons_and_the_keys_each_behind_a_divider()
+    public void S1235_appearance_then_the_device_the_list_and_the_keys_each_behind_a_divider()
     {
         var lines = Build(new MixerConfig());
 
@@ -40,9 +40,8 @@ public sealed class MixerMenuTests
         Assert.NotNull(lines.Lines[0].Search);
         Assert.True(lines.Lines[^1].Note);
 
-        // [S-21022] How much each item shows, in the lists' words; [S-19003] each app's icon is its one part, the switch alone.
-        Assert.Equal(Str.Items_Parts.Text(), lines.StyleLines[0].Text);
-        Assert.Single(lines.StyleLines, l => l.Text == MixerStr.Mixer_Cfg_IconsLabel.Text());
+        // [S-21022] How much each item shows, in the lists' words, and no switch for its icon ([S-24420]): it is all that names the app.
+        Assert.Equal(Str.Items_Parts.Text(), Assert.Single(lines.StyleLines).Text);
     }
 
     [Fact]

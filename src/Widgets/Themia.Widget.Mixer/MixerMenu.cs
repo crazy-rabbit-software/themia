@@ -4,18 +4,16 @@ using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Parts;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Mixer;
 using Themia.Sdk.Items;
-using Themia.Sdk.Parts;
 
 namespace Themia.App.Shell.Config;
 
 /// <summary>
 /// [S-1235] The mixer's options, all on its page ([S-3719]): Appearance ([S-3723]), the
-/// output device ([S-1222], only where there is a choice, [S-1236]), which rows the list holds, what
-/// a row shows, and how the keys work, each group behind a divider. It has no settings page.
+/// output device ([S-1222], only where there is a choice, [S-1236]), which rows the list holds and
+/// how the keys work, each group behind a divider. It has no settings page.
 /// </summary>
 internal static class MixerMenu
 {
@@ -50,9 +48,6 @@ internal static class MixerMenu
             [(ItemDensity.Compact, Str.Kit_DensityCompact.Text()), (ItemDensity.Regular, Str.Kit_DensityRegular.Text())],
             config.Density,
             value => config.Density = value));
-
-        // [S-446] [S-19003] What a row shows: its parts, each app's icon.
-        PartLines.Add<MixerPart, MixerParts>(menu, config);
 
         // [S-20025] No Rows line: the card's size is how many apps are seen (WR-124).
         // [S-1225] The keys are found nowhere else.

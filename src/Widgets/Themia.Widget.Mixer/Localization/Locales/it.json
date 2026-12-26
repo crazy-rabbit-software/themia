@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "Solo le app in riproduzione",
-  "mixer.cfg.iconsLabel": "Icone delle app",
   "mixer.cfg.systemLabel": "Suoni di sistema",
   "mixer.countPlaying": {
     "one": "{count} in riproduzione",

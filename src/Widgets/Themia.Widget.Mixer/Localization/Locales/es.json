@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "Solo las que suenan ahora",
-  "mixer.cfg.iconsLabel": "Iconos de aplicación",
   "mixer.cfg.systemLabel": "Sonidos del sistema",
   "mixer.countPlaying": {
     "one": "{count} sonando",

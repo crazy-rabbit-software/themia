@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "പ്ലേ ചെയ്യുന്ന ആപ്പുകൾ മാത്രം",
-  "mixer.cfg.iconsLabel": "ആപ്പ് ഐക്കണുകൾ",
   "mixer.cfg.systemLabel": "സിസ്റ്റം ശബ്‌ദങ്ങൾ",
   "mixer.countPlaying": {
     "one": "{count} പ്ലേ ചെയ്യുന്നു",

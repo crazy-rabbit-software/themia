@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "Uniquement les applications en lecture",
-  "mixer.cfg.iconsLabel": "Icônes des applications",
   "mixer.cfg.systemLabel": "Sons système",
   "mixer.countPlaying": {
     "one": "{count} en lecture",

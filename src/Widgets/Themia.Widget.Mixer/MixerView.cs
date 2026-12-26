@@ -18,13 +18,12 @@ using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Mixer;
 using Glyphs = Themia.App.Shell.Glyphs;
-using Themia.Sdk.Parts;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-440] [S-19760] Per-application volume, as the Windows volume mixer lists it: one item of the bases per app
-/// (<see cref="MixerItems"/>: its icon, its name, its slider and its mute button, [S-2771]) through <see cref="ItemList"/> in the
+/// (<see cref="MixerItems"/>: its icon, its slider and its mute button, [S-2771]) through <see cref="ItemList"/> in the
 /// style's base, over the host's audio (<see cref="AudioFeed"/>). No master row and no device name ([S-3251]): the device's own
 /// level is the volume widget's.
 /// <para>
@@ -63,8 +62,8 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     private AudioSnapshot? _snapshot;
     private Dictionary<string, double> _overrides = new(StringComparer.Ordinal);
 
-    /// <summary>The rows on screen by key: the app's row and whether it is quiet.</summary>
-    private Dictionary<string, (MixerRow Row, bool Dimmed)> _shown = new(StringComparer.Ordinal);
+    /// <summary>The apps' rows on screen by key.</summary>
+    private Dictionary<string, MixerRow> _shown = new(StringComparer.Ordinal);
 
     /// <summary>[S-1225] The item under the keyboard cursor (null: none).</summary>
     private string? _cursor;
@@ -86,7 +85,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             CardOpens = () => _surface?.EditMode != true,
             // [S-447] An app's menu: mute or unmute, or back to 100 %; none without a device or in a preview.
             Menu = item => _unavailable is null && !_host.IsPreview && _shown.TryGetValue(item.Id, out var shown)
-                ? MixerItems.Menu(shown.Row, () => OnMute(item.Id), () => OnReset(item.Id))
+                ? MixerItems.Menu(shown, () => OnMute(item.Id), () => OnReset(item.Id))
                 : MixerItems.NoMenu,
             Lead = (lead, side) => lead.Key is { Length: > 0 } path ? _picture(lead, path, side) : null,
             Decorate = LinkItem,
@@ -225,7 +224,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             return;
         }
 
-        // [S-21021] A low or narrow card has room for the lines, not for the names over them.
+        // [S-21021] A low or narrow card has room for the lines, not for the large icons.
         var density = Low || MixerCard.OnlyLines(_area.Width) ? ItemDensity.Compact : _config.Density;
         _list.Arrangement = ItemDensities.Style(density);
         _unavailable = MixerItems.State(snapshot.Status, AudioRules.DeviceName(_config.DeviceId, snapshot.Devices, _config.DeviceName));
@@ -236,7 +235,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         var title = HeadLayout.Title(_config.Head.Title, MixerStr.WidgetsA_Catalog_Mixer_Label.Text());
         _count.Text = MixerCard.Trail(_area.Width - HeadForms.IconRoom(_config.Head), title, playing, _ruler.Wide);
         _count.Visibility = _count.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        var shown = new Dictionary<string, (MixerRow Row, bool Dimmed)>(StringComparer.Ordinal);
+        var shown = new Dictionary<string, MixerRow>(StringComparer.Ordinal);
         if (_unavailable is null)
         {
             var options = new MixerRowOptions(_config.ShowSystemSounds, _config.OnlyActive);
@@ -250,20 +249,15 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             _overrides = MixerRules.ReconcileOverrides(_overrides, main);
             main = MixerRules.ApplyOverrides(main, _overrides);
 
-            foreach (var row in main)
-            {
-                shown[row.Key] = (row, !row.Active && !row.IsSystem);
-            }
-
             // [S-21023] The heard apps first, so a higher card only adds under them.
             var held = Held;
-            shown = MixerLayout.Ordered(shown.Values.Select(s => s.Row), held).ToDictionary(r => r.Key, r => shown[r.Key], StringComparer.Ordinal);
+            shown = MixerLayout.Ordered(main, held).ToDictionary(r => r.Key, StringComparer.Ordinal);
 
             // [S-21021] A low card keeps to the apps that are heard, unless none is, as many as stand whole in it.
             if (Low)
             {
-                var heard = shown.Values.Any(s => PlayingApps.IsHeard(s.Row));
-                shown = shown.Where(s => !heard || PlayingApps.IsHeard(s.Value.Row) || held.Contains(s.Key))
+                var heard = shown.Values.Any(PlayingApps.IsHeard);
+                shown = shown.Where(s => !heard || PlayingApps.IsHeard(s.Value) || held.Contains(s.Key))
                     .Take(MixerLayout.Whole(_area.Height) * Columns(_area))
                     .ToDictionary(StringComparer.Ordinal);
             }
@@ -275,7 +269,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
 
         _shown = shown;
         _order = [.. shown.Keys];
-        var pictures = PartRules.Shows(_config, MixerPart.Icons) && shown.Values.Any(s => s.Row.Path is { Length: > 0 });
+        var pictures = shown.Values.Any(r => r.Path is { Length: > 0 });
         _small.Show(_unavailable is null ? PlayingApps.Heard(snapshot.Sessions) : [], title, pictures);
         if (_unavailable is { } state)
         {
@@ -288,7 +282,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             // [S-19762] A card too small for the list says it beside the mixer's name (its small face), every larger one as it says that there is no device.
             if (_card.IsMeasured && MixerCard.IsSmall(_card.Width, _card.Height))
             {
-                _list.Show([], MixerItems.Draw(led: false, ItemFlow.Down));
+                _list.Show([], MixerItems.Draw(ItemFlow.Down));
             }
             else
             {
@@ -298,15 +292,9 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             return;
         }
 
-        // In columns an item is as wide as its own.
-        var wide = _area.Width / Columns(_area);
-        Item Row(MixerRow row, bool dimmed)
-        {
-            var item = MixerItems.Item(row, dimmed, pictures, () => OnMute(row.Key), v => OnLevel(row.Key, MixerRules.ClampLevel(v / 100)), h => OnHeld(row.Key, h));
-            return item with { Title = MixerItems.Title(item.Title, wide, pictures, _ruler.Wide, density == ItemDensity.Regular) };
-        }
-
-        _list.Show([.. shown.Values.Select(s => Row(s.Row, s.Dimmed))], MixerItems.Draw(pictures, MixerItems.Flow(_list.Arrangement, shown.Count, _area.Width, _area.Height, _ground)));
+        _list.Show(
+            [.. shown.Values.Select(row => MixerItems.Item(row, () => OnMute(row.Key), v => OnLevel(row.Key, MixerRules.ClampLevel(v / 100)), h => OnHeld(row.Key, h)))],
+            MixerItems.Draw(MixerItems.Flow(_list.Arrangement, shown.Count, _area.Width, _area.Height, _ground)));
     }
 
     /// <summary>
@@ -380,7 +368,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
 
         // [S-447] A muted row dragged above zero unmutes, as the volume widget and the flyout do — a slider that moves
         // but stays silent reads as broken.
-        if (shown.Row.Muted && level > 0)
+        if (shown.Muted && level > 0)
         {
             _feed.SetMute(key, false);
         }
@@ -395,7 +383,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     {
         if (_unavailable is null && _shown.TryGetValue(key, out var shown))
         {
-            _feed.SetMute(key, !shown.Row.Muted);
+            _feed.SetMute(key, !shown.Muted);
             Show();
         }
     }
@@ -409,7 +397,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
 
         _overrides[key] = 1;
 
-        if (shown.Row.Muted)
+        if (shown.Muted)
         {
             _feed.SetMute(key, false);
         }
@@ -440,11 +428,11 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             switch (action.Kind)
             {
                 case AudioKeyKind.Step:
-                    OnLevel(shown.Row.Key, AudioRules.Step(shown.Row.Muted ? 0 : shown.Row.Level, action.Delta));
+                    OnLevel(shown.Key, AudioRules.Step(shown.Muted ? 0 : shown.Level, action.Delta));
                     return true;
 
                 case AudioKeyKind.ToggleMute when key == WidgetKey.Mute:
-                    OnMute(shown.Row.Key);
+                    OnMute(shown.Key);
                     return true;
             }
         }

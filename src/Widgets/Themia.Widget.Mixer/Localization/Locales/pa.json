@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "ਸਿਰਫ਼ ਹੁਣ ਚੱਲ ਰਹੀਆਂ ਐਪਾਂ",
-  "mixer.cfg.iconsLabel": "ਐਪ ਆਈਕਨ",
   "mixer.cfg.systemLabel": "ਸਿਸਟਮ ਧੁਨੀਆਂ",
   "mixer.countPlaying": {
     "one": "{count} ਚੱਲ ਰਹੀ",

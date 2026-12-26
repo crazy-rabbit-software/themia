@@ -188,11 +188,8 @@ public static class ItemRows
     /// <summary>The gap before an end, a button, a column.</summary>
     private const double Gap = FamilySpace.ColumnGap;
 
-    /// <summary>[S-21618] From where an item's one line has its slider, and the least width of a column of such items.</summary>
-    public const double SliderFrom = 260, SliderColumn = 380;
-
-    /// <summary>[S-21618] The most of the row a name takes before a slider: a kind that has a shorter wording for a name measures it against this.</summary>
-    public const double NameShare = 0.4;
+    /// <summary>[S-21618] The shortest slider a row draws: twice as long as it is high. In a row too narrow for it and the button the button leaves.</summary>
+    public const double SliderLeast = 2 * ItemSliders.Bar;
 
     /// <summary>The room over and under a bar between two lines.</summary>
     private const double BarBand = 6;
@@ -272,12 +269,11 @@ public static class ItemRows
     /// </summary>
     /// <param name="mark">[S-12834] The room the status mark takes at the right of line 1, before the end.</param>
     /// <param name="controls">The width of the item's controls; 0 for none.</param>
-    /// <param name="names">[S-21618] The widest name of the list, which a slider on line 1 stands after, so they line up; 0: the item's own.</param>
-    /// <param name="held">The widest end of the list, which a bar or a slider on line 1 stands before, so they line up, and by which every item's parts come and go alike; 0: the item's own.</param>
+    /// <param name="held">The widest end of the list, which a bar on line 1 stands before, so they line up, and by which every item's parts come and go alike; 0: the item's own.</param>
     /// <param name="like">The widest end of this item's kind of end in the list (a reading's among the readings): whether it stands in a narrow card follows that, so a status word pushes no figure out; 0: the item's own.</param>
     /// <param name="from">[S-21619] Where a control row's words start: the items' text start; 0: its own.</param>
     /// <param name="contexts">[S-21612] The widest context before an end in the list (<see cref="ItemLines.Before"/>), by which it stands in every row or in none; 0: the item's own.</param>
-    public static ItemRowLay Lay(Item item, ItemLines lines, ItemDensity density, double width, double height, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null, double mark = 0, double controls = 0, double held = 0, double names = 0, double from = 0, double like = 0, double contexts = 0)
+    public static ItemRowLay Lay(Item item, ItemLines lines, ItemDensity density, double width, double height, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null, double mark = 0, double controls = 0, double held = 0, double from = 0, double like = 0, double contexts = 0)
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(lines);
@@ -286,6 +282,11 @@ public static class ItemRows
         width = double.IsFinite(width) ? Math.Max(0, width) : 0;
         height = double.IsFinite(height) ? Math.Max(0, height) : 0;
         var inset = FamilySpace.InsetAt(width);
+        if (item.Slider is not null)
+        {
+            return Slid(ItemLeads.Side(lines.Lead, density), inset, width, height, controls);
+        }
+
         var narrow = IsNarrow(lines, density, width, Math.Max(held, EndWide(EndOf(item, hidden), measure)));
         var across = narrow ? Math.Min(width, Narrow - 1) : width;
 
@@ -305,9 +306,9 @@ public static class ItemRows
         var start = Math.Max(inset + (side > 0 ? side + FamilySpace.GlyphGap : 0), Math.Min(from, Math.Max(0, width - RowNarrow.NameLeast - inset)));
         var right = Math.Max(start, width - inset);
         var end = lines.SaysEnd ? null : EndOf(item, hidden);
-        var bar = hidden.Contains(ItemPart.Bar) || item.Slider is not null ? null : item.Bar;
+        var bar = hidden.Contains(ItemPart.Bar) ? null : item.Bar;
         var pieces = new List<ItemPiece>();
-        GraphBox? button = null, buttons = null, track = null, slider = null;
+        GraphBox? button = null, buttons = null, track = null;
         (ItemFact Words, double Wide)? context = null;
 
         // ---- what stands centred at the right: a button, the controls. The lines end 12 before it.
@@ -329,7 +330,6 @@ public static class ItemRows
         var words = EndFact(end);
         var wideWords = words is null ? 0 : EndWide(end, measure);
         var hold = Math.Max(held, wideWords);
-        var slid = item.Slider is not null;
         var reads = end is { Kind: ItemEndKind.Reading };
         var alike = Math.Max(like, wideWords);
 
@@ -338,9 +338,8 @@ public static class ItemRows
         var speaks = lines.Wide is not null || lines.EndFirst;
 
         // [S-21596] A card's tile says its reading from 110 wide, so an item says it at every width that holds it.
-        var onLast = words is not null && !slid && density != ItemDensity.Compact && (narrow ? !speaks && (width >= Slim || (reads && right - start >= alike)) : lines.EndLast);
-        var onFirst = words is not null && !onLast && (slid ? width >= Slim && density != ItemDensity.Compact
-            : !narrow || ((density == ItemDensity.Compact || (speaks && width >= Slim)) && right - start - alike - Gap >= (reads ? ReadingLeast : TextLeast)));
+        var onLast = words is not null && density != ItemDensity.Compact && (narrow ? !speaks && (width >= Slim || (reads && right - start >= alike)) : lines.EndLast);
+        var onFirst = words is not null && !onLast && (!narrow || ((density == ItemDensity.Compact || (speaks && width >= Slim)) && right - start - alike - Gap >= (reads ? ReadingLeast : TextLeast)));
 
         // The first line's right edge for the name: before the end, before the mark.
         var body = FamilyType.Body;
@@ -392,7 +391,6 @@ public static class ItemRows
             Bar = track,
             Button = button,
             Controls = buttons,
-            Slider = slider,
             TextStart = start,
         };
 
@@ -414,12 +412,6 @@ public static class ItemRows
         void Compact()
         {
             var y = Whole((height - body.LineHeight) / 2);
-            if (slid)
-            {
-                Slides(y);
-                return;
-            }
-
             if (bar is not null && lines.LineBar > 0 && !narrow)
             {
                 var x = right - hold - Gap - lines.LineBar;
@@ -450,27 +442,6 @@ public static class ItemRows
             pieces.Add(new ItemPiece(ItemPieceAt.Also, new GraphBox(start + named + FamilySpace.S2, y + Drop(), Math.Min(room - named, needs), caption.LineHeight), also, caption));
         }
 
-        // [S-21618] One line with a slider: the name and the slider to the right, every row's at one place. Under 260 the name over a bar that says the
-        // level, for the slider would have no travel worth it. The names' column is the list's widest, in Body where that holds it, else in Caption.
-        void Slides(double y)
-        {
-            var widest = Math.Max(names, measure.Of(name, nameStep));
-            var share = Whole(width * NameShare);
-            if (width < SliderFrom)
-            {
-                var over = Whole((height - caption.LineHeight - FamilySpace.LeastInset - FamilyShape.Track) / 2);
-                pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(start, over, Math.Max(0, first - start), caption.LineHeight), name, caption with { SemiBold = item.Strong }));
-                track = new GraphBox(start, over + caption.LineHeight + FamilySpace.LeastInset, Math.Max(0, first - start), FamilyShape.Track);
-                return;
-            }
-
-            var small = widest > share;
-            var column = small ? share : Whole(widest);
-            var x = start + column + Gap;
-            pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(start, small ? y + Drop() : y, column, small ? caption.LineHeight : body.LineHeight), name, small ? caption with { SemiBold = item.Strong } : nameStep));
-            slider = new GraphBox(x, Whole((height - ItemSliders.Bar) / 2), Math.Max(0, first - x), ItemSliders.Bar);
-        }
-
         void Stack()
         {
             var sentence = headline && measure.Of(name, nameStep) > first - start && !measure.Breaks(name.Text, nameStep, first - start);
@@ -478,11 +449,6 @@ public static class ItemRows
 
             // [S-21595] A bar on the whole width takes the room of line 2: the name, the bar, the last line.
             var second = sentence || (density == ItemDensity.Regular && bar is not null && !narrow && third is { IsEmpty: false }) ? null : lines.Second;
-            if (item.Slider is not null)
-            {
-                second = null;
-            }
-
             // The rows under the name: each line of facts, the bar between two of them.
             var facts = new List<(ItemLine Line, ItemPieceAt At, bool Bar)>();
             var beside = density == ItemDensity.Dense && bar is not null && !narrow && second?.Right is null;
@@ -516,11 +482,10 @@ public static class ItemRows
 
             var laid = facts.Select(f => (f.At, f.Bar, Fact: Fact(f.Line, f.Bar, moved: onLast && f.At == facts[^1].At))).Where(f => f.Bar || !f.Fact.IsEmpty).ToList();
             var under = density == ItemDensity.Regular && bar is not null && !narrow;
-            var slides = item.Slider is not null && right - start >= ItemSliders.Least;
 
             // The lines that are there, no place held for one that is not.
             var nameTall = sentence ? 2 * HeadlinePitch : body.LineHeight;
-            var tall = nameTall + laid.Sum(f => f.Fact.Tall) + (slides ? ItemSliders.Band : 0)
+            var tall = nameTall + laid.Sum(f => f.Fact.Tall)
                 + (under ? BarBand + FamilyShape.Track + (laid.Count > 0 ? BarBand : 0) : 0);
 
             // [S-21594] The letters stand in the middle, not their lines: a first line has more over its capitals than a last one has under its base line.
@@ -529,12 +494,6 @@ public static class ItemRows
             var y = Whole(Math.Max(0, (height - tall - lift) / 2));
             FirstLine(y, sentence ? 2 : 1);
             y += nameTall;
-            if (slides)
-            {
-                slider = new GraphBox(start, y + Whole((ItemSliders.Band - ItemSliders.Bar) / 2), right - start, ItemSliders.Bar);
-                y += ItemSliders.Band;
-            }
-
             // The bar stands under the name and what is on line 2, over the last line.
             for (var i = 0; i < laid.Count; i++)
             {
@@ -696,6 +655,34 @@ public static class ItemRows
             pieces.Add(new ItemPiece(ItemPieceAt.End, new GraphBox(right - wideWords, y + (step == caption ? Drop() : 0), wideWords, step.LineHeight), words, step, Align: InkAlign.End));
             Before(y);
         }
+    }
+
+    /// <summary>
+    /// [S-21618] An item with a slider: its picture, the slider, its button, centred on one line in every item size. It says no name and no end (the
+    /// picture says what it is; the name is its tooltip and the slider's own), so every slider of a list starts and ends at one place. In a
+    /// narrow row the button leaves before the slider; the picture stands at every width: nothing else tells the rows apart.
+    /// </summary>
+    private static ItemRowLay Slid(double side, double inset, double width, double height, double controls)
+    {
+        side = Math.Min(side, Math.Min(Math.Max(0, width - (2 * inset)), height));
+        GraphBox Middle(double x, double wide, double tall) => new(x, Whole((height - tall) / 2), wide, tall);
+        var start = inset + (side > 0 ? side + FamilySpace.GlyphGap : 0);
+        var right = width - inset;
+        GraphBox? buttons = null;
+        if (controls > 0 && right - start - controls - Gap >= SliderLeast)
+        {
+            buttons = Middle(right - controls, controls, Math.Min(height, ItemControls.SlotSquare));
+            right -= controls + Gap;
+        }
+
+        var slides = right - start >= SliderLeast;
+        return new ItemRowLay([])
+        {
+            Lead = side > 0 ? Middle(!slides ? Whole((width - side) / 2) : inset, side, side) : null,
+            Slider = slides ? Middle(start, right - start, ItemSliders.Bar) : null,
+            Controls = buttons,
+            TextStart = start,
+        };
     }
 
     /// <summary>The name's words: primary, secondary where muted (read), tertiary where done.</summary>

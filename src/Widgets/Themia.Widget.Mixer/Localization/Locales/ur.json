@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "صرف ابھی چلنے والی ایپس",
-  "mixer.cfg.iconsLabel": "ایپ آئیکنز",
   "mixer.cfg.systemLabel": "سسٹم کی آوازیں",
   "mixer.countPlaying": {
     "one": "{count} چل رہی ہے",

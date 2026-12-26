@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "Yalnızca şu an çalan uygulamalar",
-  "mixer.cfg.iconsLabel": "Uygulama simgeleri",
   "mixer.cfg.systemLabel": "Sistem sesleri",
   "mixer.countPlaying": {
     "one": "{count} çalıyor",

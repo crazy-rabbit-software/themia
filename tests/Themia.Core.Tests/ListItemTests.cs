@@ -547,15 +547,16 @@ public sealed class ListItemTests
     [InlineData(1140, 3)]
     public void S21600_a_kind_whose_item_needs_more_states_its_columns_least(double width, int columns)
     {
-        Assert.Equal(columns, ItemLayout.Columns(width, least: ItemRows.SliderColumn));
-        Assert.Equal(columns, ItemLayout.Lay(ItemStyle.DenseList, 20, width, 100, WidgetGround.Card, ItemShape.Device with { ColumnLeast = ItemRows.SliderColumn }, ItemCells.Base, Grid).Columns);
+        const double Least = 380;
+        Assert.Equal(columns, ItemLayout.Columns(width, least: Least));
+        Assert.Equal(columns, ItemLayout.Lay(ItemStyle.DenseList, 20, width, 100, WidgetGround.Card, ItemShape.Device with { ColumnLeast = Least }, ItemCells.Base, Grid).Columns);
         Assert.Equal(300, ItemShape.Device.ColumnLeast);
         Assert.Equal(300, default(ItemShape).ColumnLeast);
 
-        // Each column has room for a slider's whole row.
-        for (var card = ItemRows.SliderColumn; card <= 1600; card += 10)
+        // Each column has the room the kind asked for.
+        for (var card = Least; card <= 1600; card += 10)
         {
-            Assert.True(card / ItemLayout.Columns(card, least: ItemRows.SliderColumn) >= ItemRows.SliderColumn);
+            Assert.True(card / ItemLayout.Columns(card, least: Least) >= Least);
         }
     }
 
@@ -1616,63 +1617,34 @@ public sealed class ListItemTests
     }
 
     [Fact]
-    public void S21618_sliders_on_one_line_stand_in_one_column_and_leave_to_a_bar_where_they_have_no_travel()
+    public void S21618_an_item_with_a_slider_is_its_picture_the_slider_and_its_button_on_one_line_whatever_its_name()
     {
-        Item App(string name, string state) => new(name, name, new ItemLead("x", Key: "x"), End: state.Length > 0 ? ItemEnd.Text(state) : null) { Slider = new ItemSlider(40, _ => { }) };
-        Item[] apps = [App("Spotify", "Playing"), App("Microsoft Teams (work)", ""), App("Game", "Muted")];
-        ItemRowLay Of(Item app, double width) => ItemRows.Lay(app, ItemLines.Of(app, ItemDensity.Compact, []), ItemDensity.Compact, width, 30, Measure, controls: 22, held: 42, names: 154);
-
-        foreach (var width in Enumerable.Range(0, 60).Select(i => 160.0 + (i * 10)))
+        Item App(string name) => new(name, name, new ItemLead("x", Key: "x"), End: ItemEnd.Text("Playing")) { Slider = new ItemSlider(40, _ => { }), Lines = new ItemLines { Lead = ItemLeadKind.Picture } };
+        foreach (var (density, height, side) in new[] { (ItemDensity.Compact, 30.0, 16.0), (ItemDensity.Regular, 60, 32) })
         {
-            var laid = apps.Select(a => Of(a, width)).ToList();
-            Assert.All(laid, l => Assert.NotNull(l.Controls));
-
-            // The widest name, 139 at most in Caption, has 40 % of the row at the most: a kind says it shorter before that.
-            Assert.Equal(width < 260, laid.All(l => l.Slider is null));
-            Assert.Equal(width < 260, laid.All(l => l.Bar is not null));
-            Assert.Single(laid.Select(l => l.Slider).Distinct());
-            Assert.All(laid, l => Assert.Null(l[ItemPieceAt.End]));
-            foreach (var lay in laid)
+            ItemRowLay Of(string name, double width) => ItemRows.Lay(App(name), App(name).Lines!, density, width, height, Measure, controls: 22);
+            var button = false;
+            for (var width = 100.0; width <= 900; width += 10)
             {
-                var name = lay[ItemPieceAt.Name]!;
-                Assert.True(name.Box.Width <= (width < 260 ? width : width * 0.4));
-                Assert.InRange(name.Box.Y + name.Box.Height, 0, 30);
-                if (lay.Slider is { } slider)
-                {
-                    Assert.True(slider.X >= name.Box.X + name.Box.Width + 12);
-                    Assert.Equal(lay.Controls!.Value.X - 12, slider.X + slider.Width);
-                }
+                var (lay, other) = (Of("Spotify", width), Of("Microsoft Teams (work)", width));
+                Assert.Empty(lay.Pieces);
+                Assert.Null(lay.Bar);
+                Assert.Equal((lay.Lead, lay.Slider, lay.Controls), (other.Lead, other.Slider, other.Controls));
+
+                // The picture at every width, the slider over all that is left, on the inset at both ends.
+                Assert.Equal((12.0, side), (lay.Lead!.Value.X, lay.Lead.Value.Width));
+                var slider = lay.Slider!.Value;
+                Assert.Equal(12 + side + 8, slider.X);
+                Assert.Equal((lay.Controls?.X - 12) ?? width - 12, slider.X + slider.Width);
+                Assert.True(slider.Width >= ItemRows.SliderLeast, $"{density}, {width}: {slider.Width}");
+                Assert.All(new[] { lay.Lead.Value, slider, lay.Controls ?? slider }, b => Assert.Equal(height / 2, b.Y + (b.Height / 2)));
+
+                // The button leaves before the slider does, and never comes and goes.
+                Assert.True(!button || lay.Controls is not null);
+                button = lay.Controls is not null;
             }
+
+            Assert.True(button);
         }
-
-        var narrow = Of(apps[0], 200);
-        Assert.Equal((4.0, 16.0, 22.0, 4.0), (narrow[ItemPieceAt.Name]!.Box.Y, narrow[ItemPieceAt.Name]!.Box.Height, narrow.Bar!.Value.Y, narrow.Bar!.Value.Height));
-
-        // Regular says the state over the slider's end at every width, the slider under both.
-        foreach (var width in new[] { 160.0, 230, 300, 590 })
-        {
-            var tall = ItemRows.Lay(apps[0], ItemLines.Of(apps[0], ItemDensity.Regular, []), ItemDensity.Regular, width, 60, Measure, controls: 22);
-            var end = tall[ItemPieceAt.End]!.Box;
-            Assert.Equal(tall.Slider!.Value.X + tall.Slider!.Value.Width, end.X + end.Width);
-            Assert.True(end.Y + end.Height <= tall.Slider!.Value.Y);
-        }
-    }
-
-    [Fact]
-    public void S21618_a_name_whole_over_its_bar_is_whole_before_the_slider()
-    {
-        var app = new Item("vlc", "VLC media player", null, End: ItemEnd.Text("Playing")) { Slider = new ItemSlider(40, _ => { }) };
-        var type = 0.0;
-        foreach (var width in Enumerable.Range(160, 500))
-        {
-            var lay = ItemRows.Lay(app, ItemLines.Of(app, ItemDensity.Compact, []), ItemDensity.Compact, width, 30, Measure, controls: 22, held: 42, names: Measure.Wide("VLC media player", FamilyType.Body));
-            var name = lay[ItemPieceAt.Name]!;
-            Assert.True(Measure.Of(name.Words, name.Step) <= name.Box.Width, $"{width}: cut to {name.Box.Width}");
-            Assert.True(name.Step.FontSize >= type, $"{width}: smaller than one narrower");
-            type = name.Step.FontSize;
-            Assert.True(width < 380 || lay.Slider is not null);
-        }
-
-        Assert.Equal(FamilyType.Body.FontSize, type);
     }
 }
