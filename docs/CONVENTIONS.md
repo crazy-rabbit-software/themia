@@ -327,12 +327,13 @@ one window, is a `PageView` too ([S-20485]).
 
 ## View links
 
-**View links** (SPEC "VIEW-LINKS", [S-3300]..[S-3311], [S-11900]..[S-11958]; docs/WIDGET-KIT.md 19):
-what is pointed at in one widget lights the same thing in the others of the view. A kind declares what it
+**View links** (SPEC "VIEW-LINKS", [S-3300]..[S-3311], [S-11900]..[S-11966], [S-24530]..[S-24557]; docs/WIDGET-KIT.md 19):
+what is pointed at in one widget is marked in the others, on every display: never the hover fill, what is meant stays and the rest steps back, a card
+that is one thing gets the accent ring. A part says what it is and what it belongs to (`LinkTie`). A kind declares what it
 publishes and follows in its descriptor (`WidgetDescriptor.Links`, a `LinkUse`; its code names exactly
 those `LinkTopics`, `S11906_`), keys through `LinkKeys` only, joins through `WidgetLinks` and draws the one
-look through `LinkLights`/`LinkLook`/`LinkCard` (hover fill; selected fill and accent pill; others at
-0.6 or 0.3). SPEC's topic table is made from the descriptors (`S11907_`).
+look through `LinkLights`/`LinkCard`/`CardLinks`. A widget with days follows `HoveredDate` or says why not
+(`S24530_`). `--check links` drives it all. SPEC's topic table is made from the descriptors (`S11907_`).
 
 ## Data sources
 

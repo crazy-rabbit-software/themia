@@ -1103,8 +1103,8 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   edge (its base's item, its graph inside it, `ItemMark`), in the card's corners (`IWidgetCorners`); where it opens
   something it takes the item layer's row fill at rest, hover and pressed (`ItemFill`, as every row that opens; WR-13:
   exactly the item under the pointer; WR-12: only its fill changes). A metric that opens nothing (its kind has no source,
-  a place not set yet) lights nothing. A drive's card lights through the same item while its drive is pointed at
-  elsewhere on the view ([S-11903]): one fill, never two. `--hover`/`--pressed` renders show it.
+  a place not set yet) lights nothing. While its drive, its place or its day is pointed at
+  elsewhere the card is marked, never filled ([S-24533]). `--hover`/`--pressed` renders show it.
 - **[S-14706]** **A click opens its source**, declared on its kind (`MetricKind.Opens`, a `MetricOpen`: the target for the
   card's config), one path for every metric, the page its family's own widgets open
   (`MetricOpens`): the processor's, the memory's and the graphics' facts Task Manager ([S-2011]); the network's and the

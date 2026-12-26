@@ -53,8 +53,8 @@ host's `DiskHostTests`.
 - **[S-2016]** A click on the card ([S-2000]) opens Task Manager (`CardOpen.TaskManager`, the system
   folder's `Taskmgr.exe`); the module decides it (`DiskSource.Opens`).
 - View links: a reading of one drive is that drive as a card: the pointer on it publishes the drive and the card
-  takes the hover fill, over its whole box, under the pointer and while it is pointed at elsewhere; every drive together
-  takes no part ([S-11950], [S-11953], [S-11962], [S-11963]).
+  takes the hover fill, over its whole box; pointed at in another widget the card is marked; every drive together
+  takes no part ([S-11950], [S-11953], [S-11962], [S-24533]).
 
 Needs a manual pass: the meter on a live desktop (a copy moving the chart, a USB drive chosen then
 removed, all drives).

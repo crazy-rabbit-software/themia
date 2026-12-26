@@ -5,52 +5,32 @@ using Xunit;
 namespace Themia.Modules.Tests;
 
 /// <summary>
-/// [S-11940] [S-11965] [S-11966] A part is keyed by what it is, never by what it carries: a contact is a person, a mail
-/// is its message, an event its event; no mail, meeting, task or day lights for a person, and no event or task for a day.
+/// [S-11940] [S-24530] Who takes part for a person and a task: a contact is a person; a mail, a meeting and an event are themselves and belong to
+/// theirs, so a contact pointed at means every one of them and one mail means the contact, never the sender's other mails.
 /// </summary>
 public sealed class ViewLinksPersonKindsTests
 {
     private static LinkUse Links(string id) => ModuleRegistry.Widgets.Single(m => m.Descriptor.Id.Value == id).Descriptor.Links;
 
     [Fact]
-    public void S11940_a_contact_alone_lights_for_a_person_and_publishes_one()
+    public void S11940_every_widget_that_knows_a_person_publishes_and_follows_one()
     {
-        var followers = ModuleRegistry.Widgets
-            .Where(m => m.Descriptor.Links.Follows.Contains(LinkTopicId.HoveredPerson))
-            .Select(m => m.Descriptor.Id.Value);
-        var publishers = ModuleRegistry.Widgets
-            .Where(m => m.Descriptor.Links.Publishes.Contains(LinkTopicId.HoveredPerson))
-            .Select(m => m.Descriptor.Id.Value)
-            .Order(StringComparer.Ordinal);
+        string[] people = ["calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "contact", "contacts", "email", "meeting"];
+        IEnumerable<string> Of(Func<LinkUse, IReadOnlyList<LinkTopicId>> side)
+            => ModuleRegistry.Widgets.Where(m => side(m.Descriptor.Links).Contains(LinkTopicId.HoveredPerson)).Select(m => m.Descriptor.Id.Value).Order(StringComparer.Ordinal);
 
-        Assert.Equal(["contact", "contacts"], followers);
-        Assert.Equal(["contact", "contacts"], publishers);
-    }
-
-    [Fact]
-    public void S11966_a_mail_is_its_message_never_its_sender()
-    {
-        Assert.Equal(LinkUse.Both(LinkTopicId.HoveredMessage).Topics, Links("email").Topics);
+        Assert.Equal(people, Of(l => l.Follows));
+        Assert.Equal(people, Of(l => l.Publishes));
     }
 
     [Theory]
-    [InlineData("meeting")]
-    [InlineData("calendar")]
-    [InlineData("calendarWeek")]
-    [InlineData("calendarStrip")]
-    [InlineData("calendarDay")]
-    public void S11965_an_event_is_its_event_never_its_organiser(string id)
+    [InlineData("email", LinkTopicId.HoveredMessage)]
+    [InlineData("meeting", LinkTopicId.HoveredEvent)]
+    [InlineData("calendar", LinkTopicId.HoveredEvent)]
+    [InlineData("tasks", LinkTopicId.HoveredTask)]
+    public void S11965_an_item_is_itself_first(string id, LinkTopicId topic)
     {
-        var links = Links(id);
-
-        Assert.Contains(LinkTopicId.HoveredEvent, links.Publishes);
-        Assert.Contains(LinkTopicId.HoveredEvent, links.Follows);
-        Assert.DoesNotContain(LinkTopicId.HoveredPerson, links.Follows);
-    }
-
-    [Fact]
-    public void S11965_a_task_list_lights_for_no_day()
-    {
-        Assert.Empty(Links("tasks").Topics);
+        Assert.Contains(topic, Links(id).Publishes);
+        Assert.Contains(topic, Links(id).Follows);
     }
 }

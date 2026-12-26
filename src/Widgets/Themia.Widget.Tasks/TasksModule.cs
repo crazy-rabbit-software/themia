@@ -1,3 +1,4 @@
+using Themia.Core.Links;
 using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
 using Themia.App.Shell;
@@ -34,6 +35,7 @@ public sealed class TasksModule : IWidgetModule
         Glyph = Glyphs.Task,
         Sizing = c => Sizing((TasksConfig)c),
         Traits = WidgetTraits.HasItems,
+        Links = LinkUse.Both(LinkTopicId.HoveredTask, LinkTopicId.HoveredDate),
         Add = new(AddFolderId.CalendarMail, 1, 1, Popular: 5),
     };
 

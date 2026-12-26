@@ -8,28 +8,19 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-3620]..[S-3625] [S-11923] The calendar's place on its view's links ([S-3300]): the selected day it
-/// shares with the other calendar widgets there, the range it was paged to, the event under the pointer
-/// and the day under the pointer. Who follows what is Core (<see cref="CalendarShare"/>); this publishes,
+/// shares with the other calendar widgets there, the range it was paged to, and what of its days and events is
+/// under a pointer ([S-24530]). Who follows what is Core (<see cref="CalendarShare"/>); this publishes,
 /// listens and redraws. Without a board (a host with no view) the selection is the widget's own.
 /// </summary>
 internal sealed partial class CalendarView
 {
-    /// <summary>[S-3623] Every event element drawn now, so a hover from another widget dims without a redraw.</summary>
-    private readonly List<(FrameworkElement Element, CalendarEvent Event)> _eventElements = [];
-
     private readonly WidgetLinks _links = new();
 
-    /// <summary>
-    /// [S-11923] The days drawn now (cells, heads): the day pointed at anywhere on the view lights.
-    /// [S-11965] An event is never its day: its chip or row lights for the event alone.
-    /// </summary>
-    private readonly LinkLights<DateLink> _days;
+    /// <summary>[S-24531] What is drawn of days and events now, each by what it is and belongs to.</summary>
+    private readonly LinkLights _lights;
 
     /// <summary>[S-3620] The selected day, this widget's or another's on the view; also the keys' cursor day ([S-3624]).</summary>
     private DateOnly? _selected;
-
-    /// <summary>[S-3623] The event another widget's pointer is on.</summary>
-    private EventLink? _linkedHover;
 
     /// <summary>[S-3622] A day the agenda's list goes to once it is laid.</summary>
     private DateOnly? _agendaJump;
@@ -38,22 +29,17 @@ internal sealed partial class CalendarView
     private bool SelectedInView => _selected is { } day && InView(day);
 
     /// <summary>The topics followed, once; <see cref="WidgetLinks"/> watches them again on every join.</summary>
-    private LinkLights<DateLink> FollowLinks()
+    private LinkLights FollowLinks()
     {
         // [S-3305] A view shown again: what was selected there is followed at once.
         _links.Follow(LinkTopics.SelectedDate, OnSelectedElsewhere);
-        _links.Follow(LinkTopics.HoveredEvent, OnHoveredElsewhere);
-        return new LinkLights<DateLink>(_links, LinkTopics.HoveredDate);
+        return new LinkLights(_links, LinkTopics.HoveredDate, LinkTopics.HoveredEvent, LinkTopics.HoveredPerson);
     }
 
     private void JoinLinks(LinkBoard? board) => _links.Join(board);
 
     /// <summary>Leave the board (Detach): this widget's hovers go with it, the selection stays ([S-3304]).</summary>
-    private void LeaveLinks()
-    {
-        _links.Leave();
-        _linkedHover = null;
-    }
+    private void LeaveLinks() => _links.Leave();
 
     /// <summary>
     /// [S-3620] Select a day (null: let the selection go), here and on the view: every calendar there
@@ -136,106 +122,29 @@ internal sealed partial class CalendarView
     }
 
     /// <summary>
-    /// [S-11923] A day's cell, head, heading or row: it publishes its day while the pointer is on it and takes
-    /// the item layer's hover fill while that day is pointed at anywhere on the view. A hover never moves
-    /// or pages the calendar. <paramref name="rest"/> puts back a face of its own (a selected day's fill).
+    /// [S-11923] A day's cell: it publishes its day and has the hover fill while the pointer is on it. <paramref name="rest"/> puts back a face
+    /// of its own (a selected day's fill).
     /// </summary>
-    private void LinkDay(FrameworkElement element, DateOnly day, ItemRole role = ItemRole.Row, Action? rest = null)
-        => _days.Row(element, new DateLink(day), role: role, rest: rest);
+    private void LinkDay(FrameworkElement element, DateOnly day, Action? rest = null) => _lights.Row(element, [Day(day)], rest: rest);
 
-    /// <summary>
-    /// [S-11923] A day whose face is its own (today's disc, a square in its first event's colour): it publishes
-    /// its day under the pointer and is never repainted for one.
-    /// </summary>
-    private void PublishDay(FrameworkElement element, DateOnly day)
+    /// <summary>[S-22927] A day whose room is not filled under the pointer (a square, a column of the week): it publishes its day alone.</summary>
+    private void MarkDay(FrameworkElement element, DateOnly day) => _lights.Mark(element, [Day(day)]);
+
+    /// <summary>What a day's face is drawn of beside its room (its number, its square, its booked time): it stands and steps back as the day.</summary>
+    private T EchoDay<T>(T element, DateOnly day)
+        where T : UIElement
     {
-        var link = new DateLink(day);
-        void Left()
-        {
-            if (link.Equals(_days.Pointed))
-            {
-                _days.Point(null);
-            }
-        }
-
-        element.PointerEntered += (_, _) => _days.Point(link);
-        element.PointerExited += (_, _) => Left();
-        element.PointerCanceled += (_, _) => Left();
-        element.PointerCaptureLost += (_, _) => Left();
+        _lights.Echo(element, [Day(day)]);
+        return element;
     }
 
-    /// <summary>[S-3623] An event drawn: it lights the same event in the other calendars while pointed at, and dims when another is.</summary>
-    private void LinkEvent(FrameworkElement element, CalendarEvent item)
-    {
-        DrawnEvent(element, item);
-        element.PointerEntered += (_, _) => PointAt(item);
-        element.PointerExited += (_, _) => PointAt(null);
-    }
+    /// <summary>[S-3623] An event drawn, on <paramref name="day"/> where it stands under one: itself, and of its days and its organiser.</summary>
+    private void LinkEvent(FrameworkElement element, CalendarEvent item, DateOnly? day = null)
+        => _lights.Mark(element, CalendarShare.Ties(item, TimeZoneInfo.Local, day));
 
-    /// <summary>An event's element stands: whole, or dimmed beside the one pointed at elsewhere.</summary>
-    private void DrawnEvent(FrameworkElement element, CalendarEvent item)
-    {
-        _eventElements.Add((element, item));
+    /// <summary>[S-15791] What is no event (a birthday, "+2"): it belongs to its day, and is nothing while an event is pointed at.</summary>
+    private void LinkOther(FrameworkElement element, params IEnumerable<DateOnly> days)
+        => _lights.Mark(element, days.Select(d => LinkTie.Of(LinkTopics.HoveredDate, new DateLink(d))));
 
-        // [S-15791] The event pointed at elsewhere drawn now: every part drawn before it dims too (they were drawn whole while
-        // it was not yet here), not only those drawn after it.
-        if (_linkedHover is { } hovered && !CalendarShare.Dimmed(hovered, item))
-        {
-            OnHoveredElsewhere(hovered);
-        }
-        else
-        {
-            element.Opacity = EventStrength(_linkedHover, item);
-        }
-    }
-
-    /// <summary>The pointer is on <paramref name="item"/>'s element here (null: it left; [S-3304] only this widget's own hover goes with it).</summary>
-    private void PointAt(CalendarEvent? item)
-    {
-        _links.Set(LinkTopics.HoveredEvent, item is null ? null : CalendarShare.Key(item));
-        if (item is not null)
-        {
-            // It replaces whatever another widget lit: nothing here stays dimmed by it.
-            OnHoveredElsewhere(null);
-        }
-    }
-
-    private void OnHoveredElsewhere(EventLink? value)
-    {
-        _linkedHover = value;
-
-        foreach (var (element, item) in _eventElements)
-        {
-            element.Opacity = EventStrength(value, item);
-        }
-
-        // [S-15791] A birthday's chip is no event: it is among the others while an event drawn here is the one.
-        var others = OthersStrength(value);
-        foreach (var mark in _otherMarks)
-        {
-            mark.Opacity = others;
-        }
-    }
-
-    /// <summary>[S-15791] The parts that are no event (a birthday's chip or dot): in the set of marks, never the event pointed at.</summary>
-    private readonly List<FrameworkElement> _otherMarks = [];
-
-    /// <summary>[S-15791] A part that is no event, drawn now: whole, or the links' "less" while an event drawn here is pointed at elsewhere.</summary>
-    private void LinkOther(FrameworkElement element)
-    {
-        _otherMarks.Add(element);
-        element.Opacity = OthersStrength(_linkedHover);
-    }
-
-    private double OthersStrength(EventLink? hovered)
-        => hovered is not null && _eventElements.Any(drawn => !CalendarShare.Dimmed(hovered, drawn.Event)) ? LinkEmphasis.Others(pointed: true, picked: false) : 1;
-
-    /// <summary>
-    /// [S-3623] [S-11902] An event's chip against the event pointed at elsewhere: whole, or the links' "less"
-    /// (0.6) while another event this calendar draws is the one; an event it does not draw dims nothing.
-    /// </summary>
-    private double EventStrength(EventLink? hovered, CalendarEvent item)
-        => CalendarShare.Dimmed(hovered, item) && _eventElements.Any(drawn => !CalendarShare.Dimmed(hovered, drawn.Event))
-            ? LinkEmphasis.Others(pointed: true, picked: false)
-            : 1;
+    private static LinkTie? Day(DateOnly day) => LinkTie.It(LinkTopics.HoveredDate, new DateLink(day));
 }

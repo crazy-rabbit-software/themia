@@ -707,7 +707,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
             // [S-1281] What the edge the list runs to cuts fades while more follow, as in the kit's lists: the foot, and a horizontal list's right edge.
             var (from, to) = down ? (box.Y, box.Bottom) : (box.X, box.X + box.Width);
-            view.Opacity = from > _lay.Header + LayoutMath.Tolerance ? ListFade.Opacity(from, to, viewBottom, more) : ListFade.Cut(to, viewBottom);
+            LinkShade.Own(view, from > _lay.Header + LayoutMath.Tolerance ? ListFade.Opacity(from, to, viewBottom, more) : ListFade.Cut(to, viewBottom));
         }
 
         for (var i = 0; i < _views.Count; i++)

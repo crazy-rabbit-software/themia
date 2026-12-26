@@ -37,8 +37,8 @@ public sealed class ScreenTimeModule : IWidgetModule
         Sizing = c => Sizing((ScreenTimeConfig)c),
         Traits = WidgetTraits.None,
         Links = LinkUse.Of(
-            [],
-            [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp, LinkTopicId.SelectedDate]),
+            [LinkTopicId.HoveredDate],
+            [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp, LinkTopicId.SelectedDate, LinkTopicId.HoveredDate]),
 
         // A reading: the readings' run of System, after Ping; its app list (screenTimeApps) is in the lists' run.
         Add = new(AddFolderId.System, 0, 10),

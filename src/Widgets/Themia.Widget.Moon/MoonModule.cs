@@ -1,3 +1,4 @@
+using Themia.Core.Links;
 using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
 using Themia.App.Shell;
@@ -30,6 +31,7 @@ public sealed class MoonModule : IWidgetModule
         Glyph = Glyphs.Moon,
         Sizing = c => MoonLayout.Sizing((MoonConfig)c),
         Traits = WidgetTraits.None,
+        Links = LinkUse.Of([LinkTopicId.HoveredPlace], [LinkTopicId.HoveredPlace, LinkTopicId.HoveredDate]),
         Add = new(AddFolderId.Weather, 1, 2),
     };
 

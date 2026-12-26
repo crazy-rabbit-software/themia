@@ -180,13 +180,19 @@ public static class FamilyShape
     public const double SecondShade = Themia.Core.Widgets.SelectionLook.Faded;
 
     /// <summary>
-    /// [S-11902] While a thing is pointed at in another widget of the view, how strong a chart's or a set
-    /// of marks' other parts stay (a factor on the part's own opacity): still read, plainly not the point.
+    /// [S-24532] [S-11902] While a thing is pointed at in another widget, how strong the parts stay that are not it
+    /// (a factor on the part's own opacity): still read, plainly not the point.
     /// </summary>
-    public const double LinkPointed = 0.6;
+    public const double LinkPointed = 0.4;
 
     /// <summary>[S-11902] While a thing is picked (a sticky selection) on the view, how strong the other parts stay.</summary>
     public const double LinkPicked = 0.3;
+
+    /// <summary>[S-24534] How long a part takes to step back and return.</summary>
+    public static readonly TimeSpan LinkFade = TimeSpan.FromMilliseconds(120);
+
+    /// <summary>[S-24533] The line round a card that is what another widget points at.</summary>
+    public const double LinkMark = 2;
 
     /// <summary>[S-11901] The accent pill at a picked row's start: its width and height.</summary>
     public const double LinkPillWidth = 3;

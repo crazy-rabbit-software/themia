@@ -1,3 +1,4 @@
+using Themia.Core.Links;
 using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
 using Themia.Core.Localization;
@@ -34,6 +35,7 @@ public sealed class DateModule : IWidgetModule
         Glyph = Glyph,
         Sizing = config => Sizing(config as DateConfig ?? new DateConfig()),
         Traits = WidgetTraits.OneReadout,
+        Links = LinkUse.Both(LinkTopicId.HoveredDate),
         // [S-6907] Beside the clock, among the time's widgets.
         Add = new(AddFolderId.Time, 0, 4),
     };

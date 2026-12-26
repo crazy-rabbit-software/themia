@@ -72,7 +72,7 @@ internal sealed partial class ForecastDaysView : Panel
         for (var i = 0; i < _days.Count; i++)
         {
             Draw(i);
-            if (plan.Lists)
+            if (Linked is not null)
             {
                 Linked?.Invoke(_days[i], week.Days[i].Day);
             }
@@ -134,7 +134,7 @@ internal sealed partial class ForecastDaysView : Panel
                 day.Arrange(new Rect(place.X, place.Y, place.Width, place.Height));
 
                 // [S-1281] The rows near the foot fade while more are below, as every list's.
-                day.Opacity = place.Y > 0 ? ListFade.Opacity(place.Y, place.Bottom, plan.Height, more) : ListFade.Cut(place.Bottom, plan.Height);
+                LinkShade.Own(day, place.Y > 0 ? ListFade.Opacity(place.Y, place.Bottom, plan.Height, more) : ListFade.Cut(place.Bottom, plan.Height));
                 day.Follows(plan.Form != ForecastForm.Grid && place.Y > 0);
             }
         }

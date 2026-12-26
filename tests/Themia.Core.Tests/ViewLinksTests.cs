@@ -9,29 +9,6 @@ public sealed class ViewLinksTests
     private static readonly AppLink Chrome = new("chrome");
 
     [Fact]
-    public void S3300_one_board_per_view_id()
-    {
-        var registry = new LinkRegistry();
-
-        Assert.Same(registry.For("home"), registry.For("home"));
-        Assert.NotSame(registry.For("home"), registry.For("work"));
-        Assert.Equal(2, registry.Count);
-    }
-
-    [Fact]
-    public void S3300_views_do_not_share_values()
-    {
-        var registry = new LinkRegistry();
-        var home = registry.For("home").Join();
-        var work = registry.For("work").Join();
-
-        home.Set(LinkTopics.SelectedApp, Code);
-
-        Assert.Equal(Code, home.Get(LinkTopics.SelectedApp));
-        Assert.Null(work.Get(LinkTopics.SelectedApp));
-    }
-
-    [Fact]
     public void S3301_topics_are_distinct_and_carry_their_lifetime()
     {
         Assert.Equal(LinkLifetime.Hover, LinkTopics.HoveredApp.Lifetime);
@@ -158,34 +135,21 @@ public sealed class ViewLinksTests
     }
 
     [Fact]
-    public void S3305_a_view_switch_keeps_the_selection_for_when_it_comes_back()
+    public void S3305_S24550_a_view_switch_takes_the_hover_and_keeps_the_pick_for_the_next_view()
     {
-        var registry = new LinkRegistry();
+        var board = new LinkBoard();
 
         // The widgets of the view detach on the switch away …
-        var before = registry.For("home").Join();
+        var before = board.Join();
         before.Set(LinkTopics.HoveredApp, Code);
         before.Set(LinkTopics.SelectedApp, Chrome);
         before.Dispose();
 
-        // … and attach again on the way back.
-        var after = registry.For("home").Join();
+        // … and those of the next one attach.
+        var after = board.Join();
         Assert.Null(after.Get(LinkTopics.HoveredApp));
         Assert.Equal(Chrome, after.Get(LinkTopics.SelectedApp));
-        Assert.Equal(1, registry.For("home").MemberCount);
-    }
-
-    [Fact]
-    public void S3305_a_deleted_view_takes_its_board()
-    {
-        var registry = new LinkRegistry();
-        registry.For("home").Join().Set(LinkTopics.SelectedApp, Code);
-        registry.For("work");
-
-        registry.Retain(["work"]);
-
-        Assert.Equal(1, registry.Count);
-        Assert.Null(registry.For("home").Peek(LinkTopics.SelectedApp));
+        Assert.Equal(1, board.MemberCount);
     }
 
     [Fact]

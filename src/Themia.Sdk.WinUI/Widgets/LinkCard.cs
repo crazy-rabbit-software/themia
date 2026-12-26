@@ -5,46 +5,53 @@ using Themia.Core.Links;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-11903] A whole card that is one thing (a drive's card, a meter of one drive, a folder on its drive): the
-/// pointer on the parts it is told about (<see cref="Publishes"/>) publishes <see cref="Key"/> on the topic, and
-/// the card takes the item layer's hover fill over its whole box (<see cref="LinkLook.Card"/>, [S-11963]) while the
-/// pointer is on the card itself ([S-11962]) and while that thing is pointed at elsewhere on the view, as the next
-/// meeting does for its event. A card that is no such thing (<see cref="Key"/> null) takes no part. What it shows is
-/// <see cref="LinkCardState{T}"/>'s; painted only when that changes, never rebuilt.
+/// [S-24533] A whole card that is one thing (a drive's card, today's date, a place's weather): the pointer on the parts it is told about
+/// (<see cref="Publishes"/>) points at its <see cref="Ties"/>. Under the pointer the card itself has the item layer's hover fill ([S-11962]); while
+/// another widget points at what it is, it is marked ([S-24533]). A card that is nothing takes no part. What it shows is
+/// <see cref="LinkCardState"/>'s; painted only when that changes, never rebuilt.
 /// </summary>
-public sealed class LinkCard<T>
-    where T : class, IEquatable<T>
+public sealed class LinkCard
 {
     private readonly WidgetLinks _links;
     private readonly FrameworkElement _card;
-    private readonly LinkCardState<T> _state;
+
+    /// <summary>[S-24540] The place's topic where the card has one: it says its place, for the others to know whether a mark tells anything.</summary>
+    private readonly LinkTopic<PlaceLink>? _place;
+    private readonly LinkCardState _state;
+    private readonly bool _fills;
     private readonly List<UIElement> _parts = [];
     private LinkLight _shown;
 
     /// <param name="links">The widget's place on the links.</param>
-    /// <param name="topic">The hover topic the card is a thing of, named by the kind.</param>
-    /// <param name="card">The view, as a whole card: the pointer on it lights it.</param>
-    public LinkCard(WidgetLinks links, LinkTopic<T> topic, FrameworkElement card)
+    /// <param name="card">The view, as a whole card.</param>
+    /// <param name="fills">Whether the pointer on the card fills it; not where the card lights for what a click on it opens (<see cref="OpensLight"/>) or does nothing on one.</param>
+    /// <param name="topics">What the card is or belongs to, named by the kind.</param>
+    public LinkCard(WidgetLinks links, FrameworkElement card, bool fills, params LinkTopic[] topics)
     {
-        _links = links;
-        _card = card;
-        _state = new LinkCardState<T>(() => links.Get(topic), value => links.Set(topic, value));
-        links.Follow(topic, _ => Light());
-    }
-
-    /// <summary>The thing the card is now (its drive), or null for none.</summary>
-    public T? Key
-    {
-        get => _state.Key;
-        set
+        ArgumentNullException.ThrowIfNull(links);
+        ArgumentNullException.ThrowIfNull(topics);
+        (_links, _card, _fills) = (links, card, fills);
+        _place = topics.OfType<LinkTopic<PlaceLink>>().FirstOrDefault();
+        HashSet<LinkTopicId> picks = [.. topics.Select(t => t.Picks).OfType<LinkTopicId>()];
+        _state = new LinkCardState(
+            links.Elsewhere, links.Point, topic => topic != LinkTopicId.HoveredPlace || links.Tells(topic), topic => picks.Contains(topic) ? links.Picked(topic) : null);
+        foreach (var topic in topics)
         {
-            _state.Key = value;
-            Light();
+            links.Follow(topic, Light);
         }
     }
 
-    /// <summary>Whether the card is lit now: under the pointer, or its thing pointed at elsewhere on the view.</summary>
-    public bool Lit => _shown != LinkLight.None;
+    /// <summary>What the card is now (its drive), and belongs to; none: nothing.</summary>
+    public void Is(params IEnumerable<LinkTie?> ties)
+    {
+        _state.Ties = LinkTie.All(ties);
+        if (_place is { } place)
+        {
+            _links.Offer(place, _state.Ties.FirstOrDefault(t => t.Topic == place.Id)?.Value as PlaceLink);
+        }
+
+        Light();
+    }
 
     /// <summary>The pointer on <paramref name="part"/> (the card, its header, its path) publishes the card's thing.</summary>
     public void Publishes(UIElement part)
@@ -61,6 +68,7 @@ public sealed class LinkCard<T>
         part.PointerExited += OnLeft;
         part.PointerCanceled += OnLeft;
         part.PointerCaptureLost += OnLeft;
+        LinkProbe.Wired?.Invoke(part, () => Point(part, on: true), () => Point(part, on: false));
     }
 
     /// <summary>Let go of every part's pointer (Detach) and of the hover this card set.</summary>
@@ -73,6 +81,7 @@ public sealed class LinkCard<T>
             part.PointerExited -= OnLeft;
             part.PointerCanceled -= OnLeft;
             part.PointerCaptureLost -= OnLeft;
+            LinkProbe.Unwired?.Invoke(part);
         }
 
         _parts.Clear();
@@ -82,9 +91,12 @@ public sealed class LinkCard<T>
 
     /// <summary>The pointer is on a part; [S-20520] on the card itself it is on its thing only over its item.</summary>
     private void OnPointed(object sender, PointerRoutedEventArgs args)
+        => Point((UIElement)sender, !ReferenceEquals(sender, _card) || CardItem.Holds(_card, args));
+
+    private void OnLeft(object sender, PointerRoutedEventArgs args) => Point((UIElement)sender, on: false);
+
+    private void Point(UIElement part, bool on)
     {
-        var card = ReferenceEquals(sender, _card);
-        var on = !card || CardItem.Holds(_card, args);
         if (on == _state.Pointing)
         {
             return;
@@ -92,7 +104,7 @@ public sealed class LinkCard<T>
 
         if (on)
         {
-            _state.Enter(wholeCard: card);
+            _state.Enter(wholeCard: ReferenceEquals(part, _card));
         }
         else
         {
@@ -102,15 +114,10 @@ public sealed class LinkCard<T>
         Light();
     }
 
-    private void OnLeft(object sender, PointerRoutedEventArgs args)
-    {
-        _state.Leave();
-        Light();
-    }
-
     private void Light()
     {
         var light = _state.Light;
+        light = light == LinkLight.Pointed && !_fills ? LinkLight.None : light;
         if (light == _shown)
         {
             return;

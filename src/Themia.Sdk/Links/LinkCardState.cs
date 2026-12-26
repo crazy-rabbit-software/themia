@@ -1,51 +1,48 @@
 namespace Themia.Core.Links;
 
 /// <summary>
-/// [S-11903] [S-11950] What a whole card that is one thing (a drive's card, a meter of one drive, a folder on its
-/// drive) publishes and how it stands, apart from drawing it. The pointer on a part the card publishes from sets
-/// <see cref="Key"/> on the topic; the card is lit (<see cref="LinkLight.Pointed"/>, the item layer's hover fill
-/// over the whole card) while the pointer is on the card itself ([S-11962], owner 2026-11-19: the hovered card shows
-/// its hover) and while its thing is what the view's board holds and the pointer is not on one of its own parts
-/// (the echo: another card of the same drive).
+/// [S-24533] What a whole card that is one thing (a drive's card, today's date, a place's weather) publishes and how it stands, apart from drawing it.
+/// The pointer on a part the card publishes from points at its <see cref="Ties"/>; on the card itself it is lit as under the pointer ([S-11962]).
+/// While another widget points at what it is, it is marked ([S-24533]): it has no other parts that could step back.
 /// <para>
-/// [S-11964] What the board holds is read when asked (<c>board</c>), never remembered from the last change heard: a member
-/// never hears its own change ([S-3303]), so a card that took a hover over from another (the same value set again
-/// owns it silently, [S-3304]) and then let it go would keep the value it last heard and stay lit with nothing
-/// pointed at.
+/// [S-11964] What the board holds is read when asked, never remembered from the last change heard.
 /// </para>
 /// </summary>
-public sealed class LinkCardState<T>
-    where T : class, IEquatable<T>
+public sealed class LinkCardState
 {
-    private readonly Func<T?> _board;
-    private readonly Func<T?, bool> _publish;
-    private T? _key;
-    private bool _pointing;
+    private readonly Func<LinkTopicId, LinkHeld?> _elsewhere;
+    private readonly Action<IReadOnlyList<LinkTie>> _publish;
+    private readonly Func<LinkTopicId, bool> _tells;
+    private readonly Func<LinkTopicId, object?> _picked;
+    private IReadOnlyList<LinkTie> _ties = [];
     private bool _onCard;
 
-    /// <param name="board">What the topic holds on the view's board now (null: nothing, or no board).</param>
-    /// <param name="publish">Set the topic (null: let go of this card's own hover).</param>
-    public LinkCardState(Func<T?> board, Func<T?, bool> publish)
+    /// <param name="elsewhere">What another widget points at, by topic.</param>
+    /// <param name="publish">This card's pointer is on a thing of these ties; none: it left.</param>
+    /// <param name="tells">[S-24540] Whether a mark for the topic says anything (cards of more than one place are shown); null: always.</param>
+    /// <param name="picked">What is picked, by the hover topic of the same thing; null: the card shows no pick.</param>
+    public LinkCardState(
+        Func<LinkTopicId, LinkHeld?> elsewhere, Action<IReadOnlyList<LinkTie>> publish, Func<LinkTopicId, bool>? tells = null, Func<LinkTopicId, object?>? picked = null)
     {
-        ArgumentNullException.ThrowIfNull(board);
+        ArgumentNullException.ThrowIfNull(elsewhere);
         ArgumentNullException.ThrowIfNull(publish);
-        _board = board;
-        _publish = publish;
+        (_elsewhere, _publish, _tells, _picked) = (elsewhere, publish, tells ?? (static _ => true), picked ?? (static _ => null));
     }
 
-    /// <summary>The thing the card is now (its drive), or null for none: it then publishes nothing and is never lit.</summary>
-    public T? Key
+    /// <summary>What the card is now and belongs to; none: it publishes nothing and is never lit.</summary>
+    public IReadOnlyList<LinkTie> Ties
     {
-        get => _key;
+        get => _ties;
         set
         {
-            if (Equals(_key, value))
+            ArgumentNullException.ThrowIfNull(value);
+            if (_ties.SequenceEqual(value))
             {
                 return;
             }
 
-            _key = value;
-            if (_pointing)
+            _ties = value;
+            if (Pointing)
             {
                 _publish(value);
             }
@@ -53,7 +50,7 @@ public sealed class LinkCardState<T>
     }
 
     /// <summary>Whether the pointer is on one of the parts the card publishes from.</summary>
-    public bool Pointing => _pointing;
+    public bool Pointing { get; private set; }
 
     /// <summary>
     /// The pointer came onto a part the card publishes from: publish its thing. <paramref name="wholeCard"/>: the part
@@ -62,46 +59,33 @@ public sealed class LinkCardState<T>
     /// </summary>
     public void Enter(bool wholeCard)
     {
-        if (_key is null)
+        if (_ties.Count == 0)
         {
             return;
         }
 
-        _pointing = true;
-        _onCard = wholeCard;
-        _publish(_key);
+        (Pointing, _onCard) = (true, wholeCard);
+        _publish(_ties);
     }
 
     /// <summary>The pointer left (or the card let go of its parts): let go of the hover this card set.</summary>
     public void Leave()
     {
-        if (!_pointing)
+        if (!Pointing)
         {
             return;
         }
 
-        _pointing = false;
-        _onCard = false;
-        _publish(null);
+        (Pointing, _onCard) = (false, false);
+        _publish([]);
     }
 
     /// <summary>How the whole card stands now.</summary>
     public LinkLight Light
-    {
-        get
-        {
-            if (_key is null)
-            {
-                return LinkLight.None;
-            }
+        => _ties.Count == 0 ? LinkLight.None
+            : _onCard ? LinkLight.Pointed
+            : !Pointing && _ties.Any(Meant) ? LinkLight.Meant : LinkLight.None;
 
-            if (_onCard)
-            {
-                return LinkLight.Pointed;
-            }
-
-            // Its own part's hover is on the board while the pointer is there: that is no echo.
-            return !_pointing && _key.Equals(_board()) ? LinkLight.Pointed : LinkLight.None;
-        }
-    }
+    private bool Meant(LinkTie tie)
+        => (_elsewhere(tie.Topic) is { } held && tie.Meant(held) && _tells(tie.Topic)) || (tie.Is && tie.Value.Equals(_picked(tie.Topic)));
 }

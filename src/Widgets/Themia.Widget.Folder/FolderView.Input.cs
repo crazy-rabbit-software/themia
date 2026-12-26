@@ -257,19 +257,19 @@ internal partial class FolderView
         {
             visual.Hovered = true;
             Paint(visual);
-            PointItem(visual, on: true);
         }
 
         void Exited(object sender, PointerRoutedEventArgs e)
         {
             visual.Hovered = false;
             Paint(visual);
-            PointItem(visual, on: false);
         }
 
         visual.Root.PointerEntered += Entered;
         visual.Root.PointerExited += Exited;
         visual.Root.PointerCanceled += Exited;
+
+        LinkItem(visual);
 
         // [S-15778] What the item shows under the pointer, for the renders' --hover and --pressed (WR-13): its hover.
         PointerPreview.Register(visual.Root, _ =>
@@ -317,7 +317,7 @@ internal partial class FolderView
         var path = visual.Entry.FullPath;
         var cue = new SelectionCue(
             _selection.IsSelected(path),
-            visual.Hovered || PointedElsewhere(visual), // [S-11945] the file pointed at elsewhere on the view, as under the pointer
+            visual.Hovered,
             _selection.IsFocus(path),
             _selection.Cues,
             _active,

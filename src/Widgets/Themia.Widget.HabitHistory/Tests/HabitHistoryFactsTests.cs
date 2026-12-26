@@ -18,8 +18,8 @@ public sealed class HabitHistoryFactsTests
     private static Habit Habit(string id, params IEnumerable<int> ago)
         => new(id, id, [.. ago.Select(d => HabitPeriods.At(Today.Start.AddDays(-d).AddHours(12), Daily, TimeZoneInfo.Utc).Key)]);
 
-    private static HabitHistoryFacts Of(Habit[] habits, DateOnly? pointed = null, bool writable = true)
-        => new(HabitRecord.Of(habits, Today, Daily, TimeZoneInfo.Utc), Daily, DayOfWeek.Monday, writable, pointed);
+    private static HabitHistoryFacts Of(Habit[] habits, bool writable = true)
+        => new(HabitRecord.Of(habits, Today, Daily, TimeZoneInfo.Utc), Daily, DayOfWeek.Monday, writable);
 
     /// <summary>Two habits, one done each day of a year, the other every second.</summary>
     private static readonly Habit[] Two = [Habit("a", Enumerable.Range(0, 365)), Habit("b", Enumerable.Range(0, 365).Where(d => d % 2 == 0))];
@@ -86,13 +86,21 @@ public sealed class HabitHistoryFactsTests
     }
 
     [Fact]
-    public void S19225_a_day_pointed_at_keeps_its_strength_and_the_others_step_back()
+    public void S19225_every_mark_of_a_day_says_which_day_it_is()
     {
         var day = new DateOnly(2026, 10, 14);
         var target = Of(Two).Weeks(276, 80, dots: false).OfType<MeterTarget>().Last(t => HabitHistoryFacts.DayOf(t.Key) == day);
         Assert.NotEmpty(target.Tip);
-        var (rest, lit) = (Fills(Of(Two).Weeks(276, 80, dots: false)), Fills(Of(Two, day).Weeks(276, 80, dots: false)));
-        Assert.Equal(1, rest.Zip(lit).Count(p => p.First.Strength == p.Second.Strength));
+
+        // The squares, a habit's row and the columns: what the links keep whole while the rest steps back ([S-24531]).
+        IReadOnlyList<MeterMark>[] graphs = [Of(Two).Weeks(276, 80, dots: false), Of(Two).Rows(276, 90, Ruler), Of(Two).Blocks(276, 80)];
+        Assert.All(graphs, marks =>
+        {
+            var days = Fills(marks).Select(m => HabitHistoryFacts.DayOf(m.Of)).ToList();
+            Assert.DoesNotContain(null, days);
+            Assert.Contains(day, days);
+            Assert.True(days.Distinct().Count() > 7);
+        });
     }
 
     [Fact]

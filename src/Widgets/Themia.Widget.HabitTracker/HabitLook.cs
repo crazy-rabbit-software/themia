@@ -28,6 +28,9 @@ internal sealed class HabitLook : IKitLook
     /// <summary>Set before the list draws.</summary>
     public HabitRows? Rows { get; set; }
 
+    /// <summary>[S-24530] A square of the week was drawn: its place on the links, by its day.</summary>
+    public Action<FrameworkElement, DateOnly>? Linked { get; set; }
+
     public RowBlock Draw(KitItem item, KitDraw draw)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -120,7 +123,7 @@ internal sealed class HabitLook : IKitLook
     }
 
     /// <summary>[S-22681] The last seven periods as squares, the current one the last: done quiet, the current one in the whole accent, open the track.</summary>
-    private static Canvas Week(HabitRows rows, int index)
+    private Canvas Week(HabitRows rows, int index)
     {
         var week = new Canvas { Width = HabitWeek.Width, Height = HabitWeek.Side, VerticalAlignment = VerticalAlignment.Center };
         for (var i = 0; i < HabitWeek.Days; i++)
@@ -137,6 +140,11 @@ internal sealed class HabitLook : IKitLook
             };
             Canvas.SetLeft(square, i * HabitWeek.Pitch);
             week.Children.Add(square);
+            if (HabitPeriods.Day(rows.Record.Periods[ago], rows.Cadence.Period) is { } day)
+            {
+                Linked?.Invoke(square, day);
+            }
+
             if (ago < Math.Max(1, rows.Record.Since))
             {
                 // Before the first tick there is no data: nothing is said of such a day.

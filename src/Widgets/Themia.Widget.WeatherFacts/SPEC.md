@@ -92,5 +92,6 @@ with their translations, and the words of the records). Tests: `Tests/WeatherFac
   present and the hours goes. Tests `WeatherFactCardsTests.S15560_`.
 - **[S-24377]** The shared **Time format** and **Temperature unit** (root [S-24372]) are on the pages of the facts whose card writes one: a time on all but
   today's high and low, the wind and the cloud cover; a temperature on the temperature, how it feels, the humidity (its dew point) and today's high and low. Test `WeatherFactCardsTests.S24377_`.
+- View links: the card is its place; one of a day ahead belongs to that day, one of now goes with today ([S-24530], [S-24533], [S-24540]).
 
 Needs a live pass: the cards against the real service, a group of fact cards placed and joined on the desktop.

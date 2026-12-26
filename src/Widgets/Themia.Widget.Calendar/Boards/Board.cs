@@ -37,8 +37,8 @@ public enum BoardPaint
     Calendar,
 }
 
-/// <summary>A filled box; <paramref name="Opens"/>: the event it is, which a click opens.</summary>
-public sealed record BoardFill(GraphBox Box, BoardPaint Paint, ColourRole Role = ColourRole.Clear, string? Colour = null, double Opacity = 1, double Radius = 0, CalendarEvent? Opens = null)
+/// <summary>A filled box; <paramref name="Opens"/>: the event it is, which a click opens; <paramref name="Of"/>: the event it is drawn for beside what is clicked.</summary>
+public sealed record BoardFill(GraphBox Box, BoardPaint Paint, ColourRole Role = ColourRole.Clear, string? Colour = null, double Opacity = 1, double Radius = 0, CalendarEvent? Opens = null, CalendarEvent? Of = null)
     : BoardPart(Box);
 
 /// <summary>An event's Join.</summary>

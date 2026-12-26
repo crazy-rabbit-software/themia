@@ -32,11 +32,8 @@ internal sealed partial class CalendarView
     /// <summary>The list as last drawn; null while it is not.</summary>
     private AgendaLines? _listed;
 
-    /// <summary>The event each of the list's rows shows now: the list draws other items in the same rows.</summary>
-    private readonly Dictionary<FrameworkElement, CalendarEvent> _listRows = [];
-
-    /// <summary>The rows that hear the pointer, each once.</summary>
-    private readonly HashSet<FrameworkElement> _heard = [];
+    /// <summary>The list's rows on the links now: the list draws other items in the same rows.</summary>
+    private readonly HashSet<FrameworkElement> _listRows = [];
 
     private ItemList NewList(IWidgetHost host)
     {
@@ -199,34 +196,33 @@ internal sealed partial class CalendarView
     // ---- its items --------------------------------------------------------------------------------------
 
     /// <summary>
-    /// What only the calendar knows of a row: its tooltip and its links across widgets ([S-3623]). [S-11965] A row is its event alone, never the day it
-    /// is listed under.
+    /// What only the calendar knows of a row: its tooltip and its links across widgets ([S-3623]). A row is its event, of the day it is
+    /// listed under.
     /// </summary>
     private void DecorateListed(Item item, FrameworkElement row)
     {
+        _listRows.Add(row);
+        var at = _listed?.Items.ToList().FindIndex(i => i.Id == item.Id) ?? -1;
+        DateOnly? day = at < 0 ? null : _listed!.Days[at];
         if (item.Event?.Event is not { } ev)
         {
-            LinkOther(row);
+            LinkOther(row, day is { } on ? [on] : []);
             return;
         }
 
         ToolTipService.SetToolTip(row, Describe(ev));
-        _listRows[row] = ev;
-        DrawnEvent(row, ev);
-        if (_heard.Add(row))
-        {
-            row.PointerEntered += (_, _) => PointAt(_listRows.GetValueOrDefault(row));
-            row.PointerExited += (_, _) => PointAt(null);
-        }
+        LinkEvent(row, ev, day);
     }
 
     /// <summary>The list draws its items again: what its rows showed is forgotten.</summary>
     private void ForgetListed()
     {
-        _eventElements.RemoveAll(drawn => _listRows.ContainsKey(drawn.Element));
-        _otherMarks.RemoveAll(mark => mark is ItemView);
+        foreach (var row in _listRows)
+        {
+            _lights.Remove(row);
+        }
+
         _listRows.Clear();
-        _heard.RemoveWhere(row => row.Parent is null); // taken down
     }
 
     private IReadOnlyList<KitAction> ActionsOf(Item item)

@@ -434,9 +434,25 @@ public sealed partial class ModuleConformanceTests
         return parts;
     }
 
-    /// <summary>A file's code without its comments and without the light of the whole card (<c>LinkLook.Opens</c>, [S-15745]): the card's, not an item's.</summary>
+    /// <summary>
+    /// A file's code without its comments and without what draws nothing on an item: the light and the mark of the whole card (<c>LinkLook.Opens</c>,
+    /// [S-15745]; <c>CardLinks</c> and a <c>LinkCard</c> that does not fill, [S-24533]) and the links of a graph's marks, which step back and are never
+    /// filled ([S-24531]: <c>LinkLights</c> without a <c>Row</c>).
+    /// </summary>
     private static string Code(string file)
-        => string.Join('\n', File.ReadAllLines(file).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal))).Replace("LinkLook.Opens(", "(", StringComparison.Ordinal);
+    {
+        var code = string.Join('\n', File.ReadAllLines(file).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)))
+            .Replace("LinkLook.Opens(", "(", StringComparison.Ordinal)
+            .Replace("CardLinks", string.Empty, StringComparison.Ordinal);
+        if (code.Contains("fills: false", StringComparison.Ordinal) && !code.Contains("fills: true", StringComparison.Ordinal))
+        {
+            code = Regex.Replace(code, @"\bLinkCard\b", string.Empty);
+        }
+
+        return code.Contains("new LinkLights(", StringComparison.Ordinal) && !code.Contains(".Row(", StringComparison.Ordinal)
+            ? Regex.Replace(code, @"\bLinkLights\b", string.Empty)
+            : code;
+    }
 
     [Theory]
     [MemberData(nameof(WidgetsOrNone))]

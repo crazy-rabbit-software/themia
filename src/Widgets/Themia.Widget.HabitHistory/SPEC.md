@@ -31,8 +31,8 @@ Tests: `Tests/HabitHistoryTests.cs`, `Tests/HabitHistoryFactsTests.cs` (run by `
   and as many habits as have a line of 22; a narrower field has the rows without names. A click on a habit's current cell ticks it, one write through the pool's path ([S-1421]). Tests `HabitHistoryFactsTests.S21173_`.
 - **[S-21174]** **Blocks per day**: a column a period, 21 or in a field under 200 wide 12, a block from the foot for each habit done; one bar as high where the habits are too many
   for blocks; none done keeps a foot. Tests `HabitHistoryFactsTests.S21174_`.
-- **[S-19225]** **View links** (`HoveredDate`, published and followed): under a daily cadence the periods of the squares, the dots and the blocks publish their day; the day pointed at keeps
-  its strength and the others step back ([S-11902], [S-11924]). A habit's own cells publish nothing ([S-11965]). Tests `HabitHistoryFactsTests.S19225_`.
+- **[S-19225]** **View links** (`HoveredDate`, published and followed): under a daily cadence every period drawn (squares, dots, blocks, a habit's own
+  cells) is its day; the day pointed at, here or in another widget, keeps its strength and the others step back ([S-11902], [S-11924]). Tests `HabitHistoryFactsTests.S19225_`.
 - **[S-19226]** **Its page** (`HabitHistoryMenu`, [S-3719]): its style on the Layout tab ([S-21170]) and the
   habit widgets' one **Habit list** submenu and, under a divider, **Resets** and the custom period's **Interval**
   (`HabitMenuLines`, the tracker's too: the lists on this PC, the shown one's Name, Add a list, Delete this list always asked). Tests

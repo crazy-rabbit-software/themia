@@ -893,8 +893,8 @@ Shared dates and events on a view ([S-3300], [S-3311]):
 - **[S-3622]** The agenda keeps its own range (its date range from today, [S-3636]) and scrolls to the
   selected day: the first event on or after it (`AgendaLines.First`); a day after every event moves nothing.
 - **[S-3623]** The event under the pointer is shared (`HoveredEvent`, `EventLink(account, calendar,
-  id)`, a hover): while it is pointed at in one calendar, every other calendar on the view that draws it
-  keeps it whole and its other events at the links' 0.6 ([S-11902]; `CalendarShare.Dimmed`), without a
+  id)`, a hover): while it is pointed at in one calendar, every other calendar that draws it
+  keeps it whole and lets the rest step back ([S-24531]; `CalendarShare.Ties`), without a
   redraw; a calendar that does not draw it changes nothing; the same provider id in another
   account or calendar is another event. The hover goes when the pointer leaves, the chip is redrawn
   or its widget leaves ([S-3304]).

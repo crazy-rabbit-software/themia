@@ -44,6 +44,12 @@ public enum LinkTopicId
 
     /// <summary>[S-11966] A mail message under the pointer, by its account and the provider's id.</summary>
     HoveredMessage = 11,
+
+    /// <summary>[S-24540] A place under the pointer: a weather or air card's, by its rounded coordinates.</summary>
+    HoveredPlace = 12,
+
+    /// <summary>[S-24541] A task under the pointer, by its list and id.</summary>
+    HoveredTask = 13,
 }
 
 /// <summary>[S-3302] How long a shared value lives.</summary>
@@ -65,15 +71,19 @@ public enum LinkLifetime
 /// <summary>[S-3301] A topic without its value type, for the board's bookkeeping.</summary>
 public abstract class LinkTopic
 {
-    private protected LinkTopic(LinkTopicId id, LinkLifetime lifetime)
+    private protected LinkTopic(LinkTopicId id, LinkLifetime lifetime, LinkTopicId? picks)
     {
         Id = id;
         Lifetime = lifetime;
+        Picks = picks;
     }
 
     public LinkTopicId Id { get; }
 
     public LinkLifetime Lifetime { get; }
+
+    /// <summary>The hover topic whose thing this one picks (<see cref="LinkTopics.SelectedDate"/>: a day), or null.</summary>
+    public LinkTopicId? Picks { get; }
 
     public override string ToString() => Id.ToString();
 }
@@ -85,8 +95,8 @@ public abstract class LinkTopic
 public sealed class LinkTopic<T> : LinkTopic
     where T : class, IEquatable<T>
 {
-    internal LinkTopic(LinkTopicId id, LinkLifetime lifetime)
-        : base(id, lifetime)
+    internal LinkTopic(LinkTopicId id, LinkLifetime lifetime, LinkTopicId? picks = null)
+        : base(id, lifetime, picks)
     {
     }
 }
@@ -124,6 +134,12 @@ public sealed record DeviceLink(string Address);
 /// </summary>
 public sealed record MessageLink(string Account, string Message);
 
+/// <summary>[S-24540] A place, by <see cref="LinkKeys.Place"/>: its coordinates to a hundredth of a degree.</summary>
+public sealed record PlaceLink(string Spot);
+
+/// <summary>[S-24541] One task: the account or the list on this PC that holds it, and its id there.</summary>
+public sealed record TaskLink(string List, string Task);
+
 /// <summary>[S-3311] A run of days, both ends included. Built in order whichever way round the ends are given.</summary>
 public sealed record RangeLink
 {
@@ -145,9 +161,9 @@ public static class LinkTopics
 {
     public static readonly LinkTopic<AppLink> HoveredApp = new(LinkTopicId.HoveredApp, LinkLifetime.Hover);
 
-    public static readonly LinkTopic<AppLink> SelectedApp = new(LinkTopicId.SelectedApp, LinkLifetime.Sticky);
+    public static readonly LinkTopic<AppLink> SelectedApp = new(LinkTopicId.SelectedApp, LinkLifetime.Sticky, LinkTopicId.HoveredApp);
 
-    public static readonly LinkTopic<DateLink> SelectedDate = new(LinkTopicId.SelectedDate, LinkLifetime.Sticky);
+    public static readonly LinkTopic<DateLink> SelectedDate = new(LinkTopicId.SelectedDate, LinkLifetime.Sticky, LinkTopicId.HoveredDate);
 
     public static readonly LinkTopic<RangeLink> VisibleRange = new(LinkTopicId.VisibleRange, LinkLifetime.Sticky);
 
@@ -167,276 +183,11 @@ public static class LinkTopics
 
     public static readonly LinkTopic<MessageLink> HoveredMessage = new(LinkTopicId.HoveredMessage, LinkLifetime.Hover);
 
+    public static readonly LinkTopic<PlaceLink> HoveredPlace = new(LinkTopicId.HoveredPlace, LinkLifetime.Hover);
+
+    public static readonly LinkTopic<TaskLink> HoveredTask = new(LinkTopicId.HoveredTask, LinkLifetime.Hover);
+
     /// <summary>Every topic, in its id's order.</summary>
     public static IReadOnlyList<LinkTopic> All { get; } =
-        [HoveredApp, SelectedApp, SelectedDate, VisibleRange, HoveredEvent, HoveredInstant, HoveredDate, HoveredPerson, HoveredFile, HoveredDrive, HoveredDevice, HoveredMessage];
-}
-
-/// <summary>
-/// [S-3300] One view's shared interaction state: what is hovered and what is selected, by topic.
-/// <para>
-/// Widgets take part through a <see cref="LinkMember"/> (<see cref="Join"/>): join in Attach,
-/// dispose in Detach. A member never hears its own change ([S-3303]), so a widget that lights a
-/// row and publishes it does not light it twice. UI thread only: the board has no lock, because
-/// every caller is a widget view and every view lives on the one UI thread ([S-3306]).
-/// </para>
-/// </summary>
-public sealed class LinkBoard
-{
-    private const string Scope = "links";
-
-    private readonly Dictionary<LinkTopicId, Entry> _values = [];
-    private readonly List<LinkMember> _members = [];
-
-    /// <summary>Widgets taking part right now. A view that is not shown has none ([S-3305]).</summary>
-    public int MemberCount => _members.Count;
-
-    /// <summary>
-    /// [S-11908] While the app is in edit mode nothing is published: a pointer over a card being arranged
-    /// lights nothing elsewhere. Going quiet takes every hover away (telling the members); a selection stays.
-    /// </summary>
-    public bool Quiet
-    {
-        get => _quiet;
-        set
-        {
-            if (_quiet == value)
-            {
-                return;
-            }
-
-            _quiet = value;
-            if (value)
-            {
-                foreach (var id in _values.Where(pair => pair.Value.Lifetime == LinkLifetime.Hover).Select(pair => pair.Key).ToList())
-                {
-                    _values.Remove(id);
-                    Notify(id, null);
-                }
-            }
-        }
-    }
-
-    private bool _quiet;
-
-    /// <summary>Take part: watch topics and publish to them until the member is disposed.</summary>
-    public LinkMember Join()
-    {
-        var member = new LinkMember(this);
-        _members.Add(member);
-        return member;
-    }
-
-    /// <summary>The value a topic holds now, or null.</summary>
-    public T? Peek<T>(LinkTopic<T> topic)
-        where T : class, IEquatable<T>
-        => _values.TryGetValue(topic.Id, out var entry) ? (T)entry.Value : null;
-
-    internal bool Set<T>(LinkTopic<T> topic, T? value, LinkMember source)
-        where T : class, IEquatable<T>
-    {
-        var had = _values.TryGetValue(topic.Id, out var entry);
-
-        if (value is not null && _quiet)
-        {
-            return false;
-        }
-
-        if (value is null)
-        {
-            // [S-3304] A hover belongs to whoever set it: a late "pointer left" from one widget never
-            // clears what another has lit since.
-            if (!had || (topic.Lifetime == LinkLifetime.Hover && !ReferenceEquals(entry.Owner, source)))
-            {
-                return false;
-            }
-
-            _values.Remove(topic.Id);
-            Notify(topic.Id, source);
-            return true;
-        }
-
-        if (had && value.Equals((T)entry.Value))
-        {
-            // The same value again changes nothing, but the latest to set a hover owns it.
-            _values[topic.Id] = entry with { Owner = source };
-            return false;
-        }
-
-        _values[topic.Id] = new Entry(value, source, topic.Lifetime);
-        Notify(topic.Id, source);
-        return true;
-    }
-
-    internal void Leave(LinkMember member)
-    {
-        _members.Remove(member);
-
-        // [S-3304] A widget that goes takes its hover with it; what it selected stays.
-        foreach (var id in _values.Where(pair => pair.Value.Lifetime == LinkLifetime.Hover && ReferenceEquals(pair.Value.Owner, member))
-            .Select(pair => pair.Key).ToList())
-        {
-            _values.Remove(id);
-            Notify(id, member);
-        }
-    }
-
-    /// <summary>
-    /// Tell every member but <paramref name="source"/>. Over a copy, so a handler may join, leave or
-    /// set another topic; each hears the value as it is when its turn comes, never a stale one.
-    /// </summary>
-    private void Notify(LinkTopicId id, LinkMember? source)
-    {
-        foreach (var member in _members.ToArray())
-        {
-            if (ReferenceEquals(member, source) || member.IsDisposed)
-            {
-                continue;
-            }
-
-            try
-            {
-                member.Deliver(id);
-            }
-            catch (Exception ex)
-            {
-                // One widget failing to redraw must not keep the others from hearing the change.
-                Log.Error(Scope, $"a widget failed handling {id}", ex);
-            }
-        }
-    }
-
-    private readonly record struct Entry(object Value, LinkMember? Owner, LinkLifetime Lifetime);
-}
-
-/// <summary>
-/// [S-3303] One widget's place on a <see cref="LinkBoard"/>. Disposing it unwatches everything and
-/// clears the hovers it set; afterwards every call is a no-op, so a late pointer event from a
-/// detached view is harmless.
-/// </summary>
-public sealed class LinkMember : IDisposable
-{
-    private readonly LinkBoard _board;
-    private readonly Dictionary<LinkTopicId, Action> _watches = [];
-
-    internal LinkMember(LinkBoard board) => _board = board;
-
-    public bool IsDisposed { get; private set; }
-
-    /// <summary>The value a topic holds now, or null.</summary>
-    public T? Get<T>(LinkTopic<T> topic)
-        where T : class, IEquatable<T>
-        => IsDisposed ? null : _board.Peek(topic);
-
-    /// <summary>Hear every change another member makes to <paramref name="topic"/>. One handler per topic: a second replaces the first.</summary>
-    public void Watch<T>(LinkTopic<T> topic, Action<T?> changed)
-        where T : class, IEquatable<T>
-    {
-        ArgumentNullException.ThrowIfNull(changed);
-
-        if (!IsDisposed)
-        {
-            _watches[topic.Id] = () => changed(_board.Peek(topic));
-        }
-    }
-
-    /// <summary>Publish a value, or null to clear it. True when the board changed.</summary>
-    public bool Set<T>(LinkTopic<T> topic, T? value)
-        where T : class, IEquatable<T>
-        => !IsDisposed && _board.Set(topic, value, this);
-
-    /// <summary>Clear a topic. A hover is only cleared by the member that set it ([S-3304]).</summary>
-    public bool Clear<T>(LinkTopic<T> topic)
-        where T : class, IEquatable<T>
-        => Set(topic, null);
-
-    /// <summary>
-    /// [S-3302] Select <paramref name="value"/>, or clear the topic when it is already the selection:
-    /// clicking the selected thing again lets it go. Returns what the topic holds afterwards.
-    /// </summary>
-    public T? Toggle<T>(LinkTopic<T> topic, T value)
-        where T : class, IEquatable<T>
-    {
-        ArgumentNullException.ThrowIfNull(value);
-
-        if (IsDisposed)
-        {
-            return null;
-        }
-
-        _board.Set(topic, value.Equals(_board.Peek(topic)) ? null : value, this);
-        return _board.Peek(topic);
-    }
-
-    public void Dispose()
-    {
-        if (IsDisposed)
-        {
-            return;
-        }
-
-        IsDisposed = true;
-        _watches.Clear();
-        _board.Leave(this);
-    }
-
-    internal void Deliver(LinkTopicId id)
-    {
-        if (_watches.TryGetValue(id, out var handler))
-        {
-            handler();
-        }
-    }
-}
-
-/// <summary>
-/// [S-3300] The boards of every view, by view id: one board per view, however many displays show
-/// it. Boards are made on first use and dropped with their view ([S-3305]). UI thread only.
-/// </summary>
-public sealed class LinkRegistry
-{
-    private readonly Dictionary<string, LinkBoard> _boards = new(StringComparer.Ordinal);
-
-    public int Count => _boards.Count;
-
-    /// <summary>[S-11908] Edit mode: every board is quiet, a board made meanwhile too.</summary>
-    public bool Quiet
-    {
-        get => _quiet;
-        set
-        {
-            _quiet = value;
-            foreach (var board in _boards.Values)
-            {
-                board.Quiet = value;
-            }
-        }
-    }
-
-    private bool _quiet;
-
-    /// <summary>The board of the view with this id, made on first use.</summary>
-    public LinkBoard For(string viewId)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(viewId);
-
-        if (!_boards.TryGetValue(viewId, out var board))
-        {
-            board = new LinkBoard { Quiet = _quiet };
-            _boards[viewId] = board;
-        }
-
-        return board;
-    }
-
-    /// <summary>[S-3305] Keep the boards of these views and drop the rest: a deleted view's selection goes with it.</summary>
-    public void Retain(IEnumerable<string> viewIds)
-    {
-        var live = new HashSet<string>(viewIds, StringComparer.Ordinal);
-
-        foreach (var id in _boards.Keys.Where(id => !live.Contains(id)).ToList())
-        {
-            _boards.Remove(id);
-        }
-    }
+        [HoveredApp, SelectedApp, SelectedDate, VisibleRange, HoveredEvent, HoveredInstant, HoveredDate, HoveredPerson, HoveredFile, HoveredDrive, HoveredDevice, HoveredMessage, HoveredPlace, HoveredTask];
 }

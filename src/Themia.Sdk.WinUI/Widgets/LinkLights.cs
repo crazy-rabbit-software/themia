@@ -10,67 +10,59 @@ using Themia.Sdk.WinUI.Kit;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-11900] [S-11965] The parts of one widget that a hovered (and, where the topic has one, a picked) value lights:
-/// rows (<see cref="Row"/>: the item layer's hover fill, or the selected fill with the accent pill) and
-/// marks (<see cref="Mark"/>: whole, the others at <see cref="FamilyShape.LinkPointed"/> or
-/// <see cref="FamilyShape.LinkPicked"/>). Parts are registered as they are drawn and forgotten with
-/// <see cref="Clear"/>; a change elsewhere repaints fills and opacities only, never rebuilds a row. A part registered
-/// with <c>publishes</c> sets the hover while the pointer is on it (it never scrolls, pages or resizes anything).
-/// Which part stands how is <see cref="LinkPartsState{TPart, T}"/>'s: under this widget's own pointer the part under it
-/// alone, from another widget every part that is the same item.
+/// [S-24531] [S-24532] The parts of one widget on the links, each by its ties (<see cref="LinkTie"/>). Under this widget's own pointer a
+/// <see cref="Row"/> has the item layer's hover fill; what another widget points at never fills anything: the parts meant stay as they are and every
+/// other part, an <see cref="Echo"/> (a text or a fill drawn beside its part) too, steps back. A pick has the selected fill with the accent pill. Parts
+/// are registered as they are drawn and forgotten with <see cref="Clear"/>; a change elsewhere paints fills and opacities only: no part is rebuilt,
+/// moved, scrolled to or resized. Which part stands how is <see cref="LinkPartsState{TPart}"/>'s.
 /// </summary>
-public sealed class LinkLights<T>
-    where T : class, IEquatable<T>
+public sealed class LinkLights
 {
-    private readonly WidgetLinks _links;
-    private readonly LinkTopic<T>? _picked;
-    private readonly LinkPartsState<UIElement, T> _state;
+    private readonly LinkPartsState<UIElement> _state;
     private readonly Dictionary<UIElement, Part> _parts = [];
     private readonly HashSet<UIElement> _wired = [];
 
     /// <param name="links">The widget's place on the links.</param>
-    /// <param name="hovered">The hover topic the parts light for.</param>
-    /// <param name="picked">The sticky topic of the same thing, when it has one (<see cref="LinkTopics.SelectedApp"/>).</param>
-    public LinkLights(WidgetLinks links, LinkTopic<T> hovered, LinkTopic<T>? picked = null)
+    /// <param name="topics">What its parts are or belong to, and the picks it shows (<see cref="LinkTopics.SelectedApp"/>), named by the kind.</param>
+    public LinkLights(WidgetLinks links, params LinkTopic[] topics)
+        : this(links, graph: false, topics)
     {
-        _links = links;
-        _picked = picked;
-        _state = new LinkPartsState<UIElement, T>(() => links.Get(hovered), value => links.Set(hovered, value));
-        links.Follow(hovered, _ =>
+    }
+
+    /// <param name="graph">[S-11902] A graph, whose marks step back beside its own pointer's and the pick, too.</param>
+    public LinkLights(WidgetLinks links, bool graph, params LinkTopic[] topics)
+    {
+        ArgumentNullException.ThrowIfNull(links);
+        ArgumentNullException.ThrowIfNull(topics);
+        HashSet<LinkTopicId> picks = [.. topics.Select(t => t.Picks).OfType<LinkTopicId>()];
+        _state = new LinkPartsState<UIElement>(links.Elsewhere, links.Point, topic => picks.Contains(topic) ? links.Picked(topic) : null) { Graph = graph };
+        foreach (var topic in topics)
         {
-            _state.Heard();
-            Apply();
-        });
-        if (picked is not null)
-        {
-            links.Follow(picked, value =>
+            links.Follow(topic, () =>
             {
-                _state.Picked = value;
+                _state.Heard(hover: topic.Picks is null);
                 Apply();
             });
         }
     }
 
-    /// <summary>Called after the parts were lit again (for what a widget derives: a caption, a total).</summary>
+    /// <summary>Called after the parts were lit again (for what a widget draws itself).</summary>
     public event Action? Changed;
 
-    /// <summary>
-    /// The value pointed at now: this widget's own pointer, else what the view's board holds. [S-11964] Read from the
-    /// board, never remembered from the last change heard: a widget that took a hover over from another (the same
-    /// value set again owns it silently) and then let it go never hears its own clear, and a remembered value would
-    /// keep its row lit with nothing pointed at.
-    /// </summary>
-    public T? Pointed => _state.Pointed;
+    /// <summary>Whether another widget points at something this one shows.</summary>
+    public bool Meets => _state.Meets;
 
-    /// <summary>The value picked on the view now.</summary>
-    public T? Picked => _state.Picked;
-
-    /// <summary>Forget every part (before the widget draws its parts again).</summary>
+    /// <summary>Forget every part (before the widget draws its parts again): each is whole.</summary>
     public void Clear()
     {
         foreach (var element in _wired)
         {
             Unwire(element);
+        }
+
+        foreach (var element in _parts.Keys)
+        {
+            LinkShade.Dim(element, 1, glide: false);
         }
 
         _wired.Clear();
@@ -81,7 +73,12 @@ public sealed class LinkLights<T>
     /// <summary>Forget one part (a mark the widget took down while the rest stay).</summary>
     public void Remove(UIElement element)
     {
-        _parts.Remove(element);
+        ArgumentNullException.ThrowIfNull(element);
+        if (_parts.Remove(element))
+        {
+            LinkShade.Dim(element, 1, glide: false);
+        }
+
         _state.Forget(element);
         if (_wired.Remove(element))
         {
@@ -90,39 +87,25 @@ public sealed class LinkLights<T>
     }
 
     /// <summary>
-    /// [S-11901] A row (or a cell, a card) that is <paramref name="key"/>: lit as pointed or picked;
-    /// <paramref name="publishes"/> sets the hover while the pointer is on it. <paramref name="rest"/> puts
-    /// the row back as the widget draws it when it stops being lit (its default: the item layer's rest fill).
+    /// [S-11901] A row, a cell or a column of <paramref name="ties"/>: the pointer on it publishes them and fills it. <paramref name="rest"/> puts
+    /// it back as the widget draws it when it stops being lit (its default: the item layer's rest fill).
     /// </summary>
-    public void Row(FrameworkElement row, T? key, bool publishes = true, ItemRole role = ItemRole.Row, Action? rest = null)
-        => Add(row, key, new Part(PartKind.Row, role, 1, rest), publishes);
+    public void Row(FrameworkElement row, IEnumerable<LinkTie?> ties, ItemRole role = ItemRole.Row, Action? rest = null)
+        => Add(row, LinkTie.All(ties), new Part(true, role, rest), publishes: true);
+
+    /// <summary>A part whose face is its own (a disc, a chip in its event's colour, a graph's mark): it publishes under the pointer and is never filled.</summary>
+    public void Mark(UIElement mark, IEnumerable<LinkTie?> ties) => Add(mark, LinkTie.All(ties), new Part(false, ItemRole.Row, null), publishes: true);
+
+    /// <summary>What is drawn of a thing beside the part that takes its pointer (a number, a glyph, a bar): it stays or steps back with it.</summary>
+    public void Echo(UIElement element, IEnumerable<LinkTie?> ties) => Add(element, LinkTie.All(ties), new Part(false, ItemRole.Row, null), publishes: false);
 
     /// <summary>
-    /// [S-11902] A mark (a bar, a ring's part, a chip, a day's dot) that is <paramref name="key"/>, drawn at
-    /// <paramref name="opacity"/> of its own: whole while it is the thing, the others less.
+    /// [S-3307] The widget's keyboard cursor (or a part it draws without registering) is on a thing of <paramref name="ties"/>
+    /// (none: it let go): publish it. Nothing here is lit for it ([S-11965]): the cursor's own mark says where it is.
     /// </summary>
-    public void Mark(UIElement mark, T? key, bool publishes = true, double opacity = 1)
-        => Add(mark, key, new Part(PartKind.Mark, ItemRole.Row, opacity, null), publishes);
-
-    /// <summary>
-    /// [S-3307] The widget's keyboard cursor (or a part it draws without registering) is on <paramref name="key"/>
-    /// (null: it let go): publish it. Nothing here is lit for it ([S-11965]): the cursor's own mark says where it is.
-    /// </summary>
-    public void Point(T? key)
+    public void Point(params IEnumerable<LinkTie?> ties)
     {
-        _state.Point(key);
-        Apply();
-    }
-
-    /// <summary>[S-3302] Pick <paramref name="key"/>, or let it go when it is the pick.</summary>
-    public void Pick(T key)
-    {
-        if (_picked is null)
-        {
-            return;
-        }
-
-        _state.Picked = _links.Joined ? _links.Toggle(_picked, key) : Equals(_state.Picked, key) ? null : key;
+        _state.Point(LinkTie.All(ties));
         Apply();
     }
 
@@ -137,7 +120,7 @@ public sealed class LinkLights<T>
         Changed?.Invoke();
     }
 
-    private void Add(UIElement element, T? key, Part part, bool publishes)
+    private void Add(UIElement element, IReadOnlyList<LinkTie> ties, Part part, bool publishes)
     {
         if (_parts.TryGetValue(element, out var before))
         {
@@ -146,9 +129,8 @@ public sealed class LinkLights<T>
         }
 
         _parts[element] = part;
-        _state.Set(element, key);
-
-        if (publishes && _wired.Add(element))
+        var others = _state.Set(element, ties);
+        if (publishes && ties.Count > 0 && _wired.Add(element))
         {
             element.PointerEntered += OnEntered;
             element.PointerExited += OnLeft;
@@ -157,32 +139,32 @@ public sealed class LinkLights<T>
 
             // [S-15781] What the part shows under the pointer, for the renders' --hover and --pressed (WR-13): the part
             // alone lit, as the pointer on it lights it.
-            PointerPreview.Register(element, _ =>
-            {
-                if (_state.Enter(element))
-                {
-                    Apply();
-                }
-            });
+            PointerPreview.Register(element, _ => Enter(element));
+            LinkProbe.Wired?.Invoke(element, () => Enter(element), () => Leave(element));
         }
 
         Paint(element, part, drawn: true);
+        if (others)
+        {
+            // [S-15791] The first part drawn that is meant: those drawn before it step back too.
+            foreach (var (other, drawn) in _parts)
+            {
+                LinkShade.Dim(other, _state.Strength(other), glide: false);
+            }
+        }
     }
 
-    /// <summary>
-    /// One part as it stands now: a mark's opacity; a row painted when its light changes, and a row just drawn when it
-    /// is lit (it was drawn at rest).
-    /// </summary>
+    /// <summary>One part as it stands now: how strong it is, and a row's fill when its light changed (a row just drawn is at rest).</summary>
     private void Paint(UIElement element, Part part, bool drawn)
     {
-        if (part.Kind == PartKind.Mark)
+        LinkShade.Dim(element, _state.Strength(element), glide: !drawn);
+        if (!part.Fills)
         {
-            element.Opacity = part.Opacity * _state.Strength(element);
             return;
         }
 
         // A part drawn again at rest keeps the light it had, so the next Apply puts a row that was lit back.
-        var light = _state.Light(element);
+        var light = _state.Light(element) is (LinkLight.Pointed or LinkLight.Picked) and var lit ? lit : LinkLight.None;
         if (drawn ? light == LinkLight.None : light == part.Shown)
         {
             return;
@@ -204,23 +186,28 @@ public sealed class LinkLights<T>
     private void Unwire(UIElement element)
     {
         PointerPreview.Forget(element);
+        LinkProbe.Unwired?.Invoke(element);
         element.PointerEntered -= OnEntered;
         element.PointerExited -= OnLeft;
         element.PointerCanceled -= OnLeft;
         element.PointerCaptureLost -= OnLeft;
     }
 
-    private void OnEntered(object sender, PointerRoutedEventArgs args)
+    private void OnEntered(object sender, PointerRoutedEventArgs args) => Enter((UIElement)sender);
+
+    private void OnLeft(object sender, PointerRoutedEventArgs args) => Leave((UIElement)sender);
+
+    private void Enter(UIElement element)
     {
-        if (sender is UIElement element && _state.Enter(element))
+        if (_state.Enter(element))
         {
             Apply();
         }
     }
 
-    private void OnLeft(object sender, PointerRoutedEventArgs args)
+    private void Leave(UIElement element)
     {
-        if (sender is not UIElement element || !_parts.TryGetValue(element, out var part))
+        if (!_parts.TryGetValue(element, out var part))
         {
             return;
         }
@@ -231,25 +218,17 @@ public sealed class LinkLights<T>
         }
 
         // An interactive row paints itself at rest as the pointer leaves: one still lit (a pick) is lit again.
-        if (part.Kind == PartKind.Row && part.Shown != LinkLight.None && element is FrameworkElement row)
+        if (part is { Fills: true, Shown: not LinkLight.None } && element is FrameworkElement row)
         {
             LinkLook.Row(row, part.Shown, part.Role);
         }
     }
 
-    private enum PartKind
+    private sealed class Part(bool fills, ItemRole role, Action? rest)
     {
-        Row,
-        Mark,
-    }
-
-    private sealed class Part(PartKind kind, ItemRole role, double opacity, Action? rest)
-    {
-        public PartKind Kind { get; } = kind;
+        public bool Fills { get; } = fills;
 
         public ItemRole Role { get; } = role;
-
-        public double Opacity { get; } = opacity;
 
         public Action? Rest { get; } = rest;
 
@@ -257,10 +236,18 @@ public sealed class LinkLights<T>
     }
 }
 
+/// <summary>[S-24557] What <c>--check links</c> hears of every part that takes the pointer for the links: XAML takes no pointer without a real one.</summary>
+internal static class LinkProbe
+{
+    /// <summary>A part, what the pointer coming onto it does, and what its leaving does.</summary>
+    public static Action<UIElement, Action, Action>? Wired { get; set; }
+
+    public static Action<UIElement>? Unwired { get; set; }
+}
+
 /// <summary>
-/// [S-11901] [S-11904] The one look of a linked row: the item layer's hover fill for a thing pointed at
-/// elsewhere, its selected fill and the accent pill at the start for a thing picked, as if the pointer
-/// or a click were on it. No animation; high contrast is the item layer's own (the system's highlight).
+/// [S-11901] [S-24533] The one look of the links' rows and cards: the item layer's hover fill under the widget's own pointer, its selected fill and
+/// the accent pill at the start for a thing picked, and a card's mark for what another widget points at. High contrast is the item layer's own.
 /// </summary>
 public static class LinkLook
 {
@@ -279,11 +266,11 @@ public static class LinkLook
     }
 
     /// <summary>
-    /// [S-11903] [S-11963] Light the whole card <paramref name="view"/> stands in as <paramref name="light"/>: the card
+    /// [S-11962] [S-11963] Light the whole card <paramref name="view"/> stands in as <paramref name="light"/>: the card
     /// paints the item layer's fill over its whole box, edge to edge and in its own corners
     /// (<see cref="IWidgetSurface.LightCard"/>), never the view's own background, which stops at the inset the card
-    /// gives the view's top and at any margin the view keeps at its foot. A view not yet in its card is lit as it
-    /// loads into it.
+    /// gives the view's top and at any margin the view keeps at its foot. [S-24533] One that is what another widget points at is marked
+    /// in its place (<see cref="IWidgetSurface.MarkCard"/>). A view not yet in its card is lit as it loads into it.
     /// </summary>
     public static void Card(FrameworkElement view, LinkLight light)
     {
@@ -291,7 +278,7 @@ public static class LinkLook
         Wanted.AddOrUpdate(view, new CardLight(light));
         if (SurfaceOf(view) is { } surface)
         {
-            surface.LightCard(State(light));
+            Light(surface, light);
         }
         else if (light != LinkLight.None)
         {
@@ -316,12 +303,16 @@ public static class LinkLook
 
     private sealed record CardLight(LinkLight Light);
 
-    private static ItemState State(LinkLight light) => light switch
+    private static void Light(IWidgetSurface surface, LinkLight light)
     {
-        LinkLight.Pointed => ItemState.Hover,
-        LinkLight.Picked => ItemState.Selected,
-        _ => ItemState.Rest,
-    };
+        surface.LightCard(light switch
+        {
+            LinkLight.Pointed => ItemState.Hover,
+            LinkLight.Picked => ItemState.Selected,
+            _ => ItemState.Rest,
+        });
+        surface.MarkCard(light == LinkLight.Meant);
+    }
 
     private static void OnCardLoaded(object sender, RoutedEventArgs args)
     {
@@ -333,7 +324,7 @@ public static class LinkLook
         view.Loaded -= OnCardLoaded;
         if (Wanted.TryGetValue(view, out var wanted) && SurfaceOf(view) is { } surface)
         {
-            surface.LightCard(State(wanted.Light));
+            Light(surface, wanted.Light);
         }
     }
 

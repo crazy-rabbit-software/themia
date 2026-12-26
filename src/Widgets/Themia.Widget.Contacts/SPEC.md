@@ -71,7 +71,7 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   the people the contacts widgets read last, `ContactsSeen`); no one picked is the Set up message ([S-20521]); the one picked in no
   address book any more, every one of them having answered, is the same message in its own words: "This person is no longer in your contacts" and
   Set up, which opens its page at Person (`ContactFacts.Gone`; one that did not answer is said instead). While nothing is read yet the card says
-  why (WR-10). A right-click is their menu, with Show as desktop icon ([S-24165]); the card lights as the
+  why (WR-10). A right-click is their menu, with Show as desktop icon ([S-24165]); the card is marked as the
   person ([S-11940]). Its page: the accounts, Person. Tests `ContactLayoutTests.S16973_`, `ContactsMenuTests.S16973_`.
 - **[S-24165]** "Show as desktop icon" stands in a person's menu in Contacts and in Contact: that person's icon (root [S-24161]). Test
   `ContactsMenuTests.S24165_`.
@@ -114,8 +114,8 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
 Needs a live pass: a Microsoft, Google and CardDAV address book with a few hundred people (search,
 the menu's email, call and message hand-offs), and the head's search under the keyboard lease.
 - View links: a row or cell is its person (address, else name); the pointer or the keys' selection on it
-  publishes them, and their row takes the hover fill while they are pointed at elsewhere on the view (another contacts
-  widget, the next meeting's organiser line); a mail or a meeting of theirs never lights it ([S-11940], [S-11965]).
+  publishes them, and while they are pointed at in another widget (another contacts widget, a mail of theirs, a meeting they organise)
+  their row stays and the others step back ([S-11940], [S-24531]).
 - **[S-15776]** **The empty, no-account and offline faces are rendered** (WR-10): `none` (an account with no people: "No
   contacts" inside the first of the "--" rows, root [S-16959]), `noAccount` (its own setup sentence and Accounts inside the
   first row) and `offline` (the account's "No network" inside the first row, the other rows "--"); `loading` (nothing read yet), `noHit` (a search nobody

@@ -153,9 +153,28 @@ internal sealed partial class CalendarView
         {
             var panel = new BoardPanel(taken, -mark.Top);
             var blocks = new HashSet<object>(parts.OfType<BoardFill>().Select(f => f.Opens).OfType<object>(), ReferenceEqualityComparer.Instance);
+            var days = parts.OfType<BoardDay>().ToList();
             foreach (var part in parts)
             {
-                panel.Add(part, ElementOf(part, facts, blocks));
+                var day = DayAt(part, days);
+                var element = ElementOf(part, facts, blocks, day);
+                panel.Add(part, element);
+                if (part is BoardText { Opens: null } or BoardFill { Opens: null })
+                {
+                    if (part is BoardFill { Of: { } drawnFor })
+                    {
+                        _lights.Echo(element, CalendarShare.Ties(drawnFor, facts.Scope.Zone, day));
+                    }
+                    else if (day is { } on)
+                    {
+                        EchoDay(element, on);
+                    }
+                    else if (days.Count == 0 && facts.Next is { } next)
+                    {
+                        // [S-21895] A board without days is the next event's: how long until, its time, its colour.
+                        _lights.Echo(element, CalendarShare.Ties(next, facts.Scope.Zone));
+                    }
+                }
             }
 
             _content.Children.Add(panel);
@@ -188,6 +207,13 @@ internal sealed partial class CalendarView
         return (end, top);
     }
 
+    /// <summary>The day in whose room <paramref name="part"/> stands; null beside them all (the hours at the left).</summary>
+    private static DateOnly? DayAt(BoardPart part, IReadOnlyList<BoardDay> days)
+    {
+        var middle = part.Box.X + (part.Box.Width / 2);
+        return days.FirstOrDefault(d => middle >= d.Box.X && middle < d.Box.X + d.Box.Width)?.Day;
+    }
+
     /// <summary>The agenda's lines as its settings have them.</summary>
     private IReadOnlyList<EventLine> ComingLines(BoardFacts facts)
     {
@@ -195,7 +221,7 @@ internal sealed partial class CalendarView
         return EventRows.Lines(facts.Events, facts.Birthdays, facts.Today, facts.Today.AddDays(agenda.EffectiveAgendaDays - 1), facts.Scope, new EventListing(EachDay: true), agenda.EffectiveAgendaCount);
     }
 
-    private FrameworkElement ElementOf(BoardPart part, BoardFacts facts, HashSet<object> blocks)
+    private FrameworkElement ElementOf(BoardPart part, BoardFacts facts, HashSet<object> blocks, DateOnly? on)
     {
         switch (part)
         {
@@ -203,7 +229,7 @@ internal sealed partial class CalendarView
                 var block = Written(text);
                 if (text.Opens is { } named && !blocks.Contains(named))
                 {
-                    MakeOpenable(block, named);
+                    MakeOpenable(block, named, on);
                 }
                 else
                 {
@@ -211,7 +237,7 @@ internal sealed partial class CalendarView
                     block.IsHitTestVisible = false;
                     if (text.Opens is { } own)
                     {
-                        LinkEvent(block, own);
+                        _lights.Echo(block, CalendarShare.Ties(own, facts.Scope.Zone, on));
                     }
                 }
 
@@ -226,10 +252,10 @@ internal sealed partial class CalendarView
                 };
                 if (fill.Opens is { } opened)
                 {
-                    MakeOpenable(box, opened);
+                    MakeOpenable(box, opened, on);
                 }
 
-                // The shade is the fill's own: the element's opacity is the links' (S-3623).
+                // The shade is the brush's: the element's opacity is the links' ([S-24534]).
                 box.Background = Shaded(box.Background, fill.Opacity);
                 return box;
 
@@ -244,7 +270,7 @@ internal sealed partial class CalendarView
                 }
 
                 ChoosesDay(rest, more.Day, [.. more.Events.Select(e => new DayItem(e, null))]);
-                LinkOther(rest);
+                LinkOther(rest, more.Day);
                 return rest;
 
             case BoardDay day:
@@ -253,7 +279,7 @@ internal sealed partial class CalendarView
                 if (_config is CalendarWeekConfig)
                 {
                     // [S-22927] A day is most of the card's height: lit, it is a pillar behind the events. It says its day and stays as it is.
-                    PublishDay(room, day.Day);
+                    MarkDay(room, day.Day);
                 }
                 else
                 {

@@ -16,17 +16,17 @@ namespace Themia.Widget.DeviceBatteries;
 internal sealed partial class DeviceBatteriesView
 {
     private readonly WidgetLinks _links = new();
-    private LinkLights<DeviceLink>? _devices;
+    private LinkLights? _devices;
     private IWidgetSurface? _surface;
 
-    private LinkLights<DeviceLink> Devices => _devices ??= new LinkLights<DeviceLink>(_links, LinkTopics.HoveredDevice);
+    private LinkLights Devices => _devices ??= new LinkLights(_links, LinkTopics.HoveredDevice);
 
     /// <summary>An item the list drew: its device; the face with no battery to show is none.</summary>
     private void LinkItem(Item item, FrameworkElement view)
     {
         if (item.Id.Length > 0)
         {
-            Devices.Row(view, LinkKeys.DeviceOfEndpoint(item.Id));
+            Devices.Row(view, [LinkTie.It(LinkTopics.HoveredDevice, LinkKeys.DeviceOfEndpoint(item.Id))]);
         }
     }
 

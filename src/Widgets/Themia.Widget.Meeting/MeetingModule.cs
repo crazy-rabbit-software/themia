@@ -43,7 +43,7 @@ public sealed class MeetingModule : IWidgetModule
         Glyph = Glyphs.Meeting,
         Sizing = c => HeadLayout.Over(MeetingLayout.Natural, ((MeetingConfig)c).Head),
         Traits = WidgetTraits.HasItems,
-        Links = LinkUse.Both(LinkTopicId.HoveredEvent),
+        Links = LinkUse.Both(LinkTopicId.HoveredEvent, LinkTopicId.HoveredDate, LinkTopicId.HoveredPerson),
         Add = new(AddFolderId.CalendarMail, 0, 1),
         Merges = [new MergeFrom("nextMeeting") { Writes = """{ "pick": "Next" }""" }],
     };

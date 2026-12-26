@@ -125,8 +125,8 @@ internal interface IWidgetCardHost
     /// </summary>
     Backdrop? Backdrop => null;
 
-    /// <summary>[S-3300] The links of the view these cards belong to: one board per view id, whichever display shows it.</summary>
-    Themia.Core.Links.LinkBoard? Links => LayoutForCards is { } layout ? AppServices.Links?.For(layout.View.Id) : null;
+    /// <summary>[S-24550] The links every display's cards share.</summary>
+    Themia.Core.Links.LinkBoard? Links => AppServices.Links;
 
     /// <summary>
     /// [S-873] The card's drawn frame changed — hidden or shown — so it is positioned and joined
@@ -380,6 +380,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         }
 
         content.Children.Add(_view);
+        content.Children.Add(_linkMark);
 
         // The card's content never draws past its cell over a neighbour.
         content.SizeChanged += (_, args) => content.Clip = new RectangleGeometry { Rect = new Rect(0, 0, args.NewSize.Width, args.NewSize.Height) };
@@ -586,6 +587,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         ApplyFrost(fill);
 
         _fill.CornerRadius = inside;
+        _linkMark.CornerRadius = inside;
         (_fill.Background, _fill.Opacity) = FillInk(fill, Glass && Frosted ? LightBehind() : null);
 
         // [S-824] The border: style, width, colour and opacity, over the content.
@@ -783,6 +785,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         ApplySelection();
         ApplyHidden();
         PaintLinkFill();
+        PaintLinkMark();
 
         // Outside edit mode the card must not eat pointer input at all: a clock is something you
         // look at, and the desktop underneath stays usable.
@@ -1596,8 +1599,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     Themia.Core.Links.LinkBoard? IWidgetSurface.Links => _host.Links;
 
     /// <summary>
-    /// [S-11903] [S-11963] The card lit as one item (a drive's card under the pointer, or its drive pointed at
-    /// elsewhere): one layer over the card's material and under the view, the item's box ([S-20520]: the whole content area
+    /// [S-11962] [S-11963] The card lit as one item (a drive's card under the pointer): one layer over the card's material and under the view, the item's box ([S-20520]: the whole content area
     /// where the card is no taller) edge to edge,
     /// clipped to the card's corners by the surface, so the band is the card and never the view's box (which stops
     /// at the inset the card gives its top). Not in edit mode, where the view takes no pointer ([S-1751]).
@@ -1625,6 +1627,30 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         }
 
         _linkFill.Visibility = lit ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>[S-24533] The card is what another widget points at: a line in the accent round it, in its corners.</summary>
+    void IWidgetSurface.MarkCard(bool marked)
+    {
+        _linkMarked = marked;
+        PaintLinkMark();
+    }
+
+    private readonly Border _linkMark = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed, BorderThickness = new Thickness(FamilyShape.LinkMark) };
+    private bool _linkMarked;
+
+    /// <summary>[S-24557] Whether the card stands marked, for the check.</summary>
+    internal bool IsLinkMarked => _linkMark.Visibility == Visibility.Visible;
+
+    private void PaintLinkMark()
+    {
+        var shown = _linkMarked && !_host.EditMode;
+        if (shown)
+        {
+            _linkMark.BorderBrush = Family.Brush(ColourRole.Accent);
+        }
+
+        _linkMark.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <inheritdoc />

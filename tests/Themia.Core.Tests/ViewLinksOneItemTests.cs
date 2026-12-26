@@ -28,17 +28,17 @@ public sealed class ViewLinksOneItemTests
         => new(account, HostProviders.Microsoft, MailFolder.Inbox, id, "Hello", name, address, Now, false, "Preview", string.Empty);
 
     /// <summary>A mail widget's rows on <paramref name="board"/>, each keyed as the mail widget keys it.</summary>
-    private static (LinkPartsState<object, MessageLink> State, Dictionary<MailMessage, object> Rows) MailWidget(LinkBoard board, params MailMessage[] messages)
+    private static (LinkPartsState<object> State, Dictionary<MailMessage, object> Rows) MailWidget(LinkBoard board, params MailMessage[] messages)
     {
         var member = board.Join();
-        var state = new LinkPartsState<object, MessageLink>(() => member.Get(LinkTopics.HoveredMessage), value => member.Set(LinkTopics.HoveredMessage, value));
+        var state = new LinkPartsState<object>(member.Elsewhere, member.Point, member.Picked);
         member.Watch(LinkTopics.HoveredMessage, _ => state.Heard());
         var rows = new Dictionary<MailMessage, object>();
         foreach (var message in messages)
         {
             var row = new object();
             rows[message] = row;
-            state.Set(row, LinkKeys.Message(message.AccountId, message.RawId));
+            state.Set(row, LinkTie.All([LinkTie.It(LinkTopics.HoveredMessage, LinkKeys.Message(message.AccountId, message.RawId))]));
         }
 
         return (state, rows);
@@ -73,7 +73,7 @@ public sealed class ViewLinksOneItemTests
         inbox.Enter(inboxRows[AnaFirst]);
 
         // The same message in the other mail widget lights; Ana's other mail and the same raw id in another account do not.
-        Assert.Equal(LinkLight.Pointed, unread.Light(unreadRows[AnaFirst]));
+        Assert.Equal(LinkLight.Meant, unread.Light(unreadRows[AnaFirst]));
         Assert.Equal(LinkLight.None, unread.Light(unreadRows[AnaSecond]));
         Assert.Equal(LinkLight.None, unread.Light(unreadRows[AnaFirstAtHome]));
     }
@@ -85,12 +85,12 @@ public sealed class ViewLinksOneItemTests
         // pointer alone; another widget lights every part that is the value.
         var board = new LinkBoard();
         var member = board.Join();
-        var state = new LinkPartsState<object, EventLink>(() => member.Get(LinkTopics.HoveredEvent), value => member.Set(LinkTopics.HoveredEvent, value));
+        var state = new LinkPartsState<object>(member.Elsewhere, member.Point, member.Picked);
         var monday = new object();
         var tuesday = new object();
         var trip = new EventLink("work", null, "trip");
-        state.Set(monday, trip);
-        state.Set(tuesday, trip);
+        state.Set(monday, Ties(LinkTopics.HoveredEvent, trip));
+        state.Set(tuesday, Ties(LinkTopics.HoveredEvent, trip));
 
         state.Enter(monday);
 
@@ -107,14 +107,14 @@ public sealed class ViewLinksOneItemTests
         Assert.Equal(trip, board.Peek(LinkTopics.HoveredEvent));
 
         var other = board.Join();
-        var echo = new LinkPartsState<object, EventLink>(() => other.Get(LinkTopics.HoveredEvent), value => other.Set(LinkTopics.HoveredEvent, value));
+        var echo = new LinkPartsState<object>(other.Elsewhere, other.Point, other.Picked);
         var first = new object();
         var second = new object();
-        echo.Set(first, trip);
-        echo.Set(second, trip);
+        echo.Set(first, Ties(LinkTopics.HoveredEvent, trip));
+        echo.Set(second, Ties(LinkTopics.HoveredEvent, trip));
 
-        Assert.Equal(LinkLight.Pointed, echo.Light(first));
-        Assert.Equal(LinkLight.Pointed, echo.Light(second));
+        Assert.Equal(LinkLight.Meant, echo.Light(first));
+        Assert.Equal(LinkLight.Meant, echo.Light(second));
     }
 
     [Fact]
@@ -124,37 +124,40 @@ public sealed class ViewLinksOneItemTests
         var (mail, rows) = MailWidget(board, AnaFirst, AnaSecond);
         var (other, otherRows) = MailWidget(board, AnaFirst);
 
-        mail.Point(LinkKeys.Message("work", "m1"));
+        mail.Point(Ties(LinkTopics.HoveredMessage, LinkKeys.Message("work", "m1")));
 
         Assert.All(rows.Values, row => Assert.Equal(LinkLight.None, mail.Light(row)));
-        Assert.Equal(LinkLight.Pointed, other.Light(otherRows[AnaFirst]));
+        Assert.Equal(LinkLight.Meant, other.Light(otherRows[AnaFirst]));
 
-        mail.Point(null);
+        mail.Point([]);
 
         Assert.Equal(LinkLight.None, other.Light(otherRows[AnaFirst]));
     }
 
+    private static IReadOnlyList<LinkTie> Ties<T>(LinkTopic<T> topic, T? value)
+        where T : class, IEquatable<T>
+        => LinkTie.All([LinkTie.It(topic, value)]);
+
     [Fact]
-    public void S11965_a_mark_under_the_pointer_stays_whole_and_every_other_goes_to_six_tenths()
+    public void S24532_under_its_own_pointer_a_widget_dims_nothing_and_a_graph_its_other_marks()
     {
         var board = new LinkBoard();
-        var member = board.Join();
-        var cells = new LinkPartsState<object, DateLink>(() => member.Get(LinkTopics.HoveredDate), value => member.Set(LinkTopics.HoveredDate, value));
-        var day = new DateLink(new DateOnly(2026, 11, 19));
-        var under = new object();
-        var same = new object();
-        var other = new object();
-        cells.Set(under, day);
-        cells.Set(same, day);
-        cells.Set(other, new DateLink(new DateOnly(2026, 11, 20)));
+        var (today, tomorrow) = (new DateLink(new DateOnly(2026, 11, 19)), new DateLink(new DateOnly(2026, 11, 20)));
+        foreach (var graph in new[] { false, true })
+        {
+            var member = board.Join();
+            var cells = new LinkPartsState<object>(member.Elsewhere, member.Point, member.Picked) { Graph = graph };
+            var (under, other) = (new object(), new object());
+            cells.Set(under, Ties(LinkTopics.HoveredDate, today));
+            cells.Set(other, Ties(LinkTopics.HoveredDate, tomorrow));
+            Assert.Equal(1, cells.Strength(under));
 
-        Assert.Equal(1, cells.Strength(under));
+            cells.Enter(under);
 
-        cells.Enter(under);
-
-        Assert.Equal(1, cells.Strength(under));
-        Assert.Equal(FamilyShape.LinkPointed, cells.Strength(same));
-        Assert.Equal(FamilyShape.LinkPointed, cells.Strength(other));
+            Assert.Equal(1, cells.Strength(under));
+            Assert.Equal(graph ? FamilyShape.LinkPointed : 1, cells.Strength(other));
+            cells.Leave(under);
+        }
     }
 
     [Fact]
@@ -162,12 +165,12 @@ public sealed class ViewLinksOneItemTests
     {
         var board = new LinkBoard();
         var member = board.Join();
-        var apps = new LinkPartsState<object, AppLink>(() => member.Get(LinkTopics.HoveredApp), value => member.Set(LinkTopics.HoveredApp, value));
+        var apps = new LinkPartsState<object>(member.Elsewhere, member.Point, member.Picked);
         var code = new object();
         var edge = new object();
-        apps.Set(code, new AppLink("code"));
-        apps.Set(edge, new AppLink("msedge"));
-        apps.Picked = new AppLink("msedge");
+        apps.Set(code, Ties(LinkTopics.HoveredApp, new AppLink("code")));
+        apps.Set(edge, Ties(LinkTopics.HoveredApp, new AppLink("msedge")));
+        member.Set(LinkTopics.SelectedApp, new AppLink("msedge"));
 
         apps.Enter(edge);
 
@@ -175,7 +178,7 @@ public sealed class ViewLinksOneItemTests
         Assert.Equal(LinkLight.None, apps.Light(code));
 
         // A pick the widget does not show dims nothing ([S-11900]).
-        apps.Picked = new AppLink("spotify");
+        member.Set(LinkTopics.SelectedApp, new AppLink("spotify"));
         apps.Leave(edge);
 
         Assert.Equal(1, apps.Strength(code));
@@ -187,7 +190,7 @@ public sealed class ViewLinksOneItemTests
         var board = new LinkBoard();
         var (mail, rows) = MailWidget(board, AnaFirst, AnaSecond);
         var blank = new object();
-        mail.Set(blank, null);
+        mail.Set(blank, []);
 
         Assert.False(mail.Enter(blank));
         Assert.Null(board.Peek(LinkTopics.HoveredMessage));
@@ -221,11 +224,9 @@ public sealed class ViewLinksOneItemTests
         => Assert.Equal(drive is null ? null : new DriveLink(drive), LinkKeys.DriveRootLink(path));
 
     [Fact]
-    public void S11965_one_audio_session_is_no_app()
+    public void S24530_one_audio_session_is_known_by_its_app()
     {
-        // One item per process is no app either: the module's ProcessItemsTests.S9702_S11965_.
         var session = new MixerRow("{0.0.0}|chrome.exe%b{1}", "Chrome", @"C:\chrome.exe", 1, false, true, false, 1);
-        Assert.Null(MixerRules.AppKey(session, grouped: false));
-        Assert.Equal("chrome", MixerRules.AppKey(session, grouped: true));
+        Assert.Equal("chrome", MixerRules.AppKey(session));
     }
 }

@@ -69,5 +69,6 @@ Owning files: everything in this folder: `DateModule.cs` (descriptor, natural si
   Tile is Written, the default an unknown style is repaired to; both logged. Tests `DateTests.S21479_`.
 - **[S-10804]** Its picture ([S-11850]) is the sample day ([S-2050]); the Debug state `longest` draws a long
   September Wednesday to see the face hold its widest.
+- View links: the card is its day (`HoveredDate`): it publishes it, and stands in the links' mark while its day is pointed at or picked in another widget ([S-24530], [S-24533]).
 
 Needs a manual pass: the drawn styles on the live desktop, their leaves turning; its sizes on the live desktop (showcase views, [S-1810]); the turn at midnight.

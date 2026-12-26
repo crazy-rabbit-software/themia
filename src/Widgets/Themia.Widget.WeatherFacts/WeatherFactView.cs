@@ -1,3 +1,4 @@
+using Themia.Core.Links;
 using Themia.App.Services;
 using Themia.App.Services.Web;
 using Themia.App.Shell;
@@ -41,6 +42,18 @@ internal sealed partial class WeatherFactView : MetricView
             () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.Hours, host.Weather.Show),
             () => ReadsHours ? _config.HoursInterest(_config.TickInterval) : null,
             Render);
+        Linked = new CardLinks(
+            this,
+            () => [LinkTie.It(LinkTopics.HoveredPlace, LinkKeys.Place(_config.Latitude, _config.Longitude)), Day()],
+            LinkTopics.HoveredPlace, LinkTopics.HoveredDate);
+    }
+
+    /// <summary>[S-24530] Of the day ahead it shows; with today, which the pointer on a reading of now does not ask about.</summary>
+    private LinkTie? Day()
+    {
+        var ahead = _config.TakesDay ? _config.Day : 0;
+        var day = LinkKeys.Day(_clock().AddDays(ahead));
+        return ahead > 0 ? LinkTie.Of(LinkTopics.HoveredDate, day) : LinkTie.With(LinkTopics.HoveredDate, day);
     }
 
     /// <summary>How often the card is written again: a time to go counts by the minute ([S-22372]); nothing is asked for by it.</summary>

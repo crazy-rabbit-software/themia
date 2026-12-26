@@ -25,7 +25,7 @@ Owning files: `ScreenTimeModule.cs` (descriptor, size, the JSON context), `Scree
 - **[S-11501]** **Nothing recorded**: "--" and "Recorded while Themia runs"; no use in the days shown: that there is no activity yet. No graph. Tests `ScreenTimeTests.S11501_`.
 - **[S-11502]** Its page: the shared hidden apps ([S-3323]) on the Content tab, the style on the Layout tab. No period: the style says the span. Tests `ScreenTimeTests.S11502_`.
 - **[S-11503]** **Links** ([S-3310]): it follows the view's `HoveredApp`/`SelectedApp`: the app takes the total's place, its name the title, its own time, usual and
-  days. A hidden app, or one without use there, does not. It shows the day selected on the view ([S-11928]); Left / Right step the day. Tests `ScreenTimeTests.S11503_`.
+  days. A hidden app, or one without use there, does not. It shows the day selected ([S-11928]), and a column is its day on the links: pointed at it publishes it, and it stays while the others step back for a day pointed at in another widget ([S-11924]); Left / Right step the day. Tests `ScreenTimeTests.S11503_`.
 
 *(Retired 2026-12-25 with the one design, WR-210: [S-21144]..[S-21155]. Retired before: [S-3331]..[S-3336], [S-3340]..[S-3345], [S-11505], [S-11515],
 [S-14282], [S-14284], [S-15772]..[S-15774], [S-15788], [S-15799], [S-17410], [S-17411], [S-19240]..[S-19242].)*

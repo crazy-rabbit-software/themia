@@ -5,8 +5,8 @@ namespace Themia.Core.Links;
 /// <summary>
 /// [S-11931] [S-11941] [S-11946] [S-11951] [S-11956] [S-11966] The one way each kind of linked thing is keyed, so
 /// two widgets that show the same app, person, file, drive, device or message publish and match the same value.
-/// Every kind that takes part keys through these; none keys its own way. [S-11965] A key is what a part is, never
-/// something it carries (a mail's sender, an event's organiser or day, a task's due day, a notification's app).
+/// Every kind that takes part keys through these; none keys its own way. [S-11965] What a part is and
+/// what it only belongs to (a mail's sender, an event's day) are two ties, not two keys (<see cref="LinkTie"/>).
 /// </summary>
 public static class LinkKeys
 {
@@ -143,6 +143,15 @@ public static class LinkKeys
         var dash = text.LastIndexOf('-');
         return dash > hash && dash < text.Length - 1 ? DeviceLink(text[(dash + 1)..]) : null;
     }
+
+    /// <summary>[S-24540] A place by its coordinates to a hundredth of a degree (about a kilometre), whatever each widget calls it. Null without one.</summary>
+    public static PlaceLink? Place(double? latitude, double? longitude)
+        => latitude is { } lat && longitude is { } lon && double.IsFinite(lat) && double.IsFinite(lon)
+            ? new PlaceLink(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{lat + 0.0:0.00},{lon + 0.0:0.00}"))
+            : null;
+
+    /// <summary>[S-24530] The day a moment is on this PC's clock.</summary>
+    public static DateLink Day(DateTimeOffset at) => new(DateOnly.FromDateTime(at.LocalDateTime));
 
     private static string? Address(string? address)
     {

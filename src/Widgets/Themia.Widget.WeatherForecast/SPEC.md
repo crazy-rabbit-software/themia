@@ -55,6 +55,6 @@ parts), `ForecastCurve.cs` (the curve, laid out), `ForecastDaysView.cs`, `Foreca
   while it has no place (it shows Set up then).
 - **[S-20416]** **Its title bar** is the lists' (root [S-18800], [S-20290]), without a search, "Forecast" its title until renamed. Rolled up, its overview
   is the skies of the next five days, today first; nothing without a forecast. Tests `ForecastSayTests.S20416_`.
-- View links: a day publishes and lights the day under the pointer and marks the day selected on the view ([S-11924], [S-11927]).
+- View links: a day publishes the day under the pointer, stays while the others step back for one pointed at in another widget, and marks the day selected ([S-11924], [S-11927]). The card is its place, too ([S-24540]).
 
 Needs a live pass: the widget against the real service, offline with a restored shelf.

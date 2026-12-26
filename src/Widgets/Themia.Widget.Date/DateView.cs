@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Widgets;
+using Themia.Core.Links;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -17,7 +18,7 @@ namespace Themia.Widget.Date;
 /// [S-10800] Today, as <see cref="DateFace"/> plans it for the card, drawn ([S-21476]): it chooses nothing itself. Turns over within a minute of
 /// midnight.
 /// </summary>
-internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWidgetSizeAware, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware, IWidgetCorners, IWidgetContextActions
+internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWidgetSizeAware, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware, IWidgetCorners, IWidgetContextActions, IWidgetSurfaceAware
 {
     private readonly IWidgetHost _host;
     private readonly FacePanel _face = new();
@@ -27,6 +28,10 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
     private ContentAlign _align = ContentAlign.Left;
     private WidgetArea _area;
     private IDisposable? _subscription;
+    private IWidgetSurface? _surface;
+
+    /// <summary>[S-24530] The card is the day it says.</summary>
+    private readonly CardLinks _linked;
 
     /// <summary>[S-11850] The sample's day; null on the desktop (today).</summary>
     private DateOnly? _frozen;
@@ -36,7 +41,12 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
         _host = host;
         Children.Add(_face);
         Children.Add(_art);
+        _linked = new CardLinks(this, () => [LinkTie.It(LinkTopics.HoveredDate, new DateLink(Day))], LinkTopics.HoveredDate);
     }
+
+    public void Bind(IWidgetSurface surface) => _surface = surface;
+
+    private DateOnly Day => _frozen ?? DateOnly.FromDateTime(DateTime.Now);
 
     /// <summary>[S-24082] Today as a desktop icon, which has the next event of the accounts signed in besides.</summary>
     public IReadOnlyList<WidgetAction> ContextActions => [DeskThingLines.Action(_host, DeskThings.Calendar(Strings.Current))];
@@ -56,11 +66,13 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
         Strings.Changed += OnLanguage;
         _subscription?.Dispose();
         _subscription = ticker.Subscribe(TimeSpan.FromMinutes(1), Draw);
+        _linked.Join(_surface);
         ApplyConfig(config);
     }
 
     public void Detach()
     {
+        _linked.Leave();
         Strings.Changed -= OnLanguage;
         _subscription?.Dispose();
         _subscription = null;
@@ -134,7 +146,8 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
     private void Draw()
     {
         var locale = Strings.Current;
-        var day = _frozen ?? DateOnly.FromDateTime(DateTime.Now);
+        var day = Day;
+        _linked.Say();
         var natural = DateModule.Natural(_config.Style);
         var (width, height) = _area.IsMeasured ? (_area.Width, _area.Height) : (natural.Width, natural.Height);
         ToolTipService.SetToolTip(this, DateWords.Full(locale, day));

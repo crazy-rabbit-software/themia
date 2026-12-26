@@ -47,10 +47,10 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
   an hour row's one size (30 on the default grid, its line centred in it, `DayBandRow`), so the hours under it stand on
   the grid (before: 44, every hour at 44 + 30k); the day's least is its band and one hour (the hours every one the card
   reaches, at least one).
-- **[S-15791]** **The event pointed at elsewhere is the one lit** (WR-13): every part of the calendar dims while an event it
-  draws is pointed at in another widget, the parts drawn before that event's too (they had been drawn whole while it was
-  not yet drawn: the 22nd's Standup, days 1..21), a birthday's chip with them (`LinkOther`); a day of
-  the month that an event lasts whole has that event's line (`LinkEvent`); a mark of booked time is no one event's and dims.
+- **[S-15791]** **What is not meant steps back, all of it** (WR-13): every part of the calendar goes back while an event, a day or an organiser it
+  draws is pointed at in another widget, the parts drawn before the one meant too (they had been drawn whole while it was
+  not yet drawn: the 22nd's Standup, days 1..21), a birthday's chip and a mark of booked time by their day (`LinkOther`); a day of
+  the month that an event lasts whole has that event's line (`LinkEvent`).
 - **[S-15795]** **Edges in the week and the day** (WR-1, WR-3): the week strip's day head carries the inset over its words
   as its own padding, so the chosen day's fill starts on the card's top edge with its item (it stood 12.7 under it); the
   day's timeline, its events and its hours' rules run to the card's right edge (12 short of it before), the hours' labels
@@ -128,8 +128,8 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
 Needs a live pass: a signed-in Microsoft, Google and CalDAV calendar in every style (paging, opening
 an event in Outlook or the browser, the hover link with Next meeting and the week planner on the
 view), and the showcase views on the live desktop.
-- View links: publishes and follows the day under the pointer in every style without moving ([S-11923]), besides the selected day, the range and the event ([S-3620]..[S-3625]).
-- View links: an agenda row is its event alone, never its organiser or its day: one item, one light ([S-11965]).
+- View links: the day under the pointer in every style ([S-11923]), besides the selected day, the range and the event ([S-3620]..[S-3625]).
+- View links: an event is itself and belongs to its days and its organiser (`CalendarShare.Ties`, [S-24530]).
 - *(Replaced by [S-20230]: every kind has the head.)* No card header ([S-12481]): the period's title and back and forward are the calendar's own first line, a
   tool line (`ToolLine`: the title as its label, the problem glyph, the ring, the two buttons) at the side
   inset with 4 under it, in every style but the agenda; each of those styles' sizing counts it
@@ -292,8 +292,8 @@ the title bar says the period and one short figure at its right end, and the bod
 - **[S-22926]** **The week's days are chosen** (owner: "you should be able to set the days that are shown"): **Days of the week**, a switch a day of the week, all seven in a new one (`days`,
   absent for all); the last one stays on. The title bar says and counts those days alone, and fewer days have their names in a smaller card. Tests `BoardTests.S22926_`,
   `CalendarMenuTests.S22926_`.
-- **[S-22927]** **A day of the week does not light** (owner: "the days should [not] light up when hovering over, this looks bad in this case"): neither under the pointer nor when another
-  calendar's day is pointed at. It still says its events on hover, lights its day in the other calendars and is chosen by a click; an event of it lights as before.
+- **[S-22927]** **A day of the week does not light** (owner: "the days should [not] light up when hovering over, this looks bad in this case"): it has no hover fill.
+  It still says its events on hover, marks its day in the other widgets and is chosen by a click; a day pointed at there keeps it and dims the others ([S-24531]).
 - **[S-22928]** **The week stands on a grid** (owner, 2026-12-26: "add a grid for the time and days to the week view"; `WeekBoard.Grid`): a hairline between two days and one at every hour the
   scale at the left says (every hour, two, three ... by the height), both looks, behind the events. With names no line runs through an event's words: it stops at that day and goes on after
   it. Blocks have it from 176 wide on and five lines of height. Test `BoardTests.S22928_`.

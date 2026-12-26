@@ -49,7 +49,7 @@ merges, and which drives a list shows), `DrivesModule.cs` (the descriptor, its p
   Explorer): Windows flushes the volume and says how it went in its own notice. Only a drive root is
   accepted, and it runs on the pool. A render never ejects.
 - View links: an item is its drive; the pointer or the keyboard cursor on it publishes the drive pointed at, and an item
-  takes the hover fill while its drive is pointed at elsewhere on the view ([S-11950]).
+  stays while its drive is pointed at in another widget and the others step back ([S-11950], [S-24531]).
 - [S-11027], [S-4662], [S-4664], [S-12452]: *(Retired with Removable drives' rows, 2026-11-23: the device item, [S-16631],
   and the list shell's keys, [S-16635].)*
 

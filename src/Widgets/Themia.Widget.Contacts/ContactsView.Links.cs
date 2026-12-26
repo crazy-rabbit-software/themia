@@ -14,11 +14,11 @@ namespace Themia.App.Widgets;
 internal sealed partial class ContactsView
 {
     private readonly WidgetLinks _links = new();
-    private LinkLights<PersonLink>? _people;
+    private LinkLights? _people;
 
-    private LinkLights<PersonLink> People => _people ??= new LinkLights<PersonLink>(_links, LinkTopics.HoveredPerson);
+    private LinkLights People => _people ??= new LinkLights(_links, LinkTopics.HoveredPerson);
 
-    private void LinkRow(FrameworkElement row, Contact contact) => People.Row(row, PersonOf(contact));
+    private void LinkRow(FrameworkElement row, Contact contact) => People.Row(row, [LinkTie.It(LinkTopics.HoveredPerson, PersonOf(contact))]);
 
     private static PersonLink? PersonOf(Contact contact) => LinkKeys.PersonLink(contact.Email, contact.Name);
 }

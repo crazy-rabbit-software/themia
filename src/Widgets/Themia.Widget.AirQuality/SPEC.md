@@ -50,5 +50,6 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
 - **[S-22961]** **The index among its bands** (WR-200, `AirIndexFacts`): the title bar says the band's short word, quiet, and the index; under it the scale's six
   bands, always in their colours, the one the index is in at full strength, and a point at the index ([S-23390]). The word is the band of the number
   as it is written. Which index it is, and the band's official name, are on hover. Tests `AirQualityTests.S22961_`.
+- View links: the card is its place ([S-24530], [S-24533], [S-24540]).
 
 Needs a live pass: the widget against the real service (a place in and outside Europe for the index), offline with a restored shelf.

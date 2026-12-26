@@ -1,3 +1,4 @@
+using Themia.Core.Links;
 using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
 using Themia.App.Shell;
@@ -34,6 +35,7 @@ public sealed class HabitTrackerModule : IWidgetModule
         Glyph = Glyph,
         Sizing = static c => Themia.Sdk.Bases.Head.HeadLayout.Over(HabitListPlan.Sizing(), ((HabitTrackerConfig)c).Head),
         Traits = WidgetTraits.HasItems,
+        Links = LinkUse.Both(LinkTopicId.HoveredDate),
         Add = new(AddFolderId.Notes, 1, 0),
     };
 

@@ -13,7 +13,7 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-17707] The widget on its view's links ([S-11910]..[S-11912]): the pointer over its graph is the moment of the history under
-/// it (the bar, the day, or the candle's period, [S-23967]), published with the symbol or the pair as its subject; a moment pointed at on another history
+/// it (the bar, the day, or the candle's period, [S-23967]), published with the symbol or the pair as its subject, and as of its day ([S-24530]); a moment pointed at on another history
 /// of the same subject puts the card at it: the headline then, the moment where the change stands ([S-21110]), live again when
 /// the pointer goes.
 /// </summary>
@@ -34,7 +34,7 @@ internal sealed partial class StockView
 
     /// <summary>Take part on the one path a chart's moments take (from the constructor): it lives as long as the view.</summary>
     private void JoinInstants()
-        => _ = new ChartMoments(_links, LinkTopics.HoveredInstant, this, InstantUnder, () => Subject, _ => { }, OnInstant, () => _frame.Trend is not null);
+        => _ = new ChartMoments(_links, LinkTopics.HoveredInstant, this, InstantUnder, () => Subject, _ => { }, OnInstant, () => _frame.Trend is not null, LinkTopics.HoveredDate);
 
     /// <summary>[S-11911] The pointer over the graph: what of it is under the pointer, the moment of its close.</summary>
     private DateTimeOffset? InstantUnder(PointerRoutedEventArgs args)

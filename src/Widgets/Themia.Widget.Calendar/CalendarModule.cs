@@ -32,8 +32,8 @@ public abstract class CalendarKindModule : IWidgetModule
 {
     /// <summary>[S-3620]..[S-3625] [S-11923] What every calendar publishes and follows: the one view draws them all.</summary>
     internal static LinkUse CalendarLinks => LinkUse.Of(
-        [LinkTopicId.SelectedDate, LinkTopicId.VisibleRange, LinkTopicId.HoveredEvent, LinkTopicId.HoveredDate],
-        [LinkTopicId.SelectedDate, LinkTopicId.HoveredEvent, LinkTopicId.HoveredDate]);
+        [LinkTopicId.SelectedDate, LinkTopicId.VisibleRange, LinkTopicId.HoveredEvent, LinkTopicId.HoveredDate, LinkTopicId.HoveredPerson],
+        [LinkTopicId.SelectedDate, LinkTopicId.HoveredEvent, LinkTopicId.HoveredDate, LinkTopicId.HoveredPerson]);
 
     /// <summary>[S-560] Where every calendar's events come from.</summary>
     internal static IReadOnlyList<ProviderId> CalendarProviders => [HostProviders.Microsoft, HostProviders.Google, HostProviders.CalDav];

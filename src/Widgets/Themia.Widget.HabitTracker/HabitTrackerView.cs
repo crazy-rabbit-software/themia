@@ -1,3 +1,4 @@
+using Themia.Core.Links;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
@@ -44,6 +45,10 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
     private bool _heading;
 
     private IWidgetSurface? _surface;
+
+    /// <summary>[S-24530] The squares of a row's last days, each its day.</summary>
+    private readonly WidgetLinks _links = new();
+    private readonly LinkLights _lights;
     private Ticker? _ticker;
     private readonly IWidgetHost _host;
     private IHabitLists? _pool;
@@ -79,6 +84,8 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
     public HabitTrackerView(IWidgetHost host)
     {
         _host = host;
+        _lights = new LinkLights(_links, LinkTopics.HoveredDate);
+        _look.Linked = (square, day) => _lights.Mark(square, [LinkTie.It(LinkTopics.HoveredDate, new DateLink(day))]);
         _list = new KitList(host, HabitSpec.Spec, item => HabitSpec.Actions(item, _config.Cadence.Period, Writable), Run, _look)
         {
             Renamed = (item, name) => Rename(item.Id, name),
@@ -89,6 +96,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
                 UpdateKeyboard();
                 Renamed();
             },
+            Redrawing = () => _lights!.Clear(),
             CursorMoved = item =>
             {
                 _focused = item?.Id;
@@ -142,6 +150,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         _pool = _host.Habits;
         _list.Attach();
         _frame.Attach(_surface);
+        _links.Join(_surface?.Links);
         Strings.Changed += OnLanguage;
 
         if (_pool is not null)
@@ -576,6 +585,8 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         _tick.Dispose();
         _frame.Detach();
         _list.Detach();
+        _lights.Clear();
+        _links.Leave();
         _state.Detach();
         _ticker = null;
         _surface?.RequestTextInput(false);

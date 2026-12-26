@@ -14,6 +14,9 @@ internal sealed partial class ForecastCurveView : Canvas
     /// <summary>A day drawn: its place on the view's links.</summary>
     public Action<FrameworkElement, DateOnly>? Linked { get; set; }
 
+    /// <summary>A word or a sky of a day, drawn beside its column.</summary>
+    public Action<UIElement, DateOnly>? Echoed { get; set; }
+
     public void Show(ForecastWeek week, ForecastPlan plan, double width, ForecastWidths widths, AnswerMeasure measure, string? old, bool marks)
     {
         Children.Clear();
@@ -61,6 +64,7 @@ internal sealed partial class ForecastCurveView : Canvas
             SetLeft(text, Math.Round(word.X - (measure(word.Text, AnswerType.Caption) / 2)));
             SetTop(text, word.Top);
             Children.Add(text);
+            Echoed?.Invoke(text, week.Days[Math.Clamp((int)(word.X / width * week.Days.Count), 0, week.Days.Count - 1)].Day);
         }
 
         foreach (var sky in plot.Skies)
@@ -70,6 +74,7 @@ internal sealed partial class ForecastCurveView : Canvas
             SetLeft(glyph, sky.X);
             SetTop(glyph, sky.Top);
             Children.Add(glyph);
+            Echoed?.Invoke(glyph, week.Days[sky.Day].Day);
         }
 
         // [S-21218] No title bar says it is old: the mark stands beside the last day's sky, where no text is.

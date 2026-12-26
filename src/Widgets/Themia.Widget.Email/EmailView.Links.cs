@@ -14,16 +14,20 @@ namespace Themia.App.Widgets;
 internal sealed partial class EmailView
 {
     private readonly WidgetLinks _links = new();
-    private LinkLights<MessageLink>? _messages;
+    private LinkLights? _messages;
 
-    private LinkLights<MessageLink> Messages => _messages ??= new LinkLights<MessageLink>(_links, LinkTopics.HoveredMessage);
+    private LinkLights Messages => _messages ??= new LinkLights(_links, LinkTopics.HoveredMessage, LinkTopics.HoveredPerson);
 
     /// <summary>A row the kit's list drew: its message.</summary>
     private void LinkRow(KitItem item, FrameworkElement row)
     {
         if (_source?.Message(item.Id) is { } message)
         {
-            Messages.Row(row, LinkKeys.Message(message.AccountId, message.RawId));
+            Messages.Row(row,
+            [
+                LinkTie.It(LinkTopics.HoveredMessage, LinkKeys.Message(message.AccountId, message.RawId)),
+                LinkTie.Of(LinkTopics.HoveredPerson, LinkKeys.PersonLink(message.FromAddress, message.FromName)),
+            ]);
         }
     }
 

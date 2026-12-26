@@ -114,7 +114,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _paging.Want(_back, false);
         _paging.Want(_forward, false);
 
-        _days = FollowLinks();
+        _lights = FollowLinks();
         _list = NewList(host);
         FillHead();
     }
@@ -770,11 +770,8 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _hovers.Clear();
 
         // [S-3623] [S-11923] A chip or a day redrawn under the pointer never hears it leave: its hover goes with it.
-        _eventElements.Clear();
-        _otherMarks.Clear();
-        _links.Set(LinkTopics.HoveredEvent, null);
-        _days.Clear();
-        _days.Point(null);
+        _lights.Clear();
+        _lights.Point();
         _content.Children.Clear();
         _content.RowDefinitions.Clear();
         _content.ColumnDefinitions.Clear();
@@ -811,9 +808,9 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         }
     }
 
-    private void MakeOpenable(FrameworkElement element, CalendarEvent item)
+    private void MakeOpenable(FrameworkElement element, CalendarEvent item, DateOnly? day = null)
     {
-        Describe(element, item);
+        Describe(element, item, day);
 
         if (Openable(item))
         {
@@ -827,10 +824,10 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     }
 
     /// <summary>An event's element: its tooltip, its links across widgets ([S-3623]), and an item to the surface ([S-814]).</summary>
-    private void Describe(FrameworkElement element, CalendarEvent item)
+    private void Describe(FrameworkElement element, CalendarEvent item, DateOnly? day)
     {
         ToolTipService.SetToolTip(element, Describe(item));
-        LinkEvent(element, item);
+        LinkEvent(element, item, day);
         WidgetItems.Mark(element); // [S-814]
     }
 

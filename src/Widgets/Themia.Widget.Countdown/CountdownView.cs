@@ -1,3 +1,4 @@
+using Themia.Core.Links;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
@@ -31,6 +32,9 @@ internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSurfaceA
     public void Bind(IWidgetSurface surface) => _surface = surface;
 
     private readonly TimeFrameView _frame;
+
+    /// <summary>[S-24530] The card is the day it counts to.</summary>
+    private readonly CardLinks _linked;
     private IWidgetSurface? _surface;
 
     private Ticker? _ticker;
@@ -48,6 +52,8 @@ internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSurfaceA
     {
         _frame = new TimeFrameView(host, () => _config.Label, Rename);
         Children.Add(_frame);
+        _linked = new CardLinks(
+            this, () => [LinkTie.It(LinkTopics.HoveredDate, _config.Target is { } target ? LinkKeys.Day(target) : null)], LinkTopics.HoveredDate);
     }
 
     public void Attach(Ticker ticker, WidgetConfig config)
@@ -55,6 +61,7 @@ internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSurfaceA
         _ticker = ticker;
         Strings.Changed += OnLanguage;
         _frame.Attach(_surface);
+        _linked.Join(_surface);
         ApplyConfig(config);
     }
 
@@ -85,6 +92,7 @@ internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSurfaceA
         }
 
         _frame.Use(_config.Head);
+        _linked.Say();
         Refresh();
     }
 
@@ -120,6 +128,7 @@ internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSurfaceA
         }
 
         _detached = true;
+        _linked.Leave();
         _frame.Detach();
         Strings.Changed -= OnLanguage;
         _tick.Dispose();

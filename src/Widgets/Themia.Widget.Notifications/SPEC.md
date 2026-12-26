@@ -22,7 +22,7 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
   (its own breaks read as spaces), its app's name and when it came, on the lines [S-22060] says; the kinds of list [S-22063] names. Every notification is
   listed and the card decides how many are seen, a new one five (the dense lists' one natural, WR-19; root [S-19929], WR-124:
   the Rows setting is gone). Newest first, or **Grouped by app** ([S-4402]). Its page: Grouped by app;
-  the Layout tab ([S-19997]). It takes part in no view link ([S-11930]). Tests
+  the Layout tab ([S-19997]). On the links a notification belongs to its app and an app's own row is it ([S-11930], [S-11933], [S-24530]). Tests
   `NotificationsTests`.
 - **[S-20436]** **The head** (owner, 2026-12-22, WR-149: "all the lists like bluetooth devices, device batteries, drives, etc. should
   get the header"; asked about the notifications too: "yes"; root [S-18800], [S-20290]): "Notifications" its title until the

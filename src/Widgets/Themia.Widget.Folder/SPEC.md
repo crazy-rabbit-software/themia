@@ -243,10 +243,9 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
 Not ported: a double-click that opens Explorer (orig. S-07; a single click on the head does,
 [S-2031], and "Open in Explorer" is in the card menu); image-item inline toggles (orig. S-29).
 - View links: each entry (a row or a cell, every style) is its file; the pointer or the keyboard cursor on it
-  publishes the file pointed at, and an entry pointed at elsewhere on the view is drawn as under the pointer, over
-  its own selection ([S-11945], [S-11948]).
+  publishes the file pointed at, and an entry pointed at in another widget stays while the others step back ([S-11945], [S-11948]).
 - View links: a folder at a drive's root is that drive: pointing at the head or the path crumb publishes it, and
-  the whole card takes the hover fill while it is pointed at elsewhere on the view; a folder under the root is no
+  the whole card is marked while it is pointed at in another widget; a folder under the root is no
   drive ([S-11950], [S-11954], [S-11965]).
 
 Needs a live pass: a real folder (navigation, double-click and Enter opening, rename,

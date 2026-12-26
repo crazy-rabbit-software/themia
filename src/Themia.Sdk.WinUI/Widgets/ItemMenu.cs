@@ -115,6 +115,9 @@ public static class ItemMenu
         }
     }
 
+    /// <summary>[S-24536] The host's: a menu opens.</summary>
+    internal static Action? Opened { get; set; }
+
 #if DEBUG
     /// <summary>Debug checks only (<c>--check menus</c>): takes a menu's entries in place of opening it.</summary>
     internal static Action<IReadOnlyList<ItemMenuEntry>>? Reader { get; set; }
@@ -364,6 +367,7 @@ public static class ItemMenu
             options.Position = point;
         }
 
+        Opened?.Invoke();
         menu.ShowAt(target, options);
         return true;
     }
@@ -391,6 +395,7 @@ public static class ItemMenu
             menu.Closed += (_, _) => Run(closed);
         }
 
+        Opened?.Invoke();
         menu.ShowAt(target, new FlyoutShowOptions
         {
             ShowMode = FlyoutShowMode.Transient,

@@ -1,3 +1,4 @@
+using Themia.Core.Links;
 using Microsoft.UI.Xaml;
 using Themia.App.Services;
 using Themia.App.Shell;
@@ -48,6 +49,10 @@ internal sealed partial class WeatherNowView : MeterFrameView
             () => _config.HoursInterest(_config.TickInterval),
             Render);
         Icons = (glyph, side) => Family.Glyph(glyph ?? Glyphs.Weather, side, ColourRole.TextPrimary);
+        Linked = new CardLinks(
+            this,
+            () => [LinkTie.It(LinkTopics.HoveredPlace, LinkKeys.Place(_config.Latitude, _config.Longitude)), LinkTie.With(LinkTopics.HoveredDate, LinkKeys.Day(_pinned ?? DateTimeOffset.Now))],
+            LinkTopics.HoveredPlace, LinkTopics.HoveredDate);
     }
 
     /// <inheritdoc />

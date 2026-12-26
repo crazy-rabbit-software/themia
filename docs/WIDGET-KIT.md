@@ -1219,14 +1219,14 @@ Adding one counts against the free limit as adding its widgets one by one would 
 
 ## 19. Taking part in view links
 
-What a user points at in one widget lights the same thing in the other widgets of the view (SPEC "View
-links (VIEW-LINKS)", [S-3300]..[S-3311], [S-11900]..[S-11958]; Karpo's channels, `docs/widgets.md` §9).
+What a user points at in one widget is marked in the others, on every display (SPEC "View
+links (VIEW-LINKS)", [S-3300]..[S-3311], [S-11900]..[S-11966], [S-24530]..[S-24557]; Karpo's channels, `docs/widgets.md` §9).
 A kind takes part in four moves:
 
 1. **Declare it.** The descriptor says what the kind publishes and follows:
    `Links = LinkUse.Of([LinkTopicId.HoveredFile], [LinkTopicId.HoveredFile])`. There is no per-widget
    opt-out. The kind's code must name exactly those topics (`LinkTopics.X`, the conformance test
-   `S11906_`), so a shared part takes its topics as arguments (`ScreenTimeLinks`, `LinkLights<T>`,
+   `S11906_`), so a shared part takes its topics as arguments (`ScreenTimeLinks`, `LinkLights`,
    `MeterSource.Instant`, `MeterSource.Drive`). SPEC's topic table is made from the declarations
    (`S11907_` prints the table it wants).
 2. **Key it through `LinkKeys`.** An app is its lower-case executable stem, a person the address
@@ -1234,19 +1234,18 @@ A kind takes part in four moves:
    digits. Never a key of a kind's own: two kinds that show the same thing must publish the same value.
 3. **Join the board.** Hold a `WidgetLinks`: `Follow(topic, handler)` once (it is told the value at once on
    every join), `Join(surface.Links)` in Attach (Bind runs first), `Leave()` in Detach,
-   `Set(topic, value or null)` from the pointer and from the keyboard cursor ([S-3307]). Edit mode is
-   handled for you: the boards go quiet.
-4. **Draw the one look.** `LinkLights<T>` registers the parts as they are drawn (`Row` for rows, cells
-   and items, `Mark` for a chart's parts; `Clear` before a redraw) and repaints only fills and opacities:
-   a row pointed at elsewhere takes the item layer's hover fill, a picked row the selected fill and the
-   accent pill, a chart's other parts go to 0.6 (pointed) or 0.3 (picked). A whole card that is the thing
-   uses `LinkCard<T>` or `LinkLook.Row(view, light)`. A kit list decorates its rows through the
-   binding's `Decorate`/`Redrawing` hooks. Using `LinkLights`/`LinkLook` paints items, so the kind has
-   `WidgetTraits.HasItems`.
+   Edit mode, menus and the rest before others hear a hover are handled for you.
+4. **Say what each part is, and let the look be drawn.** A part has ties (`LinkTie`): `It` for what it is, `Of` for what it belongs to
+   (an event of its day, a mail of its sender), `With` for what it only goes with (the weather now with today: marked for it, pointing at
+   nothing). `LinkLights` registers the parts as they are drawn (`Row` where the hover fill is its own, `Mark` for a part with a face or a
+   hover of its own, `Echo` for what is drawn beside it, `Point` for the keyboard cursor; `Clear` before a redraw) and repaints only fills and
+   strengths. While another widget points at something here, the parts meant stay and the others step back; never a fill. A card that is one
+   thing uses `CardLinks` (or `LinkCard`): the accent ring. A kit list registers its rows through the binding's `Decorate`/`Redrawing` hooks.
+   A view that sets the opacity of a part itself does so through `LinkShade.Own`.
 
-Never: scroll, page or resize for a hover (a selection may page); rebuild rows to light one; light a value
-the widget does not show; animate. A store scene can set links (`"links": { "hoveredDate": "today+1", ... }`,
-[S-11909]) to picture the effect.
+Never: scroll, page or resize for a hover (a selection may page); rebuild rows to mark one; a look, a delay or a fade of a kind's own.
+A widget with days takes part in the day, or stands in `ViewLinksConformanceTests.NoDay` with its reason. A store scene can set links
+(`"links": { "hoveredDate": "today+1", ... }`, [S-11909]) to picture the effect; `--check links` puts a pointer on real cards ([S-24557]).
 
 ## 20. Design rules: what stands inside a card
 

@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Themia.App.Widgets;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Windows.Foundation;
@@ -80,7 +81,7 @@ public sealed partial class KitRowsPanel : Panel
     {
         _lifted = child;
         Canvas.SetZIndex(child, 1);
-        child.Opacity = 1;
+        LinkShade.Own(child, 1);
     }
 
     /// <summary>Draw the lifted row with its top-left corner here (panel coordinates).</summary>
@@ -132,12 +133,12 @@ public sealed partial class KitRowsPanel : Panel
             // [S-20794] The first line does not fade by its place: in a card of one row it is all there is.
             if (ReferenceEquals(child, _lifted) || line == 0 || line >= _lineBottoms.Count)
             {
-                child.Opacity = line == 0 && _lineBottoms.Count > 0 && !ReferenceEquals(child, _lifted) ? ListFade.Cut(_lineBottoms[0], viewBottom) : 1;
+                LinkShade.Own(child, line == 0 && _lineBottoms.Count > 0 && !ReferenceEquals(child, _lifted) ? ListFade.Cut(_lineBottoms[0], viewBottom) : 1);
                 continue;
             }
 
             var top = _lineBottoms[line - 1];
-            child.Opacity = ListFade.Opacity(top, _lineBottoms[line], viewBottom, moreBelow);
+            LinkShade.Own(child, ListFade.Opacity(top, _lineBottoms[line], viewBottom, moreBelow));
         }
     }
 

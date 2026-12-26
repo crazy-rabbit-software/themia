@@ -127,9 +127,9 @@ its rows the item base's `ItemList`), `EmailMenu.cs` (its properties-menu lines)
 Needs a live pass: a signed-in Microsoft, Google and IMAP account (the three styles, opening and
 replying, the quick actions, Mark read and Delete landing on the server, Write email), and the
 showcase views on the live desktop.
-- View links: a row is its message, never its sender: the pointer on it lights that row alone and publishes the
-  message, and the row that is the same message in another mail widget of the view takes the hover fill; another
-  mail from the same sender stays as it is ([S-11942], [S-11965], [S-11966]).
+- View links: a row is its message and belongs to its sender: the pointer on it publishes both. In another widget the message pointed at, or
+  every mail of the contact pointed at, stays and the others step back; another
+  mail from the same sender is never meant by a mail ([S-11942], [S-11965], [S-11966], [S-24530]).
 - **[S-18840]** **The mail's head** (owner, 2026-12-17, WR-108: "implement the same for the email and task as well"): the head
   base on the card's top edge (root [S-18800], `HeadView`), the messages right under it, its band counted in the least,
   natural and most (`EmailModule.Sizing`, root [S-18801]). Its title is the list's own (`EmailConfig.Title`, renamed in place

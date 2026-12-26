@@ -58,6 +58,48 @@ public sealed partial class ViewLinksConformanceTests
         }
     }
 
+    /// <summary>[S-24530] The widgets that name a day and take no part in the pointed day, and why.</summary>
+    private static readonly Dictionary<string, string> NoDay = new(StringComparer.Ordinal)
+    {
+        ["Themia.Widget.AirFacts"] = "the air of now; a day is only a word in its sentence",
+        ["Themia.Widget.Alarm"] = "an alarm is a time of the day; its next day is only a word",
+        ["Themia.Widget.Folder"] = "a file's day is when it was changed, a word of its row",
+        ["Themia.Widget.Notes"] = "a note's day is when it was written, a word of its row",
+    };
+
+    /// <summary>[S-24530] (owner, 2026-12-26) The widgets with days in them, whatever their code calls one.</summary>
+    private static readonly string[] Days =
+    [
+        "calendar", "calendarStrip", "calendarDay", "calendarWeek", "meeting", "weatherForecast", "tasks", "habitTracker", "habitHistory", "screenTime", "date", "countdown",
+    ];
+
+    [Fact]
+    public void S24530_every_widget_with_days_follows_the_day_pointed_at_or_says_why_not()
+    {
+        var missing = new List<string>();
+        foreach (var project in ModuleRegistry.Widgets.GroupBy(m => m.GetType().Assembly.GetName().Name!, StringComparer.Ordinal))
+        {
+            var folder = Path.Combine(RepoFiles.Src, "Widgets", project.Key);
+            var names = Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
+                .Where(file => !IsOutside(folder, file) && !Path.GetRelativePath(folder, file).StartsWith("Preview", StringComparison.Ordinal))
+                .Any(file => DayUse().IsMatch(File.ReadAllText(file)));
+            var follows = project.Any(m => m.Descriptor.Links.Topics.Contains(LinkTopicId.HoveredDate));
+            if (names && !follows && !NoDay.ContainsKey(project.Key))
+            {
+                missing.Add($"{project.Key} names a day and takes no part: follow HoveredDate, or say why not in NoDay");
+            }
+
+            if (NoDay.ContainsKey(project.Key) && (follows || !names))
+            {
+                missing.Add($"{project.Key} needs no reason in NoDay any more");
+            }
+        }
+
+        missing.AddRange(Days.Where(id => !ModuleRegistry.Widgets.Single(m => m.Descriptor.Id.Value == id).Descriptor.Links.Follows.Contains(LinkTopicId.HoveredDate))
+            .Select(id => $"{id} does not follow the day pointed at"));
+        Assert.Empty(missing);
+    }
+
     [Fact]
     public void S11907_specs_topic_table_is_the_one_the_descriptors_make()
     {
@@ -97,6 +139,9 @@ public sealed partial class ViewLinksConformanceTests
             || relative.StartsWith("obj/", StringComparison.Ordinal)
             || relative.StartsWith("bin/", StringComparison.Ordinal);
     }
+
+    [GeneratedRegex(@"\bDateOnly\b")]
+    private static partial Regex DayUse();
 
     [GeneratedRegex(@"\bLinkTopics\.(\w+)")]
     private static partial Regex TopicUse();

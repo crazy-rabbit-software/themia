@@ -70,19 +70,27 @@ public interface IWidgetSurface
     string? WidgetId => null;
 
     /// <summary>
-    /// [S-3300] The view links of the view this widget is on: what the widgets there hover and
-    /// select, shared. Read in Attach (a card can move to another view between attaches), join with
-    /// <see cref="Themia.Core.Links.LinkBoard.Join"/>, dispose the member in Detach. Null where there
-    /// is no view (a host without one).
+    /// [S-3300] [S-24550] The links of the widgets shown: what they hover and select, shared over every display.
+    /// Read in Attach, join with
+    /// <see cref="Themia.Core.Links.LinkBoard.Join"/>, dispose the member in Detach. Null where a host
+    /// has none.
     /// </summary>
     Themia.Core.Links.LinkBoard? Links => null;
 
     /// <summary>
-    /// [S-11903] [S-11963] Light the whole card as one item in <paramref name="state"/> (the hover fill while it, or the
+    /// [S-11962] [S-11963] Light the whole card as one item in <paramref name="state"/> (the hover fill while it, or the
     /// thing it is, is pointed at; <see cref="Themia.Core.Widgets.ItemState.Rest"/> to let go): the item layer's fill over
     /// the card's whole box, edge to edge, in its corners, under the view. Through <see cref="LinkLook.Card"/> only.
     /// </summary>
     void LightCard(Themia.Core.Widgets.ItemState state)
+    {
+    }
+
+    /// <summary>
+    /// [S-24533] Mark the whole card as what another widget points at: a line in the accent round it, in its corners, over the view; never the
+    /// hover fill. Through <see cref="LinkLook.Card"/> only.
+    /// </summary>
+    void MarkCard(bool marked)
     {
     }
 

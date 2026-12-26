@@ -1,3 +1,4 @@
+using Themia.Core.Links;
 using System.Text.Json;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -98,7 +99,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
                 }
             },
             Redrawing = () => People.Clear(),
-            CursorMoved = item => People.Point(item is not null && ContactOf(item) is { } contact ? PersonOf(contact) : null),
+            CursorMoved = item => People.Point(LinkTie.It(LinkTopics.HoveredPerson, item is not null && ContactOf(item) is { } contact ? PersonOf(contact) : null)),
             PartTitle = part => ContactItems.PartName(part, Strings.Current),
         };
         _list.GroundsChanged += () => GroundsChanged?.Invoke();

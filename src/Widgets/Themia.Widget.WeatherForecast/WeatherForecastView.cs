@@ -27,7 +27,10 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
 
     private readonly SkyFeed<WeatherInterest, Forecast> _feed;
     private readonly WidgetLinks _links = new();
-    private readonly LinkLights<DateLink> _lights;
+    private readonly LinkLights _lights;
+
+    /// <summary>[S-24540] The card is its place's forecast.</summary>
+    private readonly LinkCard _place;
     private readonly ForecastDaysView _days = new() { Visibility = Visibility.Collapsed };
     private readonly ForecastCurveView _curve = new() { Visibility = Visibility.Collapsed };
     private WeatherForecastConfig _config = new();
@@ -51,11 +54,13 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
             () => WeatherInterests.For(_config),
             Render);
 
-        // [S-11924] A day publishes itself under the pointer and lights for the same day pointed at or selected elsewhere.
-        _lights = new LinkLights<DateLink>(_links, LinkTopics.HoveredDate, LinkTopics.SelectedDate);
+        // [S-11924] A day publishes itself under the pointer; the others step back for the day pointed at elsewhere.
+        _lights = new LinkLights(_links, LinkTopics.HoveredDate, LinkTopics.SelectedDate);
+        _place = new LinkCard(_links, this, fills: false, LinkTopics.HoveredPlace);
         _days.Linked = Link;
-        _days.Pointed = day => _lights.Point(day is { } on ? new DateLink(on) : null);
+        _days.Pointed = day => _lights.Point(day is { } on ? Ties(on) : []);
         _curve.Linked = Link;
+        _curve.Echoed = (part, day) => _lights.Echo(part, Ties(day));
         Body.Children.Add(_days);
         Body.Children.Add(_curve);
         Frame.GroundsChanged += () => GroundsChanged?.Invoke();
@@ -92,16 +97,19 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
         _config = (WeatherForecastConfig)config;
         _feed.Attach(ticker, Often);
         _links.Join(Surface?.Links);
+        SayPlace();
     }
 
     protected override void Apply(WidgetConfig config)
     {
         _config = (WeatherForecastConfig)config;
+        SayPlace();
         _feed.Reload();
     }
 
     protected override void Stop()
     {
+        _place.Release();
         _links.Leave();
         _feed.Detach();
     }
@@ -181,5 +189,13 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
         static Visibility Shown(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void Link(FrameworkElement part, DateOnly day) => _lights.Row(part, new DateLink(day));
+    private void Link(FrameworkElement part, DateOnly day) => _lights.Row(part, Ties(day));
+
+    /// <summary>[S-24530] A day of the forecast is that day, and belongs to the forecast's place.</summary>
+    private IReadOnlyList<LinkTie> Ties(DateOnly day)
+        => LinkTie.All([LinkTie.It(LinkTopics.HoveredDate, new DateLink(day)), LinkTie.Of(LinkTopics.HoveredPlace, Place(_config))]);
+
+    private void SayPlace() => _place.Is(LinkTie.It(LinkTopics.HoveredPlace, Place(_config)));
+
+    private static PlaceLink? Place(WeatherForecastConfig config) => LinkKeys.Place(config.Latitude, config.Longitude);
 }

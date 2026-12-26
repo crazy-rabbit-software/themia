@@ -10,6 +10,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Readings;
 
@@ -18,7 +19,8 @@ namespace Themia.Widget.ScreenTime;
 /// <summary>
 /// [S-11500] [S-22650] How long the day was, on the system widgets' card (<see cref="MeterFrame"/>): the facts are
 /// <see cref="ScreenTimeFacts"/>'s. A click on a day's bar shows that day, again today. It joins the view's links: an app picked or pointed at
-/// in Screen time apps is followed in the total's place ([S-11503]), a day selected in a calendar is the day shown ([S-11928]).
+/// in Screen time apps is followed in the total's place ([S-11503]), a day selected in a calendar is the day shown ([S-11928]), a day
+/// pointed at anywhere stands out among its bars ([S-24530]).
 /// </summary>
 internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys, IWidgetInset, IWidgetGroundAware
 {
@@ -57,7 +59,28 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
             element.Tapped += OnDay;
         };
         _frame.Picture.Unmarked = element => _days.Remove(element);
+
+        // [S-24530] A bar is its day: the pointer on it points at the day, and the others step back for the one pointed at in another widget.
+        _lights = new LinkLights(_dates, LinkTopics.HoveredDate);
+        _frame.Picture.Linked = Link;
+        _frame.Picture.Unlinked = _lights.Remove;
         Children.Add(_frame);
+    }
+
+    private readonly WidgetLinks _dates = new();
+    private readonly LinkLights _lights;
+
+    private void Link(FrameworkElement element, MeterMark mark)
+    {
+        LinkTie?[] day = [LinkTie.It(LinkTopics.HoveredDate, LocalDay.TryParse(mark.Of, out var on) ? new DateLink(on.Date) : null)];
+        if (mark is MeterTarget)
+        {
+            _lights.Mark(element, day);
+        }
+        else
+        {
+            _lights.Echo(element, day);
+        }
     }
 
     /// <summary>Each day drawn and its key.</summary>
@@ -90,6 +113,7 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
     {
         _frame.Attach(_surface);
         _wiring.Attach(_surface);
+        _dates.Join(_surface?.Links);
         ApplyConfig(config);
     }
 
@@ -105,6 +129,8 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
     public void Detach()
     {
         _frame.Detach();
+        _lights.Clear();
+        _dates.Leave();
         _wiring.Detach();
     }
 

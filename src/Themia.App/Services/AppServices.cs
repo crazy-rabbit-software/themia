@@ -42,11 +42,11 @@ internal static class AppServices
     public static IScreenTimeSource? ScreenTime { get; internal set; }
 
     /// <summary>
-    /// [S-3300] Every view's links: what the widgets on one view hover and select, shared between
+    /// [S-3300] [S-24550] The links: what the widgets shown on every display point at and have picked, shared between
     /// them. In memory only, UI thread only. Null before the host has started (a debug render's host
     /// has a board of its own).
     /// </summary>
-    public static Themia.Core.Links.LinkRegistry? Links { get; internal set; }
+    public static Themia.Core.Links.LinkBoard? Links { get; internal set; }
 
     /// <summary>
     /// [S-2500] Where every system widget (meters, GPU, the detail widgets) gets its figures: the

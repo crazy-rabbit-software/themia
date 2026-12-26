@@ -69,7 +69,7 @@ public sealed class StockModule : IWidgetModule
         Glyph = Glyphs.Stocks,
         Traits = WidgetTraits.None,
         Sizing = c => Sizing((StockConfig)c),
-        Links = LinkUse.Of([LinkTopicId.HoveredInstant], [LinkTopicId.HoveredInstant]), // [S-17707] its graph's moments
+        Links = LinkUse.Of([LinkTopicId.HoveredInstant, LinkTopicId.HoveredDate], [LinkTopicId.HoveredInstant]), // [S-17707] its graph's moments
         Sources = c => Sources((StockConfig)c),
         Add = new(AddFolderId.Markets, 0, 0),
         Presets = Presets,

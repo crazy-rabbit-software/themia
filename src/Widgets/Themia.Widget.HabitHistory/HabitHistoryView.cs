@@ -28,7 +28,7 @@ namespace Themia.App.Widgets;
 /// </para>
 /// <para>
 /// [S-19225] [S-11924] A square, a dot or a column is its day (<see cref="HabitPeriods.Day"/>, under a daily cadence): the pointer on one publishes
-/// it (<see cref="LinkTopics.HoveredDate"/>), and while a day is pointed at, here or elsewhere on the view, the others step back.
+/// it (<see cref="LinkTopics.HoveredDate"/>), and while a day is pointed at, here or in another widget, the others step back.
 /// </para>
 /// </summary>
 internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetGroundAware, IWidgetContextActions, IWidgetInset
@@ -41,7 +41,9 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
     /// <summary>Each thing of the graph that can be pointed at, and what it is.</summary>
     private readonly Dictionary<FrameworkElement, string> _targets = [];
     private readonly ConditionalWeakTable<FrameworkElement, object> _hooked = [];
-    private DateOnly? _pointed;
+
+    /// <summary>[S-11902] The marks by their day: a graph, whose others step back beside its own pointer's too.</summary>
+    private readonly LinkLights _lights;
 
     /// <summary>[S-19227] Why there is no grid: no pool, no list, no habit.</summary>
     private readonly KitStatePanel _state;
@@ -72,7 +74,9 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
         _frame.Picture.Unmarked = element => _targets.Remove(element);
         _state = new KitStatePanel(host) { Visibility = Visibility.Collapsed };
         _frame.Message(_state);
-        _links.Follow(LinkTopics.HoveredDate, day => Point(day?.Date));
+        _lights = new LinkLights(_links, graph: true, LinkTopics.HoveredDate);
+        _frame.Picture.Linked = Link;
+        _frame.Picture.Unlinked = _lights.Remove;
         Children.Add(_frame);
     }
 
@@ -219,7 +223,7 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
     {
         if (_record is { } record)
         {
-            _frame.Show(new HabitHistoryFacts(record, _config.Cadence, FirstDay(RegionFormat.Current.WeekStart), Writable, _pointed)
+            _frame.Show(new HabitHistoryFacts(record, _config.Cadence, FirstDay(RegionFormat.Current.WeekStart), Writable)
                 .Card(_config.Style, (text, step) => _ruler.Wide(text, MeterSteps.Of(step))));
         }
     }
@@ -241,9 +245,6 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
         }
 
         _hooked.Add(element, element);
-        element.PointerEntered += (_, _) => Publish(HabitHistoryFacts.DayOf(_targets.GetValueOrDefault(element)));
-        element.PointerExited += (_, _) => Publish(null);
-        element.PointerCanceled += (_, _) => Publish(null);
         Taps.Each(element, () =>
         {
             if (HabitHistoryFacts.TickOf(_targets.GetValueOrDefault(element)) is not { } habit)
@@ -256,19 +257,17 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
         });
     }
 
-    /// <summary>[S-11924] The day under this widget's own pointer, told to the view.</summary>
-    private void Publish(DateOnly? day)
+    /// <summary>[S-11924] A mark of a day: its target points at the day, what is drawn stands and steps back as the day.</summary>
+    private void Link(FrameworkElement element, MeterMark mark)
     {
-        _links.Set(LinkTopics.HoveredDate, day is { } date ? new DateLink(date) : null);
-        Point(day ?? _links.Get(LinkTopics.HoveredDate)?.Date);
-    }
-
-    private void Point(DateOnly? day)
-    {
-        if (day != _pointed)
+        LinkTie?[] day = [LinkTie.It(LinkTopics.HoveredDate, HabitHistoryFacts.DayOf(mark.Of) is { } date ? new DateLink(date) : null)];
+        if (mark is MeterTarget)
         {
-            _pointed = day;
-            Draw();
+            _lights.Mark(element, day);
+        }
+        else
+        {
+            _lights.Echo(element, day);
         }
     }
 
@@ -290,6 +289,7 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
         }
 
         _detached = true;
+        _lights.Clear();
         _links.Leave();
 
         if (_pool is not null)

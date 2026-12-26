@@ -1,3 +1,4 @@
+using Themia.Core.Links;
 using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
 using Themia.App.Shell;
@@ -17,7 +18,7 @@ namespace Themia.Widget.WeatherFacts;
 /// (<see cref="WeatherFactKinds"/>); the menu and the view are this family's. SPEC.md beside this file.
 /// </summary>
 public abstract class WeatherFactModule(WeatherFactKind fact)
-    : MetricModule(WeatherFactKinds.Of(fact), WeatherFactJsonContext.Default, AddFolderId.WeatherFacts, (int)fact)
+    : MetricModule(WeatherFactKinds.Of(fact), WeatherFactJsonContext.Default, AddFolderId.WeatherFacts, (int)fact, LinkUse.Both(LinkTopicId.HoveredPlace, LinkTopicId.HoveredDate))
 {
     /// <summary>[S-13903] The place's search ([S-3722]); the fact is its kind, never a setting.</summary>
     protected override void SourceLines(WidgetMenuLines menu, WidgetConfig config)

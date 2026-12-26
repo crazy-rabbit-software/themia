@@ -211,6 +211,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
 
         _config = config as TasksConfig ?? new TasksConfig();
         _frame.Attach(_surface);
+        _links.Join(_surface?.Links);
         _frame.Show(_config.Head);
         Strings.Changed += OnLanguage;
         Resubscribe();
@@ -776,6 +777,8 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
 
         _frame.Detach();
         _list.Detach();
+        RowLights.Clear();
+        _links.Leave();
         _detached = true;
         _bindGeneration++;
         Strings.Changed -= OnLanguage;

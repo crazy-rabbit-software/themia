@@ -46,7 +46,7 @@ public sealed class NotificationsModule : IWidgetModule
         Sizing = c => Sizing((NotificationsConfig)c),
         TransparentSizing = c => Sizing((NotificationsConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
-        Links = LinkUse.None,
+        Links = LinkUse.Of([LinkTopicId.HoveredApp], [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp]),
         Add = new(AddFolderId.CalendarMail, 2, 0),
     };
 

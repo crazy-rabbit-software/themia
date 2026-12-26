@@ -183,6 +183,14 @@ internal sealed partial class TasksView : IWidgetPreviewState
         _bindGeneration++;
         ReleaseFeed();
         _feed = null;
+        if (_service is { } real)
+        {
+            // On a real host ([S-24557]) its service knows none of these feeds and would bind its own over them.
+            real.AccountsChanged -= OnAccountsChanged;
+            real.Local.Changed -= OnLocalChanged;
+            _service = null;
+        }
+
         _local = null;
         _localListId = null;
         _config.Source = TaskSource.Account;

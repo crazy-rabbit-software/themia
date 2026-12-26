@@ -137,7 +137,7 @@ public static class ScreenTimeFacts
             var high = Math.Round(height * day.Seconds / top);
             if (high < FamilyShape.Stroke)
             {
-                marks.Add(new MeterFill(new(slot.From, height - FamilyShape.Stroke, slot.Length, FamilyShape.Stroke), ColourRole.Track));
+                marks.Add(new MeterFill(new(slot.From, height - FamilyShape.Stroke, slot.Length, FamilyShape.Stroke), ColourRole.Track) { Of = day.Key });
             }
             else if (day.Parts.Count > 0)
             {
@@ -145,10 +145,10 @@ public static class ScreenTimeFacts
             }
             else
             {
-                marks.Add(new MeterFill(new(slot.From, height - high, slot.Length, high), ColourRole.Accent, i + left == hot ? 1 : MeterMarkLayout.Quiet, MeterMarkLayout.Radius));
+                marks.Add(new MeterFill(new(slot.From, height - high, slot.Length, high), ColourRole.Accent, i + left == hot ? 1 : MeterMarkLayout.Quiet, MeterMarkLayout.Radius) { Of = day.Key });
             }
 
-            targets.Add(new MeterTarget(new(slot.From, 0, slot.Length, height), day.Key, day.Tip));
+            targets.Add(new MeterTarget(new(slot.From, 0, slot.Length, height), day.Key, day.Tip) { Of = day.Key });
         }
 
         if (usual is { } line)
@@ -171,7 +171,7 @@ public static class ScreenTimeFacts
             if (tall >= 1)
             {
                 var rest = i == parts.Count - 1;
-                marks.Add(new MeterFill(new(slot.From, foot - tall, slot.Length, tall), rest ? ColourRole.Track : ColourRole.TextSecondary, 1, MeterMarkLayout.Radius) { Colour = rest ? null : day.Colours[i] });
+                marks.Add(new MeterFill(new(slot.From, foot - tall, slot.Length, tall), rest ? ColourRole.Track : ColourRole.TextSecondary, 1, MeterMarkLayout.Radius) { Colour = rest ? null : day.Colours[i], Of = day.Key });
             }
 
             foot = end;

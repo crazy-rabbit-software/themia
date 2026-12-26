@@ -222,23 +222,26 @@ Outside edit mode only: there the cards are inert ([S-1751]) and edit mode clear
 
 ## View links (VIEW-LINKS)
 
-Widgets on one view share what the user is pointing at and what they picked, so a hover in one lights the same thing in
-the others and a composition of small widgets reads as one (Karpo's channels, its `docs/widgets.md` §9, taken over in
-breadth: the declaration in data and the two emphasis levels; the engine is Themia's own). Owning files: SDK
-`Themia.Sdk/Links/` (`ViewLinks.cs`: `LinkTopicId`, `LinkTopics`, `LinkBoard`, `LinkMember`, `LinkRegistry`; `LinkUse`,
-`LinkEmphasis`, `LinkKeys`, `LinkInstants`, `LinkCardState`, `LinkPartsState`); WinUI SDK `Widgets/WidgetLinks.cs`
-(`WidgetLinks`), `LinkLights.cs` (`LinkLights<T>`, `LinkLook`), `LinkCard.cs` (`LinkCard<T>`), `Meters/MeterFeed.cs`;
-App `AppServices.Links`, `IWidgetSurface.Links`, `IWidgetCardHost.Links`. Tests `ViewLinksTests` (`S33xx_`),
-`ViewLinksLookTests` (`S119xx_`), `ViewLinksCardTests` (a whole card), `ViewLinksOneItemTests` (the parts of a widget,
-one item one light), `ViewLinksConformanceTests` (Modules).
+Widgets share what the user points at and what they picked: a day pointed at in a calendar is marked in the forecast, the
+screen time, the habits and the tasks, on every display (owner, 2026-12-26: "it should not highlight it in the same way as if
+i hover over but it should highlight the event / day in question or darken the others. also cross widget / space"). Two looks
+that are never the same: under the pointer the item's own hover; in the others no fill, the parts meant stay as they are and
+the rest step back. Owning files: SDK `Themia.Sdk/Links/` (`ViewLinks.cs`: `LinkTopicId`, `LinkTopics`; `LinkBoard.cs`:
+`LinkBoard`, `LinkMember`; `LinkTie`, `LinkUse`, `LinkEmphasis`, `LinkKeys`, `LinkInstants`, `LinkCardState`,
+`LinkPartsState`); WinUI SDK `Widgets/WidgetLinks.cs` (`WidgetLinks`), `LinkLights.cs` (`LinkLights`, `LinkLook`),
+`LinkCard.cs`, `CardLinks.cs`, `LinkShade.cs`, `Meters/MeterFeed.cs`; App `AppServices.Links`, `IWidgetSurface.Links`,
+`IWidgetCardHost.Links`. Tests `LinkRuleTests` (what means what, and when), `ViewLinksTests` (`S33xx_`),
+`ViewLinksLookTests` (`S119xx_`), `ViewLinksCardTests` (a whole card), `ViewLinksOneItemTests` (the parts of a widget),
+`ViewLinksConformanceTests` (Modules); `--check links` on two stand-in displays ([S-24557]).
 
 The board:
 
-- **[S-3300]** Each view has one **board** (`LinkBoard`), keyed by the view id in the host's one
-  `LinkRegistry` (`AppServices.Links`), so every display showing a view shares it and two views never
-  do. A widget reads its board from `IWidgetSurface.Links` in Attach (null where a host has no view),
-  joins it (`board.Join()` gives a `LinkMember`) and disposes the member in Detach. A debug render's
-  host has one board for all its cards.
+- **[S-3300]** There is one **board** (`LinkBoard`, `AppServices.Links`) for every widget shown, whatever view and display it
+  is on ([S-24550]). A widget reads it from `IWidgetSurface.Links` in Attach, joins it (`board.Join()` gives a `LinkMember`)
+  and disposes the member in Detach. A debug render's host has one board for all its cards.
+- **[S-24550]** One board for all displays (owner, 2026-12-26: "also cross widget / space"): a hover and a pick are the user's, who has
+  one pointer, so a day pointed at on one display is marked on the other, a view of its own or not. *(Until then a board per
+  view id, so two displays with two views shared nothing.)*
 - **[S-3301]** Topics are typed and closed: `LinkTopics.X` is a `LinkTopic<T>` with a `LinkTopicId`
   member and a lifetime; the value is a record (`AppLink`, `DateLink`, `RangeLink`), so setting the
   same value again is no change. A topic is added in `LinkTopics` with its enum member, nowhere else.
@@ -250,42 +253,52 @@ The board:
 - **[S-3303]** A member never hears its own change; it applies its own state first, then publishes.
   `member.Watch(topic, handler)` hears every other member's change with the topic's value as it is
   then (null when cleared). One handler per topic per member.
+- **[S-24535]** A hover is its owner's at once and the others' once the pointer rested (`LinkBoard.Rest`, 80 ms after its last
+  change; one held timer in the host, `Settle`): crossing a month's days tells nobody anything, and between two days that are rested
+  on the first stays until the second takes its place. A pick is told at once.
+- **[S-24536]** A menu opening lets go of every hover, at once (`ItemMenu.Opened`, `LinkBoard.LetGo`): what is under it is not pointed
+  at any more. What is picked stays.
 - **[S-3304]** A hover belongs to the member that set it: only that member's clear takes it away (a
   late "pointer left" in one widget never clears what another lit since), and a member that leaves
   (Detach) takes its hovers with it, telling the rest. A selection can be cleared by any member and
   survives its setter leaving. A disposed member is inert: every call is a no-op.
-- **[S-3305]** A view switch detaches the old view's widgets, so its hovers clear; its selections stay
-  on its board, in memory, and the widgets read them again when the view is shown. Deleting a view
-  drops its board (`Retain` on every state change).
+- **[S-3305]** A view switch detaches the old view's widgets, so its hovers clear; what is picked stays on the board, in memory,
+  and the widgets of the view shown next follow it: a picked day goes with the user from view to view until it is let go.
 - **[S-3306]** UI thread only, no lock: every member is a widget view. Handlers run in member order
   over a copy, so a handler may join, leave or publish another topic; a handler that throws is logged
   and the others still hear the change.
 - **[S-3307]** A widget holding the keyboard lease ([S-800]) that moves a cursor over linked items
   publishes the cursor as the hover, and Enter / Space as the selection, exactly as the pointer does.
 
-The one look, everywhere ([S-6706]: the family's item layer and accent; no hue of its own):
+What is meant, and the one look, everywhere ([S-6706]: the family's item layer and accent; no hue of its own):
 
-- **[S-11900]** What a widget lights is what another widget (or its own pointer) points at or picked,
-  landed on one of its own parts (`LinkEmphasis.Shown`): a value the widget does not show changes nothing
-  in it. `LinkEmphasis.Light` says how one part stands: `Pointed`, `Picked` (which wins), or `None`.
-- **[S-11901]** In a list, the row that is the thing pointed at takes the item layer's hover fill, as if
-  the pointer were on it; the row that is the thing picked takes the selected fill and the accent pill at
-  its start (`FamilyShape.LinkPillWidth` × `LinkPillHeight`, 3 × 16, round, centred in the side inset).
-  Nothing else in the list changes: no row dims, no text changes role (`LinkLook.Row`).
-- **[S-11902]** In a chart or a set of marks (bars, a ring's parts, event chips, day marks), the part that
-  is the thing stays whole and every other part goes to `FamilyShape.LinkPointed` (0.6) of its own
-  opacity while something is pointed at, `FamilyShape.LinkPicked` (0.3) while something is picked.
-  Pointed and picked together: the picked look, the pointed part at full strength too
-  (`LinkEmphasis.Strength`, `Others`). These two replace every earlier "dim" (screen time's 16 % wash, the
-  calendar's 35 %).
-- **[S-11903]** A whole card that is the match (the next meeting for its event, a drive's card for its
-  drive) takes the item layer's hover fill over its content.
-- **[S-11904]** No animation: a part lights in the frame the value arrives. High contrast: the item layer's
-  own states, the system's highlight colours.
-- **[S-11962]** A whole card that is one thing (a drive's card, a meter of one drive, the next meeting) shows the
-  hover under its own pointer as well: the pointer on the card lights it as it lights the others that are the same
-  thing (owner, 2026-11-19: "when hovering over a widget it also does not show the hover effect, it just shows it for
-  all the other same kind disk widgets"). A part of a card that publishes for it (a folder's tool line or path) keeps
+- **[S-24530]** Every part a widget draws says what it **is** and what it **belongs to**, by topic (`LinkTie`): a calendar's cell is
+  its day; an event is itself and belongs to its days and its organiser (`CalendarShare.Ties`), a mail to its sender, a task to the day it is due, a
+  notification and one audio session to their app. The pointer on a part publishes all of them, what it belongs to as *near*. A third
+  kind only goes with a thing (`LinkTie.With`): the weather now is marked while today is pointed at, and the pointer crossing it points
+  at no day.
+- **[S-24531]** A part is **meant** when another widget points at a value of it and one of the two **is** it (`LinkTie.Meant`). So a
+  day means everything of that day, and an event itself and its day, never the other events of the day ([S-11965]). A widget that holds a
+  part meant keeps it as it is and every other part of it steps back, a part that is nothing on the links too (`LinkPartsState`).
+- **[S-11900]** A widget that holds no part meant changes nothing: no dimming, no mark.
+- **[S-11901]** Under the widget's own pointer a row, a cell or a column has the item layer's hover fill and nothing else of the
+  widget changes. The part that is the thing picked has the selected fill and the accent pill at its start
+  (`FamilyShape.LinkPillWidth` × `LinkPillHeight`, 3 × 16, round, centred in the side inset), in every widget (`LinkLook.Row`).
+  What another widget points at never fills anything.
+- **[S-24532]** One look for every form, rows and marks alike: what is not meant goes to `FamilyShape.LinkPointed` (0.4) of its
+  own opacity: still read, plainly not the point. Headings of a list and the hours of a day stay as they are. The same in light, dark, Liquid
+  glass and high contrast: it is a strength, no colour.
+- **[S-24533]** A card that is one thing (the date, a countdown, a place's weather, a drive, the next meeting, a desktop icon) has no other
+  part to step back: while it is meant it stands in a ring of the accent, 2 wide, in its corners (`IWidgetSurface.MarkCard`,
+  `FamilyShape.LinkMark`), over its content, taking no room and no pointer. A card that is the thing picked, too. Not in edit mode.
+- **[S-24534]** The stepping back takes `FamilyShape.LinkFade` (120 ms) where Windows' animations are on, else it is at once. An
+  element's opacity is what its view draws it at times the links' (`LinkShade`), so a list's fade at the card's foot keeps its own.
+- **[S-11902]** A graph's marks (`LinkLights` with `graph`: the habits' squares, the screen time's columns) step back beside the
+  one under the widget's own pointer as well, and to `FamilyShape.LinkPicked` (0.3) while something is picked.
+  Pointed and picked together: the picked look, the pointed part at full strength too (`LinkEmphasis.Strength`, `Others`).
+- **[S-11962]** A whole card that is one thing shows the item layer's hover under its own pointer (`LinkCard`; owner, 2026-11-19: "when
+  hovering over a widget it also does not show the hover effect"), where the card is an item; where a click on it does nothing, or it lights
+  for what a click opens, it does not (`fills`). A part of a card that publishes for it (a folder's tool line or path) keeps
   its own hover and leaves the card as it is (`LinkCardState.Enter(wholeCard)`).
 - **[S-11963]** A whole card is lit by the card, never by the view: the item layer's fill over the card's whole box,
   edge to edge, in its corners, over its material and under the view (`LinkLook.Card` → `IWidgetSurface.LightCard`).
@@ -293,25 +306,16 @@ The one look, everywhere ([S-6706]: the family's item layer and accent; no hue o
   its background lit as the card left a dark band over the top and under the foot (owner, 2026-11-19: "the hover
   areas of the disk widgets are fucked up and wrong"). Not in edit mode ([S-1751]).
 - **[S-11964]** What is pointed at elsewhere is what the board holds when a part is lit, read then, never a value
-  remembered from the last change heard (`LinkCardState`, `LinkLights.Pointed`, `nextMeeting`, `upNext`'s rows,
-  `desktopItem`; `ScreenTimeLinks` already read it): a member never hears
+  remembered from the last change heard (`LinkCardState`, `LinkPartsState`): a member never hears
   its own change ([S-3303]), so a widget that took a hover over from another (the same value set again owns it
   silently, [S-3304]; touching cards, the next entered before the last left) and then let it go stayed lit with
   nothing pointed at.
 - **[S-11965]** **One item, one light** (owner, 2026-11-19: "when hovering over an email it highlights multiple emails.
-  it should only highglight exactly the same item, not all from the sender for example as it does right now"). A
-  hover lights exactly the item under the pointer. In the widget the pointer is on, only the part under it is lit
-  (its row's hover; a mark whole and the others at 0.6), never another part that carries the same value (a
-  multi-day event's other row); the keyboard cursor lights nothing more than its own mark ([S-3307]). In the other
-  widgets of the view a part lights only where it **is** that same item: the message ([S-11966]), the event by its id
-  ([S-3623]), the contact ([S-11940]), the day ([S-11920]), the file, the drive, the device, the app, the moment. A
-  part is keyed by what it is, never by what it carries: a mail is not its sender, an event not its organiser or its
-  day, a task not its due day, a notification not its app, one process or audio session not its program, a habit's
-  dot not the day, a folder under a drive's root not the drive. Such a part takes no part in that topic: it neither
-  publishes it nor lights for it, so pointing at a sender, a day, an app or a drive never lights every item that has
-  it. The rule is `LinkPartsState` (`LinkLights` draws it), `LinkCardState` for a whole card, and each kind's key.
-  A pick ([S-3302]) still lights every part that is the thing picked. The screen-time widgets' app focus ([S-3310],
-  [S-3333]) is a filter of the whole family on one app (its series in every bar), not a hover of one item, and stays.
+  it should only highglight exactly the same item, not all from the sender for example as it does right now"). In the widget the
+  pointer is on, only the part under it is lit, never another that carries the same value; the keyboard cursor lights nothing more
+  than its own mark ([S-3307]). In the others an item means itself, and what it belongs to only where that **is** a part (a mail its
+  sender's contact, an event its day in a month): never a second item that belongs to the same ([S-24531]). *(Until 2026-12-26 an item took no part
+  at all in what it belongs to, so a day pointed at lit no event, no task and no habit.)*
 
 Declared in data:
 
@@ -324,12 +328,12 @@ Declared in data:
   some kind follows is published by some kind.
 - **[S-11906]** A kind's code names exactly the topics its descriptor declares: every `LinkTopics.X` in its
   module folder (its tests aside) is one of them, and each declared topic is named there. Shared parts
-  take the topics as arguments (`ScreenTimeLinks`, `LinkLights<T>`, a meter part's instant topic), so the
+  take the topics as arguments (`ScreenTimeLinks`, `LinkLights`, a meter part's instant topic), so the
   kind names them.
 - **[S-11907]** The table below is made from the descriptors (`ViewLinksConformanceTests` fails while it
   differs and prints the one they make).
-- **[S-11908]** A kind in edit mode publishes nothing: while the app is in edit mode every board is
-  quiet (`LinkRegistry.Quiet`, set by `AppHost.SetEditMode`), takes no value and drops its hovers; a
+- **[S-11908]** A kind in edit mode publishes nothing: while the app is in edit mode the board is
+  quiet (`LinkBoard.Quiet`, set by `AppHost.SetEditMode`), takes no value and drops its hovers; a
   selection stays.
 - **[S-11909]** A store scene can set links, so a picture shows the effect: `"links": { "hoveredDate":
   "today+1", "selectedDate": "2026-11-13", "hoveredApp": "code", "selectedApp": "msedge",
@@ -367,27 +371,19 @@ A moment in time (`HoveredInstant`, `InstantLink(at, subject)`, a hover):
 
 A day (`HoveredDate`, `DateLink`, a hover), and the selected day's (`SelectedDate`, [S-3620]) other followers:
 
-- **[S-11920]** The day under the pointer is shared: a calendar's day ([S-11923]), a forecast's day, a
-  planner's day head, a screen-time chart's day, a cell of the habit history's one grid ([S-11924]): parts that are a
-  day, one per day in their widget. A task, an event and a habit's dot are on a day and are not it ([S-11965]).
-  Every day part a follower draws lights for it in the one look: a row, cell or head takes the
-  item layer's hover fill (`LinkLights<DateLink>`, `LinkLook.Row`), a chart's or a set of marks' day stays
-  whole and the others go to 0.6 ([S-11902]). A hover never moves, pages or scrolls anything, and a day a
-  widget does not draw changes nothing in it.
-- **[S-11923]** The calendar publishes and lights the day in every style without moving or paging: the
-  month's cell (under its chips; a selected cell with chips keeps its selected fill when the hover goes),
-  the week's column head and the narrow week's head (its marks publish only), the year's day (a plain
-  number the row's, a square without events the chip's hover fill; today's disc and a square in its event's
-  colour keep their face and publish only), the day view whole (its one day, as a card that is the match,
-  [S-11903]). The agenda has no part in it: its rows are their events ([S-3623]), never their day ([S-11965]), and its headings take no pointer.
-  A day redrawn under the pointer lets its hover go.
-- **[S-11924]** `weatherForecast` publishes and lights a day's row, column, cell or (curve) column marker
-  behind the line (`screenTime`'s days no longer: they are the one chart, which has no pointed day, 2026-12-11);
-  `habitHistory` the cells of its one grid for the
-  list as marks of their day, under a daily cadence (`HabitPeriods.Day`, [S-11926]); a habit's dot and a cell of a
-  habit's own grid are that habit's day, one of several on it, and take no part ([S-11965]).
+- **[S-11920]** The day under the pointer is shared by every widget with days in it (`S24530_every_widget_with_days_…`: a widget that names a day
+  takes part or says in the test why not): the calendars, the forecast, the weather's and the air's facts, the screen time, the habits,
+  the tasks by their due day, the next meeting, the date, a countdown; the weather now, the rain, the sun and the moon go with today
+  ([S-24530]). A hover never moves, pages or scrolls anything, and a day a widget does not draw changes nothing in it.
+- **[S-11923]** The calendars point at the day in every style: the month's cell (and a chip over it, an event of that day), a week's column with
+  its head, its hours and its events, the narrow week's days, the year's squares, today's disc, the agenda's rows by their events. In another widget
+  the day stays whole with everything in it and the other days step back ([S-24531]); while an event is pointed at, its copies stay and, where a
+  style has only days, its day.
+- **[S-11924]** `weatherForecast` points at and marks a day's row, column, cell or, on its curve, the day's words and sky; `screenTime` a day's column
+  with its label; `habitHistory` its squares, dots and blocks, `habitTracker` the squares at its rows' ends, under a daily cadence
+  (`HabitPeriods.Day`, [S-11926]).
 - **[S-11926]** A habit's period is a day only when it is daily: an hour, a week, a month or a custom
-  interval is none, so a weekly habit's dots take no part.
+  interval is none, so a weekly habit's squares take no part.
 - **[S-11927]** The selected day is also followed by `weatherForecast`, which marks it with the picked look
   where it shows it (the selected fill and the accent pill on its row, column or cell). *(The week planner, which
   started at it, was removed 2026-12-08, [S-17689].)*
@@ -404,18 +400,16 @@ The event under the pointer (`HoveredEvent`, [S-3623]) beyond the calendars and 
 
 The app under the pointer (`HoveredApp`) and the app picked (`SelectedApp`) beyond the screen-time widgets:
 
-- **[S-11930]** `topProcesses` and `mixer` (grouped: a row per program) and `desktopItem` (an own icon on an app, [S-11934]) take part (`notifications` no longer: it has no app headings on the item base, [S-16970]): the pointer (or the keyboard
-  cursor, [S-3307]) on a row or an item that is an app publishes it, and a row lights in the one look for the
-  app pointed at anywhere on the view (the item layer's hover fill; a desktop icon as the pointer would draw it,
-  the desktop's hover) and for the app picked (the selected fill and the accent pill), in place, never
-  rebuilt. A click keeps its own meaning (focus, open, launch): only the screen-time widgets pick an app
-  ([S-3310]), so these publish the hover and follow both. A row that is no app takes no part: one process or one
-  audio session of a program (ungrouped), a notification (its app is its heading's) ([S-11965]).
+- **[S-11930]** `topProcesses` and `mixer` (grouped: a row per program), `notifications`, `screenTimeApps` and `desktopItem` (an own icon on
+  an app, [S-11934]) take part: the pointer (or the keyboard cursor, [S-3307]) on a row or an item that is an app publishes it; a notification, and
+  one audio session of a program, belong to theirs ([S-24530]). They follow the app pointed at and the app picked
+  (the selected fill and the accent pill), in place, never rebuilt. A click keeps its own meaning (focus, open, launch): only the screen-time widgets pick an app
+  ([S-3310]). One process of a program (ungrouped) is no app and takes no part.
 - **[S-11932]** Every kind keys an app as screen time records it (`LinkKeys.App`, the executable's lower-case
   stem): a process by its executable's path when it is known, else by its image name (`ProcessTable.AppKey`,
   each grouped item's `ProcessItem.App`, [S-9702]; the items light through `LinkLights` over `LinkTopics.HoveredApp`
   and `SelectedApp`, `TopProcessesView.Links.cs`); a grouped mixer row by its executable (`MixerRules.AppKey`: its path, or the row's key,
-  which is that path); the system sounds, a session whose process could not be read and every ungrouped row are none.
+  which is that path); the system sounds and a session whose process could not be read are none.
 - **[S-11933]** A sender is its app (the app's icon a notification leads with, an own icon's app) where its AppUserModelID says which
   (`NotificationRules.AppKey`): an id that is the executable's path (a desktop app's, a known folder and the
   path under it), an id that names its executable (`Microsoft.Office.OUTLOOK.EXE.15` → `outlook`), a Squirrel
@@ -427,11 +421,9 @@ The app under the pointer (`HoveredApp`) and the app picked (`SelectedApp`) beyo
 
 The person under the pointer (`HoveredPerson`, `PersonLink`, a hover; keyed by `LinkKeys.Person`, [S-11941]):
 
-- **[S-11940]** A contact is a person (`contacts`' rows and cells, and the selection its keys move, [S-3307]):
-  the pointer on it publishes them, and while a person is pointed at elsewhere on the view (another contacts
-  widget, the next meeting's organiser line, [S-11944]) the row that is them takes the item layer's hover fill, in
-  place ([S-11901]). A mail they sent is its message ([S-11966]) and a meeting they organise its event ([S-3623]):
-  neither publishes nor lights for a person ([S-11965]; until 2026-11-19 a sender lit every mail they sent).
+- **[S-11940]** A contact is a person (`contacts`' rows and cells, and the selection its keys move, [S-3307]; a `contact` card). A mail belongs
+  to its sender and an event to its organiser ([S-24530]): a contact pointed at keeps their mails and meetings whole, a mail pointed at keeps its
+  sender's contact, and never the sender's other mails ([S-11965]).
 - **[S-11942]** A kit list's rows take part through its binding (`KitBinding.Decorate`, `Redrawing`: handed to
   every list it makes, a style's new list too), as a kit view's own list does; Mail's row is its message
   ([S-11966]).
@@ -445,19 +437,18 @@ The message under the pointer (`HoveredMessage`, `MessageLink`, a hover; keyed b
 
 - **[S-11966]** A mail message is one thing across the view: `email`'s row is its message, by its account and the
   provider's id (`MailMessage.AccountId`, `RawId`; the same raw id in two mailboxes is two messages), never its
-  sender. The pointer on a row publishes the message and lights that row alone ([S-11965]); while a message is
-  pointed at in another mail widget of the view (an inbox and an unread list showing it both), the row that is it
-  takes the item layer's hover fill, in place, through the kit list's `Decorate` ([S-11942]). Two mails from one
-  sender are two things: neither lights for the other. A store scene can point at one ([S-11909]).
+  sender. The pointer on a row publishes the message (and its sender as near); while a message is
+  pointed at in another mail widget (an inbox and an unread list showing it both), the row that is it
+  stays and the others step back, through the kit list's `Decorate` ([S-11942]). Two mails from one
+  sender are two things: neither means the other. A store scene can point at one ([S-11909]).
 
 The file under the pointer (`HoveredFile`, `FileLink`, a hover; keyed by `LinkKeys.File`, [S-11946]):
 
 - **[S-11945]** A file or a folder is one thing across the view: a `folder`'s row or cell (each entry), a
   `recentFiles` row and a `desktopItem` (a desktop item, or an own icon whose target is a file or a folder, [S-11949]) publish
-  it while the pointer (or the keyboard cursor, [S-3307]) is on it, and while a file is pointed at anywhere on the
-  view every item that is it is drawn as under the pointer: the desktop's hover (`SelectionChrome`, [S-6627]),
-  over whatever its own item selection draws ([S-6620]), so a lit item that is let go is drawn by its selection
-  alone again. Painted in place: nothing is rebuilt, scrolled or paged, and a file a widget does not show changes
+  it while the pointer (or the keyboard cursor, [S-3307]) is on it, and while a file is pointed at in another widget
+  the item that is it stays and the others of its list step back; a desktop icon that is it stands in the mark
+  ([S-24533]), and the other icons, widgets of their own, stay as they are. Painted in place: nothing is rebuilt, scrolled or paged, and a file a widget does not show changes
   nothing in it.
 - **[S-11946]** A file is its full path as Windows writes it (backslashes, no trailing separator but a drive
   root's), case-folded (`LinkKeys.File`): the same file written two ways is one key. A short (8.3) spelling of a
@@ -475,9 +466,8 @@ The drive under the pointer (`HoveredDrive`, `DriveLink`, a hover; keyed by `Lin
 - **[S-11950]** A drive is one thing across the view: the `drive` card, a drive fact's card (`driveUsed`, ...,
   [S-11953]), a `disk` reading and a `folder` at its root ([S-11954]) are that drive as a whole card, a
   `drive` showing a USB stick or a network drive too; an item of a drive list (`drives`, whatever it lists) is its drive. The pointer on the card (or the row, or the list's keyboard cursor, [S-3307])
-  publishes the drive, and while a drive is pointed at anywhere on the view every card that is it takes the item
-  layer's hover fill over its whole box (`LinkCard`, [S-11903], [S-11963]) and every row that is it the row's hover
-  fill ([S-11901]). The card under the pointer shows that hover too ([S-11962]); cards of the same kind are no
+  publishes the drive, and while a drive is pointed at in another widget every card that is it stands in the mark (`LinkCard`, [S-24533]) and
+  a list keeps its row and lets the others step back ([S-24531]). The card under the pointer shows that hover too ([S-11962]); cards of the same kind are no
   different from the others: two disk readings of one drive both light, a reading of another drive does not.
   Painted in place, never rebuilt.
 - **[S-11951]** A drive is the letter and colon of a path on it, upper-case (`LinkKeys.Drive`: `c:\Users` → `C:`);
@@ -487,7 +477,7 @@ The drive under the pointer (`HoveredDrive`, `DriveLink`, a hover; keyed by `Lin
 - **[S-11953]** `disk` is a shared meter (`MeterFeed`): the kind's source names the topic (`MeterSource`) and says its
   config's drive. (The drive activity metric, `driveActivity`, retired 2026-12-11, WR-58.)
 - **[S-11954]** `folder`: a folder at a drive's root (`C:\`) is that drive (`LinkKeys.DriveRootLink`): pointing at its
-  header (the card's row its own buttons stand in) or its path crumb publishes it, and the whole card lights while
+  header (the card's row its own buttons stand in) or its path crumb publishes it, and the whole card is marked while
   it is pointed at elsewhere. A folder under the root is on the drive, not the drive, and takes no part (until
   2026-11-19 every folder on a drive lit with it, [S-11965]). Its entries publish their files ([S-11945]), never the
   drive. A folder on a share is on no drive.
@@ -495,8 +485,8 @@ The drive under the pointer (`HoveredDrive`, `DriveLink`, a hover; keyed by `Lin
 A Bluetooth device under the pointer (`HoveredDevice`, `DeviceLink`, a hover; keyed by `LinkKeys.Device`, [S-11956]):
 
 - **[S-11955]** A paired device is one thing across the view: a `bluetooth` row and a `deviceBatteries` row that are
-  the same device publish it while the pointer is on them, and every row that is the device pointed at anywhere on
-  the view takes the item layer's hover fill, in place ([S-11958]).
+  the same device publish it while the pointer is on them, and while it is pointed at in the other widget its row stays
+  and the others step back ([S-24531], [S-11958]).
 - **[S-11956]** A device is its address's twelve hex digits, upper-case, whatever separators it was written with
   (`LinkKeys.Device`); a number (Windows' `BluetoothAddress`) is the same key.
 - **[S-11957]** Both lists know a Bluetooth device by the id Windows gives its association endpoint
@@ -507,23 +497,38 @@ A Bluetooth device under the pointer (`HoveredDevice`, `DeviceLink`, a hover; ke
   folded reading kept (the Bluetooth property's or the GATT reading's, an endpoint's), through its kit list's
   `Decorate` ([S-11942]); a device seen only through its container or as a game controller takes no part there.
 
+A place (`HoveredPlace`, `PlaceLink`, a hover; keyed by `LinkKeys.Place`) and a task (`HoveredTask`, `TaskLink`, a hover):
+
+- **[S-24540]** A weather, air, sun, moon or rain card is its place: its coordinates to a hundredth of a degree. Pointing at one marks the other cards of
+  the same place ([S-24533]), and only while cards of more than one place are shown (`LinkBoard.Offered`): with one place the mark would stand
+  on all of them and say nothing.
+- **[S-24541]** A task is itself across the lists that hold it (its account or list on this PC, and its id there) and belongs to the day it is due.
+
+The check:
+
+- **[S-24557]** `--check links` puts a pointer on parts of real cards on two stand-in displays, where XAML's hit test finds them (`LinkProbe`), and judges
+  who answers, that the rest and every element's place stay, and that everything is back when the pointer leaves, a menu opens, edit mode begins or
+  the view is switched; and it says what one change costs.
+
 Topics:
 
 <!-- view-links:table (made from the descriptors; ViewLinksConformanceTests) -->
 | Topic | Lifetime | Published by | Followed by |
 |---|---|---|---|
-| `HoveredApp` | Hover | `desktopItem`, `mixer`, `screenTimeApps`, `topProcesses` | `desktopItem`, `mixer`, `screenTime`, `screenTimeApps`, `topProcesses` |
-| `SelectedApp` | Sticky | `screenTimeApps` | `desktopItem`, `mixer`, `screenTime`, `screenTimeApps`, `topProcesses` |
+| `HoveredApp` | Hover | `desktopItem`, `mixer`, `notifications`, `screenTimeApps`, `topProcesses` | `desktopItem`, `mixer`, `notifications`, `screenTime`, `screenTimeApps`, `topProcesses` |
+| `SelectedApp` | Sticky | `screenTimeApps` | `desktopItem`, `mixer`, `notifications`, `screenTime`, `screenTimeApps`, `topProcesses` |
 | `SelectedDate` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `screenTime`, `screenTimeApps`, `weatherForecast` |
 | `VisibleRange` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear` | none |
 | `HoveredEvent` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `meeting` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `meeting` |
 | `HoveredInstant` | Hover | `stock` | `cpu`, `disk`, `diskRead`, `diskWrite`, `gpu`, `memory`, `network`, `networkDownload`, `networkUpload`, `ping`, `stock` |
-| `HoveredDate` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `habitHistory`, `weatherForecast` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `habitHistory`, `weatherForecast` |
-| `HoveredPerson` | Hover | `contact`, `contacts` | `contact`, `contacts` |
+| `HoveredDate` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `countdown`, `date`, `habitHistory`, `habitTracker`, `meeting`, `screenTime`, `stock`, `tasks`, `weatherCloudCover`, `weatherFeelsLike`, `weatherForecast`, `weatherGusts`, `weatherHighLow`, `weatherHumidity`, `weatherPrecipitation`, `weatherPressure`, `weatherSunrise`, `weatherSunset`, `weatherTemperature`, `weatherUv`, `weatherWind` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `countdown`, `date`, `dawn`, `daylight`, `dusk`, `habitHistory`, `habitTracker`, `meeting`, `moon`, `moonrise`, `moonset`, `nextFullMoon`, `nextNewMoon`, `rainNextHour`, `screenTime`, `solarNoon`, `sun`, `sunrise`, `sunset`, `tasks`, `weatherCloudCover`, `weatherFeelsLike`, `weatherForecast`, `weatherGusts`, `weatherHighLow`, `weatherHumidity`, `weatherNow`, `weatherPrecipitation`, `weatherPressure`, `weatherSunrise`, `weatherSunset`, `weatherTemperature`, `weatherUv`, `weatherWind` |
+| `HoveredPerson` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `contact`, `contacts`, `email`, `meeting` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `contact`, `contacts`, `email`, `meeting` |
 | `HoveredFile` | Hover | `desktopItem`, `fileQuery`, `folder`, `recentFiles` | `desktopItem`, `fileQuery`, `folder`, `recentFiles` |
 | `HoveredDrive` | Hover | `disk`, `diskRead`, `diskWrite`, `drive`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` | `disk`, `diskRead`, `diskWrite`, `drive`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` |
 | `HoveredDevice` | Hover | `bluetooth`, `bluetoothDevice`, `deviceBatteries` | `bluetooth`, `bluetoothDevice`, `deviceBatteries` |
 | `HoveredMessage` | Hover | `email` | `email` |
+| `HoveredPlace` | Hover | `airAlder`, `airBirch`, `airGrass`, `airIndex`, `airMugwort`, `airOlive`, `airOzone`, `airPm10`, `airPm25`, `airPollen`, `airQuality`, `airRagweed`, `airUv`, `dawn`, `daylight`, `dusk`, `moon`, `moonrise`, `moonset`, `nextFullMoon`, `nextNewMoon`, `rainNextHour`, `solarNoon`, `sun`, `sunrise`, `sunset`, `weatherCloudCover`, `weatherFeelsLike`, `weatherForecast`, `weatherGusts`, `weatherHighLow`, `weatherHumidity`, `weatherNow`, `weatherPrecipitation`, `weatherPressure`, `weatherSunrise`, `weatherSunset`, `weatherTemperature`, `weatherUv`, `weatherWind` | `airAlder`, `airBirch`, `airGrass`, `airIndex`, `airMugwort`, `airOlive`, `airOzone`, `airPm10`, `airPm25`, `airPollen`, `airQuality`, `airRagweed`, `airUv`, `dawn`, `daylight`, `dusk`, `moon`, `moonrise`, `moonset`, `nextFullMoon`, `nextNewMoon`, `rainNextHour`, `solarNoon`, `sun`, `sunrise`, `sunset`, `weatherCloudCover`, `weatherFeelsLike`, `weatherForecast`, `weatherGusts`, `weatherHighLow`, `weatherHumidity`, `weatherNow`, `weatherPrecipitation`, `weatherPressure`, `weatherSunrise`, `weatherSunset`, `weatherTemperature`, `weatherUv`, `weatherWind` |
+| `HoveredTask` | Hover | `tasks` | `tasks` |
 <!-- /view-links:table -->
 
 - **[S-3310]** The screen-time widgets ([S-3320]) share `HoveredApp` and `SelectedApp` by app key

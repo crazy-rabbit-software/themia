@@ -25,7 +25,7 @@ namespace Themia.App.Widgets;
 /// that and nothing else ([S-21971]). Without a reading the figure is "--" and why the context; a real failure of an online reading is the
 /// message base (<see cref="PresentFault"/>). The whole card is one item that lights and opens its kind's source ([S-14705]..[S-14707]).
 /// </summary>
-public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys, IWidgetCorners, IWidgetInset, IWidgetGroundAware
+public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys, IWidgetCorners, IWidgetInset, IWidgetGroundAware, IWidgetSurfaceAware
 {
     private const string Scope = "metrics";
 
@@ -66,10 +66,18 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     protected static FactReach Reach => FactReach.Card;
 
     /// <summary>
-    /// [S-14705] The metric's one item, the card edge to edge: what a family lights as a whole (a drive's card while its
-    /// drive is pointed at elsewhere on the view, [S-11903]), so one fill lights it, never two over each other.
+    /// [S-14705] The metric's one item, the card edge to edge: what a family lights as a whole, so one fill lights it, never two
+    /// over each other.
     /// </summary>
     protected FrameworkElement Item => _frame;
+
+    /// <summary>[S-24540] The card's place on the links, made by a family that has one (its place, its day); null: it takes no part, or by its feed.</summary>
+    protected CardLinks? Linked { get; init; }
+
+    /// <summary>The card it stands on; null off one.</summary>
+    protected IWidgetSurface? Surface { get; private set; }
+
+    public void Bind(IWidgetSurface surface) => Surface = surface;
 
     private IReadOnlyList<string> Titles => _card is { } card ? [.. FactMeter.Names(card)] : [_kind.Label.Text()];
 
@@ -91,6 +99,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         Strings.Changed += OnLanguage;
         _config = config;
         _frame.Attach(null);
+        Linked?.Join(Surface);
         _laid = null;
         Draw();
         OnAttach(ticker, config);
@@ -109,6 +118,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     {
         Strings.Changed -= OnLanguage;
         _frame.Detach();
+        Linked?.Leave();
         OnDetach();
     }
 
@@ -205,6 +215,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         }
 
         _frame.Show(FactMeter.Of(card, _config is IMetricStyle));
+        Linked?.Say();
     }
 
     /// <summary>[S-14706] [S-14707] Open the source through the host's launcher; said in the log where nothing opened.</summary>

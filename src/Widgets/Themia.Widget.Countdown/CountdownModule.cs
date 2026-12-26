@@ -1,3 +1,4 @@
+using Themia.Core.Links;
 using Microsoft.UI.Xaml;
 using System.Text.Json.Serialization;
 using Themia.App.Shell;
@@ -32,6 +33,7 @@ public sealed class CountdownModule : IWidgetModule
         Glyph = Glyphs.Countdown,
         Sizing = static config => TimeFrameLayout.Natural(((CountdownConfig)config).Head),
         Traits = WidgetTraits.None,
+        Links = LinkUse.Both(LinkTopicId.HoveredDate),
         Add = new(AddFolderId.Time, 0, 2),
     };
 

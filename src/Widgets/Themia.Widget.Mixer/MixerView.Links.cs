@@ -14,13 +14,13 @@ namespace Themia.App.Widgets;
 internal sealed partial class MixerView
 {
     private readonly WidgetLinks _links = new();
-    private LinkLights<AppLink>? _apps;
+    private LinkLights? _apps;
 
-    private LinkLights<AppLink> Apps => _apps ??= new LinkLights<AppLink>(_links, LinkTopics.HoveredApp, LinkTopics.SelectedApp);
+    private LinkLights Apps => _apps ??= new LinkLights(_links, LinkTopics.HoveredApp, LinkTopics.SelectedApp);
 
     /// <summary>An item the list drew: its app.</summary>
     private void LinkItem(Themia.Sdk.Items.Item item, Microsoft.UI.Xaml.FrameworkElement view)
-        => Apps.Row(view, _shown.TryGetValue(item.Id, out var shown) ? AppOf(shown) : null);
+        => Apps.Row(view, [_shown.TryGetValue(item.Id, out var shown) ? AppOf(shown) : null]);
 
     /// <summary>The list draws its items again: the old ones are forgotten.</summary>
     private void ForgetItems() => Apps.Clear();
@@ -32,5 +32,10 @@ internal sealed partial class MixerView
         Apps.Point(item is not null && _shown.TryGetValue(item.Id, out var shown) ? AppOf(shown) : null);
     }
 
-    private AppLink? AppOf(MixerRow row) => MixerRules.AppKey(row, _config.GroupByApp) is { } key ? new AppLink(key) : null;
+    /// <summary>[S-24531] A row a program is that program; a row a session belongs to it.</summary>
+    private LinkTie? AppOf(MixerRow row)
+    {
+        var app = MixerRules.AppKey(row) is { } key ? new AppLink(key) : null;
+        return _config.GroupByApp ? LinkTie.It(LinkTopics.HoveredApp, app) : LinkTie.Of(LinkTopics.HoveredApp, app);
+    }
 }

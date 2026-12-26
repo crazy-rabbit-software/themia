@@ -51,7 +51,7 @@ public sealed class MeterFeed : IMeterFeed
     private readonly IMeterFace _face;
     private readonly WidgetLinks _links = new();
     private readonly OpensLight? _opensLight;
-    private readonly LinkCard<DriveLink>? _driveCard;
+    private readonly LinkCard? _driveCard;
 
     private WidgetConfig _config;
     private IWidgetSurface? _surface;
@@ -94,7 +94,7 @@ public sealed class MeterFeed : IMeterFeed
         // [S-11953] The drive pointed at on the view, for a meter of one drive.
         if (source.Drive is { } drive)
         {
-            _driveCard = new LinkCard<DriveLink>(_links, drive, view);
+            _driveCard = new LinkCard(_links, view, fills: true, drive);
         }
 
         // [S-15745] A meter that opens something on a click (Task Manager) lights as one item under the pointer.
@@ -143,7 +143,7 @@ public sealed class MeterFeed : IMeterFeed
         Source.ApplyConfig(_config, this);
         if (_driveCard is { } card)
         {
-            card.Key = Source.DriveOf(_config);
+            card.Is(LinkTie.It(Source.Drive!, Source.DriveOf(_config)));
         }
 
         var series = Source.Series(_config);

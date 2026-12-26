@@ -21,7 +21,7 @@ namespace Themia.Widget.DriveFacts;
 /// SPEC.md beside this file.
 /// </summary>
 public abstract class DriveMetricModule(string key)
-    : MetricModule(DriveKinds.Of(key), DriveFactsJsonContext.Default, AddFolderId.DriveFacts, DriveKinds.Rank(key), LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredDrive]))
+    : MetricModule(DriveKinds.Of(key), DriveFactsJsonContext.Default, AddFolderId.DriveFacts, DriveKinds.Rank(key), LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredDrive]), lights: true)
 {
     /// <summary>[S-4674] Which drive (the drive atoms' shared line).</summary>
     protected override void SourceLines(WidgetMenuLines menu, WidgetConfig config) => Lines(menu, (DriveMetricConfig)config, DriveList.Now());
@@ -98,18 +98,17 @@ public abstract class DriveShareConfig(string key) : DriveMetricConfig(key), IMe
 /// drive without figures keeps its row, "--" dimmed. The drives come from the host's one walk (<see cref="IDrives"/>), as
 /// the Drive reading's.
 /// </summary>
-internal sealed partial class DriveMetricView : MetricView, IWidgetSurfaceAware
+internal sealed partial class DriveMetricView : MetricView
 {
     private readonly IWidgetHost _host;
 
     /// <summary>
     /// [S-11950] The card is its drive on the view's links: the pointer on it publishes the drive
-    /// (<see cref="LinkTopics.HoveredDrive"/>), and the whole card takes the item layer's hover fill while the drive is
-    /// pointed at elsewhere ([S-11903]).
+    /// (<see cref="LinkTopics.HoveredDrive"/>), and the whole card is marked while the drive is
+    /// pointed at elsewhere ([S-24533]).
     /// </summary>
     private readonly WidgetLinks _links = new();
-    private LinkCard<DriveLink>? _card;
-    private IWidgetSurface? _surface;
+    private LinkCard? _card;
     private IDisposable? _watch;
     private DriveMetricConfig _config;
 
@@ -123,16 +122,14 @@ internal sealed partial class DriveMetricView : MetricView, IWidgetSurfaceAware
         _config = (DriveMetricConfig)kind.Create();
     }
 
-    public void Bind(IWidgetSurface surface) => _surface = surface;
-
-    private LinkCard<DriveLink> Card => _card ??= new LinkCard<DriveLink>(_links, LinkTopics.HoveredDrive, Item);
+    private LinkCard Card => _card ??= new LinkCard(_links, Item, fills: true, LinkTopics.HoveredDrive);
 
     protected override void OnAttach(Ticker ticker, WidgetConfig config)
     {
         _config = config as DriveMetricConfig ?? _config;
         _watch?.Dispose();
         _watch = _host.Drives.Watch(ticker, Show);
-        _links.Join(_surface?.Links);
+        _links.Join(Surface?.Links);
         Card.Publishes(this);
         Show();
     }
@@ -162,7 +159,7 @@ internal sealed partial class DriveMetricView : MetricView, IWidgetSurfaceAware
 
         var drives = _previewDrives ?? _host.Drives.Drives;
         var drive = _previewDrives is null ? DriveRules.Pick(drives, _config.Drive, SystemDrive.Root) : drives[0];
-        Card.Key = LinkKeys.DriveLink(drive.Root);
+        Card.Is(LinkTie.It(LinkTopics.HoveredDrive, LinkKeys.DriveLink(drive.Root)));
         Present(DriveFactRules.Of(locale, Kind, drive));
     }
 }

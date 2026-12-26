@@ -130,7 +130,7 @@ One line each; the long form is in `docs/CONVENTIONS.md` under the same subject.
   do not (`Preview/`).
 - **An on/off control** goes through one `SwitchDriver`; one click is one change. **Outside data** names its source in the
   descriptor (`Sources`), never on the widget.
-- **View links**: a kind declares what it publishes and follows; keys through `LinkKeys`, the look through `LinkLights`.
+- **View links**: a kind declares what it publishes and follows; keys through `LinkKeys`, what a part is or belongs to as `LinkTie`s, the look through `LinkLights`/`LinkCard`.
 
 **The shell**
 - **No settings window.** The app's settings are the edit bar's pages; a widget's are the tabs of the selection's page (its

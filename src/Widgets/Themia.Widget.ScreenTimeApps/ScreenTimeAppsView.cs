@@ -58,6 +58,12 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     private readonly Dictionary<FrameworkElement, string> _drawn = [];
     private readonly ConditionalWeakTable<FrameworkElement, object> _hooked = [];
 
+    /// <summary>[S-24531] The list's rows by their app, on the links by themselves; the graph draws its strengths itself.</summary>
+    private readonly WidgetLinks _apps = new();
+    private readonly LinkLights _rows;
+
+    private static LinkTie? App(string? key) => LinkTie.It(LinkTopics.HoveredApp, key is null ? null : new AppLink(key));
+
     private IWidgetSurface? _surface;
     private ScreenTimeAppsConfig _config = new();
     private ScreenTimeAppsFacts _facts = new([], 0, ["--"], "--");
@@ -69,6 +75,8 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         // The apps that are not the one pointed at step back in the graph, so the links draw it again.
         _wiring = new ScreenTimeWiring(host, Render, Light, LinkTopics.HoveredApp, LinkTopics.SelectedApp);
         (_links, _nav, _feed) = (_wiring.Links, _wiring.Nav, _wiring.Feed);
+
+        _rows = new LinkLights(_apps, LinkTopics.HoveredApp, LinkTopics.SelectedApp);
 
         // [S-11928] A day selected on the view (a calendar's click) is the day a Day period shows.
         _wiring.FollowSelectedDay(LinkTopics.SelectedDate, () => _config.Period);
@@ -86,9 +94,9 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
             Menu = item => ScreenTimeLook.Menu(item.Id, () => _feed.Source),
             Lead = (lead, side) => lead.Key is { Length: > 0 } path ? ScreenTimeLook.Icon(path, side) : null,
             PartTitle = Themia.Sdk.Items.ItemParts.Name,
-            Decorate = (item, row) => Hook(item.Id, row),
-            Redrawing = _drawn.Clear,
-            CursorMoved = item => Point(item?.Id, pointer: false),
+            Decorate = (item, row) => _rows!.Row(row, [App(item.Id)]),
+            Redrawing = () => _rows!.Clear(),
+            CursorMoved = item => _rows!.Point(App(item?.Id)),
         };
         _frame.Head.Searchable = false;
         _frame.Titled(() => ScreenTimeAppsFacts.Titles[_area.Width is > 0 and < ShortUnder ? 1 : 0]);
@@ -149,6 +157,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _wiring.Attach(_surface);
+        _apps.Join(_surface?.Links);
         ApplyConfig(config);
         (Listed ? (Action<IWidgetSurface?>)_frame.Attach : _graph.Attach)(_surface);
         _attached = true;
@@ -188,6 +197,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     {
         Children.Clear();
         _drawn.Clear();
+        _rows.Clear();
         Children.Add(Listed ? _frame : _graph);
         if (_attached)
         {
@@ -233,6 +243,8 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         _frame.Detach();
         _graph.Detach();
         _wiring.Detach();
+        _rows.Clear();
+        _apps.Leave();
         _drawn.Clear();
     }
 
@@ -268,45 +280,37 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         Light();
     }
 
-    /// <summary>[S-3353] An app drawn, lit by the links, the pointer on it the view's hover.</summary>
+    /// <summary>[S-3353] An app of the graph, the pointer on it the hover the others follow.</summary>
     private void Hook(string key, FrameworkElement part)
     {
         _drawn[part] = key;
         if (!_hooked.TryGetValue(part, out _))
         {
             _hooked.Add(part, part);
-            part.PointerEntered += (_, _) => Point(_drawn.GetValueOrDefault(part), pointer: true);
-            part.PointerExited += (_, _) => Point(null, pointer: true);
-            part.PointerCanceled += (_, _) => Point(null, pointer: true);
-            if (!Listed)
+            part.PointerEntered += (_, _) => Point(_drawn.GetValueOrDefault(part));
+            part.PointerExited += (_, _) => Point(null);
+            part.PointerCanceled += (_, _) => Point(null);
+            part.Tapped += (_, args) =>
             {
-                part.Tapped += (_, args) =>
+                if (_drawn.TryGetValue(part, out var app))
                 {
-                    if (_drawn.TryGetValue(part, out var app))
-                    {
-                        args.Handled = true;
-                        Pick(app);
-                    }
-                };
-                part.RightTapped += (_, args) =>
+                    args.Handled = true;
+                    Pick(app);
+                }
+            };
+            part.RightTapped += (_, args) =>
+            {
+                if (_drawn.TryGetValue(part, out var app))
                 {
-                    if (_drawn.TryGetValue(part, out var app))
-                    {
-                        ItemMenu.Show(part, args, ScreenTimeLook.Menu(app, () => _feed.Source));
-                    }
-                };
-            }
-        }
-
-        if (Listed)
-        {
-            LinkLook.Row(part, LinkEmphasis.Light(key, _links.Pointed, _links.Picked));
+                    ItemMenu.Show(part, args, ScreenTimeLook.Menu(app, () => _feed.Source));
+                }
+            };
         }
     }
 
-    private void Point(string? key, bool pointer)
+    private void Point(string? key)
     {
-        if (pointer ? _links.PointerHover(key) : _links.Hover(key))
+        if (_links.PointerHover(key))
         {
             Light();
         }
@@ -319,7 +323,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         Light();
     }
 
-    /// <summary>[S-3353] [S-11901] [S-11902] The list lights the item pointed at and the one picked; in a graph the others step back.</summary>
+    /// <summary>[S-3353] [S-11901] [S-11902] In a graph the others step back beside the app pointed at and the one picked; the list's rows are <see cref="_rows"/>'.</summary>
     private void Light()
     {
         if (_wiring.Detached)
@@ -330,12 +334,6 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         if (!Listed)
         {
             _graph.Show(_facts.Card(_config.Style, _links.Pointed, _links.Picked, (text, step) => _ruler.Wide(text, MeterSteps.Of(step))));
-            return;
-        }
-
-        foreach (var (row, key) in _drawn)
-        {
-            LinkLook.Row(row, LinkEmphasis.Light(key, _links.Pointed, _links.Picked));
         }
     }
 

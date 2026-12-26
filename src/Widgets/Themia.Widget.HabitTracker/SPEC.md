@@ -90,5 +90,5 @@ Needs a manual pass: the widget on a live desktop ([S-1425], [S-1428], [S-1429],
 a tick seen in a second widget of the same list, adding, renaming and deleting a habit in place, a
 drag, the keys through the lease, the properties menu's lists and its data folder), never in a render or
 a test, which write no habits.json.
-- View links: none; a habit's squares are that habit's day, one of several on it, and take no part ([S-11965]). The days of
-  the list's grid are the habit history's ([S-19225]).
+- View links: the squares at the rows' ends are their days (`HoveredDate`, published and followed, a daily cadence only); the rows, the checks
+  and the runs are of no day and stay as they are ([S-24530], [S-24531]).

@@ -18,6 +18,7 @@ public sealed class ChartMoments
 {
     private readonly WidgetLinks _links;
     private readonly LinkTopic<InstantLink> _topic;
+    private readonly LinkTopic<DateLink>? _day;
     private readonly Func<PointerRoutedEventArgs, DateTimeOffset?> _at;
     private readonly Func<string> _subject;
     private readonly Action<DateTimeOffset?> _mark;
@@ -30,6 +31,7 @@ public sealed class ChartMoments
     /// <param name="subject">What the moment is of (<see cref="LinkInstants.Subject(string, string)"/>), asked as it is published.</param>
     /// <param name="mark">Draws the moment shown, or none.</param>
     /// <param name="followed">Hears another widget's moment (or its letting go) after it is marked; null: the mark is all.</param>
+    /// <param name="day">[S-24530] The day's topic (<see cref="LinkTopics.HoveredDate"/>) where a moment belongs to its day; null: a chart of the last minutes.</param>
     /// <param name="active">Whether the chart takes the pointer now (a meter: never, it only follows); null: always.</param>
     public ChartMoments(
         WidgetLinks links,
@@ -39,11 +41,13 @@ public sealed class ChartMoments
         Func<string> subject,
         Action<DateTimeOffset?> mark,
         Action<InstantLink?>? followed = null,
-        Func<bool>? active = null)
+        Func<bool>? active = null,
+        LinkTopic<DateLink>? day = null)
     {
         ArgumentNullException.ThrowIfNull(links);
         ArgumentNullException.ThrowIfNull(surface);
         _links = links;
+        _day = day;
         _topic = topic ?? throw new ArgumentNullException(nameof(topic));
         _at = at ?? throw new ArgumentNullException(nameof(at));
         _subject = subject ?? throw new ArgumentNullException(nameof(subject));
@@ -82,7 +86,7 @@ public sealed class ChartMoments
         }
 
         Own = at;
-        _links.Set(_topic, new InstantLink(at, _subject()));
+        _links.Point(LinkTie.All([LinkTie.It(_topic, new InstantLink(at, _subject())), _day is null ? null : LinkTie.Of(_day, LinkKeys.Day(at))]));
         Mark();
     }
 
@@ -94,7 +98,7 @@ public sealed class ChartMoments
         }
 
         Own = null;
-        _links.Set(_topic, null);
+        _links.Point([]);
         Mark();
     }
 }

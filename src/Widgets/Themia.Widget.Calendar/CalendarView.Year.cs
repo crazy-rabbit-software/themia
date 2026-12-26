@@ -189,22 +189,22 @@ internal sealed partial class CalendarView
             panel.Stand(DayTarget(day, items, lit: day != today), left, top, side, side);
             if (day == today)
             {
-                panel.Stand(new Border
+                panel.Stand(EchoDay(new Border
                 {
                     Child = Line(FamilyType.Caption, PartSide.Middle, 1, new Said(Number(day.Day), ColourRole.TextOnAccent, true)),
                     Background = Accent(),
                     CornerRadius = Family.Round(side, side),
                     IsHitTestVisible = false,
-                }, left, top, side, side);
+                }, day), left, top, side, side);
                 continue;
             }
 
             var quiet = day.Year < today.Year || day < today;
-            panel.Stand(Line(FamilyType.Caption, PartSide.Middle, 1, new Said(Number(day.Day), quiet ? ColourRole.TextTertiary : ColourRole.TextPrimary, entry is not null)), left, top, side, side);
+            panel.Stand(EchoDay(Line(FamilyType.Caption, PartSide.Middle, 1, new Said(Number(day.Day), quiet ? ColourRole.TextTertiary : ColourRole.TextPrimary, entry is not null)), day), left, top, side, side);
             if (entry is not null || (day > today && items.Any(b => b.IsBirthday)))
             {
                 var fill = entry is not null ? MarkOf(new DayItem(entry, null), ShowColors) : Family.Brush(ColourRole.TextSecondary);
-                panel.Stand(Bar(fill, quiet ? PastShade : 1, 0), left, top + side - stripe, side, stripe);
+                panel.Stand(EchoDay(Bar(fill, quiet ? PastShade : 1, 0), day), left, top + side - stripe, side, stripe);
             }
         }
     }

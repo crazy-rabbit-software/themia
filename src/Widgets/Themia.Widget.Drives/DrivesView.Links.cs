@@ -13,16 +13,16 @@ namespace Themia.App.Widgets;
 internal sealed partial class DrivesView
 {
     private readonly WidgetLinks _links = new();
-    private LinkLights<DriveLink>? _drives;
+    private LinkLights? _drives;
 
-    private LinkLights<DriveLink> Drives => _drives ??= new LinkLights<DriveLink>(_links, LinkTopics.HoveredDrive);
+    private LinkLights Drives => _drives ??= new LinkLights(_links, LinkTopics.HoveredDrive);
 
     /// <summary>An item the list drew: its drive (the item's id is its root); the face with nothing to show is none.</summary>
     private void LinkItem(Item item, FrameworkElement view)
     {
         if (item.Id.Length > 0)
         {
-            Drives.Row(view, LinkKeys.DriveLink(item.Id));
+            Drives.Row(view, [LinkTie.It(LinkTopics.HoveredDrive, LinkKeys.DriveLink(item.Id))]);
         }
     }
 
@@ -30,5 +30,5 @@ internal sealed partial class DrivesView
     private void ForgetItems() => Drives.Clear();
 
     /// <summary>[S-3307] The keyboard cursor publishes its item's drive as the hover; none when it lets go.</summary>
-    private void PointCursor(Item? item) => Drives.Point(item is { Id.Length: > 0 } ? LinkKeys.DriveLink(item.Id) : null);
+    private void PointCursor(Item? item) => Drives.Point(LinkTie.It(LinkTopics.HoveredDrive, item is { Id.Length: > 0 } ? LinkKeys.DriveLink(item.Id) : null));
 }

@@ -28,6 +28,9 @@ internal sealed partial class TasksView
         Renamed = OnRenamed,
         Added = text => _ = AddAsync(text),
         Reordered = CommitOrder,
+        Decorate = LinkRow,
+        Redrawing = () => RowLights.Clear(),
+        CursorMoved = item => RowLights.Point(Ties(item)),
         TextInput = _ => UpdateKeyboard(),
     };
 

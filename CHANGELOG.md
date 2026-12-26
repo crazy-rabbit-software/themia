@@ -13,6 +13,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 - The week calendar stands on a grid of days and hours, and all its days are equally wide.
 - The search for a stock shows well-known ones to pick with one click before you type: NVIDIA, Apple, Microsoft, Nestlé, Bitcoin and more. The searches for currencies show the common pairs and currencies, your own first.
+- Point at a day in one widget and every other widget shows it: calendars, forecast, screen time, habits, tasks, the next event and the date keep that day and dim the rest, on every display.
+- The same goes for an event, a task, an app, a person, a file, a drive and a device. A card that is the thing itself gets a coloured frame.
 - A view can have a background image of its own, set in the view's settings. It shows on every display that shows the view, and your Windows wallpaper stays as it is.
 - Each view has its own desktop icon size and layout. Set them with a right-click on the desktop under View, with Ctrl and the mouse wheel, or in the view's settings. Your views keep the look they have now.
 - Appearance, Motion: one switch turns all animations off. Then nothing in Themia moves by itself.
@@ -254,6 +256,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - With Bulgaria as the Windows region, exchange rates start from the euro.
 - A widget keeps its size while you move it, and goes one grid line at a time over the whole screen. With a taskbar or a dock shown it could grow and shrink on the way, or skip a line.
 - The arrow keys move a widget past the edge of the taskbar instead of stopping there.
+- What another widget points at no longer looks as if the pointer were on it.
 - Files dragged from the Desktop folder in File Explorer onto the desktop no longer end in a message about the same destination: they get their icon where you drop them, or it moves there. The files stay as they are.
 - Ctrl+Z on the desktop takes back a file moved there by dragging, too.
 - The forecast as a table keeps its title bar down to one day; it hid from 120 high.

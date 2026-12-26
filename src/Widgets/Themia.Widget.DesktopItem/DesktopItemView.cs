@@ -146,7 +146,6 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
 
         // Clear, not null: the empty part of the cell takes the press too.
         Background = Fluent.Clear();
-        FollowLinks();
     }
 
     /// <summary>[S-5612] Put the highlight on <paramref name="box"/>, in the view's (the card's) DIPs.</summary>
@@ -234,7 +233,6 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         {
             _hovered = hovered;
             Paint();
-            PointLink(hovered);
             if (hovered)
             {
                 // [S-5610] The tip is made for the pointer: whether the name is cut is known now, and a file's facts are asked now.
@@ -243,7 +241,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
                 _ = LoadFactsAsync();
             }
         });
-        _links.Join(_surface?.Links);
+        JoinLinks();
         ApplyConfig(config);
     }
 
@@ -303,7 +301,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         _cell.Icon.Cancel();
         _dragIconRequest++;
         _factsRequest++;
-        _links.Leave();
+        LeaveLinks();
     }
 
     /// <summary>The listing, the selection, a rename box or a drag's target changed: a desktop item may have a new name or icon, and both sources a new look.</summary>
@@ -550,7 +548,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         // and box never do.
         var ground = _held is { } over ? over.Ground : desk.GroundOf(WidgetId);
         var ink = SelectionLook.DesktopIconInk(ground?.Text is SolidColorBrush solid ? new RgbColor(solid.Color.R, solid.Color.G, solid.Color.B) : null);
-        _cell.Paint(new SelectionCue(selected, _hovered || LinkedElsewhere, focus, focus, active, dropTarget), ink.Look);
+        _cell.Paint(new SelectionCue(selected, _hovered, focus, focus, active, dropTarget), ink.Look);
 
         // [S-20219] Alone on a card of its own its highlight is as round as that card.
         _cell.Chrome.CornerRadius = new CornerRadius(ground?.Radius ?? ink.Look.Radius);
@@ -602,6 +600,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
             Relook(look);
         }
 
+        LinkIcon();
         TakeFace();
         _name.Text = ShownName;
         _name.MaxLines = look.NameLines(_config.LabelLines);

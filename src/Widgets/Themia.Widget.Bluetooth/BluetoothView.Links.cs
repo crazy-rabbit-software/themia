@@ -16,10 +16,10 @@ namespace Themia.App.Widgets;
 internal sealed partial class BluetoothView : IWidgetSurfaceAware
 {
     private readonly WidgetLinks _links = new();
-    private LinkLights<DeviceLink>? _devices;
+    private LinkLights? _devices;
     private IWidgetSurface? _surface;
 
-    private LinkLights<DeviceLink> Devices => _devices ??= new LinkLights<DeviceLink>(_links, LinkTopics.HoveredDevice);
+    private LinkLights Devices => _devices ??= new LinkLights(_links, LinkTopics.HoveredDevice);
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
 
@@ -28,7 +28,7 @@ internal sealed partial class BluetoothView : IWidgetSurfaceAware
     {
         if (item.Id.Length > 0)
         {
-            Devices.Row(view, LinkKeys.DeviceOfEndpoint(item.Id));
+            Devices.Row(view, [LinkTie.It(LinkTopics.HoveredDevice, LinkKeys.DeviceOfEndpoint(item.Id))]);
         }
     }
 

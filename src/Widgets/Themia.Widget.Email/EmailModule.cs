@@ -44,7 +44,7 @@ public sealed class EmailModule : IWidgetModule
         Sizing = c => Sizing((EmailConfig)c),
         TransparentSizing = c => Sizing((EmailConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
-        Links = LinkUse.Both(LinkTopicId.HoveredMessage),
+        Links = LinkUse.Both(LinkTopicId.HoveredMessage, LinkTopicId.HoveredPerson),
         Add = new(AddFolderId.CalendarMail, 1, 0, Popular: 4),
     };
 

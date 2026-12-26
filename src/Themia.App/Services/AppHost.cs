@@ -1,6 +1,7 @@
 using Microsoft.UI.Dispatching;
 using Themia.App.Interop;
 using Themia.App.Shell;
+using Themia.App.Widgets;
 using Themia.Core.Diagnostics;
 using Themia.Core.Model;
 using Themia.Core.Storage;
@@ -27,6 +28,9 @@ internal sealed partial class AppHost : IDisposable
 
     /// <summary>[S-41] The writer's quiet time (<see cref="StateWriter.SaveDelay"/>), restarted by every asked-for save.</summary>
     private readonly DispatcherQueueTimer _saveTimer;
+
+    /// <summary>[S-24535] The pointer rests on what it points at.</summary>
+    private readonly HeldTimer _linkRest;
     private readonly List<DesktopWindow> _windows = [];
     private readonly CommandWindow _command = new();
 
@@ -71,10 +75,12 @@ internal sealed partial class AppHost : IDisposable
         _gallery = new GalleryService(Ticker, dispatcher);
         AppServices.Gallery = _gallery;
 
-        // [S-3300] The views' links, before any surface builds a card that joins one. A deleted view's
-        // board goes with it ([S-3305]).
-        AppServices.Links = new Themia.Core.Links.LinkRegistry();
-        StateChanged += _ => AppServices.Links?.Retain(State.Views.Select(view => view.Id));
+        // [S-3300] The links, before any surface builds a card that joins them.
+        _linkRest = new HeldTimer(dispatcher, static () => AppServices.Links?.Settle());
+        AppServices.Links = new Themia.Core.Links.LinkBoard(() => _linkRest.Start(Themia.Core.Links.LinkBoard.Rest));
+
+        // [S-24536] What is pointed at under a menu is not what the menu's pointer means.
+        ItemMenu.Opened = static () => AppServices.Links?.LetGo();
 
         // [S-1109] The language before anything with text is built, and before the surfaces subscribe.
         StartLanguage();
@@ -509,6 +515,8 @@ internal sealed partial class AppHost : IDisposable
         _windows.Clear();
 
         // After the surfaces: every card has left its board.
+        ItemMenu.Opened = null;
+        _linkRest.Stop();
         AppServices.Links = null;
 
         // After the surfaces: their views have let go, so this closes what the state still wanted.

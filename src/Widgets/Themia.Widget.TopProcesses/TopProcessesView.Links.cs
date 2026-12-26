@@ -15,19 +15,19 @@ namespace Themia.Widget.TopProcesses;
 internal sealed partial class TopProcessesView
 {
     private readonly WidgetLinks _links = new();
-    private LinkLights<AppLink>? _lights;
+    private LinkLights? _lights;
 
     /// <summary>Each item shown by its id: the app it is, or null.</summary>
     private Dictionary<string, string?> _apps = new(StringComparer.Ordinal);
 
-    private LinkLights<AppLink> Apps => _lights ??= new LinkLights<AppLink>(_links, LinkTopics.HoveredApp, LinkTopics.SelectedApp);
+    private LinkLights Apps => _lights ??= new LinkLights(_links, LinkTopics.HoveredApp, LinkTopics.SelectedApp);
 
     /// <summary>An item the list drew: its app, where it is one.</summary>
     private void LinkItem(Item item, FrameworkElement view)
     {
-        if (AppOf(item) is { } app)
+        if (item.Id.Length > 0)
         {
-            Apps.Row(view, app);
+            Apps.Row(view, [LinkTie.It(LinkTopics.HoveredApp, AppOf(item))]);
         }
     }
 
@@ -35,7 +35,7 @@ internal sealed partial class TopProcessesView
     private void ForgetItems() => Apps.Clear();
 
     /// <summary>[S-3307] The keyboard cursor publishes its item's app as the hover; none when it lets go.</summary>
-    private void PointCursor(Item? item) => Apps.Point(item is null ? null : AppOf(item));
+    private void PointCursor(Item? item) => Apps.Point(LinkTie.It(LinkTopics.HoveredApp, item is null ? null : AppOf(item)));
 
     private AppLink? AppOf(Item item) => _apps.GetValueOrDefault(item.Id) is { } key ? new AppLink(key) : null;
 }

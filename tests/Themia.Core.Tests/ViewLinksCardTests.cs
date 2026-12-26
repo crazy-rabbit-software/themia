@@ -13,13 +13,10 @@ public sealed class ViewLinksCardTests
     private static readonly DriveLink C = new("C:");
     private static readonly DriveLink D = new("D:");
 
-    private static LinkCardState<DriveLink> Card(LinkBoard board, DriveLink? drive)
+    private static LinkCardState Card(LinkBoard board, DriveLink? drive)
     {
         var member = board.Join();
-        return new LinkCardState<DriveLink>(() => member.Get(LinkTopics.HoveredDrive), value => member.Set(LinkTopics.HoveredDrive, value))
-        {
-            Key = drive,
-        };
+        return new LinkCardState(member.Elsewhere, member.Point, picked: member.Picked) { Ties = LinkTie.All([LinkTie.It(LinkTopics.HoveredDrive, drive)]) };
     }
 
     [Fact]
@@ -52,8 +49,8 @@ public sealed class ViewLinksCardTests
         disk.Enter(wholeCard: true);
 
         Assert.Equal(LinkLight.Pointed, disk.Light);
-        Assert.Equal(LinkLight.Pointed, history.Light);
-        Assert.Equal(LinkLight.Pointed, facts.Light);
+        Assert.Equal(LinkLight.Meant, history.Light);
+        Assert.Equal(LinkLight.Meant, facts.Light);
         Assert.Equal(LinkLight.None, other.Light);
 
         disk.Leave();
@@ -72,7 +69,7 @@ public sealed class ViewLinksCardTests
         folder.Enter(wholeCard: false);
 
         Assert.Equal(LinkLight.None, folder.Light);
-        Assert.Equal(LinkLight.Pointed, drive.Light);
+        Assert.Equal(LinkLight.Meant, drive.Light);
     }
 
     [Fact]
@@ -89,7 +86,7 @@ public sealed class ViewLinksCardTests
         disk.Leave();
 
         Assert.Equal(LinkLight.Pointed, history.Light);
-        Assert.Equal(LinkLight.Pointed, disk.Light);
+        Assert.Equal(LinkLight.Meant, disk.Light);
 
         history.Leave();
 
@@ -106,10 +103,10 @@ public sealed class ViewLinksCardTests
         var other = Card(board, D);
 
         drive.Enter(wholeCard: true);
-        drive.Key = D;
+        drive.Ties = LinkTie.All([LinkTie.It(LinkTopics.HoveredDrive, D)]);
 
         Assert.Equal(D, board.Peek(LinkTopics.HoveredDrive));
-        Assert.Equal(LinkLight.Pointed, other.Light);
+        Assert.Equal(LinkLight.Meant, other.Light);
         Assert.Equal(LinkLight.Pointed, drive.Light);
     }
 
@@ -137,5 +134,64 @@ public sealed class ViewLinksCardTests
         disk.Enter(wholeCard: true);
 
         Assert.Equal(LinkLight.None, history.Light);
+    }
+
+    [Fact]
+    public void S24540_a_mark_that_would_stand_on_every_card_of_a_place_is_none()
+    {
+        var board = new LinkBoard();
+        var (home, away) = (new PlaceLink("47.38,8.54"), new PlaceLink("51.51,-0.13"));
+        var now = Placed(board, home);
+        var air = Placed(board, home);
+
+        now.Enter(wholeCard: true);
+        Assert.Equal(LinkLight.None, air.Light);
+
+        // A card of another place on the desktop: which of them are the pointed one's says something.
+        var other = Placed(board, away);
+        Assert.Equal(LinkLight.Meant, air.Light);
+        Assert.Equal(LinkLight.None, other.Light);
+    }
+
+    private static LinkCardState Placed(LinkBoard board, PlaceLink place)
+    {
+        var member = board.Join();
+        member.Offers(LinkTopicId.HoveredPlace, place);
+        return new LinkCardState(member.Elsewhere, member.Point, member.Tells) { Ties = LinkTie.All([LinkTie.It(LinkTopics.HoveredPlace, place)]) };
+    }
+
+    [Fact]
+    public void S24533_a_card_that_is_the_picked_day_is_marked_and_one_that_only_goes_with_it_is_not()
+    {
+        var board = new LinkBoard();
+        var day = new DateLink(new DateOnly(2026, 12, 26));
+        var member = board.Join();
+        var date = new LinkCardState(member.Elsewhere, member.Point, picked: member.Picked) { Ties = LinkTie.All([LinkTie.It(LinkTopics.HoveredDate, day)]) };
+        var weather = new LinkCardState(member.Elsewhere, member.Point, picked: member.Picked) { Ties = LinkTie.All([LinkTie.With(LinkTopics.HoveredDate, day)]) };
+
+        board.Join().Set(LinkTopics.SelectedDate, day);
+
+        Assert.Equal(LinkLight.Meant, date.Light);
+        Assert.Equal(LinkLight.None, weather.Light);
+    }
+
+    [Fact]
+    public void S24530_a_card_that_goes_with_a_day_is_marked_for_it_and_points_at_no_day_itself()
+    {
+        var board = new LinkBoard();
+        var day = new DateLink(new DateOnly(2026, 12, 26));
+        var member = board.Join();
+        var weather = new LinkCardState(member.Elsewhere, member.Point)
+        {
+            Ties = LinkTie.All([LinkTie.It(LinkTopics.HoveredPlace, new PlaceLink("47.38,8.54")), LinkTie.With(LinkTopics.HoveredDate, day)]),
+        };
+        var calendar = board.Join();
+
+        calendar.Point(LinkTie.All([LinkTie.It(LinkTopics.HoveredDate, day)]));
+        Assert.Equal(LinkLight.Meant, weather.Light);
+
+        weather.Enter(wholeCard: true);
+        Assert.Null(board.Peek(LinkTopics.HoveredDate));
+        Assert.NotNull(board.Peek(LinkTopics.HoveredPlace));
     }
 }

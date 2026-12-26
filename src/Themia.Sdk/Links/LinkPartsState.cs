@@ -1,101 +1,91 @@
+using Themia.Sdk.Kit;
+
 namespace Themia.Core.Links;
 
 /// <summary>
-/// [S-11965] The parts one widget draws for a hover topic (rows, cells, marks) and how each stands, apart from drawing
-/// them: a hover lights exactly the item under the pointer (owner, 2026-11-19: "it should only highglight exactly the
-/// same item, not all from the sender"). In the widget the pointer is on, only the part under it is lit, never another
-/// part that happens to carry the same value; its keyboard cursor lights nothing here (the cursor's own mark says
-/// where it is). In the other widgets of the view a part lights only where it is that same item (its key, which is what
-/// the part is, never something it carries: [S-11965]). A picked value ([S-3302]) lights every part that is it.
+/// [S-24531] [S-11965] The parts one widget draws (rows, cells, marks) by their ties and how each stands, apart from drawing them. Under this widget's
+/// own pointer the part under it alone is lit. What another widget points at means the parts of <see cref="LinkTie.Meant"/>: they stay as they are and
+/// every other part steps back; where it means none, nothing changes ([S-11900]). A picked value ([S-3302]) lights every part that is it.
 /// <para>
-/// What the board holds is read when asked (<c>board</c>), never remembered from the last change heard ([S-11964]).
+/// What the board holds is read when asked, never remembered from the last change heard ([S-11964]).
 /// </para>
 /// </summary>
-/// <typeparam name="TPart">A drawn part (a row, a cell, a mark); compared by reference.</typeparam>
-/// <typeparam name="T">The topic's value.</typeparam>
-public sealed class LinkPartsState<TPart, T>
+/// <typeparam name="TPart">A drawn part; compared by reference.</typeparam>
+public sealed class LinkPartsState<TPart>
     where TPart : class
-    where T : class, IEquatable<T>
 {
-    private readonly Func<T?> _board;
-    private readonly Func<T?, bool> _publish;
-    private readonly Dictionary<TPart, T?> _keys = new(ReferenceEqualityComparer.Instance);
-
-    /// <summary>How many parts are each value, so "a value this widget shows" is one look-up ([S-11900]).</summary>
-    private readonly Dictionary<T, int> _shown = [];
-
-    private T? _own;
+    private readonly Func<LinkTopicId, LinkHeld?> _elsewhere;
+    private readonly Action<IReadOnlyList<LinkTie>> _publish;
+    private readonly Func<LinkTopicId, object?> _picked;
+    private readonly Dictionary<TPart, IReadOnlyList<LinkTie>> _parts = new(ReferenceEqualityComparer.Instance);
+    private IReadOnlyList<LinkTie> _own = [];
     private TPart? _ownPart;
 
-    /// <param name="board">What the hover topic holds on the view's board now (null: nothing, or no board).</param>
-    /// <param name="publish">Set the hover topic (null: let go of this widget's own hover).</param>
-    public LinkPartsState(Func<T?> board, Func<T?, bool> publish)
+    /// <summary>How many parts are meant and picked now.</summary>
+    private int _meant, _picks;
+
+    /// <param name="elsewhere">What another widget points at, by topic.</param>
+    /// <param name="publish">This widget's pointer is on a thing of these ties; none: it left.</param>
+    /// <param name="picked">What is picked, by the hover topic of the same thing; null: the widget shows no pick.</param>
+    public LinkPartsState(Func<LinkTopicId, LinkHeld?> elsewhere, Action<IReadOnlyList<LinkTie>> publish, Func<LinkTopicId, object?>? picked = null)
     {
-        ArgumentNullException.ThrowIfNull(board);
+        ArgumentNullException.ThrowIfNull(elsewhere);
         ArgumentNullException.ThrowIfNull(publish);
-        _board = board;
-        _publish = publish;
+        (_elsewhere, _publish, _picked) = (elsewhere, publish, picked ?? (static _ => null));
     }
 
-    /// <summary>The value this widget's own pointer or keyboard cursor is on, or null.</summary>
-    public T? Own => _own;
+    /// <summary>[S-11902] A graph's marks step back beside the one under this widget's own pointer and the one picked, too.</summary>
+    public bool Graph { get; init; }
 
-    /// <summary>The value pointed at now: this widget's own, else what the view's board holds.</summary>
-    public T? Pointed => _own ?? _board();
+    /// <summary>Whether another widget points at something this one shows.</summary>
+    public bool Meets => _meant > 0;
 
-    /// <summary>The value picked on the view now (the sticky topic of the same thing), or null.</summary>
-    public T? Picked { get; set; }
-
-    /// <summary>Every part, as registered.</summary>
-    public IEnumerable<TPart> Parts => _keys.Keys;
-
-    /// <summary>A part drawn as <paramref name="key"/> (null: a part of nothing, never lit and never publishing).</summary>
-    public void Set(TPart part, T? key)
+    /// <summary>A part of <paramref name="ties"/> (none: a part that is nothing, which still steps back beside one that is). True: how the parts drawn before stand changed with it.</summary>
+    public bool Set(TPart part, IReadOnlyList<LinkTie> ties)
     {
         ArgumentNullException.ThrowIfNull(part);
-        if (_keys.TryGetValue(part, out var before))
-        {
-            Uncount(before);
-        }
-
-        _keys[part] = key;
-        Count(key);
+        ArgumentNullException.ThrowIfNull(ties);
+        var (meant, picks) = (_meant > 0, _picks > 0);
+        Count(part, -1);
+        _parts[part] = ties;
+        Count(part, 1);
+        return meant != _meant > 0 || (Graph && picks != _picks > 0);
     }
 
-    /// <summary>A part taken down: forgotten, and with it the pointer on it.</summary>
+    /// <summary>A part taken down: forgotten, and with it the pointer on it (no leave is heard from a part that is gone); one drawn in its place hears the pointer come.</summary>
     public void Forget(TPart part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        if (_keys.Remove(part, out var key))
-        {
-            Uncount(key);
-        }
-
+        Count(part, -1);
+        _parts.Remove(part);
         if (ReferenceEquals(part, _ownPart))
         {
-            _ownPart = null;
+            Point([]);
         }
     }
 
     /// <summary>Every part forgotten (the widget draws its parts again).</summary>
     public void ForgetAll()
     {
-        _keys.Clear();
-        _shown.Clear();
-        _ownPart = null;
+        _parts.Clear();
+        (_meant, _picks) = (0, 0);
+        if (_ownPart is not null)
+        {
+            Point([]);
+        }
     }
 
-    /// <summary>The pointer came onto <paramref name="part"/>: its value is the view's hover. False for a part of nothing.</summary>
+    /// <summary>The pointer came onto <paramref name="part"/>: what it is, is pointed at. False for a part that is nothing.</summary>
     public bool Enter(TPart part)
     {
-        if (!_keys.TryGetValue(part, out var key) || key is null)
+        if (!_parts.TryGetValue(part, out var ties) || ties.Count == 0)
         {
             return false;
         }
 
-        _own = key;
-        _ownPart = part;
-        _publish(key);
+        (_own, _ownPart) = (ties, part);
+        _publish(ties);
+        Read();
         return true;
     }
 
@@ -107,88 +97,83 @@ public sealed class LinkPartsState<TPart, T>
             return false;
         }
 
-        Point(null);
+        Point([]);
         return true;
     }
 
     /// <summary>
-    /// [S-3307] The keyboard cursor is on <paramref name="key"/> (null: it let go), or the widget points at a value
+    /// [S-3307] The keyboard cursor is on a thing of <paramref name="ties"/> (none: it let go), or the widget points at one
     /// without a part: publish it. Nothing here is lit for it.
     /// </summary>
-    public void Point(T? key)
+    public void Point(IReadOnlyList<LinkTie> ties)
     {
-        _own = key;
-        _ownPart = null;
-        _publish(key);
+        ArgumentNullException.ThrowIfNull(ties);
+        (_own, _ownPart) = (ties, null);
+        _publish(ties);
+        Read();
     }
 
-    /// <summary>Another widget changed the hover: this widget's own pointer is no longer what the view points at.</summary>
-    public void Heard()
+    /// <summary>Another widget changed what is pointed at or picked: this widget's own pointer is no longer it.</summary>
+    public void Heard(bool hover = true)
     {
-        _own = null;
-        _ownPart = null;
+        if (hover)
+        {
+            (_own, _ownPart) = ([], null);
+        }
+
+        Read();
     }
 
-    /// <summary>[S-11901] [S-11965] How <paramref name="part"/> stands: picked wins, then pointed.</summary>
+    /// <summary>[S-11901] How <paramref name="part"/> is lit: picked wins, then the one under this widget's pointer, then what is meant by another's.</summary>
     public LinkLight Light(TPart part)
-    {
-        if (!_keys.TryGetValue(part, out var key) || key is null)
-        {
-            return LinkLight.None;
-        }
+        => !_parts.TryGetValue(part, out var ties) ? LinkLight.None
+            : Picked(ties) ? LinkLight.Picked
+            : ReferenceEquals(part, _ownPart) ? LinkLight.Pointed
+            : Meant(ties) ? LinkLight.Meant : LinkLight.None;
 
-        if (ShownValue(Picked) is { } picked && key.Equals(picked))
-        {
-            return LinkLight.Picked;
-        }
-
-        if (_own is not null)
-        {
-            // This widget's own pointer: the part under it alone, whatever else here carries the same value.
-            return ReferenceEquals(part, _ownPart) ? LinkLight.Pointed : LinkLight.None;
-        }
-
-        return ShownValue(_board()) is { } pointed && key.Equals(pointed) ? LinkLight.Pointed : LinkLight.None;
-    }
-
-    /// <summary>
-    /// [S-11902] The factor on a mark's own opacity: whole while it is lit or while nothing is, else the links' less
-    /// (<see cref="LinkEmphasis.Others"/>) while something is pointed at (here: the part under the pointer) or picked.
-    /// </summary>
+    /// <summary>[S-24532] The factor on a part's own opacity: whole, or the links' less beside the parts meant.</summary>
     public double Strength(TPart part)
     {
-        if (Light(part) != LinkLight.None)
+        if (!_parts.TryGetValue(part, out var ties))
         {
             return 1;
         }
 
-        var pointed = _own is not null ? _ownPart is not null : ShownValue(_board()) is not null;
-        return LinkEmphasis.Others(pointed, ShownValue(Picked) is not null);
+        if (_meant > 0)
+        {
+            return Meant(ties) || (Graph && Picked(ties)) ? 1 : LinkEmphasis.Others(pointed: true, picked: Graph && _picks > 0);
+        }
+
+        if (!Graph || Picked(ties) || Same(ties))
+        {
+            return 1;
+        }
+
+        return LinkEmphasis.Others(pointed: _ownPart is not null, picked: _picks > 0);
     }
 
-    /// <summary>[S-11900] The value as this widget shows it: itself when one of its parts is it, else null.</summary>
-    private T? ShownValue(T? value) => value is not null && _shown.ContainsKey(value) ? value : null;
+    /// <summary>Whether a part is what this widget's own pointer is on: the part itself, or one drawn for the same thing.</summary>
+    private bool Same(IReadOnlyList<LinkTie> ties) => _ownPart is not null && ties.Any(t => t.Is && _own.Contains(t));
 
-    private void Count(T? key)
+    private bool Meant(IReadOnlyList<LinkTie> ties) => _own.Count == 0 && ties.Any(t => _elsewhere(t.Topic) is { } held && t.Meant(held));
+
+    private bool Picked(IReadOnlyList<LinkTie> ties) => ties.Any(t => t.Is && t.Value.Equals(_picked(t.Topic)));
+
+    private void Count(TPart part, int by)
     {
-        if (key is not null)
+        if (_parts.TryGetValue(part, out var ties))
         {
-            _shown[key] = _shown.GetValueOrDefault(key) + 1;
+            _meant += Meant(ties) ? by : 0;
+            _picks += Picked(ties) ? by : 0;
         }
     }
 
-    private void Uncount(T? key)
+    private void Read()
     {
-        if (key is not null && _shown.TryGetValue(key, out var count))
+        (_meant, _picks) = (0, 0);
+        foreach (var part in _parts.Keys)
         {
-            if (count <= 1)
-            {
-                _shown.Remove(key);
-            }
-            else
-            {
-                _shown[key] = count - 1;
-            }
+            Count(part, 1);
         }
     }
 }

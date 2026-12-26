@@ -1,3 +1,4 @@
+using Themia.Core.Links;
 using System.Text.Json.Serialization;
 using Themia.App.Services;
 using Themia.App.Services.Web;
@@ -66,6 +67,10 @@ internal sealed partial class AirUvView : MetricView
             () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.Hours, host.Weather.Show),
             () => Reach.Context ? _config.WeatherHours(_config.TickInterval) : null,
             Render);
+        Linked = new CardLinks(
+            this,
+            () => [LinkTie.It(LinkTopics.HoveredPlace, LinkKeys.Place(_config.Latitude, _config.Longitude))],
+            LinkTopics.HoveredPlace);
     }
 
     /// <summary>[S-730] Refresh: the network now.</summary>

@@ -75,7 +75,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
 - **[S-17707]** **Its moments** ([S-11910], [S-11912]; `StockView.Links.cs`): where the card draws its graph the pointer
   over it is the moment of what is under it ([S-23967]: a stock's bar, a rate's day at its noon, a made candle's close),
   published on `HoveredInstant` with the symbol or the pair as its subject (`stock/MSFT`, `rate/CHF/EUR`) while the pointer
-  is there; a moment of the same subject pointed at elsewhere puts the card at it ([S-21110]), live again when the pointer goes.
+  is there, with the day it is on ([S-24530]); a moment of the same subject pointed at elsewhere puts the card at it ([S-21110]), live again when the pointer goes.
   The graph draws no hairline.
 - **[S-23967]** **What is pointed at is named as what it is** (`StockHistory`): a bar and a candle have each their own part of the width, a line's points are the nearest. A made
   candle's figure is its close, its caption the period from its first price to its last: "Dec 14 – Dec 18", inside a day "Today, 14:00 – 14:25". A moment pointed

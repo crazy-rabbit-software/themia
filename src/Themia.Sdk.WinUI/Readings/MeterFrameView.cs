@@ -32,6 +32,9 @@ public abstract partial class MeterFrameView : Grid, IWidgetView, IWidgetSizeAwa
         Children.Add(_frame);
     }
 
+    /// <summary>[S-24540] The card's place on the links, made by a kind that has one (its place, its day); null: it takes no part.</summary>
+    protected CardLinks? Linked { get; init; }
+
     /// <summary>What the title bar says while the user gave no title, the longest first; it may follow the reading.</summary>
     protected abstract IReadOnlyList<string> Titles { get; }
 
@@ -71,6 +74,7 @@ public abstract partial class MeterFrameView : Grid, IWidgetView, IWidgetSizeAwa
         _frame.Say(false);
         Tip(string.Join('\n', new[] { facts.Tooltip }.Concat(problems).Where(t => t.Length > 0)));
         _frame.Show(facts with { Tooltip = string.Empty });
+        Linked?.Say();
     }
 
     /// <summary>[S-18673] Nothing is held: a real error is the message in the body's place, with its Retry; loading, offline and not set up keep the card, "--" and why.</summary>
@@ -104,6 +108,7 @@ public abstract partial class MeterFrameView : Grid, IWidgetView, IWidgetSizeAwa
         Strings.Changed += OnLanguage;
         _config = config;
         _frame.Attach(_surface);
+        Linked?.Join(_surface);
         Use(config);
         Start(ticker, config);
         Apply(config);
@@ -124,6 +129,7 @@ public abstract partial class MeterFrameView : Grid, IWidgetView, IWidgetSizeAwa
     {
         Strings.Changed -= OnLanguage;
         Stop();
+        Linked?.Leave();
         _frame.Detach();
     }
 

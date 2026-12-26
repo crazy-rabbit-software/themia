@@ -5,7 +5,11 @@ using Themia.Sdk.Kit;
 namespace Themia.Sdk.Readings;
 
 /// <summary>One thing a <see cref="MeterMarks"/> draws, in its box from the field's top left corner.</summary>
-public abstract record MeterMark(GraphBox Box);
+public abstract record MeterMark(GraphBox Box)
+{
+    /// <summary>[S-24531] What of the kind's things it is drawn of, by what the kind calls that (a day), for the links; null: of none, it never steps back.</summary>
+    public string? Of { get; init; }
+}
 
 /// <summary>A filled box: a bar, a square, a dot (a radius of half its side).</summary>
 /// <param name="Strength">Its opacity on its card.</param>

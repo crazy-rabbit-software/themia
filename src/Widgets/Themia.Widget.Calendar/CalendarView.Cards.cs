@@ -183,11 +183,11 @@ internal sealed partial class CalendarView
     // ---- days --------------------------------------------------------------------------------------------
 
     /// <summary>[S-572] Today's round behind its number, centred on <paramref name="middle"/>, the line of its step high.</summary>
-    private void Round(CardPanel panel, string number, TypeStep step, double middle, double top)
+    private void Round(CardPanel panel, DateOnly day, string number, TypeStep step, double middle, double top)
     {
         var width = Math.Max(step.LineHeight, _ruler.Wide(number, step with { SemiBold = true }) + FamilySpace.S2);
         var text = Line(step, PartSide.Middle, 1, new Said(number, ColourRole.TextOnAccent, true));
-        panel.Stand(new Border { Child = text, Background = Accent(), CornerRadius = Family.Round(width, step.LineHeight), IsHitTestVisible = false },
+        panel.Stand(EchoDay(new Border { Child = text, Background = Accent(), CornerRadius = Family.Round(width, step.LineHeight), IsHitTestVisible = false }, day),
             Math.Round(middle - (width / 2)), top, width, step.LineHeight);
     }
 
@@ -208,7 +208,7 @@ internal sealed partial class CalendarView
         }
         else
         {
-            PublishDay(cell, day);
+            MarkDay(cell, day);
         }
 
         ChoosesDay(cell, day, items);
@@ -273,7 +273,7 @@ internal sealed partial class CalendarView
                 Opacity = mark is not null && day < today ? PastShade : 1,
                 IsHitTestVisible = false,
             };
-            panel.Stand(face, left, top, side, side);
+            panel.Stand(EchoDay(face, day), left, top, side, side);
             if (day == today || day == _selected)
             {
                 panel.Stand(new Border
@@ -359,7 +359,7 @@ internal sealed partial class CalendarView
 
                 case { Row: { } shown }:
                     var folds = FoldsNext(shown, width, high);
-                    lines.Add((EventElement(shown, folds), folds ? EventRowLayout.Regular : row));
+                    lines.Add((EventElement(shown, line.Day, folds), folds ? EventRowLayout.Regular : row));
                     break;
             }
         }
@@ -385,7 +385,7 @@ internal sealed partial class CalendarView
         => shown.Next && width >= EventRowLayout.TimesFrom && width < EventRowLayout.JoinFrom && high >= EventRowLayout.Regular
             && _ruler.Wide(shown.Name, FamilyType.BodyStrong) + 1 > width - EventRowView.TextStart(width, EventRowLayout.Dense) - FamilySpace.Inset;
 
-    private Border EventElement(EventRow shown, bool folds)
+    private Border EventElement(EventRow shown, DateOnly day, bool folds)
     {
         var view = new EventRowView { Folds = folds };
         view.Show(shown, r =>
@@ -400,11 +400,11 @@ internal sealed partial class CalendarView
         ItemFill.Paint(item, ItemRole.Row);
         if (shown.Event is { } e)
         {
-            MakeOpenable(item, e);
+            MakeOpenable(item, e, day);
         }
         else
         {
-            LinkOther(item);
+            LinkOther(item, day);
         }
 
         return item;
@@ -449,7 +449,7 @@ internal sealed partial class CalendarView
         }
         else
         {
-            LinkOther(element);
+            LinkOther(element, Enumerable.Range(0, item.Days).Select(item.First.AddDays));
         }
 
         return (element, ComingRow);

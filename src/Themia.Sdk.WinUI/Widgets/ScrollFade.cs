@@ -91,9 +91,9 @@ public sealed class ScrollFade : IDisposable
             var top = child.ActualOffset.Y;
 
             // [S-20794] The first row in sight does not fade by its place: in a card of one row it is all there is.
-            child.Opacity = top <= _scroll.VerticalOffset + 1
+            LinkShade.Own(child, top <= _scroll.VerticalOffset + 1
                 ? ListFade.Cut(top + child.ActualSize.Y, viewBottom)
-                : ListFade.Opacity(top, top + child.ActualSize.Y, viewBottom, more, ListFade.DepthIn(_scroll.ViewportHeight));
+                : ListFade.Opacity(top, top + child.ActualSize.Y, viewBottom, more, ListFade.DepthIn(_scroll.ViewportHeight)));
         }
     }
 }

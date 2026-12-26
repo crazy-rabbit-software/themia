@@ -50,6 +50,7 @@ properties-menu lines), `Samples/`, `Preview/` (Debug renders: `--state sample|s
   summary's own reading, so no second one stays beside it, `MergeFrom.Joins`); one that touches none stays the single
   metric it is. The card is then fitted to the summary's sizing as every loaded card is. One logged line a fold. Tests
   `KindMergesTests.S16200_`, `WeatherNowFoldTests`.
+- View links: the card is its place and goes with today ([S-24530], [S-24533], [S-24540]).
 
 Needs a live pass: the widget against the real service, offline with a restored shelf, the first-run
 desktop's reading.

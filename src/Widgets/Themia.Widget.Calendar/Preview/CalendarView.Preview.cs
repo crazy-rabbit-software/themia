@@ -81,8 +81,9 @@ internal sealed partial class CalendarView : IWidgetPreviewState
         }
         else if (string.Equals(state, "linked", StringComparison.OrdinalIgnoreCase))
         {
-            _linkedHover = new Themia.Core.Links.EventLink(SampleSchedule.WorkAccount, null, SampleSchedule.NextMeetingId);
-            Render();
+            // Another widget's pointer on the sample's next meeting.
+            _surface?.Links?.Join().Point([Themia.Core.Links.LinkTie.It(
+                Themia.Core.Links.LinkTopics.HoveredEvent, new Themia.Core.Links.EventLink(SampleSchedule.WorkAccount, null, SampleSchedule.NextMeetingId))!]);
         }
         else if (state.StartsWith("search", StringComparison.OrdinalIgnoreCase))
         {

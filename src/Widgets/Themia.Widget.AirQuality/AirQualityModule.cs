@@ -1,3 +1,4 @@
+using Themia.Core.Links;
 using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
 using Themia.App.Shell;
@@ -34,6 +35,7 @@ public sealed class AirQualityModule : IWidgetModule
         Glyph = Glyph,
         Sizing = c => AirLayout.Sizing((AirQualityConfig)c),
         Traits = WidgetTraits.None,
+        Links = LinkUse.Both(LinkTopicId.HoveredPlace),
         Sources = _ => DataSources.Air,
         Add = new(AddFolderId.Weather, 0, 4),
     };

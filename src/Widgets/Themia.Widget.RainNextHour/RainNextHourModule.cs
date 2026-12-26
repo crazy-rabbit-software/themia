@@ -1,3 +1,4 @@
+using Themia.Core.Links;
 using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
 using Themia.App.Shell;
@@ -39,6 +40,7 @@ public sealed class RainNextHourModule : IWidgetModule
         Glyph = Glyphs.Rain,
         Sizing = c => HeadLayout.Over(WidgetSizing.Of(NaturalWidth, NaturalHeight - HeadLayout.NaturalBand), ((RainNextHourConfig)c).Head),
         Traits = WidgetTraits.None,
+        Links = LinkUse.Of([LinkTopicId.HoveredPlace], [LinkTopicId.HoveredPlace, LinkTopicId.HoveredDate]),
         Sources = _ => DataSources.Weather,
         Add = new(AddFolderId.Weather, 0, 3),
 

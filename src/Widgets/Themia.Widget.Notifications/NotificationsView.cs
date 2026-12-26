@@ -1,3 +1,4 @@
+using Themia.Core.Links;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -76,7 +77,13 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         kit.List.Lead = (lead, side) => lead.Key is { Length: > 0 } app ? AppIcon(app, side) : null;
         kit.List.PartTitle = part => NotificationsSpec.PartName(part, Strings.Current);
         kit.List.GroundsChanged += () => GroundsChanged?.Invoke();
-        _binding = new KitBinding(host, NotificationsSpec.Spec, kit, item => NotificationsSpec.Actions(item, _source.Of(item.Id)), Run);
+        _binding = new KitBinding(host, NotificationsSpec.Spec, kit, item => NotificationsSpec.Actions(item, _source.Of(item.Id)), Run)
+        {
+            Decorate = (item, row) => _lights!.Mark(row, [AppOf(item)]),
+            Redrawing = () => _lights!.Clear(),
+            CursorMoved = item => _lights!.Point(item is null ? null : AppOf(item)),
+        };
+        _lights = new LinkLights(_links, LinkTopics.HoveredApp, LinkTopics.SelectedApp);
 
         _frame.Head.Searched += query => _binding.Query = query;
         _frame.Head.PickFirst = () => kit.List.Point(0);
@@ -156,6 +163,20 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
             _ => new Item(item.Id, item.Title),
         };
 
+    private readonly WidgetLinks _links = new();
+    private readonly LinkLights _lights;
+
+    /// <summary>[S-24531] A notification belongs to the app that sent it, and an app's own row is the app.</summary>
+    private LinkTie? AppOf(KitItem item)
+        => _rows.GetValueOrDefault(item.Id) switch
+        {
+            { Notification.AppId: { } sender } => LinkTie.Of(LinkTopics.HoveredApp, Link(sender)),
+            { Opens: { } app } => LinkTie.It(LinkTopics.HoveredApp, Link(app)),
+            _ => null,
+        };
+
+    private static AppLink? Link(string appId) => NotificationRules.AppKey(appId) is { } key ? new AppLink(key) : null;
+
     /// <summary>[S-22067] The list's rows, kept for their items.</summary>
     private IReadOnlyList<KitItem> Rows(IReadOnlyList<NotificationItem> items, Locale locale)
     {
@@ -182,6 +203,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
         _frame.Attach(_surface);
+        _links.Join(_surface?.Links);
         _frame.Show(_config.Head);
 
         // [S-1251] A debug render never reads the person's notifications.
@@ -247,6 +269,8 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         _frame.Detach();
         PointerEntered -= OnPointerEntered;
         _binding.Dispose();
+        _lights.Clear();
+        _links.Leave();
         _source.Stop();
     }
 

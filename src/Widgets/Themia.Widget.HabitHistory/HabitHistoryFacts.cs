@@ -4,7 +4,6 @@ using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
-using Themia.Core.Links;
 using Themia.Sdk.Readings;
 
 namespace Themia.Widget.HabitHistory;
@@ -16,8 +15,7 @@ namespace Themia.Widget.HabitHistory;
 /// <param name="Record">The log read once, the current period first.</param>
 /// <param name="FirstDay">The weekday on the squares' first row.</param>
 /// <param name="Writable">A habit can be ticked in the current period.</param>
-/// <param name="Pointed">The day pointed at on the view; the others step back ([S-11902]).</param>
-public sealed record HabitHistoryFacts(HabitRecord Record, HabitCadence Cadence, DayOfWeek FirstDay, bool Writable, DateOnly? Pointed)
+public sealed record HabitHistoryFacts(HabitRecord Record, HabitCadence Cadence, DayOfWeek FirstDay, bool Writable)
 {
     /// <summary>The days of a week, a column of squares.</summary>
     public const int Days = 7;
@@ -75,14 +73,13 @@ public sealed record HabitHistoryFacts(HabitRecord Record, HabitCadence Cadence,
 
     private DateOnly? Day(int ago) => HabitPeriods.Day(Record.Periods[ago], Cadence.Period);
 
-    /// <summary>[S-11902] How much a period's mark steps back while another day is pointed at.</summary>
-    private double Lit(int ago) => Pointed is { } day && Day(ago) != day ? LinkEmphasis.Others(pointed: true, picked: false) : 1;
+    /// <summary>[S-11902] The day a period is, as the graph's marks say what they are of; null: a week or a month.</summary>
+    private string? Of(int ago) => Day(ago) is { } day ? DayKey + day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null;
 
     /// <summary>A period under the pointer: "Mon, Oct 12: 3 of 5".</summary>
     private MeterTarget Target(GraphBox box, int ago)
     {
-        var key = Day(ago) is { } day ? DayKey + day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : PeriodKey + Record.Periods[ago].Key;
-        return new(box, key, HabitHistoryStr.HabitHistory_Cell.Format(("period", HabitPeriods.Describe(Record.Periods[ago], Cadence)), ("done", Record.DoneAt(ago)), ("count", Record.Habits.Count)));
+        return new(box, Of(ago) ?? PeriodKey + Record.Periods[ago].Key, HabitHistoryStr.HabitHistory_Cell.Format(("period", HabitPeriods.Describe(Record.Periods[ago], Cadence)), ("done", Record.DoneAt(ago)), ("count", Record.Habits.Count))) { Of = Of(ago) };
     }
 
     /// <summary>[S-21171] The weekday's row of the current period; of a cadence without days the last one.</summary>
@@ -131,8 +128,8 @@ public sealed record HabitHistoryFacts(HabitRecord Record, HabitCadence Cadence,
                 marks.Add(new MeterFill(
                     box,
                     share > 0 ? ColourRole.Accent : ColourRole.Track,
-                    (share <= 0 || ago == 0 ? 1 : dots ? MeterMarkLayout.Quiet : 0.12 + (0.65 * share)) * Lit(ago),
-                    dots ? box.Width / 2 : MeterMarkLayout.Radius));
+                    share <= 0 || ago == 0 ? 1 : dots ? MeterMarkLayout.Quiet : 0.12 + (0.65 * share),
+                    dots ? box.Width / 2 : MeterMarkLayout.Radius) { Of = Of(ago) });
                 if (ago < Math.Max(1, Record.Since))
                 {
                     targets.Add(Target(new(x.From, y.From, x.Length, y.Length), ago));
@@ -173,11 +170,11 @@ public sealed record HabitHistoryFacts(HabitRecord Record, HabitCadence Cadence,
                 var cell = MeterMarkLayout.Slot(i, periods, width - from, MeterMarkLayout.Close);
                 var box = new GraphBox(from + cell.From, top, cell.Length, tall);
                 var done = Record.Done(habit, ago);
-                marks.Add(new MeterFill(box, done ? ColourRole.Accent : ColourRole.Track, (done && ago > 0 ? MeterMarkLayout.Quiet : 1) * Lit(ago), MeterMarkLayout.Radius));
+                marks.Add(new MeterFill(box, done ? ColourRole.Accent : ColourRole.Track, done && ago > 0 ? MeterMarkLayout.Quiet : 1, MeterMarkLayout.Radius) { Of = Of(ago) });
                 if (ago < Math.Max(1, Record.Since))
                 {
                     var tip = (done ? Str.WidgetsB_Habits_DotDone : Str.WidgetsB_Habits_DotNotDone).Format(("period", HabitPeriods.Describe(Record.Periods[ago], Cadence)));
-                    targets.Add(new MeterTarget(box, ago == 0 && Writable ? TickKey + Record.Habits[habit].Id : $"{PeriodKey}{habit}:{ago}", $"{Record.Habits[habit].Name}\n{tip}"));
+                    targets.Add(new MeterTarget(box, ago == 0 && Writable ? TickKey + Record.Habits[habit].Id : $"{PeriodKey}{habit}:{ago}", $"{Record.Habits[habit].Name}\n{tip}") { Of = Of(ago) });
                 }
             }
         }
@@ -198,22 +195,22 @@ public sealed record HabitHistoryFacts(HabitRecord Record, HabitCadence Cadence,
             var ago = count - 1 - i;
             var slot = MeterMarkLayout.Slot(i, count, width, gap);
             var done = Record.DoneAt(ago);
-            var strength = (ago == 0 ? 1 : MeterMarkLayout.Quiet) * Lit(ago);
+            var (strength, of) = (ago == 0 ? 1 : MeterMarkLayout.Quiet, Of(ago));
             if (done == 0)
             {
-                marks.Add(new MeterFill(new(slot.From, height - gap, slot.Length, gap), ColourRole.Track));
+                marks.Add(new MeterFill(new(slot.From, height - gap, slot.Length, gap), ColourRole.Track) { Of = of });
             }
             else if ((height + gap) / habits < 2 * gap)
             {
                 var high = Math.Max(1, Math.Round(height * done / habits));
-                marks.Add(new MeterFill(new(slot.From, height - high, slot.Length, high), ColourRole.Accent, strength, MeterMarkLayout.Radius));
+                marks.Add(new MeterFill(new(slot.From, height - high, slot.Length, high), ColourRole.Accent, strength, MeterMarkLayout.Radius) { Of = of });
             }
             else
             {
                 for (var block = habits - done; block < habits; block++)
                 {
                     var at = MeterMarkLayout.Slot(block, habits, height, gap);
-                    marks.Add(new MeterFill(new(slot.From, at.From, slot.Length, at.Length), ColourRole.Accent, strength, MeterMarkLayout.Radius));
+                    marks.Add(new MeterFill(new(slot.From, at.From, slot.Length, at.Length), ColourRole.Accent, strength, MeterMarkLayout.Radius) { Of = of });
                 }
             }
 

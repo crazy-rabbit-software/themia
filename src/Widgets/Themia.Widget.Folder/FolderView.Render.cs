@@ -669,6 +669,7 @@ internal partial class FolderView
         }
 
         _itemHovers.Clear();
+        Files.Clear();
         _fullName.Hide();
         _visuals.Clear();
         _items.Children.Clear();

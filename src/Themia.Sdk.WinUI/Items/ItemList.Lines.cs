@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Themia.App.Widgets;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -93,7 +94,7 @@ public sealed partial class ItemList
             element.Visibility = Visibility.Visible;
             element.Measure(new Size(width, line.Height));
             element.Arrange(new Rect(0, line.Y, width, line.Height));
-            element.Opacity = line.Y > _lay.Header + LayoutMath.Tolerance ? ListFade.Opacity(line.Y, line.Y + line.Height, foot, more) : ListFade.Cut(line.Y + line.Height, foot);
+            LinkShade.Own(element, line.Y > _lay.Header + LayoutMath.Tolerance ? ListFade.Opacity(line.Y, line.Y + line.Height, foot, more) : ListFade.Cut(line.Y + line.Height, foot));
         }
 
         foreach (var (key, (element, _, _)) in _lines)

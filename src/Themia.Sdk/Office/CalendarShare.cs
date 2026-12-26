@@ -17,12 +17,33 @@ public static class CalendarShare
         return new EventLink(item.AccountId, item.CalendarId, item.Id);
     }
 
+    /// <summary>The longest entry whose every day is told: a longer one is told by its first days.</summary>
+    private const int MostDays = 62;
+
     /// <summary>
-    /// [S-3623] Whether an event is drawn dimmed: another widget's pointer is on an event, and it is
-    /// not this one. Nothing is dimmed while nothing is hovered.
+    /// [S-24530] What an event drawn on <paramref name="on"/> (null: on its own days) is on the links: itself, and it belongs to its days (the one it is
+    /// drawn on first: that is the day the pointer on it tells) and to its organiser.
     /// </summary>
-    public static bool Dimmed(EventLink? hovered, CalendarEvent item)
-        => hovered is not null && !hovered.Equals(Key(item));
+    public static IReadOnlyList<LinkTie> Ties(CalendarEvent item, TimeZoneInfo zone, DateOnly? on = null)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(zone);
+        var first = item.AllDay ? item.FirstDay : CalendarRules.StartDay(item, zone);
+        var last = item.AllDay ? item.EndDay.AddDays(-1)
+            : item.End > item.Start ? DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(item.End.AddTicks(-1), zone).DateTime) : first;
+        var days = Enumerable.Range(0, Math.Clamp(last.DayNumber - first.DayNumber + 1, 1, MostDays)).Select(first.AddDays);
+        if (on is { } day)
+        {
+            days = days.Prepend(day).Distinct();
+        }
+
+        return LinkTie.All(
+        [
+            LinkTie.It(LinkTopics.HoveredEvent, Key(item)),
+            .. days.Select(d => LinkTie.Of(LinkTopics.HoveredDate, new DateLink(d))),
+            LinkTie.Of(LinkTopics.HoveredPerson, Person(item)),
+        ]);
+    }
 
     /// <summary>[S-3620] A click on a day: that day becomes the selection, or, when it is the selection, none.</summary>
     public static DateOnly? Toggle(DateOnly? selected, DateOnly day) => selected == day ? null : day;

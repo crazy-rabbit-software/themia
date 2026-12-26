@@ -125,7 +125,7 @@ public abstract class MeterSource
     /// <summary>
     /// [S-11953] [S-11906] The view-links topic of a drive pointed at, named by the kind that is about one drive
     /// (<c>LinkTopics.HoveredDrive</c>), or null for none: the card publishes its drive (<see cref="DriveOf"/>) while
-    /// the pointer is on it and takes the item layer's hover fill while it is pointed at elsewhere ([S-11903]).
+    /// the pointer is on it and is marked while it is pointed at elsewhere ([S-24533]).
     /// </summary>
     public virtual LinkTopic<DriveLink>? Drive => null;
 

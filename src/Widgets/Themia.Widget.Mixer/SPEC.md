@@ -79,8 +79,8 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `icons`, `gl
 - **[S-2026]** A click on the card ([S-2000]) opens Windows' Volume mixer page
   (`ms-settings:apps-volume`); the sliders and the mute buttons keep their presses ([S-2004]); the module
   decides it (`MixerModule.Opens`).
-- View links: grouped by app, an item is its app (the system sounds none; ungrouped, a session is none, [S-11965]); the pointer or the keyboard cursor on it
-  publishes the app pointed at, and a row lights for the app pointed at or picked on the view, never picking
+- View links: grouped, an item is its app, ungrouped a session of it; the system sounds none ([S-24530]). The pointer or the keyboard cursor on it
+  publishes the app pointed at; an item stays, and the others step back, for the app pointed at in another widget, and lights for the app picked, never picking
   it ([S-11930], [S-11932]).
 
 Needs a manual pass: the mixer on a live desktop (apps playing, one muted and dragged, a second

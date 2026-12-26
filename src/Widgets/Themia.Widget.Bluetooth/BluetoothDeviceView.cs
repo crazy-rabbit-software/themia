@@ -29,7 +29,7 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
     private readonly IWidgetHost _host;
     private readonly MeterFrame _frame;
     private readonly WidgetLinks _links = new();
-    private LinkCard<DeviceLink>? _card;
+    private LinkCard? _card;
     private IWidgetSurface? _surface;
     private BluetoothDeviceConfig _config = new();
     private DeviceCard _shown = DeviceCard.From(BluetoothSnapshot.Of(BluetoothStatus.Loading), new BluetoothDeviceConfig(), Strings.Current);
@@ -50,7 +50,7 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
         Children.Add(_frame);
     }
 
-    private LinkCard<DeviceLink> Card => _card ??= new LinkCard<DeviceLink>(_links, LinkTopics.HoveredDevice, this);
+    private LinkCard Card => _card ??= new LinkCard(_links, this, fills: true, LinkTopics.HoveredDevice);
 
     /// <summary>[S-20056] The body keeps the card's box and stands its words in from it itself.</summary>
     public ContentInset Inset => ContentInset.None;
@@ -133,7 +133,7 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
         var titles = _shown.Titles;
         _shown = DeviceCard.From(snapshot, _config, locale);
         _device = snapshot.Status == BluetoothStatus.Ok ? BluetoothItems.Pick(BluetoothRules.Arrange(snapshot.Devices, connectedOnly: false, locale), _config.Device) : null;
-        Card.Key = _device is { Id.Length: > 0 } read ? LinkKeys.DeviceOfEndpoint(read.Id) : null;
+        Card.Is(LinkTie.It(LinkTopics.HoveredDevice, _device is { Id.Length: > 0 } read ? LinkKeys.DeviceOfEndpoint(read.Id) : null));
         if (_glyph != _shown.Glyph)
         {
             _glyph = _shown.Glyph;

@@ -9,30 +9,18 @@ namespace Themia.Core.Tests;
 public sealed class ViewLinksLookTests
 {
     [Fact]
-    public void S11901_a_row_lights_as_pointed_or_picked_and_picked_wins()
+    public void S11902_a_marks_others_step_back_for_a_hover_and_further_for_a_pick()
     {
-        Assert.Equal(LinkLight.None, LinkEmphasis.Light("a", null, null));
-        Assert.Equal(LinkLight.Pointed, LinkEmphasis.Light("a", "a", null));
-        Assert.Equal(LinkLight.Picked, LinkEmphasis.Light("a", null, "a"));
-        Assert.Equal(LinkLight.Picked, LinkEmphasis.Light("a", "a", "a"));
-        Assert.Equal(LinkLight.None, LinkEmphasis.Light("a", "b", "c"));
-        Assert.Equal(LinkLight.None, LinkEmphasis.Light<string>(null, "a", "a"));
-    }
-
-    [Fact]
-    public void S11902_a_marks_others_go_to_six_tenths_for_a_hover_and_three_for_a_pick()
-    {
-        Assert.Equal(0.6, FamilyShape.LinkPointed);
-        Assert.Equal(0.3, FamilyShape.LinkPicked);
         Assert.Equal(1, LinkEmphasis.Strength("a", null, null));
         Assert.Equal(1, LinkEmphasis.Strength("a", "a", null));
-        Assert.Equal(0.6, LinkEmphasis.Strength("b", "a", null));
-        Assert.Equal(0.3, LinkEmphasis.Strength("b", null, "a"));
+        Assert.Equal(FamilyShape.LinkPointed, LinkEmphasis.Strength("b", "a", null));
+        Assert.Equal(FamilyShape.LinkPicked, LinkEmphasis.Strength("b", null, "a"));
+        Assert.True(FamilyShape.LinkPicked < FamilyShape.LinkPointed);
 
         // Pointed and picked together: the picked look, the pointed part whole too.
         Assert.Equal(1, LinkEmphasis.Strength("p", "p", "s"));
         Assert.Equal(1, LinkEmphasis.Strength("s", "p", "s"));
-        Assert.Equal(0.3, LinkEmphasis.Strength("x", "p", "s"));
+        Assert.Equal(FamilyShape.LinkPicked, LinkEmphasis.Strength("x", "p", "s"));
     }
 
     [Fact]
@@ -105,8 +93,7 @@ public sealed class ViewLinksLookTests
     [Fact]
     public void S11908_a_quiet_board_takes_no_value_and_drops_its_hovers()
     {
-        var registry = new LinkRegistry();
-        var board = registry.For("v");
+        var board = new LinkBoard();
         var a = board.Join();
         var b = board.Join();
         var heard = new List<AppLink?>();
@@ -114,14 +101,13 @@ public sealed class ViewLinksLookTests
         a.Set(LinkTopics.HoveredApp, new AppLink("code"));
         a.Set(LinkTopics.SelectedApp, new AppLink("msedge"));
 
-        registry.Quiet = true;
+        board.Quiet = true;
         Assert.Null(board.Peek(LinkTopics.HoveredApp));
         Assert.Equal(new AppLink("msedge"), board.Peek(LinkTopics.SelectedApp));
         Assert.Null(heard[^1]);
         Assert.False(a.Set(LinkTopics.HoveredApp, new AppLink("slack")));
-        Assert.True(registry.For("w").Quiet);
 
-        registry.Quiet = false;
+        board.Quiet = false;
         Assert.True(a.Set(LinkTopics.HoveredApp, new AppLink("slack")));
     }
 

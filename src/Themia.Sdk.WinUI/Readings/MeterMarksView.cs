@@ -35,6 +35,12 @@ public sealed partial class MeterMarksView : Panel
     /// <summary>Its element stands for it no more.</summary>
     public Action<FrameworkElement>? Unmarked { get; set; }
 
+    /// <summary>[S-24531] A mark that is of something (<see cref="MeterMark.Of"/>) was drawn, or stands for something else now: its place on the links.</summary>
+    public Action<FrameworkElement, MeterMark>? Linked { get; set; }
+
+    /// <summary>It is of nothing any more, or gone.</summary>
+    public Action<FrameworkElement>? Unlinked { get; set; }
+
     /// <summary>The elements of the things that can be pointed at, in the picture's order.</summary>
     public IEnumerable<(string Key, FrameworkElement Element)> Targets => _drawn.Where(d => d.Mark is MeterTarget).Select(d => (((MeterTarget)d.Mark).Key, d.Element));
 
@@ -115,6 +121,18 @@ public sealed partial class MeterMarksView : Panel
 
     private void Told(FrameworkElement element, MeterMark? last, MeterMark mark)
     {
+        if (mark.Of is not null)
+        {
+            if (mark.Of != last?.Of)
+            {
+                Linked?.Invoke(element, mark);
+            }
+        }
+        else if (last?.Of is not null)
+        {
+            Unlinked?.Invoke(element);
+        }
+
         if (mark is not MeterTarget { Key: { } key } || (last as MeterTarget)?.Key == key)
         {
             return;
@@ -130,9 +148,15 @@ public sealed partial class MeterMarksView : Panel
 
     private void Untold(int at)
     {
-        if (_drawn[at] is (MeterTarget, var element))
+        var (mark, element) = _drawn[at];
+        if (mark is MeterTarget)
         {
             Unmarked?.Invoke(element);
+        }
+
+        if (mark.Of is not null)
+        {
+            Unlinked?.Invoke(element);
         }
     }
 
@@ -180,7 +204,7 @@ public sealed partial class MeterMarksView : Panel
         {
             case (MeterFill fill, Border { IsHitTestVisible: false } box):
                 box.Background = Paint(fill.Colour, fill.Role);
-                box.Opacity = fill.Strength;
+                LinkShade.Own(box, fill.Strength);
                 var round = Math.Min(fill.Radius, Math.Min(fill.Box.Width, fill.Box.Height) / 2);
                 box.CornerRadius = new CornerRadius(round);
                 return true;

@@ -46,7 +46,7 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
     private readonly ContactsFeed _feed;
     private readonly OpensLight _opensLight;
     private readonly WidgetLinks _links = new();
-    private LinkCard<PersonLink>? _card;
+    private LinkCard? _card;
     private IWidgetSurface? _surface;
     private IDisposable? _poll;
     private ContactConfig _config = new();
@@ -93,7 +93,7 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
     /// <summary>Whether a press does what it says: never while the desktop is arranged, nor in a render or the gallery.</summary>
     private bool Acts => _surface is not { EditMode: true } && !_host.IsPreview;
 
-    private LinkCard<PersonLink> Card => _card ??= new LinkCard<PersonLink>(_links, LinkTopics.HoveredPerson, this);
+    private LinkCard Card => _card ??= new LinkCard(_links, this, fills: true, LinkTopics.HoveredPerson);
 
     /// <summary>[S-20055] What it keeps at its sides it leaves out itself on a transparent card: nothing for the card to take back.</summary>
     public ContentInset Inset => ContentInset.None;
@@ -255,7 +255,7 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
             : _sample ? _feed.People.FirstOrDefault(IsSampled) ?? _feed.People.FirstOrDefault() : null;
         if (ContactFacts.Gone(screen.Kind, _feed.Outcomes.Count > 0, _config.Person, _shown is not null))
         {
-            Card.Key = null;
+            Card.Is();
             ToolTipService.SetToolTip(this, null);
             Show(ContactFacts.Waiting(string.Empty));
             Gone();
@@ -265,7 +265,7 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
         if (_shown is { } person)
         {
             _problems = KitFreshness.Lines(locale, _feed.Outcomes, DateTimeOffset.Now);
-            Card.Key = LinkKeys.PersonLink(person.Email, person.Name);
+            Card.Is(LinkTie.It(LinkTopics.HoveredPerson, LinkKeys.PersonLink(person.Email, person.Name)));
             Show(ContactFacts.Of(person));
             ToolTipService.SetToolTip(this, string.Join(Environment.NewLine,
                 new[] { person.Name, _facts.Roles.FirstOrDefault(), person.Phone }.Concat(person.OtherPhones).Append(person.Email).Concat(person.OtherEmails)
@@ -274,7 +274,7 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
         else
         {
             // An address book that did not answer may be the one they are in: that is why, not that they are gone.
-            Card.Key = null;
+            Card.Is();
             Show(ContactFacts.Waiting(!ready ? screen.Sentence : KitFreshness.Lines(locale, _feed.Outcomes, DateTimeOffset.Now).FirstOrDefault() ?? ContactsStr.Contacts_Pick.Text(locale)));
             ToolTipService.SetToolTip(this, _facts.Why);
         }

@@ -87,8 +87,8 @@ receiver here reports no battery to Windows and is correctly not listed.
   built before the first read is built again, once, when a read offers other devices (WR-73's cause on the Bluetooth device,
   [S-16664]). Tests `DeviceBatteriesChoiceTests.S17624_`.
 - View links: a row read through a Bluetooth endpoint is that device by its address (a container's or a
-  controller's reading none); the pointer on it publishes the device, and a row takes the hover fill while its device
-  is pointed at elsewhere on the view ([S-11955], [S-11958]).
+  controller's reading none); the pointer on it publishes the device, and while its device is pointed at in the other widget a row stays
+  and the others step back ([S-11955], [S-11958]).
 
 Needs a manual pass: every size tier on the live desktop (showcase views, [S-1810]), with a headset
 connecting and disconnecting while the widget shows (the device watchers, [S-4472]).

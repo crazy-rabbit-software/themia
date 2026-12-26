@@ -320,7 +320,7 @@ public static class WeekBoard
                 var words = (above + folds) * caption;
                 taken[^1].Add((y, y + Math.Max(tall, words)));
                 sheet.Add(new BoardFill(new GraphBox(x, y, wide, Math.Max(tall, words)), BoardPaint.Role, Opens: e));
-                sheet.Add(new BoardFill(new GraphBox(x, tall < caption ? y + ((caption - tall) / 2) : y, bar, tall), BoardPaint.Calendar, Colour: facts.Scope.Colour(e), Opacity: past ? PastShade : 1, Radius: Math.Min(3, tall / 2)));
+                sheet.Add(new BoardFill(new GraphBox(x, tall < caption ? y + ((caption - tall) / 2) : y, bar, tall), BoardPaint.Calendar, Colour: facts.Scope.Colour(e), Opacity: past ? PastShade : 1, Radius: Math.Min(3, tall / 2), Of: e));
                 var line = y - (tall < caption ? 0 : 1);
                 if (above > 0)
                 {
@@ -342,7 +342,7 @@ public static class WeekBoard
             var y = room.Y + head + (item.Row * caption);
             var length = columns[item.Last].X + columns[item.Last].Wide - from;
             sheet.Add(new BoardFill(new GraphBox(from, y, length, caption - 1), BoardPaint.Role, ColourRole.Subtle, Opens: e));
-            sheet.Add(new BoardFill(new GraphBox(from, y, FamilyShape.Stroke, caption - 1), BoardPaint.Calendar, Colour: facts.Scope.Colour(e), Opacity: past ? PastShade : 1));
+            sheet.Add(new BoardFill(new GraphBox(from, y, FamilyShape.Stroke, caption - 1), BoardPaint.Calendar, Colour: facts.Scope.Colour(e), Opacity: past ? PastShade : 1, Of: e));
             sheet.Text(from + bar, y, length - bar - 2, FamilyType.Caption, [new EventPiece(Named(facts, e), past ? ColourRole.TextTertiary : ColourRole.TextPrimary)], opens: e);
         }
 

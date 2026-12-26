@@ -107,7 +107,8 @@ Needs a live pass: a CalDAV account (Nextcloud Tasks, a DAVx⁵ / jtx Board serv
 over CalDAV: its lists, due dates, recurring tasks), a signed-in Microsoft and Google account (the list picker, Today, ticking,
 renaming, deleting and adding a task landing on the server, offline edits catching up), a list on
 this PC, dragging a row, the keys, and the showcase views on the live desktop.
-- View links: none. A task is not its due day, so no day lights a task and a task lights no day ([S-11965]).
+- View links: a task is itself and belongs to the day it is due (`HoveredTask`, `HoveredDate`, `TasksView.Links.cs`): a day pointed at in another widget keeps the
+  tasks due on it and lets the others step back; pointing at a task marks its day there ([S-24530], [S-24541]).
 - **[S-18850]** **The task list's head** (owner, 2026-12-17, WR-108: "implement the same for the email and task as well"):
   the head base on the card's top edge (root [S-18800], `HeadView`), the rows and the add row right under it, its band counted
   in the least, natural and most (`TasksModule.Sizing`, root [S-18801]). Its title is the list shown: Today, a list on this

@@ -17,8 +17,9 @@ public abstract class MetricModule : IWidgetModule
     /// <param name="json">The family's source-generated JSON metadata.</param>
     /// <param name="folder">The family's add-page folder.</param>
     /// <param name="rank">Its place there: the family's order.</param>
-    /// <param name="links">What it takes part in on its view's links (a drive's card).</param>
-    protected MetricModule(MetricKind kind, IJsonTypeInfoResolver json, AddFolderId folder, int rank, LinkUse? links = null)
+    /// <param name="links">What it takes part in on its view's links (a drive's card, a place's weather).</param>
+    /// <param name="lights">[S-22958] Whether the whole card lights as an item does under the pointer (a drive's).</param>
+    protected MetricModule(MetricKind kind, IJsonTypeInfoResolver json, AddFolderId folder, int rank, LinkUse? links = null, bool lights = false)
     {
         Kind = kind ?? throw new ArgumentNullException(nameof(kind));
         Descriptor = new()
@@ -34,8 +35,7 @@ public abstract class MetricModule : IWidgetModule
             Glyph = kind.Glyph,
             Sizing = MetricRules.SizingOf,
 
-            // [S-22958] The whole card is one thing on the meters' card; one on the view's links lights as an item does.
-            Traits = links is null ? WidgetTraits.None : WidgetTraits.HasItems,
+            Traits = lights ? WidgetTraits.HasItems : WidgetTraits.None,
             Links = links ?? LinkUse.None,
             Sources = _ => kind.Sources,
             Add = new(folder, 0, rank),

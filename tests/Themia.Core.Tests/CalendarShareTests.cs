@@ -58,19 +58,17 @@ public sealed class CalendarShareTests
     }
 
     [Fact]
-    public void S3623_the_hovered_event_is_the_same_event_in_every_widget_and_the_rest_dim()
+    public void S3623_the_hovered_event_is_the_same_event_in_every_widget()
     {
         var standup = Event("e1");
         var sameElsewhere = Event("e1") with { Subject = "copy", SourceIndex = 3 };
 
         Assert.Equal(CalendarShare.Key(standup), CalendarShare.Key(sameElsewhere));
-        Assert.False(CalendarShare.Dimmed(null, standup));
-        Assert.False(CalendarShare.Dimmed(CalendarShare.Key(standup), sameElsewhere));
-        Assert.True(CalendarShare.Dimmed(CalendarShare.Key(standup), Event("e2")));
 
         // The same provider id in another account or calendar is another event.
-        Assert.True(CalendarShare.Dimmed(CalendarShare.Key(standup), Event("e1", account: "b")));
-        Assert.True(CalendarShare.Dimmed(CalendarShare.Key(standup), Event("e1", calendar: "work")));
+        Assert.NotEqual(CalendarShare.Key(standup), CalendarShare.Key(Event("e2")));
+        Assert.NotEqual(CalendarShare.Key(standup), CalendarShare.Key(Event("e1", account: "b")));
+        Assert.NotEqual(CalendarShare.Key(standup), CalendarShare.Key(Event("e1", calendar: "work")));
     }
 
     [Fact]

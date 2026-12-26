@@ -66,15 +66,15 @@ public static class MixerRules
     public static MixerRow StandIn { get; } = new(SystemSoundsKey, string.Empty, null, Unavailable.Share, false, false, true, 1);
 
     /// <summary>
-    /// [S-11932] [S-11965] The app a mixer row is on its view's links: grouped ([S-442]: one row per executable), its
+    /// [S-11932] [S-11965] The app of a mixer row on the links: its
     /// executable's lower-case stem (the path, else the row's key, which is the executable's path). The system sounds,
     /// and a session whose process could not be read (<c>pid:N</c>, an instance id without a path), are no app.
-    /// Ungrouped, a row is one session of its app, one of several the app may have, and is none.
+    /// Whether the row is the app or a session of it is the grouping's ([S-442]).
     /// </summary>
-    public static string? AppKey(MixerRow row, bool grouped)
+    public static string? AppKey(MixerRow row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        if (!grouped || row.IsSystem || row.Key == SystemSoundsKey || row.Key == MasterKey)
+        if (row.IsSystem || row.Key == SystemSoundsKey || row.Key == MasterKey)
         {
             return null;
         }

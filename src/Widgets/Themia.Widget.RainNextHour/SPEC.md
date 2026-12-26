@@ -33,5 +33,6 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`); the nowcast's own tests s
   (cells that meet along an edge, chained): one card at the union of their boxes, the group's rain card keeping its id and
   place, else its first part's (`MergeFold.Touching`, root [S-16230]); it is then fitted to the card's one height as every
   loaded card is. Test `RainNextHourTests.S16201_`.
+- View links: the card is its place and goes with today ([S-24530], [S-24533], [S-24540]).
 
 Needs a live pass: the widget against the real service (a rainy hour, a dry one), offline with a restored shelf.

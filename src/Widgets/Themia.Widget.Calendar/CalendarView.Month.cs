@@ -181,17 +181,17 @@ internal sealed partial class CalendarView
                 var number = Number(day.Day);
                 if (day == today)
                 {
-                    Round(panel, number, days.Step, (left + right) / 2, top);
+                    Round(panel, day, number, days.Step, (left + right) / 2, top);
                 }
                 else
                 {
-                    panel.Stand(Line(days.Step, PartSide.Middle, 1, new Said(number, other ? ColourRole.TextTertiary : day < today ? ColourRole.TextSecondary : ColourRole.TextPrimary, !other && day > today)), left, top, right - left, line);
+                    panel.Stand(EchoDay(Line(days.Step, PartSide.Middle, 1, new Said(number, other ? ColourRole.TextTertiary : day < today ? ColourRole.TextSecondary : ColourRole.TextPrimary, !other && day > today)), day), left, top, right - left, line);
                 }
 
                 if (items.Any(i => i.IsBirthday) && right - left >= 36 * Unit)
                 {
                     var half = Math.Max(days.Step.LineHeight, _ruler.Wide(number, days.Step with { SemiBold = true }) + FamilySpace.S2) / 2;
-                    panel.Stand(new Ellipse { Fill = Family.Brush(ColourRole.TextSecondary), Opacity = shade, IsHitTestVisible = false }, Math.Round(((left + right) / 2) + half + 2), top + Math.Round(line / 2) - 2, 4, 4);
+                    panel.Stand(EchoDay(new Ellipse { Fill = Family.Brush(ColourRole.TextSecondary), Opacity = shade, IsHitTestVisible = false }, day), Math.Round(((left + right) / 2) + half + 2), top + Math.Round(line / 2) - 2, 4, 4);
                 }
 
                 Marks(panel, days, day, items, left, right, mark, shade);
@@ -209,8 +209,7 @@ internal sealed partial class CalendarView
             var from = day == entry.FirstDay ? Math.Round(middle - half) : left;
             var to = day == entry.EndDay.AddDays(-1) ? Math.Round(middle + half) : right;
             var line = Bar(MarkOf(new DayItem(entry, null), ShowColors), shade, 0);
-            LinkEvent(line, entry);
-            line.Opacity *= shade;
+            LinkEvent(line, entry, day);
             panel.Stand(line, from, top, to - from, MonthCard.Mark);
             return;
         }
@@ -227,7 +226,7 @@ internal sealed partial class CalendarView
         var cells = BookedMark.Split(length, [.. booked.Select(b => b.Time)]);
         foreach (var (index, start, size) in cells)
         {
-            panel.Stand(Bar(SourceBrush(booked[index].Source), shade), x + start, top, size, MonthCard.Mark);
+            panel.Stand(EchoDay(Bar(SourceBrush(booked[index].Source), shade), day), x + start, top, size, MonthCard.Mark);
         }
     }
 
@@ -300,11 +299,11 @@ internal sealed partial class CalendarView
                 if (day == today)
                 {
                     var half = Math.Max(caption.LineHeight, _ruler.Wide(Number(day.Day), StrongCaption) + FamilySpace.S2) / 2;
-                    Round(panel, Number(day.Day), caption, X(c) + half, y + 3);
+                    Round(panel, day, Number(day.Day), caption, X(c) + half, y + 3);
                 }
                 else
                 {
-                    panel.Stand(Line(caption, PartSide.Start, 1, new Said(Number(day.Day), other ? ColourRole.TextTertiary : past ? ColourRole.TextSecondary : ColourRole.TextPrimary, !quiet)), X(c), y + 3, 28 * Unit, lineHeight);
+                    panel.Stand(EchoDay(Line(caption, PartSide.Start, 1, new Said(Number(day.Day), other ? ColourRole.TextTertiary : past ? ColourRole.TextSecondary : ColourRole.TextPrimary, !quiet)), day), X(c), y + 3, 28 * Unit, lineHeight);
                 }
 
                 var items = said[r][c];
@@ -322,11 +321,11 @@ internal sealed partial class CalendarView
                     var element = new Border { Child = face, Background = Family.Brush(ColourRole.Clear) };
                     if (items[i].Item.Event is { } e)
                     {
-                        MakeOpenable(element, e);
+                        MakeOpenable(element, e, day);
                     }
                     else
                     {
-                        LinkOther(element);
+                        LinkOther(element, day);
                     }
 
                     panel.Stand(element, X(c), top, column - FamilySpace.S2, lines * lineHeight);
@@ -335,7 +334,7 @@ internal sealed partial class CalendarView
 
                 if (items.Count > kept.Count)
                 {
-                    panel.Stand(Line(caption, PartSide.End, 1, new Said("+" + Number(items.Count - kept.Count), ColourRole.TextTertiary)), X(c) + (28 * Unit), y + 3, column - (28 * Unit) - FamilySpace.S2, lineHeight);
+                    panel.Stand(EchoDay(Line(caption, PartSide.End, 1, new Said("+" + Number(items.Count - kept.Count), ColourRole.TextTertiary)), day), X(c) + (28 * Unit), y + 3, column - (28 * Unit) - FamilySpace.S2, lineHeight);
                 }
             }
         }
