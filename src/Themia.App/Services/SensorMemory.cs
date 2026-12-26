@@ -29,14 +29,16 @@ internal static unsafe partial class SensorMemory
     private static readonly Dictionary<string, string> _faults = new(StringComparer.Ordinal);
     private static CpuTemperatureSource? _lastSource;
 
-    /// <summary>Core Temp, else HWiNFO; null when neither has a reading.</summary>
+    /// <summary>Core Temp, else HWiNFO, else LibreHardwareMonitor ([S-24329]); null when none has a reading.</summary>
     public static CpuTemperature? Read()
     {
         var temperature = ReadCoreTemp() is { } coreTemp
             ? new CpuTemperature(coreTemp, CpuTemperatureSource.CoreTemp)
             : ReadHwInfo() is { } hwInfo
                 ? new CpuTemperature(hwInfo, CpuTemperatureSource.HwInfo)
-                : (CpuTemperature?)null;
+                : SensorWeb.Read() is { } libre
+                    ? new CpuTemperature(libre, CpuTemperatureSource.LibreHardwareMonitor)
+                    : (CpuTemperature?)null;
 
         Report(temperature?.Source);
         return temperature;
@@ -48,6 +50,7 @@ internal static unsafe partial class SensorMemory
         _buffer = [];
         _faults.Clear();
         _lastSource = null;
+        SensorWeb.Release();
     }
 
     private static double? ReadCoreTemp()
@@ -95,7 +98,7 @@ internal static unsafe partial class SensorMemory
         if (source != _lastSource)
         {
             _lastSource = source;
-            Log.Info(Scope, source is { } s ? $"the CPU temperature is read from {s}" : "no temperature tool's shared memory has a reading");
+            Log.Info(Scope, source is { } s ? $"the CPU temperature is read from {s}" : "no temperature tool has a reading");
         }
     }
 

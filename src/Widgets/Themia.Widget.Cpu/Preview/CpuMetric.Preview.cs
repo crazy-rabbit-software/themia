@@ -34,6 +34,7 @@ internal sealed partial class CpuMetricPart
             {
                 new("warm", () => At(key, Sample with { Load = 0.86, Temperature = new CpuTemperature(88, CpuTemperatureSource.CoreTemp) })),
                 new("otherSensor", () => At(key, Sample with { Temperature = new CpuTemperature(62, CpuTemperatureSource.HwInfo) })),
+                new("libreSensor", () => At(key, Sample with { Temperature = new CpuTemperature(62, CpuTemperatureSource.LibreHardwareMonitor) })),
                 new("hotBusy", () => CpuCards.Of(key, new CpuRead(Sample with { Load = 1, Temperature = new CpuTemperature(97, CpuTemperatureSource.CoreTemp) }, SampleDay.Now, SamplePrograms))),
                 new("hot", () => At(key, Sample with { Load = 1, Temperature = new CpuTemperature(97, CpuTemperatureSource.CoreTemp) })),
             },

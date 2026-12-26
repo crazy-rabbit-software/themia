@@ -992,7 +992,7 @@ Shared strings in `Locales/widgets-details`.
   zone (`\Thermal Zone Information(*)\Temperature`), labelled "Thermal zone" because it is the board's
   zone, not the package; 1–150 °C or left out. Many desktop boards expose none (issue 95).
 - **[S-2434]** The temperature's sources, in order: Core Temp's shared memory ([S-2435]), HWiNFO's
-  ([S-2436]), the thermal zone ([S-2407]); nothing found is no temperature fact. The reading carries its
+  ([S-2436]), LibreHardwareMonitor ([S-24329]), the thermal zone ([S-2407]); nothing found is no temperature fact. The reading carries its
   source (`CpuTemperature`), and the fact is labelled "CPU package" for a tool's reading, "Thermal zone"
   for the zone. A mapping is opened read-only on the processor source's own tick and closed before
   its copy is parsed (`CpuSensorMemory`, pure): no handle is held between reads (it would outlive the
@@ -1012,6 +1012,12 @@ Shared strings in `Locales/widgets-details`.
   the hottest of the best label present (two sockets); the unit (UTF-8 in layout 2, else ANSI) ending
   in F is converted. A board's "CPU" zone is not one. Signature "HWiS", at most 65 536 elements and
   64 MB, elements no smaller than their version-1 layout, arrays after the header.
+- **[S-24329]** LibreHardwareMonitor: its own web server on this PC, `127.0.0.1:8085`, off until its user turns on Options ›
+  Remote web server › Run (reported: a temperature widget that says nothing on most PCs). `/data.json` is asked once, to find
+  the processor's sensor (`/intelcpu/` or `/amdcpu/`; best first "CPU Package", "Core (Tctl/Tdie)", "Core (Tdie)", "Core (Tctl)",
+  "CPU Cores", "Core Max"), then that sensor alone (`/Sensor?action=Get`, always °C). Asked only when Core Temp and HWiNFO
+  have nothing, on the processor source's own tick, one request at a time, never waited for; without an answer again after
+  30 s; a reading older than 10 s is none. Another port, a password or a single network address in its settings is not read.
 - **[S-2408]** Memory details: in use as the hero, "41% of 64 GB"; available, committed (of the commit
   limit), cached, paged pool, non-paged pool (`GetPerformanceInfo`), page file.
 - **[S-2409]** The page file is `NtQuerySystemInformation(SystemPageFileInformation)`, every file summed
