@@ -40,6 +40,9 @@ Owning files: everything in this folder: `DateModule.cs` (descriptor, natural si
 - **[S-22997]** **Week pills**: the week from the region's first day under the weekday and the date; five or three days round today in a narrow card. A pill is at most 2.2 times as high as wide.
 - **[S-22998]** **Neighbours**: yesterday, today, tomorrow, with today's weekday and month under it.
 - **[S-22999]** **Small month**: the day beside its month's grid, what is past quieter; the grid alone under the date in a narrow card.
+- **[S-24284]** **An alignment the page offers is drawn** (owner, 2026-12-26: "alignment for the small month layout does not work. it is always centered"): the day and its
+  grid beside each other stand together at the card's left, middle or right; until this day they were centred whatever was chosen. Test `DateArtTests.S24284_`: every style that is
+  aligned begins left at Left and ends right at Right.
 - **[S-23000]** **Year ring**: twelve arcs, the months past faded, this one filled up to today, round the day and its weekday, the day alone where that has no room.
 - **[S-23001]** **Three rings**: how far the year, the month and the week are, named beside or under them; in a small card the day in their middle. A year is 100% on its last day alone.
 - **[S-10802]** **No Size** (owner, 2026-11-20: "the size should not be settable, it is set by the size of the

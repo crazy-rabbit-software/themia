@@ -226,6 +226,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The first few percent of a progress bar follow the round corner of the bar; they stood out over it. This goes for every bar: timers, meters, lists, music and desktop icons.
 - Bars, gauges and graphs have sharp edges at every display scale, and all columns of a graph end on one line. A bar that has hardly begun can be seen.
 - What is selected in a widget is let go when you click on the desktop, on another widget or in another app. The lists of files kept theirs.
+- The small month of the date widget follows Alignment: it stood in the middle whatever was chosen.
 - Add a view shows real pictures of the views it offers; it stayed on an icon.
 - What is in a fence follows at every step while you resize the fence, not only when you let go.
 - The animation between views starts where you clicked, or always from the same corner when you used the keyboard.

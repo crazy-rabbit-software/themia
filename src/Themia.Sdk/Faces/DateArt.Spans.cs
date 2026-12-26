@@ -125,9 +125,9 @@ public static partial class DateArt
                 var y = Centre(high);
                 var wide = Math.Max(Held(_says.Day, day, true), names);
 
-                // The day and its month are one group in the middle, never at the two ends of a wide card.
+                // The day and its month are one group where the card is aligned, never at the two ends of a wide one.
                 var apart = Math.Min(_w - wide - (7 * cell), FamilySpace.S6 + cell);
-                var x = _x + Math.Floor((_w - wide - apart - (7 * cell)) / 2);
+                var x = Begin(wide + apart + (7 * cell));
                 Say("day", _says.Day, x, y + (ArtRules.Cap(day) / 2), wide, day, true, Primary, FacePlace.Start);
                 Say("weekday", _says.Weekday, x, y + ArtRules.Cap(day) + FamilySpace.S2 + (Step(name, true).LineHeight / 2), wide, name, true, Primary, FacePlace.Start);
                 Say("month", _says.Month, x, y + ArtRules.Cap(day) + FamilySpace.S2 + words - (Step(under, false).LineHeight / 2), wide, under, false, Quiet, FacePlace.Start);

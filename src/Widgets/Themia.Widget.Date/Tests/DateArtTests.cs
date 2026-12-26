@@ -92,6 +92,38 @@ public sealed class DateArtTests
         }
     }
 
+    /// <summary>[S-24284] Each style the page offers an alignment for moves with it, in a small card and a wide one: the month beside its day stood in the middle whatever was chosen.</summary>
+    [Theory]
+    [InlineData(DateWidgetStyle.BigDay, DateArtLook.BigDay)]
+    [InlineData(DateWidgetStyle.Stack, DateArtLook.Stack)]
+    [InlineData(DateWidgetStyle.Line, DateArtLook.Line)]
+    [InlineData(DateWidgetStyle.DeskCalendar, DateArtLook.DeskCalendar)]
+    [InlineData(DateWidgetStyle.Block, DateArtLook.Block)]
+    [InlineData(DateWidgetStyle.Watch, DateArtLook.Watch)]
+    [InlineData(DateWidgetStyle.Dots, DateArtLook.Dots)]
+    [InlineData(DateWidgetStyle.Digital, DateArtLook.Digital)]
+    [InlineData(DateWidgetStyle.Stamp, DateArtLook.Stamp)]
+    [InlineData(DateWidgetStyle.Month, DateArtLook.Month)]
+    [InlineData(DateWidgetStyle.YearRing, DateArtLook.YearRing)]
+    [InlineData(DateWidgetStyle.Rings, DateArtLook.Rings)]
+    public void S24284_a_style_with_an_alignment_stands_where_it_says(DateWidgetStyle style, DateArtLook look)
+    {
+        Assert.True(((IContentAligned)new DateConfig { Style = style }).AlignApplies);
+        var says = DateWords.Art(Locale.En, Day, Region);
+        foreach (var (width, height) in new (double, double)[] { (300, 130), (450, 130), (600, 200) })
+        {
+            (double Left, double Right) Ink(FacePlace place)
+            {
+                var boxes = DateArt.Of(look, says, width, height, false, Wide, place)!.Marks.SelectMany(m => m is ArtText { Part: "line" } line ? [Held(line)] : Boxes(m)).ToList();
+                return (boxes.Min(b => b.X), boxes.Max(b => b.X + b.Width));
+            }
+
+            var (start, middle, end) = (Ink(FacePlace.Start), Ink(FacePlace.Middle), Ink(FacePlace.End));
+            Assert.True(start.Left < middle.Left && middle.Left < end.Left, $"{style} {width}x{height}: {start} {middle} {end}");
+            Assert.True(start.Left < 24 && end.Right > width - 24, $"{style} {width}x{height}: {start} {end}");
+        }
+    }
+
     [Theory]
     [MemberData(nameof(Looks))]
     public void S22982_no_day_moves_a_text_or_changes_its_size(DateArtLook look)
