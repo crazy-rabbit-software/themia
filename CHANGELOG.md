@@ -93,6 +93,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Changed
 
+- In edit mode the line that leaves it is called Done, with a check mark, in every right-click menu.
+- An analog clock no longer writes the time under its dial: the hands tell it.
 - The week shows events that last whole days in one low row under the days, a single bar over all their days. Beyond two rows a day says how many more it has. A week without any gives all the room to the hours.
 - Text has two inputs, Header and Body: neither changes the other, and either can stay empty. A double-click on the header or on the text types over that one in the widget. What was typed before is the body.
 - Focus session, pomodoro, stopwatch and alarm say when they end in the title bar, with their buttons beside it; under it stands the bar alone.

@@ -183,8 +183,8 @@ public sealed class ClockPlanTests
         var says = Says(true, false, true) with { City = new ClockCity("Tokyo", ["8h ahead"]) };
         var plan = Lay("analog", says, width, height, false);
         Assert.True(plan.Dial!.Value.Side >= least, $"{plan.Dial.Value.Side}");
-        Assert.Equal(["time", "city"], plan.Lines.Select(l => l.Part));
-        Assert.Contains("8h ahead", string.Concat(plan.Lines[1].Runs.Select(r => r.Text)), StringComparison.Ordinal);
+        Assert.Equal(["city"], plan.Lines.Select(l => l.Part));
+        Assert.Contains("8h ahead", string.Concat(plan.Lines[0].Runs.Select(r => r.Text)), StringComparison.Ordinal);
         Assert.All(plan.Lines, l => Assert.True(l.Y >= plan.Dial.Value.Y + plan.Dial.Value.Side));
         var wide = Lay("analog", says, 300, 120, false);
         Assert.True(wide.Lines[0].X >= wide.Dial!.Value.X + wide.Dial.Value.Side);
@@ -253,7 +253,7 @@ public sealed class ClockPlanTests
     [Fact]
     public void S21474_a_long_name_is_cut_in_the_least_row_before_it_is_left_out()
     {
-        foreach (var look in new[] { "digital", "analog", "words", "flip" })
+        foreach (var look in new[] { "digital", "words", "flip" })
         {
             var lines = Lay(look, Says(true, false, true) with { City = new ClockCity("Kiritimati", ["tomorrow, 13h ahead", "tomorrow"]) }, 80, 20, false).Lines;
             Assert.Equal(["Kiritimati", "10:42"], lines.Select(l => l.Runs[0].Text));
