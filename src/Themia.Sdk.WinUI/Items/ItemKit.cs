@@ -65,6 +65,9 @@ public sealed class ItemKit
     /// <summary>[S-21600] The least width of a column of its items (<see cref="ItemShape.ColumnLeast"/>).</summary>
     public double ColumnLeast { get; init; } = ItemLayout.ColumnLeast;
 
+    /// <summary>[S-22106] A lead only where an item has one (<see cref="ItemShape.OwnLeads"/>).</summary>
+    public bool OwnLeads { get; init; }
+
     /// <summary>[S-16948] The end's button of an item was pressed (Join); not in edit mode.</summary>
     public Action<KitItem>? Acted { get; set; }
 
@@ -131,12 +134,12 @@ public sealed class ItemKit
         if (_density is { } density)
         {
             List.Arrangement = ItemDensities.Style(density());
-            List.Show(items, new ItemDraw([], ItemShape.Of(Offered, []) with { Flow = Flow, ColumnLeast = ColumnLeast }));
+            List.Show(items, new ItemDraw([], ItemShape.Of(Offered, []) with { Flow = Flow, ColumnLeast = ColumnLeast, OwnLeads = OwnLeads }));
             return;
         }
 
         var config = _config!();
-        List.Show(items, config, Offered, ItemShape.Of(Offered, config.HiddenParts, action: Action) with { Flow = Flow, ColumnLeast = ColumnLeast });
+        List.Show(items, config, Offered, ItemShape.Of(Offered, config.HiddenParts, action: Action) with { Flow = Flow, ColumnLeast = ColumnLeast, OwnLeads = OwnLeads });
     }
 
     /// <summary>Nothing drawn (the message stands in place of the list).</summary>

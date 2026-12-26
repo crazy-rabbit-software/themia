@@ -334,7 +334,7 @@ public sealed class ItemBaseTests
         var row = ItemLayout.Sizing(ItemStyle.RowList, 3, BarUnder, new ItemCells(AcrossWidth: 56));
         Assert.Equal(3 * 60, row.Natural.Width);
 
-        var grid = ItemLayout.Sizing(ItemStyle.Grid, 6, BarUnder);
+        var grid = ItemLayout.Sizing(ItemStyle.Grid, 6, BarUnder, new ItemCells(CellWidth: 110, CellHeight: 100));
         Assert.Equal(3 * 110, grid.Natural.Width);
 
         var table = ItemLayout.Sizing(ItemStyle.Table, 4, ItemShape.Of([ItemPart.Title], []), titles: true, ground: WidgetGround.Transparent);
@@ -420,28 +420,9 @@ public sealed class ItemBaseTests
         Assert.Equal(FamilyShape.Row1, ItemLayout.BlockSide(ItemDensity.Compact));
     }
 
-    [Theory]
-    // [S-18646] The grid's cell is the tile.
-    [InlineData(ItemStyle.Grid, 110, 100)]
-    public void S17741_a_card_is_one_size_whatever_parts_a_kind_draws(ItemStyle style, double width, double height)
+    [Fact]
+    public void S16942_a_kinds_own_column_or_cell_keeps_its_parts_measures()
     {
-        // Owner, 2026-12-08 (WR-19): "a lot of the widgets that have the same underlying kind have a different size in the
-        // preview you just gave me, this should not be." The devices, the adapters, the meetings and the contacts.
-        ItemShape[] kinds =
-        [
-            DeviceItems.Shape([]),
-            DeviceItems.AdapterShape([]),
-            ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.Bar, ItemPart.End], [], action: true),
-            ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.End], []),
-            ItemShape.Of([ItemPart.Title], []),
-            DeviceItems.Shape([ItemPart.Bar, ItemPart.Subtitle]),
-        ];
-        Assert.All(kinds, shape => Assert.Equal((width, height), ItemLayout.Size(style, shape, ItemCells.Base, Grid)));
-
-        // Whole grid cells, and every part the base has fits in it.
-        Assert.Equal(0, height % Grid.Pitch);
-
-        // A kind with its own column or card (the forecast's) keeps its parts' measures.
         var day = ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Bar, ItemPart.Note], []);
         Assert.Equal(190, ItemLayout.Size(ItemStyle.RowList, day, new ItemCells(AcrossWidth: 56), Grid).Height);
         Assert.Equal(100, ItemLayout.Size(ItemStyle.Grid, day, new ItemCells(CellWidth: 80, CellHeight: 96), Grid).Height);

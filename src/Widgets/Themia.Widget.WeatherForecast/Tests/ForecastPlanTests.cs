@@ -8,6 +8,7 @@ using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Tests;
 using Xunit;
 
 namespace Themia.Widget.WeatherForecast.Tests;
