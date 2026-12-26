@@ -52,9 +52,9 @@ internal sealed partial class AppHost
         }
 
 #if DEBUG
-        if (CoveredForCheck)
+        if (CoveredForCheck is { } covered)
         {
-            return false;
+            return !covered;
         }
 #endif
 
@@ -150,8 +150,8 @@ internal sealed partial class AppHost
     /// <summary>Checks: the session locked or the displays off, without either.</summary>
     internal void AwayForCheck(bool away) => OnLockChanged(away);
 
-    /// <summary>Checks: a window over every display, without one.</summary>
-    internal bool CoveredForCheck { get; set; }
+    /// <summary>Checks: a window over every display (true), without one; false: none, whatever the user has open over the stand-in displays; null: what is on screen.</summary>
+    internal bool? CoveredForCheck { get; set; }
 #endif
 }
 

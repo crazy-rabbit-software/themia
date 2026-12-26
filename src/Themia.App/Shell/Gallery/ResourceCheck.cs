@@ -13,7 +13,7 @@ using Themia.Sdk;
 namespace Themia.App.Shell.Gallery;
 
 /// <summary>
-/// [S-23900]..[S-23903] Debug only: <c>Themia.exe --check resources &lt;out.txt&gt; [--part rest|edit|switch|gallery|cpu]</c>. What Themia
+/// [S-23900]..[S-23903] Debug only: <c>Themia.exe --check resources &lt;out.txt&gt; [--part rest|edit|move|switch|gallery|cpu]</c>. What Themia
 /// costs while it runs in the background: a real host with a surface on each of two stand-in displays of 3840x2160, a full
 /// desktop on each, the wallpaper behind them. The memory by owner and the graphics memory, at rest and after edit mode, view
 /// switches and the gallery; the processor time and the wake-ups of every thread over a minute in which nobody touches it.
@@ -30,7 +30,14 @@ internal static class ResourceCheck
     /// [S-23903] What each part may hold in private memory (MB): at rest, and half a minute after what it does. Measured on the published
     /// build and a tenth or so over that; a figure over its budget is a leak or a new cost to find, not a number to raise.
     /// </summary>
-    private static readonly Dictionary<string, int> MemoryBudgets = new() { ["rest"] = 235, ["edit"] = 245, ["switch"] = 270, ["gallery"] = 300 };
+    private static readonly Dictionary<string, int> MemoryBudgets = new() { ["rest"] = 235, ["edit"] = 245, ["move"] = 245, ["switch"] = 270, ["gallery"] = 300 };
+
+    /// <summary>
+    /// [S-24302] The graphics memory's budgets, MB counted as this process's own: what a page or a grid leaves with the graphics
+    /// card stays for as long as Themia runs, and no figure of the process shows it. A run has up to 64 MB
+    /// more than the next: whether Windows gave the two surfaces a third buffer.
+    /// </summary>
+    private static readonly Dictionary<string, int> GraphicsBudgets = new() { ["rest"] = 280, ["edit"] = 340, ["move"] = 320, ["switch"] = 370, ["gallery"] = 390 };
 
     /// <summary>[S-23903] The processor's budgets: milliseconds a minute and wake-ups a second (about 125 of those are the graphics driver's own).</summary>
     private static readonly Dictionary<string, (int Ms, int Wakes)> CpuBudgets = new() { ["in sight"] = (3200, 300), ["covered by a window"] = (1600, 260), ["nobody at the PC"] = (300, 180) };
@@ -38,13 +45,15 @@ internal static class ResourceCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "resources",
-        "<out.txt> [--part rest|edit|switch|gallery|cpu] [--seconds n] [--widgets a,b|none] [--icons n] [--wallpaper <picture>|none] [--glass] [--smooth] [--covered|--away] [--detail]",
+        "<out.txt> [--part rest|edit|move|switch|gallery|cpu] [--seconds n] [--times n] [--widgets a,b|all|none] [--icons n] [--wallpaper <picture>|none] [--glass] [--smooth] [--covered|--away] [--detail]",
         """
         what Themia costs in the background, on two stand-in displays of 3840x2160 with a full desktop each: memory by owner and
         graphics memory, processor time and wake-ups by thread; PASS or FAIL against its budgets [S-23900]
-        --part rest|edit|switch|gallery|cpu   memory at rest; after edit mode; after ten view switches; after the widget gallery; the processor at rest
+        --part rest|edit|move|switch|gallery|cpu   memory at rest; after edit mode; after a widget is moved; after ten view switches; after the widget gallery; the processor at rest
         --seconds n            how long the processor is watched (60)
-        --widgets a,b|none     these kinds alone on the left display, the right one empty: what one kind costs; no budget then
+        --times n              how often the widget gallery is opened and closed (1): what stays once, or every time
+        --widgets a,b|all|none these kinds alone on the left display, the right one empty: what one kind costs; all: every kind there is,
+                               over both displays; no budget then
         --icons n              how many desktop icons a display has (40)
         --wallpaper <picture>  the picture behind the cards (Windows' own); none: no frost
         --glass                Liquid glass cards; --smooth: Smooth graphs on; no budget with either
@@ -53,10 +62,16 @@ internal static class ResourceCheck
         """,
         RunAsync);
 
+    /// <summary>Every kind but the desktop's own icons, which stand on every desktop here.</summary>
+    private static IReadOnlyList<string> Every => _every ??= [.. ModuleCatalog.Widgets.Select(k => k.Id.Value).Where(id => id != "desktopItem")];
+
+    /// <summary>Made when asked: the command is listed before the modules are.</summary>
+    private static IReadOnlyList<string>? _every;
+
     /// <summary>Whether this is the published build: one that runs from its assemblies has them beside it.</summary>
     private static bool Published => !File.Exists(Path.Combine(AppContext.BaseDirectory, "Themia.dll"));
 
-    private sealed record Options(string Part, int Seconds, IReadOnlyList<string>? Widgets, int Icons, string? Wallpaper, bool Detail, string? Unseen, bool Judged);
+    private sealed record Options(string Part, int Seconds, int Times, IReadOnlyList<string>? Widgets, int Icons, string? Wallpaper, bool Detail, string? Unseen, bool Judged);
 
     private static async Task<int> RunAsync(RenderRun run)
     {
@@ -68,7 +83,8 @@ internal static class ResourceCheck
         var options = new Options(
             run.Option("--part") ?? "rest",
             Whole(run, "--seconds", 60),
-            run.Option("--widgets") is not { } named ? null : named == "none" ? [] : named.Split(','),
+            Whole(run, "--times", 1),
+            run.Option("--widgets") is not { } named ? null : named == "none" ? [] : named == "all" ? Every : named.Split(','),
             Whole(run, "--icons", 40),
             wallpaper == "none" || !File.Exists(wallpaper) ? null : wallpaper,
             run.Has("--detail"),
@@ -81,7 +97,7 @@ internal static class ResourceCheck
         try
         {
             var left = Desktop("Left", other: false, options);
-            var right = options.Widgets is null ? Desktop("Right", other: true, options) : ViewState.Create("Right");
+            var right = options.Widgets is null || ReferenceEquals(options.Widgets, Every) ? Desktop("Right", other: true, options) : ViewState.Create("Right");
             var second = Desktop("Second", other: true, options);
             var state = new AppState { Views = [left, right, second], ActiveViewId = left.Id };
             state.Design.SmoothGraphs = run.Has("--smooth");
@@ -92,6 +108,9 @@ internal static class ResourceCheck
             MemoryPriority.Lower();
             desk = StandInDesktop.Create(Scope, state);
             picture = options.Wallpaper is { } path ? RenderWallpaper.Use(path, new ScreenMetrics(3840, 2160)) : null;
+
+            // [S-23900] Never what the user has open in front of where the stand-in displays are: a full-screen app there would measure [S-23906].
+            desk.Host.CoveredForCheck = false;
             var surface = desk.Add(StandInDesktop.Display(LeftId, StandInDesktop.OffScreen(3840, 2160)));
             desk.Add(StandInDesktop.Display(RightId, StandInDesktop.OffScreen(3840, 2160, left: 3900)));
             desk.UseCheckButton(static () => false);
@@ -131,6 +150,24 @@ internal static class ResourceCheck
 
                     await SettledAsync(report, "after edit mode, three times", options, "edit").ConfigureAwait(true);
                     break;
+                case "move":
+                    // [S-24302] The grid round where a move lands, as a drag across the desktop shows it.
+                    foreach (var display in desk.Surfaces)
+                    {
+                        var grid = ((Microsoft.UI.Xaml.Controls.Panel)display.DebugRoot).Children.OfType<LocalGridOverlay>().Single();
+                        var scale = display.DebugRoot.XamlRoot?.RasterizationScale ?? 1;
+                        for (var i = 0; i < 20; i++)
+                        {
+                            grid.Show(new FracRect(0.1 + (i * 0.03), 0.2 + (i * 0.02), 0.12, 0.15), display.Metrics.Local(), scale);
+                            await Task.Delay(50).ConfigureAwait(true);
+                        }
+
+                        Say(report, "a widget held", options);
+                        grid.Show(null, display.Metrics.Local(), scale);
+                    }
+
+                    await SettledAsync(report, "after moving a widget", options, "move").ConfigureAwait(true);
+                    break;
                 case "switch":
                     for (var i = 1; i <= 10; i++)
                     {
@@ -141,13 +178,17 @@ internal static class ResourceCheck
                     await SettledAsync(report, "after ten view switches", options, "switch").ConfigureAwait(true);
                     break;
                 case "gallery":
-                    desk.Host.SetEditMode(true);
-                    await Task.Delay(1000).ConfigureAwait(true);
-                    surface.OpenWidgetGallery();
-                    await Task.Delay(8000).ConfigureAwait(true);
-                    Say(report, "the widget gallery open", options);
-                    desk.Host.SetEditMode(false);
-                    await SettledAsync(report, "after the widget gallery", options, "gallery").ConfigureAwait(true);
+                    for (var i = 1; i <= options.Times; i++)
+                    {
+                        desk.Host.SetEditMode(true);
+                        await Task.Delay(1000).ConfigureAwait(true);
+                        surface.OpenWidgetGallery();
+                        await Task.Delay(8000).ConfigureAwait(true);
+                        Say(report, "the widget gallery open", options);
+                        desk.Host.SetEditMode(false);
+                        await SettledAsync(report, "after the widget gallery", options, "gallery").ConfigureAwait(true);
+                    }
+
                     break;
                 case "cpu":
                     desk.Host.CoveredForCheck = options.Unseen == "--covered";
@@ -155,7 +196,7 @@ internal static class ResourceCheck
                     await CpuAsync(report, options, options.Unseen switch { "--covered" => "covered by a window", "--away" => "nobody at the PC", _ => "in sight" }).ConfigureAwait(true);
                     break;
                 default:
-                    throw run.Usage($"--part {options.Part}: rest, edit, switch, gallery or cpu");
+                    throw run.Usage($"--part {options.Part}: rest, edit, move, switch, gallery or cpu");
             }
 
             if (options.Detail)
@@ -198,7 +239,8 @@ internal static class ResourceCheck
         report.Say($"{what}: private {process.PrivateMemorySize64 / Mb:0} MB, working set {process.WorkingSet64 / Mb:0} MB, {process.Threads.Count} threads, {process.HandleCount} handles");
         report.Say($"    .NET heap {shares.Gc / Mb:0} MB committed ({GC.GetTotalMemory(false) / Mb:0.0} MB allocated; at the last collection {gc.HeapSizeBytes / Mb:0.0} heap, {gc.FragmentedBytes / Mb:0.0} free in it, {gc.TotalCommittedBytes / Mb:0.0} committed; collections {GC.CollectionCount(0)}/{GC.CollectionCount(1)}/{GC.CollectionCount(2)})");
         report.Say($"    native heaps {shares.Heaps / Mb:0} MB ({shares.HeapsInUse / Mb:0} in use), whole pixel buffers {shares.Pictures / Mb:0} MB in {shares.PictureBlocks}, driver {shares.Driver / Mb:0} MB, stacks {shares.Stacks / Mb:0.0} MB, other {shares.Other / Mb:0} MB");
-        report.Say($"    graphics memory {Graphics()}");
+        var graphics = Graphics();
+        report.Say($"    graphics memory {(graphics.Count == 0 ? "unknown" : string.Join(", ", graphics.Select(g => $"{g.Name} {g.Mb:0} MB")))}");
         if (options.Detail)
         {
             report.Say($"    largest (committed/reserved MB): {shares.Largest}");
@@ -208,23 +250,27 @@ internal static class ResourceCheck
         if (budget is not null && options.Judged)
         {
             report.Expect(process.PrivateMemorySize64 <= MemoryBudgets[budget] * Mb, $"{what}: {process.PrivateMemorySize64 / Mb:0} MB of {MemoryBudgets[budget]}");
+            if (graphics.Count > 0)
+            {
+                report.Expect(graphics[0].Mb <= GraphicsBudgets[budget], $"{what}: {graphics[0].Mb:0} MB of graphics memory of {GraphicsBudgets[budget]}");
+            }
         }
     }
 
-    /// <summary>[S-23900] The graphics memory Windows counts for this process, as Task Manager shows it.</summary>
-    private static string Graphics()
+    /// <summary>[S-23900] The graphics memory Windows counts for this process, as Task Manager shows it, the card's own first; empty where Windows does not count it.</summary>
+    private static IReadOnlyList<(string Name, double Mb)> Graphics()
     {
         using var query = PdhQuery.Open(Scope);
         if (query is null)
         {
-            return "unknown";
+            return [];
         }
 
         (string Name, string Counter)[] counters = [("dedicated", "Dedicated Usage"), ("shared", "Shared Usage"), ("committed", "Total Committed"), ("local", "Local Usage")];
         var added = counters.Select(c => (c.Name, Counter: query.Add($@"\GPU Process Memory(*)\{c.Counter}"))).ToList();
         query.Collect();
         var mine = $"pid_{Environment.ProcessId}_";
-        return string.Join(", ", added.Select(c => $"{c.Name} {(c.Counter is { } counter ? query.Larges(counter).Where(i => i.Instance.StartsWith(mine, StringComparison.OrdinalIgnoreCase)).Sum(i => i.Value) / Mb : 0):0} MB"));
+        return [.. added.Select(c => (c.Name, c.Counter is { } counter ? query.Larges(counter).Where(i => i.Instance.StartsWith(mine, StringComparison.OrdinalIgnoreCase)).Sum(i => i.Value) / Mb : 0))];
     }
 
     /// <summary>[S-23901] The processor at rest: every thread's time and wake-ups, and the frames drawn.</summary>
@@ -271,9 +317,10 @@ internal static class ResourceCheck
         {
             view.RemoveAll(w => w.Kind.Value != "desktopItem");
             var at = 0;
-            foreach (var kind in only)
+            var (columns, wide, high) = ReferenceEquals(only, Every) ? (8, 0.09, 0.11) : (5, 0.15, 0.19);
+            foreach (var kind in ReferenceEquals(only, Every) ? only.Where((_, i) => i % 2 == (other ? 1 : 0)) : only)
             {
-                ScratchViews.Place(view, WidgetInstance.Create(new WidgetId(kind), new FracRect(0.24 + (at % 5 * 0.15), 0.02 + (at / 5 * 0.19), 0.14, 0.17)));
+                ScratchViews.Place(view, WidgetInstance.Create(new WidgetId(kind), new FracRect(0.24 + (at % columns * wide), 0.02 + (at / columns * high), wide - 0.01, high - 0.02)));
                 at++;
             }
         }
