@@ -63,7 +63,7 @@ public static class Family
         block.LineHeight = step.LineHeight;
         block.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
         var typed = new Typed(FamilyType.BaseOf(step), step.SemiBold);
-        Steps.AddOrUpdate(block, typed);
+        Remember(Steps, block, typed);
         Style(block, typed);
     }
 
@@ -84,7 +84,7 @@ public static class Family
         };
 
         var typed = new Typed(FamilyType.BaseOf(step), step.SemiBold);
-        Runs.AddOrUpdate(run, typed);
+        Remember(Runs, run, typed);
         Style(run, typed);
         return run;
     }
@@ -93,9 +93,37 @@ public static class Family
     private sealed record Typed(double Base, bool Strong);
 
     /// <summary>[S-2135] Every block and run set on a step, with the step: what <see cref="Restyle"/> walks.</summary>
-    private static readonly ConditionalWeakTable<TextBlock, Typed> Steps = [];
+    private static readonly LiveTable<TextBlock, Typed> Steps = new();
 
-    private static readonly ConditionalWeakTable<Microsoft.UI.Xaml.Documents.Run, Typed> Runs = [];
+    private static readonly LiveTable<Microsoft.UI.Xaml.Documents.Run, Typed> Runs = new();
+
+    /// <summary>
+    /// [S-24181] What keeps a text's .NET object with the text on screen: this holds the object and the text holds this. A text no view keeps
+    /// a field for (a row's, a run of a line) lost its object at the next collection, and with it its step: it kept the old weight.
+    /// </summary>
+    private sealed class Keeper(DependencyObject text)
+    {
+        public DependencyObject Text { get; } = text;
+    }
+
+    private static readonly DependencyProperty KeeperProperty = DependencyProperty.RegisterAttached("Keeper", typeof(object), typeof(Family), new PropertyMetadata(null));
+
+    private static void Remember<T>(LiveTable<T, Typed> table, T text, Typed typed)
+        where T : DependencyObject
+    {
+        if (!table.TryGet(text, out var known))
+        {
+            text.SetValue(KeeperProperty, new Keeper(text));
+        }
+
+        if (known != typed)
+        {
+            table.Set(text, typed);
+        }
+    }
+
+    /// <summary>How many texts and runs stand on a step now (a debug check: what is gone is let go).</summary>
+    internal static int OnSteps => Steps.Live().Count() + Runs.Live().Count();
 
     /// <summary>[S-14319] The blocks whose figures are tabular whatever the design's type tokens say (<see cref="Figures"/>).</summary>
     private static readonly ConditionalWeakTable<TextBlock, object> Figured = [];
@@ -114,6 +142,9 @@ public static class Family
     /// <summary>[S-14319] Whether <paramref name="block"/>'s figures are tabular: the design's, or a running reading's.</summary>
     public static bool Tabular(TextBlock block) => FamilyLook.Type.TabularNumerals || Figured.TryGetValue(block, out _);
 
+    /// <summary>Whether <paramref name="block"/> was set on a step (<see cref="Step"/>), so the type tokens restyle it.</summary>
+    internal static bool OnStep(TextBlock block) => Steps.TryGet(block, out _);
+
     private static void Style(TextBlock block, Typed typed)
     {
         var look = FamilyLook.Type;
@@ -123,9 +154,11 @@ public static class Family
         {
             Microsoft.UI.Xaml.Documents.Typography.SetNumeralAlignment(block, FontNumeralAlignment.Tabular);
         }
-        else
+        else if (Microsoft.UI.Xaml.Documents.Typography.GetNumeralAlignment(block) != FontNumeralAlignment.Normal)
         {
-            block.ClearValue(Microsoft.UI.Xaml.Documents.Typography.NumeralAlignmentProperty);
+            // [S-24180] Set, never cleared: WinUI refuses to clear it once it was set (E_INVALIDARG), which ended Themia and
+            // kept every later change of the appearance from being applied.
+            Microsoft.UI.Xaml.Documents.Typography.SetNumeralAlignment(block, FontNumeralAlignment.Normal);
         }
     }
 
@@ -151,12 +184,12 @@ public static class Family
     /// </summary>
     internal static void Restyle()
     {
-        foreach (var (block, typed) in Steps)
+        foreach (var (block, typed) in Steps.Live())
         {
             Style(block, typed);
         }
 
-        foreach (var (run, typed) in Runs)
+        foreach (var (run, typed) in Runs.Live())
         {
             Style(run, typed);
         }

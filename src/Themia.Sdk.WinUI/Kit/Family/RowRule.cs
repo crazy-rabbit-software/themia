@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Shapes;
@@ -22,15 +21,15 @@ internal interface IRuledRow
 internal static class RowRule
 {
     /// <summary>Every live row, so a change of the design's dividers reaches the rows already drawn.</summary>
-    private static readonly ConditionalWeakTable<IRuledRow, object> Live = [];
+    private static readonly LiveTable<IRuledRow, bool> Rows = new();
 
     /// <summary>Have <paramref name="row"/> told when the dividers change (<see cref="Restyle"/>).</summary>
-    public static void Track(IRuledRow row) => Live.AddOrUpdate(row, row);
+    public static void Track(IRuledRow row) => Rows.Set(row, true);
 
     /// <summary>Bring every live row to the dividers now in force: the host calls it once when they change.</summary>
     public static void Restyle()
     {
-        foreach (var (row, _) in Live)
+        foreach (var (row, _) in Rows.Live())
         {
             row.Rule();
         }
