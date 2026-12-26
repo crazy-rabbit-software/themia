@@ -1,6 +1,3 @@
-using Themia.Core.Widgets;
-using Themia.Sdk.Cards;
-
 namespace Themia.Sdk.Kit;
 
 /// <summary>
@@ -9,11 +6,8 @@ namespace Themia.Sdk.Kit;
 /// </summary>
 public readonly record struct AnswerBox(double Width, double Height, double Bar = 0, bool Bare = false)
 {
-    /// <summary>[S-21188] From this size a card has its title bar.</summary>
-    public const double PanelWidth = 160, PanelHeight = 130;
+    /// <summary>[S-21188] From this width a card has its title bar, where what it says has its room under it.</summary>
+    public const double PanelWidth = 160;
 
     public double Body => Math.Max(0, Height - Bar);
-
-    /// <summary>The least body of a card with its title bar, <paramref name="bar"/> high.</summary>
-    public static (double Width, double Height) Least(double bar) => (PanelWidth * CardForms.Grown, (PanelHeight * CardForms.Grown) - bar);
 }

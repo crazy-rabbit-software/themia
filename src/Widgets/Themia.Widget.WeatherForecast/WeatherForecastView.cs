@@ -36,6 +36,9 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
     private AnswerBox _box;
     private string? _old;
 
+    /// <inheritdoc />
+    protected override double LeastBody => ForecastPlan.LeastBody(_config.Style);
+
     public WeatherForecastView(IWidgetHost host)
         : base(host, () => WeatherForecastStr.WidgetsA_Catalog_Forecast_Label.Text())
     {

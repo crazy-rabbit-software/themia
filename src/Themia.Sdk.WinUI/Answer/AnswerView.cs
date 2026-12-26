@@ -10,6 +10,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Bases.Message;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Bases.Head;
@@ -49,17 +50,16 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
         _frame.Head.ShortTitle = said => said == _title() && Subject is { Count: > 1 } names ? names[^1] : null;
         _frame.Head.Searchable = false;
         _frame.Least(
-            () =>
-            {
-                var least = AnswerBox.Least(HeadLayout.NaturalBand);
-                return new HeadItem(least.Width, least.Height, Own: true);
-            },
+            () => new HeadItem(CardForms.Of(AnswerBox.PanelWidth), LeastBody, Own: true),
             host);
         _frame.Add(Body);
         _frame.Message(_message);
         _frame.BodySized = Lay;
         Children.Add(_frame);
     }
+
+    /// <summary>[S-24471] The height what the card says needs under its title bar: with less the bar gives way.</summary>
+    protected abstract double LeastBody { get; }
 
     /// <summary>What stands beside the title bar: what a kind draws. A message takes its place.</summary>
     protected Grid Body { get; } = new();
