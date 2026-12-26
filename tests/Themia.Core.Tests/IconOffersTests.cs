@@ -162,8 +162,8 @@ public sealed class IconOffersTests
     public void S24042_a_switch_of_layout_keeps_the_row_at_the_top_and_comes_back_to_it()
     {
         IconGroup[] groups = [IconGroup.Own, .. Enumerable.Repeat(IconGroup.Drives, 40), .. Enumerable.Repeat(IconGroup.Wifi, 5)];
-        var below = IconOffers.Lay(groups, 1000, new SizeDip(80, 100), 30);
-        var beside = IconOffers.Lay(groups, 1000, new SizeDip(200, 60), 30);
+        var below = IconOffers.Lay(groups, 1000, new SizeDip(80, 100), 30, _ => 150);
+        var beside = IconOffers.Lay(groups, 1000, new SizeDip(200, 60), 30, _ => 150);
 
         // Nothing scrolled: the top stays the top.
         Assert.Null(below.TopAt(0));
