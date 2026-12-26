@@ -47,7 +47,6 @@ public sealed partial class SettingsMenuTests
             SettingsNote note => new RuleRow(note.Text, RuleKind.Note),
             SettingsGauges gauges => new RuleRow(gauges.Gauges[0].Text, RuleKind.Note) { Value = gauges.Gauges[0].Value },
             SettingsReading reading => new RuleRow(reading.Text, RuleKind.Note) { Value = reading.Value, Glyph = reading.Glyph },
-            SettingsTiles => new RuleRow(string.Empty, RuleKind.Note),
             SettingsPreview => new RuleRow(string.Empty, RuleKind.Note),
             SettingsField field => new RuleRow(field.Text, RuleKind.Value) { Value = field.Masked ? null : field.Value },
             SettingsToggle toggle => new RuleRow(toggle.Text, RuleKind.Toggle) { Glyph = toggle.Glyph, Value = toggle.Value },

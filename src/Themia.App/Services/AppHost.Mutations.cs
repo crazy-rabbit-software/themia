@@ -680,32 +680,24 @@ internal sealed partial class AppHost
     }
 
     /// <summary>
-    /// [S-3541] [S-22971] A new view at the end of the order, empty and named "View n" or one of the prefilled ones, shown on the
-    /// display whose Views page asked for it. Within the licence ([S-1065]); a refusal says why in a notice and
-    /// returns null.
+    /// [S-24399] <paramref name="made"/>, the view add-view mode showed (<see cref="NewViews"/>), at the end of the order and shown on the
+    /// display that showed it. Within the licence ([S-1065]), <paramref name="widgets"/> the ones it brings besides the desktop's own
+    /// icons; a refusal says why in a notice. Whether it was added.
     /// </summary>
-    public string? AddView(string monitorId, ViewTemplate? filled)
+    public bool AddView(string monitorId, ViewState made, int widgets)
     {
-        if (!AllowCreate(filled?.Count ?? 0, 1))
+        ArgumentNullException.ThrowIfNull(made);
+        if (!AllowCreate(widgets, 1))
         {
-            return null;
+            return false;
         }
 
-        string? id = null;
         Mutate(state =>
         {
-            // [S-20890] A new view's arrangement is of the grid of the display it is made on, where that display has settled.
-            var on = _windows.FirstOrDefault(w => w.IsAlive && string.Equals(w.Monitor.Id, monitorId, StringComparison.Ordinal));
-            var made = on is { Surface.Writable: true } && ScaleScreen.Of(on.OwnMetrics) is var screen && GridBoxes.IsSane(screen.Grid) ? screen : (ScaleScreen?)null;
-            var created = filled is not null
-                ? ViewTemplates.View(filled, made, on?.SizesNow.Scale ?? 1)
-                : ViewState.Create(Str.App_ViewN.Format(("n", state.Views.Count + 1)), made?.Grid, made?.Area);
-            state.Views.Add(created);
-            id = created.Id;
-            state.ShowViewOn(monitorId, created.Id);
+            state.Views.Add(made);
+            state.ShowViewOn(monitorId, made.Id);
         }, undo: UndoAction.AddView);
-
-        return id;
+        return true;
     }
 
     /// <summary>[S-901] Move a view into another's place in the order.</summary>

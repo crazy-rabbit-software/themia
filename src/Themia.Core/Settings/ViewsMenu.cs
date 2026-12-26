@@ -28,8 +28,8 @@ public interface IViewsMenuHost
     /// <summary>One change of the state: saved, one undo step.</summary>
     void Mutate(Action<AppState> change, bool relayout = true);
 
-    /// <summary>[S-1065] [S-22971] A new view at the end, shown here: <paramref name="filled"/>, or empty for null; refused past the free limit, with a notice saying why.</summary>
-    void Add(ViewTemplate? filled);
+    /// <summary>[S-24390] Add-view mode on this display: the views to choose from, each previewed on the desktop.</summary>
+    void Add();
 
     /// <summary>[S-900] A copy of a view right after it, shown here; within the licence.</summary>
     void Duplicate(string viewId);
@@ -76,17 +76,10 @@ public static class ViewsMenu
 
         lines.Add(new SettingsSeparator("-" + Keys.Add));
 
-        // [S-1065] [S-22971] A view at the end, shown here, empty or filled; past the free limit refused with a notice saying why.
-        lines.Add(new SettingsSubmenu(Keys.Add, Str.SettingsPages_Views_Add.Text(), Glyphs.Add, [New(host)]));
+        // [S-24390] One button (owner, 2026-12-26: "there should just be an add a view button, not the previews yet").
+        lines.Add(new SettingsCommand(Keys.Add, Str.SettingsPages_Views_Add.Text(), Glyphs.Add, host.Add));
         return lines;
     }
-
-    /// <summary>[S-22971] What a new view may start as: empty, or one of the prefilled ones, each by its picture ([S-23465]).</summary>
-    private static SettingsTiles New(IViewsMenuHost host) => new(Keys.New,
-    [
-        new SettingsTile(Keys.Start("empty"), Str.ViewTemplates_Empty.Text(), Str.ViewTemplates_EmptyAbout.Text(), Glyphs.Add, null, () => host.Add(null)),
-        .. ViewTemplates.Offered().Select(t => new SettingsTile(Keys.Start(t.Id), t.Name.Text(), t.About.Text(), t.Glyph, t.Id, () => host.Add(t))),
-    ]);
 
     /// <summary>
     /// [S-2313] One view's card: its head (mark, name, where it is shown and its widgets, Show on this display, Duplicate and
@@ -226,12 +219,6 @@ public static class ViewsMenu
         public const string Heading = "views";
 
         public const string Add = "views/add";
-
-        /// <summary>[S-22971] What a new view may start as, opened in Add a view.</summary>
-        public const string New = Add + "/new";
-
-        /// <summary>[S-22971] One of them, by its id.</summary>
-        public static string Start(string id) => New + "/" + id;
 
         /// <summary>[S-2313] A view's card, by its id: the same in every language and through a rename.</summary>
         public static string View(string viewId) => "view:" + viewId;

@@ -40,7 +40,7 @@ internal sealed partial class DesktopWindow
             }
         }
 
-        public void Add(ViewTemplate? filled) => surface.SwitchFromPress(() => _ = Host.AddView(DisplayId, filled));
+        public void Add() => _ = surface.BeginAddView(); // ignore: where it cannot begin the log says why
 
         public void Duplicate(string viewId) => surface.SwitchFromPress(() => Host.DuplicateView(viewId, DisplayId));
 

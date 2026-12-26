@@ -368,7 +368,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   with what goes with it, in Windows' dialog, [S-3727]; greyed on the last view, [S-12]) and the grip ([S-901]: dragged or Ctrl+Up / Down,
   `AppHost.ReorderView`). Opened: **Name** (a text box, `ViewOps.Rename`, [S-1707]), **Icon** (the icon picker, its
   default the initials, [S-903]), **Colour** ([S-3810]), **Place new desktop icons** ([S-5529]), nothing about screen sizes ([S-20890]). Then **Add a
-  view**, empty or prefilled ([S-1065], [S-22971]). A view chip's View settings opens the page at that view's card ([S-3546]). Keys hold the ids
+  view**, one button that leads into add-view mode ([S-24390]). A view chip's View settings opens the page at that view's card ([S-3546]). Keys hold the ids
   (`view:<id>/name`).
 - **[S-2314]** **Display** (Karpo's Displays, `DisplayThing`): under **Displays** every connected display in Windows'
   order, never moved, a card: its name, under it its resolution (and "Themia is off here"), **This display** at its end on the

@@ -116,6 +116,7 @@ internal sealed partial class DesktopWindow
         }
 
         _widgetGallery?.SyncIcons();
+        SyncAddView();
     }
 
     /// <summary>

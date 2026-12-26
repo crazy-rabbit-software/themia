@@ -30,6 +30,12 @@ internal sealed partial class DesktopWindow
             return false;
         }
 
+        if (key == ViewsMenu.Keys.Add)
+        {
+            // [S-24390] Add a view is a mode of the desktop, not a row that opens.
+            return BeginAddView();
+        }
+
         _host.SetEditMode(true);
         var host = new SurfaceSettingsHost(this);
         foreach (var page in new[] { SettingsPages.General(host), SettingsPages.Accounts(host), SettingsPages.Appearance(host) })

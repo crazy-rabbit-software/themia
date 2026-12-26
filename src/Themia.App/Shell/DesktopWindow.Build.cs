@@ -104,6 +104,7 @@ internal sealed partial class DesktopWindow
         DropBuild();
         FadeLeaving();
         PlaceFlyout();
+        ShowAdded();
         if (_sweepAfterBuild)
         {
             _sweepAfterBuild = false;

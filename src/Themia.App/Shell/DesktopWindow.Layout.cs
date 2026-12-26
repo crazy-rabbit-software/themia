@@ -160,6 +160,9 @@ internal sealed partial class DesktopWindow
         }
         else
         {
+            // [S-24399] Add-view mode ends with it.
+            CancelAddView();
+
             // [S-3521] Done, or edit mode left any other way, closes the edit bar's open menu;
             // [S-3593] and what the edit-mode menus drew goes with them, [S-23584] once the bar they hang from is gone.
             BeginLeaving();
@@ -391,7 +394,8 @@ internal sealed partial class DesktopWindow
             : null;
         if (plan is not null)
         {
-            if (intro is { } mode)
+            // [S-24399] The view just added is built behind its preview, which is what is seen until it stands.
+            if (intro is { } mode && _addLands is null)
             {
                 Play(mode, plan);
             }
@@ -417,6 +421,13 @@ internal sealed partial class DesktopWindow
         {
             ReleaseSweep.WhenAtRest(queue);
         }
+
+        if (!CardBuild.Busy)
+        {
+            ShowAdded();
+        }
+
+        SyncAddView();
     }
 
     /// <summary>[S-1882] The cards just taken off hold native trees only a collection releases.</summary>

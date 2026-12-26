@@ -16,7 +16,8 @@
     "viewTemplates.news",
     "viewTemplates.newsAbout",
     "viewTemplates.files",
-    "viewTemplates.filesAbout"
+    "viewTemplates.filesAbout",
+    "viewTemplates.chosen"
   ],
   "viewTemplates.empty": "Empty view",
   "viewTemplates.emptyAbout": "No widgets yet. Fill it yourself.",
@@ -33,5 +34,6 @@
   "viewTemplates.news": "News and stocks",
   "viewTemplates.newsAbout": "A news feed, three stocks and a quote.",
   "viewTemplates.files": "Files",
-  "viewTemplates.filesAbout": "Downloads, recent files, the clipboard and the drives."
+  "viewTemplates.filesAbout": "Downloads, recent files, the clipboard and the drives.",
+  "viewTemplates.chosen": "Chosen"
 }

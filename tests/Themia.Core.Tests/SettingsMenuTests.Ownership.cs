@@ -162,7 +162,7 @@ public sealed partial class SettingsMenuTests
             // ignore: a command, as the view bar's chip; the Display page's View choice is the setting.
         }
 
-        public void Add(ViewTemplate? filled)
+        public void Add()
         {
             // ignore: a command, not a setting.
         }
