@@ -40,6 +40,15 @@ public sealed class BoardTests
         CalendarEvent.AllDayEvent("trip", "Weekend in the mountains", new DateOnly(2026, 12, 26), new DateOnly(2026, 12, 28)),
     ];
 
+    /// <summary>More that lasts whole days than a week has rows for.</summary>
+    private static readonly CalendarEvent[] Busy =
+    [
+        CalendarEvent.AllDayEvent("away", "Lena away", new DateOnly(2026, 12, 18), new DateOnly(2026, 12, 26)),
+        CalendarEvent.AllDayEvent("fair", "Trade fair", new DateOnly(2026, 12, 21), new DateOnly(2026, 12, 23)),
+        CalendarEvent.AllDayEvent("close", "Quarter close", new DateOnly(2026, 12, 24), new DateOnly(2026, 12, 25)),
+        CalendarEvent.AllDayEvent("bins", "Bins", new DateOnly(2026, 12, 24), new DateOnly(2026, 12, 25)),
+    ];
+
     private static readonly Birthday[] Born = [new("Mia Chen", 12, 23, 1994)];
 
     private static double Wide(string text, TypeStep step) => Math.Ceiling(text.Length * step.FontSize * 0.52);
@@ -62,6 +71,7 @@ public sealed class BoardTests
     private static readonly BoardFacts[] States =
     [
         Facts(), Facts([], born: false), Facts(now: At(23, 19)), Facts(now: At(23, 11, 20)), Facts([.. Week, Timed("Night train", 23, 22, 30, 200), Timed("Early flight", 23, 5, 10, 90)]),
+        Facts([.. Week, .. Busy]),
         Facts([.. Enumerable.Range(0, 14).Select(i => Timed($"Appointment number {i} with a long name", 23, 8 + (i / 2), i % 2 * 30, 25, join: i % 3 == 0))]),
     ];
 
@@ -191,6 +201,46 @@ public sealed class BoardTests
         // Low, a day with more than it can say over two lines says both on one.
         Assert.Contains("11:00 Design review", Texts(Names(746, 160)));
         Assert.Contains("Design review", Texts(Names(500, 330))); // narrow, without the hours at the left
+    }
+
+    [Fact]
+    public void S24282_what_lasts_whole_days_is_one_bar_over_its_days_in_two_rows_at_the_most()
+    {
+        var days = WeekBoard.Shown(Sunday, AlarmDays.Every);
+        var one = WholeDays.Of(Week, days, Zone);
+        Assert.Equal((1, 6, 6), (one.Rows, one.Bars.Single().First, one.Bars.Single().Last)); // Saturday, and on into the next week
+        Assert.Equal(0, WholeDays.Of([.. Week.Where(e => !e.AllDay)], days, Zone).Rows);
+
+        // Lena away through the week, the fair under her; the Thursday has two more, told as one.
+        var busy = WholeDays.Of(Busy, days, Zone);
+        Assert.Equal([("away", 0, 5, 0), ("fair", 1, 2, 1)], busy.Bars.Select(b => (b.Event.Id, b.First, b.Last, b.Row)));
+        Assert.Equal((4, 2), (busy.More.Single().Day, busy.More.Single().Events.Count));
+
+        // An event whose row a fuller day needs is told on each of its days, never cut in two.
+        var long2 = CalendarEvent.AllDayEvent("course", "Course", new DateOnly(2026, 12, 21), new DateOnly(2026, 12, 25));
+        var told = WholeDays.Of([Busy[0], long2, Busy[3]], days, Zone);
+        Assert.Single(told.Bars);
+        Assert.Equal([(1, 1), (2, 1), (3, 1), (4, 2)], told.More.Select(m => (m.Day, m.Events.Count)));
+
+        // Of days that are not beside each other the shown ones are joined; a declined one has no row.
+        Assert.Equal((0, 2), WholeDays.Of([Busy[0]], WeekBoard.Shown(Sunday, AlarmDays.Bit(DayOfWeek.Monday) | AlarmDays.Bit(DayOfWeek.Wednesday) | AlarmDays.Bit(DayOfWeek.Friday)), Zone).Bars.Select(b => (b.First, b.Last)).Single());
+        Assert.Equal(0, WholeDays.Of([Busy[0] with { Declined = true }], days, Zone).Rows);
+    }
+
+    [Fact]
+    public void S24282_the_hours_begin_right_under_the_rows_and_without_any_under_the_days_heads()
+    {
+        double Hours(CalendarEvent[] events) => Names(746, 376, Facts(events)).OfType<BoardText>().First(t => t.Text == "8 AM").Box.Y;
+        CalendarEvent[] timed = [.. Week.Where(e => !e.AllDay)];
+        Assert.Equal(20, Hours([.. timed, Busy[0]]) - Hours(timed));
+        Assert.Equal(36, Hours([.. timed, .. Busy]) - Hours(timed));
+
+        // As blocks a thin line over the hours, where a whole day filled its column.
+        var line = Blocks(276, 176, Facts(Week)).OfType<BoardFill>().Single(f => f.Opens is { AllDay: true });
+        Assert.Equal((12, 3), (line.Box.Y, line.Box.Height));
+
+        // What the rows leave out is told: the pointer on it names the events.
+        Assert.Equal(["Quarter close", "Bins"], Names(746, 376, Facts([.. timed, .. Busy])).OfType<BoardMore>().Single().Events.Select(e => e.Subject));
     }
 
     [Fact]

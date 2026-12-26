@@ -266,11 +266,16 @@ the title bar says the period and one short figure at its right end, and the bod
   `meetings` is gone; a placed one, and After this before it (`upNext`), becomes a Day, its accounts and calendars kept. In the add page a search for meetings
   finds the Day. The ready-made groups My day and Next meeting stand the Day under the next meeting. Tests `CalendarKindsTests.S22915_`, `HeadedBoxesTests.S22915_`.
 - **[S-22920]** **The week as blocks** (`calendarWeek`, style **Blocks**, 300 by 230): a column a day, its events blocks down hours all days share, their weekdays' letters under them,
-  today's strong with the line of now in its column. No ground behind a day and nothing written on a block; a whole-day event fills its day, quieter. Tests `BoardTests.S22920_`.
+  today's strong with the line of now in its column. No ground behind a day and nothing written on a block; what lasts whole days is a thin line over the hours ([S-24282]). Tests `BoardTests.S22920_`.
 - **[S-22921]** **The week with names** (style `hours`, a new one's, 770 by 430; owner, 2026-12-25: "the week calendar got a little bit too simplistic, i would still like it to show
   the time and the name of the events"): every event has its start over its name beside its bar, today's column wider. A day with too many for two lines each says both on one. The
   times are "11:00" in the whole week where "11:00 AM" does not fit a day. Where a day is under 56 wide or the body under 150 high it is the week of blocks. Tests `BoardTests.S22921_`,
   `CalendarKindsTests.S22910_S22921_`.
+- **[S-24282]** **What lasts whole days takes one low row** (owner, 2026-12-26: "for the week view, i dont like how full day events are shown, they take up too much space"):
+  right under the days' heads, a caption line high, one unbroken bar over all of an event's days on the quiet ground of the month's Events look, its calendar's
+  colour at its beginning, its name once. Two rows at the most (`WholeDays`); where a day has more, its second row says "+2", whose tooltip names them and whose click chooses the day, and
+  an event over several days that would cross it is told there on each of them, never cut in two. As blocks each is a line 3 high. A week without any has no band: the hours begin
+  under the heads. The month draws the same bar and line ([S-11547]). Tests `BoardTests.S24282_`.
 - **[S-22922]** **The week strip** (`calendarStrip`, 300 by 130 new): how long each day is booked as a bar chart, a column a day in its calendars' colours, the busiest as high as the card;
   a whole-day event is a thin line at its foot. Its list of the chosen day went: that is the Day's. Test `BoardTests.S22922_`.
 - **[S-22923]** The week's title bar says how long is still to come of it, another week's how long it is booked, as the strip's does. Test `BoardTests.S22923_`.

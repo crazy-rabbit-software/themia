@@ -1,5 +1,6 @@
 using Themia.App.Shell.Gallery;
 using Themia.Core.Model;
+using Themia.Core.Office;
 using Themia.Sdk.Samples;
 
 namespace Themia.App.Widgets;
@@ -16,11 +17,11 @@ internal sealed partial class CalendarView : IWidgetPreviewState
     /// ([S-3620]); <c>linked</c>: another widget's pointer on the design review (the next meeting) ([S-3623]);
     /// <c>days</c>: the style's own range ([S-2719], [S-3636]): the week the next four days from today,
     /// the agenda today and tomorrow; <c>stale</c>: the sample with the Work calendar's last sync failed
-    /// (no network), its events held from 20 minutes ago; <c>empty</c>: no event at all; <c>running</c>: an event under way, a second runs into it; <c>titles</c>:
+    /// (no network), its events held from 20 minutes ago; <c>empty</c>: no event at all; <c>running</c>: an event under way, a second runs into it; <c>whole</c>: [S-24282] more whole-day events than a week has rows for; <c>titles</c>:
     /// the sample in the month's Events style ([S-11547], [S-17684]), drawn at that config's sizes; [S-20232] the head's
     /// <c>search</c> open, <c>searching</c> with words typed, <c>searchClosed</c> typed in and closed again; <c>noAccount</c>: no account offers a calendar.
     /// </summary>
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "selected", "linked", "days", "stale", "empty", "running", "titles", "search", "searching", "searchClosed", "noAccount"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "selected", "linked", "days", "stale", "empty", "running", "whole", "titles", "search", "searching", "searchClosed", "noAccount"];
 
     /// <inheritdoc />
     public WidgetConfig? DrawnConfig { get; private set; }
@@ -68,6 +69,12 @@ internal sealed partial class CalendarView : IWidgetPreviewState
             stale: string.Equals(state, "stale", StringComparison.OrdinalIgnoreCase),
             running: string.Equals(state, "running", StringComparison.OrdinalIgnoreCase)).ConfigureAwait(true);
 
+        if (string.Equals(state, "whole", StringComparison.OrdinalIgnoreCase))
+        {
+            UseData(new WholeDaysData());
+            await RefreshAsync(force: true).ConfigureAwait(true);
+        }
+
         if (string.Equals(state, "selected", StringComparison.OrdinalIgnoreCase))
         {
             OnSelectedElsewhere(new Themia.Core.Links.DateLink(Today.AddDays(2)));
@@ -85,6 +92,27 @@ internal sealed partial class CalendarView : IWidgetPreviewState
             {
                 Head.CloseSearch();
             }
+        }
+    }
+
+    /// <summary>[S-24282] The sample with a holiday through the week, a fair over two days of it and two more today.</summary>
+    private sealed class WholeDaysData : ICalendarData
+    {
+        private readonly SampleCalendarData _sample = new();
+
+        public event Action? Changed
+        {
+            add { }
+            remove { }
+        }
+
+        public async Task<CalendarSlice> LoadAsync(CalendarConfig config, DateOnly first, DateOnly last, bool force, CancellationToken cancellation)
+        {
+            var slice = await _sample.LoadAsync(config, first, last, force, cancellation).ConfigureAwait(true);
+            var today = SampleDay.Today;
+            CalendarEvent Whole(string name, int from, int days, int calendar) => CalendarEvent.AllDayEvent(name, name, today.AddDays(from), today.AddDays(from + days))
+                with { AccountId = SampleSchedule.Targets[calendar].AccountId, CalendarId = SampleSchedule.Targets[calendar].CalendarId, SourceIndex = calendar };
+            return slice with { Events = [.. slice.Events, Whole("Lena away", -3, 9, 1), Whole("Trade fair in Basel", -2, 2, 0), Whole("Invoices due", 0, 1, 0), Whole("Bins", 0, 1, 1)] };
         }
     }
 }

@@ -44,6 +44,9 @@ public sealed record BoardFill(GraphBox Box, BoardPaint Paint, ColourRole Role =
 /// <summary>An event's Join.</summary>
 public sealed record BoardJoin(GraphBox Box, EventRow Row) : BoardPart(Box);
 
+/// <summary>[S-24282] What a day has beyond the rows its whole-day events stand in: "+2", or with <paramref name="Said"/> false a quiet mark; the pointer on it tells them.</summary>
+public sealed record BoardMore(GraphBox Box, DateOnly Day, IReadOnlyList<CalendarEvent> Events, bool Said) : BoardPart(Box);
+
 /// <summary>The room of one day: a click chooses it, the pointer on it lights it in the other calendars.</summary>
 public sealed record BoardDay(GraphBox Box, DateOnly Day) : BoardPart(Box);
 
