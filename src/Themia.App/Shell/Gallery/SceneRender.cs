@@ -107,8 +107,7 @@ internal static class SceneRender
         => string.Equals(RenderCommandLine.Option(args, "--theme"), "light", StringComparison.OrdinalIgnoreCase) ? AppTheme.Light : AppTheme.Dark;
 
     /// <summary>What a run draws, every part checked before a window opens.</summary>
-    /// <param name="SampleWhereOffered">Kept for the callers that name it: every scene shows samples where no state is given ([S-11861]).</param>
-    private sealed record Job(SceneFile File, Scene Scene, IReadOnlyList<(SceneWidget Spec, WidgetInstance Model)> Widgets, string? Wallpaper, string OutPath, double Scale, bool SampleWhereOffered = false)
+    private sealed record Job(SceneFile File, Scene Scene, IReadOnlyList<(SceneWidget Spec, WidgetInstance Model)> Widgets, string? Wallpaper, string OutPath, double Scale)
     {
         /// <summary>[S-2210] The sample picture painted as the wallpaper, or null.</summary>
         public string? SampleWallpaper => Scene.SampleWallpaper;
@@ -141,7 +140,7 @@ internal static class SceneRender
             throw run.Usage($"{path} has no scene \"{name}\" (has: {string.Join(", ", file.Scenes.Select(s => s.Name))})");
         }
 
-        return Finish(run, file, scene, path, outPath, scale, sampleWhereOffered: false);
+        return Finish(run, file, scene, path, outPath, scale);
     }
 
     /// <summary><c>--scale</c>: pixels per DIP from 0.5 to 4, <see cref="DefaultScale"/> without it.</summary>
@@ -186,7 +185,7 @@ internal static class SceneRender
 
         // [S-2475] The placed widgets as they stand on the desktop; --edit draws them selected under the bar, their page open.
         var file = ReadyMadeScene.Of(recipe, states, edit: run.Has("--edit"), RecipeTheme(run.Args));
-        return Finish(run, file, file.Scenes[0], Path.Combine(Environment.CurrentDirectory, "recipe.json"), outPath, scale, sampleWhereOffered: true);
+        return Finish(run, file, file.Scenes[0], Path.Combine(Environment.CurrentDirectory, "recipe.json"), outPath, scale);
     }
 
     private static Job ReadView(RenderRun run)
@@ -209,11 +208,11 @@ internal static class SceneRender
         }
 
         var file = ViewTemplateScene.Of(template, screen, RecipeTheme(run.Args));
-        return Finish(run, file, file.Scenes[0], Path.Combine(Environment.CurrentDirectory, "view.json"), run.Arg(1), Scale(run), sampleWhereOffered: true);
+        return Finish(run, file, file.Scenes[0], Path.Combine(Environment.CurrentDirectory, "view.json"), run.Arg(1), Scale(run));
     }
 
     /// <summary>The scene's widgets built and its wallpaper found: the job, or a usage error saying why not.</summary>
-    private static Job Finish(RenderRun run, SceneFile file, Scene scene, string path, string outPath, double scale, bool sampleWhereOffered)
+    private static Job Finish(RenderRun run, SceneFile file, Scene scene, string path, string outPath, double scale)
     {
         var widgets = new List<(SceneWidget, WidgetInstance)>();
         foreach (var spec in scene.Widgets)
@@ -243,7 +242,7 @@ internal static class SceneRender
             }
         }
 
-        return new Job(file, scene, widgets, wallpaper, Path.GetFullPath(outPath), scale, sampleWhereOffered);
+        return new Job(file, scene, widgets, wallpaper, Path.GetFullPath(outPath), scale);
     }
 
     private static async Task<int> DrawAsync(RenderRun run, Job job)
@@ -370,7 +369,6 @@ internal static class SceneRender
                 EditMode = edit is not null,
                 Selected = selected,
                 Links = links,
-                FixtureState = spec.State,
             };
             var contentScale = WidgetScale.For(model, job.Scene.Scale);
             var shown = fitted[index++];

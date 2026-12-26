@@ -1,3 +1,7 @@
 {
-  "widgetsC.moon.label": "சந்திரன்"
+  "widgetsC.moon.label": "சந்திரன்",
+  "widgetsC.moon.rise": "சந்திர உதயம்",
+  "widgetsC.moon.set": "சந்திர மறைவு",
+  "widgetsC.moon.short.rise": "உதயம்",
+  "widgetsC.moon.short.set": "மறைவு"
 }

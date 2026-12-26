@@ -76,10 +76,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         kit.List.Lead = (lead, side) => lead.Key is { Length: > 0 } app ? AppIcon(app, side) : null;
         kit.List.PartTitle = part => NotificationsSpec.PartName(part, Strings.Current);
         kit.List.GroundsChanged += () => GroundsChanged?.Invoke();
-        _binding = new KitBinding(host, NotificationsSpec.Spec, item => NotificationsSpec.Actions(item, _source.Of(item.Id)), Run)
-        {
-            Arranged = kit,
-        };
+        _binding = new KitBinding(host, NotificationsSpec.Spec, kit, item => NotificationsSpec.Actions(item, _source.Of(item.Id)), Run);
 
         _frame.Head.Searched += query => _binding.Query = query;
         _frame.Head.PickFirst = () => kit.List.Point(0);
@@ -148,7 +145,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     }
 
     /// <summary>[S-16640] While they stand apart, every notification's box (beside the head).</summary>
-    public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds => _frame.Grounds(_binding.Arranged!.List.Grounds);
+    public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds => _frame.Grounds(_binding.List.Grounds);
 
     /// <summary>[S-16970] A notification as its item, at the draw's moment.</summary>
     private Item Map(KitItem item, DateTimeOffset now)
@@ -226,7 +223,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     {
         // [S-22723] Without the bar its first row keeps to the card's top what a row keeps to the bar.
         var over = area.IsMeasured && _ground == WidgetGround.Card && _config.Head.Place != HeadPlace.Top && _config.Density == ItemDensity.Dense ? TopRoom : 0;
-        _binding.Arranged!.List.Margin = new Thickness(0, over, 0, 0);
+        _binding.List.Margin = new Thickness(0, over, 0, 0);
         _height = Math.Max(0, area.Height - over);
         _binding.Size(area.IsMeasured ? area with { Height = _height } : area);
     }

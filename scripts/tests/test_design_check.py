@@ -162,8 +162,9 @@ class Inflate(unittest.TestCase):
         self.assertEqual([], check.over('airAlder', [self.natural(), big], one_fact=True))
 
     def test_S20606_which_kinds_are_one_fact(self):
-        self.assertTrue(check.one_fact({'project': 'Themia.Widget.AirFacts'}))
-        self.assertFalse(check.one_fact({'project': 'Themia.Widget.Sun'}))
+        self.assertTrue(check.one_fact({'id': 'airAlder', 'metric': True}))
+        self.assertFalse(check.one_fact({'id': 'sun', 'metric': False}))
+        self.assertFalse(check.one_fact({'id': 'rainNextHour', 'metric': True}))
 
     def test_S20606_only_larger(self):
         self.assertEqual(['shows nothing the natural size does not, only larger'],

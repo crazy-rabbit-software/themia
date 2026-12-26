@@ -53,19 +53,6 @@ public static class OnlineParts
         => KitFreshness.RefreshLabel(Strings.Current, held is null ? [] : [Outcome(held)], DateTimeOffset.Now);
 
     /// <summary>
-    /// [S-12813] No answer to draw: the readout stays, "--" (with <paramref name="unit"/>) and disabled, the reason its
-    /// line under (the sentence for <paramref name="status"/>, or <paramref name="sentence"/>), never a status row in
-    /// its place. Not set up says nothing more: the card's Set up row says it ([S-1862]).
-    /// </summary>
-    public static void ShowDefault(ReadoutBlock readout, FetchStatus status, string unit = "", string? sentence = null)
-    {
-        ArgumentNullException.ThrowIfNull(readout);
-        var caption = sentence ?? Caption(status);
-        readout.Show("--", unit, caption, valueRole: ColourRole.TextDisabled);
-        readout.Visibility = Visibility.Visible;
-    }
-
-    /// <summary>
     /// [S-6753] A graph's caption with no answer to draw: the sentence for <paramref name="status"/> written small with
     /// the chart at its baseline, never in its place; not set up says nothing (the card's Set up row says it).
     /// </summary>

@@ -284,7 +284,7 @@ public sealed partial class FamilyGuardTests
             """;
 
         // In the shell: its own tokens pass; a colour made outside ShellColours does not.
-        Assert.Equal([("colour", "Colors.Black")], Offences("src/Themia.App/Shell/FlyoutSurface.cs", code).ToList());
+        Assert.Equal([("colour", "Colors.Black")], Offences("src/Themia.App/Shell/EditBar.cs", code).ToList());
 
         // A widget or one of the family's blocks may not draw with the chrome's tokens.
         Assert.Equal(

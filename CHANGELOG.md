@@ -86,6 +86,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Changed
 
+- One click on a headline in News opens it, as in the mail list. It took a double-click.
 - Stocks and exchange rates show the change right after the name, and the price with its currency at the right.
 - The System and Devices tabs of the widget gallery show every widget in every style, side by side. Single readings such as CPU temperature or battery cycles are there too.
 - The widget gallery is laid out anew: every widget stands there in all its layouts, side by side, and no extra title stands over one that already says its name.
@@ -212,6 +213,12 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 - Add a view shows real pictures of the views it offers; it stayed on an icon.
 - The animation between views starts where you clicked, or always from the same corner when you used the keyboard.
+- Updating from 1.0.1 keeps your desktop: views, widgets, where they stand, their settings and your look. The Character and Divider widgets are no longer part of Themia; other widgets that were replaced become the new ones. Your old settings file is kept beside the new one.
+- The forecast shows its days as the same rows in every small card, each with its temperature. While it loads or has no network, it says so in the middle of the card, with a button to try again.
+- The forecast's temperature curve and grid keep their look in lower cards.
+- The clipboard keeps its rows in small cards, and a tiny one says how many entries there are.
+- News in a narrow card shows its newest headline, not only how many there are.
+- The warning icon for old data no longer hides the weather, is no longer cut off, and shows in small list cards too.
 - Themia no longer freezes when Windows changes its colours or theme at a bad moment.
 - Habits as large checks stand apart: a name no longer touches the check under it.
 - Edit mode has its icon in every right-click menu.

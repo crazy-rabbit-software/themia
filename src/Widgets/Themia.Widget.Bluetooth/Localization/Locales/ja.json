@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows が無線へのアクセスを許可していません",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth がオフになっています",
   "widgetsA.bluetooth.unknownDevice": "不明なデバイス",
-  "widgetsA.catalog.bluetooth.description": "ペアリング済みのデバイスとバッテリー残量",
-  "widget.battery.label": "バッテリー"
+  "widgetsA.catalog.bluetooth.description": "ペアリング済みのデバイスとバッテリー残量"
 }

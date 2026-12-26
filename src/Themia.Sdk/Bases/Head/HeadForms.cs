@@ -72,6 +72,13 @@ public static class HeadForms
     /// </summary>
     public static bool IsSmallList(double width, double height) => width + LayoutMath.Tolerance >= NarrowWide && height + LayoutMath.Tolerance >= ListTall;
 
+    /// <summary>[S-24220] Whether a box holds one row of a list whose rows are their name alone: from 100 wide, where a short name
+    /// stand, and 30 high.</summary>
+    public static bool HoldsRow(double width, double height) => width + LayoutMath.Tolerance >= RowWide && height + LayoutMath.Tolerance >= RowTall;
+
+    /// <summary>One row of names.</summary>
+    public const double RowWide = 100, RowTall = 30;
+
     /// <summary>[S-22722] Whether the bar of a list that says its count keeps its search in a card this wide: a narrower one has the room for one of the two.</summary>
     public static bool HasSearch(double width) => width + LayoutMath.Tolerance >= ListWide;
 

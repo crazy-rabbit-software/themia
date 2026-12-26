@@ -22,9 +22,6 @@ internal static unsafe partial class BrightnessNative
 
     public const uint MonitorDefaultToNearest = 2;
 
-    /// <summary>MC_CAPS_BRIGHTNESS.</summary>
-    public const uint CapsBrightness = 0x00000002;
-
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     public struct PhysicalMonitor
     {

@@ -86,7 +86,7 @@ public sealed partial class KitStatus : StackPanel
     {
         _top = top ?? _placedTop;
         _end = end ?? FamilySpace.Inset;
-        Margin = Margin with { Top = _top, Right = _end };
+        Margin = Margin with { Top = _before is null ? _top : -FamilySpace.Inset, Right = _before is null ? _end : 0 };
     }
 
     /// <summary>[S-22620] How far from its own place it stands, before the end it stands before.</summary>
@@ -101,13 +101,16 @@ public sealed partial class KitStatus : StackPanel
     /// is in every state (WR-21) and the mark keeps its own room, over nothing (WR-20).
     /// </summary>
     private FrameworkElement? _before;
+    private double _least = FamilySpace.Inset;
 
     /// <summary>[S-12834] <paramref name="part"/>'s top end part has <paramref name="end"/> (null: none): the status over it stands before it.</summary>
-    public static void Before(FrameworkElement part, FrameworkElement? end)
+    /// <param name="least">What it keeps to the view's end.</param>
+    public static void Before(FrameworkElement part, FrameworkElement? end, double least = FamilySpace.Inset)
     {
         ArgumentNullException.ThrowIfNull(part);
         if (Over(part) is { } status)
         {
+            status._least = least;
             status.StandBefore(end);
         }
     }
@@ -141,9 +144,12 @@ public sealed partial class KitStatus : StackPanel
         {
             LayoutUpdated -= OnLayoutUpdated;
             (_stands.X, _stands.Y) = (0, 0);
+            Margin = Margin with { Top = _top, Bottom = 0, Right = _end };
         }
         else
         {
+            // It has the card's whole height and width: a view of one line, or one as narrow as the mark, its insets out of it, would cut it.
+            Margin = Margin with { Top = -FamilySpace.Inset, Bottom = -FamilySpace.Inset, Right = 0 };
             InvalidateArrange();
         }
     }
@@ -159,14 +165,14 @@ public sealed partial class KitStatus : StackPanel
 
         var box = end.TransformToVisual(view).TransformBounds(new Windows.Foundation.Rect(0, 0, end.ActualWidth, end.ActualHeight));
         var slot = Microsoft.UI.Xaml.Controls.Primitives.LayoutInformation.GetLayoutSlot(this);
-        var right = Math.Max(FamilySpace.Inset, slot.Right - box.Left + FamilySpace.S2);
+        var right = Math.Max(_least, slot.Right - box.Left + FamilySpace.S2);
 
         // Over the view's top where the end stands there: a head (or a list) on the card's top edge is lifted by the inset the
         // card gives the view (ListEdge), so the top is negative; held at 0 the mark stood under the middle of the row.
         var top = box.Top - slot.Top + ((box.Height - ActualHeight) / 2);
 
         // [S-22620] Moved, never laid out again: a margin set from here asked for another pass, which could ask for this again without end.
-        var (x, y) = (_end - right, top - _top);
+        var (x, y) = (Margin.Right - right, top - Margin.Top);
         if (Math.Abs(_stands.X - x) > LayoutMath.Tolerance || Math.Abs(_stands.Y - y) > LayoutMath.Tolerance)
         {
             (_stands.X, _stands.Y) = (x, y);
@@ -291,7 +297,7 @@ public sealed partial class KitStatus : StackPanel
         return null;
     }
 
-    /// <summary>[S-20702] Whether the status over <paramref name="part"/> says its data is old (its problem glyph, not a fetch under way).</summary>
+    /// <summary>Whether the status over <paramref name="part"/> says its data is old (its problem glyph, not a fetch under way).</summary>
     internal static bool Stale(FrameworkElement part) => Over(part) is { _problem.Visibility: Visibility.Visible };
 
     /// <summary>Nothing to say: the glyph hidden, the ring stopped.</summary>

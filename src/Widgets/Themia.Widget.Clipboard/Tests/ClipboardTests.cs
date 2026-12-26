@@ -57,11 +57,10 @@ public sealed class ClipboardTests
     public void S11405_a_new_clipboard_is_seven_one_line_entries_with_their_time()
     {
         var config = new ClipboardConfig();
-        var choices = ((Themia.Sdk.Kit.IKitConfig)config).Choices;
-        Assert.Equal(Themia.Sdk.Kit.KitRowsChoice.Of(7, Themia.Sdk.Items.ItemDensity.Compact), choices.Rows);
-        Assert.Equal(Themia.Sdk.Kit.KitShow.Lead | Themia.Sdk.Kit.KitShow.When, choices.Shows);
+        Assert.Equal(Themia.Sdk.Kit.KitRowsChoice.Of(7, Themia.Sdk.Items.ItemDensity.Compact), config.RowsShown);
+        Assert.Equal(Themia.Sdk.Kit.KitShow.Lead | Themia.Sdk.Kit.KitShow.When, config.Shows);
         Assert.Equal(new Themia.Sdk.SizeDip(300, HeadLayout.NaturalBand + (7 * 30)), new ClipboardModule().Descriptor.Sizing(config).Natural);
-        Assert.Equal(2, ((Themia.Sdk.Kit.IKitConfig)new ClipboardConfig { Density = Themia.Sdk.Items.ItemDensity.Regular }).Choices.Rows.Lines);
+        Assert.Equal(2, new ClipboardConfig { Density = Themia.Sdk.Items.ItemDensity.Regular }.RowsShown.Lines);
         Assert.Equal(HeadLayout.NaturalBand + (7 * 60), new ClipboardModule().Descriptor.Sizing(new ClipboardConfig { Density = Themia.Sdk.Items.ItemDensity.Regular }).Natural.Height);
         Assert.Equal(Themia.Sdk.Kit.KitShow.Lead, new ClipboardConfig { HiddenParts = [Themia.Core.Model.ClipboardPart.Timestamp] }.Shows);
     }
@@ -138,13 +137,15 @@ public sealed class ClipboardTests
     }
 
     [Fact]
-    public void S22107_the_small_forms_say_the_text_on_the_clipboard_now_and_no_count()
+    public void S22107_the_small_forms_say_the_text_on_the_clipboard_now_else_how_many()
     {
         var now = DateTimeOffset.UnixEpoch.AddMinutes(2);
         var face = ClipboardSpec.Face(Locale.En, [Entry("Meet at ten"), Entry("older")], now, ItemDensity.Regular, ages: true, "x");
         Assert.Null(face.Answer);
         Assert.Equal(("Meet at ten", "2m"), (face.First!.Name, face.First.End!.Text));
         Assert.Equal(("older", "x"), (Assert.Single(face.Others), face.Glyph));
+        Assert.Equal("2", face.Counts[^1]);
+        Assert.Empty(ClipboardSpec.Face(Locale.En, [], now, ItemDensity.Compact, ages: true, "x").Counts);
         Assert.Null(ClipboardSpec.Face(Locale.En, [], now, ItemDensity.Compact, ages: true, "x").First);
     }
 
@@ -202,6 +203,5 @@ public sealed class ClipboardTests
         Assert.Equal("secret", actions[0].Text);
         Assert.Equal(Themia.Sdk.Kit.KitActionKind.Delete, actions[1].Kind);
         Assert.Empty(ClipboardSpec.Actions(null));
-        Assert.True(ClipboardSpec.Spec.ClickRuns);
     }
 }

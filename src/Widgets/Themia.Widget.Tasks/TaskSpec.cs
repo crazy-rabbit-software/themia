@@ -26,7 +26,7 @@ public static class TaskSpec
     public const string DoneGroup = "done";
 
     /// <summary>[S-616] The kit's check look ([S-7037]), its add row's words ([S-3850]).</summary>
-    public static KitSpec Spec { get; } = new(KitRowLook.Check, KitShow.All, () => Str.WidgetsC_Tasks_UntitledTask.Text(), () => string.Empty, KitTime.None)
+    public static KitSpec Spec { get; } = new(KitShow.All, () => Str.WidgetsC_Tasks_UntitledTask.Text(), () => string.Empty, KitTime.None)
     {
         AddLabel = () => TasksStr.WidgetsC_Tasks_AddTask.Text(),
         Flow = Sdk.Items.ItemFlow.Across,

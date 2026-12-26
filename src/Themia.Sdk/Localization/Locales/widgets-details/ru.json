@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "Полная емкость",
   "details.battery.designCapacity": "Расчетная емкость",
   "details.battery.cycles": "Число циклов",
-  "details.battery.chargeRate": "Скорость зарядки",
   "details.battery.dischargeRate": "Скорость разрядки",
   "details.battery.voltage": "Напряжение",
   "details.battery.temperature": "Температура",

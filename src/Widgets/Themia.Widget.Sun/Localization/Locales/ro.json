@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "Răsărit, apus și lumina zilei",
-  "widgetsC.sun.label": "Soare"
+  "widgetsC.sun.label": "Soare",
+  "widgetUi.daylight": "Lumina zilei",
+  "widgetsC.sunMoon.dawn": "Zori",
+  "widgetsC.sunMoon.dusk": "Amurg",
+  "widgetsC.sunMoon.solarNoon": "Amiaza solară"
 }

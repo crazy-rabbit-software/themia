@@ -33,7 +33,6 @@ with its boxes) and links the pictures into <out>/png. Exits 1 on a fault (a war
 import argparse
 import json
 import os
-import re
 import sys
 
 import numpy as np
@@ -464,8 +463,8 @@ def head_of(cards):
 
 def one_fact(entry):
     """Whether a kind shows one fact alone, whose figure takes the spare room step by step up to Hero (the ruling of review round 10):
-    the catalog says so by its project (the facts' widgets, a sun's or moon's time). A trait of its own would say it better."""
-    return bool(re.search(r'(Facts|SunTimes|MoonTimes)$', entry.get('project') or ''))
+    a single metric, as the catalog says, but for the next hour's rain, whose card is its chart."""
+    return bool(entry.get('metric')) and entry.get('id') != 'rainNextHour'
 
 
 def check(look, bare, alone=False):

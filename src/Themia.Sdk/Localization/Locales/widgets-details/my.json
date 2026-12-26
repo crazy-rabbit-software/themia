@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "အားအပြည့် ပမာဏ",
   "details.battery.designCapacity": "ဒီဇိုင်း ပမာဏ",
   "details.battery.cycles": "Cycle အရေအတွက်",
-  "details.battery.chargeRate": "အားသွင်းနှုန်း",
   "details.battery.dischargeRate": "အားကုန်နှုန်း",
   "details.battery.voltage": "ဗို့အား",
   "details.battery.temperature": "အပူချိန်",

@@ -21,14 +21,4 @@ public sealed class AudioHostTests
         Assert.Empty(volume.Repair());
         Assert.Equal("{a}", volume.DeviceId);
     }
-
-    [Fact]
-    public void S1221_clone_keeps_the_device_and_the_new_toggles()
-    {
-        var clone = (VolumeConfig)new VolumeConfig { DeviceId = "{a}", DeviceName = "S", AllowControl = false }.Clone();
-        Assert.Equal(("{a}", "S", false), (clone.DeviceId, clone.DeviceName, clone.AllowControl));
-
-        var mixer = (MixerConfig)new MixerConfig { DeviceId = "{b}", HiddenParts = [Themia.Core.Model.MixerPart.Icons] }.Clone();
-        Assert.Equal(("{b}", false), (mixer.DeviceId, Themia.Sdk.Parts.PartRules.Shows(mixer, Themia.Core.Model.MixerPart.Icons)));
-    }
 }

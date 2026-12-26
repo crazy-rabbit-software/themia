@@ -62,17 +62,12 @@ from the tests that pinned them under those numbers, which are the root's geomet
   filled and faded, the current one filling from its start with its progress in the full accent, the ones to come the track; breaks in a
   colour of their own ([S-21565]). Tests
   `PomodoroSectionsTests`.
-- **[S-8116]** *(Retired: the caption "Focus · 3 of 8", which counted the breaks; the round, [S-21560].)*
-- **[S-6035]** *(Retired: the Ring, Bar and Digits styles.)*
 - **[S-8117]**, **[S-16600]**..**[S-16606]**, **[S-16608]**, **[S-14281]** *(Retired with the face that filled the card,
   its ring, bar, arrangements and Controls blocks: [S-21566].)*
-- **[S-18704]** *(Retired: one item on the bases with its styles Row, Thin row, Tile and Gauge; [S-21566]. A stored style is dropped at load,
-  said in the log ([S-21585]).)*
 - **[S-21560]** **The round**: a focus phase says which of the cycle's focus phases it is, "Focus" and "2 of 4" in the title bar, "Focus 2 of 4" or "Focus 2" in a card one line
   high; a break says its name. The person's own names stand where the kinds' do.
 - **[S-21561]** **The time on the clock** is the running timer's alone: when the phase ends (now and its rest, held while a tick falls up to 2 s early or late):
   "Short break at 10:51 AM", "Break at 10:51 AM", "Until 10:51".
-- **[S-21562]** *(Retired 2026-12-25 with the timers' new design, WR-197: the list of the phases to come.)*
 - **[S-21563]** **Standing** it says "Paused", or "Ready" at a phase not begun, its figure secondary, and no time of the clock anywhere, as each second would
   move them.
 - **[S-21564]** After the last phase comes the first where the cycle repeats, else "Done at 10:51 AM".
@@ -81,22 +76,16 @@ from the tests that pinned them under those numbers, which are the root's geomet
 - **[S-21566]** **The timers' card** (root [S-21510]; WR-197; the owner's pick, 2026-12-25: "Buttons above the bar"): the title bar says the phase, its round and the time left; under it what comes
   next, with Start or Pause, Reset and Skip; the nudges ([S-8111]) are the menu's and the keys', every control that acts a line of the card's menu. A new card is 300 by
   130 with its title bar, which is the phase and is not renamed. Tests `PomodoroCardTests.S21566_`.
-- **[S-21567]** *(Retired 2026-12-25 with the timers' new design, WR-197: facts beside the figure.)*
 - **[S-21568]** **Whole at every size** (root [S-21512]): from 20 to 800, with its title bar, without it and transparent, in every state. Tests `PomodoroCardTests.S21568_`.
 - **[S-21569]** **The box alone decides what stands** (root [S-21549]): focus or a break, running or not, the buttons and the bar keep their boxes. With the title bar hidden
   the round is not said: the bar shows it. Tests `PomodoroCardTests.S21569_`.
 - **[S-1466]** The time left `M:SS`, never coloured; it holds the room of the longest phase's widest time, "88:88" at least (`PomodoroCard.Widest`). Skip loads the next phase in full,
   silently, keeping the running state ([S-8114] at the cycle's end).
-- **[S-11304]** *(Retired 2026-11-20: the Size setting (Small, Medium, Large) is gone, owner: "the size
-  should not be settable, it is set by the size of the widget." The card is the size: [S-8117].)*
-- **[S-644]** *(Retired: no tile is too short for the Controls row; the card is the face and its row.)*
 - **[S-1460]** Pomodoro `Sound` (`AlarmSound`: off + the original's twelve — chime (default),
   marimba, crystal, pluck, droplet, birdsong, zen, bell, gong, arcade, digital, buzzer; listed in
   that order, gentle → insistent) and `Volume` 0..100 (default 70, its line hidden while off). Unknown
   names read as chime (lenient converter); `Repair` clamps the volume. Changing either previews the
   focus cue. The old `Alarm` bool is gone (no compatibility).
-- **[S-1467]** *(Retired: the XL "N sessions done" row (dots and count) and the session counter are
-  gone; the sectioned progress says where the cycle stands, [S-8115].)*
 - **[S-1987]** Pomodoro keys (`PomodoroKeys.Of`): Space or Enter start / pause, Right skips to
   the next phase, Home resets to the cycle's first: the three buttons in their order; + or Up and − or
   Down (`PomodoroKeys.Nudge`) are the nudges ([S-8111]), at a bound doing nothing. Nothing after the

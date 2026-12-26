@@ -53,9 +53,5 @@ public static class TypeScale
         return double.IsFinite(candidate) ? Math.Clamp(candidate, min, max) : min;
     }
 
-    /// <summary>Scale against one axis only, for content that is constrained in just that direction.</summary>
-    public static double FitWidth(double width, double factor, double min, double max)
-        => Fit(width, double.MaxValue, factor, 1, min, max);
-
     private static bool IsUsable(double value) => double.IsFinite(value) && value > 0;
 }

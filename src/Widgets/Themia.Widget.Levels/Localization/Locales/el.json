@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "Ένταση",
+  "widgetsA.catalog.volume.description": "Κύρια στάθμη εξόδου και σίγαση",
+  "widgetsC.volume.noDevice": "Χωρίς συσκευή εξόδου",
+  "widgetsC.volume.notConnected": "Το {device} δεν είναι συνδεδεμένο",
+  "widgetsC.volume.settings.allow.label": "Να επιτρέπονται αλλαγές",
+  "widgetsC.volume.settings.keysNote": "Κάνε κλικ στο πλακίδιο και μετά χρησιμοποίησε τα βελάκια ή τα + και −· το M κάνει σίγαση.",
+  "widgetsC.volume.unavailable": "Ο ήχος δεν είναι διαθέσιμος",
+  "panels.brightness.all": "Όλες οι οθόνες",
+  "panels.brightness.desc": "Ένα ρυθμιστικό για τη φωτεινότητα της οθόνης",
+  "panels.brightness.label": "Φωτεινότητα",
+  "panels.brightness.none": "Δεν υπάρχει φωτεινότητα οθόνης για ρύθμιση",
+  "panels.brightness.own": "Μόνο η οθόνη όπου βρίσκεται",
+  "panels.brightness.ownNone": "Η φωτεινότητα αυτής της οθόνης δεν μπορεί να ρυθμιστεί",
+  "panels.brightness.screensLabel": "Οθόνες που χαμηλώνει"
+}

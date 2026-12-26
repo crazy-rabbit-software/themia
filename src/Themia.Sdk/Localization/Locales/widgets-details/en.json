@@ -59,7 +59,6 @@
   "details.battery.fullCapacity": "Full charge capacity",
   "details.battery.designCapacity": "Design capacity",
   "details.battery.cycles": "Cycle count",
-  "details.battery.chargeRate": "Charge rate",
   "details.battery.dischargeRate": "Discharge rate",
   "details.battery.voltage": "Voltage",
   "details.battery.temperature": "Temperature",

@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "بار یک کارت گرافیک",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "آداپتور گرافیکی نیست"
 }

@@ -113,18 +113,6 @@ public static class MailScreens
     }
 }
 
-/// <summary>[S-548] When a message arrived, in a list's few characters.</summary>
-public static class MailTime
-{
-    /// <summary>List and compact rows: now, 5m, 3h, 2d, then a date (the kit's <see cref="Themia.Sdk.Kit.KitTime.Compact"/>).</summary>
-    public static string Short(DateTimeOffset? when, DateTimeOffset now, Locale locale)
-        => when is { } at ? Themia.Sdk.Kit.KitText.Compact(locale, at, now) : string.Empty;
-
-    /// <summary>The row view's date column: a time today, a weekday this week, then a date (the kit's <see cref="Themia.Sdk.Kit.KitTime.Stamp"/>).</summary>
-    public static string Full(DateTimeOffset? when, DateTimeOffset now, Locale locale)
-        => when is { } at ? Themia.Sdk.Kit.KitText.Stamp(locale, at, now) : string.Empty;
-}
-
 /// <summary>[S-1286] How many messages of a folder are kept and listed: the shelf's bound and the widget's whole list.</summary>
 public static class MailLimits
 {

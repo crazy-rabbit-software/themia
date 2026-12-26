@@ -63,16 +63,6 @@ public sealed class MixerItemsTests
     }
 
     [Fact]
-    public void S20415_its_head_is_copied_and_repaired()
-    {
-        var config = new MixerConfig { Head = new HeadConfig { Place = (HeadPlace)9, RollUp = true, Title = "Mine" } };
-        Assert.Single(config.Repair());
-        var copy = Assert.IsType<MixerConfig>(config.Clone());
-        Assert.Equal((HeadPlace.Top, true, "Mine"), (copy.Head.Place, copy.Head.RollUp, copy.Head.Title));
-        Assert.NotSame(config.Head, copy.Head);
-    }
-
-    [Fact]
     public void S21022_the_density_is_copied_and_offers_no_lines()
     {
         var copy = (MixerConfig)new MixerConfig { Density = ItemDensity.Regular }.Clone();

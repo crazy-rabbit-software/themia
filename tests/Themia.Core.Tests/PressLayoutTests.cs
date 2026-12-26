@@ -117,7 +117,7 @@ public sealed class PressLayoutTests
         if (fact is not null && card.Names.Ways.All(w => w.Tail != fact))
         {
             var wording = card.Facts.Words.TakeWhile(w => w.Text != fact).Count();
-            Assert.True(wording < card.Facts.Words.Count, $"\"{fact}\" is no wording of the card's");
+            Check.True(wording < card.Facts.Words.Count, $"\"{fact}\" is no wording of the card's");
             yield return "a fact";
             for (var i = card.Facts.RowsSay && plan.RowsShown.Count > 0 ? 0 : wording; i < card.Facts.Words.Count; i++)
             {
@@ -163,7 +163,7 @@ public sealed class PressLayoutTests
                     {
                         var lines = text.Text.Split('\n');
                         Assert.Equal(text.Lines, lines.Length);
-                        Assert.All(lines, l => Assert.True(Ruler.Width(l, text.Step) <= text.Box.Width, $"{name} {w}x{h}: {l}"));
+                        Assert.All(lines, l => Check.True(Ruler.Width(l, text.Step) <= text.Box.Width, $"{name} {w}x{h}: {l}"));
                     }
                 }
             }
@@ -182,7 +182,7 @@ public sealed class PressLayoutTests
                     var inset = bare ? 0 : FamilySpace.Inset;
                     var plan = PressLayout.Of(card, w, h, Ruler with { Bare = bare });
                     Assert.Equal((name, inset), (name, Parts(plan).Where(p => p.Part != "rows").Min(p => p.Box.X)));
-                    Assert.True(Parts(plan).Where(p => p.Part != "rows").Max(p => p.Box.X + p.Box.Width) <= w - inset, $"{name} {w}x{h}");
+                    Check.True(Parts(plan).Where(p => p.Part != "rows").Max(p => p.Box.X + p.Box.Width) <= w - inset, $"{name} {w}x{h}");
                     if (plan.Rows is { } rows)
                     {
                         // The rows keep their own sides (FactRows).
@@ -239,18 +239,18 @@ public sealed class PressLayoutTests
                 var parts = Parts(plan).Where(p => p.Part != "rows").Select(p => p.Box).ToList();
                 if (w >= 100 && plan.Name is not null)
                 {
-                    Assert.All(texts, t => Assert.False(t.Centred, $"{name} {w}x{h}: {t.Text} is centred"));
-                    Assert.True(parts.Min(b => b.X) == inset, $"{name} {w}x{h}: begins at {parts.Min(b => b.X)}");
+                    Assert.All(texts, t => Check.False(t.Centred, $"{name} {w}x{h}: {t.Text} is centred"));
+                    Check.True(parts.Min(b => b.X) == inset, $"{name} {w}x{h}: begins at {parts.Min(b => b.X)}");
                 }
                 else if (h >= 60)
                 {
-                    Assert.All(texts, t => Assert.True(t.Centred, $"{name} {w}x{h}: {t.Text} is not centred"));
+                    Assert.All(texts, t => Check.True(t.Centred, $"{name} {w}x{h}: {t.Text} is not centred"));
                 }
 
                 // Nothing nearer to the top or the foot than 4 from the height on that holds a name under a mark (a bare glyph alone is centred in the whole card).
                 if (h >= 50 && plan.Name is not null)
                 {
-                    Assert.True(parts.Min(b => b.Y) >= Math.Min(4, inset == 0 && w >= 100 ? 0 : 4) && parts.Max(b => b.Y + b.Height) <= h - 4, $"{name} {w}x{h}: {parts.Min(b => b.Y)}..{parts.Max(b => b.Y + b.Height)}");
+                    Check.True(parts.Min(b => b.Y) >= Math.Min(4, inset == 0 && w >= 100 ? 0 : 4) && parts.Max(b => b.Y + b.Height) <= h - 4, $"{name} {w}x{h}: {parts.Min(b => b.Y)}..{parts.Max(b => b.Y + b.Height)}");
                 }
             }
         }
@@ -283,7 +283,7 @@ public sealed class PressLayoutTests
                     }
 
                     var (l, v) = (row.Names.ToList().IndexOf(shown.Name), row.Values.Select(x => x.Text).ToList().IndexOf(shown.Values[0].Text));
-                    Assert.True(l <= label && v <= value, $"{action} {w}: {shown.Name} / {shown.Values[0].Text}");
+                    Check.True(l <= label && v <= value, $"{action} {w}: {shown.Name} / {shown.Values[0].Text}");
                     (label, value) = (l, v);
                 }
             }
@@ -369,7 +369,7 @@ public sealed class PressLayoutTests
                         var plan = PressLayout.Of(Button(action, PowerLook.Armed), w, h, Ruler with { Bare = bare });
                         if (plan.Run is { } run && (plan.Fact ?? plan.Name) is { } last)
                         {
-                            Assert.True(last.Box.Y + last.Box.Height <= run.Y, $"{action} {w}x{h} bare {bare}: words to {last.Box.Y + last.Box.Height}, the line at {run.Y}");
+                            Check.True(last.Box.Y + last.Box.Height <= run.Y, $"{action} {w}x{h} bare {bare}: words to {last.Box.Y + last.Box.Height}, the line at {run.Y}");
                         }
                     }
                 }

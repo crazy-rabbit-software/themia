@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "पूर्ण चार्ज क्षमता",
   "details.battery.designCapacity": "डिज़ाइन क्षमता",
   "details.battery.cycles": "चक्र संख्या",
-  "details.battery.chargeRate": "चार्ज दर",
   "details.battery.dischargeRate": "डिस्चार्ज दर",
   "details.battery.voltage": "वोल्टेज",
   "details.battery.temperature": "तापमान",

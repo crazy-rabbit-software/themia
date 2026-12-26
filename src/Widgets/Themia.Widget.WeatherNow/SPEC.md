@@ -33,8 +33,6 @@ properties-menu lines), `Samples/`, `Preview/` (Debug renders: `--state sample|s
 - **[S-21195]** **Over the hours a line** (WR-199, `WeatherNowRound.Said`): what it feels like, today's chance of rain, the wind and the humidity, each by its glyph (what it feels like by its name), as
   many as stand whole, the last to go first. In the card's tooltip they are all in words. An answer kept from before the hours had a `weather_code` shows no sky. The graph's type is a setting
   (root [S-22966]). Tests `WeatherNowTests.S21195_`.
-- **[S-21193]** *(Retired 2026-12-25 by [S-21191], the meters' card.)*
-- **[S-21194]** *(Retired 2026-12-25 by [S-21192], the meters' card.)*
 - **[S-6174]** Its options are all on the properties menu ([S-3719]); it has no settings page: Appearance ([S-3723]) and the title bar's, then
   **Location**, the weather family's search ([S-3722], `WeatherPlaceRows`, Clear location under it, [S-2848]). The temperature unit (Settings, Language
   and region) is followed and has no line ([S-3590], [S-3749]); how often the weather is asked is its Refresh line, one value for every weather widget

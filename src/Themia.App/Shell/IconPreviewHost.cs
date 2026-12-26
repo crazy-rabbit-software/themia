@@ -57,7 +57,6 @@ internal sealed class IconPreviewHost(IWidgetHost inner, IDesktopItems desk, Thi
 
     public Themia.App.Services.Tasks.ITaskSource? Tasks => inner.Tasks;
 
-    public IServiceSources Services => inner.Services;
 
     public ISystemFeeds? System => inner.System;
 

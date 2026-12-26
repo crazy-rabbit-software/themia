@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "Φορτίο μιας κάρτας γραφικών",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "Χωρίς προσαρμογέα γραφικών"
 }

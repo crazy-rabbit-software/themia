@@ -181,15 +181,6 @@ public sealed class OwnIconsTests
         Assert.Null(config.IconEmoji);
     }
 
-    [Fact]
-    public void S9503_a_clone_keeps_the_users_icon()
-    {
-        var copy = (DesktopItemConfig)Item(picture: @"C:\p.png").Clone();
-        Assert.Equal(@"C:\p.png", copy.IconPicture);
-
-        Assert.Equal("🚀", ((DesktopItemConfig)Item(emoji: "🚀").Clone()).IconEmoji);
-    }
-
     // ---- [S-9503] the Icon submenu ------------------------------------------------------------------
 
     private sealed class NoLayouts : IAppLayouts

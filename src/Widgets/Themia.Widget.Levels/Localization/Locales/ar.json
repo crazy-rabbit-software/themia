@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "مستوى الصوت",
+  "widgetsA.catalog.volume.description": "مستوى الإخراج الرئيسي وكتم الصوت",
+  "widgetsC.volume.noDevice": "لا يوجد جهاز إخراج",
+  "widgetsC.volume.notConnected": "{device} غير متصل",
+  "widgetsC.volume.settings.allow.label": "السماح بالتغييرات",
+  "widgetsC.volume.settings.keysNote": "انقر على البطاقة، ثم استخدم مفاتيح الأسهم أو + و−؛ ويكتم M الصوت.",
+  "widgetsC.volume.unavailable": "الصوت غير متاح",
+  "panels.brightness.all": "كل الشاشات",
+  "panels.brightness.desc": "شريط تمرير واحد لسطوع الشاشة",
+  "panels.brightness.label": "السطوع",
+  "panels.brightness.none": "لا يوجد سطوع شاشة لضبطه",
+  "panels.brightness.own": "الشاشة التي عليها فقط",
+  "panels.brightness.ownNone": "لا يمكن ضبط سطوع هذه الشاشة",
+  "panels.brightness.screensLabel": "الشاشات التي يعتّمها"
+}

@@ -9,7 +9,6 @@
   "styles.calendar.week": "Wiki",
   "styles.calendar.year": "Mwaka",
   "widgetsA.calendar.allDayOn": "Siku nzima · {date}",
-  "widgetsA.calendar.birthday": "Siku ya kuzaliwa",
   "widgetsA.calendar.noEvents": "Hakuna matukio",
   "widgetsA.calendar.previous": "Iliyotangulia",
   "widgetsA.calendar.settings.agendaRange.days": {

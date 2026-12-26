@@ -214,4 +214,12 @@ public sealed class HeadFormsTests
         Assert.Equal((-1, true), (Said(59).Phrase, Said(59).Line.Title));
         Assert.Equal((-1, true), (Said(70, lasts: false).Phrase, Said(70, lasts: false).Line.Title));
     }
+
+    [Theory]
+    [InlineData(100, 30, true)]
+    [InlineData(100, 160, true)]
+    [InlineData(160, 60, true)]
+    [InlineData(99, 400, false)]
+    [InlineData(600, 20, false)]
+    public void S24220_a_list_of_names_is_its_rows_in_every_card_that_holds_one(double width, double height, bool rows) => Assert.Equal(rows, HeadForms.HoldsRow(width, height));
 }

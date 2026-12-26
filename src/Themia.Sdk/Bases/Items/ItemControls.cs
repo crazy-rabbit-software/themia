@@ -45,15 +45,12 @@ public enum ControlsPlace
 
     /// <summary>[S-18692] Inline after the thin row's value, on its right inset (WR-64), icon squares, at most <see cref="ItemControls.MostShown"/>.</summary>
     Inline,
-
-    /// <summary>[S-18693] The tile's top right corner, in its head band (WR-68): the primary alone, an icon square or the switch.</summary>
-    Corner,
 }
 
 /// <summary>
-/// [S-18690]..[S-18693] The controls part of the bases (WR-59, WR-63: the timers' controls; the session lead's design): an ordered
+/// [S-18690]..[S-18692] The controls part of the bases (WR-59, WR-63: the timers' controls; the session lead's design): an ordered
 /// list of controls, the first the primary, standing where its base puts them (<see cref="Place"/>): the row item's button slot
-/// on the value's row (WR-67: never a line of their own under it), inline in the thin row, the tile's top right corner (WR-68),
+/// on the value's row (WR-67: never a line of their own under it), inline in the thin row,
 /// under the gauge's name; never more than three on a face (WR-69). What a face has no
 /// room for is dropped by <see cref="ItemControl.Keep"/>; every control, on the face or dropped, is a line of the item's menu
 /// (one list feeds both). Pure.
@@ -80,9 +77,6 @@ public static class ItemControls
     /// </summary>
     public const int MostShown = 3;
 
-    /// <summary>[S-18693] The tile's one control (WR-68: "in the tile view there should just be one button").</summary>
-    public const int TileMost = 1;
-
     /// <summary>
     /// [S-18690] Where a kind's controls stand on <paramref name="itemBase"/>, for the most controls it ever shows
     /// (<paramref name="stated"/>, its shape's): the place never changes with the state, so the card never changes its size.
@@ -92,16 +86,14 @@ public static class ItemControls
         : itemBase switch
         {
             ItemBase.Thin => ControlsPlace.Inline,
-            ItemBase.Tile => ControlsPlace.Corner,
             _ => ControlsPlace.Slot,
         };
 
-    /// <summary>[S-18690] [S-18697] The most controls <paramref name="place"/> holds: the row's slot and the thin row three, the tile one.</summary>
+    /// <summary>[S-18690] [S-18697] The most controls <paramref name="place"/> holds: the row's slot and the thin row three.</summary>
     public static int Most(ControlsPlace place) => place switch
     {
         ControlsPlace.Slot => MostShown,
         ControlsPlace.Inline => MostShown,
-        ControlsPlace.Corner => TileMost,
         _ => 0,
     };
 

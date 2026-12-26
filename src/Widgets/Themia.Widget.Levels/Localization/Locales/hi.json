@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "वॉल्यूम",
+  "widgetsA.catalog.volume.description": "मुख्य आउटपुट स्तर और म्यूट",
+  "widgetsC.volume.noDevice": "कोई आउटपुट डिवाइस नहीं",
+  "widgetsC.volume.notConnected": "{device} कनेक्ट नहीं है",
+  "widgetsC.volume.settings.allow.label": "बदलाव की अनुमति दें",
+  "widgetsC.volume.settings.keysNote": "टाइल पर क्लिक करें, फिर तीर कुंजियाँ या + और − उपयोग करें; M म्यूट करता है।",
+  "widgetsC.volume.unavailable": "ध्वनि उपलब्ध नहीं है",
+  "panels.brightness.all": "सभी स्क्रीनें",
+  "panels.brightness.desc": "डिस्प्ले की चमक के लिए एक स्लाइडर",
+  "panels.brightness.label": "चमक",
+  "panels.brightness.none": "सेट करने के लिए कोई डिस्प्ले चमक नहीं",
+  "panels.brightness.own": "केवल वह स्क्रीन जिस पर यह है",
+  "panels.brightness.ownNone": "इस डिस्प्ले की चमक सेट नहीं की जा सकती",
+  "panels.brightness.screensLabel": "मंद होने वाली स्क्रीनें"
+}

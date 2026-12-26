@@ -11,15 +11,6 @@ public sealed class HeaderTests
     private static WidgetDescriptor Kind => ModuleCatalog.Of(new WidgetId("header"));
 
     [Fact]
-    public void S9600_a_clone_keeps_title_glyph_and_caption()
-    {
-        var config = new HeaderConfig { Text = "Weather", Glyph = "", Caption = "Zürich" };
-        var copy = Assert.IsType<HeaderConfig>(config.Clone());
-        Assert.NotSame(config, copy);
-        Assert.Equal((config.Text, config.Glyph, config.Caption), (copy.Text, copy.Glyph, copy.Caption));
-    }
-
-    [Fact]
     public void S9600_repair_keeps_one_short_line_and_drops_a_glyph_that_is_not_one()
     {
         var config = new HeaderConfig { Text = " My\r\nday ", Caption = new string('x', 120), Glyph = "AB" };

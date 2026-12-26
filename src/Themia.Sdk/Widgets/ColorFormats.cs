@@ -176,9 +176,6 @@ public static class ColorFormats
     public static double RelativeLuminance(RgbColor color)
         => (0.2126 * Linear(color.R)) + (0.7152 * Linear(color.G)) + (0.0722 * Linear(color.B));
 
-    /// <summary>Whether text on this colour should be dark. The 0.5 threshold is WCAG's own crossover.</summary>
-    public static bool WantsDarkText(RgbColor color) => RelativeLuminance(color) > 0.5;
-
     // ---- internals -----------------------------------------------------------------------------
 
     private static string FormatHsl(HslColor hsl)

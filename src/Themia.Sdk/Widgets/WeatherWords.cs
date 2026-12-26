@@ -47,47 +47,6 @@ public static class WeatherWords
             new AnswerRun(" " + WeatherReport.Degrees(day.Low), ColourRole.TextSecondary, false));
     }
 
-    /// <summary>The same as a fact's value, after <paramref name="said"/> where it is given ("Overcast  13° 6°").</summary>
-    public static FactValue HighLowFact(ForecastDay day, string said = "")
-    {
-        ArgumentNullException.ThrowIfNull(day);
-        var lead = string.IsNullOrEmpty(said) ? string.Empty : said + "\u2002";
-        return new([new FactPiece(lead + WeatherReport.Degrees(day.High), false), new FactPiece(" " + WeatherReport.Degrees(day.Low), true)]);
-    }
-
-    /// <summary>The widest a temperature is written: a sentence, a line and a figure keep its room, so a card has one form in every season.</summary>
-    public static string Coldest => WeatherReport.Degrees(-88);
-
-    /// <summary>The high and low of <paramref name="day"/> with the room of the widest held ("-88° -88°").</summary>
-    public static AnswerText HeldHighLow(ForecastDay day)
-        => HighLow(day).Holding(HighLow(new ForecastDay(default, null, -88, -88, null)));
-
-    /// <summary>
-    /// <paramref name="text"/> with the room of the longest weekdays held for <paramref name="day"/>, as <see cref="Day"/> writes it in it, whole or short:
-    /// a card says the same on a Friday and on a Wednesday.
-    /// </summary>
-    public static AnswerText OnAnyDay(Locale locale, AnswerText text, DateOnly day, DateOnly today)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-        foreach (var width in new[] { NameWidth.Wide, NameWidth.Short })
-        {
-            var name = Day(locale, day, today, width);
-            if (text.Words.Contains(name, StringComparison.Ordinal))
-            {
-                return text.HoldingFor(name, HeldTime.Weekday(locale, width));
-            }
-        }
-
-        return text;
-    }
-
-    /// <summary><paramref name="text"/> with the room of the widest hour held for <paramref name="said"/> (<see cref="LocaleFormat.HourSaid"/>).</summary>
-    public static AnswerText AtAnyHour(Locale locale, AnswerText text, string said)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-        return text.HoldingFor(said, HeldTime.HourSaid(locale));
-    }
-
     /// <summary>"Today", "Tomorrow", then the weekday; from the seventh day on "Wed, Dec 30".</summary>
     public static string Day(Locale locale, DateOnly day, DateOnly today, NameWidth width = NameWidth.Wide)
         => (day.DayNumber - today.DayNumber) switch

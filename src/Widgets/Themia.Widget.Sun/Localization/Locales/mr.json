@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "सूर्योदय, सूर्यास्त आणि दिवसाचा प्रकाश",
-  "widgetsC.sun.label": "सूर्य"
+  "widgetsC.sun.label": "सूर्य",
+  "widgetUi.daylight": "दिवसाचा प्रकाश",
+  "widgetsC.sunMoon.dawn": "पहाट",
+  "widgetsC.sunMoon.dusk": "संधिप्रकाश",
+  "widgetsC.sunMoon.solarNoon": "सौर मध्यान्ह"
 }

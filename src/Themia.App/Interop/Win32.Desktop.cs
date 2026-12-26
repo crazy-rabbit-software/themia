@@ -9,9 +9,6 @@ namespace Themia.App.Interop;
 /// </summary>
 internal static unsafe partial class Win32
 {
-    internal const uint WmCommand = 0x0111;
-    internal const uint WmDisplayChangeMessage = 0x007E;
-
     internal const uint EventObjectShow = 0x8002;
     internal const uint EventObjectHide = 0x8003;
 

@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Hindi pa nagbibigay ng access ang Windows sa mga radio",
   "widgetsA.bluetooth.status.radioOff": "Naka-off ang Bluetooth",
   "widgetsA.bluetooth.unknownDevice": "Hindi kilalang device",
-  "widgetsA.catalog.bluetooth.description": "Mga naka-pair na device at ang baterya nila",
-  "widget.battery.label": "Baterya"
+  "widgetsA.catalog.bluetooth.description": "Mga naka-pair na device at ang baterya nila"
 }

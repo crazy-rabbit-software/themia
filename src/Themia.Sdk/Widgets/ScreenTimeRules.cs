@@ -22,11 +22,6 @@ public static partial class ScreenTimeRules
     /// <summary>[S-22651] A day used to its last minute, "23h 59m": the longest a day's words get.</summary>
     public const long FullDay = (24 * 3600) - 60;
 
-    /// <summary>
-    /// [S-3312] How many apps the total's focus tells apart by name; the rest lands on one "Other".
-    /// </summary>
-    public const int DrawingApps = 7;
-
     /// <summary>The key of the aggregate remainder wedge. Never a real app key: those are file stems.</summary>
     public const string OtherKey = "__other__";
 

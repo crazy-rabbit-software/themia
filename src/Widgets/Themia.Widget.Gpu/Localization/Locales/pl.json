@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "Obciążenie jednej karty graficznej",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "Brak karty graficznej"
 }

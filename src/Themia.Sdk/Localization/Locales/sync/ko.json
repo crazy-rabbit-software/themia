@@ -1,6 +1,5 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "sync.updated": "{time}에 업데이트됨",
   "sync.stateUpdated": "{state} · {time}에 업데이트됨",
   "sync.pending": {
     "other": "동기화 대기 중인 변경 내용 {count}개"

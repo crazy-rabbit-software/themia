@@ -24,7 +24,6 @@ public sealed class NoGroupsShellTests
     public void S2450_the_card_menu_offers_no_group_line()
     {
         var facts = new CardMenuFacts(EditMode: true, CanBringToFront: true, CanSendToBack: true, SelectionCount: 3, CanPaste: false);
-        Assert.DoesNotContain(Enum.GetNames<ShellCommand>(), n => n.Contains("Group", StringComparison.Ordinal));
         Assert.Equal(
             [
                 ShellCommand.Cut, ShellCommand.Copy, ShellCommand.Paste, ShellCommand.Rename, ShellCommand.Delete, ShellCommand.Refresh, ShellCommand.WidgetSettings,

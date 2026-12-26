@@ -23,16 +23,6 @@ public sealed class FamilyTokensTests
     }
 
     [Fact]
-    public void S6748_the_family_type_is_the_only_ramp()
-    {
-        // One path: the steps at the live text size are the family's, in the order StepsAt lists them.
-        Assert.Equal(
-            [FamilyType.Caption, FamilyType.Body, FamilyType.BodyStrong, FamilyType.Title, .. FamilyType.Big, .. FamilyType.Hero],
-            FamilyType.StepsAt(FamilyType.TextScale));
-        Assert.Equal(FamilyType.Sizes, FamilyType.StepsAt(1).Select(s => s.FontSize).Distinct());
-    }
-
-    [Fact]
     public void S6700_hero_sizes_are_only_a_one_readout_widgets()
     {
         Assert.True(FamilyType.IsSize(40, oneReadout: false));

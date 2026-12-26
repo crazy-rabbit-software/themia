@@ -1,5 +1,5 @@
 {
-  "$englishOnly": ["calendar.head.today", "calendar.yearNumbers", "styles.calendar.events", "styles.calendar.strip", "calendar.desc.month", "calendar.desc.week", "calendar.desc.strip", "calendar.desc.day", "calendar.desc.year", "calendar.desc.agenda", "calendar.board.done", "calendar.board.doneShort", "calendar.board.nothing", "calendar.board.free", "calendar.board.freeDay", "calendar.week", "calendar.daysLeft", "calendar.nextAt", "calendar.nextShort", "calendar.nextUntil", "calendar.nothingUntil", "calendar.freeToday", "calendar.free", "calendar.nothingPlanned", "calendar.daysShort", "calendar.comingAllDay", "calendar.birthdayWhen", "styles.calendar.blocks", "styles.calendar.names", "calendar.day.joinOnly.label", "calendar.hours.from", "calendar.hours.to", "calendar.shownDays"],
+  "$englishOnly": ["calendar.head.today", "calendar.yearNumbers", "styles.calendar.events", "styles.calendar.strip", "calendar.desc.month", "calendar.desc.week", "calendar.desc.strip", "calendar.desc.day", "calendar.desc.year", "calendar.desc.agenda", "calendar.board.doneShort", "calendar.board.nothing", "calendar.board.freeDay", "calendar.week", "calendar.daysLeft", "calendar.nextAt", "calendar.nextShort", "calendar.nextUntil", "calendar.nothingUntil", "calendar.freeToday", "calendar.free", "calendar.nothingPlanned", "calendar.daysShort", "calendar.comingAllDay", "calendar.birthdayWhen", "styles.calendar.blocks", "styles.calendar.names", "calendar.day.joinOnly.label", "calendar.hours.from", "calendar.hours.to", "calendar.shownDays"],
   "calendar.agendaEvents.label": "Agenda events",
   "calendar.noUpcoming": "Nothing coming up",
   "calendar.today": "Today",
@@ -10,7 +10,6 @@
   "styles.calendar.week": "Week",
   "styles.calendar.year": "Year",
   "widgetsA.calendar.allDayOn": "All day · {date}",
-  "widgetsA.calendar.birthday": "Birthday",
   "widgetsA.calendar.noEvents": "No events",
   "widgetsA.calendar.previous": "Previous",
   "widgetsA.calendar.settings.agendaRange.days": {
@@ -27,10 +26,8 @@
   "calendar.yearNumbers": "Day numbers",
   "styles.calendar.events": "Events",
   "styles.calendar.strip": "Week strip",
-  "calendar.board.done": "Done for today",
   "calendar.board.doneShort": "Done",
   "calendar.board.nothing": "Nothing today",
-  "calendar.board.free": "free",
   "calendar.board.freeDay": "Free",
   "calendar.desc.month": "The month's days with your events and birthdays",
   "calendar.desc.week": "The days of the week with your events, their times and names",

@@ -69,12 +69,6 @@ public sealed record KitOutcome(
 public sealed record KitScreen(KitScreenKind Kind, string Sentence, bool OffersAccounts, IReadOnlyList<string> HeaderProblems)
 {
     /// <summary>
-    /// [S-9919] Where the user widens what the account may read, offered beside the Accounts link on a
-    /// refusal or a missing item of a service that grants per resource; null otherwise.
-    /// </summary>
-    public Uri? Grant { get; init; }
-
-    /// <summary>
     /// [S-7040] Every line behind the sentence (one per failed source, "World News: HTTP 404 Not
     /// Found"), for the state row's tooltip; empty when the sentence says it all.
     /// </summary>
@@ -107,10 +101,7 @@ public sealed record KitScreen(KitScreenKind Kind, string Sentence, bool OffersA
         _ => [],
     };
 
-    /// <summary>The screen offers the grant page.</summary>
-    public bool OffersGrant => Grant is not null;
-
-    /// <summary>[S-7040] The widget's own state's way out ("Allow", "Try again"), offered when no account or grant page is.</summary>
+    /// <summary>[S-7040] The widget's own state's way out ("Allow", "Try again"), offered when no account is.</summary>
     public KitFix? Fix { get; init; }
 
     /// <summary>[S-7040] A state the widget's own source states (an address refused by its rules, access Windows has not given): a set-up, a problem, or a plain empty state.</summary>
@@ -146,7 +137,6 @@ public static class KitScreens
         int itemCount,
         string emptySentence,
         string? noMatchSentence = null,
-        Uri? grantPage = null,
         DateTimeOffset? now = null,
         IReadOnlyCollection<string>? switchedOff = null,
         IReadOnlyList<string>? emptyShorter = null)
@@ -157,7 +147,7 @@ public static class KitScreens
 
         if (accounts is not null && AccountScreen(locale, accounts, chosen) is { } accountScreen)
         {
-            return accountScreen.Kind == KitScreenKind.Forbidden ? accountScreen with { Grant = grantPage } : SwitchedOff(locale, accountScreen, chosen, switchedOff ?? []);
+            return SwitchedOff(locale, accountScreen, chosen, switchedOff ?? []);
         }
 
         var failed = outcomes.Where(o => FetchState.IsFailure(o.Status)).ToList();
@@ -182,11 +172,10 @@ public static class KitScreens
                 : new KitScreen(KitScreenKind.Empty, emptySentence, false, []) { Shorter = emptyShorter is { Count: > 0 } ? emptyShorter : FetchState.Shorter(locale, FetchStatus.Empty) };
         }
 
-        // [S-9919] Every source refused or missing: the user widens what the account may read there.
+        // Every source refused or missing: the way out is the account.
         var refused = outcomes.Count > 0 && outcomes.All(o => o.Status is FetchStatus.Forbidden or FetchStatus.NotFound);
         return new KitScreen(KitScreenKind.Problem, Summary(locale, failed, problems), refused && accounts is not null, [])
         {
-            Grant = refused ? grantPage : null,
             Details = problems,
             Offline = failed.All(o => o.Status == FetchStatus.Offline),
             Nameless = failed is [{ Owner: null or "" }],

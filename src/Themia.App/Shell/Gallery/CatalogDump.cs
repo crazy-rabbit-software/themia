@@ -7,6 +7,7 @@ using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.WinUI;
 using Windows.Graphics;
 
 namespace Themia.App.Shell.Gallery;
@@ -14,9 +15,9 @@ namespace Themia.App.Shell.Gallery;
 /// <summary>
 /// [S-14342] Debug only: every widget kind this build has, for the checks and the widget audit, from the catalog itself
 /// (never a folder name or a regex over the sources, which missed the families' own ids).
-/// <c>Themia.exe --render catalog &lt;out.json&gt;</c> writes <c>{"kinds": [{"id", "project", "traits", "styles",
-/// "resizes", "naturals", "states"}]}</c>: the kind's id, the module project that declares it (a family declares several), its traits, its
-/// styles, whether it resizes, each look's natural size by style name ("" its default config's: <c>"300x60"</c>) and the states its renders offer (<c>--state</c>): each kind's card is built at its natural size with its
+/// <c>Themia.exe --render catalog &lt;out.json&gt;</c> writes <c>{"kinds": [{"id", "project", "traits", "metric", "styles",
+/// "resizes", "naturals", "states"}]}</c>: the kind's id, the module project that declares it (a family declares several), its traits, whether it is a
+/// single metric, its styles, whether it resizes, each look's natural size by style name ("" its default config's: <c>"300x60"</c>) and the states its renders offer (<c>--state</c>): each kind's card is built at its natural size with its
 /// default config on a preview host, as a render builds it, and asked once it has loaded (a card that shows its Set up
 /// is run for the preview first, as a render does). [S-69] <c>Themia.exe --render states &lt;Kind&gt;</c> prints one
 /// kind's entry the same way, on stdout: never scrape a render's error text for them.
@@ -97,6 +98,7 @@ internal static class CatalogDump
             json.WriteString("id", kind.Value);
             json.WriteString("project", ModuleHost.Module(kind).GetType().Assembly.GetName().Name);
             json.WriteString("traits", ModuleCatalog.Of(kind).Traits.ToString());
+            json.WriteBoolean("metric", ModuleHost.Module(kind) is MetricModule);
             json.WriteStartArray("styles");
             foreach (var style in WidgetStyles.For(kind))
             {

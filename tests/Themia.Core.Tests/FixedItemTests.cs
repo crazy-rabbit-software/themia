@@ -85,18 +85,6 @@ public class FixedItemTests
     }
 
     [Fact]
-    public void S14811_rows_over_an_add_row_keep_their_size_the_add_row_its_own()
-    {
-        // Tasks of one line at 11 cells (98 under the card's inset): two rows whole, the third cut by the add row, 30 each.
-        var one = ItemSize.RowsAbove(110 - FamilySpace.Inset, 1, Grid);
-        Assert.Equal((30.0, 3, 30.0, 80.0), (one.Pitch, one.Shown, one.Foot, one.Room));
-
-        // Rows of two lines (40, four cells) over the one-line add row (three cells) at 16 cells: 40 and 30, never stretched.
-        var two = ItemSize.RowsAbove(160 - FamilySpace.Inset, 2, Grid);
-        Assert.Equal((40.0, 4, 30.0, 130.0), (two.Pitch, two.Shown, two.Foot, two.Room));
-    }
-
-    [Fact]
     public void S14810_a_lists_viewport_is_its_rows_up_to_the_room()
     {
         var reach = ItemSize.Rows(110 - FamilySpace.Inset, 1, Grid);
@@ -135,18 +123,6 @@ public class FixedItemTests
             Assert.Equal((minH + k) / (double)rows, limits.Height.Range((minH + k) / (double)rows), 9);
             Assert.Equal((minW + k) / (double)cols, limits.Width.Range((minW + k) / (double)cols), 9);
         }
-
-        // The rows in the card at any of those heights keep their one size: the card's height never reaches them.
-        var grid = SizeFit.Grid(screen, scale);
-        var row = ItemSize.Optimal(FamilyShape.Row1, grid);
-        for (var k = 6; k < 30; k++)
-        {
-            var card = (minH + k) / (double)rows * h / scale;
-            var reach = ItemSize.RowsAbove(card - FamilySpace.Inset, 1, grid);
-            Assert.Equal(row, reach.Pitch, 9);
-            Assert.Equal(row, reach.Foot, 9);
-            Assert.Equal(card, reach.Room + reach.Foot, 6);
-        }
     }
 
     [Fact]
@@ -155,11 +131,6 @@ public class FixedItemTests
         // The forecast's five days and the tasks' six rows over the add row: whole rows at the natural, every cell between.
         var tasks = KitSizing.Sizing(new KitRowsChoice(6, 1), addFooter: true);
         Assert.Equal(210.0, tasks.Natural.Height);
-
-        // A table's titles with the inset over them are one band of three cells, a one-line row's, on the card's top edge;
-        // the rows under it.
-        var table = KitSizing.Sizing(new KitRowsChoice(5, 1, ColumnTitles: true), addFooter: false);
-        Assert.Equal(30 + 150, table.Natural.Height, 6);
     }
 
     [Fact]

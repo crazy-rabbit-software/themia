@@ -1,3 +1,7 @@
 {
-  "widgetsC.moon.label": "Lua"
+  "widgetsC.moon.label": "Lua",
+  "widgetsC.moon.rise": "Nascer da lua",
+  "widgetsC.moon.set": "Pôr da lua",
+  "widgetsC.moon.short.rise": "Nascer",
+  "widgetsC.moon.short.set": "Pôr"
 }

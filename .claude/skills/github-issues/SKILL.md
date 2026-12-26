@@ -29,7 +29,7 @@ need no reply.
 ## 2. Check the code before answering
 
 For every bug or request, find out what winui does today: grep the widget's
-`src/Widgets/Themia.Widget.<Name>/SPEC.md`, root `SPEC.md`, then the code. Several issues at once:
+`src/Widgets/Themia.Widget.<Name>/SPEC.md`, `docs/spec/`, then the code. Several issues at once:
 one Explore agent with a numbered list ("DONE | PARTIAL | NO, evidence, file/SPEC tag"). Never
 claim "the next major version has this" without evidence in the code.
 

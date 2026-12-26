@@ -96,14 +96,4 @@ public sealed class TopProcessesTests
             return (natural.Width, natural.Height);
         }
     }
-
-    [Fact]
-    public void S9701_its_tiles_widest_value_is_the_ranked_figures()
-    {
-        ITileValue cpu = new TopProcessesConfig();
-        ITileValue memory = new TopProcessesConfig { SortBy = ProcessSort.Memory };
-
-        Assert.Equal(TileValues.Percent(Locale.En), cpu.TileWidest(Locale.En));
-        Assert.Equal(TileValues.Size(Locale.En), memory.TileWidest(Locale.En));
-    }
 }

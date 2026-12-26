@@ -1,3 +1,7 @@
 {
-  "widgetsC.moon.label": "Σελήνη"
+  "widgetsC.moon.label": "Σελήνη",
+  "widgetsC.moon.rise": "Ανατολή Σελήνης",
+  "widgetsC.moon.set": "Δύση Σελήνης",
+  "widgetsC.moon.short.rise": "Ανατολή",
+  "widgetsC.moon.short.set": "Δύση"
 }

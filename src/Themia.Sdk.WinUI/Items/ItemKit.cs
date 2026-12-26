@@ -19,7 +19,8 @@ namespace Themia.Sdk.WinUI.Items;
 public sealed class ItemKit
 {
     private readonly Dictionary<string, KitItem> _byId = new(StringComparer.Ordinal);
-    private readonly Func<IItemList> _config;
+    private readonly Func<IItemList>? _config;
+    private readonly Func<ItemDensity>? _density;
     private Func<KitItem, IReadOnlyList<KitAction>> _actions = static _ => [];
     private Action<KitItem, KitAction> _run = static (_, _) => { };
     private bool _detached;
@@ -34,6 +35,15 @@ public sealed class ItemKit
         Offered = offered ?? throw new ArgumentNullException(nameof(offered));
         _config = config ?? throw new ArgumentNullException(nameof(config));
         Action = action;
+        List = new ItemList(host);
+    }
+
+    /// <summary>A list of rows alone: its config states an item size and nothing else of the arrangement, and <paramref name="map"/> leaves out the parts it hides.</summary>
+    public ItemKit(IWidgetHost host, Func<KitItem, DateTimeOffset, Item> map, Func<ItemDensity> density)
+    {
+        Map = map ?? throw new ArgumentNullException(nameof(map));
+        Offered = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.End];
+        _density = density ?? throw new ArgumentNullException(nameof(density));
         List = new ItemList(host);
     }
 
@@ -54,6 +64,9 @@ public sealed class ItemKit
 
     /// <summary>[S-21600] The least width of a column of its items (<see cref="ItemShape.ColumnLeast"/>).</summary>
     public double ColumnLeast { get; init; } = ItemLayout.ColumnLeast;
+
+    /// <summary>[S-22106] A lead only where an item has one (<see cref="ItemShape.OwnLeads"/>).</summary>
+    public bool OwnLeads { get; init; }
 
     /// <summary>[S-16948] The end's button of an item was pressed (Join); not in edit mode.</summary>
     public Action<KitItem>? Acted { get; set; }
@@ -76,6 +89,7 @@ public sealed class ItemKit
         List.Opened = item => RunKind(item, null);
         List.Menu = Entries;
         List.Deleted = item => RunKind(item, KitActionKind.Delete);
+        List.Copied = item => Run(item, a => a.Kind is KitActionKind.CopyLink or KitActionKind.CopyText);
         List.Acted = item =>
         {
             if (Of(item) is { } kit)
@@ -117,8 +131,15 @@ public sealed class ItemKit
 
     private void Draw(IReadOnlyList<Item> items)
     {
-        var config = _config();
-        List.Show(items, config, Offered, ItemShape.Of(Offered, config.HiddenParts, action: Action) with { Flow = Flow, ColumnLeast = ColumnLeast });
+        if (_density is { } density)
+        {
+            List.Arrangement = ItemDensities.Style(density());
+            List.Show(items, new ItemDraw([], ItemShape.Of(Offered, []) with { Flow = Flow, ColumnLeast = ColumnLeast, OwnLeads = OwnLeads }));
+            return;
+        }
+
+        var config = _config!();
+        List.Show(items, config, Offered, ItemShape.Of(Offered, config.HiddenParts, action: Action) with { Flow = Flow, ColumnLeast = ColumnLeast, OwnLeads = OwnLeads });
     }
 
     /// <summary>Nothing drawn (the message stands in place of the list).</summary>
@@ -132,6 +153,10 @@ public sealed class ItemKit
 
     /// <summary>Run the item's action of <paramref name="kind"/> (null: its primary one) where it has one that can run.</summary>
     private void RunKind(Item item, KitActionKind? kind)
+        => Run(item, kind is { } k ? a => a.Kind == k : null);
+
+    /// <summary>Run the first of the item's actions that <paramref name="picks"/> and can run (null: its primary one).</summary>
+    private void Run(Item item, Func<KitAction, bool>? picks)
     {
         if (_detached || Of(item) is not { } kit)
         {
@@ -139,7 +164,7 @@ public sealed class ItemKit
         }
 
         var actions = _actions(kit);
-        var action = kind is { } k ? actions.FirstOrDefault(a => a.Kind == k && a.Runnable) : KitMenu.Primary(actions);
+        var action = picks is not null ? actions.FirstOrDefault(a => a.Runnable && picks(a)) : KitMenu.Primary(actions);
         if (action is { Runnable: true })
         {
             _run(kit, action);
@@ -161,31 +186,5 @@ public sealed class ItemKit
                 _run(kit, line.Action);
             }
         }))];
-    }
-
-    /// <summary>
-    /// [S-16958] A kit item as the base's by the kit's own fields: its title (or the spec's "Untitled"), its subtitle, its first
-    /// badge the note, its value or its time in the spec's words the end, unread strong and read secondary where the spec tells
-    /// unread, its icon lead.
-    /// </summary>
-    public static Item Plain(KitItem item, KitSpec spec, DateTimeOffset now)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-        ArgumentNullException.ThrowIfNull(spec);
-        var locale = Strings.Current;
-        var when = item.Value ?? KitText.When(locale, item.When, spec.Time, now);
-        var lead = item.Lead.Kind == KitLeadKind.Icon && Enum.TryParse<KitIcon>(item.Lead.Value, out var icon)
-            ? new ItemLead(KitIcons.Glyph(icon), KitDraw.Tone(item.Lead.Tone, ColourRole.TextSecondary))
-            : null;
-        return new Item(
-            item.Id,
-            item.Title.Length > 0 ? item.Title : spec.Untitled(),
-            lead,
-            item.Subtitle ?? string.Empty,
-            when.Length > 0 ? ItemEnd.Text(when) : null,
-            Note: item.Badges is [{ Text: { Length: > 0 } badge }, ..] ? badge : string.Empty,
-            Tooltip: item.Tooltip ?? item.Link?.OriginalString ?? string.Empty,
-            Strong: item.Emphasis,
-            Muted: spec.Unread && !item.Emphasis);
     }
 }

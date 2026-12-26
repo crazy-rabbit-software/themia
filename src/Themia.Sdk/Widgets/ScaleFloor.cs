@@ -3,8 +3,7 @@ namespace Themia.Core.Widgets;
 /// <summary>
 /// [S-12833] How small a face that scales may draw (owner, 2026-11-19: "you should be able to make the clock even
 /// smaller than it is right now. for the widgets that can scale there should basically be no lower limit except for one
-/// that makes sense so you can still see the widget."): a face that scales as one (a clock, a date, a reading on
-/// <c>ReadingFit</c>) scales down as well as up, until its smallest text is <see cref="Text"/> DIP or
+/// that makes sense so you can still see the widget."): a face that scales as one (a clock, a date, a reading) scales down as well as up, until its smallest text is <see cref="Text"/> DIP or
 /// its smallest glyph <see cref="Glyph"/>. One floor for every kind; a card may be smaller ([S-20601]), its form then draws less
 /// (<see cref="FormFit"/>).
 /// </summary>
@@ -24,12 +23,6 @@ public static class ScaleFloor
         var least = Math.Max(byText, byGlyph);
         return least > 0 ? Math.Min(1, least) : 1;
     }
-
-    /// <summary>
-    /// [S-12833] The text size a glyph of <paramref name="glyph"/> gives way at (<c>FaceFloor</c>): the one that reaches the
-    /// text floor at the scale the glyph reaches its own (a 12 glyph reads like 9 text).
-    /// </summary>
-    public static double AsText(double glyph) => glyph > 0 && double.IsFinite(glyph) ? glyph * Text / Glyph : 0;
 
     /// <summary>A least scale held to (0, 1]: a degenerate one is 1 (never shrinks).</summary>
     public static double Clamp(double least) => least > 0 && double.IsFinite(least) ? Math.Min(1, least) : 1;

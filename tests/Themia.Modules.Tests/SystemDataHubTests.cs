@@ -211,7 +211,7 @@ public sealed class SystemDataHubTests
         Assert.Equal(MeterTiming.MaxSpanSeconds, SeriesHistory.Capacity(SystemSource.Cpu));
         Assert.Equal(MeterTiming.Points(MeterTiming.SpanChoices.Max(), SystemCadence.TickSeconds), SeriesHistory.Capacity(SystemSource.Gpu));
         Assert.Equal(MeterTiming.Points(MeterTiming.SpanChoices.Max(), SystemCadence.PingSeconds), SeriesHistory.Capacity(SystemSource.Ping));
-        Assert.True(SeriesHistory.Capacity(SystemSource.Ping) >= Themia.Widget.PingFacts.PingMetricConfig.MaxWindow);
+        Assert.True(SeriesHistory.Capacity(SystemSource.Ping) >= Themia.Widget.Ping.PingMetricConfig.MaxWindow);
     }
 
     [Fact]
@@ -356,7 +356,7 @@ public sealed class SystemDataHubTests
     {
         var state = State(
             [new CpuConfig(), new ClockConfig()],
-            [new MemoryConfig(), new TopProcessesConfig(), new Themia.Widget.PingFacts.PingAverageConfig { Host = "Example.com" }]);
+            [new MemoryConfig(), new TopProcessesConfig(), new Themia.Widget.Ping.PingAverageConfig { Host = "Example.com" }]);
 
         var interests = SystemInterests.From(state, Root);
 
@@ -375,8 +375,8 @@ public sealed class SystemDataHubTests
     public void S2513_two_widgets_on_one_feed_want_it_once_and_a_ping_meter_shares_the_statistics_prober()
     {
         var state = State(
-            [new CpuConfig(), new Themia.Widget.CpuFacts.CpuSpeedConfig(), new PingConfig { Host = "1.1.1.1" }],
-            [new CpuConfig(), new Themia.Widget.PingFacts.PingJitterConfig { Host = " 1.1.1.1 " }]);
+            [new CpuConfig(), new Themia.Widget.Cpu.CpuSpeedConfig(), new PingConfig { Host = "1.1.1.1" }],
+            [new CpuConfig(), new Themia.Widget.Ping.PingJitterConfig { Host = " 1.1.1.1 " }]);
 
         var interests = SystemInterests.From(state, Root);
 
@@ -411,8 +411,8 @@ public sealed class SystemDataHubTests
     [Fact]
     public void S2513_the_public_address_is_asked_only_while_a_widget_wants_it()
     {
-        Assert.DoesNotContain(FeedKey.Create(SystemSource.PublicAddress), SystemInterests.For(new Themia.Widget.NetworkFacts.NetworkLocalAddressConfig(), Root).Feeds);
-        Assert.Contains(FeedKey.Create(SystemSource.PublicAddress), SystemInterests.For(new Themia.Widget.NetworkFacts.NetworkPublicAddressConfig(), Root).Feeds);
+        Assert.DoesNotContain(FeedKey.Create(SystemSource.PublicAddress), SystemInterests.For(new Themia.Widget.Network.NetworkLocalAddressConfig(), Root).Feeds);
+        Assert.Contains(FeedKey.Create(SystemSource.PublicAddress), SystemInterests.For(new Themia.Widget.Network.NetworkPublicAddressConfig(), Root).Feeds);
     }
 
     [Fact]
@@ -425,7 +425,7 @@ public sealed class SystemDataHubTests
             // [S-11026] A drive's facts read the host's drive walk, not the hub.
             // [S-21446] The Battery reads the hub's battery and its series; [S-17472] the adapters' list its network feeds; [S-9701] the
             // top processes the process list; [S-22161] a drive list what its drives read and write.
-            var system = (config is ReadingConfig or MeterConfig or MetricConfig && config is IReadsSystem)
+            var system = (config is MeterConfig or MetricConfig && config is IReadsSystem)
                 || config is BatteryConfig or Themia.Widget.NetworkAdapters.NetworkAdaptersConfig or TopProcessesConfig or DrivesConfig;
 
             Assert.Equal(system, wants.Feeds.Count > 0);
@@ -438,11 +438,11 @@ public sealed class SystemDataHubTests
     [Fact]
     public void S2513_a_change_that_wants_the_same_is_no_change()
     {
-        var state = State([new Themia.Widget.PingFacts.PingAverageConfig(), new Themia.Widget.MemoryFacts.MemoryAvailableConfig()]);
+        var state = State([new Themia.Widget.Ping.PingAverageConfig(), new Themia.Widget.Memory.MemoryAvailableConfig()]);
         var before = SystemInterests.From(state, Root);
 
         // Moving a widget or changing how many probes it counts reads nothing new.
-        ((Themia.Widget.PingFacts.PingAverageConfig)state.Views[0].Widgets[0].Config).Window = 180;
+        ((Themia.Widget.Ping.PingAverageConfig)state.Views[0].Widgets[0].Config).Window = 180;
         Assert.True(before.SameAs(SystemInterests.From(state, Root)));
 
         state.Views[0].Add(new WidgetInstance { Id = "n", Config = new NetworkDownloadConfig() });

@@ -70,8 +70,7 @@ public sealed partial class ToolLine : Grid, IInked
     }
 
     /// <summary>
-    /// [S-14284] Where its ink stands, read by a block that scales the line with its reading (the screen-time day line,
-    /// <c>ReadingFit</c>): its words as drawn on the line's top (<see cref="InkMeter"/>; unmeasured, their capitals) and their
+    /// [S-14284] Where its ink stands, read by a block that scales the line with its reading (the screen-time day line): its words as drawn on the line's top (<see cref="InkMeter"/>; unmeasured, their capitals) and their
     /// baseline on the line, the band's gap under it. [S-14301] A button's glyph (16 in a 24 button standing 2 over the
     /// line) where it inks higher than the words: a chevron's points stand over the capitals, and read as the capitals
     /// they stood the screen-time donut's block 6 off centre at 520x600.
@@ -102,8 +101,6 @@ public sealed partial class ToolLine : Grid, IInked
 
         return over;
     }
-
-    public bool IsRow => false;
 
     /// <summary>The line stands while it has a label or a part to show; collapsed it takes no room.</summary>
     private void Decide() => Visibility = _label.Text.Length > 0 || Parts.Any ? Visibility.Visible : Visibility.Collapsed;
@@ -380,38 +377,6 @@ public sealed partial class LineParts : StackPanel
         Changed?.Invoke();
         return element;
     }
-
-    private TextBlock? _about;
-
-    /// <summary>
-    /// [S-2260] The informing label that says where or which the widget is about (a place, an adapter, a
-    /// host), beside the name that says what it is: added the first time there is something to say,
-    /// not wanted while there is none (<see cref="LineRules.About"/>). The first part to give way.
-    /// </summary>
-    public void SetAbout(string? text)
-    {
-        var shown = LineRules.About(text);
-        if (_about is null)
-        {
-            if (shown is null)
-            {
-                return;
-            }
-
-            _about = Add(LinePartKind.Label, ToolLine.Note(shown));
-        }
-        else if (_about.Text != (shown ?? string.Empty))
-        {
-            _about.Text = shown ?? string.Empty;
-            InvalidateMeasure();
-            (Parent as UIElement)?.InvalidateMeasure();
-        }
-
-        Want(_about, shown is not null);
-    }
-
-    /// <summary>[S-2260] Whether the label of <see cref="SetAbout"/> has something to say now.</summary>
-    public bool Informs => _about is not null && !_unwanted.Contains(_about);
 
     /// <summary>
     /// Whether <paramref name="element"/> (one of the parts) has anything to say now: a problem glyph only

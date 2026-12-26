@@ -44,6 +44,9 @@ public sealed class AppStateStore : IAsyncDisposable
     private StateSnapshot? _pending;
     private bool _disposed;
 
+    /// <summary>[S-24051] The file at <see cref="Path"/> is still the one Themia 1.0.1 wrote: it is copied beside itself before the first write over it.</summary>
+    private volatile bool _holdsOldFile;
+
     /// <summary>False for a <see cref="Detached"/> store, which accepts saves and writes nothing.</summary>
     private readonly bool _persists;
 
@@ -122,6 +125,7 @@ public sealed class AppStateStore : IAsyncDisposable
             return Recover(parsed.Problem ?? "state file could not be read", parsed.Error, setAside: true);
         }
 
+        _holdsOldFile = parsed.Upgraded;
         if (parsed.Repairs.Count > 0)
         {
             Log.Warn(Scope, $"state loaded with {parsed.Repairs.Count} repair(s): {string.Join("; ", parsed.Repairs)}");
@@ -235,6 +239,30 @@ public sealed class AppStateStore : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// [S-24051] Before the first write over a file that was upgraded on load: a copy of it, whole or not at all, beside it
+    /// (<c>state.before-upgrade-….json</c>, where an import's and a reset's backups are too). Copied, not moved, so there is a
+    /// state file at every moment. Throws where it cannot be written.
+    /// </summary>
+    private void KeepOldFile()
+    {
+        if (!_holdsOldFile)
+        {
+            return;
+        }
+
+        if (File.Exists(_path))
+        {
+            var backup = SettingsTransfer.BackupPath(_path, DateTime.Now, SettingsTransfer.UpgradeOccasion);
+            var temp = $"{backup}.tmp";
+            File.Copy(_path, temp, overwrite: true);
+            AtomicFile.Replace(temp, backup);
+            Log.Info(Scope, $"the state file of Themia 1.0.1 is kept at {backup}");
+        }
+
+        _holdsOldFile = false;
+    }
+
     private async Task WriteAtomicAsync(StateSnapshot snapshot)
     {
         var temp = $"{_path}.tmp";
@@ -246,6 +274,8 @@ public sealed class AppStateStore : IAsyncDisposable
                 Directory.CreateDirectory(dir);
             }
 
+            // Inside the same try: what cannot be kept is not written over, and the next save tries again.
+            KeepOldFile();
             await File.WriteAllBytesAsync(temp, snapshot.Json).ConfigureAwait(false);
 
             // Atomic swap: readers see either the old document or the new one, never a partial write.

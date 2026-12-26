@@ -222,9 +222,6 @@ public static class ExchangeRules
 
     public static string Format(double rate) => Format(Strings.Current, rate);
 
-    /// <summary>The longest rate this widget prints, in characters, for a stable type step.</summary>
-    public const double RateCharacters = 9;
-
     /// <summary>[S-5141] The days the ECB's history file covers.</summary>
     public const int HistoryDays = 90;
 }
@@ -248,12 +245,6 @@ public static class RegionCurrency
     /// <summary>The region's currency now.</summary>
     public static string Current => For(Country);
 
-    private static readonly string[] EuroArea =
-    [
-        "AT", "BE", "HR", "CY", "EE", "FI", "FR", "DE", "GR", "IE", "IT", "LV", "LT", "LU", "MT", "NL",
-        "PT", "SK", "SI", "ES", "AD", "MC", "SM", "VA", "ME", "XK",
-    ];
-
     private static readonly Dictionary<string, string> Countries = new(StringComparer.Ordinal)
     {
         ["AU"] = "AUD", ["BG"] = "BGN", ["BR"] = "BRL", ["CA"] = "CAD", ["CH"] = "CHF", ["LI"] = "CHF",
@@ -271,7 +262,4 @@ public static class RegionCurrency
         var code = (country ?? string.Empty).Trim().ToUpperInvariant();
         return Countries.TryGetValue(code, out var currency) ? currency : "EUR";
     }
-
-    /// <summary>Whether a region is in the euro area (for the docs and the tests; the fallback is the euro anyway).</summary>
-    public static bool UsesEuro(string? country) => EuroArea.Contains((country ?? string.Empty).Trim().ToUpperInvariant());
 }

@@ -14,7 +14,7 @@ internal sealed partial class ForecastCurveView : Canvas
     /// <summary>A day drawn: its place on the view's links.</summary>
     public Action<FrameworkElement, DateOnly>? Linked { get; set; }
 
-    public void Show(ForecastWeek week, ForecastPlan plan, double width, ForecastWidths widths, AnswerMeasure measure, bool old)
+    public void Show(ForecastWeek week, ForecastPlan plan, double width, ForecastWidths widths, AnswerMeasure measure, string? old, bool marks)
     {
         Children.Clear();
         FlowDirection = FlowDirection.LeftToRight;
@@ -29,10 +29,10 @@ internal sealed partial class ForecastCurveView : Canvas
             Children.Add(column);
         }
 
-        var plot = ForecastCurve.Of(week, plan.Across, width, plan.Height, widths, old);
+        var plot = ForecastCurve.Of(week, plan.Across, width, plan.Height, widths, old is not null);
 
-        // The sheet's own foot is the axis; what stands under it are the days' words.
-        var graph = new AnswerGraph(width, plot.Axis + AnswerAxis.Band, 0, measure);
+        // The sheet's own foot is the axis; what stands under it are the days' words. Without the rain the lines have it to the card's foot.
+        var graph = new AnswerGraph(width, plot.Axis + AnswerAxis.Band ?? plan.Height, 0, measure);
         foreach (var high in plot.Highs)
         {
             graph.Line(high, ColourRole.TextSecondary);
@@ -48,9 +48,9 @@ internal sealed partial class ForecastCurveView : Canvas
             graph.Bar(left, wide, height, ColourRole.Accent);
         }
 
-        if (plot.Lined)
+        if (plot.Axis is { } axis)
         {
-            graph.Rule(plot.Axis);
+            graph.Rule(axis);
         }
 
         Children.Add(graph);
@@ -70,6 +70,16 @@ internal sealed partial class ForecastCurveView : Canvas
             SetLeft(glyph, sky.X);
             SetTop(glyph, sky.Top);
             Children.Add(glyph);
+        }
+
+        // [S-21218] No title bar says it is old: the mark stands beside the last day's sky, where no text is.
+        if (marks && plot.Skies is [.., var last])
+        {
+            var mark = AnswerStale.Mark();
+            ToolTipService.SetToolTip(mark, old);
+            SetLeft(mark, last.X + FamilyShape.Icon + FamilySpace.S1);
+            SetTop(mark, last.Top);
+            Children.Add(mark);
         }
     }
 }

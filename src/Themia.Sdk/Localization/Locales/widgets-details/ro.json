@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "Capacitate la încărcare completă",
   "details.battery.designCapacity": "Capacitate nominală",
   "details.battery.cycles": "Număr de cicluri",
-  "details.battery.chargeRate": "Rată de încărcare",
   "details.battery.dischargeRate": "Rată de descărcare",
   "details.battery.voltage": "Tensiune",
   "details.battery.temperature": "Temperatură",

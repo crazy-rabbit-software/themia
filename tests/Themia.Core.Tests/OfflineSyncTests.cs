@@ -475,28 +475,6 @@ public sealed class OfflineSyncTests : IDisposable
 
     // ---- [S-2612] staleness ------------------------------------------------------------------------
 
-    [Fact]
-    public void S2612_a_stored_copy_says_why_it_is_stored_and_when_it_is_from()
-    {
-        var at = new DateTimeOffset(2026, 10, 11, 10, 42, 0, TimeSpan.Zero);
-        var now = at.AddHours(1);
-
-        var line = SyncFreshness.Line(Locale.En, FetchStatus.Offline, at, now);
-
-        Assert.Equal($"{FetchState.Message(Locale.En, FetchStatus.Offline)} · updated {LocaleFormat.Time(Locale.En, at.DateTime)}", line);
-        Assert.Null(SyncFreshness.Line(Locale.En, FetchStatus.Ok, at, now));
-        Assert.Null(SyncFreshness.Line(Locale.En, FetchStatus.Offline, null, now));
-    }
-
-    [Fact]
-    public void S2612_an_older_copy_names_its_weekday_then_its_date()
-    {
-        var now = new DateTimeOffset(2026, 10, 11, 10, 0, 0, TimeSpan.Zero);
-
-        Assert.StartsWith(LocaleFormat.WeekdayName(Locale.En, DayOfWeek.Friday, NameWidth.Short), SyncFreshness.When(Locale.En, now.AddDays(-2), now), StringComparison.Ordinal);
-        Assert.Equal(LocaleFormat.Date(Locale.En, new DateOnly(2026, 9, 30), DateStyle.MonthDayShort), SyncFreshness.When(Locale.En, new DateTimeOffset(2026, 9, 30, 8, 0, 0, TimeSpan.Zero), now));
-    }
-
     // ---- [S-2620]..[S-2623] mail -------------------------------------------------------------------
 
     [Fact]

@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "Volum",
+  "widgetsA.catalog.volume.description": "Nivelul general de ieșire și dezactivarea sunetului",
+  "widgetsC.volume.noDevice": "Niciun dispozitiv de ieșire",
+  "widgetsC.volume.notConnected": "{device} nu este conectat",
+  "widgetsC.volume.settings.allow.label": "Permite modificări",
+  "widgetsC.volume.settings.keysNote": "Fă clic pe dală, apoi folosește săgețile sau + și −; M dezactivează sunetul.",
+  "widgetsC.volume.unavailable": "Sunetul nu este disponibil",
+  "panels.brightness.all": "Toate ecranele",
+  "panels.brightness.desc": "Un glisor pentru luminozitatea afișajului",
+  "panels.brightness.label": "Luminozitate",
+  "panels.brightness.none": "Nicio luminozitate de afișaj de setat",
+  "panels.brightness.own": "Doar ecranul pe care se află",
+  "panels.brightness.ownNone": "Luminozitatea acestui afișaj nu poate fi setată",
+  "panels.brightness.screensLabel": "Ecrane pe care le estompează"
+}

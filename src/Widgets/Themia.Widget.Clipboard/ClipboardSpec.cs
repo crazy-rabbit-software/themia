@@ -21,14 +21,11 @@ public static class ClipboardSpec
     public const string ColourLead = "colour:";
 
     public static KitSpec Spec { get; } = new(
-        KitRowLook.Rich,
         KitShow.Lead | KitShow.When,
         static () => string.Empty,
         static () => ClipboardStr.WidgetsA_Clipboard_Empty.Text(),
         KitTime.Compact)
     {
-        ClickRuns = true,
-
         // [S-21600] A copied text is a sentence: in two columns it was cut where one column said it whole.
         Flow = Sdk.Items.ItemFlow.One,
     };
@@ -90,8 +87,17 @@ public static class ClipboardSpec
             };
     }
 
+    /// <summary>[S-22105] An entry as the list draws it: its lines, its colour's swatch, and when it was copied where <paramref name="ages"/>.</summary>
+    public static Item Base(KitItem item, ItemDensity density, bool ages, DateTimeOffset now)
+        => KitText.Row(item, Spec, ages, now) with
+        {
+            Lead = item.Lead.Kind == KitLeadKind.None ? null : new ItemLead(string.Empty, Key: item.Lead.Value),
+            Lines = Lines(item, density),
+        };
+
     /// <summary>
-    /// [S-22107] What the list's small forms say (root [S-22110]): there is no count worth one, so the text copied last and its age; the texts after it. Where no text fits, <paramref name="glyph"/>.
+    /// [S-22107] What the list's small forms say (root [S-22110]): the text copied last and its age; the texts after it. Where no text fits,
+    /// how many there are; with none, <paramref name="glyph"/>.
     /// </summary>
     public static ListFace Face(Locale locale, IReadOnlyList<KitItem> items, DateTimeOffset now, ItemDensity density, bool ages, string glyph)
     {
@@ -101,12 +107,13 @@ public static class ClipboardSpec
             First = items.Count == 0 ? null : new ListFaceItem(items[0].Title)
             {
                 End = ages && items[0].When?.At is { } at ? new ItemFact(KitText.Compact(locale, at, now)) { Hold = KitText.CompactWidest(locale) } : null,
-                EndFrom = density == ItemDensity.Compact ? ItemRows.Narrow : ItemRows.Slim,
+                EndFrom = ItemRows.Slim,
                 Lead = items[0].Lead.Kind == KitLeadKind.None ? ItemLeadKind.None : ItemLeadKind.Mark,
                 Sentence = true,
             },
             Others = [.. items.Skip(1).Select(i => i.Title)],
             Row = density == ItemDensity.Compact ? 30 : 60,
+            Counts = items.Count == 0 ? [] : [ClipboardStr.Clipboard_Head_Entries.Plural(items.Count), items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)],
             Glyph = glyph,
         };
     }

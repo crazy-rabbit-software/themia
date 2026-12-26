@@ -13,7 +13,7 @@ using Windows.UI.Core;
 namespace Themia.Sdk.WinUI.Kit;
 
 /// <summary>
-/// [S-7037] [S-7038] The check layout (a look whose <see cref="IKitLook.Checks"/>: the check look's): rows with a check
+/// [S-7037] [S-7038] The check layout: rows with a check
 /// lead in one or two columns, filled column by column, whole lines only, the done group under its heading ([S-781], [S-782], [S-784]); a click on
 /// the check toggles it at once ([S-597]); the title renamed in place and new items typed into the add
 /// row under the list ([S-599], [S-600], [S-788], [S-3850]); a row dragged to a new place ([S-786]).
@@ -57,14 +57,11 @@ public sealed partial class KitList
     /// <summary>Whether an editor is open (the widget holds back what would rebuild it).</summary>
     public bool Editing => _editor is not null;
 
-    private bool Checked => _look.Checks;
-
     /// <summary>The check look's parts, in the list's rows: the host under the column header, the add row under it.</summary>
     private void BuildCheckParts()
     {
         _checks = new KitRowsPanel();
         _scroll.Content = _checks;
-        _scroll.VerticalAlignment = VerticalAlignment.Stretch;
         _checkHost = new KitListHost(_scroll, _checks);
         SetRow(_checkHost, 1);
 
@@ -177,7 +174,7 @@ public sealed partial class KitList
             // [S-784] A group's heading over its first row, where a heading earns its line.
             if (_plan.Headings && item.Group is { Heading: not null } group && (i == 0 || _items[i - 1].Group?.Key != group.Key))
             {
-                panel.Children.Add(_look.Heading(group, draw));
+                panel.Children.Add(SectionHeading.Make(group.Heading ?? string.Empty, _plan.HeadingHeight));
             }
 
             var row = Item(_look.Draw(item, draw), item, i);
@@ -209,7 +206,7 @@ public sealed partial class KitList
         var total = heights.Total;
 
         // [S-14811] Less the add row under them, at its own size.
-        var room = KitPlanner.ListHeight(_area) - (_addRow?.Element.Visibility == Visibility.Visible ? _plan.FootHeight : 0);
+        var room = KitChecks.ListHeight(_area) - (_addRow?.Element.Visibility == Visibility.Visible ? _plan.FootHeight : 0);
 
         // [S-14810] The lines keep their size: a longer list's viewport is the room, the last line in it cut by its end, never
         // ending in a heading ([S-639], KitChecks.ViewEnd).
@@ -351,7 +348,7 @@ public sealed partial class KitList
         ArgumentNullException.ThrowIfNull(item);
 
         var index = IndexOf(item.Id);
-        if (!Checked || index < 0 || index >= _rowElements.Count || _rowElements[index].Child is not RowBlock body)
+        if (index < 0 || index >= _rowElements.Count || _rowElements[index].Child is not RowBlock body)
         {
             return;
         }

@@ -12,7 +12,6 @@
   "desktop.tip.size": "Size: {size}",
   "desktop.tip.modified": "Date modified: {date}",
   "desktop.tip.created": "Date created: {date}",
-  "desktop.add.folder": "On the desktop",
   "desktop.rename.clash": "There's already an item with this name here.",
   "desktop.menu.view": "View",
   "desktop.menu.sortBy": "Sort by",

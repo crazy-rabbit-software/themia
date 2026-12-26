@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "Dung lượng sạc đầy",
   "details.battery.designCapacity": "Dung lượng thiết kế",
   "details.battery.cycles": "Số chu kỳ",
-  "details.battery.chargeRate": "Tốc độ sạc",
   "details.battery.dischargeRate": "Tốc độ xả",
   "details.battery.voltage": "Điện áp",
   "details.battery.temperature": "Nhiệt độ",

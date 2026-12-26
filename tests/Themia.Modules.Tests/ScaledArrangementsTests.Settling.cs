@@ -3,6 +3,7 @@ using Themia.Core.Desktop;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Storage;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Xunit;
@@ -68,7 +69,7 @@ public sealed partial class ScaledArrangementsTests
             var settled = world.Scaled.Settle(world.View, world.Surfaces[0], places, fences);
             if (settled is null)
             {
-                Assert.False(Coarser(world), $"run {run}: a coarser display settles a gesture");
+                Check.False(Coarser(world), $"run {run}: a coarser display settles a gesture");
                 continue;
             }
 
@@ -87,11 +88,11 @@ public sealed partial class ScaledArrangementsTests
             {
                 moved++;
                 var stands = FenceCells.Standing(world.On(0).Find(id)!, world.On(0).Grid);
-                Assert.True(Lattice.Same(at!.Value, stands), $"run {run}: {id} shown at {at}, stands at {stands}");
+                Check.True(Lattice.Same(at!.Value, stands), $"run {run}: {id} shown at {at}, stands at {stands}");
             }
         }
 
-        Assert.True(asked > 40 && moved > 40, $"{asked} asked, {moved} moved");
+        Check.True(asked > 40 && moved > 40, $"{asked} asked, {moved} moved");
     }
 
     [Fact]
@@ -176,12 +177,12 @@ public sealed partial class ScaledArrangementsTests
             world.Scaled.Close(world.State, world.Surfaces, edits: true);
             world.Refresh();
 
-            Assert.True(settled.Search.Done, $"run {run}: the landing asked another");
+            Check.True(settled.Search.Done, $"run {run}: the landing asked another");
             for (var i = 0; i < plan.Added.Count; i++)
             {
                 landed++;
                 var stands = FenceCells.Standing(world.On(0).Find(plan.Added[i].Id)!, world.On(0).Grid);
-                Assert.True(Lattice.Same(settled.Place(ghost.Added[i].Id)!.Value, stands), $"run {run}: {plan.Added[i].Id}");
+                Check.True(Lattice.Same(settled.Place(ghost.Added[i].Id)!.Value, stands), $"run {run}: {plan.Added[i].Id}");
             }
         }
 

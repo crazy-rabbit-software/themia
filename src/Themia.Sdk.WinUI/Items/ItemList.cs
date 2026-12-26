@@ -101,6 +101,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// <summary>Delete on the item under the keyboard cursor (a drive's Eject, a dismissal); null: the key is not this list's.</summary>
     public Action<Item>? Deleted { get; set; }
 
+    /// <summary>[S-7020] Ctrl+C on the item under the keyboard cursor (its first copy); null: the key is not this list's.</summary>
+    public Action<Item>? Copied { get; set; }
+
     /// <summary>A picture only the widget draws for a lead with a key (an app's icon, a contact's photo).</summary>
     public Func<ItemLead, double, FrameworkElement?>? Lead { get; set; }
 
@@ -132,7 +135,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     {
         get
         {
-            var (width, height) = ItemLayout.Size(_style, _draw.Shape, _style == ItemStyle.RowList && _cells is { AcrossWidth: null, Icon: null } ? ItemCells.Base with { AcrossWidth = FamilyShape.Row3 } : _cells, Grid());
+            var (width, height) = ItemLayout.Size(_style, _draw.Shape, Stood, Grid());
             if (_style is ItemStyle.Grid or ItemStyle.RowList)
             {
                 return new HeadItem(width, height);
@@ -201,9 +204,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
     }
 
     /// <summary>
-    /// [S-18685] Whether its items are a single item's face drawn alone (<see cref="ItemFace"/>): in the tile they stand
-    /// side by side across the whole card and scale as one (WR-60, <see cref="Themia.Sdk.Bases.TileLayout.Alone"/>); a list's
-    /// tiles keep their fixed cells (false, the default).
+    /// Whether its items are a single item's face drawn alone (<see cref="ItemFace"/>); false, the default: a
+    /// list's.
     /// </summary>
     public bool Alone
     {
@@ -243,13 +245,11 @@ public sealed partial class ItemList : Panel, IStatusRoom
         get => _cells;
         set
         {
-            var own = OwnCell;
             var icon = _cells.Icon;
             _cells = value ?? ItemCells.Base;
 
-            // [S-18646] A grid's items are the tile on the base's cells; in a kind's own cells its stack: made again. [S-19900]
-            // In the desktop's icon cell they are the icon face, built for its size and layout: made again where either changes.
-            if (own != OwnCell || icon != _cells.Icon)
+            // [S-19900] The icon face is built for its cell's size and layout: made again where either changes.
+            if (icon != _cells.Icon)
             {
                 Unmake();
             }
@@ -258,11 +258,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
         }
     }
 
-    /// <summary>
-    /// [S-18646] Whether the kind states its own cell for the arrangement (the forecast's day): its grid draws the stack of its
-    /// parts, not the tile (a row list is a kind's own columns alone, [S-16942]).
-    /// </summary>
-    private bool OwnCell => _style == ItemStyle.Grid && _cells.CellWidth is not null;
+    /// <summary>The cells its items stand in now: a Grid's and a Horizontal list's always the desktop's icon cell, whatever was set last ([S-19900], [S-19940]).</summary>
+    private ItemCells Stood => (_style is ItemStyle.Grid or ItemStyle.RowList) && _cells.Icon is null ? ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below) : _cells;
 
     /// <summary>
     /// [S-20054] What the widget stands on, which its view tells (<see cref="Themia.App.Widgets.IWidgetGrounds"/>): Transparent, its items
@@ -362,12 +359,6 @@ public sealed partial class ItemList : Panel, IStatusRoom
         InvalidateMeasure();
     }
 
-    /// <summary>
-    /// [S-18649] The kind's widest value (<see cref="Themia.Sdk.Bases.ITileValue"/>), from its config: every tile draws its value
-    /// at the one step it fits (WR-51); null for none.
-    /// </summary>
-    public Themia.Sdk.Kit.ReadoutText? TileWidest { get; set; }
-
     /// <summary>The item views made, taken down and shown again for <paramref name="items"/>.</summary>
     private void Fill(IReadOnlyList<Item> items, ItemDraw draw, IReadOnlyList<ItemPart>? parts)
     {
@@ -375,7 +366,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         _items = items;
         _grouped = ItemStack.Needed(items);
         ClearLines();
-        _draw = draw with { Widest = TileWidest };
+        _draw = draw;
         _parts = parts ?? [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.Bar, ItemPart.End];
 
         // [S-17180] An item's bar place is how it is built: made again where it moves. [S-20604] So is a row that was one item's
@@ -395,7 +386,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
         while (_views.Count < items.Count)
         {
-            var view = new ItemView(_host, _style, draw.Shape.BarAt, OwnCell, _cells.Icon, listed: !_alone) { ScalesTile = _alone };
+            var view = new ItemView(_host, _style, draw.Shape.BarAt, Stood.Icon, listed: !_alone);
             view.Lead.Own = Lead;
             Hook(view);
             _views.Add(view);
@@ -437,7 +428,6 @@ public sealed partial class ItemList : Panel, IStatusRoom
         Arrangement = config.Arrangement;
         Titles = config.ColumnTitles;
         PartTitle ??= Themia.Sdk.Items.ItemParts.Name;
-        TileWidest = config.TileWidest(Themia.Core.Localization.Strings.Current);
         Show(items, new ItemDraw(config.HiddenParts, shape, stock), ItemOrder.Shown(offered, config));
     }
 
@@ -568,8 +558,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     private ItemField? FieldOf(ItemColumn column) => (Fields ?? ItemTable.Fields).FirstOrDefault(f => f.Part == column.Part && f.Cell == column.Cell);
 
-    /// <summary>[S-21591] The list's one class of lead (<see cref="ItemLeads.OfList"/>).</summary>
-    private ItemLeadKind? Leads() => _draw.Hidden.Contains(ItemPart.Lead) || _items.Count == 0 ? null : ItemLeads.OfList(_items);
+    /// <summary>[S-21591] The list's one class of lead (<see cref="ItemLeads.OfList"/>); null: each item's own.</summary>
+    private ItemLeadKind? Leads() => _draw.Shape.OwnLeads || _draw.Hidden.Contains(ItemPart.Lead) || _items.Count == 0 ? null : ItemLeads.OfList(_items);
 
     /// <summary>[S-21593] The widest end of a list's items: a bar or a slider on their one line stands before it, and in every item size their parts come and go by it, all alike; 0 for a table and for cells.</summary>
     private double LineEnd() => Math.Max(LineEnd(ItemEndKind.Reading), LineEnd(ItemEndKind.Text));
@@ -642,11 +632,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
         // [S-19940] With nothing to lay (a state) a row list asks its cells for no size: a kind that is leaving the Horizontal
         // list may have put the base's cells back before its next items bring the new arrangement.
         => _items.Count == 0 && _style == ItemStyle.RowList ? new ItemLay(_style, true, 1, 0, 0, 0, 0, 0, []) { Viewport = width }
-            : _alone && _style == ItemStyle.Grid && !OwnCell
-            ? new ItemLay(_style, true, Math.Max(1, _items.Count), width / Math.Max(1, _items.Count), 0, 1, 0, 0, Themia.Sdk.Bases.TileLayout.Alone(_items.Count, width, height)) { Viewport = width }
             : LoneRow ? new ItemLay(_style, false, 1, height, 0, 1, 0, 0, [new ItemPlace(0, 0, 0, width, height)]) { Viewport = height }
             : Groups ? ItemLayout.Grouped(_style, _items, width, height, _ground, _draw.Shape, Grid(), _first, TitlesOver)
-            : ItemLayout.Lay(_style, _items.Count, width, height, _ground, _draw.Shape, _cells, Grid(), _first, TitlesOver);
+            : ItemLayout.Lay(_style, _items.Count, width, height, _ground, _draw.Shape, Stood, Grid(), _first, TitlesOver);
 
     /// <summary>[S-2139] [S-20495] The design's divider over every row that follows another the card shows (<see cref="RowDividers.Over"/>).</summary>
     private void Divide(ItemLay lay)
@@ -861,8 +849,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
         _roomed = top;
 
-        // [S-18676] A last column cut by the card's edge shows only what reaches it; a table under its titles: the titles' end.
-        var before = top?.Room(_statusRoom, box is { } shown ? _arranged.Width - shown.X : double.PositiveInfinity);
+        // A table under its titles: the titles' end.
+        var before = top?.Room(_statusRoom);
         KitStatus.Before(this, titled ? TitlesRoom(_statusRoom) : before);
     }
 
@@ -961,6 +949,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
                 return ItemMenu.Open(_views[_cursor], menu(_items[_cursor]));
             case WidgetKey.Delete when _cursor >= 0 && Deleted is { } deleted:
                 deleted(_items[_cursor]);
+                return true;
+            case WidgetKey.Copy when _cursor >= 0 && Copied is { } copied:
+                copied(_items[_cursor]);
                 return true;
             case WidgetKey.Escape:
                 MoveCursor(-1);

@@ -1,9 +1,0 @@
-{
-  "panels.brightness.all": "सर्व स्क्रीन",
-  "panels.brightness.desc": "डिस्प्ले ब्राइटनेससाठी एक स्लायडर",
-  "panels.brightness.label": "ब्राइटनेस",
-  "panels.brightness.none": "सेट करण्यासाठी डिस्प्ले ब्राइटनेस नाही",
-  "panels.brightness.own": "फक्त ती असलेली स्क्रीन",
-  "panels.brightness.ownNone": "या डिस्प्लेचा ब्राइटनेस सेट करता येत नाही",
-  "panels.brightness.screensLabel": "मंद होणाऱ्या स्क्रीन"
-}

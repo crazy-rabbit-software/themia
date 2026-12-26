@@ -118,9 +118,6 @@ internal sealed partial class FontPicker : Grid, ISearchPicker
         _list.Loaded += (_, _) => ScrollToChosen();
     }
 
-    /// <summary>Put the caret in the search box.</summary>
-    public void FocusSearch() => _box.FocusEnd();
-
     /// <inheritdoc/>
     public SearchBox Box => _box;
 

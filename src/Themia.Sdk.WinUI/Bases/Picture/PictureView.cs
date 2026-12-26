@@ -139,20 +139,20 @@ public sealed partial class PictureView : Grid
 
     /// <summary>
     /// [S-18710] Draw <paramref name="spec"/>'s parts: the foot item's base, place and when it shows, the chip's room. The item's
-    /// view is made again only when its base changes, or when it stood in a lone row's form and is a list's now (that form does not go back).
+    /// view is made again only when its base changes.
     /// </summary>
     public void Use(PictureSpec spec)
     {
         ArgumentNullException.ThrowIfNull(spec);
         _spec = spec;
-        if (spec.Item != _itemBase || (spec.ItemFit is { Listed: true } && _item?.Fitted is not null))
+        if (spec.Item != _itemBase)
         {
             if (_item is not null)
             {
                 _foot.Take(null);
             }
 
-            _item = spec.Item is { } itemBase && itemBase != ItemBase.Tile ? new ItemView(_host, ItemBases.Style(itemBase)) : null;
+            _item = spec.Item is { } itemBase ? new ItemView(_host, ItemBases.Style(itemBase)) : null;
             _itemBase = _item is null ? null : spec.Item;
             if (_item is not null)
             {
@@ -224,22 +224,6 @@ public sealed partial class PictureView : Grid
         Lay();
     }
 
-    /// <summary>
-    /// [S-18721] Light the foot item as the item a click on the card acts on (<paramref name="state"/>: under the pointer, pressed
-    /// or at rest): the item layer's fill over its whole band, edge to edge, under its parts; nothing moves or changes size
-    /// (WR-12). A widget whose picture covers the card's own light calls it (its <c>OpensLight</c>'s paint).
-    /// </summary>
-    public void LightItem(ItemState state)
-    {
-        var lit = state != ItemState.Rest;
-        if (lit)
-        {
-            ItemFill.Paint(_footLight, ItemRole.Row, state);
-        }
-
-        _footLight.Visibility = lit ? Visibility.Visible : Visibility.Collapsed;
-    }
-
     /// <summary>[S-18714] Say <paramref name="state"/> in place of the picture, the chip and the item.</summary>
     public void Say(ItemListState state)
     {
@@ -278,7 +262,6 @@ public sealed partial class PictureView : Grid
         if (lay.Item is { } at)
         {
             _foot.Fits = _spec.ItemRoom is not null;
-            _foot.At = _spec.ItemFit;
             _foot.Height = at.Height;
             if (lay.Controls != _controls)
             {

@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "フル充電容量",
   "details.battery.designCapacity": "設計容量",
   "details.battery.cycles": "サイクル数",
-  "details.battery.chargeRate": "充電レート",
   "details.battery.dischargeRate": "放電レート",
   "details.battery.voltage": "電圧",
   "details.battery.temperature": "温度",

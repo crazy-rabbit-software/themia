@@ -64,46 +64,10 @@ public static class ContactRules
         return string.Join(" · ", parts);
     }
 
-    /// <summary>[S-581] The one secondary field of a compact row: email, else company, else phone.</summary>
-    public static string CompactDetail(Contact contact)
-        => FirstOf(contact.Email, contact.Company, contact.Phone);
-
     private static string FirstOf(params string?[] values)
         => values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v))?.Trim() ?? string.Empty;
 
     // ---- keys ([S-1277]) -------------------------------------------------------------------------
-
-    /// <summary>
-    /// [S-1277] The selection after a key, over the people on screen in order (the classic S-31):
-    /// Up / Down move by one (from nothing, Down picks the first and Up the last), Home / End jump,
-    /// Escape clears. Other keys leave it; a selection no longer on screen starts over.
-    /// [S-1983] Page Up / Page Down jump <see cref="ListKeys.PageStep"/> people (from nothing, the first).
-    /// </summary>
-    public static string? MoveSelection(IReadOnlyList<string> ids, string? current, WidgetKey key)
-    {
-        if (key == WidgetKey.Escape)
-        {
-            return null;
-        }
-
-        if (ids.Count == 0)
-        {
-            return current;
-        }
-
-        var index = current is null ? -1 : ids.ToList().IndexOf(current);
-
-        return key switch
-        {
-            WidgetKey.Down => ids[index < 0 ? 0 : Math.Min(ids.Count - 1, index + 1)],
-            WidgetKey.Up => ids[index < 0 ? ids.Count - 1 : Math.Max(0, index - 1)],
-            WidgetKey.PageDown => ids[index < 0 ? 0 : Math.Min(ids.Count - 1, index + ListKeys.PageStep)],
-            WidgetKey.PageUp => ids[index < 0 ? 0 : Math.Max(0, index - ListKeys.PageStep)],
-            WidgetKey.Home => ids[0],
-            WidgetKey.End => ids[^1],
-            _ => current,
-        };
-    }
 
     /// <summary>
     /// [S-1277] What Enter does to a selected person (the classic S-32): write to them when they have

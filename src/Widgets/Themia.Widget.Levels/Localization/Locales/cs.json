@@ -1,0 +1,17 @@
+{
+  "$comment": "Machine-written translations: every string in this file needs native review.",
+  "widget.volume.label": "Hlasitost",
+  "widgetsA.catalog.volume.description": "Hlavní úroveň výstupu a ztlumení",
+  "widgetsC.volume.noDevice": "Žádné výstupní zařízení",
+  "widgetsC.volume.notConnected": "{device} není připojeno",
+  "widgetsC.volume.settings.allow.label": "Povolit změny",
+  "widgetsC.volume.settings.keysNote": "Klikni na dlaždici a použij šipky nebo + a −, M ztlumí.",
+  "widgetsC.volume.unavailable": "Zvuk není k dispozici",
+  "panels.brightness.all": "Všechny obrazovky",
+  "panels.brightness.desc": "Jeden posuvník pro jas displeje",
+  "panels.brightness.label": "Jas",
+  "panels.brightness.none": "Není jas displeje, který by šel nastavit",
+  "panels.brightness.own": "Jen obrazovka, na které je",
+  "panels.brightness.ownNone": "Jas tohoto displeje nejde nastavit",
+  "panels.brightness.screensLabel": "Obrazovky, které ztlumí"
+}

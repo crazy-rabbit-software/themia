@@ -174,17 +174,6 @@ public static class ForecastSay
             ];
     }
 
-    /// <summary>The first day's own words: "Light rain, 75%", "Rain, 75%", "Overcast".</summary>
-    public static IReadOnlyList<string> Now(ForecastWeek week)
-    {
-        ArgumentNullException.ThrowIfNull(week);
-        var (day, locale) = (week.Days[0], week.Locale);
-        var (said, brief) = (WeatherReport.Describe(locale, day.Code), WeatherWords.Brief(locale, day.Code));
-        var chance = WeatherWords.IsWet(day) ? WeatherReport.Chance(locale, day.PrecipitationChance) : string.Empty;
-        string With(string sky) => WeatherForecastStr.Forecast_Now.Format(locale, ("sky", sky), ("chance", chance));
-        return [.. (chance.Length > 0 ? new[] { With(said), With(brief), brief } : [said, brief]).Distinct(StringComparer.Ordinal)];
-    }
-
     /// <summary>"Rain", or "Snow" where every day named is one of snow.</summary>
     private static string Word(Locale locale, IEnumerable<ForecastDay> days)
         => (days.All(d => WeatherReport.Look(d.Code) == WeatherLook.Snow) ? WeatherForecastStr.Forecast_Snow : WeatherForecastStr.Forecast_Rain).Text(locale);
@@ -196,41 +185,12 @@ public static class ForecastSay
         => [.. new[] { Day(week, day), Day(week, day, NameWidth.Short) }.Select(say).Distinct(StringComparer.Ordinal)];
 }
 
-/// <summary>[S-21210] [S-21211] What the title bar says, and the forecast's sheet of today alone for the answer frame. Pure.</summary>
+/// <summary>[S-21210] What the title bar, the tooltips and the rolled-up bar say. Pure.</summary>
 public static class ForecastSheet
 {
     /// <summary>[S-21210] The sentence as the title bar says it at its end, longest first; quiet, as a list's phrase is.</summary>
     public static IReadOnlyList<IReadOnlyList<MeterRun>> Bar(ForecastWeek week)
         => [.. ForecastSay.Answer(week).Select(words => (IReadOnlyList<MeterRun>)[new MeterRun(words, MeterStep.Caption, ColourRole.TextSecondary)])];
-
-    /// <summary>[S-21211] Today alone, for a card with no room for days, the same in every style.</summary>
-    public static AnswerSheet Small(ForecastWeek week, string? stale)
-    {
-        ArgumentNullException.ThrowIfNull(week);
-        var (day, old) = (week.Days[0], stale is not null);
-        var name = WeatherWords.Day(week.Locale, day.Day, week.Today, NameWidth.Short);
-        var both = WeatherWords.HighLow(day);
-        var now = Texts(week, ForecastSay.Now(week));
-        var next = Texts(week, ForecastSay.Answer(week));
-        return new AnswerSheet
-        {
-            Tag = [both, WeatherReport.Degrees(day.High)],
-            PairName = [name],
-            PairValue = [both],
-            Stack = [AnswerLine.Pictured, AnswerLine.Caption(name), new AnswerLine([both, WeatherReport.Degrees(day.High)], AnswerType.CaptionStrong).Aged(old)],
-            TwoLines = [AnswerLine.Caption(name) with { Picture = true }, AnswerLine.Strong(both).Aged(old)],
-            Tile = [AnswerLine.Caption(name) with { Picture = true }, AnswerLine.Title(both).Aged(old), AnswerLine.Caption(now) with { Role = ColourRole.TextPrimary }, AnswerLine.Caption(next)],
-
-            // Its chance outranks the line beside it: the bare sky is the last resort.
-            Answer = [.. now.Take(Math.Max(1, now.Count - 1))],
-            AnswerElse = now,
-            Line = next,
-            Figure = WeatherWords.HeldHighLow(day),
-            FigureLine = name,
-            Picture = true,
-            Stale = stale,
-        };
-    }
 
     /// <summary>What the pointer reads of the card: the sentence, the wet days, how old it is.</summary>
     public static string Tooltip(ForecastWeek week, string? stale)
@@ -259,8 +219,4 @@ public static class ForecastSheet
 
     /// <summary>The skies a rolled-up bar shows.</summary>
     private const int Skies = 5;
-
-    /// <summary>The wordings, each with the room of the longest weekdays held for the days it names.</summary>
-    private static IReadOnlyList<AnswerText> Texts(ForecastWeek week, IReadOnlyList<string> words)
-        => [.. words.Select(w => week.Days.Aggregate((AnswerText)w, (text, day) => day.Day == week.Today ? text : WeatherWords.OnAnyDay(week.Locale, text, day.Day, week.Today)))];
 }

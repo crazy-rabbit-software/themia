@@ -1,4 +1,5 @@
 using Themia.Core.Model;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
@@ -64,15 +65,15 @@ public sealed class PadLayoutTests
                 var slack = bare ? PadLayout.Overhang : 0;
                 foreach (var p in parts)
                 {
-                    Assert.True(new[] { p.X, p.Y, p.Width, p.Height }.All(v => v == Math.Round(v)), $"{w}x{h} {p}");
-                    Assert.True(p.X >= -slack && p.Y >= 0 && p.X + p.Width <= w + slack && p.Y + p.Height <= body, $"{w}x{h} {p}");
+                    Check.True(new[] { p.X, p.Y, p.Width, p.Height }.All(v => v == Math.Round(v)), $"{w}x{h} {p}");
+                    Check.True(p.X >= -slack && p.Y >= 0 && p.X + p.Width <= w + slack && p.Y + p.Height <= body, $"{w}x{h} {p}");
                 }
 
                 for (var i = 0; i < parts.Length; i++)
                 {
                     for (var j = i + 1; j < parts.Length; j++)
                     {
-                        Assert.False(Meet(parts[i], parts[j]), $"{w}x{h} {parts[i]} {parts[j]}");
+                        Check.False(Meet(parts[i], parts[j]), $"{w}x{h} {parts[i]} {parts[j]}");
                     }
                 }
             }
@@ -96,8 +97,8 @@ public sealed class PadLayoutTests
 
         foreach (var (w, h) in Boxes())
         {
-            Assert.True(Says(w, h).IsSubsetOf(Says(w + 10, h)), $"{w}x{h} wider");
-            Assert.True(Says(w, h).IsSubsetOf(Says(w, h + 10)) || (h < 40 && w < 100), $"{w}x{h} higher");
+            Check.True(Says(w, h).IsSubsetOf(Says(w + 10, h)), $"{w}x{h} wider");
+            Check.True(Says(w, h).IsSubsetOf(Says(w, h + 10)) || (h < 40 && w < 100), $"{w}x{h} higher");
         }
     }
 
@@ -169,9 +170,9 @@ public sealed class PadLayoutTests
                 foreach (var (w, h) in Boxes())
                 {
                     var here = At(w, h);
-                    Assert.True(here is > 0 and <= 1, $"{w}x{h}");
-                    Assert.True(At(w + 10, h) >= here - 1e-9, $"{wide}/{aspect} {w}x{h} wider");
-                    Assert.True(At(w, h + 10) >= here - 1e-9, $"{wide}/{aspect} {w}x{h} higher");
+                    Check.True(here is > 0 and <= 1, $"{w}x{h}");
+                    Check.True(At(w + 10, h) >= here - 1e-9, $"{wide}/{aspect} {w}x{h} wider");
+                    Check.True(At(w, h + 10) >= here - 1e-9, $"{wide}/{aspect} {w}x{h} higher");
                 }
             }
         }
@@ -207,11 +208,11 @@ public sealed class PadLayoutTests
                 var view = PadFrame.Drawn(strokes, made, plan);
                 var (left, top) = (view.Frame.X + (ink.X * view.Scale), view.Frame.Y + (ink.Y * view.Scale));
                 var (right, bottom) = (w - left - (ink.Width * view.Scale), body - top - (ink.Height * view.Scale));
-                Assert.True(left >= inset - 1e-6 && right >= inset - 1e-6 && bottom >= inset - 1e-6 && top >= (plan.Titled ? 0 : inset) - 1e-6, $"{w}x{h} {left} {top} {right} {bottom}");
+                Check.True(left >= inset - 1e-6 && right >= inset - 1e-6 && bottom >= inset - 1e-6 && top >= (plan.Titled ? 0 : inset) - 1e-6, $"{w}x{h} {left} {top} {right} {bottom}");
                 if (view.Scale < 1 && Math.Abs((ink.Width * view.Scale) - (w - (2 * inset))) < 1e-6)
                 {
                     tight++;
-                    Assert.True(Math.Abs(left - inset) < 1e-6 && Math.Abs(right - inset) < 1e-6, $"{w}x{h} {left} {right}");
+                    Check.True(Math.Abs(left - inset) < 1e-6 && Math.Abs(right - inset) < 1e-6, $"{w}x{h} {left} {right}");
                 }
             }
 
@@ -228,7 +229,7 @@ public sealed class PadLayoutTests
             {
                 for (var h = 30; h < 80; h += 10)
                 {
-                    Assert.True(PadLayout.Lay(Ask(w, h, name: name)).Strip || !PadLayout.Lay(Ask(w, h + 10, name: name)).Strip, $"{name} {w}x{h}");
+                    Check.True(PadLayout.Lay(Ask(w, h, name: name)).Strip || !PadLayout.Lay(Ask(w, h + 10, name: name)).Strip, $"{name} {w}x{h}");
                 }
             }
         }
@@ -241,13 +242,15 @@ public sealed class PadLayoutTests
         {
             for (var h = 20; h < 90; h += 10)
             {
-                Assert.True(PadLayout.Lay(Ask(w, h)).Name.Width > 0, $"{w}x{h}");
+                Check.True(PadLayout.Lay(Ask(w, h)).Name.Width > 0, $"{w}x{h}");
             }
         }
     }
 
-    private static IEnumerable<(double W, double H)> Boxes()
-        => from w in Enumerable.Range(2, 79) from h in Enumerable.Range(2, 79) select (w * 10.0, h * 10.0);
+    /// <summary>Every cell to 300, over it every fourth to 800 (<see cref="BoxSides"/>), and each side of the pad's own turn at 400.</summary>
+    private static readonly int[] Sides = BoxSides.Of(0).Turning(400);
+
+    private static IEnumerable<(double W, double H)> Boxes() => from w in Sides from h in Sides select ((double)w, (double)h);
 
     private static bool Meet(GraphBox a, GraphBox b)
         => a.X < b.X + b.Width && b.X < a.X + a.Width && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height;

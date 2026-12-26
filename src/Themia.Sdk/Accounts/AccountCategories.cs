@@ -17,7 +17,7 @@ public static class AccountCategories
 
     /// <summary>
     /// [S-3563] The categories an account of a provider offering <paramref name="offered"/> has a switch for, in the
-    /// page's order. A kit service's feature (its provider's id) is no category: such an account has none.
+    /// page's order. A provider's own feature is no category: such an account has none.
     /// </summary>
     public static IReadOnlyList<FeatureId> Of(FeatureSet offered)
     {

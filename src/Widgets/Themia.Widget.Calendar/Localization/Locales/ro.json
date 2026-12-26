@@ -9,7 +9,6 @@
   "styles.calendar.week": "Săptămână",
   "styles.calendar.year": "An",
   "widgetsA.calendar.allDayOn": "Toată ziua · {date}",
-  "widgetsA.calendar.birthday": "Zi de naștere",
   "widgetsA.calendar.noEvents": "Niciun eveniment",
   "widgetsA.calendar.previous": "Anterior",
   "widgetsA.calendar.settings.agendaRange.days": {

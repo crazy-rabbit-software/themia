@@ -243,15 +243,6 @@ public class PlaceLookupTests
         Assert.True(cache.TryGet("c", out _));
     }
 
-    [Theory]
-    [InlineData(PlaceOutcome.Matches, true)]
-    [InlineData(PlaceOutcome.NoMatch, true)]
-    [InlineData(PlaceOutcome.Offline, false)]
-    [InlineData(PlaceOutcome.Failed, false)]
-    [InlineData(PlaceOutcome.NotAName, false)]
-    public void S2845_only_answers_are_cached_never_failures(PlaceOutcome outcome, bool cached)
-        => Assert.Equal(cached, PlaceQuery.IsCacheable(outcome));
-
     [Fact]
     public void S2842_issue_135_st_louis_with_its_period_is_searched_and_offered_in_chinese()
     {

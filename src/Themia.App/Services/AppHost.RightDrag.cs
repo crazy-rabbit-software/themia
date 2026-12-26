@@ -50,7 +50,7 @@ internal sealed partial class AppHost
     {
         // ignore: whether one was left over; a new drag ends it
         _ = CancelRightDrag();
-        FinishRename();
+        _renaming?.Finish();
         GestureOn(surface);
         LayoutDesk();
         _desk.Context(key);

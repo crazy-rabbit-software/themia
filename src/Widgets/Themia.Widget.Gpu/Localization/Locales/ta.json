@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "ஒரு கிராஃபிக்ஸ் அட்டையின் சுமை",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "கிராஃபிக்ஸ் அடாப்டர் இல்லை"
 }

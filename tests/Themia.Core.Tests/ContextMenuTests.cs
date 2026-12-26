@@ -259,14 +259,6 @@ public sealed class ContextMenuTests
     }
 
     [Fact]
-    public void S12950_no_menu_has_a_lock_widgets_line()
-    {
-        Assert.DoesNotContain(Enum.GetNames<ShellCommand>(), n => n.Contains("Lock", StringComparison.Ordinal));
-        Assert.DoesNotContain(Enum.GetNames<Desktop.DesktopMenuCommand>(), n => n.Contains("Lock", StringComparison.Ordinal));
-        Assert.DoesNotContain(Enum.GetNames<Themia.Core.Widgets.FileCommand>(), n => n.Contains("Lock", StringComparison.Ordinal));
-    }
-
-    [Fact]
     public void S1758_in_edit_mode_the_card_menu_keeps_its_editing_commands()
     {
         var items = ShellMenus.ForCard(Card(edit: true));

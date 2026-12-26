@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -162,9 +161,6 @@ public sealed class MetricFitTests
         Assert.All(views, t => Assert.DoesNotContain(t.GetMethods(Own), m => m.Name is "ApplySize" or "MeasureOverride" or "ArrangeOverride"));
     }
 
-    private static string Fixture([CallerFilePath] string here = "")
-        => File.ReadAllText(Path.Combine(Path.GetDirectoryName(here)!, "Fixtures", "state-every-kind.json"));
-
     [Theory]
     [InlineData("thinRow", "bars")]
     [InlineData("row", "bars")]
@@ -174,7 +170,7 @@ public sealed class MetricFitTests
     [InlineData("gauge", "gauge")]
     public void S21972_a_drive_s_free_space_saved_in_a_style_it_had_is_the_card_and_as_the_gauge_stays_one(string saved, string style)
     {
-        var root = JsonNode.Parse(Fixture())!.AsObject();
+        var root = JsonNode.Parse(EveryKind.Json)!.AsObject();
         var widget = root["views"]![0]!["widgets"]!.AsArray().Single(w => (string?)w!["id"] == "w00")!;
         widget["config"] = JsonNode.Parse($$"""{ "kind": "driveFree", "style": "{{saved}}" }""");
         var result = StateDocument.Parse(root.ToJsonString());
@@ -187,7 +183,7 @@ public sealed class MetricFitTests
     [Fact]
     public void S21972_a_card_saved_in_a_style_that_is_gone_loads_as_the_card_loudly_its_old_settings_dropped()
     {
-        var root = JsonNode.Parse(Fixture())!.AsObject();
+        var root = JsonNode.Parse(EveryKind.Json)!.AsObject();
         var widget = root["views"]![0]!["widgets"]!.AsArray().Single(w => (string?)w!["id"] == "w00")!;
         widget["config"] = JsonNode.Parse("""{ "kind": "weatherCloudCover", "trend": "Line", "style": "graphBelow", "detail": "Detailed" }""");
         var result = StateDocument.Parse(root.ToJsonString());

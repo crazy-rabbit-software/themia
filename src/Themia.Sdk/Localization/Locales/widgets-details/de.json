@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "Volle Ladekapazität",
   "details.battery.designCapacity": "Nennkapazität",
   "details.battery.cycles": "Ladezyklen",
-  "details.battery.chargeRate": "Laderate",
   "details.battery.dischargeRate": "Entladerate",
   "details.battery.voltage": "Spannung",
   "details.battery.temperature": "Temperatur",

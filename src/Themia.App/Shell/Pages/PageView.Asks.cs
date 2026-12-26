@@ -111,12 +111,6 @@ internal sealed partial class PageView
         return true;
     }
 
-    /// <summary>[S-2351] Nothing asked any more (another card opened, a tab, the page going): closed without a drawing of its own.</summary>
-    private void DropAsk()
-    {
-        _nav.Asks.Cancel();
-    }
-
     /// <summary>[S-3549] A tool used (its click, its key on its row): one that asks first asks ([S-3727]); any other does its thing.</summary>
     private void UseTool(PageTool tool)
     {

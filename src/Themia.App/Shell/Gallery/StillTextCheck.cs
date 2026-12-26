@@ -73,7 +73,7 @@ internal static class StillTextCheck
                         var design = plain.Clone();
                         look.Change?.Invoke(design);
                         DesignApplier.Apply(design);
-                        var host = new NoticeRender.RenderCardHost(harness.Ticker) { Design = design, FixtureState = state };
+                        var host = new NoticeRender.RenderCardHost(harness.Ticker) { Design = design };
                         var label = $"{state} {size.Item1:0}x{size.Item2:0} {look.Name}";
                         await OneAsync(report, cards, host, new CheckedSize(state, size.Item1, size.Item2), state, look.Bar, elsewhere, label).ConfigureAwait(true);
                     }
@@ -207,7 +207,7 @@ internal static class StillTextCheck
         var design = plain.Clone();
         design.Theme = AppTheme.Light;
         DesignApplier.Apply(design);
-        var host = new NoticeRender.RenderCardHost(harness.Ticker) { Design = design, FixtureState = "marks" };
+        var host = new NoticeRender.RenderCardHost(harness.Ticker) { Design = design };
         if (await StandAsync(page, host, new CheckedSize("marks", 300, 400), "marks", bar: true, "design").ConfigureAwait(true) is not { } stood)
         {
             report.Fail("design: no text stands");
@@ -252,7 +252,7 @@ internal static class StillTextCheck
     private static async Task LongAsync(CheckReport report, Canvas page, RenderHarness harness, DesignState plain)
     {
         DesignApplier.Apply(plain);
-        var host = new NoticeRender.RenderCardHost(harness.Ticker) { Design = plain, FixtureState = "sample" };
+        var host = new NoticeRender.RenderCardHost(harness.Ticker) { Design = plain };
         var stood = (await StandAsync(page, host, new CheckedSize("sample", 300, 230), "sample", bar: true, "long").ConfigureAwait(true))!.Value;
         foreach (var lines in new[] { 300, 1000, 3000 })
         {

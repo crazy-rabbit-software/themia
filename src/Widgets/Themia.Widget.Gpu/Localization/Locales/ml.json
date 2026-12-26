@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "ഒരു ഗ്രാഫിക്സ് കാർഡിന്റെ ലോഡ്",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "ഗ്രാഫിക്സ് അഡാപ്റ്ററില്ല"
 }

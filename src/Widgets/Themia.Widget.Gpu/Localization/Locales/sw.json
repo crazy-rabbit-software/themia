@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "Mzigo wa kadi moja ya michoro",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "Hakuna adapta ya michoro"
 }

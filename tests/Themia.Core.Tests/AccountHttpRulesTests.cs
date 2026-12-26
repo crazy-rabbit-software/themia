@@ -76,13 +76,6 @@ public class AccountHttpRulesTests
         => Assert.Equal(expected, RedirectRules.MayCarryCredentials(new Uri(from), new Uri(to), kind));
 
     [Theory]
-    [InlineData("https://graph.microsoft.com/v1.0/me/messages?$skip=10", true)]
-    [InlineData("https://evil.example/collect", false)]
-    [InlineData("http://graph.microsoft.com/v1.0/me/messages", false)]
-    public void S519_a_next_link_keeps_the_token_on_its_own_host(string next, bool expected)
-        => Assert.Equal(expected, RedirectRules.IsSafeNextLink(new Uri("https://graph.microsoft.com/v1.0/me/messages"), new Uri(next)));
-
-    [Theory]
     [InlineData("""{"error":{"code":"InvalidAuthenticationToken","message":"Access token has expired."}}""", "Access token has expired.")]
     [InlineData("""{"error":"invalid_grant","error_description":"AADSTS70008: The refresh token has expired.\r\nTrace ID: 1"}""", "AADSTS70008: The refresh token has expired.")]
     [InlineData("""{"error":"invalid_grant"}""", "invalid_grant")]

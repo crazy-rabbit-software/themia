@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows radyolara erişim izni vermedi",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth kapalı",
   "widgetsA.bluetooth.unknownDevice": "Bilinmeyen cihaz",
-  "widgetsA.catalog.bluetooth.description": "Eşleştirilmiş cihazlar ve pilleri",
-  "widget.battery.label": "Pil"
+  "widgetsA.catalog.bluetooth.description": "Eşleştirilmiş cihazlar ve pilleri"
 }

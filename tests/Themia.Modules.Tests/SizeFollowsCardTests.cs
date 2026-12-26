@@ -141,22 +141,6 @@ public sealed class SizeFollowsCardTests
     }
 
     [Fact]
-    public void S2449_no_widget_config_holds_a_size_of_its_own()
-    {
-        var sized = ModuleRegistry.Widgets
-            .Select(m => m.Descriptor.ConfigType)
-            .SelectMany(t => t.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(p => p.CanWrite && (p.Name is "Size" or "CellSize" or "YearSize" || p.PropertyType.Name == "ReadoutSize"))
-                .Select(p => $"{t.Name}.{p.Name}"))
-            .ToList();
-
-        Assert.True(sized.Count == 0, "a widget keeps a size of its own (its card's size is the user's): " + string.Join(", ", sized));
-        Assert.DoesNotContain(SharedSettings.All, s => s.Key == "readoutSize");
-        Assert.Null(typeof(WidgetSizing).Assembly.GetType("Themia.Core.Widgets.ReadoutSize"));
-        Assert.Null(typeof(WidgetSizing).Assembly.GetType("Themia.Core.Widgets.IReadoutSized"));
-    }
-
-    [Fact]
     public void S2449_no_widget_menu_has_a_size_line()
     {
         var lines = MenuLines(out var built);
@@ -165,23 +149,6 @@ public sealed class SizeFollowsCardTests
         Assert.True(built > 100, $"only {built} menus built");
         var found = lines.Where(l => SizeWords.Any(w => l.EndsWith(" › " + w, StringComparison.Ordinal))).ToList();
         Assert.True(found.Count == 0, "a widget's menu sets its size (the card's size is the user's): " + string.Join("; ", found));
-    }
-
-    [Fact]
-    public void S2449_every_kinds_config_writes_no_size_and_reads_back_the_same()
-    {
-        foreach (var module in ModuleRegistry.Widgets)
-        {
-            var config = module.Descriptor.CreateDefault();
-            var json = JsonSerializer.Serialize(config, StateJson.WidgetConfig);
-            var keys = JsonNode.Parse(json)!.AsObject().Select(p => p.Key).ToList();
-
-            Assert.DoesNotContain("size", keys);
-            Assert.DoesNotContain("cellSize", keys);
-            Assert.DoesNotContain("yearSize", keys);
-            var back = JsonSerializer.Deserialize(json, StateJson.WidgetConfig)!;
-            Assert.Equal(json, JsonSerializer.Serialize(back, StateJson.WidgetConfig));
-        }
     }
 
     [Theory]

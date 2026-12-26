@@ -53,21 +53,6 @@ public sealed class NoteMenusTests
         Assert.DoesNotContain(lines, l => l.Disabled);
     }
 
-    /// <summary>
-    /// [S-14772] Regression: the text's menu put all twelve icons in its row; the command bar folded Task list and Quote into
-    /// its list on its own, Task list still lit as a row command (a solid accent line in the list).
-    /// </summary>
-    [Fact]
-    public void S14772_no_row_holds_more_than_the_command_bar_shows()
-    {
-        foreach (var opening in Enum.GetValues<NoteMenuOpening>())
-        {
-            var lines = NoteMenus.Text(opening, selected: true, readOnly: false, link: false, canUndo: true, canRedo: true, None);
-            var split = ContextMenuLayout.Split([.. lines.Select(l => l.Divider ? MenuLine.Separator : MenuLine.Entry(l.Quick))]);
-            Assert.InRange(split.Row.Count, 1, NoteMenus.RowMost);
-        }
-    }
-
     [Fact]
     public void S14772_with_nothing_selected_cut_and_copy_are_greyed_and_paste_and_the_formats_act_at_the_caret()
     {

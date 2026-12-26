@@ -188,10 +188,6 @@ public sealed class KitTests
         => Assert.Equal(2, KitMenu.Lines([Open, Open with { Label = "Again" }, CopyLink]).Count);
 
     [Fact]
-    public void S7010_no_action_kind_changes_how_a_widget_looks()
-        => Assert.DoesNotContain(Enum.GetNames<KitActionKind>(), n => n is "View" or "Sort" or "Column" or "Show" or "Style" or "Filter");
-
-    [Fact]
     public void S7012_every_kit_icon_and_action_kind_has_its_glyph()
     {
         Assert.All(Enum.GetValues<KitIcon>(), icon => Assert.False(string.IsNullOrEmpty(KitIcons.Glyph(icon))));
@@ -248,71 +244,6 @@ public sealed class KitTests
         Assert.Equal(KitKeyCommand.None, KitKeys.Decide(WidgetKey.Down, -1, 0).Command);
         Assert.Equal(KitKeyCommand.None, KitKeys.Decide(WidgetKey.Space, -1, 0).Command);
         Assert.Equal(KitKeyCommand.Release, KitKeys.Decide(WidgetKey.Escape, -1, 0).Command);
-    }
-
-    // ---- [S-7030] [S-7031] the ladder -----------------------------------------------------------
-
-    private static readonly KitSpec Rich = new(KitRowLook.Rich, KitShow.All, () => "(untitled)", () => "No articles");
-
-    public static TheoryData<string, double, double> Tiers => new()
-    {
-        { "XS", 120, 84 },
-        { "S", 200, 114 },
-        { "M", 320, 204 },
-        { "Wide", 480, 124 },
-        { "Tall", 200, 364 },
-        { "L", 560, 384 },
-        { "XL", 800, 524 },
-    };
-
-    [Theory]
-    [MemberData(nameof(Tiers))]
-    public void S7031_one_whole_row_fits_at_every_tier(string tier, double width, double height)
-    {
-        var area = new WidgetArea(width, height);
-        var plan = KitPlanner.Plan(area, Rich, KitShow.All);
-
-        Assert.True(KitPlanner.ListRoom(plan, KitPlanner.ListHeight(area)) > 0, tier);
-
-        // [S-14810] The rows keep their one size, their natural in whole cells, at every tier.
-        Assert.Equal(ItemGrid.Default().Whole(FamilyShape.RowHeight(plan.Lines)), plan.RowHeight, 6);
-    }
-
-    [Theory]
-    [InlineData(1, 1)]
-    [InlineData(6, 1)]
-    [InlineData(6, 2)]
-    [InlineData(20, 3)]
-    public void S12807_S14810_a_lists_rows_touch_at_their_fixed_size_from_the_cards_top_edge(int rows, int lines)
-    {
-        // [S-14810] The rows run from the card's top edge down, touching, at their optimal whatever the card's height (a
-        // natural card holds its stated rows whole); the last one the card's foot reaches is cut by it.
-        var choices = new KitChoices(KitShow.All) { Rows = new KitRowsChoice(rows, lines) };
-        var optimal = ItemGrid.Default().Whole(FamilyShape.RowHeight(lines));
-        foreach (var extra in new[] { 0.0, 37, 300 })
-        {
-            var height = KitSizing.Sizing(choices.Rows, addFooter: false).Natural.Height - FamilySpace.ContentTop + extra;
-            var plan = KitPlanner.Plan(new WidgetArea(300, height), Rich, choices);
-
-            Assert.Equal(optimal, plan.RowHeight, 6);
-            var room = height + FamilySpace.Inset;
-            Assert.Equal(room, plan.Reach.Room, 6);
-            Assert.Equal((int)Math.Ceiling((room - 0.5) / optimal), plan.Reach.Shown);
-            Assert.True(plan.Reach.Shown >= rows);
-            Assert.Equal(room, KitPlanner.ListRoom(plan, KitPlanner.ListHeight(new WidgetArea(300, height))), 6);
-        }
-    }
-
-    [Fact]
-    public void S7030_a_field_the_spec_does_not_offer_or_the_user_turned_off_stays_off()
-    {
-        var off = KitPlanner.Plan(new WidgetArea(560, 384), Rich, KitShow.None);
-        var unoffered = KitPlanner.Plan(new WidgetArea(560, 384), Rich with { Optional = KitShow.When }, KitShow.All);
-
-        Assert.False(off.Lead || off.Subtitle || off.When || off.Preview);
-        Assert.Equal(1, off.Lines);
-        Assert.True(unoffered.When);
-        Assert.False(unoffered.Lead || unoffered.Subtitle || unoffered.Preview);
     }
 
     [Fact]

@@ -89,7 +89,7 @@ public sealed partial class DataSourceTests
             wanted.Add(DataSources.Bing);
         }
 
-        if (config is Themia.Widget.NetworkFacts.NetworkMetricConfig { ShowsPublicAddress: true })
+        if (config is Themia.Widget.Network.NetworkMetricConfig { ShowsPublicAddress: true })
         {
             wanted.Add(DataSources.Ipify);
         }
@@ -115,7 +115,7 @@ public sealed partial class DataSourceTests
     [Fact]
     public void S23849_everything_the_sync_asks_for_is_a_services_or_the_users_own()
     {
-        string[] own = ["Mail", "Calendar", "Contacts", "Tasks", "Feeds", "Services", "AccountInterval", "None"];
+        string[] own = ["Mail", "Calendar", "Contacts", "Tasks", "Feeds", "AccountInterval", "None"];
         string[] services = ["Weather", "Quotes", "Air", "Rain", "Hours", "AirHours", "Rates"];
         Assert.Equal(
             own.Concat(services).Order(StringComparer.Ordinal),

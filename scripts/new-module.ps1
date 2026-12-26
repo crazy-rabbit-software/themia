@@ -72,12 +72,18 @@ $codes = @('en', 'de', 'es', 'fr', 'it', 'ja', 'pl', 'pt', 'zh', 'hi', 'ar', 'bn
 # ---- the SPEC tag block ---------------------------------------------------------------------------
 
 if ($TagBlock -eq 0) {
-    $specs = @(Join-Path $repoRoot 'SPEC.md') + @(Get-ChildItem (Join-Path $repoRoot 'src') -Filter 'SPEC.md' -Recurse -Depth 2 | ForEach-Object { $_.FullName })
+    $specs = @(Get-ChildItem (Join-Path $repoRoot 'docs\spec') -Filter '*.md' | ForEach-Object { $_.FullName }) + @(Get-ChildItem (Join-Path $repoRoot 'src') -Filter 'SPEC.md' -Recurse -Depth 2 | ForEach-Object { $_.FullName })
     $used = New-Object 'System.Collections.Generic.HashSet[int]'
     foreach ($spec in $specs) {
         foreach ($m in [regex]::Matches([System.IO.File]::ReadAllText($spec), '\*\*\[S-(\d+)\]\*\*')) {
             [void]$used.Add([int]$m.Groups[1].Value)
         }
+    }
+
+    # A retired number is never given again.
+    foreach ($m in [regex]::Matches([System.IO.File]::ReadAllText((Join-Path $repoRoot 'docs\spec\RETIRED.md')), '(?m)(?<![\w-])(\d+)(?:-(\d+))?(?=[,\s])')) {
+        $last = if ($m.Groups[2].Success) { [int]$m.Groups[2].Value } else { [int]$m.Groups[1].Value }
+        for ($n = [int]$m.Groups[1].Value; $n -le $last; $n++) { [void]$used.Add($n) }
     }
 
     $TagBlock = 7400
@@ -251,8 +257,8 @@ internal sealed partial class {{Name}}View : IWidgetSample
     Write-ModuleFile 'SPEC.md' @'
 # {{Name}} ({{id}})
 
-The module `{{id}}` ([S-6911]). Its tags are [S-{{tag}}]..[S-{{tagEnd}}], this file's alone; the root
-`SPEC.md` holds the host's sections.
+The module `{{id}}` ([S-6911]). Its tags are [S-{{tag}}]..[S-{{tagEnd}}], this file's alone; `docs/spec`
+holds the rules it shares with the host.
 
 Owning files: everything in this folder. Tests: `Tests/{{Name}}Tests.cs` (run by
 `tests/Themia.Modules.Tests`).
@@ -301,10 +307,10 @@ public sealed class {{Name}}Provider : IProviderModule
 
     public LocalText Label => {{Name}}Str.{{Name}}_Provider_Label.Local();
 
-    /// <summary>A kit service's one feature is its provider's id (docs/WIDGET-KIT.md section 5.7).</summary>
+    /// <summary>What its accounts bring: one feature, the provider's own id.</summary>
     public FeatureSet Features { get; } = FeatureSet.Of(new FeatureId("{{id}}"));
 
-    /// <summary>How its accounts sign in; the kit's sign-in strategies replace this (docs/WIDGET-KIT.md 11.2, step 11).</summary>
+    /// <summary>How its accounts are proved; a browser sign-in is <c>SignIn</c>, its data ([S-9910]).</summary>
     public AccountAuth Auth => AccountAuth.OAuthRefresh;
 
     public int AddRank => 100;

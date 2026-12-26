@@ -70,22 +70,6 @@ public sealed class DriveRulesTests
     }
 
     [Fact]
-    public void S4660_removables_are_sticks_cards_discs_and_external_disks_never_an_empty_reader()
-    {
-        var drives = new[]
-        {
-            Local("C:\\"),
-            new DriveEntry("G:\\", VolumeKind.Removable, DriveState.Ready, "STICK", "FAT32", 16 * Gb, 8 * Gb),
-            new DriveEntry("F:\\", VolumeKind.Removable, DriveState.NoMedia),
-            new DriveEntry("E:\\", VolumeKind.Fixed, DriveState.Ready, "Backup", "NTFS", 2000 * Gb, 100 * Gb, Hotplug: true),
-            new DriveEntry("H:\\", VolumeKind.Optical, DriveState.Ready, "DVD", "UDF", 4 * Gb, 0),
-            new DriveEntry("Z:\\", VolumeKind.Network, DriveState.Ready, Share: "\\\\nas\\media"),
-        };
-
-        Assert.Equal(["E:\\", "G:\\", "H:\\"], DriveRules.Removables(drives).Select(d => d.Root));
-    }
-
-    [Fact]
     public void S4670_the_pick_is_the_named_drive_the_system_drive_or_a_missing_one()
     {
         var drives = new[] { Local("C:\\", "System"), Local("D:\\", "Data") };

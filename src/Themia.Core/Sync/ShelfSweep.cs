@@ -13,7 +13,7 @@ namespace Themia.Core.Sync;
 public static partial class ShelfSweep
 {
     /// <summary>Account data kinds: every one of them is kept for every account that exists.</summary>
-    private static readonly SyncKind[] AccountKinds = [SyncKind.Mail, SyncKind.Calendar, SyncKind.Contacts, SyncKind.Tasks, SyncKind.Service];
+    private static readonly SyncKind[] AccountKinds = [SyncKind.Mail, SyncKind.Calendar, SyncKind.Contacts, SyncKind.Tasks];
 
     /// <summary>
     /// The web caches' shelves are shared by every widget of their kind (one owner each, entries

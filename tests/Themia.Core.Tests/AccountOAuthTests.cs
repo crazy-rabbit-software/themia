@@ -303,8 +303,8 @@ public class AccountOAuthTests
         var microsoft = ProviderCatalog.Of(HostProviders.Microsoft);
         var google = ProviderCatalog.Of(HostProviders.Google);
 
-        Assert.Same(OAuthClients.Microsoft.SignIn, Assert.Single(microsoft.SignIn.Members));
-        Assert.Same(OAuthClients.Google.SignIn, Assert.Single(google.SignIn.Members));
+        Assert.Same(OAuthClients.Microsoft.SignIn, microsoft.SignIn);
+        Assert.Same(OAuthClients.Google.SignIn, google.SignIn);
         Assert.Equal(ClientSecretRule.None, OAuthClients.Microsoft.SignIn.ClientSecret);
         Assert.Equal(ClientSecretRule.BuildTime, OAuthClients.Google.SignIn.ClientSecret);
         Assert.Null(microsoft.BuildSecret);
@@ -315,7 +315,7 @@ public class AccountOAuthTests
 
         foreach (var password in new[] { HostProviders.Imap, HostProviders.CalDav, HostProviders.CardDav })
         {
-            Assert.Empty(ProviderCatalog.Of(password).SignIn.Members);
+            Assert.Null(ProviderCatalog.Of(password).SignIn);
         }
     }
 

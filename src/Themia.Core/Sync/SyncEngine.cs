@@ -271,7 +271,7 @@ public sealed class SyncEntries<TEntry>(string scope)
 }
 
 /// <summary>
-/// [S-2691] The one sync engine every host sync runs on (the web answers, the kit services, mail, tasks, calendars and
+/// [S-2691] The one sync engine every host sync runs on (the web answers, mail, tasks, calendars and
 /// contacts): a table of entries (<see cref="SyncEntries{TEntry}"/>), a tick at a minute while it holds any, the due
 /// wanted ones run through the owner's fetch, the network coming back and the user's Refresh, and one cancellation
 /// for everything in flight that <see cref="Dispose"/> trips (a fetch never outlives its owner, and what it brings back

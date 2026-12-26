@@ -24,10 +24,4 @@ public sealed class OnlineStylesTests
 
         Assert.Equal(ForecastStyle.Table, new WeatherForecastConfig().Style);
     }
-
-    [Fact]
-    public void S6000_every_online_style_survives_a_clone()
-    {
-        Assert.Equal(ForecastStyle.Curve, ((WeatherForecastConfig)new WeatherForecastConfig { Style = ForecastStyle.Curve }.Clone()).Style);
-    }
 }

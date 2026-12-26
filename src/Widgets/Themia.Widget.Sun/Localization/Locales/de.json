@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "Sonnenaufgang, Sonnenuntergang und Tageslänge",
-  "widgetsC.sun.label": "Sonne"
+  "widgetsC.sun.label": "Sonne",
+  "widgetUi.daylight": "Tageslicht",
+  "widgetsC.sunMoon.dawn": "Morgendämmerung",
+  "widgetsC.sunMoon.dusk": "Abenddämmerung",
+  "widgetsC.sunMoon.solarNoon": "Sonnenhöchststand"
 }

@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "ความจุเมื่อชาร์จเต็ม",
   "details.battery.designCapacity": "ความจุตามการออกแบบ",
   "details.battery.cycles": "จำนวนรอบ",
-  "details.battery.chargeRate": "อัตราการชาร์จ",
   "details.battery.dischargeRate": "อัตราการคายประจุ",
   "details.battery.voltage": "แรงดันไฟฟ้า",
   "details.battery.temperature": "อุณหภูมิ",

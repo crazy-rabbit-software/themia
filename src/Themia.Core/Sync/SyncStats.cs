@@ -167,13 +167,6 @@ public static class SyncStats
         return string.Join(" · ", parts);
     }
 
-    /// <summary>[S-3822] Changes still waiting across the account's kinds.</summary>
-    public static int PendingTotal(IEnumerable<KindSummary> rows)
-    {
-        ArgumentNullException.ThrowIfNull(rows);
-        return rows.Sum(r => r.Stats?.Pending ?? 0);
-    }
-
     private static readonly (SyncKind Kind, FeatureId Feature)[] Order =
     [
         (SyncKind.Mail, HostFeatures.Mail),

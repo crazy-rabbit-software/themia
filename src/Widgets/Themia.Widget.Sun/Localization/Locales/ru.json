@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "Восход, закат и световой день",
-  "widgetsC.sun.label": "Солнце"
+  "widgetsC.sun.label": "Солнце",
+  "widgetUi.daylight": "Световой день",
+  "widgetsC.sunMoon.dawn": "Рассвет",
+  "widgetsC.sunMoon.dusk": "Сумерки",
+  "widgetsC.sunMoon.solarNoon": "Солнечный полдень"
 }

@@ -39,7 +39,7 @@ public static class KitChecks
 
         var sized = choices.Rows;
         // [S-17332] A density's rows have its lines (Regular two, Compact one) and its row's height.
-        var rowLines = sized.Density is { } density ? Items.ItemDensities.Lines(density) : choices.OneLine ? 1 : KitSizing.ClampLines(sized.Lines);
+        var rowLines = sized.Density is { } density ? Items.ItemDensities.Lines(density) : KitSizing.ClampLines(sized.Lines);
         var natural = sized.Density is not null ? sized.RowNatural : FamilyShape.RowHeight(rowLines);
         // [S-12807] The add row is the list's last. [S-14811] A check list's card is its rows and the add row's place
         // (KitSizing.Parts), each at its one size, the add row right under the rows; where the list cannot add (a read-only
@@ -51,14 +51,27 @@ public static class KitChecks
         var reach = !area.IsMeasured ? ItemSize.NaturalOf(natural, area.Grid()) with { Foot = adds ? ItemSize.Optimal(FamilyShape.Row1, area.Grid()) : 0 }
             : adds ? ItemSize.RowsAboveOf(Math.Max(0, area.Height), natural, area.Grid())
             : ItemSize.RowsOf(Math.Max(0, area.Height), natural, area.Grid());
-        var columns = KitPlanner.ColumnsOf(area, spec, sized);
-        return new KitPlan(spec.Look, columns, Math.Max(0, area.Width) / columns, rowLines, true, (rowLines >= 2 || sized.Density == Items.ItemDensity.Compact) && Has(KitShow.Subtitle), false, Has(KitShow.When), HeadingHeight: KitPlanner.Heading(area))
+        var columns = ColumnsOf(area, spec, sized);
+        return new KitPlan(columns, Math.Max(0, area.Width) / columns, rowLines, true, (rowLines >= 2 || sized.Density == Items.ItemDensity.Compact) && Has(KitShow.Subtitle), Has(KitShow.When), HeadingHeight: Heading(area))
         {
             AddRow = adds,
             Headings = true,
             Density = sized.Density,
         }.With(reach);
     }
+
+    /// <summary>[S-21609] A group heading's height in <paramref name="area"/>: one Compact row, in every item size.</summary>
+    public static double Heading(WidgetArea area) => area.IsMeasured ? ItemSize.Optimal(FamilyShape.Row1, area.Grid()) : FamilyShape.Row1;
+
+    /// <summary>
+    /// [S-12807] [S-12815] The height a list has for its rows in <paramref name="area"/>: from the card's top edge
+    /// (the list stands the inset over the view's top) to its foot edge.
+    /// </summary>
+    public static double ListHeight(WidgetArea area) => Math.Max(0, area.Height + FamilySpace.Inset);
+
+    /// <summary>[S-21600] The columns of a list's rows in <paramref name="area"/>: the list item's rule (<see cref="Items.ItemLayout.Columns"/>), by the width alone; a family row has one.</summary>
+    private static int ColumnsOf(WidgetArea area, KitSpec spec, KitRowsChoice rows)
+        => rows.Density is null || !area.IsMeasured ? 1 : Items.ItemLayout.Columns(area.Width, spec.Flow, spec.ColumnLeast);
 
     /// <summary>[S-782] A column's width when the rows stand in <paramref name="columns"/> columns.</summary>
     public static double ColumnWidth(double width, int columns)

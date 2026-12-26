@@ -388,21 +388,6 @@ public sealed class DesignEngineTests
         Assert.Equal(["arial", "Bahnschrift", "Segoe UI"], list);
     }
 
-    [Fact]
-    public void S821_steps_scale_size_and_line_height_together()
-    {
-        var at1 = FamilyType.StepsAt(1);
-        var at15 = FamilyType.StepsAt(1.5);
-
-        Assert.Equal(12, at1[0].FontSize);
-        Assert.Equal(18, at15[0].FontSize);
-        Assert.Equal(24, at15[0].LineHeight);
-        Assert.Equal(288, at15[^1].FontSize);
-        Assert.Equal(378, at15[^1].LineHeight);
-        Assert.Equal(at1[^1].SemiBold, at15[^1].SemiBold);
-        Assert.Equal(at1.Select(s => s.SemiBold), at15.Select(s => s.SemiBold));
-    }
-
     [Theory]
     [InlineData(0.1, 0.5)]
     [InlineData(5, 2.0)]

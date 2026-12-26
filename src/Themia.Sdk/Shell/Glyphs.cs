@@ -123,9 +123,6 @@ public static class Glyphs
     public static readonly string MoveUp = From(0xE74A);
     public static readonly string MoveDown = From(0xE74B);
 
-    /// <summary>[S-14603] A single metric's trend arrow: up, down, flat (the move arrows, said for what they mean here).</summary>
-    public static readonly string TrendUp = MoveUp;
-
     public static readonly string TrendDown = MoveDown;
 
     public static readonly string TrendFlat = From(0xE72A);
@@ -242,17 +239,12 @@ public static class Glyphs
     /// <summary>[S-20071] A list's density: lines close under each other, the Dense list's picture.</summary>
     public static readonly string Density = From(0xE8E4);
 
-    public static readonly string GridLayout = From(0xE8A9);
-
     /// <summary>[S-19220] The habit history: a grid of weeks (the habit tracker's heatmap style wore it before, WR-85).</summary>
     public static readonly string HabitHistory = From(0xF232);
     public static readonly string Stocks = From(0xEB05);
 
     /// <summary>[S-1311] Market (a line chart rising): a price's item leads with it, a trend rather than the kind's pie.</summary>
     public static readonly string Market = From(0xEAFC);
-
-    /// <summary>[S-20746] The same line falling: the lead of a price that is down.</summary>
-    public static readonly string MarketDown = From(0xEF42);
 
     public static readonly string Rss = From(0xE8F1);
     public static readonly string Apps = From(0xE71D);
@@ -271,12 +263,8 @@ public static class Glyphs
     /// <summary>[S-2315] A number of dates or events (the agenda's; Segoe "DateTime").</summary>
     public static readonly string DateAndTime = From(0xEC92);
 
-    /// <summary>[S-3320] The screen-time chart (AreaChart) and donut (PieSingle); the app list keeps <see cref="ScreenTime"/>.</summary>
-    public static readonly string ScreenTimeChart = From(0xE9D2);
-
     /// <summary>[S-6752] A graph's Chart type line (Diagnostic, a line graph): its own, never a kind's glyph on the same page ([S-2374] R13).</summary>
     public static readonly string ChartType = From(0xE9D9);
-    public static readonly string ScreenTimeDonut = From(0xEB05);
     public static readonly string Bell = From(0xEA8F);
 
     // [S-4440] Windows' own panels, as Karpo draws them: the sun (the notifications' bell and Focus' target are their modules' own).
@@ -298,11 +286,6 @@ public static class Glyphs
     /// turned over (Segoe has no "DockTop"), hidden is <see cref="Hide"/>.
     /// </summary>
     public static readonly string HeaderBottom = From(0xE90E);
-
-    /// <summary>[S-404] A header down the left or right edge: Segoe "DockLeft" and "DockRight".</summary>
-    public static readonly string HeaderLeft = From(0xE90C);
-
-    public static readonly string HeaderRight = From(0xE90D);
 
     /// <summary>[S-6584] The selection page's Alignment choice: Segoe "AlignLeft", "AlignCenter" and "AlignRight".</summary>
     public static readonly string AlignLeft = From(0xE8E4);
@@ -344,10 +327,6 @@ public static class Glyphs
 
     // The Tasks widget.
     public static readonly string Back = From(0xE72B);
-
-    // Checked against SegoeIcons.ttf's cmap and a rendered sheet: three joined nodes (a branch, the
-    // folder's git badge), a gauge (pressure), a tag, a dot.
-    public static readonly string PullRequest = From(0xF003);
     public static readonly string Gauge = From(0xEC4A);
     public static readonly string Tag = From(0xE8EC);
     public static readonly string Dot = From(0xE91F);
@@ -390,8 +369,6 @@ public static class Glyphs
 
     /// <summary>[S-1324] Cloud badges: available on this device (outline) and always kept (solid).</summary>
     public static readonly string CheckCircle = From(0xE930);
-
-    public static readonly string CheckCircleSolid = From(0xEC61);
 
     /// <summary>[S-1330] "Show more options": the shell's own menu.</summary>
     public static readonly string More = From(0xE712);
@@ -458,9 +435,6 @@ public static class Glyphs
 
     /// <summary>Repeat (Segoe "RepeatAll"): the pomodoro's rounds.</summary>
     public static readonly string Repeat = From(0xE8EE);
-
-    /// <summary>An album (Segoe "MusicAlbum"): the music's cover.</summary>
-    public static readonly string MusicAlbum = From(0xE93C);
 
     /// <summary>Two arrows across (Segoe "TapAndSend"): the exchange rate.</summary>
     public static readonly string CurrencyExchange = From(0xE9A1);

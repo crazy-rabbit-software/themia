@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "Capacidad de carga completa",
   "details.battery.designCapacity": "Capacidad de diseño",
   "details.battery.cycles": "Ciclos de carga",
-  "details.battery.chargeRate": "Velocidad de carga",
   "details.battery.dischargeRate": "Velocidad de descarga",
   "details.battery.voltage": "Voltaje",
   "details.battery.temperature": "Temperatura",

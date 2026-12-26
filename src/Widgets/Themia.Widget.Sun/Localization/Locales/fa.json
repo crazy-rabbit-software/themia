@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "طلوع، غروب و طول روز",
-  "widgetsC.sun.label": "خورشید"
+  "widgetsC.sun.label": "خورشید",
+  "widgetUi.daylight": "طول روز",
+  "widgetsC.sunMoon.dawn": "سپیده‌دم",
+  "widgetsC.sunMoon.dusk": "شامگاه",
+  "widgetsC.sunMoon.solarNoon": "ظهر خورشیدی"
 }

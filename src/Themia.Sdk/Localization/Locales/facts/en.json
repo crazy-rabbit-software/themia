@@ -1,7 +1,6 @@
 {
   "$comment": "[S-21968] The words of the one table of levels every one-fact card judges by (FactLevels).",
   "$englishOnly": [
-    "facts.highest",
     "facts.in",
     "facts.level.atBase",
     "facts.level.belowBase",
@@ -43,7 +42,6 @@
     "facts.span.automatic",
     "facts.until"
   ],
-  "facts.highest": "Highest {value}",
   "facts.in": "in {duration}",
   "facts.level.atBase": "At base",
   "facts.level.belowBase": "Below base",

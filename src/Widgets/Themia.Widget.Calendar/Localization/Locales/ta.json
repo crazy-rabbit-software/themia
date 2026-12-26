@@ -9,7 +9,6 @@
   "styles.calendar.week": "வாரம்",
   "styles.calendar.year": "ஆண்டு",
   "widgetsA.calendar.allDayOn": "நாள் முழுவதும் · {date}",
-  "widgetsA.calendar.birthday": "பிறந்தநாள்",
   "widgetsA.calendar.noEvents": "நிகழ்வுகள் இல்லை",
   "widgetsA.calendar.previous": "முந்தையது",
   "widgetsA.calendar.settings.agendaRange.days": {

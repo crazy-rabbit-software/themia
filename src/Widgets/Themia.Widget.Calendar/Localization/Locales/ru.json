@@ -9,7 +9,6 @@
   "styles.calendar.week": "Неделя",
   "styles.calendar.year": "Год",
   "widgetsA.calendar.allDayOn": "Весь день · {date}",
-  "widgetsA.calendar.birthday": "День рождения",
   "widgetsA.calendar.noEvents": "Нет событий",
   "widgetsA.calendar.previous": "Назад",
   "widgetsA.calendar.settings.agendaRange.days": {

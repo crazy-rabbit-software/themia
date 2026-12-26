@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "የድምፅ መጠን",
+  "widgetsA.catalog.volume.description": "ዋና የውጤት ደረጃና ድምፅ አጥፋ",
+  "widgetsC.volume.noDevice": "ምንም የውጤት መሣሪያ የለም",
+  "widgetsC.volume.notConnected": "{device} አልተገናኘም",
+  "widgetsC.volume.settings.allow.label": "ለውጦችን ፍቀድ",
+  "widgetsC.volume.settings.keysNote": "ሰቁን ጠቅ ያድርጉ፣ ከዚያ የቀስት ቁልፎችን ወይም + እና −ን ይጠቀሙ፤ M ድምፅ ያጠፋል።",
+  "widgetsC.volume.unavailable": "ድምፅ አይገኝም",
+  "panels.brightness.all": "ሁሉም ማያ ገጾች",
+  "panels.brightness.desc": "ለማሳያ ብሩህነት አንድ ተንሸራታች",
+  "panels.brightness.label": "ብሩህነት",
+  "panels.brightness.none": "የሚቀናበር የማሳያ ብሩህነት የለም",
+  "panels.brightness.own": "ያለበት ማያ ገጽ ብቻ",
+  "panels.brightness.ownNone": "የዚህ ማሳያ ብሩህነት ሊቀናበር አይችልም",
+  "panels.brightness.screensLabel": "የሚያደበዝዛቸው ማያ ገጾች"
+}

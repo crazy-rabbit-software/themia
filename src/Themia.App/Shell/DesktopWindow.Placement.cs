@@ -266,7 +266,7 @@ internal sealed partial class DesktopWindow
         StopGlides();
 
         // [S-13708] A placement's icons drawn here let go of the desktop.
-        DropIconGhosts();
+        _icons?.Drop();
 
         DesktopZOrder.Forget(_hwnd);
         _host.StateChanged -= OnStateChanged;

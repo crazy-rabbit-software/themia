@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "Ses düzeyi",
+  "widgetsA.catalog.volume.description": "Ana çıkış düzeyi ve sessiz",
+  "widgetsC.volume.noDevice": "Çıkış cihazı yok",
+  "widgetsC.volume.notConnected": "{device} bağlı değil",
+  "widgetsC.volume.settings.allow.label": "Değişikliklere izin ver",
+  "widgetsC.volume.settings.keysNote": "Kutucuğa tıklayın, ardından ok tuşlarını veya + ve − tuşlarını kullanın; M sesi kapatır.",
+  "widgetsC.volume.unavailable": "Ses kullanılamıyor",
+  "panels.brightness.all": "Tüm ekranlar",
+  "panels.brightness.desc": "Ekran parlaklığı için tek bir kaydırıcı",
+  "panels.brightness.label": "Parlaklık",
+  "panels.brightness.none": "Ayarlanacak ekran parlaklığı yok",
+  "panels.brightness.own": "Yalnızca bulunduğu ekran",
+  "panels.brightness.ownNone": "Bu ekranın parlaklığı ayarlanamıyor",
+  "panels.brightness.screensLabel": "Karartılan ekranlar"
+}

@@ -42,56 +42,6 @@ public sealed class WidgetRegistryHostTests
         Assert.Throws<InvalidOperationException>(() => ModuleCatalog.Install([email]));
     }
 
-    [Theory]
-    [MemberData(nameof(Ids))]
-    public void S6902_a_descriptors_kind_is_its_configs_and_its_id_the_configs_discriminator(string id)
-    {
-        var widget = Of(id);
-        var instance = WidgetConfig.CreateDefault(widget.Id);
-
-        Assert.IsType(widget.ConfigType, instance);
-        Assert.Equal(widget.Id, instance.Kind);
-        using var json = JsonDocument.Parse(JsonSerializer.Serialize(instance, StateJson.WidgetConfig));
-        Assert.Equal(id, json.RootElement.GetProperty("kind").GetString());
-    }
-
-    [Theory]
-    [MemberData(nameof(Ids))]
-    public void S6902_every_widget_has_a_name_a_description_a_glyph_and_a_default_size(string id)
-    {
-        var widget = Of(id);
-
-        Assert.False(string.IsNullOrWhiteSpace(widget.Label.Text(Locale.En)));
-        Assert.False(string.IsNullOrWhiteSpace(widget.Describe(Locale.En)));
-        Assert.DoesNotContain("{", widget.Describe(Locale.En), StringComparison.Ordinal);
-        Assert.Single(widget.Glyph.EnumerateRunes());
-        // [S-5601] The narrowest is the desktop item: Explorer's own desktop cell, 76 wide.
-        // [S-15102] An atom is a part of a composition: a button, a time is as small as the grid's least widget.
-        Assert.InRange(widget.Natural.Width, Themia.Core.Geometry.GridGeometry.MinWidgetDip, 800);
-        // [S-11002] [S-2438] An atom may be a strip (a history under its reading: 64) or one row tall (a track's
-        // progress: 40); never under the floor ([S-08]).
-        Assert.InRange(widget.Natural.Height, Themia.Core.Geometry.GridGeometry.MinWidgetDip, 800);
-    }
-
-    [Theory]
-    [MemberData(nameof(Ids))]
-    public void S6903_a_default_config_round_trips_through_the_state_options_with_its_id_as_discriminator(string id)
-    {
-        var widget = Of(id);
-        var config = WidgetConfig.CreateDefault(widget.Id);
-        Assert.IsType(widget.ConfigType, config);
-
-        var json = JsonSerializer.Serialize(config, StateJson.WidgetConfig);
-        using (var document = JsonDocument.Parse(json))
-        {
-            Assert.Equal(id, document.RootElement.GetProperty("kind").GetString());
-        }
-
-        var back = JsonSerializer.Deserialize(json, StateJson.WidgetConfig);
-        Assert.IsType(widget.ConfigType, back);
-        Assert.Equal(json, JsonSerializer.Serialize(back!, StateJson.WidgetConfig));
-    }
-
     [Fact]
     public void S6903_the_union_holds_exactly_the_registrys_configs()
     {

@@ -2,7 +2,7 @@
 
 Themia ships through the Microsoft Store only: the Store installs it, updates it and sells the Pro
 add-on. Every other build (F5, `dotnet build`, `scripts/publish.ps1`) is unpackaged, runs as a
-**Developer build** and is unrestricted. Spec: `SPEC.md`, section *Microsoft Store package and
+**Developer build** and is unrestricted. Spec: `docs/spec/release.md`, section *Microsoft Store package and
 licensing* ([S-1060]..[S-1071]).
 
 ## One-time setup in Partner Center

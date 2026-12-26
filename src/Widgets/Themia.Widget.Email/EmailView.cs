@@ -67,9 +67,8 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
         kit.List.PartTitle = MailSpec.PartName;
         kit.List.Fields = MailSpec.Fields();
         kit.List.GroundsChanged += () => GroundsChanged?.Invoke();
-        _binding = new KitBinding(host, MailSpec.Spec(() => _config.Folder), ActionsOf, Handle)
+        _binding = new KitBinding(host, MailSpec.Spec(() => _config.Folder), kit, ActionsOf, Handle)
         {
-            Arranged = kit,
             Decorate = LinkRow,
             Redrawing = ForgetRows,
         };
@@ -133,7 +132,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
     }
 
     /// <summary>[S-16640] While they stand apart, every message's box (under the head).</summary>
-    public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds => _frame.Grounds(_binding.Arranged!.List.Grounds);
+    public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds => _frame.Grounds(_binding.List.Grounds);
 
     /// <summary>[S-22040] A message as its item at the draw's moment, with its sender's address and whether other accounts' stand beside it.</summary>
     private Item Map(KitItem item, DateTimeOffset now)
@@ -141,7 +140,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
 
     private void OnLanguage(Locale locale)
     {
-        _binding.Arranged!.List.Fields = MailSpec.Fields();
+        _binding.List.Fields = MailSpec.Fields();
         _frame.Relabel();
     }
 

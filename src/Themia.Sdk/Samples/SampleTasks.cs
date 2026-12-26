@@ -25,7 +25,4 @@ public static class SampleTasks
         new("Back up the laptop"),
         new("Order printer ink"),
     ];
-
-    /// <summary>The errands due by today, overdue first: what the week planner lists under today.</summary>
-    public static IReadOnlyList<SampleTask> DueByToday { get; } = [.. Errands.Where(t => t.DueInDays <= 0).OrderBy(t => t.DueInDays)];
 }

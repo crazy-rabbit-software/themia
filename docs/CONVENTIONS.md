@@ -1,0 +1,520 @@
+# Conventions by subject
+
+The long form of the short rules in [CLAUDE.md](../CLAUDE.md): read a subject here before changing it. The behaviour itself is in
+[SPEC.md](../SPEC.md)'s files; where the two differ, the SPEC holds.
+
+## Where things are
+
+```
+src/Themia.Sdk/    the widget SDK, pure (docs/WIDGET-KIT.md 4.2): no assembly of ours; Core builds on it.
+  Localization/ (+ Locales/*.json: the host's Str; StringTable, LocalText) Diagnostics/ (Log) Links/ Time/ (CalendarDays) Shell/ (Glyphs)
+  Kit/ (the widget kit's pure parts: KitItem, KitAction/KitMenu, KitKeys, KitSpec, KitPlan/KitChecks (a check list's plan), KitScreens, KitFreshness, IKitConfig, IKitSource)
+  Services/ (the service layer: ServiceDescriptor and its strategy sets, sign-in members, RateLimitRules, ServiceFailures, paging, GraphQL/form envelopes)
+  Model/ (WidgetConfig, FillChoice, RefreshPreferences, ContentAlign; Configs/: the shared config bases QuickToggle-,
+  PowerButton-, Weather-, SkyPlace-, GaugeConfig and the config contracts ISetupRule, IPlaced, IContentAligned)
+  SystemData/ (the hub's data: FeedKey, SourceId, Sources and their snapshots, MeterReading, series, SystemInterests
+  with IReadsSystem, ISystemFeeds, WatchSlot) and the system rules in Widgets/ (meters, details, drives, audio, music)
+  and the local stores' shared data and rules (clipboard history, alarms, focus, notifications, Notes/NoteMeta,
+  Habits/HabitLists with the periods and streaks, screen time, the gallery's sources, scans and Bing photo)
+  and the file widgets' shared data (FolderBadges, RecentFileRules, DesktopCell (the cell at each icon size), DesktopTip, the app layouts: AppLayoutModel, LayoutTree,
+  LayoutPlan, IHoldsAppLayouts; VideoStreamRules, HlsVariants, the stream's facts; Files/: FileNames, FileDrops,
+  SurfaceDrops, DesktopItem with DesktopItemKeys, DesktopCommands (what a command does to a selection of
+  desktop icons), DragGhost (Explorer's drag picture; a desktop icons' move shows the held icon alone, `OfMove`), TypeIconName, FenceRules (a fence's rules), DesktopSortBy and the
+  records the file contracts carry; Widgets/FenceGrid, a fence's cells (the one layout of its body); Model/Configs/IHoldsDesktopItems, a fence's config contract)
+  Widgets/ (WidgetArea, LayoutMath, keys, fits, styles, IShownSettings, Formatting, RingArc, item roles,
+  HexColor, PlaceLookup, WebInput) Settings/ (ColorPresets, ColourPicker, ScreenPick, ReorderKeys; SettingsLines: the one
+  settings-row model, `SettingsLine` and its kinds, and SettingsRows: the row vocabulary) Shell/ (Glyphs, KeyChord, MenuArt,
+  the item menu's line layout, Notice) Sync/ (UpdateCadence, HostCadences) Files/ (DropEffect) Modules/ (the ids,
+  WidgetDescriptor, ModuleCatalog, IProviderModule, ProviderCatalog, FeatureSet, CadenceRow, WidgetTraits, AddPlacement)
+src/Themia.Core/   pure logic, no UI types, no Windows dependency. The host's rules, and the widgets not yet moved.
+  Geometry/ Model/ (state, Configs/* with each in-Core widget's descriptor) Storage/ (atomic store, load validation, StateJson)
+  Widgets/ (per-widget rules) Accounts/ Mail/ Office/ Tasks/ Notes/ (NoteStore) Habits/ (HabitListStore)
+  Settings/ (the settings as lines: SettingsMenu*.cs, one builder per section, ViewsMenu, DisplayMenu, AccountsMenu,
+  AccountForm, UninstallPlan; SettingsPages: the edit bar's five pages over them)
+  Shell/ (EditBarLayout, SelectionPage, PageNavigation: where a settings page stands, its view only drawing it) Motion/ Licensing/ Net/ Sync/   Accounts/HostProviders.cs (the five account providers as modules)
+  Desktop/ (the desktop layer's rules: DesktopReconcile, DesktopViews (which items each view shows, and what becomes of new ones there), DesktopGrid (icons on the widget grid: their box, arrivals,
+  auto arrange, a drop back), DesktopSelection with DesktopPicks (the locked desktop's one selection,
+  of icons), DesktopDragOut, DesktopSort, DesktopBackground, DesktopFences (which items stand in a fence: membership,
+  routing by rules, making and removing one, laying its icons on the icon grid, the one drop cell; FenceCells, its rect on the grid), DesktopDeleteUndo and DesktopFileUndo (Explorer's undo of the desktop's file steps))
+  Services/ (the service sync's engine: ServiceClient, ServiceMemory, ServiceEntries, FixtureReplay; Sync/ServiceShelf)
+  Model/FirstRunDesktop.cs (the first-run seed as data: ids and config fragments)
+  Model/ReadyMadeGroups.cs (the ready-made groups as data: kinds, boxes in DIPs, config fragments, starters; the gallery hides them, [S-16723])
+  Model/WidgetSelection.cs (the edit-mode selection of widgets; SelectionRules: lasso, Tab, PressTarget)
+src/Themia.Sdk.WinUI/  the widget SDK, WinUI: IWidgetModule, IWidgetHost (+ IShellLauncher), WidgetMenuLines, view
+                   Kit/ (KitList, the check list, over an IKitLook: KitCheckLook or a widget's own; KitStatus, KitStatePanel, KitBinding, KitMenuLines: the kit's UI parts),
+                   contracts (IWidgetView, IWidgetSurface, IWidgetKeys, IWidgetDropTarget, ...), Ticker, Fluent,
+                   ThemeBrush, ItemFill, ItemMenu, RowFocus, WidgetItems, ConfirmDialog, RingPart,
+                   UiLanguage, ScrollFade, Notices, the bases (Bases/: Items' tile, Gauge's GaugeView; Items/: the
+                   item base's ItemView, ItemFace, ItemGraphFace, ItemList), the meters' non-visual plumbing
+                   (Widgets/Meters: MeterSource, MeterFeed), the details' shared views (SparkBand,
+                   CoreGraphGrid), AudioFeed, the screen-time widgets' shared parts, AddFooterRow,
+                   RotatedBox; Modules/: the host's contracts (IWidgetHost's members, among them the file shell's:
+                   FileIcons, FileClipboard, Folders, FileOps, ExplorerMenus, RecentFiles, AppLayouts, Streams; DesktopItems with its
+                   Fences, IDesktopFences;
+                   SettingsHost for a module's menu lines); Shell/: ColorChoice, PlaceSearch,
+                   MenuArtIcons, FolderBrowse, ScreenTimeMenuLines, SkyPlaceRows. References Themia.Sdk only, never Core. What
+                   needs Win32 (eyedropper, file icons, geocoder, the OLE drop target, the shell's file operations and menus)
+                   is the host's, behind those contracts or installed at start (App()).
+                   Files moved into the SDKs keep their Themia.Core.* / Themia.App.* namespaces.
+src/Themia.App/    WinUI 3 shell, native code, widget views
+  Interop/         Win32 ([LibraryImport]), desktop layering, hotkey window
+  Services/        AppHost*.cs (state, displays, placement, clipboard, keyboard lease, suspend, license),
+                   shared samplers and sync services (accounts, mail, tasks, files, web; every sync an adapter over
+                   Core's Sync/SyncEngine and WriteDrain, every request through Net/HttpCore);
+                   Kit/ServiceSync.cs (the one service sync, IWidgetHost.Services)
+  Shell/           DesktopWindow*.cs (one surface per display; .BarMenus: the edit bar's flyouts, .Properties: the
+                   selection's entry and page, .SettingsMenu: the settings pages' hosts and deep links), EditBar,
+                   WidgetCard, picker, view bar, CardWidgetHost (a card's IWidgetHost), Gallery/ (renders and checks),
+                   Pages/ (PageFlyout, PageView: every page drawn as Windows' settings cards; PageRows, SelectionRows)
+  Widgets/         WidgetCatalog (views from the registry), SetupPrompt, WidgetDrag, ItemPalette: no widget
+                   of its own, the app hosts modules only (THEMIAMOD005 if it declares one)
+src/Widgets/Themia.Widget.<Name>/     a widget module project (every widget, 109): module, config, view, Samples/
+                   (its sample, ships), Preview/ (render-only states, Debug), Localization/Locales/ (its own
+                   <Name>Str), SPEC.md (its section), Tests/
+src/Providers/Themia.Provider.<Name>/ a provider module project (none yet; plain net10.0 over Themia.Sdk)
+src/Themia.Localization.Generator/   build-time generator: Locales/*.json -> the `Str` enum
+src/Themia.Modules.Generator/        build-time generator: [assembly: ThemiaWidget] -> the static ModuleRegistry
+tests/Themia.Core.Tests/             xUnit over Core and the SDK, named after SPEC tags
+tests/Themia.Modules.Tests/          one host for every module (globs them, compiles their Tests/), conformance
+docs/STORE.md      Microsoft Store release       scripts/   publish.ps1, package.ps1, package-logos.py
+SPEC.md            the behaviour spec (tags [S-NN])
+```
+
+One window per display, not per widget: every widget on a screen shares one transparent
+surface that is the desktop itself ([S-5501]), clipped with `SetWindowRgn` to the work area. Geometry is stored as whole 10-DIP cells of its view's one grid
+([S-19620], [S-20890]) and held in memory as fractions of that grid's screen (the whole monitor in whole cells), counted from
+the corner of the display's visible desktop (`ScreenMetrics.Origin`, [S-19100]): a point of a surface becomes a place in the arrangement only through
+`GridGeometry.FractionAt`/`FractionOf`/`PointAt`, a card's box only through `PaintedCell`. A view owns its widgets and
+holds one arrangement, made on one grid ([S-19600], [S-20890]): a display of that grid with as much of it visible shows it as it is, any other (its taskbar larger, too) shows it
+scaled line by line onto its own (`AppHost.ShownArrangement`, `ArrangementScale`, `ScaledArrangements`; at zoom 1, held and never
+stored, [S-20891]..[S-20896], [S-20901]..[S-20909]); every geometry write takes its boxes inside its `Mutate` from `AppHost.EditArrangement`, and what
+it leaves on a scaled one goes into the view's arrangement in the same undo step ([S-20895]).
+
+Adding a widget or a provider is creating its folder: run `scripts/new-module.ps1` (it writes the project, the module
+class with its descriptor, the config, a view stub, the 40 locale files, the `SPEC.md` with the next free tag block, a
+first test, and one line in `Themia.slnx`). The glob references, the registry generator (THEMIAMOD001..005: the id is
+the folder's name in camelCase) and the module test host pick it up; nothing in the app, Core or the SDK is edited. A
+**family** of small widgets that share their code (a widget a reading, split from one that showed many: the weather
+facts, [S-13900]) is one project marked `[assembly: ThemiaWidgetFamily]` that declares each kind with its own id,
+module and config ([S-6901]); the file lists (`folder`, `recentFiles`, `fileQuery`) are one family with one view over a
+source each (`FolderView` over `FileListSource`, what a kind may do in `FileListConfig.Use`, [S-20250]); a kind being
+tried out has the trait `Experimental`, which the gallery and its page say ([S-20280]); a family's kinds share one
+add-page family (`AddFolderId`, `AddTree`). Every one-reading widget is a **single metric**, one record on the meters'
+card (SPEC METRICS, [S-21960]..[S-21979]; docs/WIDGET-KIT.md 20.11): its kinds as data (`MetricKind`), a `MetricModule`
+each, the read given as a `FactCard` record, `FactMeter` putting it on the meters' card and the one view `MetricView`
+drawing it; no style but Card, and Gauge on a drive's used and free and a battery's health alone (`IMetricStyle`);
+every judging word and its colour from the one table `FactLevels`; one item that lights and opens its kind's source
+(`MetricKind.Opens`, [S-14706]); a system family's facts through `SystemMetricPart` on `SystemMetricView`; never a
+widget of picked facts again, and no readout scaled to its card. Every widget whose face is the user's own or a
+source's words (Text, Header, Quote) draws them with the one `WordsView` (`WordFill`, pure). Every widget whose face is
+one icon (the Icon widget) is an **icon kind** on one base too (SPEC ICONS, [S-15000]..[S-15006]): `IconKind` data, an
+`IconModule` each, the one face `IconView` (the Tile block's face without words, its glyph filling the inset,
+`IconArrangement`; it opens its kind's source, `IconKind.Opens`, or presses as a button). A module builds on
+`Themia.Sdk`, `Themia.Sdk.WinUI` and provider projects only: something it needs from the host is an SDK change first,
+in its own commit (docs/WIDGET-KIT.md 4.1). A view asks the host through the `IWidgetHost` its module's
+`CreateView(host)` is handed ([S-6913]) for the ticker, the launcher, the Accounts page, the Recycle Bin, the power
+backend, the quick-setting toggles' sources, the web answers the sync keeps fresh (`Weather`, `Quotes`, `Rates` over
+`Fetched<T>`, `Feeds`) and the system widgets' sources (`System`: the hub's `Watch`/`WatchSeries` over `Sources`;
+`Drives`, `Audio`, `Brightness`, `Media`, `Loopback`) and the local stores (`ClipboardHistory` with `CopyText`,
+`Alarms`, `Focus`, `Notifications`, `Notes`, `Habits`, `ScreenTime`, `Gallery`), never `ShellLauncher`; a cue sounds
+through `SoundCue`; a module's menu lines have no host, so what they read of one is installed at start: its lists
+(`DriveList`, `AudioDevices`, `GpuAdapters`, `SymbolLookup`) and `SettingsHost` (the notes, the habit lists, the
+screen-time history, the launcher, the picker's owner window); a config's sync wants go through the SDK's
+`IInterests`/`InterestsBuilder.Of<T>()`, its hub wants through `IReadsSystem`, an alarm through `IAlarm` and the
+clipboard history through `IKeepsClipboardHistory`; the account widgets read `Office` (calendars, contacts, meetings),
+`Mail` and `Tasks` (`ITaskSource`, its feeds and `ILocalTaskLists`) and a kit widget `Services`, while the sync
+services behind them stay host code; their menu lines read `SettingsHost.Office`, `Tasks` and `AccountsWith(feature)`
+and choose accounts with `AccountMenuLines` (or the SDK's `OfficeMenuLines`, [S-20030]). The stores' files (`notes/`,
+`habits.json`, `usage_stats.json`) stay host code with their validation; `LocalStoreFixtureTests` pins their shapes. A
+host test that needs a real widget (the seed, placement, the add menu, styles over every kind) lives in
+`tests/Themia.Modules.Tests`, which has every widget and Core's internals; Core's own tests run over a registry of no
+widget. The app's settings are the edit bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has
+no settings page ([S-6536]).
+
+## Widget sizing
+
+**Widget sizing, one path** (SPEC "Widget sizing (SIZE)", [S-20600]..[S-20606], [S-2438]..[S-2448]; docs/WIDGET-KIT.md
+17; owner 2026-12-23, WR-156, WR-157): **the user sizes a widget, in every direction, from one shared least up; what it
+shows there is a short list of forms, stated as data.** A kind states `WidgetDescriptor.Sizing` (a `WidgetSizing`) from
+its config: its Natural alone, what a new card gets (`WidgetSizing.Of`). Least (20) and ceiling are every kind's; no
+kind holds an axis, keeps a shape or has a range of its own, except a desktop icon (`WidgetSizing.Fixed`). The host
+adds a kind at Natural, resizes it one grid cell at a time on each axis ([S-14500]), and keeps a card's size when a
+setting changes ([S-20068]); the grid is always on ([S-06]) and fits every size to whole cells (`GridFit`, [S-11807]; a
+ready-made group as one block, [S-11808]: `ReadyMadeGroups.Laid`), so a kind states content's DIPs, never grid sizes.
+**Details leave and come back by one rule** ([S-20602]): a base or view states its forms, richest first (`FormNeed`:
+detail, the room at scale 1, smallest text and glyph), and `FormFit.Fit` returns the form and the scale: the richest
+legible (`ScaleFloor`: text 9, glyph 12), as large as the box holds. Few forms, in pure SDK code with tests; **never an
+`if (width < 120)` in a view**, never a second fit. Insets come from `FamilySpace.InsetAt` ([S-20603]). The reference
+is `RowForms` with `ItemView.FitRow` ([S-20604]). At the least size the one thing the kind is about is readable or its
+icon stands; in a large box the block reaches the inset on one axis, a stacked form where the box is far from its
+shape. **Items of one size** ([S-14810], owner 2026-11-20: "the widget items should actually have a fixed size. ...
+they should just keep their size and the last item will be cutoff to some extent then."): a list's items keep their
+natural in whole cells (`ItemSize.Optimal`) at every card size, stand from the content's top, touching (no spacing,
+owner 2026-11-19), as many as the card reaches, the last cut by its foot; a shorter list leaves the room under its last
+empty. **Item counts follow the card** ([S-14410]): no Size line, no Rows or count setting for identical items
+([S-19929], [S-20070]), no stored count ([S-14502]); what the items are (which facts, a chart's span) stays a setting.
+A base's own face is drawn at its form's scale; rows and fills run to the card's edge, text keeps the item's inset. **A
+kind that is not a list never scales its face up to fill its card** (owner 2026-12-23, WR-170, WR-171): type and icons
+stand on steps, a larger box adds facts and what is left stays empty (docs/WIDGET-KIT.md 20.2, 20.3). Review a kind on
+`--sizes matrix` ([S-20606]).
+
+## No card header, the head base
+
+**No card header** ([S-12480], [S-12481]; owner 2026-11-16): a card draws its view and nothing over it, no title row,
+at any size. A title is the **Header** widget (`src/Widgets/Themia.Widget.Header`, [S-9600]), placed like any widget;
+every ready-made group starts with one ([S-12485]). What a header carried besides a name lives in the widget's own
+content: the sources' state as `KitStatus` over the content's top end, tools as a `ToolLine` (the content's first row,
+counted in the sizing), whole-widget commands on the card menu. Never add a header-like row, title or hook for one
+back. The one exception (owner 2026-12-17, WR-108; 2026-12-22: "all the lists … should get the header"): the **head
+base** (`Bases/Head`, SPEC [S-18800]..[S-20304]) is every list kind's, and Notes, Calendar and Scratchpad draw it too;
+the system meters have it (WR-172), and a kind that is a panel of several facts may (docs/WIDGET-KIT.md 20.2, D7); a
+single small fact never. A kind's config is `IHeaded`, its view hands its body to the one container `HeadFrame` and
+never places a head; the settings are the head's own, on the Layout tab, for every kind alike: Title bar (Top, Bottom,
+Hidden), Title bar icon (none; `HeadConfig.Icon`, [S-23800]: the person's pick alone, before the title; a kind that
+measures its title counts it with `HeadForms.IconRoom`), Roll up on click (off). Rolled up it shows an overview (icons
+or a number); its search is the kind's choice (`Head.Searchable`). **No context in a widget, no extra band**
+([S-12800]..[S-12803]; owner 2026-11-17): a widget never names what a Header over its group says once (place, account,
+device or host, a list's or feed's name, its own kind's name, "Last 7 days"; a list's head alone names the list, its
+body never again; the Header holds the shared place, `showsPlace`); what a reading is, its name says once, in the title
+bar or the body, never a kind's glyph beside it (WR-170). Content stands one inset from every edge and reaches it: the
+card gives the top, the view the sides and foot. **A join is chrome, never layout** ([S-12483]; owner, 2026-11-17): a
+widget's content is laid out the same joined or alone; no view hears of its joins (no join hook, `CardContent`). A
+one-readout face (clock, date, the timers) stands on a type step its box picks, never scaled to fill its card (no Size
+setting, [S-2449] retired; docs/WIDGET-KIT.md 20.2, D2); the date is the Date widget's, never the clock's ([S-12805]);
+a quick toggle has no real minimum ([S-12806]).
+
+## Design rules, not bases
+
+**Design rules, not bases** (owner 2026-12-23, WR-170..WR-174; docs/WIDGET-KIT.md 20): what stands inside a card follows the design rules
+there; a kind that is not a list has a layout of its own, one pure rule with a view that draws it, on the shared frames (20.12)
+where one fits. The bases below hold for the lists, for the message base, and for a kind not yet moved; never put a new single item on one.
+
+## Bases
+
+**Bases** (docs/WIDGET-RULES.md WR-25..WR-39; SPEC "The item bases (BASES)", [S-18640]..[S-18645], the gauge
+[S-17860]..[S-17862], its segments [S-18660]..[S-18662]): a base is one item's layout with optional parts, code of its
+own in the SDK (`Themia.Sdk/Bases/<Base>` pure and tested, `Themia.Sdk.WinUI/Bases/<Base>` its view; the item base's
+machinery in `Items/`): the row item (60 tall), the thin row item (one line, 30 tall; both in
+`ItemBase`, `ItemBases`; no column item, narrow or normal: WR-40) and the gauge (a 240 degree arc,
+the value and one name line centred in it, optional coloured segments that always show, the value drawn over each in
+that segment's colour (WR-43): `GaugeSegments`, `GaugeLayout`, drawn by `MeterArchView`; a usage gauge's sections are
+the one pressure rule's, `MeterPressures`). A widget maps its data to the base's record and builds no layout; a list,
+columns, a grid or a table is several of one base, never a base. A look is a base or it does not exist: no shared view
+that is not a base (each meter widget has its own view over `MeterSource` and `MeterFeed`, which lay nothing out). A
+single-item kind offers its base as the shared setting `SharedSettings.ItemBase` (`ItemMenuLines.Base`). A widget's
+error, set-up and empty states are the **message base** (`Bases/Message`: `MessageView` in place of the face, stacked
+and centred, WR-52; one data rule, `MessageRules`: old data keeps the face with the corner glyph, WR-54; a kind that
+can show it is never under its least, `MessageLayout.Holding`; SPEC [S-18670]..[S-18675]).
+
+## Concise first
+
+**Concise first** ([S-666], user rule): a setting may only add more of the widget's own items (rows,
+columns, a larger number, a meter's history) or one closely related detail of them — never a control,
+panel or fact that is another widget's or Windows' job (a device picker, a detail/reading pane, a note
+list, a counts footer, the next days on "weather now").
+
+## One family
+
+**One family** (SPEC "FAMILY", [S-6700]..[S-6732]; docs/WIDGET-KIT.md 16): a widget is drawn from the
+family's tokens (`FamilyType`, `FamilySpace`, `FamilyShape`, `ColourRole`; `Family.*` in WinUI) and its
+seven blocks (Header (the Header widget's only, drawn by the text base since 2026-12-16), Row, Readout, Chart, Tile, Controls in `Themia.Sdk.WinUI.Kit`, and the message
+base in place of the old Status block; a
+tool line `ToolLine`); the design's look tokens
+(`DesignState.Tokens`, `LookTokens`, [S-2130]..[S-2143]: frost, glass, text levels, weights, tracking, surfaces, row
+dividers, rendering mode) reach a widget only through them (`FamilyLook`, `Family.Brush`'s widget keys, the item
+layer), never per widget; the
+guards (`FamilyGuardTests`, `scripts/family-check.ps1`) hold shrink-only lists of today's offenders.
+
+## List widgets
+
+**List widgets are built on the kit** (`Themia.Sdk.Kit` pure, `Themia.Sdk.WinUI.Kit` UI; SPEC
+"The widget kit (KIT)", [S-7000]..[S-7071]; design and as-built in docs/WIDGET-KIT.md 5, 6 and 11.2;
+RSS, `src/Widgets/Themia.Widget.Rss`, is the reference). A list widget writes: its config as an
+`IKitConfig` (Needs, Configured, AccountIds, Shows: its setup rule follows); a spec file with its
+`KitSpec` (optional `KitShow` fields, columns, time, untitled and empty sentences), the
+mapping of its data to `KitItem`s (an id that is stable or a position on purpose, plain text, a
+`Uri` link) and its `KitAction`s per item (Open, OpenTo "<verb> on <Service>", CopyLink, CopyText,
+Refresh; no view or sort switch exists); an `IKitSource` over its host contract (`Read` gives items,
+one `KitOutcome` per source, the title; `Changed`; `Busy`; `Show(refresh)`); a view of a few lines
+that owns a `KitBinding` and forwards to it (`Attach`, `ApplyConfig` to `Apply`, `ApplySize` to
+`Size`, `HandleKey`, `ContextActions` to `CardActions`, `Detach` to `Dispose`; children `List`, `State`
+and last `Status`, `Status.Place(this)`); its page lines from `KitMenuLines`
+(`Count`, `Shows`), its accounts from `AccountMenuLines` ([S-20030]; a free input is the menu's ask or list, [S-3719]). The kit decides the screen (`KitScreens`), the items
+(`ItemKit` on the item base, [S-16958]; a check list alone is a `KitList`, [S-7074]), the keys (a click or Enter opens, Ctrl+C copies), the menu
+(`KitMenu`, through `ItemMenu`), the stale rule (`KitFreshness`: a problem glyph, the age on the
+Refresh line, never on the widget) and opening (through `IWidgetHost.Launcher` only). A kit view
+builds no scroll viewer, row focus, menu entry, ring or empty state of its own, and the kit's
+shared code names no service, header or error code (`KitConformanceTests`). Something the kit lacks
+(a row look, page overflow, a lead) is a kit change first, in its own commit with tests.
+
+## Keyboard lease
+
+**Keyboard lease** ([S-800..812]): outside edit mode the surface is `WS_EX_NOACTIVATE`, so no widget
+receives keys by default. A widget that navigates with keys implements `IWidgetKeys.HandleKey(WidgetKey)`
+and gets the lease on a click; a widget with a text box calls `IWidgetSurface.RequestTextInput`
+from GotFocus/LostFocus. The lease ends on Escape, a click elsewhere or deactivation. One key
+vocabulary: Core `WidgetKey`.
+
+## Widget styles
+
+**Widget styles** ([S-6000]..[S-6010]): a look of the same data. The kind's config implements
+`IStyled` over its own `<Kind>Style` enum (`[JsonConverter(typeof(StyleJsonConverter<…>))]`, property
+`Style`, default first, copied in `Clone`); its labels go in a `Locales/styles-<kind>/` area. The
+registry, the strip's Style choice, load repair and `--style` find it on their own:
+no shared line to edit. An existing look option becomes the style, never a second setting. A style exists only where it shows the
+data differently (WR-173): a kind of one design has none, and a cut one names its successor (`IRetiredStyles<T>`, [S-21330]; docs/WIDGET-KIT.md 20.8).
+
+## The colour picker
+
+**One colour picker, Karpo's** ([S-1549], [S-1574]..[S-1577]). A colour is a menu's one colour row
+(`menu.Colour`, a Core `SettingsColour`; `ColorChoice` behind it): Default and the recent colours, two
+lines of presets, the mixer (spectrum, hue, a fill's opacity), the hex box (a colour may be typed there,
+as in Karpo's) and the eyedropper; layout and rules in `ColourPicker`. Stored as `#RRGGBB`.
+
+## The edit bar
+
+**The edit bar** ([S-2320]..[S-2329], Karpo's command bar, `karpo-app` docs/widgets.md §575): one 48-DIP row
+per display, one width, at the top, in one place, sliding in and out with edit mode and away while a widget is held
+([S-2329], [S-23580]..[S-23585]: `EditChrome` in Core says how much of edit mode's look shows,
+`DesktopWindow.EditChrome.cs` draws it; a move, a resize or a placement leaves the local grid, the centre lines and the
+held widgets' corners alone; a selected widget under its page is behind it, as anything else, [S-23421]): the pages'
+entries (General, Accounts, Display, Views, Appearance;
+`SettingsPages.Entries`), the divider and the selection's entry in its kept room, no toggle (the grid is always on,
+no Snap to grid, [S-06]; widgets always go over the screen edge, no Over the edge, [S-2330]; widgets may always
+overlap, no Keep widgets from overlapping, [S-11959] retired), the problems' room,
+Add widget (it opens
+the widget gallery, [S-16728]), Add icon (the icon gallery, [S-23460]), Done. Each entry opens
+its own flyout hung from it by a beak (580 wide, at most 70 % of the work area, Windows' ground and cards,
+never the widgets' look), one at a time; the icon gallery's Not on view tab takes desktop icons moved onto it off the view
+(`UnplacedItems.Unplace`, [S-13713]). A click away closes every one of them, the galleries too ([S-23751]); on Not on view only
+a click does, never a drag ([S-23752]). No trail, no Undo/Redo buttons (the keys stay). Layout rules are Core's (`EditBarLayout`, `FlyoutPlacement`), metrics
+`ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`. **One setting, one level** ([S-3590]..[S-3592]): a setting
+is a widget's (its page), a view's (Views), a display's (Display) or Themia's (General, Accounts,
+Appearance), and that page alone sets it; a lower level that follows it just follows it: no copy and no
+link row ([S-3749]: the only link rows lead where the user must go to do something, an account to add or
+manage, `WidgetMenuLines.AccountsLine`), and no widget config holds a format, cadence, theme or language of
+its own. One kind of setting is on several pages: one stored value for all the
+widgets of a kind of data (Refresh, screen time's Hidden apps), on each of their pages, marked for all (`SettingsLine.ForAll`,
+[S-20660], [S-20661]). The guard tests (`S3592_`, `S2306_`) fail on a setting set twice, a widget's link to a setting it
+follows, or a setting without a page.
+
+## The settings pages
+
+**The app's settings are the edit bar's pages** ([S-2300]..[S-2309]), never a window. A page is Core
+lines (`SettingsMenu.<Section>.cs`: `SettingsToggle`, `SettingsChoice`, `SettingsSteps`, `SettingsSlider`, `SettingsMoment`, `SettingsDuration`, `SettingsColour`,
+`SettingsSubmenu`, `SettingsCommand`, `SettingsNote`, `SettingsField`, ...; a time, a part of the day or a date is a `SettingsMoment`, never a list, [S-24010]) keyed by paths that are the same
+in every language, grouped by one rule (`SettingsPages.Sectioned`) and tested in Core (`SettingsMenuTests`);
+the app draws them as Karpo's/Windows' settings cards (`Shell/Pages/PageView` lays them out; every input is one component in
+`Shell/Pages/Inputs/` over `RowFrame`, what a row opens at the row's own name, a child section alone one step in, [S-20120], [S-20121]: a page or a widget asks for an input by
+what it holds and never builds a control, `SettingsInputGuardTests`; Karpo's components one to one:
+the table in [S-2317]; a row that acts a card with a button of its words, one with nothing to say its button
+alone, [S-2318]): a row 48 tall (60 with a caption), at most two levels (a card and one level opened inside it; deeper is a sub-page behind a back
+head), every choice, colour, font, icon and lookup an inline picker in its card, never a popup. **No page of its own
+for one input, anywhere** ([S-2351]; owner, 2026-11-20: "this type of settings component should not exist anywhere in
+themia settings"): a line of text asked is a section in its own card (`SettingsRowKind.Ask`,
+Core's `AskInPlace`, `PageView.Asks`), its row its words, what it holds and the expand chevron; a sub-page holds many
+lines, never one input. **An "are you sure?" is Windows' own dialog** ([S-3727]; owner, 2026-12-25: "these kinds of confirmations should be done
+via system modals"): a widget's through `ConfirmDialog`, a page's through a row's `Asking`/`Confirm`; never an inline section, a flyout or a `ContentDialog`.
+A list is reordered live while dragged, the held item solid (`ReorderDrag`, [S-22970]). Every way
+into settings lands on its row (`RequestSettings(key)`, [S-3534]). The pages follow Karpo's (`karpo-app`
+origin/master): every view, display and account is a **thing**, a card that opens in place
+(`SettingsSubmenu.Card`, its `Caption`, its head's `Tools`, dragged by its grip, [S-2310]); what opens is scrolled
+into sight as little as it takes, gliding, as Karpo's (`PageReveal`, [S-2347]); and no line acts
+on "the selected" view, display or account; the Appearance page opens on a live preview of real cards
+([S-2311]); the styles are Karpo's palettes plus Liquid glass, a card material drawn from Core's values
+(`DesignPresets`, `LiquidGlass`, [S-2122], [S-2123]). The app-layout editor, Themia's
+one window, is a `PageView` too ([S-20485]).
+
+## View links
+
+**View links** (SPEC "VIEW-LINKS", [S-3300]..[S-3311], [S-11900]..[S-11958]; docs/WIDGET-KIT.md 19):
+what is pointed at in one widget lights the same thing in the others of the view. A kind declares what it
+publishes and follows in its descriptor (`WidgetDescriptor.Links`, a `LinkUse`; its code names exactly
+those `LinkTopics`, `S11906_`), keys through `LinkKeys` only, joins through `WidgetLinks` and draws the one
+look through `LinkLights`/`LinkLook`/`LinkCard` (hover fill; selected fill and accent pill; others at
+0.6 or 0.3). SPEC's topic table is made from the descriptors (`S11907_`).
+
+## Data sources
+
+**Data sources** ([S-23849]): a widget that shows an outside service's data says so in its descriptor (`WidgetDescriptor.Sources`, a metric's
+`MetricKind.Sources`, out of `DataSources`); About lists `DataSources.All` once, with each site and licence. Never a source line on a widget or its settings.
+
+## On/off controls
+
+**On/off controls** ([S-23840]..[S-23848]): one click is one change. State that is somebody else's (Windows, a player) goes through one `SwitchDriver`
+(`SwitchIntent`) a thing, never a guard that drops clicks; a tap that switches is hooked with `Taps.Each`, never `Tapped` alone.
+
+## Menus
+
+**One menu structure** ([S-23690]..[S-23697]; owner, 2026-12-25: "all should have a topbar", "similar actions in the similar
+places"): every right-click menu has a bar in the one slot order (`QuickCommand`: Cut, Copy, Paste, formats, Rename, Share,
+Duplicate, Delete, Refresh, Settings), then lines by `MenuSection` (Open, Act, Copy | Remove | Arrange | Themia), sorted by
+`ContextMenuLayout.Split`, never by a widget. A card's menu is `ShellMenus.ForCard` (a slot a widget has nothing for is greyed,
+never left out); a view gives `WidgetAction`s with a section (its Refresh, Rename, Copy and Paste are read from the glyph); an
+item's menu gets Refresh and Settings from its card (`IMenuHome`), so none lists a Refresh. No line repeats the bar, a click
+or a setting; Show more options is for real files alone. `--check menus` holds every kind to it.
+
+## Item menus
+
+**Item menus** through `ItemMenu`; icons through `Glyphs`; lists keep `ScrollFade`. One leading column ([S-12952]): a
+toggle or choice line shows its check or dot in the icon slot (`MenuMarks.Slot`), never a Toggle/RadioMenuFlyoutItem or
+AppBarToggleButton (`S12952_` guard, no file excepted; the view bar's select menu too).
+
+## Widget selection and joins
+
+**Widget selection, no groups** ([S-1580]..[S-1597], [S-2450]..[S-2457]; owner, 2026-11-17: "actually remove the group
+feature"): there are no groups, no view `Groups`, no widget `group`, no Ctrl+G, no group page; a state file that still
+names them loads with those keys dropped loudly (`StateDocument.DropUnknownKeys`). Edit mode selects widgets
+(`WidgetSelection`: a press the widget alone or keeps a selection that holds it, a click narrows, Ctrl/Shift+click
+toggles one, the lasso what it touches, Tab one by one, Escape clears); several selected move as one block (snapped,
+whole device pixels, [S-11873]; over any widget, nothing keeps them apart), resize as one block by the selection's
+frame round them or Shift+arrows (`BlockResize`: scaled about the opposite edge, every edge on a grid line, on a common
+step, each member in its own sizing, [S-2460]..[S-2465]) and are set together on the page of several ("For all of them"
+and Appearance, [S-11754], [S-11755]). One selected card shows its marks; **two or more show none of their own**
+([S-14310], owner 2026-11-20: "when mutliple widgets are selected the individual widgets corners in the group should
+not be highlighted / show up"): the selection's frame alone marks them (edit mode: its hairline, markers and grips, the
+members' grips inert; the widget gallery: its four corners round the picks), counted by one rule
+(`SelectionRules.Framed`, the marks by `SelectionRules.MarksShown(…, framed)`, re-applied by
+`DesktopWindow.SyncFrame`); a selected card's grips and move area are lifted over every card (`WidgetCard.MarkerLift`
+on `EditMarkerLayer.Lifts`, `SelectionRules.PressTarget`, [S-1597]; a member of several its move area alone) so one
+under another keeps all its handles; the drawing order stays. **Any two cards whose cells meet join**
+(`CardJoins.Paint`: neighbours by cells, [S-2240], [S-2248], [S-2249]): square inner corners, one outline with no line
+at the seam ([S-11870], `CardOutline.Seams`), in Liquid glass one body (`CardJoins.Bodies`, [S-2123]); a desktop icon
+never joins (`WidgetTraits.NeverJoins`, [S-11880]); there is no gap between widgets, every card paints its whole cell
+([S-11884]); a view whose fill reaches the card's edge takes the card's corners (`IWidgetCorners`, [S-11883]). The
+cards a drag carries join only among themselves ([S-2457]). Everything that produces or moves widgets is the one
+placement session (`PlacementPayload`: a new widget, a ready-made group, a copy, a move); a ready-made group lands as
+loose widgets laid as one block (`ReadyMadeGroups.Laid`) and selected ([S-2471], [S-2475]).
+
+## The widget gallery
+
+**The widget gallery is the add page** ([S-14910]..[S-14917], [S-16400]..[S-16410], [S-16550]..[S-16566], [S-16721]..[S-16729];
+owner, 2026-11-21 and 2026-11-23): Add widget (every way in: the bar, the menus, Ctrl+N, a lassoed area) opens a window flush
+under the bar hung from Add widget by a beak; the old add page (rail, stacks, preview, pictures) is gone. Its categories are
+tabs at the top, a hint, the switch Cards / Transparent (`WidgetGalleryView.Ground`, what the cards stand on and a widget added keeps, [S-23470])
+and the always-open search box (its first 8 finds) at the line's end, over a well that shows the desktop's own wallpaper
+(`Backdrop.PlainAsync`); no ready-made group while `WidgetGallery.ShowsGroups` is off ([S-16723]); real sample cards on the display's own grid,
+every widget with all its layouts side by side, each card as it is by default with its own title bar, and no second title: none over a card,
+a section's only where its cards do not say their own name (clocks, dates), packed without a hole ([S-23980], [S-23983], [S-23984]; a new kind or style goes into its tab's file, `GallerySectionsTests` fail until it does, [S-23982]), a search's finds each under a small
+title ([S-16721]), every tab exactly the owner's **curated layout** (`CuratedLayout`: columns of fixed widths in blocks two apart (a wider sheet scrolls both ways), titled sections, each widget at
+its own cells in its section (placed and moved in the editor as on the desktop, held in its column), widgets that touch one
+group that picks and places as one, `CuratedBento`; one file a tab, `src/Themia.Core/Widgets/GalleryLayouts/<tab>.json`, edited in
+the gallery's editor (Debug and the owner's build, [S-24000]), `WidgetGalleryView.Editor.cs`, which saves into the repo; [S-16740]..[S-16746], [S-17160]..[S-17165], [S-17220]..[S-17227]), a search one **column bento** (`WidgetGallery.Lay` with `GallerySizes`, Core, tested: columns of different widths
+first, every piece as wide as its column or side by side at one height filling it, as tall as its sizing makes it there plus
+its title's rows, one cell between cards, no hole in a column (`Holes`), the feet evened (`Ragged`)); Quick settings is
+sections under headings instead (`LaySections`: the toggles in each style, square, in this PC's real state, then the power
+buttons, [S-16724]..[S-16726]). A click only picks ([S-16722]), the arrows move the pick, Enter places it; a drag is the one
+placement session (`PlacementPayload.ForGallery`, held where the pointer held it: no jump) and a drop closes the gallery and
+opens the placed widgets' settings page. The model it reads is Core's (`AddTree` the subjects and families, `AddPage` the
+sections and search); a widget places itself in the tree through its descriptor; a recipe is data only.
+
+## The icon gallery
+
+**The icon gallery** ([S-23460]..[S-23463]; owner, 2026-12-25): Add icon opens the same window (`WidgetGalleryView.ForIcons`) with two
+tabs, each one `IconPageView` of the desktop's own icon views: **This PC** (a new shortcut, then each drive, Bluetooth device, saved Wi-Fi
+network and adapter by itself, the groups side by side and wrapping, `IconOffers.Lay`, [S-24026], Core's `IconOffers.ThisPc` over `AppHost.Things`; what the view has is marked) and **Not on <view>** (the
+Unplaced icons page). Its head's switch shows them in each icon layout, a preview only: an icon lands in the desktop's ([S-24040], [S-24041]).
+Desktop icons are never in Add widget (`WidgetDescriptor.IsDesktopIcon`). Renders and checks read
+`SampleThings`, never this PC's names.
+
+## Samples and previews
+
+**Samples and previews** ([S-11850]..[S-11854]; docs/WIDGET-KIT.md 6.8): **a widget's sample ships, its
+render-only states do not, by folder.** The sample (the gallery's card, on the sample day's data in
+`Themia.Sdk/Samples`) is `IWidgetSample.ShowSampleAsync` in the module's `Samples/<Name>View.Sample.cs`,
+compiled in every configuration; error, loading, empty, hovered and edge-case states are
+`IWidgetPreviewState` in `Preview/`, removed outside Debug by `src/Widgets/Directory.Build.targets`, and
+their `sample` state calls the sample. No `#if` in either. A sample holds its data in the view alone, never
+writes a store, the clipboard or anything another widget reads; a view whose host already hands it
+sample data (the meters over the sample PC) has none. The sample PC and a gallery service reach a
+picture's cards only through their host (`SampleWorld`, `PreviewCardHost.Samples`), never a static.
+
+## The locked desktop
+
+**The locked desktop** ([S-2008], [S-11874]..[S-11879], [S-12950]; owner, 2026-12-25: "locking widgets should not be a
+separate thing anymore. the widgets should always be locked when not in edit mode. (except for the icon widgets)"):
+outside edit mode only desktop icons move, are selected or are deleted; every other widget, a fence's card included,
+stays, and a press on it is its own. One rule, Core's `WidgetLock` (`IsIcon`, `Holds`), never a setting, a menu line or a
+flag. An icon pressed and dragged moves (with the selection it is in, [S-11879]) on the first press ([S-13060]), snapped,
+the local grid round where it lands (`LocalGrid`: a faint rectangle fading out of the box, [S-11886]) with the moving
+icons' and nearby cards' corner marks ([S-11881]); edit mode never turns on by a drag; a move may land over any widget (no keep-apart rule, [S-11959]
+retired). Edit mode is entered and left by one menu line, **Edit mode**, its pencil on and off, never a check ([S-65], [S-23970]). Desktop icons are widgets for placement (`DesktopGrid`: whole cells, arrivals in reading order);
+an icon's move becomes the shell's drag only off the desktop or over a drop target (`DesktopDragOut`); on the desktop the
+icons themselves move and nothing is under the pointer ([S-16460]); the shell's drag it becomes carries the held icon alone
+however many move, never a stack or a count ([S-13046]..[S-13048], `DragGhost.OfMove`). Several icons land in a fence
+together or not at all, by where the held icon drops (`DesktopFences.Land`'s `held`, [S-16461]..[S-16463]). One
+selection, of icons alone (`DesktopSelection` + `DesktopPicks`), one lasso; `--render drag` draws them. A
+selected icon shows its highlight alone; its corners only in edit mode and a move ([S-11889]). Ctrl+Z / Ctrl+Y
+on the desktop step the one history; a desktop delete's step puts its items back from the Recycle Bin
+(`DesktopDeleteStep`, an `IUndoEffect` the undo log carries both ways, [S-5597]), and a paste, a drop from outside,
+New ›, Ctrl+Shift+N, Paste shortcut and a rename are steps too (`DesktopFileStep`, `DesktopFileUndo`, recorded when a
+read of the desktop sees what the command's landing named, [S-13102]; the background menu's "Undo …" line, [S-13103]).
+Explorer's own undo is out of reach (its process): never claim it, carry the step. Parity with Windows' desktop is the
+bar (owner, 2026-11-19: "without noticing a difference to normal windows"): SPEC PARITY lists what is left and why.
+
+## Fences
+
+**Fences** (SPEC FENCES, [S-13000]..[S-13014], [S-13040]..[S-13044]; the module `src/Widgets/Themia.Widget.Fence`,
+[S-10900]..[S-10920]; owner, 2026-11-19: "the fence should basically just be a helper to align the icon on the
+underlying engine without this transition in between"): a fence is a widget whose config holds real desktop items by key
+(`IHoldsDesktopItems`), a **region of the desktop's grid**: its title bar is grid rows, its body whole icon boxes of its **own**
+item size and style, never the desktop's icon size or layout ([S-19950], WR-123; its icons wear them, `DesktopLook.Of`; in a List each is a row as wide as the fence, in a Horizontal list
+one line, [S-19957], [S-19958]), and
+each item it holds is the desktop's own icon (its item widget on that view) laid on a cell of the body by
+`DesktopFences.Lay` in every `Mutate` (`AppHost.LayFences`). It draws no item of its own (only a search's files and a
+picture's items, in the same cells, `FenceGrid.Layout`). An icon moved into, inside or out of a fence is the desktop's one
+move; where it lands is `DesktopFences.DropCell` for the free desktop and a fence alike, and `DesktopFences.Land` makes it
+the fence's or free on the drop. While it is held the fence shows what the drop would give (`DesktopFences.Preview`: the drop's own
+decision, read and never written, [S-20220], WR-154), the items that give way glide (`CardGlide`), and the held icon wears the look of
+what it is over ([S-20222], WR-155); no hand-off and no second drag. Never write a second layout, drop rule or drag for
+fence items. On its view its items are never free icons (`DesktopViews.Free` leaves them out; `Shown` = `Free` +
+`DesktopFences.Held`); auto arrange, Sort by and the settle lay the
+free icons only (`DesktopFences.FreeIcons`). Rolling up is the head base's, the same on every kind with a head ([S-20160]..[S-20164], `AppHost.Roll`;
+a rolled-up widget stands by `FenceCells.Standing`, its open box kept). What is the fence's (scroll by whole rows, remove, drops of files,
+paste, new folder) is asked of `IDesktopItems.Fences`, carried out by Core's `DesktopFences` through `Mutate`;
+`AppHost.PlaceInFence` puts items into one from elsewhere. Membership is the arrangement: the undo snapshot copies it
+(`WidgetShape.Held`). Removing a fence never deletes a file (its icons stay where it showed them). Made by a right-drag rectangle on empty
+desktop ("Create fence here"), "Create fence from selection" in the icon menu, or Add widget. Rules route new items
+(`FenceRules`; first matching fence of each view).
+
+## Item selection and desktop icons
+
+**Item selection** (files: anything selected like desktop icons) through the SDK's one rule set
+`ItemSelection` (+ `SelectionBand`) and one look `SelectionChrome` ([S-6620]..[S-6629]); never a selection of its own.
+A desktop icon is one kind, `desktopItem`, with two sources ([S-5600]): a desktop item (a key, the
+reconcile's) or an own icon (what the Shortcut widget was), which may stand for a **live thing** (`DeskThing`: a drive,
+a Bluetooth or battery device, a saved Wi-Fi network, a network adapter; [S-21760], [S-23220]; faces in the SDK's
+`DeskThings`, the picture a live tile in the icon's slot, [S-24020]..[S-24025]: one closed model `DeskTile` (level, graph, steps, lit, lines, leaf, sky, picture) laid by `DeskThingTile`, drawn by `ThingTile`, a change of figures alone in place, a number in the picture or in the label and never in both; another kind of thing is a row in `DeskThingRules` (SDK, pure) and one in the module's `ThingKind` with its `LiveThing`, and no switch anywhere else, [S-24060]; today drives, devices, networks, readings, quick settings, power actions, weather, stocks and rates, the calendar, mail, what is playing, [S-24064]..[S-24087]; never a kind of their own; no Wi-Fi call that makes Windows ask for the location). Both are in the host's one desktop selection
+([S-5540], keys by `DesktopItemKeys.Of`), drawn in the SDK's one cell (`DesktopCell`, at the desktop's one
+icon size, [S-5593]: a preference the host puts in force, never an icon's own) with the highlight
+behind the whole cell in its own palette (`SelectionLook.DesktopIcon`); what a command does to a selection
+of both is the SDK's `DesktopCommands` ([S-5580]..[S-5587]). A view shows the desktop items placed on it; its one setting,
+**Place new desktop icons** (on by default, in its card on the Views page), says whether a new item is placed there or waits in the gallery's Not on tab
+(Core's `DesktopViews`, [S-5525]..[S-5529]; owner, 2026-12-25). A new view starts empty or from a prefilled one (`ViewTemplates`, data only, [S-22971]; its tile a picture of real cards, `ViewPictures`, [S-23465]). The kind states
+`WidgetTraits.StartsTransparent` to start on no card.
+
+## The selection's page
+
+**The selection's page** ([S-2340]..[S-2343]): selecting widgets adds their entry to the bar ("Clock",
+"2 × Clock", "3 widgets") and opens nothing; a click on the widget selected already opens its flyout, the next one closes it
+(`WidgetSelection.FlipsSettings`, [S-23590]; every click, however quick, [S-23753]), as the entry does: a header card (the kind's tile, the
+name, Cut / Copy / Remove), then three tabs ([S-2345], [S-19920], `SelectionPage.Tabs`, the one tab component
+`PageTabButton`; `SelectionTab.Settings` and `.Style` in code): **Content** (What it shows), **Layout** ("Background", Card or Transparent,
+first on every page, [S-20051], [S-20067]; then a list config's, `IListLayout`, dropdown "List type" where it offers two kinds or more, any other styled kind's looks as pictures;
+then the kind's lines, `ListLayoutLines` for a list, and the widget's own layout lines) and **Appearance**. Every option a widget has lives
+there; there is no widget settings page ([S-6536]): its module's `MenuLines(WidgetMenuLines, config)` adds
+`Lines` (Content) and `StyleLines` (Layout: what `config.Offers` says the look draws) as `SettingsLine`s, the
+settings pages' one row model (the pure SDK's `SettingsLines`; `ItemMenuEntry` is the context menus' alone): `Toggle`,
+`Choice`, `Steps` (an amount from an ordered row of numbers with a unit), `Slider` (a number with a range), `Number` (one
+without), `Date`, `Time`, `Moment`, `Duration`, `Text`, `Path`, `Colour`, `Fill`, `Submenu`, `Search`, `Command`, `Ask` (a `SettingsPrompt` carrying its
+`WidgetTextAsk`), `Confirm`, `Note`, `List` (its items dragged or Ctrl+Up/Down to reorder), `PickFolder`, a link row
+`AccountsLine` (a `SettingsLink`, to the accounts only, [S-3749]), separators between its groups, and marks the line the Set up button
+opens with `WidgetMenuLines.SetsUp` ([S-1862]); `PageRows` maps the one type into the page's row of its kind. An
+Ask or a Confirm is asked in place, in its own card ([S-2351]): never a page of its own. The desktop icon (an own icon's lines, `OwnIconMenu`) and Clock are the references; docs/WIDGET-KIT.md 15 is
+the guide. A setting several kinds hold (a place, accounts, a drive, a host, a span, a list's density) is an
+entry of the SDK's `SharedSettings` over a config contract, and its standard line is marked with
+`WidgetMenuLines.Shared` ([S-11750]..[S-11753]); a new kind that holds one implements the contract and
+uses (or marks) that line. **The page of several** ([S-11754], [S-11755], `SelectionPage.Of` in Core,
+`SelectionRows` in the app, `SharedRowLines` in Sdk.WinUI): For all of them (each shared setting once: the first holder's
+own line over a scratch copy, every write set on every holder, Mixed while they disagree) and Appearance,
+never a widget one by one ([S-11755]).

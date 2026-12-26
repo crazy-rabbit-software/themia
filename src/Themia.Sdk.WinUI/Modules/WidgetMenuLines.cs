@@ -479,33 +479,6 @@ public sealed class WidgetMenuLines
     }
 
     /// <summary>
-    /// [S-3726] A typed number: invariant digits (a decimal comma read as a point), inside the range,
-    /// rounded to the nearest step. False for anything else, so nothing half-read is stored.
-    /// </summary>
-    public static bool ParseNumber<T>(string typed, T min, T max, T step, out T value)
-        where T : INumber<T>
-    {
-        value = min;
-        var text = (typed ?? string.Empty).Trim().Replace(',', '.');
-        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) || !double.IsFinite(number))
-        {
-            return false;
-        }
-
-        var low = double.CreateChecked(min);
-        var high = double.CreateChecked(max);
-        if (number < low || number > high)
-        {
-            return false;
-        }
-
-        var size = double.CreateChecked(step);
-        var snapped = Math.Clamp(Math.Round(low + (Math.Round((number - low) / size) * size), 10), low, high);
-        value = T.CreateChecked(snapped);
-        return true;
-    }
-
-    /// <summary>
     /// [S-3727] [S-2351] A command that destroys something (clear a history): its click asks first, in place in its own
     /// card — <paramref name="question"/>, under it <paramref name="detail"/> (what goes with it, when there is more to say
     /// than the question), <paramref name="confirmWords"/> and Cancel — and only the answer runs

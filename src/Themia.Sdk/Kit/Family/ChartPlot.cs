@@ -392,18 +392,6 @@ public static class ChartPlot
     public static IReadOnlyList<double> Ticks(double low, double high, int most, double unit)
         => unit is > 0 and not 1 && double.IsFinite(unit) ? [.. Ticks(low / unit, high / unit, most).Select(t => t * unit)] : Ticks(low, high, most);
 
-    /// <summary>[S-6751] The binary unit a byte count up to <paramref name="high"/> is written in (1, 1024, 1024², …): its grid steps are counted in it.</summary>
-    public static double BinaryUnit(double high)
-    {
-        var unit = 1.0;
-        while (double.IsFinite(high) && high >= unit * 1024 && unit < Math.Pow(1024, 5))
-        {
-            unit *= 1024;
-        }
-
-        return unit;
-    }
-
     /// <summary>[S-6751] The smallest nice step (1, 2 or 5 × 10ⁿ) that puts at most <paramref name="most"/> ticks across <paramref name="span"/>.</summary>
     public static double Step(double span, int most)
     {

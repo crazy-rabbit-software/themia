@@ -374,7 +374,6 @@ internal static partial class EditBarRender
             root.Children.Add(page);
             var cards = new List<WidgetCard>();
             var host = harness.CardHost();
-            host.FixtureState = state;
             WidgetRender.Place(page, host, new WidgetId(kind), null, [new CheckedSize("natural", 360, 420)], cards);
             await RenderHarness.SettleAsync(page, kind).ConfigureAwait(true);
             if (cards[0].ShowsSetup)

@@ -23,24 +23,46 @@ public sealed class ReadyMadeGroupsTests
 
     private static readonly ScreenMetrics Screen = new(1920, 1080);
 
-    public static TheoryData<string> Recipes()
+    /// <summary>Holds every group to <paramref name="rules"/>; a failure names its group and rule, and no group hides another's.</summary>
+    private static void EveryGroup(params Action<string>[] rules)
     {
-        var data = new TheoryData<string>();
+        var failures = new List<string>();
         foreach (var recipe in ReadyMadeGroups.All)
         {
-            data.Add(recipe.Id);
+            foreach (var rule in rules)
+            {
+                try
+                {
+                    rule(recipe.Id);
+                }
+                catch (Exception e)
+                {
+                    failures.Add($"{recipe.Id}, {rule.Method.Name}: {e.Message}");
+                }
+            }
         }
 
-        return data;
+        Assert.True(failures.Count == 0, string.Join("\n", failures));
     }
 
     private static ReadyMadeGroup Of(string id) => ReadyMadeGroups.Find(id)!;
 
     // ---- [S-2472] the rules every recipe keeps ---------------------------------------------------
 
-    [Theory]
-    [MemberData(nameof(Recipes))]
-    public void S2472_every_kind_is_installed_and_every_config_fragment_names_only_its_properties(string id)
+    [Fact]
+    public void S2472_S11606_S11870_every_group_is_whole_boxes_that_touch_and_draw_as_one_panel()
+        => EveryGroup(EveryKindIsInstalledAndEveryConfigFragmentNamesOnlyItsProperties, HasTwoWidgetsOrMoreAndNoTwoBoxesOverlap, EveryWidgetTouchesAnotherSoTheRecipeDrawsAsOnePanel, ARecipePlacedDrawsItsOuterBorderOnly, EveryWidgetSBoxIsASizeItsKindTakesForItsConfig, TheBoxesFillTheGroupSBoundsWithNoNotch, FitsA1280By720WorkArea, HasItsWordsAndAGlyph);
+
+    [Fact]
+    public void S12485_S12802_S21303_every_groups_header_says_its_name_once_and_no_place()
+        => EveryGroup(EveryReadyMadeGroupStartsWithItsHeaderWidgetOrAMemberThatSaysItsName, APlacedGroupSHeaderCarriesTheTitleInItsConfig, AGroupSHeaderNeverRepeatsAMemberSTitleNorStandsAsABarOverABar, AGroupsHeaderHoldsItsPlaceWithItsMatesAndNamesNoneUntilOneIsSet);
+
+    [Fact]
+    public void S2475_every_groups_scene_is_its_widgets_selected_only_in_edit_mode()
+        => EveryGroup(TheRecipeSceneIsItsWidgetsWithNoEditChrome, AskedForEditModeThePlacedWidgetsAreSelectedUnderTheBar);
+
+    /// <summary>[S-2472] Every kind is installed and every config fragment names only its properties.</summary>
+    private static void EveryKindIsInstalledAndEveryConfigFragmentNamesOnlyItsProperties(string id)
     {
         foreach (var part in Of(id).Widgets)
         {
@@ -62,9 +84,8 @@ public sealed class ReadyMadeGroupsTests
         }
     }
 
-    [Theory]
-    [MemberData(nameof(Recipes))]
-    public void S2472_has_two_widgets_or_more_and_no_two_boxes_overlap(string id)
+    /// <summary>[S-2472] Has two widgets or more and no two boxes overlap.</summary>
+    private static void HasTwoWidgetsOrMoreAndNoTwoBoxesOverlap(string id)
     {
         var boxes = Of(id).Widgets.Select(w => w.Box).ToList();
 
@@ -82,9 +103,8 @@ public sealed class ReadyMadeGroupsTests
         }
     }
 
-    [Theory]
-    [MemberData(nameof(Recipes))]
-    public void S2472_every_widget_touches_another_so_the_recipe_draws_as_one_panel(string id)
+    /// <summary>[S-2472] Every widget touches another so the recipe draws as one panel.</summary>
+    private static void EveryWidgetTouchesAnotherSoTheRecipeDrawsAsOnePanel(string id)
     {
         DipRect?[] boxes = [.. Of(id).Widgets.Select(w => (DipRect?)new DipRect(w.Box.X, w.Box.Y, w.Box.Width, w.Box.Height))];
 
@@ -96,9 +116,8 @@ public sealed class ReadyMadeGroupsTests
         }
     }
 
-    [Theory]
-    [MemberData(nameof(Recipes))]
-    public void S11870_a_recipe_placed_draws_its_outer_border_only(string id)
+    /// <summary>[S-11870] A recipe placed draws its outer border only.</summary>
+    private static void ARecipePlacedDrawsItsOuterBorderOnly(string id)
     {
         var boxes = Of(id).Widgets.Select(w => new DipRect(w.Box.X, w.Box.Y, w.Box.Width, w.Box.Height)).ToList();
         var tol = 0.5;
@@ -150,9 +169,8 @@ public sealed class ReadyMadeGroupsTests
         }
     }
 
-    [Theory]
-    [MemberData(nameof(Recipes))]
-    public void S11606_every_widget_s_box_is_a_size_its_kind_takes_for_its_config(string id)
+    /// <summary>[S-11606] Every widget s box is a size its kind takes for its config.</summary>
+    private static void EveryWidgetSBoxIsASizeItsKindTakesForItsConfig(string id)
     {
         foreach (var part in Of(id).Widgets)
         {
@@ -169,9 +187,8 @@ public sealed class ReadyMadeGroupsTests
         }
     }
 
-    [Theory]
-    [MemberData(nameof(Recipes))]
-    public void S11606_the_boxes_fill_the_group_s_bounds_with_no_notch(string id)
+    /// <summary>[S-11606] The boxes fill the group s bounds with no notch.</summary>
+    private static void TheBoxesFillTheGroupSBoundsWithNoNotch(string id)
     {
         var recipe = Of(id);
         var bounds = recipe.Bounds;
@@ -192,9 +209,8 @@ public sealed class ReadyMadeGroupsTests
         ["batteryDetails"] = Str.Groups_Recipe_Battery,
     };
 
-    [Theory]
-    [MemberData(nameof(Recipes))]
-    public void S12485_every_ready_made_group_starts_with_its_header_widget_or_a_member_that_says_its_name(string id)
+    /// <summary>[S-12485] Every ready made group starts with its header widget or a member that says its name.</summary>
+    private static void EveryReadyMadeGroupStartsWithItsHeaderWidgetOrAMemberThatSaysItsName(string id)
     {
         var recipe = Of(id);
         var header = recipe.Widgets[0];
@@ -222,9 +238,8 @@ public sealed class ReadyMadeGroupsTests
         Assert.Equal(header.Box.Width, under.Sum(w => w.Box.Width), 3);
     }
 
-    [Theory]
-    [MemberData(nameof(Recipes))]
-    public void S12485_a_placed_group_s_header_carries_the_title_in_its_config(string id)
+    /// <summary>[S-12485] A placed group s header carries the title in its config.</summary>
+    private static void APlacedGroupSHeaderCarriesTheTitleInItsConfig(string id)
     {
         var widgets = ReadyMadeGroups.Build(Of(id), Screen)!;
         if (widgets[0].Config is not Themia.Widget.Header.HeaderConfig header)
@@ -241,9 +256,7 @@ public sealed class ReadyMadeGroupsTests
         => [.. widgets.Where(w => w.Config is IHeaded { Head.Place: not HeadPlace.Hidden }).Select(w => ModuleCatalog.Of(w.Kind).Label.Text())];
 
     /// <summary>[S-21303] A name is written once: no Header says what a member's own bar says, and it is a bar only where no member has one.</summary>
-    [Theory]
-    [MemberData(nameof(Recipes))]
-    public void S21303_a_group_s_header_never_repeats_a_member_s_title_nor_stands_as_a_bar_over_a_bar(string id)
+    private static void AGroupSHeaderNeverRepeatsAMemberSTitleNorStandsAsABarOverABar(string id)
     {
         var widgets = ReadyMadeGroups.Build(Of(id), Screen)!;
         if (widgets[0].Config is not Themia.Widget.Header.HeaderConfig header)
@@ -267,9 +280,8 @@ public sealed class ReadyMadeGroupsTests
         }
     }
 
-    [Theory]
-    [MemberData(nameof(Recipes))]
-    public void S12802_a_groups_header_holds_its_place_with_its_mates_and_names_none_until_one_is_set(string id)
+    /// <summary>[S-12802] A groups header holds its place with its mates and names none until one is set.</summary>
+    private static void AGroupsHeaderHoldsItsPlaceWithItsMatesAndNamesNoneUntilOneIsSet(string id)
     {
         // [S-12801] The members name no place; the header over them holds the group's place ([S-11753]) and names it
         // once it is set with them, never before (no switch of its own, owner 2026-11-19).
@@ -283,18 +295,16 @@ public sealed class ReadyMadeGroupsTests
         Assert.Null(header.PlaceLabel);
     }
 
-    [Theory]
-    [MemberData(nameof(Recipes))]
-    public void S2472_fits_a_1280_by_720_work_area(string id)
+    /// <summary>[S-2472] Fits a1280 by720 work area.</summary>
+    private static void FitsA1280By720WorkArea(string id)
     {
         var bounds = Of(id).Bounds;
 
         Assert.True(bounds.Width <= WorkWidth && bounds.Height <= WorkHeight, $"{id} is {bounds.Width} x {bounds.Height} DIPs");
     }
 
-    [Theory]
-    [MemberData(nameof(Recipes))]
-    public void S2472_has_its_words_and_a_glyph(string id)
+    /// <summary>[S-2472] Has its words and a glyph.</summary>
+    private static void HasItsWordsAndAGlyph(string id)
     {
         var recipe = Of(id);
 
@@ -456,9 +466,8 @@ public sealed class ReadyMadeGroupsTests
 
     // ---- [S-2475] the picture ----------------------------------------------------------------------
 
-    [Theory]
-    [MemberData(nameof(Recipes))]
-    public void S2475_the_recipe_scene_is_its_widgets_with_no_edit_chrome(string id)
+    /// <summary>[S-2475] The recipe scene is its widgets with no edit chrome.</summary>
+    private static void TheRecipeSceneIsItsWidgetsWithNoEditChrome(string id)
     {
         var recipe = Of(id);
 
@@ -470,9 +479,8 @@ public sealed class ReadyMadeGroupsTests
         Assert.Empty(SceneWidgets.Check(scene, SceneScreen.Default));
     }
 
-    [Theory]
-    [MemberData(nameof(Recipes))]
-    public void S2475_asked_for_edit_mode_the_placed_widgets_are_selected_under_the_bar(string id)
+    /// <summary>[S-2475] Asked for edit mode the placed widgets are selected under the bar.</summary>
+    private static void AskedForEditModeThePlacedWidgetsAreSelectedUnderTheBar(string id)
     {
         var recipe = Of(id);
 

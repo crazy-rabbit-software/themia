@@ -219,8 +219,6 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
   desktop item's does. What opening does is the desktop's rule ([S-5581]). *(Retired 2026-11-14: the
   Shortcut's own selection of one, and Escape clearing it. An own icon is in the desktop's one
   selection, [S-5540], and Escape ends the lease and keeps it.)*
-- **[S-9506]** *(Retired 2026-11-14: the Shortcut's own menu through `ItemMenu`. A right-click on an
-  own icon opens the desktop's menu for the selection, [S-5582].)*
 - **[S-5607]** While the host says this widget renames ([S-5543], [S-5584], `IDesktopItems.RenamingWidget`),
   the name gives way to a box (Caption, centred, wrapping, reaching into the cell's inset as Explorer's
   is wider than the name), focused and taking the keyboard as text input ([S-801]). A desktop item's

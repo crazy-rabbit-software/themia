@@ -161,9 +161,9 @@ internal sealed partial class AppHost
         }
 
         // [S-5597] A step that did something outside the state (a desktop delete's files) does that first.
-        _effectRefused = false;
-        var action = undo ? _history.Undo(State, effect => RunUndoEffect(effect, undo: true)) : _history.Redo(State, effect => RunUndoEffect(effect, undo: false));
-        if (_effectRefused)
+        DeskUndo.Refused = false;
+        var action = undo ? _history.Undo(State, effect => DeskUndo.Run(effect, undo: true)) : _history.Redo(State, effect => DeskUndo.Run(effect, undo: false));
+        if (DeskUndo.Refused)
         {
             return;
         }
@@ -187,7 +187,7 @@ internal sealed partial class AppHost
             OpenShown();
 
             // [S-5520] A widget the step brought back whose item has gone from the desktop goes again ([S-5597]: one being put back stays).
-            ForgetSurvivors();
+            DeskUndo.ForgetSurvivors();
             ReconcileDesktopAfterStep();
 
             // [S-855] What the step brought back is clear of the taskbars of the displays showing it now.

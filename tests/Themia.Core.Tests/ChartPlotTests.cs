@@ -119,9 +119,6 @@ public sealed class ChartPlotTests
     public void S6751_a_byte_rate_steps_in_binary_units()
     {
         const double MiB = 1024 * 1024;
-        Assert.Equal(MiB, ChartPlot.BinaryUnit(8 * MiB));
-        Assert.Equal(1, ChartPlot.BinaryUnit(900));
-        Assert.Equal(1024, ChartPlot.BinaryUnit(1024));
         Assert.Equal([0, 5 * MiB], ChartPlot.Ticks(0, 8.4 * MiB, 3, MiB));
         Assert.Equal(ChartPlot.Ticks(0, 100, 5), ChartPlot.Ticks(0, 100, 5, 1));
     }

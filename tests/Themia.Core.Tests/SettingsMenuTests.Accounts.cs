@@ -37,7 +37,7 @@ public sealed partial class SettingsMenuTests
 
         public AccountsMenuState Menu { get; } = new();
 
-        public List<(ProviderId Provider, ServiceAuth Member, string Row)> SignIns { get; } = [];
+        public List<(ProviderId Provider, string Row)> SignIns { get; } = [];
 
         public List<(AccountForm Form, AccountTry What)> Tries { get; } = [];
 
@@ -49,7 +49,7 @@ public sealed partial class SettingsMenuTests
 
         public List<(string Id, FeatureId Category, bool On, string Row)> Switched { get; } = [];
 
-        public void SignIn(ProviderId provider, ServiceAuth member, string row) => SignIns.Add((provider, member, row));
+        public void SignIn(ProviderId provider, string row) => SignIns.Add((provider, row));
 
         public void Try(AccountForm form, AccountTry what) => Tries.Add((form, what));
 
@@ -60,16 +60,6 @@ public sealed partial class SettingsMenuTests
         public void SignOut(string accountId, string row) => SignedOut.Add(accountId);
 
         public void SetCategory(string accountId, FeatureId category, bool on, string row) => Switched.Add((accountId, category, on, row));
-
-        public void Open(Uri page)
-        {
-            // ignore: a test opens no page.
-        }
-
-        public void Copy(string text)
-        {
-            // ignore: a test never touches the clipboard.
-        }
     }
 
     private static readonly AccountInfo Microsoft = new("ms-1", HostProviders.Microsoft, "alex@contoso.com", "Alex Wilber", null, null, null);
@@ -293,8 +283,7 @@ public sealed partial class SettingsMenuTests
 
         // The browser's, for Microsoft: a click signs in again, what it reaches said under it.
         At<SettingsCommand>(host, "accounts", ms, ms + "/again").Run();
-        Assert.Equal((HostProviders.Microsoft, ms + "/again"), (fake.SignIns[0].Provider, fake.SignIns[0].Row));
-        Assert.IsType<OAuthPkceLoopback>(fake.SignIns[0].Member);
+        Assert.Equal((HostProviders.Microsoft, ms + "/again"), Assert.Single(fake.SignIns));
 
         // A mail server's: its form.
         var mail = SettingsMenu.AccountKey(MailServer.Id);
@@ -337,20 +326,6 @@ public sealed partial class SettingsMenuTests
 
         At<SettingsCommand>(host, "accounts", "accounts/add/microsoft", "accounts/add/microsoft/browser/cancel").Run();
         Assert.Equal(["accounts/add/microsoft/browser"], fake.Cancelled);
-    }
-
-    [Fact]
-    public void S3553_a_device_code_stands_under_its_line_with_copy_and_its_page()
-    {
-        var (host, fake) = WithAccounts();
-        fake.Menu.Say("accounts/add/microsoft/browser", new AccountStatus("Enter this code", Busy: true) { Code = "WDJB-MJHT", Page = new Uri("https://example.com/device") });
-        var add = At<SettingsSubmenu>(host, "accounts", "accounts/add/microsoft");
-
-        Assert.Equal("WDJB-MJHT", Assert.IsType<SettingsReading>(add.Lines.Single(l => l.Key == "accounts/add/microsoft/browser/code")).Value);
-
-        // [S-23427] Its effect is not seen anywhere: its button says it is done.
-        Assert.Equal(Str.Common_Copied.Text(), Assert.IsType<SettingsCommand>(add.Lines.Single(l => l.Key == "accounts/add/microsoft/browser/copy")).Said);
-        Assert.Contains(add.Lines, l => l.Key == "accounts/add/microsoft/browser/page");
     }
 
     [Fact]
@@ -408,9 +383,7 @@ public sealed partial class SettingsMenuTests
 
         // Its way back in is the browser's sign-in that added it, replacing it in place.
         At<SettingsCommand>(host, "accounts", key, key + "/again").Run();
-        var (provider, member, row) = Assert.Single(fake.SignIns);
-        Assert.Equal((HostProviders.Google, key + "/again"), (provider, row));
-        Assert.IsType<OAuthPkceLoopback>(member);
+        Assert.Equal((HostProviders.Google, key + "/again"), Assert.Single(fake.SignIns));
     }
 
     // ---- [S-3554] [S-3555] the forms ---------------------------------------------------------------
@@ -540,7 +513,7 @@ public sealed partial class SettingsMenuTests
     {
         var (host, fake) = WithAccounts(Microsoft, MailServer);
         var secret = Guid.NewGuid().ToString("N");
-        foreach (var form in fake.Menu.Forms.Append(fake.Menu.Token(HostProviders.Microsoft)))
+        foreach (var form in fake.Menu.Forms)
         {
             form.SetAddress("anna@gmail.com");
             form.SetPassword(secret);
@@ -572,7 +545,7 @@ public sealed partial class SettingsMenuTests
         // A provider that signs in at a service of its own is a brand's; one with a password form is a protocol's.
         foreach (var provider in ProviderCatalog.All)
         {
-            Assert.True(provider.SignIn.Members.Count > 0 == provider.Logo is not null, provider.Id.Value);
+            Assert.True((provider.SignIn is not null) == (provider.Logo is not null), provider.Id.Value);
             Assert.True(provider.Logo is not { } logo || BrandLogos.Of(logo)?.Name == provider.Label.Text(), provider.Id.Value);
         }
 
