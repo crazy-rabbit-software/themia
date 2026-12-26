@@ -4156,9 +4156,27 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   on cards of their own ([S-20054]), on the well's wallpaper. The tab or search, and where it is scrolled to, stay. A widget added
   stands on the ground it was shown on, dragged, by Enter or into a lassoed area; where that is what Appearance's background
   gives anyway its fill stays Default and goes on following it (`WidgetGrounds.Shown`). The switch starts on what the
-  app-wide look says and keeps its place while the app runs; it is not saved. Not in the icon gallery. The search box makes the
+  app-wide look says and keeps its place while the app runs; it is not saved. The icon gallery has its icon layouts there instead
+  ([S-24040]), one component (`PictureSwitch`). The search box makes the
   room (narrowed to 200 at the least, with no hint too, `WidgetGallery.Head`), so the tabs stay in sight. Tests
   `WidgetGroundTests.S23470_`, `WidgetGalleryPlacementTests.S23470_`; `--render gallery` (`-transparent`), `--check gallery`.
+- **[S-24040]** **The icon layouts in Add icon** (owner, 2026-12-26: *"in the gallery on the topright for the add icon you should also be able
+  to set the layout like on the desktop for the preview, e.g. text under icon, text besides, etc."*): where the widget gallery has
+  Cards or Transparent ([S-23470]), before the search, the icon gallery has a switch of three small pictures: **Text below icons**,
+  **Text beside icons**, **Icons only** ([S-13970]'s, in the View menu's words). Both tabs show every icon in it, at the desktop's icon
+  size, in the box the desktop gives an icon of that layout (`UnplacedItems.Box`); a group's rows, the arrows, the band, the search and the
+  checks follow. What is selected stays selected. A check stands at its box's top end, with the name beside the icon at the icon's own corner, clear
+  of a long name. Tests `UnplacedItemsTests.S24040_`; `--check gallery`, `--render gallery` (`-icons-beside`, `-icons-icononly`,
+  `-icons-not-on-beside`, `-icons-not-on-icononly`).
+- **[S-24041]** **It is a preview**: a desktop icon has no layout of its own, the desktop has one for all of them ([S-13970]), so the switch
+  changes the page alone, never that setting, and an icon added lands in the desktop's layout. Dragged off the page it is drawn that way
+  from the first frame, in the box it lands in ([S-13708]). The switch starts on the desktop's layout and, as [S-23470]'s, keeps its
+  place while the app runs, both displays' galleries and both tabs together; it is not saved. `--check gallery` (`-icons-icononly-carried`).
+- **[S-24042]** **The scroll place over a switch**: the row of the icon that stood at the well's top is at the top again, its group's
+  heading with it; at the page's top it stays there. Switched again without scrolling, the same icon is kept, so going through the
+  layouts and back ends where it began (`IconSheet.TopAt`, `RowOf`). Tests `IconOffersTests.S24042_`.
+- **[S-24043]** **Icons only shows its name on the page too**, on the plate under the icon over its neighbours, while the icon is pointed at or has
+  the keyboard's focus ([S-13974]): the page lifts each icon's overhang over all of them, as a card's is ([S-13975]).
 - **[S-16730]** **The Not on view page has no title of its own** (owner, 2026-11-23, via the coordinator: the page showed its
   name twice, the tab's and its own): the tab says "Not on <view>" ([S-16727]); the page in the well starts with its search box
   or its icons. Its icons' area is still named so for a screen reader ([S-13711]).
@@ -15147,7 +15165,7 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   View › sets it ([S-5557], [S-23643]). The host puts it in force
   as it does the size (`DesktopCell.Apply`, `DesktopCell.CurrentLayout`) at start, in an import and **inside the very change
   that set it** (`AppHost.ApplyDesktopIconLook`), so the kind's sizing, the host's grid and every free icon's view
-  (the Unplaced icons page's too) read one value. Not an undo step. Tests `DesktopIconLayoutTests.S13970_`.
+  read one value; Add icon's page shows the layout of its own switch ([S-24040]). Not an undo step. Tests `DesktopIconLayoutTests.S13970_`.
 - **[S-13971]** **Each layout and size has its own cell** (`DesktopCell.Size(size, layout, lines)`, `Grid`): text below is
   Explorer's ([S-5601]: 60 × 84, 76 × 100, 124 × 148 at small, medium, large); **text beside** is the icon, its name's room
   (112, 136, 160) and the insets (4 round, 8 between): **160 × 40, 200 × 56, 272 × 104**, as tall as the icon or two

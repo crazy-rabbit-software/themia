@@ -224,7 +224,7 @@ internal sealed partial class WidgetGalleryView
     {
         Visibility = Visibility.Visible;
         _at = 0;
-        _groundSwitch.Show(Ground);
+        SyncSwitch();
         if (_search.Text.Length > 0)
         {
             _searched = string.Empty;

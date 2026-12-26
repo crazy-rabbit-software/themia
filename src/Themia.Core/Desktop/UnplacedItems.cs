@@ -132,6 +132,9 @@ public static class UnplacedItems
     public static SizeDip Dips((double W, double H) box, ScreenMetrics screen)
         => screen.IsUsable ? new SizeDip(box.W * screen.Width, box.H * screen.Height) : new SizeDip(box.W, box.H);
 
+    /// <summary>[S-13707] [S-24040] The box, DIPs, the desktop gives an icon drawn in <paramref name="look"/> on <paramref name="screen"/>: whole grid cells round that look's cell.</summary>
+    public static SizeDip Box(DesktopLook look, ScreenMetrics screen) => Dips(DesktopGrid.IconSize(look.Cell, screen), screen);
+
     /// <summary>[S-13707] How many icon boxes <paramref name="box"/> DIPs wide stand side by side in a row <paramref name="width"/> wide: at least one.</summary>
     public static int Columns(double width, double box)
         => box > 0 && double.IsFinite(width) && width > 0 ? Math.Max(1, (int)Math.Floor((width + Lattice.Epsilon) / box)) : 1;

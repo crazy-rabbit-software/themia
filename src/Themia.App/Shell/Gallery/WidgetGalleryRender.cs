@@ -20,7 +20,7 @@ namespace Themia.App.Shell.Gallery;
 /// 48 at the foot), off-screen, in edit mode with the gallery opened from the bar's path.
 /// <c>Themia.exe --render gallery &lt;outDir&gt; [--theme light|dark] [--category Id]</c> draws every category's bento (or the
 /// one's; one taller than the well again at its foot), two searches, a widget clicked (picked, nothing else), the icon
-/// gallery (-icons, -icons-picked, -icons-search, -icons-not-on), several picked and a drag under way (<c>gallery-&lt;theme&gt;-…png</c>); each of <c>--displays WxH,..</c> after it
+/// gallery (-icons, -icons-picked, -icons-search, -icons-not-on, both tabs in the other icon layouts, one carried off), several picked and a drag under way (<c>gallery-&lt;theme&gt;-…png</c>); each of <c>--displays WxH,..</c> after it
 /// (small monitors, [S-16561]) its Time, System and Quick settings tabs and a search.
 /// <c>--wallpaper &lt;picture&gt;</c> stands the display over that wallpaper ([S-16563]).
 /// <c>Themia.exe --check gallery &lt;out.txt&gt;</c> checks the window under the bar and its beak, the head (tabs, hint, search
@@ -29,7 +29,7 @@ namespace Themia.App.Shell.Gallery;
 /// gallery, and drives the drag as its pointer does: one widget and then three picked, dragged and dropped, a drag given up and a
 /// toggle's style dragged; on each of <c>--displays</c> the window, head and bentos again; PASS or FAIL.
 /// </summary>
-internal static class WidgetGalleryRender
+internal static partial class WidgetGalleryRender
 {
     private const string DisplayId = "gallery-render-display";
 
@@ -325,6 +325,31 @@ internal static class WidgetGalleryRender
             surface.DebugGallery.Search(string.Empty);
             surface.OpenIconGallery(DesktopWindow.NotOnViewTab);
             await Shot("icons-not-on").ConfigureAwait(true);
+
+            // [S-24040] Both tabs in the other icon layouts; [S-24043] in icon only the name of the icon the keyboard is on.
+            var layoutBefore = WidgetGalleryView.IconLayout;
+            foreach (var layout in new[] { DesktopIconLayout.Beside, DesktopIconLayout.IconOnly })
+            {
+                var named = layout.ToString().ToLowerInvariant();
+                surface.DebugGallery!.ShowIconsIn(layout);
+                await Shot("icons-not-on-" + named).ConfigureAwait(true);
+                surface.OpenIconGallery();
+                await stand.ReadyAsync("This PC " + named).ConfigureAwait(true);
+                surface.DebugGallery.IconPage!.DebugSelect([surface.DebugGallery.IconPage.KeysForCheck[5]]);
+                _ = surface.DebugGallery.IconPage.DebugKey(WidgetKey.Right);
+                await Shot("icons-" + named).ConfigureAwait(true);
+                surface.OpenIconGallery(DesktopWindow.NotOnViewTab);
+                await stand.ReadyAsync("Not on view " + named).ConfigureAwait(true);
+            }
+
+            // [S-24041] Carried from there an icon is as it lands: in the desktop's layout.
+            surface.OpenIconGallery();
+            await stand.ReadyAsync("This PC, to drag").ConfigureAwait(true);
+            surface.DebugThingDrag([surface.DebugGallery!.IconPage!.KeysForCheck[3]]);
+            surface.ShowGhosts(stand.Host.Placing?.Outlines(0.5, 0.5, surface.Metrics, surface.SizesNow) ?? []);
+            await Shot("icons-icononly-carried").ConfigureAwait(true);
+            stand.Host.CancelPlacement();
+            surface.DebugGallery!.ShowIconsIn(layoutBefore);
             surface.OpenWidgetGallery();
             gallery = surface.DebugGallery!;
             gallery.FinishBuild();
@@ -769,6 +794,7 @@ internal static class WidgetGalleryRender
             await stand.ReadyAsync("two things placed").ConfigureAwait(true);
             Expect(surface.Layout.Widgets.Count == standing + 2 && surface.DebugGallery is { ForIcons: true } still && still.IconPage!.PlacedForCheck == 2,
                 $"[S-23461] two drives placed: {surface.Layout.Widgets.Count - standing} icons more on the view, {surface.DebugGallery?.IconPage?.PlacedForCheck} marked as on it, the gallery still open");
+            await IconLayoutsAsync(stand, surface, (ok, line) => Expect(ok, line)).ConfigureAwait(true);
             surface.OpenWidgetGallery();
             await stand.ReadyAsync("the widget gallery again").ConfigureAwait(true);
             gallery = surface.DebugGallery!;

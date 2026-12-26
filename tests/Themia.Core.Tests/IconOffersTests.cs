@@ -115,4 +115,26 @@ public sealed class IconOffersTests
         Assert.Equal(0, sheet.Beside(2, down: false));
         Assert.Equal(0, sheet.Beside(0, down: false));
     }
+
+    [Fact]
+    public void S24042_a_switch_of_layout_keeps_the_row_at_the_top_and_comes_back_to_it()
+    {
+        IconGroup[] groups = [IconGroup.Own, .. Enumerable.Repeat(IconGroup.Drives, 40), .. Enumerable.Repeat(IconGroup.Wifi, 5)];
+        var below = IconOffers.Lay(groups, 1000, new SizeDip(80, 100), 30);
+        var beside = IconOffers.Lay(groups, 1000, new SizeDip(200, 60), 30);
+
+        // Nothing scrolled: the top stays the top.
+        Assert.Null(below.TopAt(0));
+        Assert.Equal(0, beside.RowOf(null));
+
+        // A row cut by the well's top is the one in sight; its row in the other layout holds the same icon.
+        var top = below.TopAt(below.Cells[13].Y + 40)!.Value;
+        Assert.Equal(below.Cells[13].Y, below.Cells[top].Y);
+        Assert.Equal(beside.Cells[top].Y, beside.RowOf(top));
+        Assert.Equal(below.Cells[13].Y, below.RowOf(top));
+
+        // A group's first row comes with its heading; past the last icon there is none.
+        Assert.Equal(beside.Headings[2].Box.Y, beside.RowOf(41));
+        Assert.Null(below.TopAt(below.Height + 1));
+    }
 }
