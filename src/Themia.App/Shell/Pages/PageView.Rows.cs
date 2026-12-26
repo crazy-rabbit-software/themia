@@ -61,9 +61,7 @@ internal sealed partial class PageView
             _ => new Border(),
         };
 
-        var ground = new Border { Child = body, Tag = row.Key + "#row", CornerRadius = new CornerRadius(P.CardRadius) };
-        Marks(ground, row);
-        return ground;
+        return new Border { Child = body, Tag = row.Key + "#row", CornerRadius = new CornerRadius(P.CardRadius) };
     }
 
     /// <summary>[S-24352] All the styles stand there, not the first eight alone.</summary>

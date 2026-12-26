@@ -11,8 +11,7 @@ namespace Themia.Core.Settings;
 /// accent, how solid the cards are, their corners, the text size), then More, a page of its own, for the rest. What a style brings
 /// beyond these is the style's and no setting. Snap is General's ([S-3516]) and a scale a display's or a widget's ([S-3590]): neither
 /// is here. Every line writes through one <see cref="ISettingsMenuHost.Mutate"/>, and the appearance engine applies it live. [S-20350]
-/// A line nothing reads now is not there, or greyed saying why (<see cref="AppearanceReach"/>). [S-24360] Each says what of the
-/// widgets it changes (<see cref="SettingsLine.Changes"/>).
+/// A line nothing reads now is not there, or greyed saying why (<see cref="AppearanceReach"/>).
 /// </summary>
 public static partial class SettingsMenu
 {
@@ -32,7 +31,7 @@ public static partial class SettingsMenu
             CardStrength(host, reach, at + "/cards"),
             Corners(host, at + "/corners"),
             new SettingsSlider(at + "/textSize", Str.Shell_Appearance_TextSize.Text(), Glyphs.TextSize, host.State.Design.FontScale, DesignNumbers.FontScale.Min, DesignNumbers.FontScale.Max, DesignNumbers.FontScale.Step, Percent,
-                v => host.Mutate(s => s.Design.FontScale = v)) { Said = true, Changes = LookPart.Text },
+                v => host.Mutate(s => s.Design.FontScale = v)) { Said = true },
             More(host, reach, Keys.MoreLook),
         ]);
     }
@@ -105,7 +104,6 @@ public static partial class SettingsMenu
         {
             Look = ChoiceLook.Styles,
             Caption = (match is null ? Str.SettingsPages_Appearance_StyleChanged : Str.SettingsPages_Appearance_StyleSides).Text(),
-            Changes = LookPart.Cards,
         };
     }
 
@@ -146,7 +144,6 @@ public static partial class SettingsMenu
         return choice with
         {
             Look = ChoiceLook.Buttons,
-            Changes = LookPart.Cards,
             Options = [choice.Options[0], choice.Options[1] with { Glyph = Glyphs.Sun }, choice.Options[2] with { Glyph = Glyphs.Moon }],
         };
     }
@@ -166,7 +163,6 @@ public static partial class SettingsMenu
         {
             DefaultIsWindowsAccent = true,
             Dots = dots,
-            Changes = LookPart.Accent,
         };
     }
 
@@ -181,13 +177,11 @@ public static partial class SettingsMenu
                 v => host.Mutate(s => CardSolidity.SetGlass(s.Design.Tokens ??= new LookTokens(), v)))
             {
                 Ends = new SliderEnds(clear, Str.SettingsPages_Appearance_Clouded.Text()),
-                Changes = LookPart.Cards,
             }, reach.ThemeFill)
             : new SettingsSlider(key, text, Glyphs.Layers, CardSolidity.Of(design, InDark(host)), 0, 1, CardSolidity.Step, Percent,
                 v => host.Mutate(s => CardSolidity.Set(s.Design, v, InDark(host))))
             {
                 Ends = new SliderEnds(clear, Str.SettingsPages_Appearance_Solid.Text()),
-                Changes = LookPart.Cards,
             };
     }
 
@@ -211,7 +205,6 @@ public static partial class SettingsMenu
         }) { Corner = o.Radius })])
         {
             Look = ChoiceLook.Buttons,
-            Changes = LookPart.Cards,
         };
     }
 
@@ -230,7 +223,7 @@ public static partial class SettingsMenu
             new SettingsHeading(key + "/ofLists", Str.SettingsPages_Appearance_Lists.Text()),
             .. ListLines(host, reach, key),
             new SettingsHeading(motion.Key, motion.Text),
-            .. motion.Lines.Select(l => l with { Changes = l.Key == motion.Key + "/smoothGraphs" ? LookPart.Graphs : LookPart.Cards }),
+            .. motion.Lines,
         ])
         {
             Page = true,
@@ -245,12 +238,12 @@ public static partial class SettingsMenu
         return
         [
             new SettingsFont(key + "/font", Str.Settings_Font_FamilyLabel.Text(), Glyphs.Font, design.FontFamily,
-                v => host.Mutate(s => s.Design.FontFamily = v)) { Value = FontName(design.FontFamily), Changes = LookPart.Text },
-            TokenChoice(host, key + "/headerWeight", Str.SettingsPages_Look_HeaderWeight, Glyphs.Bold, Weights, t => t.HeaderWeight, (t, v) => t.HeaderWeight = v) with { Changes = LookPart.Titles },
-            TokenChoice(host, key + "/readoutWeight", Str.SettingsPages_Look_ReadoutWeight, Glyphs.Bold, Weights, t => t.ReadoutWeight, (t, v) => t.ReadoutWeight = v) with { Changes = LookPart.Numbers },
-            TokenChoice(host, key + "/bodyWeight", Str.SettingsPages_Look_BodyWeight, Glyphs.Bold, Weights, t => t.BodyWeight, (t, v) => t.BodyWeight = v) with { Changes = LookPart.Body },
+                v => host.Mutate(s => s.Design.FontFamily = v)) { Value = FontName(design.FontFamily) },
+            TokenChoice(host, key + "/headerWeight", Str.SettingsPages_Look_HeaderWeight, Glyphs.Bold, Weights, t => t.HeaderWeight, (t, v) => t.HeaderWeight = v),
+            TokenChoice(host, key + "/readoutWeight", Str.SettingsPages_Look_ReadoutWeight, Glyphs.Bold, Weights, t => t.ReadoutWeight, (t, v) => t.ReadoutWeight = v),
+            TokenChoice(host, key + "/bodyWeight", Str.SettingsPages_Look_BodyWeight, Glyphs.Bold, Weights, t => t.BodyWeight, (t, v) => t.BodyWeight = v),
             new SettingsToggle(key + "/tabularNumerals", Str.SettingsPages_Look_Tabular.Text(), Glyphs.Count, (design.Tokens ?? new LookTokens()).TabularNumerals,
-                v => host.Mutate(s => (s.Design.Tokens ??= new LookTokens()).TabularNumerals = v)) { Changes = LookPart.Numbers },
+                v => host.Mutate(s => (s.Design.Tokens ??= new LookTokens()).TabularNumerals = v)),
         ];
     }
 
@@ -280,7 +273,7 @@ public static partial class SettingsMenu
         lines.Add(Read(TokenSlider(host, key, "accentTint", Str.SettingsPages_Look_AccentTint, Glyphs.Theme, Percent), reach.ThemeFill));
         lines.Add(TokenChoice(host, key + "/rendering", Str.SettingsPages_Look_Rendering, Glyphs.Palette,
             [(RenderingMode.FullColour, Str.SettingsPages_Look_FullColour), (RenderingMode.Tinted, Str.SettingsPages_Look_Tinted), (RenderingMode.Monochrome, Str.SettingsPages_Look_Monochrome)],
-            t => t.Rendering, (t, v) => t.Rendering = v) with { Changes = LookPart.Colours });
+            t => t.Rendering, (t, v) => t.Rendering = v));
         if (!reach.Glass)
         {
             lines.Add(Read(Choice(host, key + "/border", Str.Settings_Style_Border.Text(), Glyphs.Grid,
@@ -302,7 +295,7 @@ public static partial class SettingsMenu
             }
         }
 
-        return lines.Select(l => l with { Changes = l.Changes ?? LookPart.Cards });
+        return lines;
     }
 
     /// <summary>
@@ -327,10 +320,10 @@ public static partial class SettingsMenu
         ];
         if (design.Tokens is { InnerSurface: InnerSurface.Vibrant })
         {
-            lines.Add(TokenSlider(host, key, "trackOpacity", Str.SettingsPages_Look_Track, Glyphs.Gauge, Percent) with { Changes = LookPart.Tracks });
+            lines.Add(TokenSlider(host, key, "trackOpacity", Str.SettingsPages_Look_Track, Glyphs.Gauge, Percent));
         }
 
-        return lines.Select(l => l with { Changes = l.Changes ?? LookPart.Items });
+        return lines;
     }
 
     /// <summary>[S-826] The four font presets, under their names in the UI's language, before the installed families.</summary>

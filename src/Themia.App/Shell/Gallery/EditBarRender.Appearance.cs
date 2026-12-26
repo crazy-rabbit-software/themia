@@ -34,28 +34,6 @@ internal static partial class EditBarRender
             ("animations-off", SettingsMenu.Keys.Motion + "/smoothGraphs", true, d => d.Animations = false),
             ("motion-off", SettingsMenu.Keys.Motion + "/smoothGraphs", false, _ => { }),
         ];
-        // [S-24360] The outline: what each setting changes, in the preview.
-        const string page = SettingsMenu.Keys.Appearance;
-        (string Name, string Key, Action<DesignState> Shape)[] pointed =
-        [
-            ("cards", page + "/cards", _ => { }),
-            ("accent", page + "/accent", _ => { }),
-            ("text", page + "/textSize", _ => { }),
-            ("titles", a + "/headerWeight", _ => { }),
-            ("numbers", a + "/readoutWeight", _ => { }),
-            ("body", a + "/bodyWeight", _ => { }),
-            ("colours", a + "/rendering", _ => { }),
-            ("items", a + "/items", _ => { }),
-            ("tracks", a + "/trackOpacity", d => d.Tokens.InnerSurface = InnerSurface.Vibrant),
-            ("graphs", SettingsMenu.Keys.Motion + "/smoothGraphs", _ => { }),
-        ];
-        foreach (var (name, key, shape) in pointed)
-        {
-            var host = new RenderSettingsHost();
-            shape(host.State.Design);
-            await SettingsShot(screen, outDir, theme, "appearance-point-" + name, host, key.StartsWith(page + "/more", StringComparison.Ordinal) || key.StartsWith(SettingsMenu.Keys.Motion, StringComparison.Ordinal) ? key : null, view => view.DebugPoint(key)).ConfigureAwait(true);
-        }
-
         foreach (var (name, key, animations, shape) in cases)
         {
             var host = new RenderSettingsHost { AnimationsEnabled = animations };

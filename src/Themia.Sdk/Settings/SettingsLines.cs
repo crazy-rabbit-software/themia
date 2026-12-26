@@ -83,48 +83,11 @@ public abstract record SettingsLine(string Key)
     /// <summary>[S-20037] Inside a card it stands a step in, under the line before it that it belongs to (an account's calendars).</summary>
     public bool Inset { get; init; }
 
-    /// <summary>[S-24360] What of the widgets it changes, outlined in the Appearance's preview while it is pointed at or has the keyboard; null for none.</summary>
-    public LookPart? Changes { get; init; }
-
     /// <summary>[S-6416] A file whose shell icon is the line's icon in place of its glyph (a shortcut's target).</summary>
     public string? IconFile { get; init; }
 
     /// <summary>A divider between a widget's groups of lines (its key is given by where it stands).</summary>
     public static SettingsLine Separator { get; } = new SettingsSeparator("-");
-}
-
-/// <summary>[S-24360] A part of the widgets a line of their look changes: what the Appearance's preview outlines for it.</summary>
-public enum LookPart
-{
-    /// <summary>Every card whole.</summary>
-    Cards,
-
-    /// <summary>What is drawn in the accent: the bars of a graph, the day that is today.</summary>
-    Accent,
-
-    /// <summary>What is drawn in colour, the accent's and the data's own.</summary>
-    Colours,
-
-    /// <summary>All text.</summary>
-    Text,
-
-    /// <summary>The titles and what else is strong and no number.</summary>
-    Titles,
-
-    /// <summary>The numbers.</summary>
-    Numbers,
-
-    /// <summary>The text that is neither a title nor a number.</summary>
-    Body,
-
-    /// <summary>The rows and tiles in the cards.</summary>
-    Items,
-
-    /// <summary>The empty part of bars and rings.</summary>
-    Tracks,
-
-    /// <summary>The graphs.</summary>
-    Graphs,
 }
 
 /// <summary>A divider between groups; leading, trailing and doubled ones are dropped.</summary>

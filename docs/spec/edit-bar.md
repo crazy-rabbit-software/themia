@@ -446,15 +446,6 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   saturation and brightness, the glass's glow, lens, rim, lift and dividers, the text levels, the vibrancy, the letter spacing, the
   items' strengths and the grain. A style keeps its own of each, so every style looks as it did; `--design` takes them all
   ([S-2142]). Test `SettingsMenuTests.S24355_`.
-- **[S-24360]** **A setting outlines what it changes** (owner, 2026-12-26: "1 with outline"): while a row of the page or of More is
-  pointed at, or has the keyboard's focus, what it changes in the preview's cards is outlined in the accent, the first with a label of
-  the setting's name; nothing is while no row is. Each line says its part (`SettingsLine.Changes`, `LookPart`: the cards, the accent,
-  the colours, the text, the titles, the numbers, the other text, the items, the tracks, the graphs), and the preview finds it in the
-  cards as they are drawn, by what paints it (the theme's brushes, a text's step, an item's role: `AppearancePreview.Outline`). A part
-  no card shows now outlines the cards. Test `SettingsMenuTests.S24360_`; renders `page-<theme>-appearance-point-*`.
-- **[S-24361]** **An outline reads at a glance** (`OutlineBoxes`): parts that nearly touch share one box, of more than eight the
-  largest are kept, none leaves its card, and the label stands over a box with room, never over another, never past the preview's
-  edge. Tests `AppearanceStyleTests.S24361_`.
 - **[S-20350]** **No line of Appearance does nothing** (owner, 2026-12-22, WR-136: *"the settings should neven not do something.
   the settings should change based on what other settings are selected"*): the rule of [S-20064] on the app's own page. What
   something reads now is worked out once a page from the rules the cards draw by (`AppearanceReach`); the app-wide fill always

@@ -17,7 +17,6 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The processor temperature is read from LibreHardwareMonitor too, beside Core Temp and HWiNFO: turn on Options, Remote web server, Run in that program.
 - Every style has a light and a dark side. The widgets follow the mode of Windows with any style, unless you pick Light or Dark yourself.
 - A colour you pick is for the mode you see. The other mode gets a matching one until you pick that too.
-- Pointing at a setting of Appearance outlines what it changes in the preview, with its name.
 - Settings, General: Themia says what it does with your data. It never collects usage data and never sends any data to us.
 - Add icon shows each type of icon in a column of its own, side by side.
 - Add icon is one page: the desktop icons not on the view stand first, with their number, beside everything of this PC. Drop desktop icons anywhere on it to take them off the view.
