@@ -280,7 +280,7 @@ public sealed partial class SettingsMenuTests
 
         Assert.Equal("Data", backup.Text);
         Assert.Equal(
-            ["backup/export", "backup/export/outcome", "-", "backup/import", "backup/import/outcome", "-", "backup/reset", "backup/reset/outcome"],
+            ["backup/local", "-", "backup/export", "backup/export/outcome", "-", "backup/import", "backup/import/outcome", "-", "backup/reset", "backup/reset/outcome"],
             KeysOf(backup));
         (string Key, string Text, string Button)[] rows = [("backup/export", "Export settings", "Export"), ("backup/import", "Import settings", "Import")];
         foreach (var (key, text, button) in rows)

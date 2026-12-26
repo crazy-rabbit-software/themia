@@ -1,7 +1,9 @@
 {
   "$englishOnly": [
     "settingsMenu.exportHolds",
-    "settingsMenu.importReplaces"
+    "settingsMenu.importReplaces",
+    "settingsMenu.dataLocal",
+    "settingsMenu.uninstallSurvey"
   ],
   "$comment": "[S-3520]..[S-3584] The edit bar's settings: its own words.",
   "settingsMenu.gameMode": "Pause during full-screen apps",
@@ -10,6 +12,8 @@
   "settingsMenu.importSettings": "Import settings",
   "settingsMenu.exportHolds": "Views, widgets and preferences, not accounts or notes.",
   "settingsMenu.importReplaces": "This replaces your current settings: every view and widget, the appearance and the preferences.",
+  "settingsMenu.dataLocal": "Themia never collects usage data and never sends any data to us. Everything stays on this PC. Widgets that show online content, such as weather, stocks or your calendar, ask those services directly.",
+  "settingsMenu.uninstallSurvey": "Opens a short survey on our website, where you can tell us why.",
   "settingsMenu.resetAll": "Reset all settings…",
   "settingsMenu.reset": "Reset",
   "settingsMenu.exported": "Saved as {file}",

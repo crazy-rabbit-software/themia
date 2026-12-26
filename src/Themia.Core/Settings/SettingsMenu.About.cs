@@ -120,6 +120,8 @@ public static partial class SettingsMenu
         ArgumentNullException.ThrowIfNull(host);
         return new SettingsReading(Keys.Uninstall, Str.Shell_Uninstall_Title.Text(), Glyphs.Clear, null)
         {
+            // [S-24269] The one thing of Themia's that goes to a site of ours is said where it is asked for ([S-1554]).
+            Caption = Str.SettingsMenu_UninstallSurvey.Text(),
             Beside = new SettingsCommand(Keys.Uninstall + "/run", Str.SettingsMenu_UninstallEllipsis.Text(), null, host.About.AskUninstall),
         };
     }
