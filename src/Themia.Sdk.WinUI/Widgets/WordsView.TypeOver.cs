@@ -8,7 +8,7 @@ namespace Themia.App.Widgets;
 /// <summary>[S-23701] One of the words typed over where it stands (the header's title), in the one inline box ([S-13950]).</summary>
 public abstract partial class WordsView
 {
-    private InlineBox? _naming;
+    private ITypedOver? _naming;
     private Action<string?>? _named;
 
     /// <summary>[S-24281] The box over the body follows its words' type; null while none is open.</summary>
@@ -36,9 +36,10 @@ public abstract partial class WordsView
     /// <summary>
     /// [S-24281] The words of the body become one box holding <paramref name="current"/>, on the step the plan sets what is typed on
     /// (<paramref name="typed"/> hears every change before the plan is asked again), <paramref name="hint"/> while it is empty: Enter starts a line,
-    /// losing the keys keeps it (<paramref name="done"/>), Escape takes it back (null).
+    /// losing the keys keeps it (<paramref name="done"/>), Escape takes it back (null). [S-24473] Nothing moves as it opens: its lines stand on the words' own, and the caret
+    /// where <paramref name="at"/> says, in this view, or at the end.
     /// </summary>
-    protected void TypeWords(string current, string hint, Action<string> typed, Action<string?> done)
+    protected void TypeWords(string current, string hint, Action<string> typed, Action<string?> done, Point? at = null)
     {
         ArgumentNullException.ThrowIfNull(typed);
         ArgumentNullException.ThrowIfNull(done);
@@ -53,13 +54,7 @@ public abstract partial class WordsView
             return;
         }
 
-        var box = InlineBox.Writing(sheet, current, EndName, on => _surface?.RequestTextInput(on));
-        box.PlaceholderText = hint;
-        box.TextChanged += (_, _) =>
-        {
-            typed(box.Text);
-            Draw();
-        };
+        var box = new WritingBox(sheet, current, hint, Changed, EndName, on => _surface?.RequestTextInput(on));
         _named = kept =>
         {
             Typed = null;
@@ -71,7 +66,13 @@ public abstract partial class WordsView
         box.StandIn();
         if (_surface is { IsPreview: false })
         {
-            box.TakeKeys();
+            box.TakeKeys(at is { } pressed ? () => TransformToVisual(box).TransformPoint(pressed) : null);
+        }
+
+        void Changed(string now)
+        {
+            typed(now);
+            Draw();
         }
     }
 
@@ -88,21 +89,22 @@ public abstract partial class WordsView
         }
 
         _named = done;
-        _naming = InlineBox.Naming(drawn.Words, current, most, EndName, on => _surface?.RequestTextInput(on), drawn.Part.Lines);
-        _naming.TextAlignment = Aligned.Text(drawn.Part.Typed().Align);
-        if (_naming.TextAlignment == TextAlignment.Right)
+        var box = InlineBox.Naming(drawn.Words, current, most, EndName, on => _surface?.RequestTextInput(on), drawn.Part.Lines);
+        _naming = box;
+        box.TextAlignment = Aligned.Text(drawn.Part.Typed().Align);
+        if (box.TextAlignment == TextAlignment.Right)
         {
             // [S-23702] What the box is drawn closer by follows its last letter too, which would stand that much past the words' end.
-            var past = Math.Max(0, drawn.Words.CharacterSpacing - _naming.CharacterSpacing) * _naming.FontSize / 1000;
-            _naming.Padding = new Thickness(0, 0, past, 0);
+            var past = Math.Max(0, drawn.Words.CharacterSpacing - box.CharacterSpacing) * box.FontSize / 1000;
+            box.Padding = new Thickness(0, 0, past, 0);
         }
 
-        _naming.StandIn();
+        box.StandIn();
 
         // A picture's state holds it open without the keys.
         if (_surface is { IsPreview: false })
         {
-            _naming.TakeKeys();
+            box.TakeKeys();
         }
     }
 

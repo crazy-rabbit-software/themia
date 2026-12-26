@@ -68,6 +68,7 @@ internal static partial class RenderCommands
         FullViewCheck.Command,
         ListDrawCheck.Command,
         HeadFoldCheck.Command,
+        TypedTextCheck.Command,
         MeterDrawCheck.Command,
         TypeTokensCheck.Command,
         FillFitCheck.Command,

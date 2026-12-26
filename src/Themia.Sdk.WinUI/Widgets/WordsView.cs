@@ -166,7 +166,7 @@ public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, I
         if (area != Area)
         {
             // The box is set in its words' type, which another size may change: what was typed is kept.
-            EndName(_naming?.Text);
+            EndName(_naming?.Held);
         }
 
         Area = area;
@@ -261,8 +261,9 @@ public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, I
             var top = first?.Y ?? 0;
             var side = first?.X ?? 0;
 
-            // Its foot is as far from the edge as its words' side: a line typed past it scrolls until the words' next step holds it.
-            Put(sheet, new GraphBox(side, top, first?.Width ?? width, Math.Max(step.LineHeight, height - top - Math.Min(top, side))));
+            // Its foot is as far from the edge as its words' side, less the room a last line's letters hang in: a line typed past it scrolls until the words' next
+            // step holds it.
+            Put(sheet, new GraphBox(side, top, first?.Width ?? width, Math.Max(step.LineHeight, height - top - Math.Max(0, Math.Min(top, side) - FamilySpace.S1))));
             view.Typed?.Invoke(sheet);
         }
 

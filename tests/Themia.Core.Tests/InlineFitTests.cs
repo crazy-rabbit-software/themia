@@ -114,6 +114,21 @@ public class InlineFitTests
     }
 
     [Fact]
+    public void S24473_the_box_of_several_lines_is_set_in_the_words_own_cut_from_20_up()
+    {
+        // The family drawn closer by 16 was 6 to 12 pixels off at the end of a line of 40; the rich box knows the optical size by its name.
+        foreach (var size in new double[] { 20, 28, 40, 68, 96 })
+        {
+            Assert.Equal((InkMeter.FaceOf("Segoe UI Variable", size), 0), InlineFit.WritingFace(InkMeter.FaceOf("Segoe UI Variable", size), size));
+        }
+
+        foreach (var size in new[] { FamilyType.Caption.FontSize, FamilyType.Body.FontSize })
+        {
+            Assert.Equal(InlineFit.BoxFace(InkMeter.FaceOf("Segoe UI Variable", size), size), InlineFit.WritingFace(InkMeter.FaceOf("Segoe UI Variable", size), size));
+        }
+    }
+
+    [Fact]
     public void S23702_a_large_text_may_ink_a_little_wider_and_its_height_is_judged_at_a_whole_scale()
     {
         // "Weather" at 96: 366.6 wide at rest. Plain Segoe UI's "This PC" was 3.4 of 315 narrower.

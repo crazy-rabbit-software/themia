@@ -105,6 +105,28 @@ public sealed class ElementsTests
     }
 
     [Fact]
+    public void S24473_an_empty_body_says_the_same_at_rest_and_as_it_is_typed_in()
+    {
+        var none = new TextElementConfig();
+        Assert.Equal(TextElementView.Said(none).Lines, TextElementView.Said(none, typing: string.Empty).Lines);
+
+        // Under a header the card is blank until it is typed in, then it says what to do alone; the header keeps its colour.
+        var headed = TextElementView.Said(new TextElementConfig { Title = "Back at 14:00" }, header: true, typing: string.Empty);
+        Assert.Equal(["Back at 14:00", "Add your words"], headed.Lines);
+        var plan = WordFill.Arrange(headed, 300, 80, static (text, step, _) => new WordBox(text.Length * step.FontSize / 2, 1, text.Length * step.FontSize / 2, false));
+        Assert.Equal([WordTone.Primary, WordTone.Disabled], plan.Parts.Select(p => p.Tone));
+    }
+
+    [Fact]
+    public void S24473_a_header_over_the_body_is_typed_in_the_middle_it_stands_in()
+    {
+        // Its box is the whole line already: it was typed from the line's start.
+        var said = TextElementView.Said(new TextElementConfig { Title = "Back at 14:00", Text = "Lunch" }, header: true) with { Align = ContentAlign.Center };
+        var header = WordFill.Arrange(said, 300, 70, static (text, step, _) => new WordBox(text.Length * step.FontSize / 2, 1, text.Length * step.FontSize / 2, false)).Parts[0];
+        Assert.Equal((header.X, header.Width, ContentAlign.Center), header.Typed());
+    }
+
+    [Fact]
     public void S24281_a_body_being_typed_is_what_the_card_plans_and_an_empty_one_asks_for_words()
     {
         var config = new TextElementConfig { Title = "Back at 14:00", Text = "Lunch" };

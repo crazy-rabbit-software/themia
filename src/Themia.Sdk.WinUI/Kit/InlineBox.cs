@@ -23,7 +23,7 @@ namespace Themia.Sdk.WinUI.Kit;
 /// one-line box.
 /// </para>
 /// </summary>
-public sealed partial class InlineBox : TextBox
+public sealed partial class InlineBox : TextBox, ITypedOver
 {
     /// <summary>Where the box stands in for its words.</summary>
     private readonly WordsPlace _place;
@@ -62,29 +62,12 @@ public sealed partial class InlineBox : TextBox
         var line = words.LineHeight > 0 ? words.LineHeight : FamilyType.LineOf(words.FontSize);
         var fit = InlineFit.Of(line, lines);
         TextWrapping = fit.Wraps ? TextWrapping.Wrap : TextWrapping.NoWrap;
-        MinHeight = 0;
-        MinWidth = 0;
         if (fit.Height > 0)
         {
             Height = fit.Height;
         }
 
-        Padding = new Thickness(0);
-        BorderThickness = new Thickness(0);
-        Background = Family.Brush(ColourRole.Clear);
-
-        // ... in every state: the template's states set their own fill, frame and the focused frame's thickness straight on
-        // its border, outranking a local value, so they are replaced through the control's own resource keys.
-        var clear = Family.Brush(ColourRole.Clear);
-        foreach (var key in ClearKeys)
-        {
-            Resources[key] = clear;
-        }
-
-        Resources["TextControlBorderThemeThicknessFocused"] = new Thickness(0);
-        UseSystemFocusVisuals = false;
-        ScrollViewer.SetVerticalScrollBarVisibility(this, ScrollBarVisibility.Hidden);
-        ScrollViewer.SetHorizontalScrollBarVisibility(this, ScrollBarVisibility.Hidden);
+        Bared(this);
 
         // Its caret scrolls the words inside it, never the list round it: the box stands where its words stood, which the
         // row they are in has brought into sight (its ring, [S-1288]); the platform's request on focus and on every key
@@ -117,44 +100,6 @@ public sealed partial class InlineBox : TextBox
         return box;
     }
 
-    /// <summary>
-    /// [S-24281] The box that types several lines over <paramref name="words"/>, holding <paramref name="current"/>, in the room its panel gives it: Enter
-    /// starts a line, losing the keys ends it with what it holds, Escape with null (<paramref name="ended"/>, which may hear more than one end).
-    /// </summary>
-    public static InlineBox Writing(TextBlock words, string current, Action<string?> ended, Action<bool>? keys)
-    {
-        ArgumentNullException.ThrowIfNull(ended);
-        var box = new InlineBox(words, string.Empty, 2) { IsSpellCheckEnabled = false, AcceptsReturn = true, Height = double.NaN, VerticalAlignment = VerticalAlignment.Stretch };
-        box.Text = current ?? string.Empty;
-        box.KeyDown += (_, args) =>
-        {
-            if (args.Key is VirtualKey.Escape)
-            {
-                args.Handled = true;
-                ended(null);
-            }
-        };
-        box.GotFocus += (_, _) => keys?.Invoke(true);
-        box.LostFocus += (_, _) => ended(box.Text);
-        return box;
-    }
-
-    /// <summary>[S-24281] The type of <paramref name="words"/> as it is now: what is typed may stand on another step than what was.</summary>
-    internal void Follow(TextBlock words)
-    {
-        var (face, tracking) = InlineFit.BoxFace(InkMeter.FaceOf(words.FontFamily?.Source, words.FontSize), words.FontSize);
-        if (FontSize != words.FontSize || FontWeight.Weight != words.FontWeight.Weight || FontFamily.Source != face)
-        {
-            FontSize = words.FontSize;
-            FontFamily = new Microsoft.UI.Xaml.Media.FontFamily(face);
-            FontWeight = words.FontWeight;
-            CharacterSpacing = words.CharacterSpacing + tracking;
-            StandOnBaseline();
-        }
-
-        TextAlignment = words.TextAlignment;
-    }
-
     /// <summary>[S-20457] What moves the box's text onto its words' baseline: drawn moved, so its line keeps its room and never scrolls in it.</summary>
     private readonly TranslateTransform _onBaseline = new();
 
@@ -170,7 +115,7 @@ public sealed partial class InlineBox : TextBox
     private const string Capital = "H";
 
     /// <summary>How far under its top a text in <paramref name="words"/>' type draws its baseline: in their line, or in the face's own (its ascent).</summary>
-    private static double BaselineOf(TextBlock words, bool inLine)
+    internal static double BaselineOf(TextBlock words, bool inLine)
     {
         var probe = new TextBlock { Text = Capital, FontSize = words.FontSize, FontWeight = words.FontWeight, FontStretch = words.FontStretch, FontFamily = words.FontFamily };
         if (inLine)
@@ -184,6 +129,27 @@ public sealed partial class InlineBox : TextBox
         return probe.BaselineOffset;
     }
 
+    /// <summary>What the platform puts round a box's text taken out, in every state: its minimums, padding, frame and fills, its scroll bars and its focus frame.</summary>
+    internal static void Bared(Control box)
+    {
+        (box.MinHeight, box.MinWidth) = (0, 0);
+        box.Padding = new Thickness(0);
+        box.BorderThickness = new Thickness(0);
+        box.Background = Family.Brush(ColourRole.Clear);
+
+        // ... in every state: the template's states set their own fill, frame and the focused frame's thickness straight on
+        // its border, outranking a local value, so they are replaced through the control's own resource keys.
+        foreach (var key in ClearKeys)
+        {
+            box.Resources[key] = Family.Brush(ColourRole.Clear);
+        }
+
+        box.Resources["TextControlBorderThemeThicknessFocused"] = new Thickness(0);
+        box.UseSystemFocusVisuals = false;
+        ScrollViewer.SetVerticalScrollBarVisibility(box, ScrollBarVisibility.Hidden);
+        ScrollViewer.SetHorizontalScrollBarVisibility(box, ScrollBarVisibility.Hidden);
+    }
+
     private static void OnBringIntoViewRequested(UIElement sender, BringIntoViewRequestedEventArgs args) => args.Handled = true;
 
     /// <summary>
@@ -195,6 +161,8 @@ public sealed partial class InlineBox : TextBox
         "TextControlBackground", "TextControlBackgroundPointerOver", "TextControlBackgroundFocused", "TextControlBackgroundDisabled",
         "TextControlBackgroundReadOnly",
     ];
+
+    string ITypedOver.Held => Text;
 
     /// <summary>Whether the box stands in for its words now.</summary>
     public bool Standing => _place.Standing;
