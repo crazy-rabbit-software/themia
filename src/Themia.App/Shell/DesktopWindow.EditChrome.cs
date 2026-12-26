@@ -78,8 +78,8 @@ internal sealed partial class DesktopWindow
         if (_sizing is { } sizing)
         {
             _sizing = null;
-            sizing.Card.GiveUpSizing();
-            LetGoHeldBoxes([sizing.Card]);
+            sizing.GiveUpSizing();
+            LetGoHeldBoxes([sizing]);
         }
 
         if (_blockResize is { } block)
@@ -109,7 +109,7 @@ internal sealed partial class DesktopWindow
     private void GiveUpGone(IReadOnlyCollection<WidgetCard> gone)
     {
         if ((_move is { } move && gone.Contains(move.Anchor))
-            || (_sizing is { } sizing && gone.Contains(sizing.Card))
+            || (_sizing is { } sizing && gone.Contains(sizing))
             || (_blockResize is { } block && block.Cards.Exists(c => gone.Contains(c.Card))))
         {
             GiveUpHeld();
