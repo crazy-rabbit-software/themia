@@ -2640,6 +2640,9 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   them the dial (`ClockFace`; geometry `ClockDial`) that sets the tile chosen. The hours stand on one ring, on a 24-hour clock 1 to 12 outside and 13 to 00
   inside; an hour let go goes on to the minutes, a tile goes back. A press takes the number nearest it, a drag any minute; letting go stores, once.
   Any time is still typed in the row's box. Shut and opened again it starts at the hour. Left to right in every language. Tests `SettingsInputTests.S23310_`.
+- **[S-24010]** **No list of times** (owner, 2026-12-26: "times or ranges like that should never be selectable by just having a full list of them", WR-233): a time of the day, a part of the
+  day or a date is asked with the picker above, never as a choice, a slider's stops or a level of options, on a widget's page or the bar's. A few lengths of time (a graph's span, a cadence) and
+  days said from today ("In 3 days") are not times of the day. Test `SettingOwnershipTests.S24010_` reads every line of every kind, in each of its styles, and of every page.
 - **[S-24011]** **A dial can go by a step, and two times can be the ends of a span** (`SettingsMoment.Step`, `.Span`; `WidgetMenuLines.Span`): by the quarter of an hour it has four minutes, pressed,
   dragged and by keys. An end that takes the other along moves it from where it stood as the dial opened, not from where the last touch left it (`MomentSpan.Pick`): six, then PM, sets six in the
   evening and leaves the start alone. The hand goes to the time that was kept. Tests `SettingsInputTests.S24011_`, the calendar's `CalendarMenuTests.S24012_`.

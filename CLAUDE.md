@@ -485,7 +485,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   follows, or a setting without a page.
 - **The app's settings are the edit bar's pages** ([S-2300]..[S-2309]), never a window. A page is Core
   lines (`SettingsMenu.<Section>.cs`: `SettingsToggle`, `SettingsChoice`, `SettingsSteps`, `SettingsSlider`, `SettingsMoment`, `SettingsDuration`, `SettingsColour`,
-  `SettingsSubmenu`, `SettingsCommand`, `SettingsNote`, `SettingsField`, ...) keyed by paths that are the same
+  `SettingsSubmenu`, `SettingsCommand`, `SettingsNote`, `SettingsField`, ...; a time, a part of the day or a date is a `SettingsMoment`, never a list, [S-24010]) keyed by paths that are the same
   in every language, grouped by one rule (`SettingsPages.Sectioned`) and tested in Core (`SettingsMenuTests`);
   the app draws them as Karpo's/Windows' settings cards (`Shell/Pages/PageView` lays them out; every input is one component in
   `Shell/Pages/Inputs/` over `RowFrame`, what a row opens at the row's own name, a child section alone one step in, [S-20120], [S-20121]: a page or a widget asks for an input by
