@@ -165,7 +165,7 @@ public static class SettingsTransfer
     /// <summary>[S-892] The occasion a reset's backup is named for: <c>state.before-reset-….json</c>.</summary>
     public const string ResetOccasion = "reset";
 
-    /// <summary>[S-23951] The occasion the file of Themia 1.0.1 is kept for before the first save over it: <c>state.before-upgrade-….json</c>.</summary>
+    /// <summary>[S-24051] The occasion the file of Themia 1.0.1 is kept for before the first save over it: <c>state.before-upgrade-….json</c>.</summary>
     public const string UpgradeOccasion = "upgrade";
 
     /// <summary>

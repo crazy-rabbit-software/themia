@@ -18,7 +18,7 @@ public readonly record struct ParseResult(
     Exception? Error,
     IReadOnlyList<string> Repairs)
 {
-    /// <summary>[S-23951] The document was Themia 1.0.1's and was upgraded: the file it came from still holds the old one.</summary>
+    /// <summary>[S-24051] The document was Themia 1.0.1's and was upgraded: the file it came from still holds the old one.</summary>
     public bool Upgraded { get; init; }
 
     public static ParseResult Refused(ParseRefusal refusal, string problem, Exception? error = null)
@@ -84,7 +84,7 @@ public static class StateDocument
             return ParseResult.Refused(ParseRefusal.NotJson, "state file is not valid JSON", ex);
         }
 
-        // [S-23950] A file of the released 1.0.1 becomes this build's shape before anything else reads it.
+        // [S-24050] A file of the released 1.0.1 becomes this build's shape before anything else reads it.
         var upgrade = StateUpgrade.FromRelease101(document);
 
         // [S-14713] A placed widget of a kind merged into another becomes it first, in its place.

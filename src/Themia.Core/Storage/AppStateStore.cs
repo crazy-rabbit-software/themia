@@ -44,7 +44,7 @@ public sealed class AppStateStore : IAsyncDisposable
     private StateSnapshot? _pending;
     private bool _disposed;
 
-    /// <summary>[S-23951] The file at <see cref="Path"/> is still the one Themia 1.0.1 wrote: it is copied beside itself before the first write over it.</summary>
+    /// <summary>[S-24051] The file at <see cref="Path"/> is still the one Themia 1.0.1 wrote: it is copied beside itself before the first write over it.</summary>
     private volatile bool _holdsOldFile;
 
     /// <summary>False for a <see cref="Detached"/> store, which accepts saves and writes nothing.</summary>
@@ -240,7 +240,7 @@ public sealed class AppStateStore : IAsyncDisposable
     }
 
     /// <summary>
-    /// [S-23951] Before the first write over a file that was upgraded on load: a copy of it, whole or not at all, beside it
+    /// [S-24051] Before the first write over a file that was upgraded on load: a copy of it, whole or not at all, beside it
     /// (<c>state.before-upgrade-….json</c>, where an import's and a reset's backups are too). Copied, not moved, so there is a
     /// state file at every moment. Throws where it cannot be written.
     /// </summary>

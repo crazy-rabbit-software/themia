@@ -7,7 +7,7 @@ using Themia.Sdk;
 namespace Themia.Core.Storage;
 
 /// <summary>
-/// [S-23950] The state file of Themia 1.0.1, the version in the Microsoft Store since 2026-12-07, turned into the shape of
+/// [S-24050] The state file of Themia 1.0.1, the version in the Microsoft Store since 2026-12-07, turned into the shape of
 /// this build: the one upgrade step there is. 1.0.1 wrote schema 1; schemas 2 and 3 were never in a release and stay refused.
 /// It works on the parsed JSON, before anything else reads it (<see cref="StateDocument.Parse"/>), and touches no file: what
 /// it leaves is an ordinary document of <see cref="AppState.CurrentSchemaVersion"/>, which the passes after it clean,
@@ -19,11 +19,11 @@ namespace Themia.Core.Storage;
 /// </summary>
 internal static class StateUpgrade
 {
-    /// <summary>[S-23950] The schema number Themia 1.0.1 wrote.</summary>
+    /// <summary>[S-24050] The schema number Themia 1.0.1 wrote.</summary>
     public const int Release101 = 1;
 
     /// <summary>
-    /// [S-23950] Turn <paramref name="document"/>, if 1.0.1 wrote it, into the current schema in place. Returns what it did
+    /// [S-24050] Turn <paramref name="document"/>, if 1.0.1 wrote it, into the current schema in place. Returns what it did
     /// that a user could notice, one line each, or null for a document of any other version, which it does not touch.
     /// </summary>
     public static List<string>? FromRelease101(JsonNode? document)
@@ -73,7 +73,7 @@ internal static class StateUpgrade
     // ---- The views' geometry ---------------------------------------------------------------------------------------
 
     /// <summary>
-    /// [S-23952] 1.0.1 kept a box on each widget, as fractions of the whole monitor; the view now has one arrangement of whole
+    /// [S-24052] 1.0.1 kept a box on each widget, as fractions of the whole monitor; the view now has one arrangement of whole
     /// cells, counted from the corner of the visible desktop ([S-19100], [S-20890]). Every edge goes to its nearest line, so
     /// a box moves by less than a cell and two that shared an edge still do. A widget whose box cannot be read gets none: the
     /// load lays it at its natural size.
@@ -137,7 +137,7 @@ internal static class StateUpgrade
             Enum.TryParse<DesktopIconLayout>(Text(preferences, "desktopIconLayout"), out var layout) && Enum.IsDefined(layout) ? layout : DesktopIconLayout.Below);
 
     /// <summary>
-    /// [S-23953] Which grid each view was laid on. 1.0.1 did not write the size of the screen, and needed it for nothing but
+    /// [S-24053] Which grid each view was laid on. 1.0.1 did not write the size of the screen, and needed it for nothing but
     /// whole cells: its grid was the screen's DIPs over ten, rounded, each way. The boxes still tell: they stand on its lines.
     /// So every screen there commonly is gets a score: the desktop icons whose size is an icon's there, then the box edges
     /// on its lines, then whether what the visible area leaves out is a taskbar there. A screen nobody lists is found by its
@@ -262,7 +262,7 @@ internal static class StateUpgrade
     // ---- The widgets -----------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// [S-23954] [S-23955] The widgets of a view: one of a kind that went becomes the kind that shows the same thing today, and
+    /// [S-24054] [S-24055] The widgets of a view: one of a kind that went becomes the kind that shows the same thing today, and
     /// a setting that was renamed or became another keeps what the user chose. A kind that became a choice of another by a merge the
     /// kinds themselves declare (<see cref="KindMerges"/>) is that pass's, and a kind nothing stands for is dropped by the
     /// load, by name ([S-1900]): the Character and the Divider.
@@ -293,7 +293,7 @@ internal static class StateUpgrade
     private static readonly string[] Currencies = ["baseCurrency", "quoteCurrency"];
     private static readonly string[] Symbol = ["symbol", "market", "displayName"];
 
-    /// <summary>[S-23954] The config of the kind that stands in for one of <paramref name="kind"/>, with what carries over; null for a kind that is still there, or for another pass.</summary>
+    /// <summary>[S-24054] The config of the kind that stands in for one of <paramref name="kind"/>, with what carries over; null for a kind that is still there, or for another pass.</summary>
     private static JsonObject? Successor(string kind, JsonObject from)
     {
         switch (kind)
@@ -333,7 +333,7 @@ internal static class StateUpgrade
     private static JsonObject Rate(JsonObject from, params string[] more) => With(To("stock", from, [.. Currencies, .. more]), "shows", "exchangeRate");
 
     /// <summary>
-    /// [S-23954] The Metric widget drew any one reading; each has a widget of its own now. The two air indexes and nitrogen
+    /// [S-24054] The Metric widget drew any one reading; each has a widget of its own now. The two air indexes and nitrogen
     /// dioxide, which has none, become Air quality, on the scale the index was of; the hours of sun become the daylight.
     /// </summary>
     private static JsonObject? Metric(JsonObject from)
@@ -376,7 +376,7 @@ internal static class StateUpgrade
         };
 
     /// <summary>
-    /// [S-23955] What the user chose under another name. A switch of 1.0.1 for a part of a widget is that part in the list of
+    /// [S-24055] What the user chose under another name. A switch of 1.0.1 for a part of a widget is that part in the list of
     /// the hidden ones now. A setting with nothing to become is left, for the load to drop by name.
     /// </summary>
     private static void Settings(string kind, JsonObject config, JsonObject widget, JsonObject? preferences)
@@ -458,7 +458,7 @@ internal static class StateUpgrade
     }
 
     /// <summary>
-    /// [S-23956] A fence. 1.0.1 made a rolled-up one's box as low as its title and kept the open height beside it; the box is
+    /// [S-24056] A fence. 1.0.1 made a rolled-up one's box as low as its title and kept the open height beside it; the box is
     /// the open one now, and rolled up is a word of its title bar's ([S-20160]). Its icons were of the desktop's size and layout,
     /// which are the fence's own today ([S-19950]).
     /// </summary>
@@ -485,7 +485,7 @@ internal static class StateUpgrade
         }
     }
 
-    /// <summary>[S-23955] Tasks showed one list of one account, or one of this PC's; it shows several of either now ([S-20040]).</summary>
+    /// <summary>[S-24055] Tasks showed one list of one account, or one of this PC's; it shows several of either now ([S-20040]).</summary>
     private static void Tasks(JsonObject config)
     {
         if (Text(config, "accountId") is { Length: > 0 } account)
