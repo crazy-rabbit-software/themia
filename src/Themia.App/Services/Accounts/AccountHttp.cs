@@ -31,6 +31,9 @@ internal sealed record AccountReply(int Status, string Body, Uri FinalUrl, strin
     /// <c>Last-Modified</c>, rate-limit budgets).
     /// </summary>
     public IReadOnlyDictionary<string, string> Headers { get; init; } = NoHeaders;
+
+    /// <summary>The body as it came, for a caller that reads bytes (a contact's photo).</summary>
+    public byte[] Raw { get; init; } = [];
 }
 
 /// <summary>
@@ -136,5 +139,6 @@ internal static class AccountHttp
         => new(answer.Status, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: false).GetString(answer.Body), answer.FinalUrl, answer.ContentType, answer.ETag)
         {
             Headers = answer.Headers,
+            Raw = answer.Body,
         };
 }
