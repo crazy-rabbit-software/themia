@@ -33,6 +33,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The weather of a place, a stock, a coin and an exchange rate as desktop icons: the sky with its temperature, and the price as a small graph. A double-click opens the page behind it.
 - Today as a desktop icon, with your next event under it. A double-click opens the event, its menu has Join.
 - The song that is playing as a desktop icon, with play, pause, next and previous in its menu. A double-click opens the player.
+- A person from your contacts as a desktop icon, with their photo or their initials. A double-click writes them an email, the menu can call them too. Pick Contact in Add icon, or Show as desktop icon in the menu of a contact.
 - Your unread emails as a desktop icon. A double-click opens the inbox.
 - Holding Enter or Space on a quick setting switches it once, not again and again.
 - Opening a Wi-Fi network's icon connects to it; its menu has Connect and Disconnect.

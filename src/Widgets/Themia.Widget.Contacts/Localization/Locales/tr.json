@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "Kişi bulunamadı.",
-  "ctxMenu.call": "Ara",
-  "ctxMenu.copyEmail": "E-postayı kopyala",
   "ctxMenu.copyName": "Adı kopyala",
-  "ctxMenu.copyPhone": "Telefonu kopyala",
   "ctxMenu.message": "İleti gönder",
-  "ctxMenu.sendEmail": "E-posta gönder",
   "widget.contacts.label": "Kişiler",
   "widgetsA.catalog.contacts.description": "Microsoft ve CardDAV adres defterlerinizdeki kişiler",
   "widgetsA.contacts.none": "Kişi yok",

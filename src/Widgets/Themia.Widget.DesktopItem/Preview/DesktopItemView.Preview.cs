@@ -47,6 +47,7 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
         "toggleOn", "toggleOff", "toggleMuted", "toggleBlocked", "toggleRefused", "togglePending", "toggleWaiting", "power", "powerArmed", "powerFailed", "powerUnavailable", "powerScreen", "powerWaiting",
         "weather", "weatherNight", "weatherRain", "weatherOld", "weatherOffline", "weatherWaiting", "stock", "stockFalling", "coin", "stockUnknown", "stockWaiting", "rate", "rateReading",
         "calendar", "calendarRunning", "calendarFree", "calendarOld", "playing", "playingPaused", "playingNoCover", "playingNothing", "mail", "mailMany", "mailNone", "mailOffline", "mailNoAccount",
+        "contact", "contactInitials", "contactGone", "contactOffline", "contactReading", "contactNoAccount", "contactWaiting",
     ];
 
     public async Task ShowPreviewStateAsync(string state)
@@ -325,6 +326,28 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
                 break;
             case "stockUnknown":
                 ShowThing(DeskThings.Stock("NOPE", QuoteMarket.Listed, string.Empty), thing => DeskThings.Stock(Strings.Current, thing, null, FetchStatus.Empty, SampleDay.Now));
+                break;
+            // ---- a person ([S-24161]) ----
+            case "contact":
+                await ShowPersonAsync().ConfigureAwait(true);
+                break;
+            case "contactInitials":
+                ShowPerson(signedIn: true, [DeskThings.PersonSampled]);
+                break;
+            case "contactGone":
+                ShowPerson(signedIn: true, []);
+                break;
+            case "contactOffline":
+                ShowPerson(signedIn: true, null, FetchStatus.Offline);
+                break;
+            case "contactReading":
+                ShowPerson(signedIn: true, null, FetchStatus.Loading);
+                break;
+            case "contactNoAccount":
+                ShowPerson(signedIn: false, null);
+                break;
+            case "contactWaiting":
+                ShowThing(new DeskThing { Kind = DeskThingKind.Contact }, thing => DeskThings.Contact(Strings.Current, thing, signedIn: true, null, SampleDay.Now));
                 break;
             case "rate":
                 ShowThing(DeskThings.Pair("CHF", "EUR"), thing => DeskThings.Rate(Strings.Current, thing, SampleRates.Table(), FetchStatus.Ok, SampleDay.Now));

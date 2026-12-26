@@ -1,3 +1,4 @@
+using System.Reflection;
 using Themia.App.Services.Accounts;
 using Themia.App.Widgets;
 using Themia.Core.Accounts;
@@ -7,6 +8,7 @@ using Themia.Core.Office;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Xunit;
@@ -162,7 +164,7 @@ public sealed class ContactsMenuTests
         ContactsMenu.Lines(lines, config, Work);
 
         Assert.Equal(
-            [Str.WidgetUi_AccountsLabel.Text(), string.Empty, ContactsStr.Contacts_Person.Text()],
+            [Str.WidgetUi_AccountsLabel.Text(), string.Empty, Str.Contacts_Person.Text()],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
     }
 
@@ -197,7 +199,7 @@ public sealed class ContactsMenuTests
             return string.Join('|', lines.Lines.Where(l => l.SetsUp).Select(l => l.Text));
         }
 
-        Assert.Equal(ContactsStr.Contacts_Person.Text(), SetsUp(new ContactConfig(), Work));
+        Assert.Equal(Str.Contacts_Person.Text(), SetsUp(new ContactConfig(), Work));
         Assert.Equal(Str.WidgetUi_AccountsLabel.Text(), SetsUp(new ContactConfig(), []));
     }
 
@@ -213,7 +215,7 @@ public sealed class ContactsMenuTests
             {
                 var lines = new WidgetMenuLines(() => _saves++);
                 ContactsMenu.Lines(lines, config, Work);
-                return Assert.IsType<SettingsSearch>(Line(lines.Lines, ContactsStr.Contacts_Person.Text()));
+                return Assert.IsType<SettingsSearch>(Line(lines.Lines, Str.Contacts_Person.Text()));
             }
 
             Assert.Equal([ContactsStr.Contacts_Pick.Text(), "Ada Byron", "Grace Hopper"], (await Person().Find(string.Empty, default)).Lines.Select(l => l.Text));
@@ -236,7 +238,7 @@ public sealed class ContactsMenuTests
     {
         var lines = new WidgetMenuLines(() => { });
         ContactsMenu.Lines(lines, new ContactConfig(), []);
-        Assert.DoesNotContain(lines.Lines, l => l.Text == ContactsStr.Contacts_Person.Text());
+        Assert.DoesNotContain(lines.Lines, l => l.Text == Str.Contacts_Person.Text());
         Assert.Equal(Str.WidgetUi_AccountsLabel.Text(), Assert.Single(lines.Lines).Text);
     }
 
@@ -246,5 +248,46 @@ public sealed class ContactsMenuTests
         var accounts = Assert.IsType<SettingsLink>(Line(Build(new ContactsConfig(), []).Lines, Str.WidgetUi_AccountsLabel.Text()));
 
         Assert.Equal("No account signed in for Contacts", accounts.Caption);
+    }
+
+    [Fact]
+    public void S24165_a_persons_menu_puts_them_on_the_desktop_where_they_can_be_found_again()
+    {
+        var host = DeskHost.Create(out var shown);
+        var ada = new Contact { Id = "c-1", AccountId = "a", Name = "Ada Byron", Email = "ada@example.com" };
+        Assert.Single(ContactMenu.Of(ada, host), l => l.Text == Str.Desktop_Thing_Show.Text()).Invoke();
+        Assert.Equal([(DeskThingKind.Contact, "c-1", "a", "Ada Byron")], shown.Select(t => (t.Kind, t.Id!, t.Which!, t.Name!)));
+
+        Assert.DoesNotContain(ContactMenu.Of(ada with { AccountId = string.Empty }, host), l => l.Text == Str.Desktop_Thing_Show.Text());
+    }
+}
+
+/// <summary>A host that writes down what is shown on the desktop.</summary>
+public class DeskHost : DispatchProxy
+{
+    private List<DeskThing> _shown = [];
+
+    internal static IWidgetHost Create(out List<DeskThing> shown)
+    {
+        shown = [];
+        var host = Create<IWidgetHost, DeskHost>();
+        ((DeskHost)(object)host)._shown = shown;
+        return host;
+    }
+
+    protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+    {
+        switch (targetMethod?.Name)
+        {
+            case "get_DesktopItems":
+                var items = Create<IDesktopItems, DeskHost>();
+                ((DeskHost)(object)items)._shown = _shown;
+                return items;
+            case nameof(IDesktopItems.ShowThing):
+                _shown.Add((DeskThing)args![0]!);
+                return true;
+            default:
+                throw new NotSupportedException($"the menu asked for {targetMethod?.Name}");
+        }
     }
 }

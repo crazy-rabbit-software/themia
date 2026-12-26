@@ -301,6 +301,16 @@ public sealed class GoogleBirthday
     public GoogleDate? Date { get; set; }
 }
 
+/// <summary>[S-24164] A photo of a person; <see cref="Default"/> is the letter Google draws for one who has none.</summary>
+public sealed class GooglePhoto
+{
+    [JsonPropertyName("url")]
+    public string? Url { get; set; }
+
+    [JsonPropertyName("default")]
+    public bool? Default { get; set; }
+}
+
 /// <summary>One connection of Google People <c>people/me/connections</c>.</summary>
 public sealed class GooglePersonRecord
 {
@@ -321,6 +331,9 @@ public sealed class GooglePersonRecord
 
     [JsonPropertyName("birthdays")]
     public List<GoogleBirthday?>? Birthdays { get; set; }
+
+    [JsonPropertyName("photos")]
+    public List<GooglePhoto?>? Photos { get; set; }
 }
 
 /// <summary>Source-generated contracts for the Graph and Google items above.</summary>
@@ -527,6 +540,28 @@ public static class OfficeWire
             JobTitle = Blank(org?.Title),
             Company = Blank(org?.Name),
         };
+    }
+
+    /// <summary>The side a person's photo is asked for in, over any icon's.</summary>
+    private const string PhotoSize = "=s256-c";
+
+    /// <summary>
+    /// [S-24164] Where the photo of <paramref name="item"/> is, a square large enough for an icon; null where Google has none. Google's own
+    /// picture host only: the address is a server's answer, and it is asked without the account.
+    /// </summary>
+    public static Uri? PhotoFromGoogle(GooglePersonRecord item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        if (item.Photos?.FirstOrDefault(p => p is { Default: not true, Url.Length: > 0 })?.Url is not { } given
+            || !Uri.TryCreate(given, UriKind.Absolute, out var url) || url.Scheme != Uri.UriSchemeHttps || !url.IsDefaultPort || url.UserInfo.Length > 0
+            || !url.Host.EndsWith(".googleusercontent.com", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var path = url.GetLeftPart(UriPartial.Path);
+        var size = path.LastIndexOf('=');
+        return new Uri((size > path.LastIndexOf('/') ? path[..size] : path) + PhotoSize);
     }
 
     /// <summary>[S-575] A Graph contact's birthday (<c>1990-05-10T…</c>), or null.</summary>

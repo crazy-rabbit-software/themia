@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "Nu s-au găsit contacte.",
-  "ctxMenu.call": "Apelează",
-  "ctxMenu.copyEmail": "Copiază e-mailul",
   "ctxMenu.copyName": "Copiază numele",
-  "ctxMenu.copyPhone": "Copiază telefonul",
   "ctxMenu.message": "Mesaj",
-  "ctxMenu.sendEmail": "Trimite e-mail",
   "widget.contacts.label": "Contacte",
   "widgetsA.catalog.contacts.description": "Persoane din agendele tale Microsoft și CardDAV",
   "widgetsA.contacts.none": "Niciun contact",

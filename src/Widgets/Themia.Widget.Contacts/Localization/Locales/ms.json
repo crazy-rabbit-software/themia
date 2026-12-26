@@ -1,12 +1,8 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "contacts.noContacts": "Tiada kenalan ditemui.",
-  "ctxMenu.call": "Panggil",
-  "ctxMenu.copyEmail": "Salin e-mel",
   "ctxMenu.copyName": "Salin nama",
-  "ctxMenu.copyPhone": "Salin telefon",
   "ctxMenu.message": "Mesej",
-  "ctxMenu.sendEmail": "Hantar e-mel",
   "widget.contacts.label": "Kenalan",
   "widgetsA.catalog.contacts.description": "Orang daripada buku alamat Microsoft dan CardDAV kamu",
   "widgetsA.contacts.none": "Tiada kenalan",

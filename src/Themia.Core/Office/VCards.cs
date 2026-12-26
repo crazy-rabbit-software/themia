@@ -48,6 +48,37 @@ public static class VCards
         return cards;
     }
 
+    /// <summary>
+    /// [S-24164] The photo in the card numbered <paramref name="at"/> of <paramref name="text"/>, or in the one whose <c>UID</c> is
+    /// <paramref name="uid"/>: the bytes a 3.0 card holds as base64 and a 4.0 one as a <c>data:</c> address. Empty where it holds none; a photo that
+    /// is an address elsewhere is none, for no server is asked that the account did not name.
+    /// </summary>
+    public static byte[] Photo(string? text, string? uid, int at = 0)
+    {
+        var cards = Ical.Descendants(Ical.Parse(text), "VCARD").ToList();
+        var card = uid is null ? cards.ElementAtOrDefault(at) : cards.Find(c => string.Equals(c.First("UID")?.Value.Trim(), uid, StringComparison.Ordinal));
+        if (card?.First("PHOTO") is not { } photo)
+        {
+            return [];
+        }
+
+        var value = photo.Value.Trim();
+        const string Inline = ";base64,";
+        var data = value.StartsWith("data:", StringComparison.OrdinalIgnoreCase);
+        if (data)
+        {
+            var comma = value.IndexOf(Inline, StringComparison.OrdinalIgnoreCase);
+            value = comma < 0 ? string.Empty : value[(comma + Inline.Length)..];
+        }
+        else if (photo.Parameter("ENCODING")?.ToUpperInvariant() is not ("B" or "BASE64"))
+        {
+            return [];
+        }
+
+        var bytes = new byte[(value.Length / 4 * 3) + 3];
+        return Convert.TryFromBase64String(value, bytes, out var written) ? bytes[..written] : [];
+    }
+
     /// <summary>"Doe;Jane;;Dr.;" as "Jane Doe".</summary>
     private static string? NameFromN(string? value)
     {

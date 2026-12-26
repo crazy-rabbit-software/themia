@@ -152,12 +152,24 @@ internal static class ThingMenu
     internal static void PickInboxes(WidgetMenuLines menu, DesktopItemConfig config, DeskThing thing, ThingLists lists)
         => PickAccount(menu, config, thing, lists.Accounts(HostFeatures.Mail), Str.Shell_Accounts_Stats_Mail);
 
+    /// <summary>[S-24161] Who: one search over the people of all accounts; without an account that brings any, the way to the Accounts page.</summary>
+    internal static void PickPerson(WidgetMenuLines menu, DesktopItemConfig config, DeskThing thing, ThingLists lists)
+        => menu.Lines.Add(WidgetMenuLines.SetsUp(lists.Accounts(HostFeatures.Contacts).Count == 0 ? NoAccount(menu, Str.Shell_Accounts_Stats_Contacts)
+            : PersonLine.Of(thing.Chosen ? thing.Name : null, lists.People, person => DeskThings.Same(DeskThings.Contact(person), thing), person =>
+            {
+                config.Thing = DeskThings.Contact(person);
+                menu.Save();
+            })));
+
+    private static SettingsLine NoAccount(WidgetMenuLines menu, Str category)
+        => menu.AccountsLine(Glyphs.Contact, Str.WidgetUi_AccountsLabel.Text()) with { Caption = Str.AccountsBlock_NoneFor.Format(("category", category.Text())) };
+
     /// <summary>All accounts or one. With one signed in there is nothing to pick, with none the way to the Accounts page.</summary>
     private static void PickAccount(WidgetMenuLines menu, DesktopItemConfig config, DeskThing thing, IReadOnlyList<AccountInfo> accounts, Str category)
     {
         if (accounts.Count == 0)
         {
-            menu.Lines.Add(menu.AccountsLine(Glyphs.Contact, Str.WidgetUi_AccountsLabel.Text()) with { Caption = Str.AccountsBlock_NoneFor.Format(("category", category.Text())) });
+            menu.Lines.Add(NoAccount(menu, category));
             return;
         }
 

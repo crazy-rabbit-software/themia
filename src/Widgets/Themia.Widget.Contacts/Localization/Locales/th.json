@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "ไม่พบผู้ติดต่อ",
-  "ctxMenu.call": "โทร",
-  "ctxMenu.copyEmail": "คัดลอกอีเมล",
   "ctxMenu.copyName": "คัดลอกชื่อ",
-  "ctxMenu.copyPhone": "คัดลอกหมายเลขโทรศัพท์",
   "ctxMenu.message": "ข้อความ",
-  "ctxMenu.sendEmail": "ส่งอีเมล",
   "widget.contacts.label": "ผู้ติดต่อ",
   "widgetsA.catalog.contacts.description": "บุคคลจากสมุดรายชื่อ Microsoft และ CardDAV ของคุณ",
   "widgetsA.contacts.none": "ไม่มีผู้ติดต่อ",

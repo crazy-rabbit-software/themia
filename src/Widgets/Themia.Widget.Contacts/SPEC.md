@@ -71,8 +71,10 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   the people the contacts widgets read last, `ContactsSeen`); no one picked is the Set up message ([S-20521]); the one picked in no
   address book any more, every one of them having answered, is the same message in its own words: "This person is no longer in your contacts" and
   Set up, which opens its page at Person (`ContactFacts.Gone`; one that did not answer is said instead). While nothing is read yet the card says
-  why (WR-10). A right-click is their menu; the card lights as the
+  why (WR-10). A right-click is their menu, with Show as desktop icon ([S-24165]); the card lights as the
   person ([S-11940]). Its page: the accounts, Person. Tests `ContactLayoutTests.S16973_`, `ContactsMenuTests.S16973_`.
+- **[S-24165]** "Show as desktop icon" stands in a person's menu in Contacts and in Contact: that person's icon (root [S-24161]). Test
+  `ContactsMenuTests.S24165_`.
 - **[S-23670]** **The Contact's card has no picture** (owner, 2026-12-25: "for the contact widget i would like you do design one without the initials /
   profile image", WR-230): no photo, no initials and no person glyph at any size. It is the system widgets' card: the lists' title bar (`HeadFrame`; top, foot or hidden)
   says the name and, at its end, job and company, the job alone or nothing where that is not whole beside the name; the body is the ways to reach them. A new card is 300 x 130.

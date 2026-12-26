@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "ਕੋਈ ਸੰਪਰਕ ਨਹੀਂ ਮਿਲਿਆ।",
-  "ctxMenu.call": "ਕਾਲ ਕਰੋ",
-  "ctxMenu.copyEmail": "ਈਮੇਲ ਕਾਪੀ ਕਰੋ",
   "ctxMenu.copyName": "ਨਾਮ ਕਾਪੀ ਕਰੋ",
-  "ctxMenu.copyPhone": "ਫ਼ੋਨ ਕਾਪੀ ਕਰੋ",
   "ctxMenu.message": "ਸੁਨੇਹਾ",
-  "ctxMenu.sendEmail": "ਈਮੇਲ ਭੇਜੋ",
   "widget.contacts.label": "ਸੰਪਰਕ",
   "widgetsA.catalog.contacts.description": "ਤੁਹਾਡੀਆਂ Microsoft ਅਤੇ CardDAV ਪਤਾ ਪੁਸਤਕਾਂ ਦੇ ਲੋਕ",
   "widgetsA.contacts.none": "ਕੋਈ ਸੰਪਰਕ ਨਹੀਂ",

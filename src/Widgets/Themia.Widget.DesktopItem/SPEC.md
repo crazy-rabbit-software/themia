@@ -333,6 +333,11 @@ here are its page and its tiles.
   too while there is no position. Tests `ThingMenuTests.S24103_`, `LiveSwitchTests.S24103_`.
 - **[S-24083]** **The calendar's page** ([S-24079]) asks which account only where several are signed in, and leads to the Accounts page where none is. Test
   `ThingMenuTests.S24083_`.
+- **[S-24166]** **A contact's page** (root [S-24161]) is one search over the people of every account, the Contact widget's (`PersonLine`), and leads to the Accounts page
+  where none is. Test `ThingMenuTests.S24166_`.
+- **[S-24167]** **A contact's icon acts on the person as last read** (`LiveContact`, root [S-24163]): one who is gone is written to by nothing, signed out it opens
+  the Accounts page. The source tells it when the book was synced; it polls nothing. Tests `LiveContactTests.S24167_`.
+- **[S-24168]** **The photo is asked for only where a tile draws it** (root [S-24164]): never by a row of a fence's List. Test `LiveContactTests.S24168_`.
 - **[S-21766]** **Which drive, which device**: the icon's page (`ThingMenu`) offers the drives Windows lists, or every paired
   Bluetooth device and those whose battery Windows reports that are not among them. A chosen one that is not there stays offered.
   Add icon offers each by itself ([S-23460]). Tests `ThingMenuTests.S21766_`.

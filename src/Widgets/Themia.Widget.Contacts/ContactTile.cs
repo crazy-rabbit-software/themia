@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Shell;
+using Themia.Core.Localization;
 using Themia.Core.Office;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Kit;
@@ -59,7 +60,7 @@ internal sealed class ContactTile
 
         // One that can neither be called nor written to is said, not pressed.
         Root.IsHitTestVisible = _way.Works;
-        var name = $"{(_way.Kind == ContactLinkKind.Call ? ContactsStr.CtxMenu_Call : ContactsStr.CtxMenu_SendEmail).Text()}: {_way.Value}";
+        var name = $"{(_way.Kind == ContactLinkKind.Call ? Str.CtxMenu_Call : Str.CtxMenu_SendEmail).Text()}: {_way.Value}";
         if (AutomationProperties.GetName(Root) != name)
         {
             ToolTipService.SetToolTip(Root, name);

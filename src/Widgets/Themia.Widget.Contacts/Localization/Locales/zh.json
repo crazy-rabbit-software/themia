@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "未找到联系人。",
-  "ctxMenu.call": "呼叫",
-  "ctxMenu.copyEmail": "复制邮箱",
   "ctxMenu.copyName": "复制姓名",
-  "ctxMenu.copyPhone": "复制电话",
   "ctxMenu.message": "信息",
-  "ctxMenu.sendEmail": "发送邮件",
   "widget.contacts.label": "联系人",
   "widgetsA.catalog.contacts.description": "来自你的 Microsoft 和 CardDAV 通讯录的联系人",
   "widgetsA.contacts.none": "没有联系人",

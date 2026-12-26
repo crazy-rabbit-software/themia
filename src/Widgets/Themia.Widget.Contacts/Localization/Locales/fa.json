@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "مخاطبی یافت نشد.",
-  "ctxMenu.call": "تماس",
-  "ctxMenu.copyEmail": "کپی ایمیل",
   "ctxMenu.copyName": "کپی نام",
-  "ctxMenu.copyPhone": "کپی شماره تلفن",
   "ctxMenu.message": "پیام",
-  "ctxMenu.sendEmail": "ارسال ایمیل",
   "widget.contacts.label": "مخاطبین",
   "widgetsA.catalog.contacts.description": "افراد از دفترچه‌های نشانی Microsoft و CardDAV شما",
   "widgetsA.contacts.none": "مخاطبی نیست",

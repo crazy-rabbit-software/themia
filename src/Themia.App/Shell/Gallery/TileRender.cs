@@ -75,6 +75,8 @@ internal static class TileRender
         ("Date", Face(new LeafTile(Glyphs.Calendar, "Dec", "26"))),
         ("On", Face(new LitTile(Glyphs.NightLight, On: true))),
         ("Off", Face(new LitTile(Glyphs.Bluetooth, On: false))),
+        ("Person", Face(new PictureTile(Glyphs.Contact, "a") { Initials = "AS" })),
+        ("Person, gone", Face(new PictureTile(Glyphs.Contact, "m") { Initials = "MW" }, DeskThingState.Away)),
         .. new[]
         {
             (WeatherLook.Clear, false, "18\u00B0"), (WeatherLook.Clear, true, "7\u00B0"), (WeatherLook.PartlyCloudy, false, "21\u00B0"), (WeatherLook.PartlyCloudy, true, "9\u00B0"),

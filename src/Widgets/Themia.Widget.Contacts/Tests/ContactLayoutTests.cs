@@ -106,7 +106,7 @@ public sealed class ContactLayoutTests
     [Fact]
     public void S23671_what_is_not_whole_as_a_number_and_an_address_says_what_a_press_does_in_every_tile()
     {
-        Assert.Equal([ContactsStr.CtxMenu_Call.Text(), ContactsStr.Contacts_Write.Text()], Says("ana", 140, 130, bar: true));
+        Assert.Equal([Str.CtxMenu_Call.Text(), ContactsStr.Contacts_Write.Text()], Says("ana", 140, 130, bar: true));
 
         // A tall one has the room for both, the address on two lines.
         Assert.Equal(["+41 44 555 01 14", "ana.silva@\nlumen.example"], Says("ana", 140, 300, bar: true));

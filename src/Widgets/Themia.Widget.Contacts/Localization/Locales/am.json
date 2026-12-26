@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "ምንም እውቂያ አልተገኘም።",
-  "ctxMenu.call": "ደውል",
-  "ctxMenu.copyEmail": "ኢሜይሉን ቅዳ",
   "ctxMenu.copyName": "ስሙን ቅዳ",
-  "ctxMenu.copyPhone": "ስልኩን ቅዳ",
   "ctxMenu.message": "መልዕክት",
-  "ctxMenu.sendEmail": "ኢሜይል ላክ",
   "widget.contacts.label": "እውቂያዎች",
   "widgetsA.catalog.contacts.description": "ከMicrosoft እና CardDAV የአድራሻ መዝገቦችዎ ያሉ ሰዎች",
   "widgetsA.contacts.none": "እውቂያዎች የሉም",

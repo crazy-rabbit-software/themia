@@ -4,6 +4,7 @@ using Themia.App.Widgets;
 using Themia.App.Services.Web;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
@@ -53,6 +54,9 @@ internal sealed partial class DesktopItemView : IWidgetSample
                 break;
             case DeskThingKind.Mail:
                 ShowThing(DeskThings.Mail(Strings.Current), thing => DeskThings.SampleMail(Strings.Current, thing));
+                break;
+            case DeskThingKind.Contact:
+                await ShowPersonAsync().ConfigureAwait(true);
                 break;
             case DeskThingKind.Playing:
                 await ShowPlayingAsync(NowPlayingFeed.SampleTrack(SampleDay.Now) with { State = MusicState.Playing }).ConfigureAwait(true);
@@ -136,6 +140,17 @@ internal sealed partial class DesktopItemView : IWidgetSample
 
     /// <summary>[S-24084] Draw the icon of a made-up song without its cover, or of none.</summary>
     private void ShowPlaying(NowPlaying now) => ShowThing(DeskThings.Playing(Strings.Current), thing => DeskThings.Playing(Strings.Current, thing, now));
+
+    /// <summary>[S-24162] Draw the icon of a made-up person, with their made-up photo.</summary>
+    private async Task ShowPersonAsync()
+    {
+        _heldCover = await NowPlayingFeed.DecodeAsync(await SamplePictureFiles.PortraitPngAsync(192).ConfigureAwait(true), CancellationToken.None).ConfigureAwait(true);
+        ShowPerson(signedIn: true, [DeskThings.PersonSampled]);
+    }
+
+    /// <summary>[S-24162] Draw the icon of a made-up person without a photo, <paramref name="book"/> their address book as it was read.</summary>
+    private void ShowPerson(bool signedIn, IReadOnlyList<Contact>? book, FetchStatus status = FetchStatus.Ok)
+        => ShowThing(DeskThings.Contact(DeskThings.PersonSampled), thing => DeskThings.Contact(Strings.Current, thing, signedIn, new(book, status, null, SampleDay.Now), SampleDay.Now));
 
     private void ShowThing(DeskThing thing, Func<DeskThing, DeskThingFace> face) => ShowOwn(config =>
     {

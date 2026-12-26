@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "Ba a sami lambobin sadarwa ba.",
-  "ctxMenu.call": "Kira",
-  "ctxMenu.copyEmail": "Kwafi imel",
   "ctxMenu.copyName": "Kwafi suna",
-  "ctxMenu.copyPhone": "Kwafi lambar waya",
   "ctxMenu.message": "Saƙo",
-  "ctxMenu.sendEmail": "Aika imel",
   "widget.contacts.label": "Lambobin sadarwa",
   "widgetsA.catalog.contacts.description": "Mutane daga littattafan adireshinka na Microsoft da CardDAV",
   "widgetsA.contacts.none": "Babu lambobin sadarwa",

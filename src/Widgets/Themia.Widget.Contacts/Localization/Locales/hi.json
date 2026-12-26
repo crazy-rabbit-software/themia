@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "कोई संपर्क नहीं मिला।",
-  "ctxMenu.call": "कॉल करें",
-  "ctxMenu.copyEmail": "ईमेल कॉपी करें",
   "ctxMenu.copyName": "नाम कॉपी करें",
-  "ctxMenu.copyPhone": "फ़ोन कॉपी करें",
   "ctxMenu.message": "संदेश",
-  "ctxMenu.sendEmail": "ईमेल भेजें",
   "widget.contacts.label": "संपर्क",
   "widgetsA.catalog.contacts.description": "आपकी Microsoft और CardDAV पता पुस्तिकाओं के लोग",
   "widgetsA.contacts.none": "कोई संपर्क नहीं",

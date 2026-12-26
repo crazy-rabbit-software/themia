@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "No se encontraron contactos.",
-  "ctxMenu.call": "Llamar",
-  "ctxMenu.copyEmail": "Copiar correo",
   "ctxMenu.copyName": "Copiar nombre",
-  "ctxMenu.copyPhone": "Copiar teléfono",
   "ctxMenu.message": "Enviar mensaje",
-  "ctxMenu.sendEmail": "Enviar correo",
   "widget.contacts.label": "Contactos",
   "widgetsA.catalog.contacts.description": "Personas de tus libretas de direcciones de Microsoft y CardDAV",
   "widgetsA.contacts.none": "No hay contactos",

@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "Nie znaleziono kontaktów.",
-  "ctxMenu.call": "Zadzwoń",
-  "ctxMenu.copyEmail": "Kopiuj e-mail",
   "ctxMenu.copyName": "Kopiuj nazwę",
-  "ctxMenu.copyPhone": "Kopiuj telefon",
   "ctxMenu.message": "Wyślij wiadomość",
-  "ctxMenu.sendEmail": "Wyślij e-mail",
   "widget.contacts.label": "Kontakty",
   "widgetsA.catalog.contacts.description": "Osoby z Twoich książek adresowych Microsoft i CardDAV",
   "widgetsA.contacts.none": "Brak kontaktów",

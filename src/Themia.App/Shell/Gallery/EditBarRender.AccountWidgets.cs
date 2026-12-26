@@ -107,6 +107,8 @@ internal static partial class EditBarRender
 
         public Task<Synced<IReadOnlyList<Contact>>> ContactsAsync(string accountId, int max, bool force, CancellationToken cancellation)
             => Task.FromResult(new Synced<IReadOnlyList<Contact>>([], FetchStatus.Empty, null, null));
+
+        public Task<Synced<byte[]>> PhotoAsync(Contact person, CancellationToken cancellation) => Task.FromResult(new Synced<byte[]>([], FetchStatus.Ok, null, null));
     }
 
     /// <summary>The accounts' task lists and two lists on this PC, to choose from only: no widget reads a task here.</summary>

@@ -115,6 +115,8 @@ public sealed class MeetingTests
 
         public Task<Synced<IReadOnlyList<Contact>>> ContactsAsync(string accountId, int max, bool force, CancellationToken cancellation)
             => throw new NotSupportedException();
+
+        public Task<Synced<byte[]>> PhotoAsync(Contact person, CancellationToken cancellation) => throw new NotSupportedException();
     }
 
     [Fact]

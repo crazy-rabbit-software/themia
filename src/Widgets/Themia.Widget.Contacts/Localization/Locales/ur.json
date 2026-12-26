@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "کوئی رابطہ نہیں ملا۔",
-  "ctxMenu.call": "کال کریں",
-  "ctxMenu.copyEmail": "ای میل کاپی کریں",
   "ctxMenu.copyName": "نام کاپی کریں",
-  "ctxMenu.copyPhone": "فون نمبر کاپی کریں",
   "ctxMenu.message": "پیغام بھیجیں",
-  "ctxMenu.sendEmail": "ای میل بھیجیں",
   "widget.contacts.label": "رابطے",
   "widgetsA.catalog.contacts.description": "آپ کی Microsoft اور CardDAV ایڈریس بکس کے لوگ",
   "widgetsA.contacts.none": "کوئی رابطہ نہیں",

@@ -96,6 +96,9 @@ public sealed class DesktopItemModule : IWidgetModule
             // [S-24086] The unread emails.
             Thing("mail", DeskThingKind.Mail, DesktopItemStr.MailIcon_Label, DesktopItemStr.MailIcon_Desc, Glyphs.Mail, 1, 15, ["email", "inbox", "unread", "outlook", "gmail"]),
 
+            // [S-24161] A person of the address books.
+            Thing("contact", DeskThingKind.Contact, DesktopItemStr.ContactIcon_Label, DesktopItemStr.ContactIcon_Desc, Glyphs.Contact, 1, 16, ["person", "people", "address book", "friend", "phone", "photo"]),
+
             // [S-24084] What is playing.
             Thing("playing", DeskThingKind.Playing, DesktopItemStr.PlayingIcon_Label, DesktopItemStr.PlayingIcon_Desc, Glyphs.Music, 1, 14, ["music", "song", "player", "cover", "spotify"]),
         ],
