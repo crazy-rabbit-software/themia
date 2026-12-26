@@ -243,4 +243,8 @@ public sealed class PageNavigationTests
         Assert.True(PageNavigation.Opens(SettingsRowKind.Icon));
         Assert.False(PageNavigation.Opens(SettingsRowKind.Ask));
     }
+
+    [Fact]
+    public void S24106_a_widgets_looks_open_from_their_line_as_every_other_choice()
+        => Assert.True(PageNavigation.Opens(SettingsRowKind.Looks));
 }

@@ -235,12 +235,14 @@ internal static class SelectionRows
 
         return
         [
-            new("style/looks", SettingsRowKind.Preview)
+            new("style/looks", SettingsRowKind.Looks)
             {
                 Text = Str.Styles_Label.Text(),
+                Icon = PageRows.IconOf(Glyphs.WidgetGallery, null),
+                Value = options.FirstOrDefault(o => o.Holds)?.Text ?? Mixed,
                 Rows = options,
                 Looks = looks,
-                Picker = () => new StyleGallery(new PageRow("style/looks", SettingsRowKind.Preview) { Text = Str.Styles_Label.Text() }, commands.Looks),
+                Picker = () => new StyleGallery(new PageRow("style/looks", SettingsRowKind.Looks) { Text = Str.Styles_Label.Text() }, commands.Looks),
                 // [S-2361] What the pictures draw: a look's widget changed (another setting of it) draws them again.
                 PickerKey = string.Join('\u001f', looks.Select(l => System.Text.Json.JsonSerializer.Serialize(l.Widget, Themia.Core.Storage.StateJson.WidgetInstance))),
             },

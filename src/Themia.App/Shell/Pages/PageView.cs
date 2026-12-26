@@ -291,6 +291,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
         // [S-23820] The box the user is typing in, on this page still about the same thing: its card stands.
         _typedIn = was == _model.Key && keyboard is not null && IsInside(keyboard) && (TypedBox.Holds(keyboard) || IsLive(keyboard)) ? keyboard as FrameworkElement : null;
         _drawn = [];
+        _previewPut = false;
         _drawnKeys.Clear();
         _used.Clear();
         _grips.Clear();

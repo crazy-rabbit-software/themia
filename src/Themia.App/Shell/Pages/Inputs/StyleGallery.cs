@@ -63,6 +63,9 @@ internal sealed partial class StyleGallery : StackPanel, IPagePreview
         Build();
     }
 
+    /// <summary>[S-24106] A look was picked: the dropdown the pictures stand in shuts.</summary>
+    public event Action? Picked;
+
     /// <summary>The pictured cards, in the looks' order (a render's measure).</summary>
     internal IReadOnlyList<WidgetCard> Cards => [.. _cells.Select(c => c.Card).OfType<WidgetCard>()];
 
@@ -220,6 +223,8 @@ internal sealed partial class StyleGallery : StackPanel, IPagePreview
         {
             run();
         }
+
+        Picked?.Invoke();
     }
 
     /// <summary>The look's words and whether it holds: the accent's rim round the cell, its name strong.</summary>

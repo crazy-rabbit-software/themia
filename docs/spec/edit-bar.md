@@ -734,6 +734,10 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   pictures, the arrows move between them, Enter or Space picks, as the page's other pickers. Renders
   `select-<theme>-styletab-clock`, `-styletab-stopwatch`, `-styletab-list`, `-styletab-several`,
   `-styletab-none` (no Layout tab).
+- **[S-24106]** **The looks stand behind a dropdown** (owner, 2026-12-26: "the different layouts of the widgets should also be hidden behind a dropdown", asked
+  where: "On settings page"). The Layout tab has one line for them, Style and the name of the look held (Mixed where several differ), as every other choice on
+  the page; it opens the pictures ([S-2380]) in its card and shuts once one is picked. The pictures are built as it opens and go as it shuts, so a Layout tab only
+  looked at builds no card. Tests `PageNavigationTests.S24106_`; renders `select-<theme>-styletab-shut`, `-style`.
 - **[S-2346]** **Every press on a flyout is the flyout's, and lands** (owner, 2026-11-15: "sometimes i cannot open a
   section in the configuration when a widget is behind it ... the mouse click does not reach the component"). The
   page was drawn again whenever the state changed (a widget's view writing its config, a line that finished reading,

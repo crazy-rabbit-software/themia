@@ -449,14 +449,14 @@ public static class ShellMetrics
         public const double TabGap = 4;
 
         /// <summary>
-        /// [S-2380] The Layout tab's pictures: fixed cells two across the page's cards, 8 apart both ways; in each, 12 in, the
+        /// [S-2380] The Layout tab's pictures: fixed cells two across the card they open in ([S-24106]), 8 from its edges and apart both ways, a DIP narrower than their half so that no display scale rounds them over the edge; in each, 12 in, the
         /// look's picture in a box 132 tall (the card scaled down as one to fit it, never up) and its name's line 8 under it.
         /// </summary>
         public const int StyleColumns = 2;
 
         public const double StyleGap = 8;
 
-        public const double StyleCell = (Flyout.Cards - ((StyleColumns - 1) * StyleGap)) / StyleColumns;
+        public const double StyleCell = ((Flyout.Cards - (2 * FamilyShape.Hairline) - ((StyleColumns + 1) * StyleGap)) / StyleColumns) - FamilyShape.Hairline;
 
         public const double StylePad = 12;
 
