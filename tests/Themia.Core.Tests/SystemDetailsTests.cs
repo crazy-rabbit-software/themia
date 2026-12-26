@@ -214,6 +214,26 @@ public sealed class SystemDetailsTests
     }
 
     [Fact]
+    public void S24309_a_group_is_its_members_added_up_in_the_order_they_are_met()
+    {
+        ProcessSample[] samples =
+        [
+            new("Idle", 0.7, 1),
+            new("chrome", 0.6, 100, 2),
+            new("CHROME", 0.6, 300, Process: new ProcessIdentity(30, 500)),
+            new("idle", 0.1, 2),
+            new("Chrome", 0, 5, Process: new ProcessIdentity(20, 500), Image: @"C:\b.exe"),
+            new("chrome", 0, 5, Process: new ProcessIdentity(0, 1), Image: @"C:\c.exe"),
+        ];
+
+        // The first name, all of the processor at most, the first of the oldest members Windows knows, the first picture known.
+        Assert.Equal(
+            [new ProcessSample("chrome", 1, 410, 5, new ProcessIdentity(30, 500), @"C:\b.exe"), new ProcessSample("Idle", 0.7 + 0.1, 3, 2)],
+            ProcessTable.Rank(samples, ProcessSort.Cpu, group: true));
+        Assert.Empty(ProcessTable.Rank([], ProcessSort.Cpu, group: true));
+    }
+
+    [Fact]
     public void S2433_the_tracker_keeps_each_processs_identity()
     {
         var tracker = new ProcessTracker();

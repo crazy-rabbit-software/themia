@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Services.SystemData;
@@ -72,6 +73,7 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
             CanOpen = () => _surface is not { EditMode: true } && !_host.IsPreview,
             Menu = Menu,
             Lead = (lead, side) => lead.Key is { Length: > 0 } path ? AppIcon(lead, path, side) : null,
+            LeadAgain = AppIconAgain,
             PartTitle = ItemMenuLines.DevicePartName,
             Decorate = LinkItem,
             Redrawing = ForgetItems,
@@ -307,7 +309,20 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         holder.Children.Add(fallback);
         holder.Children.Add(icon.Image);
         icon.Show(path);
+        holder.Tag = icon;
         return holder;
+    }
+
+    /// <summary>[S-24309] Programs change places with every read: the icon standing shows the new one's file, and nothing is built.</summary>
+    private static bool AppIconAgain(ItemLead lead, FrameworkElement standing)
+    {
+        if (lead.Key is not { Length: > 0 } path || standing.Tag is not AppIconLead icon)
+        {
+            return false;
+        }
+
+        icon.Show(path);
+        return true;
     }
 
     /// <summary>[S-9703] Hold <paramref name="samples"/> in place of the hub's read (null: Windows would not list them).</summary>

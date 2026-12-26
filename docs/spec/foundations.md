@@ -549,6 +549,11 @@ busy desktop ([S-6601]), Debug, private bytes.
   alone, side by side: 2210 ms of processor time a minute, now 1702, and 2137, now 1881.
 - **[S-24308]** **A list's redraw climbs the tree once.** Inking what stands on an item ([S-6546]) looked its card up from every text,
   glyph and shape in it; the item's palette is now handed down (`ItemInks.Ink`).
+- **[S-24309]** **A read of the process list builds nothing for the order it comes in.** Its programs change places every second, and each time
+  a row built its icon again (`ItemList.LeadAgain`: the one standing shows the new program's), took its pointer handlers off and on
+  (`LinkLights.Clear` keeps them for the rows registered again), and the programs were grouped in seven walks (now one, `ProcessTable.Rank`).
+  38 to 42 MB allocated a minute, now 28 to 29; the processor time is the same within what two runs differ by. What it costs is mostly Windows listing every process, about 8 ms each second with 540 of
+  them running; no cheaper call says their times. `--check list-draw` fails where items in another order build a picture again.
 - **[S-6611]** The GC's gen0 budget is 4 MB (`GCgen0size`, compiled into the Native AOT binary as a
   runtime option, `Themia.App.csproj`), so its ceiling is 6 MB instead of about 15 MB: the managed heap
   holds a few MB of live objects, and the default budget kept 15 to 25 MB committed for garbage not yet

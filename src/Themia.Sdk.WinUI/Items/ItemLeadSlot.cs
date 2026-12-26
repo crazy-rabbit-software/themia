@@ -150,6 +150,9 @@ public sealed partial class ItemLeadSlot : Grid
     /// <summary>A picture only the widget draws for a lead with a key (an app's icon), at the slot's side; null: the glyph.</summary>
     public Func<ItemLead, double, FrameworkElement?>? Own { get; set; }
 
+    /// <summary>[S-24309] The picture <see cref="Own"/> made for another lead shown as this one's, in place; false (or null): it is made anew.</summary>
+    public Func<ItemLead, FrameworkElement, bool>? OwnAgain { get; set; }
+
     /// <summary>
     /// [S-16637] Whether it draws a picture (the ink of a face is its reading's then, as beside any picture); a glyph alone is
     /// measured as a glyph.
@@ -183,7 +186,7 @@ public sealed partial class ItemLeadSlot : Grid
         HideMonogram();
         if (lead.Key is { Length: > 0 } key && Own is { } own)
         {
-            ShowOwn($"own|{key}", () => own(lead, _side));
+            ShowOwn($"own|{key}", lead, () => own(lead, _side));
             return;
         }
 
@@ -267,10 +270,16 @@ public sealed partial class ItemLeadSlot : Grid
     }
 
     /// <summary>The widget's own picture for the lead; the glyph under it until it draws.</summary>
-    private void ShowOwn(string key, Func<FrameworkElement?> make)
+    private void ShowOwn(string key, ItemLead lead, Func<FrameworkElement?> make)
     {
         if (key == _key && _own is not null)
         {
+            return;
+        }
+
+        if (_own is { } standing && OwnAgain?.Invoke(lead, standing) == true)
+        {
+            _key = key;
             return;
         }
 

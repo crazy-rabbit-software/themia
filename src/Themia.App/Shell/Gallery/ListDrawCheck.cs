@@ -61,6 +61,7 @@ internal static class ListDrawCheck
 
             await EndsAsync(report, page, new CardWidgetHost(host)).ConfigureAwait(true);
             await LengthAsync(report, page, new CardWidgetHost(host)).ConfigureAwait(true);
+            await LeadAsync(report, page, new CardWidgetHost(host)).ConfigureAwait(true);
             await FootAsync(report, page, host).ConfigureAwait(true);
             await ColumnsAsync(report, page, host).ConfigureAwait(true);
             if (!ModuleCatalog.TryFind(Kind, out var picked))
@@ -252,6 +253,44 @@ internal static class ListDrawCheck
             }
 
             report.Expect(first.SetEquals(views), $"a list of {count}: it built no row anew ({views.Count(v => !first.Contains(v))} new)");
+        }
+
+        page.Children.Remove(list);
+    }
+
+    /// <summary>[S-24309] Items that change places with every read build their pictures once: the one standing shows the item that came.</summary>
+    private static async Task LeadAsync(CheckReport report, Canvas page, IWidgetHost host)
+    {
+        const double Width = 400, Height = 400;
+        const int Count = 5;
+        ItemPart[] parts = [ItemPart.Lead, ItemPart.Title, ItemPart.End];
+        var made = 0;
+        var list = new ItemList(host)
+        {
+            Arrangement = ItemStyle.DenseList,
+            Width = Width,
+            Height = Height,
+            Lead = (lead, _) =>
+            {
+                made++;
+                return new Border { Tag = lead.Key };
+            },
+            LeadAgain = (lead, standing) =>
+            {
+                standing.Tag = lead.Key;
+                return true;
+            },
+        };
+        page.Children.Add(list);
+        list.Size(new WidgetArea(Width, Height));
+        for (var read = 0; read < 3; read++)
+        {
+            Item[] items = [.. Enumerable.Range(0, Count).Select(i => (i + read) % Count).Select(i => new Item($"{i}", $"Item {i}", new ItemLead(Glyphs.File, Key: $"picture {i}"), End: ItemEnd.Reading($"{i}", "%")))];
+            list.Show(items, new ItemDraw([], ItemShape.Of(parts, [], reading: true) with { Flow = ItemFlow.One }), parts);
+            await RenderHarness.SettleAsync(page, $"{Scope} lead").ConfigureAwait(true);
+            list.UpdateLayout();
+            var wrong = list.Children.OfType<ItemView>().Count(v => v.Item?.Lead is { } lead && !All<Border>(v).Any(b => Equals(b.Tag, lead.Key)));
+            report.Expect(wrong == 0 && made == Count, $"items in another order, read {read + 1}: each has its own picture ({wrong} wrong), {made} built for {Count}");
         }
 
         page.Children.Remove(list);

@@ -22,6 +22,13 @@ public sealed class LinkLights
     private readonly Dictionary<UIElement, Part> _parts = [];
     private readonly HashSet<UIElement> _wired = [];
 
+    /// <summary>
+    /// [S-24309] The elements the last <see cref="Clear"/> forgot, their handlers still on: a list that draws its rows again every second
+    /// registers the same ones and takes no handler off and on. One not registered again lets go at the next <see cref="Clear"/>;
+    /// until then it is no part, so the pointer on it says nothing.
+    /// </summary>
+    private readonly HashSet<UIElement> _idle = [];
+
     /// <param name="links">The widget's place on the links.</param>
     /// <param name="topics">What its parts are or belong to, and the picks it shows (<see cref="LinkTopics.SelectedApp"/>), named by the kind.</param>
     public LinkLights(WidgetLinks links, params LinkTopic[] topics)
@@ -55,7 +62,7 @@ public sealed class LinkLights
     /// <summary>Forget every part (before the widget draws its parts again): each is whole.</summary>
     public void Clear()
     {
-        foreach (var element in _wired)
+        foreach (var element in _idle)
         {
             Unwire(element);
         }
@@ -63,6 +70,14 @@ public sealed class LinkLights
         foreach (var element in _parts.Keys)
         {
             LinkShade.Dim(element, 1, glide: false);
+        }
+
+        _idle.Clear();
+        foreach (var element in _wired)
+        {
+            PointerPreview.Forget(element);
+            LinkProbe.Unwired?.Invoke(element);
+            _idle.Add(element);
         }
 
         _wired.Clear();
@@ -80,7 +95,7 @@ public sealed class LinkLights
         }
 
         _state.Forget(element);
-        if (_wired.Remove(element))
+        if (_wired.Remove(element) || _idle.Remove(element))
         {
             Unwire(element);
         }
@@ -132,10 +147,13 @@ public sealed class LinkLights
         var others = _state.Set(element, ties);
         if (publishes && ties.Count > 0 && _wired.Add(element))
         {
-            element.PointerEntered += OnEntered;
-            element.PointerExited += OnLeft;
-            element.PointerCanceled += OnLeft;
-            element.PointerCaptureLost += OnLeft;
+            if (!_idle.Remove(element))
+            {
+                element.PointerEntered += OnEntered;
+                element.PointerExited += OnLeft;
+                element.PointerCanceled += OnLeft;
+                element.PointerCaptureLost += OnLeft;
+            }
 
             // [S-15781] What the part shows under the pointer, for the renders' --hover and --pressed (WR-13): the part
             // alone lit, as the pointer on it lights it.

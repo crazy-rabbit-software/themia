@@ -214,9 +214,7 @@ public static class ProcessTable
 
         if (group)
         {
-            rows = samples
-                .GroupBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
-                .Select(g => new ProcessSample(g.First().Name, Math.Min(1, g.Sum(s => s.Cpu)), g.Sum(s => s.Memory), g.Sum(s => s.Count), FirstKnown(g), g.Select(s => s.Image).FirstOrDefault(i => i is not null)));
+            rows = Grouped(samples);
         }
 
         return sort == ProcessSort.Memory
@@ -224,11 +222,42 @@ public static class ProcessTable
             : [.. rows.OrderByDescending(s => s.Cpu).ThenByDescending(s => s.Memory).ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase)];
     }
 
-    /// <summary>A group's icon is its oldest member's: the browser's main process, not a helper that comes and goes.</summary>
-    private static ProcessIdentity FirstKnown(IEnumerable<ProcessSample> group)
+    /// <summary>
+    /// [S-2413] One row a program, in the order they are first met, added up in one pass ([S-24309]: hundreds of processes every second).
+    /// A group's icon is its oldest member's: the browser's main process, not a helper that comes and goes.
+    /// </summary>
+    private static List<ProcessSample> Grouped(IEnumerable<ProcessSample> samples)
     {
-        var known = group.Where(s => s.Process.Pid > 0).ToList();
-        return known.Count == 0 ? default : known.MinBy(s => s.Process.CreateTime).Process;
+        var groups = new List<ProcessSample>();
+        var at = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var s in samples)
+        {
+            if (!at.TryGetValue(s.Name, out var i))
+            {
+                at[s.Name] = groups.Count;
+                groups.Add(s with { Process = s.Process.Pid > 0 ? s.Process : default });
+                continue;
+            }
+
+            var sum = groups[i];
+            var older = s.Process.Pid > 0 && (sum.Process.Pid <= 0 || s.Process.CreateTime < sum.Process.CreateTime);
+            groups[i] = sum with
+            {
+                Cpu = sum.Cpu + s.Cpu,
+                Memory = sum.Memory + s.Memory,
+                Count = sum.Count + s.Count,
+                Process = older ? s.Process : sum.Process,
+                Image = sum.Image ?? s.Image,
+            };
+        }
+
+        for (var i = 0; i < groups.Count; i++)
+        {
+            groups[i] = groups[i] with { Cpu = Math.Min(1, groups[i].Cpu) };
+        }
+
+        return groups;
     }
 
     /// <summary>

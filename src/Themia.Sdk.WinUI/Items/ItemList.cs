@@ -115,6 +115,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// <summary>A picture only the widget draws for a lead with a key (an app's icon, a contact's photo).</summary>
     public Func<ItemLead, double, FrameworkElement?>? Lead { get; set; }
 
+    /// <summary>[S-24309] The picture <see cref="Lead"/> made for another item shown as this lead's in place (<see cref="ItemLeadSlot.OwnAgain"/>); null: each is made anew.</summary>
+    public Func<ItemLead, FrameworkElement, bool>? LeadAgain { get; set; }
+
     /// <summary>[S-16952] A part's words over its table column; null: no titles.</summary>
     public Func<ItemPart, string>? PartTitle { get; set; }
 
@@ -410,6 +413,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
             var view = new ItemView(_host, _style, draw.Shape.BarAt, Stood.Icon, listed: !_alone);
             view.Lead.Own = Lead;
+            view.Lead.OwnAgain = LeadAgain;
             Hook(view);
             _views.Add(view);
             Children.Add(view);
