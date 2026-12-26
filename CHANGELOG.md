@@ -105,6 +105,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Changed
 
+- A new Top processes widget starts as a table. The ones you have keep their look.
 - In edit mode the line that leaves it is called Done, with a check mark, in every right-click menu.
 - An analog clock no longer writes the time under its dial: the hands tell it.
 - Time format, start of week and temperature unit are set on the widgets that show them, marked as a setting for all widgets.

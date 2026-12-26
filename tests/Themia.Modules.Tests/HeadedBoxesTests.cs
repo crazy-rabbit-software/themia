@@ -50,6 +50,7 @@ public sealed class HeadedBoxesTests
         // The forecast's row is every card's ([S-21211]): its new card ends on whole ones and the foot's few pixels.
         var row = kind == "weatherForecast" ? CardForms.Row
             : config is IListDensity { OffersDensity: true } list ? ItemGrid.Default().Whole(ItemLayout.RowNatural(list.Density))
+            : config is IListLayout { ListKind: ItemStyle.Table } ? ItemGrid.Default().Whole(ItemLayout.TableNatural)
             : (SizeFit.Of(config).Natural.Height - Band(config)) / rows;
         return (height - Band(config)) / row;
     }
