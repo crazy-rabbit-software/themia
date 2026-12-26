@@ -1135,7 +1135,7 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   follows the pointer to be placed, [S-1587]), **Add icon** ([S-24160]) and **Select
   all** ([S-1582], off with no widget); then the ways into the bar's menus in the bar's order,
   **Display** and **View**, with the bar's Settings (each opened under its button on that display, [S-3540],
-  [S-3534]); and Edit mode, which leaves it ([S-65]). Snap is not here: it is the bar's alone ([S-3516]). Outside edit
+  [S-3534]); and Done, which leaves edit mode ([S-65], [S-24340]). Snap is not here: it is the bar's alone ([S-3516]). Outside edit
   mode empty surface is click-through; while placing, the right-click cancels the placement and opens
   nothing.
 - **[S-1745]** In edit mode a press on a card that travels half a grid cell or more (`CardGestures.MovesInEdit`, [S-23754])
@@ -1182,8 +1182,11 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   too (2026-11-17): the shown view's line shows the dot in the slot where every other view shows its mark (`ViewBar.ViewMenu`);
   no file is excepted. Tests `ContextMenuTests.S12952_`; `--render menu` and `--render viewbar` draw them.
 - **[S-23970]** **Edit mode keeps its icon** (owner, 2026-12-25: "edit mode in context menu should also get an icon"): the line **Edit mode**
-  ([S-65]) is an ordinary command, its pencil in the slot in every right-click menu, edit mode on or off, and carries no check: that edit
+  ([S-65]) is an ordinary command, its pencil in the slot in every right-click menu outside edit mode, and carries no state: that edit
   mode is on is plain from the screen. Test `ContextMenuTests.S23970_`; `--check menus` wants the pencil on each.
+- **[S-24340]** **In edit mode the line is Done** (owner, 2026-12-26: "in the edit mode desktop context menu it should also be called Done with a
+  check mark to close the edit menu"): the same line, in the desktop's and in a widget's menu, reads **Done** under the check of the edit bar's
+  button, and leaves edit mode. Test `ContextMenuTests.S24340_`; `--check menus` wants it in every widget's menu there.
 - **[S-1755]** The pictures are Windows', never shipped with Themia: the standard-contrast `theme-light` /
   `theme-dark` SVGs under `%WINDIR%\SystemApps\MicrosoftWindows.Client.FileExp_cw5n1h2txyewy\FileExplorerExtensions\Assets\images`,
   one file per picture (`MenuArtRules.FileName`), each read once per theme and kept. A Windows without
