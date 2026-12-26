@@ -126,25 +126,50 @@ internal sealed class Backdrop
     }
 
     /// <summary>
-    /// [S-16563] The display's wallpaper as the desktop shows it (its fit and position, Windows' colour round it), at the
-    /// display's own pixels and never blurred: what the widget gallery's well shows, read when asked (off the UI thread) and
-    /// kept by the asker alone. Null for none. [S-23465] A small picture asks for one pixel in <paramref name="downscale"/>.
+    /// [S-16563] The display's wallpaper as the desktop shows it (its fit and position, Windows' colour round it), never blurred:
+    /// read when asked (off the UI thread) and kept by the asker alone. Null for none. [S-23465] One pixel in <paramref name="downscale"/>.
     /// </summary>
     public async Task<ImageSource?> PlainAsync(CancellationToken cancel, int downscale = 1)
     {
-        using var picture = await Task.Run(
-            async () => await _owner.Source.PictureAsync(Display, downscale, cancel).ConfigureAwait(false) is { } placed
-                ? SoftwareBitmap.CreateCopyFromBuffer(placed.Pixels.AsBuffer(), BitmapPixelFormat.Bgra8, placed.Width, placed.Height, BitmapAlphaMode.Premultiplied)
-                : null,
-            cancel).ConfigureAwait(true);
-        if (picture is null || cancel.IsCancellationRequested)
+        var placed = await PlacedAsync(downscale, cancel).ConfigureAwait(true);
+        return placed is null || cancel.IsCancellationRequested ? null : await ShownAsync(placed, 0, placed.Height).ConfigureAwait(true);
+    }
+
+    /// <summary>[S-24300] How many rows of pixels one strip of <see cref="PlainStripsAsync"/> has: 4 MB on a 4K display.</summary>
+    private const int StripRows = 256;
+
+    /// <summary>
+    /// [S-16563] The same at the display's own pixels, what the widget gallery's well shows. [S-24300] In strips from the top: a
+    /// picture goes to the graphics card through memory of its own size that the driver keeps for the next one, 33 MB for a
+    /// 4K display after the gallery is long closed. Each strip but the last holds the first row of the next too, so nothing
+    /// shines through between them. Empty for none.
+    /// </summary>
+    public async Task<IReadOnlyList<WallpaperStrip>> PlainStripsAsync(CancellationToken cancel)
+    {
+        var strips = new List<WallpaperStrip>();
+        if (await PlacedAsync(1, cancel).ConfigureAwait(true) is { } placed)
         {
-            return null;
+            for (var top = 0; top < placed.Height; top += StripRows)
+            {
+                cancel.ThrowIfCancellationRequested();
+                var rows = Math.Min(StripRows + 1, placed.Height - top);
+                strips.Add(new WallpaperStrip(await ShownAsync(placed, top, rows).ConfigureAwait(true), (double)top / placed.Height, (double)rows / placed.Height));
+            }
         }
 
-        // [S-23909] Not a WriteableBitmap: that keeps its pixels in memory beside the graphics card's for as long as it is shown.
+        return strips;
+    }
+
+    private Task<WallpaperPicture?> PlacedAsync(int downscale, CancellationToken cancel)
+        => Task.Run(() => _owner.Source.PictureAsync(Display, downscale, cancel), cancel);
+
+    /// <summary>[S-23909] Not a WriteableBitmap: that keeps its pixels in memory beside the graphics card's for as long as it is shown.</summary>
+    private static async Task<SoftwareBitmapSource> ShownAsync(WallpaperPicture picture, int top, int rows)
+    {
+        var stride = picture.Width * 4;
+        using var pixels = SoftwareBitmap.CreateCopyFromBuffer(picture.Pixels.AsBuffer(top * stride, rows * stride), BitmapPixelFormat.Bgra8, picture.Width, rows, BitmapAlphaMode.Premultiplied);
         var source = new SoftwareBitmapSource();
-        await source.SetBitmapAsync(picture).AsTask(cancel).ConfigureAwait(true);
+        await source.SetBitmapAsync(pixels).AsTask().ConfigureAwait(true);
         return source;
     }
 
@@ -156,6 +181,9 @@ internal sealed class Backdrop
         return bitmap;
     }
 }
+
+/// <summary>[S-24300] A strip of a display's wallpaper: where it begins and how tall it is, as fractions of the picture's height.</summary>
+internal readonly record struct WallpaperStrip(ImageSource Picture, double Top, double Height);
 
 /// <summary>
 /// [S-2118] Every display's <see cref="Backdrop"/>, keyed by its bounds, over one <see cref="IWallpaperSource"/>.

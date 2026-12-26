@@ -71,7 +71,10 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
     private readonly Canvas _stage = UiLanguage.KeepLeftToRight(new Canvas());
     private readonly Grid _ground = new();
-    private readonly Image _wallpaper = new() { Stretch = Stretch.Fill, IsHitTestVisible = false };
+    private readonly Canvas _wallpaper = new() { IsHitTestVisible = false };
+
+    /// <summary>[S-24300] What <see cref="_wallpaper"/> shows.</summary>
+    private IReadOnlyList<WallpaperStrip> _strips = [];
     private readonly Border _sheet = new() { IsHitTestVisible = false };
     private readonly SnapGridOverlay _grid = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
     private readonly Canvas _cardLayer = new() { IsHitTestVisible = false };
@@ -421,7 +424,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     internal DipRect? TabsShown => Shown((FrameworkElement)_head.Children[0]);
 
     /// <summary>[S-16563] Whether the well shows the desktop's own wallpaper, for a check.</summary>
-    internal bool WallpaperShown => _wallpaper.Source is not null && _sheet.Opacity == 0;
+    internal bool WallpaperShown => _strips.Count > 0 && _sheet.Opacity == 0;
 
     private DipRect? Shown(FrameworkElement element)
     {
@@ -484,6 +487,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _wallpaper.Height = metrics.Height;
         _wallpaper.HorizontalAlignment = HorizontalAlignment.Left;
         _wallpaper.VerticalAlignment = VerticalAlignment.Top;
+        LayStrips();
         if (!same || moved)
         {
             OnBackdrop();
@@ -1663,6 +1667,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             _backdrop.Changed -= OnBackdrop;
         }
 
+        ShowWallpaper([]);
         foreach (var card in _cards)
         {
             card.Detach();
@@ -1690,7 +1695,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _wallpaperLoad = null;
         if (_backdrop is null)
         {
-            ShowWallpaper(null);
+            ShowWallpaper([]);
             return;
         }
 
@@ -1703,7 +1708,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     {
         try
         {
-            var picture = await backdrop.PlainAsync(cancel).ConfigureAwait(true);
+            var picture = await backdrop.PlainStripsAsync(cancel).ConfigureAwait(true);
             if (!cancel.IsCancellationRequested && !_disposed)
             {
                 ShowWallpaper(picture);
@@ -1716,15 +1721,34 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         catch (Exception ex)
         {
             Log.Warn(Scope, "the desktop's wallpaper could not be read for the gallery; its well shows Windows' sheet", ex);
-            ShowWallpaper(null);
+            ShowWallpaper([]);
         }
     }
 
     /// <summary>[S-16563] The well's ground: the desktop's picture as the desktop shows it; with none, Windows' sheet alone.</summary>
-    private void ShowWallpaper(ImageSource? picture)
+    private void ShowWallpaper(IReadOnlyList<WallpaperStrip> picture)
     {
-        _wallpaper.Source = picture;
-        _sheet.Opacity = picture is null ? 1 : 0;
+        _strips = picture;
+        _wallpaper.Children.Clear();
+        foreach (var strip in picture)
+        {
+            _wallpaper.Children.Add(new Image { Source = strip.Picture, Stretch = Stretch.Fill });
+        }
+
+        LayStrips();
+        _sheet.Opacity = picture.Count == 0 ? 1 : 0;
+    }
+
+    private void LayStrips()
+    {
+        // Asked for once the well has its place.
+        for (var i = 0; i < _strips.Count && double.IsFinite(_wallpaper.Height); i++)
+        {
+            var image = (Image)_wallpaper.Children[i];
+            image.Width = _wallpaper.Width;
+            image.Height = _strips[i].Height * _wallpaper.Height;
+            Canvas.SetTop(image, _strips[i].Top * _wallpaper.Height);
+        }
     }
 
     private static Arrangement Empty() => new ViewState { Id = ScreenViewId, Name = string.Empty }.Design;
