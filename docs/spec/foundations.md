@@ -454,16 +454,20 @@ busy desktop ([S-6601]), Debug, private bytes.
   395 MB; 769 MB after the showcase rounds, now 443 MB; 539 MB with both displays empty, now 329 MB.
   Working set at the end of the rounds 873 MB, now 560 MB.
 - **[S-23900]** **What Themia costs in the background is measured and held** (owner, 2026-12-25: "what needs how much ram, what are the
-  main parts that use the ram? same for cpu"). Debug render: `--check resources <out.txt> [--part rest|edit|switch|gallery|cpu]` runs a
+  main parts that use the ram? same for cpu"). Debug render: `--check resources <out.txt> [--part rest|edit|move|switch|gallery|cpu]` runs a
   real host with a full desktop on each of two stand-in displays of 3840x2160 (some 20 widgets of the everyday kinds and 40 icons
   each, a second view to switch to, the wallpaper) and says the private memory by owner (the .NET heap, the native heaps, whole pixel
   buffers, the graphics driver, stacks) and the graphics memory: at rest, and at once and half a minute after edit mode three times,
-  ten view switches or the widget gallery. The parts run side by side; `--widgets a,b` measures those kinds alone.
+  a widget moved, ten view switches or the widget gallery (`--times n`: opened n times, for what grows with every time). The parts
+  run side by side; `--widgets a,b` measures those kinds alone, `--widgets all` every kind there is.
 - **[S-23901]** Its processor part (`--part cpu [--seconds n]`) counts over a minute in which nobody touches the desktop: milliseconds
-  and wake-ups of every thread, frames drawn, bytes allocated. `--covered` and `--away` measure [S-23906] and [S-23908]. The checks'
+  and wake-ups of every thread, frames drawn, bytes allocated. `--covered` and `--away` measure [S-23906] and [S-23908]; without
+  them nothing counts as covering the stand-in displays, whatever the user has open (until 2026-12-26 a full-screen app did, so what was
+  called in sight, and its budget, was often half covered: two full desktops in sight took 5600 to 8600 ms on a busy PC that day). The checks'
   own frame loop rests meanwhile (`RenderSettle.Rest`).
 - **[S-23903]** The published build is judged (a build that is compiled as it runs is not): private memory 235 MB at rest, and half a
-  minute after edit mode 245, view switches 270, the gallery 300; the processor 3200 ms a minute and 300 wake-ups a second in sight,
+  minute after edit mode or a move 245, view switches 270, the gallery 300; graphics memory of its own 280 MB, after edit mode
+  340, a move 320, view switches 370, the gallery 390 (64 MB of it is a surface's third buffer, there in one run and not in the next); the processor 3200 ms a minute and 300 wake-ups a second in sight,
   1600 and 260 covered, 300 and 180 with nobody there. A figure over its budget is a cost to find, not a number to raise. About half
   of the memory at rest is WinUI's own (a window with nothing in it: 129 MB), and some 125 wake-ups a second are the graphics driver's.
 - **[S-23904]** **What a change leaves behind goes back to Windows once the desktop rests** (owner, 2026-12-25: "is there any
@@ -506,7 +510,8 @@ busy desktop ([S-6601]), Debug, private bytes.
   picture of the display's size on the graphics card, 33 MB at 4K, and so is a panel with several things in it while it is
   see-through as a whole; both stay with the process afterwards. So the grid is images of one row of pixels stretched over the
   display (`GridLines`, `LineStrip`), every strip at its own strength, and the marks of a card fade by card (`EditMarkerLayer.SetStrength`).
-  Two displays of 3840x2160 with one clock: 482 MB of graphics memory after edit mode, now 268.
+  Two displays of 3840x2160 with one clock: 482 MB of graphics memory after edit mode, now 268. `--check resources` holds the
+  graphics memory to a budget too ([S-23903]).
 - **[S-24303]** **A reading lays out nothing but itself.** A card of one reading (`MetricView`) fits its head again when its settings,
   the language, its message or its names changed, not with every value.
   Seven such cards: 57 MB allocated a minute, now 47.

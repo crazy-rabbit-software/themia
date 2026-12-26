@@ -236,6 +236,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Drag a desktop icon with the right mouse button and Themia asks what to do where you let go: copy, move or create shortcuts, also in a fence.
 - This PC and the Recycle Bin can be dragged from the desktop into a folder or another program.
 - Add widget and Add icon open at once, and at once again the next time.
+- Themia leaves far less graphics memory in use after you edit, move a widget or open the widget gallery.
+- Small cards that show one system reading, such as the CPU temperature, use less of the processor.
+- Folder and Music rest while nobody can see them, and Folder no longer redraws when only hidden files change.
 
 ### Fixed
 
