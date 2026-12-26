@@ -14,7 +14,7 @@ namespace Themia.Modules.Tests;
 public sealed class RowDividersTests
 {
     private static ItemLay Lay(ItemStyle style, WidgetGround ground = WidgetGround.Card, double width = 300, int first = 0, bool titles = false)
-        => ItemLayout.Lay(style, 20, width, 240, ground, ItemShape.Device, ItemCells.Base, new ItemGrid(), first, titles);
+        => ItemLayout.Lay(style, 20, width, 240, ground, ItemShape.Device, new ItemCells(CellWidth: 110, CellHeight: 100), new ItemGrid(), first, titles);
 
     private static int[] Divided(ItemLay lay, WidgetGround ground = WidgetGround.Card)
         => [.. lay.Boxes.Where(b => RowDividers.Over(b, lay, ground)).Select(b => b.Index)];
