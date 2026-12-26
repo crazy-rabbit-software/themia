@@ -23,7 +23,6 @@ internal sealed partial class PictureTiles : Grid
 
     private readonly List<(string Id, Action<ImageSource> Ready)> _pictures = [];
     private readonly ViewPictures _drawn;
-    private bool _asked;
 
     public PictureTiles(IReadOnlyList<SettingsTile> tiles, Backdrop? desk)
     {
@@ -52,20 +51,34 @@ internal sealed partial class PictureTiles : Grid
             Children.Add(one);
         }
 
-        SizeChanged += (_, e) => Draw(e.NewSize.Width);
-        Unloaded += (_, _) => _drawn.Stop();
+        SizeChanged += (_, _) => Draw();
+
+        // [S-24105] The flyout hangs the page anew as it opens: off the tree and on it again, the tiles the same ones. Only tiles that are
+        // gone stop their pictures, and tiles that come back go on with them.
+        Loaded += (_, _) => Draw();
+        Unloaded += (_, _) =>
+        {
+            if (!IsLoaded)
+            {
+                _drawn.Stop();
+            }
+        };
     }
 
-    /// <summary>The pictures, asked for once the tiles have their width.</summary>
-    private void Draw(double width)
-    {
-        if (_asked || width < 1)
-        {
-            return;
-        }
+#if DEBUG
+    /// <summary>Debug checks: how many tiles show their picture, of those that have one.</summary>
+    internal (int Drawn, int All) DebugDrawn => (_shown.Count, _pictures.Count);
 
-        _asked = true;
-        _ = _drawn.ShowAsync(_pictures, (width - ((Across - 1) * ColumnSpacing)) / Across);
+    private readonly HashSet<string> _shown = [];
+#endif
+
+    /// <summary>The pictures, asked for once the tiles have their width.</summary>
+    private void Draw()
+    {
+        if (IsLoaded && ActualWidth >= 1)
+        {
+            _ = _drawn.ShowAsync(_pictures, (ActualWidth - ((Across - 1) * ColumnSpacing)) / Across);
+        }
     }
 
     private Button One(SettingsTile tile)
@@ -85,6 +98,9 @@ internal sealed partial class PictureTiles : Grid
             {
                 picture.Child = null;
                 picture.Background = new ImageBrush { ImageSource = image, Stretch = Stretch.UniformToFill };
+#if DEBUG
+                _ = _shown.Add(id);
+#endif
             }));
         }
 

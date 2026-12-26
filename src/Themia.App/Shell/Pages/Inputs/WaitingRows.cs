@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Shapes;
 using Themia.App.Shell.Motion;
 using Themia.App.Widgets;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.Kit;
 using I = Themia.Sdk.Kit.ShellMetrics.Inline;
 
 namespace Themia.App.Shell;
@@ -21,6 +22,10 @@ internal sealed partial class WaitingRows : StackPanel
 {
     private const double Circle = 18;
     private const double Words = 10;
+    private const double Ends = Words / 2;
+
+    /// <summary>How strong the words' shapes are beside the circle.</summary>
+    private const double Soft = 0.6;
 
     /// <summary>What a row fades to and from.</summary>
     private const double Faint = 0.35;
@@ -63,8 +68,8 @@ internal sealed partial class WaitingRows : StackPanel
                 Spacing = Fluent.Space2,
                 Children =
                 {
-                    new Ellipse { Width = Circle, Height = Circle, Stroke = ink, StrokeThickness = 1, VerticalAlignment = VerticalAlignment.Center },
-                    new Rectangle { Width = Lengths[i], Height = Words, RadiusX = Words / 2, RadiusY = Words / 2, Fill = ink, Opacity = 0.6, VerticalAlignment = VerticalAlignment.Center },
+                    new Ellipse { Width = Circle, Height = Circle, Stroke = ink, StrokeThickness = FamilyShape.Hairline, VerticalAlignment = VerticalAlignment.Center },
+                    new Rectangle { Width = Lengths[i], Height = Words, RadiusX = Ends, RadiusY = Ends, Fill = ink, Opacity = Soft, VerticalAlignment = VerticalAlignment.Center },
                 },
             };
             Children.Add(row);

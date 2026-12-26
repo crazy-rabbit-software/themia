@@ -41,7 +41,7 @@ internal sealed class ViewPictures
     private readonly Canvas _stage;
     private readonly Backdrop? _backdrop;
     private readonly DispatcherQueue _dispatcher;
-    private bool _stopped;
+    private CancellationTokenSource? _run;
 
     /// <param name="stage">Where the cards stand while they are drawn, in the live tree and out of sight.</param>
     /// <param name="backdrop">The display's wallpaper; null for none.</param>
@@ -52,13 +52,26 @@ internal sealed class ViewPictures
         _dispatcher = DispatcherQueue.GetForCurrentThread() ?? throw new InvalidOperationException("the pictures are drawn on the UI thread");
     }
 
-    /// <summary>The page went: the view being drawn is let go, the others wait for the next opening.</summary>
-    public void Stop() => _stopped = true;
+    /// <summary>The page went: the view being drawn is let go, the others wait until it is shown again.</summary>
+    public void Stop()
+    {
+        _run?.Cancel();
+        _run = null;
+    }
 
-    /// <summary>Draw each of <paramref name="views"/> as wide as <paramref name="width"/> pixels and hand it over; one kept is handed over at once.</summary>
-    public Task ShowAsync(IReadOnlyList<(string Id, Action<ImageSource> Ready)> views, double width) => LoadWatch.Of(RunAsync(views, width));
+    /// <summary>Draw each of <paramref name="views"/> as wide as <paramref name="width"/> pixels and hand it over; one kept is handed over at once. Nothing while a run is under way.</summary>
+    public Task ShowAsync(IReadOnlyList<(string Id, Action<ImageSource> Ready)> views, double width)
+    {
+        if (_run is not null)
+        {
+            return Task.CompletedTask;
+        }
 
-    private async Task RunAsync(IReadOnlyList<(string Id, Action<ImageSource> Ready)> views, double width)
+        _run = new CancellationTokenSource();
+        return LoadWatch.Of(RunAsync(views, width, _run.Token));
+    }
+
+    private async Task RunAsync(IReadOnlyList<(string Id, Action<ImageSource> Ready)> views, double width, CancellationToken stop)
     {
         Ticker? ticker = null;
         SampleWorld? samples = null;
@@ -80,7 +93,7 @@ internal sealed class ViewPictures
             ImageSource? ground = null;
             foreach (var (id, ready) in views)
             {
-                if (_stopped)
+                if (stop.IsCancellationRequested)
                 {
                     return;
                 }
@@ -96,7 +109,7 @@ internal sealed class ViewPictures
                     ticker ??= new Ticker(_dispatcher) { Still = true };
                     samples ??= new SampleWorld(ticker, _dispatcher);
                     ground ??= await GroundAsync().ConfigureAwait(true);
-                    if (await DrawAsync(template, new Host(ticker, _backdrop) { Design = design, Samples = samples }, ground, width).ConfigureAwait(true) is not { } drawn)
+                    if (await DrawAsync(template, new Host(ticker, _backdrop) { Design = design, Samples = samples }, ground, width, stop).ConfigureAwait(true) is not { } drawn)
                     {
                         continue;
                     }
@@ -122,7 +135,7 @@ internal sealed class ViewPictures
     private async Task<ImageSource?> GroundAsync()
         => _backdrop is null ? null : await _backdrop.PlainAsync(CancellationToken.None, Math.Max(1, (int)(_backdrop.Display.Width / Desk.Width))).ConfigureAwait(true);
 
-    private async Task<ImageSource?> DrawAsync(ViewTemplate template, Host host, ImageSource? ground, double width)
+    private async Task<ImageSource?> DrawAsync(ViewTemplate template, Host host, ImageSource? ground, double width, CancellationToken stop)
     {
         var grid = new GridSpace((int)(Desk.Width / GridGeometry.CellDip), (int)(Desk.Height / GridGeometry.CellDip));
         var widgets = ViewTemplates.View(template, new ScaleScreen(grid, grid)).Design.Widgets;
@@ -136,7 +149,7 @@ internal sealed class ViewPictures
             for (var i = 0; i < widgets.Count; i++)
             {
                 await TurnAsync().ConfigureAwait(true);
-                if (_stopped)
+                if (stop.IsCancellationRequested)
                 {
                     return null;
                 }
@@ -154,7 +167,7 @@ internal sealed class ViewPictures
             // [S-2240] The cells were put on whole DIPs (scale 1), so the join measures them the same way.
             WidgetCard.Join(cards, Desk, 1, editMode: false, _ => 0);
             await TurnAsync().ConfigureAwait(true);
-            await SampleCards.ShowAsync(cards, () => _stopped, Scope).ConfigureAwait(true);
+            await SampleCards.ShowAsync(cards, () => stop.IsCancellationRequested, Scope).ConfigureAwait(true);
 
             // What the samples set is laid out, and what that queued (a list's rows) run.
             for (var i = 0; i < 2; i++)
@@ -163,7 +176,7 @@ internal sealed class ViewPictures
                 await TurnAsync().ConfigureAwait(true);
             }
 
-            if (_stopped || scene.XamlRoot is null)
+            if (stop.IsCancellationRequested || scene.XamlRoot is null)
             {
                 return null;
             }
@@ -194,7 +207,7 @@ internal sealed class ViewPictures
         var turn = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         if (!_dispatcher.TryEnqueue(DispatcherQueuePriority.Low, () => turn.TrySetResult()))
         {
-            _stopped = true;
+            Stop();
             turn.TrySetResult();
         }
 
