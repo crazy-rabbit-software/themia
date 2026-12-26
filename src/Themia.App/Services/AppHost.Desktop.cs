@@ -384,7 +384,7 @@ internal sealed partial class AppHost
         return widget;
     }
 
-    /// <summary>[S-5523] [S-13700] What the icon gallery's Not on view tab offers on <paramref name="viewId"/>: the listed items the view shows nowhere (<see cref="UnplacedItems.Of"/>).</summary>
+    /// <summary>[S-5523] [S-13700] What the icon gallery offers of the desktop's icons on <paramref name="viewId"/>: the listed items the view shows nowhere (<see cref="UnplacedItems.Of"/>).</summary>
     public IReadOnlyList<DesktopItem> UnplacedDesktopItems(string viewId)
         => State.FindView(viewId) is { } view
             ? UnplacedItems.Of(view, HostDesktopItems.Instance.Items)

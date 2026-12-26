@@ -83,13 +83,13 @@ public abstract record OpenFlyout
     /// <summary>
     /// [S-23751] What a press outside it and the bar does to it, the galleries as every page. <paramref name="onWidget"/>: the
     /// press is on a widget, whose click opens and closes the selection's page itself ([S-23592]). [S-23752]
-    /// <paramref name="takesIcons"/>: the icon gallery shows Not on view, onto which icons are dragged off the desktop.
+    /// Icons are dragged off the desktop onto the icon gallery: it waits for the release.
     /// </summary>
-    public OutsidePress PressedOutside(bool onWidget, bool takesIcons) => this switch
+    public OutsidePress PressedOutside(bool onWidget) => this switch
     {
         Nothing => OutsidePress.Stays,
         SelectionPage when onWidget => OutsidePress.Stays,
-        IconGallery when takesIcons => OutsidePress.ClosesOnClick,
+        IconGallery => OutsidePress.ClosesOnClick,
         _ => OutsidePress.Closes,
     };
 

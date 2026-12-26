@@ -75,7 +75,7 @@ internal sealed partial class WidgetGalleryView
     /// <summary>[S-17650] The editor's switch as the well's grid reads it (the Release build has none: never on).</summary>
     private bool EditorOn => _editOn;
 
-    /// <summary>[S-16745] Whether the tab shown is being edited: the editor on, a tab (never a search, never Not on view).</summary>
+    /// <summary>[S-16745] Whether the tab shown is being edited: the editor on, a tab (never a search).</summary>
     private bool Editing => _editOn && !ForIcons && !Searching;
 
     /// <summary>[S-16745] Whether the editor is on, for a check and a render.</summary>

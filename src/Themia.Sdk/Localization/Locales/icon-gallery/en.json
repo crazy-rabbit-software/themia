@@ -1,7 +1,6 @@
 {
   "$englishOnly": [
     "iconGallery.add",
-    "iconGallery.thisPc",
     "iconGallery.hint",
     "iconGallery.hintShort",
     "iconGallery.shortcut",
@@ -20,7 +19,6 @@
     "iconGallery.music"
   ],
   "iconGallery.add": "Add icon",
-  "iconGallery.thisPc": "This PC",
   "iconGallery.hint": "Click or drag an icon to add it",
   "iconGallery.hintShort": "Click or drag to add",
   "iconGallery.shortcut": "Shortcut",

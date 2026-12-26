@@ -48,7 +48,7 @@ public static class EditChrome
     /// <summary>
     /// [S-23580] What a display shows: everything while <paramref name="editing"/>; while a gesture <paramref name="holds"/> widgets on any
     /// display (or a placement aims them) the centre lines and the held widgets' own marks alone. <paramref name="barTakesDrop"/>: the gallery's
-    /// Not on view tab hangs from the bar here and takes what is moved ([S-13713]), so the bar and the gallery stay. [S-24183]
+    /// page of icons hangs from the bar here and takes what is moved ([S-13713]), so the bar and the gallery stay. [S-24183]
     /// <paramref name="judgesLook"/>: an Appearance page stands open on any display, so nothing but the bar is drawn over or under the widgets.
     /// </summary>
     public static EditChromeLook Wanted(bool editing, bool holds, bool barTakesDrop = false, bool judgesLook = false)

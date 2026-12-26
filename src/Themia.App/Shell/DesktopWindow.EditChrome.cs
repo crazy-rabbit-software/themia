@@ -51,8 +51,8 @@ internal sealed partial class DesktopWindow
         DrawChrome(_chrome);
     }
 
-    /// <summary>[S-13713] The gallery's Not on view tab is open here and the move held on this display takes icons to it.</summary>
-    private bool BarTakesDrop => _move is { Takes.Count: > 0 } && OpenNotOnPage is not null;
+    /// <summary>[S-13713] Add icon is open here and the move held on this display takes icons to it.</summary>
+    private bool BarTakesDrop => _move is { Takes.Count: > 0 } && OpenIconPage is not null;
 
     /// <summary>[S-23581] The cards a gesture on this display holds now.</summary>
     private IEnumerable<WidgetCard> HeldCards()

@@ -17,7 +17,7 @@ public sealed class EditChromeTests
         var held = EditChrome.Wanted(editing: true, holds: true);
         Assert.Equal(new EditChromeLook(Editing: 1, Bar: 0, Grid: 0, Centre: 1, Marks: 1, OtherMarks: 0), held);
 
-        // The gallery's Not on view tab takes the icons moved onto it: it and its bar stay.
+        // Add icon takes the icons moved onto it: it and its bar stay.
         Assert.Equal(held with { Bar = 1 }, EditChrome.Wanted(editing: true, holds: true, barTakesDrop: true));
     }
 

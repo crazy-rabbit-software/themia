@@ -285,9 +285,9 @@ overlap, no Keep widgets from overlapping, [S-11959] retired), the problems' roo
 Add widget (it opens
 the widget gallery, [S-16728]), Add icon (the icon gallery, [S-23460]), Done. Each entry opens
 its own flyout hung from it by a beak (580 wide, at most 70 % of the work area, Windows' ground and cards,
-never the widgets' look), one at a time; the icon gallery's Not on view tab takes desktop icons moved onto it off the view
-(`UnplacedItems.Unplace`, [S-13713]). A click away closes every one of them, the galleries too ([S-23751]); on Not on view only
-a click does, never a drag ([S-23752]). No trail, no Undo/Redo buttons (the keys stay). Layout rules are Core's (`EditBarLayout`, `FlyoutPlacement`), metrics
+never the widgets' look), one at a time; the icon gallery takes desktop icons moved onto it off the view
+(`UnplacedItems.Unplace`, [S-13713]). A click away closes every one of them, the galleries too ([S-23751]); Add icon only
+a click, never a drag ([S-23752]). No trail, no Undo/Redo buttons (the keys stay). Layout rules are Core's (`EditBarLayout`, `FlyoutPlacement`), metrics
 `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`. **One setting, one level** ([S-3590]..[S-3592]): a setting
 is a widget's (its page), a view's (Views), a display's (Display) or Themia's (General, Accounts,
 Appearance), and that page alone sets it; a lower level that follows it just follows it: no copy and no
@@ -411,10 +411,10 @@ sections and search); a widget places itself in the tree through its descriptor;
 
 ## The icon gallery
 
-**The icon gallery** ([S-23460]..[S-23463]; owner, 2026-12-25): Add icon opens the same window (`WidgetGalleryView.ForIcons`) with two
-tabs, each one `IconPageView` of the desktop's own icon views: **This PC** (a new shortcut, then each drive, Bluetooth device, saved Wi-Fi
-network and adapter by itself, the groups side by side and wrapping, `IconOffers.Lay`, [S-24026], Core's `IconOffers.ThisPc` over `AppHost.Things`; what the view has is marked) and **Not on <view>** (the
-Unplaced icons page). Its head's switch shows them in each icon layout, a preview only: an icon lands in the desktop's ([S-24040], [S-24041]).
+**The icon gallery** ([S-23460]..[S-23463]; owner, 2026-12-25): Add icon opens the same window (`WidgetGalleryView.ForIcons`) on one page
+([S-24145]), an `IconPageView` of the desktop's own icon views: first the desktop's icons **not on the view**, counted, then a new shortcut and each
+drive, Bluetooth device, saved Wi-Fi network and adapter by itself, the groups side by side and wrapping (`IconOffers.Lay`, [S-24026]; Core's
+`IconOffers.ThisPc` over `AppHost.Things`); what the view has is marked. Icons let go anywhere on it leave the view. Its head's switch shows them in each icon layout, a preview only: an icon lands in the desktop's ([S-24040], [S-24041]).
 Desktop icons are never in Add widget (`WidgetDescriptor.IsDesktopIcon`). Renders and checks read
 `SampleThings`, never this PC's names.
 

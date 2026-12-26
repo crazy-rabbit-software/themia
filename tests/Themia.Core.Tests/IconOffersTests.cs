@@ -94,10 +94,20 @@ public sealed class IconOffersTests
     {
         var offers = Offers();
 
-        Assert.Equal(["Photos (E:)"], IconOffers.Matching(offers, "PHOTOS").Select(o => o.Name));
-        Assert.Equal(["Home", "Office"], IconOffers.Matching(offers, " networks  wi-fi ").Select(o => o.Name));
-        Assert.Same(offers, IconOffers.Matching(offers, "   "));
-        Assert.Empty(IconOffers.Matching(offers, "zebra"));
+        Assert.Equal(["Photos (E:)"], IconOffers.Matching(offers, "PHOTOS", "Home").Select(o => o.Name));
+        Assert.Equal(["Home", "Office"], IconOffers.Matching(offers, " networks  wi-fi ", "Home").Select(o => o.Name));
+        Assert.Same(offers, IconOffers.Matching(offers, "   ", "Home"));
+        Assert.Empty(IconOffers.Matching(offers, "zebra", "Home"));
+    }
+
+    [Fact]
+    public void S24145_the_icons_not_on_the_view_stand_under_its_name_and_are_found_by_it()
+    {
+        IReadOnlyList<IconOffer> page = [IconOffer.Of(new DesktopItem(@"C:\Desk\Budget.xlsx", "Budget.xlsx", DesktopItemKind.File)), .. Offers()];
+
+        Assert.Equal("Not on Work", IconOffers.Heading(IconGroup.Desktop, " Work "));
+        Assert.Equal(["Budget.xlsx"], IconOffers.Matching(page, "not on work", "Work").Select(o => o.Name));
+        Assert.All(Enum.GetValues<IconGroup>(), g => Assert.NotEmpty(IconOffers.Heading(g, "Work")));
     }
 
     private static readonly SizeDip Box = new(100, 120);
@@ -150,15 +160,15 @@ public sealed class IconOffersTests
     }
 
     [Fact]
-    public void S13707_the_desktops_items_stand_box_against_box_with_no_heading()
+    public void S13707_the_desktops_items_stand_box_against_box()
     {
         var sheet = Lay(300, (IconGroup.Desktop, 7));
 
-        Assert.Empty(sheet.Headings);
-        Assert.Equal(new DipRect(200, 0, 100, 120), sheet.Cells[2]);
-        Assert.Equal(new DipRect(0, 120, 100, 120), sheet.Cells[3]);
-        Assert.Equal(new DipRect(0, 240, 100, 120), sheet.Cells[6]);
-        Assert.Equal(360, sheet.Height);
+        Assert.Single(sheet.Headings);
+        Assert.Equal(new DipRect(200, 30, 100, 120), sheet.Cells[2]);
+        Assert.Equal(new DipRect(0, 150, 100, 120), sheet.Cells[3]);
+        Assert.Equal(new DipRect(0, 270, 100, 120), sheet.Cells[6]);
+        Assert.Equal(390, sheet.Height);
         Assert.Equal(0, Lay(300).Height);
     }
 
