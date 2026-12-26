@@ -1,3 +1,4 @@
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Lists;
@@ -200,6 +201,39 @@ public sealed class ListFaceTests
         Assert.Equal(FamilyType.BodyStrong.FontSize, ListFaces.Lay(mail, 110, 60, Measure).Single(p => p.At == ListFaceAt.Answer).Step.FontSize);
     }
 
+    /// <summary>WR-194: a narrow card of copied texts is the list's rows, 30 apart from the top.</summary>
+    [Fact]
+    public void S24060_a_narrow_card_of_texts_is_the_same_rows()
+    {
+        var face = new ListFace { First = new("Room 4.12") { Sentence = true, End = Fact("2m") }, Others = ["lumen.example", "bea@example.com"], Glyph = "x" };
+        var rows = ListFaces.Lay(face, 60, 160, Measure);
+        Assert.Equal(["Room 4.12", "lumen.example", "bea@example.com"], rows.Select(r => r.Words!.Text));
+        Assert.Equal([7.0, 37, 67], rows.Select(r => r.Box.Y));
+        Assert.All(rows, r => Assert.Equal((4.0, InkAlign.Start), (r.Box.X, r.Align)));
+        Assert.Equal(2, ListFaces.Lay(face, 60, 60, Measure).Count);
+        Assert.Single(ListFaces.Lay(face, 60, 30, Measure));
+
+        // Where not one word stands, how many there are; the glyph for none.
+        var counted = face with { Counts = ["3 items", "3"] };
+        Assert.Equal(["3", "3 items"], new[] { 20.0, 50 }.Select(w => Assert.Single(ListFaces.Lay(counted, w, 20, Measure)).Words!.Text));
+        Assert.Equal(ListFaceAt.Glyph, Assert.Single(ListFaces.Lay(face, 20, 20, Measure)).At);
+
+        // At 100 the rows themselves stand, on Body: no letter fewer than at 99.
+        Assert.True(ListFaces.Lay(face, 99, 60, Measure)[0].Box.Width / FamilyType.Caption.FontSize <= (100 - (2 * FamilySpace.Inset)) / FamilyType.Body.FontSize);
+    }
+
+    /// <summary>WR-158: a narrow tall card says the headline, not its count alone.</summary>
+    [Fact]
+    public void S22110_a_narrow_tall_card_says_the_first_headline_under_the_count()
+    {
+        ListFacePiece? Told(string headline, double height)
+            => ListFaces.Lay(new ListFace { Answer = new("5 today", "5", "today"), First = new(headline) { Sentence = true }, Others = Names }, 60, height, Measure).SingleOrDefault(p => p.At == ListFaceAt.Name);
+        Assert.Equal(4, Told("Ferry to run all day in May", 160)?.Lines);
+        Assert.True(Told("Ferry to run all day in May", 100)?.Lines is 2 or 3);
+        Assert.Equal(1, Told("Underground lines reopen", 160)?.Lines);
+        Assert.Null(Told("Ferry to run all day in May", 90));
+    }
+
     [Fact]
     public void S22110_a_list_that_runs_across_is_a_tile_until_two_of_its_items_stand_beside_one_another()
     {
@@ -212,13 +246,20 @@ public sealed class ListFaceTests
         Assert.True(Named(240) >= Named(160) && Named(160) > 1);
     }
 
-
     /// <summary>What a card says by the names of its facts; in the list, all of the first item and the items its height shows whole.</summary>
     private static IEnumerable<string> Says(ListFace face, double width, double height, double status = 0)
     {
         if (ListFaces.Form(width, height) == ListFaceForm.List)
         {
-            return ["the answer", "its word", "the first", "its level", "its note", "its end", "its second line", .. Enumerable.Range(0, Math.Max(0, (int)((height - 30 - face.Foot) / face.Row) - 1)).Select(i => $"item {i}")];
+            // The title bar that joins the copied texts' rows takes the room of one ([S-22720], [S-24060]): that one is counted as said.
+            var bar = face is { Answer: null, First.Sentence: true } ? 1 : 0;
+            return ["the answer", "its word", "the first", "its level", "its note", "its end", "its second line", .. Enumerable.Range(0, Math.Max(0, (int)((height - 30 - face.Foot) / face.Row) - 1 + bar)).Select(i => $"item {i}")];
+        }
+
+        // The copied texts are their rows there ([S-24060]).
+        if (face is { Answer: null, First.Sentence: true } && HeadForms.HoldsRow(width, height))
+        {
+            return ["the first", .. width >= 160 ? new[] { "its end" } : [], .. Enumerable.Range(0, (int)(height / 30) - 1).Select(i => $"item {i}")];
         }
 
         return ListFaces.Lay(face, width, height, Measure, status).SelectMany(p => p.At switch
@@ -315,9 +356,9 @@ public sealed class ListFaceTests
     {
         foreach (var (kind, face) in Kinds())
         {
-            foreach (var width in Enumerable.Range(10, 71).Select(i => i * 10.0).Concat([96, 109, 159, 199]))
+            foreach (var width in Enumerable.Range(2, 79).Select(i => i * 10.0).Concat([96, 109, 159, 199]))
             {
-                foreach (var height in Enumerable.Range(3, 18).Select(i => i * 10.0).Concat([53, 54, 99]))
+                foreach (var height in Enumerable.Range(2, 19).Select(i => i * 10.0).Concat([53, 54, 99]))
                 {
                     var pieces = ListFaces.Lay(face, width, height, Measure, 24, bare);
                     if (ListFaces.Mark(face, width, height, Measure, 24, bare) is not { } mark)
@@ -325,7 +366,7 @@ public sealed class ListFaceTests
                         continue;
                     }
 
-                    Assert.True(mark.Y >= 0 && mark.Y + mark.Height <= height && mark.X + mark.Width == width - 12, $"{kind} {width}x{height}: the mark at {mark}");
+                    Assert.True(mark.Y >= 0 && mark.Y + mark.Height <= height && (width - mark.X - mark.Width is >= 4 and <= 12 || (width < 24 && width - mark.X - mark.Width == mark.X)), $"{kind} {width}x{height}: the mark at {mark}");
                     foreach (var piece in pieces)
                     {
                         var b = Ink(piece);
@@ -391,9 +432,13 @@ public sealed class ListFaceTests
         Assert.True(Stands("clipboard", 110, 100));
         Assert.True(Stands("tasks", 100, 60));
 
-        // Under the frame's least for a mark, with nothing in words, and with none to show.
-        Assert.False(Stands("mail", 90, 60));
-        Assert.False(Stands("mail", 300, 20));
+        // A small card has it too, in its corner over nothing (WR-54).
+        foreach (var (width, height) in new[] { (600.0, 20.0), (200, 20), (60, 60), (60, 160), (100, 30), (20, 80) })
+        {
+            Assert.True(Stands("news", width, height), $"{width}x{height}");
+        }
+
+        // With nothing in words, and with none to show.
         Assert.False(Stands("nothing", 300, 60));
         Assert.Null(ListFaces.Mark(kinds["mail"], 300, 60, Measure, 0));
     }

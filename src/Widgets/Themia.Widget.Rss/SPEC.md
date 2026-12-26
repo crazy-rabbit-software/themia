@@ -54,7 +54,7 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
 - **[S-22097]** **Its title bar** says "News" until the user names it (it was every feed's name in a row, which no bar holds), and "5 today", how
   many headlines are of today; nothing with none (root [S-21603]). Tests `RssTests.S22097_`.
 - **[S-22098]** **Its small forms** (root [S-22110], `RssSpec.Face`) say "5 today" ("0 today" too), the newest headline with its age and, from Dense, its feed, and the ones
-  after it. Test `RssTests.S22098_`.
+  after it; under 80 wide and from 100 high the newest headline on several lines. Test `RssTests.S22098_`.
 - **[S-1306]** No reading pane at any size (retired: it read one item beside the list; user
   decision, the feed is its headlines). A click or Enter opens a headline,
   as every list on the item base ([S-7075]), through the host's launcher ([S-7062]; fixed: the

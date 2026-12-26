@@ -43,8 +43,8 @@ the host's history under its config is the module host's `ClipboardHostTests`.
   text: a stored one draws Compact and stays stored (root [S-21607]). One column at every width, as any sentence (root [S-21600]). Tests `ClipboardTests.S22105_`.
 - **[S-22106]** **Only a colour has a lead**: a 16 disc of it (a data colour, [S-6705]); any other text starts on the inset, as a glyph for "text" says
   nothing. Tests `ClipboardTests.S22106_`.
-- **[S-22107]** **The same list from 110 x 100** (root [S-22720]), its title bar saying how many entries there are ("10 items", "10" where that has no room). **Its small forms** under that
-  (root [S-22110], `ClipboardSpec.Face`) have no count: the text on the clipboard now, its age, the texts after it; the widget's glyph where no text fits. Test
+- **[S-22107]** **The same list down to one row** (root [S-24060]; WR-194), its title bar from 110 x 100 (root [S-22720]) saying how many entries there are ("10 items", "10" where that has no room).
+  Under 100 wide the rows are a step smaller; under 60 wide or 30 high (root [S-22110], `ClipboardSpec.Face`) the text on the clipboard now; where no text fits how many there are, the widget's glyph for none. Test
   `ClipboardTests.S22107_`.
 - **[S-1443]** *(Its ladder retired by [S-11405].)* Clipboard ladder (`ClipboardLayout.Plan`) on the family's rows ([S-6711], [S-6712]): one
   row per entry, the preview the name, when it was copied the value (when shown), how much it is on the

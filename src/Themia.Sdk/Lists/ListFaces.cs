@@ -50,51 +50,86 @@ public static class ListFaces
     /// all of it, or it would run out of the card.
     /// </summary>
     public static IReadOnlyList<ListFacePiece> Lay(ListFace face, double width, double height, ItemMeasure measure, double status = 0, bool bare = false)
-        => Marked(face, width, height, measure, status, bare) ?? Laid(face, width, height, measure, 0, bare);
+        => Marked(face, width, height, measure, status, bare)?.Pieces ?? Laid(face, width, height, measure, 0, bare);
 
     /// <summary>
-    /// [S-22111] Where the mark of a failed refresh stands: at the card's end, in the middle of the first line, so it meets no other. A name or a text ends
-    /// sooner for it. Null: it is left out, where the card is under the frame's least for one, says nothing in words, or would lose a fact to it.
+    /// [S-22111] Where the mark of a failed refresh stands: at the end of the first line, for which a name or a text ends sooner; in a small card in its corner,
+    /// over nothing. Null: it is left out, where the card says nothing in words or would lose a fact to it.
     /// </summary>
     public static GraphBox? Mark(ListFace face, double width, double height, ItemMeasure measure, double status, bool bare = false)
+        => Marked(face, width, height, measure, status, bare)?.Mark;
+
+    /// <summary>What a mark in a small card keeps to the words beside it.</summary>
+    private const double MarkGap = 2;
+
+    /// <summary>The parts with the mark, and where it stands: beside the first line, else in the corner where nothing stands, else beside words that move over for it; null: left out.</summary>
+    private static (IReadOnlyList<ListFacePiece> Pieces, GraphBox Mark)? Marked(ListFace face, double width, double height, ItemMeasure measure, double status, bool bare)
     {
-        if (Marked(face, width, height, measure, status, bare) is not { } pieces)
+        const double icon = FamilyShape.Icon;
+        var whole = status > 0 ? Laid(face, width, height, measure, 0, bare) : [];
+        if (!whole.Any(p => p.Words is not null) || height < icon + (2 * MarkGap))
         {
             return null;
         }
 
-        // A picture over the words is the first line.
-        var first = pieces.Where(p => p.Words is not null).MinBy(p => p.Box.Y)!;
-        var (y, tall) = pieces.FirstOrDefault(p => p.At == ListFaceAt.Lead && p.Box.Y + p.Box.Height <= first.Box.Y) is { } lead
-            ? (lead.Box.Y, lead.Box.Height)
-            : (first.Box.Y, Tall(first.Step));
-        return new GraphBox(width - FamilySpace.Inset - FamilyShape.Icon, y + Math.Round((tall - FamilyShape.Icon) / 2), FamilyShape.Icon, FamilyShape.Icon);
-    }
-
-    /// <summary>The parts beside the mark; null where it is left out. The frame's own numbers say how small a card may be for it.</summary>
-    private static IReadOnlyList<ListFacePiece>? Marked(ListFace face, double width, double height, ItemMeasure measure, double status, bool bare)
-    {
-        if (!(status > 0) || width < 8 * FamilySpace.Inset || height < HeadLayout.NaturalBand)
+        if (width >= 8 * FamilySpace.Inset && Laid(face, width, height, measure, status, bare) is var beside && Keeps(beside))
         {
-            return null;
+            return (beside, new GraphBox(width - FamilySpace.Inset - icon, Level(beside), icon, icon));
         }
 
-        var pieces = Laid(face, width, height, measure, status, bare);
-        if (!pieces.Any(p => p.Words is not null))
+        double Edge(double length) => bare ? Math.Max(FamilySpace.S1, Math.Ceiling(FamilySpace.InsetAt(length))) : FamilySpace.S1;
+        var x = width - Edge(width) - icon;
+
+        // A card as narrow as the mark has it in its middle.
+        var corner = new GraphBox(x < FamilySpace.S1 ? Middle(width, icon) : x, Math.Min(Edge(height), Middle(height, icon)), icon, icon);
+        if (corner.X + icon + MarkGap <= width && whole.All(p => Apart(p, corner)))
         {
-            return null;
+            return (whole, corner);
         }
 
-        var (beside, alone) = (Facts(pieces, face.Reading is not null), Facts(Laid(face, width, height, measure, 0, bare), face.Reading is not null));
+        // The room of the mark and the gap alone: what stands in the middle does so in the rest.
+        var close = Laid(face, width, height, measure, icon + MarkGap - (FamilySpace.Inset - Edge(width)), bare);
+        return x >= FamilySpace.S1 && Keeps(close) && new GraphBox(x, Level(close), icon, icon) is var at && close.All(p => Apart(p, at)) ? (close, at) : null;
 
-        // A count without its word over an item is still the count; nothing else is given up for the mark.
-        if (pieces.Any(p => p.At == ListFaceAt.Figure) && pieces.Any(p => p.At == ListFaceAt.Name) && Form(width, height, face.Across) is ListFaceForm.Strip or ListFaceForm.Tile)
+        // In the middle of the first line; a picture over the words is the first line.
+        double Level(IReadOnlyList<ListFacePiece> pieces)
         {
-            alone.Remove((ListFaceAt.Word, 0, null));
-            beside.Remove((ListFaceAt.Word, 0, null));
+            var first = pieces.Where(p => p.Words is not null).MinBy(p => p.Box.Y)!;
+            var (y, tall) = pieces.FirstOrDefault(p => p.At == ListFaceAt.Lead && p.Box.Y + p.Box.Height <= first.Box.Y) is { } lead
+                ? (lead.Box.Y, lead.Box.Height)
+                : (first.Box.Y, Tall(first.Step));
+            return y + Math.Round((tall - icon) / 2);
         }
 
-        return beside.SetEquals(alone) ? pieces : null;
+        bool Keeps(IReadOnlyList<ListFacePiece> pieces)
+        {
+            // Nor is a name cut to a stub for it.
+            if (!pieces.Any(p => p.Words is not null)
+                || pieces.Any(p => p is { At: ListFaceAt.Name, Lines: 1 } && p.Box.Width < RowNarrow.NameLeast && measure.Of(p.Words, p.Step) > p.Box.Width))
+            {
+                return false;
+            }
+
+            var (with, alone) = (Facts(pieces, face.Reading is not null), Facts(whole, face.Reading is not null));
+
+            // A count without its word over an item is still the count; nothing else is given up for the mark.
+            if (pieces.Any(p => p.At == ListFaceAt.Figure) && pieces.Any(p => p.At == ListFaceAt.Name) && Form(width, height, face.Across) is ListFaceForm.Strip or ListFaceForm.Tile)
+            {
+                alone.Remove((ListFaceAt.Word, 0, null));
+                with.Remove((ListFaceAt.Word, 0, null));
+            }
+
+            return with.SetEquals(alone);
+        }
+
+        // By what is drawn of a text, not by its box.
+        bool Apart(ListFacePiece piece, GraphBox mark)
+        {
+            var box = piece.Box;
+            var wide = piece.Words is { } words && piece.Lines == 1 ? Math.Min(box.Width, measure.Of(words, piece.Step)) : box.Width;
+            var left = box.X + (piece.Align switch { InkAlign.Center => (box.Width - wide) / 2, InkAlign.End => box.Width - wide, _ => 0 });
+            return left + wide + MarkGap <= mark.X || mark.X + mark.Width + MarkGap <= left || box.Y + box.Height <= mark.Y || mark.Y + mark.Height <= box.Y;
+        }
     }
 
     /// <summary>
@@ -146,6 +181,10 @@ public static class ListFaces
                 ListFaceForm.List => [],
                 _ => ReadingBlock(face, reading, width, height, measure, status, form, top),
             };
+        }
+        else if (face is { Answer: null, First.Sentence: true } && width is >= StampFrom and < HeadForms.RowWide && height >= HeadForms.RowTall)
+        {
+            pieces = Rows(face, face.First!, width - status, height, edge);
         }
         else if (pictured)
         {
@@ -225,6 +264,11 @@ public static class ListFaces
         if (face.First is { } first && (Whole(first, room, step, measure) ?? (width >= CutFrom ? first.Name : null)) is { } name)
         {
             return [Centred(ListFaceAt.Name, Fact(name, strong: true), step, width, y, side: edge)];
+        }
+
+        if (Whole(string.Empty, face.Counts, room, step, measure) is { } count)
+        {
+            return [Centred(ListFaceAt.Answer, Fact(count, strong: true), step, width, y, side: edge)];
         }
 
         var side = Math.Min(FamilyShape.Icon, Math.Min(width - (2 * edge), height - (2 * Least)));
@@ -394,6 +438,23 @@ public static class ListFaces
         return [.. pieces.Select(p => p with { Box = p.Box with { Y = p.Box.Y + top } })];
     }
 
+    /// <summary>[S-24060] A list of texts alone in a card a little too narrow for its rows: the same rows, a step smaller and nearer to the sides, those whose line stands whole.
+    /// A line is no longer than it is in the narrowest card of the rows themselves, so a wider card never cuts a letter more.</summary>
+    private static List<ListFacePiece> Rows(ListFace face, ListFaceItem first, double width, double height, double edge)
+    {
+        var small = FamilyType.Caption;
+        var over = Middle(HeadForms.RowTall, Tall(small));
+        var line = Math.Floor(Math.Min(width - (2 * Math.Max(edge, FamilySpace.S1)), (HeadForms.RowWide - (2 * FamilySpace.Inset)) * small.FontSize / FamilyType.Body.FontSize));
+        var side = Math.Min(FamilySpace.Inset, Math.Floor((width - line) / 2));
+        var count = Math.Min(1 + face.Others.Count, (int)Math.Floor((height - over - Tall(small)) / HeadForms.RowTall) + 1);
+        return [.. Enumerable.Range(0, count).Select(i => new ListFacePiece(
+            i == 0 ? ListFaceAt.Name : ListFaceAt.Other,
+            new GraphBox(side, over + (i * HeadForms.RowTall), line, Tall(small)),
+            Fact(i == 0 ? first.Name : face.Others[i - 1]),
+            small,
+            Index: Math.Max(0, i - 1)))];
+    }
+
     private static List<ListFacePiece> Stamp(ListFace face, double card, double width, double height, ItemMeasure measure, double edge)
     {
         var (small, room, keeps) = (FamilyType.Caption, Room(width, edge), Side(width, edge));
@@ -409,12 +470,20 @@ public static class ListFaces
 
             // Who or what it counts.
             var named = Under(face, card, height, Tall(FamilyType.Title) + (answer.Word.Length > 0 ? Tall(small) : 0), 0, measure);
-            var y = Middle(height, over + under + NamesTall(named));
+            var line = Math.Min(width - (2 * Math.Max(edge, FamilySpace.S1)), Math.Max(ToldRoom, width - (2 * FamilySpace.S2)));
+            var told = card < CutFrom ? Told(face, line, height - (2 * Least) - over - under - FamilySpace.S1, height, measure) : 0;
+            var y = Middle(height, over + under + NamesTall(Math.Max(named, told)));
             var pieces = new List<ListFacePiece> { Figure(answer.Figure, answer.Role, step, width, y, measure, keeps) };
             if (worded)
             {
                 var role = answer.Role == ColourRole.TextPrimary ? ColourRole.TextSecondary : answer.Role;
                 pieces.Add(Inside(ListFaceAt.Word, Fact(answer.Word, role), small, width, y + over, edge));
+            }
+
+            if (told > 0)
+            {
+                pieces.Add(Inside(ListFaceAt.Name, Fact(face.First!.Name, ColourRole.TextSecondary), small, width, y + over + under + FamilySpace.S1, 0, told) with { Box = new GraphBox(Math.Floor((width - line) / 2), y + over + under + FamilySpace.S1, line, told * Tall(small)) });
+                return pieces;
             }
 
             pieces.AddRange(Names(face, named, 0, width, y + over + under, edge));
@@ -502,6 +571,25 @@ public static class ListFaces
         var free = (int)Math.Floor((height - (2 * Least) - above - FamilySpace.S1) / Tall(FamilyType.Caption));
         return Math.Clamp(Math.Min(free, Math.Min(Named(face, height, measure), 1 + face.Others.Count) - from), 0, 1 + face.Others.Count);
     }
+
+    /// <summary>On how many lines a card too narrow for a list of names says its first item under the count, a sentence broken between its words; one, cut,
+    /// where a word of it is wider than the card.</summary>
+    private static int Told(ListFace face, double room, double free, double height, ItemMeasure measure)
+    {
+        var small = FamilyType.Caption;
+        if (face.First is not { Sentence: true } first || height < TileTall)
+        {
+            return 0;
+        }
+
+        var holds = Math.Min(ToldMost, (int)Math.Floor(free / Tall(small)));
+        return Math.Clamp(measure.Breaks(first.Name, small, room) ? 1 : Wraps(first.Name, room, small, measure), 0, Math.Max(0, holds));
+    }
+
+    private const int ToldMost = 5;
+
+    /// <summary>The room a name has under a count from <see cref="CutFrom"/> on.</summary>
+    private const double ToldRoom = CutFrom - (2 * FamilySpace.S2);
 
     private static double NamesTall(int count) => count == 0 ? 0 : FamilySpace.S1 + (count * Tall(FamilyType.Caption));
 

@@ -137,13 +137,15 @@ public sealed class ClipboardTests
     }
 
     [Fact]
-    public void S22107_the_small_forms_say_the_text_on_the_clipboard_now_and_no_count()
+    public void S22107_the_small_forms_say_the_text_on_the_clipboard_now_else_how_many()
     {
         var now = DateTimeOffset.UnixEpoch.AddMinutes(2);
         var face = ClipboardSpec.Face(Locale.En, [Entry("Meet at ten"), Entry("older")], now, ItemDensity.Regular, ages: true, "x");
         Assert.Null(face.Answer);
         Assert.Equal(("Meet at ten", "2m"), (face.First!.Name, face.First.End!.Text));
         Assert.Equal(("older", "x"), (Assert.Single(face.Others), face.Glyph));
+        Assert.Equal("2", face.Counts[^1]);
+        Assert.Empty(ClipboardSpec.Face(Locale.En, [], now, ItemDensity.Compact, ages: true, "x").Counts);
         Assert.Null(ClipboardSpec.Face(Locale.En, [], now, ItemDensity.Compact, ages: true, "x").First);
     }
 
