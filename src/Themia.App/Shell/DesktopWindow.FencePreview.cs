@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Themia.App.Shell.Motion;
 using Themia.Core.Desktop;
 using Themia.Core.Geometry;
+using Themia.Core.Model;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
 
@@ -77,7 +78,8 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>[S-20220] The icons that stay go from where the fences showed them to where <paramref name="next"/> does; <paramref name="moving"/> are their mover's.</summary>
-    private void ShowFencing(FencePreview? next, HashSet<string> moving)
+    /// <param name="carried">[S-24268] Whether an icon (its id, where it was, where it goes) goes there at once instead of gliding; null: none does.</param>
+    private void ShowFencing(FencePreview? next, HashSet<string> moving, Func<string, FracRect, FracRect, bool>? carried = null)
     {
         if (_fencing is null && next is null)
         {
@@ -101,7 +103,7 @@ internal sealed partial class DesktopWindow
                 continue;
             }
 
-            if (!shown || !from[i].Shown || !GlideCard(card.Model.Id, from[i].Rect))
+            if (!shown || !from[i].Shown || carried?.Invoke(card.Model.Id, from[i].Rect, Standing(card)) == true || !GlideCard(card.Model.Id, from[i].Rect))
             {
                 _glides.Remove(card.Model.Id);
                 PositionCard(card, Standing(card));
@@ -115,6 +117,43 @@ internal sealed partial class DesktopWindow
 
         _counted.Clear();
         _counted.UnionWith(next?.Counts.Keys ?? []);
+    }
+
+    /// <summary>[S-24268] The box each fence held in a resize was last shown in, by its id; empty while none is.</summary>
+    private readonly Dictionary<string, FracRect> _sizedFences = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// [S-24268] A resize (a grip, the selection's frame, the arrow keys) shows <paramref name="cards"/> in the boxes they stand in now: the
+    /// icons of the fences among them stand as letting go would lay them, a List's rows as wide as the fence at every step (owner,
+    /// 2026-12-26: "when resizing a fence the contents dont change its size immediately to fit the fence again, only when i release").
+    /// The state is read, never written.
+    /// </summary>
+    private void FollowFences(IEnumerable<WidgetCard> cards)
+    {
+        var sized = cards.Where(c => c.Model.Config is IHoldsDesktopItems).ToDictionary(c => c.Model.Id, c => c.LiveRect, StringComparer.Ordinal);
+        if (sized.Count == 0 || _move is not null || _host.FenceResized(this, sized) is not { } next)
+        {
+            return;
+        }
+
+        var members = _host.FencesOf(Layout).Members;
+        ShowFencing(next, new HashSet<string>(_nudged.Keys, StringComparer.Ordinal), (id, was, now) =>
+            members.TryGetValue(id, out var held) && sized.TryGetValue(held.Fence.Widget.Id, out var to)
+            && DesktopFences.Carried(was, now, _sizedFences.TryGetValue(held.Fence.Widget.Id, out var at) ? at : held.Fence.Widget.Rect, to));
+        foreach (var (id, rect) in sized)
+        {
+            _sizedFences[id] = rect;
+        }
+    }
+
+    /// <summary>[S-24268] The resize is let go: the icons stand where the state puts them, which its landing, about to be written, makes the same.</summary>
+    private void LetGoFences()
+    {
+        if (_sizedFences.Count > 0)
+        {
+            _sizedFences.Clear();
+            LetGoFencing();
+        }
     }
 
     /// <summary>[S-20461] The rolled-up fence lit as a drop target, by its id.</summary>

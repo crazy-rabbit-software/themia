@@ -225,6 +225,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Bars, gauges and graphs have sharp edges at every display scale, and all columns of a graph end on one line. A bar that has hardly begun can be seen.
 - What is selected in a widget is let go when you click on the desktop, on another widget or in another app. The lists of files kept theirs.
 - Add a view shows real pictures of the views it offers; it stayed on an icon.
+- What is in a fence follows at every step while you resize the fence, not only when you let go.
 - The animation between views starts where you clicked, or always from the same corner when you used the keyboard.
 - Updating from 1.0.1 keeps your desktop: views, widgets, where they stand, their settings and your look. The Character and Divider widgets are no longer part of Themia; other widgets that were replaced become the new ones. Your old settings file is kept beside the new one.
 - The forecast shows its days as the same rows in every small card, each with its temperature. While it loads or has no network, it says so in the middle of the card, with a button to try again.

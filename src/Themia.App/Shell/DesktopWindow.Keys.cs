@@ -245,6 +245,8 @@ internal sealed partial class DesktopWindow
                 PositionCard(card, places?.Place(id) ?? rect);
             }
         }
+
+        FollowFences(_cards.Where(c => _nudged.ContainsKey(c.Model.Id)).ToList());
     }
 
     /// <summary>[S-1972] The run of nudges ends: persist it as one undo step.</summary>
@@ -258,6 +260,7 @@ internal sealed partial class DesktopWindow
         _nudging = null;
         var landings = _nudged.Select(n => new Landing(n.Key, n.Value)).ToList();
         _nudged.Clear();
+        LetGoFences();
 
         // [S-15662] The run lands as one step; [S-13041] nudged icons land in a fence or out of one as a move's do.
         _host.Land(this, landings, action);

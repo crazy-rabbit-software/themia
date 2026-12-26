@@ -134,16 +134,17 @@ public static partial class DesktopFences
     /// <summary>
     /// [S-13042] [S-13043] Where the icons of <paramref name="items"/>, in that order, stand in the fence <paramref name="on"/>: each
     /// on its cell where the body shows it, else tucked in the fence's corner. What <see cref="Lay"/> stores and, [S-20220], what
-    /// a move held over the fence shows.
+    /// a move held over the fence shows; [S-24268] in <paramref name="at"/>, the box a resize still held gives the fence (null: its own).
     /// </summary>
-    private static IEnumerable<(string Key, FracRect Rect, bool Shown)> Stand(FenceOn on, IReadOnlyList<string> items, ScreenMetrics screen, Func<string, string, bool>? shows)
+    private static IEnumerable<(string Key, FracRect Rect, bool Shown)> Stand(FenceOn on, IReadOnlyList<string> items, ScreenMetrics screen, Func<string, string, bool>? shows, FracRect? at = null)
     {
+        var fence = at ?? on.Widget.Rect;
         var slots = Slots(items, ShowsOf(on, shows));
-        var cells = FenceCells.Of(on.Widget, on.Fence, screen).Clamped(slots.Count(s => s >= 0));
+        var cells = FenceCells.Of(fence, on.Fence, screen, FenceCells.GroundOf(on.Widget)).Clamped(slots.Count(s => s >= 0));
         for (var i = 0; i < items.Count; i++)
         {
             var shown = slots[i] >= 0 && cells.Shows(slots[i]);
-            yield return (items[i], shown ? FenceCells.Cell(cells, slots[i]) : Tucked(on.Widget.Rect, (cells.CellWidth, cells.CellHeight)), shown);
+            yield return (items[i], shown ? FenceCells.Cell(cells, slots[i]) : Tucked(fence, (cells.CellWidth, cells.CellHeight)), shown);
         }
     }
 
