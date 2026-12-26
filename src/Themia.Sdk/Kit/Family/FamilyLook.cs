@@ -44,19 +44,19 @@ public sealed record TypeLook(
     /// <summary>The family's own type: semibold header and readouts, regular body, no tracking, the font's figures.</summary>
     public static TypeLook Default { get; } = new(TypeWeight.Semibold, TypeWeight.Semibold, TypeWeight.Regular, 0, 0, false);
 
-    /// <summary>The base size (unscaled) from which a step is a readout: Big28 and up.</summary>
+    /// <summary>The base size (unscaled) from which a step tracks as large text: Big28 and up.</summary>
     public const double ReadoutFrom = 28;
 
     /// <summary>The base size up to which a step tracks as small text: Body and Caption.</summary>
     public const double SmallUpTo = 14;
 
     /// <summary>
-    /// [S-2135] The weight a text on a step of <paramref name="baseSize"/> (unscaled) draws at: a regular one (a
-    /// unit, a line under a value, a row) the body's, a strong one the readout's from <see cref="ReadoutFrom"/> up
-    /// and the header's under it (the header's name, Title, the one emphasised row).
+    /// [S-2135] [S-24184] The weight a text draws at: a regular one (a unit, a line under a value, a row) the body's, a strong one the
+    /// number weight where it is a number (<see cref="FigureText"/>), at any size, and the header's where it is words (the title's name,
+    /// a day's, the one emphasised row).
     /// </summary>
-    public int WeightOf(double baseSize, bool strong)
-        => (int)(!strong ? BodyWeight : baseSize >= ReadoutFrom - 0.01 ? ReadoutWeight : HeaderWeight);
+    public int WeightOf(bool strong, bool figure)
+        => (int)(!strong ? BodyWeight : figure ? ReadoutWeight : HeaderWeight);
 
     /// <summary>
     /// [S-2136] The tracking at a step of <paramref name="baseSize"/> (unscaled), in thousandths of an em: the small

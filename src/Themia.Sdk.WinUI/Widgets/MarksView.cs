@@ -72,8 +72,7 @@ public sealed partial class MarksView : Grid
         {
             foreach (var (text, words) in new[] { (_title, title), (_count, count) })
             {
-                Family.Step(text, step);
-                text.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold;
+                Family.Step(text, step with { SemiBold = true });
                 text.Text = words;
                 text.Visibility = Visibility.Visible;
                 text.Margin = new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, 0);

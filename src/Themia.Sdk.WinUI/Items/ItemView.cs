@@ -555,6 +555,8 @@ public sealed partial class ItemView : Grid, IRuledRow
         {
             line.Inlines.Add(UnitRun(of));
         }
+
+        Family.Weigh(line);
     }
 
     private static Run UnitRun(string text)

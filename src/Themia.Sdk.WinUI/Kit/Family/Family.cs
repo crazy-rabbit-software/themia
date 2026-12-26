@@ -53,7 +53,7 @@ public static class Family
 
     /// <summary>
     /// Set <paramref name="block"/> on <paramref name="step"/>: size, line (exactly) and weight together. [S-2135] [S-2136]
-    /// The weight is the design's for the step's role and the tracking and figures its type tokens' (<see cref="FamilyLook.Type"/>);
+    /// The weight is the design's for the step's role, a number's own where the text is one ([S-24184], followed as the text changes), and the tracking and figures its type tokens' (<see cref="FamilyLook.Type"/>);
     /// the block is remembered, so a change of those tokens restyles it where it stands (<see cref="Restyle"/>).
     /// </summary>
     public static void Step(TextBlock block, TypeStep step)
@@ -63,6 +63,12 @@ public static class Family
         block.LineHeight = step.LineHeight;
         block.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
         var typed = new Typed(FamilyType.BaseOf(step), step.SemiBold);
+        if (!Steps.TryGet(block, out _))
+        {
+            // [S-24184] What the text says decides whether it is a number: a text written after its step was set follows it.
+            block.RegisterPropertyChangedCallback(TextBlock.TextProperty, Said);
+        }
+
         Remember(Steps, block, typed);
         Style(block, typed);
     }
@@ -88,6 +94,51 @@ public static class Family
         Style(run, typed);
         return run;
     }
+
+    /// <summary>[S-24184] Write <paramref name="run"/>, one of <see cref="Run"/>'s, again: a number in the number weight, words in their own.</summary>
+    public static void Say(Microsoft.UI.Xaml.Documents.Run run, string text)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        run.Text = text;
+        if (Runs.TryGet(run, out var typed))
+        {
+            run.FontWeight = WeightOf(typed, text);
+        }
+    }
+
+    /// <summary>[S-24184] <paramref name="block"/> holds a name someone gave ("2026" may be one): never in the number weight.</summary>
+    public static void Name(TextBlock block)
+    {
+        ArgumentNullException.ThrowIfNull(block);
+        Named.AddOrUpdate(block, Named);
+        Weigh(block);
+    }
+
+    /// <summary>[S-24184] <paramref name="block"/>'s runs were written: XAML says nothing of that, as it does of its Text, so its weight is asked for here.</summary>
+    public static void Weigh(TextBlock block) => Said(block, TextBlock.TextProperty);
+
+    private static readonly ConditionalWeakTable<TextBlock, object> Named = [];
+
+    /// <summary>A text says something else now: its weight is a number's or words'.</summary>
+    private static void Said(DependencyObject sender, DependencyProperty property)
+    {
+        if (sender is TextBlock block && Steps.TryGet(block, out var typed) && WeightOf(block, typed) is var weight && block.FontWeight.Weight != weight.Weight)
+        {
+            block.FontWeight = weight;
+        }
+    }
+
+    /// <summary>[S-24184] What <paramref name="block"/> says in its own weight: its text, without the runs that have theirs (a unit).</summary>
+    private static string OwnText(TextBlock block)
+        => string.Concat(block.Inlines.OfType<Microsoft.UI.Xaml.Documents.Run>().Where(r => r.ReadLocalValue(Microsoft.UI.Xaml.Documents.TextElement.FontWeightProperty) == DependencyProperty.UnsetValue).Select(r => r.Text));
+
+    internal static Windows.UI.Text.FontWeight WeightOf(TextBlock block) => Steps.TryGet(block, out var typed) ? WeightOf(block, typed) : block.FontWeight;
+
+    private static Windows.UI.Text.FontWeight WeightOf(TextBlock block, Typed typed)
+        => WeightOf(typed, typed.Strong && !Named.TryGetValue(block, out _) ? OwnText(block) : string.Empty);
+
+    private static Windows.UI.Text.FontWeight WeightOf(Typed typed, string text)
+        => Weight(FamilyLook.Type.WeightOf(typed.Strong, typed.Strong && FigureText.Is(text)));
 
     /// <summary>What a text was set on: its step's base size (unscaled) and whether the step is strong.</summary>
     private sealed record Typed(double Base, bool Strong);
@@ -148,7 +199,7 @@ public static class Family
     private static void Style(TextBlock block, Typed typed)
     {
         var look = FamilyLook.Type;
-        block.FontWeight = Weight(look.WeightOf(typed.Base, typed.Strong));
+        block.FontWeight = WeightOf(block, typed);
         block.CharacterSpacing = (int)Math.Round(look.TrackingOf(typed.Base));
         if (look.TabularNumerals || Figured.TryGetValue(block, out _))
         {
@@ -165,7 +216,7 @@ public static class Family
     private static void Style(Microsoft.UI.Xaml.Documents.Run run, Typed typed)
     {
         var look = FamilyLook.Type;
-        run.FontWeight = Weight(look.WeightOf(typed.Base, typed.Strong));
+        run.FontWeight = WeightOf(typed, run.Text);
         run.CharacterSpacing = (int)Math.Round(look.TrackingOf(typed.Base));
     }
 

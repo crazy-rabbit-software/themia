@@ -859,7 +859,7 @@ internal sealed class MarkdownEditor
     private int WeightOf(FormatKey key)
     {
         var step = NoteType.Step(key.Letters);
-        var weight = _look!.Type.WeightOf(FamilyType.BaseOf(step), step.SemiBold);
+        var weight = _look!.Type.WeightOf(step.SemiBold, figure: false);
         return !_coarse ? weight : weight > (Regular + Bold) / 2 ? Bold : Regular;
     }
 

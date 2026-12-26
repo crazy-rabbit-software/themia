@@ -443,6 +443,8 @@ public sealed partial class ItemView
 
             _figure.Inlines.Add(new Run { Text = line });
         }
+
+        Family.Weigh(_figure);
     }
 
     /// <summary>A stack's rows after the first spare one: the lead, a gap, the value, a gap, the texts, the bar under them, a gap, the controls.</summary>
