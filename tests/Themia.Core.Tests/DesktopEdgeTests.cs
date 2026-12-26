@@ -211,6 +211,24 @@ public sealed class DesktopEdgeTests
     }
 
     [Fact]
+    public void S24324_a_display_switched_off_for_themia_lends_its_items_as_an_unplugged_one_does()
+    {
+        // Explorer's own icons are hidden on every display, so an item in the view of the display switched off would be nowhere.
+        var state = TwoDisplays(out var home, out var side);
+        side.Add(Item("b.txt", 0.5, 0.5));
+        state.DisabledMonitors.Add("side");
+
+        Settle(state, ["main", "side"], new DesktopShownView(home.Design, Screen));
+        Assert.Equal([Desk + "b.txt"], Keys(home));
+
+        // Switched on again, its view shows the item and the stand-in goes.
+        state.DisabledMonitors.Clear();
+        Settle(state, ["main", "side"], new DesktopShownView(home.Design, Screen), new DesktopShownView(side.Design, Screen));
+        Assert.Empty(home.Widgets);
+        Assert.Equal([Desk + "b.txt"], Keys(side));
+    }
+
+    [Fact]
     public void S5561_a_display_back_takes_its_stand_ins_away_and_its_view_is_as_it_was()
     {
         var state = TwoDisplays(out var home, out var side);

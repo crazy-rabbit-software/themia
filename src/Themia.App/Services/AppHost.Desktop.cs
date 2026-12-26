@@ -300,7 +300,9 @@ internal sealed partial class AppHost
 
         // A stand-in joins the primary's view as a change works on it.
         DesktopShownView? primary = null;
-        if (alive.FirstOrDefault(w => w.Monitor.IsPrimary) is { } main && State.FindView(main.CurrentViewId) is { } mainView)
+        // [S-24324] With the primary display switched off for Themia, the first of the others takes its place.
+        var primaryOff = _displays.Any(d => d.Info.IsPrimary && State.DisabledMonitors.Contains(d.Id));
+        if (alive.FirstOrDefault(w => w.Monitor.IsPrimary || primaryOff) is { } main && State.FindView(main.CurrentViewId) is { } mainView)
         {
             var (on, screen) = WorkedOn(mainView);
             primary = new DesktopShownView(on, screen);

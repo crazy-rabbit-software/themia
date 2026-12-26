@@ -718,6 +718,9 @@ module's own.
   ([S-5526]) skip an item the view shows; a rename onto a key a view shows leaves it one. Load keeps the first icon of an
   item shown twice (the view's order: the one that stood there first) and says so (`DesktopViews.Dedupe`, in
   `DesktopViews.Repair`). Tests `DesktopLayerTests.S13015_`.
+- **[S-24324]** **A display switched off for Themia lends its icons as an unplugged one does** (#28): Explorer's icons are hidden on every display, so
+  what stands only in the view of a display switched off ([S-845]) was nowhere. It gets the stand-ins of [S-5560] on the primary display, or on the
+  first of the others when the primary is the one switched off, and they go when the display is switched on again. Tests `DesktopEdgeTests.S24324_`.
 - **[S-13016]** **Every icon at the desktop's icon size** (the same report: "some other items show only a very small
   icon"): the extra-large system image list is the process's, 48 pixels at 100 % but 72 in Themia's per-monitor aware
   process on a display at 150 %, and an item with no image above that (the jumbo list holds it in its corner) was measured
