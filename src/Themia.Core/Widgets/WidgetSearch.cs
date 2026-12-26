@@ -97,72 +97,6 @@ public static partial class WidgetSearch
     };
 
     /// <summary>
-    /// [S-941] Lower case, diacritics stripped and ß folded, so "Wetter" and "wetter", "Größe" and
-    /// "grosse" compare equal.
-    /// </summary>
-    public static string Normalize(string? text)
-    {
-        if (string.IsNullOrEmpty(text))
-        {
-            return string.Empty;
-        }
-
-        var lower = text.ToLowerInvariant();
-        var builder = new StringBuilder(lower.Length);
-
-        foreach (var c in lower)
-        {
-            // Already-decomposed input carries its accents as separate marks: drop them.
-            var category = CharUnicodeInfo.GetUnicodeCategory(c);
-            if (category is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark)
-            {
-                continue;
-            }
-
-            if (c is >= 'À' and <= 'ſ' && Folds.TryGetValue(c, out var plain))
-            {
-                builder.Append(plain);
-                continue;
-            }
-
-            builder.Append(c);
-        }
-
-        return builder.ToString().Trim();
-    }
-
-    /// <summary>
-    /// Accented Latin letters and their plain spelling. A table rather than
-    /// <see cref="string.Normalize(NormalizationForm)"/>: the app runs with invariant globalization,
-    /// where decomposing a precomposed "ü" is a no-op, so the accent would never come off. Latin-1 and
-    /// Latin Extended-A cover the nine languages the app is being translated into.
-    /// </summary>
-    private static readonly Dictionary<char, string> Folds = BuildFolds();
-
-    private static Dictionary<char, string> BuildFolds()
-    {
-        (string Accented, string Plain)[] groups =
-        [
-            ("àáâãäåāăą", "a"), ("çćĉċč", "c"), ("ďđð", "d"), ("èéêëēĕėęě", "e"), ("ĝğġģ", "g"),
-            ("ĥħ", "h"), ("ìíîïĩīĭįı", "i"), ("ĵ", "j"), ("ķĸ", "k"), ("ĺļľŀł", "l"), ("ñńņňŉŋ", "n"),
-            ("òóôõöøōŏő", "o"), ("ŕŗř", "r"), ("śŝşšſ", "s"), ("ţťŧ", "t"), ("ùúûüũūŭůűų", "u"),
-            ("ŵ", "w"), ("ýÿŷ", "y"), ("źżž", "z"), ("ß", "ss"), ("æ", "ae"), ("œ", "oe"), ("þ", "th"),
-            ("ĳ", "ij"),
-        ];
-
-        var folds = new Dictionary<char, string>();
-        foreach (var (accented, plain) in groups)
-        {
-            foreach (var c in accented)
-            {
-                folds[c] = plain;
-            }
-        }
-
-        return folds;
-    }
-
-    /// <summary>
     /// [S-941] Split into comparable words. A camel-case kind name ("GitHubNotifications") is split
     /// first so its parts are searchable on their own; anything that is not a letter or a digit
     /// separates words. Unsegmented scripts (Chinese, Japanese) stay one token, where substring
@@ -175,29 +109,7 @@ public static partial class WidgetSearch
             return [];
         }
 
-        var normalized = Normalize(CamelBoundary().Replace(text, "$1 $2"));
-        var words = new List<string>();
-        var word = new StringBuilder();
-
-        foreach (var c in normalized)
-        {
-            if (IsWordChar(c))
-            {
-                word.Append(c);
-            }
-            else if (word.Length > 0)
-            {
-                words.Add(word.ToString());
-                word.Clear();
-            }
-        }
-
-        if (word.Length > 0)
-        {
-            words.Add(word.ToString());
-        }
-
-        return [.. words];
+        return [.. SearchText.Words(CamelBoundary().Replace(text, "$1 $2"))];
     }
 
     /// <summary>
@@ -314,7 +226,7 @@ public static partial class WidgetSearch
             Add(fields, SearchField.Description, description);
         }
 
-        return new IndexedWidget(doc.Type, Normalize(doc.Labels.Count > 0 ? doc.Labels[0] : string.Empty), fields);
+        return new IndexedWidget(doc.Type, SearchText.Normalize(doc.Labels.Count > 0 ? doc.Labels[0] : string.Empty), fields);
     }
 
     /// <summary>
@@ -355,7 +267,7 @@ public static partial class WidgetSearch
             total += best;
         }
 
-        var whole = Normalize(query);
+        var whole = SearchText.Normalize(query);
         if (whole.Length > 0 && widget.LabelText.StartsWith(whole, StringComparison.Ordinal))
         {
             total += LabelPrefixBonus;
@@ -383,7 +295,7 @@ public static partial class WidgetSearch
 
     private static void Add(List<IndexedField> fields, SearchField kind, string? value)
     {
-        var text = Normalize(value);
+        var text = SearchText.Normalize(value);
         if (text.Length == 0)
         {
             return;
@@ -459,13 +371,6 @@ public static partial class WidgetSearch
         return word.Length > token.Length && EditDistance(token, word[..token.Length], budget) <= budget;
     }
 
-    private static bool IsWordChar(char c) => CharUnicodeInfo.GetUnicodeCategory(c) switch
-    {
-        UnicodeCategory.UppercaseLetter or UnicodeCategory.LowercaseLetter or UnicodeCategory.TitlecaseLetter
-            or UnicodeCategory.ModifierLetter or UnicodeCategory.OtherLetter
-            or UnicodeCategory.DecimalDigitNumber or UnicodeCategory.LetterNumber or UnicodeCategory.OtherNumber => true,
-        _ => false,
-    };
 
     [GeneratedRegex("([a-z0-9])([A-Z])", RegexOptions.CultureInvariant)]
     private static partial Regex CamelBoundary();

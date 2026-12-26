@@ -49,9 +49,9 @@ public sealed class WidgetSearchTests
     [Fact]
     public void S941_LowercasesStripsDiacriticsAndFoldsSharpS()
     {
-        Assert.Equal("wetter", WidgetSearch.Normalize("Wetter"));
-        Assert.Equal("grusse", WidgetSearch.Normalize("Grüße"));
-        Assert.Equal("cafe", WidgetSearch.Normalize("  Café "));
+        Assert.Equal("wetter", SearchText.Normalize("Wetter"));
+        Assert.Equal("grusse", SearchText.Normalize("Grüße"));
+        Assert.Equal("cafe", SearchText.Normalize("  Café "));
     }
 
     [Fact]

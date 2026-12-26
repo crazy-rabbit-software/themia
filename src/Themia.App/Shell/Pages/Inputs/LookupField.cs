@@ -123,6 +123,15 @@ internal sealed class LookupField
         var asking = false;
         if (row.Search is { } search)
         {
+            // [S-24510] Asked first, then read: an answer in hand (the currencies, the time zones) is there before the question returns,
+            // and is what is shown, never the waiting for it.
+            if (_found.Wants(row.Key, typed))
+            {
+                standing.Asks = true;
+                Find(row.Key, search, typed);
+                standing.Asks = false;
+            }
+
             if (_found.For(row.Key, typed) is { } answer)
             {
                 results = Answers(row.Key, typed, answer);
@@ -132,10 +141,6 @@ internal sealed class LookupField
             {
                 results = [];
                 asking = true;
-                if (_found.Wants(row.Key, typed))
-                {
-                    Find(row.Key, search, typed);
-                }
             }
         }
         else
@@ -220,7 +225,7 @@ internal sealed class LookupField
     /// <summary>The lookup at <paramref name="key"/> drawn from its answers now, where it stands on the page.</summary>
     private void FillAt(string key)
     {
-        if (_standing.TryGetValue(key, out var standing))
+        if (_standing.TryGetValue(key, out var standing) && !standing.Asks)
         {
             Fill(standing);
         }
@@ -240,6 +245,9 @@ internal sealed class LookupField
         public TextBlock Status { get; } = status;
 
         public BusyMark Ring { get; } = ring;
+
+        /// <summary>[S-24510] Its question is going out now: an answer that comes with it is drawn by what asked.</summary>
+        public bool Asks { get; set; }
 
         /// <summary>The results listed now.</summary>
         public IReadOnlyList<PageRow> Shown { get; set; } = [];

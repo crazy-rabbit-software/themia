@@ -281,6 +281,9 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   ([S-24246]).
 - **[S-13609]** A lookup asks once typing settles (`SettingsSearch.Settle`) and the latest question wins
   (`LookupAnswers`): an answer to anything typed before is dropped, so a slow answer never replaces a newer one.
+- **[S-24510]** **An answer in hand is shown at once**: a search that asks nobody (a currency, a time zone, an account's people read already) has its answer before the question
+  returns, and `LookupField` draws it, never the waiting rows of [S-24101] over it. Until 2026-12-26 it drew the answer and then the waiting over it, so such a search said
+  "Searching…" for good. (Check `typing`.)
 - **[S-16409]** **Only the user's words are typed**, and a question cut short is asked again (owner, 2026-11-23: *"when
   searching for a place it can go into an infinite reload loop"*). A lookup's card drew its search box anew on every
   answer (until [S-23820]); WinUI raises a box's words set from code later, after the page's next drawing, so the box drawn anew and the one

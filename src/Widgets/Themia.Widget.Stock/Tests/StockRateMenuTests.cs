@@ -49,17 +49,20 @@ public sealed class StockRateMenuTests
             lines.Lines.Where(l => l.Search is not null).Select(l => l.Text));
     }
 
+    private static string Row(string code) => $"{Currencies.Name(code)} — {code}";
+
     [Fact]
-    public async Task S5148_the_unset_choice_heads_the_codes_and_typing_narrows_them()
+    public async Task S5148_the_unset_choice_stands_where_nothing_is_typed_and_typing_finds_the_currencies_alone()
     {
         var search = Build(new StockConfig()).Lines[1].Search!;
 
         var all = await search.Find(string.Empty, CancellationToken.None);
-        Assert.Equal(ExchangeRules.Published.Count + 1, all.Lines.Count);
         Assert.True(all.Lines[0].Checked);
 
-        var swiss = await search.Find("ch", CancellationToken.None);
-        Assert.Equal(["CHF"], swiss.Lines.Skip(1).Select(l => l.Text));
+        // What is typed stands first, so Enter takes it: until 2026-12-26 Enter took "Windows (EUR)" whatever was typed.
+        Assert.Equal(Row("CHF"), (await search.Find("chf", CancellationToken.None)).Lines[0].Text);
+        Assert.Equal(Row("CHF"), (await search.Find("franc", CancellationToken.None)).Lines[0].Text);
+        Assert.Empty((await search.Find("bitcoin", CancellationToken.None)).Lines);
     }
 
     [Fact]
@@ -69,12 +72,38 @@ public sealed class StockRateMenuTests
         var search = Build(config).Lines[2].Search!;
         Assert.Equal("USD", search.Value);
 
-        var answer = await search.Find("u", CancellationToken.None);
-        answer.Lines.Single(l => l.Text == "USD").Action!();
+        var answer = await search.Find("usd", CancellationToken.None);
+        Assert.True(answer.Lines[0].Checked);
+        answer.Lines[0].Action!();
         Assert.Equal(0, _saves);
 
-        (await search.Find("jp", CancellationToken.None)).Lines.Single(l => l.Text == "JPY").Action!();
+        (await search.Find("jp", CancellationToken.None)).Lines[0].Action!();
         Assert.Equal("JPY", config.QuoteCurrency);
         Assert.Equal(1, _saves);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task S5148_a_pair_typed_in_either_line_is_picked_whole(int line)
+    {
+        var config = new StockConfig();
+        var answer = await Build(config).Lines[line].Search!.Find("usd/chf", CancellationToken.None);
+        Assert.EndsWith("USD/CHF", answer.Lines[0].Text, StringComparison.Ordinal);
+        Assert.EndsWith("CHF/USD", answer.Lines[1].Text, StringComparison.Ordinal);
+        answer.Lines[1].Action!();
+        Assert.Equal(("CHF", "USD", 1), (config.BaseCurrency, config.QuoteCurrency, _saves));
+    }
+
+    [Fact]
+    public async Task S23961_a_stock_s_own_currency_takes_one_currency_never_a_pair()
+    {
+        var config = new StockConfig();
+        var lines = new WidgetMenuLines(() => _saves++);
+        new StockModule().MenuLines(lines, config);
+        var search = lines.Lines.Single(l => l.Text == Str.Online_Rates_Settings_Quote_Label.Text()).Search!;
+        Assert.Empty((await search.Find("usd/chf", CancellationToken.None)).Lines);
+        (await search.Find("yen", CancellationToken.None)).Lines[0].Action!();
+        Assert.Equal("JPY", config.Currency);
     }
 }

@@ -164,7 +164,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   Symbol line's search ([S-3722]) asks Yahoo `v1/finance/search` and CoinGecko `search` together after a 300 ms
   typing pause (the previous search abandoned), keeps only chartable kinds (EQUITY, ETF, MUTUALFUND,
   INDEX, CURRENCY, FUTURE), at most 8 per service, alternating, 12 in all; each line says name,
-  symbol, exchange and class. A pick sets symbol, market and name; typed text that is a plausible symbol
+  symbol, exchange and class. A currency pair typed by its codes ("eur/chf") stands first without a service (root [S-24513]). A pick sets symbol, market and name; typed text that is a plausible symbol
   is offered first as "Use “…”", a listed symbol ([S-3790]); text no symbol has is said to be one in
   place of the answers, never stripped. The chosen symbol is at the line's end. A failing service
   contributes nothing (logged); when neither answers (blocked where the user is, offline: issue 187)
@@ -234,8 +234,9 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   (`OnlineCadence.Rates`): the ECB publishes once per working day around 16:00 CET.
 - **[S-5148]** Its options are all on the properties menu ([S-3719], user request 2026-10-19; the SDK's
   `ExchangePairLines`); it has no settings page. After **Shows** ([S-17700]): **Base currency** (Windows region first,
-  naming it) and **Currency** (the default first, naming it), each a search ([S-3722]) over the published codes that start
-  with what is typed, the one that holds with the dot. (Tests `StockRateMenuTests`.)
+  naming it) and **Currency** (the default first, naming it), each a search ([S-3722]) over the published currencies (root [S-24511]), the one that holds with the dot. The default stands
+  there while nothing is typed; typed, the currencies found stand alone, so Enter takes the first of them. A whole pair typed in either line is picked whole (root [S-24513]).
+  The other line's currency picked turns the pair round (root [S-24514]). (Tests `StockRateMenuTests`.)
 
 Needs a live pass: the widget against the real services (a listed symbol through a session and its extended hours, a
 coin, an ECB publication day and a weekend), the symbol search, the pointer's moments over a graph, offline with a

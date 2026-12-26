@@ -246,6 +246,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 ### Fixed
 
 - The corners show again around what you drag after a display was gone for a moment. The edit bar and the grid are back on that display too.
+- The search for a currency works: it said Searching… and never showed a result. Find a currency by its code, its name, its sign or a country, such as CHF, franc or Switzerland.
+- An exchange rate can be typed as a pair, such as EUR/CHF. Picking the currency of the other side turns the pair round.
+- The search for a time zone shows its results again.
+- With Bulgaria as the Windows region, exchange rates start from the euro.
 - Files dragged from the Desktop folder in File Explorer onto the desktop no longer end in a message about the same destination: they get their icon where you drop them, or it moves there. The files stay as they are.
 - Ctrl+Z on the desktop takes back a file moved there by dragging, too.
 - The first few percent of a progress bar follow the round corner of the bar; they stood out over it. This goes for every bar: timers, meters, lists, music and desktop icons.

@@ -141,6 +141,22 @@ public sealed class ThingMenuTests
     }
 
     [Fact]
+    public async Task S24077_a_rate_s_icon_is_picked_as_a_rate_s_widget()
+    {
+        var config = new DesktopItemConfig { Thing = DeskThings.Pair("CHF", "EUR") };
+        async Task Pick(int line, string typed, int at = 0) => (await Lines(config)[line].Search!.Find(typed, CancellationToken.None)).Lines[at].Action!();
+
+        await Pick(0, "gbp/usd");
+        Assert.Equal("GBP/USD", config.Thing!.Id);
+        await Pick(1, "franc");
+        Assert.Equal("GBP/CHF", config.Thing!.Id);
+
+        // The other side's currency turns it round: until 2026-12-26 it said CHF to the default.
+        await Pick(0, "chf");
+        Assert.Equal("CHF/GBP", config.Thing!.Id);
+    }
+
+    [Fact]
     public void S24103_use_my_location_is_a_choice_and_off_again_the_icon_waits_for_a_place()
     {
         var config = new DesktopItemConfig { Thing = new DeskThing { Kind = DeskThingKind.Weather } };
