@@ -20,7 +20,7 @@ namespace Themia.Sdk.WinUI.Kit;
 
 /// <summary>
 /// [S-21180] [S-21188] A card of the weather group (the weather, the rain, the air, the sun, the moon): the lists' title bar over an
-/// <see cref="AnswerFace"/>, the message in place of both. A kind derives its view from it, reads its data
+/// the kind's own drawing (<see cref="Body"/>), the message in its place. A kind derives its view from it, reads its data
 /// (<see cref="Start"/>, <see cref="Apply"/>, <see cref="Stop"/>) and says what the card shows with <see cref="Show"/>. The frame lights
 /// the card as the one item it is while <see cref="Opens"/> names something ([S-15745]); a kind lights only rows of its own.
 /// </summary>
@@ -51,21 +51,17 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
         _frame.Least(
             () =>
             {
-                var least = AnswerPlan.Least(HeadLayout.NaturalBand);
+                var least = AnswerBox.Least(HeadLayout.NaturalBand);
                 return new HeadItem(least.Width, least.Height, Own: true);
             },
             host);
-        Body.Children.Add(Face);
         _frame.Add(Body);
         _frame.Message(_message);
         _frame.BodySized = Lay;
         Children.Add(_frame);
     }
 
-    /// <summary>What the card draws; the kind hands it what only it can draw.</summary>
-    protected AnswerFace Face { get; } = new();
-
-    /// <summary>What stands beside the title bar: the <see cref="Face"/>, and over it what a kind draws itself (a list of days). A message takes its place.</summary>
+    /// <summary>What stands beside the title bar: what a kind draws. A message takes its place.</summary>
     protected Grid Body { get; } = new();
 
     /// <summary>The title bar's frame, for a kind whose bar rolls up to an overview.</summary>
@@ -86,7 +82,10 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
     /// <summary>[S-21188] Whether the card is one item now: false while rows of the kind's own open and light one by one.</summary>
     protected virtual bool LightsWhole => true;
 
-    /// <summary>[S-21187] What the card is about, longest first, for a card that has nothing to say and no title bar.</summary>
+    /// <summary>How wide a text is, as a plan asks it.</summary>
+    protected AnswerMeasure Measured => (text, step) => AnswerWords.Width(_ruler, text, step);
+
+    /// <summary>[S-22484] What the card is about, longest first, for a bar too narrow for its title.</summary>
     protected virtual IReadOnlyList<string> Subject => [_title()];
 
     /// <summary>The kind's own lines, then the title bar's.</summary>
@@ -106,38 +105,35 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
     /// <summary>Let go of what <see cref="Start"/> took; safe to call more than once.</summary>
     protected abstract void Stop();
 
-    /// <summary>The card's box, its ground or its bar is another; the face is planned in it.</summary>
-    protected virtual void Sized(AnswerBox box) => Face.Size(box);
+    /// <summary>The card's box, its ground or its bar is another; the kind plans in it.</summary>
+    protected abstract void Sized(AnswerBox box);
 
-    /// <summary>The card shows <paramref name="sheet"/>; <paramref name="tooltip"/>: what a card too small for it says under the pointer.</summary>
-    protected void Show(AnswerSheet sheet, string? tooltip = null)
+    /// <summary>The card shows what the kind drew; <paramref name="stale"/>: since when an old reading holds; <paramref name="tooltip"/>: what the card says under the pointer.</summary>
+    protected void Show(string? stale, string? tooltip)
     {
-        ArgumentNullException.ThrowIfNull(sheet);
         _message.Hide();
         Body.Visibility = Visibility.Visible;
         ToolTipService.SetToolTip(this, tooltip);
-        Stale(sheet.Stale);
-        Face.Show(sheet);
+        Stale(stale);
     }
 
     /// <summary>
-    /// [S-21187] Nothing is held: a real error is the message in place of the face, with its Retry; loading, offline and not set up keep the
-    /// face, its subject and why (<see cref="AnswerSheet.Nothing"/>).
+    /// [S-21187] Nothing is held: a list says why in the message's place, in the middle of its card, whatever the reason (WR-46, WR-52); one that is not set
+    /// up says nothing, the card's own message does.
     /// </summary>
     protected void ShowNothing(FetchStatus status, Action retry)
     {
-        if (OnlineParts.Fault(status, retry) is { } fault)
+        ToolTipService.SetToolTip(this, null);
+        Stale(null);
+        Body.Visibility = Visibility.Collapsed;
+        if (OnlineParts.State(status, retry) is { } state)
         {
-            ToolTipService.SetToolTip(this, null);
-            Stale(null);
-            Body.Visibility = Visibility.Collapsed;
-            _message.Show(fault);
-            return;
+            _message.Show(state);
         }
-
-        var why = OnlineParts.Caption(status);
-        IReadOnlyList<AnswerText> reasons = why.Length == 0 ? [] : status == FetchStatus.Offline ? [why, Str.WidgetsB_Ping_Offline.Text()] : [why];
-        Show(AnswerSheet.Nothing([.. Subject.Select(name => (AnswerText)name)], reasons), why);
+        else
+        {
+            _message.Hide();
+        }
     }
 
     // ---- the card -------------------------------------------------------------------------------------

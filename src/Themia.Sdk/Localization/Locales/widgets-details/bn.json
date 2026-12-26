@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "পূর্ণ চার্জের ক্ষমতা",
   "details.battery.designCapacity": "ডিজাইন ক্ষমতা",
   "details.battery.cycles": "সাইকেল সংখ্যা",
-  "details.battery.chargeRate": "চার্জের হার",
   "details.battery.dischargeRate": "ডিসচার্জের হার",
   "details.battery.voltage": "ভোল্টেজ",
   "details.battery.temperature": "তাপমাত্রা",

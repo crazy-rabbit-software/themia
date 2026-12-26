@@ -56,6 +56,14 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     /// </summary>
     private readonly Canvas _pictureLayer = new() { IsHitTestVisible = false };
 
+    /// <summary>[S-13026] The picture of a drag of ours over this surface.</summary>
+    private readonly DragPictureView _dragPicture;
+
+    /// <summary>[S-13708] A placement's desktop icons; null until one is placed here.</summary>
+    private IconGhosts? _icons;
+
+    private IconGhosts Icons => _icons ??= new(_ghostLayer, Ticker, () => _host.Things);
+
     /// <summary>[S-1585] The ghost's outlines, one per widget being placed; pooled, grown on demand.</summary>
     private readonly List<GhostCard> _ghosts = [];
 
@@ -103,6 +111,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         // Never hit-testable: the ghost shows where a click will land, so it must not be the
         // thing that catches the click. The rubber band ([S-1581]) is drawn here too, for the same reason.
         _ghostLayer = new Canvas { IsHitTestVisible = false };
+        _dragPicture = new DragPictureView(_pictureLayer);
 
         // [S-5571] A screen reader sees the desktop's list outside edit mode.
         LayoutRescue.Watch(this);
@@ -148,9 +157,9 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
             RunForegroundAfterPress();
 
             // [S-13026] A drag that ended where no leave reached this surface (cancelled away from it) leaves no picture.
-            if (_dragImageOf is not null && _host.RunningOffer is null)
+            if (_dragPicture.Shows && _host.RunningOffer is null)
             {
-                HideDragPicture();
+                _dragPicture.Hide();
             }
         }), handledEventsToo: true);
 
@@ -207,13 +216,6 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     {
         get
         {
-#if DEBUG
-            // [S-20898] A stand-in display of a check at the scale it stands in for.
-            if (_scaleForCheck is { } standIn)
-            {
-                return standIn;
-            }
-#endif
             var scale = _root.XamlRoot?.RasterizationScale ?? 0;
             return scale > 0 ? scale : 1.0;
         }

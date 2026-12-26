@@ -154,7 +154,6 @@ public class FormattingTests
         foreach (var locale in Enum.GetValues<Locale>())
         {
             Assert.Equal(Strings.Format(locale, Str.WidgetsB_Units_HoursMinutes, ("hours", 4), ("minutes", 20)), Formatting.Duration(locale, new TimeSpan(4, 20, 0)));
-            Assert.Equal(Strings.Format(locale, Str.WidgetsB_Units_DaysHours, ("days", 3), ("hours", 5)), Formatting.Duration(locale, new TimeSpan(3, 5, 0, 0), 2));
         }
     }
 

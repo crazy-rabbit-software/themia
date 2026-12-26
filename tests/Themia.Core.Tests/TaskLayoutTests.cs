@@ -10,47 +10,30 @@ namespace Themia.Core.Tests;
 /// <summary>[S-780]..[S-789] The Tasks widget's size ladder, fade, drag targeting and keys: the kit's check look ([S-7037], [S-7038]).</summary>
 public sealed class TaskLayoutTests
 {
-    private static readonly KitSpec Check = new(KitRowLook.Check, KitShow.All, () => string.Empty, () => string.Empty, KitTime.None);
+    private static readonly KitSpec Check = new(KitShow.All, () => string.Empty, () => string.Empty, KitTime.None);
 
-    private enum Detail
-    {
-        None,
-        Urgent,
-        Short,
-        Long,
-    }
-
-    /// <summary>How much of a due date a row says: the kit plan's time rungs.</summary>
-    private static Detail Due(KitPlan plan) => !plan.When ? Detail.None : plan.UrgentOnly ? Detail.Urgent : plan.LongWhen ? Detail.Long : Detail.Short;
-
-    private static KitPlan Kit(WidgetArea area, int count, bool writable, bool today, bool oneLine)
-        => KitPlanner.Plan(area, Check, new KitChoices((today ? KitShow.Subtitle : KitShow.None) | KitShow.When) { Count = count, CanAdd = writable, OneLine = oneLine });
+    private static KitPlan Kit(WidgetArea area, bool writable)
+        => KitChecks.Plan(area, Check, new KitChoices(KitShow.When) { CanAdd = writable });
 
     // The size tiers as content areas (card less the 36 header).
     private static readonly WidgetArea XS = new(120, 84);
     private static readonly WidgetArea S = new(200, 114);
-    private static readonly WidgetArea M = new(320, 204);
     private static readonly WidgetArea Wide = new(480, 124);
-    private static readonly WidgetArea Tall = new(200, 364);
     private static readonly WidgetArea L = new(560, 384);
-    private static readonly WidgetArea XL = new(800, 524);
-
-    private static KitPlan Plan(WidgetArea area, int count = 7, bool today = false, bool oneLine = false)
-        => Kit(area, count, writable: true, today, oneLine);
 
     [Fact]
     public void S780_an_unwritable_list_has_no_add_row()
     {
-        var readOnly = Kit(L, 5, writable: false, false, oneLine: false);
+        var readOnly = Kit(L, writable: false);
         Assert.False(readOnly.AddRow);
     }
 
     [Fact]
     public void S3850_an_empty_list_has_its_add_row_even_at_XS()
     {
-        Assert.True(Plan(XS, count: 0).AddRow);
-        Assert.True(Plan(Wide, count: 0).AddRow);
-        var readOnly = Kit(XS, 0, writable: false, false, oneLine: false);
+        Assert.True(Kit(XS, writable: true).AddRow);
+        Assert.True(Kit(Wide, writable: true).AddRow);
+        var readOnly = Kit(XS, writable: false);
         Assert.False(readOnly.AddRow);
     }
 

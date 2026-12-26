@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows က ရေဒီယိုများသို့ ဝင်ရောက်ခွင့် မပေးထားပါ",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth ပိတ်ထားသည်",
   "widgetsA.bluetooth.unknownDevice": "မသိသော စက်ပစ္စည်း",
-  "widgetsA.catalog.bluetooth.description": "တွဲချိတ်ထားသော စက်ပစ္စည်းများနှင့် ၎င်းတို့၏ ဘက်ထရီ",
-  "widget.battery.label": "ဘက်ထရီ"
+  "widgetsA.catalog.bluetooth.description": "တွဲချိတ်ထားသော စက်ပစ္စည်းများနှင့် ၎င်းတို့၏ ဘက်ထရီ"
 }

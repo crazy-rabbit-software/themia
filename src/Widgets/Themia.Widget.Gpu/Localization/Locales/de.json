@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "Last einer Grafikkarte",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "Keine Grafikkarte"
 }

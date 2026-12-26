@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "일출, 일몰 및 낮 길이",
-  "widgetsC.sun.label": "해"
+  "widgetsC.sun.label": "해",
+  "widgetUi.daylight": "낮 길이",
+  "widgetsC.sunMoon.dawn": "새벽",
+  "widgetsC.sunMoon.dusk": "황혼",
+  "widgetsC.sunMoon.solarNoon": "남중"
 }

@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "एक ग्राफ़िक्स कार्ड का लोड",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "कोई ग्राफ़िक्स एडेप्टर नहीं"
 }

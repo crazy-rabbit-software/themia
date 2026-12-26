@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "Громкость",
+  "widgetsA.catalog.volume.description": "Общий уровень громкости и выключение звука",
+  "widgetsC.volume.noDevice": "Нет устройства вывода",
+  "widgetsC.volume.notConnected": "{device} не подключено",
+  "widgetsC.volume.settings.allow.label": "Разрешить изменения",
+  "widgetsC.volume.settings.keysNote": "Щелкните плитку, затем используйте клавиши со стрелками или + и −; M выключает звук.",
+  "widgetsC.volume.unavailable": "Звук недоступен",
+  "panels.brightness.all": "Все экраны",
+  "panels.brightness.desc": "Один ползунок для яркости экрана",
+  "panels.brightness.label": "Яркость",
+  "panels.brightness.none": "Нет экранов с настраиваемой яркостью",
+  "panels.brightness.own": "Только экран, на котором он находится",
+  "panels.brightness.ownNone": "Яркость этого экрана нельзя настроить",
+  "panels.brightness.screensLabel": "Затемняемые экраны"
+}

@@ -18,6 +18,9 @@ public readonly record struct ParseResult(
     Exception? Error,
     IReadOnlyList<string> Repairs)
 {
+    /// <summary>[S-24051] The document was Themia 1.0.1's and was upgraded: the file it came from still holds the old one.</summary>
+    public bool Upgraded { get; init; }
+
     public static ParseResult Refused(ParseRefusal refusal, string problem, Exception? error = null)
         => new(null, refusal, problem, error, []);
 }
@@ -47,7 +50,7 @@ public enum ParseRefusal
 /// <summary>
 /// [S-1050] A state document read: the one trust boundary for one, whether it is the app's own file at startup
 /// (<see cref="AppStateStore.Load"/>) or a file the user picked to import (<see cref="SettingsTransfer"/>). The raw
-/// JSON is cleaned first (what this build cannot name taken out, loudly), then read typed, then repaired
+/// JSON is upgraded first if Themia 1.0.1 wrote it (<see cref="StateUpgrade"/>), then cleaned (what this build cannot name taken out, loudly), then read typed, then repaired
 /// (<see cref="StateRepair"/>).
 /// </summary>
 public static class StateDocument
@@ -81,6 +84,9 @@ public static class StateDocument
             return ParseResult.Refused(ParseRefusal.NotJson, "state file is not valid JSON", ex);
         }
 
+        // [S-24050] A file of the released 1.0.1 becomes this build's shape before anything else reads it.
+        var upgrade = StateUpgrade.FromRelease101(document);
+
         // [S-14713] A placed widget of a kind merged into another becomes it first, in its place.
         var dropped = KindMerges.Replace(document);
         dropped.AddRange(DropUnknownKinds(document));
@@ -113,8 +119,8 @@ public static class StateDocument
                 $"state schema v{parsed.SchemaVersion} is newer than this build (v{AppState.CurrentSchemaVersion})");
         }
 
-        // Only the current schema is read: there is no upgrade path, so an older number is a file
-        // this build cannot vouch for, refused like any other that is not a state document.
+        // The current schema is read, and 1.0.1's through its upgrade above. Any other older number was never in a
+        // release: a file this build cannot vouch for, refused like any other that is not a state document ([S-1050]).
         if (parsed.SchemaVersion < AppState.CurrentSchemaVersion)
         {
             return ParseResult.Refused(
@@ -123,7 +129,7 @@ public static class StateDocument
         }
 
         dropped.AddRange(StateRepair.Repair(parsed));
-        return new ParseResult(parsed, ParseRefusal.None, null, null, dropped);
+        return new ParseResult(parsed, ParseRefusal.None, null, null, [.. upgrade ?? [], .. dropped]) { Upgraded = upgrade is not null };
     }
 
     /// <summary>

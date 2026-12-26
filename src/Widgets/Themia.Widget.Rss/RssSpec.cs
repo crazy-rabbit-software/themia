@@ -17,7 +17,6 @@ public static class RssSpec
 {
     /// <summary>[S-22095] The rich look without a lead, one column ([S-17943]), a list's short ages.</summary>
     public static KitSpec Spec { get; } = new(
-        KitRowLook.Rich,
         KitShow.Subtitle | KitShow.Preview | KitShow.When,
         () => RssStr.WidgetsC_Rss_Untitled.Text(),
         () => RssStr.WidgetsC_Rss_NoArticles.Text(),
@@ -69,6 +68,10 @@ public static class RssSpec
 
         static ItemLine? Line(ItemFact? fact) => fact is null ? null : new ItemLine(fact);
     }
+
+    /// <summary>[S-22095] A headline as the list draws it: its lines, and its age where the date is shown.</summary>
+    public static Item Base(KitItem item, ItemDensity density, KitShow shows, DateTimeOffset now)
+        => KitText.Row(item, Spec, (shows & KitShow.When) != 0, now) with { Lines = Lines(item, density, shows) };
 
     /// <summary>[S-22097] The title bar's phrase, "5 today": how many headlines were published on <paramref name="now"/>'s day; null for none.</summary>
     public static string? Phrase(Locale locale, IEnumerable<KitItem> items, DateTimeOffset now)

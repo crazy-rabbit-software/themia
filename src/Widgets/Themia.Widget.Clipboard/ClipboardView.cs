@@ -10,6 +10,7 @@ using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk.WinUI.Lists;
 using Themia.Widget.Clipboard;
@@ -34,7 +35,7 @@ namespace Themia.App.Widgets;
 /// <c>AddClipboardFormatListener</c>, never a poll). Clear history is the card menu's line ([S-12481]).
 /// </para>
 /// </summary>
-internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetSizeAware, IWidgetContextActions, IWidgetGroundAware
+internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetSizeAware, IWidgetContextActions, IWidgetGrounds
 {
     private readonly IWidgetHost _host;
     private readonly KitBinding _binding;
@@ -54,17 +55,22 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
     {
         _host = host;
         _source = new HistorySource(() => _config);
-        _binding = new KitBinding(host, ClipboardSpec.Spec, item => ClipboardSpec.Actions(_source.TextOf(item.Id)), Run)
+        var kit = new ItemKit(host, (item, now) => ClipboardSpec.Base(item, Themia.Sdk.Items.ItemDensities.Drawn(_config), (_config.Shows & KitShow.When) != 0, now), () => Themia.Sdk.Items.ItemDensities.Drawn(_config))
         {
-            Look = new KitRichLook { LeadAt = (item, size) => Marker(item.Lead.Value, size), Lines = ClipboardSpec.Lines },
+            CanOpen = () => _surface is not { EditMode: true } && !host.IsPreview,
+            Flow = Themia.Sdk.Items.ItemFlow.One,
+            OwnLeads = true,
         };
+        kit.List.Lead = (lead, side) => Marker(lead.Key, side);
+        kit.List.GroundsChanged += () => GroundsChanged?.Invoke();
+        _binding = new KitBinding(host, ClipboardSpec.Spec, kit, item => ClipboardSpec.Actions(_source.TextOf(item.Id)), Run);
 
         _frame.Head.Searched += query => _binding.Query = query;
-        _frame.Head.PickFirst = () => _binding.List.Focus(0);
+        _frame.Head.PickFirst = () => kit.List.Point(0);
         _frame.Titled(static () => ClipboardStr.WidgetsA_Catalog_Clipboard_Label.Text());
         _frame.BodySized = _binding.Size;
-        _frame.Over(_binding.List);
-        _frame.SmallFace(_small, static size => !HeadForms.IsSmallList(size.Width, size.Height));
+        _frame.Over(kit.List);
+        _frame.SmallFace(_small, static size => !HeadForms.HoldsRow(size.Width, size.Height), static size => HeadForms.IsSmallList(size.Width, size.Height));
         _frame.Message(_binding.State);
         Children.Add(_frame);
 
@@ -82,6 +88,7 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
                 size => Marker(lead, size),
                 lead);
         };
+        _frame.GroundsChanged += () => GroundsChanged?.Invoke();
         _binding.Status.Place(this);
     }
 
@@ -92,6 +99,12 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
     public void Bind(IWidgetSurface surface) => _surface = surface;
 
     /// <inheritdoc />
+    public event Action? GroundsChanged;
+
+    /// <summary>[S-16640] While they stand apart, every entry's box (under the head).</summary>
+    public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds => _frame.Grounds(_binding.List.Grounds);
+
+    /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
     public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
     public void Attach(Ticker ticker, WidgetConfig config)

@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "Macheo, machweo na mchana",
-  "widgetsC.sun.label": "Jua"
+  "widgetsC.sun.label": "Jua",
+  "widgetUi.daylight": "Mchana",
+  "widgetsC.sunMoon.dawn": "Alfajiri",
+  "widgetsC.sunMoon.dusk": "Magharibi",
+  "widgetsC.sunMoon.solarNoon": "Adhuhuri ya jua"
 }

@@ -67,8 +67,7 @@ public static partial class SettingsMenu
     /// again), its name, its address and provider under it (its provider alone where it is named by its address), at
     /// its head's end while shut what it holds on this PC ("1,240 messages · 386 events", Karpo's §638) or Sign in
     /// again, and Sign out, asked first. Opened: what holds against it and the way back in ([S-3552]); a reading per
-    /// kind its provider feeds, with what is stored and when it last synced ([S-3821]); where a service grants access
-    /// per resource, the page that widens it ([S-9919]); its Nickname; how a sign-out went.
+    /// kind its provider feeds, with what is stored and when it last synced ([S-3821]); its Nickname; how a sign-out went.
     /// </summary>
     private static SettingsSubmenu Account(ISettingsMenuHost settings, IAccountsMenuHost host, AccountInfo account)
     {
@@ -99,12 +98,6 @@ public static partial class SettingsMenu
         }
 
         lines.Add(new SettingsSeparator(key + "/-own"));
-        if (ProviderCatalog.Of(account.Provider).SignIn.Find<OAuthDeviceCode>() is { GrantPage: { } grant })
-        {
-            lines.Add(new SettingsCommand(key + "/grant", Str.SignIn_GrantPage.Text(), Glyphs.Link, () => host.Open(grant)));
-            lines.Add(new SettingsNote(key + "/grant/note", Str.SignIn_GrantPageDesc.Format(("provider", provider))));
-        }
-
         lines.Add(new SettingsAsk(
             key + "/nickname",
             Str.Connect_Field_Nickname.Text(),
@@ -149,8 +142,8 @@ public static partial class SettingsMenu
     }
 
     /// <summary>
-    /// [S-3552] The way back in for an account that needs it, in its card: the sign-in that added it (the
-    /// browser, a code), which replaces its sign-in in place; for a password server or a token, its form's lines.
+    /// [S-3552] The way back in for an account that needs it, in its card: the browser sign-in,
+    /// which replaces its sign-in in place; for a password server, its form's lines.
     /// </summary>
     private static IEnumerable<SettingsLine> SignInAgain(IAccountsMenuHost host, AccountInfo account, string row)
     {
@@ -159,14 +152,7 @@ public static partial class SettingsMenu
             return FormLines(host, form, row);
         }
 
-        var module = ProviderCatalog.Of(account.Provider);
-        var member = module.SignIn.Members.FirstOrDefault(m => m is not AnonymousAuth);
-        if (member is PastedToken)
-        {
-            return FormLines(host, host.Menu.Token(account.Provider), row);
-        }
-
-        return member is null ? [] : SignInLines(host, account.Provider, member, row, Str.Shell_Accounts_Reconnect.Text());
+        return ProviderCatalog.Of(account.Provider).SignIn is null ? [] : SignInLines(host, account.Provider, row, Str.Shell_Accounts_Reconnect.Text());
     }
 
     /// <summary>
@@ -177,7 +163,7 @@ public static partial class SettingsMenu
     private static List<SettingsLine> AddAccount(IAccountsMenuHost host)
     {
         var lines = new List<SettingsLine>();
-        foreach (var provider in ProviderCatalog.Offered.Where(p => p.SignIn.Members.Any(m => m is not AnonymousAuth)))
+        foreach (var provider in ProviderCatalog.Offered.Where(p => p.SignIn is not null))
         {
             lines.Add(Provider(host, provider));
         }
@@ -211,50 +197,28 @@ public static partial class SettingsMenu
         => string.Join(", ", SyncStats.Summarize(ProviderCatalog.FeaturesOf(provider), []).Select(k => SyncStats.Label(k.Kind)));
 
     /// <summary>
-    /// [S-3553] [S-20337] A provider in "Add an account": a card named for it, what it brings under its name, opening on its ways
-    /// in: a sign-in's command with what stands under it, a pasted token's form (a section of its own beside another way in).
+    /// [S-3553] [S-20337] A provider in "Add an account": a card named for it, what it brings under its name, opening on its
+    /// sign-in's command with what stands under it.
     /// </summary>
     private static SettingsSubmenu Provider(IAccountsMenuHost host, IProviderModule provider)
     {
         var row = Keys.AddAccount + "/" + provider.Id.Value;
-        var members = provider.SignIn.Members.Where(m => m is not AnonymousAuth).ToList();
-        var ways = new List<SettingsLine>();
-        foreach (var member in members)
-        {
-            switch (member)
-            {
-                case PastedToken when members.Count == 1:
-                    ways.AddRange(FormLines(host, host.Menu.Token(provider.Id), row));
-                    break;
-                case PastedToken:
-                    ways.Add(new SettingsSubmenu(row + "/token", Str.SettingsPages_Accounts_Token.Text(), null, FormLines(host, host.Menu.Token(provider.Id), row + "/token")) { Inline = true });
-                    break;
-                case OAuthDeviceCode:
-                    ways.AddRange(SignInLines(host, provider.Id, member, row + "/code", Str.SettingsPages_Accounts_SignInCode.Text()));
-                    break;
-                default:
-                    ways.AddRange(SignInLines(host, provider.Id, member, row + "/browser", Str.SettingsPages_Accounts_SignInBrowser.Text()));
-                    break;
-            }
-        }
-
-        // [S-3729] A token's section opens in the card.
+        var ways = SignInLines(host, provider.Id, row + "/browser", Str.SettingsPages_Accounts_SignInBrowser.Text()).ToList();
         return new SettingsSubmenu(row, provider.Label.Text(), ProviderGlyph(provider.Id), ways) { Card = true, Inline = true, Picture = provider.Logo, Caption = Brings(provider.Id) };
     }
 
     /// <summary>
-    /// [S-1783] [S-9919] A sign-in's line and what stands under it: greyed, with why, where this build
-    /// cannot start it ([S-536]); while it waits, how far it is (a ring), the code to enter with Copy
-    /// code and the page it is entered on (a device code), and Cancel; once back, who it signed in or
+    /// [S-1783] A sign-in's line and what stands under it: greyed, with why, where this build
+    /// cannot start it ([S-536]); while it waits, how far it is (a ring) and Cancel; once back, who it signed in or
     /// why it did not.
     /// </summary>
-    private static IEnumerable<SettingsLine> SignInLines(IAccountsMenuHost host, ProviderId provider, ServiceAuth member, string row, string text)
+    private static IEnumerable<SettingsLine> SignInLines(IAccountsMenuHost host, ProviderId provider, string row, string text)
     {
         var status = host.Menu.Status(row);
-        var unavailable = member is OAuthPkceLoopback ? host.Unavailable(provider) : null;
+        var unavailable = host.Unavailable(provider);
         var lines = new List<SettingsLine>
         {
-            new SettingsCommand(row, text, Glyphs.OpenExternal, () => host.SignIn(provider, member, row))
+            new SettingsCommand(row, text, Glyphs.OpenExternal, () => host.SignIn(provider, row))
             {
                 Disabled = unavailable is not null || status is { Busy: true },
 
@@ -263,16 +227,6 @@ public static partial class SettingsMenu
             },
             StatusNote(host, row),
         };
-
-        if (status is { Code: { } code })
-        {
-            lines.Add(new SettingsReading(row + "/code", Str.SettingsAccounts_Code.Text(), null, code));
-            lines.Add(new SettingsCommand(row + "/copy", Str.SignIn_CopyCode.Text(), Glyphs.Copy, () => host.Copy(code)) { Said = Str.Common_Copied.Text() });
-            if (status.Page is { } page)
-            {
-                lines.Add(new SettingsCommand(row + "/page", Str.SignIn_OpenPage.Text(), Glyphs.Link, () => host.Open(page)));
-            }
-        }
 
         if (status is { Busy: true })
         {
@@ -322,7 +276,7 @@ public static partial class SettingsMenu
 
         var password = new SettingsField(
             prefix + "/password",
-            (form.Kind == AccountFormKind.Token ? Str.SignIn_Token : Str.Connect_Field_Password).Text(),
+            Str.Connect_Field_Password.Text(),
             null,
             string.Empty,
             Writes(form.SetPassword))
@@ -383,32 +337,18 @@ public static partial class SettingsMenu
 
                 lines.Add(Field("nickname", Str.Connect_Field_Nickname, form.Nickname, Str.Shell_Accounts_Optional.Text(), form.SetNickname));
                 break;
-
-            default:
-                var module = ProviderCatalog.Of(form.Provider);
-                lines.Add(new SettingsNote(prefix + "/explain", Str.SignIn_PasteExplain.Format(("provider", module.Label.Text()))));
-                if (module.SignIn.Find<PastedToken>() is { } paste)
-                {
-                    lines.Add(new SettingsCommand(prefix + "/create", Str.SignIn_CreateToken.Text(), Glyphs.Link, () => host.Open(paste.TokenPage)));
-                }
-
-                lines.Add(password);
-                break;
         }
 
         var problem = form.Problem;
         lines.Add(new SettingsSeparator(prefix + "/-try"));
         lines.Add(new SettingsNote(prefix + "/missing", busy || form.Outcome is not null ? string.Empty : problem ?? string.Empty));
-        if (form.Kind != AccountFormKind.Token)
+        lines.Add(new SettingsCommand(prefix + "/test", Str.SettingsAccounts_Test.Text(), Glyphs.Network, () => host.Try(form, AccountTry.Test))
         {
-            lines.Add(new SettingsCommand(prefix + "/test", Str.SettingsAccounts_Test.Text(), Glyphs.Network, () => host.Try(form, AccountTry.Test))
-            {
-                Disabled = busy || problem is not null,
-            });
-            lines.Add(TryNote(form, AccountTry.Test, prefix + "/test/status"));
-        }
+            Disabled = busy || problem is not null,
+        });
+        lines.Add(TryNote(form, AccountTry.Test, prefix + "/test/status"));
 
-        lines.Add(new SettingsCommand(prefix + "/add", (form.Kind == AccountFormKind.Token ? Str.SignIn_AddAccount : Str.Common_Add).Text(), Glyphs.Add, () => host.Try(form, AccountTry.Add))
+        lines.Add(new SettingsCommand(prefix + "/add", Str.Common_Add.Text(), Glyphs.Add, () => host.Try(form, AccountTry.Add))
         {
             Disabled = busy || problem is not null,
         });
@@ -419,7 +359,7 @@ public static partial class SettingsMenu
     /// <summary>[S-3555] Under Test or Add: "Checking…" while that try is out, how it went once it is back, nothing otherwise.</summary>
     private static SettingsNote TryNote(AccountForm form, AccountTry what, string key)
         => form.Busy == what
-            ? new SettingsNote(key, (form.Kind == AccountFormKind.Token ? Str.SignIn_CheckingToken : Str.Shell_Accounts_Checking).Text()) { Busy = true }
+            ? new SettingsNote(key, Str.Shell_Accounts_Checking.Text()) { Busy = true }
             : form.Outcome is { } outcome && outcome.Tried == what
                 ? new SettingsNote(key, outcome.Text) { Critical = outcome.Failed }
                 : new SettingsNote(key, string.Empty);

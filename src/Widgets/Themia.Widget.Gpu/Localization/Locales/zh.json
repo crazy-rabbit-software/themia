@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "单张显卡的负载",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "没有图形适配器"
 }

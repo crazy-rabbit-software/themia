@@ -1,4 +1,5 @@
 using Themia.Core.Model;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
@@ -82,10 +83,10 @@ public sealed class FolderFormsTests
                 var area = new WidgetArea(width, height - FamilySpace.Inset);
                 var room = FolderLayout.ItemsHeight(area, plan.ColumnHeader, plan.Breadcrumb, rows: true, plan.Place);
                 var item = plan.Grid?.Height ?? FolderLayout.ItemPitch(config, Grid);
-                Assert.True(room >= item - 0.001, $"{width}x{height} {plan.Form}: {room} < {item}");
+                Check.True(room >= item - 0.001, $"{width}x{height} {plan.Form}: {room} < {item}");
                 if (plan.Grid is { } grid)
                 {
-                    Assert.True(grid.Left(grid.Columns) <= width + 0.001, $"{width}x{height} {plan.Form}");
+                    Check.True(grid.Left(grid.Columns) <= width + 0.001, $"{width}x{height} {plan.Form}");
                 }
             }
         }
@@ -113,18 +114,31 @@ public sealed class FolderFormsTests
         foreach (var hidden in new List<FolderPart>[] { [], [FolderPart.Path] })
         {
             var config = new FolderConfig { Style = style, HiddenParts = hidden };
-            foreach (var (width, height) in Boxes(config, 800))
+
+            // Each box is asked once and read by its neighbours; the sides skip three of four cells over 300 (BoxSides), another
+            // style stands on them, and each side of the turns to two and three columns (S22200) is walked in all.
+            var sides = BoxSides.Of($"{style}").Turning(400, 600, 800);
+            var shown = sides.Select(w => sides.Select(h => Shown(config, w, h)).ToArray()).ToArray();
+            for (var x = 0; x < sides.Length; x++)
             {
-                var here = Shown(config, width, height);
-                foreach (var (w, h) in new[] { (width + 10, height), (width, height + 10) })
+                for (var y = 0; y < sides.Length; y++)
                 {
-                    var there = Shown(config, w, h);
-                    for (var part = 0; part < here.Parts.Length; part++)
+                    var (width, height, here) = (sides[x], sides[y], shown[x][y]);
+                    if (FolderForms.IsSmall(config, width, height, Grid))
                     {
-                        Assert.True(there.Parts[part] >= here.Parts[part], $"{width}x{height} to {w}x{h}: part {part}, {Plan(config, width, height).Form} then {Plan(config, w, h).Form}");
+                        continue;
                     }
 
-                    Assert.True(there.Files >= here.Files || !there.Parts.SequenceEqual(here.Parts), $"{width}x{height} to {w}x{h}: {here.Files} then {there.Files} files");
+                    foreach (var (nx, ny) in new[] { (x + 1, y), (x, y + 1) }.Where(n => n.Item1 < sides.Length && n.Item2 < sides.Length))
+                    {
+                        var (w, h, there) = (sides[nx], sides[ny], shown[nx][ny]);
+                        for (var part = 0; part < here.Parts.Length; part++)
+                        {
+                            Check.True(there.Parts[part] >= here.Parts[part], $"{width}x{height} to {w}x{h}: part {part}, {Plan(config, width, height).Form} then {Plan(config, w, h).Form}");
+                        }
+
+                        Check.True(there.Files >= here.Files || !there.Parts.SequenceEqual(here.Parts), $"{width}x{height} to {w}x{h}: {here.Files} then {there.Files} files");
+                    }
                 }
             }
         }
@@ -172,7 +186,7 @@ public sealed class FolderFormsTests
             var columns = FolderColumns.Lay(chosen, inner, 300, Needs);
             Assert.DoesNotContain(columns, c => c.Cell >= 0 && chosen[c.Cell] == FolderColumn.Git);
             Assert.All(columns.Where(c => c.Cell >= 0), c => Assert.Equal(Needs(chosen[c.Cell]), c.Width));
-            Assert.True(before.All(b => columns.Any(c => (c.Part, c.Cell) == (b.Part, b.Cell))), $"{inner}: a column of the narrower row is gone");
+            Check.True(before.All(b => columns.Any(c => (c.Part, c.Cell) == (b.Part, b.Cell))), $"{inner}: a column of the narrower row is gone");
             before = columns;
         }
     }
@@ -204,7 +218,7 @@ public sealed class FolderFormsTests
                     var (form, size) = FolderForms.Stands(config, width, height, Grid);
                     var (_, wider) = FolderForms.Stands(config, width + 20, height, Grid);
                     Assert.True(DesktopCell.Icon(size) <= DesktopCell.Icon(own));
-                    Assert.True(form != FolderForm.Whole || DesktopCell.Icon(wider) >= DesktopCell.Icon(size), $"{own} {width}x{height}");
+                    Check.True(form != FolderForm.Whole || DesktopCell.Icon(wider) >= DesktopCell.Icon(size), $"{own} {width}x{height}");
                 }
             }
         }

@@ -43,8 +43,8 @@ the host's history under its config is the module host's `ClipboardHostTests`.
   text: a stored one draws Compact and stays stored (root [S-21607]). One column at every width, as any sentence (root [S-21600]). Tests `ClipboardTests.S22105_`.
 - **[S-22106]** **Only a colour has a lead**: a 16 disc of it (a data colour, [S-6705]); any other text starts on the inset, as a glyph for "text" says
   nothing. Tests `ClipboardTests.S22106_`.
-- **[S-22107]** **The same list from 110 x 100** (root [S-22720]), its title bar saying how many entries there are ("10 items", "10" where that has no room). **Its small forms** under that
-  (root [S-22110], `ClipboardSpec.Face`) have no count: the text on the clipboard now, its age, the texts after it; the widget's glyph where no text fits. Test
+- **[S-22107]** **The same list down to one row** (root [S-24220]; WR-194), its title bar from 110 x 100 (root [S-22720]) saying how many entries there are ("10 items", "10" where that has no room).
+  Under 100 wide the rows are a step smaller; under 60 wide or 30 high (root [S-22110], `ClipboardSpec.Face`) the text on the clipboard now; where no text fits how many there are, the widget's glyph for none. Test
   `ClipboardTests.S22107_`.
 - **[S-1443]** *(Its ladder retired by [S-11405].)* Clipboard ladder (`ClipboardLayout.Plan`) on the family's rows ([S-6711], [S-6712]): one
   row per entry, the preview the name, when it was copied the value (when shown), how much it is on the
@@ -53,9 +53,9 @@ the host's history under its config is the module host's `ClipboardHostTests`.
   only). Clear history is the card menu's line ([S-12481]), there only while there is something to clear.
   An empty or unwatched history says so inside the first of its "--" rows (root [S-16959]). A preview card never subscribes
   to the real clipboard; its `sample` state is a fixed history.
-- **[S-1444]** It is a kit list ([S-7074], `ClipboardSpec`): a row's menu is the kit's (`KitMenu`): Copy, then Remove
+- **[S-1444]** It is a kit list on the item base ([S-16958], `ClipboardSpec`): a row's menu is the kit's (`KitMenu`): Copy, then Remove
   (its Delete); Clear history is the card menu's line alone, confirmed ([S-1500]). A click copies the entry back
-  (`KitSpec.ClickRuns`, [S-7075]), as do a double-click and Enter; an entry's id is its text's fingerprint
+  ([S-7075]), as does Enter; an entry's id is its text's fingerprint
   (`ClipboardSpec.Id`), never the text. Its time is the kit's compact age ("4m", "3h", "2d"). Needs a live pass.
 - **[S-1561]** Clipboard takes the lease with the kit's one key map ([S-7020]): Up/Down/PgUp/PgDn/Home/End move a
   cursor, Enter copies the entry back, Ctrl+C copies it, Delete removes it from the history (the cursor stays on the

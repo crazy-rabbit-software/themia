@@ -24,9 +24,6 @@ namespace Themia.Core.Model;
 /// </summary>
 public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitConfig, IInterests, IChoosesAccounts, Themia.Sdk.Parts.IHasDetails<EmailDetail>
 {
-    /// <summary>[S-18649] Its tiles carry no reading (WR-51): a message's time is a text at the end.</summary>
-    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
-
     /// <summary>[S-18840] The head's title as the user renamed it; empty: the kind's own word (root [S-18802]).</summary>
     public string Title { get; set; } = string.Empty;
 
@@ -93,8 +90,6 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitCo
     IReadOnlyList<string> IKitConfig.AccountIds => EffectiveAccountIds;
 
     KitShow IKitConfig.Shows => KitShow.When | KitShow.Subtitle;
-
-    KitChoices IKitConfig.Choices => new(KitShow.When | KitShow.Subtitle, []) { Rows = new KitRowsChoice(((IKitRows)this).Rows, 1) };
 
     /// <summary>
     /// [S-541] The accounts to merge into the list, by id. Empty means every mail account Themia is

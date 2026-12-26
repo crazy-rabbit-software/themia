@@ -68,7 +68,6 @@ internal static class ListDrawCheck
 
             var tiers = SizeFit.CheckedAt(SizeFit.Of(picked.Id, null));
             var tier = tiers.FirstOrDefault(t => t.Name == "natural") is { Width: > 0 } natural ? natural : tiers[0];
-            host.FixtureState = State;
             WidgetRender.Place(page, host, picked.Id, null, [tier], cards);
             var what = $"{Kind} {State} {tier.Width:0}x{tier.Height:0}";
             await RenderHarness.SettleAsync(page, what).ConfigureAwait(true);

@@ -9,7 +9,7 @@ Owning files: everything in this folder: `ClockModule.cs` (descriptor, natural s
 `ClockFormatter.cs` (the reading, the city's line, what the plan is given), `WordClock.cs`, `ZoneCatalog*.cs`
 (the zone table and picker), `ClockView.cs`, `ClockMenu.cs` (its page's lines), `Preview/` (Debug renders),
 `Localization/Locales/` (its own `ClockStr`, the word clock's rules among them); in the SDK `Faces/ClockPlan.cs` (what a card
-holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTests` in `tests/Themia.Core.Tests`.
+holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTests` and `ClockBoxTests` (every rule over the boxes, a class a face and ground) in `tests/Themia.Core.Tests`.
 
 - **[S-50]** 24-hour time is zero-padded; 12-hour time is not, and carries AM/PM. Midnight and noon
   read as **12**, not 0.
@@ -98,12 +98,6 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   says after its name ([S-21474]); offered while a city is chosen ([S-20386]).
 - **[S-1486]** `ClockConfig.Repair`: unknown enum values and unknown zone ids are repaired to
   defaults on load, each logged.
-- **[S-1476]** *(Retired, group G5, 2026-10-29: the clock's own Label and date size, Small / Default /
-  Large, `ClockConfig.TextSize`, its menu line and its strings. The line under the time is the
-  readout's step's line under ([S-6701], [S-21473]), and the size of text is ⚙ › Appearance's text size
-  for every widget (one setting, one level, [S-3590]). A stored `textSize` is an unknown property and is
-  not read, [S-1050].)*
-- **[S-1477]** *(Retired with [S-1476]: `ClockText` is gone.)*
 - **[S-1478]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Under Style, what the style draws ([S-6074]): its parts' card, Details, holding Seconds
   ([S-19003], no Size, [S-2449] retired); then
@@ -113,18 +107,14 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   on the same level Offset (None / From UTC / From local; user request 2026-10-19: what is shown is
   chosen on the first level, never inside a search). The 12- or 24-hour clock every widget tells time
   on is ⚙ › Language & region's alone: the clock follows it, no link row ([S-3590], [S-3749]). (Tests `ClockMenuTests`.)
-- **[S-6744]** *(Retired by [S-12805]: the Date style is the Date widget, `src/Widgets/Themia.Widget.Date`.)*
-- **[S-1489]** *(Retired: the debug widget gallery and its fixtures are gone, [S-1863].)*
 - **[S-5300]**..**[S-5304]** *(Retired by [S-12805]: the clock's Date style went to its own widget again,
   `date`, [S-10800]; a stored `"style": "date"` is repaired to Digital like any unknown style, [S-6004], and a
   stored `showDate` is an unknown property, not read, [S-1050].)*
-- **[S-2028]** *(Retired by [S-23300]: a click opened Windows' Clock app.)*
 - **[S-23300]** **A click on the clock does nothing** (owner, 2026-12-25: "you should not be able to click the clock to open the windows
   clock"): it opens nothing and does not light under the pointer. Test `ClockOpenTests.S23300_`.
 - **[S-15802]** **A zone this Windows lacks keeps the face and says why** (WR-10): a clock whose chosen zone does not
   resolve (`ClockConfig.ZoneMissing`: unknown, or missing on this Windows) tells local time ([S-53]) and says so in the city's
   place, "Zone not found, local time" (`ClockFormatter.City`, `clock.zoneMissing`), with nothing after it. The Debug state `noZone` draws it.
-- **[S-15803]** *(Retired by [S-23300]: the card lit under the pointer as one item, for the click that opened the Clock app.)*
 - **[S-20386]** **An offset only beside a city** (WR-136): this PC's own time has no line to say it in, so Offset is offered while a zone is
   chosen (`ClockConfig.ShownSettings`), and going back to this PC's zone sets it to None (`ShowZone`). Test `ClockMenuTests.S20386_`.
 - **[S-21473]** **The clock's plan** (`ClockFace`, in the SDK, pure): each style's face for a card's width and height, every place a whole DIP. The
@@ -135,7 +125,7 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   in a card too low or narrow for them. **Analog**: the time in figures wherever a dial of 48 or more has the room for it, by the widest time and never by the card's shape: beside the
   dial or under it, whichever leaves the larger dial (a city stands under it unless the card is clearly wider than high, 1.5 to 1: the dial is the picture there); so it stands in every larger card too, and a larger card's dial is never the smaller (`FaceGrowth.Hold`).
   **Words**: up to four lines, on the largest step that holds every sentence of the day whole; no sentence is cut. **Flip**: leaves of 1.4 by 1.3 of their figures,
-  side by side or one over the other, by the card alone: a city's name has leaves of 20 where it leaves no room for those of 28; the seconds of the figures in a card too low for leaves stand only where the leaves of a higher card hold them, so they never leave as it grows. Tests `ClockPlanTests.S21473_` walk 20 to 800 on both axes, in 12 and 24 hours, with seconds and a city, on both grounds.
+  side by side or one over the other, by the card alone: a city's name has leaves of 20 where it leaves no room for those of 28; the seconds of the figures in a card too low for leaves stand only where the leaves of a higher card hold them, so they never leave as it grows. Tests `ClockBoxTests.S21473_` walk 20 to 800 on both axes, in 12 and 24 hours, with seconds and a city, on both grounds.
 - **[S-21474]** **A city's line**: the zone's city, then how far it is from this PC's time and, where its date is another, "tomorrow" or "yesterday" first:
   "Tokyo · tomorrow, 8h ahead", half hours and quarters whole ("4h 45m ahead"), the offset left out before the day, the day before the
   city. The day is one comparison of the two dates (`ClockFormatter.Relations`). In a low card the city stands at the left inset and the time ends at the right one.
@@ -148,7 +138,7 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   (`FamilyType.Fitted`, the family's one size that is no step), so the figures stand no more than 4 from the nearer pair of the box's edges, a pixel or two kept for
   what round figures reach over their line, and the room its first digit and its last letter keep at their own sides let over the box's ends. Flip's leaves are fitted the same way; Words takes the largest size at which every sentence of the day stands whole, so a
   short sentence, or one that breaks between two sizes, stands further in. A city's line stays on the steps, by the box's height. Where a fact joins, the
-  time gives way to it; between boxes that say the same a larger one never draws it smaller. On a card the steps stay. Tests `ClockPlanTests.S21481_`.
+  time gives way to it; between boxes that say the same a larger one never draws it smaller. On a card the steps stay. Tests `ClockBoxTests.S21481_`, `ClockPlanTests.S21481_`.
 - **[S-21475]** **Cut styles**: a clock saved as Stacked, Minimal, Thin row, Row or Tile is Digital, the default an unknown style is repaired to, logged ([S-6004]):
   it stacks by itself in a tall card and names its city in a low one.
 - **[S-21478]** **The dial** (`DialPlan`, pure; `DialView`): the quarters from a side of 28, the hours from 60, the minutes from 120 and the numerals from 170, its

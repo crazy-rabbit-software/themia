@@ -44,28 +44,7 @@ public static class CalendarText
     /// </summary>
     private static int Index(DayOfWeek day) => (int)day is var raw && raw is >= 0 and < 7 ? raw : 0;
 
-    /// <summary>The seven column headers, in the order a week starting on <paramref name="weekStart"/> runs.</summary>
-    public static IReadOnlyList<string> WeekdayHeaders(DayOfWeek weekStart, Locale? locale = null)
-    {
-        var headers = new string[7];
-        var first = Index(weekStart);
-
-        for (var i = 0; i < 7; i++)
-        {
-            headers[i] = WeekdayInitial((DayOfWeek)((first + i) % 7), locale);
-        }
-
-        return headers;
-    }
-
     /// <summary>A short date: <c>Feb 3</c> / <c>3. Feb.</c>. The year is left off, because a heatmap only ever spans one.</summary>
     public static string ShortDate(LocalDay day, Locale? locale = null)
         => LocaleFormat.Date(locale ?? Strings.Current, day.Date, DateStyle.MonthDayShort);
-
-    /// <summary>
-    /// The whole day, as a sentence a screen reader reads correctly: <c>Tuesday, February 3, 2026</c>.
-    /// Carries the year, because this is the form used where there is nothing else on screen to supply it.
-    /// </summary>
-    public static string FullDate(LocalDay day, Locale? locale = null)
-        => LocaleFormat.Date(locale ?? Strings.Current, day.Date, DateStyle.Full);
 }

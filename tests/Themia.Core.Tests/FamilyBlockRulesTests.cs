@@ -124,18 +124,6 @@ public sealed class FamilyBlockRulesTests
     }
 
     [Fact]
-    public void S2270_a_read_row_of_a_list_that_tells_unread_by_its_names_has_a_secondary_name()
-    {
-        var read = RowRules.Roles(RowKind.List, quiet: true);
-        var unread = RowRules.Roles(RowKind.List);
-
-        Assert.Equal(ColourRole.TextSecondary, read.Name);
-        Assert.Equal(ColourRole.TextPrimary, unread.Name);
-        Assert.Equal((unread.Value, unread.Second, unread.Third), (read.Value, read.Second, read.Third));
-        Assert.Equal(ColourRole.TextDisabled, RowRules.Roles(RowKind.List, available: false, quiet: true).Name);
-    }
-
-    [Fact]
     public void S6712_only_whole_rows_fit()
     {
         Assert.Equal(6, RowRules.Fit(180, 1));
@@ -153,57 +141,6 @@ public sealed class FamilyBlockRulesTests
         Assert.Equal(new StatusLook(ColourRole.TextTertiary, MainAction: true), StatusRules.Look(StatusKind.Setup));
         Assert.Equal(new StatusLook(ColourRole.Caution, MainAction: false), StatusRules.Look(StatusKind.Problem));
         Assert.Equal(new StatusLook(ColourRole.TextTertiary, MainAction: false), StatusRules.Look(StatusKind.Empty));
-    }
-
-    [Fact]
-    public void S6715_on_is_the_whole_tile_in_the_accent_and_missing_is_disabled()
-    {
-        Assert.Equal(new TileRoles(ColourRole.Accent, null, ColourRole.TextOnAccent, ColourRole.TextOnAccent, ColourRole.TextOnAccentSecondary), TileRules.Roles(TileLook.Tile, TileState.On));
-        Assert.Equal(new TileRoles(null, null, ColourRole.TextPrimary, ColourRole.TextPrimary, ColourRole.TextSecondary), TileRules.Roles(TileLook.Tile, TileState.Off));
-        Assert.Equal(ColourRole.Accent, TileRules.Roles(TileLook.Round, TileState.On).Circle);
-        Assert.Null(TileRules.Roles(TileLook.Round, TileState.On).Fill);
-        Assert.Null(TileRules.Roles(TileLook.Round, TileState.Off).Circle);
-        var missing = TileRules.Roles(TileLook.Tile, TileState.Unavailable);
-        Assert.Null(missing.Fill);
-        Assert.Equal(ColourRole.TextDisabled, missing.Glyph);
-
-        // Half its circle, 16 at least; the whole box of a tile.
-        Assert.Equal(34, ButtonForms.GlyphIn(TileLook.Round, 68, 1));
-        Assert.Equal(16, ButtonForms.GlyphIn(TileLook.Round, 28, 1));
-        Assert.Equal(28, ButtonForms.GlyphIn(TileLook.Tile, 28, 1));
-    }
-
-    [Theory]
-    [InlineData(TileLook.Tile)]
-    [InlineData(TileLook.Round)]
-    public void S6736_unknown_is_secondary_critical_is_critical_and_neither_fills(TileLook look)
-    {
-        Assert.Equal(new TileRoles(null, null, ColourRole.TextSecondary, ColourRole.TextSecondary, ColourRole.TextSecondary), TileRules.Roles(look, TileState.Unknown));
-        Assert.Equal(new TileRoles(null, null, ColourRole.Critical, ColourRole.Critical, ColourRole.Critical), TileRules.Roles(look, TileState.Critical));
-        Assert.Equal(new TileRoles(null, null, ColourRole.TextDisabled, ColourRole.TextDisabled, ColourRole.TextDisabled), TileRules.Roles(look, TileState.Unavailable));
-
-        // The accent is only for on, never for text on the card.
-        foreach (var state in Enum.GetValues<TileState>())
-        {
-            var roles = TileRules.Roles(look, state);
-            Assert.NotEqual(ColourRole.Accent, roles.Label);
-            Assert.NotEqual(ColourRole.Accent, roles.State);
-            Assert.NotEqual(ColourRole.Accent, roles.Glyph);
-            Assert.Equal(state == TileState.On, roles.Fill is not null || roles.Circle is not null);
-        }
-    }
-
-    [Theory]
-    [InlineData(28, 37.333)]
-    [InlineData(96, 128)]
-    [InlineData(12, 16)]
-    public void S15740_a_ringed_glyph_is_the_mark_and_its_ring_stands_round_it(double glyph, double ring)
-    {
-        // The ring's room no longer stands between the glyph and its name (WR-7): the glyph is the mark at its step, the
-        // ring three quarters out from it, drawn past the mark's box.
-        Assert.Equal(ring, TileRules.RingAround(glyph), 3);
-        Assert.Equal(TileRules.RingShare, glyph / TileRules.RingAround(glyph), 6);
-        Assert.Equal(0, TileRules.RingAround(0));
     }
 
     [Fact]
@@ -284,33 +221,6 @@ public sealed class FamilyBlockRulesTests
     public void S6707_no_delta_always_stands_beside()
         => Assert.True(ReadoutRules.Fold(FamilyType.Big40, new ReadoutText("1.0675", " EUR"), "", 200).DeltaBeside);
 
-    [Fact]
-    public void S11882_a_toggles_or_power_buttons_card_is_resized_freely_from_its_glyph_alone()
-    {
-        // Owner, 2026-11-15: "widgets like the toggle buttons should not have size limitations".
-        foreach (var stateLine in new[] { true, false })
-        {
-            var tile = TileRules.Sizing(TileLook.Tile, stateLine);
-            Assert.Empty(tile.Problems());
-            Assert.Equal(tile, TileRules.Sizing(TileLook.Round, stateLine));
-
-            // The least is its face at its floor ([S-12806], [S-16705]); the most is large on both axes, each free.
-        }
-
-        // Where a new one lands, as the Medium tiles were: a toggle 116, a power button 100.
-        Assert.Equal(new SizeDip(116, 116), TileRules.Sizing(TileLook.Tile).Natural);
-        Assert.Equal(new SizeDip(100, 100), TileRules.Sizing(TileLook.Tile, stateLine: false).Natural);
-    }
-
-    [Theory]
-    [InlineData(1, 4)]
-    [InlineData(2, 2)]
-    [InlineData(3, 2)]
-    [InlineData(0, 4)]
-    [InlineData(9, 2)]
-    public void S12807_a_rows_band_is_what_its_height_leaves_over_and_under_its_text(int lines, double band)
-        => Assert.Equal(band, FamilyShape.RowBand(lines));
-
     [Theory]
     [InlineData(10, 28)]    // 12 + 28 = 40: four cells
     [InlineData(12, 24)]    // 12 + 24 = 36: three cells of 12
@@ -326,12 +236,9 @@ public sealed class FamilyBlockRulesTests
     }
 
     [Fact]
-    public void S12834_a_line_on_the_cards_top_edge_and_a_field_over_rows_end_on_grid_lines()
+    public void S12834_a_field_over_rows_ends_on_a_grid_line()
     {
         var grid = ItemGrid.Default();
-
-        // The compact state or Set up line on the card's top edge: a row of 28 in whole cells.
-        Assert.Equal(30, LineRules.EdgeRow(grid), 6);
 
         // A widget's search field: the family's control of 28 from where it stands, grown to the next grid line.
         Assert.Equal(28, LineRules.Under(grid, FamilySpace.Inset, FamilyShape.Button), 6);

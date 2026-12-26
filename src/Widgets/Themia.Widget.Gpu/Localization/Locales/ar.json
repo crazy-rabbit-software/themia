@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "حمل بطاقة رسومات واحدة",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "لا يوجد محول رسومات"
 }

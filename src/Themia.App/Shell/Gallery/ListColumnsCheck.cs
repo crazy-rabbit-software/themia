@@ -86,7 +86,6 @@ internal static class ListColumnsCheck
         var cards = new List<WidgetCard>();
         try
         {
-            host.FixtureState = Sample;
             WidgetRender.Place(page, host, kind, null, [new CheckedSize(Sample, width, 250)], cards);
             await RenderHarness.SettleAsync(page, $"{Scope} {kind}").ConfigureAwait(true);
             if (cards[0].View is IWidgetPreviewState preview && preview.PreviewStates.Contains(Sample))

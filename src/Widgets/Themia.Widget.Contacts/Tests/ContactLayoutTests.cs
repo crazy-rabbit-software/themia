@@ -1,6 +1,7 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Office;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -54,14 +55,14 @@ public sealed class ContactLayoutTests
                         foreach (var spot in spots)
                         {
                             var b = spot.Box;
-                            Assert.True(b.X >= 0 && b.Y >= 0 && b.X + b.Width <= width && b.Y + b.Height <= height - (bar ? 30 : 0), $"{at}: {spot.Slot} {b}");
-                            Assert.True(b.X == Math.Floor(b.X) && b.Y == Math.Floor(b.Y) && b.Width >= 1 && b.Height >= 1, $"{at}: {spot.Slot} {b}");
-                            Assert.All(spots.Where(o => o != spot), o => Assert.False(b.X < o.Box.X + o.Box.Width && o.Box.X < b.X + b.Width && b.Y < o.Box.Y + o.Box.Height && o.Box.Y < b.Y + b.Height, $"{at}: {spot.Slot} {b} on {o.Slot} {o.Box}"));
+                            Check.True(b.X >= 0 && b.Y >= 0 && b.X + b.Width <= width && b.Y + b.Height <= height - (bar ? 30 : 0), $"{at}: {spot.Slot} {b}");
+                            Check.True(b.X == Math.Floor(b.X) && b.Y == Math.Floor(b.Y) && b.Width >= 1 && b.Height >= 1, $"{at}: {spot.Slot} {b}");
+                            Assert.All(spots.Where(o => o != spot), o => Check.False(b.X < o.Box.X + o.Box.Width && o.Box.X < b.X + b.Width && b.Y < o.Box.Y + o.Box.Height && o.Box.Y < b.Y + b.Height, $"{at}: {spot.Slot} {b} on {o.Slot} {o.Box}"));
                             if (spot.Slot == ContactSlot.Tile)
                             {
                                 // What a tile says is whole, never cut.
                                 var room = b.Width - (spot.Middle ? 2 * FamilySpace.S1 : (2 * spot.Pad) + FamilyShape.Icon + FamilySpace.S3);
-                                Assert.All(spot.Text.Split('\n'), line => Assert.True(line.Length == 0 || Wide(line, spot.Step) <= room, $"{at}: {line} in {b}"));
+                                Assert.All(spot.Text.Split('\n'), line => Check.True(line.Length == 0 || Wide(line, spot.Step) <= room, $"{at}: {line} in {b}"));
                             }
                         }
                     }

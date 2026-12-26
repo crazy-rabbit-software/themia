@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "Ємність повного заряду",
   "details.battery.designCapacity": "Проєктна ємність",
   "details.battery.cycles": "Кількість циклів",
-  "details.battery.chargeRate": "Швидкість заряджання",
   "details.battery.dischargeRate": "Швидкість розряджання",
   "details.battery.voltage": "Напруга",
   "details.battery.temperature": "Температура",

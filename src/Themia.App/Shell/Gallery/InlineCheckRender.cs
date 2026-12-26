@@ -392,7 +392,6 @@ internal static class InlineCheckRender
         Canvas page, NoticeRender.RenderCardHost host, WidgetId kind, int? style, CheckedSize tier, string state)
     {
         var cards = new List<WidgetCard>();
-        host.FixtureState = HeadStates.Contains(state) ? "sample" : state;
         try
         {
             WidgetRender.Place(page, host, kind, style, [tier], cards);

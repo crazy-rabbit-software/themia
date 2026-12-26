@@ -9,7 +9,6 @@
   "styles.calendar.week": "ရက်သတ္တပတ်",
   "styles.calendar.year": "နှစ်",
   "widgetsA.calendar.allDayOn": "တစ်နေကုန် · {date}",
-  "widgetsA.calendar.birthday": "မွေးနေ့",
   "widgetsA.calendar.noEvents": "ဖြစ်ရပ် မရှိပါ",
   "widgetsA.calendar.previous": "ယခင်",
   "widgetsA.calendar.settings.agendaRange.days": {

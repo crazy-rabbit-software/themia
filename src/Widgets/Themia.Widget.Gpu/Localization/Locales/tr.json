@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "Tek bir ekran kartının yükü",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "Grafik bağdaştırıcısı yok"
 }

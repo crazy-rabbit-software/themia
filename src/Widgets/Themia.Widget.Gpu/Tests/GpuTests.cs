@@ -29,11 +29,4 @@ public sealed class GpuTests
         Assert.Equal(0, bad.Adapter);
         Assert.Empty(bad.Repair());
     }
-
-    [Fact]
-    public void S433_a_clone_keeps_the_adapter()
-    {
-        var copy = (GpuConfig)new GpuConfig { Adapter = 1 }.Clone();
-        Assert.Equal(1, copy.Adapter);
-    }
 }

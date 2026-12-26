@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows hat keinen Zugriff auf die Funkmodule gewährt",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth ist ausgeschaltet",
   "widgetsA.bluetooth.unknownDevice": "Unbekanntes Gerät",
-  "widgetsA.catalog.bluetooth.description": "Gekoppelte Geräte und ihr Akkustand",
-  "widget.battery.label": "Akku"
+  "widgetsA.catalog.bluetooth.description": "Gekoppelte Geräte und ihr Akkustand"
 }

@@ -130,7 +130,7 @@ internal sealed partial class DesktopWindow
     /// or dragged in from another display, will land — one per widget, at its offset in the block.
     /// Each traces the painted card, inside the gap, because that is what the user will see once it
     /// is there. Outlines are pooled: a ghost redraws on every pointer move. [S-13708] A desktop icon
-    /// is drawn as the desktop draws it instead (<see cref="ShowIconGhosts"/>).
+    /// is drawn as the desktop draws it instead (<see cref="IconGhosts"/>).
     /// </summary>
     public void ShowGhosts(IReadOnlyList<GhostOutline> outlines)
     {
@@ -142,7 +142,7 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        ShowIconGhosts([.. outlines.Where(o => o.Config is IDesktopItemConfig)], metrics);
+        Icons.Show([.. outlines.Where(o => o.Config is IDesktopItemConfig)], metrics, RasterScale);
         outlines = [.. outlines.Where(o => o.Config is not IDesktopItemConfig)];
         while (_ghosts.Count < outlines.Count)
         {
@@ -188,7 +188,7 @@ internal sealed partial class DesktopWindow
             ghost.Root.Visibility = Visibility.Collapsed;
         }
 
-        HideIconGhosts();
+        _icons?.Hide();
         HideGhostGrid();
     }
 
@@ -326,7 +326,7 @@ internal sealed partial class DesktopWindow
         SyncChrome();
         PlaceFlyout();
         HideGhost();
-        DropIconGhosts();
+        _icons?.Drop();
         GalleryAfterPlacing();
     }
 

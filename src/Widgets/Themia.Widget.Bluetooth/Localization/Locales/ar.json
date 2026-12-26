@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "لم يمنح Windows حق الوصول إلى أجهزة الراديو",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth متوقف",
   "widgetsA.bluetooth.unknownDevice": "جهاز غير معروف",
-  "widgetsA.catalog.bluetooth.description": "الأجهزة المقترنة وبطارياتها",
-  "widget.battery.label": "البطارية"
+  "widgetsA.catalog.bluetooth.description": "الأجهزة المقترنة وبطارياتها"
 }

@@ -92,11 +92,9 @@ public sealed class WeatherGraphsTests
 
     // ---- frame ---------------------------------------------------------------------------------
 
-        [Fact]
-    public void S6750_slots_sit_on_their_cells_middles_and_a_line_skips_gaps()
+    [Fact]
+    public void S6750_a_line_skips_gaps()
     {
-        Assert.Equal(5, HourGraphRules.X(0, 10, 100));
-        Assert.Equal(95, HourGraphRules.X(9, 10, 100));
         Assert.Equal([(0, 1), (3, 3), (5, 6)], ChartPlot.Runs([.. new double?[] { 1, 2, null, 4, null, 6, 7 }.Select((v, i) => new ChartSample(i, v ?? double.NaN))]));
     }
 

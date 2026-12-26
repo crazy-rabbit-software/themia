@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows نے ریڈیوز تک رسائی نہیں دی",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth بند ہے",
   "widgetsA.bluetooth.unknownDevice": "نامعلوم آلہ",
-  "widgetsA.catalog.bluetooth.description": "جوڑے گئے آلات اور ان کی بیٹری",
-  "widget.battery.label": "بیٹری"
+  "widgetsA.catalog.bluetooth.description": "جوڑے گئے آلات اور ان کی بیٹری"
 }

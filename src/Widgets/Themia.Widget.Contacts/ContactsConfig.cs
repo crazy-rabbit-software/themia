@@ -83,9 +83,6 @@ public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests,
 /// </summary>
 public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout, IHeaded
 {
-    /// <summary>[S-18649] Its tiles carry no reading (WR-51): a phone number is a text at the end.</summary>
-    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
-
     /// <summary>[S-15785] The list says so in its own state under its head, as the calendar does: no message of the card's over it.</summary>
     protected override bool InPlace => true;
 

@@ -55,9 +55,10 @@ public sealed partial class HeadFrame
     /// <summary>
     /// [S-21610] The kind's <paramref name="face"/> for a small card: where <paramref name="takes"/> says so of the card's size, it stands over the whole
     /// card in place of the head, the block and the body, with insets of its own. A message, a rolled-up widget, an open search and a rename win over it.
-    /// A kind with one never shows the frame's own headline, and where its face does not stand its title bar and its body do.
+    /// A kind with one never shows the frame's own headline, and where its face does not stand its title bar and its body do, the bar only where
+    /// <paramref name="barred"/> says so of the card's size (null: always).
     /// </summary>
-    public void SmallFace(FrameworkElement face, Func<SizeDip, bool> takes)
+    public void SmallFace(FrameworkElement face, Func<SizeDip, bool> takes, Func<SizeDip, bool>? barred = null)
     {
         ArgumentNullException.ThrowIfNull(face);
         ArgumentNullException.ThrowIfNull(takes);
@@ -66,7 +67,7 @@ public sealed partial class HeadFrame
             Children.Remove(_small);
         }
 
-        (_small, _takes) = (face, takes);
+        (_small, _takes, _barred) = (face, takes, barred);
         (face as IWidgetGroundAware)?.ApplyGround(_ground);
         SetRowSpan(face, 2);
         Children.Add(face);
@@ -75,6 +76,7 @@ public sealed partial class HeadFrame
 
     private FrameworkElement? _small;
     private Func<SizeDip, bool>? _takes;
+    private Func<SizeDip, bool>? _barred;
 
     /// <summary>
     /// [S-20793] The kind's own headline (the next meeting, today's temperature), read as the overview is told; null, or null
@@ -132,9 +134,10 @@ public sealed partial class HeadFrame
     private void Fit()
     {
         var keeps = !_card.IsMeasured || _up || _opening is { IsRunning: true } || _config.RolledUp || Head.Searching || Head.Renaming;
+        var size = new SizeDip(_card.Width, CardHeight);
         _form = keeps ? HeadForm.Bar
             : _takes is { } takes
-            ? takes(new SizeDip(_card.Width, CardHeight)) ? HeadForm.Headline : _place == HeadPlace.Hidden ? HeadForm.Body : HeadForm.Bar
+            ? takes(size) ? HeadForm.Headline : _place == HeadPlace.Hidden || _barred?.Invoke(size) == false ? HeadForm.Body : HeadForm.Bar
             : HeadForms.Fit(
                 _card.Width,
                 CardHeight,
@@ -250,9 +253,6 @@ public sealed partial class HeadFrame
         SetRowSpan(_face, 2);
         Children.Add(_face);
     }
-
-    /// <summary>[S-20793] What the kind's own <see cref="Headline"/> says is another, with no overview told again.</summary>
-    public void HeadlineChanged() => DrawHeadline();
 
     /// <summary>The headline as the kind has it now; nothing while the card shows more than it.</summary>
     private void DrawHeadline()

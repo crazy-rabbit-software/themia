@@ -1,3 +1,7 @@
 {
-  "widgetsC.moon.label": "چاند"
+  "widgetsC.moon.label": "چاند",
+  "widgetsC.moon.rise": "طلوع ماہتاب",
+  "widgetsC.moon.set": "غروب ماہتاب",
+  "widgetsC.moon.short.rise": "طلوع",
+  "widgetsC.moon.short.set": "غروب"
 }

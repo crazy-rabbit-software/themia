@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows రేడియోలకు యాక్సెస్ మంజూరు చేయలేదు",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth ఆఫ్ చేయబడింది",
   "widgetsA.bluetooth.unknownDevice": "తెలియని పరికరం",
-  "widgetsA.catalog.bluetooth.description": "జత చేసిన పరికరాలు మరియు వాటి బ్యాటరీ",
-  "widget.battery.label": "బ్యాటరీ"
+  "widgetsA.catalog.bluetooth.description": "జత చేసిన పరికరాలు మరియు వాటి బ్యాటరీ"
 }

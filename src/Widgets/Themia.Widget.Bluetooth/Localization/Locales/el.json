@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Τα Windows δεν έχουν δώσει πρόσβαση στους πομπούς",
   "widgetsA.bluetooth.status.radioOff": "Το Bluetooth είναι απενεργοποιημένο",
   "widgetsA.bluetooth.unknownDevice": "Άγνωστη συσκευή",
-  "widgetsA.catalog.bluetooth.description": "Συσκευές σε ζεύξη και η μπαταρία τους",
-  "widget.battery.label": "Μπαταρία"
+  "widgetsA.catalog.bluetooth.description": "Συσκευές σε ζεύξη και η μπαταρία τους"
 }

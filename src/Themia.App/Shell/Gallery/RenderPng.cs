@@ -50,7 +50,7 @@ internal static class RenderPng
         await EncodeAsync(path, bitmap.PixelWidth, bitmap.PixelHeight, pixels).ConfigureAwait(true);
     }
 
-    /// <summary>The fallback of Windows' in-app acrylic (<c>AcrylicInAppFillColorDefault</c>) in the design's theme: #2C2C2C dark, #FFFFFF light (as <see cref="FlyoutSurface"/>).</summary>
+    /// <summary>The fallback of Windows' in-app acrylic (<c>AcrylicInAppFillColorDefault</c>) in the design's theme: #2C2C2C dark, #FFFFFF light.</summary>
     public static Windows.UI.Color MenuGround => DesignApplier.Theme == ElementTheme.Light
         ? Windows.UI.Color.FromArgb(255, 0xFF, 0xFF, 0xFF)
         : Windows.UI.Color.FromArgb(255, 0x2C, 0x2C, 0x2C);

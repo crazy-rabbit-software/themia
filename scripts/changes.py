@@ -13,12 +13,12 @@ included), mapped by a cheap static rule, each pick printed with why:
 - the checks' own code and rules (gap-check, item-check, renders, docs/WIDGET-RULES.md), the build's shared files
   (Directory.Build.*, a csproj, the generators), a shared file that is not C# (a locale, XAML), or a file that declares
   no type: unsure, so every kind;
-- anything else (docs, SPEC.md, tests, the store) -> no kind.
+- anything else (docs, SPEC.md, docs/spec, tests, the store) -> no kind.
 
 Tests: a changed test file's classes; a module's change -> its own Tests/ classes and the host tests that name its
 types; shared code -> the test classes that name the types above, the classes whose tests are named after a SPEC tag
 on a changed line (S1234_), the modules' tests of the kinds it reaches, and the source-scanning guards (they read the
-sources); a file that is not code -> the classes that name it (a fixture, SPEC.md); the test projects' shared code, a
+sources); a file that is not code -> the classes that name it (a fixture); a file of rules (docs/spec, a SPEC.md) -> the classes that read them; the test projects' shared code, a
 csproj or Directory.Build.* -> everything.
 
 Three steps out or more is not followed: before an install or a merge the checks run over every kind changed since
@@ -229,6 +229,10 @@ def pick_tests(files, tags, index):
             add(index.tests[path], f'changed ({path})')
             continue
         name = os.path.basename(path)
+        if path.startswith('docs/spec/') or name == 'SPEC.md':
+            by(lambda i: '.Specs()' in i['text'] or f'"{name}"' in i['text'], lambda i: 'reads the rules')
+            if name != 'SPEC.md' or not module_of(path):
+                continue
         module = module_of(path)
         if module:
             if '/Tests/' in path:
@@ -256,7 +260,7 @@ def pick_tests(files, tags, index):
             changed_shared = True
         if path.startswith(('scripts/', 'tools/', '.claude/')):
             continue
-        # Anything else (a fixture, SPEC.md, a locale): the classes that name the file.
+        # Anything else (a fixture, a locale): the classes that name the file.
         stem = os.path.splitext(name)[0]
         by(lambda i: name in i['text'] or (len(stem) > 3 and f'"{stem}' in i['text']), lambda i: f'names {name}')
     if everything:

@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "সূর্যোদয়, সূর্যাস্ত ও দিনের আলো",
-  "widgetsC.sun.label": "সূর্য"
+  "widgetsC.sun.label": "সূর্য",
+  "widgetUi.daylight": "দিনের আলো",
+  "widgetsC.sunMoon.dawn": "ভোর",
+  "widgetsC.sunMoon.dusk": "গোধূলি",
+  "widgetsC.sunMoon.solarNoon": "সৌর দুপুর"
 }

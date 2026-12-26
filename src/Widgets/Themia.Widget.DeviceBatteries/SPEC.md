@@ -3,7 +3,7 @@
 The module `deviceBatteries` ([S-6911]): one list of the battery of every connected peripheral
 Windows reports one for (issue 146). Its tags are [S-10000]..[S-10099], this file's alone; the root
 `SPEC.md` holds the host's battery source (Peripheral batteries (DEVICE-BATTERIES), [S-4470]..[S-4473])
-and the kit ([S-7000]..[S-7073]).
+and the kit ([S-7000]..[S-7072]).
 
 Owning files: everything in this folder: `DeviceBatteriesModule.cs` (descriptor, view factory, menu
 lines, JSON context), `DeviceBatteriesConfig.cs` (an `IKitConfig`), `DeviceBatteriesRules.cs` (the
@@ -60,7 +60,6 @@ Verified live on the development PC (2026-11-07): a Sony WH-1000XM4 headset over
 disconnected). Not verified live (no such device here): Bluetooth LE GATT levels, device containers
 with `System.Devices.BatteryLife` (and their charging state), game controllers. A Logitech Unifying
 receiver here reports no battery to Windows and is correctly not listed.
-- **[S-11028]** *(Retired 2026-12-22, WR-124: no Rows setting, [S-19971].)*
 - **[S-16665]** A list with no battery to show keeps the face: "--" placeholders, why inside the first (WR-10, WR-41, root [S-16959]).
   A new list is Regular and stands three devices, 300 x 210. A click opens Bluetooth & devices, its menu that and Refresh.
 - **[S-16666]** Transparent, each device stands as a card of its own, one block from the next (root [S-20054]).

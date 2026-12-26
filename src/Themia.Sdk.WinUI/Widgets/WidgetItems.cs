@@ -6,8 +6,7 @@ namespace Themia.App.Shell;
 /// <summary>
 /// [S-814] Which elements of a widget are its items (rows, tiles, cells), so the shell can tell a press
 /// on one from a press on the widget's background — the one rule that clears a selection on a click
-/// into empty space, for every widget. <see cref="Widgets.RowFocus.Prepare"/> marks every row that
-/// carries a focus ring; a view whose items have none marks them here.
+/// into empty space, for every widget. The list bases mark their items; a view with items of its own marks them here.
 /// </summary>
 public static class WidgetItems
 {

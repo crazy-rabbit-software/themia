@@ -107,34 +107,6 @@ Retired:
 
 - **[S-21082]**, **[S-21085]**, **[S-21086]**, **[S-21087]**, **[S-21090]**, **[S-21091]**, **[S-21092]**, **[S-21093]** *(Retired 2026-12-25, WR-191: the ladder of
   forms, the band, the running line, the player's name; [S-22640].)*
-- **[S-650]** *(Retired by [S-1475], G5 2026-10-29: the transport is always the Controls row at the foot, so it never
-  stands beside the lines.)*
-- **[S-1475]** *(Retired with the split of 2026-11-12: the ladder of the art, the lines, the progress and the transport by
-  the card's size; nothing gives way now, [S-16502].)*
-- **[S-2155]** *(Retired with the split: the side cover is the Side cover style again, [S-16503].)*
-- **[S-6406]** *(Retired with the split: the styles Artwork and text, Full artwork and Text only; the styles are
-  [S-16500]'s.)*
-- **[S-6407]** *(Retired with [S-6406]; Full art is [S-16505].)*
-- **[S-11311]** *(Retired 2026-11-23, the owner: "now playing is still split into multiple widgets": the track atom, the
-  title over the artist and album over the transport, one height; it is the one widget's column now, [S-16500],
-  [S-16502].)*
-- **[S-11320]** *(Retired 2026-11-23, the owner: "now playing is still split into multiple widgets": the cover alone as
-  the widget `musicCover`, a square of 160 edge to edge; the cover is an element of the one widget, alone a picture filling
-  the card ([S-16507]), and a placed one folds into it ([S-16513]).)*
-- **[S-11330]** *(Retired 2026-11-23, the owner: "now playing is still split into multiple widgets": the progress alone as
-  the widget `musicProgress`, the seek bar between the elapsed time and the length, one row; the progress line is the one
-  widget's ([S-16502], [S-16510]), and a placed one folds into it ([S-16513]).)*
-- **[S-11331]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single
-  metric widgets stay")* Its scrub said on the view's links for a separate elapsed time.
-- **[S-14920]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay")* A widget a part (the song title, the artist, the album, the three transport buttons, the
-  elapsed time and the track's length as kinds of their own in a family Now playing); a placed part folds into the one
-  widget on load ([S-16513]).
-- **[S-14921]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay")* The texts as text kinds.
-- **[S-14922]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay")* The buttons as icon kinds.
-- **[S-15106]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay")* The times as text kinds.
-- **[S-15108]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay")* Every part an atom on the universal spacing.
-- **[S-15109]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay")* The elapsed time following a scrub through the view's links; the elapsed time
-  follows its own scrub ([S-16510], [S-1465]).
 - **[S-16502]**, **[S-17103]**, **[S-16516]**, **[S-19335]** *(Retired 2026-12-16 and 2026-12-17 with the plan of its own, [S-16500].)*
 - **[S-16503]**, **[S-16504]**, **[S-16505]**, **[S-16506]** *(Retired 2026-12-23, WR-172: the four styles Side cover, Stacked, Full art and
   Strip; two are left, [S-16500], [S-21080].)*

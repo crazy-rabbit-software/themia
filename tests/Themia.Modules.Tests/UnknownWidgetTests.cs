@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
 using Themia.Core.Storage;
 using Xunit;
@@ -13,13 +12,10 @@ namespace Themia.Modules.Tests;
 /// </summary>
 public sealed class UnknownWidgetTests
 {
-    private static string Fixture([CallerFilePath] string here = "")
-        => File.ReadAllText(Path.Combine(Path.GetDirectoryName(here)!, "Fixtures", "state-every-kind.json"));
-
-    /// <summary>The every-kind fixture with the config ids of some widgets replaced.</summary>
+    /// <summary>The every-kind state with the config ids of some widgets replaced.</summary>
     private static (string Json, int Count) WithIds(params (string WidgetId, string ConfigId)[] changes)
     {
-        var root = JsonNode.Parse(Fixture())!.AsObject();
+        var root = JsonNode.Parse(EveryKind.Json)!.AsObject();
         var widgets = root["views"]![0]!["widgets"]!.AsArray();
         foreach (var (widget, id) in changes)
         {
@@ -50,7 +46,7 @@ public sealed class UnknownWidgetTests
     public void S6908_every_other_widget_is_kept_as_it_was()
     {
         var (json, count) = WithIds(("w03", "hello"), ("w40", "nope"));
-        var untouched = StateDocument.Parse(Fixture()).State!.Views[0].Widgets.Where(w => w.Id is not ("w03" or "w40")).ToList();
+        var untouched = StateDocument.Parse(EveryKind.Json).State!.Views[0].Widgets.Where(w => w.Id is not ("w03" or "w40")).ToList();
 
         var kept = StateDocument.Parse(json).State!.Views[0].Widgets;
 

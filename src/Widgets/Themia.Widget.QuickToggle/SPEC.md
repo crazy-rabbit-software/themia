@@ -92,18 +92,4 @@ Toggles line; the JSON context), `Localization/Locales/` (its own `QuickToggleSt
 The thirteen kinds it replaced, each its own module and config until 2026-11-23 (owner, that day: *"they should actually be
 merged into one widget and not be multiple ones … but in the backend it is the same one"*):
 
-- **[S-8200]** *(Retired 2026-11-23 by [S-16700]: "they should actually be merged into one widget and not be multiple ones"; `wifiToggle` is the quick setting targeting wifi, [S-16704].)*
-- **[S-8300]** *(Retired 2026-11-23 by [S-16700]: "they should actually be merged into one widget and not be multiple ones"; `bluetoothToggle` is the quick setting targeting bluetooth, [S-16704].)*
-- **[S-8400]** *(Retired 2026-11-23 by [S-16700]: "they should actually be merged into one widget and not be multiple ones"; `airplaneModeToggle` is the quick setting targeting airplaneMode, [S-16704].)*
-- **[S-8900]** *(Retired 2026-11-23 by [S-16700]: "they should actually be merged into one widget and not be multiple ones"; `soundToggle` is the quick setting targeting sound, [S-16704].)*
-- **[S-9000]** *(Retired 2026-11-23 by [S-16700]: "they should actually be merged into one widget and not be multiple ones"; `microphoneToggle` is the quick setting targeting microphone, [S-16704].)*
-- **[S-9100]** *(Retired 2026-11-23 by [S-16700]: "they should actually be merged into one widget and not be multiple ones"; `spatialSoundToggle` is the quick setting targeting spatialSound, [S-16704].)*
-- **[S-9200]** *(Retired 2026-11-23 by [S-16700]: "they should actually be merged into one widget and not be multiple ones"; `monoAudioToggle` is the quick setting targeting monoAudio, [S-16704].)*
-- **[S-8600]** *(Retired 2026-11-23 by [S-16700]: "they should actually be merged into one widget and not be multiple ones"; `nightLightToggle` is the quick setting targeting nightLight, [S-16704].)*
-- **[S-9300]** *(Retired 2026-11-23 by [S-16700]: "they should actually be merged into one widget and not be multiple ones"; `colorFiltersToggle` is the quick setting targeting colorFilters, [S-16704].)*
-- **[S-8700]** *(Retired 2026-11-23 by [S-16700]: "they should actually be merged into one widget and not be multiple ones"; `rotationLockToggle` is the quick setting targeting rotationLock, [S-16704].)*
-- **[S-8500]** *(Retired 2026-11-23 by [S-16700]: "they should actually be merged into one widget and not be multiple ones"; `energySaverToggle` is the quick setting targeting energySaver, [S-16704].)*
-- **[S-8800]** *(Retired 2026-11-23 by [S-16700]: "they should actually be merged into one widget and not be multiple ones"; `doNotDisturbToggle` is the quick setting targeting doNotDisturb, [S-16704].)*
-- **[S-9400]** *(Retired 2026-11-23 by [S-16700]: "they should actually be merged into one widget and not be multiple ones"; `gameModeToggle` is the quick setting targeting gameMode, [S-16704].)*
-
 Needs a manual pass: switching each setting itself on a real desktop (never in a render or a test, [S-1251]).

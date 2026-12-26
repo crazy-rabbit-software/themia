@@ -153,7 +153,7 @@ public sealed class CalendarFitTests
     }
 
     /// <summary>
-    /// [S-3652] [S-7065] The agenda is the kit's list: its cursor keys (Up, Down, End, Enter, the Menu
+    /// [S-3652] The agenda is the kit's list: its cursor keys (Up, Down, End, Enter, the Menu
     /// key) are the list's, so Enter opens the row the cursor is on, never one the user has not
     /// pointed at; paging and today stay the calendar's.
     /// </summary>

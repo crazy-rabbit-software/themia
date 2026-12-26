@@ -60,16 +60,6 @@ public sealed class SkyWidgetsHostTests
         Assert.Equal(HeadPlace.Hidden, back.Head.Place);
     }
 
-    [Fact]
-    public void S3100_clone_copies_every_field()
-    {
-        var sun = (SunConfig)new SunConfig { Latitude = 1, Longitude = 2, Place = "P", Head = new HeadConfig { Place = HeadPlace.Hidden } }.Clone();
-        var moon = (MoonConfig)new MoonConfig { Latitude = 3, Longitude = 4, Place = "Q", Head = new HeadConfig { Place = HeadPlace.Hidden } }.Clone();
-
-        Assert.Equal((1d, 2d, "P", HeadPlace.Hidden), (sun.Latitude, sun.Longitude, sun.Place, sun.Head.Place));
-        Assert.Equal((3d, 4d, "Q", HeadPlace.Hidden), (moon.Latitude, moon.Longitude, moon.Place, moon.Head.Place));
-    }
-
     [Theory]
     [InlineData("sun", "Sun")]
     [InlineData("moon", "Moon")]

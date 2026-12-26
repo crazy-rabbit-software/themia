@@ -29,9 +29,6 @@ public static class SampleSchedule
     /// <summary>The next meeting's title.</summary>
     public const string NextMeetingSubject = "Design review: new onboarding";
 
-    /// <summary>When the next meeting starts: eighteen minutes after the sample moment.</summary>
-    public static TimeOnly NextMeetingStart { get; } = new(11, 0);
-
     /// <summary>How long the next meeting runs.</summary>
     public const int NextMeetingMinutes = 45;
 

@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "Ìlà oòrùn, ìwọ̀ oòrùn àti ìmọ́lẹ̀ ọ̀sán",
-  "widgetsC.sun.label": "Oòrùn"
+  "widgetsC.sun.label": "Oòrùn",
+  "widgetUi.daylight": "Ìmọ́lẹ̀ ọ̀sán",
+  "widgetsC.sunMoon.dawn": "Àfẹ̀mọ́jú",
+  "widgetsC.sunMoon.dusk": "Àṣálẹ́",
+  "widgetsC.sunMoon.solarNoon": "Ọ̀sán gangan"
 }

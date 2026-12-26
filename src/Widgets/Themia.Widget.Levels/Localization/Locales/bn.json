@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "ভলিউম",
+  "widgetsA.catalog.volume.description": "মূল আউটপুট লেভেল ও মিউট",
+  "widgetsC.volume.noDevice": "কোনো আউটপুট ডিভাইস নেই",
+  "widgetsC.volume.notConnected": "{device} সংযুক্ত নয়",
+  "widgetsC.volume.settings.allow.label": "পরিবর্তনের অনুমতি দিন",
+  "widgetsC.volume.settings.keysNote": "টাইলে ক্লিক করুন, তারপর অ্যারো কী বা + ও − ব্যবহার করুন; M মিউট করে।",
+  "widgetsC.volume.unavailable": "শব্দ উপলব্ধ নয়",
+  "panels.brightness.all": "সব স্ক্রিন",
+  "panels.brightness.desc": "ডিসপ্লের উজ্জ্বলতার জন্য একটি স্লাইডার",
+  "panels.brightness.label": "উজ্জ্বলতা",
+  "panels.brightness.none": "সেট করার মতো কোনো ডিসপ্লে উজ্জ্বলতা নেই",
+  "panels.brightness.own": "শুধু যে স্ক্রিনে আছে",
+  "panels.brightness.ownNone": "এই ডিসপ্লের উজ্জ্বলতা সেট করা যায় না",
+  "panels.brightness.screensLabel": "যে স্ক্রিনগুলো ম্লান হয়"
+}

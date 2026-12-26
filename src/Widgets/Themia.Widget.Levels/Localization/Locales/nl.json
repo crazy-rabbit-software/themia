@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "Volume",
+  "widgetsA.catalog.volume.description": "Hoofdvolume en dempen",
+  "widgetsC.volume.noDevice": "Geen uitvoerapparaat",
+  "widgetsC.volume.notConnected": "{device} is niet verbonden",
+  "widgetsC.volume.settings.allow.label": "Wijzigingen toestaan",
+  "widgetsC.volume.settings.keysNote": "Klik op de tegel en gebruik de pijltoetsen of + en −; M dempt.",
+  "widgetsC.volume.unavailable": "Geluid is niet beschikbaar",
+  "panels.brightness.all": "Alle schermen",
+  "panels.brightness.desc": "Eén schuifregelaar voor de schermhelderheid",
+  "panels.brightness.label": "Helderheid",
+  "panels.brightness.none": "Geen schermhelderheid om in te stellen",
+  "panels.brightness.own": "Alleen het scherm waarop het staat",
+  "panels.brightness.ownNone": "De helderheid van dit scherm kan niet worden ingesteld",
+  "panels.brightness.screensLabel": "Schermen die het dimt"
+}

@@ -270,10 +270,6 @@ public static class DriveRules
         && drive.State == DriveState.Ready
         && (drive.Kind is VolumeKind.Removable or VolumeKind.Optical || (drive.Kind == VolumeKind.Fixed && drive.Hotplug));
 
-    /// <summary>[S-4660] The removable devices in <paramref name="drives"/>, by letter.</summary>
-    public static IReadOnlyList<DriveEntry> Removables(IEnumerable<DriveEntry> drives) =>
-        [.. (drives ?? []).Where(IsRemovable).OrderBy(d => d.Root, StringComparer.OrdinalIgnoreCase)];
-
     /// <summary>
     /// [S-4655] The local volumes of a walk, as the disk meter lists them: the fixed and
     /// removable drives that are there (not an empty reader, a disc, a share or a RAM disk), in walk order.

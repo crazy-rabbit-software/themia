@@ -1,4 +1,13 @@
 {
   "widget.ping.label": "Ping",
-  "widgetsA.catalog.ping.description": "Timpul dus-întors până la o gazdă"
+  "widgetsA.catalog.ping.description": "Timpul dus-întors până la o gazdă",
+  "details.ping.answered": "Răspunse",
+  "details.ping.answeredOf": "{answered} din {sent}",
+  "details.ping.average": "Medie",
+  "details.ping.jitter": "Jitter",
+  "details.ping.loss": "Pierdere de pachete",
+  "details.ping.maximum": "Maxim",
+  "details.ping.minimum": "Minim",
+  "details.settings.ping.window.label": "Statisticile acoperă",
+  "details.settings.ping.window.probes": "{count} sondări"
 }

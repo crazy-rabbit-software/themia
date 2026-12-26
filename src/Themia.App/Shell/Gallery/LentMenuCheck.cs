@@ -58,7 +58,6 @@ internal static class LentMenuCheck
             }
 
             var tiers = SizeFit.CheckedAt(SizeFit.Of(picked.Id, null));
-            host.FixtureState = State;
             WidgetRender.Place(page, host, picked.Id, null, [tiers.FirstOrDefault(t => t.Name == "natural") is { Width: > 0 } natural ? natural : tiers[0]], cards);
             await RenderHarness.SettleAsync(page, Scope).ConfigureAwait(true);
             var card = cards[0];

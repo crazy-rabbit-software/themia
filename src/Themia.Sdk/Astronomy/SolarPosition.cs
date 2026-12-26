@@ -91,18 +91,6 @@ public static class SolarPosition
     public static TimeSpan? Daylight(SunTimes times)
         => times is { Sunrise: { } rise, Sunset: { } set } ? set - rise : null;
 
-    /// <summary>
-    /// [S-1490] Today's daylight against yesterday's, positive while the days lengthen. Null when either
-    /// day has no sunrise or sunset to measure between (inside the polar circles).
-    /// </summary>
-    public static TimeSpan? DaylightChange(DateTimeOffset moment, double latitudeDegrees, double longitudeDegrees)
-    {
-        var today = Daylight(TimesFor(moment, latitudeDegrees, longitudeDegrees));
-        var yesterday = Daylight(TimesFor(moment.AddDays(-1), latitudeDegrees, longitudeDegrees));
-
-        return today is { } now && yesterday is { } before ? now - before : null;
-    }
-
     /// <summary>The solar day's transit and the sun's declination then. [S-06]</summary>
     private readonly record struct SolarDay(double Transit, double SinDeclination);
 

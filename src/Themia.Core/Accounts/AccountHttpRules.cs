@@ -96,17 +96,6 @@ public static class RedirectRules
         return kind == CredentialKind.Basic && from.Scheme == Uri.UriSchemeHttps && to.Scheme == Uri.UriSchemeHttps;
     }
 
-    /// <summary>
-    /// Whether a paging link may be followed with the same token: https, and the same host the first
-    /// page came from. A <c>@odata.nextLink</c> is data from the network, and the token goes with it.
-    /// </summary>
-    public static bool IsSafeNextLink(Uri first, Uri next)
-    {
-        ArgumentNullException.ThrowIfNull(first);
-        ArgumentNullException.ThrowIfNull(next);
-        return next.IsAbsoluteUri && next.Scheme == Uri.UriSchemeHttps && SameOrigin(first, next);
-    }
-
     public static bool SameOrigin(Uri a, Uri b)
         => string.Equals(a.Scheme, b.Scheme, StringComparison.OrdinalIgnoreCase)
             && string.Equals(a.IdnHost, b.IdnHost, StringComparison.OrdinalIgnoreCase)

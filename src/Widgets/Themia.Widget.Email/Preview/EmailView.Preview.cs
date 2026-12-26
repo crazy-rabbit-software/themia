@@ -86,7 +86,7 @@ internal sealed partial class EmailView : IWidgetPreviewState
 
         if (state == "focused")
         {
-            _binding.List.Focus(1);
+            _binding.List.Point(1);
         }
 
         return Task.CompletedTask;

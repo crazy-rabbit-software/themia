@@ -1,4 +1,13 @@
 {
   "widget.ping.label": "পিং",
-  "widgetsA.catalog.ping.description": "একটি হোস্টে রাউন্ড-ট্রিপ সময়"
+  "widgetsA.catalog.ping.description": "একটি হোস্টে রাউন্ড-ট্রিপ সময়",
+  "details.ping.answered": "উত্তর পাওয়া",
+  "details.ping.answeredOf": "{sent}-এর মধ্যে {answered}",
+  "details.ping.average": "গড়",
+  "details.ping.jitter": "জিটার",
+  "details.ping.loss": "প্যাকেট লস",
+  "details.ping.maximum": "সর্বোচ্চ",
+  "details.ping.minimum": "সর্বনিম্ন",
+  "details.settings.ping.window.label": "পরিসংখ্যানের পরিধি",
+  "details.settings.ping.window.probes": "{count}টি প্রোব"
 }

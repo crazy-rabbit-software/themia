@@ -3,11 +3,9 @@ using Themia.Sdk;
 namespace Themia.Core.Accounts;
 
 /// <summary>
-/// [S-500] The account providers the host serves itself, as provider modules declared inside Core
-/// until their sign-in runs on descriptors (docs/WIDGET-KIT.md section 11.2, step 11). Each id is
-/// the name the provider has always been written under in <c>accounts.json</c> ([S-501]), so the
-/// file keeps its shape. Host code that still names a provider does it through these fields
-/// (greppable for that step).
+/// [S-500] The account providers the host serves itself, as provider modules declared inside Core.
+/// Each id is the name the provider has always been written under in <c>accounts.json</c> ([S-501]), so the
+/// file keeps its shape. Host code that names a provider does it through these fields.
 /// </summary>
 public static class HostProviders
 {

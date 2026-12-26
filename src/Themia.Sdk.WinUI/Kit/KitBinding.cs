@@ -13,8 +13,8 @@ namespace Themia.Sdk.WinUI.Kit;
 /// <summary>
 /// [S-7061] The glue of a kit view: a source on one side, the list and its state panel on the
 /// other. It reads the source on attach and whenever the source says it changed (never on a timer
-/// of its own), decides the screen (<see cref="KitScreens.Decide"/>), plans the rows
-/// (<see cref="KitPlanner.Plan"/>) and draws them; redraws on a language change and on its tick (the
+/// of its own), decides the screen (<see cref="KitScreens.Decide"/>) and draws the items on the item base
+/// (<see cref="ItemKit"/>, [S-16958]); redraws on a language change and on its tick (the
 /// ages); shows the sources' state over the content (<see cref="KitStatus"/>, [S-12481]); and carries out the actions the user picks: an open through the host's one launcher, a copy through
 /// the host's clipboard, Refresh through the source, the rest through the view's handler.
 /// Composition, not inheritance: the view owns one and forwards to it; Detach-safe twice.
@@ -26,10 +26,8 @@ public sealed class KitBinding : IDisposable
     private readonly IWidgetHost _host;
     private readonly Func<KitItem, IReadOnlyList<KitAction>> _actions;
     private readonly Action<KitItem, KitAction>? _handle;
-    private KitSpec _spec;
-
-    /// <summary>The spec the widget's own look was made for: a style's other spec takes that spec's look.</summary>
-    private readonly KitSpec _first;
+    private readonly KitSpec _spec;
+    private readonly ItemKit _kit;
 
     private Ticker? _ticker;
     private IDisposable? _tick;
@@ -39,17 +37,19 @@ public sealed class KitBinding : IDisposable
     private WidgetArea _area;
     private bool _attached;
 
+    /// <param name="kit">How an item of the source is drawn, and the list that draws it.</param>
     /// <param name="actions">An item's actions, as the widget's spec gives them.</param>
     /// <param name="handle">Carries out the actions only the widget knows (a check, a rename, a delete), by <see cref="KitAction.Id"/>.</param>
-    public KitBinding(IWidgetHost host, KitSpec spec, Func<KitItem, IReadOnlyList<KitAction>> actions, Action<KitItem, KitAction>? handle = null)
+    public KitBinding(IWidgetHost host, KitSpec spec, ItemKit kit, Func<KitItem, IReadOnlyList<KitAction>> actions, Action<KitItem, KitAction>? handle = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(spec);
+        ArgumentNullException.ThrowIfNull(kit);
         ArgumentNullException.ThrowIfNull(actions);
 
         _host = host;
         _spec = spec;
-        _first = spec;
+        _kit = kit;
         _actions = actions;
         _handle = handle;
         Status = new KitStatus(host);
@@ -59,49 +59,23 @@ public sealed class KitBinding : IDisposable
         State.Retry = () => _source?.Show(refresh: true);
     }
 
-    /// <summary>The list part: the view puts it in its slot (and the new one after <see cref="UseSpec"/>).</summary>
-    public KitList List => _list ??= NewList(_spec);
-
-    /// <summary>
-    /// [S-16958] The items drawn on the item base in place of the kit's rows (the source, the screens, the state, the status and
-    /// the actions stay the binding's); null: the kit's list.
-    /// </summary>
-    public ItemKit? Arranged { get; init; }
-
-    /// <summary>[S-16958] What the view puts in its slot: the item base's list where it draws on it, else the kit's.</summary>
-    public FrameworkElement Face => Arranged?.List ?? (FrameworkElement)List;
+    /// <summary>[S-16958] The list on screen: the view puts it in its slot.</summary>
+    public ItemList List => _kit.List;
 
     /// <summary>[S-16958] Whether there is anything to walk: a click takes the keyboard then.</summary>
-    public bool WantsKeys => Arranged?.List.WantsKeys ?? List.WantsKeys;
-
-    private KitList? _list;
+    public bool WantsKeys => List.WantsKeys;
 
     /// <summary>
-    /// [S-11942] What only the widget knows of a row the kit's list drew (its place on the view's links),
-    /// and the moment before the rows are drawn again: handed to every list the binding makes.
+    /// [S-11942] What only the widget knows of a drawn item (its place on the view's links),
+    /// and the moment before the items are drawn again.
     /// </summary>
     public Action<KitItem, FrameworkElement>? Decorate { get; init; }
 
     /// <inheritdoc cref="Decorate"/>
     public Action? Redrawing { get; init; }
 
-    /// <summary>[S-7060] How the rows are drawn: the widget's own look (a part of its own on each row), or null for the spec's.</summary>
-    public IKitLook? Look { get; init; }
-
-    /// <summary>[S-12815] A line of the widget's own stands over the list: its rows start under it.</summary>
-    public bool UnderLine { get; init; }
-
     /// <summary>[S-3307] The cursor moved onto an item (null: it let go).</summary>
     public Action<KitItem?>? CursorMoved { get; init; }
-
-    private KitList NewList(KitSpec spec) => new(_host, spec, _actions, Run, Look is not null && ReferenceEquals(spec, _first) ? Look : null)
-    {
-        Clock = _clock,
-        Decorate = Decorate,
-        Redrawing = Redrawing,
-        UnderLine = UnderLine,
-        CursorMoved = CursorMoved,
-    };
 
     /// <summary>[S-12481] [S-7064] The sources' state: the view lays it over its content (<see cref="KitStatus.Place"/>).</summary>
     public KitStatus Status { get; }
@@ -141,15 +115,7 @@ public sealed class KitBinding : IDisposable
     public Func<DateTimeOffset> Clock
     {
         get => _clock;
-        set
-        {
-            ArgumentNullException.ThrowIfNull(value);
-            _clock = value;
-            if (_list is not null)
-            {
-                _list.Clock = value;
-            }
-        }
+        set => _clock = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     private Func<DateTimeOffset> _clock = static () => DateTimeOffset.Now;
@@ -171,15 +137,7 @@ public sealed class KitBinding : IDisposable
 
         _ticker = ticker;
         _attached = true;
-        if (Arranged is { } arranged)
-        {
-            arranged.Wire(_actions, Run, Decorate, Redrawing, CursorMoved);
-        }
-        else
-        {
-            List.Attach();
-        }
-
+        _kit.Wire(_actions, Run, Decorate, Redrawing, CursorMoved);
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
         Apply(source, config, tick, show: true);
@@ -229,33 +187,6 @@ public sealed class KitBinding : IDisposable
         Render();
     }
 
-    /// <summary>
-    /// A widget whose style changes its look (Mail's table): the list is made again for the new spec
-    /// and drawn; the view puts the returned list where the old one was. The status, the state panel,
-    /// the source and the cursor's item stay.
-    /// </summary>
-    public KitList UseSpec(KitSpec spec)
-    {
-        ArgumentNullException.ThrowIfNull(spec);
-
-        if (ReferenceEquals(spec, _spec))
-        {
-            return List;
-        }
-
-        _spec = spec;
-        List.Detach();
-        _list = NewList(spec);
-
-        if (_attached)
-        {
-            List.Attach();
-            Render();
-        }
-
-        return List;
-    }
-
     /// <summary>[S-660] The content area changed.</summary>
     public void Size(WidgetArea area)
     {
@@ -264,20 +195,10 @@ public sealed class KitBinding : IDisposable
     }
 
     /// <summary>Drop the keyboard cursor (the widget now reads something else).</summary>
-    public void ReleaseCursor()
-    {
-        if (Arranged is { } arranged)
-        {
-            arranged.List.Release();
-        }
-        else
-        {
-            List.Release();
-        }
-    }
+    public void ReleaseCursor() => List.Release();
 
     /// <summary>[S-7020] A key from the lease.</summary>
-    public bool HandleKey(WidgetKey key) => Arranged?.List.HandleKey(key) ?? List.HandleKey(key);
+    public bool HandleKey(WidgetKey key) => List.HandleKey(key);
 
     private void OnLanguage(Locale locale) => Render();
 
@@ -319,9 +240,8 @@ public sealed class KitBinding : IDisposable
             var all = KitItems.Clean(read.Items, read.WebHosts);
             var items = KitSearch.Found(all, Query);
             var hidden = KitSearch.HidesAll(all.Count, items.Count, Query);
-            var empty = hidden ? Str.Kit_HeadNoMatch.Text()
-                : read.EmptySentence is { } own ? own.Text() : _spec.Empty();
-            Screen = KitScreens.Decide(Strings.Current, read.Accounts, read.Chosen ?? [], read.Outcomes, items.Count, empty, grantPage: read.GrantPage, now: _clock(), switchedOff: read.SwitchedOff, emptyShorter: hidden ? null : [.. read.EmptyShorter.Select(w => w.Text())]);
+            var empty = hidden ? Str.Kit_HeadNoMatch.Text() : _spec.Empty();
+            Screen = KitScreens.Decide(Strings.Current, read.Accounts, read.Chosen ?? [], read.Outcomes, items.Count, empty, now: _clock(), switchedOff: read.SwitchedOff, emptyShorter: hidden ? null : [.. read.EmptyShorter.Select(w => w.Text())]);
 
             if (Screen.Kind == KitScreenKind.NoAccounts)
             {
@@ -333,17 +253,10 @@ public sealed class KitBinding : IDisposable
             if (Screen.Kind == KitScreenKind.Items)
             {
                 State.Hide();
-                Face.Visibility = Visibility.Visible;
+                List.Visibility = Visibility.Visible;
                 var now = _clock();
-                if (Arranged is { } arranged)
-                {
-                    arranged.List.Size(_area);
-                    arranged.Show(items, now);
-                }
-                else
-                {
-                    List.Show(items, KitPlanner.Plan(_area, _spec, config.Choices), _area, now);
-                }
+                List.Size(_area);
+                _kit.Show(items, now);
 
                 // [S-7042] The one stale rule: a copy on screen the last attempt of some source could
                 // not improve on is the status's problem glyph, one line per source and problem, after
@@ -353,7 +266,7 @@ public sealed class KitBinding : IDisposable
             }
         }
 
-        // WR-44, WR-46: the message base in place of the list, on the item base and the kit's list alike: no item drawn.
+        // WR-44, WR-46: the message base in place of the list, no item drawn.
         ClearFace();
         State.Show(Screen);
         Status.Show(read.Notes, source.Busy);
@@ -370,16 +283,8 @@ public sealed class KitBinding : IDisposable
     /// <summary>The face with nothing in it, taken down under the message.</summary>
     private void ClearFace()
     {
-        if (Arranged is { } arranged)
-        {
-            arranged.Clear();
-        }
-        else
-        {
-            List.Clear();
-        }
-
-        Face.Visibility = Visibility.Collapsed;
+        _kit.Clear();
+        List.Visibility = Visibility.Collapsed;
     }
 
     /// <summary>Carry out an action the user picked (a menu line, a double-click, a key).</summary>
@@ -437,15 +342,7 @@ public sealed class KitBinding : IDisposable
         _tick?.Dispose();
         _tick = null;
         _ticker = null;
-        if (Arranged is { } arranged)
-        {
-            arranged.Detach();
-        }
-        else
-        {
-            List.Detach();
-        }
-
+        _kit.Detach();
         State.Detach();
         Status.Detach();
     }

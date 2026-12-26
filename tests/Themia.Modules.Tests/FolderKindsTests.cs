@@ -95,18 +95,6 @@ public sealed class FolderKindsTests
         Assert.Equal(expected.Order(StringComparer.Ordinal), Properties(new FolderConfig()).Order(StringComparer.Ordinal));
     }
 
-    [Fact]
-    public void S4121_the_retired_settings_are_gone()
-    {
-        var names = Properties(new FolderConfig());
-        Assert.DoesNotContain("filter", names);
-        Assert.DoesNotContain("foldersFirst", names);
-        Assert.DoesNotContain("stretchTiles", names);
-        Assert.DoesNotContain("view", names);
-        Assert.DoesNotContain("itemSize", names);
-        Assert.DoesNotContain("tileSize", names);
-    }
-
     public static TheoryData<FolderStyle, FolderSetting[]> StyleSettings() => new()
     {
         { FolderStyle.List, [FolderSetting.Extensions, FolderSetting.Sort] },
@@ -118,40 +106,6 @@ public sealed class FolderKindsTests
     [MemberData(nameof(StyleSettings))]
     public void S4121_each_style_shows_only_the_settings_it_draws(FolderStyle style, FolderSetting[] rows)
         => Assert.Equal(rows, new FolderConfig { Style = style }.ShownSettings);
-
-    [Fact]
-    public void S4121_a_clone_keeps_every_setting_and_the_style()
-    {
-        var details = new FolderConfig
-        {
-            Style = FolderStyle.Details,
-            Path = @"C:\Work",
-            Navigation = FolderNavigation.Navigate,
-            ClickMode = ItemClickMode.Single,
-            Sort = FolderSort.Modified,
-            Descending = true,
-            ShowHidden = true,
-            ShowExtensions = true,
-            Columns = [FolderColumn.Git],
-            IconSize = DesktopIconSize.Large,
-            IconLayout = DesktopIconLayout.Beside,
-        };
-
-        var copy = Assert.IsType<FolderConfig>(details.Clone());
-        Assert.Equal(FolderStyle.Details, copy.Style);
-        Assert.Equal(@"C:\Work", copy.Path);
-        Assert.Equal(FolderNavigation.Navigate, copy.Navigation);
-        Assert.Equal(ItemClickMode.Single, copy.ClickMode);
-        Assert.Equal(FolderSort.Modified, copy.Sort);
-        Assert.True(copy.Descending);
-        Assert.True(copy.ShowHidden);
-        Assert.True(copy.Extensions);
-        Assert.Equal([FolderColumn.Git], copy.DetailColumns);
-        Assert.Equal((DesktopIconSize.Large, DesktopIconLayout.Beside), (copy.IconSize, copy.IconLayout));
-
-        copy.Columns.Add(FolderColumn.Size);
-        Assert.Equal([FolderColumn.Git], details.Columns);
-    }
 
     [Fact]
     public void S4121_what_a_style_does_not_draw_reads_as_its_neutral_value()

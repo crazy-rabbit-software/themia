@@ -1,0 +1,129 @@
+# Renders and checks
+
+Every command that draws Themia off-screen or checks it, in Debug builds. The rules for using them are in
+[CLAUDE.md](../CLAUDE.md).
+
+The renders and checks are one command surface ([S-69]): `Themia.exe --render <name> …` draws off-screen to PNGs (and
+JSON) and exits; `Themia.exe --check <name> …` runs a check, prints and writes its `ok`/`FAIL` lines and its verdict
+(`<name>: PASS`, `FAIL (n)`, `CRASHED`). Exit codes: 0 drawn or passed, 1 a failure, 2 it threw, 64 a wrong command line
+(an unknown name, a missing argument: nothing ran). `Themia.exe --render list` prints every command of the build with its
+usage, generated from the registry (`Shell/RenderCommands.cs`, the Debug ones in `Shell/Gallery/RenderCommands.Gallery.cs`:
+a new render adds its line there); `--render states <Kind>` prints one kind's catalog entry. Look at the PNGs; they are how
+UI work is verified. A Release build knows `--render list` alone ([S-11854] retired with the add page, [S-16728]).
+
+```
+Themia.exe --render widget <Kind> <out.png> [w h] [--theme light|dark] [--state name] [--style name] [--sizes WxH,..|range] [--keys k1,k2|text:abc]
+           [--place-cleared]   # a widget about a place with its place cleared [S-2848]
+           [--transparent]     # no page behind the cards: the PNG keeps their alpha, for compositing
+           [--background-image <full path>]   # the cards' own background image [S-6590]
+           [--machine sample]  # the system widgets read the sample laptop, not this PC [S-1931]; any render: SampleMachine.Install(ticker, dispatcher)
+           [--config <json>]   # a config fragment merged over the kind's default ({"adapter":"{GUID}"}: a network card on one adapter, [S-14962])
+           [--wallpaper <image path>]   # the page is a screen with that wallpaper; the cards frost over it [S-2119]
+           # a kind at its range (min, natural, max), side by side (or w×h);
+           # a wrong --state prints the kind's states (Stocks: sample|falling)
+           [--design border=dashed,borderWidth=4,borderOpacity=0.5,borderColor=#FF0000,radius=4,preset=Midnight,...]
+           # and every look token by its key: vibrancy=1,frostSaturation=1.6,innerSurface=vibrant,rowDividers=inset,... [S-2142]
+           # --style: any styled kind in one of its styles [S-6006] (Clock: digital|analog|stacked|flip|word|minimal; --state sample fixes 10:42)
+           [--chart area|line|bars|candles] [--detail simple|detailed]   # a graph kind in a chart look [S-6752]
+           [--span n]   # a single metric's graph over that many hours; --style gauge on driveFree, driveUsed, batteryHealth [S-21970]
+           [--layout-json <out.json>]   # every card's item boxes, grid pitch and the ink outside its items [S-12831]
+           [--hover fx,fy] [--pressed fx,fy]   # the item or control at that point of every card (fractions) as under the pointer [S-12831]
+           # scripts/item-check.py (repeated items, WR-1..WR-6) and scripts/gap-check.py (the bands to the card's edges) judge the kinds
+           # against docs/WIDGET-RULES.md, scripts/size-check.py every size for blank, cut, tiny and lost content (exit 1 on a finding)
+Themia.exe --render widget-batch <jobs.json> [--theme dark] [--timeout s]   # many --render widget renders in one process [S-14340]:
+           # {"jobs": [{"id", "args": [<what follows --render widget>]}]}; the checks' renders go through it (scripts/renders.py)
+Themia.exe --render catalog <out.json>   # every kind of the build: id, project, traits, styles, whether it resizes, naturals (each style's natural size), states [S-14342] [S-19322]
+Themia.exe --render iconpicker <out.png> [--search t] [--initials]
+Themia.exe --render viewbar|notices|menu|motion|grid <outDir>   # notices takes --theme: every notice shape [S-881a]
+Themia.exe --render desktop <outDir> [--icon-size small|medium|large] [--icon-layout below|beside|icononly]   # a stand-in desktop
+           # of icons of both sources, their states, the band and the tips [S-5605]; the desktop's icon size [S-5593] and layout [S-13970]
+Themia.exe --render tiles <outDir> [--wallpaper <picture>] [--raster 100]   # every picture a live icon's tile can be, three sizes, beside Windows' icons [S-24020]
+Themia.exe --render drag <outDir>   # the locked desktop: an icon's move with its local grid, icons on the widget grid at each icon
+           # size, a lasso selection of icons, several icons moved (drag-groupmove-*), both themes [S-11874]..[S-11879]; --icon-layout below|beside|icononly
+           # instead: that layout's icons and fences at medium and large [S-13970]..[S-13976]
+Themia.exe --check desk-select <out.txt> [--live] [--twice] [--glass] [--icon-layout below|beside|icononly] [--fence grid|list|horizontal]   # the locked
+           # desktop's one selection through a real host and surface: --live drives it with real input (SendInput, over every
+           # window), PASS or FAIL [S-12954]; host-level it also moves an icon into the fence and one on the free desktop, drawn
+           # mid-move to <out>.move-fence.png / .move-free.png [S-13046], and two icons on the free desktop and into the fence,
+           # nothing under the pointer (<out>.move-several-free.png / .move-several-fence.png, [S-13048], [S-16460]), two into
+           # the fence with one icon's box entering first (.move-several-first*.png, [S-16461], [S-16463])
+python scripts/own-desktop.py <log> <timeout s> Themia.exe --check desk-files <out.txt> [--part rename|files|parity|drags] [--displays 1|2]   # the desktop's
+           # file work through a real host and the shell, on a folder and a clipboard of its own: every way into a rename and out
+           # of it, select, new, delete, copy, cut, paste, undo, menus, views; PASS or FAIL [S-23200]. own-desktop.py runs any
+           # check on a Windows desktop nobody sees, so nothing takes the user's screen or focus
+Themia.exe --check first-drag <out.txt> [--kinds a,b]   # a desktop icon moves, every other kind stays [S-12950]: a first press on a row, a button, a track,
+           # a thumb, a text box, a chart, an empty spot, dragged through the card's own steps off-screen, PASS or FAIL [S-13060]
+Themia.exe --check drag-bench <out.txt> [--frames n] [--events n]   # what each stage of a move's pointer step costs on a real
+           # surface of 21 widgets, an icon on the locked desktop and widgets in edit mode, solid and Liquid glass [S-11890]
+Themia.exe --render editbar <outDir> [--theme light|dark] [--only bar|pages|general|appearance|display|views|select|marks|follow|indents]   # the edit bar (editbar-*: nothing,
+           # one, several selected, problems, an entry open, Add widget lit (-gallery), narrow), placing; every page's flyout with
+           # its pickers open (page-*-general*, -accounts*, -display*, -views*, -appearance*); the selection's page
+           # beside real cards (select-*) [S-2328]; the edit marks (marks-*) and a block resized by the selection's frame
+           # (marks-*-block*, [S-2460]); a flyout following its page as a card opens and closes (-follow-*, PASS or
+           # FAIL, [S-2350]). There is no settings window [S-3585]
+Themia.exe --check typing <out.txt>   # every kind of text input of a settings page (and a widget's own boxes) typed into while the
+           # state changes and a search's answers come late and out of order: no letter lost, no box replaced, PASS or FAIL [S-23820]
+Themia.exe --check refresh <out.txt>   # weather on the device's location over a stand-in network: no warning before a lasting failure;
+           # Refresh in one widget's menu asks every source of two displays once [S-23824]
+Themia.exe --check editmode <outDir> [--theme light|dark]   # edit mode through a real host: coming and going step by step, what
+           # a move, a resize and a placement leave on the screen, the clicks that open and close a widget's settings, PASS or FAIL [S-23580]
+Themia.exe --check displays <outDir>   # one view on two stand-in displays, the taskbar left on one and right on the other,
+           # through a real host and surfaces: the layout begun at each display's visible corner, every card clear of both
+           # taskbars, placement at the far edges, a widget dragged over each taskbar staying there (the visible minimum kept),
+           # a view shown on the other display with nothing stored moved; then a view on a coarser and a finer display: scaled with
+           # nothing stored, a widget dropped there where it was let go and no other stored box changed, one undo; a taskbar that comes on a display of the view's own grid; PASS or FAIL [S-855] [S-19100] [S-19104] [S-20898]
+Themia.exe --render scaled <outDir> [--displays WxH[+bar],..] [--raster 100] [--machine sample]   # Home, Work and a sample desktop as displays of other
+           # sizes show them (default 2560x1440 down to 640x480, in DIPs; +bar: its taskbar's height, 48): <view>-<w>x<h>.png the real cards with the grid over them,
+           # <view>-sheet.png every display beside the design, each box with its cells, a kept seam green, a lost one or a box off its
+           # cells, outside or over another red; FAIL where showing stored anything [S-20891] [S-20898]
+Themia.exe --render layout-editor <out.png> [waitMs] [--empty] [--choose]   # --choose: the last pane chosen, its Opens open
+Themia.exe --render showcase-views [<statePath>]   # one view per widget kind at its min, natural and max; quit Themia first
+Themia.exe --render scene <scenes.json> <scene> <out.png> [--scale <n>]   # a store scene: a whole desktop of widgets
+           # to one PNG of exactly screen × scale px (default 2) [S-1074]; store/capture.ps1 draws every scene of store/scenes.json
+           # a scene widget may carry "selected": true; a "readyMade" entry too (all its widgets) [S-11860]
+Themia.exe --render view <id> <out.png> [--screen WxH] [--theme light|dark] [--scale <n>]   # a prefilled view, on a whole desktop [S-22971]
+Themia.exe --render recipe <id> <out.png> [--states kind=state,..] [--scale <n>] [--theme light|dark] [--edit]   # a ready-made
+           # group placed, as a scene; --edit: edit mode, the placed widgets selected; no state: its "sample" preview [S-2475]
+Themia.exe --check menus <out.json> [--kinds a,b] [--png <dir>]   # every kind's right-click menus (card in use and in edit mode, one and
+           # several selected, its items'), read as data and held to the one structure, PASS or FAIL; --png draws each [S-23697]
+Themia.exe --check inline <out.txt> [--kinds a,b]   # every widget's inline box (add row, rename, title, search) open over its rest
+           # state at min, natural and max: a finding per part that moved, grew or went; FAIL on any [S-13950]
+Themia.exe --check full-view <outDir> --wallpaper <picture>   # a note and a scratchpad full screen: the ground against the card's, PNGs, the text there and back; PASS or FAIL [S-23717]
+Themia.exe --check still-text <out.txt>   # a note's text at rest, with the keys in it, typed in and at rest again: no character moves; PASS or FAIL [S-23547]
+Themia.exe --check family <out.json> [--theme light|dark] [--kinds a,b]   # the family's render walk [S-6731]; run by
+           # scripts/family-check.ps1 over both themes against its baseline
+Themia.exe --check switch <rounds> <out.txt> --times   # how long a view switch takes, press to first frame to rest, and what each stage costs [S-23500]
+python scripts/own-desktop.py <log> <timeout s> Themia.exe --check full-screen <out.txt>   # the pause during full-screen apps: a real host, two
+           # stand-in displays, another process's windows going full screen over them, PASS or FAIL [S-23644]
+Themia.exe --check layout-cycle <out.txt> [--part known|kinds|mixed|gallery|switch|rescue] [--scale 1.5] [--seconds n] [--seed n] [--kinds a,b] [--shard i/n]
+           # no layout goes round without end: cards at every size, state and scale, and the gallery in use; a finding names its seed [S-23861];
+           # switch: from Add widget to Add icon and back, on a real surface too [S-23950]; rescue: one put
+           # there on purpose stops its widget alone [S-23862], and one in the frame itself is noticed [S-23863]
+Themia.exe --check resources <out.txt> [--part rest|edit|switch|gallery|cpu] [--covered|--away]   # memory by owner, processor time and
+           # wake-ups of two full 4K desktops, against budgets on the published build (publish.ps1 first), about a minute a part [S-23900]
+Themia.exe --check switch|startup|drop|ui-bench|clock-style|desktop-items|desktop-menu …   # the rest: --render list says each
+Themia.exe --render gallery <outDir> [--theme light|dark] [--category Id] [--edit] [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100]
+           # the widget gallery: every tab, searches, a widget clicked, several picked, a drag; the icon gallery (-icons*)
+           # under way; --displays small monitors after it (three tabs, a search, a focus) [S-14917] [S-16410] [S-16564]
+Themia.exe --check gallery <out.txt> [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100] [--times]   # under the bar (its beak), the head,
+           # column bentos (no hole, feet, titles), search (first 8, keystroke ms), a click (picks only), the icon gallery's two tabs, keys, quick
+           # settings' two sizes, drag and drop (no jump, whole cells, settings open), each display of --displays; PASS or FAIL
+           # --times instead: how long both galleries and every tab take to open, first and again, and what stays once closed [S-23864] [S-23865]
+Any render: [--lang <code>]   # any of the forty (en, de, … zh-Hant, … my)
+           [--icon-census]   # beside each PNG <png>.icons.json: every icon drawn and its box; then
+           # python scripts/icon-clip-check.py <dir> names each icon cut by its box, measured on the PNG [S-2377]
+--render editbar, --render iconpicker: [--raster 100]   # drawn at 100 % whatever the display's scale [S-2377]
+```
+
+Build output (`artifacts/`, `bin/`, `obj/`) cannot be read by agents; write render PNGs outside it.
+
+Compare render sets with `python scripts/pngdiff.py <before> <after> [--noise <dir>]` (colour and
+alpha; never diff with `getbbox()` on an RGBA difference, which sees alpha only and calls every opaque
+render equal). Render the "before" set twice with the same build and pass the second run as
+`--noise`: changes inside what moved between those runs (live readings, the clock, async loads,
+animation frames) are reported as noise, anything else as `pixels`.
+
+**Never start `Themia.exe` without `--render` or `--check` as the first argument.** A bare start hands off to
+the copy that is already running and toggles its edit mode. Do not drive the user's running
+windows, and do not touch `%APPDATA%\Themia` or `%LOCALAPPDATA%\Themia`: the renders use a detached
+state store.

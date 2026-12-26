@@ -23,11 +23,6 @@ rules and the book under its config are the module host's `AlarmTests`.
 - **[S-4628]** The time is its figure, the meridiem its unit ("6:45" and " AM"; a 24-hour time is all figure, root [S-21511]). Off, the time
   is secondary. The card menu holds its buttons: the switch, Snooze and Dismiss while it rings, Dismiss while it is snoozed. There is no
   alarm list *(the list's rows, [S-1281] fade and per-row keys retired with it)*.
-- **[S-4629]** *(Retired: the face by the tile's size and the time alone on XS; the face is the
-  timers' one face, [S-11301].)*
-- **[S-11301]** *(Retired: its face on the timers' sized face, then a value sized on every figure an 8; [S-21520].)*
-- **[S-18705]** *(Retired 2026-12-23, WR-171: one item on the bases and its styles Row, Thin row, Tile; [S-21520]. A stored style is dropped at
-  load, with one line in the log.)*
 - **[S-21520]** **One design, the timers' card** (`AlarmShown`, root [S-21510]; WR-197), 300 by 130 before anyone resizes it: its name and its time in the title
   bar with its switch ([S-23303]), under it when it rings and how long that is ("Tomorrow, in 20h 3m"), and its week as the bar. The length is the time that
   passes, over midnight and over a change of the clock; a time already past today is tomorrow's. Switched off its time is quiet, it says "Off, weekdays
@@ -38,7 +33,6 @@ rules and the book under its config are the module host's `AlarmTests`.
 - **[S-21521]** **The week as its bar** (the owner's pick, 2026-12-25: "Week with day names"): seven sections from the region's first day, the next ring's in the
   accent, the other days it rings on faded, all of them grey while it is off; under each its day in two letters, else one, the next ring's in the primary text. One that rings
   once has its one day. Tests `AlarmShownTests.S21521_`.
-- **[S-21522]** *(Retired 2026-12-25 with the timers' new design, WR-197: the rings after the next one as rows; a larger card says nothing more.)*
 - **[S-4630]** Keys: Space or Enter switch the alarm, or dismiss it while it rings or is snoozed; S
   snoozes it while it rings; Escape lets go. The minute tick turns "Today" into "Tomorrow".
 - **[S-4631]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it

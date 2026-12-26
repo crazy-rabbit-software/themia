@@ -19,9 +19,6 @@ public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemLis
 
     bool IGraphLook.DrawsGraph => Charts;
 
-    /// <summary>[S-18649] Its tiles' widest value (WR-51): a download rate, "1023 MB/s".</summary>
-    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Rate(locale);
-
     /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
     public HeadConfig Head { get; set; } = new();
 

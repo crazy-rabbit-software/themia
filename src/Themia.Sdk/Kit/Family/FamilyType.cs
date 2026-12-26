@@ -54,33 +54,6 @@ public static class FamilyType
         return true;
     }
 
-    /// <summary>
-    /// [S-821] The nine sizes' steps at a text size, smallest first (Caption, Body, BodyStrong, Title,
-    /// the Readout steps, the Hero steps). Pure, so the scaling is testable without the live
-    /// <see cref="TextScale"/>; an unusable scale is 1, a usable one clamped to the setting's range.
-    /// </summary>
-    public static IReadOnlyList<TypeStep> StepsAt(double scale)
-    {
-        var factor = ClampTextScale(scale);
-        (double Size, double Line, bool Strong)[] all =
-        [
-            (CaptionSize, CaptionLine, false), (BodySize, BodyLine, false), (BodySize, BodyLine, true), (TitleSize, TitleLine, true),
-            .. BigBase.Select(s => (s.Size, s.Line, true)), .. HeroBase.Select(s => (s.Size, s.Line, true)),
-        ];
-        return [.. all.Select(s => new TypeStep(s.Size * factor, s.Line * factor, s.Strong))];
-    }
-
-    /// <summary>
-    /// Roughly how wide <paramref name="characters"/> characters are on <paramref name="step"/> (0.58 em a
-    /// character, Segoe UI's average for figures and lower case), for a layout decision that only has to
-    /// be close: whether a caption still fits beside a reading. Never a measurement.
-    /// </summary>
-    public static double EstimateWidth(TypeStep step, double characters)
-        => step.FontSize * AverageAdvance * Math.Max(1, characters);
-
-    /// <summary>The average character advance, as a fraction of the font size.</summary>
-    private const double AverageAdvance = 0.58;
-
     /// <summary>The two weights the family draws: regular and semibold, nothing lighter or bolder.</summary>
     public const int RegularWeight = 400;
 

@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "O Windows não concedeu acesso aos rádios",
   "widgetsA.bluetooth.status.radioOff": "O Bluetooth está desativado",
   "widgetsA.bluetooth.unknownDevice": "Dispositivo desconhecido",
-  "widgetsA.catalog.bluetooth.description": "Dispositivos emparelhados e a bateria deles",
-  "widget.battery.label": "Bateria"
+  "widgetsA.catalog.bluetooth.description": "Dispositivos emparelhados e a bateria deles"
 }

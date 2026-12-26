@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows haijatoa ruhusa ya kufikia redio",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth imezimwa",
   "widgetsA.bluetooth.unknownDevice": "Kifaa kisichojulikana",
-  "widgetsA.catalog.bluetooth.description": "Vifaa vilivyooanishwa na betri yake",
-  "widget.battery.label": "Betri"
+  "widgetsA.catalog.bluetooth.description": "Vifaa vilivyooanishwa na betri yake"
 }

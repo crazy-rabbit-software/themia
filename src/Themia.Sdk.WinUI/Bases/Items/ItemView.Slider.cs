@@ -25,9 +25,6 @@ public sealed partial class ItemView
     private bool _echoing;
     private bool _thumbHeld;
 
-    /// <summary>[S-19740] The slider it draws, or null where its items have none.</summary>
-    public Slider? SliderPart => _slider;
-
     private void ShowSlider(Item item)
     {
         var shows = item.Slider is not null && ItemSliders.Shows(_style) && _texts is not null;

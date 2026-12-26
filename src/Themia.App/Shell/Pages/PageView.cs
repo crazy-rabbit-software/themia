@@ -184,9 +184,6 @@ internal sealed partial class PageView : ContentControl, IInputPage
     /// <summary>[S-23623] This drawing shows a copy with Pro.</summary>
     private bool _showsPro;
 
-    /// <summary>Whether a sub-page stands in the page's place.</summary>
-    public bool Deep => _nav.Steps.Count > 0;
-
     /// <summary>
     /// [S-3531] Draw the page as the state holds it now: its rows built again, the open card, the sub-page, the
     /// keyboard's place kept by the rows' keys. It throws nothing.
@@ -789,7 +786,6 @@ internal sealed partial class PageView : ContentControl, IInputPage
                 {
                     return found;
                 }
-
             }
 
             return null;

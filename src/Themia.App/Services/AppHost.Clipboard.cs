@@ -79,7 +79,7 @@ internal sealed partial class AppHost
         }
 
         var gone = new HashSet<string>(ids, StringComparer.Ordinal);
-        FinishRename();
+        _renaming?.Finish();
         Mutate(state =>
         {
             foreach (var view in state.Views)

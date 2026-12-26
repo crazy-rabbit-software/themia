@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "Kapasitas pengisian penuh",
   "details.battery.designCapacity": "Kapasitas desain",
   "details.battery.cycles": "Jumlah siklus",
-  "details.battery.chargeRate": "Laju pengisian",
   "details.battery.dischargeRate": "Laju pengosongan",
   "details.battery.voltage": "Tegangan",
   "details.battery.temperature": "Suhu",

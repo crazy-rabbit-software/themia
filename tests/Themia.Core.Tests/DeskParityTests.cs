@@ -54,59 +54,8 @@ public sealed class DeskParityTests
     }
 
     [Fact]
-    public void S1490_days_shorten_in_autumn_and_lengthen_in_spring_in_the_north()
-    {
-        var autumn = SolarPosition.DaylightChange(ZurichNoonOct, 47.37, 8.54);
-        var spring = SolarPosition.DaylightChange(new DateTimeOffset(2026, 3, 20, 11, 0, 0, TimeSpan.Zero), 47.37, 8.54);
-
-        Assert.NotNull(autumn);
-        Assert.InRange(autumn!.Value.TotalMinutes, -4, -2);
-        Assert.InRange(spring!.Value.TotalMinutes, 2, 4);
-    }
-
-    [Fact]
-    public void S1490_no_daylight_change_inside_the_polar_circle()
-        => Assert.Null(SolarPosition.DaylightChange(new DateTimeOffset(2026, 6, 21, 12, 0, 0, TimeSpan.Zero), 80, 15));
-
-    [Theory]
-    [InlineData(134, "+2m 14s")]
-    [InlineData(-58, "−58s")]
-    [InlineData(-61, "−1m 1s")]
-    [InlineData(0.4, "same as yesterday")]
-    public void S1490_the_daylight_change_reads_as_minutes_and_seconds(double seconds, string expected)
-        => Assert.Equal(expected, SkyText.Change(Locale.En, TimeSpan.FromSeconds(seconds)));
-
-    [Fact]
-    public void S1490_the_sky_text_is_in_the_language_asked_for()
-    {
-        Assert.Equal("+2 min 14 s", SkyText.Change(Locale.De, TimeSpan.FromSeconds(134)));
-        Assert.Equal("wie gestern", SkyText.Change(Locale.De, TimeSpan.Zero));
-        Assert.Equal("in 6 h 45 min", SkyText.Countdown(Locale.De, TimeSpan.FromMinutes(405)));
-        Assert.Equal("6時間45分後", SkyText.Countdown(Locale.Ja, TimeSpan.FromMinutes(405)));
-        Assert.Equal("Mi., 7. Okt.", SkyText.ShortDate(Locale.De, new DateTimeOffset(2026, 10, 7, 9, 0, 0, TimeSpan.Zero)));
-        Assert.Equal("Vollmond", MoonPhase.Label(Locale.De, MoonPhaseName.FullMoon));
-    }
-
-    [Theory]
-    [InlineData(38.4, "38°")]
-    [InlineData(-0.4, "0°")]
-    [InlineData(-12.6, "-13°")]
-    public void S1490_degrees_are_whole_and_never_minus_zero(double degrees, string expected)
-        => Assert.Equal(expected, SkyText.Degrees(Locale.En, degrees));
-
-    [Fact]
-    public void S1490_daylight_and_countdown_text()
-    {
-        Assert.Equal("24h", SkyText.Daylight(Locale.En, new SunTimes(null, null, PolarState.Day)));
-        Assert.Equal("0h", SkyText.Daylight(Locale.En, new SunTimes(null, null, PolarState.Night)));
-
-        var rise = new DateTimeOffset(2026, 10, 4, 5, 28, 0, TimeSpan.Zero);
-        Assert.Equal("11h 33m", SkyText.Daylight(Locale.En, new SunTimes(rise, rise.AddMinutes(693), PolarState.None)));
-
-        Assert.Equal("in 6h 45m", SkyText.Countdown(Locale.En, TimeSpan.FromMinutes(405)));
-        Assert.Equal("in <1m", SkyText.Countdown(Locale.En, TimeSpan.FromMinutes(-3)));
-        Assert.Equal("Wed, Oct 7", SkyText.ShortDate(Locale.En, new DateTimeOffset(2026, 10, 7, 9, 0, 0, TimeSpan.Zero)));
-    }
+    public void S1490_the_moons_phase_is_named_in_the_language_asked_for()
+        => Assert.Equal("Vollmond", MoonPhase.Label(Locale.De, MoonPhaseName.FullMoon));
 
     [Fact]
     public void S1491_the_next_major_phase_is_ahead_and_lands_on_full_or_new()

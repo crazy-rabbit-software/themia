@@ -23,24 +23,6 @@ public sealed class ContactsFitTests
     // ---- [S-1277] keys -----------------------------------------------------------------------------
 
     [Fact]
-    public void S1277_SelectionMovesThroughThePeopleOnScreen()
-    {
-        string[] ids = ["a", "b", "c"];
-
-        Assert.Equal("a", ContactRules.MoveSelection(ids, null, WidgetKey.Down));
-        Assert.Equal("c", ContactRules.MoveSelection(ids, null, WidgetKey.Up));
-        Assert.Equal("c", ContactRules.MoveSelection(ids, "b", WidgetKey.Down));
-        Assert.Equal("c", ContactRules.MoveSelection(ids, "c", WidgetKey.Down));
-        Assert.Equal("a", ContactRules.MoveSelection(ids, "a", WidgetKey.Up));
-        Assert.Equal("a", ContactRules.MoveSelection(ids, "c", WidgetKey.Home));
-        Assert.Equal("c", ContactRules.MoveSelection(ids, "a", WidgetKey.End));
-        Assert.Null(ContactRules.MoveSelection(ids, "b", WidgetKey.Escape));
-        Assert.Equal("b", ContactRules.MoveSelection(ids, "b", WidgetKey.Left));
-        Assert.Equal("a", ContactRules.MoveSelection(ids, "gone", WidgetKey.Down));
-        Assert.Equal("x", ContactRules.MoveSelection([], "x", WidgetKey.Down));
-    }
-
-    [Fact]
     public void S1277_EnterWritesElseCallsElseNothing()
     {
         Assert.Equal((ContactLinkKind.Email, "amara@contoso.com"), ContactRules.EnterLink(Full));

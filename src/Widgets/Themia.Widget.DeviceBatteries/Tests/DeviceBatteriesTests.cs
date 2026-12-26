@@ -25,17 +25,6 @@ public sealed class DeviceBatteriesTests
         => new(id, name, kind, percent, source, container, charging);
 
     [Fact]
-    public void S10000_a_clone_is_a_config_of_its_own_with_every_setting()
-    {
-        var config = new DeviceBatteriesConfig { LowThreshold = 30, ShowCharging = false };
-        var clone = Assert.IsType<DeviceBatteriesConfig>(config.Clone());
-
-        Assert.NotSame(config, clone);
-        Assert.Equal(30, clone.LowThreshold);
-        Assert.False(clone.ShowCharging);
-    }
-
-    [Fact]
     public void S10001_rows_are_ordered_lowest_battery_first_then_by_name()
     {
         var rows = DeviceBatteriesRules.Arrange(

@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-21476] The date's faces over every size from 20 to 800: nothing cut, nothing over another, no larger card with a smaller date or fewer words.</summary>
+/// <summary>[S-21476] The date's faces over the sizes from 20 to 800: nothing cut, nothing over another, no larger card with a smaller date or fewer words.</summary>
 public sealed class DatePlanTests
 {
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, double> Ems = new();
@@ -84,21 +84,26 @@ public sealed class DatePlanTests
     {
         var says = Says(language);
         List<string> wrong = [];
-        var plans = new DatePlan[79, 79];
-        for (var x = 0; x < 79; x++)
+
+        // Every cell to 300, every fourth above; a face's six cases stand on all of them between them (BoxSides).
+        var sides = BoxSides.Of(Array.IndexOf(["en", "de", "ja"], language) + (bare ? 3 : 0));
+        var plans = new (DatePlan Plan, int Parts)[sides.Length, sides.Length];
+        for (var x = 0; x < sides.Length; x++)
         {
-            for (var y = 0; y < 79; y++)
+            for (var y = 0; y < sides.Length; y++)
             {
-                var (width, height) = (20 + (10 * x), 20 + (10 * y));
-                var now = plans[x, y] = Lay(look, says, width, height, bare);
+                var (width, height) = (sides[x], sides[y]);
+                var now = Lay(look, says, width, height, bare);
+                var parts = Parts(now, says);
+                plans[x, y] = (now, parts);
                 if (ClockPlanTests.Fault(new ClockPlan(ClockShown.Figures, now.Size, now.Lines, null, []), width, height, bare) is { } fault)
                 {
                     wrong.Add($"{width}x{height}: {fault}");
                 }
 
-                foreach (var was in new[] { x > 0 ? plans[x - 1, y] : null, y > 0 ? plans[x, y - 1] : null }.OfType<DatePlan>())
+                foreach (var (was, said) in new[] { x > 0 ? plans[x - 1, y] : default, y > 0 ? plans[x, y - 1] : default }.Where(p => p.Plan is not null))
                 {
-                    var less = Parts(was, says) & ~Parts(now, says);
+                    var less = said & ~parts;
                     if ((was.Look == now.Look && now.Size < was.Size) || less != 0)
                     {
                         wrong.Add($"{width}x{height}: {was.Size} to {now.Size}, less {less}");

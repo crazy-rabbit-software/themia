@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "ਸੂਰਜ ਚੜ੍ਹਨਾ, ਡੁੱਬਣਾ ਅਤੇ ਦਿਨ ਦੀ ਰੋਸ਼ਨੀ",
-  "widgetsC.sun.label": "ਸੂਰਜ"
+  "widgetsC.sun.label": "ਸੂਰਜ",
+  "widgetUi.daylight": "ਦਿਨ ਦੀ ਰੋਸ਼ਨੀ",
+  "widgetsC.sunMoon.dawn": "ਪਹੁ-ਫੁਟਾਲਾ",
+  "widgetsC.sunMoon.dusk": "ਘੁਸਮੁਸਾ",
+  "widgetsC.sunMoon.solarNoon": "ਸੂਰਜੀ ਦੁਪਹਿਰ"
 }

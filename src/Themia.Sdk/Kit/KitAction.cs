@@ -4,8 +4,8 @@ namespace Themia.Sdk.Kit;
 
 /// <summary>
 /// [S-7010] What an item action does: a closed set. There is no kind for a view, sort, column or
-/// "show" switch, so a kit menu cannot change how a widget looks ([S-1746]); and a kit service is
-/// read-only: a change the user wants made there is an <see cref="OpenTo"/> to the service's own page.
+/// "show" switch, so a kit menu cannot change how a widget looks ([S-1746]); and a change
+/// Themia does not make itself is an <see cref="OpenTo"/> to the service's own page.
 /// The host's account widgets (mail, tasks) keep the writes their own sources make
 /// (<see cref="Change"/>, <see cref="Toggle"/>, <see cref="Rename"/>, <see cref="Delete"/>, [S-7013]).
 /// </summary>
@@ -19,8 +19,7 @@ public enum KitActionKind
 
     /// <summary>
     /// [S-7013] A change the widget's own account source makes to the item (mark read, archive): the
-    /// host's account widgets only, carried out by the view's handler by <see cref="KitAction.Id"/>;
-    /// never a kit service's.
+    /// host's account widgets only, carried out by the view's handler by <see cref="KitAction.Id"/>.
     /// </summary>
     Change,
 
@@ -49,7 +48,6 @@ public enum KitActionKind
 /// <param name="Text">CopyLink and CopyText: what goes on the clipboard; without it the line is shown disabled.</param>
 /// <param name="Checked">Toggle: the state the check shows; null for a toggle whose label says what it does ("Mark as done"), a plain line.</param>
 /// <param name="Id">Toggle, Change, Rename, Delete: which of the view's handlers runs; on an Open or OpenTo without an address, the view opens it itself ([S-7013]: mail opens where the user reads it).</param>
-/// <param name="Inline">[S-7033] The action is one of the row's inline buttons where the plan affords them (the menu has it too).</param>
 public sealed record KitAction(
     KitActionKind Kind,
     string Label,
@@ -58,8 +56,7 @@ public sealed record KitAction(
     string? Text = null,
     bool Disabled = false,
     bool? Checked = null,
-    string? Id = null,
-    bool Inline = false)
+    string? Id = null)
 {
     /// <summary>Whether the line can run: it is not disabled and has what its kind needs.</summary>
     public bool Runnable => !Disabled && Kind switch

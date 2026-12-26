@@ -7,7 +7,6 @@ using Themia.Core.Localization;
 using Themia.Core.Settings;
 using Themia.Core.Sync;
 using Themia.Sdk;
-using Themia.Sdk.Services;
 
 namespace Themia.App.Shell.Gallery;
 
@@ -152,7 +151,7 @@ internal static partial class EditBarRender
 
         public string? Unavailable(ProviderId provider) => null;
 
-        public void SignIn(ProviderId provider, ServiceAuth member, string row)
+        public void SignIn(ProviderId provider, string row)
             => Menu.Say(row, new AccountStatus(Str.Shell_Accounts_WaitingBrowser.Text(), Busy: true));
 
         public void Try(AccountForm form, AccountTry what)
@@ -190,16 +189,6 @@ internal static partial class EditBarRender
         public void SignOut(string accountId, string row)
         {
             // ignore: a render keeps no account.
-        }
-
-        public void Open(Uri page)
-        {
-            // ignore: a render opens no page.
-        }
-
-        public void Copy(string text)
-        {
-            // ignore: a render never touches the clipboard.
         }
     }
 }

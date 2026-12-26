@@ -30,8 +30,6 @@ internal static partial class Win32
     internal const uint WsExAppWindow = 0x00040000;
 
     // ---- SetWindowPos --------------------------------------------------------------------
-
-    internal static readonly nint HwndTop = 0;
     internal static readonly nint HwndBottom = 1;
     internal static readonly nint HwndTopmost = -1;
     internal static readonly nint HwndNoTopmost = -2;

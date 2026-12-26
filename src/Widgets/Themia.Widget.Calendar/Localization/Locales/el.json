@@ -9,7 +9,6 @@
   "styles.calendar.week": "Εβδομάδα",
   "styles.calendar.year": "Έτος",
   "widgetsA.calendar.allDayOn": "Ολοήμερο · {date}",
-  "widgetsA.calendar.birthday": "Γενέθλια",
   "widgetsA.calendar.noEvents": "Κανένα συμβάν",
   "widgetsA.calendar.previous": "Προηγούμενο",
   "widgetsA.calendar.settings.agendaRange.days": {

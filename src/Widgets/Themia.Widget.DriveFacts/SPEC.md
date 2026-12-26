@@ -8,7 +8,6 @@ the JSON context), `Samples/` (the sample PC's drives), `Preview/` (Debug render
 `Localization/Locales/` (its own `DriveFactsStr`). Tests: `Tests/DriveMetricTests.cs`.
 
 - Drawn on the system meters' card ([S-22611], owner 2026-12-25): the name, the figure, one line, a graph only of the fact itself.
-- **[S-11026]** *(Retired by [S-14670]: no card of picked facts.)*
 - **[S-14670]** **A widget a fact** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."): `driveUsed` "Drive used", `driveFree` "Drive free", `driveCapacity` "Drive capacity", `driveFileSystem` "File system", `driveType` "Drive type", the family **Drive facts** under Devices & power
   (`AddFolderId.DriveFacts`). Each draws its fact of its drive (a Header widget over a group names the drive, [S-12481]); a
   drive without figures (gone, disconnected, an empty reader) is "--" and why; an empty reader and a lost share still say their kind. Each walk is a new reading. Its options: which drive (the drive atoms' shared line, [S-4674]). View links:
@@ -22,7 +21,6 @@ the JSON context), `Samples/` (the sample PC's drives), `Preview/` (Debug render
   its own has its letter alone. The pointer's words have the other half. A language that writes the percent sign first ("%45") keeps the amount as the figure, with no line under it. Test `DriveMetricTests.S22300_`.
 - **[S-22301]** Every amount on a card is said the one way of [S-22240]: beside the whole in the drive's unit ("0.04 of 1.8 TB"), alone in its own ("38 GB"). Test `DriveMetricTests.S22301_`.
 - **[S-22302]** From 70% used the figure and the bars take caution, from 90% critical, with "filling up" and "nearly full" ([S-21968], [S-4653]). Test `DriveMetricTests.S22302_`.
-- **[S-22303]** *(Retired 2026-12-25: the other drives are in no record, for no card lists them, [S-21966].)*
 - **[S-22304]** Size, file system and kind say their partner facts; the kind is Explorer's word. A file system and a drive's own name keep their writing at the start of a line ("exFAT"). Before the
   first walk every kind says "Reading…", a drive without a file system "Not reported". Test `DriveMetricTests.S22304_`.
 - **[S-22305]** Every kind is held to the shared check of the card's plan ([S-21974]) in every state, in English and German, and keeps the room of the whole

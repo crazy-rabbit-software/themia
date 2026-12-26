@@ -1,3 +1,7 @@
 {
-  "widgetsC.moon.label": "ดวงจันทร์"
+  "widgetsC.moon.label": "ดวงจันทร์",
+  "widgetsC.moon.rise": "ดวงจันทร์ขึ้น",
+  "widgetsC.moon.set": "ดวงจันทร์ตก",
+  "widgetsC.moon.short.rise": "ขึ้น",
+  "widgetsC.moon.short.set": "ตก"
 }

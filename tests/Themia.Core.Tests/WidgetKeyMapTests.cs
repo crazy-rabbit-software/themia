@@ -118,18 +118,6 @@ public sealed class WidgetKeyMapTests
 
     // ---- contacts, calendar, the shared cursor ([S-1983]..[S-1985]) ----------------------------------
 
-    [Fact]
-    public void S1983_page_keys_jump_ten_people()
-    {
-        var ids = Enumerable.Range(0, 25).Select(i => $"p{i}").ToList();
-
-        Assert.Equal("p13", ContactRules.MoveSelection(ids, "p3", WidgetKey.PageDown));
-        Assert.Equal("p24", ContactRules.MoveSelection(ids, "p20", WidgetKey.PageDown));
-        Assert.Equal("p0", ContactRules.MoveSelection(ids, "p7", WidgetKey.PageUp));
-        Assert.Equal("p0", ContactRules.MoveSelection(ids, null, WidgetKey.PageUp));
-        Assert.Equal("p0", ContactRules.MoveSelection(ids, null, WidgetKey.PageDown));
-    }
-
     [Theory]
     [InlineData(CalendarStyle.Month, WidgetKey.PageUp, CalendarKeyCommand.Back)]
     [InlineData(CalendarStyle.Month, WidgetKey.PageDown, CalendarKeyCommand.Forward)]
@@ -183,5 +171,4 @@ public sealed class WidgetKeyMapTests
         Assert.Null(WidgetKeys.FromVirtualKey(0x25, shift: true, ctrl: false, alt: true));
         Assert.Equal(WidgetKey.Up, WidgetKeys.FromVirtualKey(0x26, shift: true, ctrl: false, alt: false));
     }
-
 }

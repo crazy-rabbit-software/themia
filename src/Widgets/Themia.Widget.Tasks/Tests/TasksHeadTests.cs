@@ -48,12 +48,12 @@ public sealed class TasksHeadTests
             var config = new TasksConfig { Density = density };
             var sizing = new TasksModule().Descriptor.Sizing(config);
             var body = KitSizing.Sizing(config.RowsShown, addFooter: true);
-            var choices = new KitChoices(KitShow.None) { Count = 50, CanAdd = true, Rows = config.RowsShown };
+            var choices = new KitChoices(KitShow.None) { CanAdd = true, Rows = config.RowsShown };
 
             foreach (var (card, before) in new[] { (sizing.Natural, body.Natural), (sizing.Natural with { Height = 480 }, body.Natural with { Height = 450 }) })
             {
-                var plan = KitPlanner.Plan(HeadLayout.Body(new Themia.Core.Widgets.WidgetArea(card.Width, card.Height)), TaskSpec.Spec, choices);
-                var headless = KitPlanner.Plan(new Themia.Core.Widgets.WidgetArea(before.Width, before.Height), TaskSpec.Spec, choices);
+                var plan = KitChecks.Plan(HeadLayout.Body(new Themia.Core.Widgets.WidgetArea(card.Width, card.Height)), TaskSpec.Spec, choices);
+                var headless = KitChecks.Plan(new Themia.Core.Widgets.WidgetArea(before.Width, before.Height), TaskSpec.Spec, choices);
 
                 // Under the head the list is what it was on a card without one, and the add row ends at the card's foot.
                 Assert.Equal((headless.Reach.Room, headless.Reach.Foot, headless.Reach.Shown), (plan.Reach.Room, plan.Reach.Foot, plan.Reach.Shown));

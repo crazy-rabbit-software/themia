@@ -24,15 +24,6 @@ public sealed class MeterHostTests
         var cpu = (CpuConfig)ConfigJson.Read("Cpu", """{ "kind": "cpu", "intervalSeconds": 300 }""");
 
         Assert.Empty(cpu.Repair());
-        Assert.Null(typeof(ReadingConfig).GetProperty("IntervalSeconds"));
-    }
-
-    [Fact]
-    public void S1120_clone_carries_the_shared_settings()
-    {
-        var ping = new Themia.Widget.PingFacts.PingAverageConfig { Window = 180, Host = "example.com" };
-        var copy = (Themia.Widget.PingFacts.PingAverageConfig)ping.Clone();
-
-        Assert.Equal((180, "example.com"), (copy.Window, copy.Host));
+        Assert.Null(typeof(CpuConfig).GetProperty("IntervalSeconds"));
     }
 }

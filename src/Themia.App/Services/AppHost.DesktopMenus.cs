@@ -39,7 +39,7 @@ internal sealed partial class AppHost
             return;
         }
 
-        FinishRename();
+        _renaming?.Finish();
         GestureOn(_windows.FirstOrDefault(w => w.IsAlive && w.Hwnd == owner));
         LayoutDesk();
         _desk.Context(key);
@@ -157,7 +157,7 @@ internal sealed partial class AppHost
                 _ = PasteAsync(into: first.Value);
                 break;
             case FileCommand.Rename:
-                BeginRename(first.Key, null);
+                Renaming.Begin(first.Key, null);
                 break;
             case FileCommand.Properties when first.Rules?.ShellProperties == true:
                 HostFileOps.Instance.Properties([first.Value]);
@@ -329,7 +329,7 @@ internal sealed partial class AppHost
                     return false;
                 }
 
-                BeginRename(_desk.Focus, null);
+                Renaming.Begin(_desk.Focus, null);
                 return true;
             });
         }
@@ -405,7 +405,7 @@ internal sealed partial class AppHost
 
         // [S-23884] Known now: once the menu is open it covers the place.
         var landing = LandingAt(surface, dip, []);
-        var facts = DesktopBackgroundFacts.Of(State, HostFileClipboard.Instance.HasFiles, ShellFileOps.TerminalPath() is not null, DesktopUndoOffered());
+        var facts = DesktopBackgroundFacts.Of(State, HostFileClipboard.Instance.HasFiles, ShellFileOps.TerminalPath() is not null, DeskUndo.Offered());
         var templates = ShellNewTemplates.GetAsync() is { IsCompletedSuccessfully: true } read ? read.Result : [];
         return DesktopBackgroundEntries(
             onWidget ? DesktopBackground.OnWidget(facts) : DesktopBackground.Menu(facts),
@@ -424,7 +424,7 @@ internal sealed partial class AppHost
     /// </summary>
     public void CardMenuOpening(DesktopWindow surface)
     {
-        FinishRename();
+        _renaming?.Finish();
         _landings.ClearOpen();
         GestureOn(surface);
         LayoutDesk();

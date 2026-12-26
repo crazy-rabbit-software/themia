@@ -80,10 +80,10 @@ public sealed class ItemIconCellTests
     }
 
     [Fact]
-    public void S19900_every_other_grid_keeps_the_tile()
+    public void S19900_a_grid_is_of_icon_cells_or_of_its_kinds_own()
     {
         Assert.Null(ItemCells.Base.Icon);
         Assert.Null(new ItemCells(CellWidth: 80, CellHeight: 100).Icon);
-        Assert.Equal((110, 100), ItemLayout.Size(ItemStyle.Grid, Shape, ItemCells.Base, Grid));
+        Assert.Throws<ArgumentException>(() => ItemLayout.Size(ItemStyle.Grid, Shape, ItemCells.Base, Grid));
     }
 }

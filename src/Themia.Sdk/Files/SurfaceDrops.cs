@@ -90,9 +90,6 @@ public static class SurfaceDrops
     /// <summary><c>MK_CONTROL</c>.</summary>
     public const uint KeyControl = 0x08;
 
-    /// <summary><c>MK_MBUTTON</c>.</summary>
-    public const uint KeyMiddleButton = 0x10;
-
     /// <summary><c>MK_ALT</c>.</summary>
     public const uint KeyAlt = 0x20;
 

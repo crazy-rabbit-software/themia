@@ -43,7 +43,7 @@ public sealed partial class ControlsBlock : Grid
         }
 
         // [S-12814] Unbounded, it asks for the width it needs whole (a slider at its least): a block scaled up to fit
-        // its room (ReadingFit) never scales it so far that its slider folds away (the volume and brightness cards
+        // its room never scales it so far that its slider folds away (the volume and brightness cards
         // without a device drew nothing).
         var parts = _parts.Select(p => new ControlPart(p.Kind, PartWidth(p))).ToList();
         var whole = ControlsRules.Needs(parts, [.. Enumerable.Repeat(true, parts.Count)]);

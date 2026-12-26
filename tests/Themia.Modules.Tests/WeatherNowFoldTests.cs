@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
 using Themia.Core.Model;
 using Themia.Core.Storage;
@@ -14,21 +13,18 @@ namespace Themia.Modules.Tests;
 /// </summary>
 public sealed class WeatherNowFoldTests
 {
-    private static string Fixture([CallerFilePath] string here = "")
-        => File.ReadAllText(Path.Combine(Path.GetDirectoryName(here)!, "Fixtures", "state-every-kind.json"));
-
     private const string Place = """ "latitude": 47.3615, "longitude": 9.45356, "locationName": "Gais", "useDeviceLocation": false """;
 
-    /// <summary>The every-kind fixture with <paramref name="added"/> placed on its view.</summary>
+    /// <summary>The every-kind state with <paramref name="added"/> placed on its view.</summary>
     private static ParseResult Load(params (string Id, string Kind, double X, double Y, double W, double H)[] added)
     {
-        var root = JsonNode.Parse(Fixture())!.AsObject();
+        var root = JsonNode.Parse(EveryKind.Json)!.AsObject();
         var widgets = root["views"]![0]!["widgets"]!.AsArray();
         var boxes = root["views"]![0]!["arrangement"]!["boxes"]!.AsArray();
         foreach (var (id, kind, x, y, w, h) in added)
         {
             widgets.Add(JsonNode.Parse($$"""{ "id": "{{id}}", "config": { "kind": "{{kind}}", {{Place}} } }"""));
-            // [S-20890] Cells of the fixture's grid of 1000 x 1000.
+            // [S-20890] Cells of its grid of 1000 x 1000.
             boxes.Add(JsonNode.Parse($$"""{ "id": "{{id}}", "column": {{Cell(x)}}, "row": {{Cell(y)}}, "columns": {{Cell(w)}}, "rows": {{Cell(h)}} }"""));
         }
 
@@ -54,7 +50,7 @@ public sealed class WeatherNowFoldTests
         Assert.Equal("weatherNow", summary.Kind.Value);
         Assert.IsType<WeatherNowConfig>(summary.Config);
         Assert.Equal((47.3615, 9.45356), (((WeatherConfig)summary.Config).Latitude, ((WeatherConfig)summary.Config).Longitude));
-        // [S-20890] The owner's boxes to the thousandth: whole cells of the fixture's grid of 1000 x 1000.
+        // [S-20890] The owner's boxes to the thousandth: whole cells of its grid of 1000 x 1000.
         Assert.Equal((0.852, 0.007, 0.125, 0.056), (Math.Round(summary.Rect.X, 4), Math.Round(summary.Rect.Y, 4), Math.Round(summary.Rect.W, 4), Math.Round(summary.Rect.H, 4)));
 
         // The forecast under it is not a part: it stays as it was.

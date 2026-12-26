@@ -1,3 +1,7 @@
 {
-  "widgetsC.moon.label": "달"
+  "widgetsC.moon.label": "달",
+  "widgetsC.moon.rise": "월출",
+  "widgetsC.moon.set": "월몰",
+  "widgetsC.moon.short.rise": "뜸",
+  "widgetsC.moon.short.set": "짐"
 }

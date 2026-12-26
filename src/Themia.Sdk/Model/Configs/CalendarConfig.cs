@@ -35,9 +35,6 @@ public enum CalendarSetting
     /// <summary>[S-3637] Week: where the first column is.</summary>
     WeekFrom,
 
-    /// <summary>[S-3637] Week: how many day columns.</summary>
-    REMOVED_WEEKDAYS,
-
     /// <summary>[S-3636] Agenda: how many days ahead.</summary>
     AgendaRange,
 

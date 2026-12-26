@@ -1,0 +1,245 @@
+# Releases
+
+The Store package, licence and version notes. How the tags work: [SPEC.md](../../SPEC.md).
+
+## Microsoft Store package and licensing
+
+Themia is sold and updated through the Microsoft Store only (no Lemon Squeezy, no updater, no other
+installer). Release steps and the manual sideload test: `docs/STORE.md`.
+
+- **[S-1060]** One code base, two shapes. Every build is unpackaged (F5, `dotnet build`,
+  `scripts/publish.ps1`) except the Store package, which `scripts/package.ps1` builds as a
+  single-project MSIX (`-p:ThemiaPackage=true` switches `WindowsPackageType` to MSIX for that build)
+  with Native AOT and the Windows App SDK self-contained, **unsigned** (the Store signs it), into
+  `artifacts\store\Themia_<version>_x64.msixupload` (+ `.msix`). The version lives only in
+  `Package.appxmanifest` `Identity/@Version` (`Major.Minor.Build.0`) and is stamped into the exe.
+  Identity name and publisher are marked placeholders until Partner Center reserves them; the script
+  warns while they remain. The script checks the package holds `Themia.exe`, `resources.pri` and
+  compiled XAML, no managed Themia assembly and no signature. No certificate is made, imported or
+  trusted by any script. Logos are drawn at every requested size from the Themia mark by
+  `scripts/package-logos.py` into `Assets/Package/`.
+- **[S-1061]** Capabilities: `runFullTrust`, plus `radios` and `bluetooth` for the Bluetooth widget,
+  and `location` for a place widget's Use my location ([S-2851]; the Wi-Fi name is still never read,
+  [S-1762]). Not declared: `internetClient` (not enforced for full trust), and every broad capability.
+- **[S-1062]** The manifest declares the `windows.startupTask` `ThemiaStartup` (disabled by default)
+  that the packaged autostart ([S-937]) asks for. No event-log source is declared: MSIX can only
+  register one with a message file, and Themia ships none; `EventLogSink` already writes under the
+  unregistered source (Application log, "description cannot be found" preamble) and is best-effort.
+- **[S-1063]** `LicenseService` (one, owned by the host) asks `StoreContext.GetAppLicenseAsync` at
+  start for the durable **Pro** add-on (`StoreIds.ProAddOn`, a marked placeholder until Partner
+  Center issues the id), single-flight; re-asks on `OfflineLicensesChanged`, after a purchase and on
+  "Restore purchases". Purchases use `RequestPurchaseAsync`, with the window of the display whose ⚙
+  asked handed to the Store through `IInitializeWithWindow` ([S-3572]). `Changed` fires on the UI thread. Without package identity
+  the Store is never touched.
+- **[S-1064]** Tier: no package identity: **Unrestricted** ("Developer build"); the Store's "owned":
+  Pro; "not owned": Free; no answer: Pro only inside the offline grace, else Free. An unknown or
+  corrupt state never unlocks Pro.
+- **[S-1065]** Free tier: every widget type, at most **20 widgets** (all views) and **3 views** (owner, 2026-12-25: "views should be raised to 3 for free users"; the
+  original allowed 10 widgets; raised so the first-run seed, [S-893], leaves room to add). Gates at every create: placement start and landing, paste (net of a cut's original;
+  a selection pastes whole or not at all), duplicate and new view. A newly seen display creates nothing ([S-1705]), so it needs no gate. A refusal creates nothing and says why in a notice ([S-881]) whose "See plans"
+  opens ⚙ › Licence on that display, which says it once on top ([S-3573]). Nothing
+  is ever deleted or hidden for being over the limit; moving, editing and deleting are never gated.
+  Import is a replacement, not a create, and is not gated.
+- **[S-22971]** **A new view may start filled** (owner, 2026-12-25: "when adding a view there should be a few views that you can choose from that are
+  prefilled with ideas of how you could use themia. create a few nice premade layouts for this."). **Add a view** opens on tiles, each a picture of the view ([S-23465]) over
+  its name, what it is for in its tooltip: **Empty view**, then **Focus** (the clock, a focus session, a note, the tasks), **My day** (clock, date, next event and the day; mail and tasks), **This PC**
+  (processes and drives; CPU, GPU, memory, disk and network), **Weather**, **Music**, **News and stocks** and **Files**. They are data (`ViewTemplates`: blocks at a desktop's edges, their
+  widgets touching, in DIPs), laid in whole grid cells at the display's grid and scale and the user's own look. A template whose kinds a build lacks is not offered. The view is shown on this display and has the template's
+  name and icon; a widget that needs an account, a feed or a place asks for it as when added by hand. The free limits count its view and its widgets
+  ([S-1065]: refused whole, with the notice). Rendered as `page-*-views-add` and, whole, by `--render view <id> <out.png>`. Tests `ViewTemplatesTests.S22971_`.
+- **[S-23465]** **Add a view shows the views themselves** (owner, 2026-12-25: "the Add a view previews should not only be schematical but real previews, they should
+  also be a little bigger"). Its tiles stand two across, 16:9 (they were four, with a box per widget). A picture is the view made for a 1280 × 720 desktop, its widgets
+  real cards on their samples ([S-11850]) in the user's own look, theme and language, joined as on the desktop, over the display's wallpaper (`ViewPictures`). The page shows
+  first, each tile its glyph; then one view after another is built a card at a time at low priority in a clipped stage, drawn to a bitmap and let go: nothing of it ticks or reads
+  this PC. A page that closes stops the one under way. The bitmaps are kept while the app runs and drawn again when the look, theme, language, width or wallpaper is
+  another. The empty view keeps its glyph. Rendered as `page-*-views-add` and `-add-end`.
+- **[S-24105]** **The pictures come in the real flyout too** (owner, 2026-12-26: "adding a view still does not have a proper "live" preview, just an icon that is
+  shown bigger"). The flyout hangs its page anew as it opens; the tiles took that for the page's end, stopped at the first view and never went on, so every
+  tile kept its glyph. Tiles stop only once they are gone, and go on when they come back. `--check view-pictures <out.txt>` opens the page as the user does and wants every picture.
+- **[S-1066]** Offline grace: 7 days from the last Store "owned" on this PC, when the Store cannot be
+  asked (also before its first answer, so a Pro user never starts limited). A confirmation dated
+  more than 10 minutes in the future gives none.
+- **[S-1067]** Add-on ownership: an active licence whose SKU id is `<productId>/<sku>`. A product id
+  that is not 12 upper-case letters/digits (the placeholder) is never owned and is not offered.
+- **[S-1069]** The grace record is `%LOCALAPPDATA%\Themia\license.dat`, `themia-license:v1:<unix
+  seconds>` sealed with DPAPI (current user), written atomically on "owned", deleted on "not owned",
+  untouched when the Store is unreachable. Absent, unreadable, plain text or malformed: no grace.
+- **[S-1070]** Uninstall, packaged: the data cannot be kept (Windows deletes the package's
+  redirected AppData with it), so the dialog offers no choice and says the data
+  goes ([S-20681]); the
+  folders are deleted in-process before the package is removed. Loose builds have the choice ([S-1553]).
+- **[S-1071]** Uninstall steps (`UninstallPlan.Steps`), in order: the survey ([S-1554]), Themia closes and saves, autostart off
+  (`Autostart.SetAsync(false)`), then packaged: delete data, `RemovePackageAsync` on the own package
+  (fallback `ms-settings:appsfeatures-app`); loose: start the `--purge-data` helper (only when
+  that was the answer and there are folders), open Installed apps. After Cancel there is no step.
+- **[S-1072]** ⚙ › General › About, under Lometics, links what the Store listing gives too ([S-3580]): the privacy policy
+  (`lometics.com/de/legal/privacy/` for a German interface, `/en/` otherwise: the two it is written
+  in) and the support mailbox `support@themia.app` (`AboutLinks`).
+- **[S-1073]** The package declares every interface language ([S-1100]) as a manifest `Resource`
+  with the Store's code for it (`zh` is `zh-Hans`, `pt` is `pt-BR`, as the translation is
+  Brazilian), so the listing shows them; English (`en-US`) is first, the default. A language whose
+  script Windows cannot tell from the bare tag carries it (`ha` is `ha-Latn`, `yo` is `yo-Latn`):
+  Windows refuses to register a package that declares the bare tag (0x80073CF6, "the specified
+  resource language 'HA' is not a valid language"), though Partner Center and certification accept
+  it. `scripts/package.ps1` refuses to build with such a tag, and `scripts/package-check.ps1`
+  registers a built package under a test identity (`<Name>.RegTest`) and removes it again, which
+  is what the Store's install does last; it runs before every upload. It targets Windows
+  11 (`MinVersion` 10.0.22000.0), the only Windows it is built and tested on.
+- **[S-1081]** A release is a tag `vMajor.Minor.Build` on a commit of `winui` whose manifest
+  version ([S-1060]) is that version; `.github/workflows/release.yml` does the rest. `test` runs
+  both suites whole; `package` builds the Store package (`scripts/package.ps1`) and holds it to
+  `scripts/package-check.ps1` (the packed `Themia.exe` answers `--render list`, and Windows
+  registers the package, [S-1073]) and keeps the `.msixupload` on the run as an artifact for a
+  week; only when both passed, `store` hands it to the Microsoft Store as an update of the
+  product (`msstore publish`, Store ID `9NHLPKKJPCV4`), submitted for certification and published
+  when it passes. `store` runs only with the repository variable `STORE_SUBMIT` = `true` and the
+  four `STORE_` secrets of the Partner Center account's Entra application; without them the
+  run's package is uploaded by hand. A tag that disagrees with the manifest, or a release tag
+  on a commit `winui` does not hold, fails before anything is built. A tag `vX.Y.Z-rc.N` (or
+  "Run workflow") is a trial: `test` and `package` alone, nothing sent to the Store. Nothing is
+  signed in the pipeline. No GitHub release is made, by the pipeline or by hand: Themia 1.x is
+  published in the Microsoft Store alone, and the repository's "latest" release must stay the
+  last 0.x one, whose `latest.json` the installed 0.x Themias' updater reads.
+- **[S-1074]** Debug: `--render scene <scenes.json> <scene> <out.png> [--lang <code>] [--scale <n>]` draws one
+  scene of a store scenes file ([S-1075]), a whole stand-in desktop of real widget cards, off-screen, to one
+  PNG of exactly the display's width and height times `--scale` pixels (default 2, from 0.5 to 4: a
+  1920 × 1080 display is 3840 × 2160) whatever the machine's DPI: the display is laid out in DIPs at the
+  window's scale with layout rounding off (so an edge at any whole or half DIP lands on output pixels)
+  and magnified by scale / DPI, and drawn in tiles of at most 4096 pixels (a `RenderTargetBitmap` scales a
+  larger element down), each a whole number of the window's DIPs, stitched; the display is drawn
+  transparent under its cards (a bitmap covers only what is drawn), so without a wallpaper the PNG keeps
+  the cards' alpha. A bitmap of another size fails the run. One scene per process; the scene's theme is the
+  application theme, chosen before the resources load. Exit codes: 0 written; 2 refused before drawing
+  (the command line, the file, an unknown scene, kind or style, a missing wallpaper or a sample wallpaper
+  this build does not paint, [S-2210]), each named on the console; 1 the drawing failed (a preview state a view does not have, a submenu the properties menu does
+  not have, a card showing its error card, a tile of the wrong size), nothing written. The system widgets
+  read the sample machine ([S-1931]), never this PC, and a scene's wallpaper is its display's: the cards
+  frost over it ([S-2119]).
+- **[S-1075]** The scenes file (`store/scenes.json`) is read by Core's `SceneParser`, a trust boundary: the
+  whole file or a refusal naming the JSON path and the problem. `screen` (whole DIPs, 320 to 8192, default
+  1920 × 1080) and `scenes`, each `name` (unique, `[a-z0-9-]+`), `like` (another scene, before or after it;
+  what it does not set comes from that one; `wallpaper` or `edit` null drops the one it would take; a circle
+  or a missing name is refused), `theme` (`dark`|`light`, default dark), `design` (the `--design` text, read
+  by the one `DesignText` parser, [S-6480]; every pair must read: a colour is `#RRGGBB` or empty, `gap` the
+  card gap), `scale` ([S-1080]), `taskbar` (`true`|`false`, default false: Windows' taskbar stood in,
+  [S-2200]), `wallpaper` (a picture's path relative to the file, filled UniformToFill, or `sample:<name>`,
+  [S-2210]), `widgets` and `edit`; what a `like` scene does not set comes from the other, `taskbar` too.
+  A widget: `kind`, `at` (`[x, y, w, h]` DIPs, wholly on the display), and optionally `state`, `style`,
+  `header`, `background`/`items` (fills), `itemText`, `scale` (0.5 to 2), `align`, `label`, `bare`,
+  `config` (an object) and `selected`. A property the reader does not know or one written twice is refused,
+  numbers are finite, closed sets are their names; a selection needs `edit` and `edit.open` a selection.
+  Tests `SceneParserTests.S1075_`.
+- **[S-1079]** A scene's widget has a name, for what points at it (the store's pages, `store/panorama.mjs`):
+  its `id` (letters, digits and `-`), its kind where it gives none. Two widgets of a scene with one name are
+  refused, so two of a kind need ids. Tests `SceneParserTests.S1079_`.
+- **[S-1080]** A scene's `scale` is its display's content scale (Display ▾, [S-6535]: 0.5 to 2, default 1; a
+  `like` scene takes the other's): every card's content is drawn at it times the widget's own, as on a
+  display set to it, so a desktop made for a picture reads like one at 125 %. Tests `SceneParserTests.S1080_`.
+- **[S-2200]** A scene with `"taskbar": true` is drawn with a stand-in of Windows 11's taskbar along the
+  bottom of its display, over the desktop layer (over the cards, as on a desktop), so a picture shows where
+  Themia lives (`TaskbarStandIn`). It is a render fixture standing for Windows' own chrome, as the stand-in
+  wallpaper is ([S-2119]): not Themia UI, compiled into Debug builds only, its colours and sizes Windows'
+  rather than the family's tokens. Tests `SceneParserTests.S2200_`.
+- **[S-2201]** Its height is Windows' 48 DIPs times the scene's display scale ([S-1080]: 60 at 1.25), and
+  everything in it is laid out at 100 % and magnified by that scale with it.
+- **[S-2202]** With a taskbar a scene's work area ends above it: a widget whose `at` reaches into the
+  taskbar's strip is refused by the parser, naming the widget's path and the height it must stay above
+  (`Scene.WorkBottom`); in edit mode the properties menu's room and placement area is the work area
+  ([S-1077]). Tests `SceneParserTests.S2202_`.
+- **[S-2203]** Its look, as Windows 11 draws it in the scene's theme: the frosted wallpaper under it (the
+  cards' backdrop, [S-2119]), a translucent neutral over that (`#1C1C1C` at 85 % dark, `#F3F3F3` at 85 %
+  light) and a one-pixel hairline along its top; in the centre the Start logo (four squares in Windows'
+  blue), the Search pill (200 × 32, radius 16: the magnifier and the word, the host's `menu.filter`, in the
+  language drawn), Task view and the pinned apps, each a 24 DIP icon in a 40 DIP button, 4 between, the
+  first in front (a highlight and Windows' wide accent pill), two more running (small pills).
+- **[S-2204]** The pinned apps are the sample PC's (`SamplePc.TaskbarApps`, [S-1931]): File Explorer, Edge,
+  Terminal, Notepad, Settings, Calculator, the Microsoft Store, at the fixed paths every Windows 11 PC has
+  them (a packaged app as its `shell:AppsFolder` name), drawn through the process list's icon loader
+  (`AppIconSource`) at the output's pixel size; one missing on the PC drawing it is left out, never a failure.
+- **[S-2205]** On the right the tray: the hidden-icons chevron, Wi-Fi, volume and the battery (the sample
+  PC's 78 %), the clock in two lines right-aligned (the sample moment's short time and short date,
+  `SampleDay`, through `LocaleFormat` in the language drawn) and the notification bell, 12 DIPs right of
+  the clock.
+- **[S-2206]** On the left Windows' weather button: the sample day's condition glyph, temperature and
+  condition (`SampleWeather`, `WeatherReport`, the region's unit), so it agrees with the scene's weather
+  widgets.
+- **[S-2210]** A scene's `wallpaper` may be `sample:<name>`: one of the sample pictures ([S-2056]) by its
+  stable name, defined once beside the pictures (`SamplePictures.Slugs`: the file name's words in lower case
+  joined by `-`, `warm-mountains`, `beach-sunset`, …; the Store wallpapers' names). The parser checks the
+  form (`sample:` and `[a-z0-9-]+`); the renderer, which knows the names, refuses one it does not have before
+  drawing, listing those it has (exit 2). The picture fills the output's pixel size (the display's DIPs times
+  `--scale`: 3840 × 2160 for a full-HD display at 2, scaled up from its 1600 × 900; the Store scenes name the
+  4K files themselves), written as a PNG of the run's own under `%TEMP%\themia-sample\wallpapers` (named for the
+  process, deleted when the run ends) and used exactly as a file wallpaper: filling the display, the cards
+  and the taskbar frosting over it ([S-2119]). A file path keeps working. `SceneWidgetsTests.S1078_` checks a
+  checked-in sample wallpaper's name as it checks a file wallpaper's existence. Tests
+  `SceneParserTests.S2210_`, `SampleDayTests.S2210_`.
+- **[S-1076]** A scene's widget (`SceneWidgets.Build`): the kind installed, its default config with the
+  `config` fragment merged over it (`StateJson.Merged`; a property the kind's config does not have is
+  refused rather than dropped, a value of the wrong type too), the style one of the kind's, then `bare`
+  (transparent, no header, as the first-run desktop's) and over it what the widget names itself. Its card
+  stands where the desktop puts it: the whole cell (`GridGeometry.PaintedCell` of its fractions),
+  its own content scale, the language's flow. Each card has a preview
+  host of its own, so its `state` (applied as `--render widget --state` does: a widget waiting for setup runs
+  for the preview first) is its own; the hosts share one link
+  board. A preview state's name lives in the view, so it is checked when drawn ([S-1074]). Tests
+  `SceneWidgetsTests.S1076_`.
+- **[S-1077]** A scene with `edit` is drawn in edit mode as the edit bar's pictures compose it ([S-3713]):
+  every card in edit mode with the marker layer, the real bar (`bar`, default true) at the top centre with
+  the selection's entry on it, the add menu hung under Add widget (`add`), the snap grid (`grid`, the real
+  `SnapGridOverlay`, its lines on whole output pixels), and with a selection its page hung from its entry
+  ([S-2343]), `open` the key of a row opened in it (the card's own rows `style`, `header`, `align`,
+  `background`, `items`, `itemText`, `image`, `scale`; a module's own lines `w/<their words>`).
+- **[S-1078]** `store/capture.ps1 [-Lang en] [-Only a,b] [-NoBuild] [-Jobs 4]` builds the Debug app into
+  `artifacts/store` (unless `-NoBuild`), draws every scene of `store/scenes.json` (or those named) one
+  process per scene, a few at a time, to `store/out/shots/<lang>/<scene>.png` (git-ignored; the console
+  beside it as `<scene>.log`), and fails naming each scene whose PNG did not appear or whose process did not
+  exit 0. A test reads the checked-in `store/scenes.json`: every scene parses, every kind, style and config
+  fragment is one this build has, every wallpaper exists (`SceneWidgetsTests.S1078_`).
+- Not ported: Lemon Squeezy keys, activation counting, masked-key reveal, the newsletter row and the
+  `THEMIA-DEV-PRO` bypass (Store only, by decision); per-device limits (the Store ties Pro to the
+  Microsoft account). Not verified here: anything needing a published Store listing (purchase
+  dialog, price, licence events, offline grace with a real Store), and the sideloaded package itself
+  (no certificate may be made on this machine) — see `docs/STORE.md`.
+
+## Version notes (VERSIONS)
+
+The owner, 2026-12-22 (WR-131): "there should also be a versions tab which has all the version notes and changelog."
+Owning files: `CHANGELOG.md`, `Themia.Core/Versions/` (`VersionNotes`, `VersionEntry`), the words
+`Themia.Sdk/Localization/Locales/versions/`. Tests `VersionNotesTests`, `SettingsMenuTests.S20314_`. The
+tab that shows them is the General page's ([S-20314]).
+
+- **[S-20200]** **One file, `CHANGELOG.md`** at the repo's root, is where the notes are written: a person edits it, GitHub
+  shows it, the Store's "What's new in this version" is a version's notes pasted from it, and the app reads the same
+  file, embedded in Core (`version-notes/CHANGELOG.md`, no network, no reflection). `VersionNotes.All` parses it the
+  first time it is asked for; a file that does not read is an error in the log and an empty list, never a crash.
+- **[S-20201]** An entry (`VersionEntry`) is a version's number, its date, an optional sentence, and its notes by kind
+  (`VersionNoteKind`: Added, Changed, Fixed, Removed, in that order), newest first. What is not released yet is the
+  first entry, with neither number nor date.
+- **[S-20202]** **One shape** (Keep a Changelog's): `# Changelog` and an introduction; `## [Unreleased]`, then
+  `## [1.2.3] - 2026-12-31` for each version, numbers strictly falling and dates never rising down the file; one sentence
+  at most; `### ` and a kind, each once and never empty; notes as `- ` lines (a long one may go on, indented), plain
+  text without Markdown inside. Anything else is refused with its line (`FormatException`), so a mistake fails the test
+  that reads the shipped file. An Unreleased heading with nothing under it is no entry.
+- **[S-20203]** **This version**: a build whose file has unreleased notes holds those changes, so Unreleased is its own
+  entry, whatever its number; otherwise it is the entry of its number, or none. The commit behind the number (`1.0.1+…`)
+  does not decide it: the .NET SDK writes one into a release's build too.
+- **[S-20204]** The words around the notes ("This version", "Unreleased") are `Str`
+  keys `versions.*`, the dates `LocaleFormat`'s long ones. The notes are English in every language: a translation would be
+  a file of the same shape beside it (`CHANGELOG.<code>.md`), embedded with it and chosen in `VersionNotes.Load`.
+- **[S-20205]** The 0.x versions are the Tauri app's, as it told them itself (`src/changelog.ts` on `main`; 0.15.0,
+  0.15.1, 0.4.0 and 0.4.1 from their GitHub releases). Nothing on the page says so (owner, 2026-12-23, WR-165: "it should not be called the earlier
+  themia app, the versions say it already"): they stand in the one list by their numbers.
+- **[S-20206]** The version `Package.appxmanifest` names ([S-1060]) has an entry, or the tests fail.
+- **[S-20207]** A release ([S-1081]) has nothing left under Unreleased: the pipeline's tests fail on its tag otherwise. A
+  trial tag may.
+- **[S-20314]** **The Versions tab** of the General page ([S-20310]; `SettingsMenu.Versions.cs`; owner, 2026-12-23, WR-164: "all
+  versions should be expandable / collapsable, even the current one"): one list of cards, newest first, what is not released yet
+  before them all, each named by its number with its date at its end ("This version · " before it on the build's own number; a
+  snapshot is not marked by its Unreleased entry, [S-20203], but by its number), each opening and closing in place
+  (`versions/<number>`). The tab explains nothing.
+- **[S-20683]** **A version is a short list of points** (WR-164: "way shorter", "just be a list of bullet points with the newest
+  updates"): its sentence and its notes, each a bullet, in the changelog's order, no kind named and no paragraph; the first
+  eight (`SettingsMenu.VersionPoints`), then "and 23 more", which unfolds the rest where it stands. Not the owner's words but
+  this rule's reading of them: the newest version is the one open as the tab opens (`StartsOpen`), and the cap. What
+  matters most of a version is written first in `CHANGELOG.md`: nothing in the file marks a highlight.

@@ -1,3 +1,7 @@
 {
-  "widgetsC.moon.label": "လ"
+  "widgetsC.moon.label": "လ",
+  "widgetsC.moon.rise": "လထွက်",
+  "widgetsC.moon.set": "လဝင်",
+  "widgetsC.moon.short.rise": "ထွက်",
+  "widgetsC.moon.short.set": "ဝင်"
 }

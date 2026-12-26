@@ -39,8 +39,6 @@ Tests: `Tests/AirMetricTests.cs`, `Tests/AirRecordTests.cs`, `Tests/AirUvTests.c
 - **[S-22410]** **Each live figure and dated phrase holds the room of its widest value** ([S-21976]): three digits, every step's word, the widest
   weekday of the language. A card's parts never come or go with the day or with a digit.
 - **[S-22409]** **No reading**: "--" and why: loading, offline, "Europe only" for a pollen the service does not forecast, "No value for this place".
-- **[S-11136]** *(Retired by [S-14680]: one row, no pick to size.)*
-- **[S-11137]** *(Retired by [S-14680]: no Facts pick on the menu.)*
 - **[S-14680]** **A widget a reading** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."; and: "split the air facts into individual widgets too."): `airUv` "UV level", `airPm25` "PM2.5", `airPollen` "Pollen", `airPm10` "PM10", `airOzone` "Ozone", `airAlder` "Alder pollen", `airBirch` "Birch pollen", `airGrass` "Grass pollen", `airMugwort` "Mugwort pollen", `airOlive` "Olive pollen", `airRagweed` "Ragweed pollen",
   the family **Air facts** under Weather (`AddFolderId.AirFacts`). A reading kept through a failed refresh stays and the
   card says since when ([S-21969]); with none "--" and why ([S-22409]); the place is in the tooltip. Its options: Appearance, Location (the weather family's search, [S-3722]); Refresh on its card menu. A click on the card, Enter and the card menu's first line ("Open on MSN Weather") open the forecast for its place, as

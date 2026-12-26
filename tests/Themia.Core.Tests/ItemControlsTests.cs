@@ -22,7 +22,6 @@ public sealed class ItemControlsTests
         Assert.Equal(ControlsPlace.Slot, ItemControls.Place(ItemBase.Row, 1));
         Assert.Equal(ControlsPlace.Slot, ItemControls.Place(ItemBase.Row, 5));
         Assert.Equal(ControlsPlace.Inline, ItemControls.Place(ItemBase.Thin, 5));
-        Assert.Equal(ControlsPlace.Corner, ItemControls.Place(ItemBase.Tile, 3));
     }
 
     [Fact]
@@ -32,10 +31,9 @@ public sealed class ItemControlsTests
         Assert.Equal(["Start", "Restart", "Skip"], shown.Select(c => c.Name));
         Assert.Equal(["Shorter", "Longer"], ItemControls.Dropped(Pomodoro, ControlsPlace.Inline).Select(c => c.Name));
 
-        // [S-18697] WR-69: at most three on the row too, the rest the menu's; WR-68: the tile keeps the primary alone.
+        // [S-18697] WR-69: at most three on the row too, the rest the menu's.
         Assert.Equal(["Start", "Restart", "Skip"], ItemControls.Shown(Pomodoro, ControlsPlace.Slot).Select(c => c.Name));
         Assert.Equal(["Shorter", "Longer"], ItemControls.Dropped(Pomodoro, ControlsPlace.Slot).Select(c => c.Name));
-        Assert.Equal(["Start"], ItemControls.Shown(Pomodoro, ControlsPlace.Corner).Select(c => c.Name));
         Assert.Equal(3, ItemControls.MostShown);
     }
 
@@ -74,9 +72,8 @@ public sealed class ItemControlsTests
         Assert.Equal(76, ItemLayout.ListNatural(under with { Controls = 5 }));
         Assert.Equal(80, ItemBases.Size(ItemBase.Row, under with { Controls = 5 }, grid).Height);
 
-        // The thin row draws no bar and stays 30; the tile's bar is along its foot as every tile's.
+        // The thin row draws no bar and stays 30.
         Assert.Equal(30, ItemBases.Size(ItemBase.Thin, under with { Controls = 5 }, grid).Height);
-        Assert.Equal(ItemBases.Size(ItemBase.Tile, under with { BarAt = ItemBarAt.Value, Controls = 5 }, grid), ItemBases.Size(ItemBase.Tile, under with { Controls = 5 }, grid));
     }
 
     [Fact]
@@ -86,30 +83,6 @@ public sealed class ItemControlsTests
         Assert.Equal(30, ItemBases.Size(ItemBase.Thin, shape, ItemGrid.Default()).Height);
         Assert.Equal(3, ItemControls.Most(ControlsPlace.Inline));
         Assert.Equal(3 * 22 + 2 * 4, ItemControls.Width(3));
-    }
-
-    [Fact]
-    public void S18693_the_tile_keeps_its_one_size_its_one_control_at_the_top_right_its_value_under_the_title()
-    {
-        // WR-68: one button, top right; the tile is every tile's 110 x 100.
-        var shape = new ItemShape(Lead: true, Subtitle: true, End: true, Bar: true, Note: false, Reading: true, Controls: 3);
-        Assert.Equal((110.0, 100.0), ItemBases.Natural(ItemBase.Tile, shape));
-        Assert.Equal(ItemBases.Natural(ItemBase.Tile, shape with { Controls = 0 }), ItemBases.Natural(ItemBase.Tile, shape));
-        Assert.Equal(1, ItemControls.TileMost);
-        Assert.Equal(1, ItemControls.Most(ControlsPlace.Corner));
-
-        // The control stands in the head band (where the end was); the value on the texts' second line, over the bar.
-        var slots = TileLayout.Slots(110, 100);
-        Assert.Equal(slots.Title.Bottom, slots.Value.Y);
-        Assert.Equal(slots.Texts.Bottom, slots.Value.Bottom);
-        Assert.Equal(FamilyType.Body.LineHeight, slots.Value.Height);
-        Assert.True(slots.Value.Bottom <= slots.Bar.Y);
-        Assert.True(slots.Band.Height >= ItemControls.Square);
-
-        // Its value is the Body's step at most: its line's height.
-        var step = TileLayout.ValueStep(new ReadoutText("88:88", OneReadout: true), lead: true, control: true);
-        Assert.Equal(FamilyType.BodyStrong, step);
-        Assert.True(step.LineHeight <= slots.Value.Height);
     }
 
     [Fact]

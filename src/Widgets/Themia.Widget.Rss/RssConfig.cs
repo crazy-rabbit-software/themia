@@ -65,8 +65,6 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
     [JsonIgnore]
     public KitRowsChoice RowsShown => KitRowsChoice.Of(NaturalItems, this.Drawn());
 
-    KitChoices IKitConfig.Choices => new(Shows) { Rows = RowsShown };
-
     /// <summary>[S-1862] What its Set up row says it waits for.</summary>
     string? ISetupRule.SetupSentence => RssStr.WidgetsC_Rss_Settings_Add_Title.Text();
 

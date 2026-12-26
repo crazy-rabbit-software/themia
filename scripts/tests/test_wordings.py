@@ -67,7 +67,8 @@ class Wordings(unittest.TestCase):
                      'src/Widgets/Themia.Widget.DeviceBatteries/Samples/DeviceBatteriesView.Sample.cs'):
             with open(os.path.join(root, path), encoding='utf-8') as f:
                 source = f.read()
-            named = {b or a for a, b in re.findall(r'new(?: BluetoothDeviceEntry)?\("([^"]+)", (?:"([^"]+)", DeviceKind)?', source)}
+            # A saved Wi-Fi network (Connected: next) is no device.
+            named = {b or a for a, b in re.findall(r'new(?: BluetoothDeviceEntry)?\("([^"]+)", (?!Connected:)(?:"([^"]+)", DeviceKind)?', source)}
             named = {n for n in named if not re.match(r'\w+[:#]', n)}
             self.assertTrue(named, path)
             self.assertEqual(set(), {n.casefold() for n in named} - known, path)

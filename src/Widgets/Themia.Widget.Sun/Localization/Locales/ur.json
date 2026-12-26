@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "طلوع، غروب اور دن کی روشنی",
-  "widgetsC.sun.label": "سورج"
+  "widgetsC.sun.label": "سورج",
+  "widgetUi.daylight": "دن کی روشنی",
+  "widgetsC.sunMoon.dawn": "صبح صادق",
+  "widgetsC.sunMoon.dusk": "شفق",
+  "widgetsC.sunMoon.solarNoon": "شمسی دوپہر"
 }

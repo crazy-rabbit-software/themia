@@ -237,9 +237,6 @@ public static class WallpaperLayout
 /// </summary>
 public static class BoxBlur
 {
-    /// <summary>[S-2115] The backdrop's own strength: radius 3 at 1/12 scale, three passes (σ ≈ 40 display pixels).</summary>
-    public const int BackdropRadius = 3;
-
     public const int BackdropPasses = 3;
 
     /// <summary>Blur <paramref name="pixels"/> (<paramref name="width"/> × <paramref name="height"/>, four bytes a pixel) in place.</summary>

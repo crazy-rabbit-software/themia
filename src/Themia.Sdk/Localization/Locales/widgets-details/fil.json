@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "Kapasidad kapag puno",
   "details.battery.designCapacity": "Orihinal na kapasidad",
   "details.battery.cycles": "Bilang ng cycle",
-  "details.battery.chargeRate": "Bilis ng charge",
   "details.battery.dischargeRate": "Bilis ng discharge",
   "details.battery.voltage": "Boltahe",
   "details.battery.temperature": "Temperatura",

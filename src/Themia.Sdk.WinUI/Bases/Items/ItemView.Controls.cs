@@ -7,25 +7,20 @@ using Themia.Sdk.Kit;
 namespace Themia.Sdk.WinUI.Items;
 
 /// <summary>
-/// [S-18690]..[S-18693] The item's controls part, where its base puts it (<see cref="ItemControls.Place"/>, from the most its kind
+/// [S-18690]..[S-18692] The item's controls part, where its base puts it (<see cref="ItemControls.Place"/>, from the most its kind
 /// states, <see cref="ItemShape.Controls"/>, so the place never changes with a state), at the item's right edge wherever it stands
 /// (WR-64, owner 2026-12-11: "the buttons generally should be all the way on the right side"): the row item's slot on the value's
 /// row after the value block, 12 from it, ending on the item's right inset, however many the kind has (WR-67: "they should be on
-/// the same row as the time all the way on the right side"), at most three (WR-69); inline in the thin row the same way; the tile's
-/// one at its top right corner (WR-68, <see cref="TilePanel"/>'s sixth part).
+/// the same row as the time all the way on the right side"), at most three (WR-69); inline in the thin row the same way.
 /// </summary>
 public sealed partial class ItemView
 {
     private ItemControlsPanel? _controls;
 
-    /// <summary>The controls it draws (the item's, as many as its place holds), or null where its item has none.</summary>
-    public ItemControlsPanel? ControlsPart => _controls;
-
     private void ShowControls(Item item, ItemDraw draw)
     {
         var stated = draw.Shape.Controls > 0 ? draw.Shape.Controls : item.Controls.Count;
-        var place = _vertical ? ControlsPlace.None
-            : ItemBases.Of(_style) is { } itemBase ? ItemControls.Place(itemBase, stated) : ControlsPlace.None;
+        var place = ItemBases.Of(_style) is { } itemBase ? ItemControls.Place(itemBase, stated) : ControlsPlace.None;
         if (place == ControlsPlace.None)
         {
             _controls?.Show([], ControlsPlace.None);
@@ -59,14 +54,6 @@ public sealed partial class ItemView
         var controls = _controls!;
         switch (place)
         {
-            case ControlsPlace.Corner:
-                if (Children.OfType<TilePanel>().FirstOrDefault() is { } panel)
-                {
-                    panel.Children.Add(controls);
-                }
-
-                return;
-
             default:
                 // [S-18691] [S-18692] The slot and the thin row's inline controls: on the value's row after the value block, 12
                 // from it, on the item's right inset (WR-64, WR-67); a bar under the row runs under them too (WR-65).

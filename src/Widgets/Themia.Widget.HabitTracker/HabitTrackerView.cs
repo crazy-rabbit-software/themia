@@ -372,9 +372,8 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         };
         _look.Rows = new HabitRows(record, cadence, HabitListPlan.End(end, _area.IsMeasured ? _area.Width : HabitListPlan.Sizing().Natural.Width));
 
-        var plan = KitPlanner.Plan(_area, HabitSpec.Spec, new KitChoices(KitShow.None)
+        var plan = KitChecks.Plan(_area, HabitSpec.Spec, new KitChoices(KitShow.None)
         {
-            Count = habits.Count,
             CanAdd = list.Add,
             Rows = new KitRowsChoice(HabitTrackerConfig.NaturalItems, 1),
         });

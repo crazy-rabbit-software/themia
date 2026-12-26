@@ -9,7 +9,6 @@
   "styles.calendar.week": "週",
   "styles.calendar.year": "年",
   "widgetsA.calendar.allDayOn": "整天 · {date}",
-  "widgetsA.calendar.birthday": "生日",
   "widgetsA.calendar.noEvents": "沒有活動",
   "widgetsA.calendar.previous": "上一個",
   "widgetsA.calendar.settings.agendaRange.days": {

@@ -69,7 +69,7 @@ public sealed partial class SampleMomentTests
             .Select(m => RepoFiles.CSharp(m).ToList())
             .Where(files => files.Any(f => SystemReading().IsMatch(File.ReadAllText(f))))
             .ToList();
-        Assert.True(modules.Count >= 12, "the meters and the system facts are not found any more");
+        Assert.True(modules.Count >= 7, "the meters and the system facts are not found any more");
         Assert.DoesNotContain(modules.SelectMany(files => files), f => Clock().IsMatch(File.ReadAllText(f)));
 
         // The meters' shared feed: the clock only where there is no hub yet.

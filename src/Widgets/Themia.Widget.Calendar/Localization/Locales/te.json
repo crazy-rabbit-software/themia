@@ -9,7 +9,6 @@
   "styles.calendar.week": "వారం",
   "styles.calendar.year": "సంవత్సరం",
   "widgetsA.calendar.allDayOn": "రోజంతా · {date}",
-  "widgetsA.calendar.birthday": "పుట్టినరోజు",
   "widgetsA.calendar.noEvents": "ఈవెంట్‌లు లేవు",
   "widgetsA.calendar.previous": "మునుపటి",
   "widgetsA.calendar.settings.agendaRange.days": {

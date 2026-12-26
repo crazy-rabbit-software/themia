@@ -25,8 +25,7 @@
     "message.noLocation",
     "message.noPictures",
     "message.stopped",
-    "message.paused",
-    "message.allow"
+    "message.paused"
   ],
   "message.offline": "Offline",
   "message.noAnswer": "No answer",
@@ -52,6 +51,5 @@
   "message.noLocation": "No location",
   "message.noPictures": "No pictures",
   "message.stopped": "Stopped",
-  "message.paused": "Paused",
-  "message.allow": "Allow"
+  "message.paused": "Paused"
 }

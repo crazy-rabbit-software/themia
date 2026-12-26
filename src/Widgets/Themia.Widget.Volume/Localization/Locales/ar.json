@@ -1,9 +1,0 @@
-{
-  "widget.volume.label": "مستوى الصوت",
-  "widgetsA.catalog.volume.description": "مستوى الإخراج الرئيسي وكتم الصوت",
-  "widgetsC.volume.noDevice": "لا يوجد جهاز إخراج",
-  "widgetsC.volume.notConnected": "{device} غير متصل",
-  "widgetsC.volume.settings.allow.label": "السماح بالتغييرات",
-  "widgetsC.volume.settings.keysNote": "انقر على البطاقة، ثم استخدم مفاتيح الأسهم أو + و−؛ ويكتم M الصوت.",
-  "widgetsC.volume.unavailable": "الصوت غير متاح"
-}

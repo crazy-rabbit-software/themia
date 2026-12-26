@@ -108,15 +108,4 @@ public sealed class LinkInstantsTests
         Assert.Null(LinkInstants.IndexAt(50, 100, 0));
         Assert.Null(LinkInstants.IndexAt(50, 0, 5));
     }
-
-    [Fact]
-    public void S6755_a_band_chart_is_its_band_and_what_its_chart_keeps_over_and_under_it()
-    {
-        var bare = ChartSizing.Band(0);
-        Assert.Equal(new SizeDip(280, 72), bare.Natural);
-
-        var kept = ChartSizing.Band(28);
-        Assert.Equal(bare.Natural.Height + 28, kept.Natural.Height);
-        Assert.Equal(bare.Natural.Width, kept.Natural.Width);
-    }
 }

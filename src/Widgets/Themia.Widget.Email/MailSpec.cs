@@ -37,7 +37,7 @@ public static class MailSpec
     public static KitSpec Spec(Func<MailFolder>? folder = null)
     {
         string Empty() => Str.WidgetsB_Email_NoMessagesIn.Format(("folder", (folder?.Invoke() ?? MailFolder.Inbox).Label()));
-        return new(KitRowLook.Line, KitShow.All, () => string.Empty, Empty, KitTime.Compact) { Unread = true };
+        return new(KitShow.All, () => string.Empty, Empty, KitTime.Compact);
     }
 
     /// <summary>
@@ -206,12 +206,12 @@ public static class MailSpec
         if (canChange)
         {
             actions.Add(message.IsRead
-                ? new(KitActionKind.Change, EmailStr.WidgetsB_Email_MarkUnread.Text(), KitIcon.MailUnread, Id: UnreadId, Inline: true)
-                : new(KitActionKind.Change, EmailStr.WidgetsB_Email_MarkRead.Text(), KitIcon.MailRead, Id: ReadId, Inline: true));
+                ? new(KitActionKind.Change, EmailStr.WidgetsB_Email_MarkUnread.Text(), KitIcon.MailUnread, Id: UnreadId)
+                : new(KitActionKind.Change, EmailStr.WidgetsB_Email_MarkRead.Text(), KitIcon.MailRead, Id: ReadId));
 
             if (message.Folder != MailFolder.Junk)
             {
-                actions.Add(new(KitActionKind.Change, EmailStr.CtxMenu_Archive.Text(), KitIcon.Archive, Id: ArchiveId, Inline: true));
+                actions.Add(new(KitActionKind.Change, EmailStr.CtxMenu_Archive.Text(), KitIcon.Archive, Id: ArchiveId));
                 actions.Add(new(KitActionKind.Change, EmailStr.WidgetsB_Email_MoveToJunk.Text(), KitIcon.Junk, Id: JunkId));
             }
         }
@@ -220,7 +220,7 @@ public static class MailSpec
 
         if (canChange)
         {
-            actions.Add(new(KitActionKind.Delete, DeleteLabel(message), Id: DeleteId, Inline: true));
+            actions.Add(new(KitActionKind.Delete, DeleteLabel(message), Id: DeleteId));
         }
 
         return actions;

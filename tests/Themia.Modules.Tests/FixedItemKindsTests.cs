@@ -30,35 +30,6 @@ public sealed class FixedItemKindsTests
         return Enumerable.Range(least, 31).Select(cells => Math.Round(cells / (double)rows * screen.Height) / scale);
     }
 
-    private static KitPlan Rss(double cardHeight, int lines = 1)
-    {
-        var config = new RssConfig { Density = lines >= 2 ? Themia.Sdk.Items.ItemDensity.Regular : Themia.Sdk.Items.ItemDensity.Compact, HiddenParts = lines >= 2 ? [RssPart.Preview] : [RssPart.Source, RssPart.Preview] };
-        return KitPlanner.Plan(new WidgetArea(300, cardHeight - FamilySpace.Inset), RssSpec.Spec, ((IKitConfig)config).Choices);
-    }
-
-    [Fact]
-    public void S14810_a_list_ten_cells_tall_shows_three_rows_of_three_cells_and_a_third_of_a_fourth()
-    {
-        // A feed's headlines of one line (28: three cells, their optimal) in a card of ten cells: four, each 30, the fourth
-        // cut by the card's foot after its first cell.
-        var plan = Rss(100);
-
-        Assert.Equal(4, plan.Reach.Shown);
-        Assert.Equal(30, plan.RowHeight, 9);
-        Assert.All(Enumerable.Range(0, 4), i => Assert.Equal(30, new KitHeights(plan, new bool[4]).Height(i), 9));
-        Assert.Equal(90, new KitHeights(plan, new bool[4]).Start(3), 9);
-    }
-
-    [Fact]
-    public void S14810_one_cell_taller_or_shorter_never_resizes_a_row()
-    {
-        foreach (var card in new[] { 90.0, 100, 110, 120, 170 })
-        {
-            Assert.Equal(30, Rss(card).RowHeight, 9);
-            Assert.Equal(60, Rss(card, 2).RowHeight, 9);
-        }
-    }
-
     [Fact]
     public void S14811_tasks_rows_and_add_row_keep_their_size_at_every_cell()
     {

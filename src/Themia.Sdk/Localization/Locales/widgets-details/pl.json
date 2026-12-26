@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "Pojemność pełnego naładowania",
   "details.battery.designCapacity": "Pojemność projektowa",
   "details.battery.cycles": "Liczba cykli",
-  "details.battery.chargeRate": "Moc ładowania",
   "details.battery.dischargeRate": "Moc rozładowania",
   "details.battery.voltage": "Napięcie",
   "details.battery.temperature": "Temperatura",

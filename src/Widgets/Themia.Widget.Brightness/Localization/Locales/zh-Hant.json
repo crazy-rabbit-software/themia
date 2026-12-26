@@ -1,9 +1,0 @@
-{
-  "panels.brightness.all": "所有螢幕",
-  "panels.brightness.desc": "用一個滑桿調整螢幕亮度",
-  "panels.brightness.label": "亮度",
-  "panels.brightness.none": "沒有可調整亮度的螢幕",
-  "panels.brightness.own": "僅小工具所在的螢幕",
-  "panels.brightness.ownNone": "無法調整此螢幕的亮度",
-  "panels.brightness.screensLabel": "調暗的螢幕"
-}

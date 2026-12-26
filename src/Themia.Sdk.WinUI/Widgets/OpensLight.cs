@@ -12,14 +12,12 @@ namespace Themia.App.Widgets;
 /// and <c>--pressed</c> (<see cref="PointerPreview"/>). It lights only while <c>lights</c> says the card opens something
 /// now and is not in edit mode (where the press selects it). The events of a row's hover, the pointer's moves, and the press seen even when a
 /// part took it. [S-20520] In a card taller than its item only the item is lit, and only the pointer on it lights it
-/// (<see cref="CardItem"/>). [S-18721] A view whose own picture covers the card's light (now playing's Full art) hands in where the light
-/// is painted instead (<c>paint</c>: the picture base's foot item, <c>PictureView.LightItem</c>).
+/// (<see cref="CardItem"/>).
 /// </summary>
 public sealed class OpensLight
 {
     private readonly FrameworkElement _view;
     private readonly Func<bool> _lights;
-    private readonly Action<ItemState> _paint;
     private readonly PointerEventHandler _pressed;
     private readonly PointerEventHandler _released;
     private bool _attached;
@@ -28,12 +26,10 @@ public sealed class OpensLight
 
     /// <param name="view">The view, the card's whole content.</param>
     /// <param name="lights">Whether a click on the card opens something now (and the card is not in edit mode).</param>
-    /// <param name="paint">Where the light is painted; null: the card's whole box (<see cref="LinkLook.Opens"/>).</param>
-    public OpensLight(FrameworkElement view, Func<bool> lights, Action<ItemState>? paint = null)
+    public OpensLight(FrameworkElement view, Func<bool> lights)
     {
         _view = view ?? throw new ArgumentNullException(nameof(view));
         _lights = lights ?? throw new ArgumentNullException(nameof(lights));
-        _paint = paint ?? (state => LinkLook.Opens(view, state));
 
         // [S-15754] The whole view is the item: a panel with no fill took the pointer only over its parts (a centred block),
         // so a card larger than its block lit nowhere else (WR-3, WR-13).
@@ -118,6 +114,6 @@ public sealed class OpensLight
         }
 
         _shown = wanted;
-        _paint(wanted);
+        LinkLook.Opens(_view, wanted);
     }
 }

@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "Lautstärke",
+  "widgetsA.catalog.volume.description": "Hauptlautstärke und Stummschaltung",
+  "widgetsC.volume.noDevice": "Kein Ausgabegerät",
+  "widgetsC.volume.notConnected": "{device} ist nicht verbunden",
+  "widgetsC.volume.settings.allow.label": "Änderungen zulassen",
+  "widgetsC.volume.settings.keysNote": "Kachel anklicken, dann Pfeiltasten oder + und −; M schaltet stumm.",
+  "widgetsC.volume.unavailable": "Sound ist nicht verfügbar",
+  "panels.brightness.all": "Alle Bildschirme",
+  "panels.brightness.desc": "Ein Regler für die Bildschirmhelligkeit",
+  "panels.brightness.label": "Helligkeit",
+  "panels.brightness.none": "Keine Bildschirmhelligkeit einstellbar",
+  "panels.brightness.own": "Nur dieser Bildschirm",
+  "panels.brightness.ownNone": "Die Helligkeit dieses Bildschirms lässt sich nicht einstellen",
+  "panels.brightness.screensLabel": "Gedimmte Bildschirme"
+}

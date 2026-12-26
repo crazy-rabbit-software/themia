@@ -1,4 +1,13 @@
 {
   "widget.ping.label": "Ping",
-  "widgetsA.catalog.ping.description": "Muda wa kwenda na kurudi hadi kwa seva pangishi"
+  "widgetsA.catalog.ping.description": "Muda wa kwenda na kurudi hadi kwa seva pangishi",
+  "details.ping.answered": "Zilizojibiwa",
+  "details.ping.answeredOf": "{answered} kati ya {sent}",
+  "details.ping.average": "Wastani",
+  "details.ping.jitter": "Mtetemo",
+  "details.ping.loss": "Upotevu wa pakiti",
+  "details.ping.maximum": "Kiwango cha juu",
+  "details.ping.minimum": "Kiwango cha chini",
+  "details.settings.ping.window.label": "Takwimu zinahusu",
+  "details.settings.ping.window.probes": "Majaribio {count}"
 }

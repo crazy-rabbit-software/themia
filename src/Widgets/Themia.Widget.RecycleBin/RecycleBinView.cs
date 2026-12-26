@@ -148,12 +148,4 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
 
     /// <summary>[S-4863] Windows asks, once; the widget never empties on its own say. The host guards and redraws.</summary>
     private Task EmptyAsync() => !_attached || _host.IsPreview ? Task.CompletedTask : _host.RecycleBin.EmptyAsync();
-
-    private void OpenBin()
-    {
-        if (!_host.IsPreview)
-        {
-            _host.Launcher.Open(RecycleBinState.Target);
-        }
-    }
 }

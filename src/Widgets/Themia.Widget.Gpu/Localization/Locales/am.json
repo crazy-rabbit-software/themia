@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "የአንድ ግራፊክስ ካርድ ጭነት",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "የግራፊክስ አስማሚ የለም"
 }

@@ -169,9 +169,6 @@ public static class PlaceQuery
     public static string CacheKey(string query, Locale locale)
         => $"{LanguageCode(locale)}|{query.ToUpperInvariant()}";
 
-    /// <summary>Answers are cached; a failure is not, so the next keystroke can try again.</summary>
-    public static bool IsCacheable(PlaceOutcome outcome) => outcome is PlaceOutcome.Matches or PlaceOutcome.NoMatch;
-
     /// <summary>How a fetch ended, as one of the four things the list can say.</summary>
     public static PlaceOutcome Outcome(FetchStatus status) => status switch
     {

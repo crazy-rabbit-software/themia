@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "ఒక గ్రాఫిక్స్ కార్డ్ లోడ్",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "గ్రాఫిక్స్ అడాప్టర్ లేదు"
 }

@@ -30,6 +30,9 @@ public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool
     /// <summary>[S-21600] How its items stand in a wide card.</summary>
     public ItemFlow Flow { get; init; }
 
+    /// <summary>[S-22106] A lead stands only where an item has one, the others' text on the inset (the clipboard's colours); else a list has one class of lead for all ([S-21591]).</summary>
+    public bool OwnLeads { get; init; }
+
     /// <summary>[S-22704] Its table's bars are as thick as the bars of the other list types (<see cref="ItemShares.TableBar"/>).</summary>
     public bool Thick { get; init; }
 
@@ -63,9 +66,6 @@ public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool
     /// <summary>Every part, a reading at the end, the bar under it: the device item.</summary>
     public static ItemShape Device { get; } = new(true, true, true, true, false, Reading: true, BarAt: ItemBarAt.Value);
 }
-
-/// <summary>[S-17600] [S-17730] An item's end across its row: the value block's right edge (WR-21) and the left edge and width of the bar under the value (null: no bar).</summary>
-public readonly record struct ItemEndPlace(double ValueRight, double? BarLeft, double BarWidth);
 
 /// <summary>[S-18648] An item's action button: its height, its words' type step and its padding either side.</summary>
 public readonly record struct ItemButton(double Height, TypeStep Type, double Padding);
@@ -148,7 +148,7 @@ public sealed record ItemLay(ItemStyle Style, bool Across, int Columns, double P
 /// Every item has one size in whole grid cells, from the parts the list draws: <b>List</b> the device item (the inset, the
 /// 36 of its lines, the inset: 60), down from the card's top edge the card's whole
 /// width, from 600 in equal columns of 300 and more ([S-21600]); <b>Column list</b> the Compact row (30), <b>Dense list</b> 40; <b>Row list</b> a kind's own column of the parts (the forecast's day) side by side from
-/// the card's left edge, or one line of the desktop's icon cells ([S-19940], the Horizontal list); <b>Grid</b> tiles of one size ([S-18646], <see cref="TileLayout"/>) from the card's left and top edges, the whole
+/// the card's left edge, or one line of the desktop's icon cells ([S-19940], the Horizontal list); <b>Grid</b> cells of one size (the desktop's icon cell, [S-19900]) from the card's left and top edges, the whole
 /// columns the width holds; <b>Table</b>
 /// rows of 28 under the column titles. On a Transparent widget the items stand one grid block apart, each on its own card (<see cref="Apart"/>; not in a table). The first line
 /// shown is the scroll's (<see cref="ItemScroll"/>). Pure.
@@ -195,12 +195,6 @@ public static class ItemLayout
     }
 
     /// <summary>
-    /// [S-17730] A List item's unit, after its number on its line (owner, 2026-12-09: "the unit should be shown in the same font
-    /// size as the value itself"): the value's size, regular, in the secondary role.
-    /// </summary>
-    public static TypeStep UnitType => FamilyType.Regular(ValueType);
-
-    /// <summary>
     /// [S-17730] [S-17740] The value's line in <paramref name="density"/>, the same block in every arrangement: Regular (a List
     /// item, a grid's card, a row list's column) <see cref="ValueType"/>'s 16 on 24; Compact (a Column list row, a table row)
     /// the Body's 14 on 20; Dense the Caption's 12 on 16; semibold, its unit at the same size (<see cref="FamilyType.Regular"/>).
@@ -220,11 +214,6 @@ public static class ItemLayout
 
     /// <summary>[S-17730] What stands between a value's line and the bar under it: Regular 8; a Dense or Compact row 4.</summary>
     public static double BarGap(ItemDensity density) => density == ItemDensity.Regular ? FamilySpace.S2 : FamilySpace.S1;
-
-    /// <summary>
-    /// [S-17730] A List item's content band: the lead's 36, and the value block's (its line of 24, 8, the bar's 4).
-    /// </summary>
-    public static double ValueBand => BlockSide(ItemDensity.Regular);
 
     /// <summary>
     /// [S-17730] [S-17740] The value block's side in <paramref name="density"/>, the width of the bar under a value (owner,
@@ -249,22 +238,6 @@ public static class ItemLayout
     /// after it; a value block whose widest is stated with its lead (<see cref="ReadoutText.Lead"/>) counts it.
     /// </summary>
     public const double ArrowRoom = FamilyShape.Icon + FamilySpace.GlyphGap;
-
-    /// <summary>
-    /// [S-17600] Where an item's end stands across a row <paramref name="width"/> wide (WR-21, owner, 2026-12-08: "the base of
-    /// the disk widget should try to display the value of the metric on the same position all the time so that they nicely
-    /// right align"): the value block's right edge one inset from the item's right edge in every item, with a bar or without
-    /// one. [S-17730] [S-18680] A <paramref name="bar"/> lies under the value, <see cref="BlockWide"/> wide, its right end on
-    /// that edge; the value's line ends on that edge too, with a bar or without (WR-55: "Right edge"), and a line wider than
-    /// its bar grows to the left, the bar where it is.
-    /// </summary>
-    public static ItemEndPlace EndPlace(double width, bool bar, ItemDensity density = ItemDensity.Regular)
-    {
-        width = double.IsFinite(width) ? Math.Max(0, width) : 0;
-        var right = Math.Max(0, width - FamilySpace.Inset);
-        var side = BlockWide(density);
-        return new ItemEndPlace(right, bar ? Math.Max(0, right - side) : null, side);
-    }
 
     /// <summary>
     /// [S-16631] The List item's line of parts: the lead's (36) where it leads or ends with a reading (the number over its unit
@@ -401,8 +374,8 @@ public static class ItemLayout
 
             // [S-21591] One height a size, whatever an item has: 30, 40, 60.
             ItemStyle.List or ItemStyle.DenseList or ItemStyle.ColumnList => (0, ItemSize.Optimal(shape.Tall > 0 ? shape.Tall : RowNatural(ItemDensities.Of(style)), grid)),
-            // [S-18646] The base's grid is of tiles, one size for every kind; a kind with its own cell (the forecast's day) its own.
-            ItemStyle.Grid => cells.CellWidth is { } own ? (ItemSize.Optimal(own, grid), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), grid)) : TileLayout.Size(grid),
+            // [S-19900] The desktop's icon cell, or a kind's own (the forecast's day).
+            ItemStyle.Grid => cells.CellWidth is { } own ? (ItemSize.Optimal(own, grid), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), grid)) : throw new ArgumentException("A grid states its cell.", nameof(cells)),
             ItemStyle.Table => (0, ItemSize.Optimal(TableNatural, grid)),
             _ when ItemShares.Is(style) => (0, ItemShares.Tall(style) is > 0 and var tall ? ItemSize.Optimal(tall, grid) : 0),
             _ => throw new ArgumentOutOfRangeException(nameof(style), style, "an arrangement of the item base"),

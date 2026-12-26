@@ -36,7 +36,7 @@ internal static partial class WidgetGalleryRender
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
         "gallery",
-        "<outDir> [--theme light|dark] [--category Id] [--edit] [--review] [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100]",
+        "<outDir> [--theme light|dark] [--category Id] [--edit] [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100]",
         """
         the widget gallery through a real host and surface in edit mode: every tab (or --category's), searches, a widget
         clicked, the icon gallery (This PC, Not on view), several picked, a drag under way (gallery-<theme>-<w>x<h>-*.png) [S-14917] [S-16410]
@@ -45,7 +45,6 @@ internal static partial class WidgetGalleryRender
         --edit: the owner's editor on --category's tab (Time), then a widget picked in it (-edit, -edit-picked) [S-16745], its
         second widget of the first column dragged up mid-move (-edit-drag) and let go touching the first, the tab then shown
         with that group picked (-group) [S-17221] [S-17223]
-        --review: the owner's review table (a few notes stored), its first row picked, then Clock's Analog style row: its preview and notes (-review-on, -review) [S-17245]
         """,
         run => DrawAsync(run, run.PathArg(0), run.App.RequestedTheme != ApplicationTheme.Light, Category(run), Displays(run)));
 
@@ -173,34 +172,6 @@ internal static partial class WidgetGalleryRender
                 var file = $"gallery-{theme}-{size}-{name}.png";
                 await stand.ReadyAsync(file).ConfigureAwait(true);
                 await RenderHarness.SaveAsync(surface.DebugRoot, Path.Combine(outDir, file), "gallery").ConfigureAwait(true);
-            }
-
-            // [S-17245] --review: the review's table (its file the render's own, a few notes stored before), its first row picked;
-            // then a widget's style row picked: its preview in that style and its notes.
-            if (run.Has("--review"))
-            {
-                var folder = Path.Combine(outDir, "review");
-                WidgetGalleryView.ReviewFolderForRender = folder;
-                gallery.ShowCategory(category ?? AddFolderId.Time);
-                gallery.FinishBuild();
-                var book = new WidgetReviewBook();
-                book = WidgetReviews.Set(book, new WidgetReview
-                {
-                    Kind = "clock",
-                    Verdict = ReviewVerdict.Polish,
-                    Priority = ReviewPriority.High,
-                    Tags = [ReviewTag.ImproveSpacing],
-                    Styles = [new() { Key = "flip", Text = "Flip", Verdict = ReviewItemVerdict.Refine, Note = "slower flips" }, new() { Key = "word", Text = "Word", Verdict = ReviewItemVerdict.Remove }],
-                }, DateTimeOffset.Now);
-                book = WidgetReviews.Set(book, new WidgetReview { Kind = "date", Verdict = ReviewVerdict.Good }, DateTimeOffset.Now);
-                book = WidgetReviews.Set(book, new WidgetReview { Kind = "cpu", Verdict = ReviewVerdict.NeedsWork, Comment = "the graph is too faint" }, DateTimeOffset.Now);
-                WidgetReviews.Save(folder, book);
-
-                gallery.ToggleReviewing();
-                await Shot("review-on").ConfigureAwait(true);
-                gallery.ReviewForCheck("clock", "analog");
-                await Shot("review").ConfigureAwait(true);
-                return;
             }
 
             // [S-16745] --edit: the editor on the tab, then a widget picked (its grip and x); nothing else.
@@ -471,7 +442,7 @@ internal static partial class WidgetGalleryRender
             Expect(gallery.AllTabsShown || gallery.HintShown == GalleryHint.None, $"{at}: [S-16566] the hint never takes the tabs' room: shown only while every tab is in sight");
             if (metrics.Width >= 1920 - 0.5)
             {
-                // The Debug build's Review and Edit buttons take some of the line: judged without them, as users have it.
+                // The Debug build's Edit button takes some of the line: judged without them, as users have it.
                 Expect(gallery.TabsFitAsShipped, $"{at}: [S-16566] every tab in sight on a full-size display");
             }
             if (run.Has("--wallpaper"))

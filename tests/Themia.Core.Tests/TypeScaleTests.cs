@@ -74,16 +74,6 @@ public class TypeScaleTests
     }
 
     [Fact]
-    public void FitWidth_ignores_height_entirely()
-    {
-        var shortBox = TypeScale.FitWidth(400, 0.25, 8, 500);
-        var tallBox = TypeScale.FitWidth(400, 0.25, 8, 500);
-
-        Assert.Equal(100, shortBox, 6);
-        Assert.Equal(shortBox, tallBox);
-    }
-
-    [Fact]
     public void The_result_is_always_finite_and_positive()
     {
         foreach (var width in new[] { 0d, 1, 50, 1000, double.NaN })

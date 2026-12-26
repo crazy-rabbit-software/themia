@@ -3,20 +3,6 @@ using Themia.Sdk.Kit;
 namespace Themia.Core.Widgets;
 
 /// <summary>
-/// [S-14810] One part down a stack: its natural length and whether it is a repeated item (<see cref="IsRow"/>: a family
-/// row, laid at its optimal, <see cref="ItemSize.Optimal"/>) or a part that keeps its natural length (a text, a readout,
-/// a button).
-/// </summary>
-public readonly record struct StackItem(double Natural, bool IsRow)
-{
-    /// <summary>[S-12807] A family row of <paramref name="lines"/> lines.</summary>
-    public static StackItem Row(int lines) => new(FamilyShape.RowHeight(lines), true);
-
-    /// <summary>A part that keeps its natural length: a text line, a readout, a button.</summary>
-    public static StackItem Fixed(double natural) => new(natural, false);
-}
-
-/// <summary>
 /// [S-14810] Rows of one fixed size in a room (owner, 2026-11-20: "the widget items should actually have a fixed size.
 /// then when you change the height of a widget the items should not grow or shrink to fit all the way from the top to the
 /// bottom, they should just keep their size and the last item will be cutoff to some extent then."): every row
@@ -70,12 +56,6 @@ public readonly record struct CellReach(RowReach Across, RowReach Down)
     public int Count => Columns * Lines;
 }
 
-/// <summary>[S-12410] Where an item is drawn along the axis: its start and its length, in DIPs from the axis's start.</summary>
-public readonly record struct ItemSlot(double Start, double Length)
-{
-    public double End => Start + Length;
-}
-
 /// <summary>
 /// [S-14810] [S-12807] [S-12400] The one rule for a widget's repeated items in a box (owner, 2026-11-19: "the items have no
 /// spacing between them"; 2026-11-20: "the widget items should actually have a fixed size. then when you change the height
@@ -119,63 +99,6 @@ public static class ItemSize
     }
 
     /// <summary>
-    /// [S-14810] [S-12807] Lay <paramref name="items"/> (with <paramref name="gap"/> between two, a family token) in a room
-    /// <paramref name="available"/> long on <paramref name="grid"/>: a row at its optimal, any other part at its natural,
-    /// one after another from the room's start; the room past the last stays empty and a part past the room's end is cut
-    /// by it. With no row among them the parts stand together, centred; [S-12814] <paramref name="justify"/>: the room goes
-    /// between them instead (the first on the start, the last on the end; one part takes it all), a readout block's.
-    /// </summary>
-    public static ItemSlot[] Lay(double available, IReadOnlyList<StackItem> items, ItemGrid grid, double gap = 0, bool justify = false)
-    {
-        ArgumentNullException.ThrowIfNull(items);
-        var n = items.Count;
-        var slots = new ItemSlot[n];
-        if (n == 0)
-        {
-            return slots;
-        }
-
-        var scale = grid.Raster;
-        gap = double.IsFinite(gap) ? Math.Max(0, gap) : 0;
-        var lengths = new double[n];
-        var need = (n - 1) * gap;
-        var rows = false;
-        for (var i = 0; i < n; i++)
-        {
-            var natural = double.IsFinite(items[i].Natural) ? Math.Max(0, items[i].Natural) : 0;
-            lengths[i] = items[i].IsRow ? Optimal(natural, grid) : natural;
-            need += lengths[i];
-            rows |= items[i].IsRow;
-        }
-
-        if (rows)
-        {
-            var start = 0.0;
-            for (var i = 0; i < n; i++)
-            {
-                var from = OnPixels(start, scale);
-                var to = OnPixels(start + lengths[i], scale);
-                slots[i] = new ItemSlot(from, to - from);
-                start += lengths[i] + gap;
-            }
-
-            return slots;
-        }
-
-        var spare = double.IsFinite(available) ? available - need : 0;
-        var pixels = spare > 0 ? Math.Floor((spare * scale) + 1e-6) : 0;
-        var at = !justify && pixels > 0 ? Math.Floor(pixels / 2) / scale : 0;
-        for (var i = 0; i < n; i++)
-        {
-            var length = lengths[i] + (justify && n == 1 ? pixels / scale : 0);
-            slots[i] = new ItemSlot(at, length);
-            at += length + gap + (justify && i < n - 1 ? Share(pixels, n - 1, i) / scale : 0);
-        }
-
-        return slots;
-    }
-
-    /// <summary>
     /// [S-14810] [S-12807] Rows of <paramref name="natural"/> height in a room <paramref name="available"/> long on
     /// <paramref name="grid"/>: each at its optimal from the room's start, touching, as many as the room reaches (the last
     /// cut by its end where the room does not hold it whole, at least one). A room not measured lays one row, its own length.
@@ -207,18 +130,10 @@ public static class ItemSize
         return Reach(height + (edge ? FamilySpace.Inset : 0) - (reserved > 0 ? grid.Whole(reserved) : 0), natural, grid);
     }
 
-    /// <summary>
-    /// [S-14811] [S-3850] <see cref="Rows"/> with an add row of <paramref name="footLines"/> lines under them: every row and
-    /// the add row at their optimal (<see cref="RowReach.Foot"/>), the rows' room the card's less the add row's: the add row
-    /// stands on the card's foot (WR-110), a list longer than its card is cut by its top, a shorter one leaves the room
-    /// between its last row and the add row empty.
-    /// </summary>
-    public static RowReach RowsAbove(double height, int lines, ItemGrid grid, int footLines = 1) => RowsAboveOf(height, FamilyShape.RowHeight(lines), grid, footLines);
-
     /// <summary>[S-20795] Whether only a sliver of a cut row <paramref name="length"/> long <paramref name="shows"/>, a third or less: it reads as nothing and is not drawn.</summary>
     public static bool IsSliver(double shows, double length) => shows <= (length / 3) + LayoutMath.Tolerance;
 
-    /// <summary>[S-17330] <see cref="RowsAbove"/> for rows of <paramref name="natural"/> height (a density's row).</summary>
+    /// <summary>[S-17330] How many rows of <paramref name="natural"/> height (a density's row) stand over a foot of <paramref name="footLines"/> lines.</summary>
     public static RowReach RowsAboveOf(double height, double natural, ItemGrid grid, int footLines = 1)
     {
         var foot = Optimal(FamilyShape.RowHeight(footLines), grid);

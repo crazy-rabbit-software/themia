@@ -20,16 +20,6 @@ public sealed class DateTests
     private static double Wide(string text, TypeStep step) => Math.Ceiling(HeroFit.Ems(text) * step.FontSize);
 
     [Fact]
-    public void S10800_a_clone_keeps_the_style_and_there_is_no_size()
-    {
-        var config = new DateConfig { Style = DateWidgetStyle.Page };
-        var copy = Assert.IsType<DateConfig>(config.Clone());
-        Assert.NotSame(config, copy);
-        Assert.Equal(DateWidgetStyle.Page, copy.Style);
-        Assert.Null(typeof(DateConfig).GetProperty("Size"));
-    }
-
-    [Fact]
     public void S10801_the_day_is_said_through_the_languages_format()
     {
         var says = DateWords.Says(Locale.En, Day, Region);

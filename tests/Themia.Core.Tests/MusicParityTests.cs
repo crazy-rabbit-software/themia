@@ -21,15 +21,6 @@ public class MusicParityTests
     public void S1464_which_states_hide_the_tile(MusicHideWhenIdle mode, MusicState state, bool hides)
         => Assert.Equal(hides, MusicRules.Hides(mode, state));
 
-    [Theory]
-    [InlineData(50, 200, 0.25)]
-    [InlineData(-10, 200, 0)]
-    [InlineData(260, 200, 1)]
-    [InlineData(10, 0, 0)]
-    [InlineData(double.NaN, 200, 0)]
-    public void S1465_a_pointer_maps_to_a_fraction_of_the_bar(double x, double width, double expected)
-        => Assert.Equal(expected, MusicRules.ScrubFraction(x, width), 9);
-
     [Fact]
     public void S1465_a_fraction_maps_into_the_track_and_a_stream_has_nothing_to_seek()
     {

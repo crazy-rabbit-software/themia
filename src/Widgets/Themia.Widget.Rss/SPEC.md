@@ -54,18 +54,10 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
 - **[S-22097]** **Its title bar** says "News" until the user names it (it was every feed's name in a row, which no bar holds), and "5 today", how
   many headlines are of today; nothing with none (root [S-21603]). Tests `RssTests.S22097_`.
 - **[S-22098]** **Its small forms** (root [S-22110], `RssSpec.Face`) say "5 today" ("0 today" too), the newest headline with its age and, from Dense, its feed, and the ones
-  after it. Test `RssTests.S22098_`.
-- **[S-1305]** *(Retired by [S-11403]: the lines, the columns and the fields are the config's.)* Rss ladder (the kit's rich look, `KitLadder.Plan` over `RssSpec.Spec` ([S-7031]) on the
-  family's rows, [S-6711]): one row per headline, its title the name (one line, ending in an
-  ellipsis), its age the value, the site's name on the second line and the summary on the third,
-  the site's icon as the lead; the lines grow with the tile both ways, the rows that fit whole show
-  and the rest is a scroll away with the shared fade ([S-1281]). By tier: XS and S the headline
-  (S with its icon and age); Wide one line per headline with icon and age; M and Tall two lines
-  (the site's name); L three (the summary); XL three in two columns, read left to right. With no
-  feed the card's Set up row says "Add a feed" ([S-1862]).
+  after it; under 80 wide and from 100 high the newest headline on several lines. Test `RssTests.S22098_`.
 - **[S-1306]** No reading pane at any size (retired: it read one item beside the list; user
-  decision, the feed is its headlines). A click on a row focuses it; a double-click opens it
-  everywhere, as every list on this desktop, through the host's launcher ([S-7062]; fixed: the
+  decision, the feed is its headlines). A click or Enter opens a headline,
+  as every list on the item base ([S-7075]), through the host's launcher ([S-7062]; fixed: the
   widget started the browser itself). Item menu (`ItemMenu`, from `KitMenu`): Open (Enter), Copy link (Ctrl+C); Refresh is the bar's (root [S-23693]). Keys through the shell's
   keyboard lease (`IWidgetKeys`, [S-800]; a click in the widget takes it): the kit's one key map
   ([S-7020]): Up/Down/Left/Right step, Page Up/Down, Home/End, Enter opens, Ctrl+C copies the link, the Menu key opens
@@ -87,5 +79,5 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
   feeds are asked is their Refresh line, one value for every news feed widget (root [S-20660]).
 
 Needs a manual pass: real feeds (RSS and Atom, one on the local network, one failing beside two that
-answer), Refresh with the spinner while it is out, a headline opening in the browser by double-click
+answer), Refresh with the spinner while it is out, a headline opening in the browser by a click
 and by Enter, Copy link, the site icons of real sites, a restart with the feeds restored.

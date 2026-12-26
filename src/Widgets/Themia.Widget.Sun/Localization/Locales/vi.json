@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "Mặt trời mọc, lặn và thời gian ban ngày",
-  "widgetsC.sun.label": "Mặt trời"
+  "widgetsC.sun.label": "Mặt trời",
+  "widgetUi.daylight": "Ban ngày",
+  "widgetsC.sunMoon.dawn": "Bình minh",
+  "widgetsC.sunMoon.dusk": "Hoàng hôn",
+  "widgetsC.sunMoon.solarNoon": "Giữa trưa"
 }

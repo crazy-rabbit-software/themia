@@ -1,3 +1,4 @@
+using Themia.Core.Tests;
 using Themia.Sdk.Readings;
 using Xunit;
 
@@ -20,19 +21,20 @@ internal static class PictureWalk
                 Assert.NotEmpty(marks);
                 foreach (var mark in marks)
                 {
-                    var (box, at) = (mark.Box, $"{what} {width}x{height}: {mark}");
-                    Assert.True(box is { Width: > 0, Height: > 0, X: >= -0.01, Y: >= -0.01 } && box.X + box.Width <= width + 0.01 && box.Y + box.Height <= height + 0.01, at);
+                    var box = mark.Box;
+                    Check.True(box is { Width: > 0, Height: > 0, X: >= -0.01, Y: >= -0.01 } && box.X + box.Width <= width + 0.01 && box.Y + box.Height <= height + 0.01, $"{what} {width}x{height}: {mark}");
                 }
 
                 if (!over)
                 {
-                    var drawn = marks.Where(m => m is MeterFill or MeterIcon or MeterName).Select(m => m.Box).ToList();
+                    var drawn = marks.Where(m => m is MeterFill or MeterIcon or MeterName).Select(m => m.Box).OrderBy(b => b.X).ToList();
                     for (var i = 0; i < drawn.Count; i++)
                     {
-                        for (var j = i + 1; j < drawn.Count; j++)
+                        // From left to right: the first that begins past this one is over none of it, nor is any after.
+                        for (var j = i + 1; j < drawn.Count && drawn[j].X + 0.01 < drawn[i].X + drawn[i].Width; j++)
                         {
                             var (a, b) = (drawn[i], drawn[j]);
-                            Assert.False(a.X + 0.01 < b.X + b.Width && b.X + 0.01 < a.X + a.Width && a.Y + 0.01 < b.Y + b.Height && b.Y + 0.01 < a.Y + a.Height, $"{what} {width}x{height}: {a} over {b}");
+                            Check.False(a.X + 0.01 < b.X + b.Width && a.Y + 0.01 < b.Y + b.Height && b.Y + 0.01 < a.Y + a.Height, $"{what} {width}x{height}: {a} over {b}");
                         }
                     }
                 }

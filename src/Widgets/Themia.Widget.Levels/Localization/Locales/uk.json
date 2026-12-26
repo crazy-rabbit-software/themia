@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "Гучність",
+  "widgetsA.catalog.volume.description": "Загальний рівень виводу й вимкнення звуку",
+  "widgetsC.volume.noDevice": "Немає пристрою виводу",
+  "widgetsC.volume.notConnected": "{device} не підключено",
+  "widgetsC.volume.settings.allow.label": "Дозволити зміни",
+  "widgetsC.volume.settings.keysNote": "Клацни плитку, а потім використовуй клавіші зі стрілками або + і −; M вимикає звук.",
+  "widgetsC.volume.unavailable": "Звук недоступний",
+  "panels.brightness.all": "Усі екрани",
+  "panels.brightness.desc": "Один повзунок для яскравості дисплея",
+  "panels.brightness.label": "Яскравість",
+  "panels.brightness.none": "Немає яскравості дисплея для налаштування",
+  "panels.brightness.own": "Лише екран, на якому він є",
+  "panels.brightness.ownNone": "Яскравість цього дисплея не можна налаштувати",
+  "panels.brightness.screensLabel": "Екрани, які він затемнює"
+}

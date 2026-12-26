@@ -24,6 +24,8 @@ internal sealed partial class ForecastDaysView : Panel
     private AnswerMeasure? _measure;
     private IReadOnlyList<ForecastPlace> _places = [];
     private bool _bare;
+    private string? _old;
+    private int _marked = -1;
     private int _first;
     private int _carry;
     private int _cursor = -1;
@@ -44,14 +46,14 @@ internal sealed partial class ForecastDaysView : Panel
     public IReadOnlyList<DipRect> Boxes => _plan is not { } plan ? [] : [.. _places.Select(p => new DipRect(p.X, p.Y, p.Width, Math.Min(p.Height, plan.Height - p.Y)))];
 
     /// <summary>Show the days of <paramref name="week"/> by <paramref name="plan"/>.</summary>
-    public void Show(ForecastWeek week, ForecastPlan plan, ForecastWidths widths, bool bare, AnswerMeasure measure, bool old)
+    public void Show(ForecastWeek week, ForecastPlan plan, ForecastWidths widths, bool bare, AnswerMeasure measure, string? old)
     {
         if (_plan?.Form != plan.Form)
         {
             (_first, _carry) = (0, 0);
         }
 
-        (_week, _plan, _widths, _bare, _measure) = (week, plan, widths, bare, measure);
+        (_week, _plan, _widths, _bare, _measure, _old) = (week, plan, widths, bare, measure, old);
         while (_days.Count < week.Days.Count)
         {
             var day = new ForecastDayView();
@@ -65,15 +67,22 @@ internal sealed partial class ForecastDaysView : Panel
             _days.RemoveAt(_days.Count - 1);
         }
 
+        _first = Math.Clamp(_first, 0, plan.LastFirst(_days.Count));
+        _marked = plan.MarkedDay(_days.Count, _first);
         for (var i = 0; i < _days.Count; i++)
         {
-            _days[i].Show(plan.Form, week, week.Days[i], plan.PartsWidth, plan.ItemHeight, bare, widths, measure, old);
-            Linked?.Invoke(_days[i], week.Days[i].Day);
+            Draw(i);
+            if (plan.Lists)
+            {
+                Linked?.Invoke(_days[i], week.Days[i].Day);
+            }
         }
 
-        Move(_cursor >= week.Days.Count || _cursor < plan.From ? -1 : _cursor);
+        Move(_cursor >= week.Days.Count || !plan.Lists ? -1 : _cursor);
         Place();
     }
+
+    private void Draw(int i) => _days[i].Show(_plan!, _week!, _week!.Days[i], _bare, _widths!, _measure!, _old, marked: i == _marked);
 
     /// <summary>The boxes from the first line on, which a shorter list or a taller card moves back.</summary>
     private void Place()
@@ -85,6 +94,18 @@ internal sealed partial class ForecastDaysView : Panel
 
         _first = Math.Clamp(_first, 0, plan.LastFirst(_days.Count));
         _places = plan.Lay(_days.Count, _first);
+
+        // [S-21218] The mark stays in the top line while the days scroll under it.
+        if (plan.MarkedDay(_days.Count, _first) is var marked && marked != _marked)
+        {
+            var before = _marked;
+            _marked = marked;
+            foreach (var day in new[] { before, marked }.Where(d => d >= 0 && d < _days.Count))
+            {
+                Draw(day);
+            }
+        }
+
         InvalidateMeasure();
         InvalidateArrange();
     }
@@ -114,7 +135,7 @@ internal sealed partial class ForecastDaysView : Panel
 
                 // [S-1281] The rows near the foot fade while more are below, as every list's.
                 day.Opacity = place.Y > 0 ? ListFade.Opacity(place.Y, place.Bottom, plan.Height, more) : ListFade.Cut(place.Bottom, plan.Height);
-                day.Follows(plan.Form is not (ForecastForm.Grid or ForecastForm.Stack) && place.Y > 0);
+                day.Follows(plan.Form != ForecastForm.Grid && place.Y > 0);
             }
         }
 
@@ -149,7 +170,7 @@ internal sealed partial class ForecastDaysView : Panel
     /// <summary>The arrows walk the days, Page Up and Down a page, Home and End to the ends, Escape lets go.</summary>
     public bool HandleKey(WidgetKey key)
     {
-        if (_plan is not { } plan || _days.Count <= plan.From)
+        if (_plan is not { Lists: true } plan || _days.Count == 0)
         {
             return false;
         }
@@ -165,13 +186,13 @@ internal sealed partial class ForecastDaysView : Panel
             WidgetKey.Left => _cursor - across,
             WidgetKey.PageDown => _cursor + page,
             WidgetKey.PageUp => _cursor - page,
-            WidgetKey.Home => plan.From,
+            WidgetKey.Home => 0,
             WidgetKey.End => _days.Count - 1,
             _ => null,
         };
         if (next is { } to)
         {
-            Move(_cursor < 0 && key != WidgetKey.End ? plan.From : Math.Clamp(to, plan.From, _days.Count - 1));
+            Move(_cursor < 0 && key != WidgetKey.End ? 0 : Math.Clamp(to, 0, _days.Count - 1));
             Reveal(plan);
             return true;
         }
@@ -191,7 +212,7 @@ internal sealed partial class ForecastDaysView : Panel
             return;
         }
 
-        var line = (_cursor - plan.From) / plan.Across;
+        var line = _cursor / plan.Across;
         var page = ItemScroll.Page(plan.Step, plan.Height + plan.Gap);
         (_first, _carry) = (line < _first ? line : line >= _first + page ? line - page + 1 : _first, 0);
         Place();

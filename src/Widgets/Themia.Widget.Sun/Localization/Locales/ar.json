@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "الشروق والغروب وضوء النهار",
-  "widgetsC.sun.label": "الشمس"
+  "widgetsC.sun.label": "الشمس",
+  "widgetUi.daylight": "ضوء النهار",
+  "widgetsC.sunMoon.dawn": "الفجر",
+  "widgetsC.sunMoon.dusk": "الغسق",
+  "widgetsC.sunMoon.solarNoon": "الظهيرة الشمسية"
 }

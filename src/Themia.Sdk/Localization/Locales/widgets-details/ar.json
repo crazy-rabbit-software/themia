@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "سعة الشحن الكامل",
   "details.battery.designCapacity": "السعة التصميمية",
   "details.battery.cycles": "عدد الدورات",
-  "details.battery.chargeRate": "معدل الشحن",
   "details.battery.dischargeRate": "معدل التفريغ",
   "details.battery.voltage": "الجهد",
   "details.battery.temperature": "درجة الحرارة",

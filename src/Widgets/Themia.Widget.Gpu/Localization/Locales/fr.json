@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "Charge d’une carte graphique",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "Aucune carte graphique"
 }
