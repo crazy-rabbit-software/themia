@@ -14,9 +14,7 @@ namespace Themia.App.Shell.Config;
 /// [S-1501] The scratchpad's options, all on its page ([S-3719]): Appearance ([S-3723]),
 /// the drawing it shows ([S-24568]), the pen's colour and size, and apart from the pen whether its tools are shown. It has no settings page.
 /// <para>
-/// Clearing the drawing is <b>not</b> here. It lives on the pad itself, behind a confirmation,
-/// because that is where the drawing is and because two ways to destroy the same thing is one too
-/// many.
+/// Clearing the drawing is <b>not</b> here: it is the pad's own (its title bar, its card menu), where the drawing is ([S-24594]).
 /// </para>
 /// </summary>
 internal static class ScratchpadMenu

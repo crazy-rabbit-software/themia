@@ -49,9 +49,6 @@ internal sealed partial class ScratchpadView
         _padHost.Children.Remove(_pad);
 
         // Always all of them, whatever Show tools says.
-        Border clear = null!;
-        var clears = GlyphMark(Glyphs.Delete, static () => ScratchpadStr.WidgetsC_Scratchpad_ClearDrawing.Text(), () => _ = AskToClearAsync(clear), () => Drawing.Strokes.Count > 0);
-        clear = clears.Button;
         var inks = new StackPanel { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S1 };
         for (var i = 0; i < InkPalette.Inks.Count; i++)
         {
@@ -83,10 +80,9 @@ internal sealed partial class ScratchpadView
                 named,
                 inks,
                 nibs,
-                new StackPanel { Orientation = Orientation.Horizontal, Children = { Make(_fullSet, PadTool.Eraser, 0), Make(_fullSet, PadTool.Undo, 0), clear } },
+                new StackPanel { Orientation = Orientation.Horizontal, Children = { Make(_fullSet, PadTool.Eraser, 0), Make(_fullSet, PadTool.Undo, 0), Make(_fullSet, PadTool.Clear, 0) } },
             },
         };
-        _fullSet.Marks.Add(clears);
 
         // The paper: a hairline in the track's role round it, the family's radius; the ground under it is the card's.
         _sheet = new Border
@@ -104,6 +100,7 @@ internal sealed partial class ScratchpadView
         room.SizeChanged += (_, e) => FitSheet(e.NewSize);
         _fullRoom = room;
         _full = FullScreen.Open(this, surface, tools, room, OnLeavingFullScreen, OnLeftFullScreen);
+        _full?.Undo = Undo;
         Say();
         UpdateTools();
     }

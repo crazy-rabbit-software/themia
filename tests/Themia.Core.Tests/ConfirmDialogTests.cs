@@ -31,7 +31,6 @@ public sealed class ConfirmDialogTests
     [Theory]
     [InlineData("FenceView.cs", "ConfirmDialog.AskAsync(")]
     [InlineData("PageView.Asks.cs", "ConfirmDialog.AskAsync(")]
-    [InlineData("ScratchpadView.cs", "ConfirmDialog.AskAsync(")]
     [InlineData("FolderView.Commands.cs", "ConfirmDialog.AskAsync(")]
     [InlineData("ClipboardView.cs", "ConfirmDialog.AskAsync(")]
     [InlineData("NotesView.Picker.cs", "ConfirmDialog.AskAsync(")]

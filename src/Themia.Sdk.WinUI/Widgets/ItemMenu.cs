@@ -396,7 +396,7 @@ public static partial class ItemMenu
         }
 #endif
 
-        var menu = StillParts.Flyout(new CommandBarFlyout { AlwaysExpanded = true, ShouldConstrainToRootBounds = false });
+        var menu = new BarMenu { AlwaysExpanded = true, ShouldConstrainToRootBounds = false, AreOpenCloseAnimationsEnabled = false };
         List<ItemMenuEntry> list = [.. InWidget(anchor, entries)];
         var split = ContextMenuLayout.Split([.. list.Select(e => e.Line)]);
         Fill(menu, list, split);

@@ -70,7 +70,7 @@ internal sealed partial class ScratchpadView
         }
 
         AbandonStroke();
-        _undo.Clear();
+        _undo.Forget();
         if (IsFullScreen)
         {
             Repaper();

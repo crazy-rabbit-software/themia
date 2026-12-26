@@ -87,9 +87,10 @@ Every widget view's keys in one place. The maps are Core (`ListKeys`, `ItemCurso
   control character never types; a space only inside a prefix (a lone Space is the widget's key). No
   match leaves the cursor, and the character is still used. Escape (every lease end) forgets it.
 - **[S-1996]** Widgets deliberately without keys: Clock, Sun, Moon, Weather now and forecast, Stocks
-  (nothing to navigate or act on), Scratchpad (only typed into: `RequestTextInput`), the seven power
+  (nothing to navigate or act on), the seven power
   buttons (a single deliberate press; a key that shuts the PC down after a stray click is not
-  calm), and the meters (their own lane, [S-1564]). A click on them never takes the keyboard.
+  calm), and the meters (their own lane, [S-1564]). A click on them never takes the keyboard. The scratchpad has one key, Ctrl+Z, after a click
+  on a card that is drawn on ([S-24594]).
 - **[S-1997]** Characters reach the holder through `IWidgetKeys.HandleText(char)` (default: unused),
   from the surface's `CharacterReceived` outside edit mode, on the holder's surface only, never while
   a text box has focus and never for a Ctrl or Alt chord (AltGr, which is both, types). A letter that

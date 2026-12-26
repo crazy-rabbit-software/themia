@@ -45,7 +45,7 @@ namespace Themia.App.Widgets;
 /// actually saw: a press it never sees the end of was a widget being dragged, and is discarded.
 /// </para>
 /// </summary>
-internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IWidgetGroundAware, IWidgetTopEdge, IWidgetInset
+internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IWidgetGroundAware, IWidgetTopEdge, IWidgetInset, IWidgetKeys
 {
     /// <summary>[S-20056] The pad is the card's box: a drawing keeps its place and its ends.</summary>
     public ContentInset Inset => ContentInset.None;
@@ -57,9 +57,6 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     public bool OwnsTopEdge => true;
 
     private const string Scope = "scratchpad";
-
-    /// <summary>How many steps back the pad remembers. Enough to undo a bad minute, not a session.</summary>
-    private const int UndoDepth = 32;
 
     /// <summary>[S-20240] The head and the body beside it (root [S-18800], [S-20290]).</summary>
     private readonly HeadFrame _frame = new(ownsTopEdge: true);
@@ -81,7 +78,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     /// <summary>One visual per committed stroke, in the same order, so an erase can remove both together.</summary>
     private readonly List<UIElement> _visuals = [];
 
-    private readonly List<Change> _undo = [];
+    private readonly PadHistory _undo = new();
 
     private ScratchpadConfig _config = new();
     private IWidgetSurface? _surface;
@@ -91,7 +88,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
 
     private Polyline? _live;
     private Pointer? _captured;
-    private Change? _erasing;
+    private List<(int Index, InkStroke Stroke)>? _erasing;
 
     private bool _pressed;
     private bool _detached;
@@ -183,30 +180,24 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         }
     }
 
-    /// <summary>
-    /// Clearing throws away work that has no other copy, so it asks first, through the widgets' one
-    /// confirmation ([S-1500]), beside <paramref name="anchor"/>: a popup of its own, so the surface's
-    /// region does not clip it to the tile. The undo stack survives a clear, but only until the app
-    /// closes, so this is still the last word on a drawing.
-    /// </summary>
-    private async Task AskToClearAsync(FrameworkElement anchor)
+    /// <summary>[S-24594] Ctrl+Z on the pad is the pad's, also with nothing left to undo: it never goes on to undo something on the desktop.</summary>
+    public bool HandleKey(WidgetKey key)
     {
-        if (Drawing.Strokes.Count == 0)
+        if (key != WidgetKey.Undo)
         {
-            return;
+            return false;
         }
 
-        if (await ConfirmDialog.AskAsync(anchor, ScratchpadStr.WidgetsC_Scratchpad_ClearConfirm.Text(), Str.Common_Clear.Text()).ConfigureAwait(true) && !_detached)
-        {
-            ClearAll();
-        }
-
-        _full?.TakeKeys();
+        Undo();
+        return true;
     }
 
+    /// <summary>Only a card that is drawn on has the keys.</summary>
+    public bool WantsKeys => _plan.Draws;
+
     /// <summary>
-    /// [S-1501] Clearing the drawing is the pad's own command, on its card menu while there is a
-    /// drawing (and on full screen's toolbar): not a tool of the head.
+    /// [S-24594] Undo and Clear everything are on the card menu too, each while there is something for it to do: a card without a title bar
+    /// has no button for them.
     /// </summary>
     public IReadOnlyList<WidgetAction> ContextActions
     {
@@ -219,9 +210,14 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
             }
 
             actions.Add(FullScreen.Line(EnterFullScreen));
+            if (_undo.CanUndo)
+            {
+                actions.Add(new(Glyphs.Undo, ScratchpadStr.WidgetsC_Scratchpad_Undo.Text(), Undo));
+            }
+
             if (Drawing.Strokes.Count > 0)
             {
-                actions.Add(new(Glyphs.Delete, ScratchpadStr.WidgetsC_Scratchpad_ClearDrawing.Text(), () => _ = AskToClearAsync(this), MenuSection.Remove));
+                actions.Add(new(Glyphs.Delete, ScratchpadStr.WidgetsC_Scratchpad_ClearAll.Text(), ClearAll, MenuSection.Remove));
             }
 
             if (_page.State == PadState.Ready && _page.Id is { } id)
@@ -486,8 +482,8 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
 
             // One undo entry for the whole sweep, not one per stroke: an eraser drag is a single
             // thing the user did, and undoing it twenty times is not undo.
-            _erasing ??= new Change(ChangeKind.Erase);
-            _erasing.Removed.Add((i, Drawing.Strokes[i]));
+            _erasing ??= [];
+            _erasing.Add((i, Drawing.Strokes[i]));
 
             Drawing.Strokes.RemoveAt(i);
 
@@ -508,9 +504,9 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     {
         var changed = false;
 
-        if (_erasing is { Removed.Count: > 0 })
+        if (_erasing is { Count: > 0 })
         {
-            Remember(_erasing);
+            _undo.Erased(_erasing);
             _erasing = null;
             changed = true;
 
@@ -539,7 +535,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
             };
 
             Drawing.Strokes.Add(stroke);
-            Remember(new Change(ChangeKind.Add));
+            _undo.Drew();
 
             // The line that was drawn live IS the stroke's visual once it is a single point or more
             // than one; a lone point has to become a dot, which a polyline cannot draw.
@@ -596,72 +592,25 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     // Undo and clear
     // -----------------------------------------------------------------------------------------
 
-    private void Remember(Change change)
-    {
-        if (change.Kind == ChangeKind.Clear)
-        {
-            change.Removed.Clear();
-
-            for (var i = 0; i < Drawing.Strokes.Count; i++)
-            {
-                change.Removed.Add((i, Drawing.Strokes[i]));
-            }
-        }
-
-        _undo.Add(change);
-
-        while (_undo.Count > UndoDepth)
-        {
-            _undo.RemoveAt(0);
-        }
-    }
-
     private void Undo()
     {
-        if (_undo.Count == 0)
+        if (_undo.Undo(Drawing.Strokes))
         {
-            return;
+            Stand();
+            _page.Save();
         }
-
-        var change = _undo[^1];
-        _undo.RemoveAt(_undo.Count - 1);
-
-        switch (change.Kind)
-        {
-            case ChangeKind.Add when Drawing.Strokes.Count > 0:
-                Drawing.Strokes.RemoveAt(Drawing.Strokes.Count - 1);
-                break;
-
-            case ChangeKind.Clear:
-            case ChangeKind.Erase:
-                // Ascending, so each stroke lands back at the index it was taken from.
-                foreach (var (index, stroke) in change.Removed)
-                {
-                    Drawing.Strokes.Insert(Math.Clamp(index, 0, Drawing.Strokes.Count), stroke);
-                }
-
-                break;
-
-            default:
-                break;
-        }
-
-        Stand();
-        _page.Save();
     }
 
+    /// <summary>[S-24594] Everything off the pad at once, without a question: Undo brings it all back.</summary>
     private void ClearAll()
     {
-        if (Drawing.Strokes.Count == 0)
+        // What is being drawn is of the drawing: it is kept, cleared and brought back with it.
+        CommitStroke();
+        if (_undo.Clear(Drawing.Strokes))
         {
-            return;
+            Stand();
+            _page.Save();
         }
-
-        Remember(new Change(ChangeKind.Clear));
-        Drawing.Strokes.Clear();
-
-        Stand();
-        _page.Save();
     }
 
     /// <summary>[S-1498] Choose the eraser, or the pen again.</summary>
@@ -777,22 +726,4 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     }
 
     private static Point ToPixels(InkPoint point, PadBox box) => box.At(point) is var at ? new Point(at.X, at.Y) : default;
-
-    // -----------------------------------------------------------------------------------------
-
-    private enum ChangeKind
-    {
-        Add,
-        Erase,
-        Clear,
-    }
-
-    /// <summary>One undoable thing the user did, and what it takes to put it back.</summary>
-    private sealed class Change(ChangeKind kind)
-    {
-        public ChangeKind Kind { get; } = kind;
-
-        /// <summary>The strokes taken away, with the index each came from. Empty for an add.</summary>
-        public List<(int Index, InkStroke Stroke)> Removed { get; } = [];
-    }
 }

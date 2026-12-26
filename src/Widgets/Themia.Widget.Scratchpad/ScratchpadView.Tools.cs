@@ -17,7 +17,7 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// [S-21712] The pad's tools: 24 boxes of their own, one size on every card. An ink is a disc of 16 in its colour (a data colour, [S-6705])
 /// with a hairline, so a pale one shows on a light card; the one drawn with keeps the 16 as a ring of the accent round a disc of 8. A nib is a
-/// dot a little over its width, the chosen one in the primary role. The eraser, undo and full screen are glyphs. Where the row has room for
+/// dot a little over its width, the chosen one in the primary role. The eraser, undo, clear and full screen are glyphs. Where the row has room for
 /// the chosen ink or nib alone, a press on it opens the others. Picking an ink or a nib leaves the eraser.
 /// </summary>
 internal sealed partial class ScratchpadView
@@ -40,13 +40,15 @@ internal sealed partial class ScratchpadView
     private readonly ToolSet _headSet = new();
     private readonly ToolSet _flyoutSet = new();
 
-    /// <summary>The title bar's: the way to another drawing ([S-24568]) and full screen.</summary>
+    /// <summary>The title bar's: the way to another drawing ([S-24568]), clear and full screen.</summary>
     private readonly LineParts _headTools = new() { NameGivesWayFirst = true };
     private Border? _headButton;
 
     private void BuildHeadTools()
     {
-        _headButton = _headTools.Add(LinePartKind.Button, Make(_headSet, PadTool.FullScreen, 0));
+        // [S-24594] A line has two parts with buttons at most (LineRules.MaxButtons), the way to another drawing is one: clear and full screen stay or give way as one.
+        var tools = new StackPanel { Orientation = Orientation.Horizontal, Children = { Make(_headSet, PadTool.Clear, 0), Make(_headSet, PadTool.FullScreen, 0) } };
+        _headButton = _headTools.Add(LinePartKind.Button, new Border { Child = tools, Width = tools.Children.Count * PadLayout.Tool });
 
         _frame.Head.Trail = _headTools;
     }
@@ -76,7 +78,8 @@ internal sealed partial class ScratchpadView
             PadTool.Ink => InkMark(chosen ? null : InkPalette.Inks[index]),
             PadTool.Nib => NibMark(chosen ? null : InkPalette.Widths[index]),
             PadTool.Eraser => EraserMark(),
-            PadTool.Undo => GlyphMark(Glyphs.Undo, static () => ScratchpadStr.WidgetsC_Scratchpad_Undo.Text(), Undo, () => _undo.Count > 0),
+            PadTool.Undo => GlyphMark(Glyphs.Undo, static () => ScratchpadStr.WidgetsC_Scratchpad_Undo.Text(), Undo, () => _undo.CanUndo),
+            PadTool.Clear => GlyphMark(Glyphs.Delete, static () => ScratchpadStr.WidgetsC_Scratchpad_ClearAll.Text(), ClearAll, () => Drawing.Strokes.Count > 0),
             PadTool.FullScreen => GlyphMark(Glyphs.FullScreen, static () => Str.Kit_FullScreen.Text(), EnterFullScreen, static () => true),
         };
         set.Marks.Add(mark);

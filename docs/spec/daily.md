@@ -368,8 +368,8 @@ the quote and the scratchpad are modules of their own, each with its SPEC.md and
   (S-171's refusal rule unchanged). This supersedes S-171's "no geocoding service" reason.
 - [S-1495], [S-1990], [S-1496], [S-6404], [S-6405]: moved with the Quote widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Quote/`).
 - [S-1497], [S-1498], [S-1499]: moved with the Scratchpad widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Scratchpad/`).
-- **[S-1500]** Clear asks first, through the one confirmation of Themia, `ConfirmDialog` (Sdk.WinUI; also the folder's delete, [S-1330], the
-  notes' delete, [S-1364], and the scratchpad's clear, [S-1501]): Windows' own dialog over the window that asks ([S-3727]), with the question,
+- **[S-1500]** What cannot be undone asks first, through the one confirmation of Themia, `ConfirmDialog` (Sdk.WinUI; also the folder's delete, [S-1330], the
+  notes' delete, [S-1364]): Windows' own dialog over the window that asks ([S-3727]), with the question,
   optionally a line of detail, the action and Cancel, the default. Escape, a closed dialog or Cancel are "no". The host installs what shows it as it starts
   (`ConfirmDialog.Shown`). No widget view and no part of the surface opens a `ContentDialog`, and every flyout or menu a widget opens (a rename box, a note,
   `ItemMenu`) is its own popup window, never clipped to the card. Tests read the source (`ConfirmDialogTests`); a dialog is no part of a render.

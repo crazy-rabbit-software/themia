@@ -34,6 +34,9 @@ public sealed class FullScreen
     private readonly Action<bool> _left;
     private bool _closed;
 
+    /// <summary>[S-24594] What Ctrl+Z does while the widget is full screen, where no text of it takes the key; null: nothing.</summary>
+    public Action? Undo { get; set; }
+
     private FullScreen(XamlRoot root, IWidgetSurface surface, FrameworkElement tools, FrameworkElement content, Action leaving, Action<bool> left)
     {
         (_root, _surface, _leaving, _left) = (root, surface, leaving, left);
@@ -148,6 +151,12 @@ public sealed class FullScreen
         {
             args.Handled = true;
             Close();
+        }
+        else if (args.Key == VirtualKey.Z && Undo is { } undo
+            && Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down))
+        {
+            args.Handled = true;
+            undo();
         }
     }
 

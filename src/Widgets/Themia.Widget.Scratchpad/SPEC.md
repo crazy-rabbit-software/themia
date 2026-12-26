@@ -2,13 +2,13 @@
 
 The module `scratchpad` ([S-6911]): a pad to draw on, with the original's inks and nibs, an eraser,
 undo, clear and full screen; it shows one of the drawings kept on this PC. Its tags are this file's alone; the
-root `SPEC.md` holds the host's sections (the widgets' one confirmation [S-1500], the keyboard lease
+root `SPEC.md` holds the host's sections (a widget's popup [S-1500], the keyboard lease
 [S-800], the colour picker [S-1549], the ladder rules [S-660]..[S-666]).
 
 Owning files: everything in this folder: `ScratchpadModule.cs` (descriptor, view factory, menu
 lines, JSON context, glyph), `ScratchpadConfig.cs`, `InkGeometry.cs` (the strokes as stored, thinning,
 the eraser), `InkPalette.cs` (the inks and nibs), `ScratchpadLayout.cs` (the sizing), `PadLayout.cs` (the forms and the tools laid),
-`PadDrawing.cs` (a drawing as its file holds it), `PadPage.cs` (a widget's hold on the one it shows), `PadFrame.cs` (where the drawing stands and how it grows), `ScratchpadView*.cs`, `ScratchpadMenu.cs` (its
+`PadDrawing.cs` (a drawing as its file holds it), `PadPage.cs` (a widget's hold on the one it shows), `PadFrame.cs` (where the drawing stands and how it grows), `PadHistory.cs` (undo), `ScratchpadView*.cs`, `ScratchpadMenu.cs` (its
 properties-menu lines), `Preview/` (Debug renders), `Localization/Locales/` (its own `ScratchpadStr`).
 Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 
@@ -31,7 +31,7 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   it never falls in a higher card. The part Show tools off leaves the pad its row's room. Tests `PadLayoutTests`.
 - **[S-21712]** **The tools give way in one order** and never grow: a button is 24 with a glyph or a dot of 16 whatever the card. All six inks from 300 wide, the nibs
   where they fit beside them, else the chosen nib (from 200, beside the tools at the end, so it is not read as one more ink) and the chosen ink, each opening its choices in a popup of its own ([S-1500]); the eraser, undo and full
-  screen at the end, full screen in the title bar where that stands, beside the way to another drawing ([S-24568]; undo was there too until 2026-12-26: a bar has two buttons). The first and the last glyph stand on the inset, on a Transparent card at its edges.
+  screen at the end, clear and full screen in the title bar where that stands, beside the way to another drawing ([S-24568]; undo was there too until 2026-12-26: a bar has two buttons). The first and the last glyph stand on the inset, on a Transparent card at its edges.
 - **[S-21713]** **The drawing keeps its scale** (`PadFrame`): its paper stands centred in the pad as it was drawn, never larger, moved only as far as the ink
   must to stay whole with its air (12 as made, less where the paper ends). Only where that does not fit is it drawn smaller, whole inside the card's own inset,
   the one the tools stand on (12, at every edge of the card; none on a Transparent card, as the bar), its lines thinner with it and never under 1.25; and never smaller in a larger card: where a title bar, a row or a button comes in, the cards before it already show it at that scale. For that the width it was made at is kept
@@ -43,9 +43,13 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 - **[S-21715]** An empty pad says "Draw here" in its middle, never taking the pointer; a line says it after the name where both stand whole, else "Draw", else the
   pencil: no word is cut.
 - **[S-21716]** On a Transparent card the title bar, the pad and the tools reach the card's edges (`IWidgetInset` None, `HeadFrame.Apart`).
-- **[S-651]** Undo (greyed with nothing to undo) and Full screen are the last tools ([S-21712]). Clear the drawing is the card menu's command
-  while there is a drawing, behind the widgets' one confirmation asked beside the widget ([S-1500]);
+- **[S-651]** Undo (greyed with nothing to undo), Clear everything ([S-24594]) and Full screen are the last tools ([S-21712]);
   the eraser is the one of [S-1498]. A hidden eraser is switched off.
+- **[S-24594]** **Clear everything** (owner, 2026-12-26: "scratchpad should have a clear everything button as well"): a button in the title bar between
+  Undo and Full screen, greyed while nothing is drawn, on full screen's toolbar, and a line of the card's menu while there is a drawing. It asks
+  nothing, because Undo brings every stroke back in its order (`PadHistory`, 32 steps): the button, Ctrl+Z after a click on the pad and in full
+  screen, and **Undo** on the card's menu while there is something to undo. The steps are the running widget's: they are gone with a change of view
+  or a restart. Ctrl+Z on the pad stays the pad's with nothing left to undo. Tests `PadHistoryTests`.
 - **[S-1497]** The pens: six preset inks (`InkPalette`, shared with the pen colour's swatches on the properties menu, [S-1501]) and the original's
   three nibs 2/4/8 px. An ink is a 16 dot in its colour (a data colour, `Family.Data`, [S-6705]), a nib a dot of its width + 2 in the secondary
   role, the chosen ones ringed in the accent; each a subtle button (the subtle fills on hover and press, no border). The inks are six
@@ -63,7 +67,7 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   tool is chosen, as in Windows Ink.
 - **[S-1499]** **Full screen** (user requirement; one of its tools), the one of every widget (root [S-23710]): the same pad moves over the whole
   display and back, so the drawing, the undo history and the gesture are the pad's own, nothing copied. On the card's own ground (root [S-23711]), a toolbar at the top
-  (the inks, the nibs and the eraser, then undo, clear and Exit full screen, always shown whatever
+  (the inks, the nibs and the eraser, then undo, clear everything and Exit full screen, always shown whatever
   Show tools says), and under it a sheet of the pad's shape, with the whole drawing in it, inside a hairline in the track role
   at the family's radius, as large as the display holds: the one place a drawing is shown enlarged. Needs a live pass: pointer and
   pen input in the popup, a top or side taskbar, mixed DPI.
@@ -73,8 +77,7 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   the six inks first, no Default since a pen always has a colour, Custom colour and the eyedropper),
   **Pen size** (typed, 1–24 px, [S-3726]); the pad's tools apart from the pen (user request
   2026-10-19) are its part `tools`, **Show tools** in the Controls card at the top ([S-19003]: the pens, the eraser, undo and
-  full screen, [S-21712]; Full screen is on the card menu too, with or without them). Clearing the drawing stays on the pad (its card menu), behind its
-  confirmation ([S-1500]). It paints no item fill, so it has no Item background or Item text
+  full screen, [S-21712]; Full screen is on the card menu too, with or without them). Clearing the drawing stays on the pad ([S-24594]). It paints no item fill, so it has no Item background or Item text
   ([S-6570], [S-6571]).
   (Tests `ScratchpadMenuTests`.)
 

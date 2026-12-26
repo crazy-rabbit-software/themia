@@ -12,6 +12,9 @@ public enum PadTool
     Nib,
     Eraser,
     Undo,
+
+    /// <summary>[S-24594] Everything off the pad: in the title bar and full screen, never in the row at the foot.</summary>
+    Clear,
     FullScreen,
 }
 
@@ -37,7 +40,7 @@ public readonly record struct PadWords((double Body, double Small) Name, (double
 /// <summary>[S-21711] Where everything in a scratchpad's card stands, under its title bar when it has one.</summary>
 public sealed record PadPlan
 {
-    /// <summary>The title bar stands: it holds the name, the way to another drawing and full screen.</summary>
+    /// <summary>The title bar stands: it holds the name, the way to another drawing, clear and full screen.</summary>
     public bool Titled { get; init; }
 
     /// <summary>The drawing's box.</summary>
@@ -76,7 +79,7 @@ public sealed record PadPlan
 /// <summary>
 /// [S-21711] [S-21712] The one rule of a scratchpad's card. The drawing leads and the tools keep one size; a smaller card has fewer of them:
 /// under 60 wide the drawing alone, under 90 high the drawing, its name and full screen in a line, then a row of tools at the foot that
-/// grows from the chosen ink to all six inks and the nibs, and from 160 by 160 the title bar with undo and full screen. Pure.
+/// grows from the chosen ink to all six inks and the nibs, and from 160 by 160 the title bar with undo, clear and full screen. Pure.
 /// </summary>
 public static class PadLayout
 {

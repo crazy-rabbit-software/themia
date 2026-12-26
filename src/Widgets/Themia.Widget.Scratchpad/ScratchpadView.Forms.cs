@@ -137,7 +137,7 @@ internal sealed partial class ScratchpadView
     private List<double> Kept(IReadOnlyList<InkPoint> points)
     {
         var (room, frame) = (Room, _shown.Frame);
-        var kept = Drawing.Strokes.Concat(_undo.SelectMany(change => change.Removed).Select(r => r.Stroke)).Distinct().ToList();
+        var kept = Drawing.Strokes.Concat(_undo.Kept).Distinct().ToList();
         if (room.IsUsable && (kept.Count == 0 || !points.All(p => frame.Holds(room.At(p))) || !Inside(frame, room)))
         {
             var paper = PadFrame.Repapered(frame, room, kept);
