@@ -139,13 +139,13 @@ public sealed partial class PictureView : Grid
 
     /// <summary>
     /// [S-18710] Draw <paramref name="spec"/>'s parts: the foot item's base, place and when it shows, the chip's room. The item's
-    /// view is made again only when its base changes, or when it stood in a lone row's form and is a list's now (that form does not go back).
+    /// view is made again only when its base changes.
     /// </summary>
     public void Use(PictureSpec spec)
     {
         ArgumentNullException.ThrowIfNull(spec);
         _spec = spec;
-        if (spec.Item != _itemBase || (spec.ItemFit is { Listed: true } && _item?.Fitted is not null))
+        if (spec.Item != _itemBase)
         {
             if (_item is not null)
             {
@@ -262,7 +262,6 @@ public sealed partial class PictureView : Grid
         if (lay.Item is { } at)
         {
             _foot.Fits = _spec.ItemRoom is not null;
-            _foot.At = _spec.ItemFit;
             _foot.Height = at.Height;
             if (lay.Controls != _controls)
             {

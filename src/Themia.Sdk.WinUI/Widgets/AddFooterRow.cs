@@ -48,7 +48,7 @@ public sealed class AddFooterRow
         ItemMark.Mark(Element);
         ItemFill.Paint(Element, ItemRole.Row);
 
-        // [S-12830] [S-14811] A row of the list's: at its optimal, its one fixed size (ItemSize.RowsAbove's foot; the list
+        // [S-12830] [S-14811] A row of the list's: at its optimal, its one fixed size (ItemSize.RowsAboveOf's foot; the list
         // sets its height).
         Element.Loaded += (_, _) =>
         {

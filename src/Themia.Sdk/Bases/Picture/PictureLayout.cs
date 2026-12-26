@@ -72,19 +72,6 @@ public sealed record PictureSpec(
     /// null: the item at its base's one height, as in a list.
     /// </summary>
     public double? ItemRoom { get; init; }
-
-    /// <summary>
-    /// [S-20880] How the item stands in that room where the widget's forms say it all: the box it is laid in at scale 1 and the
-    /// scale it is drawn at, in the room's middle; null: the row's own forms choose in the room.
-    /// </summary>
-    public PictureItemFit? ItemFit { get; init; }
-}
-
-/// <summary>[S-20880] The foot item's box at scale 1, the scale it is drawn at, and how far it stands off the room's middle (at scale 1).</summary>
-public readonly record struct PictureItemFit(double Width, double Height, double Scale, double Shift = 0)
-{
-    /// <summary>The item as a list draws it in that box, its parts not chosen by the row's own forms.</summary>
-    public bool Listed { get; init; }
 }
 
 /// <summary>

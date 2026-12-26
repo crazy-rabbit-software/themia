@@ -106,7 +106,7 @@ public static class HeadMark
 }
 
 /// <summary>
-/// [S-14319] A running reading held to its widest form (<c>ReadoutBlock.Hold</c>): its box is the template's ink across,
+/// [S-14319] A running reading held to its widest form: its box is the template's ink across,
 /// so the layout dump (<c>--layout-json</c>'s <c>holds</c>) and the gap check judge its sides by the template's ink, the
 /// place every value it shows stands in, not by the ink of the value it shows now (a "1:11" padded where "88:88" stands).
 /// </summary>
