@@ -70,7 +70,7 @@ internal sealed partial class DesktopWindow
         }
 
         var holds = _host.HoldsWidgets || _host.Placing is not null;
-        var to = EditChrome.Wanted(EditMode, holds, BarTakesDrop);
+        var to = EditChrome.Wanted(EditMode, holds, BarTakesDrop, _host.JudgesLook);
         if (holds)
         {
             var held = HeldCards().ToHashSet();
@@ -151,7 +151,7 @@ internal sealed partial class DesktopWindow
     /// <summary>The change is over: what it no longer shows goes.</summary>
     private void ChromeStands()
     {
-        if (_chromeTo.OtherMarks >= 1)
+        if (_chromeTo.OtherMarks >= 1 || _chromeTo.Marks <= 0)
         {
             _heldMarks = [];
         }
@@ -181,16 +181,16 @@ internal sealed partial class DesktopWindow
         // The marks' plates are whole outside edit mode too, where an icon's move draws on them ([S-11881]).
         _markerLayer.SetStrength(EditMode || _leaving ? look.Marks : 1);
 
-        if (look.OtherMarks >= 1)
+        if (look.OtherMarks >= 1 || look is { Editing: > 0, Marks: <= 0 })
         {
             SetNear(NoneNear);
         }
 
         DrawMarks();
 
-        // [S-23585] The centre lines' strength is edit mode's own: a gesture never moves the view bar.
-        _viewBarSlide.Y = _viewBarRun.From * (EditMode ? 1 - look.Centre : look.Centre);
-        _barLayer.Opacity = _viewBarRun.Fades ? look.Centre : 1;
+        // [S-23585] By edit mode's own strength: a gesture never moves the view bar.
+        _viewBarSlide.Y = _viewBarRun.From * (EditMode ? 1 - look.Editing : look.Editing);
+        _barLayer.Opacity = _viewBarRun.Fades ? look.Editing : 1;
     }
 
     /// <summary>Every card's marks at its strength, over the plates' own and never twice: they fade with edit mode as the bar does.</summary>
@@ -199,7 +199,7 @@ internal sealed partial class DesktopWindow
         var editing = EditMode || _leaving;
         foreach (var card in _cards)
         {
-            card.SetEditStrength(_chrome.Marks, editing ? _chrome.MarksOf(_heldMarks.Contains(card), _nearMarks.GetValueOrDefault(card.Model.Id)) : 1);
+            card.SetEditStrength(_chrome.Editing, editing ? _chrome.MarksOf(_heldMarks.Contains(card), _nearMarks.GetValueOrDefault(card.Model.Id)) : 1);
         }
     }
 

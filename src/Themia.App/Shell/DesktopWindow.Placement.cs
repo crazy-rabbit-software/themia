@@ -241,6 +241,7 @@ internal sealed partial class DesktopWindow
 
         _closed = true;
         LayoutRescue.Forget(this);
+        _host.SyncJudgesLook();
         EndPause("its surface is closed");
 
         // [S-5544] A band this surface holds the pointer for ends with it, on every display.

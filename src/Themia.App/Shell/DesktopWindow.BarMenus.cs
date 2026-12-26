@@ -72,6 +72,9 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-2327] Whether one of the edit bar's flyouts is open on this display.</summary>
     internal bool BarMenuOpen => _open.IsOpen;
 
+    /// <summary>[S-24183] An Appearance page is open on this display: every display's widgets stand bare.</summary>
+    internal bool JudgesLook => !_closed && EditMode && _open.JudgesLook(_flyout?.Page.TabKey);
+
     /// <summary>[S-2300] A page's rows, as the state and Windows hold them now.</summary>
     private Func<PageModel> PageOf(SettingsPageId page)
     {
@@ -241,6 +244,7 @@ internal sealed partial class DesktopWindow
 
         // [S-23820] What waited for a box to be left is drawn as any change is: never under a press held on the page.
         page.Owed += SyncBarMenu;
+        page.TabShown += _host.SyncJudgesLook;
 
         // [S-2350] Hung again whenever its page grows or shrinks.
         _flyout.PageResized += PlaceFlyout;

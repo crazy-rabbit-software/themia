@@ -5,8 +5,9 @@ namespace Themia.Core.Shell;
 /// <summary>
 /// [S-23580] How much of edit mode's look a display shows, each part 0 (gone) to 1 (whole): the edit bar with what hangs from it, the
 /// whole grid, the two centre lines ([S-23423]), the widgets' marks, and the marks of the widgets no gesture holds.
+/// <paramref name="Editing"/>: edit mode itself, whole while it lasts whatever steps aside in it (a widget that hides itself shows at it, [S-873]).
 /// </summary>
-public readonly record struct EditChromeLook(double Bar, double Grid, double Centre, double Marks, double OtherMarks)
+public readonly record struct EditChromeLook(double Editing, double Bar, double Grid, double Centre, double Marks, double OtherMarks)
 {
     /// <summary>The strength of the other widgets' marks on plates drawn at <see cref="Marks"/> already.</summary>
     public double OthersOnPlates => Marks > 0 ? Math.Min(1, OtherMarks / Marks) : 1;
@@ -23,7 +24,7 @@ public readonly record struct EditChromeLook(double Bar, double Grid, double Cen
     public static EditChromeLook None => default;
 
     /// <summary>All of it: edit mode with nothing held.</summary>
-    public static EditChromeLook Whole { get; } = new(1, 1, 1, 1, 1);
+    public static EditChromeLook Whole { get; } = new(1, 1, 1, 1, 1, 1);
 }
 
 /// <summary>
@@ -47,11 +48,13 @@ public static class EditChrome
     /// <summary>
     /// [S-23580] What a display shows: everything while <paramref name="editing"/>; while a gesture <paramref name="holds"/> widgets on any
     /// display (or a placement aims them) the centre lines and the held widgets' own marks alone. <paramref name="barTakesDrop"/>: the gallery's
-    /// Not on view tab hangs from the bar here and takes what is moved ([S-13713]), so the bar and the gallery stay.
+    /// Not on view tab hangs from the bar here and takes what is moved ([S-13713]), so the bar and the gallery stay. [S-24183]
+    /// <paramref name="judgesLook"/>: an Appearance page stands open on any display, so nothing but the bar is drawn over or under the widgets.
     /// </summary>
-    public static EditChromeLook Wanted(bool editing, bool holds, bool barTakesDrop = false)
+    public static EditChromeLook Wanted(bool editing, bool holds, bool barTakesDrop = false, bool judgesLook = false)
         => !editing ? EditChromeLook.None
-            : holds ? new EditChromeLook(barTakesDrop ? 1 : 0, 0, 1, 1, 0)
+            : holds ? new EditChromeLook(1, barTakesDrop ? 1 : 0, 0, 1, 1, 0)
+            : judgesLook ? new EditChromeLook(1, 1, 0, 0, 0, 0)
             : EditChromeLook.Whole;
 
     /// <summary>[S-23582] How long the change to <paramref name="to"/> takes: leaving edit mode, stepping aside, or coming (back).</summary>
@@ -69,6 +72,7 @@ public static class EditChrome
         var at = elapsedMs / Ms(to) * PageReveal.Ms;
         double Part(double a, double b) => PageReveal.Glide(a, b, at);
         return new EditChromeLook(
+            Part(from.Editing, to.Editing),
             Part(from.Bar, to.Bar),
             Part(from.Grid, to.Grid),
             Part(from.Centre, to.Centre),

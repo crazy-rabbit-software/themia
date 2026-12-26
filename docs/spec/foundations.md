@@ -157,6 +157,13 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
   moved then ends the fade at once. What edit mode drew is let go when it is gone ([S-3593]).
 - **[S-23585]** A view bar at the top glides to its place under the edit bar and back, and one that edit mode alone shows
   ([S-907]) fades with the rest; a gesture never moves it.
+- **[S-24183]** **While an Appearance page is open the widgets stand bare** (owner, 2026-12-26: "when in edit mode but the
+  appearance tab is open it should not show the grid and it should not show the corners so that a person can see the style
+  better"): with the bar's Appearance page open, or a widget's settings on their Appearance tab (`OpenFlyout.JudgesLook`), no grid,
+  no centre lines, no corners, frame or grips are drawn, on any display; the bar and its page stay. They fade
+  ([S-23582]) and are back when the page is closed or another tab chosen. Selecting, moving and resizing go on as ever, and a held
+  widget shows what it always shows ([S-23581]). Widgets hidden outside edit mode stay in sight. Tests
+  `EditChromeTests.S24183_`; `--check editmode`.
 
 ## Constraints
 

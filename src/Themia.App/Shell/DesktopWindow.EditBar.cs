@@ -65,6 +65,8 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        _host.SyncJudgesLook();
+
         // [S-23584] The bar edit mode left behind fades as it stood.
         if (!_closed && !_leaving && _editBar.Built)
         {

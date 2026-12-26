@@ -184,6 +184,14 @@ internal sealed partial class PageView : ContentControl, IInputPage
     /// <summary>[S-23623] This drawing shows a copy with Pro.</summary>
     private bool _showsPro;
 
+    /// <summary>[S-24183] The key of the tab shown; of a page with no strip its one section's.</summary>
+    public string? TabKey => _nav.Tab ?? (_model?.Sections is [{ } only] ? only.Key : null);
+
+    /// <summary>[S-24183] Another tab is shown (<see cref="TabKey"/>), or the first.</summary>
+    public event Action? TabShown;
+
+    private string? _tabSaid;
+
     /// <summary>
     /// [S-3531] Draw the page as the state holds it now: its rows built again, the open card, the sub-page, the
     /// keyboard's place kept by the rows' keys. It throws nothing.
@@ -344,6 +352,12 @@ internal sealed partial class PageView : ContentControl, IInputPage
             if (_cue.Falls(_showsPro))
             {
                 Celebrated?.Invoke();
+            }
+
+            if (TabKey != _tabSaid)
+            {
+                _tabSaid = TabKey;
+                TabShown?.Invoke();
             }
         }
         catch (Exception ex)

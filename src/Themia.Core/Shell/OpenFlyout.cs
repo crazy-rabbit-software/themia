@@ -70,6 +70,17 @@ public abstract record OpenFlyout
     public bool HoldsPage => this is Page or SelectionPage;
 
     /// <summary>
+    /// [S-24183] Whether what is open is about how the widgets look: the bar's Appearance page, or the selection's page standing on its
+    /// Appearance tab (<paramref name="tab"/>, the key of the tab shown). The widgets then stand without edit mode's lines and marks.
+    /// </summary>
+    public bool JudgesLook(string? tab) => this switch
+    {
+        Page { Id: SettingsPageId.Appearance } => true,
+        SelectionPage => string.Equals(tab, nameof(SelectionTab.Appearance), StringComparison.OrdinalIgnoreCase),
+        _ => false,
+    };
+
+    /// <summary>
     /// [S-23751] What a press outside it and the bar does to it, the galleries as every page. <paramref name="onWidget"/>: the
     /// press is on a widget, whose click opens and closes the selection's page itself ([S-23592]). [S-23752]
     /// <paramref name="takesIcons"/>: the icon gallery shows Not on view, onto which icons are dragged off the desktop.
