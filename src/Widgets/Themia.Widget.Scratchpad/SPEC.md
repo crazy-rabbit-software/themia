@@ -45,8 +45,8 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 - **[S-21716]** On a Transparent card the title bar, the pad and the tools reach the card's edges (`IWidgetInset` None, `HeadFrame.Apart`).
 - **[S-651]** Undo (greyed with nothing to undo), Clear everything ([S-24594]) and Full screen are the last tools ([S-21712]);
   the eraser is the one of [S-1498]. A hidden eraser is switched off.
-- **[S-24594]** **Clear everything** (owner, 2026-12-26: "scratchpad should have a clear everything button as well"): a button in the title bar between
-  Undo and Full screen, greyed while nothing is drawn, on full screen's toolbar, and a line of the card's menu while there is a drawing. It asks
+- **[S-24594]** **Clear everything** (owner, 2026-12-26: "scratchpad should have a clear everything button as well"): a button in the title bar beside
+  Full screen (one part with it, Undo is in the tool row), greyed while nothing is drawn, on full screen's toolbar, and a line of the card's menu while there is a drawing. It asks
   nothing, because Undo brings every stroke back in its order (`PadHistory`, 32 steps): the button, Ctrl+Z after a click on the pad and in full
   screen, and **Undo** on the card's menu while there is something to undo. The steps are the running widget's: they are gone with a change of view
   or a restart. Ctrl+Z on the pad stays the pad's with nothing left to undo. Tests `PadHistoryTests`.
