@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "Схід, захід і світловий день",
-  "widgetsC.sun.label": "Сонце"
+  "widgetsC.sun.label": "Сонце",
+  "widgetUi.daylight": "Світловий день",
+  "widgetsC.sunMoon.dawn": "Світанок",
+  "widgetsC.sunMoon.dusk": "Сутінки",
+  "widgetsC.sunMoon.solarNoon": "Сонячний полудень"
 }

@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "సూర్యోదయం, సూర్యాస్తమయం మరియు పగటి వెలుగు",
-  "widgetsC.sun.label": "సూర్యుడు"
+  "widgetsC.sun.label": "సూర్యుడు",
+  "widgetUi.daylight": "పగటి వెలుగు",
+  "widgetsC.sunMoon.dawn": "తెల్లవారుజాము",
+  "widgetsC.sunMoon.dusk": "సంధ్యా సమయం",
+  "widgetsC.sunMoon.solarNoon": "సౌర మధ్యాహ్నం"
 }

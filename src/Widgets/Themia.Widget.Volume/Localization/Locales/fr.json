@@ -1,9 +1,0 @@
-{
-  "widget.volume.label": "Volume",
-  "widgetsA.catalog.volume.description": "Volume principal et sourdine",
-  "widgetsC.volume.noDevice": "Aucun périphérique de sortie",
-  "widgetsC.volume.notConnected": "{device} n’est pas connecté",
-  "widgetsC.volume.settings.allow.label": "Autoriser les modifications",
-  "widgetsC.volume.settings.keysNote": "Cliquez sur la tuile, puis flèches ou + et − ; M coupe le son.",
-  "widgetsC.volume.unavailable": "Le son n’est pas disponible"
-}

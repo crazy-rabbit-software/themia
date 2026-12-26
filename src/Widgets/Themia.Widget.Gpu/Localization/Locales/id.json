@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "Beban satu kartu grafis",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "Tidak ada adaptor grafis"
 }

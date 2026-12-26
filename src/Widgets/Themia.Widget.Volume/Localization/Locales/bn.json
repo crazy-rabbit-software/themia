@@ -1,9 +1,0 @@
-{
-  "widget.volume.label": "ভলিউম",
-  "widgetsA.catalog.volume.description": "মূল আউটপুট লেভেল ও মিউট",
-  "widgetsC.volume.noDevice": "কোনো আউটপুট ডিভাইস নেই",
-  "widgetsC.volume.notConnected": "{device} সংযুক্ত নয়",
-  "widgetsC.volume.settings.allow.label": "পরিবর্তনের অনুমতি দিন",
-  "widgetsC.volume.settings.keysNote": "টাইলে ক্লিক করুন, তারপর অ্যারো কী বা + ও − ব্যবহার করুন; M মিউট করে।",
-  "widgetsC.volume.unavailable": "শব্দ উপলব্ধ নয়"
-}

@@ -1,3 +1,7 @@
 {
-  "widgetsC.moon.label": "Wata"
+  "widgetsC.moon.label": "Wata",
+  "widgetsC.moon.rise": "Fitowar wata",
+  "widgetsC.moon.set": "Faɗuwar wata",
+  "widgetsC.moon.short.rise": "Fitowa",
+  "widgetsC.moon.short.set": "Faɗuwa"
 }

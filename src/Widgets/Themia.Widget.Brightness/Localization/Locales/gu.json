@@ -1,9 +1,0 @@
-{
-  "panels.brightness.all": "બધી સ્ક્રીન",
-  "panels.brightness.desc": "ડિસ્પ્લેના તેજ માટે એક સ્લાઇડર",
-  "panels.brightness.label": "તેજ",
-  "panels.brightness.none": "સેટ કરવા માટે કોઈ ડિસ્પ્લે તેજ નથી",
-  "panels.brightness.own": "ફક્ત તે જે સ્ક્રીન પર છે",
-  "panels.brightness.ownNone": "આ ડિસ્પ્લેનું તેજ સેટ કરી શકાતું નથી",
-  "panels.brightness.screensLabel": "તે ઝાંખી કરે તે સ્ક્રીન"
-}

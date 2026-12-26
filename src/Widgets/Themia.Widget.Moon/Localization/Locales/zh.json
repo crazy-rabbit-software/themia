@@ -1,3 +1,7 @@
 {
-  "widgetsC.moon.label": "月亮"
+  "widgetsC.moon.label": "月亮",
+  "widgetsC.moon.rise": "月出",
+  "widgetsC.moon.set": "月落",
+  "widgetsC.moon.short.rise": "月出",
+  "widgetsC.moon.short.set": "月落"
 }

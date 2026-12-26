@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "音量",
+  "widgetsA.catalog.volume.description": "主音量和静音",
+  "widgetsC.volume.noDevice": "没有输出设备",
+  "widgetsC.volume.notConnected": "{device} 未连接",
+  "widgetsC.volume.settings.allow.label": "允许更改",
+  "widgetsC.volume.settings.keysNote": "单击磁贴，然后用方向键或 + 和 − 调节；M 静音。",
+  "widgetsC.volume.unavailable": "声音不可用",
+  "panels.brightness.all": "所有屏幕",
+  "panels.brightness.desc": "用一个滑块调节屏幕亮度",
+  "panels.brightness.label": "亮度",
+  "panels.brightness.none": "没有可调节亮度的屏幕",
+  "panels.brightness.own": "仅小组件所在的屏幕",
+  "panels.brightness.ownNone": "无法调节此屏幕的亮度",
+  "panels.brightness.screensLabel": "调暗的屏幕"
+}

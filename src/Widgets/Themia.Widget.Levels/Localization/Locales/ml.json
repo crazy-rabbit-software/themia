@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "വോളിയം",
+  "widgetsA.catalog.volume.description": "മാസ്റ്റർ ഔട്ട്‌പുട്ട് നിലയും മ്യൂട്ടും",
+  "widgetsC.volume.noDevice": "ഔട്ട്‌പുട്ട് ഉപകരണമില്ല",
+  "widgetsC.volume.notConnected": "{device} കണക്റ്റ് ചെയ്തിട്ടില്ല",
+  "widgetsC.volume.settings.allow.label": "മാറ്റങ്ങൾ അനുവദിക്കുക",
+  "widgetsC.volume.settings.keysNote": "ടൈലിൽ ക്ലിക്ക് ചെയ്യുക, പിന്നെ ആരോ കീകളോ + , − ഓ ഉപയോഗിക്കുക; M മ്യൂട്ട് ചെയ്യുന്നു.",
+  "widgetsC.volume.unavailable": "ശബ്‌ദം ലഭ്യമല്ല",
+  "panels.brightness.all": "എല്ലാ സ്ക്രീനുകളും",
+  "panels.brightness.desc": "ഡിസ്‌പ്ലേ തെളിച്ചത്തിന് ഒരു സ്ലൈഡർ",
+  "panels.brightness.label": "തെളിച്ചം",
+  "panels.brightness.none": "സജ്ജമാക്കാൻ ഡിസ്‌പ്ലേ തെളിച്ചമില്ല",
+  "panels.brightness.own": "അതുള്ള സ്ക്രീൻ മാത്രം",
+  "panels.brightness.ownNone": "ഈ ഡിസ്‌പ്ലേയുടെ തെളിച്ചം സജ്ജമാക്കാനാവില്ല",
+  "panels.brightness.screensLabel": "അത് മങ്ങിക്കുന്ന സ്ക്രീനുകൾ"
+}

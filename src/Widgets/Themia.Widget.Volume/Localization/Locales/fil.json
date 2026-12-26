@@ -1,9 +1,0 @@
-{
-  "widget.volume.label": "Volume",
-  "widgetsA.catalog.volume.description": "Master output level at mute",
-  "widgetsC.volume.noDevice": "Walang output device",
-  "widgetsC.volume.notConnected": "Hindi nakakonekta ang {device}",
-  "widgetsC.volume.settings.allow.label": "Payagan ang mga pagbabago",
-  "widgetsC.volume.settings.keysNote": "I-click ang tile, tapos gamitin ang mga arrow key o + at −; nagmu-mute ang M.",
-  "widgetsC.volume.unavailable": "Hindi available ang tunog"
-}

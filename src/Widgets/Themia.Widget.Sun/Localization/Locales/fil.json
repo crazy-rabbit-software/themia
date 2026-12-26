@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "Pagsikat, paglubog at liwanag ng araw",
-  "widgetsC.sun.label": "Araw"
+  "widgetsC.sun.label": "Araw",
+  "widgetUi.daylight": "Liwanag ng araw",
+  "widgetsC.sunMoon.dawn": "Bukang-liwayway",
+  "widgetsC.sunMoon.dusk": "Takipsilim",
+  "widgetsC.sunMoon.solarNoon": "Tanghaling-tapat"
 }

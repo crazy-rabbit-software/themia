@@ -1,3 +1,7 @@
 {
-  "widgetsC.moon.label": "Maan"
+  "widgetsC.moon.label": "Maan",
+  "widgetsC.moon.rise": "Maanopkomst",
+  "widgetsC.moon.set": "Maanondergang",
+  "widgetsC.moon.short.rise": "Op",
+  "widgetsC.moon.short.set": "Onder"
 }

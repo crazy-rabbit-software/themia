@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "Ανατολή, δύση και φως ημέρας",
-  "widgetsC.sun.label": "Ήλιος"
+  "widgetsC.sun.label": "Ήλιος",
+  "widgetUi.daylight": "Φως ημέρας",
+  "widgetsC.sunMoon.dawn": "Αυγή",
+  "widgetsC.sunMoon.dusk": "Σούρουπο",
+  "widgetsC.sunMoon.solarNoon": "Ηλιακό μεσημέρι"
 }

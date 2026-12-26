@@ -1,4 +1,8 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "widgetsC.moon.label": "Měsíc"
+  "widgetsC.moon.label": "Měsíc",
+  "widgetsC.moon.rise": "Východ Měsíce",
+  "widgetsC.moon.set": "Západ Měsíce",
+  "widgetsC.moon.short.rise": "Východ",
+  "widgetsC.moon.short.set": "Západ"
 }

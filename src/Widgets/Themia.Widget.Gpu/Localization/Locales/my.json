@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "ဂရပ်ဖစ်ကတ်တစ်ခု၏ ဝန်",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "ဂရပ်ဖစ် adapter မရှိပါ"
 }

@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "ಒಂದು ಗ್ರಾಫಿಕ್ಸ್ ಕಾರ್ಡ್‌ನ ಲೋಡ್",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "ಗ್ರಾಫಿಕ್ಸ್ ಅಡಾಪ್ಟರ್ ಇಲ್ಲ"
 }

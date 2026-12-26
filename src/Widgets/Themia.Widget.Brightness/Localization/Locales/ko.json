@@ -1,9 +1,0 @@
-{
-  "panels.brightness.all": "모든 화면",
-  "panels.brightness.desc": "화면 밝기를 위한 슬라이더 하나",
-  "panels.brightness.label": "밝기",
-  "panels.brightness.none": "조정할 수 있는 화면 밝기가 없습니다",
-  "panels.brightness.own": "위젯이 있는 화면만",
-  "panels.brightness.ownNone": "이 화면의 밝기는 조정할 수 없습니다",
-  "panels.brightness.screensLabel": "어둡게 할 화면"
-}

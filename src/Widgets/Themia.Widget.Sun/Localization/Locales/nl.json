@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "Zonsopgang, zonsondergang en daglicht",
-  "widgetsC.sun.label": "Zon"
+  "widgetsC.sun.label": "Zon",
+  "widgetUi.daylight": "Daglicht",
+  "widgetsC.sunMoon.dawn": "Dageraad",
+  "widgetsC.sunMoon.dusk": "Schemering",
+  "widgetsC.sunMoon.solarNoon": "Zonnemiddag"
 }

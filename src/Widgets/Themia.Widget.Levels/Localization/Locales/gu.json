@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "વૉલ્યુમ",
+  "widgetsA.catalog.volume.description": "મુખ્ય આઉટપુટ સ્તર અને મ્યૂટ",
+  "widgetsC.volume.noDevice": "કોઈ આઉટપુટ ઉપકરણ નથી",
+  "widgetsC.volume.notConnected": "{device} કનેક્ટ નથી",
+  "widgetsC.volume.settings.allow.label": "ફેરફારોની મંજૂરી આપો",
+  "widgetsC.volume.settings.keysNote": "ટાઇલ પર ક્લિક કરો, પછી ઍરો કી અથવા + અને − નો ઉપયોગ કરો; M મ્યૂટ કરે છે.",
+  "widgetsC.volume.unavailable": "ધ્વનિ ઉપલબ્ધ નથી",
+  "panels.brightness.all": "બધી સ્ક્રીન",
+  "panels.brightness.desc": "ડિસ્પ્લેના તેજ માટે એક સ્લાઇડર",
+  "panels.brightness.label": "તેજ",
+  "panels.brightness.none": "સેટ કરવા માટે કોઈ ડિસ્પ્લે તેજ નથી",
+  "panels.brightness.own": "ફક્ત તે જે સ્ક્રીન પર છે",
+  "panels.brightness.ownNone": "આ ડિસ્પ્લેનું તેજ સેટ કરી શકાતું નથી",
+  "panels.brightness.screensLabel": "તે ઝાંખી કરે તે સ્ક્રીન"
+}

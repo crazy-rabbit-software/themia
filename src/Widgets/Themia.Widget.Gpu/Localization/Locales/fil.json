@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "Load ng isang graphics card",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "Walang graphics adapter"
 }

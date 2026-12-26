@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "Навантаження однієї відеокарти",
-  "widgetsA.catalog.gpu.label": "ГП"
+  "widgetsA.catalog.gpu.label": "ГП",
+  "details.gpu.none": "Немає графічного адаптера"
 }

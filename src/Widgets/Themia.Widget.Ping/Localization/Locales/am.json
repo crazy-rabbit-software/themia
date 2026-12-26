@@ -1,4 +1,13 @@
 {
   "widget.ping.label": "ፒንግ",
-  "widgetsA.catalog.ping.description": "ወደ አስተናጋጅ የደርሶ መልስ ጊዜ"
+  "widgetsA.catalog.ping.description": "ወደ አስተናጋጅ የደርሶ መልስ ጊዜ",
+  "details.ping.answered": "የመለሱ",
+  "details.ping.answeredOf": "{answered} ከ{sent}",
+  "details.ping.average": "አማካይ",
+  "details.ping.jitter": "መዋዠቅ",
+  "details.ping.loss": "የፓኬት መጥፋት",
+  "details.ping.maximum": "ከፍተኛ",
+  "details.ping.minimum": "ዝቅተኛ",
+  "details.settings.ping.window.label": "ስታቲስቲክሱ የሚሸፍነው",
+  "details.settings.ping.window.probes": "{count} ሙከራዎች"
 }

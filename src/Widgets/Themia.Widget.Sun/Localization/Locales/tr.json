@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "Gün doğumu, gün batımı ve gün ışığı",
-  "widgetsC.sun.label": "Güneş"
+  "widgetsC.sun.label": "Güneş",
+  "widgetUi.daylight": "Gün ışığı",
+  "widgetsC.sunMoon.dawn": "Şafak",
+  "widgetsC.sunMoon.dusk": "Alacakaranlık",
+  "widgetsC.sunMoon.solarNoon": "Güneş öğlesi"
 }

@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "Volumen",
+  "widgetsA.catalog.volume.description": "Volumen principal y silencio",
+  "widgetsC.volume.noDevice": "No hay dispositivo de salida",
+  "widgetsC.volume.notConnected": "{device} no está conectado",
+  "widgetsC.volume.settings.allow.label": "Permitir cambios",
+  "widgetsC.volume.settings.keysNote": "Haz clic en el mosaico y usa las flechas o + y −; M silencia.",
+  "widgetsC.volume.unavailable": "El sonido no está disponible",
+  "panels.brightness.all": "Todas las pantallas",
+  "panels.brightness.desc": "Un control deslizante para el brillo de la pantalla",
+  "panels.brightness.label": "Brillo",
+  "panels.brightness.none": "No hay brillo de pantalla que ajustar",
+  "panels.brightness.own": "Solo la pantalla en la que está",
+  "panels.brightness.ownNone": "El brillo de esta pantalla no se puede ajustar",
+  "panels.brightness.screensLabel": "Pantallas que atenúa"
+}

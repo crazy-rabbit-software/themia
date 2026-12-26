@@ -1,5 +1,9 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsC.sun.desc": "Východ a západ slunce a denní světlo",
-  "widgetsC.sun.label": "Slunce"
+  "widgetsC.sun.label": "Slunce",
+  "widgetUi.daylight": "Denní světlo",
+  "widgetsC.sunMoon.dawn": "Svítání",
+  "widgetsC.sunMoon.dusk": "Soumrak",
+  "widgetsC.sunMoon.solarNoon": "Pravé poledne"
 }

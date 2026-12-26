@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "Alba, tramonto e ore di luce",
-  "widgetsC.sun.label": "Sole"
+  "widgetsC.sun.label": "Sole",
+  "widgetUi.daylight": "Ore di luce",
+  "widgetsC.sunMoon.dawn": "Alba",
+  "widgetsC.sunMoon.dusk": "Crepuscolo",
+  "widgetsC.sunMoon.solarNoon": "Mezzogiorno solare"
 }

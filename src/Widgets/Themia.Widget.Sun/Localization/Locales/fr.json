@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "Lever et coucher du soleil, durée du jour",
-  "widgetsC.sun.label": "Soleil"
+  "widgetsC.sun.label": "Soleil",
+  "widgetUi.daylight": "Durée du jour",
+  "widgetsC.sunMoon.dawn": "Aube",
+  "widgetsC.sunMoon.dusk": "Crépuscule",
+  "widgetsC.sunMoon.solarNoon": "Midi solaire"
 }

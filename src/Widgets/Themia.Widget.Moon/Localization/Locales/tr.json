@@ -1,3 +1,7 @@
 {
-  "widgetsC.moon.label": "Ay"
+  "widgetsC.moon.label": "Ay",
+  "widgetsC.moon.rise": "Ay doğuşu",
+  "widgetsC.moon.set": "Ay batışı",
+  "widgetsC.moon.short.rise": "Doğuş",
+  "widgetsC.moon.short.set": "Batış"
 }
