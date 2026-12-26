@@ -1501,7 +1501,8 @@ strings in `Locales/panels/`; tests `WindowsPanelsTests`, the module host's `Win
   regular look ([S-4448]); a missed reply keeps the level last said.
 - **[S-4448]** **A level moved from outside shows** (owner, 2026-12-11: "when the brightness gets changed
   from the outside it does not immediately reflect in the slider value in themia"): a shown brightness
-  widget asks the shared ticker for a look every second (`BrightnessRules.LookEvery`; paused with the
+  widget asks the shared ticker for a look every five seconds (`BrightnessRules.LookEvery`; every second until
+  2026-12-26, when the owner chose "Every 5 seconds" for what each look costs; the pointer coming onto the widget looks at once; paused with the
   ticker while no widget window shows), and the worker reads every DDC/CI monitor again
   (`BrightnessService.Look`), but one a level is being written to; the widgets are told only where a
   level moved, and a slider under the hand is not looked at. A built-in panel needs none: Windows
