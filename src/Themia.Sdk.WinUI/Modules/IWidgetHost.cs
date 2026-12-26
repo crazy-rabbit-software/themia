@@ -67,6 +67,9 @@ public interface IWidgetHost
     /// <summary>[S-2663] The open-meteo answers (conditions, forecast, air, rain) the background sync keeps fresh.</summary>
     IWeatherAnswers Weather { get; }
 
+    /// <summary>[S-24100] Where the device is, for what reads it besides a config the host resolved ([S-2853]).</summary>
+    IDevicePlace Place { get; }
+
     /// <summary>[S-2663] The market quotes the background sync keeps fresh.</summary>
     IQuoteAnswers Quotes { get; }
 

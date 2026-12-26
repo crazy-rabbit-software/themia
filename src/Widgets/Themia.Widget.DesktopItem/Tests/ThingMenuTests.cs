@@ -125,15 +125,33 @@ public sealed class ThingMenuTests
     [Fact]
     public void S24077_the_page_of_a_thing_off_the_web_asks_which_and_a_rate_asks_both_currencies()
     {
-        foreach (var kind in new[] { DeskThingKind.Weather, DeskThingKind.Stock })
+        // A place's search stands under Use my location, as on every widget about a place.
+        foreach (var (kind, at) in new[] { (DeskThingKind.Weather, 1), (DeskThingKind.Stock, 0) })
         {
             var config = new DesktopItemConfig { Thing = new DeskThing { Kind = kind } };
             Assert.True(config.OpensNothing);
-            Assert.True(Lines(config)[0].SetsUp);
-            Assert.Equal(2, Lines(config).Count);
+            Assert.True(Lines(config)[at].SetsUp);
+            Assert.Equal(at + 2, Lines(config).Count);
         }
 
         Assert.Equal(3, Lines(new DesktopItemConfig { Thing = DeskThings.Pair("CHF", "EUR") }).Count);
+    }
+
+    [Fact]
+    public void S24103_use_my_location_is_a_choice_and_off_again_the_icon_waits_for_a_place()
+    {
+        var config = new DesktopItemConfig { Thing = new DeskThing { Kind = DeskThingKind.Weather } };
+        var use = Assert.IsType<SettingsToggle>(Lines(config)[0]);
+        Assert.Equal(Str.Shell_Place_UseDevice.Text(), use.Text);
+        use.Set(true);
+
+        Assert.True(DeskThings.IsHere(config.Thing));
+        Assert.False(config.OpensNothing);
+        Assert.True(Lines(config)[0].Checked);
+        Assert.DoesNotContain(Lines(config), l => l.Text == Str.Shell_Place_Location.Text());
+
+        Assert.IsType<SettingsToggle>(Lines(config)[0]).Set(false);
+        Assert.True(config.OpensNothing);
     }
 
     [Fact]

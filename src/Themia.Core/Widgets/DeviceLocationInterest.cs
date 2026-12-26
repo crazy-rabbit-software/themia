@@ -15,6 +15,6 @@ public static class DeviceLocationInterest
     {
         ArgumentNullException.ThrowIfNull(state);
 
-        return state.Views.SelectMany(view => view.Widgets).Where(widget => widget.Config is IPlaced { UseDeviceLocation: true }).Select(widget => widget.Id).ToHashSet(StringComparer.Ordinal);
+        return state.Views.SelectMany(view => view.Widgets).Where(widget => widget.Config is IUsesDevicePlace { UsesDevicePlace: true }).Select(widget => widget.Id).ToHashSet(StringComparer.Ordinal);
     }
 }

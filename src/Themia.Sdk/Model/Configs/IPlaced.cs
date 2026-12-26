@@ -10,7 +10,7 @@ namespace Themia.Core.Model;
 /// it can be cleared, and a cleared place is no place, so the widget waits for setup ([S-1860])
 /// rather than falling back to somewhere the user never picked.
 /// </summary>
-public interface IPlaced : ISetupRule
+public interface IPlaced : ISetupRule, IUsesDevicePlace
 {
     /// <summary>Whether a place is chosen: both coordinates set and finite.</summary>
     bool HasLocation { get; }
@@ -46,6 +46,8 @@ public interface IPlaced : ISetupRule
     /// <paramref name="name"/>: what the widget reads while it uses the device's location.
     /// </summary>
     WidgetConfig AtDevice(double? latitude, double? longitude, string name);
+
+    bool IUsesDevicePlace.UsesDevicePlace => UseDeviceLocation;
 
     /// <summary>[S-2848] [S-2850] No place chosen, or cleared, is the Set up state; the device's location is a place.</summary>
     bool ISetupRule.NeedsSetup(FeatureSet signedIn) => !HasLocation && !UseDeviceLocation;

@@ -64,6 +64,9 @@ public sealed class InterestsBuilder
     /// <summary>[S-3770] The shared temperature scale.</summary>
     public TemperatureUnit Unit { get; }
 
+    /// <summary>[S-24100] The device's location, for what stands there without a copy of its config at it (a desktop icon).</summary>
+    public DeviceLocation Device { get; init; }
+
     public TimeSpan AccountInterval { get; }
 
     public TimeSpan FeedInterval { get; }

@@ -26,7 +26,7 @@ public static class WeatherPlaceRows
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
-        List<SettingsLine> lines = [.. DevicePlaceRows.Lines(menu, config)];
+        List<SettingsLine> lines = [.. DevicePlaceRows.Lines(menu, config.UseDeviceLocation, on => config.UseDeviceLocation = on)];
 
         // [S-3718] One source of the place at a time: the search is not there while the device's is used.
         if (!config.UseDeviceLocation)

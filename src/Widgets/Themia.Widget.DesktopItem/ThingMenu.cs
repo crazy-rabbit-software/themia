@@ -102,9 +102,16 @@ internal static class ThingMenu
     internal static void PickPower(WidgetMenuLines menu, DesktopItemConfig config, DeskThing thing, ThingLists lists)
         => PickOne(menu, config, thing, Glyphs.Power, DesktopItemStr.PowerIcon_Action, PowerActionRules.All.Select(a => DeskThings.Of(Strings.Current, a)));
 
-    /// <summary>[S-24074] Which place: the search every widget about a place has.</summary>
+    /// <summary>[S-24074] [S-24100] Which place, as every widget about one asks: Use my location, and while it is off the search.</summary>
     internal static void PickPlace(WidgetMenuLines menu, DesktopItemConfig config, DeskThing thing, ThingLists lists)
     {
+        var here = DeskThings.IsHere(thing);
+        menu.Lines.AddRange(DevicePlaceRows.Lines(menu, here, on => config.Thing = on ? DeskThings.WeatherHere(Strings.Current) : new DeskThing { Kind = DeskThingKind.Weather }));
+        if (here)
+        {
+            return;
+        }
+
         var at = DeskThings.PlaceOf(thing.Id);
         menu.Lines.Add(WidgetMenuLines.SetsUp(WidgetMenuLines.Search(Glyphs.Place, Str.Shell_Place_Location.Text(), thing.Chosen ? thing.Name : null, Str.Shell_Place_SearchPlaceholder.Text(),
             (typed, cancel) => PlaceSearch.MenuAnswerAsync(typed, place => at is not null && DeskThings.PlaceId(place.Latitude, place.Longitude) == thing.Id, place =>

@@ -74,8 +74,8 @@ internal sealed partial class DesktopItemView
         facts.Show(face, places, answer, DeskThingCell.FromStart(_look), oneLine);
     }
 
-    /// <summary>[S-24022] The picture says the thing's number: the label is its name alone, as a file's.</summary>
-    private bool Says => _face is { Tile: not LeafTile } face && !_look.IsRow && NamePlace != DesktopIconLayout.IconOnly && DeskThingTile.Says(_look.IconSide, face);
+    /// <summary>[S-24022] The picture says the thing's number, or [S-24104] there is nothing to say of it: the label is its name alone, as a file's.</summary>
+    private bool Says => _face is { } face && !_look.IsRow && NamePlace != DesktopIconLayout.IconOnly && DeskThingCell.NameAlone(_look.IconSide, face);
 
     private double Measured(string text, TypeStep step)
     {

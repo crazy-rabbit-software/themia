@@ -53,10 +53,10 @@ internal sealed partial class WeatherNowView : MeterFrameView
     /// <inheritdoc />
     public override CardOpen? Opens => WeatherNowModule.Opens(_config, RegionFormat.Current.Temperature, Strings.Current);
 
-    /// <summary>[S-730] "Refresh": the network now, past both the back-off and the cache. [S-24078] Its icon is of a place that was chosen: the PC's own is stored nowhere.</summary>
+    /// <summary>[S-730] "Refresh": the network now, past both the back-off and the cache. [S-24078] Its icon is of the same place, [S-24100] on Use my location where the device is.</summary>
     protected override IReadOnlyList<WidgetAction> Lines =>
-        !_config.HasLocation ? [] : _config.UseDeviceLocation ? [Again]
-            : [Again, DeskThingLines.Action(_host, DeskThings.Weather(_config.LocationName, _config.Latitude!.Value, _config.Longitude!.Value))];
+        !_config.HasLocation ? []
+            : [Again, DeskThingLines.Action(_host, _config.UseDeviceLocation ? DeskThings.WeatherHere(Strings.Current) : DeskThings.Weather(_config.LocationName, _config.Latitude!.Value, _config.Longitude!.Value))];
 
     private WidgetAction Again => new(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), Refresh);
 

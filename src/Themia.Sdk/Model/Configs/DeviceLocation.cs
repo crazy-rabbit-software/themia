@@ -1,3 +1,5 @@
+using Themia.Core.Localization;
+
 namespace Themia.Core.Model;
 
 /// <summary>[S-2851] Where Windows' location stands for the widgets that use it.</summary>
@@ -162,6 +164,12 @@ public static class DeviceLocationRules
         => now.State == DeviceLocationState.Off || now.IsLocated ? now : DeviceLocation.Unavailable;
 }
 
+/// <summary>[S-24100] A config that may stand where the device is: while one does, Windows' location is asked for ([S-2851]). Implemented explicitly: it is nothing a config stores.</summary>
+public interface IUsesDevicePlace
+{
+    bool UsesDevicePlace { get; }
+}
+
 /// <summary>
 /// [S-2853] A widget about a place that uses the device's location, as the host hands it on: its
 /// view, its sync wants and its title read a copy of its config with the device's position in it,
@@ -193,8 +201,26 @@ public static class DevicePlaces
     {
         ArgumentNullException.ThrowIfNull(config);
 
-        return config is IPlaced { UseDeviceLocation: true } && !device.IsLocated
-            ? device.State == DeviceLocationState.Off ? DeviceLocationState.Locating : device.State
-            : null;
+        return Waits(config is IPlaced { UseDeviceLocation: true }, device);
     }
+
+    /// <summary>[S-24100] The same of anything that <paramref name="uses"/> the device's location or not.</summary>
+    public static DeviceLocationState? Waits(bool uses, DeviceLocation device)
+        => !uses || device.IsLocated ? null : device.State == DeviceLocationState.Off ? DeviceLocationState.Locating : device.State;
+
+    /// <summary>[S-2854] What anything waiting for the device's location says of it (its card, its page, its icon's tip).</summary>
+    public static string Sentence(Locale locale, DeviceLocationState waits) => Strings.Get(locale, waits switch
+    {
+        DeviceLocationState.Denied => Str.Shell_Place_DeviceDenied,
+        DeviceLocationState.Unavailable => Str.Shell_Place_DeviceUnavailable,
+        _ => Str.Shell_Place_DeviceLocating,
+    });
+
+    /// <summary>[S-22523] <see cref="Sentence"/> said shorter, longest first.</summary>
+    public static IReadOnlyList<string> Shorter(Locale locale, DeviceLocationState waits) => waits switch
+    {
+        DeviceLocationState.Denied => [Strings.Get(locale, Str.Message_LocationOff), Strings.Get(locale, Str.Message_Off)],
+        DeviceLocationState.Unavailable => [Strings.Get(locale, Str.Message_NoLocation), Strings.Get(locale, Str.Message_Missing)],
+        _ => [Strings.Get(locale, Str.Message_Locating)],
+    };
 }

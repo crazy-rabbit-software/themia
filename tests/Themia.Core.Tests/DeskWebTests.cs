@@ -31,6 +31,46 @@ public sealed class DeskWebTests
         => Assert.Equal(usable, DeskThingRules.Of(DeskThingKind.Weather).Usable(stored));
 
     [Fact]
+    public void S24100_where_the_device_is_a_thing_holds_no_coordinates_and_is_read_at_its_position()
+    {
+        var here = DeskThings.WeatherHere(Locale.En);
+        var rules = DeskThingRules.Of(DeskThingKind.Weather);
+        Assert.Equal(("My location", DeskThings.Here), (here.Name, rules.Usable(here.Id)));
+        Assert.Null(DeskThings.PlaceOf(here.Id));
+
+        var there = DeviceLocation.At(47.3769, 8.5417);
+        Assert.Equal((47.38, 8.54), DeskThings.PlaceOf(DeskThings.At(here, there).Id));
+        Assert.Equal(DeskThings.Here, here.Id);
+        Assert.Same(here, DeskThings.At(here, DeviceLocation.Locating));
+        Assert.Equal(Zurich.Id, DeskThings.At(Zurich, DeviceLocation.At(10, 10)).Id);
+
+        // Its icon and a widget of one place cost one request; without a position nothing is asked for.
+        List<WeatherInterest> Wants(DeviceLocation device)
+        {
+            var interests = new InterestsBuilder(new RefreshPreferences(), TemperatureUnit.Celsius) { Device = device };
+            rules.AddInterests(here, interests);
+            return interests.Of<WeatherInterest>();
+        }
+
+        Assert.Equal((47.38, 8.54), Assert.Single(Wants(there)) is var want ? (want.Latitude, want.Longitude) : default);
+        Assert.Empty(Wants(DeviceLocation.Denied));
+    }
+
+    [Fact]
+    public void S24100_without_a_position_the_icon_says_why()
+    {
+        var here = DeskThings.WeatherHere(Locale.En);
+        var looking = DeskThings.Unplaced(Locale.En, here, DeviceLocationState.Locating);
+        Assert.Equal(DeskThingState.Reading, looking.State);
+        Assert.Empty(looking.Words);
+
+        var denied = DeskThings.Unplaced(Locale.En, here, DeviceLocationState.Denied);
+        Assert.Equal(DeskThingState.Away, denied.State);
+        Assert.NotEmpty(denied.Words);
+        Assert.NotEqual(looking.Tip, denied.Tip);
+    }
+
+    [Fact]
     public void S24074_the_tile_is_the_sky_and_its_figure_and_the_words_say_the_sky()
     {
         Assert.Equal("Zürich", Zurich.Name);

@@ -1,4 +1,6 @@
 using Themia.Core.Geometry;
+using Themia.Core.Localization;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
@@ -235,5 +237,16 @@ public sealed class DeskThingCellTests
     {
         var places = DeskThingCell.Of(Cell(DesktopIconSize.Medium, DesktopIconLayout.Below), 80, 100, level: false);
         Assert.Null(DeskThingCell.Say(Cell(DesktopIconSize.Medium, DesktopIconLayout.Below), places, ["E:"], [], Six, Six).Answer);
+    }
+
+    [Fact]
+    public void S24104_a_thing_with_nothing_to_say_has_its_name_alone_and_one_asked_or_away_keeps_its_line()
+    {
+        // The power icons' names stood a line too high beside their tiles, over an answer that is not there.
+        static DeskThingFace Face(PowerLook look) => DeskThings.Power(Locale.En, DeskThings.Of(Locale.En, PowerAction.Lock), look, PowerOutcome.Ok);
+        Assert.True(DeskThingCell.NameAlone(44, Face(PowerLook.Rest)));
+        Assert.False(DeskThingCell.NameAlone(44, Face(PowerLook.Armed)));
+        Assert.False(DeskThingCell.NameAlone(44, Face(PowerLook.Unavailable)));
+        Assert.False(DeskThingCell.NameAlone(44, DeskThings.Unplaced(Locale.En, DeskThings.WeatherHere(Locale.En), Themia.Core.Model.DeviceLocationState.Locating)));
     }
 }

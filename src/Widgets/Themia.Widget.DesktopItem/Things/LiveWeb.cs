@@ -1,6 +1,7 @@
 using Themia.App.Services;
 using Themia.App.Services.Web;
 using Themia.App.Widgets;
+using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Sync;
@@ -45,6 +46,9 @@ internal abstract class LiveWeb<TWant, T>(IWidgetHost host) : LiveThing(host)
         _feed.Reload();
     }
 
+    /// <summary>What it asks for is another now.</summary>
+    protected void Reload() => _feed?.Reload();
+
     public override DeskThingFace Face(Locale locale) => Host.IsPreview ? DeskThings.SampleWeb(locale, Thing) : Drawn(locale);
 
     public override IReadOnlyList<FileCommand> Commands => _feed is null ? [] : [FileCommand.Refresh];
@@ -68,15 +72,88 @@ internal abstract class LiveWeb<TWant, T>(IWidgetHost host) : LiveThing(host)
     }
 }
 
-/// <summary>[S-24074] The weather at a place.</summary>
+/// <summary>[S-24074] The weather at a place, [S-24100] or where the device is: read at its position, followed as it moves.</summary>
 internal sealed class LiveWeather(IWidgetHost host) : LiveWeb<WeatherInterest, CurrentWeather>(host)
 {
     protected override SkyFeedSource<WeatherInterest, CurrentWeather> Source()
         => new(h => Host.Weather.Updated += h, h => Host.Weather.Updated -= h, Host.Weather.Key, Host.Weather.Reading, Host.Weather.Show);
 
-    protected override WeatherInterest? Want() => DeskThings.WeatherWant(Thing, RegionFormat.Current.Temperature, UpdateCadence.Interval(HostCadences.Weather));
+    protected override WeatherInterest? Want() => DeskThings.WeatherWant(There, RegionFormat.Current.Temperature, UpdateCadence.Interval(HostCadences.Weather));
 
-    protected override DeskThingFace Drawn(Locale locale) => DeskThings.Weather(locale, Thing, Held, Status, DateTimeOffset.Now);
+    private bool IsHere => DeskThings.IsHere(Thing);
+
+    /// <summary>The thing at the place it is read at.</summary>
+    private DeskThing There => DeskThings.At(Thing, Host.Place.Now);
+
+    private DeviceLocationState? Waits => DevicePlaces.Waits(IsHere, Host.Place.Now);
+
+    protected override void Begin(Ticker ticker)
+    {
+        base.Begin(ticker);
+        if (!Host.IsPreview && IsHere)
+        {
+            Host.Place.Changed += Moved;
+        }
+    }
+
+    private void Moved()
+    {
+        Reload();
+        Changed();
+    }
+
+    protected override DeskThingFace Drawn(Locale locale)
+        => Waits is { } waits ? DeskThings.Unplaced(locale, Thing, waits) : DeskThings.Weather(locale, There, Held, Status, DateTimeOffset.Now);
+
+    public override void Run(FileCommand command)
+    {
+        if (command == FileCommand.Refresh && Waits is not null)
+        {
+            Host.Place.LookAgain();
+            return;
+        }
+
+        base.Run(command);
+    }
+
+    /// <summary>[S-24100] Where the device is: its forecast, or what helps while Windows gives no position. Any other place opens as an icon's target does.</summary>
+    public override bool Open()
+    {
+        if (!IsHere)
+        {
+            return false;
+        }
+
+        if (Host.IsPreview)
+        {
+            return true;
+        }
+
+        switch (Waits)
+        {
+            case null:
+                if (Host.Launcher.Open(DeskThings.Target(There)) is var outcome && outcome != LaunchOutcome.Opened)
+                {
+                    Log.Warn("desktop-icon", $"the forecast where the device is did not open ({outcome})");
+                }
+
+                break;
+            case DeviceLocationState.Denied:
+                Host.Place.OpenSettings();
+                break;
+            default:
+                Host.Place.LookAgain();
+                break;
+        }
+
+        return true;
+    }
+
+    public override void Dispose()
+    {
+        Host.Place.Changed -= Moved;
+        base.Dispose();
+    }
 }
 
 /// <summary>[S-24075] A stock or a coin.</summary>

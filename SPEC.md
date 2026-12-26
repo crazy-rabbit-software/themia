@@ -2794,6 +2794,11 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   what is typed is asked, else the answer's own word (no match, offline, a symbol no service could look up: never a row
   among the answers, never counted), else nothing while nothing is typed and nothing is listed, else "No results" or
   "N found". The icon and font pickers say their "No … matches" in the same line's look.
+- **[S-24101]** **A search that takes a while is seen to search** (owner, 2026-12-26: "add a search animation when searching for a location or other in other
+  lists that might take a while to load."): while a lookup asks, a ring turns beside "Searching…" and three rows stand where the results will
+  (`WaitingRows`): a result's circle and words as bare shapes, breathing one after the other. They come in after 180 ms, so an answer that is there at once
+  shows none, go on over the next letters, and stand still with Windows' animation effects off. The results' room is the same with and without them. A list a
+  page still reads (an account's calendars, its task lists) has the ring beside its sentence.
 - **[S-13609]** A lookup asks once typing settles (`MenuSearch.Settle`) and the latest question wins
   (`LookupAnswers`): an answer to anything typed before is dropped, so a slow answer never replaces a newer one.
 - **[S-16409]** **Only the user's words are typed**, and a question cut short is asked again (owner, 2026-11-23: *"when
@@ -15864,7 +15869,14 @@ module's `FenceTests`.
 - **[S-24076]** **An answer that could not be renewed** stands, quieter, its tip saying since when and why; without any the tile is faded and the label says
   "Offline", "No answer" or "No data". While the first is on its way nothing is claimed. Test `DeskWebTests.S24076_`.
 - **[S-24078]** "Show as desktop icon" stands in the card menu of Weather now and of the stock and the exchange rate widget, of the same place, symbol or
-  pair. A weather widget on Use my location has none: the PC's place is stored nowhere ([S-2853]).
+  pair, of a weather widget on Use my location the weather where the PC is ([S-24100]).
+- **[S-24104]** **A thing with nothing to say has its name alone** (a power action at rest): in the middle beside its tile, on two lines under it, as a file's.
+  Test `DeskThingCellTests.S24104_`.
+- **[S-24100]** **The weather where the PC is, is an icon too** (owner, 2026-12-26: "current location should be an option for the weather or also all other
+  location based widgets"): Use my location stands first on the weather icon's page, as on every widget about a place ([S-2850]). The icon stores that it stands
+  there (`DeskThings.Here`), never where: its weather is asked for and read at the position Windows gives (`DeskThings.At`), rounded as [S-2852] says, and
+  followed as it moves. A config that stands there says so (`IUsesDevicePlace`), and Windows is asked while any does ([S-2851]). Without a position nothing is
+  claimed while it is looked for; turned off or not found, the tile is faded and the label says so. Tests `DeskWebTests.S24100_`, `DevicePlaceTests.S24100_`.
 - **[S-24079]** **Today's calendar is an icon**: a leaf with the month and the day, which needs no account. With one signed in its label says the event that
   matters now ([S-4821]) on the event's own day ("11:00 Standup", "Now Standup"), its tip says it whole and when. It reads all accounts, or one.
   A failed sync leaves the event, quieter, and the tip says why. Tests `DeskCalendarTests.S24079_`.
@@ -15927,6 +15939,7 @@ module's `FenceTests`.
   `--check desktop-items <out.txt> --search <ext> [folder]` runs one search and writes counts by extension and the time
   (no file names). Tests `FenceSourceTests.S13023_`, the module's `FenceTests.S10900_`. Needs a manual pass: a
   search fence on a live desktop (a drag out, the menu, a non-indexed folder's slower answer).
+- **[S-24102]** While a search fence looks for its files, a ring turns before "Searching…" ([S-24101]).
 - **[S-13026]** **The drag's picture stays over the surface** (the owner, 2026-11-19: "when it shows the ghost preview in the
   fence it should not stop showing the drag preview"): while a drag of ours is over one of Themia's surfaces, the surface
   draws the drag's picture itself (Explorer's ghost of the dragged icons, `ItemDrag.RunningPicture`) on its ghost layer

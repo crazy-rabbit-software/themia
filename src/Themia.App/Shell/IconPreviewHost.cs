@@ -43,6 +43,8 @@ internal sealed class IconPreviewHost(IWidgetHost inner, IDesktopItems desk, Thi
 
     public IWeatherAnswers Weather => inner.Weather;
 
+    public IDevicePlace Place => inner.Place;
+
     public IQuoteAnswers Quotes => inner.Quotes;
 
     public IRateAnswers Rates => inner.Rates;

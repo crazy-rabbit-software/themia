@@ -30,6 +30,40 @@ public static partial class DeskThings
         return new() { Kind = DeskThingKind.Weather, Id = PlaceId(latitude, longitude), Name = DeviceRules.DisplayName(place.Split(',', 2)[0]) };
     }
 
+    /// <summary>[S-24100] What the id of a weather icon says that stands where the device is: never its coordinates ([S-2853]).</summary>
+    public const string Here = "here";
+
+    /// <summary>[S-24100] The weather where the device is.</summary>
+    public static DeskThing WeatherHere(Locale locale) => new() { Kind = DeskThingKind.Weather, Id = Here, Name = Strings.Get(locale, Str.Shell_Place_MyLocation) };
+
+    /// <summary>[S-24100] Whether <paramref name="thing"/> stands where the device is.</summary>
+    public static bool IsHere(DeskThing? thing) => thing is { Kind: DeskThingKind.Weather, Id: Here };
+
+    /// <summary>[S-24100] <paramref name="thing"/> as it is read: one where the device is, at its position; any other, and while there is none, itself.</summary>
+    public static DeskThing At(DeskThing thing, DeviceLocation device)
+    {
+        ArgumentNullException.ThrowIfNull(thing);
+        if (!IsHere(thing) || !device.IsLocated)
+        {
+            return thing;
+        }
+
+        var there = thing.Clone();
+        there.Id = PlaceId(device.Latitude, device.Longitude);
+        return there;
+    }
+
+    /// <summary>[S-24100] The face of the weather where the device is while Windows gives no position: still looked for, or why there is none.</summary>
+    public static DeskThingFace Unplaced(Locale locale, DeskThing thing, DeviceLocationState waits)
+    {
+        ArgumentNullException.ThrowIfNull(thing);
+        string[] tip = [DevicePlaces.Sentence(locale, waits)];
+        var picture = new DeskThingPicture(Glyphs.Weather);
+        return waits == DeviceLocationState.Locating
+            ? new(DeskThingState.Reading, thing.Name, picture, [], tip)
+            : new(DeskThingState.Away, thing.Name, picture, Wordings(null, [.. DevicePlaces.Shorter(locale, waits)]), tip);
+    }
+
     /// <summary>A place's id: its coordinates to some ten metres; empty for none on Earth.</summary>
     public static string PlaceId(double latitude, double longitude)
     {

@@ -19,13 +19,13 @@ public static class DevicePlaceRows
     /// it, under a ring; turned off, not available), and while location is turned off, the line that opens
     /// Windows' location settings, where it is turned on.
     /// </summary>
-    public static IReadOnlyList<SettingsLine> Lines(WidgetMenuLines menu, IPlaced config)
+    public static IReadOnlyList<SettingsLine> Lines(WidgetMenuLines menu, bool uses, Action<bool> set)
     {
         ArgumentNullException.ThrowIfNull(menu);
-        ArgumentNullException.ThrowIfNull(config);
+        ArgumentNullException.ThrowIfNull(set);
 
-        List<SettingsLine> lines = [menu.Toggle(Glyphs.Location, Str.Shell_Place_UseDevice.Text(), config.UseDeviceLocation, on => config.UseDeviceLocation = on)];
-        if (!config.UseDeviceLocation || DevicePlaces.Waits((WidgetConfig)config, menu.Device) is not { } waits)
+        List<SettingsLine> lines = [menu.Toggle(Glyphs.Location, Str.Shell_Place_UseDevice.Text(), uses, set)];
+        if (DevicePlaces.Waits(uses, menu.Device) is not { } waits)
         {
             return lines;
         }
@@ -41,12 +41,7 @@ public static class DevicePlaceRows
     }
 
     /// <summary>[S-2854] What a widget waiting for the device's location says of it (its card's words too).</summary>
-    public static string Sentence(DeviceLocationState waits) => waits switch
-    {
-        DeviceLocationState.Denied => Str.Shell_Place_DeviceDenied.Text(),
-        DeviceLocationState.Unavailable => Str.Shell_Place_DeviceUnavailable.Text(),
-        _ => Str.Shell_Place_DeviceLocating.Text(),
-    };
+    public static string Sentence(DeviceLocationState waits) => DevicePlaces.Sentence(Strings.Current, waits);
 
     /// <summary>[S-23822] What helps, on the card: Windows' setting where location is off, asking again where Windows found nothing; nothing while it looks.</summary>
     public static ItemStateAction? Helps(DeviceLocationState waits, Action openSettings, Action again)
@@ -62,10 +57,5 @@ public static class DevicePlaceRows
     }
 
     /// <summary>[S-22523] <see cref="Sentence"/> said shorter, longest first.</summary>
-    public static IReadOnlyList<string> Shorter(DeviceLocationState waits) => waits switch
-    {
-        DeviceLocationState.Denied => [Str.Message_LocationOff.Text(), Str.Message_Off.Text()],
-        DeviceLocationState.Unavailable => [Str.Message_NoLocation.Text(), Str.Message_Missing.Text()],
-        _ => [Str.Message_Locating.Text()],
-    };
+    public static IReadOnlyList<string> Shorter(DeviceLocationState waits) => DevicePlaces.Shorter(Strings.Current, waits);
 }
