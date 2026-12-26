@@ -1,88 +1,170 @@
 {
-  "titles": true,
+  "titles": false,
   "columns": [
     {
       "width": 40,
       "sections": [
         {
+          "title": "Now playing",
           "widgets": [
             {
               "pick": "music",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
               "w": 40,
-              "h": 13
-            },
-            {
-              "pick": "mixer",
-              "x": 0,
-              "y": 17,
-              "w": 40,
-              "h": 15
-            },
-            {
-              "pick": "audioVisualizer",
-              "x": 0,
-              "y": 36,
-              "w": 40,
               "h": 12
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 30,
-      "sections": [
-        {
-          "widgets": [
+            },
             {
               "pick": "music",
               "style": "cover",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
-              "y": 0,
-              "w": 30,
-              "h": 38
+              "y": 13,
+              "w": 40,
+              "h": 47
             }
           ]
-        }
-      ]
-    },
-    {
-      "width": 30,
-      "sections": [
+        },
         {
+          "title": "Volume",
           "widgets": [
             {
-              "pick": "videoStream",
+              "pick": "volume",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
-              "w": 30,
-              "h": 20
+              "w": 40,
+              "h": 8
             }
           ]
         }
       ]
     },
     {
-      "width": 32,
+      "width": 50,
       "sections": [
         {
+          "title": "Audio visualizer",
+          "widgets": [
+            {
+              "pick": "audioVisualizer",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 50,
+              "h": 12
+            },
+            {
+              "pick": "audioVisualizer",
+              "style": "bars",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 13,
+              "w": 50,
+              "h": 12
+            },
+            {
+              "pick": "audioVisualizer",
+              "style": "ring",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 26,
+              "w": 50,
+              "h": 27
+            }
+          ]
+        },
+        {
+          "title": "Mixer",
+          "widgets": [
+            {
+              "pick": "mixer",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 50,
+              "h": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 53,
+      "sections": [
+        {
+          "title": "Gallery",
           "widgets": [
             {
               "pick": "gallery",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
-              "w": 32,
-              "h": 24
+              "w": 53,
+              "h": 23
             },
             {
               "pick": "gallery",
               "style": "grid",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
-              "y": 28,
-              "w": 32,
+              "y": 24,
+              "w": 53,
               "h": 21
+            }
+          ]
+        },
+        {
+          "title": "Video stream",
+          "widgets": [
+            {
+              "pick": "videoStream",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 53,
+              "h": 23
             }
           ]
         }
