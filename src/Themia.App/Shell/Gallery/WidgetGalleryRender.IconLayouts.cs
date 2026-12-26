@@ -46,7 +46,8 @@ internal static partial class WidgetGalleryRender
             var from = keys.IndexOf(page.FocusForCheck!);
             _ = page.DebugKey(WidgetKey.Down);
             var to = keys.IndexOf(page.FocusForCheck!);
-            expect(to == sheet.Beside(from, down: true) && to != from, $"[S-24040] {layout}: Down goes from icon {from} to the one under it, {to}");
+            var under = sheet.Cells.Any(c => c.Y > sheet.Cells[from].Y + 0.01);
+            expect(to == sheet.Beside(from, down: true) && (to != from) == under, $"[S-24040] {layout}: Down goes from icon {from} to {(under ? "the one under it" : "itself, the page's last row")}, {to}");
 
             gallery.Search("photos");
             var found = page.KeysForCheck.Count;
