@@ -695,7 +695,7 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   of the shorter side thick (8 to 24), so it fills a card of any shape. A rate fills it up to its highest in the span. Two directions are one band, the
   second going on where the first ends, against the most both moved together (`MeterLayout.Combined`); so in the bar.
 - **[S-22607]** **A larger card says no more** (WR-180), its graph is larger. The span's peak and what else is known are on hover.
-- **[S-22608]** **No body holds both a text and a graph**, at any size, in any style (WR-187). The title bar says the figures at its right end
+- **[S-22608]** **No body holds both a text and a graph**, at any size, in any style (WR-187); the stock's alone has its prices and times round its graph ([S-24230], the module's SPEC). The title bar says the figures at its right end
   (`MeterLayout.Overview`), in the longest wording that is whole beside the name. Hidden by the user, or under 100 wide, nothing is said and the graph
   has the whole card; hover says it. Why there is no reading is said in the graph's place.
 - **[S-22609]** **Regions** (`MeterFacts.Regions`): usage from 70 % Caution, from 90 % Critical; a battery's last fifth Critical, only while the

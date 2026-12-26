@@ -103,8 +103,20 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
 - **[S-21103]** **The change** in the title bar is the percentage alone, signed with a true minus, in Gain up and Critical down, secondary
   where it reads 0.00%. The span it is over ("today", "yesterday", "Friday", a date after six days, "in 3 months"; a coin's day is 24 hours) and the
   money it moved are on the hover, as the app writes them everywhere (`LocaleFormat`). (Tests `S21103_`.)
-- **[S-21104]** **The history** is the timeframe's closes, oldest first, or the pair's days ([S-22631]), as candles their periods ([S-23966]); fewer than two: no graph. Nothing is
-  written on it. (Tests `S21104_`.)
+- **[S-21104]** **The history** is the timeframe's closes, oldest first, or the pair's days ([S-22631]), as candles their periods ([S-23966]); fewer than two: no graph. Its
+  prices and times stand beside and under it ([S-24230]). (Tests `S21104_`.)
+- **[S-24230]** **The graph says its prices and its times** (`MeterTrend.Axis`, `TrendAxes`, drawn by `MeterTrendView`; owner, 2026-12-26: "for graphs it is hard to understand
+  their values, right now they are basically all just sparklines, for the stock graphs try to add pricing information into the graph as well and also time
+  information. just for the stock graph for now."). In candles, bars, area and line, for a stock, a coin and a rate, with the title bar and without. For this widget alone it takes the place of
+  "nothing is written on a graph" (WR-187, WR-191, root [S-22608]); every other graph stays as it was. All in the family's caption type and secondary colour, in a column at the graph's right and a line under it, so
+  no text is over a candle or another text; the pointer's moment ([S-17707]) is read over the graph without them. It is no setting. (Tests `TrendAxesTests.S24230_`.)
+- **[S-24231]** **The prices** are round ones at even steps (1, 2 or 5 times a power of ten), each on a faint line across the graph, a line and a half apart or more, six at most; near the
+  graph's top or foot the text stands up to 4 off its line, so it is never cut. Where a low graph
+  would have one alone, steps of 2.5 and 4 stand in. They are in the currency the title bar says ([S-23961]), round there, with no decimals for whole steps, else two or what the step needs. Without a title bar the newest price is
+  among them, at its height, exact and in the change's colour, and takes the place of a round one it would touch; with one the bar says it already. (Tests `S24231_`.)
+- **[S-24232]** **The times** stand each under the first bar of it, in the user's zone, two to six of them: hours of a day ("4 PM", "16:00"), weekdays of five days, dates of a
+  month, months up to two years with January as its year, years beyond. The shortest of them whose names have 16 between them is taken. (Tests `S24232_`.)
+- **[S-24233]** **In a small card the graph stays**: it keeps 96 by 40. Too low for both, the times go first; too narrow, the prices go too, and the card is the plain graph. (Tests `S24230_`, `S24233_`.)
 - **[S-21111]** *(Removed 2026-12-25; owner: "you should not have a buy price for the stock widget": the buy price and the total gain.)*
 - **[S-21112]** **The graph of live prices**: a bar the service sends without its open, high or low is a flat candle, the others stay candles; a
   trading day under way keeps the room of the bars still to come empty at its end ([S-22632]), so two bars are never two blocks. (Tests `S21112_`.)
@@ -114,7 +126,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   hover; the graph and the change are dimmed, the change without its colour. (Test `S21108_`.)
 - **[S-21108]** **The title bar** is the lists' own ([S-18800]; `IHeaded`, `HeadFrame` in the `MeterFrame`): the logo ([S-17708]), the symbol, a
   coin's name or the pair ("CHF to EUR", shorter "CHF/EUR"), the change after it, and at the bar's end the figure with its currency ([S-23960]). Rolled up it says the
-  same. Hidden, or in a card too low or narrow for it, the graph stands alone (WR-187). (Test `S21108_`.)
+  same. Hidden, or in a card too low or narrow for it, the graph stands alone with what it says itself ([S-24230]). (Test `S21108_`.)
 - **[S-21109]** **A rate's change** is over the table's days (90), never the day's alone, which a reference rate barely moves; under 0.1 % there
   is none, the graph is secondary and the hover says "Same as 90 days ago". (Tests `S21109_`.)
 - **[S-21110]** **A moment pointed at** ([S-17707]): the figure as it was then, the moment in the change's place, uncoloured, in the currency shown ([S-23962]); the graph keeps
@@ -127,10 +139,10 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   figure and the ISO code, "418.62 USD", as the app writes every sum (`StockHolding.Sum`), the code small and secondary as every unit. A rate's
   the same, "1.0675 EUR". The figure stands in the room of its widest before the code, so nothing moves with a value ([S-22613]). First to go in a narrow bar:
   the one share's price, then the figure's decimals, the change, an old answer's age, the chevron, the name's letters, the name; the figure and its code stand to the end (`MeterFacts.Lasts`, root [S-23965]). A card too low
-  for a title bar has the same line, name and change, then the figure. With the title bar hidden the card is the graph alone (WR-187). (Test `S21108_S23960_`.)
+  for a title bar has the same line, name and change, then the figure. With the title bar hidden the card is the graph alone, the newest price beside it ([S-24231]). (Test `S21108_S23960_`.)
 - **[S-23961]** **Currency** (`StockConfig.Currency`, on a stock's page; a rate has none, its pair is its own): the stock's own (the default) or one the ECB
   publishes, by the search of a rate's pair ([S-5148]). The current figure alone is converted, at the latest reference rate (`StockCurrency`, a cross rate, root
-  [S-5145]); the graph, its history and the percentage stay as they are (owner: "it should just do a simple remapping of the current value, no historical remapping
+  [S-5145]); the graph's course and the percentage stay as they are, the prices beside it being that same remapping ([S-24231]) (owner: "it should just do a simple remapping of the current value, no historical remapping
   needed"). A converted price has the decimals of its size, not the venue's. An unpublished code in a file goes to the stock's own, logged. (Tests `StockCurrencyTests.S23961_`.)
 - **[S-23962]** **One currency in the title bar, the stock's own on the hover.** What the shares are worth, one share's price and a moment pointed at
   ([S-21110]) are all in the chosen currency at today's one rate, so no two figures differ in currency; a moment's is what that price would be today, never what it

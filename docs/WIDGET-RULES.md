@@ -1105,6 +1105,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **A stock shows its company's logo.** 2026-12-08: "for the stock like msft you should try to show the image of the
   company / logo if this is available via the api that we use." Where the quotes' own source gives a logo it leads the
   stock's item; without one, the glyph.
+- **The stock's graph says its prices and times.** 2026-12-26: "for graphs it is hard to understand their values, right now they are basically
+  all just sparklines, for the stock graphs try to add pricing information into the graph as well and also time information. just for the stock
+  graph for now." The stock widget alone (a stock, a coin, an exchange rate) writes round prices beside its graph and times under it, with its title bar and without; for it
+  WR-187's "only the graph", WR-191's "nothing is written on them" and the "sparkline" rules before them do not hold. Every other graph stays as they say.
 - **The graph behind runs behind the item's text.** 2026-12-09, asked of the graph behind an item (the audit read its
   line under the title and the value against WR-20) "Graph behind: may the line run under the item's text?": "Yes, keep
   it". A graph behind an item is drawn behind its words and numbers and is not read against WR-20; a mark in front (a

@@ -12,11 +12,11 @@ namespace Themia.App.Widgets;
 /// sample with ten shares held and what they cost; <c>extended</c> its sample with an after-hours print ([S-20093]); <c>opens</c> and <c>closes</c>
 /// ten shares held as the service answers with its hours and the previous close, before today's opening and inside the hours;
 /// <c>loading</c> no answer yet; <c>offline</c> none at all; <c>unset</c> no symbol chosen; <c>long</c> a long symbol of a
-/// company with a long name, down by a tenth. Its title bar hidden in any of them: <c>--config {"head":{"place":"Hidden"}}</c>.
+/// company with a long name, down by a tenth; <c>range</c> a history as long as its Timeframe (<c>--config {"range":"FiveYears"}</c>). Its title bar hidden in any of them: <c>--config {"head":{"place":"Hidden"}}</c>.
 /// </summary>
 internal sealed partial class StockView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "falling", "stale", "held", "extended", "opens", "closes", "loading", "offline", "unset", "long"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "falling", "stale", "held", "extended", "opens", "closes", "loading", "offline", "unset", "long", "range"];
 
     /// <inheritdoc />
     public WidgetConfig? DrawnConfig { get; private set; }
@@ -66,6 +66,11 @@ internal sealed partial class StockView : IWidgetPreviewState
                 _quote.Preview(wide with { Value = wide.Value! with { Symbol = _config.Symbol, Name = "Northern Valley Renewable Zero Emission Holdings", ChangePercent = -12.34 } }, FetchStatus.Ok);
                 break;
 
+            case "range":
+                var whole = SampleConfig(rising: true);
+                _quote.Preview(whole with { Value = Ranged(whole.Value!, _config.Range, _config.Market == QuoteMarket.Crypto) }, FetchStatus.Ok);
+                break;
+
             case "sample":
                 return ShowSampleAsync();
 
@@ -89,6 +94,36 @@ internal sealed partial class StockView : IWidgetPreviewState
         }
 
         return Task.CompletedTask;
+    }
+
+    /// <summary>The sample's walk over the time of <paramref name="range"/>, spaced as the service spaces it: a stock's in its trading hours alone.</summary>
+    private static TickerQuote Ranged(TickerQuote quote, QuoteRange range, bool always)
+    {
+        var (step, count) = range switch
+        {
+            QuoteRange.Day => (TimeSpan.FromMinutes(5), always ? 288 : 78),
+            QuoteRange.FiveDays => (TimeSpan.FromMinutes(30), always ? 240 : 65),
+            QuoteRange.Month => (TimeSpan.FromDays(1), 22),
+            QuoteRange.ThreeMonths => (TimeSpan.FromDays(1), 64),
+            QuoteRange.SixMonths => (TimeSpan.FromDays(1), 128),
+            QuoteRange.Year => (TimeSpan.FromDays(1), 252),
+            QuoteRange.TwoYears => (TimeSpan.FromDays(7), 104),
+            QuoteRange.FiveYears => (TimeSpan.FromDays(7), 260),
+            _ => (TimeSpan.FromDays(30), 121),
+        };
+        List<DateTimeOffset> times = [];
+        for (var at = SampleDay.TodayAt(new TimeOnly(21, 30)); times.Count < count; at -= step)
+        {
+            if (always || step.TotalDays > 1 || (at.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday) && (step.TotalDays >= 1 || at.TimeOfDay.TotalHours is >= 15.5 and < 22)))
+            {
+                times.Add(at);
+            }
+        }
+
+        times.Reverse();
+        var price = quote.Bars[^1].Close;
+        var values = times.Select((_, i) => price * (1 - (0.12 * (count - 1 - i) / count) + (0.03 * (Math.Sin(i / 5.0) + Math.Sin(i / 13.0) - Math.Sin((count - 1) / 5.0) - Math.Sin((count - 1) / 13.0))))).ToList();
+        return quote with { Bars = [.. times.Select((t, i) => new QuoteBar(t.ToUnixTimeSeconds(), values[i]) { Ohlc = always ? null : Period(values[Math.Max(0, i - 1)], values[i], i) })] };
     }
 
     /// <summary>The answer 38 minutes old, and its refresh offline.</summary>
