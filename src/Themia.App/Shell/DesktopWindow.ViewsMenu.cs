@@ -25,7 +25,7 @@ internal sealed partial class DesktopWindow
 
         public IReadOnlyList<MenuDisplay> Displays => [.. Host.Displays.Select(d => new MenuDisplay(d.Id, d.ShortName, d.Describe(), d.Info))];
 
-        public void Show(string viewId) => Host.ShowView(DisplayId, viewId);
+        public void Show(string viewId) => surface.SwitchFromPress(() => Host.ShowView(DisplayId, viewId));
 
         /// <summary>
         /// [S-3531] A change made on the page; one the cards are not laid out again for (a format, a cadence)
@@ -40,11 +40,11 @@ internal sealed partial class DesktopWindow
             }
         }
 
-        public void Add(ViewTemplate? filled) => _ = Host.AddView(DisplayId, filled);
+        public void Add(ViewTemplate? filled) => surface.SwitchFromPress(() => _ = Host.AddView(DisplayId, filled));
 
-        public void Duplicate(string viewId) => Host.DuplicateView(viewId, DisplayId);
+        public void Duplicate(string viewId) => surface.SwitchFromPress(() => Host.DuplicateView(viewId, DisplayId));
 
-        public void Delete(string viewId) => Host.DeleteView(viewId);
+        public void Delete(string viewId) => surface.SwitchFromPress(() => Host.DeleteView(viewId));
 
         public void Reorder(string viewId, string targetId) => Host.ReorderView(viewId, targetId);
     }

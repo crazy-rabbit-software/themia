@@ -133,7 +133,7 @@ public sealed class MotionTests
     /// <summary>A wave over <paramref name="widgets"/> widgets that crosses the whole screen.</summary>
     private static double[] Wave(int widgets) => [.. Enumerable.Range(0, widgets).Select(i => widgets < 2 ? 0 : i / (widgets - 1.0))];
 
-    private static WavePart[] Over(WaveFrom from, params DipRect[] cells)
+    private static WavePart[] Over(DipPoint from, params DipRect[] cells)
         => IntroWave.Of(cells, [.. cells.Select(_ => true)], [.. cells.Select(_ => -1)], 1000, 1000, 1, from);
 
     [Fact]
@@ -154,38 +154,43 @@ public sealed class MotionTests
         // Regression (owner, 2026-12-24: "not all at the same time"): the delays followed the widget list, so neighbours started at
         // moments with nothing to do with each other and no wave could be seen.
         DipRect right = new(800, 0, 100, 100), left = new(0, 0, 100, 100), middle = new(400, 0, 100, 100), below = new(0, 800, 100, 100);
-        var wave = Over(WaveFrom.TopLeft, right, left, middle, below);
+        var wave = Over(new(50, 50), right, left, middle, below);
 
         Assert.Equal(0, wave[1].Start);
-        Assert.True(wave[1].Start < wave[3].Start && wave[3].Start < wave[2].Start + 0.01 && wave[2].Start < wave[0].Start);
+        Assert.True(wave[1].Start < wave[2].Start && wave[2].Start < wave[0].Start);
 
-        // One speed: twice as far across is twice as late.
+        // One speed, the same in every direction: twice as far is twice as late.
         Assert.Equal(wave[0].Start, 2 * wave[2].Start, 6);
-
-        var back = Over(WaveFrom.TopRight, right, left, middle, below);
-        Assert.Equal(0, back[0].Start);
-        Assert.True(back[0].Start < back[2].Start && back[2].Start < back[1].Start);
+        Assert.Equal(wave[0].Start, wave[3].Start, 6);
     }
 
     [Fact]
-    public void S23510_the_wave_comes_from_the_side_of_the_view_it_leads_to()
+    public void S23510_the_wave_starts_where_the_user_clicked_else_always_at_the_same_point()
     {
-        Assert.Equal(WaveFrom.TopRight, IntroWave.From(IntroMode.Transition, 0, 2, rightToLeft: false));
-        Assert.Equal(WaveFrom.TopLeft, IntroWave.From(IntroMode.Transition, 2, 0, rightToLeft: false));
-        Assert.Equal(WaveFrom.TopLeft, IntroWave.From(IntroMode.Transition, 0, 2, rightToLeft: true));
-        Assert.Equal(WaveFrom.TopRight, IntroWave.From(IntroMode.Transition, 2, 0, rightToLeft: true));
+        // Owner, 2026-12-26: "from the place where you clicked with the mouse to transition the view, otherwise ... from a fixed always same point".
+        DipRect[] corners = [new(0, 0, 100, 100), new(900, 0, 100, 100), new(0, 900, 100, 100), new(900, 900, 100, 100)];
+        DipPoint[] clicks = [new(10, 10), new(990, 10), new(10, 990), new(990, 990)];
+        for (var i = 0; i < clicks.Length; i++)
+        {
+            var wave = Over(clicks[i], corners);
+            Assert.Equal(0, wave[i].Start);
+            Assert.All(wave.Where((_, at) => at != i), p => Assert.True(p.Start > 0));
+            Assert.All(wave, p => Assert.InRange(p.Start, 0, 1));
+        }
 
-        // The view left was deleted, and the moments that lead nowhere: from where reading starts.
-        Assert.Equal(WaveFrom.TopLeft, IntroWave.From(IntroMode.Transition, -1, 2, rightToLeft: false));
-        Assert.Equal(WaveFrom.TopLeft, IntroWave.From(IntroMode.Startup, 0, 2, rightToLeft: false));
-        Assert.Equal(WaveFrom.TopRight, IntroWave.From(IntroMode.Unlock, -1, -1, rightToLeft: true));
+        // From the middle it reaches all four at once.
+        Assert.All(Over(new(500, 500), corners), p => Assert.Equal(0, p.Start, 6));
+
+        // No click: the upper left corner. A press past the screen's edge counts as one on it.
+        Assert.Equal(new DipPoint(0, 0), IntroWave.Fixed);
+        Assert.Equal(Over(new(0, 1000), corners), Over(new(-40, 1200), corners));
     }
 
     [Fact]
     public void S23511_joined_cards_start_together_and_move_about_one_point()
     {
         DipRect a = new(0, 0, 100, 100), b = new(100, 0, 100, 100), c = new(200, 0, 100, 60), alone = new(320, 0, 100, 100);
-        var wave = Over(WaveFrom.TopLeft, a, alone, b, c);
+        var wave = Over(IntroWave.Fixed, a, alone, b, c);
 
         Assert.Equal(wave[0], wave[2]);
         Assert.Equal(wave[0], wave[3]);
@@ -194,12 +199,12 @@ public sealed class MotionTests
         Assert.True(wave[1].Start > wave[0].Start);
 
         // A card that takes no part in joins (a desktop icon) is its own body, box against box.
-        var icons = IntroWave.Of([a, b], [false, false], [-1, -1], 1000, 1000, 1, WaveFrom.TopLeft);
+        var icons = IntroWave.Of([a, b], [false, false], [-1, -1], 1000, 1000, 1, IntroWave.Fixed);
         Assert.Equal(a, icons[0].Body);
         Assert.True(icons[1].Start > icons[0].Start);
 
         // What a fence holds moves with it.
-        var held = IntroWave.Of([new(0, 0, 300, 300), new(10, 10, 50, 50), new(200, 200, 50, 50)], [true, false, false], [-1, 0, 0], 1000, 1000, 1, WaveFrom.TopLeft);
+        var held = IntroWave.Of([new(0, 0, 300, 300), new(10, 10, 50, 50), new(200, 200, 50, 50)], [true, false, false], [-1, 0, 0], 1000, 1000, 1, IntroWave.Fixed);
         Assert.Equal(held[0], held[1]);
         Assert.Equal(held[0], held[2]);
     }
@@ -209,7 +214,7 @@ public sealed class MotionTests
     {
         // Ten cards edge to edge over the whole width are one sheet; moved as one, everything would go at the same time.
         DipRect[] row = [.. Enumerable.Range(0, 10).Select(i => new DipRect(i * 100, 0, 100, 1000))];
-        var wave = Over(WaveFrom.TopLeft, row);
+        var wave = Over(IntroWave.Fixed, row);
         for (var i = 1; i < row.Length; i++)
         {
             Assert.True(wave[i].Start > wave[i - 1].Start);
@@ -220,10 +225,10 @@ public sealed class MotionTests
     [Fact]
     public void S23510_a_view_with_no_widget_or_no_size_still_has_a_wave()
     {
-        Assert.Empty(Over(WaveFrom.TopLeft));
-        var flat = IntroWave.Of([new(0, 0, 10, 10)], [true], [-1], 0, 0, 1, WaveFrom.TopRight);
+        Assert.Empty(Over(IntroWave.Fixed));
+        var flat = IntroWave.Of([new(0, 0, 10, 10)], [true], [-1], 0, 0, 1, IntroWave.Fixed);
         Assert.Equal(0, flat[0].Start);
-        Assert.Throws<ArgumentException>(() => IntroWave.Of([new(0, 0, 10, 10)], [], [-1], 10, 10, 1, WaveFrom.TopLeft));
+        Assert.Throws<ArgumentException>(() => IntroWave.Of([new(0, 0, 10, 10)], [], [-1], 10, 10, 1, IntroWave.Fixed));
     }
 
     [Theory]

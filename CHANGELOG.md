@@ -210,6 +210,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Fixed
 
+- Add a view shows real pictures of the views it offers; it stayed on an icon.
+- The animation between views starts where you clicked, or always from the same corner when you used the keyboard.
 - Themia no longer freezes when Windows changes its colours or theme at a bad moment.
 - Habits as large checks stand apart: a name no longer touches the check under it.
 - Edit mode has its icon in every right-click menu.

@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Input;
 using Themia.App.Shell.Motion;
 using Themia.Core.Desktop;
 using Themia.Core.Diagnostics;
@@ -26,20 +27,50 @@ internal sealed partial class DesktopWindow
     /// [S-1001] Which intro this layout pass plays, asked as it starts. Spends the arm only on a pass the user can see
     /// — the surface is loaded and has a size — so the startup intro is not played to nobody.
     /// </summary>
-    private IntroMode? ArmedIntro(ViewState view, out int wasIndex)
+    private IntroMode? ArmedIntro(ViewState view)
     {
-        wasIndex = -1;
         if (!_root.IsLoaded || !Metrics.IsUsable)
         {
             return null;
         }
 
-        wasIndex = ViewIndex(_arming.ShownViewId);
-        return _arming.OnLayout(view.Id);
+        var intro = _arming.OnLayout(view.Id);
+        if (intro is not null)
+        {
+            // Kept for the passes that come while the view is still being built: they go on with the same wave.
+            _waveFrom = intro == IntroMode.Transition && _switchAt is { } at ? at : IntroWave.Fixed;
+            _switchAt = null;
+        }
+
+        return intro;
     }
 
-    /// <summary>The place of view <paramref name="viewId"/> in the view bar; -1 for none.</summary>
-    private int ViewIndex(string? viewId) => _host.State.Views.FindIndex(v => string.Equals(v.Id, viewId, StringComparison.Ordinal));
+    /// <summary>[S-23510] The last press on this surface; null once a key was pressed after it.</summary>
+    private DipPoint? _pressAt;
+
+    /// <summary>[S-23510] The press that led to the view change under way; null for none (a shortcut).</summary>
+    private DipPoint? _switchAt;
+
+    /// <summary>[S-23510] Where the wave of the view shown started.</summary>
+    private DipPoint _waveFrom = IntroWave.Fixed;
+
+    /// <summary>[S-23510] Run what changes the view shown here, its wave from the press that asked for it.</summary>
+    private void SwitchFromPress(Action change)
+    {
+        _switchAt = _pressAt;
+        change();
+    }
+
+    /// <summary>[S-23510] A press on the surface, whatever took it.</summary>
+    private void NotePress(PointerRoutedEventArgs e)
+    {
+        var at = e.GetCurrentPoint(_root).Position;
+        _pressAt = new DipPoint(at.X, at.Y);
+        _switchAt = null;
+    }
+
+    /// <summary>[S-23510] The keyboard or a shortcut leads from here: no place on the screen does.</summary>
+    private void ForgetPress() => _pressAt = _switchAt = null;
 
     /// <summary>
     /// [S-1011]/[S-1014] Replay <paramref name="mode"/>'s intro on the cards already here — the settings
@@ -60,7 +91,7 @@ internal sealed partial class DesktopWindow
         }
 
         var layout = Layout;
-        var plan = PlanIntro(layout, IntroWave.From(mode, -1, -1, _root.FlowDirection == FlowDirection.RightToLeft));
+        var plan = PlanIntro(layout, IntroWave.Fixed);
         if (!Play(mode, plan))
         {
             return false;
@@ -126,7 +157,7 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>[S-1002] [S-23510] The wave over the layout's widgets that draw something, before any card of it is built.</summary>
-    private IntroPlan PlanIntro(Arrangement layout, WaveFrom from)
+    private IntroPlan PlanIntro(Arrangement layout, DipPoint from)
     {
         var screen = Metrics;
         var scale = RasterScale;
