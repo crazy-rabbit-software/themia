@@ -2156,6 +2156,9 @@ the desktop place it as item there in that view."
   what lies in that folder already and the folder itself (`FileDrops.StaysPut`), as the folder widget does ([S-1332]).
 - **[S-24497]** **The drag says so**: over the desktop its picture alone where icons only move, as an icon's own move ([S-5546]); "Add icon"
   with no copy or move mark where the view gets one it does not show.
+- **[S-24498]** **A move from outside is an undo step** ([S-13102]): the shell answers None to a move it carried out itself, so that the
+  source deletes nothing, and the step was never made. It is read from what the shell leaves on the data object (`Logical Performed
+  DropEffect`), for the undo log alone.
 
 Tests `DesktopDropTests`, `--check desk-files --part drags`, `--check drop`. Needs a manual pass: real drags out of Explorer, an Open dialog
 and another file manager, the caption and the right button's menu. Left: Paste in the shell's classic menu (Show more options) is the

@@ -92,14 +92,14 @@ internal sealed partial class AppHost
 
                 Expect(Names(drop.Others));
                 var rest = drag.ForwardRestDrop(desktop);
-                NoteDropUndo(rest, drop.Others);
+                NoteDropUndo(drag.Performed, drop.Others);
                 return DesktopDrop.Answer(rest);
 
             default:
                 // [S-13102] What the shell does is one step of the undo log once the files arrive.
                 Expect(DropNames(drag));
                 var done = drag.ForwardDrop(desktop, DropEffect.None);
-                NoteDropUndo(done, drag.Paths);
+                NoteDropUndo(drag.Performed, drag.Paths);
                 return done;
         }
 

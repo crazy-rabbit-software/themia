@@ -106,6 +106,9 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
     /// <summary>[S-24490] What letting go here does to icons alone, no file touched; the surface clears it before every hover.</summary>
     public DeskLanding Lands { get; set; }
 
+    /// <summary>[S-24498] What the last drop did to files, a move the shell answered None for included. For the undo log, never for the source.</summary>
+    public DropEffect Performed { get; private set; }
+
     /// <summary>[S-24494] Whether the right button drags: seen while it was held, since a drop comes after it went up.</summary>
     public bool RightButton { get; private set; }
 
@@ -290,7 +293,8 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
         try
         {
             var done = DragDropInterop.TargetDrop(target, Handed(rest), keys, ScreenX, ScreenY, allowed);
-            Log.Debug(Scope, $"dropped {ItemCount} item(s) into the shell's target: {done}");
+            Performed = done != DropEffect.None ? done : DragDropInterop.ReadPerformed(Handed(rest));
+            Log.Debug(Scope, $"dropped {ItemCount} item(s) into the shell's target: {done} ({Performed})");
             return done;
         }
         finally
