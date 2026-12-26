@@ -288,7 +288,7 @@ internal sealed partial class DesktopWindow
         // old view and the new one at once.
         // [S-23502] A change of the view shown builds its cards in slices, in the order its wave reaches them, so the press is
         // answered by the next frame; so does a pass that comes before the last slice.
-        var intro = ArmedIntro(view, out var wasIndex);
+        var intro = ArmedIntro(view);
         var inSlices = intro == Themia.Core.Motion.IntroMode.Transition || (CardBuild.Busy && intro is null && _move is null && _blockResize is null);
         DropBuild();
         var cards = WidgetLiveness.Reconcile(_cards, c => c.Model, wanted);
@@ -387,7 +387,7 @@ internal sealed partial class DesktopWindow
         // [S-1001] Last, once every card is in place: an armed pass (startup, a view change) plays its intro.
         SwitchProfile.Lap("chrome");
         var plan = intro is not null || toBuild.Count > 0
-            ? PlanIntro(layout, Themia.Core.Motion.IntroWave.From(intro ?? Themia.Core.Motion.IntroMode.Startup, wasIndex, ViewIndex(view.Id), _root.FlowDirection == FlowDirection.RightToLeft))
+            ? PlanIntro(layout, _waveFrom)
             : null;
         if (plan is not null)
         {

@@ -125,7 +125,7 @@ internal sealed partial class DesktopWindow : IViewBarOwner
     {
         if (viewId != CurrentViewId)
         {
-            _host.ShowView(_monitor.Id, viewId);
+            SwitchFromPress(() => _host.ShowView(_monitor.Id, viewId));
         }
     }
 
@@ -138,7 +138,7 @@ internal sealed partial class DesktopWindow : IViewBarOwner
         var monitorId = _monitor.Id;
         ItemMenu.Show(chip, args,
         [
-            new ItemMenuEntry(Glyphs.Duplicate, Str.App_DuplicateView.Text(), () => _host.DuplicateView(viewId, monitorId), Quick: QuickCommand.Duplicate),
+            new ItemMenuEntry(Glyphs.Duplicate, Str.App_DuplicateView.Text(), () => SwitchFromPress(() => _host.DuplicateView(viewId, monitorId)), Quick: QuickCommand.Duplicate),
             new ItemMenuEntry(Glyphs.Settings, Str.App_ViewSettingsBtn.Text(), () => OpenViewSettings(viewId), Quick: QuickCommand.Settings),
         ]);
     }

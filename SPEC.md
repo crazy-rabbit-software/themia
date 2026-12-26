@@ -12331,6 +12331,9 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   first, each tile its glyph; then one view after another is built a card at a time at low priority in a clipped stage, drawn to a bitmap and let go: nothing of it ticks or reads
   this PC. A page that closes stops the one under way. The bitmaps are kept while the app runs and drawn again when the look, theme, language, width or wallpaper is
   another. The empty view keeps its glyph. Rendered as `page-*-views-add` and `-add-end`.
+- **[S-24105]** **The pictures come in the real flyout too** (owner, 2026-12-26: "adding a view still does not have a proper "live" preview, just an icon that is
+  shown bigger"). The flyout hangs its page anew as it opens; the tiles took that for the page's end, stopped at the first view and never went on, so every
+  tile kept its glyph. Tiles stop only once they are gone, and go on when they come back. `--check view-pictures <out.txt>` opens the page as the user does and wants every picture.
 - **[S-1066]** Offline grace: 7 days from the last Store "owned" on this PC, when the Store cannot be
   asked (also before its first answer, so a Pro user never starts limited). A confirmation dated
   more than 10 minutes in the future gives none.
@@ -14667,12 +14670,14 @@ Ported from the original's `src/SPEC.md` [S-15], [S-16], [S-23], [S-24], [S-26],
 - **[S-1002]** Widgets start one after the other as a wave over the screen reaches them ([S-23510]), not in the view's widget order.
   A card that draws nothing does not animate.
 - **[S-23510]** **The wave** (owner, 2026-12-24: "for the animations like scale or flip, it should animated it staggered in a wave pattern
-  over the screen, not all at the same time."; `IntroWave`): a front leaves one upper corner and crosses the screen at one speed, seven
-  parts across to three down; a widget starts as it passes the widget's middle, the first at once. A view change to a later view of the
-  view bar comes from the right, to an earlier one from the left (the other way round in a language read from right to left); startup
-  and unlock from where reading starts. Every style but the two sheets ([S-1004]) runs it, Hacker's tiles too.
+  over the screen, not all at the same time."; `IntroWave`): a ring leaves one point and widens over the
+  screen at one speed; a widget starts as it passes the widget's middle, the first at once. A view change starts **where the user clicked** to
+  make it (a chip, a menu, a row or tile of the Views page), and with no click to go by (a shortcut, the keyboard, startup, unlock, a view changed on another
+  display) always at the same point, the screen's upper left corner (owner, 2026-12-26: "the animation wave should also be from the place where you clicked with
+  the mouse to transition the view, otherwise if there is no mouse position to get it should start from a fixed always same point"). Every style but the
+  two sheets ([S-1004]) runs it, Hacker's tiles too.
 - **[S-23511]** Cards that are joined ([S-2240]) move as one body: one start, turned and scaled about one point; so does a fence with the
-  icons it holds. A joined sheet whose members span more than half of the wave's way ripples card by card: moved as one, the
+  icons it holds. A joined sheet whose members span more than a third (0.35) of the wave's way ripples card by card: moved as one, the
   whole screen would go at the same time.
 - **[S-23512]** The wave never makes a show longer: it takes 60 % of the length over a whole screen, less over a part of one, and every
   widget plays for the rest (`IntroSchedule.WaveShare`). Before, the delays followed the widget list, so neighbours had nothing to do with

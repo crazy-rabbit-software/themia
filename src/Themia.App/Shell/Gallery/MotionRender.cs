@@ -129,15 +129,15 @@ internal static class MotionRender
             await Save($"{style}-250ms").ConfigureAwait(true);
         }
 
-        // [S-23510] The wave over the screen: the startup's from the left, a later view's from the right.
+        // [S-23510] The wave over the screen: the startup's from the fixed corner, a view change's from a click low on the right.
         foreach (var style in new[] { IntroAnimation.Scale, IntroAnimation.Flip })
         {
             foreach (var ms in new[] { 40.0, 120, 200, 280, 360 })
             {
                 PoseCards(cards, style, IntroMode.Startup, ms);
                 await Save($"wave-{style}-{ms:000}ms").ConfigureAwait(true);
-                PoseCards(cards, style, IntroMode.Transition, ms, WaveFrom.TopRight);
-                await Save($"wave-{style}-later-{ms:000}ms").ConfigureAwait(true);
+                PoseCards(cards, style, IntroMode.Transition, ms, new DipPoint(ScreenWidth * 0.75, ScreenHeight * 0.8));
+                await Save($"wave-{style}-click-{ms:000}ms").ConfigureAwait(true);
             }
         }
 
@@ -176,11 +176,11 @@ internal static class MotionRender
     /// ([S-1760]). Hyperspace is posed on its natural clock (a show <see cref="Hyperspace.NaturalMs"/>
     /// long), so the moments below are the warp's own.
     /// </summary>
-    private static void PoseCards(List<WidgetCard> cards, IntroAnimation style, IntroMode mode, double ms, WaveFrom from = WaveFrom.TopLeft)
+    private static void PoseCards(List<WidgetCard> cards, IntroAnimation style, IntroMode mode, double ms, DipPoint? from = null)
     {
         var tracks = IntroTracks.For(style)!;
         DipRect[] cells = [.. Scene.Select(c => new DipRect(c.Rect.X * ScreenWidth, c.Rect.Y * ScreenHeight, c.Rect.W * ScreenWidth, c.Rect.H * ScreenHeight))];
-        var wave = IntroWave.Of(cells, [.. cells.Select(_ => true)], [.. cells.Select(_ => -1)], ScreenWidth, ScreenHeight, 1, from);
+        var wave = IntroWave.Of(cells, [.. cells.Select(_ => true)], [.. cells.Select(_ => -1)], ScreenWidth, ScreenHeight, 1, from ?? IntroWave.Fixed);
         var schedule = IntroSchedule.For(style, mode, style == IntroAnimation.Hyperspace ? Hyperspace.NaturalMs : IntroMs, [.. wave.Select(w => w.Start)]);
         SheetOffsets? sheets = IntroSheets.AxisFor(style) is { } axis
             ? IntroSheets.Offsets(Scene.Select(s => s.Rect), axis, axis == SheetAxis.X ? ScreenWidth : ScreenHeight)

@@ -25,6 +25,7 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        NotePress(e);
         var (card, target) = WidgetPress.Locate(e.OriginalSource as DependencyObject, e.Handled);
         var extending = (e.KeyModifiers & (VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift)) != 0;
 
