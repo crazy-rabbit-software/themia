@@ -619,6 +619,8 @@ the rows in `Themia.Sdk.WinUI` (`WeatherPlaceRows`), the store in `Themia.Core/S
   Each suggestion is the city over "region, country" (a region named like the city is not
   repeated); same-named places in one region add the county, and if that still does not tell them
   apart, " · lat, lon". The stored label is the city and that line.
+- **[S-24327]** A full stop in a place's name does not count when the finds are ordered ("St. Louis", "St Louis"): between two of one name the
+  service's order stands (#135). Test `PlaceLookupTests.S24327_`.
 - **[S-2843]** The list itself says the state, as one line that cannot be picked: "Searching…" with
   a ring; "No places match “x”. Check the spelling or try a nearby town."; offline (no network:
   "You're offline…", not an error); any other failure "The place search isn't answering…" in the

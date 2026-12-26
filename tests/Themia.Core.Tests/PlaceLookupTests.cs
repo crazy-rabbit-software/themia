@@ -244,6 +244,16 @@ public class PlaceLookupTests
     }
 
     [Fact]
+    public void S24327_a_full_stop_does_not_put_a_village_before_the_city()
+    {
+        var offered = PlaceQuery.Results(
+            [Hit("St Louis", "Missouri", "United States", 38.63, -90.20), Hit("St. Louis", "Prince Edward Island", "Canada", 46.88, -64.14)],
+            "St. Louis");
+
+        Assert.Equal([38.63, 46.88], offered.Select(p => p.Latitude));
+    }
+
+    [Fact]
     public void S2842_issue_135_st_louis_with_its_period_is_searched_and_offered_in_chinese()
     {
         // Classic issue #135 (weather for St. Louis not found, app in Chinese). The period is not a

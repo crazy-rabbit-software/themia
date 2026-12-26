@@ -232,6 +232,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Desktop icons on a screen where Themia is switched off are shown on another screen instead of nowhere.
 - The agenda shows an event over several days under each of them, and tomorrow with its date.
 - The clock can be set to a plain offset: search for UTC or GMT, for example UTC-12.
+- Searching for "St. Louis" offers the city first, not a village of the same name.
 - Appointments of CalDAV calendars in places that changed their clock rules, such as Alberta, no longer stand an hour late.
 - The clock shows the right time for cities in Alberta, British Columbia and Manitoba after their change of rules.
 - Add a view shows real pictures of the views it offers; it stayed on an icon.
