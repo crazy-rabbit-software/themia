@@ -141,7 +141,7 @@ internal static class ImageGallery
 
         if ((fetched.Value ?? BingCache.Peek(BingKey)?.Value) is { } photo)
         {
-            return new GalleryScan(GalleryStatus.Ok, [photo.Image.AbsoluteUri], photo.Credit);
+            return new GalleryScan(GalleryStatus.Ok, [photo.Image.AbsoluteUri], photo.Credit, photo.Page);
         }
 
         return GalleryScan.Of(fetched.Status == FetchStatus.Offline ? GalleryStatus.Offline : GalleryStatus.Unavailable);

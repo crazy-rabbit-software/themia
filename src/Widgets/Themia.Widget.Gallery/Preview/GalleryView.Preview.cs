@@ -13,7 +13,7 @@ internal sealed partial class GalleryView : IWidgetPreviewState
     /// <summary>Where the empty, missing and failed states say they looked: a name only, never a folder of this PC.</summary>
     private const string PreviewFolder = @"C:\Users\Robin\Pictures";
 
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "slideshow", "grid", "file", "sticker", "nofolder", "empty", "missing", "failed"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "slideshow", "grid", "file", "photoOfTheDay", "sticker", "nofolder", "empty", "missing", "failed"];
 
     /// <summary>The state without a folder draws the card's Set up line, as the desktop does.</summary>
     WidgetConfig? IWidgetPreviewState.DrawnConfig => _drawn;
@@ -66,6 +66,16 @@ internal sealed partial class GalleryView : IWidgetPreviewState
         if (state == "sample")
         {
             await ShowSampleAsync().ConfigureAwait(true);
+            return;
+        }
+
+        // [S-24240] The photo of the day as it stands once read: a sample picture in its place, its credit and its page.
+        if (state == "photoOfTheDay")
+        {
+            await ShowSamplePicturesAsync(GallerySource.File, GalleryStyle.Slideshow).ConfigureAwait(true);
+            _config = new GalleryConfig { Head = _config.Head, Source = GallerySource.Bing };
+            _scan = new GalleryScan(GalleryStatus.Ok, _scan.Paths, new BingCredit("© Robin Sample"), BingPhoto.Home);
+            Lay();
             return;
         }
 

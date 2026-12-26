@@ -113,7 +113,7 @@ Pictures from a folder, one picture file, or Bing's photo of the day (S-760..S-7
   of date taken. The slide minimum is 1 s, as in the original ([S-1620]).
 - **[S-3112]** The photo of the day credits its picture: Bing's pictures are copyrighted and Bing
   shows a credit with each, so the picture's hover tooltip is that credit (e.g. "© Photographer/
-  Agency"). Only a tooltip: nothing is drawn on the tile, no title, no setting, and the
+  Agency"), with "Open on Bing" under it (the module's [S-24240]). Only a tooltip: nothing is drawn on the tile, no title, no setting, and the
   screen-reader name is unchanged ([S-2760]). `BingCredit` reads the reply's `copyright` field at
   the trust boundary: control and format characters stripped, white space collapsed and trimmed,
   only the "© …" part kept when there is one (Bing's field leads with the place), capped at 200

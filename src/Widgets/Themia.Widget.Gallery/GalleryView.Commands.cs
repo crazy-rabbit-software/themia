@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Themia.App.Services;
 using Themia.App.Shell;
+using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Shell;
@@ -38,6 +39,24 @@ internal sealed partial class GalleryView
     private readonly Border _steps = new() { Child = new StackPanel { Orientation = Orientation.Horizontal } };
     private readonly TextRuler _ruler = new();
 
+    /// <summary>[S-24240] The card lights under the pointer while a click on it opens the photo's page.</summary>
+    private OpensLight _light = null!;
+
+    /// <summary>
+    /// [S-24240] The photo of the day opens its page on a click (the card's, [S-2000]; owner, 2026-12-26: "when clicking on photo of
+    /// the day it should open its webpage"). A picture of this PC opens on a double-click instead ([S-771]).
+    /// </summary>
+    public CardOpen? Opens => _config.Source == GallerySource.Bing && _scan is { Status: GalleryStatus.Ok, Page: { } page }
+        ? CardOpen.Web(page.AbsoluteUri) : null;
+
+    private void OpenPage()
+    {
+        if (Opens is { } page && _widgetHost.Launcher.OpenCard(page) is not LaunchOutcome.Opened and var outcome)
+        {
+            Log.Warn(Scope, $"the photo of the day's page did not open ({outcome})");
+        }
+    }
+
     /// <summary>What the buttons were made for: they are made again only when the slideshow stops or goes on, or the language changes.</summary>
     private (bool Paused, Locale Locale)? _made;
 
@@ -53,6 +72,7 @@ internal sealed partial class GalleryView
 
         _frame.Head.Trail = _trail;
         RightTapped += OnRightTapped;
+        _light = new OpensLight(this, () => Opens is not null && _surface?.EditMode != true);
     }
 
     private void DetachCommands()
@@ -170,6 +190,10 @@ internal sealed partial class GalleryView
                 _widgetHost.Launcher.Open(_pictures[_index]);
                 return true;
 
+            case ControlKey.Open when Opens is not null:
+                OpenPage();
+                return true;
+
             default:
                 return false;
         }
@@ -239,6 +263,11 @@ internal sealed partial class GalleryView
             {
                 actions.Add(new(Glyphs.Open, Str.Common_Open.Text(), () => _widgetHost.Launcher.Open(path), MenuSection.Open));
                 actions.Add(new(Glyphs.Folder, Str.Shortcut_OpenFileLocation.Text(), () => _widgetHost.Launcher.OpenContainingFolder(path), MenuSection.Open));
+            }
+
+            if (Opens is not null)
+            {
+                actions.Add(new(Glyphs.Open, GalleryStr.Gallery_OpenOnBing.Text(), OpenPage, MenuSection.Open));
             }
 
             if (IsSlideshow)

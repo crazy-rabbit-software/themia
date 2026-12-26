@@ -336,10 +336,12 @@ internal sealed partial class GalleryView
         // [S-2760] The name is for a screen reader only: no caption and no hover tooltip shows it.
         AutomationProperties.SetName(frame.Host, Picture.Name(path));
 
-        // [S-3112] The photo of the day's credit is its only tooltip; a local picture has none.
+        // [S-3112] [S-24240] The photo of the day's tooltip is its credit and what a click does; a local picture has none.
         // Frames are reused across sources, so a frame that showed Bing's photo is cleared here.
-        var credit = _config.Source == GallerySource.Bing && !Picture.IsLocal(path) ? _scan.Credit?.Text : null;
-        ToolTipService.SetToolTip(frame.Host, credit);
+        var tip = _config.Source == GallerySource.Bing && !Picture.IsLocal(path)
+            ? string.Join('\n', new[] { _scan.Credit?.Text, Opens is null ? null : GalleryStr.Gallery_OpenOnBing.Text() }.Where(static line => line is not null))
+            : null;
+        ToolTipService.SetToolTip(frame.Host, tip is { Length: > 0 } ? tip : null);
 
         if (string.Equals(frame.Path, path, StringComparison.Ordinal) && wanted <= frame.Decoded + 1)
         {

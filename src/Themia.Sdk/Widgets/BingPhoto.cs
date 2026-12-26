@@ -19,6 +19,10 @@ public sealed class BingImageWire
     /// <summary>[S-3112] Bing's credit line, e.g. <c>Lake Bled, Slovenia (© Photographer/Agency)</c>.</summary>
     [JsonPropertyName("copyright")]
     public string? Copyright { get; set; }
+
+    /// <summary>[S-24240] The page Bing itself opens for the photo, e.g. <c>https://www.bing.com/search?q=Boxing+Day&amp;form=hpcapt…</c>.</summary>
+    [JsonPropertyName("copyrightlink")]
+    public string? CopyrightLink { get; set; }
 }
 
 /// <summary>
@@ -113,8 +117,29 @@ public sealed partial class BingWireContext : JsonSerializerContext;
 /// [S-762] Today's photo: where the picture is, and [S-3112] its credit for the hover tooltip (null
 /// when Bing sent none). Its title is not read: the widget shows no words on a picture ([S-2760]).
 /// </summary>
-public sealed record BingPhoto(Uri Image, BingCredit? Credit)
+/// <param name="Page">[S-24240] What a click on it opens: the page Bing gives the photo, else Bing's own (<see cref="PageOf"/>).</param>
+public sealed record BingPhoto(Uri Image, BingCredit? Credit, Uri Page)
 {
+    /// <summary>[S-24240] Bing's first page, which shows the photo of the day: what a click opens when the reply named no page of its own.</summary>
+    public static Uri Home { get; } = new("https://" + Host + "/");
+
+    /// <summary>The longest page address accepted; Bing's are under 200.</summary>
+    public const int MaxPageLength = 1024;
+
+    /// <summary>
+    /// [S-24240] The trust boundary for the page: an https address on www.bing.com, on its own port and naming no user, or
+    /// <see cref="Home"/>. Bing sends <c>javascript:void(0)</c> for a photo without one.
+    /// </summary>
+    public static Uri PageOf(string? raw)
+        => raw?.Trim() is { Length: > 0 and <= MaxPageLength } link
+            && !link.Contains('\\')
+            && Uri.TryCreate(link, UriKind.Absolute, out var page)
+            && page.Scheme == Uri.UriSchemeHttps
+            && page.IsDefaultPort
+            && page.UserInfo.Length == 0
+            && string.Equals(page.Host, Host, StringComparison.OrdinalIgnoreCase)
+                ? page : Home;
+
     /// <summary>
     /// The archive endpoint the original widget used: today's photo (<c>idx=0</c>), one of them,
     /// the US market's metadata.
@@ -163,6 +188,6 @@ public sealed record BingPhoto(Uri Image, BingCredit? Credit)
             return null;
         }
 
-        return new BingPhoto(image, BingCredit.Parse(first?.Copyright));
+        return new BingPhoto(image, BingCredit.Parse(first?.Copyright), PageOf(first?.CopyrightLink));
     }
 }
