@@ -42,9 +42,6 @@ public sealed record TimeBar(IReadOnlyList<TimeBlock> Blocks)
     public static TimeBar Of(double share) => new([new TimeBlock(1, double.IsFinite(share) ? Math.Clamp(share, 0, 1) : 0)]);
 }
 
-/// <summary>[S-21514] A stretch as drawn, its corners round where they are the bar's own ends.</summary>
-public readonly record struct TimePiece(GraphBox Box, ColourRole Role, double Strength, double Start = 0, double End = 0);
-
 /// <summary>[S-21514] A timer's bar laid in its box, in whole DIPs. Pure.</summary>
 public static class TimeBars
 {
@@ -58,7 +55,7 @@ public static class TimeBars
     private const double Begun = 2;
 
     /// <summary>The stretches of <paramref name="bar"/> in a box <paramref name="width"/> by <paramref name="height"/>, from its top left.</summary>
-    public static IReadOnlyList<TimePiece> Pieces(TimeBar bar, double width, double height)
+    public static IReadOnlyList<BarPiece> Pieces(TimeBar bar, double width, double height)
     {
         ArgumentNullException.ThrowIfNull(bar);
         (width, height) = (Math.Floor(width), Math.Floor(height));
@@ -84,11 +81,13 @@ public static class TimeBars
         return spans;
     }
 
-    private static List<TimePiece> Sections(IReadOnlyList<TimeBlock> blocks, double width, double height)
+    /// <summary>Every stretch is cut out of the bar's one shape, so its corners are the bar's own ([S-24200]).</summary>
+    private static List<BarPiece> Sections(IReadOnlyList<TimeBlock> blocks, double width, double height)
     {
         // The bar style's own corners ([S-22612]).
-        var radius = Math.Min(height / 2, FamilySpace.S3);
-        var pieces = new List<TimePiece>();
+        var (track, radius) = (new GraphBox(0, 0, width, height), Math.Min(height / 2, FamilySpace.S3));
+        BarPiece Cut(double from, double to, ColourRole role, double strength) => new(BarPiece.Part(track, from, to), role, strength) { Track = track, Radius = radius };
+        var pieces = new List<BarPiece>();
         var spans = Spans(blocks, width);
         for (var i = 0; i < blocks.Count; i++)
         {
@@ -98,15 +97,14 @@ public static class TimeBars
                 continue;
             }
 
-            var (start, end) = (i == 0 ? radius : 0, i == blocks.Count - 1 ? radius : 0);
-            var filled = Math.Round((to - from) * Math.Clamp(block.Filled, 0, 1));
+            var filled = Math.Round(BarPiece.Reach(to - from, block.Filled));
             if (blocks.Count == 1)
             {
                 // One bar: the track whole, and over it what is filled, round at its end too, as the bar style draws it.
-                pieces.Add(new(new(from, 0, to - from, height), block.Ground, block.GroundStrength, start, end));
+                pieces.Add(Cut(from, to, block.Ground, block.GroundStrength));
                 if (filled > 0)
                 {
-                    pieces.Add(new(new(from, 0, filled, height), block.Role, block.Strength, radius, radius));
+                    pieces.Add(BarPiece.Filled(track, radius, 0, filled, block.Role, block.Strength));
                 }
 
                 continue;
@@ -114,23 +112,23 @@ public static class TimeBars
 
             if (filled > 0)
             {
-                pieces.Add(new(new(from, 0, filled, height), block.Role, block.Strength, start, from + filled >= to ? end : 0));
+                pieces.Add(Cut(from, from + filled, block.Role, block.Strength));
             }
 
             if (from + filled < to)
             {
-                pieces.Add(new(new(from + filled, 0, to - from - filled, height), block.Ground, block.GroundStrength, filled > 0 ? 0 : start, end));
+                pieces.Add(Cut(from + filled, to, block.Ground, block.GroundStrength));
             }
         }
 
         return pieces;
     }
 
-    private static List<TimePiece> Chart(TimeBar bar, double width, double height)
+    private static List<BarPiece> Chart(TimeBar bar, double width, double height)
     {
         var gap = width < Wide ? Gap : WideGap;
         var pitch = (width + gap) / bar.Columns;
-        var pieces = new List<TimePiece>();
+        var pieces = new List<BarPiece>();
         for (var i = 0; i < Math.Min(bar.Blocks.Count, bar.Columns); i++)
         {
             var block = bar.Blocks[i];

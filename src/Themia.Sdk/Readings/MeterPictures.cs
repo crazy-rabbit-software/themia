@@ -70,13 +70,8 @@ public sealed record MeterStrip(IReadOnlyList<MeterSpell> Spells, double? Now) :
 /// <param name="Southern">Seen from the southern half.</param>
 public sealed record MeterMoons(double Phase, double To, bool Southern = false) : MeterPicture;
 
-/// <summary>[S-22950] A picture's shapes in its box.</summary>
-public sealed record MeterDrawn(GraphBox Box, IReadOnlyList<MeterPiece> Pieces) : MeterPart(Box);
-
-/// <summary>A rectangle of a picture, in the picture's own box.</summary>
-/// <param name="Start">Its left corners' radius.</param>
-/// <param name="End">Its right corners'.</param>
-public readonly record struct MeterPiece(GraphBox Box, ColourRole Role, double Strength = 1, double Start = 0, double End = 0);
+/// <summary>[S-22950] A picture's shapes in its box, each where it stands in the picture's own.</summary>
+public sealed record MeterDrawn(GraphBox Box, IReadOnlyList<BarPiece> Pieces) : MeterPart(Box);
 
 /// <summary>[S-22954] One moon.</summary>
 public sealed record MeterMoon(GraphBox Box, double Phase, bool Southern) : MeterPart(Box);
@@ -116,7 +111,7 @@ public static class MeterPictures
     /// <summary>Where that bar ends.</summary>
     public static double Until(int index, int count, double width) => Math.Max(From(index, count, width) + 1, From(index + 1, count, width) - Gap(count, width));
 
-    public static IReadOnlyList<MeterPiece> Of(MeterColumns columns, double width, double height)
+    public static IReadOnlyList<BarPiece> Of(MeterColumns columns, double width, double height)
     {
         ArgumentNullException.ThrowIfNull(columns);
         if (columns.Bars.Count == 0 || width < 1 || height < 1)
@@ -128,7 +123,7 @@ public static class MeterPictures
 
         var gap = Gap(count, width);
         double At(int i) => From(i, count, width);
-        var pieces = new List<MeterPiece>(count);
+        var pieces = new List<BarPiece>(count);
         for (var i = 0; i < count; i++)
         {
             var bar = columns.Bars[i];
@@ -145,7 +140,7 @@ public static class MeterPictures
         return pieces;
     }
 
-    public static IReadOnlyList<MeterPiece> Of(MeterStrip strip, double width, double height)
+    public static IReadOnlyList<BarPiece> Of(MeterStrip strip, double width, double height)
     {
         ArgumentNullException.ThrowIfNull(strip);
         if (width < 1 || height < 1)
@@ -153,9 +148,9 @@ public static class MeterPictures
             return [];
         }
 
-        var radius = Math.Min(height / 2, FamilySpace.S3);
+        var (track, radius) = (new GraphBox(0, 0, width, height), Math.Min(height / 2, FamilySpace.S3));
         double[] ends = [.. strip.Spells.SelectMany(s => new[] { s.From, s.To }).Append(0).Append(1).Where(double.IsFinite).Select(e => Math.Clamp(e, 0, 1)).Distinct().Order()];
-        var pieces = new List<MeterPiece>();
+        var pieces = new List<BarPiece>();
         double? middle = strip.Now is { } now && double.IsFinite(now) ? Math.Round(Math.Clamp((now * width) - (Mark / 2), 0, Math.Max(0, width - Mark))) : null;
         for (var i = 1; i < ends.Length; i++)
         {
@@ -169,14 +164,14 @@ public static class MeterPictures
             {
                 if (right > left)
                 {
-                    pieces.Add(new(new(left, 0, right - left, height), role, strength, left <= 0 ? radius : 0, right >= width ? radius : 0));
+                    pieces.Add(new(BarPiece.Part(track, left, right), role, strength) { Track = track, Radius = radius });
                 }
             }
         }
 
         if (middle is { } x)
         {
-            pieces.Add(new(new(x, -Over, Mark, height + (2 * Over)), ColourRole.TextPrimary, 1, Mark / 2, Mark / 2));
+            pieces.Add(new(new(x, -Over, Mark, height + (2 * Over)), ColourRole.TextPrimary) { Radius = Mark / 2 });
         }
 
         return pieces;

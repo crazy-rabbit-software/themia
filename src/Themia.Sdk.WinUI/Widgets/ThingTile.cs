@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Shapes;
 using Themia.App.Shell;
 using Themia.Core.Geometry;
 using Themia.Core.Widgets;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -34,6 +35,10 @@ public sealed partial class ThingTile : Canvas
 
     /// <summary>What the parts that stand are of: another is built anew.</summary>
     private object? _built;
+
+    /// <summary>What was last laid, and on what scale.</summary>
+    private (DeskThingFace Face, DeskTilePlaces Places)? _followed;
+    private double _scale;
 
     private Rectangle? _fill;
     private Rectangle? _edge;
@@ -158,6 +163,7 @@ public sealed partial class ThingTile : Canvas
     /// <summary>Lay the figures of <paramref name="face"/> on the parts that stand.</summary>
     private void Follow(DeskThingFace face, DeskTilePlaces places)
     {
+        (_followed, _scale) = ((face, places), XamlRoot?.RasterizationScale ?? 1);
         var worth = face.Dim ? DeskThingTile.Old : 1;
         if (_fill is not null && _edge is not null && places.Fill is { } fill)
         {
@@ -165,13 +171,13 @@ public sealed partial class ThingTile : Canvas
             _fill.Fill = _edge.Fill = Family.Brush(role);
             _fill.Opacity = worth * (role == ColourRole.Accent ? DeskThingTile.Fill : DeskThingTile.Warning);
             _edge.Opacity = worth;
-            Put(_fill, fill);
-            Put(_edge, fill with { Height = Math.Min(fill.Height, FamilyShape.Stroke) });
+            Stand(_fill, fill);
+            Stand(_edge, fill with { Height = Math.Min(fill.Height, FamilyShape.Stroke) });
         }
 
         if (_graph is not null && places.Plot is { } plot && face.Tile is GraphTile graph)
         {
-            Put(_graph, plot);
+            Stand(_graph, plot);
             _graph.Opacity = worth;
             _graph.Show(graph.Course);
         }
@@ -181,13 +187,31 @@ public sealed partial class ThingTile : Canvas
             var step = places.Steps![i];
             _steps[i].Fill = Family.Brush(step.On ? ColourRole.Accent : ColourRole.TextPrimary);
             _steps[i].Opacity = worth * (step.On ? 1 : DeskThingTile.Unlit);
-            Put(_steps[i], step.Box);
+            Stand(_steps[i], step.Box);
         }
 
         for (var i = 0; i < _texts.Count; i++)
         {
             Write(_texts[i], places.Texts[i]);
         }
+    }
+
+    /// <summary>[S-24202] A display of another scale than the picture was laid for: a level, a course and a strength's columns stand on its pixels.</summary>
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        if (_followed is var (face, places) && _scale != (XamlRoot?.RasterizationScale ?? 1))
+        {
+            Follow(face, places);
+        }
+
+        return base.ArrangeOverride(finalSize);
+    }
+
+    /// <summary>[S-24202] A part of a picture with its edges on whole pixels, so columns end on one foot and a level on the tile's.</summary>
+    private void Stand(FrameworkElement part, DipRect at)
+    {
+        var box = CardPixels.Edges(new(at.X, at.Y, at.Width, at.Height), _scale);
+        Put(part, new DipRect(box.X, box.Y, box.Width, box.Height));
     }
 
     /// <summary>A figure and its unit, its digits' middle where the plan has it.</summary>

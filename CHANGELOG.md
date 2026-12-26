@@ -220,6 +220,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Fixed
 
+- The first few percent of a progress bar follow the round corner of the bar; they stood out over it. This goes for every bar: timers, meters, lists, music and desktop icons.
+- Bars, gauges and graphs have sharp edges at every display scale, and all columns of a graph end on one line. A bar that has hardly begun can be seen.
 - Add a view shows real pictures of the views it offers; it stayed on an icon.
 - The animation between views starts where you clicked, or always from the same corner when you used the keyboard.
 - Updating from 1.0.1 keeps your desktop: views, widgets, where they stand, their settings and your look. The Character and Divider widgets are no longer part of Themia; other widgets that were replaced become the new ones. Your old settings file is kept beside the new one.

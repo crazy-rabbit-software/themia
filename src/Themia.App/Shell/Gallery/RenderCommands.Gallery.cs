@@ -66,6 +66,7 @@ internal static partial class RenderCommands
         ListDrawCheck.Command,
         MeterDrawCheck.Command,
         TypeTokensCheck.Command,
+        FillFitCheck.Command,
         ListColumnsCheck.Command,
         LentMenuCheck.Command,
         MenusCheck.Command,

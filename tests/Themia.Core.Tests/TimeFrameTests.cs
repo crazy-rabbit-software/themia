@@ -249,9 +249,10 @@ public sealed class TimeFrameTests
     public void S21514_one_bar_is_its_track_and_over_it_what_is_filled()
     {
         var pieces = TimeBars.Pieces(TimeBar.Of(0.25), 200, 40);
-        Assert.Equal([new(new(0, 0, 200, 40), ColourRole.Track, 1, 12, 12), new(new(0, 0, 50, 40), ColourRole.Accent, 1, 12, 12)], pieces);
+        var track = new GraphBox(0, 0, 200, 40);
+        Assert.Equal([new(track, ColourRole.Track) { Track = track, Radius = 12 }, new(new(0, 0, 50, 40), ColourRole.Accent) { Track = track, Radius = 12, Tip = 50 }], pieces);
         Assert.Single(TimeBars.Pieces(TimeBar.Of(0), 200, 40));
-        Assert.Equal(4, TimeBars.Pieces(TimeBar.Of(1), 200, 8)[0].Start);
+        Assert.Equal(4, TimeBars.Pieces(TimeBar.Of(1), 200, 8)[0].Radius);
         Assert.Single(TimeBars.Pieces(TimeBar.Of(double.NaN), 200, 40));
     }
 
@@ -270,7 +271,7 @@ public sealed class TimeFrameTests
     public void S21514_only_the_bars_own_ends_are_round()
     {
         var pieces = TimeBars.Pieces(new TimeBar([new(1, 1), new(1, 0.5), new(1, 0)]), 304, 40);
-        Assert.Equal([(12, 0), (0, 0), (0, 0), (0, 12)], pieces.Select(p => ((int)p.Start, (int)p.End)));
+        Assert.All(pieces, p => Assert.Equal((new GraphBox(0, 0, 304, 40), 12.0, null, null), (p.Track!.Value, p.Radius, p.Head, p.Tip)));
         Assert.Equal([100, 50, 50, 100], pieces.Select(p => (int)p.Box.Width));
     }
 

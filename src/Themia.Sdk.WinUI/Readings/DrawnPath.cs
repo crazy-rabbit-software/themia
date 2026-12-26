@@ -43,12 +43,4 @@ public sealed class DrawnPath
             into.Append('z');
         }
     }
-
-    /// <summary>A line through <paramref name="points"/>.</summary>
-    public static string Line(IReadOnlyList<Themia.Sdk.Kit.ChartPoint> points)
-    {
-        var data = new StringBuilder();
-        Line(data, points);
-        return data.ToString();
-    }
 }

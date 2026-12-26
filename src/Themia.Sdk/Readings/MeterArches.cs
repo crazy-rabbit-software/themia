@@ -1,4 +1,7 @@
+using System.Globalization;
+using System.Text;
 using Themia.Sdk.Bases.Gauge;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
@@ -26,21 +29,60 @@ public static class MeterArches
         return (2 * leg) + (wide - (2 * r)) + (Math.PI * r);
     }
 
-    /// <summary>The middle line from <paramref name="from"/> to <paramref name="to"/> (0..1 of its length), a corner in short straight steps; in the part's own box.</summary>
-    public static IReadOnlyList<ChartPoint> Line(MeterArch arch, double from, double to)
+    /// <summary>
+    /// [S-24203] The outline of <paramref name="of"/> as path data, in the part's own box: both its sides, and round each of its ends or cut straight on a whole pixel of a
+    /// display of <paramref name="scale"/> (0: where it is). An outline and not a stroked line: a stroke's round end is a figure of its own, and a pixel was left out where the two met.
+    /// </summary>
+    public static string Outline(MeterArch arch, MeterStretch of, double scale = 0)
     {
+        const int Steps = 24;
         var length = Length(arch);
-        var (_, leg, r) = Middle(arch);
-        var corner = Math.PI * r / 2;
-        var across = length - (2 * leg) - (2 * corner);
-        const int Steps = 12;
-        var stops = new List<double> { from * length, to * length };
-        foreach (var start in new[] { leg, leg + corner + across })
+        var (wide, leg, r) = Middle(arch);
+        var (half, corner) = (arch.Stroke / 2, Math.PI * r / 2);
+        var (from, to) = (of.RoundStart ? of.From * length : Cut(of.From * length), of.RoundEnd ? of.To * length : Cut(of.To * length));
+        List<double> stops =
+        [
+            from,
+            .. new[] { leg, length - leg - corner }.SelectMany(start => Enumerable.Range(0, Steps + 1).Select(i => start + (corner * i / Steps))).Where(s => s > from && s < to),
+            to,
+        ];
+        List<ChartPoint> points = [.. stops.Select(s => At(arch, s, half))];
+        if (of.RoundEnd)
         {
-            stops.AddRange(Enumerable.Range(0, Steps + 1).Select(i => start + (corner * i / Steps)));
+            Cap(to, 1);
         }
 
-        return [.. stops.Where(s => s >= from * length && s <= to * length).Distinct().Order().Select(s => At(arch, s))];
+        points.AddRange(stops.AsEnumerable().Reverse().Select(s => At(arch, s, -half)));
+        if (of.RoundStart)
+        {
+            Cap(from, -1);
+        }
+
+        var data = new StringBuilder("F1");
+        foreach (var (x, y) in points)
+        {
+            data.Append(CultureInfo.InvariantCulture, $"{(data.Length == 2 ? 'M' : 'L')}{x:0.####},{y:0.####}");
+        }
+
+        return data.Append('z').ToString();
+
+        // Half a circle from the one side to the other, the way the band goes (1) or came from (-1).
+        void Cap(double along, int way)
+        {
+            var (middle, side) = (At(arch, along), At(arch, along, way * half));
+            var (x, y) = (side.X - middle.X, side.Y - middle.Y);
+            points.AddRange(Enumerable.Range(1, Steps - 1).Select(i => Math.PI * i / Steps)
+                .Select(turn => new ChartPoint(middle.X + (x * Math.Cos(turn)) - (y * Math.Sin(turn)), middle.Y + (y * Math.Cos(turn)) + (x * Math.Sin(turn)))));
+        }
+
+        double Cut(double along)
+        {
+            var at = At(arch, along);
+            return along <= leg ? along + at.Y - CardPixels.Edge(at.Y, scale)
+                : along >= length - leg ? along + CardPixels.Edge(at.Y, scale) - at.Y
+                : along >= leg + corner && along <= leg + corner + wide - (2 * r) ? along + CardPixels.Edge(at.X, scale) - at.X
+                : along;
+        }
     }
 
     /// <summary>
@@ -88,7 +130,7 @@ public static class MeterArches
             return new((at * arch.Box.Width) - (MeterPictures.Mark / 2), -MeterPictures.Over, MeterPictures.Mark, arch.Box.Height + (2 * MeterPictures.Over));
         }
 
-        var (side, middle) = (arch.Stroke + (2 * MeterPictures.Over), Line(arch, at, at)[0]);
+        var (side, middle) = (arch.Stroke + (2 * MeterPictures.Over), At(arch, at * Length(arch)));
         return new(middle.X - (side / 2), middle.Y - (side / 2), side, side);
     }
 
@@ -103,9 +145,91 @@ public static class MeterArches
     }
 
     /// <summary>What is filled, each stretch in its region's colour, or all of it in the band's one; of a scale with a point nothing.</summary>
-    public static IReadOnlyList<MeterStretch> Value(MeterArch arch, double gap) => arch.Held is not null ? [] : arch.Then > 0
-        ? [.. new MeterStretch[] { new(0, arch.Share, arch.Role, true, false), new(arch.Share, Math.Min(1, arch.Share + arch.Then), ColourRole.AccentSecond, arch.Share <= 0, true) }.Where(s => s.To > s.From)]
-        : [.. GaugeSegments.Value(arch.Regions, Math.Min(arch.Share, 1), Turned(arch, gap), arch.Role).Select(Of)];
+    public static IReadOnlyList<MeterStretch> Value(MeterArch arch, double gap)
+    {
+        if (arch.Held is not null)
+        {
+            return [];
+        }
+
+        if (arch.Then > 0)
+        {
+            // [S-24201] Of two that hardly begin each is seen.
+            var least = BarPiece.Least / Math.Max(3 * BarPiece.Least, Length(arch));
+            var whole = Math.Clamp(arch.Share + arch.Then, 2 * least, 1);
+            var first = arch.Share > 0 ? Math.Clamp(arch.Share, least, whole - least) : 0;
+            return [.. new MeterStretch[] { new(0, first, arch.Role, true, false), new(first, whole, ColourRole.AccentSecond, first <= 0, true) }.Where(s => s.To > s.From)];
+        }
+
+        // [S-24201] What is hardly begun is a sliver still.
+        var share = arch.Share > 0 ? Math.Clamp(arch.Share, BarPiece.Least / Math.Max(BarPiece.Least, Length(arch)), 1) : 0;
+        List<MeterStretch> value = [.. GaugeSegments.Value(arch.Regions, share, Turned(arch, gap), arch.Role).Select(Of)];
+        var track = Track(arch, gap);
+        if (arch.Straight || value.Count == 0 || value.Count >= track.Count)
+        {
+            return value;
+        }
+
+        // [S-24204] The band's round end stands half its thickness past the value: it stops at the region's end, never over the gap and the region after it.
+        var last = value[^1];
+        if (last.RoundEnd)
+        {
+            var (end, one) = (track[value.Count - 1].To, 1 / Length(arch));
+            value[^1] = last with { To = Math.Min(last.To, Math.Max(last.From + one, end - (((arch.Stroke / 2) + 0.5) * one))) };
+        }
+
+        return value;
+    }
+
+    /// <summary>
+    /// [S-24200] What is filled in the order a band draws it. Two directions meet on a slant in a corner, where two cut edges let the track through: the second runs a little under
+    /// the first.
+    /// </summary>
+    public static IReadOnlyList<MeterStretch> Drawn(MeterArch arch, double gap)
+        => Value(arch, gap) is var value && arch.Then > 0 && value.Count == 2 ? [value[1] with { From = value[1].From - (1 / Length(arch)) }, value[0]] : value;
+
+    /// <summary>
+    /// [S-22612] [S-24200] The straight bar as drawn, in its box, all of it cut out of the bar's one shape: its regions, what is filled over them in the one shape a fill
+    /// has whatever regions it runs through, and a scale's mark.
+    /// </summary>
+    public static IReadOnlyList<BarPiece> Pieces(MeterArch arch, double gap)
+    {
+        var (track, length) = (new GraphBox(0, 0, arch.Box.Width, arch.Box.Height), Length(arch));
+        BarPiece Cut(double from, double to, ColourRole role, double strength, double? tip = null)
+            => new(BarPiece.Part(track, from, to, arch.Upright), role, strength) { Track = track, Radius = arch.Radius, Upright = arch.Upright, Tip = tip };
+        var pieces = new List<BarPiece>();
+        foreach (var stretch in Track(arch, gap))
+        {
+            var from = Math.Round(stretch.From * length);
+            pieces.Add(Cut(from, Math.Max(from + 1, Math.Round(stretch.To * length)), stretch.Role ?? ColourRole.Track, stretch.Role is null || stretch.Lit ? 1 : GaugeLayout.SegmentTone));
+        }
+
+        var filled = new List<(double From, double To, ColourRole Role)>();
+        var round = false;
+        foreach (var stretch in Value(arch, gap))
+        {
+            var from = Math.Max(Math.Round(stretch.From * length), filled.Count > 0 ? filled[^1].To : 0);
+            var least = arch.Then > 0 || filled.Count == 0 ? BarPiece.Least : 1;
+            from = Math.Max(0, Math.Min(from, length - least));
+            filled.Add((from, Math.Min(length, Math.Max(from + least, Math.Round(stretch.To * length))), stretch.Role ?? ColourRole.Accent));
+            round = stretch.RoundEnd;
+        }
+
+        pieces.AddRange(filled.Select(f => Cut(f.From, f.To, f.Role, 1, round ? filled[^1].To : null)));
+        if (Point(arch) is { } mark)
+        {
+            pieces.Add(new(mark, ColourRole.TextPrimary) { Radius = Math.Min(mark.Width, mark.Height) / 2 });
+        }
+
+        return pieces;
+    }
+
+    /// <summary>[S-24202] The band on the pixels of a display of <paramref name="scale"/>: both its edges are whole along its legs and its top.</summary>
+    public static MeterArch OnPixels(MeterArch arch, double scale)
+    {
+        ArgumentNullException.ThrowIfNull(arch);
+        return arch with { Box = CardPixels.Edges(arch.Box, scale), Stroke = Math.Max(CardPixels.Edge(1, scale), CardPixels.Edge(arch.Stroke, scale)) };
+    }
 
     private static double Turned(MeterArch arch, double gap) => arch.Regions.Count == 0 ? 0 : gap / Math.Max(1, Length(arch)) * GaugeLayout.Sweep;
 
@@ -121,7 +245,7 @@ public static class MeterArches
         return (wide, high - r, r);
     }
 
-    private static ChartPoint At(MeterArch arch, double along)
+    private static ChartPoint At(MeterArch arch, double along, double outward = 0)
     {
         var (wide, leg, r) = Middle(arch);
         var half = arch.Stroke / 2;
@@ -130,29 +254,29 @@ public static class MeterArches
         var across = wide - (2 * r);
         if (along <= leg)
         {
-            return new(left, foot - along);
+            return new(left - outward, foot - along);
         }
 
         along -= leg;
         if (along < corner)
         {
             var turn = along / r;
-            return new(left + r - (r * Math.Cos(turn)), top + r - (r * Math.Sin(turn)));
+            return new(left + r - ((r + outward) * Math.Cos(turn)), top + r - ((r + outward) * Math.Sin(turn)));
         }
 
         along -= corner;
         if (along <= across)
         {
-            return new(left + r + along, top);
+            return new(left + r + along, top - outward);
         }
 
         along -= across;
         if (along < corner)
         {
             var turn = along / r;
-            return new(right - r + (r * Math.Sin(turn)), top + r - (r * Math.Cos(turn)));
+            return new(right - r + ((r + outward) * Math.Sin(turn)), top + r - ((r + outward) * Math.Cos(turn)));
         }
 
-        return new(right, Math.Min(foot, top + r + along - corner));
+        return new(right + outward, Math.Min(foot, top + r + along - corner));
     }
 }

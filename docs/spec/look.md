@@ -289,10 +289,24 @@ module author's guide is docs/WIDGET-KIT.md 16.
 - **[S-6717]** **Chart**: one series in the accent at 2 with a 16 % wash, a second in tertiary (one of a pair in its
   shade, [S-20103]), Caution or Critical only while the reading is over its threshold (`ChartRules.Role`); a meter's
   bar is a 4 round track with its fill (`ChartBar`; a column is the same track standing up, filled from its foot or
-  between two ends; a fill moves along its track by a transform, never a margin), a gauge a 240-degree arc
+  between two ends; its fill is cut out of its track, [S-24200]), a gauge a 240-degree arc
   (`GaugeLayout`, [S-6302]); a band (the one `Chart`, [S-6750]) is the whole card, edge to edge ([S-215], [S-6754]),
   its samples laid out by its owner (a meter's history on fixed slots, a weather graph's cells, a price's bars evenly).
   A part's role, fraction and points are set again only when they change ([S-6330]).
+- **[S-24200]** **A bar's fill is cut out of its track** (`BarPiece`, drawn by the one `BarView`; owner, 2026-12-26: "the progress bar does not fill correctly, the first few percent
+  dont align with the progress bar background and the progress. this needs to be pixel perfect"). Whatever a bar shows (what is filled, a range, a section, a region, a mark's track) is the
+  part of the track's own rounded shape from one place along it to another; what is filled ends in the shape the track ends in, moved to that place. So a fill of one percent is a
+  sliver along the track's own corner, at 100 % it is the track's shape, and two colours of one fill share one end. A border is never used for it: narrower than its two corners it draws
+  smaller ones and stands out over the track's. Every bar is one: a timer's and its sections ([S-21514]), the meters' ([S-22612]), a list row's, column's and range's (`ChartBar`), its
+  segments ([S-18696]), the running line, the day's strip, the seek bar, a desktop icon's.
+- **[S-24201]** **Nothing is drawn at 0, and anything above it can be seen**: a fill is 2 at least (`BarPiece.Least`), of two directions 2 each, and a range is a dot of the track's thickness at least,
+  inside the track.
+- **[S-24202]** **On whole pixels at every scale** (`CardPixels.Edges`, `TraceField`): each straight edge of a bar, a column, a band and a plot goes to the nearest pixel of the display it is on,
+  edge by edge, never a place and a length each for itself: all columns end on one row, whatever their height. A line's ends and an area's foot stand on the plot's own edges, and the
+  line is cut upright there. Drawn again when the display's scale changes. While a history glides its columns stand between two pixels, across only.
+- **[S-24203]** **A gauge's band is a filled outline** (`MeterArches.Outline`), its sides, round ends and cuts in one figure; a stroked line left a pixel out where its round end began.
+- **[S-24204]** A gauge's round end stops at the end of the region it is in, never over the gap and the region after it. `--check fill-fit` measures [S-24200]..[S-24204] on the pixels, at 100, 125, 150 and
+  200 %, for every bar, gauge and graph.
 - **[S-6740]** **Split-flap cards** (the clock's Flip style; `FlipCard`): one card per part of the time, an item of the card's
   item layer in the one radius with a hairline split in the Track role across its middle, its digits in its middle. How
   large it is, and on which step its figures are, is its widget's plan's (the clock's, `ClockFace.Flip`, [S-21473]).

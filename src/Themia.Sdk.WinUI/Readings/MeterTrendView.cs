@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Kit;
@@ -21,6 +22,7 @@ internal sealed partial class MeterTrendView : Panel
     private bool _bare, _dim;
     private MeterField _field;
     private Size _drawn;
+    private double _scale;
 
     public MeterTrendView()
     {
@@ -62,7 +64,7 @@ internal sealed partial class MeterTrendView : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        if (finalSize != _drawn)
+        if (finalSize != _drawn || _scale != (XamlRoot?.RasterizationScale ?? 1))
         {
             _drawn = finalSize;
             Draw(finalSize.Width - (2 * _field.Side), finalSize.Height - _field.Top - _field.Bottom);
@@ -78,7 +80,8 @@ internal sealed partial class MeterTrendView : Panel
 
     private void Draw(double width, double height)
     {
-        (_wash.Data, _line.Data, _rise.Data, _fall.Data) = (null, null, null, null);
+        _scale = XamlRoot?.RasterizationScale ?? 1;
+        (_wash.Data, _line.Data, _rise.Data, _fall.Data, Clip) = (null, null, null, null, null);
         if (_trend is not { } trend || width < 1 || height < 1)
         {
             return;
@@ -93,8 +96,13 @@ internal sealed partial class MeterTrendView : Panel
                 var points = SmoothLine.Through(MeterTrends.Line(trend.Values, width, height, trend.Ahead), FamilyMotion.SmoothGraphs);
                 (_line.Stroke, _line.Opacity) = (brush, _dim ? strength : 1);
                 (_wash.Fill, _wash.Opacity) = (brush, MeterPlots.WashOf(_bare) * (_dim ? strength : 1));
-                _line.Data = Outline(points, null);
-                _wash.Data = trend.Look == TrendLook.Area ? Outline(points, height) : null;
+
+                // [S-24202] Both ends and the foot on whole pixels, the line cut at the field's sides.
+                var on = CardPixels.Edges(new(_field.Side, _field.Top, width, height), _scale);
+                var field = new TraceField(width, height, on.Width / width, on.Height / height);
+                Clip = new RectangleGeometry { Rect = new Rect(on.X, on.Y, on.Width, on.Height) };
+                _line.Data = Outline(field.Reaching(points), null);
+                _wash.Data = trend.Look == TrendLook.Area ? Outline([.. points.Select(field.At)], on.Height) : null;
                 break;
             case TrendLook.Candles when trend.Periods.Count > 0:
                 var (up, down) = (new GeometryGroup { FillRule = FillRule.Nonzero }, new GeometryGroup { FillRule = FillRule.Nonzero });
@@ -119,7 +127,11 @@ internal sealed partial class MeterTrendView : Panel
         }
     }
 
-    private RectangleGeometry Box(double x, double y, double width, double height) => new() { Rect = new Rect(x + _field.Side, y + _field.Top, width, height) };
+    private RectangleGeometry Box(double x, double y, double width, double height)
+    {
+        var on = CardPixels.Edges(new(x + _field.Side, y + _field.Top, width, height), _scale);
+        return new() { Rect = new Rect(on.X, on.Y, on.Width, on.Height) };
+    }
 
     /// <summary>The line, or closed down to <paramref name="foot"/> the area under it.</summary>
     private PathGeometry Outline(IReadOnlyList<ChartPoint> points, double? foot)
