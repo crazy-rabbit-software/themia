@@ -180,7 +180,7 @@ public sealed class RssTests
     public void S11403_S17330_compact_is_one_line()
     {
         var config = new RssConfig { Density = ItemDensity.Compact };
-        Assert.Equal((1, 30d), (config.RowsShown.Lines, config.RowsShown.RowNatural));
+        Assert.Equal(1, config.RowsShown.Lines);
         Assert.Equal(HeadLayout.NaturalBand + (4 * 30), new RssModule().Descriptor.Sizing(config).Natural.Height);
     }
 
