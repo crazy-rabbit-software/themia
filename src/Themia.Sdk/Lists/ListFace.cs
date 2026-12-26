@@ -101,7 +101,7 @@ public sealed record ListFace
     /// <summary>The list runs across (a Horizontal list): under 160 wide its card is a tile however high it is.</summary>
     public bool Across { get; init; }
 
-    /// <summary>[S-24060] How many items a list without an answer has, longest wording first: what a box says in which not one word of an item stands.</summary>
+    /// <summary>[S-24220] How many items a list without an answer has, longest wording first: what a box says in which not one word of an item stands.</summary>
     public IReadOnlyList<string> Counts { get; init; } = [];
 
     /// <summary>The kind's glyph, for a box in which not one word stands; null for none.</summary>

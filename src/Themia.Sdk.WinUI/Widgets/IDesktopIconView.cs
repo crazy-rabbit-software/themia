@@ -37,12 +37,16 @@ public interface IDesktopIconView
     /// </summary>
     void DragOut(PointerPoint point);
 
+    /// <summary>[S-24060] What can be done with the live thing the icon stands for; null for any other icon.</summary>
+    IDeskThingActs? Thing { get; }
+
     /// <summary>[S-23202] The user pressed elsewhere: the open rename box is committed as it stands and closes. Nothing without one.</summary>
     void FinishRename();
 
     /// <summary>
     /// [S-20222] While a move carries the icon it is drawn in <paramref name="held"/>, the look of what it is over now (a fence's
-    /// own, or the desktop's on the free desktop), in place of the look its config and the host say; null ends it.
+    /// own, or the desktop's on the free desktop), in place of the look its config and the host say; null ends it. [S-24040] Add icon
+    /// draws its icons in the layout its switch shows the same way.
     /// </summary>
     void PreviewLook(HeldIconLook? held);
 }

@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Themia.Core.Links;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
@@ -12,7 +13,7 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-17707] The widget on its view's links ([S-11910]..[S-11912]): the pointer over its graph is the moment of the history under
-/// it (the bar or the day nearest), published with the symbol or the pair as its subject; a moment pointed at on another history
+/// it (the bar, the day, or the candle's period, [S-23967]), published with the symbol or the pair as its subject; a moment pointed at on another history
 /// of the same subject puts the card at it: the headline then, the moment where the change stands ([S-21110]), live again when
 /// the pointer goes.
 /// </summary>
@@ -20,8 +21,8 @@ internal sealed partial class StockView
 {
     private readonly WidgetLinks _links = new();
 
-    /// <summary>The history drawn now, oldest first: each sample's moment, its value as the headline writes it and, [S-20094], the price then where that value is a worth (else empty).</summary>
-    private IReadOnlyList<(DateTimeOffset At, string Value, string Price)> _history = [];
+    /// <summary>The history drawn now, oldest first: each sample or period, its close as the headline writes it and, [S-20094], the price then where that value is a worth (else empty).</summary>
+    private IReadOnlyList<(HistorySpan Span, string Value, string Price)> _history = [];
 
     /// <summary>[S-11912] The moment the card stands at now, or null while it is live.</summary>
     private InstantLink? _standsAt;
@@ -35,10 +36,10 @@ internal sealed partial class StockView
     private void JoinInstants()
         => _ = new ChartMoments(_links, LinkTopics.HoveredInstant, this, InstantUnder, () => Subject, _ => { }, OnInstant, () => _frame.Trend is not null);
 
-    /// <summary>[S-11911] The pointer over the graph: the sample nearest across it, its moment.</summary>
+    /// <summary>[S-11911] The pointer over the graph: what of it is under the pointer, the moment of its close.</summary>
     private DateTimeOffset? InstantUnder(PointerRoutedEventArgs args)
-        => _history.Count >= 2 && _frame.Trend is { } graph && LinkInstants.IndexAt(Along(args, graph), graph.Width, _history.Count) is { } i
-            ? _history[i].At
+        => _history.Count >= 2 && _frame.Trend is { } graph && StockHistory.Under(StockHistory.Look(_config), Along(args, graph), graph.Width, _history.Count) is { } i
+            ? _history[i].Span.To
             : null;
 
     /// <summary>How far along the graph the pointer is; time runs left to right where the card is mirrored, too.</summary>
@@ -62,14 +63,14 @@ internal sealed partial class StockView
     }
 
     /// <summary>[S-11912] The facts at the moment pointed at, or as they are.</summary>
-    private MeterFacts AtInstant(MeterFacts facts, InstantCaption caption)
+    private MeterFacts AtInstant(MeterFacts facts)
     {
-        if (_standsAt is not { } moment || LinkInstants.Nearest([.. _history.Select(h => h.At)], moment.At) is not { } index)
+        if (_standsAt is not { } moment || StockHistory.Nearest([.. _history.Select(h => h.Span)], moment.At) is not { } index)
         {
             return facts;
         }
 
-        var (at, value, price) = _history[index];
-        return StockFactRules.At(facts, value, price, LinkInstants.Caption(at, Now, caption));
+        var (span, value, price) = _history[index];
+        return StockFactRules.At(facts, value, price, StockHistory.Caption(Strings.Current, span, Now));
     }
 }

@@ -1,8 +1,8 @@
 {
-  "titles": true,
+  "titles": false,
   "columns": [
     {
-      "width": 27,
+      "width": 96,
       "sections": [
         {
           "widgets": [
@@ -10,63 +10,117 @@
               "pick": "folder",
               "x": 0,
               "y": 0,
-              "w": 27,
-              "h": 24
+              "w": 26,
+              "h": 42
+            },
+            {
+              "pick": "folder",
+              "style": "grid",
+              "x": 27,
+              "y": 0,
+              "w": 26,
+              "h": 42
+            },
+            {
+              "pick": "folder",
+              "style": "details",
+              "x": 54,
+              "y": 0,
+              "w": 42,
+              "h": 42
             }
           ]
-        }
-      ]
-    },
-    {
-      "width": 27,
-      "sections": [
+        },
         {
           "widgets": [
             {
               "pick": "recentFiles",
               "x": 0,
               "y": 0,
-              "w": 27,
-              "h": 23
+              "w": 26,
+              "h": 47
             },
             {
-              "pick": "fileQuery",
-              "x": 0,
-              "y": 27,
-              "w": 27,
-              "h": 23
+              "pick": "recentFiles",
+              "style": "grid",
+              "x": 27,
+              "y": 0,
+              "w": 26,
+              "h": 47
+            },
+            {
+              "pick": "recentFiles",
+              "style": "details",
+              "x": 54,
+              "y": 0,
+              "w": 42,
+              "h": 27
+            },
+            {
+              "pick": "recycleBin",
+              "x": 54,
+              "y": 28,
+              "w": 42,
+              "h": 19
             }
           ]
         }
       ]
     },
     {
-      "width": 33,
+      "width": 49,
       "sections": [
+        {
+          "widgets": [
+            {
+              "pick": "fileQuery",
+              "x": 0,
+              "y": 0,
+              "w": 24,
+              "h": 27
+            },
+            {
+              "pick": "fileQuery",
+              "style": "grid",
+              "x": 25,
+              "y": 0,
+              "w": 24,
+              "h": 27
+            },
+            {
+              "pick": "fileQuery",
+              "style": "details",
+              "x": 0,
+              "y": 28,
+              "w": 49,
+              "h": 24
+            }
+          ]
+        },
         {
           "widgets": [
             {
               "pick": "fence",
               "x": 0,
               "y": 0,
-              "w": 33,
-              "h": 21
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 27,
-      "sections": [
-        {
-          "widgets": [
+              "w": 24,
+              "h": 23
+            },
             {
-              "pick": "recycleBin",
-              "x": 0,
+              "pick": "fence",
+              "style": "list",
+              "x": 25,
               "y": 0,
-              "w": 27,
-              "h": 6
+              "w": 24,
+              "h": 23
+            },
+            {
+              "pick": "fence",
+              "style": "rowList",
+              "x": 0,
+              "y": 24,
+              "w": 49,
+              "h": 13
             }
           ]
         }

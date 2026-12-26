@@ -11,6 +11,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
 
@@ -35,8 +36,11 @@ namespace Themia.App.Widgets;
 /// source and, while the pointer is there, one of the host's feeds ([S-21044]).
 /// </para>
 /// </summary>
-public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetTopEdge, IWidgetButton, IWidgetInset, IWidgetCorners, IWidgetGroundAware
+public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetTopEdge, IWidgetButton, IWidgetInset, IWidgetCorners, IWidgetGroundAware, IWidgetContextActions
 {
+    /// <summary>[S-24072] The setting as a desktop icon.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => [DeskThingLines.Action(_host, DeskThings.Of(Strings.Current, _toggle))];
+
     /// <summary>[S-20055] The card's drawing reaches every edge itself and leaves its inset out on a transparent card (<see cref="ApplyGround"/>).</summary>
     public ContentInset Inset => ContentInset.None;
 

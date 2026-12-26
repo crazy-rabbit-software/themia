@@ -11,6 +11,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Facts;
 
@@ -78,6 +79,10 @@ internal sealed partial class GpuMetricPart(string key) : SystemMetricPart
     private readonly WatchSlot<GpuSnapshot> _gpu = new();
     private GpuMetricConfig? _config;
     private ISystemMetricHost? _host;
+
+    /// <summary>[S-24068] The adapter's temperature as a desktop icon.</summary>
+    public override DeskThing? Icon
+        => key == "temperature" ? DeskThings.Of(Strings.Current, DeskReading.GpuTemperature, (_config?.Adapter ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture)) : null;
 
     public override void Watch(ISystemFeeds hub, WidgetConfig config, ISystemMetricHost host)
     {

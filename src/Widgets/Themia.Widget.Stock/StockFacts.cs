@@ -43,7 +43,7 @@ public static class StockFactRules
             Change = percent.Length == 0 ? null : new MeterChange(percent, Percent(locale, -88.88, 2), role),
             Contexts = percent.Length == 0 ? [] : [$"{percent} {span}".TrimEnd(), percent],
             Lasts = true,
-            Trend = Trend(config, quote, role),
+            Trend = Trend(config, quote, role, zone),
             Stale = stale.Length > 0 ? stale : null,
             Tooltip = Tooltip(locale, config, name, quote, worth, shown, span, now, zone),
         };
@@ -128,25 +128,25 @@ public static class StockFactRules
         return (LocaleFormat.WeekdayName(locale, day.DayOfWeek), LocaleFormat.WeekdayName(locale, day.DayOfWeek, NameWidth.Short));
     }
 
-    /// <summary>[S-21104] The bars as the graph's history, in the change's colour (WR-168). The service puts what the change counts from in front of the first bar, at that bar's own time: it is no trade of the span.</summary>
-    private static MeterTrend? Trend(StockConfig config, TickerQuote quote, ColourRole role)
+    /// <summary>[S-21104] The bars as the graph's history, in the change's colour (WR-168).</summary>
+    private static MeterTrend? Trend(StockConfig config, TickerQuote quote, ColourRole role, TimeZoneInfo zone)
     {
-        var bars = quote.Bars;
-        if (bars.Count < 2)
+        if (quote.Bars.Count < 2)
         {
             return null;
         }
 
-        IReadOnlyList<QuoteBar> traded = bars[0].Time == bars[1].Time ? [.. bars.Skip(1)] : bars;
-        var look = Look(config);
-        return new MeterTrend([.. bars.Select(b => b.Close)], role, look)
-        {
-            // [S-21112] A bar the service left without its prices is a flat candle: it never takes the others' away.
-            Periods = look == TrendLook.Candles && traded.Any(b => b.Ohlc is { IsFinite: true })
-                ? [.. traded.Select(b => b.Ohlc is { IsFinite: true } whole ? whole : Candle.Point(b.Close))]
-                : [],
-            Ahead = config.Range == QuoteRange.Day ? Ahead(traded, quote, config.WantsPrePost) : 0,
-        };
+        var spans = StockHistory.Of(config, quote, zone);
+        var traded = StockHistory.Traded(quote);
+        var ahead = config.Range == QuoteRange.Day ? Ahead(traded, quote, config.WantsPrePost) : 0;
+        return Drawn(config, spans, role) with { Ahead = StockHistory.Look(config) == TrendLook.Candles ? (int)Math.Round((double)ahead * spans.Count / traded.Count) : ahead };
+    }
+
+    /// <summary>[S-23966] The graph of what can be pointed at on it.</summary>
+    private static MeterTrend Drawn(StockConfig config, IReadOnlyList<HistorySpan> spans, ColourRole role)
+    {
+        var look = StockHistory.Look(config);
+        return new MeterTrend([.. spans.Select(s => s.Candle.Close)], role, look) { Periods = look == TrendLook.Candles ? [.. spans.Select(s => s.Candle)] : [] };
     }
 
     /// <summary>[S-21112] How many bars of the trading day under way are still to come; 0 after it, and where its hours are unknown.</summary>
@@ -163,14 +163,6 @@ public static class StockFactRules
         var step = traded.Skip(1).Zip(traded, (later, earlier) => later.Time - earlier.Time).Where(gap => gap > 0).DefaultIfEmpty(0).Min();
         return step <= 0 || last < start || last >= end ? 0 : (int)Math.Clamp(((end - last) / step) - 1, 0, 1000);
     }
-
-    private static TrendLook Look(StockConfig config) => ChartLooks.Effective(config) switch
-    {
-        ChartType.Area => TrendLook.Area,
-        ChartType.Line => TrendLook.Line,
-        ChartType.Candles => TrendLook.Candles,
-        _ => TrendLook.Bars,
-    };
 
     /// <summary>The last bar of the regular hours where they are known, else the last.</summary>
     private static DateTimeOffset? LastTrade(TickerQuote quote)
@@ -256,7 +248,7 @@ public static class StockFactRules
             Change = percent.Length == 0 ? null : new MeterChange(percent, Percent(locale, -8.88, 2), role),
             Contexts = change.Length == 0 ? [] : [change],
             Lasts = true,
-            Trend = rate.History.Count > 1 ? new MeterTrend(rate.History, role, Look(config)) : null,
+            Trend = StockHistory.Of(config, rate, TimeSpan.Zero) is { Count: > 1 } spans ? Drawn(config, spans, role) : null,
             Stale = stale.Length > 0 ? stale : null,
             Tooltip = Join(
                 StockStr.Stocks_Rate_Inverse.Format(locale, ("code", basis), ("rate", figure), ("quote", quote)),

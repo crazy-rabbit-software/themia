@@ -76,11 +76,18 @@ public sealed class CalendarHostTests
         var parsed = StateDocument.Parse(StateWith(Week, """{"kind":"calendarWeek","weekFrom":"today"}""").ToJsonString());
         Assert.Equal((WeekStyle.Hours, WeekFirstDay.Today), (ConfigOf<CalendarWeekConfig>(parsed, Week).Style, ConfigOf<CalendarWeekConfig>(parsed, Week).WeekFrom));
 
-        var blocks = StateDocument.Parse(StateWith(Week, """{"kind":"calendarWeek","style":"blocks","fromHour":6,"toHour":20}""").ToJsonString());
-        Assert.Equal((WeekStyle.Blocks, new DayHours(6, 20)), (ConfigOf<CalendarWeekConfig>(blocks, Week).Style, ConfigOf<CalendarWeekConfig>(blocks, Week).Hours));
+        var blocks = StateDocument.Parse(StateWith(Week, """{"kind":"calendarWeek","style":"blocks","dayStarts":"06:30","dayEnds":"00:00"}""").ToJsonString());
+        Assert.Equal((WeekStyle.Blocks, new DayHours(new TimeOnly(6, 30), TimeOnly.MinValue)), (ConfigOf<CalendarWeekConfig>(blocks, Week).Style, ConfigOf<CalendarWeekConfig>(blocks, Week).Hours));
 
         // [S-22925] Hours that are no part of a day are the default ones, said in the log.
-        var wrong = StateDocument.Parse(StateWith(Week, """{"kind":"calendarWeek","fromHour":20,"toHour":6,"days":["sat","mon","someday"]}""").ToJsonString());
+        foreach (var hours in new[] { "\"dayStarts\":\"20:00\",\"dayEnds\":\"06:00\"", "\"dayStarts\":\"late\"", "\"dayEnds\":{\"at\":7}", "\"dayStarts\":\"08:07\"" })
+        {
+            var bad = StateDocument.Parse(StateWith(Week, "{\"kind\":\"calendarWeek\"," + hours + "}").ToJsonString());
+            Assert.Equal((ParseRefusal.None, DayHours.Default), (bad.Refusal, ConfigOf<CalendarWeekConfig>(bad, Week).Hours));
+            Assert.Contains(bad.Repairs, r => r.Contains("week hours", StringComparison.Ordinal));
+        }
+
+        var wrong = StateDocument.Parse(StateWith(Week, """{"kind":"calendarWeek","dayStarts":"20:00","dayEnds":"06:00","days":["sat","mon","someday"]}""").ToJsonString());
         Assert.Equal(DayHours.Default, ConfigOf<CalendarWeekConfig>(wrong, Week).Hours);
         Assert.Contains(wrong.Repairs, r => r.Contains("week hours", StringComparison.Ordinal));
         Assert.Equal(["mon", "sat"], ConfigOf<CalendarWeekConfig>(wrong, Week).Days!);

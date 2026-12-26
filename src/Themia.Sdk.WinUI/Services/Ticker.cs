@@ -118,6 +118,48 @@ public sealed class Ticker : IDisposable
         return new FaultScope(this, onFault, sight);
     }
 
+    /// <summary>
+    /// [S-24062] What the running fault scope says, to be entered again later: a view told by a feed of the host's that knows no card
+    /// (a device's list, a synced answer) draws inside it, so a failure is its card's and what it watches from there is its card's too.
+    /// </summary>
+    public Guard Hold() => new(this, _faultSink, _sight);
+
+    /// <summary>[S-24062] A card's fault scope held for a view's own callbacks. Dispose it with the view's watches.</summary>
+    public sealed class Guard(Ticker owner, Action<Exception>? sink, Sight? sight) : IDisposable
+    {
+        private bool _disposed;
+
+        /// <summary>Enter it: subscriptions made while the result is held report to the card and wait while nobody sees it.</summary>
+        public IDisposable Enter() => new FaultScope(owner, sink, sight);
+
+        /// <summary>Run <paramref name="act"/> inside it now, or once the card is in sight again where nobody sees it; a failure is the card's.</summary>
+        public void Run(Action act)
+        {
+            ArgumentNullException.ThrowIfNull(act);
+            if (_disposed || sight?.Misses(this, () => Run(act)) == true)
+            {
+                return;
+            }
+
+            try
+            {
+                using var scope = Enter();
+                act();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(Scope, "a view failed to take a feed's reading", ex);
+                sink?.Invoke(ex);
+            }
+        }
+
+        public void Dispose()
+        {
+            _disposed = true;
+            sight?.Forget(this);
+        }
+    }
+
     /// <summary>[S-23862] After a pass over the subscribers: the host lays what they changed, where a layout that throws can still be caught.</summary>
     public Action? Passed { get; set; }
 
@@ -131,7 +173,7 @@ public sealed class Ticker : IDisposable
         private readonly Sight? _previousSight;
         private bool _disposed;
 
-        public FaultScope(Ticker owner, Action<Exception> sink, Sight? sight)
+        public FaultScope(Ticker owner, Action<Exception>? sink, Sight? sight)
         {
             _owner = owner;
             _previous = owner._faultSink;

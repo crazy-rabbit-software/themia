@@ -6,6 +6,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Readings;
@@ -55,6 +56,9 @@ internal sealed partial class PingMeter : MeterSource
     public override string? ValueAt(SeriesPoint point) => point.Answer is { } ms && double.IsFinite(ms) ? Formatting.Latency(ms) : "--";
 
     public override MeterPressure PressureOf(MeterReading reading) => PingStats.Pressure(StatusOf(reading));
+
+    /// <summary>[S-24068] The host's answers as a desktop icon.</summary>
+    public override DeskThing? Icon(WidgetConfig config) => DeskThings.Of(Strings.Current, DeskReading.Ping, _host);
 
     /// <summary>[S-1174] Refresh: probe now, unless one is already out, which is the answer coming.</summary>
     public override IReadOnlyList<WidgetAction> ContextActions(IMeterFeed host)

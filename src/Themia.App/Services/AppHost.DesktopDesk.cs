@@ -565,10 +565,9 @@ internal sealed partial class AppHost : IDesktopDesk
     /// </summary>
     private void OpenIcons(IReadOnlyList<DeskIcon> icons)
     {
-        // [S-23222] A Wi-Fi network alone, saved and not joined: opening it connects. Of several, each opens Windows' page.
-        if (icons is [{ Kind: DeskIconKind.OwnWifi } wifi] && DeskThings.CanConnect(wifi.Value, NetworkLinkService.Shared.Last))
+        // [S-23222] [S-24061] A live thing alone may carry it out itself (a saved network connects). Of several, each opens its place.
+        if (DesktopCommands.OpenedAlone(icons) is { } alone && DeskThingAt(alone.Key)?.Open() == true)
         {
-            _ = NetworkLinkService.Shared.ConnectAsync(wifi.Value);
             return;
         }
 

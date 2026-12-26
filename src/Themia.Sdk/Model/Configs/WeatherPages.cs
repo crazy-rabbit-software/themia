@@ -17,21 +17,22 @@ public static class WeatherPages
     public static CardOpen? Forecast(WeatherConfig weather, TemperatureUnit unit, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(weather);
+        return weather.HasLocation ? Forecast(weather.LocationName, weather.Latitude!.Value, weather.Longitude!.Value, unit, locale) : null;
+    }
 
-        if (!weather.HasLocation)
-        {
-            return null;
-        }
-
-        var name = weather.LocationName.Split(',', 2)[0].Trim();
+    /// <summary>[S-2006] The same page for a place by its name and coordinates.</summary>
+    public static CardOpen? Forecast(string place, double latitude, double longitude, TemperatureUnit unit, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(place);
+        var name = place.Split(',', 2)[0].Trim();
 
         using var buffer = new MemoryStream();
         using (var json = new Utf8JsonWriter(buffer))
         {
             json.WriteStartObject();
             json.WriteString("l", name);
-            json.WriteString("x", weather.Longitude!.Value.ToString("0.####", CultureInfo.InvariantCulture));
-            json.WriteString("y", weather.Latitude!.Value.ToString("0.####", CultureInfo.InvariantCulture));
+            json.WriteString("x", longitude.ToString("0.####", CultureInfo.InvariantCulture));
+            json.WriteString("y", latitude.ToString("0.####", CultureInfo.InvariantCulture));
             json.WriteEndObject();
         }
 

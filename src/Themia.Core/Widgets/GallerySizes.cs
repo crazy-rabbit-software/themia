@@ -1,5 +1,6 @@
 using Themia.Core.Geometry;
 using Themia.Core.Model;
+using Themia.Core.Storage;
 using Themia.Sdk;
 using G = Themia.Sdk.Kit.ShellMetrics.WidgetGallery;
 
@@ -114,9 +115,26 @@ public sealed class GallerySizes(ScreenMetrics screen, double contentScale, int 
     private CuratedFit? _curated;
 
     private (int MinW, int MinH, int MaxW, int MaxH)? CuratedRange(CuratedWidget widget)
-        => CuratedBento.Piece(widget) is { Pick: { } pick } piece && Limits(pick, piece.Style) is { } limits
+        => CuratedBento.Piece(widget) is { Pick: { } pick } piece && SizeFit.Limits(SizeFit.Of(Config(pick, piece), ground), screen, contentScale) is { } limits
             ? Range(limits)
             : null;
+
+    /// <summary>[S-23980] The config a curated card is drawn with: its pick's, the file's fragment over it, its style. A hidden title bar asks no room.</summary>
+    private static WidgetConfig Config(WidgetPick pick, GalleryPiece piece)
+    {
+        var config = pick.CreateConfig();
+        if (piece.Config is { } fragment)
+        {
+            config = StateJson.Merged(config, fragment.ToJsonString());
+        }
+
+        if (piece.Style is { } style)
+        {
+            WidgetStyles.Set(config, style);
+        }
+
+        return config;
+    }
 
     /// <summary>[S-16721] The rows a widget's title takes over its card (<see cref="G.Title"/> in whole rows of this display's cells).</summary>
     public int TitleRows => Rows(G.Title);

@@ -79,6 +79,9 @@ public sealed partial class Chart : Grid
         GlideLayer.Follow(this, Draw);
     }
 
+    /// <summary>[S-24021] How strong the fill under a line is.</summary>
+    internal double Wash { get; set; } = FamilyShape.Wash;
+
     /// <summary>What it draws now.</summary>
     public ChartModel Model => _model;
 
@@ -414,7 +417,7 @@ public sealed partial class Chart : Grid
                 var outline = ChartPlot.Outline(points, type, h);
                 if (outline.Area.Count > 0)
                 {
-                    washes.Add((new Path { Data = Figure(outline.Area, closed: true), Opacity = FamilyShape.Wash }, role));
+                    washes.Add((new Path { Data = Figure(outline.Area, closed: true), Opacity = Wash }, role));
                 }
 
                 var stroke = new Path { Data = Figure(outline.Line, closed: false), StrokeThickness = FamilyShape.Stroke, StrokeLineJoin = PenLineJoin.Round };
@@ -434,7 +437,7 @@ public sealed partial class Chart : Grid
             // [S-20103] Both together washed first: under the first reading the two washes add up, over it the second's stands alone.
             foreach (var run in SecondRuns(model, plot))
             {
-                Paint(new Path { Data = Figure(ChartPlot.Outline(run, type, h).Area, closed: true), Opacity = FamilyShape.Wash }, ColourRoles.Second(_role).Role, fill: true);
+                Paint(new Path { Data = Figure(ChartPlot.Outline(run, type, h).Area, closed: true), Opacity = Wash }, ColourRoles.Second(_role).Role, fill: true);
             }
         }
 

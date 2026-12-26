@@ -191,10 +191,10 @@ range from before 2026-12-23, only its natural stands: [S-20600] wins.
   (16), so a tall cell that loses two pixels of its last line does not look chopped; the first row in sight, which does
   not fade by its place ([S-20794]), fades by that least. A Horizontal list's items fade so at the card's right edge. Test `MailDriveLayoutTests.S21608_`.
 - **[S-22720]** **A small list** (`HeadForms.IsSmallList`): the clipboard and the notifications are their title bar and their items from 110 x 100, not a face of their own. The notifications have
-  [S-22110]'s under that, the clipboard its rows down to one ([S-24060]). Every other list keeps [S-22110]'s sizes.
-- **[S-24060]** **A list whose rows are their name alone is its rows in every card that holds one** (`HeadForms.HoldsRow`: from 100 wide and 30 high; WR-194): the
+  [S-22110]'s under that, the clipboard its rows down to one ([S-24220]). Every other list keeps [S-22110]'s sizes.
+- **[S-24220]** **A list whose rows are their name alone is its rows in every card that holds one** (`HeadForms.HoldsRow`: from 100 wide and 30 high; WR-194): the
   clipboard, whose title bar joins from 110 x 100. From 60 wide its small face is the same rows of 30, on Caption, a line no longer than the 100-wide rows' so that no wider card cuts a letter more; in a card smaller than that it says
-  its first item ([S-22110]). Tests `HeadFormsTests.S24060_`, `ListFaceTests.S24060_`.
+  its first item ([S-22110]). Tests `HeadFormsTests.S24220_`, `ListFaceTests.S24220_`.
 - **[S-22722]** Under 160 wide (`HeadForms.HasSearch`) such a list's bar has no search button: it says how many there are.
 - **[S-22110]** **One face for every list's small forms** (`ListFaces`, `ListFace`): from 160 x 100, or 110 x 200, a list is its title bar and
   items; a Horizontal list, whose items stand beside one another, from 160 wide alone (`ListFace.Across`);
@@ -793,6 +793,8 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
 - **[S-22631]** **A history that is over** (`MeterFacts.Trend`, `MeterTrends`, drawn by `MeterTrendView`) fills a meter's bars' field, to the same margins:
   bars (as wide as the field gives them, the last the last value), the area under its line, or candles. It is scaled from its lowest, which keeps a fifth of the
   height, to its highest. Tests `MeterTrendTests.S22631_`.
+- **[S-23969]** **A few candles stay candles** (`MeterTrends.Candles`): a body fills its part of the width up to 11; in a wider part it is 11, or half the part where that is more, the first
+  at one side and the last at the other. Thirteen weeks in a wide card stood as thirteen blocks. Test `MeterTrendTests.S23969_`.
 - **[S-22632]** **A span not over yet** (`MeterTrend.Ahead`): the periods still to come keep their room, empty, at the end, and the moment under the
   pointer is read over what is drawn; a candle's wick stands on whole DIPs. Test `MeterTrendTests.S22632_`.
 

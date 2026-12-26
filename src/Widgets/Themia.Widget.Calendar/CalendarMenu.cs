@@ -77,12 +77,8 @@ internal static class CalendarMenu
         // [S-22926] Which days of the week it shows, a switch each from the week's first; the last one stays on.
         (CalendarSetting.ShownDays, CalendarWeekConfig week) => [ShownDays(menu, week)],
 
-        // [S-22925] The hours its days show. A start past the end takes it along, so the other line is said again.
-        (CalendarSetting.DayHours, CalendarWeekConfig week) =>
-        [
-            menu.Choice(Glyphs.Sun, CalendarStr.Calendar_Hours_From.Text(), HoursOf(0, 23), week.Hours.From, hour => Set(menu, week, week.Hours.Starting(hour))),
-            menu.Choice(Glyphs.Moon, CalendarStr.Calendar_Hours_To.Text(), HoursOf(1, 24), week.Hours.To, hour => Set(menu, week, week.Hours.Ending(hour))),
-        ],
+        // [S-22925] When its days start and end, each on the clock dial.
+        (CalendarSetting.DayHours, CalendarWeekConfig week) => DayLines(menu, week),
 
         (CalendarSetting.AgendaRange, CalendarAgendaConfig agenda) => [AgendaRange(menu, agenda)],
 
@@ -104,12 +100,24 @@ internal static class CalendarMenu
         return WidgetMenuLines.Submenu(Glyphs.ColumnsLayout, CalendarStr.Calendar_ShownDays.Text(), [.. lines], value: AlarmWords.Days(locale, week.ShownDays));
     }
 
-    private static List<(int, string)> HoursOf(int first, int last) => [.. Enumerable.Range(first, last - first + 1).Select(h => (h, ScheduleWords.Hour(Strings.Current, h)))];
-
-    private static void Set(WidgetMenuLines menu, CalendarWeekConfig week, DayHours hours)
+    /// <summary>[S-22925] [S-24012] One end may take the other along, so the other line is said again.</summary>
+    private static SettingsLine[] DayLines(WidgetMenuLines menu, CalendarWeekConfig week)
     {
-        week.Hours = hours;
-        menu.Outdate();
+        // The ends as they stand, not as a day: an end put back is no day with the other until the pick that follows.
+        DayHours Held() => new(week.DayStarts, week.DayEnds);
+
+        void Set(DayHours hours)
+        {
+            week.Hours = hours;
+            menu.Outdate();
+        }
+
+        var (from, to) = menu.Span(
+            (Glyphs.Sun, CalendarStr.Calendar_Hours_From.Text()), (Glyphs.Moon, CalendarStr.Calendar_Hours_To.Text()),
+            () => (week.DayStarts, week.DayEnds),
+            time => Set(Held().Starting(time)), time => Set(Held().Ending(time)),
+            (starts, ends) => (week.DayStarts, week.DayEnds) = (starts, ends), DayHours.Step);
+        return [from, to];
     }
 
     /// <summary>[S-3636] [S-20387] How far ahead the agenda looks, from today to a year: the slider with the steps ([S-20122]).</summary>

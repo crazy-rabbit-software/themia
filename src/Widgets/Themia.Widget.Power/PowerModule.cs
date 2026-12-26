@@ -19,7 +19,7 @@ namespace Themia.Widget.Power;
 /// [S-17400] [S-17401] The power button's actions as data, one row each (the seven kinds' that were, owner 2026-12-08: "One
 /// widget per thing; you pick WHAT it shows ... and its SHAPE ... in settings"): the action (its preset's key and the removed
 /// kind's id are its camelCase name), its add-page name and caption, its search words and its place among the power buttons.
-/// Its glyph is the view's (<see cref="PowerButtonView.Glyph"/>). The order here is the add page's.
+/// Its glyph is the action's (<see cref="PowerActionRules.Glyph"/>). The order here is the add page's.
 /// </summary>
 internal static class PowerActions
 {
@@ -48,7 +48,7 @@ internal static class PowerActions
         Key = e.Key,
         Label = e.Label,
         Description = e.Description,
-        Glyph = PowerButtonView.Glyph(e.Action),
+        Glyph = PowerActionRules.Glyph(e.Action),
         Keywords = e.Keywords,
         Add = new AddPlacement(AddFolderId.PowerButtons, 0, e.Rank),
         Apply = config => ((PowerButtonConfig)config).Action = e.Action,
@@ -103,7 +103,7 @@ public sealed class PowerModule : IWidgetModule
         }
 
         (PowerAction, string)[] actions = [.. PowerActions.All.Select(e => (e.Action, PowerActionRules.Label(e.Action)))];
-        menu.Lines.Add(menu.Choice(PowerButtonView.Glyph(power.Action), PowerStr.Power_Action_Label.Text(), actions, power.Action, value => power.Action = value));
+        menu.Lines.Add(menu.Choice(PowerActionRules.Glyph(power.Action), PowerStr.Power_Action_Label.Text(), actions, power.Action, value => power.Action = value));
     }
 }
 

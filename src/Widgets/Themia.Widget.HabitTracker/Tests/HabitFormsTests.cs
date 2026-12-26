@@ -93,6 +93,23 @@ public sealed class HabitFormsTests
         }
     }
 
+    /// <summary>Owner, 2026-12-26: "the habits shown in the grid should have proper spacing like other widgets in grid": a name touched the check under it.</summary>
+    [Fact]
+    public void S22684_named_checks_keep_their_distance_across_and_down()
+    {
+        foreach (var (width, height, count) in new[] { (290.0, 170.0, 5), (300, 200, 5), (420, 330, 9), (190, 260, 6) })
+        {
+            var plan = HabitCheckPlan.Of(width, height, count);
+            Assert.True(plan.Named, $"{width}x{height}");
+            var name = Math.Ceiling(FamilyType.Caption.LineHeight) + FamilySpace.S1;
+            Assert.All(plan.Cells, c => Assert.True(plan.Side + name <= c.Height + 0.01, $"{width}x{height}: a check and its name are taller than their cell"));
+            var (rows, columns) = (plan.Cells.Select(c => c.Y).Distinct().Order().ToList(), plan.Cells.Select(c => c.X).Distinct().Order().ToList());
+            Assert.True(rows.Count > 1 && columns.Count > 1, $"{width}x{height}: no grid");
+            Assert.All(rows.Zip(rows.Skip(1)), r => Assert.Equal(HabitCheckPlan.Down, r.Second - r.First - plan.Cells[0].Height, 3));
+            Assert.All(columns.Zip(columns.Skip(1)), c => Assert.Equal(HabitCheckPlan.Across, c.Second - c.First - plan.Cells[0].Width, 3));
+        }
+    }
+
     [Fact]
     public void S22682_a_name_stands_whole_or_as_its_first_word()
     {

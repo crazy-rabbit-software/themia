@@ -129,6 +129,12 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   them the dial (`ClockFace`; geometry `ClockDial`) that sets the tile chosen. The hours stand on one ring, on a 24-hour clock 1 to 12 outside and 13 to 00
   inside; an hour let go goes on to the minutes, a tile goes back. A press takes the number nearest it, a drag any minute; letting go stores, once.
   Any time is still typed in the row's box. Shut and opened again it starts at the hour. Left to right in every language. Tests `SettingsInputTests.S23310_`.
+- **[S-24010]** **No list of times** (owner, 2026-12-26: "times or ranges like that should never be selectable by just having a full list of them", WR-233): a time of the day, a part of the
+  day or a date is asked with the picker above, never as a choice, a slider's stops or a level of options, on a widget's page or the bar's. A few lengths of time (a graph's span, a cadence) and
+  days said from today ("In 3 days") are not times of the day. Test `SettingOwnershipTests.S24010_` reads every line of every kind, in each of its styles, and of every page.
+- **[S-24011]** **A dial can go by a step, and two times can be the ends of a span** (`SettingsMoment.Step`, `.Span`; `WidgetMenuLines.Span`): by the quarter of an hour it has four minutes, pressed,
+  dragged and by keys. An end that takes the other along moves it from where it stood as the dial opened, not from where the last touch left it (`MomentSpan.Pick`): six, then PM, sets six in the
+  evening and leaves the start alone. The hand goes to the time that was kept. Tests `SettingsInputTests.S24011_`, the calendar's `CalendarMenuTests.S24012_`.
 - **[S-23311]** **The dial's keys**: the arrows one hour or minute on or back, Page Up and Page Down half a day or five minutes, each hand round by
   itself; Enter goes from the hour to the minutes. Tests `SettingsInputTests.S23311_`.
 - **[S-23312]** **The date picker fills its card, and its title goes up** (owner, 2026-12-25: "the date picker should fill up more of the space, optionally show
@@ -933,14 +939,8 @@ entry of `EditBar.cs`. Tests `AddPageTests`, `AddMenuTests` (the tree), `ReadyMa
   GPU, network and screen-time readings and the system's lists and grids (`topProcesses`, `networkAdapters`,
   `screenTimeApps`) are System's own widgets (their `AddPlacement` in `AddFolderId.System`: the readings in its first group, the
   lists in its second), no family of their own (the untitled Processor, Graphics and network folders are gone), so the
-  gallery and search find each; the System tab's layout (`GalleryLayouts/system.json`) holds every one of them, the
-  readings in its first column, and shows **a few compositions** (owner, 2026-12-12, WR-84: "system gallery view should
-  show a few compositions as well and not just every widget under an own section necessarily"): touching cards, each a
-  group that picks and places as one ([S-17223]): the gauges over a graph, the network's graph over its adapters, screen
-  time's days over its apps, the memory's graph over the top processes (till then each list or grid stood alone in a
-  column of its own). The readings' rows stay apart, one under the other: an item of one fixed height takes a cell more
-  on a display whose grid is not a whole 10 DIPs, so rows stored touching would stand on each other there
-  ([S-16743]). The one-fact kinds stay in their facts' families, off the gallery.
+  gallery and search find each; how the System tab lays them is [S-23990] (its compositions of touching cards, 2026-12-12,
+  WR-84, are gone since 2026-12-26). The one-fact kinds stay in their facts' families, on the tab since then too.
   Tests `AddMenuTests.S3513_`, `AddPageTests`.
 - **[S-3513]** Search lists each widget once, at its home, and matches it on its name, keywords,
   kind, description and **the names of the folders it is in** (subject and family: [S-940]'s
@@ -1204,7 +1204,7 @@ band drawn on the page with the real pointer (Ctrl and Shift too), placing by a 
 Enter with the real listing, the badge following files
 added to and deleted from the desktop folder with the page open and shut, and a screen reader on the list.
 
-### The widget gallery ([S-14910]..[S-14917], [S-16400]..[S-16410], [S-16550]..[S-16566], [S-16721]..[S-16731], [S-16740]..[S-16747], [S-17160]..[S-17165], [S-17220]..[S-17226])
+### The widget gallery ([S-14910]..[S-14917], [S-16400]..[S-16410], [S-16550]..[S-16566], [S-16721]..[S-16731], [S-16740]..[S-16747], [S-17160]..[S-17165], [S-17220]..[S-17226], [S-23990]..[S-23993])
 
 The owner (2026-11-21): *"the add widget menu should be reworked: -dont delete anything of the current settings view yet,
 build a second independent page. -on the independent page it should bascially be a dashboard that you show with the
@@ -1283,8 +1283,8 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   Escape.
 - **[S-14912]** **Whole things, as a bento** (`WidgetGallery.Of`, `WidgetGallery.Lay`, pure, tested). A **category** is an
   add page subject (and More), its **pieces** the subject's ready-made groups and then its own widgets, in the add page's
-  order: whole things only. A family's small parts (a fact, a button, a line of text: the atoms) are left out; they are seen
-  whole in their groups (Start and desktop items stay the add page's). Every piece is **real cards on sample data**
+  order: whole things only. A family's small parts (a fact, a button, a line of text: the atoms) are left out of what a search
+  finds and of a tab laid automatically; a curated tab shows them too ([S-23980]) (Start and desktop items stay the add page's). Every piece is **real cards on sample data**
   ([S-11850], [S-11851]: a preview host with its own sample world, each view's sample): a widget one card, a ready-made group
   its widgets with their own settings laid as the panel it places ([S-2471]). How a category is laid is [S-16550]. A widget
   is drawn at its box, held to its sizing on this display (what is dragged out has the size shown); a ready-made group is
@@ -1520,8 +1520,8 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   widgets, but newly we also have the deskopt icons that we can add, so create a separate top menu entry for those, same gallery
   style though."*; *"not on home should also go into the new add icons menu"*): the bar's entry beside Add widget opens the same
   window, its beak under Add icon, over the same wallpaper with the same tabs and search. Two tabs. **This PC**: a new shortcut,
-  then every thing of this PC a desktop icon can stand for ([S-21760], [S-23220]): its drives, its Bluetooth devices, its saved
-  Wi-Fi networks and its network adapters, each in a group under a heading (a group with none has no heading), each drawn by the
+  then every thing of this PC a desktop icon can stand for ([S-21760], [S-23220]): its drives, its Bluetooth devices, its readings
+  ([S-24065]), its saved Wi-Fi networks and its network adapters, each in a group under a heading (a group with none has no heading), each drawn by the
   desktop's own icon view with its live state, ready to be placed and pointing at its thing already. **Not on <view>**: the page of
   [S-13700], with all it can do, its count on the tab. An icon is dragged onto the desktop
   (the gallery steps aside and is back after, as [S-13705]), placed by a double-click or Enter at the next free cells, and several
@@ -1535,9 +1535,15 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
 - **[S-23461]** **What is placed is marked**: a thing the view has an icon of already has a check at its corner, "On this
   view" for a screen reader, by its kind and which it is, never its name (`DeskThings.Same`). It can be placed again. The mark
   follows the view. Test `IconOffersTests.S23461_`.
-- **[S-23462]** **The groups** stand under one another, each from a row of its own, box against box as the desktop lays icons
-  (`IconOffers.Lay`); Up and Down go to the nearest icon across in the next row, over a heading too (`IconSheet.Beside`). Test
-  `IconOffersTests.S23462_`.
+- **[S-23462]** **The groups** each stand under a heading, box against box as the desktop lays icons (`IconOffers.Lay`), their places [S-24026].
+- **[S-24026]** **Groups side by side** (owner, 2026-12-26, of Add icon: "the general layout is just not good"): the groups fill the page's width, each as wide as its
+  icons (or its heading, where that is wider), and one that no longer fits beside the last starts the next row whole; a group of more
+  icons than a row holds takes the width in rows of its own. It holds for any number of groups and for the box of every icon size and
+  label layout. A heading is drawn as the icons' names are, so it reads on the wallpaper. Tests `IconOffersTests.S24026_`.
+- **[S-24027]** **Up and Down** go to the nearest icon that way with one above or under it, over a heading and across groups
+  (`IconSheet.Beside`); Left and Right follow the order. Test `IconOffersTests.S24027_`.
+- **[S-24028]** **Marks where they mean something**: the corner marks stand round the icon the pointer is on and the selected ones alone; what is on the view has
+  its check ([S-23461]).
 - **[S-23463]** **No icon in Add widget**: the kind of desktop icons is in no category, search or layout of the widget gallery
   (`WidgetDescriptor.IsDesktopIcon`, `ModuleCatalog.Picks`); fences are widgets and stay. Test `AddPageTests.S23463_`.
 - **[S-23470]** **Cards or Transparent** (owner, 2026-12-25: *"you should be able to show the gallery in card mode as it is now or also in
@@ -1547,9 +1553,27 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   on cards of their own ([S-20054]), on the well's wallpaper. The tab or search, and where it is scrolled to, stay. A widget added
   stands on the ground it was shown on, dragged, by Enter or into a lassoed area; where that is what Appearance's background
   gives anyway its fill stays Default and goes on following it (`WidgetGrounds.Shown`). The switch starts on what the
-  app-wide look says and keeps its place while the app runs; it is not saved. Not in the icon gallery. The search box makes the
+  app-wide look says and keeps its place while the app runs; it is not saved. The icon gallery has its icon layouts there instead
+  ([S-24040]), one component (`PictureSwitch`). The search box makes the
   room (narrowed to 200 at the least, with no hint too, `WidgetGallery.Head`), so the tabs stay in sight. Tests
   `WidgetGroundTests.S23470_`, `WidgetGalleryPlacementTests.S23470_`; `--render gallery` (`-transparent`), `--check gallery`.
+- **[S-24040]** **The icon layouts in Add icon** (owner, 2026-12-26: *"in the gallery on the topright for the add icon you should also be able
+  to set the layout like on the desktop for the preview, e.g. text under icon, text besides, etc."*): where the widget gallery has
+  Cards or Transparent ([S-23470]), before the search, the icon gallery has a switch of three small pictures: **Text below icons**,
+  **Text beside icons**, **Icons only** ([S-13970]'s, in the View menu's words). Both tabs show every icon in it, at the desktop's icon
+  size, in the box the desktop gives an icon of that layout (`UnplacedItems.Box`); a group's rows, the arrows, the band, the search and the
+  checks follow. What is selected stays selected. A check stands at its box's top end, with the name beside the icon at the icon's own corner, clear
+  of a long name. Tests `UnplacedItemsTests.S24040_`; `--check gallery`, `--render gallery` (`-icons-beside`, `-icons-icononly`,
+  `-icons-not-on-beside`, `-icons-not-on-icononly`).
+- **[S-24041]** **It is a preview**: a desktop icon has no layout of its own, the desktop has one for all of them ([S-13970]), so the switch
+  changes the page alone, never that setting, and an icon added lands in the desktop's layout. Dragged off the page it is drawn that way
+  from the first frame, in the box it lands in ([S-13708]). The switch starts on the desktop's layout and, as [S-23470]'s, keeps its
+  place while the app runs, both displays' galleries and both tabs together; it is not saved. `--check gallery` (`-icons-icononly-carried`).
+- **[S-24042]** **The scroll place over a switch**: the row of the icon that stood at the well's top is at the top again, its group's
+  heading with it; at the page's top it stays there. Switched again without scrolling, the same icon is kept, so going through the
+  layouts and back ends where it began (`IconSheet.TopAt`, `RowOf`). Tests `IconOffersTests.S24042_`.
+- **[S-24043]** **Icons only shows its name on the page too**, on the plate under the icon over its neighbours, while the icon is pointed at or has
+  the keyboard's focus ([S-13974]): the page lifts each icon's overhang over all of them, as a card's is ([S-13975]).
 - **[S-16730]** **The Not on view page has no title of its own** (owner, 2026-11-23, via the coordinator: the page showed its
   name twice, the tab's and its own): the tab says "Not on <view>" ([S-16727]); the page in the well starts with its search box
   or its icons. Its icons' area is still named so for a screen reader ([S-13711]).
@@ -1587,7 +1611,7 @@ auto for search"). Owning files: Core `Widgets/CuratedLayout.cs` (the model), `C
   heading over it, BodyStrong, `G.Heading` in rows; none, no heading), one cell apart; a section is widgets in reading order,
   each a pick (`clock`, `quickToggle/wifi`: a kind or its preset, [S-16685]), a style by its name, a config fragment over its
   default (all optional but the pick) and its card's size in whole cells (about 10 DIPs on every display). Its title over each
-  card ([S-16721]) where the layout says `titles` (Quick settings: no, its sections' headings say it).
+  card ([S-16721]) where the layout says `titles` (no shipped tab does: a card says its own name, or its section's heading does, [S-23983]).
 - **[S-16743]** **Each at its place** (since 2026-11-24, [S-17220]; packed in reading order before): never wider than its column
   (made narrower), held to its sizing on the display (`GallerySizes.Curated`). A widget with no place goes where the packer put
   every widget: the highest free spot of its column that holds it, the left-most of those, one cell from every other
@@ -1652,6 +1676,33 @@ able to set the width of a column in blocks exactly."*). Owning files as above; 
   blocks (a box: typed, Enter or leaving it sets it) and a plus (`CuratedEdits.Width`, 1..400); its right edge is a strip two
   blocks wide dragged to make it whole blocks wider or narrower, live, the width in blocks shown by the pointer as it goes; the
   columns right of it move, none narrows; one undo step a drag. Add column adds one `NewColumn` blocks wide.
+- **[S-23980]** **A tab is sections, and a card is its widget as it is** (owner, 2026-12-25: *"the gallery should show every individual widget and also every
+  layout of it. right now the widgets in the gallery are not layouted nicely in it. every widget has a header almost. this should not
+  be. you should try to nicely pack and display the widgets"*; of three arrangements drawn in the current files he chose *"1,
+  Sections"*; 2026-12-26: *"well you can obviously still show the headers of the widgets themselves. what was not that good before was just
+  that there was an additional header over almost every widget as well which i did not like."*). All of a widget's layouts (styles, presets, a chart's
+  looks) stand together, and what belongs together stands side by side.
+- **[S-23983]** **No second title.** A card shows its widget as it is by default, its own title bar with it: no file hides, moves or renames one
+  (no `head` in a card's `config`), and a widget taken from the gallery lands as it was shown ([S-14916]). Over the cards stands nothing more: the tab has no name
+  over each (`"titles": false`), and a section has a title only where its cards do not say their own name (the clocks, the dates, the icons, the
+  owner's groups in Quick settings), never one that repeats a word right under it. A section whose cards name themselves, in their title bar or
+  beside their one reading (*CPU speed 3.41 GHz*), has none: its place says that it is one.
+- **[S-23984]** **Packed.** One cell between two cards, no hole in a section, every column ending on one row, nothing wider than the view
+  at 1920 by 1080 (down it scrolls); a card is as large as suits what it shows, a list its title bar and whole rows ([S-20450]). The
+  one-reading kinds of a subject stand small and together under the widget they belong to. Quick settings is the owner's own
+  arrangement, a row of columns by look with the small buttons under them: it alone is not held to even feet, full sections and a widget's layouts side by side. Tests
+  `GallerySectionsTests.S23980_`, `S23983_`, `S23984_`.
+- **[S-23985]** **Once each** (owner, 2026-12-26: *"dont show the same layout of the same widget duplicate"*). A layout of a widget stands in one
+  card; another size, glyph or graph type is no other layout (the stock and the exchange rate stand once, with their candles). Quick settings'
+  small buttons, an icon alone, are the owner's own. Two kinds whose cards read the same count as one: the UV index, Sunrise and Sunset stand
+  with the air and the sun, not again with the weather. Test `S23985_`.
+- **[S-23981]** **A curated card is what its config says**: held to the sizing of its own config (`GallerySizes.Curated`; a hidden title bar
+  asks no room), and its sample stands from the first frame on. A one-reading card asked its feeds again with its first box
+  (`MetricView.ApplySize`), which dropped the sample already shown; its reach is one from the start now ([S-21971]). The Icon widget's
+  sample is the icon its config picked. Test `GallerySectionsTests.S23981_`; `--check gallery` reads every reading of the Weather tab.
+- **[S-23982]** **No widget is forgotten**: every kind of the build stands in a tab, every preset of it, in every style it has; a new one fails the
+  test until its tab's file has it. Left out, named in the test with why: the desktop icon (the icon gallery's, [S-23460]). Test
+  `GallerySectionsTests.S23982_`.
 - **[S-17164]** **Not on view's grid reaches the foot** (owner, 2026-11-23: *"not on home should have the grid expand all the
   way to the bottom as it does in other screens as well."*): with icons to show, the page's icons' area (and the desktop's
   grid drawn on it, [S-13712]) is at least as tall as the well leaves under its search box (`IconPageView.FillHeight`,
@@ -1707,6 +1758,30 @@ tests `CuratedBentoTests.S17220_`..`S17223_`, `S16746_`, `WidgetGalleryPlacement
 - **[S-17226]** **Volume in Quick settings** (owner, 2026-11-24: *"volume slider should go into the quick settings too"*): the
   Volume widget has its own section there, "Volume", under Brightness's, a wide box (its natural 300 × 60), drawn
   as Brightness's item so the two read as a pair ([S-22840]); no longer on Media. The Mixer stays on Media.
+
+System, Devices and Quick settings in sections (owner, 2026-12-25: *"the gallery should show every individual widget and also
+every layout of it. right now the widgets in the gallery are not layouted nicely in it. every widget has a header almost. this
+should not be. you should try to nicely pack and display the widgets"*; of three arrangements shown: *"1, Sections"*; 2026-12-26: *"you
+can obviously still show the headers of the widgets themselves"*, no additional one over them, [S-23983]). Only the
+layout files (`GalleryLayouts/system.json`, `devices.json`, `quickSettings.json`); tests `AddMenuTests.S17430_S23990_`.
+
+- **[S-23990]** **System is a table of readings.** Every style of a widget is a card of its own, one cell apart and never touching
+  (touching cards are one group, [S-17223]), each with its own title bar (its name and its value); no card or section has a title over
+  it, since every card of the tab says its own name. The ten readings come first, the bar chart, the gauge and the progress bar at the
+  same places in all of them, two readings beside each other, and all of them fit the view at 1920 by 1080; then the network adapters
+  and top processes beside screen time and its apps. Two columns (72 and 73 blocks) with even feet, as wide as that view.
+- **[S-23991]** **Devices & power** the same way, without a title over a card: the Bluetooth devices, the batteries and this PC's
+  battery in the first column, the drives, USB sticks and network drives in the second, each list's eight styles over the one device's
+  (or drive's) three; the three kinds of drives stand alike. A list's card holds its title bar and whole rows, high enough that it draws
+  its list and not its one line.
+- **[S-23994]** **No two styles look the same.** The row of icons and the grid of icons draw the same cells, so each stands in a card of
+  its own shape: the row wide and one cell high, the grid narrow and tall, its icons under each other (one column for two
+  drives, two for the devices).
+- **[S-23992]** **The one-fact widgets are on view**, at the end of their tab by family (CPU, memory, GPU, network and ping facts on
+  System; battery and drive facts on Devices): one-line cards 3 blocks tall, no title over them, their place alone groups them. A
+  battery's health and a drive's used and free space show their three styles there, laid as the other readings are.
+- **[S-23993]** **Quick settings stays as the owner arranged it**, his titles over the groups that need one; only Brightness and Volume
+  have none, which their own title bars say.
 
 Needs a live pass: the real drag with the mouse (the cards under the pointer from the press, the ghost on other displays and
 the release landing there, mixed DPI, a top or side taskbar), the wheel and the keys, a screen reader on the tabs, the

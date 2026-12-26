@@ -132,18 +132,14 @@ public sealed class StockTests
         Assert.Empty(config.Repair());
     }
 
+    /// <summary>Owner, 2026-12-26: "same goes for the exchange rate widget".</summary>
     [Fact]
-    public void S17702_candles_are_offered_only_where_there_are_periods()
+    public void S17702_every_subject_is_offered_candles_and_starts_with_them()
     {
-        Assert.Contains(ChartType.Candles, ((IChartLooks)new StockConfig()).ChartTypes);
-        foreach (var config in new StockConfig[] { new() { Market = QuoteMarket.Crypto, Chart = ChartType.Candles }, new() { Shows = StockShows.ExchangeRate, Chart = ChartType.Candles } })
+        foreach (var config in new StockConfig[] { new(), new() { Market = QuoteMarket.Crypto }, new() { Shows = StockShows.ExchangeRate } })
         {
-            Assert.Equal([ChartType.Bars, ChartType.Area, ChartType.Line], ((IChartLooks)config).ChartTypes);
-            Assert.Equal(ChartType.Bars, ChartLooks.Effective(config));
-
-            // Kept for when a stock is shown again.
-            Assert.Empty(config.Repair());
-            Assert.Equal(ChartType.Candles, config.Chart);
+            Assert.Equal([ChartType.Candles, ChartType.Bars, ChartType.Area, ChartType.Line], ((IChartLooks)config).ChartTypes);
+            Assert.Equal(ChartType.Candles, ChartLooks.Effective(config));
         }
     }
 

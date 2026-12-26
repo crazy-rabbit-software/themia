@@ -10,7 +10,14 @@
     "iconGallery.devices",
     "iconGallery.wifi",
     "iconGallery.adapters",
-    "iconGallery.placed"
+    "iconGallery.placed",
+    "iconGallery.system",
+    "iconGallery.quickSettings",
+    "iconGallery.power",
+    "iconGallery.weather",
+    "iconGallery.markets",
+    "iconGallery.calendarMail",
+    "iconGallery.music"
   ],
   "iconGallery.add": "Add icon",
   "iconGallery.thisPc": "This PC",
@@ -22,5 +29,12 @@
   "iconGallery.devices": "Devices",
   "iconGallery.wifi": "Wi-Fi networks",
   "iconGallery.adapters": "Network adapters",
-  "iconGallery.placed": "On this view"
+  "iconGallery.placed": "On this view",
+  "iconGallery.system": "System",
+  "iconGallery.quickSettings": "Quick settings",
+  "iconGallery.power": "Power",
+  "iconGallery.weather": "Weather",
+  "iconGallery.markets": "Markets",
+  "iconGallery.calendarMail": "Calendar and mail",
+  "iconGallery.music": "Music"
 }

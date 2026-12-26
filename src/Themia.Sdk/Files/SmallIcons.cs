@@ -40,7 +40,7 @@ public static class SmallIcons
     public static string Look(IDesktopItemConfig own)
     {
         ArgumentNullException.ThrowIfNull(own);
-        return string.Join('|', own.IconPicture, own.IconEmoji, own.Target, own.Thing?.Kind, own.Thing?.Id, own.Thing?.Volume, own.Thing?.Device, own.Thing?.Picture, own.Thing?.Medium);
+        return string.Join('|', own.IconPicture, own.IconEmoji, own.Target, own.Thing is { } thing ? DeskThings.Remembered(thing).Key : null);
     }
 
     /// <summary>The own icon under <paramref name="key"/> as an item: its name as drawn, its emoji, and what its icon is drawn from. <paramref name="own"/> null: what the key says.</summary>

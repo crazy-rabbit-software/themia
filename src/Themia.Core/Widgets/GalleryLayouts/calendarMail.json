@@ -1,8 +1,8 @@
 {
-  "titles": true,
+  "titles": false,
   "columns": [
     {
-      "width": 62,
+      "width": 82,
       "sections": [
         {
           "widgets": [
@@ -10,58 +10,76 @@
               "pick": "calendarWeek",
               "x": 0,
               "y": 0,
-              "w": 62,
-              "h": 26
+              "w": 52,
+              "h": 31
+            },
+            {
+              "pick": "calendarWeek",
+              "style": "blocks",
+              "x": 53,
+              "y": 0,
+              "w": 29,
+              "h": 31
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "calendar",
+              "style": "events",
+              "x": 0,
+              "y": 0,
+              "w": 82,
+              "h": 43
             },
             {
               "pick": "calendar",
               "x": 0,
-              "y": 30,
-              "w": 28,
-              "h": 26
-            },
-            {
-              "pick": "calendarYear",
-              "x": 30,
-              "y": 30,
-              "w": 32,
-              "h": 28
+              "y": 44,
+              "w": 52,
+              "h": 25
             },
             {
               "pick": "calendarStrip",
-              "x": 0,
-              "y": 60,
-              "w": 28,
-              "h": 13
+              "x": 53,
+              "y": 44,
+              "w": 29,
+              "h": 25
             }
           ]
-        }
-      ]
-    },
-    {
-      "width": 28,
-      "sections": [
+        },
         {
           "widgets": [
             {
-              "pick": "calendarDay",
+              "pick": "contacts",
+              "style": "grid",
               "x": 0,
               "y": 0,
-              "w": 28,
-              "h": 28
+              "w": 26,
+              "h": 43
             },
             {
-              "pick": "calendarAgenda",
-              "x": 0,
-              "y": 32,
-              "w": 28,
-              "h": 23
+              "pick": "contacts",
+              "x": 27,
+              "y": 0,
+              "w": 24,
+              "h": 27
             },
             {
-              "pick": "meeting",
-              "x": 0,
-              "y": 59,
-              "w": 28,
+              "pick": "contacts",
+              "style": "table",
+              "x": 52,
+              "y": 0,
+              "w": 30,
+              "h": 27
+            },
+            {
+              "pick": "contacts",
+              "style": "rowList",
+              "x": 27,
+              "y": 28,
+              "w": 55,
               "h": 15
             }
           ]
@@ -69,37 +87,56 @@
       ]
     },
     {
-      "width": 26,
+      "width": 30,
       "sections": [
         {
           "widgets": [
             {
-              "pick": "contacts",
+              "pick": "meeting",
               "x": 0,
               "y": 0,
-              "w": 26,
+              "w": 30,
               "h": 19
-            },
+            }
+          ]
+        },
+        {
+          "widgets": [
             {
-              "pick": "contact",
+              "pick": "calendarDay",
               "x": 0,
-              "y": 23,
-              "w": 26,
-              "h": 13
-            },
+              "y": 0,
+              "w": 30,
+              "h": 41
+            }
+          ]
+        },
+        {
+          "widgets": [
             {
-              "pick": "tasks",
+              "pick": "calendarAgenda",
               "x": 0,
-              "y": 40,
-              "w": 26,
-              "h": 18
+              "y": 0,
+              "w": 30,
+              "h": 28
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "calendarYear",
+              "x": 0,
+              "y": 0,
+              "w": 30,
+              "h": 54
             }
           ]
         }
       ]
     },
     {
-      "width": 25,
+      "width": 31,
       "sections": [
         {
           "widgets": [
@@ -107,14 +144,48 @@
               "pick": "email",
               "x": 0,
               "y": 0,
-              "w": 25,
-              "h": 23
+              "w": 31,
+              "h": 27
             },
+            {
+              "pick": "email",
+              "style": "table",
+              "x": 0,
+              "y": 28,
+              "w": 31,
+              "h": 24
+            }
+          ]
+        },
+        {
+          "widgets": [
             {
               "pick": "notifications",
               "x": 0,
-              "y": 27,
-              "w": 25,
+              "y": 0,
+              "w": 31,
+              "h": 31
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "tasks",
+              "x": 0,
+              "y": 0,
+              "w": 31,
+              "h": 36
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "contact",
+              "x": 0,
+              "y": 0,
+              "w": 31,
               "h": 23
             }
           ]

@@ -10,6 +10,7 @@ using Themia.Core.Model;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
@@ -69,7 +70,11 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
     }
 
     /// <summary>[S-20164] The title bar's own commands, then Refresh.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, .. Refresh];
+    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, .. Refresh, .. Icon];
+
+    /// <summary>[S-24078] The same stock, coin or rate as a desktop icon.</summary>
+    private IReadOnlyList<WidgetAction> Icon => _config.Shows == StockShows.ExchangeRate ? [DeskThingLines.Action(_host, DeskThings.Pair(_config.EffectiveBase, _config.EffectiveQuote))]
+        : _config.EffectiveSymbol.Length == 0 ? [] : [DeskThingLines.Action(_host, DeskThings.Stock(_config.EffectiveSymbol, _config.Market, _config.DisplayName))];
 
     /// <summary>[S-1311] Refresh: the network now, past the cache and any back-off.</summary>
     private IReadOnlyList<WidgetAction> Refresh => _config.Shows == StockShows.ExchangeRate
@@ -186,11 +191,8 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
 
         var problems = OnlineParts.Problems(held);
-        var offset = Now.Offset;
-        _history = rate.Days is { } days && days.Count == rate.History.Count
-            ? [.. rate.History.Select((v, i) => (PairRate.Noon(days[i], offset), ExchangeRules.Format(v), string.Empty))]
-            : [];
-        Show(AtInstant(StockFactRules.Rate(locale, _config, rate, Age(held, problems)), InstantCaption.Day), problems);
+        _history = [.. StockHistory.Of(_config, rate, Now.Offset).Select(s => (s, ExchangeRules.Format(s.Candle.Close), string.Empty))];
+        Show(AtInstant(StockFactRules.Rate(locale, _config, rate, Age(held, problems))), problems);
     }
 
     /// <summary>[S-1311] [S-20091] The price, or what the shares owned are worth; the period's bars the graph.</summary>
@@ -218,12 +220,12 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         var owned = _config.SharesOwned;
         var rates = _rates.Held?.Value;
         var shown = StockCurrency.Of(_config.Currency, quote.Currency, rates);
-        _history = [.. quote.Bars.Select(b =>
+        _history = [.. StockHistory.Of(_config, quote, TimeZoneInfo.Local).Select(s =>
         {
-            var (value, price) = StockFactRules.Said(locale, owned, b.Close, quote, shown);
-            return (DateTimeOffset.FromUnixTimeSeconds(b.Time), value, price);
+            var (value, price) = StockFactRules.Said(locale, owned, s.Candle.Close, quote, shown);
+            return (s, value, price);
         })];
-        Show(AtInstant(StockFactRules.Stock(locale, _config, name, quote, Now, TimeZoneInfo.Local, Age(held, problems), rates), InstantCaption.DayAndTime), problems);
+        Show(AtInstant(StockFactRules.Stock(locale, _config, name, quote, Now, TimeZoneInfo.Local, Age(held, problems), rates)), problems);
     }
 
     /// <summary>

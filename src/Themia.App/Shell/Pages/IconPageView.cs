@@ -38,6 +38,9 @@ internal sealed record IconPageModel(IReadOnlyList<IconOffer> Icons)
     /// desktop's own box): the cell each icon is drawn in, as on the desktop.
     /// </summary>
     public SizeDip Box { get; init; }
+
+    /// <summary>[S-24040] How each icon is drawn in that box: the desktop's icon size, in the layout the gallery's switch shows.</summary>
+    public DesktopLook Look { get; init; } = DesktopLook.Desktop;
 }
 
 /// <summary>What a page of Add icon does, given by its display.</summary>
@@ -59,8 +62,8 @@ internal sealed record IconPageCommands(
 
 /// <summary>
 /// [S-13700]..[S-13713] [S-23460]..[S-23462] A page of Add icon, in the gallery's well: the icons to place, each the desktop's own icon view (<c>.Icons.cs</c>)
-/// at the desktop's icon size in the box the desktop gives it, box against box in rows, a group under its heading
-/// (<see cref="IconOffers.Lay"/>), with the corner marks the desktop's icons show in edit mode (<see cref="IconMarks"/>): what is
+/// at the desktop's icon size in the box the desktop gives it, box against box, the groups side by side under their headings
+/// (<see cref="IconOffers.Lay"/>), one that is selected or pointed at with the corner marks of edit mode (<see cref="IconMarks"/>): what is
 /// seen is what is placed (owner, 2026-11-19: "it should show the icons exactly how they would look like on the desktop"). One the
 /// view has already carries a check ([S-23461]). They are selected as files are (<see cref="ItemSelection"/>: click,
 /// Ctrl/Shift+click, the desktop's band from empty room ([S-13714]), the arrows across and down the rows, Ctrl+A), painted in the
@@ -88,6 +91,9 @@ internal sealed partial class IconPageView : Grid, IDisposable
     /// <summary>[S-13707] The icons' corner marks, as the desktop's icons show them in edit mode, over the icons.</summary>
     private readonly IconMarks _marks = new();
 
+    /// <summary>[S-24043] What the icons draw past their boxes, over them all: icon only's name while one is pointed at, as on the desktop ([S-13975]).</summary>
+    private readonly Canvas _hangs = new() { IsHitTestVisible = false };
+
     private readonly Border _desk;
 
     /// <summary>[S-17164] How tall the room the page stands in is, DIPs (the gallery's well); 0: as tall as its icons.</summary>
@@ -107,6 +113,9 @@ internal sealed partial class IconPageView : Grid, IDisposable
     private IconPageModel _model = new([]);
     private string _filter = string.Empty;
     private bool _disposed;
+
+    /// <summary>[S-24028] The icon the pointer is on.</summary>
+    private string? _pointed;
 
     /// <summary>The icon a press is on and where it began.</summary>
     private (string Key, Windows.Foundation.Point At)? _press;
@@ -151,7 +160,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
         _desk = new Border
         {
             // The band on a canvas: drawn over the icons' area, it never asks for room of its own (no layout cycle).
-            Child = new Grid { Children = { _icons, _marks.Halos, _marks.Inks, new Canvas { IsHitTestVisible = false, Children = { _band } } } },
+            Child = new Grid { Children = { _icons, _marks.Halos, _marks.Inks, _hangs, new Canvas { IsHitTestVisible = false, Children = { _band } } } },
             Background = Fluent.Clear(),
             IsTabStop = true,
             UseSystemFocusVisuals = true,
@@ -194,6 +203,14 @@ internal sealed partial class IconPageView : Grid, IDisposable
             }
         }
     }
+
+    /// <summary>[S-24042] The first icon of the topmost row in sight with the page scrolled <paramref name="offset"/> down; null at the page's top.</summary>
+    internal string? TopAt(double offset)
+        => _icons.Sheet.TopAt(offset - _stack.Padding.Top) is { } at && at < _shown.Count ? _shown[at].Key : null;
+
+    /// <summary>[S-24042] How far down the page the row of the icon <paramref name="key"/> starts; its top for none.</summary>
+    internal double PlaceOf(string? key)
+        => key is not null && _shown.FindIndex(c => DesktopItemKeys.Comparer.Equals(c.Key, key)) is >= 0 and var at ? _stack.Padding.Top + _icons.Sheet.RowOf(at) : 0;
 
     /// <summary>[S-2327] The keyboard into the icons (Down from the search).</summary>
     public bool FocusIcons() => _shown.Count > 0 && _desk.Focus(FocusState.Keyboard);
@@ -240,6 +257,17 @@ internal sealed partial class IconPageView : Grid, IDisposable
 
     /// <summary>[S-23864] How many icons' views are drawn, for a check.</summary>
     internal int DrawnForCheck => _shown.Count(c => c.View is not null);
+
+    /// <summary>[S-24040] The boxes the icons stand in, in their order, and what each group's heading takes, for a check.</summary>
+    internal IconSheet SheetForCheck => _icons.Sheet;
+
+    /// <summary>[S-24040] The icon whose key the keyboard stands on, and what is selected, for a check.</summary>
+    internal string? FocusForCheck => _selection.Focus;
+
+    internal IReadOnlyList<string> SelectedForCheck => _selection.Selected;
+
+    /// <summary>[S-24040] A check's hand: a key pressed on the icons.</summary>
+    internal bool DebugKey(WidgetKey key) => Move(key, shift: false);
 
     /// <summary>[S-13713] Whether the page is lit as a drop target now (a check's question).</summary>
     internal bool DropShown => _dropMark.Visibility == Visibility.Visible;
@@ -352,12 +380,14 @@ internal sealed partial class IconPageView : Grid, IDisposable
             if (cell.View is { } view)
             {
                 (view.Width, view.Height) = (box.Width, box.Height);
+                Wear(view);
             }
             else
             {
                 bare.Add((cell, item));
             }
 
+            PlaceMark(cell.Placed);
             cell.Placed.Visibility = item.Placed ? Visibility.Visible : Visibility.Collapsed;
             AutomationProperties.SetName(cell.Root, item.Name);
             AutomationProperties.SetHelpText(cell.Root, item.Placed ? Str.IconGallery_Placed.Text() : string.Empty);
@@ -370,7 +400,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
         if (!_headings.Select(h => h.Group).SequenceEqual(headed))
         {
             _headings.Clear();
-            _headings.AddRange(headed.Select(g => (g, (FrameworkElement)WidgetGalleryView.Label(IconOffers.Heading(g)!, FamilyType.BodyStrong, "TextFillColorPrimaryBrush"))));
+            _headings.AddRange(headed.Select(g => (g, (FrameworkElement)Words(g))));
         }
 
         IReadOnlyList<UIElement> children = [.. _shown.Select(c => (UIElement)c.Root), .. _headings.Select(h => (UIElement)h.Label)];
@@ -431,12 +461,21 @@ internal sealed partial class IconPageView : Grid, IDisposable
             {
                 widget.Attach(_ticker, AppHost.NewIconWidget(_kind.Id, item, default, item.Key).Config);
             }
+
+            Wear(view);
+            if (view is IWidgetOverhang { Overhang: { } part })
+            {
+                _hangs.Children.Add(part);
+            }
         }
         catch (Exception ex)
         {
             Log.Error(Scope, "a desktop icon could not be drawn on Add icon; it shows the rest", ex);
         }
     }
+
+    /// <summary>[S-24040] <paramref name="view"/> drawn in the page's look, whatever the desktop's layout is.</summary>
+    private void Wear(FrameworkElement view) => (view as IDesktopIconView)?.PreviewLook(new HeldIconLook(_model.Look, null));
 
     /// <summary>An icon's box and the press it takes; its view follows (<see cref="MakeView"/>).</summary>
     private Cell? MakeCell(IconOffer item)
@@ -456,6 +495,8 @@ internal sealed partial class IconPageView : Grid, IDisposable
         root.PointerMoved += (_, e) => OnMoved(root, e);
         root.PointerReleased += (_, e) => OnReleased(key, root, e);
         root.PointerCaptureLost += (_, _) => _press = null;
+        root.PointerEntered += (_, _) => Point(key);
+        root.PointerExited += (_, _) => Point(null, key);
         root.AddHandler(DoubleTappedEvent, new DoubleTappedEventHandler((_, e) =>
         {
             e.Handled = true;
@@ -464,7 +505,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
         return new Cell(key, root, placed);
     }
 
-    /// <summary>[S-23461] The check on an icon the view has already: the accent's, at its box's top end.</summary>
+    /// <summary>[S-23461] The check on an icon the view has already: the accent's, placed by <see cref="PlaceMark"/>.</summary>
     private static Border PlacedMark()
     {
         var mark = new Border
@@ -473,9 +514,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
             Height = ShellMetrics.Bar.Badge,
             CornerRadius = new CornerRadius(ShellMetrics.Bar.BadgeRadius),
             Background = Family.Brush(ColourRole.Accent),
-            HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(Fluent.Space2),
             Child = new FontIcon
             {
                 Glyph = Glyphs.Done,
@@ -487,8 +526,24 @@ internal sealed partial class IconPageView : Grid, IDisposable
         return mark;
     }
 
-    private static void DropCell(Cell cell)
+    /// <summary>[S-24040] The check at its box's top end; with the name beside the icon at the icon's own corner, or it would stand on a long name.</summary>
+    private void PlaceMark(FrameworkElement mark)
     {
+        var look = _model.Look;
+        var beside = look.Drawn == DesktopIconLayout.Beside;
+        mark.HorizontalAlignment = beside ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        var across = DesktopCell.BesideInset + look.IconSide + Fluent.Space1 - ShellMetrics.Bar.Badge;
+        var down = Math.Max(0, ((_model.Box.Height - look.IconSide) / 2) - Fluent.Space1);
+        mark.Margin = beside ? new Thickness(across, down, 0, 0) : new Thickness(Fluent.Space2);
+    }
+
+    private void DropCell(Cell cell)
+    {
+        if (cell.View is IWidgetOverhang { Overhang: { } part })
+        {
+            _ = _hangs.Children.Remove(part);
+        }
+
         try
         {
             (cell.View as IWidgetView)?.Detach();
@@ -582,10 +637,16 @@ internal sealed partial class IconPageView : Grid, IDisposable
             return;
         }
 
+        e.Handled = Move(key, shift) || e.Handled;
+    }
+
+    /// <summary>The arrows and the rest of the keys that move or change the selection; the icon they land on is brought into sight.</summary>
+    private bool Move(WidgetKey key, bool shift)
+    {
         var box = _model.Box;
         var columns = UnplacedItems.Columns(_icons.ActualWidth, box.Width);
         var pageRows = Math.Max(1, (int)((XamlRoot?.Size.Height ?? box.Height) * ShellMetrics.Flyout.MostShare / Math.Max(1, box.Height)));
-        // [S-23462] Up and down go by where the icons stand: a group's last row may be short, and the next starts a row of its own.
+        // [S-24027] Up and down go by where the icons stand.
         var at = _selection.FocusIndex;
         var used = at >= 0 && key is (WidgetKey.Up or WidgetKey.Down or WidgetKey.FocusUp or WidgetKey.FocusDown)
             ? _selection.MoveTo(_icons.Sheet.Beside(at, down: key is WidgetKey.Down or WidgetKey.FocusDown), shift, focusOnly: key is WidgetKey.FocusUp or WidgetKey.FocusDown)
@@ -597,9 +658,9 @@ internal sealed partial class IconPageView : Grid, IDisposable
             {
                 cell.Root.StartBringIntoView();
             }
-
-            e.Handled = true;
         }
+
+        return used;
     }
 
     /// <summary>[S-13707] Every icon paints the selection as the page has it, in the desktop icon's look, its marks too.</summary>
@@ -615,8 +676,8 @@ internal sealed partial class IconPageView : Grid, IDisposable
     }
 
     /// <summary>
-    /// [S-13707] Each icon's corner marks round the box it is laid in, as the desktop draws an icon's in edit mode: neutral, a
-    /// selected one's in the accent (<see cref="IconMarks"/>).
+    /// [S-13707] [S-24028] The corner marks round the box of the icon pointed at, neutral, and of each selected one, in the accent, as the
+    /// desktop draws an icon's in edit mode (<see cref="IconMarks"/>); the rest stand plain.
     /// </summary>
     private void DrawMarks()
     {
@@ -629,11 +690,33 @@ internal sealed partial class IconPageView : Grid, IDisposable
         var boxes = new List<(DipRect Box, bool Selected)>(Math.Min(laid.Count, _shown.Count));
         for (var i = 0; i < laid.Count && i < _shown.Count; i++)
         {
-            boxes.Add((laid[i], _selection.IsSelected(_shown[i].Key)));
+            if (_shown[i].View is IWidgetOverhang { Overhang: { } part })
+            {
+                Canvas.SetLeft(part, laid[i].X);
+                Canvas.SetTop(part, laid[i].Y);
+            }
+
+            var (key, selected) = (_shown[i].Key, _selection.IsSelected(_shown[i].Key));
+            if (selected || DesktopItemKeys.Comparer.Equals(key, _pointed))
+            {
+                boxes.Add((laid[i], selected));
+            }
         }
 
         var scale = XamlRoot?.RasterizationScale ?? 1.0;
         _marks.Draw(boxes, scale);
+    }
+
+    /// <summary>[S-24028] The pointer came to the icon <paramref name="key"/>, or left <paramref name="from"/>.</summary>
+    private void Point(string? key, string? from = null)
+    {
+        if (key is null && !DesktopItemKeys.Comparer.Equals(_pointed, from))
+        {
+            return;
+        }
+
+        _pointed = key;
+        DrawMarks();
     }
 
     /// <summary>
@@ -748,6 +831,17 @@ internal sealed partial class IconPageView : Grid, IDisposable
     private Windows.Foundation.Point Inside(Windows.Foundation.Point at)
         => new(Math.Clamp(at.X, 0, Math.Max(0, _icons.Area.Width)), Math.Clamp(at.Y, 0, Math.Max(0, _icons.Area.Height)));
 
+    /// <summary>[S-24026] A group's heading: it stands on the wallpaper, so it is drawn as the icons' names are.</summary>
+    private static WallpaperLabel Words(IconGroup group) => new(FamilyType.BodyStrong)
+    {
+        Text = IconOffers.Heading(group)!,
+        Wraps = false,
+        MaxLines = 1,
+        Alignment = TextAlignment.Left,
+        VerticalAlignment = VerticalAlignment.Bottom,
+        Margin = new Thickness(Fluent.Space1, 0, Fluent.Space1, Fluent.Space1),
+    };
+
     /// <summary>A page card: the cards' fill and rim, radius 4.</summary>
     private static Border Card(UIElement child) => new()
     {
@@ -772,7 +866,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
     }
 
     /// <summary>
-    /// [S-13707] [S-23462] The icons in the desktop's boxes, each group from a row of its own under its heading
+    /// [S-13707] [S-24026] The icons in the desktop's boxes, the groups side by side, each under its heading
     /// (<see cref="IconOffers.Lay"/>), at the width it is given; as tall as they stand. Its children are the icons, then the
     /// headings. Each arrange hands its cells on (<see cref="Arranged"/>).
     /// </summary>
@@ -806,12 +900,12 @@ internal sealed partial class IconPageView : Grid, IDisposable
                 Children[i].Measure(i < Groups.Count ? new Windows.Foundation.Size(Box.Width, Box.Height) : new Windows.Foundation.Size(width, Heading));
             }
 
-            return new Windows.Foundation.Size(width, IconOffers.Lay(Groups, width, Box, Heading).Height);
+            return new Windows.Foundation.Size(width, Lay(width).Height);
         }
 
         protected override Windows.Foundation.Size ArrangeOverride(Windows.Foundation.Size finalSize)
         {
-            var sheet = IconOffers.Lay(Groups, finalSize.Width, Box, Heading);
+            var sheet = Lay(finalSize.Width);
             for (var i = 0; i < Children.Count; i++)
             {
                 var cell = i < sheet.Cells.Count ? sheet.Cells[i] : sheet.Headings[i - sheet.Cells.Count].Box;
@@ -826,6 +920,13 @@ internal sealed partial class IconPageView : Grid, IDisposable
             }
 
             return finalSize;
+        }
+
+        /// <summary>[S-24026] The sheet at <paramref name="width"/>: a heading's room as wide as its words were measured.</summary>
+        private IconSheet Lay(double width)
+        {
+            List<IconGroup> headed = [.. Groups.Distinct().Where(g => IconOffers.Heading(g) is not null)];
+            return IconOffers.Lay(Groups, width, Box, Heading, g => Children[Groups.Count + headed.IndexOf(g)].DesiredSize.Width);
         }
     }
 }

@@ -11,6 +11,7 @@ using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
+using Themia.Sdk.WinUI;
 using Windows.Foundation;
 
 namespace Themia.App.Services;
@@ -51,11 +52,14 @@ internal sealed partial class AppHost
     private DeskMenuFacts DeskFacts(IReadOnlyList<DeskIcon> icons)
     {
         var bin = HostRecycleBin.Instance;
+        var thing = icons is [{ Thing: true } one] ? DeskThingAt(one.Key) : null;
         return new DeskMenuFacts(RecycleBinState.CanEmpty(bin.Current, bin.Emptying), HostAppLayouts.Instance.CanEdit, HostFileClipboard.Instance.HasFiles,
-            CanEject: icons is [{ Kind: DeskIconKind.OwnDrive } drive] && DeskThings.CanEject(drive.Value, AppServices.Drives.Drives),
-            CanConnect: icons is [{ Kind: DeskIconKind.OwnWifi } wifi] && DeskThings.CanConnect(wifi.Value, NetworkLinkService.Shared.Last),
-            CanDisconnect: icons is [{ Kind: DeskIconKind.OwnWifi } joined] && DeskThings.CanDisconnect(joined.Value, NetworkLinkService.Shared.Last));
+            Thing: thing?.Commands, Acts: thing?.Act is not null, OpensNothing: thing?.OpensNothing == true);
     }
+
+    /// <summary>[S-24060] What the icon under <paramref name="key"/> can do with its live thing; null where no card shows it, or it is none.</summary>
+    private IDeskThingActs? DeskThingAt(string key)
+        => DeskPlace(key) is { } at && at.Surface.CardFor(at.Widget.Id)?.View is IDesktopIconView icon ? icon.Thing : null;
 
     /// <summary>Whether the desktop item <paramref name="key"/> is a folder, as the listing has it.</summary>
     private static bool IsDeskFolder(string key) => HostDesktopItems.Instance.Find(key)?.Kind == DesktopItemKind.Folder;
@@ -92,7 +96,8 @@ internal sealed partial class AppHost
                 command => RunDeskCommand(command, icons, menu),
                 () => single is { Kind: DeskIconKind.Item }
                     ? FileMenuEntries.OpenWith(HostExplorerMenus.Instance, HostFileOps.Instance, single.Value)
-                    : []);
+                    : [],
+                single is { Thing: true } ? DeskThingAt(single.Key)?.Act : null);
             if (surface is null || !surface.OpenMenuAtScreen(screenX, screenY, entries))
             {
                 Log.Warn(Scope, "the desktop icon menu did not open");
@@ -110,12 +115,13 @@ internal sealed partial class AppHost
     /// [S-5582] A desktop icon menu's lines for <see cref="ItemMenu"/>: the rule's lines through the one
     /// file menu builder, on the desktop. Static: the menu render draws them too.
     /// </summary>
-    internal static List<ItemMenuEntry> DeskMenuEntries(DeskMenu menu, bool opensFolder, Action<FileCommand> run, Func<IReadOnlyList<ItemMenuEntry>> openWith)
+    internal static List<ItemMenuEntry> DeskMenuEntries(DeskMenu menu, bool opensFolder, Action<FileCommand> run, Func<IReadOnlyList<ItemMenuEntry>> openWith, (string Glyph, string Text)? act = null)
         => FileMenuEntries.Of(menu.Lines, new FileMenuTarget(
             FileMenuPlace.Desktop,
             run,
             command => command == FileCommand.OpenWith ? openWith() : [],
-            opensFolder));
+            opensFolder,
+            act));
 
     /// <summary>
     /// [S-5582] One line of the desktop icon menu, carried out on <paramref name="icons"/> (the selection
@@ -126,6 +132,13 @@ internal sealed partial class AppHost
     {
         if (icons.Count == 0)
         {
+            return;
+        }
+
+        // [S-24060] What the thing of the one icon offered is its own to do.
+        if (icons is [{ Thing: true } thing] && DeskThingAt(thing.Key) is { } acts && acts.Commands.Contains(command))
+        {
+            acts.Run(command);
             return;
         }
 
@@ -146,22 +159,13 @@ internal sealed partial class AppHost
             case FileCommand.Rename:
                 Renaming.Begin(first.Key, null);
                 break;
-            case FileCommand.Eject:
-                HostLauncher.Instance.Eject(first.Value);
-                break;
-            case FileCommand.Connect:
-                _ = NetworkLinkService.Shared.ConnectAsync(first.Value);
-                break;
-            case FileCommand.Disconnect:
-                _ = NetworkLinkService.Shared.DisconnectAsync(first.Value);
-                break;
-            case FileCommand.Properties when first.Kind == DeskIconKind.OwnDrive:
+            case FileCommand.Properties when first.Rules?.ShellProperties == true:
                 HostFileOps.Instance.Properties([first.Value]);
                 break;
             case FileCommand.Delete or FileCommand.RemoveFromDesktop:
                 DeleteSelection(permanent: false);
                 break;
-            case FileCommand.Open or FileCommand.OpenLayout:
+            case FileCommand.Open or FileCommand.OpenLayout or FileCommand.Act:
                 OpenIcons(icons);
                 break;
             case FileCommand.Share:
@@ -229,6 +233,10 @@ internal sealed partial class AppHost
                     Log.Warn(Scope, "could not queue the shell's menu for the desktop icons");
                 }
 
+                break;
+            default:
+                // The thing it was offered for changed while the menu was open (a stick was taken out).
+                Log.Info(Scope, $"a desktop icon no longer offers '{command}'");
                 break;
         }
     }

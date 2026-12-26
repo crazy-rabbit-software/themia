@@ -39,9 +39,10 @@ public sealed record DeskThingPicture(string Glyph, DriveEntry? Drive = null, De
 /// <param name="Text">What is drawn.</param>
 /// <param name="Measure">What its room is measured with: a battery's figure as 100, so the wording never changes while it runs down.</param>
 /// <param name="Bolt">The charging bolt stands after it: the wording has no word for it.</param>
+/// <param name="Bare">[S-24022] An amount without its word: only an icon's cell too narrow for the word says it, as the picture of a large icon does.</param>
 /// <param name="Small">Drawn at the least type size: the shortest wording where it does not fit at the cell's own.</param>
 /// <param name="OwnLine">Only for a line of its own, never beside a name ("419 GB free of 931 GB").</param>
-public readonly record struct DeskThingWord(string Text, string Measure, bool Bolt = false, bool OwnLine = false, bool Small = false)
+public readonly record struct DeskThingWord(string Text, string Measure, bool Bolt = false, bool OwnLine = false, bool Small = false, bool Bare = false)
 {
     public DeskThingWord(string text)
         : this(text, text)
@@ -57,13 +58,8 @@ public readonly record struct DeskThingWord(string Text, string Measure, bool Bo
 /// <param name="Words">[S-21765] Its answer ("419 GB free", "80%", "Not plugged in"), the longest wording first; empty while there is none.</param>
 /// <param name="Tip">What the tip says of it, a line each.</param>
 /// <param name="Alarm">All is not well (a drive almost full, a battery low): the answer is semibold.</param>
-/// <param name="Faded">The picture is drawn faded: the thing is away.</param>
-/// <param name="Level">Its share, 0..1, where it has one: a drive's used space, what a battery has left.</param>
-/// <param name="LevelRole">The level's colour by the rule its card uses: the accent, Caution, Critical.</param>
+/// <param name="Shows">[S-24020] What its tile is a picture of; null: its glyph alone.</param>
 /// <param name="Dim">Its words and level are the last that could be read: drawn a text level quieter.</param>
-/// <param name="Busy">[S-23771] A drive that is being read or written now.</param>
-/// <param name="Graphed">[S-23772] Its traffic is its main picture, in place of a level.</param>
-/// <param name="Mark">[S-23771] The glyph of the one thing more to know of it: that it can be taken out, that it charges.</param>
 public sealed record DeskThingFace(
     DeskThingState State,
     string Name,
@@ -71,14 +67,26 @@ public sealed record DeskThingFace(
     IReadOnlyList<DeskThingWord> Words,
     IReadOnlyList<string> Tip,
     bool Alarm = false,
-    bool Faded = false,
-    double? Level = null,
-    ColourRole LevelRole = ColourRole.Accent,
-    bool Dim = false,
-    bool Busy = false,
-    bool Graphed = false,
-    string? Mark = null)
+    DeskTile? Shows = null,
+    bool Dim = false)
 {
+    /// <summary>[S-24020] What its tile is a picture of.</summary>
+    public DeskTile Tile => Shows ?? new PlainTile(Picture.Glyph);
+
+    /// <summary>The picture is drawn faded: the thing is away.</summary>
+    public bool Faded => State == DeskThingState.Away;
+
+    /// <summary>Its share, 0..1, where it has one (a drive's used space, what a battery has left, a network's signal): a List's row draws it as a bar.</summary>
+    public double? Level => Shows switch
+    {
+        LevelTile level => level.Share,
+        StepsTile steps => steps.On / (double)steps.Of,
+        _ => null,
+    };
+
+    /// <summary>The level's colour by the rule its card uses: the accent, Caution, Critical.</summary>
+    public ColourRole LevelRole => Shows is LevelTile level ? level.Role : ColourRole.Accent;
+
     /// <summary>The answer in its longest wording, or null.</summary>
     public string? Fact => Words.Count > 0 ? Words[0].Text : null;
 
@@ -86,8 +94,7 @@ public sealed record DeskThingFace(
     public bool SameAs(DeskThingFace? other)
         => other is not null && State == other.State && Name == other.Name && Picture.Key == other.Picture.Key
             && Words.SequenceEqual(other.Words) && Tip.SequenceEqual(other.Tip, StringComparer.Ordinal)
-            && Alarm == other.Alarm && Faded == other.Faded && Nullable.Equals(Level, other.Level) && LevelRole == other.LevelRole && Dim == other.Dim
-            && Busy == other.Busy && Graphed == other.Graphed && Mark == other.Mark;
+            && Alarm == other.Alarm && Tile == other.Tile && Dim == other.Dim;
 }
 
 /// <summary>
@@ -104,13 +111,7 @@ public static partial class DeskThings
     public static string Target(DeskThing thing)
     {
         ArgumentNullException.ThrowIfNull(thing);
-        return !thing.Chosen ? string.Empty : thing.Kind switch
-        {
-            DeskThingKind.Drive => thing.Id,
-            DeskThingKind.Wifi => WifiPage,
-            DeskThingKind.Adapter => NetworkPage,
-            _ => DevicesPage,
-        };
+        return thing.Chosen ? DeskThingRules.Of(thing).Target(thing) : string.Empty;
     }
 
     /// <summary>
@@ -120,8 +121,7 @@ public static partial class DeskThings
     public static string? NotOpened(Locale locale, DeskThing thing, string name)
     {
         ArgumentNullException.ThrowIfNull(thing);
-        return thing.Kind != DeskThingKind.Drive ? null
-            : Strings.Format(locale, Str.Desktop_Thing_NotOpened, ("name", name), ("why", Drive(locale, thing, [], read: true).Tip[0]));
+        return DeskThingRules.Of(thing).NotThere(locale, thing) is { } why ? Strings.Format(locale, Str.Desktop_Thing_NotOpened, ("name", name), ("why", why)) : null;
     }
 
     /// <summary>[S-21763] Whether the drive at <paramref name="root"/> can be ejected now: a removable one that is there ([S-4660]).</summary>
@@ -195,22 +195,7 @@ public static partial class DeskThings
     /// [S-21777] The picture of <paramref name="thing"/> by what is remembered of it, claiming nothing of whether it is there:
     /// for a rolled-up fence whose icons were not drawn yet, so nothing watches the thing.
     /// </summary>
-    public static DeskThingPicture Remembered(DeskThing thing)
-    {
-        ArgumentNullException.ThrowIfNull(thing);
-        if (thing.Kind is DeskThingKind.Wifi or DeskThingKind.Adapter)
-        {
-            return NetworkPicture(thing.Kind == DeskThingKind.Wifi ? AdapterMedium.Wireless : thing.Medium ?? AdapterMedium.Other);
-        }
-
-        if (thing.Kind != DeskThingKind.Drive)
-        {
-            return thing.Chosen ? PictureOf(thing, thing.Device) : new(Glyphs.Devices);
-        }
-
-        var drive = new DriveEntry(thing.Id, thing.Volume ?? VolumeKind.Fixed, DriveState.Pending);
-        return thing.Chosen ? new(DriveRules.Glyph(drive), drive) : new(Glyphs.Disk);
-    }
+    public static DeskThingPicture Remembered(DeskThing thing) => DeskThingRules.Of(thing).Remembered(thing);
 
     /// <summary>[S-21764] The kinds of device the user can say a device is, in the order the icon's page offers them.</summary>
     public static IReadOnlyList<DeviceKind> Kinds { get; } =
@@ -222,7 +207,7 @@ public static partial class DeskThings
     public static DeskThingFace Working(DeskThingFace face, DiskRates? rates)
     {
         ArgumentNullException.ThrowIfNull(face);
-        return face.State == DeskThingState.Here && rates is { } now && now.Total >= DiskRules.ChartFloor ? face with { Busy = true } : face;
+        return face.State == DeskThingState.Here && rates is { } now && now.Total >= DiskRules.ChartFloor ? face with { Shows = face.Tile with { Busy = true } } : face;
     }
 
     /// <summary>
@@ -259,14 +244,15 @@ public static partial class DeskThings
             var full = DriveRules.Pressure(drive) == MeterPressure.Critical;
             var percent = Formatting.Percent(locale, used);
             IReadOnlyList<DeskThingWord> words = drive.Free == 0 ? [new(Strings.Get(locale, Str.Desktop_Thing_Full))]
-                : full ? [new(Say(locale, Str.Desktop_Thing_OnlyFree, "free", free)), new(Say(locale, Str.Desktop_Thing_Free, "free", free))]
-                : [new(DriveRules.SpaceLine(locale, drive)) { OwnLine = true }, new(Say(locale, Str.Desktop_Thing_Free, "free", free))];
+                : full ? [new(Say(locale, Str.Desktop_Thing_OnlyFree, "free", free)), new(Say(locale, Str.Desktop_Thing_Free, "free", free)), new(free) { Bare = true }]
+                : [new(DriveRules.SpaceLine(locale, drive)) { OwnLine = true }, new(Say(locale, Str.Desktop_Thing_Free, "free", free)), new(free) { Bare = true }];
             return new(DeskThingState.Here, DriveRules.Title(locale, drive), shown, words,
                 [
                     Strings.Format(locale, Str.Desktop_Thing_Tip_Free, ("free", free), ("total", Formatting.Bytes(locale, drive.Total))),
                     Say(locale, full ? Str.Desktop_Thing_Tip_UsedFull : Str.Desktop_Thing_Tip_Used, "percent", percent),
                 ],
-                Alarm: full, Level: used, LevelRole: DriveRules.Role(drive), Mark: DriveRules.IsRemovable(drive) ? Glyphs.Eject : null);
+                Alarm: full,
+                Shows: new LevelTile(shown.Glyph, used, DriveRules.Role(drive)) { Number = TileNumber.Of(free), Mark = DriveRules.IsRemovable(drive) ? Glyphs.Eject : null });
         }
 
         // An empty reader and a share out of reach have no label to read: the last name stands.
@@ -400,7 +386,8 @@ public static partial class DeskThings
             : [Word(Str.Desktop_Thing_Battery), new(figure, whole)];
         var tip = Say(locale, charging ? Str.Desktop_Thing_Tip_BatteryCharging : low ? Str.Desktop_Thing_Tip_BatteryLow : Str.Desktop_Thing_Tip_Battery, "percent", figure);
         return new(DeskThingState.Here, name, picture, words, [tip, state],
-            Alarm: low && !charging, Level: percent / 100.0, LevelRole: DeviceItems.BatteryRole(percent, DeviceRules.LowBattery), Mark: charging ? Glyphs.ChargingBolt : null);
+            Alarm: low && !charging,
+            Shows: new LevelTile(picture.Glyph, percent / 100.0, DeviceItems.BatteryRole(percent, DeviceRules.LowBattery)) { Number = TileNumber.Of(figure, whole), Mark = charging ? Glyphs.ChargingBolt : null });
     }
 
     /// <summary>A device whose read failed: nothing of it but why, for the tip.</summary>
@@ -428,13 +415,13 @@ public static partial class DeskThings
 
     /// <summary>A thing that is away: why, then "Away".</summary>
     private static DeskThingFace Away(Locale locale, string name, DeskThingPicture picture, string why)
-        => new(DeskThingState.Away, name, picture, [new(why), new(Strings.Get(locale, Str.Desktop_Thing_Away))], [why], Faded: true);
+        => new(DeskThingState.Away, name, picture, [new(why), new(Strings.Get(locale, Str.Desktop_Thing_Away))], [why]);
 
     /// <summary>[S-23773] A share out of reach: faded as anything that is away, its short word another.</summary>
     private static DeskThingFace Unreachable(Locale locale, string name, DeskThingPicture picture, DriveEntry drive)
     {
         var why = DriveRules.SpaceLine(locale, drive);
-        return new(DeskThingState.Away, name, picture, [new(why), new(Strings.Get(locale, Str.Desktop_Thing_Offline))], [why], Faded: true);
+        return new(DeskThingState.Away, name, picture, [new(why), new(Strings.Get(locale, Str.Desktop_Thing_Offline))], [why]);
     }
 
     private static DeskThingFace Says(DeskThingState state, string name, DeskThingPicture picture, string word) => new(state, name, picture, [new(word)], [word]);
@@ -446,7 +433,7 @@ public static partial class DeskThings
     private static string Known(Locale locale, DeskThing thing) => thing.Name.Length > 0 ? thing.Name : Strings.Get(locale, Str.Desktop_Thing_UnknownDevice);
 
     /// <summary>[S-21764] The picture the user chose, else that of what the device is.</summary>
-    private static DeskThingPicture PictureOf(DeskThing thing, DeviceKind? kind)
+    internal static DeskThingPicture PictureOf(DeskThing thing, DeviceKind? kind)
     {
         var shown = thing.Picture ?? kind ?? DeviceKind.Unknown;
         return new(DeviceItems.Glyph(shown), Device: shown);
@@ -454,51 +441,16 @@ public static partial class DeskThings
 
     // ---- the words that fit ------------------------------------------------------------------------
 
-    /// <summary>
-    /// Makers a device's name may lose from its front where it does not fit ([S-21765]). Xbox is none: "Wireless C…" says less
-    /// than "Xbox Wirel…".
-    /// </summary>
-    private static readonly string[] Makers = ["Surface", "Microsoft", "Logitech", "Sony", "Bose", "Apple", "Samsung", "Google", "Jabra", "Razer", "Corsair", "SteelSeries", "Sennheiser", "Lenovo", "Dell", "HP", "JBL", "Beats"];
-
-    /// <summary>
-    /// [S-21765] The wordings of a thing's own name, the longest first; the last is cut where even it does not fit. A drive
-    /// loses its brackets, then its letter leads, so the letter is never what is cut; one with brackets of its own (a share's host) loses
-    /// those, then all but its letter; a device loses its maker's name.
-    /// </summary>
+    /// <summary>[S-21765] The wordings of a thing's own name, the longest first; the last is cut where even it does not fit.</summary>
     public static IReadOnlyList<string> Names(DeskThing thing, string name)
     {
-        ArgumentNullException.ThrowIfNull(thing);
         ArgumentNullException.ThrowIfNull(name);
-        if (thing.Kind == DeskThingKind.Drive)
-        {
-            var letter = thing.Chosen ? DiskRules.Instance(thing.Id) : string.Empty;
-            var brackets = $" ({letter})";
-            var at = letter.Length > 0 ? name.LastIndexOf(brackets, StringComparison.OrdinalIgnoreCase) : -1;
-            var plain = at > 0 ? name.Remove(at, brackets.Length) : string.Empty;
-            if (plain.Length == 0)
-            {
-                return [name];
-            }
-
-            // A share's host stands in brackets of its own: without them, never cut inside them.
-            var bracket = plain.IndexOf('(', StringComparison.Ordinal);
-            return bracket < 0 ? [name, $"{plain} {letter}", $"{letter} {plain}"]
-                : bracket > 0 ? [name, plain[..bracket].TrimEnd() + brackets, letter] : [name, letter];
-        }
-
-        if (thing.Kind is DeskThingKind.Wifi or DeskThingKind.Adapter)
-        {
-            // A network's name is the user's or the router's: no part of it is a maker's.
-            return [name];
-        }
-
-        var maker = Array.Find(Makers, m => name.Length > m.Length + 1 && name.StartsWith(m + " ", StringComparison.OrdinalIgnoreCase));
-        return maker is null ? [name] : [name, name[(maker.Length + 1)..]];
+        return DeskThingRules.Of(thing).Names(thing, name);
     }
 
     /// <summary>
     /// [S-21765] The answer's longest wording that fits <paramref name="room"/> whole, else its shortest at the least type size,
-    /// else none: a figure never stands without what it counts, and nothing is cut.
+    /// else none: nothing is cut.
     /// </summary>
     public static DeskThingWord? Answer(IReadOnlyList<DeskThingWord> forms, double room, Func<DeskThingWord, double> measure)
     {

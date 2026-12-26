@@ -115,7 +115,7 @@ public enum ColourRole
 
     /// <summary>
     /// [S-22956] The steps of a scale that is known by its colours (the air's index, the UV index, a pollen), the best first. Only a graph's regions and
-    /// what is filled of them: never a text, and never a load's, which stays <see cref="Accent"/>.
+    /// what is filled of them: never a text, and never a load's, which stays <see cref="Accent"/>. [S-24021] And a live icon's fill that warns.
     /// </summary>
     LevelGood,
 

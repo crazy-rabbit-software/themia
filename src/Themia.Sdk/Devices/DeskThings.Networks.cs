@@ -2,6 +2,7 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 
 namespace Themia.Sdk.Devices;
 
@@ -100,7 +101,7 @@ public static partial class DeskThings
         }
 
         var (name, shown) = (DeviceRules.DisplayName(adapter.Name), NetworkPicture(adapter.Medium));
-        return adapter.Connected ? On(locale, name, shown, null) with { Graphed = true } : NotOn(locale, name, shown, Str.Details_Disk_NotConnected);
+        return adapter.Connected ? On(locale, name, shown, null) with { Shows = new GraphTile(shown.Glyph, ItemGraph.Empty) } : NotOn(locale, name, shown, Str.Details_Disk_NotConnected);
     }
 
     /// <summary>[S-23772] The adapter whose traffic is <paramref name="thing"/>'s: itself, or the one that is on the Wi-Fi network; null while there is none.</summary>
@@ -128,15 +129,21 @@ public static partial class DeskThings
             return face;
         }
 
-        const double Widest = 999 * 1024.0 * 1024;
-        static string Longer(string a, string b) => a.Length >= b.Length ? a : b;
-        var (down, up) = (NetworkDetailRules.DownRate(locale, now.Down), NetworkDetailRules.UpRate(locale, now.Up));
-        var (most, mostUp) = (Longer(NetworkDetailRules.DownRate(locale, Widest), down), Longer(NetworkDetailRules.UpRate(locale, Widest), up));
         return face with
         {
-            Words = [new($"{down}  {up}", $"{most}  {mostUp}") { OwnLine = true }, new(down, most)],
+            Words = Rates(locale, now.Down, now.Up),
             Tip = now.LinkBitsPerSecond > 0 ? [.. face.Tip, Say(locale, Str.Desktop_Thing_Tip_LinkSpeed, "speed", NetworkDetailRules.LinkSpeed(locale, now.LinkBitsPerSecond))] : face.Tip,
         };
+    }
+
+    /// <summary>What comes in and what goes out, then what comes in alone, each measured at the widest rate of three figures.</summary>
+    private static IReadOnlyList<DeskThingWord> Rates(Locale locale, double comes, double goes)
+    {
+        const double Widest = 999 * 1024.0 * 1024;
+        static string Longer(string a, string b) => a.Length >= b.Length ? a : b;
+        var (down, up) = (NetworkDetailRules.DownRate(locale, comes), NetworkDetailRules.UpRate(locale, goes));
+        var (most, mostUp) = (Longer(NetworkDetailRules.DownRate(locale, Widest), down), Longer(NetworkDetailRules.UpRate(locale, Widest), up));
+        return [new($"{down}  {up}", $"{most}  {mostUp}") { OwnLine = true }, new(down, most)];
     }
 
     /// <summary>The face while there is no good read: nothing said before the first, why for the tip after a failed one.</summary>
@@ -156,15 +163,15 @@ public static partial class DeskThings
             signal is { } has
                 ? [state, Strings.Format(locale, Str.Desktop_Thing_Tip_Signal, ("bars", LocaleFormat.Integer(locale, has)), ("most", LocaleFormat.Integer(locale, MostBars)))]
                 : [state],
-            Level: signal / (double)MostBars);
+            Shows: signal is { } lit ? new StepsTile(picture.Glyph, lit, MostBars) : null);
     }
 
     /// <summary>A network this PC is not on: why, in short "Offline".</summary>
     private static DeskThingFace NotOn(Locale locale, string name, DeskThingPicture picture, Str key)
     {
         var why = Strings.Get(locale, key);
-        return new(DeskThingState.Away, name, picture, [new(why), new(Strings.Get(locale, Str.Desktop_Thing_Offline))], [why], Faded: true);
+        return new(DeskThingState.Away, name, picture, [new(why), new(Strings.Get(locale, Str.Desktop_Thing_Offline))], [why]);
     }
 
-    private static DeskThingPicture NetworkPicture(AdapterMedium medium) => new(DeviceItems.Glyph(medium), Medium: medium);
+    internal static DeskThingPicture NetworkPicture(AdapterMedium medium) => new(DeviceItems.Glyph(medium), Medium: medium);
 }

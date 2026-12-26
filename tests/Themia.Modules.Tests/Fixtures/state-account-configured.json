@@ -422,8 +422,8 @@
           "config": {
             "kind": "calendarWeek",
             "style": "hours",
-            "fromHour": 7,
-            "toHour": 20,
+            "dayStarts": "07:00",
+            "dayEnds": "20:00",
             "days": [
               "mon",
               "tue",
@@ -462,8 +462,8 @@
           "config": {
             "kind": "calendarWeek",
             "style": "blocks",
-            "fromHour": 8,
-            "toHour": 24,
+            "dayStarts": "08:00",
+            "dayEnds": "00:00",
             "weekFrom": "week",
             "accountIds": [],
             "calendars": {},

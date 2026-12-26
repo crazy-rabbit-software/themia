@@ -1,8 +1,35 @@
 {
-  "titles": true,
+  "titles": false,
   "columns": [
     {
-      "width": 27,
+      "width": 72,
+      "sections": [
+        {
+          "widgets": [
+            {
+              "pick": "stock/stock",
+              "x": 0,
+              "y": 0,
+              "w": 72,
+              "h": 22
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "stock/exchangeRate",
+              "x": 0,
+              "y": 0,
+              "w": 72,
+              "h": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 73,
       "sections": [
         {
           "widgets": [
@@ -10,68 +37,8 @@
               "pick": "rss",
               "x": 0,
               "y": 0,
-              "w": 27,
-              "h": 27
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 27,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "stock/stock",
-              "x": 0,
-              "y": 0,
-              "w": 27,
-              "h": 13
-            },
-            {
-              "pick": "stock/exchangeRate",
-              "x": 0,
-              "y": 17,
-              "w": 27,
-              "h": 13
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 27,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "stock/stock",
-              "x": 0,
-              "y": 0,
-              "w": 27,
-              "h": 6
-            },
-            {
-              "pick": "stock/exchangeRate",
-              "x": 0,
-              "y": 10,
-              "w": 27,
-              "h": 6
-            },
-            {
-              "pick": "stock/stock",
-              "x": 0,
-              "y": 20,
-              "w": 11,
-              "h": 10
-            },
-            {
-              "pick": "stock/exchangeRate",
-              "x": 13,
-              "y": 20,
-              "w": 11,
-              "h": 10
+              "w": 73,
+              "h": 45
             }
           ]
         }

@@ -24,7 +24,7 @@ namespace Themia.Modules.Tests;
 /// a higher level owns (a temperature scale, a clock, a week start, a cadence, a theme, a language).
 /// </summary>
 
-public sealed class SettingOwnershipTests
+public sealed partial class SettingOwnershipTests
 {
     /// <summary>A settings host that reaches nothing: enough to build the settings' lines and read their words.</summary>
     private sealed class QuietSettingsHost : ISettingsMenuHost, ILicenceMenuHost, IBackupMenuHost, IAboutMenuHost
@@ -176,10 +176,20 @@ public sealed class SettingOwnershipTests
         }
     }
 
+    /// <summary>[S-2306] Every page of the edit bar.</summary>
+    private static IEnumerable<SettingsLine> PageLines()
+    {
+        var settings = new QuietSettingsHost();
+        return new[]
+        {
+            SettingsPages.General(settings), SettingsPages.Accounts(settings), SettingsPages.Appearance(settings),
+            SettingsPages.Display(new QuietDisplayHost(settings.State)), SettingsPages.Views(new QuietViewsHost(settings.State)),
+        }.SelectMany(p => p.Sections).SelectMany(s => s.Lines);
+    }
+
     /// <summary>The words of every setting the bar's menus and the card's own rows set: what a widget's line may not be called.</summary>
     private static HashSet<string> OwnedWords()
     {
-        var settings = new QuietSettingsHost();
         var words = new HashSet<string>(StringComparer.CurrentCultureIgnoreCase);
         void Walk(IReadOnlyList<SettingsLine> lines)
         {
@@ -212,18 +222,7 @@ public sealed class SettingOwnershipTests
             }
         }
 
-        // [S-2306] Every page of the edit bar.
-        foreach (var page in new[]
-        {
-            SettingsPages.General(settings), SettingsPages.Accounts(settings), SettingsPages.Appearance(settings),
-            SettingsPages.Display(new QuietDisplayHost(settings.State)), SettingsPages.Views(new QuietViewsHost(settings.State)),
-        })
-        {
-            foreach (var section in page.Sections)
-            {
-                Walk(section.Lines);
-            }
-        }
+        Walk([.. PageLines()]);
 
         // The card's own rows ([S-3735], [S-3739]): Style, Header and the Appearance foot.
         words.UnionWith(
@@ -327,6 +326,88 @@ public sealed class SettingOwnershipTests
         Assert.True(unmarked.Count == 0, "a setting for all widgets not marked so, or a widget's own that is ([S-20661]): " + string.Join("; ", unmarked));
         Assert.True(links.Count == 0, "a widget links to a setting it follows (no link row, [S-3749]): " + string.Join("; ", links));
     }
+
+    /// <summary>
+    /// [S-24010] No line of any widget, in any of its styles, and none of the bar's pages lists times of the day, parts of it or dates to pick from: a
+    /// time is a <see cref="SettingsMoment"/> on the clock dial, a day one on the calendar.
+    /// </summary>
+    [Fact]
+    public void S24010_no_choice_lists_clock_times_or_dates()
+    {
+        var (seen, moments) = (0, 0);
+        var found = new List<string>();
+        void Judge(IEnumerable<SettingsLine> lines, string where)
+        {
+            foreach (var line in lines)
+            {
+                moments += line is SettingsMoment ? 1 : 0;
+                var here = where + " › " + line.Text;
+                if (Listed(line) is { Count: > 0 } options)
+                {
+                    seen++;
+                    if (ListsTimes(options))
+                    {
+                        found.Add(here + ": " + string.Join(", ", options.Take(4)));
+                    }
+                }
+
+                if (line.Children is { } children)
+                {
+                    Judge(children, here);
+                }
+            }
+        }
+
+        Judge(PageLines(), "settings");
+        foreach (var module in ModuleRegistry.Widgets.Where(m => !NeedsTheHost.Contains(m.Descriptor.Id.Value)))
+        {
+            var kind = module.Descriptor.Id.Value;
+            var styles = Themia.Core.Widgets.WidgetStyles.For(module.Descriptor.Id);
+            foreach (var config in styles.Select(s => Styled(module, s.Value)).Prepend(module.Descriptor.CreateDefault()))
+            {
+                var menu = new WidgetMenuLines(() => { }) { OpenSetting = _ => { } };
+                module.MenuLines(menu, config);
+                Judge(menu.StyleLines.Concat(menu.Lines), kind);
+            }
+        }
+
+        // The walk reads the lists, and the times that are picked as they should be.
+        Assert.True(seen > 100 && moments >= 4, $"only {seen} lists and {moments} times read");
+        Assert.True(found.Count == 0, "times are picked on the dial (menu.Time, menu.Span), dates on the calendar (menu.Date), never from a list ([S-24010]): " + string.Join("; ", found.Distinct()));
+    }
+
+    /// <summary>What a line lists to pick one of: a choice's options, a slider's stops, the options or commands of a level.</summary>
+    private static List<string> Listed(SettingsLine line) => line switch
+    {
+        SettingsChoice choice => [.. choice.Options.Select(o => o.Text)],
+        SettingsSteps steps => [.. steps.Stops.Select(s => s.Text)],
+        SettingsSubmenu level => [.. level.Lines.Where(l => l is SettingsRadio or SettingsCommand or SettingsToggle).Select(l => l.Text)],
+        _ => [],
+    };
+
+    /// <summary>Two of them say a time of the day or a date ("8 AM", "08:00 – 18:00", "24 Dec 2026"); one alone is an option that tells what it comes to.</summary>
+    private static bool ListsTimes(IEnumerable<string> options) => options.Count(o => ClockTime().IsMatch(o) || Date().IsMatch(o)) > 1;
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?<![\d:.])(?:[01]?\d|2[0-4])[:.][0-5]\d(?![\d:.])|\b\d{1,2}\s?[ap]\.?m\b|\b(?:noon|midnight|o'clock)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
+    private static partial System.Text.RegularExpressions.Regex ClockTime();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\b\d{4}-\d{2}-\d{2}\b|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? \d{1,2}\b|\b\d{1,2}\.? (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)")]
+    private static partial System.Text.RegularExpressions.Regex Date();
+
+    [Theory]
+    [InlineData(true, "8 AM", "9 AM")]
+    [InlineData(true, "08:00", "09:00")]
+    [InlineData(true, "Whole day", "08:00 – 18:00", "09:00 to 17:00")]
+    [InlineData(true, "Automatic", "Noon", "Midnight")]
+    [InlineData(true, "Dec 24", "Dec 25")]
+    [InlineData(true, "24 December", "25 December")]
+    [InlineData(false, "1 hour", "24 hours", "7 days")]
+    [InlineData(false, "Every 5 minutes", "Every 2 hours")]
+    [InlineData(false, "Today", "Tomorrow", "In 3 days")]
+    [InlineData(false, "24-hour clock", "12-hour clock")]
+    [InlineData(false, "Windows setting (3:05 PM)", "Off")]
+    [InlineData(false, "4K 3840 × 2160", "0.5", "1.25", "16:9")]
+    public void S24010_the_guard_knows_a_list_of_times_from_a_list_of_lengths(bool times, params string[] options) => Assert.Equal(times, ListsTimes(options));
 
     private static IEnumerable<SettingsLine> Links(IEnumerable<SettingsLine> lines)
         => lines.SelectMany(l => (l.LinkTo is not null ? [l] : Array.Empty<SettingsLine>()).Concat(l.Children is { } children ? Links(children) : []));

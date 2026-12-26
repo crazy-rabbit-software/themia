@@ -6,6 +6,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Readings;
@@ -23,6 +24,9 @@ internal sealed partial class MemoryMeter : MeterSource
 
     /// <inheritdoc />
     public override CardOpen? Opens(WidgetConfig config) => MemoryModule.Opens;
+
+    /// <summary>[S-24068] The memory in use as a desktop icon.</summary>
+    public override DeskThing? Icon(WidgetConfig config) => DeskThings.Of(Strings.Current, DeskReading.Memory);
 
     public override WidgetId Kind => new("memory");
 

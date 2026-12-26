@@ -36,6 +36,9 @@ public sealed record HabitCheckPlan(IReadOnlyList<GraphBox> Cells, double Side, 
     /// <summary>The part of a cell a check takes, its neighbours' distance the rest.</summary>
     private const double Part = 0.72, Alone = 0.9;
 
+    /// <summary>[S-22684] Between two checks with names: a name never touches the next one's, nor the check under it.</summary>
+    public const double Across = FamilySpace.S2, Down = FamilySpace.S4;
+
     /// <summary>The least a cell with a name is wide.</summary>
     private const double NamedFrom = 48;
 
@@ -52,10 +55,12 @@ public sealed record HabitCheckPlan(IReadOnlyList<GraphBox> Cells, double Side, 
             var best = (Side: 0.0, Lines: 1, Named: false);
             for (var lines = 1; lines <= shown; lines++)
             {
-                var (across, down) = (wide / Math.Ceiling((double)shown / lines), high / lines);
+                var columns = Math.Ceiling((double)shown / lines);
+                var (across, down) = (wide / columns, high / lines);
                 var name = Math.Ceiling(FamilyType.Caption.LineHeight) + FamilySpace.S1;
-                var named = across >= CardForms.Of(NamedFrom) && down - name >= FamilyShape.Icon;
-                var side = Math.Floor(Math.Min(across * Part, named ? down - name : lines == 1 ? down : down * Alone));
+                var (apart, under) = (Each(wide, columns, Across), Each(high, lines, Down));
+                var named = apart >= CardForms.Of(NamedFrom) && under - name >= FamilyShape.Icon;
+                var side = Math.Floor(named ? Math.Min(apart * Part, under - name) : Math.Min(across * Part, lines == 1 ? down : down * Alone));
                 if (side > best.Side)
                 {
                     best = (side, lines, named);
@@ -65,15 +70,19 @@ public sealed record HabitCheckPlan(IReadOnlyList<GraphBox> Cells, double Side, 
             if (best.Side >= FamilyShape.Icon || shown == 1)
             {
                 var columns = (int)Math.Ceiling((double)shown / best.Lines);
-                var (cell, line) = (wide / columns, high / best.Lines);
+                var (gap, gapDown) = best.Named ? (Across, Down) : (0.0, 0.0);
+                var (cell, line) = (Each(wide, columns, gap), Each(high, best.Lines, gapDown));
 
                 // A last line with fewer begins under the first check (WR-210).
-                return new([.. Enumerable.Range(0, shown).Select(i => new GraphBox(inset + (i % columns * cell), inset + (i / columns * line), cell, line))], best.Side, best.Named);
+                return new([.. Enumerable.Range(0, shown).Select(i => new GraphBox(inset + (i % columns * (cell + gap)), inset + (i / columns * (line + gapDown)), cell, line))], best.Side, best.Named);
             }
         }
 
         return new([], 0, false);
     }
+
+    /// <summary>One of <paramref name="count"/> along <paramref name="room"/>, <paramref name="gap"/> between two.</summary>
+    private static double Each(double room, double count, double gap) => Math.Max(1, (room - ((count - 1) * gap)) / count);
 
     /// <summary>A name in <paramref name="room"/>: whole, else its first word.</summary>
     public static string Short(string name, double room, Func<string, double> wide)

@@ -443,7 +443,6 @@
           ]
         },
         {
-          "title": "Brightness",
           "widgets": [
             {
               "pick": "brightness",
@@ -455,7 +454,6 @@
           ]
         },
         {
-          "title": "Volume",
           "widgets": [
             {
               "pick": "volume",

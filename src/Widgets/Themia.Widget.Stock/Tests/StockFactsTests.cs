@@ -109,16 +109,14 @@ public sealed class StockFactsTests
     }
 
     [Fact]
-    public void S21104_candles_are_drawn_from_whole_periods_only_and_reach_their_highest()
+    public void S21104_a_quote_s_own_periods_are_its_candles()
     {
         var config = new StockConfig { Symbol = "MSFT", Chart = ChartType.Candles };
-        Assert.Empty(Of(Quote(), config).Trend!.Periods);
-
         // The close the service puts in front of the bars is no trade of the span.
         var quote = Quote();
         var whole = quote with { Bars = [.. quote.Bars.Select(b => b with { Ohlc = new Candle(b.Close, b.Close + 1, b.Close - 1, b.Close) })] };
         var trend = Of(whole, config).Trend!;
-        Assert.Equal((TrendLook.Candles, 4, 5), (trend.Look, trend.Periods.Count, trend.Values.Count));
+        Assert.Equal((TrendLook.Candles, 4), (trend.Look, trend.Periods.Count));
         var bars = Of(whole, new StockConfig { Symbol = "MSFT", Chart = ChartType.Bars }).Trend!;
         Assert.Equal((TrendLook.Bars, 0), (bars.Look, bars.Periods.Count));
         Assert.Equal(TrendLook.Area, Of(whole, new StockConfig { Chart = ChartType.Area }).Trend!.Look);

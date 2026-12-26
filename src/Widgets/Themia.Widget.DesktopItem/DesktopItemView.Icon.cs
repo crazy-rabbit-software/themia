@@ -57,6 +57,7 @@ internal sealed partial class DesktopItemView
     private void KeepDragIcon()
     {
         var request = ++_dragIconRequest;
+        _dragIconOld = false;
         if (_cell.Icon.Ghost is { } pixels)
         {
             Keep(pixels);
@@ -180,7 +181,6 @@ internal sealed partial class DesktopItemView
         {
             _cell.Icon.Reset(_tile = new ThingTile(_look.IconSide));
             ShowTile();
-            ShowCourse();
         }
         else if (_config.IconEmoji is { } emoji)
         {
@@ -289,7 +289,6 @@ internal sealed partial class DesktopItemView
                 {
                     _ownPicture = source;
                     ShowTile();
-                    KeepDragIcon();
                 }
 
                 if (_tile is null && source is not null && _cell.Icon.Answers(request))

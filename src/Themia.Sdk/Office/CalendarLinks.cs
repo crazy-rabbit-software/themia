@@ -1,3 +1,4 @@
+using Themia.App.Services.Accounts;
 using Themia.Core.Accounts;
 using Themia.Core.Mail;
 using Themia.Sdk;
@@ -34,6 +35,18 @@ public static class CalendarLinks
         }
 
         return IsHttps(item.WebLink) ? item.WebLink!.Trim() : null;
+    }
+
+    /// <summary>
+    /// [S-24081] The page of <paramref name="account"/>'s calendar, or null where its provider has none (CalDAV). A personal Microsoft account's
+    /// is on outlook.live.com, a work or school one's on outlook.office.com, as its mail's compose page is ([S-558]).
+    /// </summary>
+    public static string? Page(AccountInfo account)
+    {
+        ArgumentNullException.ThrowIfNull(account);
+        return account.Provider == HostProviders.Microsoft ? MailLinks.IsPersonalAddress(account.Address) ? "https://outlook.live.com/calendar/" : "https://outlook.office.com/calendar/"
+            : account.Provider == HostProviders.Google ? MailLinks.IsAddress(account.Address) ? $"https://calendar.google.com/calendar/?authuser={MailLinks.PercentEncode(account.Address)}" : "https://calendar.google.com/calendar/"
+            : null;
     }
 
     /// <summary>Whether a link is one of the two shapes this class makes, checked on the literal string.</summary>

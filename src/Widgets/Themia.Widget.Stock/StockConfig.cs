@@ -37,7 +37,7 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
     /// <summary>[S-17700] What it shows: a stock (the default) or an exchange rate.</summary>
     public StockShows Shows { get; set; } = StockShows.Stock;
 
-    /// <summary>[S-17702] How its graph draws the history: candles (a stock's own periods), bars as the system widgets', a filled line, or the line alone.</summary>
+    /// <summary>[S-17702] How its graph draws the history: candles, bars as the system widgets', a filled line, or the line alone.</summary>
     public ChartType Chart { get; set; } = ChartType.Candles;
 
     /// <summary>Nothing is written in the graph (WR-187).</summary>
@@ -47,12 +47,11 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
         set { }
     }
 
-    IReadOnlyList<ChartType> IChartLooks.ChartTypes => HasPeriods ? Types : ChartLooks.Graphs;
+    IReadOnlyList<ChartType> IChartLooks.ChartTypes => Types;
 
-    /// <summary>[S-17702] A stock's; a history without periods has every graph's.</summary>
     private static readonly IReadOnlyList<ChartType> Types = [ChartType.Candles, .. ChartLooks.Graphs];
 
-    ChartType IChartLooks.DefaultChart => HasPeriods ? ChartType.Candles : ChartType.Bars;
+    ChartType IChartLooks.DefaultChart => ChartType.Candles;
 
     bool IChartLooks.OffersDetail => false;
 
@@ -113,10 +112,6 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
         ? Shows == StockShows.ExchangeRate
         : key is not ("stockSymbol" or "stockTimeframe") || Shows == StockShows.Stock;
 
-    /// <summary>[S-17702] Whether its history has each period's open, high, low and close: a listed symbol's; a coin's and a rate's has no candles.</summary>
-    [JsonIgnore]
-    public bool HasPeriods => Shows == StockShows.Stock && Market != QuoteMarket.Crypto;
-
     /// <summary>An unusable amount owned goes to none, an unpublished currency to its default, a subject or graph type this build does not draw to the default, each logged.</summary>
     public override IReadOnlyList<string> Repair()
     {
@@ -141,12 +136,7 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
             problems.Add($"stock: currency '{(currency.Length <= 8 ? currency : currency[..8])}' is not a published one; its own");
         }
 
-        // Candles are kept while a coin or a rate is shown, for when a stock is again.
-        if (!Types.Contains(Chart))
-        {
-            problems.AddRange(ChartLooks.Repair(this, "stock"));
-        }
-
+        problems.AddRange(ChartLooks.Repair(this, "stock"));
         problems.AddRange(RollUps.Repair(this, "stock"));
         return problems;
     }

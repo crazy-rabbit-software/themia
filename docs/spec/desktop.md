@@ -886,7 +886,7 @@ module's own.
   View › sets it ([S-5557], [S-23643]). The host puts it in force
   as it does the size (`DesktopCell.Apply`, `DesktopCell.CurrentLayout`) at start, in an import and **inside the very change
   that set it** (`AppHost.ApplyDesktopIconLook`), so the kind's sizing, the host's grid and every free icon's view
-  (the Unplaced icons page's too) read one value. Not an undo step. Tests `DesktopIconLayoutTests.S13970_`.
+  read one value; Add icon's page shows the layout of its own switch ([S-24040]). Not an undo step. Tests `DesktopIconLayoutTests.S13970_`.
 - **[S-13971]** **Each layout and size has its own cell** (`DesktopCell.Size(size, layout, lines)`, `Grid`): text below is
   Explorer's ([S-5601]: 60 × 84, 76 × 100, 124 × 148 at small, medium, large); **text beside** is the icon, its name's room
   (112, 136, 160) and the insets (4 round, 8 between): **160 × 40, 200 × 56, 272 × 104**, as tall as the icon or two
@@ -1433,7 +1433,7 @@ module's `FenceTests`.
   `DeskThingsTests.S21763_`, `DesktopCommandsTests.S21763_`.
 - **[S-21765]** **The words that fit**: a face gives its fact in several wordings, the longest first, and the cell draws the longest
   that fits whole (`DeskThings.Fit`), measured, so it holds in every language; a battery is measured as if it were full, so its
-  wording never changes while it runs down. An amount stands with its word at every size ("38 GB free", never "38 GB"); where the
+  wording never changes while it runs down. An amount stands with its word ("38 GB free") but on an icon too narrow for it and in a picture ([S-24022]); where the
   shortest wording does not fit at 12 it is drawn at 9, and where not even that fits the level stands alone with the name. A name too long loses a drive's brackets, then its letter leads and is never cut; one
   with brackets of its own (a share's host) is "media (Z:)", then "Z:", never cut inside a bracket; a device's loses its maker. A name the user gave is only ever cut. The short words, where the reason does not fit (80 wide, below the
   picture): **Away** for a drive or a device that is not there, **Offline** for a share out of reach; the tip keeps the whole reason.
@@ -1456,7 +1456,7 @@ module's `FenceTests`.
   way, with Wi-Fi off or among several it opens Windows' Wi-Fi page, an adapter Windows' network page. The menu of a Wi-Fi network has
   Connect or Disconnect, whichever can be done now, and else what a device's has ([S-21763]). A connection asked for here that does
   not come about is said in a notice; one of Windows' own attempts is not. Tests `DeskNetworksTests.S23222_`, `DesktopCommandsTests.S23222_`.
-- **[S-23224]** **A network's glyph** is that of what it runs over ([S-23770]). What it last ran over is remembered, so one that is gone keeps it.
+- **[S-23224]** **A network's glyph** is that of what it runs over ([S-24023]). What it last ran over is remembered, so one that is gone keeps it.
   Tests `DeskNetworksTests.S23224_`.
 - **[S-21770]** **A thing's cell** (`DeskThingCell`, `IconFacts`) is a file icon's whose name takes one line and whose second line is
   the fact; box, picture, highlight and the name's first line are the file icon's own ([S-13970]), its picture a tile ([S-23770]), and nothing moves when the
@@ -1482,16 +1482,36 @@ module's `FenceTests`.
   shadow its name has ([S-6733], `WallpaperGlyph`), so a white one reads on a light wallpaper; on a fence's ground it has none ([S-21750]).
 - **[S-23770]** **A live thing's picture is a small live widget** (owner, 2026-12-25: "right now the "device icon" widget looks exactly like the
   normal folder icon or file icon, this does not have to be the case … the only restraint … is basically that it has to have the fixed size and that
-  it needs to support the same layouts as the normal icons … you are allowed to add progress bars, graphs, other information, icons"): on a
-  card as large as a file's icon, in the theme's own ground so it reads on any wallpaper, the thing's glyph and round it the gauge's band
-  ([S-22606]) filled to its level: a drive's used space, a battery's charge, a Wi-Fi network's signal, in the colours the system widgets warn
-  in. The band is never drawn empty: a thing with no level is its glyph alone, larger. The places are pure (`DeskThingTile`), drawn by
-  `ThingTile`, which stands in the icon's slot, so selection, hover, rename, drag and fences are the one desktop icon's. The answer has its whole
-  line; the fences' Lists keep the glyph and the level apart ([S-21774]). Tests `DeskThingTileTests.S23770_`, `DeskThingCellTests.S23770_`.
-- **[S-23771]** **A mark and a light**: from the medium icon on, a drive that can be taken out has the eject mark in the band's open foot, a device that
-  charges the bolt. A drive's glyph is in the accent while 1 MB/s or more is read and written there, as the light on a drive. Tests
+  it needs to support the same layouts as the normal icons"): a tile as large as a file's icon, in the theme's own ground so it reads on any
+  wallpaper, that is the picture ([S-24020]..[S-24025]). It stands in the icon's slot, so selection, hover, rename, drag and fences are the one
+  desktop icon's; the fences' Lists keep the glyph and the level apart ([S-21774]). Tests `DeskThingCellTests.S23770_`.
+- **[S-23771]** **A mark and a light**: from the medium icon on, a drive that can be taken out has the eject mark at the tile's top end, a device that
+  charges the bolt. While 1 MB/s or more is read and written on a drive, a light stands there instead, as on a drive. Tests
   `DeskThingsTests.S23771_`.
-- **[S-23772]** **A network says what it moves**: a connected adapter's tile is its last minute, a column a slot, uploads on downloads in the second
+- **[S-24020]** **Live tiles** (owner, 2026-12-26: "go over all the icons again. they look bad at the moment. dont do the gauge look, the general layout
+  is just not good. … they dont actually have to look the same way as the other "icons", they should just behave the same way. for example you can
+  show a full-icon sparkline chart."; of the designs drawn: "A, live tiles"): what a tile shows is one closed set of pictures, `DeskTile`: a glyph
+  alone, a level, a course, a strength in steps, a switch, two lines (a clock), a leaf (a date), a sky, a picture. A thing's face says which
+  (`DeskThingFace.Tile`); no caller draws one itself. A thing that is away is its glyph alone, faded. Tests `DeskThingTileTests.S24020_`; every
+  picture in every size beside Windows' own icons: `--render tiles`.
+- **[S-24021]** **The whole tile is the picture** (`DeskThingTile`, pure; drawn by `ThingTile`): a level fills it from its foot, its edge a line; a course runs
+  from edge to edge; a strength's columns rise across it; a switch that is on is the accent all over. A fill is the accent at 0.4 over the ground, so the
+  text on it reads at 3 to 1 or more whatever accent the user has, in both themes; a level that warns is red or orange at 0.7, and
+  never under 8 % high. No level is no fill. No two parts that are read meet, at any size and level. Tests `DeskThingTileTests.S24021_`.
+- **[S-24022]** **A number is said once, and never stands across the level's edge**: whole in the fill, else whole over its edge. On a large icon a thing's
+  number is in the picture under its glyph and the label is the name alone; on a medium one a reading's number (a processor's load, a temperature) is the
+  picture, while a thing keeps its glyph and says the number in the label; on a small one every number is the label's. A unit that would shrink
+  the figure much is left out. A drive's amount in the label loses its word where only that fits ("38 GB"). Tests `DeskThingTileTests.S24022_`,
+  `DeskThingCellTests.S24022_`.
+- **[S-24023]** **Solid shapes**: drives, sticks, shares, discs, the devices and the networks have filled shapes of their own on the tile (`SolidGlyphs`), which
+  are told apart at 32 where the icon font's lines are not; any other glyph is the font's. The user's own picture or emoji stands in the glyph's place.
+  Test `DeskThingTileTests.S24023_`.
+- **[S-24024]** **A sky** is the colour of the weather, by day or night, with what stands in it (`SkyArt`) at the top end, over the temperature. Test
+  `DeskThingTileTests.S24024_`.
+- **[S-24025]** **Counting on is light**: a reading that only changes a level, a course or a number moves the parts that stand (`ThingTile.Show` says whether it
+  built anew); no part is made, the words are laid again only when they are others, and the picture a drag shows is taken when the pointer comes to
+  the icon, never with each reading.
+- **[S-23772]** **A network says what it moves**: a connected adapter's tile is its last minute from edge to edge, uploads on downloads in the second
   shade; an adapter and a Wi-Fi network this PC is on say "↓ 3.4 MB/s", where there is room both ways, in place of "Connected", and the tip the
   link's speed. The wording is measured at three figures, so it does not change with the rate. All of it is the hub's own network and disk
   samples, read only while the thing is there and its icon on a view that is shown. A saved network's lock and range are not said: Windows tells
@@ -1505,6 +1525,76 @@ module's `FenceTests`.
   the picture the user gave it, else the emoji, else its thing ([S-21777]) or its target's icon (`SmallIcons.Choose`). Once a card draws
   it, they draw what the card drew (`KeptIcons`), and draw it again when that picture, what it is drawn from, or the shell's icons change;
   the same picture again redraws nothing. Tests `SmallIconsTests`.
+- **[S-24060]** **A kind of thing is one contract in two halves** (owner, 2026-12-26: "see what widgets / items of widgets we can make into the
+  icon style as well"): its rules (`DeskThingRules` in the SDK: what its id may be, what it opens, its remembered picture, its name's
+  wordings, what it wants kept read, what Add icon offers of it) and its live half (`LiveThing` in the icon's module: its watch, its face, its
+  course, its menu's commands, its opening; `ThingKind`: its label, its Set up sentence, its page's lines). Nothing else asks which kind a thing
+  is: the desktop's commands and its opening ask the icon itself (`IDesktopIconView.Thing`, `IDeskThingActs`). Tests `DeskThingRulesTests`.
+- **[S-24061]** **An icon acts only when it is opened alone**: a saved network connects, a switch turns over, a power action runs. Of several icons
+  opened together each opens its place, and one that has none but its action (`DeskThingRules.Acts`) is left alone. Test
+  `DeskThingRulesTests.S24061_`. A held Enter or Space is one
+  press: the key's repeats are nobody's (`LeaseKeyRoute.Drop`), so a key resting on Shut down never confirms it. Test `LeaseKeyRoutingTests.S24061_`.
+- **[S-24062]** **An icon keeps its source as its widget does**: what a thing draws a history of is read on while its view is not shown
+  (`DesktopItemConfig` hands on `IReadsSystem` and `IInterests` from its thing's rules), a feed's answer is drawn inside the card's fault scope and
+  waits while nobody sees the card (`Ticker.Guard`), and any number of icons over one source cost its one read. Tests
+  `DeskThingRulesTests.S24062_`, `ThingKindTests.S24063_`.
+- **[S-24064]** **What of a thing**: a thing that has more than one keeps which beside its id (`DeskThing.Which`: the host a ping asks, a graphics or
+  network adapter). Two icons are of the same thing only where that is the same too (`DeskThings.Same`, the offer's id). One stored that cannot be any
+  is dropped at load, said, and the thing's own choice stands (`DeskThingRules.UsableWhich`). Tests `DeskReadingTests.S24064_`.
+- **[S-24065]** **A reading of this PC is an icon** (owner, 2026-12-26: "for example you can show a full-icon sparkline chart"): CPU, Memory, GPU, Network,
+  Battery, CPU temperature, GPU temperature and Ping (`DeskReading`), under System on Add icon. Add icon offers the battery and the temperatures only
+  where this PC reports them: each source is asked once as the page opens and let go of at its first answer (`ReadingFactsOnce`). The page's own icons,
+  and one under the pointer, show a made-up PC's figures (`DeskThings.SampleRead`), so opening the page starts no reading and sends no probe. Tests
+  `DeskReadingTests.S24065_`, `IconOffersTests.S24065_`; `--render widget DesktopItem --state cpu` and the others.
+- **[S-24066]** **What a reading's icon shows**: its figure, in the wording and the colour its widget has, over its last minute (a load, the traffic, a
+  host's answers), or a level (memory, the charge, a temperature against 100 °C). It watches the hub's feed and series its widget watches
+  (`DeskThings.ReadingWants`), so both cost one read. Without a first read it says nothing; one that failed keeps the last, dimmed; what this PC does not
+  have is faded with why: "No battery", "Not reported", "Not connected", "No graphics adapter", a host that does not answer "Offline". Tests
+  `DeskReadingTests.S24066_`.
+- **[S-24067]** **Opening a reading** opens what its widget opens: Task Manager, Windows' network page, its battery page. Its page has the reading and, where
+  there is one to choose, the host, the graphics adapter or the network adapter. Test `ThingMenuTests.S24063_`.
+- **[S-24068]** **"Show as desktop icon"** stands in the card menu of the widgets of the same readings (CPU, Memory, GPU, Network, Battery, Ping, CPU
+  temperature, GPU temperature), of the host or adapter the widget has (`MeterSource.Icon`, `SystemMetricPart.Icon`).
+- **[S-24069]** **A quick setting is an icon**: every one the quick setting widget switches ([S-3900]), under Quick settings on Add icon. Its tile is lit
+  while it is on, its label says On or Off. One that cannot be switched is faded with why ("Not on this PC", "Docked", "No device"), one Windows did not
+  switch says "Not switched", and until Windows has answered nothing is claimed. It reads the one source its widget reads ([S-3907]). Add icon's page
+  asks Windows for none of them: it shows a usual PC's. Tests `DeskSwitchTests.S24069_`.
+- **[S-24070]** **What an icon that acts does**: a click selects, a double-click acts (or a click, by Open items with on its page, which only these and
+  own icons have). Its menu says it in place of Open: "Turn on", "Turn off", "Shut down"; nothing while nothing can be done. A quick setting's menu has
+  Open settings, its page of Windows, which a double-click opens too where it cannot be switched. Test `DeskSwitchTests.S24070_`.
+- **[S-24071]** **A power action is an icon** ([S-1910]), under Power on Add icon; hibernation only where this PC can. At rest it says nothing. Shut down,
+  restart, sign out and hibernate arm at the first double-click: the tile fills red and the label says "Again to shut down" for five seconds
+  ([S-1913]), and a second one runs it. A run that failed says why. Tests `DeskSwitchTests.S24071_`.
+- **[S-24072]** "Show as desktop icon" stands in the card menu of the quick setting and the power button widgets.
+- **[S-24074]** **The weather of a place is an icon**: its tile is the sky there and the temperature, night by the sun at the place, its label the sky and the
+  figure where the tile does not say it. It is known by the place's coordinates, reads what the Weather widget reads at the same place, and opens the
+  place's forecast. Tests `DeskWebTests.S24074_`.
+- **[S-24075]** **A stock, a coin and an exchange rate are icons**: the day of a stock or a coin, the ninety days of a rate, from edge to edge of the tile,
+  green or red by the change (a rate that moved less than 0.1% has none, [S-21109]); the label says the change of a stock, the figure of a rate, and both
+  where there is room. A stock is called by its symbol, a coin by its name. Each opens its page on the web. Tests `DeskWebTests.S24075_`.
+- **[S-24076]** **An answer that could not be renewed** stands, quieter, its tip saying since when and why; without any the tile is faded and the label says
+  "Offline", "No answer" or "No data". While the first is on its way nothing is claimed. Test `DeskWebTests.S24076_`.
+- **[S-24078]** "Show as desktop icon" stands in the card menu of Weather now and of the stock and the exchange rate widget, of the same place, symbol or
+  pair. A weather widget on Use my location has none: the PC's place is stored nowhere ([S-2853]).
+- **[S-24079]** **Today's calendar is an icon**: a leaf with the month and the day, which needs no account. With one signed in its label says the event that
+  matters now ([S-4821]) on the event's own day ("11:00 Standup", "Now Standup"), its tip says it whole and when. It reads all accounts, or one.
+  A failed sync leaves the event, quieter, and the tip says why. Tests `DeskCalendarTests.S24079_`.
+- **[S-24080]** **A name on a label may be cut**, an event's or a song's: a letter shorter at a time and ending in "…", never to fewer than a few letters. Figures and
+  states are never cut ([S-21765]). Test `DeskCalendarTests.S24080_`.
+- **[S-24081]** **Opened, the calendar's icon** opens that event in its calendar, without one the calendar's page of its account, without an account the
+  Accounts page. Its menu has Join while the event is an online meeting, and Refresh. Test `DeskCalendarTests.S24081_`.
+- **[S-24082]** "Show as desktop icon" stands in the card menu of the calendars, of Event and of Date: the calendar's icon, of the widget's account where it has one.
+- **[S-24084]** **What is playing is an icon**: its tile is the song's cover (the note until it is read), its label the song, its tip the artist, the player and whether it is paused.
+  With nothing playing it is the note alone. It is told by Windows' media session, asked nothing on a clock. "Show as desktop icon" stands in the card
+  menu of Now playing. Tests `DeskPlayingTests.S24084_`.
+- **[S-24085]** **Opened, it opens the player.** Its menu has Play or Pause, Next and Previous, each while the player takes it. Where opening a live icon would open nothing
+  now (nothing is playing, a calendar without a page), the menu's Open is greyed. Tests `DeskPlayingTests.S24085_`, `DesktopCommandsTests.S24085_`.
+- **[S-24086]** **The unread emails are an icon**: how many the inboxes of all accounts have, or of one, as each server counts them, not only those Themia has loaded. Over
+  999 it says "999+", the tip the whole figure; with none unread it is the envelope alone. A count an account is missing from is quieter and the tip says
+  whose and why. It reads the feed the Mail widget reads, asks for no further permission and changes no email. "Show as desktop icon" stands in the
+  card menu of Mail. Tests `DeskMailTests.S24086_`.
+- **[S-24087]** **Opened, the mail's icon** opens the inbox on the web, of the first account with something unread; without an account the Accounts page. An IMAP
+  account has no such page: with it alone the menu's Open is greyed. Test `DeskMailTests.S24087_`.
 - **[S-13019]** **A fence's items stand as the free icons do** (the owner, 2026-11-19: "the fence items should also not have
   any additionaly spacing to the outside, the selection should look the same and the behaviour should be made similar to
   how the desktop icons behave"): they are desktop icons, each in the icon box of the fence's own item size and style
