@@ -15,6 +15,12 @@ public enum ScreenTimeLoadOutcome
 
     /// <summary>The file could not be used. It was set aside and an empty history started, loudly.</summary>
     Recovered = 2,
+
+    /// <summary>
+    /// [S-24323] The file is there and could not be read (another program holds it). It stays as it is, and nothing may be
+    /// written over it by who got this outcome.
+    /// </summary>
+    Unread = 3,
 }
 
 /// <summary>The on-disk shape. Every collection is nullable so "missing" can be told from "empty".</summary>
@@ -84,13 +90,13 @@ public static class ScreenTimeStore
                 return (new ScreenTimeTracker(), ScreenTimeLoadOutcome.Fresh);
             }
 
-            json = File.ReadAllText(path);
+            json = AtomicFile.ReadText(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // Unreadable is not corrupt: the file may be fine and merely locked, so it stays put.
-            Log.Warn(Scope, $"could not read {path}; starting with an empty history", ex);
-            return (new ScreenTimeTracker(), ScreenTimeLoadOutcome.Recovered);
+            Log.Error(Scope, $"could not read {path}; nothing is saved over it until Themia starts again", ex);
+            return (new ScreenTimeTracker(), ScreenTimeLoadOutcome.Unread);
         }
 
         if (Parse(json) is { } tracker)
