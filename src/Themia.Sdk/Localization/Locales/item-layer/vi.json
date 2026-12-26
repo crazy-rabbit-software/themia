@@ -1,7 +1,6 @@
 {
   "shell.items.background": "Nền mục",
   "shell.items.text": "Màu chữ của mục",
-  "shell.items.textShort": "Chữ của mục",
   "shell.fill.transparent": "Trong suốt",
   "shell.fill.opacity": "Độ mờ đục",
   "shell.fill.withOpacity": "{colour}, {percent}"

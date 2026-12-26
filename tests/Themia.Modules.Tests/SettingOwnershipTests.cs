@@ -228,7 +228,7 @@ public sealed partial class SettingOwnershipTests
         words.UnionWith(
         [
             Str.Styles_Label.Text(),
-            Str.Widget_Align_Label.Text(), Str.Shell_Items_Background.Text(), Str.Shell_Items_TextShort.Text(), Str.Shell_Fill_Image.Text(),
+            Str.Widget_Align_Label.Text(), Str.Shell_Items_Background.Text(), Str.Shell_Items_Text.Text(), Str.Shell_Fill_Image.Text(),
             Str.Widget_Scale_Label.Text(), Str.Settings_Section_Appearance.Text(),
         ]);
         return words;

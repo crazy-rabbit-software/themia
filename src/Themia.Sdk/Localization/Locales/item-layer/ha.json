@@ -1,7 +1,6 @@
 {
   "shell.items.background": "Bayan abubuwa",
   "shell.items.text": "Launin rubutun abubuwa",
-  "shell.items.textShort": "Rubutun abubuwa",
   "shell.fill.transparent": "Mai bayyanawa",
   "shell.fill.opacity": "Duhu",
   "shell.fill.withOpacity": "{colour}, {percent}"

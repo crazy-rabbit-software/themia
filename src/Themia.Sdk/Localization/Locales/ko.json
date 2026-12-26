@@ -100,7 +100,6 @@
   "settings.style.startupAnim.hyperspace": "하이퍼스페이스",
   "settings.style.startupAnim.hacker": "해커",
   "settings.style.borderWidth.label": "테두리 두께",
-  "settings.style.borderOpacity.label": "테두리 불투명도",
   "settings.style.solid": "실선",
   "settings.style.dashed": "파선",
   "settings.style.dotted": "점선",

@@ -1,7 +1,6 @@
 {
   "shell.items.background": "Background ng mga item",
   "shell.items.text": "Kulay ng teksto ng item",
-  "shell.items.textShort": "Teksto ng item",
   "shell.fill.transparent": "Transparent",
   "shell.fill.opacity": "Opacity",
   "shell.fill.withOpacity": "{colour}, {percent}"

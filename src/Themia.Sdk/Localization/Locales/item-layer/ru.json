@@ -1,7 +1,6 @@
 {
   "shell.items.background": "Фон элементов",
   "shell.items.text": "Цвет текста элементов",
-  "shell.items.textShort": "Текст элементов",
   "shell.fill.transparent": "Прозрачный",
   "shell.fill.opacity": "Непрозрачность",
   "shell.fill.withOpacity": "{colour}, {percent}"
