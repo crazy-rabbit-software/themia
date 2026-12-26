@@ -1,102 +1,427 @@
 {
-  "titles": true,
+  "titles": false,
   "columns": [
     {
-      "width": 30,
+      "width": 59,
       "sections": [
         {
+          "title": "Weather summary",
           "widgets": [
             {
               "pick": "weatherNow",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
-              "w": 27,
-              "h": 6
+              "w": 38,
+              "h": 20
             },
             {
-              "pick": "moon",
-              "x": 0,
-              "y": 10,
-              "w": 27,
-              "h": 6
-            },
-            {
-              "pick": "airQuality",
-              "x": 0,
-              "y": 20,
-              "w": 30,
-              "h": 16
+              "pick": "weatherNow",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 39,
+              "y": 0,
+              "w": 20,
+              "h": 20
             }
           ]
-        }
-      ]
-    },
-    {
-      "width": 32,
-      "sections": [
+        },
         {
+          "title": "Forecast",
           "widgets": [
             {
               "pick": "weatherForecast",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
-              "w": 32,
-              "h": 27
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 32,
-      "sections": [
-        {
-          "widgets": [
+              "w": 29,
+              "h": 18
+            },
             {
               "pick": "weatherForecast",
               "style": "curve",
-              "x": 0,
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 30,
               "y": 0,
-              "w": 30,
-              "h": 23
+              "w": 29,
+              "h": 18
             },
             {
               "pick": "weatherForecast",
               "style": "grid",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
-              "y": 27,
-              "w": 32,
-              "h": 29
+              "y": 19,
+              "w": 59,
+              "h": 21
+            }
+          ]
+        },
+        {
+          "title": "Weather readings",
+          "widgets": [
+            {
+              "pick": "weatherTemperature",
+              "x": 0,
+              "y": 0,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "weatherFeelsLike",
+              "x": 15,
+              "y": 0,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "weatherHighLow",
+              "x": 30,
+              "y": 0,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "weatherHumidity",
+              "x": 45,
+              "y": 0,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "weatherPrecipitation",
+              "x": 0,
+              "y": 7,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "weatherCloudCover",
+              "x": 15,
+              "y": 7,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "weatherUv",
+              "x": 30,
+              "y": 7,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "weatherPressure",
+              "x": 45,
+              "y": 7,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "weatherWind",
+              "x": 0,
+              "y": 14,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "weatherGusts",
+              "x": 15,
+              "y": 14,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "weatherSunrise",
+              "x": 30,
+              "y": 14,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "weatherSunset",
+              "x": 45,
+              "y": 14,
+              "w": 14,
+              "h": 6
             }
           ]
         }
       ]
     },
     {
-      "width": 33,
+      "width": 44,
       "sections": [
         {
+          "title": "Rain next hour",
           "widgets": [
             {
               "pick": "rainNextHour",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
-              "w": 33,
-              "h": 12
+              "w": 44,
+              "h": 17
+            }
+          ]
+        },
+        {
+          "title": "Air quality",
+          "widgets": [
+            {
+              "pick": "airQuality",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 44,
+              "h": 17
             },
+            {
+              "pick": "airQuality",
+              "style": "gauge",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 18,
+              "w": 44,
+              "h": 18
+            }
+          ]
+        },
+        {
+          "title": "Air readings",
+          "widgets": [
+            {
+              "pick": "airIndex",
+              "x": 0,
+              "y": 0,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "airUv",
+              "x": 15,
+              "y": 0,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "airOzone",
+              "x": 30,
+              "y": 0,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "airPm25",
+              "x": 0,
+              "y": 7,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "airPm10",
+              "x": 15,
+              "y": 7,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "airPollen",
+              "x": 30,
+              "y": 7,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "airAlder",
+              "x": 0,
+              "y": 14,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "airBirch",
+              "x": 15,
+              "y": 14,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "airGrass",
+              "x": 30,
+              "y": 14,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "airMugwort",
+              "x": 0,
+              "y": 21,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "airOlive",
+              "x": 15,
+              "y": 21,
+              "w": 14,
+              "h": 6
+            },
+            {
+              "pick": "airRagweed",
+              "x": 30,
+              "y": 21,
+              "w": 14,
+              "h": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 40,
+      "sections": [
+        {
+          "title": "Sun",
+          "widgets": [
             {
               "pick": "sun",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
-              "y": 19,
-              "w": 30,
-              "h": 16
+              "y": 0,
+              "w": 40,
+              "h": 22
+            }
+          ]
+        },
+        {
+          "title": "Sun times",
+          "widgets": [
+            {
+              "pick": "dawn",
+              "x": 0,
+              "y": 0,
+              "w": 19,
+              "h": 6
             },
             {
-              "pick": "moon",
+              "pick": "sunrise",
+              "x": 20,
+              "y": 0,
+              "w": 20,
+              "h": 6
+            },
+            {
+              "pick": "solarNoon",
               "x": 0,
-              "y": 39,
-              "w": 30,
-              "h": 16
+              "y": 7,
+              "w": 19,
+              "h": 6
+            },
+            {
+              "pick": "daylight",
+              "x": 20,
+              "y": 7,
+              "w": 20,
+              "h": 6
+            },
+            {
+              "pick": "sunset",
+              "x": 0,
+              "y": 14,
+              "w": 19,
+              "h": 6
+            },
+            {
+              "pick": "dusk",
+              "x": 20,
+              "y": 14,
+              "w": 20,
+              "h": 6
+            }
+          ]
+        },
+        {
+          "title": "Moon",
+          "widgets": [
+            {
+              "pick": "moon",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 40,
+              "h": 21
+            }
+          ]
+        },
+        {
+          "title": "Moon times",
+          "widgets": [
+            {
+              "pick": "moonrise",
+              "x": 0,
+              "y": 0,
+              "w": 19,
+              "h": 6
+            },
+            {
+              "pick": "moonset",
+              "x": 20,
+              "y": 0,
+              "w": 20,
+              "h": 6
+            },
+            {
+              "pick": "nextFullMoon",
+              "x": 0,
+              "y": 7,
+              "w": 19,
+              "h": 6
+            },
+            {
+              "pick": "nextNewMoon",
+              "x": 20,
+              "y": 7,
+              "w": 20,
+              "h": 6
             }
           ]
         }
