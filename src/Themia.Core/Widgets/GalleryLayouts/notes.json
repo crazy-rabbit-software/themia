@@ -1,55 +1,168 @@
 {
-  "titles": true,
+  "titles": false,
   "columns": [
     {
-      "width": 38,
+      "width": 59,
       "sections": [
         {
+          "title": "Habits",
           "widgets": [
             {
-              "pick": "scratchpad",
-              "x": 0,
-              "y": 0,
-              "w": 38,
-              "h": 26
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 15,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "icon",
-              "x": 0,
-              "y": 0,
-              "w": 15,
-              "h": 16
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 29,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "notes",
+              "pick": "habitTracker",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
               "w": 29,
               "h": 18
             },
             {
+              "pick": "habitTracker",
+              "style": "week",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 30,
+              "y": 0,
+              "w": 29,
+              "h": 18
+            },
+            {
+              "pick": "habitTracker",
+              "style": "run",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 19,
+              "w": 29,
+              "h": 18
+            },
+            {
+              "pick": "habitTracker",
+              "style": "checks",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 30,
+              "y": 19,
+              "w": 29,
+              "h": 18
+            }
+          ]
+        },
+        {
+          "title": "Habit history",
+          "widgets": [
+            {
+              "pick": "habitHistory",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 29,
+              "h": 12
+            },
+            {
+              "pick": "habitHistory",
+              "style": "rows",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 30,
+              "y": 0,
+              "w": 29,
+              "h": 12
+            },
+            {
+              "pick": "habitHistory",
+              "style": "dots",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 13,
+              "w": 29,
+              "h": 12
+            },
+            {
+              "pick": "habitHistory",
+              "style": "blocks",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 30,
+              "y": 13,
+              "w": 29,
+              "h": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 42,
+      "sections": [
+        {
+          "title": "Notes",
+          "widgets": [
+            {
+              "pick": "notes",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 42,
+              "h": 27
+            }
+          ]
+        },
+        {
+          "title": "Scratchpad",
+          "widgets": [
+            {
+              "pick": "scratchpad",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 42,
+              "h": 27
+            }
+          ]
+        },
+        {
+          "title": "Header",
+          "widgets": [
+            {
               "pick": "header",
               "x": 0,
-              "y": 22,
-              "w": 29,
+              "y": 0,
+              "w": 42,
               "h": 4
             }
           ]
@@ -57,53 +170,88 @@
       ]
     },
     {
-      "width": 29,
+      "width": 42,
       "sections": [
         {
+          "title": "Clipboard",
           "widgets": [
             {
               "pick": "clipboard",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
-              "w": 27,
-              "h": 24
-            },
-            {
-              "pick": "text",
-              "x": 0,
-              "y": 28,
-              "w": 29,
-              "h": 8
+              "w": 42,
+              "h": 21
             }
           ]
-        }
-      ]
-    },
-    {
-      "width": 28,
-      "sections": [
+        },
         {
+          "title": "Quote",
           "widgets": [
             {
-              "pick": "habitTracker",
+              "pick": "quote",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
-              "w": 28,
-              "h": 24
+              "w": 42,
+              "h": 12
+            }
+          ]
+        },
+        {
+          "title": "Text",
+          "widgets": [
+            {
+              "pick": "text",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 42,
+              "h": 12
+            }
+          ]
+        },
+        {
+          "title": "Icon",
+          "widgets": [
+            {
+              "pick": "icon",
+              "x": 0,
+              "y": 0,
+              "w": 13,
+              "h": 9
             },
             {
-              "pick": "quote",
-              "x": 0,
-              "y": 28,
-              "w": 28,
-              "h": 10
+              "pick": "icon",
+              "config": {
+                "glyph": "\uEB51"
+              },
+              "x": 14,
+              "y": 0,
+              "w": 14,
+              "h": 9
             },
             {
-              "pick": "habitHistory",
-              "x": 0,
-              "y": 42,
-              "w": 28,
-              "h": 20
+              "pick": "icon",
+              "config": {
+                "glyph": "\uEA80"
+              },
+              "x": 29,
+              "y": 0,
+              "w": 13,
+              "h": 9
             }
           ]
         }
