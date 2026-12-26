@@ -51,6 +51,12 @@ internal static partial class SettingsCheck
                 {
                     _ = await DrawAsync(made, theme).ConfigureAwait(true);
                     grounds[theme] = (await DrawAsync(made, theme).ConfigureAwait(true), await DrawAsync(made, theme).ConfigureAwait(true));
+
+                    // On a busy PC the glass comes a drawing or two later: compare from the first page that stands still.
+                    for (var more = 0; more < 5 && (await DrawsAsync(made, theme).ConfigureAwait(true)).Moved; more++)
+                    {
+                        grounds[theme] = (await DrawAsync(made, theme).ConfigureAwait(true), await DrawAsync(made, theme).ConfigureAwait(true));
+                    }
                 }
 
                 var at = string.Concat(made.Select(m => $"[{m.Path} -> {m.To}] "));
