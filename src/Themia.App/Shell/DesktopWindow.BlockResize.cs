@@ -200,6 +200,7 @@ internal sealed partial class DesktopWindow
             PositionCard(card, rect);
         }
 
+        FollowFences(session.Cards.Select(c => c.Card));
         JoinCards();
         ShowLocalGrid(BlockGeometry.Bounds([.. session.Cards.Select(c => c.Card.LiveRect)]));
     }
@@ -228,7 +229,8 @@ internal sealed partial class DesktopWindow
         JoinCards();
         if (session.Stepped)
         {
-            // [S-15662] Landed as one step where the cards show it; [S-13040] a fence is laid again in it.
+            // [S-15662] Landed as one step where the cards show it; [S-13040] a fence is laid again in it, [S-24268] as it stood while held.
+            LetGoFences();
             _host.Land(this, [.. session.Cards.Select((c, i) => new Landing(c.Card.Model.Id, session.Now[i]))], UndoAction.Resize);
         }
 

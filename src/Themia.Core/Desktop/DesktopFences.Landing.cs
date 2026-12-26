@@ -167,6 +167,50 @@ public static partial class DesktopFences
     }
 
     /// <summary>
+    /// [S-24268] Where the icons of the fences in <paramref name="sized"/> (the fence's widget id to the box a resize still held shows it
+    /// in) stand in that box, by the fences' own lay: what <see cref="Lay"/> stores once it is let go. Null with no fence among them.
+    /// Nothing is written.
+    /// </summary>
+    public static FencePreview? Resized(FenceIndex fences, IReadOnlyDictionary<string, FracRect> sized, ScreenMetrics screen, Func<string, string, bool>? shows = null)
+    {
+        ArgumentNullException.ThrowIfNull(fences);
+        ArgumentNullException.ThrowIfNull(sized);
+        if (!screen.IsUsable || !fences.Fences.Any(on => sized.ContainsKey(on.Widget.Id)))
+        {
+            return null;
+        }
+
+        var rects = new Dictionary<string, FracRect>(StringComparer.Ordinal);
+        var hidden = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var on in fences.Fences.Where(on => sized.ContainsKey(on.Widget.Id)))
+        {
+            foreach (var (key, rect, shown) in Stand(on, on.Fence.Items, screen, shows, FenceCells.Snap(FenceCells.Landed(on.Widget, sized[on.Widget.Id]), screen)))
+            {
+                if (fences.Icon(key) is not { } icon)
+                {
+                    continue;
+                }
+
+                rects[icon.Id] = rect;
+                if (!shown)
+                {
+                    hidden.Add(icon.Id);
+                }
+            }
+        }
+
+        return new FencePreview(null, rects, hidden, new HashSet<string>(), new Dictionary<string, int>(), new Dictionary<string, FracRect>());
+    }
+
+    /// <summary>
+    /// [S-24268] Whether an icon goes from <paramref name="was"/> to <paramref name="now"/> with its fence's edge, at once: another size, or
+    /// the same place of a fence whose corner moved. Otherwise it goes to another place of it, and glides there.
+    /// </summary>
+    public static bool Carried(FracRect was, FracRect now, FracRect fenceWas, FracRect fenceNow)
+        => !Lattice.Same(was with { X = 0, Y = 0 }, now with { X = 0, Y = 0 })
+            || Lattice.Same(was with { X = was.X + fenceNow.X - fenceWas.X, Y = was.Y + fenceNow.Y - fenceWas.Y }, now);
+
+    /// <summary>
     /// [S-19953] The icons <paramref name="ids"/> of <paramref name="boxes"/>, free where they stand, in the desktop's icon box
     /// <paramref name="box"/>: one of another box (it left a fence with an item size of its own) keeps its corner and takes the
     /// desktop's size; several keep their arrangement at it (<see cref="DesktopGrid.Rescale"/>), so none covers another. An icon

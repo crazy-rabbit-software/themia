@@ -377,6 +377,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     private void StandSizing(WidgetCard card, FracRect rect)
     {
         PositionCard(card, Settle(new Dictionary<string, FracRect>(StringComparer.Ordinal) { [card.Model.Id] = rect })?.Place(card.Model.Id) ?? rect);
+        FollowFences([card]);
 
         // [S-2244] The card being resized is free; its neighbours get their corners back.
         JoinCards();
@@ -395,7 +396,8 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         PositionCard(card, rect);
         JoinCards();
 
-        // [S-13040] A fence resized is laid again in the step.
+        // [S-13040] A fence resized is laid again in the step, [S-24268] as it stood while held.
+        LetGoFences();
         _host.Land(this, [new Landing(card.Model.Id, rect)], UndoAction.Resize);
         _host.HoldWidgets(false);
     }

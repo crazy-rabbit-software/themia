@@ -11,6 +11,7 @@ using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Windows.Foundation;
 
 namespace Themia.App.Shell.Gallery;
@@ -277,6 +278,7 @@ internal static class EditModeCheck
             surface.PressEnded(Card(b));
             await stand.ReadyAsync("resized").ConfigureAwait(true);
             report.Expect(Look() == EditChromeLook.Whole, "resized: everything is back");
+            await FenceSizing(stand, surface, report, Shot).ConfigureAwait(true);
 
             // Two at once.
             host.SelectMany(host.State.Views[0].Id, [a.Id, b.Id]);
@@ -330,6 +332,65 @@ internal static class EditModeCheck
         }
 
         return await report.FinishAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// [S-24268] A fence of icons resized by its grip, its right and foot in and its left out, held at every step: its icons stand in
+    /// the box it is drawn in, a List's rows as wide as it, nothing is written, and letting go moves none of them.
+    /// </summary>
+    private static async Task FenceSizing(StandInDesktop stand, DesktopWindow surface, CheckReport report, Func<string, Task> shot)
+    {
+        var host = stand.Host;
+        foreach (var style in new[] { ItemStyle.Grid, ItemStyle.List, ItemStyle.RowList })
+        {
+            var fence = WidgetInstance.Create(new WidgetId("fence"), new FracRect(0.3, 0.1, 0.26, 0.45));
+            var held = (IHoldsDesktopItems)fence.Config;
+            held.Style = style;
+            var icons = Enumerable.Range(1, 9).Select(i =>
+            {
+                var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0.3, 0.1, 0.05, 0.08));
+                ((IDesktopItemConfig)icon.Config).Item = $@"C:\Users\sample\Desktop\File {i}.txt";
+                held.Items.Add(((IDesktopItemConfig)icon.Config).Item);
+                return icon;
+            }).ToList();
+            host.Mutate(s => { foreach (var it in icons.Prepend(fence)) { ScratchViews.Place(s.Views[0], it); } }, undo: null);
+            await stand.ReadyAsync($"the {style} fence").ConfigureAwait(true);
+            host.Select(fence.Id);
+
+            var card = surface.CardFor(fence.Id)!;
+            List<(string Id, FracRect Rect, bool Shown)> Stands()
+                => [.. icons.Select(i => surface.CardFor(i.Id)!).Select(c => (c.Model.Id, c.LiveRect, c.Visibility == Visibility.Visible))];
+            var stored = icons.ConvertAll(i => surface.CardFor(i.Id)!.Model.Rect);
+            var opened = Stands();
+            var steps = 0;
+            foreach (var (handle, dx, dy) in new[] { (ResizeHandle.BottomRight, -60d, -50d), (ResizeHandle.BottomRight, -110d, -130d), (ResizeHandle.Left, -90d, 0d) })
+            {
+                surface.HoldGripForCheck(card, handle, dx, dy);
+                await stand.ReadyAsync($"the {style} fence held").ConfigureAwait(true);
+                var box = card.LiveRect;
+                var now = Stands().Where(s => s.Shown).ToList();
+                const double off = 1e-6;
+                report.Expect(now.Count > 0 && now.TrueForAll(s => s.Rect.X >= box.X - off && s.Rect.Right <= box.Right + off && s.Rect.Bottom <= box.Bottom + off),
+                    $"[S-24268] {style}, step {++steps}: its {now.Count} icons stand in the box it is drawn in");
+                if (style == ItemStyle.List)
+                {
+                    report.Expect(now.TrueForAll(s => Math.Abs(s.Rect.W - now[0].Rect.W) < off && s.Rect.W > box.W * 0.8), $"[S-24268] {style}, step {steps}: its rows are as wide as it");
+                }
+
+                await shot($"fence-{style.ToString().ToLowerInvariant()}-{steps}").ConfigureAwait(true);
+            }
+
+            report.Expect(!Stands().SequenceEqual(opened) && icons.ConvertAll(i => surface.CardFor(i.Id)!.Model.Rect).SequenceEqual(stored), $"[S-24268] {style}: they followed, and nothing is written while it is held");
+            var last = Stands();
+            surface.OnGeometryCommitted(card);
+            surface.PressEnded(card);
+            var landed = Stands();
+            report.Expect(landed.Zip(last).All(p => p.First.Shown == p.Second.Shown && (!p.First.Shown || Lattice.Same(p.First.Rect, p.Second.Rect))), $"[S-24268] {style}: letting go moves none of them");
+            await stand.ReadyAsync($"the {style} fence let go").ConfigureAwait(true);
+            report.Expect(Stands().Where(s => s.Shown).All(s => Lattice.Same(s.Rect, surface.CardFor(s.Id)!.Model.Rect)), $"[S-24268] {style}: and they stand where they are stored");
+            host.Mutate(s => s.Views[0].RemoveAll(w => w.Id == fence.Id || icons.Exists(i => i.Id == w.Id)), undo: null);
+            await stand.ReadyAsync($"the {style} fence gone").ConfigureAwait(true);
+        }
     }
 
     /// <summary>A stand-in wallpaper: a render fixture, not a design colour.</summary>

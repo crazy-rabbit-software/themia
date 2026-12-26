@@ -321,6 +321,63 @@ public sealed class FencePreviewTests
         Assert.Equal(3, config.Items.Count);
     }
 
+    public static TheoryData<ItemStyle, bool, int, HeadPlace, bool> ResizedFences()
+    {
+        var fences = new TheoryData<ItemStyle, bool, int, HeadPlace, bool>();
+        foreach (var kind in new[] { ItemStyle.Grid, ItemStyle.List, ItemStyle.RowList })
+        {
+            foreach (var transparent in new[] { false, true })
+            {
+                foreach (var head in Enum.GetValues<HeadPlace>())
+                {
+                    fences.Add(kind, transparent, 0, head, false);
+                    fences.Add(kind, transparent, 2, head, false);
+                    fences.Add(kind, transparent, 0, head, true);
+                }
+            }
+        }
+
+        return fences;
+    }
+
+    [Theory]
+    [MemberData(nameof(ResizedFences))]
+    public void S24268_a_held_resize_shows_exactly_what_letting_go_gives(ItemStyle kind, bool transparent, int scroll, HeadPlace head, bool rolled)
+    {
+        foreach (var (dx, dy, dw, dh) in new[] { (0, 0, 7, 0), (0, 0, -9, -11), (-6, 0, 6, 0), (4, 3, -4, -3), (0, 0, -30, -40), (0, 0, 1, 1) })
+        {
+            var (layout, fence, config) = Made(kind, transparent, 14, scroll, head: head);
+            if (rolled)
+            {
+                RollUps.Roll(config.Head, up: true);
+                DesktopFences.Lay(layout, Screen);
+            }
+
+            var to = new FracRect(fence.X + ((double)dx / Grid.Cols), fence.Y + ((double)dy / Grid.Rows), fence.W + ((double)dw / Grid.Cols), fence.H + ((double)dh / Grid.Rows));
+            var before = layout.Widgets.ToDictionary(w => w.Id, w => w.Rect);
+            var held = DesktopFences.Resized(FenceIndex.Of(layout), new Dictionary<string, FracRect>(StringComparer.Ordinal) { ["fence"] = to }, Screen)!;
+            Assert.All(layout.Widgets, w => Assert.Equal(before[w.Id], w.Rect));
+
+            fence.Rect = FenceCells.Landed(fence, to);
+            DesktopFences.Lay(layout, Screen);
+            Assert.Equal(DesktopFences.Hidden(layout, Screen).Order(), held.Hidden.Order());
+            Assert.Equal(14, held.Rects.Count);
+            Assert.All(held.Rects, r => Assert.True(Lattice.Same(layout.Find(r.Key)!.Rect, r.Value), $"{r.Key}: shown at {r.Value}, let go at {layout.Find(r.Key)!.Rect}"));
+        }
+
+        Assert.Null(DesktopFences.Resized(FenceIndex.Of(Made(kind, transparent, 3).Layout), new Dictionary<string, FracRect>(StringComparer.Ordinal) { [Id("x")] = default }, Screen));
+    }
+
+    [Fact]
+    public void S24268_an_icon_goes_with_the_edge_at_once_and_glides_to_another_place()
+    {
+        var fence = new FracRect(0.2, 0.2, 0.3, 0.3);
+        var icon = new FracRect(0.2, 0.25, 0.05, 0.05);
+        Assert.True(DesktopFences.Carried(icon, icon with { X = 0.19 }, fence, fence with { X = 0.19, W = 0.31 }));
+        Assert.True(DesktopFences.Carried(icon, icon with { W = 0.06 }, fence, fence with { W = 0.31 }));
+        Assert.False(DesktopFences.Carried(icon, icon with { X = 0.25, Y = 0.3 }, fence, fence with { W = 0.25 }));
+    }
+
     [Fact]
     public void S20224_a_row_is_carried_by_the_part_it_was_grabbed_at()
     {

@@ -106,6 +106,12 @@ internal sealed partial class AppHost : IDesktopFences
             ? DesktopFences.Preview(fences, landed, held, screen, DeskIconSize(screen), SearchedFences, FenceShows, Sorted, pointer)
             : null;
 
+    /// <summary>[S-24268] Where the icons of <paramref name="surface"/>'s fences stand in the boxes <paramref name="sized"/> a resize still held shows them in (<see cref="DesktopFences.Resized"/>); null with no fence among them.</summary>
+    internal FencePreview? FenceResized(DesktopWindow surface, IReadOnlyDictionary<string, FracRect> sized)
+        => FencesOf(surface.Layout) is { HasFences: true } fences && surface.Metrics is { IsUsable: true } screen
+            ? DesktopFences.Resized(fences, sized, screen, FenceShows)
+            : null;
+
     /// <summary>[S-20461] The rolled-up fence of <paramref name="surface"/>, or one open for now, at <paramref name="pointer"/> that takes icons, and whether on its title bar.</summary>
     internal (FenceOn Fence, bool OnHead)? RolledUnder(DesktopWindow surface, (double X, double Y) pointer)
         => FencesOf(surface.Layout) is { HasFences: true } fences

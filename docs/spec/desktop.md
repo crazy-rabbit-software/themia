@@ -1744,6 +1744,13 @@ module's `FenceTests`.
 - **[S-20223]** **The drop changes nothing on screen**: the look and the counts of the preview are let go only after the drop is
   written and drawn, so no frame between shows the old look or the old arrangement. `--check desk-select` (no item moves at
   the drop, the look the same before and after).
+- **[S-24268]** **A fence resized lays its icons at every step** (owner, 2026-12-26: "when resizing a fence the contents dont change its size
+  immediately to fit the fence again, only when i release, for example with a list fence, fix that"): the fence's icons are cards of their own,
+  laid by the state alone, so only its frame followed the grip. While a resize is held (a grip, the selection's frame, the arrow keys)
+  `DesktopFences.Resized` runs the one lay (`DesktopFences.Stand`) in the box the fence is drawn in, in every layout, and writes nothing: a
+  List's rows are as wide as the fence at once, an icon that goes with the moved edge goes at once (`DesktopFences.Carried`), one that goes to
+  another place of the body glides there, one the body has no room for is not drawn. Let go, the resize lands in one step ([S-884]) and moves none of
+  them. `DesktopWindow.FollowFences`. Tests `FencePreviewTests.S24268_`; `--check editmode`.
 - **[S-20460]** **The empty room of a fence's body is the list's** (owner, 2026-12-22, of the room no height is forced away from,
   [S-20191]: "worst case you have empty space which is fine"): an icon held or let go anywhere on the body lands in the fence. Under
   the line of a Horizontal list its place is the one its x gives, under the last row of a Grid or a List the end of the items,
