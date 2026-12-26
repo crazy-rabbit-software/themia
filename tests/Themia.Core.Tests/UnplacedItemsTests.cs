@@ -288,4 +288,25 @@ public sealed class UnplacedTitleTests
         Assert.Equal($"Not on {Str.Shell_View_DefaultName.Text()}", UnplacedItems.Title("   "));
         Assert.DoesNotContain('\n', UnplacedItems.Title("Home"));
     }
+
+    [Fact]
+    public void S24040_an_icon_on_the_page_has_the_box_the_desktop_gives_its_layout()
+    {
+        var screen = new ScreenMetrics(1920, 1080);
+        foreach (var size in Enum.GetValues<DesktopIconSize>())
+        {
+            var boxes = Enum.GetValues<DesktopIconLayout>().ToDictionary(layout => layout, layout => UnplacedItems.Box(new DesktopLook(size, layout), screen));
+            foreach (var (layout, box) in boxes)
+            {
+                var cell = DesktopCell.Grid(size, layout);
+                Assert.True(box.Width >= cell.Width - 1e-9 && box.Height >= cell.Height - 1e-9, $"{size} {layout}: {box} holds {cell}");
+                Assert.True(box.Width < cell.Width + 10 && box.Height < cell.Height + 10, $"{size} {layout}: {box}, the next whole cell");
+            }
+
+            Assert.True(boxes[DesktopIconLayout.Beside].Width > boxes[DesktopIconLayout.Below].Width);
+            Assert.True(boxes[DesktopIconLayout.IconOnly].Height < boxes[DesktopIconLayout.Below].Height);
+        }
+
+        Assert.Equal(new SizeDip(200, 60), UnplacedItems.Box(new DesktopLook(DesktopIconSize.Medium, DesktopIconLayout.Beside), screen));
+    }
 }

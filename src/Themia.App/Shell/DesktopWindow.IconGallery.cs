@@ -128,7 +128,7 @@ internal sealed partial class DesktopWindow
 
     /// <summary>
     /// [S-13700] What the page shows now: what this display's view does not place; [S-13707] its icons in
-    /// the box the desktop gives an icon on this display (the desktop's own, <c>DeskIconBox</c>: it follows the icon size).
+    /// the box the desktop gives an icon on this display (<see cref="UnplacedItems.Box"/>: it follows the icon size).
     /// </summary>
     private IconPageModel NotOnNow()
     {
@@ -154,8 +154,9 @@ internal sealed partial class DesktopWindow
 
     private IconPageModel Boxed(IconPageModel model)
     {
-        var metrics = Metrics;
-        return model with { Box = UnplacedItems.Dips(_host.DeskIconBox(metrics), metrics) };
+        // [S-24040] In the layout the gallery's switch shows, at the desktop's icon size.
+        var look = new DesktopLook(DesktopCell.Current, WidgetGalleryView.IconLayout);
+        return model with { Look = look, Box = UnplacedItems.Box(look, Metrics) };
     }
 
     /// <summary>[S-13701] The Not on view tab's words ("Not on" this display's view), its count, and that count said.</summary>

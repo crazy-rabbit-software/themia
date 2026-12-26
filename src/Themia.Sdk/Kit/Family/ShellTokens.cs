@@ -242,16 +242,19 @@ public static class ShellMetrics
         /// <summary>[S-16566] The least the search box is narrowed to for the short hint beside the tabs.</summary>
         public const double SearchLeast = 200;
 
-        /// <summary>[S-23470] A half of the head's switch between Cards and Transparent, across; it is <see cref="Bar.Control"/> tall, rim included.</summary>
-        public const double GroundHalf = 32;
+        /// <summary>[S-23470] [S-24040] A part of the head's switch of pictures, across; it is <see cref="Bar.Control"/> tall, rim included.</summary>
+        public const double SwitchPart = 32;
 
-        /// <summary>[S-23470] The small card drawn on each half.</summary>
-        public const double GroundPictureWidth = 16;
+        /// <summary>[S-23470] The small picture drawn on each part.</summary>
+        public const double SwitchPictureWidth = 16;
 
-        public const double GroundPictureHeight = 12;
+        public const double SwitchPictureHeight = 12;
 
-        /// <summary>[S-23470] The two lines of words on that card: their share across, the second's shorter.</summary>
-        public const double GroundLineLong = 8, GroundLineShort = 5;
+        /// <summary>[S-23470] The two lines of words of a picture: their share across, the second's shorter.</summary>
+        public const double SwitchLineLong = 8, SwitchLineShort = 5;
+
+        /// <summary>[S-24040] The icon of a desktop icon's picture beside its lines of words, and alone.</summary>
+        public const double SwitchIcon = 8, SwitchIconAlone = 10;
 
         /// <summary>[S-16721] A widget's title over its card (Caption, one line) and the room under it, DIPs: the bento counts it in whole cells.</summary>
         public const double Title = 22;

@@ -298,16 +298,17 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         _head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        // [S-23470] Cards or Transparent, before the search; no matter of the icons'.
-        _groundSwitch = new GroundSwitch(ShowOn) { Margin = new Thickness(G.Pad, 0, 0, 0), Visibility = ForIcons ? Visibility.Collapsed : Visibility.Visible };
-        _groundSwitch.Show(Ground);
+        // [S-23470] Cards or Transparent, before the search; [S-24040] the icons' layout in the icon gallery.
+        _switch = ForIcons ? PictureSwitch.IconLayouts(ShowIconsIn) : PictureSwitch.Grounds(ShowOn);
+        _switch.Margin = new Thickness(G.Pad, 0, 0, 0);
+        SyncSwitch();
         SetColumn(_hint, 1);
-        SetColumn(_groundSwitch, 2);
+        SetColumn(_switch, 2);
         SetColumn(_search, 3);
         _tabs.SizeChanged += (_, _) => ShareHead();
         _head.Children.Add(tabScroll);
         _head.Children.Add(_hint);
-        _head.Children.Add(_groundSwitch);
+        _head.Children.Add(_switch);
         _head.Children.Add(_search);
         UiLanguage.ApplyFlow(_head);
 
@@ -554,7 +555,11 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// <summary>What the switch was last put on, in either display's gallery, while the app runs; null: what the app-wide look says.</summary>
     private static WidgetGround? _groundPicked;
 
-    private readonly GroundSwitch _groundSwitch;
+    /// <summary>[S-23470] [S-24040] The head's switch: the widgets' ground, or the icons' layout.</summary>
+    private readonly PictureSwitch _switch;
+
+    /// <summary>The switch as it was last put, in this gallery or another display's.</summary>
+    private void SyncSwitch() => _switch.Show(ForIcons ? (int)IconLayout : (int)Ground);
 
     /// <summary>[S-23470] What the widgets shown stand on, and a widget added stands on.</summary>
     internal static WidgetGround Ground => _groundPicked ?? WidgetGrounds.Of(WidgetGrounds.AppWide, FillChoice.Default(), null);
@@ -568,13 +573,56 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
         _groundPicked = ground;
-        _groundSwitch.Show(ground);
+        SyncSwitch();
         _sizes = null;
         if (_base is { } shown && _metrics.IsUsable)
         {
             Present(shown);
         }
     }
+
+    // ---- [S-24040] the icons' layout ------------------------------------------------------------------------------------
+
+    /// <summary>[S-24041] What the icons' switch was last put on, in either display's gallery, while the app runs; null: the desktop's.</summary>
+    private static DesktopIconLayout? _layoutPicked;
+
+    /// <summary>[S-24042] The icon at the well's top when the layout was last switched and where that left the scroll: unmoved since, the same icon is kept.</summary>
+    private (string? Top, double At)? _switched;
+
+    /// <summary>[S-24040] The layout the icon gallery shows its icons in: a preview, never the desktop's own setting ([S-13970]).</summary>
+    internal static DesktopIconLayout IconLayout => _layoutPicked ?? DesktopCell.CurrentLayout;
+
+    /// <summary>[S-24040] [S-24042] Show the icons in <paramref name="layout"/>, the row at the well's top staying there.</summary>
+    internal void ShowIconsIn(DesktopIconLayout layout)
+    {
+        if (_disposed || layout == IconLayout)
+        {
+            return;
+        }
+
+        _layoutPicked = layout;
+        SyncSwitch();
+        if (_iconPage is not { } page)
+        {
+            return;
+        }
+
+        var at = _iconRoom.VerticalOffset;
+        var top = _switched is { } last && Math.Abs(last.At - at) < 1 ? last.Top : page.TopAt(at);
+        page.Refresh();
+
+        // Laid now: the room scrolls only as far as what it last laid reaches.
+        Laid?.Invoke();
+        var to = Math.Min(page.PlaceOf(top), _iconRoom.ScrollableHeight);
+        _ = _iconRoom.ChangeView(null, to, null, disableAnimation: true);
+        _switched = (top, to);
+    }
+
+    /// <summary>[S-24042] How far the icons are scrolled, for a check.</summary>
+    internal double IconsScrolled => _iconRoom.VerticalOffset;
+
+    /// <summary>[S-24042] A check's hand: the icons scrolled to <paramref name="to"/>.</summary>
+    internal void ScrollIcons(double to) => _ = _iconRoom.ChangeView(null, to, null, disableAnimation: true);
 
     /// <summary>[S-16566] The head's line, DIPs across.</summary>
     private double _line;
@@ -612,7 +660,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             tabs = Math.Ceiling(_tabs.DesiredSize.Width);
         }
 
-        var line = _line - (ForIcons ? 0 : (2 * G.GroundHalf) + (2 * FamilyShape.Hairline) + G.Pad);
+        var line = _line - _switch.Across - G.Pad;
 #if GALLERY_EDITOR
         TabsFitAsShipped = tabs + G.Pad + G.SearchLeast <= line;
         line -= EditorRoom();
@@ -755,6 +803,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// <summary>The page of icons shown goes.</summary>
     private void LeaveIcons()
     {
+        _switched = null;
         _iconRoom.Content = null;
         _iconPage?.Dispose();
         _iconPage = null;

@@ -74,6 +74,35 @@ public sealed record IconSheet(IReadOnlyList<DipRect> Cells, IReadOnlyList<(Icon
         var row = down ? rows.Min() : rows.Max();
         return Enumerable.Range(0, Cells.Count).Where(i => Cells[i].Y == row).MinBy(i => Math.Abs(Cells[i].X - from.X));
     }
+
+    /// <summary>
+    /// [S-24042] The first icon of the topmost row in sight with the sheet scrolled <paramref name="offset"/> down; null at its top
+    /// (and past every icon).
+    /// </summary>
+    public int? TopAt(double offset)
+    {
+        for (var i = 0; offset > 0 && i < Cells.Count; i++)
+        {
+            if (Cells[i].Y + Cells[i].Height > offset)
+            {
+                return i;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>[S-24042] Where the row of the icon <paramref name="at"/> starts, its group's heading over it counted in; the sheet's top for none.</summary>
+    public double RowOf(int? at)
+    {
+        if (at is not { } i || i < 0 || i >= Cells.Count)
+        {
+            return 0;
+        }
+
+        var y = Cells[i].Y;
+        return Headings.Where(h => h.Box.Y < y && h.Box.Y + h.Box.Height >= y).Select(h => h.Box.Y).DefaultIfEmpty(y).First();
+    }
 }
 
 /// <summary>

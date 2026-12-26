@@ -573,7 +573,8 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
 - **The icon gallery** ([S-23460]..[S-23463]; owner, 2026-12-25): Add icon opens the same window (`WidgetGalleryView.ForIcons`) with two
   tabs, each one `IconPageView` of the desktop's own icon views: **This PC** (a new shortcut, then each drive, Bluetooth device, saved Wi-Fi
   network and adapter by itself, Core's `IconOffers.ThisPc` over `AppHost.Things`; what the view has is marked) and **Not on <view>** (the
-  Unplaced icons page). Desktop icons are never in Add widget (`WidgetDescriptor.IsDesktopIcon`). Renders and checks read
+  Unplaced icons page). Its head's switch shows them in each icon layout, a preview only: an icon lands in the desktop's ([S-24040], [S-24041]).
+  Desktop icons are never in Add widget (`WidgetDescriptor.IsDesktopIcon`). Renders and checks read
   `SampleThings`, never this PC's names.
 - **The owner's widget review** ([S-17240]..[S-17248]): the gallery's Review (Debug only), a table of every widget grouped by verdict with its styles as rows and a preview, writes his notes per widget kind
   into `review/widgets.json` (git-ignored; `review/widgets.md` the same as a list): verdict, priority, ready-made comments,
