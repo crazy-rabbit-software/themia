@@ -70,8 +70,11 @@ public sealed class ClockParts : IPartTable<ClockPart>
     public static bool StartsHidden(ClockPart part) => part == ClockPart.Seconds;
 }
 
-public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSetting>, IContentAligned, IDrawsItems, IHasParts<ClockPart>
+public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSetting>, IContentAligned, IDrawsItems, IHasParts<ClockPart>, IShowsFormats
 {
+    /// <summary>[S-24370] The hours in figures; the hands and the words are the same on either clock.</summary>
+    WidgetFormats IShowsFormats.Formats => Style is ClockStyle.Digital or ClockStyle.Flip ? WidgetFormats.Clock : WidgetFormats.None;
+
     /// <summary>[S-6573] The flip clock's leaves are items (<c>FlipCard</c>); every other face is the card's own.</summary>
     bool IDrawsItems.DrawsItems => Style == ClockStyle.Flip;
 

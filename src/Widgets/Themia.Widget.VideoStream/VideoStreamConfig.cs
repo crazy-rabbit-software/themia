@@ -18,8 +18,11 @@ namespace Themia.Core.Model;
 /// <see cref="ResolvedUrl"/>. Nothing else in the widget re-checks the scheme.
 /// </para>
 /// </summary>
-public sealed class VideoStreamConfig : WidgetConfig, ISetupRule, IHeaded
+public sealed class VideoStreamConfig : WidgetConfig, ISetupRule, IHeaded, IShowsFormats
 {
+    /// <summary>[S-24370] When it was paused.</summary>
+    WidgetFormats IShowsFormats.Formats => WidgetFormats.Clock;
+
     /// <summary>[S-6906] It waits for setup while this holds.</summary>
     public bool NeedsSetup(FeatureSet signedIn) => ResolvedUrl.Problem == WebUrlProblem.Empty;
 

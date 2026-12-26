@@ -18,8 +18,11 @@ public sealed class AirUvModule() : AirMetricModule("Uv")
 }
 
 /// <summary>[S-22407] What the UV card remembers: a place, as every air card; it asks for the weather's answers there, the ones <c>weatherUv</c> reads.</summary>
-public sealed class AirUvConfig() : AirMetricConfig("Uv")
+public sealed class AirUvConfig() : AirMetricConfig("Uv"), IShowsFormats
 {
+    /// <summary>[S-24370] When the sun is strong and when it is up.</summary>
+    WidgetFormats IShowsFormats.Formats => WidgetFormats.Clock;
+
     [JsonIgnore]
     public override bool ReadsWeather => true;
 

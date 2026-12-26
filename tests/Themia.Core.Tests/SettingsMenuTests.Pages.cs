@@ -36,22 +36,23 @@ public sealed partial class SettingsMenuTests
         Assert.Null(SettingsPages.Appearance(new FakeHost()).Sections[0].Lines.OfType<SettingsPreview>().Single().Name);
     }
 
-    /// <summary>[S-20310] The General page's five tabs, as the Store's build has them, what stands on each, every section open.</summary>
+    /// <summary>[S-24374] The General page's tabs, as the Store's build has them, and what stands on each: the language first, Data last.</summary>
     [Fact]
-    public void S20310_general_is_five_tabs_whose_sections_stand_open()
+    public void S24374_general_starts_with_the_language_and_ends_with_the_data_and_has_no_format()
     {
         var page = SettingsPages.General(Licensed(LicenseTier.Free, LicenseBasis.StoreFree));
         IEnumerable<SettingsLine> On(string tab) => page.Sections.Where(s => page.Tabs.Single(t => t.Key == tab).Sections.Contains(s.Key)).SelectMany(s => s.Lines);
 
-        Assert.Equal(["General", "Licence", "Data", "Versions", "About"], page.Tabs.Select(t => t.Title));
-        Assert.Equal([SettingsMenu.Keys.General, SettingsMenu.Keys.Formats], page.Tabs[0].Sections);
+        Assert.Equal(["General", "Licence", "About"], page.Tabs.Select(t => t.Title));
+        Assert.Equal([SettingsMenu.Keys.General, SettingsMenu.Keys.Backup], page.Tabs[0].Sections);
+        Assert.Equal("Data", page.Sections.Single(s => s.Key == SettingsMenu.Keys.Backup).Heading);
         Assert.Equal(
-            ["startup", "language/display", "gameMode", "language/clock", "language/weekStart", "language/temperature"],
-            On(SettingsMenu.Keys.General).Select(l => l.Key));
-        Assert.Equal([SettingsMenu.Keys.Backup], page.Tabs[2].Sections);
+            ["language/display", "startup", "gameMode", "backup/local", "backup/export", "backup/import", "backup/reset", "uninstall"],
+            On(SettingsMenu.Keys.General).Where(l => l is not SettingsSeparator && !l.Key.EndsWith("/outcome", StringComparison.Ordinal)).Select(l => l.Key));
 
-        // Nothing is folded away but the versions.
-        Assert.All(page.Sections.SelectMany(s => s.Lines).OfType<SettingsSubmenu>(), s => Assert.StartsWith("versions/", s.Key, StringComparison.Ordinal));
+        // [S-24375] Nothing is folded away but the versions and the data sources, each in its own card of About.
+        Assert.Equal(["versions", "about/sources"], page.Sections.SelectMany(s => s.Lines).OfType<SettingsSubmenu>().Select(s => s.Key));
+        Assert.All(On(SettingsMenu.Keys.About).OfType<SettingsSubmenu>(), s => Assert.Equal(SettingsRowKind.Expander, SettingsRows.KindOf(s)));
         Assert.DoesNotContain(SettingsPages.Lines(page), l => l.Key.StartsWith(SettingsMenu.Keys.Motion, StringComparison.Ordinal));
     }
 
@@ -100,7 +101,7 @@ public sealed partial class SettingsMenuTests
         var notes = SettingsPages.Lines(SettingsPages.General(new FakeHost())).OfType<SettingsNote>()
             .Where(n => n.Text.Length > 0 && !n.Key.StartsWith("versions/", StringComparison.Ordinal));
 
-        Assert.Equal(["pro/status/detail", "pro/with/status/detail", "backup/local", "about/source/Copernicus (CAMS)/credit"], notes.Select(n => n.Key));
+        Assert.Equal(["backup/local", "pro/status/detail", "pro/with/status/detail", "about/source/Copernicus (CAMS)/credit"], notes.Select(n => n.Key));
     }
 
     /// <summary>[S-20640] A version's points and what unfolds past them, and both contents of the Themia Pro tab, stand at their level: no line asks for a step of its own.</summary>
@@ -333,8 +334,8 @@ public sealed partial class SettingsMenuTests
             var host = world.Settings;
             SettingsLine[] roots =
             [
-                .. SettingsMenu.General(host), SettingsMenu.Appearance(host), SettingsMenu.Accounts(host), SettingsMenu.Formats(host),
-                SettingsMenu.Motion(host), SettingsMenu.Backup(host), .. SettingsMenu.Pro(host), SettingsMenu.About(host),
+                .. SettingsMenu.General(host), SettingsMenu.Appearance(host), SettingsMenu.Accounts(host),
+                SettingsMenu.Motion(host), SettingsMenu.Data(host), .. SettingsMenu.Pro(host), SettingsMenu.About(host),
             ];
             return roots.SelectMany(r => r is SettingsSubmenu s && !s.Page ? s.Lines : [r]).SelectMany(l => l is SettingsSubmenu { Card: true } c ? c.Lines : [l]);
         }
@@ -357,12 +358,16 @@ public sealed partial class SettingsMenuTests
     public void S2306_a_deep_link_finds_its_row_by_its_key_through_its_section()
     {
         var page = SettingsPages.General(new FakeHost());
-        var clock = SettingsMenu.Keys.TimeFormat;
+        const string export = SettingsMenu.Keys.BackupExport;
 
-        var path = SettingsPages.PathTo(page, clock);
+        var path = SettingsPages.PathTo(page, export);
 
-        Assert.Equal([SettingsMenu.Keys.Formats, clock], path);
-        Assert.Equal(clock, SettingsPages.Find(page, path!)!.Key);
+        Assert.Equal([SettingsMenu.Keys.Backup, export], path);
+        Assert.Equal(export, SettingsPages.Find(page, path!)!.Key);
+
+        // [S-24375] A version stands in the versions' card, on About.
+        var version = SettingsMenu.Keys.Versions + "/1.0.0";
+        Assert.Equal([SettingsMenu.Keys.About, SettingsMenu.Keys.Versions, version], SettingsPages.PathTo(page, version));
         Assert.Null(SettingsPages.PathTo(page, "nowhere"));
     }
 }

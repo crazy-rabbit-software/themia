@@ -84,28 +84,22 @@ public static class SettingsPages
     };
 
     /// <summary>
-    /// [S-2315] [S-20310] General, in tabs (owner, 2026-12-22, WR-131): <b>General</b> (the app itself, then
-    /// the formats under their heading), <b>Licence</b> ([S-20670] two in a development build), <b>Data</b> (the settings file, then the
-    /// uninstall), <b>Versions</b> and <b>About</b>. Every section stands open on its tab. Motion is the Appearance's ([S-2316]).
+    /// [S-2315] [S-24374] General, in tabs (owner, 2026-12-26): <b>General</b> (the app itself, then under its heading Data: the settings
+    /// file and the uninstall), <b>Licence</b> ([S-20670] two in a development build) and <b>About</b>, the versions and the data
+    /// sources each folded on it. Motion is the Appearance's ([S-2316]).
     /// </summary>
     public static SettingsPage General(ISettingsMenuHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
 
         // A tab of one subject is that subject's section, its lines the tab's own.
-        static (string Key, string Title, IReadOnlyList<SettingsLine> Lines) Of(SettingsSubmenu section, params SettingsLine[] after)
-            => (section.Key, section.Text, [.. section.Lines, .. after]);
+        static (string Key, string Title, IReadOnlyList<SettingsLine> Lines) Of(SettingsSubmenu section)
+            => (section.Key, section.Text, section.Lines);
 
         return Tabbed(SettingsPageId.General,
         [
-            (SettingsMenu.Keys.General, Str.Common_General.Text(),
-            [
-                .. SettingsMenu.General(host),
-                SettingsMenu.Formats(host),
-            ]),
-            .. SettingsMenu.Pro(host).Select(tab => Of(tab)),
-            Of(SettingsMenu.Backup(host), new SettingsSeparator(SettingsMenu.Keys.Uninstall + "/-"), SettingsMenu.Uninstall(host)),
-            Of(SettingsMenu.Versions(host)),
+            (SettingsMenu.Keys.General, Str.Common_General.Text(), [.. SettingsMenu.General(host), SettingsMenu.Data(host)]),
+            .. SettingsMenu.Pro(host).Select(Of),
             Of(SettingsMenu.About(host)),
         ]);
     }

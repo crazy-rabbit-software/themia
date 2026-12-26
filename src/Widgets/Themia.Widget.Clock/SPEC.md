@@ -112,7 +112,7 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   most, each with its offset now), the chosen one with the dot, a pick stores the IANA id; after it
   on the same level Offset (None / From UTC / From local; user request 2026-10-19: what is shown is
   chosen on the first level, never inside a search). The 12- or 24-hour clock every widget tells time
-  on is ⚙ › Language & region's alone: the clock follows it, no link row ([S-3590], [S-3749]). (Tests `ClockMenuTests`.)
+  on is the **Time format** on the page of a style with figures (Digital, Flip), one value for all widgets ([S-24372]). (Tests `ClockMenuTests`.)
 - **[S-5300]**..**[S-5304]** *(Retired by [S-12805]: the clock's Date style went to its own widget again,
   `date`, [S-10800]; a stored `"style": "date"` is repaired to Digital like any unknown style, [S-6004], and a
   stored `showDate` is an unknown property, not read, [S-1050].)*

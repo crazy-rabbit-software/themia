@@ -7,7 +7,7 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// [S-24269] The Data tab promises that Themia sends nothing to Lometics. This keeps the promise true: an address of ours
+/// [S-24269] The Data section promises that Themia sends nothing to Lometics. This keeps the promise true: an address of ours
 /// in the source is a page the user opens, each named here, and never one Themia asks by itself.
 /// </summary>
 public sealed partial class DataNoteTests

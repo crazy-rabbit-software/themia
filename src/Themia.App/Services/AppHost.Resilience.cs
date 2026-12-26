@@ -77,7 +77,7 @@ internal sealed partial class AppHost
             PauseLog.Shared.Began(PauseReason.SafeMode, "the last starts never finished; every widget waits for Start");
             _safeNotice = new Notice(NoticeKind.Warning, Str.Shell_Notice_PausedTitle.Text())
             {
-                Message = Str.Shell_Notice_PausedBody.Format(("tab", Str.SettingsPages_General_Data.Text())),
+                Message = Str.Shell_Notice_PausedBody.Format(("tab", Str.Common_General.Text())),
                 Action = new NoticeAction(Str.Shell_Notice_StartWidgets.Text(), StartPausedWidgets),
                 Sticky = true,
             };

@@ -6,8 +6,11 @@ namespace Themia.Core.Model;
 /// [S-21250] The sun's day where the observer is; its single times are the <c>sunTimes</c> atom's. One look, no Style choice: the style a
 /// saved widget names ([S-21255]) is not read.
 /// </summary>
-public sealed class SunConfig : SkyPlaceConfig, IHeaded
+public sealed class SunConfig : SkyPlaceConfig, IHeaded, IShowsFormats
 {
+    /// <summary>[S-24370] When the sun rises and sets.</summary>
+    WidgetFormats IShowsFormats.Formats => WidgetFormats.Clock;
+
     /// <summary>[S-21256] What its title bar remembers.</summary>
     public HeadConfig Head { get; set; } = new();
 

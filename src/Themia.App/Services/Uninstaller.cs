@@ -6,7 +6,7 @@ using Themia.Core.Storage;
 namespace Themia.App.Services;
 
 /// <summary>
-/// [S-1552]..[S-1555] [S-20681] Themia taking itself off the PC: settings › General › Data › Uninstall Themia asks in
+/// [S-1552]..[S-1555] [S-20681] Themia taking itself off the PC: settings › General › Uninstall Themia asks in
 /// Windows' one dialog, and only its answer does anything (<see cref="UninstallPlan.Steps"/>): the goodbye survey opens (as
 /// the original's installer opened it on an interactive uninstall), Themia closes and saves, and only after that, so the
 /// final save cannot write the folders back, the data goes (when asked) and the app itself: a

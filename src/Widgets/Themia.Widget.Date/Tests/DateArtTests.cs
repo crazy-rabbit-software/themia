@@ -244,4 +244,30 @@ public sealed class DateArtTests
         Assert.True(ArtRules.Same(Lay(DateArtLook.Watch, says, 130, 130), Lay(DateArtLook.Watch, DateWords.Art(Locale.En, Day, Region), 130, 130)));
         Assert.False(ArtRules.Same(Lay(DateArtLook.Watch, says, 130, 130), Lay(DateArtLook.Watch, DateWords.Art(Locale.En, Day.AddDays(1), Region), 130, 130)));
     }
+
+    /// <summary>[S-24376] A style has the week's line exactly where its face, over the cards' sizes, is another with another first day.</summary>
+    [Theory]
+    [MemberData(nameof(Styles))]
+    public void S24376_a_style_says_the_first_day_of_the_week_where_its_face_goes_by_it(DateWidgetStyle style)
+    {
+        string Face(RegionValues region, DateOnly day, double width, double height)
+        {
+            var drawn = Enum.TryParse<DateArtLook>(style.ToString(), out var look) ? Lay(look, DateWords.Art(Locale.En, day, region), width, height) : null;
+            var says = DateWords.Says(Locale.En, day, region);
+            return drawn is not null ? string.Join("|", drawn.Marks) : string.Join("|", (style switch
+            {
+                DateWidgetStyle.Page => DateFace.Page(says, width, height, false, Wide),
+                DateWidgetStyle.Numbers => DateFace.Numbers(says, width, height, false, Wide),
+                _ => DateFace.Written(says, width, height, false, Wide),
+            }).Lines.SelectMany(l => l.Runs.Select(r => r.Text)));
+        }
+
+        // A Sunday, the last day of one week and the first of the other: the 24th week of 2025, or the 25th.
+        var goes = new[] { 120d, 200, 300, 450 }.SelectMany(w => new[] { 60d, 120, 200, 300 }.Select(h => (w, h)))
+            .Any(at => Face(Region, new(2025, 6, 15), at.w, at.h) != Face(Region with { WeekStart = WeekStartDay.Sunday }, new(2025, 6, 15), at.w, at.h));
+
+        Assert.Equal(goes, ((IShowsFormats)new DateConfig { Style = style }).Formats == WidgetFormats.WeekStart);
+    }
+
+    public static TheoryData<DateWidgetStyle> Styles => [.. Enum.GetValues<DateWidgetStyle>()];
 }

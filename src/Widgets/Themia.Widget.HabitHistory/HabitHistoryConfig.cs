@@ -27,8 +27,16 @@ public enum HabitHistoryStyle
 /// [S-19220] Which habit list a habit history shows, in which cadence, and in which style. The habits
 /// themselves are the device-wide pool's (<c>habits.json</c>), the habit tracker's too: this config only points into it.
 /// </summary>
-public sealed class HabitHistoryConfig : WidgetConfig, IStyled, IHeaded
+public sealed class HabitHistoryConfig : WidgetConfig, IStyled, IHeaded, IShowsFormats
 {
+    /// <summary>[S-24370] What a mark says of its period, where periods are shorter than a day; the weeks of days it draws as columns.</summary>
+    WidgetFormats IShowsFormats.Formats => Period switch
+    {
+        HabitPeriod.Hourly or HabitPeriod.Custom => WidgetFormats.Clock,
+        HabitPeriod.Daily when Style is HabitHistoryStyle.Squares or HabitHistoryStyle.Dots => WidgetFormats.WeekStart,
+        _ => WidgetFormats.None,
+    };
+
     private static readonly IReadOnlyList<StyleOption> HistoryStyles =
     [
         StyleOption.Of(HabitHistoryStyle.Squares, HabitHistoryStr.HabitHistory_StyleSquares.Local(), 0xE80A),

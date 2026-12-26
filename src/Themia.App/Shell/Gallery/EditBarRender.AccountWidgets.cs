@@ -53,6 +53,12 @@ internal static partial class EditBarRender
             (Card("calendar"), "refresh-calendar", "tab:content", true),
             ([.. Card("weatherNow", Weather), new(new WidgetId("weatherForecast"), 140, 420, 320, 160, true, Config: Weather), new(new WidgetId("rainNextHour"), 480, 160, 320, 160, true, Config: Weather)], "refresh-several", null, true),
 
+            // [S-24372] The shared formats' lines and their mark, one open, and once on several's page.
+            (Card("clock"), "formats-clock", "tab:content", true),
+            (Card("clock"), "formats-clock-open", "w/timeFormat", true),
+            (Card("cpuUptime"), "formats-uptime", "tab:content", true),
+            ([.. Card("clock"), new(new WidgetId("calendar"), 140, 420, 320, 260, true), new(new WidgetId("weatherNow"), 480, 160, 320, 160, true, Config: Weather)], "formats-several", null, true),
+
             // [S-20385] The people to find are the ones a Contacts card beside it holds, the sample day's.
             ([.. Card("contact"), new(new WidgetId(PeopleKind), 140, 420, 320, 220, false)], "contact-person", "w/Person", true),
             (Card("email"), "accounts-email-none", open, false),

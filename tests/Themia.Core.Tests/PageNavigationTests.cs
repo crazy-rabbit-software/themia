@@ -139,7 +139,7 @@ public sealed class PageNavigationTests
         nav.ToggleCard("views", inside: false);
         nav.Asks.Show("views/name");
 
-        nav.ChooseTab(Page(), "second");
+        nav.ChooseTab("second");
         Assert.Null(nav.Open);
         Assert.Null(nav.Asks.Open);
         Assert.Equal("second", nav.ShownTab(Page())!.Key);
@@ -182,32 +182,6 @@ public sealed class PageNavigationTests
         Assert.True(nav.ToggleAsk("views/name", "views/name", inside: true));
         Assert.Equal("views", nav.Open);
         Assert.Equal(["views/sort"], nav.Unfolded);
-    }
-
-    [Fact]
-    public void S20683_a_tab_opens_with_the_card_that_starts_open_and_a_closed_one_stays_closed()
-    {
-        var page = new NavPage(
-            [new NavSection("a", [Row("a/1", SettingsRowKind.Toggle)]), new NavSection("b", [Row("b/1", SettingsRowKind.Expander) with { StartsOpen = true }, Row("b/2", SettingsRowKind.Expander)])],
-            [new NavTab("a", ["a"]), new NavTab("b", ["b"])]);
-        var nav = new PageNavigation();
-
-        nav.ChooseTab(page, "b");
-        Assert.Equal("b/1", nav.Open);
-
-        // Closed by a click it stays so, whatever the page draws again.
-        nav.ToggleCard("b/1", inside: false);
-        nav.Prune(page);
-        Assert.Null(nav.Open);
-
-        nav.ChooseTab(page, "a");
-        Assert.Null(nav.Open);
-
-        // A way in to the tab opens it, one to another card opens that alone.
-        nav.Enter(page, ["b"]);
-        Assert.Equal("b/1", nav.Open);
-        nav.Enter(page, ["b", "b/2"]);
-        Assert.Equal("b/2", nav.Open);
     }
 
     [Fact]

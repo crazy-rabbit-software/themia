@@ -1,3 +1,4 @@
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Sync;
@@ -20,6 +21,12 @@ public static class HostLines
         if (config is IHeaded headed)
         {
             ListLayoutLines.Head(menu, headed);
+        }
+
+        // [S-24372] The shared formats, on every kind that writes them.
+        if (config is IShowsFormats { Formats: not WidgetFormats.None and var formats })
+        {
+            FormatLines.AddTo(menu.Lines, FormatLines.Of(formats, RegionFormat.Chosen, RegionFormat.Windows ?? RegionFormat.Language(Strings.Current), SettingsHost.SetFormat));
         }
 
         // [S-20660] Refresh, on every kind whose data has a shared cadence.

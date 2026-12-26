@@ -29,8 +29,11 @@ public enum CountdownFormat
 /// [S-6036] One countdown: a target, its name and how it reads. A widget counts to one target;
 /// several countdowns are several widgets. A new widget has no target and asks to be set up.
 /// </summary>
-public sealed class CountdownConfig : WidgetConfig, IHeaded, ISetupRule
+public sealed class CountdownConfig : WidgetConfig, IHeaded, ISetupRule, IShowsFormats
 {
+    /// <summary>[S-24370] The moment it counts to.</summary>
+    WidgetFormats IShowsFormats.Formats => WidgetFormats.Clock;
+
     /// <summary>[S-6906] It waits for setup while this holds.</summary>
     public bool NeedsSetup(FeatureSet signedIn) => Target is null;
 

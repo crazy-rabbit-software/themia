@@ -21,7 +21,8 @@ namespace Themia.Modules.Tests;
 /// Core's <c>SettingsMenuTests.S3592_</c>): no widget's lines offer a setting under the words of one
 /// the bar's pages (General, Display, Views) or the card's own rows (Style, Header, the Appearance
 /// foot) set, nor links to one (a widget just follows it; its only link rows lead to an account); and no widget's config carries a field of a type only
-/// a higher level owns (a temperature scale, a clock, a week start, a cadence, a theme, a language).
+/// a higher level owns or every widget shares (a temperature scale, a clock, a week start, a cadence, a theme, a language).
+/// [S-24373] What is one value for all widgets, a format or a cadence, is set on their own pages, marked so, and on none of the bar's.
 /// </summary>
 
 public sealed partial class SettingOwnershipTests
@@ -307,6 +308,9 @@ public sealed partial class SettingOwnershipTests
             // [S-20661] What is stored once for all is marked so, and nothing else is.
             unmarked.AddRange(menu.StyleLines.Concat(menu.Lines)
                 .Where(l => SharedSettings.Find(l.Shares) is { } shared && shared.OneForAll != (l.ForAll is { Length: > 0 })).Select(l => kind + " › " + l.Text));
+
+            // [S-24373] What one of them sets for all is no page's of the bar as well.
+            found.AddRange(menu.StyleLines.Concat(menu.Lines).Where(l => l.ForAll is not null && owned.Contains(l.Text)).Select(l => kind + " › " + l.Text + " (for all)"));
 
             foreach (var (words, where) in SettingLines(menu.StyleLines.Concat(menu.Lines), kind))
             {

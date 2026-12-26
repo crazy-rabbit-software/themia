@@ -27,8 +27,11 @@ public abstract class SunMetricModule(string key)
 }
 
 /// <summary>[S-14690] What one sun time card remembers: its place (the sky's, [S-3101]; a new one Zurich); its time is its kind's.</summary>
-public abstract class SunMetricConfig(string key) : SkyPlaceConfig, IMetric
+public abstract class SunMetricConfig(string key) : SkyPlaceConfig, IMetric, IShowsFormats
 {
+    /// <summary>[S-24370] Its time, or the times its span lies between.</summary>
+    WidgetFormats IShowsFormats.Formats => WidgetFormats.Clock;
+
     /// <summary>The time its kind shows.</summary>
     [JsonIgnore]
     public SunTimeKind Time { get; } = Enum.Parse<SunTimeKind>(key);

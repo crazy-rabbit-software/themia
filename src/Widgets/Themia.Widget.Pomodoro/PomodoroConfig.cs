@@ -57,8 +57,11 @@ public sealed class PomodoroPhaseSpec
 /// A focus/break timer that runs through its phases in order. [S-150] Run state is deliberately not
 /// persisted; the phases are the config ([S-8112]).
 /// </summary>
-public sealed class PomodoroConfig : WidgetConfig, IHeaded, IShownSettings<SoundSetting>
+public sealed class PomodoroConfig : WidgetConfig, IHeaded, IShownSettings<SoundSetting>, IShowsFormats
 {
+    /// <summary>[S-24370] When the phase ends.</summary>
+    WidgetFormats IShowsFormats.Formats => WidgetFormats.Clock;
+
     /// <summary>[S-1460] The original's default level.</summary>
     public const int DefaultVolume = 70;
 

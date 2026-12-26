@@ -333,13 +333,13 @@ public sealed partial class SettingsMenuTests
         var written = WritersByPath().Keys.ToList();
 
         // RunAtStartup is what Windows was last asked, kept for when it cannot be read ([S-935]): the settings ask Windows.
-        // Refresh is set on the pages of the widgets it feeds and nowhere on the bar's ([S-20660]; RefreshLineTests).
+        // Refresh and Region are set on the pages of the widgets that follow them and nowhere on the bar's ([S-24373]; RefreshLineTests, WidgetFormatTests).
         // DesktopIconSize and DesktopIconLayout are set in the desktop's own menu alone ([S-23643]; S23643_).
         // RecentColours is the colour picker's memory of what was mixed ([S-1575]), not a setting: no page sets it.
         string[] fields =
         [
             .. typeof(DesignState).GetProperties().Where(p => p.CanWrite).Select(p => "design." + JsonNamingPolicy.CamelCase.ConvertName(p.Name)),
-            .. typeof(AppPreferences).GetProperties().Where(p => p.CanWrite && p.Name is not (nameof(AppPreferences.Refresh) or nameof(AppPreferences.RecentColours) or nameof(AppPreferences.RunAtStartup)
+            .. typeof(AppPreferences).GetProperties().Where(p => p.CanWrite && p.Name is not (nameof(AppPreferences.Refresh) or nameof(AppPreferences.Region) or nameof(AppPreferences.RecentColours) or nameof(AppPreferences.RunAtStartup)
                 or nameof(AppPreferences.DesktopIconSize) or nameof(AppPreferences.DesktopIconLayout))).Select(p => "preferences." + JsonNamingPolicy.CamelCase.ConvertName(p.Name)),
             "windows.startup", "monitorScales", "monitorViews", "disabledMonitors", "defaultViewForNewDisplays",
 
@@ -349,7 +349,7 @@ public sealed partial class SettingsMenuTests
 
         var unowned = fields.Where(f => !written.Any(w => w == f || w.StartsWith(f + ".", StringComparison.Ordinal) || w.StartsWith(f + "[", StringComparison.Ordinal))).ToList();
         Assert.True(unowned.Count == 0, "no bar menu sets: " + string.Join(", ", unowned));
-        Assert.DoesNotContain(written, w => w.StartsWith("preferences.refresh", StringComparison.Ordinal));
+        Assert.DoesNotContain(written, w => w.StartsWith("preferences.refresh", StringComparison.Ordinal) || w.StartsWith("preferences.region", StringComparison.Ordinal));
     }
 
     /// <summary>

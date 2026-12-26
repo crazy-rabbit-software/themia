@@ -26,8 +26,8 @@ public interface IAboutMenuHost
 
 /// <summary>
 /// [S-3580]..[S-3582] About, a tab of the General page, after Karpo's About Karpo (karpo-app, docs/widgets.md §579): the
-/// name card (the mark, the version, what it runs on), the studio, support and the privacy policy; and Uninstall Themia,
-/// the Data tab's last section.
+/// name card (the mark, the version, what it runs on), the studio, support, the privacy policy, the versions and the data
+/// sources; and Uninstall Themia, the last of General's Data section.
 /// </summary>
 public static partial class SettingsMenu
 {
@@ -38,7 +38,7 @@ public static partial class SettingsMenu
     /// [S-3580] The About tab, as Karpo's About Karpo (karpo-app, Karpo.Core/KarpoMenu.About.cs, docs/widgets.md §579, §630,
     /// §638): Themia's card (its mark, its name over "Version x.y.z · what it runs on", one line), Lometics GmbH's (its mark,
     /// its name over what it is), then Support and Privacy policy, each a card of its own (WR-131), what each opens a button
-    /// in its line. Last, under a heading of their own, the data sources ([S-23849]).
+    /// in its line. Last, each folded in a card of its own, the versions ([S-20314]) and the data sources ([S-23849], [S-24375]).
     /// </summary>
     public static SettingsSubmenu About(ISettingsMenuHost host)
     {
@@ -75,16 +75,15 @@ public static partial class SettingsMenu
             {
                 Beside = Opens(Keys.About + "/privacy/page", Str.Common_Open.Text(), AboutLinks.Privacy(Strings.Current)),
             },
-            new SettingsSeparator(Keys.About + "/-sources"),
-            new SettingsHeading(Keys.About + "/sources", Str.Shell_About_Sources.Text()),
+            Versions(host),
+            new SettingsSubmenu(Keys.About + "/sources", Str.Shell_About_Sources.Text(), Glyphs.Globe, [.. DataSources.All.SelectMany(source => Source(source, Opens))]) { Card = true, Inline = true },
         };
-        lines.AddRange(DataSources.All.SelectMany(source => Source(source, Opens)));
 
         return new SettingsSubmenu(Keys.About, Str.SettingsPages_General_About.Text(), null, lines);
     }
 
     /// <summary>
-    /// [S-23849] One service (owner, 2026-12-25: "all the sources should be listed under an own section in about"): its name over what
+    /// [S-23849] One service (owner, 2026-12-25: "all the sources should be listed under an own section in about"; 2026-12-26: "behind an expand panel"): its name over what
     /// it is used for, its site beside it; what its terms ask for under it, the sentence and the licence.
     /// </summary>
     private static IEnumerable<SettingsLine> Source(DataSource source, Func<string, string, Uri, SettingsCommand> opens)
@@ -111,7 +110,7 @@ public static partial class SettingsMenu
     }
 
     /// <summary>
-    /// [S-3582] [S-20680] Uninstall Themia, the Data tab's last row: its words and one button (owner, 2026-12-23, WR-163: "just
+    /// [S-3582] [S-20680] Uninstall Themia, the Data section's last row: its words and one button (owner, 2026-12-23, WR-163: "just
     /// one entry with a button you can click. then one final system modal if you are sure and thats it"). The button only asks
     /// (<see cref="UninstallPlan.Dialog"/>); nothing happens before its answer ([S-1555]).
     /// </summary>

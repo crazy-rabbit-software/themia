@@ -163,7 +163,7 @@ never do it, because it means trusting a certificate on the machine.
    - Volume/Mixer device picks switch the Windows default output.
    - Errors still reach Event Viewer › Application (source *Themia*, with the "description cannot
      be found" preamble: the package registers no event message file).
-   - ⚙ › General › Data › Uninstall Themia: no "also delete" choice (the data goes with the package);
+   - ⚙ › General › Uninstall Themia: no "also delete" choice (the data goes with the package);
      Uninstall… asks first. Themia closes, the package is removed,
      and `%LOCALAPPDATA%\Packages\<family name>` is gone.
 5. Remove the package (`Get-AppxPackage *Themia* | Remove-AppxPackage`) and delete the test

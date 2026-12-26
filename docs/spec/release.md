@@ -207,7 +207,7 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
 The owner, 2026-12-22 (WR-131): "there should also be a versions tab which has all the version notes and changelog."
 Owning files: `CHANGELOG.md`, `Themia.Core/Versions/` (`VersionNotes`, `VersionEntry`), the words
 `Themia.Sdk/Localization/Locales/versions/`. Tests `VersionNotesTests`, `SettingsMenuTests.S20314_`. The
-tab that shows them is the General page's ([S-20314]).
+card that shows them is About's ([S-20314]).
 
 - **[S-20200]** **One file, `CHANGELOG.md`** at the repo's root, is where the notes are written: a person edits it, GitHub
   shows it, the Store's "What's new in this version" is a version's notes pasted from it, and the app reads the same
@@ -233,13 +233,13 @@ tab that shows them is the General page's ([S-20314]).
 - **[S-20206]** The version `Package.appxmanifest` names ([S-1060]) has an entry, or the tests fail.
 - **[S-20207]** A release ([S-1081]) has nothing left under Unreleased: the pipeline's tests fail on its tag otherwise. A
   trial tag may.
-- **[S-20314]** **The Versions tab** of the General page ([S-20310]; `SettingsMenu.Versions.cs`; owner, 2026-12-23, WR-164: "all
+- **[S-20314]** **Versions**, a card of the About tab, closed until opened ([S-24375]; `SettingsMenu.Versions.cs`; owner, 2026-12-23, WR-164: "all
   versions should be expandable / collapsable, even the current one"): one list of cards, newest first, what is not released yet
   before them all, each named by its number with its date at its end ("This version · " before it on the build's own number; a
   snapshot is not marked by its Unreleased entry, [S-20203], but by its number), each opening and closing in place
-  (`versions/<number>`). The tab explains nothing.
+  (`versions/<number>`). It explains nothing.
 - **[S-20683]** **A version is a short list of points** (WR-164: "way shorter", "just be a list of bullet points with the newest
   updates"): its sentence and its notes, each a bullet, in the changelog's order, no kind named and no paragraph; the first
   eight (`SettingsMenu.VersionPoints`), then "and 23 more", which unfolds the rest where it stands. Not the owner's words but
-  this rule's reading of them: the newest version is the one open as the tab opens (`StartsOpen`), and the cap. What
+  this rule's reading of them: the cap. Every version is closed when Versions opens, the newest too. What
   matters most of a version is written first in `CHANGELOG.md`: nothing in the file marks a highlight.

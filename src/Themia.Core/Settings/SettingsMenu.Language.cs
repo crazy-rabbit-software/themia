@@ -5,10 +5,9 @@ using Themia.Core.Model;
 namespace Themia.Core.Settings;
 
 /// <summary>
-/// [S-3536] The localisation choices of the General tab: the language Themia speaks ([S-1109]), a choice with a box that
-/// finds a language as it is typed, among the app's own rows, and Formats, a section of the regional formats every
-/// widget shares ([S-3770]): the clock, the first day of the week and the temperature scale, each offering what Windows
-/// says first ([S-3771]).
+/// [S-3536] The language Themia speaks ([S-1109]), the General tab's first setting ([S-24374]): a choice with a box that finds a
+/// language as it is typed. The regional formats are no setting of this page: each stands on the widgets that write it
+/// (<see cref="FormatLines"/>, [S-24372]).
 /// </summary>
 public static partial class SettingsMenu
 {
@@ -60,101 +59,6 @@ public static partial class SettingsMenu
         (AppLanguage.Yoruba, Str.Settings_Language_Yoruba, "Yoruba yo"),
         (AppLanguage.Burmese, Str.Settings_Language_Burmese, "Burmese Myanmar my"),
     ];
-
-    /// <summary>
-    /// [S-2319] Formats, a section standing open on the General tab: the regional formats, then Reset all while one of them
-    /// is the user's own.
-    /// </summary>
-    public static SettingsSubmenu Formats(ISettingsMenuHost host)
-    {
-        ArgumentNullException.ThrowIfNull(host);
-
-        var region = host.State.Preferences.Region;
-        var windows = RegionFormat.Windows ?? RegionFormat.Language(Strings.Current);
-
-        // [S-3771] [S-2372] Each format offers "Windows (…)" first, naming what Windows says.
-        string Hours(bool use24) => use24 ? Str.LanguageRegion_Clock24.Format(("hours", 24)) : Str.LanguageRegion_Clock12.Format(("hours", 12));
-        string Day(WeekStartDay day) => day switch
-        {
-            WeekStartDay.Sunday => Str.Calendar_WeekStart_Sunday.Text(),
-            WeekStartDay.Saturday => Str.Calendar_WeekStart_Saturday.Text(),
-            _ => Str.Calendar_WeekStart_Monday.Text(),
-        };
-        string Scale(TemperatureUnit unit) => unit == TemperatureUnit.Fahrenheit
-            ? $"{Str.WidgetsC_Weather_Settings_Fahrenheit.Text()} (°F)"
-            : $"{Str.WidgetsC_Weather_Settings_Celsius.Text()} (°C)";
-
-        // [S-3536] [S-2372] The line says what is in force ("12-hour"), short enough to stand beside its words; while it
-        // follows Windows it says so in the one form, the very words of its option ("Windows (12-hour)").
-        SettingsChoice Format<T>(string key, Str text, string glyph, T current, string inForce, IReadOnlyList<(T Value, string Text)> options, Action<RegionPreferences, T> set)
-            where T : struct, Enum
-            => new(key, text.Text(), glyph, [.. options.Select(o =>
-            {
-                var holds = EqualityComparer<T>.Default.Equals(o.Value, current);
-                return new SettingsRadio(key + "/" + o.Value, o.Text, holds, () =>
-                {
-                    if (!holds)
-                    {
-                        host.Mutate(state => set(state.Preferences.Region, o.Value), relayout: false);
-                    }
-                });
-            })])
-            {
-                Value = EqualityComparer<T>.Default.Equals(current, default) ? FollowWindows(inForce) : inForce,
-            };
-
-        var use24 = region.Clock switch { ClockHours.Twelve => false, ClockHours.TwentyFour => true, _ => windows.Use24Hour };
-        var weekStart = region.WeekStart switch
-        {
-            FirstWeekday.Monday => WeekStartDay.Monday,
-            FirstWeekday.Sunday => WeekStartDay.Sunday,
-            FirstWeekday.Saturday => WeekStartDay.Saturday,
-            _ => windows.WeekStart,
-        };
-        var fahrenheit = region.Temperature switch
-        {
-            TemperatureScale.Celsius => false,
-            TemperatureScale.Fahrenheit => true,
-            _ => windows.Temperature == TemperatureUnit.Fahrenheit,
-        };
-
-        var formats = new List<SettingsLine>
-        {
-            Format(
-                Keys.TimeFormat,
-                Str.LanguageRegion_Clock,
-                Glyphs.Clock,
-                region.Clock,
-                Hours(use24),
-                [(ClockHours.System, FollowWindows(Hours(windows.Use24Hour))), (ClockHours.Twelve, Hours(false)), (ClockHours.TwentyFour, Hours(true))],
-                (r, v) => r.Clock = v),
-            Format(
-                Keys.WeekStart,
-                Str.Calendar_WeekStart_Label,
-                Glyphs.Calendar,
-                region.WeekStart,
-                Day(weekStart),
-                [(FirstWeekday.System, FollowWindows(Day(windows.WeekStart))), (FirstWeekday.Monday, Day(WeekStartDay.Monday)), (FirstWeekday.Sunday, Day(WeekStartDay.Sunday)), (FirstWeekday.Saturday, Day(WeekStartDay.Saturday))],
-                (r, v) => r.WeekStart = v),
-            Format(
-                Keys.Temperature,
-                Str.Weather_UnitLabel,
-                Glyphs.Weather,
-                region.Temperature,
-                fahrenheit ? "°F" : "°C",
-                [(TemperatureScale.System, FollowWindows(windows.Temperature == TemperatureUnit.Fahrenheit ? "°F" : "°C")), (TemperatureScale.Celsius, Scale(TemperatureUnit.Celsius)), (TemperatureScale.Fahrenheit, Scale(TemperatureUnit.Fahrenheit))],
-                (r, v) => r.Temperature = v),
-        };
-
-        // [S-2319] While every format follows Windows there is nothing to reset, so no line that does it.
-        if (region is not { Clock: ClockHours.System, WeekStart: FirstWeekday.System, Temperature: TemperatureScale.System })
-        {
-            formats.Add(new SettingsCommand(Keys.FormatsReset, Str.SettingsPages_General_FormatsReset.Text(), Glyphs.Undo,
-                () => host.Mutate(state => state.Preferences.Region = new RegionPreferences(), relayout: false)));
-        }
-
-        return new SettingsSubmenu(Keys.Formats, Str.SettingsPages_General_Formats.Text(), null, formats);
-    }
 
     /// <summary>
     /// [S-1109] [S-3536] The app's display language: Windows' own first ("Windows (Deutsch)",
@@ -220,8 +124,8 @@ public static partial class SettingsMenu
         return Str.Settings_Language_English.Text();
     }
 
-    /// <summary>[S-3771] [S-2372] "Windows (…)", naming what Windows gives now: the one wording of what follows Windows.</summary>
-    internal static string FollowWindows(string value) => Str.LanguageRegion_FollowWindows.Format(("value", value));
+    /// <summary>[S-2372] "Windows (…)", naming what Windows gives now, in the one wording (<see cref="FormatLines.FollowWindows"/>).</summary>
+    internal static string FollowWindows(string value) => FormatLines.FollowWindows(value);
 
     /// <summary>
     /// [S-3536] Whether a choice's option is kept by what is typed in its submenu's box: its words or

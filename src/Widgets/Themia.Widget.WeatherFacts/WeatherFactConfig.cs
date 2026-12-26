@@ -11,8 +11,17 @@ namespace Themia.Widget.WeatherFacts;
 /// [S-13900] [S-13903] What one weather fact card remembers: its place (the weather family's, [S-2840]); its fact is its kind's. It reads the same weather feed as the reading (<c>weatherNow</c>): every card at one
 /// place is one request ([S-2663]).
 /// </summary>
-public abstract class WeatherFactConfig(WeatherFactKind fact) : WeatherConfig, IInterests, IMetric, IDayChoice
+public abstract class WeatherFactConfig(WeatherFactKind fact) : WeatherConfig, IInterests, IMetric, IDayChoice, IShowsFormats
 {
+    /// <summary>[S-24370] What each fact's card writes.</summary>
+    WidgetFormats IShowsFormats.Formats => Fact switch
+    {
+        WeatherFactKind.Temperature or WeatherFactKind.FeelsLike or WeatherFactKind.Humidity => WidgetFormats.Clock | WidgetFormats.Temperature,
+        WeatherFactKind.Today => WidgetFormats.Temperature,
+        WeatherFactKind.Wind or WeatherFactKind.CloudCover => WidgetFormats.None,
+        _ => WidgetFormats.Clock,
+    };
+
     /// <summary>[S-13900] The one reading its kind shows.</summary>
     [JsonIgnore]
     public WeatherFactKind Fact { get; } = fact;

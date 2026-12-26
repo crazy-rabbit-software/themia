@@ -6,28 +6,9 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-3536] [S-3537] The General tab's language and its Formats section.</summary>
+/// <summary>[S-3536] [S-3537] The General tab's language.</summary>
 public sealed partial class SettingsMenuTests
 {
-    [Fact]
-    public void S2319_formats_are_three_rows_and_reset_all_only_while_one_is_the_users_own()
-    {
-        var host = new FakeHost();
-        string[] three = ["language/clock", "language/weekStart", "language/temperature"];
-        Assert.Equal(three, KeysOf(SettingsMenu.Formats(host)));
-        Assert.All(SettingsMenu.Formats(host).Lines.OfType<SettingsChoice>(), c => Assert.Contains(c.Options, o => o.Holds));
-
-        // [S-2319] One format of the user's own: the line that puts every format back to Windows' in one change.
-        At<SettingsChoice>(host, "language/formats", "language/clock").Options.Single(o => o.Key == "language/clock/TwentyFour").Pick();
-        Assert.Equal([.. three, SettingsMenu.Keys.FormatsReset], KeysOf(SettingsMenu.Formats(host)));
-
-        var before = host.Mutations;
-        At<SettingsCommand>(host, "language/formats", SettingsMenu.Keys.FormatsReset).Run();
-        Assert.Equal(before + 1, host.Mutations);
-        Assert.Equal(ClockHours.System, host.State.Preferences.Region.Clock);
-        Assert.Equal(three, KeysOf(SettingsMenu.Formats(host)));
-    }
-
     [Fact]
     public void S3536_the_languages_are_windows_setting_first_then_each_in_its_own_words()
     {
@@ -68,38 +49,6 @@ public sealed partial class SettingsMenuTests
 
         At<SettingsChoice>(host, "language/display").Options.Single(o => o.Holds).Pick();
         Assert.Equal([AppLanguage.German], host.LanguagesSet);
-    }
-
-    [Theory]
-    [InlineData("language/clock", "language/clock/TwentyFour", nameof(RegionPreferences.Clock))]
-    [InlineData("language/weekStart", "language/weekStart/Sunday", nameof(RegionPreferences.WeekStart))]
-    [InlineData("language/temperature", "language/temperature/Fahrenheit", nameof(RegionPreferences.Temperature))]
-    public void S3536_each_format_writes_its_regions_field_and_nothing_else_with_no_relayout(string line, string option, string field)
-    {
-        var host = new FakeHost();
-        var before = Snapshot(host.State.Preferences.Region);
-
-        At<SettingsChoice>(host, "language/formats", line).Options.Single(o => o.Key == option).Pick();
-
-        Assert.Equal([field], Changed(before, host.State.Preferences.Region));
-        Assert.Equal([false], host.RelayoutFlags);
-    }
-
-    [Fact]
-    public void S3536_each_format_offers_what_windows_says_first()
-    {
-        var host = new FakeHost();
-        foreach (var format in At<SettingsSubmenu>(host, "language/formats").Lines.OfType<SettingsChoice>())
-        {
-            Assert.StartsWith("Windows (", format.Options[0].Text, StringComparison.Ordinal);
-            Assert.True(format.Options[0].Holds);
-
-            // [S-2372] While it follows Windows the line says the very words of its option, "Windows (…)".
-            Assert.Equal(format.Options[0].Text, format.Value);
-        }
-
-        At<SettingsChoice>(host, "language/formats", "language/clock").Options.Single(o => o.Key == "language/clock/TwentyFour").Pick();
-        Assert.Equal("24-hour", At<SettingsChoice>(host, "language/formats", "language/clock").Value);
     }
 
     [Theory]

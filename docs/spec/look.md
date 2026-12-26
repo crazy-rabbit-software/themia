@@ -559,7 +559,7 @@ is gone ([S-3585]). Owning files: `Shell/ColorChoice.cs`, `Interop/ScreenColorPi
   colour. One pick at a time. Every DC, bitmap, brush and font is a `SafeHandle`, released on every
   path; the window procedure catches, logs and ends the pick as a failure. Focus returns to the
   window that had it.
-- **[S-1552]** Uninstall Themia is the last row of ⚙ › General › Data ([S-3582]). Packaged (has a package
+- **[S-1552]** Uninstall Themia is the last row of ⚙ › General ([S-3582]). Packaged (has a package
   identity): Themia removes its own package with `PackageManager.RemovePackageAsync` — no capability
   is needed (full trust, medium integrity, own publisher); if that fails, Settings' page for the app
   (`ms-settings:appsfeatures-app`) opens. Not packaged: Installed apps (`ms-settings:appsfeatures`)

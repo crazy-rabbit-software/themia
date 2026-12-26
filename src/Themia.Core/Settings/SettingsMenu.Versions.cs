@@ -1,28 +1,29 @@
+using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Versions;
 
 namespace Themia.Core.Settings;
 
 /// <summary>
-/// [S-20314] [S-20683] Versions, a tab of the General page (owner, 2026-12-23, WR-164: "all versions should be expandable /
-/// collapsable, even the current one, it should just be a list of bullet points with the newest updates"): every version of
-/// <see cref="VersionNotes"/>, newest first.
+/// [S-20314] [S-20683] [S-24375] Versions, a card of the About tab folded until opened (owner, 2026-12-26: "move the versions over to
+/// about as well, hide them behind an expand panel"; WR-164: "all versions should be expandable / collapsable, even the current
+/// one, it should just be a list of bullet points with the newest updates"): every version of <see cref="VersionNotes"/>, newest first.
 /// </summary>
 public static partial class SettingsMenu
 {
-    /// <summary>[S-20314] The Versions tab's lines: the shipped notes, seen from the running build.</summary>
+    /// <summary>[S-20314] The Versions card: the shipped notes, seen from the running build.</summary>
     public static SettingsSubmenu Versions(ISettingsMenuHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
-        return new SettingsSubmenu(Keys.Versions, Str.SettingsPages_General_Versions.Text(), null, VersionLines(VersionNotes.All, host.About.Version));
+        return new SettingsSubmenu(Keys.Versions, Str.SettingsPages_General_Versions.Text(), Glyphs.History, VersionLines(VersionNotes.All, host.About.Version)) { Card = true, Inline = true };
     }
 
     /// <summary>[S-20683] How many of a version's points its card shows before the rest folds away.</summary>
     public const int VersionPoints = 8;
 
     /// <summary>
-    /// [S-20314] Every version a card that opens in place, newest first, what is not released yet before them; the first is open
-    /// as the tab opens. The one of <paramref name="build"/>'s number says "This version" before its date.
+    /// [S-20314] Every version a row that opens in place, newest first, what is not released yet before them. The one of
+    /// <paramref name="build"/>'s number says "This version" before its date.
     /// </summary>
     public static IReadOnlyList<SettingsLine> VersionLines(IReadOnlyList<VersionEntry> entries, string build)
     {
@@ -30,14 +31,13 @@ public static partial class SettingsMenu
 
         // [S-20203] says Unreleased is a snapshot's own entry; here it stands under its own name, so the number's is the one marked.
         var own = VersionNotes.CurrentOf([.. entries.Where(e => !e.IsUnreleased)], build);
-        return [.. entries.Select((entry, i) =>
+        return [.. entries.Select(entry =>
         {
             string?[] said = [entry == own ? Str.Versions_ThisVersion.Text() : null, entry.DateText];
             return new SettingsSubmenu(VersionKey(entry), entry.Name, null, Points(entry))
             {
                 Card = true,
                 Inline = true,
-                StartsOpen = i == 0,
                 Value = said.Any(s => s is not null) ? string.Join(" · ", said.OfType<string>()) : null,
             };
         })];

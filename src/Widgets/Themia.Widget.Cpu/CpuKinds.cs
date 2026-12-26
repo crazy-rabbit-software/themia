@@ -1,5 +1,6 @@
 using Themia.App.Shell;
 using Themia.Core.Localization;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Facts;
@@ -90,6 +91,10 @@ public sealed class CpuThreadsConfig() : CpuMetricConfig("threads");
 
 public sealed class CpuHandlesConfig() : CpuMetricConfig("handles");
 
-public sealed class CpuUptimeConfig() : CpuMetricConfig("uptime");
+public sealed class CpuUptimeConfig() : CpuMetricConfig("uptime"), IShowsFormats
+{
+    /// <summary>[S-24370] When the PC was started.</summary>
+    WidgetFormats IShowsFormats.Formats => WidgetFormats.Clock;
+}
 
 public sealed class CpuTemperatureConfig() : CpuMetricConfig("temperature");

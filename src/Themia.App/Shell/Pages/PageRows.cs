@@ -336,7 +336,6 @@ internal static class PageRows
                 Icon = Icon(submenu.Glyph, submenu.GlyphColour),
                 Rows = Under(submenu.Lines, key),
                 Run = submenu.Run,
-                StartsOpen = submenu.StartsOpen,
 
                 // [S-3732] A widget's list item does not carry its place to its row (as before the one row model): its
                 // line holds it, its card draws no grip yet.

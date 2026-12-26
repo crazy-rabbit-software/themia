@@ -28,6 +28,7 @@ internal sealed partial class AppHost
     {
         RegionFormat.SetWindows(SystemRegion.Read(RegionFormat.Language(Strings.Current)));
         RegionCurrency.Country = SystemRegion.Country();
+        RegionFormat.Chosen = State.Preferences.Region;
         RegionFormat.Apply(RegionFormat.For(State.Preferences.Region));
         UpdateCadence.Current = State.Preferences.Refresh;
     }

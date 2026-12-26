@@ -23,12 +23,12 @@ public sealed partial class SettingsMenuTests
     /// <summary>[S-2374] The rules' own exceptions on the pages, each with why: not to be mended.</summary>
     private static readonly Dictionary<string, string> PagesExceptions = new(StringComparer.Ordinal)
     {
-        ["R12 General › Reset all settings…"] = "the last of the settings file's lines: Uninstall Themia, a card of its own, stands under it on the Data tab",
+        ["R12 General › Reset all settings…"] = "the last of the settings file's lines: Uninstall Themia, a card of its own, stands under it",
         ["R11 General › Reset all settings…"] = "the whole app's reset, not a section's: its words say so",
         ["R18 Appearance › Mode"] = "[S-24351] three buttons beside each other: \"Windows (Dark)\" beside \"Dark\" would read as the same twice",
         ["R18 Appearance › Mode › Follow Windows"] = "the same",
-        ["R8 General › 0.15.0 › Sun & Moon rebuilt around a day/night arc, with place search and a labelled sun path."] = "a released version's own words",
-        ["R8 General › 0.15.0 › and 11 more › Sun & Moon draws the sun's real path and keeps its times right around midnight."] = "a released version's own words",
+        ["R8 General › Versions › 0.15.0 › Sun & Moon rebuilt around a day/night arc, with place search and a labelled sun path."] = "a released version's own words",
+        ["R8 General › Versions › 0.15.0 › and 11 more › Sun & Moon draws the sun's real path and keeps its times right around midnight."] = "a released version's own words",
         ["R20 Accounts › Mail server (IMAP) › Test connection"] = "the form's note above its buttons says what is missing",
         ["R20 Accounts › Mail server (IMAP) › Add"] = "the form's note above its buttons says what is missing",
         ["R20 Accounts › Calendar server (CalDAV) › Test connection"] = "the form's note above its buttons says what is missing",

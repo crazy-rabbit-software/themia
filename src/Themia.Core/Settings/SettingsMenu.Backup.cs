@@ -6,7 +6,7 @@ using Themia.Core.Storage;
 namespace Themia.Core.Settings;
 
 /// <summary>
-/// [S-3575] What settings › General › Data does to the settings file: Windows' Save and Open dialogs over
+/// [S-3575] What General's Data section does to the settings file: Windows' Save and Open dialogs over
 /// the display whose menu it is, the reset. How each ended is said under its line
 /// (<see cref="ISettingsMenuHost.Outcomes"/>); an import (<see cref="SettingsMenu.ImportQuestion"/>) and a reset
 /// (<see cref="SettingsMenu.ResetQuestion"/>) are asked first in Windows' dialog.
@@ -24,17 +24,17 @@ public interface IBackupMenuHost
 }
 
 /// <summary>
-/// [S-3575]..[S-3578] The settings file, the Data tab's first section, after Karpo's settings › Back up and reset
+/// [S-3575]..[S-3578] [S-24374] Data, the General tab's last section, after Karpo's settings › Back up and reset
 /// (karpo-app, docs/widgets.md §339): Export settings, Import settings, each its button at its
-/// row's end, then Reset all settings…, asked first in Windows' dialog.
+/// row's end, then Reset all settings… and Uninstall Themia…, each asked first in Windows' dialog.
 /// </summary>
 public static partial class SettingsMenu
 {
     /// <summary>[S-3577] How many changes an import's question lists before "and N more".</summary>
     public const int PreviewLines = 6;
 
-    /// <summary>[S-3575] The Data tab's lines about the settings file.</summary>
-    public static SettingsSubmenu Backup(ISettingsMenuHost host)
+    /// <summary>[S-3575] Data: what is kept and where, the settings file, the uninstall last.</summary>
+    public static SettingsSubmenu Data(ISettingsMenuHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
 
@@ -50,7 +50,7 @@ public static partial class SettingsMenu
 
         var lines = new List<SettingsLine>
         {
-            // [S-24269] What the user asks of any app before the rest of the tab, and it must stay true: `DataNoteTests` holds the code to it.
+            // [S-24269] What the user asks of any app before the rest of the section, and it must stay true: `DataNoteTests` holds the code to it.
             new SettingsNote(Keys.Backup + "/local", Str.SettingsMenu_DataLocal.Text()),
             new SettingsSeparator(Keys.Backup + "/-local"),
             Row(Keys.BackupExport, Str.SettingsMenu_ExportSettings.Text(), Glyphs.Export, Str.SettingsPages_General_Export.Text(), backup.Export, busy) with { Caption = Str.SettingsMenu_ExportHolds.Text() },
@@ -63,6 +63,8 @@ public static partial class SettingsMenu
             // [S-3578] Its button only asks, in Windows' dialog (<see cref="ResetQuestion"/>), as Uninstall's does.
             Row(Keys.BackupReset, Str.SettingsMenu_ResetAll.Text(), Glyphs.Reset, Str.SettingsMenu_Reset.Text(), backup.AskReset, busy),
             OutcomeNote(outcomes, Keys.BackupReset),
+            new SettingsSeparator(Keys.Uninstall + "/-"),
+            Uninstall(host),
         };
 
         return new SettingsSubmenu(Keys.Backup, Str.SettingsPages_General_Data.Text(), null, lines);

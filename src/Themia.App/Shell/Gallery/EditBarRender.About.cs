@@ -161,7 +161,8 @@ internal static partial class EditBarRender
         (string Name, RenderSettingsHost Host, string Open, string? Click)[] cases =
         [
             ("-about", new RenderSettingsHost(), a, null),
-            ("-about-sources", new RenderSettingsHost(), a + "/source/" + Themia.Sdk.DataSources.All[^1].Name, null),
+            ("-sources", new RenderSettingsHost(), a + "/sources", null),
+            ("-sources-end", new RenderSettingsHost(), a + "/source/" + Themia.Sdk.DataSources.All[^1].Name, null),
             ("-uninstall", new RenderSettingsHost(), u, null),
         ];
 

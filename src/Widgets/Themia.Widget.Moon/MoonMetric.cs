@@ -26,8 +26,11 @@ public abstract class MoonMetricModule(string key)
 }
 
 /// <summary>[S-14695] What one moon time card remembers: its place (the sky's, [S-3101]); its time is its kind's.</summary>
-public abstract class MoonMetricConfig(string key) : SkyPlaceConfig, IMetric
+public abstract class MoonMetricConfig(string key) : SkyPlaceConfig, IMetric, IShowsFormats
 {
+    /// <summary>[S-24370] Its time.</summary>
+    WidgetFormats IShowsFormats.Formats => WidgetFormats.Clock;
+
     /// <summary>The time its kind shows.</summary>
     [JsonIgnore]
     public MoonTimeKind Time { get; } = Enum.Parse<MoonTimeKind>(key);

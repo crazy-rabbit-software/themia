@@ -1,5 +1,6 @@
 using Themia.App.Shell;
 using Themia.Core.Localization;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Facts;
@@ -91,7 +92,11 @@ public sealed class BatteryManufacturerModule() : BatteryMetricModule("manufactu
 
 public sealed class BatteryStatusConfig() : BatteryGraphConfig("status");
 
-public sealed class BatteryTimeConfig() : BatteryGraphConfig("time");
+public sealed class BatteryTimeConfig() : BatteryGraphConfig("time"), IShowsFormats
+{
+    /// <summary>[S-24370] When it is full or empty.</summary>
+    WidgetFormats IShowsFormats.Formats => WidgetFormats.Clock;
+}
 
 public sealed class BatteryHealthConfig() : BatteryShareConfig("health");
 
@@ -101,7 +106,11 @@ public sealed class BatteryDesignCapacityConfig() : BatteryMetricConfig("designC
 
 public sealed class BatteryCyclesConfig() : BatteryMetricConfig("cycles");
 
-public sealed class BatteryRateConfig() : BatteryMetricConfig("rate");
+public sealed class BatteryRateConfig() : BatteryMetricConfig("rate"), IShowsFormats
+{
+    /// <summary>[S-24370] When it is full or empty at this rate.</summary>
+    WidgetFormats IShowsFormats.Formats => WidgetFormats.Clock;
+}
 
 public sealed class BatteryVoltageConfig() : BatteryMetricConfig("voltage");
 
