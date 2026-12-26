@@ -81,7 +81,7 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetSurf
         // cut dims and what Paste offers.
         _widgetHost.FileClipboard.Changed += OnClipboardChanged;
 
-        _source.Changed += Render;
+        _source.Changed += OnChanged;
         _source.Noted += OnNoted;
         _source.Aged += OnAged;
         _source.Busy += SetBusy;
@@ -100,6 +100,8 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetSurf
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _ticker = ticker;
+        _guard?.Dispose();
+        _guard = ticker.Hold();
         _frame.Attach(_surface);
 
         _source.Preview = _widgetHost.IsPreview;
@@ -164,6 +166,21 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetSurf
         }
     }
 
+    /// <summary>[S-24305] The card's: what changed in the folder while nobody sees it is drawn once, when it is in sight again.</summary>
+    private Ticker.Guard? _guard;
+
+    private void OnChanged()
+    {
+        if (_guard is { } guard)
+        {
+            guard.Run(Render);
+        }
+        else
+        {
+            Render();
+        }
+    }
+
     public void Detach()
     {
         if (_detached)
@@ -176,7 +193,9 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetSurf
         _frame.Detach();
         _status.Detach();
 
-        _source.Changed -= Render;
+        _source.Changed -= OnChanged;
+        _guard?.Dispose();
+        _guard = null;
         _source.Noted -= OnNoted;
         _source.Aged -= OnAged;
         _wait?.Stop();

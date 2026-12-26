@@ -275,6 +275,10 @@ states, edit mode leaving it inert, multi-monitor and mixed DPI.
 - **[S-15790]** **A folder's least is one row** (WR-14: "a list's least is one item"): the least height is what stands over
   the items in whole cells (the head, 30; a path, column titles) and one row of them, or
   one line of cells (`FolderLayout.LeastHeight`: 60 for a new list), no longer 160. Tests `FolderBrowserTests.S11203_`.
+- **[S-24305]** **A folder is drawn again only for what its list shows, and only for somebody to see.** Windows writes hidden files in
+  the user's own folder, the one a new folder widget lists, all day long, and each write built every row again. A change to a hidden
+  file is none where hidden files are not listed (`FolderRules.SameContent`), and what changes while the display is covered or nobody is
+  at the PC ([S-23906], [S-23908]) is drawn once when it is in sight again (`Ticker.Guard`).
 
 ## What the lists say
 

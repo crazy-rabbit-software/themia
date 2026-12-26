@@ -322,7 +322,7 @@ internal sealed class FolderSource(IWidgetHost host) : FileListSource(host)
                 return;
             }
 
-            var unchanged = snapshot.Status == _snapshot.Status && FolderRules.SameContent(snapshot.Entries, _snapshot.Entries);
+            var unchanged = snapshot.Status == _snapshot.Status && FolderRules.SameContent(snapshot.Entries, _snapshot.Entries, _config.ListsHidden);
             _snapshot = snapshot;
 
             if (!unchanged)

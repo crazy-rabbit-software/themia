@@ -90,7 +90,11 @@ public static class FolderRules
     /// back to the top while somebody is reading it.
     /// </para>
     /// </summary>
-    public static bool SameContent(IReadOnlyList<FolderEntry> left, IReadOnlyList<FolderEntry> right)
+    /// <param name="hidden">
+    /// [S-24305] Whether the list shows hidden files. One that does not is the same whatever happens to them: Windows writes hidden files
+    /// in the user's own folder, the one a new widget lists, all day long.
+    /// </param>
+    public static bool SameContent(IReadOnlyList<FolderEntry> left, IReadOnlyList<FolderEntry> right, bool hidden = true)
     {
         ArgumentNullException.ThrowIfNull(left);
         ArgumentNullException.ThrowIfNull(right);
@@ -98,6 +102,11 @@ public static class FolderRules
         if (ReferenceEquals(left, right))
         {
             return true;
+        }
+
+        if (!hidden)
+        {
+            return left.Where(e => !e.Hidden).SequenceEqual(right.Where(e => !e.Hidden));
         }
 
         if (left.Count != right.Count)
