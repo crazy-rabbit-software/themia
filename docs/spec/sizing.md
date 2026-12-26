@@ -27,7 +27,7 @@ One frame for the cards that answer a question from data over time (the weather,
   first; whether it has a picture; since when an old reading holds. A text is an `AnswerText`: whole translated words, whose parts may differ in
   colour and weight.
 - **[S-21181]** `AnswerPlan.Lay` alone says which of them a box shows, where and on which step (`FormOf`; the limits grow with the user's text
-  size): **Dot** under 40 wide, the picture alone; **Line** under 56 high: the reading, from 80 wide the name before it, from 160 the picture, the
+  size): **Dot** under 40 wide, the picture alone; **Line** under 56 high: the reading, from 80 wide the name before it; **Strip** from 160 the picture, the
   sentence and what fits after it; **Stack** under 160 wide: the picture, the name and the reading, from 100 x 90 the reading on Title over the
   sentence and its line; **Row**: the picture, the sentence over its line, from 260 the reading over the name at its end. Every length is a
   whole DIP, no piece stands over another or past the card, and a larger box of the same form still says the reading. Tests `AnswerPlanTests`,
@@ -1383,7 +1383,7 @@ icon is basically the thing that scales the most, which i dont like"; and "i lov
 every list, one height a size: a larger size buys lines, never size. What stands where is pure (`ItemRows`, `ItemLines`, `ItemTable`,
 `ItemLayout`), drawn by the one `ItemView`; what an item says is its widget's (`Item.Lines`, `.Facts`, `.Cells`). Tests `ListItemTests`.
 
-- **[S-21591]** **The lead by its class** (`ItemLeadKind`, `ItemLeads`), one class for the whole list, so every text starts at one place, also beside
+- **[S-21591]** **The lead by its class** (`ItemLeadKind`, `ItemLeads`), one class for the whole list (but the clipboard's, `ItemShape.OwnLeads`, [S-22106]), so every text starts at one place, also beside
   a lead that is missing: a **mark** (an outline glyph, a task's ring, a swatch) 16 in every size, on line 1; a **picture** (a file's or a program's
   icon, a drive's) 16, and 32 in Regular; a **person** (a photo, initials) 32, absent in Compact. 32 stands centred in the item. The text starts
   at 12, 36 or 52. A picture missing beside others is its glyph, in Regular in a disc of 32; **where no item of a list has a picture there is no

@@ -16,7 +16,7 @@ public sealed class AnswerPlanTests
     private static readonly AnswerSheet Full = new()
     {
         Name = ["Today"],
-        Reading = ["13° 6°", "13°"],
+        Reading = [new AnswerText(new AnswerRun("13° 6°")).HoldingFor("13°", "-88°"), "13° 6°", "13°"],
         Answer = ["Light rain, 75%", "Rain, 75%", "Rain"],
         Line = ["Dry tomorrow to Sunday", "Dry from Fri"],
         Picture = true,
@@ -30,7 +30,8 @@ public sealed class AnswerPlanTests
     [Theory]
     [InlineData(20, 400, AnswerForm.Dot)]
     [InlineData(40, 20, AnswerForm.Line)]
-    [InlineData(300, 55, AnswerForm.Line)]
+    [InlineData(150, 55, AnswerForm.Line)]
+    [InlineData(300, 55, AnswerForm.Strip)]
     [InlineData(60, 60, AnswerForm.Stack)]
     [InlineData(159, 300, AnswerForm.Stack)]
     [InlineData(160, 56, AnswerForm.Row)]
@@ -40,7 +41,7 @@ public sealed class AnswerPlanTests
     [InlineData(20, 20, "Picture")]
     [InlineData(60, 20, "13° 6°")]
     [InlineData(110, 20, "Today / 13° 6°")]
-    [InlineData(60, 60, "Picture / Today / 13°")]
+    [InlineData(60, 60, "Picture / Today / 13° 6°")]
     [InlineData(110, 60, "Picture / Today / 13° 6°")]
     [InlineData(150, 100, "Picture / Today / 13° 6° / Light rain, 75% / Dry from Fri")]
     [InlineData(170, 60, "Picture / Light rain, 75% / Dry from Fri")]

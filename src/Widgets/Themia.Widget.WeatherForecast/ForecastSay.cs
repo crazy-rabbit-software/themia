@@ -211,7 +211,7 @@ public static class ForecastSheet
         return new AnswerSheet
         {
             Name = [WeatherWords.Day(week.Locale, day.Day, week.Today, NameWidth.Short)],
-            Reading = [WeatherWords.HeldHighLow(day), WeatherReport.Degrees(day.High)],
+            Reading = [WeatherWords.HeldHighLow(day), WeatherWords.HighLow(day), WeatherReport.Degrees(day.High)],
             Answer = Texts(week, ForecastSay.Now(week)),
             Line = Texts(week, ForecastSay.Answer(week)),
             Picture = true,

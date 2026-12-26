@@ -64,6 +64,7 @@ internal sealed partial class RssView : Grid, IWidgetView, IWidgetSurfaceAware,
         _source = new FeedSource(host.Feeds);
         var kit = new ItemKit(host, (item, now) => RssSpec.Base(item, _config.Drawn(), _config.Shows, now), () => _config.Drawn())
         {
+            Flow = ItemFlow.One,
             CanOpen = () => _surface is not { EditMode: true } && !host.IsPreview,
         };
         kit.List.GroundsChanged += () => GroundsChanged?.Invoke();

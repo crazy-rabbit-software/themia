@@ -59,6 +59,7 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
         {
             CanOpen = () => _surface is not { EditMode: true } && !host.IsPreview,
             Flow = Themia.Sdk.Items.ItemFlow.One,
+            OwnLeads = true,
         };
         kit.List.Lead = (lead, side) => Marker(lead.Key, side);
         kit.List.GroundsChanged += () => GroundsChanged?.Invoke();

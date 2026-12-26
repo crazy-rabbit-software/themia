@@ -558,8 +558,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     private ItemField? FieldOf(ItemColumn column) => (Fields ?? ItemTable.Fields).FirstOrDefault(f => f.Part == column.Part && f.Cell == column.Cell);
 
-    /// <summary>[S-21591] The list's one class of lead (<see cref="ItemLeads.OfList"/>).</summary>
-    private ItemLeadKind? Leads() => _draw.Hidden.Contains(ItemPart.Lead) || _items.Count == 0 ? null : ItemLeads.OfList(_items);
+    /// <summary>[S-21591] The list's one class of lead (<see cref="ItemLeads.OfList"/>); null: each item's own.</summary>
+    private ItemLeadKind? Leads() => _draw.Shape.OwnLeads || _draw.Hidden.Contains(ItemPart.Lead) || _items.Count == 0 ? null : ItemLeads.OfList(_items);
 
     /// <summary>[S-21593] The widest end of a list's items: a bar or a slider on their one line stands before it, and in every item size their parts come and go by it, all alike; 0 for a table and for cells.</summary>
     private double LineEnd() => Math.Max(LineEnd(ItemEndKind.Reading), LineEnd(ItemEndKind.Text));

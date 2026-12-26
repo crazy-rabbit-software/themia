@@ -20,7 +20,7 @@ public sealed class RowNarrowTests
         var shape = ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.End], []);
         for (var side = 120.0; side < 420; side += 7)
         {
-            var lay = ItemLayout.Lay(style, 40, side, side, WidgetGround.Card, shape, ItemCells.Base with { AcrossWidth = 60 }, Grid);
+            var lay = ItemLayout.Lay(style, 40, side, side, WidgetGround.Card, shape, new ItemCells(AcrossWidth: 60, CellWidth: 110, CellHeight: 100), Grid);
             (double From, double Long) Along(ItemPlace b) => style == ItemStyle.RowList ? (b.X, b.Width) : (b.Y, b.Height);
             Assert.All(lay.Boxes, b => Assert.Equal(Along(lay.Boxes[0]).Long, Along(b).Long, 1.0));
             Assert.All(lay.Boxes, b => Assert.False(ItemSize.IsSliver(side - Along(b).From, Along(b).Long)));
@@ -73,7 +73,7 @@ public sealed class RowNarrowTests
     public void S21604_a_cell_is_never_wider_than_its_card_nor_higher_than_a_card_of_one_line(ItemStyle style)
     {
         var shape = ItemShape.Of([ItemPart.Lead, ItemPart.Title], []);
-        var cells = new ItemCells { Icon = new ItemIconCell(DesktopIconSize.Large, DesktopIconLayout.Beside) };
+        var cells = ItemCells.Icons(DesktopIconSize.Large, DesktopIconLayout.Beside);
         foreach (var (width, height) in new[] { (120.0, 200.0), (200, 70), (240, 300), (600, 60) })
         {
             var box = ItemLayout.Lay(style, 9, width, height, WidgetGround.Card, shape, cells, Grid).Boxes[0];

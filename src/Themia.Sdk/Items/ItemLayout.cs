@@ -30,6 +30,9 @@ public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool
     /// <summary>[S-21600] How its items stand in a wide card.</summary>
     public ItemFlow Flow { get; init; }
 
+    /// <summary>[S-22106] A lead stands only where an item has one, the others' text on the inset (the clipboard's colours); else a list has one class of lead for all ([S-21591]).</summary>
+    public bool OwnLeads { get; init; }
+
     /// <summary>[S-22704] Its table's bars are as thick as the bars of the other list types (<see cref="ItemShares.TableBar"/>).</summary>
     public bool Thick { get; init; }
 

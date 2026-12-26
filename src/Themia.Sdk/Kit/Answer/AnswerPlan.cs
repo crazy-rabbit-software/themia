@@ -9,8 +9,11 @@ public enum AnswerForm
     /// <summary>The picture alone, or the shortest reading.</summary>
     Dot,
 
-    /// <summary>One line.</summary>
+    /// <summary>One line in a card too narrow for the sentence: the name and the reading.</summary>
     Line,
+
+    /// <summary>One line from 160 wide: the sentence, its line, the reading.</summary>
+    Strip,
 
     /// <summary>Lines under each other: a narrow card.</summary>
     Stack,
@@ -76,7 +79,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
     public static AnswerForm FormOf(double width, double height)
     {
         var (w, h) = (Natural(width), Natural(height));
-        return w < DotWidth ? AnswerForm.Dot : h < LineHeight ? AnswerForm.Line : w < WideWidth ? AnswerForm.Stack : AnswerForm.Row;
+        return w < DotWidth ? AnswerForm.Dot : h < LineHeight ? w < WideWidth ? AnswerForm.Line : AnswerForm.Strip : w < WideWidth ? AnswerForm.Stack : AnswerForm.Row;
     }
 
     public static AnswerPlan Lay(AnswerSheet sheet, AnswerBox box, AnswerMeasure measure)
@@ -89,6 +92,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
         {
             case AnswerForm.Dot: lay.Dot(); break;
             case AnswerForm.Line: lay.Line(); break;
+            case AnswerForm.Strip: lay.Strip(); break;
             case AnswerForm.Stack: lay.Stack(); break;
             default: lay.Row(); break;
         }
@@ -110,6 +114,9 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
         public List<AnswerPiece> Pieces { get; } = [];
 
+        /// <summary>The reading's wordings; an old one's are quiet.</summary>
+        private readonly IReadOnlyList<AnswerText> _reading = sheet.Stale is null ? sheet.Reading : [.. sheet.Reading.Select(r => r.Quiet())];
+
         private ColourRole ReadingRole => sheet.Empty || sheet.Stale is not null ? ColourRole.TextSecondary : ColourRole.TextPrimary;
 
         // ---- the forms ---------------------------------------------------------------------------------
@@ -118,7 +125,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
         {
             if (!sheet.Picture)
             {
-                Alone([sheet.Reading[^1]], FamilySpace.LeastInset / 2);
+                Alone([_reading[^1]], FamilySpace.LeastInset / 2);
                 return;
             }
 
@@ -129,13 +136,9 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
         public void Line()
         {
-            if (Natural(box.Width) >= WideWidth)
+            if (Natural(box.Width) < NamedWidth)
             {
-                Strip();
-            }
-            else if (Natural(box.Width) < NamedWidth)
-            {
-                Alone(sheet.Reading, FamilySpace.LeastInset);
+                Alone(_reading, FamilySpace.LeastInset);
             }
             else
             {
@@ -143,14 +146,14 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             }
         }
 
-        /// <summary>The name and the reading at the two ends; with no room for the name the picture; else the reading alone.</summary>
+        /// <summary>The name and the reading at the two ends; with no room for the name the picture stands for it, before the reading is said shorter; else the reading alone.</summary>
         private void Pair()
         {
             var (strong, caption) = (Low(AnswerType.CaptionStrong), Low(AnswerType.Caption));
-            var side = box.Bare ? 0 : FamilySpace.S1;
+            var side = box.Bare ? 0 : Natural(box.Width) < TileWidth ? FamilySpace.S1 : FamilySpace.S2;
             var right = box.Width - side - Warned(box.Width - side, 0, box.Body, FamilySpace.S1);
             var (room, top) = (right - side, (box.Body - caption.LineHeight) / 2);
-            foreach (var reading in sheet.Reading)
+            foreach (var reading in _reading)
             {
                 if (Fit(sheet.Name, room - Room(reading, strong) - FamilySpace.S1, caption) is { } name)
                 {
@@ -158,23 +161,23 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                     PutEnd(new Said(reading, strong, Width(reading, strong)), right, top);
                     return;
                 }
+
+                if (sheet.Picture && Fit([reading], room - Icon - FamilySpace.S1, strong) is { } beside)
+                {
+                    Picture(side, (box.Body - Icon) / 2, Icon);
+                    PutEnd(beside, right, top);
+                    return;
+                }
             }
 
-            if (sheet.Picture && Fit(sheet.Reading, room - Icon - FamilySpace.S1, strong) is { } beside)
-            {
-                Picture(side, (box.Body - Icon) / 2, Icon);
-                PutEnd(beside, right, top);
-                return;
-            }
-
-            Alone(sheet.Reading, side, right + side);
+            Alone(_reading, side, right + side);
         }
 
         /// <summary>
         /// The picture, the sentence, its line, the reading at the end: each stands where the one before it is said whole, so a wider strip never
         /// trades one of them for longer words of another.
         /// </summary>
-        private void Strip()
+        public void Strip()
         {
             var (strong, caption) = (Low(AnswerType.Strong), Low(AnswerType.Caption));
             var left = _inset + Pictured(_inset, Icon);
@@ -196,12 +199,12 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             }
         }
 
-        /// <summary>The picture, the name and the reading under each other; from 100 wide the picture beside the name, and from 90 high the sentence and its line under the reading.</summary>
+        /// <summary>The picture (an old reading's glyph in its place), the name and the reading under each other; from 100 wide the picture beside the name, and from 90 high the sentence and its line under the reading.</summary>
         public void Stack()
         {
             var wide = Natural(box.Width) >= TileWidth;
             var tile = wide && Natural(box.Height) >= TileHeight;
-            var side = wide ? _inset : box.Bare ? 0 : FamilySpace.S2;
+            var side = wide ? _inset : box.Bare ? 0 : Fit(sheet.Name, box.Width - (2 * FamilySpace.S2), AnswerType.Caption) is null ? FamilySpace.S1 : FamilySpace.S2;
             var room = box.Width - (2 * side);
             var lines = new List<(Said? Words, double Height, ColourRole Role)>();
             if (sheet.Picture && !wide)
@@ -217,12 +220,12 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             }
 
             var large = tile && !sheet.Empty ? AnswerType.Title : AnswerType.CaptionStrong;
-            lines.Add((Best(sheet.Reading, room - (lines.Count == 0 ? end : 0), [.. AnswerType.Down(large), AnswerType.Least]), large.LineHeight, ReadingRole));
+            lines.Add((Best(_reading, room - (lines.Count == 0 ? end : 0), [.. AnswerType.Down(large), AnswerType.Least]), large.LineHeight, ReadingRole));
             if (tile && !sheet.Empty)
             {
                 foreach (var (words, role) in new[] { (sheet.Answer, ColourRole.TextPrimary), (sheet.Line, ColourRole.TextSecondary) })
                 {
-                    if (Fit(words, room, AnswerType.Caption) is { } fits)
+                    if (Fit(words, room, AnswerType.Caption, AnswerType.Least with { SemiBold = false }) is { } fits)
                     {
                         lines.Add((fits, AnswerType.Caption.LineHeight, role));
                     }
@@ -237,7 +240,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
             var y = Natural(box.Height) >= (wide ? TileHeight : TopHeight) ? side : Math.Max(0, Math.Round((box.Body - lines.Sum(l => Math.Ceiling(l.Height))) / 2));
             Warned(box.Width - side, y, lines[0].Height, 0);
-            if (sheet.Picture && !(wide && _old))
+            if (sheet.Picture && !_old)
             {
                 Picture(wide ? box.Width - side - Icon : side, y + ((lines[0].Height - Icon) / 2), Icon);
             }
@@ -299,7 +302,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
         /// <summary>The whole reading for a card's end, from the width that has one.</summary>
         private Said? Figured(TypeStep step)
-            => sheet.Empty || Natural(box.Width) < FigureWidth ? null : new Said(sheet.Reading[0], step, Room(sheet.Reading[0], step));
+            => sheet.Empty || Natural(box.Width) < FigureWidth ? null : new Said(_reading[0], step, Room(_reading[0], step));
 
         /// <summary>The reading alone in the middle, written down to the legible floor.</summary>
         private void Alone(IReadOnlyList<AnswerText> wordings, double inset, double? wide = null)
