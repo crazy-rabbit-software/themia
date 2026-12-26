@@ -42,8 +42,13 @@ internal sealed partial class StockView : IWidgetSample
             _rates.Preview(SampleRates.Table(), FetchStatus.Ok);
         }
 
-        // Each bar opens where the last one closed, so the sample has candles too.
+        // Each bar opens where the last one closed, so the sample has candles too; a coin's service sends its prices alone.
         var quote = SampleQuote.Quote(rising);
+        if (_config.Market == QuoteMarket.Crypto)
+        {
+            return quote;
+        }
+
         var bars = quote.Value!.Bars;
         return quote with
         {

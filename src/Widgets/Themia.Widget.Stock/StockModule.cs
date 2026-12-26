@@ -88,7 +88,7 @@ public sealed class StockModule : IWidgetModule
     {
         StockMenu.Lines(menu, (StockConfig)config);
 
-        // [S-17702] The graph's type: candles only where there are periods.
+        // [S-17702] The graph's type.
         ChartMenuLines.Add(menu, (StockConfig)config);
     }
 

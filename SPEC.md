@@ -7172,6 +7172,8 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
 - **[S-22631]** **A history that is over** (`MeterFacts.Trend`, `MeterTrends`, drawn by `MeterTrendView`) fills a meter's bars' field, to the same margins:
   bars (as wide as the field gives them, the last the last value), the area under its line, or candles. It is scaled from its lowest, which keeps a fifth of the
   height, to its highest. Tests `MeterTrendTests.S22631_`.
+- **[S-23969]** **A few candles stay candles** (`MeterTrends.Candles`): a body fills its part of the width up to 11; in a wider part it is 11, or half the part where that is more, the first
+  at one side and the last at the other. Thirteen weeks in a wide card stood as thirteen blocks. Test `MeterTrendTests.S23969_`.
 - **[S-22632]** **A span not over yet** (`MeterTrend.Ahead`): the periods still to come keep their room, empty, at the end, and the moment under the
   pointer is read over what is drawn; a candle's wick stands on whole DIPs. Test `MeterTrendTests.S22632_`.
 

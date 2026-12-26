@@ -34,7 +34,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Each view has a switch for placing new desktop icons on it. A view's icons are the ones you placed there.
 - Reordering views and lists shows the new order while you drag.
 - In Settings, what a card opens stands on a background of its own, and a display's settings are grouped.
-- Every graph can be bars, an area or a line; stocks have candlesticks too.
+- Every graph can be bars, an area or a line; stocks, coins and exchange rates have candlesticks too, and start with them.
 - The weather summary shows what it feels like, the chance of rain, wind and humidity, and the coming hours, each with its temperature on its bar, its weather and its time.
 - Lists have a List type: list, horizontal list, grid or table, whichever suit what they show.
 - Drives, device batteries and Bluetooth devices have new layouts with thick bars: cells, one line each, a standing bar first, or columns as high as the card.
