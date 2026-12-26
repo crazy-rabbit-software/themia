@@ -4335,21 +4335,21 @@ also allow me to create "groups" by connecting the widgets in the editor togethe
 
 System, Devices and Quick settings in sections (owner, 2026-12-25: *"the gallery should show every individual widget and also
 every layout of it. right now the widgets in the gallery are not layouted nicely in it. every widget has a header almost. this
-should not be. you should try to nicely pack and display the widgets"*; of three arrangements shown: *"1, Sections"*). Only the
+should not be. you should try to nicely pack and display the widgets"*; of three arrangements shown: *"1, Sections"*; 2026-12-26: *"you
+can obviously still show the headers of the widgets themselves"*, no additional one over them, [S-23983]). Only the
 layout files (`GalleryLayouts/system.json`, `devices.json`, `quickSettings.json`); tests `AddMenuTests.S17430_S23990_`.
 
-- **[S-23990]** **Every widget a section, its styles in it.** A section is one widget (or one kind of fact) under one title, every style
-  of it a card of its own, one cell apart and never touching (touching cards are one group, [S-17223]), no title over a card
-  (`titles` off) and no title bar on one (`"head": {"place": "Hidden"}`): the section's title is the widget's name. On System the
-  ten readings come first, a section each, the bar chart, the gauge and the progress bar at the same places in all of them, two
-  sections beside each other, so they read as a table that fills the view at 1920 by 1080; then the network adapters and top
-  processes beside screen time and its apps. Two columns (72 and 73 blocks) with even feet, as wide as that view.
+- **[S-23990]** **System is a table of readings.** Every style of a widget is a card of its own, one cell apart and never touching
+  (touching cards are one group, [S-17223]), each with its own title bar (its name and its value); no card or section has a title over
+  it, since every card of the tab says its own name. The ten readings come first, the bar chart, the gauge and the progress bar at the
+  same places in all of them, two readings beside each other, and all of them fit the view at 1920 by 1080; then the network adapters
+  and top processes beside screen time and its apps. Two columns (72 and 73 blocks) with even feet, as wide as that view.
 - **[S-23991]** **Devices & power** the same way: the Bluetooth devices, the batteries and this PC's battery in the first column, the
   drives, USB sticks and network drives in the second, each list's eight styles over the one device's (or drive's) three; the
   three kinds of drives stand alike. A list's card holds whole rows, high enough that it draws its list and not its one line.
 - **[S-23992]** **The one-fact widgets are on view**, at the end of their tab by family (CPU, memory, GPU, network and ping facts on
-  System; battery and drive facts on Devices): one-line cards 3 blocks tall. A battery's health and a drive's used and free space
-  show their three styles there, under their own name: a fact has no title bar to hide, its name is part of its card.
+  System; battery and drive facts on Devices): one-line cards 3 blocks tall, no title over them, their place alone groups them. A
+  battery's health and a drive's used and free space show their three styles there, laid as the other readings are.
 - **[S-23993]** **Quick settings stays as the owner arranged it**; only Brightness and Volume lost their title bars, which their
   sections' titles say.
 

@@ -5,341 +5,218 @@
       "width": 72,
       "sections": [
         {
-          "title": "CPU",
           "widgets": [
             {
               "pick": "cpu",
               "style": "bars",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 29,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "cpu",
               "style": "gauge",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 30,
               "y": 0,
               "w": 12,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "cpu",
               "style": "bar",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 43,
               "y": 0,
               "w": 29,
-              "h": 11
+              "h": 14
             }
           ]
         },
         {
-          "title": "Memory",
           "widgets": [
             {
               "pick": "memory",
               "style": "bars",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 29,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "memory",
               "style": "gauge",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 30,
               "y": 0,
               "w": 12,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "memory",
               "style": "bar",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 43,
               "y": 0,
               "w": 29,
-              "h": 11
+              "h": 14
             }
           ]
         },
         {
-          "title": "Disk read",
           "widgets": [
             {
               "pick": "diskRead",
               "style": "bars",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 29,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "diskRead",
               "style": "gauge",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 30,
               "y": 0,
               "w": 12,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "diskRead",
               "style": "bar",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 43,
               "y": 0,
               "w": 29,
-              "h": 11
+              "h": 14
             }
           ]
         },
         {
-          "title": "Download speed",
           "widgets": [
             {
               "pick": "networkDownload",
               "style": "bars",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 29,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "networkDownload",
               "style": "gauge",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 30,
               "y": 0,
               "w": 12,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "networkDownload",
               "style": "bar",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 43,
               "y": 0,
               "w": 29,
-              "h": 11
+              "h": 14
             }
           ]
         },
         {
-          "title": "Network",
           "widgets": [
             {
               "pick": "network",
               "style": "bars",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 29,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "network",
               "style": "gauge",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 30,
               "y": 0,
               "w": 12,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "network",
               "style": "bar",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 43,
               "y": 0,
               "w": 29,
-              "h": 11
+              "h": 14
             }
           ]
         },
         {
-          "title": "Network adapters",
           "widgets": [
             {
               "pick": "networkAdapters",
               "style": "chartRows",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 35,
-              "h": 15
+              "h": 19
             },
             {
               "pick": "networkAdapters",
               "style": "chartColumns",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 36,
               "y": 0,
               "w": 36,
+              "h": 19
+            },
+            {
+              "pick": "networkAdapters",
+              "style": "list",
+              "x": 0,
+              "y": 20,
+              "w": 35,
               "h": 15
             },
             {
               "pick": "networkAdapters",
-              "style": "list",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
-              "x": 0,
-              "y": 16,
-              "w": 35,
-              "h": 13
-            },
-            {
-              "pick": "networkAdapters",
               "style": "table",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 36,
-              "y": 16,
+              "y": 20,
               "w": 36,
-              "h": 13
+              "h": 15
             }
           ]
         },
         {
-          "title": "Top processes",
           "widgets": [
             {
               "pick": "topProcesses",
               "style": "list",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 21,
-              "h": 33
+              "h": 39
             },
             {
               "pick": "topProcesses",
               "style": "grid",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 22,
               "y": 0,
               "w": 17,
-              "h": 33
+              "h": 24
             },
             {
               "pick": "topProcesses",
               "style": "table",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 40,
               "y": 0,
               "w": 32,
-              "h": 33
+              "h": 24
             },
             {
               "pick": "topProcesses",
               "style": "rowList",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
-              "x": 0,
-              "y": 34,
-              "w": 72,
-              "h": 10
+              "x": 22,
+              "y": 25,
+              "w": 50,
+              "h": 14
             }
           ]
         },
         {
-          "title": "CPU facts",
           "widgets": [
             {
               "pick": "cpuSpeed",
@@ -407,7 +284,6 @@
           ]
         },
         {
-          "title": "Memory facts",
           "widgets": [
             {
               "pick": "memoryAvailable",
@@ -459,319 +335,202 @@
       "width": 73,
       "sections": [
         {
-          "title": "GPU",
           "widgets": [
             {
               "pick": "gpu",
               "style": "bars",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 29,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "gpu",
               "style": "gauge",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 30,
               "y": 0,
               "w": 12,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "gpu",
               "style": "bar",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 43,
               "y": 0,
               "w": 30,
-              "h": 11
+              "h": 14
             }
           ]
         },
         {
-          "title": "Disk",
           "widgets": [
             {
               "pick": "disk",
               "style": "bars",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 29,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "disk",
               "style": "gauge",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 30,
               "y": 0,
               "w": 12,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "disk",
               "style": "bar",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 43,
               "y": 0,
               "w": 30,
-              "h": 11
+              "h": 14
             }
           ]
         },
         {
-          "title": "Disk write",
           "widgets": [
             {
               "pick": "diskWrite",
               "style": "bars",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 29,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "diskWrite",
               "style": "gauge",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 30,
               "y": 0,
               "w": 12,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "diskWrite",
               "style": "bar",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 43,
               "y": 0,
               "w": 30,
-              "h": 11
+              "h": 14
             }
           ]
         },
         {
-          "title": "Upload speed",
           "widgets": [
             {
               "pick": "networkUpload",
               "style": "bars",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 29,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "networkUpload",
               "style": "gauge",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 30,
               "y": 0,
               "w": 12,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "networkUpload",
               "style": "bar",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 43,
               "y": 0,
               "w": 30,
-              "h": 11
+              "h": 14
             }
           ]
         },
         {
-          "title": "Ping",
           "widgets": [
             {
               "pick": "ping",
               "style": "bars",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 29,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "ping",
               "style": "gauge",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 30,
               "y": 0,
               "w": 12,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "ping",
               "style": "bar",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 43,
               "y": 0,
               "w": 30,
-              "h": 11
+              "h": 14
             }
           ]
         },
         {
-          "title": "Screen time",
           "widgets": [
             {
               "pick": "screenTime",
               "style": "days",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 24,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "screenTime",
               "style": "usual",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 25,
               "y": 0,
               "w": 24,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "screenTime",
               "style": "month",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 50,
               "y": 0,
               "w": 23,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "screenTime",
               "style": "apps",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
-              "y": 12,
+              "y": 15,
               "w": 24,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "screenTime",
               "style": "bar",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 25,
-              "y": 12,
+              "y": 15,
               "w": 24,
-              "h": 11
+              "h": 14
             },
             {
               "pick": "screenTime",
               "style": "gauge",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 50,
-              "y": 12,
+              "y": 15,
               "w": 23,
-              "h": 11
+              "h": 14
             }
           ]
         },
         {
-          "title": "Screen time apps",
           "widgets": [
             {
               "pick": "screenTimeApps",
               "style": "bars",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 24,
@@ -780,11 +539,6 @@
             {
               "pick": "screenTimeApps",
               "style": "columns",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 25,
               "y": 0,
               "w": 24,
@@ -793,11 +547,6 @@
             {
               "pick": "screenTimeApps",
               "style": "list",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 50,
               "y": 0,
               "w": 23,
@@ -806,46 +555,30 @@
             {
               "pick": "screenTimeApps",
               "style": "split",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 22,
               "w": 24,
-              "h": 21
+              "h": 19
             },
             {
               "pick": "screenTimeApps",
               "style": "gauge",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 25,
               "y": 22,
               "w": 24,
-              "h": 21
+              "h": 19
             },
             {
               "pick": "screenTimeApps",
               "style": "areas",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 50,
               "y": 22,
               "w": 23,
-              "h": 21
+              "h": 19
             }
           ]
         },
         {
-          "title": "GPU facts",
           "widgets": [
             {
               "pick": "gpuTemperature",
@@ -892,7 +625,6 @@
           ]
         },
         {
-          "title": "Network facts",
           "widgets": [
             {
               "pick": "networkReceived",
@@ -932,7 +664,6 @@
           ]
         },
         {
-          "title": "Ping facts",
           "widgets": [
             {
               "pick": "pingAverage",
