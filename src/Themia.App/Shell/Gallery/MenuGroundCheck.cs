@@ -74,6 +74,7 @@ internal static class MenuGroundCheck
                     var timed = build();
                     report.Expect(timed is not CommandBarFlyout || !timed.AreOpenCloseAnimationsEnabled, $"{name}: a bar and its list do not move apart as they open");
                     timed.AreOpenCloseAnimationsEnabled = false;
+                    HideFocusRing(timed);
                     var seen = await MenuFrames.OpenAsync(root, timed, new FlyoutShowOptions { Position = new Point(16, 16), ShowMode = FlyoutShowMode.Standard, Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft }, System.IO.Path.Combine(outDir, $"late-{name}-{time}-{tag}")).ConfigureAwait(true);
                     report.Expect(seen.Lacked == 0 && seen.First.Equals(seen.Whole), $"{name}, opened ({time}): whole in its first picture ({seen.First:0} ms after it was asked for, {seen.Popups} popups; {string.Join("; ", seen.Steps)})");
                     timed.Hide();
@@ -89,6 +90,24 @@ internal static class MenuGroundCheck
         }
 
         return await report.FinishAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// The ring round the first line is no part of the menu that came late: it says where the keys go, a frame after the menu took them, and only
+    /// where the last input was a key (what that was here, with no input at all, changes from run to run).
+    /// </summary>
+    private static void HideFocusRing(FlyoutBase menu)
+    {
+        IEnumerable<Control> lines = menu switch
+        {
+            MenuFlyout list => list.Items,
+            CommandBarFlyout bar => bar.PrimaryCommands.Concat(bar.SecondaryCommands).OfType<Control>(),
+            _ => [],
+        };
+        foreach (var line in lines)
+        {
+            line.UseSystemFocusVisuals = false;
+        }
     }
 
     private static async Task OpenAsync(Grid root, FlyoutBase menu, string what, string? picture, CheckReport report)
