@@ -154,7 +154,7 @@ internal static class MenusCheck
         var findings = new List<string>();
         var glyphs = new Dictionary<string, (string? Glyph, string Where)>(StringComparer.Ordinal);
         string[] shared = [Str.Shell_Menu_EditMode.Text(), Str.Shell_Toolbar_AddWidget.Text(), Str.Shell_Card_Desktop.Text()];
-        string[] arranging = [Str.Shell_Card_BringToFront.Text(), Str.Shell_Card_SendToBack.Text(), .. shared.Take(2)];
+        string[] arranging = [Str.Shell_Card_BringToFront.Text(), Str.Shell_Card_SendToBack.Text(), Str.Common_Done.Text(), shared[1]];
         QuickCommand[] inUse = [QuickCommand.Rename, QuickCommand.Refresh, QuickCommand.Settings];
         QuickCommand[] inEditMode = [QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Paste, QuickCommand.Rename, QuickCommand.Delete, QuickCommand.Refresh, QuickCommand.Settings];
         foreach (var menu in menus)
