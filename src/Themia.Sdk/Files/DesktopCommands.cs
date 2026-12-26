@@ -356,7 +356,7 @@ public static class DesktopCommands
             lines.Add(new(FileCommand.HideFromView));
         }
 
-        lines.Add(new(FileCommand.EditMode, Checked: false));
+        lines.Add(new(FileCommand.EditMode));
         if (classic.Count > 0)
         {
             lines.Add(FileMenuLine.Separator);

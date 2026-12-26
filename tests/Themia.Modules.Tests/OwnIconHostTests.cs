@@ -42,7 +42,7 @@ public sealed class OwnIconHostTests
                 new FileMenuLine(FileCommand.IconProperties),
                 FileMenuLine.Separator,
                 new FileMenuLine(FileCommand.CreateFence),
-                new FileMenuLine(FileCommand.EditMode, Checked: false),
+                new FileMenuLine(FileCommand.EditMode),
             ],
             menu.Lines);
         Assert.Empty(menu.Classic);

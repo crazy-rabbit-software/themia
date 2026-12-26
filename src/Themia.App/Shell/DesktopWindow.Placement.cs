@@ -283,6 +283,7 @@ internal sealed partial class DesktopWindow
         CloseFlyout(focusEntry: false);
         _galleryDragging = false;
         CloseWidgetGallery();
+        DropRestingGalleries();
         DropKeptPreview();
 
         Strings.Changed -= OnLanguageChanged;

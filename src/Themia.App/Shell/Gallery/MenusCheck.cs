@@ -230,6 +230,12 @@ internal static class MenusCheck
                 }
             }
 
+            // [S-23970] Edit mode under its pencil, a file's menu included: a line with a state shows a mark or nothing there.
+            if (lines.Exists(e => e.Text == Str.Shell_Menu_EditMode.Text() && (e.Checked is not null || e.Glyph != Glyphs.Edit)))
+            {
+                Wrong("Edit mode has no pencil");
+            }
+
             // One wording, one icon, wherever it stands.
             // A file's menu is Explorer's, whose Open on a folder is an open folder.
             foreach (var line in lines.Where(e => e.Checked is null && !file))

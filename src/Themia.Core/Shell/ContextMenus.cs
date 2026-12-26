@@ -15,7 +15,7 @@ public enum ShellCommand
     Copy,
     Paste,
 
-    /// <summary>[S-65] Enter or leave edit mode: one line, "Edit mode", checked while on.</summary>
+    /// <summary>[S-65] Enter or leave edit mode: one line, "Edit mode", under its pencil on and off ([S-23970]).</summary>
     ToggleEditMode,
 
     Delete,

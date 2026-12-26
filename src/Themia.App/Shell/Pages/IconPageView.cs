@@ -117,12 +117,22 @@ internal sealed partial class IconPageView : Grid, IDisposable
     /// </summary>
     private (BandGesture Gesture, BandMode Mode)? _emptyPress;
 
-    /// <summary>One icon: the desktop's own icon view in its box; the check of one the view has ([S-23461]).</summary>
-    private sealed record Cell(string Key, Grid Root, FrameworkElement View, FrameworkElement Placed);
+    /// <summary>One icon: its box, at once; the desktop's own icon view in it, a few a frame ([S-23864]); the check of one the view has ([S-23461]).</summary>
+    private sealed record Cell(string Key, Grid Root, FrameworkElement Placed)
+    {
+        public FrameworkElement? View { get; set; }
+    }
+
+    /// <summary>[S-23864] The icons' views still to be made, in the order shown: a desktop of hundreds opens as fast as one of ten.</summary>
+    private readonly FrameBuild<(Cell Cell, IconOffer Item)> _build;
+
+    /// <summary>Done when the last icon's view stands: a render's settle waits for it.</summary>
+    private TaskCompletionSource? _building;
 
     public IconPageView(IconPageCommands commands)
     {
         _commands = commands ?? throw new ArgumentNullException(nameof(commands));
+        _build = new(b => MakeView(b.Cell, b.Item), OnSlice);
         var dispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread() ?? throw new InvalidOperationException("the page is built on the UI thread");
         _ticker = new Ticker(dispatcher);
         _iconDesk = new IconDesk(this, Services.Files.HostDesktopItems.Instance);
@@ -228,6 +238,9 @@ internal sealed partial class IconPageView : Grid, IDisposable
 
     internal int PlacedForCheck => _shown.Count(c => c.Placed.Visibility == Visibility.Visible);
 
+    /// <summary>[S-23864] How many icons' views are drawn, for a check.</summary>
+    internal int DrawnForCheck => _shown.Count(c => c.View is not null);
+
     /// <summary>[S-13713] Whether the page is lit as a drop target now (a check's question).</summary>
     internal bool DropShown => _dropMark.Visibility == Visibility.Visible;
 
@@ -253,6 +266,8 @@ internal sealed partial class IconPageView : Grid, IDisposable
 
         _disposed = true;
         _emptyPress = null;
+        _build.Drop();
+        EndBuilding();
         _following?.Dispose();
         foreach (var cell in _cells.Values)
         {
@@ -318,6 +333,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
         _icons.Box = box;
         _shown.Clear();
         var groups = new List<IconGroup>(icons.Count);
+        var bare = new List<(Cell, IconOffer)>();
         foreach (var item in icons)
         {
             if (!_cells.TryGetValue(item.Key, out var cell))
@@ -333,8 +349,15 @@ internal sealed partial class IconPageView : Grid, IDisposable
 
             cell.Root.Width = box.Width;
             cell.Root.Height = box.Height;
-            cell.View.Width = box.Width;
-            cell.View.Height = box.Height;
+            if (cell.View is { } view)
+            {
+                (view.Width, view.Height) = (box.Width, box.Height);
+            }
+            else
+            {
+                bare.Add((cell, item));
+            }
+
             cell.Placed.Visibility = item.Placed ? Visibility.Visible : Visibility.Collapsed;
             AutomationProperties.SetName(cell.Root, item.Name);
             AutomationProperties.SetHelpText(cell.Root, item.Placed ? Str.IconGallery_Placed.Text() : string.Empty);
@@ -362,20 +385,48 @@ internal sealed partial class IconPageView : Grid, IDisposable
 
         _icons.Groups = groups;
         _icons.InvalidateMeasure();
+
+        _build.Start(bare);
+        if (bare.Count == 0)
+        {
+            EndBuilding();
+        }
+        else if (_building is null)
+        {
+            _building = new TaskCompletionSource();
+            _ = Services.LoadWatch.Of(_building.Task);
+        }
     }
 
-    /// <summary>[S-13707] The desktop's icon view for <paramref name="item"/>, attached as the desktop attaches it, and the press it takes.</summary>
-    private Cell? MakeCell(IconOffer item)
+    private void OnSlice(IReadOnlyList<(Cell Cell, IconOffer Item)> made, bool last)
+    {
+        Paint();
+        if (last)
+        {
+            EndBuilding();
+        }
+    }
+
+    private void EndBuilding()
+    {
+        _building?.TrySetResult();
+        _building = null;
+    }
+
+    /// <summary>[S-13707] The desktop's icon view for <paramref name="item"/> in its box, attached as the desktop attaches it.</summary>
+    private void MakeView(Cell cell, IconOffer item)
     {
         if (_kind is null)
         {
-            return null;
+            return;
         }
 
-        FrameworkElement view;
         try
         {
-            view = ModuleHost.CreateView(_kind.Id, _iconHost);
+            var view = ModuleHost.CreateView(_kind.Id, _iconHost);
+            (view.Width, view.Height) = (_model.Box.Width, _model.Box.Height);
+            cell.Root.Children.Insert(0, view);
+            cell.View = view;
             if (view is IWidgetView widget)
             {
                 widget.Attach(_ticker, AppHost.NewIconWidget(_kind.Id, item, default, item.Key).Config);
@@ -384,11 +435,18 @@ internal sealed partial class IconPageView : Grid, IDisposable
         catch (Exception ex)
         {
             Log.Error(Scope, "a desktop icon could not be drawn on Add icon; it shows the rest", ex);
+        }
+    }
+
+    /// <summary>An icon's box and the press it takes; its view follows (<see cref="MakeView"/>).</summary>
+    private Cell? MakeCell(IconOffer item)
+    {
+        if (_kind is null)
+        {
             return null;
         }
 
         var root = new Grid { Background = Fluent.Clear(), Tag = item.Key };
-        root.Children.Add(view);
         var placed = PlacedMark();
         root.Children.Add(placed);
         var key = item.Key;
@@ -403,7 +461,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
             e.Handled = true;
             Do(() => _commands.Place([key]));
         }), handledEventsToo: true);
-        return new Cell(key, root, view, placed);
+        return new Cell(key, root, placed);
     }
 
     /// <summary>[S-23461] The check on an icon the view has already: the accent's, at its box's top end.</summary>

@@ -79,6 +79,8 @@ internal static partial class LayoutCycleCheck
         }
 
         report.Expect(frozen == 1, "one that reaches the frame itself is noticed, and the host is told to start again");
+        report.Expect(said.Exists(s => s.Contains("a layout without end", StringComparison.Ordinal) && s.Contains("WidgetCard(memory)", StringComparison.Ordinal) && s.Contains(nameof(Restless), StringComparison.Ordinal)),
+            "[S-23952] the log names what went round, and the widget it is in");
         report.Expect(RenderCommands.UnhandledCount == 1, "that one, and no other, went unhandled");
         RenderCommands.Expected(RenderCommands.UnhandledCount);
         LayoutRescue.Frozen = null;

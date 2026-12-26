@@ -60,6 +60,9 @@ internal sealed partial class DesktopWindow
         if (_open.IsIcons)
         {
             _widgetGallery?.ShowIcons(tab);
+
+            // [S-23862] Laid here, where a layout that throws costs the gallery and not the frame.
+            RescueLayout();
         }
     }
 

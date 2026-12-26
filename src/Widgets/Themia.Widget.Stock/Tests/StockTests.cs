@@ -36,6 +36,12 @@ public sealed class StockTests
         Assert.Single(stockWants.Quotes);
         Assert.Null(stockWants.Rates);
         Assert.Empty(rateWants.Quotes);
+
+        // [S-23964] A chosen currency asks for the one table beside the quote.
+        var inFrancs = Wants(new StockConfig { Symbol = "msft", Currency = "CHF" });
+        Assert.Single(inFrancs.Quotes);
+        Assert.Equal(rateWants.Rates, inFrancs.Rates);
+
         Assert.Equal(new RatesInterest(OnlineCadence.Rates), rateWants.Rates);
 
         // A stock waits for its symbol; a rate needs no setup.

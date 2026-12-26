@@ -252,8 +252,8 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         ScrollViewer.SetVerticalScrollBarVisibility(box, ScrollBarVisibility.Auto);
 
         // [S-14773] Whole lines at the foot: measured once the text or the box is laid out again.
-        box.TextChanged += (_, _) => FitLinesSoon();
-        box.SizeChanged += (_, _) => FitLinesSoon();
+        box.TextChanged += OnTextLaid;
+        box.SizeChanged += OnTextSized;
         box.Loaded += OnTextLoaded;
         box.GotFocus += OnEditorGotFocus;
         box.LostFocus += OnEditorLostFocus;
@@ -267,6 +267,10 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     /// show later (a card made larger) is made after the pass that asked for it.
     /// </summary>
     private void OnLoaded(object sender, RoutedEventArgs args) => BuildEditor();
+
+    private void OnTextLaid(object sender, RoutedEventArgs args) => FitLinesSoon();
+
+    private void OnTextSized(object sender, SizeChangedEventArgs args) => FitLinesSoon();
 
     private void OnTextLoaded(object sender, RoutedEventArgs args)
     {
@@ -749,8 +753,16 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         _editor.TextEdited -= OnTextEdited;
         if (_editor.Made)
         {
+            // [S-23910] The control outlives the card: whatever stays hooked keeps the card with it.
             _editor.Box.GotFocus -= OnEditorGotFocus;
             _editor.Box.LostFocus -= OnEditorLostFocus;
+            _editor.Box.Loaded -= OnTextLoaded;
+            _editor.Box.TextChanged -= OnTextLaid;
+            _editor.Box.SizeChanged -= OnTextSized;
+            if (_editor.Scroller is { } scroll)
+            {
+                scroll.ViewChanged -= OnTextScrolled;
+            }
         }
 
         _editor.LinkOpened -= OnLinkOpened;

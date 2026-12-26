@@ -398,7 +398,7 @@ family's small parts) as real sample cards on the display's own grid, each under
 [S-16721]), every tab exactly the owner's **curated layout** (`CuratedLayout`: columns of fixed widths in blocks two apart (a wider sheet scrolls both ways), titled sections, each widget at
 its own cells in its section (placed and moved in the editor as on the desktop, held in its column), widgets that touch one
 group that picks and places as one, `CuratedBento`; one file a tab, `src/Themia.Core/Widgets/GalleryLayouts/<tab>.json`, edited in
-the gallery's Debug-only editor, `WidgetGalleryView.Editor.cs`, which saves into the repo; [S-16740]..[S-16746], [S-17160]..[S-17165], [S-17220]..[S-17227]), a search one **column bento** (`WidgetGallery.Lay` with `GallerySizes`, Core, tested: columns of different widths
+the gallery's editor (Debug and the owner's build, [S-24000]), `WidgetGalleryView.Editor.cs`, which saves into the repo; [S-16740]..[S-16746], [S-17160]..[S-17165], [S-17220]..[S-17227]), a search one **column bento** (`WidgetGallery.Lay` with `GallerySizes`, Core, tested: columns of different widths
 first, every piece as wide as its column or side by side at one height filling it, as tall as its sizing makes it there plus
 its title's rows, one cell between cards, no hole in a column (`Holes`), the feet evened (`Ragged`)); Quick settings is
 sections under headings instead (`LaySections`: the toggles in each style, square, in this PC's real state, then the power
@@ -436,7 +436,7 @@ stays, and a press on it is its own. One rule, Core's `WidgetLock` (`IsIcon`, `H
 flag. An icon pressed and dragged moves (with the selection it is in, [S-11879]) on the first press ([S-13060]), snapped,
 the local grid round where it lands (`LocalGrid`: a faint rectangle fading out of the box, [S-11886]) with the moving
 icons' and nearby cards' corner marks ([S-11881]); edit mode never turns on by a drag; a move may land over any widget (no keep-apart rule, [S-11959]
-retired). Edit mode is entered and left by one checked menu line, **Edit mode** ([S-65]). Desktop icons are widgets for placement (`DesktopGrid`: whole cells, arrivals in reading order);
+retired). Edit mode is entered and left by one menu line, **Edit mode**, its pencil on and off, never a check ([S-65], [S-23970]). Desktop icons are widgets for placement (`DesktopGrid`: whole cells, arrivals in reading order);
 an icon's move becomes the shell's drag only off the desktop or over a drop target (`DesktopDragOut`); on the desktop the
 icons themselves move and nothing is under the pointer ([S-16460]); the shell's drag it becomes carries the held icon alone
 however many move, never a stack or a count ([S-13046]..[S-13048], `DragGhost.OfMove`). Several icons land in a fence

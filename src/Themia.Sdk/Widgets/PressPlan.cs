@@ -37,9 +37,8 @@ public sealed record PressNames(IReadOnlyList<PressName> Ways)
 }
 
 /// <summary>[S-21050] What a pressed card holds, for its layout.</summary>
-/// <param name="WordFirst">[S-21061] A box too low for glyph and name says the name (at rest) rather than the glyph.</param>
 /// <param name="Runs">[S-21065] A line runs out at its foot (an armed power button).</param>
-public sealed record PressCard(PressNames Names, CardFacts Facts, bool WordFirst = false, bool Runs = false);
+public sealed record PressCard(PressNames Names, CardFacts Facts, bool Runs = false);
 
 /// <summary>[S-21050] What a pressed card's layout asks of the text: how wide a text is on a step, and its line's height.</summary>
 /// <param name="Bare">The card is Transparent: nothing keeps an inset ([S-20055]).</param>

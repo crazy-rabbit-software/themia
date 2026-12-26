@@ -65,4 +65,18 @@ public sealed class NoteEditorTests
             ["private bool _editorFocused;", "_editorFocused = true;", "_editorFocused = false;", "_surface?.RequestTextInput(!_detached && (_editorFocused || _headFocused));"],
             asks.Distinct());
     }
+
+    /// <summary>
+    /// [S-23910] The text control outlives its card, and one handler left on it kept the whole card: every switch away from a view with a note
+    /// left one behind. What is hooked to it is unhooked. That no card stays is <c>--check switch</c>'s.
+    /// </summary>
+    [Fact]
+    public void S23910_everything_hooked_to_the_text_control_is_unhooked()
+    {
+        var folder = Path.GetDirectoryName(RepoFiles.Source("NotesView.cs"))!;
+        var code = File.ReadAllText(Path.Combine(folder, "NotesView.cs")) + File.ReadAllText(Path.Combine(folder, "MarkdownEditor.cs"));
+        var hooked = System.Text.RegularExpressions.Regex.Matches(code, @"\bbox\.(\w+) \+= ([^;]+);").Select(m => (Event: m.Groups[1].Value, Handler: m.Groups[2].Value)).ToList();
+        Assert.NotEmpty(hooked);
+        Assert.All(hooked, h => Assert.Matches($@"(?i)\bbox\.{h.Event} -= {System.Text.RegularExpressions.Regex.Escape(h.Handler)};", code));
+    }
 }

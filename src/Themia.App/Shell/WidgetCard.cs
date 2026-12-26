@@ -1457,8 +1457,8 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             // [S-15832] Its page, edit mode entered for it.
             ShellCommand.WidgetSettings => new(Glyphs.Settings, Str.Shell_Card_WidgetSettings.Text(), () => _host.RequestSettings(this), Quick: item.Quick),
             ShellCommand.AddWidget => new(Glyphs.Apps, Str.Shell_Toolbar_AddWidget.Text(), _host.RequestAddWidget, Section: item.Section),
-            // [S-65] One line, Edit mode, checked while on (Windows' View toggles); a click flips it.
-            ShellCommand.ToggleEditMode => new(Glyphs.Edit, Str.Shell_Menu_EditMode.Text(), () => _host.RequestEditMode(!_host.EditMode), Checked: _host.EditMode, Section: item.Section),
+            // [S-65] [S-23970] One line, Edit mode, its pencil on and off; a click flips it.
+            ShellCommand.ToggleEditMode => new(Glyphs.Edit, Str.Shell_Menu_EditMode.Text(), () => _host.RequestEditMode(!_host.EditMode), Section: item.Section),
             _ => ItemMenuEntry.Separator,
         };
     }

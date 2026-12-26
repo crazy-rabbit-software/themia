@@ -6,7 +6,7 @@ namespace Themia.Core.Desktop;
 /// <summary>[S-5548] A command of the desktop's background menu.</summary>
 public enum DesktopMenuCommand
 {
-    /// <summary>[S-65] "Edit mode" (unchecked here): enter edit mode, as the card menu's line and Ctrl+Alt+W do.</summary>
+    /// <summary>[S-65] "Edit mode": enter edit mode, as the card menu's line and Ctrl+Alt+W do.</summary>
     EditMode,
 
     /// <summary>Enter edit mode and open Add widget ([S-11707]).</summary>

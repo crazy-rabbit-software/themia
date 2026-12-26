@@ -365,7 +365,7 @@ Owning files: `Themia.Core/Widgets/WidgetLiveness.cs`, `Themia.Core/Widgets/Fold
   wave reaches them ([S-23510]), and each joins the wave as it comes: at its own moment, or at once where that has passed. The whole view
   used to be built, laid out and drawn in one go before anything was seen. The old view's cards still go before the first new one is built
   ([S-1882]); the release sweep waits for the last. Another layout pass meanwhile goes on with what is left; a move or a resize has the
-  rest built at once. The surface's first layout, a resume and a language change build whole. Measured ([S-23500], Debug, 60 cards,
+  rest built at once. The loop is `FrameBuild`, the galleries' too ([S-23864]). The surface's first layout, a resume and a language change build whole. Measured ([S-23500], Debug, 60 cards,
   Scale 500 ms, median of 12): first frame 646 to 71 ms, every card 646 to 482 ms, at rest 1166 to 760 ms.
 - **[S-1884]** Debug builds keep a weak census of every card and attached view (`LiveCensus`) for the
   switch check: after a collection, a card of a view no display shows that is still alive is a leak.
@@ -581,10 +581,9 @@ busy desktop ([S-6601]), Debug, private bytes.
   edit mode on a global hotkey, and everything that menu offered on the edit toolbar.
 - **[S-65]** **Ctrl+Alt+W** toggles edit mode, registered `MOD_NOREPEAT` so a held key does not
   toggle it dozens of times a second. Edit mode is reached by this hotkey and by launching Themia
-  again ([S-66]); the line **Edit mode** leads there too and back out: one toggle line with one wording on every
+  again ([S-66]); the line **Edit mode** leads there too and back out: one line with one wording on every
   right-click menu (a card's in and outside edit mode, [S-1743], [S-1758]; empty surface's in edit mode, [S-1744]; a
-  desktop icon's of either source, [S-5582]; empty desktop's, [S-5551]), its pencil and a check mark while edit mode
-  is on, as Windows' own View toggles (`ItemMenuEntry.Checked`), running the one toggle (`ShellCommand.ToggleEditMode`,
+  desktop icon's of either source, [S-5582]; empty desktop's, [S-5551]), under its pencil on and off ([S-23970]), running the one toggle (`ShellCommand.ToggleEditMode`,
   `SetEditMode`; `shell.menu.editMode`, English only so far). *(Until 2026-11-14 the line read Edit layout / Done
   editing on a card and Edit widgets on empty desktop, and a desktop icon's menu had none; user report: "the right
   click context menu does not allow to lock / unlock". 2026-11-14 to -16 it was Unlock widgets / Lock widgets with a

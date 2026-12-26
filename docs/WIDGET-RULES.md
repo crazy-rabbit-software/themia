@@ -232,7 +232,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   progress bar".
 - **WR-56 The stock tile shows its price without the currency.** 2026-12-10, shown the stock tile cutting its price
   ("418.62...") under WR-51: "Price without currency" (the choice read: the tile shows "418.62"; row and thin row
-  keep "418.62 USD"; currency in the tooltip).
+  keep "418.62 USD"; currency in the tooltip). *(Replaced 2026-12-25, of the title bar: "the stock precentage gain should be on the left and all the
+  way on the right should be the value with the currency shown as well. (i should be able to choose the display currency as well, it should just do
+  a simple remapping of the current value, no historical remapping needed.)" Meaning: the change after the name, the price with its currency at the right
+  end, the last to go; a stock has a Currency setting, which converts what is shown at today's rate.)*
 - **WR-57 Top processes takes the standard looks and styles.** 2026-12-11, of the installed build: "the top processes
   dont have our standardized looks yet. they just have a density selector which does not do anything. they should also
   have the different styles as well. possibly not even a density selector".
@@ -876,7 +879,7 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-191 Stock and now playing look like the system widgets.** 2026-12-25: "but i really like how the new system widgets look like. now i
   want you to apply the same style / design rules to the stock widget and to the now playing widget." and "now playing should also get a the
   same header as the others, optionally". Meaning: WR-176..WR-189 hold for both: the title bar says the values, the graph, or the cover and the
-  progress bar, fill the body with the same margins, nothing is written on them, and a larger card says nothing more. WR-56, WR-133, WR-168 and
+  progress bar, fill the body with the same margins, nothing is written on them, and a larger card says nothing more. WR-133, WR-168 and
   the buttons at the right of the texts stay.
 - **WR-192 The quick toggle has four layouts.** 2026-12-25, shown five numbered drawings beside the look of that day (1 the whole card lights up, 2 a
   title bar and a button filling the rest, 3 one button with icon and name in it, 4 a title bar and a large switch, 5 icon and name over a light bar):

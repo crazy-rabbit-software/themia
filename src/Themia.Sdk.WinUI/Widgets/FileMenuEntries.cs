@@ -58,8 +58,6 @@ public static class FileMenuEntries
             text,
             submenu ? null : () => target.Run(command),
             Danger: command == FileCommand.Delete,
-            // [S-65] Edit mode is a toggle line, as Windows' View toggles: the line says its state.
-            Checked: line.Checked,
             Disabled: !line.Enabled,
             Children: submenu ? target.Children(command) : null,
             Quick: FileMenu.Quick(command),
