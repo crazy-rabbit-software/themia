@@ -132,10 +132,16 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
 
     public void ApplyGround(WidgetGround ground)
     {
+        var other = _ground != ground;
         _ground = ground;
         _graph.Ground = ground;
         _frame.Ground = ground;
-        GroundsChanged?.Invoke();
+
+        // [S-24286] Only a ground that changed is told: the card lays its edges again on it, which asks for the ground again.
+        if (other)
+        {
+            GroundsChanged?.Invoke();
+        }
     }
 
     public void Bind(IWidgetSurface surface) => _surface = surface;

@@ -33,6 +33,8 @@ sample|hovered|selected|packaged|windows|12m|23h59m|168h|empty|off`), `Localizat
 - **[S-3353]** Linked focus: the app pointed at or picked keeps its strength in a graph and the others step back ([S-11902]), in the list its item has the links' one look
   ([S-11901]). Pointing at an app hovers it (Screen time follows), a click selects it (again: lets go). A past day pinned goes back to today from the card menu. Tests `ScreenTimeAppsTests.S3353_`.
 - **[S-3354]** Keys: Up/Down, PgUp/PgDn, Home/End move the cursor, which lights the app; Enter selects; Left / Right step the day (a day period); Escape lets the cursor go.
+- **[S-24286]** Only a ground that changed is told on (`GroundsChanged`): the card answers it by laying its edges, which gives the view its
+  ground again; told every time, a change of its background while it is shown went round until Themia ended. `--check settings` drives it.
 - **[S-20414]** Its title bar (root [S-18800], [S-20290]; WR-149) has no search, "Screen time apps" its title until renamed, a short one under 200 wide.
 
 *(Retired 2026-12-25 with the one list, WR-210: [S-21160]..[S-21168], [S-11510]. Retired before: [S-7401], [S-3357], [S-19331], [S-20013], [S-20798].)*
