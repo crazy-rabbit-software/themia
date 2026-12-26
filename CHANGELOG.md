@@ -17,6 +17,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - In Add widget and Add icon, a click takes a widget or an icon: it follows the pointer, and the next click places it. Escape gives it up. Dragging works as before.
 - A click on the photo of the day opens its page on Bing. It is in the menu of the widget too.
 - Stocks can be shown in another currency: pick one under Currency in the widget's settings. The price is converted at today's rate, the graph stays as it is.
+- Stocks can be shown in another currency: pick one under Currency in the widget's settings. The price and the prices beside the graph are converted at today's rate.
 - A note can go full screen, from its menu or the three dots in its title bar. Escape brings it back.
 - Fences and every widget with a title bar can have an icon before the title: pick one under Title bar icon, on the Layout tab of the widget's settings.
 - Copy and Cut in a widget's settings say so: the button shows a check with Copied or Cut for a moment.
@@ -52,6 +53,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Each view has a switch for placing new desktop icons on it. A view's icons are the ones you placed there.
 - Reordering views and lists shows the new order while you drag.
 - In Settings, what a card opens stands on a background of its own, and a display's settings are grouped.
+- The graph of a stock, a coin or an exchange rate shows its prices on the right and its times below: hours, weekdays, months or years, whatever fits the time it covers. A small widget keeps the plain graph.
 - Every graph can be bars, an area or a line; stocks, coins and exchange rates have candlesticks too, and start with them.
 - The weather summary shows what it feels like, the chance of rain, wind and humidity, and the coming hours, each with its temperature on its bar, its weather and its time.
 - Lists have a List type: list, horizontal list, grid or table, whichever suit what they show.

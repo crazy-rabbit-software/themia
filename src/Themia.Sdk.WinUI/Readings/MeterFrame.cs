@@ -253,7 +253,7 @@ public sealed partial class MeterFrame : Grid
     {
         var shown = RollUps.IsUp(_head) || _field is null || _message?.Visibility == Visibility.Visible ? null : _facts;
         _bars.Show(shown is { Trend: null, Picture: null } ? shown : null, _chart, _edgeless, _field ?? default);
-        _trend.Show(shown?.Trend, _edgeless, shown?.Stale is not null, _field ?? default);
+        _trend.Show(shown?.Trend, _edgeless, shown?.Stale is not null, _field ?? default, _head.Place == HeadPlace.Hidden);
         _picture.Show(shown is { Bare: false } ? (shown.Picture as MeterMarks ?? (shown.Picture as MeterFramed)?.Round(_chart)) : null, _field ?? default);
     }
 
@@ -272,9 +272,9 @@ public sealed partial class MeterFrame : Grid
         }
     }
 
-    /// <summary>[S-22631] Where the trend stands on the card, for the moment the pointer is over; null: none is drawn.</summary>
-    public GraphBox? Trend => _facts is { Bare: false, Trend: { } trend } && !RollUps.IsUp(_head) && _field is { } at && _trend.ActualWidth > 2 * at.Side && _message?.Visibility != Visibility.Visible
-        ? new(at.Side, at.Top, (_trend.ActualWidth - (2 * at.Side)) * trend.Filled, Math.Max(0, _trend.ActualHeight - at.Top - at.Bottom))
+    /// <summary>[S-22631] Where the trend stands on the card, without what is written beside it, on the side the card counts from, for the moment the pointer is over; null: none is drawn.</summary>
+    public GraphBox? Trend => _facts is { Bare: false, Trend: { } trend } && !RollUps.IsUp(_head) && _field is { } at && _trend.Plot is { Width: > 0 } plot && _message?.Visibility != Visibility.Visible
+        ? new(FlowDirection == FlowDirection.RightToLeft ? _trend.ActualWidth - at.Side - (plot.Width * trend.Filled) : at.Side, at.Top, plot.Width * trend.Filled, plot.Height)
         : null;
 
     /// <summary>[S-18673] The kind's message, which stands in the body's place while it is visible (<see cref="Say"/>).</summary>

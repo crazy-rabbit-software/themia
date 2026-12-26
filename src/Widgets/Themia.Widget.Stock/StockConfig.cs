@@ -40,7 +40,7 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
     /// <summary>[S-17702] How its graph draws the history: candles, bars as the system widgets', a filled line, or the line alone.</summary>
     public ChartType Chart { get; set; } = ChartType.Candles;
 
-    /// <summary>Nothing is written in the graph (WR-187).</summary>
+    /// <summary>No choice: its graph has its prices beside it and its times under it wherever there is room ([S-24230]).</summary>
     ChartDetail IChartLooks.Detail
     {
         get => ChartDetail.Simple;
