@@ -62,9 +62,17 @@ internal static partial class SettingsCheck
                 var at = string.Concat(made.Select(m => $"[{m.Path} -> {m.To}] "));
 
                 // The page itself has to stand still, or every change would seem to draw.
-                foreach (var theme in grounds.Keys)
+                foreach (var theme in grounds.Keys.ToList())
                 {
                     var (moved, last) = await DrawsAsync(made, theme).ConfigureAwait(true);
+
+                    // A meter's graph goes on by a bar now and then, whenever that falls: looked at again from there. What moves at every drawing still fails.
+                    for (var more = 0; more < 4 && moved; more++)
+                    {
+                        grounds[theme] = (last, await DrawAsync(made, theme).ConfigureAwait(true));
+                        (moved, last) = await DrawsAsync(made, theme).ConfigureAwait(true);
+                    }
+
                     report.Expect(!moved, $"{at}the page drawn again unchanged is the same page ({theme})");
                     if (kept is not null)
                     {
