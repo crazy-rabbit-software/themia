@@ -896,7 +896,7 @@ internal static partial class WidgetGalleryRender
             gallery.FinishBuild();
 
             // Three standing whole in the view: a card under the well's foot is cut by it, and dragged its ghost is held to the display.
-            await DragAndDrop("three", [.. gallery.Screen.Widgets.Where(w => w.Rect.Bottom * rows <= gallery.Frame!.View.Bottom + 1e-6).Take(3).Select(w => w.Id)], 3.3, 2.7).ConfigureAwait(true);
+            await DragAndDrop("three", [.. gallery.Screen.Widgets.Where(w => w.Rect.Bottom * rows <= gallery.Frame!.View.Bottom + 1e-6 && w.Rect.Right <= work.Right + 1e-9).Take(3).Select(w => w.Id)], 3.3, 2.7).ConfigureAwait(true);
 
             // [S-23470] Added from Transparent, a widget is transparent; the gallery opened again is still so.
             gallery = Open();
@@ -1022,6 +1022,15 @@ internal static partial class WidgetGalleryRender
             {
                 gallery.ClickForCheck(lower.Id);
                 var both = gallery.Picked.ToList();
+
+                // The group stood where it is whole on the display: one reaching under its foot has its ghost held to the display.
+                var foot = BlockGeometry.Bounds([.. both.Select(id => gallery.Screen.Find(id)!.Rect)]).Bottom;
+                if (foot > work.Bottom)
+                {
+                    gallery.ScrollTo(gallery.Scrolled + (int)Math.Ceiling(((foot - work.Bottom) * rows) - 1e-6));
+                    await stand.ReadyAsync("gallery check: the group in sight").ConfigureAwait(true);
+                }
+
                 Expect(both.Count == 2, $"[S-17223] a click on one widget of a group picks the group ({both.Count} picked)");
                 var landedGroup = await DragAndDrop("a group of two", both, 6.4, 3.6).ConfigureAwait(true);
                 Expect(landedGroup.Count == 2 && Lattice.Touches(landedGroup[0].Rect, landedGroup[1].Rect),
