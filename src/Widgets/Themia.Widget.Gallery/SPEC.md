@@ -60,7 +60,7 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
   should open its webpage"): the page Bing gives the photo (the reply's `copyrightlink`), read at the trust boundary
   (`BingPhoto.PageOf`: https on www.bing.com, its own port, no user, at most 1024 characters); a photo without one opens
   Bing's first page, which shows it. It is the card's own click ([S-2000], `IWidgetOpens`), so edit mode selects and a
-  drag never opens; no light, as the picture covers the card. The picture's tooltip says it under the credit and the card's menu
+  drag never opens; the card lights under the pointer. The picture's tooltip says it under the credit and the card's menu
   has it ("Open on Bing"); Enter opens it. A picture of this PC still opens on a double-click ([S-771]).
 - **[S-773]** The card's menu adds the slideshow's Previous, Pause / Resume and Next, and Refresh (re-reads now and deals a
   shuffled folder again); the layout is the style only ([S-1746]).
