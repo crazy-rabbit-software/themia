@@ -167,7 +167,7 @@ internal sealed partial class CalendarView
         var over = CalendarFit.LastDay(span.Event, TimeZoneInfo.Local) < Today;
         var quiet = over || !own;
         var mark = MarkOf(new DayItem(span.Event, null), ShowColors);
-        var radius = span.Look == MonthSpanLook.Named ? 3 : span.Box.Height / 2;
+        var radius = span.Look == MonthSpanLook.Named ? FamilyShape.Radius : span.Box.Height / 2;
         var (left, right) = (span.Starts ? radius : 0, span.Ends ? radius : 0);
         var shape = new Border { CornerRadius = new CornerRadius(left, right, right, left) };
         if (span.Look == MonthSpanLook.Named)
@@ -192,7 +192,7 @@ internal sealed partial class CalendarView
         if (span.Look == MonthSpanLook.Outline)
         {
             shape.BorderBrush = Shaded(mark, 0.7);
-            shape.BorderThickness = new Thickness(span.Starts ? 1.5 : 0, 1.5, span.Ends ? 1.5 : 0, 1.5);
+            shape.BorderThickness = new Thickness(span.Starts ? FamilyShape.Stroke : 0, FamilyShape.Stroke, span.Ends ? FamilyShape.Stroke : 0, FamilyShape.Stroke);
         }
         else
         {
@@ -220,7 +220,7 @@ internal sealed partial class CalendarView
         var wall = grid.Look == MonthLook.Wall;
         if (day.Date == _selected)
         {
-            var frame = new Border { BorderBrush = Accent(), BorderThickness = new Thickness(1.5), CornerRadius = wall ? new CornerRadius(3) : Family.Round(day.Disc.Width, day.Disc.Height), IsHitTestVisible = false };
+            var frame = new Border { BorderBrush = Accent(), BorderThickness = new Thickness(FamilyShape.Stroke), CornerRadius = wall ? Family.Radius : Family.Round(day.Disc.Width, day.Disc.Height), IsHitTestVisible = false };
             panel.Stand(frame, wall ? day.Cell : day.Disc);
         }
 
