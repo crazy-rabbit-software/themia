@@ -1,5 +1,5 @@
 {
   "shell.appearance.replaceLook.title": "هل تريد استبدال مظهرك المخصص؟",
-  "shell.appearance.replaceLook.body": "سيستبدل {preset} السمة والألوان والخط والحد والزوايا والتباعد. يبقى حجم النص وحجم الأدوات والحركة كما هي.",
+  "shell.appearance.replaceLook.body": "سيستبدل {preset} الألوان والخط والحد والزوايا. يبقى الوضع وحجم النص والحركة كما هي.",
   "shell.appearance.replaceLook.action": "استبدال"
 }

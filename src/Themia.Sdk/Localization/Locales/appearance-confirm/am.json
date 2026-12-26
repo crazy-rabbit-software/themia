@@ -1,5 +1,5 @@
 {
   "shell.appearance.replaceLook.title": "ብጁ መልክዎ ይተካ?",
-  "shell.appearance.replaceLook.body": "{preset} ገጽታዎን፣ ቀለሞችዎን፣ ቅርጸ ቁምፊዎን፣ ጠርዝዎን፣ ማዕዘኖችዎንና ክፍተትዎን ይተካል። የጽሑፍ መጠን፣ የዊጀት መጠንና እንቅስቃሴ እንዳሉ ይቆያሉ።",
+  "shell.appearance.replaceLook.body": "{preset} ቀለሞችዎን፣ ቅርጸ ቁምፊዎን፣ ጠርዝዎንና ማዕዘኖችዎን ይተካል። ሁነታ፣ የጽሑፍ መጠንና እንቅስቃሴ እንዳሉ ይቆያሉ።",
   "shell.appearance.replaceLook.action": "ተካ"
 }

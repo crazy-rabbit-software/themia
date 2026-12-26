@@ -1,6 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "shell.appearance.replaceLook.title": "Gantikan rupa tersuai anda?",
-  "shell.appearance.replaceLook.body": "{preset} menggantikan tema, warna, fon, sempadan, bucu dan jarak anda. Saiz teks, skala widget dan pergerakan kekal seperti sedia ada.",
+  "shell.appearance.replaceLook.body": "{preset} menggantikan warna, fon, sempadan dan bucu anda. Mod, saiz teks dan pergerakan kekal seperti sedia ada.",
   "shell.appearance.replaceLook.action": "Gantikan"
 }
