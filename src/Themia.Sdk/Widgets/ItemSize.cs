@@ -133,7 +133,7 @@ public static class ItemSize
     /// <summary>[S-20795] Whether only a sliver of a cut row <paramref name="length"/> long <paramref name="shows"/>, a third or less: it reads as nothing and is not drawn.</summary>
     public static bool IsSliver(double shows, double length) => shows <= (length / 3) + LayoutMath.Tolerance;
 
-    /// <summary>[S-17330] <see cref="RowsAbove"/> for rows of <paramref name="natural"/> height (a density's row).</summary>
+    /// <summary>[S-17330] How many rows of <paramref name="natural"/> height (a density's row) stand over a foot of <paramref name="footLines"/> lines.</summary>
     public static RowReach RowsAboveOf(double height, double natural, ItemGrid grid, int footLines = 1)
     {
         var foot = Optimal(FamilyShape.RowHeight(footLines), grid);

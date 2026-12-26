@@ -70,8 +70,7 @@ public sealed partial class ToolLine : Grid, IInked
     }
 
     /// <summary>
-    /// [S-14284] Where its ink stands, read by a block that scales the line with its reading (the screen-time day line,
-    /// <c>ReadingFit</c>): its words as drawn on the line's top (<see cref="InkMeter"/>; unmeasured, their capitals) and their
+    /// [S-14284] Where its ink stands, read by a block that scales the line with its reading (the screen-time day line): its words as drawn on the line's top (<see cref="InkMeter"/>; unmeasured, their capitals) and their
     /// baseline on the line, the band's gap under it. [S-14301] A button's glyph (16 in a 24 button standing 2 over the
     /// line) where it inks higher than the words: a chevron's points stand over the capitals, and read as the capitals
     /// they stood the screen-time donut's block 6 off centre at 520x600.

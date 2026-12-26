@@ -3,8 +3,7 @@ namespace Themia.Core.Widgets;
 /// <summary>
 /// [S-12833] How small a face that scales may draw (owner, 2026-11-19: "you should be able to make the clock even
 /// smaller than it is right now. for the widgets that can scale there should basically be no lower limit except for one
-/// that makes sense so you can still see the widget."): a face that scales as one (a clock, a date, a reading on
-/// <c>ReadingFit</c>) scales down as well as up, until its smallest text is <see cref="Text"/> DIP or
+/// that makes sense so you can still see the widget."): a face that scales as one (a clock, a date, a reading) scales down as well as up, until its smallest text is <see cref="Text"/> DIP or
 /// its smallest glyph <see cref="Glyph"/>. One floor for every kind; a card may be smaller ([S-20601]), its form then draws less
 /// (<see cref="FormFit"/>).
 /// </summary>
