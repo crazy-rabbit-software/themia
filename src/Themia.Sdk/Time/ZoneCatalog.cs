@@ -5,7 +5,7 @@ namespace Themia.Core.Widgets;
 /// <param name="WindowsId">"W. Europe Standard Time": what <see cref="TimeZoneInfo"/> resolves on Windows.</param>
 /// <param name="Listed">
 /// False for an old name kept only so a stored id still resolves ("Asia/Calcutta" beside
-/// "Asia/Kolkata") and for the bare <c>Etc/GMT±N</c> offsets: the picker offers each place once.
+/// "Asia/Kolkata") and for the bare <c>Etc/GMT±N</c> offsets, which only a search for one finds ([S-24325]).
 /// </param>
 public readonly record struct ZoneEntry(string IanaId, string WindowsId, bool Listed)
 {
@@ -38,6 +38,13 @@ public static partial class ZoneCatalog
     /// <summary>The zones the picker offers, one per place, sorted by city.</summary>
     public static IReadOnlyList<ZoneEntry> Choices { get; } =
         [.. Table.Where(entry => entry.Listed).OrderBy(entry => entry.City, StringComparer.OrdinalIgnoreCase)];
+
+    /// <summary>[S-24325] UTC, then the whole-hour offsets from it, west to east.</summary>
+    private static IReadOnlyList<ZoneEntry> Offsets { get; } =
+    [
+        .. Table.Where(entry => entry.City.StartsWith("UTC", StringComparison.Ordinal))
+            .OrderBy(entry => entry.City.Length == 3 ? int.MinValue : int.Parse(entry.City.AsSpan(3), System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture)),
+    ];
 
     /// <summary>The entry for an IANA id (old names included), or null for anything the table lacks.</summary>
     public static ZoneEntry? Find(string? ianaId)
@@ -86,14 +93,20 @@ public static partial class ZoneCatalog
         }
     }
 
-    /// <summary>"America/Argentina/Buenos_Aires" → "Buenos Aires"; "Etc/UTC" → "UTC".</summary>
+    /// <summary>
+    /// "America/Argentina/Buenos_Aires" → "Buenos Aires"; "Etc/UTC" → "UTC"; "Etc/GMT+12" → "UTC-12": the id counts hours
+    /// west of Greenwich, the way nobody else writes them.
+    /// </summary>
     public static string City(string ianaId)
     {
         ArgumentNullException.ThrowIfNull(ianaId);
 
         if (ianaId.StartsWith("Etc/", StringComparison.OrdinalIgnoreCase))
         {
-            return ianaId[4..];
+            var name = ianaId[4..];
+            return name.StartsWith("GMT+", StringComparison.OrdinalIgnoreCase) ? $"UTC-{name[4..]}"
+                : name.StartsWith("GMT-", StringComparison.OrdinalIgnoreCase) ? $"UTC+{name[4..]}"
+                : name;
         }
 
         var slash = ianaId.LastIndexOf('/');
@@ -113,6 +126,7 @@ public static partial class ZoneCatalog
     /// <summary>
     /// [S-1481] The picker's search: the listed zones whose city, region or id contains every word
     /// of <paramref name="query"/>, cities that <i>start</i> with it first. An empty query lists all.
+    /// [S-24325] A query for UTC or GMT also finds the plain offsets, from west to east: "UTC", "GMT", "utc-12", "GMT +3".
     /// </summary>
     public static IReadOnlyList<ZoneEntry> Search(string? query, int max = int.MaxValue)
     {
@@ -121,6 +135,12 @@ public static partial class ZoneCatalog
         if (words.Length == 0)
         {
             return [.. Choices.Take(max)];
+        }
+
+        var compact = string.Concat(words).Replace("GMT", "UTC", StringComparison.OrdinalIgnoreCase);
+        if (compact.StartsWith("UTC", StringComparison.OrdinalIgnoreCase))
+        {
+            return [.. Offsets.Where(entry => entry.City.StartsWith(compact, StringComparison.OrdinalIgnoreCase)).Take(max)];
         }
 
         static bool Has(string text, string word) => text.Contains(word, StringComparison.OrdinalIgnoreCase);

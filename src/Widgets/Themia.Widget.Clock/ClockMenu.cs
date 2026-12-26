@@ -97,7 +97,8 @@ internal static class ClockMenu
     {
         var text = entry.Region.Length == 0 ? entry.City : $"{entry.City} · {entry.Region}";
 
-        if (!offset || ZoneCatalog.Resolve(entry.IanaId) is not { } zone)
+        // [S-24325] An offset's name is its offset.
+        if (!offset || entry.City.StartsWith("UTC", StringComparison.Ordinal) || ZoneCatalog.Resolve(entry.IanaId) is not { } zone)
         {
             return text;
         }

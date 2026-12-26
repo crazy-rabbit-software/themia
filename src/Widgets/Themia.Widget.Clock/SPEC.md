@@ -83,8 +83,11 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   (`Alberta Standard Time`, ...); on a Windows without them on the zone each was split from (`ZoneCatalog.Before`), as its own
   clock does.
 - **[S-1481]** The zone picker is a search over every listed city (one per place: old names such as
-  `Asia/Calcutta` and bare `Etc/GMT±N` resolve but are not offered), cities starting with the query
+  `Asia/Calcutta` resolve but are not offered; the plain offsets by [S-24325]), cities starting with the query
   first, with "Current: <places>" (unset = local) always first. Enter takes the best match.
+- **[S-24325]** A search for UTC or GMT finds the plain whole-hour offsets, UTC first, then from UTC-12 to UTC+14 ("GMT -12" is "UTC-12"),
+  for a place without a city in the list (Baker Island) and for who thinks in offsets. An empty search does not list them. A clock on one is
+  labelled as it reads ("UTC-12"; the id's own sign, `Etc/GMT+12`, is the other way round).
 - **[S-1482]** The label (original S-07/S-18/S-19): the city of a chosen zone, else none (a clock on
   the machine's own zone has no label), the first part of the line under the time ([S-21474]).
   Deliberate difference: choosing any city labels the clock, even one in the machine's own Windows
