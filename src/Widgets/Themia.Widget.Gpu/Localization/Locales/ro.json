@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "Încărcarea unei plăci grafice",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "Niciun adaptor grafic"
 }

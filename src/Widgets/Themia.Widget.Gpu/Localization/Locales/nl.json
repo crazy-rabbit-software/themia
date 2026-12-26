@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "Belasting van één grafische kaart",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "Geen grafische adapter"
 }

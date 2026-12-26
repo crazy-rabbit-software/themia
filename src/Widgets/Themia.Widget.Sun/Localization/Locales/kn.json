@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "ಸೂರ್ಯೋದಯ, ಸೂರ್ಯಾಸ್ತ ಮತ್ತು ಹಗಲು",
-  "widgetsC.sun.label": "ಸೂರ್ಯ"
+  "widgetsC.sun.label": "ಸೂರ್ಯ",
+  "widgetUi.daylight": "ಹಗಲು",
+  "widgetsC.sunMoon.dawn": "ಮುಂಜಾವು",
+  "widgetsC.sunMoon.dusk": "ಮುಸ್ಸಂಜೆ",
+  "widgetsC.sunMoon.solarNoon": "ಸೌರ ಮಧ್ಯಾಹ್ನ"
 }

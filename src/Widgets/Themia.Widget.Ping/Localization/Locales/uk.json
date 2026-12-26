@@ -1,4 +1,13 @@
 {
   "widget.ping.label": "Ping",
-  "widgetsA.catalog.ping.description": "Час відгуку до вузла"
+  "widgetsA.catalog.ping.description": "Час відгуку до вузла",
+  "details.ping.answered": "Відповіли",
+  "details.ping.answeredOf": "{answered} з {sent}",
+  "details.ping.average": "Середнє",
+  "details.ping.jitter": "Джитер",
+  "details.ping.loss": "Втрата пакетів",
+  "details.ping.maximum": "Максимум",
+  "details.ping.minimum": "Мінімум",
+  "details.settings.ping.window.label": "Статистика охоплює",
+  "details.settings.ping.window.probes": "{count} запитів"
 }

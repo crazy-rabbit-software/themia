@@ -1,4 +1,13 @@
 {
   "widget.ping.label": "Ping",
-  "widgetsA.catalog.ping.description": "Retourtijd naar een host"
+  "widgetsA.catalog.ping.description": "Retourtijd naar een host",
+  "details.ping.answered": "Beantwoord",
+  "details.ping.answeredOf": "{answered} van {sent}",
+  "details.ping.average": "Gemiddeld",
+  "details.ping.jitter": "Jitter",
+  "details.ping.loss": "Pakketverlies",
+  "details.ping.maximum": "Maximum",
+  "details.ping.minimum": "Minimum",
+  "details.settings.ping.window.label": "Statistieken over",
+  "details.settings.ping.window.probes": "{count} metingen"
 }

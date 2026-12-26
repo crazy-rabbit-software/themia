@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "Ìwọ̀n ohùn",
+  "widgetsA.catalog.volume.description": "Ìwọ̀n ìjáde gbogbogbò àti pípa ohùn",
+  "widgetsC.volume.noDevice": "Kò sí ẹ̀rọ ìjáde",
+  "widgetsC.volume.notConnected": "{device} kò sopọ̀",
+  "widgetsC.volume.settings.allow.label": "Gba àyípadà láàyè",
+  "widgetsC.volume.settings.keysNote": "Tẹ àpótí náà, lẹ́yìn náà lo àwọn bọ́tìnnì ọfà tàbí + àti −; M ń pa ohùn.",
+  "widgetsC.volume.unavailable": "Ohùn kò sí ní àrọ́wọ́tó",
+  "panels.brightness.all": "Gbogbo ojú-ìbòjú",
+  "panels.brightness.desc": "Sláìdà kan fún ìmọ́lẹ̀ ojú-ìbòjú",
+  "panels.brightness.label": "Ìmọ́lẹ̀",
+  "panels.brightness.none": "Kò sí ìmọ́lẹ̀ ojú-ìbòjú láti ṣètò",
+  "panels.brightness.own": "Ojú-ìbòjú tí ó wà lórí rẹ̀ nìkan",
+  "panels.brightness.ownNone": "A kò lè ṣètò ìmọ́lẹ̀ ojú-ìbòjú yìí",
+  "panels.brightness.screensLabel": "Ojú-ìbòjú tí ó ń dín ìmọ́lẹ̀ wọn kù"
+}

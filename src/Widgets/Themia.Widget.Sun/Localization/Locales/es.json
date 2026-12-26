@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "Amanecer, atardecer y horas de luz",
-  "widgetsC.sun.label": "Sol"
+  "widgetsC.sun.label": "Sol",
+  "widgetUi.daylight": "Horas de luz",
+  "widgetsC.sunMoon.dawn": "Amanecer",
+  "widgetsC.sunMoon.dusk": "Anochecer",
+  "widgetsC.sunMoon.solarNoon": "Mediodía solar"
 }

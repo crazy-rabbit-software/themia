@@ -1,3 +1,7 @@
 {
-  "widgetsC.moon.label": "Місяць"
+  "widgetsC.moon.label": "Місяць",
+  "widgetsC.moon.rise": "Схід Місяця",
+  "widgetsC.moon.set": "Захід Місяця",
+  "widgetsC.moon.short.rise": "Схід",
+  "widgetsC.moon.short.set": "Захід"
 }

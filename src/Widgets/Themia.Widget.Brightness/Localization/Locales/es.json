@@ -1,9 +1,0 @@
-{
-  "panels.brightness.all": "Todas las pantallas",
-  "panels.brightness.desc": "Un control deslizante para el brillo de la pantalla",
-  "panels.brightness.label": "Brillo",
-  "panels.brightness.none": "No hay brillo de pantalla que ajustar",
-  "panels.brightness.own": "Solo la pantalla en la que está",
-  "panels.brightness.ownNone": "El brillo de esta pantalla no se puede ajustar",
-  "panels.brightness.screensLabel": "Pantallas que atenúa"
-}

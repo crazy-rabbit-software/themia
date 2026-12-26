@@ -77,11 +77,11 @@ public sealed class SystemStateFixtureTests
         Assert.Equal(1, gpu.Adapter);
 
         // The facts are single metrics, each with the settings of its own (the host and the window, the adapter).
-        Assert.Equal(("9.9.9.9", 120), (Assert.IsType<Themia.Widget.PingFacts.PingLossConfig>(configs[15]).Host, Assert.IsType<Themia.Widget.PingFacts.PingLossConfig>(configs[15]).Window));
-        Assert.Equal(1, Assert.IsType<Themia.Widget.GpuFacts.GpuTemperatureConfig>(configs[17]).Adapter);
+        Assert.Equal(("9.9.9.9", 120), (Assert.IsType<Themia.Widget.Ping.PingLossConfig>(configs[15]).Host, Assert.IsType<Themia.Widget.Ping.PingLossConfig>(configs[15]).Window));
+        Assert.Equal(1, Assert.IsType<Themia.Widget.Gpu.GpuTemperatureConfig>(configs[17]).Adapter);
         var processes = Assert.IsType<TopProcessesConfig>(configs[11]);
         Assert.Equal((ProcessSort.Memory, false), (processes.SortBy, processes.GroupByName));
-        Assert.True(Assert.IsType<Themia.Widget.NetworkFacts.NetworkPublicAddressConfig>(configs[12]).ShowsPublicAddress);
+        Assert.True(Assert.IsType<Themia.Widget.Network.NetworkPublicAddressConfig>(configs[12]).ShowsPublicAddress);
 
         var drive = Assert.IsType<DriveConfig>(configs[18]);
         Assert.Equal("E:\\", drive.Drive);

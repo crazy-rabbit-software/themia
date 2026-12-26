@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "Fitowar rana, faɗuwar rana da hasken rana",
-  "widgetsC.sun.label": "Rana"
+  "widgetsC.sun.label": "Rana",
+  "widgetUi.daylight": "Hasken rana",
+  "widgetsC.sunMoon.dawn": "Alfijir",
+  "widgetsC.sunMoon.dusk": "Magariba",
+  "widgetsC.sunMoon.solarNoon": "Tsakar rana"
 }

@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "Tải của một card đồ họa",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "Không có bộ điều hợp đồ họa"
 }

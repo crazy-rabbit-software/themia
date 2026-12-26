@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "พระอาทิตย์ขึ้น พระอาทิตย์ตก และช่วงกลางวัน",
-  "widgetsC.sun.label": "ดวงอาทิตย์"
+  "widgetsC.sun.label": "ดวงอาทิตย์",
+  "widgetUi.daylight": "ช่วงกลางวัน",
+  "widgetsC.sunMoon.dawn": "รุ่งอรุณ",
+  "widgetsC.sunMoon.dusk": "พลบค่ำ",
+  "widgetsC.sunMoon.solarNoon": "เที่ยงสุริยะ"
 }

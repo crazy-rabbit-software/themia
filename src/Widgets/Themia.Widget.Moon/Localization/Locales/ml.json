@@ -1,3 +1,7 @@
 {
-  "widgetsC.moon.label": "ചന്ദ്രൻ"
+  "widgetsC.moon.label": "ചന്ദ്രൻ",
+  "widgetsC.moon.rise": "ചന്ദ്രോദയം",
+  "widgetsC.moon.set": "ചന്ദ്രാസ്തമയം",
+  "widgetsC.moon.short.rise": "ഉദയം",
+  "widgetsC.moon.short.set": "അസ്തമയം"
 }

@@ -89,7 +89,7 @@ public sealed partial class DataSourceTests
             wanted.Add(DataSources.Bing);
         }
 
-        if (config is Themia.Widget.NetworkFacts.NetworkMetricConfig { ShowsPublicAddress: true })
+        if (config is Themia.Widget.Network.NetworkMetricConfig { ShowsPublicAddress: true })
         {
             wanted.Add(DataSources.Ipify);
         }

@@ -1,9 +1,0 @@
-{
-  "widget.volume.label": "Głośność",
-  "widgetsA.catalog.volume.description": "Głośność główna i wyciszenie",
-  "widgetsC.volume.noDevice": "Brak urządzenia wyjściowego",
-  "widgetsC.volume.notConnected": "Urządzenie {device} nie jest podłączone",
-  "widgetsC.volume.settings.allow.label": "Zezwalaj na zmiany",
-  "widgetsC.volume.settings.keysNote": "Kliknij kafelek, potem strzałki lub + i −; M wycisza.",
-  "widgetsC.volume.unavailable": "Dźwięk jest niedostępny"
-}

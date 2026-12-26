@@ -1,0 +1,234 @@
+using Themia.Core.Localization;
+using Themia.Core.Widgets;
+using Themia.Sdk.Facts;
+using Themia.Sdk.Readings;
+using Themia.Sdk.WinUI.Facts;
+
+namespace Themia.Widget.Cpu;
+
+/// <summary>What a processor's card is made of: one read of its figures, and what its box let it ask for besides.</summary>
+/// <param name="Figures">The processor's figures with the counts of the same tick.</param>
+/// <param name="Now">When they were read.</param>
+/// <param name="Programs">What uses the processor most, the busiest first; none: not asked for, or not read yet.</param>
+internal sealed record CpuRead(CpuFigures Figures, DateTimeOffset Now, IReadOnlyList<FactProgram> Programs);
+
+/// <summary>
+/// [S-21975] The processor's nine facts as cards: for each its names, its figure and what stands in its context. Pure.
+/// </summary>
+internal static class CpuCards
+{
+    public static FactCard Of(string key, CpuRead read)
+    {
+        ArgumentNullException.ThrowIfNull(read);
+        var says = new Says(read);
+        return key switch
+        {
+            "temperature" => Temperature(read, says),
+            "speed" => Speed(read, says),
+            "uptime" => Uptime(read),
+            "baseSpeed" => Constant([CpuStr.CpuFacts_CpuBaseSpeed_Label.Text(), Str.Details_Cpu_BaseSpeed.Text()], CpuStr.CpuFacts_Card_TagBase, Gigahertz(read.Figures.BaseMhz)) with
+            {
+                ShortFigure = Short(read.Figures.BaseMhz),
+                Context = Known(says.SpeedNow, says.Chip),
+            },
+            "cores" => Constant([CpuStr.CpuFacts_Card_Cores.Text()], CpuStr.CpuFacts_Card_TagCores, Count(read.Figures.Cores)) with
+            {
+                Context = Known(says.Logical, says.Chip),
+            },
+            "logical" => Constant([CpuStr.CpuFacts_CpuLogical_Label.Text(), CpuStr.CpuFacts_Card_LogicalCpus.Text()], CpuStr.CpuFacts_Card_TagLogical, Count(read.Figures.Logical)) with
+            {
+                Context = Known(says.OnCores, says.Chip),
+            },
+            "processes" => Constant([CpuStr.CpuFacts_CpuProcesses_Label.Text()], CpuStr.CpuFacts_CpuProcesses_Label, Count(read.Figures.Processes, room: 1000)) with
+            {
+                Context = Known(says.Busiest, says.Threads),
+            },
+            "threads" => Constant([CpuStr.CpuFacts_CpuThreads_Label.Text()], CpuStr.CpuFacts_Card_TagThreads, Count(read.Figures.Threads, room: 10_000)) with
+            {
+                Context = Known(says.InProcesses, says.Each(read.Figures.Threads)),
+            },
+            "handles" => Constant([CpuStr.CpuFacts_Card_Handles.Text(), CpuStr.CpuFacts_CpuHandles_Label.Text()], CpuStr.CpuFacts_Card_TagHandles, Count(read.Figures.Handles)) with
+            {
+                ShortFigure = Thousands(read.Figures.Handles),
+                Context = Known(says.InProcesses, says.Each(read.Figures.Handles)),
+            },
+            _ => throw new ArgumentOutOfRangeException(nameof(key), key, "not a fact of the processor"),
+        };
+    }
+
+    private static FactCard Temperature(CpuRead read, Says says)
+    {
+        string[] names = [CpuStr.CpuFacts_CpuTemperature_Label.Text(), CpuStr.CpuFacts_Card_Temp.Text()];
+        string[] tags = [CpuStr.CpuFacts_Card_TagCpu.Text()];
+        if (read.Figures.Temperature is not { } heat)
+        {
+            return FactCard.Unread(names, tags, new FactWords(CpuStr.CpuFacts_Card_NotReported.Text()), new FactWords(CpuStr.CpuFacts_Card_NoSensor.Text()));
+        }
+
+        var locale = Strings.Current;
+        return new FactCard(names, [FactFigure.Read(CpuDetailRules.Celsius(locale, heat.Celsius)) with { Held = [FactFigure.Read(CpuDetailRules.Celsius(locale, 100))] }])
+        {
+            Tags = tags,
+            ShortFigure = LocaleFormat.Integer(locale, (long)Math.Round(heat.Celsius)) + "°",
+            Level = FactLevels.CpuTemperature(locale, heat.Celsius),
+            Context = Known(says.Load, new FactWords((heat.Source switch
+            {
+                CpuTemperatureSource.CoreTemp => CpuStr.CpuFacts_Card_CoreTemp,
+                CpuTemperatureSource.HwInfo => CpuStr.CpuFacts_Card_Hwinfo,
+                _ => CpuStr.CpuFacts_Card_BoardSensor,
+            }).Text())),
+        };
+    }
+
+    private static FactCard Speed(CpuRead read, Says says)
+    {
+        string[] names = [CpuStr.CpuFacts_CpuSpeed_Label.Text()];
+        string[] tags = [CpuStr.CpuFacts_Card_TagCpu.Text()];
+        if (read.Figures.Mhz is not { } speed)
+        {
+            return FactCard.Unread(names, tags, new FactWords(CpuStr.CpuFacts_Card_NotReported.Text()));
+        }
+
+        return new FactCard(names, [Gigahertz(speed)!])
+        {
+            Tags = tags,
+            ShortFigure = Short(speed),
+            Level = read.Figures.BaseMhz is { } rated ? FactLevels.Speed(Strings.Current, speed, rated) : null,
+            Context = Known(says.Base, says.Load),
+        };
+    }
+
+    private static FactCard Uptime(CpuRead read)
+    {
+        string[] names = [CpuStr.CpuFacts_Card_UpTime.Text()];
+        string[] tags = [CpuStr.CpuFacts_Card_TagUp.Text()];
+        if (read.Figures.Uptime is not { } up)
+        {
+            return FactCard.Unread(names, tags, new FactWords(CpuStr.CpuFacts_Card_NotReported.Text()));
+        }
+
+        var locale = Strings.Current;
+        var restart = (read.Now - up).ToLocalTime().DateTime;
+
+        // Any day of a week, late in the evening: the widest a restart is written.
+        DateTime[] days = [.. Enumerable.Range(0, 7).Select(d => new DateTime(2025, 12, 22 + d, 22, 58, 0))];
+
+        // The moment never stands without what it is of.
+        var since = Since(restart, up < TimeSpan.FromDays(7), [.. days.Select(d => Since(d, week: true))]);
+        var figure = FactFigure.Read(Long(up)) with { Held = [FactFigure.Read(Long(new TimeSpan(9, 23, 0, 0)))] };
+        return new FactCard(names, [figure])
+        {
+            Tags = tags,
+            Context = [since],
+
+            // The day and the time in full are the pointer's.
+            Says = new FactWords([.. since.Ways.Skip(1)]) { Held = [.. since.Held.Select(h => new FactWords(h.Ways[1], h.Ways[2]))] },
+        };
+
+        // Always two units, so the hours do not come and go ("3d 0h"); under an hour its minutes, no seconds that tick.
+        string Long(TimeSpan span) => span < TimeSpan.FromHours(1) ? Formatting.Duration(locale, span) : Formatting.Duration(locale, span, 2, zeros: true);
+
+        string Time(DateTime at) => LocaleFormat.Time(locale, at);
+
+        // Within the week its weekday names the day; before it only the date does.
+        string Near(DateTime at, bool week) => week
+            ? Strings.Format(locale, Str.WidgetsC_Stocks_WeekdayTime, ("weekday", LocaleFormat.WeekdayName(locale, at.DayOfWeek, NameWidth.Short)), ("time", Time(at)))
+            : LocaleFormat.Date(locale, at, DateStyle.MonthDayShort);
+        FactWords Since(DateTime at, bool week, params IReadOnlyList<FactWords> held)
+        {
+            var whole = Strings.Format(locale, Str.Links_DayAndTime, ("day", LocaleFormat.Date(locale, at, DateStyle.WeekdayMonthDayShort)), ("time", Time(at)));
+            string At(string when) => CpuStr.CpuFacts_Card_LastRestartAt.Format(("when", when));
+            return new FactWords(At(whole), At(Near(at, week)), CpuStr.CpuFacts_Card_Since.Format(("when", Near(at, week)))) { Held = held };
+        }
+    }
+
+    /// <summary>A count or a rated speed; not reported where Windows does not say it.</summary>
+    private static FactCard Constant(IReadOnlyList<string> names, CpuStr tag, FactFigure? figure)
+        => figure is null
+            ? FactCard.Unread(names, [tag.Text()], new FactWords(CpuStr.CpuFacts_Card_NotReported.Text()))
+            : new FactCard(names, [figure]) { Tags = [tag.Text()] };
+
+    /// <summary>A count with the room of <paramref name="room"/>, so a card does not turn between 999 and 1,000 processes.</summary>
+    private static FactFigure? Count(long? value, long room = 0)
+    {
+        if (value is not (>= 0 and var count))
+        {
+            return null;
+        }
+
+        var figure = FactFigure.Of(LocaleFormat.Integer(Strings.Current, count));
+        return count < room ? figure with { Held = [FactFigure.Of(LocaleFormat.Integer(Strings.Current, room))] } : figure;
+    }
+
+    private static FactFigure? Gigahertz(double? megahertz) => megahertz is > 0 and var known ? FactFigure.Read(CpuDetailRules.Gigahertz(Strings.Current, known)) : null;
+
+    /// <summary>"3.4 GHz": one decimal, for a small card.</summary>
+    private static string? Short(double? megahertz)
+        => megahertz is > 0 and var known ? Strings.Format(Strings.Current, Str.Details_Units_Gigahertz, ("value", LocaleFormat.Number(Strings.Current, known / 1000, 1))) : null;
+
+    /// <summary>"98k" for 98,412: a count of thousands, for a small card; null under a thousand.</summary>
+    private static string? Thousands(long? value)
+        => value is >= 1000 and var many ? CpuStr.CpuFacts_Card_Thousands.Format(("count", LocaleFormat.Integer(Strings.Current, many / 1000))) : null;
+
+    private static IReadOnlyList<T> Known<T>(params IEnumerable<T?> values)
+        where T : class
+        => [.. values.OfType<T>()];
+
+    /// <summary>What the cards say of each other's facts; null where Windows does not say it.</summary>
+    private sealed class Says(CpuRead read)
+    {
+        private readonly CpuFigures _figures = read.Figures;
+        private readonly Locale _locale = Strings.Current;
+
+        private string? Percent => _figures.Load is { } load ? Formatting.Percent(_locale, load) : null;
+
+        private string All => Formatting.Percent(_locale, 1);
+
+        public FactWords? Load => Percent is { } share ? LoadIs(share, LoadIs(All)) : null;
+
+        private static FactWords LoadIs(string share, params IReadOnlyList<FactWords> held)
+            => new(CpuStr.CpuFacts_Card_LoadIs.Format(("percent", share)), CpuStr.CpuFacts_Card_LoadIsShort.Format(("percent", share))) { Held = held };
+
+        public FactWords? Base => Gigahertz(_figures.BaseMhz) is { } rated
+            ? new FactWords(CpuStr.CpuFacts_Card_BaseLong.Format(("speed", rated.Text)), CpuStr.CpuFacts_Card_BaseShort.Format(("number", rated.Parts[0].Number)))
+            : null;
+
+        public FactWords? SpeedNow => Gigahertz(_figures.Mhz) is { } speed ? new FactWords(CpuStr.CpuFacts_Card_Now.Format(("speed", speed.Text)), CpuStr.CpuFacts_Card_Now.Format(("speed", speed.Parts[0].Number))) : null;
+
+        public FactWords? Chip => _figures.Name is { Length: > 0 } name ? new FactWords(name) { AsIs = true } : null;
+
+        public FactWords? Logical => Count(_figures.Logical) is { } count
+            ? new FactWords(CpuStr.CpuFacts_Card_LogicalOf.Format(("count", count.Text)), CpuStr.CpuFacts_Card_LogicalOfShort.Format(("count", count.Text)))
+            : null;
+
+        public FactWords? OnCores => Count(_figures.Cores) is { } count ? new FactWords(CpuStr.CpuFacts_Card_OnCores.Format(("count", count.Text))) : null;
+
+        public FactWords? InProcesses => Count(_figures.Processes) is { } count ? new FactWords(CpuStr.CpuFacts_Card_InProcesses.Format(("count", count.Text))) : null;
+
+        public FactWords? Threads => Count(_figures.Threads) is { } count ? new FactWords(CpuStr.CpuFacts_Card_ThreadsIs.Format(("count", count.Text))) : null;
+
+        public FactWords? Each(long? of)
+            => of is { } all && _figures.Processes is > 0 and var processes
+                ? Each(LocaleFormat.Integer(_locale, (long)Math.Round((double)all / processes)))
+                : null;
+
+        private static FactWords Each(string count)
+            => new(CpuStr.CpuFacts_Card_EachProcess.Format(("count", count)));
+
+        public FactWords? Busiest
+        {
+            get
+            {
+                if (read.Programs is not [var first, ..])
+                {
+                    return null;
+                }
+
+                return Whole(Formatting.Percent(_locale, first.Sample.Cpu), Whole(All));
+
+                FactWords Whole(string share, params IReadOnlyList<FactWords> held)
+                    => new([.. new[] { first.Name, first.Short ?? first.Name }.Distinct().Select(name => CpuStr.CpuFacts_Card_Busiest.Format(("program", name), ("percent", share)))]) { Held = held };
+            }
+        }
+    }
+}

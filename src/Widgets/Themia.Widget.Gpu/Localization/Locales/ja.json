@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "1 枚のグラフィックス カードの負荷",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "グラフィックス アダプターがありません"
 }

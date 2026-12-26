@@ -1,0 +1,17 @@
+{
+  "$comment": "Machine-written translations: every string in this file needs native review.",
+  "widget.volume.label": "Kelantangan",
+  "widgetsA.catalog.volume.description": "Tahap output utama dan redam",
+  "widgetsC.volume.noDevice": "Tiada peranti output",
+  "widgetsC.volume.notConnected": "{device} tidak disambungkan",
+  "widgetsC.volume.settings.allow.label": "Benarkan perubahan",
+  "widgetsC.volume.settings.keysNote": "Klik jubin, kemudian guna kekunci anak panah atau + dan −; M meredam.",
+  "widgetsC.volume.unavailable": "Bunyi tidak tersedia",
+  "panels.brightness.all": "Semua skrin",
+  "panels.brightness.desc": "Satu peluncur untuk kecerahan paparan",
+  "panels.brightness.label": "Kecerahan",
+  "panels.brightness.none": "Tiada kecerahan paparan untuk ditetapkan",
+  "panels.brightness.own": "Hanya skrin tempat ia berada",
+  "panels.brightness.ownNone": "Kecerahan skrin ini tidak boleh ditetapkan",
+  "panels.brightness.screensLabel": "Skrin yang dimalapkannya"
+}

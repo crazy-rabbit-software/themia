@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "โหลดของการ์ดกราฟิกหนึ่งใบ",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "ไม่มีอะแดปเตอร์กราฟิก"
 }

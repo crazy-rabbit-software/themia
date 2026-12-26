@@ -1116,7 +1116,7 @@ Shared strings in `Locales/widgets-details`.
 - **[S-1233]** Previews never write (sliders, buttons, keys and device picks are inert); they read
   the machine.
 - **[S-1234]** Stepping lands on the whole-percent grid and clamps (`AudioRules.Step`).
-- [S-2730]: moved with the Volume widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Volume/`).
+- [S-2730]: moved with the Volume widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Levels/`).
 - **[S-2731]** The slider is the item bases' slider part ([S-19740]: the brightness's, the volume's and every mixer
   app's alike, under the title on the row item, on the thin row's one line; [S-6716]: the rail the Track role, the
   value the accent). Growing a card lengthens the slider; its height is its base's.
@@ -1449,7 +1449,7 @@ strings in `Locales/panels/`; tests `WindowsPanelsTests`, the module host's `Win
 
 ### Brightness
 
-- [S-4440], [S-4445], [S-4446]: moved with the Brightness widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Brightness/`).
+- [S-4440], [S-4445], [S-4446]: moved with the Brightness widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Levels/`).
 - **[S-4441]** How a display is reached, without WMI (Native AOT): a **built-in panel** (the display
   configuration API's output technology internal, LVDS or embedded DisplayPort) through Windows' power
   policy — `VIDEO_BRIGHTNESS` of the active plan, AC or DC as in force, applied with

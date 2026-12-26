@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "音量",
+  "widgetsA.catalog.volume.description": "マスター音量とミュート",
+  "widgetsC.volume.noDevice": "出力デバイスがありません",
+  "widgetsC.volume.notConnected": "{device} は接続されていません",
+  "widgetsC.volume.settings.allow.label": "変更を許可",
+  "widgetsC.volume.settings.keysNote": "タイルをクリックし、方向キーか + と − で調整。M でミュート。",
+  "widgetsC.volume.unavailable": "サウンドを利用できません",
+  "panels.brightness.all": "すべての画面",
+  "panels.brightness.desc": "画面の明るさを 1 つのスライダーで",
+  "panels.brightness.label": "明るさ",
+  "panels.brightness.none": "調整できる画面の明るさがありません",
+  "panels.brightness.own": "ウィジェットのある画面のみ",
+  "panels.brightness.ownNone": "この画面の明るさは調整できません",
+  "panels.brightness.screensLabel": "暗くする画面"
+}

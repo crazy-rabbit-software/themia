@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "والیوم",
+  "widgetsA.catalog.volume.description": "ماسٹر آؤٹ پٹ لیول اور خاموش",
+  "widgetsC.volume.noDevice": "کوئی آؤٹ پٹ آلہ نہیں",
+  "widgetsC.volume.notConnected": "{device} منسلک نہیں ہے",
+  "widgetsC.volume.settings.allow.label": "تبدیلیوں کی اجازت دیں",
+  "widgetsC.volume.settings.keysNote": "ٹائل پر کلک کریں، پھر تیر والی کلیدیں یا + اور − استعمال کریں؛ M خاموش کرتا ہے۔",
+  "widgetsC.volume.unavailable": "آواز دستیاب نہیں",
+  "panels.brightness.all": "سب اسکرینیں",
+  "panels.brightness.desc": "ڈسپلے کی چمک کے لیے ایک سلائیڈر",
+  "panels.brightness.label": "چمک",
+  "panels.brightness.none": "سیٹ کرنے کے لیے کوئی ڈسپلے چمک نہیں",
+  "panels.brightness.own": "صرف وہ اسکرین جس پر یہ ہے",
+  "panels.brightness.ownNone": "اس ڈسپلے کی چمک سیٹ نہیں ہو سکتی",
+  "panels.brightness.screensLabel": "مدھم ہونے والی اسکرینیں"
+}

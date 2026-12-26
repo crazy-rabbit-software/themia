@@ -1,0 +1,74 @@
+using Themia.App.Shell;
+using Themia.Core.Localization;
+using Themia.Core.Widgets;
+using Themia.Sdk;
+using Themia.Sdk.Facts;
+using Themia.Widget.Sun;
+
+[assembly: ThemiaWidgetFamily]
+[assembly: ThemiaWidget("sunrise", typeof(SunriseModule))]
+[assembly: ThemiaWidget("sunset", typeof(SunsetModule))]
+[assembly: ThemiaWidget("daylight", typeof(DaylightModule))]
+[assembly: ThemiaWidget("solarNoon", typeof(SolarNoonModule))]
+[assembly: ThemiaWidget("dawn", typeof(DawnModule))]
+[assembly: ThemiaWidget("dusk", typeof(DuskModule))]
+
+namespace Themia.Widget.Sun;
+
+/// <summary>
+/// [S-14690] [S-14604] The family's kinds: the sun's times where the observer is, one widget a time (owner, 2026-11-20: "split all the other widgets
+/// that are alike to the weather and air facts into individual metrics too"), in the removed card's order: each one's
+/// id, the metric's key, its glyph, its class ([S-21960]), its name, its name and description on the add page,
+/// its search words and its config.
+/// </summary>
+internal static class SunKinds
+{
+    public static IReadOnlyList<MetricKind> All { get; } =
+    [
+        new("sunrise", "Sunrise", Glyphs.Sun, FactClass.Moment, Str.WidgetUi_Sunrise.Local(), SunStr.SunTimes_Sunrise_Label.Local(), SunStr.SunTimes_Sunrise_Desc.Local(),
+            ["sunrise", "dawn", "morning", "sun"], () => new SunriseConfig()),
+        new("sunset", "Sunset", Glyphs.Sun, FactClass.Moment, Str.WidgetUi_Sunset.Local(), SunStr.SunTimes_Sunset_Label.Local(), SunStr.SunTimes_Sunset_Desc.Local(),
+            ["sunset", "dusk", "evening", "sun"], () => new SunsetConfig()),
+        new("daylight", "Daylight", Glyphs.Clock, FactClass.Moment, SunStr.WidgetUi_Daylight.Local(), SunStr.SunTimes_Daylight_Label.Local(), SunStr.SunTimes_Daylight_Desc.Local(),
+            ["daylight", "day length", "hours of daylight", "sun"], () => new DaylightConfig()),
+        new("solarNoon", "Noon", Glyphs.Sun, FactClass.Moment, SunStr.WidgetsC_SunMoon_SolarNoon.Local(), SunStr.SunTimes_SolarNoon_Label.Local(), SunStr.SunTimes_SolarNoon_Desc.Local(),
+            ["solar noon", "midday", "noon", "sun"], () => new SolarNoonConfig()),
+        new("dawn", "Dawn", Glyphs.Sun, FactClass.Moment, SunStr.WidgetsC_SunMoon_Dawn.Local(), SunStr.SunTimes_Dawn_Label.Local(), SunStr.SunTimes_Dawn_Desc.Local(),
+            ["dawn", "twilight", "first light", "sun"], () => new DawnConfig()),
+        new("dusk", "Dusk", Glyphs.Moon, FactClass.Moment, SunStr.WidgetsC_SunMoon_Dusk.Local(), SunStr.SunTimes_Dusk_Label.Local(), SunStr.SunTimes_Dusk_Desc.Local(),
+            ["dusk", "twilight", "last light", "sun"], () => new DuskConfig()),
+    ];
+
+    /// <summary>The kind showing the metric <paramref name="key"/>.</summary>
+    public static MetricKind Of(string key) => All.Single(k => k.Key == key);
+
+    /// <summary>Its place in the family's order: its add-page rank.</summary>
+    public static int Rank(string key) => All.ToList().FindIndex(k => k.Key == key);
+}
+
+// [S-14604] Each kind is its module and its config (a config's type is how it knows its id, [S-6902]); everything
+// else is the family's (SunMetricModule, SunMetricConfig, the view) over the single metric's base.
+
+public sealed class SunriseModule() : SunMetricModule("Sunrise");
+
+public sealed class SunsetModule() : SunMetricModule("Sunset");
+
+public sealed class DaylightModule() : SunMetricModule("Daylight");
+
+public sealed class SolarNoonModule() : SunMetricModule("Noon");
+
+public sealed class DawnModule() : SunMetricModule("Dawn");
+
+public sealed class DuskModule() : SunMetricModule("Dusk");
+
+public sealed class SunriseConfig() : SunMetricConfig("Sunrise");
+
+public sealed class SunsetConfig() : SunMetricConfig("Sunset");
+
+public sealed class DaylightConfig() : SunMetricConfig("Daylight");
+
+public sealed class SolarNoonConfig() : SunMetricConfig("Noon");
+
+public sealed class DawnConfig() : SunMetricConfig("Dawn");
+
+public sealed class DuskConfig() : SunMetricConfig("Dusk");

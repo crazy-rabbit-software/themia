@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "日出、日落和日照时长",
-  "widgetsC.sun.label": "太阳"
+  "widgetsC.sun.label": "太阳",
+  "widgetUi.daylight": "日照时长",
+  "widgetsC.sunMoon.dawn": "黎明",
+  "widgetsC.sunMoon.dusk": "黄昏",
+  "widgetsC.sunMoon.solarNoon": "太阳正午"
 }

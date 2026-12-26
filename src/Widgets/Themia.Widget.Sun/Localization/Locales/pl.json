@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "Wschód i zachód słońca oraz długość dnia",
-  "widgetsC.sun.label": "Słońce"
+  "widgetsC.sun.label": "Słońce",
+  "widgetUi.daylight": "Długość dnia",
+  "widgetsC.sunMoon.dawn": "Świt",
+  "widgetsC.sunMoon.dusk": "Zmierzch",
+  "widgetsC.sunMoon.solarNoon": "Górowanie Słońca"
 }

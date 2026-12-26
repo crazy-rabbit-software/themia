@@ -1,4 +1,5 @@
 {
   "shell.meters.gpuDescription": "Ẹrù káàdì àwòrán kan",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "details.gpu.none": "Kò sí adáptà àwòrán"
 }

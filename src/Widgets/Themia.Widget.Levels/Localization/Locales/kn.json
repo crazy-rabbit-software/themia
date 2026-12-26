@@ -1,0 +1,16 @@
+{
+  "widget.volume.label": "ವಾಲ್ಯೂಮ್",
+  "widgetsA.catalog.volume.description": "ಮುಖ್ಯ ಔಟ್‌ಪುಟ್ ಮಟ್ಟ ಮತ್ತು ಮ್ಯೂಟ್",
+  "widgetsC.volume.noDevice": "ಔಟ್‌ಪುಟ್ ಸಾಧನವಿಲ್ಲ",
+  "widgetsC.volume.notConnected": "{device} ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ",
+  "widgetsC.volume.settings.allow.label": "ಬದಲಾವಣೆಗಳನ್ನು ಅನುಮತಿಸು",
+  "widgetsC.volume.settings.keysNote": "ಟೈಲ್ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡು, ನಂತರ ಬಾಣದ ಕೀಗಳು ಅಥವಾ + ಮತ್ತು − ಬಳಸು; M ಮ್ಯೂಟ್ ಮಾಡುತ್ತದೆ.",
+  "widgetsC.volume.unavailable": "ಧ್ವನಿ ಲಭ್ಯವಿಲ್ಲ",
+  "panels.brightness.all": "ಎಲ್ಲಾ ಪರದೆಗಳು",
+  "panels.brightness.desc": "ಡಿಸ್‌ಪ್ಲೇ ಪ್ರಕಾಶಮಾನತೆಗೆ ಒಂದು ಸ್ಲೈಡರ್",
+  "panels.brightness.label": "ಪ್ರಕಾಶಮಾನತೆ",
+  "panels.brightness.none": "ಹೊಂದಿಸಬಹುದಾದ ಡಿಸ್‌ಪ್ಲೇ ಪ್ರಕಾಶಮಾನತೆ ಇಲ್ಲ",
+  "panels.brightness.own": "ಇದು ಇರುವ ಪರದೆ ಮಾತ್ರ",
+  "panels.brightness.ownNone": "ಈ ಡಿಸ್‌ಪ್ಲೇಯ ಪ್ರಕಾಶಮಾನತೆ ಹೊಂದಿಸಲು ಆಗುವುದಿಲ್ಲ",
+  "panels.brightness.screensLabel": "ಇದು ಮಂದಗೊಳಿಸುವ ಪರದೆಗಳು"
+}

@@ -1,4 +1,8 @@
 {
   "widgetsC.sun.desc": "የፀሐይ መውጫ፣ መጥለቂያና የቀን ብርሃን",
-  "widgetsC.sun.label": "ፀሐይ"
+  "widgetsC.sun.label": "ፀሐይ",
+  "widgetUi.daylight": "የቀን ብርሃን",
+  "widgetsC.sunMoon.dawn": "ንጋት",
+  "widgetsC.sunMoon.dusk": "ምሽት",
+  "widgetsC.sunMoon.solarNoon": "የፀሐይ እኩለ ቀን"
 }
