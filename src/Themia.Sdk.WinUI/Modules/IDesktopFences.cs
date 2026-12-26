@@ -47,9 +47,16 @@ public interface IDesktopFences
     void Remove(string fenceId, bool putBack);
 
     /// <summary>
+    /// [S-13005] Files from outside over the fence, whose title is <paramref name="title"/>: what letting go would do, and the
+    /// caption that says so. [S-24490] Those that lie on the desktop already would only be placed in the fence.
+    /// </summary>
+    DropEffect FilesOver(string fenceId, Themia.App.Widgets.IWidgetDrag drag, string title);
+
+    /// <summary>
     /// [S-13005] Files from outside dropped on the fence: into the user's desktop folder through the shell's own drop
     /// target (as a drop on empty desktop: copy, move, link, the right-drag menu, virtual files), and what arrives under
     /// their names lands in the fence, not on the free desktop. [S-13102] What the drop did is one step of the undo log.
+    /// [S-24490] Those that lie on the desktop already are placed in the fence, no file touched.
     /// Returns what it did.
     /// </summary>
     DropEffect DropFiles(string fenceId, Themia.App.Widgets.IWidgetDrag drag);
@@ -59,9 +66,6 @@ public interface IDesktopFences
 
     /// <summary>[S-13005] A new folder on the desktop, landing in the fence with its rename box open, as New › Folder.</summary>
     void NewFolder(string fenceId);
-
-    /// <summary>The user's desktop folder (wherever it is redirected), where a drop on a fence goes; null when Windows names none.</summary>
-    string? DesktopFolder { get; }
 
     /// <summary>
     /// [S-13040] The fence's title bar and one icon box on the display it is on, in DIPs: whole grid rows and the box

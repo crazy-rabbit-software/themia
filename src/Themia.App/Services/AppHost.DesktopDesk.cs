@@ -689,8 +689,11 @@ internal sealed partial class AppHost : IDesktopDesk
                 return;
             }
 
+            // [S-24496] A cut of what lies on the desktop already moves no file: it is placed, the rest is moved.
+            var drop = into is null && content.Effect == DropEffect.Move && content.Paths.Count > 0 ? FolderNames.OnDesktop(content.Paths) : null;
+            var paths = drop?.Others ?? content.Paths;
             var surface = at?.Surface ?? KeyboardSurface ?? DesktopKeysSurface ?? _windows.FirstOrDefault(w => w.IsAlive && w.Monitor.IsPrimary);
-            IReadOnlyList<string> names = content.Paths.Count > 0 ? [.. content.Paths.Select(Path.GetFileName).OfType<string>()] : [];
+            IReadOnlyList<string> names = paths.Count > 0 ? [.. paths.Select(Path.GetFileName).OfType<string>()] : [];
 
             // [S-13102] A paste of files onto the desktop is one step of the undo log once they arrive: a copy's undo
             // recycles the copies, a cut's moves them back.
@@ -700,12 +703,22 @@ internal sealed partial class AppHost : IDesktopDesk
             if (into is null && fence is not null && DesktopFences.Find(State, fence) is { } fenced)
             {
                 // [S-13005] Into a fence: what arrives lands in it.
-                hint = new DesktopLandingHint(fenced.Layout.View.Id, null, null, names, Fence: fence) { Undo = undo, Sources = content.Paths };
+                hint = new DesktopLandingHint(fenced.Layout.View.Id, null, null, names, Fence: fence) { Undo = undo, Sources = paths };
             }
             else if (into is null && surface is not null)
             {
                 var spot = at ?? (_emptyPress is { } press && ReferenceEquals(press.Surface, surface) ? press : null);
-                hint = new DesktopLandingHint(surface.CurrentViewId, spot?.X, spot?.Y, names) { Grid = surface.Surface.Grid, Undo = undo, Sources = content.Paths };
+                hint = new DesktopLandingHint(surface.CurrentViewId, spot?.X, spot?.Y, names) { Grid = surface.Surface.Grid, Undo = undo, Sources = paths };
+            }
+
+            if (drop is { Here.Count: > 0 })
+            {
+                PlacePasted(drop.Here, surface, at, hint);
+                if (paths.Count == 0)
+                {
+                    HostFileClipboard.Instance.CompleteCut(content);
+                    return;
+                }
             }
 
             if (hint is not null)
@@ -717,7 +730,7 @@ internal sealed partial class AppHost : IDesktopDesk
             {
                 if (content.Effect == DropEffect.Move)
                 {
-                    outcome = await HostFileOps.Instance.MoveAsync(content.Paths, destination).ConfigureAwait(true);
+                    outcome = await HostFileOps.Instance.MoveAsync(paths, destination).ConfigureAwait(true);
                     if (outcome == FileOpOutcome.Done)
                     {
                         HostFileClipboard.Instance.CompleteCut(content);
@@ -1186,11 +1199,6 @@ internal sealed partial class AppHost : IDesktopDesk
         }
     }
 
-    /// <summary>
-    /// [S-5591] Files are about to be dropped on empty desktop of <paramref name="surface"/> at
-    /// <paramref name="dip"/> (the shell's own drop into the desktop folder runs next): what arrives
-    /// under their names lands there, in the view that display shows.
-    /// </summary>
     /// <summary>[S-19102] A point of a surface (its own DIPs) as a fraction of the layout it shows.</summary>
     internal static (double X, double Y) Fraction(Point dip, ScreenMetrics metrics)
         => GridGeometry.FractionAt(new DipPoint(dip.X, dip.Y), metrics);
@@ -1199,21 +1207,13 @@ internal sealed partial class AppHost : IDesktopDesk
     internal static FracRect Fraction(Point start, Point end, ScreenMetrics metrics)
         => GridGeometry.FractionOf(new DipRect(Math.Min(start.X, end.X), Math.Min(start.Y, end.Y), Math.Abs(end.X - start.X), Math.Abs(end.Y - start.Y)), metrics);
 
-    public void ExpectDeskDrop(DesktopWindow surface, Point dip, IReadOnlyList<string> names)
-    {
-        if (surface.Metrics.IsUsable)
-        {
-            ExpectLanding(LandingAt(surface, dip, names));
-        }
-    }
-
     /// <summary>
     /// [S-5591] [S-23884] Where what a gesture at <paramref name="dip"/> of <paramref name="surface"/> brings lands: in the
     /// fence there, else on the free desktop at that point.
     /// </summary>
-    private static DesktopLandingHint LandingAt(DesktopWindow surface, Point dip, IReadOnlyList<string> names)
+    private static DesktopLandingHint LandingAt(DesktopWindow surface, Point dip, IReadOnlyList<string> names, string? onFence = null)
     {
-        if (surface.FenceUnder(dip) is { } fence)
+        if ((onFence ?? surface.FenceUnder(dip)) is { } fence)
         {
             return new DesktopLandingHint(surface.CurrentViewId, null, null, names, Fence: fence);
         }
@@ -1235,7 +1235,7 @@ internal sealed partial class AppHost : IDesktopDesk
     /// them back where they came from, <paramref name="sources"/>, a link's recycles the shortcuts). A drop that did nothing
     /// is no step.
     /// </summary>
-    public void NoteDropUndo(DropEffect effect, IReadOnlyList<string> sources)
+    private void NoteDropUndo(DropEffect effect, IReadOnlyList<string> sources)
     {
         DesktopFileUndoKind? kind = effect switch
         {

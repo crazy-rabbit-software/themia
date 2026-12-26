@@ -62,7 +62,7 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   onto empty desktop of any display (a free icon where it lands), onto another fence (into it); dragged off the desktop
   (Explorer, a folder, an app, the Recycle Bin) it is the shell's drag of the selection, as any icon's ([S-11878]).
 - **[S-10907]** **Drops on a fence** ([S-13005]): the desktop's own icons land on its cells by the move ([S-13041]), never
-  through it; files from outside go through the shell into the desktop folder and arrive in the fence; over one of its
+  through it; files from outside go through the shell into the desktop folder and arrive in the fence (those there already are only placed in it, root [S-24490]); over one of its
   folder icons the drop is that icon's own ([S-5587]). The caption names the fence ("Move to Work"). Never in edit mode,
   never on a search fence.
 - **[S-10910]** **The title bar**: the fence's name (its title, else "Fence"), cut with an ellipsis, then, while it may roll

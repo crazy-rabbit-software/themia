@@ -49,7 +49,7 @@ public enum DropImage
 /// the drag image — <paramref name="Message"/> with <c>%1</c> standing for <paramref name="Insert"/>,
 /// drawn in the accent, as Explorer's "Move to <b>Documents</b>".
 /// </summary>
-public readonly record struct DropFeedback(DropEffect Effect, string Message, string Insert, bool Bare = false)
+public readonly record struct DropFeedback(DropEffect Effect, string Message, string Insert, bool Bare = false, bool Labelled = false)
 {
     /// <summary>Refused: no effect, no caption.</summary>
     public static DropFeedback Refused => new(DropEffect.None, string.Empty, string.Empty);
@@ -60,8 +60,14 @@ public readonly record struct DropFeedback(DropEffect Effect, string Message, st
     /// </summary>
     public static DropFeedback Plain(DropEffect effect) => new(effect, string.Empty, string.Empty, Bare: true);
 
+    /// <summary>
+    /// [S-24497] Taken, and the view gets an icon it does not show: Add icon, the words the desktop has for it, with no copy, move
+    /// or link mark, since no file does any of it.
+    /// </summary>
+    public static DropFeedback AddsIcon(DropEffect effect) => new(effect, Str.IconGallery_Add.Text(), string.Empty, Labelled: true);
+
     /// <summary>The caption the shell draws for this feedback.</summary>
-    public DropImage Image => Bare ? DropImage.NoImage : Effect switch
+    public DropImage Image => Bare ? DropImage.NoImage : Labelled ? DropImage.Label : Effect switch
     {
         DropEffect.Move => DropImage.Move,
         DropEffect.Copy => DropImage.Copy,

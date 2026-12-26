@@ -20,6 +20,7 @@ internal static partial class DeskFilesCheck
             await RightDropsAsync(desk, on).ConfigureAwait(true);
         }
 
+        await HereDropsAsync(desk).ConfigureAwait(true);
         await OntoIconsAsync(desk).ConfigureAwait(true);
         await FenceShortcutsAsync(desk).ConfigureAwait(true);
     }

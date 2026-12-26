@@ -62,7 +62,7 @@ internal sealed partial class DesktopItemView
                 return effect;
             }
 
-            return ForwardTarget() is { } target ? drag.ForwardDrop(target, DropEffect.None) : DropEffect.None;
+            return ForwardTarget(drag) is { } target ? drag.ForwardDrop(target, DropEffect.None) : DropEffect.None;
         }
         catch (Exception ex)
         {
@@ -85,11 +85,18 @@ internal sealed partial class DesktopItemView
             return SetupEffect(drag);
         }
 
-        return ForwardTarget() is { } target ? drag.ForwardOver(target, DropEffect.None) : DropEffect.None;
+        return ForwardTarget(drag) is { } target ? drag.ForwardOver(target, DropEffect.None) : DropEffect.None;
     }
 
     /// <summary>[S-5587] What a drop onto this icon is forwarded to (the desktop's one rule), or null. Nothing is probed here.</summary>
     private string? ForwardTarget() => DesktopCommands.DropTarget(DeskIcon.Of(_config, _ => false));
+
+    /// <summary>
+    /// [S-24496] <see cref="ForwardTarget()"/> for <paramref name="drag"/>: none for files that lie in this folder already, or are the
+    /// very item the icon stands for, where there is nothing to move.
+    /// </summary>
+    private string? ForwardTarget(IWidgetDrag drag)
+        => ForwardTarget() is { } target && !FileDrops.StaysPut(drag.Paths, target, drag.Keys, drag.Allowed) ? target : null;
 
     /// <summary>[S-5549] The icon is a drag's drop target now (or no longer): the host says so to every icon, so one at most is lit.</summary>
     private void MarkDropTarget(bool on)
