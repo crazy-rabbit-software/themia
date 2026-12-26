@@ -66,17 +66,68 @@ public sealed class GpuRulesTests
 
         // The decoder at 60% is busier than the 3D engine's 35%: Task Manager's figure, not the
         // original's 3D-only sum.
-        Assert.Equal(60, GpuRules.Utilization(engines, luid));
+        Assert.Equal(60, Read(engines).Utilization(luid));
     }
 
     [Fact]
     public void S434_load_is_clamped_and_zero_without_counters()
     {
         var luid = GpuRules.LuidKey(0, 1);
-        Assert.Equal(0, GpuRules.Utilization([], luid));
-        Assert.Equal(100, GpuRules.Utilization(
-            [("pid_1_luid_0x00000000_0x00000001_phys_0_eng_0_engtype_3D", 80), ("pid_2_luid_0x00000000_0x00000001_phys_0_eng_0_engtype_3D", 70)],
-            luid));
+        Assert.Equal(0, Read([]).Utilization(luid));
+        Assert.Equal(100, Read(
+            [("pid_1_luid_0x00000000_0x00000001_phys_0_eng_0_engtype_3D", 80), ("pid_2_luid_0x00000000_0x00000001_phys_0_eng_0_engtype_3D", 70)])
+            .Utilization(luid));
+    }
+
+    private static GpuEngines Read(IReadOnlyCollection<(string, double)> counters)
+    {
+        var engines = new GpuEngines();
+        engines.Read(counters);
+        return engines;
+    }
+
+    [Fact]
+    public void S24301_a_reading_takes_the_place_of_the_last()
+    {
+        const string busy = "pid_1_luid_0x00000000_0x00000001_phys_0_eng_0_engtype_3D";
+        const string gone = "pid_1_luid_0x00000000_0x00000001_phys_0_eng_4_engtype_VideoDecode";
+        var luid = GpuRules.LuidKey(0, 1);
+        var engines = Read([(busy, 80), (gone, 90)]);
+
+        engines.Read([(busy, 30)]);
+
+        // The same name again counts once, and an engine no longer listed is gone rather than at its last load.
+        Assert.Equal(30, engines.Utilization(luid));
+        Assert.Equal([new GpuEngineLoad(GpuEngineKind.ThreeD, 30)], engines.Loads(luid));
+    }
+
+    [Fact]
+    public void S24301_a_known_name_is_not_taken_apart_again()
+    {
+        (string, double)[] counters =
+        [
+            .. Enumerable.Range(0, 1000).Select(i => ($"pid_{i}_luid_0x00000000_0x00000001_phys_0_eng_{i % 8}_engtype_3D", 0.1)),
+        ];
+        var engines = Read(counters);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        engines.Read(counters);
+
+        // Taking a name apart makes strings; a second reading of the same thousand makes next to nothing.
+        Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 4096);
+    }
+
+    [Fact]
+    public void S24301_the_names_of_ended_processes_are_let_go()
+    {
+        var engines = new GpuEngines();
+        for (var pid = 0; pid < 2000; pid++)
+        {
+            engines.Read([($"pid_{pid}_luid_0x00000000_0x00000001_phys_0_eng_0_engtype_3D", 10)]);
+        }
+
+        Assert.InRange(engines.KnownNames, 1, 257);
+        Assert.Equal(10, engines.Utilization(GpuRules.LuidKey(0, 1)));
     }
 
     // ---- [S-435] whose load figure wins ------------------------------------------------------

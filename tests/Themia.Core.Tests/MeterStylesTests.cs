@@ -40,7 +40,7 @@ public sealed class MeterStylesTests
     [Fact]
     public void S6322_each_type_is_its_busiest_engine_summed_across_processes_on_its_own_adapter()
     {
-        var loads = GpuRules.EngineLoads(
+        var loads = Loads(
         [
             ($"pid_1_{Luid}_phys_0_eng_0_engtype_3D", 30),
             ($"pid_2_{Luid}_phys_0_eng_0_engtype_3D", 25),
@@ -50,7 +50,7 @@ public sealed class MeterStylesTests
             ($"pid_1_{Luid}_phys_0_eng_7_engtype_Compute_0", 99),
             ("pid_1_luid_0x00000000_0x0000aaaa_phys_0_eng_5_engtype_VideoEncode", 70),
             ($"pid_9_{Luid}_phys_0_eng_0_engtype_3D", double.NaN),
-        ], Luid);
+        ]);
 
         Assert.Equal(
             [new GpuEngineLoad(GpuEngineKind.ThreeD, 55), new GpuEngineLoad(GpuEngineKind.Copy, 0), new GpuEngineLoad(GpuEngineKind.VideoDecode, 12.5)],
@@ -60,7 +60,14 @@ public sealed class MeterStylesTests
     [Fact]
     public void S6322_an_engine_never_reads_over_full()
     {
-        var loads = GpuRules.EngineLoads([($"pid_1_{Luid}_phys_0_eng_0_engtype_3D", 80), ($"pid_2_{Luid}_phys_0_eng_0_engtype_3D", 80)], Luid);
+        var loads = Loads([($"pid_1_{Luid}_phys_0_eng_0_engtype_3D", 80), ($"pid_2_{Luid}_phys_0_eng_0_engtype_3D", 80)]);
         Assert.Equal(100, Assert.Single(loads).Percent);
+    }
+
+    private static IReadOnlyList<GpuEngineLoad> Loads(IReadOnlyCollection<(string, double)> counters)
+    {
+        var engines = new GpuEngines();
+        engines.Read(counters);
+        return engines.Loads(Luid);
     }
 }
