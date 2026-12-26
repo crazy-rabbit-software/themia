@@ -11,11 +11,11 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Added
 
+- The week calendar stands on a grid of days and hours, and all its days are equally wide.
 - A view can have a background image of its own, set in the view's settings. It shows on every display that shows the view, and your Windows wallpaper stays as it is.
 - Each view has its own desktop icon size and layout. Set them with a right-click on the desktop under View, with Ctrl and the mouse wheel, or in the view's settings. Your views keep the look they have now.
 - Appearance, Motion: one switch turns all animations off. Then nothing in Themia moves by itself.
 - Where widgets are paused and you can see the desktop, a small line says so, for example while you present.
-- Settings, Data: Themia says what it does with your data. It never collects usage data and never sends any data to us.
 - The processor temperature is read from LibreHardwareMonitor too, beside Core Temp and HWiNFO: turn on Options, Remote web server, Run in that program.
 - Every style has a light and a dark side. The widgets follow the mode of Windows with any style, unless you pick Light or Dark yourself.
 - A colour you pick is for the mode you see. The other mode gets a matching one until you pick that too.
@@ -24,7 +24,6 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Add icon is one page: the desktop icons not on the view stand first, with their number, beside everything of this PC. Drop desktop icons anywhere on it to take them off the view.
 - In Add widget and Add icon, a click takes a widget or an icon: it follows the pointer, and the next click places it. Escape gives it up. Dragging works as before.
 - A click on the photo of the day opens its page on Bing. It is in the menu of the widget too.
-- Stocks can be shown in another currency: pick one under Currency in the widget's settings. The price is converted at today's rate, the graph stays as it is.
 - Stocks can be shown in another currency: pick one under Currency in the widget's settings. The price and the prices beside the graph are converted at today's rate.
 - A note can go full screen, from its menu or the three dots in its title bar. Escape brings it back.
 - Fences and every widget with a title bar can have an icon before the title: pick one under Title bar icon, on the Layout tab of the widget's settings.
