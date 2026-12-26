@@ -1,13 +1,15 @@
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Shapes;
+using Themia.App.Services;
 using Themia.Core.Geometry;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
-using Windows.Foundation;
-using Path = Microsoft.UI.Xaml.Shapes.Path;
 using Themia.App.Shell.Motion;
 
 namespace Themia.App.Shell;
@@ -15,15 +17,14 @@ namespace Themia.App.Shell;
 /// <summary>
 /// [S-11874] The local grid of a move: the grid lines only round the box the block lands in, fading out with their
 /// distance from it (<see cref="LocalGrid"/>), and the target's cells lit in the accent's wash. Fades in as the move
-/// starts and out, slower ([S-11886]), as it lands. [S-11890] The lines are the whole screen's grid, drawn once for a
-/// screen in <see cref="LocalGrid.Steps"/> layers (one geometry path each, never one element per line); a new target
-/// only moves each layer's clip (<see cref="LocalGrid.Levels"/>) and the lit box, so following the pointer from cell
-/// to cell builds nothing.
+/// starts and out, slower ([S-11886]), as it lands. [S-11890] Where a screen's lines are is worked out once for it; a new
+/// target draws the small picture round it again ([S-24304], <see cref="LocalGridPicture"/>) and moves the lit box. The
+/// picture is let go once it has faded.
 /// </summary>
 internal sealed partial class LocalGridOverlay : Canvas
 {
-    private readonly Path[] _layers = new Path[LocalGrid.Steps];
-    private readonly RectangleGeometry[] _clips = new RectangleGeometry[LocalGrid.Steps];
+    private readonly SolidColorBrush _ink = (SolidColorBrush)DesignApplier.Brush("TextFillColorPrimaryBrush", Colors.Gray);
+    private readonly Image _picture = new() { Stretch = Stretch.Fill, IsHitTestVisible = false };
     private readonly Rectangle _lit = new()
     {
         Fill = HexBrush.Wash(ColourRole.Accent),
@@ -31,43 +32,42 @@ internal sealed partial class LocalGridOverlay : Canvas
     };
 
     private FracRect? _target;
-    private (double Width, double Height, GridSpace Grid, double Scale) _drawnFor;
+    private LocalGridPicture? _lines;
+    private WriteableBitmap? _pixels;
+    private byte[] _drawn = [];
+    private HeldTimer? _faded;
 
     public LocalGridOverlay()
     {
         IsHitTestVisible = false;
         Opacity = 0;
         Children.Add(_lit);
-        for (var i = 0; i < LocalGrid.Steps; i++)
-        {
-            _clips[i] = new RectangleGeometry();
-            _layers[i] = new Path
-            {
-                Stroke = DesignApplier.Brush("TextFillColorPrimaryBrush", Colors.Gray),
-                IsHitTestVisible = false,
-                Clip = _clips[i],
-            };
-            Children.Add(_layers[i]);
-        }
+        Children.Add(_picture);
     }
 
     /// <summary>
     /// Show the local grid round <paramref name="target"/> on a screen of <paramref name="metrics"/> drawn at
-    /// <paramref name="scale"/>, or fade it out with null. The lines are drawn again only for another screen; another
-    /// target moves their clips.
+    /// <paramref name="scale"/>, or fade it out with null.
     /// </summary>
     public void Show(FracRect? target, ScreenMetrics metrics, double scale)
     {
         if (target is not { } box || !metrics.IsUsable)
         {
             // [S-11886] Out slower than in: the grid lingers a moment where the block landed.
+            if (_target is not null)
+            {
+                _faded ??= new HeldTimer(DispatcherQueue, LetGo);
+                _faded.Start(TimeSpan.FromMilliseconds(LocalGrid.FadeOutMs * 2));
+            }
+
             Fade(LocalGrid.FadeOutMs, 0);
             _target = null;
             return;
         }
 
-        var drawn = Prepare(metrics, scale);
-        if (drawn || _target != box)
+        _faded?.Stop();
+        var prepared = Prepare(metrics, scale);
+        if (prepared || _target != box)
         {
             _target = box;
             Place(box, metrics, scale);
@@ -77,45 +77,28 @@ internal sealed partial class LocalGridOverlay : Canvas
     }
 
     /// <summary>
-    /// [S-11890] Draw the lines for a screen of <paramref name="metrics"/> at <paramref name="scale"/> if they are not
-    /// drawn for it yet, so the first move on a surface builds nothing; true when they were drawn now.
+    /// [S-11890] Work out where the lines of a screen of <paramref name="metrics"/> at <paramref name="scale"/> are, if that is not
+    /// known yet, so the first move on a surface has only its picture to draw; true when it was done now.
     /// </summary>
     public bool Prepare(ScreenMetrics metrics, double scale)
     {
-        var s = scale > 0 && double.IsFinite(scale) ? scale : 1;
-        // The arrangement's grid drawn over the display: its lines on the display's own DIPs.
-        var grid = GridGeometry.GridDims(metrics);
-        var (width, height) = (metrics.Width, metrics.Height);
-        if (!metrics.IsUsable || _drawnFor == (width, height, grid, s))
+        if (!metrics.IsUsable || _lines?.Is(metrics, scale) == true)
         {
             return false;
         }
 
-        _drawnFor = (width, height, grid, s);
-        var (minorPx, _) = GridGeometry.LineWidthsPx(s);
-        var (cols, rows) = grid;
-        for (var i = 0; i < LocalGrid.Steps; i++)
-        {
-            // Each layer its own geometry: a geometry is drawn by one path only.
-            var group = new GeometryGroup();
-            for (var c = 0; c <= cols; c++)
-            {
-                // [S-19622] On the pixel a card's edge on that line is painted on.
-                var x = GridGeometry.CrispLine(GridGeometry.LinePixel(c, true, metrics, s), s, minorPx);
-                group.Children.Add(new LineGeometry { StartPoint = new Point(x, 0), EndPoint = new Point(x, height) });
-            }
-
-            for (var r = 0; r <= rows; r++)
-            {
-                var y = GridGeometry.CrispLine(GridGeometry.LinePixel(r, false, metrics, s), s, minorPx);
-                group.Children.Add(new LineGeometry { StartPoint = new Point(0, y), EndPoint = new Point(width, y) });
-            }
-
-            _layers[i].StrokeThickness = minorPx / s;
-            _layers[i].Data = group;
-        }
-
+        _lines = new LocalGridPicture(metrics, scale);
         return true;
+    }
+
+    /// <summary>The fade is over: the picture goes.</summary>
+    private void LetGo()
+    {
+        if (_target is null)
+        {
+            _picture.Source = _pixels = null;
+            _drawn = [];
+        }
     }
 
     /// <summary>Fade to <paramref name="to"/> over <paramref name="ms"/>, the transition set before the opacity changes.</summary>
@@ -130,20 +113,28 @@ internal sealed partial class LocalGridOverlay : Canvas
         Opacity = to;
     }
 
-    /// <summary>Each layer's clip and opacity for <paramref name="target"/>, and the lit box.</summary>
+    /// <summary>The lines round <paramref name="target"/>, and the lit box.</summary>
     private void Place(FracRect target, ScreenMetrics metrics, double scale)
     {
-        var levels = LocalGrid.Levels(target, metrics);
-        for (var i = 0; i < LocalGrid.Steps; i++)
+        var s = scale > 0 && double.IsFinite(scale) ? scale : 1;
+        var (x, y, width, height) = _lines?.Box(target) ?? default;
+        _picture.Visibility = width > 0 && height > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (width > 0 && height > 0)
         {
-            var shown = i < levels.Count;
-            _layers[i].Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-            if (shown)
+            if (_pixels is null || _pixels.PixelWidth != width || _pixels.PixelHeight != height)
             {
-                var region = levels[i].Region;
-                _clips[i].Rect = new Rect(region.X, region.Y, Math.Max(0, region.Width), Math.Max(0, region.Height));
-                _layers[i].Opacity = levels[i].Opacity;
+                _pixels = new WriteableBitmap(width, height);
+                _drawn = new byte[width * height * 4];
+                _picture.Source = _pixels;
+                _picture.Width = width / s;
+                _picture.Height = height / s;
             }
+
+            _lines!.Draw(target, MemoryMarshal.Cast<byte, uint>(_drawn.AsSpan()), Colours());
+            _drawn.CopyTo(_pixels.PixelBuffer);
+            _pixels.Invalidate();
+            SetLeft(_picture, x / s);
+            SetTop(_picture, y / s);
         }
 
         var lit = LocalGrid.Lit(target, metrics, scale);
@@ -151,5 +142,16 @@ internal sealed partial class LocalGridOverlay : Canvas
         SetTop(_lit, lit.Y);
         _lit.Width = lit.Width;
         _lit.Height = lit.Height;
+    }
+
+    /// <summary>The line's colour at each step of its strength, premultiplied BGRA.</summary>
+    private uint[] Colours()
+    {
+        var colour = _ink.Color;
+        return [.. LocalGridPicture.Strengths(colour.A / 255.0 * _ink.Opacity).Select(strength =>
+        {
+            uint Part(byte part) => (uint)Math.Round(part * strength);
+            return ((uint)Math.Round(255 * strength) << 24) | (Part(colour.R) << 16) | (Part(colour.G) << 8) | Part(colour.B);
+        })];
     }
 }
