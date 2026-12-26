@@ -98,23 +98,18 @@ public sealed class ChartGlideTests
     }
 
     [Fact]
-    public void S6334_a_folded_history_moves_on_only_when_a_slot_does()
+    public void S24120_a_history_longer_than_its_plot_glides_with_every_reading()
     {
-        // An hour of seconds on a plot too narrow for them: several points a slot.
+        // An hour of seconds on a plot too narrow for them: its newest, a slot each.
         var hour = Enumerable.Range(0, 3600).Select(i => (double)(i % 7)).ToArray();
-        var size = MeterTiming.BucketSize(3600, 240);
-        Assert.True(size > 1);
-
-        var at = ItemGraphs.Model(new ItemGraph(hour, Slots: 3600, Added: 10 * size, Type: ChartType.Line), 240);
-        var same = ItemGraphs.Model(new ItemGraph(hour, Slots: 3600, Added: (10 * size) - 1, Type: ChartType.Line), 240);
-        var next = ItemGraphs.Model(new ItemGraph(hour, Slots: 3600, Added: (10 * size) + 1, Type: ChartType.Line), 240);
+        var at = ItemGraphs.Model(new ItemGraph(hour, Slots: 3600, Added: 5000, Type: ChartType.Line), 240);
+        var next = ItemGraphs.Model(new ItemGraph(hour, Slots: 3600, Added: 5001, Type: ChartType.Line), 240);
 
         Assert.NotNull(at.Live);
-        Assert.Equal(0, ChartGlide.Moved(same.Live, at.Live));
         Assert.Equal(1, ChartGlide.Moved(at.Live, next.Live));
 
         // Columns step ([S-6334]); a series with no count is not live.
-        Assert.Null(ItemGraphs.Model(new ItemGraph(hour, Slots: 3600, Added: 10 * size, Type: ChartType.Bars), 240).Live);
+        Assert.Null(ItemGraphs.Model(new ItemGraph(hour, Slots: 3600, Added: 5000, Type: ChartType.Bars), 240).Live);
         Assert.Null(ItemGraphs.Model(new ItemGraph(hour, Slots: 3600, Type: ChartType.Line), 240).Live);
     }
 

@@ -32,8 +32,8 @@ public enum ItemGraphScale
 
 /// <summary>
 /// [S-17601] One item's history as its graph draws it: a series of values oldest first, its scale (<see cref="ItemGraphScale"/> over <see cref="Low"/>..<see cref="High"/>)
-/// and its colour role. <see cref="Slots"/> is the span the plot stands for (a history still filling grows in from the right;
-/// 0: the values span the plot), <see cref="Added"/> how many values the series ever had (folded slots keep their members).
+/// and its colour role. <see cref="Slots"/> is the most the plot stands for (a history still filling grows in from the right;
+/// 0: the values span the plot), <see cref="Added"/> how many values the series ever had: said, it is a live history, a slot an update ([S-24120]).
 /// [S-20103] <see cref="Second"/> is set where each value is two readings together (a disk's reads and writes): the second's part
 /// of each value (not finite: none), drawn in its own shade.
 /// [S-17720] <see cref="Type"/> is how the series is drawn (the filled area, the line alone, columns, candles); <see cref="Ohlc"/>
@@ -87,7 +87,8 @@ public static class ItemGraphs
 
     /// <summary>
     /// [S-17601] <paramref name="graph"/> on the one chart ([S-6750]) <paramref name="width"/> wide: in its type ([S-17720]: the
-    /// area line unless it says another), Simple, no words written. A span of more values than the plot has slots for (<see cref="MeterTiming.MinSlotWidth"/> each) folds
+    /// area line unless it says another), Simple, no words written. [S-24120] A live history has a slot for each update, as many of the newest as the
+    /// plot has room for (<see cref="MeterTiming.Updates"/>), so each one moves it on. A given series of more values than the plot has slots for (<see cref="MeterTiming.MinSlotWidth"/> each) folds
     /// neighbours into one (<see cref="MeterTiming.Fold"/>: their peak on a <see cref="ItemGraphScale.Peak"/> scale, their mean
     /// otherwise); the newest on the right edge, a history still filling its slots growing in from the right ([S-6331]); a gap
     /// left out; with fewer than two values the plot lies at its baseline (WR-10). Columns (<see cref="ChartType.Bars"/>) stand on
@@ -111,18 +112,19 @@ public static class ItemGraphs
         }
 
         var window = Math.Max(2, graph.Slots > 0 ? graph.Slots : graph.Values.Count);
+        var moves = graph.Added > 0;
         var peak = graph.Scale == ItemGraphScale.Peak;
         // [S-20741] A column needs a gap beside it: half as many slots as a line has points, or a tall narrow plot is one block.
         var side = graph.Type == ChartType.Bars ? (graph.Flush ? 0 : Math.Min(ColumnSide, width * ColumnSideShare)) : 0;
         var inner = width - (2 * side);
-        var size = MeterTiming.BucketSize(window, graph.Type == ChartType.Bars ? inner / 2 : width);
+        window = moves ? Math.Min(window, MeterTiming.Updates(inner)) : window;
+        var size = moves ? 1 : MeterTiming.BucketSize(window, graph.Type == ChartType.Bars ? inner / 2 : width);
         var count = size > 1 ? MeterTiming.Slots(window, size) : window;
         model = model with { Slots = count };
-        var added = graph.Added > 0 ? graph.Added : graph.Values.Count;
         double[] Folded(IReadOnlyList<double>? series)
         {
             var raw = (series ?? []).TakeLast(window).Select(v => double.IsFinite(v) ? v : double.NaN).ToArray();
-            var folded = size > 1 ? MeterTiming.Fold(raw, added, size, peak) : raw;
+            var folded = size > 1 ? MeterTiming.Fold(raw, graph.Values.Count, size, peak) : raw;
             return folded.Length > count ? folded[^count..] : folded;
         }
 
@@ -171,8 +173,8 @@ public static class ItemGraphs
         var ohlc = graph.Type == ChartType.Candles && graph.Ohlc is { Count: > 0 } periods && periods.Any(p => p.High > p.Low) ? periods : null;
 
         // [S-6334] A line whose series says how many values it ever had is a live history: its newest slot and the slots' spacing.
-        ChartLive? live = graph.Added > 0 && xs.Length > 1 && graph.Type is ChartType.Area or ChartType.Line
-            ? new ChartLive((graph.Added - 1) / Math.Max(1, size), xs[1] - xs[0])
+        ChartLive? live = moves && xs.Length > 1 && graph.Type is ChartType.Area or ChartType.Line
+            ? new ChartLive(graph.Added - 1, xs[1] - xs[0])
             : null;
         return model with { Low = low, High = Math.Max(low, high), Series = Trace(pair ? alone : first), Second = Trace(second), Pair = pair, Ohlc = ohlc, Rise = graph.Rise, Live = live };
     }

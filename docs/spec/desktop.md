@@ -1511,7 +1511,7 @@ module's `FenceTests`.
 - **[S-24025]** **Counting on is light**: a reading that only changes a level, a course or a number moves the parts that stand (`ThingTile.Show` says whether it
   built anew); no part is made, the words are laid again only when they are others, and the picture a drag shows is taken when the pointer comes to
   the icon, never with each reading.
-- **[S-23772]** **A network says what it moves**: a connected adapter's tile is its last minute from edge to edge, uploads on downloads in the second
+- **[S-23772]** **A network says what it moves**: a connected adapter's tile is its newest seconds from edge to edge ([S-24120]), uploads on downloads in the second
   shade; an adapter and a Wi-Fi network this PC is on say "↓ 3.4 MB/s", where there is room both ways, in place of "Connected", and the tip the
   link's speed. The wording is measured at three figures, so it does not change with the rate. All of it is the hub's own network and disk
   samples, read only while the thing is there and its icon on a view that is shown. A saved network's lock and range are not said: Windows tells
@@ -1546,7 +1546,7 @@ module's `FenceTests`.
   where this PC reports them: each source is asked once as the page opens and let go of at its first answer (`ReadingFactsOnce`). The page's own icons,
   and one under the pointer, show a made-up PC's figures (`DeskThings.SampleRead`), so opening the page starts no reading and sends no probe. Tests
   `DeskReadingTests.S24065_`, `IconOffersTests.S24065_`; `--render widget DesktopItem --state cpu` and the others.
-- **[S-24066]** **What a reading's icon shows**: its figure, in the wording and the colour its widget has, over its last minute (a load, the traffic, a
+- **[S-24066]** **What a reading's icon shows**: its figure, in the wording and the colour its widget has, over its newest updates ([S-24120]; a load, the traffic, a
   host's answers), or a level (memory, the charge, a temperature against 100 °C). It watches the hub's feed and series its widget watches
   (`DeskThings.ReadingWants`), so both cost one read. Without a first read it says nothing; one that failed keeps the last, dimmed; what this PC does not
   have is faded with why: "No battery", "Not reported", "Not connected", "No graphics adapter", a host that does not answer "Offline". Tests

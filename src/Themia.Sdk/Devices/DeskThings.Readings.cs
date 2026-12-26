@@ -246,7 +246,7 @@ public static partial class DeskThings
         /// <summary>Not on this PC, or not told: why, then "No data".</summary>
         public DeskThingFace Gone(Str why) => new(DeskThingState.Away, Name, Picture, Wordings(Strings.Get(Locale, why), Strings.Get(Locale, Str.Desktop_Thing_NoData)), [Strings.Get(Locale, why)]);
 
-        /// <summary>A load over its last minute, its figure on it.</summary>
+        /// <summary>A load over its newest updates ([S-24120]), its figure on it.</summary>
         public DeskThingFace Load(double share, DeskReadingRead read, string? adapter = null)
         {
             var (figure, whole) = (Formatting.Percent(Locale, share), Formatting.Percent(Locale, 1));
@@ -370,7 +370,7 @@ public static partial class DeskThings
         private static ColourRole Role(double share) => MeterPlan.Role(MeterPressures.For(PressureScale.Usage, share), absent: false);
     }
 
-    /// <summary>A load's last minute, a share of the whole, in its colour now.</summary>
+    /// <summary>A load's newest updates, a share of the whole, in its colour now.</summary>
     private static ItemGraph LoadCourse(IReadOnlyList<SeriesPoint> points, long added, ColourRole role)
         => new([.. points.Select(p => p.First)], Role: role, Slots: 60 / SystemCadence.TickSeconds, Added: added) { Flush = true };
 
@@ -378,7 +378,7 @@ public static partial class DeskThings
     private static ItemGraph PingCourse(IReadOnlyList<SeriesPoint> points, long added)
         => new([.. points.Skip(Math.Max(0, points.Count - PingSlots)).Select(p => p.Answer ?? double.NaN)], High: 1, Scale: ItemGraphScale.Peak, Slots: PingSlots, Added: added, Type: ChartType.Bars) { Flush = true };
 
-    /// <summary>The ping's columns: its last minute.</summary>
+    /// <summary>The most columns of a ping: a minute of them.</summary>
     private const int PingSlots = 60 / SystemCadence.PingSeconds;
 
     /// <summary>[S-24066] What is on the page's own icons: a made-up PC's figures, so opening Add icon starts no reading and no probe.</summary>

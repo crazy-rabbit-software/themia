@@ -70,6 +70,7 @@ internal static partial class RenderCommands
         MenusCheck.Command,
         ClockStyleRender.Command,
         SmoothGraphRender.Command,
+        GraphMovesCheck.Command,
         PictureBaseRender.Command,
         TileRender.Command,
     ];

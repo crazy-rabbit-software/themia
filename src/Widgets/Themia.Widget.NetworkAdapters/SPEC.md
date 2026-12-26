@@ -43,7 +43,7 @@ Needs a manual pass: a machine with Wi-Fi, Ethernet and a VPN adapter; a Transpa
   Horizontal list draws the List and stays in the file. The table's columns, in the order they matter: Adapter, Download, Upload, Local
   address, Link speed, Received, Sent; the two rates keep the width of the widest one and are empty at rest, so no column moves. Tests `AdapterRowsTests.S22173_`,
   `NetworkAdaptersTests.S22173_`.
-- **[S-22174]** **Each adapter's graph** (owner, 2026-12-25, WR-193; before, the first one's stood under the list): its last minute as bars, its downloads and its uploads
+- **[S-22174]** **Each adapter's graph** (owner, 2026-12-25, WR-193; before, the first one's stood under the list): its newest seconds, a minute at most ([S-24120]), as bars, its downloads and its uploads
   on them in the second shade, over the scale of its own peak. `NetworkAdaptersView.CourseOf` holds the history of the adapters shown and lets go of the others.
   Test `AdapterRowsTests.S22174_`.
 - **[S-22713]** **Its list types**: Chart beside the name (a new one's), Charts side by side, then List and Table as before. Root [S-22700]. Test `AdapterRowsTests.S22713_`.

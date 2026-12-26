@@ -388,6 +388,15 @@ where the number comes from, what the chart plots and how it is coloured. Layout
   alone. A span now says how many readings it kept (`MeterSpan.Kept`), `MeterBars.Live` where that stands in the field; one clock
   (`GlideClock`) and one moving layer (`GlideLayer`) serve every graph. While bars glide each stands exactly a slot from the next; at rest on
   whole DIPs as ever. Checked by `--check smooth-graph`.
+- **[S-24120]** **Every update moves a live graph** (owner, 2026-12-26: "the cpu graph in the icon does not properly move, generally per
+  update i want the graph to move, also for all other system graphs"): a reading comes in at the right edge and everything else goes one step to the
+  left, in bars, area and line, on the icons and in the widgets. So a slot is one update, never several: a slot of two stands still every other second
+  while its last point alone changes. The meters are drawn so since [S-22604]; an item's live graph (`ItemGraph.Added`: the readings' icons, a
+  network's icon, the network adapters) shows as many of the newest updates as have 4 DIPs each (`MeterTiming.Updates`, `UpdateStep`), at most its
+  span: 22 seconds on a large icon, 11 on a medium one, a minute from 240 wide on. A series that is handed over whole (a price's day, a
+  forecast's hours) folds as before ([S-1121]). An update is a reading: each second, a ping every five; a battery's charge has its bar a minute
+  ([S-22604]). The time span a widget's settings offer is what its peak and its average are of, not how much its graph shows. Tests
+  `GraphMovesTests`; `--check graph-moves` draws every such widget and icon update by update and compares the pictures.
 - **[S-6331]** A history chart is drawn **settled** (`SparkSlots`): the newest finished slot on the
   right edge, half a stroke inside it ([S-1824]), each older one a whole slot to its left, the oldest
   half a stroke from the left edge once the window is full (a young one grows in from the right,

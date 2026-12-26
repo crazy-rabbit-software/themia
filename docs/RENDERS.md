@@ -89,6 +89,7 @@ Themia.exe --check menus <out.json> [--kinds a,b] [--png <dir>]   # every kind's
 Themia.exe --check inline <out.txt> [--kinds a,b]   # every widget's inline box (add row, rename, title, search) open over its rest
            # state at min, natural and max: a finding per part that moved, grew or went; FAIL on any [S-13950]
 Themia.exe --check full-view <outDir> --wallpaper <picture>   # a note and a scratchpad full screen: the ground against the card's, PNGs, the text there and back; PASS or FAIL [S-23717]
+Themia.exe --check graph-moves <outDir> [--kinds a,b]   # every graph of a reading of this PC, widgets and icons, update by update: each one moves all of it; PASS or FAIL [S-24120]
 Themia.exe --check still-text <out.txt>   # a note's text at rest, with the keys in it, typed in and at rest again: no character moves; PASS or FAIL [S-23547]
 Themia.exe --check family <out.json> [--theme light|dark] [--kinds a,b]   # the family's render walk [S-6731]; run by
            # scripts/family-check.ps1 over both themes against its baseline

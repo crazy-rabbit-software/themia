@@ -30,6 +30,12 @@ public static class MeterTiming
     /// </summary>
     public const double MinSlotWidth = 2;
 
+    /// <summary>[S-24120] The least one update of a live graph moves it on, in DIPs: less is not seen as a step.</summary>
+    public const double UpdateStep = 4;
+
+    /// <summary>[S-24120] How many of the newest updates a live graph <paramref name="width"/> wide shows, one a slot: a slot of several would stand still between them.</summary>
+    public static int Updates(double width) => Math.Max(2, (int)Math.Floor(width / UpdateStep));
+
     /// <summary>
     /// How many points a <paramref name="spanSeconds"/> chart holds at one point every
     /// <paramref name="periodSeconds"/>: 2 at least, the longest span's at most.
