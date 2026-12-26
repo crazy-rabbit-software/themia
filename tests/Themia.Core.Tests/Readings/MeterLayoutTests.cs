@@ -515,13 +515,13 @@ public sealed class MeterLayoutTests
     public void S22606_the_band_goes_up_over_and_down_with_round_corners()
     {
         var arch = new MeterArch(new(0, 0, 200, 100), 0.5, ColourRole.Accent, 10, 20, []);
-        var line = MeterArches.Line(arch, 0, 1);
-        Assert.Equal((new ChartPoint(5, 100 - 5), new ChartPoint(195, 95)), (line[0], line[^1]));
-        Assert.All(line, p => Assert.InRange(p.X, 4.99, 195.01));
-        Assert.Equal(5, line.Min(p => p.Y), 6);
-        var half = MeterArches.Line(arch, 0, 0.5);
-        Assert.Equal((100.0, 5.0), (Math.Round(half[^1].X, 6), Math.Round(half[^1].Y, 6)));
-        Assert.Equal(MeterArches.Length(arch), line.Zip(line.Skip(1), (a, b) => Math.Sqrt(Math.Pow(a.X - b.X, 2) + Math.Pow(a.Y - b.Y, 2))).Sum(), 0);
+        var band = BarPieceTests.Points(MeterArches.Outline(arch, new(0, 1, null, true, true)));
+        Assert.Equal((0.0, 200.0, 0.0, 100.0), (band.Min(p => p.X), band.Max(p => p.X), band.Min(p => p.Y), band.Max(p => p.Y)));
+
+        // Its middle is half way along the top; its two legs, the top and two quarters round.
+        var half = BarPieceTests.Points(MeterArches.Outline(arch, new(0, 0.5, null, true, false)));
+        Assert.Equal([(100.0, 0.0), (100.0, 10.0)], half.Where(p => p.X > 99.9).Order());
+        Assert.Equal((2 * 70) + 150 + (20 * Math.PI), MeterArches.Length(arch), 6);
     }
 
     /// <summary>WR-188: "a bar style should also be implemented for the system widgets, with sections as well".</summary>

@@ -39,9 +39,6 @@ public sealed partial class IconFacts : Canvas
         CornerRadius = new CornerRadius(FamilyShape.Track),
     };
 
-    /// <summary>[S-21771] A level that warns has its whole track in the warning's colour, so a nearly empty one is seen.</summary>
-    private readonly Border _tint = new() { CornerRadius = Family.Round(FamilyShape.Track, FamilyShape.Track), Opacity = Tint };
-
     private readonly ChartBar _bar = new();
     private bool _alarm;
 
@@ -62,7 +59,6 @@ public sealed partial class IconFacts : Canvas
         _line.Children.Add(_words);
         Children.Add(_line);
         Children.Add(_bed);
-        Children.Add(_tint);
         Children.Add(_bar);
     }
 
@@ -88,7 +84,6 @@ public sealed partial class IconFacts : Canvas
             Put(_bar, level);
             const double Out = 2 * FamilyShape.Hairline;
             Put(_bed, new DipRect(level.X - Out, level.Y - Out, level.Width + (2 * Out), level.Height + (2 * Out)));
-            Put(_tint, level);
             _bar.Show(DeskThingCell.Fill(share, level.Width, _alarm));
         }
 
@@ -100,7 +95,6 @@ public sealed partial class IconFacts : Canvas
     {
         _bar.Visibility = _leveled && !_renaming ? Visibility.Visible : Visibility.Collapsed;
         _bed.Visibility = !_onGround ? _bar.Visibility : Visibility.Collapsed;
-        _tint.Visibility = _alarm ? _bar.Visibility : Visibility.Collapsed;
     }
 
     /// <summary>
@@ -125,9 +119,10 @@ public sealed partial class IconFacts : Canvas
             ColourRole.Caution => ColourRole.OnWallpaperCaution,
             _ => ColourRole.OnWallpaperAccent,
         };
-        _bar.Bare(!onGround || _alarm);
+
+        // [S-21771] A level that warns has its whole track in the warning's colour, so a nearly empty one is seen.
+        _bar.Ground(_alarm ? drawn : ColourRole.Track, _alarm ? Tint : onGround ? 1 : 0);
         _bar.Role(drawn);
-        _tint.Background = Family.Brush(drawn);
         _bar.Strength(row && onGround && role == ColourRole.Accent ? FamilyShape.SecondShade : 1);
     }
 

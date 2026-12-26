@@ -2,6 +2,7 @@ using System.Numerics;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
 using Themia.Sdk.Cards;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
@@ -16,17 +17,16 @@ public sealed partial class RunningLineView : Panel
 {
     private const string Across = "Scale.X";
 
-    private readonly Border _track = new();
-    private readonly Border _fill = new();
+    private readonly BarView _track = new();
+    private readonly BarView _fill = new();
     private double _share;
+    private ColourRole _role = ColourRole.Accent;
     private bool _running;
 
     public RunningLineView()
     {
         IsHitTestVisible = false;
         Height = RunningLine.Height;
-        _track.CornerRadius = _fill.CornerRadius = Family.Round(RunningLine.Height, RunningLine.Height);
-        _track.Background = Family.Brush(ColourRole.Track);
         Children.Add(_track);
         Children.Add(_fill);
     }
@@ -67,7 +67,7 @@ public sealed partial class RunningLineView : Panel
     private void Fill(double share, ColourRole role)
     {
         _share = double.IsFinite(share) ? Math.Clamp(share, 0, 1) : 0;
-        _fill.Background = Family.Brush(role);
+        _role = role;
         InvalidateArrange();
     }
 
@@ -81,8 +81,11 @@ public sealed partial class RunningLineView : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
+        var (box, reach) = (new GraphBox(0, 0, finalSize.Width, finalSize.Height), BarPiece.Reach(finalSize.Width, _share));
+        _track.Show(new BarPiece(box, ColourRole.Track) { Radius = finalSize.Height / 2 });
+        _fill.Show(reach > 0 ? [BarPiece.Filled(box, finalSize.Height / 2, 0, reach, _role)] : []);
         _track.Arrange(new Rect(0, 0, finalSize.Width, finalSize.Height));
-        _fill.Arrange(new Rect(0, 0, finalSize.Width * _share, finalSize.Height));
+        _fill.Arrange(new Rect(0, 0, finalSize.Width, finalSize.Height));
         return finalSize;
     }
 }

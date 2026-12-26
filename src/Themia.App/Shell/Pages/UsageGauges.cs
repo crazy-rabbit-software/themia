@@ -121,6 +121,7 @@ internal sealed partial class UsageGauges : Grid
         private readonly DrawnPath _track = Line(ShellBrush.Of(ShellRole.ControlStrokeHover));
         private readonly DrawnPath _filled;
         private readonly double _share;
+        private double _scale;
 
         public Band(double share, Brush fill)
         {
@@ -129,16 +130,25 @@ internal sealed partial class UsageGauges : Grid
             (Height, FlowDirection, IsHitTestVisible) = (Tall, FlowDirection.LeftToRight, false);
             Children.Add(_track.Shape);
             Children.Add(_filled.Shape);
-            SizeChanged += (_, e) => Draw(Math.Floor(e.NewSize.Width));
+            SizeChanged += (_, e) => Draw(e.NewSize.Width);
         }
 
         private static DrawnPath Line(Brush brush)
         {
             var line = new DrawnPath();
-            line.Shape.Stroke = brush;
-            line.Shape.StrokeLineJoin = PenLineJoin.Round;
-            line.Shape.StrokeStartLineCap = line.Shape.StrokeEndLineCap = PenLineCap.Round;
+            line.Shape.Fill = brush;
             return line;
+        }
+
+        /// <summary>A display of another scale: the band stands on its pixels.</summary>
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            if (_scale != (XamlRoot?.RasterizationScale ?? 1))
+            {
+                Draw(finalSize.Width);
+            }
+
+            return base.ArrangeOverride(finalSize);
         }
 
         private void Draw(double width)
@@ -148,10 +158,10 @@ internal sealed partial class UsageGauges : Grid
                 return;
             }
 
-            var band = MeterLayout.Band(new GraphBox(0, 0, width, Tall));
-            _track.Shape.StrokeThickness = _filled.Shape.StrokeThickness = band.Stroke;
-            _track.Show(DrawnPath.Line(MeterArches.Line(band, 0, 1)));
-            _filled.Show(_share > 0 ? DrawnPath.Line(MeterArches.Line(band, 0, _share)) : string.Empty);
+            _scale = XamlRoot?.RasterizationScale ?? 1;
+            var band = MeterArches.OnPixels(MeterLayout.Band(new GraphBox(0, 0, width, Tall)), _scale);
+            _track.Show(MeterArches.Outline(band, new(0, 1, null, true, true), _scale));
+            _filled.Show(_share > 0 ? MeterArches.Outline(band, new(0, Math.Max(_share, BarPiece.Least / MeterArches.Length(band)), null, true, true), _scale) : string.Empty);
         }
     }
 }

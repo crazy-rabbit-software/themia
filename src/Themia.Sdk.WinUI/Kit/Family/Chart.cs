@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Themia.App.Shell.Motion;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Kit;
 using Windows.Foundation;
 using Path = Microsoft.UI.Xaml.Shapes.Path;
@@ -539,7 +540,7 @@ public sealed partial class Chart : Grid
             {
                 if (rests)
                 {
-                    Add(new Border { Width = width, Height = least, CornerRadius = Family.Round(width, least), Background = Family.Brush(ColourRole.Track) }, Inside(sample.X), plot.Foot - least);
+                    Stand(new Border { CornerRadius = Family.Round(width, least), Background = Family.Brush(ColourRole.Track) }, Inside(sample.X), plot.Foot - least, width, least);
                 }
 
                 continue;
@@ -568,9 +569,9 @@ public sealed partial class Chart : Grid
                 (role, strength) = ColourRoles.Second(sample.Role ?? _role);
             }
 
-            var bar = new Border { Width = width, Height = height, CornerRadius = Family.Round(width, height), Opacity = strength };
+            var bar = new Border { CornerRadius = Family.Round(width, height), Opacity = strength };
             Paint(bar, role);
-            Add(bar, Inside(sample.X), plot.Foot - height);
+            Stand(bar, Inside(sample.X), plot.Foot - height, width, height);
         }
 
         // A column is never cut by the plot's edge: one centred nearer it than half its width stands against it.
@@ -584,8 +585,8 @@ public sealed partial class Chart : Grid
         {
             var shape = ChartPlot.Shape(candle, x, cell, plot.Y);
             var brush = Family.Brush(model.CandleRole(shape.Rises));
-            Add(new Rectangle { Width = FamilyShape.Hairline, Height = Math.Max(FamilyShape.Hairline, shape.WickBottom - shape.WickTop), Fill = brush }, shape.WickX - (FamilyShape.Hairline / 2), shape.WickTop);
-            Add(new Rectangle { Width = shape.BodyWidth, Height = shape.BodyHeight, Fill = brush, RadiusX = FamilyShape.Hairline, RadiusY = FamilyShape.Hairline }, shape.BodyLeft, shape.BodyTop);
+            Stand(new Rectangle { Fill = brush }, shape.WickX - (FamilyShape.Hairline / 2), shape.WickTop, FamilyShape.Hairline, Math.Max(FamilyShape.Hairline, shape.WickBottom - shape.WickTop));
+            Stand(new Rectangle { Fill = brush, RadiusX = FamilyShape.Hairline, RadiusY = FamilyShape.Hairline }, shape.BodyLeft, shape.BodyTop, shape.BodyWidth, shape.BodyHeight);
         }
     }
 
@@ -868,6 +869,14 @@ public sealed partial class Chart : Grid
         {
             _roled.Add((null, bar, true));
         }
+    }
+
+    /// <summary>[S-24202] <paramref name="element"/> in a box of the plot, each edge on a whole pixel: every column ends on one row of them, whatever its height.</summary>
+    private void Stand(FrameworkElement element, double left, double top, double width, double height)
+    {
+        var box = CardPixels.Edges(new(left, top, width, height), XamlRoot?.RasterizationScale ?? 1);
+        (element.Width, element.Height) = (box.Width, box.Height);
+        Add(element, box.X, box.Y);
     }
 
     private void Add(UIElement element, double left, double top)

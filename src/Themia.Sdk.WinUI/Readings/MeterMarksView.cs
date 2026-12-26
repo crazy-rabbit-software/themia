@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Themia.App.Shell;
 using Themia.App.Widgets;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
@@ -66,9 +67,13 @@ public sealed partial class MeterMarksView : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
+        var scale = XamlRoot?.RasterizationScale ?? 1;
         foreach (var (mark, element) in _drawn)
         {
-            element.Arrange(new Rect(mark.Box.X + _field.Side, mark.Box.Y + _field.Top, Math.Max(0, mark.Box.Width), Math.Max(0, mark.Box.Height)));
+            // [S-24202] Its edges on whole pixels, so the columns of a picture end on one row of them.
+            var at = mark.Box with { X = mark.Box.X + _field.Side, Y = mark.Box.Y + _field.Top, Width = Math.Max(0, mark.Box.Width), Height = Math.Max(0, mark.Box.Height) };
+            var box = mark is MeterFill ? CardPixels.Edges(at, scale) : at;
+            element.Arrange(new Rect(box.X, box.Y, box.Width, box.Height));
         }
 
         return finalSize;
@@ -212,11 +217,12 @@ public sealed partial class MeterMarksView : Panel
     private sealed partial class Bend : Canvas
     {
         private readonly DrawnPath _path = new();
+        private MeterBand? _band;
+        private double _scale;
 
         public Bend(bool target)
         {
             (Target, IsHitTestVisible) = (target, target);
-            _path.Shape.StrokeLineJoin = PenLineJoin.Round;
             Children.Add(_path.Shape);
         }
 
@@ -224,13 +230,32 @@ public sealed partial class MeterMarksView : Panel
 
         public void Show(MeterBand band)
         {
-            _path.Show(DrawnPath.Line(MeterArches.Line(band.Arch, band.From, band.To)));
+            _band = band;
+            Draw();
             var shape = _path.Shape;
-            shape.StrokeThickness = band.Arch.Stroke;
-            shape.Stroke = Paint(band.Colour, band.Role);
+            shape.Fill = Paint(band.Colour, band.Role);
             shape.Opacity = band.Strength;
-            shape.StrokeStartLineCap = band.From <= 0 ? PenLineCap.Round : PenLineCap.Flat;
-            shape.StrokeEndLineCap = band.To >= 1 ? PenLineCap.Round : PenLineCap.Flat;
+        }
+
+        /// <summary>[S-24202] A display of another scale: the band stands on its pixels.</summary>
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            if (_scale != (XamlRoot?.RasterizationScale ?? 1))
+            {
+                Draw();
+            }
+
+            return base.ArrangeOverride(finalSize);
+        }
+
+        private void Draw()
+        {
+            _scale = XamlRoot?.RasterizationScale ?? 1;
+            if (_band is { } band)
+            {
+                var arch = MeterArches.OnPixels(band.Arch, _scale);
+                _path.Show(MeterArches.Outline(arch, new(band.From, band.To, null, band.From <= 0, band.To >= 1), _scale));
+            }
         }
     }
 }

@@ -1,3 +1,5 @@
+using Themia.Sdk.Items;
+
 namespace Themia.Sdk.Cards;
 
 /// <summary>
@@ -32,5 +34,25 @@ public static class CardPixels
 
         var at = Down(start);
         return (at, Up(at + length) - at);
+    }
+
+    /// <summary>[S-24202] The pixel edge nearest to <paramref name="dip"/>; one between two always goes to the later, so two parts that meet still do.</summary>
+    public static double Edge(double dip, double scale)
+        => scale > 0 && double.IsFinite(scale) ? Math.Floor((dip * scale) + 0.5 + Tolerance) / scale : dip;
+
+    /// <summary>
+    /// [S-24202] <paramref name="box"/> with each of its edges on the nearest pixel edge, never its length for itself: columns that end on one foot end on one row of pixels.
+    /// What was some of a pixel stays one.
+    /// </summary>
+    public static GraphBox Edges(GraphBox box, double scale)
+    {
+        if (!(scale > 0) || !double.IsFinite(scale))
+        {
+            return box;
+        }
+
+        var (x, y) = (Edge(box.X, scale), Edge(box.Y, scale));
+        double Length(double from, double to, double was) => was > 0 ? Math.Max(1 / scale, Edge(to, scale) - from) : 0;
+        return new(x, y, Length(x, box.X + box.Width, box.Width), Length(y, box.Y + box.Height, box.Height));
     }
 }

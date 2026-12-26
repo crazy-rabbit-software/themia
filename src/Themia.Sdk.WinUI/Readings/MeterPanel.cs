@@ -21,7 +21,7 @@ internal sealed partial class MeterPanel : PlacedPanel
     private readonly TextRuler _ruler = new();
     private readonly List<Written> _texts = [];
     private readonly List<MeterArchView> _arcs = [];
-    private readonly List<MeterPiecesView> _drawn = [];
+    private readonly List<BarView> _drawn = [];
     private readonly List<MeterTraceView> _traces = [];
     private readonly List<SkyMoonDisc> _moons = [];
     private MeterFacts? _facts;
@@ -75,13 +75,13 @@ internal sealed partial class MeterPanel : PlacedPanel
                     Put(ring, arc.Box);
                     break;
                 case MeterDrawn picture:
-                    var view = Next(_drawn, ref drawn, static () => new MeterPiecesView());
+                    var view = Next(_drawn, ref drawn, static () => new BarView { FlowDirection = FlowDirection.LeftToRight });
                     view.Show(picture.Pieces);
                     Put(view, picture.Box);
                     break;
                 case MeterTraced traced:
                     var line = Next(_traces, ref traces, static () => new MeterTraceView());
-                    line.Show(traced.Trace, _room.Edgeless);
+                    line.Show(traced.Trace, _room.Edgeless, traced.Box);
                     Put(line, traced.Box);
                     break;
                 case MeterMoon moon:

@@ -3,9 +3,12 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Themia.App.Widgets;
+using Themia.Sdk.Cards;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Kit;
+using Windows.Foundation;
 
 namespace Themia.Sdk.WinUI.Readings;
 
@@ -14,6 +17,9 @@ internal sealed partial class MeterTraceView : Canvas
 {
     private readonly Dictionary<ColourRole, DrawnPath> _washes = [], _lines = [];
     private readonly DrawnPath _missed = new();
+    private (MeterTrace Trace, bool Bare, GraphBox Box, bool Cut)? _shown;
+    private TraceField _field = new(0, 0, 1, 1);
+    private double _scale;
 
     public MeterTraceView()
     {
@@ -24,8 +30,36 @@ internal sealed partial class MeterTraceView : Canvas
     }
 
     /// <param name="bare">Whether no card is under it (Transparent).</param>
-    public void Show(MeterTrace trace, bool bare)
+    /// <param name="box">The box it was laid for, where it stands in its panel: both its ends and its foot stand on whole pixels ([S-24202]).</param>
+    /// <param name="cut">Whether it is cut at that box; else its panel cuts it, where it glides.</param>
+    public void Show(MeterTrace trace, bool bare, GraphBox box, bool cut = true)
     {
+        _shown = (trace, bare, box, cut);
+        Draw();
+    }
+
+    /// <summary>A display of another scale: drawn on its pixels.</summary>
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        if ((XamlRoot?.RasterizationScale ?? 1) != _scale)
+        {
+            Draw();
+        }
+
+        return base.ArrangeOverride(finalSize);
+    }
+
+    private void Draw()
+    {
+        _scale = XamlRoot?.RasterizationScale ?? 1;
+        if (_shown is not var (trace, bare, box, cut))
+        {
+            return;
+        }
+
+        var on = CardPixels.Edges(box, _scale);
+        _field = new(box.Width, box.Height, box.Width > 0 ? on.Width / box.Width : 1, box.Height > 0 ? on.Height / box.Height : 1);
+        Clip = cut ? new RectangleGeometry { Rect = new Rect(0, 0, on.Width, on.Height) } : null;
         Write(_washes, trace.Washes, closed: true);
         Write(_lines, trace.Lines, closed: false);
         foreach (var wash in _washes.Values)
@@ -36,7 +70,8 @@ internal sealed partial class MeterTraceView : Canvas
         var stubs = new StringBuilder();
         foreach (var bar in trace.Missed)
         {
-            DrawnPath.Rectangle(stubs, bar.X, bar.Top, bar.Width, bar.Bottom - bar.Top);
+            var stub = CardPixels.Edges(new(bar.X, bar.Top, bar.Width, bar.Bottom - bar.Top), _scale);
+            DrawnPath.Rectangle(stubs, stub.X, on.Height - stub.Height, stub.Width, stub.Height);
         }
 
         _missed.Show(stubs.ToString());
@@ -70,7 +105,7 @@ internal sealed partial class MeterTraceView : Canvas
             var outline = new StringBuilder();
             foreach (var shape in shapes.Where(s => s.Role == role))
             {
-                DrawnPath.Line(outline, shape.Points, closed);
+                DrawnPath.Line(outline, closed ? [.. shape.Points.Select(_field.At)] : _field.Reaching(shape.Points), closed);
             }
 
             path.Show(outline.ToString());

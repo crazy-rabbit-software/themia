@@ -3,6 +3,8 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Themia.App.Widgets;
+using Themia.Sdk.Cards;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Kit;
@@ -24,6 +26,7 @@ public sealed partial class MeterBarsView : Panel
     private bool _bare;
     private MeterField _field;
     private Size _drawn;
+    private double _scale;
 
     public MeterBarsView()
     {
@@ -74,7 +77,7 @@ public sealed partial class MeterBarsView : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        if (finalSize != _drawn)
+        if (finalSize != _drawn || _scale != (XamlRoot?.RasterizationScale ?? 1))
         {
             _drawn = finalSize;
             Draw(finalSize.Width, finalSize.Height);
@@ -90,15 +93,17 @@ public sealed partial class MeterBarsView : Panel
 
     private void Draw(double width, double height)
     {
+        var scale = _scale = XamlRoot?.RasterizationScale ?? 1;
         var (wide, high) = (Math.Max(0, width - (2 * _field.Side)), Math.Max(0, height - _field.Top - _field.Bottom));
         var traced = _chart != ChartType.Bars && _facts is { } read && MeterTraces.Draws(read);
         var step = _glide.Step(_facts is { } history ? MeterBars.Live(history, traced, wide) : null, wide);
-        Clip = step.Moved > 0 ? new RectangleGeometry { Rect = new Rect(_field.Side, 0, wide, height) } : null;
+        var on = CardPixels.Edges(new(_field.Side, _field.Top, wide, high), scale);
+        Clip = traced || step.Moved > 0 ? new RectangleGeometry { Rect = new Rect(on.X, 0, on.Width, traced ? on.Y + on.Height : height) } : null;
         Canvas.SetLeft(_trace, _field.Side);
         Canvas.SetTop(_trace, _field.Top);
 
         // A curve's first bend needs the value before it: one more than the glide passes over.
-        _trace.Show(traced ? MeterTraces.Of(_facts!, _chart, wide, high, FamilyMotion.SmoothGraphs, step.Moved > 0 ? step.Moved + 1 : 0) : MeterTrace.None, _bare);
+        _trace.Show(traced ? MeterTraces.Of(_facts!, _chart, wide, high, FamilyMotion.SmoothGraphs, step.Moved > 0 ? step.Moved + 1 : 0) : MeterTrace.None, _bare, new(_field.Side, _field.Top, wide, high), cut: false);
         var bars = traced || _facts is not { } facts ? [] : MeterBars.Of(facts, wide, high, step.Moved);
         foreach (var (tone, shape) in _shapes)
         {
@@ -107,7 +112,10 @@ public sealed partial class MeterBarsView : Panel
             {
                 if (bar.Tone == tone)
                 {
-                    DrawnPath.Rectangle(outline, bar.X + _field.Side, bar.Top + _field.Top, bar.Width, bar.Bottom - bar.Top);
+                    // While they glide each stands exactly a slot from the next, between two pixels as they pass.
+                    var box = new GraphBox(bar.X + _field.Side, bar.Top + _field.Top, bar.Width, bar.Bottom - bar.Top);
+                    var whole = CardPixels.Edges(box, scale);
+                    DrawnPath.Rectangle(outline, step.Moved > 0 ? box.X : whole.X, whole.Y, step.Moved > 0 ? box.Width : whole.Width, whole.Height);
                 }
             }
 

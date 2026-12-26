@@ -1,3 +1,5 @@
+using Themia.Sdk.Items;
+
 namespace Themia.Sdk.Kit;
 
 /// <summary>[S-6717] A point of a chart's line, in the band's own DIPs.</summary>
@@ -86,6 +88,48 @@ public static class ChartRules
         var b = Math.Clamp(double.IsFinite(to) ? to : 0, 0, 1);
         var (lo, hi) = a <= b ? (a, b) : (b, a);
         return (lo * width, (hi - lo) * width);
+    }
+
+    /// <summary>
+    /// [S-24200] A bar as drawn: its track (none at no strength) and what is filled from <paramref name="from"/> to <paramref name="to"/>, cut out of the track's shape. A range
+    /// with a start of its own is a dot at least.
+    /// </summary>
+    public static IReadOnlyList<BarPiece> Drawn(GraphBox box, double radius, double to, double from, ColourRole role, double strength, bool upright, (ColourRole Role, double Strength) track)
+    {
+        var (length, thick) = upright ? (box.Height, box.Width) : (box.Width, box.Height);
+        var (left, width) = Bar(length, to, from);
+        var (start, end) = (left, left > 0 ? left + width : BarPiece.Reach(length, length > 0 ? width / length : 0));
+        if (left > 0 && width < thick)
+        {
+            start = Math.Clamp(left + ((width - thick) / 2), 0, Math.Max(0, length - thick));
+            end = Math.Min(length, start + thick);
+        }
+
+        var pieces = new List<BarPiece>(2);
+        if (track.Strength > 0)
+        {
+            pieces.Add(new(box, track.Role, track.Strength) { Radius = radius, Upright = upright });
+        }
+
+        if (end > start)
+        {
+            pieces.Add(BarPiece.Filled(box, radius, start, end, role, strength, upright));
+        }
+
+        return pieces;
+    }
+
+    /// <summary>[S-18696] A bar's segments as drawn: a round track each, and what of it is filled.</summary>
+    public static IReadOnlyList<BarPiece> Drawn(GraphBox box, IReadOnlyList<BarSegment> segments)
+    {
+        var pieces = new List<BarPiece>();
+        foreach (var rect in Segments(box.Width, segments))
+        {
+            var own = new GraphBox(box.X + rect.Left, box.Y, rect.Width, box.Height);
+            pieces.AddRange(Drawn(own, box.Height / 2, rect.Width > 0 ? rect.Filled / rect.Width : 0, 0, rect.Role, 1, upright: false, (ColourRole.Track, 1)));
+        }
+
+        return pieces;
     }
 
     /// <summary>[S-18696] Between two segments of a bar: the family's least space.</summary>
