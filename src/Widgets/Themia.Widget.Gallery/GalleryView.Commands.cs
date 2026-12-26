@@ -39,8 +39,6 @@ internal sealed partial class GalleryView
     private readonly Border _steps = new() { Child = new StackPanel { Orientation = Orientation.Horizontal } };
     private readonly TextRuler _ruler = new();
 
-    /// <summary>[S-24240] The card lights under the pointer while a click on it opens the photo's page.</summary>
-    private OpensLight _light = null!;
 
     /// <summary>
     /// [S-24240] The photo of the day opens its page on a click (the card's, [S-2000]; owner, 2026-12-26: "when clicking on photo of
@@ -72,7 +70,6 @@ internal sealed partial class GalleryView
 
         _frame.Head.Trail = _trail;
         RightTapped += OnRightTapped;
-        _light = new OpensLight(this, () => Opens is not null && _surface?.EditMode != true);
     }
 
     private void DetachCommands()
