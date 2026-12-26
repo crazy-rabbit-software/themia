@@ -234,6 +234,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The clock can be set to a plain offset: search for UTC or GMT, for example UTC-12.
 - Searching for "St. Louis" offers the city first, not a village of the same name.
 - An own desktop icon that could not be loaded once is tried again instead of staying empty.
+- Themia works behind a company proxy that asks for your Windows sign-in.
 - Appointments of CalDAV calendars in places that changed their clock rules, such as Alberta, no longer stand an hour late.
 - The clock shows the right time for cities in Alberta, British Columbia and Manitoba after their change of rules.
 - Add a view shows real pictures of the views it offers; it stayed on an icon.

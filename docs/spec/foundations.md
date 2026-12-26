@@ -1291,6 +1291,9 @@ client factory, connect callback, per-request check), `src/Themia.App/Services/N
   because a proxied plain-http request rides the proxy's pooled connection) and again in the connect
   callback for a tunnel. A connection to another endpoint than the request's own authority is the
   proxy's (`ConnectRules.IsProxyHop`).
+- **[S-24328]** A proxy that asks for a sign-in (407, NTLM or Kerberos: company networks, #65) is answered with the user signed in to Windows
+  (`DefaultProxyCredentials`), as Windows' own apps do. Only the proxy Windows names is answered, never a server. Mail's tunnel ([S-964])
+  does not sign in. Needs a live pass behind such a proxy.
 - **[S-964]** IMAP through a proxy (PX-08): the service is put to Windows as `https://host:port/`; an
   HTTP proxy gets `CONNECT host:port HTTP/1.1` with Host and the app's user agent, the reply is read
   one byte at a time to the blank line (16 KB cap), and only a 2xx opens the tunnel. A 407 says the

@@ -81,6 +81,10 @@ internal static class GuardedHttp
             // service is never sent to a proxy.
             UseProxy = reach == NetReach.Internet,
 
+            // [S-24328] A company proxy that asks who is there (407, NTLM or Kerberos) is answered as Windows' own apps do: with the
+            // user signed in to Windows. Only the proxy Windows names is ever answered, never a server.
+            DefaultProxyCredentials = reach == NetReach.Internet ? CredentialCache.DefaultCredentials : null,
+
             SslOptions = new SslClientAuthenticationOptions { EnabledSslProtocols = TlsFloor },
             ConnectCallback = (context, token) => ConnectAsync(context, reach, granted ? GrantOf(context.InitialRequestMessage) : null, token),
         };
