@@ -13,6 +13,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 - Where widgets are paused and you can see the desktop, a small line says so, for example while you present.
 - Settings, Data: Themia says what it does with your data. It never collects usage data and never sends any data to us.
+- The processor temperature is read from LibreHardwareMonitor too, beside Core Temp and HWiNFO: turn on Options, Remote web server, Run in that program.
 - Add icon shows each type of icon in a column of its own, side by side.
 - Add icon is one page: the desktop icons not on the view stand first, with their number, beside everything of this PC. Drop desktop icons anywhere on it to take them off the view.
 - In Add widget and Add icon, a click takes a widget or an icon: it follows the pointer, and the next click places it. Escape gives it up. Dragging works as before.

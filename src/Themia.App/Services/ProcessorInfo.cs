@@ -10,7 +10,7 @@ namespace Themia.App.Services;
 /// the clock from <c>CallNtPowerInformation</c> and
 /// <c>\Processor Information(_Total)\% Processor Performance</c>, cores from
 /// <c>GetLogicalProcessorInformationEx</c>, the temperature from Core Temp's or HWiNFO's shared memory
-/// (<see cref="SensorMemory"/>, [S-2434]) else <c>\Thermal Zone Information(*)\Temperature</c>, and the
+/// or LibreHardwareMonitor (<see cref="SensorMemory"/>, [S-2434], [S-24329]) else <c>\Thermal Zone Information(*)\Temperature</c>, and the
 /// name from the registry. No WMI, no driver of ours, no admin.
 /// <para>
 /// The counters are one <see cref="PdhQuery"/> held while a CPU details widget lives

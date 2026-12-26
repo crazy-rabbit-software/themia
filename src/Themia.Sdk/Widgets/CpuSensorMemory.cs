@@ -14,6 +14,9 @@ public enum CpuTemperatureSource
 
     /// <summary>HWiNFO's shared memory ([S-2436]): the package (or Tctl/Tdie) reading.</summary>
     HwInfo,
+
+    /// <summary>LibreHardwareMonitor's own web server ([S-24329]): the package (or Tctl/Tdie) reading.</summary>
+    LibreHardwareMonitor,
 }
 
 /// <summary>[S-2434] One temperature for the CPU details, in °C, and where it came from.</summary>
