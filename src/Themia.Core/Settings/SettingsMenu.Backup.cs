@@ -50,6 +50,9 @@ public static partial class SettingsMenu
 
         var lines = new List<SettingsLine>
         {
+            // [S-24269] What the user asks of any app before the rest of the tab, and it must stay true: `DataNoteTests` holds the code to it.
+            new SettingsNote(Keys.Backup + "/local", Str.SettingsMenu_DataLocal.Text()),
+            new SettingsSeparator(Keys.Backup + "/-local"),
             Row(Keys.BackupExport, Str.SettingsMenu_ExportSettings.Text(), Glyphs.Export, Str.SettingsPages_General_Export.Text(), backup.Export, busy) with { Caption = Str.SettingsMenu_ExportHolds.Text() },
             OutcomeNote(outcomes, Keys.BackupExport),
             new SettingsSeparator(Keys.Backup + "/-import"),
