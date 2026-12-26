@@ -1,5 +1,6 @@
 using Themia.Core.Geometry;
 using Themia.Core.Model;
+using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
@@ -12,7 +13,7 @@ namespace Themia.Core.Tests;
 
 /// <summary>
 /// [S-20450] The boxes the product itself draws a headed list at (a gallery card, a ready-made group's member) hold its head
-/// and whole rows. A kind that gets a head gets 30 taller; its boxes written before that ended on half a row.
+/// and whole rows, or whole rows alone where its head is hidden ([S-23980]). A kind that gets a head gets 30 taller; its boxes written before that ended on half a row.
 /// </summary>
 public sealed class HeadedBoxesTests
 {
@@ -24,6 +25,23 @@ public sealed class HeadedBoxesTests
     /// <summary>Kinds with an add row under their rows, a row tall.</summary>
     private static readonly string[] WithAddRow = ["tasks", "habitTracker"];
 
+    /// <summary>[S-16742] A gallery card's config: its pick's, the file's fragment over it, its style.</summary>
+    internal static WidgetConfig ConfigOf(CuratedWidget card)
+    {
+        var piece = CuratedBento.Piece(card)!;
+        var config = piece.Pick!.Value.CreateConfig();
+        config = piece.Config is { } fragment ? StateJson.Merged(config, fragment.ToJsonString()) : config;
+        if (piece.Style is { } style)
+        {
+            Assert.True(WidgetStyles.Set(config, style));
+        }
+
+        return config;
+    }
+
+    /// <summary>The room its head takes: none where it is hidden.</summary>
+    private static double Band(WidgetConfig config) => config is IHeaded { Head.Place: HeadPlace.Hidden } ? 0 : HeadLayout.NaturalBand;
+
     /// <summary>The rows <paramref name="height"/> holds under the head: a row is a new card's room under it over its rows.</summary>
     private static double RowsOver(string kind, double height, WidgetConfig config)
     {
@@ -31,8 +49,8 @@ public sealed class HeadedBoxesTests
         // The forecast's row is every card's ([S-21211]): its new card ends on whole ones and the foot's few pixels.
         var row = kind == "weatherForecast" ? CardForms.Row
             : config is IListDensity { OffersDensity: true } list ? ItemGrid.Default().Whole(ItemLayout.RowNatural(list.Density))
-            : (SizeFit.Of(config).Natural.Height - HeadLayout.NaturalBand) / rows;
-        return (height - HeadLayout.NaturalBand) / row;
+            : (SizeFit.Of(config).Natural.Height - Band(config)) / rows;
+        return (height - Band(config)) / row;
     }
 
     /// <summary>A list under a title bar: a card with a bar and no items (a meter, a timer, the weather) has no rows to cut.</summary>
@@ -54,8 +72,7 @@ public sealed class HeadedBoxesTests
                     continue;
                 }
 
-                Assert.Null(card.Config);
-                var rows = RowsOver(card.Pick, card.H * 10, pick.CreateConfig());
+                var rows = RowsOver(card.Pick, card.H * 10, ConfigOf(card));
                 Assert.True(rows >= 1 && rows == Math.Floor(rows), $"{tab}: {card.Pick} at {card.H} cells holds {rows:0.##} rows");
                 judged++;
             }

@@ -77,6 +77,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 - Stocks and exchange rates show the change right after the name, and the price with its currency at the right.
 - The System and Devices tabs of the widget gallery show every widget in every style, side by side under one title. Single readings such as CPU temperature or battery cycles are there too.
+- The widget gallery is laid out anew: every widget has one title and all its layouts side by side under it, without a title bar on each card.
+- The gallery also shows the small widgets that say one value, such as humidity, the UV index, sunrise and moonrise.
 - Refresh on one widget now refreshes all widgets on all screens, those with a warning first.
 - Themia uses less memory: after the widget gallery, edit mode or another view it gives back what it no longer needs.
 - Themia uses less of the processor. Widgets covered by a window are not redrawn until you see them again, and with the PC locked or the screen off they rest.

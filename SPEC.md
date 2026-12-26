@@ -3874,8 +3874,8 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   Escape.
 - **[S-14912]** **Whole things, as a bento** (`WidgetGallery.Of`, `WidgetGallery.Lay`, pure, tested). A **category** is an
   add page subject (and More), its **pieces** the subject's ready-made groups and then its own widgets, in the add page's
-  order: whole things only. A family's small parts (a fact, a button, a line of text: the atoms) are left out; they are seen
-  whole in their groups (Start and desktop items stay the add page's). Every piece is **real cards on sample data**
+  order: whole things only. A family's small parts (a fact, a button, a line of text: the atoms) are left out of what a search
+  finds and of a tab laid automatically; a curated tab shows them too ([S-23980]) (Start and desktop items stay the add page's). Every piece is **real cards on sample data**
   ([S-11850], [S-11851]: a preview host with its own sample world, each view's sample): a widget one card, a ready-made group
   its widgets with their own settings laid as the panel it places ([S-2471]). How a category is laid is [S-16550]. A widget
   is drawn at its box, held to its sizing on this display (what is dragged out has the size shown); a ready-made group is
@@ -4188,7 +4188,7 @@ auto for search"). Owning files: Core `Widgets/CuratedLayout.cs` (the model), `C
   heading over it, BodyStrong, `G.Heading` in rows; none, no heading), one cell apart; a section is widgets in reading order,
   each a pick (`clock`, `quickToggle/wifi`: a kind or its preset, [S-16685]), a style by its name, a config fragment over its
   default (all optional but the pick) and its card's size in whole cells (about 10 DIPs on every display). Its title over each
-  card ([S-16721]) where the layout says `titles` (Quick settings: no, its sections' headings say it).
+  card ([S-16721]) where the layout says `titles` (a tab in sections, [S-23980], and Quick settings: no, the headings say it).
 - **[S-16743]** **Each at its place** (since 2026-11-24, [S-17220]; packed in reading order before): never wider than its column
   (made narrower), held to its sizing on the display (`GallerySizes.Curated`). A widget with no place goes where the packer put
   every widget: the highest free spot of its column that holds it, the left-most of those, one cell from every other
@@ -4253,6 +4253,23 @@ able to set the width of a column in blocks exactly."*). Owning files as above; 
   blocks (a box: typed, Enter or leaving it sets it) and a plus (`CuratedEdits.Width`, 1..400); its right edge is a strip two
   blocks wide dragged to make it whole blocks wider or narrower, live, the width in blocks shown by the pointer as it goes; the
   columns right of it move, none narrows; one undo step a drag. Add column adds one `NewColumn` blocks wide.
+- **[S-23980]** **A tab is sections, one a widget** (owner, 2026-12-25: *"the gallery should show every individual widget and also every
+  layout of it. right now the widgets in the gallery are not layouted nicely in it. every widget has a header almost. this should not
+  be. you should try to nicely pack and display the widgets"*; of three arrangements drawn in the current files he chose *"1,
+  Sections"*). Every widget is a section under one quiet title, all its layouts (styles, presets, a chart's looks) in it; the tab has no name
+  over its cards (`"titles": false`) and no card a title bar of its own (`"config": {"head": {"place": "Hidden"}}`): the section says
+  what it would have. One cell between two cards, no hole in a section, every column ending on one row, nothing wider than the view
+  at 1920 by 1080 (down it scrolls). A widget with one look may stand at more than one size. The one-reading kinds of a subject stand small and together in sections of their
+  own at the tab's end (Weather readings, Air readings, Sun times, Moon times). A widget added from there keeps what its card
+  shows, the hidden title bar too ([S-14916]). Done: Time, Calendar and mail, Weather, Markets, Media, Notes, Files. Tests
+  `GallerySectionsTests.S23980_`.
+- **[S-23981]** **A curated card is what its config says**: held to the sizing of its own config (`GallerySizes.Curated`; a hidden title bar
+  asks no room), and its sample stands from the first frame on. A one-reading card asked its feeds again with its first box
+  (`MetricView.ApplySize`), which dropped the sample already shown; its reach is one from the start now ([S-21971]). The Icon widget's
+  sample is the icon its config picked. Test `GallerySectionsTests.S23981_`; `--check gallery` reads every reading of the Weather tab.
+- **[S-23982]** **No widget is forgotten**: every kind of the build stands in a tab, every preset of it, in every style it has; a new one fails the
+  test until its tab's file has it. Left out, named in the test with why: the desktop icon (the icon gallery's, [S-23460]). Test
+  `GallerySectionsTests.S23982_`.
 - **[S-17164]** **Not on view's grid reaches the foot** (owner, 2026-11-23: *"not on home should have the grid expand all the
   way to the bottom as it does in other screens as well."*): with icons to show, the page's icons' area (and the desktop's
   grid drawn on it, [S-13712]) is at least as tall as the well leaves under its search box (`IconPageView.FillHeight`,
@@ -12819,7 +12836,7 @@ placement they will just be a collection of regular widgets like any others").
   `ReadyMadeGroupsTests` (the rules of [S-2472]).
 - **[S-20450]** **A headed list is drawn at its head and whole rows**: in every box the product itself gives one, a gallery
   card ([S-17220]) or a ready-made group's member, the head's 30 and a whole number of the kind's rows, as many as the box held before the
-  kind had a head. A body that fills any height (a month, a note, a fence) has no row to cut. Tests `HeadedBoxesTests.S20450_`.
+  kind had a head; a gallery card whose head is hidden ([S-23980]) whole rows alone. A body that fills any height (a month, a note, a fence) has no row to cut. Tests `HeadedBoxesTests.S20450_`.
 - **[S-11340]** *(Now playing and Now playing, large, the groups: retired 2026-12-24, one widget under a header is no group, [S-2472].)*
 - **[S-16512]** *(Retired with [S-11340]: Now playing is one widget, `music`, [S-16500], its cover the style `cover`; no group holds it.)*
 - **[S-11341]** **Sound**: the volume (300 × 60, its title bar and its bar, [S-21013]) over the mixer (300 × 150, its title bar and four apps).
