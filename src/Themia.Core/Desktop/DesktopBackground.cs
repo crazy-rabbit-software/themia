@@ -12,6 +12,9 @@ public enum DesktopMenuCommand
     /// <summary>Enter edit mode and open Add widget ([S-11707]).</summary>
     AddWidget,
 
+    /// <summary>[S-24160] Enter edit mode and open Add icon ([S-23460]).</summary>
+    AddIcon,
+
     /// <summary>[S-5554] Sort by › Name: the display's items back into the grid in name order.</summary>
     SortByName,
 
@@ -215,6 +218,7 @@ public static class DesktopBackground
         lines.Add(DesktopMenuEntry.Separator);
         lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.EditMode));
         lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.AddWidget));
+        lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.AddIcon));
         lines.Add(DesktopMenuEntry.Separator);
         lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.ShowMoreOptions));
         return lines;

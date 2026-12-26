@@ -1125,7 +1125,7 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
 - **[S-1744]** In edit mode a right-click on **empty surface** (not a card, the toolbar or the view
   bar) opens the surface menu, **Paste** and **Settings** in its bar ([S-23690]), an action menu that holds no setting
   ([S-3590]): **Add widget** (opens the add page under the bar, [S-11707], whose tile then
-  follows the pointer to be placed, [S-1587]) and **Select
+  follows the pointer to be placed, [S-1587]), **Add icon** ([S-24160]) and **Select
   all** ([S-1582], off with no widget); then the ways into the bar's menus in the bar's order,
   **Display** and **View**, with the bar's Settings (each opened under its button on that display, [S-3540],
   [S-3534]); and Edit mode, which leaves it ([S-65]). Snap is not here: it is the bar's alone ([S-3516]). Outside edit
