@@ -1283,7 +1283,7 @@ These are common to every widget; the layout is each widget's own. The reason fo
   most. Only a face read from across the room (a clock, a date page, a running timer, the user's own Text, Quote, Header, Icon)
   uses the Hero steps (68, 96, 136, 192), and then a step chosen by the box, never a free scale. Caption is the least step for
   words at a card's natural size and above. In a box too small for Caption a least form may go down to 9 as the box shrinks
-  ([S-21181]), so that a very small card still says its figure; nothing is drawn under 9, and nothing between the steps above
+  ([S-21211]), so that a very small card still says its figure; nothing is drawn under 9, and nothing between the steps above
   12. *Why: neighbouring cards then share their sizes.*
 - **D3 An icon is never a filler and never the part that grows.** A glyph stands only as a button; as a state (warning,
   charging, muted, stale); as the thing itself (a file's or an app's icon, a person's picture or initials, a stock's logo, the
@@ -1431,8 +1431,8 @@ language. No frame and no kind has a wording of its own for these.
   lower box. A meter on `MeterFrame` leaves that to the frame.
 - **No number in a view** that is not a family token or made from one (`FamilyGuardTests.S6730_`).
 - **Tests** walk every 10 from 20 to 800 both ways, in every style and state, and skip nothing: never less said, every
-  size a step, whole DIPs, no part over another or past the card, left equal to right. `CardWalk` and `BoxWalk`
-  (`tests/Shared`) are the shared walks.
+  size a step, whole DIPs, no part over another or past the card, left equal to right. `BoxWalk` (`tests/Shared`)
+  is the shared walk.
 - **Guards to run for a changed kind**: `WidgetStylesTests.S6001_`; `EveryKindTests` (its default config loads and writes
   back); `FamilyGuardTests.S6730_`; `ModuleConformanceTests.S6570_` (`HasItems` exactly when the view paints
   items); `HeadedBoxesTests.S20450_` (headed lists only); `SpecTagGuardTests`; `SettingsInputGuardTests`. A guard is not
@@ -1590,9 +1590,8 @@ running line or an event's row, look here: where a part does not fit, the shared
   its source's `Say`; one with a feed needs only `MeterCard`. Two directions are never added up (`MeterDirection`): two halves
   on the same step with the same rows. Natural 300 x 130, no styles. For `cpu`, `gpu`, `memory`, `disk`, `diskRead`,
   `diskWrite`, `network`, `networkDownload`, `networkUpload`, `ping`, `battery`, `drive`.
-- **The answer frame** (`AnswerView`, ANSWER [S-21180]..[S-21189]): the forecast's card where no day beside today has room: a picture, a name, a
-  reading, one sentence and its line (`AnswerSheet`, a pure function of the data, each in wordings, longest first). The title bar stands
-  from 160 x 130. Its axis (`AnswerAxis`) and its words are the forecast curve's too.
+- **The answer frame** (`AnswerView`, ANSWER [S-21180]..[S-21189]): the forecast's title bar, from 160 x 130, its body and the message in its place. Its
+  axis (`AnswerAxis`) and its words are the forecast curve's too.
 - **The timers' frame** (`TimeFrameView`, TIME [S-21510]..[S-21518]): the system widgets' card for what runs or is due. The title bar says the name
   and the time, one line with the buttons at its right says what that means, and one thick bar fills the rest: a share, sections or columns
   (`TimeBar`). What must be answered now fills the body as two large buttons. A kind fills `TimeShown`. For `alarm`, `countdown`,

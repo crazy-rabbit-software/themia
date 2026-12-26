@@ -11,11 +11,9 @@ public sealed record ForecastWord(double X, double Top, AnswerText Text, ColourR
 public readonly record struct ForecastSky(int Day, double X, double Top);
 
 /// <summary>What the curve draws in one size: the lines (each unbroken run of days), the days' rain on the axis, the words and the skies.</summary>
-/// <param name="Axis">Where the hairline stands.</param>
-/// <param name="Lined">Whether the lines have their room; without them the figures stand as text.</param>
+/// <param name="Axis">Where the hairline of the rain stands; null: a low card has the temperatures alone.</param>
 public sealed record ForecastPlot(
-    double Axis,
-    bool Lined,
+    double? Axis,
     IReadOnlyList<IReadOnlyList<ChartPoint>> Highs,
     IReadOnlyList<IReadOnlyList<ChartPoint>> Lows,
     IReadOnlyList<(double Left, double Width, double Height)> Rain,
@@ -31,8 +29,8 @@ public static class ForecastCurve
     /// <summary>A day's least column.</summary>
     public const double Column = 60;
 
-    /// <summary>From these heights of the days' room the lines stand, then the amount over the chance, then the wind.</summary>
-    public const double LinesFrom = 150, AmountFrom = 220, WindFrom = 270;
+    /// <summary>The least height of the days' room that the lines have theirs in; from the next the rain stands under them, then the amount over the chance, then the wind.</summary>
+    public const double Least = 100, RainFrom = 150, AmountFrom = 220, WindFrom = 270;
 
     /// <summary>The rain's scale: this much, mm, fills its room; a bar's width and its least height.</summary>
     public const double RainTop = 10, RainWidth = 24, RainLeast = 4;
@@ -65,11 +63,11 @@ public static class ForecastCurve
         var next = line + FamilySpace.LeastInset;
         var skies = FamilySpace.S1 + line + FamilySpace.LeastInset;
         var under = skies + FamilyShape.Icon + FamilySpace.S1;
-        var lined = tall >= Of(LinesFrom);
-        var more = !lined ? 0 : tall >= Of(WindFrom) ? 2 : tall >= Of(AmountFrom) ? 1 : 0;
+        var more = tall >= Of(WindFrom) ? 2 : tall >= Of(AmountFrom) ? 1 : 0;
+        var rained = tall >= Of(RainFrom);
         var axis = Math.Floor(height - AnswerAxis.Band - (more * next));
         var word = axis + FamilyShape.Hairline;
-        var (top, foot) = (under + line + FamilySpace.S1, axis - RainRoom - line - FamilySpace.S1);
+        var (top, foot) = (under + line + FamilySpace.S1, (rained ? axis - RainRoom : Math.Floor(height) - FamilySpace.S1) - line - FamilySpace.S1);
         var words = new List<ForecastWord>();
         var rain = new List<(double, double, double)>();
 
@@ -83,21 +81,14 @@ public static class ForecastCurve
             var day = shown[i];
             var today = day.Day == week.Today;
             words.Add(new(X(i), FamilySpace.S1, AnswerText.In(ForecastRow.Name(week, day), today ? ColourRole.TextPrimary : ColourRole.TextSecondary, today), ColourRole.TextSecondary));
-            if (lined)
-            {
-                var apart = highs[i] is { } a && lows[i] is { } b && b - a > Open;
-                Figure(highs, over, i, day.High, up: true, apart);
-                Figure(lows, below, i, day.Low, up: false, apart);
-            }
-            else
-            {
-                words.Add(new(X(i), under, WeatherWords.HighLow(day), ColourRole.TextPrimary));
-            }
+            var apart = highs[i] is { } a && lows[i] is { } b && b - a > Open;
+            Figure(highs, over, i, day.High, up: true, apart);
+            Figure(lows, below, i, day.Low, up: false, apart);
 
-            if (WeatherWords.IsWet(day))
+            if (rained && WeatherWords.IsWet(day))
             {
                 var chance = ForecastRow.Chance(week, day);
-                if (lined && day.Precipitation is { } amount and > 0)
+                if (day.Precipitation is { } amount and > 0)
                 {
                     rain.Add((Math.Round(X(i) - (RainWidth / 2)), RainWidth, Math.Round(Math.Max(RainLeast, Math.Min(1, amount / RainTop) * (RainRoom - FamilySpace.S1)))));
                 }
@@ -109,7 +100,7 @@ public static class ForecastCurve
                 }
                 else
                 {
-                    Say(i, lined ? word : under + next, chance, ColourRole.TextPrimary);
+                    Say(i, word, chance, ColourRole.TextPrimary);
                 }
             }
 
@@ -125,7 +116,7 @@ public static class ForecastCurve
             words = [.. words.Select(w => w.Top == FamilySpace.S1 ? w : w with { Text = w.Text.Quiet(), Role = w.Role == ColourRole.TextPrimary ? ColourRole.TextSecondary : w.Role })];
         }
 
-        return new ForecastPlot(axis, lined, lined ? over : [], lined ? below : [], rain, words, [.. shown.Select((_, i) => new ForecastSky(i, Math.Round(X(i) - (FamilyShape.Icon / 2)), skies))]);
+        return new ForecastPlot(rained ? axis : null, over, below, rain, words, [.. shown.Select((_, i) => new ForecastSky(i, Math.Round(X(i) - (FamilyShape.Icon / 2)), skies))]);
 
         void Say(int day, double at, string text, ColourRole role)
         {

@@ -24,8 +24,7 @@
     "forecast.until",
     "forecast.untilAgain",
     "forecast.onDay",
-    "forecast.brief",
-    "forecast.now"
+    "forecast.brief"
   ],
   "styles.forecast.curve": "Temperature curve",
   "widgetsA.catalog.forecast.description": "The next few days",
@@ -54,6 +53,5 @@
   "forecast.until": "{rain} until {day}",
   "forecast.untilAgain": "{rain} until {day}, again on {next}",
   "forecast.onDay": "{rain} on {day}",
-  "forecast.brief": "{rain} {day}",
-  "forecast.now": "{sky}, {chance}"
+  "forecast.brief": "{rain} {day}"
 }
