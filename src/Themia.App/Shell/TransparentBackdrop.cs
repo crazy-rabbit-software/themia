@@ -52,6 +52,17 @@ internal sealed partial class TransparentBackdrop : SystemBackdrop
         }
     }
 
+    /// <summary>
+    /// [S-24001] The system's theme, contrast or the window's activation changed: a clear brush has no look that follows them. WinUI's own handling
+    /// asks for a configuration this backdrop never made and threw (0x80070057, 2026-12-25) out of its callback, after which no frame was drawn.
+    /// </summary>
+    protected override void OnDefaultSystemBackdropConfigurationChanged(
+        Microsoft.UI.Composition.ICompositionSupportsSystemBackdrop target,
+        XamlRoot xamlRoot)
+    {
+        // ignore: nothing here depends on it
+    }
+
     protected override void OnTargetDisconnected(Microsoft.UI.Composition.ICompositionSupportsSystemBackdrop disconnectedTarget)
     {
         base.OnTargetDisconnected(disconnectedTarget);

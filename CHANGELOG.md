@@ -199,6 +199,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Fixed
 
+- Themia no longer freezes when Windows changes its colours or theme at a bad moment.
 - Habits as large checks stand apart: a name no longer touches the check under it.
 - Edit mode has its icon in every right-click menu.
 - Small power buttons all show their icon; Lock and Sleep showed their name instead.

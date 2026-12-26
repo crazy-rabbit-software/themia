@@ -579,6 +579,8 @@ Sections, grouped by area (file order below; search for the heading).
   - That compositor needs a **system** `DispatcherQueue` on the UI thread, which is a different type
     from the `Microsoft.UI.Dispatching` one WinUI already provides. Without it, constructing the
     compositor fails with "The caller must initialize DispatcherQueue on this thread".
+- **[S-24001]** **The clear backdrop follows nothing**: when Windows' colours, contrast or a window's activation change, WinUI tells the backdrop,
+  and its own handling threw there and left the surface without frames (2026-12-25). `TransparentBackdrop` answers that call with nothing.
 - **[S-27a]** Because the window paints nothing, a widget card must paint its **own** base. Fluent's
   `CardBackgroundFillColor` is a ~5% white overlay in dark theme, designed to sit on an opaque
   window; used alone it made the card invisible and left the clock unreadable over whatever was
