@@ -44,20 +44,37 @@ public static partial class ZoneCatalog
         => !string.IsNullOrWhiteSpace(ianaId) && ById.TryGetValue(ianaId.Trim(), out var entry) ? entry : null;
 
     /// <summary>
+    /// [S-24320] The Windows zone a newer one was split from: what a Windows without that update runs
+    /// the same cities on, so its own clock there and ours agree. Null for a zone every Windows has.
+    /// </summary>
+    public static string? Before(string windowsId) => windowsId switch
+    {
+        "Alberta Standard Time" => "Mountain Standard Time",
+        "British Columbia Standard Time" => "Pacific Standard Time",
+        "Manitoba Standard Time" => "Central Standard Time",
+        _ => null,
+    };
+
+    /// <summary>
     /// The zone an IANA id runs on, or null when the id is unknown or this Windows lacks the zone
-    /// (an older build without a zone added since). Never throws: the clock asks on every tick.
+    /// and the one it was split from. Never throws: the clock asks on every tick.
     /// </summary>
     public static TimeZoneInfo? Resolve(string? ianaId)
-    {
-        if (Find(ianaId) is not { } entry)
-        {
-            return null;
-        }
+        => Find(ianaId) is { } entry ? Windows(entry.WindowsId, FindWindowsZone) : null;
 
+    /// <summary>[S-24320] The zone of a Windows id, else of the one it was split from, else null.</summary>
+    public static TimeZoneInfo? Windows(string windowsId, Func<string, TimeZoneInfo?> find)
+    {
+        ArgumentNullException.ThrowIfNull(find);
+        return find(windowsId) ?? (Before(windowsId) is { } older ? find(older) : null);
+    }
+
+    private static TimeZoneInfo? FindWindowsZone(string windowsId)
+    {
         try
         {
             // Cached by the runtime after the first read, so the per-tick cost is a dictionary hit.
-            return TimeZoneInfo.FindSystemTimeZoneById(entry.WindowsId);
+            return TimeZoneInfo.FindSystemTimeZoneById(windowsId);
         }
         catch (TimeZoneNotFoundException)
         {

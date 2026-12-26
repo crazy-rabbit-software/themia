@@ -1,4 +1,5 @@
 using System.Globalization;
+using Themia.Core.Widgets;
 using Themia.Sdk;
 
 namespace Themia.Core.Office;
@@ -6,14 +7,15 @@ namespace Themia.Core.Office;
 /// <summary>
 /// [S-578] Wall clocks to instants for one iCalendar object.
 /// <para>
-/// <b>Why the calendar's own <c>VTIMEZONE</c> first.</b> The app builds with
-/// <c>InvariantGlobalization</c>, which leaves .NET without its IANA-to-Windows table, so a TZID
-/// such as <c>America/New_York</c> usually cannot be found on the system ([S-187]). But a CalDAV
-/// object carries a <c>VTIMEZONE</c> for every TZID it uses, and that definition — offsets plus the
-/// yearly rule for when they change — is all that is needed. So: the calendar's own definition,
-/// then the system's zone of that name (Windows ids such as <c>W. Europe Standard Time</c>, which
-/// Outlook writes, always resolve), then the local clock — right for the common case of an event in
-/// the user's own zone, and never an invented offset. Nothing here throws on a bad zone.
+/// <b>Why Windows' own zone first</b> ([S-24321]). A <c>VTIMEZONE</c> is a copy of a zone's rules
+/// from the day the event was written: a series made before Alberta stopped changing its clocks
+/// still says they change, and stood an hour late every winter. Windows' zones are kept up to date,
+/// and the PC's own clock, which draws the event, runs on them. The app builds with
+/// <c>InvariantGlobalization</c>, which leaves .NET without its IANA-to-Windows table, so an IANA
+/// TZID goes through <see cref="ZoneCatalog"/>; Windows ids (Outlook's) resolve as they are. A zone
+/// neither knows is read by the object's own <c>VTIMEZONE</c>, and failing that by the local clock:
+/// right for the common case of an event in the user's own zone, and never an invented offset ([S-187]).
+/// Nothing here throws on a bad zone.
 /// </para>
 /// </summary>
 public sealed class IcalZones
@@ -81,18 +83,20 @@ public sealed class IcalZones
     /// </summary>
     public TimeSpan OffsetOf(string tzid, DateTime clock)
     {
-        if (_defined.TryGetValue(tzid, out var observances))
-        {
-            return DefinedOffset(tzid, observances, clock);
-        }
-
         if (!_system.TryGetValue(tzid, out var zone))
         {
             zone = _findSystem(tzid);
             _system[tzid] = zone;
         }
 
-        return (zone ?? Local).GetUtcOffset(Unspecified(clock));
+        if (zone is null && _defined.TryGetValue(tzid, out var observances))
+        {
+            return DefinedOffset(tzid, observances, clock);
+        }
+
+        var wall = Unspecified(clock);
+        zone ??= Local;
+        return zone.IsAmbiguousTime(wall) ? zone.GetAmbiguousTimeOffsets(wall).Max() : zone.GetUtcOffset(wall);
     }
 
     private TimeSpan DefinedOffset(string tzid, List<Observance> observances, DateTime clock)
@@ -191,11 +195,15 @@ public sealed class IcalZones
     }
 
     /// <summary>
-    /// The system's zone with this id, or null. Windows ids always resolve; IANA ids only when the
-    /// runtime has a table for them, which an invariant-globalization build usually does not.
+    /// The system's zone with this id, or null: an IANA id through our own table ([S-1480]), a Windows id as it is.
     /// </summary>
     public static TimeZoneInfo? FindSystemZone(string tzid)
     {
+        if (ZoneCatalog.Resolve(tzid) is { } known)
+        {
+            return known;
+        }
+
         try
         {
             return TimeZoneInfo.FindSystemTimeZoneById(tzid);

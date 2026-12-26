@@ -164,6 +164,42 @@ public sealed class IcsEventsTests
         Assert.Equal(new DateTimeOffset(2026, 4, 1, 9, 0, 0, TimeSpan.Zero), viaSystem.Start.ToUniversalTime());
     }
 
+    /// <summary>
+    /// A user's report: every appointment an hour late. Alberta keeps -06:00 all year since 2026; a series written
+    /// before that carries the old rules, and Windows, which draws the clock the event stands beside, has the new ones.
+    /// </summary>
+    [Fact]
+    public void S24321_WindowsOwnRulesOutrankTheOnesWrittenIntoAnOldEvent()
+    {
+        const string before2026 =
+            "BEGIN:VTIMEZONE\r\nTZID:America/Edmonton\r\n"
+            + "BEGIN:DAYLIGHT\r\nDTSTART:20070311T020000\r\nTZOFFSETFROM:-0700\r\nTZOFFSETTO:-0600\r\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU\r\nEND:DAYLIGHT\r\n"
+            + "BEGIN:STANDARD\r\nDTSTART:20071104T020000\r\nTZOFFSETFROM:-0600\r\nTZOFFSETTO:-0700\r\nRRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\n";
+        var data = Assert.Single(DavOffice.CalendarData(Wrap(
+            "BEGIN:VEVENT\r\nUID:e\r\nDTSTART;TZID=America/Edmonton:20261210T100000\r\nDTEND;TZID=America/Edmonton:20261210T110000\r\nEND:VEVENT\r\n",
+            before2026)));
+        var alberta = TimeZoneInfo.CreateCustomTimeZone("Alberta", TimeSpan.FromHours(-6), "Alberta", "Alberta");
+
+        var known = Assert.Single(IcsEvents.Read(data, From, To, alberta, id => id == "America/Edmonton" ? alberta : null));
+        Assert.Equal(new DateTime(2026, 12, 10, 16, 0, 0), known.Start.UtcDateTime);
+
+        // A zone nothing here knows is still read by the rules the event brings.
+        var unknown = Assert.Single(IcsEvents.Read(data, From, To, alberta, NoSystemZones));
+        Assert.Equal(new DateTime(2026, 12, 10, 17, 0, 0), unknown.Start.UtcDateTime);
+    }
+
+    [Fact]
+    public void S24321_AnIanaIdIsFoundThroughTheTableAndAnHourThatComesTwiceIsItsFirst()
+    {
+        Assert.Equal("Tokyo Standard Time", IcalZones.FindSystemZone("Asia/Tokyo")?.Id);
+        Assert.Equal("W. Europe Standard Time", IcalZones.FindSystemZone("W. Europe Standard Time")?.Id);
+        Assert.Null(IcalZones.FindSystemZone("Mars/Olympus_Mons"));
+
+        var zones = new IcalZones([], Utc);
+        Assert.Equal(TimeSpan.FromHours(2), zones.OffsetOf("Europe/Zurich", new DateTime(2026, 10, 25, 2, 30, 0)));
+        Assert.Equal(TimeSpan.FromHours(1), zones.OffsetOf("Europe/Zurich", new DateTime(2026, 10, 25, 3, 30, 0)));
+    }
+
     [Theory]
     [InlineData("+0100", 60)]
     [InlineData("-0500", -300)]
