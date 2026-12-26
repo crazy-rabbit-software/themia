@@ -31,9 +31,12 @@
     "fileQuery.more",
     "fileQuery.nothing",
     "fileQuery.nothing.capped",
+    "fileQuery.searched",
+    "fileQuery.searching",
     "fileQuery.setup",
     "fileQuery.setup.files",
     "fileQuery.setup.folders",
+    "fileQuery.soFar",
     "folder.changedToday",
     "folder.choose",
     "folder.empty",
@@ -113,6 +116,12 @@
     "one": "{count} more file",
     "other": "{count} more files"
   },
+  "fileQuery.searching": "Searching…",
+  "fileQuery.searched": {
+    "one": "{folders} folder searched",
+    "other": "{folders} folders searched"
+  },
+  "fileQuery.soFar": "{files} so far, {searched}",
   "fileQuery.missing": {
     "one": "{count} folder not found",
     "other": "{count} folders not found"

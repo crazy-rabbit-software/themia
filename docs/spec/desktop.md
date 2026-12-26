@@ -2258,10 +2258,30 @@ of files. like all pptx files for example."). The query is the SDK's (`Themia.Sd
   the app's `FileQueries` over `FolderWatch`): one search for every widget that asks for the same, begun with the first and let
   go with the last, one at a time, once more for what changed during it. The folders are followed (change notifications, only
   for the names that match, and for folders moved in or out) from before they are read. A file come, gone or renamed is
-  searched for at once where the last search read at most 200 folders, else at the widget's next tick (30 s); one only written
-  waits for the tick; nothing changed, nothing is read. A query one of whose folders cannot be followed (some network shares,
+  looked at at once, one only written at the widget's next tick (30 s); nothing changed, nothing is read. Only what changed is looked at
+  ([S-24242]). A query one of whose folders cannot be followed (some network shares,
   a folder that is not there, one that went) is searched again every 5 minutes at a tick, and followed again from then. The
   card menu's Refresh searches at once. No clock of its own. Tests `FileQueryPoolTests`.
+- **[S-24241]** **Folders are read a few at a time** (owner, 2026-12-26: "it can take quite a while for it to finish loading. optimize this
+  also as well as possible"): sixteen are handed to at most four readers (half the processor's threads), and taken in the order they
+  stand, so what is found, and what a bound cuts, is the same whatever is read first. A name that does not match costs nothing: it is
+  compared where Windows' answer holds it. Tests `FileQueryAgainTests.S24241_`.
+- **[S-24242]** **After a change only what changed is looked at** (`FileQueryWalk.Again`): the watch gathers each path that came, went, was
+  renamed or written (`FileQueryChanges`); one that is gone takes its file, or all that was found below it, with it, a file there is
+  looked at again, a folder there is searched. Changes that come within 200 ms are looked at together, as a program saves a file in
+  several steps. What the query does not reach (a hidden folder, a link) stays out. The whole query is searched again only where
+  the paths cannot say: more than 256 at once or changes Windows dropped (at once where the last search read at most 200 folders, else
+  at the tick), one of its own folders gone, a bound passed by a folder that came. Past 5,000 files the newest stay. Until then every
+  change of a large tree waited up to 30 s and read all of it again. Tests `FileQueryAgainTests.S24242_`, `FileQueryPoolTests.S24242_`.
+- **[S-24243]** **The first search says how far it is** (`IFileQuery.SoFar`): the files found and the folders read so far, after 150 ms, then
+  ever more seldom, every second at the most (`FileQueryPace`), so a long one does not keep the widget drawing. No share of the whole:
+  nobody knows it before the search ends. A later search keeps what was found last until it ends, and only says that it runs; a
+  look at changes is not said at all. Tests `S24243_`.
+- **[S-24245]** What the last four queries let go had found is kept, so a widget shown again (its view switched back) lists it at once
+  while the search runs; nothing is followed or read for them meanwhile. Test `FileQueryPoolTests.S24245_`.
+- **[S-24244]** `--check file-query <out> --folder <own folder>` measures it on a made-up tree it writes itself: the search alone, a real
+  widget's first file and whole list, how long the UI thread was held at a time, a file that comes, its view left and shown again.
+  Numbers alone are written.
 
   Windows' own index is not used for it: the fence's search reads it ([S-13023], `FileSearch`, COM through function pointers,
   so AOT is no hindrance), but the index covers only what the user lets it (a folder outside it would look empty), lags behind

@@ -50,6 +50,9 @@ internal abstract partial class FileListSource(IWidgetHost host)
     /// <summary>[S-22204] The title bar's one phrase over what is <paramref name="listed"/>; empty for none.</summary>
     public virtual string Phrase(IReadOnlyList<FolderEntry> listed) => string.Empty;
 
+    /// <summary>[S-24243] How far a list that is being searched for has come, in words; empty for one that cannot tell.</summary>
+    public virtual string Progress => string.Empty;
+
     /// <summary>[S-22485] What of the phrase stands in a bar too narrow for it; null: all of it or nothing.</summary>
     public virtual ItemFact? PhraseFigure(ItemFact? phrase) => null;
 

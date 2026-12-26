@@ -26,6 +26,9 @@ internal sealed partial class FileQuerySource(IWidgetHost host) : FileListSource
     private FileQuery? _query;
     private IFileQuery? _search;
     private FileQueryResult? _found;
+
+    /// <summary>[S-24243] What the first search has found until now, while it runs.</summary>
+    private FileQuerySoFar? _soFar;
     private FolderSnapshot _snapshot = FolderSnapshot.Of(FolderListingStatus.Loading);
     private bool _applied;
     private bool _busy;
@@ -53,7 +56,27 @@ internal sealed partial class FileQuerySource(IWidgetHost host) : FileListSource
             : base.Reason(status);
 
     /// <summary>[S-22204] How many files in how many folders.</summary>
-    public override string Phrase(IReadOnlyList<FolderEntry> listed) => FilePhrases.Found(Count(listed.Count), Folders(listed));
+    public override string Phrase(IReadOnlyList<FolderEntry> listed)
+    {
+        if (_soFar is { } going)
+        {
+            return FilePhrases.SoFar(listed.Count, going.FoldersRead);
+        }
+
+        // The title bar asks at every layout; the folders of thousands of files are gone through once an answer.
+        var asked = (_snapshot, listed.Count, Strings.Current);
+        if (_phrased is not { } last || !ReferenceEquals(last.Of.Snapshot, asked._snapshot) || last.Of != asked)
+        {
+            _phrased = last = (asked, FilePhrases.Found(Count(listed.Count), Folders(listed)));
+        }
+
+        return last.Words;
+    }
+
+    private ((FolderSnapshot Snapshot, int Count, Locale Language) Of, string Words)? _phrased;
+
+    /// <summary>[S-24243] While nothing is found yet.</summary>
+    public override string Progress => _soFar is { } going ? FilePhrases.Searched(going.FoldersRead) : string.Empty;
 
     /// <summary>[S-22485] How many files it found.</summary>
     public override ItemFact? PhraseFigure(ItemFact? phrase) => HeadPhrase.Count(phrase);
@@ -80,7 +103,8 @@ internal sealed partial class FileQuerySource(IWidgetHost host) : FileListSource
     }.Where(t => t.Length > 0));
 
     public override (string Text, string Tip, Action? Open)? More(int more)
-        => LastRow is { Length: > 0 } lacks ? (lacks, (_found is { Capped: true } ? FolderStr.FileQuery_Capped_Tip : FolderStr.FileQuery_Missing_Tip).Text(), null)
+        => _soFar is { } going ? (FolderStr.FileQuery_Searching.Text(), FilePhrases.Searched(going.FoldersRead), null)
+            : LastRow is { Length: > 0 } lacks ? (lacks, (_found is { Capped: true } ? FolderStr.FileQuery_Capped_Tip : FolderStr.FileQuery_Missing_Tip).Text(), null)
             : more > 0 ? (FolderStr.FileQuery_More.Plural(more), string.Empty, null)
             : null;
 
@@ -128,7 +152,7 @@ internal sealed partial class FileQuerySource(IWidgetHost host) : FileListSource
     {
         _search?.Dispose();
         _search = null;
-        _found = null;
+        (_found, _soFar) = (null, null);
         Turn(false);
     }
 
@@ -156,7 +180,17 @@ internal sealed partial class FileQuerySource(IWidgetHost host) : FileListSource
         Turn(search.Busy);
         if (search.Current is { } found)
         {
-            Hold(found);
+            // The words that said how far it was go with the search, though it found nothing more.
+            var went = _soFar is not null;
+            _soFar = null;
+            if (!Hold(found) && went)
+            {
+                RaiseChanged();
+            }
+        }
+        else if (search.SoFar is { } going)
+        {
+            Going(going);
         }
         else if (search.Failed && _snapshot.Status != FolderListingStatus.Failed)
         {
@@ -165,11 +199,32 @@ internal sealed partial class FileQuerySource(IWidgetHost host) : FileListSource
         }
     }
 
-    private void Hold(FileQueryResult found)
+    /// <summary>[S-24243] The search goes on: the files it has are listed as they come, else how far it is.</summary>
+    private void Going(FileQuerySoFar going)
+    {
+        var first = _soFar is null;
+        _soFar = going;
+        if (going.Files.Count != _snapshot.Entries.Count)
+        {
+            _snapshot = new FolderSnapshot(FolderListingStatus.Ok, going.Files);
+            RaiseChanged();
+        }
+        else if (first)
+        {
+            RaiseChanged();
+        }
+        else
+        {
+            RaiseNoted();
+        }
+    }
+
+    /// <summary>Whether what is listed changed, and was said to have.</summary>
+    private bool Hold(FileQueryResult found)
     {
         if (ReferenceEquals(found, _found))
         {
-            return;
+            return false;
         }
 
         var before = LastRow;
@@ -177,10 +232,13 @@ internal sealed partial class FileQuerySource(IWidgetHost host) : FileListSource
         var next = new FolderSnapshot(StatusOf(found), found.Files);
         var same = next.Status == _snapshot.Status && FolderRules.SameContent(next.Entries, _snapshot.Entries);
         _snapshot = next;
-        if (!same || before != LastRow)
+        if (same && before == LastRow)
         {
-            RaiseChanged();
+            return false;
         }
+
+        RaiseChanged();
+        return true;
     }
 
     /// <summary>[S-20268] What a search with no file in it says: that nothing matches, or why it could not look.</summary>

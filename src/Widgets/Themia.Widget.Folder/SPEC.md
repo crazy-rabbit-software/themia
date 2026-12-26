@@ -347,6 +347,11 @@ how the host searches (FILE-QUERY, [S-20260]..[S-20264]). Tests `Tests/FileQuery
   search, with Recent files' base settings (a List in the Dense row, the name over its folder, the last changed first,
   the columns Folder, Size and Modified). Its head is titled with what it looks for ([S-22203]), as a folder's with its name. The files are the user's own: Cut, Copy, Rename and Delete as in a folder; no place to drop, paste or make
   anything in. A click on the card opens the folder it looks in, where that is one. A file is its view link, as a folder's.
+- **[S-24246]** **While it searches** (owner, 2026-12-26: "for the file query widget it should show the loading progress as well because it can
+  take quite a while for it to finish loading") the files are listed as they are found, in the list's order (root [S-24243]), a ring turns in the
+  title bar and its phrase is "42 so far, 1,204 folders searched"; the last row says "Searching…". Until the first file is found the first
+  row says "1,204 folders searched" over the rows of a search (root [S-24101]). Never a percentage. A later search leaves the list as it is,
+  the ring alone turning. Tests `FileQueryListTests.S24246_`; states `searching`, `found`.
 - **[S-20266]** Until it has a folder and a pattern it waits for setup on the message base: what is missing in its sentence, and
   Set up opens the first of the two rows that is.
 - **[S-20267]** Its Content tab: **Look in**, the folders as the menu's list (Add a folder with Windows' picker,
@@ -360,7 +365,7 @@ how the host searches (FILE-QUERY, [S-20260]..[S-20264]). Tests `Tests/FileQuery
   Choose a folder, as a folder's own ([S-22211]). Folders
   Windows refuses are not said (every drive has some); none that could be read is the message base's. A folder's name is never logged.
 - **[S-20269]** `--state sample` is every .pptx of the sample day, in three of Robin's folders; `empty`, `capped`, `missing` (its one folder), `some` (one of its
-  folders), `loading`, `failed`. A
+  folders), `searching`, `found`, `loading`, `failed`. A
   debug render and the gallery search nothing. Its page: `--render editbar <dir> --only select --case file-query`,
   `setup-file-query`.
 

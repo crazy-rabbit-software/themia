@@ -204,21 +204,23 @@ internal static class FileQueryCheck
     {
         private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _timer = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread().CreateTimer();
         private long _last = Stopwatch.GetTimestamp();
+        private double _longest;
 
         public Beat()
         {
             _timer.Interval = TimeSpan.FromMilliseconds(5);
             _timer.Tick += (_, _) =>
             {
-                Longest = Math.Max(Longest, Stopwatch.GetElapsedTime(_last).TotalMilliseconds);
+                _longest = Longest;
                 _last = Stopwatch.GetTimestamp();
             };
             _timer.Start();
         }
 
-        public double Longest { get; private set; }
+        /// <summary>What it went without one until now counts too: a hold may end with the check's own next step.</summary>
+        public double Longest => Math.Max(_longest, Stopwatch.GetElapsedTime(_last).TotalMilliseconds);
 
-        public void Clear() => (Longest, _last) = (0, Stopwatch.GetTimestamp());
+        public void Clear() => (_longest, _last) = (0, Stopwatch.GetTimestamp());
 
         public void Dispose() => _timer.Stop();
     }

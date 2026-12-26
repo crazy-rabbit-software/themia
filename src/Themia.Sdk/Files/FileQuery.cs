@@ -82,9 +82,8 @@ public sealed class FilePatterns
     }
 
     /// <summary>Whether a file called <paramref name="name"/> is one of them.</summary>
-    public bool Matches(string name)
+    public bool Matches(ReadOnlySpan<char> name)
     {
-        ArgumentNullException.ThrowIfNull(name);
         foreach (var expression in _expressions)
         {
             if (FileSystemName.MatchesWin32Expression(expression, name, ignoreCase: true))
@@ -176,6 +175,11 @@ public sealed class FileQuery
 /// <param name="Capped">A bound was hit: there are more folders or files than were looked at (<see cref="FileQueryLimits"/>).</param>
 public sealed record FileQueryResult(IReadOnlyList<FolderEntry> Files, int FoldersRead, int Unreadable, IReadOnlyList<string> Missing, bool Capped);
 
+/// <summary>[S-24243] How far a search that is running has come: no share of the whole, which nobody knows before it ends.</summary>
+/// <param name="Files">The files found so far, in the order found.</param>
+/// <param name="FoldersRead">How many folders were read so far.</param>
+public sealed record FileQuerySoFar(IReadOnlyList<FolderEntry> Files, int FoldersRead);
+
 /// <summary>[S-20262] The bounds of one search: a query over a whole drive ends, and says it is not whole.</summary>
 /// <param name="Folders">The most folders read.</param>
 /// <param name="Files">The most files held.</param>
@@ -193,7 +197,10 @@ public interface IFileQuery : IDisposable
     /// <summary>What the last search found; null before the first one ended.</summary>
     FileQueryResult? Current { get; }
 
-    /// <summary>A search is running.</summary>
+    /// <summary>[S-24243] What the first search has found until now, while it runs; null once it ended, and while <see cref="Current"/> stands.</summary>
+    FileQuerySoFar? SoFar { get; }
+
+    /// <summary>The whole query is being searched. A look at what changed alone is not said.</summary>
     bool Busy { get; }
 
     /// <summary>The last search failed as a whole, which a folder that could not be read is not (<see cref="FileQueryResult.Unreadable"/>).</summary>

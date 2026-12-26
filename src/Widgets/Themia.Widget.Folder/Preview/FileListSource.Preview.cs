@@ -47,10 +47,10 @@ internal sealed partial class RecentSource
     }
 }
 
-/// <summary><c>sample</c> is the query's sample; <c>empty</c> no match; <c>capped</c> a search that ended at its bound; <c>missing</c> one whose folder is not there, <c>some</c> one of whose folders is not; <c>loading</c>, <c>failed</c>.</summary>
+/// <summary><c>sample</c> is the query's sample; <c>empty</c> no match; <c>capped</c> a search that ended at its bound; <c>missing</c> one whose folder is not there, <c>some</c> one of whose folders is not; <c>searching</c> one that found nothing yet, <c>found</c> one that found some and goes on; <c>loading</c>, <c>failed</c>.</summary>
 internal sealed partial class FileQuerySource
 {
-    public override IReadOnlyList<string> PreviewStates { get; } = ["sample", "empty", "capped", "missing", "some", "loading", "failed"];
+    public override IReadOnlyList<string> PreviewStates { get; } = ["sample", "empty", "capped", "missing", "some", "searching", "found", "loading", "failed"];
 
     public override void ShowPreviewState(string state)
     {
@@ -59,6 +59,17 @@ internal sealed partial class FileQuerySource
             _held = SampleDay.Now.ToLocalTime();
             _snapshot = FolderSnapshot.Of(status);
             RaiseChanged();
+            RaiseNoted();
+            return;
+        }
+
+        // [S-24243] A search on its way: nothing found yet, or some.
+        if (state is "searching" or "found")
+        {
+            _held = SampleDay.Now.ToLocalTime();
+            _snapshot = FolderSnapshot.Of(FolderListingStatus.Loading);
+            Turn(true);
+            Going(new FileQuerySoFar(state == "found" ? SampleEntries() : [], 1204));
             RaiseNoted();
             return;
         }
