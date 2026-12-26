@@ -77,5 +77,6 @@
   },
   "tasks.phrase.late": "{count} lewat",
   "tasks.phrase.open": "{count} belum selesai",
-  "tasks.phrase.today": "{count} hari ini"
+  "tasks.phrase.today": "{count} hari ini",
+  "tasks.chooseList": "Pilih senarai"
 }

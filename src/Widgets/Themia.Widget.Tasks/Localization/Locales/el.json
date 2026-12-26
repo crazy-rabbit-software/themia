@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} εκπρόθεσμες",
   "tasks.phrase.open": "{count} ανοιχτές",
-  "tasks.phrase.today": "{count} σήμερα"
+  "tasks.phrase.today": "{count} σήμερα",
+  "tasks.chooseList": "Διάλεξε μια λίστα"
 }

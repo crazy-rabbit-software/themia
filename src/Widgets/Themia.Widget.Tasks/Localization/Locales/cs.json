@@ -83,5 +83,6 @@
   },
   "tasks.phrase.late": "{count} po termínu",
   "tasks.phrase.open": "nesplněno: {count}",
-  "tasks.phrase.today": "dnes {count}"
+  "tasks.phrase.today": "dnes {count}",
+  "tasks.chooseList": "Vyber seznam"
 }

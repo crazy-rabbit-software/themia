@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} ਮਿਆਦ ਲੰਘੀ",
   "tasks.phrase.open": "{count} ਬਾਕੀ",
-  "tasks.phrase.today": "ਅੱਜ {count}"
+  "tasks.phrase.today": "ਅੱਜ {count}",
+  "tasks.chooseList": "ਸੂਚੀ ਚੁਣੋ"
 }

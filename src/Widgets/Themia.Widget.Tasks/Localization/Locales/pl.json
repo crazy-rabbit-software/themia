@@ -85,5 +85,6 @@
   },
   "tasks.phrase.late": "zaległe: {count}",
   "tasks.phrase.open": "otwarte: {count}",
-  "tasks.phrase.today": "dzisiaj: {count}"
+  "tasks.phrase.today": "dzisiaj: {count}",
+  "tasks.chooseList": "Wybierz listę"
 }

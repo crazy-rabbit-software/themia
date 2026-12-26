@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} gecikmiş",
   "tasks.phrase.open": "{count} açık",
-  "tasks.phrase.today": "bugün {count}"
+  "tasks.phrase.today": "bugün {count}",
+  "tasks.chooseList": "Bir liste seçin"
 }

@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} ጊዜያቸው ያለፈ",
   "tasks.phrase.open": "{count} ክፍት",
-  "tasks.phrase.today": "ዛሬ {count}"
+  "tasks.phrase.today": "ዛሬ {count}",
+  "tasks.chooseList": "ዝርዝር ይምረጡ"
 }

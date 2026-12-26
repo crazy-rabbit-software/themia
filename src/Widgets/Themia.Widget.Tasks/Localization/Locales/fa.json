@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} گذشته",
   "tasks.phrase.open": "{count} باز",
-  "tasks.phrase.today": "{count} امروز"
+  "tasks.phrase.today": "{count} امروز",
+  "tasks.chooseList": "انتخاب فهرست"
 }

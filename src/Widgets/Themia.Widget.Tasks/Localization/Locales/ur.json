@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} تاخیر والے",
   "tasks.phrase.open": "{count} باقی",
-  "tasks.phrase.today": "آج {count}"
+  "tasks.phrase.today": "آج {count}",
+  "tasks.chooseList": "فہرست چنیں"
 }

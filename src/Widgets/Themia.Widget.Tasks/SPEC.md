@@ -95,7 +95,7 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
   card, on its empty room or its head's title does nothing), and no file of the module names
   the launcher. A click on a row focuses it (its ring, the keys); a click on its check ticks it; a double-click or Enter on
   a row renames the task in place (its primary action, `KitMenu.Primary`: a task has no Open); a row's menu is Mark as done
-  / Mark as not done, Rename, Delete; the card's menu Refresh and Rename list…; which lists are shown is a setting (root [S-23694]). Signing in (settings › Accounts, the
+  / Mark as not done, Rename, Delete; the card's menu Refresh and Rename list… (and Choose a list where no title bar shows the picker, [S-24563]). Signing in (settings › Accounts, the
   state's Accounts link) is not the widget's. Guard `TasksOpenTests.S18854_`.
 
 - **[S-7517]** A CalDAV account's list is read-only ([S-621]): under the account the menu's note
@@ -170,6 +170,15 @@ this PC, dragging a row, the keys, and the showcase views on the live desktop.
   accounts, never to this PC's lists alone. Render `--state everyPc`.
 - **[S-20043]** **One list has its own order**: exactly one account and at most one list of it, or one list on this PC, is
   shown as itself (the hand order [S-598], New tasks at the top, its name in the head, renamed there); everything else is merged (`TasksConfig.Merges`), All accounts always, one signed in or five.
+- **[S-24563]** **The title bar picks the list** (owner, 2026-12-26: "for the task list you should also be able to select the
+  tasklist on the topright somewhere like the notes allows it"; the one part of root [S-24560]): the chevron before the search
+  icon opens All accounts (with two or more), then under each account's name its Today and its lists, under This PC the lists
+  kept here, and New list, made on this PC. A pick writes what the page's switches write (`Source`, `AccountIds`, `Lists`,
+  `LocalListIds`), so both always say the same: a list is shown alone, All accounts is each one's default list (this PC's lists
+  stay beside them where they were). The page may switch several on: the menu then checks each one shown, All accounts alone
+  while that is what it is. An account to sign in again, whose lists cannot be read or are still read says so in their place. A
+  chosen list that is gone checks nothing and the widget says so as before. The names over the groups stand only where the lists
+  could be another's. Rules `TaskPicks`; renders `--state picker`, `pickerMany`. Tests `TaskPicksTests.S24563_`.
 - **[S-20399]** **New tasks at the top is asked only where it does something** (owner, 2026-12-22, WR-136: "settings that do
   nothing"): not over several lists ([S-18855]: sorted by due date), and not over one list of a read-only account that stands
   as its account gives it. Dragged, that list has an order of the widget's own ([S-598]) which the setting places new tasks in,

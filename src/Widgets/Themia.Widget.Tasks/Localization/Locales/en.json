@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} late",
   "tasks.phrase.open": "{count} open",
-  "tasks.phrase.today": "{count} today"
+  "tasks.phrase.today": "{count} today",
+  "tasks.chooseList": "Choose a list"
 }

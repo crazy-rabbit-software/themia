@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} தாமதம்",
   "tasks.phrase.open": "{count} முடிக்காதவை",
-  "tasks.phrase.today": "இன்று {count}"
+  "tasks.phrase.today": "இன்று {count}",
+  "tasks.chooseList": "பட்டியலைத் தேர்ந்தெடு"
 }

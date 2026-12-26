@@ -76,5 +76,6 @@
   },
   "tasks.phrase.late": "เลยกำหนด {count}",
   "tasks.phrase.open": "ค้าง {count}",
-  "tasks.phrase.today": "วันนี้ {count}"
+  "tasks.phrase.today": "วันนี้ {count}",
+  "tasks.chooseList": "เลือกรายการ"
 }

@@ -76,5 +76,6 @@
   },
   "tasks.phrase.late": "{count} quá hạn",
   "tasks.phrase.open": "{count} chưa xong",
-  "tasks.phrase.today": "{count} hôm nay"
+  "tasks.phrase.today": "{count} hôm nay",
+  "tasks.chooseList": "Chọn danh sách"
 }

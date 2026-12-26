@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} en retard",
   "tasks.phrase.open": "{count} en cours",
-  "tasks.phrase.today": "{count} aujourd’hui"
+  "tasks.phrase.today": "{count} aujourd’hui",
+  "tasks.chooseList": "Choisir une liste"
 }

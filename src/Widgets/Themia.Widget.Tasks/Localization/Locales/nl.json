@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} te laat",
   "tasks.phrase.open": "{count} open",
-  "tasks.phrase.today": "{count} vandaag"
+  "tasks.phrase.today": "{count} vandaag",
+  "tasks.chooseList": "Kies een lijst"
 }

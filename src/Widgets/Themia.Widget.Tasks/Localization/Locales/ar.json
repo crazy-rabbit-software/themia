@@ -91,5 +91,6 @@
   },
   "tasks.phrase.late": "{count} متأخرة",
   "tasks.phrase.open": "{count} مفتوحة",
-  "tasks.phrase.today": "{count} اليوم"
+  "tasks.phrase.today": "{count} اليوم",
+  "tasks.chooseList": "اختر قائمة"
 }

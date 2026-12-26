@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} अतिदेय",
   "tasks.phrase.open": "{count} बाकी",
-  "tasks.phrase.today": "आज {count}"
+  "tasks.phrase.today": "आज {count}",
+  "tasks.chooseList": "सूची चुनें"
 }

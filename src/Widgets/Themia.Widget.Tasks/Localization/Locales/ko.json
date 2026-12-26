@@ -76,5 +76,6 @@
   },
   "tasks.phrase.late": "기한 지남 {count}개",
   "tasks.phrase.open": "남은 작업 {count}개",
-  "tasks.phrase.today": "오늘 {count}개"
+  "tasks.phrase.today": "오늘 {count}개",
+  "tasks.chooseList": "목록 선택"
 }

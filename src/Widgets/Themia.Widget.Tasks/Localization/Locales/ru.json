@@ -85,5 +85,6 @@
   },
   "tasks.phrase.late": "просрочено: {count}",
   "tasks.phrase.open": "открыто: {count}",
-  "tasks.phrase.today": "сегодня: {count}"
+  "tasks.phrase.today": "сегодня: {count}",
+  "tasks.chooseList": "Выберите список"
 }

@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} ఆలస్యం",
   "tasks.phrase.open": "{count} మిగిలినవి",
-  "tasks.phrase.today": "ఈ రోజు {count}"
+  "tasks.phrase.today": "ఈ రోజు {count}",
+  "tasks.chooseList": "జాబితాను ఎంచుకోండి"
 }

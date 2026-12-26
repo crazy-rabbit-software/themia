@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} vencidas",
   "tasks.phrase.open": "{count} pendientes",
-  "tasks.phrase.today": "{count} hoy"
+  "tasks.phrase.today": "{count} hoy",
+  "tasks.chooseList": "Elegir una lista"
 }

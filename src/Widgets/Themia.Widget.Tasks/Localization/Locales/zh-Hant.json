@@ -76,5 +76,6 @@
   },
   "tasks.phrase.late": "{count} 項逾期",
   "tasks.phrase.open": "{count} 項未完成",
-  "tasks.phrase.today": "今天 {count} 項"
+  "tasks.phrase.today": "今天 {count} 項",
+  "tasks.chooseList": "選擇清單"
 }

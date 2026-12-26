@@ -82,5 +82,6 @@
   },
   "tasks.phrase.late": "{count} restante",
   "tasks.phrase.open": "{count} deschise",
-  "tasks.phrase.today": "{count} azi"
+  "tasks.phrase.today": "{count} azi",
+  "tasks.chooseList": "Alege o listă"
 }

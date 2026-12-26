@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} sun makara",
   "tasks.phrase.open": "{count} a buɗe",
-  "tasks.phrase.today": "{count} yau"
+  "tasks.phrase.today": "{count} yau",
+  "tasks.chooseList": "Zaɓi jeri"
 }

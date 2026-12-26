@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} überfällig",
   "tasks.phrase.open": "{count} offen",
-  "tasks.phrase.today": "{count} heute"
+  "tasks.phrase.today": "{count} heute",
+  "tasks.chooseList": "Liste auswählen"
 }

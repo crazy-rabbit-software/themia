@@ -76,5 +76,6 @@
   },
   "tasks.phrase.late": "期限切れ {count} 件",
   "tasks.phrase.open": "未完了 {count} 件",
-  "tasks.phrase.today": "今日 {count} 件"
+  "tasks.phrase.today": "今日 {count} 件",
+  "tasks.chooseList": "リストを選択"
 }

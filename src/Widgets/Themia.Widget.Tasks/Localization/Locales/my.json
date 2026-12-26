@@ -76,5 +76,6 @@
   },
   "tasks.phrase.late": "ရက်လွန် {count} ခု",
   "tasks.phrase.open": "{count} ခု ကျန်",
-  "tasks.phrase.today": "ယနေ့ {count} ခု"
+  "tasks.phrase.today": "ယနေ့ {count} ခု",
+  "tasks.chooseList": "စာရင်းတစ်ခု ရွေးပါ"
 }

@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count}টি দেরিতে",
   "tasks.phrase.open": "{count}টি বাকি",
-  "tasks.phrase.today": "আজ {count}টি"
+  "tasks.phrase.today": "আজ {count}টি",
+  "tasks.chooseList": "একটি তালিকা বেছে নিন"
 }

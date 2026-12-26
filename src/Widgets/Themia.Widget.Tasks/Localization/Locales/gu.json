@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} મોડાં",
   "tasks.phrase.open": "{count} બાકી",
-  "tasks.phrase.today": "આજે {count}"
+  "tasks.phrase.today": "આજે {count}",
+  "tasks.chooseList": "સૂચિ પસંદ કરો"
 }

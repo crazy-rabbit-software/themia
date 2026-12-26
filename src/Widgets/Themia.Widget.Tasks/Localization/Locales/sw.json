@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} zimechelewa",
   "tasks.phrase.open": "{count} hazijakamilika",
-  "tasks.phrase.today": "{count} leo"
+  "tasks.phrase.today": "{count} leo",
+  "tasks.chooseList": "Chagua orodha"
 }

@@ -66,6 +66,9 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
 
     /// <summary>The second way out of the no-account state: a list on this PC needs no account.</summary>
 
+    /// <summary>[S-24563] The title bar's picker of the lists (root [S-24560]).</summary>
+    private readonly HeadPicker _picker;
+
     private ITaskSource? _service;
 
     /// <summary>The lists on this PC the rows are read from: the service's (a debug render's own fixture).</summary>
@@ -133,6 +136,9 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
             _heading = on;
             UpdateKeyboard();
         };
+        var tools = new LineParts();
+        _picker = new HeadPicker(tools, this, Glyphs.Task, () => TasksStr.Tasks_ChooseList.Text(), PickerLines, on => _surface?.RequestTextInput(on));
+        Head.Trail = tools;
         _frame.BodySized = Sized;
         _frame.Over(_list);
         _frame.SmallList(_small);
@@ -223,6 +229,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
     {
         _list.Relabel();
         _frame.Relabel();
+        _picker.Relabel();
         UpdateStatus();
         Render();
     }
@@ -258,13 +265,14 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
     ]);
 
     /// <summary>
-    /// The card's menu: Refresh and Rename list…, both in its bar. [S-1746] The layout and completed tasks shown or hidden are how the
+    /// The card's menu: Refresh and Rename list…, both in its bar, [S-24562] and the picker where the bar has none standing. [S-1746] The layout and completed tasks shown or hidden are how the
     /// widget looks: they are in its settings only.
     /// </summary>
     public IReadOnlyList<WidgetAction> ContextActions =>
         [
             .. !IsLocal && HeldFeeds.Any() ? [new WidgetAction(Glyphs.Refresh, KitFreshness.RefreshLabel(Strings.Current, Outcomes(), DateTimeOffset.Now), Refresh)] : (WidgetAction[])[],
             .. RenameAction(),
+            .. !_detached && _service is not null ? _picker.Actions : [],
         ];
 
     // ---- which list --------------------------------------------------------------------------------
@@ -295,6 +303,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
             return;
         }
 
+        WarmPicker();
         if (IsLocal)
         {
             _localListId = LocalShown.FirstOrDefault()?.Id;

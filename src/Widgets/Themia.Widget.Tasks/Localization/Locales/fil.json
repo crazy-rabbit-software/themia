@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} lampas na",
   "tasks.phrase.open": "{count} di pa tapos",
-  "tasks.phrase.today": "{count} ngayong araw"
+  "tasks.phrase.today": "{count} ngayong araw",
+  "tasks.chooseList": "Pumili ng listahan"
 }

@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} വൈകി",
   "tasks.phrase.open": "{count} ബാക്കി",
-  "tasks.phrase.today": "ഇന്ന് {count}"
+  "tasks.phrase.today": "ഇന്ന് {count}",
+  "tasks.chooseList": "ഒരു ലിസ്റ്റ് തിരഞ്ഞെടുക്കുക"
 }

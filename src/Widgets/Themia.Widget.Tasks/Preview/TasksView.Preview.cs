@@ -4,6 +4,7 @@ using Themia.Core.Accounts;
 using Themia.Core.Model;
 using Themia.Core.Tasks;
 using Themia.Sdk.Samples;
+using Themia.Widget.Tasks;
 
 namespace Themia.App.Widgets;
 
@@ -17,11 +18,12 @@ namespace Themia.App.Widgets;
 /// open, <c>searching</c> with words typed, <c>searchClosed</c> typed in and closed again, <c>title</c> the list's name being
 /// renamed, each over the sample. [S-18855] <c>every</c>: three accounts merged, sorted by due date, each row's list name (two
 /// accounts' lists both called "Tasks" say their account instead), a CalDAV account's rows read-only, the add row to the first
-/// account that takes tasks.
+/// account that takes tasks. [S-24563] <c>picker</c>, the title bar's picker open over three accounts (one to sign in again) and this
+/// PC, and <c>pickerMany</c>, over an account of many lists with words typed in its search box.
 /// </summary>
 internal sealed partial class TasksView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "few", "empty", "done", "stale", "failed", "nolocal", "caldav", "adding", "typing", "renaming", "search", "searching", "searchClosed", "title", "every", "everyPc"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "few", "empty", "done", "stale", "failed", "nolocal", "caldav", "adding", "typing", "renaming", "search", "searching", "searchClosed", "title", "every", "everyPc", "picker", "pickerMany"];
 
     /// <summary>Words wider than any row, typed into a box: they scroll in it, never wrap it taller.</summary>
     private const string LongWords = "Pick up the parcel from the post office before it closes at six";
@@ -43,6 +45,12 @@ internal sealed partial class TasksView : IWidgetPreviewState
             _local = new MemoryTaskLists([new LocalTaskList("pc", "Shopping", [new("p1", "Buy milk", false), new("p2", "Bring the bottles back", false)])]);
             Render();
             return Task.CompletedTask;
+        }
+
+        if (state is "picker" or "pickerMany")
+        {
+            _ = ShowSampleAsync();
+            return ShowPickerAsync(many: state == "pickerMany");
         }
 
         if (state == "nolocal")
@@ -169,6 +177,26 @@ internal sealed partial class TasksView : IWidgetPreviewState
 
         ShowLocalSample(tasks, showCompleted: state == "done");
         return Task.CompletedTask;
+    }
+
+    /// <summary>The picker open over sample lists once the card is laid out; a pick changes nothing.</summary>
+    private async Task ShowPickerAsync(bool many)
+    {
+        for (var i = 0; i < 20 && (XamlRoot is null || ActualWidth <= 0); i++)
+        {
+            await Task.Delay(50).ConfigureAwait(true);
+        }
+
+        TaskPickAccount[] accounts =
+        [
+            new("work", "Work", [new("w1", "Tasks", true), new("w2", "Invoices", false), .. many ? Enumerable.Range(1, 14).Select(i => new TaskListInfo("m" + i, "Project " + i, false)) : []]),
+            new("home", "Home", [new("h1", "My Tasks", true), new("h2", "Groceries", false)]),
+            new("cloud", "Nextcloud", null, TasksStr.WidgetsC_Tasks_Settings_List_SignInAgain.Text()),
+        ];
+        _picker.Show(TaskPicks.Lines((TasksConfig)_config.Clone(), accounts, _local?.Lists ?? [], writable: true, static () => { }, static () => string.Empty), many ? "home" : string.Empty);
+
+        // What is typed reaches the lines a moment after the menu opened.
+        await Task.Delay(300).ConfigureAwait(true);
     }
 
     /// <summary>

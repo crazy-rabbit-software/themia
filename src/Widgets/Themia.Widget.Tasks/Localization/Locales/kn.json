@@ -79,5 +79,6 @@
   },
   "tasks.phrase.late": "{count} ತಡ",
   "tasks.phrase.open": "{count} ಬಾಕಿ",
-  "tasks.phrase.today": "ಇಂದು {count}"
+  "tasks.phrase.today": "ಇಂದು {count}",
+  "tasks.chooseList": "ಪಟ್ಟಿ ಆಯ್ಕೆಮಾಡು"
 }
