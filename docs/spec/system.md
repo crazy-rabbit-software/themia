@@ -1133,8 +1133,8 @@ Shared strings in `Locales/widgets-details`.
   gains `Plus` (VK_ADD, VK_OEM_PLUS), `Minus` (VK_SUBTRACT, VK_OEM_MINUS), `Mute` (M without Shift).
 - **[S-1226]** Volume keys: arrows and +/− step 2 points, Page Up/Down 10, Home/End to 0/100
   ([S-2733]), M or Space mute. Ignored when `AllowControl` is off.
-- **[S-1228]** Mixer rows by room: apps holding a session but silent are drawn dimmed; with
-  `OnlyActive`, the silent apps it hid follow the list dimmed when all playing rows fit. The mixer is
+- **[S-1228]** Apps holding a session but silent are drawn dimmed; with **Only apps playing now** (`OnlyActive`) they are not there,
+  however much room is left (2026-12-26: they filled it, and the setting changed nothing). The mixer is
   its rows and nothing else at any size: no device line (was: name, "N playing", chevron).
 - **[S-1233]** Previews never write (sliders, buttons, keys and device picks are inert); they read
   the machine.

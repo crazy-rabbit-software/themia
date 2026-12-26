@@ -37,7 +37,7 @@ public abstract class DriveMetricModule(string key)
 }
 
 /// <summary>[S-14670] What one drive fact card remembers: its drive (empty: the system drive).</summary>
-public abstract class DriveMetricConfig(string key) : MetricConfig, IDriveChoice
+public abstract class DriveMetricConfig(string key) : MetricConfig, IDriveChoice, ILightsAlone
 {
     /// <summary>The fact its kind shows.</summary>
     [JsonIgnore]

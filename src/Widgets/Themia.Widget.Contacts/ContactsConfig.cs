@@ -157,7 +157,7 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout, IHeade
 /// [S-16973] The Contact widget: one person the user picked (owner, 2026-11-23: "contact should get a single too"). Empty: none
 /// picked yet, so it waits to be set up ([S-20521]). It has no style: what its card shows of them is [S-23671]'s.
 /// </summary>
-public sealed class ContactConfig : ContactsBaseConfig, IHeaded
+public sealed class ContactConfig : ContactsBaseConfig, IHeaded, ILightsAlone
 {
     /// <summary>[S-23670] What its title bar remembers: where it stands, whether and how it rolls up.</summary>
     public HeadConfig Head { get; set; } = new();

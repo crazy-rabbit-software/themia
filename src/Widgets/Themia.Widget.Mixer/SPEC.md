@@ -64,7 +64,7 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `ico
   is one kind of list, a stack of sliders. Tests
   `MixerItemsTests.S20025_`, `MixerMenuTests`.
 - **[S-11309]** **A list.** The card shows as many apps as it reaches and a resize stores none ([S-14500], [S-14502]): the
-  playing apps, the rest a scroll away; the quiet apps fill the rows left ([S-1228], `MixerLayout.Quiet`). Its Rows setting is
+  playing apps, the rest a scroll away; the quiet apps under them, none with Only apps playing now ([S-1228]). Its Rows setting is
   retired by [S-20025]. Tests `MixerItemsTests.S11309_`. The keyboard's cursor is the
   list's ring; an item has the item layer's hover. Render `--state sample` (five apps, Edge's two sessions grouped, Discord
   silent, Steam muted), `one`, `three` (62, 100 and 0 %), `six` (one of them muted), `long` (a name past its room),

@@ -1816,6 +1816,8 @@ module's `FenceTests`.
   without one on a light ground, [S-13709]), never the app-wide item text; on an item background that covers its ground (half
   opaque or more, `SelectionLook.CoversFrom`) black or white, whichever reads. A chosen colour draws the name with no shadow.
   Tests `FenceLookTests.S20215_`.
+- **[S-24289]** **The files a fence finds**, which it draws itself, wear its item text as the desktop's icons in it do (2026-12-26: they stayed
+  the theme's). `--check settings --kinds fence` drives it.
 - **[S-20219]** **An item on a card of its own is as round as that card**: on a Transparent fence its fill, hover and selection take the
   card's corners (`FenceItemInk.Radius`, `IconSurface.Radius`, `FenceView.ApplyCorners`), no square past a round corner; so do the items of any
   Transparent list (`IGroundCorners`, which the card answers); on the

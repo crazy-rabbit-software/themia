@@ -119,8 +119,14 @@ public sealed class BluetoothConfig : WidgetConfig, IItemListLayout, IHeaded, II
     /// <summary>
     /// [S-3256] [S-19002] The connection word is offered only where the list can hold a device that is not connected: while
     /// only connected devices are listed every item would say "Connected" (the icon's colour still does, [S-3961]).
+    /// [S-24288] And each word only in a kind of list with a place for it: a column says no word, a cell or a short line no signal.
     /// </summary>
-    bool Themia.Sdk.Parts.IHasDetails<BluetoothDetail>.Offers(BluetoothDetail detail) => !(detail == BluetoothDetail.Connection && ConnectedOnly);
+    bool Themia.Sdk.Parts.IHasDetails<BluetoothDetail>.Offers(BluetoothDetail detail) => detail switch
+    {
+        BluetoothDetail.Connection => !ConnectedOnly && Style != ItemStyle.Columns,
+        BluetoothDetail.Signal => Style is ItemStyle.List or ItemStyle.Table or ItemStyle.Standing,
+        _ => true,
+    };
 
     /// <summary>
     /// [S-3794] How often the list is redrawn: every 30 seconds, not a setting. The radios are the host's to read, on its
@@ -157,7 +163,7 @@ public sealed class BluetoothConfig : WidgetConfig, IItemListLayout, IHeaded, II
 }
 
 /// <summary>[S-16662] One paired Bluetooth device's widget: which device, and how its battery is drawn.</summary>
-public sealed class BluetoothDeviceConfig : WidgetConfig, IHeaded, IMeterStyle
+public sealed class BluetoothDeviceConfig : WidgetConfig, IHeaded, IMeterStyle, ILightsAlone
 {
     /// <summary>[S-21672] What its title bar remembers; the title is the device's name until the user gives it another.</summary>
     public HeadConfig Head { get; set; } = new();

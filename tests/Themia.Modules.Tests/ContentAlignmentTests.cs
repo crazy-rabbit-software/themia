@@ -167,6 +167,15 @@ public sealed partial class ContentAlignmentTests
         Assert.True(QuickSet.For(state, selection, view.Id).CanScale);
     }
 
+    /// <summary>[S-24287] A fence is drawn at 1 too (its cells are the icon grid's): a Scale line would change nothing.</summary>
+    [Fact]
+    public void S24287_a_fence_alone_is_offered_no_scale()
+    {
+        var (state, view, selection) = Selected(Widget(new WidgetId("fence")));
+        Assert.False(QuickSet.For(state, selection, view.Id).CanScale);
+        Assert.Equal(1.0, WidgetScale.For(view.Design.Widgets[0], 1.5));
+    }
+
     [Fact]
     public void S6584_the_line_is_not_offered_for_a_widget_with_nothing_to_align_in_its_style()
     {

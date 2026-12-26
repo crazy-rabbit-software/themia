@@ -21,7 +21,6 @@ namespace Themia.Core.Model;
 /// <param name="ItemText">[S-6544] Their own item text colours (none: they follow the app-wide one), or null when they differ.</param>
 /// <param name="CanAlign">[S-6584] Whether any selected widget can align its content in its style ([S-6581]); the Alignment line is not shown without.</param>
 /// <param name="Align">[S-6584] Where the widgets that can align draw their content, or null when they differ.</param>
-/// <param name="HasItemText">[S-6574] Whether any selected widget draws items with text on them (not tracks only); the Item text line is not shown without.</param>
 /// <param name="BackgroundImage">[S-6593] Their background image's path (empty: none), or null when they differ.</param>
 /// <param name="CommonKind">[S-2341] The kind every selected widget is of (the selection's entry says "2 × Clock"); null when they differ, [S-16684] or are its different presets.</param>
 /// <param name="CanScale">[S-6532] Whether any selected widget takes a scale of its own: a desktop icon is drawn at 1 always, so the Scale line is not shown for icons alone.</param>
@@ -39,7 +38,6 @@ public sealed record QuickSetOffer(
     ColourPair? ItemText = null,
     bool CanAlign = false,
     ContentAlign? Align = null,
-    bool HasItemText = true,
     string? BackgroundImage = "",
     bool RemovesFromView = false,
     WidgetId? CommonKind = null,
@@ -142,12 +140,9 @@ public static class QuickSet
 
         // [S-6531] Read as stored, so two widgets at the same percentage always share it.
         var scale = Common(widgets.Select(w => WidgetScale.Normalise(w.Scale)));
-        var canScale = widgets.Exists(w => w.Config is not IDesktopItemConfig);
+        var canScale = widgets.Exists(w => WidgetScale.Applies(w.Config));
 
-        // [S-6574] The item text of the widgets whose items carry text: a track has none.
-        var withText = withItems.Where(ItemKinds.DrawsText).ToList();
-        var hasItemText = withText.Count > 0;
-        var itemText = CommonItemText(hasItemText ? withText : widgets);
+        var itemText = CommonItemText(hasItems ? withItems : widgets);
 
         // [S-6584] The alignment the widgets that can align draw with: the others have none to show.
         var aligned = widgets.Where(ContentAlignment.Applies).ToList();
@@ -160,10 +155,10 @@ public static class QuickSet
         if (widgets.Count == 1)
         {
             var only = widgets[0];
-            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, hasItemText, image, removes, kind, canScale) { Ground = ground, PaintsCard = painting.Count > 0, CommonPick = pick, IsList = isList };
+            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, removes, kind, canScale) { Ground = ground, PaintsCard = painting.Count > 0, CommonPick = pick, IsList = isList };
         }
 
-        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, hasItemText, image, removes, samePick is not null ? kind : null, canScale) { Ground = ground, PaintsCard = painting.Count > 0, CommonPick = samePick, IsList = isList };
+        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, removes, samePick is not null ? kind : null, canScale) { Ground = ground, PaintsCard = painting.Count > 0, CommonPick = samePick, IsList = isList };
     }
 
     /// <summary>
@@ -308,8 +303,8 @@ public static class QuickSet
     public static int SetItemText(ViewState view, IEnumerable<string> ids, ColourPair colours)
     {
         ArgumentNullException.ThrowIfNull(colours);
-        // [S-6571] [S-6574] Only on widgets whose items carry text now: a track has none to colour.
-        return Apply(view, ids, w => ItemKinds.DrawsText(w)
+        // [S-6571] Only on widgets that draw items now.
+        return Apply(view, ids, w => ItemKinds.Draws(w)
             && !w.ItemTextColours.SameAs(colours)
             && Set(() => w.ItemTextColours = colours));
     }

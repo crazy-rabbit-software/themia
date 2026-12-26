@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Themia.Modules.Tests;
 
-/// <summary>[S-6570] [S-6571] [S-6572] [S-6573] [S-6574] Which widgets have items, and the item background a selection is offered, asked of the catalogue with every module of the build installed. Moved from Core's ItemKindsTests, unchanged in what they assert.</summary>
+/// <summary>[S-6570] [S-6571] [S-6572] [S-6573] Which widgets have items, and the item background a selection is offered, asked of the catalogue with every module of the build installed. Moved from Core's ItemKindsTests, unchanged in what they assert.</summary>
 public sealed class ItemKindsHostTests
 {
 
@@ -96,38 +96,65 @@ public sealed class ItemKindsHostTests
         Assert.Equal(draws ? 1 : 0, QuickSet.SetItemBackground(view, ["w0"], FillChoice.Transparent()));
     }
 
-    [Fact]
-    public void S6570_S16509_now_playings_one_item_is_its_face_light_with_no_text_of_the_items()
+    /// <summary>[S-24287] A face that only lights under the pointer paints nothing at rest: no line that would colour nothing.</summary>
+    [Theory]
+    [InlineData("brightness")]
+    [InlineData("drive")]
+    [InlineData("driveUsed")]
+    [InlineData("driveFree")]
+    [InlineData("driveCapacity")]
+    [InlineData("driveFileSystem")]
+    [InlineData("driveType")]
+    [InlineData("bluetoothDevice")]
+    [InlineData("contact")]
+    [InlineData("header")]
+    [InlineData("icon")]
+    [InlineData("music")]
+    [InlineData("volume")]
+    [InlineData("text")]
+    [InlineData("meeting")]
+    [InlineData("weatherForecast")]
+    [InlineData("calendarWeek")]
+    [InlineData("calendarStrip")]
+    [InlineData("calendarYear")]
+    public void S24287_a_face_that_only_lights_has_no_item_lines(string kind)
     {
-        // [S-16509] The face is one item that lights where a click opens the player: the item background reaches it, the
-        // item text does not (its texts and its seek bar, the Track role's rail, are its own).
-        Assert.True(ItemKinds.Has(new WidgetId("music")));
-        var (state, view, selection) = Selected(new WidgetId("music"));
-        Assert.True(ItemKinds.Draws(view.Design.Widgets[0]));
-        Assert.False(ItemKinds.DrawsText(view.Design.Widgets[0]));
-        _ = (state, selection);
+        Assert.True(ItemKinds.Has(new WidgetId(kind)));
+        foreach (var style in WidgetStyles.For(new WidgetId(kind)).Select(s => (int?)s.Value).DefaultIfEmpty(null))
+        {
+            var (state, view, selection) = Selected(new WidgetId(kind));
+            if (style is { } value)
+            {
+                WidgetStyles.Set(view.Widgets[0].Config, value);
+            }
+
+            var offer = QuickSet.For(state, selection, view.Id);
+            Assert.False(offer.HasItems);
+        }
+    }
+
+    /// <summary>[S-24287] Screen time apps: the list's rows are items, the graphs' apps only light.</summary>
+    [Theory]
+    [InlineData("list", true)]
+    [InlineData("bars", false)]
+    [InlineData("columns", false)]
+    [InlineData("split", false)]
+    [InlineData("gauge", false)]
+    [InlineData("areas", false)]
+    public void S24287_of_screen_time_apps_the_list_alone_has_items(string style, bool draws)
+    {
+        var widget = Styled(new WidgetId("screenTimeApps"), style);
+        Assert.Equal(draws, ItemKinds.Draws(widget));
     }
 
     [Fact]
-    public void S6574_items_with_no_text_of_their_own_take_a_background_but_no_text_colour()
-    {
-        var (state, view, selection) = Selected(new WidgetId("music"));
-
-        var offer = QuickSet.For(state, selection, view.Id);
-        Assert.True(offer.HasItems);
-        Assert.False(offer.HasItemText);
-        Assert.Equal(0, QuickSet.SetItemText(view, ["w0"], ColourPair.Of("#FFFFFF")));
-        Assert.Equal(string.Empty, view.Widgets[0].ItemTextColours.Dark);
-    }
-
-    [Fact]
-    public void S6574_a_mixed_selection_offers_the_text_colour_for_the_widgets_whose_items_carry_text()
+    public void S6572_a_mixed_selection_offers_the_text_colour_for_the_widgets_that_draw_items()
     {
         var (state, view, selection) = Selected(new WidgetId("music"), new WidgetId("tasks"));
         view.Widgets[1].ItemTextColours = ColourPair.Of("#123456");
 
         var offer = QuickSet.For(state, selection, view.Id);
-        Assert.True(offer.HasItemText);
+        Assert.True(offer.HasItems);
         Assert.Equal("#123456", offer.ItemText!.Dark);
 
         Assert.Equal(1, QuickSet.SetItemText(view, ["w0", "w1"], ColourPair.Of("#FFFFFF")));

@@ -27,7 +27,7 @@ public enum DriveShows
 /// [S-4670] [S-16646] [S-17420] One drive's widget, whatever it shows (any drive, a USB stick, a network drive): what it
 /// shows and which drive. Its layout is the system meters' choice of two ([S-22600]).
 /// </summary>
-public sealed class DriveConfig : WidgetConfig, IDriveChoice, IHeaded, IMeterStyle
+public sealed class DriveConfig : WidgetConfig, IDriveChoice, IHeaded, IMeterStyle, ILightsAlone
 {
     /// <summary>[S-20290] What its title bar remembers.</summary>
     public HeadConfig Head { get; set; } = new();

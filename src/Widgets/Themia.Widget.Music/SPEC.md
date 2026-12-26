@@ -68,9 +68,9 @@ folding back `ResetFoldTests`.
   Tests `MusicConfigTests.S16518_`.
 - **[S-16509]** **The hover lights what opens** (WR-13; the audit of 2026-11-22: the hover lit nothing): the face is one
   item, the card edge to edge (`ItemMark`), whose light (the item layer's row fill, over the art and under the texts)
-  shows at rest, under the pointer and pressed while a click opens the player ([S-2030]); with nothing to open it is
-  clear. A button or the seek bar under the pointer lights alone: the face's light goes back to rest there. The item
-  background reaches the light, the item text nothing (`IDrawsItems.DrawsItemText` false). It is no item of a list to the
+  shows under the pointer and pressed while a click opens the player ([S-2030]); at rest and with nothing to open it is
+  clear. A button or the seek bar under the pointer lights alone: the face's light goes back to rest there. Its
+  page offers no item background and no item text (`ILightsAlone`, [S-24287]). It is no item of a list to the
   layout dump ([S-16514]): the checks measure the face's parts, and the cover is a picture (`PictureMark`). Renders' `--hover` light the
   face or a button's own hover state (a preview's bar seeks nothing and takes no pointer: the face lights over it). Tests `ItemKindsHostTests.S6570_S16509_`.
 - **[S-16515]** **Every state in every style, and the element sets as states** (the audit of 2026-11-23: the other

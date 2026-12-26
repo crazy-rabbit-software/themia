@@ -124,7 +124,7 @@ public sealed class CalendarWidgetConfig : CalendarKindConfig, IStyled
 /// its range, paging and keys (<see cref="CalendarStyle.Week"/>). The columns (<see cref="CalendarWeekConfig"/>) and the strip
 /// (<see cref="CalendarStripConfig"/>) show other things of that week, so each is a widget of its own (WR-85).
 /// </summary>
-public abstract class CalendarWeekDaysConfig : CalendarKindConfig
+public abstract class CalendarWeekDaysConfig : CalendarKindConfig, ILightsAlone
 {
     [JsonIgnore]
     public override CalendarStyle Layout => CalendarStyle.Week;
@@ -301,7 +301,7 @@ public sealed class CalendarYearParts : IPartTable<CalendarYearPart>
 }
 
 /// <summary>[S-17687] The year calendar (kind <c>calendarYear</c>): its twelve small months, squares or day numbers.</summary>
-public sealed class CalendarYearConfig : CalendarKindConfig, IHasParts<CalendarYearPart>
+public sealed class CalendarYearConfig : CalendarKindConfig, IHasParts<CalendarYearPart>, ILightsAlone
 {
     [JsonIgnore]
     public override CalendarStyle Layout => CalendarStyle.Year;

@@ -355,12 +355,7 @@ public static class SelectionPage
         if (offer.HasItems)
         {
             lines.Add((AppearanceLine.Items, true));
-
-            // [S-6574] The text on items: not where every item drawn is a track, which it never reaches.
-            if (offer.HasItemText)
-            {
-                lines.Add((AppearanceLine.ItemText, true));
-            }
+            lines.Add((AppearanceLine.ItemText, true));
         }
 
         lines.Add((AppearanceLine.Image, offer.HasCard));

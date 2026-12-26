@@ -50,6 +50,8 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   **Connection** switch is not on the page. Its value is kept: with every
   paired device listed again the switch is back as it was (user request 2026-10-19: no option that
   changes nothing).
+- **[S-24288]** **Each word is offered where the list says it** (2026-12-26, the settings check): Connection in every kind of list but Columns,
+  Signal strength in a List, a Table and Standing; the cells, the short lines and the columns have no place for it. Tests `BluetoothMenuTests.S24288_`.
 - **[S-19013]** `BluetoothDetail` Connection (shown) and Signal (left out on a new
   card: a short LE scan a refresh); the list does not offer Connection while it
   lists connected devices only ([S-3256]). (SPEC PARTS, [S-19010], [S-19011].)

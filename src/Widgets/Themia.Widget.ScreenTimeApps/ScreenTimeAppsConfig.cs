@@ -35,8 +35,11 @@ public enum ScreenTimeAppsStyle
 /// screen-time widget shares live in their own file on this machine ([S-459], [S-3322]). Every property is stored; copy each
 /// in <see cref="Clone"/>.
 /// </summary>
-public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, IStyled, IHeaded
+public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, IStyled, IHeaded, IDrawsItems
 {
+    /// <summary>[S-24287] The list's rows alone are items at rest; the graphs' apps only light.</summary>
+    bool IDrawsItems.DrawsItems => Style == ScreenTimeAppsStyle.List;
+
     private static readonly IReadOnlyList<StyleOption> AppStyles =
     [
         StyleOption.Of(ScreenTimeAppsStyle.Bars, ScreenTimeAppsStr.ScreenTimeApps_StyleBars.Local(), 0xE8FD),

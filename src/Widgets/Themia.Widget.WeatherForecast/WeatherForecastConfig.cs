@@ -41,7 +41,7 @@ public sealed class RetiredForecastStyles : IRetiredStyles<ForecastStyle>
 /// questions: what is it like out, and which days are good. Beside its place it remembers its style and its title bar alone: the width of its
 /// card decides which parts of a day show.
 /// </summary>
-public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, IListLayout, IHeaded, IShowsFormats
+public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, IListLayout, IHeaded, ILightsAlone, IShowsFormats
 {
     /// <summary>[S-24370] Each day's high and low.</summary>
     WidgetFormats IShowsFormats.Formats => WidgetFormats.Temperature;

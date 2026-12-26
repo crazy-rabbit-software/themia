@@ -11,8 +11,7 @@ namespace Themia.Core.Widgets;
 /// Stated by each widget's descriptor (<see cref="WidgetTraits.HasItems"/>, [S-6905]); it cannot
 /// drift from the views: <c>ItemKindsTests</c> scans every view's source (and the shared parts it
 /// uses) and fails when a kind that says it has none paints an item, or one that says it has some does not.
-/// [S-6573] A widget of such a kind may still draw none in its current style or state, or only
-/// tracks ([S-6574]): its config says so (<see cref="IDrawsItems"/>).
+/// [S-6573] A widget of such a kind may still draw none in its current style or state: its config says so (<see cref="IDrawsItems"/>).
 /// </para>
 /// </summary>
 public static class ItemKinds
@@ -25,8 +24,4 @@ public static class ItemKinds
         ArgumentNullException.ThrowIfNull(widget);
         return Has(widget.Kind) && (widget.Config is not IDrawsItems own || own.DrawsItems);
     }
-
-    /// <summary>[S-6574] Whether the item text colour reaches anything on <paramref name="widget"/> now: items that are not all tracks.</summary>
-    public static bool DrawsText(WidgetInstance widget)
-        => Draws(widget) && (widget.Config is not IDrawsItems own || own.DrawsItemText);
 }
