@@ -84,7 +84,7 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
         {
             _lease = _brightness.Acquire(Lay);
 
-            // [S-4448] A monitor says nothing when its level moves: look every second while the widget shows.
+            // [S-4448] A monitor says nothing when its level moves: look every few seconds while the widget shows.
             _look = ticker.Subscribe(BrightnessRules.LookEvery, OnLook);
         }
         else if (!_preview.Ready)

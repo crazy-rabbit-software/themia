@@ -273,6 +273,10 @@ public class WindowsPanelsTests
     private static readonly BrightnessDisplay Monitor = new(@"\\.\DISPLAY2", BrightnessPath.Ddc, 30);
 
     [Fact]
+    public void S4448_the_monitors_are_asked_every_five_seconds_no_oftener()
+        => Assert.Equal(TimeSpan.FromSeconds(5), BrightnessRules.LookEvery);
+
+    [Fact]
     public void S4447_the_screens_choice_is_offered_only_where_it_changes_what_is_dimmed()
     {
         var one = new Themia.App.Services.Brightness.BrightnessSnapshot(true, [Panel]);

@@ -68,9 +68,11 @@ public static class BrightnessRules
 
     /// <summary>
     /// [S-4448] How often a shown brightness widget looks at the monitors that announce nothing (DDC/CI): a level moved by
-    /// the monitor's buttons or another program is on the slider within a second.
+    /// the monitor's buttons or another program is on the slider within five
+    /// seconds, and at once when the pointer comes onto the widget. Every second (until 2026-12-26) cost more than any graph: a
+    /// monitor takes long to answer.
     /// </summary>
-    public static TimeSpan LookEvery { get; } = TimeSpan.FromSeconds(1);
+    public static TimeSpan LookEvery { get; } = TimeSpan.FromSeconds(5);
 
     /// <summary>
     /// [S-4441] A monitor's own reading (<c>GetMonitorBrightness</c>: minimum, current, maximum) in
