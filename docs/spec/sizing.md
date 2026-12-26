@@ -607,7 +607,8 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
 - **[S-23302]** **Rolled up it stays** (`HeadView.TrailStays`): it acts on the widget itself, where a list's tools go with their list.
 - **[S-21514]** **The bar** (`TimeBar`, `TimeBars`) is the meters' thick bar ([S-22612]), its corners half its height, 12 at most: one share filled in the accent over
   its track; or sections 2 apart, each in its own colour and strength, round only at the bar's two ends; or a chart of equal columns from the foot. Nothing is
-  written on it. Names of its sections stand under them where the bar keeps 12, in the longest wording whose names all stay apart. A tick
+  written on it. Names of its sections stand under them where the bar keeps 12, in the longest wording whose names all stay apart; a bar with
+  names runs the way the language is written, as they do (`TimeBar.RunsWithText`), any other left to right ([S-1113]). A tick
   writes only the stretch that changed.
 - **[S-21515]** **A title bar's aside** (`HeadView.Aside`): regular secondary words after the title ("2 of 4"), no part of the name. It stands only where the
   whole title, it and the time fit (`TimeFrameLayout.Aside`), so it is the first to leave.

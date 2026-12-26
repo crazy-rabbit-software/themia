@@ -32,7 +32,7 @@ rules and the book under its config are the module host's `AlarmTests`.
   Dismiss while it rings, Dismiss while it is snoozed. Test `AlarmShownTests.S23303_`.
 - **[S-21521]** **The week as its bar** (the owner's pick, 2026-12-25: "Week with day names"): seven sections from the region's first day, the next ring's in the
   accent, the other days it rings on faded, all of them grey while it is off; under each its day in two letters, else one, the next ring's in the primary text. One that rings
-  once has its one day. Tests `AlarmShownTests.S21521_`.
+  once has its one day. In a right-to-left language days and names run from the right. Tests `AlarmShownTests.S21521_`.
 - **[S-4630]** Keys: Space or Enter switch the alarm, or dismiss it while it rings or is snoozed; S
   snoozes it while it rings; Escape lets go. The minute tick turns "Today" into "Tomorrow".
 - **[S-4631]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
