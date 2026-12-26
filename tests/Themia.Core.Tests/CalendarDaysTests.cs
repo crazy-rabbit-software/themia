@@ -131,10 +131,10 @@ public sealed class CalendarDaysTests
         var events = new[] { Meeting("today", at.AddHours(2)), Meeting("tomorrow", at.AddDays(1)) };
 
         var (first, last) = CalendarRules.ViewRange(CalendarStyle.Agenda, Today, Today, new CalendarPeriod(WeekStartDay.Monday, AgendaDays: 1));
-        var groups = CalendarRules.Agenda(events, [], first, last, Utc, 100, at);
+        var scope = new Themia.Sdk.Schedule.EventScope(at, Utc, Themia.Core.Localization.Locale.En, _ => null, _ => string.Empty);
+        var lines = Themia.Sdk.Schedule.EventRows.Lines(events, [], first, last, scope, new Themia.Sdk.Schedule.EventListing(EachDay: true), 100);
 
-        var day = Assert.Single(groups);
-        Assert.Equal(Today, day.Day);
-        Assert.Equal("today", Assert.Single(day.Items).Event!.Id);
+        var line = Assert.Single(lines, l => l.IsItem);
+        Assert.Equal((Today, "today"), (line.Day, line.Row!.Event!.Id));
     }
 }

@@ -24,7 +24,7 @@ public sealed record AgendaLines(IReadOnlyList<Item> Items, IReadOnlyList<DateOn
     public static AgendaLines Of(BoardFacts facts, DateOnly last, int most, bool titled)
     {
         ArgumentNullException.ThrowIfNull(facts);
-        var lines = EventRows.Lines(facts.Events, facts.Birthdays, facts.Today, last, facts.Scope, new EventListing(), most);
+        var lines = EventRows.Lines(facts.Events, facts.Birthdays, facts.Today, last, facts.Scope, new EventListing(EachDay: true), most);
         return From(titled && lines is [{ Kind: EventLineKind.Heading }, ..] ? [.. lines.Skip(1)] : lines, facts.Today);
     }
 
@@ -63,7 +63,7 @@ public sealed record AgendaLines(IReadOnlyList<Item> Items, IReadOnlyList<DateOn
             switch (line.Kind)
             {
                 case EventLineKind.Heading:
-                    heading = new ItemHeading(line.Text, Current: line.Day == today);
+                    heading = new ItemHeading(line.Text, line.Unit, Current: line.Day == today);
                     break;
 
                 default:

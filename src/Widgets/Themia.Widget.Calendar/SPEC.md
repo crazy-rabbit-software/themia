@@ -300,7 +300,7 @@ the title bar says the period and one short figure at its right end, and the bod
 - **[S-21882]**..**[S-21887]**, **[S-21889]**..**[S-21893]**: *(Retired 2026-12-25 by [S-22910]..[S-22923]: no headline, no rows under a picture, no free time, no names on a track.)*
 - **[S-21895]**, **[S-21896]**: *(Retired 2026-12-25 by [S-22900], [S-22901].)*
 - **[S-21898]** **The agenda's list by days** (`AgendaLines` on the item base, `ItemList`): every event is an item of the lists' (focus, menu, keys). Today has no heading, every later day has one
-  (30 high); with nothing left today the title bar says the first day, or without one its heading does.
+  (30 high), tomorrow's with its date beside it ([S-24326], #156: "Tomorrow" alone did not say which day); what lasts several days stands under each of them ([S-571]); with nothing left today the title bar says the first day, or without one its heading does.
   Back and forward go to the first item of the day before and after (from the middle of a day back is its own first). A search's finds stand in the same list, today's under its
   heading too. Join is in its menu; a double-click opens the event. A day selected on the view takes the list to its first item, or the first after it ([S-3622]). Tests `BoardTests.S21898_`.
 

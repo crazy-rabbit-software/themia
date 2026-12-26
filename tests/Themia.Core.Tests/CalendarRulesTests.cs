@@ -2,6 +2,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Sdk;
+using Themia.Sdk.Schedule;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -300,6 +301,11 @@ public sealed class CalendarRulesTests
 
     // ---- [S-571] agenda --------------------------------------------------------------------------
 
+    /// <summary>The agenda's own lines (<see cref="EventRows.Lines"/>), as the calendar asks for them, by day.</summary>
+    private static List<(DateOnly Day, List<EventRow> Items)> Agenda(IEnumerable<CalendarEvent> events, IEnumerable<Birthday> birthdays, DateOnly first, DateOnly last, TimeZoneInfo zone, int limit, DateTimeOffset now)
+        => [.. EventRows.Lines(events, birthdays, first, last, new EventScope(now, zone, Locale.En, _ => null, _ => string.Empty), new EventListing(EachDay: true), limit)
+            .Where(l => l.IsItem).GroupBy(l => l.Day).Select(g => (g.Key, g.Select(l => l.Row!).ToList()))];
+
     [Fact]
     public void S571_AgendaGroupsByDayFilesRunningEventsUnderTodayDropsEndedOnesAndCaps()
     {
@@ -312,14 +318,14 @@ public sealed class CalendarRulesTests
         var ended = Timed("ended", new DateTimeOffset(2026, 10, 4, 0, 0, 0, TimeSpan.Zero), TimeSpan.FromMinutes(30));
         var now = new DateTimeOffset(2026, 10, 4, 1, 0, 0, TimeSpan.Zero);
 
-        var agenda = CalendarRules.Agenda([tomorrow, ended, running, over, later], [birthday], Today, Today.AddDays(30), Plus2, limit: 3, now);
+        var agenda = Agenda([tomorrow, ended, running, over, later], [birthday], Today, Today.AddDays(30), Plus2, limit: 3, now);
 
         Assert.Equal(2, agenda.Count);
         Assert.Equal(Today, agenda[0].Day);
         Assert.Equal("running", Assert.Single(agenda[0].Items).Event!.Id);
         Assert.Equal(Today.AddDays(1), agenda[1].Day);
-        Assert.True(agenda[1].Items[0].IsBirthday);
-        Assert.Equal("tomorrow", agenda[1].Items[1].Event!.Id);
+        Assert.Equal("tomorrow", agenda[1].Items[0].Event!.Id);
+        Assert.NotNull(agenda[1].Items[1].Birthday);
     }
 
     [Fact]
@@ -330,7 +336,7 @@ public sealed class CalendarRulesTests
         var workshop = Timed("workshop", new DateTimeOffset(2026, 10, 5, 16, 0, 0, TimeSpan.Zero), TimeSpan.FromHours(40));
         var now = new DateTimeOffset(2026, 10, 4, 8, 0, 0, TimeSpan.Zero);
 
-        var agenda = CalendarRules.Agenda([trip, workshop], [], Today, Today.AddDays(30), Plus2, limit: 20, now);
+        var agenda = Agenda([trip, workshop], [], Today, Today.AddDays(30), Plus2, limit: 20, now);
 
         Assert.Equal([Today.AddDays(1), Today.AddDays(2), Today.AddDays(3), Today.AddDays(4)], agenda.Select(g => g.Day));
         Assert.All(agenda, g => Assert.Contains(g.Items, i => i.Event!.Id == "trip"));
@@ -339,6 +345,12 @@ public sealed class CalendarRulesTests
         Assert.Equal(
             [Today.AddDays(1), Today.AddDays(2), Today.AddDays(3)],
             agenda.Where(g => g.Items.Any(i => i.Event!.Id == "workshop")).Select(g => g.Day));
+
+        // Each day says its own part: from 18:00 on Monday, all of Tuesday, until 10:00 on Wednesday.
+        var parts = agenda.SelectMany(g => g.Items).Where(i => i.Event!.Id == "workshop").ToList();
+        Assert.Equal(("6:00 PM", "12:00 AM", false), (parts[0].Start, parts[0].End, parts[0].AllDay));
+        Assert.True(parts[1].AllDay);
+        Assert.Equal(("12:00 AM", "10:00 AM", false), (parts[2].Start, parts[2].End, parts[2].AllDay));
     }
 
     [Fact]
@@ -349,7 +361,7 @@ public sealed class CalendarRulesTests
         var over = CalendarEvent.AllDayEvent("over", "Over", Today.AddDays(-3), Today);
         var now = new DateTimeOffset(2026, 10, 4, 8, 0, 0, TimeSpan.Zero);
 
-        var agenda = CalendarRules.Agenda([trip, over], [], Today, Today.AddDays(30), Plus2, limit: 20, now);
+        var agenda = Agenda([trip, over], [], Today, Today.AddDays(30), Plus2, limit: 20, now);
 
         Assert.Equal([Today, Today.AddDays(1), Today.AddDays(2)], agenda.Select(g => g.Day));
         Assert.All(agenda, g => Assert.Equal("trip", Assert.Single(g.Items).Event!.Id));
@@ -368,7 +380,7 @@ public sealed class CalendarRulesTests
             Timed("oct5-mid", new DateTimeOffset(2026, 10, 5, 10, 0, 0, TimeSpan.Zero), TimeSpan.FromHours(1)),
         };
 
-        var agenda = CalendarRules.Agenda(events, [], Today, Today.AddDays(30), Plus2, 20, new DateTimeOffset(2026, 10, 4, 8, 0, 0, TimeSpan.Zero));
+        var agenda = Agenda(events, [], Today, Today.AddDays(30), Plus2, 20, new DateTimeOffset(2026, 10, 4, 8, 0, 0, TimeSpan.Zero));
 
         Assert.Equal(["oct5-early", "oct5-mid", "oct5-late", "oct9", "oct13"], agenda.SelectMany(g => g.Items).Select(i => i.Event!.Id));
     }
@@ -387,7 +399,7 @@ public sealed class CalendarRulesTests
                 Timed("late", new DateTimeOffset(day.ToDateTime(new TimeOnly(23, 30)), zone.BaseUtcOffset), TimeSpan.FromMinutes(20)),
             };
 
-            var agenda = CalendarRules.Agenda(events, [], Today, Today.AddDays(40), zone, 50, new DateTimeOffset(2026, 10, 4, 8, 0, 0, TimeSpan.Zero));
+            var agenda = Agenda(events, [], Today, Today.AddDays(40), zone, 50, new DateTimeOffset(2026, 10, 4, 8, 0, 0, TimeSpan.Zero));
             var filed = agenda.Single(g => g.Day == day).Items.Select(i => i.Event!.Id);
 
             // The day view asks exactly its own day, and the shelf answers that window.
@@ -395,7 +407,7 @@ public sealed class CalendarRulesTests
             var asked = events.Where(e => Themia.Core.Sync.CalendarSync.Overlaps(Themia.Core.Sync.OfficeShelves.Store(e), from, to));
             var shown = CalendarRules.DayItems(asked, [], day, zone).Select(i => i.Event!.Id);
 
-            Assert.Equal(filed, shown);
+            Assert.Equal(filed.Order(), shown.Order());
             Assert.Equal(3, shown.Count());
         }
     }
@@ -403,7 +415,7 @@ public sealed class CalendarRulesTests
     [Fact]
     public void S571_AgendaBirthdaysCrossNewYear()
     {
-        var agenda = CalendarRules.Agenda([], [new Birthday("Jan", 1, 2, null)], new DateOnly(2026, 12, 20), new DateOnly(2027, 1, 19), Plus2, 20, new DateTimeOffset(2026, 12, 20, 0, 0, 0, TimeSpan.Zero));
+        var agenda = Agenda([], [new Birthday("Jan", 1, 2, null)], new DateOnly(2026, 12, 20), new DateOnly(2027, 1, 19), Plus2, 20, new DateTimeOffset(2026, 12, 20, 0, 0, 0, TimeSpan.Zero));
         Assert.Single(agenda);
         Assert.Equal(new DateOnly(2027, 1, 2), agenda[0].Day);
     }

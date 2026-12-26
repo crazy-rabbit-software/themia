@@ -152,7 +152,8 @@ public sealed record EventLine(EventLineKind Kind, DateOnly Day, string Text = "
 /// <param name="Gaps">Free time between today's events.</param>
 /// <param name="AllDay">Entries of whole days and birthdays (the meetings have none).</param>
 /// <param name="Over">Today's events that are over too.</param>
-public sealed record EventListing(bool Headings = true, bool TodayHeading = false, bool Gaps = false, bool AllDay = true, bool Over = false);
+/// <param name="EachDay">[S-571] What lasts several days under every day it covers, with that day's part of it (the agenda); else once.</param>
+public sealed record EventListing(bool Headings = true, bool TodayHeading = false, bool Gaps = false, bool AllDay = true, bool Over = false, bool EachDay = false);
 
 /// <summary>[S-21870] [S-21871] The rows and the lines of lists of events, from the events loaded. Pure.</summary>
 public static class EventRows
@@ -160,7 +161,7 @@ public static class EventRows
     private static readonly string[] PlaceParts = [ScheduleWords.Dot];
 
     /// <summary>[S-21870] <paramref name="item"/> as a row; <paramref name="next"/> is the event that comes next, <paramref name="clash"/> what it runs into.</summary>
-    public static EventRow Of(CalendarEvent item, EventScope scope, CalendarEvent? next = null, CalendarEvent? clash = null, DateOnly? shownFrom = null)
+    public static EventRow Of(CalendarEvent item, EventScope scope, CalendarEvent? next = null, CalendarEvent? clash = null, DateOnly? shownFrom = null, DateOnly? on = null)
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(scope);
@@ -188,17 +189,25 @@ public static class EventRows
                 : plain;
         }
 
-        var running = !over && !item.Declined && item.Start <= now;
+        // [S-571] Under one day of several it is that day's part: what is on now is said today, what comes next where it starts.
+        var part = on is { } day ? PartOn(item, day, zone) : item;
+        if (on is not null && !ReferenceEquals(part, item) && IsWholeDay(part, on.Value, zone))
+        {
+            var last = CalendarFit.LastDay(item, zone);
+            return plain with { AllDay = true, Until = last > on ? Strings.Format(locale, Str.Schedule_Until, ("day", DayOf(locale, last, scope.Today))) : string.Empty };
+        }
+
+        var running = !over && !item.Declined && item.Start <= now && (on is null || on == scope.Today);
         var joins = item.JoinUrl is not null && !over && !item.Declined;
-        var isNext = !over && !item.Declined && next is not null && CalendarShare.Key(next).Equals(CalendarShare.Key(item));
+        var isNext = !over && !item.Declined && (on is null || on == CalendarRules.StartDay(item, zone)) && next is not null && CalendarShare.Key(next).Equals(CalendarShare.Key(item));
         var soonToday = CalendarRules.StartDay(item, zone) == scope.Today || ScheduleWords.Until(item.Start, now) < TimeSpan.FromHours(1);
         return plain with
         {
-            Start = ScheduleWords.Clock(locale, item.Start, zone),
-            Brief = ScheduleWords.Brief(locale, item.Start, zone),
-            End = item.End > item.Start ? ScheduleWords.Clock(locale, item.End, zone) : string.Empty,
-            Length = item.End > item.Start ? ScheduleWords.Length(locale, item.End - item.Start) : string.Empty,
-            Range = ScheduleWords.Range(locale, item, zone),
+            Start = ScheduleWords.Clock(locale, part.Start, zone),
+            Brief = ScheduleWords.Brief(locale, part.Start, zone),
+            End = part.End > part.Start ? ScheduleWords.Clock(locale, part.End, zone) : string.Empty,
+            Length = part.End > part.Start ? ScheduleWords.Length(locale, part.End - part.Start) : string.Empty,
+            Range = ScheduleWords.Range(locale, part, zone),
             Soon = running ? ScheduleWords.NowLeft(locale, item, now) : isNext && soonToday ? ScheduleWords.When(locale, item, now, zone) : string.Empty,
             Clash = clash is null ? string.Empty : NameOf(locale, clash),
             ClashStart = clash is null ? string.Empty : ScheduleWords.Clock(locale, clash.Start, zone),
@@ -209,6 +218,17 @@ public static class EventRows
             Near = joins && item.Start - now <= NextMeetingRules.LeadIn,
         };
     }
+
+    /// <summary>The part of a timed event that stands on <paramref name="day"/>, cut at its midnights.</summary>
+    private static CalendarEvent PartOn(CalendarEvent item, DateOnly day, TimeZoneInfo zone)
+    {
+        var (from, to) = (CalendarDays.LocalMidnight(day, zone), CalendarDays.LocalMidnight(day.AddDays(1), zone));
+        return item.Start >= from && item.End <= to ? item
+            : item with { Start = item.Start > from ? item.Start : from, End = item.End < to ? item.End : to };
+    }
+
+    private static bool IsWholeDay(CalendarEvent part, DateOnly day, TimeZoneInfo zone)
+        => part.Start == CalendarDays.LocalMidnight(day, zone) && part.End == CalendarDays.LocalMidnight(day.AddDays(1), zone);
 
     /// <summary>[S-21870] A birthday on <paramref name="day"/> as a row.</summary>
     public static EventRow Of(Birthday birthday, DateOnly day, EventScope scope)
@@ -234,7 +254,7 @@ public static class EventRows
     /// <summary>
     /// [S-21871] The lines of <paramref name="first"/> to <paramref name="last"/>, a day at a time: its heading, its events by their start with
     /// today's free time between them, then its entries of whole days and birthdays. What is over today is left out (<see cref="EventListing.Over"/>);
-    /// an event or a trip over several days stands once, on the first of its days shown; a day with nothing has no heading. At most
+    /// an event or a trip over several days stands once, on the first of its days shown, or under each with its part (<see cref="EventListing.EachDay"/>); a day with nothing has no heading. At most
     /// <paramref name="most"/> items.
     /// </summary>
     public static IReadOnlyList<EventLine> Lines(
@@ -258,7 +278,8 @@ public static class EventRows
         {
             var on = CalendarRules.StartDay(item, scope.Zone);
             on = on < first ? first : on;
-            if (on <= last && CalendarFit.LastDay(item, scope.Zone) >= on)
+            var until = CalendarFit.LastDay(item, scope.Zone);
+            for (; on <= last && until >= on; on = listing.EachDay ? on.AddDays(1) : DateOnly.MaxValue)
             {
                 (byDay.TryGetValue(on, out var list) ? list : byDay[on] = []).Add(item);
             }
@@ -272,9 +293,12 @@ public static class EventRows
             var today = day == scope.Today;
             var timed = BusyTime.Timed(on, day, scope.Zone).Where(e => listing.Over || !today || !BusyTime.Over(e, scope.Now, scope.Zone)).ToList();
             var rest = new List<EventRow>();
+            var whole = listing.EachDay ? timed.Select(e => Of(e, scope, on: day)).Where(r => r.AllDay).ToList() : [];
+            timed.RemoveAll(e => whole.Any(r => ReferenceEquals(r.Event, e)));
             if (listing.AllDay)
             {
                 rest.AddRange(on.Where(e => e.AllDay).OrderBy(e => e.Start).ThenBy(e => e.Subject, StringComparer.Ordinal).Select(e => Of(e, scope, shownFrom: day)));
+                rest.AddRange(whole);
                 rest.AddRange(born.Where(b => BirthdayRules.OccursOn(b, day)).Select(b => Of(b, day, scope)));
             }
 
@@ -302,7 +326,7 @@ public static class EventRows
                     lines.Add(new EventLine(EventLineKind.Free, day, ScheduleWords.Free(scope.Locale, gap.Length)));
                 }
 
-                lines.Add(new EventLine(EventLineKind.Event, day, Row: Of(item, scope, next, clashes.GetValueOrDefault(CalendarShare.Key(item)))));
+                lines.Add(new EventLine(EventLineKind.Event, day, Row: Of(item, scope, next, clashes.GetValueOrDefault(CalendarShare.Key(item)), on: listing.EachDay ? day : null)));
                 items++;
             }
 
