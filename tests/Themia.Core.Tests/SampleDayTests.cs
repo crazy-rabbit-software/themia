@@ -331,4 +331,20 @@ public class SampleDayTests
         Assert.False(Themia.Sdk.Samples.SampleFiles.Holds(System.IO.Path.GetTempPath()));
         Assert.False(Themia.Sdk.Samples.SampleFiles.Holds(string.Empty));
     }
+
+    [Fact]
+    public void S24456_every_symbol_has_a_sample_session_of_its_own_the_same_each_time()
+    {
+        string[] symbols = ["", "AAPL", "AMZN", "NVDA", "GOOGL", "SAP.DE"];
+        var quotes = symbols.Select(s => SampleQuote.Of(s).Value!).ToList();
+
+        Assert.Equal(["MSFT", .. symbols.Skip(1)], quotes.Select(q => q.Symbol));
+        Assert.Equal(SampleQuote.Quote(rising: true).Value!.Bars, quotes[0].Bars);
+        Assert.Equal(quotes[1].Bars, SampleQuote.Of("AAPL").Value!.Bars);
+
+        // The shape, whatever the price: how far along each session stands above its own start.
+        Assert.Equal(symbols.Length, quotes.Select(q => string.Join(' ', q.Bars.Select(b => (b.Close / q.Bars[0].Close).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)))).Distinct().Count());
+        Assert.All(quotes, q => Assert.All(q.Bars, b => Assert.InRange(b.Close, 1, 1000)));
+        Assert.True(quotes[1].ChangePercent > 0 && quotes[3].ChangePercent < 0);
+    }
 }
