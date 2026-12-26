@@ -14,11 +14,11 @@ public sealed class ElementsTests
     [Fact]
     public void S10100_a_copy_keeps_everything_and_is_a_config_of_its_own()
     {
-        var config = new TextElementConfig { Text = "a\nb", Weight = TextWeight.Semibold };
+        var config = new TextElementConfig { Title = "t", Text = "a\nb", Weight = TextWeight.Semibold };
         var copy = (TextElementConfig)config.Clone();
 
         Assert.NotSame(config, copy);
-        Assert.Equal((config.Text, config.Weight), (copy.Text, copy.Weight));
+        Assert.Equal((config.Title, config.Text, config.Weight), (copy.Title, copy.Text, copy.Weight));
     }
 
     [Fact]
@@ -31,20 +31,33 @@ public sealed class ElementsTests
     }
 
     [Fact]
-    public void S21288_its_settings_are_the_words_in_several_lines_and_the_weight()
+    public void S24280_header_and_body_have_an_input_each_and_neither_changes_the_other()
     {
         var config = new TextElementConfig { Text = "a" };
         var saved = 0;
-        var menu = new WidgetMenuLines(() => saved++);
-        new TextElementModule().MenuLines(menu, config);
 
-        var words = Assert.Single(menu.Lines.OfType<SettingsAsk>());
-        Assert.True(words.Lines);
-        words.Done("a\r\nb");
-        Assert.Equal("a\nb", config.Text);
-        Assert.Single(menu.Lines.OfType<SettingsChoice>());
-        Assert.Empty(menu.Lines.OfType<SettingsToggle>());
-        Assert.Equal(1, saved);
+        // The page builds its lines again after every change.
+        IReadOnlyList<SettingsLine> Lines()
+        {
+            var menu = new WidgetMenuLines(() => saved++);
+            new TextElementModule().MenuLines(menu, config);
+            return menu.Lines;
+        }
+
+        SettingsAsk Header() => Lines().OfType<SettingsAsk>().First();
+        SettingsAsk Body() => Lines().OfType<SettingsAsk>().Last();
+        Assert.Equal((2, false, true), (Lines().OfType<SettingsAsk>().Count(), Header().Lines, Body().Lines));
+        Header().Done(" Notes ");
+        Assert.Equal(("Notes", "a"), (config.Title, config.Text));
+        Body().Done("b\r\nc");
+        Assert.Equal(("Notes", "b\nc"), (config.Title, config.Text));
+        Header().Done(string.Empty);
+        Assert.Equal((string.Empty, "b\nc"), (config.Title, config.Text));
+        Header().Done("Notes");
+        Body().Done(string.Empty);
+        Assert.Equal(("Notes", string.Empty), (config.Title, config.Text));
+        Assert.Single(Lines().OfType<SettingsChoice>());
+        Assert.Equal(5, saved);
     }
 
     [Fact]
@@ -65,27 +78,38 @@ public sealed class ElementsTests
     }
 
     [Fact]
-    public void S16431_without_words_it_says_its_name_and_to_add_them()
+    public void S16431_with_neither_it_says_its_name_and_to_add_them()
     {
-        var none = TextElementView.Said(new TextElementConfig(), barred: true, gaveWay: false);
-        var some = TextElementView.Said(new TextElementConfig { Text = "Zurich" }, barred: false, gaveWay: false);
-
+        var none = TextElementView.Said(new TextElementConfig());
         Assert.True(none.Unset);
         Assert.Contains("Add your words", none.Lines);
-        Assert.False(some.Unset);
-        Assert.Equal(["Zurich"], some.Lines);
+        Assert.Equal((false, 1), (TextElementView.Said(new TextElementConfig { Text = "Zurich" }) is var some && some.Unset, some.Lines.Count));
     }
 
     [Fact]
-    public void S21283_the_first_line_is_the_title_bar_and_the_body_says_the_rest()
+    public void S21283_the_body_is_never_the_header()
     {
-        var config = new TextElementConfig { Text = "Back at 14:00\nLunch\nAsk Sam" };
-        Assert.Equal(["Lunch", "Ask Sam"], TextElementView.Said(config, barred: true, gaveWay: false).Lines);
+        var config = new TextElementConfig { Text = "Lunch\nAsk Sam" };
+        Assert.Equal(["Lunch", "Ask Sam"], TextElementView.Said(config).Lines);
 
-        // Without the bar every line is alike; where a low card has no room for it, the first stays its title.
-        var hidden = TextElementView.Said(config, barred: false, gaveWay: false);
-        Assert.Equal((3, false), (hidden.Lines.Count, hidden.Headed));
-        var low = TextElementView.Said(config, barred: false, gaveWay: true);
-        Assert.Equal((3, true), (low.Lines.Count, low.Headed));
+        config.Title = "Back at 14:00";
+        Assert.Equal(["Lunch", "Ask Sam"], TextElementView.Said(config).Lines);
+
+        // Where a low card has no room for the bar, the header stands over the body.
+        var low = TextElementView.Said(config, header: true);
+        Assert.Equal((3, true, "Back at 14:00"), (low.Lines.Count, low.Headed, low.Lines[0]));
+
+        // A header alone leaves the body blank; the person's own choice asks for nothing.
+        var alone = TextElementView.Said(new TextElementConfig { Title = "Back at 14:00" });
+        Assert.Equal((0, false), (alone.Lines.Count, alone.Unset));
+    }
+
+    [Fact]
+    public void S24281_a_body_being_typed_is_what_the_card_plans_and_an_empty_one_asks_for_words()
+    {
+        var config = new TextElementConfig { Title = "Back at 14:00", Text = "Lunch" };
+        Assert.Equal(["Lunch", "Ask Sam"], TextElementView.Said(config, typing: "Lunch\nAsk Sam").Lines);
+        Assert.True(TextElementView.Said(config, typing: string.Empty).Unset);
+        Assert.Equal("Lunch", config.Text);
     }
 }

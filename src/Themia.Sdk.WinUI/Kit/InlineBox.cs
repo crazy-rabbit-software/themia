@@ -117,6 +117,44 @@ public sealed partial class InlineBox : TextBox
         return box;
     }
 
+    /// <summary>
+    /// [S-24281] The box that types several lines over <paramref name="words"/>, holding <paramref name="current"/>, in the room its panel gives it: Enter
+    /// starts a line, losing the keys ends it with what it holds, Escape with null (<paramref name="ended"/>, which may hear more than one end).
+    /// </summary>
+    public static InlineBox Writing(TextBlock words, string current, Action<string?> ended, Action<bool>? keys)
+    {
+        ArgumentNullException.ThrowIfNull(ended);
+        var box = new InlineBox(words, string.Empty, 2) { IsSpellCheckEnabled = false, AcceptsReturn = true, Height = double.NaN, VerticalAlignment = VerticalAlignment.Stretch };
+        box.Text = current ?? string.Empty;
+        box.KeyDown += (_, args) =>
+        {
+            if (args.Key is VirtualKey.Escape)
+            {
+                args.Handled = true;
+                ended(null);
+            }
+        };
+        box.GotFocus += (_, _) => keys?.Invoke(true);
+        box.LostFocus += (_, _) => ended(box.Text);
+        return box;
+    }
+
+    /// <summary>[S-24281] The type of <paramref name="words"/> as it is now: what is typed may stand on another step than what was.</summary>
+    internal void Follow(TextBlock words)
+    {
+        var (face, tracking) = InlineFit.BoxFace(InkMeter.FaceOf(words.FontFamily?.Source, words.FontSize), words.FontSize);
+        if (FontSize != words.FontSize || FontWeight.Weight != words.FontWeight.Weight || FontFamily.Source != face)
+        {
+            FontSize = words.FontSize;
+            FontFamily = new Microsoft.UI.Xaml.Media.FontFamily(face);
+            FontWeight = words.FontWeight;
+            CharacterSpacing = words.CharacterSpacing + tracking;
+            StandOnBaseline();
+        }
+
+        TextAlignment = words.TextAlignment;
+    }
+
     /// <summary>[S-20457] What moves the box's text onto its words' baseline: drawn moved, so its line keeps its room and never scrolls in it.</summary>
     private readonly TranslateTransform _onBaseline = new();
 

@@ -93,6 +93,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Changed
 
+- Text has two inputs, Header and Body: neither changes the other, and either can stay empty. A double-click on the header or on the text types over that one in the widget. What was typed before is the body.
 - Focus session, pomodoro, stopwatch and alarm say when they end in the title bar, with their buttons beside it; under it stands the bar alone.
 - A widget's styles open from one line on its Layout tab.
 - One click on a headline in News opens it, as in the mail list. It took a double-click.
