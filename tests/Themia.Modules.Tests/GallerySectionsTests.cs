@@ -12,16 +12,13 @@ namespace Themia.Core.Tests;
 /// </summary>
 public sealed class GallerySectionsTests
 {
-    /// <summary>The tabs not in sections yet: neither laid by the rule nor holding every widget. Take one out here when its file is.</summary>
-    private static readonly AddFolderId[] NotYet = [AddFolderId.System, AddFolderId.Devices, AddFolderId.QuickSettings];
-
     /// <summary>Kinds no tab shows, and why.</summary>
     private static readonly Dictionary<string, string> Elsewhere = new(StringComparer.Ordinal)
     {
         ["desktopItem"] = "a desktop icon: the icon gallery's, under Add icon ([S-23460])",
     };
 
-    private static readonly AddFolderId[] InSections = [.. CuratedLayouts.Shipped().Except(NotYet)];
+    private static readonly AddFolderId[] InSections = [.. CuratedLayouts.Shipped()];
 
     private static IEnumerable<CuratedWidget> Cards(AddFolderId tab)
         => CuratedLayouts.Load(tab, 2)!.Columns.SelectMany(c => c.Sections).SelectMany(s => s.Widgets);
@@ -32,18 +29,9 @@ public sealed class GallerySectionsTests
     {
         var shown = CuratedLayouts.Shipped().SelectMany(Cards).Select(c => (Pick: CuratedLayouts.PickOf(c.Pick)!.Value, c.Style))
             .Select(c => (c.Pick.Key, Style: c.Style?.ToUpperInvariant() ?? Default(c.Pick))).ToHashSet();
-        var page = AddPage.Of([.. ModuleCatalog.Widgets.Select(w => w.Id)], ReadyMadeGroups.Offered());
-        var home = page.Rail.Where(r => r.Id != AddFolderId.Start)
-            .SelectMany(r => page.Sections(r.Id).SelectMany(s => s.Tiles.OfType<AddWidgetTile>()).Select(t => (t.Pick.Kind, r.Id)))
-            .DistinctBy(h => h.Kind).ToDictionary(h => h.Kind, h => h.Id);
         var missing = new List<string>();
         foreach (var kind in ModuleCatalog.Widgets.Where(k => !Elsewhere.ContainsKey(k.Id.Value)))
         {
-            if (home.TryGetValue(kind.Id, out var tab) && NotYet.Contains(tab))
-            {
-                continue;
-            }
-
             foreach (var pick in kind.Picks)
             {
                 IReadOnlyList<string?> styles = WidgetStyles.For(kind.Id) is { Count: > 0 } all ? [.. all.Select(s => s.Name.ToUpperInvariant())] : [null];
@@ -63,6 +51,7 @@ public sealed class GallerySectionsTests
     public void S23980_a_section_says_its_widgets_name_once_and_no_card_has_a_title_bar()
     {
         Assert.NotEmpty(InSections);
+        var barred = new List<string>();
         foreach (var tab in InSections)
         {
             var layout = CuratedLayouts.Load(tab, 2)!;
@@ -70,9 +59,14 @@ public sealed class GallerySectionsTests
             Assert.All(layout.Columns.SelectMany(c => c.Sections), s => Assert.False(string.IsNullOrWhiteSpace(s.Title), $"{tab}: a section without its title"));
             foreach (var card in Cards(tab))
             {
-                Assert.True(HeadedBoxesTests.ConfigOf(card) is not IHeaded { Head.Place: not HeadPlace.Hidden }, $"{tab}: {card.Pick} has a title bar of its own");
+                if (HeadedBoxesTests.ConfigOf(card) is IHeaded { Head.Place: not HeadPlace.Hidden })
+                {
+                    barred.Add($"{tab}: {card.Pick}{(card.Style is { } style ? "@" + style : "")}");
+                }
             }
         }
+
+        Assert.True(barred.Count == 0, $"cards with a title bar of their own: {string.Join(", ", barred)}");
     }
 
     /// <summary>Packed: one cell between two cards and no hole in a section, every column of a tab ending on one row.</summary>
@@ -82,7 +76,8 @@ public sealed class GallerySectionsTests
         foreach (var tab in InSections)
         {
             var sheet = CuratedBento.Lay(tab, LocalText.Fixed(tab.ToString()), CuratedLayouts.Load(tab, 0)!, CuratedFit.AsStored, 0, 3);
-            Assert.Single(sheet.Areas.GroupBy(a => a.Slot.Column).Select(c => c.Max(a => a.Box.Bottom)).Distinct());
+            var feet = sheet.Areas.GroupBy(a => a.Slot.Column).Select(c => c.Max(a => a.Box.Bottom)).ToList();
+            Assert.True(feet.Distinct().Count() == 1, $"{tab}: its columns end at {string.Join(", ", feet)}");
             foreach (var area in sheet.Areas)
             {
                 var cards = sheet.Tiles.Where(t => t.Slot!.Value with { Widget = -1 } == area.Slot).Select(sheet.CardOf).ToList();
@@ -106,13 +101,20 @@ public sealed class GallerySectionsTests
     public void S23981_a_curated_card_is_held_to_the_sizing_of_its_own_config()
     {
         var screen = new ScreenMetrics(1920, 1080);
+        var off = new List<string>();
         foreach (var card in InSections.SelectMany(Cards))
         {
             var sizing = SizeFit.Of(HeadedBoxesTests.ConfigOf(card));
             var limits = SizeFit.Limits(sizing, screen, 1)!;
             var (w, h) = new GallerySizes(screen, 1, 147).Curated.Size(card with { W = 1, H = 1 }, 147);
             var (cols, rows) = GridGeometry.GridDims(screen);
-            Assert.Equal(((int)Math.Ceiling((limits.Width.Min * cols) - 1e-6), (int)Math.Ceiling((limits.Height.Min * rows) - 1e-6)), (w, h));
+            var least = ((int)Math.Ceiling((limits.Width.Min * cols) - 1e-6), (int)Math.Ceiling((limits.Height.Min * rows) - 1e-6));
+            if (least != (w, h))
+            {
+                off.Add($"{card.Pick}@{card.Style}: {(w, h)}, its sizing {least}");
+            }
         }
+
+        Assert.True(off.Count == 0, string.Join("; ", off));
     }
 }
