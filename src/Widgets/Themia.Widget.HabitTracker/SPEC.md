@@ -66,6 +66,8 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   it, in a longer list where five and a half do; elsewhere the card's menu adds one. Tests `HabitFormsTests.S22681_`.
 - **[S-22682]** **Big checks** (`HabitCheckPlan`, `HabitChecks`): a round check a habit, as large as the card lets them all be, never smaller than a row's; a click ticks. The name stands under it where it has
   the room, whole or its first word, else on hover. A last line with fewer begins under the first check, never centred. A card too small for the list, in every style, has them too. Where not every habit has a check the open ones come first. Tests `HabitFormsTests.S22682_`.
+- **[S-22684]** **Named checks keep their distance** (owner, 2026-12-26: *"the habits shown in the grid should have proper spacing like other widgets in
+  grid"*): `HabitCheckPlan.Down` between a name and the check under it, `Across` between two names; the checks are smaller for it. (Test `S22684_`.)
 - **[S-21952]** **The order**: the user's where every habit stands, else the open ones first; a drag there moves the one habit alone, to right after the one it was dropped under. Tests `HabitFormsTests.S21952_`.
 - **[S-21954]** **A row's tooltip says its run** in the period's words, "1 day, Best 2 days"; one as long as the best there was says "the best run so far". Tests `HabitFormsTests.S21954_`.
 - **[S-1430]** The menu ends with "Data folder" (issue #154), a submenu of a note (where the lists

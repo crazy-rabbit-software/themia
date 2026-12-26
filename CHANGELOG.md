@@ -199,6 +199,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Fixed
 
+- Habits as large checks stand apart: a name no longer touches the check under it.
 - Edit mode has its icon in every right-click menu.
 - Small power buttons all show their icon; Lock and Sleep showed their name instead.
 - Going from Add widget to Add icon no longer freezes Themia on some screens.
