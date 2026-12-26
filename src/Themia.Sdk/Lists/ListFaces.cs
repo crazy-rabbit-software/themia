@@ -438,7 +438,7 @@ public static class ListFaces
         return [.. pieces.Select(p => p with { Box = p.Box with { Y = p.Box.Y + top } })];
     }
 
-    /// <summary>[S-24060] A list of texts alone in a card a little too narrow for its rows: the same rows, a step smaller and nearer to the sides, those whose line stands whole.
+    /// <summary>[S-24220] A list of texts alone in a card a little too narrow for its rows: the same rows, a step smaller and nearer to the sides, those whose line stands whole.
     /// A line is no longer than it is in the narrowest card of the rows themselves, so a wider card never cuts a letter more.</summary>
     private static List<ListFacePiece> Rows(ListFace face, ListFaceItem first, double width, double height, double edge)
     {

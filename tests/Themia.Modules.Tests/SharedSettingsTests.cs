@@ -49,7 +49,7 @@ public sealed class SharedSettingsTests
         ["refresh/weather"] = ["airAlder", "airBirch", "airGrass", "airIndex", "airMugwort", "airOlive", "airOzone", "airPm10", "airPm25", "airPollen", "airQuality", "airRagweed", "airUv", "rainNextHour", "weatherCloudCover", "weatherFeelsLike", "weatherForecast", "weatherGusts", "weatherHighLow", "weatherHumidity", "weatherNow", "weatherPrecipitation", "weatherPressure", "weatherSunrise", "weatherSunset", "weatherTemperature", "weatherUv", "weatherWind"],
         ["refresh/markets"] = ["stock"],
         ["refresh/feeds"] = ["rss"],
-        ["refresh/accounts"] = ["calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "email", "meeting", "tasks"],
+        ["refresh/accounts"] = ["calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "desktopItem", "email", "meeting", "tasks"],
         // [S-21973] Every one-fact kind whose service sends it by the hour.
         ["metricSpan"] = ["airIndex", "airOzone", "airPm10", "airPm25", "airUv", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
         // [S-22966] Every kind that draws a graph.

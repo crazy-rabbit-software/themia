@@ -1,177 +1,711 @@
 {
-  "titles": true,
+  "titles": false,
   "columns": [
     {
-      "width": 27,
+      "width": 72,
       "sections": [
         {
           "widgets": [
             {
               "pick": "cpu",
+              "style": "bars",
               "x": 0,
               "y": 0,
-              "w": 27,
-              "h": 6
+              "w": 29,
+              "h": 14
+            },
+            {
+              "pick": "cpu",
+              "style": "gauge",
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 14
+            },
+            {
+              "pick": "cpu",
+              "style": "bar",
+              "x": 43,
+              "y": 0,
+              "w": 29,
+              "h": 14
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "memory",
+              "style": "bars",
+              "x": 0,
+              "y": 0,
+              "w": 29,
+              "h": 14
             },
             {
               "pick": "memory",
-              "x": 0,
-              "y": 10,
-              "w": 27,
-              "h": 6
+              "style": "gauge",
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 14
             },
             {
-              "pick": "gpu",
-              "x": 0,
-              "y": 20,
-              "w": 27,
-              "h": 6
-            },
+              "pick": "memory",
+              "style": "bar",
+              "x": 43,
+              "y": 0,
+              "w": 29,
+              "h": 14
+            }
+          ]
+        },
+        {
+          "widgets": [
             {
-              "pick": "disk",
+              "pick": "diskRead",
+              "style": "bars",
               "x": 0,
-              "y": 30,
-              "w": 27,
-              "h": 6
+              "y": 0,
+              "w": 29,
+              "h": 14
             },
             {
               "pick": "diskRead",
-              "x": 0,
-              "y": 40,
-              "w": 27,
-              "h": 6
+              "style": "gauge",
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 14
             },
             {
-              "pick": "diskWrite",
-              "x": 0,
-              "y": 50,
-              "w": 27,
-              "h": 6
-            },
+              "pick": "diskRead",
+              "style": "bar",
+              "x": 43,
+              "y": 0,
+              "w": 29,
+              "h": 14
+            }
+          ]
+        },
+        {
+          "widgets": [
             {
-              "pick": "network",
+              "pick": "networkDownload",
+              "style": "bars",
               "x": 0,
-              "y": 60,
-              "w": 27,
-              "h": 6
+              "y": 0,
+              "w": 29,
+              "h": 14
             },
             {
               "pick": "networkDownload",
-              "x": 0,
-              "y": 70,
-              "w": 27,
-              "h": 6
+              "style": "gauge",
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 14
             },
             {
-              "pick": "networkUpload",
-              "x": 0,
-              "y": 80,
-              "w": 27,
-              "h": 6
-            },
-            {
-              "pick": "ping",
-              "x": 0,
-              "y": 90,
-              "w": 27,
-              "h": 6
-            },
-            {
-              "pick": "screenTime",
-              "x": 0,
-              "y": 100,
-              "w": 27,
-              "h": 6
+              "pick": "networkDownload",
+              "style": "bar",
+              "x": 43,
+              "y": 0,
+              "w": 29,
+              "h": 14
             }
           ]
-        }
-      ]
-    },
-    {
-      "width": 42,
-      "sections": [
+        },
         {
           "widgets": [
             {
-              "pick": "cpu",
+              "pick": "network",
+              "style": "bars",
               "x": 0,
               "y": 0,
-              "w": 14,
-              "h": 12
-            },
-            {
-              "pick": "memory",
-              "x": 14,
-              "y": 0,
-              "w": 14,
-              "h": 12
-            },
-            {
-              "pick": "cpu",
-              "x": 0,
-              "y": 12,
-              "w": 42,
-              "h": 12
+              "w": 29,
+              "h": 14
             },
             {
               "pick": "network",
+              "style": "gauge",
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 14
+            },
+            {
+              "pick": "network",
+              "style": "bar",
+              "x": 43,
+              "y": 0,
+              "w": 29,
+              "h": 14
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "networkAdapters",
+              "style": "chartRows",
               "x": 0,
-              "y": 28,
-              "w": 42,
-              "h": 12
+              "y": 0,
+              "w": 35,
+              "h": 18
             },
             {
               "pick": "networkAdapters",
+              "style": "chartColumns",
+              "x": 36,
+              "y": 0,
+              "w": 36,
+              "h": 18
+            },
+            {
+              "pick": "networkAdapters",
+              "style": "list",
               "x": 0,
-              "y": 40,
-              "w": 42,
-              "h": 23
+              "y": 19,
+              "w": 35,
+              "h": 15
+            },
+            {
+              "pick": "networkAdapters",
+              "style": "table",
+              "x": 36,
+              "y": 19,
+              "w": 36,
+              "h": 15
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "topProcesses",
+              "style": "list",
+              "x": 0,
+              "y": 0,
+              "w": 21,
+              "h": 39
+            },
+            {
+              "pick": "topProcesses",
+              "style": "grid",
+              "x": 22,
+              "y": 0,
+              "w": 17,
+              "h": 24
+            },
+            {
+              "pick": "topProcesses",
+              "style": "table",
+              "x": 40,
+              "y": 0,
+              "w": 32,
+              "h": 24
+            },
+            {
+              "pick": "topProcesses",
+              "style": "rowList",
+              "x": 22,
+              "y": 25,
+              "w": 50,
+              "h": 14
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "cpuSpeed",
+              "x": 0,
+              "y": 0,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "cpuTemperature",
+              "x": 24,
+              "y": 0,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "cpuUptime",
+              "x": 48,
+              "y": 0,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "cpuProcesses",
+              "x": 0,
+              "y": 4,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "cpuThreads",
+              "x": 24,
+              "y": 4,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "cpuHandles",
+              "x": 48,
+              "y": 4,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "cpuBaseSpeed",
+              "x": 0,
+              "y": 8,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "cpuCoreCount",
+              "x": 24,
+              "y": 8,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "cpuLogical",
+              "x": 48,
+              "y": 8,
+              "w": 24,
+              "h": 3
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "memoryAvailable",
+              "x": 0,
+              "y": 0,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "memoryCommitted",
+              "x": 24,
+              "y": 0,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "memoryCached",
+              "x": 48,
+              "y": 0,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "memoryPageFile",
+              "x": 0,
+              "y": 4,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "memoryPagedPool",
+              "x": 24,
+              "y": 4,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "memoryNonPagedPool",
+              "x": 48,
+              "y": 4,
+              "w": 24,
+              "h": 3
             }
           ]
         }
       ]
     },
     {
-      "width": 27,
+      "width": 73,
       "sections": [
+        {
+          "widgets": [
+            {
+              "pick": "gpu",
+              "style": "bars",
+              "x": 0,
+              "y": 0,
+              "w": 29,
+              "h": 14
+            },
+            {
+              "pick": "gpu",
+              "style": "gauge",
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 14
+            },
+            {
+              "pick": "gpu",
+              "style": "bar",
+              "x": 43,
+              "y": 0,
+              "w": 30,
+              "h": 14
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "disk",
+              "style": "bars",
+              "x": 0,
+              "y": 0,
+              "w": 29,
+              "h": 14
+            },
+            {
+              "pick": "disk",
+              "style": "gauge",
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 14
+            },
+            {
+              "pick": "disk",
+              "style": "bar",
+              "x": 43,
+              "y": 0,
+              "w": 30,
+              "h": 14
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "diskWrite",
+              "style": "bars",
+              "x": 0,
+              "y": 0,
+              "w": 29,
+              "h": 14
+            },
+            {
+              "pick": "diskWrite",
+              "style": "gauge",
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 14
+            },
+            {
+              "pick": "diskWrite",
+              "style": "bar",
+              "x": 43,
+              "y": 0,
+              "w": 30,
+              "h": 14
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "networkUpload",
+              "style": "bars",
+              "x": 0,
+              "y": 0,
+              "w": 29,
+              "h": 14
+            },
+            {
+              "pick": "networkUpload",
+              "style": "gauge",
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 14
+            },
+            {
+              "pick": "networkUpload",
+              "style": "bar",
+              "x": 43,
+              "y": 0,
+              "w": 30,
+              "h": 14
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "ping",
+              "style": "bars",
+              "x": 0,
+              "y": 0,
+              "w": 29,
+              "h": 14
+            },
+            {
+              "pick": "ping",
+              "style": "gauge",
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 14
+            },
+            {
+              "pick": "ping",
+              "style": "bar",
+              "x": 43,
+              "y": 0,
+              "w": 30,
+              "h": 14
+            }
+          ]
+        },
         {
           "widgets": [
             {
               "pick": "screenTime",
+              "style": "days",
               "x": 0,
               "y": 0,
-              "w": 27,
-              "h": 13
+              "w": 24,
+              "h": 14
             },
             {
-              "pick": "screenTimeApps",
+              "pick": "screenTime",
+              "style": "usual",
+              "x": 25,
+              "y": 0,
+              "w": 24,
+              "h": 14
+            },
+            {
+              "pick": "screenTime",
+              "style": "month",
+              "x": 50,
+              "y": 0,
+              "w": 23,
+              "h": 14
+            },
+            {
+              "pick": "screenTime",
+              "style": "apps",
               "x": 0,
-              "y": 13,
-              "w": 27,
-              "h": 27
+              "y": 15,
+              "w": 24,
+              "h": 14
+            },
+            {
+              "pick": "screenTime",
+              "style": "bar",
+              "x": 25,
+              "y": 15,
+              "w": 24,
+              "h": 14
+            },
+            {
+              "pick": "screenTime",
+              "style": "gauge",
+              "x": 50,
+              "y": 15,
+              "w": 23,
+              "h": 14
             }
           ]
-        }
-      ]
-    },
-    {
-      "width": 27,
-      "sections": [
+        },
         {
           "widgets": [
             {
-              "pick": "memory",
+              "pick": "screenTimeApps",
+              "style": "bars",
               "x": 0,
               "y": 0,
-              "w": 27,
-              "h": 12
+              "w": 24,
+              "h": 21
             },
             {
-              "pick": "topProcesses",
+              "pick": "screenTimeApps",
+              "style": "columns",
+              "x": 25,
+              "y": 0,
+              "w": 24,
+              "h": 21
+            },
+            {
+              "pick": "screenTimeApps",
+              "style": "list",
+              "x": 50,
+              "y": 0,
+              "w": 23,
+              "h": 21
+            },
+            {
+              "pick": "screenTimeApps",
+              "style": "split",
               "x": 0,
-              "y": 12,
-              "w": 27,
-              "h": 27
+              "y": 22,
+              "w": 24,
+              "h": 18
+            },
+            {
+              "pick": "screenTimeApps",
+              "style": "gauge",
+              "x": 25,
+              "y": 22,
+              "w": 24,
+              "h": 18
+            },
+            {
+              "pick": "screenTimeApps",
+              "style": "areas",
+              "x": 50,
+              "y": 22,
+              "w": 23,
+              "h": 18
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "gpuTemperature",
+              "x": 0,
+              "y": 0,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "gpuClock",
+              "x": 25,
+              "y": 0,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "gpuFan",
+              "x": 50,
+              "y": 0,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "gpuDedicatedMemory",
+              "x": 0,
+              "y": 4,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "gpuSharedMemory",
+              "x": 25,
+              "y": 4,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "gpuMemoryClock",
+              "x": 50,
+              "y": 4,
+              "w": 23,
+              "h": 3
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "networkReceived",
+              "x": 0,
+              "y": 0,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "networkSent",
+              "x": 25,
+              "y": 0,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "networkLinkSpeed",
+              "x": 50,
+              "y": 0,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "networkLocalAddress",
+              "x": 0,
+              "y": 4,
+              "w": 36,
+              "h": 3
+            },
+            {
+              "pick": "networkPublicAddress",
+              "x": 37,
+              "y": 4,
+              "w": 36,
+              "h": 3
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "pingAverage",
+              "x": 0,
+              "y": 0,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "pingMinimum",
+              "x": 25,
+              "y": 0,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "pingMaximum",
+              "x": 50,
+              "y": 0,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "pingJitter",
+              "x": 0,
+              "y": 4,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "pingLoss",
+              "x": 25,
+              "y": 4,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "pingAnswered",
+              "x": 50,
+              "y": 4,
+              "w": 23,
+              "h": 3
             }
           ]
         }

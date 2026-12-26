@@ -26,7 +26,7 @@ public static class StockQuoteLines
 
     /// <summary>[S-1307] The symbol's line, the line Set up opens.</summary>
     public static SettingsLine Symbol(WidgetMenuLines menu, StockQuoteConfig config, Func<string, CancellationToken, Task<IReadOnlyList<SymbolHit>>> lookup)
-        => WidgetMenuLines.Shared(SharedSettings.StockSymbol, WidgetMenuLines.SetsUp(SymbolLine(menu, config, lookup)));
+        => WidgetMenuLines.Shared(SharedSettings.StockSymbol, WidgetMenuLines.SetsUp(SymbolOf(menu, config, lookup)));
 
     /// <summary>[S-2778] The period and what depends on it: Timeframe, [S-20392] a slider whose steps are the periods, then Extended hours where they apply.</summary>
     public static IEnumerable<SettingsLine> Period(WidgetMenuLines menu, StockQuoteConfig config)
@@ -77,7 +77,7 @@ public static class StockQuoteLines
     /// leads with the kind's glyph and its answers are every search's rows (<see cref="WidgetMenuLines.Found"/>: the
     /// symbol in force dotted), as the place's, the currency's and the zone's.
     /// </summary>
-    private static SettingsLine SymbolLine(WidgetMenuLines menu, StockQuoteConfig config, Func<string, CancellationToken, Task<IReadOnlyList<SymbolHit>>> lookup)
+    public static SettingsLine SymbolOf(WidgetMenuLines menu, IQuotedSymbol config, Func<string, CancellationToken, Task<IReadOnlyList<SymbolHit>>> lookup)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
@@ -150,7 +150,7 @@ public static class StockQuoteLines
     }
 
     /// <summary>[S-13606] Whether <paramref name="hit"/> is the instrument in force: its symbol on its market.</summary>
-    public static bool Holds(StockQuoteConfig config, SymbolHit hit)
+    public static bool Holds(IQuotedSymbol config, SymbolHit hit)
     {
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(hit);

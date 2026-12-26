@@ -198,10 +198,10 @@ public sealed class BoardTests
     {
         string[] Said(DayHours hours) => [.. Names(746, 376, hours: hours).OfType<BoardText>().Where(t => t.Box.X == 12).Select(t => t.Text)];
         Assert.Equal(("8 AM", "12 AM"), (Said(DayHours.Default)[0], Said(DayHours.Default)[^1]));
-        Assert.Equal(("6 AM", "6 PM"), (Said(new(6, 18))[0], Said(new(6, 18))[^1]));
+        Assert.Equal(("6 AM", "6 PM"), (Said(Day(6, 18))[0], Said(Day(6, 18))[^1]));
 
         CalendarEvent[] own = [Timed("Early run", 23, 5, 30, 60), Timed("Lunch", 23, 12, 0, 60), Timed("Night train", 23, 23, 0, 170)];
-        var parts = Names(746, 376, Facts(own, born: false), new(8, 18)).OfType<BoardText>().Where(t => t.Opens is not null).ToList();
+        var parts = Names(746, 376, Facts(own, born: false), Day(8, 18)).OfType<BoardText>().Where(t => t.Opens is not null).ToList();
         Assert.Equal(["5:30 AM", "Early run", "12:00 PM", "Lunch", "11:00 PM", "Night train"], parts.Select(t => t.Text)); // the train once, not in the next day's morning
         Assert.True(parts[0].Box.Y < parts[2].Box.Y && parts[2].Box.Y < parts[4].Box.Y);
     }
@@ -220,15 +220,49 @@ public sealed class BoardTests
         Assert.Equal("Dec 25", BoardWords.Days(one[0], one[^1], Locale.En));
     }
 
-    [Theory]
-    [InlineData(20, 21, 24)]
-    [InlineData(23, 23, 24)]
-    public void S22925_a_start_past_the_end_takes_the_end_along(int to, int from, int least)
+    /// <summary>Full hours, 24 the day's own midnight.</summary>
+    private static DayHours Day(int from, int to) => new(new TimeOnly(from, 0), new TimeOnly(to % 24, 0));
+
+    [Fact]
+    public void S24012_a_day_is_an_hour_long_at_the_least_and_the_end_set_takes_the_other_along()
     {
-        var moved = new DayHours(8, to).Starting(from);
-        Assert.True(moved.Valid && moved.From == from && moved.To <= least);
-        Assert.Equal(new DayHours(4, 5), new DayHours(8, 20).Ending(5));
-        Assert.False(new DayHours(8, 8).Valid || new DayHours(-1, 8).Valid || new DayHours(8, 25).Valid);
+        Assert.Equal(Day(21, 22), Day(8, 20).Starting(new TimeOnly(21, 0)));
+        Assert.Equal(Day(4, 5), Day(8, 20).Ending(new TimeOnly(5, 0)));
+
+        // Midnight is the day's own at either end: the whole day is set, and nothing goes past it.
+        Assert.Equal((0, 24), (Day(8, 24).Starting(TimeOnly.MinValue).From, Day(8, 20).Ending(TimeOnly.MinValue).To));
+        Assert.Equal(Day(23, 24), Day(8, 20).Starting(new TimeOnly(23, 59)));
+        Assert.Equal(Day(0, 1), Day(8, 20).Ending(new TimeOnly(0, 10)));
+
+        // Quarters of an hour, the nearest one; the last minutes of the day are its end.
+        Assert.Equal((8.5, 24), (Day(6, 20).Starting(new TimeOnly(8, 33)).From, Day(6, 20).Ending(new TimeOnly(23, 59)).To));
+        for (var minute = 0; minute < 24 * 60; minute++)
+        {
+            var time = TimeOnly.MinValue.AddMinutes(minute);
+            Assert.True(Day(8, 18).Starting(time).Valid && Day(8, 18).Ending(time).Valid);
+        }
+
+        Assert.False(Day(8, 8).Valid || Day(20, 6).Valid || new DayHours(new TimeOnly(8, 10), new TimeOnly(18, 0)).Valid || new DayHours(new TimeOnly(8, 0), new TimeOnly(8, 45)).Valid);
+        Assert.False(new DayHours(TimeOnly.MaxValue, TimeOnly.MinValue).Valid);
+    }
+
+    [Theory]
+    [InlineData("08:30", "17:15", "9 AM")]
+    [InlineData("00:00", "00:00", "12 AM")]
+    [InlineData("08:15", "09:15", "9 AM")]
+    [InlineData("23:00", "00:00", "11 PM")]
+    [InlineData("08:15", "17:00", "9 AM")]
+    public void S24012_the_scale_says_full_hours_apart_and_in_the_room_whatever_the_day(string starts, string ends, string first)
+    {
+        DayHours hours = new(TimeOnly.Parse(starts, System.Globalization.CultureInfo.InvariantCulture), TimeOnly.Parse(ends, System.Globalization.CultureInfo.InvariantCulture));
+        Assert.True(hours.Valid);
+        foreach (var height in new[] { 160, 230, 376, 900 })
+        {
+            var said = Names(746, height, hours: hours).OfType<BoardText>().Where(t => t.Box.X == 12).ToList();
+            Assert.Equal(first, said[0].Text);
+            Assert.All(said.Zip(said.Skip(1)), p => Assert.True(p.Second.Box.Y >= p.First.Box.Y + p.First.Box.Height, $"{p.First.Text} and {p.Second.Text} at {height}"));
+            Assert.All(said, t => Assert.True(t.Box.Y + t.Box.Height <= 12 + height + 0.01, t.Text));
+        }
     }
 
     [Fact]

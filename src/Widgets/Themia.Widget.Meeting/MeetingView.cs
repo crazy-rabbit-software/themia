@@ -11,6 +11,7 @@ using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Bases.Message;
@@ -101,7 +102,8 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
 
     /// <summary>Refresh, as every calendar widget has, with the age of what is shown.</summary>
     public IReadOnlyList<WidgetAction> ContextActions
-        => [.. _frame.Actions, new(Glyphs.Refresh, KitFreshness.RefreshLabel(Strings.Current, _feed.Outcomes, _clock()), () => _ = _feed.RefreshAsync(force: true))];
+        => [.. _frame.Actions, new(Glyphs.Refresh, KitFreshness.RefreshLabel(Strings.Current, _feed.Outcomes, _clock()), () => _ = _feed.RefreshAsync(force: true)),
+            DeskThingLines.Action(_host, DeskThings.Calendar(Strings.Current, _config.AccountIds))];
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
 

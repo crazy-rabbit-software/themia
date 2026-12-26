@@ -30,12 +30,15 @@ public abstract class SystemMetricPart
 {
     /// <summary>
     /// Take a config (already the kind's) and hold the feeds the card needs now, letting go of the others: on Attach, on every config change
-    /// and whenever <see cref="ISystemMetricHost.Reach"/> changes. A feed held already is kept; what the feeds hold is presented at once.
+    /// and in another language. A feed held already is kept; what the feeds hold is presented at once.
     /// </summary>
     public abstract void Watch(ISystemFeeds hub, WidgetConfig config, ISystemMetricHost host);
 
     /// <summary>Let go of every feed. Safe twice.</summary>
     public abstract void Detach();
+
+    /// <summary>[S-24068] What a desktop icon of the kind's reading stands for; null: no icon has it.</summary>
+    public virtual DeskThing? Icon => null;
 
     /// <summary>[S-2510] Read now: a Refresh line on the card menu where the part offers one.</summary>
     public virtual Action? Refresh => null;
@@ -74,7 +77,11 @@ public sealed partial class SystemMetricView : MetricView, ISystemMetricHost
 
     /// <inheritdoc />
     public override IReadOnlyList<WidgetAction> ContextActions
-        => _part.Refresh is { } refresh ? [new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), refresh)] : [];
+        =>
+        [
+            .. _part.Refresh is { } refresh ? [new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), refresh)] : Array.Empty<WidgetAction>(),
+            .. _part.Icon is { } icon ? [DeskThingLines.Action(_host, icon)] : Array.Empty<WidgetAction>(),
+        ];
 
     /// <inheritdoc />
     FactReach ISystemMetricHost.Reach => Reach;

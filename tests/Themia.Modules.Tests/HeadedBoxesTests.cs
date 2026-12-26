@@ -1,5 +1,6 @@
 using Themia.Core.Geometry;
 using Themia.Core.Model;
+using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
@@ -24,6 +25,24 @@ public sealed class HeadedBoxesTests
     /// <summary>Kinds with an add row under their rows, a row tall.</summary>
     private static readonly string[] WithAddRow = ["tasks", "habitTracker"];
 
+    /// <summary>[S-16742] A gallery card's config: its pick's, the file's fragment over it, its style.</summary>
+    internal static WidgetConfig ConfigOf(CuratedWidget card)
+    {
+        var piece = CuratedBento.Piece(card)!;
+        var config = piece.Pick!.Value.CreateConfig();
+        config = piece.Config is { } fragment ? StateJson.Merged(config, fragment.ToJsonString()) : config;
+        if (piece.Style is { } style)
+        {
+            WidgetStyles.Set(config, style);
+            Assert.Equal(style, ((IStyled)config).StyleValue); // Set says whether it changed: a file may name the look the kind starts in.
+        }
+
+        return config;
+    }
+
+    /// <summary>The room its head takes: none where it is hidden.</summary>
+    private static double Band(WidgetConfig config) => config is IHeaded { Head.Place: HeadPlace.Hidden } ? 0 : HeadLayout.NaturalBand;
+
     /// <summary>The rows <paramref name="height"/> holds under the head: a row is a new card's room under it over its rows.</summary>
     private static double RowsOver(string kind, double height, WidgetConfig config)
     {
@@ -31,13 +50,17 @@ public sealed class HeadedBoxesTests
         // The forecast's row is every card's ([S-21211]): its new card ends on whole ones and the foot's few pixels.
         var row = kind == "weatherForecast" ? CardForms.Row
             : config is IListDensity { OffersDensity: true } list ? ItemGrid.Default().Whole(ItemLayout.RowNatural(list.Density))
-            : (SizeFit.Of(config).Natural.Height - HeadLayout.NaturalBand) / rows;
-        return (height - HeadLayout.NaturalBand) / row;
+            : (SizeFit.Of(config).Natural.Height - Band(config)) / rows;
+        return (height - Band(config)) / row;
     }
 
     /// <summary>A list under a title bar: a card with a bar and no items (a meter, a timer, the weather) has no rows to cut.</summary>
     private static bool HeadedList(WidgetPick pick)
         => pick.Descriptor.CreateDefault() is IHeaded && pick.Descriptor.Traits.HasFlag(WidgetTraits.HasItems);
+
+    /// <summary>In the look its kind starts in, named in the file or not.</summary>
+    private static bool InItsFirstLook(CuratedWidget card)
+        => card.Style is null || (CuratedLayouts.PickOf(card.Pick)!.Value.CreateConfig() is IStyled first && ConfigOf(card) is IStyled shown && first.StyleValue == shown.StyleValue);
 
     [Fact]
     public void S20450_every_headed_list_in_the_gallery_shows_its_head_and_whole_rows()
@@ -49,13 +72,12 @@ public sealed class HeadedBoxesTests
             {
                 // Another style than the kind's list (a forecast's grid, its curve) has no one row.
                 var pick = CuratedLayouts.PickOf(card.Pick)!.Value;
-                if (card.Style is not null || Fluid.Contains(card.Pick) || !HeadedList(pick))
+                if (!InItsFirstLook(card) || Fluid.Contains(card.Pick) || !HeadedList(pick))
                 {
                     continue;
                 }
 
-                Assert.Null(card.Config);
-                var rows = RowsOver(card.Pick, card.H * 10, pick.CreateConfig());
+                var rows = RowsOver(card.Pick, card.H * 10, ConfigOf(card));
                 Assert.True(rows >= 1 && rows == Math.Floor(rows), $"{tab}: {card.Pick} at {card.H} cells holds {rows:0.##} rows");
                 judged++;
             }

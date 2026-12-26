@@ -6,6 +6,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Readings;
 using Themia.Widget.Gpu;
@@ -21,6 +22,9 @@ internal sealed partial class GpuMeter : MeterSource
     private int _index;
     private IFeedWatch<GpuSnapshot>? _snapshots;
     private string? _thing;
+
+    /// <summary>[S-24068] The adapter's load as a desktop icon.</summary>
+    public override DeskThing? Icon(WidgetConfig config) => DeskThings.Of(Strings.Current, DeskReading.Gpu, _index.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
     public override WidgetId Kind => new("gpu");
 

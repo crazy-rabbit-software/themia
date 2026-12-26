@@ -37,6 +37,7 @@ Themia.exe --render iconpicker <out.png> [--search t] [--initials]
 Themia.exe --render viewbar|notices|menu|motion|grid <outDir>   # notices takes --theme: every notice shape [S-881a]
 Themia.exe --render desktop <outDir> [--icon-size small|medium|large] [--icon-layout below|beside|icononly]   # a stand-in desktop
            # of icons of both sources, their states, the band and the tips [S-5605]; the desktop's icon size [S-5593] and layout [S-13970]
+Themia.exe --render tiles <outDir> [--wallpaper <picture>] [--raster 100]   # every picture a live icon's tile can be, three sizes, beside Windows' icons [S-24020]
 Themia.exe --render drag <outDir>   # the locked desktop: an icon's move with its local grid, icons on the widget grid at each icon
            # size, a lasso selection of icons, several icons moved (drag-groupmove-*), both themes [S-11874]..[S-11879]; --icon-layout below|beside|icononly
            # instead: that layout's icons and fences at medium and large [S-13970]..[S-13976]

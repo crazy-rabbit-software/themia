@@ -203,7 +203,7 @@ public sealed class ListFaceTests
 
     /// <summary>WR-194: a narrow card of copied texts is the list's rows, 30 apart from the top.</summary>
     [Fact]
-    public void S24060_a_narrow_card_of_texts_is_the_same_rows()
+    public void S24220_a_narrow_card_of_texts_is_the_same_rows()
     {
         var face = new ListFace { First = new("Room 4.12") { Sentence = true, End = Fact("2m") }, Others = ["lumen.example", "bea@example.com"], Glyph = "x" };
         var rows = ListFaces.Lay(face, 60, 160, Measure);
@@ -251,12 +251,12 @@ public sealed class ListFaceTests
     {
         if (ListFaces.Form(width, height) == ListFaceForm.List)
         {
-            // The title bar that joins the copied texts' rows takes the room of one ([S-22720], [S-24060]): that one is counted as said.
+            // The title bar that joins the copied texts' rows takes the room of one ([S-22720], [S-24220]): that one is counted as said.
             var bar = face is { Answer: null, First.Sentence: true } ? 1 : 0;
             return ["the answer", "its word", "the first", "its level", "its note", "its end", "its second line", .. Enumerable.Range(0, Math.Max(0, (int)((height - 30 - face.Foot) / face.Row) - 1 + bar)).Select(i => $"item {i}")];
         }
 
-        // The copied texts are their rows there ([S-24060]).
+        // The copied texts are their rows there ([S-24220]).
         if (face is { Answer: null, First.Sentence: true } && HeadForms.HoldsRow(width, height))
         {
             return ["the first", .. width >= 160 ? new[] { "its end" } : [], .. Enumerable.Range(0, (int)(height / 30) - 1).Select(i => $"item {i}")];

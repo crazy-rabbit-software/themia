@@ -919,6 +919,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   and not just the time. the time should be moved to the header." Meaning: the title bar says when, the body its name, where, who, the notes and Join; a larger
   card has more lines of the notes.
 - **WR-198 The graph types.** 2026-12-25: "the graphs in general should have the options of: candlestick (only where it makes sense), bar, area, line".
+  2026-12-26: "the stock widgets should only be shown with the candlestick chart, same goes for the exchange rate widget." Meaning: both start with
+  candles and the gallery shows them with no other graph; bars, area and line stay settings.
 - **WR-199 The weather summary says more.** 2026-12-25: "the weather summary widget got a little bit too simple. add some more information there, you can
   also add weather icons etc."
 - **WR-200 The weather group looks like the system widgets.** 2026-12-25, of pictures with a pick marked for each widget: "Build your picks". The picks: weather
@@ -962,12 +964,20 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   source in general settings".
 - **WR-232 One click switches.** 2026-12-25: "the toggle button sometimes still bugs so that i have to click it twice or similar. this should not be."
   Meaning: every on/off control changes on every click, also on quick ones.
+- **WR-233 A time is never picked from a list.** 2026-12-26, of the week calendar's hours: "for the week view you should be able to select the start
+  and stop time of the day, right now it is just a select dropdown, times or ranges like that should never be selectable by just having a full list of
+  them. implement a proper time selector there or reuse an existing one". Meaning: a time of the day, a part of the day or a date is picked with the one
+  time and date picker, everywhere. My reading, not his words: a few lengths of time ("1 hour, 24 hours, 7 days", "every 5 minutes") are no times of
+  the day and stay the slider or the choice they are.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
   asked which point, "before 19th. but the single metric widgets stay". The now playing widgets keep their own layout
   again, judged by WR-1..WR-15. Still in force from that day: "all the now playing widgets should have the option to be
   hidden when noting plays. in edit mode they should appear normally though".
+- **WR-234 Live desktop icons are live tiles.** 2026-12-26: "go over all the icons again. they look bad at the moment. dont do the gauge look, the general
+  layout is just not good." And: "they dont actually have to look the same way as the other "icons", they should just behave the same way. for
+  example you can show a full-icon sparkline chart." Shown three designs: "A, live tiles". Built: [S-24020]..[S-24028].
 
 ## Content
 

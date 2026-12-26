@@ -193,6 +193,25 @@ public sealed class SettingsInputTests
     }
 
     [Fact]
+    public void S24011_a_dial_by_the_quarter_has_four_numbers_and_reads_nothing_between_them()
+    {
+        Assert.Equal([0, 15, 30, 45], ClockDial.Numbers(DialPart.Minute, use24: true, pm: false, step: 15));
+        Assert.Equal(24, ClockDial.Numbers(DialPart.Hour, use24: true, pm: false, step: 15).Count);
+        foreach (var fives in new[] { true, false })
+        {
+            Assert.Equal([0, 15, 30, 45], Enumerable.Range(0, 60).Select(m =>
+            {
+                var (x, y) = ClockDial.At(DialPart.Minute, m, true, 200);
+                return ClockDial.Read(DialPart.Minute, x, y, 200, true, false, fives, step: 15)!.Value;
+            }).Distinct().Order());
+        }
+
+        TimeOnly held = new(8, 45);
+        Assert.Equal((new TimeOnly(8, 0), new TimeOnly(8, 30)), (ClockDial.Step(held, DialPart.Minute, 1, far: false, step: 15), ClockDial.Step(held, DialPart.Minute, -1, far: true, step: 15)));
+        Assert.Equal(new TimeOnly(9, 45), ClockDial.Step(held, DialPart.Hour, 1, far: false, step: 15));
+    }
+
+    [Fact]
     public void S23310_a_dial_has_twelve_at_the_top_midnight_inside_and_nothing_in_its_middle()
     {
         Assert.Equal((100, 19), ClockDial.At(DialPart.Hour, 12, use24: true, 200));

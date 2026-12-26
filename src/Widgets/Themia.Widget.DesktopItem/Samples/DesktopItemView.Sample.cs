@@ -1,10 +1,13 @@
+using Themia.Sdk.WinUI;
+using Themia.App.Services;
 using Themia.App.Widgets;
+using Themia.App.Services.Web;
 using Themia.Core.Localization;
 using Themia.Core.Model;
-using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
+using Themia.Sdk.Samples;
 
 namespace Themia.Widget.DesktopItem;
 
@@ -36,6 +39,27 @@ internal sealed partial class DesktopItemView : IWidgetSample
             case DeskThingKind.Adapter:
                 ShowAdapter("Ethernet", AdapterMedium.Ethernet, connected: true);
                 break;
+            case DeskThingKind.Reading:
+                ShowReading(DeskThings.ReadingOf(_config.Thing.Id) ?? DeskReading.Cpu);
+                break;
+            case DeskThingKind.Toggle:
+                ShowToggle(QuickToggleRules.OfKey(_config.Thing.Id) ?? QuickToggle.Bluetooth, ToggleReading.Of(true));
+                break;
+            case DeskThingKind.Power:
+                ShowPower(PowerActionRules.OfKey(_config.Thing.Id) ?? PowerAction.Shutdown);
+                break;
+            case DeskThingKind.Weather or DeskThingKind.Stock or DeskThingKind.Rate:
+                ShowThing(_config.Thing, thing => DeskThings.SampleWeb(Strings.Current, thing));
+                break;
+            case DeskThingKind.Mail:
+                ShowThing(DeskThings.Mail(Strings.Current), thing => DeskThings.SampleMail(Strings.Current, thing));
+                break;
+            case DeskThingKind.Playing:
+                await ShowPlayingAsync(NowPlayingFeed.SampleTrack(SampleDay.Now) with { State = MusicState.Playing }).ConfigureAwait(true);
+                break;
+            case DeskThingKind.Calendar:
+                ShowThing(DeskThings.Calendar(Strings.Current), thing => DeskThings.SampleCalendar(Strings.Current, thing));
+                break;
             default:
                 ShowOwn(config => config.Target = LaunchTargets.ShellTarget("Personal"));
                 break;
@@ -44,15 +68,6 @@ internal sealed partial class DesktopItemView : IWidgetSample
         // A picture is taken at once: the location's icon (the shell's, cached once fetched) is in it.
         await _iconLoad.ConfigureAwait(true);
     }
-
-    /// <summary>[S-23772] A made-up network's traffic now, and its last minute: a download that begins, ends and begins again.</summary>
-    private static readonly InterfaceRate SampleRate = new("sample-adapter", "Ethernet", 3_600_000, 250_000, 0, 0, AdapterMedium.Ethernet, LinkBitsPerSecond: 1_000_000_000);
-
-    private static readonly IReadOnlyList<SeriesPoint> SampleCourse = [.. Enumerable.Range(0, 60).Select(t =>
-    {
-        var down = 3_600_000 * Math.Max(0.04, Math.Sin(t * 0.17) * (0.8 + (0.2 * Math.Sin(t * 1.9))));
-        return new SeriesPoint(down, 40_000 + (down * 0.12));
-    })];
 
     /// <summary>Draw an own icon: a copy of the card's config (its name lines, its click) changed by <paramref name="set"/>; nothing is stored.</summary>
     private void ShowOwn(Action<DesktopItemConfig> set)
@@ -77,14 +92,50 @@ internal sealed partial class DesktopItemView : IWidgetSample
 
     /// <summary>[S-23220] Draw the icon of a made-up Wi-Fi network.</summary>
     private void ShowWifi(WifiRadio radio, WifiNetwork network)
-        => ShowThing(DeskThings.Of(network), thing => DeskThings.Wifi(Strings.Current, thing, new NetworkLinksSnapshot(NetworkLinksStatus.Ok, radio, [network], [])));
+        => ShowThing(DeskThings.Of(network), thing => DeskThings.Moving(Strings.Current, DeskThings.Wifi(Strings.Current, thing, new NetworkLinksSnapshot(NetworkLinksStatus.Ok, radio, [network], [])), LiveNetwork.SampleRate));
 
     /// <summary>[S-23220] Draw the icon of a made-up network adapter.</summary>
     private void ShowAdapter(string name, AdapterMedium medium, bool connected)
     {
         var adapter = new NetworkAdapterEntry("sample-adapter", name, medium, connected);
-        ShowThing(DeskThings.Of(adapter), thing => DeskThings.Adapter(Strings.Current, thing, new NetworkLinksSnapshot(NetworkLinksStatus.Ok, WifiRadio.On, [], [adapter])));
+        ShowThing(DeskThings.Of(adapter), thing => Coursed(DeskThings.Moving(Strings.Current, DeskThings.Adapter(Strings.Current, thing, new NetworkLinksSnapshot(NetworkLinksStatus.Ok, WifiRadio.On, [], [adapter])), LiveNetwork.SampleRate)));
+
+        static DeskThingFace Coursed(DeskThingFace face) => face.Shows is GraphTile graph ? face with { Shows = graph with { Course = LiveNetwork.SampleCourse } } : face;
     }
+
+    /// <summary>[S-24065] Draw the icon of a made-up PC's reading.</summary>
+    private void ShowReading(DeskReading reading, DeskReadingRead? read = null, string? which = null)
+        => ShowThing(DeskThings.Of(Strings.Current, reading, which), thing => DeskThings.Reading(Strings.Current, thing, read ?? DeskThings.SampleRead(reading)));
+
+    /// <summary>[S-24069] Draw the icon of a made-up PC's quick setting.</summary>
+    private void ShowToggle(QuickToggle toggle, ToggleReading reading, bool refused = false)
+        => ShowThing(DeskThings.Of(Strings.Current, toggle), thing => DeskThings.Toggle(Strings.Current, thing, reading, refused));
+
+    /// <summary>[S-24071] Draw the icon of a power action, which nothing runs.</summary>
+    private void ShowPower(PowerAction action, PowerLook look = PowerLook.Rest, PowerOutcome? outcome = null)
+        => ShowThing(DeskThings.Of(Strings.Current, action), thing => DeskThings.Power(Strings.Current, thing, look, outcome ?? PowerOutcome.Ok));
+
+    /// <summary>[S-24074] Draw the icon of the sample place's weather; <paramref name="reading"/> null: none is held and <paramref name="status"/> says why.</summary>
+    private void ShowWeather(CurrentWeather? reading, FetchStatus status = FetchStatus.Ok, int hour = 11)
+    {
+        var now = new DateTimeOffset(SampleDay.Today.ToDateTime(new TimeOnly(hour, 0)), TimeSpan.FromHours(1));
+        ShowThing(DeskThings.Weather(SamplePlace.LocationName, SamplePlace.Latitude, SamplePlace.Longitude),
+            thing => DeskThings.Weather(Strings.Current, thing, reading is null ? null : new Fetched<CurrentWeather>(status, reading, null, now.AddHours(-3)), status, now));
+    }
+
+    /// <summary>[S-24075] Draw the icon of the sample stock, called <paramref name="symbol"/>.</summary>
+    private void ShowStock(bool rising, string symbol = "MSFT", QuoteMarket market = QuoteMarket.Listed, string name = "")
+        => ShowThing(DeskThings.Stock(symbol, market, name), thing => DeskThings.Stock(Strings.Current, thing, SampleQuote.Quote(rising), FetchStatus.Ok, SampleDay.Now));
+
+    /// <summary>[S-24084] Draw the icon of a made-up song, with its made-up cover.</summary>
+    private async Task ShowPlayingAsync(NowPlaying now)
+    {
+        _heldCover = await NowPlayingFeed.DecodeAsync(await SamplePictureFiles.CoverPngAsync(192).ConfigureAwait(true), CancellationToken.None).ConfigureAwait(true);
+        ShowPlaying(now);
+    }
+
+    /// <summary>[S-24084] Draw the icon of a made-up song without its cover, or of none.</summary>
+    private void ShowPlaying(NowPlaying now) => ShowThing(DeskThings.Playing(Strings.Current), thing => DeskThings.Playing(Strings.Current, thing, now));
 
     private void ShowThing(DeskThing thing, Func<DeskThing, DeskThingFace> face) => ShowOwn(config =>
     {

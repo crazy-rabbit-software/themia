@@ -33,6 +33,12 @@ public sealed record SettingsMoment(string Key, string Text, string? Glyph, Mome
     /// <summary>An emptied box is kept (the moment cleared); else what holds is put back.</summary>
     public bool AllowEmpty { get; init; }
 
+    /// <summary>[S-24011] The minutes its dial goes by (1, or 15 for a quarter of an hour).</summary>
+    public int Step { get; init; } = 1;
+
+    /// <summary>[S-24011] The span this time is one end of; null for a time alone.</summary>
+    public MomentSpan? Span { get; init; }
+
     /// <summary>What it says: the moment in the user's formats, null while nothing is set.</summary>
     public string? Value => ValueText ?? MomentEntry.Shown(Parts, Date, Time);
 
@@ -72,6 +78,38 @@ public sealed record SettingsMoment(string Key, string Text, string? Glyph, Mome
             set(value);
         }
     }
+}
+
+/// <summary>
+/// [S-24011] A time that is one end of a span and may take the other along. While its dial is open the other end is moved from where it stood as the
+/// dial opened, never from where the last touch left it: on a 12-hour clock six in the evening is picked as six, then PM, and six in the morning on
+/// the way there changes nothing for good.
+/// </summary>
+/// <param name="Read">The time and the other end as they hold now.</param>
+/// <param name="Restore">Puts the other end back without storing; a pick follows.</param>
+public sealed record MomentSpan(Func<(TimeOnly Time, TimeOnly Other)> Read, Action<TimeOnly> Restore)
+{
+    /// <summary>
+    /// Runs <paramref name="set"/> for a pick of the dial. <paramref name="kept"/> is what the last pick returned, null for the dial's first; one that
+    /// no longer fits (the other end was set elsewhere since) is let go.
+    /// </summary>
+    public string Pick(string? kept, Action set)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        var other = Read().Other;
+        var stood = kept?.Split('|') is [var was, var left] && left == Text(other) ? TimeOnly.ParseExact(was, Written, CultureInfo.InvariantCulture) : other;
+        if (stood != other)
+        {
+            Restore(stood);
+        }
+
+        set();
+        return Text(stood) + "|" + Text(Read().Other);
+    }
+
+    private const string Written = "HH:mm";
+
+    private static string Text(TimeOnly time) => time.ToString(Written, CultureInfo.InvariantCulture);
 }
 
 /// <summary>[S-20124] A moment's input as pure rules: what its box says, how it is typed, what a pick and a key come to.</summary>

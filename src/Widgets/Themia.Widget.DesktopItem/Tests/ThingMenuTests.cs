@@ -1,3 +1,4 @@
+using Themia.App.Services.Accounts;
 using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
@@ -39,10 +40,10 @@ public sealed class ThingMenuTests
         }
     }
 
-    private static IReadOnlyList<SettingsLine> Lines(DesktopItemConfig config, IReadOnlyList<DriveEntry>? drives = null)
+    private static IReadOnlyList<SettingsLine> Lines(DesktopItemConfig config, IReadOnlyList<DriveEntry>? drives = null, IReadOnlyList<AccountInfo>? accounts = null)
     {
         var menu = new WidgetMenuLines(() => { });
-        ThingMenu.Lines(menu, config, drives ?? Drives, () => Paired, _ => new Nothing(), () => Batteries, _ => new Nothing(), () => Joined, _ => new Nothing());
+        ThingMenu.Lines(menu, config, new ThingLists(drives ?? Drives, () => Paired, _ => new Nothing(), () => Batteries, _ => new Nothing(), () => Joined, _ => new Nothing(), () => [new(0, "First card", "a", 0, 0), new(1, "Second card", "b", 0, 0)], _ => accounts ?? []));
         return menu.Lines;
     }
 
@@ -83,14 +84,72 @@ public sealed class ThingMenuTests
     }
 
     [Fact]
+    public void S24063_a_readings_page_asks_which_and_of_what_it_can_be()
+    {
+        static DesktopItemConfig Of(DeskReading reading) => new() { Thing = DeskThings.Of(Locale.En, reading) };
+
+        var waiting = new DesktopItemConfig { Thing = new DeskThing { Kind = DeskThingKind.Reading } };
+        Assert.True(waiting.OpensNothing);
+        Assert.True(Lines(waiting)[0].SetsUp);
+        Assert.Equal(2, Lines(waiting).Count);
+
+        Assert.Equal(2, Lines(Of(DeskReading.Memory)).Count);
+        foreach (var reading in new[] { DeskReading.Ping, DeskReading.Gpu, DeskReading.GpuTemperature, DeskReading.Network })
+        {
+            Assert.Equal(3, Lines(Of(reading)).Count);
+        }
+    }
+
+    [Fact]
+    public void S24073_a_switchs_and_a_power_actions_page_has_how_it_opens()
+    {
+        foreach (var thing in new[] { DeskThings.Of(Locale.En, Themia.Core.Model.QuickToggle.Sound), DeskThings.Of(Locale.En, PowerAction.Lock) })
+        {
+            var lines = Lines(new DesktopItemConfig { Thing = thing });
+            Assert.True(lines[0].SetsUp);
+            Assert.Contains(lines, l => l.Text == Str.Items_OpenWith.Text());
+        }
+    }
+
+    [Fact]
     public void S23223_each_things_icon_is_its_own_tiles()
     {
         var presets = new DesktopItemModule().Descriptor.Presets;
-        foreach (var (key, kind) in new[] { ("shortcut", (DeskThingKind?)null), ("drive", DeskThingKind.Drive), ("device", DeskThingKind.Bluetooth), ("device", DeskThingKind.Battery), ("wifi", DeskThingKind.Wifi), ("adapter", DeskThingKind.Adapter) })
+        foreach (var (key, kind) in new[] { ("shortcut", (DeskThingKind?)null), ("drive", DeskThingKind.Drive), ("device", DeskThingKind.Bluetooth), ("device", DeskThingKind.Battery), ("wifi", DeskThingKind.Wifi), ("adapter", DeskThingKind.Adapter), ("reading", DeskThingKind.Reading), ("toggle", DeskThingKind.Toggle), ("power", DeskThingKind.Power), ("weather", DeskThingKind.Weather), ("stock", DeskThingKind.Stock), ("rate", DeskThingKind.Rate), ("calendar", DeskThingKind.Calendar), ("mail", DeskThingKind.Mail), ("playing", DeskThingKind.Playing) })
         {
             var config = new DesktopItemConfig { Thing = kind is { } of ? new DeskThing { Kind = of } : null };
             Assert.Equal(key, Assert.Single(presets, p => p.Holds!(config)).Key);
         }
+    }
+
+    [Fact]
+    public void S24077_the_page_of_a_thing_off_the_web_asks_which_and_a_rate_asks_both_currencies()
+    {
+        foreach (var kind in new[] { DeskThingKind.Weather, DeskThingKind.Stock })
+        {
+            var config = new DesktopItemConfig { Thing = new DeskThing { Kind = kind } };
+            Assert.True(config.OpensNothing);
+            Assert.True(Lines(config)[0].SetsUp);
+            Assert.Equal(2, Lines(config).Count);
+        }
+
+        Assert.Equal(3, Lines(new DesktopItemConfig { Thing = DeskThings.Pair("CHF", "EUR") }).Count);
+    }
+
+    [Fact]
+    public void S24083_the_calendar_asks_for_an_account_only_where_there_are_several()
+    {
+        static AccountInfo Account(string id) => new(id, Themia.Core.Accounts.HostProviders.Google, id + "@example.com", id, null, null, null);
+        var config = new DesktopItemConfig { Thing = DeskThings.Calendar(Locale.En) };
+        Assert.False(config.OpensNothing);
+
+        Assert.IsType<SettingsLink>(Lines(config)[0]);
+        Assert.Single(Lines(config, accounts: [Account("work")]));
+        Assert.Equal(2, Lines(config, accounts: [Account("work"), Account("home")]).Count);
+
+        // One that is signed out stays said, so it can be left.
+        config.Thing = DeskThings.Calendar(Locale.En, "gone");
+        Assert.Equal(2, Lines(config, accounts: [Account("work")]).Count);
     }
 
     [Fact]

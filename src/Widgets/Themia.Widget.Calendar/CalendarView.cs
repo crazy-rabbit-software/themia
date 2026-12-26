@@ -18,6 +18,7 @@ using Themia.Sdk.Bases.Head;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Calendar;
@@ -297,6 +298,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             }
 
             actions.Add(Refresh());
+            actions.Add(DeskThingLines.Action(_widgetHost, DeskThings.Calendar(Strings.Current, _config.AccountIds)));
             return actions;
         }
     }

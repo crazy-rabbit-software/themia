@@ -32,7 +32,14 @@ public sealed record MeterTrend(IReadOnlyList<double> Values, ColourRole Role, T
     public int Ahead { get; init; }
 
     /// <summary>[S-22632] The part of the width its history has.</summary>
-    public double Filled => (double)Values.Count / Math.Max(1, Values.Count + Ahead);
+    public double Filled
+    {
+        get
+        {
+            var known = Look == TrendLook.Candles && Periods.Count > 0 ? Periods.Count : Values.Count;
+            return (double)known / Math.Max(1, known + Ahead);
+        }
+    }
 }
 
 /// <summary>[S-22631] Where a trend stands in its field. Pure.</summary>
@@ -64,6 +71,9 @@ public static class MeterTrends
         ];
     }
 
+    /// <summary>[S-23969] The widest a candle's body is that fills its part of the width: over it, half of the part, so a few periods in a wide card stay candles and are no blocks. Odd, its wick in the middle.</summary>
+    private const double Body = FamilySpace.S3 - FamilyShape.Hairline;
+
     /// <summary>The line from side to side, its highest and lowest half a stroke inside the field.</summary>
     public static IReadOnlyList<ChartPoint> Line(IReadOnlyList<double> values, double width, double height, int ahead = 0)
     {
@@ -90,11 +100,14 @@ public static class MeterTrends
         var shown = ChartPlot.Bucket(periods, count);
         var y = Scale(shown.Min(c => c.Low), shown.Max(c => c.High), height);
         double At(int i) => Math.Round(i * (width + MeterBars.Gap) / cells);
+        var part = (width + MeterBars.Gap) / cells;
+        var slim = cells > 1 && part > Body + MeterBars.Gap;
+        var body = Math.Max(Body, (2 * Math.Floor(part / 4)) + 1);
         return
         [
             .. shown.Select((c, i) =>
             {
-                var (left, wide) = (At(i), At(i + 1) - MeterBars.Gap - At(i));
+                var (left, wide) = slim ? (Math.Round(i * (width - body) / (cells - 1)), body) : (At(i), At(i + 1) - MeterBars.Gap - At(i));
                 var (top, foot) = (y(Math.Max(c.Open, c.Close)), y(Math.Min(c.Open, c.Close)));
                 return new CandleShape(left, top, wide, Math.Max(FamilyShape.Hairline, foot - top), left + Math.Floor((wide - FamilyShape.Hairline) / 2) + (FamilyShape.Hairline / 2), y(c.High), y(c.Low), c.Rises);
             }),

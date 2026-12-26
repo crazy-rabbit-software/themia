@@ -167,18 +167,20 @@ public sealed class CalendarWeekConfig : CalendarWeekDaysConfig, IStyled
     /// <summary>[S-22920] With names or blocks.</summary>
     public WeekStyle Style { get; set; } = WeekStyle.Hours;
 
-    /// <summary>[S-22925] The first hour of a day it shows, 0 to 23.</summary>
-    public int FromHour { get; set; } = DayHours.Default.From;
+    /// <summary>[S-22925] When a day it shows starts.</summary>
+    [JsonConverter(typeof(LenientTimeConverter))]
+    public TimeOnly DayStarts { get; set; } = DayHours.Default.Starts;
 
-    /// <summary>[S-22925] The hour its days end at, 24 midnight.</summary>
-    public int ToHour { get; set; } = DayHours.Default.To;
+    /// <summary>[S-22925] When it ends, midnight at its end.</summary>
+    [JsonConverter(typeof(LenientTimeConverter))]
+    public TimeOnly DayEnds { get; set; } = DayHours.Default.Ends;
 
     /// <summary>[S-22925] The hours its days show.</summary>
     [JsonIgnore]
     public DayHours Hours
     {
-        get => new DayHours(FromHour, ToHour) is { Valid: true } hours ? hours : DayHours.Default;
-        set => (FromHour, ToHour) = (value.From, value.To);
+        get => new DayHours(DayStarts, DayEnds) is { Valid: true } hours ? hours : DayHours.Default;
+        set => (DayStarts, DayEnds) = (value.Starts, value.Ends);
     }
 
     /// <summary>[S-22926] The days of the week it shows ("mon" to "sun"), Monday first; absent for all seven.</summary>
@@ -208,7 +210,7 @@ public sealed class CalendarWeekConfig : CalendarWeekDaysConfig, IStyled
     {
         var copy = CopyWeekTo(new CalendarWeekConfig());
         copy.Style = Style;
-        (copy.FromHour, copy.ToHour) = (FromHour, ToHour);
+        (copy.DayStarts, copy.DayEnds) = (DayStarts, DayEnds);
         copy.Days = Days is null ? null : [.. Days];
         return copy;
     }
@@ -216,7 +218,7 @@ public sealed class CalendarWeekConfig : CalendarWeekDaysConfig, IStyled
     protected override void RepairOwn(List<string> repairs)
     {
         base.RepairOwn(repairs);
-        if (!new DayHours(FromHour, ToHour).Valid)
+        if (!new DayHours(DayStarts, DayEnds).Valid)
         {
             repairs.Add("calendar week hours were not a part of a day");
             Hours = DayHours.Default;

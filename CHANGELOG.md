@@ -18,9 +18,18 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - In edit mode, two lines go through the centre of the screen, to line widgets up by. The heavier grid lines are counted from them.
 - Drives, network shares, Bluetooth devices, saved Wi-Fi networks and network connections as desktop icons, in the widget gallery with the other devices. They move, line up and go into fences as any desktop icon does.
 - Add icon, beside Add widget at the top of the screen in edit mode: it shows the drives, Bluetooth devices, saved Wi-Fi networks and network adapters of this PC as desktop icons, ready to be dragged onto the desktop. What is on the view already has a check.
+- Add icon can show its icons with the text below, the text beside, or icons only. It is a preview: on the desktop they follow the layout set there.
+- Add icon, beside Add widget at the top of the screen in edit mode: it shows the drives, Bluetooth devices, saved Wi-Fi networks and network adapters of this PC as desktop icons, ready to be dragged onto the desktop. The groups stand side by side, and what is on the view already has a check.
 - The widget gallery can show every widget on a card or transparent. A widget added from it looks as it did there.
-- The desktop icons of drives, devices and networks are small live widgets now: how full a drive is, what a battery has left, a Wi-Fi network's signal and a connection's traffic, in every icon size and layout.
+- The desktop icons of drives, devices and networks are live tiles: a drive or a battery fills its tile, a connection's traffic runs across it as a graph, and a large icon has the number in it. They work in every icon size and layout.
 - Drives, network shares, Bluetooth devices, saved Wi-Fi networks and network connections as desktop icons. They move, line up and go into fences as any desktop icon does.
+- CPU, memory, GPU, network, battery, temperatures and ping as desktop icons, each with its figure and, where it has one, its last minute as a graph. They are under System in Add icon, and the widgets of the same readings have Show as desktop icon in their menu.
+- Quick settings such as Bluetooth, night light or the microphone, and shut down, restart, sleep, lock and sign out as desktop icons. A double-click switches or runs them; shutting down asks for a second one. Their page can set a single click instead.
+- The weather of a place, a stock, a coin and an exchange rate as desktop icons: the sky with its temperature, and the price as a small graph. A double-click opens the page behind it.
+- Today as a desktop icon, with your next event under it. A double-click opens the event, its menu has Join.
+- The song that is playing as a desktop icon, with play, pause, next and previous in its menu. A double-click opens the player.
+- Your unread emails as a desktop icon. A double-click opens the inbox.
+- Holding Enter or Space on a quick setting switches it once, not again and again.
 - Opening a Wi-Fi network's icon connects to it; its menu has Connect and Disconnect.
 - The date widget has nineteen new styles, among them a desk calendar, a tear-off block, a flip board, wheels, a watch window, a stamp, the week as pills, a small month and rings for the year.
 - System widgets come in three styles: a bar chart, a gauge that follows the card's edges, and a progress bar, with coloured sections for high values.
@@ -34,7 +43,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Each view has a switch for placing new desktop icons on it. A view's icons are the ones you placed there.
 - Reordering views and lists shows the new order while you drag.
 - In Settings, what a card opens stands on a background of its own, and a display's settings are grouped.
-- Every graph can be bars, an area or a line; stocks have candlesticks too.
+- Every graph can be bars, an area or a line; stocks, coins and exchange rates have candlesticks too, and start with them.
 - The weather summary shows what it feels like, the chance of rain, wind and humidity, and the coming hours, each with its temperature on its bar, its weather and its time.
 - Lists have a List type: list, horizontal list, grid or table, whichever suit what they show.
 - Drives, device batteries and Bluetooth devices have new layouts with thick bars: cells, one line each, a standing bar first, or columns as high as the card.
@@ -77,6 +86,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 - One click on a headline in News opens it, as in the mail list. It took a double-click.
 - Stocks and exchange rates show the change right after the name, and the price with its currency at the right.
+- The System and Devices tabs of the widget gallery show every widget in every style, side by side. Single readings such as CPU temperature or battery cycles are there too.
+- The widget gallery is laid out anew: every widget stands there in all its layouts, side by side, and no extra title stands over one that already says its name.
+- The gallery also shows the small widgets that say one value, such as humidity, the UV index, sunrise and moonrise.
 - Refresh on one widget now refreshes all widgets on all screens, those with a warning first.
 - Themia uses less memory: after the widget gallery, edit mode or another view it gives back what it no longer needs.
 - Themia uses less of the processor. Widgets covered by a window are not redrawn until you see them again, and with the PC locked or the screen off they rest.
@@ -115,7 +127,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Volume, brightness, the mixer, the audio visualizer, the gallery and the video stream look like the system widgets: a title bar you can move or hide, one thick bar to drag with the icon of what it changes, and nothing on top of a picture or graph.
 - The calendars look like the system widgets: the title bar says the day, week or year and one short figure, and the rest is the calendar.
 - The calendar's day is a list like the agenda, with the times in a column, free time between events, a line for the time now and a Join button at online meetings. It can show online meetings only.
-- The calendar's week shows each event with its start and name, or as blocks. You set the hours and the days it shows. The week strip is a bar chart of how booked each day is.
+- The calendar's week shows each event with its start and name, or as blocks. You set when its day starts and ends, on a clock face or typed, and the days it shows. The week strip is a bar chart of how booked each day is.
 - The agenda shows each event as its name over its time and place, in one size.
 - Next meeting is now Next event. Its title bar says when it is and how long until then; the card shows its name, place, organizer and notes, with Join. Events that last all day count too.
 - Forecast says when it stays dry at the right of its title bar, and the rest of the card is the days alone.
@@ -203,6 +215,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The clipboard keeps its rows in small cards, and a tiny one says how many entries there are.
 - News in a narrow card shows its newest headline, not only how many there are.
 - The warning icon for old data no longer hides the weather, is no longer cut off, and shows in small list cards too.
+- Themia no longer freezes when Windows changes its colours or theme at a bad moment.
+- Habits as large checks stand apart: a name no longer touches the check under it.
 - Edit mode has its icon in every right-click menu.
 - Small power buttons all show their icon; Lock and Sleep showed their name instead.
 - Going from Add widget to Add icon no longer freezes Themia on some screens.

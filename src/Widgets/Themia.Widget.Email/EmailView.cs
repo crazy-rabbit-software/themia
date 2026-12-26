@@ -18,6 +18,7 @@ using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Lists;
 using Themia.Widget.Email;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 
 namespace Themia.App.Widgets;
 
@@ -270,6 +271,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
                     : EmailStr.WidgetsB_Email_ComposeFrom.Format(("account", account.Label)), () => Compose(account), MenuSection.Open));
             }
 
+            actions.Add(DeskThingLines.Action(_widgetHost, DeskThings.Mail(Strings.Current, _config.EffectiveAccountIds)));
             return actions;
         }
     }

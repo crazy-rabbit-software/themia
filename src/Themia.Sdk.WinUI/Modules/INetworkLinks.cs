@@ -14,4 +14,10 @@ public interface INetworkLinks
 
     /// <summary>Watch them: <paramref name="onChanged"/> runs on the UI thread after each read that changed something. Dispose to let go.</summary>
     IDisposable Watch(Ticker ticker, Action onChanged);
+
+    /// <summary>[S-23222] Connect to the saved Wi-Fi network <paramref name="name"/>. A notice says when it does not come about.</summary>
+    Task ConnectAsync(string name);
+
+    /// <summary>[S-23222] Leave the Wi-Fi network <paramref name="name"/>.</summary>
+    Task DisconnectAsync(string name);
 }

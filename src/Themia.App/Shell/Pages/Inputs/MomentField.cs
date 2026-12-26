@@ -105,6 +105,12 @@ internal static class MomentField
             Unrefuse();
             Forget(page, row);
             Do(() => moment.Set(picked.Item1, picked.Item2));
+            if (moment.Span?.Read().Time == moment.Time)
+            {
+                // [S-24011] Kept as what held (a time between two steps): the row stays, so its box says it again.
+                Restore();
+            }
+
             return true;
         }
 
@@ -215,6 +221,7 @@ internal static class MomentField
         page.Typed.Remove(MonthPicker.ShownKey(row.Key));
         page.Typed.Remove(MonthPicker.LevelKey(row.Key));
         page.Typed.Remove(ClockPicker.PartKey(row.Key));
+        page.Typed.Remove(ClockPicker.SpanKey(row.Key));
     }
 
     /// <summary>A button of a selector, as large as its place where no size is given: a day, a month, an arrow.</summary>

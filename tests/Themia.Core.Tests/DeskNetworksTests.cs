@@ -1,6 +1,7 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk;
 using Themia.Sdk.Devices;
 using Xunit;
 
@@ -55,8 +56,8 @@ public sealed class DeskNetworksTests
 
         var cable = new NetworkAdapterEntry("{E}", "Ethernet", AdapterMedium.Ethernet, true);
         Assert.Equal("{E}", DeskThings.AdapterOf(DeskThings.Of(cable), Read()));
-        Assert.True(DeskThings.Adapter(Locale.En, DeskThings.Of(cable), Read(null, WifiRadio.On, cable)).Graphed);
-        Assert.False(DeskThings.Adapter(Locale.En, DeskThings.Of(cable), Read()).Graphed);
+        Assert.True(DeskThings.Adapter(Locale.En, DeskThings.Of(cable), Read(null, WifiRadio.On, cable)).Shows is GraphTile);
+        Assert.False(DeskThings.Adapter(Locale.En, DeskThings.Of(cable), Read()).Shows is GraphTile);
     }
 
     [Fact]

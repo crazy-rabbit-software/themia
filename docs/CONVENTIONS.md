@@ -302,7 +302,7 @@ follows, or a setting without a page.
 
 **The app's settings are the edit bar's pages** ([S-2300]..[S-2309]), never a window. A page is Core
 lines (`SettingsMenu.<Section>.cs`: `SettingsToggle`, `SettingsChoice`, `SettingsSteps`, `SettingsSlider`, `SettingsMoment`, `SettingsDuration`, `SettingsColour`,
-`SettingsSubmenu`, `SettingsCommand`, `SettingsNote`, `SettingsField`, ...) keyed by paths that are the same
+`SettingsSubmenu`, `SettingsCommand`, `SettingsNote`, `SettingsField`, ...; a time, a part of the day or a date is a `SettingsMoment`, never a list, [S-24010]) keyed by paths that are the same
 in every language, grouped by one rule (`SettingsPages.Sectioned`) and tested in Core (`SettingsMenuTests`);
 the app draws them as Karpo's/Windows' settings cards (`Shell/Pages/PageView` lays them out; every input is one component in
 `Shell/Pages/Inputs/` over `RowFrame`, what a row opens at the row's own name, a child section alone one step in, [S-20120], [S-20121]: a page or a widget asks for an input by
@@ -393,9 +393,10 @@ owner, 2026-11-21 and 2026-11-23): Add widget (every way in: the bar, the menus,
 under the bar hung from Add widget by a beak; the old add page (rail, stacks, preview, pictures) is gone. Its categories are
 tabs at the top, a hint, the switch Cards / Transparent (`WidgetGalleryView.Ground`, what the cards stand on and a widget added keeps, [S-23470])
 and the always-open search box (its first 8 finds) at the line's end, over a well that shows the desktop's own wallpaper
-(`Backdrop.PlainAsync`); whole widgets only (no ready-made group while `WidgetGallery.ShowsGroups` is off, [S-16723]; never a
-family's small parts) as real sample cards on the display's own grid, each under a small title (Caption, secondary,
-[S-16721]), every tab exactly the owner's **curated layout** (`CuratedLayout`: columns of fixed widths in blocks two apart (a wider sheet scrolls both ways), titled sections, each widget at
+(`Backdrop.PlainAsync`); no ready-made group while `WidgetGallery.ShowsGroups` is off ([S-16723]); real sample cards on the display's own grid,
+every widget with all its layouts side by side, each card as it is by default with its own title bar, and no second title: none over a card,
+a section's only where its cards do not say their own name (clocks, dates), packed without a hole ([S-23980], [S-23983], [S-23984]; a new kind or style goes into its tab's file, `GallerySectionsTests` fail until it does, [S-23982]), a search's finds each under a small
+title ([S-16721]), every tab exactly the owner's **curated layout** (`CuratedLayout`: columns of fixed widths in blocks two apart (a wider sheet scrolls both ways), titled sections, each widget at
 its own cells in its section (placed and moved in the editor as on the desktop, held in its column), widgets that touch one
 group that picks and places as one, `CuratedBento`; one file a tab, `src/Themia.Core/Widgets/GalleryLayouts/<tab>.json`, edited in
 the gallery's editor (Debug and the owner's build, [S-24000]), `WidgetGalleryView.Editor.cs`, which saves into the repo; [S-16740]..[S-16746], [S-17160]..[S-17165], [S-17220]..[S-17227]), a search one **column bento** (`WidgetGallery.Lay` with `GallerySizes`, Core, tested: columns of different widths
@@ -411,8 +412,9 @@ sections and search); a widget places itself in the tree through its descriptor;
 
 **The icon gallery** ([S-23460]..[S-23463]; owner, 2026-12-25): Add icon opens the same window (`WidgetGalleryView.ForIcons`) with two
 tabs, each one `IconPageView` of the desktop's own icon views: **This PC** (a new shortcut, then each drive, Bluetooth device, saved Wi-Fi
-network and adapter by itself, Core's `IconOffers.ThisPc` over `AppHost.Things`; what the view has is marked) and **Not on <view>** (the
-Unplaced icons page). Desktop icons are never in Add widget (`WidgetDescriptor.IsDesktopIcon`). Renders and checks read
+network and adapter by itself, the groups side by side and wrapping, `IconOffers.Lay`, [S-24026], Core's `IconOffers.ThisPc` over `AppHost.Things`; what the view has is marked) and **Not on <view>** (the
+Unplaced icons page). Its head's switch shows them in each icon layout, a preview only: an icon lands in the desktop's ([S-24040], [S-24041]).
+Desktop icons are never in Add widget (`WidgetDescriptor.IsDesktopIcon`). Renders and checks read
 `SampleThings`, never this PC's names.
 
 ## Samples and previews
@@ -482,7 +484,7 @@ desktop ("Create fence here"), "Create fence from selection" in the icon menu, o
 A desktop icon is one kind, `desktopItem`, with two sources ([S-5600]): a desktop item (a key, the
 reconcile's) or an own icon (what the Shortcut widget was), which may stand for a **live thing** (`DeskThing`: a drive,
 a Bluetooth or battery device, a saved Wi-Fi network, a network adapter; [S-21760], [S-23220]; faces in the SDK's
-`DeskThings`, the picture a live tile in the icon's slot, `DeskThingTile` drawn by `ThingTile`, [S-23770]; never a kind of their own; no Wi-Fi call that makes Windows ask for the location). Both are in the host's one desktop selection
+`DeskThings`, the picture a live tile in the icon's slot, [S-24020]..[S-24025]: one closed model `DeskTile` (level, graph, steps, lit, lines, leaf, sky, picture) laid by `DeskThingTile`, drawn by `ThingTile`, a change of figures alone in place, a number in the picture or in the label and never in both; another kind of thing is a row in `DeskThingRules` (SDK, pure) and one in the module's `ThingKind` with its `LiveThing`, and no switch anywhere else, [S-24060]; today drives, devices, networks, readings, quick settings, power actions, weather, stocks and rates, the calendar, mail, what is playing, [S-24064]..[S-24087]; never a kind of their own; no Wi-Fi call that makes Windows ask for the location). Both are in the host's one desktop selection
 ([S-5540], keys by `DesktopItemKeys.Of`), drawn in the SDK's one cell (`DesktopCell`, at the desktop's one
 icon size, [S-5593]: a preference the host puts in force, never an icon's own) with the highlight
 behind the whole cell in its own palette (`SelectionLook.DesktopIcon`); what a command does to a selection

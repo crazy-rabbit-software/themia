@@ -70,6 +70,7 @@ internal static partial class RenderCommands
         ClockStyleRender.Command,
         SmoothGraphRender.Command,
         PictureBaseRender.Command,
+        TileRender.Command,
     ];
 }
 #endif

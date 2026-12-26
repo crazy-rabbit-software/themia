@@ -39,7 +39,7 @@ public sealed class DateModule : IWidgetModule
     };
 
     /// <remarks>[S-10802] No lines of its own beside the style: how big the date is is the card's ([S-2449] retired).</remarks>
-    public FrameworkElement CreateView(IWidgetHost host) => new DateView();
+    public FrameworkElement CreateView(IWidgetHost host) => new DateView(host);
 
     /// <summary>[S-10802] A new card of each style; every other size is its plan's (<c>DateFace</c>).</summary>
     internal static SizeDip Natural(DateWidgetStyle style) => style switch

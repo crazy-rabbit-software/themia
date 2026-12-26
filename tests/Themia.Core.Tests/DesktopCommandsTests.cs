@@ -4,6 +4,7 @@ using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -773,8 +774,8 @@ public sealed class DesktopCommandsTests
         var drive = Thing(DeskThingKind.Drive, @"E:\");
         var device = Thing(DeskThingKind.Bluetooth, "endpoint");
 
-        Assert.Equal((DeskIconKind.OwnDrive, @"E:\", true), (drive.Kind, drive.Value, drive.Opens));
-        Assert.Equal((DeskIconKind.OwnDevice, "ms-settings:bluetooth", true), (device.Kind, device.Value, device.Opens));
+        Assert.Equal((DeskThingKind.Drive, @"E:\", true), (drive.Rules!.Kind, drive.Value, drive.Opens));
+        Assert.Equal((DeskThingKind.Bluetooth, "ms-settings:bluetooth", true), (device.Rules!.Kind, device.Value, device.Opens));
         Assert.Equal((DeskIconKind.OwnWaiting, false), (Thing(DeskThingKind.Drive, string.Empty).Kind, Thing(DeskThingKind.Drive, string.Empty).Opens));
     }
 
@@ -783,7 +784,7 @@ public sealed class DesktopCommandsTests
     [InlineData(false)]
     public void S21763_the_menu_of_a_drive_ejects_only_what_can_be_and_removes_the_icon_never_deletes(bool ejects)
     {
-        var commands = Menu([Thing(DeskThingKind.Drive, @"E:\")], AllOn with { CanEject = ejects }).Lines.Where(l => l.Enabled).Select(l => l.Command).ToList();
+        var commands = Menu([Thing(DeskThingKind.Drive, @"E:\")], AllOn with { Thing = ejects ? [FileCommand.Eject] : [] }).Lines.Where(l => l.Enabled).Select(l => l.Command).ToList();
 
         Assert.Equal(ejects, commands.Contains(FileCommand.Eject));
         Assert.Contains(FileCommand.Open, commands);
@@ -826,19 +827,26 @@ public sealed class DesktopCommandsTests
     }
 
     [Fact]
+    public void S24085_open_is_greyed_while_it_would_open_nothing()
+    {
+        FileMenuLine Open(bool nothing) => Menu([Thing(DeskThingKind.Playing, DeskThings.PlayingId)], AllOn with { OpensNothing = nothing }).Lines.Single(l => l.Command == FileCommand.Open);
+        Assert.True(Open(false).Enabled);
+        Assert.False(Open(true).Enabled);
+    }
+
+    [Fact]
     public void S23222_a_networks_icon_opens_windows_page_and_offers_what_can_be_done_now()
     {
         var wifi = Thing(DeskThingKind.Wifi, "Home");
         var adapter = Thing(DeskThingKind.Adapter, "{id}");
-        Assert.Equal((DeskIconKind.OwnWifi, "Home", "ms-settings:network-wifi"), (wifi.Kind, wifi.Value, wifi.Target));
-        Assert.Equal((DeskIconKind.OwnAdapter, "ms-settings:network-status"), (adapter.Kind, adapter.Target));
+        Assert.Equal((DeskThingKind.Wifi, "ms-settings:network-wifi"), (wifi.Rules!.Kind, wifi.Target));
+        Assert.Equal((DeskThingKind.Adapter, "ms-settings:network-status"), (adapter.Rules!.Kind, adapter.Target));
 
         List<FileCommand> Commands(DeskIcon icon, bool connect, bool disconnect)
-            => [.. Menu([icon], AllOn with { CanConnect = connect, CanDisconnect = disconnect }).Lines.Where(l => l.Enabled).Select(l => l.Command)];
+            => [.. Menu([icon], AllOn with { Thing = connect ? [FileCommand.Connect] : disconnect ? [FileCommand.Disconnect] : [] }).Lines.Where(l => l.Enabled).Select(l => l.Command)];
         Assert.Contains(FileCommand.Connect, Commands(wifi, true, false));
         Assert.Contains(FileCommand.Disconnect, Commands(wifi, false, true));
         Assert.Empty(Commands(wifi, false, false).Intersect([FileCommand.Connect, FileCommand.Disconnect]));
-        Assert.Empty(Commands(adapter, true, true).Intersect([FileCommand.Connect, FileCommand.Disconnect]));
         Assert.All(new[] { wifi, adapter }, icon => Assert.Contains(FileCommand.RemoveFromDesktop, Commands(icon, false, false)));
         Assert.All(new[] { wifi, adapter }, icon => Assert.DoesNotContain(FileCommand.Delete, Commands(icon, false, false)));
         Assert.Empty(DesktopCommands.Delete([wifi, adapter]).Files);

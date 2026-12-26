@@ -66,6 +66,21 @@ public enum FileCommand
     /// <summary>[S-23222] "Disconnect", on the desktop icon of the Wi-Fi network this PC is on.</summary>
     Disconnect,
 
+    /// <summary>[S-24081] "Join", on the desktop icon of the calendar while its next event is an online meeting.</summary>
+    Join,
+
+    /// <summary>[S-24085] The transport of what is playing, on its desktop icon: each while the player takes it.</summary>
+    Play,
+    Pause,
+    NextTrack,
+    PreviousTrack,
+
+    /// <summary>[S-24070] What opening the icon of a live thing carries out, in its own words ("Turn off", "Shut down"), in the place of Open.</summary>
+    Act,
+
+    /// <summary>[S-24070] "Open settings": the page of Windows a quick setting is on.</summary>
+    OpenSettings,
+
     /// <summary>[S-21763] "Remove from desktop": the desktop icon of a drive or a device goes, the thing stays as it is.</summary>
     RemoveFromDesktop,
 
@@ -239,7 +254,7 @@ public static class FileMenu
     /// </summary>
     public static KeyChord? Accelerator(FileCommand command, FileMenuPlace place = FileMenuPlace.Folder) => command switch
     {
-        FileCommand.Open or FileCommand.OpenLayout => KeyChord.Plain(ChordKey.Enter),
+        FileCommand.Open or FileCommand.OpenLayout or FileCommand.Act => KeyChord.Plain(ChordKey.Enter),
         FileCommand.Cut => KeyChord.Ctrl(ChordKey.X),
         FileCommand.Copy => KeyChord.Ctrl(ChordKey.C),
         FileCommand.Paste when place == FileMenuPlace.Folder => KeyChord.Ctrl(ChordKey.V),

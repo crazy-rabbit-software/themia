@@ -191,7 +191,7 @@ public sealed class UnplacedItemsTests
         var lines = UnplacedItems.GridLines(3 * box.Width, pitch.X);
         var at = lines.Select(l => l.At).ToList();
         var rows = UnplacedItems.GridLines(2 * box.Height, pitch.Y).Select(l => l.At).ToList();
-        foreach (var cell in IconOffers.Lay([.. Enumerable.Repeat(IconGroup.Desktop, 6)], 3 * box.Width, box, 0).Cells)
+        foreach (var cell in IconOffers.Lay([.. Enumerable.Repeat(IconGroup.Desktop, 6)], 3 * box.Width, box, 0, _ => 0).Cells)
         {
             Assert.Contains(at, x => Math.Abs(x - cell.X) < 1e-6);
             Assert.Contains(rows, y => Math.Abs(y - cell.Y) < 1e-6);
@@ -287,5 +287,26 @@ public sealed class UnplacedTitleTests
         Assert.Equal("Not on Work", UnplacedItems.Title("  Work "));
         Assert.Equal($"Not on {Str.Shell_View_DefaultName.Text()}", UnplacedItems.Title("   "));
         Assert.DoesNotContain('\n', UnplacedItems.Title("Home"));
+    }
+
+    [Fact]
+    public void S24040_an_icon_on_the_page_has_the_box_the_desktop_gives_its_layout()
+    {
+        var screen = new ScreenMetrics(1920, 1080);
+        foreach (var size in Enum.GetValues<DesktopIconSize>())
+        {
+            var boxes = Enum.GetValues<DesktopIconLayout>().ToDictionary(layout => layout, layout => UnplacedItems.Box(new DesktopLook(size, layout), screen));
+            foreach (var (layout, box) in boxes)
+            {
+                var cell = DesktopCell.Grid(size, layout);
+                Assert.True(box.Width >= cell.Width - 1e-9 && box.Height >= cell.Height - 1e-9, $"{size} {layout}: {box} holds {cell}");
+                Assert.True(box.Width < cell.Width + 10 && box.Height < cell.Height + 10, $"{size} {layout}: {box}, the next whole cell");
+            }
+
+            Assert.True(boxes[DesktopIconLayout.Beside].Width > boxes[DesktopIconLayout.Below].Width);
+            Assert.True(boxes[DesktopIconLayout.IconOnly].Height < boxes[DesktopIconLayout.Below].Height);
+        }
+
+        Assert.Equal(new SizeDip(200, 60), UnplacedItems.Box(new DesktopLook(DesktopIconSize.Medium, DesktopIconLayout.Beside), screen));
     }
 }

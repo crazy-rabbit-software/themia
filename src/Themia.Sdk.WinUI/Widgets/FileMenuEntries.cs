@@ -21,7 +21,8 @@ public sealed record FileMenuTarget(
     FileMenuPlace Place,
     Action<FileCommand> Run,
     Func<FileCommand, IReadOnlyList<ItemMenuEntry>> Children,
-    bool OpensFolder = false);
+    bool OpensFolder = false,
+    (string Glyph, string Text)? Act = null);
 
 /// <summary>
 /// [S-6416] [S-5582] The one place a file command becomes a menu line: its icon (Explorer's picture
@@ -51,7 +52,7 @@ public static class FileMenuEntries
             return ItemMenuEntry.Separator;
         }
 
-        var (glyph, text) = Look(command, target.OpensFolder);
+        var (glyph, text) = command == FileCommand.Act && target.Act is { } act ? act : Look(command, target.OpensFolder);
         var submenu = command is FileCommand.OpenWith or FileCommand.New;
         return new ItemMenuEntry(
             glyph,
@@ -92,6 +93,12 @@ public static class FileMenuEntries
         FileCommand.Eject => (Glyphs.Usb, Str.Drives_Eject.Text()),
         FileCommand.Connect => (Glyphs.Wifi, Str.Desktop_Thing_Connect.Text()),
         FileCommand.Disconnect => (Glyphs.Wifi, Str.Desktop_Thing_Disconnect.Text()),
+        FileCommand.Join => (Glyphs.Video, Str.Schedule_Join.Text()),
+        FileCommand.Play => (Glyphs.Play, Str.Desktop_Thing_Play.Text()),
+        FileCommand.Pause => (Glyphs.Pause, Str.Desktop_Thing_Pause.Text()),
+        FileCommand.NextTrack => (Glyphs.Next, Str.Desktop_Thing_Next.Text()),
+        FileCommand.PreviousTrack => (Glyphs.Previous, Str.Desktop_Thing_Previous.Text()),
+        FileCommand.OpenSettings => (Glyphs.Settings, Str.Desktop_Thing_OpenSettings.Text()),
         FileCommand.RemoveFromDesktop => (Glyphs.Delete, Str.Desktop_Thing_Remove.Text()),
         FileCommand.EditMode => (Glyphs.Edit, Str.Shell_Menu_EditMode.Text()),
         FileCommand.HideFromView => (Glyphs.Hide, Str.Desktop_HideFromView.Text()),

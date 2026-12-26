@@ -2,6 +2,7 @@ using Themia.Core.Files;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 
 namespace Themia.Core.Desktop;
 
@@ -38,17 +39,8 @@ public enum DeskIconKind
     /// <summary>An own icon whose target the launch rule refuses.</summary>
     OwnRefused,
 
-    /// <summary>[S-21760] An own icon that stands for a drive; its value is the drive's root.</summary>
-    OwnDrive,
-
-    /// <summary>[S-21760] An own icon that stands for a device; opening it opens Windows' devices page.</summary>
-    OwnDevice,
-
-    /// <summary>[S-23220] An own icon that stands for a saved Wi-Fi network; its value is the network's name.</summary>
-    OwnWifi,
-
-    /// <summary>[S-23220] An own icon that stands for a network adapter; opening it opens Windows' network page.</summary>
-    OwnAdapter,
+    /// <summary>[S-21760] [S-24060] An own icon that stands for a live thing: a drive, a device, a network. What it is, its rules say (<see cref="DeskIcon.Rules"/>).</summary>
+    OwnThing,
 }
 
 /// <summary>
@@ -67,7 +59,10 @@ public sealed record DeskIcon(string Key, DeskIconKind Kind, string Value, strin
     public bool Own => Kind is not (DeskIconKind.Item or DeskIconKind.ShellItem);
 
     /// <summary>[S-21760] Whether it stands for a live thing: taking it away is worded so, never as deleting the thing.</summary>
-    public bool Thing => Kind is DeskIconKind.OwnDrive or DeskIconKind.OwnDevice or DeskIconKind.OwnWifi or DeskIconKind.OwnAdapter;
+    public bool Thing => Kind == DeskIconKind.OwnThing;
+
+    /// <summary>[S-24060] The rules of the kind of thing it stands for; null for any other icon.</summary>
+    public DeskThingRules? Rules { get; init; }
 
     /// <summary>
     /// The file-system path it stands for in a file operation (the clipboard, a drag): a desktop item's
@@ -106,15 +101,10 @@ public sealed record DeskIcon(string Key, DeskIconKind Kind, string Value, strin
         // [S-21763] A drive or a device: its own place to open, no file of anybody's (nothing to copy, cut or drop into).
         if (config.Thing is { } thing)
         {
-            var place = Themia.Sdk.Devices.DeskThings.Target(thing);
-            return !thing.Chosen ? new DeskIcon(key, DeskIconKind.OwnWaiting, string.Empty, string.Empty, false, false, config.ClickMode)
-                : thing.Kind switch
-                {
-                    DeskThingKind.Drive => new DeskIcon(key, DeskIconKind.OwnDrive, place, place, Opens: true, false, config.ClickMode),
-                    DeskThingKind.Wifi => new DeskIcon(key, DeskIconKind.OwnWifi, thing.Id, place, Opens: true, false, config.ClickMode),
-                    DeskThingKind.Adapter => new DeskIcon(key, DeskIconKind.OwnAdapter, place, place, Opens: true, false, config.ClickMode),
-                    _ => new DeskIcon(key, DeskIconKind.OwnDevice, place, place, Opens: true, false, config.ClickMode),
-                };
+            var place = DeskThings.Target(thing);
+            return thing.Chosen
+                ? new DeskIcon(key, DeskIconKind.OwnThing, place, place, Opens: true, false, config.ClickMode) { Rules = DeskThingRules.Of(thing) }
+                : new DeskIcon(key, DeskIconKind.OwnWaiting, string.Empty, string.Empty, false, false, config.ClickMode);
         }
 
         if (config.Layout is { } layout)
@@ -152,10 +142,8 @@ public readonly record struct DeskOpen(string Key, string? Launch, bool Layout);
 /// <param name="CanEmptyBin">The Recycle Bin holds something and is not being emptied.</param>
 /// <param name="CanEditLayout">The app layout editor can open.</param>
 /// <param name="ClipboardHasFiles">Files are on the clipboard (Paste into a folder icon).</param>
-/// <param name="CanEject">[S-21763] The one icon selected stands for a removable drive that is there.</param>
-/// <param name="CanConnect">[S-23222] The one icon selected stands for a Wi-Fi network that can be connected to now.</param>
-/// <param name="CanDisconnect">[S-23222] It stands for the Wi-Fi network this PC is on.</param>
-public readonly record struct DeskMenuFacts(bool CanEmptyBin, bool CanEditLayout, bool ClipboardHasFiles, bool CanEject = false, bool CanConnect = false, bool CanDisconnect = false);
+/// <param name="Thing">[S-24060] What the live thing of the one icon selected can do now, in its order; null where it says nothing.</param>
+public readonly record struct DeskMenuFacts(bool CanEmptyBin, bool CanEditLayout, bool ClipboardHasFiles, IReadOnlyList<FileCommand>? Thing = null, bool Acts = false, bool OpensNothing = false);
 
 /// <summary>
 /// [S-5582] The menu for a selection of desktop icons: its lines (the icon row's commands among them,
@@ -211,6 +199,16 @@ public static class DesktopCommands
     }
 
     /// <summary>
+    /// [S-24061] Whether opening <paramref name="selection"/> is the one icon's own to carry out: a live thing's, opened alone. Of several no
+    /// switch is flipped and no power action runs.
+    /// </summary>
+    public static DeskIcon? OpenedAlone(IReadOnlyList<DeskIcon> selection)
+    {
+        ArgumentNullException.ThrowIfNull(selection);
+        return selection is [{ Thing: true, Opens: true } one] ? one : null;
+    }
+
+    /// <summary>
     /// [S-5581] Open (a double-click, Enter): every selected icon that opens anything, a desktop item
     /// through the launcher (a shell item by its shell name), an own icon its target or its layout; at
     /// most <see cref="OpenAtMost"/>, and how many more were left.
@@ -218,7 +216,7 @@ public static class DesktopCommands
     public static (IReadOnlyList<DeskOpen> Open, int Skipped) Open(IReadOnlyList<DeskIcon> selection)
     {
         ArgumentNullException.ThrowIfNull(selection);
-        var all = selection.Where(icon => icon.Opens).Select(icon => icon.Kind switch
+        var all = selection.Where(icon => icon.Opens && icon.Rules?.Acts != true).Select(icon => icon.Kind switch
         {
             DeskIconKind.Item or DeskIconKind.ShellItem => new DeskOpen(icon.Key, DesktopItemKeys.LaunchTarget(icon.Value), false),
             DeskIconKind.OwnLayout => new DeskOpen(icon.Key, null, true),
@@ -279,18 +277,15 @@ public static class DesktopCommands
         else if (selection is [{ Thing: true } thing])
         {
             lines.AddRange(Bar(selection, rename: true, delete: false));
-            lines.Add(new(FileCommand.Open));
-            if (thing.Kind == DeskIconKind.OwnDrive && facts.CanEject)
+
+            // [S-24070] What acts says what it would do, and nothing while it can do nothing.
+            if (thing.Rules?.Acts != true || facts.Acts)
             {
-                lines.Add(new(FileCommand.Eject));
+                lines.Add(new(thing.Rules?.Acts == true ? FileCommand.Act : FileCommand.Open, !facts.OpensNothing));
             }
 
-            if (thing.Kind == DeskIconKind.OwnWifi && (facts.CanConnect || facts.CanDisconnect))
-            {
-                lines.Add(new(facts.CanConnect ? FileCommand.Connect : FileCommand.Disconnect));
-            }
-
-            lines.Add(new(thing.Kind == DeskIconKind.OwnDrive ? FileCommand.Properties : FileCommand.IconProperties));
+            lines.AddRange((facts.Thing ?? []).Select(command => new FileMenuLine(command)));
+            lines.Add(new(thing.Rules?.ShellProperties == true ? FileCommand.Properties : FileCommand.IconProperties));
             lines.Add(FileMenuLine.Separator);
             lines.Add(new(FileCommand.RemoveFromDesktop));
         }
@@ -332,7 +327,7 @@ public static class DesktopCommands
             // and own icons together are never deleted in one go.
             var removes = selection.All(icon => icon.Own) && selection.Any(icon => icon.Thing);
             lines.AddRange(Bar(selection, rename: false, delete: !removes && selection.All(icon => icon.Own)));
-            lines.Add(new(FileCommand.Open, selection.Any(icon => icon.Opens)));
+            lines.Add(new(FileCommand.Open, selection.Any(icon => icon.Opens && icon.Rules?.Acts != true)));
             if (selection.All(icon => icon.PathText is not null))
             {
                 lines.Add(new(FileCommand.CopyPath));

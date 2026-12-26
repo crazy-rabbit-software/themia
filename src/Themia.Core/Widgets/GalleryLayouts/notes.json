@@ -1,86 +1,8 @@
 {
-  "titles": true,
+  "titles": false,
   "columns": [
     {
-      "width": 38,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "scratchpad",
-              "x": 0,
-              "y": 0,
-              "w": 38,
-              "h": 26
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 15,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "icon",
-              "x": 0,
-              "y": 0,
-              "w": 15,
-              "h": 16
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 29,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "notes",
-              "x": 0,
-              "y": 0,
-              "w": 29,
-              "h": 18
-            },
-            {
-              "pick": "header",
-              "x": 0,
-              "y": 22,
-              "w": 29,
-              "h": 4
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 29,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "clipboard",
-              "x": 0,
-              "y": 0,
-              "w": 27,
-              "h": 24
-            },
-            {
-              "pick": "text",
-              "x": 0,
-              "y": 28,
-              "w": 29,
-              "h": 8
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 28,
+      "width": 59,
       "sections": [
         {
           "widgets": [
@@ -88,22 +10,150 @@
               "pick": "habitTracker",
               "x": 0,
               "y": 0,
-              "w": 28,
-              "h": 24
+              "w": 29,
+              "h": 21
             },
             {
-              "pick": "quote",
-              "x": 0,
-              "y": 28,
-              "w": 28,
-              "h": 10
+              "pick": "habitTracker",
+              "style": "week",
+              "x": 30,
+              "y": 0,
+              "w": 29,
+              "h": 21
             },
+            {
+              "pick": "habitTracker",
+              "style": "run",
+              "x": 0,
+              "y": 22,
+              "w": 29,
+              "h": 21
+            },
+            {
+              "pick": "habitTracker",
+              "style": "checks",
+              "x": 30,
+              "y": 22,
+              "w": 29,
+              "h": 21
+            }
+          ]
+        },
+        {
+          "widgets": [
             {
               "pick": "habitHistory",
               "x": 0,
-              "y": 42,
-              "w": 28,
-              "h": 20
+              "y": 0,
+              "w": 29,
+              "h": 14
+            },
+            {
+              "pick": "habitHistory",
+              "style": "rows",
+              "x": 30,
+              "y": 0,
+              "w": 29,
+              "h": 14
+            },
+            {
+              "pick": "habitHistory",
+              "style": "dots",
+              "x": 0,
+              "y": 15,
+              "w": 29,
+              "h": 14
+            },
+            {
+              "pick": "habitHistory",
+              "style": "blocks",
+              "x": 30,
+              "y": 15,
+              "w": 29,
+              "h": 14
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 42,
+      "sections": [
+        {
+          "widgets": [
+            {
+              "pick": "notes",
+              "x": 0,
+              "y": 0,
+              "w": 42,
+              "h": 33
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "scratchpad",
+              "x": 0,
+              "y": 0,
+              "w": 42,
+              "h": 34
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "header",
+              "x": 0,
+              "y": 0,
+              "w": 42,
+              "h": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 42,
+      "sections": [
+        {
+          "widgets": [
+            {
+              "pick": "clipboard",
+              "x": 0,
+              "y": 0,
+              "w": 42,
+              "h": 33
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "quote",
+              "x": 0,
+              "y": 0,
+              "w": 42,
+              "h": 19
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "text",
+              "x": 0,
+              "y": 0,
+              "w": 27,
+              "h": 19
+            },
+            {
+              "pick": "icon",
+              "x": 28,
+              "y": 0,
+              "w": 14,
+              "h": 19
             }
           ]
         }

@@ -1,124 +1,42 @@
 {
-  "titles": true,
+  "titles": false,
   "columns": [
     {
-      "width": 35,
+      "width": 34,
       "sections": [
         {
+          "title": "Clock",
           "widgets": [
             {
-              "pick": "countdown",
+              "pick": "clock",
               "x": 0,
               "y": 0,
-              "w": 35,
-              "h": 8
+              "w": 34,
+              "h": 11
             },
             {
-              "pick": "stopwatch",
+              "pick": "clock",
+              "style": "analog",
               "x": 0,
               "y": 12,
-              "w": 35,
-              "h": 16
+              "w": 34,
+              "h": 28
             },
             {
-              "pick": "pomodoro",
+              "pick": "clock",
+              "style": "flip",
               "x": 0,
-              "y": 32,
-              "w": 35,
-              "h": 8
+              "y": 41,
+              "w": 34,
+              "h": 14
             },
             {
-              "pick": "focusSession",
-              "x": 0,
-              "y": 44,
-              "w": 35,
-              "h": 8
-            },
-            {
-              "pick": "alarm",
+              "pick": "clock",
+              "style": "word",
               "x": 0,
               "y": 56,
-              "w": 35,
-              "h": 6
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 37,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "countdown",
-              "x": 0,
-              "y": 0,
-              "w": 37,
-              "h": 3
-            },
-            {
-              "pick": "stopwatch",
-              "x": 0,
-              "y": 7,
-              "w": 37,
-              "h": 3
-            },
-            {
-              "pick": "pomodoro",
-              "x": 0,
-              "y": 14,
-              "w": 37,
-              "h": 3
-            },
-            {
-              "pick": "focusSession",
-              "x": 0,
-              "y": 21,
-              "w": 37,
-              "h": 3
-            },
-            {
-              "pick": "alarm",
-              "x": 0,
-              "y": 28,
-              "w": 37,
-              "h": 3
-            },
-            {
-              "pick": "countdown",
-              "x": 0,
-              "y": 35,
-              "w": 11,
-              "h": 10
-            },
-            {
-              "pick": "stopwatch",
-              "x": 13,
-              "y": 35,
-              "w": 11,
-              "h": 10
-            },
-            {
-              "pick": "pomodoro",
-              "x": 26,
-              "y": 35,
-              "w": 11,
-              "h": 10
-            },
-            {
-              "pick": "focusSession",
-              "x": 0,
-              "y": 49,
-              "w": 11,
-              "h": 10
-            },
-            {
-              "pick": "alarm",
-              "x": 13,
-              "y": 49,
-              "w": 11,
-              "h": 10
+              "w": 34,
+              "h": 14
             }
           ]
         }
@@ -130,95 +48,240 @@
         {
           "widgets": [
             {
-              "pick": "stopwatch",
+              "pick": "alarm",
               "x": 0,
               "y": 0,
-              "w": 16,
-              "h": 16
-            },
-            {
-              "pick": "pomodoro",
-              "x": 18,
-              "y": 0,
-              "w": 16,
-              "h": 16
-            },
-            {
-              "pick": "focusSession",
-              "x": 0,
-              "y": 20,
-              "w": 16,
-              "h": 15
-            },
-            {
-              "pick": "date",
-              "style": "numbers",
-              "x": 18,
-              "y": 20,
-              "w": 16,
-              "h": 6
-            },
+              "w": 34,
+              "h": 14
+            }
+          ]
+        },
+        {
+          "widgets": [
             {
               "pick": "countdown",
               "x": 0,
-              "y": 39,
-              "w": 18,
-              "h": 15
-            },
+              "y": 0,
+              "w": 34,
+              "h": 13
+            }
+          ]
+        },
+        {
+          "widgets": [
             {
-              "pick": "date",
-              "style": "page",
-              "x": 20,
-              "y": 39,
-              "w": 11,
-              "h": 16
+              "pick": "stopwatch",
+              "x": 0,
+              "y": 0,
+              "w": 34,
+              "h": 14
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "pomodoro",
+              "x": 0,
+              "y": 0,
+              "w": 34,
+              "h": 14
+            }
+          ]
+        },
+        {
+          "widgets": [
+            {
+              "pick": "focusSession",
+              "x": 0,
+              "y": 0,
+              "w": 34,
+              "h": 14
             }
           ]
         }
       ]
     },
     {
-      "width": 35,
+      "width": 75,
       "sections": [
         {
+          "title": "Date",
           "widgets": [
-            {
-              "pick": "clock",
-              "x": 0,
-              "y": 0,
-              "w": 26,
-              "h": 8
-            },
-            {
-              "pick": "clock",
-              "style": "analog",
-              "x": 0,
-              "y": 12,
-              "w": 17,
-              "h": 17
-            },
-            {
-              "pick": "clock",
-              "style": "word",
-              "x": 19,
-              "y": 12,
-              "w": 16,
-              "h": 14
-            },
-            {
-              "pick": "clock",
-              "style": "flip",
-              "x": 0,
-              "y": 33,
-              "w": 30,
-              "h": 12
-            },
             {
               "pick": "date",
               "x": 0,
-              "y": 49,
-              "w": 35,
-              "h": 6
+              "y": 0,
+              "w": 24,
+              "h": 5
+            },
+            {
+              "pick": "date",
+              "style": "bigDay",
+              "x": 25,
+              "y": 0,
+              "w": 25,
+              "h": 11
+            },
+            {
+              "pick": "date",
+              "style": "page",
+              "x": 51,
+              "y": 0,
+              "w": 11,
+              "h": 11
+            },
+            {
+              "pick": "date",
+              "style": "numbers",
+              "x": 63,
+              "y": 0,
+              "w": 12,
+              "h": 11
+            },
+            {
+              "pick": "date",
+              "style": "line",
+              "x": 0,
+              "y": 6,
+              "w": 24,
+              "h": 5
+            },
+            {
+              "pick": "date",
+              "style": "cropped",
+              "x": 0,
+              "y": 12,
+              "w": 24,
+              "h": 11
+            },
+            {
+              "pick": "date",
+              "style": "outline",
+              "x": 25,
+              "y": 12,
+              "w": 25,
+              "h": 11
+            },
+            {
+              "pick": "date",
+              "style": "stack",
+              "x": 51,
+              "y": 12,
+              "w": 11,
+              "h": 11
+            },
+            {
+              "pick": "date",
+              "style": "block",
+              "x": 63,
+              "y": 12,
+              "w": 12,
+              "h": 11
+            },
+            {
+              "pick": "date",
+              "style": "columns",
+              "x": 0,
+              "y": 24,
+              "w": 24,
+              "h": 11
+            },
+            {
+              "pick": "date",
+              "style": "flip",
+              "x": 25,
+              "y": 24,
+              "w": 25,
+              "h": 11
+            },
+            {
+              "pick": "date",
+              "style": "month",
+              "x": 51,
+              "y": 24,
+              "w": 24,
+              "h": 22
+            },
+            {
+              "pick": "date",
+              "style": "week",
+              "x": 0,
+              "y": 36,
+              "w": 24,
+              "h": 10
+            },
+            {
+              "pick": "date",
+              "style": "dots",
+              "x": 25,
+              "y": 36,
+              "w": 25,
+              "h": 10
+            },
+            {
+              "pick": "date",
+              "style": "digital",
+              "x": 0,
+              "y": 47,
+              "w": 24,
+              "h": 11
+            },
+            {
+              "pick": "date",
+              "style": "deskCalendar",
+              "x": 25,
+              "y": 47,
+              "w": 12,
+              "h": 11
+            },
+            {
+              "pick": "date",
+              "style": "watch",
+              "x": 38,
+              "y": 47,
+              "w": 12,
+              "h": 11
+            },
+            {
+              "pick": "date",
+              "style": "rings",
+              "x": 51,
+              "y": 47,
+              "w": 24,
+              "h": 11
+            },
+            {
+              "pick": "date",
+              "style": "wheels",
+              "x": 0,
+              "y": 59,
+              "w": 24,
+              "h": 11
+            },
+            {
+              "pick": "date",
+              "style": "neighbours",
+              "x": 25,
+              "y": 59,
+              "w": 25,
+              "h": 11
+            },
+            {
+              "pick": "date",
+              "style": "stamp",
+              "x": 51,
+              "y": 59,
+              "w": 11,
+              "h": 11
+            },
+            {
+              "pick": "date",
+              "style": "yearRing",
+              "x": 63,
+              "y": 59,
+              "w": 12,
+              "h": 11
             }
           ]
         }

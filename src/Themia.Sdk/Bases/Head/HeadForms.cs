@@ -72,7 +72,7 @@ public static class HeadForms
     /// </summary>
     public static bool IsSmallList(double width, double height) => width + LayoutMath.Tolerance >= NarrowWide && height + LayoutMath.Tolerance >= ListTall;
 
-    /// <summary>[S-24060] Whether a box holds one row of a list whose rows are their name alone: from 100 wide, where a short name
+    /// <summary>[S-24220] Whether a box holds one row of a list whose rows are their name alone: from 100 wide, where a short name
     /// stand, and 30 high.</summary>
     public static bool HoldsRow(double width, double height) => width + LayoutMath.Tolerance >= RowWide && height + LayoutMath.Tolerance >= RowTall;
 
