@@ -18,7 +18,7 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-21210] [S-21211] The next days: which are good, when does it rain. The lists' title bar with its roll-up and, at its end,
-/// the sentence; the body is the days alone, as rows, cells or the curve (<see cref="ForecastPlan"/>); a small card today alone on the frame's own forms.
+/// the sentence; the body is the days alone, as rows, cells or the curve (<see cref="ForecastPlan"/>), in the smallest card today.
 /// </summary>
 internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWidgetGrounds
 {
@@ -30,7 +30,6 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
     private readonly LinkLights<DateLink> _lights;
     private readonly ForecastDaysView _days = new() { Visibility = Visibility.Collapsed };
     private readonly ForecastCurveView _curve = new() { Visibility = Visibility.Collapsed };
-    private readonly FrameworkElement _mark = Marked();
     private WeatherForecastConfig _config = new();
     private ForecastWeek? _week;
     private ForecastPlan? _plan;
@@ -56,8 +55,6 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
         _curve.Linked = Link;
         Body.Children.Add(_days);
         Body.Children.Add(_curve);
-        Body.Children.Add(_mark);
-        Face.Picture = Sky;
         Frame.GroundsChanged += () => GroundsChanged?.Invoke();
 
         // [S-23521] The curves are drawn as Smooth graphs says.
@@ -75,11 +72,11 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
 
     /// <summary>[S-20054] On no card a grid's cells stand on cards of their own.</summary>
     public IReadOnlyList<DipRect>? Grounds
-        => _box.Bare && _plan is { Form: ForecastForm.Grid } plan && _week is not null
-            ? Frame.Grounds([.. _days.Boxes.Select(b => b with { Y = b.Y + plan.Top })])
+        => _box.Bare && _plan is { Form: ForecastForm.Grid } && _week is not null
+            ? Frame.Grounds(_days.Boxes)
             : null;
 
-    public bool WantsKeys => _days.Visibility == Visibility.Visible;
+    public bool WantsKeys => _days.Visibility == Visibility.Visible && _plan is { Lists: true };
 
     public bool HandleKey(WidgetKey key) => !Frame.TakesNoKeys && WantsKeys && _days.HandleKey(key);
 
@@ -125,15 +122,14 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
         _old = OnlineParts.Problems(held).Count > 0 ? AnswerSay.From(week.Locale, TimeOnly.FromDateTime(held.At.LocalDateTime)) : null;
         Place();
 
-        // [S-21210] The sentence is the title bar's; the face is today alone, for a card without room for days.
+        // [S-21210] The sentence is the title bar's.
         var says = ForecastSheet.Bar(week);
         Frame.Head.Answer(says, says);
-        Show(ForecastSheet.Small(week, _old), ForecastSheet.Tooltip(week, _old));
+        Show(_old, ForecastSheet.Tooltip(week, _old));
     }
 
     protected override void Sized(AnswerBox box)
     {
-        base.Sized(box);
         if (box == _box)
         {
             return;
@@ -146,7 +142,7 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
         }
     }
 
-    /// <summary>What the box holds: the plan, and by it the days, or today alone.</summary>
+    /// <summary>What the box holds: the plan, and by it the days.</summary>
     private void Place()
     {
         _lights.Clear();
@@ -156,53 +152,31 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
             return;
         }
 
-        var measure = Face.Measured;
+        var measure = Measured;
         var widths = ForecastWidths.Of(week, measure);
         var plan = ForecastPlan.Of(_config.Style, _box, week.Days.Count, widths, _box.Bare ? WeatherForecastModule.Apart : 0, _old is not null);
         _plan = plan;
         if (plan.Form == ForecastForm.Curve)
         {
-            _curve.Margin = new Thickness(0, plan.Top, 0, 0);
-            _curve.Show(week, plan, _box.Width, widths, measure, _old is not null);
+            _curve.Show(week, plan, _box.Width, widths, measure, _old, plan.Marks);
         }
-        else if (plan.Lists)
+        else
         {
-            _days.Margin = new Thickness(0, plan.Top, 0, 0);
-            _days.Show(week, plan, widths, _box.Bare, measure, _old is not null);
-        }
-
-        if (plan.Marks)
-        {
-            var (x, y) = plan.MarkAt(week.Days.Count, _box.Bare);
-            _mark.Margin = new Thickness(x, plan.Top + y, 0, 0);
-            ToolTipService.SetToolTip(_mark, _old);
+            _days.Show(week, plan, widths, _box.Bare, measure, _old);
         }
 
         Stand(plan);
         GroundsChanged?.Invoke();
     }
 
-    /// <summary>Which of the three stand: the face (today, or why there is nothing), the rows or cells, the curve.</summary>
+    /// <summary>Which of the two stands: the rows or cells, or the curve; none where nothing is held.</summary>
     private void Stand(ForecastPlan? plan)
     {
-        Face.Visibility = Shown(plan is not { Blocks: true });
-        _days.Visibility = Shown(plan is { Lists: true } and not { Form: ForecastForm.Curve });
+        _days.Visibility = Shown(plan is { Form: not ForecastForm.Curve });
         _curve.Visibility = Shown(plan is { Form: ForecastForm.Curve });
-        _mark.Visibility = Shown(plan is { Marks: true });
 
         static Visibility Shown(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>[S-21186] The old forecast's glyph over the days.</summary>
-    private static FrameworkElement Marked()
-    {
-        var mark = AnswerStale.Mark();
-        (mark.HorizontalAlignment, mark.VerticalAlignment, mark.Visibility) = (HorizontalAlignment.Left, VerticalAlignment.Top, Visibility.Collapsed);
-        return mark;
-    }
-
     private void Link(FrameworkElement part, DateOnly day) => _lights.Row(part, new DateLink(day));
-
-    private FrameworkElement Sky(double size)
-        => Family.Glyph(WeatherGlyph.Of(WeatherReport.Look(_week?.Days[0].Code)), size, ColourRole.TextPrimary);
 }

@@ -198,6 +198,11 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 ### Fixed
 
 - Updating from 1.0.1 keeps your desktop: views, widgets, where they stand, their settings and your look. The Character and Divider widgets are no longer part of Themia; other widgets that were replaced become the new ones. Your old settings file is kept beside the new one.
+- The forecast shows its days as the same rows in every small card, each with its temperature. While it loads or has no network, it says so in the middle of the card, with a button to try again.
+- The forecast's temperature curve and grid keep their look in lower cards.
+- The clipboard keeps its rows in small cards, and a tiny one says how many entries there are.
+- News in a narrow card shows its newest headline, not only how many there are.
+- The warning icon for old data no longer hides the weather, is no longer cut off, and shows in small list cards too.
 - Edit mode has its icon in every right-click menu.
 - Small power buttons all show their icon; Lock and Sleep showed their name instead.
 - Going from Add widget to Add icon no longer freezes Themia on some screens.

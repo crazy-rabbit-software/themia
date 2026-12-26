@@ -23,29 +23,19 @@ How a card is sized and its items are laid out. How the tags work: [SPEC.md](../
 One frame for the cards that answer a question from data over time (the weather, the rain, the air, the sun, the moon): `Themia.Sdk/Kit/Answer`
 (pure) and `Themia.Sdk.WinUI/Answer` (drawing). It is no item base, no style and no setting.
 
-- **[S-21180]** A kind fills an `AnswerSheet` from its data: its name, its reading, the sentence and the line under it, each in wordings, longest
-  first; whether it has a picture; since when an old reading holds. A text is an `AnswerText`: whole translated words, whose parts may differ in
-  colour and weight.
-- **[S-21181]** `AnswerPlan.Lay` alone says which of them a box shows, where and on which step (`FormOf`; the limits grow with the user's text
-  size): **Dot** under 40 wide, the picture alone; **Line** under 56 high: the reading, from 80 wide the name before it; **Strip** from 160 the picture, the
-  sentence and what fits after it; **Stack** under 160 wide: the picture, the name and the reading, from 100 x 90 the reading on Title over the
-  sentence and its line; **Row**: the picture, the sentence over its line, from 260 the reading over the name at its end. Every length is a
-  whole DIP, no piece stands over another or past the card, and a larger box of the same form still says the reading. Tests `AnswerPlanTests`,
-  `CardWalk` over every box.
-- **[S-21182]** A wording is chosen by its measured width: the longest that fits, the next step down where none does, the shortest one as the
-  last resort. Whether it fits is asked of the widest that could stand in its place (`AnswerText.Holding`: the seven weekdays, the coldest
-  reading), so a card's form does not follow today's value; the wording is drawn as it is. Nothing ends in an ellipsis. In a box lower than its
-  line every text is written smaller by what the box lacks, a reading alone down to the legible floor (9).
+- **[S-21180]** What a card says is an `AnswerText`: whole translated words, whose parts may differ in colour and weight. A kind draws its own body
+  beside the frame's title bar (`AnswerView.Body`) from a pure plan of its box (`AnswerBox`).
+- **[S-21182]** A wording is chosen by its measured width (`AnswerType.Fit`): the longest that fits, the next step down where none does. Nothing ends in an
+  ellipsis. Tests `AnswerFrameTests.S21182_`.
 - **[S-21183]** Every graph ends in the axis of `AnswerAxis`: a hairline over one Caption line, 21 high at the natural text size, "Now" secondary, the
   others tertiary; a word keeps 12 from the card's sides and one nearer than 8 to its neighbour is left out. Time runs from the left in every language.
 - **[S-21184]** A graph (`AnswerGraph`) reaches from edge to edge of its card while its words keep the inset, and a figure in it stands clear of
   its line over its whole width (`AnswerLineReach`).
-- **[S-21186]** An old reading stays and is marked once: in the title bar "From 8:12 AM" and the warning glyph; without a bar by the glyph at the
-  end of the card's first line, the age under the reading of a row. The reading is secondary. A Dot says it in its tooltip alone.
-- **[S-21187]** With nothing held a card says what it is about over why ("Air quality / Loading"; the short name and the shortest reason in a small
-  form, "--" only where no reason fits); under its title bar "--", secondary, over why. No figure, fact or graph. A real error is
-  the message base in place of the face ([S-18672]).
-- **[S-21188]** The title bar is the lists' (`HeadFrame`), from 160 x 130; hidden by its setting the body moves up and the sentence names its subject.
+- **[S-21186]** An old reading stays and is marked once: in the title bar "From 8:12 AM" and the warning glyph; without a bar by the glyph in the kind's
+  body. The reading is secondary. A card too small for the glyph says it in its tooltip alone.
+- **[S-21187]** With nothing held the message base stands in the body's place, in its middle, loading and offline too ([S-18672]): the forecast, the one kind on
+  this frame, is a list of days (WR-46, WR-52).
+- **[S-21188]** The title bar is the lists' (`HeadFrame`), from 160 x 130; hidden by its setting the body moves up.
   A message in the face's place has the bar from the same box on ([S-22528]). It is centred in what the card leaves it, the whole card
   without a bar: the frame's owner says it owns the card's top edge (`IWidgetTopEdge`), so no inset stands over it, and only a state panel, which lifts itself, stands the
   inset lower (`HeadLayout.MessageTop`). The frame lights the
@@ -56,8 +46,7 @@ One frame for the cards that answer a question from data over time (the weather,
   or a chance of 50 %, an hour from 0.2 mm with at least 50 %; a high strong, then its low quiet ("13° 6°"); "Today",
   "Tomorrow", the weekday, from the seventh day on with its date. A time read from hourly data is the app's full hour
   (`LocaleFormat.Hour` on an axis, `HourSaid` in a sentence, [S-21878]), any other its clock time. The nowcast keeps
-  its own quarter hour ([S-5123]). A sentence, a line and a figure keep the room of the longest weekday, the widest
-  hour and "-88°" (`OnAnyDay`, `Coldest`; [S-21182]). Tests `WeatherWordsTests.S21189_`.
+  its own quarter hour ([S-5123]). Tests `WeatherWordsTests.S21189_`.
 
 ## Layout pass over the ported widgets
 
@@ -201,8 +190,11 @@ range from before 2026-12-23, only its natural stands: [S-20600] wins.
   whether or not more follow; the title bar's count says that they do. A cut one fades by what is hidden of it and at least as if that were a line of Caption
   (16), so a tall cell that loses two pixels of its last line does not look chopped; the first row in sight, which does
   not fade by its place ([S-20794]), fades by that least. A Horizontal list's items fade so at the card's right edge. Test `MailDriveLayoutTests.S21608_`.
-- **[S-22720]** **A small list** (`HeadForms.IsSmallList`): the clipboard and the notifications are their title bar and their items from 110 x 100, not a face of their own ([S-22110] under that). Every other
-  list keeps [S-22110]'s sizes.
+- **[S-22720]** **A small list** (`HeadForms.IsSmallList`): the clipboard and the notifications are their title bar and their items from 110 x 100, not a face of their own. The notifications have
+  [S-22110]'s under that, the clipboard its rows down to one ([S-24060]). Every other list keeps [S-22110]'s sizes.
+- **[S-24060]** **A list whose rows are their name alone is its rows in every card that holds one** (`HeadForms.HoldsRow`: from 100 wide and 30 high; WR-194): the
+  clipboard, whose title bar joins from 110 x 100. From 60 wide its small face is the same rows of 30, on Caption, a line no longer than the 100-wide rows' so that no wider card cuts a letter more; in a card smaller than that it says
+  its first item ([S-22110]). Tests `HeadFormsTests.S24060_`, `ListFaceTests.S24060_`.
 - **[S-22722]** Under 160 wide (`HeadForms.HasSearch`) such a list's bar has no search button: it says how many there are.
 - **[S-22110]** **One face for every list's small forms** (`ListFaces`, `ListFace`): from 160 x 100, or 110 x 200, a list is its title bar and
   items; a Horizontal list, whose items stand beside one another, from 160 wide alone (`ListFace.Across`);
@@ -217,14 +209,16 @@ range from before 2026-12-23, only its natural stands: [S-20600] wins.
   second line where it has one, as in the list there, so it cuts no name; a Strip without an answer (files, people, a copied text) stands in its card's middle. Beside the mark of a failed refresh the answer of a Strip or a Tile is a Caption where that keeps
   it on one line, else its figure alone: the mark never gives way to a type size. A Stamp's words keep the card's 12 from 100 wide; under that they have the room they have at 100, down to 4 at each side, so a wider card
   cuts no letter more. A list of files alone is, up to 160 wide, its first one's picture over its name in the middle of the card, the name on two lines where one
-  is too short (the picture gives way to them in a low card), then its folder and the files after it; no larger card says less of the name. A Stamp from 80 wide and 100 high names what it counts under its word, or the items after the first, no more of them than the tile or the list of that height. In a card of one line the first item's
+  is too short (the picture gives way to them in a low card), then its folder and the files after it; no larger card says less of the name. A Stamp under 80 wide and from 100 high says its first item under its word where that is a sentence (a headline), on as many lines as
+  it needs and the card holds, five at most; on one, cut, where a word of it is wider than the card. A Stamp from 80 wide and 100 high names what it counts under its word, or the items after the first, no more of them than the tile or the list of that height. In a card of one line the first item's
   second line stands behind its name, from where 120 of a name and 96 of the words fit (a sentence keeps the line). A list with no answer (people, copied texts) says its first item. Tests `ListFaceTests.S22110_`.
 - **[S-22111]** **A box that contains another says all it says**, across the forms and into the list. A part comes at a
   box and stays; no length of a text takes it away: an answer keeps room for two digits, the end of an item stands only from the width its
   list says it too, only a name or a text may end in an ellipsis, a name never under 40; a second line that is never cut (`ItemFact.Uncut`: a phone
   number, a figure) stands whole or not at all. Words start on the inset of 12; the mark of a failed refresh stands at the end of the first line
-  (`ListFaces.Mark`), over nothing: a name or a text ends sooner for it, and where a figure, a time or a text would go for it, it is left out and the
-  card's menu alone says it; a lone object stands in the middle, on a transparent card the whole inset in from its
+  (`ListFaces.Mark`), over nothing: a name or a text ends sooner for it. In a small card, or where that would cost a figure, a time or a text, it stands in the
+  corner over nothing, else 2 beside words that move over for it, 4 from the edge, in the middle of a card as narrow as it; where even that would cost one, it is left out and the
+  card's menu alone says it. Its glyph is never cut by a card of one line; a lone object stands in the middle, on a transparent card the whole inset in from its
   view's edges, so none of it is cut. Tests `ListFaceTests.S22111_`.
 - **[S-22113]** **A list whose answer is a reading** (`ListReading`: devices, drives, adapters, programs) hands over the first item's name, figure, level (a share
   and its colour) and word ("Low"). Under 60 wide the figure, bare where its unit does not fit; under 54 high the name and the figure at the end; a Stamp the
@@ -1179,7 +1173,7 @@ What each says, and where, is in its own `SPEC.md`: own text [S-21282]..[S-21289
   that card and within a cell of it, so a new card is drawn as it always was; elsewhere while the text is about as large on them
   (`TextFill.Hold`). Tests `TextFillTests.S20760_`.
 - **[S-20767]** **Growing takes nothing away** (WR-157): a part joins where it is legible and stays in every larger card, and the main value never
-  gets smaller for it. The faces state theirs in [S-21472], the sun and the moon in the weather group's frame ([S-21181]), the widgets of
+  gets smaller for it. The faces state theirs in [S-21472], the widgets of
   words in [S-21280].
 - **[S-20768]** **A Transparent face fills its box** (WR-127): the clock, the date and the widgets of words ([S-21281]) keep no inset of their own on a
   Transparent ground (`FaceRules.SideOf`, `WordRules.Fitted`, `IWidgetInset`, `IWidgetGroundAware`): nothing overhangs the box and nothing is cut by it.
@@ -2191,8 +2185,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   state with nothing held (`offline`, `failed`). Tests `MessageBaseTests.S18672_`.
 - **[S-18673]** **A face that is no list keeps its face until a real error** (owner, 2026-12-10, WR-53: "Keep face with
   "--""): a single item, a gauge or a graph only loading, offline or without data keeps its face with "--"; a real error with
-  nothing held swaps it for the message (`OnlineParts.Fault`, `MetricView.PresentFault`, its item's "--" kept otherwise: weather now, air quality, the forecast's
-  curve, rain, the weather and air facts, stocks and rates, a meeting, a contact). Meters keep their no-data face (WR-48).
+  nothing held swaps it for the message (`OnlineParts.Fault`, `MetricView.PresentFault`, its item's "--" kept otherwise: weather now, air quality, rain, the weather and air facts, stocks and rates, a meeting, a contact). Meters keep their no-data face (WR-48).
 - **[S-18675]** **The checks see the message** (`ItemDump`'s `messages`: its box, form, tone, parts and whether its action or
   sentence is cut): `scripts/item-check.py` and `scripts/gap-check.py` judge a card that shows it by its rules (`scripts/messages.py`:
   inside the inset, centred, its action whole, its sentence on a second line where one fits), never as items or a face.

@@ -74,26 +74,18 @@ public sealed class ForecastSayTests
     }
 
     [Fact]
-    public void S21210_a_percent_and_a_day_read_as_the_app_writes_them()
+    public void S21210_a_day_reads_as_the_app_writes_it()
     {
         foreach (var locale in new[] { Locale.En, Locale.De })
         {
             var week = Week("rddddrd") with { Locale = locale };
-            Assert.Contains(LocaleFormat.Percent(locale, 80), ForecastSay.Now(week)[0], StringComparison.Ordinal);
             Assert.Contains(WeatherWords.Day(locale, Wednesday.AddDays(4), Wednesday), ForecastSay.Answer(week)[0], StringComparison.Ordinal);
         }
     }
 
     [Fact]
-    public void S21211_a_small_card_says_today()
-    {
-        var sheet = ForecastSheet.Small(Week("rddddrd"), null);
-        var both = WeatherWords.HighLow(Week("r").Days[0]).Words;
-        Assert.Equal(("Today", both), (sheet.Name[0].Words, sheet.Reading[0].Words));
-        Assert.Equal(["Light rain, 80%", "Rain, 80%", "Rain"], sheet.Answer.Select(t => t.Words));
-        Assert.Equal("Dry tomorrow to Sunday", sheet.Line[0].Words);
-        Assert.Equal(["Overcast"], ForecastSheet.Small(Week("d"), null).Answer.Select(t => t.Words));
-    }
+    public void S21210_the_pointer_reads_the_sentence_the_rain_and_how_old_it_is()
+        => Assert.Equal("Dry tomorrow to Sunday\nRain today and again on Monday\nFrom 8:12 AM", ForecastSheet.Tooltip(Week("rddddrd"), "From 8:12 AM"));
 
     [Fact]
     public void S20416_the_rolled_up_bar_shows_the_skies_from_today_on()
