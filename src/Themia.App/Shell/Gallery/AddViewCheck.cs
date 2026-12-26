@@ -35,12 +35,13 @@ internal static class AddViewCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "add-view",
-        "<outDir> [--theme light|dark] [--size WxH] [--at-100] [--items n] [--wallpaper <image path>] [--times]",
+        "<outDir> [--theme light|dark] [--size WxH] [--at-100] [--items n] [--add id] [--wallpaper <image path>] [--times]",
         """
         add-view mode through a real host and surface over a stand-in desktop folder: entered, every view previewed and timed,
         cancelled, added, undone, and what may come between, PASS or FAIL [S-24390]
         --size WxH      the display in pixels (1920x1080), at the PC's scale; --at-100: at 100 %
         --items n       how many items are on the desktop (40)
+        --add id        the prefilled view that is added (pc)
         --times         fail where a preview's first cards take longer than 300 ms (on a PC with nothing else to do)
         """,
         RunAsync);
@@ -140,6 +141,9 @@ internal static class AddViewCheck
                 var id = shown.Mode.Chosen.Id;
                 slowest = Math.Max(slowest, i == 0 ? 0 : shown.TookMs.First);
                 Preview(report, id, shown.View, shown.Cards, surface);
+                var bar = shown.Bar.TransformToVisual(surface.DebugRoot).TransformPoint(default).Y;
+                var under = shown.Cards.Count(c => c.LiveRect.Bottom * screen.ActualHeight > bar + 0.5);
+                report.Expect(under == 0 || screen.ActualHeight < 768, $"{id}: every widget in sight over the bar ({under} under it)");
                 report.Say($"     {id}: first cards {shown.TookMs.First:0} ms, all {shown.Cards.Count} {shown.TookMs.Last:0} ms");
                 await stand.ReadyAsync(id, surface).ConfigureAwait(true);
                 await Shot($"view-{id}").ConfigureAwait(true);
@@ -213,7 +217,7 @@ internal static class AddViewCheck
             // Add.
             report.Expect(surface.BeginAddView() && host.EditMode, "it turns edit mode on where it was off");
             await Ready("the mode").ConfigureAwait(true);
-            surface.ChooseViewForCheck(2);
+            surface.ChooseViewForCheck(Math.Max(0, mode.Mode.Tiles.ToList().FindIndex(t => t.Id == (run.Option("--add") ?? ViewTemplates.Pc.Id))));
             await Ready("the one to add").ConfigureAwait(true);
             before = Saved(host.State);
             undo = host.UndoStepsForCheck;
@@ -222,13 +226,13 @@ internal static class AddViewCheck
             var (made, places) = (added.View, added.Cards.ToDictionary(c => c.Model.Id, c => c.LiveRect));
             surface.AddShownViewForCheck();
             await stand.ReadyAsync("the view added", surface).ConfigureAwait(true);
-            await Shot("added").ConfigureAwait(true);
+            await Shot(run.Option("--add") is { } one ? $"added-{one}" : "added").ConfigureAwait(true);
             report.Expect(host.State.Views.Count == views + 1 && surface.CurrentViewId == made.Id && host.EditMode && !surface.AddsView, "Add: one view more, shown here, edit mode goes on");
             report.Expect(surface.ChromeForCheck.Look == EditChromeLook.Whole, "with its bar");
             var moved = places.Where(p => surface.CardFor(p.Key)?.LiveRect != p.Value).Select(p => p.Key).ToList();
             report.Expect(moved.Count == 0, $"every widget where the preview had it, at its size ({moved.Count} are not)");
             Icons(report, "the view added", made, [.. surface.ShownCards], surface);
-            report.Expect(surface.ShownCards.Any(c => c.Model.Config is IDesktopItemConfig), "[S-24440] and the desktop's icons are there now");
+            report.Expect(count == 0 || surface.ShownCards.Any(c => c.Model.Config is IDesktopItemConfig), "[S-24440] and the desktop's icons are there now");
             report.Expect(host.UndoStepsForCheck == undo + 1, $"one undo step ({host.UndoStepsForCheck - undo})");
             host.Undo();
             await Ready("undone").ConfigureAwait(true);

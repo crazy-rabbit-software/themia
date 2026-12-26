@@ -41,13 +41,36 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   is ever deleted or hidden for being over the limit; moving, editing and deleting are never gated.
   Import is a replacement, not a create, and is not gated.
 - **[S-22971]** **A new view may start filled** (owner, 2026-12-25: "when adding a view there should be a few views that you can choose from that are
-  prefilled with ideas of how you could use themia. create a few nice premade layouts for this."): **Focus** (the clock, a focus session, a note, the tasks), **My day** (clock,
-  date, next event and the day; mail and tasks), **This PC** (processes and drives; CPU, GPU, memory, disk and network), **Weather**, **Music**, **News and stocks** and **Files**.
-  They are data (`ViewTemplates`: blocks at a desktop's edges, their widgets touching, in DIPs), laid in whole grid cells at the display's grid and scale and the user's own
-  look. A template whose kinds a build lacks is not offered. The view has the template's name and icon; a widget that needs an account, a feed or a place asks for it as when
-  added by hand. The free limits count its view and its widgets ([S-1065]: refused whole, with the notice). Drawn whole by `--render view <id> <out.png>`. Tests `ViewTemplatesTests.S22971_`.
+  prefilled with ideas of how you could use themia. create a few nice premade layouts for this."): **Focus**, **My day**, **This PC**, **Weather**, **Music**, **News
+  and stocks** and **Files** ([S-24450]). They are data (`ViewTemplates`), laid in whole grid cells at the display's grid and scale and the user's own look. A template whose
+  kinds a build lacks is not offered. The view has the template's name and icon; a widget that needs an account, a feed or a place asks for it as when added by hand. The free
+  limits count its view and its widgets ([S-1065]: refused whole, with the notice). Drawn whole by `--render view <id> <out.png>`. Tests `ViewTemplatesTests.S22971_`.
+- **[S-24450]** **What they are** (owner, 2026-12-26, of three drawn directions: "i like a and b, i like that they have a spacing in between the widgets. i like c technically as
+  well, if you add a spacing in between. you can mix and match between them"), one group in the middle of the desktop, no Header:
+  - **Focus**: a large clock bare on the wallpaper; under it the tasks, the focus session and a note.
+  - **My day**: the clock, the week and the weather; the day's events; the tasks over the mail.
+  - **This PC**, a low band: the top processes as a table; the graphs of CPU, GPU, memory, network and disk; the drives.
+  - **Weather**: the hours over the days ahead; beside them the rain of the next hour, the air quality, the sun and the moon.
+  - **Music**, low: the player over the sound's bars; the volume over the mixer.
+  - **News and stocks**: a feed; beside it four stocks and an exchange rate as candlesticks, and a quote, six tiles of one size.
+  - **Files**, a low band: Downloads, the recent files as a table, the clipboard, the drives over the Recycle Bin.
+- **[S-24451]** **One gap everywhere**: one cell between every two neighbours, at every size, so nothing joins; every group's outer edges are in line. Tests
+  `ViewTemplatesTests.S24451_`.
+- **[S-24452]** **No larger on a larger desktop**: at a display's own scale the widgets are the same size from a common laptop to 4K, and the wallpaper round them grows; only a
+  desktop too small for the group shrinks it. Tests `ViewTemplatesTests.S24452_`.
+- **[S-24453]** **The widgets' sizes come first, the layout follows** (owner, 2026-12-26: "the widgets are designed for smaller sizes, keep that in mind. dont try to scale the
+  widgets just because there is the space"; "think about what is the optimal size for this widget, for what sizes is it really designed. what are the sizes that a user would
+  display it himself"). Each has a size at which its text stands at its own size, a bar is slim, a graph calm, a list whole rows with nothing cut and no empty room, judged on
+  renders at a series of sizes and on the sizes of the gallery's own layouts. A kind's natural size is not always that one: a bar card is best 6 cells high, not 13. The range
+  each may have is the table in `ViewTemplatesTests.S24453_`; an edge that has to line up is found inside it, never beyond.
+- **[S-24454]** The large clock is the one exception, and Focus alone has it. Nothing small stands bare: in Light its dark words are lost on a dark wallpaper.
+- **[S-24455]** **Clear of the bar of views**: no widget stands on the lowest 16 cells of a desktop with the room (a common laptop's 137 by 72 has it), as the bar ([S-24391])
+  is there while the view is chosen and what is shown is what is added ([S-24394]). A low band ends right over them. Tests `ViewTemplatesTests.S24455_`; `--check add-view`
+  measures it on the real bar.
+- **[S-24456]** **Every stock has a sample of its own**: a preview's stocks each draw their own made-up session (`SampleQuote.Of`), the same every time, and a rate its own pair;
+  a stock with no symbol draws MSFT's. Tests `SampleDayTests.S24456_`.
 - **[S-23465]** **Their pictures are real** (owner, 2026-12-25: "the Add a view previews should not only be schematical but real previews"). A picture is the view made for a
-  1280 × 720 desktop, its widgets real cards on their samples ([S-11850]) in the user's own look, theme and language, joined as on the desktop, over the display's wallpaper
+  1600 × 900 desktop, its widgets real cards on their samples ([S-11850]) in the user's own look, theme and language, joined as on the desktop, over the display's wallpaper
   (`ViewPictures`); the empty view's is the wallpaper alone. One view after another is built a card at a time at low priority in a clipped stage, drawn to a bitmap and let go:
   nothing of it ticks or reads this PC. The bitmaps are kept while the app runs and drawn again when the look, theme, language, width or wallpaper is another. They show the
   widgets, not the desktop's icons, which would be specks.
