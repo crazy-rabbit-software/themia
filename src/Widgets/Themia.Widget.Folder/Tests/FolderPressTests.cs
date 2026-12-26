@@ -1,3 +1,4 @@
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Xunit;
 
@@ -31,5 +32,17 @@ public sealed class FolderPressTests
         Assert.Equal(GestureStep.Idle, g.Move(300, 60));
         Assert.Empty(g.DragPaths);
         Assert.False(g.Release());
+    }
+
+    [Fact]
+    public void S4121_open_items_with_says_which_click_opens()
+    {
+        Assert.True(FolderGesture.Opens(ItemClickMode.Double, twice: true));
+        Assert.False(FolderGesture.Opens(ItemClickMode.Double, twice: false));
+        Assert.True(FolderGesture.Opens(ItemClickMode.Single, twice: false));
+        Assert.False(FolderGesture.Opens(ItemClickMode.Single, twice: true));
+
+        // Ctrl and Shift only ever select.
+        Assert.False(FolderGesture.Opens(ItemClickMode.Single, twice: false, plain: false));
     }
 }

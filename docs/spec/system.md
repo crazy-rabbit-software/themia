@@ -516,6 +516,17 @@ action, the seven kinds that were folded into it); Bluetooth is a module of its 
   before it draws, and one that is refused, fails, times out or throws on the UI thread leaves nothing there: a file that is there is
   this render's. A batch does so for all its jobs before the first. Tests `RenderCommandLineTests.S1917_`,
   `RenderArgumentsTests.S1917_`.
+- **[S-24285]** **Every setting changes something** (owner, 2026-12-26: "alignment for the small month layout does not work. it is always
+  centered, fix these kind of issues for all widgets. you should make sure that all the settings that we have implemented at the moment work
+  properly"): `Themia.exe --check settings <out.txt> [--kinds a,b,look] [--pictures dir]` takes every kind in every style, reads the settings
+  its page offers there (the module's own `MenuLines`, and the shared Background, Alignment, Item background, Item text, Scale), changes
+  each to each other value on a live card on its sample and compares the drawing with an unchanged card, at its natural size, larger,
+  lower, narrower and small, without its sample and in the view's other states. A setting no value of which draws anything is a
+  finding, and one that draws only once the card is built again too; a setting a change brings onto the page is tried in that state.
+  One value that draws what the held one does (Automatic, and the drive it finds) is said, not a finding. `look` does the same for every
+  line of the Appearance page and of the formats, over cards of many kinds. What acts beside the look (a sound, what is searched) stands on
+  the short list `SettingsCheck.Allowed` with its reason and the test of its effect; a new setting that draws nothing gets such a line
+  or is not offered.
 - **[S-14340]** **Many renders in one process** (owner, 2026-11-20: "right now all the checks take a long time. try to
   optimize the checks and the usage of them as well. you dont have to test everything everytime"). Debug:
   `Themia.exe --render widget-batch <jobs.json> [--theme light|dark] [--timeout s]` draws a list of jobs

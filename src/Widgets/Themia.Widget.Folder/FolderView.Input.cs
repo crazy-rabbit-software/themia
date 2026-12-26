@@ -224,7 +224,7 @@ internal partial class FolderView
         }
 
         // [S-1327] Single-click mode opens on a plain click; Ctrl/Shift clicks only ever select.
-        if (_config.ClickMode == ItemClickMode.Single && !ctrl && !shift && e.Pointer.PointerDeviceType != Microsoft.UI.Input.PointerDeviceType.Pen)
+        if (FolderGesture.Opens(_config.ClickMode, twice: false, plain: !ctrl && !shift) && e.Pointer.PointerDeviceType != Microsoft.UI.Input.PointerDeviceType.Pen)
         {
             OpenEntry(visual.Entry);
         }
@@ -242,7 +242,7 @@ internal partial class FolderView
 
     private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
-        if (_config.ClickMode == ItemClickMode.Double && VisualAt(e.OriginalSource) is { } visual)
+        if (FolderGesture.Opens(_config.ClickMode, twice: true) && VisualAt(e.OriginalSource) is { } visual)
         {
             e.Handled = true;
             OpenEntry(visual.Entry);

@@ -1,0 +1,53 @@
+#if DEBUG
+using Themia.Sdk;
+
+namespace Themia.App.Shell.Gallery;
+
+internal static partial class SettingsCheck
+{
+    /// <summary>A setting that may draw nothing on the sample, and why.</summary>
+    /// <param name="Kinds">The kinds it is about, by id; empty for all.</param>
+    /// <param name="Setting">The setting's path on the page begins with this.</param>
+    private sealed record Allowance(string[] Kinds, string Setting, string Why)
+    {
+        public bool Covers(WidgetId kind, string setting)
+            => setting.StartsWith(Setting, StringComparison.Ordinal) && (Kinds.Length == 0 || Kinds.Contains(kind.Value, StringComparer.Ordinal));
+    }
+
+    /// <summary>[S-24285] What a setting does beside drawing, each with the test that proves it. Keep it short: a setting that does nothing is not offered.</summary>
+    private static readonly Allowance[] Allowed =
+    [
+        new([], "refresh", "how often the data is read, no look (RefreshLineTests)"),
+        new(["alarm"], "Sound", "what rings (RingtoneTests)"),
+        new(["alarm"], "Volume", "how loud it rings (RingtoneTests.S1462)"),
+        new(["alarm"], "Snooze for", "when it rings again (AlarmTests.S4625)"),
+        new(["focusSession"], "Turn on do not disturb", "Windows' own switch (WindowsPanelsTests, FocusQuietHold)"),
+        new(["clipboard"], "Entries", "how many are kept, more than the sample copies (ClipboardHistoryTests)"),
+        new(["desktopItem", "folder", "fileQuery", "recentFiles"], "Open items with", "which click opens (DesktopCommandsTests.S21763, FolderPressTests.S4121)"),
+        new(["fileQuery"], "Include subfolders", "what is searched; the sample searches nothing (FileQueryServiceTests.S20263)"),
+        new(["fileQuery"], "Show hidden items", "what is searched; the sample searches nothing (FileQueryServiceTests.S20263)"),
+        new(["folder"], "Show hidden items", "which of the folder's files are listed; the sample hides none (FolderRulesTests)"),
+        new(["pomodoro"], "Alarm sound", "what rings at a phase's end (RingtoneTests)"),
+        new(["pomodoro"], "Alarm volume", "how loud it rings (RingtoneTests.S1462)"),
+        new(["pingAnswered", "pingLoss"], "Host", "what is asked; the sample's answers are given (PingMetricTests.S14650)"),
+        new(["stock"], "Timeframe", "which days are asked for; the sample's day is given (StockFactsTests.S21103)"),
+        new(["stock"], "Extended hours", "whether the hours round the market's are asked for (StockTests.S1308)"),
+        new(["music"], "Hide when idle", "whether the widget is on the desktop at all, a sample is never idle (MusicParityTests)"),
+        new(["gallery"], "Include subfolders", "which pictures are found; the sample's are given (GalleryMemoryTests.S3410)"),
+        new(["gallery"], "Shuffle", "the order they come in; the sample keeps one (ImageFilesTests.S304, GalleryMemoryTests.S3412)"),
+        new(["gallery"], "Slide time", "how long one stays (GalleryLayoutTests.S1620)"),
+        new(["fence"], "New items", "which new files it takes from the desktop (DesktopFencesTests, FenceRulesTests)"),
+        new(["fence"], "Sort by", "the order of the desktop's own icons in it (DesktopSortTests)"),
+        new(["fence"], "Shows", "what of this PC's files it holds; the sample's are given (FenceSourceTests)"),
+        new(["fence"], "Which items", "what of this PC's files it holds (FenceSourceTests, FenceRulesTests)"),
+        new(["fence"], "Look in", "what of this PC's files it holds (FenceSourceTests)"),
+        new(["fence"], "Changed", "what of this PC's files it holds (FenceSourceTests)"),
+        new(["fence"], "At most", "what of this PC's files it holds (FenceSourceTests)"),
+    ];
+
+    /// <summary>[S-24285] The same of the app's own settings.</summary>
+    private static readonly (string Setting, string Why)[] LookAllowed =
+    [
+    ];
+}
+#endif

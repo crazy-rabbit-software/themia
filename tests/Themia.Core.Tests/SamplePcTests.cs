@@ -149,7 +149,7 @@ public sealed class SamplePcTests
 
         // Grouping keeps the image, so a grouped row draws its icon too.
         var grouped = ProcessTable.Rank(processes, Model.ProcessSort.Cpu, group: true);
-        Assert.Equal(processes.Single(p => p.Name == "svchost").Image, grouped.Single(p => p.Name == "svchost").Image);
+        Assert.Equal(processes.First(p => p.Name == "svchost").Image, grouped.Single(p => p.Name == "svchost").Image);
     }
 
     [Fact]

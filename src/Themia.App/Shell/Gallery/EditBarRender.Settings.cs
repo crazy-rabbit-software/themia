@@ -142,7 +142,7 @@ internal static partial class EditBarRender
     /// drawn at once; [S-3583] a licence, a settings file and an install of its own, so no Store, file
     /// dialog or uninstall is ever reached.
     /// </summary>
-    private sealed class RenderSettingsHost : ISettingsMenuHost, ILicenceMenuHost, IBackupMenuHost, IAboutMenuHost
+    internal sealed class RenderSettingsHost : ISettingsMenuHost, ILicenceMenuHost, IBackupMenuHost, IAboutMenuHost
     {
         private readonly IAccountsMenuHost? _accounts;
 
