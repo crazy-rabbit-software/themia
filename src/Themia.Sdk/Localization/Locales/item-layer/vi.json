@@ -8,6 +8,7 @@
   "shell.fill.image": "Ảnh nền",
   "shell.fill.imageChoose": "Chọn ảnh…",
   "shell.fill.imageRemove": "Gỡ bỏ ảnh",
+  "shell.fill.imageUnusable": "Không mở được ảnh này. Nền màn hình Windows được hiển thị thay thế.",
   "shell.ground.card": "Thẻ",
   "shell.ground.needsCard": "Cần đặt Nền thành Thẻ, trong tab Bố cục",
   "shell.ground.noCards": "Nền tiện ích là Trong suốt: không có thẻ"

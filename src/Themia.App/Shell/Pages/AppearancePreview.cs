@@ -30,7 +30,7 @@ internal sealed partial class AppearancePreview : Grid, IPagePreview
 {
     private const string Scope = "appearance-preview";
 
-    private readonly Backdrop? _backdrop;
+    private Backdrop? _backdrop;
     private readonly ScreenMetrics _metrics;
     private readonly Func<DesignState> _design;
     private readonly Canvas _scene = new() { IsHitTestVisible = false };
@@ -115,6 +115,28 @@ internal sealed partial class AppearancePreview : Grid, IPagePreview
         _ticker.Dispose();
     }
 
+    /// <summary>[S-24435] The display stands on another picture now: its ground and its cards follow it.</summary>
+    public void Follow(Backdrop? backdrop)
+    {
+        if (_disposed || ReferenceEquals(backdrop, _backdrop))
+        {
+            return;
+        }
+
+        if (_backdrop is not null)
+        {
+            _backdrop.Changed -= OnBackdrop;
+        }
+
+        _backdrop = backdrop;
+        if (_backdrop is not null)
+        {
+            _backdrop.Changed += OnBackdrop;
+        }
+
+        OnBackdrop();
+    }
+
     private void OnBackdrop()
     {
         _ground.Source = _backdrop?.Picture;
@@ -140,7 +162,7 @@ internal sealed partial class AppearancePreview : Grid, IPagePreview
         var (cols, rows) = GridGeometry.GridDims(_metrics);
         var left = Math.Max(0, (cols - AppearanceBento.Width) / 2);
         var top = Math.Max(0, (rows - AppearanceBento.Height) / 2);
-        var host = new Host(_ticker, _backdrop, _metrics) { Design = design, Samples = _samples };
+        var host = new Host(_ticker, () => _backdrop, _metrics) { Design = design, Samples = _samples };
         var tiles = AppearanceBento.Tiles;
         var boxes = AppearanceBento.Boxes(tiles);
         for (var i = 0; i < tiles.Count; i++)
@@ -258,10 +280,10 @@ internal sealed partial class AppearancePreview : Grid, IPagePreview
     }
 
     /// <summary>The preview's cards' host: the display's screen and its blurred wallpaper, nothing persisted.</summary>
-    private sealed class Host(Services.Ticker ticker, Backdrop? backdrop, ScreenMetrics metrics) : PreviewCardHost(ticker)
+    private sealed class Host(Services.Ticker ticker, Func<Backdrop?> backdrop, ScreenMetrics metrics) : PreviewCardHost(ticker)
     {
         protected override ScreenMetrics? Screen => metrics;
 
-        public override Backdrop? Backdrop => backdrop;
+        public override Backdrop? Backdrop => backdrop();
     }
 }

@@ -42,6 +42,12 @@ public interface IViewsMenuHost
 
     /// <summary>[S-2313] [S-19] Show a view on this display, as a click on its chip in the view bar does.</summary>
     void Show(string viewId);
+
+    /// <summary>[S-24433] Windows' picker for a picture file; <paramref name="chosen"/> gets its full path, nothing on a cancel.</summary>
+    void PickImage(Action<string> chosen);
+
+    /// <summary>[S-24434] Whether the picture at <paramref name="path"/> is known to be gone or not to open.</summary>
+    bool ImageUnusable(string path);
 }
 
 /// <summary>
@@ -83,7 +89,7 @@ public static class ViewsMenu
 
     /// <summary>
     /// [S-2313] One view's card: its head (mark, name, where it is shown and its widgets, Show on this display, Duplicate and
-    /// Delete), and opened its Name, Icon, Colour, what it does with new desktop icons and how it draws them.
+    /// Delete), and opened its Name, Icon, Colour, what it does with new desktop icons, how it draws them and the picture it stands on.
     /// </summary>
     private static SettingsSubmenu View(IViewsMenuHost host, ViewState view, SettingsOrder order)
     {
@@ -93,6 +99,9 @@ public static class ViewsMenu
         var widgets = Str.Shell_Views_WidgetCount.Plural(view.Widgets.Count);
         var here = ShownOn(state, host.DisplayId) == id;
         var last = state.Views.Count <= 1;
+
+        // [S-24434] Its picture is chosen and cannot be shown.
+        var gone = view.BackgroundImage is { } chosen && host.ImageUnusable(chosen);
 
         SettingsRadio Size(DesktopIconSize value, Str text) => new(
             Keys.IconSize(id) + "/" + value.ToString().ToLowerInvariant(), text.Text(), view.IconSize == value, () => Set(target => target.IconSize = value));
@@ -156,6 +165,14 @@ public static class ViewsMenu
                 Layout(DesktopIconLayout.Beside, Str.Desktop_Icons_TextBeside),
                 Layout(DesktopIconLayout.IconOnly, Str.Desktop_Icons_IconOnly),
             ]),
+
+            // [S-24433] The picture it stands on: chosen and taken away by its two buttons, so the card still opens in place.
+            new SettingsItem(Keys.Image(id), Str.Shell_Fill_Image.Text(), Glyphs.Photo, ImageTools(host, view))
+            {
+                Value = view.BackgroundImage is { } image ? BackgroundImage.Name(image) : null,
+                PictureFile = gone ? null : view.BackgroundImage,
+                Caption = gone ? Str.Shell_Fill_ImageUnusable.Text() : null,
+            },
         ];
 
         return new SettingsSubmenu(key, view.Name, Mark(view), lines)
@@ -191,6 +208,28 @@ public static class ViewsMenu
                 },
             ],
         };
+    }
+
+    /// <summary>[S-24433] What the row of a view's picture does: another picked, by Windows' picker, and the one there is taken away.</summary>
+    private static List<SettingsTool> ImageTools(IViewsMenuHost host, ViewState view)
+    {
+        var id = view.Id;
+        List<SettingsTool> tools =
+        [
+            new SettingsTool(Keys.Image(id) + "/choose", Glyphs.FolderOpen, Str.Shell_Fill_ImageChoose.Text(), SettingsToolKey.None)
+            {
+                Run = () => host.PickImage(path => host.Mutate(s => ViewOps.SetBackgroundImage(s, id, path))),
+            },
+        ];
+        if (view.BackgroundImage is not null)
+        {
+            tools.Add(new SettingsTool(Keys.Image(id) + "/remove", Glyphs.Delete, Str.Shell_Fill_ImageRemove.Text(), SettingsToolKey.Delete)
+            {
+                Run = () => host.Mutate(s => ViewOps.SetBackgroundImage(s, id, null)),
+            });
+        }
+
+        return tools;
     }
 
     /// <summary>
@@ -265,5 +304,8 @@ public static class ViewsMenu
 
         /// <summary>[S-24430] How a view's desktop icons lay out their names.</summary>
         public static string IconLayout(string viewId) => View(viewId) + "/icon-layout";
+
+        /// <summary>[S-24433] The picture a view stands on.</summary>
+        public static string Image(string viewId) => View(viewId) + "/image";
     }
 }

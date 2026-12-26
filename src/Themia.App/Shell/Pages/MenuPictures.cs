@@ -9,6 +9,7 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Settings;
 using Themia.App.Widgets;
+using P = Themia.Sdk.Kit.ShellMetrics.Page;
 
 namespace Themia.App.Shell;
 
@@ -57,6 +58,24 @@ internal static class MenuPictures
         }
 
         return row;
+    }
+
+    /// <summary>[S-24433] A picture file of the user's, small and whole across its box, at a row's end; its name stands beside it.</summary>
+    public static FrameworkElement Small(string path)
+    {
+        var picture = new Border { Width = P.SmallPicture, Height = P.SmallPictureTall, CornerRadius = new CornerRadius(Fluent.ControlRadius) };
+        try
+        {
+            var bitmap = new BitmapImage { DecodePixelType = DecodePixelType.Logical, DecodePixelWidth = (int)P.SmallPicture, UriSource = new Uri(path) };
+            bitmap.ImageFailed += (_, args) => Log.Warn(Scope, $"no small picture of '{Path.GetFileName(path)}': {args.ErrorMessage}");
+            picture.Background = new ImageBrush { ImageSource = bitmap, Stretch = Stretch.UniformToFill };
+        }
+        catch (UriFormatException ex)
+        {
+            Log.Warn(Scope, $"no small picture of '{Path.GetFileName(path)}': {ex.Message}");
+        }
+
+        return picture;
     }
 
     /// <summary>A file of <c>Assets</c> at the column's size, called <paramref name="name"/>.</summary>

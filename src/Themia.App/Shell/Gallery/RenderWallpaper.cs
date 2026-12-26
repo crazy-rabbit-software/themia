@@ -37,7 +37,7 @@ internal static class RenderWallpaper
             ?? throw new InvalidOperationException("RenderWallpaper.Use runs on the UI thread");
 
         var previous = AppServices.Backdrops;
-        _backdrops = new Backdrops(new FileWallpaper(Path.GetFullPath(path)), dispatcher);
+        _backdrops = new Backdrops(new PictureWallpaper(Path.GetFullPath(path)), dispatcher);
         AppServices.Backdrops = _backdrops;
         Screen = screen;
 
@@ -69,19 +69,6 @@ internal static class RenderWallpaper
             Screen = null;
             AppServices.Backdrops = previous;
         }
-    }
-
-    /// <summary>The stand-in source: one file, Fill, over black, for any display; it never changes.</summary>
-    private sealed class FileWallpaper(string path) : IWallpaperSource
-    {
-        public event Action? Changed
-        {
-            add { }
-            remove { }
-        }
-
-        public Task<WallpaperPicture?> PictureAsync(DeviceRect display, int downscale, CancellationToken cancel)
-            => WallpaperFile.PlaceAsync(path, WallpaperFit.Fill, new RgbColor(0, 0, 0), display, display, downscale, cancel);
     }
 }
 #endif

@@ -145,6 +145,7 @@ internal sealed partial class DesktopWindow
         var session = new AddViewSession(this, new SampleWorld(ticker, queue), ticker);
         TakePresses(session.Cover);
         _addView = session;
+        SyncGround();
         _root.Children.Insert(_root.Children.IndexOf(_placementHint) + 1, session.Cover);
         _widgetLayer.Opacity = 0;
         FillAddViewBar(session);
@@ -185,7 +186,7 @@ internal sealed partial class DesktopWindow
             _ = session.Cover.Children.Remove(old);
         }
 
-        var bar = new AddViewBar(session.Mode, Backdrop, ChooseView, AddShownView, CancelAddView);
+        var bar = new AddViewBar(session.Mode, WindowsBackdrop, ChooseView, AddShownView, CancelAddView);
         session.Bar = bar;
         bar.Place(WorkArea, Metrics);
         session.Cover.Children.Add(bar);
@@ -345,6 +346,7 @@ internal sealed partial class DesktopWindow
         session.Bar?.Rest();
         session.DropPreviews();
         _widgetLayer.Opacity = 1;
+        SyncGround();
         LeaveAddViewBar(session);
         FinishAddViewBar(session);
         if (!_suspended && !_closed && _root.IsLoaded && Metrics.IsUsable && _show is null)

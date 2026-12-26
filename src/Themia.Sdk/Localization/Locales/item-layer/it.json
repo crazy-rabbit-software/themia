@@ -8,6 +8,7 @@
   "shell.fill.image": "Immagine di sfondo",
   "shell.fill.imageChoose": "Scegli un’immagine…",
   "shell.fill.imageRemove": "Rimuovi immagine",
+  "shell.fill.imageUnusable": "Impossibile aprire questa immagine. Al suo posto è visibile lo sfondo del desktop di Windows.",
   "shell.ground.card": "Scheda",
   "shell.ground.needsCard": "Richiede Sfondo impostato su Scheda, in Layout",
   "shell.ground.noCards": "Lo sfondo del widget è Trasparente: non c’è alcuna scheda"

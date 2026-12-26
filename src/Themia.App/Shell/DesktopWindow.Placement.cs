@@ -298,6 +298,7 @@ internal sealed partial class DesktopWindow
         }
 
         _cards.Clear();
+        DropGround();
         _window.Close();
     }
 }

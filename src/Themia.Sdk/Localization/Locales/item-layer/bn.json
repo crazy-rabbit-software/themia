@@ -8,6 +8,7 @@
   "shell.fill.image": "পটভূমির ছবি",
   "shell.fill.imageChoose": "একটি ছবি বেছে নিন…",
   "shell.fill.imageRemove": "ছবি সরান",
+  "shell.fill.imageUnusable": "এই ছবিটি খোলা যাচ্ছে না। এর বদলে Windows-এর ডেস্কটপ পটভূমি দেখানো হচ্ছে।",
   "shell.ground.card": "কার্ড",
   "shell.ground.needsCard": "লেআউট ট্যাবে পটভূমি “কার্ড” হিসেবে সেট করা দরকার",
   "shell.ground.noCards": "উইজেটের পটভূমি স্বচ্ছ: কোনো কার্ড নেই"

@@ -9,6 +9,7 @@
   "shell.fill.image": "Imej latar belakang",
   "shell.fill.imageChoose": "Pilih imej…",
   "shell.fill.imageRemove": "Alih keluar imej",
+  "shell.fill.imageUnusable": "Imej ini tidak dapat dibuka. Latar belakang desktop Windows dipaparkan sebagai ganti.",
   "shell.ground.card": "Kad",
   "shell.ground.needsCard": "Perlu Latar belakang ditetapkan kepada Kad, pada tab Susun atur",
   "shell.ground.noCards": "Latar widget ialah Lutsinar: tiada kad"

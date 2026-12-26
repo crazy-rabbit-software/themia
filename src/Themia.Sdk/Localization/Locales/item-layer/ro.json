@@ -8,6 +8,7 @@
   "shell.fill.image": "Imagine de fundal",
   "shell.fill.imageChoose": "Alege o imagine…",
   "shell.fill.imageRemove": "Elimină imaginea",
+  "shell.fill.imageUnusable": "Această imagine nu poate fi deschisă. În locul ei se afișează fundalul desktopului Windows.",
   "shell.ground.card": "Card",
   "shell.ground.needsCard": "Necesită Fundal setat la Card, în fila Aranjament",
   "shell.ground.noCards": "Fundalul widgetului este Transparent: nu există card"

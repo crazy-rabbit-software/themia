@@ -44,6 +44,7 @@ public sealed class StateFileShapeTests
             Color = "#336699",
             NewIcons = NewDesktopIcons.Unplaced,
             IconSize = DesktopIconSize.Large,
+            BackgroundImage = @"C:\Pictures\Sea.jpg",
             IconLayout = DesktopIconLayout.Beside,
         };
         home.Design.MadeOn(new GridSpace(200, 100));

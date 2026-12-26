@@ -8,6 +8,7 @@
   "shell.fill.image": "Obraz tła",
   "shell.fill.imageChoose": "Wybierz obraz…",
   "shell.fill.imageRemove": "Usuń obraz",
+  "shell.fill.imageUnusable": "Nie można otworzyć tego obrazu. Zamiast niego widać tło pulpitu systemu Windows.",
   "shell.ground.card": "Karta",
   "shell.ground.needsCard": "Wymaga ustawienia Tło: Karta w zakładce Układ",
   "shell.ground.noCards": "Tło widżetu jest ustawione jako Przezroczyste: nie ma karty"

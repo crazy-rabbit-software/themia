@@ -8,6 +8,7 @@
   "shell.fill.image": "รูปภาพพื้นหลัง",
   "shell.fill.imageChoose": "เลือกรูปภาพ…",
   "shell.fill.imageRemove": "เอารูปภาพออก",
+  "shell.fill.imageUnusable": "เปิดรูปภาพนี้ไม่ได้ จึงแสดงพื้นหลังเดสก์ท็อปของ Windows แทน",
   "shell.ground.card": "การ์ด",
   "shell.ground.needsCard": "ต้องตั้งพื้นหลังเป็นการ์ดบนแท็บเค้าโครง",
   "shell.ground.noCards": "พื้นหลังวิดเจ็ตเป็นแบบโปร่งใส จึงไม่มีการ์ด"

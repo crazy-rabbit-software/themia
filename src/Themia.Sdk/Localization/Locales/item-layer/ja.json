@@ -8,6 +8,7 @@
   "shell.fill.image": "背景画像",
   "shell.fill.imageChoose": "画像を選択…",
   "shell.fill.imageRemove": "画像を削除",
+  "shell.fill.imageUnusable": "この画像を開けません。代わりに Windows のデスクトップの背景が表示されます。",
   "shell.ground.card": "カード",
   "shell.ground.needsCard": "「レイアウト」タブで「背景」を「カード」に設定する必要があります",
   "shell.ground.noCards": "ウィジェットの背景が「透明」のため、カードはありません"

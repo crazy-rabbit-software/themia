@@ -68,6 +68,7 @@ internal sealed partial class DesktopWindow
 
         DropRestingGalleries();
         DropBuild();
+        DropGround();
         foreach (var card in _cards.Where(static card => !card.KeepsTime).ToList())
         {
             card.Detach();

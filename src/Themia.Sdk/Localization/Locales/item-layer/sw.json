@@ -8,6 +8,7 @@
   "shell.fill.image": "Picha ya mandharinyuma",
   "shell.fill.imageChoose": "Chagua picha…",
   "shell.fill.imageRemove": "Ondoa picha",
+  "shell.fill.imageUnusable": "Picha hii haiwezi kufunguliwa. Mandharinyuma ya eneo-kazi ya Windows inaonyeshwa badala yake.",
   "shell.ground.card": "Kadi",
   "shell.ground.needsCard": "Inahitaji Mandharinyuma iwekwe kuwa Kadi, kwenye kichupo cha Mpangilio",
   "shell.ground.noCards": "Mandharinyuma ya wijeti ni Angavu: hakuna kadi"

@@ -8,6 +8,7 @@
   "shell.fill.image": "പശ്ചാത്തല ചിത്രം",
   "shell.fill.imageChoose": "ചിത്രം തിരയുക…",
   "shell.fill.imageRemove": "ചിത്രം നീക്കം ചെയ്യുക",
+  "shell.fill.imageUnusable": "ഈ ചിത്രം തുറക്കാനാകുന്നില്ല. പകരം Windows ഡെസ്ക്ടോപ്പ് പശ്ചാത്തലം കാണിക്കുന്നു.",
   "shell.ground.card": "കാർഡ്",
   "shell.ground.needsCard": "ലേഔട്ട് ടാബിൽ പശ്ചാത്തലം കാർഡ് ആയി സജ്ജമാക്കണം",
   "shell.ground.noCards": "വിജറ്റ് പശ്ചാത്തലം സുതാര്യമാണ്: കാർഡ് ഇല്ല"

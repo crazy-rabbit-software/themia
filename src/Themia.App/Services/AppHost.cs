@@ -157,6 +157,7 @@ internal sealed partial class AppHost : IDisposable
         LicenceMenu.Changed += () => SettingsOutdated?.Invoke();
         License.Changed += () => SettingsOutdated?.Invoke();
         Backup = new SettingsBackup(this, SettingsOutcomes);
+        AppServices.PictureFiles.Changed += OnPictureFile;
         AppServices.EditAppLayout = ShowLayoutEditor;
 
         // [S-591] One task service for every widget. The task lists kept on this PC live beside the
@@ -468,6 +469,7 @@ internal sealed partial class AppHost : IDisposable
         _command.SessionUnlocked -= DesktopZOrder.Refresh;
         _command.Resumed -= DesktopZOrder.Refresh;
         DesktopZOrder.Stop();
+        AppServices.PictureFiles.Changed -= OnPictureFile;
         AppServices.Backdrops?.Dispose();
         AppServices.Backdrops = null;
         _wallpaper?.Dispose();

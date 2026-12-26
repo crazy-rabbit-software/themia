@@ -8,6 +8,7 @@
   "shell.fill.image": "배경 이미지",
   "shell.fill.imageChoose": "이미지 선택…",
   "shell.fill.imageRemove": "이미지 제거",
+  "shell.fill.imageUnusable": "이 이미지를 열 수 없습니다. 대신 Windows 바탕 화면 배경이 표시됩니다.",
   "shell.ground.card": "카드",
   "shell.ground.needsCard": "레이아웃 탭에서 배경을 카드로 설정해야 합니다",
   "shell.ground.noCards": "위젯 배경이 투명으로 설정되어 카드가 없습니다"

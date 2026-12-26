@@ -8,6 +8,7 @@
   "shell.fill.image": "صورة الخلفية",
   "shell.fill.imageChoose": "اختيار صورة…",
   "shell.fill.imageRemove": "إزالة الصورة",
+  "shell.fill.imageUnusable": "يتعذّر فتح هذه الصورة. تظهر خلفية سطح مكتب Windows بدلاً منها.",
   "shell.ground.card": "بطاقة",
   "shell.ground.needsCard": "يتطلب تعيين الخلفية إلى «بطاقة» في علامة التبويب «التخطيط»",
   "shell.ground.noCards": "خلفية الأداة شفافة: لا توجد بطاقة"

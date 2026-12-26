@@ -8,6 +8,7 @@
   "shell.fill.image": "पार्श्वभूमी प्रतिमा",
   "shell.fill.imageChoose": "प्रतिमा निवडा…",
   "shell.fill.imageRemove": "प्रतिमा काढा",
+  "shell.fill.imageUnusable": "ही प्रतिमा उघडता येत नाही. त्याऐवजी Windows ची डेस्कटॉप पार्श्वभूमी दिसते.",
   "shell.ground.card": "कार्ड",
   "shell.ground.needsCard": "लेआउट टॅबवर पार्श्वभूमी “कार्ड” वर सेट असणे आवश्यक आहे",
   "shell.ground.noCards": "विजेट पार्श्वभूमी पारदर्शक आहे: कार्ड नाही"

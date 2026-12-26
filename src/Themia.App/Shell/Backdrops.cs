@@ -18,13 +18,14 @@ namespace Themia.App.Shell;
 /// </summary>
 internal sealed class Backdrop
 {
-    private readonly Backdrops _owner;
     private CancellationTokenSource? _loading;
     private int _cards;
+    private readonly IWallpaperSource _source;
+    private Task<IReadOnlyList<WallpaperStrip>>? _strips;
 
-    internal Backdrop(Backdrops owner, DeviceRect display)
+    internal Backdrop(IWallpaperSource source, DeviceRect display)
     {
-        _owner = owner;
+        _source = source;
         Display = display;
     }
 
@@ -78,6 +79,9 @@ internal sealed class Backdrop
         _loading?.Cancel();
         _loading?.Dispose();
         _loading = null;
+
+        // [S-24300] Let go of, never disposed: a frame that draws one may still be under way.
+        _strips = null;
     }
 
     private async Task LoadAsync(CancellationToken cancel)
@@ -89,7 +93,7 @@ internal sealed class Backdrop
             var picture = await Task.Run(
                 async () =>
                 {
-                    var placed = await _owner.Source.PictureAsync(Display, WallpaperLayout.Downscale, cancel).ConfigureAwait(false);
+                    var placed = await _source.PictureAsync(Display, WallpaperLayout.Downscale, cancel).ConfigureAwait(false);
                     if (placed is not null)
                     {
                         BoxBlur.Apply(placed.Pixels, placed.Width, placed.Height, frost.BoxRadius, BoxBlur.BackdropPasses);
@@ -146,6 +150,12 @@ internal sealed class Backdrop
     /// </summary>
     public async Task<IReadOnlyList<WallpaperStrip>> PlainStripsAsync(CancellationToken cancel)
     {
+        // [S-24436] The surface draws them already: no second copy.
+        if (_strips is { } kept)
+        {
+            return await kept.ConfigureAwait(true);
+        }
+
         var strips = new List<WallpaperStrip>();
         if (await PlacedAsync(1, cancel).ConfigureAwait(true) is { } placed)
         {
@@ -160,8 +170,11 @@ internal sealed class Backdrop
         return strips;
     }
 
+    /// <summary>[S-24436] <see cref="PlainStripsAsync"/> read once and kept while this backdrop is: what every display with this picture draws.</summary>
+    internal Task<IReadOnlyList<WallpaperStrip>> StripsAsync() => _strips ??= PlainStripsAsync(CancellationToken.None);
+
     private Task<WallpaperPicture?> PlacedAsync(int downscale, CancellationToken cancel)
-        => Task.Run(() => _owner.Source.PictureAsync(Display, downscale, cancel), cancel);
+        => Task.Run(() => _source.PictureAsync(Display, downscale, cancel), cancel);
 
     /// <summary>[S-23909] Not a WriteableBitmap: that keeps its pixels in memory beside the graphics card's for as long as it is shown.</summary>
     private static async Task<SoftwareBitmapSource> ShownAsync(WallpaperPicture picture, int top, int rows)
@@ -186,7 +199,8 @@ internal sealed class Backdrop
 internal readonly record struct WallpaperStrip(ImageSource Picture, double Top, double Height);
 
 /// <summary>
-/// [S-2118] Every display's <see cref="Backdrop"/>, keyed by its bounds, over one <see cref="IWallpaperSource"/>.
+/// [S-2118] Every display's <see cref="Backdrop"/>, keyed by its bounds, over one <see cref="IWallpaperSource"/>, and [S-24436] every
+/// view's own picture in sight, keyed by its file and size (two displays of one size share it).
 /// A change the source raises rebuilds those cards watch and drops the rest (a display gone, or moved).
 /// UI thread only; the source's change is brought onto it.
 /// </summary>
@@ -194,7 +208,7 @@ internal sealed class Backdrops : IDisposable
 {
     internal const string Scope = "backdrop";
 
-    private readonly Dictionary<DeviceRect, Backdrop> _byDisplay = [];
+    private readonly Dictionary<(DeviceRect Display, string Picture), Backdrop> _byDisplay = [];
     private readonly DispatcherQueue _dispatcher;
 
     public Backdrops(IWallpaperSource source, DispatcherQueue dispatcher)
@@ -202,23 +216,53 @@ internal sealed class Backdrops : IDisposable
         Source = source;
         _dispatcher = dispatcher;
         Source.Changed += OnSourceChanged;
-        DesignApplier.FrostChanged += Reload;
+        DesignApplier.FrostChanged += ReloadAll;
     }
 
     internal IWallpaperSource Source { get; }
 
     /// <summary>The display's backdrop, built on first ask.</summary>
-    public Backdrop For(DeviceRect display)
+    public Backdrop For(DeviceRect display) => For((display, string.Empty), Source);
+
+    /// <summary>[S-24435] The backdrop of a display that shows the picture at <paramref name="path"/> filling it.</summary>
+    public Backdrop For(DeviceRect display, string path)
+        => For((new DeviceRect(0, 0, display.Width, display.Height), path), new Services.Wallpaper.PictureWallpaper(path));
+
+    private Backdrop For((DeviceRect Display, string Picture) key, IWallpaperSource source)
     {
-        if (!_byDisplay.TryGetValue(display, out var backdrop))
+        if (!_byDisplay.TryGetValue(key, out var backdrop))
         {
-            backdrop = new Backdrop(this, display);
-            _byDisplay[display] = backdrop;
+            backdrop = new Backdrop(source, key.Display);
+            _byDisplay[key] = backdrop;
             backdrop.Load();
         }
 
         return backdrop;
     }
+
+    /// <summary>[S-24434] The file at <paramref name="path"/> is not what it was: the next ask reads it again.</summary>
+    public void Forget(string path)
+    {
+        foreach (var key in _byDisplay.Keys.Where(k => string.Equals(k.Picture, path, StringComparison.OrdinalIgnoreCase)).ToList())
+        {
+            _ = _byDisplay.Remove(key);
+        }
+    }
+
+    /// <summary>[S-24436] Every backdrop nothing on a display watches goes from memory; asked for again it is read again.</summary>
+    public void LetGo()
+    {
+        foreach (var (key, backdrop) in _byDisplay.Where(p => !p.Value.Watched).ToList())
+        {
+            backdrop.Stop();
+            _ = _byDisplay.Remove(key);
+        }
+    }
+
+#if DEBUG
+    /// <summary>The views' pictures held now: for the checks.</summary>
+    internal IReadOnlyList<string> PicturesForCheck => [.. _byDisplay.Keys.Select(k => k.Picture).Where(p => p.Length > 0)];
+#endif
 
     /// <summary>Every load in flight, done: for a render's shot.</summary>
     public Task WhenLoaded() => Task.WhenAll(_byDisplay.Values.Select(b => b.Loaded));
@@ -226,7 +270,7 @@ internal sealed class Backdrops : IDisposable
     public void Dispose()
     {
         Source.Changed -= OnSourceChanged;
-        DesignApplier.FrostChanged -= Reload;
+        DesignApplier.FrostChanged -= ReloadAll;
 
         foreach (var backdrop in _byDisplay.Values)
         {
@@ -238,25 +282,22 @@ internal sealed class Backdrops : IDisposable
 
     private void OnSourceChanged()
     {
-        if (!_dispatcher.TryEnqueue(Reload))
+        if (!_dispatcher.TryEnqueue(() => Reload(pictures: false)))
         {
             Log.Warn(Scope, "a wallpaper change could not be queued; the backdrops follow on the next change");
         }
     }
 
-    private void Reload()
+    /// <summary>[S-2131] The frost the design asks for changed.</summary>
+    private void ReloadAll() => Reload(pictures: true);
+
+    /// <summary><paramref name="pictures"/>: the views' own too, which a change of Windows' wallpaper leaves as they are.</summary>
+    private void Reload(bool pictures)
     {
-        foreach (var (display, backdrop) in _byDisplay.ToList())
+        LetGo();
+        foreach (var backdrop in _byDisplay.Where(p => pictures || p.Key.Picture.Length == 0).Select(p => p.Value).ToList())
         {
-            if (backdrop.Watched)
-            {
-                backdrop.Load();
-            }
-            else
-            {
-                backdrop.Stop();
-                _byDisplay.Remove(display);
-            }
+            backdrop.Load();
         }
     }
 }

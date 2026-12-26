@@ -156,6 +156,10 @@ public sealed partial class SettingOwnershipTests
             // ignore: a command.
         }
 
+        public void PickImage(Action<string> chosen) => chosen(@"C:\Pictures\Sea.jpg");
+
+        public bool ImageUnusable(string path) => false;
+
         public void Add()
         {
             // ignore: a command.

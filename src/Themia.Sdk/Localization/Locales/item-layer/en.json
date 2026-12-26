@@ -8,6 +8,7 @@
   "shell.fill.image": "Background image",
   "shell.fill.imageChoose": "Choose an image…",
   "shell.fill.imageRemove": "Remove image",
+  "shell.fill.imageUnusable": "This image can’t be opened. The Windows desktop background shows instead.",
   "shell.ground.card": "Card",
   "shell.ground.needsCard": "Needs Background set to Card, on the Layout tab",
   "shell.ground.noCards": "The widget background is Transparent: there is no card"
