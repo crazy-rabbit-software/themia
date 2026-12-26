@@ -13,7 +13,8 @@ codes [S-5142] and the cross rates [S-5145] in the SDK's `ExchangeRates.cs`, the
 
 Owning files: everything in this folder: `StockModule.cs` (descriptor, its two presets, its size, view factory, menu lines, JSON
 context), `StockConfig.cs` (what it shows, its title bar and its graph's type, over the SDK's `StockQuoteConfig`: the instrument and
-its period; the pair an `IExchangePair`), `StockFacts.cs` (what it says, pure, as a system widget's `MeterFacts`),
+its period; the pair an `IExchangePair`), `StockFacts.cs` (what it says, pure, as a system widget's `MeterFacts`), `StockHistory.cs` (what its graph
+draws, its candles, and what the pointer is on, pure),
 `StockView.cs` (the quote through `IWidgetHost.Quotes`, the rates table through `IWidgetHost.Rates`, the SDK's `SkyFeed`, on the
 SDK's `MeterFrame`), `StockView.Bar.cs` (the title bar's words and logo), `StockView.Links.cs` (its
 moments), `StockHolding.cs` (shares owned), `StockCurrency.cs` (the currency shown), `StockMenu.cs` (its lines: what it shows, then the SDK's `StockQuoteLines` for the symbol
@@ -35,8 +36,16 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   An unknown subject is repaired to a stock, logged. (Tests `StockTests.S17700_`, `StockRateMenuTests.S17700_`.)
 - **[S-17701]** *(Replaced 2026-12-23 by [S-21100]..[S-21124]: the readings' item; the widget has its own arrangement, WR-171.)*
 - **[S-17702]** **One design, and a graph type** (2026-12-25, WR-191; `IChartLooks`): **Candles**, the default (owner, 2026-12-25: "the stock
-  widget should have a candlestick graph, not bar chart as default"), **Bars**, **Area** and **Line** (WR-198, root [S-22966]). Candles need each bar's open, high, low and close: a coin's and a rate's history has none, is not offered them, and shows bars
-  while the setting is kept for a stock. (Tests `S17702_`.)
+  widget should have a candlestick graph, not bar chart as default"), **Bars**, **Area** and **Line** (WR-198, root [S-22966]). A stock, a coin and a rate are offered
+  the same four and start with candles (owner, 2026-12-26: "the stock widgets should only be shown with the candlestick chart, same goes for the exchange rate
+  widget"). (Tests `S17702_`.)
+- **[S-23966]** **The candles of a history of prices alone** (`StockHistory.Made`: a pair's one reference rate a day, a coin's prices, a listed symbol the service sends
+  no open, high and low for). A candle is a period of several prices: it opens at the last price before the period (the first at the history's first, or at the
+  close the change counts from), closes at its own last and reaches the highest and lowest of them all. So nothing is invented, no move between two periods is left out, and the
+  candles together are the change in the title bar. The period is the shortest of 15 and 30 minutes, 1, 2, 4, 8 and 12 hours, a day, a week (from Monday) and four weeks that holds
+  about four prices or more and makes at most 100 candles: a rate's 90 days are 13 or 14 weeks, a coin's day half hours, its month 8 hours, its year weeks. The one under way is
+  a candle so far. (Tests `S23966_`.)
+- **[S-23968]** **A history too short for periods**, under seven prices, has a candle a price: its body the move from the price before, no wick. One price: no graph. (Test `S23968_`.)
 - **[S-17703]** *(Replaced 2026-12-23 by [S-21104] and [S-21121]: the item base's graph.)*
 - **[S-20690]** **The graph's colour is the gain's or the loss's** (WR-168, owner, 2026-12-23: "stock chart should change the graph
   color depending on win or loss"): the bars, or the area and its line, take the colour of the change in the title bar
@@ -44,7 +53,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   the same span as the graph, on its own baseline ([S-2775]), a rate's too ([S-21109]), so the colour, the number and the line never
   disagree. (Test `S21103_`.)
 - **[S-20693]** **Its candles take the same two colours**, each by its own open and close: Gain rising, Critical falling
-  ([S-20692]), whatever the change.
+  ([S-20692]), whatever the change, a rate that hardly moved too.
 - **[S-17704]** *(Replaced 2026-12-22 by [S-20090]..[S-20093]: the holding and the extended print were items of their own
   under the price.)*
 - **[S-20090]** **Never two rows that say the same** (owner, 2026-12-22, WR-133: "the stock widget should show its holdings as the
@@ -65,10 +74,13 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   and the price panel `PriceChart` only they drew; no load conversion: the app is unreleased. Their tags [S-11150],
   [S-11151], [S-11155]..[S-11157], [S-11165]..[S-11167], [S-6167], [S-6168] are retired by [S-17700]..[S-17705].)*
 - **[S-17707]** **Its moments** ([S-11910], [S-11912]; `StockView.Links.cs`): where the card draws its graph the pointer
-  over it is the moment of the sample nearest across it (`LinkInstants.IndexAt`: a stock's bar, a rate's day at its noon),
+  over it is the moment of what is under it ([S-23967]: a stock's bar, a rate's day at its noon, a made candle's close),
   published on `HoveredInstant` with the symbol or the pair as its subject (`stock/MSFT`, `rate/CHF/EUR`) while the pointer
   is there; a moment of the same subject pointed at elsewhere puts the card at it ([S-21110]), live again when the pointer goes.
   The graph draws no hairline.
+- **[S-23967]** **What is pointed at is named as what it is** (`StockHistory`): a bar and a candle have each their own part of the width, a line's points are the nearest. A made
+  candle's figure is its close, its caption the period from its first price to its last: "Dec 14 – Dec 18", inside a day "Today, 14:00 – 14:25". A moment pointed
+  at on another card puts this one at the candle that holds it, never at a nearer one beside. (Tests `S23967_`.)
 - **[S-17708]** **A company's logo in the title bar** (owner, 2026-12-08: "for the stock like msft you should try to show the
   image of the company / logo if this is available via the api that we use"): Yahoo's chart answer names no logo, its
   symbol search does (`v1/finance/search` with `enableLogoUrl=true`, the hit that is the symbol itself, its `logoUrl`,
@@ -93,7 +105,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
 - **[S-21103]** **The change** in the title bar is the percentage alone, signed with a true minus, in Gain up and Critical down, secondary
   where it reads 0.00%. The span it is over ("today", "yesterday", "Friday", a date after six days, "in 3 months"; a coin's day is 24 hours) and the
   money it moved are on the hover, as the app writes them everywhere (`LocaleFormat`). (Tests `S21103_`.)
-- **[S-21104]** **The history** is the timeframe's closes, oldest first, or the pair's days ([S-22631]); fewer than two: no graph. Nothing is
+- **[S-21104]** **The history** is the timeframe's closes, oldest first, or the pair's days ([S-22631]), as candles their periods ([S-23966]); fewer than two: no graph. Nothing is
   written on it. (Tests `S21104_`.)
 - **[S-21105]** *(Retired 2026-12-25, WR-191: the named facts; a larger card says nothing more.)*
 - **[S-21111]** *(Removed 2026-12-25; owner: "you should not have a buy price for the stock widget": the buy price and the total gain.)*

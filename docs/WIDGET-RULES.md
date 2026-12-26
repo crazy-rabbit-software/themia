@@ -919,6 +919,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   and not just the time. the time should be moved to the header." Meaning: the title bar says when, the body its name, where, who, the notes and Join; a larger
   card has more lines of the notes.
 - **WR-198 The graph types.** 2026-12-25: "the graphs in general should have the options of: candlestick (only where it makes sense), bar, area, line".
+  2026-12-26: "the stock widgets should only be shown with the candlestick chart, same goes for the exchange rate widget." Meaning: both start with
+  candles and the gallery shows them with no other graph; bars, area and line stay settings.
 - **WR-199 The weather summary says more.** 2026-12-25: "the weather summary widget got a little bit too simple. add some more information there, you can
   also add weather icons etc."
 - **WR-200 The weather group looks like the system widgets.** 2026-12-25, of pictures with a pick marked for each widget: "Build your picks". The picks: weather

@@ -44,6 +44,22 @@ public sealed class MeterTrendTests
         Assert.All(candles, c => Assert.True(c.WickTop >= 0 && c.WickBottom <= 50 && c.BodyHeight >= 1 && c.Rises));
     }
 
+    /// <summary>A quarter's thirteen weeks stood as thirteen blocks, each as wide as a thirteenth of the card.</summary>
+    [Fact]
+    public void S23969_a_few_candles_in_a_wide_card_stay_slim_from_side_to_side_each_in_its_own_part()
+    {
+        var weeks = Enumerable.Range(0, 13).Select(i => new Candle(i, i + 2, i - 1, i + 1)).ToList();
+        foreach (var (width, body) in new (double, double)[] { (276, 11), (496, 19) })
+        {
+            var candles = MeterTrends.Candles(weeks, width, 76);
+            Assert.All(candles, c => Assert.Equal((body, c.BodyLeft + (body / 2)), (c.BodyWidth, c.WickX)));
+            Assert.Equal((0, width), (candles[0].BodyLeft, candles[^1].BodyLeft + candles[^1].BodyWidth));
+
+            // The pointer over a candle is in that candle's part of the width (a stock's hover, by equal parts).
+            Assert.All(candles.Select((c, i) => (c, i)), p => Assert.Equal(p.i, (int)(p.c.WickX / width * 13)));
+        }
+    }
+
     [Fact]
     public void S22632_periods_still_to_come_keep_their_room_and_a_wick_stands_on_whole_dips()
     {
@@ -59,5 +75,8 @@ public sealed class MeterTrendTests
         Assert.Equal(276 * 2 / 77.0, MeterTrends.Line(values, 276, 76, 75)[^1].X, 6);
         Assert.Equal(276, MeterTrends.Line(values, 276, 76)[^1].X, 6);
         Assert.Equal(3 / 78.0, new MeterTrend(values, ColourRole.Gain) { Ahead = 75 }.Filled, 6);
+
+        // Candles are fewer than the values they are of: their own count is what is drawn.
+        Assert.Equal(1 / 4.0, new MeterTrend(values, ColourRole.Gain, TrendLook.Candles) { Periods = [known[0]], Ahead = 3 }.Filled, 6);
     }
 }
