@@ -39,6 +39,32 @@ public static class ExchangePairs
             : ExchangeRules.DefaultQuote(basis);
     }
 
+    /// <summary>
+    /// [S-24514] The base picked (empty: the region's). The currency the pair already prices becomes the base by changing places with it: a pick
+    /// is always what the pair then says, never one currency against itself.
+    /// </summary>
+    public static void SetBase(IExchangePair pair, string code)
+    {
+        var (basis, quote) = (EffectiveBase(pair), EffectiveQuote(pair));
+        var chosen = pair.QuoteCurrency.Length > 0;
+        pair.BaseCurrency = code;
+        if (chosen && EffectiveBase(pair) == quote)
+        {
+            pair.QuoteCurrency = basis;
+        }
+    }
+
+    /// <summary>[S-24514] The currency priced picked (empty: the default); the base itself changes places with it.</summary>
+    public static void SetQuote(IExchangePair pair, string code)
+    {
+        var (basis, quote) = (EffectiveBase(pair), EffectiveQuote(pair));
+        pair.QuoteCurrency = code;
+        if (code == basis)
+        {
+            pair.BaseCurrency = quote;
+        }
+    }
+
     /// <summary>[S-5144] A base or quote the ECB does not publish follows the default, loudly.</summary>
     public static IReadOnlyList<string> Repair(IExchangePair pair)
     {

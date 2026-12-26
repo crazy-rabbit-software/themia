@@ -58,13 +58,13 @@ public sealed class IconSearch
                 tags.AddRange(extra);
             }
 
-            var normalizedTags = tags.Select(WidgetSearch.Normalize).Where(t => t.Length > 0).Distinct(StringComparer.Ordinal).ToArray();
+            var normalizedTags = tags.Select(SearchText.Normalize).Where(t => t.Length > 0).Distinct(StringComparer.Ordinal).ToArray();
             _entries[i] = new Entry(
                 icon,
                 i,
                 rank.TryGetValue(icon.Code, out var lead) ? lead : int.MaxValue,
                 icon.Code.ToString("x4", System.Globalization.CultureInfo.InvariantCulture),
-                WidgetSearch.Normalize(icon.Name),
+                SearchText.Normalize(icon.Name),
                 WidgetSearch.Tokenize(icon.DisplayName),
                 normalizedTags,
                 [.. normalizedTags.Select(WidgetSearch.Tokenize)]);
@@ -127,7 +127,7 @@ public sealed class IconSearch
     private static string[] Tokens(string? query)
     {
         // A code point ("E80F") is one token; the word splitter would cut it at the digit-to-capital turn.
-        var whole = WidgetSearch.Normalize(query);
+        var whole = SearchText.Normalize(query);
         if (whole.Length == 4 && whole.All(char.IsAsciiHexDigit))
         {
             return [whole];

@@ -129,13 +129,45 @@ internal static class ThingMenu
     /// <summary>[S-24075] Which two currencies, each among the published ones.</summary>
     internal static void PickRate(WidgetMenuLines menu, DesktopItemConfig config, DeskThing thing, ThingLists lists)
     {
-        var region = RegionCurrency.Current;
-        var (basis, quote) = DeskThings.PairOf(thing.Id) ?? (region, ExchangeRules.DefaultQuote(region));
-        void Set(string one, string other) => config.Thing = DeskThings.Pair(one, one == other ? ExchangeRules.DefaultQuote(one) : other);
-        menu.Lines.Add(WidgetMenuLines.SetsUp(ExchangePairLines.Currency(menu, Glyphs.CurrencyExchange, Str.Online_Rates_Settings_Base_Label.Text(),
-            Str.Online_Rates_Settings_Base_Region.Format(("code", region)), basis, code => Set(code.Length > 0 ? code : region, quote))));
-        menu.Lines.Add(ExchangePairLines.Currency(menu, Glyphs.CurrencyExchange, Str.Online_Rates_Settings_Quote_Label.Text(),
-            Str.Online_Rates_Settings_Quote_Default.Format(("code", ExchangeRules.DefaultQuote(basis))), quote, code => Set(basis, code.Length > 0 ? code : ExchangeRules.DefaultQuote(basis))));
+        var lines = ExchangePairLines.Of(menu, new Paired(config), Glyphs.CurrencyExchange);
+        menu.Lines.Add(WidgetMenuLines.SetsUp(lines[0]));
+        menu.Lines.Add(lines[1]);
+    }
+
+    /// <summary>The icon's pair as a pair's lines hold it: the icon keeps the two currencies by their codes, never "the region's".</summary>
+    private sealed class Paired : IExchangePair
+    {
+        private readonly DesktopItemConfig _config;
+        private string _base;
+        private string _quote;
+
+        public Paired(DesktopItemConfig config)
+        {
+            _config = config;
+            (_base, _quote) = DeskThings.PairOf(config.Thing?.Id ?? string.Empty) ?? (string.Empty, string.Empty);
+        }
+
+        public string BaseCurrency
+        {
+            get => _base;
+            set
+            {
+                _base = value;
+                Keep();
+            }
+        }
+
+        public string QuoteCurrency
+        {
+            get => _quote;
+            set
+            {
+                _quote = value;
+                Keep();
+            }
+        }
+
+        private void Keep() => _config.Thing = DeskThings.Pair(ExchangePairs.EffectiveBase(this), ExchangePairs.EffectiveQuote(this));
     }
 
     /// <summary>[S-24084] What is playing is the one there is.</summary>

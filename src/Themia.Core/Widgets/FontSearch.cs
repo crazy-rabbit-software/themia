@@ -117,7 +117,7 @@ public static class FontSearch
 
     /// <summary>
     /// [S-6442] The entries a query keeps, best first. Case- and accent-insensitive
-    /// (<see cref="WidgetSearch.Normalize"/>); a name matches when the query is anywhere in it, also
+    /// (<see cref="SearchText.Normalize"/>); a name matches when the query is anywhere in it, also
     /// with the spaces left out on both sides ("segoeui"). Names starting with the query come first,
     /// then names with a word starting with it, then the rest; within each, the list's own order.
     /// The system entry stays at the top whatever is typed, so going back to the default is one
@@ -127,7 +127,7 @@ public static class FontSearch
     {
         ArgumentNullException.ThrowIfNull(options);
 
-        var q = WidgetSearch.Normalize(query);
+        var q = SearchText.Normalize(query);
         if (q.Length == 0)
         {
             return options;
@@ -146,7 +146,7 @@ public static class FontSearch
                 continue;
             }
 
-            if (Rank(WidgetSearch.Normalize(option.Label), q, squashedQuery) is { } rank)
+            if (Rank(SearchText.Normalize(option.Label), q, squashedQuery) is { } rank)
             {
                 ranked.Add((rank, i, option));
             }
@@ -166,7 +166,7 @@ public static class FontSearch
     {
         ArgumentNullException.ThrowIfNull(options);
 
-        var q = WidgetSearch.Normalize(query);
+        var q = SearchText.Normalize(query);
         if (q.Length == 0)
         {
             return null;
@@ -175,7 +175,7 @@ public static class FontSearch
         foreach (var option in Filter(options, query))
         {
             if (!string.Equals(option.Value, DesignLook.SystemFont, StringComparison.OrdinalIgnoreCase)
-                || Rank(WidgetSearch.Normalize(option.Label), q, Squash(q)) is not null)
+                || Rank(SearchText.Normalize(option.Label), q, Squash(q)) is not null)
             {
                 return option;
             }

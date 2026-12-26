@@ -75,6 +75,21 @@ public sealed class StockMenuTests
     }
 
     [Fact]
+    public async Task S1307_a_currency_pair_typed_by_its_codes_is_known_without_a_service()
+    {
+        var config = new StockConfig();
+        var lines = new WidgetMenuLines(() => _saves++);
+        StockMenu.Lines(lines, config, (_, _) => throw new SymbolSearchFailedException(FetchStatus.TimedOut));
+        var answer = await lines.Lines[1].Search!.Find("eur/chf", CancellationToken.None);
+        Assert.Single(answer.Lines).Action!();
+        Assert.Equal(("EURCHF=X", QuoteMarket.Listed), (config.Symbol, config.Market));
+
+        // One the service names too stands there once.
+        var named = Build(config, new SymbolHit("EURCHF=X", "EUR/CHF", QuoteMarket.Listed, AssetClass.Currency, "CCY"));
+        Assert.Single((await named.Lines[1].Search!.Find("eurchf", CancellationToken.None)).Lines);
+    }
+
+    [Fact]
     public async Task S1307_issue_187_a_search_no_service_answered_says_why_and_still_offers_the_typed_symbol()
     {
         var config = new StockConfig();

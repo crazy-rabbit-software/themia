@@ -112,8 +112,15 @@ public static class StockQuoteLines
                 unanswered = FetchState.Message(FetchStatus.Unreachable);
             }
 
+            // [S-24513] A pair typed by its codes is known without a service, as the services write it, and stands first.
+            if (Currencies.Exact(query) is var (basis, quote))
+            {
+                var pair = new SymbolHit($"{basis}{quote}=X", $"{basis}/{quote}", QuoteMarket.Listed, AssetClass.Currency, string.Empty);
+                hits = [pair, .. hits.Where(hit => !string.Equals(hit.Symbol, pair.Symbol, StringComparison.OrdinalIgnoreCase))];
+            }
+
             var lines = new List<SettingsLine>();
-            if (WebInput.IsPlausibleSymbol(query))
+            if (Currencies.Exact(query) is null && WebInput.IsPlausibleSymbol(query))
             {
                 // One row dotted: the typed symbol only where no hit is the instrument in force.
                 var holds = string.Equals(query, config.Symbol, StringComparison.Ordinal) && !hits.Any(hit => Holds(config, hit));

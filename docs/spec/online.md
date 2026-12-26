@@ -1390,7 +1390,19 @@ Exchange rates (`ExchangeRates`, 130):
   resolver, at most 320 KB; no dated `Cube` is rejected; a bad date, a rate that is not a positive
   number or a code that is not three capitals is dropped, the rest of its day kept; nothing left is
   Empty. ECB terms: free reuse with the source named (the menu's note and the header tooltip do).
-- **[S-5142]** The currencies offered are the ECB's 30 plus the euro (`ExchangeRules.Published`).
+- **[S-5142]** The currencies offered are the ECB's 29 plus the euro (`ExchangeRules.Published`). The lev went with 2026: Bulgaria pays in euros, and the
+  bank publishes no rate for it any more, so a Bulgarian region's currency is the euro.
+- **[S-24511]** **A currency is found by what one types for it** (owner, 2026-12-26: "the currency search currently does not work properly"; `Currencies`, pure, no
+  request): its code, its sign ("€", "Fr", "zł"), its name or a country that pays in it, in the user's language and in English, in any case and without
+  accents. What is found stands in this order: the code or sign itself, a code that starts so, a name, a country, a part of a name; alike ones by how much they are
+  traded (dollar: USD, CAD, AUD). A row says name and code, "Swiss Franc — CHF". What the bank publishes no rate for (gold, a coin, the ruble) is not found here;
+  gold and coins are a stock's symbols. (Tests `CurrenciesTests.S24511_`.)
+- **[S-24512]** The currencies' names and countries are texts in all 40 languages (area `currencies`, from the Unicode CLDR); the countries are only searched, never shown.
+- **[S-24513]** **A whole pair may be typed** where a pair is asked for: "eur/chf", "eurchf", "eur chf", "EURCHF=X", "euro franken". It is offered, then the same the other
+  way round; with the second half still to come ("eur/", "eur/c") what may follow. In a stock's symbol search a pair said by its codes or signs stands first, with no
+  service asked for it. (Tests `CurrenciesTests.S24513_`.)
+- **[S-24514]** **Picking one side's currency on the other side turns the pair round** (`ExchangePairs.SetBase`, `SetQuote`): of CHF to USD the base picked as USD is USD to
+  CHF. An unset price stays the default for its base ([S-5143]). (Test `CurrenciesTests.S24514_`.)
 - **[S-5145]** Every pair is a cross rate through the euro (quote per euro ÷ base per euro); the change
   is against the newest earlier day holding both; a currency missing on the latest day is "Not
   published". Rates print four decimals under 10, three under 100, two above, locale digits.

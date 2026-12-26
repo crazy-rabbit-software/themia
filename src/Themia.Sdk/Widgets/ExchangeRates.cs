@@ -151,12 +151,12 @@ public static class ExchangeRules
     public static string DefaultQuote(string basis) => string.Equals(basis, "EUR", StringComparison.Ordinal) ? "USD" : "EUR";
 
     /// <summary>
-    /// [S-5142] The currencies the ECB publishes reference rates for (its list since 2022), and the
-    /// euro itself, alphabetically. A code outside this list cannot be priced and is not offered.
+    /// [S-5142] The currencies the ECB publishes reference rates for (its list since Bulgaria pays in
+    /// euros, 2026), and the euro itself, alphabetically. A code outside this list cannot be priced and is not offered.
     /// </summary>
     public static IReadOnlyList<string> Published { get; } =
     [
-        "AUD", "BGN", "BRL", "CAD", "CHF", "CNY", "CZK", "DKK", "EUR", "GBP", "HKD", "HUF", "IDR", "ILS",
+        "AUD", "BRL", "CAD", "CHF", "CNY", "CZK", "DKK", "EUR", "GBP", "HKD", "HUF", "IDR", "ILS",
         "INR", "ISK", "JPY", "KRW", "MXN", "MYR", "NOK", "NZD", "PHP", "PLN", "RON", "SEK", "SGD", "THB",
         "TRY", "USD", "ZAR",
     ];
@@ -247,7 +247,7 @@ public static class RegionCurrency
 
     private static readonly Dictionary<string, string> Countries = new(StringComparer.Ordinal)
     {
-        ["AU"] = "AUD", ["BG"] = "BGN", ["BR"] = "BRL", ["CA"] = "CAD", ["CH"] = "CHF", ["LI"] = "CHF",
+        ["AU"] = "AUD", ["BR"] = "BRL", ["CA"] = "CAD", ["CH"] = "CHF", ["LI"] = "CHF",
         ["CN"] = "CNY", ["CZ"] = "CZK", ["DK"] = "DKK", ["GL"] = "DKK", ["FO"] = "DKK", ["GB"] = "GBP",
         ["IM"] = "GBP", ["JE"] = "GBP", ["GG"] = "GBP", ["HK"] = "HKD", ["HU"] = "HUF", ["ID"] = "IDR",
         ["IL"] = "ILS", ["IN"] = "INR", ["IS"] = "ISK", ["JP"] = "JPY", ["KR"] = "KRW", ["MX"] = "MXN",

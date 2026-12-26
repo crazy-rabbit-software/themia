@@ -52,6 +52,7 @@ internal static partial class EditBarRender
             harness.UseServices(sampleMachine: true);
 
             await PlaceTypingAsync(report, root).ConfigureAwait(true);
+            await InHandTypingAsync(report, root).ConfigureAwait(true);
             await BoxTypingAsync(report, root).ConfigureAwait(true);
             await PickerTypingAsync(report, root).ConfigureAwait(true);
             await RefusedTypingAsync(report, root).ConfigureAwait(true);
@@ -233,6 +234,29 @@ internal static partial class EditBarRender
 
         // The pick is the user's: it is taken, the page drawn with it.
         report.Expect(view.DebugPickFound(0) && config.HasLocation && config.PlaceName.StartsWith(Words, StringComparison.Ordinal), "the place search: the place picked is the widget's");
+        view.Close();
+    }
+
+    /// <summary>[S-24510] A search whose answers are in hand (a rate's currencies): what is typed is answered at once, never "Searching…" for good.</summary>
+    private static async Task InHandTypingAsync(CheckReport report, Grid root)
+    {
+        var config = ModuleCatalog.TryFind("stock", out var kind) && kind.CreateDefault() is IExchangePair pair ? pair : throw new InvalidOperationException("no stock widget");
+        var menu = new WidgetMenuLines(() => { });
+        IReadOnlyList<SettingsLine> Lines() => ExchangePairLines.Lines(menu, config, Glyphs.CurrencyExchange);
+        var key = PageRows.Of(Lines(), "w")[0].Key;
+        var view = TypingPage(root, Lines);
+        _ = view.DebugClick(key);
+        await Task.Delay(100).ConfigureAwait(true);
+        foreach (var words in new[] { "chf", string.Empty, "jp" })
+        {
+            view.DebugType(words);
+            root.UpdateLayout();
+            var found = view.DebugFound(key);
+            report.Expect(found.Count > 0 && Waiting(view) is null, $"[S-24510] the currency search answers '{words}' at once ({found.Count} found)");
+        }
+
+        await Task.Delay(50).ConfigureAwait(true);
+        report.Expect(Waiting(view) is null, "[S-24510] and nothing waits after it");
         view.Close();
     }
 

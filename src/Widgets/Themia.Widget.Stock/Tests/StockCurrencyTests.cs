@@ -111,7 +111,7 @@ public sealed class StockCurrencyTests
         var all = await search.Find(string.Empty, CancellationToken.None);
         Assert.Equal(ExchangeRules.Published.Count + 1, all.Lines.Count);
         Assert.True(all.Lines[0].Checked);
-        (await search.Find("ch", CancellationToken.None)).Lines[1].Action!();
+        (await search.Find("ch", CancellationToken.None)).Lines[0].Action!();
         Assert.Equal(("CHF", 1), (config.Currency, saves));
     }
 

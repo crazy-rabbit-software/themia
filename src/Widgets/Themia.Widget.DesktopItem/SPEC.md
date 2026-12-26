@@ -327,7 +327,7 @@ here are its page and its tiles.
   `ThingMenuTests.S24073_`.
 - **[S-24077]** **A thing off the web** ([S-24074], [S-24075]) follows the shared sync's answer as its widget does (`LiveWeb` over `SkyFeed`); its menu has
   Refresh. Its page has the place's search, the symbol's, or the two currencies, then its name. Add icon has one tile of the weather and one of a
-  stock, each of which opens its page once it is placed; they show the sample day's and ask no service. Test `ThingMenuTests.S24077_`.
+  stock, each of which opens its page once it is placed; a rate's two currencies are searched as the rate widget's (root [S-24511], [S-24513], [S-24514]); they show the sample day's and ask no service. Test `ThingMenuTests.S24077_`.
 - **[S-24103]** **The weather icon's page** has Use my location before the place's search, which goes while it is on; off again, the icon waits for a place.
   Opened where the PC is, it opens the forecast there; with location turned off in Windows its page of Windows, not found it looks again. Refresh looks again
   too while there is no position. Tests `ThingMenuTests.S24103_`, `LiveSwitchTests.S24103_`.
