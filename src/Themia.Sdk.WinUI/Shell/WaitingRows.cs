@@ -39,6 +39,7 @@ public sealed partial class WaitingRows : StackPanel
     private static readonly double[] Lengths = [190, 130, 160];
 
     private readonly Storyboard _moves = new();
+    private readonly double _height;
 
 #if DEBUG
     /// <summary>Debug renders: the rows as they stand after the moment, still.</summary>
@@ -52,6 +53,7 @@ public sealed partial class WaitingRows : StackPanel
     /// <param name="height">A row's height: an option's of a lookup, unless its list has another.</param>
     public WaitingRows(Thickness margin, double height = I.Option)
     {
+        _height = height;
         Opacity = 0;
         IsHitTestVisible = false;
         AutomationProperties.SetAccessibilityView(this, AccessibilityView.Raw);
@@ -100,6 +102,17 @@ public sealed partial class WaitingRows : StackPanel
         // Only while they are seen: a page taken away leaves no animation running.
         Loaded += (_, _) => _moves.Begin();
         Unloaded += (_, _) => _moves.Stop();
+    }
+
+    /// <summary>Only the rows that stand whole in the room there is: one cut by the card's foot would read as a mark there.</summary>
+    protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
+    {
+        for (var i = 0; i < Children.Count; i++)
+        {
+            Children[i].Visibility = (i + 1) * _height <= availableSize.Height ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        return base.MeasureOverride(availableSize);
     }
 
     private void Add(UIElement of, DoubleAnimation move)
