@@ -72,6 +72,7 @@ internal static partial class RenderCommands
         ListColumnsCheck.Command,
         LentMenuCheck.Command,
         MenusCheck.Command,
+        MenuGroundCheck.Command,
         ClockStyleRender.Command,
         SmoothGraphRender.Command,
         GraphMovesCheck.Command,

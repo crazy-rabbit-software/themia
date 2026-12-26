@@ -9,6 +9,28 @@
             <ResourceDictionary.MergedDictionaries>
                 <!-- The stock Fluent control set: the app looks like the rest of Windows by default. -->
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+
+                <!--
+                    [S-24260] A menu's ground: the colour Windows' acrylic falls back to, drawn with the menu's words. Stock menus
+                    draw on nothing and leave the ground to a desktop acrylic that Windows composes on its own, frames later the first
+                    time. A dictionary of its own: beside the colours below its high contrast would hide theirs.
+                -->
+                <ResourceDictionary>
+                    <ResourceDictionary.ThemeDictionaries>
+                        <ResourceDictionary x:Key="Default">
+                            <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FF2C2C2C" />
+                            <SolidColorBrush x:Key="CommandBarFlyoutBackground" Color="#FF2C2C2C" />
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="Light">
+                            <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FFF9F9F9" />
+                            <SolidColorBrush x:Key="CommandBarFlyoutBackground" Color="#FFF9F9F9" />
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="HighContrast">
+                            <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="{ThemeResource SystemColorWindowColor}" />
+                            <SolidColorBrush x:Key="CommandBarFlyoutBackground" Color="{ThemeResource SystemColorWindowColor}" />
+                        </ResourceDictionary>
+                    </ResourceDictionary.ThemeDictionaries>
+                </ResourceDictionary>
             </ResourceDictionary.MergedDictionaries>
 
             <!--
@@ -41,6 +63,14 @@
                     <Color x:Key="ThemiaMoon">#FFF0D98A</Color>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
+
+            <!-- [S-24260] No acrylic behind the menus' own ground: nobody would see it, and Windows would compose it. -->
+            <Style TargetType="MenuFlyoutPresenter" BasedOn="{StaticResource DefaultMenuFlyoutPresenterStyle}">
+                <Setter Property="SystemBackdrop" Value="{x:Null}" />
+            </Style>
+            <Style TargetType="CommandBarFlyoutCommandBar" BasedOn="{StaticResource DefaultCommandBarFlyoutCommandBarStyle}">
+                <Setter Property="SystemBackdrop" Value="{x:Null}" />
+            </Style>
 
             <!-- Widget chrome. Sizes follow the Fluent type ramp rather than inventing a scale. -->
             <x:Double x:Key="WidgetHeaderHeight">28</x:Double>
