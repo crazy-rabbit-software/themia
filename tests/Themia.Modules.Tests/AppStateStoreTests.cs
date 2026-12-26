@@ -43,6 +43,40 @@ public sealed class AppStateStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task S24322_a_file_another_program_holds_is_never_written_over()
+    {
+        File.WriteAllText(_path, "the user's layout");
+        var store = NewStore();
+        LoadResult result;
+        using (new FileStream(_path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            result = store.Load();
+        }
+
+        // Defaults for this run, and the save every start makes changes nothing on disk.
+        Assert.Equal(LoadOutcome.Recovered, result.Outcome);
+        Assert.True(store.IsUnread);
+        store.SaveSoon(StateSnapshot.Take(result.State));
+        await store.FlushAsync();
+        Assert.Equal("the user's layout", File.ReadAllText(_path));
+        Assert.Equal([_path], Directory.GetFiles(_dir));
+    }
+
+    [Fact]
+    public async Task S24322_a_file_another_program_only_has_open_is_read()
+    {
+        var first = NewStore();
+        first.SaveSoon(StateSnapshot.Take(AppState.CreateDefault()));
+        await first.FlushAsync();
+        using var held = new FileStream(_path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
+
+        var store = NewStore();
+
+        Assert.Equal(LoadOutcome.Loaded, store.Load().Outcome);
+        Assert.False(store.IsUnread);
+    }
+
+    [Fact]
     public void An_empty_file_is_corrupt_not_absent()
     {
         File.WriteAllText(_path, string.Empty);

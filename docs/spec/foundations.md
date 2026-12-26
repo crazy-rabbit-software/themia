@@ -543,6 +543,11 @@ busy desktop ([S-6601]), Debug, private bytes.
   file that is empty, unparseable, or from a newer `schemaVersion` is corrupt: defaults are returned,
   loudly, and the original is **moved aside, never deleted**. The file of Themia 1.0.1 is neither: it is upgraded
   ([S-24050]), and kept beside the new one ([S-24051]).
+- **[S-24322]** **Unreadable is neither.** A state file another program holds (a virus scanner, a backup, a sync client at sign-in) is read
+  sharing everything and asked for again as [S-49] does (`AtomicFile.ReadText`). Where it still cannot be read the defaults stand in for this
+  run, nothing is written over it (`AppStateStore.IsUnread`; a start saves its layout at once, which until 2026-12-26 replaced the user's
+  whole layout with the starting one), and a notice that stays says so: restart to get the layout back, changes until then are not kept.
+  Tests `AppStateStoreTests.S24322_`.
 - **[S-44]** A loaded document is repaired back inside its invariants rather than rejected — dangling
   ids, duplicate ids, a config's own out-of-range values, out-of-range design values and
   off-screen geometry are all fixed, and every repair is reported. A config cannot disagree with its

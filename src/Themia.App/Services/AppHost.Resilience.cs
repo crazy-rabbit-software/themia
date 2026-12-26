@@ -62,6 +62,16 @@ internal sealed partial class AppHost
     {
         _writer.StartHistory();
 
+        // [S-24322] The starting layout is up only because the user's could not be read: said, since what is changed now is not kept.
+        if (_store.IsUnread)
+        {
+            Notices.Show(new Notice(NoticeKind.Warning, Str.Shell_Notice_LayoutUnreadTitle.Text())
+            {
+                Message = Str.Shell_Notice_LayoutUnreadBody.Text(),
+                Sticky = true,
+            });
+        }
+
         if (SafeMode)
         {
             PauseLog.Shared.Began(PauseReason.SafeMode, "the last starts never finished; every widget waits for Start");

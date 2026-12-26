@@ -1,5 +1,7 @@
 {
   "$englishOnly": [
+    "shell.notice.layoutUnreadTitle",
+    "shell.notice.layoutUnreadBody",
     "shell.about.sources",
     "shell.about.sourceLicence",
     "shell.about.sourceWeather",
@@ -397,6 +399,8 @@
     "other": "Deleted {count} widgets"
   },
   "shell.undo.deletedView": "Deleted view “{name}”",
+  "shell.notice.layoutUnreadTitle": "Your layout could not be opened",
+  "shell.notice.layoutUnreadBody": "Another program is using the file. Your layout is safe: exit Themia and start it again to get it back. What you change until then is not kept.",
   "shell.notice.pausedTitle": "Widgets are paused",
   "shell.notice.pausedBody": "Themia didn't finish starting the last few times. Start your widgets here, or reset your settings in Settings › {tab}.",
   "shell.notice.startWidgets": "Start widgets",
