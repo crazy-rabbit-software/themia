@@ -30,6 +30,14 @@ public class LeaseKeyRoutingTests
     }
 
     [Theory]
+    [MemberData(nameof(Every))]
+    public void S24061_enter_and_space_held_down_run_what_they_run_once(WidgetKey key)
+    {
+        Assert.Equal(key is WidgetKey.Enter or WidgetKey.Space ? LeaseKeyRoute.Drop : LeaseKeyRoute.ToHolder, LeaseKeyRouting.Decide(KeyPhase.Preview, key, textFocused: false, held: true));
+        Assert.Equal(LeaseKeyRoute.Pass, LeaseKeyRouting.Decide(KeyPhase.Preview, key, textFocused: true, held: true));
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void S804_escape_ends_the_lease_after_the_box_had_its_turn(bool textFocused)

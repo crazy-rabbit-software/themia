@@ -4129,8 +4129,8 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   widgets, but newly we also have the deskopt icons that we can add, so create a separate top menu entry for those, same gallery
   style though."*; *"not on home should also go into the new add icons menu"*): the bar's entry beside Add widget opens the same
   window, its beak under Add icon, over the same wallpaper with the same tabs and search. Two tabs. **This PC**: a new shortcut,
-  then every thing of this PC a desktop icon can stand for ([S-21760], [S-23220]): its drives, its Bluetooth devices, its saved
-  Wi-Fi networks and its network adapters, each in a group under a heading (a group with none has no heading), each drawn by the
+  then every thing of this PC a desktop icon can stand for ([S-21760], [S-23220]): its drives, its Bluetooth devices, its readings
+  ([S-24065]), its saved Wi-Fi networks and its network adapters, each in a group under a heading (a group with none has no heading), each drawn by the
   desktop's own icon view with its live state, ready to be placed and pointing at its thing already. **Not on <view>**: the page of
   [S-13700], with all it can do, its count on the tab. An icon is dragged onto the desktop
   (the gallery steps aside and is back after, as [S-13705]), placed by a double-click or Enter at the next free cells, and several
@@ -15814,6 +15814,76 @@ module's `FenceTests`.
   the picture the user gave it, else the emoji, else its thing ([S-21777]) or its target's icon (`SmallIcons.Choose`). Once a card draws
   it, they draw what the card drew (`KeptIcons`), and draw it again when that picture, what it is drawn from, or the shell's icons change;
   the same picture again redraws nothing. Tests `SmallIconsTests`.
+- **[S-24060]** **A kind of thing is one contract in two halves** (owner, 2026-12-26: "see what widgets / items of widgets we can make into the
+  icon style as well"): its rules (`DeskThingRules` in the SDK: what its id may be, what it opens, its remembered picture, its name's
+  wordings, what it wants kept read, what Add icon offers of it) and its live half (`LiveThing` in the icon's module: its watch, its face, its
+  course, its menu's commands, its opening; `ThingKind`: its label, its Set up sentence, its page's lines). Nothing else asks which kind a thing
+  is: the desktop's commands and its opening ask the icon itself (`IDesktopIconView.Thing`, `IDeskThingActs`). Tests `DeskThingRulesTests`.
+- **[S-24061]** **An icon acts only when it is opened alone**: a saved network connects, a switch turns over, a power action runs. Of several icons
+  opened together each opens its place, and one that has none but its action (`DeskThingRules.Acts`) is left alone. Test
+  `DeskThingRulesTests.S24061_`. A held Enter or Space is one
+  press: the key's repeats are nobody's (`LeaseKeyRoute.Drop`), so a key resting on Shut down never confirms it. Test `LeaseKeyRoutingTests.S24061_`.
+- **[S-24062]** **An icon keeps its source as its widget does**: what a thing draws a history of is read on while its view is not shown
+  (`DesktopItemConfig` hands on `IReadsSystem` and `IInterests` from its thing's rules), a feed's answer is drawn inside the card's fault scope and
+  waits while nobody sees the card (`Ticker.Guard`), and any number of icons over one source cost its one read. Tests
+  `DeskThingRulesTests.S24062_`, `ThingKindTests.S24063_`.
+- **[S-24064]** **What of a thing**: a thing that has more than one keeps which beside its id (`DeskThing.Which`: the host a ping asks, a graphics or
+  network adapter). Two icons are of the same thing only where that is the same too (`DeskThings.Same`, the offer's id). One stored that cannot be any
+  is dropped at load, said, and the thing's own choice stands (`DeskThingRules.UsableWhich`). Tests `DeskReadingTests.S24064_`.
+- **[S-24065]** **A reading of this PC is an icon** (owner, 2026-12-26: "for example you can show a full-icon sparkline chart"): CPU, Memory, GPU, Network,
+  Battery, CPU temperature, GPU temperature and Ping (`DeskReading`), under System on Add icon. Add icon offers the battery and the temperatures only
+  where this PC reports them: each source is asked once as the page opens and let go of at its first answer (`ReadingFactsOnce`). The page's own icons,
+  and one under the pointer, show a made-up PC's figures (`DeskThings.SampleRead`), so opening the page starts no reading and sends no probe. Tests
+  `DeskReadingTests.S24065_`, `IconOffersTests.S24065_`; `--render widget DesktopItem --state cpu` and the others.
+- **[S-24066]** **What a reading's icon shows**: its figure, in the wording and the colour its widget has, over its last minute (a load, the traffic, a
+  host's answers), or a level (memory, the charge, a temperature against 100 °C). It watches the hub's feed and series its widget watches
+  (`DeskThings.ReadingWants`), so both cost one read. Without a first read it says nothing; one that failed keeps the last, dimmed; what this PC does not
+  have is faded with why: "No battery", "Not reported", "Not connected", "No graphics adapter", a host that does not answer "Offline". Tests
+  `DeskReadingTests.S24066_`.
+- **[S-24067]** **Opening a reading** opens what its widget opens: Task Manager, Windows' network page, its battery page. Its page has the reading and, where
+  there is one to choose, the host, the graphics adapter or the network adapter. Test `ThingMenuTests.S24063_`.
+- **[S-24068]** **"Show as desktop icon"** stands in the card menu of the widgets of the same readings (CPU, Memory, GPU, Network, Battery, Ping, CPU
+  temperature, GPU temperature), of the host or adapter the widget has (`MeterSource.Icon`, `SystemMetricPart.Icon`).
+- **[S-24069]** **A quick setting is an icon**: every one the quick setting widget switches ([S-3900]), under Quick settings on Add icon. Its tile is lit
+  while it is on, its label says On or Off. One that cannot be switched is faded with why ("Not on this PC", "Docked", "No device"), one Windows did not
+  switch says "Not switched", and until Windows has answered nothing is claimed. It reads the one source its widget reads ([S-3907]). Add icon's page
+  asks Windows for none of them: it shows a usual PC's. Tests `DeskSwitchTests.S24069_`.
+- **[S-24070]** **What an icon that acts does**: a click selects, a double-click acts (or a click, by Open items with on its page, which only these and
+  own icons have). Its menu says it in place of Open: "Turn on", "Turn off", "Shut down"; nothing while nothing can be done. A quick setting's menu has
+  Open settings, its page of Windows, which a double-click opens too where it cannot be switched. Test `DeskSwitchTests.S24070_`.
+- **[S-24071]** **A power action is an icon** ([S-1910]), under Power on Add icon; hibernation only where this PC can. At rest it says nothing. Shut down,
+  restart, sign out and hibernate arm at the first double-click: the tile fills red and the label says "Again to shut down" for five seconds
+  ([S-1913]), and a second one runs it. A run that failed says why. Tests `DeskSwitchTests.S24071_`.
+- **[S-24072]** "Show as desktop icon" stands in the card menu of the quick setting and the power button widgets.
+- **[S-24074]** **The weather of a place is an icon**: its tile is the sky there and the temperature, night by the sun at the place, its label the sky and the
+  figure where the tile does not say it. It is known by the place's coordinates, reads what the Weather widget reads at the same place, and opens the
+  place's forecast. Tests `DeskWebTests.S24074_`.
+- **[S-24075]** **A stock, a coin and an exchange rate are icons**: the day of a stock or a coin, the ninety days of a rate, from edge to edge of the tile,
+  green or red by the change (a rate that moved less than 0.1% has none, [S-21109]); the label says the change of a stock, the figure of a rate, and both
+  where there is room. A stock is called by its symbol, a coin by its name. Each opens its page on the web. Tests `DeskWebTests.S24075_`.
+- **[S-24076]** **An answer that could not be renewed** stands, quieter, its tip saying since when and why; without any the tile is faded and the label says
+  "Offline", "No answer" or "No data". While the first is on its way nothing is claimed. Test `DeskWebTests.S24076_`.
+- **[S-24078]** "Show as desktop icon" stands in the card menu of Weather now and of the stock and the exchange rate widget, of the same place, symbol or
+  pair. A weather widget on Use my location has none: the PC's place is stored nowhere ([S-2853]).
+- **[S-24079]** **Today's calendar is an icon**: a leaf with the month and the day, which needs no account. With one signed in its label says the event that
+  matters now ([S-4821]) on the event's own day ("11:00 Standup", "Now Standup"), its tip says it whole and when. It reads all accounts, or one.
+  A failed sync leaves the event, quieter, and the tip says why. Tests `DeskCalendarTests.S24079_`.
+- **[S-24080]** **A name on a label may be cut**, an event's or a song's: a letter shorter at a time and ending in "…", never to fewer than a few letters. Figures and
+  states are never cut ([S-21765]). Test `DeskCalendarTests.S24080_`.
+- **[S-24081]** **Opened, the calendar's icon** opens that event in its calendar, without one the calendar's page of its account, without an account the
+  Accounts page. Its menu has Join while the event is an online meeting, and Refresh. Test `DeskCalendarTests.S24081_`.
+- **[S-24082]** "Show as desktop icon" stands in the card menu of the calendars, of Event and of Date: the calendar's icon, of the widget's account where it has one.
+- **[S-24084]** **What is playing is an icon**: its tile is the song's cover (the note until it is read), its label the song, its tip the artist, the player and whether it is paused.
+  With nothing playing it is the note alone. It is told by Windows' media session, asked nothing on a clock. "Show as desktop icon" stands in the card
+  menu of Now playing. Tests `DeskPlayingTests.S24084_`.
+- **[S-24085]** **Opened, it opens the player.** Its menu has Play or Pause, Next and Previous, each while the player takes it. Where opening a live icon would open nothing
+  now (nothing is playing, a calendar without a page), the menu's Open is greyed. Tests `DeskPlayingTests.S24085_`, `DesktopCommandsTests.S24085_`.
+- **[S-24086]** **The unread emails are an icon**: how many the inboxes of all accounts have, or of one, as each server counts them, not only those Themia has loaded. Over
+  999 it says "999+", the tip the whole figure; with none unread it is the envelope alone. A count an account is missing from is quieter and the tip says
+  whose and why. It reads the feed the Mail widget reads, asks for no further permission and changes no email. "Show as desktop icon" stands in the
+  card menu of Mail. Tests `DeskMailTests.S24086_`.
+- **[S-24087]** **Opened, the mail's icon** opens the inbox on the web, of the first account with something unread; without an account the Accounts page. An IMAP
+  account has no such page: with it alone the menu's Open is greyed. Test `DeskMailTests.S24087_`.
 - **[S-13019]** **A fence's items stand as the free icons do** (the owner, 2026-11-19: "the fence items should also not have
   any additionaly spacing to the outside, the selection should look the same and the behaviour should be made similar to
   how the desktop icons behave"): they are desktop icons, each in the icon box of the fence's own item size and style

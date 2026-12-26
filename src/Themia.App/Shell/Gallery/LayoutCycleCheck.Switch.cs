@@ -146,7 +146,7 @@ internal static partial class LayoutCycleCheck
     {
         IconPageCommands Page(IReadOnlyList<IconOffer> icons) => new(() => new IconPageModel(icons) { None = "None", Box = new SizeDip(96, 112) }, _ => { }, _ => { }, (_, _) => Task.FromResult<Microsoft.UI.Xaml.Media.ImageSource?>(null), SampleThings.Feeds);
         var things = SampleThings.Feeds;
-        var pc = IconOffers.ThisPc(Strings.Current, Str.IconGallery_Shortcut.Text(), things.Drives.Drives, things.Bluetooth.Last, things.Batteries.Last, things.Networks.Last, new ViewState { Id = "v", Name = string.Empty }.Design);
+        var pc = IconOffers.ThisPc(Strings.Current, Str.IconGallery_Shortcut.Text(), things.Pc, new ViewState { Id = "v", Name = string.Empty }.Design);
         IReadOnlyList<IconOffer> many = [.. Enumerable.Range(0, count).Select(i => pc[0] with { Key = "sample:" + i })];
         return
         [

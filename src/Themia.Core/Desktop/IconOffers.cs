@@ -8,24 +8,6 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Core.Desktop;
 
-/// <summary>[S-23460] What an icon of Add icon is of, in the order the groups stand.</summary>
-public enum IconGroup
-{
-    /// <summary>[S-13700] An item of the desktop the view does not place: the Not on tab's one group, under no heading.</summary>
-    Desktop = 0,
-
-    /// <summary>An icon the user points at a file, an app, a folder or a website.</summary>
-    Own = 1,
-
-    Drives = 2,
-
-    Devices = 3,
-
-    Wifi = 4,
-
-    Adapters = 5,
-}
-
 /// <summary>
 /// [S-23460] One icon Add icon offers, ready to be placed. Neither an <see cref="Item"/> nor a <see cref="Thing"/>: a new shortcut,
 /// which asks what it opens once it is placed.
@@ -40,8 +22,8 @@ public sealed record IconOffer(string Key, string Name, IconGroup Group, bool Pl
     /// <summary>The thing of this PC it stands for; null for any other.</summary>
     public DeskThing? Thing { get; init; }
 
-    /// <summary>Whether it is a new shortcut, waiting for what it opens.</summary>
-    public bool Waits => Item is null && Thing is null;
+    /// <summary>Whether it has to be told what it is of once it is placed: a new shortcut, [S-24074] the weather of a place.</summary>
+    public bool Waits => Item is null && Thing is not { Chosen: true };
 
     /// <summary>[S-13700] A desktop item as an offer.</summary>
     public static IconOffer Of(DesktopItem item)
@@ -117,21 +99,16 @@ public static class IconOffers
     /// [S-23460] The This PC tab: a new shortcut, then what the feeds know of this PC: its drives, its devices, the Wi-Fi networks
     /// it has saved and its network adapters. [S-23461] Those <paramref name="layout"/> has an icon of are marked.
     /// </summary>
-    public static IReadOnlyList<IconOffer> ThisPc(
-        Locale locale, string shortcut, IReadOnlyList<DriveEntry> drives, BluetoothSnapshot paired, DeviceBatterySnapshot batteries, NetworkLinksSnapshot networks, Arrangement? layout)
+    public static IReadOnlyList<IconOffer> ThisPc(Locale locale, string shortcut, DeskThingPc pc, Arrangement? layout)
     {
         ArgumentNullException.ThrowIfNull(shortcut);
+        ArgumentNullException.ThrowIfNull(pc);
         List<DeskThing> placed = [.. (layout?.Widgets ?? []).Select(w => (w.Config as IDesktopItemConfig)?.Thing).OfType<DeskThing>().Where(t => t.Chosen)];
-        IEnumerable<IconOffer> Group(IconGroup group, IReadOnlyList<DeskThing> things) => things.Select(thing =>
-            new IconOffer(DesktopItemKeys.Own(DeskThings.OfferId(thing)), DeskThings.Called(locale, thing), group, placed.Exists(p => DeskThings.Same(p, thing))) { Thing = thing });
-
         return
         [
             new IconOffer(DesktopItemKeys.Own(ShortcutId), shortcut, IconGroup.Own),
-            .. Group(IconGroup.Drives, DeskThings.Drives(locale, drives)),
-            .. Group(IconGroup.Devices, DeskThings.Devices(locale, paired, batteries)),
-            .. Group(IconGroup.Wifi, DeskThings.Networks(DeskThingKind.Wifi, networks)),
-            .. Group(IconGroup.Adapters, DeskThings.Networks(DeskThingKind.Adapter, networks)),
+            .. DeskThingRules.All.SelectMany(kind => kind.Offers(locale, pc).Select(thing => (kind.Group, Thing: thing))).OrderBy(o => o.Group).Select(o =>
+                new IconOffer(DesktopItemKeys.Own(DeskThings.OfferId(o.Thing)), DeskThings.Called(locale, o.Thing), o.Group, placed.Exists(p => DeskThings.Same(p, o.Thing))) { Thing = o.Thing }),
         ];
     }
 
@@ -144,6 +121,13 @@ public static class IconOffers
         IconGroup.Devices => Str.IconGallery_Devices.Text(),
         IconGroup.Wifi => Str.IconGallery_Wifi.Text(),
         IconGroup.Adapters => Str.IconGallery_Adapters.Text(),
+        IconGroup.System => Str.IconGallery_System.Text(),
+        IconGroup.QuickSettings => Str.IconGallery_QuickSettings.Text(),
+        IconGroup.Power => Str.IconGallery_Power.Text(),
+        IconGroup.Weather => Str.IconGallery_Weather.Text(),
+        IconGroup.Markets => Str.IconGallery_Markets.Text(),
+        IconGroup.CalendarMail => Str.IconGallery_CalendarMail.Text(),
+        IconGroup.Music => Str.IconGallery_Music.Text(),
         _ => throw new ArgumentOutOfRangeException(nameof(group), group, "no heading"),
     };
 

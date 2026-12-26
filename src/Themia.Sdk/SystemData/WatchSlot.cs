@@ -36,6 +36,19 @@ public sealed class WatchSlot<T>
         return true;
     }
 
+    /// <summary>[S-24060] <see cref="Hold"/> while <paramref name="wanted"/>, let go otherwise; nothing without a hub.</summary>
+    public void HoldWhile(ISystemFeeds? hub, SourceId<T> source, bool wanted, Action<T> onSample, string? target = null)
+    {
+        if (!wanted)
+        {
+            Release();
+        }
+        else if (hub is not null)
+        {
+            Hold(hub, source, onSample, target);
+        }
+    }
+
     /// <summary>Let go; safe when nothing is held.</summary>
     public void Release()
     {

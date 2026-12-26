@@ -6,6 +6,20 @@ using Themia.Sdk;
 
 namespace Themia.Core.Model;
 
+/// <summary>[S-1307] What the symbol's search reads and sets, whoever holds the instrument: a stock widget's config, a desktop icon's thing.</summary>
+public interface IQuotedSymbol
+{
+    string Symbol { get; }
+
+    QuoteMarket Market { get; }
+
+    string EffectiveSymbol { get; }
+
+    void Choose(SymbolHit hit);
+
+    void ChooseTyped(string symbol);
+}
+
 /// <summary>
 /// [S-2663] What a stock widget holds: one instrument and its period. Widgets set to the same symbol, period and
 /// extended hours ask the sync one quote and agree to the digit ([S-11171]): the change, its colour and the graph
@@ -14,7 +28,7 @@ namespace Themia.Core.Model;
 /// One symbol per widget, as in the original: a desktop that wants three prices holds three widgets.
 /// </para>
 /// </summary>
-public abstract class StockQuoteConfig : WidgetConfig, ISetupRule, IInterests
+public abstract class StockQuoteConfig : WidgetConfig, ISetupRule, IInterests, IQuotedSymbol
 {
     /// <summary>[S-20660] The quotes' shared cadence.</summary>
     CadenceUse? IInterests.Cadence => new(HostCadences.Markets);
@@ -101,15 +115,13 @@ public abstract class StockQuoteConfig : WidgetConfig, ISetupRule, IInterests
     }
 
     /// <summary>[S-2039] What a click on the card opens: Yahoo Finance for a listed symbol, CoinGecko for a coin; nothing without a symbol.</summary>
-    public CardOpen? Page()
-    {
-        var symbol = EffectiveSymbol;
-        if (symbol.Length == 0)
-        {
-            return null;
-        }
+    public CardOpen? Page() => Page(EffectiveSymbol, Market);
 
-        return CardOpen.Web(Market == QuoteMarket.Crypto
+    /// <summary>[S-2039] The page of <paramref name="symbol"/>, as it is sent; null for none.</summary>
+    public static CardOpen? Page(string symbol, QuoteMarket market)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        return symbol.Length == 0 ? null : CardOpen.Web(market == QuoteMarket.Crypto
             ? $"https://www.coingecko.com/en/coins/{Uri.EscapeDataString(symbol.ToLowerInvariant())}"
             : $"https://finance.yahoo.com/quote/{Uri.EscapeDataString(symbol)}/");
     }

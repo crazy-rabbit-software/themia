@@ -129,15 +129,21 @@ public static partial class DeskThings
             return face;
         }
 
-        const double Widest = 999 * 1024.0 * 1024;
-        static string Longer(string a, string b) => a.Length >= b.Length ? a : b;
-        var (down, up) = (NetworkDetailRules.DownRate(locale, now.Down), NetworkDetailRules.UpRate(locale, now.Up));
-        var (most, mostUp) = (Longer(NetworkDetailRules.DownRate(locale, Widest), down), Longer(NetworkDetailRules.UpRate(locale, Widest), up));
         return face with
         {
-            Words = [new($"{down}  {up}", $"{most}  {mostUp}") { OwnLine = true }, new(down, most)],
+            Words = Rates(locale, now.Down, now.Up),
             Tip = now.LinkBitsPerSecond > 0 ? [.. face.Tip, Say(locale, Str.Desktop_Thing_Tip_LinkSpeed, "speed", NetworkDetailRules.LinkSpeed(locale, now.LinkBitsPerSecond))] : face.Tip,
         };
+    }
+
+    /// <summary>What comes in and what goes out, then what comes in alone, each measured at the widest rate of three figures.</summary>
+    private static IReadOnlyList<DeskThingWord> Rates(Locale locale, double comes, double goes)
+    {
+        const double Widest = 999 * 1024.0 * 1024;
+        static string Longer(string a, string b) => a.Length >= b.Length ? a : b;
+        var (down, up) = (NetworkDetailRules.DownRate(locale, comes), NetworkDetailRules.UpRate(locale, goes));
+        var (most, mostUp) = (Longer(NetworkDetailRules.DownRate(locale, Widest), down), Longer(NetworkDetailRules.UpRate(locale, Widest), up));
+        return [new($"{down}  {up}", $"{most}  {mostUp}") { OwnLine = true }, new(down, most)];
     }
 
     /// <summary>The face while there is no good read: nothing said before the first, why for the tip after a failed one.</summary>
@@ -167,5 +173,5 @@ public static partial class DeskThings
         return new(DeskThingState.Away, name, picture, [new(why), new(Strings.Get(locale, Str.Desktop_Thing_Offline))], [why]);
     }
 
-    private static DeskThingPicture NetworkPicture(AdapterMedium medium) => new(DeviceItems.Glyph(medium), Medium: medium);
+    internal static DeskThingPicture NetworkPicture(AdapterMedium medium) => new(DeviceItems.Glyph(medium), Medium: medium);
 }

@@ -109,6 +109,9 @@ public abstract class MeterSource
     {
     }
 
+    /// <summary>[S-24068] What a desktop icon of this config stands for ("Show as desktop icon" in the card's menu); null: no icon has it.</summary>
+    public virtual DeskThing? Icon(WidgetConfig config) => null;
+
     /// <summary>[S-1167] Commands for the card's right-click menu (Refresh, Open in Explorer); read each time it opens.</summary>
     public virtual IReadOnlyList<WidgetAction> ContextActions(IMeterFeed host) => [];
 

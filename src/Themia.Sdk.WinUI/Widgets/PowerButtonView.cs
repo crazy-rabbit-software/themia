@@ -14,6 +14,7 @@ using Themia.Sdk.Cards;
 using Themia.Sdk.WinUI;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
 
@@ -35,8 +36,11 @@ namespace Themia.App.Widgets;
 /// inert until the card says this is a real widget on the desktop ([S-1251]).
 /// </para>
 /// </summary>
-public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetTopEdge, IWidgetButton, IWidgetSizeAware, IWidgetInset, IWidgetGroundAware
+public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetTopEdge, IWidgetButton, IWidgetSizeAware, IWidgetInset, IWidgetGroundAware, IWidgetContextActions
 {
+    /// <summary>[S-24072] The action as a desktop icon.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => [DeskThingLines.Action(_widgetHost, DeskThings.Of(Strings.Current, _action))];
+
     /// <summary>[S-20055] The card's drawing reaches every edge itself and leaves its inset out on a transparent card (<see cref="ApplyGround"/>).</summary>
     public ContentInset Inset => ContentInset.None;
 
@@ -97,18 +101,6 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
             Log.Warn(Scope, "no dispatcher queue; an armed widget will not repaint when it expires");
         }
     }
-
-    /// <summary>[S-1910] The icon of each action, shared with the picker entry.</summary>
-    public static string Glyph(PowerAction action) => action switch
-    {
-        PowerAction.Shutdown => Glyphs.Power,
-        PowerAction.Restart => Glyphs.Reset,
-        PowerAction.Sleep => Glyphs.Moon,
-        PowerAction.Hibernate => Glyphs.Hibernate,
-        PowerAction.Lock => Glyphs.Lock,
-        PowerAction.SignOut => Glyphs.SignOut,
-        _ => Glyphs.Display,
-    };
 
     /// <inheritdoc />
     public void Bind(IWidgetSurface surface) => _surface = surface;
@@ -248,10 +240,10 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
     /// <summary>[S-21062] What each state is drawn with; the glyph always bare.</summary>
     private PressInk Ink(PowerLook look) => look switch
     {
-        PowerLook.Armed => new PressInk(Glyph(_action), ColourRole.Critical, Name: ColourRole.Critical, Plate: ColourRole.CriticalGround),
+        PowerLook.Armed => new PressInk(PowerActionRules.Glyph(_action), ColourRole.Critical, Name: ColourRole.Critical, Plate: ColourRole.CriticalGround),
         PowerLook.Failed => new PressInk(Glyphs.Warning, ColourRole.Caution, Plate: ColourRole.CautionGround),
-        PowerLook.Unavailable => new PressInk(Glyph(_action), ColourRole.TextDisabled, Name: ColourRole.TextTertiary),
-        _ => new PressInk(Glyph(_action), ColourRole.TextPrimary),
+        PowerLook.Unavailable => new PressInk(PowerActionRules.Glyph(_action), ColourRole.TextDisabled, Name: ColourRole.TextTertiary),
+        _ => new PressInk(PowerActionRules.Glyph(_action), ColourRole.TextPrimary),
     };
 
     /// <summary>[S-21065] Armed, the line starts from what is left of the window; it runs by itself, so it is started once an arming.</summary>

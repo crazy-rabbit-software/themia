@@ -146,7 +146,7 @@ internal sealed partial class DesktopWindow
         var things = _host.Things;
         var view = ViewForThisMonitor(_host.State);
         return Boxed(new IconPageModel(IconOffers.ThisPc(Strings.Current, Str.IconGallery_Shortcut.Text(),
-            things.Drives.Drives, things.Bluetooth.Last, things.Batteries.Last, things.Networks.Last, _host.ShownArrangement(view, Surface)))
+            things.Pc, _host.ShownArrangement(view, Surface)))
         {
             Title = Str.IconGallery_ThisPc.Text(),
         });

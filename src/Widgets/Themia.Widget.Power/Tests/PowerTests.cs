@@ -73,7 +73,7 @@ public sealed class PowerTests
         {
             var action = ((PowerButtonConfig)pick.CreateConfig()).Action;
             Assert.Equal(PowerActionRules.Label(action), pick.Name);
-            Assert.Equal(PowerButtonView.Glyph(action), pick.Glyph);
+            Assert.Equal(PowerActionRules.Glyph(action), pick.Glyph);
             Assert.Equal(AddFolderId.PowerButtons, pick.Add.Shelf);
             Assert.Equal(pick, WidgetPick.Of(pick.CreateConfig()));
             Assert.True(WidgetPick.TryParse("power/" + pick.Preset, out var parsed));

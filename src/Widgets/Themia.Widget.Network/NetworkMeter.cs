@@ -6,6 +6,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Readings;
 using Themia.Widget.Network;
@@ -37,6 +38,9 @@ internal sealed class NetworkMeter(NetworkRole role) : MeterSource
 
     /// <inheritdoc />
     public override CardOpen? Opens(WidgetConfig config) => NetworkReadingModule.Opens;
+
+    /// <summary>[S-24068] The traffic, both ways, as a desktop icon.</summary>
+    public override DeskThing? Icon(WidgetConfig config) => role == NetworkRole.Both ? DeskThings.Of(Strings.Current, DeskReading.Network, _adapter) : null;
 
     public override WidgetId Kind => new(role switch
     {

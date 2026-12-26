@@ -10,7 +10,7 @@ namespace Themia.App.Shell.Gallery;
 /// <summary>[S-23460] Debug only: a made-up PC's drives, devices and networks for Add icon in a render or a check, never this PC's.</summary>
 internal static class SampleThings
 {
-    public static ThingFeeds Feeds { get; } = new(new SampleDrives(), new Bluetooth(), new Batteries(), new Networks(), Live: false);
+    public static ThingFeeds Feeds { get; } = new(new SampleDrives(), new Bluetooth(), new Batteries(), new Networks(), new Readings(), new NoPower(), Live: false);
 
     private sealed class SampleDrives : IDrives
     {
@@ -73,6 +73,26 @@ internal static class SampleThings
             [new NetworkAdapterEntry("sample-ethernet", "Ethernet", AdapterMedium.Ethernet, true), new NetworkAdapterEntry("sample-wifi", "Wi-Fi", AdapterMedium.Wireless, true)]);
 
         public IDisposable Watch(Ticker ticker, Action onChanged) => new Nothing();
+
+        // ignore: a made-up PC joins and leaves no network.
+        public Task ConnectAsync(string name) => Task.CompletedTask;
+
+        // ignore: as above.
+        public Task DisconnectAsync(string name) => Task.CompletedTask;
+    }
+
+    private sealed class Readings : IReadingFacts
+    {
+        public DeskReadingFacts Last { get; } = new(Battery: true, CpuTemperature: true, GpuTemperature: true);
+
+        public IDisposable Ask(Action onChanged) => new Nothing();
+    }
+
+    private sealed class NoPower : IPowerBackend
+    {
+        public bool CanHibernate => true;
+
+        public PowerOutcome Run(Themia.Core.Model.PowerAction action) => throw new InvalidOperationException("a made-up PC runs no power action");
     }
 
     private sealed class Nothing : IDisposable

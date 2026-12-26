@@ -8,6 +8,7 @@ using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.WinUI;
 using Themia.Widget.DesktopItem;
 
@@ -76,6 +77,27 @@ public sealed class DesktopItemModule : IWidgetModule
             // [S-23223] A saved Wi-Fi network's and a network adapter's.
             Thing("wifi", DeskThingKind.Wifi, DesktopItemStr.WifiIcon_Label, DesktopItemStr.WifiIcon_Desc, Glyphs.Wifi, 1, 5, ["wifi", "wireless", "wlan", "network", "ssid", "internet", "hotspot"]),
             Thing("adapter", DeskThingKind.Adapter, DesktopItemStr.AdapterIcon_Label, DesktopItemStr.AdapterIcon_Desc, Glyphs.Ethernet, 1, 6, ["ethernet", "lan", "vpn", "cable", "adapter", "internet"]),
+
+            // [S-24065] A reading of this PC.
+            Thing("reading", DeskThingKind.Reading, DesktopItemStr.ReadingIcon_Label, DesktopItemStr.ReadingIcon_Desc, Glyphs.Gauge, 1, 7, ["cpu", "memory", "gpu", "network", "battery", "temperature", "ping", "processor", "ram"]),
+
+            // [S-24069] [S-24071] A quick setting's and a power action's.
+            Thing("toggle", DeskThingKind.Toggle, DesktopItemStr.ToggleIcon_Label, DesktopItemStr.ToggleIcon_Desc, Glyphs.Settings, 1, 8, ["switch", "quick settings", "airplane", "mute", "night light", "do not disturb", "energy saver"]),
+            Thing("power", DeskThingKind.Power, DesktopItemStr.PowerIcon_Label, DesktopItemStr.PowerIcon_Desc, Glyphs.Power, 1, 9, ["shut down", "restart", "sleep", "hibernate", "lock", "sign out"]),
+
+            // [S-24074] [S-24075] The weather of a place, a stock's or a coin's day, an exchange rate.
+            Thing("weather", DeskThingKind.Weather, DesktopItemStr.WeatherIcon_Label, DesktopItemStr.WeatherIcon_Desc, Glyphs.Weather, 1, 10, ["temperature", "forecast", "sky"]),
+            Thing("stock", DeskThingKind.Stock, DesktopItemStr.StockIcon_Label, DesktopItemStr.StockIcon_Desc, Glyphs.Stocks, 1, 11, ["share", "price", "crypto", "bitcoin", "market"]),
+            Thing("rate", DeskThingKind.Rate, DesktopItemStr.RateIcon_Label, DesktopItemStr.RateIcon_Desc, Glyphs.CurrencyExchange, 1, 12, ["currency", "euro", "dollar", "franc"]),
+
+            // [S-24079] Today and the next event.
+            Thing("calendar", DeskThingKind.Calendar, DesktopItemStr.CalendarIcon_Label, DesktopItemStr.CalendarIcon_Desc, Glyphs.Calendar, 1, 13, ["date", "today", "event", "meeting", "agenda"]),
+
+            // [S-24086] The unread emails.
+            Thing("mail", DeskThingKind.Mail, DesktopItemStr.MailIcon_Label, DesktopItemStr.MailIcon_Desc, Glyphs.Mail, 1, 15, ["email", "inbox", "unread", "outlook", "gmail"]),
+
+            // [S-24084] What is playing.
+            Thing("playing", DeskThingKind.Playing, DesktopItemStr.PlayingIcon_Label, DesktopItemStr.PlayingIcon_Desc, Glyphs.Music, 1, 14, ["music", "song", "player", "cover", "spotify"]),
         ],
     };
 
@@ -87,7 +109,7 @@ public sealed class DesktopItemModule : IWidgetModule
         Glyph = glyph,
         Keywords = keywords,
         Add = new(AddFolderId.Devices, group, rank),
-        Apply = config => ((DesktopItemConfig)config).Thing = new DeskThing { Kind = kind },
+        Apply = config => ((DesktopItemConfig)config).Thing = DeskThingRules.Of(kind).Only(Strings.Current) ?? new DeskThing { Kind = kind },
         Holds = config => config is DesktopItemConfig { IsDesktopItem: false, Thing: { } thing } && (thing.Kind == kind || (thing.IsDevice && kind == DeskThingKind.Bluetooth)),
     };
 

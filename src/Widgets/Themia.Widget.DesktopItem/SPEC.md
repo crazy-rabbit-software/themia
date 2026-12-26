@@ -319,6 +319,19 @@ here are its page and its tiles.
   name; a chosen one that is gone stays offered. Add icon offers each of them by itself ([S-23460]; until 2026-12-25 a tile a kind
   on Devices & power that asked). The rows of Network adapters
   have "Show as desktop icon" ([S-21767]). Tests `ThingMenuTests.S23223_`.
+- **[S-24063]** **The icon's side of a kind of thing** ([S-24060]) is one row (`ThingKind`): what the icon is called and what its Set up row says while
+  nothing is chosen, its live half, the lines its page asks with. The icon hands on what its thing wants kept fresh ([S-24062]). Tests
+  `ThingKindTests`.
+- **[S-24073]** **An icon that acts** ([S-24069]..[S-24071]): opened alone, a quick setting is switched once through the host's one source of it, and where
+  Windows lets nobody switch it its page of Windows opens; a power action runs by the button of its widget (`PowerButton`), so shut down, restart, sign
+  out and hibernate want a second opening within five seconds, the tail of the first double-click being none. On Add icon's page and under the pointer it
+  asks Windows for nothing and does nothing. Its page has which one, its name and Open items with. Tests `LiveSwitchTests.S24073_`,
+  `ThingMenuTests.S24073_`.
+- **[S-24077]** **A thing off the web** ([S-24074], [S-24075]) follows the shared sync's answer as its widget does (`LiveWeb` over `SkyFeed`); its menu has
+  Refresh. Its page has the place's search, the symbol's, or the two currencies, then its name. Add icon has one tile of the weather and one of a
+  stock, each of which opens its page once it is placed; they show the sample day's and ask no service. Test `ThingMenuTests.S24077_`.
+- **[S-24083]** **The calendar's page** ([S-24079]) asks which account only where several are signed in, and leads to the Accounts page where none is. Test
+  `ThingMenuTests.S24083_`.
 - **[S-21766]** **Which drive, which device**: the icon's page (`ThingMenu`) offers the drives Windows lists, or every paired
   Bluetooth device and those whose battery Windows reports that are not among them. A chosen one that is not there stays offered.
   Add icon offers each by itself ([S-23460]). Tests `ThingMenuTests.S21766_`.

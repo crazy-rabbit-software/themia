@@ -75,7 +75,7 @@ internal sealed partial class DesktopItemView
     }
 
     /// <summary>[S-24022] The picture says the thing's number: the label is its name alone, as a file's.</summary>
-    private bool Says => _face is { } face && !_look.IsRow && NamePlace != DesktopIconLayout.IconOnly && DeskThingTile.Says(_look.IconSide, face);
+    private bool Says => _face is { Tile: not LeafTile } face && !_look.IsRow && NamePlace != DesktopIconLayout.IconOnly && DeskThingTile.Says(_look.IconSide, face);
 
     private double Measured(string text, TypeStep step)
     {
@@ -99,6 +99,14 @@ internal sealed partial class DesktopItemView
 
     /// <summary>[S-21764] The picture the user gave the icon, once it is read: it stands on the tile in the glyph's place.</summary>
     private ImageSource? _ownPicture;
+
+    /// <summary>[S-24084] The song's cover, or a preview's.</summary>
+    private ImageSource? Cover => _heldFace is null ? _live?.Cover : _heldCover;
+
+    private ImageSource? _heldCover;
+
+    /// <summary>The cover the tile has: one that is read after its song is drawn is put on the tile alone.</summary>
+    private ImageSource? _coverDrawn;
 
     /// <summary>What draws the user's own picture or emoji on the tile, and of what it is made: the same one while that is the same.</summary>
     private (object? Of, Func<double, FrameworkElement>? Draw) _ownMark;
@@ -125,7 +133,8 @@ internal sealed partial class DesktopItemView
             });
         }
 
-        if (tile.Show(face, _ownMark.Draw))
+        _coverDrawn = Cover;
+        if (tile.Show(face, _ownMark.Draw, _coverDrawn))
         {
             KeepDragIcon();
         }

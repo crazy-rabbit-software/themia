@@ -93,6 +93,18 @@ public static class MailLinks
     }
 
     /// <summary>
+    /// [S-24087] The page of <paramref name="account"/>'s inbox, by the rules of <see cref="Compose"/>; null for IMAP, which has none.
+    /// </summary>
+    public static string? Inbox(MailAccount account, IEnumerable<MailMessage> known)
+    {
+        ArgumentNullException.ThrowIfNull(account);
+        ArgumentNullException.ThrowIfNull(known);
+        return account.Provider == HostProviders.Microsoft ? IsPersonalMicrosoft(account, known) ? "https://outlook.live.com/mail/" : "https://outlook.office.com/mail/"
+            : account.Provider == HostProviders.Google ? IsAddress(account.Address) ? $"https://mail.google.com/mail/?authuser={PercentEncode(account.Address)}" : "https://mail.google.com/mail/"
+            : null;
+    }
+
+    /// <summary>
     /// Whether a Microsoft account is a personal one (Outlook.com) rather than work or school. Graph's
     /// own web link says so best (outlook.live.com against outlook.office365.com); before any message
     /// is held, the address's domain does (outlook.*, hotmail.*, live.*, msn.com). A personal account
@@ -120,13 +132,20 @@ public static class MailLinks
             }
         }
 
-        var at = account.Address.LastIndexOf('@');
+        return IsPersonalAddress(account.Address);
+    }
+
+    /// <summary>Whether <paramref name="address"/>'s domain is one of Microsoft's personal ones.</summary>
+    public static bool IsPersonalAddress(string address)
+    {
+        ArgumentNullException.ThrowIfNull(address);
+        var at = address.LastIndexOf('@');
         if (at < 0)
         {
             return false;
         }
 
-        var domain = account.Address[(at + 1)..].ToLowerInvariant();
+        var domain = address[(at + 1)..].ToLowerInvariant();
         var first = domain.Split('.')[0];
         return domain is "msn.com" or "passport.com"
             || (first is "outlook" or "hotmail" or "live" or "windowslive" && domain.Count(c => c == '.') is 1 or 2);

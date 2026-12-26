@@ -111,13 +111,7 @@ public static partial class DeskThings
     public static string Target(DeskThing thing)
     {
         ArgumentNullException.ThrowIfNull(thing);
-        return !thing.Chosen ? string.Empty : thing.Kind switch
-        {
-            DeskThingKind.Drive => thing.Id,
-            DeskThingKind.Wifi => WifiPage,
-            DeskThingKind.Adapter => NetworkPage,
-            _ => DevicesPage,
-        };
+        return thing.Chosen ? DeskThingRules.Of(thing).Target(thing) : string.Empty;
     }
 
     /// <summary>
@@ -127,8 +121,7 @@ public static partial class DeskThings
     public static string? NotOpened(Locale locale, DeskThing thing, string name)
     {
         ArgumentNullException.ThrowIfNull(thing);
-        return thing.Kind != DeskThingKind.Drive ? null
-            : Strings.Format(locale, Str.Desktop_Thing_NotOpened, ("name", name), ("why", Drive(locale, thing, [], read: true).Tip[0]));
+        return DeskThingRules.Of(thing).NotThere(locale, thing) is { } why ? Strings.Format(locale, Str.Desktop_Thing_NotOpened, ("name", name), ("why", why)) : null;
     }
 
     /// <summary>[S-21763] Whether the drive at <paramref name="root"/> can be ejected now: a removable one that is there ([S-4660]).</summary>
@@ -202,22 +195,7 @@ public static partial class DeskThings
     /// [S-21777] The picture of <paramref name="thing"/> by what is remembered of it, claiming nothing of whether it is there:
     /// for a rolled-up fence whose icons were not drawn yet, so nothing watches the thing.
     /// </summary>
-    public static DeskThingPicture Remembered(DeskThing thing)
-    {
-        ArgumentNullException.ThrowIfNull(thing);
-        if (thing.Kind is DeskThingKind.Wifi or DeskThingKind.Adapter)
-        {
-            return NetworkPicture(thing.Kind == DeskThingKind.Wifi ? AdapterMedium.Wireless : thing.Medium ?? AdapterMedium.Other);
-        }
-
-        if (thing.Kind != DeskThingKind.Drive)
-        {
-            return thing.Chosen ? PictureOf(thing, thing.Device) : new(Glyphs.Devices);
-        }
-
-        var drive = new DriveEntry(thing.Id, thing.Volume ?? VolumeKind.Fixed, DriveState.Pending);
-        return thing.Chosen ? new(DriveRules.Glyph(drive), drive) : new(Glyphs.Disk);
-    }
+    public static DeskThingPicture Remembered(DeskThing thing) => DeskThingRules.Of(thing).Remembered(thing);
 
     /// <summary>[S-21764] The kinds of device the user can say a device is, in the order the icon's page offers them.</summary>
     public static IReadOnlyList<DeviceKind> Kinds { get; } =
@@ -455,7 +433,7 @@ public static partial class DeskThings
     private static string Known(Locale locale, DeskThing thing) => thing.Name.Length > 0 ? thing.Name : Strings.Get(locale, Str.Desktop_Thing_UnknownDevice);
 
     /// <summary>[S-21764] The picture the user chose, else that of what the device is.</summary>
-    private static DeskThingPicture PictureOf(DeskThing thing, DeviceKind? kind)
+    internal static DeskThingPicture PictureOf(DeskThing thing, DeviceKind? kind)
     {
         var shown = thing.Picture ?? kind ?? DeviceKind.Unknown;
         return new(DeviceItems.Glyph(shown), Device: shown);
@@ -463,46 +441,11 @@ public static partial class DeskThings
 
     // ---- the words that fit ------------------------------------------------------------------------
 
-    /// <summary>
-    /// Makers a device's name may lose from its front where it does not fit ([S-21765]). Xbox is none: "Wireless C…" says less
-    /// than "Xbox Wirel…".
-    /// </summary>
-    private static readonly string[] Makers = ["Surface", "Microsoft", "Logitech", "Sony", "Bose", "Apple", "Samsung", "Google", "Jabra", "Razer", "Corsair", "SteelSeries", "Sennheiser", "Lenovo", "Dell", "HP", "JBL", "Beats"];
-
-    /// <summary>
-    /// [S-21765] The wordings of a thing's own name, the longest first; the last is cut where even it does not fit. A drive
-    /// loses its brackets, then its letter leads, so the letter is never what is cut; one with brackets of its own (a share's host) loses
-    /// those, then all but its letter; a device loses its maker's name.
-    /// </summary>
+    /// <summary>[S-21765] The wordings of a thing's own name, the longest first; the last is cut where even it does not fit.</summary>
     public static IReadOnlyList<string> Names(DeskThing thing, string name)
     {
-        ArgumentNullException.ThrowIfNull(thing);
         ArgumentNullException.ThrowIfNull(name);
-        if (thing.Kind == DeskThingKind.Drive)
-        {
-            var letter = thing.Chosen ? DiskRules.Instance(thing.Id) : string.Empty;
-            var brackets = $" ({letter})";
-            var at = letter.Length > 0 ? name.LastIndexOf(brackets, StringComparison.OrdinalIgnoreCase) : -1;
-            var plain = at > 0 ? name.Remove(at, brackets.Length) : string.Empty;
-            if (plain.Length == 0)
-            {
-                return [name];
-            }
-
-            // A share's host stands in brackets of its own: without them, never cut inside them.
-            var bracket = plain.IndexOf('(', StringComparison.Ordinal);
-            return bracket < 0 ? [name, $"{plain} {letter}", $"{letter} {plain}"]
-                : bracket > 0 ? [name, plain[..bracket].TrimEnd() + brackets, letter] : [name, letter];
-        }
-
-        if (thing.Kind is DeskThingKind.Wifi or DeskThingKind.Adapter)
-        {
-            // A network's name is the user's or the router's: no part of it is a maker's.
-            return [name];
-        }
-
-        var maker = Array.Find(Makers, m => name.Length > m.Length + 1 && name.StartsWith(m + " ", StringComparison.OrdinalIgnoreCase));
-        return maker is null ? [name] : [name, name[(maker.Length + 1)..]];
+        return DeskThingRules.Of(thing).Names(thing, name);
     }
 
     /// <summary>

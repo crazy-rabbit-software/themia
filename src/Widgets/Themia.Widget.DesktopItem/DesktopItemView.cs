@@ -250,6 +250,8 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as DesktopItemConfig ?? new DesktopItemConfig();
+        _guard?.Dispose();
+        _guard = _ticker?.Hold();
         Changed();
     }
 
@@ -291,7 +293,10 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         _healthTick = null;
         _healthGeneration++;
         WatchBin(false);
-        WatchThing();
+        _live?.Dispose();
+        _live = null;
+        _guard?.Dispose();
+        _guard = null;
         _pressed = false;
         StopSecondClick();
         CloseBox();

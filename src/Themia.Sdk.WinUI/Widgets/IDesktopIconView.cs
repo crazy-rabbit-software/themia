@@ -37,6 +37,9 @@ public interface IDesktopIconView
     /// </summary>
     void DragOut(PointerPoint point);
 
+    /// <summary>[S-24060] What can be done with the live thing the icon stands for; null for any other icon.</summary>
+    IDeskThingActs? Thing { get; }
+
     /// <summary>[S-23202] The user pressed elsewhere: the open rename box is committed as it stands and closes. Nothing without one.</summary>
     void FinishRename();
 
