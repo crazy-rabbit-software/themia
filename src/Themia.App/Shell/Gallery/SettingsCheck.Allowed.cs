@@ -1,4 +1,5 @@
 #if DEBUG
+using Themia.Core.Settings;
 using Themia.Sdk;
 
 namespace Themia.App.Shell.Gallery;
@@ -18,6 +19,9 @@ internal static partial class SettingsCheck
     private static readonly Allowance[] Allowed =
     [
         new([], "refresh", "how often the data is read, no look (RefreshLineTests)"),
+        new([], FormatLines.Clock, "one value for every widget, not a card's own: tried on the page of the app's settings (LookAsync)"),
+        new([], FormatLines.WeekStart, "one value for every widget, not a card's own: tried on the page of the app's settings (LookAsync)"),
+        new([], FormatLines.Temperature, "one value for every widget, not a card's own: tried on the page of the app's settings (LookAsync)"),
         new(["alarm"], "Sound", "what rings (RingtoneTests)"),
         new(["alarm"], "Volume", "how loud it rings (RingtoneTests.S1462)"),
         new(["alarm"], "Snooze for", "when it rings again (AlarmTests.S4625)"),
