@@ -85,7 +85,7 @@ public class BluetoothLadderTests
     public void S22133_a_weak_signal_is_a_word_never_a_number_and_only_where_asked_for()
     {
         var mouse = new BluetoothDeviceEntry("Mouse One", "m", true, BluetoothDeviceKind.Mouse, 60, -88);
-        var asked = new BluetoothConfig { HiddenDetails = [] };
+        var asked = new BluetoothConfig { Style = ItemStyle.List, HiddenDetails = [] };
         Assert.Equal(("Weak signal", "Mouse One · Mouse · Connected · 60% · Weak signal"), (Facts(mouse, asked).State, Facts(mouse, asked).Tooltip));
         Assert.Equal((string.Empty, "Mouse One · Mouse · Connected · 60%"), (Facts(mouse with { SignalDbm = -52 }, asked).State, Facts(mouse with { SignalDbm = -52 }, asked).Tooltip));
         Assert.Equal(string.Empty, Facts(mouse).State);

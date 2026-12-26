@@ -17,7 +17,7 @@ namespace Themia.Core.Model;
 /// poll for a setting to tune.
 /// </para>
 /// </summary>
-public sealed class VolumeConfig : WidgetConfig, IAudioOutput, IHeaded
+public sealed class VolumeConfig : WidgetConfig, IAudioOutput, IHeaded, ILightsAlone
 {
     /// <summary>[S-22840] What its title bar remembers: shown, at the foot or hidden, as every widget's.</summary>
     public HeadConfig Head { get; set; } = new();

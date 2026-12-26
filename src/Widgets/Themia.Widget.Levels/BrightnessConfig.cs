@@ -5,7 +5,7 @@ using Themia.Sdk.Bases.Head;
 namespace Themia.Core.Model;
 
 /// <summary>[S-4440] The display brightness, one look at every size ([S-21010]).</summary>
-public sealed class BrightnessConfig : WidgetConfig, IHeaded
+public sealed class BrightnessConfig : WidgetConfig, IHeaded, ILightsAlone
 {
     /// <summary>[S-22840] What its title bar remembers: shown, at the foot or hidden, as every widget's.</summary>
     public HeadConfig Head { get; set; } = new();

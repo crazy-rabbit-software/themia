@@ -15,7 +15,7 @@ public enum TextWeight
 }
 
 /// <summary>[S-10101] [S-24280] What an own text remembers: its body, its header (<see cref="HeadConfig.Title"/>), and how the person wants them set.</summary>
-public sealed class TextElementConfig : WidgetConfig, IContentAligned, IHeaded
+public sealed class TextElementConfig : WidgetConfig, IContentAligned, IHeaded, ILightsAlone
 {
     /// <summary>[S-16430] The first line begins at the inset, as every other widget's title, until an alignment is chosen.</summary>
     ContentAlign IContentAligned.DefaultAlign => ContentAlign.Left;

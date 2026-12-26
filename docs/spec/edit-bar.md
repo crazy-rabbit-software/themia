@@ -702,7 +702,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   [S-2378], and Alignment, [S-23430]); **Header** (the one widget's title as a text box, the kind's name its
   hint, [S-3704]; where the header stands, an inline picker; not where a widget selected can never have
   a header, [S-3711]); **Appearance** (Background, Item background, Item text
-  ([S-6566], [S-6571], [S-6574]), the background image ([S-6593]), Scale ([S-6531])). Several selected:
+  ([S-6566], [S-6571]), the background image ([S-6593]), Scale ([S-6531])). Several selected:
   the count in the header card and the shared sections only ([S-3702]), For all of them among them
   ([S-11754]); a mixed value of the card's own rows says Mixed ([S-2376]).
 - **[S-2345]** **Three tabs** (owner, 2026-11-15: "the appearance in the widget settings should get an own tab"; 2026-12-11,
@@ -2480,12 +2480,11 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
   and signal bars); Pomodoro in Bar (a progress bar of its own) and Digits; a power button's Round style (its circle is an item only for
   the moment a press failed, [S-1915], which is no reason to offer it). Size is not a state. A config without the contract draws what its kind's trait says;
   only a kind with items may carry it (conformance).
-- **[S-6574]** Item text never reaches a track ([S-6546]), so where every item a widget draws is a
-  track (`IDrawsItems.DrawsItemText` false, `ItemKinds.DrawsText`) the menu has **Item background**
-  but no **Item text** (`QuickSetOffer.HasItemText`), and `SetItemTextColor` skips it: Focus session
-  (its ring), Pomodoro's ring and every meter (bars, tiles' washes, dials, rings
-  and signal bars are tracks). A multi-selection offers the line when any selected widget's items
-  carry text, and reads and sets those widgets only.
+- **[S-24287]** **A line that would change nothing is not there** (owner, 2026-12-26: "you should make sure that all the settings that we
+  have implemented at the moment work properly"): a widget whose face is one item that only lights under the pointer says so with
+  `ILightsAlone` (`IDrawsItems.DrawsItems` false) and has neither Item background nor Item text: Brightness, the drive widgets, a Bluetooth
+  device, a contact, a meeting, Volume, Now playing, Weather forecast, Header, Text, Icon, the calendar's week, strip and year; Screen time apps in every style but List. A fence has no Scale, as a
+  desktop icon has none (`WidgetScale.Applies`: both are drawn at 1). Tests `ItemKindsHostTests.S24287_`, `ContentAlignmentTests.S24287_`.
 - **[S-6544]** **Item text** follows (after Item background, before Scale): the colour control with
   **Default** (the app-wide item text colour, its swatch that colour) and the colours
   (`QuickSet.SetItemTextColor`); Default empties the widgets' own text colour, a colour sets it. It

@@ -103,13 +103,10 @@ public sealed class MusicParts : IPartTable<MusicPart>
 /// (<see cref="MusicStyle"/>), every part of its face shown or hidden on its own (<see cref="HiddenParts"/>, [S-19000]), and when it
 /// hides ([S-1464]).
 /// </summary>
-public sealed class MusicConfig : WidgetConfig, IStyled, IHidesWhenIdle, IDrawsItems, IHasParts<MusicPart>, IHeaded
+public sealed class MusicConfig : WidgetConfig, IStyled, IHidesWhenIdle, ILightsAlone, IHasParts<MusicPart>, IHeaded
 {
     /// <summary>[S-22640] What its title bar remembers: shown, at the foot or hidden, as every widget's.</summary>
     public HeadConfig Head { get; set; } = new();
-
-    /// <summary>[S-16509] Its one item is the face's light: a fill, no text of the item layer's.</summary>
-    bool IDrawsItems.DrawsItemText => false;
 
     /// <summary>[S-16500] The layout; a new card's is Side.</summary>
     public MusicStyle Style { get; set; } = MusicStyle.Side;

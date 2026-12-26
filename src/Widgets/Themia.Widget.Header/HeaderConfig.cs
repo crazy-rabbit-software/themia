@@ -18,7 +18,7 @@ namespace Themia.Widget.Header;
 /// it shows the title alone.
 /// </para>
 /// </summary>
-public sealed class HeaderConfig : WidgetConfig, IContentAligned, IPlaced
+public sealed class HeaderConfig : WidgetConfig, IContentAligned, IPlaced, ILightsAlone
 {
     /// <summary>The title; empty draws the word "Title" so a new one is never a blank strip.</summary>
     public string Text { get; set; } = string.Empty;

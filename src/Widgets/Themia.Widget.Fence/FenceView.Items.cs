@@ -88,6 +88,9 @@ internal sealed partial class FenceView
                 cell = MakeCell(item.Key);
                 _canvas.Children.Add(cell.Root);
                 _cells[item.Key] = cell;
+
+                // [S-20215] [S-24289] A file the fence draws itself wears its item text, as the desktop's icons in it do.
+                ItemFill.OnItem(cell.Root);
             }
 
             var renamed = cell.Item is not null && !string.Equals(cell.Item.Name, item.Name, StringComparison.Ordinal);

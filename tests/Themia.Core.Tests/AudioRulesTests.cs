@@ -153,7 +153,7 @@ public class AudioRulesTests
         => new(key, name, null, 0.5, false, active, system, 1);
 
     [Fact]
-    public void S1228_quiet_rows_are_what_only_active_left_out()
+    public void S1228_only_apps_playing_now_leaves_the_silent_ones_out()
     {
         MixerRow[] rows =
         [
@@ -163,8 +163,8 @@ public class AudioRulesTests
             Row("c", "Gamma", active: false),
         ];
 
-        Assert.Equal(["b", "c"], MixerRules.QuietRows(rows, new MixerRowOptions(true, OnlyActive: true)).Select(r => r.Key));
-        Assert.Empty(MixerRules.QuietRows(rows, new MixerRowOptions(true, OnlyActive: false)));
+        Assert.Equal(["a", MixerRules.SystemSoundsKey], MixerRules.BuildRows(rows, new MixerRowOptions(true, OnlyActive: true)).Select(r => r.Key));
+        Assert.Equal(4, MixerRules.BuildRows(rows, new MixerRowOptions(true, OnlyActive: false)).Count);
     }
 
     // ---- [S-2732] the wheel ----------------------------------------------------------------------

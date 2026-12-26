@@ -130,15 +130,6 @@ public sealed class MixerItemsTests
     }
 
     [Fact]
-    public void S11309_the_quiet_apps_fill_the_rows_left_and_none_while_nothing_plays()
-    {
-        Assert.Equal(2, MixerLayout.Quiet(4, 2, 5));
-        Assert.Equal(1, MixerLayout.Quiet(4, 2, 1));
-        Assert.Equal(0, MixerLayout.Quiet(4, 6, 3));
-        Assert.Equal(0, MixerLayout.Quiet(4, 0, 3));
-    }
-
-    [Fact]
     public void S20025_the_rows_are_the_cards_no_setting_holds_them()
     {
         IKitRows rows = new MixerConfig();

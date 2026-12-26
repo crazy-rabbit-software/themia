@@ -205,20 +205,6 @@ public static class MixerRules
         return shown;
     }
 
-    /// <summary>
-    /// [S-1228] With only-active on, the apps it left out: holding a session but silent. Shown dimmed
-    /// under the playing ones when the card has room, so a large mixer is not mostly empty. Empty
-    /// when only-active is off (they are already in the list) — never system sounds.
-    /// </summary>
-    public static List<MixerRow> QuietRows(IReadOnlyList<MixerRow> rows, MixerRowOptions options)
-    {
-        ArgumentNullException.ThrowIfNull(rows);
-
-        return options.OnlyActive
-            ? [.. rows.Where(static row => !row.Active && !row.IsSystem)]
-            : [];
-    }
-
     /// <summary>[S-447] The slider's whole-percent position. A muted row sits at 0 but keeps its level, so unmuting restores it.</summary>
     public static int DisplayPercent(MixerRow row)
     {

@@ -74,8 +74,11 @@ public static class WidgetScale
     public static double For(WidgetInstance widget, double display)
     {
         ArgumentNullException.ThrowIfNull(widget);
-        return widget.Config is IDesktopItemConfig or IHoldsDesktopItems ? 1.0 : Effective(display, widget.Scale);
+        return Applies(widget.Config) ? Effective(display, widget.Scale) : 1.0;
     }
+
+    /// <summary>[S-6532] [S-24287] Whether a scale of its own reaches the widget: not a desktop icon and not a fence, drawn at 1 whatever it says, so neither is offered one.</summary>
+    public static bool Applies(WidgetConfig config) => config is not (IDesktopItemConfig or IHoldsDesktopItems);
 
     /// <summary>The whole number of percent a scale reads as, for its label.</summary>
     public static double Percent(double scale) => Math.Round(Normalise(scale) * 100);

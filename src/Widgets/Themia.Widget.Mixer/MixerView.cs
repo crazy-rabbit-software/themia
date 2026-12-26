@@ -211,18 +211,6 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     /// <summary>[S-21021] A card so low that it keeps to the apps that are heard.</summary>
     private bool Low => _card.IsMeasured && !RollUps.IsUp(_config.Head) && MixerCard.OnlyHeard(_card.Height);
 
-    /// <summary>The apps a card of <paramref name="area"/> holds (a new one's before it is measured).</summary>
-    private int Rows(WidgetArea area)
-    {
-        if (!area.IsMeasured)
-        {
-            return MixerLayout.NewRows;
-        }
-
-        var row = MixerLayout.Sizing(_config).Min.Height;
-        return Math.Max(MixerLayout.MinRows, (int)Math.Ceiling(area.Height / Math.Max(1, row))) * Columns(area);
-    }
-
     /// <summary>[S-21600] The columns its items stand in.</summary>
     private static int Columns(WidgetArea area) => ItemLayout.Columns(area.Width, least: MixerItems.Shape.ColumnLeast);
 
@@ -254,26 +242,17 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             var options = new MixerRowOptions(_config.ShowSystemSounds, _config.OnlyActive);
             var grouped = MixerRules.Group(snapshot.Sessions, _config.GroupByApp);
             var main = MixerRules.BuildRows(grouped, options);
-            var quiet = MixerRules.QuietRows(grouped, options);
 
             // [S-23844] What was asked for, till Windows says so.
             main = [.. main.Select(r => r with { Muted = _feed.Muted(r.Key, r.Muted) })];
-            quiet = [.. quiet.Select(r => r with { Muted = _feed.Muted(r.Key, r.Muted) })];
 
             // [S-446] Keep each dragged level until a snapshot confirms it or its row is gone.
-            _overrides = MixerRules.ReconcileOverrides(_overrides, [.. main, .. quiet]);
+            _overrides = MixerRules.ReconcileOverrides(_overrides, main);
             main = MixerRules.ApplyOverrides(main, _overrides);
-            quiet = MixerRules.ApplyOverrides(quiet, _overrides);
 
             foreach (var row in main)
             {
                 shown[row.Key] = (row, !row.Active && !row.IsSystem);
-            }
-
-            // [S-1228] The quiet rows only while the card has rows left under the playing ones.
-            foreach (var row in quiet.Take(MixerLayout.Quiet(Rows(_area), main.Count, quiet.Count)))
-            {
-                shown[row.Key] = (row, true);
             }
 
             // [S-21023] The heard apps first, so a higher card only adds under them.

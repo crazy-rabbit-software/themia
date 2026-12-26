@@ -52,11 +52,4 @@ public static class MixerLayout
     }
 
     private static int Rank(MixerRow row) => row.IsSystem ? 4 : !row.Active ? 3 : row.Muted ? 2 : MixerRules.DisplayPercent(row) <= 0 ? 1 : 0;
-
-    /// <summary>
-    /// [S-1228] The quiet apps shown under <paramref name="playing"/> playing ones in a card of <paramref name="rows"/> rows: the
-    /// rows left, never more than there are, none while nothing plays.
-    /// </summary>
-    public static int Quiet(int rows, int playing, int quiet)
-        => playing <= 0 ? 0 : Math.Max(0, Math.Min(Math.Max(MinRows, rows) - playing, quiet));
 }
