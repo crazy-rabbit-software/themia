@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "Aan/uit-knop",
+  "power.kind.desc": "Afsluiten, opnieuw opstarten, slaapstand, vergrendelen of afmelden met één klik",
+  "power.action.label": "Actie",
   "widgetsC.power.desc.shutdown": "Sluit alle apps en zet de pc uit",
   "power.action.shutdown": "Afsluiten",
   "widgetsC.power.desc.restart": "Sluit alle apps en start Windows opnieuw",

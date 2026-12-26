@@ -1,10 +1,20 @@
 {
   "details.catalog.processes.desc": "แอปที่ใช้งานมากที่สุด ตามตัวประมวลผลหรือหน่วยความจำ",
   "details.processes.unavailable": "Windows ไม่แสดงรายการโปรเซส",
-  "details.catalog.processes.label": "โปรเซสสูงสุด",
+  "details.catalog.processes.label": "โปรเซสที่ใช้งานมากที่สุด",
   "details.settings.processes.group.label": "จัดกลุ่มตามแอป",
   "details.settings.processes.sort.cpu": "ตัวประมวลผล",
   "details.settings.processes.sort.label": "จัดอันดับตาม",
   "details.processes.colMemory": "หน่วยความจำ",
-  "details.settings.processes.sort.memory": "หน่วยความจำ"
+  "details.settings.processes.sort.memory": "หน่วยความจำ",
+  "details.processes.endTask": "สิ้นสุดงาน",
+  "details.processes.cpu": "CPU {percent}",
+  "details.processes.count": {
+    "other": "{count} โปรเซส"
+  },
+  "details.processes.colProgram": "โปรแกรม",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "โปรเซส",
+  "details.processes.endDenied": "Windows ไม่อนุญาตให้สิ้นสุด {name}",
+  "details.processes.endDeniedWhy": "เป็นโปรเซสของระบบ โปรเซสที่มีการป้องกัน หรือโปรเซสของผู้ดูแลระบบ ซึ่งสิ้นสุดได้จากตัวจัดการงานที่เรียกใช้ในฐานะผู้ดูแลระบบเท่านั้น"
 }

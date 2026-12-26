@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "Δακτύλιος",
   "styles.audioVisualizer.showPlaying": "Τι παίζει τώρα",
   "styles.audioVisualizer.wave": "Κύμα",
-  "widgetsC.visualizer.unavailable": "Η έξοδος ήχου δεν είναι διαθέσιμη"
+  "widgetsC.visualizer.unavailable": "Η έξοδος ήχου δεν είναι διαθέσιμη",
+  "widgetsC.visualizer.unavailableShort": "Χωρίς έξοδο ήχου",
+  "widgetsC.visualizer.unavailableLeast": "Χωρίς ήχο"
 }

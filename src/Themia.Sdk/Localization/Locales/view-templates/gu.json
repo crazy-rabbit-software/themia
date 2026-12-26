@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "ખાલી વ્યૂ",
+  "viewTemplates.emptyAbout": "હજી કોઈ વિજેટ નથી. તેને જાતે ભરો.",
+  "viewTemplates.focus": "ફોકસ",
+  "viewTemplates.focusAbout": "ઘડિયાળ, ફોકસ સત્ર, તમારાં કાર્યો અને એક નોંધ.",
+  "viewTemplates.day": "મારો દિવસ",
+  "viewTemplates.dayAbout": "આગલી ઇવેન્ટ, દિવસની ઇવેન્ટ્સ, મેઇલ અને કાર્યો.",
+  "viewTemplates.pc": "આ PC",
+  "viewTemplates.pcAbout": "પ્રોસેસર, ગ્રાફિક્સ, મેમરી, ડ્રાઇવ અને સૌથી વ્યસ્ત ઍપ્સ.",
+  "viewTemplates.weather": "હવામાન",
+  "viewTemplates.weatherAbout": "હમણાં, આગલો કલાક, આવનારા દિવસો, સૂર્ય, ચંદ્ર અને હવા.",
+  "viewTemplates.music": "સંગીત",
+  "viewTemplates.musicAbout": "શું વાગી રહ્યું છે, તેના ધ્વનિનું દૃશ્ય અને દરેક ઍપનું વૉલ્યુમ.",
+  "viewTemplates.news": "સમાચાર અને સ્ટૉક્સ",
+  "viewTemplates.newsAbout": "સમાચાર ફીડ, ત્રણ સ્ટૉક્સ અને એક અવતરણ.",
+  "viewTemplates.files": "ફાઇલો",
+  "viewTemplates.filesAbout": "ડાઉનલોડ્સ, તાજેતરની ફાઇલો, ક્લિપબોર્ડ અને ડ્રાઇવ."
+}

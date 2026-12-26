@@ -1,0 +1,42 @@
+{
+  "widgetGallery.entry": "Галерея виджетов",
+  "widgetGallery.categories": "Категории",
+  "widgetGallery.results": "Результаты",
+  "widgetGallery.hint": "Щелкните виджет или перетащите его, чтобы добавить",
+  "widgetGallery.hintShort": "Щелкните или перетащите",
+  "widgetGallery.cards": "Карточки",
+  "widgetGallery.edit": "Изменить галерею",
+  "widgetGallery.editDone": "Закончить правку",
+  "widgetGallery.editSave": "Сохранить",
+  "widgetGallery.editUndo": "Отменить",
+  "widgetGallery.editRedo": "Повторить",
+  "widgetGallery.editAddColumn": "Добавить столбец",
+  "widgetGallery.editRemoveColumn": "Удалить столбец",
+  "widgetGallery.editColumnEdge": "Перетащите, чтобы задать ширину столбца",
+  "widgetGallery.editColumnWidth": "Ширина столбца в блоках",
+  "widgetGallery.editNarrower": "На блок уже",
+  "widgetGallery.editWider": "На блок шире",
+  "widgetGallery.editBlocks": {
+    "one": "{count} блок",
+    "few": "{count} блока",
+    "many": "{count} блоков",
+    "other": "{count} блока"
+  },
+  "widgetGallery.editAddSection": "Добавить раздел",
+  "widgetGallery.editRemoveSection": "Удалить раздел",
+  "widgetGallery.editSectionUp": "Переместить раздел вверх",
+  "widgetGallery.editSectionDown": "Переместить раздел вниз",
+  "widgetGallery.editTitle": "Название раздела",
+  "widgetGallery.editAddWidget": "Добавить виджет",
+  "widgetGallery.editRemoveWidget": "Убрать виджет",
+  "widgetGallery.editResize": "Перетащите, чтобы изменить размер",
+  "widgetGallery.editNotPlaced": "Еще не размещено",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} вкладка не сохранена",
+    "few": "{count} вкладки не сохранены",
+    "many": "{count} вкладок не сохранено",
+    "other": "{count} вкладки не сохранено"
+  },
+  "widgetGallery.editSaved": "Сохранено",
+  "widgetGallery.editNoSource": "На этом ПК нет дерева исходного кода"
+}

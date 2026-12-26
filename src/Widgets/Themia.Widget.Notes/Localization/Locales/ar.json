@@ -2,9 +2,15 @@
   "common.cut": "قص",
   "common.paste": "لصق",
   "notes.deleteTitle": "حذف الملاحظة",
+  "notes.deleted": "حُذفت هذه الملاحظة",
+  "notes.deletedShort": "محذوفة",
+  "notes.edited": "تم التحرير {when}",
+  "notes.editedYesterday": "تم التحرير أمس",
+  "notes.notSavedTrying": "لم تُحفظ، جارٍ إعادة المحاولة",
   "notes.namePlaceholder": "عنوان الملاحظة",
   "notes.newName": "ملاحظة جديدة",
   "notes.newNote": "ملاحظة جديدة",
+  "notes.openLink": "فتح الارتباط",
   "notes.placeholder": "اكتب ملاحظاتك هنا...",
   "widget.notes.fmt.bold": "غامق",
   "widget.notes.fmt.bullet": "قائمة نقطية",
@@ -23,12 +29,30 @@
   "widgetsC.notes.editor.headingTip": "العنوان (H1، H2، H3، النص الأساسي)",
   "widgetsC.notes.editor.redo": "إعادة",
   "widgetsC.notes.editor.undo": "تراجع",
+  "widgetsC.notes.moreOptions": "خيارات إضافية",
   "widgetsC.notes.renameEllipsis": "إعادة تسمية…",
   "widgetsC.notes.settings.clear.confirmBody": "سيُحذف كل ما كُتب فيها. لا يمكن التراجع عن ذلك.",
+  "widgetsC.notes.settings.clear.nothing": "الملاحظة فارغة",
   "widgetsC.notes.settings.clear.label": "مسح الملاحظة",
   "widgetsC.notes.settings.noNotes": "لا توجد ملاحظات على هذا الكمبيوتر بعد.",
   "widgetsC.notes.settings.note": "الملاحظة",
   "widgetsC.notes.settings.shownDeleted": "حُذفت الملاحظة التي كانت تعرضها هذه الأداة. اختر ملاحظة أخرى، أو أنشئ ملاحظة جديدة.",
   "widgetsC.notes.unavailable": "الملاحظات غير متاحة.",
-  "widgetsC.notes.unreadable": "تعذرت قراءة هذه الملاحظة."
+  "widgetsC.notes.unreadable": "تعذرت قراءة هذه الملاحظة.",
+  "notes.left": {
+    "zero": "متبقٍ {count}",
+    "one": "متبقٍ {count}",
+    "two": "متبقٍ {count}",
+    "few": "متبقٍ {count}",
+    "many": "متبقٍ {count}",
+    "other": "متبقٍ {count}"
+  },
+  "notes.head.count": {
+    "zero": "{count} ملاحظة",
+    "one": "{count} ملاحظة",
+    "two": "{count} ملاحظتان",
+    "few": "{count} ملاحظات",
+    "many": "{count} ملاحظة",
+    "other": "{count} ملاحظة"
+  }
 }

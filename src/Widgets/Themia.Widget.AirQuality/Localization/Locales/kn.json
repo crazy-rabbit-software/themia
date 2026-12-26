@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "ಗಾಳಿಯ ಗುಣಮಟ್ಟ ಸೂಚ್ಯಂಕ ಮತ್ತು ಅದರ ಮಟ್ಟ",
+  "online.air.index.eu": "EU ಸೂಚ್ಯಂಕ",
+  "online.air.index.us": "US ಸೂಚ್ಯಂಕ",
   "online.air.label": "ಗಾಳಿಯ ಗುಣಮಟ್ಟ",
-  "online.air.settings.index.auto": "ಸ್ವಯಂಚಾಲಿತ: ಯುರೋಪ್‌ನಲ್ಲಿ ಯುರೋಪಿಯನ್",
+  "online.air.settings.index.auto": "ಸ್ವಯಂಚಾಲಿತ (ಸ್ಥಳದ ಪ್ರಕಾರ)",
   "online.air.settings.index.european": "ಯುರೋಪಿಯನ್ (EAQI)",
   "online.air.settings.index.label": "ಸೂಚ್ಯಂಕ",
-  "online.air.settings.index.us": "ಅಮೆರಿಕ (AQI)"
+  "online.air.settings.index.us": "ಅಮೆರಿಕ (AQI)",
+  "online.air.short": "ಗಾಳಿ"
 }

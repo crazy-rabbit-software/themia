@@ -8,5 +8,8 @@
   "stopwatch.reset": "ዳግም አስጀምር",
   "stopwatch.lapNumber": "ዙር {n}",
   "stopwatch.noLaps": "እስካሁን ዙሮች የሉም",
-  "stopwatch.paused": "ለአፍታ ቆሟል"
+  "stopwatch.paused": "ለአፍታ ቆሟል",
+  "stopwatch.lapTime": "ዙር {n}፣ {time}",
+  "stopwatch.pausedLapTime": "ለአፍታ ቆሟል፣ ዙር {n}፣ {time}",
+  "stopwatch.pausedLap": "ለአፍታ ቆሟል፣ ዙር {n}"
 }

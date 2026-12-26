@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "స్క్రీన్ సమయ యాప్‌లు",
+  "screenTimeApps.desc": "మీ స్క్రీన్ సమయాన్ని ఉపయోగించిన యాప్‌లు, ఎక్కువగా వాడినవి ముందు",
+  "screenTimeApps.short": "యాప్‌లు",
+  "screenTimeApps.styleBars": "చిహ్నాలు మరియు బార్‌లు",
+  "screenTimeApps.styleColumns": "నిలువు వరుసలు",
+  "screenTimeApps.styleSplit": "విభజించిన ఒకే బార్",
+  "screenTimeApps.styleGauge": "విభజించిన గేజ్",
+  "screenTimeApps.styleAreas": "ప్రాంతాలు"
 }

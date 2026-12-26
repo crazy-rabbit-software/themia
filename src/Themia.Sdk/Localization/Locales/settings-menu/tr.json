@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "Dil ara",
   "settingsMenu.exportSettings": "Ayarları dışarı aktar",
   "settingsMenu.importSettings": "Ayarları içeri aktar",
+  "settingsMenu.exportHolds": "Görünümler, pencere öğeleri ve tercihler; hesaplar veya notlar değil.",
+  "settingsMenu.importReplaces": "Bu işlem geçerli ayarlarınızın yerini alır: tüm görünümler ve pencere öğeleri, tema ve renkler, tercihler.",
   "settingsMenu.resetAll": "Tüm ayarları sıfırla…",
   "settingsMenu.reset": "Sıfırla",
   "settingsMenu.exported": "{file} olarak kaydedildi",

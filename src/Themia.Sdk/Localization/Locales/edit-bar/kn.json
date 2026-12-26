@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "ಲೇಔಟ್"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "ಇದು ತೋರಿಸುವುದು",
+  "editBar.page.contentTab": "ವಿಷಯ",
+  "editBar.page.layoutTab": "ಲೇಔಟ್",
+  "editBar.page.errors": "ಸಮಸ್ಯೆಗಳು",
+  "editBar.page.found": "{count} ಸಿಕ್ಕಿವೆ"
 }

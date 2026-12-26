@@ -1,10 +1,12 @@
 {
   "styles.audioVisualizer.bars": "Pau",
   "styles.audioVisualizer.desc": "Kinachochezwa na Kompyuta hii, kama wimbi, pau au pete",
-  "styles.audioVisualizer.label": "Kionyeshi sauti",
+  "styles.audioVisualizer.label": "Kionyeshi cha sauti",
   "styles.audioVisualizer.quiet": "Kimya",
   "styles.audioVisualizer.ring": "Pete",
   "styles.audioVisualizer.showPlaying": "Kinachochezwa",
   "styles.audioVisualizer.wave": "Wimbi",
-  "widgetsC.visualizer.unavailable": "Towe la sauti halipatikani"
+  "widgetsC.visualizer.unavailable": "Towe la sauti halipatikani",
+  "widgetsC.visualizer.unavailableShort": "Hakuna towe la sauti",
+  "widgetsC.visualizer.unavailableLeast": "Hakuna sauti"
 }

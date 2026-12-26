@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "Mantieni sempre su questo dispositivo",
   "widgetsB.folder.moreOptions": "Mostra altre opzioni",
   "widgetsB.folder.new": "Nuovo",
-  "ctxMenu.folder": "Cartella"
+  "ctxMenu.folder": "Cartella",
+  "shell.menu.editMode": "Modalità modifica",
+  "desktop.menu.pasteShortcut": "Incolla collegamento",
+  "desktop.drop.copy": "Copia qui",
+  "desktop.drop.move": "Sposta qui",
+  "desktop.drop.shortcuts": "Crea collegamenti qui",
+  "desktop.menu.newShortcut": "Collegamento",
+  "desktop.menu.displaySettings": "Impostazioni schermo",
+  "desktop.menu.personalise": "Personalizza",
+  "desktop.menu.openInTerminal": "Apri nel terminale"
 }

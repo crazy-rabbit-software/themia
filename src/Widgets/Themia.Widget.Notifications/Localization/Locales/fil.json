@@ -13,6 +13,14 @@
   "panels.notifications.openSettings": "Buksan ang Mga Setting",
   "panels.notifications.unspecified": "Hayaang basahin ng Themia ang iyong mga notification",
   "panels.notifications.unsupported": "Walang listahan ng notification na mababasa sa bersyong ito ng Windows",
+  "notifications.byApp": "Nakapangkat ayon sa app",
+  "notifications.part.title": "Pamagat",
+  "notifications.part.subtitle": "Mensahe",
+  "notifications.part.end": "Oras",
+  "notifications.head.count": {
+    "one": "{count} notification",
+    "other": "{count} notification"
+  },
   "notifications.head.new": {
     "one": "{count} bago",
     "other": "{count} bago"

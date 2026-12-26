@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Nền mục",
   "shell.items.text": "Màu chữ của mục",
   "shell.fill.transparent": "Trong suốt",
   "shell.fill.opacity": "Độ mờ đục",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Ảnh nền",
+  "shell.fill.imageChoose": "Chọn ảnh…",
+  "shell.fill.imageRemove": "Gỡ bỏ ảnh",
+  "shell.ground.card": "Thẻ",
+  "shell.ground.needsCard": "Cần đặt Nền thành Thẻ, trong tab Bố cục",
+  "shell.ground.noCards": "Nền tiện ích là Trong suốt: không có thẻ"
 }

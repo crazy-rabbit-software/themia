@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
-  "kit.refreshUpdated": "ریفریش · اپ ڈیٹ ہوا {age}",
+  "kit.refreshUpdated": "تازہ کریں · {age} اپ ڈیٹ ہوا",
+  "kit.accountsGone": "جن اکاؤنٹس سے یہ ویجیٹ پڑھتا تھا وہ اب سائن ان نہیں ہیں۔",
+  "kit.categoryOff": "جن اکاؤنٹس سے یہ ویجیٹ پڑھتا ہے ان کے لیے یہ بند ہے: Themia ان کے لیے اسے ہم وقت نہیں کرتا۔",
+  "kit.signInAgain": "اسے یہاں دیکھنے کے لیے {account} میں دوبارہ سائن ان کریں۔",
+  "kit.allSignInAgain": "انہیں یہاں دیکھنے کے لیے ان اکاؤنٹس میں دوبارہ سائن ان کریں۔",
+  "kit.forbidden": "ان اکاؤنٹس نے اس ویجیٹ کو یہ پڑھنے کی اجازت نہیں دی۔",
+  "kit.retryAt": "{state} · {time} پر دوبارہ پوچھا جائے گا",
   "kit.problemSeveral": "{name} اور مزید {count} لوڈ نہیں ہو سکے",
+  "kit.rows": "قطاریں",
+  "kit.lines": "فی قطار سطریں",
+  "kit.linesOne": "ایک",
+  "kit.linesTwo": "دو",
+  "kit.density": "کثافت",
+  "kit.densityRegular": "عام",
+  "kit.densityCompact": "مختصر",
+  "kit.densityDense": "گنجان",
+  "kit.columns": "کالم",
+  "kit.unitRows": {
+    "one": "{count} قطار",
+    "other": "{count} قطاریں"
+  },
+  "kit.unitColumns": {
+    "one": "{count} کالم",
+    "other": "{count} کالم"
+  },
+  "kit.unitLines": {
+    "one": "{count} سطر",
+    "other": "{count} سطریں"
+  },
+  "kit.unitItems": {
+    "one": "{count} آئٹم",
+    "other": "{count} آئٹمز"
+  },
+  "kit.unitDays": {
+    "one": "{count} دن",
+    "other": "{count} دن"
+  },
+  "kit.unitHours": {
+    "one": "{count} گھنٹہ",
+    "other": "{count} گھنٹے"
+  },
+  "kit.headSearch": "تلاش کریں",
+  "kit.headCloseSearch": "تلاش بند کریں",
+  "kit.headNoMatch": "کچھ مماثل نہیں۔",
+  "kit.headPlace": "ٹائٹل بار",
+  "kit.headPlaceTop": "اوپر",
+  "kit.headPlaceBottom": "نیچے",
+  "kit.headPlaceHidden": "پوشیدہ",
+  "kit.headIcon": "ٹائٹل بار کا آئیکن",
+  "kit.headRollUpOnClick": "کلک پر سمیٹیں",
+  "kit.headHiddenWhy": "ٹائٹل بار پوشیدہ ہے۔",
   "kit.fullScreen": "پوری اسکرین",
   "kit.exitFullScreen": "پوری اسکرین سے باہر نکلیں"
 }

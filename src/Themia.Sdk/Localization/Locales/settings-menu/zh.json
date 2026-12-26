@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "查找语言",
   "settingsMenu.exportSettings": "导出设置",
   "settingsMenu.importSettings": "导入设置",
+  "settingsMenu.exportHolds": "视图、小组件和首选项，不包括帐户和笔记。",
+  "settingsMenu.importReplaces": "这将替换你当前的设置：所有视图和小组件、外观以及首选项。",
   "settingsMenu.resetAll": "重置所有设置…",
   "settingsMenu.reset": "重置",
   "settingsMenu.exported": "已另存为 {file}",

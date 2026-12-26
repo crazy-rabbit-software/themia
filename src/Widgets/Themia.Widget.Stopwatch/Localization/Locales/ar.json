@@ -8,5 +8,8 @@
   "stopwatch.reset": "إعادة تعيين",
   "stopwatch.lapNumber": "اللفة {n}",
   "stopwatch.noLaps": "لا توجد لفات بعد",
-  "stopwatch.paused": "متوقفة مؤقتًا"
+  "stopwatch.paused": "متوقفة مؤقتًا",
+  "stopwatch.lapTime": "اللفة {n}، {time}",
+  "stopwatch.pausedLapTime": "متوقفة مؤقتًا، اللفة {n}، {time}",
+  "stopwatch.pausedLap": "متوقفة مؤقتًا، اللفة {n}"
 }

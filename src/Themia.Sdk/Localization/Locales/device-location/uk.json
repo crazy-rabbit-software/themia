@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "Використовувати моє розташування",
+  "shell.place.myLocation": "Моє розташування",
+  "shell.place.deviceLocating": "Визначення розташування…",
+  "shell.place.deviceDenied": "Розташування вимкнено в параметрах Windows",
+  "shell.place.deviceUnavailable": "Windows зараз не може визначити твоє розташування",
+  "shell.place.deviceSettings": "Параметри розташування"
+}

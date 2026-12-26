@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "Использовать мое местоположение",
+  "shell.place.myLocation": "Мое местоположение",
+  "shell.place.deviceLocating": "Определение местоположения…",
+  "shell.place.deviceDenied": "Определение местоположения отключено в параметрах Windows",
+  "shell.place.deviceUnavailable": "Сейчас Windows не может определить ваше местоположение",
+  "shell.place.deviceSettings": "Параметры местоположения"
+}

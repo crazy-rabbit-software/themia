@@ -6,5 +6,16 @@
   "details.settings.processes.sort.cpu": "ፕሮሰሰር",
   "details.settings.processes.sort.label": "ደረጃ በ",
   "details.processes.colMemory": "ማህደረ ትውስታ",
-  "details.settings.processes.sort.memory": "ማህደረ ትውስታ"
+  "details.settings.processes.sort.memory": "ማህደረ ትውስታ",
+  "details.processes.endTask": "ተግባሩን ጨርስ",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count} ሂደት",
+    "other": "{count} ሂደቶች"
+  },
+  "details.processes.colProgram": "ፕሮግራም",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "ሂደቶች",
+  "details.processes.endDenied": "Windows {name} እንዲቋረጥ አልፈቀደም",
+  "details.processes.endDeniedWhy": "የሥርዓት፣ የተጠበቀ ወይም የአስተዳዳሪ ሂደት ነው፤ ሊያቋርጠው የሚችለው እንደ አስተዳዳሪ የተከፈተ የተግባር አስተዳዳሪ ብቻ ነው።"
 }

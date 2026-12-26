@@ -6,5 +6,21 @@
   "widgetsA.catalog.contacts.description": "أشخاص من دفاتر عناوين Microsoft وCardDAV",
   "widgetsA.contacts.none": "لا جهات اتصال",
   "widgetsA.contacts.readFailed": "تعذرت قراءة جهات الاتصال. راجع themia.log.",
-  "contacts.setup.sentence": "أضف حسابًا لعرض جهات اتصالك"
+  "contacts.setup.sentence": "أضف حسابًا لعرض جهات اتصالك",
+  "contacts.setup.person": "اختر شخصًا",
+  "contacts.part.role": "الدور",
+  "contacts.part.company": "الشركة",
+  "contacts.pick": "لم يُختر أحد",
+  "contacts.single.label": "جهة اتصال",
+  "contacts.single.desc": "شخص واحد تختاره لتكتب إليه أو تتصل به",
+  "contacts.write": "كتابة",
+  "contacts.noWays": "لا هاتف أو بريد",
+  "contacts.head.people": {
+    "zero": "{count} شخص",
+    "one": "{count} شخص",
+    "two": "{count} شخصان",
+    "few": "{count} أشخاص",
+    "many": "{count} شخصًا",
+    "other": "{count} شخص"
+  }
 }

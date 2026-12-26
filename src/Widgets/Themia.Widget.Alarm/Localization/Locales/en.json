@@ -1,16 +1,4 @@
 {
-  "$englishOnly": [
-    "alarm.dayIn",
-    "alarm.menu.nameTooLong",
-    "alarm.offDays",
-    "alarm.offEveryDay",
-    "alarm.offWeekdays",
-    "alarm.offWeekends",
-    "alarm.ringingNow",
-    "alarm.snoozeFor",
-    "alarm.snoozed",
-    "alarm.snoozedFirst"
-  ],
   "alarm.dayIn": "{day}, in {time}",
   "alarm.desc": "Rings at a time you set, once or on chosen days",
   "alarm.label": "Alarm",

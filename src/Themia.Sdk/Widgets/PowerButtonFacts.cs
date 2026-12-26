@@ -73,9 +73,7 @@ public static class PowerButtonFacts
             PowerLook.Armed => new PressCard(
                 new PressNames([
                     new PressName(PowerActionRules.ArmedLabel(locale, action)),
-                    new PressName(Strings.Get(locale, Str.WidgetsC_Power_ClickAgain), 0, Brief: true, Tail: StringCatalog.Raw(locale, Str.WidgetsC_Power_ToAction) is null
-                        ? label
-                        : Strings.Format(locale, Str.WidgetsC_Power_ToAction, ("action", PowerActionRules.Verb(locale, action)))),
+                    new PressName(Strings.Get(locale, Str.WidgetsC_Power_ClickAgain), 0, Brief: true, Tail: Strings.Format(locale, Str.WidgetsC_Power_ToAction, ("action", PowerActionRules.Verb(locale, action)))),
                     new PressName(Strings.Get(locale, Str.WidgetsC_Power_ClickAgain), 1),
                     new PressName(Strings.Get(locale, Str.WidgetsC_Power_Again), 2),
                 ]),

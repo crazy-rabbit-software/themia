@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "대기질 지수와 수준",
+  "online.air.index.eu": "유럽 지수",
+  "online.air.index.us": "미국 지수",
   "online.air.label": "대기질",
-  "online.air.settings.index.auto": "자동: 유럽에서는 유럽 지수",
-  "online.air.settings.index.european": "유럽 (EAQI)",
+  "online.air.settings.index.auto": "자동(위치별)",
+  "online.air.settings.index.european": "유럽(EAQI)",
   "online.air.settings.index.label": "지수",
-  "online.air.settings.index.us": "미국 (AQI)"
+  "online.air.settings.index.us": "미국(AQI)",
+  "online.air.short": "대기"
 }

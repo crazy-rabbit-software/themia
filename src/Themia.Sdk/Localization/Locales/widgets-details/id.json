@@ -67,6 +67,11 @@
   "details.gpu.clock": "Clock GPU",
   "details.gpu.memoryClock": "Clock memori",
   "details.settings.gpu.adapter.label": "Adaptor",
+  "details.cpu.speed": "Kecepatan",
+  "details.memory.inUse": "Terpakai",
+  "details.gpu.dedicated": "Memori khusus",
+  "details.network.download": "Unduh",
+  "details.battery.status": "Status",
   "details.gpu.adapterMissing": "Adaptor grafis yang dipilih tidak ada",
   "details.gpu.noAdapter": "Tidak ada adaptor grafis untuk dibaca",
   "details.disk.drive": "Drive",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "Kapasitas",
   "details.drive.fileSystem": "Sistem file",
   "details.drive.free": "Kosong",
-  "details.drive.used": "Terpakai"
+  "details.drive.used": "Terpakai",
+  "details.drive.type": "Jenis"
 }

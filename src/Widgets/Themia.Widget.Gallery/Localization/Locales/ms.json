@@ -1,9 +1,15 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "gallery.chooseFolder": "Pilih folder",
+  "gallery.choosePicture": "Pilih gambar",
+  "gallery.count": {
+    "other": "{count} gambar"
+  },
   "gallery.folderLabel": "Folder",
   "gallery.imageLabel": "Imej",
   "gallery.modeMany": "Banyak gambar",
   "gallery.modeOne": "Satu gambar",
+  "gallery.openOnBing": "Buka di Bing",
   "gallery.recursiveLabel": "Sertakan subfolder",
   "gallery.sourceLabel": "Sumber",
   "widget.gallery.label": "Galeri",

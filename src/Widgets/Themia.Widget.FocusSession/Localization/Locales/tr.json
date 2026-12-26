@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "Süre",
   "panels.focus.quietLabel": "Rahatsız etmeyin'i aç",
   "panels.focus.start": "Başlat",
-  "panels.focus.windows": "Bir Windows odak oturumu açık"
+  "panels.focus.windows": "Bir Windows odak oturumu açık",
+  "focusSession.short": "Odak",
+  "focusSession.windowsShort": "Windows'ta açık",
+  "focusSession.ends": "Bitiş {time}",
+  "focusSession.until": "Bitiş: {time}",
+  "focusSession.untilNotMuted": "Bitiş: {time}, sessiz değil",
+  "focusSession.notMuted": "Sessiz değil",
+  "focusSession.wouldEnd": "Bitecek: {time}"
 }

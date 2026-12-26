@@ -1,7 +1,50 @@
 {
   "kit.ownerProblem": "{name}：{reason}",
   "kit.refreshUpdated": "重新整理 · {age}更新",
+  "kit.accountsGone": "此小工具讀取的帳戶已不再登入。",
+  "kit.categoryOff": "此小工具讀取的帳戶已關閉此項目：Themia 不會為這些帳戶同步。",
+  "kit.signInAgain": "請重新登入 {account} 以在此處查看。",
+  "kit.allSignInAgain": "請重新登入這些帳戶以在此處查看。",
+  "kit.forbidden": "這些帳戶不允許此小工具讀取這項內容。",
+  "kit.retryAt": "{state} · {time} 再次查詢",
   "kit.problemSeveral": "無法載入 {name} 和另外 {count} 項",
+  "kit.rows": "列數",
+  "kit.lines": "每列行數",
+  "kit.linesOne": "一行",
+  "kit.linesTwo": "兩行",
+  "kit.density": "密度",
+  "kit.densityRegular": "一般",
+  "kit.densityCompact": "精簡",
+  "kit.densityDense": "密集",
+  "kit.columns": "欄數",
+  "kit.unitRows": {
+    "other": "{count} 列"
+  },
+  "kit.unitColumns": {
+    "other": "{count} 欄"
+  },
+  "kit.unitLines": {
+    "other": "{count} 行"
+  },
+  "kit.unitItems": {
+    "other": "{count} 個項目"
+  },
+  "kit.unitDays": {
+    "other": "{count} 天"
+  },
+  "kit.unitHours": {
+    "other": "{count} 小時"
+  },
+  "kit.headSearch": "搜尋",
+  "kit.headCloseSearch": "關閉搜尋",
+  "kit.headNoMatch": "沒有相符的項目。",
+  "kit.headPlace": "標題列",
+  "kit.headPlaceTop": "頂端",
+  "kit.headPlaceBottom": "底部",
+  "kit.headPlaceHidden": "隱藏",
+  "kit.headIcon": "標題列圖示",
+  "kit.headRollUpOnClick": "按一下時收合",
+  "kit.headHiddenWhy": "標題列已隱藏。",
   "kit.fullScreen": "全螢幕",
   "kit.exitFullScreen": "結束全螢幕"
 }

@@ -1,6 +1,7 @@
 {
   "widget.weatherCurrent.label": "Wetterübersicht",
   "widgetsA.catalog.weather.description": "Das Wetter an deinem Ort",
+  "weatherNow.title": "Wetter",
   "weatherNow.feelsLike": "Gefühlt",
   "weatherNow.wind": "Wind",
   "weatherNow.humidity": "Luftfeuchte",

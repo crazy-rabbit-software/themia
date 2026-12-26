@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "အားသွင်းမှု အဆင့်",
-  "widget.battery.label": "ဘက်ထရီ"
+  "widget.battery.label": "ဘက်ထရီ",
+  "battery.lead.left": "{time} ကျန်",
+  "battery.lead.toFull": "ပြည့်ရန် {time}",
+  "battery.context.lastsUntil": "{time} အထိ ခံမည်",
+  "battery.context.until": "{time} အထိ",
+  "battery.context.fullAt": "{time} တွင် ပြည့်မည်",
+  "battery.context.full": "ပြည့် {time}",
+  "battery.small.fullIn": "{time} အကြာ ပြည့်",
+  "battery.state.pluggedIn": "ပလပ်တပ်ထားသည်",
+  "battery.aside.used": "{percent} သုံးပြီး",
+  "battery.aside.gained": "{percent} တိုးပြီး"
 }

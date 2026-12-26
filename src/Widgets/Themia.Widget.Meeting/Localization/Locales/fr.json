@@ -1,3 +1,14 @@
 {
-  "meeting.none": "Rien de prévu"
+  "nextMeeting.showPlace": "Lieu",
+  "meeting.none": "Rien de prévu",
+  "upNext.setup.sentence": "Ajoutez un compte pour afficher votre prochain événement",
+  "meetings.single.label": "Prochain événement",
+  "meetings.single.desc": "Votre prochain événement, ou celui de votre choix : quand, où, avec qui, ses notes et Rejoindre",
+  "meetings.which": "Événement affiché",
+  "meetings.which.next": "Le prochain événement",
+  "meetings.which.gone": "Un événement passé",
+  "meeting.left": "Reste {time}",
+  "meeting.detail.organizer": "Organisateur",
+  "meeting.detail.notes": "Notes",
+  "meeting.picked": "Événement"
 }

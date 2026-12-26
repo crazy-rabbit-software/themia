@@ -31,5 +31,6 @@
   "shell.accounts.stats.synced": "a mú un ṣọ̀kan {time}",
   "shell.accounts.stats.neverSynced": "a kò tíì mú un ṣọ̀kan",
   "shell.accounts.stats.nothing": "Kò sí nǹkan tí a fi pamọ́ sórí PC yìí síbẹ̀",
+  "shell.accounts.stats.off": "A kò mú un ṣọ̀kan. Ohun tí a ti fi pamọ́ yóò wà lórí PC yìí",
   "shell.accounts.reconnect": "Tún wọlé"
 }

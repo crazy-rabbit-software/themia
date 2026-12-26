@@ -3,7 +3,11 @@
   "widgetPrefs.updates.weather": "날씨",
   "widgetPrefs.updates.markets": "주식",
   "widgetPrefs.updates.feeds": "뉴스 피드",
-  "widgetPrefs.updates.accounts": "메일, 일정 및 작업",
+  "widgetPrefs.updates.accounts": "메일, 캘린더 및 작업",
+  "widgetPrefs.updates.allWeather": "모든 날씨 위젯",
+  "widgetPrefs.updates.allMarkets": "모든 주식 위젯",
+  "widgetPrefs.updates.allFeeds": "모든 뉴스 피드 위젯",
+  "widgetPrefs.updates.allAccounts": "모든 메일, 일정 및 작업 위젯",
   "widgetPrefs.updates.everyHours": {
     "other": "{count}시간마다"
   }

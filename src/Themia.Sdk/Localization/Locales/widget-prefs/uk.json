@@ -3,6 +3,10 @@
   "widgetPrefs.updates.markets": "Акції",
   "widgetPrefs.updates.feeds": "Стрічки новин",
   "widgetPrefs.updates.accounts": "Пошта, календарі й завдання",
+  "widgetPrefs.updates.allWeather": "Усі віджети погоди",
+  "widgetPrefs.updates.allMarkets": "Усі віджети акцій",
+  "widgetPrefs.updates.allFeeds": "Усі віджети стрічок новин",
+  "widgetPrefs.updates.allAccounts": "Усі віджети пошти, календаря й завдань",
   "widgetPrefs.updates.everyHours": {
     "one": "Кожну {count} годину",
     "few": "Кожні {count} години",

@@ -11,9 +11,16 @@
   "panels.notifications.none": "Tiada pemberitahuan baharu",
   "panels.notifications.notSupported": "Tidak disokong",
   "panels.notifications.open": "Buka {app}",
-  "panels.notifications.openSettings": "Buka seting",
-  "panels.notifications.unspecified": "Benarkan Themia membaca pemberitahuan kamu",
+  "panels.notifications.openSettings": "Buka tetapan",
+  "panels.notifications.unspecified": "Benarkan Themia membaca pemberitahuan anda",
   "panels.notifications.unsupported": "Versi Windows ini tiada senarai pemberitahuan untuk dibaca",
+  "notifications.byApp": "Dikumpulkan mengikut apl",
+  "notifications.part.title": "Tajuk",
+  "notifications.part.subtitle": "Mesej",
+  "notifications.part.end": "Masa",
+  "notifications.head.count": {
+    "other": "{count} pemberitahuan"
+  },
   "notifications.head.new": {
     "other": "{count} baharu"
   },

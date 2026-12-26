@@ -1,3 +1,14 @@
 {
-  "meeting.none": "આગળ કંઈ નથી"
+  "nextMeeting.showPlace": "સ્થાન",
+  "meeting.none": "આગળ કંઈ નથી",
+  "upNext.setup.sentence": "તમારી આગલી ઇવેન્ટ બતાવવા માટે એકાઉન્ટ ઉમેરો",
+  "meetings.single.label": "આગલી ઇવેન્ટ",
+  "meetings.single.desc": "તમારી આગલી ઇવેન્ટ, અથવા તમે પસંદ કરેલી: ક્યારે, ક્યાં, કોની સાથે, તેની નોંધો અને જોડાવાનું બટન",
+  "meetings.which": "બતાવેલી ઇવેન્ટ",
+  "meetings.which.next": "આગલી ઇવેન્ટ",
+  "meetings.which.gone": "પૂરી થયેલી ઇવેન્ટ",
+  "meeting.left": "{time} બાકી",
+  "meeting.detail.organizer": "આયોજક",
+  "meeting.detail.notes": "નોંધો",
+  "meeting.picked": "ઇવેન્ટ"
 }

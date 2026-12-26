@@ -1,9 +1,5 @@
 {
   "$comment": "[S-21004] What a control's card says of the apps that are heard.",
-  "$englishOnly": [
-    "cards.andMore",
-    "cards.apps"
-  ],
   "cards.andMore": "{name} and {count} more",
   "cards.apps": {
     "one": "{count} app",

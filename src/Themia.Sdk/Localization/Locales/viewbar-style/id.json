@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "Label",
   "shell.viewBar.typeInline": "Berjajar",
   "shell.viewBar.typeSelect": "Daftar pilihan",
+  "shell.viewBar.typeDots": "Titik",
+  "shell.viewBar.typeArrows": "Sebelumnya dan berikutnya",
+  "shell.viewBar.typeCycle": "Satu tombol",
   "shell.viewBar.labelsIconAndText": "Ikon dan teks",
   "shell.viewBar.labelsIconOnly": "Hanya ikon",
   "shell.viewBar.labelsTextOnly": "Hanya teks",
-  "shell.viewBar.pickTip": "{name}\nKlik untuk memilih tampilan"
+  "shell.viewBar.pickTip": "{name}\nKlik untuk memilih tampilan",
+  "shell.viewBar.previous": "Tampilan sebelumnya",
+  "shell.viewBar.next": "Tampilan berikutnya",
+  "shell.viewBar.previousTip": "Tampilan sebelumnya: {name}",
+  "shell.viewBar.nextTip": "Tampilan berikutnya: {name}",
+  "shell.viewBar.cycleTip": "{name}\nKlik untuk tampilan berikutnya, {next}\nKlik kanan untuk memilih tampilan"
 }

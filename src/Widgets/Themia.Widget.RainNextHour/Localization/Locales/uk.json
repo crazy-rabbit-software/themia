@@ -1,5 +1,11 @@
 {
   "online.rain.label": "Дощ найближчої години",
   "online.rain.desc": "Коли дощ почнеться чи скінчиться, кроками по {minutes} хв",
-  "online.rain.outdated": "Немає прогнозу на наступну годину"
+  "online.rain.outdated": "Немає прогнозу на наступну годину",
+  "rain.word": "Дощ",
+  "rain.dry": "Сухо",
+  "rain.dryForSpan": "Сухо ще {span}",
+  "rain.stopsIn": "Припиниться через {span}",
+  "rain.startsIn": "Почнеться через {span}",
+  "rain.orLonger": "{span} або довше"
 }

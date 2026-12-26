@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "전원 버튼",
+  "power.kind.desc": "한 번의 클릭으로 시스템 종료, 다시 시작, 절전, 잠금 또는 로그아웃",
+  "power.action.label": "동작",
   "widgetsC.power.desc.shutdown": "모든 앱을 닫고 PC를 끕니다",
   "power.action.shutdown": "시스템 종료",
   "widgetsC.power.desc.restart": "모든 앱을 닫고 Windows를 다시 시작합니다",

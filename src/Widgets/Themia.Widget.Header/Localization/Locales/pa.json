@@ -1,2 +1,10 @@
 {
+  "header.label": "ਹੈਡਰ",
+  "header.desc": "ਤੁਹਾਡੇ ਵਿਜੇਟਾਂ ਉੱਪਰ ਇੱਕ ਸਿਰਲੇਖ",
+  "header.title": "ਸਿਰਲੇਖ",
+  "header.titleDefault": "ਸਿਰਲੇਖ",
+  "header.caption": "ਉਪ-ਸਿਰਲੇਖ",
+  "header.icon": "ਆਈਕਨ",
+  "header.noIcon": "ਕੋਈ ਨਹੀਂ",
+  "header.sampleTitle": "ਮੇਰਾ ਦਿਨ"
 }

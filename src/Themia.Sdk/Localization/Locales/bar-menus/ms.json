@@ -6,6 +6,7 @@
   "barMenus.viewBar": "Bar paparan",
   "barMenus.viewBar.position": "Kedudukan",
   "barMenus.viewBar.size": "Saiz",
+  "barMenus.viewBar.onBar": "Paparan pada bar",
   "barMenus.view.deleteQuestion": "Padam “{name}”?",
   "barMenus.view.deleteDetail": "Widgetnya turut dipadam ({widgets}). Buat asal akan mengembalikan semuanya."
 }

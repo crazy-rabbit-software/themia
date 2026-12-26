@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "項目の背景",
   "shell.items.text": "項目の文字色",
   "shell.fill.transparent": "透明",
   "shell.fill.opacity": "不透明度",
-  "shell.fill.withOpacity": "{colour}、{percent}"
+  "shell.fill.withOpacity": "{colour}、{percent}",
+  "shell.fill.image": "背景画像",
+  "shell.fill.imageChoose": "画像を選択…",
+  "shell.fill.imageRemove": "画像を削除",
+  "shell.ground.card": "カード",
+  "shell.ground.needsCard": "「レイアウト」タブで「背景」を「カード」に設定する必要があります",
+  "shell.ground.noCards": "ウィジェットの背景が「透明」のため、カードはありません"
 }

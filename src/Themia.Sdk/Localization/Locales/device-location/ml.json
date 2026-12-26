@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "എന്റെ ലൊക്കേഷൻ ഉപയോഗിക്കുക",
+  "shell.place.myLocation": "എന്റെ ലൊക്കേഷൻ",
+  "shell.place.deviceLocating": "നിങ്ങളുടെ ലൊക്കേഷൻ കണ്ടെത്തുന്നു…",
+  "shell.place.deviceDenied": "Windows ക്രമീകരണങ്ങളിൽ ലൊക്കേഷൻ ഓഫാണ്",
+  "shell.place.deviceUnavailable": "Windows-ന് ഇപ്പോൾ നിങ്ങളുടെ ലൊക്കേഷൻ കണ്ടെത്താനാവുന്നില്ല",
+  "shell.place.deviceSettings": "ലൊക്കേഷൻ ക്രമീകരണങ്ങൾ"
+}

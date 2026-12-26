@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "ሁሉም መለያዎች",
+  "accountsBlock.allCaption": "በኋላ የሚያክሏቸውንም መለያዎች ጨምሮ",
+  "accountsBlock.some": "ከ{total} መለያዎች {count}",
+  "accountsBlock.noneFor": "ለ{category} የተገባበት መለያ የለም",
+  "accountsBlock.signedOut": "ከመለያ ወጥቷል",
+  "accountsBlock.signedOutNote": "እዚህ የተመረጠ አንድ መለያ ወጥቷል",
+  "accountsBlock.off": "ጠፍቷል",
+  "accountsBlock.offFor": "ለ{category} ጠፍቷል",
+  "accountsBlock.with": "{accounts} እና {own}",
+  "accountsBlock.partOf": "{count} ከ{total}"
+}

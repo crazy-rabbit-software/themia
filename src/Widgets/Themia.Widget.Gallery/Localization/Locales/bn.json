@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "একটি ফোল্ডার বেছে নিন",
+  "gallery.choosePicture": "একটি ছবি বেছে নিন",
+  "gallery.count": {
+    "one": "{count}টি ছবি",
+    "other": "{count}টি ছবি"
+  },
   "gallery.folderLabel": "ফোল্ডার",
   "gallery.imageLabel": "ছবি",
   "gallery.modeMany": "অনেক ছবি",
   "gallery.modeOne": "একটি ছবি",
+  "gallery.openOnBing": "Bing-এ খুলুন",
   "gallery.recursiveLabel": "সাবফোল্ডারও নিন",
   "gallery.sourceLabel": "উৎস",
   "widget.gallery.label": "গ্যালারি",

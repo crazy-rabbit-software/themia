@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "어댑터",
+  "networkAdapter.automatic": "자동",
+  "networkAdapter.notConnected": "{adapter}(연결되지 않음)",
+  "networkAdapter.gone": "{adapter}이(가) 연결되어 있지 않습니다",
+  "networkAdapter.goneUnnamed": "선택한 어댑터가 연결되어 있지 않습니다",
+  "networkAdapter.unnamed": "어댑터"
+}

@@ -6,5 +6,16 @@
   "details.settings.processes.sort.cpu": "Na'ura mai sarrafawa",
   "details.settings.processes.sort.label": "Jera ta",
   "details.processes.colMemory": "Ƙwaƙwalwa",
-  "details.settings.processes.sort.memory": "Ƙwaƙwalwa"
+  "details.settings.processes.sort.memory": "Ƙwaƙwalwa",
+  "details.processes.endTask": "Ƙare aiki",
+  "details.processes.cpu": "CPU {percent}",
+  "details.processes.count": {
+    "one": "Tsari {count}",
+    "other": "Tsare-tsare {count}"
+  },
+  "details.processes.colProgram": "Shiri",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "Tsare-tsare",
+  "details.processes.endDenied": "Windows ba ta bari a ƙare {name} ba",
+  "details.processes.endDeniedWhy": "Tsari ne na tsarin aiki, mai kariya ko na mai gudanarwa, wanda Task Manager da aka buɗe a matsayin mai gudanarwa ne kawai zai iya ƙarewa."
 }

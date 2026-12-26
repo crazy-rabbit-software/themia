@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "Tiempo de pantalla por aplicación",
+  "screenTimeApps.desc": "Las aplicaciones en que pasaste tu tiempo de pantalla, primero las más usadas",
+  "screenTimeApps.short": "Apps",
+  "screenTimeApps.styleBars": "Iconos y barras",
+  "screenTimeApps.styleColumns": "Columnas",
+  "screenTimeApps.styleSplit": "Una barra dividida",
+  "screenTimeApps.styleGauge": "Medidor dividido",
+  "screenTimeApps.styleAreas": "Áreas"
 }

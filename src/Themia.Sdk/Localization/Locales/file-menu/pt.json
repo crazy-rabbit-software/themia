@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "Sempre manter neste dispositivo",
   "widgetsB.folder.moreOptions": "Mostrar mais opções",
   "widgetsB.folder.new": "Novo",
-  "ctxMenu.folder": "Pasta"
+  "ctxMenu.folder": "Pasta",
+  "shell.menu.editMode": "Modo de edição",
+  "desktop.menu.pasteShortcut": "Colar atalho",
+  "desktop.drop.copy": "Copiar para cá",
+  "desktop.drop.move": "Mover para cá",
+  "desktop.drop.shortcuts": "Criar atalhos aqui",
+  "desktop.menu.newShortcut": "Atalho",
+  "desktop.menu.displaySettings": "Configurações de exibição",
+  "desktop.menu.personalise": "Personalizar",
+  "desktop.menu.openInTerminal": "Abrir no Terminal"
 }

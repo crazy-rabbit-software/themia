@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "Уровень заряда",
-  "widget.battery.label": "Батарея"
+  "widget.battery.label": "Батарея",
+  "battery.lead.left": "Осталось {time}",
+  "battery.lead.toFull": "{time} до полной",
+  "battery.context.lastsUntil": "Хватит до {time}",
+  "battery.context.until": "До {time}",
+  "battery.context.fullAt": "Полная в {time}",
+  "battery.context.full": "Полная {time}",
+  "battery.small.fullIn": "Полная через {time}",
+  "battery.state.pluggedIn": "От сети",
+  "battery.aside.used": "израсходовано {percent}",
+  "battery.aside.gained": "добавлено {percent}"
 }

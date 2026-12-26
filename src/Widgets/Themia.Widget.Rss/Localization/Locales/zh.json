@@ -10,5 +10,10 @@
   "widgetsC.rss.settings.source.label": "显示来源",
   "widgetsC.rss.settings.preview.label": "显示预览",
   "widgetsC.rss.settings.date.label": "显示日期",
-  "widgetsC.rss.menu.address": "地址"
+  "widgetsC.rss.menu.address": "地址",
+  "rss.head.title": "新闻",
+  "rss.phrase.today": "今天 {count} 条",
+  "rss.head.headlines": {
+    "other": "{count} 条标题"
+  }
 }

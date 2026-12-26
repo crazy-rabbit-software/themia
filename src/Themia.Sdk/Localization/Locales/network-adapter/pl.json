@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "Karta sieciowa",
+  "networkAdapter.automatic": "Automatycznie",
+  "networkAdapter.notConnected": "{adapter} (niepodłączona)",
+  "networkAdapter.gone": "Karta {adapter} nie jest podłączona",
+  "networkAdapter.goneUnnamed": "Wybrana karta sieciowa nie jest podłączona",
+  "networkAdapter.unnamed": "Karta"
+}

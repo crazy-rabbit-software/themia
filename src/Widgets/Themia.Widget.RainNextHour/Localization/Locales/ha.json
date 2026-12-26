@@ -1,5 +1,11 @@
 {
   "online.rain.label": "Ruwan sama a awa mai zuwa",
   "online.rain.desc": "Lokacin da ruwan sama zai fara ko tsaya, a matakan minti {minutes}",
-  "online.rain.outdated": "Babu hasashe na awa mai zuwa"
+  "online.rain.outdated": "Babu hasashe na awa mai zuwa",
+  "rain.word": "Ruwan sama",
+  "rain.dry": "Babu ruwa",
+  "rain.dryForSpan": "Babu ruwa tsawon {span}",
+  "rain.stopsIn": "Zai tsaya nan da {span}",
+  "rain.startsIn": "Zai fara nan da {span}",
+  "rain.orLonger": "{span} ko fiye"
 }

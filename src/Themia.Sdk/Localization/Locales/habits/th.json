@@ -4,6 +4,7 @@
   "widgetsB.habits.dotDone": "{period}: ทำแล้ว",
   "widgetsB.habits.dotNotDone": "{period}: ยังไม่ได้ทำ",
   "widgetsB.habits.empty": "ยังไม่มีนิสัย",
+  "widgetsB.habits.emptyShort": "ไม่มีนิสัย",
   "widgetsB.habits.unavailable": "นิสัยไม่พร้อมใช้งาน",
   "widgetsB.habits.unreadable": "ไม่สามารถอ่านรายการนิสัยได้",
   "widgetsB.habits.listDeleted": "รายการนิสัยนี้ถูกลบแล้ว\nเลือกรายการในเมนูของวิดเจ็ตนี้ในโหมดแก้ไข",

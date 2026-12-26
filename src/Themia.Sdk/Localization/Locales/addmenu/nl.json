@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "Batterijgegevens",
   "addMenu.family.driveFacts": "Stationgegevens",
   "addMenu.family.sunTimes": "Zontijden",
-  "addMenu.family.moonTimes": "Maantijden"
+  "addMenu.family.moonTimes": "Maantijden",
+  "addMenu.start": "Start",
+  "addMenu.widgets": "Widgets",
+  "addMenu.noResults": "Geen resultaten voor “{query}”"
 }

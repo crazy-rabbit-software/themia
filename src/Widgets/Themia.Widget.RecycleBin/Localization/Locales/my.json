@@ -4,5 +4,8 @@
     "other": "{count} ခု"
   },
   "recycleBin.emptyEllipsis": "Recycle Bin ရှင်းရန်…",
-  "widgetsC.location.recycleBin": "Recycle Bin"
+  "widgetsC.location.recycleBin": "Recycle Bin",
+  "recycleBin.counting": "ရေတွက်နေသည်…",
+  "recycleBin.emptyWord": "ဗလာ",
+  "recycleBin.short": "Bin"
 }

@@ -1,4 +1,8 @@
 {
+  "volume.noOutput": "Walang output",
+  "volume.notAvailable": "Hindi available",
+  "volume.notConnected": "Hindi nakakonekta",
+  "volume.sound": "Tunog",
   "widget.volume.label": "Volume",
   "widgetsA.catalog.volume.description": "Master output level at mute",
   "widgetsC.volume.noDevice": "Walang output device",
@@ -6,11 +10,14 @@
   "widgetsC.volume.settings.allow.label": "Payagan ang mga pagbabago",
   "widgetsC.volume.settings.keysNote": "I-click ang tile, tapos gamitin ang mga arrow key o + at −; nagmu-mute ang M.",
   "widgetsC.volume.unavailable": "Hindi available ang tunog",
+  "brightness.noScreen": "Walang screen",
+  "brightness.noScreenToDim": "Walang screen na mapapadilim",
+  "brightness.screen": "Screen",
   "panels.brightness.all": "Lahat ng screen",
   "panels.brightness.desc": "Isang slider para sa liwanag ng display",
   "panels.brightness.label": "Liwanag",
   "panels.brightness.none": "Walang liwanag ng display na maitatakda",
   "panels.brightness.own": "Ang screen lang na kinalalagyan nito",
   "panels.brightness.ownNone": "Hindi maitakda ang liwanag ng display na ito",
-  "panels.brightness.screensLabel": "Mga screen na pinalalabo"
+  "panels.brightness.screensLabel": "Mga screen na pinadidilim"
 }

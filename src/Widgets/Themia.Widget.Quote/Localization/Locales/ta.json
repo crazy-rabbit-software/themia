@@ -1,9 +1,10 @@
 {
   "widgetsA.catalog.quote.label": "மேற்கோள்",
   "widgetsA.catalog.quote.description": "மீண்டும் படிக்கத் தகுந்த வரி",
-  "quote.shuffle": "கலை",
+  "quote.shuffle": "வரிசையைக் கலை",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "வேறொரு மேற்கோளைக் காட்டு",
+  "widgetsC.quote.menu.author": "ஆசிரியர்…",
   "widgetsC.quote.settings.quotes": "மேற்கோள்கள்",
   "widgetsC.quote.settings.emptyList": "மேற்கோள்கள் எதுவும் மீதமில்லை. ஒன்று சேர்க்கப்படும் வரை விட்ஜெட் அதைக் கூறும்.",
   "widgetsC.quote.settings.add.title": "மேற்கோளைச் சேர்",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "மீண்டும் கலை",
   "widgetsC.quote.settings.cadence.manual": "கிளிக் செய்தால் மட்டும்",
   "widgetsC.quote.settings.cadence.hourly": "ஒவ்வொரு மணிநேரமும்",
-  "widgetsC.quote.settings.cadence.daily": "ஒவ்வொரு நாளும்"
+  "widgetsC.quote.settings.cadence.daily": "ஒவ்வொரு நாளும்",
+  "quote.copy": "மேற்கோளை நகலெடு",
+  "quote.none": "மேற்கோள் இல்லை"
 }

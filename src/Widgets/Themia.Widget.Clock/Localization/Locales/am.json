@@ -1,7 +1,7 @@
 {
   "clock.ahead": "{time} ቀድሞ",
   "clock.behind": "{time} ዘግይቶ",
-  "clock.dayAndOffset": "{day}, {offset}",
+  "clock.dayAndOffset": "{day}፣ {offset}",
   "clock.offsetLabel": "ልዩነት",
   "clock.secondsLabel": "ሰከንዶችን አሳይ",
   "clock.styleAnalog": "አናሎግ",
@@ -10,6 +10,9 @@
   "clock.tomorrow": "ነገ",
   "clock.tzCurrent": "የአሁኑ፦ {city}",
   "clock.yesterday": "ትላንት",
+  "clock.zoneMissing": "የሰዓት ሰቁ አልተገኘም፣ የአካባቢ ሰዓት",
+  "clock.zoneMissingShort": "የሰዓት ሰቁ አልተገኘም",
+  "clock.zoneMissingShortest": "ሰቅ የለም",
   "locationSearch.placeholder": "ከተማ ይፈልጉ…",
   "styles.clock.flip": "ገልባጭ",
   "styles.clock.words": "ቃላት",

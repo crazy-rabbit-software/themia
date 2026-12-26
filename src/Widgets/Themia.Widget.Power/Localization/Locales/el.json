@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "Κουμπί τροφοδοσίας",
+  "power.kind.desc": "Τερματισμός, επανεκκίνηση, αναστολή, κλείδωμα ή αποσύνδεση με ένα κλικ",
+  "power.action.label": "Ενέργεια",
   "widgetsC.power.desc.shutdown": "Κλείνει κάθε εφαρμογή και απενεργοποιεί τον υπολογιστή",
   "power.action.shutdown": "Τερματισμός λειτουργίας",
   "widgetsC.power.desc.restart": "Κλείνει κάθε εφαρμογή και ξεκινά ξανά τα Windows",

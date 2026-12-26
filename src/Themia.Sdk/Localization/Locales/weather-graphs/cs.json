@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "Časový rozsah",
+  "weatherGraph.windowHours": "{count} h",
+  "weatherGraph.windowDays": "{count} d",
+  "groups.recipe.weatherGraphs": "Grafy počasí",
+  "groups.recipe.weatherGraphsAbout": "Teplota, déšť a UV hodinu po hodině"
 }

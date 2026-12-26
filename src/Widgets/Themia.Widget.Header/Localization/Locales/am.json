@@ -1,2 +1,10 @@
 {
+  "header.label": "ራስጌ",
+  "header.desc": "ከዊጀቶችዎ በላይ ያለ ርዕስ",
+  "header.title": "ርዕስ",
+  "header.titleDefault": "ርዕስ",
+  "header.caption": "መግለጫ",
+  "header.icon": "አዶ",
+  "header.noIcon": "ምንም",
+  "header.sampleTitle": "የእኔ ቀን"
 }

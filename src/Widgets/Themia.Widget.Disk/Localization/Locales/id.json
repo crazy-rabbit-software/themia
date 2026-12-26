@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "Baca dan tulis disk per detik",
-  "widgetsA.catalog.disk.label": "Disk"
+  "widgetsA.catalog.disk.label": "Disk",
+  "widgetsA.catalog.diskRead.description": "Pembacaan drive per detik",
+  "widgetsA.catalog.diskRead.label": "Baca disk",
+  "widgetsA.catalog.diskWrite.description": "Penulisan drive per detik",
+  "widgetsA.catalog.diskWrite.label": "Tulis disk",
+  "disk.readMark": "B",
+  "disk.writeMark": "T"
 }

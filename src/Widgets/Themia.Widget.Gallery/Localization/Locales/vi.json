@@ -1,8 +1,14 @@
 {
+  "gallery.chooseFolder": "Chọn thư mục",
+  "gallery.choosePicture": "Chọn ảnh",
+  "gallery.count": {
+    "other": "{count} ảnh"
+  },
   "gallery.folderLabel": "Thư mục",
   "gallery.imageLabel": "Hình ảnh",
   "gallery.modeMany": "Nhiều ảnh",
   "gallery.modeOne": "Một ảnh",
+  "gallery.openOnBing": "Mở trên Bing",
   "gallery.recursiveLabel": "Bao gồm thư mục con",
   "gallery.sourceLabel": "Nguồn",
   "widget.gallery.label": "Thư viện ảnh",

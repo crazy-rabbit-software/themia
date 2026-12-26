@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "Rótulos",
   "shell.viewBar.typeInline": "Em linha",
   "shell.viewBar.typeSelect": "Seletor",
+  "shell.viewBar.typeDots": "Pontos",
+  "shell.viewBar.typeArrows": "Anterior e próxima",
+  "shell.viewBar.typeCycle": "Um botão",
   "shell.viewBar.labelsIconAndText": "Ícone e texto",
   "shell.viewBar.labelsIconOnly": "Só ícone",
   "shell.viewBar.labelsTextOnly": "Só texto",
-  "shell.viewBar.pickTip": "{name}\nClique para escolher uma visualização"
+  "shell.viewBar.pickTip": "{name}\nClique para escolher uma visualização",
+  "shell.viewBar.previous": "Visualização anterior",
+  "shell.viewBar.next": "Próxima visualização",
+  "shell.viewBar.previousTip": "Visualização anterior: {name}",
+  "shell.viewBar.nextTip": "Próxima visualização: {name}",
+  "shell.viewBar.cycleTip": "{name}\nClique para a próxima visualização, {next}\nClique com o botão direito para escolher uma visualização"
 }

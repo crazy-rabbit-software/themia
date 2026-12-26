@@ -1,10 +1,18 @@
 {
   "barMenus.viewBar.type": "Loại",
   "barMenus.viewBar.labels": "Nhãn",
-  "shell.viewBar.typeInline": "Xếp hàng",
+  "shell.viewBar.typeInline": "Thành dãy",
   "shell.viewBar.typeSelect": "Danh sách chọn",
+  "shell.viewBar.typeDots": "Dấu chấm",
+  "shell.viewBar.typeArrows": "Trước và tiếp theo",
+  "shell.viewBar.typeCycle": "Một nút",
   "shell.viewBar.labelsIconAndText": "Biểu tượng và chữ",
   "shell.viewBar.labelsIconOnly": "Chỉ biểu tượng",
   "shell.viewBar.labelsTextOnly": "Chỉ chữ",
-  "shell.viewBar.pickTip": "{name}\nBấm để chọn dạng xem"
+  "shell.viewBar.pickTip": "{name}\nNhấp để chọn dạng xem",
+  "shell.viewBar.previous": "Dạng xem trước",
+  "shell.viewBar.next": "Dạng xem tiếp theo",
+  "shell.viewBar.previousTip": "Dạng xem trước: {name}",
+  "shell.viewBar.nextTip": "Dạng xem tiếp theo: {name}",
+  "shell.viewBar.cycleTip": "{name}\nNhấp để chuyển sang dạng xem tiếp theo, {next}\nNhấp chuột phải để chọn dạng xem"
 }

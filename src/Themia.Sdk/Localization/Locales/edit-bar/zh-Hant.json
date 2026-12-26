@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "版面配置"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "顯示內容",
+  "editBar.page.contentTab": "內容",
+  "editBar.page.layoutTab": "版面配置",
+  "editBar.page.errors": "問題",
+  "editBar.page.found": "找到 {count} 個"
 }

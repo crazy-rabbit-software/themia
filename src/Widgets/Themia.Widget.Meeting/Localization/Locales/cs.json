@@ -1,4 +1,15 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "meeting.none": "Nic nového v plánu"
+  "nextMeeting.showPlace": "Místo",
+  "meeting.none": "Nic v plánu",
+  "upNext.setup.sentence": "Přidej účet, ať se zobrazí tvoje další událost",
+  "meetings.single.label": "Další událost",
+  "meetings.single.desc": "Tvoje další událost nebo ta, kterou vybereš: kdy, kde, s kým, poznámky a tlačítko Připojit se",
+  "meetings.which": "Zobrazená událost",
+  "meetings.which.next": "Další událost",
+  "meetings.which.gone": "Událost, která už skončila",
+  "meeting.left": "zbývá {time}",
+  "meeting.detail.organizer": "Organizátor",
+  "meeting.detail.notes": "Poznámky",
+  "meeting.picked": "Událost"
 }

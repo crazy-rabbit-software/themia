@@ -13,6 +13,14 @@
   "panels.notifications.openSettings": "Instellingen openen",
   "panels.notifications.unspecified": "Themia je meldingen laten lezen",
   "panels.notifications.unsupported": "Deze versie van Windows heeft geen meldingenlijst om te lezen",
+  "notifications.byApp": "Gegroepeerd per app",
+  "notifications.part.title": "Titel",
+  "notifications.part.subtitle": "Bericht",
+  "notifications.part.end": "Tijd",
+  "notifications.head.count": {
+    "one": "{count} melding",
+    "other": "{count} meldingen"
+  },
   "notifications.head.new": {
     "one": "{count} nieuw",
     "other": "{count} nieuw"

@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "ငြိမ်နေ",
+  "networkAdapters.row.link": "ချိတ်ဆက်မှု {speed}",
+  "networkAdapters.row.inUse": "{percent} သုံးနေ",
+  "networkAdapters.row.session": "ဤအကြိမ် {moved}",
+  "networkAdapters.col.adapter": "အဒက်ပ်တာ",
+  "networkAdapters.col.received": "လက်ခံပြီး",
+  "networkAdapters.col.sent": "ပို့ပြီး",
+  "networkAdapters.label": "ကွန်ရက် အဒက်ပ်တာများ",
+  "networkAdapters.desc": "အဒက်ပ်တာ တစ်ခုစီ၏ နှုန်း၊ လိပ်စာနှင့် ချိတ်ဆက်မှု အမြန်နှုန်း"
 }

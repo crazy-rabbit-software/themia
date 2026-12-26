@@ -21,5 +21,40 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "Hari pertama minggu ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "Tambah akaun untuk menunjukkan kalendar kamu"
+  "calendar.setup.sentence": "Tambah akaun untuk menunjukkan kalendar anda",
+  "calendar.yearNumbers": "Nombor hari",
+  "styles.calendar.events": "Acara",
+  "styles.calendar.strip": "Jalur minggu",
+  "calendar.board.doneShort": "Selesai",
+  "calendar.board.nothing": "Tiada apa-apa hari ini",
+  "calendar.board.freeDay": "Lapang",
+  "calendar.desc.month": "Hari-hari dalam bulan dengan acara dan hari jadi anda",
+  "calendar.desc.week": "Hari-hari dalam minggu dengan acara anda, masa dan namanya",
+  "calendar.desc.strip": "Berapa lama setiap hari dalam minggu telah ditempah",
+  "calendar.desc.day": "Acara satu hari mengikut susunan masa, dengan Sertai untuk mesyuarat dalam talian",
+  "calendar.desc.year": "Dua belas bulan dalam setahun",
+  "calendar.desc.agenda": "Apa yang akan datang, hari demi hari",
+  "calendar.head.today": {
+    "other": "{count} acara hari ini"
+  },
+  "calendar.week": "Minggu {number}",
+  "calendar.daysLeft": {
+    "other": "{count} hari lagi"
+  },
+  "calendar.nextAt": "Seterusnya pada {time}",
+  "calendar.nextShort": "Seterusnya {time}",
+  "calendar.nextUntil": "seterusnya {when}",
+  "calendar.nothingUntil": "Tiada apa-apa hingga {day}",
+  "calendar.freeToday": "Lapang hari ini",
+  "calendar.free": "lapang",
+  "calendar.nothingPlanned": "Tiada yang dirancang",
+  "calendar.daysShort": "{count}h",
+  "calendar.comingAllDay": "Akan datang, sepanjang hari",
+  "calendar.birthdayWhen": "hari jadi · {when}",
+  "styles.calendar.blocks": "Blok",
+  "styles.calendar.names": "Dengan nama",
+  "calendar.day.joinOnly.label": "Mesyuarat dalam talian sahaja",
+  "calendar.hours.from": "Hari bermula pada",
+  "calendar.hours.to": "Hari berakhir pada",
+  "calendar.shownDays": "Hari dalam minggu"
 }

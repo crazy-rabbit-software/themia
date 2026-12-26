@@ -1,6 +1,6 @@
 {
   "languageRegion.clock": "Saat biçimi",
-  "languageRegion.clock12": "{hours} saat",
-  "languageRegion.clock24": "{hours} saat",
+  "languageRegion.clock12": "{hours} saatlik",
+  "languageRegion.clock24": "{hours} saatlik",
   "languageRegion.followWindows": "Windows ({value})"
 }

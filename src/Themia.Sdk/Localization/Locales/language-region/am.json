@@ -1,6 +1,6 @@
 {
   "languageRegion.clock": "የሰዓት ቅርጸት",
-  "languageRegion.clock12": "{hours} ሰዓት",
-  "languageRegion.clock24": "{hours} ሰዓት",
+  "languageRegion.clock12": "የ{hours} ሰዓት",
+  "languageRegion.clock24": "የ{hours} ሰዓት",
   "languageRegion.followWindows": "Windows ({value})"
 }

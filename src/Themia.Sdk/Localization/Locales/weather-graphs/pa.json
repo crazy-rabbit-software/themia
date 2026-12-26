@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "ਸਮਾਂ ਮਿਆਦ",
+  "weatherGraph.windowHours": "{count} ਘੰਟੇ",
+  "weatherGraph.windowDays": "{count} ਦਿਨ",
+  "groups.recipe.weatherGraphs": "ਮੌਸਮ ਦੇ ਗ੍ਰਾਫ਼",
+  "groups.recipe.weatherGraphsAbout": "ਤਾਪਮਾਨ, ਮੀਂਹ ਅਤੇ UV ਘੰਟੇ-ਦਰ-ਘੰਟੇ"
 }

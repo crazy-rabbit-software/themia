@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "Hifadhi kwenye kifaa hiki kila wakati",
   "widgetsB.folder.moreOptions": "Onyesha chaguo zaidi",
   "widgetsB.folder.new": "Mpya",
-  "ctxMenu.folder": "Folda"
+  "ctxMenu.folder": "Folda",
+  "shell.menu.editMode": "Hali ya kuhariri",
+  "desktop.menu.pasteShortcut": "Bandika njia ya mkato",
+  "desktop.drop.copy": "Nakili hapa",
+  "desktop.drop.move": "Hamishia hapa",
+  "desktop.drop.shortcuts": "Unda njia za mkato hapa",
+  "desktop.menu.newShortcut": "Njia ya mkato",
+  "desktop.menu.displaySettings": "Mipangilio ya onyesho",
+  "desktop.menu.personalise": "Binafsisha",
+  "desktop.menu.openInTerminal": "Fungua katika Terminal"
 }

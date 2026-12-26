@@ -1,3 +1,26 @@
 {
-  "drives.nothing": "Chưa cắm gì"
+  "drives.nothing": "Chưa cắm gì",
+  "drives.head.almostFull": {
+    "other": "{count} gần đầy"
+  },
+  "drives.head.full": {
+    "other": "{count} đầy"
+  },
+  "drives.row.free": "trống {space}",
+  "drives.row.full": "đầy {percent}",
+  "drives.row.disc": "Đĩa, {size}",
+  "drives.row.reading": "Đang đọc {rate}",
+  "drives.row.writing": "Đang ghi {rate}",
+  "drives.col.full": "Đầy",
+  "drives.col.size": "Dung lượng",
+  "drives.list.label": "Ổ đĩa",
+  "drives.list.desc": "Các ổ đĩa và đĩa quang của PC, kèm dung lượng từng ổ",
+  "drives.list.none": "Không có ổ đĩa để hiển thị",
+  "drives.list.short": "Không có ổ đĩa",
+  "drives.sticks.label": "Các ổ USB",
+  "drives.sticks.desc": "Mọi ổ USB, thẻ nhớ và ổ đĩa ngoài đang cắm, có nút Đẩy ra",
+  "drives.shares.label": "Các ổ đĩa mạng",
+  "drives.shares.desc": "Mọi ổ đĩa mạng đã ánh xạ, kèm dung lượng hoặc lý do không truy cập được",
+  "drives.shares.none": "Không có ổ đĩa mạng",
+  "drives.shows": "Hiển thị"
 }

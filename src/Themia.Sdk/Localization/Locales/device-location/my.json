@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "ကျွန်ုပ်၏ တည်နေရာကို သုံးရန်",
+  "shell.place.myLocation": "ကျွန်ုပ်၏ တည်နေရာ",
+  "shell.place.deviceLocating": "သင့်တည်နေရာကို ရှာနေသည်…",
+  "shell.place.deviceDenied": "Windows ဆက်တင်များတွင် တည်နေရာ ပိတ်ထားသည်",
+  "shell.place.deviceUnavailable": "Windows က သင့်တည်နေရာကို ယခု ရှာမတွေ့ပါ",
+  "shell.place.deviceSettings": "တည်နေရာ ဆက်တင်များ"
+}

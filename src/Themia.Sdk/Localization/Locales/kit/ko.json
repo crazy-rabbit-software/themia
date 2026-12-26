@@ -1,7 +1,50 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "새로 고침 · {age} 업데이트됨",
+  "kit.accountsGone": "이 위젯이 읽던 계정이 더 이상 로그인되어 있지 않습니다.",
+  "kit.categoryOff": "이 위젯이 읽는 계정에서 이 항목이 꺼져 있어 Themia에서 동기화하지 않습니다.",
+  "kit.signInAgain": "여기에서 보려면 {account}에 다시 로그인하세요.",
+  "kit.allSignInAgain": "여기에서 보려면 이 계정들에 다시 로그인하세요.",
+  "kit.forbidden": "이 계정들에서 이 위젯이 해당 항목을 읽도록 허용하지 않았습니다.",
+  "kit.retryAt": "{state} · {time}에 다시 요청",
   "kit.problemSeveral": "{name} 외 {count}개를 불러오지 못했습니다",
+  "kit.rows": "행",
+  "kit.lines": "행당 줄 수",
+  "kit.linesOne": "한 줄",
+  "kit.linesTwo": "두 줄",
+  "kit.density": "밀도",
+  "kit.densityRegular": "보통",
+  "kit.densityCompact": "좁게",
+  "kit.densityDense": "조밀하게",
+  "kit.columns": "열",
+  "kit.unitRows": {
+    "other": "{count}행"
+  },
+  "kit.unitColumns": {
+    "other": "{count}열"
+  },
+  "kit.unitLines": {
+    "other": "{count}줄"
+  },
+  "kit.unitItems": {
+    "other": "항목 {count}개"
+  },
+  "kit.unitDays": {
+    "other": "{count}일"
+  },
+  "kit.unitHours": {
+    "other": "{count}시간"
+  },
+  "kit.headSearch": "검색",
+  "kit.headCloseSearch": "검색 닫기",
+  "kit.headNoMatch": "일치하는 항목이 없습니다.",
+  "kit.headPlace": "제목 표시줄",
+  "kit.headPlaceTop": "위",
+  "kit.headPlaceBottom": "아래",
+  "kit.headPlaceHidden": "숨김",
+  "kit.headIcon": "제목 표시줄 아이콘",
+  "kit.headRollUpOnClick": "클릭하면 접기",
+  "kit.headHiddenWhy": "제목 표시줄이 숨겨져 있습니다.",
   "kit.fullScreen": "전체 화면",
   "kit.exitFullScreen": "전체 화면 종료"
 }

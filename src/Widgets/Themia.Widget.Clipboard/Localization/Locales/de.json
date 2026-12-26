@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "Verlauf löschen",
+  "clipboard.head.entries": {
+    "one": "{count} Element",
+    "other": "{count} Elemente"
+  },
   "widgetsA.catalog.clipboard.description": "Was du zuletzt kopiert hast",
   "widgetsA.catalog.clipboard.label": "Zwischenablage",
   "widgetsA.clipboard.clearConfirm.body": "Alles in dieser Liste wird vergessen. Das lässt sich nicht rückgängig machen und ändert nichts am aktuellen Inhalt der Zwischenablage.",

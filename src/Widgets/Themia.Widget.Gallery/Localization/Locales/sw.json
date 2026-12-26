@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "Chagua folda",
+  "gallery.choosePicture": "Chagua picha",
+  "gallery.count": {
+    "one": "Picha {count}",
+    "other": "Picha {count}"
+  },
   "gallery.folderLabel": "Folda",
   "gallery.imageLabel": "Picha",
   "gallery.modeMany": "Picha nyingi",
   "gallery.modeOne": "Picha moja",
+  "gallery.openOnBing": "Fungua kwenye Bing",
   "gallery.recursiveLabel": "Jumuisha folda ndogo",
   "gallery.sourceLabel": "Chanzo",
   "widget.gallery.label": "Matunzio",

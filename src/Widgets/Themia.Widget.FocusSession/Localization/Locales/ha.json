@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "Tsawo",
   "panels.focus.quietLabel": "Kunna kar a dame ni",
   "panels.focus.start": "Fara",
-  "panels.focus.windows": "Zaman mai da hankali na Windows yana kunne"
+  "panels.focus.windows": "Zaman mai da hankali na Windows yana kunne",
+  "focusSession.short": "Mai da hankali",
+  "focusSession.windowsShort": "Yana kunne a Windows",
+  "focusSession.ends": "Zai ƙare {time}",
+  "focusSession.until": "Har {time}",
+  "focusSession.untilNotMuted": "Har {time}, ba a yi bebe ba",
+  "focusSession.notMuted": "Ba a yi bebe ba",
+  "focusSession.wouldEnd": "Da zai ƙare {time}"
 }

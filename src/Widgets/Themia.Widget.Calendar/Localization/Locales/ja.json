@@ -1,5 +1,5 @@
 {
-  "calendar.agendaEvents.label": "アジェンダのイベント数",
+  "calendar.agendaEvents.label": "予定リストの件数",
   "calendar.noUpcoming": "今後の予定はありません",
   "calendar.today": "今日",
   "common.next": "次へ",
@@ -12,7 +12,7 @@
   "widgetsA.calendar.noEvents": "予定はありません",
   "widgetsA.calendar.previous": "前へ",
   "widgetsA.calendar.settings.agendaRange.days": {
-    "other": "{count}日"
+    "other": "{count} 日"
   },
   "widgetsA.calendar.settings.agendaRange.label": "期間",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "今日と明日",
@@ -20,5 +20,40 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "週の最初の日 ({day})",
   "widgetsA.calendar.spanWithLength": "{from}～{to} ({length})",
   "widgetsA.clock.date": "{date} {weekday}",
-  "calendar.setup.sentence": "カレンダーを表示するにはアカウントを追加してください"
+  "calendar.setup.sentence": "カレンダーを表示するにはアカウントを追加してください",
+  "calendar.yearNumbers": "日付の数字",
+  "styles.calendar.events": "予定",
+  "styles.calendar.strip": "週の帯",
+  "calendar.board.doneShort": "完了",
+  "calendar.board.nothing": "今日の予定なし",
+  "calendar.board.freeDay": "空き",
+  "calendar.desc.month": "1 か月の日付と予定、誕生日",
+  "calendar.desc.week": "1 週間の日ごとの予定とその時刻、名前",
+  "calendar.desc.strip": "1 週間の日ごとの予定が入っている時間",
+  "calendar.desc.day": "1 日の予定を時刻順に表示、オンライン会議には参加ボタン付き",
+  "calendar.desc.year": "1 年の 12 か月",
+  "calendar.desc.agenda": "今後の予定を日ごとに表示",
+  "calendar.head.today": {
+    "other": "今日の予定 {count} 件"
+  },
+  "calendar.week": "第{number}週",
+  "calendar.daysLeft": {
+    "other": "残り {count} 日"
+  },
+  "calendar.nextAt": "次は {time}",
+  "calendar.nextShort": "次 {time}",
+  "calendar.nextUntil": "次は{when}",
+  "calendar.nothingUntil": "{day}まで予定なし",
+  "calendar.freeToday": "今日は空き",
+  "calendar.free": "空き",
+  "calendar.nothingPlanned": "予定なし",
+  "calendar.daysShort": "{count}日",
+  "calendar.comingAllDay": "今後、終日",
+  "calendar.birthdayWhen": "誕生日 · {when}",
+  "styles.calendar.blocks": "ブロック",
+  "styles.calendar.names": "名前付き",
+  "calendar.day.joinOnly.label": "オンライン会議のみ",
+  "calendar.hours.from": "1 日の開始時刻",
+  "calendar.hours.to": "1 日の終了時刻",
+  "calendar.shownDays": "表示する曜日"
 }

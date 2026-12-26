@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "Àkókò ojú-ìbòjú"
+  "screenTime.desc": "Bí o ṣe lo PC pẹ́ tó lónìí, lẹ́gbẹ̀ẹ́ àwọn ọjọ́ rẹ yòókù",
+  "screenTime.label": "Àkókò ojú-ìbòjú",
+  "screenTime.short": "Ojú-ìbòjú",
+  "screenTime.styleDays": "Ọjọ́ 7",
+  "screenTime.styleBar": "Ọ̀pá",
+  "screenTime.styleUsual": "Ọjọ́ 7 àti ti ìgbà gbogbo",
+  "screenTime.styleMonth": "Ọjọ́ 30",
+  "screenTime.styleApps": "Ọjọ́ tí a pín nípa áàpù"
 }

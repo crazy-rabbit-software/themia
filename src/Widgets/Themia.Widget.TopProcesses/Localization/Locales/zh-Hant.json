@@ -6,5 +6,15 @@
   "details.settings.processes.sort.cpu": "處理器",
   "details.settings.processes.sort.label": "排序依據",
   "details.processes.colMemory": "記憶體",
-  "details.settings.processes.sort.memory": "記憶體"
+  "details.settings.processes.sort.memory": "記憶體",
+  "details.processes.endTask": "結束工作",
+  "details.processes.cpu": "CPU {percent}",
+  "details.processes.count": {
+    "other": "{count} 個處理程序"
+  },
+  "details.processes.colProgram": "程式",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "處理程序",
+  "details.processes.endDenied": "Windows 不允許結束 {name}",
+  "details.processes.endDeniedWhy": "這是系統、受保護或系統管理員的處理程序，只有以系統管理員身分執行的工作管理員才能結束。"
 }

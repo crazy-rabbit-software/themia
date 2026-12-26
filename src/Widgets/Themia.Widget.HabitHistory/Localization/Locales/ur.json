@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {count} میں سے {done}"
+  "habitHistory.label": "عادات کی سرگزشت",
+  "habitHistory.desc": "آپ کی عادات کتنی باقاعدہ رہی ہیں، ہفتہ بہ ہفتہ",
+  "habitHistory.cell": "{period}: {count} میں سے {done}",
+  "habitHistory.share": "{share}، {units}",
+  "habitHistory.shareNow": "{when} {share}",
+  "habitHistory.subject": "عادات",
+  "habitHistory.styleSquares": "مربعے",
+  "habitHistory.styleRows": "ہر عادت کی ایک قطار",
+  "habitHistory.styleDots": "نقطے",
+  "habitHistory.styleBlocks": "ہر دن کے بلاکس"
 }

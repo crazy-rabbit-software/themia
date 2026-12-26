@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "দিন · ঘণ্টা · মিনিট · সেকেন্ড",
   "widgetsA.countdown.fullDateTime": "{date}, {time}-এ",
   "widgetsA.countdown.justNow": "এইমাত্র",
+  "widgetsA.countdown.menu.date": "তারিখ",
+  "widgetsA.countdown.menu.nameTooLong": "সর্বাধিক {max}টি অক্ষর",
+  "widgetsA.countdown.menu.time": "সময়",
   "widgetsA.countdown.settings.format.label": "ফরম্যাট",
   "widgetsA.countdown.settings.name.label": "নাম",
   "widgetsA.countdown.untitled": "শিরোনামহীন"

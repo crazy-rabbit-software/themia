@@ -2,9 +2,17 @@
   "barMenus.viewBar.type": "प्रकार",
   "barMenus.viewBar.labels": "लेबल",
   "shell.viewBar.typeInline": "ओळीत",
-  "shell.viewBar.typeSelect": "निवड यादी",
+  "shell.viewBar.typeSelect": "निवड सूची",
+  "shell.viewBar.typeDots": "ठिपके",
+  "shell.viewBar.typeArrows": "मागील आणि पुढील",
+  "shell.viewBar.typeCycle": "एक बटण",
   "shell.viewBar.labelsIconAndText": "आयकॉन आणि मजकूर",
   "shell.viewBar.labelsIconOnly": "फक्त आयकॉन",
   "shell.viewBar.labelsTextOnly": "फक्त मजकूर",
-  "shell.viewBar.pickTip": "{name}\nदृश्य निवडण्यासाठी क्लिक करा"
+  "shell.viewBar.pickTip": "{name}\nदृश्य निवडण्यासाठी क्लिक करा",
+  "shell.viewBar.previous": "मागील दृश्य",
+  "shell.viewBar.next": "पुढील दृश्य",
+  "shell.viewBar.previousTip": "मागील दृश्य: {name}",
+  "shell.viewBar.nextTip": "पुढील दृश्य: {name}",
+  "shell.viewBar.cycleTip": "{name}\nपुढील दृश्यासाठी क्लिक करा, {next}\nदृश्य निवडण्यासाठी राइट-क्लिक करा"
 }

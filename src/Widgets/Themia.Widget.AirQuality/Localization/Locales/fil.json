@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "Ang indeks ng kalidad ng hangin at ang antas nito",
+  "online.air.index.eu": "Indeks ng EU",
+  "online.air.index.us": "Indeks ng US",
   "online.air.label": "Kalidad ng hangin",
-  "online.air.settings.index.auto": "Awtomatiko: Europeo sa Europa",
+  "online.air.settings.index.auto": "Awtomatiko (ayon sa lokasyon)",
   "online.air.settings.index.european": "Europeo (EAQI)",
   "online.air.settings.index.label": "Indeks",
-  "online.air.settings.index.us": "US (AQI)"
+  "online.air.settings.index.us": "US (AQI)",
+  "online.air.short": "Hangin"
 }

@@ -1,18 +1,4 @@
 {
-  "$englishOnly": [
-    "tasks.head.due",
-    "tasks.due.late",
-    "tasks.phrase.late",
-    "tasks.phrase.open",
-    "tasks.phrase.today",
-    "widgetsC.tasks.menu.textFilterLong",
-    "widgetsC.tasks.readOnly",
-    "widgetsC.tasks.settings.readOnlyNote",
-    "widgetsC.tasks.settings.lists",
-    "widgetsC.tasks.settings.editLists",
-    "widgetsC.tasks.settings.list.todayCaption",
-    "widgetsC.tasks.settings.addTo.label"
-  ],
   "todo.loadingLists": "Loading lists…",
   "todo.localLists.defaultName": "My tasks",
   "todo.localLists.namePlaceholder": "List name",

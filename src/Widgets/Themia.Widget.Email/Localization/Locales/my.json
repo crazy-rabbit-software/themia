@@ -18,6 +18,6 @@
   "widgetsB.time.dateTime": "{date}၊ {time}",
   "email.setup.sentence": "သင့်မေးလ်ကို ပြရန် အကောင့်တစ်ခု ထည့်ပါ",
   "email.head.unread": {
-    "other": "{count} မဖတ်ရသေး"
+    "other": "မဖတ်ရသေး {count} စောင်"
   }
 }

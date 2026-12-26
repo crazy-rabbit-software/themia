@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "Unang araw ng linggo ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "Magdagdag ng account para ipakita ang iyong kalendaryo"
+  "calendar.setup.sentence": "Magdagdag ng account para ipakita ang iyong kalendaryo",
+  "calendar.yearNumbers": "Mga numero ng araw",
+  "styles.calendar.events": "Mga event",
+  "styles.calendar.strip": "Strip ng linggo",
+  "calendar.board.doneShort": "Tapos",
+  "calendar.board.nothing": "Walang event ngayong araw",
+  "calendar.board.freeDay": "Libre",
+  "calendar.desc.month": "Ang mga araw ng buwan kasama ang iyong mga event at kaarawan",
+  "calendar.desc.week": "Ang mga araw ng linggo kasama ang iyong mga event, mga oras at pangalan ng mga ito",
+  "calendar.desc.strip": "Gaano katagal may nakaiskedyul sa bawat araw ng linggo",
+  "calendar.desc.day": "Ang mga event sa isang araw ayon sa oras, may Sumali para sa mga online meeting",
+  "calendar.desc.year": "Ang labindalawang buwan ng taon",
+  "calendar.desc.agenda": "Ang mga paparating, araw-araw",
+  "calendar.head.today": {
+    "one": "{count} event ngayong araw",
+    "other": "{count} event ngayong araw"
+  },
+  "calendar.week": "Linggo {number}",
+  "calendar.daysLeft": {
+    "one": "{count} araw na lang",
+    "other": "{count} araw na lang"
+  },
+  "calendar.nextAt": "Susunod nang {time}",
+  "calendar.nextShort": "Susunod {time}",
+  "calendar.nextUntil": "susunod {when}",
+  "calendar.nothingUntil": "Walang event hanggang {day}",
+  "calendar.freeToday": "Libre ngayong araw",
+  "calendar.free": "libre",
+  "calendar.nothingPlanned": "Walang nakaplano",
+  "calendar.daysShort": "{count}a",
+  "calendar.comingAllDay": "Paparating, buong araw",
+  "calendar.birthdayWhen": "kaarawan · {when}",
+  "styles.calendar.blocks": "Mga block",
+  "styles.calendar.names": "May mga pangalan",
+  "calendar.day.joinOnly.label": "Mga online meeting lang",
+  "calendar.hours.from": "Nagsisimula ang araw nang",
+  "calendar.hours.to": "Nagtatapos ang araw nang",
+  "calendar.shownDays": "Mga araw ng linggo"
 }

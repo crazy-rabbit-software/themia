@@ -1,0 +1,8 @@
+{
+  "unplaced.page.name": "Ikon yang belum ditempatkan",
+  "unplaced.page.title": "Tidak di {view}",
+  "unplaced.page.search": "Cari ikon",
+  "unplaced.badge": {
+    "other": "{count} ikon desktop tidak ada di tampilan ini"
+  }
+}

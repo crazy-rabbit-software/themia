@@ -1,3 +1,14 @@
 {
-  "meeting.none": "Yaklaşan bir şey yok"
+  "nextMeeting.showPlace": "Yer",
+  "meeting.none": "Yaklaşan bir şey yok",
+  "upNext.setup.sentence": "Sonraki etkinliğinizi görmek için bir hesap ekleyin",
+  "meetings.single.label": "Sonraki etkinlik",
+  "meetings.single.desc": "Sonraki etkinliğiniz veya seçtiğiniz bir etkinlik: ne zaman, nerede, kiminle, notları ve Katıl düğmesi",
+  "meetings.which": "Gösterilen etkinlik",
+  "meetings.which.next": "Sonraki etkinlik",
+  "meetings.which.gone": "Sona ermiş bir etkinlik",
+  "meeting.left": "{time} kaldı",
+  "meeting.detail.organizer": "Düzenleyen",
+  "meeting.detail.notes": "Notlar",
+  "meeting.picked": "Etkinlik"
 }

@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "வாரத்தின் முதல் நாள் ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "உங்கள் நாட்காட்டியைக் காட்ட ஒரு கணக்கைச் சேர்க்கவும்"
+  "calendar.setup.sentence": "உங்கள் நாள்காட்டியைக் காட்ட ஒரு கணக்கைச் சேர்க்கவும்",
+  "calendar.yearNumbers": "நாள் எண்கள்",
+  "styles.calendar.events": "நிகழ்வுகள்",
+  "styles.calendar.strip": "வாரப் பட்டை",
+  "calendar.board.doneShort": "முடிந்தது",
+  "calendar.board.nothing": "இன்று எதுவும் இல்லை",
+  "calendar.board.freeDay": "ஓய்வு",
+  "calendar.desc.month": "உங்கள் நிகழ்வுகள், பிறந்தநாள்களுடன் மாதத்தின் நாட்கள்",
+  "calendar.desc.week": "உங்கள் நிகழ்வுகளின் நேரம், பெயருடன் வாரத்தின் நாட்கள்",
+  "calendar.desc.strip": "வாரத்தின் ஒவ்வொரு நாளும் எவ்வளவு நேரம் நிரம்பியுள்ளது",
+  "calendar.desc.day": "ஒரு நாளின் நிகழ்வுகள் நேர வரிசையில், ஆன்லைன் சந்திப்புகளுக்கு ‘இணை’ உடன்",
+  "calendar.desc.year": "ஆண்டின் பன்னிரண்டு மாதங்கள்",
+  "calendar.desc.agenda": "வரவிருப்பவை, நாள்வாரியாக",
+  "calendar.head.today": {
+    "one": "இன்று {count} நிகழ்வு",
+    "other": "இன்று {count} நிகழ்வுகள்"
+  },
+  "calendar.week": "வாரம் {number}",
+  "calendar.daysLeft": {
+    "one": "{count} நாள் மீதம்",
+    "other": "{count} நாட்கள் மீதம்"
+  },
+  "calendar.nextAt": "அடுத்தது {time} க்கு",
+  "calendar.nextShort": "அடுத்து {time}",
+  "calendar.nextUntil": "அடுத்து {when}",
+  "calendar.nothingUntil": "{day} வரை எதுவும் இல்லை",
+  "calendar.freeToday": "இன்று ஓய்வு",
+  "calendar.free": "ஓய்வு",
+  "calendar.nothingPlanned": "எதுவும் திட்டமிடவில்லை",
+  "calendar.daysShort": "{count}நா",
+  "calendar.comingAllDay": "வரவிருக்கிறது, நாள் முழுவதும்",
+  "calendar.birthdayWhen": "பிறந்தநாள் · {when}",
+  "styles.calendar.blocks": "தொகுதிகள்",
+  "styles.calendar.names": "பெயர்களுடன்",
+  "calendar.day.joinOnly.label": "ஆன்லைன் சந்திப்புகள் மட்டும்",
+  "calendar.hours.from": "நாள் தொடங்கும் நேரம்",
+  "calendar.hours.to": "நாள் முடியும் நேரம்",
+  "calendar.shownDays": "வாரத்தின் நாட்கள்"
 }

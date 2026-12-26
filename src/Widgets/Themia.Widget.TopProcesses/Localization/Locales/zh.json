@@ -6,5 +6,15 @@
   "details.settings.processes.sort.cpu": "处理器",
   "details.settings.processes.sort.label": "排序依据",
   "details.processes.colMemory": "内存",
-  "details.settings.processes.sort.memory": "内存"
+  "details.settings.processes.sort.memory": "内存",
+  "details.processes.endTask": "结束任务",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "other": "{count} 个进程"
+  },
+  "details.processes.colProgram": "程序",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "进程",
+  "details.processes.endDenied": "Windows 不允许结束 {name}",
+  "details.processes.endDeniedWhy": "它是系统进程、受保护的进程或管理员进程，只有以管理员身份运行的任务管理器才能将其结束。"
 }

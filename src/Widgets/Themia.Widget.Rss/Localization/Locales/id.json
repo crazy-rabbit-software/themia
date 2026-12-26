@@ -10,5 +10,10 @@
   "widgetsC.rss.settings.source.label": "Tampilkan sumber",
   "widgetsC.rss.settings.preview.label": "Tampilkan pratinjau",
   "widgetsC.rss.settings.date.label": "Tampilkan tanggal",
-  "widgetsC.rss.menu.address": "Alamat"
+  "widgetsC.rss.menu.address": "Alamat",
+  "rss.head.title": "Berita",
+  "rss.phrase.today": "{count} hari ini",
+  "rss.head.headlines": {
+    "other": "{count} berita utama"
+  }
 }

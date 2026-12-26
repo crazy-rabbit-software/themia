@@ -2,9 +2,15 @@
   "common.cut": "ಕತ್ತರಿಸು",
   "common.paste": "ಅಂಟಿಸು",
   "notes.deleteTitle": "ಟಿಪ್ಪಣಿ ಅಳಿಸು",
+  "notes.deleted": "ಈ ಟಿಪ್ಪಣಿಯನ್ನು ಅಳಿಸಲಾಗಿದೆ",
+  "notes.deletedShort": "ಅಳಿಸಲಾಗಿದೆ",
+  "notes.edited": "{when} ಎಡಿಟ್ ಮಾಡಲಾಗಿದೆ",
+  "notes.editedYesterday": "ನಿನ್ನೆ ಎಡಿಟ್ ಮಾಡಲಾಗಿದೆ",
+  "notes.notSavedTrying": "ಉಳಿಸಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲಾಗುತ್ತಿದೆ",
   "notes.namePlaceholder": "ಟಿಪ್ಪಣಿಯ ಶೀರ್ಷಿಕೆ",
   "notes.newName": "ಹೊಸ ಟಿಪ್ಪಣಿ",
   "notes.newNote": "ಹೊಸ ಟಿಪ್ಪಣಿ",
+  "notes.openLink": "ಲಿಂಕ್ ತೆರೆ",
   "notes.placeholder": "ನಿನ್ನ ಟಿಪ್ಪಣಿಗಳನ್ನು ಇಲ್ಲಿ ಬರೆ...",
   "widget.notes.fmt.bold": "ದಪ್ಪ",
   "widget.notes.fmt.bullet": "ಬುಲೆಟ್ ಪಟ್ಟಿ",
@@ -21,14 +27,24 @@
   "widgetsC.notes.deleteConfirmTitle": "ಈ ಟಿಪ್ಪಣಿಯನ್ನು ಅಳಿಸಬೇಕೇ?",
   "widgetsC.notes.deleteNoteEllipsis": "ಟಿಪ್ಪಣಿ ಅಳಿಸು…",
   "widgetsC.notes.editor.headingTip": "ಶೀರ್ಷಿಕೆ (H1, H2, H3, ಮುಖ್ಯ ಪಠ್ಯ)",
-  "widgetsC.notes.editor.redo": "ಮತ್ತೆ ಮಾಡು",
+  "widgetsC.notes.editor.redo": "ಮರುಮಾಡು",
   "widgetsC.notes.editor.undo": "ರದ್ದುಗೊಳಿಸು",
+  "widgetsC.notes.moreOptions": "ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳು",
   "widgetsC.notes.renameEllipsis": "ಮರುಹೆಸರಿಸು…",
   "widgetsC.notes.settings.clear.confirmBody": "ಅದರಲ್ಲಿ ಬರೆದಿರುವ ಎಲ್ಲವನ್ನೂ ಅಳಿಸಲಾಗುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲು ಆಗುವುದಿಲ್ಲ.",
+  "widgetsC.notes.settings.clear.nothing": "ಟಿಪ್ಪಣಿ ಖಾಲಿಯಾಗಿದೆ",
   "widgetsC.notes.settings.clear.label": "ಟಿಪ್ಪಣಿ ತೆರವುಗೊಳಿಸು",
   "widgetsC.notes.settings.noNotes": "ಈ PC ಯಲ್ಲಿ ಇನ್ನೂ ಯಾವುದೇ ಟಿಪ್ಪಣಿಗಳಿಲ್ಲ.",
   "widgetsC.notes.settings.note": "ಟಿಪ್ಪಣಿ",
   "widgetsC.notes.settings.shownDeleted": "ಈ ವಿಜೆಟ್ ತೋರಿಸುತ್ತಿದ್ದ ಟಿಪ್ಪಣಿಯನ್ನು ಅಳಿಸಲಾಗಿದೆ. ಬೇರೊಂದನ್ನು ಆಯ್ಕೆಮಾಡು, ಅಥವಾ ಹೊಸದನ್ನು ಮಾಡು.",
   "widgetsC.notes.unavailable": "ಟಿಪ್ಪಣಿಗಳು ಲಭ್ಯವಿಲ್ಲ.",
-  "widgetsC.notes.unreadable": "ಈ ಟಿಪ್ಪಣಿಯನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ."
+  "widgetsC.notes.unreadable": "ಈ ಟಿಪ್ಪಣಿಯನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ.",
+  "notes.left": {
+    "one": "{count} ಉಳಿದಿದೆ",
+    "other": "{count} ಉಳಿದಿವೆ"
+  },
+  "notes.head.count": {
+    "one": "{count} ಟಿಪ್ಪಣಿ",
+    "other": "{count} ಟಿಪ್ಪಣಿಗಳು"
+  }
 }

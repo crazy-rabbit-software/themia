@@ -1,1 +1,3 @@
-{}
+{
+  "signIn.noLoopbackPort": "Niciunul dintre porturile la care poate reveni această conectare nu este liber. Închide ce le folosește și începe din nou."
+}

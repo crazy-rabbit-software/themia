@@ -1,8 +1,10 @@
 {
-  "settingsMenu.gameMode": "ফুল স্ক্রিনে থামান",
+  "settingsMenu.gameMode": "ফুল-স্ক্রিন অ্যাপের সময় থামান",
   "settingsMenu.findLanguage": "ভাষা খুঁজুন",
   "settingsMenu.exportSettings": "সেটিংস এক্সপোর্ট করুন",
   "settingsMenu.importSettings": "সেটিংস ইমপোর্ট করুন",
+  "settingsMenu.exportHolds": "ভিউ, উইজেট ও পছন্দ; অ্যাকাউন্ট বা নোট নয়।",
+  "settingsMenu.importReplaces": "এটি আপনার বর্তমান সেটিংস প্রতিস্থাপন করে: প্রতিটি ভিউ ও উইজেট, চেহারা ও পছন্দ।",
   "settingsMenu.resetAll": "সব সেটিংস রিসেট করুন…",
   "settingsMenu.reset": "রিসেট",
   "settingsMenu.exported": "{file} হিসেবে সংরক্ষিত",

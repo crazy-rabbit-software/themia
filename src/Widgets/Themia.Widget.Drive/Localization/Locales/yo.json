@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "Àyè àti ètò fáìlì díráìfù kan, títí kan àwọn díráìfù tí a so pọ̀",
-  "drives.drive.label": "Díráìfù"
+  "drives.drive.label": "Díráìfù",
+  "drives.usbStick.label": "Ọ̀pá USB",
+  "drives.usbStick.desc": "Ọ̀pá USB, káàdì tàbí dísìkì ìta kan: àyè rẹ̀, pẹ̀lú Yọ jáde",
+  "drives.networkDrive.label": "Díráìfù nẹ́tíwọ̀ọ̀kì",
+  "drives.networkDrive.desc": "Díráìfù nẹ́tíwọ̀ọ̀kì kan tí a so mọ́ ọn: àyè rẹ̀, tàbí ìdí tí a kò fi lè dé e",
+  "drives.nothingPlugged": "Kò sí ohun tí a so mọ́ ọn",
+  "drives.noShare": "Kò sí díráìfù nẹ́tíwọ̀ọ̀kì",
+  "drives.first": "Èyí àkọ́kọ́ tó wà níbẹ̀",
+  "drives.shows": "Ó ń fihàn",
+  "drive.lead.free": "{space} ṣófo",
+  "drive.context.of": "nínú {space}",
+  "drive.used.alone": "tí a ti lò",
+  "drive.context.used": "a ti lo {space}"
 }

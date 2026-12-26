@@ -1,16 +1,28 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "mixer.cfg.activeLabel": "Hanya apl yang sedang bermain",
+  "mixer.cfg.activeLabel": "Hanya apl yang sedang berbunyi",
   "mixer.cfg.iconsLabel": "Ikon apl",
   "mixer.cfg.systemLabel": "Bunyi sistem",
+  "mixer.countPlaying": {
+    "other": "{count} berbunyi"
+  },
   "mixer.empty": "Tiada apl memainkan audio",
+  "mixer.head.playing": {
+    "other": "{count} apl berbunyi"
+  },
+  "mixer.noOutput": "Tiada output",
+  "mixer.noSound": "Tiada bunyi",
+  "mixer.noneShort": "Tiada apl berbunyi",
+  "mixer.notAvailable": "Tidak tersedia",
+  "mixer.notConnected": "Tidak disambungkan",
+  "mixer.playingWord": "berbunyi",
   "mixer.systemSounds": "Bunyi sistem",
   "mixer.unknownApp": "Apl tidak diketahui",
   "widgetsA.catalog.mixer.description": "Kelantangan bagi setiap apl yang memainkan bunyi",
   "widgetsA.catalog.mixer.label": "Pengadun",
   "widgetsB.mixer.deviceMissing": "{device} tidak disambungkan",
   "widgetsB.mixer.noDevice": "Tiada peranti output",
-  "widgetsB.mixer.notPlaying": "{name} (tidak bermain)",
+  "widgetsB.mixer.notPlaying": "{name} (tidak berbunyi)",
   "widgetsB.mixer.unavailable": "Bunyi tidak tersedia",
   "widgetsB.settings.mixer.groupByApp.label": "Satu baris bagi setiap apl",
   "widgetsB.settings.mixer.note": "Klik pengadun, kemudian ↑ dan ↓ memilih baris, ← dan → mengubahnya, M meredam."

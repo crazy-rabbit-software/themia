@@ -1,1 +1,9 @@
-{}
+{
+  "text.label": "ጽሑፍ",
+  "text.desc": "የራስዎ ቃላት፣ በትልቅ ወይም በትንሽ",
+  "text.why": "ቃላትዎን ያክሉ",
+  "text.weight": "ውፍረት",
+  "text.semibold": "ከፊል ደማቅ",
+  "text.regular": "መደበኛ",
+  "text.sample": "በ14:00 እመለሳለሁ\nምሳ፣ ከዚያ የጥርስ ሐኪም።"
+}

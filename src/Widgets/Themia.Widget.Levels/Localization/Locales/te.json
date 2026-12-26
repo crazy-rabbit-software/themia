@@ -1,4 +1,8 @@
 {
+  "volume.noOutput": "అవుట్‌పుట్ లేదు",
+  "volume.notAvailable": "అందుబాటులో లేదు",
+  "volume.notConnected": "కనెక్ట్ చేయబడలేదు",
+  "volume.sound": "ధ్వని",
   "widget.volume.label": "వాల్యూమ్",
   "widgetsA.catalog.volume.description": "మాస్టర్ అవుట్‌పుట్ స్థాయి మరియు మ్యూట్",
   "widgetsC.volume.noDevice": "అవుట్‌పుట్ పరికరం లేదు",
@@ -6,10 +10,13 @@
   "widgetsC.volume.settings.allow.label": "మార్పులను అనుమతించు",
   "widgetsC.volume.settings.keysNote": "టైల్‌పై క్లిక్ చేయండి, ఆపై బాణం కీలు లేదా + మరియు − ఉపయోగించండి; M మ్యూట్ చేస్తుంది.",
   "widgetsC.volume.unavailable": "ధ్వని అందుబాటులో లేదు",
+  "brightness.noScreen": "స్క్రీన్ లేదు",
+  "brightness.noScreenToDim": "మసకబార్చడానికి స్క్రీన్ లేదు",
+  "brightness.screen": "స్క్రీన్",
   "panels.brightness.all": "అన్ని స్క్రీన్‌లు",
   "panels.brightness.desc": "డిస్‌ప్లే ప్రకాశం కోసం ఒక స్లైడర్",
   "panels.brightness.label": "ప్రకాశం",
-  "panels.brightness.none": "సెట్ చేయడానికి డిస్‌ప్లే ప్రకాశం లేదు",
+  "panels.brightness.none": "ఇక్కడ ప్రకాశం తగ్గించగల స్క్రీన్ ఏదీ లేదు",
   "panels.brightness.own": "ఇది ఉన్న స్క్రీన్ మాత్రమే",
   "panels.brightness.ownNone": "ఈ డిస్‌ప్లే ప్రకాశాన్ని సెట్ చేయడం సాధ్యం కాదు",
   "panels.brightness.screensLabel": "ఇది మసకబార్చే స్క్రీన్‌లు"

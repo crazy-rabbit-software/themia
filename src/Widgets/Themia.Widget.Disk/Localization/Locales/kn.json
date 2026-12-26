@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "ಪ್ರತಿ ಸೆಕೆಂಡಿಗೆ ಡಿಸ್ಕ್ ಓದುವಿಕೆ ಮತ್ತು ಬರೆಯುವಿಕೆ",
-  "widgetsA.catalog.disk.label": "ಡಿಸ್ಕ್"
+  "widgetsA.catalog.disk.label": "ಡಿಸ್ಕ್",
+  "widgetsA.catalog.diskRead.description": "ಡ್ರೈವ್‌ನಲ್ಲಿ ಪ್ರತಿ ಸೆಕೆಂಡಿನ ಓದುವಿಕೆ",
+  "widgetsA.catalog.diskRead.label": "ಡಿಸ್ಕ್ ಓದುವಿಕೆ",
+  "widgetsA.catalog.diskWrite.description": "ಡ್ರೈವ್‌ನಲ್ಲಿ ಪ್ರತಿ ಸೆಕೆಂಡಿನ ಬರೆಯುವಿಕೆ",
+  "widgetsA.catalog.diskWrite.label": "ಡಿಸ್ಕ್ ಬರೆಯುವಿಕೆ",
+  "disk.readMark": "ಓ",
+  "disk.writeMark": "ಬ"
 }

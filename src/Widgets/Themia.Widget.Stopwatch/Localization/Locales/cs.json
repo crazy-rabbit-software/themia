@@ -9,5 +9,8 @@
   "stopwatch.reset": "Vynulovat",
   "stopwatch.lapNumber": "Mezičas {n}",
   "stopwatch.noLaps": "Zatím žádné mezičasy",
-  "stopwatch.paused": "Pozastaveno"
+  "stopwatch.paused": "Pozastaveno",
+  "stopwatch.lapTime": "Mezičas {n}, {time}",
+  "stopwatch.pausedLapTime": "Pozastaveno, mezičas {n}, {time}",
+  "stopwatch.pausedLap": "Pozastaveno, mezičas {n}"
 }

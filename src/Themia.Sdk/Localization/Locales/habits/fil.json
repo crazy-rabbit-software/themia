@@ -1,9 +1,10 @@
 {
-  "widgetsB.settings.habits.intervalLabel": "Pagitan",
+  "widgetsB.settings.habits.intervalLabel": "Interval",
   "widgetsB.settings.habits.listNamePlaceholder": "Pangalan ng listahan",
   "widgetsB.habits.dotDone": "{period}: tapos",
   "widgetsB.habits.dotNotDone": "{period}: hindi tapos",
   "widgetsB.habits.empty": "Wala pang gawi",
+  "widgetsB.habits.emptyShort": "Walang gawi",
   "widgetsB.habits.unavailable": "Hindi available ang mga gawi",
   "widgetsB.habits.unreadable": "Hindi mabasa ang mga listahan ng gawi",
   "widgetsB.habits.listDeleted": "Binura ang listahan ng gawi na ito.\nPumili ng listahan sa menu ng widget na ito sa edit mode.",

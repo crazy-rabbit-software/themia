@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "Saiti mai sauri",
+  "toggles.kind.desc": "Yana sauya ɗaya daga cikin saituna masu sauri na Windows kai tsaye a nan",
+  "toggles.target.label": "Yana sauya",
   "toggles.wifi.label": "Kunna/kashe Wi-Fi",
   "toggles.wifi.desc": "Yana kunna ko kashe rediyon Wi-Fi",
   "toggles.bluetooth.label": "Kunna/kashe Bluetooth",
@@ -20,7 +23,7 @@
   "toggles.rotationLock.label": "Kunna/kashe kulle juyawa",
   "toggles.rotationLock.desc": "Yana hana allo juyawa tare da na'urar",
   "toggles.energySaver.label": "Kunna/kashe mai adana wuta",
-  "toggles.energySaver.desc": "Yana adana wuta ta hanyar rage aikin bango",
+  "toggles.energySaver.desc": "Yana adana wuta ta hanyar rage ayyukan da ke gudana a baya",
   "toggles.doNotDisturb.label": "Kunna/kashe kar a dame ni",
   "toggles.doNotDisturb.desc": "Yana riƙe tutocin sanarwa",
   "toggles.gameMode.label": "Kunna/kashe yanayin wasa",

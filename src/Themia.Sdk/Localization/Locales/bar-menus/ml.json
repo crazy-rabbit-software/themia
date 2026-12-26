@@ -5,6 +5,7 @@
   "barMenus.viewBar": "കാഴ്ച ബാർ",
   "barMenus.viewBar.position": "സ്ഥാനം",
   "barMenus.viewBar.size": "വലുപ്പം",
+  "barMenus.viewBar.onBar": "ബാറിലെ കാഴ്ചകൾ",
   "barMenus.view.deleteQuestion": "“{name}” ഇല്ലാതാക്കണോ?",
   "barMenus.view.deleteDetail": "അതിന്റെ വിജറ്റുകളും ഒപ്പം പോകും ({widgets}). പഴയപടിയാക്കിയാൽ എല്ലാം തിരികെ വരും."
 }

@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "زمان استفاده"
+  "screenTime.desc": "امروز چه مدت از رایانه استفاده کردید، در کنار روزهای دیگر",
+  "screenTime.label": "زمان استفاده",
+  "screenTime.short": "استفاده",
+  "screenTime.styleDays": "۷ روز",
+  "screenTime.styleBar": "نوار",
+  "screenTime.styleUsual": "۷ روز و میزان معمول",
+  "screenTime.styleMonth": "۳۰ روز",
+  "screenTime.styleApps": "روزها به تفکیک برنامه"
 }

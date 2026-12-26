@@ -1,1 +1,9 @@
-{}
+{
+  "text.label": "Texte",
+  "text.desc": "Vos propres mots, en grand ou en petit",
+  "text.why": "Ajoutez vos mots",
+  "text.weight": "Graisse",
+  "text.semibold": "Semi-gras",
+  "text.regular": "Normal",
+  "text.sample": "De retour à 14 h\nDéjeuner, puis dentiste."
+}

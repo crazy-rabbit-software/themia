@@ -1,0 +1,5 @@
+{
+  "links.secondsAgo": "πριν από {count} δευτ.",
+  "links.minutesAgo": "πριν από {count} λεπτά",
+  "links.dayAndTime": "{day}, {time}"
+}

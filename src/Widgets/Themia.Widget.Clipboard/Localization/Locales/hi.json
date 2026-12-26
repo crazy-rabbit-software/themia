@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "इतिहास साफ़ करें",
+  "clipboard.head.entries": {
+    "one": "{count} आइटम",
+    "other": "{count} आइटम"
+  },
   "widgetsA.catalog.clipboard.description": "हाल में आपने जो कॉपी किया",
   "widgetsA.catalog.clipboard.label": "क्लिपबोर्ड",
   "widgetsA.clipboard.clearConfirm.body": "इस सूची की हर चीज़ भुला दी जाएगी। इसे पूर्ववत नहीं किया जा सकता, और यह क्लिपबोर्ड पर अभी मौजूद चीज़ को नहीं बदलता।",

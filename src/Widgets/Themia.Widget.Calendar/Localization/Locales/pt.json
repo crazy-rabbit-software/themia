@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "Primeiro dia da semana ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "Adicione uma conta para ver sua agenda"
+  "calendar.setup.sentence": "Adicione uma conta para ver seu calendário",
+  "calendar.yearNumbers": "Números dos dias",
+  "styles.calendar.events": "Eventos",
+  "styles.calendar.strip": "Faixa da semana",
+  "calendar.board.doneShort": "Pronto",
+  "calendar.board.nothing": "Nada hoje",
+  "calendar.board.freeDay": "Livre",
+  "calendar.desc.month": "Os dias do mês com seus eventos e aniversários",
+  "calendar.desc.week": "Os dias da semana com seus eventos, horários e nomes",
+  "calendar.desc.strip": "Quanto tempo de cada dia da semana está ocupado",
+  "calendar.desc.day": "Os eventos de um dia em ordem de horário, com Entrar para reuniões online",
+  "calendar.desc.year": "Os doze meses do ano",
+  "calendar.desc.agenda": "O que vem pela frente, dia a dia",
+  "calendar.head.today": {
+    "one": "{count} evento hoje",
+    "other": "{count} eventos hoje"
+  },
+  "calendar.week": "Semana {number}",
+  "calendar.daysLeft": {
+    "one": "{count} dia restante",
+    "other": "{count} dias restantes"
+  },
+  "calendar.nextAt": "Próximo às {time}",
+  "calendar.nextShort": "Próximo {time}",
+  "calendar.nextUntil": "próximo {when}",
+  "calendar.nothingUntil": "Nada até {day}",
+  "calendar.freeToday": "Livre hoje",
+  "calendar.free": "livre",
+  "calendar.nothingPlanned": "Nada planejado",
+  "calendar.daysShort": "{count} d",
+  "calendar.comingAllDay": "A seguir, dia inteiro",
+  "calendar.birthdayWhen": "aniversário · {when}",
+  "styles.calendar.blocks": "Blocos",
+  "styles.calendar.names": "Com nomes",
+  "calendar.day.joinOnly.label": "Somente reuniões online",
+  "calendar.hours.from": "O dia começa às",
+  "calendar.hours.to": "O dia termina às",
+  "calendar.shownDays": "Dias da semana"
 }

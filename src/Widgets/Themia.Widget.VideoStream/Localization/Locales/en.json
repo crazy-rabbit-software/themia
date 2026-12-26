@@ -1,13 +1,4 @@
 {
-  "$englishOnly": [
-    "videoStream.noPicture",
-    "videoStream.noPictureShort",
-    "videoStream.noStream",
-    "videoStream.pausedAt",
-    "videoStream.reconnecting",
-    "videoStream.refused",
-    "videoStream.unavailable"
-  ],
   "videoStream.connecting": "Connecting",
   "videoStream.fitStretch": "Stretch",
   "videoStream.noPicture": "No picture for {time}",

@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "त्वरित सेटिंग",
+  "toggles.kind.desc": "Windows की एक त्वरित सेटिंग को सीधे यहीं से बदलता है",
+  "toggles.target.label": "क्या बदले",
   "toggles.wifi.label": "Wi-Fi चालू/बंद",
   "toggles.wifi.desc": "Wi-Fi रेडियो चालू या बंद करता है",
   "toggles.bluetooth.label": "Bluetooth चालू/बंद",

@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "使用我的位置",
+  "shell.place.myLocation": "我的位置",
+  "shell.place.deviceLocating": "正在查找你的位置…",
+  "shell.place.deviceDenied": "位置已在 Windows 设置中关闭",
+  "shell.place.deviceUnavailable": "Windows 目前找不到你的位置",
+  "shell.place.deviceSettings": "位置设置"
+}

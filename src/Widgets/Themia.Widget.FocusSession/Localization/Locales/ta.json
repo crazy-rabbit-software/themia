@@ -3,7 +3,14 @@
   "panels.focus.end": "அமர்வை முடி",
   "panels.focus.label": "கவன அமர்வு",
   "panels.focus.lengthLabel": "நீளம்",
-  "panels.focus.quietLabel": "தொந்தரவு செய்ய வேண்டாம் என்பதை இயக்கு",
+  "panels.focus.quietLabel": "தொந்தரவு செய்ய வேண்டாம்",
   "panels.focus.start": "தொடங்கு",
-  "panels.focus.windows": "Windows கவன அமர்வு இயக்கத்தில் உள்ளது"
+  "panels.focus.windows": "Windows கவன அமர்வு இயக்கத்தில் உள்ளது",
+  "focusSession.short": "கவனம்",
+  "focusSession.windowsShort": "Windows இல் இயக்கம்",
+  "focusSession.ends": "{time} க்கு முடியும்",
+  "focusSession.until": "{time} வரை",
+  "focusSession.untilNotMuted": "{time} வரை, ஒலியடக்கவில்லை",
+  "focusSession.notMuted": "ஒலியடக்கவில்லை",
+  "focusSession.wouldEnd": "முடியக்கூடியது {time}"
 }

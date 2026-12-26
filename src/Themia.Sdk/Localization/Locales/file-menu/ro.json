@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "Păstrează mereu pe acest dispozitiv",
   "widgetsB.folder.moreOptions": "Afișează mai multe opțiuni",
   "widgetsB.folder.new": "Nou",
-  "ctxMenu.folder": "Folder"
+  "ctxMenu.folder": "Folder",
+  "shell.menu.editMode": "Mod de editare",
+  "desktop.menu.pasteShortcut": "Lipește comanda rapidă",
+  "desktop.drop.copy": "Copiază aici",
+  "desktop.drop.move": "Mută aici",
+  "desktop.drop.shortcuts": "Creează comenzi rapide aici",
+  "desktop.menu.newShortcut": "Comandă rapidă",
+  "desktop.menu.displaySettings": "Setări afișaj",
+  "desktop.menu.personalise": "Personalizează",
+  "desktop.menu.openInTerminal": "Deschide în Terminal"
 }

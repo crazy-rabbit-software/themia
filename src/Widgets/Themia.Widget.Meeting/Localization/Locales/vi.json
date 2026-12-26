@@ -1,3 +1,14 @@
 {
-  "meeting.none": "Không có sự kiện sắp tới"
+  "nextMeeting.showPlace": "Địa điểm",
+  "meeting.none": "Không có sự kiện sắp tới",
+  "upNext.setup.sentence": "Thêm tài khoản để hiển thị sự kiện tiếp theo của bạn",
+  "meetings.single.label": "Sự kiện tiếp theo",
+  "meetings.single.desc": "Sự kiện tiếp theo hoặc sự kiện bạn chọn: thời gian, địa điểm, người tham dự, ghi chú và nút Tham gia",
+  "meetings.which": "Sự kiện hiển thị",
+  "meetings.which.next": "Sự kiện tiếp theo",
+  "meetings.which.gone": "Một sự kiện đã kết thúc",
+  "meeting.left": "còn {time}",
+  "meeting.detail.organizer": "Người tổ chức",
+  "meeting.detail.notes": "Ghi chú",
+  "meeting.picked": "Sự kiện"
 }

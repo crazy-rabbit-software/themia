@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "विजेट गैलरी",
+  "widgetGallery.categories": "श्रेणियाँ",
+  "widgetGallery.results": "परिणाम",
+  "widgetGallery.hint": "जोड़ने के लिए किसी विजेट पर क्लिक करें या उसे खींचें",
+  "widgetGallery.hintShort": "जोड़ने के लिए क्लिक करें या खींचें",
+  "widgetGallery.cards": "कार्ड",
+  "widgetGallery.edit": "गैलरी संपादित करें",
+  "widgetGallery.editDone": "संपादन पूरा",
+  "widgetGallery.editSave": "सहेजें",
+  "widgetGallery.editUndo": "पूर्ववत करें",
+  "widgetGallery.editRedo": "फिर से करें",
+  "widgetGallery.editAddColumn": "कॉलम जोड़ें",
+  "widgetGallery.editRemoveColumn": "कॉलम निकालें",
+  "widgetGallery.editColumnEdge": "कॉलम की चौड़ाई सेट करने के लिए खींचें",
+  "widgetGallery.editColumnWidth": "ब्लॉक में कॉलम की चौड़ाई",
+  "widgetGallery.editNarrower": "एक ब्लॉक सँकरा",
+  "widgetGallery.editWider": "एक ब्लॉक चौड़ा",
+  "widgetGallery.editBlocks": {
+    "one": "{count} ब्लॉक",
+    "other": "{count} ब्लॉक"
+  },
+  "widgetGallery.editAddSection": "अनुभाग जोड़ें",
+  "widgetGallery.editRemoveSection": "अनुभाग निकालें",
+  "widgetGallery.editSectionUp": "अनुभाग ऊपर ले जाएँ",
+  "widgetGallery.editSectionDown": "अनुभाग नीचे ले जाएँ",
+  "widgetGallery.editTitle": "अनुभाग का शीर्षक",
+  "widgetGallery.editAddWidget": "विजेट जोड़ें",
+  "widgetGallery.editRemoveWidget": "विजेट निकालें",
+  "widgetGallery.editResize": "आकार बदलने के लिए खींचें",
+  "widgetGallery.editNotPlaced": "अभी नहीं रखा गया",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} टैब सहेजा नहीं गया",
+    "other": "{count} टैब सहेजे नहीं गए"
+  },
+  "widgetGallery.editSaved": "सहेजा गया",
+  "widgetGallery.editNoSource": "सोर्स ट्री इस PC पर नहीं है"
+}

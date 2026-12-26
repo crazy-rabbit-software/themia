@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "ಭಾಷೆ ಹುಡುಕು",
   "settingsMenu.exportSettings": "ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ರಫ್ತು ಮಾಡು",
   "settingsMenu.importSettings": "ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಆಮದು ಮಾಡು",
+  "settingsMenu.exportHolds": "ವೀಕ್ಷಣೆಗಳು, ವಿಜೆಟ್‌ಗಳು ಮತ್ತು ಆದ್ಯತೆಗಳು; ಖಾತೆಗಳು ಅಥವಾ ಟಿಪ್ಪಣಿಗಳು ಅಲ್ಲ.",
+  "settingsMenu.importReplaces": "ಇದು ನಿನ್ನ ಪ್ರಸ್ತುತ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಬದಲಾಯಿಸುತ್ತದೆ: ಪ್ರತಿ ವೀಕ್ಷಣೆ ಮತ್ತು ವಿಜೆಟ್, ಗೋಚರತೆ ಮತ್ತು ಆದ್ಯತೆಗಳು.",
   "settingsMenu.resetAll": "ಎಲ್ಲಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಮರುಹೊಂದಿಸು…",
   "settingsMenu.reset": "ಮರುಹೊಂದಿಸು",
   "settingsMenu.exported": "{file} ಆಗಿ ಉಳಿಸಲಾಗಿದೆ",

@@ -8,5 +8,8 @@
   "stopwatch.reset": "重設",
   "stopwatch.lapNumber": "第 {n} 圈",
   "stopwatch.noLaps": "尚無計圈",
-  "stopwatch.paused": "已暫停"
+  "stopwatch.paused": "已暫停",
+  "stopwatch.lapTime": "第 {n} 圈，{time}",
+  "stopwatch.pausedLapTime": "已暫停，第 {n} 圈，{time}",
+  "stopwatch.pausedLap": "已暫停，第 {n} 圈"
 }

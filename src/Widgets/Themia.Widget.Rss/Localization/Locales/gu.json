@@ -10,5 +10,11 @@
   "widgetsC.rss.settings.source.label": "સ્રોત બતાવો",
   "widgetsC.rss.settings.preview.label": "પૂર્વાવલોકન બતાવો",
   "widgetsC.rss.settings.date.label": "તારીખ બતાવો",
-  "widgetsC.rss.menu.address": "સરનામું"
+  "widgetsC.rss.menu.address": "સરનામું",
+  "rss.head.title": "સમાચાર",
+  "rss.phrase.today": "આજે {count}",
+  "rss.head.headlines": {
+    "one": "{count} હેડલાઇન",
+    "other": "{count} હેડલાઇન્સ"
+  }
 }

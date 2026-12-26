@@ -2,7 +2,21 @@
   "mixer.cfg.activeLabel": "केवल अभी चल रहे ऐप",
   "mixer.cfg.iconsLabel": "ऐप आइकन",
   "mixer.cfg.systemLabel": "सिस्टम ध्वनियाँ",
+  "mixer.countPlaying": {
+    "one": "{count} चल रहा है",
+    "other": "{count} चल रहे हैं"
+  },
   "mixer.empty": "कोई ऐप ऑडियो नहीं चला रहा",
+  "mixer.head.playing": {
+    "one": "{count} ऐप चल रहा है",
+    "other": "{count} ऐप चल रहे हैं"
+  },
+  "mixer.noOutput": "आउटपुट नहीं",
+  "mixer.noSound": "ध्वनि नहीं",
+  "mixer.noneShort": "कोई ऐप नहीं चल रहा",
+  "mixer.notAvailable": "उपलब्ध नहीं",
+  "mixer.notConnected": "कनेक्ट नहीं",
+  "mixer.playingWord": "चल रहा है",
   "mixer.systemSounds": "सिस्टम ध्वनियाँ",
   "mixer.unknownApp": "अज्ञात ऐप",
   "widgetsA.catalog.mixer.description": "ध्वनि चलाने वाले हर ऐप का वॉल्यूम",

@@ -67,6 +67,11 @@
   "details.gpu.clock": "GPU saat hızı",
   "details.gpu.memoryClock": "Bellek saat hızı",
   "details.settings.gpu.adapter.label": "Bağdaştırıcı",
+  "details.cpu.speed": "Hız",
+  "details.memory.inUse": "Kullanımda",
+  "details.gpu.dedicated": "Ayrılmış bellek",
+  "details.network.download": "İndirme",
+  "details.battery.status": "Durum",
   "details.gpu.adapterMissing": "Seçilen grafik bağdaştırıcısı burada değil",
   "details.gpu.noAdapter": "Okunacak grafik bağdaştırıcısı yok",
   "details.disk.drive": "Sürücü",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "Kapasite",
   "details.drive.fileSystem": "Dosya sistemi",
   "details.drive.free": "Boş",
-  "details.drive.used": "Kullanılan"
+  "details.drive.used": "Kullanılan",
+  "details.drive.type": "Tür"
 }

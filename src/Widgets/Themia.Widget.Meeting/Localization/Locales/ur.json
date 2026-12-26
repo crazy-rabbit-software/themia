@@ -1,3 +1,14 @@
 {
-  "meeting.none": "آگے کچھ نہیں"
+  "nextMeeting.showPlace": "مقام",
+  "meeting.none": "آگے کچھ نہیں",
+  "upNext.setup.sentence": "اپنی اگلی تقریب دکھانے کے لیے اکاؤنٹ شامل کریں",
+  "meetings.single.label": "اگلی تقریب",
+  "meetings.single.desc": "آپ کی اگلی یا منتخب کردہ تقریب: کب، کہاں، کس کے ساتھ، اس کے نوٹس اور شامل ہونے کا بٹن",
+  "meetings.which": "کون سی تقریب",
+  "meetings.which.next": "اگلی تقریب",
+  "meetings.which.gone": "ایک گزری ہوئی تقریب",
+  "meeting.left": "{time} باقی",
+  "meeting.detail.organizer": "منتظم",
+  "meeting.detail.notes": "نوٹس",
+  "meeting.picked": "تقریب"
 }

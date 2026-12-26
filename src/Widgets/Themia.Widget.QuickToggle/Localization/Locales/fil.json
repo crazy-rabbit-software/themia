@@ -1,5 +1,8 @@
 {
-  "toggles.wifi.label": "Wi-Fi on/off",
+  "toggles.kind.label": "Mabilisang setting",
+  "toggles.kind.desc": "Binabago ang isa sa mga mabilisang setting ng Windows nang direkta mula sa desktop",
+  "toggles.target.label": "Binabago",
+  "toggles.wifi.label": "I-on/i-off ang Wi-Fi",
   "toggles.wifi.desc": "Ino-on o ino-off ang Wi-Fi radio",
   "toggles.bluetooth.label": "I-on/i-off ang Bluetooth",
   "toggles.bluetooth.desc": "Ino-on o ino-off ang Bluetooth radio",

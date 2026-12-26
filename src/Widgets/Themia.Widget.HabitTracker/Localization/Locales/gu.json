@@ -9,6 +9,10 @@
   "widgetsB.habits.stateDone": "{name}, {when} પૂર્ણ",
   "widgetsB.habits.stateNotDone": "{name}, {when} પૂર્ણ નથી",
   "widgetsB.habits.untitled": "શીર્ષક વિનાની આદત",
-  "widgetsB.settings.habits.dataFolder.desc": "ટેવોની યાદીઓ આ PC પર habits.json માં રાખવામાં આવે છે",
-  "widgetsB.settings.habits.dataFolder.label": "ડેટા ફોલ્ડર"
+  "widgetsB.settings.habits.dataFolder.desc": "આદત સૂચિઓ આ PC પર habits.json માં રખાય છે",
+  "widgetsB.settings.habits.dataFolder.label": "ડેટા ફોલ્ડર",
+  "habitTracker.runBest": "{units}, અત્યાર સુધીનો શ્રેષ્ઠ સિલસિલો",
+  "habitTracker.styleWeek": "અઠવાડિયું",
+  "habitTracker.styleRun": "સિલસિલો",
+  "habitTracker.styleChecks": "મોટાં ચેક"
 }

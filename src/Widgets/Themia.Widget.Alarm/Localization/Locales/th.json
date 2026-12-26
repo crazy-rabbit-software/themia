@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day} ในอีก {time}",
   "alarm.desc": "ปลุกตามเวลาที่คุณตั้ง ครั้งเดียวหรือในวันที่เลือก",
   "alarm.label": "การปลุก",
-  "alarm.settings.namePlaceholder": "ชื่อ (ไม่บังคับ)",
+  "alarm.menu.nameTooLong": "ไม่เกิน {max} อักขระ",
+  "alarm.offDays": "ปิด เมื่อเปิดจะดัง {days}",
+  "alarm.offEveryDay": "ปิด เมื่อเปิดจะดังทุกวัน",
+  "alarm.offWeekdays": "ปิด เมื่อเปิดจะดังวันธรรมดา",
+  "alarm.offWeekends": "ปิด เมื่อเปิดจะดังวันหยุดสุดสัปดาห์",
+  "alarm.ringingNow": "กำลังดังอยู่ตอนนี้",
   "alarm.settings.name.label": "ชื่อ",
+  "alarm.settings.namePlaceholder": "ชื่อ (ไม่บังคับ)",
   "alarm.settings.on.label": "เปิดอยู่",
   "alarm.settings.repeat": "ทำซ้ำใน",
   "alarm.settings.repeat.desc": "ไม่เลือกวัน: ดังครั้งเดียว",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "เวลา",
   "alarm.settings.volume.label": "ระดับเสียง",
   "alarm.settings.whileRunning": "การปลุกจะดังเฉพาะเมื่อ Themia กำลังทำงานอยู่ การปลุกที่ถึงเวลาขณะพีซีอยู่ในโหมดสลีปจะดังเมื่อพีซีกลับมาทำงาน หากอยู่ภายในห้านาที",
+  "alarm.snoozeFor": "เลื่อนปลุก {duration}",
+  "alarm.snoozed": "เลื่อนปลุกแล้ว",
+  "alarm.snoozedFirst": "เลื่อนปลุกแล้ว ดังครั้งแรก {time}",
   "alarm.switchOff": "ปิด {name}",
   "alarm.switchOn": "เปิด {name}"
 }

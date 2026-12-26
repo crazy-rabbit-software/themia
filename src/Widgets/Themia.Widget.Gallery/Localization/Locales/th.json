@@ -1,8 +1,14 @@
 {
+  "gallery.chooseFolder": "เลือกโฟลเดอร์",
+  "gallery.choosePicture": "เลือกรูปภาพ",
+  "gallery.count": {
+    "other": "{count} รูปภาพ"
+  },
   "gallery.folderLabel": "โฟลเดอร์",
   "gallery.imageLabel": "รูปภาพ",
   "gallery.modeMany": "หลายรูปภาพ",
   "gallery.modeOne": "รูปภาพเดียว",
+  "gallery.openOnBing": "เปิดบน Bing",
   "gallery.recursiveLabel": "รวมโฟลเดอร์ย่อย",
   "gallery.sourceLabel": "แหล่งที่มา",
   "widget.gallery.label": "แกลเลอรี",

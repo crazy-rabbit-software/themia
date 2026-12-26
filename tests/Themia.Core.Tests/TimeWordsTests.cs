@@ -29,4 +29,9 @@ public sealed class TimeWordsTests
         Assert.Equal(("We", "Mi"), (TimeWords.TwoLetters(Locale.En, today.DayOfWeek), TimeWords.TwoLetters(Locale.De, today.DayOfWeek)));
         Assert.Equal(("6:45", "06:45"), (TimeWords.Bare("6:45 AM"), TimeWords.Bare("06:45")));
     }
+
+    /// <summary>In Arabic the first two letters of every weekday are its article: seven columns said the same.</summary>
+    [Fact]
+    public void S21517_the_seven_days_in_two_letters_differ_in_every_language()
+        => Assert.All(Enum.GetValues<Locale>(), l => Assert.Equal(7, Enum.GetValues<DayOfWeek>().Select(d => TimeWords.TwoLetters(l, d)).Distinct().Count()));
 }

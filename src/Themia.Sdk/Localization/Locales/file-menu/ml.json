@@ -8,9 +8,18 @@
   "folderMenu.pinToStart": "ആരംഭ മെനുവിൽ പിൻ ചെയ്യുക",
   "folderMenu.share": "പങ്കിടുക",
   "folder.properties": "പ്രോപ്പർട്ടികൾ",
-  "widgetsB.folder.freeUpSpace": "ഇടം ഒഴിവാക്കുക",
+  "widgetsB.folder.freeUpSpace": "ഇടം ലഭ്യമാക്കുക",
   "widgetsB.folder.keepOnDevice": "എപ്പോഴും ഈ ഉപകരണത്തിൽ സൂക്ഷിക്കുക",
   "widgetsB.folder.moreOptions": "കൂടുതൽ ഓപ്ഷനുകൾ കാണിക്കുക",
   "widgetsB.folder.new": "പുതിയത്",
-  "ctxMenu.folder": "ഫോൾഡർ"
+  "ctxMenu.folder": "ഫോൾഡർ",
+  "shell.menu.editMode": "എഡിറ്റ് മോഡ്",
+  "desktop.menu.pasteShortcut": "കുറുക്കുവഴി ഒട്ടിക്കുക",
+  "desktop.drop.copy": "ഇവിടേക്ക് പകർത്തുക",
+  "desktop.drop.move": "ഇവിടേക്ക് നീക്കുക",
+  "desktop.drop.shortcuts": "ഇവിടെ കുറുക്കുവഴികൾ ഉണ്ടാക്കുക",
+  "desktop.menu.newShortcut": "കുറുക്കുവഴി",
+  "desktop.menu.displaySettings": "ഡിസ്‌പ്ലേ ക്രമീകരണങ്ങൾ",
+  "desktop.menu.personalise": "വ്യക്തിഗതമാക്കുക",
+  "desktop.menu.openInTerminal": "ടെർമിനലിൽ തുറക്കുക"
 }

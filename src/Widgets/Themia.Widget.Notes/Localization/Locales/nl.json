@@ -2,9 +2,15 @@
   "common.cut": "Knippen",
   "common.paste": "Plakken",
   "notes.deleteTitle": "Notitie verwijderen",
+  "notes.deleted": "Deze notitie is verwijderd",
+  "notes.deletedShort": "Verwijderd",
+  "notes.edited": "Bewerkt {when}",
+  "notes.editedYesterday": "Gisteren bewerkt",
+  "notes.notSavedTrying": "Niet opgeslagen, nieuwe poging",
   "notes.namePlaceholder": "Titel van notitie",
   "notes.newName": "Nieuwe notitie",
   "notes.newNote": "Nieuwe notitie",
+  "notes.openLink": "Koppeling openen",
   "notes.placeholder": "Typ hier je notities...",
   "widget.notes.fmt.bold": "Vet",
   "widget.notes.fmt.bullet": "Lijst met opsommingstekens",
@@ -23,12 +29,22 @@
   "widgetsC.notes.editor.headingTip": "Kop (H1, H2, H3, hoofdtekst)",
   "widgetsC.notes.editor.redo": "Opnieuw",
   "widgetsC.notes.editor.undo": "Ongedaan maken",
+  "widgetsC.notes.moreOptions": "Meer opties",
   "widgetsC.notes.renameEllipsis": "Naam wijzigen…",
   "widgetsC.notes.settings.clear.confirmBody": "Alles wat erin staat, wordt verwijderd. Dit kan niet ongedaan worden gemaakt.",
+  "widgetsC.notes.settings.clear.nothing": "De notitie is leeg",
   "widgetsC.notes.settings.clear.label": "Notitie wissen",
   "widgetsC.notes.settings.noNotes": "Nog geen notities op deze pc.",
   "widgetsC.notes.settings.note": "Notitie",
   "widgetsC.notes.settings.shownDeleted": "De notitie die deze widget toonde, is verwijderd. Kies een andere of maak een nieuwe.",
   "widgetsC.notes.unavailable": "Notities zijn niet beschikbaar.",
-  "widgetsC.notes.unreadable": "Deze notitie kan niet worden gelezen."
+  "widgetsC.notes.unreadable": "Deze notitie kan niet worden gelezen.",
+  "notes.left": {
+    "one": "nog {count}",
+    "other": "nog {count}"
+  },
+  "notes.head.count": {
+    "one": "{count} notitie",
+    "other": "{count} notities"
+  }
 }

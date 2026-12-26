@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "Ring",
   "styles.audioVisualizer.showPlaying": "Was gerade läuft",
   "styles.audioVisualizer.wave": "Welle",
-  "widgetsC.visualizer.unavailable": "Audioausgabe nicht verfügbar"
+  "widgetsC.visualizer.unavailable": "Audioausgabe nicht verfügbar",
+  "widgetsC.visualizer.unavailableShort": "Keine Audioausgabe",
+  "widgetsC.visualizer.unavailableLeast": "Kein Audio"
 }

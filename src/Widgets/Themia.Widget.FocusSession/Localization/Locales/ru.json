@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "Длительность",
   "panels.focus.quietLabel": "Включать «Не беспокоить»",
   "panels.focus.start": "Начать",
-  "panels.focus.windows": "Идёт сеанс фокусировки Windows"
+  "panels.focus.windows": "Идет сеанс фокусировки Windows",
+  "focusSession.short": "Фокус",
+  "focusSession.windowsShort": "Идет в Windows",
+  "focusSession.ends": "Конец {time}",
+  "focusSession.until": "До {time}",
+  "focusSession.untilNotMuted": "До {time}, звук включен",
+  "focusSession.notMuted": "Звук включен",
+  "focusSession.wouldEnd": "Закончится {time}"
 }

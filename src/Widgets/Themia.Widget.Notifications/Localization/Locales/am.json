@@ -13,6 +13,14 @@
   "panels.notifications.openSettings": "ቅንብሮችን ክፈት",
   "panels.notifications.unspecified": "Themia ማሳወቂያዎችዎን እንዲያነብ ይፍቀዱ",
   "panels.notifications.unsupported": "ይህ የWindows ስሪት የሚነበብ የማሳወቂያ ዝርዝር የለውም",
+  "notifications.byApp": "በመተግበሪያ የተቧደኑ",
+  "notifications.part.title": "ርዕስ",
+  "notifications.part.subtitle": "መልዕክት",
+  "notifications.part.end": "ሰዓት",
+  "notifications.head.count": {
+    "one": "{count} ማሳወቂያ",
+    "other": "{count} ማሳወቂያዎች"
+  },
   "notifications.head.new": {
     "one": "{count} አዲስ",
     "other": "{count} አዲስ"

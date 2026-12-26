@@ -1,0 +1,7 @@
+{
+  "timers.in": "sa loob ng {duration}",
+  "timers.short.hours": "{hours}o",
+  "timers.short.hoursMinutes": "{hours}:{minutes}o",
+  "timers.short.minutes": "{minutes}′",
+  "timers.short.seconds": "{seconds}″"
+}

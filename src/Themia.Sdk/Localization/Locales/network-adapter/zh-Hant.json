@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "介面卡",
+  "networkAdapter.automatic": "自動",
+  "networkAdapter.notConnected": "{adapter}（未連接）",
+  "networkAdapter.gone": "{adapter} 未連接",
+  "networkAdapter.goneUnnamed": "所選的介面卡未連接",
+  "networkAdapter.unnamed": "介面卡"
+}

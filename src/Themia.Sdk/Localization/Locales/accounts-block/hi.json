@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "सभी खाते",
+  "accountsBlock.allCaption": "बाद में जोड़े गए खाते भी",
+  "accountsBlock.some": "{total} में से {count} खाते",
+  "accountsBlock.noneFor": "{category} के लिए कोई खाता साइन इन नहीं है",
+  "accountsBlock.signedOut": "साइन आउट है",
+  "accountsBlock.signedOutNote": "यहाँ चुना गया एक खाता साइन आउट है",
+  "accountsBlock.off": "बंद है",
+  "accountsBlock.offFor": "{category} के लिए बंद है",
+  "accountsBlock.with": "{accounts} और {own}",
+  "accountsBlock.partOf": "{total} में से {count}"
+}

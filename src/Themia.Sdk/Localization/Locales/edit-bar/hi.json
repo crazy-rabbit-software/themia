@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "लेआउट"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "क्या दिखता है",
+  "editBar.page.contentTab": "सामग्री",
+  "editBar.page.layoutTab": "लेआउट",
+  "editBar.page.errors": "समस्याएँ",
+  "editBar.page.found": "{count} मिलीं"
 }

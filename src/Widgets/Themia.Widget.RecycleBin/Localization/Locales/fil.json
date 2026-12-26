@@ -5,5 +5,8 @@
     "other": "{count} item"
   },
   "recycleBin.emptyEllipsis": "Alisan ng laman ang Recycle Bin…",
-  "widgetsC.location.recycleBin": "Recycle Bin"
+  "widgetsC.location.recycleBin": "Recycle Bin",
+  "recycleBin.counting": "Binibilang…",
+  "recycleBin.emptyWord": "Walang laman",
+  "recycleBin.short": "Bin"
 }

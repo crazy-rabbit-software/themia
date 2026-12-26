@@ -1,2 +1,10 @@
 {
+  "header.label": "En-tête",
+  "header.desc": "Un titre au-dessus de vos widgets",
+  "header.title": "Titre",
+  "header.titleDefault": "Titre",
+  "header.caption": "Légende",
+  "header.icon": "Icône",
+  "header.noIcon": "Aucune",
+  "header.sampleTitle": "Ma journée"
 }

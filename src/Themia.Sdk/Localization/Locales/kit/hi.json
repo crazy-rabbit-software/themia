@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "रीफ़्रेश करें · अपडेट हुआ {age}",
+  "kit.accountsGone": "जिन खातों से यह विजेट पढ़ता था, वे अब साइन इन नहीं हैं।",
+  "kit.categoryOff": "जिन खातों से यह विजेट पढ़ता है, उनके लिए यह बंद है: Themia उनके लिए इसे सिंक नहीं करता।",
+  "kit.signInAgain": "इसे यहाँ देखने के लिए {account} में फिर से साइन इन करें।",
+  "kit.allSignInAgain": "इन्हें यहाँ देखने के लिए इन खातों में फिर से साइन इन करें।",
+  "kit.forbidden": "इन खातों ने इस विजेट को यह पढ़ने की अनुमति नहीं दी।",
+  "kit.retryAt": "{state} · {time} पर फिर से पूछा जाएगा",
   "kit.problemSeveral": "{name} और {count} अन्य लोड नहीं हो सके",
+  "kit.rows": "पंक्तियाँ",
+  "kit.lines": "हर पंक्ति में लाइनें",
+  "kit.linesOne": "एक",
+  "kit.linesTwo": "दो",
+  "kit.density": "सघनता",
+  "kit.densityRegular": "सामान्य",
+  "kit.densityCompact": "संक्षिप्त",
+  "kit.densityDense": "सघन",
+  "kit.columns": "कॉलम",
+  "kit.unitRows": {
+    "one": "{count} पंक्ति",
+    "other": "{count} पंक्तियाँ"
+  },
+  "kit.unitColumns": {
+    "one": "{count} कॉलम",
+    "other": "{count} कॉलम"
+  },
+  "kit.unitLines": {
+    "one": "{count} लाइन",
+    "other": "{count} लाइनें"
+  },
+  "kit.unitItems": {
+    "one": "{count} आइटम",
+    "other": "{count} आइटम"
+  },
+  "kit.unitDays": {
+    "one": "{count} दिन",
+    "other": "{count} दिन"
+  },
+  "kit.unitHours": {
+    "one": "{count} घंटा",
+    "other": "{count} घंटे"
+  },
+  "kit.headSearch": "खोजें",
+  "kit.headCloseSearch": "खोज बंद करें",
+  "kit.headNoMatch": "कुछ मेल नहीं खाता।",
+  "kit.headPlace": "शीर्षक पट्टी",
+  "kit.headPlaceTop": "ऊपर",
+  "kit.headPlaceBottom": "नीचे",
+  "kit.headPlaceHidden": "छिपी हुई",
+  "kit.headIcon": "शीर्षक पट्टी का आइकन",
+  "kit.headRollUpOnClick": "क्लिक करने पर समेटें",
+  "kit.headHiddenWhy": "शीर्षक पट्टी छिपी हुई है।",
   "kit.fullScreen": "पूर्ण स्क्रीन",
   "kit.exitFullScreen": "पूर्ण स्क्रीन से बाहर निकलें"
 }

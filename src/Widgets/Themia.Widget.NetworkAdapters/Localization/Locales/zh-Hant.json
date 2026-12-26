@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "閒置",
+  "networkAdapters.row.link": "連結 {speed}",
+  "networkAdapters.row.inUse": "使用中 {percent}",
+  "networkAdapters.row.session": "本次工作階段 {moved}",
+  "networkAdapters.col.adapter": "介面卡",
+  "networkAdapters.col.received": "已接收",
+  "networkAdapters.col.sent": "已傳送",
+  "networkAdapters.label": "網路介面卡",
+  "networkAdapters.desc": "每個介面卡的速率、位址和連結速度"
 }

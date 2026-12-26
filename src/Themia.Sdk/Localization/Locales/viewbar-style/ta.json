@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "லேபிள்கள்",
   "shell.viewBar.typeInline": "வரிசையில்",
   "shell.viewBar.typeSelect": "தேர்வுப் பட்டியல்",
+  "shell.viewBar.typeDots": "புள்ளிகள்",
+  "shell.viewBar.typeArrows": "முந்தையதும் அடுத்ததும்",
+  "shell.viewBar.typeCycle": "ஒரு பொத்தான்",
   "shell.viewBar.labelsIconAndText": "ஐகானும் உரையும்",
   "shell.viewBar.labelsIconOnly": "ஐகான் மட்டும்",
   "shell.viewBar.labelsTextOnly": "உரை மட்டும்",
-  "shell.viewBar.pickTip": "{name}\nகாட்சியைத் தேர்வுசெய்ய கிளிக் செய்யவும்"
+  "shell.viewBar.pickTip": "{name}\nகாட்சியைத் தேர்வுசெய்ய கிளிக் செய்யவும்",
+  "shell.viewBar.previous": "முந்தைய காட்சி",
+  "shell.viewBar.next": "அடுத்த காட்சி",
+  "shell.viewBar.previousTip": "முந்தைய காட்சி: {name}",
+  "shell.viewBar.nextTip": "அடுத்த காட்சி: {name}",
+  "shell.viewBar.cycleTip": "{name}\nஅடுத்த காட்சியான {next} க்குச் செல்ல கிளிக் செய்யவும்\nகாட்சியைத் தேர்வுசெய்ய வலது கிளிக் செய்யவும்"
 }

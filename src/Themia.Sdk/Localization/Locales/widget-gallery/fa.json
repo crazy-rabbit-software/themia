@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "گالری ویجت‌ها",
+  "widgetGallery.categories": "دسته‌ها",
+  "widgetGallery.results": "نتایج",
+  "widgetGallery.hint": "برای افزودن ویجت، روی آن کلیک کنید یا آن را بکشید",
+  "widgetGallery.hintShort": "برای افزودن کلیک کنید یا بکشید",
+  "widgetGallery.cards": "کارت‌ها",
+  "widgetGallery.edit": "ویرایش گالری",
+  "widgetGallery.editDone": "پایان ویرایش",
+  "widgetGallery.editSave": "ذخیره",
+  "widgetGallery.editUndo": "واگرد",
+  "widgetGallery.editRedo": "از نو",
+  "widgetGallery.editAddColumn": "افزودن ستون",
+  "widgetGallery.editRemoveColumn": "برداشتن ستون",
+  "widgetGallery.editColumnEdge": "برای تنظیم پهنای ستون بکشید",
+  "widgetGallery.editColumnWidth": "پهنای ستون به بلوک",
+  "widgetGallery.editNarrower": "یک بلوک باریک‌تر",
+  "widgetGallery.editWider": "یک بلوک پهن‌تر",
+  "widgetGallery.editBlocks": {
+    "one": "{count} بلوک",
+    "other": "{count} بلوک"
+  },
+  "widgetGallery.editAddSection": "افزودن بخش",
+  "widgetGallery.editRemoveSection": "برداشتن بخش",
+  "widgetGallery.editSectionUp": "انتقال بخش به بالا",
+  "widgetGallery.editSectionDown": "انتقال بخش به پایین",
+  "widgetGallery.editTitle": "عنوان بخش",
+  "widgetGallery.editAddWidget": "افزودن ویجت",
+  "widgetGallery.editRemoveWidget": "برداشتن ویجت",
+  "widgetGallery.editResize": "برای تغییر اندازه بکشید",
+  "widgetGallery.editNotPlaced": "هنوز قرار داده نشده",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} زبانه ذخیره نشده",
+    "other": "{count} زبانه ذخیره نشده"
+  },
+  "widgetGallery.editSaved": "ذخیره شد",
+  "widgetGallery.editNoSource": "درخت کد منبع در این رایانه نیست"
+}

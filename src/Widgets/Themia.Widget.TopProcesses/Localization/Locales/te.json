@@ -6,5 +6,16 @@
   "details.settings.processes.sort.cpu": "ప్రాసెసర్",
   "details.settings.processes.sort.label": "దీని ప్రకారం ర్యాంక్",
   "details.processes.colMemory": "మెమరీ",
-  "details.settings.processes.sort.memory": "మెమరీ"
+  "details.settings.processes.sort.memory": "మెమరీ",
+  "details.processes.endTask": "పనిని ముగించు",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count} ప్రాసెస్",
+    "other": "{count} ప్రాసెస్‌లు"
+  },
+  "details.processes.colProgram": "ప్రోగ్రామ్",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "ప్రాసెస్‌లు",
+  "details.processes.endDenied": "{name}ను ముగించడానికి Windows అనుమతించలేదు",
+  "details.processes.endDeniedWhy": "ఇది సిస్టమ్, రక్షిత లేదా నిర్వాహక ప్రాసెస్. నిర్వాహకునిగా నడిపిన టాస్క్ మేనేజర్ మాత్రమే దీన్ని ముగించగలదు."
 }

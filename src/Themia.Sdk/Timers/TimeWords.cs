@@ -1,4 +1,3 @@
-using System.Globalization;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 
@@ -21,12 +20,8 @@ public static class TimeWords
         _ => LocaleFormat.WeekdayName(locale, day.DayOfWeek),
     };
 
-    /// <summary>A weekday in two letters ("Mo"): its short name's first two.</summary>
-    public static string TwoLetters(Locale locale, DayOfWeek day)
-    {
-        var name = new StringInfo(LocaleFormat.WeekdayName(locale, day, NameWidth.Short));
-        return name.SubstringByTextElements(0, Math.Min(2, name.LengthInTextElements)).TrimEnd('.');
-    }
+    /// <summary>A weekday in two letters ("Mo"), the ones the calendar's columns have: a name's first two are the article "ال" on every day in Arabic.</summary>
+    public static string TwoLetters(Locale locale, DayOfWeek day) => CalendarText.WeekdayInitial(day, locale);
 
     /// <summary>The time of day without the words round it ("6:45" of "6:45 AM"): the smallest cards'.</summary>
     public static string Bare(string time)

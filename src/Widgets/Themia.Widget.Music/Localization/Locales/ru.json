@@ -10,7 +10,7 @@
   "music.hideWhenIdle.never": "Никогда",
   "music.noMusic": "Нет музыки",
   "music.startSong": "Включите песню в любом плеере",
-  "music.timeLeft": "ещё {time}",
+  "music.timeLeft": "еще {time}",
   "styles.music.side": "Обложка сбоку",
   "widgetsA.catalog.music.description": "Все, что воспроизводит Windows",
   "widgetsA.catalog.music.label": "Сейчас играет",

@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "Path",
   "folderMenu.shellFailed": "Hindi iyon magawa ng Windows para sa item na ito.",
   "folderMenu.zipFailed": "Hindi magawa ang ZIP file.",
   "folder.colModified": "Binago",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "Baligtad na pagkakasunod",
   "widgetsB.settings.folder.sortBy.label": "Pagbukud-bukurin ayon sa",
   "recentFiles.remove": "Alisin sa listahan",
+  "fileList.dateOpened": "Petsa ng pagbukas",
+  "fileList.colOpened": "Binuksan",
   "recentFiles.desc": "Ang mga file na huli mong binuksan",
   "recentFiles.empty": "Walang binuksan kamakailan",
   "recentFiles.label": "Mga kamakailang file",
   "recentFiles.unreadable": "Hindi mabasa ang mga kamakailang item ng Windows",
-  "fileQuery.subfolders": "Isama ang mga subfolder"
+  "recentFiles.source": "Ang mga file na nakalista sa Windows bilang huling binuksan",
+  "fileQuery.label": "Query ng file",
+  "fileQuery.desc": "Ang mga file na may pangalang tumutugma sa isang pattern, gaya ng bawat .pptx, sa mga folder na pipiliin mo",
+  "fileQuery.setup": "Piliin kung saan maghahanap at kung aling mga file ang ipapakita",
+  "fileQuery.setup.folders": "Piliin ang mga folder na paghahanapan",
+  "fileQuery.setup.files": "Sabihin kung aling mga file ang ipapakita, gaya ng *.pptx",
+  "fileQuery.lookIn": "Maghanap sa",
+  "fileQuery.lookIn.empty": "Wala pang folder",
+  "fileQuery.lookIn.add": "Magdagdag ng folder…",
+  "fileQuery.files": "Mga file",
+  "fileQuery.files.empty": "I-type kung aling mga file ang ipapakita, gaya ng *.pptx",
+  "fileQuery.files.invalid": "Hindi puwedeng may \\ / : \" < > o | ang pangalan ng file",
+  "fileQuery.files.tooMany": "Hindi hihigit sa 20 pattern",
+  "fileQuery.files.tooLong": "Hindi hihigit sa 400 character",
+  "fileQuery.failed": "Nabigo ang paghahanap",
+  "fileQuery.nothing": "Walang file na tumutugma",
+  "fileQuery.nothing.capped": "Walang tumugma bago naabot ng paghahanap ang limit nito",
+  "fileQuery.capped": "Naabot ng paghahanap ang limit nito: maaaring may iba pa",
+  "fileQuery.capped.tip": "Humihinto ang paghahanap sa 5,000 file o 20,000 folder. Pumili ng mas kaunting folder, o gawing mas tiyak ang pangalan ng mga file.",
+  "fileQuery.more": {
+    "one": "{count} pang file",
+    "other": "{count} pang file"
+  },
+  "fileQuery.missing": {
+    "one": "{count} folder ang hindi nahanap",
+    "other": "{count} folder ang hindi nahanap"
+  },
+  "fileQuery.missing.tip": "Wala ngayon ang isang folder na pinaghahanapan nito. Mula sa iba ang mga file.",
+  "fileQuery.subfolders": "Isama ang mga subfolder",
+  "folder.changedToday": {
+    "one": "{files} binago ngayong araw",
+    "other": "{files} binago ngayong araw"
+  },
+  "folder.empty": "Walang laman ang folder na ito",
+  "folder.items": {
+    "one": "{items} item",
+    "other": "{items} item"
+  },
+  "folder.items.many": "{count}+ item",
+  "folder.items.none": "Walang laman",
+  "folder.choose": "Pumili ng folder",
+  "folder.notFound": "Hindi nahanap ang folder na {folder}",
+  "fileQuery.inFolder": "{files} sa {folder}",
+  "fileQuery.inFolders": {
+    "one": "{files} sa {count} folder",
+    "other": "{files} sa {count} folder"
+  },
+  "fileQuery.kind.powerPoint": "Mga PowerPoint file",
+  "fileQuery.kind.excel": "Mga Excel file",
+  "fileQuery.kind.word": "Mga Word file",
+  "fileQuery.kind.pdf": "Mga PDF file",
+  "fileQuery.kind.text": "Mga text file",
+  "fileQuery.kind.jpg": "Mga JPG file",
+  "fileQuery.kind.png": "Mga PNG file",
+  "fileQuery.kind.other": "Mga {extension} file",
+  "fileQuery.missing.one": "Hindi nahanap ang {folder}"
 }

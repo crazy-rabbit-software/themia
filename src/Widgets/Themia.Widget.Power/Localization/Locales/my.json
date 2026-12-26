@@ -1,9 +1,12 @@
 {
+  "power.kind.label": "ပါဝါ ခလုတ်",
+  "power.kind.desc": "တစ်ချက်နှိပ်ရုံဖြင့် စက်ပိတ်၊ ပြန်စ၊ အိပ်၊ သော့ခတ် သို့မဟုတ် ထွက်သည်",
+  "power.action.label": "လုပ်ဆောင်ချက်",
   "widgetsC.power.desc.shutdown": "အက်ပ်တိုင်းကို ပိတ်ပြီး PC ကို ပိတ်သည်",
   "power.action.shutdown": "စက်ပိတ်ရန်",
   "widgetsC.power.desc.restart": "အက်ပ်တိုင်းကို ပိတ်ပြီး Windows ကို ပြန်စတင်သည်",
   "power.action.restart": "ပြန်စရန်",
-  "widgetsC.power.desc.sleep": "ပါဝါနည်း၊ ဒက်စ်တော့တစ်ခုတည်းသို့ ပြန်လာသည်",
+  "widgetsC.power.desc.sleep": "ပါဝါနည်းနည်းသာ သုံးပြီး ယခင် ဒက်စ်တော့အတိုင်း ပြန်ရသည်",
   "power.action.sleep": "အိပ်ရန်",
   "widgetsC.power.desc.hibernate": "session ကို ဒစ်ခ်တွင် သိမ်းပြီး ပါဝါ ပိတ်သည်",
   "power.action.hibernate": "ရေရှည်အိပ်ရန်",

@@ -5,6 +5,7 @@
   "barMenus.viewBar": "视图栏",
   "barMenus.viewBar.position": "位置",
   "barMenus.viewBar.size": "大小",
+  "barMenus.viewBar.onBar": "视图栏上的视图",
   "barMenus.view.deleteQuestion": "删除“{name}”？",
-  "barMenus.view.deleteDetail": "其中的小组件也会一并删除（{widgets}）。撤销可全部恢复。"
+  "barMenus.view.deleteDetail": "其中的小组件也会一并删除（{widgets}）。撤消可全部恢复。"
 }

@@ -1,3 +1,14 @@
 {
-  "meeting.none": "വരാനിരിക്കുന്നതൊന്നുമില്ല"
+  "nextMeeting.showPlace": "സ്ഥലം",
+  "meeting.none": "വരാനിരിക്കുന്നതൊന്നുമില്ല",
+  "upNext.setup.sentence": "നിങ്ങളുടെ അടുത്ത ഇവന്റ് കാണിക്കാൻ ഒരു അക്കൗണ്ട് ചേർക്കുക",
+  "meetings.single.label": "അടുത്ത ഇവന്റ്",
+  "meetings.single.desc": "നിങ്ങളുടെ അടുത്ത ഇവന്റ്, അല്ലെങ്കിൽ നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ഒന്ന്: എപ്പോൾ, എവിടെ, ആരോടൊപ്പം, അതിന്റെ കുറിപ്പുകൾ, ചേരാനുള്ള ബട്ടൺ",
+  "meetings.which": "കാണിക്കുന്ന ഇവന്റ്",
+  "meetings.which.next": "അടുത്ത ഇവന്റ്",
+  "meetings.which.gone": "കഴിഞ്ഞുപോയ ഒരു ഇവന്റ്",
+  "meeting.left": "{time} ബാക്കി",
+  "meeting.detail.organizer": "സംഘാടകർ",
+  "meeting.detail.notes": "കുറിപ്പുകൾ",
+  "meeting.picked": "ഇവന്റ്"
 }

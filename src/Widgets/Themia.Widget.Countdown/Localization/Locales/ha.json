@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "Kwanaki · Awoyi · Minti · Daƙiƙa",
   "widgetsA.countdown.fullDateTime": "{date} da ƙarfe {time}",
   "widgetsA.countdown.justNow": "yanzun nan",
+  "widgetsA.countdown.menu.date": "Kwanan wata",
+  "widgetsA.countdown.menu.nameTooLong": "Kada ya wuce haruffa {max}",
+  "widgetsA.countdown.menu.time": "Lokaci",
   "widgetsA.countdown.settings.format.label": "Tsari",
   "widgetsA.countdown.settings.name.label": "Suna",
   "widgetsA.countdown.untitled": "Ba shi da suna"

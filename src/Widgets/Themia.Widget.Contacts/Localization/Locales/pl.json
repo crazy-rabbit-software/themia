@@ -6,5 +6,19 @@
   "widgetsA.catalog.contacts.description": "Osoby z Twoich książek adresowych Microsoft i CardDAV",
   "widgetsA.contacts.none": "Brak kontaktów",
   "widgetsA.contacts.readFailed": "Nie można odczytać kontaktów. Zobacz themia.log.",
-  "contacts.setup.sentence": "Dodaj konto, aby zobaczyć swoje kontakty"
+  "contacts.setup.sentence": "Dodaj konto, aby zobaczyć swoje kontakty",
+  "contacts.setup.person": "Wybierz osobę",
+  "contacts.part.role": "Stanowisko",
+  "contacts.part.company": "Firma",
+  "contacts.pick": "Nie wybrano osoby",
+  "contacts.single.label": "Kontakt",
+  "contacts.single.desc": "Jedna wybrana osoba, do której można napisać lub zadzwonić",
+  "contacts.write": "Napisz",
+  "contacts.noWays": "Brak telefonu i e-maila",
+  "contacts.head.people": {
+    "one": "{count} osoba",
+    "few": "{count} osoby",
+    "many": "{count} osób",
+    "other": "{count} osoby"
+  }
 }

@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
-  "kit.refreshUpdated": "Sabunta · an sabunta {age}",
+  "kit.refreshUpdated": "Wartsake · an sabunta {age}",
+  "kit.accountsGone": "An fita daga asusun da wannan widget ke karantawa.",
+  "kit.categoryOff": "An kashe wannan ga asusun da wannan widget ke karantawa: Themia ba ta daidaita shi dominsu.",
+  "kit.signInAgain": "Sake shiga {account} don ganinsa a nan.",
+  "kit.allSignInAgain": "Sake shiga waɗannan asusu don ganinsu a nan.",
+  "kit.forbidden": "Waɗannan asusu ba su ba wannan widget izinin karanta wannan ba.",
+  "kit.retryAt": "{state} · za a sake tambaya da ƙarfe {time}",
   "kit.problemSeveral": "Ba a iya loda {name} da ƙarin {count} ba",
+  "kit.rows": "Layuka",
+  "kit.lines": "Layukan rubutu a kowane layi",
+  "kit.linesOne": "Ɗaya",
+  "kit.linesTwo": "Biyu",
+  "kit.density": "Matsewa",
+  "kit.densityRegular": "Na yau da kullum",
+  "kit.densityCompact": "Ƙarami",
+  "kit.densityDense": "Matsattse",
+  "kit.columns": "Ginshiƙai",
+  "kit.unitRows": {
+    "one": "Layi {count}",
+    "other": "Layuka {count}"
+  },
+  "kit.unitColumns": {
+    "one": "Ginshiƙi {count}",
+    "other": "Ginshiƙai {count}"
+  },
+  "kit.unitLines": {
+    "one": "Layi {count}",
+    "other": "Layuka {count}"
+  },
+  "kit.unitItems": {
+    "one": "Abu {count}",
+    "other": "Abubuwa {count}"
+  },
+  "kit.unitDays": {
+    "one": "Kwana {count}",
+    "other": "Kwanaki {count}"
+  },
+  "kit.unitHours": {
+    "one": "Awa {count}",
+    "other": "Awoyi {count}"
+  },
+  "kit.headSearch": "Bincika",
+  "kit.headCloseSearch": "Rufe bincike",
+  "kit.headNoMatch": "Babu abin da ya dace.",
+  "kit.headPlace": "Sandar take",
+  "kit.headPlaceTop": "Sama",
+  "kit.headPlaceBottom": "Ƙasa",
+  "kit.headPlaceHidden": "A ɓoye",
+  "kit.headIcon": "Gunkin sandar take",
+  "kit.headRollUpOnClick": "Naɗe idan an danna",
+  "kit.headHiddenWhy": "Sandar take a ɓoye take.",
   "kit.fullScreen": "Cikakken allo",
   "kit.exitFullScreen": "Fita daga cikakken allo"
 }

@@ -13,8 +13,15 @@
   "panels.notifications.openSettings": "เปิดการตั้งค่า",
   "panels.notifications.unspecified": "อนุญาตให้ Themia อ่านการแจ้งเตือนของคุณ",
   "panels.notifications.unsupported": "Windows เวอร์ชันนี้ไม่มีรายการการแจ้งเตือนให้อ่าน",
+  "notifications.byApp": "จัดกลุ่มตามแอป",
+  "notifications.part.title": "ชื่อเรื่อง",
+  "notifications.part.subtitle": "ข้อความ",
+  "notifications.part.end": "เวลา",
+  "notifications.head.count": {
+    "other": "{count} การแจ้งเตือน"
+  },
   "notifications.head.new": {
-    "other": "{count} ใหม่"
+    "other": "ใหม่ {count}"
   },
   "notifications.group.more": "อีก {count} รายการ"
 }

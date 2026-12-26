@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "न रखे गए आइकन",
+  "unplaced.page.title": "{view} पर नहीं",
+  "unplaced.page.search": "आइकन खोजें",
+  "unplaced.badge": {
+    "one": "{count} डेस्कटॉप आइकन इस व्यू पर नहीं है",
+    "other": "{count} डेस्कटॉप आइकन इस व्यू पर नहीं हैं"
+  }
+}

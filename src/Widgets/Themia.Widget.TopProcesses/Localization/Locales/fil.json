@@ -6,5 +6,16 @@
   "details.settings.processes.sort.cpu": "Processor",
   "details.settings.processes.sort.label": "I-ranggo ayon sa",
   "details.processes.colMemory": "Memory",
-  "details.settings.processes.sort.memory": "Memory"
+  "details.settings.processes.sort.memory": "Memory",
+  "details.processes.endTask": "Tapusin ang task",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count} proseso",
+    "other": "{count} proseso"
+  },
+  "details.processes.colProgram": "Program",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "Mga proseso",
+  "details.processes.endDenied": "Hindi pinayagan ng Windows na tapusin ang {name}",
+  "details.processes.endDeniedWhy": "Ito ay proseso ng system, protektado o ng administrator, na matatapos lang ng Task Manager kapag pinatakbo bilang administrator."
 }

@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Tüm hesaplar",
+  "accountsBlock.allCaption": "Sonradan eklediğiniz hesaplar da",
+  "accountsBlock.some": "{total} hesaptan {count} tanesi",
+  "accountsBlock.noneFor": "{category} için oturum açılmış hesap yok",
+  "accountsBlock.signedOut": "Oturum kapalı",
+  "accountsBlock.signedOutNote": "Burada seçilen bir hesabın oturumu kapalı",
+  "accountsBlock.off": "Kapalı",
+  "accountsBlock.offFor": "{category} için kapalı",
+  "accountsBlock.with": "{accounts} ve {own}",
+  "accountsBlock.partOf": "{count} / {total}"
+}

@@ -1,3 +1,14 @@
 {
-  "meeting.none": "Ничего не запланировано"
+  "nextMeeting.showPlace": "Место",
+  "meeting.none": "Ничего не запланировано",
+  "upNext.setup.sentence": "Добавьте учетную запись, чтобы видеть следующее событие",
+  "meetings.single.label": "Следующее событие",
+  "meetings.single.desc": "Следующее или выбранное вами событие: когда, где и с кем, заметки и кнопка «Присоединиться»",
+  "meetings.which": "Какое событие",
+  "meetings.which.next": "Следующее событие",
+  "meetings.which.gone": "Событие уже прошло",
+  "meeting.left": "Осталось {time}",
+  "meeting.detail.organizer": "Организатор",
+  "meeting.detail.notes": "Заметки",
+  "meeting.picked": "Событие"
 }

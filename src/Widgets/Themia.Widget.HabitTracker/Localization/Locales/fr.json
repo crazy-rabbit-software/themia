@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}, pas fait {when}",
   "widgetsB.habits.untitled": "Habitude sans nom",
   "widgetsB.settings.habits.dataFolder.desc": "Les listes d’habitudes sont enregistrées sur ce PC dans habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Dossier des données"
+  "widgetsB.settings.habits.dataFolder.label": "Dossier des données",
+  "habitTracker.runBest": "{units}, la meilleure série à ce jour",
+  "habitTracker.styleWeek": "Semaine",
+  "habitTracker.styleRun": "Série",
+  "habitTracker.styleChecks": "Grandes coches"
 }

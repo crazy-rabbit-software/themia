@@ -19,9 +19,12 @@
   "addMenu.family.gpuFacts": "Àwọn àlàyé GPU",
   "addMenu.family.memoryFacts": "Àwọn àlàyé ìrántí",
   "addMenu.family.networkFacts": "Àwọn àlàyé nẹ́tíwọ̀ọ̀kì",
-  "addMenu.family.pingFacts": "Àwọn àlàyé ping",
-  "addMenu.family.batteryFacts": "Àwọn àlàyé bátírì",
+  "addMenu.family.pingFacts": "Àwọn àlàyé píìngì",
+  "addMenu.family.batteryFacts": "Àwọn àlàyé bátìrì",
   "addMenu.family.driveFacts": "Àwọn àlàyé díráìfù",
   "addMenu.family.sunTimes": "Àwọn àkókò oòrùn",
-  "addMenu.family.moonTimes": "Àwọn àkókò òṣùpá"
+  "addMenu.family.moonTimes": "Àwọn àkókò òṣùpá",
+  "addMenu.start": "Bẹ̀rẹ̀",
+  "addMenu.widgets": "Àwọn wíjẹ́ẹ̀tì",
+  "addMenu.noResults": "Kò sí èsì fún “{query}”"
 }

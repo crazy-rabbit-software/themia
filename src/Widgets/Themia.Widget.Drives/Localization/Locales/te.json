@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "ఏదీ ప్లగ్ ఇన్ చేయబడలేదు"
+  "drives.nothing": "ఏదీ ప్లగ్ ఇన్ చేయబడలేదు",
+  "drives.head.almostFull": {
+    "one": "{count} దాదాపు నిండింది",
+    "other": "{count} దాదాపు నిండాయి"
+  },
+  "drives.head.full": {
+    "one": "{count} నిండింది",
+    "other": "{count} నిండాయి"
+  },
+  "drives.row.free": "{space} ఖాళీ",
+  "drives.row.full": "{percent} నిండింది",
+  "drives.row.disc": "డిస్క్, {size}",
+  "drives.row.reading": "చదువుతోంది {rate}",
+  "drives.row.writing": "రాస్తోంది {rate}",
+  "drives.col.full": "నిండినది",
+  "drives.col.size": "పరిమాణం",
+  "drives.list.label": "డ్రైవ్‌లు",
+  "drives.list.desc": "PCలోని హార్డ్ డిస్క్‌లు మరియు CD/DVDలు, ప్రతిదాని స్థలంతో",
+  "drives.list.none": "చూపించడానికి డ్రైవ్ లేదు",
+  "drives.list.short": "డ్రైవ్‌లు లేవు",
+  "drives.sticks.label": "USB స్టిక్‌లు",
+  "drives.sticks.desc": "ప్లగ్ ఇన్ చేసిన ప్రతి USB స్టిక్, కార్డ్ మరియు బాహ్య డిస్క్, ఎజెక్ట్‌తో",
+  "drives.shares.label": "నెట్‌వర్క్ డ్రైవ్‌లు",
+  "drives.shares.desc": "మ్యాప్ చేసిన ప్రతి నెట్‌వర్క్ డ్రైవ్, దాని స్థలంతో లేదా దాన్ని ఎందుకు చేరుకోలేమో",
+  "drives.shares.none": "నెట్‌వర్క్ డ్రైవ్ లేదు",
+  "drives.shows": "చూపించేది"
 }

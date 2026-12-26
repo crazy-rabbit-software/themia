@@ -1,9 +1,4 @@
 {
-  "$englishOnly": [
-    "widgetsA.countdown.menu.date",
-    "widgetsA.countdown.menu.nameTooLong",
-    "widgetsA.countdown.menu.time"
-  ],
   "countdown.setup": "Choose a date to count to",
   "widget.countdown.label": "Countdown",
   "widgetsA.catalog.countdown.description": "Time left until a date you care about",

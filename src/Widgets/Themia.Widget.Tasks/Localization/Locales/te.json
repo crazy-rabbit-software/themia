@@ -19,6 +19,8 @@
   "widgetsC.tasks.error.forbidden": "ఈ ఖాతా దాని పనులను చదవడానికి Themiaను అనుమతించదు. అనుమతి ఇవ్వడానికి మళ్లీ సైన్ ఇన్ చేయండి.",
   "widgetsC.tasks.error.notFound": "ఆ పనుల జాబితా ఇకపై అక్కడ లేదు. సవరణ మోడ్‌లో ఈ విడ్జెట్ మెనూలో మరొకదాన్ని ఎంచుకోండి.",
   "widgetsC.tasks.highPriority": "అధిక ప్రాధాన్యత",
+  "widgetsC.tasks.readOnly": "ఇక్కడ చదవడానికి మాత్రమే: ఇది సమకాలీకరించే యాప్‌లో మార్చండి",
+  "widgetsC.tasks.settings.readOnlyNote": "{account} నుండి వచ్చిన పనులు ఇక్కడ చదవడానికి మాత్రమే. అవి సమకాలీకరించే యాప్‌లో వాటిని పూర్తి చేయండి, మార్చండి మరియు జోడించండి.",
   "widgetsC.tasks.listEmpty": "ఈ జాబితాలో ఇంకా పనులు లేవు",
   "widgetsC.tasks.loading": "పనులు లోడ్ అవుతున్నాయి…",
   "widgetsC.tasks.markNotDone": "పూర్తి కానట్లు గుర్తించు",
@@ -43,11 +45,15 @@
   "widgetsC.tasks.settings.dueFilter.label": "గడువు",
   "widgetsC.tasks.settings.dueFilter.noDate": "గడువు తేదీ లేదు",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "ఈ వారం",
+  "widgetsC.tasks.settings.addTo.label": "ఇందులో జోడించు",
+  "widgetsC.tasks.settings.editLists": "జాబితాలను సవరించు",
   "widgetsC.tasks.settings.filter": "ఫిల్టర్",
   "widgetsC.tasks.settings.importantOnly.label": "ముఖ్యమైనవి మాత్రమే",
   "widgetsC.tasks.settings.list.default": "డిఫాల్ట్ జాబితా",
   "widgetsC.tasks.settings.list.failed": "జాబితాలను చదవడం సాధ్యం కాలేదు",
+  "widgetsC.tasks.settings.lists": "జాబితాలు",
   "widgetsC.tasks.settings.list.signInAgain": "జాబితాలను చూడటానికి మళ్లీ సైన్ ఇన్ చేయండి",
+  "widgetsC.tasks.settings.list.todayCaption": "ఈ రోజు గడువు ఉన్నవి లేదా గడువు దాటినవి, ప్రతి జాబితా నుండి",
   "widgetsC.tasks.settings.newOnTop.label": "కొత్త పనులు పైన",
   "widgetsC.tasks.settings.noLocalLists": "ఈ PCలో ఇంకా జాబితాలు లేవు.",
   "widgetsC.tasks.settings.notStarted": "Themia ప్రారంభమయ్యే వరకు పనులు అందుబాటులో ఉండవు.",
@@ -64,5 +70,14 @@
   "widgetsC.tasks.stateOpen": "తెరిచి ఉంది",
   "widgetsC.tasks.thisAccountNeedsSignIn": "ఈ ఖాతాకు మీరు మళ్లీ సైన్ ఇన్ చేయాలి",
   "widgetsC.tasks.untitledList": "పేరులేని జాబితా",
-  "tasks.setup.sentence": "మీ టాస్క్‌లను చూపడానికి ఖాతాను జోడించండి"
+  "widgetsC.tasks.menu.textFilterLong": "గరిష్ఠంగా {max} అక్షరాలు",
+  "tasks.setup.sentence": "మీ పనులను చూపడానికి ఖాతాను జోడించండి",
+  "tasks.head.due": "{count} ఈ రోజు గడువు లేదా గడువు దాటినవి",
+  "tasks.due.late": {
+    "one": "{count} రోజు ఆలస్యం",
+    "other": "{count} రోజులు ఆలస్యం"
+  },
+  "tasks.phrase.late": "{count} ఆలస్యం",
+  "tasks.phrase.open": "{count} మిగిలినవి",
+  "tasks.phrase.today": "ఈ రోజు {count}"
 }

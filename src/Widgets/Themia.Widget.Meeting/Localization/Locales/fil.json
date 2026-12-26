@@ -1,3 +1,14 @@
 {
-  "meeting.none": "Walang paparating"
+  "nextMeeting.showPlace": "Lugar",
+  "meeting.none": "Walang paparating",
+  "upNext.setup.sentence": "Magdagdag ng account para ipakita ang susunod mong event",
+  "meetings.single.label": "Susunod na event",
+  "meetings.single.desc": "Ang susunod mong event, o isang pipiliin mo: kailan, saan, sino ang kasama, mga tala nito at Sumali",
+  "meetings.which": "Ipinapakitang event",
+  "meetings.which.next": "Ang susunod na event",
+  "meetings.which.gone": "Isang event na tapos na",
+  "meeting.left": "{time} na lang",
+  "meeting.detail.organizer": "Organizer",
+  "meeting.detail.notes": "Mga tala",
+  "meeting.picked": "Event"
 }

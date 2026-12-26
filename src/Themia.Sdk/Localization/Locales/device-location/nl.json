@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "Mijn locatie gebruiken",
+  "shell.place.myLocation": "Mijn locatie",
+  "shell.place.deviceLocating": "Je locatie zoeken…",
+  "shell.place.deviceDenied": "Locatie is uitgeschakeld in de Windows-instellingen",
+  "shell.place.deviceUnavailable": "Windows kan je locatie nu niet vinden",
+  "shell.place.deviceSettings": "Locatie-instellingen"
+}

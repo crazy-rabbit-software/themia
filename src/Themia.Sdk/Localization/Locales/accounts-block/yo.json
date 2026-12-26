@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Gbogbo àkáǹtì",
+  "accountsBlock.allCaption": "Títí kan àwọn àkáǹtì tí o bá ṣàfikún nígbà tó bá yá",
+  "accountsBlock.some": "Àkáǹtì {count} nínú {total}",
+  "accountsBlock.noneFor": "Kò sí àkáǹtì tó wọlé fún {category}",
+  "accountsBlock.signedOut": "Ti jáde",
+  "accountsBlock.signedOutNote": "Àkáǹtì kan tí a yàn níbí ti jáde",
+  "accountsBlock.off": "Ti wà ní pípa",
+  "accountsBlock.offFor": "Ti wà ní pípa fún {category}",
+  "accountsBlock.with": "{accounts} àti {own}",
+  "accountsBlock.partOf": "{count} nínú {total}"
+}

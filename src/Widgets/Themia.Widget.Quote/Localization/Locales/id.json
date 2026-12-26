@@ -4,6 +4,7 @@
   "quote.shuffle": "Acak",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "Tampilkan kutipan lain",
+  "widgetsC.quote.menu.author": "Penulis…",
   "widgetsC.quote.settings.quotes": "Kutipan",
   "widgetsC.quote.settings.emptyList": "Tidak ada kutipan tersisa. Widget akan memberi tahu hal ini sampai kutipan ditambahkan.",
   "widgetsC.quote.settings.add.title": "Tambah kutipan",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "Acak ulang",
   "widgetsC.quote.settings.cadence.manual": "Hanya saat diklik",
   "widgetsC.quote.settings.cadence.hourly": "Setiap jam",
-  "widgetsC.quote.settings.cadence.daily": "Setiap hari"
+  "widgetsC.quote.settings.cadence.daily": "Setiap hari",
+  "quote.copy": "Salin kutipan",
+  "quote.none": "Tidak ada kutipan"
 }

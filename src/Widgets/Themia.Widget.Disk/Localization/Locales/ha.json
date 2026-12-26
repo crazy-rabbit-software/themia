@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "Karatu da rubutun faifai a kowace daƙiƙa",
-  "widgetsA.catalog.disk.label": "Faifai"
+  "widgetsA.catalog.disk.label": "Faifai",
+  "widgetsA.catalog.diskRead.description": "Karatun faifai a kowace daƙiƙa",
+  "widgetsA.catalog.diskRead.label": "Karatun faifai",
+  "widgetsA.catalog.diskWrite.description": "Rubutun faifai a kowace daƙiƙa",
+  "widgetsA.catalog.diskWrite.label": "Rubutun faifai",
+  "disk.readMark": "K",
+  "disk.writeMark": "R"
 }

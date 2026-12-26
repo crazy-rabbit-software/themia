@@ -1,4 +1,10 @@
 {
-  "widgetsA.catalog.disk.description": "فی سیکنڈ ڈسک ریڈز اور رائٹس",
-  "widgetsA.catalog.disk.label": "ڈسک"
+  "widgetsA.catalog.disk.description": "ڈسک پر فی سیکنڈ پڑھنے اور لکھنے کی رفتار",
+  "widgetsA.catalog.disk.label": "ڈسک",
+  "widgetsA.catalog.diskRead.description": "ڈرائیو سے فی سیکنڈ پڑھنے کی مقدار",
+  "widgetsA.catalog.diskRead.label": "ڈسک سے پڑھنا",
+  "widgetsA.catalog.diskWrite.description": "ڈرائیو پر فی سیکنڈ لکھنے کی مقدار",
+  "widgetsA.catalog.diskWrite.label": "ڈسک پر لکھنا",
+  "disk.readMark": "پ",
+  "disk.writeMark": "ل"
 }

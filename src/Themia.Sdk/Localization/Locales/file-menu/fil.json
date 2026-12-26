@@ -9,8 +9,17 @@
   "folderMenu.share": "Ibahagi",
   "folder.properties": "Mga Property",
   "widgetsB.folder.freeUpSpace": "Magbakante ng espasyo",
-  "widgetsB.folder.keepOnDevice": "Laging itago sa device na ito",
+  "widgetsB.folder.keepOnDevice": "Laging panatilihin sa device na ito",
   "widgetsB.folder.moreOptions": "Ipakita ang higit pang opsyon",
   "widgetsB.folder.new": "Bago",
-  "ctxMenu.folder": "Folder"
+  "ctxMenu.folder": "Folder",
+  "shell.menu.editMode": "Edit mode",
+  "desktop.menu.pasteShortcut": "I-paste ang shortcut",
+  "desktop.drop.copy": "Kopyahin dito",
+  "desktop.drop.move": "Ilipat dito",
+  "desktop.drop.shortcuts": "Gumawa ng mga shortcut dito",
+  "desktop.menu.newShortcut": "Shortcut",
+  "desktop.menu.displaySettings": "Mga setting ng display",
+  "desktop.menu.personalise": "I-personalize",
+  "desktop.menu.openInTerminal": "Buksan sa Terminal"
 }

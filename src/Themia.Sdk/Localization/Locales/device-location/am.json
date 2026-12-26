@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "አካባቢዬን ተጠቀም",
+  "shell.place.myLocation": "የእኔ አካባቢ",
+  "shell.place.deviceLocating": "አካባቢዎን በማግኘት ላይ…",
+  "shell.place.deviceDenied": "አካባቢ በWindows ቅንብሮች ውስጥ ጠፍቷል",
+  "shell.place.deviceUnavailable": "Windows አሁን አካባቢዎን ማግኘት አልቻለም",
+  "shell.place.deviceSettings": "የአካባቢ ቅንብሮች"
+}

@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "সব অ্যাকাউন্ট",
+  "accountsBlock.allCaption": "পরে যোগ করা অ্যাকাউন্টও",
+  "accountsBlock.some": "{total}টির মধ্যে {count}টি অ্যাকাউন্ট",
+  "accountsBlock.noneFor": "{category}-এর জন্য কোনো অ্যাকাউন্ট সাইন ইন করা নেই",
+  "accountsBlock.signedOut": "সাইন আউট করা",
+  "accountsBlock.signedOutNote": "এখানে বেছে নেওয়া একটি অ্যাকাউন্ট সাইন আউট করা আছে",
+  "accountsBlock.off": "বন্ধ করা",
+  "accountsBlock.offFor": "{category}-এর জন্য বন্ধ করা",
+  "accountsBlock.with": "{accounts} ও {own}",
+  "accountsBlock.partOf": "{total}-এর মধ্যে {count}"
+}

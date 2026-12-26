@@ -1,8 +1,12 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "online.air.desc": "Indeks kualiti udara dan tahapnya",
+  "online.air.index.eu": "Indeks EU",
+  "online.air.index.us": "Indeks AS",
   "online.air.label": "Kualiti udara",
-  "online.air.settings.index.auto": "Automatik: Eropah di Eropah",
+  "online.air.settings.index.auto": "Automatik (mengikut tempat)",
   "online.air.settings.index.european": "Eropah (EAQI)",
   "online.air.settings.index.label": "Indeks",
-  "online.air.settings.index.us": "AS (AQI)"
+  "online.air.settings.index.us": "AS (AQI)",
+  "online.air.short": "Udara"
 }

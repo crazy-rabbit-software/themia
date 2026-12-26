@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "Leere Ansicht",
+  "viewTemplates.emptyAbout": "Noch keine Widgets. Fülle sie selbst.",
+  "viewTemplates.focus": "Fokus",
+  "viewTemplates.focusAbout": "Eine Uhr, eine Fokussitzung, deine Aufgaben und eine Notiz.",
+  "viewTemplates.day": "Mein Tag",
+  "viewTemplates.dayAbout": "Der nächste Termin, die Termine des Tages, E-Mails und Aufgaben.",
+  "viewTemplates.pc": "Dieser PC",
+  "viewTemplates.pcAbout": "Prozessor, Grafik, Arbeitsspeicher, Laufwerke und die aktivsten Apps.",
+  "viewTemplates.weather": "Wetter",
+  "viewTemplates.weatherAbout": "Jetzt, die nächste Stunde, die nächsten Tage, Sonne, Mond und Luft.",
+  "viewTemplates.music": "Musik",
+  "viewTemplates.musicAbout": "Was gerade läuft, der Klang als Bild und die Lautstärke jeder App.",
+  "viewTemplates.news": "News und Aktien",
+  "viewTemplates.newsAbout": "Ein Newsfeed, drei Aktien und ein Zitat.",
+  "viewTemplates.files": "Dateien",
+  "viewTemplates.filesAbout": "Downloads, zuletzt verwendete Dateien, die Zwischenablage und die Laufwerke."
+}

@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "Aandelen",
   "widgetPrefs.updates.feeds": "Nieuwsfeeds",
   "widgetPrefs.updates.accounts": "E-mail, agenda's en taken",
+  "widgetPrefs.updates.allWeather": "Alle weerwidgets",
+  "widgetPrefs.updates.allMarkets": "Alle aandelenwidgets",
+  "widgetPrefs.updates.allFeeds": "Alle nieuwsfeedwidgets",
+  "widgetPrefs.updates.allAccounts": "Alle widgets voor e-mail, agenda en taken",
   "widgetPrefs.updates.everyHours": {
     "one": "Om de {count} uur",
     "other": "Om de {count} uur"

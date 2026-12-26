@@ -4,6 +4,7 @@
   "quote.shuffle": "Перемішати",
   "widgetsC.quote.quoted": "«{text}»",
   "widgetsC.quote.showAnother": "Показати іншу цитату",
+  "widgetsC.quote.menu.author": "Автор…",
   "widgetsC.quote.settings.quotes": "Цитати",
   "widgetsC.quote.settings.emptyList": "Цитат не лишилося. Віджет так і повідомлятиме, доки не додаси нову.",
   "widgetsC.quote.settings.add.title": "Додати цитату",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "Перемішувати",
   "widgetsC.quote.settings.cadence.manual": "Лише за клацанням",
   "widgetsC.quote.settings.cadence.hourly": "Щогодини",
-  "widgetsC.quote.settings.cadence.daily": "Щодня"
+  "widgetsC.quote.settings.cadence.daily": "Щодня",
+  "quote.copy": "Копіювати цитату",
+  "quote.none": "Немає цитати"
 }

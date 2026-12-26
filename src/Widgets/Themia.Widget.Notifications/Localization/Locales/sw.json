@@ -13,6 +13,14 @@
   "panels.notifications.openSettings": "Fungua mipangilio",
   "panels.notifications.unspecified": "Ruhusu Themia isome arifa zako",
   "panels.notifications.unsupported": "Toleo hili la Windows halina orodha ya arifa ya kusoma",
+  "notifications.byApp": "Zimepangwa kwa programu",
+  "notifications.part.title": "Kichwa",
+  "notifications.part.subtitle": "Ujumbe",
+  "notifications.part.end": "Saa",
+  "notifications.head.count": {
+    "one": "Arifa {count}",
+    "other": "Arifa {count}"
+  },
   "notifications.head.new": {
     "one": "{count} mpya",
     "other": "{count} mpya"

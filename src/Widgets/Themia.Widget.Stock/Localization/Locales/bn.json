@@ -1,9 +1,21 @@
 {
   "online.rates.desc": "ইউরোপীয় কেন্দ্রীয় ব্যাংকের রেফারেন্স হার",
   "online.rates.fixTooltip": "ইউরোপীয় কেন্দ্রীয় ব্যাংকের {date} তারিখের রেফারেন্স হার",
+  "stocks.currency.own": "স্টকের নিজস্ব",
+  "stocks.preset.stock.desc": "একটি স্টক বা কয়েনের দাম ও তার ইতিহাস",
+  "stocks.rate.inverse": "1 {code} = {rate} {quote}",
+  "stocks.rate.pair": "{code} থেকে {quote}",
+  "stocks.rate.same": "{ago} একই ছিল",
+  "stocks.shows": "যা দেখায়",
+  "stocks.shows.exchangeRate": "বিনিময় হার",
+  "stocks.shows.stock": "স্টক",
+  "stocks.span.hours": "24 ঘণ্টা",
+  "stocks.span.in": "{period}-এ",
+  "stocks.span.today": "আজ",
+  "stocks.span.yesterday": "গতকাল",
   "widget.stocks.label": "স্টক",
   "widgetsA.catalog.stocks.description": "স্টক ও ক্রিপ্টো, স্পার্কলাইনসহ",
-  "widgetsC.stocks.holding.amount": "{amount} ধারণকৃত",
+  "widgetsC.stocks.holding.amount": "আপনার আছে {amount}",
   "widgetsC.stocks.phaseTooltip": "{phase}। {zone}",
   "widgetsC.stocks.settings.holding.label": "মালিকানাধীন পরিমাণ"
 }

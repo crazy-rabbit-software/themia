@@ -184,8 +184,8 @@ public sealed partial class ModuleConformanceTests
                 var texts = table.RawForms(locale, key) is { } forms ? [.. forms.OfType<string>()] : table.Raw(locale, key) is { } one ? [one] : new List<string>();
                 foreach (var text in texts)
                 {
-                    // Placeholders are filled at run time through LocaleFormat, in the language's own digits.
-                    if (Regex.Replace(text, @"\{[^}]*\}", string.Empty).Any(char.IsAsciiDigit))
+                    // Placeholders are filled at run time through LocaleFormat, in the language's own digits; PM10 and PM2.5 are names.
+                    if (Regex.Replace(text, @"\{[^}]*\}|PM10|PM2\.5", string.Empty).Any(char.IsAsciiDigit))
                     {
                         found.Add($"{table.Key(key)} ({locale}): {text}");
                     }

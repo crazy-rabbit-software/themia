@@ -1,8 +1,5 @@
 {
   "$comment": "[S-3540]..[S-3548] The edit bar's View and Display menus: their own words; the rest are the words of the pages they replace.",
-  "$englishOnly": [
-    "barMenus.viewBar.onBar"
-  ],
   "barMenus.display": "Display",
   "barMenus.display.all": "All displays",
   "barMenus.display.this": "This display",

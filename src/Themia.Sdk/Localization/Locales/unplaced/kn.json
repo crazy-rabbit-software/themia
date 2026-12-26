@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "ಇರಿಸದ ಐಕಾನ್‌ಗಳು",
+  "unplaced.page.title": "{view} ನಲ್ಲಿ ಇಲ್ಲ",
+  "unplaced.page.search": "ಐಕಾನ್‌ಗಳನ್ನು ಹುಡುಕು",
+  "unplaced.badge": {
+    "one": "{count} ಡೆಸ್ಕ್‌ಟಾಪ್ ಐಕಾನ್ ಈ ವೀಕ್ಷಣೆಯಲ್ಲಿ ಇಲ್ಲ",
+    "other": "{count} ಡೆಸ್ಕ್‌ಟಾಪ್ ಐಕಾನ್‌ಗಳು ಈ ವೀಕ್ಷಣೆಯಲ್ಲಿ ಇಲ್ಲ"
+  }
+}

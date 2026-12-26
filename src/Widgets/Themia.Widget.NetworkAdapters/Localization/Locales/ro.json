@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Inactiv",
+  "networkAdapters.row.link": "Legătură {speed}",
+  "networkAdapters.row.inUse": "{percent} în uz",
+  "networkAdapters.row.session": "{moved} în această sesiune",
+  "networkAdapters.col.adapter": "Adaptor",
+  "networkAdapters.col.received": "Primite",
+  "networkAdapters.col.sent": "Trimise",
+  "networkAdapters.label": "Adaptoare de rețea",
+  "networkAdapters.desc": "Rata, adresa și viteza legăturii pentru fiecare adaptor"
 }

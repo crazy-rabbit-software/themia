@@ -1,2 +1,10 @@
 {
+  "header.label": "தலைப்பு வரி",
+  "header.desc": "உங்கள் விட்ஜெட்களுக்கு மேல் ஒரு தலைப்பு",
+  "header.title": "தலைப்பு",
+  "header.titleDefault": "தலைப்பு",
+  "header.caption": "துணைத்தலைப்பு",
+  "header.icon": "ஐகான்",
+  "header.noIcon": "ஏதுமில்லை",
+  "header.sampleTitle": "எனது நாள்"
 }

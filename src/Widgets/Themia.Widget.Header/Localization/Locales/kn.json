@@ -1,2 +1,10 @@
 {
+  "header.label": "ಶಿರೋನಾಮೆ",
+  "header.desc": "ನಿನ್ನ ವಿಜೆಟ್‌ಗಳ ಮೇಲೆ ಒಂದು ಶೀರ್ಷಿಕೆ",
+  "header.title": "ಶೀರ್ಷಿಕೆ",
+  "header.titleDefault": "ಶೀರ್ಷಿಕೆ",
+  "header.caption": "ಉಪಶೀರ್ಷಿಕೆ",
+  "header.icon": "ಐಕಾನ್",
+  "header.noIcon": "ಯಾವುದೂ ಇಲ್ಲ",
+  "header.sampleTitle": "ನನ್ನ ದಿನ"
 }

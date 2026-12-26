@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "ဗလာ မြင်ကွင်း",
+  "viewTemplates.emptyAbout": "ဝစ်ဂျက် မရှိသေးပါ။ ကိုယ်တိုင် ဖြည့်ပါ။",
+  "viewTemplates.focus": "အာရုံစိုက်",
+  "viewTemplates.focusAbout": "နာရီ၊ အာရုံစိုက်ချိန်၊ သင့်လုပ်ငန်းတာဝန်များနှင့် မှတ်စု။",
+  "viewTemplates.day": "ကျွန်ုပ်၏ နေ့",
+  "viewTemplates.dayAbout": "နောက်ဖြစ်ရပ်၊ ယနေ့ ဖြစ်ရပ်များ၊ မေးလ်နှင့် လုပ်ငန်းတာဝန်များ။",
+  "viewTemplates.pc": "ဤ PC",
+  "viewTemplates.pcAbout": "ပရိုဆက်ဆာ၊ ဂရပ်ဖစ်၊ မမ်မိုရီ၊ ဒရိုက်များနှင့် အလုပ်အများဆုံး အက်ပ်များ။",
+  "viewTemplates.weather": "ရာသီဥတု",
+  "viewTemplates.weatherAbout": "ယခု၊ နောက်တစ်နာရီ၊ လာမည့်ရက်များ၊ နေ၊ လနှင့် လေထု။",
+  "viewTemplates.music": "ဂီတ",
+  "viewTemplates.musicAbout": "ဖွင့်နေသည့်အရာ၊ ၎င်း၏ အသံပုံဖော်ချက်နှင့် အက်ပ်တစ်ခုချင်း၏ အသံအတိုးအကျယ်။",
+  "viewTemplates.news": "သတင်းနှင့် စတော့များ",
+  "viewTemplates.newsAbout": "သတင်း ဖိဒ်၊ စတော့ သုံးခုနှင့် ကိုးကားချက်။",
+  "viewTemplates.files": "ဖိုင်များ",
+  "viewTemplates.filesAbout": "ဒေါင်းလုဒ်များ၊ မကြာသေးမီ ဖိုင်များ၊ ကလစ်ဘုတ်နှင့် ဒရိုက်များ။"
+}

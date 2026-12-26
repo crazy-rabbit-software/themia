@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}፦ {reason}",
   "kit.refreshUpdated": "አድስ · {age} ዘምኗል",
+  "kit.accountsGone": "ይህ ዊጀት የሚያነብባቸው መለያዎች ከአሁን በኋላ አልተገባባቸውም።",
+  "kit.categoryOff": "ይህ ዊጀቱ ለሚያነብባቸው መለያዎች ጠፍቷል፦ Themia ለእነሱ አያመሳስለውም።",
+  "kit.signInAgain": "እዚህ ለማየት ወደ {account} እንደገና ይግቡ።",
+  "kit.allSignInAgain": "እዚህ ለማየት ወደ እነዚህ መለያዎች እንደገና ይግቡ።",
+  "kit.forbidden": "እነዚህ መለያዎች ዊጀቱ ይህን እንዲያነብ አልፈቀዱም።",
+  "kit.retryAt": "{state} · በ{time} እንደገና ይጠየቃል",
   "kit.problemSeveral": "{name} እና {count} ተጨማሪ ሊጫኑ አልቻሉም",
+  "kit.rows": "ረድፎች",
+  "kit.lines": "መስመሮች በረድፍ",
+  "kit.linesOne": "አንድ",
+  "kit.linesTwo": "ሁለት",
+  "kit.density": "ጥግግት",
+  "kit.densityRegular": "መደበኛ",
+  "kit.densityCompact": "የታመቀ",
+  "kit.densityDense": "ጥቅጥቅ ያለ",
+  "kit.columns": "ዓምዶች",
+  "kit.unitRows": {
+    "one": "{count} ረድፍ",
+    "other": "{count} ረድፎች"
+  },
+  "kit.unitColumns": {
+    "one": "{count} ዓምድ",
+    "other": "{count} ዓምዶች"
+  },
+  "kit.unitLines": {
+    "one": "{count} መስመር",
+    "other": "{count} መስመሮች"
+  },
+  "kit.unitItems": {
+    "one": "{count} ንጥል",
+    "other": "{count} ንጥሎች"
+  },
+  "kit.unitDays": {
+    "one": "{count} ቀን",
+    "other": "{count} ቀናት"
+  },
+  "kit.unitHours": {
+    "one": "{count} ሰዓት",
+    "other": "{count} ሰዓታት"
+  },
+  "kit.headSearch": "ፈልግ",
+  "kit.headCloseSearch": "ፍለጋውን ዝጋ",
+  "kit.headNoMatch": "ምንም አይዛመድም።",
+  "kit.headPlace": "የርዕስ አሞሌ",
+  "kit.headPlaceTop": "ከላይ",
+  "kit.headPlaceBottom": "ከታች",
+  "kit.headPlaceHidden": "የተደበቀ",
+  "kit.headIcon": "የርዕስ አሞሌ አዶ",
+  "kit.headRollUpOnClick": "ጠቅ ሲደረግ ጠቅልል",
+  "kit.headHiddenWhy": "የርዕስ አሞሌው ተደብቋል።",
   "kit.fullScreen": "ሙሉ ማያ ገጽ",
   "kit.exitFullScreen": "ከሙሉ ማያ ገጽ ውጣ"
 }

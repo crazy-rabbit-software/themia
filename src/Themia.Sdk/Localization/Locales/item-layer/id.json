@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Latar item",
   "shell.items.text": "Warna teks item",
   "shell.fill.transparent": "Transparan",
   "shell.fill.opacity": "Opasitas",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Gambar latar belakang",
+  "shell.fill.imageChoose": "Pilih gambar…",
+  "shell.fill.imageRemove": "Hapus gambar",
+  "shell.ground.card": "Kartu",
+  "shell.ground.needsCard": "Latar belakang harus diatur ke Kartu, di tab Tata letak",
+  "shell.ground.noCards": "Latar widget Transparan: tidak ada kartu"
 }

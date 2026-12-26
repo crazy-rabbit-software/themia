@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "所有帐户",
+  "accountsBlock.allCaption": "也包括你以后添加的帐户",
+  "accountsBlock.some": "{total} 个帐户中的 {count} 个",
+  "accountsBlock.noneFor": "没有已登录的帐户可用于{category}",
+  "accountsBlock.signedOut": "已注销",
+  "accountsBlock.signedOutNote": "此处选择的某个帐户已注销",
+  "accountsBlock.off": "已关闭",
+  "accountsBlock.offFor": "已对{category}关闭",
+  "accountsBlock.with": "{accounts}和{own}",
+  "accountsBlock.partOf": "{count}/{total}"
+}

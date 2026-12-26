@@ -2,7 +2,19 @@
   "mixer.cfg.activeLabel": "เฉพาะแอปที่กำลังเล่นอยู่",
   "mixer.cfg.iconsLabel": "ไอคอนแอป",
   "mixer.cfg.systemLabel": "เสียงระบบ",
+  "mixer.countPlaying": {
+    "other": "กำลังเล่น {count}"
+  },
   "mixer.empty": "ไม่มีแอปที่กำลังเล่นเสียง",
+  "mixer.head.playing": {
+    "other": "กำลังเล่น {count} แอป"
+  },
+  "mixer.noOutput": "ไม่มีเอาต์พุต",
+  "mixer.noSound": "ไม่มีเสียง",
+  "mixer.noneShort": "ไม่มีแอปที่กำลังเล่น",
+  "mixer.notAvailable": "ไม่พร้อมใช้งาน",
+  "mixer.notConnected": "ไม่ได้เชื่อมต่อ",
+  "mixer.playingWord": "กำลังเล่น",
   "mixer.systemSounds": "เสียงระบบ",
   "mixer.unknownApp": "แอปที่ไม่รู้จัก",
   "widgetsA.catalog.mixer.description": "ระดับเสียงของแต่ละแอปที่เล่นเสียง",

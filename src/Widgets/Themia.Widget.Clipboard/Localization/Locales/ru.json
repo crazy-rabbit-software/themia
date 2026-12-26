@@ -1,5 +1,11 @@
 {
   "clipboard.clearHistory": "Очистить журнал",
+  "clipboard.head.entries": {
+    "one": "{count} элемент",
+    "few": "{count} элемента",
+    "many": "{count} элементов",
+    "other": "{count} элемента"
+  },
   "widgetsA.catalog.clipboard.description": "Что вы недавно копировали",
   "widgetsA.catalog.clipboard.label": "Буфер обмена",
   "widgetsA.clipboard.clearConfirm.body": "Все элементы этого списка будут забыты. Это нельзя отменить, а текущее содержимое буфера обмена не изменится.",

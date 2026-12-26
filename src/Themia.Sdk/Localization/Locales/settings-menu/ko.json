@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "언어 찾기",
   "settingsMenu.exportSettings": "설정 내보내기",
   "settingsMenu.importSettings": "설정 가져오기",
+  "settingsMenu.exportHolds": "보기, 위젯 및 기본 설정을 포함하며 계정과 메모는 포함하지 않습니다.",
+  "settingsMenu.importReplaces": "모든 보기와 위젯, 모양, 기본 설정 등 현재 설정이 모두 바뀝니다.",
   "settingsMenu.resetAll": "모든 설정 초기화…",
   "settingsMenu.reset": "초기화",
   "settingsMenu.exported": "{file}(으)로 저장됨",

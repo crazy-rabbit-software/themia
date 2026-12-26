@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "সপ্তাহের প্রথম দিন ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "আপনার ক্যালেন্ডার দেখাতে একটি অ্যাকাউন্ট যোগ করুন"
+  "calendar.setup.sentence": "আপনার ক্যালেন্ডার দেখাতে একটি অ্যাকাউন্ট যোগ করুন",
+  "calendar.yearNumbers": "দিনের সংখ্যা",
+  "styles.calendar.events": "ইভেন্ট",
+  "styles.calendar.strip": "সপ্তাহের ফালি",
+  "calendar.board.doneShort": "সম্পন্ন",
+  "calendar.board.nothing": "আজ কিছু নেই",
+  "calendar.board.freeDay": "ফাঁকা",
+  "calendar.desc.month": "আপনার ইভেন্ট ও জন্মদিনসহ মাসের দিনগুলো",
+  "calendar.desc.week": "আপনার ইভেন্ট, তাদের সময় ও নামসহ সপ্তাহের দিনগুলো",
+  "calendar.desc.strip": "সপ্তাহের প্রতিটি দিন কতক্ষণ ব্যস্ত",
+  "calendar.desc.day": "সময়ের ক্রমে এক দিনের ইভেন্ট, অনলাইন মিটিংয়ে যোগ দেওয়ার বোতামসহ",
+  "calendar.desc.year": "বছরের বারো মাস",
+  "calendar.desc.agenda": "সামনে কী আছে, দিন অনুযায়ী",
+  "calendar.head.today": {
+    "one": "আজ {count}টি ইভেন্ট",
+    "other": "আজ {count}টি ইভেন্ট"
+  },
+  "calendar.week": "সপ্তাহ {number}",
+  "calendar.daysLeft": {
+    "one": "{count} দিন বাকি",
+    "other": "{count} দিন বাকি"
+  },
+  "calendar.nextAt": "পরেরটি {time}-এ",
+  "calendar.nextShort": "পরেরটি {time}",
+  "calendar.nextUntil": "পরেরটি {when}",
+  "calendar.nothingUntil": "{day} পর্যন্ত কিছু নেই",
+  "calendar.freeToday": "আজ ফাঁকা",
+  "calendar.free": "ফাঁকা",
+  "calendar.nothingPlanned": "কোনো পরিকল্পনা নেই",
+  "calendar.daysShort": "{count}দি",
+  "calendar.comingAllDay": "আসছে, সারাদিন",
+  "calendar.birthdayWhen": "জন্মদিন · {when}",
+  "styles.calendar.blocks": "ব্লক",
+  "styles.calendar.names": "নামসহ",
+  "calendar.day.joinOnly.label": "শুধু অনলাইন মিটিং",
+  "calendar.hours.from": "দিন শুরু হয়",
+  "calendar.hours.to": "দিন শেষ হয়",
+  "calendar.shownDays": "সপ্তাহের দিনগুলো"
 }

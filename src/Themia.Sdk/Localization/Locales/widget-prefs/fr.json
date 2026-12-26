@@ -1,10 +1,14 @@
 {
   "widgetPrefs.updates.weather": "Météo",
   "widgetPrefs.updates.markets": "Bourse",
-  "widgetPrefs.updates.feeds": "Flux d'actualités",
+  "widgetPrefs.updates.feeds": "Flux d’actualités",
   "widgetPrefs.updates.accounts": "Courrier, calendriers et tâches",
+  "widgetPrefs.updates.allWeather": "Tous les widgets météo",
+  "widgetPrefs.updates.allMarkets": "Tous les widgets boursiers",
+  "widgetPrefs.updates.allFeeds": "Tous les widgets de flux d’actualités",
+  "widgetPrefs.updates.allAccounts": "Tous les widgets de courrier, de calendrier et de tâches",
   "widgetPrefs.updates.everyHours": {
-    "one": "Toutes les {count} heure",
+    "one": "Toutes les {count} h",
     "other": "Toutes les {count} heures"
   }
 }

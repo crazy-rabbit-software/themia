@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "جستجوی زبان",
   "settingsMenu.exportSettings": "صادر کردن تنظیمات",
   "settingsMenu.importSettings": "وارد کردن تنظیمات",
+  "settingsMenu.exportHolds": "نماها، ویجت‌ها و ترجیحات، نه حساب‌ها یا یادداشت‌ها.",
+  "settingsMenu.importReplaces": "این کار جایگزین تنظیمات فعلی شما می‌شود: همه نماها و ویجت‌ها، ظاهر و ترجیحات.",
   "settingsMenu.resetAll": "بازنشانی همه تنظیمات…",
   "settingsMenu.reset": "بازنشانی",
   "settingsMenu.exported": "با نام {file} ذخیره شد",

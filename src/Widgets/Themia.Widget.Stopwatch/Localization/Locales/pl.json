@@ -8,5 +8,8 @@
   "stopwatch.reset": "Resetuj",
   "stopwatch.lapNumber": "Okrążenie {n}",
   "stopwatch.noLaps": "Brak okrążeń",
-  "stopwatch.paused": "Wstrzymano"
+  "stopwatch.paused": "Wstrzymano",
+  "stopwatch.lapTime": "Okrążenie {n}, {time}",
+  "stopwatch.pausedLapTime": "Wstrzymano, okrążenie {n}, {time}",
+  "stopwatch.pausedLap": "Wstrzymano, okrążenie {n}"
 }

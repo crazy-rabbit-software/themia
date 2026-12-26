@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "إضافة أيقونة",
+  "iconGallery.hint": "انقر على أيقونة أو اسحبها لإضافتها",
+  "iconGallery.hintShort": "انقر أو اسحب للإضافة",
+  "iconGallery.shortcut": "اختصار",
+  "iconGallery.own": "ملف أو تطبيق أو موقع ويب",
+  "iconGallery.drives": "محركات الأقراص",
+  "iconGallery.devices": "الأجهزة",
+  "iconGallery.wifi": "شبكات Wi-Fi",
+  "iconGallery.adapters": "محولات الشبكة",
+  "iconGallery.placed": "في هذا المشهد",
+  "iconGallery.system": "النظام",
+  "iconGallery.quickSettings": "الإعدادات السريعة",
+  "iconGallery.power": "الطاقة",
+  "iconGallery.weather": "الطقس",
+  "iconGallery.markets": "الأسواق",
+  "iconGallery.calendarMail": "التقويم والبريد وجهات الاتصال",
+  "iconGallery.music": "الموسيقى"
+}

@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "すべてのアカウント",
+  "accountsBlock.allCaption": "後で追加するアカウントも含む",
+  "accountsBlock.some": "{total} 個中 {count} 個のアカウント",
+  "accountsBlock.noneFor": "{category}用にサインインしているアカウントはありません",
+  "accountsBlock.signedOut": "サインアウト済み",
+  "accountsBlock.signedOutNote": "ここで選択したアカウントがサインアウトしています",
+  "accountsBlock.off": "オフ",
+  "accountsBlock.offFor": "{category}ではオフ",
+  "accountsBlock.with": "{accounts}と{own}",
+  "accountsBlock.partOf": "{total} 個中 {count} 個"
+}

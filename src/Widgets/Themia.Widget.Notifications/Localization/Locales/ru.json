@@ -2,7 +2,7 @@
   "panels.notifications.allow": "Разрешить",
   "panels.notifications.clearAll": "Очистить все",
   "panels.notifications.clearApp": "Очистить все от {app}",
-  "panels.notifications.denied": "Доступ к уведомлениям для Themia отключён",
+  "panels.notifications.denied": "Доступ к уведомлениям для Themia отключен",
   "panels.notifications.desc": "Уведомления Windows, сгруппированные по приложениям",
   "panels.notifications.dismiss": "Закрыть",
   "panels.notifications.label": "Уведомления",
@@ -13,11 +13,21 @@
   "panels.notifications.openSettings": "Открыть параметры",
   "panels.notifications.unspecified": "Разрешить Themia читать ваши уведомления",
   "panels.notifications.unsupported": "В этой версии Windows нет списка уведомлений для чтения",
+  "notifications.byApp": "По приложениям",
+  "notifications.part.title": "Заголовок",
+  "notifications.part.subtitle": "Сообщение",
+  "notifications.part.end": "Время",
+  "notifications.head.count": {
+    "one": "{count} уведомление",
+    "few": "{count} уведомления",
+    "many": "{count} уведомлений",
+    "other": "{count} уведомления"
+  },
   "notifications.head.new": {
     "one": "{count} новое",
     "few": "{count} новых",
     "many": "{count} новых",
     "other": "{count} новых"
   },
-  "notifications.group.more": "ещё {count}"
+  "notifications.group.more": "еще {count}"
 }

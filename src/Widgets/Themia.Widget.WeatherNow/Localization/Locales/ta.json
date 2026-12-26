@@ -1,6 +1,7 @@
 {
-  "widget.weatherCurrent.label": "வானிலை சுருக்கம்",
+  "widget.weatherCurrent.label": "வானிலைச் சுருக்கம்",
   "widgetsA.catalog.weather.description": "நீங்கள் இருக்கும் இடத்தின் வானிலை",
+  "weatherNow.title": "வானிலை",
   "weatherNow.feelsLike": "உணர்வது",
   "weatherNow.wind": "காற்று",
   "weatherNow.humidity": "ஈரப்பதம்",

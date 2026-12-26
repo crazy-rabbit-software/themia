@@ -5,6 +5,7 @@
   "barMenus.viewBar": "檢視列",
   "barMenus.viewBar.position": "位置",
   "barMenus.viewBar.size": "大小",
+  "barMenus.viewBar.onBar": "檢視列上的檢視",
   "barMenus.view.deleteQuestion": "刪除「{name}」？",
   "barMenus.view.deleteDetail": "其中的小工具也會一併刪除（{widgets}）。復原可全部還原。"
 }

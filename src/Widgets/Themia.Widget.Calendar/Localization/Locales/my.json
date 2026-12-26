@@ -20,5 +20,40 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "ရက်သတ္တပတ်၏ ပထမနေ့ ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}၊ {date}",
-  "calendar.setup.sentence": "သင့်ပြက္ခဒိန်ကို ပြရန် အကောင့်တစ်ခု ထည့်ပါ"
+  "calendar.setup.sentence": "သင့်ပြက္ခဒိန်ကို ပြရန် အကောင့်တစ်ခု ထည့်ပါ",
+  "calendar.yearNumbers": "နေ့ နံပါတ်များ",
+  "styles.calendar.events": "ဖြစ်ရပ်များ",
+  "styles.calendar.strip": "ရက်သတ္တပတ် အတန်း",
+  "calendar.board.doneShort": "ပြီးပြီ",
+  "calendar.board.nothing": "ယနေ့ ဘာမှ မရှိ",
+  "calendar.board.freeDay": "အား",
+  "calendar.desc.month": "သင့်ဖြစ်ရပ်များနှင့် မွေးနေ့များပါသော လ၏ ရက်များ",
+  "calendar.desc.week": "သင့်ဖြစ်ရပ်များ၊ ၎င်းတို့၏ အချိန်နှင့် အမည်များပါသော ရက်သတ္တပတ်၏ နေ့များ",
+  "calendar.desc.strip": "ရက်သတ္တပတ်၏ နေ့တစ်နေ့စီ မည်မျှကြာ အချိန်ပြည့်နေသည်",
+  "calendar.desc.day": "တစ်နေ့တာ ဖြစ်ရပ်များ အချိန်အလိုက်၊ အွန်လိုင်း အစည်းအဝေးများအတွက် ပါဝင်ရန် ခလုတ်ဖြင့်",
+  "calendar.desc.year": "တစ်နှစ်၏ ဆယ့်နှစ်လ",
+  "calendar.desc.agenda": "လာမည့်အရာများ၊ တစ်ရက်ချင်း",
+  "calendar.head.today": {
+    "other": "ယနေ့ ဖြစ်ရပ် {count} ခု"
+  },
+  "calendar.week": "သီတင်းပတ် {number}",
+  "calendar.daysLeft": {
+    "other": "{count} ရက် ကျန်"
+  },
+  "calendar.nextAt": "နောက်တစ်ခု {time} တွင်",
+  "calendar.nextShort": "နောက် {time}",
+  "calendar.nextUntil": "နောက် {when}",
+  "calendar.nothingUntil": "{day} အထိ ဘာမှ မရှိ",
+  "calendar.freeToday": "ယနေ့ အားသည်",
+  "calendar.free": "အား",
+  "calendar.nothingPlanned": "စီစဉ်ထားသည် မရှိ",
+  "calendar.daysShort": "{count} ရက်",
+  "calendar.comingAllDay": "လာမည်၊ တစ်နေကုန်",
+  "calendar.birthdayWhen": "မွေးနေ့ · {when}",
+  "styles.calendar.blocks": "ဘလောက်များ",
+  "styles.calendar.names": "အမည်များနှင့်",
+  "calendar.day.joinOnly.label": "အွန်လိုင်း အစည်းအဝေးများသာ",
+  "calendar.hours.from": "နေ့ စချိန်",
+  "calendar.hours.to": "နေ့ ဆုံးချိန်",
+  "calendar.shownDays": "ရက်သတ္တပတ်၏ နေ့များ"
 }

@@ -2,9 +2,15 @@
   "common.cut": "ቁረጥ",
   "common.paste": "ለጥፍ",
   "notes.deleteTitle": "ማስታወሻውን ሰርዝ",
+  "notes.deleted": "ይህ ማስታወሻ ተሰርዟል",
+  "notes.deletedShort": "ተሰርዟል",
+  "notes.edited": "{when} ተስተካክሏል",
+  "notes.editedYesterday": "ትላንት ተስተካክሏል",
+  "notes.notSavedTrying": "አልተቀመጠም፣ እንደገና በመሞከር ላይ",
   "notes.namePlaceholder": "የማስታወሻ ርዕስ",
   "notes.newName": "አዲስ ማስታወሻ",
   "notes.newNote": "አዲስ ማስታወሻ",
+  "notes.openLink": "አገናኙን ክፈት",
   "notes.placeholder": "ማስታወሻዎችዎን እዚህ ይተይቡ...",
   "widget.notes.fmt.bold": "ደማቅ",
   "widget.notes.fmt.bullet": "ነጥብ ያለው ዝርዝር",
@@ -23,12 +29,22 @@
   "widgetsC.notes.editor.headingTip": "ርዕስ (H1፣ H2፣ H3፣ ዋና ጽሑፍ)",
   "widgetsC.notes.editor.redo": "ድገም",
   "widgetsC.notes.editor.undo": "ቀልብስ",
+  "widgetsC.notes.moreOptions": "ተጨማሪ አማራጮች",
   "widgetsC.notes.renameEllipsis": "ዳግም ሰይም…",
   "widgetsC.notes.settings.clear.confirmBody": "በውስጡ የተጻፈው ሁሉ ይሰረዛል። ይህ ሊቀለበስ አይችልም።",
+  "widgetsC.notes.settings.clear.nothing": "ማስታወሻው ባዶ ነው",
   "widgetsC.notes.settings.clear.label": "ማስታወሻውን አጽዳ",
   "widgetsC.notes.settings.noNotes": "እስካሁን በዚህ ፒሲ ላይ ማስታወሻዎች የሉም።",
   "widgetsC.notes.settings.note": "ማስታወሻ",
   "widgetsC.notes.settings.shownDeleted": "ይህ ዊጀት ያሳየው ማስታወሻ ተሰርዟል። ሌላ ይምረጡ፣ ወይም አዲስ ይፍጠሩ።",
   "widgetsC.notes.unavailable": "ማስታወሻዎች አይገኙም።",
-  "widgetsC.notes.unreadable": "ይህ ማስታወሻ ሊነበብ አልቻለም።"
+  "widgetsC.notes.unreadable": "ይህ ማስታወሻ ሊነበብ አልቻለም።",
+  "notes.left": {
+    "one": "{count} ቀርቷል",
+    "other": "{count} ቀርተዋል"
+  },
+  "notes.head.count": {
+    "one": "{count} ማስታወሻ",
+    "other": "{count} ማስታወሻዎች"
+  }
 }

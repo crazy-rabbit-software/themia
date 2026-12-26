@@ -2,9 +2,15 @@
   "common.cut": "کٹ کریں",
   "common.paste": "پیسٹ کریں",
   "notes.deleteTitle": "نوٹ حذف کریں",
+  "notes.deleted": "یہ نوٹ حذف ہو گیا",
+  "notes.deletedShort": "حذف شدہ",
+  "notes.edited": "ترمیم {when}",
+  "notes.editedYesterday": "ترمیم گزشتہ کل",
+  "notes.notSavedTrying": "محفوظ نہیں ہوا، دوبارہ کوشش جاری ہے",
   "notes.namePlaceholder": "نوٹ کا عنوان",
   "notes.newName": "نیا نوٹ",
   "notes.newNote": "نیا نوٹ",
+  "notes.openLink": "لنک کھولیں",
   "notes.placeholder": "اپنے نوٹس یہاں لکھیں...",
   "widget.notes.fmt.bold": "بولڈ",
   "widget.notes.fmt.bullet": "بلٹ فہرست",
@@ -23,12 +29,22 @@
   "widgetsC.notes.editor.headingTip": "سرخی (H1، H2، H3، متن)",
   "widgetsC.notes.editor.redo": "دوبارہ کریں",
   "widgetsC.notes.editor.undo": "کالعدم کریں",
+  "widgetsC.notes.moreOptions": "مزید اختیارات",
   "widgetsC.notes.renameEllipsis": "نام بدلیں…",
   "widgetsC.notes.settings.clear.confirmBody": "اس میں لکھا سب کچھ حذف ہو جاتا ہے۔ اسے کالعدم نہیں کیا جا سکتا۔",
+  "widgetsC.notes.settings.clear.nothing": "نوٹ خالی ہے",
   "widgetsC.notes.settings.clear.label": "نوٹ صاف کریں",
   "widgetsC.notes.settings.noNotes": "اس PC پر ابھی کوئی نوٹ نہیں۔",
   "widgetsC.notes.settings.note": "نوٹ",
   "widgetsC.notes.settings.shownDeleted": "اس ویجیٹ کا دکھایا گیا نوٹ حذف کر دیا گیا۔ کوئی اور چنیں، یا نیا بنائیں۔",
   "widgetsC.notes.unavailable": "نوٹس دستیاب نہیں۔",
-  "widgetsC.notes.unreadable": "یہ نوٹ پڑھا نہیں جا سکا۔"
+  "widgetsC.notes.unreadable": "یہ نوٹ پڑھا نہیں جا سکا۔",
+  "notes.left": {
+    "one": "{count} باقی",
+    "other": "{count} باقی"
+  },
+  "notes.head.count": {
+    "one": "{count} نوٹ",
+    "other": "{count} نوٹس"
+  }
 }

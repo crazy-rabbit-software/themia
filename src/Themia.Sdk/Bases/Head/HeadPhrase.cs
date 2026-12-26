@@ -97,7 +97,7 @@ public static partial class HeadPhrase
     }
 
     /// <summary>A number as a language writes it, its groups and decimals in it, a percent sign on either side, or the "+" of a count that stopped at its bound.</summary>
-    [GeneratedRegex(@"%?\p{Nd}+(?:[.,'\u2019\u00A0\u202F]\p{Nd}+)*(?:[ \u00A0\u202F]?%|\+)?", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"%?\p{Nd}+(?:[.,'\u2019\u00A0\u202F\u066B\u066C]\p{Nd}+)*(?:[ \u00A0\u202F]?%|\+)?", RegexOptions.CultureInvariant)]
     private static partial Regex Number();
 
     /// <summary>

@@ -3,11 +3,13 @@
   "settingsMenu.findLanguage": "Cerca una lingua",
   "settingsMenu.exportSettings": "Esporta impostazioni",
   "settingsMenu.importSettings": "Importa impostazioni",
+  "settingsMenu.exportHolds": "Viste, widget e preferenze, non gli account né le note.",
+  "settingsMenu.importReplaces": "Sostituisce le impostazioni attuali: tutte le viste e i widget, l’aspetto e le preferenze.",
   "settingsMenu.resetAll": "Reimposta tutte le impostazioni…",
   "settingsMenu.reset": "Reimposta",
   "settingsMenu.exported": "Salvato come {file}",
-  "settingsMenu.imported": "Importate. Le impostazioni precedenti vengono conservate come {backup}.",
-  "settingsMenu.resetDone": "Reimpostate. Le impostazioni precedenti vengono conservate come {backup}.",
+  "settingsMenu.imported": "Impostazioni importate. Quelle precedenti vengono conservate come {backup}.",
+  "settingsMenu.resetDone": "Impostazioni reimpostate. Quelle precedenti vengono conservate come {backup}.",
   "settingsMenu.purchasing": "In attesa di Microsoft Store…",
   "settingsMenu.uninstallEllipsis": "Disinstalla…"
 }

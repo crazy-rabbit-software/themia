@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "आइकन जोड़ें",
+  "iconGallery.hint": "जोड़ने के लिए किसी आइकन पर क्लिक करें या उसे खींचें",
+  "iconGallery.hintShort": "जोड़ने के लिए क्लिक करें या खींचें",
+  "iconGallery.shortcut": "शॉर्टकट",
+  "iconGallery.own": "फ़ाइल, ऐप या वेबसाइट",
+  "iconGallery.drives": "ड्राइव",
+  "iconGallery.devices": "डिवाइस",
+  "iconGallery.wifi": "Wi-Fi नेटवर्क",
+  "iconGallery.adapters": "नेटवर्क एडेप्टर",
+  "iconGallery.placed": "इस व्यू पर",
+  "iconGallery.system": "सिस्टम",
+  "iconGallery.quickSettings": "त्वरित सेटिंग्स",
+  "iconGallery.power": "पावर",
+  "iconGallery.weather": "मौसम",
+  "iconGallery.markets": "बाज़ार",
+  "iconGallery.calendarMail": "कैलेंडर, मेल और संपर्क",
+  "iconGallery.music": "संगीत"
+}

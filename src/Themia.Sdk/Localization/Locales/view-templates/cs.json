@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "Prázdný pohled",
+  "viewTemplates.emptyAbout": "Zatím žádné widgety. Naplň si ho podle sebe.",
+  "viewTemplates.focus": "Soustředění",
+  "viewTemplates.focusAbout": "Hodiny, relace soustředění, tvoje úkoly a poznámka.",
+  "viewTemplates.day": "Můj den",
+  "viewTemplates.dayAbout": "Další událost, události dne, pošta a úkoly.",
+  "viewTemplates.pc": "Tento počítač",
+  "viewTemplates.pcAbout": "Procesor, grafika, paměť, jednotky a nejvytíženější aplikace.",
+  "viewTemplates.weather": "Počasí",
+  "viewTemplates.weatherAbout": "Teď, příští hodina, příští dny, slunce, měsíc a ovzduší.",
+  "viewTemplates.music": "Hudba",
+  "viewTemplates.musicAbout": "Co se přehrává, vizualizace zvuku a hlasitost každé aplikace.",
+  "viewTemplates.news": "Zprávy a akcie",
+  "viewTemplates.newsAbout": "Zpravodajský kanál, tři akcie a citát.",
+  "viewTemplates.files": "Soubory",
+  "viewTemplates.filesAbout": "Stažené soubory, poslední soubory, schránka a jednotky."
+}

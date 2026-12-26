@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Inactief",
+  "networkAdapters.row.link": "verbinding {speed}",
+  "networkAdapters.row.inUse": "{percent} in gebruik",
+  "networkAdapters.row.session": "{moved} deze sessie",
+  "networkAdapters.col.adapter": "Adapter",
+  "networkAdapters.col.received": "Ontvangen",
+  "networkAdapters.col.sent": "Verzonden",
+  "networkAdapters.label": "Netwerkadapters",
+  "networkAdapters.desc": "De snelheid, het adres en de verbindingssnelheid van elke adapter"
 }

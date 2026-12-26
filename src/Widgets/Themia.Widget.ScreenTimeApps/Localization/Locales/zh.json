@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "屏幕使用时间应用",
+  "screenTimeApps.desc": "你的屏幕使用时间用在哪些应用上，用得最多的在前",
+  "screenTimeApps.short": "应用",
+  "screenTimeApps.styleBars": "图标和条形",
+  "screenTimeApps.styleColumns": "柱形",
+  "screenTimeApps.styleSplit": "单个分段条",
+  "screenTimeApps.styleGauge": "分段仪表",
+  "screenTimeApps.styleAreas": "面积"
 }

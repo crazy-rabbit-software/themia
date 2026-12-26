@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "Een taal zoeken",
   "settingsMenu.exportSettings": "Instellingen exporteren",
   "settingsMenu.importSettings": "Instellingen importeren",
+  "settingsMenu.exportHolds": "Weergaven, widgets en voorkeuren, geen accounts of notities.",
+  "settingsMenu.importReplaces": "Dit vervangt je huidige instellingen: alle weergaven en widgets, het uiterlijk en de voorkeuren.",
   "settingsMenu.resetAll": "Alle instellingen opnieuw instellen…",
   "settingsMenu.reset": "Opnieuw instellen",
   "settingsMenu.exported": "Opgeslagen als {file}",

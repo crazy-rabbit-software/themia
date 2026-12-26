@@ -10,5 +10,15 @@
   "widgetsC.rss.settings.source.label": "إظهار المصدر",
   "widgetsC.rss.settings.preview.label": "إظهار المعاينة",
   "widgetsC.rss.settings.date.label": "إظهار التاريخ",
-  "widgetsC.rss.menu.address": "العنوان"
+  "widgetsC.rss.menu.address": "العنوان",
+  "rss.head.title": "الأخبار",
+  "rss.phrase.today": "{count} اليوم",
+  "rss.head.headlines": {
+    "zero": "{count} عنوان",
+    "one": "{count} عنوان",
+    "two": "{count} عنوانان",
+    "few": "{count} عناوين",
+    "many": "{count} عنوانًا",
+    "other": "{count} عنوان"
+  }
 }

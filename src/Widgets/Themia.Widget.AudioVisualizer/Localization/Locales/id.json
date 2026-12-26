@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "Cincin",
   "styles.audioVisualizer.showPlaying": "Yang sedang diputar",
   "styles.audioVisualizer.wave": "Gelombang",
-  "widgetsC.visualizer.unavailable": "Output audio tidak tersedia"
+  "widgetsC.visualizer.unavailable": "Output audio tidak tersedia",
+  "widgetsC.visualizer.unavailableShort": "Tidak ada output audio",
+  "widgetsC.visualizer.unavailableLeast": "Tidak ada audio"
 }

@@ -1,0 +1,8 @@
+{
+  "chart.graph": "Diagramm",
+  "chart.type": "Diagrammtyp",
+  "chart.type.area": "Fläche",
+  "chart.type.line": "Linie",
+  "chart.type.bars": "Balken",
+  "chart.type.candles": "Kerzen"
+}

@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "เค้าโครง"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "สิ่งที่แสดง",
+  "editBar.page.contentTab": "เนื้อหา",
+  "editBar.page.layoutTab": "เค้าโครง",
+  "editBar.page.errors": "ปัญหา",
+  "editBar.page.found": "พบ {count} รายการ"
 }

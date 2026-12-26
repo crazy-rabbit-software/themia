@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Sfondo degli elementi",
   "shell.items.text": "Colore del testo degli elementi",
   "shell.fill.transparent": "Trasparente",
   "shell.fill.opacity": "Opacità",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Immagine di sfondo",
+  "shell.fill.imageChoose": "Scegli un’immagine…",
+  "shell.fill.imageRemove": "Rimuovi immagine",
+  "shell.ground.card": "Scheda",
+  "shell.ground.needsCard": "Richiede Sfondo impostato su Scheda, in Layout",
+  "shell.ground.noCards": "Lo sfondo del widget è Trasparente: non c’è alcuna scheda"
 }

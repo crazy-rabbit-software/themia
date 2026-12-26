@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "काहीही प्लग इन केलेले नाही"
+  "drives.nothing": "काहीही प्लग इन केलेले नाही",
+  "drives.head.almostFull": {
+    "one": "{count} जवळजवळ पूर्ण",
+    "other": "{count} जवळजवळ पूर्ण"
+  },
+  "drives.head.full": {
+    "one": "{count} पूर्ण भरलेली",
+    "other": "{count} पूर्ण भरलेल्या"
+  },
+  "drives.row.free": "{space} मोकळे",
+  "drives.row.full": "{percent} भरलेले",
+  "drives.row.disc": "डिस्क, {size}",
+  "drives.row.reading": "वाचन {rate}",
+  "drives.row.writing": "लेखन {rate}",
+  "drives.col.full": "भरलेले",
+  "drives.col.size": "आकार",
+  "drives.list.label": "ड्राइव्ह",
+  "drives.list.desc": "PC च्या डिस्क आणि ऑप्टिकल डिस्क, प्रत्येकीच्या जागेसह",
+  "drives.list.none": "दाखवण्यासाठी ड्राइव्ह नाही",
+  "drives.list.short": "ड्राइव्ह नाहीत",
+  "drives.sticks.label": "USB स्टिक",
+  "drives.sticks.desc": "प्लग इन केलेली प्रत्येक USB स्टिक, कार्ड आणि बाह्य डिस्क, बाहेर काढण्याच्या बटणासह",
+  "drives.shares.label": "नेटवर्क ड्राइव्ह",
+  "drives.shares.desc": "मॅप केलेली प्रत्येक नेटवर्क ड्राइव्ह, तिच्या जागेसह किंवा तिच्यापर्यंत का पोहोचता येत नाही यासह",
+  "drives.shares.none": "नेटवर्क ड्राइव्ह नाही",
+  "drives.shows": "दाखवते"
 }

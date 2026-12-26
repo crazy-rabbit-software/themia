@@ -1,10 +1,13 @@
 {
-  "recycleBin.desc": "Cât de plin e Coșul de reciclare, cu Golire",
+  "recycleBin.desc": "Cât de plin e Coșul de reciclare, cu buton de golire",
   "recycleBin.items": {
     "one": "{count} element",
     "few": "{count} elemente",
     "other": "{count} de elemente"
   },
   "recycleBin.emptyEllipsis": "Golește Coșul de reciclare…",
-  "widgetsC.location.recycleBin": "Coș de reciclare"
+  "widgetsC.location.recycleBin": "Coș de reciclare",
+  "recycleBin.counting": "Se numără…",
+  "recycleBin.emptyWord": "Gol",
+  "recycleBin.short": "Coș"
 }

@@ -1,7 +1,62 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Reîmprospătează · actualizat {age}",
+  "kit.accountsGone": "Conturile citite de acest widget nu mai sunt conectate.",
+  "kit.categoryOff": "Această categorie este dezactivată pentru conturile citite de acest widget: Themia nu o sincronizează pentru ele.",
+  "kit.signInAgain": "Conectează-te din nou la {account} ca să vezi asta aici.",
+  "kit.allSignInAgain": "Conectează-te din nou la aceste conturi ca să le vezi aici.",
+  "kit.forbidden": "Aceste conturi nu i-au permis widgetului să citească asta.",
+  "kit.retryAt": "{state} · reîncearcă la {time}",
   "kit.problemSeveral": "{name} și încă {count} nu s-au putut încărca",
+  "kit.rows": "Rânduri",
+  "kit.lines": "Linii pe rând",
+  "kit.linesOne": "Una",
+  "kit.linesTwo": "Două",
+  "kit.density": "Densitate",
+  "kit.densityRegular": "Normală",
+  "kit.densityCompact": "Compactă",
+  "kit.densityDense": "Densă",
+  "kit.columns": "Coloane",
+  "kit.unitRows": {
+    "one": "{count} rând",
+    "few": "{count} rânduri",
+    "other": "{count} de rânduri"
+  },
+  "kit.unitColumns": {
+    "one": "{count} coloană",
+    "few": "{count} coloane",
+    "other": "{count} de coloane"
+  },
+  "kit.unitLines": {
+    "one": "{count} linie",
+    "few": "{count} linii",
+    "other": "{count} de linii"
+  },
+  "kit.unitItems": {
+    "one": "{count} element",
+    "few": "{count} elemente",
+    "other": "{count} de elemente"
+  },
+  "kit.unitDays": {
+    "one": "{count} zi",
+    "few": "{count} zile",
+    "other": "{count} de zile"
+  },
+  "kit.unitHours": {
+    "one": "{count} oră",
+    "few": "{count} ore",
+    "other": "{count} de ore"
+  },
+  "kit.headSearch": "Caută",
+  "kit.headCloseSearch": "Închide căutarea",
+  "kit.headNoMatch": "Nimic nu corespunde.",
+  "kit.headPlace": "Bară de titlu",
+  "kit.headPlaceTop": "Sus",
+  "kit.headPlaceBottom": "Jos",
+  "kit.headPlaceHidden": "Ascunsă",
+  "kit.headIcon": "Pictograma barei de titlu",
+  "kit.headRollUpOnClick": "Restrânge la clic",
+  "kit.headHiddenWhy": "Bara de titlu este ascunsă.",
   "kit.fullScreen": "Ecran complet",
   "kit.exitFullScreen": "Ieși din ecran complet"
 }

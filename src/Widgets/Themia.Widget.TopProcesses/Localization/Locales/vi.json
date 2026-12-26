@@ -6,5 +6,15 @@
   "details.settings.processes.sort.cpu": "Bộ xử lý",
   "details.settings.processes.sort.label": "Xếp hạng theo",
   "details.processes.colMemory": "Bộ nhớ",
-  "details.settings.processes.sort.memory": "Bộ nhớ"
+  "details.settings.processes.sort.memory": "Bộ nhớ",
+  "details.processes.endTask": "Kết thúc tác vụ",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "other": "{count} tiến trình"
+  },
+  "details.processes.colProgram": "Chương trình",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "Tiến trình",
+  "details.processes.endDenied": "Windows không cho phép kết thúc {name}",
+  "details.processes.endDeniedWhy": "Đây là tiến trình hệ thống, được bảo vệ hoặc của quản trị viên, chỉ Trình quản lý Tác vụ chạy với quyền quản trị viên mới kết thúc được."
 }

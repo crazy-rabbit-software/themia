@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "Düzen"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "Neyi gösterir",
+  "editBar.page.contentTab": "İçerik",
+  "editBar.page.layoutTab": "Düzen",
+  "editBar.page.errors": "Sorunlar",
+  "editBar.page.found": "{count} bulundu"
 }

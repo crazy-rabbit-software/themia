@@ -1,0 +1,8 @@
+{
+  "chart.graph": "Γράφημα",
+  "chart.type": "Τύπος γραφήματος",
+  "chart.type.area": "Περιοχή",
+  "chart.type.line": "Γραμμή",
+  "chart.type.bars": "Μπάρες",
+  "chart.type.candles": "Κηροπήγια"
+}

@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Tutti gli account",
+  "accountsBlock.allCaption": "Anche gli account aggiunti in seguito",
+  "accountsBlock.some": "{count} account su {total}",
+  "accountsBlock.noneFor": "Nessun account con accesso effettuato per {category}",
+  "accountsBlock.signedOut": "Disconnesso",
+  "accountsBlock.signedOutNote": "Un account scelto qui è disconnesso",
+  "accountsBlock.off": "Disattivato",
+  "accountsBlock.offFor": "Disattivato per {category}",
+  "accountsBlock.with": "{accounts} e {own}",
+  "accountsBlock.partOf": "{count} di {total}"
+}

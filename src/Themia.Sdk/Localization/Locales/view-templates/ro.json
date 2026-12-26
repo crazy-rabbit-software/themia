@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "Vizualizare goală",
+  "viewTemplates.emptyAbout": "Niciun widget încă. O completezi tu.",
+  "viewTemplates.focus": "Concentrare",
+  "viewTemplates.focusAbout": "Un ceas, o sesiune de concentrare, activitățile tale și o notă.",
+  "viewTemplates.day": "Ziua mea",
+  "viewTemplates.dayAbout": "Următorul eveniment, evenimentele zilei, e-mailul și activitățile.",
+  "viewTemplates.pc": "Acest PC",
+  "viewTemplates.pcAbout": "Procesorul, grafica, memoria, unitățile și cele mai active aplicații.",
+  "viewTemplates.weather": "Vreme",
+  "viewTemplates.weatherAbout": "Acum, ora următoare, zilele următoare, soarele, luna și aerul.",
+  "viewTemplates.music": "Muzică",
+  "viewTemplates.musicAbout": "Ce se redă, sunetul desenat și volumul fiecărei aplicații.",
+  "viewTemplates.news": "Știri și acțiuni",
+  "viewTemplates.newsAbout": "Un flux de știri, trei acțiuni și un citat.",
+  "viewTemplates.files": "Fișiere",
+  "viewTemplates.filesAbout": "Descărcările, fișierele recente, clipboardul și unitățile."
+}

@@ -1,6 +1,6 @@
 {
   "languageRegion.clock": "సమయ ఫార్మాట్",
-  "languageRegion.clock12": "{hours}-గంటలు",
-  "languageRegion.clock24": "{hours}-గంటలు",
+  "languageRegion.clock12": "{hours}-గంటల",
+  "languageRegion.clock24": "{hours}-గంటల",
   "languageRegion.followWindows": "Windows ({value})"
 }

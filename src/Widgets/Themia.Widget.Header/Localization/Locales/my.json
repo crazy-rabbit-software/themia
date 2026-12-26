@@ -1,2 +1,10 @@
 {
+  "header.label": "ခေါင်းစီး",
+  "header.desc": "သင့်ဝစ်ဂျက်များအပေါ်ရှိ ခေါင်းစဉ်",
+  "header.title": "ခေါင်းစဉ်",
+  "header.titleDefault": "ခေါင်းစဉ်",
+  "header.caption": "စာတန်း",
+  "header.icon": "အိုင်ကွန်",
+  "header.noIcon": "မရှိ",
+  "header.sampleTitle": "ကျွန်ုပ်၏ နေ့"
 }

@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "مسیر",
   "folderMenu.shellFailed": "Windows نتوانست این کار را برای این مورد انجام دهد.",
   "folderMenu.zipFailed": "فایل ZIP ایجاد نشد.",
   "folder.colModified": "تاریخ تغییر",
@@ -14,8 +15,8 @@
   "widgetsB.folder.gitCounts": "شاخه {branch}: {staged} آماده‌شده، {modified} تغییریافته، {deleted} حذف‌شده، {untracked} ردیابی‌نشده، {conflicted} دارای تعارض",
   "widgetsB.folder.homeTip": "بازگشت به پوشه ویجت",
   "widgetsB.folder.moreInExplorer": {
-    "one": "{count} مورد دیگر در مرورگر فایل…",
-    "other": "{count} مورد دیگر در مرورگر فایل…"
+    "one": "{count} مورد دیگر در کاوشگر فایل…",
+    "other": "{count} مورد دیگر در کاوشگر فایل…"
   },
   "widgetsB.folder.noMatches": "چیزی در اینجا مطابقت ندارد",
   "widgetsB.folder.orderAscTip": "ترتیب: الف تا ی (برای معکوس کردن کلیک کنید)",
@@ -32,15 +33,72 @@
   "widgetsB.folder.upTip": "رفتن به پوشه والد",
   "widgetsB.settings.folder.columns.label": "ستون‌های جزئیات",
   "widgetsB.settings.folder.dateModified": "تاریخ تغییر",
-  "widgetsB.settings.folder.inExplorer": "در مرورگر فایل",
+  "widgetsB.settings.folder.inExplorer": "در کاوشگر فایل",
   "widgetsB.settings.folder.insideWidget": "درون ویجت",
   "widgetsB.settings.folder.openFolders.label": "باز کردن پوشه‌ها",
   "widgetsB.settings.folder.reverse.label": "ترتیب معکوس",
   "widgetsB.settings.folder.sortBy.label": "مرتب‌سازی بر اساس",
   "recentFiles.remove": "برداشتن از فهرست",
+  "fileList.dateOpened": "تاریخ باز شدن",
+  "fileList.colOpened": "باز شده",
   "recentFiles.desc": "فایل‌هایی که اخیراً باز کرده‌اید",
   "recentFiles.empty": "اخیراً چیزی باز نشده",
   "recentFiles.label": "فایل‌های اخیر",
   "recentFiles.unreadable": "موارد اخیر Windows خوانده نشد",
-  "fileQuery.subfolders": "شامل زیرپوشه‌ها"
+  "recentFiles.source": "فایل‌هایی که Windows به‌عنوان آخرین بازشده‌ها فهرست می‌کند",
+  "fileQuery.label": "جستجوی فایل",
+  "fileQuery.desc": "فایل‌هایی که نامشان با الگویی مانند همه .pptxها مطابقت دارد، در پوشه‌هایی که انتخاب می‌کنید",
+  "fileQuery.setup": "انتخاب کنید کجا جستجو شود و کدام فایل‌ها نشان داده شوند",
+  "fileQuery.setup.folders": "پوشه‌های مورد جستجو را انتخاب کنید",
+  "fileQuery.setup.files": "مشخص کنید کدام فایل‌ها نشان داده شوند، مانند *.pptx",
+  "fileQuery.lookIn": "جستجو در",
+  "fileQuery.lookIn.empty": "هنوز پوشه‌ای نیست",
+  "fileQuery.lookIn.add": "افزودن پوشه…",
+  "fileQuery.files": "فایل‌ها",
+  "fileQuery.files.empty": "تایپ کنید کدام فایل‌ها نشان داده شوند، مانند *.pptx",
+  "fileQuery.files.invalid": "نام فایل نمی‌تواند شامل \\ / : \" < > یا | باشد",
+  "fileQuery.files.tooMany": "حداکثر ۲۰ الگو",
+  "fileQuery.files.tooLong": "حداکثر ۴۰۰ نویسه",
+  "fileQuery.failed": "جستجو ناموفق بود",
+  "fileQuery.nothing": "فایلی مطابقت ندارد",
+  "fileQuery.nothing.capped": "پیش از رسیدن جستجو به حد خود، موردی یافت نشد",
+  "fileQuery.capped": "جستجو به حد خود رسید: شاید موارد بیشتری باشد",
+  "fileQuery.capped.tip": "جستجو در ۵٬۰۰۰ فایل یا ۲۰٬۰۰۰ پوشه پایان می‌یابد. پوشه‌های کمتری انتخاب کنید یا نام فایل‌ها را دقیق‌تر مشخص کنید.",
+  "fileQuery.more": {
+    "one": "{count} فایل دیگر",
+    "other": "{count} فایل دیگر"
+  },
+  "fileQuery.missing": {
+    "one": "{count} پوشه پیدا نشد",
+    "other": "{count} پوشه پیدا نشدند"
+  },
+  "fileQuery.missing.tip": "یکی از پوشه‌های مورد جستجو اکنون موجود نیست. فایل‌ها از پوشه‌های دیگر هستند.",
+  "fileQuery.subfolders": "شامل زیرپوشه‌ها",
+  "folder.changedToday": {
+    "one": "{files} فایل امروز تغییر کرد",
+    "other": "{files} فایل امروز تغییر کردند"
+  },
+  "folder.empty": "این پوشه خالی است",
+  "folder.items": {
+    "one": "{items} مورد",
+    "other": "{items} مورد"
+  },
+  "folder.items.many": "بیش از {count} مورد",
+  "folder.items.none": "خالی",
+  "folder.choose": "انتخاب پوشه",
+  "folder.notFound": "پوشه {folder} پیدا نشد",
+  "fileQuery.inFolder": "{files} در {folder}",
+  "fileQuery.inFolders": {
+    "one": "{files} در {count} پوشه",
+    "other": "{files} در {count} پوشه"
+  },
+  "fileQuery.kind.powerPoint": "فایل‌های PowerPoint",
+  "fileQuery.kind.excel": "فایل‌های Excel",
+  "fileQuery.kind.word": "فایل‌های Word",
+  "fileQuery.kind.pdf": "فایل‌های PDF",
+  "fileQuery.kind.text": "فایل‌های متنی",
+  "fileQuery.kind.jpg": "فایل‌های JPG",
+  "fileQuery.kind.png": "فایل‌های PNG",
+  "fileQuery.kind.other": "فایل‌های {extension}",
+  "fileQuery.missing.one": "{folder} پیدا نشد"
 }

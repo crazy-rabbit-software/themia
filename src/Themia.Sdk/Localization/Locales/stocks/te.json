@@ -1,10 +1,11 @@
 {
   "stocks.extendedHours": "పొడిగించిన గంటలు",
-  "stocks.setup": "ఒక చిహ్నాన్ని ఎంచుకోండి",
-  "stocks.tab.symbols": "చిహ్నం",
+  "stocks.menu.useTyped": "“{symbol}”ను ఉపయోగించు",
+  "stocks.setup": "స్టాక్ సింబల్‌ను ఎంచుకోండి",
+  "stocks.tab.symbols": "సింబల్",
   "stocks.timeframe": "కాలవ్యవధి",
-  "widgetsC.stocks.noQuote": "ఆ చిహ్నానికి కోట్ లేదు",
-  "widgetsC.stocks.notSymbol": "\"{symbol}\" చిహ్నం కాదు",
+  "widgetsC.stocks.noQuote": "ఆ సింబల్‌కు కోట్ లేదు",
+  "widgetsC.stocks.notSymbol": "\"{symbol}\" స్టాక్ సింబల్ కాదు",
   "widgetsC.stocks.period.days": {
     "one": "{count} రోజు",
     "other": "{count} రోజులు"
@@ -17,5 +18,5 @@
     "one": "{count} సంవత్సరం",
     "other": "{count} సంవత్సరాలు"
   },
-  "widgetsC.stocks.settings.symbolRefused": "శోధన ఫలితాన్ని ఎంచుకోండి, లేదా చిహ్నాన్ని టైప్ చేయండి: అక్షరాలు, అంకెలు మరియు . - ^ = మాత్రమే"
+  "widgetsC.stocks.settings.symbolRefused": "శోధన ఫలితాన్ని ఎంచుకోండి, లేదా సింబల్‌ను టైప్ చేయండి: అక్షరాలు, అంకెలు మరియు . - ^ = మాత్రమే"
 }

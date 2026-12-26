@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "Immer auf diesem Gerät beibehalten",
   "widgetsB.folder.moreOptions": "Weitere Optionen anzeigen",
   "widgetsB.folder.new": "Neu",
-  "ctxMenu.folder": "Ordner"
+  "ctxMenu.folder": "Ordner",
+  "shell.menu.editMode": "Bearbeitungsmodus",
+  "desktop.menu.pasteShortcut": "Verknüpfung einfügen",
+  "desktop.drop.copy": "Hierher kopieren",
+  "desktop.drop.move": "Hierher verschieben",
+  "desktop.drop.shortcuts": "Verknüpfungen hier erstellen",
+  "desktop.menu.newShortcut": "Verknüpfung",
+  "desktop.menu.displaySettings": "Anzeigeeinstellungen",
+  "desktop.menu.personalise": "Anpassen",
+  "desktop.menu.openInTerminal": "In Terminal öffnen"
 }

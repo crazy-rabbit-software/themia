@@ -1,15 +1,4 @@
 {
-  "$englishOnly": [
-    "shell.menu.editMode",
-    "desktop.menu.pasteShortcut",
-    "desktop.drop.copy",
-    "desktop.drop.move",
-    "desktop.drop.shortcuts",
-    "desktop.menu.newShortcut",
-    "desktop.menu.displaySettings",
-    "desktop.menu.personalise",
-    "desktop.menu.openInTerminal"
-  ],
   "folderMenu.chooseAnotherApp": "Choose another app",
   "folderMenu.compressToZip": "Compress to ZIP file",
   "folderMenu.copyAsPath": "Copy as path",

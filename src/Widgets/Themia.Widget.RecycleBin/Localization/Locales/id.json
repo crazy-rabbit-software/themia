@@ -1,8 +1,11 @@
 {
-  "recycleBin.desc": "Seberapa penuh Recycle Bin, dengan Kosongkan",
+  "recycleBin.desc": "Seberapa penuh Keranjang Sampah, dengan tombol Kosongkan",
   "recycleBin.items": {
     "other": "{count} item"
   },
-  "recycleBin.emptyEllipsis": "Kosongkan Recycle Bin…",
-  "widgetsC.location.recycleBin": "Tempat Sampah"
+  "recycleBin.emptyEllipsis": "Kosongkan Keranjang Sampah…",
+  "widgetsC.location.recycleBin": "Keranjang Sampah",
+  "recycleBin.counting": "Menghitung…",
+  "recycleBin.emptyWord": "Kosong",
+  "recycleBin.short": "Sampah"
 }

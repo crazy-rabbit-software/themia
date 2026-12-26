@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "Hisseler",
   "widgetPrefs.updates.feeds": "Haber akışları",
   "widgetPrefs.updates.accounts": "Posta, takvimler ve görevler",
+  "widgetPrefs.updates.allWeather": "Tüm hava durumu pencere öğeleri",
+  "widgetPrefs.updates.allMarkets": "Tüm hisse pencere öğeleri",
+  "widgetPrefs.updates.allFeeds": "Tüm haber akışı pencere öğeleri",
+  "widgetPrefs.updates.allAccounts": "Tüm posta, takvim ve görev pencere öğeleri",
   "widgetPrefs.updates.everyHours": {
     "one": "{count} saatte bir",
     "other": "{count} saatte bir"

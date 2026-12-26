@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "कालावधी",
+  "weatherGraph.windowHours": "{count} तास",
+  "weatherGraph.windowDays": "{count} दिवस",
+  "groups.recipe.weatherGraphs": "हवामान आलेख",
+  "groups.recipe.weatherGraphsAbout": "तापमान, पाऊस आणि UV तासागणिक"
 }

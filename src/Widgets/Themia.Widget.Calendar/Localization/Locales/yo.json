@@ -20,5 +20,40 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "Ọjọ́ kínní ọ̀sẹ̀ ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "Ṣàfikún àkáǹtì láti fi kàlẹ́ńdà rẹ hàn"
+  "calendar.setup.sentence": "Ṣàfikún àkáǹtì láti fi kàlẹ́ńdà rẹ hàn",
+  "calendar.yearNumbers": "Nọ́mbà ọjọ́",
+  "styles.calendar.events": "Àwọn ìṣẹ̀lẹ̀",
+  "styles.calendar.strip": "Ìlà ọ̀sẹ̀",
+  "calendar.board.doneShort": "Ó parí",
+  "calendar.board.nothing": "Kò sí nǹkan lónìí",
+  "calendar.board.freeDay": "Ṣófo",
+  "calendar.desc.month": "Àwọn ọjọ́ inú oṣù pẹ̀lú àwọn ìṣẹ̀lẹ̀ rẹ àti ọjọ́ìbí",
+  "calendar.desc.week": "Àwọn ọjọ́ ọ̀sẹ̀ pẹ̀lú àwọn ìṣẹ̀lẹ̀ rẹ, àkókò àti orúkọ wọn",
+  "calendar.desc.strip": "Bí ọjọ́ kọ̀ọ̀kan nínú ọ̀sẹ̀ ṣe kún fún ìṣẹ̀lẹ̀ tó",
+  "calendar.desc.day": "Àwọn ìṣẹ̀lẹ̀ ọjọ́ kan ní ìtò àkókò, pẹ̀lú Dara pọ̀ fún ìpàdé orí ayélujára",
+  "calendar.desc.year": "Oṣù méjìlá inú ọdún",
+  "calendar.desc.agenda": "Ohun tó ń bọ̀, ní ọjọ́ kọ̀ọ̀kan",
+  "calendar.head.today": {
+    "other": "Ìṣẹ̀lẹ̀ {count} lónìí"
+  },
+  "calendar.week": "Ọ̀sẹ̀ {number}",
+  "calendar.daysLeft": {
+    "other": "Ó ku ọjọ́ {count}"
+  },
+  "calendar.nextAt": "Èyí tó kàn ní {time}",
+  "calendar.nextShort": "Èyí tó kàn {time}",
+  "calendar.nextUntil": "èyí tó kàn {when}",
+  "calendar.nothingUntil": "Kò sí nǹkan títí di {day}",
+  "calendar.freeToday": "Òní ṣófo",
+  "calendar.free": "ṣófo",
+  "calendar.nothingPlanned": "Kò sí ohun tí a ṣètò",
+  "calendar.daysShort": "{count} ọj",
+  "calendar.comingAllDay": "Ó ń bọ̀, gbogbo ọjọ́",
+  "calendar.birthdayWhen": "ọjọ́ìbí · {when}",
+  "styles.calendar.blocks": "Àwọn búlọ́ọ̀kù",
+  "styles.calendar.names": "Pẹ̀lú orúkọ",
+  "calendar.day.joinOnly.label": "Ìpàdé orí ayélujára nìkan",
+  "calendar.hours.from": "Ọjọ́ bẹ̀rẹ̀ ní",
+  "calendar.hours.to": "Ọjọ́ parí ní",
+  "calendar.shownDays": "Àwọn ọjọ́ ọ̀sẹ̀"
 }

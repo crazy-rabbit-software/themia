@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "Układ"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "Co pokazuje",
+  "editBar.page.contentTab": "Zawartość",
+  "editBar.page.layoutTab": "Układ",
+  "editBar.page.errors": "Problemy",
+  "editBar.page.found": "Znaleziono: {count}"
 }

@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "duk yini",
+  "schedule.birthday": "Ranar haihuwar {name}",
+  "schedule.calendar": "Kalandar {name}",
+  "schedule.days": {
+    "one": "Kwana {count}",
+    "other": "Kwanaki {count}"
+  },
+  "schedule.doneAt": "an gama da ƙarfe {time}",
+  "schedule.ended": "ya ƙare",
+  "schedule.events": {
+    "one": "Taro {count}",
+    "other": "Taruka {count}"
+  },
+  "schedule.free": "sarari {time}",
+  "schedule.freeUntil": "babu taro har {time}",
+  "schedule.in": "nan da {duration}",
+  "schedule.join": "Shiga",
+  "schedule.left": "saura {count}",
+  "schedule.now": "yanzu",
+  "schedule.nowLeft": "Yanzu, saura {time}",
+  "schedule.overlaps": "Ya ci karo da wani",
+  "schedule.overlapsShort": "ya yi karo",
+  "schedule.turns": "{name} na cika shekara {age}",
+  "schedule.until": "har {day}"
+}

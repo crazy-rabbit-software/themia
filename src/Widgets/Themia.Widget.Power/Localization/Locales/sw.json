@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "Kitufe cha nishati",
+  "power.kind.desc": "Huzima, huanzisha upya, hulaza, hufunga au huondoka kwa kubofya mara moja",
+  "power.action.label": "Kitendo",
   "widgetsC.power.desc.shutdown": "Hufunga kila programu na kuzima Kompyuta",
   "power.action.shutdown": "Zima",
   "widgetsC.power.desc.restart": "Hufunga kila programu na kuanzisha Windows tena",

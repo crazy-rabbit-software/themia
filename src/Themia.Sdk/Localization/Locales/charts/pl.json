@@ -1,0 +1,8 @@
+{
+  "chart.graph": "Wykres",
+  "chart.type": "Typ wykresu",
+  "chart.type.area": "Warstwowy",
+  "chart.type.line": "Liniowy",
+  "chart.type.bars": "Słupkowy",
+  "chart.type.candles": "Świecowy"
+}

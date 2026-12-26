@@ -1,7 +1,14 @@
 {
-  "shell.items.background": "Bayan abubuwa",
+  "shell.items.titleOf": "{name} ({thing})",
+  "shell.items.background": "Bangon abubuwa",
   "shell.items.text": "Launin rubutun abubuwa",
   "shell.fill.transparent": "Mai bayyanawa",
-  "shell.fill.opacity": "Duhu",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.opacity": "Bayyana",
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Hoton bango",
+  "shell.fill.imageChoose": "Zaɓi hoto…",
+  "shell.fill.imageRemove": "Cire hoto",
+  "shell.ground.card": "Kati",
+  "shell.ground.needsCard": "Yana buƙatar a saita Bango zuwa Kati, a shafin Tsari",
+  "shell.ground.noCards": "Bangon widget Mai bayyanawa ne: babu kati"
 }

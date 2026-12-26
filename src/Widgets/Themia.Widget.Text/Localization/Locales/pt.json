@@ -1,1 +1,9 @@
-{}
+{
+  "text.label": "Texto",
+  "text.desc": "Suas próprias palavras, grandes ou pequenas",
+  "text.why": "Adicione suas palavras",
+  "text.weight": "Peso",
+  "text.semibold": "Seminegrito",
+  "text.regular": "Normal",
+  "text.sample": "Volto às 14:00\nAlmoço, depois dentista."
+}

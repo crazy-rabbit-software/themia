@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "Ruta",
   "folderMenu.shellFailed": "Windows no pudo hacer eso con este elemento.",
   "folderMenu.zipFailed": "No se pudo crear el archivo ZIP.",
   "folder.colModified": "Modificado",
@@ -24,7 +25,7 @@
     "one": "¿Mover este {count} elemento a la Papelera de reciclaje?",
     "other": "¿Mover estos {count} elementos a la Papelera de reciclaje?"
   },
-  "widgetsB.folder.recycleOne": "¿Mover \"{name}\" a la Papelera de reciclaje?",
+  "widgetsB.folder.recycleOne": "¿Mover «{name}» a la Papelera de reciclaje?",
   "widgetsB.folder.reverseTip": "Invertir el orden",
   "widgetsB.folder.selectAll": "Seleccionar todo",
   "widgetsB.folder.showHiddenItems": "Mostrar elementos ocultos",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "Orden inverso",
   "widgetsB.settings.folder.sortBy.label": "Ordenar por",
   "recentFiles.remove": "Quitar de la lista",
+  "fileList.dateOpened": "Fecha de apertura",
+  "fileList.colOpened": "Abierto",
   "recentFiles.desc": "Los últimos archivos que abriste",
   "recentFiles.empty": "No se ha abierto nada recientemente",
   "recentFiles.label": "Archivos recientes",
   "recentFiles.unreadable": "No se pudieron leer los elementos recientes de Windows",
-  "fileQuery.subfolders": "Incluir subcarpetas"
+  "recentFiles.source": "Los archivos que Windows indica como abiertos por última vez",
+  "fileQuery.label": "Consulta de archivos",
+  "fileQuery.desc": "Los archivos cuyo nombre coincide con un patrón, como todos los .pptx, en las carpetas que elijas",
+  "fileQuery.setup": "Elige dónde buscar y qué archivos mostrar",
+  "fileQuery.setup.folders": "Elige las carpetas donde buscar",
+  "fileQuery.setup.files": "Indica qué archivos mostrar, por ejemplo *.pptx",
+  "fileQuery.lookIn": "Buscar en",
+  "fileQuery.lookIn.empty": "Aún no hay carpetas",
+  "fileQuery.lookIn.add": "Agregar una carpeta…",
+  "fileQuery.files": "Archivos",
+  "fileQuery.files.empty": "Escribe qué archivos mostrar, por ejemplo *.pptx",
+  "fileQuery.files.invalid": "Un nombre de archivo no puede contener \\ / : \" < > ni |",
+  "fileQuery.files.tooMany": "No más de 20 patrones",
+  "fileQuery.files.tooLong": "No más de 400 caracteres",
+  "fileQuery.failed": "Error en la búsqueda",
+  "fileQuery.nothing": "Ningún archivo coincide",
+  "fileQuery.nothing.capped": "Sin coincidencias antes de que la búsqueda llegara a su límite",
+  "fileQuery.capped": "La búsqueda llegó a su límite: puede haber más",
+  "fileQuery.capped.tip": "La búsqueda termina al llegar a 5000 archivos o 20 000 carpetas. Elige menos carpetas o precisa más los nombres de archivo.",
+  "fileQuery.more": {
+    "one": "{count} archivo más",
+    "other": "{count} archivos más"
+  },
+  "fileQuery.missing": {
+    "one": "No se encontró {count} carpeta",
+    "other": "No se encontraron {count} carpetas"
+  },
+  "fileQuery.missing.tip": "Una de las carpetas donde busca no está disponible ahora. Los archivos son de las demás.",
+  "fileQuery.subfolders": "Incluir subcarpetas",
+  "folder.changedToday": {
+    "one": "{files} modificado hoy",
+    "other": "{files} modificados hoy"
+  },
+  "folder.empty": "Esta carpeta está vacía",
+  "folder.items": {
+    "one": "{items} elemento",
+    "other": "{items} elementos"
+  },
+  "folder.items.many": "Más de {count} elementos",
+  "folder.items.none": "Vacía",
+  "folder.choose": "Elige una carpeta",
+  "folder.notFound": "No se encontró la carpeta {folder}",
+  "fileQuery.inFolder": "{files} en {folder}",
+  "fileQuery.inFolders": {
+    "one": "{files} en {count} carpeta",
+    "other": "{files} en {count} carpetas"
+  },
+  "fileQuery.kind.powerPoint": "Archivos de PowerPoint",
+  "fileQuery.kind.excel": "Archivos de Excel",
+  "fileQuery.kind.word": "Archivos de Word",
+  "fileQuery.kind.pdf": "Archivos PDF",
+  "fileQuery.kind.text": "Archivos de texto",
+  "fileQuery.kind.jpg": "Archivos JPG",
+  "fileQuery.kind.png": "Archivos PNG",
+  "fileQuery.kind.other": "Archivos {extension}",
+  "fileQuery.missing.one": "No se encontró {folder}"
 }

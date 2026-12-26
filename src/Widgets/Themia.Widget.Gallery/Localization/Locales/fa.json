@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "انتخاب پوشه",
+  "gallery.choosePicture": "انتخاب تصویر",
+  "gallery.count": {
+    "one": "{count} تصویر",
+    "other": "{count} تصویر"
+  },
   "gallery.folderLabel": "پوشه",
   "gallery.imageLabel": "تصویر",
   "gallery.modeMany": "چند تصویر",
   "gallery.modeOne": "یک تصویر",
+  "gallery.openOnBing": "باز کردن در Bing",
   "gallery.recursiveLabel": "شامل زیرپوشه‌ها",
   "gallery.sourceLabel": "منبع",
   "widget.gallery.label": "گالری",
@@ -23,7 +30,7 @@
   "widgetsB.settings.gallery.outlineWidth.label": "ضخامت دورخط",
   "widgetsB.settings.gallery.outline.label": "دورخط",
   "widgetsB.settings.gallery.rotation.label": "چرخش",
-  "widgetsB.settings.gallery.shuffle.label": "درهم",
+  "widgetsB.settings.gallery.shuffle.label": "ترتیب تصادفی",
   "widgetsB.settings.gallery.slide.label": "زمان اسلاید",
   "widgetsB.settings.gallery.sourceBing": "عکس روز Bing",
   "widgetsB.settings.gallery.sourceFile": "یک تصویر",

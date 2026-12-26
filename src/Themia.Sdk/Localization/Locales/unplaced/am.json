@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "ያልተቀመጡ አዶዎች",
+  "unplaced.page.title": "በ{view} ላይ የሌሉ",
+  "unplaced.page.search": "አዶዎችን ፈልግ",
+  "unplaced.badge": {
+    "one": "{count} የዴስክቶፕ አዶ በዚህ እይታ ላይ የለም",
+    "other": "{count} የዴስክቶፕ አዶዎች በዚህ እይታ ላይ የሉም"
+  }
+}

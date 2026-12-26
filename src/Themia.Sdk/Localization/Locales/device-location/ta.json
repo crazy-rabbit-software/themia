@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "எனது இருப்பிடத்தைப் பயன்படுத்து",
+  "shell.place.myLocation": "எனது இருப்பிடம்",
+  "shell.place.deviceLocating": "உங்கள் இருப்பிடத்தைக் கண்டறிகிறது…",
+  "shell.place.deviceDenied": "Windows அமைப்புகளில் இருப்பிடம் முடக்கப்பட்டுள்ளது",
+  "shell.place.deviceUnavailable": "Windows ஆல் இப்போது உங்கள் இருப்பிடத்தைக் கண்டறிய முடியவில்லை",
+  "shell.place.deviceSettings": "இருப்பிட அமைப்புகள்"
+}

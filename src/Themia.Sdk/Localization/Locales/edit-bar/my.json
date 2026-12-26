@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "အပြင်အဆင်"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "ပြသည့်အရာ",
+  "editBar.page.contentTab": "အကြောင်းအရာ",
+  "editBar.page.layoutTab": "အပြင်အဆင်",
+  "editBar.page.errors": "ပြဿနာများ",
+  "editBar.page.found": "{count} ခု တွေ့သည်"
 }

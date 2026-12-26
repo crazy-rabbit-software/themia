@@ -2,7 +2,21 @@
   "mixer.cfg.activeLabel": "Μόνο εφαρμογές που παίζουν τώρα",
   "mixer.cfg.iconsLabel": "Εικονίδια εφαρμογών",
   "mixer.cfg.systemLabel": "Ήχοι συστήματος",
+  "mixer.countPlaying": {
+    "one": "{count} παίζει",
+    "other": "{count} παίζουν"
+  },
   "mixer.empty": "Καμία εφαρμογή δεν παίζει ήχο",
+  "mixer.head.playing": {
+    "one": "{count} εφαρμογή παίζει",
+    "other": "{count} εφαρμογές παίζουν"
+  },
+  "mixer.noOutput": "Χωρίς έξοδο",
+  "mixer.noSound": "Χωρίς ήχο",
+  "mixer.noneShort": "Δεν παίζει καμία εφαρμογή",
+  "mixer.notAvailable": "Μη διαθέσιμος",
+  "mixer.notConnected": "Μη συνδεδεμένη",
+  "mixer.playingWord": "παίζει",
   "mixer.systemSounds": "Ήχοι συστήματος",
   "mixer.unknownApp": "Άγνωστη εφαρμογή",
   "widgetsA.catalog.mixer.description": "Ένταση για κάθε εφαρμογή που παίζει ήχο",

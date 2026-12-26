@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "한 드라이브의 공간과 파일 시스템, 매핑된 드라이브도 포함",
-  "drives.drive.label": "드라이브"
+  "drives.drive.label": "드라이브",
+  "drives.usbStick.label": "USB 스틱",
+  "drives.usbStick.desc": "USB 스틱, 카드 또는 외장 디스크 하나의 공간과 꺼내기 버튼",
+  "drives.networkDrive.label": "네트워크 드라이브",
+  "drives.networkDrive.desc": "매핑된 네트워크 드라이브 하나의 공간 또는 연결할 수 없는 이유",
+  "drives.nothingPlugged": "연결된 장치 없음",
+  "drives.noShare": "네트워크 드라이브 없음",
+  "drives.first": "연결된 첫 번째 드라이브",
+  "drives.shows": "표시 항목",
+  "drive.lead.free": "{space} 사용 가능",
+  "drive.context.of": "/ {space}",
+  "drive.used.alone": "사용됨",
+  "drive.context.used": "{space} 사용됨"
 }

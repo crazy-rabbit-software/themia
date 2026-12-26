@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "Акции",
   "widgetPrefs.updates.feeds": "Новостные ленты",
   "widgetPrefs.updates.accounts": "Почта, календари и задачи",
+  "widgetPrefs.updates.allWeather": "Все виджеты погоды",
+  "widgetPrefs.updates.allMarkets": "Все виджеты акций",
+  "widgetPrefs.updates.allFeeds": "Все виджеты новостных лент",
+  "widgetPrefs.updates.allAccounts": "Все виджеты почты, календаря и задач",
   "widgetPrefs.updates.everyHours": {
     "one": "Каждый {count} час",
     "few": "Каждые {count} часа",

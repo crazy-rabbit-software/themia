@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "खाली व्यू",
+  "viewTemplates.emptyAbout": "अभी कोई विजेट नहीं। इसे खुद भरें।",
+  "viewTemplates.focus": "फ़ोकस",
+  "viewTemplates.focusAbout": "एक घड़ी, एक फ़ोकस सत्र, आपके कार्य और एक नोट।",
+  "viewTemplates.day": "मेरा दिन",
+  "viewTemplates.dayAbout": "अगला ईवेंट, दिन के ईवेंट, मेल और कार्य।",
+  "viewTemplates.pc": "यह PC",
+  "viewTemplates.pcAbout": "प्रोसेसर, ग्राफ़िक्स, मेमोरी, ड्राइव और सबसे व्यस्त ऐप।",
+  "viewTemplates.weather": "मौसम",
+  "viewTemplates.weatherAbout": "अभी, अगला घंटा, आने वाले दिन, सूर्य, चंद्रमा और हवा।",
+  "viewTemplates.music": "संगीत",
+  "viewTemplates.musicAbout": "क्या चल रहा है, उसकी ध्वनि का चित्र और हर ऐप का वॉल्यूम।",
+  "viewTemplates.news": "समाचार और स्टॉक",
+  "viewTemplates.newsAbout": "एक समाचार फ़ीड, तीन स्टॉक और एक उद्धरण।",
+  "viewTemplates.files": "फ़ाइलें",
+  "viewTemplates.filesAbout": "डाउनलोड, हाल की फ़ाइलें, क्लिपबोर्ड और ड्राइव।"
+}

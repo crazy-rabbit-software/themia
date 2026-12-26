@@ -1,2 +1,10 @@
 {
+  "header.label": "Überschrift",
+  "header.desc": "Ein Titel über deinen Widgets",
+  "header.title": "Titel",
+  "header.titleDefault": "Titel",
+  "header.caption": "Untertitel",
+  "header.icon": "Symbol",
+  "header.noIcon": "Keines",
+  "header.sampleTitle": "Mein Tag"
 }

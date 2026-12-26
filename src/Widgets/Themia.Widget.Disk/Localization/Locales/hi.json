@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "प्रति सेकंड डिस्क रीड और राइट",
-  "widgetsA.catalog.disk.label": "डिस्क"
+  "widgetsA.catalog.disk.label": "डिस्क",
+  "widgetsA.catalog.diskRead.description": "प्रति सेकंड ड्राइव से कितना पढ़ा जाता है",
+  "widgetsA.catalog.diskRead.label": "डिस्क रीड",
+  "widgetsA.catalog.diskWrite.description": "प्रति सेकंड ड्राइव पर कितना लिखा जाता है",
+  "widgetsA.catalog.diskWrite.label": "डिस्क राइट",
+  "disk.readMark": "R",
+  "disk.writeMark": "W"
 }

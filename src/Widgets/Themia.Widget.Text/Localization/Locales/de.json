@@ -1,1 +1,9 @@
-{}
+{
+  "text.label": "Text",
+  "text.desc": "Deine eigenen Worte, groß oder klein",
+  "text.why": "Gib deinen Text ein",
+  "text.weight": "Schriftstärke",
+  "text.semibold": "Halbfett",
+  "text.regular": "Normal",
+  "text.sample": "Um 14:00 zurück\nMittagessen, dann Zahnarzt."
+}

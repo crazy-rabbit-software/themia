@@ -39,7 +39,7 @@
   "details.network.noConnection": "لا يوجد اتصال",
   "details.network.downRate": "↓ {rate}",
   "details.network.upRate": "↑ {rate}",
-  "details.disk.freeOf": "{free} حرة من {total}",
+  "details.disk.freeOf": "متاح {free} من {total}",
   "details.disk.notConnected": "غير متصل",
   "details.battery.charging": "قيد الشحن",
   "details.battery.full": "مشحونة بالكامل",
@@ -67,6 +67,11 @@
   "details.gpu.clock": "تردد GPU",
   "details.gpu.memoryClock": "تردد الذاكرة",
   "details.settings.gpu.adapter.label": "المحول",
+  "details.cpu.speed": "السرعة",
+  "details.memory.inUse": "قيد الاستخدام",
+  "details.gpu.dedicated": "الذاكرة المخصصة",
+  "details.network.download": "التنزيل",
+  "details.battery.status": "الحالة",
   "details.gpu.adapterMissing": "محول الرسومات المختار غير موجود",
   "details.gpu.noAdapter": "لا يوجد محول رسومات لقراءته",
   "details.disk.drive": "محرك الأقراص",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "السعة",
   "details.drive.fileSystem": "نظام الملفات",
   "details.drive.free": "متاح",
-  "details.drive.used": "مستخدم"
+  "details.drive.used": "مستخدم",
+  "details.drive.type": "النوع"
 }

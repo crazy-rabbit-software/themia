@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "Tumia mahali nilipo",
+  "shell.place.myLocation": "Mahali nilipo",
+  "shell.place.deviceLocating": "Inatafuta mahali ulipo…",
+  "shell.place.deviceDenied": "Huduma ya mahali imezimwa katika mipangilio ya Windows",
+  "shell.place.deviceUnavailable": "Windows haiwezi kupata mahali ulipo sasa hivi",
+  "shell.place.deviceSettings": "Mipangilio ya mahali"
+}

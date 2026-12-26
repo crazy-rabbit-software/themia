@@ -1,4 +1,8 @@
 {
+  "volume.noOutput": "Sin salida",
+  "volume.notAvailable": "No disponible",
+  "volume.notConnected": "No conectado",
+  "volume.sound": "Sonido",
   "widget.volume.label": "Volumen",
   "widgetsA.catalog.volume.description": "Volumen principal y silencio",
   "widgetsC.volume.noDevice": "No hay dispositivo de salida",
@@ -6,6 +10,9 @@
   "widgetsC.volume.settings.allow.label": "Permitir cambios",
   "widgetsC.volume.settings.keysNote": "Haz clic en el mosaico y usa las flechas o + y −; M silencia.",
   "widgetsC.volume.unavailable": "El sonido no está disponible",
+  "brightness.noScreen": "Sin pantalla",
+  "brightness.noScreenToDim": "Sin brillo que ajustar",
+  "brightness.screen": "Pantalla",
   "panels.brightness.all": "Todas las pantallas",
   "panels.brightness.desc": "Un control deslizante para el brillo de la pantalla",
   "panels.brightness.label": "Brillo",

@@ -13,6 +13,14 @@
   "panels.notifications.openSettings": "Abrir configuración",
   "panels.notifications.unspecified": "Permitir que Themia lea tus notificaciones",
   "panels.notifications.unsupported": "Esta versión de Windows no tiene una lista de notificaciones que leer",
+  "notifications.byApp": "Agrupadas por aplicación",
+  "notifications.part.title": "Título",
+  "notifications.part.subtitle": "Mensaje",
+  "notifications.part.end": "Hora",
+  "notifications.head.count": {
+    "one": "{count} notificación",
+    "other": "{count} notificaciones"
+  },
   "notifications.head.new": {
     "one": "{count} nueva",
     "other": "{count} nuevas"

@@ -4,6 +4,7 @@
   "quote.shuffle": "Amestecă",
   "widgetsC.quote.quoted": "„{text}”",
   "widgetsC.quote.showAnother": "Arată alt citat",
+  "widgetsC.quote.menu.author": "Autor…",
   "widgetsC.quote.settings.quotes": "Citate",
   "widgetsC.quote.settings.emptyList": "Nu a mai rămas niciun citat. Widgetul va spune asta până adaugi unul.",
   "widgetsC.quote.settings.add.title": "Adaugă un citat",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "Reamestecă",
   "widgetsC.quote.settings.cadence.manual": "Doar la clic",
   "widgetsC.quote.settings.cadence.hourly": "La fiecare oră",
-  "widgetsC.quote.settings.cadence.daily": "Zilnic"
+  "widgetsC.quote.settings.cadence.daily": "Zilnic",
+  "quote.copy": "Copiază citatul",
+  "quote.none": "Niciun citat"
 }

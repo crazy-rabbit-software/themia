@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Простій",
+  "networkAdapters.row.link": "з’єднання {speed}",
+  "networkAdapters.row.inUse": "використано {percent}",
+  "networkAdapters.row.session": "{moved} за цей сеанс",
+  "networkAdapters.col.adapter": "Адаптер",
+  "networkAdapters.col.received": "Отримано",
+  "networkAdapters.col.sent": "Надіслано",
+  "networkAdapters.label": "Мережеві адаптери",
+  "networkAdapters.desc": "Швидкість передавання, адреса й швидкість з’єднання кожного адаптера"
 }

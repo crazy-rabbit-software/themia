@@ -4,6 +4,7 @@
   "quote.shuffle": "Trộn",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "Hiện trích dẫn khác",
+  "widgetsC.quote.menu.author": "Tác giả…",
   "widgetsC.quote.settings.quotes": "Trích dẫn",
   "widgetsC.quote.settings.emptyList": "Không còn trích dẫn nào. Tiện ích sẽ báo như vậy cho đến khi bạn thêm một trích dẫn.",
   "widgetsC.quote.settings.add.title": "Thêm trích dẫn",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "Trộn lại",
   "widgetsC.quote.settings.cadence.manual": "Chỉ khi nhấp",
   "widgetsC.quote.settings.cadence.hourly": "Mỗi giờ",
-  "widgetsC.quote.settings.cadence.daily": "Mỗi ngày"
+  "widgetsC.quote.settings.cadence.daily": "Mỗi ngày",
+  "quote.copy": "Sao chép trích dẫn",
+  "quote.none": "Không có trích dẫn"
 }

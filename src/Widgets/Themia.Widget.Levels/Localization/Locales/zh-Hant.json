@@ -1,4 +1,8 @@
 {
+  "volume.noOutput": "沒有輸出",
+  "volume.notAvailable": "無法使用",
+  "volume.notConnected": "未連接",
+  "volume.sound": "音效",
   "widget.volume.label": "音量",
   "widgetsA.catalog.volume.description": "主音量和靜音",
   "widgetsC.volume.noDevice": "沒有輸出裝置",
@@ -6,11 +10,14 @@
   "widgetsC.volume.settings.allow.label": "允許變更",
   "widgetsC.volume.settings.keysNote": "按一下磚，然後使用方向鍵或 + 和 − 調整；M 靜音。",
   "widgetsC.volume.unavailable": "無法使用音效",
+  "brightness.noScreen": "沒有螢幕",
+  "brightness.noScreenToDim": "沒有可調暗的螢幕",
+  "brightness.screen": "螢幕",
   "panels.brightness.all": "所有螢幕",
   "panels.brightness.desc": "用一個滑桿調整螢幕亮度",
   "panels.brightness.label": "亮度",
   "panels.brightness.none": "沒有可調整亮度的螢幕",
   "panels.brightness.own": "僅小工具所在的螢幕",
   "panels.brightness.ownNone": "無法調整此螢幕的亮度",
-  "panels.brightness.screensLabel": "調暗的螢幕"
+  "panels.brightness.screensLabel": "要調整亮度的螢幕"
 }

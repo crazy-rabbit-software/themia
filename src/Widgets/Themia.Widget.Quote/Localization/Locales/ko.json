@@ -4,6 +4,7 @@
   "quote.shuffle": "무작위",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "다른 명언 표시",
+  "widgetsC.quote.menu.author": "말한 사람…",
   "widgetsC.quote.settings.quotes": "명언",
   "widgetsC.quote.settings.emptyList": "남은 명언이 없습니다. 명언을 추가할 때까지 위젯에 그렇게 표시됩니다.",
   "widgetsC.quote.settings.add.title": "명언 추가",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "다시 섞기",
   "widgetsC.quote.settings.cadence.manual": "클릭할 때만",
   "widgetsC.quote.settings.cadence.hourly": "매시간",
-  "widgetsC.quote.settings.cadence.daily": "매일"
+  "widgetsC.quote.settings.cadence.daily": "매일",
+  "quote.copy": "명언 복사",
+  "quote.none": "명언 없음"
 }

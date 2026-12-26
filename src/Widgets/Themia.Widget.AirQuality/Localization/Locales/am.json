@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "የአየር ጥራት መረጃ ጠቋሚ እና ደረጃው",
+  "online.air.index.eu": "የአውሮፓ ጠቋሚ",
+  "online.air.index.us": "የአሜሪካ ጠቋሚ",
   "online.air.label": "የአየር ጥራት",
-  "online.air.settings.index.auto": "ራስ-ሰር፦ በአውሮፓ የአውሮፓው",
+  "online.air.settings.index.auto": "ራስ-ሰር (በአካባቢው መሠረት)",
   "online.air.settings.index.european": "የአውሮፓ (EAQI)",
   "online.air.settings.index.label": "መረጃ ጠቋሚ",
-  "online.air.settings.index.us": "የአሜሪካ (AQI)"
+  "online.air.settings.index.us": "የአሜሪካ (AQI)",
+  "online.air.short": "አየር"
 }

@@ -2,7 +2,21 @@
   "mixer.cfg.activeLabel": "শুধু এখন চলমান অ্যাপ",
   "mixer.cfg.iconsLabel": "অ্যাপ আইকন",
   "mixer.cfg.systemLabel": "সিস্টেমের শব্দ",
+  "mixer.countPlaying": {
+    "one": "{count}টি বাজছে",
+    "other": "{count}টি বাজছে"
+  },
   "mixer.empty": "কোনো অ্যাপ অডিও চালাচ্ছে না",
+  "mixer.head.playing": {
+    "one": "{count}টি অ্যাপ বাজছে",
+    "other": "{count}টি অ্যাপ বাজছে"
+  },
+  "mixer.noOutput": "আউটপুট নেই",
+  "mixer.noSound": "শব্দ নেই",
+  "mixer.noneShort": "কোনো অ্যাপ বাজছে না",
+  "mixer.notAvailable": "উপলব্ধ নয়",
+  "mixer.notConnected": "সংযুক্ত নয়",
+  "mixer.playingWord": "বাজছে",
   "mixer.systemSounds": "সিস্টেমের শব্দ",
   "mixer.unknownApp": "অজানা অ্যাপ",
   "widgetsA.catalog.mixer.description": "শব্দ চালানো প্রতিটি অ্যাপের ভলিউম",

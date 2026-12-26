@@ -1,0 +1,40 @@
+{
+  "widgetGallery.entry": "Galerie widgetů",
+  "widgetGallery.categories": "Kategorie",
+  "widgetGallery.results": "Výsledky",
+  "widgetGallery.hint": "Widget přidáš kliknutím nebo přetažením",
+  "widgetGallery.hintShort": "Přidáš kliknutím či přetažením",
+  "widgetGallery.cards": "Karty",
+  "widgetGallery.edit": "Upravit galerii",
+  "widgetGallery.editDone": "Ukončit úpravy",
+  "widgetGallery.editSave": "Uložit",
+  "widgetGallery.editUndo": "Zpět",
+  "widgetGallery.editRedo": "Znovu",
+  "widgetGallery.editAddColumn": "Přidat sloupec",
+  "widgetGallery.editRemoveColumn": "Odebrat sloupec",
+  "widgetGallery.editColumnEdge": "Přetažením nastavíš šířku sloupce",
+  "widgetGallery.editColumnWidth": "Šířka sloupce v blocích",
+  "widgetGallery.editNarrower": "O blok užší",
+  "widgetGallery.editWider": "O blok širší",
+  "widgetGallery.editBlocks": {
+    "one": "{count} blok",
+    "few": "{count} bloky",
+    "other": "{count} bloků"
+  },
+  "widgetGallery.editAddSection": "Přidat oddíl",
+  "widgetGallery.editRemoveSection": "Odebrat oddíl",
+  "widgetGallery.editSectionUp": "Přesunout oddíl nahoru",
+  "widgetGallery.editSectionDown": "Přesunout oddíl dolů",
+  "widgetGallery.editTitle": "Název oddílu",
+  "widgetGallery.editAddWidget": "Přidat widget",
+  "widgetGallery.editRemoveWidget": "Odebrat widget",
+  "widgetGallery.editResize": "Přetažením změníš velikost",
+  "widgetGallery.editNotPlaced": "Zatím neumístěno",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} neuložená karta",
+    "few": "{count} neuložené karty",
+    "other": "{count} neuložených karet"
+  },
+  "widgetGallery.editSaved": "Uloženo",
+  "widgetGallery.editNoSource": "Strom zdrojového kódu není v tomto PC"
+}

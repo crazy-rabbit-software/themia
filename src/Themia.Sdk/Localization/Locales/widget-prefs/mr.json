@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "शेअर्स",
   "widgetPrefs.updates.feeds": "बातम्या फीड",
   "widgetPrefs.updates.accounts": "मेल, कॅलेंडर आणि कार्ये",
+  "widgetPrefs.updates.allWeather": "सर्व हवामान विजेट",
+  "widgetPrefs.updates.allMarkets": "सर्व शेअर्स विजेट",
+  "widgetPrefs.updates.allFeeds": "सर्व बातम्या फीड विजेट",
+  "widgetPrefs.updates.allAccounts": "सर्व मेल, कॅलेंडर आणि कार्य विजेट",
   "widgetPrefs.updates.everyHours": {
     "one": "दर {count} तासाने",
     "other": "दर {count} तासांनी"

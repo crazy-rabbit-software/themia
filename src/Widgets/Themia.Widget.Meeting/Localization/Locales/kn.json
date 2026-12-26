@@ -1,3 +1,14 @@
 {
-  "meeting.none": "ಮುಂದೆ ಏನೂ ಇಲ್ಲ"
+  "nextMeeting.showPlace": "ಸ್ಥಳ",
+  "meeting.none": "ಮುಂದೆ ಏನೂ ಇಲ್ಲ",
+  "upNext.setup.sentence": "ನಿನ್ನ ಮುಂದಿನ ಈವೆಂಟ್ ತೋರಿಸಲು ಖಾತೆ ಸೇರಿಸು",
+  "meetings.single.label": "ಮುಂದಿನ ಈವೆಂಟ್",
+  "meetings.single.desc": "ನಿನ್ನ ಮುಂದಿನ ಈವೆಂಟ್ ಅಥವಾ ನೀನು ಆರಿಸಿದ್ದು: ಯಾವಾಗ, ಎಲ್ಲಿ, ಯಾರೊಂದಿಗೆ, ಅದರ ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ಸೇರುವ ಬಟನ್",
+  "meetings.which": "ತೋರಿಸುವ ಈವೆಂಟ್",
+  "meetings.which.next": "ಮುಂದಿನ ಈವೆಂಟ್",
+  "meetings.which.gone": "ಮುಗಿದ ಈವೆಂಟ್",
+  "meeting.left": "{time} ಉಳಿದಿದೆ",
+  "meeting.detail.organizer": "ಆಯೋಜಕ",
+  "meeting.detail.notes": "ಟಿಪ್ಪಣಿಗಳು",
+  "meeting.picked": "ಈವೆಂಟ್"
 }

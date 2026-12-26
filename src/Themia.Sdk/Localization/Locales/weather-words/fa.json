@@ -1,0 +1,4 @@
+{
+  "weatherWords.amountChanceLong": "{amount}، احتمال {chance}",
+  "weatherWords.amountChance": "{amount}، {chance}"
+}

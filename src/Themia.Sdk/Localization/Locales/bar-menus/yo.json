@@ -5,6 +5,7 @@
   "barMenus.viewBar": "Ọ̀pá ìwò",
   "barMenus.viewBar.position": "Ibi",
   "barMenus.viewBar.size": "Ìwọ̀n",
+  "barMenus.viewBar.onBar": "Àwọn ìwò lórí ọ̀pá",
   "barMenus.view.deleteQuestion": "Pa “{name}” rẹ́?",
   "barMenus.view.deleteDetail": "Àwọn wíjẹ́ẹ̀tì rẹ̀ yóò lọ pẹ̀lú rẹ̀ ({widgets}). Mú padà yóò dá gbogbo rẹ̀ padà."
 }

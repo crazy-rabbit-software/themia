@@ -6,5 +6,16 @@
   "widgetsA.catalog.contacts.description": "來自您 Microsoft 和 CardDAV 通訊錄的連絡人",
   "widgetsA.contacts.none": "沒有連絡人",
   "widgetsA.contacts.readFailed": "無法讀取連絡人。請查看 themia.log。",
-  "contacts.setup.sentence": "新增帳戶以顯示你的連絡人"
+  "contacts.setup.sentence": "新增帳戶以顯示您的連絡人",
+  "contacts.setup.person": "選擇人員",
+  "contacts.part.role": "職稱",
+  "contacts.part.company": "公司",
+  "contacts.pick": "未選擇任何人",
+  "contacts.single.label": "連絡人",
+  "contacts.single.desc": "您所選的一位連絡人，方便寫信或撥號",
+  "contacts.write": "寫信",
+  "contacts.noWays": "沒有電話或電子郵件",
+  "contacts.head.people": {
+    "other": "{count} 人"
+  }
 }

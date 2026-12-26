@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "เส้นทาง",
   "folderMenu.shellFailed": "Windows ไม่สามารถทำเช่นนั้นกับรายการนี้ได้",
   "folderMenu.zipFailed": "ไม่สามารถสร้างไฟล์ ZIP ได้",
   "folder.colModified": "วันที่ปรับเปลี่ยน",
@@ -36,9 +37,61 @@
   "widgetsB.settings.folder.reverse.label": "กลับลำดับ",
   "widgetsB.settings.folder.sortBy.label": "เรียงลำดับตาม",
   "recentFiles.remove": "เอาออกจากรายการ",
+  "fileList.dateOpened": "วันที่เปิด",
+  "fileList.colOpened": "เปิดเมื่อ",
   "recentFiles.desc": "ไฟล์ที่คุณเปิดล่าสุด",
   "recentFiles.empty": "ไม่มีรายการที่เปิดเมื่อเร็วๆ นี้",
   "recentFiles.label": "ไฟล์ล่าสุด",
   "recentFiles.unreadable": "ไม่สามารถอ่านรายการล่าสุดของ Windows ได้",
-  "fileQuery.subfolders": "รวมโฟลเดอร์ย่อย"
+  "recentFiles.source": "ไฟล์ที่ Windows ระบุว่าเปิดล่าสุด",
+  "fileQuery.label": "การค้นหาไฟล์",
+  "fileQuery.desc": "ไฟล์ที่ชื่อตรงกับรูปแบบ เช่น .pptx ทั้งหมด ในโฟลเดอร์ที่คุณเลือก",
+  "fileQuery.setup": "เลือกตำแหน่งที่จะค้นหาและไฟล์ที่จะแสดง",
+  "fileQuery.setup.folders": "เลือกโฟลเดอร์ที่จะค้นหา",
+  "fileQuery.setup.files": "ระบุไฟล์ที่จะแสดง เช่น *.pptx",
+  "fileQuery.lookIn": "ค้นหาใน",
+  "fileQuery.lookIn.empty": "ยังไม่มีโฟลเดอร์",
+  "fileQuery.lookIn.add": "เพิ่มโฟลเดอร์…",
+  "fileQuery.files": "ไฟล์",
+  "fileQuery.files.empty": "พิมพ์ไฟล์ที่จะแสดง เช่น *.pptx",
+  "fileQuery.files.invalid": "ชื่อไฟล์ต้องไม่มี \\ / : \" < > หรือ |",
+  "fileQuery.files.tooMany": "ไม่เกิน 20 รูปแบบ",
+  "fileQuery.files.tooLong": "ไม่เกิน 400 อักขระ",
+  "fileQuery.failed": "การค้นหาล้มเหลว",
+  "fileQuery.nothing": "ไม่มีไฟล์ที่ตรงกัน",
+  "fileQuery.nothing.capped": "ไม่พบไฟล์ที่ตรงกันก่อนการค้นหาถึงขีดจำกัด",
+  "fileQuery.capped": "การค้นหาถึงขีดจำกัดแล้ว อาจมีไฟล์มากกว่านี้",
+  "fileQuery.capped.tip": "การค้นหาสิ้นสุดที่ 5,000 ไฟล์หรือ 20,000 โฟลเดอร์ เลือกโฟลเดอร์ให้น้อยลง หรือระบุชื่อไฟล์ให้เจาะจงขึ้น",
+  "fileQuery.more": {
+    "other": "อีก {count} ไฟล์"
+  },
+  "fileQuery.missing": {
+    "other": "ไม่พบ {count} โฟลเดอร์"
+  },
+  "fileQuery.missing.tip": "โฟลเดอร์หนึ่งที่ใช้ค้นหาไม่อยู่ในขณะนี้ ไฟล์ที่แสดงมาจากโฟลเดอร์อื่น",
+  "fileQuery.subfolders": "รวมโฟลเดอร์ย่อย",
+  "folder.changedToday": {
+    "other": "วันนี้เปลี่ยน {files} ไฟล์"
+  },
+  "folder.empty": "โฟลเดอร์นี้ว่างเปล่า",
+  "folder.items": {
+    "other": "{items} รายการ"
+  },
+  "folder.items.many": "{count}+ รายการ",
+  "folder.items.none": "ว่างเปล่า",
+  "folder.choose": "เลือกโฟลเดอร์",
+  "folder.notFound": "ไม่พบโฟลเดอร์ {folder}",
+  "fileQuery.inFolder": "{files} ใน {folder}",
+  "fileQuery.inFolders": {
+    "other": "{files} ใน {count} โฟลเดอร์"
+  },
+  "fileQuery.kind.powerPoint": "ไฟล์ PowerPoint",
+  "fileQuery.kind.excel": "ไฟล์ Excel",
+  "fileQuery.kind.word": "ไฟล์ Word",
+  "fileQuery.kind.pdf": "ไฟล์ PDF",
+  "fileQuery.kind.text": "ไฟล์ข้อความ",
+  "fileQuery.kind.jpg": "ไฟล์ JPG",
+  "fileQuery.kind.png": "ไฟล์ PNG",
+  "fileQuery.kind.other": "ไฟล์ {extension}",
+  "fileQuery.missing.one": "ไม่พบ {folder}"
 }

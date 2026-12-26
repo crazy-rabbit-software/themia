@@ -5,6 +5,7 @@
   "barMenus.viewBar": "แถบมุมมอง",
   "barMenus.viewBar.position": "ตำแหน่ง",
   "barMenus.viewBar.size": "ขนาด",
-  "barMenus.view.deleteQuestion": "ลบ “{name}” ไหม",
+  "barMenus.viewBar.onBar": "มุมมองบนแถบ",
+  "barMenus.view.deleteQuestion": "ลบ “{name}” หรือไม่",
   "barMenus.view.deleteDetail": "วิดเจ็ตในมุมมองนี้จะถูกลบไปด้วย ({widgets}) เลิกทำจะนำทุกอย่างกลับมา"
 }

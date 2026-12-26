@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "Ba a haɗa komai ba"
+  "drives.nothing": "Ba a haɗa komai ba",
+  "drives.head.almostFull": {
+    "one": "{count} ya kusa cika",
+    "other": "{count} sun kusa cika"
+  },
+  "drives.head.full": {
+    "one": "{count} ya cika",
+    "other": "{count} sun cika"
+  },
+  "drives.row.free": "saura {space}",
+  "drives.row.full": "ya cika {percent}",
+  "drives.row.disc": "Fayafai, {size}",
+  "drives.row.reading": "Karatu {rate}",
+  "drives.row.writing": "Rubutu {rate}",
+  "drives.col.full": "Cika",
+  "drives.col.size": "Girma",
+  "drives.list.label": "Faifai",
+  "drives.list.desc": "Faifan kwamfuta da fayafan CD, kowanne tare da sararinsa",
+  "drives.list.none": "Babu faifan da za a nuna",
+  "drives.list.short": "Babu faifai",
+  "drives.sticks.label": "Sandunan USB",
+  "drives.sticks.desc": "Kowace sandar USB, kati da faifan waje da aka haɗa, da Fitar",
+  "drives.shares.label": "Faifan cibiyar sadarwa",
+  "drives.shares.desc": "Kowane faifan cibiyar sadarwa, tare da sararinsa ko dalilin da ba a iya isa gare shi ba",
+  "drives.shares.none": "Babu faifan cibiyar sadarwa",
+  "drives.shows": "Yana nuna"
 }

@@ -1,7 +1,4 @@
 {
-  "$englishOnly": [
-    "online.rates.menu.find"
-  ],
   "online.rates.menu.find": "Find a currency",
   "online.rates.missing": "Not published",
   "online.rates.settings.base.label": "Base currency",

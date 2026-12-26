@@ -3,7 +3,7 @@
   "addMenu.popular": "인기",
   "addMenu.browse": "찾아보기",
   "addMenu.subject.time": "시간",
-  "addMenu.subject.calendar": "일정 및 메일",
+  "addMenu.subject.calendar": "캘린더 및 메일",
   "addMenu.subject.weather": "날씨 및 하늘",
   "addMenu.subject.markets": "뉴스 및 시장",
   "addMenu.subject.media": "음악 및 미디어",
@@ -11,7 +11,7 @@
   "addMenu.subject.files": "파일 및 앱",
   "addMenu.subject.system": "시스템",
   "addMenu.subject.devices": "장치 및 전원",
-  "addMenu.subject.more": "더 보기",
+  "addMenu.subject.more": "기타",
   "addMenu.family.powerButtons": "전원 버튼",
   "addMenu.family.weatherFacts": "날씨 정보",
   "addMenu.family.airFacts": "대기 정보",
@@ -22,6 +22,9 @@
   "addMenu.family.pingFacts": "핑 정보",
   "addMenu.family.batteryFacts": "배터리 정보",
   "addMenu.family.driveFacts": "드라이브 정보",
-  "addMenu.family.sunTimes": "해 시간",
-  "addMenu.family.moonTimes": "달 시간"
+  "addMenu.family.sunTimes": "일출 및 일몰 시각",
+  "addMenu.family.moonTimes": "월출 및 월몰 시각",
+  "addMenu.start": "시작",
+  "addMenu.widgets": "위젯",
+  "addMenu.noResults": "“{query}”에 대한 결과 없음"
 }

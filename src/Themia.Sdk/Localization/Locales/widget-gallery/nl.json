@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "Widgetgalerie",
+  "widgetGallery.categories": "Categorieën",
+  "widgetGallery.results": "Resultaten",
+  "widgetGallery.hint": "Klik op een widget of sleep hem om hem toe te voegen",
+  "widgetGallery.hintShort": "Klik of sleep om toe te voegen",
+  "widgetGallery.cards": "Kaarten",
+  "widgetGallery.edit": "Galerie bewerken",
+  "widgetGallery.editDone": "Bewerken voltooien",
+  "widgetGallery.editSave": "Opslaan",
+  "widgetGallery.editUndo": "Ongedaan maken",
+  "widgetGallery.editRedo": "Opnieuw",
+  "widgetGallery.editAddColumn": "Kolom toevoegen",
+  "widgetGallery.editRemoveColumn": "Kolom verwijderen",
+  "widgetGallery.editColumnEdge": "Sleep om de kolombreedte in te stellen",
+  "widgetGallery.editColumnWidth": "Kolombreedte in blokken",
+  "widgetGallery.editNarrower": "Eén blok smaller",
+  "widgetGallery.editWider": "Eén blok breder",
+  "widgetGallery.editBlocks": {
+    "one": "{count} blok",
+    "other": "{count} blokken"
+  },
+  "widgetGallery.editAddSection": "Sectie toevoegen",
+  "widgetGallery.editRemoveSection": "Sectie verwijderen",
+  "widgetGallery.editSectionUp": "Sectie omhoog",
+  "widgetGallery.editSectionDown": "Sectie omlaag",
+  "widgetGallery.editTitle": "Sectietitel",
+  "widgetGallery.editAddWidget": "Widget toevoegen",
+  "widgetGallery.editRemoveWidget": "Widget verwijderen",
+  "widgetGallery.editResize": "Sleep om het formaat te wijzigen",
+  "widgetGallery.editNotPlaced": "Nog niet geplaatst",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} tabblad niet opgeslagen",
+    "other": "{count} tabbladen niet opgeslagen"
+  },
+  "widgetGallery.editSaved": "Opgeslagen",
+  "widgetGallery.editNoSource": "De broncode staat niet op deze pc"
+}

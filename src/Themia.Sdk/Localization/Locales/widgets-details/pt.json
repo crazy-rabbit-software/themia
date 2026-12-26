@@ -27,8 +27,8 @@
   "details.memory.nonPagedPool": "Pool não paginado",
   "details.memory.pageFile": "Arquivo de paginação",
   "details.network.upload": "Envio",
-  "details.network.over": "Transferência via {adapter}",
-  "details.network.linkSpeed": "Velocidade da ligação",
+  "details.network.over": "Download via {adapter}",
+  "details.network.linkSpeed": "Velocidade do link",
   "details.network.mbps": "{value} Mbps",
   "details.network.gbps": "{value} Gbps",
   "details.network.received": "Recebido desde o início",
@@ -67,6 +67,11 @@
   "details.gpu.clock": "Clock da GPU",
   "details.gpu.memoryClock": "Clock da memória",
   "details.settings.gpu.adapter.label": "Adaptador",
+  "details.cpu.speed": "Velocidade",
+  "details.memory.inUse": "Em uso",
+  "details.gpu.dedicated": "Memória dedicada",
+  "details.network.download": "Download",
+  "details.battery.status": "Status",
   "details.gpu.adapterMissing": "O adaptador gráfico escolhido não está presente",
   "details.gpu.noAdapter": "Nenhum adaptador gráfico para ler",
   "details.disk.drive": "Unidade",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "Capacidade",
   "details.drive.fileSystem": "Sistema de arquivos",
   "details.drive.free": "Livre",
-  "details.drive.used": "Usado"
+  "details.drive.used": "Usado",
+  "details.drive.type": "Tipo"
 }

@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "Durée",
   "panels.focus.quietLabel": "Activer Ne pas déranger",
   "panels.focus.start": "Démarrer",
-  "panels.focus.windows": "Une session de concentration Windows est en cours"
+  "panels.focus.windows": "Une session de concentration Windows est en cours",
+  "focusSession.short": "Concentration",
+  "focusSession.windowsShort": "Active dans Windows",
+  "focusSession.ends": "Fin à {time}",
+  "focusSession.until": "Jusqu’à {time}",
+  "focusSession.untilNotMuted": "Jusqu’à {time}, notifications actives",
+  "focusSession.notMuted": "Notifications actives",
+  "focusSession.wouldEnd": "Finirait à {time}"
 }

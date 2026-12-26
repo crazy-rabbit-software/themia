@@ -5,6 +5,7 @@
   "barMenus.viewBar": "Pasek widoków",
   "barMenus.viewBar.position": "Położenie",
   "barMenus.viewBar.size": "Rozmiar",
+  "barMenus.viewBar.onBar": "Widoki na pasku",
   "barMenus.view.deleteQuestion": "Usunąć „{name}”?",
-  "barMenus.view.deleteDetail": "Jego widżety zostaną usunięte razem z nim ({widgets}). Cofnij przywróci wszystko."
+  "barMenus.view.deleteDetail": "Jego widżety zostaną usunięte razem z nim ({widgets}). Polecenie Cofnij przywróci wszystko."
 }

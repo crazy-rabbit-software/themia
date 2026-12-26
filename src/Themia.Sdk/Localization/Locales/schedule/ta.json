@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "நாள் முழுவதும்",
+  "schedule.birthday": "{name} பிறந்தநாள்",
+  "schedule.calendar": "{name} நாள்காட்டி",
+  "schedule.days": {
+    "one": "{count} நாள்",
+    "other": "{count} நாட்கள்"
+  },
+  "schedule.doneAt": "{time} க்கு முடிந்தது",
+  "schedule.ended": "முடிந்தது",
+  "schedule.events": {
+    "one": "{count} நிகழ்வு",
+    "other": "{count} நிகழ்வுகள்"
+  },
+  "schedule.free": "{time} ஓய்வு",
+  "schedule.freeUntil": "{time} வரை ஓய்வு",
+  "schedule.in": "{duration} இல்",
+  "schedule.join": "இணை",
+  "schedule.left": "{count} மீதம்",
+  "schedule.now": "இப்போது",
+  "schedule.nowLeft": "இப்போது, {time} மீதம்",
+  "schedule.overlaps": "நேரம் மோதுகிறது",
+  "schedule.overlapsShort": "மோதுகிறது",
+  "schedule.turns": "{name}: {age} வயது",
+  "schedule.until": "{day} வரை"
+}

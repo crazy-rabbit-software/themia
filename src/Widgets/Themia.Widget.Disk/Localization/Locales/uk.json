@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "Операції читання й запису диска за секунду",
-  "widgetsA.catalog.disk.label": "Диск"
+  "widgetsA.catalog.disk.label": "Диск",
+  "widgetsA.catalog.diskRead.description": "Операції читання диска за секунду",
+  "widgetsA.catalog.diskRead.label": "Читання диска",
+  "widgetsA.catalog.diskWrite.description": "Операції запису диска за секунду",
+  "widgetsA.catalog.diskWrite.label": "Запис на диск",
+  "disk.readMark": "Ч",
+  "disk.writeMark": "З"
 }

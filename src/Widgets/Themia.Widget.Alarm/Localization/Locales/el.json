@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}, σε {time}",
   "alarm.desc": "Χτυπά την ώρα που ορίζεις, μία φορά ή τις ημέρες που διαλέγεις",
   "alarm.label": "Ξυπνητήρι",
-  "alarm.settings.namePlaceholder": "Όνομα (προαιρετικό)",
+  "alarm.menu.nameTooLong": "Το πολύ {max} χαρακτήρες",
+  "alarm.offDays": "Ανενεργό, αλλιώς {days}",
+  "alarm.offEveryDay": "Ανενεργό, αλλιώς κάθε μέρα",
+  "alarm.offWeekdays": "Ανενεργό, αλλιώς καθημερινές",
+  "alarm.offWeekends": "Ανενεργό, αλλιώς Σαββατοκύριακα",
+  "alarm.ringingNow": "Χτυπά τώρα",
   "alarm.settings.name.label": "Όνομα",
+  "alarm.settings.namePlaceholder": "Όνομα (προαιρετικό)",
   "alarm.settings.on.label": "Ενεργό",
   "alarm.settings.repeat": "Επαναλαμβάνεται",
   "alarm.settings.repeat.desc": "Αν δεν επιλέξεις τίποτα, χτυπά μία φορά",
@@ -10,7 +17,10 @@
   "alarm.settings.sound.label": "Ήχος",
   "alarm.settings.time.label": "Ώρα",
   "alarm.settings.volume.label": "Ένταση",
-  "alarm.settings.whileRunning": "Τα ξυπνητήρια χτυπούν μόνο όσο εκτελείται το Themia. Ένα που λήγει ενώ ο υπολογιστής είναι σε αναστολή χτυπά όταν ξυπνήσει, αν αυτό γίνει μέσα σε πέντε λεπτά.",
+  "alarm.settings.whileRunning": "Τα ξυπνητήρια χτυπούν μόνο όσο εκτελείται το Themia. Αν έρθει η ώρα ενός ξυπνητηριού ενώ ο υπολογιστής είναι σε αναστολή λειτουργίας, χτυπά μόλις ο υπολογιστής ξυπνήσει, αν αυτό γίνει μέσα σε πέντε λεπτά.",
+  "alarm.snoozeFor": "Αναβολή {duration}",
+  "alarm.snoozed": "Σε αναβολή",
+  "alarm.snoozedFirst": "Σε αναβολή, χτύπησε πρώτα στις {time}",
   "alarm.switchOff": "Απενεργοποίηση του {name}",
   "alarm.switchOn": "Ενεργοποίηση του {name}"
 }

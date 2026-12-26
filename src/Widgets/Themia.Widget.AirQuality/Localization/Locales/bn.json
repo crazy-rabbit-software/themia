@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "বায়ুর মান সূচক ও এর মাত্রা",
+  "online.air.index.eu": "ইইউ সূচক",
+  "online.air.index.us": "মার্কিন সূচক",
   "online.air.label": "বায়ুর মান",
-  "online.air.settings.index.auto": "স্বয়ংক্রিয়: ইউরোপে ইউরোপীয়",
+  "online.air.settings.index.auto": "স্বয়ংক্রিয় (স্থান অনুযায়ী)",
   "online.air.settings.index.european": "ইউরোপীয় (EAQI)",
   "online.air.settings.index.label": "সূচক",
-  "online.air.settings.index.us": "মার্কিন (AQI)"
+  "online.air.settings.index.us": "মার্কিন (AQI)",
+  "online.air.short": "বায়ু"
 }

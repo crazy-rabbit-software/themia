@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "이 장치에 항상 유지",
   "widgetsB.folder.moreOptions": "추가 옵션 표시",
   "widgetsB.folder.new": "새로 만들기",
-  "ctxMenu.folder": "폴더"
+  "ctxMenu.folder": "폴더",
+  "shell.menu.editMode": "편집 모드",
+  "desktop.menu.pasteShortcut": "바로 가기 붙여넣기",
+  "desktop.drop.copy": "여기에 복사",
+  "desktop.drop.move": "여기로 이동",
+  "desktop.drop.shortcuts": "여기에 바로 가기 만들기",
+  "desktop.menu.newShortcut": "바로 가기",
+  "desktop.menu.displaySettings": "디스플레이 설정",
+  "desktop.menu.personalise": "개인 설정",
+  "desktop.menu.openInTerminal": "터미널에서 열기"
 }

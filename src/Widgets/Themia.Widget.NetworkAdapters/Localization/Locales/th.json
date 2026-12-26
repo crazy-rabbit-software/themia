@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "ไม่ได้ใช้งาน",
+  "networkAdapters.row.link": "ลิงก์ {speed}",
+  "networkAdapters.row.inUse": "ใช้อยู่ {percent}",
+  "networkAdapters.row.session": "{moved} ในเซสชันนี้",
+  "networkAdapters.col.adapter": "อะแดปเตอร์",
+  "networkAdapters.col.received": "รับแล้ว",
+  "networkAdapters.col.sent": "ส่งแล้ว",
+  "networkAdapters.label": "อะแดปเตอร์เครือข่าย",
+  "networkAdapters.desc": "อัตรารับส่ง ที่อยู่ และความเร็วลิงก์ของแต่ละอะแดปเตอร์"
 }

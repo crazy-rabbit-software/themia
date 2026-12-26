@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "适配器",
+  "networkAdapter.automatic": "自动",
+  "networkAdapter.notConnected": "{adapter}（未连接）",
+  "networkAdapter.gone": "{adapter} 未连接",
+  "networkAdapter.goneUnnamed": "所选适配器未连接",
+  "networkAdapter.unnamed": "适配器"
+}

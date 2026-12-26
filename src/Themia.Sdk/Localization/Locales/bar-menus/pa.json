@@ -5,6 +5,7 @@
   "barMenus.viewBar": "ਵਿਊ ਬਾਰ",
   "barMenus.viewBar.position": "ਥਾਂ",
   "barMenus.viewBar.size": "ਆਕਾਰ",
+  "barMenus.viewBar.onBar": "ਬਾਰ ਉੱਤੇ ਵਿਊ",
   "barMenus.view.deleteQuestion": "“{name}” ਮਿਟਾਉਣਾ ਹੈ?",
-  "barMenus.view.deleteDetail": "ਇਸਦੇ ਵਿਜੇਟ ਵੀ ਨਾਲ ਹੀ ਜਾਣਗੇ ({widgets})। ਅਨਡੂ ਕਰਨ ਨਾਲ ਸਭ ਵਾਪਸ ਆ ਜਾਂਦਾ ਹੈ।"
+  "barMenus.view.deleteDetail": "ਇਸਦੇ ਵਿਜੇਟ ਵੀ ਨਾਲ ਹੀ ਜਾਣਗੇ ({widgets})। “ਵਾਪਸ ਲਓ” ਨਾਲ ਸਭ ਕੁਝ ਵਾਪਸ ਆ ਜਾਂਦਾ ਹੈ।"
 }

@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "Interval de timp",
+  "weatherGraph.windowHours": "{count} h",
+  "weatherGraph.windowDays": "{count} zile",
+  "groups.recipe.weatherGraphs": "Grafice meteo",
+  "groups.recipe.weatherGraphsAbout": "Temperatura, ploaia și UV, oră cu oră"
 }

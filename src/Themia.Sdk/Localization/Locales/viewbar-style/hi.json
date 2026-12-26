@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "लेबल",
   "shell.viewBar.typeInline": "एक पंक्ति में",
   "shell.viewBar.typeSelect": "चयन सूची",
+  "shell.viewBar.typeDots": "बिंदु",
+  "shell.viewBar.typeArrows": "पिछला और अगला",
+  "shell.viewBar.typeCycle": "एक बटन",
   "shell.viewBar.labelsIconAndText": "आइकन और टेक्स्ट",
   "shell.viewBar.labelsIconOnly": "केवल आइकन",
   "shell.viewBar.labelsTextOnly": "केवल टेक्स्ट",
-  "shell.viewBar.pickTip": "{name}\nव्यू चुनने के लिए क्लिक करें"
+  "shell.viewBar.pickTip": "{name}\nव्यू चुनने के लिए क्लिक करें",
+  "shell.viewBar.previous": "पिछला व्यू",
+  "shell.viewBar.next": "अगला व्यू",
+  "shell.viewBar.previousTip": "पिछला व्यू: {name}",
+  "shell.viewBar.nextTip": "अगला व्यू: {name}",
+  "shell.viewBar.cycleTip": "{name}\nअगले व्यू {next} के लिए क्लिक करें\nव्यू चुनने के लिए राइट-क्लिक करें"
 }

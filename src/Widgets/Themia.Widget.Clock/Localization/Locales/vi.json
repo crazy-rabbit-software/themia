@@ -1,6 +1,6 @@
 {
-  "clock.ahead": "sớm hơn {time}",
-  "clock.behind": "muộn hơn {time}",
+  "clock.ahead": "nhanh hơn {time}",
+  "clock.behind": "chậm hơn {time}",
   "clock.dayAndOffset": "{day}, {offset}",
   "clock.offsetLabel": "Chênh lệch",
   "clock.secondsLabel": "Hiện giây",
@@ -10,6 +10,9 @@
   "clock.tomorrow": "ngày mai",
   "clock.tzCurrent": "Hiện tại: {city}",
   "clock.yesterday": "hôm qua",
+  "clock.zoneMissing": "Không tìm thấy múi giờ, dùng giờ địa phương",
+  "clock.zoneMissingShort": "Không tìm thấy múi giờ",
+  "clock.zoneMissingShortest": "Không có múi giờ",
   "locationSearch.placeholder": "Tìm thành phố…",
   "styles.clock.flip": "Lật",
   "styles.clock.words": "Chữ",

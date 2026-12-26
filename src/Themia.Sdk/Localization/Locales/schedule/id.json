@@ -1,0 +1,24 @@
+{
+  "schedule.allDay": "sepanjang hari",
+  "schedule.birthday": "Ulang tahun {name}",
+  "schedule.calendar": "Kalender {name}",
+  "schedule.days": {
+    "other": "{count} hari"
+  },
+  "schedule.doneAt": "selesai pukul {time}",
+  "schedule.ended": "berakhir",
+  "schedule.events": {
+    "other": "{count} acara"
+  },
+  "schedule.free": "luang {time}",
+  "schedule.freeUntil": "luang hingga {time}",
+  "schedule.in": "dalam {duration}",
+  "schedule.join": "Gabung",
+  "schedule.left": "sisa {count}",
+  "schedule.now": "sekarang",
+  "schedule.nowLeft": "Sekarang, sisa {time}",
+  "schedule.overlaps": "Bentrok",
+  "schedule.overlapsShort": "bentrok",
+  "schedule.turns": "{name} berusia {age}",
+  "schedule.until": "hingga {day}"
+}

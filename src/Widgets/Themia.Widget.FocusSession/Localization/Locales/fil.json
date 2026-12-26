@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "Haba",
   "panels.focus.quietLabel": "I-on ang Huwag istorbohin",
   "panels.focus.start": "Simulan",
-  "panels.focus.windows": "May naka-on na focus session ng Windows"
+  "panels.focus.windows": "May naka-on na focus session ng Windows",
+  "focusSession.short": "Focus",
+  "focusSession.windowsShort": "Naka-on sa Windows",
+  "focusSession.ends": "Matatapos {time}",
+  "focusSession.until": "Hanggang {time}",
+  "focusSession.untilNotMuted": "Hanggang {time}, hindi naka-mute",
+  "focusSession.notMuted": "Hindi naka-mute",
+  "focusSession.wouldEnd": "Matatapos sana {time}"
 }

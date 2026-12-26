@@ -1,5 +1,11 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsA.catalog.disk.description": "Bacaan dan tulisan cakera sesaat",
-  "widgetsA.catalog.disk.label": "Cakera"
+  "widgetsA.catalog.disk.label": "Cakera",
+  "widgetsA.catalog.diskRead.description": "Bacaan pemacu sesaat",
+  "widgetsA.catalog.diskRead.label": "Bacaan cakera",
+  "widgetsA.catalog.diskWrite.description": "Tulisan pemacu sesaat",
+  "widgetsA.catalog.diskWrite.label": "Tulisan cakera",
+  "disk.readMark": "B",
+  "disk.writeMark": "T"
 }

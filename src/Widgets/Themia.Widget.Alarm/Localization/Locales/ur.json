@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}، {time} میں",
   "alarm.desc": "آپ کے مقرر کردہ وقت پر بجتا ہے، ایک بار یا منتخب دنوں میں",
   "alarm.label": "الارم",
-  "alarm.settings.namePlaceholder": "نام (اختیاری)",
+  "alarm.menu.nameTooLong": "زیادہ سے زیادہ {max} حروف",
+  "alarm.offDays": "بند، آن ہونے پر {days}",
+  "alarm.offEveryDay": "بند، آن ہونے پر ہر دن",
+  "alarm.offWeekdays": "بند، آن ہونے پر کام کے دن",
+  "alarm.offWeekends": "بند، آن ہونے پر اختتام ہفتہ",
+  "alarm.ringingNow": "ابھی بج رہا ہے",
   "alarm.settings.name.label": "نام",
+  "alarm.settings.namePlaceholder": "نام (اختیاری)",
   "alarm.settings.on.label": "آن",
   "alarm.settings.repeat": "ان دنوں دہرائیں",
   "alarm.settings.repeat.desc": "کوئی دن نہیں: ایک بار بجتا ہے",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "وقت",
   "alarm.settings.volume.label": "والیوم",
   "alarm.settings.whileRunning": "الارم صرف اسی وقت بجتے ہیں جب Themia چل رہا ہو۔ جس الارم کا وقت PC کے سلیپ میں ہونے کے دوران آئے، وہ PC کے جاگنے پر بجتا ہے، اگر یہ پانچ منٹ کے اندر ہو۔",
+  "alarm.snoozeFor": "{duration} اسنوز کریں",
+  "alarm.snoozed": "اسنوز ہے",
+  "alarm.snoozedFirst": "اسنوز ہے، پہلی بار {time} پر بجا",
   "alarm.switchOff": "{name} آف کریں",
   "alarm.switchOn": "{name} آن کریں"
 }

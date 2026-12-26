@@ -19,6 +19,8 @@
   "widgetsC.tasks.error.forbidden": "Acest cont nu-i permite Themia să-i citească activitățile. Conectează-te din nou ca să acorzi permisiunea.",
   "widgetsC.tasks.error.notFound": "Lista de activități nu mai există. Alege alta din meniul acestui widget, în modul de editare.",
   "widgetsC.tasks.highPriority": "Prioritate ridicată",
+  "widgetsC.tasks.readOnly": "Doar pentru citire aici: modific-o în aplicația cu care se sincronizează",
+  "widgetsC.tasks.settings.readOnlyNote": "Activitățile din {account} pot fi doar citite aici. Bifează-le, modifică-le și adaugă altele în aplicația cu care se sincronizează.",
   "widgetsC.tasks.listEmpty": "Nicio activitate în această listă încă",
   "widgetsC.tasks.loading": "Se încarcă activitățile…",
   "widgetsC.tasks.markNotDone": "Marchează ca nefinalizată",
@@ -44,11 +46,15 @@
   "widgetsC.tasks.settings.dueFilter.label": "Scadență",
   "widgetsC.tasks.settings.dueFilter.noDate": "Fără dată scadentă",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Săptămâna aceasta",
+  "widgetsC.tasks.settings.addTo.label": "Adaugă în",
+  "widgetsC.tasks.settings.editLists": "Editează listele",
   "widgetsC.tasks.settings.filter": "Filtru",
   "widgetsC.tasks.settings.importantOnly.label": "Doar importante",
   "widgetsC.tasks.settings.list.default": "Lista implicită",
   "widgetsC.tasks.settings.list.failed": "Listele nu au putut fi citite",
+  "widgetsC.tasks.settings.lists": "Liste",
   "widgetsC.tasks.settings.list.signInAgain": "Conectează-te din nou ca să vezi listele",
+  "widgetsC.tasks.settings.list.todayCaption": "Scadente azi sau restante, din toate listele",
   "widgetsC.tasks.settings.newOnTop.label": "Activitățile noi sus",
   "widgetsC.tasks.settings.noLocalLists": "Nicio listă pe acest PC încă.",
   "widgetsC.tasks.settings.notStarted": "Activitățile nu sunt disponibile până nu pornește Themia.",
@@ -66,5 +72,15 @@
   "widgetsC.tasks.stateOpen": "Deschisă",
   "widgetsC.tasks.thisAccountNeedsSignIn": "Acest cont îți cere să te conectezi din nou",
   "widgetsC.tasks.untitledList": "Listă fără titlu",
-  "tasks.setup.sentence": "Adaugă un cont ca să-ți afișezi activitățile"
+  "widgetsC.tasks.menu.textFilterLong": "Număr maxim de caractere: {max}",
+  "tasks.setup.sentence": "Adaugă un cont ca să-ți afișezi activitățile",
+  "tasks.head.due": "{count} scadente azi sau restante",
+  "tasks.due.late": {
+    "one": "restantă de {count} zi",
+    "few": "restantă de {count} zile",
+    "other": "restantă de {count} de zile"
+  },
+  "tasks.phrase.late": "{count} restante",
+  "tasks.phrase.open": "{count} deschise",
+  "tasks.phrase.today": "{count} azi"
 }

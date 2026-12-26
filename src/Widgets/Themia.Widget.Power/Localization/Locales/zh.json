@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "电源按钮",
+  "power.kind.desc": "一键关机、重启、睡眠、锁定或注销",
+  "power.action.label": "操作",
   "widgetsC.power.desc.shutdown": "关闭所有应用并关闭电脑",
   "power.action.shutdown": "关机",
   "widgetsC.power.desc.restart": "关闭所有应用并重新启动 Windows",

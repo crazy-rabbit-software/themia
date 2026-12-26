@@ -2,7 +2,21 @@
   "mixer.cfg.activeLabel": "Alleen apps die nu afspelen",
   "mixer.cfg.iconsLabel": "App-pictogrammen",
   "mixer.cfg.systemLabel": "Systeemgeluiden",
+  "mixer.countPlaying": {
+    "one": "{count} speelt af",
+    "other": "{count} spelen af"
+  },
   "mixer.empty": "Er speelt geen app audio af",
+  "mixer.head.playing": {
+    "one": "{count} app speelt af",
+    "other": "{count} apps spelen af"
+  },
+  "mixer.noOutput": "Geen uitvoer",
+  "mixer.noSound": "Geen geluid",
+  "mixer.noneShort": "Er speelt geen app af",
+  "mixer.notAvailable": "Niet beschikbaar",
+  "mixer.notConnected": "Niet verbonden",
+  "mixer.playingWord": "speelt af",
   "mixer.systemSounds": "Systeemgeluiden",
   "mixer.unknownApp": "Onbekende app",
   "widgetsA.catalog.mixer.description": "Volume voor elke app die geluid afspeelt",

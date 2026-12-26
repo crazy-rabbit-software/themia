@@ -1,0 +1,8 @@
+{
+  "chart.graph": "Grafiek",
+  "chart.type": "Grafiektype",
+  "chart.type.area": "Vlak",
+  "chart.type.line": "Lijn",
+  "chart.type.bars": "Balken",
+  "chart.type.candles": "Candlestick"
+}

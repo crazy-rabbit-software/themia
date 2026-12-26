@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name} ยังไม่ได้ทำ{when}",
   "widgetsB.habits.untitled": "นิสัยที่ไม่มีชื่อ",
   "widgetsB.settings.habits.dataFolder.desc": "รายการนิสัยถูกเก็บไว้ในพีซีเครื่องนี้ใน habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "โฟลเดอร์ข้อมูล"
+  "widgetsB.settings.habits.dataFolder.label": "โฟลเดอร์ข้อมูล",
+  "habitTracker.runBest": "{units} สถิติต่อเนื่องที่ดีที่สุดจนถึงตอนนี้",
+  "habitTracker.styleWeek": "สัปดาห์",
+  "habitTracker.styleRun": "ต่อเนื่อง",
+  "habitTracker.styleChecks": "เครื่องหมายถูกใหญ่"
 }

@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "Duba mara komai",
+  "viewTemplates.emptyAbout": "Babu widget tukuna. Cika shi da kanka.",
+  "viewTemplates.focus": "Mai da hankali",
+  "viewTemplates.focusAbout": "Agogo, zaman mai da hankali, ayyukanka da wani bayani.",
+  "viewTemplates.day": "Yinina",
+  "viewTemplates.dayAbout": "Taro na gaba, tarukan yini, imel da ayyuka.",
+  "viewTemplates.pc": "Wannan kwamfuta",
+  "viewTemplates.pcAbout": "Na'ura mai sarrafawa, zane, ƙwaƙwalwa, faifai da manhajojin da suka fi aiki.",
+  "viewTemplates.weather": "Yanayi",
+  "viewTemplates.weatherAbout": "Yanzu, awa mai zuwa, kwanaki masu zuwa, rana, wata da iska.",
+  "viewTemplates.music": "Kiɗa",
+  "viewTemplates.musicAbout": "Abin da ake kunnawa, zanen sautinsa, da ƙarar kowace manhaja.",
+  "viewTemplates.news": "Labarai da hannun jari",
+  "viewTemplates.newsAbout": "Ciyarwar labarai, hannun jari uku da wata magana.",
+  "viewTemplates.files": "Fayiloli",
+  "viewTemplates.filesAbout": "Abubuwan da aka sauke, fayilolin kwanan nan, allon rubutu da faifai."
+}

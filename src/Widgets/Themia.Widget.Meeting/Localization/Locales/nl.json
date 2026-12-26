@@ -1,3 +1,14 @@
 {
-  "meeting.none": "Niets gepland"
+  "nextMeeting.showPlace": "Locatie",
+  "meeting.none": "Niets gepland",
+  "upNext.setup.sentence": "Voeg een account toe om je volgende afspraak te zien",
+  "meetings.single.label": "Volgende afspraak",
+  "meetings.single.desc": "Je volgende afspraak, of een die je kiest: wanneer, waar, met wie, de notities en Deelnemen",
+  "meetings.which": "Getoonde afspraak",
+  "meetings.which.next": "De volgende afspraak",
+  "meetings.which.gone": "Een afspraak die voorbij is",
+  "meeting.left": "nog {time}",
+  "meeting.detail.organizer": "Organisator",
+  "meeting.detail.notes": "Notities",
+  "meeting.picked": "Afspraak"
 }

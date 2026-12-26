@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "ചാർജ് നില",
-  "widget.battery.label": "ബാറ്ററി"
+  "widget.battery.label": "ബാറ്ററി",
+  "battery.lead.left": "{time} ബാക്കി",
+  "battery.lead.toFull": "നിറയാൻ {time}",
+  "battery.context.lastsUntil": "{time} വരെ നിലനിൽക്കും",
+  "battery.context.until": "{time} വരെ",
+  "battery.context.fullAt": "{time}-ന് നിറയും",
+  "battery.context.full": "നിറയും {time}",
+  "battery.small.fullIn": "{time} കൊണ്ട് നിറയും",
+  "battery.state.pluggedIn": "പ്ലഗ് ഇൻ ചെയ്തു",
+  "battery.aside.used": "{percent} ഉപയോഗിച്ചു",
+  "battery.aside.gained": "{percent} കൂടി"
 }

@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "ಇಡೀ ದಿನ",
+  "schedule.birthday": "{name} ಹುಟ್ಟುಹಬ್ಬ",
+  "schedule.calendar": "{name} ಕ್ಯಾಲೆಂಡರ್",
+  "schedule.days": {
+    "one": "{count} ದಿನ",
+    "other": "{count} ದಿನಗಳು"
+  },
+  "schedule.doneAt": "{time} ಕ್ಕೆ ಮುಗಿಯುತ್ತದೆ",
+  "schedule.ended": "ಮುಗಿದಿದೆ",
+  "schedule.events": {
+    "one": "{count} ಈವೆಂಟ್",
+    "other": "{count} ಈವೆಂಟ್‌ಗಳು"
+  },
+  "schedule.free": "{time} ಬಿಡುವು",
+  "schedule.freeUntil": "{time} ವರೆಗೆ ಬಿಡುವು",
+  "schedule.in": "{duration} ನಂತರ",
+  "schedule.join": "ಸೇರು",
+  "schedule.left": "{count} ಉಳಿದಿವೆ",
+  "schedule.now": "ಈಗ",
+  "schedule.nowLeft": "ಈಗ, {time} ಉಳಿದಿದೆ",
+  "schedule.overlaps": "ಸಮಯ ಅತಿಕ್ರಮಿಸುತ್ತದೆ",
+  "schedule.overlapsShort": "ಅತಿಕ್ರಮಿಸುತ್ತದೆ",
+  "schedule.turns": "{name} ಗೆ {age} ವರ್ಷ",
+  "schedule.until": "{day} ವರೆಗೆ"
+}

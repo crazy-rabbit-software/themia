@@ -1,8 +1,15 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Pozadí položky",
   "shell.items.text": "Barva textu položky",
   "shell.fill.transparent": "Průhledné",
   "shell.fill.opacity": "Neprůhlednost",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Obrázek na pozadí",
+  "shell.fill.imageChoose": "Vybrat obrázek…",
+  "shell.fill.imageRemove": "Odebrat obrázek",
+  "shell.ground.card": "Karta",
+  "shell.ground.needsCard": "Vyžaduje, aby Pozadí na záložce Rozložení bylo nastavené na Karta",
+  "shell.ground.noCards": "Pozadí widgetu je průhledné: není tu žádná karta"
 }

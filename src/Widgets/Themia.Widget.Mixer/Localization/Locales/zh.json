@@ -2,7 +2,19 @@
   "mixer.cfg.activeLabel": "仅显示正在播放的应用",
   "mixer.cfg.iconsLabel": "应用图标",
   "mixer.cfg.systemLabel": "系统声音",
+  "mixer.countPlaying": {
+    "other": "{count} 个正在播放"
+  },
   "mixer.empty": "没有应用正在播放音频",
+  "mixer.head.playing": {
+    "other": "{count} 个应用正在播放"
+  },
+  "mixer.noOutput": "无输出",
+  "mixer.noSound": "无声音",
+  "mixer.noneShort": "没有应用正在播放",
+  "mixer.notAvailable": "不可用",
+  "mixer.notConnected": "未连接",
+  "mixer.playingWord": "正在播放",
   "mixer.systemSounds": "系统声音",
   "mixer.unknownApp": "未知应用",
   "widgetsA.catalog.mixer.description": "每个正在播放声音的应用的音量",
@@ -12,5 +24,5 @@
   "widgetsB.mixer.notPlaying": "{name}（未在播放）",
   "widgetsB.mixer.unavailable": "声音不可用",
   "widgetsB.settings.mixer.groupByApp.label": "每个应用一行",
-  "widgetsB.settings.mixer.note": "单击混音器，↑ 和 ↓ 选择行，← 和 → 调节，M 静音。"
+  "widgetsB.settings.mixer.note": "单击音量合成器，↑ 和 ↓ 选择行，← 和 → 调节，M 静音。"
 }

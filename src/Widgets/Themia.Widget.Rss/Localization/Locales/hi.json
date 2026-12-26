@@ -10,5 +10,11 @@
   "widgetsC.rss.settings.source.label": "स्रोत दिखाएँ",
   "widgetsC.rss.settings.preview.label": "पूर्वावलोकन दिखाएँ",
   "widgetsC.rss.settings.date.label": "दिनांक दिखाएँ",
-  "widgetsC.rss.menu.address": "पता"
+  "widgetsC.rss.menu.address": "पता",
+  "rss.head.title": "समाचार",
+  "rss.phrase.today": "आज {count}",
+  "rss.head.headlines": {
+    "one": "{count} सुर्खी",
+    "other": "{count} सुर्खियाँ"
+  }
 }

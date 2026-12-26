@@ -1,7 +1,50 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "更新 · {age}に更新",
+  "kit.accountsGone": "このウィジェットが読み取っていたアカウントは、サインアウトしています。",
+  "kit.categoryOff": "このウィジェットが読み取るアカウントではオフになっています。Themia はこのデータを同期しません。",
+  "kit.signInAgain": "ここに表示するには、{account} に再度サインインしてください。",
+  "kit.allSignInAgain": "ここに表示するには、これらのアカウントに再度サインインしてください。",
+  "kit.forbidden": "これらのアカウントでは、このウィジェットによる読み取りが許可されていません。",
+  "kit.retryAt": "{state} · {time} に再試行",
   "kit.problemSeveral": "{name} とほか {count} 件を読み込めませんでした",
+  "kit.rows": "行数",
+  "kit.lines": "1 項目の行数",
+  "kit.linesOne": "1 行",
+  "kit.linesTwo": "2 行",
+  "kit.density": "密度",
+  "kit.densityRegular": "標準",
+  "kit.densityCompact": "コンパクト",
+  "kit.densityDense": "高密度",
+  "kit.columns": "列数",
+  "kit.unitRows": {
+    "other": "{count} 行"
+  },
+  "kit.unitColumns": {
+    "other": "{count} 列"
+  },
+  "kit.unitLines": {
+    "other": "{count} 行"
+  },
+  "kit.unitItems": {
+    "other": "{count} 個の項目"
+  },
+  "kit.unitDays": {
+    "other": "{count} 日"
+  },
+  "kit.unitHours": {
+    "other": "{count} 時間"
+  },
+  "kit.headSearch": "検索",
+  "kit.headCloseSearch": "検索を閉じる",
+  "kit.headNoMatch": "一致する項目はありません。",
+  "kit.headPlace": "タイトル バー",
+  "kit.headPlaceTop": "上",
+  "kit.headPlaceBottom": "下",
+  "kit.headPlaceHidden": "非表示",
+  "kit.headIcon": "タイトル バーのアイコン",
+  "kit.headRollUpOnClick": "クリックで折りたたむ",
+  "kit.headHiddenWhy": "タイトル バーは非表示です。",
   "kit.fullScreen": "全画面表示",
   "kit.exitFullScreen": "全画面表示を終了"
 }

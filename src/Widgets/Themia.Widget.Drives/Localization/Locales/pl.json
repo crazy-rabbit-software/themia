@@ -1,3 +1,32 @@
 {
-  "drives.nothing": "Nic nie podłączono"
+  "drives.nothing": "Nic nie podłączono",
+  "drives.head.almostFull": {
+    "one": "{count} prawie pełny",
+    "few": "{count} prawie pełne",
+    "many": "{count} prawie pełnych",
+    "other": "{count} prawie pełnego"
+  },
+  "drives.head.full": {
+    "one": "{count} pełny",
+    "few": "{count} pełne",
+    "many": "{count} pełnych",
+    "other": "{count} pełnego"
+  },
+  "drives.row.free": "Wolne: {space}",
+  "drives.row.full": "Zajęte: {percent}",
+  "drives.row.disc": "Płyta, {size}",
+  "drives.row.reading": "Odczyt {rate}",
+  "drives.row.writing": "Zapis {rate}",
+  "drives.col.full": "Zajęte",
+  "drives.col.size": "Rozmiar",
+  "drives.list.label": "Dyski",
+  "drives.list.desc": "Dyski i płyty komputera z miejscem na każdym z nich",
+  "drives.list.none": "Brak dysku do pokazania",
+  "drives.list.short": "Brak dysków",
+  "drives.sticks.label": "Pamięci USB",
+  "drives.sticks.desc": "Wszystkie podłączone pamięci USB, karty i dyski zewnętrzne z przyciskiem Wysuń",
+  "drives.shares.label": "Dyski sieciowe",
+  "drives.shares.desc": "Wszystkie zamapowane dyski sieciowe: miejsce lub powód, dla którego są nieosiągalne",
+  "drives.shares.none": "Brak dysku sieciowego",
+  "drives.shows": "Pokazuje"
 }

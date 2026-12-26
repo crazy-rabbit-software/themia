@@ -24,6 +24,7 @@
   "widgetsB.gallery.status.loadingPhoto": "Načítá se dnešní fotka…",
   "widgetsB.gallery.status.loading": "Načítají se obrázky…",
   "widgetsB.gallery.status.pictureGone": "Tento obrázek už tam není.",
+  "widgetsB.gallery.status.folderGone": "Složka {folder} nebyla nalezena",
   "widgetsB.gallery.status.notAPicture": "Tento soubor není obrázek, který tahle aplikace umí zobrazit.",
   "widgetsB.gallery.status.offline": "Offline. Dnešní fotka se načte, až bude síť zpátky.",
   "widgetsB.gallery.status.unavailable": "Dnešní fotku se nepodařilo načíst.",

@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "เพิ่มไอคอน",
+  "iconGallery.hint": "คลิกหรือลากไอคอนเพื่อเพิ่ม",
+  "iconGallery.hintShort": "คลิกหรือลากเพื่อเพิ่ม",
+  "iconGallery.shortcut": "ทางลัด",
+  "iconGallery.own": "ไฟล์ แอป หรือเว็บไซต์",
+  "iconGallery.drives": "ไดรฟ์",
+  "iconGallery.devices": "อุปกรณ์",
+  "iconGallery.wifi": "เครือข่าย Wi-Fi",
+  "iconGallery.adapters": "อะแดปเตอร์เครือข่าย",
+  "iconGallery.placed": "บนมุมมองนี้",
+  "iconGallery.system": "ระบบ",
+  "iconGallery.quickSettings": "การตั้งค่าด่วน",
+  "iconGallery.power": "พลังงาน",
+  "iconGallery.weather": "สภาพอากาศ",
+  "iconGallery.markets": "ตลาด",
+  "iconGallery.calendarMail": "ปฏิทิน อีเมล และผู้ติดต่อ",
+  "iconGallery.music": "เพลง"
+}

@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "บัญชีทั้งหมด",
+  "accountsBlock.allCaption": "รวมถึงบัญชีที่คุณเพิ่มในภายหลัง",
+  "accountsBlock.some": "{count} จาก {total} บัญชี",
+  "accountsBlock.noneFor": "ไม่มีบัญชีที่ลงชื่อเข้าใช้สำหรับ{category}",
+  "accountsBlock.signedOut": "ลงชื่อออกแล้ว",
+  "accountsBlock.signedOutNote": "บัญชีที่เลือกไว้ที่นี่ลงชื่อออกอยู่",
+  "accountsBlock.off": "ปิดอยู่",
+  "accountsBlock.offFor": "ปิดอยู่สำหรับ{category}",
+  "accountsBlock.with": "{accounts} และ {own}",
+  "accountsBlock.partOf": "{count} จาก {total}"
+}

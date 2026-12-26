@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "Чтение и запись диска в секунду",
-  "widgetsA.catalog.disk.label": "Диск"
+  "widgetsA.catalog.disk.label": "Диск",
+  "widgetsA.catalog.diskRead.description": "Сколько диск читает в секунду",
+  "widgetsA.catalog.diskRead.label": "Чтение диска",
+  "widgetsA.catalog.diskWrite.description": "Сколько диск записывает в секунду",
+  "widgetsA.catalog.diskWrite.label": "Запись на диск",
+  "disk.readMark": "Ч",
+  "disk.writeMark": "З"
 }

@@ -6,5 +6,17 @@
   "widgetsA.catalog.contacts.description": "आपकी Microsoft और CardDAV पता पुस्तिकाओं के लोग",
   "widgetsA.contacts.none": "कोई संपर्क नहीं",
   "widgetsA.contacts.readFailed": "संपर्क नहीं पढ़े जा सके। themia.log देखें।",
-  "contacts.setup.sentence": "अपने संपर्क दिखाने के लिए एक खाता जोड़ें"
+  "contacts.setup.sentence": "अपने संपर्क दिखाने के लिए एक खाता जोड़ें",
+  "contacts.setup.person": "व्यक्ति चुनें",
+  "contacts.part.role": "भूमिका",
+  "contacts.part.company": "कंपनी",
+  "contacts.pick": "कोई नहीं चुना",
+  "contacts.single.label": "संपर्क",
+  "contacts.single.desc": "आपका चुना एक व्यक्ति, जिसे आप लिख सकें या कॉल कर सकें",
+  "contacts.write": "लिखें",
+  "contacts.noWays": "फ़ोन या ईमेल नहीं",
+  "contacts.head.people": {
+    "one": "{count} व्यक्ति",
+    "other": "{count} लोग"
+  }
 }

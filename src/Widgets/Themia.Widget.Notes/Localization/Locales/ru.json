@@ -2,9 +2,15 @@
   "common.cut": "Вырезать",
   "common.paste": "Вставить",
   "notes.deleteTitle": "Удалить заметку",
+  "notes.deleted": "Эта заметка удалена",
+  "notes.deletedShort": "Удалена",
+  "notes.edited": "Изменено {when}",
+  "notes.editedYesterday": "Изменено вчера",
+  "notes.notSavedTrying": "Не сохранено, новая попытка",
   "notes.namePlaceholder": "Название заметки",
   "notes.newName": "Новая заметка",
   "notes.newNote": "Новая заметка",
+  "notes.openLink": "Открыть ссылку",
   "notes.placeholder": "Введите заметки…",
   "widget.notes.fmt.bold": "Полужирный",
   "widget.notes.fmt.bullet": "Маркированный список",
@@ -23,12 +29,26 @@
   "widgetsC.notes.editor.headingTip": "Заголовок (H1, H2, H3, обычный текст)",
   "widgetsC.notes.editor.redo": "Повторить",
   "widgetsC.notes.editor.undo": "Отменить",
+  "widgetsC.notes.moreOptions": "Другие параметры",
   "widgetsC.notes.renameEllipsis": "Переименовать…",
   "widgetsC.notes.settings.clear.confirmBody": "Все, что в ней написано, будет удалено. Это нельзя отменить.",
+  "widgetsC.notes.settings.clear.nothing": "Заметка пуста",
   "widgetsC.notes.settings.clear.label": "Очистить заметку",
   "widgetsC.notes.settings.noNotes": "На этом ПК пока нет заметок.",
   "widgetsC.notes.settings.note": "Заметка",
   "widgetsC.notes.settings.shownDeleted": "Заметка этого виджета удалена. Выберите другую или создайте новую.",
   "widgetsC.notes.unavailable": "Заметки недоступны.",
-  "widgetsC.notes.unreadable": "Не удалось прочитать эту заметку."
+  "widgetsC.notes.unreadable": "Не удалось прочитать эту заметку.",
+  "notes.left": {
+    "one": "Остался {count}",
+    "few": "Осталось {count}",
+    "many": "Осталось {count}",
+    "other": "Осталось {count}"
+  },
+  "notes.head.count": {
+    "one": "{count} заметка",
+    "few": "{count} заметки",
+    "many": "{count} заметок",
+    "other": "{count} заметки"
+  }
 }

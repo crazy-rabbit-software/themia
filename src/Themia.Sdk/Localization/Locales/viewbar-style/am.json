@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "መለያዎች",
   "shell.viewBar.typeInline": "በመስመር",
   "shell.viewBar.typeSelect": "ምረጥ",
+  "shell.viewBar.typeDots": "ነጥቦች",
+  "shell.viewBar.typeArrows": "ያለፈው እና ቀጣይ",
+  "shell.viewBar.typeCycle": "አንድ አዝራር",
   "shell.viewBar.labelsIconAndText": "አዶ እና ጽሑፍ",
   "shell.viewBar.labelsIconOnly": "አዶ ብቻ",
   "shell.viewBar.labelsTextOnly": "ጽሑፍ ብቻ",
-  "shell.viewBar.pickTip": "{name}\nእይታ ለመምረጥ ጠቅ ያድርጉ"
+  "shell.viewBar.pickTip": "{name}\nእይታ ለመምረጥ ጠቅ ያድርጉ",
+  "shell.viewBar.previous": "ያለፈው እይታ",
+  "shell.viewBar.next": "ቀጣይ እይታ",
+  "shell.viewBar.previousTip": "ያለፈው እይታ፦ {name}",
+  "shell.viewBar.nextTip": "ቀጣይ እይታ፦ {name}",
+  "shell.viewBar.cycleTip": "{name}\nለቀጣዩ እይታ {next} ጠቅ ያድርጉ\nእይታ ለመምረጥ በቀኝ ጠቅ ያድርጉ"
 }

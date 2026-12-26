@@ -38,5 +38,6 @@
   "shell.accounts.stats.synced": "imesawazishwa {time}",
   "shell.accounts.stats.neverSynced": "bado haijasawazishwa",
   "shell.accounts.stats.nothing": "Bado hakuna kilichohifadhiwa kwenye Kompyuta hii",
+  "shell.accounts.stats.off": "Haisawazishwi. Kilichohifadhiwa kinabaki kwenye Kompyuta hii",
   "shell.accounts.reconnect": "Ingia tena"
 }

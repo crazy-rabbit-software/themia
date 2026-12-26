@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "وقت الشاشة"
+  "screenTime.desc": "مدة استخدامك للكمبيوتر اليوم، بجانب أيامك الأخرى",
+  "screenTime.label": "وقت الشاشة",
+  "screenTime.short": "الشاشة",
+  "screenTime.styleDays": "٧ أيام",
+  "screenTime.styleBar": "شريط",
+  "screenTime.styleUsual": "٧ أيام والمعتاد",
+  "screenTime.styleMonth": "٣٠ يومًا",
+  "screenTime.styleApps": "الأيام مقسمة حسب التطبيق"
 }

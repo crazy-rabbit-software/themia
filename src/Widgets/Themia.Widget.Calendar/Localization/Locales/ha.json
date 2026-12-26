@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "Ranar farko ta mako ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "Ƙara asusu don nuna kalandarka"
+  "calendar.setup.sentence": "Ƙara asusu don nuna kalandarka",
+  "calendar.yearNumbers": "Lambobin ranaku",
+  "styles.calendar.events": "Taruka",
+  "styles.calendar.strip": "Zirin mako",
+  "calendar.board.doneShort": "An gama",
+  "calendar.board.nothing": "Babu komai yau",
+  "calendar.board.freeDay": "Babu taro",
+  "calendar.desc.month": "Ranakun wata tare da tarukanka da ranakun haihuwa",
+  "calendar.desc.week": "Ranakun mako tare da tarukanka, lokutansu da sunayensu",
+  "calendar.desc.strip": "Tsawon lokacin da aka cika a kowace ranar mako",
+  "calendar.desc.day": "Tarukan rana ɗaya bisa tsarin lokaci, da maɓallin Shiga don tarukan kan layi",
+  "calendar.desc.year": "Watanni goma sha biyu na shekara",
+  "calendar.desc.agenda": "Abin da ke tafe, rana bayan rana",
+  "calendar.head.today": {
+    "one": "Taro {count} yau",
+    "other": "Taruka {count} yau"
+  },
+  "calendar.week": "Mako na {number}",
+  "calendar.daysLeft": {
+    "one": "Saura kwana {count}",
+    "other": "Saura kwanaki {count}"
+  },
+  "calendar.nextAt": "Na gaba da ƙarfe {time}",
+  "calendar.nextShort": "Na gaba {time}",
+  "calendar.nextUntil": "na gaba {when}",
+  "calendar.nothingUntil": "Babu komai har {day}",
+  "calendar.freeToday": "Babu taro yau",
+  "calendar.free": "babu taro",
+  "calendar.nothingPlanned": "Ba a shirya komai ba",
+  "calendar.daysShort": "{count}k",
+  "calendar.comingAllDay": "Mai zuwa, duk yini",
+  "calendar.birthdayWhen": "ranar haihuwa · {when}",
+  "styles.calendar.blocks": "Tubala",
+  "styles.calendar.names": "Tare da sunaye",
+  "calendar.day.joinOnly.label": "Tarukan kan layi kawai",
+  "calendar.hours.from": "Yini yana farawa da ƙarfe",
+  "calendar.hours.to": "Yini yana ƙarewa da ƙarfe",
+  "calendar.shownDays": "Ranakun mako"
 }

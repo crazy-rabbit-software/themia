@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Yenile · {age} güncellendi",
+  "kit.accountsGone": "Bu pencere öğesinin okuduğu hesapların oturumu artık açık değil.",
+  "kit.categoryOff": "Bu, pencere öğesinin okuduğu hesaplar için kapalı: Themia bunu onlar için eşitlemiyor.",
+  "kit.signInAgain": "Burada görmek için {account} hesabında yeniden oturum açın.",
+  "kit.allSignInAgain": "Burada görmek için bu hesaplarda yeniden oturum açın.",
+  "kit.forbidden": "Bu hesaplar, pencere öğesinin bunu okumasına izin vermedi.",
+  "kit.retryAt": "{state} · yeniden sorulacak: {time}",
   "kit.problemSeveral": "{name} ve {count} tane daha yüklenemedi",
+  "kit.rows": "Satırlar",
+  "kit.lines": "Öğe başına satır",
+  "kit.linesOne": "Bir",
+  "kit.linesTwo": "İki",
+  "kit.density": "Yoğunluk",
+  "kit.densityRegular": "Normal",
+  "kit.densityCompact": "Sıkışık",
+  "kit.densityDense": "Yoğun",
+  "kit.columns": "Sütunlar",
+  "kit.unitRows": {
+    "one": "{count} satır",
+    "other": "{count} satır"
+  },
+  "kit.unitColumns": {
+    "one": "{count} sütun",
+    "other": "{count} sütun"
+  },
+  "kit.unitLines": {
+    "one": "{count} satır",
+    "other": "{count} satır"
+  },
+  "kit.unitItems": {
+    "one": "{count} öğe",
+    "other": "{count} öğe"
+  },
+  "kit.unitDays": {
+    "one": "{count} gün",
+    "other": "{count} gün"
+  },
+  "kit.unitHours": {
+    "one": "{count} saat",
+    "other": "{count} saat"
+  },
+  "kit.headSearch": "Ara",
+  "kit.headCloseSearch": "Aramayı kapat",
+  "kit.headNoMatch": "Eşleşen bir şey yok.",
+  "kit.headPlace": "Başlık çubuğu",
+  "kit.headPlaceTop": "Üst",
+  "kit.headPlaceBottom": "Alt",
+  "kit.headPlaceHidden": "Gizli",
+  "kit.headIcon": "Başlık çubuğu simgesi",
+  "kit.headRollUpOnClick": "Tıklayınca daralt",
+  "kit.headHiddenWhy": "Başlık çubuğu gizli.",
   "kit.fullScreen": "Tam ekran",
   "kit.exitFullScreen": "Tam ekrandan çık"
 }

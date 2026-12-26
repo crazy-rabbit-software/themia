@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "Altijd op dit apparaat bewaren",
   "widgetsB.folder.moreOptions": "Meer opties weergeven",
   "widgetsB.folder.new": "Nieuw",
-  "ctxMenu.folder": "Map"
+  "ctxMenu.folder": "Map",
+  "shell.menu.editMode": "Bewerkingsmodus",
+  "desktop.menu.pasteShortcut": "Snelkoppeling plakken",
+  "desktop.drop.copy": "Hierheen kopiëren",
+  "desktop.drop.move": "Hierheen verplaatsen",
+  "desktop.drop.shortcuts": "Hier snelkoppelingen maken",
+  "desktop.menu.newShortcut": "Snelkoppeling",
+  "desktop.menu.displaySettings": "Beeldscherminstellingen",
+  "desktop.menu.personalise": "Aan persoonlijke voorkeur aanpassen",
+  "desktop.menu.openInTerminal": "Openen in Terminal"
 }

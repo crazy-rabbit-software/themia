@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "Temps d’écran par application",
+  "screenTimeApps.desc": "Les applications qui occupent votre temps d’écran, les plus utilisées en premier",
+  "screenTimeApps.short": "Applis",
+  "screenTimeApps.styleBars": "Icônes et barres",
+  "screenTimeApps.styleColumns": "Colonnes",
+  "screenTimeApps.styleSplit": "Une barre répartie",
+  "screenTimeApps.styleGauge": "Jauge répartie",
+  "screenTimeApps.styleAreas": "Aires"
 }

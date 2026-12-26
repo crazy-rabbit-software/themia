@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "空氣品質指標及其等級",
+  "online.air.index.eu": "歐洲指標",
+  "online.air.index.us": "美國指標",
   "online.air.label": "空氣品質",
-  "online.air.settings.index.auto": "自動：在歐洲使用歐洲指數",
+  "online.air.settings.index.auto": "自動（依地點）",
   "online.air.settings.index.european": "歐洲 (EAQI)",
-  "online.air.settings.index.label": "指數",
-  "online.air.settings.index.us": "美國 (AQI)"
+  "online.air.settings.index.label": "指標",
+  "online.air.settings.index.us": "美國 (AQI)",
+  "online.air.short": "空氣"
 }

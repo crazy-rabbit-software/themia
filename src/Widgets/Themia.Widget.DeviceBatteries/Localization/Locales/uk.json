@@ -1,1 +1,24 @@
-{}
+{
+  "deviceBatteries.head.low": "Розряджені: {count}",
+  "deviceBatteries.label": "Акумулятори пристроїв",
+  "deviceBatteries.short": "Заряд",
+  "deviceBatteries.desc": "Заряд кожної підключеної миші, клавіатури, гарнітури й контролера",
+  "deviceBatteries.empty": "Жоден підключений пристрій не повідомляє заряд",
+  "deviceBatteries.none": "Немає акумуляторів",
+  "deviceBatteries.failed": "Не вдалося прочитати заряд",
+  "deviceBatteries.unknown": "Невідомий пристрій",
+  "deviceBatteries.charging": "Заряджається",
+  "deviceBatteries.kind.audio": "Аудіо",
+  "deviceBatteries.kind.mouse": "Миша",
+  "deviceBatteries.kind.keyboard": "Клавіатура",
+  "deviceBatteries.kind.phone": "Телефон",
+  "deviceBatteries.kind.gamepad": "Контролер",
+  "deviceBatteries.kind.pen": "Перо",
+  "deviceBatteries.kind.watch": "Годинник",
+  "deviceBatteries.col.device": "Пристрій",
+  "deviceBatteries.low": "Мало",
+  "deviceBatteries.lowUnder": "Мало, менше {percent}",
+  "deviceBatteries.openSettings": "Відкрити «Bluetooth і пристрої»",
+  "deviceBatteries.settings.low": "Низький заряд від",
+  "deviceBatteries.settings.charging": "Показувати пристрої, що заряджаються"
+}

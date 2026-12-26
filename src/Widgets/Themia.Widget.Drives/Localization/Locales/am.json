@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "ምንም አልተሰካም"
+  "drives.nothing": "ምንም አልተሰካም",
+  "drives.head.almostFull": {
+    "one": "{count} ሊሞላ ነው",
+    "other": "{count} ሊሞሉ ነው"
+  },
+  "drives.head.full": {
+    "one": "{count} ሙሉ",
+    "other": "{count} ሙሉ"
+  },
+  "drives.row.free": "{space} ነጻ",
+  "drives.row.full": "{percent} ሞልቷል",
+  "drives.row.disc": "ዲስክ፣ {size}",
+  "drives.row.reading": "በማንበብ ላይ {rate}",
+  "drives.row.writing": "በመጻፍ ላይ {rate}",
+  "drives.col.full": "የሞላ",
+  "drives.col.size": "መጠን",
+  "drives.list.label": "አንጻፊዎች",
+  "drives.list.desc": "የፒሲው ሃርድ ዲስኮች እና ሲዲዎች፣ እያንዳንዱ ከቦታው ጋር",
+  "drives.list.none": "የሚታይ አንጻፊ የለም",
+  "drives.list.short": "አንጻፊዎች የሉም",
+  "drives.sticks.label": "የUSB ፍላሾች",
+  "drives.sticks.desc": "እያንዳንዱ የተሰካ የUSB ፍላሽ፣ ካርድ እና ውጫዊ ዲስክ፣ ከ«አስወጣ» ጋር",
+  "drives.shares.label": "የአውታረ መረብ አንጻፊዎች",
+  "drives.shares.desc": "እያንዳንዱ የተመደበ የአውታረ መረብ አንጻፊ፣ ከቦታው ወይም ከማይደረስበት ምክንያት ጋር",
+  "drives.shares.none": "የአውታረ መረብ አንጻፊ የለም",
+  "drives.shows": "የሚያሳየው"
 }

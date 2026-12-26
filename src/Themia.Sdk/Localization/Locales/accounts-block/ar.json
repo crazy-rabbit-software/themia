@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "كل الحسابات",
+  "accountsBlock.allCaption": "بما فيها الحسابات التي تضيفها لاحقًا",
+  "accountsBlock.some": "{count} من {total} حسابات",
+  "accountsBlock.noneFor": "لا يوجد حساب مسجّل الدخول لـ {category}",
+  "accountsBlock.signedOut": "تم تسجيل الخروج",
+  "accountsBlock.signedOutNote": "أحد الحسابات المختارة هنا مسجّل الخروج",
+  "accountsBlock.off": "متوقف",
+  "accountsBlock.offFor": "متوقف لـ {category}",
+  "accountsBlock.with": "{accounts} و{own}",
+  "accountsBlock.partOf": "{count} من {total}"
+}

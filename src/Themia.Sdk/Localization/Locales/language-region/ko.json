@@ -1,6 +1,6 @@
 {
   "languageRegion.clock": "시간 형식",
-  "languageRegion.clock12": "{hours}시간",
-  "languageRegion.clock24": "{hours}시간",
+  "languageRegion.clock12": "{hours}시간제",
+  "languageRegion.clock24": "{hours}시간제",
   "languageRegion.followWindows": "Windows ({value})"
 }

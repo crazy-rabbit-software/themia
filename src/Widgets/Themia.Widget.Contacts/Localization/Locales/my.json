@@ -6,5 +6,16 @@
   "widgetsA.catalog.contacts.description": "သင့် Microsoft နှင့် CardDAV လိပ်စာစာအုပ်များမှ လူများ",
   "widgetsA.contacts.none": "အဆက်အသွယ် မရှိပါ",
   "widgetsA.contacts.readFailed": "အဆက်အသွယ်များကို မဖတ်နိုင်ခဲ့ပါ။ themia.log ကို ကြည့်ပါ။",
-  "contacts.setup.sentence": "သင့်အဆက်အသွယ်များကို ပြရန် အကောင့်တစ်ခု ထည့်ပါ"
+  "contacts.setup.sentence": "သင့်အဆက်အသွယ်များကို ပြရန် အကောင့်တစ်ခု ထည့်ပါ",
+  "contacts.setup.person": "လူတစ်ဦး ရွေးပါ",
+  "contacts.part.role": "ရာထူး",
+  "contacts.part.company": "ကုမ္ပဏီ",
+  "contacts.pick": "မည်သူမျှ ရွေးမထားပါ",
+  "contacts.single.label": "အဆက်အသွယ်",
+  "contacts.single.desc": "စာရေးရန် သို့မဟုတ် ဖုန်းခေါ်ရန် သင်ရွေးသော လူတစ်ဦး",
+  "contacts.write": "စာရေးရန်",
+  "contacts.noWays": "ဖုန်း သို့မဟုတ် အီးမေးလ် မရှိ",
+  "contacts.head.people": {
+    "other": "လူ {count} ဦး"
+  }
 }

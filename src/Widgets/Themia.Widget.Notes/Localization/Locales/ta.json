@@ -2,9 +2,15 @@
   "common.cut": "வெட்டு",
   "common.paste": "ஒட்டு",
   "notes.deleteTitle": "குறிப்பை நீக்கு",
+  "notes.deleted": "இந்தக் குறிப்பு நீக்கப்பட்டது",
+  "notes.deletedShort": "நீக்கப்பட்டது",
+  "notes.edited": "திருத்தியது {when}",
+  "notes.editedYesterday": "நேற்று திருத்தியது",
+  "notes.notSavedTrying": "சேமிக்கப்படவில்லை, மீண்டும் முயல்கிறது",
   "notes.namePlaceholder": "குறிப்புத் தலைப்பு",
   "notes.newName": "புதிய குறிப்பு",
   "notes.newNote": "புதிய குறிப்பு",
+  "notes.openLink": "இணைப்பைத் திற",
   "notes.placeholder": "உங்கள் குறிப்புகளை இங்கே தட்டச்சு செய்யவும்...",
   "widget.notes.fmt.bold": "தடித்த",
   "widget.notes.fmt.bullet": "புள்ளிப் பட்டியல்",
@@ -12,7 +18,7 @@
   "widget.notes.fmt.italic": "சாய்வு",
   "widget.notes.fmt.numbered": "எண்ணிட்ட பட்டியல்",
   "widget.notes.fmt.quote": "மேற்கோள்",
-  "widget.notes.fmt.strike": "அடித்தல்",
+  "widget.notes.fmt.strike": "குறுக்குக்கோடு",
   "widget.notes.fmt.task": "பணிப் பட்டியல்",
   "widget.notes.label": "குறிப்புகள்",
   "widgetsA.catalog.notes.description": "இந்தக் கணினியில் வைக்கப்படும் குறிப்பு",
@@ -20,15 +26,25 @@
   "widgetsC.notes.deleteConfirmBody": "\"{name}\" இந்த PC இலிருந்து, அதைக் காட்டும் எல்லா விட்ஜெட்களுக்கும் நீக்கப்படும். அதன் உரையை மீட்டெடுக்க முடியாது.",
   "widgetsC.notes.deleteConfirmTitle": "இந்தக் குறிப்பை நீக்கவா?",
   "widgetsC.notes.deleteNoteEllipsis": "குறிப்பை நீக்கு…",
-  "widgetsC.notes.editor.headingTip": "தலைப்பு (H1, H2, H3, உடல்)",
+  "widgetsC.notes.editor.headingTip": "தலைப்பு (H1, H2, H3, உரை)",
   "widgetsC.notes.editor.redo": "மீண்டும் செய்",
   "widgetsC.notes.editor.undo": "செயல்தவிர்",
+  "widgetsC.notes.moreOptions": "மேலும் விருப்பங்கள்",
   "widgetsC.notes.renameEllipsis": "மறுபெயரிடு…",
   "widgetsC.notes.settings.clear.confirmBody": "அதில் எழுதிய அனைத்தும் நீக்கப்படும். இதைச் செயல்தவிர்க்க முடியாது.",
+  "widgetsC.notes.settings.clear.nothing": "குறிப்பு காலியாக உள்ளது",
   "widgetsC.notes.settings.clear.label": "குறிப்பை அழி",
   "widgetsC.notes.settings.noNotes": "இந்த PC இல் இன்னும் குறிப்புகள் இல்லை.",
   "widgetsC.notes.settings.note": "குறிப்பு",
   "widgetsC.notes.settings.shownDeleted": "இந்த விட்ஜெட் காட்டிய குறிப்பு நீக்கப்பட்டது. வேறொன்றைத் தேர்ந்தெடுக்கவும், அல்லது புதியதை உருவாக்கவும்.",
   "widgetsC.notes.unavailable": "குறிப்புகள் கிடைக்கவில்லை.",
-  "widgetsC.notes.unreadable": "இந்தக் குறிப்பைப் படிக்க முடியவில்லை."
+  "widgetsC.notes.unreadable": "இந்தக் குறிப்பைப் படிக்க முடியவில்லை.",
+  "notes.left": {
+    "one": "{count} மீதம்",
+    "other": "{count} மீதம்"
+  },
+  "notes.head.count": {
+    "one": "{count} குறிப்பு",
+    "other": "{count} குறிப்புகள்"
+  }
 }

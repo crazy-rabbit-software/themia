@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "Χρήση της τοποθεσίας μου",
+  "shell.place.myLocation": "Η τοποθεσία μου",
+  "shell.place.deviceLocating": "Εύρεση της τοποθεσίας σου…",
+  "shell.place.deviceDenied": "Η τοποθεσία είναι απενεργοποιημένη στις ρυθμίσεις των Windows",
+  "shell.place.deviceUnavailable": "Τα Windows δεν μπορούν να βρουν την τοποθεσία σου αυτή τη στιγμή",
+  "shell.place.deviceSettings": "Ρυθμίσεις τοποθεσίας"
+}

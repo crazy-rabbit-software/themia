@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "خلفية العناصر",
   "shell.items.text": "لون نص العناصر",
   "shell.fill.transparent": "شفاف",
   "shell.fill.opacity": "العتامة",
-  "shell.fill.withOpacity": "{colour}، {percent}"
+  "shell.fill.withOpacity": "{colour}، {percent}",
+  "shell.fill.image": "صورة الخلفية",
+  "shell.fill.imageChoose": "اختيار صورة…",
+  "shell.fill.imageRemove": "إزالة الصورة",
+  "shell.ground.card": "بطاقة",
+  "shell.ground.needsCard": "يتطلب تعيين الخلفية إلى «بطاقة» في علامة التبويب «التخطيط»",
+  "shell.ground.noCards": "خلفية الأداة شفافة: لا توجد بطاقة"
 }

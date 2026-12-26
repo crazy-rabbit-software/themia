@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Простаивает",
+  "networkAdapters.row.link": "Канал {speed}",
+  "networkAdapters.row.inUse": "Используется {percent}",
+  "networkAdapters.row.session": "{moved} за сеанс",
+  "networkAdapters.col.adapter": "Адаптер",
+  "networkAdapters.col.received": "Получено",
+  "networkAdapters.col.sent": "Отправлено",
+  "networkAdapters.label": "Сетевые адаптеры",
+  "networkAdapters.desc": "Скорость передачи, адрес и скорость подключения каждого адаптера"
 }

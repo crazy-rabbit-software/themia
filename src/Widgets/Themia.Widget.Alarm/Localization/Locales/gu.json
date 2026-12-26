@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}, {time} માં",
   "alarm.desc": "તમે સેટ કરેલા સમયે વાગે છે, એક વાર અથવા પસંદ કરેલા દિવસોએ",
   "alarm.label": "અલાર્મ",
-  "alarm.settings.namePlaceholder": "નામ (વૈકલ્પિક)",
+  "alarm.menu.nameTooLong": "વધુમાં વધુ {max} અક્ષરો",
+  "alarm.offDays": "બંધ, ચાલુ હોય ત્યારે {days}",
+  "alarm.offEveryDay": "બંધ, ચાલુ હોય ત્યારે દરરોજ",
+  "alarm.offWeekdays": "બંધ, ચાલુ હોય ત્યારે કામકાજના દિવસો",
+  "alarm.offWeekends": "બંધ, ચાલુ હોય ત્યારે સપ્તાહાંત",
+  "alarm.ringingNow": "હમણાં વાગી રહ્યો છે",
   "alarm.settings.name.label": "નામ",
+  "alarm.settings.namePlaceholder": "નામ (વૈકલ્પિક)",
   "alarm.settings.on.label": "ચાલુ",
   "alarm.settings.repeat": "પુનરાવર્તન દિવસો",
   "alarm.settings.repeat.desc": "કોઈ દિવસ નહીં: એક વાર વાગે છે",
@@ -10,7 +17,10 @@
   "alarm.settings.sound.label": "ધ્વનિ",
   "alarm.settings.time.label": "સમય",
   "alarm.settings.volume.label": "વૉલ્યુમ",
-  "alarm.settings.whileRunning": "અલાર્મ ફક્ત Themia ચાલુ હોય ત્યારે જ વાગે છે. PC સ્લીપમાં હોય ત્યારે બાકી થયેલો અલાર્મ તે જાગે ત્યારે વાગે છે, જો તે પાંચ મિનિટની અંદર હોય.",
+  "alarm.settings.whileRunning": "અલાર્મ ફક્ત Themia ચાલુ હોય ત્યારે જ વાગે છે. PC સ્લીપમાં હોય ત્યારે જેનો સમય થાય તે અલાર્મ PC જાગે ત્યારે વાગે છે, જો તે પાંચ મિનિટની અંદર હોય.",
+  "alarm.snoozeFor": "{duration} સ્નૂઝ",
+  "alarm.snoozed": "સ્નૂઝ કરેલો",
+  "alarm.snoozedFirst": "સ્નૂઝ કરેલો, પહેલાં {time} એ વાગ્યો",
   "alarm.switchOff": "{name} બંધ કરો",
   "alarm.switchOn": "{name} ચાલુ કરો"
 }

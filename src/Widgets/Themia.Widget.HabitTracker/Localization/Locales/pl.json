@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}, niezrobione {when}",
   "widgetsB.habits.untitled": "Nawyk bez nazwy",
   "widgetsB.settings.habits.dataFolder.desc": "Listy nawyków są przechowywane na tym komputerze w pliku habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Folder danych"
+  "widgetsB.settings.habits.dataFolder.label": "Folder danych",
+  "habitTracker.runBest": "{units}, najlepsza dotąd seria",
+  "habitTracker.styleWeek": "Tydzień",
+  "habitTracker.styleRun": "Seria",
+  "habitTracker.styleChecks": "Duże znaczniki"
 }

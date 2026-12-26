@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "Sáà àkókò",
+  "weatherGraph.windowHours": "wákàtí {count}",
+  "weatherGraph.windowDays": "ọjọ́ {count}",
+  "groups.recipe.weatherGraphs": "Àwọn àtẹ ojú ọjọ́",
+  "groups.recipe.weatherGraphsAbout": "Ìwọ̀n ooru, òjò àti UV ní wákàtí kọ̀ọ̀kan"
 }

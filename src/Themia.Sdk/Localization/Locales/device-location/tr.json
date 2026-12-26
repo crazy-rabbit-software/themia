@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "Konumumu kullan",
+  "shell.place.myLocation": "Konumum",
+  "shell.place.deviceLocating": "Konumunuz bulunuyor…",
+  "shell.place.deviceDenied": "Konum, Windows ayarlarında kapalı",
+  "shell.place.deviceUnavailable": "Windows şu anda konumunuzu bulamıyor",
+  "shell.place.deviceSettings": "Konum ayarları"
+}

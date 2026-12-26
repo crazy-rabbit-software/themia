@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "Prodloužené obchodování",
+  "stocks.menu.useTyped": "Použít „{symbol}“",
   "stocks.setup": "Vyber symbol",
   "stocks.tab.symbols": "Symbol",
   "stocks.timeframe": "Časové období",

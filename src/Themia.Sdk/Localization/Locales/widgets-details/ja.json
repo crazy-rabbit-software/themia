@@ -44,7 +44,7 @@
   "details.battery.charging": "充電中",
   "details.battery.full": "フル充電",
   "details.battery.onBattery": "バッテリー駆動",
-  "details.battery.pluggedIn": "電源接続、充電していません",
+  "details.battery.pluggedIn": "電源に接続済み、充電していません",
   "details.battery.timeLeft": "残り時間",
   "details.battery.fullIn": "満充電まで",
   "details.battery.health": "健全性",
@@ -67,6 +67,11 @@
   "details.gpu.clock": "GPU クロック",
   "details.gpu.memoryClock": "メモリ クロック",
   "details.settings.gpu.adapter.label": "アダプター",
+  "details.cpu.speed": "速度",
+  "details.memory.inUse": "使用中",
+  "details.gpu.dedicated": "専用メモリ",
+  "details.network.download": "ダウンロード",
+  "details.battery.status": "状態",
   "details.gpu.adapterMissing": "選択したグラフィックス アダプターが見つかりません",
   "details.gpu.noAdapter": "読み取れるグラフィックス アダプターがありません",
   "details.disk.drive": "ドライブ",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "容量",
   "details.drive.fileSystem": "ファイル システム",
   "details.drive.free": "空き",
-  "details.drive.used": "使用中"
+  "details.drive.used": "使用中",
+  "details.drive.type": "種類"
 }

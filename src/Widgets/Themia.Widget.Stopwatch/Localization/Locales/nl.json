@@ -8,5 +8,8 @@
   "stopwatch.reset": "Opnieuw instellen",
   "stopwatch.lapNumber": "Ronde {n}",
   "stopwatch.noLaps": "Nog geen rondes",
-  "stopwatch.paused": "Gepauzeerd"
+  "stopwatch.paused": "Gepauzeerd",
+  "stopwatch.lapTime": "Ronde {n}, {time}",
+  "stopwatch.pausedLapTime": "Gepauzeerd, ronde {n}, {time}",
+  "stopwatch.pausedLap": "Gepauzeerd, ronde {n}"
 }

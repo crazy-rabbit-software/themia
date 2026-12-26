@@ -1,10 +1,12 @@
 {
   "styles.audioVisualizer.bars": "Barras",
-  "styles.audioVisualizer.desc": "Lo que reproduce este PC, como una onda, barras o un anillo",
+  "styles.audioVisualizer.desc": "Lo que reproduce este equipo, como una onda, barras o un anillo",
   "styles.audioVisualizer.label": "Visualizador de audio",
   "styles.audioVisualizer.quiet": "Silencio",
   "styles.audioVisualizer.ring": "Anillo",
   "styles.audioVisualizer.showPlaying": "Qué está sonando",
   "styles.audioVisualizer.wave": "Onda",
-  "widgetsC.visualizer.unavailable": "Salida de audio no disponible"
+  "widgetsC.visualizer.unavailable": "Salida de audio no disponible",
+  "widgetsC.visualizer.unavailableShort": "Sin salida de audio",
+  "widgetsC.visualizer.unavailableLeast": "Sin audio"
 }

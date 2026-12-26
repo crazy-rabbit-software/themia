@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "Yerleştirilmemiş simgeler",
+  "unplaced.page.title": "{view} görünümünde yok",
+  "unplaced.page.search": "Simgelerde ara",
+  "unplaced.badge": {
+    "one": "{count} masaüstü simgesi bu görünümde değil",
+    "other": "{count} masaüstü simgesi bu görünümde değil"
+  }
+}

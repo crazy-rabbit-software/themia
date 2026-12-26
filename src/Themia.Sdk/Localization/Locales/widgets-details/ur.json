@@ -67,6 +67,11 @@
   "details.gpu.clock": "GPU کلاک",
   "details.gpu.memoryClock": "میموری کلاک",
   "details.settings.gpu.adapter.label": "اڈاپٹر",
+  "details.cpu.speed": "رفتار",
+  "details.memory.inUse": "زیر استعمال",
+  "details.gpu.dedicated": "مخصوص میموری",
+  "details.network.download": "ڈاؤن لوڈ",
+  "details.battery.status": "حالت",
   "details.gpu.adapterMissing": "منتخب گرافکس اڈاپٹر یہاں نہیں ہے",
   "details.gpu.noAdapter": "پڑھنے کو کوئی گرافکس اڈاپٹر نہیں",
   "details.disk.drive": "ڈرائیو",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "گنجائش",
   "details.drive.fileSystem": "فائل سسٹم",
   "details.drive.free": "خالی",
-  "details.drive.used": "استعمال شدہ"
+  "details.drive.used": "استعمال شدہ",
+  "details.drive.type": "قسم"
 }

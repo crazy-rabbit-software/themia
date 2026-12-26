@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "ലേഔട്ട്"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "എന്ത് കാണിക്കുന്നു",
+  "editBar.page.contentTab": "ഉള്ളടക്കം",
+  "editBar.page.layoutTab": "ലേഔട്ട്",
+  "editBar.page.errors": "പ്രശ്‌നങ്ങൾ",
+  "editBar.page.found": "{count} എണ്ണം കണ്ടെത്തി"
 }

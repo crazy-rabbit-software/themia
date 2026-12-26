@@ -1,9 +1,12 @@
 {
-  "recycleBin.desc": "ሪሳይክል ቢን ምን ያህል እንደሞላ፣ ከባዶ አድርግ ጋር",
+  "recycleBin.desc": "ሪሳይክል ቢን ምን ያህል እንደሞላ፣ ከ«ባዶ አድርግ» ጋር",
   "recycleBin.items": {
     "one": "{count} ንጥል",
     "other": "{count} ንጥሎች"
   },
   "recycleBin.emptyEllipsis": "ሪሳይክል ቢንን ባዶ አድርግ…",
-  "widgetsC.location.recycleBin": "የሪሳይክል ቢን"
+  "widgetsC.location.recycleBin": "ሪሳይክል ቢን",
+  "recycleBin.counting": "በመቁጠር ላይ…",
+  "recycleBin.emptyWord": "ባዶ",
+  "recycleBin.short": "ቢን"
 }

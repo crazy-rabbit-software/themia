@@ -8,5 +8,8 @@
   "stopwatch.reset": "بازنشانی",
   "stopwatch.lapNumber": "دور {n}",
   "stopwatch.noLaps": "هنوز دوری ثبت نشده",
-  "stopwatch.paused": "متوقف"
+  "stopwatch.paused": "متوقف",
+  "stopwatch.lapTime": "دور {n}، {time}",
+  "stopwatch.pausedLapTime": "متوقف، دور {n}، {time}",
+  "stopwatch.pausedLap": "متوقف، دور {n}"
 }

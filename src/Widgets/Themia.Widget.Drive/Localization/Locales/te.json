@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "ఒక డ్రైవ్ స్థలం మరియు ఫైల్ సిస్టమ్, మ్యాప్ చేసిన డ్రైవ్‌లు కూడా",
-  "drives.drive.label": "డ్రైవ్"
+  "drives.drive.label": "డ్రైవ్",
+  "drives.usbStick.label": "USB స్టిక్",
+  "drives.usbStick.desc": "ఒక USB స్టిక్, కార్డ్ లేదా బాహ్య డిస్క్: దాని స్థలం, ఎజెక్ట్‌తో",
+  "drives.networkDrive.label": "నెట్‌వర్క్ డ్రైవ్",
+  "drives.networkDrive.desc": "మ్యాప్ చేసిన ఒక నెట్‌వర్క్ డ్రైవ్: దాని స్థలం, లేదా దాన్ని ఎందుకు చేరుకోలేమో",
+  "drives.nothingPlugged": "ఏదీ ప్లగ్ ఇన్ చేయబడలేదు",
+  "drives.noShare": "నెట్‌వర్క్ డ్రైవ్ లేదు",
+  "drives.first": "అందుబాటులో ఉన్న మొదటిది",
+  "drives.shows": "చూపించేది",
+  "drive.lead.free": "{space} ఖాళీ",
+  "drive.context.of": "{space}లో",
+  "drive.used.alone": "ఉపయోగించినది",
+  "drive.context.used": "{space} వాడబడింది"
 }

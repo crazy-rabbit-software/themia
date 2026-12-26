@@ -7,5 +7,7 @@
   "styles.audioVisualizer.ring": "Gelang",
   "styles.audioVisualizer.showPlaying": "Apa yang dimainkan",
   "styles.audioVisualizer.wave": "Gelombang",
-  "widgetsC.visualizer.unavailable": "Output audio tidak tersedia"
+  "widgetsC.visualizer.unavailable": "Output audio tidak tersedia",
+  "widgetsC.visualizer.unavailableShort": "Tiada output audio",
+  "widgetsC.visualizer.unavailableLeast": "Tiada audio"
 }

@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "Galeriya ng widget",
+  "widgetGallery.categories": "Mga kategorya",
+  "widgetGallery.results": "Mga resulta",
+  "widgetGallery.hint": "I-click o i-drag ang isang widget para idagdag ito",
+  "widgetGallery.hintShort": "I-click o i-drag para idagdag",
+  "widgetGallery.cards": "Mga card",
+  "widgetGallery.edit": "I-edit ang galeriya",
+  "widgetGallery.editDone": "Tapos nang mag-edit",
+  "widgetGallery.editSave": "I-save",
+  "widgetGallery.editUndo": "I-undo",
+  "widgetGallery.editRedo": "I-redo",
+  "widgetGallery.editAddColumn": "Magdagdag ng column",
+  "widgetGallery.editRemoveColumn": "Alisin ang column",
+  "widgetGallery.editColumnEdge": "I-drag para itakda ang lapad ng column",
+  "widgetGallery.editColumnWidth": "Lapad ng column sa mga block",
+  "widgetGallery.editNarrower": "Mas makitid nang isang block",
+  "widgetGallery.editWider": "Mas malapad nang isang block",
+  "widgetGallery.editBlocks": {
+    "one": "{count} block",
+    "other": "{count} block"
+  },
+  "widgetGallery.editAddSection": "Magdagdag ng seksyon",
+  "widgetGallery.editRemoveSection": "Alisin ang seksyon",
+  "widgetGallery.editSectionUp": "Ilipat pataas ang seksyon",
+  "widgetGallery.editSectionDown": "Ilipat pababa ang seksyon",
+  "widgetGallery.editTitle": "Pamagat ng seksyon",
+  "widgetGallery.editAddWidget": "Magdagdag ng widget",
+  "widgetGallery.editRemoveWidget": "Alisin ang widget",
+  "widgetGallery.editResize": "I-drag para baguhin ang laki",
+  "widgetGallery.editNotPlaced": "Hindi pa nailalagay",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} tab ang hindi naka-save",
+    "other": "{count} tab ang hindi naka-save"
+  },
+  "widgetGallery.editSaved": "Na-save",
+  "widgetGallery.editNoSource": "Wala sa PC na ito ang source tree"
+}

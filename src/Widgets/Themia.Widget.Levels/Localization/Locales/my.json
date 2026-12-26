@@ -1,4 +1,8 @@
 {
+  "volume.noOutput": "အထွက် မရှိ",
+  "volume.notAvailable": "မရနိုင်ပါ",
+  "volume.notConnected": "ချိတ်ဆက်မထားပါ",
+  "volume.sound": "အသံ",
   "widget.volume.label": "အသံအတိုးအကျယ်",
   "widgetsA.catalog.volume.description": "ပင်မ အထွက် အဆင့်နှင့် အသံပိတ်",
   "widgetsC.volume.noDevice": "အထွက် စက်ပစ္စည်း မရှိပါ",
@@ -6,10 +10,13 @@
   "widgetsC.volume.settings.allow.label": "ပြောင်းလဲမှုများ ခွင့်ပြုရန်",
   "widgetsC.volume.settings.keysNote": "tile ကို နှိပ်ပါ၊ ထို့နောက် မြှားကီးများ သို့မဟုတ် + နှင့် − ကို သုံးပါ၊ M က အသံပိတ်သည်။",
   "widgetsC.volume.unavailable": "အသံ မရနိုင်ပါ",
+  "brightness.noScreen": "မျက်နှာပြင် မရှိ",
+  "brightness.noScreenToDim": "မှိန်ရန် မျက်နှာပြင် မရှိ",
+  "brightness.screen": "မျက်နှာပြင်",
   "panels.brightness.all": "မျက်နှာပြင်အားလုံး",
   "panels.brightness.desc": "မျက်နှာပြင် တောက်ပမှုအတွက် slider တစ်ခု",
   "panels.brightness.label": "တောက်ပမှု",
-  "panels.brightness.none": "သတ်မှတ်ရန် မျက်နှာပြင် တောက်ပမှု မရှိပါ",
+  "panels.brightness.none": "တောက်ပမှု ချိန်ညှိနိုင်သော မျက်နှာပြင် ဤနေရာတွင် မရှိပါ",
   "panels.brightness.own": "ရှိနေသော မျက်နှာပြင်သာ",
   "panels.brightness.ownNone": "ဤမျက်နှာပြင်၏ တောက်ပမှုကို သတ်မှတ်၍ မရပါ",
   "panels.brightness.screensLabel": "မှိန်စေမည့် မျက်နှာပြင်များ"

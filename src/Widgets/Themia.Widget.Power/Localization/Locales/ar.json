@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "زر الطاقة",
+  "power.kind.desc": "إيقاف التشغيل أو إعادة التشغيل أو السكون أو القفل أو تسجيل الخروج بنقرة واحدة",
+  "power.action.label": "الإجراء",
   "widgetsC.power.desc.shutdown": "يُغلق كل التطبيقات ويوقف تشغيل الكمبيوتر",
   "power.action.shutdown": "إيقاف التشغيل",
   "widgetsC.power.desc.restart": "يُغلق كل التطبيقات ويبدأ Windows من جديد",

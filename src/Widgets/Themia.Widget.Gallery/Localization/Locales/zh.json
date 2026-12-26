@@ -1,8 +1,14 @@
 {
+  "gallery.chooseFolder": "选择文件夹",
+  "gallery.choosePicture": "选择图片",
+  "gallery.count": {
+    "other": "{count} 张图片"
+  },
   "gallery.folderLabel": "文件夹",
   "gallery.imageLabel": "图片",
   "gallery.modeMany": "多张图片",
   "gallery.modeOne": "单张图片",
+  "gallery.openOnBing": "在 Bing 上打开",
   "gallery.recursiveLabel": "包含子文件夹",
   "gallery.sourceLabel": "来源",
   "widget.gallery.label": "图库",

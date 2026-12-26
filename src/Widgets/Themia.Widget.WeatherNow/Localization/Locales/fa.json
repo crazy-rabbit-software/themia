@@ -1,6 +1,7 @@
 {
-  "widget.weatherCurrent.label": "خلاصهٔ آب‌وهوا",
+  "widget.weatherCurrent.label": "خلاصه آب‌وهوا",
   "widgetsA.catalog.weather.description": "وضعیت هوا در محل شما",
+  "weatherNow.title": "آب‌وهوا",
   "weatherNow.feelsLike": "دمای محسوس",
   "weatherNow.wind": "باد",
   "weatherNow.humidity": "رطوبت",

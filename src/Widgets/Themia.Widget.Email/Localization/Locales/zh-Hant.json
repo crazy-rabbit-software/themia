@@ -16,7 +16,7 @@
   "widgetsB.email.moveToJunk": "移至垃圾郵件",
   "widgetsB.email.noReplyAddress": "沒有可回覆的位址。",
   "widgetsB.time.dateTime": "{date} {time}",
-  "email.setup.sentence": "新增帳戶以顯示你的郵件",
+  "email.setup.sentence": "新增帳戶以顯示您的郵件",
   "email.head.unread": {
     "other": "未讀取 {count}"
   }

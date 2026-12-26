@@ -1,15 +1,4 @@
 {
-  "$englishOnly": [
-    "habitHistory.label",
-    "habitHistory.desc",
-    "habitHistory.share",
-    "habitHistory.shareNow",
-    "habitHistory.subject",
-    "habitHistory.styleSquares",
-    "habitHistory.styleRows",
-    "habitHistory.styleDots",
-    "habitHistory.styleBlocks"
-  ],
   "habitHistory.label": "Habit history",
   "habitHistory.desc": "How regular your habits have been, week by week",
   "habitHistory.cell": "{period}: {done} of {count}",

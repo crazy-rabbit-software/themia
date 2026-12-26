@@ -21,7 +21,7 @@
   "common.settings": "Ustawienia",
   "common.today": "Dzisiaj",
   "common.tomorrow": "Jutro",
-  "common.upgrade": "Ulepsz",
+  "common.upgrade": "Uaktualnij",
   "common.yesterday": "Wczoraj",
   "app.dragBar": "Przeciągnij, aby przesunąć pasek widoków",
   "app.duplicateView": "Duplikuj widok",
@@ -185,6 +185,8 @@
   "shortcut.chipLayout": "Układ aplikacji",
   "shortcut.appCount": {
     "one": "{count} aplikacja",
+    "few": "{count} aplikacje",
+    "many": "{count} aplikacji",
     "other": "{count} aplikacji"
   },
   "forecast.wmo.clear": "Bezchmurnie",
@@ -200,7 +202,7 @@
   "forecast.wmo.lightSnow": "Słabe opady śniegu",
   "forecast.wmo.snow": "Śnieg",
   "forecast.wmo.heavySnow": "Silne opady śniegu",
-  "forecast.wmo.snowGrains": "Krupa śnieżna",
+  "forecast.wmo.snowGrains": "Śnieg ziarnisty",
   "forecast.wmo.showers": "Przelotne opady",
   "forecast.wmo.heavyShowers": "Silne przelotne opady",
   "forecast.wmo.snowShowers": "Przelotne opady śniegu",
@@ -210,7 +212,7 @@
   "weather.unitLabel": "Jednostka temperatury",
   "screentime.noActivity": "Brak aktywności",
   "screentime.backToToday": "Wróć do dzisiaj",
-  "screentime.hideApp": "Ukryj z listy",
+  "screentime.hideApp": "Ukryj na liście",
   "screentime.last7Days": "Ostatnie {count} dni",
   "screentime.last30Days": "Ostatnie {count} dni",
   "screentime.cfg.period": "Okres",
@@ -221,5 +223,13 @@
   "shortcut.copyUrl": "Kopiuj adres URL",
   "shortcut.editLayoutMenu": "Edytuj układ…",
   "recycleBin.emptyEllipsis": "Opróżnij Kosz…",
-  "widgetsC.shortcuts.menu.openLayout": "Otwórz układ"
+  "widgetsC.shortcuts.menu.openLayout": "Otwórz układ",
+  "common.copied": "Skopiowano",
+  "common.cutDone": "Wycięto",
+  "common.windows": "Windows",
+  "stocks.marketOpen": "Giełda otwarta",
+  "screentime.cfg.allWidgets": "Wszystkie widżety czasu ekranu",
+  "desktop.menu.properties": "Właściwości…",
+  "readings.style.bar": "Pasek postępu",
+  "facts.with": "{fact}, {more}"
 }

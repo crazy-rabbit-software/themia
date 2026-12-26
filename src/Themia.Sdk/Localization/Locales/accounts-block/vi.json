@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Tất cả tài khoản",
+  "accountsBlock.allCaption": "Cả những tài khoản bạn thêm sau này",
+  "accountsBlock.some": "{count}/{total} tài khoản",
+  "accountsBlock.noneFor": "Chưa đăng nhập tài khoản nào cho {category}",
+  "accountsBlock.signedOut": "Đã đăng xuất",
+  "accountsBlock.signedOutNote": "Một tài khoản được chọn ở đây đã đăng xuất",
+  "accountsBlock.off": "Đã tắt",
+  "accountsBlock.offFor": "Đã tắt cho {category}",
+  "accountsBlock.with": "{accounts} và {own}",
+  "accountsBlock.partOf": "{count}/{total}"
+}

@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "چیدمان"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "آنچه نشان می‌دهد",
+  "editBar.page.contentTab": "محتوا",
+  "editBar.page.layoutTab": "چیدمان",
+  "editBar.page.errors": "مشکلات",
+  "editBar.page.found": "{count} مورد یافت شد"
 }

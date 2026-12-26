@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "Òrùka",
   "styles.audioVisualizer.showPlaying": "Ohun tó ń dún",
   "styles.audioVisualizer.wave": "Ìgbì",
-  "widgetsC.visualizer.unavailable": "Ìjáde ohùn kò sí"
+  "widgetsC.visualizer.unavailable": "Ìjáde ohùn kò sí",
+  "widgetsC.visualizer.unavailableShort": "Kò sí ìjáde ohùn",
+  "widgetsC.visualizer.unavailableLeast": "Kò sí ohùn"
 }

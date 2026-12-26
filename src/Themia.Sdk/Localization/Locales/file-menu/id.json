@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "Selalu simpan di perangkat ini",
   "widgetsB.folder.moreOptions": "Tampilkan opsi lainnya",
   "widgetsB.folder.new": "Baru",
-  "ctxMenu.folder": "Folder"
+  "ctxMenu.folder": "Folder",
+  "shell.menu.editMode": "Mode edit",
+  "desktop.menu.pasteShortcut": "Tempel pintasan",
+  "desktop.drop.copy": "Salin ke sini",
+  "desktop.drop.move": "Pindahkan ke sini",
+  "desktop.drop.shortcuts": "Buat pintasan di sini",
+  "desktop.menu.newShortcut": "Pintasan",
+  "desktop.menu.displaySettings": "Pengaturan layar",
+  "desktop.menu.personalise": "Personalisasi",
+  "desktop.menu.openInTerminal": "Buka di Terminal"
 }

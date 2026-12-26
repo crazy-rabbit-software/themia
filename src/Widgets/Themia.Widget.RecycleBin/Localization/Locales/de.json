@@ -1,9 +1,12 @@
 {
-  "recycleBin.desc": "Wie voll der Papierkorb ist, mit Leeren",
+  "recycleBin.desc": "Zeigt, wie voll der Papierkorb ist, und leert ihn",
   "recycleBin.items": {
     "one": "{count} Element",
     "other": "{count} Elemente"
   },
   "recycleBin.emptyEllipsis": "Papierkorb leeren…",
-  "widgetsC.location.recycleBin": "Papierkorb"
+  "widgetsC.location.recycleBin": "Papierkorb",
+  "recycleBin.counting": "Wird gezählt…",
+  "recycleBin.emptyWord": "Leer",
+  "recycleBin.short": "Papierkorb"
 }

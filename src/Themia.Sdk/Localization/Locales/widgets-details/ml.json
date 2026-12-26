@@ -54,7 +54,7 @@
   "details.battery.dischargeRate": "ഡിസ്ചാർജ് നിരക്ക്",
   "details.battery.voltage": "വോൾട്ടേജ്",
   "details.battery.temperature": "താപനില",
-  "details.battery.chemistry": "രസതന്ത്രം",
+  "details.battery.chemistry": "രാസഘടന",
   "details.battery.manufacturer": "നിർമ്മാതാവ്",
   "details.battery.leadAcid": "ലെഡ് ആസിഡ്",
   "details.battery.alkaline": "ആൽക്കലൈൻ",
@@ -67,6 +67,11 @@
   "details.gpu.clock": "GPU ക്ലോക്ക്",
   "details.gpu.memoryClock": "മെമ്മറി ക്ലോക്ക്",
   "details.settings.gpu.adapter.label": "അഡാപ്റ്റർ",
+  "details.cpu.speed": "വേഗത",
+  "details.memory.inUse": "ഉപയോഗത്തിൽ",
+  "details.gpu.dedicated": "ഡെഡിക്കേറ്റഡ് മെമ്മറി",
+  "details.network.download": "ഡൗൺലോഡ്",
+  "details.battery.status": "നില",
   "details.gpu.adapterMissing": "തിരഞ്ഞെടുത്ത ഗ്രാഫിക്സ് അഡാപ്റ്റർ ഇവിടെയില്ല",
   "details.gpu.noAdapter": "വായിക്കാൻ ഗ്രാഫിക്സ് അഡാപ്റ്ററില്ല",
   "details.disk.drive": "ഡ്രൈവ്",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "ശേഷി",
   "details.drive.fileSystem": "ഫയൽ സിസ്റ്റം",
   "details.drive.free": "ഒഴിവ്",
-  "details.drive.used": "ഉപയോഗിച്ചത്"
+  "details.drive.used": "ഉപയോഗിച്ചത്",
+  "details.drive.type": "തരം"
 }

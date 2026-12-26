@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "Aplikasi waktu layar",
+  "screenTimeApps.desc": "Aplikasi yang memakai waktu layar Anda, dari yang tersibuk",
+  "screenTimeApps.short": "Aplikasi",
+  "screenTimeApps.styleBars": "Ikon dan batang",
+  "screenTimeApps.styleColumns": "Kolom",
+  "screenTimeApps.styleSplit": "Satu batang terbagi",
+  "screenTimeApps.styleGauge": "Pengukur terbagi",
+  "screenTimeApps.styleAreas": "Area"
 }

@@ -1,5 +1,11 @@
 {
   "online.rain.label": "Дождь в ближайший час",
-  "online.rain.desc": "Когда дождь начнётся или закончится, с шагом {minutes} минут",
-  "online.rain.outdated": "Нет прогноза на ближайший час"
+  "online.rain.desc": "Когда дождь начнется или закончится, с шагом {minutes} минут",
+  "online.rain.outdated": "Нет прогноза на ближайший час",
+  "rain.word": "Дождь",
+  "rain.dry": "Сухо",
+  "rain.dryForSpan": "Сухо еще {span}",
+  "rain.stopsIn": "Закончится через {span}",
+  "rain.startsIn": "Начнется через {span}",
+  "rain.orLonger": "{span} или больше"
 }

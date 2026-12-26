@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "Путь",
   "folderMenu.shellFailed": "Windows не удалось выполнить это действие для этого элемента.",
   "folderMenu.zipFailed": "Не удалось создать ZIP-файл.",
   "folder.colModified": "Изменен",
@@ -42,9 +43,76 @@
   "widgetsB.settings.folder.reverse.label": "Обратный порядок",
   "widgetsB.settings.folder.sortBy.label": "Сортировка",
   "recentFiles.remove": "Убрать из списка",
+  "fileList.dateOpened": "Дата открытия",
+  "fileList.colOpened": "Открыт",
   "recentFiles.desc": "Файлы, которые вы открывали последними",
   "recentFiles.empty": "Недавно ничего не открывалось",
   "recentFiles.label": "Недавние файлы",
   "recentFiles.unreadable": "Не удалось прочитать недавние элементы Windows",
-  "fileQuery.subfolders": "Включая вложенные папки"
+  "recentFiles.source": "Файлы, которые Windows считает открытыми последними",
+  "fileQuery.label": "Запрос файлов",
+  "fileQuery.desc": "Файлы в выбранных папках, имена которых подходят под шаблон, например все .pptx",
+  "fileQuery.setup": "Выберите, где искать и какие файлы показывать",
+  "fileQuery.setup.folders": "Выберите папки для поиска",
+  "fileQuery.setup.files": "Укажите, какие файлы показывать, например *.pptx",
+  "fileQuery.lookIn": "Где искать",
+  "fileQuery.lookIn.empty": "Папок пока нет",
+  "fileQuery.lookIn.add": "Добавить папку…",
+  "fileQuery.files": "Файлы",
+  "fileQuery.files.empty": "Введите, какие файлы показывать, например *.pptx",
+  "fileQuery.files.invalid": "Имя файла не может содержать \\ / : \" < > или |",
+  "fileQuery.files.tooMany": "Не более 20 шаблонов",
+  "fileQuery.files.tooLong": "Не более 400 символов",
+  "fileQuery.failed": "Ошибка поиска",
+  "fileQuery.nothing": "Нет подходящих файлов",
+  "fileQuery.nothing.capped": "До достижения предела поиска ничего не найдено",
+  "fileQuery.capped": "Достигнут предел поиска: могут быть и другие файлы",
+  "fileQuery.capped.tip": "Поиск заканчивается на 5000 файлов или 20 000 папок. Выберите меньше папок или точнее укажите имена файлов.",
+  "fileQuery.more": {
+    "one": "Еще {count} файл",
+    "few": "Еще {count} файла",
+    "many": "Еще {count} файлов",
+    "other": "Еще {count} файла"
+  },
+  "fileQuery.missing": {
+    "one": "{count} папка не найдена",
+    "few": "{count} папки не найдены",
+    "many": "{count} папок не найдено",
+    "other": "{count} папки не найдено"
+  },
+  "fileQuery.missing.tip": "Одной из папок для поиска сейчас нет. Показаны файлы из остальных.",
+  "fileQuery.subfolders": "Включая вложенные папки",
+  "folder.changedToday": {
+    "one": "{files} изменен сегодня",
+    "few": "{files} изменены сегодня",
+    "many": "{files} изменено сегодня",
+    "other": "{files} изменено сегодня"
+  },
+  "folder.empty": "Эта папка пуста",
+  "folder.items": {
+    "one": "{items} элемент",
+    "few": "{items} элемента",
+    "many": "{items} элементов",
+    "other": "{items} элемента"
+  },
+  "folder.items.many": "Элементов: {count}+",
+  "folder.items.none": "Пусто",
+  "folder.choose": "Выбрать папку",
+  "folder.notFound": "Папка {folder} не найдена",
+  "fileQuery.inFolder": "{files} в {folder}",
+  "fileQuery.inFolders": {
+    "one": "{files} в {count} папке",
+    "few": "{files} в {count} папках",
+    "many": "{files} в {count} папках",
+    "other": "{files} в {count} папки"
+  },
+  "fileQuery.kind.powerPoint": "Файлы PowerPoint",
+  "fileQuery.kind.excel": "Файлы Excel",
+  "fileQuery.kind.word": "Файлы Word",
+  "fileQuery.kind.pdf": "Файлы PDF",
+  "fileQuery.kind.text": "Текстовые файлы",
+  "fileQuery.kind.jpg": "Файлы JPG",
+  "fileQuery.kind.png": "Файлы PNG",
+  "fileQuery.kind.other": "Файлы {extension}",
+  "fileQuery.missing.one": "{folder}: не найдено"
 }

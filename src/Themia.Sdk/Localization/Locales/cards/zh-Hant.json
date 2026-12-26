@@ -1,0 +1,6 @@
+{
+  "cards.andMore": "{name}和另外 {count} 個",
+  "cards.apps": {
+    "other": "{count} 個應用程式"
+  }
+}

@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "ዱካ",
   "folderMenu.shellFailed": "Windows ለዚህ ንጥል ያንን ማድረግ አልቻለም።",
   "folderMenu.zipFailed": "የZIP ፋይሉ ሊፈጠር አልቻለም።",
   "folder.colModified": "የተቀየረበት",
@@ -6,7 +7,7 @@
   "folder.colType": "ዓይነት",
   "folder.forward": "ወደ ፊት",
   "folder.label.label": "አቃፊ",
-  "styles.folder.desc": "የአቃፊ ፋይሎች እንደ ዝርዝር፣ ሰንጠረዥ፣ ሰቆች ወይም አዶዎች",
+  "styles.folder.desc": "የአቃፊ ፋይሎች እንደ ዝርዝር፣ ሠንጠረዥ፣ ሰቆች ወይም አዶዎች",
   "styles.folder.label": "አቃፊ",
   "widgetsB.folder.colCloud": "ደመና",
   "widgetsB.folder.colGit": "Git",
@@ -14,8 +15,8 @@
   "widgetsB.folder.gitCounts": "ቅርንጫፍ {branch}፦ {staged} የተዘጋጁ፣ {modified} የተቀየሩ፣ {deleted} የተሰረዙ፣ {untracked} ክትትል ያልተደረገባቸው፣ {conflicted} የሚጋጩ",
   "widgetsB.folder.homeTip": "ወደ ዊጀቱ አቃፊ ተመለስ",
   "widgetsB.folder.moreInExplorer": {
-    "one": "በአሳሽ ውስጥ {count} ተጨማሪ…",
-    "other": "በአሳሽ ውስጥ {count} ተጨማሪ…"
+    "one": "በፋይል አሳሽ ውስጥ {count} ተጨማሪ…",
+    "other": "በፋይል አሳሽ ውስጥ {count} ተጨማሪ…"
   },
   "widgetsB.folder.noMatches": "እዚህ ምንም አይዛመድም",
   "widgetsB.folder.orderAscTip": "ቅደም ተከተል፦ ከA እስከ Z (ለመገልበጥ ጠቅ ያድርጉ)",
@@ -32,15 +33,72 @@
   "widgetsB.folder.upTip": "ወደ ወላጅ አቃፊ ወደ ላይ",
   "widgetsB.settings.folder.columns.label": "የዝርዝር ዓምዶች",
   "widgetsB.settings.folder.dateModified": "የተቀየረበት ቀን",
-  "widgetsB.settings.folder.inExplorer": "በአሳሽ ውስጥ",
+  "widgetsB.settings.folder.inExplorer": "በፋይል አሳሽ ውስጥ",
   "widgetsB.settings.folder.insideWidget": "በዊጀቱ ውስጥ",
   "widgetsB.settings.folder.openFolders.label": "አቃፊዎችን ክፈት",
   "widgetsB.settings.folder.reverse.label": "የተገለበጠ ቅደም ተከተል",
   "widgetsB.settings.folder.sortBy.label": "ደርድር በ",
   "recentFiles.remove": "ከዝርዝሩ አስወግድ",
+  "fileList.dateOpened": "የተከፈተበት ቀን",
+  "fileList.colOpened": "የተከፈተበት",
   "recentFiles.desc": "በመጨረሻ የከፈቷቸው ፋይሎች",
   "recentFiles.empty": "በቅርቡ ምንም አልተከፈተም",
   "recentFiles.label": "የቅርብ ጊዜ ፋይሎች",
   "recentFiles.unreadable": "የWindows የቅርብ ጊዜ ንጥሎች ሊነበቡ አልቻሉም",
-  "fileQuery.subfolders": "ንዑስ አቃፊዎችን አካትት"
+  "recentFiles.source": "Windows በመጨረሻ እንደተከፈቱ የሚዘረዝራቸው ፋይሎች",
+  "fileQuery.label": "የፋይል ፍለጋ",
+  "fileQuery.desc": "በሚመርጧቸው አቃፊዎች ውስጥ ስማቸው ከስርዓተ ጥለት ጋር የሚዛመድ ፋይሎች፣ ለምሳሌ እያንዳንዱ .pptx",
+  "fileQuery.setup": "የት እንደሚፈለግ እና የትኞቹ ፋይሎች እንደሚታዩ ይምረጡ",
+  "fileQuery.setup.folders": "የሚፈለግባቸውን አቃፊዎች ይምረጡ",
+  "fileQuery.setup.files": "የትኞቹ ፋይሎች እንደሚታዩ ይግለጹ፣ ለምሳሌ *.pptx",
+  "fileQuery.lookIn": "የሚፈለግበት",
+  "fileQuery.lookIn.empty": "እስካሁን አቃፊ የለም",
+  "fileQuery.lookIn.add": "አቃፊ ያክሉ…",
+  "fileQuery.files": "ፋይሎች",
+  "fileQuery.files.empty": "የሚታዩትን ፋይሎች ይተይቡ፣ ለምሳሌ *.pptx",
+  "fileQuery.files.invalid": "የፋይል ስም \\ / : \" < > ወይም | መያዝ አይችልም",
+  "fileQuery.files.tooMany": "ከ20 ስርዓተ ጥለቶች አይበልጥም",
+  "fileQuery.files.tooLong": "ከ400 ቁምፊዎች አይበልጥም",
+  "fileQuery.failed": "ፍለጋው አልተሳካም",
+  "fileQuery.nothing": "የሚዛመድ ፋይል የለም",
+  "fileQuery.nothing.capped": "ፍለጋው ገደቡ ላይ ከመድረሱ በፊት የተገኘ ተዛማጅ የለም",
+  "fileQuery.capped": "ፍለጋው ገደቡ ላይ ደርሷል፦ ተጨማሪ ሊኖር ይችላል",
+  "fileQuery.capped.tip": "ፍለጋው በ5,000 ፋይሎች ወይም በ20,000 አቃፊዎች ያበቃል። ያነሱ አቃፊዎችን ይምረጡ፣ ወይም ፋይሎቹን በበለጠ በትክክል ይሰይሙ።",
+  "fileQuery.more": {
+    "one": "{count} ተጨማሪ ፋይል",
+    "other": "{count} ተጨማሪ ፋይሎች"
+  },
+  "fileQuery.missing": {
+    "one": "{count} አቃፊ አልተገኘም",
+    "other": "{count} አቃፊዎች አልተገኙም"
+  },
+  "fileQuery.missing.tip": "የሚፈለግበት አንድ አቃፊ አሁን እዚያ የለም። ፋይሎቹ ከሌሎቹ የመጡ ናቸው።",
+  "fileQuery.subfolders": "ንዑስ አቃፊዎችን አካትት",
+  "folder.changedToday": {
+    "one": "ዛሬ {files} ተቀይሯል",
+    "other": "ዛሬ {files} ተቀይረዋል"
+  },
+  "folder.empty": "ይህ አቃፊ ባዶ ነው",
+  "folder.items": {
+    "one": "{items} ንጥል",
+    "other": "{items} ንጥሎች"
+  },
+  "folder.items.many": "{count}+ ንጥሎች",
+  "folder.items.none": "ባዶ",
+  "folder.choose": "አቃፊ ይምረጡ",
+  "folder.notFound": "አቃፊው {folder} አልተገኘም",
+  "fileQuery.inFolder": "{files} በ{folder} ውስጥ",
+  "fileQuery.inFolders": {
+    "one": "{files} በ{count} አቃፊ ውስጥ",
+    "other": "{files} በ{count} አቃፊዎች ውስጥ"
+  },
+  "fileQuery.kind.powerPoint": "የPowerPoint ፋይሎች",
+  "fileQuery.kind.excel": "የExcel ፋይሎች",
+  "fileQuery.kind.word": "የWord ፋይሎች",
+  "fileQuery.kind.pdf": "የPDF ፋይሎች",
+  "fileQuery.kind.text": "የጽሑፍ ፋይሎች",
+  "fileQuery.kind.jpg": "የJPG ፋይሎች",
+  "fileQuery.kind.png": "የPNG ፋይሎች",
+  "fileQuery.kind.other": "የ{extension} ፋይሎች",
+  "fileQuery.missing.one": "{folder} አልተገኘም"
 }

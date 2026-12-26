@@ -1,5 +1,11 @@
 {
   "online.rain.label": "Pluie dans l’heure",
   "online.rain.desc": "Quand la pluie commence ou s’arrête, par pas de {minutes} minutes",
-  "online.rain.outdated": "Pas de prévision pour l’heure qui vient"
+  "online.rain.outdated": "Pas de prévision pour l’heure qui vient",
+  "rain.word": "Pluie",
+  "rain.dry": "Sec",
+  "rain.dryForSpan": "Sec pendant {span}",
+  "rain.stopsIn": "S’arrête dans {span}",
+  "rain.startsIn": "Commence dans {span}",
+  "rain.orLonger": "{span} ou plus"
 }

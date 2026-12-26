@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Tło elementów",
   "shell.items.text": "Kolor tekstu elementów",
   "shell.fill.transparent": "Przezroczyste",
   "shell.fill.opacity": "Krycie",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Obraz tła",
+  "shell.fill.imageChoose": "Wybierz obraz…",
+  "shell.fill.imageRemove": "Usuń obraz",
+  "shell.ground.card": "Karta",
+  "shell.ground.needsCard": "Wymaga ustawienia Tło: Karta w zakładce Układ",
+  "shell.ground.noCards": "Tło widżetu jest ustawione jako Przezroczyste: nie ma karty"
 }

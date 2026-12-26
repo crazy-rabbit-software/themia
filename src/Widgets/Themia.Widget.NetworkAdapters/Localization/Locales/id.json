@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Diam",
+  "networkAdapters.row.link": "tautan {speed}",
+  "networkAdapters.row.inUse": "{percent} terpakai",
+  "networkAdapters.row.session": "{moved} sesi ini",
+  "networkAdapters.col.adapter": "Adaptor",
+  "networkAdapters.col.received": "Diterima",
+  "networkAdapters.col.sent": "Dikirim",
+  "networkAdapters.label": "Adaptor jaringan",
+  "networkAdapters.desc": "Laju, alamat, dan kecepatan tautan setiap adaptor"
 }

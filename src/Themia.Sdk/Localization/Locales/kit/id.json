@@ -1,7 +1,50 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Segarkan · diperbarui {age}",
+  "kit.accountsGone": "Akun yang dibaca widget ini sudah tidak masuk lagi.",
+  "kit.categoryOff": "Ini dinonaktifkan untuk akun yang dibaca widget ini: Themia tidak menyinkronkannya.",
+  "kit.signInAgain": "Masuk lagi ke {account} untuk melihatnya di sini.",
+  "kit.allSignInAgain": "Masuk lagi ke akun-akun ini untuk melihatnya di sini.",
+  "kit.forbidden": "Akun-akun ini tidak mengizinkan widget ini membacanya.",
+  "kit.retryAt": "{state} · dicoba lagi pukul {time}",
   "kit.problemSeveral": "{name} dan {count} lainnya tidak dapat dimuat",
+  "kit.rows": "Baris",
+  "kit.lines": "Baris teks per item",
+  "kit.linesOne": "Satu",
+  "kit.linesTwo": "Dua",
+  "kit.density": "Kepadatan",
+  "kit.densityRegular": "Biasa",
+  "kit.densityCompact": "Ringkas",
+  "kit.densityDense": "Padat",
+  "kit.columns": "Kolom",
+  "kit.unitRows": {
+    "other": "{count} baris"
+  },
+  "kit.unitColumns": {
+    "other": "{count} kolom"
+  },
+  "kit.unitLines": {
+    "other": "{count} baris teks"
+  },
+  "kit.unitItems": {
+    "other": "{count} item"
+  },
+  "kit.unitDays": {
+    "other": "{count} hari"
+  },
+  "kit.unitHours": {
+    "other": "{count} jam"
+  },
+  "kit.headSearch": "Cari",
+  "kit.headCloseSearch": "Tutup pencarian",
+  "kit.headNoMatch": "Tidak ada yang cocok.",
+  "kit.headPlace": "Bilah judul",
+  "kit.headPlaceTop": "Atas",
+  "kit.headPlaceBottom": "Bawah",
+  "kit.headPlaceHidden": "Tersembunyi",
+  "kit.headIcon": "Ikon bilah judul",
+  "kit.headRollUpOnClick": "Gulung saat diklik",
+  "kit.headHiddenWhy": "Bilah judul disembunyikan.",
   "kit.fullScreen": "Layar penuh",
   "kit.exitFullScreen": "Keluar dari layar penuh"
 }

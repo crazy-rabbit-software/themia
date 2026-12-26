@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}, in {time}",
   "alarm.desc": "Klingelt zur gewählten Zeit, einmal oder an bestimmten Tagen",
   "alarm.label": "Wecker",
-  "alarm.settings.namePlaceholder": "Name (optional)",
+  "alarm.menu.nameTooLong": "Höchstens {max} Zeichen",
+  "alarm.offDays": "Aus, sonst {days}",
+  "alarm.offEveryDay": "Aus, sonst jeden Tag",
+  "alarm.offWeekdays": "Aus, sonst werktags",
+  "alarm.offWeekends": "Aus, sonst am Wochenende",
+  "alarm.ringingNow": "Klingelt gerade",
   "alarm.settings.name.label": "Name",
+  "alarm.settings.namePlaceholder": "Name (optional)",
   "alarm.settings.on.label": "Eingeschaltet",
   "alarm.settings.repeat": "Wiederholen an",
   "alarm.settings.repeat.desc": "Keiner gewählt: Er klingelt einmal",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "Uhrzeit",
   "alarm.settings.volume.label": "Lautstärke",
   "alarm.settings.whileRunning": "Wecker klingeln nur, während Themia läuft. Wird einer fällig, während sich der PC im Energiesparmodus befindet, klingelt er beim Aufwachen, sofern das innerhalb von fünf Minuten geschieht.",
+  "alarm.snoozeFor": "{duration} schlummern",
+  "alarm.snoozed": "Schlummert",
+  "alarm.snoozedFirst": "Schlummert, zuerst geklingelt {time}",
   "alarm.switchOff": "{name} ausschalten",
   "alarm.switchOn": "{name} einschalten"
 }

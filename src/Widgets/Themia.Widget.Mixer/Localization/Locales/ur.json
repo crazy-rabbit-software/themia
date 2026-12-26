@@ -2,7 +2,21 @@
   "mixer.cfg.activeLabel": "صرف ابھی چلنے والی ایپس",
   "mixer.cfg.iconsLabel": "ایپ آئیکنز",
   "mixer.cfg.systemLabel": "سسٹم کی آوازیں",
+  "mixer.countPlaying": {
+    "one": "{count} چل رہی ہے",
+    "other": "{count} چل رہی ہیں"
+  },
   "mixer.empty": "کوئی ایپ آڈیو نہیں چلا رہی",
+  "mixer.head.playing": {
+    "one": "{count} ایپ چل رہی ہے",
+    "other": "{count} ایپس چل رہی ہیں"
+  },
+  "mixer.noOutput": "آؤٹ پٹ نہیں",
+  "mixer.noSound": "کوئی آواز نہیں",
+  "mixer.noneShort": "کوئی ایپ نہیں چل رہی",
+  "mixer.notAvailable": "دستیاب نہیں",
+  "mixer.notConnected": "منسلک نہیں",
+  "mixer.playingWord": "چل رہی ہے",
   "mixer.systemSounds": "سسٹم کی آوازیں",
   "mixer.unknownApp": "نامعلوم ایپ",
   "widgetsA.catalog.mixer.description": "آواز چلانے والی ہر ایپ کا والیوم",

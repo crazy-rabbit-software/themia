@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "নিষ্ক্রিয়",
+  "networkAdapters.row.link": "{speed} লিঙ্ক",
+  "networkAdapters.row.inUse": "{percent} ব্যবহৃত",
+  "networkAdapters.row.session": "এই সেশনে {moved}",
+  "networkAdapters.col.adapter": "অ্যাডাপ্টার",
+  "networkAdapters.col.received": "প্রাপ্ত",
+  "networkAdapters.col.sent": "প্রেরিত",
+  "networkAdapters.label": "নেটওয়ার্ক অ্যাডাপ্টার",
+  "networkAdapters.desc": "প্রতিটি অ্যাডাপ্টারের হার, ঠিকানা ও লিঙ্কের গতি"
 }

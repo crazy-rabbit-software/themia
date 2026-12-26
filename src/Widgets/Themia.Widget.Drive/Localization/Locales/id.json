@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "Ruang dan sistem file satu drive, termasuk drive yang dipetakan",
-  "drives.drive.label": "Drive"
+  "drives.drive.label": "Drive",
+  "drives.usbStick.label": "Stik USB",
+  "drives.usbStick.desc": "Satu stik USB, kartu, atau disk eksternal: ruangnya, dengan tombol Keluarkan",
+  "drives.networkDrive.label": "Drive jaringan",
+  "drives.networkDrive.desc": "Satu drive jaringan yang dipetakan: ruangnya, atau alasan tidak dapat dijangkau",
+  "drives.nothingPlugged": "Tidak ada yang tercolok",
+  "drives.noShare": "Tidak ada drive jaringan",
+  "drives.first": "Yang pertama ada",
+  "drives.shows": "Menampilkan",
+  "drive.lead.free": "{space} kosong",
+  "drive.context.of": "dari {space}",
+  "drive.used.alone": "terpakai",
+  "drive.context.used": "{space} terpakai"
 }

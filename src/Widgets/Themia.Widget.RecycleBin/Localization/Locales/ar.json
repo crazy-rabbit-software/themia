@@ -9,5 +9,8 @@
     "other": "{count} عنصر"
   },
   "recycleBin.emptyEllipsis": "إفراغ سلة المحذوفات…",
-  "widgetsC.location.recycleBin": "سلة المحذوفات"
+  "widgetsC.location.recycleBin": "سلة المحذوفات",
+  "recycleBin.counting": "جارٍ العد…",
+  "recycleBin.emptyWord": "فارغة",
+  "recycleBin.short": "السلة"
 }

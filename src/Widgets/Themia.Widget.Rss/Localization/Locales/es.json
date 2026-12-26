@@ -1,14 +1,20 @@
 {
-  "widgetsA.catalog.feed.label": "Feed",
-  "widgetsA.catalog.feed.description": "Titulares de los feeds que elijas",
+  "widgetsA.catalog.feed.label": "Fuente de noticias",
+  "widgetsA.catalog.feed.description": "Titulares de las fuentes que elijas",
   "widgetsC.rss.untitled": "(sin título)",
   "widgetsC.rss.copyLink": "Copiar vínculo",
   "widgetsC.rss.noArticles": "Esta fuente no tiene artículos",
   "widgetsC.rss.settings.feeds": "Fuentes",
-  "widgetsC.rss.settings.empty": "Aún no hay fuentes. Añade la dirección de una fuente RSS o Atom.",
-  "widgetsC.rss.settings.add.title": "Añadir una fuente",
+  "widgetsC.rss.settings.empty": "Aún no hay fuentes. Agrega la dirección de una fuente RSS o Atom.",
+  "widgetsC.rss.settings.add.title": "Agregar una fuente",
   "widgetsC.rss.settings.source.label": "Mostrar origen",
   "widgetsC.rss.settings.preview.label": "Mostrar vista previa",
   "widgetsC.rss.settings.date.label": "Mostrar fecha",
-  "widgetsC.rss.menu.address": "Dirección"
+  "widgetsC.rss.menu.address": "Dirección",
+  "rss.head.title": "Noticias",
+  "rss.phrase.today": "{count} hoy",
+  "rss.head.headlines": {
+    "one": "{count} titular",
+    "other": "{count} titulares"
+  }
 }

@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "အရာ နောက်ခံ",
   "shell.items.text": "အရာ စာသား အရောင်",
   "shell.fill.transparent": "ဖောက်ထွင်းမြင်ရ",
   "shell.fill.opacity": "အလင်းပိတ်နှုန်း",
-  "shell.fill.withOpacity": "{colour}၊ {percent}"
+  "shell.fill.withOpacity": "{colour}၊ {percent}",
+  "shell.fill.image": "နောက်ခံပုံ",
+  "shell.fill.imageChoose": "ပုံ ရွေးရန်…",
+  "shell.fill.imageRemove": "ပုံ ဖယ်ရှားရန်",
+  "shell.ground.card": "ကတ်",
+  "shell.ground.needsCard": "အပြင်အဆင် တက်ဘ်တွင် နောက်ခံကို ကတ်ဟု သတ်မှတ်ရန် လိုသည်",
+  "shell.ground.noCards": "ဝစ်ဂျက် နောက်ခံသည် ဖောက်ထွင်းမြင်ရ ဖြစ်၍ ကတ် မရှိပါ"
 }

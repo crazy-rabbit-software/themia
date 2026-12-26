@@ -1,9 +1,12 @@
 {
-  "recycleBin.desc": "ری سائیکل بن کتنا بھرا ہے، خالی کریں کے ساتھ",
+  "recycleBin.desc": "ری سائیکل بن کتنا بھرا ہے، خالی کرنے کے بٹن کے ساتھ",
   "recycleBin.items": {
     "one": "{count} آئٹم",
     "other": "{count} آئٹمز"
   },
   "recycleBin.emptyEllipsis": "ری سائیکل بن خالی کریں…",
-  "widgetsC.location.recycleBin": "ری سائیکل بن"
+  "widgetsC.location.recycleBin": "ری سائیکل بن",
+  "recycleBin.counting": "گنتی ہو رہی ہے…",
+  "recycleBin.emptyWord": "خالی",
+  "recycleBin.short": "بن"
 }

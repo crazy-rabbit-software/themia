@@ -6,5 +6,16 @@
   "widgetsA.catalog.contacts.description": "Àwọn ènìyàn láti inú ìwé àdírẹ́sì Microsoft àti CardDAV rẹ",
   "widgetsA.contacts.none": "Kò sí olùbásọ̀rọ̀",
   "widgetsA.contacts.readFailed": "A kò lè ka àwọn olùbásọ̀rọ̀. Wo themia.log.",
-  "contacts.setup.sentence": "Ṣàfikún àkáǹtì láti fi àwọn olùbásọ̀rọ̀ rẹ hàn"
+  "contacts.setup.sentence": "Ṣàfikún àkáǹtì láti fi àwọn olùbásọ̀rọ̀ rẹ hàn",
+  "contacts.setup.person": "Yan ẹnì kan",
+  "contacts.part.role": "Ipò iṣẹ́",
+  "contacts.part.company": "Ilé-iṣẹ́",
+  "contacts.pick": "A kò yan ẹnikẹ́ni",
+  "contacts.single.label": "Olùbásọ̀rọ̀",
+  "contacts.single.desc": "Ẹnì kan tí o yàn, láti kọ̀wé sí tàbí pè",
+  "contacts.write": "Kọ̀wé",
+  "contacts.noWays": "Kò sí fóònù tàbí ímeèlì",
+  "contacts.head.people": {
+    "other": "ènìyàn {count}"
+  }
 }

@@ -1,0 +1,30 @@
+{
+  "schedule.allDay": "cały dzień",
+  "schedule.birthday": "Urodziny: {name}",
+  "schedule.calendar": "Kalendarz: {name}",
+  "schedule.days": {
+    "one": "{count} dzień",
+    "few": "{count} dni",
+    "many": "{count} dni",
+    "other": "{count} dnia"
+  },
+  "schedule.doneAt": "koniec o {time}",
+  "schedule.ended": "zakończone",
+  "schedule.events": {
+    "one": "{count} wydarzenie",
+    "few": "{count} wydarzenia",
+    "many": "{count} wydarzeń",
+    "other": "{count} wydarzenia"
+  },
+  "schedule.free": "{time} wolnego",
+  "schedule.freeUntil": "wolne do {time}",
+  "schedule.in": "za {duration}",
+  "schedule.join": "Dołącz",
+  "schedule.left": "zostało {count}",
+  "schedule.now": "teraz",
+  "schedule.nowLeft": "Teraz, zostało {time}",
+  "schedule.overlaps": "Nakłada się",
+  "schedule.overlapsShort": "nakłada się",
+  "schedule.turns": "{name}: {age}. urodziny",
+  "schedule.until": "do: {day}"
+}

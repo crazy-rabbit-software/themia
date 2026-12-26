@@ -1,5 +1,11 @@
 {
   "online.rain.label": "ฝนในชั่วโมงถัดไป",
   "online.rain.desc": "ฝนจะเริ่มหรือหยุดเมื่อใด เป็นช่วงละ {minutes} นาที",
-  "online.rain.outdated": "ไม่มีพยากรณ์สำหรับชั่วโมงถัดไป"
+  "online.rain.outdated": "ไม่มีพยากรณ์สำหรับชั่วโมงถัดไป",
+  "rain.word": "ฝน",
+  "rain.dry": "ไม่มีฝน",
+  "rain.dryForSpan": "ไม่มีฝนอีก {span}",
+  "rain.stopsIn": "หยุดในอีก {span}",
+  "rain.startsIn": "เริ่มในอีก {span}",
+  "rain.orLonger": "{span} หรือนานกว่า"
 }

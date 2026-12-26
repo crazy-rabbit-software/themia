@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "Pencere öğesi galerisi",
+  "widgetGallery.categories": "Kategoriler",
+  "widgetGallery.results": "Sonuçlar",
+  "widgetGallery.hint": "Eklemek için bir pencere öğesine tıklayın veya öğeyi sürükleyin",
+  "widgetGallery.hintShort": "Tıklayın veya sürükleyin",
+  "widgetGallery.cards": "Kartlar",
+  "widgetGallery.edit": "Galeriyi düzenle",
+  "widgetGallery.editDone": "Düzenlemeyi bitir",
+  "widgetGallery.editSave": "Kaydet",
+  "widgetGallery.editUndo": "Geri al",
+  "widgetGallery.editRedo": "Yinele",
+  "widgetGallery.editAddColumn": "Sütun ekle",
+  "widgetGallery.editRemoveColumn": "Sütunu kaldır",
+  "widgetGallery.editColumnEdge": "Sütun genişliğini ayarlamak için sürükleyin",
+  "widgetGallery.editColumnWidth": "Blok cinsinden sütun genişliği",
+  "widgetGallery.editNarrower": "Bir blok daralt",
+  "widgetGallery.editWider": "Bir blok genişlet",
+  "widgetGallery.editBlocks": {
+    "one": "{count} blok",
+    "other": "{count} blok"
+  },
+  "widgetGallery.editAddSection": "Bölüm ekle",
+  "widgetGallery.editRemoveSection": "Bölümü kaldır",
+  "widgetGallery.editSectionUp": "Bölümü yukarı taşı",
+  "widgetGallery.editSectionDown": "Bölümü aşağı taşı",
+  "widgetGallery.editTitle": "Bölüm başlığı",
+  "widgetGallery.editAddWidget": "Pencere öğesi ekle",
+  "widgetGallery.editRemoveWidget": "Pencere öğesini kaldır",
+  "widgetGallery.editResize": "Boyutlandırmak için sürükleyin",
+  "widgetGallery.editNotPlaced": "Henüz yerleştirilmedi",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} sekme kaydedilmedi",
+    "other": "{count} sekme kaydedilmedi"
+  },
+  "widgetGallery.editSaved": "Kaydedildi",
+  "widgetGallery.editNoSource": "Kaynak ağacı bu bilgisayarda değil"
+}

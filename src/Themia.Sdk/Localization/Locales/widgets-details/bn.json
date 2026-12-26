@@ -67,13 +67,19 @@
   "details.gpu.clock": "GPU ক্লক",
   "details.gpu.memoryClock": "মেমরি ক্লক",
   "details.settings.gpu.adapter.label": "অ্যাডাপ্টার",
+  "details.cpu.speed": "গতি",
+  "details.memory.inUse": "ব্যবহৃত",
+  "details.gpu.dedicated": "ডেডিকেটেড মেমরি",
+  "details.network.download": "ডাউনলোড",
+  "details.battery.status": "অবস্থা",
   "details.gpu.adapterMissing": "বেছে নেওয়া গ্রাফিক্স অ্যাডাপ্টারটি এখানে নেই",
   "details.gpu.noAdapter": "পড়ার মতো কোনো গ্রাফিক্স অ্যাডাপ্টার নেই",
   "details.disk.drive": "ড্রাইভ",
-  "details.disk.read": "পড়া",
-  "details.disk.write": "লেখা",
+  "details.disk.read": "রিড",
+  "details.disk.write": "রাইট",
   "details.drive.capacity": "ধারণক্ষমতা",
   "details.drive.fileSystem": "ফাইল সিস্টেম",
   "details.drive.free": "খালি",
-  "details.drive.used": "ব্যবহৃত"
+  "details.drive.used": "ব্যবহৃত",
+  "details.drive.type": "ধরন"
 }

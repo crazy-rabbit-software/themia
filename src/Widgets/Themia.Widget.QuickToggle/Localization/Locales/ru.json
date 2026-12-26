@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "Быстрый параметр",
+  "toggles.kind.desc": "Переключает один из быстрых параметров Windows прямо на рабочем столе",
+  "toggles.target.label": "Переключает",
   "toggles.wifi.label": "Wi-Fi вкл./откл.",
   "toggles.wifi.desc": "Включает или отключает радиомодуль Wi-Fi",
   "toggles.bluetooth.label": "Bluetooth вкл./откл.",
@@ -19,7 +22,7 @@
   "toggles.colorFilters.desc": "Включает или отключает цветовой фильтр экрана",
   "toggles.rotationLock.label": "Блокировка поворота вкл./откл.",
   "toggles.rotationLock.desc": "Не дает экрану поворачиваться вместе с устройством",
-  "toggles.energySaver.label": "Экономия заряда вкл./откл.",
+  "toggles.energySaver.label": "Экономия энергии вкл./откл.",
   "toggles.energySaver.desc": "Экономит энергию, ограничивая фоновую работу",
   "toggles.doNotDisturb.label": "Не беспокоить вкл./откл.",
   "toggles.doNotDisturb.desc": "Скрывает баннеры уведомлений",

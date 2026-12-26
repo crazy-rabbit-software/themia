@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "Futa historia",
+  "clipboard.head.entries": {
+    "one": "Kipengee {count}",
+    "other": "Vipengee {count}"
+  },
   "widgetsA.catalog.clipboard.description": "Ulichonakili hivi karibuni",
   "widgetsA.catalog.clipboard.label": "Ubao wa kunakili",
   "widgetsA.clipboard.clearConfirm.body": "Kila kitu katika orodha hii kitasahaulika. Hili haliwezi kutenduliwa, na halibadilishi kilicho kwenye ubao wa kunakili sasa.",

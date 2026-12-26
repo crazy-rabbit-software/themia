@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "સમયગાળો",
   "panels.focus.quietLabel": "ખલેલ પાડશો નહીં ચાલુ કરો",
   "panels.focus.start": "શરૂ કરો",
-  "panels.focus.windows": "Windows ફોકસ સત્ર ચાલુ છે"
+  "panels.focus.windows": "Windows ફોકસ સત્ર ચાલુ છે",
+  "focusSession.short": "ફોકસ",
+  "focusSession.windowsShort": "Windows માં ચાલુ",
+  "focusSession.ends": "{time} એ સમાપ્ત",
+  "focusSession.until": "{time} સુધી",
+  "focusSession.untilNotMuted": "{time} સુધી, મ્યૂટ નથી",
+  "focusSession.notMuted": "મ્યૂટ નથી",
+  "focusSession.wouldEnd": "{time} એ સમાપ્ત થશે"
 }

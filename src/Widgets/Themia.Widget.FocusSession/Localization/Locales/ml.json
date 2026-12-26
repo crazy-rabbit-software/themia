@@ -3,7 +3,14 @@
   "panels.focus.end": "സെഷൻ അവസാനിപ്പിക്കുക",
   "panels.focus.label": "ഫോക്കസ് സെഷൻ",
   "panels.focus.lengthLabel": "ദൈർഘ്യം",
-  "panels.focus.quietLabel": "ശല്യപ്പെടുത്തരുത് ഓണാക്കുക",
+  "panels.focus.quietLabel": "“ശല്യപ്പെടുത്തരുത്” ഓണാക്കുക",
   "panels.focus.start": "ആരംഭിക്കുക",
-  "panels.focus.windows": "ഒരു Windows ഫോക്കസ് സെഷൻ ഓണാണ്"
+  "panels.focus.windows": "ഒരു Windows ഫോക്കസ് സെഷൻ ഓണാണ്",
+  "focusSession.short": "ഫോക്കസ്",
+  "focusSession.windowsShort": "Windows-ൽ ഓണാണ്",
+  "focusSession.ends": "{time}-ന് തീരും",
+  "focusSession.until": "{time} വരെ",
+  "focusSession.untilNotMuted": "{time} വരെ, മ്യൂട്ട് ചെയ്തിട്ടില്ല",
+  "focusSession.notMuted": "മ്യൂട്ട് ചെയ്തിട്ടില്ല",
+  "focusSession.wouldEnd": "{time}-ന് തീരുമായിരുന്നു"
 }

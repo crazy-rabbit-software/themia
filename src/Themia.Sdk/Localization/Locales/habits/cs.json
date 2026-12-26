@@ -4,6 +4,7 @@
   "widgetsB.habits.dotDone": "{period}: splněno",
   "widgetsB.habits.dotNotDone": "{period}: nesplněno",
   "widgetsB.habits.empty": "Zatím žádné návyky",
+  "widgetsB.habits.emptyShort": "Žádné návyky",
   "widgetsB.habits.unavailable": "Návyky nejsou k dispozici",
   "widgetsB.habits.unreadable": "Seznamy návyků se nepodařilo načíst",
   "widgetsB.habits.listDeleted": "Tento seznam návyků byl odstraněn.\nV režimu úprav vyber seznam v nabídce tohoto widgetu.",

@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "Підписи",
   "shell.viewBar.typeInline": "У рядку",
   "shell.viewBar.typeSelect": "Список вибору",
+  "shell.viewBar.typeDots": "Крапки",
+  "shell.viewBar.typeArrows": "Назад і далі",
+  "shell.viewBar.typeCycle": "Одна кнопка",
   "shell.viewBar.labelsIconAndText": "Значок і текст",
   "shell.viewBar.labelsIconOnly": "Лише значок",
   "shell.viewBar.labelsTextOnly": "Лише текст",
-  "shell.viewBar.pickTip": "{name}\nКлацни, щоб вибрати вигляд"
+  "shell.viewBar.pickTip": "{name}\nКлацни, щоб вибрати вигляд",
+  "shell.viewBar.previous": "Попередній вигляд",
+  "shell.viewBar.next": "Наступний вигляд",
+  "shell.viewBar.previousTip": "Попередній вигляд: {name}",
+  "shell.viewBar.nextTip": "Наступний вигляд: {name}",
+  "shell.viewBar.cycleTip": "{name}\nКлацни, щоб перейти до наступного вигляду, {next}\nКлацни правою кнопкою, щоб вибрати вигляд"
 }

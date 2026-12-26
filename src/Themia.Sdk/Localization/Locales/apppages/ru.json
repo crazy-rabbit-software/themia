@@ -52,5 +52,6 @@
   "shell.accounts.stats.synced": "синхронизировано {time}",
   "shell.accounts.stats.neverSynced": "еще не синхронизировано",
   "shell.accounts.stats.nothing": "На этом ПК пока ничего не сохранено",
+  "shell.accounts.stats.off": "Не синхронизируется. Сохраненные данные остаются на этом ПК",
   "shell.accounts.reconnect": "Войти снова"
 }

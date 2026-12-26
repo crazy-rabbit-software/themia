@@ -1,17 +1,4 @@
 {
-  "$englishOnly": [
-    "nextMeeting.showPlace",
-    "upNext.setup.sentence",
-    "meetings.single.label",
-    "meetings.single.desc",
-    "meetings.which",
-    "meetings.which.next",
-    "meetings.which.gone",
-    "meeting.left",
-    "meeting.detail.organizer",
-    "meeting.detail.notes",
-    "meeting.picked"
-  ],
   "nextMeeting.showPlace": "Place",
   "meeting.none": "Nothing coming up",
   "upNext.setup.sentence": "Add an account to show your next event",

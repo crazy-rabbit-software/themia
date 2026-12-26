@@ -1,13 +1,15 @@
 {
-  "settingsMenu.gameMode": "પૂર્ણ સ્ક્રીનમાં થોભાવો",
+  "settingsMenu.gameMode": "પૂર્ણ સ્ક્રીન ઍપ્સ દરમિયાન થોભાવો",
   "settingsMenu.findLanguage": "ભાષા શોધો",
   "settingsMenu.exportSettings": "સેટિંગ્સ નિકાસ કરો",
   "settingsMenu.importSettings": "સેટિંગ્સ આયાત કરો",
+  "settingsMenu.exportHolds": "વ્યૂ, વિજેટ અને પસંદગીઓ, એકાઉન્ટ્સ કે નોંધો નહીં.",
+  "settingsMenu.importReplaces": "આ તમારી વર્તમાન સેટિંગ્સને બદલે છે: દરેક વ્યૂ અને વિજેટ, દેખાવ અને પસંદગીઓ.",
   "settingsMenu.resetAll": "બધી સેટિંગ્સ રીસેટ કરો…",
   "settingsMenu.reset": "રીસેટ કરો",
   "settingsMenu.exported": "{file} તરીકે સાચવ્યું",
-  "settingsMenu.imported": "આયાત થયું. તમારી પહેલાંની સેટિંગ્સ {backup} તરીકે રખાય છે.",
-  "settingsMenu.resetDone": "રીસેટ થયું. તમારી પહેલાંની સેટિંગ્સ {backup} તરીકે રખાય છે.",
+  "settingsMenu.imported": "સેટિંગ્સ આયાત થઈ. તમારી પહેલાંની સેટિંગ્સ {backup} તરીકે રાખી છે.",
+  "settingsMenu.resetDone": "સેટિંગ્સ રીસેટ થઈ. તમારી પહેલાંની સેટિંગ્સ {backup} તરીકે રાખી છે.",
   "settingsMenu.purchasing": "Microsoft Store ની રાહ જોઈ રહ્યાં છીએ…",
   "settingsMenu.uninstallEllipsis": "અનઇન્સ્ટૉલ કરો…"
 }

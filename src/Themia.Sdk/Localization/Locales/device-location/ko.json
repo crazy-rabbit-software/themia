@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "내 위치 사용",
+  "shell.place.myLocation": "내 위치",
+  "shell.place.deviceLocating": "위치를 찾는 중…",
+  "shell.place.deviceDenied": "Windows 설정에서 위치가 꺼져 있습니다",
+  "shell.place.deviceUnavailable": "지금은 Windows에서 위치를 찾을 수 없습니다",
+  "shell.place.deviceSettings": "위치 설정"
+}

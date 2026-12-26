@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "पथ",
   "folderMenu.shellFailed": "Windows इस आइटम के लिए ऐसा नहीं कर सका।",
   "folderMenu.zipFailed": "ZIP फ़ाइल नहीं बनाई जा सकी।",
   "folder.colModified": "संशोधित",
@@ -11,7 +12,7 @@
   "widgetsB.folder.colCloud": "क्लाउड",
   "widgetsB.folder.colGit": "Git",
   "widgetsB.folder.gitClean": "ब्रांच {branch}: कोई बदलाव नहीं",
-  "widgetsB.folder.gitCounts": "ब्रांच {branch}: {staged} स्टेज्ड, {modified} संशोधित, {deleted} हटाए गए, {untracked} अनट्रैक्ड, {conflicted} विरोधी",
+  "widgetsB.folder.gitCounts": "ब्रांच {branch}: {staged} स्टेज्ड, {modified} संशोधित, {deleted} हटाए गए, {untracked} अनट्रैक्ड, {conflicted} टकराव वाले",
   "widgetsB.folder.homeTip": "विजेट के फ़ोल्डर पर लौटें",
   "widgetsB.folder.moreInExplorer": {
     "one": "एक्सप्लोरर में {count} और…",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "उलटा क्रम",
   "widgetsB.settings.folder.sortBy.label": "इसके अनुसार क्रमित करें",
   "recentFiles.remove": "सूची से हटाएँ",
+  "fileList.dateOpened": "खोलने का दिनांक",
+  "fileList.colOpened": "खोली गई",
   "recentFiles.desc": "आपके द्वारा हाल ही में खोली गई फ़ाइलें",
   "recentFiles.empty": "हाल ही में कुछ नहीं खोला गया",
   "recentFiles.label": "हाल की फ़ाइलें",
   "recentFiles.unreadable": "Windows के हाल के आइटम पढ़े नहीं जा सके",
-  "fileQuery.subfolders": "सबफ़ोल्डर शामिल करें"
+  "recentFiles.source": "वे फ़ाइलें जिन्हें Windows हाल ही में खोली गई बताता है",
+  "fileQuery.label": "फ़ाइल क्वेरी",
+  "fileQuery.desc": "आपके चुने फ़ोल्डरों की वे फ़ाइलें जिनके नाम किसी पैटर्न से मेल खाते हैं, जैसे हर .pptx",
+  "fileQuery.setup": "चुनें कि कहाँ खोजना है और कौन सी फ़ाइलें दिखानी हैं",
+  "fileQuery.setup.folders": "वे फ़ोल्डर चुनें जिनमें खोजना है",
+  "fileQuery.setup.files": "बताएँ कि कौन सी फ़ाइलें दिखानी हैं, जैसे *.pptx",
+  "fileQuery.lookIn": "यहाँ खोजें",
+  "fileQuery.lookIn.empty": "अभी कोई फ़ोल्डर नहीं",
+  "fileQuery.lookIn.add": "फ़ोल्डर जोड़ें…",
+  "fileQuery.files": "फ़ाइलें",
+  "fileQuery.files.empty": "लिखें कि कौन सी फ़ाइलें दिखानी हैं, जैसे *.pptx",
+  "fileQuery.files.invalid": "फ़ाइल नाम में \\ / : \" < > या | नहीं हो सकते",
+  "fileQuery.files.tooMany": "20 से अधिक पैटर्न नहीं",
+  "fileQuery.files.tooLong": "400 से अधिक वर्ण नहीं",
+  "fileQuery.failed": "खोज विफल रही",
+  "fileQuery.nothing": "कोई फ़ाइल मेल नहीं खाती",
+  "fileQuery.nothing.capped": "खोज की सीमा तक कोई मेल नहीं मिला",
+  "fileQuery.capped": "खोज अपनी सीमा तक पहुँच गई: और फ़ाइलें हो सकती हैं",
+  "fileQuery.capped.tip": "खोज 5,000 फ़ाइलों या 20,000 फ़ोल्डरों पर रुक जाती है। कम फ़ोल्डर चुनें, या फ़ाइलों के नाम अधिक सटीक लिखें।",
+  "fileQuery.more": {
+    "one": "{count} और फ़ाइल",
+    "other": "{count} और फ़ाइलें"
+  },
+  "fileQuery.missing": {
+    "one": "{count} फ़ोल्डर नहीं मिला",
+    "other": "{count} फ़ोल्डर नहीं मिले"
+  },
+  "fileQuery.missing.tip": "जिन फ़ोल्डरों में यह खोजता है, उनमें से एक अभी वहाँ नहीं है। फ़ाइलें बाकी फ़ोल्डरों की हैं।",
+  "fileQuery.subfolders": "सबफ़ोल्डर शामिल करें",
+  "folder.changedToday": {
+    "one": "आज {files} बदली गई",
+    "other": "आज {files} बदली गईं"
+  },
+  "folder.empty": "यह फ़ोल्डर खाली है",
+  "folder.items": {
+    "one": "{items} आइटम",
+    "other": "{items} आइटम"
+  },
+  "folder.items.many": "{count}+ आइटम",
+  "folder.items.none": "खाली",
+  "folder.choose": "फ़ोल्डर चुनें",
+  "folder.notFound": "फ़ोल्डर {folder} नहीं मिला",
+  "fileQuery.inFolder": "{files} · {folder}",
+  "fileQuery.inFolders": {
+    "one": "{count} फ़ोल्डर में {files}",
+    "other": "{count} फ़ोल्डरों में {files}"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint फ़ाइलें",
+  "fileQuery.kind.excel": "Excel फ़ाइलें",
+  "fileQuery.kind.word": "Word फ़ाइलें",
+  "fileQuery.kind.pdf": "PDF फ़ाइलें",
+  "fileQuery.kind.text": "टेक्स्ट फ़ाइलें",
+  "fileQuery.kind.jpg": "JPG फ़ाइलें",
+  "fileQuery.kind.png": "PNG फ़ाइलें",
+  "fileQuery.kind.other": "{extension} फ़ाइलें",
+  "fileQuery.missing.one": "{folder} नहीं मिला"
 }

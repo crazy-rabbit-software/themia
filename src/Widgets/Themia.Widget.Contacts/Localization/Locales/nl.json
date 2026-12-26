@@ -6,5 +6,17 @@
   "widgetsA.catalog.contacts.description": "Personen uit je Microsoft- en CardDAV-adresboeken",
   "widgetsA.contacts.none": "Geen contactpersonen",
   "widgetsA.contacts.readFailed": "Kan de contactpersonen niet lezen. Zie themia.log.",
-  "contacts.setup.sentence": "Voeg een account toe om je contacten te zien"
+  "contacts.setup.sentence": "Voeg een account toe om je contactpersonen te zien",
+  "contacts.setup.person": "Een persoon kiezen",
+  "contacts.part.role": "Functie",
+  "contacts.part.company": "Bedrijf",
+  "contacts.pick": "Niemand gekozen",
+  "contacts.single.label": "Contactpersoon",
+  "contacts.single.desc": "Eén persoon naar keuze, om te schrijven of te bellen",
+  "contacts.write": "Schrijven",
+  "contacts.noWays": "Geen telefoon of e-mail",
+  "contacts.head.people": {
+    "one": "{count} persoon",
+    "other": "{count} personen"
+  }
 }

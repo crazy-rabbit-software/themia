@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name} : {reason}",
   "kit.refreshUpdated": "Actualiser · mis à jour {age}",
+  "kit.accountsGone": "Les comptes que lisait ce widget ne sont plus connectés.",
+  "kit.categoryOff": "Cette option est désactivée pour les comptes que lit ce widget : Themia ne la synchronise pas pour eux.",
+  "kit.signInAgain": "Reconnectez-vous à {account} pour voir ces informations ici.",
+  "kit.allSignInAgain": "Reconnectez-vous à ces comptes pour les voir ici.",
+  "kit.forbidden": "Ces comptes n’ont pas autorisé ce widget à lire ces informations.",
+  "kit.retryAt": "{state} · nouvel essai à {time}",
   "kit.problemSeveral": "Impossible de charger {name} et {count} autres",
+  "kit.rows": "Lignes",
+  "kit.lines": "Lignes de texte",
+  "kit.linesOne": "Une",
+  "kit.linesTwo": "Deux",
+  "kit.density": "Densité",
+  "kit.densityRegular": "Normale",
+  "kit.densityCompact": "Compacte",
+  "kit.densityDense": "Dense",
+  "kit.columns": "Colonnes",
+  "kit.unitRows": {
+    "one": "{count} ligne",
+    "other": "{count} lignes"
+  },
+  "kit.unitColumns": {
+    "one": "{count} colonne",
+    "other": "{count} colonnes"
+  },
+  "kit.unitLines": {
+    "one": "{count} ligne de texte",
+    "other": "{count} lignes de texte"
+  },
+  "kit.unitItems": {
+    "one": "{count} élément",
+    "other": "{count} éléments"
+  },
+  "kit.unitDays": {
+    "one": "{count} jour",
+    "other": "{count} jours"
+  },
+  "kit.unitHours": {
+    "one": "{count} heure",
+    "other": "{count} heures"
+  },
+  "kit.headSearch": "Rechercher",
+  "kit.headCloseSearch": "Fermer la recherche",
+  "kit.headNoMatch": "Aucune correspondance.",
+  "kit.headPlace": "Barre de titre",
+  "kit.headPlaceTop": "Haut",
+  "kit.headPlaceBottom": "Bas",
+  "kit.headPlaceHidden": "Masquée",
+  "kit.headIcon": "Icône de la barre de titre",
+  "kit.headRollUpOnClick": "Enrouler au clic",
+  "kit.headHiddenWhy": "La barre de titre est masquée.",
   "kit.fullScreen": "Plein écran",
   "kit.exitFullScreen": "Quitter le plein écran"
 }

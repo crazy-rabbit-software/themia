@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "Duur",
   "panels.focus.quietLabel": "Niet storen aanzetten",
   "panels.focus.start": "Starten",
-  "panels.focus.windows": "Er loopt een focussessie van Windows"
+  "panels.focus.windows": "Er loopt een focussessie van Windows",
+  "focusSession.short": "Focus",
+  "focusSession.windowsShort": "Aan in Windows",
+  "focusSession.ends": "Eindigt {time}",
+  "focusSession.until": "Tot {time}",
+  "focusSession.untilNotMuted": "Tot {time}, niet gedempt",
+  "focusSession.notMuted": "Niet gedempt",
+  "focusSession.wouldEnd": "Zou eindigen {time}"
 }

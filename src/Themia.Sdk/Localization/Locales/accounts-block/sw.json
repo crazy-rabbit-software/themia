@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Akaunti zote",
+  "accountsBlock.allCaption": "Pia akaunti utakazoongeza baadaye",
+  "accountsBlock.some": "Akaunti {count} kati ya {total}",
+  "accountsBlock.noneFor": "Hakuna akaunti iliyoingia kwa {category}",
+  "accountsBlock.signedOut": "Umeondoka",
+  "accountsBlock.signedOutNote": "Umeondoka kwenye akaunti iliyochaguliwa hapa",
+  "accountsBlock.off": "Imezimwa",
+  "accountsBlock.offFor": "Imezimwa kwa {category}",
+  "accountsBlock.with": "{accounts} na {own}",
+  "accountsBlock.partOf": "{count} kati ya {total}"
+}

@@ -2,9 +2,15 @@
   "common.cut": "কাট",
   "common.paste": "পেস্ট",
   "notes.deleteTitle": "নোট মুছুন",
+  "notes.deleted": "এই নোটটি মুছে ফেলা হয়েছে",
+  "notes.deletedShort": "মুছে ফেলা",
+  "notes.edited": "সম্পাদিত {when}",
+  "notes.editedYesterday": "গতকাল সম্পাদিত",
+  "notes.notSavedTrying": "সংরক্ষিত হয়নি, আবার চেষ্টা হচ্ছে",
   "notes.namePlaceholder": "নোটের শিরোনাম",
   "notes.newName": "নতুন নোট",
   "notes.newNote": "নতুন নোট",
+  "notes.openLink": "লিঙ্ক খুলুন",
   "notes.placeholder": "এখানে আপনার নোট লিখুন...",
   "widget.notes.fmt.bold": "বোল্ড",
   "widget.notes.fmt.bullet": "বুলেট তালিকা",
@@ -23,12 +29,22 @@
   "widgetsC.notes.editor.headingTip": "শিরোনাম (H1, H2, H3, মূল লেখা)",
   "widgetsC.notes.editor.redo": "আবার করুন",
   "widgetsC.notes.editor.undo": "পূর্বাবস্থায় ফেরান",
+  "widgetsC.notes.moreOptions": "আরও বিকল্প",
   "widgetsC.notes.renameEllipsis": "নাম বদলান…",
   "widgetsC.notes.settings.clear.confirmBody": "এতে লেখা সবকিছু মুছে যাবে। এটি আর ফেরানো যাবে না।",
+  "widgetsC.notes.settings.clear.nothing": "নোটটি খালি",
   "widgetsC.notes.settings.clear.label": "নোট খালি করুন",
   "widgetsC.notes.settings.noNotes": "এই PC-তে এখনও কোনো নোট নেই।",
   "widgetsC.notes.settings.note": "নোট",
   "widgetsC.notes.settings.shownDeleted": "এই উইজেট যে নোটটি দেখাত তা মুছে ফেলা হয়েছে। অন্য একটি বেছে নিন, বা নতুন একটি তৈরি করুন।",
   "widgetsC.notes.unavailable": "নোট উপলব্ধ নয়।",
-  "widgetsC.notes.unreadable": "এই নোটটি পড়া যায়নি।"
+  "widgetsC.notes.unreadable": "এই নোটটি পড়া যায়নি।",
+  "notes.left": {
+    "one": "{count}টি বাকি",
+    "other": "{count}টি বাকি"
+  },
+  "notes.head.count": {
+    "one": "{count}টি নোট",
+    "other": "{count}টি নোট"
+  }
 }

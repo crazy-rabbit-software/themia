@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "การอ่านและเขียนดิสก์ต่อวินาที",
-  "widgetsA.catalog.disk.label": "ดิสก์"
+  "widgetsA.catalog.disk.label": "ดิสก์",
+  "widgetsA.catalog.diskRead.description": "การอ่านต่อวินาทีของไดรฟ์",
+  "widgetsA.catalog.diskRead.label": "การอ่านดิสก์",
+  "widgetsA.catalog.diskWrite.description": "การเขียนต่อวินาทีของไดรฟ์",
+  "widgetsA.catalog.diskWrite.label": "การเขียนดิสก์",
+  "disk.readMark": "R",
+  "disk.writeMark": "W"
 }

@@ -1,5 +1,8 @@
 {
   "clipboard.clearHistory": "မှတ်တမ်း ရှင်းရန်",
+  "clipboard.head.entries": {
+    "other": "အရာ {count} ခု"
+  },
   "widgetsA.catalog.clipboard.description": "မကြာသေးမီက သင်ကူးထားသည်များ",
   "widgetsA.catalog.clipboard.label": "ကလစ်ဘုတ်",
   "widgetsA.clipboard.clearConfirm.body": "ဤစာရင်းထဲရှိ အရာအားလုံးကို မေ့လိုက်မည်။ ပြန်ပြင်၍ မရပါ၊ ကလစ်ဘုတ်တွင် ယခုရှိသည်ကိုလည်း မပြောင်းပါ။",

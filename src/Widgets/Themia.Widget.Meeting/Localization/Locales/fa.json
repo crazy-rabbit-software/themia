@@ -1,3 +1,14 @@
 {
-  "meeting.none": "چیزی در پیش نیست"
+  "nextMeeting.showPlace": "مکان",
+  "meeting.none": "چیزی در پیش نیست",
+  "upNext.setup.sentence": "برای نمایش رویداد بعدی، حسابی اضافه کنید",
+  "meetings.single.label": "رویداد بعدی",
+  "meetings.single.desc": "رویداد بعدی شما یا رویدادی به انتخاب شما: کی، کجا، با چه کسی، یادداشت‌های آن و دکمه پیوستن",
+  "meetings.which": "رویداد نمایش‌داده‌شده",
+  "meetings.which.next": "رویداد بعدی",
+  "meetings.which.gone": "رویدادی که پایان یافته",
+  "meeting.left": "{time} مانده",
+  "meeting.detail.organizer": "برگزارکننده",
+  "meeting.detail.notes": "یادداشت‌ها",
+  "meeting.picked": "رویداد"
 }

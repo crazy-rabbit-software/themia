@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Sem uso",
+  "networkAdapters.row.link": "conexão de {speed}",
+  "networkAdapters.row.inUse": "{percent} em uso",
+  "networkAdapters.row.session": "{moved} nesta sessão",
+  "networkAdapters.col.adapter": "Adaptador",
+  "networkAdapters.col.received": "Recebidos",
+  "networkAdapters.col.sent": "Enviados",
+  "networkAdapters.label": "Adaptadores de rede",
+  "networkAdapters.desc": "A taxa, o endereço e a velocidade da conexão de cada adaptador"
 }

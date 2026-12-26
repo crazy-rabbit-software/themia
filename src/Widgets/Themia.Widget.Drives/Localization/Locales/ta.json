@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "எதுவும் இணைக்கப்படவில்லை"
+  "drives.nothing": "எதுவும் இணைக்கப்படவில்லை",
+  "drives.head.almostFull": {
+    "one": "{count} நிரம்பப் போகிறது",
+    "other": "{count} நிரம்பப் போகின்றன"
+  },
+  "drives.head.full": {
+    "one": "{count} நிரம்பியது",
+    "other": "{count} நிரம்பியவை"
+  },
+  "drives.row.free": "{space} காலி",
+  "drives.row.full": "{percent} நிரம்பியது",
+  "drives.row.disc": "டிஸ்க், {size}",
+  "drives.row.reading": "படிக்கிறது {rate}",
+  "drives.row.writing": "எழுதுகிறது {rate}",
+  "drives.col.full": "நிரம்பியது",
+  "drives.col.size": "அளவு",
+  "drives.list.label": "இயக்ககங்கள்",
+  "drives.list.desc": "PC இன் வட்டுகளும் டிஸ்க்குகளும், ஒவ்வொன்றும் அதன் இடத்துடன்",
+  "drives.list.none": "காட்ட இயக்ககம் இல்லை",
+  "drives.list.short": "இயக்ககங்கள் இல்லை",
+  "drives.sticks.label": "USB ஸ்டிக்குகள்",
+  "drives.sticks.desc": "செருகப்பட்ட ஒவ்வொரு USB ஸ்டிக், கார்டு, வெளி வட்டு, ‘வெளியேற்று’ உடன்",
+  "drives.shares.label": "நெட்வொர்க் இயக்ககங்கள்",
+  "drives.shares.desc": "மேப் செய்த ஒவ்வொரு நெட்வொர்க் இயக்ககம், அதன் இடத்துடன் அல்லது அதை ஏன் அடைய முடியவில்லை என்பதுடன்",
+  "drives.shares.none": "நெட்வொர்க் இயக்ககம் இல்லை",
+  "drives.shows": "காட்டுவது"
 }

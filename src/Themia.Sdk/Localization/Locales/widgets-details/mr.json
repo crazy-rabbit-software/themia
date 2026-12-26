@@ -39,7 +39,7 @@
   "details.network.noConnection": "कनेक्शन नाही",
   "details.network.downRate": "↓ {rate}",
   "details.network.upRate": "↑ {rate}",
-  "details.disk.freeOf": "{total} पैकी {free} रिकामे",
+  "details.disk.freeOf": "{total} पैकी {free} मोकळे",
   "details.disk.notConnected": "कनेक्ट केलेले नाही",
   "details.battery.charging": "चार्ज होत आहे",
   "details.battery.full": "पूर्ण चार्ज",
@@ -67,6 +67,11 @@
   "details.gpu.clock": "GPU क्लॉक",
   "details.gpu.memoryClock": "मेमरी क्लॉक",
   "details.settings.gpu.adapter.label": "अ‍ॅडॉप्टर",
+  "details.cpu.speed": "स्पीड",
+  "details.memory.inUse": "वापरात",
+  "details.gpu.dedicated": "समर्पित मेमरी",
+  "details.network.download": "डाउनलोड",
+  "details.battery.status": "स्थिती",
   "details.gpu.adapterMissing": "निवडलेला ग्राफिक्स अ‍ॅडॉप्टर येथे नाही",
   "details.gpu.noAdapter": "वाचण्यासाठी ग्राफिक्स अ‍ॅडॉप्टर नाही",
   "details.disk.drive": "ड्राइव्ह",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "क्षमता",
   "details.drive.fileSystem": "फाइल सिस्टम",
   "details.drive.free": "मोकळे",
-  "details.drive.used": "वापरलेले"
+  "details.drive.used": "वापरलेले",
+  "details.drive.type": "प्रकार"
 }

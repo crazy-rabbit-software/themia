@@ -1,8 +1,9 @@
 {
   "stocks.extendedHours": "विस्तारित घंटे",
+  "stocks.menu.useTyped": "“{symbol}” का उपयोग करें",
   "stocks.setup": "एक सिंबल चुनें",
   "stocks.tab.symbols": "सिंबल",
-  "stocks.timeframe": "समय सीमा",
+  "stocks.timeframe": "समयावधि",
   "widgetsC.stocks.noQuote": "उस सिंबल का कोई भाव नहीं",
   "widgetsC.stocks.notSymbol": "\"{symbol}\" सिंबल नहीं है",
   "widgetsC.stocks.period.days": {

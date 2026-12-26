@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "Premier jour de la semaine ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday} {date}",
-  "calendar.setup.sentence": "Ajoutez un compte pour afficher votre calendrier"
+  "calendar.setup.sentence": "Ajoutez un compte pour afficher votre calendrier",
+  "calendar.yearNumbers": "Numéros des jours",
+  "styles.calendar.events": "Événements",
+  "styles.calendar.strip": "Bande de la semaine",
+  "calendar.board.doneShort": "Terminé",
+  "calendar.board.nothing": "Rien aujourd’hui",
+  "calendar.board.freeDay": "Libre",
+  "calendar.desc.month": "Les jours du mois avec vos événements et les anniversaires",
+  "calendar.desc.week": "Les jours de la semaine avec vos événements, leurs heures et leurs noms",
+  "calendar.desc.strip": "Le temps occupé de chaque jour de la semaine",
+  "calendar.desc.day": "Les événements d’une journée dans l’ordre, avec Rejoindre pour les réunions en ligne",
+  "calendar.desc.year": "Les douze mois de l’année",
+  "calendar.desc.agenda": "Ce qui arrive, jour après jour",
+  "calendar.head.today": {
+    "one": "{count} événement aujourd’hui",
+    "other": "{count} événements aujourd’hui"
+  },
+  "calendar.week": "Semaine {number}",
+  "calendar.daysLeft": {
+    "one": "reste {count} jour",
+    "other": "reste {count} jours"
+  },
+  "calendar.nextAt": "Prochain à {time}",
+  "calendar.nextShort": "Prochain {time}",
+  "calendar.nextUntil": "prochain {when}",
+  "calendar.nothingUntil": "Rien avant {day}",
+  "calendar.freeToday": "Libre aujourd’hui",
+  "calendar.free": "libre",
+  "calendar.nothingPlanned": "Rien de prévu",
+  "calendar.daysShort": "{count} j",
+  "calendar.comingAllDay": "À venir, toute la journée",
+  "calendar.birthdayWhen": "anniversaire · {when}",
+  "styles.calendar.blocks": "Blocs",
+  "styles.calendar.names": "Avec les noms",
+  "calendar.day.joinOnly.label": "Réunions en ligne uniquement",
+  "calendar.hours.from": "Début de la journée",
+  "calendar.hours.to": "Fin de la journée",
+  "calendar.shownDays": "Jours de la semaine"
 }

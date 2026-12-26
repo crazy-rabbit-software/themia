@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "প্রতি সেকেন্ডে ডিস্ক রিড ও রাইট",
-  "widgetsA.catalog.disk.label": "ডিস্ক"
+  "widgetsA.catalog.disk.label": "ডিস্ক",
+  "widgetsA.catalog.diskRead.description": "প্রতি সেকেন্ডে একটি ড্রাইভের রিড",
+  "widgetsA.catalog.diskRead.label": "ডিস্ক রিড",
+  "widgetsA.catalog.diskWrite.description": "প্রতি সেকেন্ডে একটি ড্রাইভের রাইট",
+  "widgetsA.catalog.diskWrite.label": "ডিস্ক রাইট",
+  "disk.readMark": "R",
+  "disk.writeMark": "W"
 }

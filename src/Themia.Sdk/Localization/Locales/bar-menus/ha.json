@@ -1,10 +1,11 @@
 {
-  "barMenus.display": "Fuska",
-  "barMenus.display.all": "Duk fuskoki",
-  "barMenus.display.this": "Wannan fuska",
+  "barMenus.display": "Allo",
+  "barMenus.display.all": "Duk alluna",
+  "barMenus.display.this": "Wannan allo",
   "barMenus.viewBar": "Sandar duba",
   "barMenus.viewBar.position": "Matsayi",
   "barMenus.viewBar.size": "Girma",
+  "barMenus.viewBar.onBar": "Duba da ke kan sandar",
   "barMenus.view.deleteQuestion": "A goge “{name}”?",
   "barMenus.view.deleteDetail": "Widget ɗinsa za su tafi tare da shi ({widgets}). Sokewa zai dawo da komai."
 }

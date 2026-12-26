@@ -1,1 +1,24 @@
-{}
+{
+  "deviceBatteries.head.low": "{count} ዝቅተኛ",
+  "deviceBatteries.label": "የመሣሪያ ባትሪዎች",
+  "deviceBatteries.short": "ባትሪዎች",
+  "deviceBatteries.desc": "የእያንዳንዱ የተገናኘ አይጥ፣ ቁልፍ ሰሌዳ፣ የጆሮ ማዳመጫ እና መቆጣጠሪያ ባትሪ",
+  "deviceBatteries.empty": "ባትሪውን የሚዘግብ የተገናኘ መሣሪያ የለም",
+  "deviceBatteries.none": "ባትሪዎች የሉም",
+  "deviceBatteries.failed": "ባትሪዎቹን ማንበብ አልተቻለም",
+  "deviceBatteries.unknown": "ያልታወቀ መሣሪያ",
+  "deviceBatteries.charging": "በመሙላት ላይ",
+  "deviceBatteries.kind.audio": "ኦዲዮ",
+  "deviceBatteries.kind.mouse": "አይጥ",
+  "deviceBatteries.kind.keyboard": "ቁልፍ ሰሌዳ",
+  "deviceBatteries.kind.phone": "ስልክ",
+  "deviceBatteries.kind.gamepad": "መቆጣጠሪያ",
+  "deviceBatteries.kind.pen": "ብዕር",
+  "deviceBatteries.kind.watch": "ሰዓት",
+  "deviceBatteries.col.device": "መሣሪያ",
+  "deviceBatteries.low": "ዝቅተኛ",
+  "deviceBatteries.lowUnder": "ዝቅተኛ፣ ከ{percent} በታች",
+  "deviceBatteries.openSettings": "Bluetooth እና መሣሪያዎችን ክፈት",
+  "deviceBatteries.settings.low": "ዝቅተኛ ባትሪ የሚባለው በ",
+  "deviceBatteries.settings.charging": "በመሙላት ላይ ያሉ መሣሪያዎችን አሳይ"
+}

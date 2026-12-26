@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "Αναγνώσεις και εγγραφές δίσκου ανά δευτερόλεπτο",
-  "widgetsA.catalog.disk.label": "Δίσκος"
+  "widgetsA.catalog.disk.label": "Δίσκος",
+  "widgetsA.catalog.diskRead.description": "Οι αναγνώσεις μιας μονάδας δίσκου ανά δευτερόλεπτο",
+  "widgetsA.catalog.diskRead.label": "Ανάγνωση δίσκου",
+  "widgetsA.catalog.diskWrite.description": "Οι εγγραφές μιας μονάδας δίσκου ανά δευτερόλεπτο",
+  "widgetsA.catalog.diskWrite.label": "Εγγραφή δίσκου",
+  "disk.readMark": "Α",
+  "disk.writeMark": "Ε"
 }

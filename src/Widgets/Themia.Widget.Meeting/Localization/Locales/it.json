@@ -1,3 +1,14 @@
 {
-  "meeting.none": "Nessun impegno in arrivo"
+  "nextMeeting.showPlace": "Luogo",
+  "meeting.none": "Nessun impegno in arrivo",
+  "upNext.setup.sentence": "Aggiungi un account per mostrare il prossimo evento",
+  "meetings.single.label": "Prossimo evento",
+  "meetings.single.desc": "Il prossimo evento o uno scelto da te: quando, dove, con chi, le note e Partecipa",
+  "meetings.which": "Evento mostrato",
+  "meetings.which.next": "Il prossimo evento",
+  "meetings.which.gone": "Un evento già terminato",
+  "meeting.left": "mancano {time}",
+  "meeting.detail.organizer": "Organizzatore",
+  "meeting.detail.notes": "Note",
+  "meeting.picked": "Evento"
 }

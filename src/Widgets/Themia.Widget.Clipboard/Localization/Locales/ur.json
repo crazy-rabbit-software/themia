@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "سرگزشت صاف کریں",
+  "clipboard.head.entries": {
+    "one": "{count} آئٹم",
+    "other": "{count} آئٹمز"
+  },
   "widgetsA.catalog.clipboard.description": "جو آپ نے حال ہی میں کاپی کیا",
   "widgetsA.catalog.clipboard.label": "کلپ بورڈ",
   "widgetsA.clipboard.clearConfirm.body": "اس فہرست کی ہر چیز بھلا دی جاتی ہے۔ اسے کالعدم نہیں کیا جا سکتا، اور اس سے کلپ بورڈ پر موجود چیز نہیں بدلتی۔",

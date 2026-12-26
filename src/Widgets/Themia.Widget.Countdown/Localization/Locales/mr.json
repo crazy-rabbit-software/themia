@@ -1,5 +1,5 @@
 {
-  "countdown.setup": "उलटी गिनतीसाठी तारीख निवडा",
+  "countdown.setup": "काउंटडाउनसाठी तारीख निवडा",
   "widget.countdown.label": "काउंटडाउन",
   "widgetsA.catalog.countdown.description": "तुमच्या एखाद्या महत्त्वाच्या तारखेपर्यंत उरलेला वेळ",
   "widgetsA.countdown.dateTime": "{date}, {time}",
@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "दिवस · तास · मि · से",
   "widgetsA.countdown.fullDateTime": "{date} रोजी {time} वाजता",
   "widgetsA.countdown.justNow": "आत्ताच",
+  "widgetsA.countdown.menu.date": "तारीख",
+  "widgetsA.countdown.menu.nameTooLong": "जास्तीत जास्त {max} वर्ण",
+  "widgetsA.countdown.menu.time": "वेळ",
   "widgetsA.countdown.settings.format.label": "स्वरूप",
   "widgetsA.countdown.settings.name.label": "नाव",
   "widgetsA.countdown.untitled": "शीर्षकहीन"

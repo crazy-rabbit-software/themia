@@ -2,7 +2,21 @@
   "mixer.cfg.activeLabel": "இப்போது இயங்கும் பயன்பாடுகள் மட்டும்",
   "mixer.cfg.iconsLabel": "பயன்பாட்டு ஐகான்கள்",
   "mixer.cfg.systemLabel": "சிஸ்டம் ஒலிகள்",
+  "mixer.countPlaying": {
+    "one": "{count} இயங்குகிறது",
+    "other": "{count} இயங்குகின்றன"
+  },
   "mixer.empty": "எந்தப் பயன்பாடும் ஆடியோவை இயக்கவில்லை",
+  "mixer.head.playing": {
+    "one": "{count} பயன்பாடு இயங்குகிறது",
+    "other": "{count} பயன்பாடுகள் இயங்குகின்றன"
+  },
+  "mixer.noOutput": "வெளியீடு இல்லை",
+  "mixer.noSound": "ஒலி இல்லை",
+  "mixer.noneShort": "எந்தப் பயன்பாடும் இயங்கவில்லை",
+  "mixer.notAvailable": "கிடைக்கவில்லை",
+  "mixer.notConnected": "இணைக்கப்படவில்லை",
+  "mixer.playingWord": "இயங்குகிறது",
   "mixer.systemSounds": "சிஸ்டம் ஒலிகள்",
   "mixer.unknownApp": "அறியப்படாத பயன்பாடு",
   "widgetsA.catalog.mixer.description": "ஒலி இயக்கும் ஒவ்வொரு பயன்பாட்டுக்குமான ஒலியளவு",

@@ -1,5 +1,17 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "drives.drive.desc": "Místo a systém souborů jedné jednotky, i namapované jednotky",
-  "drives.drive.label": "Jednotka"
+  "drives.drive.label": "Jednotka",
+  "drives.usbStick.label": "USB flash disk",
+  "drives.usbStick.desc": "Jeden flash disk, karta nebo externí disk: jeho místo a tlačítko Vysunout",
+  "drives.networkDrive.label": "Síťová jednotka",
+  "drives.networkDrive.desc": "Jedna namapovaná síťová jednotka: její místo, nebo proč není dostupná",
+  "drives.nothingPlugged": "Nic není připojeno",
+  "drives.noShare": "Žádná síťová jednotka",
+  "drives.first": "První dostupná",
+  "drives.shows": "Zobrazuje",
+  "drive.lead.free": "volno {space}",
+  "drive.context.of": "z {space}",
+  "drive.used.alone": "využito",
+  "drive.context.used": "využito {space}"
 }

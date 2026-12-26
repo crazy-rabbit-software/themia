@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "የኃይል ደረጃ",
-  "widget.battery.label": "ባትሪ"
+  "widget.battery.label": "ባትሪ",
+  "battery.lead.left": "{time} ቀርቷል",
+  "battery.lead.toFull": "ለመሙላት {time}",
+  "battery.context.lastsUntil": "እስከ {time} ይቆያል",
+  "battery.context.until": "እስከ {time}",
+  "battery.context.fullAt": "በ{time} ይሞላል",
+  "battery.context.full": "የሚሞላው {time}",
+  "battery.small.fullIn": "በ{time} ውስጥ ይሞላል",
+  "battery.state.pluggedIn": "ተሰክቷል",
+  "battery.aside.used": "{percent} ጥቅም ላይ ውሏል",
+  "battery.aside.gained": "{percent} ተጨምሯል"
 }

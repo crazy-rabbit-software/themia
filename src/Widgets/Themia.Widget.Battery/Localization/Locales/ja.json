@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "充電レベル",
-  "widget.battery.label": "バッテリー"
+  "widget.battery.label": "バッテリー",
+  "battery.lead.left": "残り {time}",
+  "battery.lead.toFull": "満充電まで {time}",
+  "battery.context.lastsUntil": "{time} まで使用可能",
+  "battery.context.until": "{time} まで",
+  "battery.context.fullAt": "{time} に満充電",
+  "battery.context.full": "満充電 {time}",
+  "battery.small.fullIn": "{time}で満充電",
+  "battery.state.pluggedIn": "電源接続",
+  "battery.aside.used": "{percent} 消費",
+  "battery.aside.gained": "{percent} 充電"
 }

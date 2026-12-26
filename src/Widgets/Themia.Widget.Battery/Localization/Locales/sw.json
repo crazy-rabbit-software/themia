@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "Kiwango cha chaji",
-  "widget.battery.label": "Betri"
+  "widget.battery.label": "Betri",
+  "battery.lead.left": "zimebaki {time}",
+  "battery.lead.toFull": "{time} hadi kujaa",
+  "battery.context.lastsUntil": "Itadumu hadi {time}",
+  "battery.context.until": "Hadi {time}",
+  "battery.context.fullAt": "Itajaa saa {time}",
+  "battery.context.full": "Itajaa {time}",
+  "battery.small.fullIn": "Itajaa baada ya {time}",
+  "battery.state.pluggedIn": "Imechomekwa",
+  "battery.aside.used": "{percent} imetumika",
+  "battery.aside.gained": "{percent} imeongezeka"
 }

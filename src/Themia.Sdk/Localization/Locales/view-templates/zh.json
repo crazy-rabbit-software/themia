@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "空视图",
+  "viewTemplates.emptyAbout": "还没有小组件，由你自行添加。",
+  "viewTemplates.focus": "专注",
+  "viewTemplates.focusAbout": "时钟、专注时段、你的任务和一条笔记。",
+  "viewTemplates.day": "我的一天",
+  "viewTemplates.dayAbout": "下一个日程、当天的日程、邮件和任务。",
+  "viewTemplates.pc": "此电脑",
+  "viewTemplates.pcAbout": "处理器、显卡、内存、驱动器和最繁忙的应用。",
+  "viewTemplates.weather": "天气",
+  "viewTemplates.weatherAbout": "当前天气、未来一小时、未来几天、太阳、月亮和空气。",
+  "viewTemplates.music": "音乐",
+  "viewTemplates.musicAbout": "正在播放的内容、声音的图形以及每个应用的音量。",
+  "viewTemplates.news": "新闻和股票",
+  "viewTemplates.newsAbout": "一个新闻源、三只股票和一条名言。",
+  "viewTemplates.files": "文件",
+  "viewTemplates.filesAbout": "下载、最近的文件、剪贴板和驱动器。"
+}

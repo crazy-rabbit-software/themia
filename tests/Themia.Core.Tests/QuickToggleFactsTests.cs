@@ -196,7 +196,7 @@ public sealed class QuickToggleFactsTests
     {
         Assert.Equal("Quiet", QuickToggleFacts.ShortName(Locale.En, QuickToggle.DoNotDisturb));
         Assert.Equal("Ruhe", QuickToggleFacts.ShortName(Locale.De, QuickToggle.DoNotDisturb));
-        Assert.Null(QuickToggleFacts.ShortName(Locale.Fr, QuickToggle.DoNotDisturb));
+        Assert.Equal("Silence", QuickToggleFacts.ShortName(Locale.Fr, QuickToggle.DoNotDisturb));
         Assert.Null(QuickToggleFacts.ShortName(Locale.En, QuickToggle.Wifi));
     }
 

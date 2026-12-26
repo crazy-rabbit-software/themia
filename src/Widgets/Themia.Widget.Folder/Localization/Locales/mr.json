@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "पथ",
   "folderMenu.shellFailed": "Windows या आयटमसाठी ते करू शकले नाही.",
   "folderMenu.zipFailed": "ZIP फाइल तयार करता आली नाही.",
   "folder.colModified": "सुधारित",
@@ -6,7 +7,7 @@
   "folder.colType": "प्रकार",
   "folder.forward": "पुढे",
   "folder.label.label": "फोल्डर",
-  "styles.folder.desc": "फोल्डरमधील फाइल्स यादी, तक्ता, टाइल किंवा आयकॉन म्हणून",
+  "styles.folder.desc": "फोल्डरमधील फाइल्स सूची, तक्ता, टाइल किंवा आयकॉन म्हणून",
   "styles.folder.label": "फोल्डर",
   "widgetsB.folder.colCloud": "क्लाउड",
   "widgetsB.folder.colGit": "Git",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "उलटा क्रम",
   "widgetsB.settings.folder.sortBy.label": "यानुसार क्रमवारी",
   "recentFiles.remove": "सूचीतून काढा",
-  "recentFiles.desc": "तुम्ही अलीकडे उघडलेल्या फायली",
+  "fileList.dateOpened": "उघडल्याची तारीख",
+  "fileList.colOpened": "उघडले",
+  "recentFiles.desc": "तुम्ही अलीकडे उघडलेल्या फाइल्स",
   "recentFiles.empty": "अलीकडे काहीही उघडले नाही",
-  "recentFiles.label": "अलीकडील फायली",
+  "recentFiles.label": "अलीकडील फाइल्स",
   "recentFiles.unreadable": "Windows चे अलीकडील आयटम वाचता आले नाहीत",
-  "fileQuery.subfolders": "सबफोल्डर समाविष्ट करा"
+  "recentFiles.source": "Windows च्या सूचीनुसार शेवटी उघडलेल्या फाइल्स",
+  "fileQuery.label": "फाइल क्वेरी",
+  "fileQuery.desc": "तुम्ही निवडलेल्या फोल्डरमधील ज्या फाइल्सची नावे नमुन्याशी जुळतात त्या, जसे की प्रत्येक .pptx",
+  "fileQuery.setup": "कुठे शोधायचे आणि कोणत्या फाइल्स दाखवायच्या ते निवडा",
+  "fileQuery.setup.folders": "ज्यात शोधायचे ते फोल्डर निवडा",
+  "fileQuery.setup.files": "कोणत्या फाइल्स दाखवायच्या ते सांगा, जसे की *.pptx",
+  "fileQuery.lookIn": "येथे शोधा",
+  "fileQuery.lookIn.empty": "अद्याप फोल्डर नाही",
+  "fileQuery.lookIn.add": "फोल्डर जोडा…",
+  "fileQuery.files": "फाइल्स",
+  "fileQuery.files.empty": "कोणत्या फाइल्स दाखवायच्या ते टाइप करा, जसे की *.pptx",
+  "fileQuery.files.invalid": "फाइलच्या नावात \\ / : \" < > किंवा | असू शकत नाही",
+  "fileQuery.files.tooMany": "20 पेक्षा जास्त नमुने नको",
+  "fileQuery.files.tooLong": "400 पेक्षा जास्त वर्ण नको",
+  "fileQuery.failed": "शोध अयशस्वी झाला",
+  "fileQuery.nothing": "कोणतीही फाइल जुळत नाही",
+  "fileQuery.nothing.capped": "शोध मर्यादेपर्यंत पोहोचेपर्यंत काहीही जुळले नाही",
+  "fileQuery.capped": "शोध मर्यादेपर्यंत पोहोचला: आणखी फाइल्स असू शकतात",
+  "fileQuery.capped.tip": "शोध 5,000 फाइल्स किंवा 20,000 फोल्डरवर थांबतो. कमी फोल्डर निवडा किंवा फाइल्सची नावे अधिक नेमकी द्या.",
+  "fileQuery.more": {
+    "one": "आणखी {count} फाइल",
+    "other": "आणखी {count} फाइल्स"
+  },
+  "fileQuery.missing": {
+    "one": "{count} फोल्डर सापडले नाही",
+    "other": "{count} फोल्डर सापडली नाहीत"
+  },
+  "fileQuery.missing.tip": "ज्यात शोधले जाते त्यांपैकी एक फोल्डर सध्या तेथे नाही. या फाइल्स इतर फोल्डरमधील आहेत.",
+  "fileQuery.subfolders": "सबफोल्डर समाविष्ट करा",
+  "folder.changedToday": {
+    "one": "आज {files} बदलली",
+    "other": "आज {files} बदलल्या"
+  },
+  "folder.empty": "हे फोल्डर रिकामे आहे",
+  "folder.items": {
+    "one": "{items} आयटम",
+    "other": "{items} आयटम"
+  },
+  "folder.items.many": "{count}+ आयटम",
+  "folder.items.none": "रिकामे",
+  "folder.choose": "फोल्डर निवडा",
+  "folder.notFound": "{folder} फोल्डर सापडले नाही",
+  "fileQuery.inFolder": "{files} · {folder}",
+  "fileQuery.inFolders": {
+    "one": "{count} फोल्डरमध्ये {files}",
+    "other": "{count} फोल्डरमध्ये {files}"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint फाइल्स",
+  "fileQuery.kind.excel": "Excel फाइल्स",
+  "fileQuery.kind.word": "Word फाइल्स",
+  "fileQuery.kind.pdf": "PDF फाइल्स",
+  "fileQuery.kind.text": "मजकूर फाइल्स",
+  "fileQuery.kind.jpg": "JPG फाइल्स",
+  "fileQuery.kind.png": "PNG फाइल्स",
+  "fileQuery.kind.other": "{extension} फाइल्स",
+  "fileQuery.missing.one": "{folder} सापडले नाही"
 }

@@ -8,5 +8,8 @@
   "stopwatch.reset": "Redefinir",
   "stopwatch.lapNumber": "Volta {n}",
   "stopwatch.noLaps": "Nenhuma volta ainda",
-  "stopwatch.paused": "Pausado"
+  "stopwatch.paused": "Pausado",
+  "stopwatch.lapTime": "Volta {n}, {time}",
+  "stopwatch.pausedLapTime": "Pausado, volta {n}, {time}",
+  "stopwatch.pausedLap": "Pausado, volta {n}"
 }

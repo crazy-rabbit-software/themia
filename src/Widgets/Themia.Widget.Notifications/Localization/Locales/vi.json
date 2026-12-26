@@ -13,6 +13,13 @@
   "panels.notifications.openSettings": "Mở cài đặt",
   "panels.notifications.unspecified": "Cho phép Themia đọc thông báo của bạn",
   "panels.notifications.unsupported": "Phiên bản Windows này không có danh sách thông báo để đọc",
+  "notifications.byApp": "Nhóm theo ứng dụng",
+  "notifications.part.title": "Tiêu đề",
+  "notifications.part.subtitle": "Nội dung",
+  "notifications.part.end": "Giờ",
+  "notifications.head.count": {
+    "other": "{count} thông báo"
+  },
   "notifications.head.new": {
     "other": "{count} mới"
   },

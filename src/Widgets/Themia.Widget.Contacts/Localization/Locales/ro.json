@@ -6,5 +6,18 @@
   "widgetsA.catalog.contacts.description": "Persoane din agendele tale Microsoft și CardDAV",
   "widgetsA.contacts.none": "Niciun contact",
   "widgetsA.contacts.readFailed": "Contactele nu au putut fi citite. Vezi themia.log.",
-  "contacts.setup.sentence": "Adaugă un cont ca să-ți afișezi contactele"
+  "contacts.setup.sentence": "Adaugă un cont ca să-ți afișezi contactele",
+  "contacts.setup.person": "Alege o persoană",
+  "contacts.part.role": "Funcție",
+  "contacts.part.company": "Companie",
+  "contacts.pick": "Nicio persoană aleasă",
+  "contacts.single.label": "Contact",
+  "contacts.single.desc": "O persoană aleasă de tine, pentru mesaje sau apeluri",
+  "contacts.write": "Scrie",
+  "contacts.noWays": "Niciun telefon sau e-mail",
+  "contacts.head.people": {
+    "one": "{count} persoană",
+    "few": "{count} persoane",
+    "other": "{count} de persoane"
+  }
 }

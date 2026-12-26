@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "아이콘 추가",
+  "iconGallery.hint": "아이콘을 클릭하거나 끌어서 추가하세요",
+  "iconGallery.hintShort": "클릭하거나 끌어서 추가",
+  "iconGallery.shortcut": "바로 가기",
+  "iconGallery.own": "파일, 앱 또는 웹 사이트",
+  "iconGallery.drives": "드라이브",
+  "iconGallery.devices": "장치",
+  "iconGallery.wifi": "Wi-Fi 네트워크",
+  "iconGallery.adapters": "네트워크 어댑터",
+  "iconGallery.placed": "이 보기에 있음",
+  "iconGallery.system": "시스템",
+  "iconGallery.quickSettings": "빠른 설정",
+  "iconGallery.power": "전원",
+  "iconGallery.weather": "날씨",
+  "iconGallery.markets": "시장",
+  "iconGallery.calendarMail": "일정, 메일 및 연락처",
+  "iconGallery.music": "음악"
+}

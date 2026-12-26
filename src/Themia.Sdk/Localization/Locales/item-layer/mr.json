@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "आयटमची पार्श्वभूमी",
   "shell.items.text": "आयटम मजकुराचा रंग",
   "shell.fill.transparent": "पारदर्शक",
   "shell.fill.opacity": "अपारदर्शकता",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "पार्श्वभूमी प्रतिमा",
+  "shell.fill.imageChoose": "प्रतिमा निवडा…",
+  "shell.fill.imageRemove": "प्रतिमा काढा",
+  "shell.ground.card": "कार्ड",
+  "shell.ground.needsCard": "लेआउट टॅबवर पार्श्वभूमी “कार्ड” वर सेट असणे आवश्यक आहे",
+  "shell.ground.noCards": "विजेट पार्श्वभूमी पारदर्शक आहे: कार्ड नाही"
 }

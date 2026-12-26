@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "空のビュー",
+  "viewTemplates.emptyAbout": "ウィジェットはまだありません。自由に追加してください。",
+  "viewTemplates.focus": "集中",
+  "viewTemplates.focusAbout": "時計、フォーカス セッション、タスク、メモ。",
+  "viewTemplates.day": "マイ デイ",
+  "viewTemplates.dayAbout": "次の予定、今日の予定、メール、タスク。",
+  "viewTemplates.pc": "この PC",
+  "viewTemplates.pcAbout": "プロセッサー、グラフィックス、メモリ、ドライブ、負荷の高いアプリ。",
+  "viewTemplates.weather": "天気",
+  "viewTemplates.weatherAbout": "現在、この先 1 時間、今後数日間、太陽、月、空気。",
+  "viewTemplates.music": "音楽",
+  "viewTemplates.musicAbout": "再生中の曲、その音の波形、各アプリの音量。",
+  "viewTemplates.news": "ニュースと株価",
+  "viewTemplates.newsAbout": "ニュース フィード、3 つの銘柄、名言。",
+  "viewTemplates.files": "ファイル",
+  "viewTemplates.filesAbout": "ダウンロード、最近使ったファイル、クリップボード、ドライブ。"
+}

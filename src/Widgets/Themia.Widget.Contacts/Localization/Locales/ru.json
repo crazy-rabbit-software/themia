@@ -6,5 +6,19 @@
   "widgetsA.catalog.contacts.description": "Люди из адресных книг Microsoft и CardDAV",
   "widgetsA.contacts.none": "Нет контактов",
   "widgetsA.contacts.readFailed": "Не удалось прочитать контакты. См. themia.log.",
-  "contacts.setup.sentence": "Добавьте учётную запись, чтобы видеть контакты"
+  "contacts.setup.sentence": "Добавьте учетную запись, чтобы видеть контакты",
+  "contacts.setup.person": "Выбрать человека",
+  "contacts.part.role": "Должность",
+  "contacts.part.company": "Компания",
+  "contacts.pick": "Никто не выбран",
+  "contacts.single.label": "Контакт",
+  "contacts.single.desc": "Один выбранный вами человек, чтобы написать или позвонить",
+  "contacts.write": "Написать",
+  "contacts.noWays": "Нет телефона и эл. почты",
+  "contacts.head.people": {
+    "one": "{count} человек",
+    "few": "{count} человека",
+    "many": "{count} человек",
+    "other": "{count} человека"
+  }
 }

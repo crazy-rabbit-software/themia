@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "ಉಂಗುರ",
   "styles.audioVisualizer.showPlaying": "ಏನು ಪ್ಲೇ ಆಗುತ್ತಿದೆ",
   "styles.audioVisualizer.wave": "ಅಲೆ",
-  "widgetsC.visualizer.unavailable": "ಆಡಿಯೊ ಔಟ್‌ಪುಟ್ ಲಭ್ಯವಿಲ್ಲ"
+  "widgetsC.visualizer.unavailable": "ಆಡಿಯೊ ಔಟ್‌ಪುಟ್ ಲಭ್ಯವಿಲ್ಲ",
+  "widgetsC.visualizer.unavailableShort": "ಆಡಿಯೊ ಔಟ್‌ಪುಟ್ ಇಲ್ಲ",
+  "widgetsC.visualizer.unavailableLeast": "ಆಡಿಯೊ ಇಲ್ಲ"
 }

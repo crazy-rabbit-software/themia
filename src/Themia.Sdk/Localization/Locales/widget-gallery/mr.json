@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "विजेट गॅलरी",
+  "widgetGallery.categories": "श्रेणी",
+  "widgetGallery.results": "परिणाम",
+  "widgetGallery.hint": "विजेट जोडण्यासाठी त्यावर क्लिक करा किंवा ते ड्रॅग करा",
+  "widgetGallery.hintShort": "जोडण्यासाठी क्लिक किंवा ड्रॅग करा",
+  "widgetGallery.cards": "कार्ड",
+  "widgetGallery.edit": "गॅलरी संपादित करा",
+  "widgetGallery.editDone": "संपादन पूर्ण",
+  "widgetGallery.editSave": "जतन करा",
+  "widgetGallery.editUndo": "पूर्ववत करा",
+  "widgetGallery.editRedo": "पुन्हा करा",
+  "widgetGallery.editAddColumn": "स्तंभ जोडा",
+  "widgetGallery.editRemoveColumn": "स्तंभ काढा",
+  "widgetGallery.editColumnEdge": "स्तंभाची रुंदी सेट करण्यासाठी ड्रॅग करा",
+  "widgetGallery.editColumnWidth": "स्तंभाची रुंदी (ब्लॉकमध्ये)",
+  "widgetGallery.editNarrower": "एक ब्लॉक अरुंद",
+  "widgetGallery.editWider": "एक ब्लॉक रुंद",
+  "widgetGallery.editBlocks": {
+    "one": "{count} ब्लॉक",
+    "other": "{count} ब्लॉक"
+  },
+  "widgetGallery.editAddSection": "विभाग जोडा",
+  "widgetGallery.editRemoveSection": "विभाग काढा",
+  "widgetGallery.editSectionUp": "विभाग वर हलवा",
+  "widgetGallery.editSectionDown": "विभाग खाली हलवा",
+  "widgetGallery.editTitle": "विभागाचे शीर्षक",
+  "widgetGallery.editAddWidget": "विजेट जोडा",
+  "widgetGallery.editRemoveWidget": "विजेट काढा",
+  "widgetGallery.editResize": "आकार बदलण्यासाठी ड्रॅग करा",
+  "widgetGallery.editNotPlaced": "अद्याप ठेवलेले नाही",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} टॅब जतन केलेला नाही",
+    "other": "{count} टॅब जतन केलेले नाहीत"
+  },
+  "widgetGallery.editSaved": "जतन केले",
+  "widgetGallery.editNoSource": "सोर्स ट्री या PC वर नाही"
+}

@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}, ní {time}",
   "alarm.desc": "Ó ń dún ní àkókò tí o yàn, lẹ́ẹ̀kan tàbí ní àwọn ọjọ́ tí o yàn",
   "alarm.label": "Aago ìjìdìde",
-  "alarm.settings.namePlaceholder": "Orúkọ (àṣàyàn)",
+  "alarm.menu.nameTooLong": "Kò gbọ́dọ̀ ju lẹ́tà {max} lọ",
+  "alarm.offDays": "Ó wà ní pípa, {days} tó bá tàn",
+  "alarm.offEveryDay": "Ó wà ní pípa, ojoojúmọ́ tó bá tàn",
+  "alarm.offWeekdays": "Ó wà ní pípa, ọjọ́ iṣẹ́ tó bá tàn",
+  "alarm.offWeekends": "Ó wà ní pípa, òpin ọ̀sẹ̀ tó bá tàn",
+  "alarm.ringingNow": "Ó ń dún báyìí",
   "alarm.settings.name.label": "Orúkọ",
+  "alarm.settings.namePlaceholder": "Orúkọ (kò pọn dandan)",
   "alarm.settings.on.label": "Títàn",
   "alarm.settings.repeat": "Ó ń tún dún ní",
   "alarm.settings.repeat.desc": "Kò sí èyí tí a yàn: yóò dún lẹ́ẹ̀kan",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "Àkókò",
   "alarm.settings.volume.label": "Ìwọ̀n ohùn",
   "alarm.settings.whileRunning": "Aago ìjìdìde máa ń dún kìkì nígbà tí Themia bá ń ṣiṣẹ́. Èyí tí àkókò rẹ̀ bá tó nígbà tí PC ń sùn yóò dún nígbà tí ó bá jí, tí ìyẹn bá wà láàárín ìṣẹ́jú márùn-ún.",
+  "alarm.snoozeFor": "Sún síwájú {duration}",
+  "alarm.snoozed": "A sún un síwájú",
+  "alarm.snoozedFirst": "A sún un síwájú, ó kọ́kọ́ dún {time}",
   "alarm.switchOff": "Pa {name}",
-  "alarm.switchOn": "Tàn {name}"
+  "alarm.switchOn": "Tan {name}"
 }

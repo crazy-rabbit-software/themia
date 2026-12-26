@@ -1,5 +1,4 @@
 {
-  "$englishOnly": ["widgetsA.calendar.settings.calendars"],
   "widgetsA.calendar.birthdayOf": "Birthday: {name}",
   "widgetsA.calendar.color.blue": "Blue",
   "widgetsA.calendar.color.green": "Green",

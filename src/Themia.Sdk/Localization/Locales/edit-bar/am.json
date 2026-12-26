@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "አቀማመጥ"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "የሚያሳየው",
+  "editBar.page.contentTab": "ይዘት",
+  "editBar.page.layoutTab": "አቀማመጥ",
+  "editBar.page.errors": "ችግሮች",
+  "editBar.page.found": "{count} ተገኝተዋል"
 }

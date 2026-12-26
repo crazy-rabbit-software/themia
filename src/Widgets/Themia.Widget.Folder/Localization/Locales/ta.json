@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "பாதை",
   "folderMenu.shellFailed": "இந்த உருப்படிக்கு Windows அதைச் செய்ய முடியவில்லை.",
   "folderMenu.zipFailed": "ZIP கோப்பை உருவாக்க முடியவில்லை.",
   "folder.colModified": "மாற்றியது",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "தலைகீழ் வரிசை",
   "widgetsB.settings.folder.sortBy.label": "வரிசைப்படுத்து",
   "recentFiles.remove": "பட்டியலிலிருந்து அகற்று",
+  "fileList.dateOpened": "திறந்த தேதி",
+  "fileList.colOpened": "திறந்தது",
   "recentFiles.desc": "நீங்கள் கடைசியாகத் திறந்த கோப்புகள்",
   "recentFiles.empty": "சமீபத்தில் எதுவும் திறக்கப்படவில்லை",
   "recentFiles.label": "சமீபத்திய கோப்புகள்",
   "recentFiles.unreadable": "Windows இன் சமீபத்திய உருப்படிகளைப் படிக்க முடியவில்லை",
-  "fileQuery.subfolders": "துணைக் கோப்புறைகளையும் சேர்"
+  "recentFiles.source": "கடைசியாகத் திறந்ததாக Windows பட்டியலிடும் கோப்புகள்",
+  "fileQuery.label": "கோப்பு வினவல்",
+  "fileQuery.desc": "நீங்கள் தேர்ந்தெடுக்கும் கோப்புறைகளில், எல்லா .pptx கோப்புகள் போன்று, பெயர் ஒரு வடிவத்துடன் பொருந்தும் கோப்புகள்",
+  "fileQuery.setup": "எங்கே தேட வேண்டும், எந்தக் கோப்புகளைக் காட்ட வேண்டும் எனத் தேர்ந்தெடுக்கவும்",
+  "fileQuery.setup.folders": "தேட வேண்டிய கோப்புறைகளைத் தேர்ந்தெடுக்கவும்",
+  "fileQuery.setup.files": "எந்தக் கோப்புகளைக் காட்ட வேண்டும் எனக் கூறவும், எ.கா. *.pptx",
+  "fileQuery.lookIn": "தேடும் இடம்",
+  "fileQuery.lookIn.empty": "இன்னும் கோப்புறை இல்லை",
+  "fileQuery.lookIn.add": "கோப்புறையைச் சேர்…",
+  "fileQuery.files": "கோப்புகள்",
+  "fileQuery.files.empty": "காட்ட வேண்டிய கோப்புகளைத் தட்டச்சு செய்யவும், எ.கா. *.pptx",
+  "fileQuery.files.invalid": "கோப்புப் பெயரில் \\ / : \" < > அல்லது | இருக்கக்கூடாது",
+  "fileQuery.files.tooMany": "20 வடிவங்களுக்கு மேல் கூடாது",
+  "fileQuery.files.tooLong": "400 எழுத்துகளுக்கு மேல் கூடாது",
+  "fileQuery.failed": "தேடல் தோல்வியடைந்தது",
+  "fileQuery.nothing": "எந்தக் கோப்பும் பொருந்தவில்லை",
+  "fileQuery.nothing.capped": "தேடல் வரம்பை அடையும் வரை எதுவும் பொருந்தவில்லை",
+  "fileQuery.capped": "தேடல் அதன் வரம்பை அடைந்தது: மேலும் இருக்கலாம்",
+  "fileQuery.capped.tip": "தேடல் 5,000 கோப்புகள் அல்லது 20,000 கோப்புறைகளில் முடியும். குறைவான கோப்புறைகளைத் தேர்ந்தெடுக்கவும், அல்லது கோப்புகளின் பெயரை இன்னும் துல்லியமாகக் குறிப்பிடவும்.",
+  "fileQuery.more": {
+    "one": "மேலும் {count} கோப்பு",
+    "other": "மேலும் {count} கோப்புகள்"
+  },
+  "fileQuery.missing": {
+    "one": "{count} கோப்புறை கிடைக்கவில்லை",
+    "other": "{count} கோப்புறைகள் கிடைக்கவில்லை"
+  },
+  "fileQuery.missing.tip": "இது தேடும் ஒரு கோப்புறை இப்போது அங்கு இல்லை. கோப்புகள் மற்ற கோப்புறைகளில் உள்ளவை.",
+  "fileQuery.subfolders": "துணைக் கோப்புறைகளையும் சேர்",
+  "folder.changedToday": {
+    "one": "இன்று {files} மாறியது",
+    "other": "இன்று {files} மாறின"
+  },
+  "folder.empty": "இந்தக் கோப்புறை காலியாக உள்ளது",
+  "folder.items": {
+    "one": "{items} உருப்படி",
+    "other": "{items} உருப்படிகள்"
+  },
+  "folder.items.many": "{count}+ உருப்படிகள்",
+  "folder.items.none": "காலி",
+  "folder.choose": "ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்",
+  "folder.notFound": "{folder} கோப்புறை கிடைக்கவில்லை",
+  "fileQuery.inFolder": "{files} · {folder}",
+  "fileQuery.inFolders": {
+    "one": "{count} கோப்புறையில் {files}",
+    "other": "{count} கோப்புறைகளில் {files}"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint கோப்புகள்",
+  "fileQuery.kind.excel": "Excel கோப்புகள்",
+  "fileQuery.kind.word": "Word கோப்புகள்",
+  "fileQuery.kind.pdf": "PDF கோப்புகள்",
+  "fileQuery.kind.text": "உரைக் கோப்புகள்",
+  "fileQuery.kind.jpg": "JPG கோப்புகள்",
+  "fileQuery.kind.png": "PNG கோப்புகள்",
+  "fileQuery.kind.other": "{extension} கோப்புகள்",
+  "fileQuery.missing.one": "{folder} கிடைக்கவில்லை"
 }

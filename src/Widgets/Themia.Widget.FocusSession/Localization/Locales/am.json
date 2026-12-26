@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "ርዝመት",
   "panels.focus.quietLabel": "አትረብሽን አብራ",
   "panels.focus.start": "ጀምር",
-  "panels.focus.windows": "የWindows የትኩረት ክፍለ ጊዜ በርቷል"
+  "panels.focus.windows": "የWindows የትኩረት ክፍለ ጊዜ በርቷል",
+  "focusSession.short": "ትኩረት",
+  "focusSession.windowsShort": "በWindows በርቷል",
+  "focusSession.ends": "{time} ያበቃል",
+  "focusSession.until": "እስከ {time}",
+  "focusSession.untilNotMuted": "እስከ {time}፣ ድምፁ አልጠፋም",
+  "focusSession.notMuted": "ድምፁ አልጠፋም",
+  "focusSession.wouldEnd": "የሚያበቃው {time} ይሆናል"
 }

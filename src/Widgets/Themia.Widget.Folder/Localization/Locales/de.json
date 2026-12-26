@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "Pfad",
   "folderMenu.shellFailed": "Windows konnte das für dieses Element nicht ausführen.",
   "folderMenu.zipFailed": "Die ZIP-Datei konnte nicht erstellt werden.",
   "folder.colModified": "Geändert",
@@ -17,7 +18,7 @@
     "one": "{count} weiteres im Explorer…",
     "other": "{count} weitere im Explorer…"
   },
-  "widgetsB.folder.noMatches": "Hier passt nichts",
+  "widgetsB.folder.noMatches": "Keine Treffer in diesem Ordner",
   "widgetsB.folder.orderAscTip": "Reihenfolge: A bis Z (zum Umkehren klicken)",
   "widgetsB.folder.orderDescTip": "Reihenfolge: Z bis A (zum Umkehren klicken)",
   "widgetsB.folder.recycleMany": {
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "Umgekehrte Reihenfolge",
   "widgetsB.settings.folder.sortBy.label": "Sortieren nach",
   "recentFiles.remove": "Aus Liste entfernen",
+  "fileList.dateOpened": "Öffnungsdatum",
+  "fileList.colOpened": "Geöffnet",
   "recentFiles.desc": "Die zuletzt geöffneten Dateien",
   "recentFiles.empty": "Zuletzt nichts geöffnet",
   "recentFiles.label": "Zuletzt verwendet",
   "recentFiles.unreadable": "Die zuletzt verwendeten Elemente von Windows konnten nicht gelesen werden",
-  "fileQuery.subfolders": "Unterordner einbeziehen"
+  "recentFiles.source": "Die Dateien, die Windows als zuletzt geöffnet führt",
+  "fileQuery.label": "Dateiabfrage",
+  "fileQuery.desc": "Die Dateien in den gewählten Ordnern, deren Name zu einem Muster passt, etwa alle .pptx",
+  "fileQuery.setup": "Auswählen, wo gesucht wird und welche Dateien angezeigt werden",
+  "fileQuery.setup.folders": "Ordner auswählen, in denen gesucht wird",
+  "fileQuery.setup.files": "Angeben, welche Dateien angezeigt werden, z. B. *.pptx",
+  "fileQuery.lookIn": "Suchen in",
+  "fileQuery.lookIn.empty": "Noch kein Ordner",
+  "fileQuery.lookIn.add": "Ordner hinzufügen…",
+  "fileQuery.files": "Dateien",
+  "fileQuery.files.empty": "Gib ein, welche Dateien angezeigt werden, z. B. *.pptx",
+  "fileQuery.files.invalid": "Ein Dateiname darf keines dieser Zeichen enthalten: \\ / : \" < > |",
+  "fileQuery.files.tooMany": "Höchstens 20 Muster",
+  "fileQuery.files.tooLong": "Höchstens 400 Zeichen",
+  "fileQuery.failed": "Die Suche ist fehlgeschlagen",
+  "fileQuery.nothing": "Keine passende Datei",
+  "fileQuery.nothing.capped": "Kein Treffer, bevor die Suche ihre Grenze erreichte",
+  "fileQuery.capped": "Die Suche hat ihre Grenze erreicht: Es kann weitere geben",
+  "fileQuery.capped.tip": "Die Suche endet bei 5000 Dateien oder 20 000 Ordnern. Wähle weniger Ordner oder grenze die Dateinamen genauer ein.",
+  "fileQuery.more": {
+    "one": "{count} weitere Datei",
+    "other": "{count} weitere Dateien"
+  },
+  "fileQuery.missing": {
+    "one": "{count} Ordner nicht gefunden",
+    "other": "{count} Ordner nicht gefunden"
+  },
+  "fileQuery.missing.tip": "Ein durchsuchter Ordner ist gerade nicht da. Die Dateien stammen aus den anderen.",
+  "fileQuery.subfolders": "Unterordner einbeziehen",
+  "folder.changedToday": {
+    "one": "{files} heute geändert",
+    "other": "{files} heute geändert"
+  },
+  "folder.empty": "Dieser Ordner ist leer",
+  "folder.items": {
+    "one": "{items} Element",
+    "other": "{items} Elemente"
+  },
+  "folder.items.many": "{count}+ Elemente",
+  "folder.items.none": "Leer",
+  "folder.choose": "Ordner auswählen",
+  "folder.notFound": "Der Ordner {folder} wurde nicht gefunden",
+  "fileQuery.inFolder": "{files} in {folder}",
+  "fileQuery.inFolders": {
+    "one": "{files} in {count} Ordner",
+    "other": "{files} in {count} Ordnern"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint-Dateien",
+  "fileQuery.kind.excel": "Excel-Dateien",
+  "fileQuery.kind.word": "Word-Dateien",
+  "fileQuery.kind.pdf": "PDF-Dateien",
+  "fileQuery.kind.text": "Textdateien",
+  "fileQuery.kind.jpg": "JPG-Dateien",
+  "fileQuery.kind.png": "PNG-Dateien",
+  "fileQuery.kind.other": "{extension}-Dateien",
+  "fileQuery.missing.one": "{folder} wurde nicht gefunden"
 }

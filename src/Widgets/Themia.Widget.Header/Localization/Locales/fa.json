@@ -1,2 +1,10 @@
 {
+  "header.label": "سرعنوان",
+  "header.desc": "عنوانی بالای ویجت‌های شما",
+  "header.title": "عنوان",
+  "header.titleDefault": "عنوان",
+  "header.caption": "زیرعنوان",
+  "header.icon": "نماد",
+  "header.noIcon": "هیچ‌کدام",
+  "header.sampleTitle": "روز من"
 }

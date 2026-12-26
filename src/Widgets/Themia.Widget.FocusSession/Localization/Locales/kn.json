@@ -3,7 +3,14 @@
   "panels.focus.end": "ಸೆಷನ್ ಕೊನೆಗೊಳಿಸು",
   "panels.focus.label": "ಫೋಕಸ್ ಸೆಷನ್",
   "panels.focus.lengthLabel": "ಅವಧಿ",
-  "panels.focus.quietLabel": "ತೊಂದರೆ ನೀಡಬೇಡಿ ಆನ್ ಮಾಡು",
+  "panels.focus.quietLabel": "“ತೊಂದರೆ ನೀಡಬೇಡಿ” ಆನ್ ಮಾಡು",
   "panels.focus.start": "ಪ್ರಾರಂಭಿಸು",
-  "panels.focus.windows": "Windows ಫೋಕಸ್ ಸೆಷನ್ ಚಾಲನೆಯಲ್ಲಿದೆ"
+  "panels.focus.windows": "Windows ಫೋಕಸ್ ಸೆಷನ್ ಚಾಲನೆಯಲ್ಲಿದೆ",
+  "focusSession.short": "ಫೋಕಸ್",
+  "focusSession.windowsShort": "Windows ನಲ್ಲಿ ಆನ್",
+  "focusSession.ends": "{time} ಕ್ಕೆ ಮುಗಿಯುತ್ತದೆ",
+  "focusSession.until": "{time} ವರೆಗೆ",
+  "focusSession.untilNotMuted": "{time} ವರೆಗೆ, ಮ್ಯೂಟ್ ಆಗಿಲ್ಲ",
+  "focusSession.notMuted": "ಮ್ಯೂಟ್ ಆಗಿಲ್ಲ",
+  "focusSession.wouldEnd": "{time} ಕ್ಕೆ ಮುಗಿಯಲಿದೆ"
 }

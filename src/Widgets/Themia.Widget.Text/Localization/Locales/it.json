@@ -1,1 +1,9 @@
-{}
+{
+  "text.label": "Testo",
+  "text.desc": "Le tue parole, grandi o piccole",
+  "text.why": "Aggiungi le tue parole",
+  "text.weight": "Spessore",
+  "text.semibold": "Semigrassetto",
+  "text.regular": "Normale",
+  "text.sample": "Torno alle 14:00\nPranzo, poi il dentista."
+}

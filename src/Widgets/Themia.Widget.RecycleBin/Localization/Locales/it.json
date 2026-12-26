@@ -5,5 +5,8 @@
     "other": "{count} elementi"
   },
   "recycleBin.emptyEllipsis": "Svuota Cestino…",
-  "widgetsC.location.recycleBin": "Cestino"
+  "widgetsC.location.recycleBin": "Cestino",
+  "recycleBin.counting": "Conteggio…",
+  "recycleBin.emptyWord": "Vuoto",
+  "recycleBin.short": "Cestino"
 }

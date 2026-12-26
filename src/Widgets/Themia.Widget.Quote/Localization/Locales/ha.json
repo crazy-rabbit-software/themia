@@ -4,6 +4,7 @@
   "quote.shuffle": "Gauraya",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "Nuna wata magana",
+  "widgetsC.quote.menu.author": "Marubuci…",
   "widgetsC.quote.settings.quotes": "Maganganu",
   "widgetsC.quote.settings.emptyList": "Babu sauran maganganu. Widget ɗin zai faɗi haka har sai an ƙara ɗaya.",
   "widgetsC.quote.settings.add.title": "Ƙara magana",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "Sake gaurayawa",
   "widgetsC.quote.settings.cadence.manual": "Sai an danna kawai",
   "widgetsC.quote.settings.cadence.hourly": "Kowace awa",
-  "widgetsC.quote.settings.cadence.daily": "Kowace rana"
+  "widgetsC.quote.settings.cadence.daily": "Kowace rana",
+  "quote.copy": "Kwafi magana",
+  "quote.none": "Babu magana"
 }

@@ -19,6 +19,8 @@
   "widgetsC.tasks.error.forbidden": "Wannan asusu bai bari Themia ta karanta ayyukansa ba. Sake shiga don ba da izini.",
   "widgetsC.tasks.error.notFound": "Wannan jerin ayyuka ba ya nan kuma. Zaɓi wani a menu na wannan widget a yanayin gyara.",
   "widgetsC.tasks.highPriority": "Babban fifiko",
+  "widgetsC.tasks.readOnly": "Karantawa kawai a nan: canza shi a manhajar da yake daidaitawa da ita",
+  "widgetsC.tasks.settings.readOnlyNote": "Ayyuka daga {account} na karantawa ne kawai a nan. Yi musu alama, canza su ko ƙara su a manhajar da suke daidaitawa da ita.",
   "widgetsC.tasks.listEmpty": "Babu ayyuka a wannan jeri tukuna",
   "widgetsC.tasks.loading": "Ana lodin ayyuka…",
   "widgetsC.tasks.markNotDone": "Yi alama ba a yi ba",
@@ -43,11 +45,15 @@
   "widgetsC.tasks.settings.dueFilter.label": "Ranar ƙarshe",
   "widgetsC.tasks.settings.dueFilter.noDate": "Babu ranar ƙarshe",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Wannan mako",
+  "widgetsC.tasks.settings.addTo.label": "Ƙara zuwa",
+  "widgetsC.tasks.settings.editLists": "Gyara jerurruka",
   "widgetsC.tasks.settings.filter": "Matata",
   "widgetsC.tasks.settings.importantOnly.label": "Masu muhimmanci kawai",
   "widgetsC.tasks.settings.list.default": "Jerin asali",
   "widgetsC.tasks.settings.list.failed": "Ba a iya karanta jerurruka ba",
+  "widgetsC.tasks.settings.lists": "Jerurruka",
   "widgetsC.tasks.settings.list.signInAgain": "Sake shiga don ganin jerurruka",
+  "widgetsC.tasks.settings.list.todayCaption": "Wa'adinsu yau ne ko ya wuce, daga kowane jeri",
   "widgetsC.tasks.settings.newOnTop.label": "Sababbin ayyuka a sama",
   "widgetsC.tasks.settings.noLocalLists": "Babu jerurruka a wannan kwamfuta tukuna.",
   "widgetsC.tasks.settings.notStarted": "Babu ayyuka har sai Themia ta fara.",
@@ -64,5 +70,14 @@
   "widgetsC.tasks.stateOpen": "A buɗe",
   "widgetsC.tasks.thisAccountNeedsSignIn": "Wannan asusu yana buƙatar ka sake shiga",
   "widgetsC.tasks.untitledList": "Jeri mara suna",
-  "tasks.setup.sentence": "Ƙara asusu don nuna ayyukanka"
+  "widgetsC.tasks.menu.textFilterLong": "Kada ya wuce haruffa {max}",
+  "tasks.setup.sentence": "Ƙara asusu don nuna ayyukanka",
+  "tasks.head.due": "{count} wa'adinsu yau ne ko ya wuce",
+  "tasks.due.late": {
+    "one": "Ya wuce da kwana {count}",
+    "other": "Ya wuce da kwanaki {count}"
+  },
+  "tasks.phrase.late": "{count} sun makara",
+  "tasks.phrase.open": "{count} a buɗe",
+  "tasks.phrase.today": "{count} yau"
 }

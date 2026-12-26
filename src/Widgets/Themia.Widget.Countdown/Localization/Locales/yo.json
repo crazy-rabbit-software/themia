@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "Ọjọ́ · Wákàtí · Ìṣẹ́jú · Àáyá",
   "widgetsA.countdown.fullDateTime": "{date} ní {time}",
   "widgetsA.countdown.justNow": "ní báyìí",
+  "widgetsA.countdown.menu.date": "Ọjọ́",
+  "widgetsA.countdown.menu.nameTooLong": "Ó pọ̀ jù, lẹ́tà {max}",
+  "widgetsA.countdown.menu.time": "Àkókò",
   "widgetsA.countdown.settings.format.label": "Ìgbékalẹ̀",
   "widgetsA.countdown.settings.name.label": "Orúkọ",
   "widgetsA.countdown.untitled": "Aláìlórúkọ"

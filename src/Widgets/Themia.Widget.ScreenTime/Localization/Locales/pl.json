@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "Czas ekranu"
+  "screenTime.desc": "Jak długo używasz dziś komputera na tle innych dni",
+  "screenTime.label": "Czas ekranu",
+  "screenTime.short": "Ekran",
+  "screenTime.styleDays": "7 dni",
+  "screenTime.styleBar": "Pasek",
+  "screenTime.styleUsual": "7 dni i zwykły czas",
+  "screenTime.styleMonth": "30 dni",
+  "screenTime.styleApps": "Dni z podziałem na aplikacje"
 }

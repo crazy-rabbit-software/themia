@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Fundal element",
   "shell.items.text": "Culoare text element",
   "shell.fill.transparent": "Transparent",
   "shell.fill.opacity": "Opacitate",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Imagine de fundal",
+  "shell.fill.imageChoose": "Alege o imagine…",
+  "shell.fill.imageRemove": "Elimină imaginea",
+  "shell.ground.card": "Card",
+  "shell.ground.needsCard": "Necesită Fundal setat la Card, în fila Aranjament",
+  "shell.ground.noCards": "Fundalul widgetului este Transparent: nu există card"
 }

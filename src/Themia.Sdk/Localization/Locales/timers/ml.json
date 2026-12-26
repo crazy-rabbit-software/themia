@@ -1,0 +1,7 @@
+{
+  "timers.in": "{duration} കഴിഞ്ഞ്",
+  "timers.short.hours": "{hours}മ",
+  "timers.short.hoursMinutes": "{hours}:{minutes}മ",
+  "timers.short.minutes": "{minutes}′",
+  "timers.short.seconds": "{seconds}″"
+}

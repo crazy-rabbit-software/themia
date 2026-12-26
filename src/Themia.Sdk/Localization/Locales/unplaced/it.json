@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "Icone non posizionate",
+  "unplaced.page.title": "Non in {view}",
+  "unplaced.page.search": "Cerca icone",
+  "unplaced.badge": {
+    "one": "{count} icona del desktop non è in questa vista",
+    "other": "{count} icone del desktop non sono in questa vista"
+  }
+}

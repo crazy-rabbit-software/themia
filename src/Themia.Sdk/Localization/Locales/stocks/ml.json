@@ -1,9 +1,10 @@
 {
   "stocks.extendedHours": "വിപുലീകൃത സമയം",
+  "stocks.menu.useTyped": "“{symbol}” ഉപയോഗിക്കുക",
   "stocks.setup": "ഒരു ചിഹ്നം തിരഞ്ഞെടുക്കുക",
   "stocks.tab.symbols": "ചിഹ്നം",
-  "stocks.timeframe": "സമയപരിധി",
-  "widgetsC.stocks.noQuote": "ആ ചിഹ്നത്തിന് വിലയില്ല",
+  "stocks.timeframe": "കാലയളവ്",
+  "widgetsC.stocks.noQuote": "ആ ചിഹ്നത്തിന് വില ലഭ്യമല്ല",
   "widgetsC.stocks.notSymbol": "\"{symbol}\" ഒരു ചിഹ്നമല്ല",
   "widgetsC.stocks.period.days": {
     "one": "{count} ദിവസം",

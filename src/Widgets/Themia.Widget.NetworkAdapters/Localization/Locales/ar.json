@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "خامل",
+  "networkAdapters.row.link": "ارتباط {speed}",
+  "networkAdapters.row.inUse": "{percent} قيد الاستخدام",
+  "networkAdapters.row.session": "{moved} في هذه الجلسة",
+  "networkAdapters.col.adapter": "المحول",
+  "networkAdapters.col.received": "المستلم",
+  "networkAdapters.col.sent": "المرسل",
+  "networkAdapters.label": "محولات الشبكة",
+  "networkAdapters.desc": "معدل كل محول وعنوانه وسرعة ارتباطه"
 }

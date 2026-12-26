@@ -5,6 +5,7 @@
   "barMenus.viewBar": "Γραμμή προβολών",
   "barMenus.viewBar.position": "Θέση",
   "barMenus.viewBar.size": "Μέγεθος",
+  "barMenus.viewBar.onBar": "Προβολές στη γραμμή",
   "barMenus.view.deleteQuestion": "Διαγραφή του «{name}»;",
   "barMenus.view.deleteDetail": "Φεύγουν μαζί και τα γραφικά στοιχεία της ({widgets}). Η αναίρεση τα φέρνει όλα πίσω."
 }

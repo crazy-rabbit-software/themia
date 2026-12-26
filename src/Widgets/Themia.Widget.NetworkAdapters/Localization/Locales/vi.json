@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Nhàn rỗi",
+  "networkAdapters.row.link": "liên kết {speed}",
+  "networkAdapters.row.inUse": "đang dùng {percent}",
+  "networkAdapters.row.session": "{moved} trong phiên này",
+  "networkAdapters.col.adapter": "Bộ điều hợp",
+  "networkAdapters.col.received": "Đã nhận",
+  "networkAdapters.col.sent": "Đã gửi",
+  "networkAdapters.label": "Bộ điều hợp mạng",
+  "networkAdapters.desc": "Tốc độ truyền, địa chỉ và tốc độ liên kết của từng bộ điều hợp"
 }

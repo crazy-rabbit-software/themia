@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "التخطيط"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "ما تعرضه",
+  "editBar.page.contentTab": "المحتوى",
+  "editBar.page.layoutTab": "التخطيط",
+  "editBar.page.errors": "المشكلات",
+  "editBar.page.found": "عُثر على {count}"
 }

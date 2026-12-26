@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "ચાર્જ સ્તર",
-  "widget.battery.label": "બૅટરી"
+  "widget.battery.label": "બૅટરી",
+  "battery.lead.left": "{time} બાકી",
+  "battery.lead.toFull": "પૂર્ણ થવામાં {time}",
+  "battery.context.lastsUntil": "{time} સુધી ચાલશે",
+  "battery.context.until": "{time} સુધી",
+  "battery.context.fullAt": "{time} એ પૂર્ણ ચાર્જ",
+  "battery.context.full": "પૂર્ણ {time}",
+  "battery.small.fullIn": "{time} માં પૂર્ણ",
+  "battery.state.pluggedIn": "પ્લગ ઇન",
+  "battery.aside.used": "{percent} વપરાઈ",
+  "battery.aside.gained": "{percent} વધી"
 }

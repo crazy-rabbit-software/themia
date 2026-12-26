@@ -1,8 +1,22 @@
 {
-  "mixer.cfg.activeLabel": "ഇപ്പോൾ പ്ലേ ചെയ്യുന്ന ആപ്പുകൾ മാത്രം",
+  "mixer.cfg.activeLabel": "പ്ലേ ചെയ്യുന്ന ആപ്പുകൾ മാത്രം",
   "mixer.cfg.iconsLabel": "ആപ്പ് ഐക്കണുകൾ",
   "mixer.cfg.systemLabel": "സിസ്റ്റം ശബ്‌ദങ്ങൾ",
+  "mixer.countPlaying": {
+    "one": "{count} പ്ലേ ചെയ്യുന്നു",
+    "other": "{count} പ്ലേ ചെയ്യുന്നു"
+  },
   "mixer.empty": "ഒരു ആപ്പും ഓഡിയോ പ്ലേ ചെയ്യുന്നില്ല",
+  "mixer.head.playing": {
+    "one": "{count} ആപ്പ് പ്ലേ ചെയ്യുന്നു",
+    "other": "{count} ആപ്പുകൾ പ്ലേ ചെയ്യുന്നു"
+  },
+  "mixer.noOutput": "ഔട്ട്‌പുട്ടില്ല",
+  "mixer.noSound": "ശബ്‌ദമില്ല",
+  "mixer.noneShort": "ഒരു ആപ്പും പ്ലേ ചെയ്യുന്നില്ല",
+  "mixer.notAvailable": "ലഭ്യമല്ല",
+  "mixer.notConnected": "കണക്റ്റ് ചെയ്തിട്ടില്ല",
+  "mixer.playingWord": "പ്ലേ ചെയ്യുന്നു",
   "mixer.systemSounds": "സിസ്റ്റം ശബ്‌ദങ്ങൾ",
   "mixer.unknownApp": "അജ്ഞാത ആപ്പ്",
   "widgetsA.catalog.mixer.description": "ശബ്‌ദം പ്ലേ ചെയ്യുന്ന ഓരോ ആപ്പിനും വോളിയം",

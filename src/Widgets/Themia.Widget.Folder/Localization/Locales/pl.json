@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "Ścieżka",
   "folderMenu.shellFailed": "System Windows nie mógł tego zrobić dla tego elementu.",
   "folderMenu.zipFailed": "Nie można utworzyć pliku ZIP.",
   "folder.colModified": "Zmodyfikowano",
@@ -14,10 +15,10 @@
   "widgetsB.folder.gitCounts": "Gałąź {branch}: przygotowane {staged}, zmienione {modified}, usunięte {deleted}, nieśledzone {untracked}, w konflikcie {conflicted}",
   "widgetsB.folder.homeTip": "Wróć do folderu widżetu",
   "widgetsB.folder.moreInExplorer": {
-    "one": "{count} więcej w Eksploratorze…",
-    "few": "{count} więcej w Eksploratorze…",
-    "many": "{count} więcej w Eksploratorze…",
-    "other": "{count} więcej w Eksploratorze…"
+    "one": "Jeszcze {count} w Eksploratorze…",
+    "few": "Jeszcze {count} w Eksploratorze…",
+    "many": "Jeszcze {count} w Eksploratorze…",
+    "other": "Jeszcze {count} w Eksploratorze…"
   },
   "widgetsB.folder.noMatches": "Nic tu nie pasuje",
   "widgetsB.folder.orderAscTip": "Kolejność: A do Z (kliknij, aby odwrócić)",
@@ -42,9 +43,76 @@
   "widgetsB.settings.folder.reverse.label": "Odwrotna kolejność",
   "widgetsB.settings.folder.sortBy.label": "Sortuj według",
   "recentFiles.remove": "Usuń z listy",
+  "fileList.dateOpened": "Data otwarcia",
+  "fileList.colOpened": "Otwarto",
   "recentFiles.desc": "Pliki otwierane ostatnio",
   "recentFiles.empty": "Ostatnio nic nie otwierano",
   "recentFiles.label": "Ostatnie pliki",
   "recentFiles.unreadable": "Nie można odczytać ostatnich elementów systemu Windows",
-  "fileQuery.subfolders": "Uwzględnij podfoldery"
+  "recentFiles.source": "Pliki, które Windows podaje jako ostatnio otwierane",
+  "fileQuery.label": "Zapytanie o pliki",
+  "fileQuery.desc": "Pliki o nazwach pasujących do wzorca, na przykład wszystkie .pptx, w wybranych folderach",
+  "fileQuery.setup": "Wybierz, gdzie szukać i które pliki pokazywać",
+  "fileQuery.setup.folders": "Wybierz foldery do przeszukania",
+  "fileQuery.setup.files": "Podaj, które pliki pokazywać, na przykład *.pptx",
+  "fileQuery.lookIn": "Szukaj w",
+  "fileQuery.lookIn.empty": "Jeszcze nie wybrano folderu",
+  "fileQuery.lookIn.add": "Dodaj folder…",
+  "fileQuery.files": "Pliki",
+  "fileQuery.files.empty": "Wpisz, które pliki pokazywać, na przykład *.pptx",
+  "fileQuery.files.invalid": "Nazwa pliku nie może zawierać \\ / : \" < > ani |",
+  "fileQuery.files.tooMany": "Nie więcej niż 20 wzorców",
+  "fileQuery.files.tooLong": "Nie więcej niż 400 znaków",
+  "fileQuery.failed": "Wyszukiwanie nieudane",
+  "fileQuery.nothing": "Żaden plik nie pasuje",
+  "fileQuery.nothing.capped": "Nic nie znaleziono przed osiągnięciem limitu wyszukiwania",
+  "fileQuery.capped": "Wyszukiwanie osiągnęło limit: plików może być więcej",
+  "fileQuery.capped.tip": "Wyszukiwanie kończy się na 5000 plików lub 20 000 folderów. Wybierz mniej folderów albo dokładniej określ nazwy plików.",
+  "fileQuery.more": {
+    "one": "jeszcze {count} plik",
+    "few": "jeszcze {count} pliki",
+    "many": "jeszcze {count} plików",
+    "other": "jeszcze {count} pliku"
+  },
+  "fileQuery.missing": {
+    "one": "Nie znaleziono {count} folderu",
+    "few": "Nie znaleziono {count} folderów",
+    "many": "Nie znaleziono {count} folderów",
+    "other": "Nie znaleziono {count} folderu"
+  },
+  "fileQuery.missing.tip": "Jednego z przeszukiwanych folderów teraz tam nie ma. Pliki pochodzą z pozostałych.",
+  "fileQuery.subfolders": "Uwzględnij podfoldery",
+  "folder.changedToday": {
+    "one": "{files} zmieniony dzisiaj",
+    "few": "{files} zmienione dzisiaj",
+    "many": "{files} zmienionych dzisiaj",
+    "other": "{files} zmienionego dzisiaj"
+  },
+  "folder.empty": "Ten folder jest pusty",
+  "folder.items": {
+    "one": "{items} element",
+    "few": "{items} elementy",
+    "many": "{items} elementów",
+    "other": "{items} elementu"
+  },
+  "folder.items.many": "Ponad {count} elementów",
+  "folder.items.none": "Pusty",
+  "folder.choose": "Wybierz folder",
+  "folder.notFound": "Nie znaleziono folderu {folder}",
+  "fileQuery.inFolder": "{files} w {folder}",
+  "fileQuery.inFolders": {
+    "one": "{files} w {count} folderze",
+    "few": "{files} w {count} folderach",
+    "many": "{files} w {count} folderach",
+    "other": "{files} w {count} folderu"
+  },
+  "fileQuery.kind.powerPoint": "Pliki PowerPoint",
+  "fileQuery.kind.excel": "Pliki Excel",
+  "fileQuery.kind.word": "Pliki Word",
+  "fileQuery.kind.pdf": "Pliki PDF",
+  "fileQuery.kind.text": "Pliki tekstowe",
+  "fileQuery.kind.jpg": "Pliki JPG",
+  "fileQuery.kind.png": "Pliki PNG",
+  "fileQuery.kind.other": "Pliki {extension}",
+  "fileQuery.missing.one": "Nie znaleziono {folder}"
 }

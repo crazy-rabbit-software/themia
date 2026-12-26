@@ -2,9 +2,15 @@
   "common.cut": "മുറിക്കുക",
   "common.paste": "ഒട്ടിക്കുക",
   "notes.deleteTitle": "കുറിപ്പ് ഇല്ലാതാക്കുക",
+  "notes.deleted": "ഈ കുറിപ്പ് ഇല്ലാതാക്കി",
+  "notes.deletedShort": "ഇല്ലാതാക്കി",
+  "notes.edited": "{when} എഡിറ്റ് ചെയ്തു",
+  "notes.editedYesterday": "ഇന്നലെ എഡിറ്റ് ചെയ്തു",
+  "notes.notSavedTrying": "സംരക്ഷിച്ചില്ല, വീണ്ടും ശ്രമിക്കുന്നു",
   "notes.namePlaceholder": "കുറിപ്പിന്റെ ശീർഷകം",
   "notes.newName": "പുതിയ കുറിപ്പ്",
   "notes.newNote": "പുതിയ കുറിപ്പ്",
+  "notes.openLink": "ലിങ്ക് തുറക്കുക",
   "notes.placeholder": "നിങ്ങളുടെ കുറിപ്പുകൾ ഇവിടെ ടൈപ്പ് ചെയ്യുക...",
   "widget.notes.fmt.bold": "ബോൾഡ്",
   "widget.notes.fmt.bullet": "ബുള്ളറ്റ് ലിസ്റ്റ്",
@@ -23,12 +29,22 @@
   "widgetsC.notes.editor.headingTip": "തലക്കെട്ട് (H1, H2, H3, ബോഡി)",
   "widgetsC.notes.editor.redo": "വീണ്ടും ചെയ്യുക",
   "widgetsC.notes.editor.undo": "പഴയപടിയാക്കുക",
+  "widgetsC.notes.moreOptions": "കൂടുതൽ ഓപ്ഷനുകൾ",
   "widgetsC.notes.renameEllipsis": "പേരുമാറ്റുക…",
   "widgetsC.notes.settings.clear.confirmBody": "അതിൽ എഴുതിയതെല്ലാം ഇല്ലാതാക്കും. ഇത് പഴയപടിയാക്കാനാവില്ല.",
+  "widgetsC.notes.settings.clear.nothing": "കുറിപ്പ് ശൂന്യമാണ്",
   "widgetsC.notes.settings.clear.label": "കുറിപ്പ് മായ്‌ക്കുക",
   "widgetsC.notes.settings.noNotes": "ഈ PC-യിൽ ഇതുവരെ കുറിപ്പുകളില്ല.",
   "widgetsC.notes.settings.note": "കുറിപ്പ്",
   "widgetsC.notes.settings.shownDeleted": "ഈ വിജറ്റ് കാണിച്ചിരുന്ന കുറിപ്പ് ഇല്ലാതാക്കി. മറ്റൊന്ന് തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ പുതിയതൊന്ന് ഉണ്ടാക്കുക.",
   "widgetsC.notes.unavailable": "കുറിപ്പുകൾ ലഭ്യമല്ല.",
-  "widgetsC.notes.unreadable": "ഈ കുറിപ്പ് വായിക്കാനായില്ല."
+  "widgetsC.notes.unreadable": "ഈ കുറിപ്പ് വായിക്കാനായില്ല.",
+  "notes.left": {
+    "one": "{count} ബാക്കി",
+    "other": "{count} ബാക്കി"
+  },
+  "notes.head.count": {
+    "one": "{count} കുറിപ്പ്",
+    "other": "{count} കുറിപ്പുകൾ"
+  }
 }

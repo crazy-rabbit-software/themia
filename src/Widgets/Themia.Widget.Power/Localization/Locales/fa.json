@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "دکمه برق",
+  "power.kind.desc": "با یک کلیک خاموش می‌کند، مجدداً راه‌اندازی می‌کند، به خواب می‌برد، قفل می‌کند یا از حساب خارج می‌شود",
+  "power.action.label": "عملکرد",
   "widgetsC.power.desc.shutdown": "همه برنامه‌ها را می‌بندد و رایانه را خاموش می‌کند",
   "power.action.shutdown": "خاموش کردن",
   "widgetsC.power.desc.restart": "همه برنامه‌ها را می‌بندد و Windows را دوباره راه‌اندازی می‌کند",

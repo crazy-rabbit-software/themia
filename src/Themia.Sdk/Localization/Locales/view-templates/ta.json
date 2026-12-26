@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "காலியான காட்சி",
+  "viewTemplates.emptyAbout": "இன்னும் விட்ஜெட்கள் இல்லை. நீங்களே நிரப்புங்கள்.",
+  "viewTemplates.focus": "கவனம்",
+  "viewTemplates.focusAbout": "ஒரு கடிகாரம், ஒரு கவன அமர்வு, உங்கள் பணிகள், ஒரு குறிப்பு.",
+  "viewTemplates.day": "எனது நாள்",
+  "viewTemplates.dayAbout": "அடுத்த நிகழ்வு, இன்றைய நிகழ்வுகள், அஞ்சல், பணிகள்.",
+  "viewTemplates.pc": "இந்த PC",
+  "viewTemplates.pcAbout": "செயலி, கிராஃபிக்ஸ், நினைவகம், இயக்ககங்கள், அதிகம் இயங்கும் பயன்பாடுகள்.",
+  "viewTemplates.weather": "வானிலை",
+  "viewTemplates.weatherAbout": "இப்போது, அடுத்த மணிநேரம், வரும் நாட்கள், சூரியன், சந்திரன், காற்று.",
+  "viewTemplates.music": "இசை",
+  "viewTemplates.musicAbout": "இயங்குவது, அதன் ஒலியின் வரைபடம், ஒவ்வொரு பயன்பாட்டின் ஒலியளவு.",
+  "viewTemplates.news": "செய்திகளும் பங்குகளும்",
+  "viewTemplates.newsAbout": "ஒரு செய்தி ஊட்டம், மூன்று பங்குகள், ஒரு மேற்கோள்.",
+  "viewTemplates.files": "கோப்புகள்",
+  "viewTemplates.filesAbout": "பதிவிறக்கங்கள், சமீபத்திய கோப்புகள், கிளிப்போர்டு, இயக்ககங்கள்."
+}

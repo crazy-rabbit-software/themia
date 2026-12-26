@@ -1,1 +1,3 @@
-{}
+{
+  "signIn.noLoopbackPort": "Nessuna delle porte a cui questo accesso può tornare è libera. Chiudi ciò che le usa e ricomincia."
+}

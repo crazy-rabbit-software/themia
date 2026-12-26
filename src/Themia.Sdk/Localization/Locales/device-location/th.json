@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "ใช้ตำแหน่งที่ตั้งของฉัน",
+  "shell.place.myLocation": "ตำแหน่งที่ตั้งของฉัน",
+  "shell.place.deviceLocating": "กำลังค้นหาตำแหน่งที่ตั้งของคุณ…",
+  "shell.place.deviceDenied": "ตำแหน่งที่ตั้งถูกปิดอยู่ในการตั้งค่า Windows",
+  "shell.place.deviceUnavailable": "Windows ไม่พบตำแหน่งที่ตั้งของคุณในขณะนี้",
+  "shell.place.deviceSettings": "การตั้งค่าตำแหน่งที่ตั้ง"
+}

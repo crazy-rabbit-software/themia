@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "همه حساب‌ها",
+  "accountsBlock.allCaption": "همچنین حساب‌هایی که بعداً اضافه می‌کنید",
+  "accountsBlock.some": "{count} از {total} حساب",
+  "accountsBlock.noneFor": "حسابی برای {category} وارد نشده",
+  "accountsBlock.signedOut": "خارج‌شده",
+  "accountsBlock.signedOutNote": "یکی از حساب‌های انتخاب‌شده در اینجا خارج شده است",
+  "accountsBlock.off": "خاموش",
+  "accountsBlock.offFor": "برای {category} خاموش است",
+  "accountsBlock.with": "{accounts} و {own}",
+  "accountsBlock.partOf": "{count} از {total}"
+}

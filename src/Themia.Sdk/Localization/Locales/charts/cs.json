@@ -1,0 +1,8 @@
+{
+  "chart.graph": "Graf",
+  "chart.type": "Typ grafu",
+  "chart.type.area": "Plošný",
+  "chart.type.line": "Spojnicový",
+  "chart.type.bars": "Sloupcový",
+  "chart.type.candles": "Svíčkový"
+}

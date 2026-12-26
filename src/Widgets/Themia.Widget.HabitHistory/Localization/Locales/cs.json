@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {done} z {count}"
+  "habitHistory.label": "Historie návyků",
+  "habitHistory.desc": "Jak pravidelně se ti daří držet návyky, týden po týdnu",
+  "habitHistory.cell": "{period}: {done} z {count}",
+  "habitHistory.share": "{share} za {units}",
+  "habitHistory.shareNow": "{share} {when}",
+  "habitHistory.subject": "Návyky",
+  "habitHistory.styleSquares": "Čtverce",
+  "habitHistory.styleRows": "Řádek na návyk",
+  "habitHistory.styleDots": "Tečky",
+  "habitHistory.styleBlocks": "Bloky po dnech"
 }

@@ -1,0 +1,8 @@
+{
+  "chart.graph": "グラフ",
+  "chart.type": "グラフの種類",
+  "chart.type.area": "面",
+  "chart.type.line": "折れ線",
+  "chart.type.bars": "棒",
+  "chart.type.candles": "ローソク足"
+}

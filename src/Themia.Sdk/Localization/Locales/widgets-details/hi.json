@@ -67,6 +67,11 @@
   "details.gpu.clock": "GPU क्लॉक",
   "details.gpu.memoryClock": "मेमोरी क्लॉक",
   "details.settings.gpu.adapter.label": "एडेप्टर",
+  "details.cpu.speed": "गति",
+  "details.memory.inUse": "उपयोग में",
+  "details.gpu.dedicated": "समर्पित मेमोरी",
+  "details.network.download": "डाउनलोड",
+  "details.battery.status": "स्थिति",
   "details.gpu.adapterMissing": "चुना गया ग्राफ़िक्स एडेप्टर मौजूद नहीं है",
   "details.gpu.noAdapter": "पढ़ने के लिए कोई ग्राफ़िक्स एडेप्टर नहीं",
   "details.disk.drive": "ड्राइव",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "क्षमता",
   "details.drive.fileSystem": "फ़ाइल सिस्टम",
   "details.drive.free": "खाली",
-  "details.drive.used": "उपयोग में"
+  "details.drive.used": "उपयोग में",
+  "details.drive.type": "प्रकार"
 }

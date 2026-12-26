@@ -1,10 +1,18 @@
 {
   "barMenus.viewBar.type": "Τύπος",
   "barMenus.viewBar.labels": "Ετικέτες",
-  "shell.viewBar.typeInline": "Ενσωματωμένη",
-  "shell.viewBar.typeSelect": "Επιλογή",
+  "shell.viewBar.typeInline": "Σε σειρά",
+  "shell.viewBar.typeSelect": "Λίστα επιλογής",
+  "shell.viewBar.typeDots": "Κουκκίδες",
+  "shell.viewBar.typeArrows": "Προηγούμενη και επόμενη",
+  "shell.viewBar.typeCycle": "Ένα κουμπί",
   "shell.viewBar.labelsIconAndText": "Εικονίδιο και κείμενο",
   "shell.viewBar.labelsIconOnly": "Μόνο εικονίδιο",
   "shell.viewBar.labelsTextOnly": "Μόνο κείμενο",
-  "shell.viewBar.pickTip": "{name}\nΚάνε κλικ για να διαλέξεις προβολή"
+  "shell.viewBar.pickTip": "{name}\nΚάνε κλικ για να διαλέξεις προβολή",
+  "shell.viewBar.previous": "Προηγούμενη προβολή",
+  "shell.viewBar.next": "Επόμενη προβολή",
+  "shell.viewBar.previousTip": "Προηγούμενη προβολή: {name}",
+  "shell.viewBar.nextTip": "Επόμενη προβολή: {name}",
+  "shell.viewBar.cycleTip": "{name}\nΚάνε κλικ για την επόμενη προβολή, {next}\nΚάνε δεξί κλικ για να διαλέξεις προβολή"
 }

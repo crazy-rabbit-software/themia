@@ -305,7 +305,7 @@ public class HabitRulesTests
     [InlineData(Locale.Pl, 1, "1 dzień")]
     [InlineData(Locale.Pl, 3, "3 dni")]
     [InlineData(Locale.Pl, 5, "5 dni")]
-    [InlineData(Locale.Ja, 3, "3日")]
+    [InlineData(Locale.Ja, 3, "3 日")]
     public void S1422_units_follow_the_plural_rules(Locale locale, int count, string expected)
         => Assert.Equal(expected, HabitPeriods.Units(locale, HabitPeriod.Daily, count));
 

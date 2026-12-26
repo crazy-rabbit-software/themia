@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "ఉంచని చిహ్నాలు",
+  "unplaced.page.title": "{view}లో లేనివి",
+  "unplaced.page.search": "చిహ్నాలను శోధించండి",
+  "unplaced.badge": {
+    "one": "{count} డెస్క్‌టాప్ చిహ్నం ఈ వీక్షణలో లేదు",
+    "other": "{count} డెస్క్‌టాప్ చిహ్నాలు ఈ వీక్షణలో లేవు"
+  }
+}

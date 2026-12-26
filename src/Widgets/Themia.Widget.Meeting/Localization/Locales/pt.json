@@ -1,3 +1,14 @@
 {
-  "meeting.none": "Nada programado"
+  "nextMeeting.showPlace": "Local",
+  "meeting.none": "Nada programado",
+  "upNext.setup.sentence": "Adicione uma conta para mostrar seu próximo evento",
+  "meetings.single.label": "Próximo evento",
+  "meetings.single.desc": "Seu próximo evento ou um que você escolher: quando, onde, com quem, as notas e Entrar",
+  "meetings.which": "Evento mostrado",
+  "meetings.which.next": "O próximo evento",
+  "meetings.which.gone": "Um evento que já terminou",
+  "meeting.left": "faltam {time}",
+  "meeting.detail.organizer": "Organizador",
+  "meeting.detail.notes": "Notas",
+  "meeting.picked": "Evento"
 }

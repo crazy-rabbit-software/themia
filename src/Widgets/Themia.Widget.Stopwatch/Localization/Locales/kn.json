@@ -8,5 +8,8 @@
   "stopwatch.reset": "ಮರುಹೊಂದಿಸು",
   "stopwatch.lapNumber": "ಲ್ಯಾಪ್ {n}",
   "stopwatch.noLaps": "ಇನ್ನೂ ಲ್ಯಾಪ್‌ಗಳಿಲ್ಲ",
-  "stopwatch.paused": "ವಿರಾಮಗೊಂಡಿದೆ"
+  "stopwatch.paused": "ವಿರಾಮಗೊಂಡಿದೆ",
+  "stopwatch.lapTime": "ಲ್ಯಾಪ್ {n}, {time}",
+  "stopwatch.pausedLapTime": "ವಿರಾಮಗೊಂಡಿದೆ, ಲ್ಯಾಪ್ {n}, {time}",
+  "stopwatch.pausedLap": "ವಿರಾಮಗೊಂಡಿದೆ, ಲ್ಯಾಪ್ {n}"
 }

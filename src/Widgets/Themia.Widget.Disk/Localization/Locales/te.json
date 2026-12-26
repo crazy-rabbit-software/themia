@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "సెకనుకు డిస్క్ రీడ్‌లు మరియు రైట్‌లు",
-  "widgetsA.catalog.disk.label": "డిస్క్"
+  "widgetsA.catalog.disk.label": "డిస్క్",
+  "widgetsA.catalog.diskRead.description": "సెకనుకు డ్రైవ్ రీడ్‌లు",
+  "widgetsA.catalog.diskRead.label": "డిస్క్ రీడ్",
+  "widgetsA.catalog.diskWrite.description": "సెకనుకు డ్రైవ్ రైట్‌లు",
+  "widgetsA.catalog.diskWrite.label": "డిస్క్ రైట్",
+  "disk.readMark": "R",
+  "disk.writeMark": "W"
 }

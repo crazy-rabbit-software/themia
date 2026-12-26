@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "விட்ஜெட் கேலரி",
+  "widgetGallery.categories": "வகைகள்",
+  "widgetGallery.results": "முடிவுகள்",
+  "widgetGallery.hint": "விட்ஜெட்டைச் சேர்க்க அதைக் கிளிக் செய்யவும் அல்லது இழுக்கவும்",
+  "widgetGallery.hintShort": "சேர்க்க கிளிக் செய்யவும் அல்லது இழுக்கவும்",
+  "widgetGallery.cards": "அட்டைகள்",
+  "widgetGallery.edit": "கேலரியைத் திருத்து",
+  "widgetGallery.editDone": "திருத்தம் முடிந்தது",
+  "widgetGallery.editSave": "சேமி",
+  "widgetGallery.editUndo": "செயல்தவிர்",
+  "widgetGallery.editRedo": "மீண்டும் செய்",
+  "widgetGallery.editAddColumn": "நெடுவரிசையைச் சேர்",
+  "widgetGallery.editRemoveColumn": "நெடுவரிசையை அகற்று",
+  "widgetGallery.editColumnEdge": "நெடுவரிசையின் அகலத்தை அமைக்க இழுக்கவும்",
+  "widgetGallery.editColumnWidth": "நெடுவரிசை அகலம், தொகுதிகளில்",
+  "widgetGallery.editNarrower": "ஒரு தொகுதி குறுகலாக",
+  "widgetGallery.editWider": "ஒரு தொகுதி அகலமாக",
+  "widgetGallery.editBlocks": {
+    "one": "{count} தொகுதி",
+    "other": "{count} தொகுதிகள்"
+  },
+  "widgetGallery.editAddSection": "பிரிவைச் சேர்",
+  "widgetGallery.editRemoveSection": "பிரிவை அகற்று",
+  "widgetGallery.editSectionUp": "பிரிவை மேலே நகர்த்து",
+  "widgetGallery.editSectionDown": "பிரிவைக் கீழே நகர்த்து",
+  "widgetGallery.editTitle": "பிரிவின் தலைப்பு",
+  "widgetGallery.editAddWidget": "விட்ஜெட்டைச் சேர்",
+  "widgetGallery.editRemoveWidget": "விட்ஜெட்டை அகற்று",
+  "widgetGallery.editResize": "அளவை மாற்ற இழுக்கவும்",
+  "widgetGallery.editNotPlaced": "இன்னும் வைக்கப்படவில்லை",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} தாவல் சேமிக்கப்படவில்லை",
+    "other": "{count} தாவல்கள் சேமிக்கப்படவில்லை"
+  },
+  "widgetGallery.editSaved": "சேமிக்கப்பட்டது",
+  "widgetGallery.editNoSource": "மூலக் குறியீட்டுக் கோப்புறை இந்த PC இல் இல்லை"
+}

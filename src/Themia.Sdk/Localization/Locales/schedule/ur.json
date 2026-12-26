@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "سارا دن",
+  "schedule.birthday": "{name} کی سالگرہ",
+  "schedule.calendar": "{name} کیلنڈر",
+  "schedule.days": {
+    "one": "{count} دن",
+    "other": "{count} دن"
+  },
+  "schedule.doneAt": "{time} پر مکمل",
+  "schedule.ended": "ختم ہو گئی",
+  "schedule.events": {
+    "one": "{count} تقریب",
+    "other": "{count} تقاریب"
+  },
+  "schedule.free": "{time} فارغ",
+  "schedule.freeUntil": "{time} تک فارغ",
+  "schedule.in": "{duration} میں",
+  "schedule.join": "شامل ہوں",
+  "schedule.left": "{count} باقی",
+  "schedule.now": "ابھی",
+  "schedule.nowLeft": "ابھی، {time} باقی",
+  "schedule.overlaps": "وقت ٹکراتا ہے",
+  "schedule.overlapsShort": "ٹکراؤ",
+  "schedule.turns": "{name} کی عمر {age} سال",
+  "schedule.until": "{day} تک"
+}

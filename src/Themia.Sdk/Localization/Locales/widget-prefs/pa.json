@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "ਸਟਾਕ",
   "widgetPrefs.updates.feeds": "ਖ਼ਬਰ ਫ਼ੀਡਾਂ",
   "widgetPrefs.updates.accounts": "ਮੇਲ, ਕੈਲੰਡਰ ਅਤੇ ਕਾਰਜ",
+  "widgetPrefs.updates.allWeather": "ਸਾਰੇ ਮੌਸਮ ਵਿਜੇਟ",
+  "widgetPrefs.updates.allMarkets": "ਸਾਰੇ ਸਟਾਕ ਵਿਜੇਟ",
+  "widgetPrefs.updates.allFeeds": "ਸਾਰੇ ਖ਼ਬਰ ਫ਼ੀਡ ਵਿਜੇਟ",
+  "widgetPrefs.updates.allAccounts": "ਸਾਰੇ ਮੇਲ, ਕੈਲੰਡਰ ਅਤੇ ਕਾਰਜ ਵਿਜੇਟ",
   "widgetPrefs.updates.everyHours": {
     "one": "ਹਰ {count} ਘੰਟੇ",
     "other": "ਹਰ {count} ਘੰਟੇ"

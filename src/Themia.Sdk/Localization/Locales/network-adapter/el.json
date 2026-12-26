@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "Προσαρμογέας",
+  "networkAdapter.automatic": "Αυτόματα",
+  "networkAdapter.notConnected": "{adapter} (δεν είναι συνδεδεμένος)",
+  "networkAdapter.gone": "Ο προσαρμογέας {adapter} δεν είναι συνδεδεμένος",
+  "networkAdapter.goneUnnamed": "Ο επιλεγμένος προσαρμογέας δεν είναι συνδεδεμένος",
+  "networkAdapter.unnamed": "Προσαρμογέας"
+}

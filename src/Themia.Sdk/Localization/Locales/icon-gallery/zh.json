@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "添加图标",
+  "iconGallery.hint": "单击或拖动图标以添加",
+  "iconGallery.hintShort": "单击或拖动以添加",
+  "iconGallery.shortcut": "快捷方式",
+  "iconGallery.own": "文件、应用或网站",
+  "iconGallery.drives": "驱动器",
+  "iconGallery.devices": "设备",
+  "iconGallery.wifi": "WLAN 网络",
+  "iconGallery.adapters": "网络适配器",
+  "iconGallery.placed": "在此视图上",
+  "iconGallery.system": "系统",
+  "iconGallery.quickSettings": "快速设置",
+  "iconGallery.power": "电源",
+  "iconGallery.weather": "天气",
+  "iconGallery.markets": "市场",
+  "iconGallery.calendarMail": "日历、邮件和联系人",
+  "iconGallery.music": "音乐"
+}

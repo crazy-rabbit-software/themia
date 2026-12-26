@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Boşta",
+  "networkAdapters.row.link": "{speed} bağlantı",
+  "networkAdapters.row.inUse": "{percent} kullanımda",
+  "networkAdapters.row.session": "bu oturumda {moved}",
+  "networkAdapters.col.adapter": "Bağdaştırıcı",
+  "networkAdapters.col.received": "Alınan",
+  "networkAdapters.col.sent": "Gönderilen",
+  "networkAdapters.label": "Ağ bağdaştırıcıları",
+  "networkAdapters.desc": "Her bağdaştırıcının aktarım hızı, adresi ve bağlantı hızı"
 }

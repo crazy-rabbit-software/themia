@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "Місце й файлова система одного диска, також підключених мережевих",
-  "drives.drive.label": "Диск"
+  "drives.drive.label": "Диск",
+  "drives.usbStick.label": "USB-флешка",
+  "drives.usbStick.desc": "Одна USB-флешка, картка або зовнішній диск: місце й кнопка «Вийняти»",
+  "drives.networkDrive.label": "Мережевий диск",
+  "drives.networkDrive.desc": "Один підключений мережевий диск: його місце або чому він недоступний",
+  "drives.nothingPlugged": "Нічого не підключено",
+  "drives.noShare": "Немає мережевого диска",
+  "drives.first": "Перший наявний",
+  "drives.shows": "Показує",
+  "drive.lead.free": "вільно {space}",
+  "drive.context.of": "з {space}",
+  "drive.used.alone": "зайнято",
+  "drive.context.used": "зайнято {space}"
 }

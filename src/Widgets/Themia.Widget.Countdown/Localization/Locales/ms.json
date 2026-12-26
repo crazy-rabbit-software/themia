@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "countdown.setup": "Pilih tarikh untuk dikira detik",
   "widget.countdown.label": "Kira detik",
-  "widgetsA.catalog.countdown.description": "Baki masa sehingga tarikh yang penting bagi kamu",
+  "widgetsA.catalog.countdown.description": "Baki masa sehingga tarikh yang penting bagi anda",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Automatik",
   "widgetsA.countdown.format.days": "Hari sahaja",
@@ -10,6 +10,9 @@
   "widgetsA.countdown.format.dhms": "Hari · Jam · Min · Saat",
   "widgetsA.countdown.fullDateTime": "{date} pada {time}",
   "widgetsA.countdown.justNow": "sebentar tadi",
+  "widgetsA.countdown.menu.date": "Tarikh",
+  "widgetsA.countdown.menu.nameTooLong": "Paling banyak {max} aksara",
+  "widgetsA.countdown.menu.time": "Masa",
   "widgetsA.countdown.settings.format.label": "Format",
   "widgetsA.countdown.settings.name.label": "Nama",
   "widgetsA.countdown.untitled": "Tanpa tajuk"

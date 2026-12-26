@@ -11,5 +11,9 @@
   "widgetsB.habits.stateNotDone": "{name}, nesplněno {when}",
   "widgetsB.habits.untitled": "Návyk bez názvu",
   "widgetsB.settings.habits.dataFolder.desc": "Seznamy návyků se ukládají v tomto počítači do habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Složka dat"
+  "widgetsB.settings.habits.dataFolder.label": "Složka dat",
+  "habitTracker.runBest": "{units}, zatím nejdelší série",
+  "habitTracker.styleWeek": "Týden",
+  "habitTracker.styleRun": "Série",
+  "habitTracker.styleChecks": "Velká zaškrtávátka"
 }

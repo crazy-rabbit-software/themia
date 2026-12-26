@@ -7,5 +7,8 @@
     "other": "{count} элемента"
   },
   "recycleBin.emptyEllipsis": "Очистить корзину…",
-  "widgetsC.location.recycleBin": "Корзина"
+  "widgetsC.location.recycleBin": "Корзина",
+  "recycleBin.counting": "Подсчет…",
+  "recycleBin.emptyWord": "Пусто",
+  "recycleBin.short": "Корзина"
 }

@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Тло елемента",
   "shell.items.text": "Колір тексту елемента",
   "shell.fill.transparent": "Прозорий",
   "shell.fill.opacity": "Непрозорість",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Фонове зображення",
+  "shell.fill.imageChoose": "Вибрати зображення…",
+  "shell.fill.imageRemove": "Прибрати зображення",
+  "shell.ground.card": "Картка",
+  "shell.ground.needsCard": "Потрібно, щоб для тла було вибрано «Картка» на вкладці «Макет»",
+  "shell.ground.noCards": "Тло віджета прозоре: картки немає"
 }

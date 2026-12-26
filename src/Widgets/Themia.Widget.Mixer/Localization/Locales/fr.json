@@ -1,16 +1,30 @@
 {
-  "mixer.cfg.activeLabel": "Uniquement celles qui jouent",
+  "mixer.cfg.activeLabel": "Uniquement les applications en lecture",
   "mixer.cfg.iconsLabel": "Icônes des applications",
   "mixer.cfg.systemLabel": "Sons système",
+  "mixer.countPlaying": {
+    "one": "{count} en lecture",
+    "other": "{count} en lecture"
+  },
   "mixer.empty": "Aucune application ne diffuse de son",
+  "mixer.head.playing": {
+    "one": "{count} appli en lecture",
+    "other": "{count} applis en lecture"
+  },
+  "mixer.noOutput": "Aucune sortie",
+  "mixer.noSound": "Aucun son",
+  "mixer.noneShort": "Aucune appli en lecture",
+  "mixer.notAvailable": "Indisponible",
+  "mixer.notConnected": "Non connecté",
+  "mixer.playingWord": "en lecture",
   "mixer.systemSounds": "Sons système",
   "mixer.unknownApp": "Application inconnue",
   "widgetsA.catalog.mixer.description": "Volume de chaque application qui émet du son",
   "widgetsA.catalog.mixer.label": "Mélangeur",
-  "widgetsB.mixer.deviceMissing": "{device} n'est pas connecté",
+  "widgetsB.mixer.deviceMissing": "{device} n’est pas connecté",
   "widgetsB.mixer.noDevice": "Aucun périphérique de sortie",
   "widgetsB.mixer.notPlaying": "{name} (pas en lecture)",
-  "widgetsB.mixer.unavailable": "Le son n'est pas disponible",
+  "widgetsB.mixer.unavailable": "Le son n’est pas disponible",
   "widgetsB.settings.mixer.groupByApp.label": "Une ligne par application",
-  "widgetsB.settings.mixer.note": "Cliquez sur le mixeur : ↑ et ↓ choisissent une ligne, ← et → la modifient, M coupe le son."
+  "widgetsB.settings.mixer.note": "Cliquez sur le mélangeur : ↑ et ↓ choisissent une ligne, ← et → la modifient, M coupe le son."
 }

@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "የማያ ገጽ ጊዜ"
+  "screenTime.desc": "ዛሬ ፒሲውን ለምን ያህል ጊዜ እንደተጠቀሙ፣ ከሌሎች ቀናትዎ ጎን",
+  "screenTime.label": "የማያ ገጽ ጊዜ",
+  "screenTime.short": "ማያ ገጽ",
+  "screenTime.styleDays": "7 ቀናት",
+  "screenTime.styleBar": "አሞሌ",
+  "screenTime.styleUsual": "7 ቀናት እና የተለመደው",
+  "screenTime.styleMonth": "30 ቀናት",
+  "screenTime.styleApps": "ቀናት በመተግበሪያ የተከፈሉ"
 }

@@ -6,5 +6,17 @@
   "widgetsA.catalog.contacts.description": "آپ کی Microsoft اور CardDAV ایڈریس بکس کے لوگ",
   "widgetsA.contacts.none": "کوئی رابطہ نہیں",
   "widgetsA.contacts.readFailed": "رابطے پڑھے نہیں جا سکے۔ themia.log دیکھیں۔",
-  "contacts.setup.sentence": "اپنے رابطے دکھانے کے لیے اکاؤنٹ شامل کریں"
+  "contacts.setup.sentence": "اپنے رابطے دکھانے کے لیے اکاؤنٹ شامل کریں",
+  "contacts.setup.person": "شخص منتخب کریں",
+  "contacts.part.role": "عہدہ",
+  "contacts.part.company": "کمپنی",
+  "contacts.pick": "کوئی منتخب نہیں",
+  "contacts.single.label": "رابطہ",
+  "contacts.single.desc": "آپ کا منتخب کردہ ایک شخص، لکھنے یا کال کرنے کے لیے",
+  "contacts.write": "لکھیں",
+  "contacts.noWays": "فون یا ای میل نہیں",
+  "contacts.head.people": {
+    "one": "{count} شخص",
+    "other": "{count} لوگ"
+  }
 }

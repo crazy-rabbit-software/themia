@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "Letture e scritture su disco al secondo",
-  "widgetsA.catalog.disk.label": "Disco"
+  "widgetsA.catalog.disk.label": "Disco",
+  "widgetsA.catalog.diskRead.description": "Le letture al secondo di un’unità",
+  "widgetsA.catalog.diskRead.label": "Lettura disco",
+  "widgetsA.catalog.diskWrite.description": "Le scritture al secondo di un’unità",
+  "widgetsA.catalog.diskWrite.label": "Scrittura disco",
+  "disk.readMark": "L",
+  "disk.writeMark": "S"
 }

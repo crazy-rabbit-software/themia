@@ -1,5 +1,11 @@
 {
   "online.rain.label": "未来一小时降雨",
   "online.rain.desc": "降雨何时开始或停止，每 {minutes} 分钟一档",
-  "online.rain.outdated": "没有未来一小时的预报"
+  "online.rain.outdated": "没有未来一小时的预报",
+  "rain.word": "雨",
+  "rain.dry": "无雨",
+  "rain.dryForSpan": "{span}内无雨",
+  "rain.stopsIn": "{span}后停",
+  "rain.startsIn": "{span}后开始",
+  "rain.orLonger": "{span}或更久"
 }

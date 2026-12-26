@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "Přidat ikonu",
+  "iconGallery.hint": "Ikonu přidáš kliknutím nebo přetažením",
+  "iconGallery.hintShort": "Přidáš kliknutím či přetažením",
+  "iconGallery.shortcut": "Zástupce",
+  "iconGallery.own": "Soubor, aplikace nebo web",
+  "iconGallery.drives": "Jednotky",
+  "iconGallery.devices": "Zařízení",
+  "iconGallery.wifi": "Sítě Wi-Fi",
+  "iconGallery.adapters": "Síťové adaptéry",
+  "iconGallery.placed": "V tomto pohledu",
+  "iconGallery.system": "Systém",
+  "iconGallery.quickSettings": "Rychlé nastavení",
+  "iconGallery.power": "Napájení",
+  "iconGallery.weather": "Počasí",
+  "iconGallery.markets": "Trhy",
+  "iconGallery.calendarMail": "Kalendář, pošta a kontakty",
+  "iconGallery.music": "Hudba"
+}

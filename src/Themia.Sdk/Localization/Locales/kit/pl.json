@@ -1,7 +1,68 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Odśwież · zaktualizowano {age}",
-  "kit.problemSeveral": "Nie udało się wczytać: {name} i {count} innych",
+  "kit.accountsGone": "Konta, z których korzystał ten widżet, nie są już zalogowane.",
+  "kit.categoryOff": "Ta funkcja jest wyłączona dla kont tego widżetu: Themia nie synchronizuje dla nich tych danych.",
+  "kit.signInAgain": "Zaloguj się ponownie na konto {account}, aby to tu zobaczyć.",
+  "kit.allSignInAgain": "Zaloguj się ponownie na te konta, aby je tu zobaczyć.",
+  "kit.forbidden": "Te konta nie zezwoliły widżetowi na odczyt tych danych.",
+  "kit.retryAt": "{state} · kolejna próba o {time}",
+  "kit.problemSeveral": "Nie udało się wczytać: {name} i jeszcze {count}",
+  "kit.rows": "Wiersze",
+  "kit.lines": "Linie w wierszu",
+  "kit.linesOne": "Jedna",
+  "kit.linesTwo": "Dwie",
+  "kit.density": "Gęstość",
+  "kit.densityRegular": "Zwykła",
+  "kit.densityCompact": "Kompaktowa",
+  "kit.densityDense": "Duża",
+  "kit.columns": "Kolumny",
+  "kit.unitRows": {
+    "one": "{count} wiersz",
+    "few": "{count} wiersze",
+    "many": "{count} wierszy",
+    "other": "{count} wiersza"
+  },
+  "kit.unitColumns": {
+    "one": "{count} kolumna",
+    "few": "{count} kolumny",
+    "many": "{count} kolumn",
+    "other": "{count} kolumny"
+  },
+  "kit.unitLines": {
+    "one": "{count} linia",
+    "few": "{count} linie",
+    "many": "{count} linii",
+    "other": "{count} linii"
+  },
+  "kit.unitItems": {
+    "one": "{count} element",
+    "few": "{count} elementy",
+    "many": "{count} elementów",
+    "other": "{count} elementu"
+  },
+  "kit.unitDays": {
+    "one": "{count} dzień",
+    "few": "{count} dni",
+    "many": "{count} dni",
+    "other": "{count} dnia"
+  },
+  "kit.unitHours": {
+    "one": "{count} godzina",
+    "few": "{count} godziny",
+    "many": "{count} godzin",
+    "other": "{count} godziny"
+  },
+  "kit.headSearch": "Szukaj",
+  "kit.headCloseSearch": "Zamknij wyszukiwanie",
+  "kit.headNoMatch": "Nic nie pasuje.",
+  "kit.headPlace": "Pasek tytułu",
+  "kit.headPlaceTop": "U góry",
+  "kit.headPlaceBottom": "U dołu",
+  "kit.headPlaceHidden": "Ukryty",
+  "kit.headIcon": "Ikona na pasku tytułu",
+  "kit.headRollUpOnClick": "Zwijaj po kliknięciu",
+  "kit.headHiddenWhy": "Pasek tytułu jest ukryty.",
   "kit.fullScreen": "Pełny ekran",
   "kit.exitFullScreen": "Zamknij pełny ekran"
 }

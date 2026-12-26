@@ -1,3 +1,11 @@
 {
-  "networkAdapters.label": "Netzwerkadapter"
+  "networkAdapters.row.idle": "Inaktiv",
+  "networkAdapters.row.link": "max. {speed}",
+  "networkAdapters.row.inUse": "{percent} genutzt",
+  "networkAdapters.row.session": "{moved} diese Sitzung",
+  "networkAdapters.col.adapter": "Adapter",
+  "networkAdapters.col.received": "Empfangen",
+  "networkAdapters.col.sent": "Gesendet",
+  "networkAdapters.label": "Netzwerkadapter",
+  "networkAdapters.desc": "Datenrate, Adresse und Verbindungsgeschwindigkeit jedes Adapters"
 }

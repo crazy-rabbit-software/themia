@@ -1,16 +1,30 @@
 {
-  "mixer.cfg.activeLabel": "Apenas as que estão a tocar",
-  "mixer.cfg.iconsLabel": "Ícones das aplicações",
+  "mixer.cfg.activeLabel": "Apenas apps tocando agora",
+  "mixer.cfg.iconsLabel": "Ícones dos apps",
   "mixer.cfg.systemLabel": "Sons do sistema",
-  "mixer.empty": "Nenhuma aplicação está a reproduzir áudio",
+  "mixer.countPlaying": {
+    "one": "{count} tocando",
+    "other": "{count} tocando"
+  },
+  "mixer.empty": "Nenhum app está reproduzindo áudio",
+  "mixer.head.playing": {
+    "one": "{count} app tocando",
+    "other": "{count} apps tocando"
+  },
+  "mixer.noOutput": "Sem saída",
+  "mixer.noSound": "Sem som",
+  "mixer.noneShort": "Nenhum app tocando",
+  "mixer.notAvailable": "Não disponível",
+  "mixer.notConnected": "Não conectado",
+  "mixer.playingWord": "tocando",
   "mixer.systemSounds": "Sons do sistema",
-  "mixer.unknownApp": "Aplicação desconhecida",
+  "mixer.unknownApp": "App desconhecido",
   "widgetsA.catalog.mixer.description": "Volume de cada app que reproduz som",
-  "widgetsA.catalog.mixer.label": "Misturador",
+  "widgetsA.catalog.mixer.label": "Mixer",
   "widgetsB.mixer.deviceMissing": "{device} não está conectado",
   "widgetsB.mixer.noDevice": "Nenhum dispositivo de saída",
   "widgetsB.mixer.notPlaying": "{name} (não está tocando)",
   "widgetsB.mixer.unavailable": "O som não está disponível",
   "widgetsB.settings.mixer.groupByApp.label": "Uma linha por aplicativo",
-  "widgetsB.settings.mixer.note": "Clique no misturador: ↑ e ↓ escolhem uma linha, ← e → alteram-na, M silencia."
+  "widgetsB.settings.mixer.note": "Clique no mixer: ↑ e ↓ escolhem uma linha, ← e → alteram o volume dela, M silencia."
 }

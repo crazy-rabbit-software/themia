@@ -1,7 +1,5 @@
 {
   "$englishOnly": [
-    "settingsMenu.exportHolds",
-    "settingsMenu.importReplaces",
     "settingsMenu.dataLocal",
     "settingsMenu.uninstallSurvey"
   ],

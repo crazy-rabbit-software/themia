@@ -10,5 +10,11 @@
   "widgetsC.rss.settings.source.label": "Εμφάνιση πηγής",
   "widgetsC.rss.settings.preview.label": "Εμφάνιση προεπισκόπησης",
   "widgetsC.rss.settings.date.label": "Εμφάνιση ημερομηνίας",
-  "widgetsC.rss.menu.address": "Διεύθυνση"
+  "widgetsC.rss.menu.address": "Διεύθυνση",
+  "rss.head.title": "Ειδήσεις",
+  "rss.phrase.today": "{count} σήμερα",
+  "rss.head.headlines": {
+    "one": "{count} τίτλος",
+    "other": "{count} τίτλοι"
+  }
 }

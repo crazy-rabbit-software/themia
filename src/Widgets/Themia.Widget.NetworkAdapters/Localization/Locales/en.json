@@ -1,5 +1,4 @@
 {
-  "$englishOnly": ["networkAdapters.row.idle", "networkAdapters.row.link", "networkAdapters.row.inUse", "networkAdapters.row.session", "networkAdapters.col.adapter", "networkAdapters.col.received", "networkAdapters.col.sent", "networkAdapters.label", "networkAdapters.desc"],
   "networkAdapters.row.idle": "Idle",
   "networkAdapters.row.link": "{speed} link",
   "networkAdapters.row.inUse": "{percent} in use",

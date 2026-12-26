@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "ਸਾਰਾ ਦਿਨ",
+  "schedule.birthday": "{name} ਦਾ ਜਨਮਦਿਨ",
+  "schedule.calendar": "{name} ਕੈਲੰਡਰ",
+  "schedule.days": {
+    "one": "{count} ਦਿਨ",
+    "other": "{count} ਦਿਨ"
+  },
+  "schedule.doneAt": "{time} ਵਜੇ ਪੂਰਾ",
+  "schedule.ended": "ਖ਼ਤਮ",
+  "schedule.events": {
+    "one": "{count} ਇਵੈਂਟ",
+    "other": "{count} ਇਵੈਂਟ"
+  },
+  "schedule.free": "{time} ਵਿਹਲਾ",
+  "schedule.freeUntil": "{time} ਤੱਕ ਵਿਹਲਾ",
+  "schedule.in": "{duration} ਵਿੱਚ",
+  "schedule.join": "ਸ਼ਾਮਲ ਹੋਵੋ",
+  "schedule.left": "{count} ਬਾਕੀ",
+  "schedule.now": "ਹੁਣ",
+  "schedule.nowLeft": "ਹੁਣ, {time} ਬਾਕੀ",
+  "schedule.overlaps": "ਟਕਰਾਉਂਦਾ ਹੈ",
+  "schedule.overlapsShort": "ਟਕਰਾਅ",
+  "schedule.turns": "{name}: {age} ਸਾਲ ਪੂਰੇ",
+  "schedule.until": "{day} ਤੱਕ"
+}

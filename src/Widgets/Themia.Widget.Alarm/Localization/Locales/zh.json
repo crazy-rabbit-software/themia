@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}，{time}后",
   "alarm.desc": "在设定时间响铃，一次或在所选日期",
   "alarm.label": "闹钟",
-  "alarm.settings.namePlaceholder": "名称(可选)",
+  "alarm.menu.nameTooLong": "最多 {max} 个字符",
+  "alarm.offDays": "已关闭，开启后{days}响铃",
+  "alarm.offEveryDay": "已关闭，开启后每天响铃",
+  "alarm.offWeekdays": "已关闭，开启后工作日响铃",
+  "alarm.offWeekends": "已关闭，开启后周末响铃",
+  "alarm.ringingNow": "正在响铃",
   "alarm.settings.name.label": "名称",
+  "alarm.settings.namePlaceholder": "名称（可选）",
   "alarm.settings.on.label": "已开启",
   "alarm.settings.repeat": "重复日期",
   "alarm.settings.repeat.desc": "未选日期时只响一次",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "时间",
   "alarm.settings.volume.label": "音量",
   "alarm.settings.whileRunning": "仅当 Themia 正在运行时闹钟才会响铃。电脑睡眠期间到时的闹钟会在唤醒时响铃，前提是在五分钟内。",
+  "alarm.snoozeFor": "推迟 {duration}",
+  "alarm.snoozed": "已推迟",
+  "alarm.snoozedFirst": "已推迟，首次响铃 {time}",
   "alarm.switchOff": "关闭 {name}",
   "alarm.switchOn": "打开 {name}"
 }

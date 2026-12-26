@@ -8,5 +8,8 @@
   "stopwatch.reset": "Atur ulang",
   "stopwatch.lapNumber": "Putaran {n}",
   "stopwatch.noLaps": "Belum ada putaran",
-  "stopwatch.paused": "Dijeda"
+  "stopwatch.paused": "Dijeda",
+  "stopwatch.lapTime": "Putaran {n}, {time}",
+  "stopwatch.pausedLapTime": "Dijeda, putaran {n}, {time}",
+  "stopwatch.pausedLap": "Dijeda, putaran {n}"
 }

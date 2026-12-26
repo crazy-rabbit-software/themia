@@ -1,3 +1,14 @@
 {
-  "meeting.none": "ไม่มีรายการที่กำลังจะมาถึง"
+  "nextMeeting.showPlace": "สถานที่",
+  "meeting.none": "ไม่มีรายการที่กำลังจะมาถึง",
+  "upNext.setup.sentence": "เพิ่มบัญชีเพื่อแสดงกิจกรรมถัดไปของคุณ",
+  "meetings.single.label": "กิจกรรมถัดไป",
+  "meetings.single.desc": "กิจกรรมถัดไปของคุณหรือกิจกรรมที่คุณเลือก: เวลา สถานที่ ผู้เข้าร่วม บันทึกย่อ และปุ่มเข้าร่วม",
+  "meetings.which": "กิจกรรมที่แสดง",
+  "meetings.which.next": "กิจกรรมถัดไป",
+  "meetings.which.gone": "กิจกรรมที่จบไปแล้ว",
+  "meeting.left": "เหลือ {time}",
+  "meeting.detail.organizer": "ผู้จัด",
+  "meeting.detail.notes": "บันทึกย่อ",
+  "meeting.picked": "กิจกรรม"
 }

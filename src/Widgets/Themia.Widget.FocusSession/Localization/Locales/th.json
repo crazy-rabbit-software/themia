@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "ระยะเวลา",
   "panels.focus.quietLabel": "เปิดห้ามรบกวน",
   "panels.focus.start": "เริ่ม",
-  "panels.focus.windows": "เซสชันโฟกัสของ Windows เปิดอยู่"
+  "panels.focus.windows": "เซสชันโฟกัสของ Windows เปิดอยู่",
+  "focusSession.short": "โฟกัส",
+  "focusSession.windowsShort": "เปิดอยู่ใน Windows",
+  "focusSession.ends": "สิ้นสุด {time}",
+  "focusSession.until": "ถึง {time}",
+  "focusSession.untilNotMuted": "ถึง {time} ไม่ได้ปิดเสียง",
+  "focusSession.notMuted": "ไม่ได้ปิดเสียง",
+  "focusSession.wouldEnd": "จะสิ้นสุด {time}"
 }

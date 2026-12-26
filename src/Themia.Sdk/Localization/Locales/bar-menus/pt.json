@@ -5,6 +5,7 @@
   "barMenus.viewBar": "Barra de visualizações",
   "barMenus.viewBar.position": "Posição",
   "barMenus.viewBar.size": "Tamanho",
+  "barMenus.viewBar.onBar": "Visualizações na barra",
   "barMenus.view.deleteQuestion": "Excluir “{name}”?",
   "barMenus.view.deleteDetail": "Os widgets dela são excluídos junto ({widgets}). Desfazer traz tudo de volta."
 }

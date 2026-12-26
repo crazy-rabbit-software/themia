@@ -1,5 +1,13 @@
 {
   "clipboard.clearHistory": "مسح المحفوظات",
+  "clipboard.head.entries": {
+    "zero": "{count} عنصر",
+    "one": "{count} عنصر",
+    "two": "{count} عنصران",
+    "few": "{count} عناصر",
+    "many": "{count} عنصرًا",
+    "other": "{count} عنصر"
+  },
   "widgetsA.catalog.clipboard.description": "ما نسخته مؤخرًا",
   "widgetsA.catalog.clipboard.label": "الحافظة",
   "widgetsA.clipboard.clearConfirm.body": "سيُنسى كل ما في هذه القائمة. لا يمكن التراجع عن ذلك، ولا يغيّر ما في الحافظة الآن.",

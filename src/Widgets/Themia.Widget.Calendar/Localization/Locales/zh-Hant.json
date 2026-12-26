@@ -2,7 +2,7 @@
   "calendar.agendaEvents.label": "議程活動",
   "calendar.noUpcoming": "沒有即將到來的活動",
   "calendar.today": "今天",
-  "common.next": "下一步",
+  "common.next": "下一個",
   "styles.calendar.agenda": "議程",
   "styles.calendar.day": "日",
   "styles.calendar.month": "月",
@@ -12,7 +12,7 @@
   "widgetsA.calendar.noEvents": "沒有活動",
   "widgetsA.calendar.previous": "上一個",
   "widgetsA.calendar.settings.agendaRange.days": {
-    "other": "{count}天"
+    "other": "{count} 天"
   },
   "widgetsA.calendar.settings.agendaRange.label": "日期範圍",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "今天和明天",
@@ -20,5 +20,40 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "一週的第一天（{day}）",
   "widgetsA.calendar.spanWithLength": "{from}–{to}（{length}）",
   "widgetsA.clock.date": "{date} {weekday}",
-  "calendar.setup.sentence": "新增帳戶以顯示你的行事曆"
+  "calendar.setup.sentence": "新增帳戶以顯示您的行事曆",
+  "calendar.yearNumbers": "日期數字",
+  "styles.calendar.events": "活動",
+  "styles.calendar.strip": "週條列",
+  "calendar.board.doneShort": "完成",
+  "calendar.board.nothing": "今天沒有活動",
+  "calendar.board.freeDay": "有空",
+  "calendar.desc.month": "當月的日期，附您的活動和生日",
+  "calendar.desc.week": "一週的每一天，附您活動的時間和名稱",
+  "calendar.desc.strip": "一週中每天已排定的時間長度",
+  "calendar.desc.day": "依時間順序顯示一天的活動，線上會議附 [加入]",
+  "calendar.desc.year": "一年的十二個月",
+  "calendar.desc.agenda": "逐日顯示即將到來的活動",
+  "calendar.head.today": {
+    "other": "今天有 {count} 個活動"
+  },
+  "calendar.week": "第 {number} 週",
+  "calendar.daysLeft": {
+    "other": "還剩 {count} 天"
+  },
+  "calendar.nextAt": "下一個在 {time}",
+  "calendar.nextShort": "下一個 {time}",
+  "calendar.nextUntil": "下一個 {when}",
+  "calendar.nothingUntil": "{day}前沒有活動",
+  "calendar.freeToday": "今天有空",
+  "calendar.free": "有空",
+  "calendar.nothingPlanned": "沒有安排",
+  "calendar.daysShort": "{count}天",
+  "calendar.comingAllDay": "即將到來，整天",
+  "calendar.birthdayWhen": "生日 · {when}",
+  "styles.calendar.blocks": "區塊",
+  "styles.calendar.names": "附名稱",
+  "calendar.day.joinOnly.label": "僅線上會議",
+  "calendar.hours.from": "一天開始於",
+  "calendar.hours.to": "一天結束於",
+  "calendar.shownDays": "顯示的星期"
 }

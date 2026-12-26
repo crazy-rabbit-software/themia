@@ -8,5 +8,8 @@
   "stopwatch.reset": "Επαναφορά",
   "stopwatch.lapNumber": "Γύρος {n}",
   "stopwatch.noLaps": "Δεν υπάρχουν γύροι ακόμα",
-  "stopwatch.paused": "Σε παύση"
+  "stopwatch.paused": "Σε παύση",
+  "stopwatch.lapTime": "Γύρος {n}, {time}",
+  "stopwatch.pausedLapTime": "Σε παύση, γύρος {n}, {time}",
+  "stopwatch.pausedLap": "Σε παύση, γύρος {n}"
 }

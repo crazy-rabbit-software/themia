@@ -2,9 +2,11 @@
   "styles.audioVisualizer.bars": "ബാറുകൾ",
   "styles.audioVisualizer.desc": "ഈ PC പ്ലേ ചെയ്യുന്നതെന്തും, ചലിക്കുന്ന തരംഗമായോ ബാറുകളായോ വളയമായോ",
   "styles.audioVisualizer.label": "ഓഡിയോ വിഷ്വലൈസർ",
-  "styles.audioVisualizer.quiet": "നിശബ്ദം",
+  "styles.audioVisualizer.quiet": "നിശബ്‌ദം",
   "styles.audioVisualizer.ring": "വളയം",
   "styles.audioVisualizer.showPlaying": "പ്ലേ ചെയ്യുന്നത്",
   "styles.audioVisualizer.wave": "തരംഗം",
-  "widgetsC.visualizer.unavailable": "ഓഡിയോ ഔട്ട്‌പുട്ട് ലഭ്യമല്ല"
+  "widgetsC.visualizer.unavailable": "ഓഡിയോ ഔട്ട്‌പുട്ട് ലഭ്യമല്ല",
+  "widgetsC.visualizer.unavailableShort": "ഓഡിയോ ഔട്ട്‌പുട്ടില്ല",
+  "widgetsC.visualizer.unavailableLeast": "ഓഡിയോയില്ല"
 }

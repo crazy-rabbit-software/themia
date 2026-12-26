@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "ಒಂದು ಡ್ರೈವ್‌ನ ಸ್ಥಳ ಮತ್ತು ಫೈಲ್ ಸಿಸ್ಟಮ್, ಮ್ಯಾಪ್ ಮಾಡಿದ ಡ್ರೈವ್‌ಗಳೂ ಸಹ",
-  "drives.drive.label": "ಡ್ರೈವ್"
+  "drives.drive.label": "ಡ್ರೈವ್",
+  "drives.usbStick.label": "USB ಸ್ಟಿಕ್",
+  "drives.usbStick.desc": "ಒಂದು USB ಸ್ಟಿಕ್, ಕಾರ್ಡ್ ಅಥವಾ ಬಾಹ್ಯ ಡಿಸ್ಕ್: ಅದರ ಸ್ಥಳ, ಹೊರತೆಗೆಯುವ ಬಟನ್‌ನೊಂದಿಗೆ",
+  "drives.networkDrive.label": "ನೆಟ್‌ವರ್ಕ್ ಡ್ರೈವ್",
+  "drives.networkDrive.desc": "ಮ್ಯಾಪ್ ಮಾಡಿದ ಒಂದು ನೆಟ್‌ವರ್ಕ್ ಡ್ರೈವ್: ಅದರ ಸ್ಥಳ, ಅಥವಾ ಅದನ್ನು ಏಕೆ ತಲುಪಲಾಗದು",
+  "drives.nothingPlugged": "ಏನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ",
+  "drives.noShare": "ನೆಟ್‌ವರ್ಕ್ ಡ್ರೈವ್ ಇಲ್ಲ",
+  "drives.first": "ಲಭ್ಯವಿರುವ ಮೊದಲನೆಯದು",
+  "drives.shows": "ತೋರಿಸುವುದು",
+  "drive.lead.free": "{space} ಖಾಲಿ",
+  "drive.context.of": "{space} ರಲ್ಲಿ",
+  "drive.used.alone": "ಬಳಸಲಾಗಿದೆ",
+  "drive.context.used": "{space} ಬಳಸಲಾಗಿದೆ"
 }

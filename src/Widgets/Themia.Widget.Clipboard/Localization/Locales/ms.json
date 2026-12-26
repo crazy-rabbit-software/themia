@@ -1,7 +1,10 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "clipboard.clearHistory": "Kosongkan sejarah",
-  "widgetsA.catalog.clipboard.description": "Apa yang kamu salin baru-baru ini",
+  "clipboard.head.entries": {
+    "other": "{count} item"
+  },
+  "widgetsA.catalog.clipboard.description": "Apa yang anda salin baru-baru ini",
   "widgetsA.catalog.clipboard.label": "Papan keratan",
   "widgetsA.clipboard.clearConfirm.body": "Semua dalam senarai ini akan dilupakan. Ini tidak boleh dibuat asal, dan ia tidak mengubah apa yang ada pada papan keratan sekarang.",
   "widgetsA.clipboard.clearConfirm.title": "Kosongkan sejarah papan keratan?",

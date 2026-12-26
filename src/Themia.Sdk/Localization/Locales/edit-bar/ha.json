@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "Tsari"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "Abin da yake nunawa",
+  "editBar.page.contentTab": "Abun ciki",
+  "editBar.page.layoutTab": "Tsari",
+  "editBar.page.errors": "Matsaloli",
+  "editBar.page.found": "an sami {count}"
 }

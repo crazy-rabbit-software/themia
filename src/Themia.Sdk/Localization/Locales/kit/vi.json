@@ -1,7 +1,50 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Làm mới · đã cập nhật {age}",
+  "kit.accountsGone": "Các tài khoản mà tiện ích này đọc không còn đăng nhập.",
+  "kit.categoryOff": "Mục này đã tắt cho các tài khoản mà tiện ích này đọc: Themia không đồng bộ mục này cho chúng.",
+  "kit.signInAgain": "Đăng nhập lại vào {account} để xem nội dung ở đây.",
+  "kit.allSignInAgain": "Đăng nhập lại vào các tài khoản này để xem nội dung ở đây.",
+  "kit.forbidden": "Các tài khoản này không cho phép tiện ích đọc nội dung này.",
+  "kit.retryAt": "{state} · thử lại lúc {time}",
   "kit.problemSeveral": "Không thể tải {name} và {count} mục khác",
+  "kit.rows": "Hàng",
+  "kit.lines": "Số dòng mỗi hàng",
+  "kit.linesOne": "Một",
+  "kit.linesTwo": "Hai",
+  "kit.density": "Mật độ",
+  "kit.densityRegular": "Thường",
+  "kit.densityCompact": "Gọn",
+  "kit.densityDense": "Dày",
+  "kit.columns": "Cột",
+  "kit.unitRows": {
+    "other": "{count} hàng"
+  },
+  "kit.unitColumns": {
+    "other": "{count} cột"
+  },
+  "kit.unitLines": {
+    "other": "{count} dòng"
+  },
+  "kit.unitItems": {
+    "other": "{count} mục"
+  },
+  "kit.unitDays": {
+    "other": "{count} ngày"
+  },
+  "kit.unitHours": {
+    "other": "{count} giờ"
+  },
+  "kit.headSearch": "Tìm kiếm",
+  "kit.headCloseSearch": "Đóng tìm kiếm",
+  "kit.headNoMatch": "Không có mục nào khớp.",
+  "kit.headPlace": "Thanh tiêu đề",
+  "kit.headPlaceTop": "Trên",
+  "kit.headPlaceBottom": "Dưới",
+  "kit.headPlaceHidden": "Ẩn",
+  "kit.headIcon": "Biểu tượng thanh tiêu đề",
+  "kit.headRollUpOnClick": "Cuộn lên khi nhấp",
+  "kit.headHiddenWhy": "Thanh tiêu đề đang ẩn.",
   "kit.fullScreen": "Toàn màn hình",
   "kit.exitFullScreen": "Thoát toàn màn hình"
 }

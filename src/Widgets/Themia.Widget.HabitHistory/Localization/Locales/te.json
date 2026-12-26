@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {count}లో {done}"
+  "habitHistory.label": "అలవాట్ల చరిత్ర",
+  "habitHistory.desc": "వారం వారం మీ అలవాట్లు ఎంత క్రమంగా ఉన్నాయి",
+  "habitHistory.cell": "{period}: {count}లో {done}",
+  "habitHistory.share": "{units}లో {share}",
+  "habitHistory.shareNow": "{when} {share}",
+  "habitHistory.subject": "అలవాట్లు",
+  "habitHistory.styleSquares": "చతురస్రాలు",
+  "habitHistory.styleRows": "ఒక్కో అలవాటుకు ఒక వరుస",
+  "habitHistory.styleDots": "చుక్కలు",
+  "habitHistory.styleBlocks": "రోజుకు బ్లాక్‌లు"
 }

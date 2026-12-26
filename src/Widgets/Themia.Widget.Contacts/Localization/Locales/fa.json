@@ -6,5 +6,17 @@
   "widgetsA.catalog.contacts.description": "افراد از دفترچه‌های نشانی Microsoft و CardDAV شما",
   "widgetsA.contacts.none": "مخاطبی نیست",
   "widgetsA.contacts.readFailed": "مخاطبین خوانده نشدند. themia.log را ببینید.",
-  "contacts.setup.sentence": "برای نمایش مخاطبانتان یک حساب اضافه کنید"
+  "contacts.setup.sentence": "برای نمایش مخاطبینتان یک حساب اضافه کنید",
+  "contacts.setup.person": "یک شخص انتخاب کنید",
+  "contacts.part.role": "سمت",
+  "contacts.part.company": "شرکت",
+  "contacts.pick": "کسی انتخاب نشده",
+  "contacts.single.label": "مخاطب",
+  "contacts.single.desc": "یک شخص به انتخاب شما، برای نوشتن یا تماس گرفتن",
+  "contacts.write": "نوشتن",
+  "contacts.noWays": "تلفن یا ایمیلی نیست",
+  "contacts.head.people": {
+    "one": "{count} نفر",
+    "other": "{count} نفر"
+  }
 }

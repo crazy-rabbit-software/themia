@@ -1,1 +1,9 @@
-{}
+{
+  "text.label": "Text",
+  "text.desc": "Propriile tale cuvinte, mari sau mici",
+  "text.why": "Adaugă cuvintele tale",
+  "text.weight": "Grosime",
+  "text.semibold": "Semialdin",
+  "text.regular": "Normal",
+  "text.sample": "Revin la 14:00\nPrânz, apoi dentistul."
+}

@@ -1,11 +1,5 @@
 {
   "$comment": "[S-13700]..[S-13713] Add icon's first group: the desktop's icons the view on a display does not place.",
-  "$englishOnly": [
-    "unplaced.page.name",
-    "unplaced.page.title",
-    "unplaced.page.search",
-    "unplaced.badge"
-  ],
   "unplaced.page.name": "Unplaced icons",
   "unplaced.page.title": "Not on {view}",
   "unplaced.page.search": "Search icons",

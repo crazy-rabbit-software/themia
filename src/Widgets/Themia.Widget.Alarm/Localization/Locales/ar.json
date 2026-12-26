@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}، خلال {time}",
   "alarm.desc": "يرن في الوقت الذي تحدده، مرة واحدة أو في أيام تختارها",
   "alarm.label": "منبه",
-  "alarm.settings.namePlaceholder": "الاسم (اختياري)",
+  "alarm.menu.nameTooLong": "{max} حرفًا على الأكثر",
+  "alarm.offDays": "متوقف، {days} عند تشغيله",
+  "alarm.offEveryDay": "متوقف، كل يوم عند تشغيله",
+  "alarm.offWeekdays": "متوقف، أيام العمل عند تشغيله",
+  "alarm.offWeekends": "متوقف، عطلات نهاية الأسبوع عند تشغيله",
+  "alarm.ringingNow": "يرن الآن",
   "alarm.settings.name.label": "الاسم",
+  "alarm.settings.namePlaceholder": "الاسم (اختياري)",
   "alarm.settings.on.label": "مُفعَّل",
   "alarm.settings.repeat": "يتكرر في",
   "alarm.settings.repeat.desc": "بلا أيام: يرنّ مرة واحدة",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "الوقت",
   "alarm.settings.volume.label": "مستوى الصوت",
   "alarm.settings.whileRunning": "ترن المنبهات فقط أثناء تشغيل Themia. المنبه الذي يحين موعده أثناء وجود الكمبيوتر في وضع السكون يرن عند استيقاظه، إذا كان ذلك خلال خمس دقائق.",
+  "alarm.snoozeFor": "غفوة {duration}",
+  "alarm.snoozed": "مؤجل",
+  "alarm.snoozedFirst": "مؤجل، رن أول مرة {time}",
   "alarm.switchOff": "إيقاف {name}",
   "alarm.switchOn": "تشغيل {name}"
 }

@@ -20,5 +20,40 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "Hari pertama dalam minggu ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "Tambahkan akun untuk menampilkan kalender Anda"
+  "calendar.setup.sentence": "Tambahkan akun untuk menampilkan kalender Anda",
+  "calendar.yearNumbers": "Nomor hari",
+  "styles.calendar.events": "Acara",
+  "styles.calendar.strip": "Strip minggu",
+  "calendar.board.doneShort": "Selesai",
+  "calendar.board.nothing": "Tidak ada acara hari ini",
+  "calendar.board.freeDay": "Luang",
+  "calendar.desc.month": "Hari-hari dalam sebulan dengan acara dan ulang tahun Anda",
+  "calendar.desc.week": "Hari-hari dalam seminggu dengan acara Anda, waktu, dan namanya",
+  "calendar.desc.strip": "Berapa lama setiap hari dalam seminggu terisi",
+  "calendar.desc.day": "Acara satu hari menurut urutan waktu, dengan tombol Gabung untuk rapat online",
+  "calendar.desc.year": "Dua belas bulan dalam setahun",
+  "calendar.desc.agenda": "Yang akan datang, hari demi hari",
+  "calendar.head.today": {
+    "other": "{count} acara hari ini"
+  },
+  "calendar.week": "Minggu {number}",
+  "calendar.daysLeft": {
+    "other": "sisa {count} hari"
+  },
+  "calendar.nextAt": "Berikutnya pukul {time}",
+  "calendar.nextShort": "Berikutnya {time}",
+  "calendar.nextUntil": "berikutnya {when}",
+  "calendar.nothingUntil": "Tidak ada acara hingga {day}",
+  "calendar.freeToday": "Luang hari ini",
+  "calendar.free": "luang",
+  "calendar.nothingPlanned": "Tidak ada rencana",
+  "calendar.daysShort": "{count}h",
+  "calendar.comingAllDay": "Mendatang, sepanjang hari",
+  "calendar.birthdayWhen": "ulang tahun · {when}",
+  "styles.calendar.blocks": "Blok",
+  "styles.calendar.names": "Dengan nama",
+  "calendar.day.joinOnly.label": "Hanya rapat online",
+  "calendar.hours.from": "Hari dimulai pukul",
+  "calendar.hours.to": "Hari berakhir pukul",
+  "calendar.shownDays": "Hari dalam seminggu"
 }

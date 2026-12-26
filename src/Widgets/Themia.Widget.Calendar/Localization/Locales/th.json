@@ -20,5 +20,40 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "วันแรกของสัปดาห์ ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday} {date}",
-  "calendar.setup.sentence": "เพิ่มบัญชีเพื่อแสดงปฏิทินของคุณ"
+  "calendar.setup.sentence": "เพิ่มบัญชีเพื่อแสดงปฏิทินของคุณ",
+  "calendar.yearNumbers": "เลขวันที่",
+  "styles.calendar.events": "กิจกรรม",
+  "styles.calendar.strip": "แถบสัปดาห์",
+  "calendar.board.doneShort": "เสร็จ",
+  "calendar.board.nothing": "วันนี้ไม่มีกิจกรรม",
+  "calendar.board.freeDay": "ว่าง",
+  "calendar.desc.month": "วันในเดือนพร้อมกิจกรรมและวันเกิด",
+  "calendar.desc.week": "วันในสัปดาห์พร้อมกิจกรรม เวลา และชื่อกิจกรรม",
+  "calendar.desc.strip": "แต่ละวันในสัปดาห์มีนัดนานเท่าใด",
+  "calendar.desc.day": "กิจกรรมของหนึ่งวันเรียงตามเวลา พร้อมปุ่มเข้าร่วมสำหรับการประชุมออนไลน์",
+  "calendar.desc.year": "สิบสองเดือนของปี",
+  "calendar.desc.agenda": "สิ่งที่กำลังจะมาถึงแบบวันต่อวัน",
+  "calendar.head.today": {
+    "other": "วันนี้มี {count} กิจกรรม"
+  },
+  "calendar.week": "สัปดาห์ที่ {number}",
+  "calendar.daysLeft": {
+    "other": "เหลืออีก {count} วัน"
+  },
+  "calendar.nextAt": "ถัดไปเวลา {time}",
+  "calendar.nextShort": "ถัดไป {time}",
+  "calendar.nextUntil": "ถัดไป {when}",
+  "calendar.nothingUntil": "ไม่มีกิจกรรมจนถึง {day}",
+  "calendar.freeToday": "วันนี้ว่าง",
+  "calendar.free": "ว่าง",
+  "calendar.nothingPlanned": "ไม่มีแผน",
+  "calendar.daysShort": "{count} วัน",
+  "calendar.comingAllDay": "กำลังจะมาถึง ทั้งวัน",
+  "calendar.birthdayWhen": "วันเกิด · {when}",
+  "styles.calendar.blocks": "บล็อก",
+  "styles.calendar.names": "พร้อมชื่อ",
+  "calendar.day.joinOnly.label": "เฉพาะการประชุมออนไลน์",
+  "calendar.hours.from": "วันเริ่มเวลา",
+  "calendar.hours.to": "วันสิ้นสุดเวลา",
+  "calendar.shownDays": "วันในสัปดาห์"
 }

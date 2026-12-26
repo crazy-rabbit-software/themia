@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "تازه‌سازی · به‌روزشده {age}",
+  "kit.accountsGone": "حساب‌هایی که این ویجت می‌خواند دیگر وارد نیستند.",
+  "kit.categoryOff": "این مورد برای حساب‌هایی که این ویجت می‌خواند خاموش است: Themia آن را برایشان همگام نمی‌کند.",
+  "kit.signInAgain": "برای دیدن آن در اینجا، دوباره وارد {account} شوید.",
+  "kit.allSignInAgain": "برای دیدن آن‌ها در اینجا، دوباره وارد این حساب‌ها شوید.",
+  "kit.forbidden": "این حساب‌ها به این ویجت اجازه خواندن این مورد را نداده‌اند.",
+  "kit.retryAt": "{state} · تلاش دوباره ساعت {time}",
   "kit.problemSeveral": "بارگیری {name} و {count} مورد دیگر ممکن نشد",
+  "kit.rows": "ردیف‌ها",
+  "kit.lines": "خط در هر ردیف",
+  "kit.linesOne": "یک",
+  "kit.linesTwo": "دو",
+  "kit.density": "تراکم",
+  "kit.densityRegular": "معمولی",
+  "kit.densityCompact": "فشرده",
+  "kit.densityDense": "بسیار فشرده",
+  "kit.columns": "ستون‌ها",
+  "kit.unitRows": {
+    "one": "{count} ردیف",
+    "other": "{count} ردیف"
+  },
+  "kit.unitColumns": {
+    "one": "{count} ستون",
+    "other": "{count} ستون"
+  },
+  "kit.unitLines": {
+    "one": "{count} خط",
+    "other": "{count} خط"
+  },
+  "kit.unitItems": {
+    "one": "{count} مورد",
+    "other": "{count} مورد"
+  },
+  "kit.unitDays": {
+    "one": "{count} روز",
+    "other": "{count} روز"
+  },
+  "kit.unitHours": {
+    "one": "{count} ساعت",
+    "other": "{count} ساعت"
+  },
+  "kit.headSearch": "جستجو",
+  "kit.headCloseSearch": "بستن جستجو",
+  "kit.headNoMatch": "چیزی مطابقت ندارد.",
+  "kit.headPlace": "نوار عنوان",
+  "kit.headPlaceTop": "بالا",
+  "kit.headPlaceBottom": "پایین",
+  "kit.headPlaceHidden": "پنهان",
+  "kit.headIcon": "نماد نوار عنوان",
+  "kit.headRollUpOnClick": "جمع شدن با کلیک",
+  "kit.headHiddenWhy": "نوار عنوان پنهان است.",
   "kit.fullScreen": "تمام‌صفحه",
   "kit.exitFullScreen": "خروج از تمام‌صفحه"
 }

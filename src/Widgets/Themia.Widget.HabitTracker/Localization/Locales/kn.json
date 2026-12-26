@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}, {when} ಮುಗಿದಿಲ್ಲ",
   "widgetsB.habits.untitled": "ಹೆಸರಿಲ್ಲದ ಅಭ್ಯಾಸ",
   "widgetsB.settings.habits.dataFolder.desc": "ಅಭ್ಯಾಸ ಪಟ್ಟಿಗಳನ್ನು ಈ PC ಯಲ್ಲಿ habits.json ನಲ್ಲಿ ಇರಿಸಲಾಗುತ್ತದೆ",
-  "widgetsB.settings.habits.dataFolder.label": "ಡೇಟಾ ಫೋಲ್ಡರ್"
+  "widgetsB.settings.habits.dataFolder.label": "ಡೇಟಾ ಫೋಲ್ಡರ್",
+  "habitTracker.runBest": "{units}, ಇದುವರೆಗಿನ ಅತ್ಯುತ್ತಮ ಸರಣಿ",
+  "habitTracker.styleWeek": "ವಾರ",
+  "habitTracker.styleRun": "ಸರಣಿ",
+  "habitTracker.styleChecks": "ದೊಡ್ಡ ಗುರುತುಗಳು"
 }

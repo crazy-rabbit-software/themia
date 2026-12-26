@@ -2,7 +2,25 @@
   "mixer.cfg.activeLabel": "Только звучащие приложения",
   "mixer.cfg.iconsLabel": "Значки приложений",
   "mixer.cfg.systemLabel": "Системные звуки",
+  "mixer.countPlaying": {
+    "one": "{count} воспроизводит",
+    "few": "{count} воспроизводят",
+    "many": "{count} воспроизводят",
+    "other": "{count} воспроизводят"
+  },
   "mixer.empty": "Ни одно приложение не воспроизводит звук",
+  "mixer.head.playing": {
+    "one": "{count} приложение со звуком",
+    "few": "{count} приложения со звуком",
+    "many": "{count} приложений со звуком",
+    "other": "{count} приложения со звуком"
+  },
+  "mixer.noOutput": "Нет выхода",
+  "mixer.noSound": "Нет звука",
+  "mixer.noneShort": "Ничего не играет",
+  "mixer.notAvailable": "Недоступно",
+  "mixer.notConnected": "Не подключено",
+  "mixer.playingWord": "играет",
   "mixer.systemSounds": "Системные звуки",
   "mixer.unknownApp": "Неизвестное приложение",
   "widgetsA.catalog.mixer.description": "Громкость каждого приложения, воспроизводящего звук",

@@ -1,10 +1,12 @@
 {
   "styles.audioVisualizer.bars": "বার",
-  "styles.audioVisualizer.desc": "এই পিসি যা বাজাচ্ছে, তরঙ্গ, বার বা বলয় হিসেবে",
+  "styles.audioVisualizer.desc": "এই PC যা বাজাচ্ছে, তরঙ্গ, বার বা বলয় হিসেবে",
   "styles.audioVisualizer.label": "অডিও ভিজুয়ালাইজার",
   "styles.audioVisualizer.quiet": "নীরব",
   "styles.audioVisualizer.ring": "বলয়",
   "styles.audioVisualizer.showPlaying": "কী বাজছে",
   "styles.audioVisualizer.wave": "তরঙ্গ",
-  "widgetsC.visualizer.unavailable": "অডিও আউটপুট অনুপলব্ধ"
+  "widgetsC.visualizer.unavailable": "অডিও আউটপুট অনুপলব্ধ",
+  "widgetsC.visualizer.unavailableShort": "অডিও আউটপুট নেই",
+  "widgetsC.visualizer.unavailableLeast": "অডিও নেই"
 }

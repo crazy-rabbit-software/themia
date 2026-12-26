@@ -51,7 +51,7 @@
   "details.battery.fullCapacity": "Capacité de charge complète",
   "details.battery.designCapacity": "Capacité nominale",
   "details.battery.cycles": "Nombre de cycles",
-  "details.battery.dischargeRate": "Débit de décharge",
+  "details.battery.dischargeRate": "Vitesse de décharge",
   "details.battery.voltage": "Tension",
   "details.battery.temperature": "Température",
   "details.battery.chemistry": "Chimie",
@@ -67,6 +67,11 @@
   "details.gpu.clock": "Fréquence GPU",
   "details.gpu.memoryClock": "Fréquence mémoire",
   "details.settings.gpu.adapter.label": "Carte",
+  "details.cpu.speed": "Vitesse",
+  "details.memory.inUse": "Utilisée",
+  "details.gpu.dedicated": "Mémoire dédiée",
+  "details.network.download": "Réception",
+  "details.battery.status": "État",
   "details.gpu.adapterMissing": "La carte graphique choisie est introuvable",
   "details.gpu.noAdapter": "Aucune carte graphique à lire",
   "details.disk.drive": "Lecteur",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "Capacité",
   "details.drive.fileSystem": "Système de fichiers",
   "details.drive.free": "Libre",
-  "details.drive.used": "Utilisé"
+  "details.drive.used": "Utilisé",
+  "details.drive.type": "Type"
 }

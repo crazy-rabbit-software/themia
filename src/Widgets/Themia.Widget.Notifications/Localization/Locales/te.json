@@ -13,6 +13,14 @@
   "panels.notifications.openSettings": "సెట్టింగ్‌లను తెరువు",
   "panels.notifications.unspecified": "మీ నోటిఫికేషన్‌లను చదవడానికి Themiaను అనుమతించండి",
   "panels.notifications.unsupported": "Windows యొక్క ఈ వెర్షన్‌లో చదవడానికి నోటిఫికేషన్ జాబితా లేదు",
+  "notifications.byApp": "యాప్ వారీగా సమూహం",
+  "notifications.part.title": "శీర్షిక",
+  "notifications.part.subtitle": "సందేశం",
+  "notifications.part.end": "సమయం",
+  "notifications.head.count": {
+    "one": "{count} నోటిఫికేషన్",
+    "other": "{count} నోటిఫికేషన్‌లు"
+  },
   "notifications.head.new": {
     "one": "{count} కొత్తది",
     "other": "{count} కొత్తవి"

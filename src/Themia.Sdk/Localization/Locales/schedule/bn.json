@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "সারাদিন",
+  "schedule.birthday": "{name}-এর জন্মদিন",
+  "schedule.calendar": "{name} ক্যালেন্ডার",
+  "schedule.days": {
+    "one": "{count} দিন",
+    "other": "{count} দিন"
+  },
+  "schedule.doneAt": "{time}-এ সম্পন্ন",
+  "schedule.ended": "শেষ হয়েছে",
+  "schedule.events": {
+    "one": "{count}টি ইভেন্ট",
+    "other": "{count}টি ইভেন্ট"
+  },
+  "schedule.free": "{time} ফাঁকা",
+  "schedule.freeUntil": "{time} পর্যন্ত ফাঁকা",
+  "schedule.in": "{duration} পরে",
+  "schedule.join": "যোগ দিন",
+  "schedule.left": "{count}টি বাকি",
+  "schedule.now": "এখন",
+  "schedule.nowLeft": "এখন, {time} বাকি",
+  "schedule.overlaps": "একই সময়ে",
+  "schedule.overlapsShort": "একই সময়ে",
+  "schedule.turns": "{name}-এর {age} বছর পূর্ণ",
+  "schedule.until": "{day} পর্যন্ত"
+}

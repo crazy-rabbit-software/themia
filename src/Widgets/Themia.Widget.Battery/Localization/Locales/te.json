@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "ఛార్జ్ స్థాయి",
-  "widget.battery.label": "బ్యాటరీ"
+  "widget.battery.label": "బ్యాటరీ",
+  "battery.lead.left": "{time} మిగిలింది",
+  "battery.lead.toFull": "నిండడానికి {time}",
+  "battery.context.lastsUntil": "{time} వరకు వస్తుంది",
+  "battery.context.until": "{time} వరకు",
+  "battery.context.fullAt": "{time}కి నిండుతుంది",
+  "battery.context.full": "నిండేది {time}",
+  "battery.small.fullIn": "{time}లో నిండుతుంది",
+  "battery.state.pluggedIn": "ప్లగ్ ఇన్ అయింది",
+  "battery.aside.used": "{percent} వాడబడింది",
+  "battery.aside.gained": "{percent} పెరిగింది"
 }

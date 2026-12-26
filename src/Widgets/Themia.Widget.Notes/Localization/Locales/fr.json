@@ -2,10 +2,16 @@
   "common.cut": "Couper",
   "common.paste": "Coller",
   "notes.deleteTitle": "Supprimer la note",
+  "notes.deleted": "Cette note a été supprimée",
+  "notes.deletedShort": "Supprimée",
+  "notes.edited": "Modifiée {when}",
+  "notes.editedYesterday": "Modifiée hier",
+  "notes.notSavedTrying": "Non enregistrée, nouvel essai",
   "notes.namePlaceholder": "Titre de la note",
   "notes.newName": "Nouvelle note",
   "notes.newNote": "Nouvelle note",
-  "notes.placeholder": "Écris tes notes ici...",
+  "notes.openLink": "Ouvrir le lien",
+  "notes.placeholder": "Écrivez vos notes ici…",
   "widget.notes.fmt.bold": "Gras",
   "widget.notes.fmt.bullet": "Liste à puces",
   "widget.notes.fmt.code": "Code",
@@ -23,12 +29,22 @@
   "widgetsC.notes.editor.headingTip": "Titre (H1, H2, H3, corps)",
   "widgetsC.notes.editor.redo": "Rétablir",
   "widgetsC.notes.editor.undo": "Annuler",
+  "widgetsC.notes.moreOptions": "Plus d’options",
   "widgetsC.notes.renameEllipsis": "Renommer…",
   "widgetsC.notes.settings.clear.confirmBody": "Tout son contenu sera supprimé. Cette action est irréversible.",
+  "widgetsC.notes.settings.clear.nothing": "La note est vide",
   "widgetsC.notes.settings.clear.label": "Vider la note",
   "widgetsC.notes.settings.noNotes": "Aucune note sur ce PC pour l’instant.",
   "widgetsC.notes.settings.note": "Note",
   "widgetsC.notes.settings.shownDeleted": "La note affichée par ce widget a été supprimée. Choisissez-en une autre ou créez-en une nouvelle.",
   "widgetsC.notes.unavailable": "Les notes ne sont pas disponibles.",
-  "widgetsC.notes.unreadable": "Impossible de lire cette note."
+  "widgetsC.notes.unreadable": "Impossible de lire cette note.",
+  "notes.left": {
+    "one": "reste {count}",
+    "other": "reste {count}"
+  },
+  "notes.head.count": {
+    "one": "{count} note",
+    "other": "{count} notes"
+  }
 }

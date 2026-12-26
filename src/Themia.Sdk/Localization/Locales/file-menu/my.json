@@ -3,7 +3,7 @@
   "folderMenu.compressToZip": "ZIP ဖိုင်အဖြစ် ချုံ့ရန်",
   "folderMenu.copyAsPath": "လမ်းကြောင်းအဖြစ် ကူးရန်",
   "folderMenu.openInNewWindow": "ဝင်းဒိုးအသစ်တွင် ဖွင့်ရန်",
-  "folderMenu.openWith": "ဖြင့် ဖွင့်ရန်",
+  "folderMenu.openWith": "အက်ပ်ဖြင့် ဖွင့်ရန်",
   "folderMenu.pinToQuickAccess": "Quick access တွင် ပင်ထိုးရန်",
   "folderMenu.pinToStart": "Start တွင် ပင်ထိုးရန်",
   "folderMenu.share": "မျှဝေရန်",
@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "ဤစက်ပစ္စည်းပေါ်တွင် အမြဲ ထားရန်",
   "widgetsB.folder.moreOptions": "နောက်ထပ် ရွေးချယ်စရာများ ပြရန်",
   "widgetsB.folder.new": "အသစ်",
-  "ctxMenu.folder": "ဖိုဒါ"
+  "ctxMenu.folder": "ဖိုဒါ",
+  "shell.menu.editMode": "တည်းဖြတ်မုဒ်",
+  "desktop.menu.pasteShortcut": "Shortcut ကပ်ရန်",
+  "desktop.drop.copy": "ဤနေရာသို့ ကူးရန်",
+  "desktop.drop.move": "ဤနေရာသို့ ရွှေ့ရန်",
+  "desktop.drop.shortcuts": "ဤနေရာတွင် shortcut များ ဖန်တီးရန်",
+  "desktop.menu.newShortcut": "Shortcut",
+  "desktop.menu.displaySettings": "မျက်နှာပြင် ဆက်တင်များ",
+  "desktop.menu.personalise": "စိတ်ကြိုက်ပြင်ဆင်ရန်",
+  "desktop.menu.openInTerminal": "Terminal တွင် ဖွင့်ရန်"
 }

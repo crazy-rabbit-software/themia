@@ -10,15 +10,15 @@
   "widgetsB.email.couldNotCompose": "નવો ઇમેઇલ શરૂ કરી શકાયો નહીં.",
   "widgetsB.email.couldNotOpen": "તે સંદેશ ખોલી શકાયો નહીં.",
   "widgetsB.email.deletePermanently": "કાયમ માટે કાઢી નાખો",
-  "widgetsB.email.imapNoWebPage": "મેઇલ સર્વર (IMAP) ના સંદેશા માટે ખોલવા કોઈ વેબ પેજ નથી. જવાબ આપો અથવા તમારી મેઇલ ઍપનો ઉપયોગ કરો.",
-  "widgetsB.email.markRead": "વાંચેલું ચિહ્નિત કરો",
-  "widgetsB.email.markUnread": "વાંચ્યા વિનાનું ચિહ્નિત કરો",
+  "widgetsB.email.imapNoWebPage": "મેઇલ સર્વર (IMAP) ના સંદેશા માટે ખોલવા કોઈ વેબ પેજ નથી. “જવાબ આપો” અથવા તમારી મેઇલ ઍપનો ઉપયોગ કરો.",
+  "widgetsB.email.markRead": "વાંચેલા તરીકે ચિહ્નિત કરો",
+  "widgetsB.email.markUnread": "ન વાંચેલા તરીકે ચિહ્નિત કરો",
   "widgetsB.email.moveToJunk": "જંકમાં ખસેડો",
   "widgetsB.email.noReplyAddress": "જવાબ આપવા માટે કોઈ સરનામું નથી.",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "તમારો મેઇલ બતાવવા માટે એકાઉન્ટ ઉમેરો",
   "email.head.unread": {
-    "one": "{count} વાંચ્યા વિનાનો",
-    "other": "{count} વાંચ્યા વિનાના"
+    "one": "{count} ન વાંચેલો",
+    "other": "{count} ન વાંચેલા"
   }
 }

@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "Кнопка живлення",
+  "power.kind.desc": "Завершує роботу, перезавантажує, присипляє, блокує або виконує вихід одним клацанням",
+  "power.action.label": "Дія",
   "widgetsC.power.desc.shutdown": "Закриває всі програми й вимикає ПК",
   "power.action.shutdown": "Завершити роботу",
   "widgetsC.power.desc.restart": "Закриває всі програми й запускає Windows знову",

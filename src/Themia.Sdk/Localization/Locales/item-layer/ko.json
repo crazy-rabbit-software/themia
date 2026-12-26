@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name}({thing})",
   "shell.items.background": "항목 배경",
   "shell.items.text": "항목 텍스트 색",
   "shell.fill.transparent": "투명",
   "shell.fill.opacity": "불투명도",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "배경 이미지",
+  "shell.fill.imageChoose": "이미지 선택…",
+  "shell.fill.imageRemove": "이미지 제거",
+  "shell.ground.card": "카드",
+  "shell.ground.needsCard": "레이아웃 탭에서 배경을 카드로 설정해야 합니다",
+  "shell.ground.noCards": "위젯 배경이 투명으로 설정되어 카드가 없습니다"
 }

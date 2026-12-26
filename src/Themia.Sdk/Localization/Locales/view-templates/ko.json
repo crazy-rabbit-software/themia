@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "빈 보기",
+  "viewTemplates.emptyAbout": "아직 위젯이 없습니다. 직접 채워 보세요.",
+  "viewTemplates.focus": "집중",
+  "viewTemplates.focusAbout": "시계, 집중 세션, 작업, 메모.",
+  "viewTemplates.day": "나의 하루",
+  "viewTemplates.dayAbout": "다음 일정, 오늘의 일정, 메일, 작업.",
+  "viewTemplates.pc": "내 PC",
+  "viewTemplates.pcAbout": "프로세서, 그래픽, 메모리, 드라이브, 가장 많이 사용하는 앱.",
+  "viewTemplates.weather": "날씨",
+  "viewTemplates.weatherAbout": "현재 날씨, 앞으로 1시간, 앞으로 며칠, 해, 달, 대기.",
+  "viewTemplates.music": "음악",
+  "viewTemplates.musicAbout": "재생 중인 항목, 소리 시각화, 앱별 볼륨.",
+  "viewTemplates.news": "뉴스 및 주식",
+  "viewTemplates.newsAbout": "뉴스 피드, 주식 세 종목, 명언.",
+  "viewTemplates.files": "파일",
+  "viewTemplates.filesAbout": "다운로드, 최근 파일, 클립보드, 드라이브."
+}

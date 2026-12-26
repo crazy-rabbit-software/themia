@@ -1,5 +1,6 @@
 {
-  "stocks.extendedHours": "Uzatılmış saatler",
+  "stocks.extendedHours": "Uzatılmış seans",
+  "stocks.menu.useTyped": "“{symbol}” sembolünü kullan",
   "stocks.setup": "Bir sembol seçin",
   "stocks.tab.symbols": "Sembol",
   "stocks.timeframe": "Zaman aralığı",

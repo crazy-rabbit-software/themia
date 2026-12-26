@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "تمام اکاؤنٹس",
+  "accountsBlock.allCaption": "بعد میں شامل کیے گئے اکاؤنٹس بھی",
+  "accountsBlock.some": "{total} میں سے {count} اکاؤنٹس",
+  "accountsBlock.noneFor": "{category} کے لیے کوئی اکاؤنٹ سائن ان نہیں",
+  "accountsBlock.signedOut": "سائن آؤٹ ہے",
+  "accountsBlock.signedOutNote": "یہاں منتخب کیا گیا ایک اکاؤنٹ سائن آؤٹ ہے",
+  "accountsBlock.off": "بند ہے",
+  "accountsBlock.offFor": "{category} کے لیے بند ہے",
+  "accountsBlock.with": "{accounts} اور {own}",
+  "accountsBlock.partOf": "{total} میں سے {count}"
+}

@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "このデバイス上に常に保持する",
   "widgetsB.folder.moreOptions": "その他のオプションを確認",
   "widgetsB.folder.new": "新規作成",
-  "ctxMenu.folder": "フォルダー"
+  "ctxMenu.folder": "フォルダー",
+  "shell.menu.editMode": "編集モード",
+  "desktop.menu.pasteShortcut": "ショートカットの貼り付け",
+  "desktop.drop.copy": "ここにコピー",
+  "desktop.drop.move": "ここに移動",
+  "desktop.drop.shortcuts": "ショートカットをここに作成",
+  "desktop.menu.newShortcut": "ショートカット",
+  "desktop.menu.displaySettings": "ディスプレイ設定",
+  "desktop.menu.personalise": "個人用設定",
+  "desktop.menu.openInTerminal": "ターミナルで開く"
 }

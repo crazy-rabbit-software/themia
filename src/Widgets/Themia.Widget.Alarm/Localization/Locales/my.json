@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}၊ {time} အကြာ",
   "alarm.desc": "သင်သတ်မှတ်သော အချိန်တွင် မြည်သည်၊ တစ်ကြိမ် သို့မဟုတ် ရွေးထားသော နေ့များတွင်",
   "alarm.label": "နှိုးစက်",
-  "alarm.settings.namePlaceholder": "အမည် (ရွေးချယ်နိုင်)",
+  "alarm.menu.nameTooLong": "အများဆုံး စာလုံး {max} လုံး",
+  "alarm.offDays": "ပိတ်၊ ဖွင့်လျှင် {days}",
+  "alarm.offEveryDay": "ပိတ်၊ ဖွင့်လျှင် နေ့တိုင်း",
+  "alarm.offWeekdays": "ပိတ်၊ ဖွင့်လျှင် ကြားရက်များ",
+  "alarm.offWeekends": "ပိတ်၊ ဖွင့်လျှင် စနေ၊ တနင်္ဂနွေ",
+  "alarm.ringingNow": "ယခု မြည်နေသည်",
   "alarm.settings.name.label": "အမည်",
+  "alarm.settings.namePlaceholder": "အမည် (ရွေးချယ်နိုင်)",
   "alarm.settings.on.label": "ဖွင့်ထားသည်",
   "alarm.settings.repeat": "ထပ်ခါ ပြုလုပ်မည့်နေ့",
   "alarm.settings.repeat.desc": "ဘာမှ မရွေးထား: တစ်ကြိမ်သာ မြည်မည်",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "အချိန်",
   "alarm.settings.volume.label": "အသံအတိုးအကျယ်",
   "alarm.settings.whileRunning": "နှိုးစက်များသည် Themia လည်ပတ်နေစဉ်သာ မြည်သည်။ PC အိပ်နေစဉ် အချိန်ကျသော နှိုးစက်သည် ငါးမိနစ်အတွင်းဖြစ်လျှင် နိုးလာသည့်အခါ မြည်မည်။",
+  "alarm.snoozeFor": "{duration} ခဏဆိုင်းရန်",
+  "alarm.snoozed": "ခဏဆိုင်းထား",
+  "alarm.snoozedFirst": "ခဏဆိုင်းထား၊ {time} တွင် စမြည်ခဲ့",
   "alarm.switchOff": "{name} ကို ပိတ်ရန်",
   "alarm.switchOn": "{name} ကို ဖွင့်ရန်"
 }

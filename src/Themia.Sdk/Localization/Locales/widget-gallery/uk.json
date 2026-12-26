@@ -1,0 +1,42 @@
+{
+  "widgetGallery.entry": "Галерея віджетів",
+  "widgetGallery.categories": "Категорії",
+  "widgetGallery.results": "Результати",
+  "widgetGallery.hint": "Клацни або перетягни віджет, щоб додати його",
+  "widgetGallery.hintShort": "Клацни або перетягни",
+  "widgetGallery.cards": "Картки",
+  "widgetGallery.edit": "Редагувати галерею",
+  "widgetGallery.editDone": "Завершити редагування",
+  "widgetGallery.editSave": "Зберегти",
+  "widgetGallery.editUndo": "Скасувати",
+  "widgetGallery.editRedo": "Повторити",
+  "widgetGallery.editAddColumn": "Додати стовпець",
+  "widgetGallery.editRemoveColumn": "Прибрати стовпець",
+  "widgetGallery.editColumnEdge": "Перетягни, щоб задати ширину стовпця",
+  "widgetGallery.editColumnWidth": "Ширина стовпця в блоках",
+  "widgetGallery.editNarrower": "Вужче на блок",
+  "widgetGallery.editWider": "Ширше на блок",
+  "widgetGallery.editBlocks": {
+    "one": "{count} блок",
+    "few": "{count} блоки",
+    "many": "{count} блоків",
+    "other": "{count} блока"
+  },
+  "widgetGallery.editAddSection": "Додати розділ",
+  "widgetGallery.editRemoveSection": "Прибрати розділ",
+  "widgetGallery.editSectionUp": "Перемістити розділ вгору",
+  "widgetGallery.editSectionDown": "Перемістити розділ вниз",
+  "widgetGallery.editTitle": "Назва розділу",
+  "widgetGallery.editAddWidget": "Додати віджет",
+  "widgetGallery.editRemoveWidget": "Прибрати віджет",
+  "widgetGallery.editResize": "Перетягни, щоб змінити розмір",
+  "widgetGallery.editNotPlaced": "Ще не розміщено",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} вкладку не збережено",
+    "few": "{count} вкладки не збережено",
+    "many": "{count} вкладок не збережено",
+    "other": "{count} вкладки не збережено"
+  },
+  "widgetGallery.editSaved": "Збережено",
+  "widgetGallery.editNoSource": "На цьому ПК немає дерева вихідного коду"
+}

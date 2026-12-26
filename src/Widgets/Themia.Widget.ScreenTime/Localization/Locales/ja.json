@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "スクリーンタイム"
+  "screenTime.desc": "今日 PC を使った時間を他の日と並べて表示",
+  "screenTime.label": "スクリーンタイム",
+  "screenTime.short": "画面",
+  "screenTime.styleDays": "7 日間",
+  "screenTime.styleBar": "バー",
+  "screenTime.styleUsual": "7 日間と通常値",
+  "screenTime.styleMonth": "30 日間",
+  "screenTime.styleApps": "アプリ別の日ごとの内訳"
 }

@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}, tra {time}",
   "alarm.desc": "Suona all’ora scelta, una volta o nei giorni indicati",
   "alarm.label": "Sveglia",
-  "alarm.settings.namePlaceholder": "Nome (facoltativo)",
+  "alarm.menu.nameTooLong": "Al massimo {max} caratteri",
+  "alarm.offDays": "Disattiva, se attiva: {days}",
+  "alarm.offEveryDay": "Disattiva, se attiva: ogni giorno",
+  "alarm.offWeekdays": "Disattiva, se attiva: giorni feriali",
+  "alarm.offWeekends": "Disattiva, se attiva: fine settimana",
+  "alarm.ringingNow": "Sta suonando",
   "alarm.settings.name.label": "Nome",
+  "alarm.settings.namePlaceholder": "Nome (facoltativo)",
   "alarm.settings.on.label": "Attiva",
   "alarm.settings.repeat": "Si ripete il",
   "alarm.settings.repeat.desc": "Nessun giorno: suona una volta",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "Ora",
   "alarm.settings.volume.label": "Volume",
   "alarm.settings.whileRunning": "Le sveglie suonano solo mentre Themia è in esecuzione. Una sveglia che scatta mentre il PC è in sospensione suona al risveglio, se avviene entro cinque minuti.",
+  "alarm.snoozeFor": "Posticipa di {duration}",
+  "alarm.snoozed": "Posticipata",
+  "alarm.snoozedFirst": "Posticipata, primo squillo {time}",
   "alarm.switchOff": "Disattiva {name}",
   "alarm.switchOn": "Attiva {name}"
 }

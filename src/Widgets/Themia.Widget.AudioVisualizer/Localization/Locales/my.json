@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "ကွင်း",
   "styles.audioVisualizer.showPlaying": "ဖွင့်နေသည့်အရာ",
   "styles.audioVisualizer.wave": "လှိုင်း",
-  "widgetsC.visualizer.unavailable": "အသံ အထွက် မရနိုင်ပါ"
+  "widgetsC.visualizer.unavailable": "အသံ အထွက် မရနိုင်ပါ",
+  "widgetsC.visualizer.unavailableShort": "အသံ အထွက် မရှိ",
+  "widgetsC.visualizer.unavailableLeast": "အသံ မရှိ"
 }

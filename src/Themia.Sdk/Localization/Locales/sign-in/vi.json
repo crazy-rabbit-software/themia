@@ -1,1 +1,3 @@
-{}
+{
+  "signIn.noLoopbackPort": "Không có cổng nào mà lượt đăng nhập này có thể quay về còn trống. Hãy đóng chương trình đang dùng các cổng đó rồi bắt đầu lại."
+}

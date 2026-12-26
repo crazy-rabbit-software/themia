@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "レイアウト"
+  "editBar.selection.same": "{kind} × {count}",
+  "editBar.page.shows": "表示内容",
+  "editBar.page.contentTab": "コンテンツ",
+  "editBar.page.layoutTab": "レイアウト",
+  "editBar.page.errors": "問題",
+  "editBar.page.found": "{count} 件見つかりました"
 }

@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "ਪਾਵਰ ਬਟਨ",
+  "power.kind.desc": "ਇੱਕ ਕਲਿੱਕ ਨਾਲ ਬੰਦ, ਰੀਸਟਾਰਟ, ਸਲੀਪ, ਲੌਕ ਜਾਂ ਸਾਈਨ ਆਊਟ ਕਰਦਾ ਹੈ",
+  "power.action.label": "ਕਾਰਵਾਈ",
   "widgetsC.power.desc.shutdown": "ਹਰ ਐਪ ਬੰਦ ਕਰਦਾ ਹੈ ਅਤੇ PC ਨੂੰ ਬੰਦ ਕਰਦਾ ਹੈ",
   "power.action.shutdown": "ਬੰਦ ਕਰੋ",
   "widgetsC.power.desc.restart": "ਹਰ ਐਪ ਬੰਦ ਕਰਦਾ ਹੈ ਅਤੇ Windows ਨੂੰ ਦੁਬਾਰਾ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ",

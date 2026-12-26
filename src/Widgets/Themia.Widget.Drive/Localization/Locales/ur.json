@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "ایک ڈرائیو کی جگہ اور فائل سسٹم، میپ شدہ ڈرائیوز بھی",
-  "drives.drive.label": "ڈرائیو"
+  "drives.drive.label": "ڈرائیو",
+  "drives.usbStick.label": "USB اسٹک",
+  "drives.usbStick.desc": "ایک USB اسٹک، کارڈ یا بیرونی ڈسک: اس کی جگہ، اور باہر نکالنے کا بٹن",
+  "drives.networkDrive.label": "نیٹ ورک ڈرائیو",
+  "drives.networkDrive.desc": "ایک میپ کردہ نیٹ ورک ڈرائیو: اس کی جگہ، یا اس تک رسائی نہ ہونے کی وجہ",
+  "drives.nothingPlugged": "کچھ بھی پلگ ان نہیں",
+  "drives.noShare": "کوئی نیٹ ورک ڈرائیو نہیں",
+  "drives.first": "پہلی موجود ڈرائیو",
+  "drives.shows": "دکھاتا ہے",
+  "drive.lead.free": "{space} خالی",
+  "drive.context.of": "{space} میں سے",
+  "drive.used.alone": "استعمال شدہ",
+  "drive.context.used": "{space} استعمال شدہ"
 }

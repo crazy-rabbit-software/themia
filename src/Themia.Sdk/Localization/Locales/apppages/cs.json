@@ -45,5 +45,6 @@
   "shell.accounts.stats.synced": "synchronizováno {time}",
   "shell.accounts.stats.neverSynced": "zatím nesynchronizováno",
   "shell.accounts.stats.nothing": "V tomto PC zatím není nic uloženo",
+  "shell.accounts.stats.off": "Nesynchronizuje se. Uložená data zůstávají v tomto PC",
   "shell.accounts.reconnect": "Přihlásit se znovu"
 }

@@ -7,7 +7,7 @@
   "widgetsB.folder.status.empty": "このフォルダーは空です",
   "widgetsB.folder.status.notFound": "そのフォルダーは存在しません",
   "widgetsB.folder.status.notAFolder": "そのパスはフォルダーではなくファイルです",
-  "widgetsB.folder.status.accessDenied": "Windows により、Themia はそのフォルダーを読み取れません",
+  "widgetsB.folder.status.accessDenied": "Windows の制限により、Themia はそのフォルダーを読み取れません",
   "widgetsB.folder.status.invalidPath": "そのフォルダー パスは読み取れません",
   "widgetsB.folder.status.unreadable": "そのフォルダーを読み取れませんでした",
   "widgetsB.folder.path.empty": "フォルダーが設定されていません",
@@ -24,12 +24,13 @@
   "widgetsB.gallery.status.loadingPhoto": "今日の写真を読み込んでいます…",
   "widgetsB.gallery.status.loading": "画像を読み込んでいます…",
   "widgetsB.gallery.status.pictureGone": "その画像はもうありません。",
+  "widgetsB.gallery.status.folderGone": "フォルダー {folder} が見つかりませんでした",
   "widgetsB.gallery.status.notAPicture": "そのファイルはこのアプリで表示できる画像ではありません。",
   "widgetsB.gallery.status.offline": "オフラインです。ネットワークが戻ると今日の写真を読み込みます。",
   "widgetsB.gallery.status.unavailable": "今日の写真を読み込めませんでした。",
   "widgetsB.gallery.status.notAFolder": "それはフォルダーではなくファイルです。",
-  "widgetsB.gallery.status.pictureDenied": "Windows により、このアプリはその画像を読み取れません。",
-  "widgetsB.gallery.status.folderDenied": "Windows により、このアプリはそのフォルダーを読み取れません。",
+  "widgetsB.gallery.status.pictureDenied": "Windows の制限により、このアプリはその画像を読み取れません。",
+  "widgetsB.gallery.status.folderDenied": "Windows の制限により、このアプリはそのフォルダーを読み取れません。",
   "widgetsB.gallery.status.noImages": "このフォルダーに画像はありません。\nサブフォルダーを含めるか、別のフォルダーを選んでください。",
   "widgetsB.gallery.status.pictureFailed": "その画像を読み取れませんでした。",
   "widgetsB.gallery.status.folderFailed": "そのフォルダーを読み取れませんでした。",
@@ -45,7 +46,7 @@
     "other": "{count} 時間"
   },
   "widgetsB.habits.units.days": {
-    "other": "{count}日"
+    "other": "{count} 日"
   },
   "widgetsB.habits.units.weeks": {
     "other": "{count} 週"
@@ -89,7 +90,7 @@
   "widgetsB.meters.spanHours": {
     "other": "{count} 時間"
   },
-  "widgetsB.meters.unavailable": "使用不可",
+  "widgetsB.meters.unavailable": "利用不可",
   "widgetsB.meters.error": "エラー",
   "widgetsB.battery.none": "バッテリーなし",
   "widgetsB.disk.openInExplorer": "{drive} をエクスプローラーで開く",

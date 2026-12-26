@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}, не выполнено {when}",
   "widgetsB.habits.untitled": "Привычка без названия",
   "widgetsB.settings.habits.dataFolder.desc": "Списки привычек хранятся на этом компьютере в файле habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Папка данных"
+  "widgetsB.settings.habits.dataFolder.label": "Папка данных",
+  "habitTracker.runBest": "{units}, лучшая серия на сегодня",
+  "habitTracker.styleWeek": "Неделя",
+  "habitTracker.styleRun": "Серия",
+  "habitTracker.styleChecks": "Крупные отметки"
 }

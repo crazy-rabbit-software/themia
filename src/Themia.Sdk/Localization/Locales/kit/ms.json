@@ -2,7 +2,50 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Muat semula · dikemas kini {age}",
+  "kit.accountsGone": "Akaun yang dibaca oleh widget ini tidak lagi didaftar masuk.",
+  "kit.categoryOff": "Ini dimatikan untuk akaun yang dibaca oleh widget ini: Themia tidak menyegerakkannya untuk akaun tersebut.",
+  "kit.signInAgain": "Daftar masuk ke {account} semula untuk melihatnya di sini.",
+  "kit.allSignInAgain": "Daftar masuk ke akaun ini semula untuk melihatnya di sini.",
+  "kit.forbidden": "Akaun ini tidak membenarkan widget ini membaca kandungan ini.",
+  "kit.retryAt": "{state} · bertanya semula pada {time}",
   "kit.problemSeveral": "{name} dan {count} lagi tidak dapat dimuatkan",
+  "kit.rows": "Baris",
+  "kit.lines": "Baris teks setiap item",
+  "kit.linesOne": "Satu",
+  "kit.linesTwo": "Dua",
+  "kit.density": "Ketumpatan",
+  "kit.densityRegular": "Biasa",
+  "kit.densityCompact": "Padat",
+  "kit.densityDense": "Rapat",
+  "kit.columns": "Lajur",
+  "kit.unitRows": {
+    "other": "{count} baris"
+  },
+  "kit.unitColumns": {
+    "other": "{count} lajur"
+  },
+  "kit.unitLines": {
+    "other": "{count} baris teks"
+  },
+  "kit.unitItems": {
+    "other": "{count} item"
+  },
+  "kit.unitDays": {
+    "other": "{count} hari"
+  },
+  "kit.unitHours": {
+    "other": "{count} jam"
+  },
+  "kit.headSearch": "Cari",
+  "kit.headCloseSearch": "Tutup carian",
+  "kit.headNoMatch": "Tiada yang sepadan.",
+  "kit.headPlace": "Bar tajuk",
+  "kit.headPlaceTop": "Atas",
+  "kit.headPlaceBottom": "Bawah",
+  "kit.headPlaceHidden": "Tersembunyi",
+  "kit.headIcon": "Ikon bar tajuk",
+  "kit.headRollUpOnClick": "Gulung apabila diklik",
+  "kit.headHiddenWhy": "Bar tajuk disembunyikan.",
   "kit.fullScreen": "Skrin penuh",
   "kit.exitFullScreen": "Keluar dari skrin penuh"
 }

@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "ಷೇರುಗಳು",
   "widgetPrefs.updates.feeds": "ಸುದ್ದಿ ಫೀಡ್‌ಗಳು",
   "widgetPrefs.updates.accounts": "ಮೇಲ್, ಕ್ಯಾಲೆಂಡರ್‌ಗಳು ಮತ್ತು ಕಾರ್ಯಗಳು",
+  "widgetPrefs.updates.allWeather": "ಎಲ್ಲಾ ಹವಾಮಾನ ವಿಜೆಟ್‌ಗಳು",
+  "widgetPrefs.updates.allMarkets": "ಎಲ್ಲಾ ಷೇರು ವಿಜೆಟ್‌ಗಳು",
+  "widgetPrefs.updates.allFeeds": "ಎಲ್ಲಾ ಸುದ್ದಿ ಫೀಡ್ ವಿಜೆಟ್‌ಗಳು",
+  "widgetPrefs.updates.allAccounts": "ಎಲ್ಲಾ ಮೇಲ್, ಕ್ಯಾಲೆಂಡರ್ ಮತ್ತು ಕಾರ್ಯ ವಿಜೆಟ್‌ಗಳು",
   "widgetPrefs.updates.everyHours": {
     "one": "ಪ್ರತಿ {count} ಗಂಟೆಗೆ",
     "other": "ಪ್ರತಿ {count} ಗಂಟೆಗಳಿಗೆ"

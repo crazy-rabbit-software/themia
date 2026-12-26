@@ -13,6 +13,16 @@
   "panels.notifications.openSettings": "Відкрити параметри",
   "panels.notifications.unspecified": "Дозволь Themia читати твої сповіщення",
   "panels.notifications.unsupported": "Ця версія Windows не має списку сповіщень для читання",
+  "notifications.byApp": "За програмами",
+  "notifications.part.title": "Заголовок",
+  "notifications.part.subtitle": "Повідомлення",
+  "notifications.part.end": "Час",
+  "notifications.head.count": {
+    "one": "{count} сповіщення",
+    "few": "{count} сповіщення",
+    "many": "{count} сповіщень",
+    "other": "{count} сповіщення"
+  },
   "notifications.head.new": {
     "one": "{count} нове",
     "few": "{count} нові",

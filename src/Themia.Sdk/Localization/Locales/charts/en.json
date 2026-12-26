@@ -1,12 +1,4 @@
 {
-  "$englishOnly": [
-    "chart.graph",
-    "chart.type",
-    "chart.type.area",
-    "chart.type.line",
-    "chart.type.bars",
-    "chart.type.candles"
-  ],
   "chart.graph": "Graph",
   "chart.type": "Graph type",
   "chart.type.area": "Area",

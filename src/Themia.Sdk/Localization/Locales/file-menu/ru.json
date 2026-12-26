@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "Всегда сохранять на этом устройстве",
   "widgetsB.folder.moreOptions": "Показать дополнительные параметры",
   "widgetsB.folder.new": "Создать",
-  "ctxMenu.folder": "Папка"
+  "ctxMenu.folder": "Папка",
+  "shell.menu.editMode": "Режим правки",
+  "desktop.menu.pasteShortcut": "Вставить ярлык",
+  "desktop.drop.copy": "Копировать сюда",
+  "desktop.drop.move": "Переместить сюда",
+  "desktop.drop.shortcuts": "Создать ярлыки здесь",
+  "desktop.menu.newShortcut": "Ярлык",
+  "desktop.menu.displaySettings": "Параметры экрана",
+  "desktop.menu.personalise": "Персонализация",
+  "desktop.menu.openInTerminal": "Открыть в Терминале"
 }

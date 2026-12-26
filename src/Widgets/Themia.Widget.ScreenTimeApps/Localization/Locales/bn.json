@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "স্ক্রিন টাইমের অ্যাপ",
+  "screenTimeApps.desc": "আপনার স্ক্রিন টাইম যেসব অ্যাপে গেছে, সবচেয়ে ব্যস্তটি আগে",
+  "screenTimeApps.short": "অ্যাপ",
+  "screenTimeApps.styleBars": "আইকন ও বার",
+  "screenTimeApps.styleColumns": "কলাম",
+  "screenTimeApps.styleSplit": "ভাগ করা একটি বার",
+  "screenTimeApps.styleGauge": "ভাগ করা গেজ",
+  "screenTimeApps.styleAreas": "এরিয়া"
 }

@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "تطبيقات وقت الشاشة",
+  "screenTimeApps.desc": "التطبيقات التي ذهب إليها وقت شاشتك، الأكثر استخدامًا أولًا",
+  "screenTimeApps.short": "التطبيقات",
+  "screenTimeApps.styleBars": "أيقونات وأشرطة",
+  "screenTimeApps.styleColumns": "أعمدة",
+  "screenTimeApps.styleSplit": "شريط واحد مقسم",
+  "screenTimeApps.styleGauge": "مقياس مقسم",
+  "screenTimeApps.styleAreas": "مساحات"
 }

@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "Akcie",
   "widgetPrefs.updates.feeds": "Zpravodajské kanály",
   "widgetPrefs.updates.accounts": "Pošta, kalendáře a úkoly",
+  "widgetPrefs.updates.allWeather": "Všechny widgety počasí",
+  "widgetPrefs.updates.allMarkets": "Všechny widgety akcií",
+  "widgetPrefs.updates.allFeeds": "Všechny widgety zpravodajských kanálů",
+  "widgetPrefs.updates.allAccounts": "Všechny widgety pošty, kalendáře a úkolů",
   "widgetPrefs.updates.everyHours": {
     "one": "Každou {count} hodinu",
     "few": "Každé {count} hodiny",

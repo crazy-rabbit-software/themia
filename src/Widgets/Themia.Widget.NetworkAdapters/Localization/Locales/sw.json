@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Imetulia",
+  "networkAdapters.row.link": "kiungo {speed}",
+  "networkAdapters.row.inUse": "{percent} inatumika",
+  "networkAdapters.row.session": "{moved} kipindi hiki",
+  "networkAdapters.col.adapter": "Adapta",
+  "networkAdapters.col.received": "Zilizopokelewa",
+  "networkAdapters.col.sent": "Zilizotumwa",
+  "networkAdapters.label": "Adapta za mtandao",
+  "networkAdapters.desc": "Kasi ya data, anwani na kasi ya kiungo ya kila adapta"
 }

@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}，{when}未完成",
   "widgetsB.habits.untitled": "未命名习惯",
   "widgetsB.settings.habits.dataFolder.desc": "习惯列表保存在此电脑的 habits.json 中",
-  "widgetsB.settings.habits.dataFolder.label": "数据文件夹"
+  "widgetsB.settings.habits.dataFolder.label": "数据文件夹",
+  "habitTracker.runBest": "{units}，目前最佳记录",
+  "habitTracker.styleWeek": "周",
+  "habitTracker.styleRun": "连续记录",
+  "habitTracker.styleChecks": "大号勾选"
 }

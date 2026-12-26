@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "रिकामे दृश्य",
+  "viewTemplates.emptyAbout": "अद्याप विजेट नाहीत. तुम्ही स्वतः भरा.",
+  "viewTemplates.focus": "फोकस",
+  "viewTemplates.focusAbout": "घड्याळ, फोकस सत्र, तुमची कार्ये आणि एक टीप.",
+  "viewTemplates.day": "माझा दिवस",
+  "viewTemplates.dayAbout": "पुढील इव्हेंट, दिवसाचे इव्हेंट, मेल आणि कार्ये.",
+  "viewTemplates.pc": "हा PC",
+  "viewTemplates.pcAbout": "प्रोसेसर, ग्राफिक्स, मेमरी, ड्राइव्ह आणि सर्वात व्यस्त अ‍ॅप्स.",
+  "viewTemplates.weather": "हवामान",
+  "viewTemplates.weatherAbout": "आत्ता, पुढचा तास, पुढील दिवस, सूर्य, चंद्र आणि हवा.",
+  "viewTemplates.music": "संगीत",
+  "viewTemplates.musicAbout": "काय वाजत आहे, त्याचा रेखाटलेला ध्वनी आणि प्रत्येक अ‍ॅपचा व्हॉल्यूम.",
+  "viewTemplates.news": "बातम्या आणि शेअर्स",
+  "viewTemplates.newsAbout": "बातम्यांचे फीड, तीन शेअर्स आणि एक सुविचार.",
+  "viewTemplates.files": "फाइल्स",
+  "viewTemplates.filesAbout": "डाउनलोड, अलीकडील फाइल्स, क्लिपबोर्ड आणि ड्राइव्ह."
+}

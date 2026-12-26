@@ -5,6 +5,7 @@
   "barMenus.viewBar": "منظر بار",
   "barMenus.viewBar.position": "جگہ",
   "barMenus.viewBar.size": "سائز",
+  "barMenus.viewBar.onBar": "بار پر موجود مناظر",
   "barMenus.view.deleteQuestion": "“{name}” حذف کریں؟",
   "barMenus.view.deleteDetail": "اس کے ویجیٹس بھی ساتھ حذف ہوں گے ({widgets})۔ کالعدم کرنے سے سب واپس آ جاتا ہے۔"
 }

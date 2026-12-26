@@ -1,1 +1,3 @@
-{}
+{
+  "signIn.noLoopbackPort": "Žádný z portů, na které se toto přihlášení může vrátit, není volný. Zavři, co je používá, a začni znovu."
+}

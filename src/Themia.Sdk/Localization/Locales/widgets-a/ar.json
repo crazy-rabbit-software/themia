@@ -9,6 +9,7 @@
   "widgetsA.calendar.color.yellow": "أصفر",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "تعذرت قراءة التقويم. راجع themia.log.",
+  "widgetsA.calendar.settings.calendars": "التقويمات",
   "widgetsA.calendar.settings.colorAuto": "تلقائي",
   "widgetsA.calendar.settings.colorOf": "لون {name}",
   "widgetsA.calendar.settings.colors": "ألوان التقويمات",

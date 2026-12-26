@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "Dagen · Uren · Min · Sec",
   "widgetsA.countdown.fullDateTime": "{date} om {time}",
   "widgetsA.countdown.justNow": "zojuist",
+  "widgetsA.countdown.menu.date": "Datum",
+  "widgetsA.countdown.menu.nameTooLong": "Maximaal {max} tekens",
+  "widgetsA.countdown.menu.time": "Tijd",
   "widgetsA.countdown.settings.format.label": "Notatie",
   "widgetsA.countdown.settings.name.label": "Naam",
   "widgetsA.countdown.untitled": "Naamloos"

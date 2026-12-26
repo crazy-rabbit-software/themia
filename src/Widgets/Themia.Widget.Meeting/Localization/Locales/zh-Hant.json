@@ -1,3 +1,14 @@
 {
-  "meeting.none": "近期沒有行程"
+  "nextMeeting.showPlace": "地點",
+  "meeting.none": "近期沒有行程",
+  "upNext.setup.sentence": "新增帳戶以顯示您的下一個活動",
+  "meetings.single.label": "下一個活動",
+  "meetings.single.desc": "您的下一個活動或您所選的活動：時間、地點、參與者、備註和 [加入]",
+  "meetings.which": "顯示的活動",
+  "meetings.which.next": "下一個活動",
+  "meetings.which.gone": "已結束的活動",
+  "meeting.left": "剩餘 {time}",
+  "meeting.detail.organizer": "召集人",
+  "meeting.detail.notes": "備註",
+  "meeting.picked": "活動"
 }

@@ -1,2 +1,10 @@
 {
+  "header.label": "Tiêu đề",
+  "header.desc": "Một tiêu đề phía trên các tiện ích của bạn",
+  "header.title": "Tiêu đề",
+  "header.titleDefault": "Tiêu đề",
+  "header.caption": "Chú thích",
+  "header.icon": "Biểu tượng",
+  "header.noIcon": "Không có",
+  "header.sampleTitle": "Ngày của tôi"
 }

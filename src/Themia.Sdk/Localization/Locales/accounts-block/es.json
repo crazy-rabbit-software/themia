@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Todas las cuentas",
+  "accountsBlock.allCaption": "También las cuentas que agregues más adelante",
+  "accountsBlock.some": "{count} de {total} cuentas",
+  "accountsBlock.noneFor": "Ninguna cuenta con sesión iniciada para {category}",
+  "accountsBlock.signedOut": "Sesión cerrada",
+  "accountsBlock.signedOutNote": "Una cuenta elegida aquí tiene la sesión cerrada",
+  "accountsBlock.off": "Desactivado",
+  "accountsBlock.offFor": "Desactivado para {category}",
+  "accountsBlock.with": "{accounts} y {own}",
+  "accountsBlock.partOf": "{count} de {total}"
+}

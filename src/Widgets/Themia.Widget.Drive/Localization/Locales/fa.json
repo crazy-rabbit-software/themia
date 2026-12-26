@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "فضا و سیستم فایل یک درایو، شامل درایوهای نگاشت‌شده",
-  "drives.drive.label": "درایو"
+  "drives.drive.label": "درایو",
+  "drives.usbStick.label": "حافظه USB",
+  "drives.usbStick.desc": "یک حافظه USB، کارت یا دیسک خارجی: فضای آن، با دکمه بیرون دادن",
+  "drives.networkDrive.label": "درایو شبکه",
+  "drives.networkDrive.desc": "یک درایو شبکه نگاشت‌شده: فضای آن، یا علت در دسترس نبودنش",
+  "drives.nothingPlugged": "چیزی وصل نیست",
+  "drives.noShare": "درایو شبکه‌ای نیست",
+  "drives.first": "نخستین مورد موجود",
+  "drives.shows": "نمایش",
+  "drive.lead.free": "{space} آزاد",
+  "drive.context.of": "از {space}",
+  "drive.used.alone": "استفاده‌شده",
+  "drive.context.used": "{space} استفاده‌شده"
 }

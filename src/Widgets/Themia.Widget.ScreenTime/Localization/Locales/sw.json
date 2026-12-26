@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "Muda wa skrini"
+  "screenTime.desc": "Muda uliotumia Kompyuta leo, kando ya siku zako nyingine",
+  "screenTime.label": "Muda wa skrini",
+  "screenTime.short": "Skrini",
+  "screenTime.styleDays": "Siku 7",
+  "screenTime.styleBar": "Upau",
+  "screenTime.styleUsual": "Siku 7 na kawaida",
+  "screenTime.styleMonth": "Siku 30",
+  "screenTime.styleApps": "Siku zilizogawanywa kwa programu"
 }

@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Все учетные записи",
+  "accountsBlock.allCaption": "И те, что вы добавите позже",
+  "accountsBlock.some": "Учетные записи: {count} из {total}",
+  "accountsBlock.noneFor": "Нет учетной записи с выполненным входом: {category}",
+  "accountsBlock.signedOut": "Вход не выполнен",
+  "accountsBlock.signedOutNote": "В одну из выбранных учетных записей не выполнен вход",
+  "accountsBlock.off": "Отключено",
+  "accountsBlock.offFor": "Отключено: {category}",
+  "accountsBlock.with": "{accounts} и {own}",
+  "accountsBlock.partOf": "{count} из {total}"
+}

@@ -5,6 +5,7 @@
   "barMenus.viewBar": "ವೀಕ್ಷಣೆ ಬಾರ್",
   "barMenus.viewBar.position": "ಸ್ಥಾನ",
   "barMenus.viewBar.size": "ಗಾತ್ರ",
+  "barMenus.viewBar.onBar": "ಬಾರ್‌ನಲ್ಲಿರುವ ವೀಕ್ಷಣೆಗಳು",
   "barMenus.view.deleteQuestion": "“{name}” ಅಳಿಸಬೇಕೇ?",
   "barMenus.view.deleteDetail": "ಅದರ ವಿಜೆಟ್‌ಗಳೂ ಹೋಗುತ್ತವೆ ({widgets}). ರದ್ದುಗೊಳಿಸಿದರೆ ಎಲ್ಲವೂ ಮರಳಿ ಬರುತ್ತದೆ."
 }

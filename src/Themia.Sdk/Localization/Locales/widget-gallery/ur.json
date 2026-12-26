@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "ویجیٹ گیلری",
+  "widgetGallery.categories": "زمرے",
+  "widgetGallery.results": "نتائج",
+  "widgetGallery.hint": "شامل کرنے کے لیے ویجیٹ پر کلک کریں یا اسے گھسیٹیں",
+  "widgetGallery.hintShort": "شامل کرنے کو کلک کریں یا گھسیٹیں",
+  "widgetGallery.cards": "کارڈز",
+  "widgetGallery.edit": "گیلری میں ترمیم کریں",
+  "widgetGallery.editDone": "ترمیم مکمل",
+  "widgetGallery.editSave": "محفوظ کریں",
+  "widgetGallery.editUndo": "کالعدم کریں",
+  "widgetGallery.editRedo": "دوبارہ کریں",
+  "widgetGallery.editAddColumn": "کالم شامل کریں",
+  "widgetGallery.editRemoveColumn": "کالم ہٹائیں",
+  "widgetGallery.editColumnEdge": "کالم کی چوڑائی سیٹ کرنے کے لیے گھسیٹیں",
+  "widgetGallery.editColumnWidth": "کالم کی چوڑائی، بلاکس میں",
+  "widgetGallery.editNarrower": "ایک بلاک تنگ",
+  "widgetGallery.editWider": "ایک بلاک چوڑا",
+  "widgetGallery.editBlocks": {
+    "one": "{count} بلاک",
+    "other": "{count} بلاکس"
+  },
+  "widgetGallery.editAddSection": "سیکشن شامل کریں",
+  "widgetGallery.editRemoveSection": "سیکشن ہٹائیں",
+  "widgetGallery.editSectionUp": "سیکشن اوپر لے جائیں",
+  "widgetGallery.editSectionDown": "سیکشن نیچے لے جائیں",
+  "widgetGallery.editTitle": "سیکشن کا عنوان",
+  "widgetGallery.editAddWidget": "ویجیٹ شامل کریں",
+  "widgetGallery.editRemoveWidget": "ویجیٹ ہٹائیں",
+  "widgetGallery.editResize": "سائز بدلنے کے لیے گھسیٹیں",
+  "widgetGallery.editNotPlaced": "ابھی رکھا نہیں گیا",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} ٹیب محفوظ نہیں ہوا",
+    "other": "{count} ٹیبز محفوظ نہیں ہوئے"
+  },
+  "widgetGallery.editSaved": "محفوظ ہو گیا",
+  "widgetGallery.editNoSource": "سورس ٹری اس PC پر نہیں ہے"
+}

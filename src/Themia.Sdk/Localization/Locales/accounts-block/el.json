@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Όλοι οι λογαριασμοί",
+  "accountsBlock.allCaption": "Και όσοι λογαριασμοί προστεθούν αργότερα",
+  "accountsBlock.some": "{count} από {total} λογαριασμούς",
+  "accountsBlock.noneFor": "Κανένας συνδεδεμένος λογαριασμός για {category}",
+  "accountsBlock.signedOut": "Αποσυνδεδεμένος",
+  "accountsBlock.signedOutNote": "Ένας λογαριασμός που επιλέχθηκε εδώ είναι αποσυνδεδεμένος",
+  "accountsBlock.off": "Ανενεργός",
+  "accountsBlock.offFor": "Ανενεργός για {category}",
+  "accountsBlock.with": "{accounts} και {own}",
+  "accountsBlock.partOf": "{count} από {total}"
+}

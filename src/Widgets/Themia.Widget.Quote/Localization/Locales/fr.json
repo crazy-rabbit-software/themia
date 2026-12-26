@@ -4,6 +4,7 @@
   "quote.shuffle": "Changer",
   "widgetsC.quote.quoted": "« {text} »",
   "widgetsC.quote.showAnother": "Afficher une autre citation",
+  "widgetsC.quote.menu.author": "Auteur…",
   "widgetsC.quote.settings.quotes": "Citations",
   "widgetsC.quote.settings.emptyList": "Il ne reste aucune citation. Le widget l’indiquera jusqu’à ce que vous en ajoutiez une.",
   "widgetsC.quote.settings.add.title": "Ajouter une citation",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "Remélanger",
   "widgetsC.quote.settings.cadence.manual": "Au clic uniquement",
   "widgetsC.quote.settings.cadence.hourly": "Toutes les heures",
-  "widgetsC.quote.settings.cadence.daily": "Tous les jours"
+  "widgetsC.quote.settings.cadence.daily": "Tous les jours",
+  "quote.copy": "Copier la citation",
+  "quote.none": "Aucune citation"
 }

@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Inattiva",
+  "networkAdapters.row.link": "collegamento {speed}",
+  "networkAdapters.row.inUse": "{percent} in uso",
+  "networkAdapters.row.session": "{moved} in questa sessione",
+  "networkAdapters.col.adapter": "Scheda",
+  "networkAdapters.col.received": "Ricevuti",
+  "networkAdapters.col.sent": "Inviati",
+  "networkAdapters.label": "Schede di rete",
+  "networkAdapters.desc": "Il traffico, l’indirizzo e la velocità di collegamento di ogni scheda"
 }

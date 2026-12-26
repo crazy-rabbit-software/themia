@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "레이아웃"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "표시 항목",
+  "editBar.page.contentTab": "내용",
+  "editBar.page.layoutTab": "레이아웃",
+  "editBar.page.errors": "문제",
+  "editBar.page.found": "{count}개 찾음"
 }

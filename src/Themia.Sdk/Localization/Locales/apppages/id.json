@@ -31,5 +31,6 @@
   "shell.accounts.stats.synced": "disinkronkan {time}",
   "shell.accounts.stats.neverSynced": "belum disinkronkan",
   "shell.accounts.stats.nothing": "Belum ada yang disimpan di PC ini",
+  "shell.accounts.stats.off": "Tidak disinkronkan. Yang tersimpan tetap ada di PC ini",
   "shell.accounts.reconnect": "Masuk lagi"
 }

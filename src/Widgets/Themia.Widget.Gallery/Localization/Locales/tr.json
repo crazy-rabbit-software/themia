@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "Klasör seçin",
+  "gallery.choosePicture": "Bir resim seçin",
+  "gallery.count": {
+    "one": "{count} resim",
+    "other": "{count} resim"
+  },
   "gallery.folderLabel": "Klasör",
   "gallery.imageLabel": "Resim",
   "gallery.modeMany": "Çok sayıda resim",
   "gallery.modeOne": "Tek bir resim",
+  "gallery.openOnBing": "Bing'de aç",
   "gallery.recursiveLabel": "Alt klasörleri dahil et",
   "gallery.sourceLabel": "Kaynak",
   "widget.gallery.label": "Galeri",

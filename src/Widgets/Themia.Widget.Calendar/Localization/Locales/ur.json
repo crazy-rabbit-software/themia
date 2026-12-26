@@ -1,5 +1,5 @@
 {
-  "calendar.agendaEvents.label": "ایجنڈا تقاریب",
+  "calendar.agendaEvents.label": "ایجنڈے کی تقاریب",
   "calendar.noUpcoming": "کوئی آئندہ تقریب نہیں",
   "calendar.today": "آج",
   "common.next": "اگلا",
@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "ہفتے کا پہلا دن ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}، {date}",
-  "calendar.setup.sentence": "اپنا کیلنڈر دکھانے کے لیے اکاؤنٹ شامل کریں"
+  "calendar.setup.sentence": "اپنا کیلنڈر دکھانے کے لیے اکاؤنٹ شامل کریں",
+  "calendar.yearNumbers": "دن کے نمبر",
+  "styles.calendar.events": "تقاریب",
+  "styles.calendar.strip": "ہفتے کی پٹی",
+  "calendar.board.doneShort": "مکمل",
+  "calendar.board.nothing": "آج کچھ نہیں",
+  "calendar.board.freeDay": "فارغ",
+  "calendar.desc.month": "مہینے کے دن، آپ کی تقاریب اور سالگرہوں کے ساتھ",
+  "calendar.desc.week": "ہفتے کے دن، آپ کی تقاریب، ان کے اوقات اور ناموں کے ساتھ",
+  "calendar.desc.strip": "ہفتے کا ہر دن کتنا مصروف ہے",
+  "calendar.desc.day": "ایک دن کی تقاریب وقت کی ترتیب سے، آن لائن میٹنگز میں شامل ہونے کے بٹن کے ساتھ",
+  "calendar.desc.year": "سال کے بارہ مہینے",
+  "calendar.desc.agenda": "آنے والی تقاریب، دن بہ دن",
+  "calendar.head.today": {
+    "one": "آج {count} تقریب",
+    "other": "آج {count} تقاریب"
+  },
+  "calendar.week": "ہفتہ {number}",
+  "calendar.daysLeft": {
+    "one": "{count} دن باقی",
+    "other": "{count} دن باقی"
+  },
+  "calendar.nextAt": "اگلی {time} پر",
+  "calendar.nextShort": "اگلی {time}",
+  "calendar.nextUntil": "اگلی {when}",
+  "calendar.nothingUntil": "{day} تک کچھ نہیں",
+  "calendar.freeToday": "آج فارغ",
+  "calendar.free": "فارغ",
+  "calendar.nothingPlanned": "کچھ طے نہیں",
+  "calendar.daysShort": "{count} دن",
+  "calendar.comingAllDay": "آنے والی، سارا دن",
+  "calendar.birthdayWhen": "سالگرہ · {when}",
+  "styles.calendar.blocks": "بلاکس",
+  "styles.calendar.names": "ناموں کے ساتھ",
+  "calendar.day.joinOnly.label": "صرف آن لائن میٹنگز",
+  "calendar.hours.from": "دن کا آغاز",
+  "calendar.hours.to": "دن کا اختتام",
+  "calendar.shownDays": "ہفتے کے دن"
 }

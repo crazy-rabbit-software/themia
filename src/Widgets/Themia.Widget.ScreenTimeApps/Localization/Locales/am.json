@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "የማያ ገጽ ጊዜ መተግበሪያዎች",
+  "screenTimeApps.desc": "የማያ ገጽ ጊዜዎ የዋለባቸው መተግበሪያዎች፣ ብዙ ጥቅም ላይ የዋሉት በመጀመሪያ",
+  "screenTimeApps.short": "መተግበሪያዎች",
+  "screenTimeApps.styleBars": "አዶዎች እና አሞሌዎች",
+  "screenTimeApps.styleColumns": "ዓምዶች",
+  "screenTimeApps.styleSplit": "አንድ የተከፈለ አሞሌ",
+  "screenTimeApps.styleGauge": "የተከፈለ ጌጅ",
+  "screenTimeApps.styleAreas": "ስፋቶች"
 }

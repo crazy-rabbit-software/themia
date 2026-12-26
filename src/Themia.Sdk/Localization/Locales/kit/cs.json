@@ -2,7 +2,62 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Aktualizovat · aktualizováno {age}",
+  "kit.accountsGone": "Účty, ze kterých tento widget čte, už nejsou přihlášené.",
+  "kit.categoryOff": "Pro účty, ze kterých tento widget čte, je to vypnuté: Themia to pro ně nesynchronizuje.",
+  "kit.signInAgain": "Přihlas se znovu k účtu {account}, ať to tu vidíš.",
+  "kit.allSignInAgain": "Přihlas se znovu k těmto účtům, ať je tu vidíš.",
+  "kit.forbidden": "Tyto účty nedovolily tomuto widgetu to číst.",
+  "kit.retryAt": "{state} · další pokus v {time}",
   "kit.problemSeveral": "{name} a další ({count}) se nepodařilo načíst",
+  "kit.rows": "Řádky",
+  "kit.lines": "Řádků na položku",
+  "kit.linesOne": "Jeden",
+  "kit.linesTwo": "Dva",
+  "kit.density": "Hustota",
+  "kit.densityRegular": "Běžná",
+  "kit.densityCompact": "Kompaktní",
+  "kit.densityDense": "Hustá",
+  "kit.columns": "Sloupce",
+  "kit.unitRows": {
+    "one": "{count} řádek",
+    "few": "{count} řádky",
+    "other": "{count} řádků"
+  },
+  "kit.unitColumns": {
+    "one": "{count} sloupec",
+    "few": "{count} sloupce",
+    "other": "{count} sloupců"
+  },
+  "kit.unitLines": {
+    "one": "{count} řádek",
+    "few": "{count} řádky",
+    "other": "{count} řádků"
+  },
+  "kit.unitItems": {
+    "one": "{count} položka",
+    "few": "{count} položky",
+    "other": "{count} položek"
+  },
+  "kit.unitDays": {
+    "one": "{count} den",
+    "few": "{count} dny",
+    "other": "{count} dní"
+  },
+  "kit.unitHours": {
+    "one": "{count} hodina",
+    "few": "{count} hodiny",
+    "other": "{count} hodin"
+  },
+  "kit.headSearch": "Hledat",
+  "kit.headCloseSearch": "Zavřít hledání",
+  "kit.headNoMatch": "Nic neodpovídá.",
+  "kit.headPlace": "Záhlaví",
+  "kit.headPlaceTop": "Nahoře",
+  "kit.headPlaceBottom": "Dole",
+  "kit.headPlaceHidden": "Skryté",
+  "kit.headIcon": "Ikona v záhlaví",
+  "kit.headRollUpOnClick": "Sbalit kliknutím",
+  "kit.headHiddenWhy": "Záhlaví je skryté.",
   "kit.fullScreen": "Celá obrazovka",
   "kit.exitFullScreen": "Ukončit celou obrazovku"
 }

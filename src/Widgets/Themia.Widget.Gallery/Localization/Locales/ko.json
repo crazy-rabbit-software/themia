@@ -1,8 +1,14 @@
 {
+  "gallery.chooseFolder": "폴더 선택",
+  "gallery.choosePicture": "사진 선택",
+  "gallery.count": {
+    "other": "사진 {count}장"
+  },
   "gallery.folderLabel": "폴더",
   "gallery.imageLabel": "이미지",
   "gallery.modeMany": "사진 여러 장",
   "gallery.modeOne": "사진 한 장",
+  "gallery.openOnBing": "Bing에서 열기",
   "gallery.recursiveLabel": "하위 폴더 포함",
   "gallery.sourceLabel": "원본",
   "widget.gallery.label": "갤러리",

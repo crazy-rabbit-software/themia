@@ -10,5 +10,13 @@
   "widgetsC.rss.settings.source.label": "Показывать источник",
   "widgetsC.rss.settings.preview.label": "Показывать предпросмотр",
   "widgetsC.rss.settings.date.label": "Показывать дату",
-  "widgetsC.rss.menu.address": "Адрес"
+  "widgetsC.rss.menu.address": "Адрес",
+  "rss.head.title": "Новости",
+  "rss.phrase.today": "сегодня: {count}",
+  "rss.head.headlines": {
+    "one": "{count} заголовок",
+    "few": "{count} заголовка",
+    "many": "{count} заголовков",
+    "other": "{count} заголовка"
+  }
 }

@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "Dạng xem trống",
+  "viewTemplates.emptyAbout": "Chưa có tiện ích. Bạn tự thêm vào.",
+  "viewTemplates.focus": "Tập trung",
+  "viewTemplates.focusAbout": "Đồng hồ, phiên tập trung, tác vụ và một ghi chú.",
+  "viewTemplates.day": "Ngày của tôi",
+  "viewTemplates.dayAbout": "Sự kiện tiếp theo, các sự kiện trong ngày, thư và tác vụ.",
+  "viewTemplates.pc": "PC này",
+  "viewTemplates.pcAbout": "Bộ xử lý, đồ họa, bộ nhớ, ổ đĩa và các ứng dụng dùng nhiều nhất.",
+  "viewTemplates.weather": "Thời tiết",
+  "viewTemplates.weatherAbout": "Hiện tại, giờ tới, những ngày tới, mặt trời, mặt trăng và không khí.",
+  "viewTemplates.music": "Nhạc",
+  "viewTemplates.musicAbout": "Nội dung đang phát, hình ảnh âm thanh và âm lượng của từng ứng dụng.",
+  "viewTemplates.news": "Tin tức và chứng khoán",
+  "viewTemplates.newsAbout": "Một nguồn tin, ba cổ phiếu và một trích dẫn.",
+  "viewTemplates.files": "Tệp",
+  "viewTemplates.filesAbout": "Tải xuống, tệp gần đây, bảng tạm và các ổ đĩa."
+}

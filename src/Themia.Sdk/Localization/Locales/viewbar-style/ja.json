@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "ラベル",
   "shell.viewBar.typeInline": "並べて表示",
   "shell.viewBar.typeSelect": "選択リスト",
+  "shell.viewBar.typeDots": "ドット",
+  "shell.viewBar.typeArrows": "前へと次へ",
+  "shell.viewBar.typeCycle": "1 つのボタン",
   "shell.viewBar.labelsIconAndText": "アイコンとテキスト",
   "shell.viewBar.labelsIconOnly": "アイコンのみ",
   "shell.viewBar.labelsTextOnly": "テキストのみ",
-  "shell.viewBar.pickTip": "{name}\nクリックしてビューを選択"
+  "shell.viewBar.pickTip": "{name}\nクリックしてビューを選択",
+  "shell.viewBar.previous": "前のビュー",
+  "shell.viewBar.next": "次のビュー",
+  "shell.viewBar.previousTip": "前のビュー: {name}",
+  "shell.viewBar.nextTip": "次のビュー: {name}",
+  "shell.viewBar.cycleTip": "{name}\nクリックで次のビュー ({next}) へ\n右クリックでビューを選択"
 }

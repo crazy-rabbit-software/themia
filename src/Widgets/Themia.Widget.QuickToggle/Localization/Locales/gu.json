@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "ઝડપી સેટિંગ",
+  "toggles.kind.desc": "Windows ની એક ઝડપી સેટિંગ ત્યાંથી જ ચાલુ કે બંધ કરે છે",
+  "toggles.target.label": "આ બદલે છે",
   "toggles.wifi.label": "Wi-Fi ચાલુ/બંધ",
   "toggles.wifi.desc": "Wi-Fi રેડિયો ચાલુ કે બંધ કરે છે",
   "toggles.bluetooth.label": "Bluetooth ચાલુ/બંધ",

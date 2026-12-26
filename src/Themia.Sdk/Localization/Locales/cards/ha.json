@@ -1,0 +1,7 @@
+{
+  "cards.andMore": "{name} da ƙarin {count}",
+  "cards.apps": {
+    "one": "Manhaja {count}",
+    "other": "Manhajoji {count}"
+  }
+}

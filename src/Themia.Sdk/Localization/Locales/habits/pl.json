@@ -1,9 +1,10 @@
 {
-  "widgetsB.settings.habits.intervalLabel": "Odstęp",
+  "widgetsB.settings.habits.intervalLabel": "Interwał",
   "widgetsB.settings.habits.listNamePlaceholder": "Nazwa listy",
   "widgetsB.habits.dotDone": "{period}: zrobione",
   "widgetsB.habits.dotNotDone": "{period}: niezrobione",
   "widgetsB.habits.empty": "Brak nawyków",
+  "widgetsB.habits.emptyShort": "Brak nawyków",
   "widgetsB.habits.unavailable": "Nawyki są niedostępne",
   "widgetsB.habits.unreadable": "Nie można odczytać list nawyków",
   "widgetsB.habits.listDeleted": "Ta lista nawyków została usunięta.\nWybierz listę w menu widżetu w trybie edycji.",

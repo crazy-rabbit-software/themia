@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}, belum selesai {when}",
   "widgetsB.habits.untitled": "Kebiasaan tanpa judul",
   "widgetsB.settings.habits.dataFolder.desc": "Daftar kebiasaan disimpan di PC ini dalam habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Folder data"
+  "widgetsB.settings.habits.dataFolder.label": "Folder data",
+  "habitTracker.runBest": "{units}, rentetan terbaik sejauh ini",
+  "habitTracker.styleWeek": "Minggu",
+  "habitTracker.styleRun": "Rentetan",
+  "habitTracker.styleChecks": "Centang besar"
 }

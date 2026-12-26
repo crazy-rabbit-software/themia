@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "每秒磁盘读写量",
-  "widgetsA.catalog.disk.label": "磁盘"
+  "widgetsA.catalog.disk.label": "磁盘",
+  "widgetsA.catalog.diskRead.description": "驱动器每秒的读取量",
+  "widgetsA.catalog.diskRead.label": "磁盘读取",
+  "widgetsA.catalog.diskWrite.description": "驱动器每秒的写入量",
+  "widgetsA.catalog.diskWrite.label": "磁盘写入",
+  "disk.readMark": "读",
+  "disk.writeMark": "写"
 }

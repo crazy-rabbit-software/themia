@@ -5,5 +5,8 @@
     "other": "Abubuwa {count}"
   },
   "recycleBin.emptyEllipsis": "Wofintar da Kwandon Shara…",
-  "widgetsC.location.recycleBin": "Kwandon Shara"
+  "widgetsC.location.recycleBin": "Kwandon Shara",
+  "recycleBin.counting": "Ana ƙirgawa…",
+  "recycleBin.emptyWord": "Babu komai",
+  "recycleBin.short": "Kwando"
 }

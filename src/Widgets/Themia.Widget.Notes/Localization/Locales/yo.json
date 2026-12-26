@@ -2,15 +2,21 @@
   "common.cut": "Gé",
   "common.paste": "Lẹ̀",
   "notes.deleteTitle": "Pa àkọsílẹ̀ rẹ́",
+  "notes.deleted": "A ti pa àkọsílẹ̀ yìí rẹ́",
+  "notes.deletedShort": "A ti pa á rẹ́",
+  "notes.edited": "A ṣàtúnṣe rẹ̀ {when}",
+  "notes.editedYesterday": "A ṣàtúnṣe rẹ̀ lánàá",
+  "notes.notSavedTrying": "A kò fi pamọ́, a tún ń gbìyànjú",
   "notes.namePlaceholder": "Àkọlé àkọsílẹ̀",
   "notes.newName": "Àkọsílẹ̀ tuntun",
   "notes.newNote": "Àkọsílẹ̀ tuntun",
+  "notes.openLink": "Ṣí líǹkì",
   "notes.placeholder": "Kọ àwọn àkọsílẹ̀ rẹ síbí...",
   "widget.notes.fmt.bold": "Nípọn",
   "widget.notes.fmt.bullet": "Àtòjọ oní-àmì",
   "widget.notes.fmt.code": "Kóòdù",
   "widget.notes.fmt.italic": "Dagẹ̀rẹ̀",
-  "widget.notes.fmt.numbered": "Àtòjọ oní-nọ́ńbà",
+  "widget.notes.fmt.numbered": "Àtòjọ oní-nọ́mbà",
   "widget.notes.fmt.quote": "Àyọlò",
   "widget.notes.fmt.strike": "Ìlà kọjá",
   "widget.notes.fmt.task": "Àtòjọ iṣẹ́",
@@ -23,12 +29,20 @@
   "widgetsC.notes.editor.headingTip": "Àkọlé (H1, H2, H3, ọ̀rọ̀ ara)",
   "widgetsC.notes.editor.redo": "Tún ṣe",
   "widgetsC.notes.editor.undo": "Mú padà",
+  "widgetsC.notes.moreOptions": "Àwọn àṣàyàn mìíràn",
   "widgetsC.notes.renameEllipsis": "Yí orúkọ padà…",
   "widgetsC.notes.settings.clear.confirmBody": "A ó pa gbogbo ohun tí a kọ sínú rẹ̀ rẹ́. A kò lè mú èyí padà.",
+  "widgetsC.notes.settings.clear.nothing": "Àkọsílẹ̀ náà ṣófo",
   "widgetsC.notes.settings.clear.label": "Sọ àkọsílẹ̀ di òfo",
   "widgetsC.notes.settings.noNotes": "Kò sí àkọsílẹ̀ kankan lórí PC yìí síbẹ̀.",
   "widgetsC.notes.settings.note": "Àkọsílẹ̀",
   "widgetsC.notes.settings.shownDeleted": "A ti pa àkọsílẹ̀ tí wíjẹ́ẹ̀tì yìí ń fi hàn rẹ́. Yan òmíràn, tàbí ṣe tuntun.",
   "widgetsC.notes.unavailable": "Àwọn àkọsílẹ̀ kò sí ní àrọ́wọ́tó.",
-  "widgetsC.notes.unreadable": "A kò lè ka àkọsílẹ̀ yìí."
+  "widgetsC.notes.unreadable": "A kò lè ka àkọsílẹ̀ yìí.",
+  "notes.left": {
+    "other": "ó ku {count}"
+  },
+  "notes.head.count": {
+    "other": "àkọsílẹ̀ {count}"
+  }
 }

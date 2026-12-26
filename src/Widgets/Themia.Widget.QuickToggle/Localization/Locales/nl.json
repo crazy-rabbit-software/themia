@@ -1,9 +1,12 @@
 {
+  "toggles.kind.label": "Snelle instelling",
+  "toggles.kind.desc": "Schakelt een van de snelle instellingen van Windows direct op het bureaublad",
+  "toggles.target.label": "Schakelt",
   "toggles.wifi.label": "Wi-Fi aan/uit",
   "toggles.wifi.desc": "Zet de Wi-Fi-radio aan of uit",
   "toggles.bluetooth.label": "Bluetooth aan/uit",
   "toggles.bluetooth.desc": "Zet de Bluetooth-radio aan of uit",
-  "toggles.airplaneMode.label": "Vliegtuigmodus aan/uit",
+  "toggles.airplaneMode.label": "Vliegtuigstand aan/uit",
   "toggles.airplaneMode.desc": "Zet alle draadloze radio's uit, of weer aan",
   "toggles.sound.label": "Geluid aan/uit",
   "toggles.sound.desc": "Dempt de standaarduitvoer of heft het dempen op",

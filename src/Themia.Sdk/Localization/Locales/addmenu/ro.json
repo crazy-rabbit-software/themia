@@ -22,6 +22,9 @@
   "addMenu.family.pingFacts": "Date ping",
   "addMenu.family.batteryFacts": "Date baterie",
   "addMenu.family.driveFacts": "Date unitate",
-  "addMenu.family.sunTimes": "Orele soarelui",
-  "addMenu.family.moonTimes": "Orele lunii"
+  "addMenu.family.sunTimes": "Răsărit și apus de soare",
+  "addMenu.family.moonTimes": "Răsărit și apus de lună",
+  "addMenu.start": "Start",
+  "addMenu.widgets": "Widgeturi",
+  "addMenu.noResults": "Niciun rezultat pentru „{query}”"
 }

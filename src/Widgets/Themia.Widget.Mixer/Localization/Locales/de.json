@@ -1,9 +1,23 @@
 {
   "mixer.cfg.activeLabel": "Nur Apps, die gerade spielen",
   "mixer.cfg.iconsLabel": "App-Symbole",
-  "mixer.cfg.systemLabel": "Systemklänge",
+  "mixer.cfg.systemLabel": "Systemsounds",
+  "mixer.countPlaying": {
+    "one": "{count} spielt",
+    "other": "{count} spielen"
+  },
   "mixer.empty": "Keine App gibt gerade Ton aus",
-  "mixer.systemSounds": "Systemklänge",
+  "mixer.head.playing": {
+    "one": "{count} App spielt",
+    "other": "{count} Apps spielen"
+  },
+  "mixer.noOutput": "Keine Ausgabe",
+  "mixer.noSound": "Kein Ton",
+  "mixer.noneShort": "Keine App spielt",
+  "mixer.notAvailable": "Nicht verfügbar",
+  "mixer.notConnected": "Nicht verbunden",
+  "mixer.playingWord": "spielt",
+  "mixer.systemSounds": "Systemsounds",
   "mixer.unknownApp": "Unbekannte App",
   "widgetsA.catalog.mixer.description": "Lautstärke für jede App, die Ton wiedergibt",
   "widgetsA.catalog.mixer.label": "Mixer",

@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "استخدام موقعي",
+  "shell.place.myLocation": "موقعي",
+  "shell.place.deviceLocating": "جارٍ تحديد موقعك…",
+  "shell.place.deviceDenied": "الموقع متوقف في إعدادات Windows",
+  "shell.place.deviceUnavailable": "يتعذر على Windows تحديد موقعك الآن",
+  "shell.place.deviceSettings": "إعدادات الموقع"
+}

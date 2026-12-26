@@ -6,5 +6,18 @@
   "details.settings.processes.sort.cpu": "Процесор",
   "details.settings.processes.sort.label": "Упорядкувати за",
   "details.processes.colMemory": "Пам’ять",
-  "details.settings.processes.sort.memory": "Пам’ять"
+  "details.settings.processes.sort.memory": "Пам’ять",
+  "details.processes.endTask": "Завершити завдання",
+  "details.processes.cpu": "ЦП {percent}",
+  "details.processes.count": {
+    "one": "{count} процес",
+    "few": "{count} процеси",
+    "many": "{count} процесів",
+    "other": "{count} процесу"
+  },
+  "details.processes.colProgram": "Програма",
+  "details.processes.colCpu": "ЦП",
+  "details.processes.colCount": "Процеси",
+  "details.processes.endDenied": "Windows не дозволила завершити {name}",
+  "details.processes.endDeniedWhy": "Це системний, захищений або запущений адміністратором процес. Завершити його може лише Диспетчер завдань, запущений від імені адміністратора."
 }

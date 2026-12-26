@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "1 つのドライブの容量とファイル システム (ネットワーク ドライブも)",
-  "drives.drive.label": "ドライブ"
+  "drives.drive.label": "ドライブ",
+  "drives.usbStick.label": "USB メモリ",
+  "drives.usbStick.desc": "USB メモリ、カード、外付けディスクのうち 1 つの容量と取り出しボタン",
+  "drives.networkDrive.label": "ネットワーク ドライブ",
+  "drives.networkDrive.desc": "割り当て済みのネットワーク ドライブ 1 つの容量、または接続できない理由",
+  "drives.nothingPlugged": "何も接続されていません",
+  "drives.noShare": "ネットワーク ドライブなし",
+  "drives.first": "最初に見つかったもの",
+  "drives.shows": "表示するもの",
+  "drive.lead.free": "空き {space}",
+  "drive.context.of": "{space} 中",
+  "drive.used.alone": "使用中",
+  "drive.context.used": "{space} 使用中"
 }

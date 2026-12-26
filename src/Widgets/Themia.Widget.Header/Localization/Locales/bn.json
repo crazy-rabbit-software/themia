@@ -1,2 +1,10 @@
 {
+  "header.label": "হেডার",
+  "header.desc": "আপনার উইজেটের উপরে একটি শিরোনাম",
+  "header.title": "শিরোনাম",
+  "header.titleDefault": "শিরোনাম",
+  "header.caption": "ক্যাপশন",
+  "header.icon": "আইকন",
+  "header.noIcon": "কোনোটিই নয়",
+  "header.sampleTitle": "আমার দিন"
 }

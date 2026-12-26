@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {count} இல் {done}"
+  "habitHistory.label": "பழக்க வரலாறு",
+  "habitHistory.desc": "உங்கள் பழக்கங்கள் எவ்வளவு சீராக இருந்தன, வாரவாரியாக",
+  "habitHistory.cell": "{period}: {count} இல் {done}",
+  "habitHistory.share": "{units} இல் {share}",
+  "habitHistory.shareNow": "{when} {share}",
+  "habitHistory.subject": "பழக்கங்கள்",
+  "habitHistory.styleSquares": "சதுரங்கள்",
+  "habitHistory.styleRows": "பழக்கத்துக்கு ஒரு வரிசை",
+  "habitHistory.styleDots": "புள்ளிகள்",
+  "habitHistory.styleBlocks": "நாளுக்குத் தொகுதிகள்"
 }

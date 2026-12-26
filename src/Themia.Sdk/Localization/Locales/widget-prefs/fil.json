@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "Mga stock",
   "widgetPrefs.updates.feeds": "Mga news feed",
   "widgetPrefs.updates.accounts": "Mail, mga kalendaryo at gawain",
+  "widgetPrefs.updates.allWeather": "Lahat ng widget ng panahon",
+  "widgetPrefs.updates.allMarkets": "Lahat ng widget ng stock",
+  "widgetPrefs.updates.allFeeds": "Lahat ng widget ng news feed",
+  "widgetPrefs.updates.allAccounts": "Lahat ng widget ng mail, kalendaryo at gawain",
   "widgetPrefs.updates.everyHours": {
     "one": "Kada {count} oras",
     "other": "Kada {count} oras"

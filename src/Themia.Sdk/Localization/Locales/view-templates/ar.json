@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "مشهد فارغ",
+  "viewTemplates.emptyAbout": "لا أدوات بعد. املأه بنفسك.",
+  "viewTemplates.focus": "التركيز",
+  "viewTemplates.focusAbout": "ساعة وجلسة تركيز ومهامك وملاحظة.",
+  "viewTemplates.day": "يومي",
+  "viewTemplates.dayAbout": "الحدث القادم وأحداث اليوم والبريد والمهام.",
+  "viewTemplates.pc": "هذا الكمبيوتر",
+  "viewTemplates.pcAbout": "المعالج والرسومات والذاكرة ومحركات الأقراص وأكثر التطبيقات نشاطًا.",
+  "viewTemplates.weather": "الطقس",
+  "viewTemplates.weatherAbout": "الآن والساعة القادمة والأيام القادمة والشمس والقمر والهواء.",
+  "viewTemplates.music": "الموسيقى",
+  "viewTemplates.musicAbout": "ما يتم تشغيله ورسم صوته ومستوى صوت كل تطبيق.",
+  "viewTemplates.news": "الأخبار والأسهم",
+  "viewTemplates.newsAbout": "موجز أخبار وثلاثة أسهم واقتباس.",
+  "viewTemplates.files": "الملفات",
+  "viewTemplates.filesAbout": "التنزيلات والملفات الأخيرة والحافظة ومحركات الأقراص."
+}

@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "Nicht platzierte Symbole",
+  "unplaced.page.title": "Nicht auf {view}",
+  "unplaced.page.search": "Symbole durchsuchen",
+  "unplaced.badge": {
+    "one": "{count} Desktopsymbol ist nicht auf dieser Ansicht",
+    "other": "{count} Desktopsymbole sind nicht auf dieser Ansicht"
+  }
+}

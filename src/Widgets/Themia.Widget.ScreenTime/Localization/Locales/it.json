@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "Tempo di utilizzo"
+  "screenTime.desc": "Quanto hai usato il PC oggi, rispetto agli altri giorni",
+  "screenTime.label": "Tempo di utilizzo",
+  "screenTime.short": "Utilizzo",
+  "screenTime.styleDays": "7 giorni",
+  "screenTime.styleBar": "Barra",
+  "screenTime.styleUsual": "7 giorni e media abituale",
+  "screenTime.styleMonth": "30 giorni",
+  "screenTime.styleApps": "Giorni suddivisi per app"
 }

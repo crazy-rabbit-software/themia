@@ -6,5 +6,16 @@
   "details.settings.processes.sort.cpu": "Prozessor",
   "details.settings.processes.sort.label": "Sortieren nach",
   "details.processes.colMemory": "RAM",
-  "details.settings.processes.sort.memory": "Arbeitsspeicher"
+  "details.settings.processes.sort.memory": "Arbeitsspeicher",
+  "details.processes.endTask": "Task beenden",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count} Prozess",
+    "other": "{count} Prozesse"
+  },
+  "details.processes.colProgram": "Programm",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "Prozesse",
+  "details.processes.endDenied": "Windows hat das Beenden von {name} nicht zugelassen",
+  "details.processes.endDeniedWhy": "Es ist ein System-, geschützter oder Administratorprozess, den nur der als Administrator ausgeführte Task-Manager beenden kann."
 }

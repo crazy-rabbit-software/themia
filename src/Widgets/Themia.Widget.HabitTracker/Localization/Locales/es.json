@@ -9,6 +9,10 @@
   "widgetsB.habits.stateDone": "{name}, hecho {when}",
   "widgetsB.habits.stateNotDone": "{name}, no hecho {when}",
   "widgetsB.habits.untitled": "Hábito sin nombre",
-  "widgetsB.settings.habits.dataFolder.desc": "Las listas de hábitos se guardan en este PC en habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Carpeta de datos"
+  "widgetsB.settings.habits.dataFolder.desc": "Las listas de hábitos se guardan en este equipo en habits.json",
+  "widgetsB.settings.habits.dataFolder.label": "Carpeta de datos",
+  "habitTracker.runBest": "{units}, la mejor racha hasta ahora",
+  "habitTracker.styleWeek": "Semana",
+  "habitTracker.styleRun": "Racha",
+  "habitTracker.styleChecks": "Marcas grandes"
 }

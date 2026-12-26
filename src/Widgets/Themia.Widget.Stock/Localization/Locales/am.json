@@ -1,9 +1,21 @@
 {
   "online.rates.desc": "ከአውሮፓ ማዕከላዊ ባንክ የማጣቀሻ ተመኖች",
   "online.rates.fixTooltip": "የ{date} የማጣቀሻ ተመኖች ከአውሮፓ ማዕከላዊ ባንክ",
+  "stocks.currency.own": "የአክሲዮኑ የራሱ",
+  "stocks.preset.stock.desc": "የአክሲዮን ወይም የክሪፕቶ ዋጋ እና ታሪኩ",
+  "stocks.rate.inverse": "1 {code} = {rate} {quote}",
+  "stocks.rate.pair": "{code} ወደ {quote}",
+  "stocks.rate.same": "ከ{ago} ጋር ተመሳሳይ",
+  "stocks.shows": "የሚያሳየው",
+  "stocks.shows.exchangeRate": "የምንዛሪ ተመን",
+  "stocks.shows.stock": "አክሲዮን",
+  "stocks.span.hours": "24 ሰዓታት",
+  "stocks.span.in": "በ{period} ውስጥ",
+  "stocks.span.today": "ዛሬ",
+  "stocks.span.yesterday": "ትላንት",
   "widget.stocks.label": "አክሲዮኖች",
   "widgetsA.catalog.stocks.description": "የአክሲዮን ምልክቶችና ክሪፕቶ፣ ከትንሽ ገበታ ጋር",
   "widgetsC.stocks.holding.amount": "{amount} የተያዘ",
   "widgetsC.stocks.phaseTooltip": "{phase}። {zone}",
-  "widgetsC.stocks.settings.holding.label": "ያለዎት ድርሻዎች"
+  "widgetsC.stocks.settings.holding.label": "ያለዎት አክሲዮኖች"
 }

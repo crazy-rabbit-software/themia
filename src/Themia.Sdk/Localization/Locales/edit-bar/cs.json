@@ -1,4 +1,9 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "editBar.page.layoutTab": "Rozložení"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "Co se zobrazuje",
+  "editBar.page.contentTab": "Obsah",
+  "editBar.page.layoutTab": "Rozložení",
+  "editBar.page.errors": "Problémy",
+  "editBar.page.found": "Nalezeno: {count}"
 }

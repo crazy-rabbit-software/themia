@@ -1,4 +1,15 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "meeting.none": "Tiada apa-apa akan datang"
+  "nextMeeting.showPlace": "Tempat",
+  "meeting.none": "Tiada apa-apa akan datang",
+  "upNext.setup.sentence": "Tambah akaun untuk menunjukkan acara anda yang seterusnya",
+  "meetings.single.label": "Acara seterusnya",
+  "meetings.single.desc": "Acara anda yang seterusnya, atau yang anda pilih: bila, di mana, dengan siapa, notanya dan Sertai",
+  "meetings.which": "Acara ditunjukkan",
+  "meetings.which.next": "Acara yang seterusnya",
+  "meetings.which.gone": "Acara yang sudah berakhir",
+  "meeting.left": "tinggal {time}",
+  "meeting.detail.organizer": "Penganjur",
+  "meeting.detail.notes": "Nota",
+  "meeting.picked": "Acara"
 }

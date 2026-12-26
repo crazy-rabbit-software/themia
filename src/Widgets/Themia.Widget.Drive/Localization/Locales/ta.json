@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "ஒரு இயக்ககத்தின் இடமும் கோப்பு முறைமையும், மேப் செய்த இயக்ககங்களும்",
-  "drives.drive.label": "இயக்ககம்"
+  "drives.drive.label": "இயக்ககம்",
+  "drives.usbStick.label": "USB ஸ்டிக்",
+  "drives.usbStick.desc": "ஒரு USB ஸ்டிக், கார்டு அல்லது வெளி வட்டு: அதன் இடம், ‘வெளியேற்று’ உடன்",
+  "drives.networkDrive.label": "நெட்வொர்க் இயக்ககம்",
+  "drives.networkDrive.desc": "மேப் செய்த ஒரு நெட்வொர்க் இயக்ககம்: அதன் இடம், அல்லது அதை ஏன் அடைய முடியவில்லை என்பது",
+  "drives.nothingPlugged": "எதுவும் இணைக்கப்படவில்லை",
+  "drives.noShare": "நெட்வொர்க் இயக்ககம் இல்லை",
+  "drives.first": "முதலில் இருப்பது",
+  "drives.shows": "காட்டுவது",
+  "drive.lead.free": "{space} காலி",
+  "drive.context.of": "{space} இல்",
+  "drive.used.alone": "பயன்படுத்தியது",
+  "drive.context.used": "{space} பயன்படுத்தியது"
 }

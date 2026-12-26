@@ -1,6 +1,6 @@
 {
   "ctxMenu.archive": "I-archive",
-  "ctxMenu.copySubject": "Kopyahin ang subject",
+  "ctxMenu.copySubject": "Kopyahin ang paksa",
   "ctxMenu.reply": "Sumagot",
   "email.folder.label": "Folder",
   "widgetsA.catalog.mail.description": "Mga kamakailang mensahe mula sa Outlook, Gmail o anumang mail server",
@@ -14,7 +14,7 @@
   "widgetsB.email.markRead": "Markahan bilang nabasa na",
   "widgetsB.email.markUnread": "Markahan bilang hindi pa nabasa",
   "widgetsB.email.moveToJunk": "Ilipat sa Junk",
-  "widgetsB.email.noReplyAddress": "Walang address na masasagot.",
+  "widgetsB.email.noReplyAddress": "Walang address na mapapadalhan ng sagot.",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Magdagdag ng account para ipakita ang iyong mail",
   "email.head.unread": {

@@ -2,9 +2,15 @@
   "common.cut": "Cắt",
   "common.paste": "Dán",
   "notes.deleteTitle": "Xóa ghi chú",
+  "notes.deleted": "Ghi chú này đã bị xóa",
+  "notes.deletedShort": "Đã xóa",
+  "notes.edited": "Đã sửa {when}",
+  "notes.editedYesterday": "Đã sửa hôm qua",
+  "notes.notSavedTrying": "Chưa lưu được, đang thử lại",
   "notes.namePlaceholder": "Tiêu đề ghi chú",
   "notes.newName": "Ghi chú mới",
   "notes.newNote": "Ghi chú mới",
+  "notes.openLink": "Mở liên kết",
   "notes.placeholder": "Nhập ghi chú ở đây...",
   "widget.notes.fmt.bold": "Đậm",
   "widget.notes.fmt.bullet": "Danh sách dấu đầu dòng",
@@ -23,12 +29,20 @@
   "widgetsC.notes.editor.headingTip": "Đề mục (H1, H2, H3, văn bản)",
   "widgetsC.notes.editor.redo": "Làm lại",
   "widgetsC.notes.editor.undo": "Hoàn tác",
+  "widgetsC.notes.moreOptions": "Tùy chọn khác",
   "widgetsC.notes.renameEllipsis": "Đổi tên…",
   "widgetsC.notes.settings.clear.confirmBody": "Mọi thứ đã viết trong đó sẽ bị xóa. Không thể hoàn tác thao tác này.",
+  "widgetsC.notes.settings.clear.nothing": "Ghi chú đang trống",
   "widgetsC.notes.settings.clear.label": "Xóa nội dung ghi chú",
   "widgetsC.notes.settings.noNotes": "Chưa có ghi chú nào trên PC này.",
   "widgetsC.notes.settings.note": "Ghi chú",
   "widgetsC.notes.settings.shownDeleted": "Ghi chú mà tiện ích này hiển thị đã bị xóa. Hãy chọn ghi chú khác, hoặc tạo ghi chú mới.",
   "widgetsC.notes.unavailable": "Ghi chú không khả dụng.",
-  "widgetsC.notes.unreadable": "Không đọc được ghi chú này."
+  "widgetsC.notes.unreadable": "Không đọc được ghi chú này.",
+  "notes.left": {
+    "other": "còn {count}"
+  },
+  "notes.head.count": {
+    "other": "{count} ghi chú"
+  }
 }

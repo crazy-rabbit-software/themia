@@ -1,10 +1,11 @@
 {
-  "stocks.extendedHours": "Розширені години",
-  "stocks.setup": "Вибери символ",
-  "stocks.tab.symbols": "Символ",
+  "stocks.extendedHours": "Розширені години торгів",
+  "stocks.menu.useTyped": "Використати «{symbol}»",
+  "stocks.setup": "Вибери тікер",
+  "stocks.tab.symbols": "Тікер",
   "stocks.timeframe": "Часовий проміжок",
-  "widgetsC.stocks.noQuote": "Немає котирування для цього символу",
-  "widgetsC.stocks.notSymbol": "«{symbol}» не є символом",
+  "widgetsC.stocks.noQuote": "Немає котирування для цього тікера",
+  "widgetsC.stocks.notSymbol": "«{symbol}» не є тікером",
   "widgetsC.stocks.period.days": {
     "one": "{count} день",
     "few": "{count} дні",
@@ -23,5 +24,5 @@
     "many": "{count} років",
     "other": "{count} року"
   },
-  "widgetsC.stocks.settings.symbolRefused": "Вибери результат пошуку або введи символ: лише літери, цифри та . - ^ ="
+  "widgetsC.stocks.settings.symbolRefused": "Вибери результат пошуку або введи тікер: лише літери, цифри та . - ^ ="
 }

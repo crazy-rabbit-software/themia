@@ -1,3 +1,26 @@
 {
-  "drives.nothing": "何も接続されていません"
+  "drives.nothing": "何も接続されていません",
+  "drives.head.almostFull": {
+    "other": "ほぼ満杯 {count} 台"
+  },
+  "drives.head.full": {
+    "other": "満杯 {count} 台"
+  },
+  "drives.row.free": "空き {space}",
+  "drives.row.full": "{percent} 使用中",
+  "drives.row.disc": "ディスク、{size}",
+  "drives.row.reading": "読み取り中 {rate}",
+  "drives.row.writing": "書き込み中 {rate}",
+  "drives.col.full": "使用率",
+  "drives.col.size": "サイズ",
+  "drives.list.label": "ドライブ",
+  "drives.list.desc": "PC のディスクと光学ディスク、それぞれの容量",
+  "drives.list.none": "表示するドライブはありません",
+  "drives.list.short": "ドライブなし",
+  "drives.sticks.label": "USB メモリ (すべて)",
+  "drives.sticks.desc": "接続中のすべての USB メモリ、カード、外付けディスク、取り出しボタン付き",
+  "drives.shares.label": "ネットワーク ドライブ (すべて)",
+  "drives.shares.desc": "割り当て済みのすべてのネットワーク ドライブの容量、または接続できない理由",
+  "drives.shares.none": "ネットワーク ドライブなし",
+  "drives.shows": "表示するもの"
 }

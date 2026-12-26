@@ -1,8 +1,17 @@
 {
+  "gallery.chooseFolder": "Выбрать папку",
+  "gallery.choosePicture": "Выбрать изображение",
+  "gallery.count": {
+    "one": "{count} изображение",
+    "few": "{count} изображения",
+    "many": "{count} изображений",
+    "other": "{count} изображения"
+  },
   "gallery.folderLabel": "Папка",
   "gallery.imageLabel": "Изображение",
   "gallery.modeMany": "Много изображений",
   "gallery.modeOne": "Одно изображение",
+  "gallery.openOnBing": "Открыть в Bing",
   "gallery.recursiveLabel": "Включая вложенные папки",
   "gallery.sourceLabel": "Источник",
   "widget.gallery.label": "Галерея",

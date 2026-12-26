@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "အကောင့်အားလုံး",
+  "accountsBlock.allCaption": "နောက်မှ ထည့်မည့် အကောင့်များလည်း ပါဝင်သည်",
+  "accountsBlock.some": "အကောင့် {total} ခုအနက် {count} ခု",
+  "accountsBlock.noneFor": "{category} အတွက် ဝင်ရောက်ထားသော အကောင့် မရှိပါ",
+  "accountsBlock.signedOut": "ထွက်ထားသည်",
+  "accountsBlock.signedOutNote": "ဤနေရာတွင် ရွေးထားသော အကောင့်တစ်ခု ထွက်ထားသည်",
+  "accountsBlock.off": "ပိတ်ထားသည်",
+  "accountsBlock.offFor": "{category} အတွက် ပိတ်ထားသည်",
+  "accountsBlock.with": "{accounts} နှင့် {own}",
+  "accountsBlock.partOf": "{total} အနက် {count}"
+}

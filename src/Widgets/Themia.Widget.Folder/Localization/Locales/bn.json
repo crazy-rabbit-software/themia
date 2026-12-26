@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "পাথ",
   "folderMenu.shellFailed": "Windows এই আইটেমের জন্য এটি করতে পারেনি।",
   "folderMenu.zipFailed": "ZIP ফাইল তৈরি করা যায়নি।",
   "folder.colModified": "পরিবর্তিত",
@@ -29,7 +30,7 @@
   "widgetsB.folder.selectAll": "সব নির্বাচন করুন",
   "widgetsB.folder.showHiddenItems": "লুকানো আইটেম দেখান",
   "widgetsB.folder.up": "উপরে",
-  "widgetsB.folder.upTip": "মূল ফোল্ডারে যান",
+  "widgetsB.folder.upTip": "উপরের ফোল্ডারে যান",
   "widgetsB.settings.folder.columns.label": "বিস্তারিত কলাম",
   "widgetsB.settings.folder.dateModified": "পরিবর্তনের তারিখ",
   "widgetsB.settings.folder.inExplorer": "এক্সপ্লোরারে",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "উল্টো ক্রম",
   "widgetsB.settings.folder.sortBy.label": "সাজানোর ক্রম",
   "recentFiles.remove": "তালিকা থেকে সরান",
+  "fileList.dateOpened": "খোলার তারিখ",
+  "fileList.colOpened": "খোলা হয়েছে",
   "recentFiles.desc": "আপনার শেষ খোলা ফাইলগুলো",
   "recentFiles.empty": "সম্প্রতি কিছু খোলা হয়নি",
   "recentFiles.label": "সাম্প্রতিক ফাইল",
   "recentFiles.unreadable": "Windows-এর সাম্প্রতিক আইটেম পড়া যায়নি",
-  "fileQuery.subfolders": "সাবফোল্ডারও নিন"
+  "recentFiles.source": "Windows যেসব ফাইল শেষ খোলা হিসেবে তালিকাভুক্ত করে",
+  "fileQuery.label": "ফাইল অনুসন্ধান",
+  "fileQuery.desc": "আপনার বেছে নেওয়া ফোল্ডারে যেসব ফাইলের নাম একটি প্যাটার্নের সঙ্গে মেলে, যেমন সব .pptx",
+  "fileQuery.setup": "কোথায় খুঁজবে ও কোন ফাইল দেখাবে তা বেছে নিন",
+  "fileQuery.setup.folders": "কোন ফোল্ডারে খুঁজবে তা বেছে নিন",
+  "fileQuery.setup.files": "কোন ফাইল দেখাবে তা লিখুন, যেমন *.pptx",
+  "fileQuery.lookIn": "যেখানে খুঁজবে",
+  "fileQuery.lookIn.empty": "এখনও কোনো ফোল্ডার নেই",
+  "fileQuery.lookIn.add": "একটি ফোল্ডার যোগ করুন…",
+  "fileQuery.files": "ফাইল",
+  "fileQuery.files.empty": "কোন ফাইল দেখাবে তা লিখুন, যেমন *.pptx",
+  "fileQuery.files.invalid": "ফাইলের নামে \\ / : \" < > বা | থাকতে পারে না",
+  "fileQuery.files.tooMany": "20টির বেশি প্যাটার্ন নয়",
+  "fileQuery.files.tooLong": "400টির বেশি অক্ষর নয়",
+  "fileQuery.failed": "অনুসন্ধান ব্যর্থ হয়েছে",
+  "fileQuery.nothing": "কোনো ফাইল মেলে না",
+  "fileQuery.nothing.capped": "অনুসন্ধান সীমায় পৌঁছানোর আগে কিছু মেলেনি",
+  "fileQuery.capped": "অনুসন্ধান সীমায় পৌঁছেছে: আরও থাকতে পারে",
+  "fileQuery.capped.tip": "অনুসন্ধান 5,000টি ফাইল বা 20,000টি ফোল্ডারে শেষ হয়। কম ফোল্ডার বেছে নিন, বা ফাইলের নাম আরও নির্দিষ্ট করুন।",
+  "fileQuery.more": {
+    "one": "আরও {count}টি ফাইল",
+    "other": "আরও {count}টি ফাইল"
+  },
+  "fileQuery.missing": {
+    "one": "{count}টি ফোল্ডার পাওয়া যায়নি",
+    "other": "{count}টি ফোল্ডার পাওয়া যায়নি"
+  },
+  "fileQuery.missing.tip": "যেখানে খোঁজা হয় এমন একটি ফোল্ডার এখন নেই। ফাইলগুলো অন্য ফোল্ডার থেকে।",
+  "fileQuery.subfolders": "সাবফোল্ডারও নিন",
+  "folder.changedToday": {
+    "one": "আজ {files}টি বদলেছে",
+    "other": "আজ {files}টি বদলেছে"
+  },
+  "folder.empty": "এই ফোল্ডারটি খালি",
+  "folder.items": {
+    "one": "{items}টি আইটেম",
+    "other": "{items}টি আইটেম"
+  },
+  "folder.items.many": "{count}+ আইটেম",
+  "folder.items.none": "খালি",
+  "folder.choose": "একটি ফোল্ডার বেছে নিন",
+  "folder.notFound": "{folder} ফোল্ডারটি পাওয়া যায়নি",
+  "fileQuery.inFolder": "{files} · {folder}",
+  "fileQuery.inFolders": {
+    "one": "{count}টি ফোল্ডারে {files}",
+    "other": "{count}টি ফোল্ডারে {files}"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint ফাইল",
+  "fileQuery.kind.excel": "Excel ফাইল",
+  "fileQuery.kind.word": "Word ফাইল",
+  "fileQuery.kind.pdf": "PDF ফাইল",
+  "fileQuery.kind.text": "টেক্সট ফাইল",
+  "fileQuery.kind.jpg": "JPG ফাইল",
+  "fileQuery.kind.png": "PNG ফাইল",
+  "fileQuery.kind.other": "{extension} ফাইল",
+  "fileQuery.missing.one": "{folder} পাওয়া যায়নি"
 }

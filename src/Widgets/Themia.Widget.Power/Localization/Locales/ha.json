@@ -1,9 +1,12 @@
 {
+  "power.kind.label": "Maɓallin wuta",
+  "power.kind.desc": "Yana kashewa, sake kunnawa, sa barci, kullewa ko fita da dannawa ɗaya",
+  "power.action.label": "Aiki",
   "widgetsC.power.desc.shutdown": "Yana rufe kowace manhaja kuma ya kashe kwamfuta",
   "power.action.shutdown": "Kashe",
   "widgetsC.power.desc.restart": "Yana rufe kowace manhaja kuma ya sake kunna Windows",
   "power.action.restart": "Sake kunnawa",
-  "widgetsC.power.desc.sleep": "Ƙaramin wuta; yana dawowa kan tebur ɗaya",
+  "widgetsC.power.desc.sleep": "Yana rage amfani da wuta; zai dawo kan teburin da ka bari",
   "power.action.sleep": "Barci",
   "widgetsC.power.desc.hibernate": "Yana ajiye zaman a faifai kuma ya kashe wuta",
   "power.action.hibernate": "Dogon barci",
@@ -11,6 +14,6 @@
   "power.action.lock": "Kulle",
   "widgetsC.power.desc.signOut": "Yana rufe manhajojinka kuma ya ƙare zamanka",
   "power.action.signOut": "Fita",
-  "widgetsC.power.desc.screenOff": "Yana kashe fuskoki; kowace shigarwa tana tayar da su",
+  "widgetsC.power.desc.screenOff": "Yana kashe alluna; taɓa linzami ko madannai zai tayar da su",
   "power.action.screenOff": "Kashe allo"
 }

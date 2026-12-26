@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "Chứng khoán",
   "widgetPrefs.updates.feeds": "Nguồn tin",
   "widgetPrefs.updates.accounts": "Thư, lịch và tác vụ",
+  "widgetPrefs.updates.allWeather": "Mọi tiện ích thời tiết",
+  "widgetPrefs.updates.allMarkets": "Mọi tiện ích chứng khoán",
+  "widgetPrefs.updates.allFeeds": "Mọi tiện ích nguồn tin",
+  "widgetPrefs.updates.allAccounts": "Mọi tiện ích thư, lịch và tác vụ",
   "widgetPrefs.updates.everyHours": {
     "other": "Mỗi {count} giờ"
   }

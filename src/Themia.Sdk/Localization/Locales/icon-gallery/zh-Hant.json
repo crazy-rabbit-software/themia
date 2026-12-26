@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "新增圖示",
+  "iconGallery.hint": "按一下或拖曳圖示以新增",
+  "iconGallery.hintShort": "按一下或拖曳以新增",
+  "iconGallery.shortcut": "捷徑",
+  "iconGallery.own": "檔案、應用程式或網站",
+  "iconGallery.drives": "磁碟機",
+  "iconGallery.devices": "裝置",
+  "iconGallery.wifi": "Wi-Fi 網路",
+  "iconGallery.adapters": "網路介面卡",
+  "iconGallery.placed": "在此檢視上",
+  "iconGallery.system": "系統",
+  "iconGallery.quickSettings": "快速設定",
+  "iconGallery.power": "電源",
+  "iconGallery.weather": "天氣",
+  "iconGallery.markets": "市場",
+  "iconGallery.calendarMail": "行事曆、郵件和連絡人",
+  "iconGallery.music": "音樂"
+}

@@ -4,7 +4,7 @@
   "panels.notifications.clearApp": "{app}-এর সব বিজ্ঞপ্তি মুছুন",
   "panels.notifications.denied": "Themia-র জন্য বিজ্ঞপ্তির অ্যাক্সেস বন্ধ",
   "panels.notifications.desc": "Windows-এর বিজ্ঞপ্তি, অ্যাপ অনুযায়ী সাজানো",
-  "panels.notifications.dismiss": "বাতিল করুন",
+  "panels.notifications.dismiss": "খারিজ করুন",
   "panels.notifications.label": "বিজ্ঞপ্তি",
   "panels.notifications.noAccess": "অ্যাক্সেস নেই",
   "panels.notifications.none": "নতুন কোনো বিজ্ঞপ্তি নেই",
@@ -13,9 +13,17 @@
   "panels.notifications.openSettings": "সেটিংস খুলুন",
   "panels.notifications.unspecified": "Themia-কে আপনার বিজ্ঞপ্তি পড়তে দিন",
   "panels.notifications.unsupported": "Windows-এর এই সংস্করণে পড়ার মতো কোনো বিজ্ঞপ্তি তালিকা নেই",
-  "notifications.head.new": {
-    "one": "{count} নতুন",
-    "other": "{count} নতুন"
+  "notifications.byApp": "অ্যাপ অনুযায়ী গ্রুপ করা",
+  "notifications.part.title": "শিরোনাম",
+  "notifications.part.subtitle": "বার্তা",
+  "notifications.part.end": "সময়",
+  "notifications.head.count": {
+    "one": "{count}টি বিজ্ঞপ্তি",
+    "other": "{count}টি বিজ্ঞপ্তি"
   },
-  "notifications.group.more": "আরও {count}"
+  "notifications.head.new": {
+    "one": "{count}টি নতুন",
+    "other": "{count}টি নতুন"
+  },
+  "notifications.group.more": "আরও {count}টি"
 }

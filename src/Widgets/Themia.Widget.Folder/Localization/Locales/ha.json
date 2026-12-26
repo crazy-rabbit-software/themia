@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "Hanya",
   "folderMenu.shellFailed": "Windows ba ta iya yin hakan ga wannan abu ba.",
   "folderMenu.zipFailed": "Ba a iya ƙirƙirar fayil ɗin ZIP ba.",
   "folder.colModified": "An gyara",
@@ -29,7 +30,7 @@
   "widgetsB.folder.selectAll": "Zaɓi duka",
   "widgetsB.folder.showHiddenItems": "Nuna abubuwan da aka ɓoye",
   "widgetsB.folder.up": "Sama",
-  "widgetsB.folder.upTip": "Sama zuwa babban fayil na iyaye",
+  "widgetsB.folder.upTip": "Zuwa babban fayil na sama",
   "widgetsB.settings.folder.columns.label": "Ginshiƙan bayanai",
   "widgetsB.settings.folder.dateModified": "Ranar gyarawa",
   "widgetsB.settings.folder.inExplorer": "A Explorer",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "Juya tsari",
   "widgetsB.settings.folder.sortBy.label": "Jera ta",
   "recentFiles.remove": "Cire daga jeri",
+  "fileList.dateOpened": "Ranar buɗewa",
+  "fileList.colOpened": "An buɗe",
   "recentFiles.desc": "Fayilolin da ka buɗe na ƙarshe",
   "recentFiles.empty": "Ba a buɗe komai kwanan nan ba",
   "recentFiles.label": "Fayilolin kwanan nan",
   "recentFiles.unreadable": "Ba a iya karanta abubuwan kwanan nan na Windows ba",
-  "fileQuery.subfolders": "Haɗa ƙananan manyan fayiloli"
+  "recentFiles.source": "Fayilolin da Windows ta lissafa a matsayin na ƙarshe da aka buɗe",
+  "fileQuery.label": "Neman fayil",
+  "fileQuery.desc": "Fayilolin da sunayensu suka dace da wani tsari, kamar kowane .pptx, a manyan fayilolin da ka zaɓa",
+  "fileQuery.setup": "Zaɓi inda za a duba da fayilolin da za a nuna",
+  "fileQuery.setup.folders": "Zaɓi manyan fayilolin da za a duba",
+  "fileQuery.setup.files": "Faɗi fayilolin da za a nuna, kamar *.pptx",
+  "fileQuery.lookIn": "Duba a",
+  "fileQuery.lookIn.empty": "Babu babban fayil tukuna",
+  "fileQuery.lookIn.add": "Ƙara babban fayil…",
+  "fileQuery.files": "Fayiloli",
+  "fileQuery.files.empty": "Rubuta fayilolin da za a nuna, kamar *.pptx",
+  "fileQuery.files.invalid": "Sunan fayil ba zai iya ƙunsar \\ / : \" < > ko | ba",
+  "fileQuery.files.tooMany": "Kada a wuce tsari 20",
+  "fileQuery.files.tooLong": "Kada a wuce haruffa 400",
+  "fileQuery.failed": "Binciken ya kasa",
+  "fileQuery.nothing": "Babu fayil da ya dace",
+  "fileQuery.nothing.capped": "Ba a sami wanda ya dace ba kafin binciken ya kai iyakarsa",
+  "fileQuery.capped": "Binciken ya kai iyakarsa: ƙila akwai ƙari",
+  "fileQuery.capped.tip": "Binciken yana tsayawa a fayiloli 5,000 ko manyan fayiloli 20,000. Zaɓi manyan fayiloli kaɗan, ko ka fayyace sunayen fayilolin sosai.",
+  "fileQuery.more": {
+    "one": "Ƙarin fayil {count}",
+    "other": "Ƙarin fayiloli {count}"
+  },
+  "fileQuery.missing": {
+    "one": "Ba a sami babban fayil {count} ba",
+    "other": "Ba a sami manyan fayiloli {count} ba"
+  },
+  "fileQuery.missing.tip": "Wani babban fayil da yake dubawa ba ya nan yanzu. Fayilolin daga sauran suke.",
+  "fileQuery.subfolders": "Haɗa ƙananan manyan fayiloli",
+  "folder.changedToday": {
+    "one": "{files} ya canza yau",
+    "other": "{files} sun canza yau"
+  },
+  "folder.empty": "Wannan babban fayil babu komai a ciki",
+  "folder.items": {
+    "one": "Abu {items}",
+    "other": "Abubuwa {items}"
+  },
+  "folder.items.many": "Abubuwa {count}+",
+  "folder.items.none": "Babu komai",
+  "folder.choose": "Zaɓi babban fayil",
+  "folder.notFound": "Ba a sami babban fayil {folder} ba",
+  "fileQuery.inFolder": "{files} a {folder}",
+  "fileQuery.inFolders": {
+    "one": "{files} a babban fayil {count}",
+    "other": "{files} a manyan fayiloli {count}"
+  },
+  "fileQuery.kind.powerPoint": "Fayilolin PowerPoint",
+  "fileQuery.kind.excel": "Fayilolin Excel",
+  "fileQuery.kind.word": "Fayilolin Word",
+  "fileQuery.kind.pdf": "Fayilolin PDF",
+  "fileQuery.kind.text": "Fayilolin rubutu",
+  "fileQuery.kind.jpg": "Fayilolin JPG",
+  "fileQuery.kind.png": "Fayilolin PNG",
+  "fileQuery.kind.other": "Fayilolin {extension}",
+  "fileQuery.missing.one": "Ba a sami {folder} ba"
 }

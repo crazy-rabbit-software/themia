@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "സ്ക്രീൻ സമയ ആപ്പുകൾ",
+  "screenTimeApps.desc": "നിങ്ങളുടെ സ്ക്രീൻ സമയം ചെലവഴിച്ച ആപ്പുകൾ, കൂടുതൽ ഉപയോഗിച്ചത് ആദ്യം",
+  "screenTimeApps.short": "ആപ്പുകൾ",
+  "screenTimeApps.styleBars": "ഐക്കണുകളും ബാറുകളും",
+  "screenTimeApps.styleColumns": "കോളങ്ങൾ",
+  "screenTimeApps.styleSplit": "വിഭജിച്ച ഒറ്റ ബാർ",
+  "screenTimeApps.styleGauge": "വിഭജിച്ച ഗേജ്",
+  "screenTimeApps.styleAreas": "ഏരിയകൾ"
 }

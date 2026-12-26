@@ -8,5 +8,8 @@
   "stopwatch.reset": "ပြန်စရန်",
   "stopwatch.lapNumber": "အပတ် {n}",
   "stopwatch.noLaps": "အပတ် မရှိသေးပါ",
-  "stopwatch.paused": "ခဏရပ်ထား"
+  "stopwatch.paused": "ခဏရပ်ထား",
+  "stopwatch.lapTime": "အပတ် {n}၊ {time}",
+  "stopwatch.pausedLapTime": "ခဏရပ်ထား၊ အပတ် {n}၊ {time}",
+  "stopwatch.pausedLap": "ခဏရပ်ထား၊ အပတ် {n}"
 }

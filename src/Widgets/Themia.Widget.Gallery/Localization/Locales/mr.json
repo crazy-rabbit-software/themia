@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "फोल्डर निवडा",
+  "gallery.choosePicture": "एक चित्र निवडा",
+  "gallery.count": {
+    "one": "{count} चित्र",
+    "other": "{count} चित्रे"
+  },
   "gallery.folderLabel": "फोल्डर",
   "gallery.imageLabel": "प्रतिमा",
   "gallery.modeMany": "अनेक चित्रे",
   "gallery.modeOne": "एक चित्र",
+  "gallery.openOnBing": "Bing वर उघडा",
   "gallery.recursiveLabel": "सबफोल्डर समाविष्ट करा",
   "gallery.sourceLabel": "स्रोत",
   "widget.gallery.label": "गॅलरी",

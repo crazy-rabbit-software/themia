@@ -1,3 +1,14 @@
 {
-  "meeting.none": "Keine anstehenden Termine"
+  "nextMeeting.showPlace": "Ort",
+  "meeting.none": "Keine anstehenden Termine",
+  "upNext.setup.sentence": "Füge ein Konto hinzu, um deinen nächsten Termin zu sehen",
+  "meetings.single.label": "Nächster Termin",
+  "meetings.single.desc": "Dein nächster oder ein ausgewählter Termin: wann, wo, mit wem, seine Notizen und „Teilnehmen“",
+  "meetings.which": "Angezeigter Termin",
+  "meetings.which.next": "Der nächste Termin",
+  "meetings.which.gone": "Ein vergangener Termin",
+  "meeting.left": "noch {time}",
+  "meeting.detail.organizer": "Organisation",
+  "meeting.detail.notes": "Notizen",
+  "meeting.picked": "Termin"
 }

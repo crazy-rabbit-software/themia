@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "అడాప్టర్",
+  "networkAdapter.automatic": "స్వయంచాలకం",
+  "networkAdapter.notConnected": "{adapter} (కనెక్ట్ చేయబడలేదు)",
+  "networkAdapter.gone": "{adapter} కనెక్ట్ చేయబడలేదు",
+  "networkAdapter.goneUnnamed": "ఎంచుకున్న అడాప్టర్ కనెక్ట్ చేయబడలేదు",
+  "networkAdapter.unnamed": "అడాప్టర్"
+}

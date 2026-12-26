@@ -4,6 +4,7 @@
   "widgetsB.habits.dotDone": "{period}: fatto",
   "widgetsB.habits.dotNotDone": "{period}: non fatto",
   "widgetsB.habits.empty": "Nessuna abitudine",
+  "widgetsB.habits.emptyShort": "Nessuna abitudine",
   "widgetsB.habits.unavailable": "Le abitudini non sono disponibili",
   "widgetsB.habits.unreadable": "Impossibile leggere gli elenchi di abitudini",
   "widgetsB.habits.listDeleted": "Questo elenco di abitudini è stato eliminato.\nScegli un elenco nel menu del widget, in modalità modifica.",
@@ -12,7 +13,7 @@
   "widgetsB.settings.habits.deleteQuestion": "Eliminare questo elenco?",
   "widgetsB.settings.habits.deleteEmpty": "\"{name}\" verrà eliminato da questo PC.",
   "widgetsB.settings.habits.deleteFull": {
-    "one": "\"{name}\" e la sua {count} abitudine, con la cronologia, verranno eliminati da questo PC. L’operazione non può essere annullata.",
+    "one": "\"{name}\" e {count} abitudine, con la cronologia, verranno eliminati da questo PC. L’operazione non può essere annullata.",
     "other": "\"{name}\" e le sue {count} abitudini, con la cronologia, verranno eliminati da questo PC. L’operazione non può essere annullata."
   },
   "widgetsB.settings.habits.deleteList": "Elimina questo elenco",

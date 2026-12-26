@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "Hakuna kilichochomekwa"
+  "drives.nothing": "Hakuna kilichochomekwa",
+  "drives.head.almostFull": {
+    "one": "{count} karibu kujaa",
+    "other": "{count} karibu kujaa"
+  },
+  "drives.head.full": {
+    "one": "{count} imejaa",
+    "other": "{count} zimejaa"
+  },
+  "drives.row.free": "{space} wazi",
+  "drives.row.full": "{percent} imejaa",
+  "drives.row.disc": "Diski, {size}",
+  "drives.row.reading": "Inasoma {rate}",
+  "drives.row.writing": "Inaandika {rate}",
+  "drives.col.full": "Imejaa",
+  "drives.col.size": "Ukubwa",
+  "drives.list.label": "Hifadhi",
+  "drives.list.desc": "Diski zote za Kompyuta, kila moja na nafasi yake",
+  "drives.list.none": "Hakuna hifadhi ya kuonyesha",
+  "drives.list.short": "Hakuna hifadhi",
+  "drives.sticks.label": "Vijiti vya USB",
+  "drives.sticks.desc": "Kila kijiti cha USB, kadi na diski ya nje iliyochomekwa, pamoja na Toa",
+  "drives.shares.label": "Hifadhi za mtandao",
+  "drives.shares.desc": "Kila hifadhi ya mtandao iliyounganishwa, na nafasi yake au sababu ya kutofikika",
+  "drives.shares.none": "Hakuna hifadhi ya mtandao",
+  "drives.shows": "Huonyesha"
 }

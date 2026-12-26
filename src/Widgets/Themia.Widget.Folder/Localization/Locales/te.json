@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "మార్గం",
   "folderMenu.shellFailed": "ఈ అంశం కోసం Windows దాన్ని చేయలేకపోయింది.",
   "folderMenu.zipFailed": "ZIP ఫైల్‌ను సృష్టించడం సాధ్యపడలేదు.",
   "folder.colModified": "మార్చబడింది",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "విలోమ క్రమం",
   "widgetsB.settings.folder.sortBy.label": "దీని ప్రకారం క్రమబద్ధీకరించు",
   "recentFiles.remove": "జాబితా నుండి తీసివేయి",
+  "fileList.dateOpened": "తెరిచిన తేదీ",
+  "fileList.colOpened": "తెరిచినది",
   "recentFiles.desc": "మీరు చివరిగా తెరిచిన ఫైల్‌లు",
   "recentFiles.empty": "ఇటీవల ఏదీ తెరవబడలేదు",
   "recentFiles.label": "ఇటీవలి ఫైల్‌లు",
   "recentFiles.unreadable": "Windows ఇటీవలి అంశాలను చదవడం సాధ్యం కాలేదు",
-  "fileQuery.subfolders": "ఉప ఫోల్డర్‌లను చేర్చు"
+  "recentFiles.source": "Windows చివరిగా తెరిచినట్లు చూపే ఫైల్‌లు",
+  "fileQuery.label": "ఫైల్ ప్రశ్న",
+  "fileQuery.desc": "మీరు ఎంచుకున్న ఫోల్డర్‌లలో, ప్రతి .pptx వంటి నమూనాకు పేర్లు సరిపోలే ఫైల్‌లు",
+  "fileQuery.setup": "ఎక్కడ వెతకాలో, ఏ ఫైల్‌లను చూపించాలో ఎంచుకోండి",
+  "fileQuery.setup.folders": "వెతకాల్సిన ఫోల్డర్‌లను ఎంచుకోండి",
+  "fileQuery.setup.files": "*.pptx వంటి, చూపించాల్సిన ఫైల్‌లను పేర్కొనండి",
+  "fileQuery.lookIn": "వెతికే చోటు",
+  "fileQuery.lookIn.empty": "ఇంకా ఫోల్డర్ లేదు",
+  "fileQuery.lookIn.add": "ఫోల్డర్‌ను జోడించు…",
+  "fileQuery.files": "ఫైల్‌లు",
+  "fileQuery.files.empty": "*.pptx వంటి, చూపించాల్సిన ఫైల్‌లను టైప్ చేయండి",
+  "fileQuery.files.invalid": "ఫైల్ పేరులో \\ / : \" < > లేదా | ఉండకూడదు",
+  "fileQuery.files.tooMany": "20 కంటే ఎక్కువ నమూనాలు ఉండకూడదు",
+  "fileQuery.files.tooLong": "400 కంటే ఎక్కువ అక్షరాలు ఉండకూడదు",
+  "fileQuery.failed": "శోధన విఫలమైంది",
+  "fileQuery.nothing": "ఏ ఫైల్ సరిపోలలేదు",
+  "fileQuery.nothing.capped": "శోధన పరిమితిని చేరేలోపు ఏదీ సరిపోలలేదు",
+  "fileQuery.capped": "శోధన దాని పరిమితిని చేరుకుంది: ఇంకా ఉండవచ్చు",
+  "fileQuery.capped.tip": "శోధన 5,000 ఫైల్‌లు లేదా 20,000 ఫోల్డర్‌ల వద్ద ముగుస్తుంది. తక్కువ ఫోల్డర్‌లను ఎంచుకోండి, లేదా ఫైల్‌ల పేర్లను మరింత కచ్చితంగా ఇవ్వండి.",
+  "fileQuery.more": {
+    "one": "మరో {count} ఫైల్",
+    "other": "మరో {count} ఫైల్‌లు"
+  },
+  "fileQuery.missing": {
+    "one": "{count} ఫోల్డర్ కనుగొనబడలేదు",
+    "other": "{count} ఫోల్డర్‌లు కనుగొనబడలేదు"
+  },
+  "fileQuery.missing.tip": "ఇది వెతికే ఒక ఫోల్డర్ ఇప్పుడు అక్కడ లేదు. ఫైల్‌లు మిగతా వాటి నుండి వచ్చాయి.",
+  "fileQuery.subfolders": "ఉప ఫోల్డర్‌లను చేర్చు",
+  "folder.changedToday": {
+    "one": "ఈ రోజు {files} మారింది",
+    "other": "ఈ రోజు {files} మారాయి"
+  },
+  "folder.empty": "ఈ ఫోల్డర్ ఖాళీగా ఉంది",
+  "folder.items": {
+    "one": "{items} అంశం",
+    "other": "{items} అంశాలు"
+  },
+  "folder.items.many": "{count}+ అంశాలు",
+  "folder.items.none": "ఖాళీ",
+  "folder.choose": "ఫోల్డర్‌ను ఎంచుకోండి",
+  "folder.notFound": "{folder} ఫోల్డర్ కనుగొనబడలేదు",
+  "fileQuery.inFolder": "{files} · {folder}",
+  "fileQuery.inFolders": {
+    "one": "{count} ఫోల్డర్‌లో {files}",
+    "other": "{count} ఫోల్డర్‌లలో {files}"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint ఫైల్‌లు",
+  "fileQuery.kind.excel": "Excel ఫైల్‌లు",
+  "fileQuery.kind.word": "Word ఫైల్‌లు",
+  "fileQuery.kind.pdf": "PDF ఫైల్‌లు",
+  "fileQuery.kind.text": "వచన ఫైల్‌లు",
+  "fileQuery.kind.jpg": "JPG ఫైల్‌లు",
+  "fileQuery.kind.png": "PNG ఫైల్‌లు",
+  "fileQuery.kind.other": "{extension} ఫైల్‌లు",
+  "fileQuery.missing.one": "{folder} కనుగొనబడలేదు"
 }

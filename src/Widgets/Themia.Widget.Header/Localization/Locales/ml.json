@@ -1,2 +1,10 @@
 {
+  "header.label": "തലക്കെട്ട്",
+  "header.desc": "നിങ്ങളുടെ വിജറ്റുകൾക്ക് മുകളിൽ ഒരു ശീർഷകം",
+  "header.title": "ശീർഷകം",
+  "header.titleDefault": "ശീർഷകം",
+  "header.caption": "ഉപശീർഷകം",
+  "header.icon": "ഐക്കൺ",
+  "header.noIcon": "ഒന്നുമില്ല",
+  "header.sampleTitle": "എന്റെ ദിവസം"
 }

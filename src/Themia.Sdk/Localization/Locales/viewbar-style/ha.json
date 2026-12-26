@@ -1,10 +1,18 @@
 {
   "barMenus.viewBar.type": "Iri",
-  "barMenus.viewBar.labels": "Lakabi",
+  "barMenus.viewBar.labels": "Laƙabi",
   "shell.viewBar.typeInline": "A jere",
   "shell.viewBar.typeSelect": "Jerin zaɓi",
+  "shell.viewBar.typeDots": "Ɗigo-ɗigo",
+  "shell.viewBar.typeArrows": "Na baya da na gaba",
+  "shell.viewBar.typeCycle": "Maɓalli ɗaya",
   "shell.viewBar.labelsIconAndText": "Gunki da rubutu",
   "shell.viewBar.labelsIconOnly": "Gunki kawai",
   "shell.viewBar.labelsTextOnly": "Rubutu kawai",
-  "shell.viewBar.pickTip": "{name}\nDanna don zaɓar duba"
+  "shell.viewBar.pickTip": "{name}\nDanna don zaɓar duba",
+  "shell.viewBar.previous": "Duba na baya",
+  "shell.viewBar.next": "Duba na gaba",
+  "shell.viewBar.previousTip": "Duba na baya: {name}",
+  "shell.viewBar.nextTip": "Duba na gaba: {name}",
+  "shell.viewBar.cycleTip": "{name}\nDanna don duba na gaba, {next}\nDanna-dama don zaɓar duba"
 }

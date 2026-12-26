@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "Bộ điều hợp",
+  "networkAdapter.automatic": "Tự động",
+  "networkAdapter.notConnected": "{adapter} (chưa kết nối)",
+  "networkAdapter.gone": "{adapter} chưa được kết nối",
+  "networkAdapter.goneUnnamed": "Bộ điều hợp đã chọn chưa được kết nối",
+  "networkAdapter.unnamed": "Bộ điều hợp"
+}

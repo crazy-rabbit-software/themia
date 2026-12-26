@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {done} cikin {count}"
+  "habitHistory.label": "Tarihin ɗabi'u",
+  "habitHistory.desc": "Yadda ka riƙa bin ɗabi'unka akai-akai, mako bayan mako",
+  "habitHistory.cell": "{period}: {done} cikin {count}",
+  "habitHistory.share": "{share} cikin {units}",
+  "habitHistory.shareNow": "{share} {when}",
+  "habitHistory.subject": "Ɗabi'u",
+  "habitHistory.styleSquares": "Murabba'ai",
+  "habitHistory.styleRows": "Layi ga kowace ɗabi'a",
+  "habitHistory.styleDots": "Ɗigo-ɗigo",
+  "habitHistory.styleBlocks": "Tubala a kowace rana"
 }

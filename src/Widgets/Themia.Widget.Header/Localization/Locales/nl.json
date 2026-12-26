@@ -1,2 +1,10 @@
 {
+  "header.label": "Koptekst",
+  "header.desc": "Een titel boven je widgets",
+  "header.title": "Titel",
+  "header.titleDefault": "Titel",
+  "header.caption": "Bijschrift",
+  "header.icon": "Pictogram",
+  "header.noIcon": "Geen",
+  "header.sampleTitle": "Mijn dag"
 }

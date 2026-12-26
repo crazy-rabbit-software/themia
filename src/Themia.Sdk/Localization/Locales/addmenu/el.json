@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "Στοιχεία μπαταρίας",
   "addMenu.family.driveFacts": "Στοιχεία μονάδας δίσκου",
   "addMenu.family.sunTimes": "Ώρες ηλίου",
-  "addMenu.family.moonTimes": "Ώρες σελήνης"
+  "addMenu.family.moonTimes": "Ώρες σελήνης",
+  "addMenu.start": "Έναρξη",
+  "addMenu.widgets": "Γραφικά στοιχεία",
+  "addMenu.noResults": "Δεν βρέθηκαν αποτελέσματα για «{query}»"
 }

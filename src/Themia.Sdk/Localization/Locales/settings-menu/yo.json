@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "Wá èdè kan",
   "settingsMenu.exportSettings": "Gbé ètò jáde",
   "settingsMenu.importSettings": "Gbé ètò wọlé",
+  "settingsMenu.exportHolds": "Àwọn ìwò, wíjẹ́ẹ̀tì àti àyànfẹ́, kì í ṣe àkáǹtì tàbí àkọsílẹ̀.",
+  "settingsMenu.importReplaces": "Èyí yóò rọ́pò ètò rẹ lọ́wọ́lọ́wọ́: gbogbo ìwò àti wíjẹ́ẹ̀tì, ìrísí àti àwọn àyànfẹ́.",
   "settingsMenu.resetAll": "Tún gbogbo ètò tò…",
   "settingsMenu.reset": "Tún tò",
   "settingsMenu.exported": "A ti fi pamọ́ bí {file}",

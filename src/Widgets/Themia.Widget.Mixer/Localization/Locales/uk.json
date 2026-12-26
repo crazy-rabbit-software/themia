@@ -1,8 +1,26 @@
 {
-  "mixer.cfg.activeLabel": "Лише програми, що відтворюють зараз",
+  "mixer.cfg.activeLabel": "Лише програми, що зараз відтворюють звук",
   "mixer.cfg.iconsLabel": "Значки програм",
   "mixer.cfg.systemLabel": "Системні звуки",
+  "mixer.countPlaying": {
+    "one": "{count} відтворює",
+    "few": "{count} відтворюють",
+    "many": "{count} відтворюють",
+    "other": "{count} відтворює"
+  },
   "mixer.empty": "Жодна програма не відтворює звук",
+  "mixer.head.playing": {
+    "one": "{count} програма відтворює звук",
+    "few": "{count} програми відтворюють звук",
+    "many": "{count} програм відтворюють звук",
+    "other": "{count} програми відтворює звук"
+  },
+  "mixer.noOutput": "Немає виходу",
+  "mixer.noSound": "Немає звуку",
+  "mixer.noneShort": "Жодна програма не грає",
+  "mixer.notAvailable": "Недоступно",
+  "mixer.notConnected": "Не підключено",
+  "mixer.playingWord": "відтворює",
   "mixer.systemSounds": "Системні звуки",
   "mixer.unknownApp": "Невідома програма",
   "widgetsA.catalog.mixer.description": "Гучність для кожної програми, що відтворює звук",

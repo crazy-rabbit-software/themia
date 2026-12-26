@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "ਲੇਬਲ",
   "shell.viewBar.typeInline": "ਨਾਲ-ਨਾਲ",
   "shell.viewBar.typeSelect": "ਚੋਣ ਸੂਚੀ",
-  "shell.viewBar.labelsIconAndText": "ਆਈਕਨ ਅਤੇ ਲਿਖਤ",
+  "shell.viewBar.typeDots": "ਬਿੰਦੀਆਂ",
+  "shell.viewBar.typeArrows": "ਪਿਛਲਾ ਅਤੇ ਅਗਲਾ",
+  "shell.viewBar.typeCycle": "ਇੱਕ ਬਟਨ",
+  "shell.viewBar.labelsIconAndText": "ਆਈਕਨ ਅਤੇ ਟੈਕਸਟ",
   "shell.viewBar.labelsIconOnly": "ਸਿਰਫ਼ ਆਈਕਨ",
-  "shell.viewBar.labelsTextOnly": "ਸਿਰਫ਼ ਲਿਖਤ",
-  "shell.viewBar.pickTip": "{name}\nਵਿਊ ਚੁਣਨ ਲਈ ਕਲਿੱਕ ਕਰੋ"
+  "shell.viewBar.labelsTextOnly": "ਸਿਰਫ਼ ਟੈਕਸਟ",
+  "shell.viewBar.pickTip": "{name}\nਵਿਊ ਚੁਣਨ ਲਈ ਕਲਿੱਕ ਕਰੋ",
+  "shell.viewBar.previous": "ਪਿਛਲਾ ਵਿਊ",
+  "shell.viewBar.next": "ਅਗਲਾ ਵਿਊ",
+  "shell.viewBar.previousTip": "ਪਿਛਲਾ ਵਿਊ: {name}",
+  "shell.viewBar.nextTip": "ਅਗਲਾ ਵਿਊ: {name}",
+  "shell.viewBar.cycleTip": "{name}\nਅਗਲੇ ਵਿਊ, {next}, ਲਈ ਕਲਿੱਕ ਕਰੋ\nਵਿਊ ਚੁਣਨ ਲਈ ਸੱਜਾ-ਕਲਿੱਕ ਕਰੋ"
 }

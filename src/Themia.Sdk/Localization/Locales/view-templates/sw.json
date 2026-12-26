@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "Mwonekano mtupu",
+  "viewTemplates.emptyAbout": "Bado hakuna wijeti. Ujaze mwenyewe.",
+  "viewTemplates.focus": "Umakini",
+  "viewTemplates.focusAbout": "Saa, kipindi cha umakini, kazi zako na dokezo.",
+  "viewTemplates.day": "Siku yangu",
+  "viewTemplates.dayAbout": "Tukio linalofuata, matukio ya siku, barua na kazi.",
+  "viewTemplates.pc": "Kompyuta Hii",
+  "viewTemplates.pcAbout": "Prosesa, michoro, kumbukumbu, hifadhi na programu zinazotumia zaidi.",
+  "viewTemplates.weather": "Hali ya hewa",
+  "viewTemplates.weatherAbout": "Sasa, saa ijayo, siku zijazo, jua, mwezi na hewa.",
+  "viewTemplates.music": "Muziki",
+  "viewTemplates.musicAbout": "Kinachocheza, sauti yake ikichorwa, na sauti ya kila programu.",
+  "viewTemplates.news": "Habari na hisa",
+  "viewTemplates.newsAbout": "Mlisho wa habari, hisa tatu na nukuu.",
+  "viewTemplates.files": "Faili",
+  "viewTemplates.filesAbout": "Vipakuliwa, faili za hivi karibuni, ubao wa kunakili na hifadhi."
+}

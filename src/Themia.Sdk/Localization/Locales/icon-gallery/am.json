@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "አዶ አክል",
+  "iconGallery.hint": "አዶ ለማከል ጠቅ ያድርጉት ወይም ይጎትቱት",
+  "iconGallery.hintShort": "ለማከል ጠቅ ያድርጉ ወይም ይጎትቱ",
+  "iconGallery.shortcut": "አቋራጭ",
+  "iconGallery.own": "ፋይል፣ መተግበሪያ ወይም ድር ጣቢያ",
+  "iconGallery.drives": "አንጻፊዎች",
+  "iconGallery.devices": "መሣሪያዎች",
+  "iconGallery.wifi": "የWi-Fi አውታረ መረቦች",
+  "iconGallery.adapters": "የአውታረ መረብ አስማሚዎች",
+  "iconGallery.placed": "በዚህ እይታ ላይ",
+  "iconGallery.system": "ሥርዓት",
+  "iconGallery.quickSettings": "ፈጣን ቅንብሮች",
+  "iconGallery.power": "ኃይል",
+  "iconGallery.weather": "የአየር ሁኔታ",
+  "iconGallery.markets": "ገበያዎች",
+  "iconGallery.calendarMail": "ቀን መቁጠሪያ፣ ደብዳቤ እና እውቂያዎች",
+  "iconGallery.music": "ሙዚቃ"
+}

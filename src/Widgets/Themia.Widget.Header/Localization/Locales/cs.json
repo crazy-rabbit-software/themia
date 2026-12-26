@@ -1,2 +1,10 @@
 {
+  "header.label": "Nadpis",
+  "header.desc": "Nadpis nad tvými widgety",
+  "header.title": "Název",
+  "header.titleDefault": "Název",
+  "header.caption": "Popisek",
+  "header.icon": "Ikona",
+  "header.noIcon": "Žádná",
+  "header.sampleTitle": "Můj den"
 }

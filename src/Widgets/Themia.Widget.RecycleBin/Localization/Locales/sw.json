@@ -5,5 +5,8 @@
     "other": "Vipengee {count}"
   },
   "recycleBin.emptyEllipsis": "Safisha Pipa la Kuchakata…",
-  "widgetsC.location.recycleBin": "Pipa la Kuchakata"
+  "widgetsC.location.recycleBin": "Pipa la Kuchakata",
+  "recycleBin.counting": "Inahesabu…",
+  "recycleBin.emptyWord": "Tupu",
+  "recycleBin.short": "Pipa"
 }

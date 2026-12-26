@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "リング",
   "styles.audioVisualizer.showPlaying": "再生中の内容",
   "styles.audioVisualizer.wave": "ウェーブ",
-  "widgetsC.visualizer.unavailable": "オーディオ出力を利用できません"
+  "widgetsC.visualizer.unavailable": "オーディオ出力を利用できません",
+  "widgetsC.visualizer.unavailableShort": "オーディオ出力なし",
+  "widgetsC.visualizer.unavailableLeast": "音声なし"
 }

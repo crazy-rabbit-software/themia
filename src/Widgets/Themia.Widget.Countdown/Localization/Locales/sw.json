@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "Siku · Saa · Dak · Sek",
   "widgetsA.countdown.fullDateTime": "{date} saa {time}",
   "widgetsA.countdown.justNow": "sasa hivi",
+  "widgetsA.countdown.menu.date": "Tarehe",
+  "widgetsA.countdown.menu.nameTooLong": "Herufi zisizozidi {max}",
+  "widgetsA.countdown.menu.time": "Saa",
   "widgetsA.countdown.settings.format.label": "Muundo",
   "widgetsA.countdown.settings.name.label": "Jina",
   "widgetsA.countdown.untitled": "Bila jina"

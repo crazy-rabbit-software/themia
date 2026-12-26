@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "Zile · Ore · Min · Sec",
   "widgetsA.countdown.fullDateTime": "{date} la {time}",
   "widgetsA.countdown.justNow": "chiar acum",
+  "widgetsA.countdown.menu.date": "Dată",
+  "widgetsA.countdown.menu.nameTooLong": "Număr maxim de caractere: {max}",
+  "widgetsA.countdown.menu.time": "Oră",
   "widgetsA.countdown.settings.format.label": "Format",
   "widgetsA.countdown.settings.name.label": "Nume",
   "widgetsA.countdown.untitled": "Fără titlu"

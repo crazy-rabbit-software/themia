@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {done} از {count}"
+  "habitHistory.label": "سابقه عادت‌ها",
+  "habitHistory.desc": "عادت‌های شما چقدر منظم بوده‌اند، هفته به هفته",
+  "habitHistory.cell": "{period}: {done} از {count}",
+  "habitHistory.share": "{share} در {units}",
+  "habitHistory.shareNow": "{share} {when}",
+  "habitHistory.subject": "عادت‌ها",
+  "habitHistory.styleSquares": "مربع‌ها",
+  "habitHistory.styleRows": "یک ردیف برای هر عادت",
+  "habitHistory.styleDots": "نقطه‌ها",
+  "habitHistory.styleBlocks": "بلوک برای هر روز"
 }

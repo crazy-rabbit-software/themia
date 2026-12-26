@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "时间跨度",
+  "weatherGraph.windowHours": "{count} 小时",
+  "weatherGraph.windowDays": "{count} 天",
+  "groups.recipe.weatherGraphs": "天气图表",
+  "groups.recipe.weatherGraphsAbout": "逐小时的温度、降雨和紫外线"
 }

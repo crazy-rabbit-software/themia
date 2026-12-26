@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Achtergrond van items",
   "shell.items.text": "Tekstkleur van items",
   "shell.fill.transparent": "Transparant",
   "shell.fill.opacity": "Dekking",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Achtergrondafbeelding",
+  "shell.fill.imageChoose": "Een afbeelding kiezen…",
+  "shell.fill.imageRemove": "Afbeelding verwijderen",
+  "shell.ground.card": "Kaart",
+  "shell.ground.needsCard": "Hiervoor moet Achtergrond op Kaart staan, op het tabblad Indeling",
+  "shell.ground.noCards": "De widgetachtergrond is Transparant: er is geen kaart"
 }

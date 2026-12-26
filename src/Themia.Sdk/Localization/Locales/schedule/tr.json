@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "tüm gün",
+  "schedule.birthday": "Doğum günü: {name}",
+  "schedule.calendar": "{name} takvimi",
+  "schedule.days": {
+    "one": "{count} gün",
+    "other": "{count} gün"
+  },
+  "schedule.doneAt": "bitiş: {time}",
+  "schedule.ended": "bitti",
+  "schedule.events": {
+    "one": "{count} etkinlik",
+    "other": "{count} etkinlik"
+  },
+  "schedule.free": "{time} boş",
+  "schedule.freeUntil": "{time} saatine kadar boş",
+  "schedule.in": "{duration} sonra",
+  "schedule.join": "Katıl",
+  "schedule.left": "{count} kaldı",
+  "schedule.now": "şimdi",
+  "schedule.nowLeft": "Şimdi, {time} kaldı",
+  "schedule.overlaps": "Çakışıyor",
+  "schedule.overlapsShort": "çakışma",
+  "schedule.turns": "{name} {age} yaşına giriyor",
+  "schedule.until": "{day} gününe kadar"
+}

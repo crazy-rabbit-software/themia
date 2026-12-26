@@ -24,6 +24,7 @@
   "widgetsB.gallery.status.loadingPhoto": "正在載入今日圖片…",
   "widgetsB.gallery.status.loading": "正在載入圖片…",
   "widgetsB.gallery.status.pictureGone": "該圖片已不存在。",
+  "widgetsB.gallery.status.folderGone": "找不到資料夾 {folder}",
   "widgetsB.gallery.status.notAPicture": "該檔案不是此應用程式可顯示的圖片。",
   "widgetsB.gallery.status.offline": "離線。網路恢復後會載入今日圖片。",
   "widgetsB.gallery.status.unavailable": "無法載入今日圖片。",

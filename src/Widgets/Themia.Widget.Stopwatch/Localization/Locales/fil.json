@@ -8,5 +8,8 @@
   "stopwatch.reset": "I-reset",
   "stopwatch.lapNumber": "Lap {n}",
   "stopwatch.noLaps": "Wala pang lap",
-  "stopwatch.paused": "Naka-pause"
+  "stopwatch.paused": "Naka-pause",
+  "stopwatch.lapTime": "Lap {n}, {time}",
+  "stopwatch.pausedLapTime": "Naka-pause, lap {n}, {time}",
+  "stopwatch.pausedLap": "Naka-pause, lap {n}"
 }

@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "የኃይል አዝራር",
+  "power.kind.desc": "በአንድ ጠቅታ ይዘጋል፣ ዳግም ያስጀምራል፣ ያንቀላፋል፣ ይቆልፋል ወይም ከመለያ ያስወጣል",
+  "power.action.label": "እርምጃ",
   "widgetsC.power.desc.shutdown": "እያንዳንዱን መተግበሪያ ዘግቶ ፒሲውን ያጠፋል",
   "power.action.shutdown": "ዝጋ",
   "widgetsC.power.desc.restart": "እያንዳንዱን መተግበሪያ ዘግቶ Windowsን እንደገና ያስጀምራል",
@@ -6,7 +9,7 @@
   "widgetsC.power.desc.sleep": "ዝቅተኛ ኃይል፤ ወደ ተመሳሳዩ ዴስክቶፕ ይመለሳል",
   "power.action.sleep": "አንቀላፋ",
   "widgetsC.power.desc.hibernate": "ክፍለ ጊዜውን በዲስክ ላይ አስቀምጦ ኃይሉን ያጠፋል",
-  "power.action.hibernate": "እርጋ",
+  "power.action.hibernate": "ጥልቅ እንቅልፍ",
   "widgetsC.power.desc.lock": "የመቆለፊያ ማያ ገጹን ያሳያል፤ መተግበሪያዎች መሥራታቸውን ይቀጥላሉ",
   "power.action.lock": "ቆልፍ",
   "widgetsC.power.desc.signOut": "መተግበሪያዎችዎን ዘግቶ ክፍለ ጊዜዎን ያበቃል",

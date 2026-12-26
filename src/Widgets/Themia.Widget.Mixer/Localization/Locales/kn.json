@@ -2,9 +2,23 @@
   "mixer.cfg.activeLabel": "ಈಗ ಪ್ಲೇ ಆಗುತ್ತಿರುವ ಆ್ಯಪ್‌ಗಳು ಮಾತ್ರ",
   "mixer.cfg.iconsLabel": "ಆ್ಯಪ್ ಐಕಾನ್‌ಗಳು",
   "mixer.cfg.systemLabel": "ಸಿಸ್ಟಮ್ ಧ್ವನಿಗಳು",
+  "mixer.countPlaying": {
+    "one": "{count} ಪ್ಲೇ ಆಗುತ್ತಿದೆ",
+    "other": "{count} ಪ್ಲೇ ಆಗುತ್ತಿವೆ"
+  },
   "mixer.empty": "ಯಾವುದೇ ಆ್ಯಪ್ ಆಡಿಯೊ ಪ್ಲೇ ಮಾಡುತ್ತಿಲ್ಲ",
+  "mixer.head.playing": {
+    "one": "{count} ಆ್ಯಪ್ ಪ್ಲೇ ಆಗುತ್ತಿದೆ",
+    "other": "{count} ಆ್ಯಪ್‌ಗಳು ಪ್ಲೇ ಆಗುತ್ತಿವೆ"
+  },
+  "mixer.noOutput": "ಔಟ್‌ಪುಟ್ ಇಲ್ಲ",
+  "mixer.noSound": "ಧ್ವನಿ ಇಲ್ಲ",
+  "mixer.noneShort": "ಯಾವ ಆ್ಯಪ್ ಪ್ಲೇ ಆಗುತ್ತಿಲ್ಲ",
+  "mixer.notAvailable": "ಲಭ್ಯವಿಲ್ಲ",
+  "mixer.notConnected": "ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ",
+  "mixer.playingWord": "ಪ್ಲೇ ಆಗುತ್ತಿದೆ",
   "mixer.systemSounds": "ಸಿಸ್ಟಮ್ ಧ್ವನಿಗಳು",
-  "mixer.unknownApp": "ಅಪರಿಚಿತ ಆ್ಯಪ್",
+  "mixer.unknownApp": "ಅಜ್ಞಾತ ಆ್ಯಪ್",
   "widgetsA.catalog.mixer.description": "ಧ್ವನಿ ಪ್ಲೇ ಮಾಡುವ ಪ್ರತಿ ಆ್ಯಪ್‌ಗೆ ವಾಲ್ಯೂಮ್",
   "widgetsA.catalog.mixer.label": "ಮಿಕ್ಸರ್",
   "widgetsB.mixer.deviceMissing": "{device} ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ",

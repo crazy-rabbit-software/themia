@@ -4,8 +4,16 @@
   "barMenus.viewBar.labels": "Label",
   "shell.viewBar.typeInline": "Sebaris",
   "shell.viewBar.typeSelect": "Pilih",
+  "shell.viewBar.typeDots": "Titik",
+  "shell.viewBar.typeArrows": "Sebelumnya dan seterusnya",
+  "shell.viewBar.typeCycle": "Satu butang",
   "shell.viewBar.labelsIconAndText": "Ikon dan teks",
   "shell.viewBar.labelsIconOnly": "Ikon sahaja",
   "shell.viewBar.labelsTextOnly": "Teks sahaja",
-  "shell.viewBar.pickTip": "{name}\nKlik untuk memilih paparan"
+  "shell.viewBar.pickTip": "{name}\nKlik untuk memilih paparan",
+  "shell.viewBar.previous": "Paparan sebelumnya",
+  "shell.viewBar.next": "Paparan seterusnya",
+  "shell.viewBar.previousTip": "Paparan sebelumnya: {name}",
+  "shell.viewBar.nextTip": "Paparan seterusnya: {name}",
+  "shell.viewBar.cycleTip": "{name}\nKlik untuk paparan seterusnya, {next}\nKlik kanan untuk memilih paparan"
 }

@@ -1,4 +1,4 @@
 {
-  "meeting.nowEnds": "Şimdi · {time} bitiyor",
+  "meeting.nowEnds": "Şimdi · bitiş {time}",
   "meeting.dayTime": "{day}, {time}"
 }

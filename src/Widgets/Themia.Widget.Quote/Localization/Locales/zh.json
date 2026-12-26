@@ -4,13 +4,16 @@
   "quote.shuffle": "换一条",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "显示另一条名言",
+  "widgetsC.quote.menu.author": "作者…",
   "widgetsC.quote.settings.quotes": "名言",
   "widgetsC.quote.settings.emptyList": "已没有名言。在添加之前，小组件会显示此提示。",
   "widgetsC.quote.settings.add.title": "添加名言",
   "widgetsC.quote.settings.textPlaceholder": "值得反复阅读的话",
   "widgetsC.quote.settings.authorPlaceholder": "出自谁",
-  "widgetsC.quote.settings.reshuffle.label": "重新洗牌",
+  "widgetsC.quote.settings.reshuffle.label": "重新打乱顺序",
   "widgetsC.quote.settings.cadence.manual": "仅在单击时",
   "widgetsC.quote.settings.cadence.hourly": "每小时",
-  "widgetsC.quote.settings.cadence.daily": "每天"
+  "widgetsC.quote.settings.cadence.daily": "每天",
+  "quote.copy": "复制名言",
+  "quote.none": "无名言"
 }

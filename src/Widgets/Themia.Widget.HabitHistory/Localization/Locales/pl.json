@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {done} z {count}"
+  "habitHistory.label": "Historia nawyków",
+  "habitHistory.desc": "Regularność Twoich nawyków, tydzień po tygodniu",
+  "habitHistory.cell": "{period}: {done} z {count}",
+  "habitHistory.share": "{share} w {units}",
+  "habitHistory.shareNow": "{share} {when}",
+  "habitHistory.subject": "Nawyki",
+  "habitHistory.styleSquares": "Kwadraty",
+  "habitHistory.styleRows": "Wiersz na nawyk",
+  "habitHistory.styleDots": "Kropki",
+  "habitHistory.styleBlocks": "Bloki na dzień"
 }

@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "Apl masa skrin",
+  "screenTimeApps.desc": "Apl yang menggunakan masa skrin anda, paling sibuk dahulu",
+  "screenTimeApps.short": "Apl",
+  "screenTimeApps.styleBars": "Ikon dan bar",
+  "screenTimeApps.styleColumns": "Lajur",
+  "screenTimeApps.styleSplit": "Satu bar terbahagi",
+  "screenTimeApps.styleGauge": "Tolok terbahagi",
+  "screenTimeApps.styleAreas": "Kawasan"
 }

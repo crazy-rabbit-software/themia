@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "స్టాక్‌లు",
   "widgetPrefs.updates.feeds": "వార్తా ఫీడ్‌లు",
   "widgetPrefs.updates.accounts": "మెయిల్, క్యాలెండర్‌లు మరియు పనులు",
+  "widgetPrefs.updates.allWeather": "అన్ని వాతావరణ విడ్జెట్‌లు",
+  "widgetPrefs.updates.allMarkets": "అన్ని స్టాక్ విడ్జెట్‌లు",
+  "widgetPrefs.updates.allFeeds": "అన్ని వార్తా ఫీడ్ విడ్జెట్‌లు",
+  "widgetPrefs.updates.allAccounts": "అన్ని మెయిల్, క్యాలెండర్ మరియు పనుల విడ్జెట్‌లు",
   "widgetPrefs.updates.everyHours": {
     "one": "ప్రతి {count} గంటకు",
     "other": "ప్రతి {count} గంటలకు"

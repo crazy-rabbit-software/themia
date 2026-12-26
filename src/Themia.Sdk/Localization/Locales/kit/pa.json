@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
-  "kit.refreshUpdated": "ਰਿਫ੍ਰੈਸ਼ · ਅੱਪਡੇਟ ਹੋਇਆ {age}",
+  "kit.refreshUpdated": "ਰਿਫ੍ਰੈਸ਼ ਕਰੋ · {age} ਅੱਪਡੇਟ ਹੋਇਆ",
+  "kit.accountsGone": "ਜਿਹੜੇ ਖਾਤੇ ਇਹ ਵਿਜੇਟ ਪੜ੍ਹਦਾ ਸੀ, ਉਹ ਹੁਣ ਸਾਈਨ ਇਨ ਨਹੀਂ ਹਨ।",
+  "kit.categoryOff": "ਜਿਹੜੇ ਖਾਤੇ ਇਹ ਵਿਜੇਟ ਪੜ੍ਹਦਾ ਹੈ, ਉਹਨਾਂ ਲਈ ਇਹ ਬੰਦ ਹੈ: Themia ਇਸਨੂੰ ਉਹਨਾਂ ਲਈ ਸਿੰਕ ਨਹੀਂ ਕਰਦਾ।",
+  "kit.signInAgain": "ਇਸਨੂੰ ਇੱਥੇ ਦੇਖਣ ਲਈ {account} ਵਿੱਚ ਦੁਬਾਰਾ ਸਾਈਨ ਇਨ ਕਰੋ।",
+  "kit.allSignInAgain": "ਇਹਨਾਂ ਖਾਤਿਆਂ ਨੂੰ ਇੱਥੇ ਦੇਖਣ ਲਈ ਇਹਨਾਂ ਵਿੱਚ ਦੁਬਾਰਾ ਸਾਈਨ ਇਨ ਕਰੋ।",
+  "kit.forbidden": "ਇਹਨਾਂ ਖਾਤਿਆਂ ਨੇ ਇਸ ਵਿਜੇਟ ਨੂੰ ਇਹ ਪੜ੍ਹਨ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੱਤੀ।",
+  "kit.retryAt": "{state} · {time} ਵਜੇ ਮੁੜ ਪੁੱਛਿਆ ਜਾਵੇਗਾ",
   "kit.problemSeveral": "{name} ਅਤੇ {count} ਹੋਰ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ",
+  "kit.rows": "ਕਤਾਰਾਂ",
+  "kit.lines": "ਹਰ ਕਤਾਰ ਵਿੱਚ ਲਾਈਨਾਂ",
+  "kit.linesOne": "ਇੱਕ",
+  "kit.linesTwo": "ਦੋ",
+  "kit.density": "ਘਣਤਾ",
+  "kit.densityRegular": "ਆਮ",
+  "kit.densityCompact": "ਸੰਖੇਪ",
+  "kit.densityDense": "ਸੰਘਣੀ",
+  "kit.columns": "ਕਾਲਮ",
+  "kit.unitRows": {
+    "one": "{count} ਕਤਾਰ",
+    "other": "{count} ਕਤਾਰਾਂ"
+  },
+  "kit.unitColumns": {
+    "one": "{count} ਕਾਲਮ",
+    "other": "{count} ਕਾਲਮ"
+  },
+  "kit.unitLines": {
+    "one": "{count} ਲਾਈਨ",
+    "other": "{count} ਲਾਈਨਾਂ"
+  },
+  "kit.unitItems": {
+    "one": "{count} ਆਈਟਮ",
+    "other": "{count} ਆਈਟਮਾਂ"
+  },
+  "kit.unitDays": {
+    "one": "{count} ਦਿਨ",
+    "other": "{count} ਦਿਨ"
+  },
+  "kit.unitHours": {
+    "one": "{count} ਘੰਟਾ",
+    "other": "{count} ਘੰਟੇ"
+  },
+  "kit.headSearch": "ਖੋਜੋ",
+  "kit.headCloseSearch": "ਖੋਜ ਬੰਦ ਕਰੋ",
+  "kit.headNoMatch": "ਕੁਝ ਵੀ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ।",
+  "kit.headPlace": "ਸਿਰਲੇਖ ਪੱਟੀ",
+  "kit.headPlaceTop": "ਉੱਪਰ",
+  "kit.headPlaceBottom": "ਹੇਠਾਂ",
+  "kit.headPlaceHidden": "ਲੁਕੀ ਹੋਈ",
+  "kit.headIcon": "ਸਿਰਲੇਖ ਪੱਟੀ ਦਾ ਆਈਕਨ",
+  "kit.headRollUpOnClick": "ਕਲਿੱਕ ਕਰਨ ਉੱਤੇ ਸਮੇਟੋ",
+  "kit.headHiddenWhy": "ਸਿਰਲੇਖ ਪੱਟੀ ਲੁਕੀ ਹੋਈ ਹੈ।",
   "kit.fullScreen": "ਪੂਰੀ ਸਕ੍ਰੀਨ",
   "kit.exitFullScreen": "ਪੂਰੀ ਸਕ੍ਰੀਨ ਤੋਂ ਬਾਹਰ ਨਿਕਲੋ"
 }

@@ -5,6 +5,7 @@
   "barMenus.viewBar": "Ansichtsleiste",
   "barMenus.viewBar.position": "Position",
   "barMenus.viewBar.size": "Größe",
+  "barMenus.viewBar.onBar": "Ansichten in der Leiste",
   "barMenus.view.deleteQuestion": "„{name}“ löschen?",
-  "barMenus.view.deleteDetail": "Ihre Widgets werden mitgelöscht ({widgets}). „Rückgängig“ holt alles zurück."
+  "barMenus.view.deleteDetail": "Deine Widgets werden mitgelöscht ({widgets}). „Rückgängig“ holt alles zurück."
 }

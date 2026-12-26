@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "고리",
   "styles.audioVisualizer.showPlaying": "재생 중인 항목",
   "styles.audioVisualizer.wave": "파동",
-  "widgetsC.visualizer.unavailable": "오디오 출력을 사용할 수 없음"
+  "widgetsC.visualizer.unavailable": "오디오 출력을 사용할 수 없음",
+  "widgetsC.visualizer.unavailableShort": "오디오 출력 없음",
+  "widgetsC.visualizer.unavailableLeast": "오디오 없음"
 }

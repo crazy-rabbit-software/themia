@@ -8,5 +8,8 @@
   "stopwatch.reset": "Weka upya",
   "stopwatch.lapNumber": "Mzunguko {n}",
   "stopwatch.noLaps": "Bado hakuna mizunguko",
-  "stopwatch.paused": "Imesitishwa"
+  "stopwatch.paused": "Imesitishwa",
+  "stopwatch.lapTime": "Mzunguko {n}, {time}",
+  "stopwatch.pausedLapTime": "Imesitishwa, mzunguko {n}, {time}",
+  "stopwatch.pausedLap": "Imesitishwa, mzunguko {n}"
 }

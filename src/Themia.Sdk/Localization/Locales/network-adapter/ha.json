@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "Adafta",
+  "networkAdapter.automatic": "Kai tsaye",
+  "networkAdapter.notConnected": "{adapter} (ba a haɗa ba)",
+  "networkAdapter.gone": "Ba a haɗa {adapter} ba",
+  "networkAdapter.goneUnnamed": "Ba a haɗa adaftar da aka zaɓa ba",
+  "networkAdapter.unnamed": "Adafta"
+}

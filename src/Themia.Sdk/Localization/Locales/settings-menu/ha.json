@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "Nemi harshe",
   "settingsMenu.exportSettings": "Fitar da saituna",
   "settingsMenu.importSettings": "Shigo da saituna",
+  "settingsMenu.exportHolds": "Duba, widget da abubuwan da ka fi so, ban da asusu ko bayanan rubutu.",
+  "settingsMenu.importReplaces": "Wannan zai maye saitunanka na yanzu: kowane duba da widget, kamanni da abubuwan da ka fi so.",
   "settingsMenu.resetAll": "Sake saita duk saituna…",
   "settingsMenu.reset": "Sake saitawa",
   "settingsMenu.exported": "An ajiye a matsayin {file}",

@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "تمام روز",
+  "schedule.birthday": "تولد {name}",
+  "schedule.calendar": "تقویم {name}",
+  "schedule.days": {
+    "one": "{count} روز",
+    "other": "{count} روز"
+  },
+  "schedule.doneAt": "انجام‌شده در {time}",
+  "schedule.ended": "پایان‌یافته",
+  "schedule.events": {
+    "one": "{count} رویداد",
+    "other": "{count} رویداد"
+  },
+  "schedule.free": "{time} آزاد",
+  "schedule.freeUntil": "آزاد تا {time}",
+  "schedule.in": "{duration} دیگر",
+  "schedule.join": "پیوستن",
+  "schedule.left": "{count} مانده",
+  "schedule.now": "اکنون",
+  "schedule.nowLeft": "اکنون، {time} مانده",
+  "schedule.overlaps": "هم‌پوشانی دارد",
+  "schedule.overlapsShort": "هم‌پوشان",
+  "schedule.turns": "{name} {age} ساله می‌شود",
+  "schedule.until": "تا {day}"
+}

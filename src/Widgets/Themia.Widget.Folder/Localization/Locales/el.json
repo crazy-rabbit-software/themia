@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "Διαδρομή",
   "folderMenu.shellFailed": "Τα Windows δεν μπόρεσαν να το κάνουν αυτό για αυτό το στοιχείο.",
   "folderMenu.zipFailed": "Δεν ήταν δυνατή η δημιουργία του αρχείου ZIP.",
   "folder.colModified": "Τροποποιήθηκε",
@@ -24,7 +25,7 @@
     "one": "Μετακίνηση αυτού του {count} στοιχείου στον Κάδο Ανακύκλωσης;",
     "other": "Μετακίνηση αυτών των {count} στοιχείων στον Κάδο Ανακύκλωσης;"
   },
-  "widgetsB.folder.recycleOne": "Μετακίνηση του \"{name}\" στον Κάδο Ανακύκλωσης;",
+  "widgetsB.folder.recycleOne": "Μετακίνηση του «{name}» στον Κάδο Ανακύκλωσης;",
   "widgetsB.folder.reverseTip": "Αντιστροφή της σειράς",
   "widgetsB.folder.selectAll": "Επιλογή όλων",
   "widgetsB.folder.showHiddenItems": "Εμφάνιση κρυφών στοιχείων",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "Αντίστροφη σειρά",
   "widgetsB.settings.folder.sortBy.label": "Ταξινόμηση κατά",
   "recentFiles.remove": "Κατάργηση από τη λίστα",
+  "fileList.dateOpened": "Ημερομηνία ανοίγματος",
+  "fileList.colOpened": "Άνοιγμα",
   "recentFiles.desc": "Τα αρχεία που άνοιξες τελευταία",
   "recentFiles.empty": "Δεν άνοιξες τίποτα πρόσφατα",
   "recentFiles.label": "Πρόσφατα αρχεία",
   "recentFiles.unreadable": "Δεν ήταν δυνατή η ανάγνωση των πρόσφατων στοιχείων των Windows",
-  "fileQuery.subfolders": "Συμπερίληψη υποφακέλων"
+  "recentFiles.source": "Τα αρχεία που τα Windows αναφέρουν ως τελευταία ανοιγμένα",
+  "fileQuery.label": "Αναζήτηση αρχείων",
+  "fileQuery.desc": "Τα αρχεία που το όνομά τους ταιριάζει με ένα μοτίβο, όπως όλα τα .pptx, στους φακέλους που διαλέγεις",
+  "fileQuery.setup": "Διάλεξε πού θα γίνει η αναζήτηση και ποια αρχεία θα εμφανίζονται",
+  "fileQuery.setup.folders": "Διάλεξε τους φακέλους για την αναζήτηση",
+  "fileQuery.setup.files": "Όρισε ποια αρχεία θα εμφανίζονται, όπως *.pptx",
+  "fileQuery.lookIn": "Αναζήτηση σε",
+  "fileQuery.lookIn.empty": "Κανένας φάκελος ακόμα",
+  "fileQuery.lookIn.add": "Προσθήκη φακέλου…",
+  "fileQuery.files": "Αρχεία",
+  "fileQuery.files.empty": "Πληκτρολόγησε ποια αρχεία θα εμφανίζονται, όπως *.pptx",
+  "fileQuery.files.invalid": "Ένα όνομα αρχείου δεν μπορεί να περιέχει \\ / : \" < > ή |",
+  "fileQuery.files.tooMany": "Όχι περισσότερα από 20 μοτίβα",
+  "fileQuery.files.tooLong": "Όχι περισσότεροι από 400 χαρακτήρες",
+  "fileQuery.failed": "Η αναζήτηση απέτυχε",
+  "fileQuery.nothing": "Κανένα αρχείο δεν ταιριάζει",
+  "fileQuery.nothing.capped": "Δεν βρέθηκε τίποτα πριν η αναζήτηση φτάσει το όριό της",
+  "fileQuery.capped": "Η αναζήτηση έφτασε το όριό της: μπορεί να υπάρχουν κι άλλα",
+  "fileQuery.capped.tip": "Η αναζήτηση σταματά στα 5.000 αρχεία ή στους 20.000 φακέλους. Διάλεξε λιγότερους φακέλους ή όρισε τα αρχεία με μεγαλύτερη ακρίβεια.",
+  "fileQuery.more": {
+    "one": "{count} ακόμη αρχείο",
+    "other": "{count} ακόμη αρχεία"
+  },
+  "fileQuery.missing": {
+    "one": "{count} φάκελος δεν βρέθηκε",
+    "other": "{count} φάκελοι δεν βρέθηκαν"
+  },
+  "fileQuery.missing.tip": "Ένας φάκελος της αναζήτησης δεν υπάρχει τώρα. Τα αρχεία προέρχονται από τους υπόλοιπους.",
+  "fileQuery.subfolders": "Συμπερίληψη υποφακέλων",
+  "folder.changedToday": {
+    "one": "{files} άλλαξε σήμερα",
+    "other": "{files} άλλαξαν σήμερα"
+  },
+  "folder.empty": "Αυτός ο φάκελος είναι κενός",
+  "folder.items": {
+    "one": "{items} στοιχείο",
+    "other": "{items} στοιχεία"
+  },
+  "folder.items.many": "{count}+ στοιχεία",
+  "folder.items.none": "Κενός",
+  "folder.choose": "Διάλεξε έναν φάκελο",
+  "folder.notFound": "Ο φάκελος {folder} δεν βρέθηκε",
+  "fileQuery.inFolder": "{files} στον φάκελο {folder}",
+  "fileQuery.inFolders": {
+    "one": "{files} σε {count} φάκελο",
+    "other": "{files} σε {count} φακέλους"
+  },
+  "fileQuery.kind.powerPoint": "Αρχεία PowerPoint",
+  "fileQuery.kind.excel": "Αρχεία Excel",
+  "fileQuery.kind.word": "Αρχεία Word",
+  "fileQuery.kind.pdf": "Αρχεία PDF",
+  "fileQuery.kind.text": "Αρχεία κειμένου",
+  "fileQuery.kind.jpg": "Αρχεία JPG",
+  "fileQuery.kind.png": "Αρχεία PNG",
+  "fileQuery.kind.other": "Αρχεία {extension}",
+  "fileQuery.missing.one": "Ο φάκελος {folder} δεν βρέθηκε"
 }

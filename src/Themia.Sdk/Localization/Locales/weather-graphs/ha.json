@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "Tsawon lokaci",
+  "weatherGraph.windowHours": "Awoyi {count}",
+  "weatherGraph.windowDays": "Kwanaki {count}",
+  "groups.recipe.weatherGraphs": "Jadawalan yanayi",
+  "groups.recipe.weatherGraphsAbout": "Zafi, ruwan sama da UV awa bayan awa"
 }

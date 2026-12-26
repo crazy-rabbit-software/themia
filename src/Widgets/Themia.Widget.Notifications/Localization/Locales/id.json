@@ -13,6 +13,13 @@
   "panels.notifications.openSettings": "Buka pengaturan",
   "panels.notifications.unspecified": "Izinkan Themia membaca notifikasi Anda",
   "panels.notifications.unsupported": "Versi Windows ini tidak memiliki daftar notifikasi untuk dibaca",
+  "notifications.byApp": "Dikelompokkan per aplikasi",
+  "notifications.part.title": "Judul",
+  "notifications.part.subtitle": "Pesan",
+  "notifications.part.end": "Waktu",
+  "notifications.head.count": {
+    "other": "{count} notifikasi"
+  },
   "notifications.head.new": {
     "other": "{count} baru"
   },

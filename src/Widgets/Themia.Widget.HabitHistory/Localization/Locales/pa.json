@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {count} ਵਿੱਚੋਂ {done}"
+  "habitHistory.label": "ਆਦਤਾਂ ਦਾ ਇਤਿਹਾਸ",
+  "habitHistory.desc": "ਤੁਹਾਡੀਆਂ ਆਦਤਾਂ ਕਿੰਨੀਆਂ ਨਿਯਮਿਤ ਰਹੀਆਂ, ਹਫ਼ਤਾ-ਦਰ-ਹਫ਼ਤਾ",
+  "habitHistory.cell": "{period}: {count} ਵਿੱਚੋਂ {done}",
+  "habitHistory.share": "{units} ਵਿੱਚ {share}",
+  "habitHistory.shareNow": "{when} {share}",
+  "habitHistory.subject": "ਆਦਤਾਂ",
+  "habitHistory.styleSquares": "ਵਰਗ",
+  "habitHistory.styleRows": "ਹਰ ਆਦਤ ਲਈ ਇੱਕ ਕਤਾਰ",
+  "habitHistory.styleDots": "ਬਿੰਦੀਆਂ",
+  "habitHistory.styleBlocks": "ਹਰ ਦਿਨ ਦੇ ਬਲਾਕ"
 }

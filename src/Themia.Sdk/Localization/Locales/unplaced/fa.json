@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "نمادهای قرارنگرفته",
+  "unplaced.page.title": "در {view} نیست",
+  "unplaced.page.search": "جستجوی نمادها",
+  "unplaced.badge": {
+    "one": "{count} نماد دسکتاپ در این نما نیست",
+    "other": "{count} نماد دسکتاپ در این نما نیستند"
+  }
+}

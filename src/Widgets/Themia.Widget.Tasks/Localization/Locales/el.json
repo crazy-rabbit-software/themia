@@ -19,6 +19,8 @@
   "widgetsC.tasks.error.forbidden": "Αυτός ο λογαριασμός δεν επιτρέπει στο Themia να διαβάζει τις εργασίες του. Συνδέσου ξανά για να δώσεις άδεια.",
   "widgetsC.tasks.error.notFound": "Αυτή η λίστα εργασιών δεν υπάρχει πια. Διάλεξε άλλη από το μενού αυτού του γραφικού στοιχείου στη λειτουργία επεξεργασίας.",
   "widgetsC.tasks.highPriority": "Υψηλή προτεραιότητα",
+  "widgetsC.tasks.readOnly": "Μόνο για ανάγνωση εδώ: άλλαξέ την στην εφαρμογή με την οποία συγχρονίζεται",
+  "widgetsC.tasks.settings.readOnlyNote": "Οι εργασίες από {account} είναι μόνο για ανάγνωση εδώ. Ολοκλήρωσέ τες, άλλαξέ τες και πρόσθεσε νέες στην εφαρμογή με την οποία συγχρονίζονται.",
   "widgetsC.tasks.listEmpty": "Δεν υπάρχουν ακόμα εργασίες σε αυτή τη λίστα",
   "widgetsC.tasks.loading": "Φόρτωση εργασιών…",
   "widgetsC.tasks.markNotDone": "Σήμανση ως μη ολοκληρωμένη",
@@ -33,21 +35,25 @@
   "widgetsC.tasks.settings.addList": "Προσθήκη λίστας",
   "widgetsC.tasks.settings.deleteList": "Διαγραφή αυτής της λίστας",
   "widgetsC.tasks.settings.deleteListConfirm": "Διαγραφή αυτής της λίστας;",
-  "widgetsC.tasks.settings.deleteListEmpty": "Η λίστα \"{name}\" θα διαγραφεί από αυτόν τον υπολογιστή.",
+  "widgetsC.tasks.settings.deleteListEmpty": "Η λίστα «{name}» θα διαγραφεί από αυτόν τον υπολογιστή.",
   "widgetsC.tasks.settings.deleteListWithTasks": {
-    "one": "Η λίστα \"{name}\" και η {count} εργασία της θα διαγραφούν από αυτόν τον υπολογιστή. Αυτό δεν αναιρείται.",
-    "other": "Η λίστα \"{name}\" και οι {count} εργασίες της θα διαγραφούν από αυτόν τον υπολογιστή. Αυτό δεν αναιρείται."
+    "one": "Η λίστα «{name}» και η {count} εργασία της θα διαγραφούν από αυτόν τον υπολογιστή. Αυτό δεν αναιρείται.",
+    "other": "Η λίστα «{name}» και οι {count} εργασίες της θα διαγραφούν από αυτόν τον υπολογιστή. Αυτό δεν αναιρείται."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Οποτεδήποτε",
-  "widgetsC.tasks.settings.dueFilter.late": "Εκπρόθεσμη",
+  "widgetsC.tasks.settings.dueFilter.late": "Εκπρόθεσμες",
   "widgetsC.tasks.settings.dueFilter.label": "Λήξη",
   "widgetsC.tasks.settings.dueFilter.noDate": "Χωρίς ημερομηνία λήξης",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Αυτή την εβδομάδα",
+  "widgetsC.tasks.settings.addTo.label": "Προσθήκη σε",
+  "widgetsC.tasks.settings.editLists": "Επεξεργασία λιστών",
   "widgetsC.tasks.settings.filter": "Φίλτρο",
   "widgetsC.tasks.settings.importantOnly.label": "Μόνο σημαντικές",
   "widgetsC.tasks.settings.list.default": "Η προεπιλεγμένη λίστα",
   "widgetsC.tasks.settings.list.failed": "Δεν ήταν δυνατή η ανάγνωση των λιστών",
+  "widgetsC.tasks.settings.lists": "Λίστες",
   "widgetsC.tasks.settings.list.signInAgain": "Συνδέσου ξανά για να δεις τις λίστες",
+  "widgetsC.tasks.settings.list.todayCaption": "Λήγουν σήμερα ή είναι εκπρόθεσμες, από κάθε λίστα",
   "widgetsC.tasks.settings.newOnTop.label": "Νέες εργασίες στην κορυφή",
   "widgetsC.tasks.settings.noLocalLists": "Δεν υπάρχουν ακόμα λίστες σε αυτόν τον υπολογιστή.",
   "widgetsC.tasks.settings.notStarted": "Οι εργασίες δεν είναι διαθέσιμες μέχρι να ξεκινήσει το Themia.",
@@ -64,5 +70,14 @@
   "widgetsC.tasks.stateOpen": "Ανοιχτή",
   "widgetsC.tasks.thisAccountNeedsSignIn": "Αυτός ο λογαριασμός χρειάζεται να συνδεθείς ξανά",
   "widgetsC.tasks.untitledList": "Λίστα χωρίς τίτλο",
-  "tasks.setup.sentence": "Πρόσθεσε έναν λογαριασμό για να εμφανιστούν οι εργασίες σου"
+  "widgetsC.tasks.menu.textFilterLong": "Το πολύ {max} χαρακτήρες",
+  "tasks.setup.sentence": "Πρόσθεσε έναν λογαριασμό για να εμφανιστούν οι εργασίες σου",
+  "tasks.head.due": "{count} για σήμερα ή εκπρόθεσμες",
+  "tasks.due.late": {
+    "one": "καθυστέρηση {count} ημέρας",
+    "other": "καθυστέρηση {count} ημερών"
+  },
+  "tasks.phrase.late": "{count} εκπρόθεσμες",
+  "tasks.phrase.open": "{count} ανοιχτές",
+  "tasks.phrase.today": "{count} σήμερα"
 }

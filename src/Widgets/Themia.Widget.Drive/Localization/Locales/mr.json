@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "एका ड्राइव्हची जागा आणि फाइल सिस्टम, मॅप केलेल्या ड्राइव्हदेखील",
-  "drives.drive.label": "ड्राइव्ह"
+  "drives.drive.label": "ड्राइव्ह",
+  "drives.usbStick.label": "USB स्टिक",
+  "drives.usbStick.desc": "एक USB स्टिक, कार्ड किंवा बाह्य डिस्क: तिची जागा, बाहेर काढण्याच्या बटणासह",
+  "drives.networkDrive.label": "नेटवर्क ड्राइव्ह",
+  "drives.networkDrive.desc": "मॅप केलेली एक नेटवर्क ड्राइव्ह: तिची जागा, किंवा तिच्यापर्यंत का पोहोचता येत नाही",
+  "drives.nothingPlugged": "काहीही प्लग इन केलेले नाही",
+  "drives.noShare": "नेटवर्क ड्राइव्ह नाही",
+  "drives.first": "उपलब्ध असलेली पहिली",
+  "drives.shows": "दाखवते",
+  "drive.lead.free": "{space} मोकळे",
+  "drive.context.of": "{space} पैकी",
+  "drive.used.alone": "वापरलेले",
+  "drive.context.used": "{space} वापरलेले"
 }

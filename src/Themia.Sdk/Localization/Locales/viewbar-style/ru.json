@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "Подписи",
   "shell.viewBar.typeInline": "В ряд",
   "shell.viewBar.typeSelect": "Список выбора",
+  "shell.viewBar.typeDots": "Точки",
+  "shell.viewBar.typeArrows": "Назад и далее",
+  "shell.viewBar.typeCycle": "Одна кнопка",
   "shell.viewBar.labelsIconAndText": "Значок и текст",
   "shell.viewBar.labelsIconOnly": "Только значок",
   "shell.viewBar.labelsTextOnly": "Только текст",
-  "shell.viewBar.pickTip": "{name}\nНажмите, чтобы выбрать вид"
+  "shell.viewBar.pickTip": "{name}\nЩелкните, чтобы выбрать вид",
+  "shell.viewBar.previous": "Предыдущий вид",
+  "shell.viewBar.next": "Следующий вид",
+  "shell.viewBar.previousTip": "Предыдущий вид: {name}",
+  "shell.viewBar.nextTip": "Следующий вид: {name}",
+  "shell.viewBar.cycleTip": "{name}\nЩелкните, чтобы перейти к следующему виду: {next}\nЩелкните правой кнопкой, чтобы выбрать вид"
 }

@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "ਸਕ੍ਰੀਨ ਸਮਾਂ"
+  "screenTime.desc": "ਅੱਜ ਤੁਸੀਂ PC ਕਿੰਨਾ ਸਮਾਂ ਵਰਤਿਆ, ਤੁਹਾਡੇ ਹੋਰ ਦਿਨਾਂ ਦੇ ਨਾਲ",
+  "screenTime.label": "ਸਕ੍ਰੀਨ ਸਮਾਂ",
+  "screenTime.short": "ਸਕ੍ਰੀਨ",
+  "screenTime.styleDays": "7 ਦਿਨ",
+  "screenTime.styleBar": "ਬਾਰ",
+  "screenTime.styleUsual": "7 ਦਿਨ ਅਤੇ ਆਮ ਸਮਾਂ",
+  "screenTime.styleMonth": "30 ਦਿਨ",
+  "screenTime.styleApps": "ਐਪ ਅਨੁਸਾਰ ਵੰਡੇ ਦਿਨ"
 }

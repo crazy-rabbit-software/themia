@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "Odczyty i zapisy dysku na sekundę",
-  "widgetsA.catalog.disk.label": "Dysk"
+  "widgetsA.catalog.disk.label": "Dysk",
+  "widgetsA.catalog.diskRead.description": "Odczyty dysku na sekundę",
+  "widgetsA.catalog.diskRead.label": "Odczyt dysku",
+  "widgetsA.catalog.diskWrite.description": "Zapisy dysku na sekundę",
+  "widgetsA.catalog.diskWrite.label": "Zapis na dysku",
+  "disk.readMark": "O",
+  "disk.writeMark": "Z"
 }

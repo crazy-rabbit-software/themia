@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "زمان استفاده برنامه‌ها",
+  "screenTimeApps.desc": "برنامه‌هایی که زمان استفاده شما صرف آن‌ها شد، پرکارترین در ابتدا",
+  "screenTimeApps.short": "برنامه‌ها",
+  "screenTimeApps.styleBars": "نمادها و نوارها",
+  "screenTimeApps.styleColumns": "ستون‌ها",
+  "screenTimeApps.styleSplit": "یک نوار تقسیم‌شده",
+  "screenTimeApps.styleGauge": "عقربه‌ای تقسیم‌شده",
+  "screenTimeApps.styleAreas": "ناحیه‌ها"
 }

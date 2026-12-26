@@ -3,6 +3,10 @@
   "widgetPrefs.updates.markets": "株価",
   "widgetPrefs.updates.feeds": "ニュース フィード",
   "widgetPrefs.updates.accounts": "メール、カレンダー、タスク",
+  "widgetPrefs.updates.allWeather": "すべての天気ウィジェット",
+  "widgetPrefs.updates.allMarkets": "すべての株価ウィジェット",
+  "widgetPrefs.updates.allFeeds": "すべてのニュース フィード ウィジェット",
+  "widgetPrefs.updates.allAccounts": "すべてのメール、カレンダー、タスクのウィジェット",
   "widgetPrefs.updates.everyHours": {
     "other": "{count} 時間ごと"
   }

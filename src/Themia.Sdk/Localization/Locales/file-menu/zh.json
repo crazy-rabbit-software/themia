@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "始终保留在此设备上",
   "widgetsB.folder.moreOptions": "显示更多选项",
   "widgetsB.folder.new": "新建",
-  "ctxMenu.folder": "文件夹"
+  "ctxMenu.folder": "文件夹",
+  "shell.menu.editMode": "编辑模式",
+  "desktop.menu.pasteShortcut": "粘贴快捷方式",
+  "desktop.drop.copy": "复制到此处",
+  "desktop.drop.move": "移动到此处",
+  "desktop.drop.shortcuts": "在此处创建快捷方式",
+  "desktop.menu.newShortcut": "快捷方式",
+  "desktop.menu.displaySettings": "显示设置",
+  "desktop.menu.personalise": "个性化",
+  "desktop.menu.openInTerminal": "在终端中打开"
 }

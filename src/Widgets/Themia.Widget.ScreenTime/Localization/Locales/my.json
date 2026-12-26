@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "မျက်နှာပြင် ကြည့်ချိန်"
+  "screenTime.desc": "ယနေ့ PC သုံးခဲ့သည့် ကြာချိန်၊ အခြားရက်များနှင့် ယှဉ်၍",
+  "screenTime.label": "မျက်နှာပြင် ကြည့်ချိန်",
+  "screenTime.short": "မျက်နှာပြင်",
+  "screenTime.styleDays": "7 ရက်",
+  "screenTime.styleBar": "ဘား",
+  "screenTime.styleUsual": "7 ရက်နှင့် ပုံမှန်",
+  "screenTime.styleMonth": "30 ရက်",
+  "screenTime.styleApps": "အက်ပ်အလိုက် ခွဲထားသော ရက်များ"
 }

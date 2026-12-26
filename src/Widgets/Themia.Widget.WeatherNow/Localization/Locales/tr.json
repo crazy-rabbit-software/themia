@@ -1,6 +1,7 @@
 {
   "widget.weatherCurrent.label": "Hava durumu özeti",
   "widgetsA.catalog.weather.description": "Bulunduğunuz yerdeki hava koşulları",
+  "weatherNow.title": "Hava durumu",
   "weatherNow.feelsLike": "Hissedilen",
   "weatherNow.wind": "Rüzgâr",
   "weatherNow.humidity": "Nem",

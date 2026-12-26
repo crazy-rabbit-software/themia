@@ -1,6 +1,12 @@
 {
   "clipboard.clearHistory": "Очистити історію",
-  "widgetsA.catalog.clipboard.description": "Те, що ти нещодавно скопіював",
+  "clipboard.head.entries": {
+    "one": "{count} елемент",
+    "few": "{count} елементи",
+    "many": "{count} елементів",
+    "other": "{count} елемента"
+  },
+  "widgetsA.catalog.clipboard.description": "Те, що нещодавно скопійовано",
   "widgetsA.catalog.clipboard.label": "Буфер обміну",
   "widgetsA.clipboard.clearConfirm.body": "Усе в цьому списку буде забуто. Це не можна скасувати, і це не змінює того, що зараз у буфері обміну.",
   "widgetsA.clipboard.clearConfirm.title": "Очистити історію буфера обміну?",

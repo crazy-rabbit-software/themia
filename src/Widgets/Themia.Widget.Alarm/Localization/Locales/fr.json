@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}, dans {time}",
   "alarm.desc": "Sonne à l’heure choisie, une fois ou certains jours",
   "alarm.label": "Alarme",
-  "alarm.settings.namePlaceholder": "Nom (facultatif)",
+  "alarm.menu.nameTooLong": "{max} caractères au maximum",
+  "alarm.offDays": "Désactivée, sinon {days}",
+  "alarm.offEveryDay": "Désactivée, sinon tous les jours",
+  "alarm.offWeekdays": "Désactivée, sinon en semaine",
+  "alarm.offWeekends": "Désactivée, sinon le week-end",
+  "alarm.ringingNow": "Sonne en ce moment",
   "alarm.settings.name.label": "Nom",
+  "alarm.settings.namePlaceholder": "Nom (facultatif)",
   "alarm.settings.on.label": "Activée",
   "alarm.settings.repeat": "Se répète le",
   "alarm.settings.repeat.desc": "Aucun jour : elle sonne une fois",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "Heure",
   "alarm.settings.volume.label": "Volume",
   "alarm.settings.whileRunning": "Les alarmes ne sonnent que si Themia est en cours d’exécution. Une alarme qui arrive à échéance pendant que le PC est en veille sonne à son réveil, si c’est dans les cinq minutes.",
+  "alarm.snoozeFor": "Répéter dans {duration}",
+  "alarm.snoozed": "Reportée",
+  "alarm.snoozedFirst": "Reportée, 1re sonnerie {time}",
   "alarm.switchOff": "Désactiver {name}",
   "alarm.switchOn": "Activer {name}"
 }

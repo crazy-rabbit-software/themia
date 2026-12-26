@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "غیر فعال",
+  "networkAdapters.row.link": "{speed} لنک",
+  "networkAdapters.row.inUse": "{percent} زیر استعمال",
+  "networkAdapters.row.session": "اس سیشن میں {moved}",
+  "networkAdapters.col.adapter": "اڈاپٹر",
+  "networkAdapters.col.received": "موصول",
+  "networkAdapters.col.sent": "بھیجا گیا",
+  "networkAdapters.label": "نیٹ ورک اڈاپٹرز",
+  "networkAdapters.desc": "ہر اڈاپٹر کی شرح، پتہ اور لنک کی رفتار"
 }

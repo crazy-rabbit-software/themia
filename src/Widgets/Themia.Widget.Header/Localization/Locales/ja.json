@@ -1,2 +1,10 @@
 {
+  "header.label": "ヘッダー",
+  "header.desc": "ウィジェットの上に付けるタイトル",
+  "header.title": "タイトル",
+  "header.titleDefault": "タイトル",
+  "header.caption": "サブタイトル",
+  "header.icon": "アイコン",
+  "header.noIcon": "なし",
+  "header.sampleTitle": "マイ デイ"
 }

@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "రోజంతా",
+  "schedule.birthday": "{name} పుట్టినరోజు",
+  "schedule.calendar": "{name} క్యాలెండర్",
+  "schedule.days": {
+    "one": "{count} రోజు",
+    "other": "{count} రోజులు"
+  },
+  "schedule.doneAt": "{time}కి పూర్తయింది",
+  "schedule.ended": "ముగిసింది",
+  "schedule.events": {
+    "one": "{count} ఈవెంట్",
+    "other": "{count} ఈవెంట్‌లు"
+  },
+  "schedule.free": "{time} ఖాళీ",
+  "schedule.freeUntil": "{time} వరకు ఖాళీ",
+  "schedule.in": "{duration}లో",
+  "schedule.join": "చేరు",
+  "schedule.left": "{count} మిగిలాయి",
+  "schedule.now": "ఇప్పుడు",
+  "schedule.nowLeft": "ఇప్పుడు, {time} మిగిలింది",
+  "schedule.overlaps": "అతివ్యాప్తి చెందుతోంది",
+  "schedule.overlapsShort": "అతివ్యాప్తి",
+  "schedule.turns": "{name}కి {age} ఏళ్లు నిండుతాయి",
+  "schedule.until": "{day} వరకు"
+}

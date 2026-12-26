@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "ਇੱਕ ਡਰਾਈਵ ਦੀ ਥਾਂ ਅਤੇ ਫ਼ਾਈਲ ਸਿਸਟਮ, ਮੈਪ ਕੀਤੀਆਂ ਡਰਾਈਵਾਂ ਵੀ",
-  "drives.drive.label": "ਡਰਾਈਵ"
+  "drives.drive.label": "ਡਰਾਈਵ",
+  "drives.usbStick.label": "USB ਸਟਿੱਕ",
+  "drives.usbStick.desc": "ਇੱਕ USB ਸਟਿੱਕ, ਕਾਰਡ ਜਾਂ ਬਾਹਰੀ ਡਿਸਕ: ਇਸਦੀ ਥਾਂ, ਬਾਹਰ ਕੱਢਣ ਦੇ ਬਟਨ ਨਾਲ",
+  "drives.networkDrive.label": "ਨੈੱਟਵਰਕ ਡਰਾਈਵ",
+  "drives.networkDrive.desc": "ਇੱਕ ਮੈਪ ਕੀਤੀ ਨੈੱਟਵਰਕ ਡਰਾਈਵ: ਇਸਦੀ ਥਾਂ, ਜਾਂ ਇਸ ਤੱਕ ਕਿਉਂ ਨਹੀਂ ਪਹੁੰਚਿਆ ਜਾ ਸਕਦਾ",
+  "drives.nothingPlugged": "ਕੁਝ ਵੀ ਲੱਗਿਆ ਨਹੀਂ",
+  "drives.noShare": "ਕੋਈ ਨੈੱਟਵਰਕ ਡਰਾਈਵ ਨਹੀਂ",
+  "drives.first": "ਪਹਿਲੀ ਮੌਜੂਦ",
+  "drives.shows": "ਦਿਖਾਉਂਦਾ ਹੈ",
+  "drive.lead.free": "{space} ਖਾਲੀ",
+  "drive.context.of": "{space} ਵਿੱਚੋਂ",
+  "drive.used.alone": "ਵਰਤੀ ਗਈ",
+  "drive.context.used": "{space} ਵਰਤੀ ਗਈ"
 }

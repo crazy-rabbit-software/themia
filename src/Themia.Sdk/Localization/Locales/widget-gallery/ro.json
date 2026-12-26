@@ -1,0 +1,40 @@
+{
+  "widgetGallery.entry": "Galerie de widgeturi",
+  "widgetGallery.categories": "Categorii",
+  "widgetGallery.results": "Rezultate",
+  "widgetGallery.hint": "Fă clic pe un widget sau trage-l pentru a-l adăuga",
+  "widgetGallery.hintShort": "Clic sau tragere pentru adăugare",
+  "widgetGallery.cards": "Carduri",
+  "widgetGallery.edit": "Editează galeria",
+  "widgetGallery.editDone": "Încheie editarea",
+  "widgetGallery.editSave": "Salvează",
+  "widgetGallery.editUndo": "Anulează",
+  "widgetGallery.editRedo": "Refă",
+  "widgetGallery.editAddColumn": "Adaugă o coloană",
+  "widgetGallery.editRemoveColumn": "Elimină coloana",
+  "widgetGallery.editColumnEdge": "Trage pentru a seta lățimea coloanei",
+  "widgetGallery.editColumnWidth": "Lățimea coloanei în blocuri",
+  "widgetGallery.editNarrower": "Cu un bloc mai îngustă",
+  "widgetGallery.editWider": "Cu un bloc mai lată",
+  "widgetGallery.editBlocks": {
+    "one": "{count} bloc",
+    "few": "{count} blocuri",
+    "other": "{count} de blocuri"
+  },
+  "widgetGallery.editAddSection": "Adaugă o secțiune",
+  "widgetGallery.editRemoveSection": "Elimină secțiunea",
+  "widgetGallery.editSectionUp": "Mută secțiunea în sus",
+  "widgetGallery.editSectionDown": "Mută secțiunea în jos",
+  "widgetGallery.editTitle": "Titlul secțiunii",
+  "widgetGallery.editAddWidget": "Adaugă un widget",
+  "widgetGallery.editRemoveWidget": "Elimină widgetul",
+  "widgetGallery.editResize": "Trage pentru redimensionare",
+  "widgetGallery.editNotPlaced": "Neplasat încă",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} filă nesalvată",
+    "few": "{count} file nesalvate",
+    "other": "{count} de file nesalvate"
+  },
+  "widgetGallery.editSaved": "Salvat",
+  "widgetGallery.editNoSource": "Codul sursă nu este pe acest PC"
+}

@@ -1,8 +1,14 @@
 {
+  "gallery.chooseFolder": "Yan fódà kan",
+  "gallery.choosePicture": "Yan àwòrán kan",
+  "gallery.count": {
+    "other": "àwòrán {count}"
+  },
   "gallery.folderLabel": "Fódà",
   "gallery.imageLabel": "Àwòrán",
   "gallery.modeMany": "Ọ̀pọ̀ àwòrán",
   "gallery.modeOne": "Àwòrán kan",
+  "gallery.openOnBing": "Ṣí lórí Bing",
   "gallery.recursiveLabel": "Fi àwọn fódà abẹ́ kún un",
   "gallery.sourceLabel": "Orísun",
   "widget.gallery.label": "Àkójọ àwòrán",

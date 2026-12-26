@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "સમયગાળો",
+  "weatherGraph.windowHours": "{count} કલાક",
+  "weatherGraph.windowDays": "{count} દિવસ",
+  "groups.recipe.weatherGraphs": "હવામાન ગ્રાફ",
+  "groups.recipe.weatherGraphsAbout": "કલાકવાર તાપમાન, વરસાદ અને UV"
 }

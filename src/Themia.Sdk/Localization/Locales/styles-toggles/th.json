@@ -1,6 +1,6 @@
 {
   "styles.toggles.button": "ปุ่ม",
-  "styles.toggles.filled": "เติมเต็ม",
+  "styles.toggles.filled": "เติมสี",
   "styles.toggles.switch": "สวิตช์",
   "styles.toggles.bar": "แถบไฟ"
 }

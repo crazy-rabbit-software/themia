@@ -3,6 +3,10 @@
   "widgetPrefs.updates.markets": "Bolsa",
   "widgetPrefs.updates.feeds": "Fuentes de noticias",
   "widgetPrefs.updates.accounts": "Correo, calendarios y tareas",
+  "widgetPrefs.updates.allWeather": "Todos los widgets del tiempo",
+  "widgetPrefs.updates.allMarkets": "Todos los widgets de bolsa",
+  "widgetPrefs.updates.allFeeds": "Todos los widgets de fuentes de noticias",
+  "widgetPrefs.updates.allAccounts": "Todos los widgets de correo, calendario y tareas",
   "widgetPrefs.updates.everyHours": {
     "one": "Cada {count} hora",
     "other": "Cada {count} horas"

@@ -1,2 +1,10 @@
 {
+  "header.label": "హెడర్",
+  "header.desc": "మీ విడ్జెట్‌లపై ఒక శీర్షిక",
+  "header.title": "శీర్షిక",
+  "header.titleDefault": "శీర్షిక",
+  "header.caption": "ఉపశీర్షిక",
+  "header.icon": "చిహ్నం",
+  "header.noIcon": "ఏదీ లేదు",
+  "header.sampleTitle": "నా రోజు"
 }

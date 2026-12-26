@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "Lees- en schrijfbewerkingen per seconde",
-  "widgetsA.catalog.disk.label": "Schijf"
+  "widgetsA.catalog.disk.label": "Schijf",
+  "widgetsA.catalog.diskRead.description": "Leesbewerkingen van een station per seconde",
+  "widgetsA.catalog.diskRead.label": "Schijf lezen",
+  "widgetsA.catalog.diskWrite.description": "Schrijfbewerkingen van een station per seconde",
+  "widgetsA.catalog.diskWrite.label": "Schijf schrijven",
+  "disk.readMark": "L",
+  "disk.writeMark": "S"
 }

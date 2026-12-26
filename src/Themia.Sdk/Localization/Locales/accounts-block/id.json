@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Semua akun",
+  "accountsBlock.allCaption": "Juga akun yang Anda tambahkan nanti",
+  "accountsBlock.some": "{count} dari {total} akun",
+  "accountsBlock.noneFor": "Belum ada akun yang masuk untuk {category}",
+  "accountsBlock.signedOut": "Sudah keluar",
+  "accountsBlock.signedOutNote": "Akun yang dipilih di sini sudah keluar",
+  "accountsBlock.off": "Dinonaktifkan",
+  "accountsBlock.offFor": "Dinonaktifkan untuk {category}",
+  "accountsBlock.with": "{accounts} dan {own}",
+  "accountsBlock.partOf": "{count} dari {total}"
+}

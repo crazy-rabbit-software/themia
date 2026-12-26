@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {count}টির মধ্যে {done}টি"
+  "habitHistory.label": "অভ্যাসের ইতিহাস",
+  "habitHistory.desc": "আপনার অভ্যাস কতটা নিয়মিত ছিল, সপ্তাহ অনুযায়ী",
+  "habitHistory.cell": "{period}: {count}টির মধ্যে {done}টি",
+  "habitHistory.share": "{units}-এ {share}",
+  "habitHistory.shareNow": "{when} {share}",
+  "habitHistory.subject": "অভ্যাস",
+  "habitHistory.styleSquares": "বর্গ",
+  "habitHistory.styleRows": "প্রতি অভ্যাসে এক সারি",
+  "habitHistory.styleDots": "বিন্দু",
+  "habitHistory.styleBlocks": "প্রতি দিনে ব্লক"
 }

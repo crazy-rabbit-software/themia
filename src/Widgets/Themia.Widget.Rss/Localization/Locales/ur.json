@@ -10,5 +10,11 @@
   "widgetsC.rss.settings.source.label": "ماخذ دکھائیں",
   "widgetsC.rss.settings.preview.label": "پیش نظارہ دکھائیں",
   "widgetsC.rss.settings.date.label": "تاریخ دکھائیں",
-  "widgetsC.rss.menu.address": "پتہ"
+  "widgetsC.rss.menu.address": "پتہ",
+  "rss.head.title": "خبریں",
+  "rss.phrase.today": "آج {count}",
+  "rss.head.headlines": {
+    "one": "{count} سرخی",
+    "other": "{count} سرخیاں"
+  }
 }

@@ -6,5 +6,16 @@
   "details.settings.processes.sort.cpu": "ਪ੍ਰੋਸੈਸਰ",
   "details.settings.processes.sort.label": "ਇਸ ਅਨੁਸਾਰ ਦਰਜਾ",
   "details.processes.colMemory": "ਮੈਮੋਰੀ",
-  "details.settings.processes.sort.memory": "ਮੈਮੋਰੀ"
+  "details.settings.processes.sort.memory": "ਮੈਮੋਰੀ",
+  "details.processes.endTask": "ਕਾਰਜ ਸਮਾਪਤ ਕਰੋ",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count} ਪ੍ਰਕਿਰਿਆ",
+    "other": "{count} ਪ੍ਰਕਿਰਿਆਵਾਂ"
+  },
+  "details.processes.colProgram": "ਪ੍ਰੋਗਰਾਮ",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "ਪ੍ਰਕਿਰਿਆਵਾਂ",
+  "details.processes.endDenied": "Windows ਨੇ {name} ਨੂੰ ਸਮਾਪਤ ਨਹੀਂ ਕਰਨ ਦਿੱਤਾ",
+  "details.processes.endDeniedWhy": "ਇਹ ਸਿਸਟਮ, ਸੁਰੱਖਿਅਤ ਜਾਂ ਪ੍ਰਬੰਧਕ ਪ੍ਰਕਿਰਿਆ ਹੈ, ਜਿਸਨੂੰ ਸਿਰਫ਼ ਪ੍ਰਬੰਧਕ ਵਜੋਂ ਚਲਾਇਆ ਟਾਸਕ ਮੈਨੇਜਰ ਸਮਾਪਤ ਕਰ ਸਕਦਾ ਹੈ।"
 }

@@ -1,1 +1,3 @@
-{}
+{
+  "signIn.noLoopbackPort": "Bu oturum açma işleminin geri dönebileceği bağlantı noktalarının hiçbiri boş değil. Bunları kullanan uygulamaları kapatıp yeniden başlayın."
+}

@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "Pad",
   "folderMenu.shellFailed": "Windows kan dat niet doen voor dit item.",
   "folderMenu.zipFailed": "Het ZIP-bestand kan niet worden gemaakt.",
   "folder.colModified": "Gewijzigd",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "Omgekeerde volgorde",
   "widgetsB.settings.folder.sortBy.label": "Sorteren op",
   "recentFiles.remove": "Uit lijst verwijderen",
+  "fileList.dateOpened": "Geopend op",
+  "fileList.colOpened": "Geopend",
   "recentFiles.desc": "De bestanden die je het laatst hebt geopend",
   "recentFiles.empty": "Onlangs niets geopend",
   "recentFiles.label": "Recente bestanden",
   "recentFiles.unreadable": "De recente items van Windows konden niet worden gelezen",
-  "fileQuery.subfolders": "Inclusief submappen"
+  "recentFiles.source": "De bestanden die volgens Windows het laatst zijn geopend",
+  "fileQuery.label": "Bestandsquery",
+  "fileQuery.desc": "De bestanden waarvan de naam overeenkomt met een patroon, zoals elke .pptx, in de mappen die je kiest",
+  "fileQuery.setup": "Kiezen waar wordt gezocht en welke bestanden worden getoond",
+  "fileQuery.setup.folders": "De mappen kiezen om in te zoeken",
+  "fileQuery.setup.files": "Aangeven welke bestanden worden getoond, zoals *.pptx",
+  "fileQuery.lookIn": "Zoeken in",
+  "fileQuery.lookIn.empty": "Nog geen map",
+  "fileQuery.lookIn.add": "Een map toevoegen…",
+  "fileQuery.files": "Bestanden",
+  "fileQuery.files.empty": "Typ welke bestanden worden getoond, zoals *.pptx",
+  "fileQuery.files.invalid": "Een bestandsnaam mag geen \\ / : \" < > of | bevatten",
+  "fileQuery.files.tooMany": "Niet meer dan 20 patronen",
+  "fileQuery.files.tooLong": "Niet meer dan 400 tekens",
+  "fileQuery.failed": "Het zoeken is mislukt",
+  "fileQuery.nothing": "Geen bestand komt overeen",
+  "fileQuery.nothing.capped": "Niets gevonden voordat de zoeklimiet werd bereikt",
+  "fileQuery.capped": "De zoeklimiet is bereikt: er zijn er misschien meer",
+  "fileQuery.capped.tip": "Het zoeken stopt bij 5.000 bestanden of 20.000 mappen. Kies minder mappen of geef de bestandsnamen nauwkeuriger op.",
+  "fileQuery.more": {
+    "one": "nog {count} bestand",
+    "other": "nog {count} bestanden"
+  },
+  "fileQuery.missing": {
+    "one": "{count} map niet gevonden",
+    "other": "{count} mappen niet gevonden"
+  },
+  "fileQuery.missing.tip": "Een map waarin wordt gezocht, is er nu niet. De bestanden komen uit de andere.",
+  "fileQuery.subfolders": "Inclusief submappen",
+  "folder.changedToday": {
+    "one": "{files} vandaag gewijzigd",
+    "other": "{files} vandaag gewijzigd"
+  },
+  "folder.empty": "Deze map is leeg",
+  "folder.items": {
+    "one": "{items} item",
+    "other": "{items} items"
+  },
+  "folder.items.many": "{count}+ items",
+  "folder.items.none": "Leeg",
+  "folder.choose": "Een map kiezen",
+  "folder.notFound": "De map {folder} is niet gevonden",
+  "fileQuery.inFolder": "{files} in {folder}",
+  "fileQuery.inFolders": {
+    "one": "{files} in {count} map",
+    "other": "{files} in {count} mappen"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint-bestanden",
+  "fileQuery.kind.excel": "Excel-bestanden",
+  "fileQuery.kind.word": "Word-bestanden",
+  "fileQuery.kind.pdf": "PDF-bestanden",
+  "fileQuery.kind.text": "Tekstbestanden",
+  "fileQuery.kind.jpg": "JPG-bestanden",
+  "fileQuery.kind.png": "PNG-bestanden",
+  "fileQuery.kind.other": "{extension}-bestanden",
+  "fileQuery.missing.one": "{folder} is niet gevonden"
 }

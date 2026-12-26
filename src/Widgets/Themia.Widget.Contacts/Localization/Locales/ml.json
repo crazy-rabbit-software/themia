@@ -1,10 +1,22 @@
 {
   "contacts.noContacts": "കോൺടാക്റ്റുകളൊന്നും കണ്ടെത്തിയില്ല.",
   "ctxMenu.copyName": "പേര് പകർത്തുക",
-  "ctxMenu.message": "സന്ദേശം",
+  "ctxMenu.message": "സന്ദേശം അയയ്ക്കുക",
   "widget.contacts.label": "കോൺടാക്റ്റുകൾ",
   "widgetsA.catalog.contacts.description": "നിങ്ങളുടെ Microsoft, CardDAV വിലാസ പുസ്തകങ്ങളിൽ നിന്നുള്ള ആളുകൾ",
   "widgetsA.contacts.none": "കോൺടാക്റ്റുകളില്ല",
   "widgetsA.contacts.readFailed": "കോൺടാക്റ്റുകൾ വായിക്കാനായില്ല. themia.log കാണുക.",
-  "contacts.setup.sentence": "നിങ്ങളുടെ കോൺടാക്റ്റുകൾ കാണിക്കാൻ ഒരു അക്കൗണ്ട് ചേർക്കുക"
+  "contacts.setup.sentence": "നിങ്ങളുടെ കോൺടാക്റ്റുകൾ കാണിക്കാൻ ഒരു അക്കൗണ്ട് ചേർക്കുക",
+  "contacts.setup.person": "ഒരു വ്യക്തിയെ തിരഞ്ഞെടുക്കുക",
+  "contacts.part.role": "പദവി",
+  "contacts.part.company": "കമ്പനി",
+  "contacts.pick": "ആരെയും തിരഞ്ഞെടുത്തിട്ടില്ല",
+  "contacts.single.label": "കോൺടാക്റ്റ്",
+  "contacts.single.desc": "എഴുതാനോ വിളിക്കാനോ നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ഒരു വ്യക്തി",
+  "contacts.write": "എഴുതുക",
+  "contacts.noWays": "ഫോണോ ഇമെയിലോ ഇല്ല",
+  "contacts.head.people": {
+    "one": "{count} വ്യക്തി",
+    "other": "{count} പേർ"
+  }
 }

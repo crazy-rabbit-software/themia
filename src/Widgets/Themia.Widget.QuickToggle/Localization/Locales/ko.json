@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "빠른 설정",
+  "toggles.kind.desc": "Windows 빠른 설정 하나를 바로 그 자리에서 전환",
+  "toggles.target.label": "전환 대상",
   "toggles.wifi.label": "Wi-Fi 켜기/끄기",
   "toggles.wifi.desc": "Wi-Fi 무선 장치를 켜거나 끕니다",
   "toggles.bluetooth.label": "Bluetooth 켜기/끄기",

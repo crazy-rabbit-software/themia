@@ -31,5 +31,6 @@
   "shell.accounts.stats.synced": "{time} တွင် sync လုပ်ပြီး",
   "shell.accounts.stats.neverSynced": "sync မလုပ်ရသေးပါ",
   "shell.accounts.stats.nothing": "ဤ PC ပေါ်တွင် ဘာမှ မသိမ်းရသေးပါ",
-  "shell.accounts.reconnect": "ထပ်မံ ဝင်ရောက်ရန်"
+  "shell.accounts.reconnect": "ထပ်မံ ဝင်ရောက်ရန်",
+  "shell.accounts.stats.off": "Sync မလုပ်ပါ။ သိမ်းထားပြီးသည်များ ဤ PC ပေါ်တွင် ဆက်ရှိနေမည်"
 }

@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "Dodaj ikonę",
+  "iconGallery.hint": "Kliknij lub przeciągnij ikonę, aby ją dodać",
+  "iconGallery.hintShort": "Kliknij lub przeciągnij",
+  "iconGallery.shortcut": "Skrót",
+  "iconGallery.own": "Plik, aplikacja lub strona internetowa",
+  "iconGallery.drives": "Dyski",
+  "iconGallery.devices": "Urządzenia",
+  "iconGallery.wifi": "Sieci Wi-Fi",
+  "iconGallery.adapters": "Karty sieciowe",
+  "iconGallery.placed": "W tym widoku",
+  "iconGallery.system": "System",
+  "iconGallery.quickSettings": "Szybkie ustawienia",
+  "iconGallery.power": "Zasilanie",
+  "iconGallery.weather": "Pogoda",
+  "iconGallery.markets": "Rynki",
+  "iconGallery.calendarMail": "Kalendarz, poczta i kontakty",
+  "iconGallery.music": "Muzyka"
+}

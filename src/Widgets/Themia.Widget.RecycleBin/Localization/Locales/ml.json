@@ -5,5 +5,8 @@
     "other": "{count} ഇനങ്ങൾ"
   },
   "recycleBin.emptyEllipsis": "റീസൈക്കിൾ ബിൻ ശൂന്യമാക്കുക…",
-  "widgetsC.location.recycleBin": "റീസൈക്കിൾ ബിൻ"
+  "widgetsC.location.recycleBin": "റീസൈക്കിൾ ബിൻ",
+  "recycleBin.counting": "എണ്ണുന്നു…",
+  "recycleBin.emptyWord": "ശൂന്യം",
+  "recycleBin.short": "ബിൻ"
 }

@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "มุมมองว่าง",
+  "viewTemplates.emptyAbout": "ยังไม่มีวิดเจ็ต เติมได้ตามใจคุณ",
+  "viewTemplates.focus": "โฟกัส",
+  "viewTemplates.focusAbout": "นาฬิกา เซสชันโฟกัส งานของคุณ และบันทึกย่อ",
+  "viewTemplates.day": "วันของฉัน",
+  "viewTemplates.dayAbout": "กิจกรรมถัดไป กิจกรรมของวัน อีเมล และงาน",
+  "viewTemplates.pc": "พีซีเครื่องนี้",
+  "viewTemplates.pcAbout": "ตัวประมวลผล กราฟิก หน่วยความจำ ไดรฟ์ และแอปที่ทำงานหนักที่สุด",
+  "viewTemplates.weather": "สภาพอากาศ",
+  "viewTemplates.weatherAbout": "ตอนนี้ ชั่วโมงถัดไป วันข้างหน้า ดวงอาทิตย์ ดวงจันทร์ และอากาศ",
+  "viewTemplates.music": "เพลง",
+  "viewTemplates.musicAbout": "สิ่งที่กำลังเล่น ภาพแสดงเสียง และระดับเสียงของแต่ละแอป",
+  "viewTemplates.news": "ข่าวและหุ้น",
+  "viewTemplates.newsAbout": "ฟีดข่าว หุ้นสามตัว และคำคม",
+  "viewTemplates.files": "ไฟล์",
+  "viewTemplates.filesAbout": "ดาวน์โหลด ไฟล์ล่าสุด คลิปบอร์ด และไดรฟ์"
+}

@@ -1,3 +1,30 @@
 {
-  "drives.nothing": "Nimic conectat"
+  "drives.nothing": "Nimic conectat",
+  "drives.head.almostFull": {
+    "one": "{count} aproape plină",
+    "few": "{count} aproape pline",
+    "other": "{count} aproape pline"
+  },
+  "drives.head.full": {
+    "one": "{count} plină",
+    "few": "{count} pline",
+    "other": "{count} pline"
+  },
+  "drives.row.free": "{space} liberi",
+  "drives.row.full": "plină {percent}",
+  "drives.row.disc": "Disc, {size}",
+  "drives.row.reading": "Citire {rate}",
+  "drives.row.writing": "Scriere {rate}",
+  "drives.col.full": "Plină",
+  "drives.col.size": "Mărime",
+  "drives.list.label": "Unități",
+  "drives.list.desc": "Discurile PC-ului, fiecare cu spațiul lui",
+  "drives.list.none": "Nicio unitate de afișat",
+  "drives.list.short": "Nicio unitate",
+  "drives.sticks.label": "Stickuri USB",
+  "drives.sticks.desc": "Toate stickurile USB, cardurile și discurile externe conectate, cu Scoate",
+  "drives.shares.label": "Unități de rețea",
+  "drives.shares.desc": "Toate unitățile de rețea mapate, cu spațiul lor sau de ce nu pot fi accesate",
+  "drives.shares.none": "Nicio unitate de rețea",
+  "drives.shows": "Arată"
 }

@@ -1,0 +1,28 @@
+{
+  "schedule.allDay": "toată ziua",
+  "schedule.birthday": "Zi de naștere: {name}",
+  "schedule.calendar": "Calendarul {name}",
+  "schedule.days": {
+    "one": "{count} zi",
+    "few": "{count} zile",
+    "other": "{count} de zile"
+  },
+  "schedule.doneAt": "gata la {time}",
+  "schedule.ended": "încheiat",
+  "schedule.events": {
+    "one": "{count} eveniment",
+    "few": "{count} evenimente",
+    "other": "{count} de evenimente"
+  },
+  "schedule.free": "liber {time}",
+  "schedule.freeUntil": "liber până la {time}",
+  "schedule.in": "peste {duration}",
+  "schedule.join": "Participă",
+  "schedule.left": "încă {count}",
+  "schedule.now": "acum",
+  "schedule.nowLeft": "Acum, încă {time}",
+  "schedule.overlaps": "Se suprapune",
+  "schedule.overlapsShort": "suprapus",
+  "schedule.turns": "{name} împlinește {age}",
+  "schedule.until": "până la {day}"
+}

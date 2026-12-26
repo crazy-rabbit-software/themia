@@ -8,7 +8,7 @@
   "widgetsC.scratchpad.clearDrawing": "Wyczyść rysunek",
   "widgetsC.scratchpad.draw": "Rysuj",
   "widgetsC.scratchpad.eraseStrokes": "Wymaż linie",
-  "widgetsC.scratchpad.penSizeTip": "Grubość pióra {size} px",
+  "widgetsC.scratchpad.penSizeTip": "Grubość pisaka {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Pokaż narzędzia",
   "widgetsC.scratchpad.undo": "Cofnij"
 }

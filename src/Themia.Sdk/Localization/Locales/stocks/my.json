@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "တိုးချဲ့ အချိန်များ",
+  "stocks.menu.useTyped": "“{symbol}” ကို သုံးရန်",
   "stocks.setup": "သင်္ကေတ ရွေးပါ",
   "stocks.tab.symbols": "သင်္ကေတ",
   "stocks.timeframe": "အချိန်ကာလ",

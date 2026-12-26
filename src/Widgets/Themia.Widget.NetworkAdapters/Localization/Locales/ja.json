@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "待機中",
+  "networkAdapters.row.link": "リンク {speed}",
+  "networkAdapters.row.inUse": "{percent} 使用中",
+  "networkAdapters.row.session": "このセッションで {moved}",
+  "networkAdapters.col.adapter": "アダプター",
+  "networkAdapters.col.received": "受信",
+  "networkAdapters.col.sent": "送信",
+  "networkAdapters.label": "ネットワーク アダプター",
+  "networkAdapters.desc": "各アダプターの通信速度、アドレス、リンク速度"
 }

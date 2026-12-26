@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "Indicele calității aerului și nivelul lui",
+  "online.air.index.eu": "Indice UE",
+  "online.air.index.us": "Indice SUA",
   "online.air.label": "Calitatea aerului",
-  "online.air.settings.index.auto": "Automat: european în Europa",
+  "online.air.settings.index.auto": "Automat (după locație)",
   "online.air.settings.index.european": "European (EAQI)",
   "online.air.settings.index.label": "Indice",
-  "online.air.settings.index.us": "SUA (AQI)"
+  "online.air.settings.index.us": "SUA (AQI)",
+  "online.air.short": "Aer"
 }

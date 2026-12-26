@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "Mga label",
   "shell.viewBar.typeInline": "Magkakatabi",
   "shell.viewBar.typeSelect": "Pagpipilian",
-  "shell.viewBar.labelsIconAndText": "Icon at teksto",
+  "shell.viewBar.typeDots": "Mga tuldok",
+  "shell.viewBar.typeArrows": "Nakaraan at susunod",
+  "shell.viewBar.typeCycle": "Isang button",
+  "shell.viewBar.labelsIconAndText": "Icon at text",
   "shell.viewBar.labelsIconOnly": "Icon lang",
-  "shell.viewBar.labelsTextOnly": "Teksto lang",
-  "shell.viewBar.pickTip": "{name}\nI-click para pumili ng view"
+  "shell.viewBar.labelsTextOnly": "Text lang",
+  "shell.viewBar.pickTip": "{name}\nI-click para pumili ng view",
+  "shell.viewBar.previous": "Nakaraang view",
+  "shell.viewBar.next": "Susunod na view",
+  "shell.viewBar.previousTip": "Nakaraang view: {name}",
+  "shell.viewBar.nextTip": "Susunod na view: {name}",
+  "shell.viewBar.cycleTip": "{name}\nI-click para sa susunod na view, {next}\nI-right-click para pumili ng view"
 }

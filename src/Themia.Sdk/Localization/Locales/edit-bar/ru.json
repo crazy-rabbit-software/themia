@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "Макет"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "Что показывать",
+  "editBar.page.contentTab": "Содержимое",
+  "editBar.page.layoutTab": "Макет",
+  "editBar.page.errors": "Проблемы",
+  "editBar.page.found": "Найдено: {count}"
 }

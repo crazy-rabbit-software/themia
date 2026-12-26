@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "నా స్థానాన్ని ఉపయోగించు",
+  "shell.place.myLocation": "నా స్థానం",
+  "shell.place.deviceLocating": "మీ స్థానాన్ని కనుగొంటోంది…",
+  "shell.place.deviceDenied": "Windows సెట్టింగ్‌లలో స్థానం ఆఫ్ చేయబడింది",
+  "shell.place.deviceUnavailable": "Windows ప్రస్తుతం మీ స్థానాన్ని కనుగొనలేకపోతోంది",
+  "shell.place.deviceSettings": "స్థాన సెట్టింగ్‌లు"
+}

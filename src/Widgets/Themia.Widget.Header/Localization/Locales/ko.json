@@ -1,2 +1,10 @@
 {
+  "header.label": "머리글",
+  "header.desc": "위젯 위에 놓는 제목",
+  "header.title": "제목",
+  "header.titleDefault": "제목",
+  "header.caption": "캡션",
+  "header.icon": "아이콘",
+  "header.noIcon": "없음",
+  "header.sampleTitle": "나의 하루"
 }

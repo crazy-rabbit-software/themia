@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "वायु गुणवत्ता सूचकांक और उसका स्तर",
+  "online.air.index.eu": "EU सूचकांक",
+  "online.air.index.us": "US सूचकांक",
   "online.air.label": "वायु गुणवत्ता",
-  "online.air.settings.index.auto": "स्वचालित: यूरोप में यूरोपीय",
+  "online.air.settings.index.auto": "स्वचालित (स्थान के अनुसार)",
   "online.air.settings.index.european": "यूरोपीय (EAQI)",
   "online.air.settings.index.label": "सूचकांक",
-  "online.air.settings.index.us": "अमेरिकी (AQI)"
+  "online.air.settings.index.us": "अमेरिकी (AQI)",
+  "online.air.short": "हवा"
 }

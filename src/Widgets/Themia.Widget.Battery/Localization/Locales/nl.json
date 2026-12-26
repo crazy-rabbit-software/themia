@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "Laadniveau",
-  "widget.battery.label": "Batterij"
+  "widget.battery.label": "Batterij",
+  "battery.lead.left": "nog {time}",
+  "battery.lead.toFull": "vol over {time}",
+  "battery.context.lastsUntil": "Gaat mee tot {time}",
+  "battery.context.until": "Tot {time}",
+  "battery.context.fullAt": "Vol om {time}",
+  "battery.context.full": "Vol {time}",
+  "battery.small.fullIn": "Vol over {time}",
+  "battery.state.pluggedIn": "Aangesloten",
+  "battery.aside.used": "{percent} verbruikt",
+  "battery.aside.gained": "{percent} bijgeladen"
 }

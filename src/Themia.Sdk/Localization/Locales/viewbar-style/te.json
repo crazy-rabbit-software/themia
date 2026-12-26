@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "లేబుల్‌లు",
   "shell.viewBar.typeInline": "వరుసగా",
   "shell.viewBar.typeSelect": "ఎంపిక జాబితా",
+  "shell.viewBar.typeDots": "చుక్కలు",
+  "shell.viewBar.typeArrows": "మునుపటి మరియు తదుపరి",
+  "shell.viewBar.typeCycle": "ఒక బటన్",
   "shell.viewBar.labelsIconAndText": "చిహ్నం మరియు వచనం",
   "shell.viewBar.labelsIconOnly": "చిహ్నం మాత్రమే",
   "shell.viewBar.labelsTextOnly": "వచనం మాత్రమే",
-  "shell.viewBar.pickTip": "{name}\nవీక్షణను ఎంచుకోవడానికి క్లిక్ చేయండి"
+  "shell.viewBar.pickTip": "{name}\nవీక్షణను ఎంచుకోవడానికి క్లిక్ చేయండి",
+  "shell.viewBar.previous": "మునుపటి వీక్షణ",
+  "shell.viewBar.next": "తదుపరి వీక్షణ",
+  "shell.viewBar.previousTip": "మునుపటి వీక్షణ: {name}",
+  "shell.viewBar.nextTip": "తదుపరి వీక్షణ: {name}",
+  "shell.viewBar.cycleTip": "{name}\nతదుపరి వీక్షణ {next} కోసం క్లిక్ చేయండి\nవీక్షణను ఎంచుకోవడానికి కుడి-క్లిక్ చేయండి"
 }

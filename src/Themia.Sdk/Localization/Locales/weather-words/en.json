@@ -1,9 +1,5 @@
 {
   "$comment": "[S-21189] What the weather widgets say in the same words: an amount and its chance.",
-  "$englishOnly": [
-    "weatherWords.amountChanceLong",
-    "weatherWords.amountChance"
-  ],
   "weatherWords.amountChanceLong": "{amount}, {chance} chance",
   "weatherWords.amountChance": "{amount}, {chance}"
 }

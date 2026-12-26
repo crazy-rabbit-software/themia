@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Lahat ng account",
+  "accountsBlock.allCaption": "Pati ang mga account na idadagdag mo sa susunod",
+  "accountsBlock.some": "{count} sa {total} account",
+  "accountsBlock.noneFor": "Walang account na naka-sign in para sa {category}",
+  "accountsBlock.signedOut": "Naka-sign out",
+  "accountsBlock.signedOutNote": "Naka-sign out ang isang account na pinili rito",
+  "accountsBlock.off": "Naka-off",
+  "accountsBlock.offFor": "Naka-off para sa {category}",
+  "accountsBlock.with": "{accounts} at {own}",
+  "accountsBlock.partOf": "{count} sa {total}"
+}

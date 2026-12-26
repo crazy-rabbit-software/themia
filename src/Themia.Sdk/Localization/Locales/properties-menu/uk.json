@@ -1,7 +1,7 @@
 {
   "menu.rename": "Перейменувати…",
   "menu.add": "Додати…",
-  "menu.reorderHint": "Перетягни, щоб змінити порядок, або натисни Ctrl+Up чи Ctrl+Down",
+  "menu.reorderHint": "Перетягни, щоб змінити порядок, або натисни Ctrl+↑ чи Ctrl+↓",
   "menu.filter": "Пошук",
   "menu.opensIn": "Відкриває {name}"
 }

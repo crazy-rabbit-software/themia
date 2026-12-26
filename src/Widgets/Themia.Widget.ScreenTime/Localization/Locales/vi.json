@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "Thời gian sử dụng"
+  "screenTime.desc": "Thời gian bạn dùng PC hôm nay, so với những ngày khác",
+  "screenTime.label": "Thời gian sử dụng",
+  "screenTime.short": "Màn hình",
+  "screenTime.styleDays": "7 ngày",
+  "screenTime.styleBar": "Thanh",
+  "screenTime.styleUsual": "7 ngày và mức thường",
+  "screenTime.styleMonth": "30 ngày",
+  "screenTime.styleApps": "Các ngày chia theo ứng dụng"
 }

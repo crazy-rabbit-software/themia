@@ -8,5 +8,8 @@
   "stopwatch.reset": "Tún tò",
   "stopwatch.lapNumber": "Yípo {n}",
   "stopwatch.noLaps": "Kò sí yípo kankan síbẹ̀",
-  "stopwatch.paused": "Ó ti dánudúró"
+  "stopwatch.paused": "Ó ti dánudúró",
+  "stopwatch.lapTime": "Yípo {n}, {time}",
+  "stopwatch.pausedLapTime": "Ó ti dánudúró, yípo {n}, {time}",
+  "stopwatch.pausedLap": "Ó ti dánudúró, yípo {n}"
 }

@@ -35,7 +35,7 @@
   "details.network.sent": "Odesláno od spuštění",
   "details.network.localAddress": "Místní adresa",
   "details.network.publicAddress": "Veřejná adresa",
-  "details.network.checking": "Zjišťuji…",
+  "details.network.checking": "Zjišťuje se…",
   "details.network.noConnection": "Bez připojení",
   "details.network.downRate": "↓ {rate}",
   "details.network.upRate": "↑ {rate}",
@@ -67,6 +67,11 @@
   "details.gpu.clock": "Takt GPU",
   "details.gpu.memoryClock": "Takt paměti",
   "details.settings.gpu.adapter.label": "Adaptér",
+  "details.cpu.speed": "Rychlost",
+  "details.memory.inUse": "Využito",
+  "details.gpu.dedicated": "Vyhrazená paměť",
+  "details.network.download": "Stahování",
+  "details.battery.status": "Stav",
   "details.gpu.adapterMissing": "Vybraný grafický adaptér tu není",
   "details.gpu.noAdapter": "Žádný grafický adaptér ke čtení",
   "details.disk.drive": "Jednotka",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "Kapacita",
   "details.drive.fileSystem": "Systém souborů",
   "details.drive.free": "Volné",
-  "details.drive.used": "Využité"
+  "details.drive.used": "Využité",
+  "details.drive.type": "Typ"
 }

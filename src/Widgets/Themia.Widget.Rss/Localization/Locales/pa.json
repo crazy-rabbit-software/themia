@@ -10,5 +10,11 @@
   "widgetsC.rss.settings.source.label": "ਸਰੋਤ ਦਿਖਾਓ",
   "widgetsC.rss.settings.preview.label": "ਝਲਕ ਦਿਖਾਓ",
   "widgetsC.rss.settings.date.label": "ਮਿਤੀ ਦਿਖਾਓ",
-  "widgetsC.rss.menu.address": "ਪਤਾ"
+  "widgetsC.rss.menu.address": "ਪਤਾ",
+  "rss.head.title": "ਖ਼ਬਰਾਂ",
+  "rss.phrase.today": "ਅੱਜ {count}",
+  "rss.head.headlines": {
+    "one": "{count} ਸੁਰਖ਼ੀ",
+    "other": "{count} ਸੁਰਖ਼ੀਆਂ"
+  }
 }

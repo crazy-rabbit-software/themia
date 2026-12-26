@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "Aranjament"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "Ce afișează",
+  "editBar.page.contentTab": "Conținut",
+  "editBar.page.layoutTab": "Aranjament",
+  "editBar.page.errors": "Probleme",
+  "editBar.page.found": "{count} găsite"
 }

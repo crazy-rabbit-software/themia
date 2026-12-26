@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "فولڈر منتخب کریں",
+  "gallery.choosePicture": "تصویر منتخب کریں",
+  "gallery.count": {
+    "one": "{count} تصویر",
+    "other": "{count} تصاویر"
+  },
   "gallery.folderLabel": "فولڈر",
   "gallery.imageLabel": "تصویر",
   "gallery.modeMany": "کئی تصاویر",
   "gallery.modeOne": "ایک تصویر",
+  "gallery.openOnBing": "Bing پر کھولیں",
   "gallery.recursiveLabel": "ذیلی فولڈرز شامل کریں",
   "gallery.sourceLabel": "ماخذ",
   "widget.gallery.label": "گیلری",
@@ -22,7 +29,7 @@
   "widgetsB.settings.gallery.outlineColour.label": "خاکے کا رنگ",
   "widgetsB.settings.gallery.outlineWidth.label": "خاکے کی موٹائی",
   "widgetsB.settings.gallery.outline.label": "خاکہ",
-  "widgetsB.settings.gallery.rotation.label": "گھماؤ",
+  "widgetsB.settings.gallery.rotation.label": "گردش",
   "widgetsB.settings.gallery.shuffle.label": "بے ترتیب",
   "widgetsB.settings.gallery.slide.label": "سلائیڈ کا وقت",
   "widgetsB.settings.gallery.sourceBing": "Bing کی آج کی تصویر",

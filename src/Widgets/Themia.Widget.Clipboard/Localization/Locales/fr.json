@@ -1,6 +1,10 @@
 {
-  "clipboard.clearHistory": "Effacer l'historique",
-  "widgetsA.catalog.clipboard.description": "Ce que tu as copié récemment",
+  "clipboard.clearHistory": "Effacer l’historique",
+  "clipboard.head.entries": {
+    "one": "{count} élément",
+    "other": "{count} éléments"
+  },
+  "widgetsA.catalog.clipboard.description": "Ce que vous avez copié récemment",
   "widgetsA.catalog.clipboard.label": "Presse-papiers",
   "widgetsA.clipboard.clearConfirm.body": "Tout le contenu de cette liste sera oublié. C’est irréversible, et cela ne change pas ce qui se trouve actuellement dans le presse-papiers.",
   "widgetsA.clipboard.clearConfirm.title": "Effacer l’historique du presse-papiers ?",
@@ -9,5 +13,5 @@
   "widgetsA.clipboard.remove": "Supprimer de l’historique",
   "widgetsA.clipboard.settings.entries.label": "Entrées",
   "widgetsA.clipboard.settings.privacyNote": "Le texte copié reste en mémoire uniquement. Les fichiers et images ne sont jamais lus.",
-  "widgetsA.clipboard.settings.timestamp.label": "Afficher quand c’était copié"
+  "widgetsA.clipboard.settings.timestamp.label": "Afficher l’heure de la copie"
 }

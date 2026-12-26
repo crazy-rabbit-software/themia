@@ -1,8 +1,10 @@
 {
-  "settingsMenu.gameMode": "फ़ुल स्क्रीन में रोकें",
+  "settingsMenu.gameMode": "पूर्ण स्क्रीन ऐप के दौरान रोकें",
   "settingsMenu.findLanguage": "भाषा खोजें",
   "settingsMenu.exportSettings": "सेटिंग्स निर्यात करें",
   "settingsMenu.importSettings": "सेटिंग्स आयात करें",
+  "settingsMenu.exportHolds": "व्यू, विजेट और प्राथमिकताएँ, खाते या नोट्स नहीं।",
+  "settingsMenu.importReplaces": "यह आपकी वर्तमान सेटिंग्स को बदल देता है: हर व्यू और विजेट, रूप और प्राथमिकताएँ।",
   "settingsMenu.resetAll": "सभी सेटिंग्स रीसेट करें…",
   "settingsMenu.reset": "रीसेट करें",
   "settingsMenu.exported": "{file} के रूप में सहेजा गया",

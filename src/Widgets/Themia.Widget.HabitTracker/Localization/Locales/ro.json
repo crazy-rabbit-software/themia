@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}, nefăcut {when}",
   "widgetsB.habits.untitled": "Obicei fără titlu",
   "widgetsB.settings.habits.dataFolder.desc": "Listele de obiceiuri sunt păstrate pe acest PC în habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Folder de date"
+  "widgetsB.settings.habits.dataFolder.label": "Folder de date",
+  "habitTracker.runBest": "{units}, cea mai bună serie de până acum",
+  "habitTracker.styleWeek": "Săptămână",
+  "habitTracker.styleRun": "Serie",
+  "habitTracker.styleChecks": "Bife mari"
 }

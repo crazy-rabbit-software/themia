@@ -1,10 +1,12 @@
 {
   "styles.audioVisualizer.bars": "બાર",
-  "styles.audioVisualizer.desc": "આ પીસી જે વગાડે છે તે તરંગ, બાર અથવા વલય તરીકે",
+  "styles.audioVisualizer.desc": "આ PC જે વગાડે છે તે, ગતિશીલ તરંગ, બાર અથવા વલય તરીકે",
   "styles.audioVisualizer.label": "ઑડિયો વિઝ્યુઅલાઇઝર",
   "styles.audioVisualizer.quiet": "શાંત",
   "styles.audioVisualizer.ring": "વલય",
   "styles.audioVisualizer.showPlaying": "શું વાગી રહ્યું છે",
   "styles.audioVisualizer.wave": "તરંગ",
-  "widgetsC.visualizer.unavailable": "ઑડિયો આઉટપુટ અનુપલબ્ધ"
+  "widgetsC.visualizer.unavailable": "ઑડિયો આઉટપુટ અનુપલબ્ધ",
+  "widgetsC.visualizer.unavailableShort": "ઑડિયો આઉટપુટ નથી",
+  "widgetsC.visualizer.unavailableLeast": "ઑડિયો નથી"
 }

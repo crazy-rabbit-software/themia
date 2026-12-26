@@ -1,8 +1,9 @@
 {
   "stocks.extendedHours": "বর্ধিত সময়",
+  "stocks.menu.useTyped": "“{symbol}” ব্যবহার করুন",
   "stocks.setup": "একটি প্রতীক বেছে নিন",
   "stocks.tab.symbols": "প্রতীক",
-  "stocks.timeframe": "সময়সীমা",
+  "stocks.timeframe": "সময়কাল",
   "widgetsC.stocks.noQuote": "এই প্রতীকের কোনো দর নেই",
   "widgetsC.stocks.notSymbol": "\"{symbol}\" কোনো প্রতীক নয়",
   "widgetsC.stocks.period.days": {

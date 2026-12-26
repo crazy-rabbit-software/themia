@@ -1,2 +1,10 @@
 {
+  "header.label": "Antet",
+  "header.desc": "Un titlu deasupra widgeturilor tale",
+  "header.title": "Titlu",
+  "header.titleDefault": "Titlu",
+  "header.caption": "Subtitlu",
+  "header.icon": "Pictogramă",
+  "header.noIcon": "Niciuna",
+  "header.sampleTitle": "Ziua mea"
 }

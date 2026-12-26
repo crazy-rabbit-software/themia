@@ -8,5 +8,8 @@
   "stopwatch.reset": "Zurücksetzen",
   "stopwatch.lapNumber": "Runde {n}",
   "stopwatch.noLaps": "Noch keine Runden",
-  "stopwatch.paused": "Angehalten"
+  "stopwatch.paused": "Angehalten",
+  "stopwatch.lapTime": "Runde {n}, {time}",
+  "stopwatch.pausedLapTime": "Angehalten, Runde {n}, {time}",
+  "stopwatch.pausedLap": "Angehalten, Runde {n}"
 }

@@ -9,6 +9,7 @@
   "widgetsA.calendar.color.yellow": "Galben",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "Calendarul nu a putut fi citit. Vezi themia.log.",
+  "widgetsA.calendar.settings.calendars": "Calendare",
   "widgetsA.calendar.settings.colorAuto": "Automat",
   "widgetsA.calendar.settings.colorOf": "Culoarea {name}",
   "widgetsA.calendar.settings.colors": "Culorile calendarelor",

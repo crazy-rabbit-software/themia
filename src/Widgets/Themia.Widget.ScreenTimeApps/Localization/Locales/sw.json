@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "Programu za muda wa skrini",
+  "screenTimeApps.desc": "Programu zilizotumia muda wako wa skrini, zilizotumiwa zaidi kwanza",
+  "screenTimeApps.short": "Programu",
+  "screenTimeApps.styleBars": "Aikoni na pau",
+  "screenTimeApps.styleColumns": "Safu wima",
+  "screenTimeApps.styleSplit": "Upau mmoja uliogawanywa",
+  "screenTimeApps.styleGauge": "Geji iliyogawanywa",
+  "screenTimeApps.styleAreas": "Maeneo"
 }

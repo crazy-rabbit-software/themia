@@ -10,5 +10,11 @@
   "widgetsC.rss.settings.source.label": "Onyesha chanzo",
   "widgetsC.rss.settings.preview.label": "Onyesha onyesho la kuchungulia",
   "widgetsC.rss.settings.date.label": "Onyesha tarehe",
-  "widgetsC.rss.menu.address": "Anwani"
+  "widgetsC.rss.menu.address": "Anwani",
+  "rss.head.title": "Habari",
+  "rss.phrase.today": "{count} leo",
+  "rss.head.headlines": {
+    "one": "Kichwa cha habari {count}",
+    "other": "Vichwa vya habari {count}"
+  }
 }

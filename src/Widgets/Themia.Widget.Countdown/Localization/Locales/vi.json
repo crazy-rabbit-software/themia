@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "Ngày · Giờ · Phút · Giây",
   "widgetsA.countdown.fullDateTime": "{date} lúc {time}",
   "widgetsA.countdown.justNow": "vừa xong",
+  "widgetsA.countdown.menu.date": "Ngày",
+  "widgetsA.countdown.menu.nameTooLong": "Tối đa {max} ký tự",
+  "widgetsA.countdown.menu.time": "Giờ",
   "widgetsA.countdown.settings.format.label": "Định dạng",
   "widgetsA.countdown.settings.name.label": "Tên",
   "widgetsA.countdown.untitled": "Không có tên"

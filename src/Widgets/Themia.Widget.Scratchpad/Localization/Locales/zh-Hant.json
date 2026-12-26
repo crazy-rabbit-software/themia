@@ -8,7 +8,7 @@
   "widgetsC.scratchpad.clearDrawing": "清除繪圖",
   "widgetsC.scratchpad.draw": "繪製",
   "widgetsC.scratchpad.eraseStrokes": "清除筆畫",
-  "widgetsC.scratchpad.penSizeTip": "筆觸大小 {size} px",
+  "widgetsC.scratchpad.penSizeTip": "畫筆粗細 {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "顯示工具",
   "widgetsC.scratchpad.undo": "復原"
 }

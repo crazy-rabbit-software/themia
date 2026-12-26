@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "Espaço e sistema de arquivos de uma unidade, inclusive mapeadas",
-  "drives.drive.label": "Unidade"
+  "drives.drive.label": "Unidade",
+  "drives.usbStick.label": "Pendrive",
+  "drives.usbStick.desc": "Um pendrive, cartão ou disco externo: o espaço dele, com Ejetar",
+  "drives.networkDrive.label": "Unidade de rede",
+  "drives.networkDrive.desc": "Uma unidade de rede mapeada: o espaço dela ou por que não pode ser acessada",
+  "drives.nothingPlugged": "Nada conectado",
+  "drives.noShare": "Nenhuma unidade de rede",
+  "drives.first": "A primeira disponível",
+  "drives.shows": "Mostra",
+  "drive.lead.free": "{space} livres",
+  "drive.context.of": "de {space}",
+  "drive.used.alone": "usados",
+  "drive.context.used": "{space} usados"
 }

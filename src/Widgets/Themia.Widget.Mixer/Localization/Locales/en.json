@@ -1,14 +1,4 @@
 {
-  "$englishOnly": [
-    "mixer.countPlaying",
-    "mixer.head.playing",
-    "mixer.noOutput",
-    "mixer.noSound",
-    "mixer.noneShort",
-    "mixer.notAvailable",
-    "mixer.notConnected",
-    "mixer.playingWord"
-  ],
   "mixer.cfg.activeLabel": "Only apps playing now",
   "mixer.cfg.iconsLabel": "App icons",
   "mixer.cfg.systemLabel": "System sounds",

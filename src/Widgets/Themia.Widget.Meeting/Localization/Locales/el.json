@@ -1,3 +1,14 @@
 {
-  "meeting.none": "Τίποτα δεν έρχεται"
+  "nextMeeting.showPlace": "Τοποθεσία",
+  "meeting.none": "Κανένα επερχόμενο συμβάν",
+  "upNext.setup.sentence": "Πρόσθεσε έναν λογαριασμό για να εμφανιστεί το επόμενο συμβάν σου",
+  "meetings.single.label": "Επόμενο συμβάν",
+  "meetings.single.desc": "Το επόμενο συμβάν σου ή ένα που διαλέγεις: πότε, πού, με ποιους, οι σημειώσεις του και κουμπί συμμετοχής",
+  "meetings.which": "Συμβάν που εμφανίζεται",
+  "meetings.which.next": "Το επόμενο συμβάν",
+  "meetings.which.gone": "Ένα συμβάν που έχει λήξει",
+  "meeting.left": "απομένουν {time}",
+  "meeting.detail.organizer": "Διοργάνωση",
+  "meeting.detail.notes": "Σημειώσεις",
+  "meeting.picked": "Συμβάν"
 }

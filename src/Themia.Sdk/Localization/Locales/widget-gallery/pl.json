@@ -1,0 +1,42 @@
+{
+  "widgetGallery.entry": "Galeria widżetów",
+  "widgetGallery.categories": "Kategorie",
+  "widgetGallery.results": "Wyniki",
+  "widgetGallery.hint": "Kliknij lub przeciągnij widżet, aby go dodać",
+  "widgetGallery.hintShort": "Kliknij lub przeciągnij",
+  "widgetGallery.cards": "Karty",
+  "widgetGallery.edit": "Edytuj galerię",
+  "widgetGallery.editDone": "Zakończ edycję",
+  "widgetGallery.editSave": "Zapisz",
+  "widgetGallery.editUndo": "Cofnij",
+  "widgetGallery.editRedo": "Ponów",
+  "widgetGallery.editAddColumn": "Dodaj kolumnę",
+  "widgetGallery.editRemoveColumn": "Usuń kolumnę",
+  "widgetGallery.editColumnEdge": "Przeciągnij, aby ustawić szerokość kolumny",
+  "widgetGallery.editColumnWidth": "Szerokość kolumny w blokach",
+  "widgetGallery.editNarrower": "O blok węższa",
+  "widgetGallery.editWider": "O blok szersza",
+  "widgetGallery.editBlocks": {
+    "one": "{count} blok",
+    "few": "{count} bloki",
+    "many": "{count} bloków",
+    "other": "{count} bloku"
+  },
+  "widgetGallery.editAddSection": "Dodaj sekcję",
+  "widgetGallery.editRemoveSection": "Usuń sekcję",
+  "widgetGallery.editSectionUp": "Przenieś sekcję w górę",
+  "widgetGallery.editSectionDown": "Przenieś sekcję w dół",
+  "widgetGallery.editTitle": "Tytuł sekcji",
+  "widgetGallery.editAddWidget": "Dodaj widżet",
+  "widgetGallery.editRemoveWidget": "Usuń widżet",
+  "widgetGallery.editResize": "Przeciągnij, aby zmienić rozmiar",
+  "widgetGallery.editNotPlaced": "Jeszcze nie umieszczono",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} niezapisana zakładka",
+    "few": "{count} niezapisane zakładki",
+    "many": "{count} niezapisanych zakładek",
+    "other": "{count} niezapisanej zakładki"
+  },
+  "widgetGallery.editSaved": "Zapisano",
+  "widgetGallery.editNoSource": "Na tym komputerze nie ma drzewa źródeł"
+}

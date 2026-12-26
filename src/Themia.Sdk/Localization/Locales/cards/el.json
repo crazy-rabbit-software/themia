@@ -1,0 +1,7 @@
+{
+  "cards.andMore": "{name} και {count} ακόμη",
+  "cards.apps": {
+    "one": "{count} εφαρμογή",
+    "other": "{count} εφαρμογές"
+  }
+}

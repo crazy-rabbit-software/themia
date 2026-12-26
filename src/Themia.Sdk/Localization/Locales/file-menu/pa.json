@@ -1,7 +1,7 @@
 {
   "folderMenu.chooseAnotherApp": "ਕੋਈ ਹੋਰ ਐਪ ਚੁਣੋ",
   "folderMenu.compressToZip": "ZIP ਫ਼ਾਈਲ ਵਿੱਚ ਸੰਕੁਚਿਤ ਕਰੋ",
-  "folderMenu.copyAsPath": "ਮਾਰਗ ਵਜੋਂ ਕਾਪੀ ਕਰੋ",
+  "folderMenu.copyAsPath": "ਪਾਥ ਵਜੋਂ ਕਾਪੀ ਕਰੋ",
   "folderMenu.openInNewWindow": "ਨਵੀਂ ਵਿੰਡੋ ਵਿੱਚ ਖੋਲ੍ਹੋ",
   "folderMenu.openWith": "ਇਸ ਨਾਲ ਖੋਲ੍ਹੋ",
   "folderMenu.pinToQuickAccess": "ਤੁਰੰਤ ਪਹੁੰਚ ’ਤੇ ਪਿੰਨ ਕਰੋ",
@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "ਹਮੇਸ਼ਾ ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਰੱਖੋ",
   "widgetsB.folder.moreOptions": "ਹੋਰ ਵਿਕਲਪ ਦਿਖਾਓ",
   "widgetsB.folder.new": "ਨਵਾਂ",
-  "ctxMenu.folder": "ਫੋਲਡਰ"
+  "ctxMenu.folder": "ਫੋਲਡਰ",
+  "shell.menu.editMode": "ਸੰਪਾਦਨ ਮੋਡ",
+  "desktop.menu.pasteShortcut": "ਸ਼ਾਰਟਕੱਟ ਪੇਸਟ ਕਰੋ",
+  "desktop.drop.copy": "ਇੱਥੇ ਕਾਪੀ ਕਰੋ",
+  "desktop.drop.move": "ਇੱਥੇ ਲਿਆਓ",
+  "desktop.drop.shortcuts": "ਇੱਥੇ ਸ਼ਾਰਟਕੱਟ ਬਣਾਓ",
+  "desktop.menu.newShortcut": "ਸ਼ਾਰਟਕੱਟ",
+  "desktop.menu.displaySettings": "ਡਿਸਪਲੇ ਸੈਟਿੰਗਾਂ",
+  "desktop.menu.personalise": "ਨਿੱਜੀ ਬਣਾਓ",
+  "desktop.menu.openInTerminal": "ਟਰਮੀਨਲ ਵਿੱਚ ਖੋਲ੍ਹੋ"
 }

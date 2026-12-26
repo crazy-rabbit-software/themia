@@ -5,6 +5,7 @@
   "barMenus.viewBar": "Görünüm çubuğu",
   "barMenus.viewBar.position": "Konum",
   "barMenus.viewBar.size": "Boyut",
+  "barMenus.viewBar.onBar": "Çubuktaki görünümler",
   "barMenus.view.deleteQuestion": "“{name}” silinsin mi?",
-  "barMenus.view.deleteDetail": "Widget'ları da onunla birlikte silinir ({widgets}). Geri al hepsini geri getirir."
+  "barMenus.view.deleteDetail": "Pencere öğeleri de onunla birlikte silinir ({widgets}). Geri al hepsini geri getirir."
 }

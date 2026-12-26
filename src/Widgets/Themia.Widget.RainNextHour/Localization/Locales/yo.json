@@ -1,5 +1,11 @@
 {
   "online.rain.label": "Òjò ní wákàtí tó ń bọ̀",
   "online.rain.desc": "Ìgbà tí òjò bá bẹ̀rẹ̀ tàbí dá, ní ìgbésẹ̀ ìṣẹ́jú {minutes}",
-  "online.rain.outdated": "Kò sí àsọtẹ́lẹ̀ fún wákàtí tó ń bọ̀"
+  "online.rain.outdated": "Kò sí àsọtẹ́lẹ̀ fún wákàtí tó ń bọ̀",
+  "rain.word": "Òjò",
+  "rain.dry": "Kò sí òjò",
+  "rain.dryForSpan": "Kò sí òjò fún {span}",
+  "rain.stopsIn": "Yóò dá ní {span}",
+  "rain.startsIn": "Yóò bẹ̀rẹ̀ ní {span}",
+  "rain.orLonger": "{span} tàbí jù bẹ́ẹ̀ lọ"
 }

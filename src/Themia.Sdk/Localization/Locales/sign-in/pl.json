@@ -1,1 +1,3 @@
-{}
+{
+  "signIn.noLoopbackPort": "Żaden z portów, na które może wrócić to logowanie, nie jest wolny. Zamknij to, co ich używa, i zacznij od nowa."
+}

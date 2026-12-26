@@ -8,5 +8,8 @@
   "stopwatch.reset": "Đặt lại",
   "stopwatch.lapNumber": "Vòng {n}",
   "stopwatch.noLaps": "Chưa có vòng nào",
-  "stopwatch.paused": "Đã tạm dừng"
+  "stopwatch.paused": "Đã tạm dừng",
+  "stopwatch.lapTime": "Vòng {n}, {time}",
+  "stopwatch.pausedLapTime": "Đã tạm dừng, vòng {n}, {time}",
+  "stopwatch.pausedLap": "Đã tạm dừng, vòng {n}"
 }

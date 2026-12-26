@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "പുതുക്കുക · {age} അപ്ഡേറ്റ് ചെയ്തു",
+  "kit.accountsGone": "ഈ വിജറ്റ് വായിച്ചിരുന്ന അക്കൗണ്ടുകൾ ഇപ്പോൾ സൈൻ ഇൻ ചെയ്തിട്ടില്ല.",
+  "kit.categoryOff": "ഈ വിജറ്റ് വായിക്കുന്ന അക്കൗണ്ടുകൾക്ക് ഇത് ഓഫാക്കിയിരിക്കുന്നു: Themia അവയ്ക്കായി ഇത് സമന്വയിപ്പിക്കുന്നില്ല.",
+  "kit.signInAgain": "ഇത് ഇവിടെ കാണാൻ {account}-ൽ വീണ്ടും സൈൻ ഇൻ ചെയ്യുക.",
+  "kit.allSignInAgain": "ഇവ ഇവിടെ കാണാൻ ഈ അക്കൗണ്ടുകളിൽ വീണ്ടും സൈൻ ഇൻ ചെയ്യുക.",
+  "kit.forbidden": "ഇത് വായിക്കാൻ ഈ അക്കൗണ്ടുകൾ ഈ വിജറ്റിനെ അനുവദിച്ചില്ല.",
+  "kit.retryAt": "{state} · {time}-ന് വീണ്ടും ചോദിക്കും",
   "kit.problemSeveral": "{name}-ഉം മറ്റ് {count} എണ്ണവും ലോഡ് ചെയ്യാനായില്ല",
+  "kit.rows": "വരികൾ",
+  "kit.lines": "ഓരോ വരിയിലെയും ലൈനുകൾ",
+  "kit.linesOne": "ഒന്ന്",
+  "kit.linesTwo": "രണ്ട്",
+  "kit.density": "സാന്ദ്രത",
+  "kit.densityRegular": "സാധാരണ",
+  "kit.densityCompact": "ഒതുക്കമുള്ളത്",
+  "kit.densityDense": "ഇടതൂർന്നത്",
+  "kit.columns": "കോളങ്ങൾ",
+  "kit.unitRows": {
+    "one": "{count} വരി",
+    "other": "{count} വരികൾ"
+  },
+  "kit.unitColumns": {
+    "one": "{count} കോളം",
+    "other": "{count} കോളങ്ങൾ"
+  },
+  "kit.unitLines": {
+    "one": "{count} ലൈൻ",
+    "other": "{count} ലൈനുകൾ"
+  },
+  "kit.unitItems": {
+    "one": "{count} ഇനം",
+    "other": "{count} ഇനങ്ങൾ"
+  },
+  "kit.unitDays": {
+    "one": "{count} ദിവസം",
+    "other": "{count} ദിവസം"
+  },
+  "kit.unitHours": {
+    "one": "{count} മണിക്കൂർ",
+    "other": "{count} മണിക്കൂർ"
+  },
+  "kit.headSearch": "തിരയുക",
+  "kit.headCloseSearch": "തിരയൽ അടയ്ക്കുക",
+  "kit.headNoMatch": "ഒന്നും പൊരുത്തപ്പെടുന്നില്ല.",
+  "kit.headPlace": "ടൈറ്റിൽ ബാർ",
+  "kit.headPlaceTop": "മുകളിൽ",
+  "kit.headPlaceBottom": "താഴെ",
+  "kit.headPlaceHidden": "മറച്ചത്",
+  "kit.headIcon": "ടൈറ്റിൽ ബാർ ഐക്കൺ",
+  "kit.headRollUpOnClick": "ക്ലിക്ക് ചെയ്യുമ്പോൾ ചുരുട്ടുക",
+  "kit.headHiddenWhy": "ടൈറ്റിൽ ബാർ മറച്ചിരിക്കുന്നു.",
   "kit.fullScreen": "ഫുൾ സ്ക്രീൻ",
   "kit.exitFullScreen": "ഫുൾ സ്ക്രീനിൽ നിന്ന് പുറത്തുകടക്കുക"
 }

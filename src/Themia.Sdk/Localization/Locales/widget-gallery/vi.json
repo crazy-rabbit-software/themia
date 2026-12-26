@@ -1,0 +1,36 @@
+{
+  "widgetGallery.entry": "Thư viện tiện ích",
+  "widgetGallery.categories": "Danh mục",
+  "widgetGallery.results": "Kết quả",
+  "widgetGallery.hint": "Nhấp hoặc kéo một tiện ích để thêm",
+  "widgetGallery.hintShort": "Nhấp hoặc kéo để thêm",
+  "widgetGallery.cards": "Thẻ",
+  "widgetGallery.edit": "Sửa thư viện",
+  "widgetGallery.editDone": "Sửa xong",
+  "widgetGallery.editSave": "Lưu",
+  "widgetGallery.editUndo": "Hoàn tác",
+  "widgetGallery.editRedo": "Làm lại",
+  "widgetGallery.editAddColumn": "Thêm cột",
+  "widgetGallery.editRemoveColumn": "Gỡ bỏ cột",
+  "widgetGallery.editColumnEdge": "Kéo để đặt độ rộng cột",
+  "widgetGallery.editColumnWidth": "Độ rộng cột theo khối",
+  "widgetGallery.editNarrower": "Hẹp hơn một khối",
+  "widgetGallery.editWider": "Rộng hơn một khối",
+  "widgetGallery.editBlocks": {
+    "other": "{count} khối"
+  },
+  "widgetGallery.editAddSection": "Thêm phần",
+  "widgetGallery.editRemoveSection": "Gỡ bỏ phần",
+  "widgetGallery.editSectionUp": "Chuyển phần lên",
+  "widgetGallery.editSectionDown": "Chuyển phần xuống",
+  "widgetGallery.editTitle": "Tiêu đề phần",
+  "widgetGallery.editAddWidget": "Thêm tiện ích",
+  "widgetGallery.editRemoveWidget": "Gỡ bỏ tiện ích",
+  "widgetGallery.editResize": "Kéo để đổi kích thước",
+  "widgetGallery.editNotPlaced": "Chưa đặt",
+  "widgetGallery.editUnsaved": {
+    "other": "{count} tab chưa lưu"
+  },
+  "widgetGallery.editSaved": "Đã lưu",
+  "widgetGallery.editNoSource": "Cây mã nguồn không có trên PC này"
+}

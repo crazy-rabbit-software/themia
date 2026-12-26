@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Melahu",
+  "networkAdapters.row.link": "Pautan {speed}",
+  "networkAdapters.row.inUse": "{percent} digunakan",
+  "networkAdapters.row.session": "{moved} sesi ini",
+  "networkAdapters.col.adapter": "Penyesuai",
+  "networkAdapters.col.received": "Diterima",
+  "networkAdapters.col.sent": "Dihantar",
+  "networkAdapters.label": "Penyesuai rangkaian",
+  "networkAdapters.desc": "Kadar, alamat dan kelajuan pautan setiap penyesuai"
 }

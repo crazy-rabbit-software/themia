@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "ช่วงเวลาซื้อขายพิเศษ",
+  "stocks.menu.useTyped": "ใช้ “{symbol}”",
   "stocks.setup": "เลือกสัญลักษณ์",
   "stocks.tab.symbols": "สัญลักษณ์",
   "stocks.timeframe": "กรอบเวลา",

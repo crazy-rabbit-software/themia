@@ -6,5 +6,17 @@
   "widgetsA.catalog.contacts.description": "మీ Microsoft మరియు CardDAV చిరునామా పుస్తకాల నుండి వ్యక్తులు",
   "widgetsA.contacts.none": "పరిచయాలు లేవు",
   "widgetsA.contacts.readFailed": "పరిచయాలను చదవడం సాధ్యం కాలేదు. themia.log చూడండి.",
-  "contacts.setup.sentence": "మీ పరిచయాలను చూపడానికి ఖాతాను జోడించండి"
+  "contacts.setup.sentence": "మీ పరిచయాలను చూపడానికి ఖాతాను జోడించండి",
+  "contacts.setup.person": "వ్యక్తిని ఎంచుకోండి",
+  "contacts.part.role": "హోదా",
+  "contacts.part.company": "కంపెనీ",
+  "contacts.pick": "ఎవరినీ ఎంచుకోలేదు",
+  "contacts.single.label": "పరిచయం",
+  "contacts.single.desc": "రాయడానికి లేదా కాల్ చేయడానికి మీరు ఎంచుకున్న ఒక వ్యక్తి",
+  "contacts.write": "రాయి",
+  "contacts.noWays": "ఫోన్ లేదా ఇమెయిల్ లేదు",
+  "contacts.head.people": {
+    "one": "{count} వ్యక్తి",
+    "other": "{count} వ్యక్తులు"
+  }
 }

@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "ਤੁਰੰਤ ਸੈਟਿੰਗ",
+  "toggles.kind.desc": "Windows ਦੀ ਇੱਕ ਤੁਰੰਤ ਸੈਟਿੰਗ ਨੂੰ ਉੱਥੇ ਹੀ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰਦਾ ਹੈ",
+  "toggles.target.label": "ਕੀ ਬਦਲਦਾ ਹੈ",
   "toggles.wifi.label": "Wi-Fi ਚਾਲੂ/ਬੰਦ",
   "toggles.wifi.desc": "Wi-Fi ਰੇਡੀਓ ਨੂੰ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰਦਾ ਹੈ",
   "toggles.bluetooth.label": "Bluetooth ਚਾਲੂ/ਬੰਦ",

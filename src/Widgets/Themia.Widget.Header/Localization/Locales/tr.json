@@ -1,2 +1,10 @@
 {
+  "header.label": "Başlık",
+  "header.desc": "Pencere öğelerinizin üzerinde bir başlık",
+  "header.title": "Başlık",
+  "header.titleDefault": "Başlık",
+  "header.caption": "Alt yazı",
+  "header.icon": "Simge",
+  "header.noIcon": "Yok",
+  "header.sampleTitle": "Günüm"
 }

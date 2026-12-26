@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "ഒരു ഫോൾഡർ തിരഞ്ഞെടുക്കുക",
+  "gallery.choosePicture": "ഒരു ചിത്രം തിരഞ്ഞെടുക്കുക",
+  "gallery.count": {
+    "one": "{count} ചിത്രം",
+    "other": "{count} ചിത്രങ്ങൾ"
+  },
   "gallery.folderLabel": "ഫോൾഡർ",
   "gallery.imageLabel": "ചിത്രം",
   "gallery.modeMany": "പല ചിത്രങ്ങൾ",
   "gallery.modeOne": "ഒരു ചിത്രം",
+  "gallery.openOnBing": "Bing-ൽ തുറക്കുക",
   "gallery.recursiveLabel": "ഉപഫോൾഡറുകൾ ഉൾപ്പെടുത്തുക",
   "gallery.sourceLabel": "ഉറവിടം",
   "widget.gallery.label": "ഗാലറി",

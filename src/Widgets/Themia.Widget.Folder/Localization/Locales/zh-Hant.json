@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "路徑",
   "folderMenu.shellFailed": "Windows 無法對此項目執行該動作。",
   "folderMenu.zipFailed": "無法建立 ZIP 檔案。",
   "folder.colModified": "修改日期",
@@ -36,9 +37,61 @@
   "widgetsB.settings.folder.reverse.label": "反向排序",
   "widgetsB.settings.folder.sortBy.label": "排序方式",
   "recentFiles.remove": "從清單中移除",
+  "fileList.dateOpened": "開啟日期",
+  "fileList.colOpened": "開啟時間",
   "recentFiles.desc": "您最近開啟的檔案",
   "recentFiles.empty": "最近沒有開啟任何內容",
   "recentFiles.label": "最近的檔案",
   "recentFiles.unreadable": "無法讀取 Windows 的最近使用項目",
-  "fileQuery.subfolders": "包含子資料夾"
+  "recentFiles.source": "Windows 列為最近開啟的檔案",
+  "fileQuery.label": "檔案查詢",
+  "fileQuery.desc": "在您選擇的資料夾中，名稱符合模式的檔案，例如所有 .pptx",
+  "fileQuery.setup": "選擇搜尋位置和要顯示的檔案",
+  "fileQuery.setup.folders": "選擇要搜尋的資料夾",
+  "fileQuery.setup.files": "指定要顯示的檔案，例如 *.pptx",
+  "fileQuery.lookIn": "搜尋位置",
+  "fileQuery.lookIn.empty": "尚無資料夾",
+  "fileQuery.lookIn.add": "新增資料夾…",
+  "fileQuery.files": "檔案",
+  "fileQuery.files.empty": "輸入要顯示的檔案，例如 *.pptx",
+  "fileQuery.files.invalid": "檔案名稱不能包含 \\ / : \" < > 或 |",
+  "fileQuery.files.tooMany": "不能超過 20 個模式",
+  "fileQuery.files.tooLong": "不能超過 400 個字元",
+  "fileQuery.failed": "搜尋失敗",
+  "fileQuery.nothing": "沒有相符的檔案",
+  "fileQuery.nothing.capped": "搜尋達到上限前沒有找到相符項目",
+  "fileQuery.capped": "搜尋已達上限：可能還有更多",
+  "fileQuery.capped.tip": "搜尋會在 5,000 個檔案或 20,000 個資料夾時停止。請選擇較少的資料夾，或更精確地指定檔案名稱。",
+  "fileQuery.more": {
+    "other": "還有 {count} 個檔案"
+  },
+  "fileQuery.missing": {
+    "other": "找不到 {count} 個資料夾"
+  },
+  "fileQuery.missing.tip": "其中一個搜尋的資料夾目前不存在。檔案來自其他資料夾。",
+  "fileQuery.subfolders": "包含子資料夾",
+  "folder.changedToday": {
+    "other": "今天變更了 {files} 個"
+  },
+  "folder.empty": "此資料夾是空的",
+  "folder.items": {
+    "other": "{items} 個項目"
+  },
+  "folder.items.many": "{count}+ 個項目",
+  "folder.items.none": "空的",
+  "folder.choose": "選擇資料夾",
+  "folder.notFound": "找不到資料夾 {folder}",
+  "fileQuery.inFolder": "{files} · {folder}",
+  "fileQuery.inFolders": {
+    "other": "{count} 個資料夾中的 {files}"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint 檔案",
+  "fileQuery.kind.excel": "Excel 檔案",
+  "fileQuery.kind.word": "Word 檔案",
+  "fileQuery.kind.pdf": "PDF 檔案",
+  "fileQuery.kind.text": "文字檔案",
+  "fileQuery.kind.jpg": "JPG 檔案",
+  "fileQuery.kind.png": "PNG 檔案",
+  "fileQuery.kind.other": "{extension} 檔案",
+  "fileQuery.missing.one": "找不到 {folder}"
 }

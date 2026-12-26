@@ -6,5 +6,17 @@
   "widgetsA.catalog.contacts.description": "Άτομα από τα βιβλία διευθύνσεων Microsoft και CardDAV",
   "widgetsA.contacts.none": "Καμία επαφή",
   "widgetsA.contacts.readFailed": "Δεν ήταν δυνατή η ανάγνωση των επαφών. Δες το themia.log.",
-  "contacts.setup.sentence": "Πρόσθεσε έναν λογαριασμό για να εμφανιστούν οι επαφές σου"
+  "contacts.setup.sentence": "Πρόσθεσε έναν λογαριασμό για να εμφανιστούν οι επαφές σου",
+  "contacts.setup.person": "Διάλεξε ένα άτομο",
+  "contacts.part.role": "Ρόλος",
+  "contacts.part.company": "Εταιρεία",
+  "contacts.pick": "Κανένα άτομο",
+  "contacts.single.label": "Επαφή",
+  "contacts.single.desc": "Ένα άτομο που διαλέγεις, για να του γράψεις ή να το καλέσεις",
+  "contacts.write": "Γράψε",
+  "contacts.noWays": "Χωρίς τηλέφωνο ή email",
+  "contacts.head.people": {
+    "one": "{count} άτομο",
+    "other": "{count} άτομα"
+  }
 }

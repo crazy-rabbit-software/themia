@@ -1,10 +1,12 @@
 {
   "styles.audioVisualizer.bars": "میله‌ها",
   "styles.audioVisualizer.desc": "آنچه این رایانه پخش می‌کند، به شکل موج، میله یا حلقه",
-  "styles.audioVisualizer.label": "نمایشگر صدا",
+  "styles.audioVisualizer.label": "تصویرساز صدا",
   "styles.audioVisualizer.quiet": "بی‌صدا",
   "styles.audioVisualizer.ring": "حلقه",
   "styles.audioVisualizer.showPlaying": "آنچه پخش می‌شود",
   "styles.audioVisualizer.wave": "موج",
-  "widgetsC.visualizer.unavailable": "خروجی صدا در دسترس نیست"
+  "widgetsC.visualizer.unavailable": "خروجی صدا در دسترس نیست",
+  "widgetsC.visualizer.unavailableShort": "خروجی صدا نیست",
+  "widgetsC.visualizer.unavailableLeast": "صدایی نیست"
 }

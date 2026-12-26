@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "Walang nakasaksak"
+  "drives.nothing": "Walang nakasaksak",
+  "drives.head.almostFull": {
+    "one": "{count} halos puno",
+    "other": "{count} halos puno"
+  },
+  "drives.head.full": {
+    "one": "{count} puno",
+    "other": "{count} puno"
+  },
+  "drives.row.free": "{space} libre",
+  "drives.row.full": "{percent} puno",
+  "drives.row.disc": "Disc, {size}",
+  "drives.row.reading": "Nagbabasa {rate}",
+  "drives.row.writing": "Nagsusulat {rate}",
+  "drives.col.full": "Puno",
+  "drives.col.size": "Laki",
+  "drives.list.label": "Mga drive",
+  "drives.list.desc": "Ang mga disk at disc ng PC, bawat isa ay may espasyo nito",
+  "drives.list.none": "Walang maipapakitang drive",
+  "drives.list.short": "Walang drive",
+  "drives.sticks.label": "Mga USB stick",
+  "drives.sticks.desc": "Bawat nakasaksak na USB stick, card at external disk, na may I-eject",
+  "drives.shares.label": "Mga network drive",
+  "drives.shares.desc": "Bawat naka-map na network drive, na may espasyo nito o kung bakit hindi ito maabot",
+  "drives.shares.none": "Walang network drive",
+  "drives.shows": "Ipinapakita"
 }

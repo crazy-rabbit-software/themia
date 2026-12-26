@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "Horario ampliado",
+  "stocks.menu.useTyped": "Usar «{symbol}»",
   "stocks.setup": "Elige un símbolo",
   "stocks.tab.symbols": "Símbolo",
   "stocks.timeframe": "Periodo",

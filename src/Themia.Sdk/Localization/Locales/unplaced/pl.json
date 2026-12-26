@@ -1,0 +1,11 @@
+{
+  "unplaced.page.name": "Nierozmieszczone ikony",
+  "unplaced.page.title": "Brak w: {view}",
+  "unplaced.page.search": "Wyszukaj ikony",
+  "unplaced.badge": {
+    "one": "{count} ikony pulpitu nie ma w tym widoku",
+    "few": "{count} ikon pulpitu nie ma w tym widoku",
+    "many": "{count} ikon pulpitu nie ma w tym widoku",
+    "other": "{count} ikony pulpitu nie ma w tym widoku"
+  }
+}

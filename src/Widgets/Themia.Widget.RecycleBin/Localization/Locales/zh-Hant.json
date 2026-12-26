@@ -4,5 +4,8 @@
     "other": "{count} 個項目"
   },
   "recycleBin.emptyEllipsis": "清空資源回收筒…",
-  "widgetsC.location.recycleBin": "資源回收筒"
+  "widgetsC.location.recycleBin": "資源回收筒",
+  "recycleBin.counting": "正在計算…",
+  "recycleBin.emptyWord": "空的",
+  "recycleBin.short": "回收筒"
 }

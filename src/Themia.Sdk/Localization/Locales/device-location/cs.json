@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "Použít moji polohu",
+  "shell.place.myLocation": "Moje poloha",
+  "shell.place.deviceLocating": "Zjišťuje se tvoje poloha…",
+  "shell.place.deviceDenied": "Poloha je v nastavení Windows vypnutá",
+  "shell.place.deviceUnavailable": "Windows teď nemohou zjistit tvoji polohu",
+  "shell.place.deviceSettings": "Nastavení polohy"
+}

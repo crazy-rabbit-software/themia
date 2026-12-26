@@ -10,5 +10,13 @@
   "widgetsC.rss.settings.source.label": "Pokaż źródło",
   "widgetsC.rss.settings.preview.label": "Pokaż podgląd",
   "widgetsC.rss.settings.date.label": "Pokaż datę",
-  "widgetsC.rss.menu.address": "Adres"
+  "widgetsC.rss.menu.address": "Adres",
+  "rss.head.title": "Wiadomości",
+  "rss.phrase.today": "dzisiaj: {count}",
+  "rss.head.headlines": {
+    "one": "{count} nagłówek",
+    "few": "{count} nagłówki",
+    "many": "{count} nagłówków",
+    "other": "{count} nagłówka"
+  }
 }

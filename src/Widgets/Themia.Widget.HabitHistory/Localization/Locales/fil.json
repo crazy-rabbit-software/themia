@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {done} sa {count}"
+  "habitHistory.label": "History ng gawi",
+  "habitHistory.desc": "Gaano ka naging regular sa mga gawi mo, linggo-linggo",
+  "habitHistory.cell": "{period}: {done} sa {count}",
+  "habitHistory.share": "{share} sa {units}",
+  "habitHistory.shareNow": "{share} {when}",
+  "habitHistory.subject": "Mga gawi",
+  "habitHistory.styleSquares": "Mga parisukat",
+  "habitHistory.styleRows": "Isang row bawat gawi",
+  "habitHistory.styleDots": "Mga tuldok",
+  "habitHistory.styleBlocks": "Mga block bawat araw"
 }

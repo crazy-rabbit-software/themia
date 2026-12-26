@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "Zobe",
   "styles.audioVisualizer.showPlaying": "Abin da ake kunnawa",
   "styles.audioVisualizer.wave": "Igiya",
-  "widgetsC.visualizer.unavailable": "Babu fitarwar sauti"
+  "widgetsC.visualizer.unavailable": "Babu fitarwar sauti",
+  "widgetsC.visualizer.unavailableShort": "Babu fitarwar sauti",
+  "widgetsC.visualizer.unavailableLeast": "Babu sauti"
 }

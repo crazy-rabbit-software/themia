@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "Место и файловая система одного диска, включая сетевые",
-  "drives.drive.label": "Диск"
+  "drives.drive.label": "Диск",
+  "drives.usbStick.label": "USB-накопитель",
+  "drives.usbStick.desc": "Один USB-накопитель, карта или внешний диск: его место и кнопка «Извлечь»",
+  "drives.networkDrive.label": "Сетевой диск",
+  "drives.networkDrive.desc": "Один подключенный сетевой диск: его место или причина, по которой он недоступен",
+  "drives.nothingPlugged": "Ничего не подключено",
+  "drives.noShare": "Нет сетевого диска",
+  "drives.first": "Первый доступный",
+  "drives.shows": "Показывает",
+  "drive.lead.free": "Свободно {space}",
+  "drive.context.of": "из {space}",
+  "drive.used.alone": "занято",
+  "drive.context.used": "Занято {space}"
 }

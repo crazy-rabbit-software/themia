@@ -8,5 +8,8 @@
   "stopwatch.reset": "மீட்டமை",
   "stopwatch.lapNumber": "சுற்று {n}",
   "stopwatch.noLaps": "இன்னும் சுற்றுகள் இல்லை",
-  "stopwatch.paused": "இடைநிறுத்தப்பட்டது"
+  "stopwatch.paused": "இடைநிறுத்தப்பட்டது",
+  "stopwatch.lapTime": "சுற்று {n}, {time}",
+  "stopwatch.pausedLapTime": "இடைநிறுத்தம், சுற்று {n}, {time}",
+  "stopwatch.pausedLap": "இடைநிறுத்தம், சுற்று {n}"
 }

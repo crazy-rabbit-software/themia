@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "Mga app sa oras sa screen",
+  "screenTimeApps.desc": "Ang mga app kung saan napunta ang oras mo sa screen, pinakaabala muna",
+  "screenTimeApps.short": "Mga app",
+  "screenTimeApps.styleBars": "Mga icon at bar",
+  "screenTimeApps.styleColumns": "Mga column",
+  "screenTimeApps.styleSplit": "Isang hinating bar",
+  "screenTimeApps.styleGauge": "Hinating gauge",
+  "screenTimeApps.styleAreas": "Mga area"
 }

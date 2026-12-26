@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "आइटम पृष्ठभूमि",
   "shell.items.text": "आइटम के टेक्स्ट का रंग",
   "shell.fill.transparent": "पारदर्शी",
   "shell.fill.opacity": "अपारदर्शिता",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "पृष्ठभूमि छवि",
+  "shell.fill.imageChoose": "छवि चुनें…",
+  "shell.fill.imageRemove": "छवि निकालें",
+  "shell.ground.card": "कार्ड",
+  "shell.ground.needsCard": "इसके लिए लेआउट टैब पर पृष्ठभूमि को “कार्ड” पर सेट करें",
+  "shell.ground.noCards": "विजेट पृष्ठभूमि पारदर्शी है: कोई कार्ड नहीं है"
 }

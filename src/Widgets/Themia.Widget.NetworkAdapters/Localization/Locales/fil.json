@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Idle",
+  "networkAdapters.row.link": "{speed} link",
+  "networkAdapters.row.inUse": "{percent} ginagamit",
+  "networkAdapters.row.session": "{moved} sa session na ito",
+  "networkAdapters.col.adapter": "Adapter",
+  "networkAdapters.col.received": "Natanggap",
+  "networkAdapters.col.sent": "Naipadala",
+  "networkAdapters.label": "Mga network adapter",
+  "networkAdapters.desc": "Ang bilis ng data, address at bilis ng link ng bawat adapter"
 }

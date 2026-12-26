@@ -6,5 +6,16 @@
   "widgetsA.catalog.contacts.description": "Microsoft 및 CardDAV 주소록의 사람",
   "widgetsA.contacts.none": "연락처 없음",
   "widgetsA.contacts.readFailed": "연락처를 읽을 수 없습니다. themia.log를 참조하세요.",
-  "contacts.setup.sentence": "연락처를 보려면 계정을 추가하세요"
+  "contacts.setup.sentence": "연락처를 보려면 계정을 추가하세요",
+  "contacts.setup.person": "사람 선택",
+  "contacts.part.role": "직책",
+  "contacts.part.company": "회사",
+  "contacts.pick": "선택한 사람 없음",
+  "contacts.single.label": "연락처",
+  "contacts.single.desc": "선택한 한 사람에게 메일을 쓰거나 전화하기",
+  "contacts.write": "쓰기",
+  "contacts.noWays": "전화번호나 메일 없음",
+  "contacts.head.people": {
+    "other": "{count}명"
+  }
 }

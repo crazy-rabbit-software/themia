@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "ታሪክን አጽዳ",
+  "clipboard.head.entries": {
+    "one": "{count} ንጥል",
+    "other": "{count} ንጥሎች"
+  },
   "widgetsA.catalog.clipboard.description": "በቅርቡ የቀዱት",
   "widgetsA.catalog.clipboard.label": "የቅንጥብ ሰሌዳ",
   "widgetsA.clipboard.clearConfirm.body": "በዚህ ዝርዝር ውስጥ ያለው ሁሉ ይረሳል። ይህ ሊቀለበስ አይችልም፣ አሁን በቅንጥብ ሰሌዳው ላይ ያለውንም አይቀይርም።",

@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Αδρανής",
+  "networkAdapters.row.link": "σύνδεση {speed}",
+  "networkAdapters.row.inUse": "{percent} σε χρήση",
+  "networkAdapters.row.session": "{moved} σε αυτή την περίοδο",
+  "networkAdapters.col.adapter": "Προσαρμογέας",
+  "networkAdapters.col.received": "Ελήφθησαν",
+  "networkAdapters.col.sent": "Στάλθηκαν",
+  "networkAdapters.label": "Προσαρμογείς δικτύου",
+  "networkAdapters.desc": "Ο ρυθμός, η διεύθυνση και η ταχύτητα σύνδεσης κάθε προσαρμογέα"
 }

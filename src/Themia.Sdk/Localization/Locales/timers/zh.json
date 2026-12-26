@@ -1,0 +1,7 @@
+{
+  "timers.in": "{duration}后",
+  "timers.short.hours": "{hours}小时",
+  "timers.short.hoursMinutes": "{hours}:{minutes}",
+  "timers.short.minutes": "{minutes}′",
+  "timers.short.seconds": "{seconds}″"
+}

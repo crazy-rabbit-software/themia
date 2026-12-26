@@ -10,5 +10,11 @@
   "widgetsC.rss.settings.source.label": "மூலத்தைக் காட்டு",
   "widgetsC.rss.settings.preview.label": "முன்னோட்டத்தைக் காட்டு",
   "widgetsC.rss.settings.date.label": "தேதியைக் காட்டு",
-  "widgetsC.rss.menu.address": "முகவரி"
+  "widgetsC.rss.menu.address": "முகவரி",
+  "rss.head.title": "செய்திகள்",
+  "rss.phrase.today": "இன்று {count}",
+  "rss.head.headlines": {
+    "one": "{count} தலைப்புச் செய்தி",
+    "other": "{count} தலைப்புச் செய்திகள்"
+  }
 }

@@ -5,6 +5,7 @@
   "barMenus.viewBar": "Thanh dạng xem",
   "barMenus.viewBar.position": "Vị trí",
   "barMenus.viewBar.size": "Kích thước",
+  "barMenus.viewBar.onBar": "Dạng xem trên thanh",
   "barMenus.view.deleteQuestion": "Xóa “{name}”?",
   "barMenus.view.deleteDetail": "Các tiện ích của nó cũng bị xóa theo ({widgets}). Hoàn tác sẽ khôi phục tất cả."
 }

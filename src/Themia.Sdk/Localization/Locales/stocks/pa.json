@@ -1,8 +1,9 @@
 {
   "stocks.extendedHours": "ਵਧਾਏ ਘੰਟੇ",
+  "stocks.menu.useTyped": "“{symbol}” ਵਰਤੋ",
   "stocks.setup": "ਇੱਕ ਚਿੰਨ੍ਹ ਚੁਣੋ",
   "stocks.tab.symbols": "ਚਿੰਨ੍ਹ",
-  "stocks.timeframe": "ਸਮਾਂ-ਸੀਮਾ",
+  "stocks.timeframe": "ਮਿਆਦ",
   "widgetsC.stocks.noQuote": "ਉਸ ਚਿੰਨ੍ਹ ਲਈ ਕੋਈ ਭਾਅ ਨਹੀਂ",
   "widgetsC.stocks.notSymbol": "\"{symbol}\" ਇੱਕ ਚਿੰਨ੍ਹ ਨਹੀਂ ਹੈ",
   "widgetsC.stocks.period.days": {

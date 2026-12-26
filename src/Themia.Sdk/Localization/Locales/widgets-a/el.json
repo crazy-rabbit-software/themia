@@ -9,6 +9,7 @@
   "widgetsA.calendar.color.yellow": "Κίτρινο",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "Δεν ήταν δυνατή η ανάγνωση του ημερολογίου. Δες το themia.log.",
+  "widgetsA.calendar.settings.calendars": "Ημερολόγια",
   "widgetsA.calendar.settings.colorAuto": "Αυτόματο",
   "widgetsA.calendar.settings.colorOf": "Χρώμα {name}",
   "widgetsA.calendar.settings.colors": "Χρώματα ημερολογίων",
@@ -41,7 +42,7 @@
   "widgetsA.audio.theDevice": "η συσκευή",
   "widgetsA.audio.deviceGone": "Το {name} δεν είναι πια συνδεδεμένο.",
   "widgetsA.audio.deviceGoneUnnamed": "Η συσκευή δεν είναι πια συνδεδεμένη.",
-  "widgetsA.audio.switchNotSupported": "Αυτή η έκδοση των Windows δεν επιτρέπει στο Themia να αλλάξει την προεπιλεγμένη έξοδο, οπότε αυτό το γραφικό στοιχείο δείχνει τώρα το {name}.",
-  "widgetsA.audio.switchDenied": "Τα Windows δεν επέτρεψαν την αλλαγή της προεπιλεγμένης εξόδου, οπότε αυτό το γραφικό στοιχείο δείχνει τώρα το {name}.",
-  "widgetsA.audio.switchFailed": "Τα Windows δεν μπόρεσαν να αλλάξουν την προεπιλεγμένη έξοδο, οπότε αυτό το γραφικό στοιχείο δείχνει τώρα το {name}."
+  "widgetsA.audio.switchNotSupported": "Αυτή η έκδοση των Windows δεν επιτρέπει στο Themia να αλλάξει την προεπιλεγμένη έξοδο, οπότε σε αυτό το γραφικό στοιχείο εμφανίζεται τώρα: {name}.",
+  "widgetsA.audio.switchDenied": "Τα Windows δεν επέτρεψαν την αλλαγή της προεπιλεγμένης εξόδου, οπότε σε αυτό το γραφικό στοιχείο εμφανίζεται τώρα: {name}.",
+  "widgetsA.audio.switchFailed": "Τα Windows δεν μπόρεσαν να αλλάξουν την προεπιλεγμένη έξοδο, οπότε σε αυτό το γραφικό στοιχείο εμφανίζεται τώρα: {name}."
 }

@@ -1,13 +1,15 @@
 {
-  "settingsMenu.gameMode": "فل اسکرین میں موقوف کریں",
+  "settingsMenu.gameMode": "پوری اسکرین والی ایپس کے دوران موقوف کریں",
   "settingsMenu.findLanguage": "زبان تلاش کریں",
   "settingsMenu.exportSettings": "ترتیبات برآمد کریں",
   "settingsMenu.importSettings": "ترتیبات درآمد کریں",
+  "settingsMenu.exportHolds": "مناظر، ویجیٹس اور ترجیحات؛ اکاؤنٹس یا نوٹس نہیں۔",
+  "settingsMenu.importReplaces": "یہ آپ کی موجودہ ترتیبات کی جگہ لے لے گا: ہر منظر اور ویجیٹ، ظاہری شکل اور ترجیحات۔",
   "settingsMenu.resetAll": "تمام ترتیبات ری سیٹ کریں…",
   "settingsMenu.reset": "ری سیٹ کریں",
-  "settingsMenu.exported": "{file} کے طور پر محفوظ ہو گئی",
-  "settingsMenu.imported": "درآمد ہو گئیں۔ آپ کی پچھلی ترتیبات {backup} کے طور پر محفوظ ہیں۔",
-  "settingsMenu.resetDone": "ری سیٹ ہو گیا۔ آپ کی پچھلی ترتیبات {backup} کے طور پر محفوظ ہیں۔",
+  "settingsMenu.exported": "{file} کے طور پر محفوظ ہو گئیں",
+  "settingsMenu.imported": "ترتیبات درآمد ہو گئیں۔ آپ کی پچھلی ترتیبات {backup} کے طور پر محفوظ ہیں۔",
+  "settingsMenu.resetDone": "ترتیبات ری سیٹ ہو گئیں۔ آپ کی پچھلی ترتیبات {backup} کے طور پر محفوظ ہیں۔",
   "settingsMenu.purchasing": "Microsoft Store کا انتظار ہے…",
   "settingsMenu.uninstallEllipsis": "ان انسٹال کریں…"
 }

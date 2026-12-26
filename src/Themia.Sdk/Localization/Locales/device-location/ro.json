@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "Folosește locația mea",
+  "shell.place.myLocation": "Locația mea",
+  "shell.place.deviceLocating": "Se caută locația ta…",
+  "shell.place.deviceDenied": "Locația este dezactivată în setările Windows",
+  "shell.place.deviceUnavailable": "Windows nu îți poate găsi locația acum",
+  "shell.place.deviceSettings": "Setări de locație"
+}

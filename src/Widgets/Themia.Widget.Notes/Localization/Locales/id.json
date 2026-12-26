@@ -2,9 +2,15 @@
   "common.cut": "Potong",
   "common.paste": "Tempel",
   "notes.deleteTitle": "Hapus catatan",
+  "notes.deleted": "Catatan ini telah dihapus",
+  "notes.deletedShort": "Dihapus",
+  "notes.edited": "Diedit {when}",
+  "notes.editedYesterday": "Diedit kemarin",
+  "notes.notSavedTrying": "Belum disimpan, mencoba lagi",
   "notes.namePlaceholder": "Judul catatan",
   "notes.newName": "Catatan baru",
   "notes.newNote": "Catatan baru",
+  "notes.openLink": "Buka tautan",
   "notes.placeholder": "Ketik catatan Anda di sini...",
   "widget.notes.fmt.bold": "Tebal",
   "widget.notes.fmt.bullet": "Daftar poin",
@@ -23,12 +29,20 @@
   "widgetsC.notes.editor.headingTip": "Judul (H1, H2, H3, isi)",
   "widgetsC.notes.editor.redo": "Ulangi",
   "widgetsC.notes.editor.undo": "Urungkan",
+  "widgetsC.notes.moreOptions": "Opsi lainnya",
   "widgetsC.notes.renameEllipsis": "Ganti nama…",
   "widgetsC.notes.settings.clear.confirmBody": "Semua yang tertulis di dalamnya dihapus. Tindakan ini tidak dapat dibatalkan.",
+  "widgetsC.notes.settings.clear.nothing": "Catatan ini kosong",
   "widgetsC.notes.settings.clear.label": "Kosongkan catatan",
   "widgetsC.notes.settings.noNotes": "Belum ada catatan di PC ini.",
   "widgetsC.notes.settings.note": "Catatan",
   "widgetsC.notes.settings.shownDeleted": "Catatan yang ditampilkan widget ini telah dihapus. Pilih catatan lain, atau buat yang baru.",
   "widgetsC.notes.unavailable": "Catatan tidak tersedia.",
-  "widgetsC.notes.unreadable": "Catatan ini tidak dapat dibaca."
+  "widgetsC.notes.unreadable": "Catatan ini tidak dapat dibaca.",
+  "notes.left": {
+    "other": "sisa {count}"
+  },
+  "notes.head.count": {
+    "other": "{count} catatan"
+  }
 }

@@ -3,9 +3,15 @@
   "common.cut": "Vyjmout",
   "common.paste": "Vložit",
   "notes.deleteTitle": "Odstranit poznámku",
+  "notes.deleted": "Tato poznámka byla odstraněna",
+  "notes.deletedShort": "Odstraněno",
+  "notes.edited": "Upraveno {when}",
+  "notes.editedYesterday": "Upraveno včera",
+  "notes.notSavedTrying": "Neuloženo, zkouší se to znovu",
   "notes.namePlaceholder": "Název poznámky",
   "notes.newName": "Nová poznámka",
   "notes.newNote": "Nová poznámka",
+  "notes.openLink": "Otevřít odkaz",
   "notes.placeholder": "Sem napiš své poznámky...",
   "widget.notes.fmt.bold": "Tučné",
   "widget.notes.fmt.bullet": "Seznam s odrážkami",
@@ -24,12 +30,24 @@
   "widgetsC.notes.editor.headingTip": "Nadpis (H1, H2, H3, text)",
   "widgetsC.notes.editor.redo": "Znovu",
   "widgetsC.notes.editor.undo": "Zpět",
+  "widgetsC.notes.moreOptions": "Další možnosti",
   "widgetsC.notes.renameEllipsis": "Přejmenovat…",
   "widgetsC.notes.settings.clear.confirmBody": "Všechno, co je v ní napsané, se odstraní. Nejde to vrátit zpět.",
+  "widgetsC.notes.settings.clear.nothing": "Poznámka je prázdná",
   "widgetsC.notes.settings.clear.label": "Vymazat poznámku",
   "widgetsC.notes.settings.noNotes": "V tomto počítači zatím nejsou žádné poznámky.",
   "widgetsC.notes.settings.note": "Poznámka",
   "widgetsC.notes.settings.shownDeleted": "Poznámka, kterou tento widget zobrazoval, byla odstraněna. Vyber jinou nebo vytvoř novou.",
   "widgetsC.notes.unavailable": "Poznámky nejsou k dispozici.",
-  "widgetsC.notes.unreadable": "Tuto poznámku se nepodařilo načíst."
+  "widgetsC.notes.unreadable": "Tuto poznámku se nepodařilo načíst.",
+  "notes.left": {
+    "one": "zbývá {count}",
+    "few": "zbývají {count}",
+    "other": "zbývá {count}"
+  },
+  "notes.head.count": {
+    "one": "{count} poznámka",
+    "few": "{count} poznámky",
+    "other": "{count} poznámek"
+  }
 }

@@ -1,11 +1,18 @@
 {
   "videoStream.connecting": "连接中",
   "videoStream.fitStretch": "拉伸",
+  "videoStream.noPicture": "已有 {time} 无画面",
+  "videoStream.noPictureShort": "无画面",
+  "videoStream.noStream": "无视频流",
   "videoStream.pause": "暂停视频流",
   "videoStream.paused": "已暂停",
+  "videoStream.pausedAt": "于 {time} 暂停",
+  "videoStream.reconnecting": "正在重新连接",
+  "videoStream.refused": "视频流拒绝了连接",
   "videoStream.resume": "继续播放",
   "videoStream.rotationLabel": "旋转",
   "videoStream.setup": "添加视频流",
+  "videoStream.unavailable": "视频流不可用",
   "widgetsA.catalog.videoStream.description": "实时摄像头：MJPEG、快照、MP4 或 HLS",
   "widgetsA.catalog.videoStream.label": "视频流",
   "widgetsC.videoStream.age.seconds": "{value} 秒前",
@@ -20,5 +27,5 @@
   "widgetsC.videoStream.settings.fit.whole": "完整画面",
   "widgetsC.videoStream.settings.note": "可从右键菜单暂停、旋转和重连。不支持需要密码的摄像头。",
   "widgetsC.videoStream.settings.onlyHttp": "仅支持 http 和 https 地址",
-  "widgetsC.videoStream.status.live": "直播"
+  "widgetsC.videoStream.status.live": "实时"
 }

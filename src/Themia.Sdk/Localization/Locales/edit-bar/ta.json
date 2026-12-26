@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "தளவமைப்பு"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "இது காட்டுவது",
+  "editBar.page.contentTab": "உள்ளடக்கம்",
+  "editBar.page.layoutTab": "தளவமைப்பு",
+  "editBar.page.errors": "சிக்கல்கள்",
+  "editBar.page.found": "{count} கிடைத்தன"
 }

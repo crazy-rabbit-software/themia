@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "न ठेवलेले आयकॉन",
+  "unplaced.page.title": "{view} वर नाहीत",
+  "unplaced.page.search": "आयकॉन शोधा",
+  "unplaced.badge": {
+    "one": "{count} डेस्कटॉप आयकॉन या दृश्यावर नाही",
+    "other": "{count} डेस्कटॉप आयकॉन या दृश्यावर नाहीत"
+  }
+}

@@ -1,4 +1,31 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "drives.nothing": "Nic není připojeno"
+  "drives.nothing": "Nic není připojeno",
+  "drives.head.almostFull": {
+    "one": "{count} téměř plná",
+    "few": "{count} téměř plné",
+    "other": "{count} téměř plných"
+  },
+  "drives.head.full": {
+    "one": "{count} plná",
+    "few": "{count} plné",
+    "other": "{count} plných"
+  },
+  "drives.row.free": "volno {space}",
+  "drives.row.full": "zaplněno {percent}",
+  "drives.row.disc": "Disk, {size}",
+  "drives.row.reading": "Čtení {rate}",
+  "drives.row.writing": "Zápis {rate}",
+  "drives.col.full": "Zaplnění",
+  "drives.col.size": "Velikost",
+  "drives.list.label": "Jednotky",
+  "drives.list.desc": "Disky a optické disky počítače, každý se svým místem",
+  "drives.list.none": "Žádná jednotka k zobrazení",
+  "drives.list.short": "Žádné jednotky",
+  "drives.sticks.label": "USB flash disky",
+  "drives.sticks.desc": "Všechny připojené flash disky, karty a externí disky s tlačítkem Vysunout",
+  "drives.shares.label": "Síťové jednotky",
+  "drives.shares.desc": "Všechny namapované síťové jednotky a jejich místo, nebo proč nejsou dostupné",
+  "drives.shares.none": "Žádná síťová jednotka",
+  "drives.shows": "Zobrazuje"
 }

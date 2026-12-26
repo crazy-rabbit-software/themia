@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "Chỉ số chất lượng không khí và mức độ",
+  "online.air.index.eu": "Chỉ số châu Âu",
+  "online.air.index.us": "Chỉ số Mỹ",
   "online.air.label": "Chất lượng không khí",
-  "online.air.settings.index.auto": "Tự động: chỉ số châu Âu ở châu Âu",
+  "online.air.settings.index.auto": "Tự động (theo địa điểm)",
   "online.air.settings.index.european": "Châu Âu (EAQI)",
   "online.air.settings.index.label": "Chỉ số",
-  "online.air.settings.index.us": "Mỹ (AQI)"
+  "online.air.settings.index.us": "Mỹ (AQI)",
+  "online.air.short": "Không khí"
 }

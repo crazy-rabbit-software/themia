@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "ਮੇਰਾ ਟਿਕਾਣਾ ਵਰਤੋ",
+  "shell.place.myLocation": "ਮੇਰਾ ਟਿਕਾਣਾ",
+  "shell.place.deviceLocating": "ਤੁਹਾਡਾ ਟਿਕਾਣਾ ਲੱਭਿਆ ਜਾ ਰਿਹਾ ਹੈ…",
+  "shell.place.deviceDenied": "Windows ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਟਿਕਾਣਾ ਬੰਦ ਹੈ",
+  "shell.place.deviceUnavailable": "Windows ਹੁਣੇ ਤੁਹਾਡਾ ਟਿਕਾਣਾ ਨਹੀਂ ਲੱਭ ਸਕਦਾ",
+  "shell.place.deviceSettings": "ਟਿਕਾਣਾ ਸੈਟਿੰਗਾਂ"
+}

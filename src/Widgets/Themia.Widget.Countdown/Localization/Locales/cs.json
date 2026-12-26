@@ -10,6 +10,9 @@
   "widgetsA.countdown.format.dhms": "Dny · Hodiny · Min · S",
   "widgetsA.countdown.fullDateTime": "{date} v {time}",
   "widgetsA.countdown.justNow": "právě teď",
+  "widgetsA.countdown.menu.date": "Datum",
+  "widgetsA.countdown.menu.nameTooLong": "Nejvýše {max} znaků",
+  "widgetsA.countdown.menu.time": "Čas",
   "widgetsA.countdown.settings.format.label": "Formát",
   "widgetsA.countdown.settings.name.label": "Název",
   "widgetsA.countdown.untitled": "Bez názvu"

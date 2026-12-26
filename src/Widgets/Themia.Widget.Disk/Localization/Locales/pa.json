@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "ਪ੍ਰਤੀ ਸਕਿੰਟ ਡਿਸਕ ਪੜ੍ਹਨਾ ਅਤੇ ਲਿਖਣਾ",
-  "widgetsA.catalog.disk.label": "ਡਿਸਕ"
+  "widgetsA.catalog.disk.label": "ਡਿਸਕ",
+  "widgetsA.catalog.diskRead.description": "ਡਰਾਈਵ ਤੋਂ ਪ੍ਰਤੀ ਸਕਿੰਟ ਪੜ੍ਹਿਆ ਡਾਟਾ",
+  "widgetsA.catalog.diskRead.label": "ਡਿਸਕ ਪੜ੍ਹਨਾ",
+  "widgetsA.catalog.diskWrite.description": "ਡਰਾਈਵ ਉੱਤੇ ਪ੍ਰਤੀ ਸਕਿੰਟ ਲਿਖਿਆ ਡਾਟਾ",
+  "widgetsA.catalog.diskWrite.label": "ਡਿਸਕ ਲਿਖਣਾ",
+  "disk.readMark": "ਪ",
+  "disk.writeMark": "ਲ"
 }

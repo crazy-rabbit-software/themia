@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Öğe arka planı",
   "shell.items.text": "Öğe metni rengi",
   "shell.fill.transparent": "Saydam",
   "shell.fill.opacity": "Opaklık",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Arka plan resmi",
+  "shell.fill.imageChoose": "Resim seç…",
+  "shell.fill.imageRemove": "Resmi kaldır",
+  "shell.ground.card": "Kart",
+  "shell.ground.needsCard": "Düzen sekmesinde Arka plan, Kart olarak ayarlanmalı",
+  "shell.ground.noCards": "Pencere öğesi arka planı Saydam: kart yok"
 }

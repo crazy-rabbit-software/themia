@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "Eerste dag van de week ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday} {date}",
-  "calendar.setup.sentence": "Voeg een account toe om je agenda te zien"
+  "calendar.setup.sentence": "Voeg een account toe om je agenda te zien",
+  "calendar.yearNumbers": "Dagnummers",
+  "styles.calendar.events": "Afspraken",
+  "styles.calendar.strip": "Weekstrook",
+  "calendar.board.doneShort": "Klaar",
+  "calendar.board.nothing": "Niets vandaag",
+  "calendar.board.freeDay": "Vrij",
+  "calendar.desc.month": "De dagen van de maand met je afspraken en verjaardagen",
+  "calendar.desc.week": "De dagen van de week met je afspraken, hun tijden en namen",
+  "calendar.desc.strip": "Hoeveel van elke dag van de week bezet is",
+  "calendar.desc.day": "De afspraken van één dag op volgorde van tijd, met Deelnemen voor onlinevergaderingen",
+  "calendar.desc.year": "De twaalf maanden van het jaar",
+  "calendar.desc.agenda": "Wat er aankomt, dag voor dag",
+  "calendar.head.today": {
+    "one": "{count} afspraak vandaag",
+    "other": "{count} afspraken vandaag"
+  },
+  "calendar.week": "Week {number}",
+  "calendar.daysLeft": {
+    "one": "nog {count} dag",
+    "other": "nog {count} dagen"
+  },
+  "calendar.nextAt": "Volgende om {time}",
+  "calendar.nextShort": "Volgende {time}",
+  "calendar.nextUntil": "volgende {when}",
+  "calendar.nothingUntil": "Niets tot {day}",
+  "calendar.freeToday": "Vandaag vrij",
+  "calendar.free": "vrij",
+  "calendar.nothingPlanned": "Niets gepland",
+  "calendar.daysShort": "{count}d",
+  "calendar.comingAllDay": "Komend, hele dag",
+  "calendar.birthdayWhen": "verjaardag · {when}",
+  "styles.calendar.blocks": "Blokken",
+  "styles.calendar.names": "Met namen",
+  "calendar.day.joinOnly.label": "Alleen onlinevergaderingen",
+  "calendar.hours.from": "Dag begint om",
+  "calendar.hours.to": "Dag eindigt om",
+  "calendar.shownDays": "Dagen van de week"
 }

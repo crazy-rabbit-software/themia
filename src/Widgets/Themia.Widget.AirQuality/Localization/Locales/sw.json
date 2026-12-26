@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "Fahirisi ya ubora wa hewa na kiwango chake",
+  "online.air.index.eu": "Fahirisi ya Ulaya",
+  "online.air.index.us": "Fahirisi ya Marekani",
   "online.air.label": "Ubora wa hewa",
-  "online.air.settings.index.auto": "Kiotomatiki: cha Ulaya barani Ulaya",
+  "online.air.settings.index.auto": "Kiotomatiki (kulingana na mahali)",
   "online.air.settings.index.european": "Ulaya (EAQI)",
-  "online.air.settings.index.label": "Kielezo",
-  "online.air.settings.index.us": "Marekani (AQI)"
+  "online.air.settings.index.label": "Fahirisi",
+  "online.air.settings.index.us": "Marekani (AQI)",
+  "online.air.short": "Hewa"
 }

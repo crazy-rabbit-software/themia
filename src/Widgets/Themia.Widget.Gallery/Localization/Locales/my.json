@@ -1,8 +1,14 @@
 {
+  "gallery.chooseFolder": "ဖိုဒါ ရွေးပါ",
+  "gallery.choosePicture": "ပုံတစ်ပုံ ရွေးပါ",
+  "gallery.count": {
+    "other": "ပုံ {count} ပုံ"
+  },
   "gallery.folderLabel": "ဖိုဒါ",
   "gallery.imageLabel": "ပုံ",
   "gallery.modeMany": "ပုံများစွာ",
   "gallery.modeOne": "ပုံတစ်ပုံ",
+  "gallery.openOnBing": "Bing တွင် ဖွင့်ရန်",
   "gallery.recursiveLabel": "ဖိုဒါခွဲများ ပါဝင်ရန်",
   "gallery.sourceLabel": "ရင်းမြစ်",
   "widget.gallery.label": "ပြခန်း",

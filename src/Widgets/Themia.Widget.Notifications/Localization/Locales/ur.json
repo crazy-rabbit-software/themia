@@ -4,7 +4,7 @@
   "panels.notifications.clearApp": "{app} کی سب اطلاعات صاف کریں",
   "panels.notifications.denied": "Themia کے لیے اطلاعات تک رسائی بند ہے",
   "panels.notifications.desc": "Windows کی اطلاعات، ایپ کے لحاظ سے گروپ",
-  "panels.notifications.dismiss": "مسترد کریں",
+  "panels.notifications.dismiss": "برخاست کریں",
   "panels.notifications.label": "اطلاعات",
   "panels.notifications.noAccess": "رسائی نہیں",
   "panels.notifications.none": "کوئی نئی اطلاع نہیں",
@@ -13,6 +13,14 @@
   "panels.notifications.openSettings": "ترتیبات کھولیں",
   "panels.notifications.unspecified": "Themia کو اپنی اطلاعات پڑھنے دیں",
   "panels.notifications.unsupported": "Windows کے اس ورژن میں پڑھنے کے لیے کوئی اطلاعات کی فہرست نہیں",
+  "notifications.byApp": "ایپ کے لحاظ سے گروپ",
+  "notifications.part.title": "عنوان",
+  "notifications.part.subtitle": "پیغام",
+  "notifications.part.end": "وقت",
+  "notifications.head.count": {
+    "one": "{count} اطلاع",
+    "other": "{count} اطلاعات"
+  },
   "notifications.head.new": {
     "one": "{count} نئی",
     "other": "{count} نئی"

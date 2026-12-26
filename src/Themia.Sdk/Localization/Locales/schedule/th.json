@@ -1,0 +1,24 @@
+{
+  "schedule.allDay": "ทั้งวัน",
+  "schedule.birthday": "วันเกิดของ {name}",
+  "schedule.calendar": "ปฏิทิน {name}",
+  "schedule.days": {
+    "other": "{count} วัน"
+  },
+  "schedule.doneAt": "เสร็จเวลา {time}",
+  "schedule.ended": "สิ้นสุดแล้ว",
+  "schedule.events": {
+    "other": "{count} กิจกรรม"
+  },
+  "schedule.free": "ว่าง {time}",
+  "schedule.freeUntil": "ว่างถึง {time}",
+  "schedule.in": "ในอีก {duration}",
+  "schedule.join": "เข้าร่วม",
+  "schedule.left": "เหลือ {count}",
+  "schedule.now": "ตอนนี้",
+  "schedule.nowLeft": "ตอนนี้ เหลือ {time}",
+  "schedule.overlaps": "เวลาทับซ้อน",
+  "schedule.overlapsShort": "ทับซ้อน",
+  "schedule.turns": "{name} อายุครบ {age} ปี",
+  "schedule.until": "ถึง {day}"
+}

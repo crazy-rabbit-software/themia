@@ -1,7 +1,4 @@
 {
-  "$englishOnly": [
-    "weatherNow.title"
-  ],
   "widget.weatherCurrent.label": "Weather summary",
   "widgetsA.catalog.weather.description": "Conditions where you are",
   "weatherNow.title": "Weather",

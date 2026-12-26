@@ -1,18 +1,4 @@
 {
-  "$englishOnly": [
-    "drives.usbStick.label",
-    "drives.usbStick.desc",
-    "drives.networkDrive.label",
-    "drives.networkDrive.desc",
-    "drives.nothingPlugged",
-    "drives.noShare",
-    "drives.first",
-    "drives.shows",
-    "drive.lead.free",
-    "drive.context.of",
-    "drive.used.alone",
-    "drive.context.used"
-  ],
   "drives.drive.desc": "One drive's space and file system, mapped drives too",
   "drives.drive.label": "Drive",
   "drives.usbStick.label": "USB stick",

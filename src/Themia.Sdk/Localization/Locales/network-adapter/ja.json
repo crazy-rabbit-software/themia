@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "アダプター",
+  "networkAdapter.automatic": "自動",
+  "networkAdapter.notConnected": "{adapter} (未接続)",
+  "networkAdapter.gone": "{adapter} は接続されていません",
+  "networkAdapter.goneUnnamed": "選択したアダプターは接続されていません",
+  "networkAdapter.unnamed": "アダプター"
+}

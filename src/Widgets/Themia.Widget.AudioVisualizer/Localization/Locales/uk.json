@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "Кільце",
   "styles.audioVisualizer.showPlaying": "Що відтворюється",
   "styles.audioVisualizer.wave": "Хвиля",
-  "widgetsC.visualizer.unavailable": "Аудіовихід недоступний"
+  "widgetsC.visualizer.unavailable": "Аудіовихід недоступний",
+  "widgetsC.visualizer.unavailableShort": "Немає аудіовиходу",
+  "widgetsC.visualizer.unavailableLeast": "Немає аудіо"
 }

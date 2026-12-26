@@ -6,5 +6,16 @@
   "details.settings.processes.sort.cpu": "پروسیسر",
   "details.settings.processes.sort.label": "ترتیب بلحاظ",
   "details.processes.colMemory": "میموری",
-  "details.settings.processes.sort.memory": "میموری"
+  "details.settings.processes.sort.memory": "میموری",
+  "details.processes.endTask": "ٹاسک ختم کریں",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count} پروسیس",
+    "other": "{count} پروسیسز"
+  },
+  "details.processes.colProgram": "پروگرام",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "پروسیسز",
+  "details.processes.endDenied": "Windows نے {name} کو ختم کرنے کی اجازت نہیں دی",
+  "details.processes.endDeniedWhy": "یہ سسٹم، محفوظ یا منتظم کا پروسیس ہے، جسے صرف بطور منتظم چلایا گیا ٹاسک مینیجر ختم کر سکتا ہے۔"
 }

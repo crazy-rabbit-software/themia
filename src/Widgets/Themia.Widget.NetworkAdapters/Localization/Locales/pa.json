@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "ਵਿਹਲਾ",
+  "networkAdapters.row.link": "{speed} ਲਿੰਕ",
+  "networkAdapters.row.inUse": "{percent} ਵਰਤੋਂ ਵਿੱਚ",
+  "networkAdapters.row.session": "ਇਸ ਸੈਸ਼ਨ ਵਿੱਚ {moved}",
+  "networkAdapters.col.adapter": "ਅਡੈਪਟਰ",
+  "networkAdapters.col.received": "ਪ੍ਰਾਪਤ",
+  "networkAdapters.col.sent": "ਭੇਜਿਆ",
+  "networkAdapters.label": "ਨੈੱਟਵਰਕ ਅਡੈਪਟਰ",
+  "networkAdapters.desc": "ਹਰ ਅਡੈਪਟਰ ਦੀ ਦਰ, ਪਤਾ ਅਤੇ ਲਿੰਕ ਸਪੀਡ"
 }

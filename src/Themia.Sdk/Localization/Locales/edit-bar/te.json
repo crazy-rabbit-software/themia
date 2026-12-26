@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "లేఅవుట్"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "ఇది చూపించేది",
+  "editBar.page.contentTab": "కంటెంట్",
+  "editBar.page.layoutTab": "లేఅవుట్",
+  "editBar.page.errors": "సమస్యలు",
+  "editBar.page.found": "{count} కనుగొనబడ్డాయి"
 }

@@ -2,7 +2,21 @@
   "mixer.cfg.activeLabel": "Manhajojin da ke kunnawa yanzu kawai",
   "mixer.cfg.iconsLabel": "Gumakan manhaja",
   "mixer.cfg.systemLabel": "Sautunan tsarin aiki",
+  "mixer.countPlaying": {
+    "one": "{count} tana kunnawa",
+    "other": "{count} suna kunnawa"
+  },
   "mixer.empty": "Babu manhajar da ke kunna sauti",
+  "mixer.head.playing": {
+    "one": "Manhaja {count} tana kunnawa",
+    "other": "Manhajoji {count} suna kunnawa"
+  },
+  "mixer.noOutput": "Babu fitarwa",
+  "mixer.noSound": "Babu sauti",
+  "mixer.noneShort": "Babu manhajar da ke kunnawa",
+  "mixer.notAvailable": "Babu shi",
+  "mixer.notConnected": "Ba a haɗa ba",
+  "mixer.playingWord": "suna kunnawa",
   "mixer.systemSounds": "Sautunan tsarin aiki",
   "mixer.unknownApp": "Manhaja da ba a sani ba",
   "widgetsA.catalog.mixer.description": "Ƙarar sauti ga kowace manhaja mai kunna sauti",
@@ -10,7 +24,7 @@
   "widgetsB.mixer.deviceMissing": "Ba a haɗa {device} ba",
   "widgetsB.mixer.noDevice": "Babu na'urar fitarwa",
   "widgetsB.mixer.notPlaying": "{name} (ba ya kunnawa)",
-  "widgetsB.mixer.unavailable": "Babu sauti",
+  "widgetsB.mixer.unavailable": "Ba a iya samun sauti ba",
   "widgetsB.settings.mixer.groupByApp.label": "Layi ɗaya kowace manhaja",
   "widgetsB.settings.mixer.note": "Danna mahaɗin, sannan ↑ da ↓ suna zaɓar layi, ← da → suna canza shi, M yana bebe."
 }

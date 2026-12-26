@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "Buton de alimentare",
+  "power.kind.desc": "Închide, repornește, trece în repaus, blochează sau deconectează cu un clic",
+  "power.action.label": "Acțiune",
   "widgetsC.power.desc.shutdown": "Închide toate aplicațiile și oprește PC-ul",
   "power.action.shutdown": "Închidere",
   "widgetsC.power.desc.restart": "Închide toate aplicațiile și repornește Windows",

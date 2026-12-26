@@ -5,6 +5,7 @@
   "barMenus.viewBar": "व्यू बार",
   "barMenus.viewBar.position": "स्थिति",
   "barMenus.viewBar.size": "आकार",
+  "barMenus.viewBar.onBar": "बार पर दिखने वाले व्यू",
   "barMenus.view.deleteQuestion": "“{name}” हटाएँ?",
   "barMenus.view.deleteDetail": "इसके विजेट भी साथ में हट जाएँगे ({widgets})। पूर्ववत करने से सब वापस आ जाता है।"
 }

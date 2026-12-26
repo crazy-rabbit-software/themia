@@ -234,9 +234,8 @@ public sealed class LocalizationTests
         Assert.Equal("1,500 apps", Strings.Plural(Locale.En, Str.Shortcut_AppCount, 1500));
         Assert.Equal("1 App", Strings.Plural(Locale.De, Str.Shortcut_AppCount, 1));
         Assert.Equal("1 aplikacja", Strings.Plural(Locale.Pl, Str.Shortcut_AppCount, 1));
-
-        // Polish has no "few" form for this key yet: the language's "other" serves, not English.
-        Assert.Equal("3 aplikacji", Strings.Plural(Locale.Pl, Str.Shortcut_AppCount, 3));
+        Assert.Equal("3 aplikacje", Strings.Plural(Locale.Pl, Str.Shortcut_AppCount, 3));
+        Assert.Equal("5 aplikacji", Strings.Plural(Locale.Pl, Str.Shortcut_AppCount, 5));
         Assert.Equal("1 個のアプリ", Strings.Plural(Locale.Ja, Str.Shortcut_AppCount, 1));
     }
 
@@ -959,6 +958,9 @@ public sealed class LocalizationTests
         "shell.accounts.portNumber",           // port 993
         "shell.accounts.portRange",            // ports 1 to 65535, 993
         "shell.net.imapTlsFailed",             // port 993
+        "settingsPages.moment.dateRefused",    // what to type, as it is read
+        "settingsPages.moment.timeRefused",
+        "settingsPages.moment.bothRefused",
     ];
 
     [Theory]

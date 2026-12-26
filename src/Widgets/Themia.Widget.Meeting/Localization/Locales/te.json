@@ -1,3 +1,14 @@
 {
-  "meeting.none": "రాబోయేవి ఏవీ లేవు"
+  "nextMeeting.showPlace": "స్థలం",
+  "meeting.none": "రాబోయేవి ఏవీ లేవు",
+  "upNext.setup.sentence": "మీ తదుపరి ఈవెంట్‌ను చూపించడానికి ఖాతాను జోడించండి",
+  "meetings.single.label": "తదుపరి ఈవెంట్",
+  "meetings.single.desc": "మీ తదుపరి ఈవెంట్, లేదా మీరు ఎంచుకున్నది: ఎప్పుడు, ఎక్కడ, ఎవరితో, దాని గమనికలు మరియు చేరు బటన్",
+  "meetings.which": "చూపే ఈవెంట్",
+  "meetings.which.next": "తదుపరి ఈవెంట్",
+  "meetings.which.gone": "ముగిసిన ఈవెంట్",
+  "meeting.left": "{time} మిగిలింది",
+  "meeting.detail.organizer": "నిర్వాహకులు",
+  "meeting.detail.notes": "గమనికలు",
+  "meeting.picked": "ఈవెంట్"
 }

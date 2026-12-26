@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "Mpangilio wa haraka",
+  "toggles.kind.desc": "Hubadilisha mojawapo ya mipangilio ya haraka ya Windows papo hapo",
+  "toggles.target.label": "Hubadilisha",
   "toggles.wifi.label": "Wi-Fi washa/zima",
   "toggles.wifi.desc": "Huwasha au kuzima redio ya Wi-Fi",
   "toggles.bluetooth.label": "Bluetooth washa/zima",

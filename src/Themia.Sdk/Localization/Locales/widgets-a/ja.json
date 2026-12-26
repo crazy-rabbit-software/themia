@@ -9,6 +9,7 @@
   "widgetsA.calendar.color.yellow": "黄",
   "widgetsA.calendar.range": "{from}～{to}",
   "widgetsA.calendar.readFailed": "カレンダーを読み込めませんでした。themia.log を確認してください。",
+  "widgetsA.calendar.settings.calendars": "カレンダー",
   "widgetsA.calendar.settings.colorAuto": "自動",
   "widgetsA.calendar.settings.colorOf": "{name} の色",
   "widgetsA.calendar.settings.colors": "カレンダーの色",

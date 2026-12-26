@@ -1,6 +1,7 @@
 {
   "widget.weatherCurrent.label": "Weeroverzicht",
   "widgetsA.catalog.weather.description": "Het weer waar je bent",
+  "weatherNow.title": "Weer",
   "weatherNow.feelsLike": "Voelt als",
   "weatherNow.wind": "Wind",
   "weatherNow.humidity": "Luchtvochtigheid",

@@ -4,6 +4,7 @@
   "widgetsB.habits.dotDone": "{period}: feito",
   "widgetsB.habits.dotNotDone": "{period}: não feito",
   "widgetsB.habits.empty": "Nenhum hábito ainda",
+  "widgetsB.habits.emptyShort": "Nenhum hábito",
   "widgetsB.habits.unavailable": "Os hábitos não estão disponíveis",
   "widgetsB.habits.unreadable": "Não foi possível ler as listas de hábitos",
   "widgetsB.habits.listDeleted": "Esta lista de hábitos foi excluída.\nEscolha uma lista no menu deste widget, no modo de edição.",

@@ -1,5 +1,15 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "shell.meters.batteryDescription": "Úroveň nabití",
-  "widget.battery.label": "Baterie"
+  "widget.battery.label": "Baterie",
+  "battery.lead.left": "zbývá {time}",
+  "battery.lead.toFull": "{time} do nabití",
+  "battery.context.lastsUntil": "Vydrží do {time}",
+  "battery.context.until": "Do {time}",
+  "battery.context.fullAt": "Nabito v {time}",
+  "battery.context.full": "Nabito {time}",
+  "battery.small.fullIn": "Nabito za {time}",
+  "battery.state.pluggedIn": "V zásuvce",
+  "battery.aside.used": "spotřebováno {percent}",
+  "battery.aside.gained": "dobito {percent}"
 }

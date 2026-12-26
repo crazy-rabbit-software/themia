@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Φόντο στοιχείων",
   "shell.items.text": "Χρώμα κειμένου στοιχείων",
   "shell.fill.transparent": "Διαφανές",
   "shell.fill.opacity": "Αδιαφάνεια",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Εικόνα φόντου",
+  "shell.fill.imageChoose": "Επιλογή εικόνας…",
+  "shell.fill.imageRemove": "Κατάργηση εικόνας",
+  "shell.ground.card": "Κάρτα",
+  "shell.ground.needsCard": "Χρειάζεται το Φόντο να είναι Κάρτα, στην καρτέλα Διάταξη",
+  "shell.ground.noCards": "Το φόντο γραφικού στοιχείου είναι Διαφανές: δεν υπάρχει κάρτα"
 }

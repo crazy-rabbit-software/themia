@@ -5,5 +5,8 @@
     "other": "{count}টি আইটেম"
   },
   "recycleBin.emptyEllipsis": "রিসাইকেল বিন খালি করুন…",
-  "widgetsC.location.recycleBin": "রিসাইকেল বিন"
+  "widgetsC.location.recycleBin": "রিসাইকেল বিন",
+  "recycleBin.counting": "গোনা হচ্ছে…",
+  "recycleBin.emptyWord": "খালি",
+  "recycleBin.short": "বিন"
 }

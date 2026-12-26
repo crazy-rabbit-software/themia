@@ -9,6 +9,10 @@
   "widgetsB.habits.stateDone": "{name}, an yi {when}",
   "widgetsB.habits.stateNotDone": "{name}, ba a yi ba {when}",
   "widgetsB.habits.untitled": "Ɗabi'a mara suna",
-  "widgetsB.settings.habits.dataFolder.desc": "Ana ajiye jerin ɗabi'u a wannan PC a cikin habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Fayil ɗin bayanai"
+  "widgetsB.settings.habits.dataFolder.desc": "Ana ajiye jerin ɗabi'u a wannan kwamfuta a cikin habits.json",
+  "widgetsB.settings.habits.dataFolder.label": "Babban fayil na bayanai",
+  "habitTracker.runBest": "{units}, mafi kyawun jeri zuwa yanzu",
+  "habitTracker.styleWeek": "Mako",
+  "habitTracker.styleRun": "Jeri",
+  "habitTracker.styleChecks": "Manyan alamomi"
 }

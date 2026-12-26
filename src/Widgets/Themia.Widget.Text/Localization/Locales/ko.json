@@ -1,1 +1,9 @@
-{}
+{
+  "text.label": "텍스트",
+  "text.desc": "크거나 작게 표시하는 나만의 문구",
+  "text.why": "문구를 추가하세요",
+  "text.weight": "두께",
+  "text.semibold": "약간 굵게",
+  "text.regular": "보통",
+  "text.sample": "14:00에 돌아옴\n점심 먹고 치과."
+}

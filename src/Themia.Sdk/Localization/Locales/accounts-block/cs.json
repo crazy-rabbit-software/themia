@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Všechny účty",
+  "accountsBlock.allCaption": "Také účty přidané později",
+  "accountsBlock.some": "{count} z {total} účtů",
+  "accountsBlock.noneFor": "Není přihlášený žádný účet: {category}",
+  "accountsBlock.signedOut": "Odhlášeno",
+  "accountsBlock.signedOutNote": "Účet, který je tu vybraný, je odhlášený",
+  "accountsBlock.off": "Vypnuto",
+  "accountsBlock.offFor": "Vypnuto: {category}",
+  "accountsBlock.with": "{accounts} a {own}",
+  "accountsBlock.partOf": "{count} z {total}"
+}

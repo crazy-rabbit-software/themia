@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "Kipindi cha muda",
+  "weatherGraph.windowHours": "Saa {count}",
+  "weatherGraph.windowDays": "Siku {count}",
+  "groups.recipe.weatherGraphs": "Grafu za hali ya hewa",
+  "groups.recipe.weatherGraphsAbout": "Halijoto, mvua na UV saa kwa saa"
 }

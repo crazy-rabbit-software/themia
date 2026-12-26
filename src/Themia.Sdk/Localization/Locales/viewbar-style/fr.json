@@ -1,10 +1,18 @@
 {
   "barMenus.viewBar.type": "Type",
   "barMenus.viewBar.labels": "Libellés",
-  "shell.viewBar.typeInline": "En ligne",
+  "shell.viewBar.typeInline": "Sur une ligne",
   "shell.viewBar.typeSelect": "Sélecteur",
+  "shell.viewBar.typeDots": "Points",
+  "shell.viewBar.typeArrows": "Précédent et suivant",
+  "shell.viewBar.typeCycle": "Un seul bouton",
   "shell.viewBar.labelsIconAndText": "Icône et texte",
   "shell.viewBar.labelsIconOnly": "Icône seule",
   "shell.viewBar.labelsTextOnly": "Texte seul",
-  "shell.viewBar.pickTip": "{name}\nCliquez pour choisir une vue"
+  "shell.viewBar.pickTip": "{name}\nCliquez pour choisir une vue",
+  "shell.viewBar.previous": "Vue précédente",
+  "shell.viewBar.next": "Vue suivante",
+  "shell.viewBar.previousTip": "Vue précédente : {name}",
+  "shell.viewBar.nextTip": "Vue suivante : {name}",
+  "shell.viewBar.cycleTip": "{name}\nCliquez pour la vue suivante, {next}\nClic droit pour choisir une vue"
 }

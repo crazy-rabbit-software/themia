@@ -1,5 +1,6 @@
 {
-  "online.rates.missing": "Nie publikowany",
+  "online.rates.menu.find": "Znajdź walutę",
+  "online.rates.missing": "Niepublikowany",
   "online.rates.settings.base.label": "Waluta bazowa",
   "online.rates.settings.base.region": "Windows ({code})",
   "online.rates.settings.quote.default": "Domyślna ({code})",

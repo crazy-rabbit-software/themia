@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "ሁልጊዜ በዚህ መሣሪያ ላይ አቆይ",
   "widgetsB.folder.moreOptions": "ተጨማሪ አማራጮችን አሳይ",
   "widgetsB.folder.new": "አዲስ",
-  "ctxMenu.folder": "አቃፊ"
+  "ctxMenu.folder": "አቃፊ",
+  "shell.menu.editMode": "የማርትዕ ሁነታ",
+  "desktop.menu.pasteShortcut": "አቋራጭ ለጥፍ",
+  "desktop.drop.copy": "እዚህ ቅዳ",
+  "desktop.drop.move": "ወደዚህ አንቀሳቅስ",
+  "desktop.drop.shortcuts": "እዚህ አቋራጮችን ፍጠር",
+  "desktop.menu.newShortcut": "አቋራጭ",
+  "desktop.menu.displaySettings": "የማሳያ ቅንብሮች",
+  "desktop.menu.personalise": "ግላዊ አድርግ",
+  "desktop.menu.openInTerminal": "በTerminal ውስጥ ክፈት"
 }

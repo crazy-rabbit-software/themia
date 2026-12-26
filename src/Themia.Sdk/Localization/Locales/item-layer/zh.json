@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name}（{thing}）",
   "shell.items.background": "项目背景",
   "shell.items.text": "项目文字颜色",
   "shell.fill.transparent": "透明",
   "shell.fill.opacity": "不透明度",
-  "shell.fill.withOpacity": "{colour}，{percent}"
+  "shell.fill.withOpacity": "{colour}，{percent}",
+  "shell.fill.image": "背景图片",
+  "shell.fill.imageChoose": "选择图片…",
+  "shell.fill.imageRemove": "移除图片",
+  "shell.ground.card": "卡片",
+  "shell.ground.needsCard": "需要在“布局”选项卡上将“背景”设置为“卡片”",
+  "shell.ground.noCards": "小组件背景为“透明”：没有卡片"
 }

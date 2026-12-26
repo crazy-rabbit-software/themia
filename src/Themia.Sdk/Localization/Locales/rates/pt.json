@@ -1,4 +1,5 @@
 {
+  "online.rates.menu.find": "Procurar uma moeda",
   "online.rates.missing": "Não publicado",
   "online.rates.settings.base.label": "Moeda base",
   "online.rates.settings.base.region": "Windows ({code})",

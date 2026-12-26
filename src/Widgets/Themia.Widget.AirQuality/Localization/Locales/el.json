@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "Ο δείκτης ποιότητας αέρα και το επίπεδό του",
+  "online.air.index.eu": "Δείκτης ΕΕ",
+  "online.air.index.us": "Δείκτης ΗΠΑ",
   "online.air.label": "Ποιότητα αέρα",
-  "online.air.settings.index.auto": "Αυτόματα: ευρωπαϊκός στην Ευρώπη",
+  "online.air.settings.index.auto": "Αυτόματα (ανάλογα με την τοποθεσία)",
   "online.air.settings.index.european": "Ευρωπαϊκός (EAQI)",
   "online.air.settings.index.label": "Δείκτης",
-  "online.air.settings.index.us": "ΗΠΑ (AQI)"
+  "online.air.settings.index.us": "ΗΠΑ (AQI)",
+  "online.air.short": "Αέρας"
 }

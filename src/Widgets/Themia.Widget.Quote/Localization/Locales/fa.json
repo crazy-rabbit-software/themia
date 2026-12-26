@@ -1,16 +1,19 @@
 {
   "widgetsA.catalog.quote.label": "نقل‌قول",
   "widgetsA.catalog.quote.description": "جمله‌ای که ارزش دوباره خواندن دارد",
-  "quote.shuffle": "درهم",
+  "quote.shuffle": "تصادفی",
   "widgetsC.quote.quoted": "«{text}»",
   "widgetsC.quote.showAnother": "نمایش نقل‌قول دیگر",
+  "widgetsC.quote.menu.author": "گوینده…",
   "widgetsC.quote.settings.quotes": "نقل‌قول‌ها",
   "widgetsC.quote.settings.emptyList": "نقل‌قولی باقی نمانده. ویجت تا افزوده شدن یکی همین را می‌گوید.",
   "widgetsC.quote.settings.add.title": "افزودن نقل‌قول",
   "widgetsC.quote.settings.textPlaceholder": "چیزی که ارزش دوباره خواندن دارد",
   "widgetsC.quote.settings.authorPlaceholder": "چه کسی گفته",
-  "widgetsC.quote.settings.reshuffle.label": "درهم کردن دوباره",
+  "widgetsC.quote.settings.reshuffle.label": "ترتیب تصادفی دوباره",
   "widgetsC.quote.settings.cadence.manual": "فقط با کلیک",
   "widgetsC.quote.settings.cadence.hourly": "هر ساعت",
-  "widgetsC.quote.settings.cadence.daily": "هر روز"
+  "widgetsC.quote.settings.cadence.daily": "هر روز",
+  "quote.copy": "کپی نقل‌قول",
+  "quote.none": "نقل‌قولی نیست"
 }

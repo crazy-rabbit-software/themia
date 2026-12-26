@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "সবসময় এই ডিভাইসে রাখুন",
   "widgetsB.folder.moreOptions": "আরও বিকল্প দেখান",
   "widgetsB.folder.new": "নতুন",
-  "ctxMenu.folder": "ফোল্ডার"
+  "ctxMenu.folder": "ফোল্ডার",
+  "shell.menu.editMode": "সম্পাদনা মোড",
+  "desktop.menu.pasteShortcut": "শর্টকাট পেস্ট করুন",
+  "desktop.drop.copy": "এখানে কপি করুন",
+  "desktop.drop.move": "এখানে সরান",
+  "desktop.drop.shortcuts": "এখানে শর্টকাট তৈরি করুন",
+  "desktop.menu.newShortcut": "শর্টকাট",
+  "desktop.menu.displaySettings": "ডিসপ্লে সেটিংস",
+  "desktop.menu.personalise": "ব্যক্তিগতকরণ",
+  "desktop.menu.openInTerminal": "টার্মিনালে খুলুন"
 }

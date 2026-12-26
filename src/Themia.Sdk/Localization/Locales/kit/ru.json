@@ -1,7 +1,68 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Обновить · обновлено {age}",
-  "kit.problemSeveral": "Не удалось загрузить {name} и ещё {count}",
+  "kit.accountsGone": "Вход в учетные записи, которые читал этот виджет, больше не выполнен.",
+  "kit.categoryOff": "Это отключено для учетных записей, которые читает этот виджет: Themia не синхронизирует это для них.",
+  "kit.signInAgain": "Войдите снова в {account}, чтобы увидеть это здесь.",
+  "kit.allSignInAgain": "Войдите снова в эти учетные записи, чтобы увидеть их здесь.",
+  "kit.forbidden": "Эти учетные записи не разрешили виджету читать эти данные.",
+  "kit.retryAt": "{state} · новый запрос в {time}",
+  "kit.problemSeveral": "Не удалось загрузить {name} и еще {count}",
+  "kit.rows": "Строки",
+  "kit.lines": "Линий текста в строке",
+  "kit.linesOne": "Одна",
+  "kit.linesTwo": "Две",
+  "kit.density": "Плотность",
+  "kit.densityRegular": "Обычная",
+  "kit.densityCompact": "Компактная",
+  "kit.densityDense": "Плотная",
+  "kit.columns": "Столбцы",
+  "kit.unitRows": {
+    "one": "{count} строка",
+    "few": "{count} строки",
+    "many": "{count} строк",
+    "other": "{count} строки"
+  },
+  "kit.unitColumns": {
+    "one": "{count} столбец",
+    "few": "{count} столбца",
+    "many": "{count} столбцов",
+    "other": "{count} столбца"
+  },
+  "kit.unitLines": {
+    "one": "{count} линия",
+    "few": "{count} линии",
+    "many": "{count} линий",
+    "other": "{count} линии"
+  },
+  "kit.unitItems": {
+    "one": "{count} элемент",
+    "few": "{count} элемента",
+    "many": "{count} элементов",
+    "other": "{count} элемента"
+  },
+  "kit.unitDays": {
+    "one": "{count} день",
+    "few": "{count} дня",
+    "many": "{count} дней",
+    "other": "{count} дня"
+  },
+  "kit.unitHours": {
+    "one": "{count} час",
+    "few": "{count} часа",
+    "many": "{count} часов",
+    "other": "{count} часа"
+  },
+  "kit.headSearch": "Поиск",
+  "kit.headCloseSearch": "Закрыть поиск",
+  "kit.headNoMatch": "Ничего не найдено.",
+  "kit.headPlace": "Строка заголовка",
+  "kit.headPlaceTop": "Сверху",
+  "kit.headPlaceBottom": "Снизу",
+  "kit.headPlaceHidden": "Скрыта",
+  "kit.headIcon": "Значок в строке заголовка",
+  "kit.headRollUpOnClick": "Сворачивать щелчком",
+  "kit.headHiddenWhy": "Строка заголовка скрыта.",
   "kit.fullScreen": "Во весь экран",
   "kit.exitFullScreen": "Выйти из полноэкранного режима"
 }

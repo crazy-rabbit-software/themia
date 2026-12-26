@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {done} nínú {count}"
+  "habitHistory.label": "Ìtàn ìṣesí",
+  "habitHistory.desc": "Bí àwọn ìṣesí rẹ ṣe ń lọ déédéé tó, ní ọ̀sẹ̀ kọ̀ọ̀kan",
+  "habitHistory.cell": "{period}: {done} nínú {count}",
+  "habitHistory.share": "{share} ní {units}",
+  "habitHistory.shareNow": "{share} {when}",
+  "habitHistory.subject": "Àwọn ìṣesí",
+  "habitHistory.styleSquares": "Àwọn onígun mẹ́rin",
+  "habitHistory.styleRows": "Ìlà kan fún ìṣesí kọ̀ọ̀kan",
+  "habitHistory.styleDots": "Àmì kékèké",
+  "habitHistory.styleBlocks": "Búlọ́ọ̀kù fún ọjọ́ kọ̀ọ̀kan"
 }

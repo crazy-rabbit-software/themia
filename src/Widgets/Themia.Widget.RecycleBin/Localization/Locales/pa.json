@@ -5,5 +5,8 @@
     "other": "{count} ਆਈਟਮਾਂ"
   },
   "recycleBin.emptyEllipsis": "ਰੀਸਾਈਕਲ ਬਿਨ ਖਾਲੀ ਕਰੋ…",
-  "widgetsC.location.recycleBin": "ਰੀਸਾਈਕਲ ਬਿਨ"
+  "widgetsC.location.recycleBin": "ਰੀਸਾਈਕਲ ਬਿਨ",
+  "recycleBin.counting": "ਗਿਣਤੀ ਹੋ ਰਹੀ ਹੈ…",
+  "recycleBin.emptyWord": "ਖਾਲੀ",
+  "recycleBin.short": "ਬਿਨ"
 }

@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Toate conturile",
+  "accountsBlock.allCaption": "Și conturile pe care le adaugi mai târziu",
+  "accountsBlock.some": "{count} din {total} conturi",
+  "accountsBlock.noneFor": "Niciun cont conectat pentru {category}",
+  "accountsBlock.signedOut": "Deconectat",
+  "accountsBlock.signedOutNote": "Un cont ales aici este deconectat",
+  "accountsBlock.off": "Dezactivat",
+  "accountsBlock.offFor": "Dezactivat pentru {category}",
+  "accountsBlock.with": "{accounts} și {own}",
+  "accountsBlock.partOf": "{count} din {total}"
+}

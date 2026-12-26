@@ -19,6 +19,8 @@
   "widgetsC.tasks.error.forbidden": "Эта учетная запись не разрешает Themia читать задачи. Войдите снова, чтобы предоставить доступ.",
   "widgetsC.tasks.error.notFound": "Этого списка задач больше нет. Выберите другой в меню виджета в режиме правки.",
   "widgetsC.tasks.highPriority": "Высокий приоритет",
+  "widgetsC.tasks.readOnly": "Здесь только чтение: измените в приложении, с которым идет синхронизация",
+  "widgetsC.tasks.settings.readOnlyNote": "Задачи из {account} здесь доступны только для чтения. Отмечайте, изменяйте и добавляйте их в приложении, с которым они синхронизируются.",
   "widgetsC.tasks.listEmpty": "В этом списке пока нет задач",
   "widgetsC.tasks.loading": "Загрузка задач…",
   "widgetsC.tasks.markNotDone": "Отметить как невыполненную",
@@ -45,11 +47,15 @@
   "widgetsC.tasks.settings.dueFilter.label": "Срок",
   "widgetsC.tasks.settings.dueFilter.noDate": "Без срока",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "На этой неделе",
+  "widgetsC.tasks.settings.addTo.label": "Добавлять в",
+  "widgetsC.tasks.settings.editLists": "Изменить списки",
   "widgetsC.tasks.settings.filter": "Фильтр",
   "widgetsC.tasks.settings.importantOnly.label": "Только важные",
   "widgetsC.tasks.settings.list.default": "Список по умолчанию",
   "widgetsC.tasks.settings.list.failed": "Не удалось прочитать списки",
+  "widgetsC.tasks.settings.lists": "Списки",
   "widgetsC.tasks.settings.list.signInAgain": "Войдите снова, чтобы увидеть списки",
+  "widgetsC.tasks.settings.list.todayCaption": "На сегодня и просроченные, из всех списков",
   "widgetsC.tasks.settings.newOnTop.label": "Новые задачи сверху",
   "widgetsC.tasks.settings.noLocalLists": "На этом ПК пока нет списков.",
   "widgetsC.tasks.settings.notStarted": "Задачи недоступны, пока Themia не запустится.",
@@ -68,5 +74,16 @@
   "widgetsC.tasks.stateOpen": "Открыта",
   "widgetsC.tasks.thisAccountNeedsSignIn": "В эту учетную запись нужно войти снова",
   "widgetsC.tasks.untitledList": "Список без названия",
-  "tasks.setup.sentence": "Добавьте учётную запись, чтобы видеть задачи"
+  "widgetsC.tasks.menu.textFilterLong": "Не более {max} символов",
+  "tasks.setup.sentence": "Добавьте учетную запись, чтобы видеть задачи",
+  "tasks.head.due": "На сегодня и просрочено: {count}",
+  "tasks.due.late": {
+    "one": "Просрочено на {count} день",
+    "few": "Просрочено на {count} дня",
+    "many": "Просрочено на {count} дней",
+    "other": "Просрочено на {count} дня"
+  },
+  "tasks.phrase.late": "просрочено: {count}",
+  "tasks.phrase.open": "открыто: {count}",
+  "tasks.phrase.today": "сегодня: {count}"
 }

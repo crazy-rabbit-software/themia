@@ -24,6 +24,7 @@
   "widgetsB.gallery.status.loadingPhoto": "Загрузка фото дня…",
   "widgetsB.gallery.status.loading": "Загрузка изображений…",
   "widgetsB.gallery.status.pictureGone": "Этого изображения больше нет.",
+  "widgetsB.gallery.status.folderGone": "Папка {folder} не найдена",
   "widgetsB.gallery.status.notAPicture": "Этот файл не является изображением, которое может показать приложение.",
   "widgetsB.gallery.status.offline": "Нет сети. Фото дня загрузится, когда сеть появится.",
   "widgetsB.gallery.status.unavailable": "Не удалось загрузить фото дня.",

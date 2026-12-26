@@ -1,11 +1,17 @@
 {
   "common.cut": "剪切",
   "common.paste": "粘贴",
-  "notes.deleteTitle": "删除便签",
-  "notes.namePlaceholder": "便签标题",
-  "notes.newName": "新建便签",
-  "notes.newNote": "新建便签",
-  "notes.placeholder": "在此输入你的便签...",
+  "notes.deleteTitle": "删除笔记",
+  "notes.deleted": "此笔记已删除",
+  "notes.deletedShort": "已删除",
+  "notes.edited": "{when}编辑",
+  "notes.editedYesterday": "昨天编辑",
+  "notes.notSavedTrying": "未保存，正在重试",
+  "notes.namePlaceholder": "笔记标题",
+  "notes.newName": "新建笔记",
+  "notes.newNote": "新建笔记",
+  "notes.openLink": "打开链接",
+  "notes.placeholder": "在此输入笔记...",
   "widget.notes.fmt.bold": "粗体",
   "widget.notes.fmt.bullet": "项目符号列表",
   "widget.notes.fmt.code": "代码",
@@ -21,14 +27,22 @@
   "widgetsC.notes.deleteConfirmTitle": "要删除此笔记吗？",
   "widgetsC.notes.deleteNoteEllipsis": "删除笔记…",
   "widgetsC.notes.editor.headingTip": "标题（H1、H2、H3、正文）",
-  "widgetsC.notes.editor.redo": "重做",
-  "widgetsC.notes.editor.undo": "撤销",
+  "widgetsC.notes.editor.redo": "恢复",
+  "widgetsC.notes.editor.undo": "撤消",
+  "widgetsC.notes.moreOptions": "更多选项",
   "widgetsC.notes.renameEllipsis": "重命名…",
-  "widgetsC.notes.settings.clear.confirmBody": "其中的所有内容都将被删除。此操作无法撤销。",
+  "widgetsC.notes.settings.clear.confirmBody": "其中的所有内容都将被删除。此操作无法撤消。",
+  "widgetsC.notes.settings.clear.nothing": "笔记为空",
   "widgetsC.notes.settings.clear.label": "清空笔记",
   "widgetsC.notes.settings.noNotes": "此电脑上还没有笔记。",
   "widgetsC.notes.settings.note": "笔记",
   "widgetsC.notes.settings.shownDeleted": "此小组件显示的笔记已被删除。请选择其他笔记或新建一个。",
   "widgetsC.notes.unavailable": "笔记不可用。",
-  "widgetsC.notes.unreadable": "无法读取此笔记。"
+  "widgetsC.notes.unreadable": "无法读取此笔记。",
+  "notes.left": {
+    "other": "剩余 {count} 项"
+  },
+  "notes.head.count": {
+    "other": "{count} 条笔记"
+  }
 }

@@ -1,5 +1,6 @@
 {
-  "stocks.extendedHours": "Расширенные часы",
+  "stocks.extendedHours": "Расширенные часы торгов",
+  "stocks.menu.useTyped": "Использовать «{symbol}»",
   "stocks.setup": "Выберите тикер",
   "stocks.tab.symbols": "Тикер",
   "stocks.timeframe": "Период",

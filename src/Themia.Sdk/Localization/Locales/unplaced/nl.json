@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "Niet-geplaatste pictogrammen",
+  "unplaced.page.title": "Niet op {view}",
+  "unplaced.page.search": "Pictogrammen zoeken",
+  "unplaced.badge": {
+    "one": "{count} bureaubladpictogram staat niet op deze weergave",
+    "other": "{count} bureaubladpictogrammen staan niet op deze weergave"
+  }
+}

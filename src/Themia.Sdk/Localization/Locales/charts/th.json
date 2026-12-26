@@ -1,0 +1,8 @@
+{
+  "chart.graph": "กราฟ",
+  "chart.type": "ชนิดกราฟ",
+  "chart.type.area": "พื้นที่",
+  "chart.type.line": "เส้น",
+  "chart.type.bars": "แท่ง",
+  "chart.type.candles": "แท่งเทียน"
+}

@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "Ìwò òfo",
+  "viewTemplates.emptyAbout": "Kò sí wíjẹ́ẹ̀tì síbẹ̀. Fúnra rẹ kún un.",
+  "viewTemplates.focus": "Ìfọkànsí",
+  "viewTemplates.focusAbout": "Aago kan, àkókò ìpọkànpọ̀, àwọn iṣẹ́ rẹ àti àkọsílẹ̀ kan.",
+  "viewTemplates.day": "Ọjọ́ mi",
+  "viewTemplates.dayAbout": "Ìṣẹ̀lẹ̀ tó kàn, àwọn ìṣẹ̀lẹ̀ ọjọ́ náà, ímeèlì àti iṣẹ́.",
+  "viewTemplates.pc": "PC yìí",
+  "viewTemplates.pcAbout": "Ẹ̀rọ ìṣiṣẹ́, àwòrán, ìrántí, díráìfù àti àwọn áàpù tó ń ṣiṣẹ́ jù.",
+  "viewTemplates.weather": "Ojú ọjọ́",
+  "viewTemplates.weatherAbout": "Ti báyìí, wákàtí tó ń bọ̀, àwọn ọjọ́ tó ń bọ̀, oòrùn, òṣùpá àti afẹ́fẹ́.",
+  "viewTemplates.music": "Orin",
+  "viewTemplates.musicAbout": "Ohun tó ń dún, ìyàwòrán ohùn rẹ̀, àti ìwọ̀n ohùn áàpù kọ̀ọ̀kan.",
+  "viewTemplates.news": "Ìròyìn àti ìpín ọjà",
+  "viewTemplates.newsAbout": "Fíìdì ìròyìn kan, ìpín ọjà mẹ́ta àti àyọlò kan.",
+  "viewTemplates.files": "Àwọn fáìlì",
+  "viewTemplates.filesAbout": "Àwọn ìgbàsílẹ̀, fáìlì àìpẹ́, pátákó ẹ̀dà àti àwọn díráìfù."
+}

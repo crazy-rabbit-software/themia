@@ -1,8 +1,10 @@
 {
-  "settingsMenu.gameMode": "पूर्ण स्क्रीनमध्ये थांबवा",
+  "settingsMenu.gameMode": "पूर्ण-स्क्रीन अ‍ॅप्सदरम्यान थांबवा",
   "settingsMenu.findLanguage": "भाषा शोधा",
   "settingsMenu.exportSettings": "सेटिंग्ज निर्यात करा",
   "settingsMenu.importSettings": "सेटिंग्ज आयात करा",
+  "settingsMenu.exportHolds": "दृश्ये, विजेट आणि प्राधान्ये; खाती किंवा टिपा नाहीत.",
+  "settingsMenu.importReplaces": "हे तुमची सध्याची सेटिंग्ज बदलते: प्रत्येक दृश्य आणि विजेट, स्वरूप आणि प्राधान्ये.",
   "settingsMenu.resetAll": "सर्व सेटिंग्ज रीसेट करा…",
   "settingsMenu.reset": "रीसेट करा",
   "settingsMenu.exported": "{file} म्हणून जतन केले",

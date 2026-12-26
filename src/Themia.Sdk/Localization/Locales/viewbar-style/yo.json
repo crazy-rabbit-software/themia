@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "Àwọn àkọlé",
   "shell.viewBar.typeInline": "Nínú ìlà",
   "shell.viewBar.typeSelect": "Yíyàn",
+  "shell.viewBar.typeDots": "Àmì kékèké",
+  "shell.viewBar.typeArrows": "Ti tẹ́lẹ̀ àti èyí tó kàn",
+  "shell.viewBar.typeCycle": "Bọ́tìnnì kan",
   "shell.viewBar.labelsIconAndText": "Àmì àti ọ̀rọ̀",
   "shell.viewBar.labelsIconOnly": "Àmì nìkan",
   "shell.viewBar.labelsTextOnly": "Ọ̀rọ̀ nìkan",
-  "shell.viewBar.pickTip": "{name}\nTẹ̀ láti yan ìwò kan"
+  "shell.viewBar.pickTip": "{name}\nTẹ̀ láti yan ìwò kan",
+  "shell.viewBar.previous": "Ìwò ti tẹ́lẹ̀",
+  "shell.viewBar.next": "Ìwò tó kàn",
+  "shell.viewBar.previousTip": "Ìwò ti tẹ́lẹ̀: {name}",
+  "shell.viewBar.nextTip": "Ìwò tó kàn: {name}",
+  "shell.viewBar.cycleTip": "{name}\nTẹ̀ fún ìwò tó kàn, {next}\nTẹ bọ́tìnnì ọ̀tún láti yan ìwò kan"
 }

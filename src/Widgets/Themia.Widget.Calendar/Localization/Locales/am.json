@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "የሳምንቱ የመጀመሪያ ቀን ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}፣ {date}",
-  "calendar.setup.sentence": "ቀን መቁጠሪያዎን ለማሳየት መለያ ያክሉ"
+  "calendar.setup.sentence": "ቀን መቁጠሪያዎን ለማሳየት መለያ ያክሉ",
+  "calendar.yearNumbers": "የቀን ቁጥሮች",
+  "styles.calendar.events": "ክስተቶች",
+  "styles.calendar.strip": "የሳምንት ሰቅ",
+  "calendar.board.doneShort": "ተከናውኗል",
+  "calendar.board.nothing": "ዛሬ ምንም የለም",
+  "calendar.board.freeDay": "ነጻ",
+  "calendar.desc.month": "የወሩ ቀናት ከክስተቶችዎ እና ከልደት ቀናት ጋር",
+  "calendar.desc.week": "የሳምንቱ ቀናት ከክስተቶችዎ፣ ከሰዓታቸው እና ከስማቸው ጋር",
+  "calendar.desc.strip": "እያንዳንዱ የሳምንቱ ቀን ለምን ያህል ጊዜ እንደተያዘ",
+  "calendar.desc.day": "የአንድ ቀን ክስተቶች በሰዓት ቅደም ተከተል፣ ለመስመር ላይ ስብሰባዎች ከ«ተቀላቀል» ጋር",
+  "calendar.desc.year": "የዓመቱ አሥራ ሁለት ወራት",
+  "calendar.desc.agenda": "መጪ ክስተቶች በየቀኑ",
+  "calendar.head.today": {
+    "one": "ዛሬ {count} ክስተት",
+    "other": "ዛሬ {count} ክስተቶች"
+  },
+  "calendar.week": "ሳምንት {number}",
+  "calendar.daysLeft": {
+    "one": "{count} ቀን ቀርቷል",
+    "other": "{count} ቀናት ቀርተዋል"
+  },
+  "calendar.nextAt": "ቀጣዩ በ{time}",
+  "calendar.nextShort": "ቀጣይ {time}",
+  "calendar.nextUntil": "ቀጣይ {when}",
+  "calendar.nothingUntil": "እስከ {day} ምንም የለም",
+  "calendar.freeToday": "ዛሬ ነጻ",
+  "calendar.free": "ነጻ",
+  "calendar.nothingPlanned": "ምንም የታቀደ የለም",
+  "calendar.daysShort": "{count}ቀ",
+  "calendar.comingAllDay": "መጪ፣ ሙሉ ቀን",
+  "calendar.birthdayWhen": "የልደት ቀን · {when}",
+  "styles.calendar.blocks": "ብሎኮች",
+  "styles.calendar.names": "ከስሞች ጋር",
+  "calendar.day.joinOnly.label": "የመስመር ላይ ስብሰባዎች ብቻ",
+  "calendar.hours.from": "ቀኑ የሚጀምረው በ",
+  "calendar.hours.to": "ቀኑ የሚያበቃው በ",
+  "calendar.shownDays": "የሳምንቱ ቀናት"
 }

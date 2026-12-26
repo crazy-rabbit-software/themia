@@ -1,3 +1,14 @@
 {
-  "meeting.none": "সামনে কিছু নেই"
+  "nextMeeting.showPlace": "স্থান",
+  "meeting.none": "সামনে কিছু নেই",
+  "upNext.setup.sentence": "আপনার পরবর্তী ইভেন্ট দেখাতে একটি অ্যাকাউন্ট যোগ করুন",
+  "meetings.single.label": "পরবর্তী ইভেন্ট",
+  "meetings.single.desc": "আপনার পরবর্তী বা বেছে নেওয়া একটি ইভেন্ট: কখন, কোথায়, কার সঙ্গে, এর নোট ও যোগ দেওয়ার বোতাম",
+  "meetings.which": "যে ইভেন্ট দেখায়",
+  "meetings.which.next": "পরবর্তী ইভেন্ট",
+  "meetings.which.gone": "শেষ হয়ে যাওয়া একটি ইভেন্ট",
+  "meeting.left": "{time} বাকি",
+  "meeting.detail.organizer": "আয়োজক",
+  "meeting.detail.notes": "নোট",
+  "meeting.picked": "ইভেন্ট"
 }

@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "સ્ક્રીન સમયની ઍપ્સ",
+  "screenTimeApps.desc": "તમારો સ્ક્રીન સમય જે ઍપ્સમાં ગયો તે, સૌથી વધુ વપરાયેલી પહેલાં",
+  "screenTimeApps.short": "ઍપ્સ",
+  "screenTimeApps.styleBars": "આઇકન અને બાર",
+  "screenTimeApps.styleColumns": "કૉલમ",
+  "screenTimeApps.styleSplit": "એક વિભાજિત બાર",
+  "screenTimeApps.styleGauge": "વિભાજિત ગેજ",
+  "screenTimeApps.styleAreas": "ક્ષેત્રો"
 }

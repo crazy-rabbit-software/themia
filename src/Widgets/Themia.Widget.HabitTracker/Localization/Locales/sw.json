@@ -9,6 +9,10 @@
   "widgetsB.habits.stateDone": "{name}, imefanyika {when}",
   "widgetsB.habits.stateNotDone": "{name}, haijafanyika {when}",
   "widgetsB.habits.untitled": "Zoea lisilo na jina",
-  "widgetsB.settings.habits.dataFolder.desc": "Orodha za mazoea zinahifadhiwa kwenye PC hii katika habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Folda ya data"
+  "widgetsB.settings.habits.dataFolder.desc": "Orodha za mazoea zinahifadhiwa kwenye Kompyuta hii katika habits.json",
+  "widgetsB.settings.habits.dataFolder.label": "Folda ya data",
+  "habitTracker.runBest": "{units}, mfululizo bora hadi sasa",
+  "habitTracker.styleWeek": "Wiki",
+  "habitTracker.styleRun": "Mfululizo",
+  "habitTracker.styleChecks": "Alama kubwa"
 }

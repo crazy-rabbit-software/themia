@@ -1,10 +1,21 @@
 {
-  "details.catalog.processes.desc": "செயலி அல்லது நினைவகத்தின்படி மிகவும் பரபரப்பான பயன்பாடுகள்",
+  "details.catalog.processes.desc": "செயலி அல்லது நினைவகத்தை அதிகம் பயன்படுத்தும் பயன்பாடுகள்",
   "details.processes.unavailable": "Windows செயல்முறைகளைப் பட்டியலிடவில்லை",
   "details.catalog.processes.label": "முன்னணி செயல்முறைகள்",
   "details.settings.processes.group.label": "பயன்பாட்டின்படி குழுவாக்கு",
   "details.settings.processes.sort.cpu": "செயலி",
   "details.settings.processes.sort.label": "வரிசைப்படுத்து",
   "details.processes.colMemory": "நினைவகம்",
-  "details.settings.processes.sort.memory": "நினைவகம்"
+  "details.settings.processes.sort.memory": "நினைவகம்",
+  "details.processes.endTask": "பணியை முடி",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count} செயல்முறை",
+    "other": "{count} செயல்முறைகள்"
+  },
+  "details.processes.colProgram": "நிரல்",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "செயல்முறைகள்",
+  "details.processes.endDenied": "{name} ஐ முடிக்க Windows அனுமதிக்கவில்லை",
+  "details.processes.endDeniedWhy": "இது சிஸ்டம், பாதுகாக்கப்பட்ட அல்லது நிர்வாகி செயல்முறை; நிர்வாகியாக இயக்கப்படும் பணி மேலாளரால் மட்டுமே இதை முடிக்க முடியும்."
 }

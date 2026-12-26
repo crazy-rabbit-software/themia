@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "സെക്കൻഡിലെ ഡിസ്‌ക് വായനയും എഴുത്തും",
-  "widgetsA.catalog.disk.label": "ഡിസ്‌ക്"
+  "widgetsA.catalog.disk.label": "ഡിസ്‌ക്",
+  "widgetsA.catalog.diskRead.description": "ഒരു ഡ്രൈവിന്റെ സെക്കൻഡിലെ വായന",
+  "widgetsA.catalog.diskRead.label": "ഡിസ്‌ക് വായന",
+  "widgetsA.catalog.diskWrite.description": "ഒരു ഡ്രൈവിന്റെ സെക്കൻഡിലെ എഴുത്ത്",
+  "widgetsA.catalog.diskWrite.label": "ഡിസ്‌ക് എഴുത്ത്",
+  "disk.readMark": "വാ",
+  "disk.writeMark": "എ"
 }

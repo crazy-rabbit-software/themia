@@ -6,5 +6,17 @@
   "widgetsA.catalog.contacts.description": "Mga tao mula sa iyong mga address book sa Microsoft at CardDAV",
   "widgetsA.contacts.none": "Walang contact",
   "widgetsA.contacts.readFailed": "Hindi mabasa ang mga contact. Tingnan ang themia.log.",
-  "contacts.setup.sentence": "Magdagdag ng account para ipakita ang iyong mga contact"
+  "contacts.setup.sentence": "Magdagdag ng account para ipakita ang iyong mga contact",
+  "contacts.setup.person": "Pumili ng tao",
+  "contacts.part.role": "Tungkulin",
+  "contacts.part.company": "Kumpanya",
+  "contacts.pick": "Walang napiling tao",
+  "contacts.single.label": "Contact",
+  "contacts.single.desc": "Isang taong pipiliin mo, para sulatan o tawagan",
+  "contacts.write": "Sumulat",
+  "contacts.noWays": "Walang telepono o email",
+  "contacts.head.people": {
+    "one": "{count} tao",
+    "other": "{count} tao"
+  }
 }

@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "ലേബലുകൾ",
   "shell.viewBar.typeInline": "ഇൻലൈൻ",
   "shell.viewBar.typeSelect": "തിരഞ്ഞെടുക്കുക",
+  "shell.viewBar.typeDots": "കുത്തുകൾ",
+  "shell.viewBar.typeArrows": "മുമ്പത്തേതും അടുത്തതും",
+  "shell.viewBar.typeCycle": "ഒറ്റ ബട്ടൺ",
   "shell.viewBar.labelsIconAndText": "ഐക്കണും വാചകവും",
   "shell.viewBar.labelsIconOnly": "ഐക്കൺ മാത്രം",
   "shell.viewBar.labelsTextOnly": "വാചകം മാത്രം",
-  "shell.viewBar.pickTip": "{name}\nഒരു കാഴ്ച തിരഞ്ഞെടുക്കാൻ ക്ലിക്ക് ചെയ്യുക"
+  "shell.viewBar.pickTip": "{name}\nഒരു കാഴ്ച തിരഞ്ഞെടുക്കാൻ ക്ലിക്ക് ചെയ്യുക",
+  "shell.viewBar.previous": "മുൻ കാഴ്ച",
+  "shell.viewBar.next": "അടുത്ത കാഴ്ച",
+  "shell.viewBar.previousTip": "മുൻ കാഴ്ച: {name}",
+  "shell.viewBar.nextTip": "അടുത്ത കാഴ്ച: {name}",
+  "shell.viewBar.cycleTip": "{name}\nഅടുത്ത കാഴ്ചയായ {next} കാണാൻ ക്ലിക്ക് ചെയ്യുക\nഒരു കാഴ്ച തിരഞ്ഞെടുക്കാൻ റൈറ്റ് ക്ലിക്ക് ചെയ്യുക"
 }

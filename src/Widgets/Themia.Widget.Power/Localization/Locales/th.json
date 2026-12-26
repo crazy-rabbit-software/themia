@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "ปุ่มเปิด/ปิดเครื่อง",
+  "power.kind.desc": "ปิดเครื่อง เริ่มระบบใหม่ สลีป ล็อก หรือลงชื่อออกด้วยคลิกเดียว",
+  "power.action.label": "การดำเนินการ",
   "widgetsC.power.desc.shutdown": "ปิดทุกแอปและปิดพีซี",
   "power.action.shutdown": "ปิดเครื่อง",
   "widgetsC.power.desc.restart": "ปิดทุกแอปและเริ่ม Windows ใหม่",

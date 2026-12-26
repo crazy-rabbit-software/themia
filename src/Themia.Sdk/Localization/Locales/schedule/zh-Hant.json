@@ -1,0 +1,24 @@
+{
+  "schedule.allDay": "整天",
+  "schedule.birthday": "{name} 的生日",
+  "schedule.calendar": "{name} 行事曆",
+  "schedule.days": {
+    "other": "{count} 天"
+  },
+  "schedule.doneAt": "{time} 結束",
+  "schedule.ended": "已結束",
+  "schedule.events": {
+    "other": "{count} 個活動"
+  },
+  "schedule.free": "有空 {time}",
+  "schedule.freeUntil": "{time} 前有空",
+  "schedule.in": "{duration}後",
+  "schedule.join": "加入",
+  "schedule.left": "剩餘 {count}",
+  "schedule.now": "現在",
+  "schedule.nowLeft": "進行中，剩餘 {time}",
+  "schedule.overlaps": "時間重疊",
+  "schedule.overlapsShort": "重疊",
+  "schedule.turns": "{name} 滿 {age} 歲",
+  "schedule.until": "至{day}"
+}

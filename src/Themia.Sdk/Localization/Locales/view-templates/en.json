@@ -1,22 +1,6 @@
 {
   "$comment": "[S-22971] The views Add a view offers.",
   "$englishOnly": [
-    "viewTemplates.empty",
-    "viewTemplates.emptyAbout",
-    "viewTemplates.focus",
-    "viewTemplates.focusAbout",
-    "viewTemplates.day",
-    "viewTemplates.dayAbout",
-    "viewTemplates.pc",
-    "viewTemplates.pcAbout",
-    "viewTemplates.weather",
-    "viewTemplates.weatherAbout",
-    "viewTemplates.music",
-    "viewTemplates.musicAbout",
-    "viewTemplates.news",
-    "viewTemplates.newsAbout",
-    "viewTemplates.files",
-    "viewTemplates.filesAbout",
     "viewTemplates.chosen"
   ],
   "viewTemplates.empty": "Empty view",

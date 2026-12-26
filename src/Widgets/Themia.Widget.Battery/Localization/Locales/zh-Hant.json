@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "電量",
-  "widget.battery.label": "電池"
+  "widget.battery.label": "電池",
+  "battery.lead.left": "剩餘 {time}",
+  "battery.lead.toFull": "{time}後充飽",
+  "battery.context.lastsUntil": "可用到 {time}",
+  "battery.context.until": "至 {time}",
+  "battery.context.fullAt": "{time} 充飽",
+  "battery.context.full": "充飽 {time}",
+  "battery.small.fullIn": "{time}後充飽",
+  "battery.state.pluggedIn": "已接上電源",
+  "battery.aside.used": "已使用 {percent}",
+  "battery.aside.gained": "已增加 {percent}"
 }

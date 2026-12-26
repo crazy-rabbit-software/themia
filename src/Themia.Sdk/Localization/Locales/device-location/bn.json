@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "আমার অবস্থান ব্যবহার করুন",
+  "shell.place.myLocation": "আমার অবস্থান",
+  "shell.place.deviceLocating": "আপনার অবস্থান খোঁজা হচ্ছে…",
+  "shell.place.deviceDenied": "Windows সেটিংসে অবস্থান বন্ধ আছে",
+  "shell.place.deviceUnavailable": "Windows এখন আপনার অবস্থান খুঁজে পাচ্ছে না",
+  "shell.place.deviceSettings": "অবস্থান সেটিংস"
+}

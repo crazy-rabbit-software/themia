@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {done} daripada {count}"
+  "habitHistory.label": "Sejarah tabiat",
+  "habitHistory.desc": "Ketekalan tabiat anda, minggu demi minggu",
+  "habitHistory.cell": "{period}: {done} daripada {count}",
+  "habitHistory.share": "{share} dalam {units}",
+  "habitHistory.shareNow": "{share} {when}",
+  "habitHistory.subject": "Tabiat",
+  "habitHistory.styleSquares": "Petak",
+  "habitHistory.styleRows": "Satu baris setiap tabiat",
+  "habitHistory.styleDots": "Titik",
+  "habitHistory.styleBlocks": "Blok setiap hari"
 }

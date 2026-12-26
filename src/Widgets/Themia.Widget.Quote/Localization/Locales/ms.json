@@ -5,6 +5,7 @@
   "quote.shuffle": "Rawak",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "Tunjukkan petikan lain",
+  "widgetsC.quote.menu.author": "Pengarang…",
   "widgetsC.quote.settings.quotes": "Petikan",
   "widgetsC.quote.settings.emptyList": "Tiada petikan lagi. Widget akan menyatakannya sehingga satu ditambah.",
   "widgetsC.quote.settings.add.title": "Tambah petikan",
@@ -13,5 +14,7 @@
   "widgetsC.quote.settings.reshuffle.label": "Rawak semula",
   "widgetsC.quote.settings.cadence.manual": "Apabila diklik sahaja",
   "widgetsC.quote.settings.cadence.hourly": "Setiap jam",
-  "widgetsC.quote.settings.cadence.daily": "Setiap hari"
+  "widgetsC.quote.settings.cadence.daily": "Setiap hari",
+  "quote.copy": "Salin petikan",
+  "quote.none": "Tiada petikan"
 }

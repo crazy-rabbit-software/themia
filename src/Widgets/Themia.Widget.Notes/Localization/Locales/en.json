@@ -1,16 +1,4 @@
 {
-  "$englishOnly": [
-    "notes.deleted",
-    "notes.deletedShort",
-    "notes.edited",
-    "notes.editedYesterday",
-    "notes.head.count",
-    "notes.left",
-    "notes.notSavedTrying",
-    "notes.openLink",
-    "widgetsC.notes.settings.clear.nothing",
-    "widgetsC.notes.moreOptions"
-  ],
   "common.cut": "Cut",
   "common.paste": "Paste",
   "notes.deleteTitle": "Delete note",

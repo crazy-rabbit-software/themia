@@ -38,5 +38,6 @@
   "shell.accounts.stats.synced": "sincronizado {time}",
   "shell.accounts.stats.neverSynced": "aún no sincronizado",
   "shell.accounts.stats.nothing": "Aún no hay nada guardado en este equipo",
+  "shell.accounts.stats.off": "No se sincroniza. Lo guardado permanece en este equipo",
   "shell.accounts.reconnect": "Volver a iniciar sesión"
 }

@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "نہ رکھے گئے آئیکنز",
+  "unplaced.page.title": "{view} پر نہیں",
+  "unplaced.page.search": "آئیکنز تلاش کریں",
+  "unplaced.badge": {
+    "one": "{count} ڈیسک ٹاپ آئیکن اس منظر پر نہیں ہے",
+    "other": "{count} ڈیسک ٹاپ آئیکنز اس منظر پر نہیں ہیں"
+  }
+}

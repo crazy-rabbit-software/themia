@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "পাওয়ার বোতাম",
+  "power.kind.desc": "এক ক্লিকে শাট ডাউন, রিস্টার্ট, স্লিপ, লক বা সাইন আউট করে",
+  "power.action.label": "কাজ",
   "widgetsC.power.desc.shutdown": "সব অ্যাপ বন্ধ করে PC বন্ধ করে",
   "power.action.shutdown": "শাট ডাউন",
   "widgetsC.power.desc.restart": "সব অ্যাপ বন্ধ করে Windows আবার চালু করে",

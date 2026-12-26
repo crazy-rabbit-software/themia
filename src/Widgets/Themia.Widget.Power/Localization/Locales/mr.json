@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "पॉवर बटण",
+  "power.kind.desc": "एका क्लिकने बंद, रीस्टार्ट, स्लीप, लॉक किंवा साइन आउट करते",
+  "power.action.label": "क्रिया",
   "widgetsC.power.desc.shutdown": "सर्व अ‍ॅप्स बंद करते आणि PC बंद करते",
   "power.action.shutdown": "बंद करा",
   "widgetsC.power.desc.restart": "सर्व अ‍ॅप्स बंद करते आणि Windows पुन्हा सुरू करते",

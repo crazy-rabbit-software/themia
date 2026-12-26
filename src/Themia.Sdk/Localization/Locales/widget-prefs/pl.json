@@ -3,6 +3,10 @@
   "widgetPrefs.updates.markets": "Giełda",
   "widgetPrefs.updates.feeds": "Kanały wiadomości",
   "widgetPrefs.updates.accounts": "Poczta, kalendarze i zadania",
+  "widgetPrefs.updates.allWeather": "Wszystkie widżety pogody",
+  "widgetPrefs.updates.allMarkets": "Wszystkie widżety giełdowe",
+  "widgetPrefs.updates.allFeeds": "Wszystkie widżety kanałów wiadomości",
+  "widgetPrefs.updates.allAccounts": "Wszystkie widżety poczty, kalendarza i zadań",
   "widgetPrefs.updates.everyHours": {
     "one": "Co {count} godzinę",
     "few": "Co {count} godziny",

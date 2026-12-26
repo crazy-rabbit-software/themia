@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {done} من {count}"
+  "habitHistory.label": "سجل العادات",
+  "habitHistory.desc": "مدى انتظام عاداتك، أسبوعًا بعد أسبوع",
+  "habitHistory.cell": "{period}: {done} من {count}",
+  "habitHistory.share": "{share} خلال {units}",
+  "habitHistory.shareNow": "{share} {when}",
+  "habitHistory.subject": "العادات",
+  "habitHistory.styleSquares": "مربعات",
+  "habitHistory.styleRows": "صف لكل عادة",
+  "habitHistory.styleDots": "نقاط",
+  "habitHistory.styleBlocks": "كتل لكل يوم"
 }

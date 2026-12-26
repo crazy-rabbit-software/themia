@@ -1,8 +1,11 @@
 {
-  "recycleBin.desc": "휴지통 사용량과 비우기 단추",
+  "recycleBin.desc": "휴지통 사용량과 비우기 버튼",
   "recycleBin.items": {
     "other": "항목 {count}개"
   },
   "recycleBin.emptyEllipsis": "휴지통 비우기…",
-  "widgetsC.location.recycleBin": "휴지통"
+  "widgetsC.location.recycleBin": "휴지통",
+  "recycleBin.counting": "계산 중…",
+  "recycleBin.emptyWord": "비어 있음",
+  "recycleBin.short": "휴지통"
 }

@@ -1,9 +1,21 @@
 {
   "online.rates.desc": "ஐரோப்பிய மத்திய வங்கியின் குறிப்பு விகிதங்கள்",
   "online.rates.fixTooltip": "ஐரோப்பிய மத்திய வங்கியின் {date} குறிப்பு விகிதங்கள்",
+  "stocks.currency.own": "பங்கின் சொந்த நாணயம்",
+  "stocks.preset.stock.desc": "ஒரு பங்கு அல்லது கிரிப்டோ நாணயத்தின் விலையும் அதன் வரலாறும்",
+  "stocks.rate.inverse": "1 {code} = {rate} {quote}",
+  "stocks.rate.pair": "{code} இலிருந்து {quote}",
+  "stocks.rate.same": "{ago} இருந்ததே",
+  "stocks.shows": "காட்டுவது",
+  "stocks.shows.exchangeRate": "மாற்று விகிதம்",
+  "stocks.shows.stock": "பங்கு",
+  "stocks.span.hours": "24 மணிநேரம்",
+  "stocks.span.in": "{period} இல்",
+  "stocks.span.today": "இன்று",
+  "stocks.span.yesterday": "நேற்று",
   "widget.stocks.label": "பங்குகள்",
   "widgetsA.catalog.stocks.description": "பங்குக் குறியீடுகளும் கிரிப்டோவும், சிறு வரைபடத்துடன்",
-  "widgetsC.stocks.holding.amount": "{amount} வைத்துள்ளது",
+  "widgetsC.stocks.holding.amount": "{amount} கைவசம்",
   "widgetsC.stocks.phaseTooltip": "{phase}. {zone}",
   "widgetsC.stocks.settings.holding.label": "வைத்திருக்கும் பங்குகள்"
 }

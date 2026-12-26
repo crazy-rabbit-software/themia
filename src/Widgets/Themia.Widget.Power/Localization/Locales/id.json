@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "Tombol daya",
+  "power.kind.desc": "Mematikan, memulai ulang, menidurkan, mengunci, atau keluar dengan satu klik",
+  "power.action.label": "Tindakan",
   "widgetsC.power.desc.shutdown": "Menutup semua aplikasi dan mematikan PC",
   "power.action.shutdown": "Matikan",
   "widgetsC.power.desc.restart": "Menutup semua aplikasi dan memulai ulang Windows",

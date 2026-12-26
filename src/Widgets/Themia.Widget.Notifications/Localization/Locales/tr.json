@@ -13,6 +13,14 @@
   "panels.notifications.openSettings": "Ayarları aç",
   "panels.notifications.unspecified": "Themia'nın bildirimlerinizi okumasına izin verin",
   "panels.notifications.unsupported": "Bu Windows sürümünde okunacak bir bildirim listesi yok",
+  "notifications.byApp": "Uygulamaya göre",
+  "notifications.part.title": "Başlık",
+  "notifications.part.subtitle": "İleti",
+  "notifications.part.end": "Saat",
+  "notifications.head.count": {
+    "one": "{count} bildirim",
+    "other": "{count} bildirim"
+  },
   "notifications.head.new": {
     "one": "{count} yeni",
     "other": "{count} yeni"

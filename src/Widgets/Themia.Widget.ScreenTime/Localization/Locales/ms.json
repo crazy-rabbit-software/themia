@@ -1,4 +1,11 @@
 {
+  "$comment": "Machine-written translations: every string in this file needs native review.",
+  "screenTime.desc": "Berapa lama anda menggunakan PC hari ini, di sebelah hari-hari anda yang lain",
   "screenTime.label": "Masa skrin",
-  "$comment": "Machine-written translations: every string in this file needs native review."
+  "screenTime.short": "Skrin",
+  "screenTime.styleDays": "7 hari",
+  "screenTime.styleBar": "Bar",
+  "screenTime.styleUsual": "7 hari dan biasanya",
+  "screenTime.styleMonth": "30 hari",
+  "screenTime.styleApps": "Hari dibahagikan mengikut apl"
 }

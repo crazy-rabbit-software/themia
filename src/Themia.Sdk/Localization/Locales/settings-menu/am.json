@@ -1,8 +1,10 @@
 {
   "settingsMenu.gameMode": "በሙሉ ማያ ገጽ መተግበሪያዎች ጊዜ ለአፍታ አቁም",
   "settingsMenu.findLanguage": "ቋንቋ ፈልግ",
-  "settingsMenu.exportSettings": "ቅንብሮችን ላክ",
+  "settingsMenu.exportSettings": "ቅንብሮችን ወደ ውጭ ላክ",
   "settingsMenu.importSettings": "ቅንብሮችን አስመጣ",
+  "settingsMenu.exportHolds": "እይታዎች፣ ዊጀቶች እና ምርጫዎች፤ መለያዎች ወይም ማስታወሻዎች አይደሉም።",
+  "settingsMenu.importReplaces": "ይህ የአሁን ቅንብሮችዎን ይተካል፦ እያንዳንዱን እይታ እና ዊጀት፣ መልኩን እና ምርጫዎቹን።",
   "settingsMenu.resetAll": "ሁሉንም ቅንብሮች ዳግም አስጀምር…",
   "settingsMenu.reset": "ዳግም አስጀምር",
   "settingsMenu.exported": "እንደ {file} ተቀምጧል",

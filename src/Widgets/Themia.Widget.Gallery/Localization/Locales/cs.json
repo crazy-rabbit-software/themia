@@ -1,9 +1,17 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "gallery.chooseFolder": "Vyber složku",
+  "gallery.choosePicture": "Vyber obrázek",
+  "gallery.count": {
+    "one": "{count} obrázek",
+    "few": "{count} obrázky",
+    "other": "{count} obrázků"
+  },
   "gallery.folderLabel": "Složka",
   "gallery.imageLabel": "Obrázek",
   "gallery.modeMany": "Více obrázků",
   "gallery.modeOne": "Jeden obrázek",
+  "gallery.openOnBing": "Otevřít na Bingu",
   "gallery.recursiveLabel": "Zahrnout podsložky",
   "gallery.sourceLabel": "Zdroj",
   "widget.gallery.label": "Galerie",

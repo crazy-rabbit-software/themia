@@ -1,8 +1,12 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "online.air.desc": "Index kvality ovzduší a jeho úroveň",
+  "online.air.index.eu": "Index EU",
+  "online.air.index.us": "Index USA",
   "online.air.label": "Kvalita ovzduší",
-  "online.air.settings.index.auto": "Automaticky: v Evropě evropská",
+  "online.air.settings.index.auto": "Automaticky (podle místa)",
   "online.air.settings.index.european": "Evropská (EAQI)",
   "online.air.settings.index.label": "Stupnice",
-  "online.air.settings.index.us": "Americká (AQI)"
+  "online.air.settings.index.us": "Americká (AQI)",
+  "online.air.short": "Vzduch"
 }

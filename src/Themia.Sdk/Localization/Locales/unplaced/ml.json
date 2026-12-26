@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "വയ്ക്കാത്ത ഐക്കണുകൾ",
+  "unplaced.page.title": "{view}-ൽ ഇല്ലാത്തവ",
+  "unplaced.page.search": "ഐക്കണുകൾ തിരയുക",
+  "unplaced.badge": {
+    "one": "{count} ഡെസ്‌ക്‌ടോപ്പ് ഐക്കൺ ഈ കാഴ്ചയിലില്ല",
+    "other": "{count} ഡെസ്‌ക്‌ടോപ്പ് ഐക്കണുകൾ ഈ കാഴ്ചയിലില്ല"
+  }
+}

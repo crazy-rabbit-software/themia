@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "ചരിത്രം മായ്‌ക്കുക",
+  "clipboard.head.entries": {
+    "one": "{count} ഇനം",
+    "other": "{count} ഇനങ്ങൾ"
+  },
   "widgetsA.catalog.clipboard.description": "നിങ്ങൾ അടുത്തിടെ പകർത്തിയവ",
   "widgetsA.catalog.clipboard.label": "ക്ലിപ്പ്ബോർഡ്",
   "widgetsA.clipboard.clearConfirm.body": "ഈ ലിസ്റ്റിലുള്ളതെല്ലാം മറക്കും. ഇത് പഴയപടിയാക്കാനാവില്ല, ഇപ്പോൾ ക്ലിപ്പ്ബോർഡിലുള്ളത് മാറുകയുമില്ല.",

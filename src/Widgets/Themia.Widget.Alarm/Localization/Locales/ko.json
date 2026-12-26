@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}, {time} 후",
   "alarm.desc": "설정한 시간에 한 번 또는 선택한 요일마다 울립니다",
   "alarm.label": "알람",
-  "alarm.settings.namePlaceholder": "이름(선택 사항)",
+  "alarm.menu.nameTooLong": "최대 {max}자",
+  "alarm.offDays": "꺼짐, 켜면 {days}",
+  "alarm.offEveryDay": "꺼짐, 켜면 매일",
+  "alarm.offWeekdays": "꺼짐, 켜면 평일",
+  "alarm.offWeekends": "꺼짐, 켜면 주말",
+  "alarm.ringingNow": "지금 울리는 중",
   "alarm.settings.name.label": "이름",
+  "alarm.settings.namePlaceholder": "이름(선택 사항)",
   "alarm.settings.on.label": "켜짐",
   "alarm.settings.repeat": "반복 요일",
   "alarm.settings.repeat.desc": "요일을 선택하지 않으면 한 번만 울립니다",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "시간",
   "alarm.settings.volume.label": "볼륨",
   "alarm.settings.whileRunning": "알람은 Themia가 실행 중일 때만 울립니다. PC가 절전 모드일 때 시간이 된 알람은 PC가 깨어날 때 5분 이내라면 울립니다.",
+  "alarm.snoozeFor": "{duration} 후 다시 알림",
+  "alarm.snoozed": "다시 알림 대기 중",
+  "alarm.snoozedFirst": "다시 알림 대기 중, 처음 울린 시간 {time}",
   "alarm.switchOff": "{name} 끄기",
   "alarm.switchOn": "{name} 켜기"
 }

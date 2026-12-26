@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "فوری ترتیب",
+  "toggles.kind.desc": "Windows کی کوئی ایک فوری ترتیب یہیں سے آن یا آف کرتا ہے",
+  "toggles.target.label": "کیا بدلتا ہے",
   "toggles.wifi.label": "Wi-Fi آن/آف",
   "toggles.wifi.desc": "Wi-Fi ریڈیو آن یا آف کرتا ہے",
   "toggles.bluetooth.label": "Bluetooth آن/آف",

@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "पावर बटन",
+  "power.kind.desc": "एक क्लिक से शट डाउन, पुनः आरंभ, स्लीप, लॉक या साइन आउट करता है",
+  "power.action.label": "क्रिया",
   "widgetsC.power.desc.shutdown": "हर ऐप बंद करके PC बंद करता है",
   "power.action.shutdown": "शट डाउन करें",
   "widgetsC.power.desc.restart": "हर ऐप बंद करके Windows फिर से शुरू करता है",

@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "Hari · Jam · Mnt · Dtk",
   "widgetsA.countdown.fullDateTime": "{date} pukul {time}",
   "widgetsA.countdown.justNow": "baru saja",
+  "widgetsA.countdown.menu.date": "Tanggal",
+  "widgetsA.countdown.menu.nameTooLong": "Maksimal {max} karakter",
+  "widgetsA.countdown.menu.time": "Waktu",
   "widgetsA.countdown.settings.format.label": "Format",
   "widgetsA.countdown.settings.name.label": "Nama",
   "widgetsA.countdown.untitled": "Tanpa judul"

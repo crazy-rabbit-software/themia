@@ -2,9 +2,15 @@
   "common.cut": "Αποκοπή",
   "common.paste": "Επικόλληση",
   "notes.deleteTitle": "Διαγραφή σημείωσης",
+  "notes.deleted": "Αυτή η σημείωση διαγράφηκε",
+  "notes.deletedShort": "Διαγράφηκε",
+  "notes.edited": "Επεξεργασία {when}",
+  "notes.editedYesterday": "Επεξεργασία χθες",
+  "notes.notSavedTrying": "Δεν αποθηκεύτηκε, γίνεται νέα προσπάθεια",
   "notes.namePlaceholder": "Τίτλος σημείωσης",
   "notes.newName": "Νέα σημείωση",
   "notes.newNote": "Νέα σημείωση",
+  "notes.openLink": "Άνοιγμα συνδέσμου",
   "notes.placeholder": "Γράψε τις σημειώσεις σου εδώ...",
   "widget.notes.fmt.bold": "Έντονα",
   "widget.notes.fmt.bullet": "Λίστα με κουκκίδες",
@@ -17,18 +23,28 @@
   "widget.notes.label": "Σημειώσεις",
   "widgetsA.catalog.notes.description": "Μια σημείωση που φυλάσσεται σε αυτόν τον υπολογιστή",
   "widgetsC.notes.chooseNote": "Διάλεξε μια σημείωση",
-  "widgetsC.notes.deleteConfirmBody": "Το \"{name}\" θα διαγραφεί από αυτόν τον υπολογιστή, για κάθε γραφικό στοιχείο που το εμφανίζει. Το κείμενό του δεν μπορεί να ανακτηθεί.",
+  "widgetsC.notes.deleteConfirmBody": "Η σημείωση «{name}» θα διαγραφεί από αυτόν τον υπολογιστή, για κάθε γραφικό στοιχείο που την εμφανίζει. Το κείμενό της δεν μπορεί να ανακτηθεί.",
   "widgetsC.notes.deleteConfirmTitle": "Διαγραφή αυτής της σημείωσης;",
   "widgetsC.notes.deleteNoteEllipsis": "Διαγραφή σημείωσης…",
   "widgetsC.notes.editor.headingTip": "Επικεφαλίδα (H1, H2, H3, κείμενο)",
   "widgetsC.notes.editor.redo": "Επανάληψη",
   "widgetsC.notes.editor.undo": "Αναίρεση",
+  "widgetsC.notes.moreOptions": "Περισσότερες επιλογές",
   "widgetsC.notes.renameEllipsis": "Μετονομασία…",
   "widgetsC.notes.settings.clear.confirmBody": "Ό,τι έχει γραφτεί σε αυτήν διαγράφεται. Αυτό δεν αναιρείται.",
+  "widgetsC.notes.settings.clear.nothing": "Η σημείωση είναι κενή",
   "widgetsC.notes.settings.clear.label": "Απαλοιφή σημείωσης",
   "widgetsC.notes.settings.noNotes": "Δεν υπάρχουν ακόμα σημειώσεις σε αυτόν τον υπολογιστή.",
   "widgetsC.notes.settings.note": "Σημείωση",
   "widgetsC.notes.settings.shownDeleted": "Η σημείωση που έδειχνε αυτό το γραφικό στοιχείο διαγράφηκε. Διάλεξε άλλη ή φτιάξε καινούρια.",
   "widgetsC.notes.unavailable": "Οι σημειώσεις δεν είναι διαθέσιμες.",
-  "widgetsC.notes.unreadable": "Δεν ήταν δυνατή η ανάγνωση αυτής της σημείωσης."
+  "widgetsC.notes.unreadable": "Δεν ήταν δυνατή η ανάγνωση αυτής της σημείωσης.",
+  "notes.left": {
+    "one": "απομένει {count}",
+    "other": "απομένουν {count}"
+  },
+  "notes.head.count": {
+    "one": "{count} σημείωση",
+    "other": "{count} σημειώσεις"
+  }
 }

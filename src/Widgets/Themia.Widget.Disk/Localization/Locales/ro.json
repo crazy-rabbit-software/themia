@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "Citiri și scrieri pe disc pe secundă",
-  "widgetsA.catalog.disk.label": "Disc"
+  "widgetsA.catalog.disk.label": "Disc",
+  "widgetsA.catalog.diskRead.description": "Citirile pe secundă ale unei unități",
+  "widgetsA.catalog.diskRead.label": "Citire disc",
+  "widgetsA.catalog.diskWrite.description": "Scrierile pe secundă ale unei unități",
+  "widgetsA.catalog.diskWrite.label": "Scriere disc",
+  "disk.readMark": "C",
+  "disk.writeMark": "S"
 }

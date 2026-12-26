@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Bezczynna",
+  "networkAdapters.row.link": "łącze {speed}",
+  "networkAdapters.row.inUse": "w użyciu: {percent}",
+  "networkAdapters.row.session": "{moved} w tej sesji",
+  "networkAdapters.col.adapter": "Karta",
+  "networkAdapters.col.received": "Odebrane",
+  "networkAdapters.col.sent": "Wysłane",
+  "networkAdapters.label": "Karty sieciowe",
+  "networkAdapters.desc": "Transfer, adres i szybkość łącza każdej karty"
 }

@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "ઇતિહાસ સાફ કરો",
+  "clipboard.head.entries": {
+    "one": "{count} આઇટમ",
+    "other": "{count} આઇટમ્સ"
+  },
   "widgetsA.catalog.clipboard.description": "તમે તાજેતરમાં કૉપિ કરેલું",
   "widgetsA.catalog.clipboard.label": "ક્લિપબોર્ડ",
   "widgetsA.clipboard.clearConfirm.body": "આ સૂચિમાંનું બધું ભૂલી જવાશે. આ પૂર્વવત્ કરી શકાશે નહીં, અને હમણાં ક્લિપબોર્ડ પર જે છે તે બદલાતું નથી.",
@@ -8,6 +12,6 @@
   "widgetsA.clipboard.noListener": "Windows એ આ ઍપને ક્લિપબોર્ડ પર નજર રાખવા દીધી નહીં",
   "widgetsA.clipboard.remove": "ઇતિહાસમાંથી દૂર કરો",
   "widgetsA.clipboard.settings.entries.label": "એન્ટ્રીઓ",
-  "widgetsA.clipboard.settings.privacyNote": "કૉપિ કરેલો ટેક્સ્ટ ફક્ત મેમરીમાં રહે છે. ફાઇલો અને છબીઓ ક્યારેય વંચાતી નથી.",
+  "widgetsA.clipboard.settings.privacyNote": "કૉપિ કરેલું ટેક્સ્ટ ફક્ત મેમરીમાં રહે છે. ફાઇલો અને છબીઓ ક્યારેય વંચાતી નથી.",
   "widgetsA.clipboard.settings.timestamp.label": "ક્યારે કૉપિ થયું તે બતાવો"
 }

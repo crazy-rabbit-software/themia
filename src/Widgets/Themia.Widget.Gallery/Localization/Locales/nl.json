@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "Een map kiezen",
+  "gallery.choosePicture": "Een afbeelding kiezen",
+  "gallery.count": {
+    "one": "{count} afbeelding",
+    "other": "{count} afbeeldingen"
+  },
   "gallery.folderLabel": "Map",
   "gallery.imageLabel": "Afbeelding",
   "gallery.modeMany": "Veel afbeeldingen",
   "gallery.modeOne": "Eén afbeelding",
+  "gallery.openOnBing": "Openen in Bing",
   "gallery.recursiveLabel": "Inclusief submappen",
   "gallery.sourceLabel": "Bron",
   "widget.gallery.label": "Galerie",

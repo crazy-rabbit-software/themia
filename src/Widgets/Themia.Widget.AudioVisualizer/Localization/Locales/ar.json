@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "حلقة",
   "styles.audioVisualizer.showPlaying": "ما يتم تشغيله",
   "styles.audioVisualizer.wave": "موجة",
-  "widgetsC.visualizer.unavailable": "إخراج الصوت غير متاح"
+  "widgetsC.visualizer.unavailable": "إخراج الصوت غير متاح",
+  "widgetsC.visualizer.unavailableShort": "لا إخراج للصوت",
+  "widgetsC.visualizer.unavailableLeast": "لا صوت"
 }

@@ -5,9 +5,9 @@
   "email.folder.label": "ফোল্ডার",
   "widgetsA.catalog.mail.description": "Outlook, Gmail বা যেকোনো মেইল সার্ভারের সাম্প্রতিক বার্তা",
   "widgetsA.catalog.mail.label": "মেইল",
-  "widgetsB.email.compose": "ইমেল লিখুন",
-  "widgetsB.email.composeFrom": "{account} থেকে ইমেল লিখুন",
-  "widgetsB.email.couldNotCompose": "নতুন ইমেল শুরু করা যায়নি।",
+  "widgetsB.email.compose": "ইমেইল লিখুন",
+  "widgetsB.email.composeFrom": "{account} থেকে ইমেইল লিখুন",
+  "widgetsB.email.couldNotCompose": "নতুন ইমেইল শুরু করা যায়নি।",
   "widgetsB.email.couldNotOpen": "বার্তাটি খোলা যায়নি।",
   "widgetsB.email.deletePermanently": "স্থায়ীভাবে মুছুন",
   "widgetsB.email.imapNoWebPage": "মেইল সার্ভার (IMAP)-এর বার্তার খোলার মতো কোনো ওয়েব পেজ নেই। উত্তর দিন বা আপনার মেইল অ্যাপ ব্যবহার করুন।",
@@ -16,9 +16,9 @@
   "widgetsB.email.moveToJunk": "জাঙ্কে সরান",
   "widgetsB.email.noReplyAddress": "উত্তর দেওয়ার মতো কোনো ঠিকানা নেই।",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "আপনার মেল দেখাতে একটি অ্যাকাউন্ট যোগ করুন",
+  "email.setup.sentence": "আপনার মেইল দেখাতে একটি অ্যাকাউন্ট যোগ করুন",
   "email.head.unread": {
-    "one": "{count} অপঠিত",
-    "other": "{count} অপঠিত"
+    "one": "{count}টি অপঠিত",
+    "other": "{count}টি অপঠিত"
   }
 }

@@ -1,7 +1,14 @@
 {
   "shell.items.background": "Background ng mga item",
-  "shell.items.text": "Kulay ng teksto ng item",
+  "shell.items.text": "Kulay ng text ng item",
   "shell.fill.transparent": "Transparent",
   "shell.fill.opacity": "Opacity",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.items.titleOf": "{name} ({thing})",
+  "shell.fill.image": "Larawan sa background",
+  "shell.fill.imageChoose": "Pumili ng larawan…",
+  "shell.fill.imageRemove": "Alisin ang larawan",
+  "shell.ground.card": "Card",
+  "shell.ground.needsCard": "Kailangang nakatakda ang Background sa Card, sa tab na Layout",
+  "shell.ground.noCards": "Transparent ang background ng widget: walang card"
 }

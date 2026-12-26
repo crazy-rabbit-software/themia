@@ -1,0 +1,7 @@
+{
+  "timers.in": "{duration} માં",
+  "timers.short.hours": "{hours}ક",
+  "timers.short.hoursMinutes": "{hours}:{minutes}ક",
+  "timers.short.minutes": "{minutes}′",
+  "timers.short.seconds": "{seconds}″"
+}

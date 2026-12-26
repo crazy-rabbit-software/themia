@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "Kullum ajiye a wannan na'ura",
   "widgetsB.folder.moreOptions": "Nuna ƙarin zaɓuɓɓuka",
   "widgetsB.folder.new": "Sabo",
-  "ctxMenu.folder": "Babban fayil"
+  "ctxMenu.folder": "Babban fayil",
+  "shell.menu.editMode": "Yanayin gyara",
+  "desktop.menu.pasteShortcut": "Liƙa gajeriyar hanya",
+  "desktop.drop.copy": "Kwafa zuwa nan",
+  "desktop.drop.move": "Matsar zuwa nan",
+  "desktop.drop.shortcuts": "Ƙirƙiri gajerun hanyoyi a nan",
+  "desktop.menu.newShortcut": "Gajeriyar hanya",
+  "desktop.menu.displaySettings": "Saitunan allo",
+  "desktop.menu.personalise": "Keɓancewa",
+  "desktop.menu.openInTerminal": "Buɗe a Terminal"
 }

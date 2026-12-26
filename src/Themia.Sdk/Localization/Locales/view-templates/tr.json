@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "Boş görünüm",
+  "viewTemplates.emptyAbout": "Henüz pencere öğesi yok. Kendiniz doldurun.",
+  "viewTemplates.focus": "Odak",
+  "viewTemplates.focusAbout": "Bir saat, bir odak oturumu, görevleriniz ve bir not.",
+  "viewTemplates.day": "Günüm",
+  "viewTemplates.dayAbout": "Sonraki etkinlik, günün etkinlikleri, posta ve görevler.",
+  "viewTemplates.pc": "Bu bilgisayar",
+  "viewTemplates.pcAbout": "İşlemci, grafik, bellek, sürücüler ve en yoğun uygulamalar.",
+  "viewTemplates.weather": "Hava durumu",
+  "viewTemplates.weatherAbout": "Şu an, gelecek saat, önümüzdeki günler, güneş, ay ve hava.",
+  "viewTemplates.music": "Müzik",
+  "viewTemplates.musicAbout": "Çalan parça, sesinin çizimi ve her uygulamanın ses düzeyi.",
+  "viewTemplates.news": "Haberler ve hisseler",
+  "viewTemplates.newsAbout": "Bir haber akışı, üç hisse ve bir alıntı.",
+  "viewTemplates.files": "Dosyalar",
+  "viewTemplates.filesAbout": "İndirilenler, son dosyalar, pano ve sürücüler."
+}

@@ -7,5 +7,7 @@
   "styles.audioVisualizer.ring": "Kruh",
   "styles.audioVisualizer.showPlaying": "Co se přehrává",
   "styles.audioVisualizer.wave": "Vlna",
-  "widgetsC.visualizer.unavailable": "Zvukový výstup není k dispozici"
+  "widgetsC.visualizer.unavailable": "Zvukový výstup není k dispozici",
+  "widgetsC.visualizer.unavailableShort": "Žádný zvukový výstup",
+  "widgetsC.visualizer.unavailableLeast": "Bez zvuku"
 }

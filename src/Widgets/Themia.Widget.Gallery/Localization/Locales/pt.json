@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "Escolher uma pasta",
+  "gallery.choosePicture": "Escolher uma imagem",
+  "gallery.count": {
+    "one": "{count} imagem",
+    "other": "{count} imagens"
+  },
   "gallery.folderLabel": "Pasta",
   "gallery.imageLabel": "Imagem",
   "gallery.modeMany": "Muitas imagens",
   "gallery.modeOne": "Uma imagem",
+  "gallery.openOnBing": "Abrir no Bing",
   "gallery.recursiveLabel": "Incluir subpastas",
   "gallery.sourceLabel": "Origem",
   "widget.gallery.label": "Galeria",

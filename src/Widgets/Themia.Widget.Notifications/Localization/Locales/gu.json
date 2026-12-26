@@ -4,7 +4,7 @@
   "panels.notifications.clearApp": "{app} ની બધી સાફ કરો",
   "panels.notifications.denied": "Themia માટે સૂચના ઍક્સેસ બંધ છે",
   "panels.notifications.desc": "Windows ની સૂચનાઓ, ઍપ પ્રમાણે જૂથબદ્ધ",
-  "panels.notifications.dismiss": "કાઢી નાખો",
+  "panels.notifications.dismiss": "દૂર કરો",
   "panels.notifications.label": "સૂચનાઓ",
   "panels.notifications.noAccess": "ઍક્સેસ નથી",
   "panels.notifications.none": "કોઈ નવી સૂચના નથી",
@@ -13,6 +13,14 @@
   "panels.notifications.openSettings": "સેટિંગ્સ ખોલો",
   "panels.notifications.unspecified": "Themia ને તમારી સૂચનાઓ વાંચવા દો",
   "panels.notifications.unsupported": "Windows ના આ સંસ્કરણમાં વાંચવા માટે કોઈ સૂચના સૂચિ નથી",
+  "notifications.byApp": "ઍપ પ્રમાણે જૂથબદ્ધ",
+  "notifications.part.title": "શીર્ષક",
+  "notifications.part.subtitle": "સંદેશ",
+  "notifications.part.end": "સમય",
+  "notifications.head.count": {
+    "one": "{count} સૂચના",
+    "other": "{count} સૂચનાઓ"
+  },
   "notifications.head.new": {
     "one": "{count} નવી",
     "other": "{count} નવી"

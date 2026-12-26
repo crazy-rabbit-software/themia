@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {done}/{count}"
+  "habitHistory.label": "Lịch sử thói quen",
+  "habitHistory.desc": "Mức đều đặn của các thói quen, theo từng tuần",
+  "habitHistory.cell": "{period}: {done}/{count}",
+  "habitHistory.share": "{share} trong {units}",
+  "habitHistory.shareNow": "{share} {when}",
+  "habitHistory.subject": "Thói quen",
+  "habitHistory.styleSquares": "Ô vuông",
+  "habitHistory.styleRows": "Mỗi thói quen một hàng",
+  "habitHistory.styleDots": "Dấu chấm",
+  "habitHistory.styleBlocks": "Khối theo ngày"
 }

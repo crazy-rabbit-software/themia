@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "Адаптер",
+  "networkAdapter.automatic": "Автоматично",
+  "networkAdapter.notConnected": "{adapter} (не підключено)",
+  "networkAdapter.gone": "{adapter} не підключено",
+  "networkAdapter.goneUnnamed": "Вибраний адаптер не підключено",
+  "networkAdapter.unnamed": "Адаптер"
+}

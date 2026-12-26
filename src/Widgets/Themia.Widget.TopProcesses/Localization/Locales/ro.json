@@ -1,10 +1,22 @@
 {
-  "details.catalog.processes.desc": "Cele mai ocupate aplicații, după procesor sau memorie",
+  "details.catalog.processes.desc": "Cele mai active aplicații, după procesor sau memorie",
   "details.processes.unavailable": "Windows nu a vrut să listeze procesele",
-  "details.catalog.processes.label": "Procese de top",
+  "details.catalog.processes.label": "Cele mai active procese",
   "details.settings.processes.group.label": "Grupează pe aplicații",
   "details.settings.processes.sort.cpu": "Procesor",
   "details.settings.processes.sort.label": "Ordonează după",
   "details.processes.colMemory": "Memorie",
-  "details.settings.processes.sort.memory": "Memorie"
+  "details.settings.processes.sort.memory": "Memorie",
+  "details.processes.endTask": "Încheie activitatea",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count} proces",
+    "few": "{count} procese",
+    "other": "{count} de procese"
+  },
+  "details.processes.colProgram": "Program",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "Procese",
+  "details.processes.endDenied": "Windows nu a permis încheierea {name}",
+  "details.processes.endDeniedWhy": "Este un proces de sistem, protejat sau de administrator, pe care îl poate încheia doar Manager activități rulat ca administrator."
 }

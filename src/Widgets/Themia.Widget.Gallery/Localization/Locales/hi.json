@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "फ़ोल्डर चुनें",
+  "gallery.choosePicture": "तस्वीर चुनें",
+  "gallery.count": {
+    "one": "{count} तस्वीर",
+    "other": "{count} तस्वीरें"
+  },
   "gallery.folderLabel": "फ़ोल्डर",
   "gallery.imageLabel": "छवि",
   "gallery.modeMany": "कई तस्वीरें",
   "gallery.modeOne": "एक तस्वीर",
+  "gallery.openOnBing": "Bing पर खोलें",
   "gallery.recursiveLabel": "सबफ़ोल्डर शामिल करें",
   "gallery.sourceLabel": "स्रोत",
   "widget.gallery.label": "गैलरी",
@@ -28,6 +35,6 @@
   "widgetsB.settings.gallery.sourceBing": "Bing की आज की फ़ोटो",
   "widgetsB.settings.gallery.sourceFile": "एक तस्वीर",
   "widgetsB.settings.gallery.sourceFolder": "एक फ़ोल्डर",
-  "gallery.setup.folder": "चित्रों का एक फ़ोल्डर चुनें",
-  "gallery.setup.picture": "एक चित्र चुनें"
+  "gallery.setup.folder": "तस्वीरों का एक फ़ोल्डर चुनें",
+  "gallery.setup.picture": "एक तस्वीर चुनें"
 }

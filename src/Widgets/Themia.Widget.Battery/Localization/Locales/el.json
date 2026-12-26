@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "Επίπεδο φόρτισης",
-  "widget.battery.label": "Μπαταρία"
+  "widget.battery.label": "Μπαταρία",
+  "battery.lead.left": "απομένουν {time}",
+  "battery.lead.toFull": "{time} έως πλήρη",
+  "battery.context.lastsUntil": "Διαρκεί έως {time}",
+  "battery.context.until": "Έως {time}",
+  "battery.context.fullAt": "Πλήρης στις {time}",
+  "battery.context.full": "Πλήρης {time}",
+  "battery.small.fullIn": "Πλήρης σε {time}",
+  "battery.state.pluggedIn": "Στο ρεύμα",
+  "battery.aside.used": "καταναλώθηκε {percent}",
+  "battery.aside.gained": "προστέθηκε {percent}"
 }

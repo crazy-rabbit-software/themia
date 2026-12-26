@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "Tijdsduur",
+  "weatherGraph.windowHours": "{count} uur",
+  "weatherGraph.windowDays": "{count} dagen",
+  "groups.recipe.weatherGraphs": "Weergrafieken",
+  "groups.recipe.weatherGraphsAbout": "Temperatuur, regen en uv van uur tot uur"
 }

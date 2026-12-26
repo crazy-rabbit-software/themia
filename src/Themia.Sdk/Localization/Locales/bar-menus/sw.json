@@ -5,6 +5,7 @@
   "barMenus.viewBar": "Upau wa mionekano",
   "barMenus.viewBar.position": "Nafasi",
   "barMenus.viewBar.size": "Ukubwa",
-  "barMenus.view.deleteQuestion": "Ufute “{name}”?",
+  "barMenus.viewBar.onBar": "Mionekano kwenye upau",
+  "barMenus.view.deleteQuestion": "Futa “{name}”?",
   "barMenus.view.deleteDetail": "Wijeti zake zinaondoka pamoja nao ({widgets}). Tendua inarudisha yote."
 }

@@ -1,2 +1,10 @@
 {
+  "header.label": "शीर्षलेख",
+  "header.desc": "तुमच्या विजेटच्या वर एक शीर्षक",
+  "header.title": "शीर्षक",
+  "header.titleDefault": "शीर्षक",
+  "header.caption": "मथळा",
+  "header.icon": "आयकॉन",
+  "header.noIcon": "काहीही नाही",
+  "header.sampleTitle": "माझा दिवस"
 }

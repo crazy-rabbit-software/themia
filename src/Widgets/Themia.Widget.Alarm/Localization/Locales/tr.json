@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}, {time} sonra",
   "alarm.desc": "Ayarladığınız saatte, bir kez veya seçilen günlerde çalar",
   "alarm.label": "Alarm",
-  "alarm.settings.namePlaceholder": "Ad (isteğe bağlı)",
+  "alarm.menu.nameTooLong": "En fazla {max} karakter",
+  "alarm.offDays": "Kapalı, açıkken {days}",
+  "alarm.offEveryDay": "Kapalı, açıkken her gün",
+  "alarm.offWeekdays": "Kapalı, açıkken hafta içi",
+  "alarm.offWeekends": "Kapalı, açıkken hafta sonu",
+  "alarm.ringingNow": "Şimdi çalıyor",
   "alarm.settings.name.label": "Ad",
+  "alarm.settings.namePlaceholder": "Ad (isteğe bağlı)",
   "alarm.settings.on.label": "Açık",
   "alarm.settings.repeat": "Tekrarlanan günler",
   "alarm.settings.repeat.desc": "Gün seçilmezse bir kez çalar",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "Saat",
   "alarm.settings.volume.label": "Ses düzeyi",
   "alarm.settings.whileRunning": "Alarmlar yalnızca Themia çalışırken çalar. Bilgisayar uyku modundayken zamanı gelen bir alarm, beş dakika içindeyse bilgisayar uyandığında çalar.",
+  "alarm.snoozeFor": "{duration} ertele",
+  "alarm.snoozed": "Ertelendi",
+  "alarm.snoozedFirst": "Ertelendi, ilk çalış {time}",
   "alarm.switchOff": "{name} alarmını kapat",
   "alarm.switchOn": "{name} alarmını aç"
 }

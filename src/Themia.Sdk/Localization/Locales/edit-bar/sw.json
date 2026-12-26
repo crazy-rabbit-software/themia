@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "Mpangilio"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "Inachoonyesha",
+  "editBar.page.contentTab": "Maudhui",
+  "editBar.page.layoutTab": "Mpangilio",
+  "editBar.page.errors": "Matatizo",
+  "editBar.page.found": "{count} yamepatikana"
 }

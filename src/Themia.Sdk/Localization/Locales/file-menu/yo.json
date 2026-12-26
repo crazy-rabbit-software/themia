@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "Máa pa á mọ́ lórí ẹ̀rọ yìí nígbà gbogbo",
   "widgetsB.folder.moreOptions": "Fi àwọn àṣàyàn mìíràn hàn",
   "widgetsB.folder.new": "Tuntun",
-  "ctxMenu.folder": "Fódà"
+  "ctxMenu.folder": "Fódà",
+  "shell.menu.editMode": "Ipò àtúnṣe",
+  "desktop.menu.pasteShortcut": "Lẹ ọ̀nà àbùjá",
+  "desktop.drop.copy": "Ṣẹ̀dà síbí",
+  "desktop.drop.move": "Gbé wá síbí",
+  "desktop.drop.shortcuts": "Ṣẹ̀dá àwọn ọ̀nà àbùjá síbí",
+  "desktop.menu.newShortcut": "Ọ̀nà àbùjá",
+  "desktop.menu.displaySettings": "Ètò ojú-ìbòjú",
+  "desktop.menu.personalise": "Ṣe é ní àdáni",
+  "desktop.menu.openInTerminal": "Ṣí nínú Terminal"
 }

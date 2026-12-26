@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "Διάλεξε έναν φάκελο",
+  "gallery.choosePicture": "Διάλεξε μια εικόνα",
+  "gallery.count": {
+    "one": "{count} εικόνα",
+    "other": "{count} εικόνες"
+  },
   "gallery.folderLabel": "Φάκελος",
   "gallery.imageLabel": "Εικόνα",
   "gallery.modeMany": "Πολλές εικόνες",
   "gallery.modeOne": "Μία εικόνα",
+  "gallery.openOnBing": "Άνοιγμα στο Bing",
   "gallery.recursiveLabel": "Συμπερίληψη υποφακέλων",
   "gallery.sourceLabel": "Προέλευση",
   "widget.gallery.label": "Συλλογή",

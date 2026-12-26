@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Mandharinyuma ya vipengee",
   "shell.items.text": "Rangi ya maandishi ya vipengee",
   "shell.fill.transparent": "Angavu",
-  "shell.fill.opacity": "Uangavu",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.opacity": "Kutopitisha mwanga",
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Picha ya mandharinyuma",
+  "shell.fill.imageChoose": "Chagua picha…",
+  "shell.fill.imageRemove": "Ondoa picha",
+  "shell.ground.card": "Kadi",
+  "shell.ground.needsCard": "Inahitaji Mandharinyuma iwekwe kuwa Kadi, kwenye kichupo cha Mpangilio",
+  "shell.ground.noCards": "Mandharinyuma ya wijeti ni Angavu: hakuna kadi"
 }

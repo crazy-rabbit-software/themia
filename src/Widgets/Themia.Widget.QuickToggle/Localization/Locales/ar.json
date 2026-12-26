@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "إعداد سريع",
+  "toggles.kind.desc": "تبديل أحد الإعدادات السريعة في Windows من مكانه",
+  "toggles.target.label": "يبدّل",
   "toggles.wifi.label": "تشغيل/إيقاف Wi-Fi",
   "toggles.wifi.desc": "تشغيل راديو Wi-Fi أو إيقافه",
   "toggles.bluetooth.label": "تشغيل/إيقاف Bluetooth",
@@ -22,7 +25,7 @@
   "toggles.energySaver.label": "تشغيل/إيقاف موفر الطاقة",
   "toggles.energySaver.desc": "توفير الطاقة بتخفيف العمل في الخلفية",
   "toggles.doNotDisturb.label": "تشغيل/إيقاف عدم الإزعاج",
-  "toggles.doNotDisturb.desc": "حجب لافتات الإعلامات",
+  "toggles.doNotDisturb.desc": "حجب لافتات الإشعارات",
   "toggles.gameMode.label": "تشغيل/إيقاف وضع اللعبة",
   "toggles.gameMode.desc": "السماح لـ Windows بإعطاء الأولوية للعبة التي تلعبها"
 }

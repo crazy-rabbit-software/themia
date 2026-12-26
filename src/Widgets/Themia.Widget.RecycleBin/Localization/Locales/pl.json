@@ -7,5 +7,8 @@
     "other": "{count} elementu"
   },
   "recycleBin.emptyEllipsis": "Opróżnij Kosz…",
-  "widgetsC.location.recycleBin": "Kosz"
+  "widgetsC.location.recycleBin": "Kosz",
+  "recycleBin.counting": "Liczenie…",
+  "recycleBin.emptyWord": "Pusty",
+  "recycleBin.short": "Kosz"
 }

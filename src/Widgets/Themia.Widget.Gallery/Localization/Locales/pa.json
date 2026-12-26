@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "ਫੋਲਡਰ ਚੁਣੋ",
+  "gallery.choosePicture": "ਤਸਵੀਰ ਚੁਣੋ",
+  "gallery.count": {
+    "one": "{count} ਤਸਵੀਰ",
+    "other": "{count} ਤਸਵੀਰਾਂ"
+  },
   "gallery.folderLabel": "ਫੋਲਡਰ",
   "gallery.imageLabel": "ਤਸਵੀਰ",
   "gallery.modeMany": "ਕਈ ਤਸਵੀਰਾਂ",
   "gallery.modeOne": "ਇੱਕ ਤਸਵੀਰ",
+  "gallery.openOnBing": "Bing ਉੱਤੇ ਖੋਲ੍ਹੋ",
   "gallery.recursiveLabel": "ਸਬ-ਫੋਲਡਰ ਸ਼ਾਮਲ ਕਰੋ",
   "gallery.sourceLabel": "ਸਰੋਤ",
   "widget.gallery.label": "ਗੈਲਰੀ",
@@ -22,7 +29,7 @@
   "widgetsB.settings.gallery.outlineColour.label": "ਰੂਪਰੇਖਾ ਦਾ ਰੰਗ",
   "widgetsB.settings.gallery.outlineWidth.label": "ਰੂਪਰੇਖਾ ਦੀ ਮੋਟਾਈ",
   "widgetsB.settings.gallery.outline.label": "ਰੂਪਰੇਖਾ",
-  "widgetsB.settings.gallery.rotation.label": "ਘੁਮਾਓ",
+  "widgetsB.settings.gallery.rotation.label": "ਘੁਮਾਅ",
   "widgetsB.settings.gallery.shuffle.label": "ਸ਼ਫ਼ਲ ਕਰੋ",
   "widgetsB.settings.gallery.slide.label": "ਸਲਾਈਡ ਸਮਾਂ",
   "widgetsB.settings.gallery.sourceBing": "Bing ਦੀ ਅੱਜ ਦੀ ਫ਼ੋਟੋ",

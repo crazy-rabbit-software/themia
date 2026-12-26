@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "പാത",
   "folderMenu.shellFailed": "ഈ ഇനത്തിന് Windows-ന് അത് ചെയ്യാനായില്ല.",
   "folderMenu.zipFailed": "ZIP ഫയൽ ഉണ്ടാക്കാനായില്ല.",
   "folder.colModified": "പരിഷ്‌കരിച്ചത്",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "ക്രമം തിരിച്ചിടുക",
   "widgetsB.settings.folder.sortBy.label": "ഇതനുസരിച്ച് ക്രമീകരിക്കുക",
   "recentFiles.remove": "ലിസ്റ്റിൽ നിന്ന് നീക്കം ചെയ്യുക",
+  "fileList.dateOpened": "തുറന്ന തീയതി",
+  "fileList.colOpened": "തുറന്നത്",
   "recentFiles.desc": "നിങ്ങൾ അവസാനം തുറന്ന ഫയലുകൾ",
   "recentFiles.empty": "അടുത്തിടെ ഒന്നും തുറന്നിട്ടില്ല",
   "recentFiles.label": "സമീപകാല ഫയലുകൾ",
   "recentFiles.unreadable": "Windows-ന്റെ സമീപകാല ഇനങ്ങൾ വായിക്കാനായില്ല",
-  "fileQuery.subfolders": "ഉപഫോൾഡറുകൾ ഉൾപ്പെടുത്തുക"
+  "recentFiles.source": "അവസാനം തുറന്നതായി Windows പട്ടികപ്പെടുത്തുന്ന ഫയലുകൾ",
+  "fileQuery.label": "ഫയൽ തിരയൽ",
+  "fileQuery.desc": "നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ഫോൾഡറുകളിൽ, .pptx പോലുള്ള ഒരു മാതൃകയുമായി പേര് പൊരുത്തപ്പെടുന്ന ഫയലുകൾ",
+  "fileQuery.setup": "എവിടെ തിരയണമെന്നും ഏത് ഫയലുകൾ കാണിക്കണമെന്നും തിരഞ്ഞെടുക്കുക",
+  "fileQuery.setup.folders": "തിരയേണ്ട ഫോൾഡറുകൾ തിരഞ്ഞെടുക്കുക",
+  "fileQuery.setup.files": "ഏത് ഫയലുകൾ കാണിക്കണമെന്ന് പറയുക, ഉദാ. *.pptx",
+  "fileQuery.lookIn": "തിരയേണ്ട സ്ഥലം",
+  "fileQuery.lookIn.empty": "ഇതുവരെ ഫോൾഡറില്ല",
+  "fileQuery.lookIn.add": "ഒരു ഫോൾഡർ ചേർക്കുക…",
+  "fileQuery.files": "ഫയലുകൾ",
+  "fileQuery.files.empty": "ഏത് ഫയലുകൾ കാണിക്കണമെന്ന് ടൈപ്പ് ചെയ്യുക, ഉദാ. *.pptx",
+  "fileQuery.files.invalid": "ഫയൽ പേരിൽ \\ / : \" < > അല്ലെങ്കിൽ | പാടില്ല",
+  "fileQuery.files.tooMany": "20 മാതൃകകളിൽ കൂടരുത്",
+  "fileQuery.files.tooLong": "400 പ്രതീകങ്ങളിൽ കൂടരുത്",
+  "fileQuery.failed": "തിരയൽ പരാജയപ്പെട്ടു",
+  "fileQuery.nothing": "ഒരു ഫയലും പൊരുത്തപ്പെടുന്നില്ല",
+  "fileQuery.nothing.capped": "തിരയൽ പരിധിയിലെത്തുന്നതുവരെ ഒന്നും പൊരുത്തപ്പെട്ടില്ല",
+  "fileQuery.capped": "തിരയൽ പരിധിയിലെത്തി: ഇനിയും ഉണ്ടാകാം",
+  "fileQuery.capped.tip": "5,000 ഫയലുകളിലോ 20,000 ഫോൾഡറുകളിലോ തിരയൽ അവസാനിക്കും. കുറച്ച് ഫോൾഡറുകൾ തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ ഫയലുകളുടെ പേര് കൂടുതൽ കൃത്യമായി നൽകുക.",
+  "fileQuery.more": {
+    "one": "{count} ഫയൽ കൂടി",
+    "other": "{count} ഫയലുകൾ കൂടി"
+  },
+  "fileQuery.missing": {
+    "one": "{count} ഫോൾഡർ കണ്ടെത്തിയില്ല",
+    "other": "{count} ഫോൾഡറുകൾ കണ്ടെത്തിയില്ല"
+  },
+  "fileQuery.missing.tip": "തിരയുന്ന ഒരു ഫോൾഡർ ഇപ്പോൾ അവിടെയില്ല. ഫയലുകൾ മറ്റുള്ളവയിൽ നിന്നുള്ളതാണ്.",
+  "fileQuery.subfolders": "ഉപഫോൾഡറുകൾ ഉൾപ്പെടുത്തുക",
+  "folder.changedToday": {
+    "one": "ഇന്ന് {files} എണ്ണം മാറി",
+    "other": "ഇന്ന് {files} എണ്ണം മാറി"
+  },
+  "folder.empty": "ഈ ഫോൾഡർ ശൂന്യമാണ്",
+  "folder.items": {
+    "one": "{items} ഇനം",
+    "other": "{items} ഇനങ്ങൾ"
+  },
+  "folder.items.many": "{count}+ ഇനങ്ങൾ",
+  "folder.items.none": "ശൂന്യം",
+  "folder.choose": "ഒരു ഫോൾഡർ തിരഞ്ഞെടുക്കുക",
+  "folder.notFound": "{folder} ഫോൾഡർ കണ്ടെത്തിയില്ല",
+  "fileQuery.inFolder": "{files} · {folder}",
+  "fileQuery.inFolders": {
+    "one": "{count} ഫോൾഡറിൽ {files}",
+    "other": "{count} ഫോൾഡറുകളിൽ {files}"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint ഫയലുകൾ",
+  "fileQuery.kind.excel": "Excel ഫയലുകൾ",
+  "fileQuery.kind.word": "Word ഫയലുകൾ",
+  "fileQuery.kind.pdf": "PDF ഫയലുകൾ",
+  "fileQuery.kind.text": "ടെക്സ്റ്റ് ഫയലുകൾ",
+  "fileQuery.kind.jpg": "JPG ഫയലുകൾ",
+  "fileQuery.kind.png": "PNG ഫയലുകൾ",
+  "fileQuery.kind.other": "{extension} ഫയലുകൾ",
+  "fileQuery.missing.one": "{folder} കണ്ടെത്തിയില്ല"
 }

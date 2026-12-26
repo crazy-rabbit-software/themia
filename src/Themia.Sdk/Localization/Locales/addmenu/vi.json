@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "Thông tin pin",
   "addMenu.family.driveFacts": "Thông tin ổ đĩa",
   "addMenu.family.sunTimes": "Giờ mặt trời",
-  "addMenu.family.moonTimes": "Giờ mặt trăng"
+  "addMenu.family.moonTimes": "Giờ mặt trăng",
+  "addMenu.start": "Bắt đầu",
+  "addMenu.widgets": "Tiện ích",
+  "addMenu.noResults": "Không có kết quả cho “{query}”"
 }

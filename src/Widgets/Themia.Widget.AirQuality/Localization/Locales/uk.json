@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "Індекс якості повітря та його рівень",
+  "online.air.index.eu": "Індекс ЄС",
+  "online.air.index.us": "Індекс США",
   "online.air.label": "Якість повітря",
-  "online.air.settings.index.auto": "Автоматично: європейський у Європі",
+  "online.air.settings.index.auto": "Автоматично (за місцем)",
   "online.air.settings.index.european": "Європейський (EAQI)",
   "online.air.settings.index.label": "Індекс",
-  "online.air.settings.index.us": "США (AQI)"
+  "online.air.settings.index.us": "США (AQI)",
+  "online.air.short": "Повітря"
 }

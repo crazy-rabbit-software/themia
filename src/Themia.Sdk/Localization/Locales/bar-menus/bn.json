@@ -5,6 +5,7 @@
   "barMenus.viewBar": "ভিউ বার",
   "barMenus.viewBar.position": "অবস্থান",
   "barMenus.viewBar.size": "আকার",
+  "barMenus.viewBar.onBar": "বারে থাকা ভিউ",
   "barMenus.view.deleteQuestion": "“{name}” মুছবেন?",
   "barMenus.view.deleteDetail": "এর উইজেটগুলোও সঙ্গে মুছে যাবে ({widgets})। পূর্বাবস্থায় ফেরালে সব ফিরে আসে।"
 }

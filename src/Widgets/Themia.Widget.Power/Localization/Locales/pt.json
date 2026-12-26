@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "Botão de energia",
+  "power.kind.desc": "Desliga, reinicia, suspende, bloqueia ou sai da conta com um clique",
+  "power.action.label": "Ação",
   "widgetsC.power.desc.shutdown": "Fecha todos os aplicativos e desliga o PC",
   "power.action.shutdown": "Desligar",
   "widgetsC.power.desc.restart": "Fecha todos os aplicativos e reinicia o Windows",
@@ -10,7 +13,7 @@
   "widgetsC.power.desc.lock": "Mostra a tela de bloqueio; os aplicativos continuam abertos",
   "power.action.lock": "Bloquear",
   "widgetsC.power.desc.signOut": "Fecha seus aplicativos e encerra a sessão",
-  "power.action.signOut": "Terminar sessão",
+  "power.action.signOut": "Sair",
   "widgetsC.power.desc.screenOff": "Desliga as telas; qualquer entrada as reativa",
   "power.action.screenOff": "Desligar tela"
 }

@@ -1,5 +1,5 @@
 {
-  "countdown.setup": "എണ്ണാൻ ഒരു തീയതി തിരഞ്ഞെടുക്കുക",
+  "countdown.setup": "കൗണ്ട്‌ഡൗണിനായി ഒരു തീയതി തിരഞ്ഞെടുക്കുക",
   "widget.countdown.label": "കൗണ്ട്‌ഡൗൺ",
   "widgetsA.catalog.countdown.description": "നിങ്ങൾക്ക് പ്രധാനപ്പെട്ട ഒരു തീയതി വരെയുള്ള ബാക്കി സമയം",
   "widgetsA.countdown.dateTime": "{date}, {time}",
@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "ദിവസം · മണിക്കൂർ · മിനിറ്റ് · സെക്കൻഡ്",
   "widgetsA.countdown.fullDateTime": "{date}, {time}-ന്",
   "widgetsA.countdown.justNow": "ഇപ്പോൾ തന്നെ",
+  "widgetsA.countdown.menu.date": "തീയതി",
+  "widgetsA.countdown.menu.nameTooLong": "പരമാവധി {max} പ്രതീകങ്ങൾ",
+  "widgetsA.countdown.menu.time": "സമയം",
   "widgetsA.countdown.settings.format.label": "ഫോർമാറ്റ്",
   "widgetsA.countdown.settings.name.label": "പേര്",
   "widgetsA.countdown.untitled": "പേരില്ലാത്തത്"

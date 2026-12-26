@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "અઠવાડિયાનો પહેલો દિવસ ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "તમારું કૅલેન્ડર બતાવવા માટે એકાઉન્ટ ઉમેરો"
+  "calendar.setup.sentence": "તમારું કૅલેન્ડર બતાવવા માટે એકાઉન્ટ ઉમેરો",
+  "calendar.yearNumbers": "દિવસના અંક",
+  "styles.calendar.events": "ઇવેન્ટ્સ",
+  "styles.calendar.strip": "અઠવાડિયાની પટ્ટી",
+  "calendar.board.doneShort": "પૂર્ણ",
+  "calendar.board.nothing": "આજે કંઈ નથી",
+  "calendar.board.freeDay": "ખાલી",
+  "calendar.desc.month": "તમારી ઇવેન્ટ્સ અને જન્મદિવસ સાથે મહિનાના દિવસો",
+  "calendar.desc.week": "તમારી ઇવેન્ટ્સ, તેમના સમય અને નામ સાથે અઠવાડિયાના દિવસો",
+  "calendar.desc.strip": "અઠવાડિયાનો દરેક દિવસ કેટલો સમય રોકાયેલો છે",
+  "calendar.desc.day": "એક દિવસની ઇવેન્ટ્સ સમયના ક્રમમાં, ઑનલાઇન મીટિંગમાં જોડાવાના બટન સાથે",
+  "calendar.desc.year": "વર્ષના બાર મહિના",
+  "calendar.desc.agenda": "શું આવી રહ્યું છે, દિવસ પ્રમાણે",
+  "calendar.head.today": {
+    "one": "આજે {count} ઇવેન્ટ",
+    "other": "આજે {count} ઇવેન્ટ્સ"
+  },
+  "calendar.week": "સપ્તાહ {number}",
+  "calendar.daysLeft": {
+    "one": "{count} દિવસ બાકી",
+    "other": "{count} દિવસ બાકી"
+  },
+  "calendar.nextAt": "આગલી {time} એ",
+  "calendar.nextShort": "આગલી {time}",
+  "calendar.nextUntil": "આગલી {when}",
+  "calendar.nothingUntil": "{day} સુધી કંઈ નથી",
+  "calendar.freeToday": "આજે ખાલી",
+  "calendar.free": "ખાલી",
+  "calendar.nothingPlanned": "કંઈ આયોજિત નથી",
+  "calendar.daysShort": "{count}દિ",
+  "calendar.comingAllDay": "આગામી, આખો દિવસ",
+  "calendar.birthdayWhen": "જન્મદિવસ · {when}",
+  "styles.calendar.blocks": "બ્લૉક",
+  "styles.calendar.names": "નામ સાથે",
+  "calendar.day.joinOnly.label": "ફક્ત ઑનલાઇન મીટિંગ",
+  "calendar.hours.from": "દિવસ શરૂ થાય",
+  "calendar.hours.to": "દિવસ પૂરો થાય",
+  "calendar.shownDays": "અઠવાડિયાના દિવસો"
 }

@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "O índice de qualidade do ar e o nível dele",
+  "online.air.index.eu": "Índice UE",
+  "online.air.index.us": "Índice EUA",
   "online.air.label": "Qualidade do ar",
-  "online.air.settings.index.auto": "Automático: europeu na Europa",
+  "online.air.settings.index.auto": "Automático (pelo local)",
   "online.air.settings.index.european": "Europeu (EAQI)",
   "online.air.settings.index.label": "Índice",
-  "online.air.settings.index.us": "EUA (AQI)"
+  "online.air.settings.index.us": "EUA (AQI)",
+  "online.air.short": "Ar"
 }

@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "Gamitin ang lokasyon ko",
+  "shell.place.myLocation": "Lokasyon ko",
+  "shell.place.deviceLocating": "Hinahanap ang lokasyon mo…",
+  "shell.place.deviceDenied": "Naka-off ang lokasyon sa mga setting ng Windows",
+  "shell.place.deviceUnavailable": "Hindi mahanap ng Windows ang lokasyon mo sa ngayon",
+  "shell.place.deviceSettings": "Mga setting ng lokasyon"
+}

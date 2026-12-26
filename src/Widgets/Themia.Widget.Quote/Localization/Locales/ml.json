@@ -4,6 +4,7 @@
   "quote.shuffle": "ഷഫിൾ",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "മറ്റൊരു ഉദ്ധരണി കാണിക്കുക",
+  "widgetsC.quote.menu.author": "രചയിതാവ്…",
   "widgetsC.quote.settings.quotes": "ഉദ്ധരണികൾ",
   "widgetsC.quote.settings.emptyList": "ഇനി ഉദ്ധരണികളൊന്നുമില്ല. ഒന്ന് ചേർക്കുന്നതുവരെ വിജറ്റ് അങ്ങനെ പറയും.",
   "widgetsC.quote.settings.add.title": "ഒരു ഉദ്ധരണി ചേർക്കുക",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "വീണ്ടും ഷഫിൾ ചെയ്യുക",
   "widgetsC.quote.settings.cadence.manual": "ക്ലിക്ക് ചെയ്യുമ്പോൾ മാത്രം",
   "widgetsC.quote.settings.cadence.hourly": "ഓരോ മണിക്കൂറിലും",
-  "widgetsC.quote.settings.cadence.daily": "എല്ലാ ദിവസവും"
+  "widgetsC.quote.settings.cadence.daily": "എല്ലാ ദിവസവും",
+  "quote.copy": "ഉദ്ധരണി പകർത്തുക",
+  "quote.none": "ഉദ്ധരണിയില്ല"
 }

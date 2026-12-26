@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "Scheda",
+  "networkAdapter.automatic": "Automatico",
+  "networkAdapter.notConnected": "{adapter} (non connessa)",
+  "networkAdapter.gone": "{adapter} non è connessa",
+  "networkAdapter.goneUnnamed": "La scheda scelta non è connessa",
+  "networkAdapter.unnamed": "Scheda"
+}

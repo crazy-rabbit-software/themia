@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "Przycisk zasilania",
+  "power.kind.desc": "Zamyka system, uruchamia ponownie, usypia, blokuje lub wylogowuje jednym kliknięciem",
+  "power.action.label": "Czynność",
   "widgetsC.power.desc.shutdown": "Zamyka wszystkie aplikacje i wyłącza komputer",
   "power.action.shutdown": "Zamknij system",
   "widgetsC.power.desc.restart": "Zamyka wszystkie aplikacje i uruchamia ponownie Windows",

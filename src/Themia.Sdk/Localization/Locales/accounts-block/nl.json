@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Alle accounts",
+  "accountsBlock.allCaption": "Ook accounts die je later toevoegt",
+  "accountsBlock.some": "{count} van {total} accounts",
+  "accountsBlock.noneFor": "Geen account aangemeld voor {category}",
+  "accountsBlock.signedOut": "Afgemeld",
+  "accountsBlock.signedOutNote": "Een hier gekozen account is afgemeld",
+  "accountsBlock.off": "Uitgeschakeld",
+  "accountsBlock.offFor": "Uitgeschakeld voor {category}",
+  "accountsBlock.with": "{accounts} en {own}",
+  "accountsBlock.partOf": "{count} van {total}"
+}

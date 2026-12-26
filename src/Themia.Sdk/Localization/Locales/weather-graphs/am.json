@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "የጊዜ ርዝመት",
+  "weatherGraph.windowHours": "{count} ሰዓታት",
+  "weatherGraph.windowDays": "{count} ቀናት",
+  "groups.recipe.weatherGraphs": "የአየር ሁኔታ ግራፎች",
+  "groups.recipe.weatherGraphsAbout": "የሙቀት መጠን፣ ዝናብ እና UV በየሰዓቱ"
 }

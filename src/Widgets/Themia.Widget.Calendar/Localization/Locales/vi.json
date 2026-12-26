@@ -20,5 +20,40 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "Ngày đầu tuần ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "Thêm tài khoản để hiển thị lịch của bạn"
+  "calendar.setup.sentence": "Thêm tài khoản để hiển thị lịch của bạn",
+  "calendar.yearNumbers": "Số ngày",
+  "styles.calendar.events": "Sự kiện",
+  "styles.calendar.strip": "Dải tuần",
+  "calendar.board.doneShort": "Xong",
+  "calendar.board.nothing": "Hôm nay không có gì",
+  "calendar.board.freeDay": "Rảnh",
+  "calendar.desc.month": "Các ngày trong tháng cùng sự kiện và sinh nhật",
+  "calendar.desc.week": "Các ngày trong tuần cùng sự kiện, giờ và tên của chúng",
+  "calendar.desc.strip": "Mỗi ngày trong tuần kín lịch bao lâu",
+  "calendar.desc.day": "Sự kiện trong một ngày theo thứ tự giờ, có nút Tham gia cho cuộc họp trực tuyến",
+  "calendar.desc.year": "Mười hai tháng trong năm",
+  "calendar.desc.agenda": "Những gì sắp tới, theo từng ngày",
+  "calendar.head.today": {
+    "other": "{count} sự kiện hôm nay"
+  },
+  "calendar.week": "Tuần {number}",
+  "calendar.daysLeft": {
+    "other": "còn {count} ngày"
+  },
+  "calendar.nextAt": "Tiếp theo lúc {time}",
+  "calendar.nextShort": "Tiếp {time}",
+  "calendar.nextUntil": "tiếp theo {when}",
+  "calendar.nothingUntil": "Không có gì đến {day}",
+  "calendar.freeToday": "Hôm nay rảnh",
+  "calendar.free": "rảnh",
+  "calendar.nothingPlanned": "Chưa có kế hoạch",
+  "calendar.daysShort": "{count} ng",
+  "calendar.comingAllDay": "Sắp tới, cả ngày",
+  "calendar.birthdayWhen": "sinh nhật · {when}",
+  "styles.calendar.blocks": "Khối",
+  "styles.calendar.names": "Có tên",
+  "calendar.day.joinOnly.label": "Chỉ cuộc họp trực tuyến",
+  "calendar.hours.from": "Ngày bắt đầu lúc",
+  "calendar.hours.to": "Ngày kết thúc lúc",
+  "calendar.shownDays": "Các ngày trong tuần"
 }

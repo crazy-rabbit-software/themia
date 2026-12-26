@@ -1,6 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "todo.loadingLists": "Načítám seznamy…",
+  "todo.loadingLists": "Načítají se seznamy…",
   "todo.localLists.defaultName": "Moje úkoly",
   "todo.localLists.namePlaceholder": "Název seznamu",
   "todo.showCompleted.label": "Zobrazit dokončené",
@@ -20,8 +20,10 @@
   "widgetsC.tasks.error.forbidden": "Tento účet nedovoluje Themia číst jeho úkoly. Přihlas se znovu a povol to.",
   "widgetsC.tasks.error.notFound": "Tento seznam úkolů už neexistuje. V režimu úprav vyber jiný v nabídce tohoto widgetu.",
   "widgetsC.tasks.highPriority": "Vysoká priorita",
+  "widgetsC.tasks.readOnly": "Tady jen pro čtení: změň to v aplikaci, se kterou se synchronizuje",
+  "widgetsC.tasks.settings.readOnlyNote": "Úkoly z účtu {account} jsou tady jen pro čtení. Odškrtávej, měň a přidávej je v aplikaci, se kterou se synchronizují.",
   "widgetsC.tasks.listEmpty": "V tomto seznamu zatím nejsou žádné úkoly",
-  "widgetsC.tasks.loading": "Načítám úkoly…",
+  "widgetsC.tasks.loading": "Načítají se úkoly…",
   "widgetsC.tasks.markNotDone": "Označit jako nedokončené",
   "widgetsC.tasks.noLists": "{account} nemá žádné seznamy úkolů",
   "widgetsC.tasks.noListsThisAccount": "Tento účet nemá žádné seznamy úkolů",
@@ -45,11 +47,15 @@
   "widgetsC.tasks.settings.dueFilter.label": "Termín",
   "widgetsC.tasks.settings.dueFilter.noDate": "Bez termínu",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Tento týden",
+  "widgetsC.tasks.settings.addTo.label": "Přidávat do",
+  "widgetsC.tasks.settings.editLists": "Upravit seznamy",
   "widgetsC.tasks.settings.filter": "Filtr",
   "widgetsC.tasks.settings.importantOnly.label": "Jen důležité",
   "widgetsC.tasks.settings.list.default": "Výchozí seznam",
   "widgetsC.tasks.settings.list.failed": "Seznamy se nepodařilo načíst",
+  "widgetsC.tasks.settings.lists": "Seznamy",
   "widgetsC.tasks.settings.list.signInAgain": "Přihlas se znovu, ať vidíš seznamy",
+  "widgetsC.tasks.settings.list.todayCaption": "S termínem dnes nebo po termínu, ze všech seznamů",
   "widgetsC.tasks.settings.newOnTop.label": "Nové úkoly nahoře",
   "widgetsC.tasks.settings.noLocalLists": "V tomto počítači zatím nejsou žádné seznamy.",
   "widgetsC.tasks.settings.notStarted": "Úkoly nejsou k dispozici, dokud se Themia nespustí.",
@@ -67,5 +73,15 @@
   "widgetsC.tasks.stateOpen": "Otevřeno",
   "widgetsC.tasks.thisAccountNeedsSignIn": "U tohoto účtu se musíš znovu přihlásit",
   "widgetsC.tasks.untitledList": "Seznam bez názvu",
-  "tasks.setup.sentence": "Přidej účet, ať se zobrazí tvoje úkoly"
+  "widgetsC.tasks.menu.textFilterLong": "Nejvýše {max} znaků",
+  "tasks.setup.sentence": "Přidej účet, ať se zobrazí tvoje úkoly",
+  "tasks.head.due": "dnes nebo po termínu: {count}",
+  "tasks.due.late": {
+    "one": "{count} den po termínu",
+    "few": "{count} dny po termínu",
+    "other": "{count} dní po termínu"
+  },
+  "tasks.phrase.late": "{count} po termínu",
+  "tasks.phrase.open": "nesplněno: {count}",
+  "tasks.phrase.today": "dnes {count}"
 }

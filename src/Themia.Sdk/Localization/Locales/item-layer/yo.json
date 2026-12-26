@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Ẹ̀yìn nǹkan",
   "shell.items.text": "Àwọ̀ ọ̀rọ̀ nǹkan",
   "shell.fill.transparent": "Ríríkọjá",
   "shell.fill.opacity": "Àìríkọjá",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Àwòrán ẹ̀yìn",
+  "shell.fill.imageChoose": "Yan àwòrán kan…",
+  "shell.fill.imageRemove": "Yọ àwòrán kúrò",
+  "shell.ground.card": "Káàdì",
+  "shell.ground.needsCard": "Ó nílò kí a ṣètò Ẹ̀yìn sí Káàdì, lórí táàbù Ìtò",
+  "shell.ground.noCards": "Ẹ̀yìn wíjẹ́ẹ̀tì jẹ́ Ríríkọjá: kò sí káàdì"
 }

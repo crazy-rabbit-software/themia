@@ -5,10 +5,14 @@
   "widgetsB.habits.bestRun": "Serie migliore: {units}",
   "widgetsB.habits.markDone": "Segna come fatto {when}",
   "widgetsB.habits.markNotDone": "Segna come non fatto {when}",
-  "widgetsB.habits.noBest": "Nessuna serie migliore ancora",
+  "widgetsB.habits.noBest": "Ancora nessuna serie migliore",
   "widgetsB.habits.stateDone": "{name}, fatto {when}",
   "widgetsB.habits.stateNotDone": "{name}, non fatto {when}",
   "widgetsB.habits.untitled": "Abitudine senza nome",
   "widgetsB.settings.habits.dataFolder.desc": "Gli elenchi delle abitudini sono salvati su questo PC in habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Cartella dei dati"
+  "widgetsB.settings.habits.dataFolder.label": "Cartella dei dati",
+  "habitTracker.runBest": "{units}, la serie migliore finora",
+  "habitTracker.styleWeek": "Settimana",
+  "habitTracker.styleRun": "Serie",
+  "habitTracker.styleChecks": "Spunte grandi"
 }

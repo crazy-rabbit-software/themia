@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "چارج کی سطح",
-  "widget.battery.label": "بیٹری"
+  "widget.battery.label": "بیٹری",
+  "battery.lead.left": "{time} باقی",
+  "battery.lead.toFull": "مکمل ہونے میں {time}",
+  "battery.context.lastsUntil": "{time} تک چلے گی",
+  "battery.context.until": "{time} تک",
+  "battery.context.fullAt": "{time} پر مکمل",
+  "battery.context.full": "مکمل {time}",
+  "battery.small.fullIn": "{time} میں مکمل",
+  "battery.state.pluggedIn": "پلگ ان ہے",
+  "battery.aside.used": "{percent} استعمال ہوئی",
+  "battery.aside.gained": "{percent} بڑھی"
 }

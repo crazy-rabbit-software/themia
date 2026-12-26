@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "ഒന്നും ഘടിപ്പിച്ചിട്ടില്ല"
+  "drives.nothing": "ഒന്നും ഘടിപ്പിച്ചിട്ടില്ല",
+  "drives.head.almostFull": {
+    "one": "{count} എണ്ണം ഏതാണ്ട് നിറഞ്ഞു",
+    "other": "{count} എണ്ണം ഏതാണ്ട് നിറഞ്ഞു"
+  },
+  "drives.head.full": {
+    "one": "{count} എണ്ണം നിറഞ്ഞു",
+    "other": "{count} എണ്ണം നിറഞ്ഞു"
+  },
+  "drives.row.free": "{space} ഒഴിവ്",
+  "drives.row.full": "{percent} നിറഞ്ഞു",
+  "drives.row.disc": "ഡിസ്‌ക്, {size}",
+  "drives.row.reading": "വായന {rate}",
+  "drives.row.writing": "എഴുത്ത് {rate}",
+  "drives.col.full": "നിറഞ്ഞത്",
+  "drives.col.size": "വലുപ്പം",
+  "drives.list.label": "ഡ്രൈവുകൾ",
+  "drives.list.desc": "PC-യിലെ എല്ലാ ഡിസ്‌ക്കുകളും, ഓരോന്നിന്റെയും ഇടം സഹിതം",
+  "drives.list.none": "കാണിക്കാൻ ഡ്രൈവില്ല",
+  "drives.list.short": "ഡ്രൈവുകളില്ല",
+  "drives.sticks.label": "USB സ്റ്റിക്കുകൾ",
+  "drives.sticks.desc": "ഘടിപ്പിച്ച എല്ലാ USB സ്റ്റിക്കുകളും കാർഡുകളും എക്‌സ്‌റ്റേണൽ ഡിസ്‌ക്കുകളും, പുറത്തെടുക്കാനുള്ള ബട്ടണോടെ",
+  "drives.shares.label": "നെറ്റ്‌വർക്ക് ഡ്രൈവുകൾ",
+  "drives.shares.desc": "മാപ്പ് ചെയ്ത എല്ലാ നെറ്റ്‌വർക്ക് ഡ്രൈവുകളും, അവയുടെ ഇടമോ എത്താനാവാത്തതിന്റെ കാരണമോ സഹിതം",
+  "drives.shares.none": "നെറ്റ്‌വർക്ക് ഡ്രൈവില്ല",
+  "drives.shows": "കാണിക്കുന്നത്"
 }

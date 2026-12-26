@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "尋找語言",
   "settingsMenu.exportSettings": "匯出設定",
   "settingsMenu.importSettings": "匯入設定",
+  "settingsMenu.exportHolds": "包含檢視、小工具和喜好設定，不含帳戶或筆記。",
+  "settingsMenu.importReplaces": "這會取代您目前的設定：所有檢視和小工具、外觀及喜好設定。",
   "settingsMenu.resetAll": "重設所有設定…",
   "settingsMenu.reset": "重設",
   "settingsMenu.exported": "已儲存為 {file}",

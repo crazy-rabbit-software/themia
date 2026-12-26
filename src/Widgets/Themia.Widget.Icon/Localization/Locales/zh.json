@@ -1,3 +1,5 @@
 {
-  "icon.label": "图标"
+  "icon.label": "图标",
+  "icon.about": "你选择的一个图标，可附带名称",
+  "icon.name": "名称"
 }

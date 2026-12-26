@@ -36,7 +36,7 @@ public sealed class HeadPhraseKindsTests
     [Fact]
     public void S22485_what_a_phrase_counts_is_the_number_it_opens_with_in_every_language()
     {
-        foreach (var locale in Languages)
+        foreach (var locale in Enum.GetValues<Locale>())
         {
             var count = LocaleFormat.Integer(locale, 1204);
             string[] phrases =
@@ -56,7 +56,8 @@ public sealed class HeadPhraseKindsTests
             ];
             Assert.All(phrases, p =>
             {
-                Assert.StartsWith(count, p, StringComparison.Ordinal);
+                // Other languages put words before it, never another number.
+                Assert.True(!Languages.Contains(locale) || p.StartsWith(count, StringComparison.Ordinal), p);
                 Assert.Equal(count, HeadPhrase.Count(ItemFact.Of(p))?.Text);
             });
 

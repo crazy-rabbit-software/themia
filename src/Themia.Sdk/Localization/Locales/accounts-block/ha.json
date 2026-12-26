@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Duk asusu",
+  "accountsBlock.allCaption": "Har da asusun da za ka ƙara daga baya",
+  "accountsBlock.some": "Asusu {count} cikin {total}",
+  "accountsBlock.noneFor": "Babu asusun da aka shiga don {category}",
+  "accountsBlock.signedOut": "An fita",
+  "accountsBlock.signedOutNote": "An fita daga wani asusu da aka zaɓa a nan",
+  "accountsBlock.off": "A kashe",
+  "accountsBlock.offFor": "A kashe don {category}",
+  "accountsBlock.with": "{accounts} da {own}",
+  "accountsBlock.partOf": "{count} cikin {total}"
+}

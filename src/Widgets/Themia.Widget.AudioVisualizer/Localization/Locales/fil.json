@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "Singsing",
   "styles.audioVisualizer.showPlaying": "Ang tumutugtog",
   "styles.audioVisualizer.wave": "Alon",
-  "widgetsC.visualizer.unavailable": "Hindi available ang audio output"
+  "widgetsC.visualizer.unavailable": "Hindi available ang audio output",
+  "widgetsC.visualizer.unavailableShort": "Walang audio output",
+  "widgetsC.visualizer.unavailableLeast": "Walang audio"
 }

@@ -1,14 +1,4 @@
 {
-  "$englishOnly": [
-    "screenTimeApps.label",
-    "screenTimeApps.desc",
-    "screenTimeApps.short",
-    "screenTimeApps.styleBars",
-    "screenTimeApps.styleColumns",
-    "screenTimeApps.styleSplit",
-    "screenTimeApps.styleGauge",
-    "screenTimeApps.styleAreas"
-  ],
   "screenTimeApps.label": "Screen time apps",
   "screenTimeApps.desc": "The apps your screen time went to, busiest first",
   "screenTimeApps.short": "Apps",

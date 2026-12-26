@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "روز · ساعت · دقیقه · ثانیه",
   "widgetsA.countdown.fullDateTime": "{date} ساعت {time}",
   "widgetsA.countdown.justNow": "همین الان",
+  "widgetsA.countdown.menu.date": "تاریخ",
+  "widgetsA.countdown.menu.nameTooLong": "حداکثر {max} نویسه",
+  "widgetsA.countdown.menu.time": "زمان",
   "widgetsA.countdown.settings.format.label": "قالب",
   "widgetsA.countdown.settings.name.label": "نام",
   "widgetsA.countdown.untitled": "بدون عنوان"

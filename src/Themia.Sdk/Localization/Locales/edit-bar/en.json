@@ -1,12 +1,5 @@
 {
   "$comment": "[S-3500] [S-3590] [S-2300] The edit bar's entries and its pages' own words; the rest are the words the bar's buttons had.",
-  "$englishOnly": [
-    "editBar.selection.same",
-    "editBar.page.shows",
-    "editBar.page.contentTab",
-    "editBar.page.errors",
-    "editBar.page.found"
-  ],
   "editBar.selection.same": "{count} × {kind}",
   "editBar.page.shows": "What it shows",
   "editBar.page.contentTab": "Content",

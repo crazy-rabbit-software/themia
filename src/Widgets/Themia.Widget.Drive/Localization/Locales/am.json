@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "የአንድ አንጻፊ ቦታና የፋይል ሥርዓት፣ የተያያዙ አንጻፊዎችም",
-  "drives.drive.label": "አንጻፊ"
+  "drives.drive.label": "አንጻፊ",
+  "drives.usbStick.label": "የUSB ፍላሽ",
+  "drives.usbStick.desc": "አንድ የUSB ፍላሽ፣ ካርድ ወይም ውጫዊ ዲስክ፦ ቦታው፣ ከ«አስወጣ» ጋር",
+  "drives.networkDrive.label": "የአውታረ መረብ አንጻፊ",
+  "drives.networkDrive.desc": "አንድ የተመደበ የአውታረ መረብ አንጻፊ፦ ቦታው፣ ወይም የማይደረስበት ምክንያት",
+  "drives.nothingPlugged": "ምንም አልተሰካም",
+  "drives.noShare": "የአውታረ መረብ አንጻፊ የለም",
+  "drives.first": "መጀመሪያ የተገኘው",
+  "drives.shows": "የሚያሳየው",
+  "drive.lead.free": "{space} ነጻ",
+  "drive.context.of": "ከ{space}",
+  "drive.used.alone": "ጥቅም ላይ የዋለ",
+  "drive.context.used": "{space} ጥቅም ላይ ውሏል"
 }

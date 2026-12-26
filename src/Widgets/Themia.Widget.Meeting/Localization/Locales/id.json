@@ -1,3 +1,14 @@
 {
-  "meeting.none": "Tidak ada acara mendatang"
+  "nextMeeting.showPlace": "Lokasi",
+  "meeting.none": "Tidak ada acara mendatang",
+  "upNext.setup.sentence": "Tambahkan akun untuk menampilkan acara Anda berikutnya",
+  "meetings.single.label": "Acara berikutnya",
+  "meetings.single.desc": "Acara Anda berikutnya, atau yang Anda pilih: kapan, di mana, dengan siapa, catatannya, dan tombol Gabung",
+  "meetings.which": "Acara ditampilkan",
+  "meetings.which.next": "Acara berikutnya",
+  "meetings.which.gone": "Acara yang sudah lewat",
+  "meeting.left": "sisa {time}",
+  "meeting.detail.organizer": "Penyelenggara",
+  "meeting.detail.notes": "Catatan",
+  "meeting.picked": "Acara"
 }

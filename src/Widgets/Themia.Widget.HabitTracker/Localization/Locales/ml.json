@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}, {when} ചെയ്തില്ല",
   "widgetsB.habits.untitled": "പേരില്ലാത്ത ശീലം",
   "widgetsB.settings.habits.dataFolder.desc": "ശീല ലിസ്റ്റുകൾ ഈ PC-യിൽ habits.json-ൽ സൂക്ഷിക്കുന്നു",
-  "widgetsB.settings.habits.dataFolder.label": "ഡാറ്റ ഫോൾഡർ"
+  "widgetsB.settings.habits.dataFolder.label": "ഡാറ്റ ഫോൾഡർ",
+  "habitTracker.runBest": "{units}, ഇതുവരെയുള്ള മികച്ച തുടർച്ച",
+  "habitTracker.styleWeek": "ആഴ്ച",
+  "habitTracker.styleRun": "തുടർച്ച",
+  "habitTracker.styleChecks": "വലിയ ടിക്കുകൾ"
 }

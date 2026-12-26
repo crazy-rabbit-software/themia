@@ -13,6 +13,13 @@
   "panels.notifications.openSettings": "打开设置",
   "panels.notifications.unspecified": "允许 Themia 读取你的通知",
   "panels.notifications.unsupported": "此版本的 Windows 没有可读取的通知列表",
+  "notifications.byApp": "按应用分组",
+  "notifications.part.title": "标题",
+  "notifications.part.subtitle": "消息",
+  "notifications.part.end": "时间",
+  "notifications.head.count": {
+    "other": "{count} 条通知"
+  },
   "notifications.head.new": {
     "other": "新通知 {count}"
   },

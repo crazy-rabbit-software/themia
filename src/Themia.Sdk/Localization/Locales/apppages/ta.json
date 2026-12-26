@@ -38,5 +38,6 @@
   "shell.accounts.stats.synced": "{time} ஒத்திசைக்கப்பட்டது",
   "shell.accounts.stats.neverSynced": "இன்னும் ஒத்திசைக்கப்படவில்லை",
   "shell.accounts.stats.nothing": "இந்த PC இல் இன்னும் எதுவும் சேமிக்கப்படவில்லை",
+  "shell.accounts.stats.off": "ஒத்திசைக்கப்படவில்லை. சேமித்தவை இந்த PC இல் இருக்கும்",
   "shell.accounts.reconnect": "மீண்டும் உள்நுழை"
 }

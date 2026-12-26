@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "ન મૂકેલાં આઇકન",
+  "unplaced.page.title": "{view} પર નથી",
+  "unplaced.page.search": "આઇકન શોધો",
+  "unplaced.badge": {
+    "one": "{count} ડેસ્કટોપ આઇકન આ વ્યૂ પર નથી",
+    "other": "{count} ડેસ્કટોપ આઇકન આ વ્યૂ પર નથી"
+  }
+}

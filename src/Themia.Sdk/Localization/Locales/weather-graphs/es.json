@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "Intervalo de tiempo",
+  "weatherGraph.windowHours": "{count} horas",
+  "weatherGraph.windowDays": "{count} días",
+  "groups.recipe.weatherGraphs": "Gráficos del tiempo",
+  "groups.recipe.weatherGraphsAbout": "Temperatura, lluvia y UV hora a hora"
 }

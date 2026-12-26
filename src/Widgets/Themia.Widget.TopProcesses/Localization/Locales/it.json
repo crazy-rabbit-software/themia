@@ -6,5 +6,16 @@
   "details.settings.processes.sort.cpu": "Processore",
   "details.settings.processes.sort.label": "Ordina per",
   "details.processes.colMemory": "Memoria",
-  "details.settings.processes.sort.memory": "Memoria"
+  "details.settings.processes.sort.memory": "Memoria",
+  "details.processes.endTask": "Termina attività",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count} processo",
+    "other": "{count} processi"
+  },
+  "details.processes.colProgram": "Programma",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "Processi",
+  "details.processes.endDenied": "Windows non ha consentito di terminare {name}",
+  "details.processes.endDeniedWhy": "È un processo di sistema, protetto o di amministratore, che può essere terminato solo da Gestione attività eseguito come amministratore."
 }

@@ -1,8 +1,10 @@
 {
   "settingsMenu.gameMode": "Pausar en pantalla completa",
   "settingsMenu.findLanguage": "Buscar un idioma",
-  "settingsMenu.exportSettings": "Exportar ajustes",
-  "settingsMenu.importSettings": "Importar ajustes",
+  "settingsMenu.exportSettings": "Exportar configuración",
+  "settingsMenu.importSettings": "Importar configuración",
+  "settingsMenu.exportHolds": "Vistas, widgets y preferencias, no cuentas ni notas.",
+  "settingsMenu.importReplaces": "Esto reemplaza tu configuración actual: todas las vistas y widgets, la apariencia y las preferencias.",
   "settingsMenu.resetAll": "Restablecer toda la configuración…",
   "settingsMenu.reset": "Restablecer",
   "settingsMenu.exported": "Guardado como {file}",

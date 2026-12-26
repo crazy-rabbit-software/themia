@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "Spazio e file system di un’unità, anche unità di rete",
-  "drives.drive.label": "Unità"
+  "drives.drive.label": "Unità",
+  "drives.usbStick.label": "Chiavetta USB",
+  "drives.usbStick.desc": "Una chiavetta USB, una scheda o un disco esterno: lo spazio, con Espelli",
+  "drives.networkDrive.label": "Unità di rete",
+  "drives.networkDrive.desc": "Un’unità di rete connessa: lo spazio o il motivo per cui non è raggiungibile",
+  "drives.nothingPlugged": "Nulla collegato",
+  "drives.noShare": "Nessuna unità di rete",
+  "drives.first": "La prima presente",
+  "drives.shows": "Mostra",
+  "drive.lead.free": "{space} liberi",
+  "drive.context.of": "di {space}",
+  "drive.used.alone": "in uso",
+  "drive.context.used": "{space} in uso"
 }

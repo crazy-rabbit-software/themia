@@ -1,9 +1,10 @@
 {
   "widgetsA.catalog.quote.label": "Zitat",
-  "widgetsA.catalog.quote.description": "Ein Satz, der sich zu lesen lohnt",
+  "widgetsA.catalog.quote.description": "Ein Satz, den man gern wieder liest",
   "quote.shuffle": "Mischen",
   "widgetsC.quote.quoted": "„{text}“",
   "widgetsC.quote.showAnother": "Anderes Zitat anzeigen",
+  "widgetsC.quote.menu.author": "Autor/in…",
   "widgetsC.quote.settings.quotes": "Zitate",
   "widgetsC.quote.settings.emptyList": "Es sind keine Zitate mehr vorhanden. Das Widget weist darauf hin, bis eines hinzugefügt wird.",
   "widgetsC.quote.settings.add.title": "Zitat hinzufügen",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "Neu mischen",
   "widgetsC.quote.settings.cadence.manual": "Nur per Klick",
   "widgetsC.quote.settings.cadence.hourly": "Stündlich",
-  "widgetsC.quote.settings.cadence.daily": "Täglich"
+  "widgetsC.quote.settings.cadence.daily": "Täglich",
+  "quote.copy": "Zitat kopieren",
+  "quote.none": "Kein Zitat"
 }

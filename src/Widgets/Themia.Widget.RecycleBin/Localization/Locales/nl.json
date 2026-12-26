@@ -5,5 +5,8 @@
     "other": "{count} items"
   },
   "recycleBin.emptyEllipsis": "Prullenbak leegmaken…",
-  "widgetsC.location.recycleBin": "Prullenbak"
+  "widgetsC.location.recycleBin": "Prullenbak",
+  "recycleBin.counting": "Tellen…",
+  "recycleBin.emptyWord": "Leeg",
+  "recycleBin.short": "Prullenbak"
 }

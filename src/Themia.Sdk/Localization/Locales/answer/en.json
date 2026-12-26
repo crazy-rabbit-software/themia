@@ -1,9 +1,5 @@
 {
   "$comment": "[S-21180] The words of the answer frame (the weather group's cards): since when an old reading holds, and a graph's present.",
-  "$englishOnly": [
-    "answer.from",
-    "answer.now"
-  ],
   "answer.from": "From {time}",
   "answer.now": "Now"
 }

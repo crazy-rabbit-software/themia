@@ -24,6 +24,7 @@
   "widgetsB.gallery.status.loadingPhoto": "Inapakia picha ya leo…",
   "widgetsB.gallery.status.loading": "Inapakia picha…",
   "widgetsB.gallery.status.pictureGone": "Picha hiyo haipo tena.",
+  "widgetsB.gallery.status.folderGone": "Folda {folder} haikupatikana",
   "widgetsB.gallery.status.notAPicture": "Faili hiyo si picha ambayo programu hii inaweza kuonyesha.",
   "widgetsB.gallery.status.offline": "Nje ya mtandao. Picha ya leo itapakia mtandao ukirudi.",
   "widgetsB.gallery.status.unavailable": "Haikuweza kupakia picha ya leo.",

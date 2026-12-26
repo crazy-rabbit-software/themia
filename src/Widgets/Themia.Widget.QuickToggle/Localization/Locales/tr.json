@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "Hızlı ayar",
+  "toggles.kind.desc": "Windows'un hızlı ayarlarından birini bulunduğu yerde değiştirir",
+  "toggles.target.label": "Değiştirdiği ayar",
   "toggles.wifi.label": "Wi-Fi aç/kapat",
   "toggles.wifi.desc": "Wi-Fi radyosunu açar veya kapatır",
   "toggles.bluetooth.label": "Bluetooth aç/kapat",

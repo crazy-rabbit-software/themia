@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "स्टॉक",
   "widgetPrefs.updates.feeds": "समाचार फ़ीड",
   "widgetPrefs.updates.accounts": "मेल, कैलेंडर और कार्य",
+  "widgetPrefs.updates.allWeather": "सभी मौसम विजेट",
+  "widgetPrefs.updates.allMarkets": "सभी स्टॉक विजेट",
+  "widgetPrefs.updates.allFeeds": "सभी समाचार फ़ीड विजेट",
+  "widgetPrefs.updates.allAccounts": "सभी मेल, कैलेंडर और कार्य विजेट",
   "widgetPrefs.updates.everyHours": {
     "one": "हर {count} घंटे",
     "other": "हर {count} घंटे"

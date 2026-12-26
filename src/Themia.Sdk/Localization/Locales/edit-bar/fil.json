@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "Layout"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "Ang ipinapakita nito",
+  "editBar.page.contentTab": "Nilalaman",
+  "editBar.page.layoutTab": "Layout",
+  "editBar.page.errors": "Mga problema",
+  "editBar.page.found": "{count} ang nahanap"
 }

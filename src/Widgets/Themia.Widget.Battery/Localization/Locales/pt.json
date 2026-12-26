@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "Nível de carga",
-  "widget.battery.label": "Bateria"
+  "widget.battery.label": "Bateria",
+  "battery.lead.left": "faltam {time}",
+  "battery.lead.toFull": "{time} até completar",
+  "battery.context.lastsUntil": "Dura até {time}",
+  "battery.context.until": "Até {time}",
+  "battery.context.fullAt": "Completa às {time}",
+  "battery.context.full": "Completa {time}",
+  "battery.small.fullIn": "Completa em {time}",
+  "battery.state.pluggedIn": "Na tomada",
+  "battery.aside.used": "{percent} usados",
+  "battery.aside.gained": "{percent} recarregados"
 }

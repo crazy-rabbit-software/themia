@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "ሥራ ፈት",
+  "networkAdapters.row.link": "{speed} ግንኙነት",
+  "networkAdapters.row.inUse": "{percent} ጥቅም ላይ",
+  "networkAdapters.row.session": "በዚህ ክፍለ ጊዜ {moved}",
+  "networkAdapters.col.adapter": "አስማሚ",
+  "networkAdapters.col.received": "የተቀበለው",
+  "networkAdapters.col.sent": "የተላከው",
+  "networkAdapters.label": "የአውታረ መረብ አስማሚዎች",
+  "networkAdapters.desc": "የእያንዳንዱ አስማሚ ፍጥነት፣ አድራሻ እና የግንኙነት ፍጥነት"
 }

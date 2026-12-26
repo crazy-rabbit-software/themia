@@ -1,0 +1,36 @@
+{
+  "widgetGallery.entry": "위젯 갤러리",
+  "widgetGallery.categories": "범주",
+  "widgetGallery.results": "결과",
+  "widgetGallery.hint": "위젯을 클릭하거나 끌어서 추가하세요",
+  "widgetGallery.hintShort": "클릭하거나 끌어서 추가",
+  "widgetGallery.cards": "카드",
+  "widgetGallery.edit": "갤러리 편집",
+  "widgetGallery.editDone": "편집 완료",
+  "widgetGallery.editSave": "저장",
+  "widgetGallery.editUndo": "실행 취소",
+  "widgetGallery.editRedo": "다시 실행",
+  "widgetGallery.editAddColumn": "열 추가",
+  "widgetGallery.editRemoveColumn": "열 제거",
+  "widgetGallery.editColumnEdge": "끌어서 열 너비 설정",
+  "widgetGallery.editColumnWidth": "블록 단위 열 너비",
+  "widgetGallery.editNarrower": "한 블록 좁게",
+  "widgetGallery.editWider": "한 블록 넓게",
+  "widgetGallery.editBlocks": {
+    "other": "블록 {count}개"
+  },
+  "widgetGallery.editAddSection": "섹션 추가",
+  "widgetGallery.editRemoveSection": "섹션 제거",
+  "widgetGallery.editSectionUp": "섹션을 위로 이동",
+  "widgetGallery.editSectionDown": "섹션을 아래로 이동",
+  "widgetGallery.editTitle": "섹션 제목",
+  "widgetGallery.editAddWidget": "위젯 추가",
+  "widgetGallery.editRemoveWidget": "위젯 제거",
+  "widgetGallery.editResize": "끌어서 크기 조정",
+  "widgetGallery.editNotPlaced": "아직 배치되지 않음",
+  "widgetGallery.editUnsaved": {
+    "other": "탭 {count}개가 저장되지 않음"
+  },
+  "widgetGallery.editSaved": "저장됨",
+  "widgetGallery.editNoSource": "소스 트리가 이 PC에 없습니다"
+}

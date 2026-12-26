@@ -2,9 +2,15 @@
   "common.cut": "Ausschneiden",
   "common.paste": "Einfügen",
   "notes.deleteTitle": "Notiz löschen",
+  "notes.deleted": "Diese Notiz wurde gelöscht",
+  "notes.deletedShort": "Gelöscht",
+  "notes.edited": "Bearbeitet {when}",
+  "notes.editedYesterday": "Gestern bearbeitet",
+  "notes.notSavedTrying": "Nicht gespeichert, neuer Versuch",
   "notes.namePlaceholder": "Notiztitel",
   "notes.newName": "Neue Notiz",
   "notes.newNote": "Neue Notiz",
+  "notes.openLink": "Link öffnen",
   "notes.placeholder": "Schreibe hier deine Notizen...",
   "widget.notes.fmt.bold": "Fett",
   "widget.notes.fmt.bullet": "Aufzählung",
@@ -23,12 +29,22 @@
   "widgetsC.notes.editor.headingTip": "Überschrift (H1, H2, H3, Text)",
   "widgetsC.notes.editor.redo": "Wiederholen",
   "widgetsC.notes.editor.undo": "Rückgängig",
+  "widgetsC.notes.moreOptions": "Weitere Optionen",
   "widgetsC.notes.renameEllipsis": "Umbenennen…",
   "widgetsC.notes.settings.clear.confirmBody": "Alles, was darin steht, wird gelöscht. Dies kann nicht rückgängig gemacht werden.",
+  "widgetsC.notes.settings.clear.nothing": "Die Notiz ist leer",
   "widgetsC.notes.settings.clear.label": "Notiz leeren",
   "widgetsC.notes.settings.noNotes": "Auf diesem PC gibt es noch keine Notizen.",
   "widgetsC.notes.settings.note": "Notiz",
   "widgetsC.notes.settings.shownDeleted": "Die Notiz dieses Widgets wurde gelöscht. Wähle eine andere aus oder erstelle eine neue.",
   "widgetsC.notes.unavailable": "Notizen sind nicht verfügbar.",
-  "widgetsC.notes.unreadable": "Diese Notiz konnte nicht gelesen werden."
+  "widgetsC.notes.unreadable": "Diese Notiz konnte nicht gelesen werden.",
+  "notes.left": {
+    "one": "noch {count}",
+    "other": "noch {count}"
+  },
+  "notes.head.count": {
+    "one": "{count} Notiz",
+    "other": "{count} Notizen"
+  }
 }

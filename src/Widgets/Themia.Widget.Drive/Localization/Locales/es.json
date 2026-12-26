@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "Espacio y sistema de archivos de una unidad, también unidades asignadas",
-  "drives.drive.label": "Unidad"
+  "drives.drive.label": "Unidad",
+  "drives.usbStick.label": "Memoria USB",
+  "drives.usbStick.desc": "Una memoria USB, tarjeta o disco externo: su espacio, con Expulsar",
+  "drives.networkDrive.label": "Unidad de red",
+  "drives.networkDrive.desc": "Una unidad de red asignada: su espacio, o por qué no se puede acceder a ella",
+  "drives.nothingPlugged": "Nada conectado",
+  "drives.noShare": "Sin unidad de red",
+  "drives.first": "La primera que haya",
+  "drives.shows": "Muestra",
+  "drive.lead.free": "{space} libres",
+  "drive.context.of": "de {space}",
+  "drive.used.alone": "usado",
+  "drive.context.used": "{space} usados"
 }

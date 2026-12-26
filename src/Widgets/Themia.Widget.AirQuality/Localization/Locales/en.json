@@ -1,10 +1,4 @@
 {
-  "$englishOnly": [
-    "online.air.index.eu",
-    "online.air.index.us",
-    "online.air.short",
-    "online.air.desc"
-  ],
   "online.air.desc": "The air quality index and its level",
   "online.air.index.eu": "EU index",
   "online.air.index.us": "US index",

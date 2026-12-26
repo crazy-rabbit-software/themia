@@ -1,9 +1,21 @@
 {
   "online.rates.desc": "यूरोपीय सेंट्रल बैंक की संदर्भ दरें",
   "online.rates.fixTooltip": "यूरोपीय सेंट्रल बैंक की {date} की संदर्भ दरें",
+  "stocks.currency.own": "स्टॉक की अपनी मुद्रा",
+  "stocks.preset.stock.desc": "किसी स्टॉक या कॉइन का भाव और उसका इतिहास",
+  "stocks.rate.inverse": "1 {code} = {rate} {quote}",
+  "stocks.rate.pair": "{code} से {quote}",
+  "stocks.rate.same": "{ago} जितना ही",
+  "stocks.shows": "क्या दिखे",
+  "stocks.shows.exchangeRate": "विनिमय दर",
+  "stocks.shows.stock": "स्टॉक",
+  "stocks.span.hours": "24 घंटे",
+  "stocks.span.in": "{period} में",
+  "stocks.span.today": "आज",
+  "stocks.span.yesterday": "बीता कल",
   "widget.stocks.label": "स्टॉक",
   "widgetsA.catalog.stocks.description": "स्पार्कलाइन के साथ टिकर और क्रिप्टो",
-  "widgetsC.stocks.holding.amount": "{amount} धारित",
+  "widgetsC.stocks.holding.amount": "आपके पास {amount}",
   "widgetsC.stocks.phaseTooltip": "{phase}। {zone}",
-  "widgetsC.stocks.settings.holding.label": "स्वामित्व वाली मात्रा"
+  "widgetsC.stocks.settings.holding.label": "आपके शेयरों की संख्या"
 }

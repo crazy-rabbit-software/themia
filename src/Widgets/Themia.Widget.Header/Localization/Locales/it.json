@@ -1,2 +1,10 @@
 {
+  "header.label": "Intestazione",
+  "header.desc": "Un titolo sopra i tuoi widget",
+  "header.title": "Titolo",
+  "header.titleDefault": "Titolo",
+  "header.caption": "Didascalia",
+  "header.icon": "Icona",
+  "header.noIcon": "Nessuna",
+  "header.sampleTitle": "La mia giornata"
 }

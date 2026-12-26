@@ -1,13 +1,15 @@
 {
-  "settingsMenu.gameMode": "పూర్తి స్క్రీన్‌లో పాజ్ చేయి",
+  "settingsMenu.gameMode": "పూర్తి స్క్రీన్ యాప్‌ల సమయంలో పాజ్ చేయి",
   "settingsMenu.findLanguage": "భాషను వెతకండి",
   "settingsMenu.exportSettings": "సెట్టింగ్‌లను ఎగుమతి చేయి",
   "settingsMenu.importSettings": "సెట్టింగ్‌లను దిగుమతి చేయి",
+  "settingsMenu.exportHolds": "వీక్షణలు, విడ్జెట్‌లు మరియు ప్రాధాన్యతలు; ఖాతాలు లేదా గమనికలు కాదు.",
+  "settingsMenu.importReplaces": "ఇది మీ ప్రస్తుత సెట్టింగ్‌లను భర్తీ చేస్తుంది: ప్రతి వీక్షణ మరియు విడ్జెట్, రూపురేఖలు మరియు ప్రాధాన్యతలు.",
   "settingsMenu.resetAll": "అన్ని సెట్టింగ్‌లను రీసెట్ చేయి…",
   "settingsMenu.reset": "రీసెట్ చేయి",
   "settingsMenu.exported": "{file}గా సేవ్ చేయబడింది",
-  "settingsMenu.imported": "దిగుమతి అయింది. మీ మునుపటి సెట్టింగ్‌లు {backup}గా ఉంచబడ్డాయి.",
-  "settingsMenu.resetDone": "రీసెట్ అయింది. మీ మునుపటి సెట్టింగ్‌లు {backup}గా ఉంచబడ్డాయి.",
+  "settingsMenu.imported": "సెట్టింగ్‌లు దిగుమతి చేయబడ్డాయి. మీ మునుపటి సెట్టింగ్‌లు {backup}గా ఉంచబడ్డాయి.",
+  "settingsMenu.resetDone": "సెట్టింగ్‌లు రీసెట్ చేయబడ్డాయి. మీ మునుపటి సెట్టింగ్‌లు {backup}గా ఉంచబడ్డాయి.",
   "settingsMenu.purchasing": "Microsoft Store కోసం వేచి ఉంది…",
   "settingsMenu.uninstallEllipsis": "అన్‌ఇన్‌స్టాల్ చేయి…"
 }

@@ -2,7 +2,7 @@
   "panels.notifications.allow": "Autoriser",
   "panels.notifications.clearAll": "Tout effacer",
   "panels.notifications.clearApp": "Tout effacer pour {app}",
-  "panels.notifications.denied": "L'accès aux notifications est désactivé pour Themia",
+  "panels.notifications.denied": "L’accès aux notifications est désactivé pour Themia",
   "panels.notifications.desc": "Les notifications de Windows, regroupées par application",
   "panels.notifications.dismiss": "Ignorer",
   "panels.notifications.label": "Notifications",
@@ -12,7 +12,15 @@
   "panels.notifications.open": "Ouvrir {app}",
   "panels.notifications.openSettings": "Ouvrir les paramètres",
   "panels.notifications.unspecified": "Autoriser Themia à lire vos notifications",
-  "panels.notifications.unsupported": "Cette version de Windows n'a pas de liste de notifications à lire",
+  "panels.notifications.unsupported": "Cette version de Windows n’a pas de liste de notifications à lire",
+  "notifications.byApp": "Regroupées par application",
+  "notifications.part.title": "Titre",
+  "notifications.part.subtitle": "Message",
+  "notifications.part.end": "Heure",
+  "notifications.head.count": {
+    "one": "{count} notification",
+    "other": "{count} notifications"
+  },
   "notifications.head.new": {
     "one": "{count} nouvelle",
     "other": "{count} nouvelles"

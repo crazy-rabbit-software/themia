@@ -4,6 +4,7 @@
   "quote.shuffle": "بے ترتیب کریں",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "دوسرا اقتباس دکھائیں",
+  "widgetsC.quote.menu.author": "مصنف…",
   "widgetsC.quote.settings.quotes": "اقتباسات",
   "widgetsC.quote.settings.emptyList": "کوئی اقتباس باقی نہیں۔ جب تک کوئی شامل نہ ہو، ویجیٹ یہی بتائے گا۔",
   "widgetsC.quote.settings.add.title": "اقتباس شامل کریں",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "دوبارہ بے ترتیب کریں",
   "widgetsC.quote.settings.cadence.manual": "صرف کلک پر",
   "widgetsC.quote.settings.cadence.hourly": "ہر گھنٹے",
-  "widgetsC.quote.settings.cadence.daily": "ہر دن"
+  "widgetsC.quote.settings.cadence.daily": "ہر دن",
+  "quote.copy": "اقتباس کاپی کریں",
+  "quote.none": "کوئی اقتباس نہیں"
 }

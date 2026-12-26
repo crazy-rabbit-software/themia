@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "ਖਾਲੀ ਵਿਊ",
+  "viewTemplates.emptyAbout": "ਹਾਲੇ ਕੋਈ ਵਿਜੇਟ ਨਹੀਂ। ਇਸਨੂੰ ਖੁਦ ਭਰੋ।",
+  "viewTemplates.focus": "ਫੋਕਸ",
+  "viewTemplates.focusAbout": "ਇੱਕ ਘੜੀ, ਫੋਕਸ ਸੈਸ਼ਨ, ਤੁਹਾਡੇ ਕਾਰਜ ਅਤੇ ਇੱਕ ਨੋਟ।",
+  "viewTemplates.day": "ਮੇਰਾ ਦਿਨ",
+  "viewTemplates.dayAbout": "ਅਗਲਾ ਇਵੈਂਟ, ਦਿਨ ਦੇ ਇਵੈਂਟ, ਮੇਲ ਅਤੇ ਕਾਰਜ।",
+  "viewTemplates.pc": "ਇਹ PC",
+  "viewTemplates.pcAbout": "ਪ੍ਰੋਸੈਸਰ, ਗ੍ਰਾਫ਼ਿਕਸ, ਮੈਮੋਰੀ, ਡਰਾਈਵਾਂ ਅਤੇ ਸਭ ਤੋਂ ਰੁੱਝੀਆਂ ਐਪਾਂ।",
+  "viewTemplates.weather": "ਮੌਸਮ",
+  "viewTemplates.weatherAbout": "ਹੁਣ, ਅਗਲਾ ਘੰਟਾ, ਆਉਣ ਵਾਲੇ ਦਿਨ, ਸੂਰਜ, ਚੰਨ ਅਤੇ ਹਵਾ।",
+  "viewTemplates.music": "ਸੰਗੀਤ",
+  "viewTemplates.musicAbout": "ਕੀ ਚੱਲ ਰਿਹਾ ਹੈ, ਇਸਦੀ ਧੁਨੀ ਦਾ ਚਿੱਤਰ ਅਤੇ ਹਰ ਐਪ ਦੀ ਆਵਾਜ਼।",
+  "viewTemplates.news": "ਖ਼ਬਰਾਂ ਅਤੇ ਸਟਾਕ",
+  "viewTemplates.newsAbout": "ਇੱਕ ਖ਼ਬਰ ਫ਼ੀਡ, ਤਿੰਨ ਸਟਾਕ ਅਤੇ ਇੱਕ ਹਵਾਲਾ।",
+  "viewTemplates.files": "ਫ਼ਾਈਲਾਂ",
+  "viewTemplates.filesAbout": "ਡਾਊਨਲੋਡ, ਹਾਲੀਆ ਫ਼ਾਈਲਾਂ, ਕਲਿੱਪਬੋਰਡ ਅਤੇ ਡਰਾਈਵਾਂ।"
+}

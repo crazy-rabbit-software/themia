@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "کچھ بھی پلگ ان نہیں"
+  "drives.nothing": "کچھ بھی پلگ ان نہیں",
+  "drives.head.almostFull": {
+    "one": "{count} تقریباً بھری ہوئی",
+    "other": "{count} تقریباً بھری ہوئی"
+  },
+  "drives.head.full": {
+    "one": "{count} بھری ہوئی",
+    "other": "{count} بھری ہوئی"
+  },
+  "drives.row.free": "{space} خالی",
+  "drives.row.full": "{percent} بھری ہوئی",
+  "drives.row.disc": "ڈسک، {size}",
+  "drives.row.reading": "پڑھنا {rate}",
+  "drives.row.writing": "لکھنا {rate}",
+  "drives.col.full": "بھری ہوئی",
+  "drives.col.size": "سائز",
+  "drives.list.label": "ڈرائیوز",
+  "drives.list.desc": "PC کی ڈسکیں اور آپٹیکل ڈسکیں، ہر ایک اپنی جگہ کے ساتھ",
+  "drives.list.none": "دکھانے کو کوئی ڈرائیو نہیں",
+  "drives.list.short": "کوئی ڈرائیو نہیں",
+  "drives.sticks.label": "USB اسٹکس",
+  "drives.sticks.desc": "پلگ ان کی گئی ہر USB اسٹک، کارڈ اور بیرونی ڈسک، باہر نکالنے کے بٹن کے ساتھ",
+  "drives.shares.label": "نیٹ ورک ڈرائیوز",
+  "drives.shares.desc": "ہر میپ کردہ نیٹ ورک ڈرائیو، اپنی جگہ یا رسائی نہ ہونے کی وجہ کے ساتھ",
+  "drives.shares.none": "کوئی نیٹ ورک ڈرائیو نہیں",
+  "drives.shows": "دکھاتا ہے"
 }

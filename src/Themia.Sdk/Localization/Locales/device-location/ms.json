@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "Gunakan lokasi saya",
+  "shell.place.myLocation": "Lokasi saya",
+  "shell.place.deviceLocating": "Mencari lokasi anda…",
+  "shell.place.deviceDenied": "Lokasi dimatikan dalam tetapan Windows",
+  "shell.place.deviceUnavailable": "Windows tidak dapat mencari lokasi anda sekarang",
+  "shell.place.deviceSettings": "Tetapan lokasi"
+}

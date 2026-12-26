@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}, sau {time}",
   "alarm.desc": "Đổ chuông vào giờ bạn đặt, một lần hoặc vào các ngày đã chọn",
   "alarm.label": "Báo thức",
-  "alarm.settings.namePlaceholder": "Tên (tùy chọn)",
+  "alarm.menu.nameTooLong": "Tối đa {max} ký tự",
+  "alarm.offDays": "Tắt, {days} khi bật",
+  "alarm.offEveryDay": "Tắt, mỗi ngày khi bật",
+  "alarm.offWeekdays": "Tắt, ngày trong tuần khi bật",
+  "alarm.offWeekends": "Tắt, cuối tuần khi bật",
+  "alarm.ringingNow": "Đang đổ chuông",
   "alarm.settings.name.label": "Tên",
+  "alarm.settings.namePlaceholder": "Tên (tùy chọn)",
   "alarm.settings.on.label": "Đang bật",
   "alarm.settings.repeat": "Lặp lại vào",
   "alarm.settings.repeat.desc": "Không chọn ngày: đổ chuông một lần",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "Giờ",
   "alarm.settings.volume.label": "Âm lượng",
   "alarm.settings.whileRunning": "Báo thức chỉ đổ chuông khi Themia đang chạy. Báo thức đến giờ trong lúc PC đang ngủ sẽ đổ chuông khi PC thức dậy, nếu trong vòng năm phút.",
+  "alarm.snoozeFor": "Báo lại sau {duration}",
+  "alarm.snoozed": "Đang báo lại",
+  "alarm.snoozedFirst": "Đang chờ báo lại, đổ chuông lần đầu lúc {time}",
   "alarm.switchOff": "Tắt {name}",
   "alarm.switchOn": "Bật {name}"
 }

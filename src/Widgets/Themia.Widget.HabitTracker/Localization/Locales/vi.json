@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}, chưa xong {when}",
   "widgetsB.habits.untitled": "Thói quen không tên",
   "widgetsB.settings.habits.dataFolder.desc": "Danh sách thói quen được lưu trên PC này trong habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Thư mục dữ liệu"
+  "widgetsB.settings.habits.dataFolder.label": "Thư mục dữ liệu",
+  "habitTracker.runBest": "{units}, chuỗi tốt nhất đến nay",
+  "habitTracker.styleWeek": "Tuần",
+  "habitTracker.styleRun": "Chuỗi",
+  "habitTracker.styleChecks": "Dấu kiểm lớn"
 }

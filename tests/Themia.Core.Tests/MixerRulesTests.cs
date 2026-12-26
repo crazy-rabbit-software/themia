@@ -255,7 +255,7 @@ public sealed class MixerRulesTests
     [InlineData(Locale.En, true, false, true, "Muted")]
     [InlineData(Locale.De, false, false, true, "Spielt")]
     [InlineData(Locale.De, false, false, false, "Still")]
-    [InlineData(Locale.De, false, true, true, "Windows-Klänge")]
+    [InlineData(Locale.De, false, true, true, "Windows-Sounds")]
     public void S1624_the_caption_speaks_the_language(Locale locale, bool muted, bool system, bool active, string expected)
     {
         var row = new MixerRow("app", "App", null, 0.5, muted, active, system, 1);

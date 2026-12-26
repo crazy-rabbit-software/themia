@@ -13,6 +13,16 @@
   "panels.notifications.openSettings": "Otwórz ustawienia",
   "panels.notifications.unspecified": "Pozwól Themia czytać powiadomienia",
   "panels.notifications.unsupported": "Ta wersja systemu Windows nie ma listy powiadomień do odczytania",
+  "notifications.byApp": "Pogrupowane według aplikacji",
+  "notifications.part.title": "Tytuł",
+  "notifications.part.subtitle": "Wiadomość",
+  "notifications.part.end": "Godzina",
+  "notifications.head.count": {
+    "one": "{count} powiadomienie",
+    "few": "{count} powiadomienia",
+    "many": "{count} powiadomień",
+    "other": "{count} powiadomienia"
+  },
   "notifications.head.new": {
     "one": "{count} nowe",
     "few": "{count} nowe",

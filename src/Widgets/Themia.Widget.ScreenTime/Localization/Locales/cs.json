@@ -1,4 +1,11 @@
 {
+  "$comment": "Machine-written translations: every string in this file needs native review.",
+  "screenTime.desc": "Kolik času dnes trávíš u počítače ve srovnání s ostatními dny",
   "screenTime.label": "Čas u obrazovky",
-  "$comment": "Machine-written translations: every string in this file needs native review."
+  "screenTime.short": "Obrazovka",
+  "screenTime.styleDays": "7 dní",
+  "screenTime.styleBar": "Pruh",
+  "screenTime.styleUsual": "7 dní a obvykle",
+  "screenTime.styleMonth": "30 dní",
+  "screenTime.styleApps": "Dny rozdělené podle aplikací"
 }

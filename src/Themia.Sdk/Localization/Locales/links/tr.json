@@ -1,0 +1,5 @@
+{
+  "links.secondsAgo": "{count} sn önce",
+  "links.minutesAgo": "{count} dk önce",
+  "links.dayAndTime": "{day}, {time}"
+}

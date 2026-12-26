@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}, sa loob ng {time}",
   "alarm.desc": "Tumutunog sa oras na itinakda mo, minsan o sa mga piniling araw",
   "alarm.label": "Alarm",
-  "alarm.settings.namePlaceholder": "Pangalan (opsyonal)",
+  "alarm.menu.nameTooLong": "Hanggang {max} character lang",
+  "alarm.offDays": "Naka-off, {days} kapag naka-on",
+  "alarm.offEveryDay": "Naka-off, araw-araw kapag naka-on",
+  "alarm.offWeekdays": "Naka-off, mga weekday kapag naka-on",
+  "alarm.offWeekends": "Naka-off, mga weekend kapag naka-on",
+  "alarm.ringingNow": "Tumutunog ngayon",
   "alarm.settings.name.label": "Pangalan",
+  "alarm.settings.namePlaceholder": "Pangalan (opsyonal)",
   "alarm.settings.on.label": "Naka-on",
   "alarm.settings.repeat": "Umuulit tuwing",
   "alarm.settings.repeat.desc": "Walang napili: tutunog nang isang beses",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "Oras",
   "alarm.settings.volume.label": "Volume",
   "alarm.settings.whileRunning": "Tumutunog lang ang mga alarm habang tumatakbo ang Themia. Ang alarm na sumapit habang naka-sleep ang PC ay tutunog pagkagising nito, kung nasa loob iyon ng limang minuto.",
+  "alarm.snoozeFor": "I-snooze nang {duration}",
+  "alarm.snoozed": "Naka-snooze",
+  "alarm.snoozedFirst": "Naka-snooze, unang tumunog nang {time}",
   "alarm.switchOff": "I-off ang {name}",
   "alarm.switchOn": "I-on ang {name}"
 }

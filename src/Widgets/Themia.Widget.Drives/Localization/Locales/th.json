@@ -1,3 +1,26 @@
 {
-  "drives.nothing": "ไม่มีอุปกรณ์เสียบอยู่"
+  "drives.nothing": "ไม่มีอุปกรณ์เสียบอยู่",
+  "drives.head.almostFull": {
+    "other": "เกือบเต็ม {count}"
+  },
+  "drives.head.full": {
+    "other": "เต็ม {count}"
+  },
+  "drives.row.free": "ว่าง {space}",
+  "drives.row.full": "ใช้ไป {percent}",
+  "drives.row.disc": "แผ่นดิสก์ {size}",
+  "drives.row.reading": "กำลังอ่าน {rate}",
+  "drives.row.writing": "กำลังเขียน {rate}",
+  "drives.col.full": "ใช้ไป",
+  "drives.col.size": "ขนาด",
+  "drives.list.label": "ไดรฟ์",
+  "drives.list.desc": "ดิสก์และแผ่นดิสก์ของพีซี พร้อมพื้นที่ของแต่ละตัว",
+  "drives.list.none": "ไม่มีไดรฟ์ให้แสดง",
+  "drives.list.short": "ไม่มีไดรฟ์",
+  "drives.sticks.label": "แฟลชไดรฟ์ USB",
+  "drives.sticks.desc": "แฟลชไดรฟ์ USB การ์ด และดิสก์ภายนอกทุกตัวที่เสียบอยู่ พร้อมปุ่มนำออก",
+  "drives.shares.label": "ไดรฟ์เครือข่าย",
+  "drives.shares.desc": "ไดรฟ์เครือข่ายที่แมปไว้ทั้งหมด พร้อมพื้นที่หรือสาเหตุที่เข้าถึงไม่ได้",
+  "drives.shares.none": "ไม่มีไดรฟ์เครือข่าย",
+  "drives.shows": "แสดง"
 }

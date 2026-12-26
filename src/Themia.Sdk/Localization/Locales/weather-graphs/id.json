@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "Rentang waktu",
+  "weatherGraph.windowHours": "{count} jam",
+  "weatherGraph.windowDays": "{count} hari",
+  "groups.recipe.weatherGraphs": "Grafik cuaca",
+  "groups.recipe.weatherGraphsAbout": "Suhu, hujan, dan UV jam demi jam"
 }

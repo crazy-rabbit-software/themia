@@ -2,7 +2,21 @@
   "mixer.cfg.activeLabel": "ફક્ત હમણાં વાગતી ઍપ્સ",
   "mixer.cfg.iconsLabel": "ઍપ આઇકન",
   "mixer.cfg.systemLabel": "સિસ્ટમ ધ્વનિઓ",
+  "mixer.countPlaying": {
+    "one": "{count} વાગે છે",
+    "other": "{count} વાગે છે"
+  },
   "mixer.empty": "કોઈ ઍપ ઑડિયો વગાડતી નથી",
+  "mixer.head.playing": {
+    "one": "{count} ઍપ વગાડે છે",
+    "other": "{count} ઍપ્સ વગાડે છે"
+  },
+  "mixer.noOutput": "આઉટપુટ નથી",
+  "mixer.noSound": "ધ્વનિ નથી",
+  "mixer.noneShort": "કોઈ ઍપ વગાડતી નથી",
+  "mixer.notAvailable": "ઉપલબ્ધ નથી",
+  "mixer.notConnected": "કનેક્ટ નથી",
+  "mixer.playingWord": "વાગે છે",
   "mixer.systemSounds": "સિસ્ટમ ધ્વનિઓ",
   "mixer.unknownApp": "અજાણી ઍપ",
   "widgetsA.catalog.mixer.description": "ધ્વનિ વગાડતી દરેક ઍપનું વૉલ્યુમ",

@@ -6,5 +6,15 @@
   "details.settings.processes.sort.cpu": "プロセッサー",
   "details.settings.processes.sort.label": "並べ替えの基準",
   "details.processes.colMemory": "メモリ",
-  "details.settings.processes.sort.memory": "メモリ"
+  "details.settings.processes.sort.memory": "メモリ",
+  "details.processes.endTask": "タスクの終了",
+  "details.processes.cpu": "CPU {percent}",
+  "details.processes.count": {
+    "other": "{count} 個のプロセス"
+  },
+  "details.processes.colProgram": "プログラム",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "プロセス",
+  "details.processes.endDenied": "Windows が {name} の終了を許可しませんでした",
+  "details.processes.endDeniedWhy": "システム、保護されたプロセス、または管理者のプロセスのため、管理者として実行したタスク マネージャーでのみ終了できます。"
 }

@@ -1,5 +1,8 @@
 {
   "clipboard.clearHistory": "Xóa lịch sử",
+  "clipboard.head.entries": {
+    "other": "{count} mục"
+  },
   "widgetsA.catalog.clipboard.description": "Những gì bạn vừa sao chép",
   "widgetsA.catalog.clipboard.label": "Bảng tạm",
   "widgetsA.clipboard.clearConfirm.body": "Mọi thứ trong danh sách này sẽ bị xóa. Không thể hoàn tác, và nội dung hiện có trên bảng tạm không thay đổi.",

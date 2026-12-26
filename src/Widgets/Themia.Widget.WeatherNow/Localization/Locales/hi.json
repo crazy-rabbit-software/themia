@@ -1,6 +1,7 @@
 {
   "widget.weatherCurrent.label": "मौसम सारांश",
   "widgetsA.catalog.weather.description": "आपके स्थान का मौसम",
+  "weatherNow.title": "मौसम",
   "weatherNow.feelsLike": "महसूस होता है",
   "weatherNow.wind": "हवा",
   "weatherNow.humidity": "नमी",

@@ -1,3 +1,14 @@
 {
-  "meeting.none": "예정된 일정 없음"
+  "nextMeeting.showPlace": "장소",
+  "meeting.none": "예정된 일정 없음",
+  "upNext.setup.sentence": "다음 일정을 표시하려면 계정을 추가하세요",
+  "meetings.single.label": "다음 일정",
+  "meetings.single.desc": "다음 일정 또는 선택한 일정의 시간, 장소, 참석자, 메모와 참가 버튼",
+  "meetings.which": "표시할 일정",
+  "meetings.which.next": "다음 일정",
+  "meetings.which.gone": "종료된 일정",
+  "meeting.left": "{time} 남음",
+  "meeting.detail.organizer": "이끌이",
+  "meeting.detail.notes": "메모",
+  "meeting.picked": "일정"
 }

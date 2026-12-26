@@ -1,5 +1,11 @@
 {
   "online.rain.label": "ਅਗਲੇ ਘੰਟੇ ਮੀਂਹ",
   "online.rain.desc": "ਮੀਂਹ ਕਦੋਂ ਸ਼ੁਰੂ ਜਾਂ ਬੰਦ ਹੁੰਦਾ ਹੈ, {minutes}-ਮਿੰਟ ਦੇ ਕਦਮਾਂ ਵਿੱਚ",
-  "online.rain.outdated": "ਅਗਲੇ ਘੰਟੇ ਲਈ ਕੋਈ ਪੂਰਵ-ਅਨੁਮਾਨ ਨਹੀਂ"
+  "online.rain.outdated": "ਅਗਲੇ ਘੰਟੇ ਲਈ ਕੋਈ ਪੂਰਵ-ਅਨੁਮਾਨ ਨਹੀਂ",
+  "rain.word": "ਮੀਂਹ",
+  "rain.dry": "ਸੁੱਕਾ",
+  "rain.dryForSpan": "{span} ਲਈ ਸੁੱਕਾ",
+  "rain.stopsIn": "{span} ਵਿੱਚ ਰੁਕੇਗਾ",
+  "rain.startsIn": "{span} ਵਿੱਚ ਸ਼ੁਰੂ ਹੋਵੇਗਾ",
+  "rain.orLonger": "{span} ਜਾਂ ਵੱਧ"
 }

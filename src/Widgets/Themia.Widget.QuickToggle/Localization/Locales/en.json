@@ -1,5 +1,4 @@
 {
-  "$englishOnly": ["toggles.kind.label", "toggles.kind.desc", "toggles.target.label"],
   "toggles.kind.label": "Quick setting",
   "toggles.kind.desc": "Switches one of Windows' quick settings where it stands",
   "toggles.target.label": "Toggles",

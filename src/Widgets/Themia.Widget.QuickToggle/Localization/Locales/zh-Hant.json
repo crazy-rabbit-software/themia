@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "快速設定",
+  "toggles.kind.desc": "直接切換 Windows 的一項快速設定",
+  "toggles.target.label": "切換項目",
   "toggles.wifi.label": "Wi-Fi 開/關",
   "toggles.wifi.desc": "開啟或關閉 Wi-Fi 無線電",
   "toggles.bluetooth.label": "藍牙 開/關",
@@ -21,7 +24,7 @@
   "toggles.rotationLock.desc": "防止螢幕隨裝置旋轉",
   "toggles.energySaver.label": "省電模式 開/關",
   "toggles.energySaver.desc": "減少背景活動以節省電力",
-  "toggles.doNotDisturb.label": "勿打擾 開/關",
+  "toggles.doNotDisturb.label": "請勿打擾 開/關",
   "toggles.doNotDisturb.desc": "暫停顯示通知橫幅",
   "toggles.gameMode.label": "遊戲模式 開/關",
   "toggles.gameMode.desc": "讓 Windows 優先處理您正在玩的遊戲"

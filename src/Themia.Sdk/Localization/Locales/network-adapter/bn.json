@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "অ্যাডাপ্টার",
+  "networkAdapter.automatic": "স্বয়ংক্রিয়",
+  "networkAdapter.notConnected": "{adapter} (সংযুক্ত নয়)",
+  "networkAdapter.gone": "{adapter} সংযুক্ত নয়",
+  "networkAdapter.goneUnnamed": "বেছে নেওয়া অ্যাডাপ্টারটি সংযুক্ত নয়",
+  "networkAdapter.unnamed": "অ্যাডাপ্টার"
+}

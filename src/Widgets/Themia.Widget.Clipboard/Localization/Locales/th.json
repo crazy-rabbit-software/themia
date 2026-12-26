@@ -1,5 +1,8 @@
 {
   "clipboard.clearHistory": "ล้างประวัติ",
+  "clipboard.head.entries": {
+    "other": "{count} รายการ"
+  },
   "widgetsA.catalog.clipboard.description": "สิ่งที่คุณคัดลอกเมื่อเร็วๆ นี้",
   "widgetsA.catalog.clipboard.label": "คลิปบอร์ด",
   "widgetsA.clipboard.clearConfirm.body": "ทุกอย่างในรายการนี้จะถูกลืม การดำเนินการนี้ไม่สามารถเลิกทำได้ และไม่เปลี่ยนสิ่งที่อยู่ในคลิปบอร์ดตอนนี้",

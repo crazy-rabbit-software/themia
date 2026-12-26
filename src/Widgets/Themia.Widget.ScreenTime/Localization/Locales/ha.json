@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "Lokacin allo"
+  "screenTime.desc": "Tsawon lokacin da ka yi amfani da kwamfuta yau, a gefen sauran ranakunka",
+  "screenTime.label": "Lokacin allo",
+  "screenTime.short": "Allo",
+  "screenTime.styleDays": "Kwanaki 7",
+  "screenTime.styleBar": "Sanda",
+  "screenTime.styleUsual": "Kwanaki 7 da na yawanci",
+  "screenTime.styleMonth": "Kwanaki 30",
+  "screenTime.styleApps": "Ranaku a raba ta manhaja"
 }

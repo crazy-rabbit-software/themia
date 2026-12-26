@@ -21,7 +21,7 @@
   "details.cpu.package": "CPU ਪੈਕੇਜ",
   "details.cpu.caption": "{percent} ਵਰਤੋਂ",
   "details.memory.available": "ਉਪਲਬਧ",
-  "details.memory.committed": "ਵਚਨਬੱਧ",
+  "details.memory.committed": "ਕਮਿਟ ਕੀਤੀ",
   "details.memory.cached": "ਕੈਸ਼ ਕੀਤੀ",
   "details.memory.pagedPool": "ਪੇਜਡ ਪੂਲ",
   "details.memory.nonPagedPool": "ਨੌਨ-ਪੇਜਡ ਪੂਲ",
@@ -67,6 +67,11 @@
   "details.gpu.clock": "GPU ਕਲੌਕ",
   "details.gpu.memoryClock": "ਮੈਮੋਰੀ ਕਲੌਕ",
   "details.settings.gpu.adapter.label": "ਅਡੈਪਟਰ",
+  "details.cpu.speed": "ਸਪੀਡ",
+  "details.memory.inUse": "ਵਰਤੋਂ ਵਿੱਚ",
+  "details.gpu.dedicated": "ਸਮਰਪਿਤ ਮੈਮੋਰੀ",
+  "details.network.download": "ਡਾਊਨਲੋਡ",
+  "details.battery.status": "ਹਾਲਤ",
   "details.gpu.adapterMissing": "ਚੁਣਿਆ ਗ੍ਰਾਫ਼ਿਕਸ ਅਡੈਪਟਰ ਇੱਥੇ ਨਹੀਂ ਹੈ",
   "details.gpu.noAdapter": "ਪੜ੍ਹਨ ਲਈ ਕੋਈ ਗ੍ਰਾਫ਼ਿਕਸ ਅਡੈਪਟਰ ਨਹੀਂ",
   "details.disk.drive": "ਡਰਾਈਵ",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "ਸਮਰੱਥਾ",
   "details.drive.fileSystem": "ਫ਼ਾਈਲ ਸਿਸਟਮ",
   "details.drive.free": "ਖਾਲੀ",
-  "details.drive.used": "ਵਰਤੀ ਗਈ"
+  "details.drive.used": "ਵਰਤੀ ਗਈ",
+  "details.drive.type": "ਕਿਸਮ"
 }

@@ -1,10 +1,4 @@
 {
-  "$englishOnly": [
-    "habitTracker.runBest",
-    "habitTracker.styleWeek",
-    "habitTracker.styleRun",
-    "habitTracker.styleChecks"
-  ],
   "widgetsA.catalog.habits.description": "Daily check-offs and streaks",
   "widgetsA.catalog.habits.label": "Habits",
   "widgetsB.habits.addHabit": "Add a habit",

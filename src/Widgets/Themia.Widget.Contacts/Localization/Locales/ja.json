@@ -6,5 +6,16 @@
   "widgetsA.catalog.contacts.description": "Microsoft と CardDAV のアドレス帳の連絡先",
   "widgetsA.contacts.none": "連絡先はありません",
   "widgetsA.contacts.readFailed": "連絡先を読み込めませんでした。themia.log を確認してください。",
-  "contacts.setup.sentence": "連絡先を表示するにはアカウントを追加してください"
+  "contacts.setup.sentence": "連絡先を表示するにはアカウントを追加してください",
+  "contacts.setup.person": "連絡先を選択",
+  "contacts.part.role": "役職",
+  "contacts.part.company": "会社",
+  "contacts.pick": "未選択",
+  "contacts.single.label": "連絡先 (1 人)",
+  "contacts.single.desc": "メールや電話をしたい人を 1 人選んで表示",
+  "contacts.write": "メールを作成",
+  "contacts.noWays": "電話もメールもなし",
+  "contacts.head.people": {
+    "other": "{count} 人"
+  }
 }

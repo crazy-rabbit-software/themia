@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "بیٹری کی تفصیلات",
   "addMenu.family.driveFacts": "ڈرائیو کی تفصیلات",
   "addMenu.family.sunTimes": "سورج کے اوقات",
-  "addMenu.family.moonTimes": "چاند کے اوقات"
+  "addMenu.family.moonTimes": "چاند کے اوقات",
+  "addMenu.start": "آغاز",
+  "addMenu.widgets": "ویجیٹس",
+  "addMenu.noResults": "“{query}” کے لیے کوئی نتیجہ نہیں"
 }

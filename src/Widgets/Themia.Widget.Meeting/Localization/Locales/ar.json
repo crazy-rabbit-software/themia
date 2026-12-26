@@ -1,3 +1,14 @@
 {
-  "meeting.none": "لا شيء قادم"
+  "nextMeeting.showPlace": "المكان",
+  "meeting.none": "لا شيء قادم",
+  "upNext.setup.sentence": "أضف حسابًا لعرض حدثك القادم",
+  "meetings.single.label": "الحدث القادم",
+  "meetings.single.desc": "حدثك القادم أو حدث تختاره: متى وأين ومع من، وملاحظاته وزر الانضمام",
+  "meetings.which": "الحدث المعروض",
+  "meetings.which.next": "الحدث القادم",
+  "meetings.which.gone": "حدث انتهى",
+  "meeting.left": "متبقٍ {time}",
+  "meeting.detail.organizer": "المنظِّم",
+  "meeting.detail.notes": "الملاحظات",
+  "meeting.picked": "الحدث"
 }

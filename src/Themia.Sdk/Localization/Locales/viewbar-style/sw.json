@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "Lebo",
   "shell.viewBar.typeInline": "Kando kwa kando",
   "shell.viewBar.typeSelect": "Orodha ya kuchagua",
+  "shell.viewBar.typeDots": "Vitone",
+  "shell.viewBar.typeArrows": "Uliotangulia na unaofuata",
+  "shell.viewBar.typeCycle": "Kitufe kimoja",
   "shell.viewBar.labelsIconAndText": "Aikoni na maandishi",
   "shell.viewBar.labelsIconOnly": "Aikoni tu",
   "shell.viewBar.labelsTextOnly": "Maandishi pekee",
-  "shell.viewBar.pickTip": "{name}\nBofya ili kuchagua mwonekano"
+  "shell.viewBar.pickTip": "{name}\nBofya ili kuchagua mwonekano",
+  "shell.viewBar.previous": "Mwonekano uliotangulia",
+  "shell.viewBar.next": "Mwonekano unaofuata",
+  "shell.viewBar.previousTip": "Mwonekano uliotangulia: {name}",
+  "shell.viewBar.nextTip": "Mwonekano unaofuata: {name}",
+  "shell.viewBar.cycleTip": "{name}\nBofya kwa mwonekano unaofuata, {next}\nBofya kulia ili kuchagua mwonekano"
 }

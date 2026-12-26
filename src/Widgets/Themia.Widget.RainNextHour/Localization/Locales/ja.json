@@ -1,5 +1,11 @@
 {
   "online.rain.label": "1 時間以内の雨",
   "online.rain.desc": "雨が降り始める・やむ時刻を {minutes} 分ごとに表示",
-  "online.rain.outdated": "この先 1 時間の予報がありません"
+  "online.rain.outdated": "この先 1 時間の予報がありません",
+  "rain.word": "雨",
+  "rain.dry": "雨なし",
+  "rain.dryForSpan": "{span}は雨なし",
+  "rain.stopsIn": "{span}後にやむ",
+  "rain.startsIn": "{span}後に降り始め",
+  "rain.orLonger": "{span}以上"
 }

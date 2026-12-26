@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "الاحتفاظ دائمًا على هذا الجهاز",
   "widgetsB.folder.moreOptions": "إظهار المزيد من الخيارات",
   "widgetsB.folder.new": "جديد",
-  "ctxMenu.folder": "المجلد"
+  "ctxMenu.folder": "المجلد",
+  "shell.menu.editMode": "وضع التحرير",
+  "desktop.menu.pasteShortcut": "لصق الاختصار",
+  "desktop.drop.copy": "نسخ إلى هنا",
+  "desktop.drop.move": "نقل إلى هنا",
+  "desktop.drop.shortcuts": "إنشاء اختصارات هنا",
+  "desktop.menu.newShortcut": "اختصار",
+  "desktop.menu.displaySettings": "إعدادات العرض",
+  "desktop.menu.personalise": "إضفاء طابع شخصي",
+  "desktop.menu.openInTerminal": "فتح في الوحدة الطرفية"
 }

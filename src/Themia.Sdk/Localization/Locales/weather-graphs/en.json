@@ -1,11 +1,4 @@
 {
-  "$englishOnly": [
-    "weatherGraph.window",
-    "weatherGraph.windowHours",
-    "weatherGraph.windowDays",
-    "groups.recipe.weatherGraphs",
-    "groups.recipe.weatherGraphsAbout"
-  ],
   "weatherGraph.window": "Time span",
   "weatherGraph.windowHours": "{count} hours",
   "weatherGraph.windowDays": "{count} days",

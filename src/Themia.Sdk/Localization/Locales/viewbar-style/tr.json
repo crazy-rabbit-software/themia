@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "Etiketler",
   "shell.viewBar.typeInline": "Yan yana",
   "shell.viewBar.typeSelect": "Seçim listesi",
+  "shell.viewBar.typeDots": "Noktalar",
+  "shell.viewBar.typeArrows": "Önceki ve sonraki",
+  "shell.viewBar.typeCycle": "Tek düğme",
   "shell.viewBar.labelsIconAndText": "Simge ve metin",
   "shell.viewBar.labelsIconOnly": "Yalnızca simge",
   "shell.viewBar.labelsTextOnly": "Yalnızca metin",
-  "shell.viewBar.pickTip": "{name}\nBir görünüm seçmek için tıklayın"
+  "shell.viewBar.pickTip": "{name}\nBir görünüm seçmek için tıklayın",
+  "shell.viewBar.previous": "Önceki görünüm",
+  "shell.viewBar.next": "Sonraki görünüm",
+  "shell.viewBar.previousTip": "Önceki görünüm: {name}",
+  "shell.viewBar.nextTip": "Sonraki görünüm: {name}",
+  "shell.viewBar.cycleTip": "{name}\nSonraki görünüm için tıklayın: {next}\nBir görünüm seçmek için sağ tıklayın"
 }

@@ -1,0 +1,36 @@
+{
+  "widgetGallery.entry": "Galeri widget",
+  "widgetGallery.categories": "Kategori",
+  "widgetGallery.results": "Hasil",
+  "widgetGallery.hint": "Klik atau seret widget untuk menambahnya",
+  "widgetGallery.hintShort": "Klik atau seret untuk menambah",
+  "widgetGallery.cards": "Kad",
+  "widgetGallery.edit": "Edit galeri",
+  "widgetGallery.editDone": "Selesai mengedit",
+  "widgetGallery.editSave": "Simpan",
+  "widgetGallery.editUndo": "Buat asal",
+  "widgetGallery.editRedo": "Buat semula",
+  "widgetGallery.editAddColumn": "Tambah lajur",
+  "widgetGallery.editRemoveColumn": "Alih keluar lajur",
+  "widgetGallery.editColumnEdge": "Seret untuk menetapkan lebar lajur",
+  "widgetGallery.editColumnWidth": "Lebar lajur dalam blok",
+  "widgetGallery.editNarrower": "Satu blok lebih sempit",
+  "widgetGallery.editWider": "Satu blok lebih lebar",
+  "widgetGallery.editBlocks": {
+    "other": "{count} blok"
+  },
+  "widgetGallery.editAddSection": "Tambah bahagian",
+  "widgetGallery.editRemoveSection": "Alih keluar bahagian",
+  "widgetGallery.editSectionUp": "Alihkan bahagian ke atas",
+  "widgetGallery.editSectionDown": "Alihkan bahagian ke bawah",
+  "widgetGallery.editTitle": "Tajuk bahagian",
+  "widgetGallery.editAddWidget": "Tambah widget",
+  "widgetGallery.editRemoveWidget": "Alih keluar widget",
+  "widgetGallery.editResize": "Seret untuk mengubah saiz",
+  "widgetGallery.editNotPlaced": "Belum diletakkan",
+  "widgetGallery.editUnsaved": {
+    "other": "{count} tab belum disimpan"
+  },
+  "widgetGallery.editSaved": "Disimpan",
+  "widgetGallery.editNoSource": "Pepohon sumber tiada pada PC ini"
+}

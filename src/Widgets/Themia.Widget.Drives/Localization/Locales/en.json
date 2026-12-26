@@ -1,25 +1,4 @@
 {
-  "$englishOnly": [
-    "drives.head.almostFull",
-    "drives.head.full",
-    "drives.row.free",
-    "drives.row.full",
-    "drives.row.disc",
-    "drives.row.reading",
-    "drives.row.writing",
-    "drives.col.full",
-    "drives.col.size",
-    "drives.list.label",
-    "drives.list.desc",
-    "drives.list.none",
-    "drives.list.short",
-    "drives.sticks.label",
-    "drives.sticks.desc",
-    "drives.shares.label",
-    "drives.shares.desc",
-    "drives.shares.none",
-    "drives.shows"
-  ],
   "drives.nothing": "Nothing plugged in",
   "drives.head.almostFull": {
     "one": "{count} almost full",

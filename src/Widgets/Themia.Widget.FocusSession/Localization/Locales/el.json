@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "Διάρκεια",
   "panels.focus.quietLabel": "Ενεργοποίηση του Μην ενοχλείτε",
   "panels.focus.start": "Έναρξη",
-  "panels.focus.windows": "Είναι ενεργή μια περίοδος εστίασης των Windows"
+  "panels.focus.windows": "Είναι ενεργή μια περίοδος εστίασης των Windows",
+  "focusSession.short": "Εστίαση",
+  "focusSession.windowsShort": "Ενεργή στα Windows",
+  "focusSession.ends": "Λήγει {time}",
+  "focusSession.until": "Έως {time}",
+  "focusSession.untilNotMuted": "Έως {time}, χωρίς σίγαση",
+  "focusSession.notMuted": "Χωρίς σίγαση",
+  "focusSession.wouldEnd": "Θα έληγε {time}"
 }

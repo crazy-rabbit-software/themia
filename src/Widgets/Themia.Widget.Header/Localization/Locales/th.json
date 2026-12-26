@@ -1,2 +1,10 @@
 {
+  "header.label": "หัวเรื่อง",
+  "header.desc": "ชื่อเหนือวิดเจ็ตของคุณ",
+  "header.title": "ชื่อ",
+  "header.titleDefault": "ชื่อ",
+  "header.caption": "คำบรรยาย",
+  "header.icon": "ไอคอน",
+  "header.noIcon": "ไม่มี",
+  "header.sampleTitle": "วันของฉัน"
 }

@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "Ìpín ọjà",
   "widgetPrefs.updates.feeds": "Fíìdì ìròyìn",
   "widgetPrefs.updates.accounts": "Ímeèlì, kàlẹ́ńdà àti iṣẹ́",
+  "widgetPrefs.updates.allWeather": "Gbogbo wíjẹ́ẹ̀tì ojú ọjọ́",
+  "widgetPrefs.updates.allMarkets": "Gbogbo wíjẹ́ẹ̀tì ìpín ọjà",
+  "widgetPrefs.updates.allFeeds": "Gbogbo wíjẹ́ẹ̀tì fíìdì ìròyìn",
+  "widgetPrefs.updates.allAccounts": "Gbogbo wíjẹ́ẹ̀tì ímeèlì, kàlẹ́ńdà àti iṣẹ́",
   "widgetPrefs.updates.everyHours": {
     "other": "Ní gbogbo wákàtí {count}"
   }

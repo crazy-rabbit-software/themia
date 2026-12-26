@@ -1,23 +1,4 @@
 {
-  "$englishOnly": [
-    "iconGallery.add",
-    "iconGallery.hint",
-    "iconGallery.hintShort",
-    "iconGallery.shortcut",
-    "iconGallery.own",
-    "iconGallery.drives",
-    "iconGallery.devices",
-    "iconGallery.wifi",
-    "iconGallery.adapters",
-    "iconGallery.placed",
-    "iconGallery.system",
-    "iconGallery.quickSettings",
-    "iconGallery.power",
-    "iconGallery.weather",
-    "iconGallery.markets",
-    "iconGallery.calendarMail",
-    "iconGallery.music"
-  ],
   "iconGallery.add": "Add icon",
   "iconGallery.hint": "Click or drag an icon to add it",
   "iconGallery.hintShort": "Click or drag to add",
