@@ -49,6 +49,7 @@ public sealed partial class Chart : Grid
     private readonly GlideLayer _glide;
     private IReadOnlyList<ChartSample> _shown = [];
     private IReadOnlyList<ChartSample> _shownSecond = [];
+    private ChartLive? _shownLive;
     private IReadOnlyList<ChartSample> _lead = [];
     private IReadOnlyList<ChartSample> _leadSecond = [];
 
@@ -263,8 +264,7 @@ public sealed partial class Chart : Grid
     /// <summary>
     /// [S-6334] What this draw glides: where Smooth graphs is on and the model is a live line that moved one or two slots
     /// on since the last draw, at a steady pace, the series gets the samples that left the window before its first
-    /// (<see cref="ChartGlide.Lead"/>) and the layer starts that far to the right, gliding home over the time the last
-    /// move took. The same slot drawn again while its glide runs (a new box height, a slot still filling) keeps those
+    /// (<see cref="ChartGlide.Lead"/>) and the layer starts that far to the right, gliding home at the history's pace ([S-24108]). The same slot drawn again while its glide runs (a new box height, a slot still filling) keeps those
     /// samples and the glide; anything else (the mode off, a written chart, another history, an unsteady pace) is drawn
     /// settled, the layer at rest.
     /// </summary>
@@ -274,14 +274,21 @@ public sealed partial class Chart : Grid
         (_shown, _shownSecond) = (model.Series, model.Second);
         var lined = !written && !model.Laid && model.Type is ChartType.Area or ChartType.Line && ChartPlot.HasLine(model.Series);
         var live = lined ? model.Live : null;
+        var moved = ChartGlide.Moved(_shownLive, live);
+        _shownLive = live;
         var step = _glide.Step(live, w);
 
         // The glide's samples stand outside the plot: the series' layer is cut at its box.
         _plot.Clip = live is not null && GlideLayer.Allowed ? new RectangleGeometry { Rect = new Rect(0, 0, w, h) } : null;
         if (step.Act == GlideAct.Start && live is { } at)
         {
-            _lead = ChartGlide.Lead(before, model.Series, step.Moved, at.Step);
-            _leadSecond = ChartGlide.Lead(beforeSecond, model.Second, step.Moved, at.Step);
+            // What the last draw had before its window is still passed over ([S-24108]); its held-out first is made anew.
+            _lead = ChartGlide.Lead([.. _lead.Skip(1), .. before], model.Series, moved, at.Step);
+            _leadSecond = ChartGlide.Lead([.. _leadSecond.Skip(1), .. beforeSecond], model.Second, moved, at.Step);
+        }
+        else if (step.Act == GlideAct.Settle)
+        {
+            (_lead, _leadSecond) = ([], []);
         }
 
         if (step.Act != GlideAct.Settle)

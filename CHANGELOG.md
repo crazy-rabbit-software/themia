@@ -221,6 +221,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The clipboard keeps its rows in small cards, and a tiny one says how many entries there are.
 - News in a narrow card shows its newest headline, not only how many there are.
 - The warning icon for old data no longer hides the weather, is no longer cut off, and shows in small list cards too.
+- With Smooth graphs on the graphs keep one speed instead of stopping before a late reading.
 - The graphs on the CPU, GPU, network and ping desktop icons and of the network adapters move on with every reading; they stood still every other time.
 - Average, fastest and slowest ping and jitter draw their graph again; it was empty.
 - Themia no longer freezes when Windows changes its colours or theme at a bad moment.

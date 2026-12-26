@@ -67,6 +67,20 @@ public sealed class ChartGlideTests
     }
 
     [Fact]
+    public void S24108_what_an_earlier_draw_led_with_is_still_passed_over_as_far_as_a_glide_may_be_behind()
+    {
+        var lead = ChartGlide.Lead(Line(0, 12), Line(1, 12), 1, Step);
+        for (var i = 2; i < 9; i++)
+        {
+            lead = ChartGlide.Lead([.. lead.Skip(1), .. Line(i - 1, 12)], Line(i, 12), 1, Step);
+        }
+
+        // The window begins at 8: the three that left it last, each a step from the next, and one more held out.
+        Assert.Equal([5d, 5d, 6d, 7d], lead.Select(s => s.Value));
+        Assert.Equal([2.5 - (4 * Step), 2.5 - (3 * Step), 2.5 - (2 * Step), 2.5 - Step], lead.Select(s => s.X));
+    }
+
+    [Fact]
     public void S6334_a_history_still_growing_in_has_nothing_before_its_first()
     {
         // Five of twelve slots drawn, at the right end; one more arrived: every old sample is still in the window.
