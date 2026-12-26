@@ -152,7 +152,6 @@ internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAwa
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
         _frame.Attach(_surface);
-        _light.Attach();
         ApplyConfig(config);
     }
 
@@ -365,7 +364,6 @@ internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAwa
         _detached = true;
         Strings.Changed -= OnLanguage;
         _frame.Detach();
-        _light.Detach();
 
         if (_slideTimer is not null)
         {
