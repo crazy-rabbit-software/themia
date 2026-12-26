@@ -36,7 +36,7 @@ public sealed class DeskThingsTests
 
         Assert.Equal(DeskThingState.Here, face.State);
         Assert.Equal("Photos (E:)", face.Name);
-        Assert.Equal([DriveRules.SpaceLine(Locale.En, Stick()), $"{free} free"], face.Words.Select(w => w.Text));
+        Assert.Equal([DriveRules.SpaceLine(Locale.En, Stick()), $"{free} free", free], face.Words.Select(w => w.Text));
         Assert.Equal([$"Free: {free} of {Formatting.Bytes(Locale.En, 128 * Gb)}", "Used: 68%"], face.Tip);
         Assert.False(face.Alarm);
         Assert.Equal(87.0 / 128, face.Level!.Value, 6);
@@ -78,7 +78,7 @@ public sealed class DeskThingsTests
         Assert.Equal(ColourRole.Critical, face.LevelRole);
         Assert.True(face.Alarm);
         Assert.StartsWith("Only ", face.Fact, StringComparison.Ordinal);
-        Assert.All(face.Words, w => Assert.EndsWith(" free", w.Text, StringComparison.Ordinal));
+        Assert.All(face.Words.Where(w => !w.Bare), w => Assert.EndsWith(" free", w.Text, StringComparison.Ordinal));
         Assert.Equal(["Full"], Drive(DeskThings.Of(Locale.En, full), full with { Free = 0 }).Words.Select(w => w.Text));
     }
 

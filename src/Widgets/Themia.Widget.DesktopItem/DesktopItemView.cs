@@ -239,6 +239,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
             {
                 // [S-5610] The tip is made for the pointer: whether the name is cut is known now, and a file's facts are asked now.
                 PaintTip();
+                FreshenDragIcon();
                 _ = LoadFactsAsync();
             }
         });

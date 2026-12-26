@@ -66,6 +66,7 @@ Themia.exe --render iconpicker <out.png> [--search t] [--initials]
 Themia.exe --render viewbar|notices|menu|motion|grid <outDir>   # notices takes --theme: every notice shape [S-881a]
 Themia.exe --render desktop <outDir> [--icon-size small|medium|large] [--icon-layout below|beside|icononly]   # a stand-in desktop
            # of icons of both sources, their states, the band and the tips [S-5605]; the desktop's icon size [S-5593] and layout [S-13970]
+Themia.exe --render tiles <outDir> [--wallpaper <picture>] [--raster 100]   # every picture a live icon's tile can be, three sizes, beside Windows' icons [S-24020]
 Themia.exe --render drag <outDir>   # the locked desktop: an icon's move with its local grid, icons on the widget grid at each icon
            # size, a lasso selection of icons, several icons moved (drag-groupmove-*), both themes [S-11874]..[S-11879]; --icon-layout below|beside|icononly
            # instead: that layout's icons and fences at medium and large [S-13970]..[S-13976]
@@ -572,7 +573,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   sections and search); a widget places itself in the tree through its descriptor; a recipe is data only.
 - **The icon gallery** ([S-23460]..[S-23463]; owner, 2026-12-25): Add icon opens the same window (`WidgetGalleryView.ForIcons`) with two
   tabs, each one `IconPageView` of the desktop's own icon views: **This PC** (a new shortcut, then each drive, Bluetooth device, saved Wi-Fi
-  network and adapter by itself, Core's `IconOffers.ThisPc` over `AppHost.Things`; what the view has is marked) and **Not on <view>** (the
+  network and adapter by itself, the groups side by side and wrapping, `IconOffers.Lay`, [S-24026], Core's `IconOffers.ThisPc` over `AppHost.Things`; what the view has is marked) and **Not on <view>** (the
   Unplaced icons page). Its head's switch shows them in each icon layout, a preview only: an icon lands in the desktop's ([S-24040], [S-24041]).
   Desktop icons are never in Add widget (`WidgetDescriptor.IsDesktopIcon`). Renders and checks read
   `SampleThings`, never this PC's names.
@@ -636,7 +637,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   A desktop icon is one kind, `desktopItem`, with two sources ([S-5600]): a desktop item (a key, the
   reconcile's) or an own icon (what the Shortcut widget was), which may stand for a **live thing** (`DeskThing`: a drive,
   a Bluetooth or battery device, a saved Wi-Fi network, a network adapter; [S-21760], [S-23220]; faces in the SDK's
-  `DeskThings`, the picture a live tile in the icon's slot, `DeskThingTile` drawn by `ThingTile`, [S-23770]; never a kind of their own; no Wi-Fi call that makes Windows ask for the location). Both are in the host's one desktop selection
+  `DeskThings`, the picture a live tile in the icon's slot, [S-24020]..[S-24025]: one closed model `DeskTile` (level, graph, steps, lit, lines, leaf, sky, picture) laid by `DeskThingTile`, drawn by `ThingTile`, a change of figures alone in place, a number in the picture or in the label and never in both; never a kind of their own; no Wi-Fi call that makes Windows ask for the location). Both are in the host's one desktop selection
   ([S-5540], keys by `DesktopItemKeys.Of`), drawn in the SDK's one cell (`DesktopCell`, at the desktop's one
   icon size, [S-5593]: a preference the host puts in force, never an icon's own) with the highlight
   behind the whole cell in its own palette (`SelectionLook.DesktopIcon`); what a command does to a selection

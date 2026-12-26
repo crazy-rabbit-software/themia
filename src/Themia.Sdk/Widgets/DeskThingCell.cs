@@ -111,6 +111,7 @@ public static class DeskThingCell
         var places = Of(look, width, height, level, beside: false);
         if (look.IsRow)
         {
+            words = [.. words.Where(w => !w.Bare)];
             var one = OneLine(look);
             var taken = one ? name(names[0]) + Apart : 0;
             var needs = words.Where(w => !one || !w.OwnLine).Select(w => taken + answer(w)).ToList();

@@ -27,9 +27,11 @@ internal sealed partial class DesktopItemView
     private void LayFacts()
     {
         _nameShort = false;
-        if (_face is not { } face || _config.Thing is not { } thing)
+        if (_face is not { } face || _config.Thing is not { } thing || Says)
         {
             _name.Wraps = true;
+            _name.MaxLines = _look.NameLines(_config.LabelLines);
+            _name.TextMaxWidth = _look.NameWidth(ActualWidth);
             if (_cell.Facts is { } old)
             {
                 old.Visibility = Visibility.Collapsed;
@@ -72,6 +74,9 @@ internal sealed partial class DesktopItemView
         facts.Show(face, places, answer, DeskThingCell.FromStart(_look), oneLine);
     }
 
+    /// <summary>[S-24022] The picture says the thing's number: the label is its name alone, as a file's.</summary>
+    private bool Says => _face is { } face && !_look.IsRow && NamePlace != DesktopIconLayout.IconOnly && DeskThingTile.Says(_look.IconSide, face);
+
     private double Measured(string text, TypeStep step)
     {
         Family.Step(_probe, step);
@@ -95,13 +100,50 @@ internal sealed partial class DesktopItemView
     /// <summary>[S-21764] The picture the user gave the icon, once it is read: it stands on the tile in the glyph's place.</summary>
     private ImageSource? _ownPicture;
 
-    /// <summary>Draw the tile as the face is now.</summary>
+    /// <summary>What draws the user's own picture or emoji on the tile, and of what it is made: the same one while that is the same.</summary>
+    private (object? Of, Func<double, FrameworkElement>? Draw) _ownMark;
+
+    /// <summary>
+    /// Draw the tile as the face is now. [S-24025] A picture made anew is kept for a drag at once; one that only counted on is taken when the pointer
+    /// comes to the icon, never with every reading.
+    /// </summary>
     private void ShowTile()
     {
-        if (_tile is { } tile && _face is { } face)
+        if (_tile is not { } tile || _face is not { } face)
         {
-            tile.Show(face, _ownPicture is { } picture ? _ => new Image { Source = picture, Stretch = Stretch.Uniform }
-                : _config.IconEmoji is { } emoji ? side => IconPictures.Emoji(emoji, side, ColourRole.TextPrimary) : null);
+            return;
+        }
+
+        object? of = _ownPicture is { } own ? own : _config.IconEmoji;
+        if (!Equals(of, _ownMark.Of))
+        {
+            _ownMark = (of, of switch
+            {
+                ImageSource picture => _ => new Image { Source = picture, Stretch = Stretch.Uniform },
+                string emoji => side => IconPictures.Emoji(emoji, side, ColourRole.TextPrimary),
+                _ => null,
+            });
+        }
+
+        if (tile.Show(face, _ownMark.Draw))
+        {
+            KeepDragIcon();
+        }
+        else
+        {
+            _dragIconOld = true;
+        }
+    }
+
+    /// <summary>[S-24025] The tile counted on since its picture for a drag was taken.</summary>
+    private bool _dragIconOld;
+
+    /// <summary>[S-24025] The pointer came to the icon, so a drag may begin: its picture is as it is now.</summary>
+    private void FreshenDragIcon()
+    {
+        if (_dragIconOld)
+        {
+            KeepDragIcon();
         }
     }
 }

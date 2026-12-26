@@ -975,6 +975,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   asked which point, "before 19th. but the single metric widgets stay". The now playing widgets keep their own layout
   again, judged by WR-1..WR-15. Still in force from that day: "all the now playing widgets should have the option to be
   hidden when noting plays. in edit mode they should appear normally though".
+- **WR-234 Live desktop icons are live tiles.** 2026-12-26: "go over all the icons again. they look bad at the moment. dont do the gauge look, the general
+  layout is just not good." And: "they dont actually have to look the same way as the other "icons", they should just behave the same way. for
+  example you can show a full-icon sparkline chart." Shown three designs: "A, live tiles". Built: [S-24020]..[S-24028].
 
 ## Content
 

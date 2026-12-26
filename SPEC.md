@@ -15722,7 +15722,7 @@ module's `FenceTests`.
   `DeskThingsTests.S21763_`, `DesktopCommandsTests.S21763_`.
 - **[S-21765]** **The words that fit**: a face gives its fact in several wordings, the longest first, and the cell draws the longest
   that fits whole (`DeskThings.Fit`), measured, so it holds in every language; a battery is measured as if it were full, so its
-  wording never changes while it runs down. An amount stands with its word at every size ("38 GB free", never "38 GB"); where the
+  wording never changes while it runs down. An amount stands with its word ("38 GB free") but on an icon too narrow for it and in a picture ([S-24022]); where the
   shortest wording does not fit at 12 it is drawn at 9, and where not even that fits the level stands alone with the name. A name too long loses a drive's brackets, then its letter leads and is never cut; one
   with brackets of its own (a share's host) is "media (Z:)", then "Z:", never cut inside a bracket; a device's loses its maker. A name the user gave is only ever cut. The short words, where the reason does not fit (80 wide, below the
   picture): **Away** for a drive or a device that is not there, **Offline** for a share out of reach; the tip keeps the whole reason.
@@ -15745,7 +15745,7 @@ module's `FenceTests`.
   way, with Wi-Fi off or among several it opens Windows' Wi-Fi page, an adapter Windows' network page. The menu of a Wi-Fi network has
   Connect or Disconnect, whichever can be done now, and else what a device's has ([S-21763]). A connection asked for here that does
   not come about is said in a notice; one of Windows' own attempts is not. Tests `DeskNetworksTests.S23222_`, `DesktopCommandsTests.S23222_`.
-- **[S-23224]** **A network's glyph** is that of what it runs over ([S-23770]). What it last ran over is remembered, so one that is gone keeps it.
+- **[S-23224]** **A network's glyph** is that of what it runs over ([S-24023]). What it last ran over is remembered, so one that is gone keeps it.
   Tests `DeskNetworksTests.S23224_`.
 - **[S-21770]** **A thing's cell** (`DeskThingCell`, `IconFacts`) is a file icon's whose name takes one line and whose second line is
   the fact; box, picture, highlight and the name's first line are the file icon's own ([S-13970]), its picture a tile ([S-23770]), and nothing moves when the
@@ -15771,16 +15771,36 @@ module's `FenceTests`.
   shadow its name has ([S-6733], `WallpaperGlyph`), so a white one reads on a light wallpaper; on a fence's ground it has none ([S-21750]).
 - **[S-23770]** **A live thing's picture is a small live widget** (owner, 2026-12-25: "right now the "device icon" widget looks exactly like the
   normal folder icon or file icon, this does not have to be the case … the only restraint … is basically that it has to have the fixed size and that
-  it needs to support the same layouts as the normal icons … you are allowed to add progress bars, graphs, other information, icons"): on a
-  card as large as a file's icon, in the theme's own ground so it reads on any wallpaper, the thing's glyph and round it the gauge's band
-  ([S-22606]) filled to its level: a drive's used space, a battery's charge, a Wi-Fi network's signal, in the colours the system widgets warn
-  in. The band is never drawn empty: a thing with no level is its glyph alone, larger. The places are pure (`DeskThingTile`), drawn by
-  `ThingTile`, which stands in the icon's slot, so selection, hover, rename, drag and fences are the one desktop icon's. The answer has its whole
-  line; the fences' Lists keep the glyph and the level apart ([S-21774]). Tests `DeskThingTileTests.S23770_`, `DeskThingCellTests.S23770_`.
-- **[S-23771]** **A mark and a light**: from the medium icon on, a drive that can be taken out has the eject mark in the band's open foot, a device that
-  charges the bolt. A drive's glyph is in the accent while 1 MB/s or more is read and written there, as the light on a drive. Tests
+  it needs to support the same layouts as the normal icons"): a tile as large as a file's icon, in the theme's own ground so it reads on any
+  wallpaper, that is the picture ([S-24020]..[S-24025]). It stands in the icon's slot, so selection, hover, rename, drag and fences are the one
+  desktop icon's; the fences' Lists keep the glyph and the level apart ([S-21774]). Tests `DeskThingCellTests.S23770_`.
+- **[S-23771]** **A mark and a light**: from the medium icon on, a drive that can be taken out has the eject mark at the tile's top end, a device that
+  charges the bolt. While 1 MB/s or more is read and written on a drive, a light stands there instead, as on a drive. Tests
   `DeskThingsTests.S23771_`.
-- **[S-23772]** **A network says what it moves**: a connected adapter's tile is its last minute, a column a slot, uploads on downloads in the second
+- **[S-24020]** **Live tiles** (owner, 2026-12-26: "go over all the icons again. they look bad at the moment. dont do the gauge look, the general layout
+  is just not good. … they dont actually have to look the same way as the other "icons", they should just behave the same way. for example you can
+  show a full-icon sparkline chart."; of the designs drawn: "A, live tiles"): what a tile shows is one closed set of pictures, `DeskTile`: a glyph
+  alone, a level, a course, a strength in steps, a switch, two lines (a clock), a leaf (a date), a sky, a picture. A thing's face says which
+  (`DeskThingFace.Tile`); no caller draws one itself. A thing that is away is its glyph alone, faded. Tests `DeskThingTileTests.S24020_`; every
+  picture in every size beside Windows' own icons: `--render tiles`.
+- **[S-24021]** **The whole tile is the picture** (`DeskThingTile`, pure; drawn by `ThingTile`): a level fills it from its foot, its edge a line; a course runs
+  from edge to edge; a strength's columns rise across it; a switch that is on is the accent all over. A fill is the accent at 0.4 over the ground, so the
+  text on it reads at 3 to 1 or more whatever accent the user has, in both themes; a level that warns is red or orange at 0.7, and
+  never under 8 % high. No level is no fill. No two parts that are read meet, at any size and level. Tests `DeskThingTileTests.S24021_`.
+- **[S-24022]** **A number is said once, and never stands across the level's edge**: whole in the fill, else whole over its edge. On a large icon a thing's
+  number is in the picture under its glyph and the label is the name alone; on a medium one a reading's number (a processor's load, a temperature) is the
+  picture, while a thing keeps its glyph and says the number in the label; on a small one every number is the label's. A unit that would shrink
+  the figure much is left out. A drive's amount in the label loses its word where only that fits ("38 GB"). Tests `DeskThingTileTests.S24022_`,
+  `DeskThingCellTests.S24022_`.
+- **[S-24023]** **Solid shapes**: drives, sticks, shares, discs, the devices and the networks have filled shapes of their own on the tile (`SolidGlyphs`), which
+  are told apart at 32 where the icon font's lines are not; any other glyph is the font's. The user's own picture or emoji stands in the glyph's place.
+  Test `DeskThingTileTests.S24023_`.
+- **[S-24024]** **A sky** is the colour of the weather, by day or night, with what stands in it (`SkyArt`) at the top end, over the temperature. Test
+  `DeskThingTileTests.S24024_`.
+- **[S-24025]** **Counting on is light**: a reading that only changes a level, a course or a number moves the parts that stand (`ThingTile.Show` says whether it
+  built anew); no part is made, the words are laid again only when they are others, and the picture a drag shows is taken when the pointer comes to
+  the icon, never with each reading.
+- **[S-23772]** **A network says what it moves**: a connected adapter's tile is its last minute from edge to edge, uploads on downloads in the second
   shade; an adapter and a Wi-Fi network this PC is on say "↓ 3.4 MB/s", where there is room both ways, in place of "Connected", and the tip the
   link's speed. The wording is measured at three figures, so it does not change with the rate. All of it is the hub's own network and disk
   samples, read only while the thing is there and its icon on a view that is shown. A saved network's lock and range are not said: Windows tells
