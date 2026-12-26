@@ -506,6 +506,7 @@ internal sealed partial class AppHost
                 // [S-65] [S-23970] Edit mode, a command under its pencil.
                 DesktopMenuCommand.EditMode => new(Glyphs.Edit, Str.Shell_Menu_EditMode.Text(), Run),
                 DesktopMenuCommand.AddWidget => new(Glyphs.Apps, Str.Shell_Toolbar_AddWidget.Text(), Run),
+                DesktopMenuCommand.AddIcon => new(Glyphs.AddIcon, Str.IconGallery_Add.Text(), Run),
                 DesktopMenuCommand.ShowMoreOptions => new(Glyphs.OpenExternal, Str.WidgetsB_Folder_MoreOptions.Text(), Run, Shortcut: KeyChord.Shift(ChordKey.F10)),
 
                 // [S-13103] Explorer's own line: "Undo Delete", Ctrl+Z.
@@ -615,6 +616,9 @@ internal sealed partial class AppHost
             case DesktopMenuCommand.AddWidget:
                 AddWidgetFrom(surface);
                 break;
+            case DesktopMenuCommand.AddIcon:
+                AddFrom(surface, () => surface.OpenIconGallery());
+                break;
             case DesktopMenuCommand.ShowMoreOptions:
                 // After the click's own menu has closed: the classic menu is tracked in a loop of its own.
                 if (!_dispatcher.TryEnqueue(() => ShowClassicDesktopMenu(surface, hint)))
@@ -627,12 +631,15 @@ internal sealed partial class AppHost
     }
 
     /// <summary>[S-5551] Add widget from a menu outside edit mode: edit mode on, then the widget gallery on that display ([S-14910]).</summary>
-    public void AddWidgetFrom(DesktopWindow surface)
+    public void AddWidgetFrom(DesktopWindow surface) => AddFrom(surface, surface.OpenWidgetGallery);
+
+    /// <summary>[S-5551] [S-24160] Edit mode on, then one of the two galleries, as its button on the bar opens it.</summary>
+    private void AddFrom(DesktopWindow surface, Microsoft.UI.Dispatching.DispatcherQueueHandler open)
     {
         SetEditMode(true);
-        if (!_dispatcher.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, surface.OpenWidgetGallery))
+        if (!_dispatcher.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, open))
         {
-            Log.Warn(Scope, "could not queue Add widget from a menu; edit mode is on, the bar's Widget gallery opens it");
+            Log.Warn(Scope, "could not queue Add widget or Add icon from a menu; edit mode is on, the bar's own buttons open them");
         }
     }
 

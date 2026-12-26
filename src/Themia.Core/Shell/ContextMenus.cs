@@ -23,6 +23,9 @@ public enum ShellCommand
     /// <summary>[S-1744] The picker, opened where the right-click was.</summary>
     AddWidget,
 
+    /// <summary>[S-24160] The bar's Add icon, opened on this display: on empty surface alone, a card has it in its Desktop submenu.</summary>
+    AddIcon,
+
     /// <summary>[S-1744] The edit bar's View ▾ menu, opened on this display ([S-3540]).</summary>
     View,
 
@@ -159,7 +162,7 @@ public static class ShellMenus
 
     /// <summary>
     /// [S-1744] The menu of empty surface, in edit mode and not while placing: what is done there —
-    /// Add widget (the picker at the click), Paste and Select all — then the ways into the bar's menus
+    /// Add widget (the picker at the click), Add icon ([S-24160]), Paste and Select all — then the ways into the bar's menus
     /// in the bar's order (Display, View, Settings: each under its button), then Edit mode (checked). An
     /// action menu: it holds no setting ([S-3590]; Snap is the bar's alone, [S-3516]). [S-23690] Its bar holds Paste and
     /// Settings, in the places a widget's menu has them. Outside edit mode, or while placing, there is none.
@@ -174,6 +177,7 @@ public static class ShellMenus
         return
         [
             new(ShellCommand.AddWidget),
+            new(ShellCommand.AddIcon),
             new(ShellCommand.Paste, Enabled: facts.CanPaste),
             new(ShellCommand.SelectAll, Enabled: facts.HasWidgets),
             ShellMenuItem.Divider,

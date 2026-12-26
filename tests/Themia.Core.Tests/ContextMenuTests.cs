@@ -217,6 +217,9 @@ public sealed class ContextMenuTests
         var gone = Desktop.DesktopBackground.Menu(facts).Select(l => l.Command).Except(Desktop.DesktopBackground.OnWidget(facts).Select(l => l.Command));
 
         Assert.Equal([Desktop.DesktopMenuCommand.EditMode, Desktop.DesktopMenuCommand.AddWidget, Desktop.DesktopMenuCommand.ShowMoreOptions], gone);
+
+        // [S-24160] A widget's menu has no Add icon of its own: it is in here.
+        Assert.Contains(Desktop.DesktopMenuCommand.AddIcon, Desktop.DesktopBackground.OnWidget(facts).Select(l => l.Command));
     }
 
     [Fact]
@@ -301,7 +304,7 @@ public sealed class ContextMenuTests
         Assert.Equal([ShellCommand.Paste, ShellCommand.Settings], split.Row.Select(i => items[i].Command));
         Assert.Equal(
             [
-                ShellCommand.AddWidget, ShellCommand.SelectAll,
+                ShellCommand.AddWidget, ShellCommand.AddIcon, ShellCommand.SelectAll,
                 ShellCommand.Display, ShellCommand.View, ShellCommand.ToggleEditMode,
             ],
             split.List.Where(i => i >= 0).Select(i => items[i].Command));

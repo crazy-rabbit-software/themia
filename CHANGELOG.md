@@ -20,6 +20,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - In edit mode, two lines go through the centre of the screen, to line widgets up by. The heavier grid lines are counted from them.
 - Drives, network shares, Bluetooth devices, saved Wi-Fi networks and network connections as desktop icons, in the widget gallery with the other devices. They move, line up and go into fences as any desktop icon does.
 - Add icon, beside Add widget at the top of the screen in edit mode: it shows the drives, Bluetooth devices, saved Wi-Fi networks and network adapters of this PC as desktop icons, ready to be dragged onto the desktop. What is on the view already has a check.
+- Add icon is in the menu of the desktop too, right after Add widget.
 - Add icon can show its icons with the text below, the text beside, or icons only. It is a preview: on the desktop they follow the layout set there.
 - Add icon, beside Add widget at the top of the screen in edit mode: it shows the drives, Bluetooth devices, saved Wi-Fi networks and network adapters of this PC as desktop icons, ready to be dragged onto the desktop. The groups stand side by side, and what is on the view already has a check.
 - The widget gallery can show every widget on a card or transparent. A widget added from it looks as it did there.

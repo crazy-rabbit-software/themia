@@ -125,7 +125,7 @@ internal static class MenuRender
         var noop = static () => { };
         var surface = DesktopWindow.SurfaceEntries(
             new SurfaceMenuFacts(EditMode: true, Placing: false, CanPaste: true, HasWidgets: true),
-            new SurfaceMenuActions(noop, noop, noop, noop, noop, noop, noop));
+            new SurfaceMenuActions(noop, noop, noop, noop, noop, noop, noop, noop));
         await RenderAsync(root, surface, System.IO.Path.Combine(outDir, "surface.png")).ConfigureAwait(true);
 
         // [S-5524] A desktop item's card in edit mode: its Delete takes the widget off this view only.

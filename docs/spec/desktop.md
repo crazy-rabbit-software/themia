@@ -1114,6 +1114,10 @@ module's own.
   before Show more options, a separator on either side (`DesktopBackground.Menu`). Their words are Themia's
   ("Add widget" is the bar's own). They are not in the shell's classic menu. *(Until 2026-11-14: "Edit
   widgets", and both lines inserted into the classic popup after its paste group, `DesktopBackground.Slot`.)*
+- **[S-24160]** **Add icon stands right after Add widget** (owner, 2026-12-26: "right click desktop context menu should have add icon
+  as well"), with the word and the icon of the bar's button: in the background menu, where it turns edit mode on and opens the icon
+  gallery on that display ([S-23460]) as Add widget opens the other, and in edit mode's menu of empty surface ([S-1744]). A widget's
+  menu has it in Desktop › ([S-23692]). Tests `S5548_`, `S5551_S24160_`, `S1744_`, `S23692_`; `--render menu`.
 - **[S-5552]** **New › renames what it made**, as Explorer does: a line of the Windows 11 menu's New ›
   (Folder, a file type; what it made is known by name), Compress to ZIP file ([S-5582]), and a command
   chosen in the classic menu's New › (the submenu that holds New › Folder, `DesktopBackground.IsNewCommand`)

@@ -144,6 +144,7 @@ internal sealed partial class DesktopWindow
     private List<ItemMenuEntry> SurfaceMenu(SurfaceMenuFacts facts)
         => SurfaceEntries(facts, new SurfaceMenuActions(
             AddWidget: OpenWidgetGallery,
+            AddIcon: () => OpenIconGallery(),
             View: () => OpenPage(Core.Settings.SettingsPageId.Views, []),
             Display: () => OpenPage(Core.Settings.SettingsPageId.Display, []),
             Settings: () => OpenPage(Core.Settings.SettingsPageId.General, []),
@@ -163,6 +164,7 @@ internal sealed partial class DesktopWindow
             {
                 ShellCommand.AddWidget => new(Glyphs.Apps, Str.Shell_Toolbar_AddWidget.Text(), actions.AddWidget,
                     Shortcut: KeyChord.Ctrl(ChordKey.N)),
+                ShellCommand.AddIcon => new(Glyphs.AddIcon, Str.IconGallery_Add.Text(), actions.AddIcon),
                 ShellCommand.View => new(Glyphs.View, Str.CtxMenu_View.Text(), actions.View),
                 ShellCommand.Display => new(Glyphs.Display, Str.BarMenus_Display.Text(), actions.Display),
                 ShellCommand.Settings => new(Glyphs.Settings, Str.Common_Settings.Text(), actions.Settings, Quick: item.Quick),
@@ -211,4 +213,4 @@ internal sealed partial class DesktopWindow
 
 /// <summary>[S-1744] What each command of the surface menu does.</summary>
 internal readonly record struct SurfaceMenuActions(
-    Action AddWidget, Action View, Action Display, Action Settings, Action Paste, Action SelectAll, Action Done);
+    Action AddWidget, Action AddIcon, Action View, Action Display, Action Settings, Action Paste, Action SelectAll, Action Done);
