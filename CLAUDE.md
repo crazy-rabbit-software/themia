@@ -557,8 +557,8 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   tabs at the top, a hint, the switch Cards / Transparent (`WidgetGalleryView.Ground`, what the cards stand on and a widget added keeps, [S-23470])
   and the always-open search box (its first 8 finds) at the line's end, over a well that shows the desktop's own wallpaper
   (`Backdrop.PlainAsync`); no ready-made group while `WidgetGallery.ShowsGroups` is off ([S-16723]); real sample cards on the display's own grid,
-  a section a widget with all its layouts under one title, no name over a card and no title bar on one, packed without a hole
-  ([S-23980]; a new kind or style goes into its tab's file, `GallerySectionsTests` fail until it does, [S-23982]), a search's finds each under a small
+  every widget with all its layouts side by side, each card as it is by default with its own title bar, and no second title: none over a card,
+  a section's only where its cards do not say their own name (clocks, dates), packed without a hole ([S-23980], [S-23983], [S-23984]; a new kind or style goes into its tab's file, `GallerySectionsTests` fail until it does, [S-23982]), a search's finds each under a small
   title ([S-16721]), every tab exactly the owner's **curated layout** (`CuratedLayout`: columns of fixed widths in blocks two apart (a wider sheet scrolls both ways), titled sections, each widget at
   its own cells in its section (placed and moved in the editor as on the desktop, held in its column), widgets that touch one
   group that picks and places as one, `CuratedBento`; one file a tab, `src/Themia.Core/Widgets/GalleryLayouts/<tab>.json`, edited in

@@ -13,7 +13,7 @@ namespace Themia.Core.Tests;
 
 /// <summary>
 /// [S-20450] The boxes the product itself draws a headed list at (a gallery card, a ready-made group's member) hold its head
-/// and whole rows, or whole rows alone where its head is hidden ([S-23980]). A kind that gets a head gets 30 taller; its boxes written before that ended on half a row.
+/// and whole rows. A kind that gets a head gets 30 taller; its boxes written before that ended on half a row.
 /// </summary>
 public sealed class HeadedBoxesTests
 {
@@ -33,7 +33,8 @@ public sealed class HeadedBoxesTests
         config = piece.Config is { } fragment ? StateJson.Merged(config, fragment.ToJsonString()) : config;
         if (piece.Style is { } style)
         {
-            Assert.True(WidgetStyles.Set(config, style));
+            WidgetStyles.Set(config, style);
+            Assert.Equal(style, ((IStyled)config).StyleValue); // Set says whether it changed: a file may name the look the kind starts in.
         }
 
         return config;
@@ -57,6 +58,10 @@ public sealed class HeadedBoxesTests
     private static bool HeadedList(WidgetPick pick)
         => pick.Descriptor.CreateDefault() is IHeaded && pick.Descriptor.Traits.HasFlag(WidgetTraits.HasItems);
 
+    /// <summary>In the look its kind starts in, named in the file or not.</summary>
+    private static bool InItsFirstLook(CuratedWidget card)
+        => card.Style is null || (CuratedLayouts.PickOf(card.Pick)!.Value.CreateConfig() is IStyled first && ConfigOf(card) is IStyled shown && first.StyleValue == shown.StyleValue);
+
     [Fact]
     public void S20450_every_headed_list_in_the_gallery_shows_its_head_and_whole_rows()
     {
@@ -67,7 +72,7 @@ public sealed class HeadedBoxesTests
             {
                 // Another style than the kind's list (a forecast's grid, its curve) has no one row.
                 var pick = CuratedLayouts.PickOf(card.Pick)!.Value;
-                if (card.Style is not null || Fluid.Contains(card.Pick) || !HeadedList(pick))
+                if (!InItsFirstLook(card) || Fluid.Contains(card.Pick) || !HeadedList(pick))
                 {
                     continue;
                 }
