@@ -91,7 +91,7 @@ public readonly record struct ScreenMetrics
     /// <summary>
     /// [S-19624] The allowed area counted in lines of the screen's grid (<see cref="GridGeometry.GridDims"/>): its start
     /// rounded up to a line, its end down. What every rule that stores geometry settles against (placement, landing,
-    /// reach and the visible minimum, the settle of a move and of a resize and its magnet, a block's move, the arrow keys,
+    /// reach and the visible minimum, the settle of a move and of a resize, a block's move, the arrow keys,
     /// a refit's clear sides, the work-area settle, the desktop icons), so none of them ever stores an edge between two
     /// lines: a visible desktop that ends 2520.67 DIPs in is 2520 here. Chrome that is no stored geometry (the edit bar,
     /// its flyouts, the notices, the hit region) keeps the true work area, <see cref="Allowed"/>. An area narrower than a

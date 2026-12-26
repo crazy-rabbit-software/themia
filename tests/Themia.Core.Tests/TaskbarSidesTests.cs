@@ -296,18 +296,21 @@ public sealed class TaskbarSidesTests
     }
 
     [Fact]
-    public void S6609_S855_S19624_a_block_dragged_just_past_a_taskbars_edge_lands_on_the_last_line_before_it()
+    public void S24500_S855_S19624_a_block_dragged_by_a_taskbars_edge_lands_on_the_nearest_line()
     {
         FracRect[] start = [new(0.6, 0.4, 0.15, 0.2), new(0.75, 0.4, 0.15, 0.2)];
         var screen = Both(LeftBar);
 
-        // The block's right edge 5 DIPs past the right display's taskbar: inside the magnet.
-        var delta = BlockGeometry.Move(start, Edge - 0.9 + (5 / screen.Width), 0, screen);
+        // The block's right edge 5 DIPs before the right display's taskbar.
+        var delta = BlockGeometry.Move(start, Edge - 0.9 - (5 / screen.Width), 0, screen);
 
         // [S-19624] The taskbar's edge (1658.67 DIPs) is no line: the block stops on line 165 (1650 DIPs: [S-19621] a line
         // every 10 DIPs; until 2026-12-16 line 166 of 171 at 1656.84), the area's edge on the grid.
         Assert.Equal(165.0 / 170, BlockGeometry.Apply(start[1], delta, screen).Right, 9);
         Assert.Equal(165.0 / 170, screen.GridArea.Right, 9);
+
+        // [S-24500] And the next line, over the taskbar's edge, is reached like any other.
+        Assert.Equal(166.0 / 170, BlockGeometry.Apply(start[1], BlockGeometry.Move(start, Edge - 0.9 + (3 / screen.Width), 0, screen), screen).Right, 9);
     }
 
     // ---- a gesture goes over a taskbar's edge as over the monitor's, keeping the visible minimum --------------------

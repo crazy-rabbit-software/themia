@@ -101,7 +101,7 @@ public sealed class BlockResizeTests
         // A gap is an edge too: 20, a 2-cell gap and 20 would be a 21-cell step, too coarse.
         Assert.Equal(1, BlockResize.CommonStep([C(0, 0, 20, 5), C(22, 0, 20, 5)], true, Screen));
 
-        // An edge off the whole cells (a magnet's flush edge): cell by cell. The whole block off them by the same is not.
+        // An edge off the whole cells (a hand edit): cell by cell. The whole block off them by the same is not.
         Assert.Equal(1, BlockResize.CommonStep([C(0, 0, 20, 5), C(20.5, 0, 19.5, 5)], true, Screen));
         Assert.Equal(2, BlockResize.CommonStep([C(0.3, 0, 20, 5), C(20.3, 0, 20, 5)], true, Screen));
     }
