@@ -33,6 +33,14 @@ public static class ShellMetrics
         public const float OpacityDark = 0.42f;
     }
 
+    /// <summary>[S-24261] The sign of a paused display: a line of body text in a pill a little taller than a control.</summary>
+    public static class PauseSign
+    {
+        public const double Height = 36;
+
+        public const double Radius = Height / 2;
+    }
+
     /// <summary>
     /// [S-2320] The edit bar, Karpo's command bar (karpo-app, docs/widgets.md §575, §578, §608): one row 48
     /// tall (8, a 32 control, 8), 8 under the work area's top; an entry 12, its 16 icon, 8, its words, 12

@@ -308,6 +308,14 @@ FullscreenWatch,DesktopIcons,DesktopFolderView,ShellClicks}.cs`; host in `Servic
   front, the topmost app on each display and the full-screen apps (`FullscreenWatch.Follow`), and only a move that covers a display, or
   of a window that did, asks for a check; dragging any other window asks for none. The same threads tell of a full-screen app's end
   (`EVENT_OBJECT_DESTROY`, `HIDE`: closed or crashed while another window has the foreground), and of the raised desktop going away over one ([S-926]).
+- **[S-24261]** **A paused display says so where one can see it** (owner, 2026-12-26: "when themia is paused during fullscreen apps it should
+  show something for that on the screen, otherwise it looks to people as if themia crashed or is bugging out"). A pause is a display's own
+  ([S-23640]), so a paused one is nearly always behind the app that paused it, and nothing is drawn there. In two cases its empty desktop is in
+  sight: Windows' presentation settings, which pause displays nothing covers ([S-925]), and a full-screen app one sees through (a layered window
+  that is not opaque: a drawing tool, an overlay; `DesktopZOrder.LetsThrough`). There a small pill stands at the top of the display (`PausePill`: the
+  pause mark and "Widgets are paused while you present" or "… while an app is full screen"), on the desktop, under every app, and goes with the pause. The rule is
+  `GameMode.Sign`. The surface is cut to the pill, takes no press and draws nothing after it; the widgets are taken down as in any pause ([S-928]) and
+  the ticker rests. Tests `DesktopIntegrationTests.S24261_`; `--check full-screen` shows both and writes `<out>.paused-<why>.png`.
 - **[S-928]** Pausing = leave edit mode, then the surface of that display detaches its widgets (each widget
   already stops its timers, samplers, feeds and watchers on detach, and the shared services go idle
   with their last subscriber), leaves the z-order controller and hides. With every display paused the controller's hooks come

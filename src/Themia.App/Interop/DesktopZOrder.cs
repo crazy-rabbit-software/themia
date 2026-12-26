@@ -625,6 +625,13 @@ internal static unsafe class DesktopZOrder
             ? !Win32.GetLayeredWindowAttributes(hwnd, out _, out var alpha, out var flags) || flags != LwaAlpha || alpha != byte.MaxValue
             : (exStyle & WsExNoRedirectionBitmap) != 0;
 
+    /// <summary>
+    /// [S-24261] Whether a full-screen app says that one sees through it: a layered window not wholly opaque. One that only composes itself
+    /// says nothing of it, and most of those are players and games.
+    /// </summary>
+    public static bool LetsThrough(nint app)
+        => (uint)Win32.GetWindowLongPtr(app, Win32.GwlExStyle) is var exStyle && (exStyle & WsExLayered) != 0 && IsSeeThrough(app, exStyle);
+
     private const uint LwaAlpha = 0x2;
 
     private const uint WsExLayered = 0x0008_0000;

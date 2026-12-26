@@ -1,7 +1,10 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Themia.App.Interop;
+using Themia.Core.Geometry;
 using Themia.Core.Shell;
+using Themia.Sdk.WinUI;
 
 namespace Themia.App.Shell;
 
@@ -39,10 +42,17 @@ internal sealed partial class DesktopWindow
     /// [S-23641] A timer the user has running alone stays, unseen, or the pause would end it without a sound.
     /// </para>
     /// </summary>
-    public void Suspend(string why)
+    public void Suspend(string why, PauseSign sign)
     {
-        if (_closed || _suspended)
+        if (_closed || (_suspended && sign == PauseSign))
         {
+            return;
+        }
+
+        if (_suspended)
+        {
+            // [S-24261] Paused already: only what can be seen of the display changed.
+            ShowPauseSign(sign);
             return;
         }
 
@@ -64,10 +74,86 @@ internal sealed partial class DesktopWindow
             _cards.Remove(card);
         }
 
-        // Out of the z-order controller's hands while hidden: its cloak repair shows any cloaked
-        // surface it manages, and a full-screen game is exactly what cloaks windows.
-        DesktopZOrder.Forget(_hwnd);
-        _appWindow?.Hide();
+        ShowPauseSign(sign);
+    }
+
+    /// <summary>[S-24261] What this paused display says of its pause; None while it runs or is hidden.</summary>
+    public PauseSign PauseSign { get; private set; }
+
+    /// <summary>[S-24261] The sign on the surface, while one shows.</summary>
+    private Border? _pausePill;
+
+    /// <summary>
+    /// [S-24261] The paused surface as it is to be seen: hidden, or, where the user sees its desktop, the sign alone on it. Everything else
+    /// on the surface is away, the window is cut to the sign ([S-851]'s region) and takes no press, and nothing of it moves: it is
+    /// drawn once and costs nothing after.
+    /// </summary>
+    private void ShowPauseSign(PauseSign sign)
+    {
+        PauseSign = sign;
+        TakePauseSign();
+        if (sign == PauseSign.None)
+        {
+            // Out of the z-order controller's hands while hidden: its cloak repair shows any cloaked
+            // surface it manages, and a full-screen game is exactly what cloaks windows.
+            DesktopZOrder.Forget(_hwnd);
+            _appWindow?.Hide();
+            return;
+        }
+
+        var pill = _pausePill = PausePill.Of(sign);
+        UiLanguage.ApplyFlow(pill);
+        foreach (var layer in new UIElement[] { _widgetLayer, _barLayer })
+        {
+            layer.Visibility = Visibility.Collapsed;
+        }
+
+        pill.Margin = _placementHint.Margin;
+        pill.SizeChanged += (_, _) => ApplyHitRegion();
+        _root.IsHitTestVisible = false;
+        _root.Children.Add(pill);
+        ApplyHitRegion();
+        DesktopZOrder.Track(_hwnd);
+        _appWindow?.Show(activateWindow: false);
+        DesktopZOrder.Reconcile();
+    }
+
+    /// <summary>[S-24261] The sign goes, and the surface is whole again.</summary>
+    private void TakePauseSign()
+    {
+        if (_pausePill is not { } pill)
+        {
+            return;
+        }
+
+        _pausePill = null;
+        _root.Children.Remove(pill);
+        _root.IsHitTestVisible = true;
+        _widgetLayer.Visibility = Visibility.Visible;
+        _barLayer.Visibility = Visibility.Visible;
+        ApplyHitRegion();
+    }
+
+    /// <summary>[S-24261] Where the sign stands on the window, in device pixels; empty until it is laid out.</summary>
+    private DeviceRect? PauseSignRect
+    {
+        get
+        {
+            if (_pausePill is not { } pill)
+            {
+                return null;
+            }
+
+            if (pill.ActualWidth < 1 || !pill.IsLoaded)
+            {
+                return default(DeviceRect);
+            }
+
+            // Its shadow round it is part of it.
+            const double room = PausePill.Lift;
+            var at = pill.TransformToVisual(_root).TransformBounds(new Windows.Foundation.Rect(-room, -room, pill.ActualWidth + (2 * room), pill.ActualHeight + (2 * room)));
+            return new DeviceRect(at.X * RasterScale, at.Y * RasterScale, at.Width * RasterScale, at.Height * RasterScale);
+        }
     }
 
     /// <summary>
@@ -82,6 +168,8 @@ internal sealed partial class DesktopWindow
         }
 
         EndPause(why);
+        PauseSign = PauseSign.None;
+        TakePauseSign();
         DesktopZOrder.Track(_hwnd);
 
         // Shows without activation, reconciles the z-order and lays the cards out from the state.

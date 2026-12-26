@@ -552,6 +552,13 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        // [S-24261] Paused with its sign showing, the surface is the sign alone.
+        if (PauseSignRect is { } sign)
+        {
+            DesktopLayer.SetHitRegion(_hwnd, ToRegionRect(sign));
+            return;
+        }
+
         // The region is in physical pixels relative to the WINDOW.
         var work = _monitor.WorkArea;
         DesktopLayer.SetHitRegion(_hwnd, ToRegionRect(GridGeometry.SurfaceRegion(
