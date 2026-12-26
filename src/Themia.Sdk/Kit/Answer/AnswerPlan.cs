@@ -153,16 +153,19 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             var side = box.Bare ? 0 : Natural(box.Width) < TileWidth ? FamilySpace.S1 : FamilySpace.S2;
             var right = box.Width - side - Warned(box.Width - side, 0, box.Body, FamilySpace.S1);
             var (room, top) = (right - side, (box.Body - caption.LineHeight) / 2);
-            foreach (var reading in _reading)
+            foreach (var same in _reading.GroupBy(r => r.Words))
             {
-                if (Fit(sheet.Name, room - Room(reading, strong) - FamilySpace.S1, caption) is { } name)
+                foreach (var reading in same)
                 {
-                    Put(name, side, top, ColourRole.TextSecondary);
-                    PutEnd(new Said(reading, strong, Width(reading, strong)), right, top);
-                    return;
+                    if (Fit(sheet.Name, room - Room(reading, strong) - FamilySpace.S1, caption) is { } name)
+                    {
+                        Put(name, side, top, ColourRole.TextSecondary);
+                        PutEnd(new Said(reading, strong, Width(reading, strong)), right, top);
+                        return;
+                    }
                 }
 
-                if (sheet.Picture && Fit([reading], room - Icon - FamilySpace.S1, strong) is { } beside)
+                if (sheet.Picture && Fit([.. same], room - Icon - FamilySpace.S1, strong) is { } beside)
                 {
                     Picture(side, (box.Body - Icon) / 2, Icon);
                     PutEnd(beside, right, top);
