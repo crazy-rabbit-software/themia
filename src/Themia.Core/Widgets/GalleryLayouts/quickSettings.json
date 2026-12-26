@@ -443,15 +443,9 @@
           ]
         },
         {
-          "title": "Brightness",
           "widgets": [
             {
               "pick": "brightness",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 24,
@@ -460,15 +454,9 @@
           ]
         },
         {
-          "title": "Volume",
           "widgets": [
             {
               "pick": "volume",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 24,
