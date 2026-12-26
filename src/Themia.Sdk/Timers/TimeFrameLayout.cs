@@ -71,8 +71,11 @@ public static class TimeFrameLayout
     /// <summary>The least a bar is high that keeps its names under it.</summary>
     private const double LeastNamed = FamilySpace.S3;
 
-    /// <summary>[S-21510] A new card, the system widgets' own.</summary>
-    public static WidgetSizing Natural(Core.Model.HeadConfig head) => HeadLayout.Over(MeterLayout.Natural, head);
+    /// <summary>[S-24630] A new card with one bar, the system widgets' own.</summary>
+    public static WidgetSizing Natural(Core.Model.HeadConfig head) => HeadLayout.Over(MeterLayout.Slim, head);
+
+    /// <summary>[S-24631] A new card whose bars say more than how far it is: an alarm's named days, a stopwatch's laps.</summary>
+    public static WidgetSizing Taller(Core.Model.HeadConfig head) => HeadLayout.Over(MeterLayout.Low, head);
 
     /// <summary>[S-21510] What the title bar asks before it stands: the system widgets' own ([S-22601]).</summary>
     public static HeadItem Least(double width, double height) => MeterLayout.Body(width, height);

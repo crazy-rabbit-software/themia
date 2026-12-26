@@ -46,7 +46,7 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
   22:00. The small hours belong to the night before them. Shorter, a moment is its day alone ("tomorrow", "Friday").
 - **[S-23391]** **Two styles** (WR-220: "air quality should get a gauge layout as well"; `IMeterStyle`, the system widgets' names): Bar, a new card's, and Gauge, the band up the left, over the top and
   down the right of the card. The same scale, the same point on it ([S-23390]) and the same title bar; a card too low for the band has the bar. Tests `AirQualityTests.S23391_`.
-- **[S-21239]** It stands on the meters' card (`MeterFrameView`, [S-22957]). A new card is 300 x 160 (`AirLayout`), its title bar's 30 in it.
+- **[S-21239]** It stands on the meters' card (`MeterFrameView`, [S-22957]). A new card is 300 x 60, the gauge 300 x 100 (`AirLayout`, root [S-24630], [S-24631]), its title bar's 30 in it.
 - **[S-22961]** **The index among its bands** (WR-200, `AirIndexFacts`): the title bar says the band's short word, quiet, and the index; under it the scale's six
   bands, always in their colours, the one the index is in at full strength, and a point at the index ([S-23390]). The word is the band of the number
   as it is written. Which index it is, and the band's official name, are on hover. Tests `AirQualityTests.S22961_`.

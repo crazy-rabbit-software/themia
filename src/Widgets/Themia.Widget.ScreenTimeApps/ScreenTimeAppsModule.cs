@@ -10,6 +10,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
 using Themia.Widget.ScreenTimeApps;
 
@@ -46,9 +47,18 @@ public sealed class ScreenTimeAppsModule : IWidgetModule
         Add = new(AddFolderId.System, 1, 4),
     };
 
-    /// <summary>[S-22660] A new one's size: ten apps under the title bar, the same in every style, so another style moves nothing on the desktop.</summary>
+    /// <summary>[S-24633] A new one's size with its title bar: six apps where they stand under each other, a calm graph, a slim bar or a low arc.</summary>
     internal static WidgetSizing Sizing(ScreenTimeAppsConfig config)
-        => HeadLayout.Over(WidgetSizing.Of(300, 300), config.Head);
+        => HeadLayout.Over(
+            config.Style switch
+            {
+                ScreenTimeAppsStyle.List => WidgetSizing.Of(300, 180),
+                ScreenTimeAppsStyle.Columns or ScreenTimeAppsStyle.Areas => WidgetSizing.Of(300, 150),
+                ScreenTimeAppsStyle.Split => MeterLayout.Slim,
+                ScreenTimeAppsStyle.Gauge => MeterLayout.Low,
+                _ => WidgetSizing.Of(300, 190),
+            },
+            config.Head);
 
     /// <summary>[S-3356] The page: the period and the shared hidden apps ([S-3323]) on Content.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)

@@ -38,7 +38,7 @@ public sealed class DeviceBatteriesModule : IWidgetModule
 
     /// <summary>[S-20410] The device items under the head.</summary>
     private static WidgetSizing Sizing(DeviceBatteriesConfig config, WidgetGround ground = WidgetGround.Card)
-        => HeadLayout.Over(DeviceItems.Sizing(config, config.Cells(), ground), config.Head);
+        => HeadForms.Listed(HeadLayout.Over(DeviceItems.Sizing(config, config.Cells(), ground), config.Head));
 
     /// <summary>[S-10006] Its two options are on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, Themia.Core.Model.WidgetConfig config)

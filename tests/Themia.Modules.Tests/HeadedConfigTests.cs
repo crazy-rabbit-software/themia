@@ -76,7 +76,8 @@ public sealed class HeadedConfigTests
         // low for a title bar ([S-21694]), and so is a Bluetooth device's ([S-21672]).
         if (descriptor.CreateDefault() is not FileListConfig && kind is not ("recycleBin" or "bluetoothDevice"))
         {
-            Assert.True(At(HeadPlace.Hidden).Natural.Height < At(HeadPlace.Top).Natural.Height, $"{kind}: hidden, its head still takes room");
+            // [S-24632] A list is never lower than the least one, its title bar hidden or not.
+            Assert.True(At(HeadPlace.Hidden).Natural.Height < At(HeadPlace.Top).Natural.Height || At(HeadPlace.Hidden).Natural.Height == HeadForms.ListTall, $"{kind}: hidden, its head still takes room");
         }
     }
 

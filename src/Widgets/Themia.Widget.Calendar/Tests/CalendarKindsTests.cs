@@ -101,7 +101,7 @@ public sealed class CalendarKindsTests
         Assert.False(typeof(Themia.Core.Widgets.IStyled).IsAssignableFrom(typeof(CalendarStripConfig)));
 
         var day = new CalendarDayModule().Descriptor;
-        Assert.Equal(new Themia.Sdk.SizeDip(300, 330), day.Sizing(new CalendarDayConfig()).Natural);
+        Assert.Equal(new Themia.Sdk.SizeDip(300, 420), day.Sizing(new CalendarDayConfig()).Natural);
         Assert.False(typeof(Themia.Core.Widgets.IStyled).IsAssignableFrom(typeof(CalendarDayConfig)));
     }
 

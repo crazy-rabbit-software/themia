@@ -23,7 +23,7 @@ rules and the book under its config are the module host's `AlarmTests`.
 - **[S-4628]** The time is its figure, the meridiem its unit ("6:45" and " AM"; a 24-hour time is all figure, root [S-21511]). Off, the time
   is secondary. The card menu holds its buttons: the switch, Snooze and Dismiss while it rings, Dismiss while it is snoozed. There is no
   alarm list *(the list's rows, [S-1281] fade and per-row keys retired with it)*.
-- **[S-21520]** **One design, the timers' card** (`AlarmShown`, root [S-21510]; WR-197), 300 by 130 before anyone resizes it: its name and its time in the title
+- **[S-21520]** **One design, the timers' card** (`AlarmShown`, root [S-21510]; WR-197), 300 by 100 before anyone resizes it (root [S-24631]): its name and its time in the title
   bar with its switch ([S-23303]), under it when it rings and how long that is ("Tomorrow, in 20h 3m"), and its week as the bar. The length is the time that
   passes, over midnight and over a change of the clock; a time already past today is tomorrow's. Switched off its time is quiet, it says "Off, weekdays
   when on" and makes up no next ring. While it rings its time is in the caution colour and Snooze (the main one) and Dismiss fill the card; snoozed, its

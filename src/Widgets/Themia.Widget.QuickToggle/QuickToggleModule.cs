@@ -106,8 +106,8 @@ public sealed class QuickToggleModule : IWidgetModule
         Label = QuickToggleStr.Toggles_Kind_Label.Local(),
         Description = QuickToggleStr.Toggles_Kind_Desc.Local(),
         Glyph = Glyphs.Settings,
-        // [S-21054] Every target one size, in every style: another style never resizes the card.
-        Sizing = _ => WidgetSizing.Of(110, 100),
+        // [S-21054] Every target one size; a switch the line Windows' own is ([S-24635]). Another style never resizes a card that stands.
+        Sizing = c => ((QuickToggleConfig)c).Style == QuickToggleStyle.Switch ? WidgetSizing.Of(240, 30) : WidgetSizing.Of(110, 100),
         Traits = WidgetTraits.OneReadout,
         Add = new(AddFolderId.QuickSettings, 0, 0),
         Presets = QuickToggleTargets.Presets,

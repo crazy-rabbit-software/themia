@@ -32,7 +32,7 @@ words and the pickers' values), `CountdownShown.cs` (what it says on the card), 
   target, a new target restarting its progress ([S-1448]) and a DST-skipped one changing nothing
   ([S-144]); then **Format** (Auto, Days only, Days · Hours · Min, Days · Hours · Min · Sec).
   (Tests `CountdownMenuTests`.)
-- **[S-21530]** **One design, the timers' card** (`CountdownShown`, root [S-21510]; WR-197), 300 by 130 before anyone resizes it: its name and the time left in
+- **[S-21530]** **One design, the timers' card** (`CountdownShown`, root [S-21510]; WR-197), 300 by 60 before anyone resizes it (root [S-24630]): its name and the time left in
   the title bar, and the bar alone under it, filled by how much of the wait is over (the owner's pick, 2026-12-25: "Bar alone"). With the title bar hidden the line
   says the time left and the day and time it counts to (the year only in another one). Past its moment: how long ago, the bar full.
   Without a target the card asks to be set up ([S-1862]). Tests `CountdownShownTests.S21530_`.

@@ -95,5 +95,5 @@ public sealed class DriveTests
         => text.Sum(c => char.IsDigit(c) ? 0.54 : "fijlrt ,.:()\\".Contains(c, StringComparison.Ordinal) ? 0.32 : 0.6) * MeterSteps.Of(step).FontSize;
 
     [Fact]
-    public void S21454_a_new_card_is_the_meters() => Assert.Equal(new SizeDip(300, 130), ModuleCatalog.Of(new WidgetId("drive")).Sizing(new DriveConfig()).Natural);
+    public void S21454_a_new_card_is_the_slim_bar_s() => Assert.Equal(new SizeDip(300, 60), ModuleCatalog.Of(new WidgetId("drive")).Sizing(new DriveConfig()).Natural);
 }

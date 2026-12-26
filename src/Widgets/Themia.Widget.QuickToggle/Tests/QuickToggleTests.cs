@@ -271,12 +271,12 @@ public sealed class QuickToggleTests
     // ---- [S-21054] the sizes ------------------------------------------------------------------
 
     [Fact]
-    public void S21054_every_target_lands_at_one_size_in_every_style()
+    public void S21054_every_target_lands_at_one_size_the_switch_as_a_line()
     {
         var sizing = ModuleCatalog.Of(Kind).Sizing;
         foreach (var target in QuickToggleRules.All)
         {
-            Assert.All(Enum.GetValues<QuickToggleStyle>(), s => Assert.Equal(new SizeDip(110, 100), sizing(new QuickToggleConfig { Target = target, Style = s }).Natural));
+            Assert.All(Enum.GetValues<QuickToggleStyle>(), s => Assert.Equal(s == QuickToggleStyle.Switch ? new SizeDip(240, 30) : new SizeDip(110, 100), sizing(new QuickToggleConfig { Target = target, Style = s }).Natural));
         }
     }
 }

@@ -47,7 +47,7 @@ public sealed class DrivesModule : IWidgetModule
 
     /// <summary>[S-20411] The drives under the head.</summary>
     private static WidgetSizing Sizing(DrivesConfig config, WidgetGround ground = WidgetGround.Card)
-        => HeadLayout.Over(DeviceItems.Sizing(config, config.Cells(), ground), config.Head);
+        => HeadForms.Listed(HeadLayout.Over(DeviceItems.Sizing(config, config.Cells(), ground), config.Head));
 
     /// <summary>
     /// [S-16655] [S-17423] Its options, all on its page ([S-3719]): what it lists (another choice starts with none hidden,

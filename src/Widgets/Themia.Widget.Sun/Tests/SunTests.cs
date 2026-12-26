@@ -43,10 +43,10 @@ public sealed class SunTests
     }
 
     [Fact]
-    public void S21257_a_new_card_is_300_by_160_with_its_title_bar_and_130_without()
+    public void S21257_a_new_card_is_300_by_100_with_its_title_bar_and_70_without()
     {
-        Assert.Equal(new Themia.Sdk.SizeDip(300, 160), SunLayout.Sizing(new SunConfig()).Natural);
-        Assert.Equal(new Themia.Sdk.SizeDip(300, 130), SunLayout.Sizing(new SunConfig { Head = new HeadConfig { Place = HeadPlace.Hidden } }).Natural);
+        Assert.Equal(new Themia.Sdk.SizeDip(300, 100), SunLayout.Sizing(new SunConfig()).Natural);
+        Assert.Equal(new Themia.Sdk.SizeDip(300, 70), SunLayout.Sizing(new SunConfig { Head = new HeadConfig { Place = HeadPlace.Hidden } }).Natural);
         Assert.Empty(SunLayout.Sizing(new SunConfig()).Problems());
     }
 

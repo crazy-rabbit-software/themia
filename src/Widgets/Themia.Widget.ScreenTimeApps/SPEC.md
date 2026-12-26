@@ -15,6 +15,8 @@ sample|hovered|selected|packaged|windows|12m|23h59m|168h|empty|off`), `Localizat
 - **[S-7402]** **Its place in the add tree** ([S-6907]): System, the lists' run (group 1, rank 4). Tests `ScreenTimeAppsKindTests.S7402_`, `AddMenuTests.S17430_`.
 - **[S-22660]** **Six styles** (`ScreenTimeAppsStyle`; owner, 2026-12-25, WR-210): Icons and bars (a new card's), Columns, List, Split bar, Split gauge, Areas. The
   same period in each. A stored `density` is dropped loudly.
+- **[S-24633]** **A new card's size is its style's**, its title bar with it: six apps under each other (Icons and bars 300 x 220, List 300 x 210), Columns and Areas
+  300 x 180, the Split bar 300 x 60, the Split gauge 300 x 100 (root [S-24630], [S-24631]). Another style never resizes a card that stands. Tests `ScreenTimeAppsKindTests.S24633_`.
 - **[S-22661]** **The title bar says the period's whole time at its right end**, held at its widest; no body says it again. An app's name and time are on hover. The busiest app
   comes first in every style. Tests `ScreenTimeAppsTests.S22661_`.
 - **[S-22662]** **Icons and bars**: an app a row of about 30, as many as stand whole: its icon, its bar against the busiest app's, and in a field from 200 wide its time at the

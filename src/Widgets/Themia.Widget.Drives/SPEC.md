@@ -31,7 +31,7 @@ merges, and which drives a list shows), `DrivesModule.cs` (the descriptor, its p
 - **[S-19972]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]): `DrivesConfig` is
   an `IItemListLayout`. Its Layout tab: List type ([S-22710]), then a List's Density (Regular on a new one, [S-22160]) and Each item shows, a Horizontal list's and a Grid's Item style and Item size, a table's
   Columns and Column titles. In the icon cells the used share stands under the name (`IListIcons.ShowsValue`, root
-  [S-19941]); its bar is drawn in a Large one. No Rows: its card decides how many drives are seen, a new one stands three. Tests
+  [S-19941]); its bar is drawn in a Large one. No Rows: its card decides how many drives are seen, a new one stands two (root [S-24632]). Tests
   `DrivesTests.S19972_`, `DrivesShowsTests.S16655_`.
 - **[S-17423]** **One kind, what it lists a setting** (owner, 2026-12-08: "By subject, shape as style"): the three lists
   were one kind each (`drives`, `usbSticks`, `networkDrives`); they are the one kind `drives` whose config says what it

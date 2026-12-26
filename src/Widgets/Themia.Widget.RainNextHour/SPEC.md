@@ -15,7 +15,7 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`); the nowcast's own tests s
 - **[S-5121]** `RainInterest` alone, never the weather's days; the weather cadence ([S-3780]). The sentence is re-read from the held
   nowcast every minute, so "in 30 min" counts down between fetches.
 - **[S-21200]** **One look for every size**, on the meters' card (`MeterFrameView`, [S-22957]): no Style, no trend, the graph's type to choose (root [S-22966]); a title bar as the lists have that says
-  "Rain"; a new card 300 x 160. A card saved as Graph below, Graph behind, Row, Thin row or Tile opens as this look in its box, its place kept.
+  "Rain"; a new card 300 x 130. A card saved as Graph below, Graph behind, Row, Thin row or Tile opens as this look in its box, its place kept.
   Tests `RainNextHourTests.S21200_`.
 - **[S-21201]** **The title bar says when** (WR-200, `RainFacts.Of`), read off the window's quarters ([S-5123], [S-5124]): "Starts in 30m", "Stops in 45m", "2h or more"
   where no end is in the window, "Dry for 2h"; in a narrow bar "45m" or "Dry". Every wording keeps the room of the longest span. Tests `RainNextHourTests.S21201_`.

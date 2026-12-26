@@ -33,7 +33,7 @@ public sealed class StopwatchModule : IWidgetModule
         Description = StopwatchStr.Stopwatch_Desc.Local(),
         Glyph = Glyph,
         Traits = WidgetTraits.None,
-        Sizing = c => TimeFrameLayout.Natural(((StopwatchConfig)c).Head),
+        Sizing = c => TimeFrameLayout.Taller(((StopwatchConfig)c).Head),
         Add = new(AddFolderId.Time, 0, 3),
     };
 

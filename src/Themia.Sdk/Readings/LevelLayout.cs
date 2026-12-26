@@ -49,7 +49,7 @@ public static class LevelLayout
     private const double Gap = FamilySpace.S2;
 
     /// <summary>A new card, its title bar with it.</summary>
-    public static WidgetSizing Natural(HeadConfig head) => HeadLayout.Over(WidgetSizing.Of(300, 60 - HeadLayout.NaturalBand), head);
+    public static WidgetSizing Natural(HeadConfig head) => HeadLayout.Over(MeterLayout.Slim, head);
 
     /// <summary>The body's parts in <paramref name="room"/>, from the body's own top left.</summary>
     /// <param name="button">Whether the icon before the bar is a button.</param>

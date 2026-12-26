@@ -21,7 +21,7 @@ Owning files: everything in this folder: `RecycleBinModule.cs` (descriptor, view
   that colour. Empty it is "Empty", never "0 B", without its button; before the first answer "Counting…". Where the limit is not known there is no bar: the size stands in
   the body. Tests `BinFactsTests.S21692_`.
 - **[S-21694]** **The card is the system meters' in their Bar style** (`MeterFrame`, root [S-22600]..[S-22613]): the title bar with the figures and one thick bar filling the body; with the title bar
-  hidden the bar alone; a larger card is the same, larger. 300 x 130 when new.
+  hidden the bar alone; a larger card is the same, larger. 300 x 60 when new (root [S-24630]).
 - **[S-21696]** **One design**: the item bases Row, Thin and Tile are gone. A placed bin that still names one (`base`) loads as the one design, the key
   dropped with one repair line ([S-1050]).
 - **[S-21697]** The sample is invented: 37 items, 1.2 of 5 GB. A preview never reads the bin.

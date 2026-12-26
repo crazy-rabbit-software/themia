@@ -75,7 +75,7 @@ from the tests that pinned them under those numbers, which are the root's geomet
   without a word. Tests `PomodoroCardTests.S21565_`.
 - **[S-21566]** **The timers' card** (root [S-21510]; WR-197; the owner's pick, 2026-12-25: "Buttons above the bar"): the title bar says the phase, its round and the time left; after the round what comes
   next, at its end Start or Pause and Skip, Reset in the menu (root [S-24107]); the nudges ([S-8111]) are the menu's and the keys', every control that acts a line of the card's menu. A new card is 300 by
-  130 with its title bar, which is the phase and is not renamed. Tests `PomodoroCardTests.S21566_`.
+  60 with its title bar, which is the phase and is not renamed. Tests `PomodoroCardTests.S21566_`.
 - **[S-21568]** **Whole at every size** (root [S-21512]): from 20 to 800, with its title bar, without it and transparent, in every state. Tests `PomodoroCardTests.S21568_`.
 - **[S-21569]** **The box alone decides what stands** (root [S-21549]): focus or a break, running or not, the buttons and the bar keep their boxes. With the title bar hidden
   the round is not said: the bar shows it. Tests `PomodoroCardTests.S21569_`.

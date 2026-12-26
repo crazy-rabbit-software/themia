@@ -54,7 +54,7 @@ the module host's `DriveHostTests`.
   "45% free". Its name stands in the
   title bar and in the small forms, cut before its letter where it has no room ("photogra… (P:)"), the letter alone only where not three of the
   name's letters fit (`MeterNames`): what is free and its share have their room before the name. A wider card never says fewer of its letters: under 90 high the name stands over the
-  figures, from 280 wide with the track beside them, until name, figures and track are whole in one row; neither the drive's picture nor its kind's glyph is on the card. 300 × 130 on a new card. Every live figure is held at its widest
+  figures, from 280 wide with the track beside them, until name, figures and track are whole in one row; neither the drive's picture nor its kind's glyph is on the card. 300 × 60 on a new card, the gauge 160 × 130 (root [S-24630]). Every live figure is held at its widest
   ("888 MB", "100%"), so the card's form never follows it.
 - **[S-2032]** A click on the card ([S-2000]) opens the drive's root in File Explorer: its own
   drive, or the system drive when it shows that (`DriveModule.Opens`).

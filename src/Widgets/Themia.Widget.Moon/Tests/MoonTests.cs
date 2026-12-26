@@ -22,10 +22,10 @@ public sealed class MoonTests
     private static MeterMoons Moons(MeterFacts facts) => Assert.IsType<MeterMoons>(facts.Picture);
 
     [Fact]
-    public void S21267_a_new_card_is_300_by_160_with_its_title_bar_and_130_without()
+    public void S21267_a_new_card_is_300_by_100_with_its_title_bar_and_70_without()
     {
-        Assert.Equal(new Themia.Sdk.SizeDip(300, 160), MoonLayout.Sizing(new MoonConfig()).Natural);
-        Assert.Equal(new Themia.Sdk.SizeDip(300, 130), MoonLayout.Sizing(new MoonConfig { Head = new HeadConfig { Place = HeadPlace.Hidden } }).Natural);
+        Assert.Equal(new Themia.Sdk.SizeDip(300, 100), MoonLayout.Sizing(new MoonConfig()).Natural);
+        Assert.Equal(new Themia.Sdk.SizeDip(300, 70), MoonLayout.Sizing(new MoonConfig { Head = new HeadConfig { Place = HeadPlace.Hidden } }).Natural);
         Assert.Empty(MoonLayout.Sizing(new MoonConfig()).Problems());
     }
 

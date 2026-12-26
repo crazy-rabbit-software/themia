@@ -249,7 +249,7 @@ the title bar says the period and one short figure at its right end, and the bod
   its buttons do: the search leaves first, then the arrows. Tests `CalendarFormsTests`.
 - **[S-22911]** Events that overlap stand in lanes beside each other (`BoardLanes`), the next one has the whole height again. Test `BoardTests.S22911_`.
 - **[S-23340]** **The day is a list** (`DayTimeline` on the item base, `ItemList`; owner, 2026-12-25: "it does not fit the other list style widgets that well at the moment. it should
-  be more closely designed to those ones"; 300 by 330 new: six events): the agenda's rows, 50 high with the name in Body and "45m · Room 4.12" under it, on the lists' insets, with their hover,
+  be more closely designed to those ones"; 300 by 420 new, a working day whole [S-24634]): the agenda's rows, 50 high with the name in Body and "45m · Room 4.12" under it, on the lists' insets, with their hover,
   selection, keys, menu, scrolling and double-click. Whole days first, then by start; a declined one is left out. The day has no style; a card stored with one keeps everything else.
   Tests `DayTimelineTests.S23340_`, `CalendarHostTests`.
 - **[S-23341]** **Free time and now.** Half an hour or more between two events is a quiet line, "45m free". Where the day stands now is a thin line with its time over the next event; while

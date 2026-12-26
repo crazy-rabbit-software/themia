@@ -61,7 +61,7 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
 - **[S-24453]** **The widgets' sizes come first, the layout follows** (owner, 2026-12-26: "the widgets are designed for smaller sizes, keep that in mind. dont try to scale the
   widgets just because there is the space"; "think about what is the optimal size for this widget, for what sizes is it really designed. what are the sizes that a user would
   display it himself"). Each has a size at which its text stands at its own size, a bar is slim, a graph calm, a list whole rows with nothing cut and no empty room, judged on
-  renders at a series of sizes and on the sizes of the gallery's own layouts. A kind's natural size is not always that one: a bar card is best 6 cells high, not 13. The range
+  renders at a series of sizes and on the sizes of the gallery's own layouts. The kinds' natural sizes were set the same way after it ([S-24630]..[S-24634]). The range
   each may have is the table in `ViewTemplatesTests.S24453_`; an edge that has to line up is found inside it, never beyond.
 - **[S-24454]** The large clock is the one exception, and Focus alone has it. Nothing small stands bare: in Light its dark words are lost on a dark wallpaper.
 - **[S-24455]** **Clear of the bar of views**: no widget stands on the lowest 16 cells of a desktop with the room (a common laptop's 137 by 72 has it), as the bar ([S-24391])

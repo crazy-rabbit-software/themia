@@ -71,22 +71,22 @@ public sealed class DrivesTests
     }
 
     [Fact]
-    public void S19972_a_new_card_stands_a_line_of_cells_a_list_three_drives_and_transparent_a_block_between()
+    public void S19972_a_new_card_stands_a_line_of_cells_a_list_two_drives_and_transparent_a_block_between()
     {
         var kind = ModuleCatalog.Of(new WidgetId("drives"));
         foreach (var shows in Enum.GetValues<DrivesShows>())
         {
             Assert.Equal((300.0, HeadLayout.NaturalBand + ItemSize.Optimal(70, ItemGrid.Default())), (kind.SizingOf(new DrivesConfig { Shows = shows }).Natural.Width, kind.SizingOf(new DrivesConfig { Shows = shows }).Natural.Height));
-            Assert.Equal(HeadLayout.NaturalBand + 180, kind.SizingOf(new DrivesConfig { Shows = shows, Style = ItemStyle.List }).Natural.Height);
+            Assert.Equal(HeadLayout.NaturalBand + 120, kind.SizingOf(new DrivesConfig { Shows = shows, Style = ItemStyle.List }).Natural.Height);
         }
 
-        Assert.Equal(HeadLayout.NaturalBand + 200, kind.SizingOn(WidgetGround.Transparent, new DrivesConfig { Style = ItemStyle.List }).Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + 130, kind.SizingOn(WidgetGround.Transparent, new DrivesConfig { Style = ItemStyle.List }).Natural.Height);
 
         // [S-19900] [S-19940] A Grid and a Horizontal list are sized by the desktop icon cells the view draws.
         foreach (var style in new[] { ItemStyle.Grid, ItemStyle.RowList })
         {
             var natural = kind.SizingOf(new DrivesConfig { Style = style }).Natural;
-            Assert.Equal((240.0, HeadLayout.NaturalBand + 100), (natural.Width, natural.Height));
+            Assert.Equal((160.0, HeadLayout.NaturalBand + 100), (natural.Width, natural.Height));
         }
     }
 

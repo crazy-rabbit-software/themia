@@ -4,6 +4,7 @@ using Themia.Core.Settings;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
@@ -174,6 +175,9 @@ public sealed class WidgetGroundTests
                 var apart = kind.TransparentSizing is not null
                     && WidgetStyles.For(kind.Id).Single(s => s.Value == style).Name is not ("table" or "columns" or "chartColumns" or "curve")
                     && !(((config as IItemList)?.Arrangement ?? ItemStyle.List) == ItemStyle.Cells && ((IKitRows)config).Rows <= ItemLayout.GridColumns);
+
+                // [S-24632] Two that stand at the least height a list has are as high.
+                apart &= Math.Max(bare.Natural.Height, card.Natural.Height) > HeadForms.ListTall;
                 Assert.True(apart ? bare.Natural != card.Natural || bare.Max != card.Max : bare == card, $"{kind.Id} {style}");
             }
         }

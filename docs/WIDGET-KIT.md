@@ -1589,7 +1589,7 @@ running line or an event's row, look here: where a part does not fit, the shared
 - **The meters' frame** (`MeterFrame`, METERCARD [S-20950]..[S-20966]): the title bar from 100 x 90, a lead figure at Big 28
   with one line of what it means and its peak, then the graph, its legend, rows, the programs. A kind returns `MeterFacts` from
   its source's `Say`; one with a feed needs only `MeterCard`. Two directions are never added up (`MeterDirection`): two halves
-  on the same step with the same rows. Natural 300 x 130, no styles. For `cpu`, `gpu`, `memory`, `disk`, `diskRead`,
+  on the same step with the same rows. Natural 300 x 130 with a graph, 300 x 60 as a bar, 160 x 130 as a gauge ([S-24630], [S-24631]). For `cpu`, `gpu`, `memory`, `disk`, `diskRead`,
   `diskWrite`, `network`, `networkDownload`, `networkUpload`, `ping`, `battery`, `drive`.
 - **The answer frame** (`AnswerView`, ANSWER [S-21180]..[S-21189]): the forecast's title bar, from 160 x 130, its body and the message in its place. Its
   axis (`AnswerAxis`) and its words are the forecast curve's too.

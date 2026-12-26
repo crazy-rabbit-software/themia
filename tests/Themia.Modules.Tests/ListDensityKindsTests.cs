@@ -59,7 +59,11 @@ public sealed class ListDensityKindsTests
         // [S-19929] No rows to set: a new card stands its items, tasks over an add row.
         var sizing = kind.Sizing(config);
         var beside = kind.Id.Value switch { "tasks" => 30, _ => 0 };
-        return (sizing.Natural.Height - HeadLayout.NaturalBand - beside) / rows.Rows;
+
+        // [S-24632] A list of few rows stands at the least height a list has: the rows it holds whole, and some room.
+        return sizing.Natural.Height == HeadForms.ListTall
+            ? ItemSize.Optimal(ItemLayout.RowNatural(density), Grid) is var row && rows.Rows * row <= sizing.Natural.Height - HeadLayout.NaturalBand ? row : 0
+            : (sizing.Natural.Height - HeadLayout.NaturalBand - beside) / rows.Rows;
     }
 
     [Fact]

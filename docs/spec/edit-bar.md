@@ -1510,7 +1510,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   squared. they should also have their proper state, so if airplane mode is on or off for example it should properly
   show"*): every toggle and power button of the tab is square on the display's cells (`GalleryPiece.Square`,
   `GallerySizes.Squared`: as many DIPs down as across, to a cell, held to its sizing,
-  in every style) at both sizes it is shown, and kept at that size (no column stretches it). A quick toggle there reads this PC's
+  in every style but the switch, a line as it is new, [S-24635]) at both sizes it is shown, and kept at that size (no column stretches it). A quick toggle there reads this PC's
   own state as a placed card does (the gallery's preview host `ReadsLive`: `IWidgetSurface.ReadsLive`, the toggle's source
   read, never switched; no sample over it): airplane mode, Wi-Fi, Bluetooth and the rest as they are now. The power buttons
   have no state. Tests `WidgetGalleryPlacementTests.S16724_`.

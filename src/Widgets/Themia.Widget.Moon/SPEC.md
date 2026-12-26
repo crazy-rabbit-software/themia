@@ -18,7 +18,7 @@ Owning files: everything in this folder: `MoonModule.cs` (descriptor, view facto
   day, never by a clock time: the model is good to a day ([S-04]). Tests `MoonTests.S21262_`.
 - **[S-21266]** **The title bar** is the lists' own (`IHeaded`, root [S-20160]..), over a card of at least 100 by 60; its settings are
   the lists' lines.
-- **[S-21267]** **Size**: a new one 300 by 160 with its bar, 300 by 130 without (`MoonLayout.Sizing`); any other box is the card's.
+- **[S-21267]** **Size**: a new one 300 by 100 with its bar, 300 by 70 without (`MoonLayout.Sizing`); any other box is the card's.
   Tests `MoonTests.S21267_`.
 - **[S-3108]** Every option is on the properties menu ([S-3719]); there is no settings page: Appearance ([S-3723]) and the title bar's
   lines, then behind a divider **Location**, the sky's shared search ([S-3101], as the Sun's [S-3107]).

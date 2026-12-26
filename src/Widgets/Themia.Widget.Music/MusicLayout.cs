@@ -69,12 +69,12 @@ public static class MusicLayout
     /// <summary>The least the progress bar and a cover are worth drawing at.</summary>
     private const double LeastBar = FamilySpace.S2, LeastCover = 40;
 
-    /// <summary>[S-22640] A new card's size, its title bar with it: a system widget's, or a square cover over the rest.</summary>
+    /// <summary>[S-22640] [S-24631] A new card's size, its title bar with it: a low one, or a cover over the rest.</summary>
     public static WidgetSizing Natural(MusicStyle style, IReadOnlyCollection<MusicPart> shown, HeadConfig head)
     {
         ArgumentNullException.ThrowIfNull(shown);
         return Alone(shown) ? WidgetSizing.Of(AloneSide, AloneSide)
-            : HeadLayout.Over(style == MusicStyle.Cover && shown.Contains(MusicPart.Cover) ? WidgetSizing.Of(300, 300) : MeterLayout.Natural, head);
+            : HeadLayout.Over(style == MusicStyle.Cover && shown.Contains(MusicPart.Cover) ? WidgetSizing.Of(220, 220) : MeterLayout.Low, head);
     }
 
     /// <summary>[S-22640] What the title bar asks before it stands: under it the names with the buttons and the bar have their room; a cover alone has none.</summary>

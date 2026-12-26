@@ -44,9 +44,14 @@ public sealed class ScreenTimeModule : IWidgetModule
         Add = new(AddFolderId.System, 0, 10),
     };
 
-    /// <summary>[S-22650] A new one's size, every system widget's.</summary>
+    /// <summary>[S-22650] [S-24630] A new one's size, every system widget's in that look.</summary>
     internal static WidgetSizing Sizing(ScreenTimeConfig config)
-        => HeadLayout.Over(MeterLayout.Natural, config.Head);
+        => HeadLayout.Over(MeterLayout.NaturalIn(config.Style switch
+        {
+            ScreenTimeStyle.Bar => MeterStyle.Bar,
+            ScreenTimeStyle.Gauge => MeterStyle.Gauge,
+            _ => MeterStyle.Bars,
+        }), config.Head);
 
     /// <summary>[S-11502] The page: the shared hidden apps ([S-3323]).</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)

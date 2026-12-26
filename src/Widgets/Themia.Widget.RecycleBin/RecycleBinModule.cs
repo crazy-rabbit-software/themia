@@ -32,7 +32,7 @@ public sealed class RecycleBinModule : IWidgetModule
         Label = RecycleBinStr.WidgetsC_Location_RecycleBin.Local(),
         Description = RecycleBinStr.RecycleBin_Desc.Local(),
         Glyph = Glyphs.RecycleBin,
-        Sizing = config => HeadLayout.Over(MeterLayout.Natural, ((RecycleBinConfig)config).Head),
+        Sizing = config => HeadLayout.Over(MeterLayout.Slim, ((RecycleBinConfig)config).Head),
         Traits = WidgetTraits.None,
         Add = new(AddFolderId.Files, 0, 3),
     };

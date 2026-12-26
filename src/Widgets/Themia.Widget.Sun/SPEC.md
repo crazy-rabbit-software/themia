@@ -24,7 +24,7 @@ Owning files: everything in this folder: `SunModule.cs` (descriptor, view factor
   style, so the name is not read, and the properties menu has no Style choice ([S-6002]). Tests `SunTests.S21255_`.
 - **[S-21256]** **The title bar** is the lists' own (`IHeaded`, root [S-20160]..), over a card of at least 100 by 60; its settings
   are the lists' lines.
-- **[S-21257]** **Size**: a new one 300 by 160 with its bar, 300 by 130 without (`SunLayout.Sizing`); any other box is the card's.
+- **[S-21257]** **Size**: a new one 300 by 100 with its bar, 300 by 70 without (`SunLayout.Sizing`); any other box is the card's.
   Tests `SunTests.S21257_`.
 - **[S-15809]** **A cleared place keeps the face** ([S-2848], [S-1881]): the Debug state `noPlace` draws the sun with its place
   cleared; the card says what to do about it ([S-15814]).

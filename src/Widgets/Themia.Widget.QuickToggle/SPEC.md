@@ -65,7 +65,7 @@ Toggles line; the JSON context), `Localization/Locales/` (its own `QuickToggleSt
 - **[S-21048]** *(Replaced 2026-12-25 by [S-22801]: the owner took the whole card in the accent back as one of four, WR-192.)* A name that is no style is the first one, and that is logged ([S-6004]).
 - **[S-21049]** A refused click is said until the next press, the next reading, or for 10 seconds, whichever comes first (`SwitchIntent`).
 - **[S-21053]** *(Replaced 2026-12-25 by [S-22806].)*
-- **[S-21054]** Every target lands at 110×100 in every style, so a change of style never resizes a card.
+- **[S-21054]** Every target lands at 110×100 in every style but the switch, which is a line as Windows' own: 240×30 ([S-24635], the size the owner set in the gallery, where 110×100 drew a switch as large as the card). A change of style never resizes a card that stands ([S-20068]). Test `QuickToggleTests.S21054_`.
 - **[S-21055]** *(Replaced 2026-12-25 by [S-22803].)*
 - **[S-22800]** **Four layouts, each a style** (owner, 2026-12-25, WR-192, shown five beside the old look: *"i like multiple of them, make them into
   different layouts then: 1, 2, 4, 5"*): **Button** (the first), **Filled**, **Switch** and **Light bar**, of the same parts: the glyph, the name and one

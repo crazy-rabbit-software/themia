@@ -126,7 +126,7 @@ public sealed class CountdownShownTests
     public void S21530_it_has_one_design_its_own_name_and_none_without_a_target()
     {
         Assert.False(typeof(IStyled).IsAssignableFrom(typeof(CountdownConfig)));
-        Assert.Equal(new SizeDip(300, 130), TimeFrameLayout.Natural(new HeadConfig()).Natural);
+        Assert.Equal(new SizeDip(300, 60), new CountdownModule().Descriptor.Sizing(new CountdownConfig()).Natural);
         Assert.Equal(CountdownFormatter.Untitled(Locale.En), CountdownShown.Name(new CountdownConfig(), Locale.En));
         Assert.Null(CountdownShown.Of(new CountdownConfig(), Now, TimeZoneInfo.Utc, Locale.En));
         Assert.Equal(Now.AddDays(-2), ((CountdownConfig)To(Now).Clone()).Created);

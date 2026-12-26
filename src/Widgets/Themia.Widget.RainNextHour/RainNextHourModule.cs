@@ -21,7 +21,7 @@ namespace Themia.Widget.RainNextHour;
 public sealed class RainNextHourModule : IWidgetModule
 {
     /// <summary>[S-21200] A new card, its title bar in it.</summary>
-    private const double NaturalWidth = 300, NaturalHeight = 160;
+    private const double NaturalWidth = 300, NaturalHeight = 130;
 
     /// <summary>[S-2037] A click on the card opens MSN Weather's forecast for its place; nothing with no place.</summary>
     internal static CardOpen? Opens(WeatherConfig config, TemperatureUnit unit, Locale locale) => WeatherPages.Forecast(config, unit, locale);

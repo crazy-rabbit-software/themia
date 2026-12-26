@@ -1,8 +1,10 @@
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Bases.Message;
 using Themia.Sdk.Cards;
+using Themia.Sdk.Facts;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
@@ -15,8 +17,24 @@ namespace Themia.Sdk.Readings;
 /// </summary>
 public static partial class MeterLayout
 {
-    /// <summary>[S-20959] A new card: two with their gap are as tall as a list of eight thin rows.</summary>
+    /// <summary>[S-20959] A new card with a graph: two with their gap are as tall as a list of eight thin rows.</summary>
     public static readonly WidgetSizing Natural = WidgetSizing.Of(300, 130 - HeadLayout.NaturalBand);
+
+    /// <summary>[S-24630] A new card with one bar: the bar slim under its title bar. Any height more is only a thicker bar.</summary>
+    public static readonly WidgetSizing Slim = WidgetSizing.Of(300, 60 - HeadLayout.NaturalBand);
+
+    /// <summary>[S-24631] A new card with a low picture (an arc, a row of days or moons, a cover beside its buttons) and words that need its width.</summary>
+    public static readonly WidgetSizing Low = WidgetSizing.Of(300, 100 - HeadLayout.NaturalBand);
+
+    /// <summary>[S-24630] [S-24631] A new card in <paramref name="style"/>, without its title bar.</summary>
+    /// <param name="two">Whether it says two directions, whose words need a wider card than one figure's gauge.</param>
+    public static WidgetSizing NaturalIn(MeterStyle style, bool two = false) => style switch
+    {
+        MeterStyle.Bar => Slim,
+        MeterStyle.Gauge => two ? Low : WidgetSizing.Of(FactSizes.Gauge.Width, FactSizes.Gauge.Height - HeadLayout.NaturalBand),
+        MeterStyle.Rise => WidgetSizing.Of(120, 130 - HeadLayout.NaturalBand),
+        _ => Natural,
+    };
 
     /// <summary>
     /// [S-22601] What the title bar asks before it stands on a card <paramref name="width"/> by <paramref name="height"/>: room for the name and the

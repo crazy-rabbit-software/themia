@@ -295,7 +295,7 @@ module's `SPEC.md`), the habit tracker one ([S-20015], [S-22680]; its grid of we
 with five styles, each its own sizes ([S-11540], [S-11542]..[S-11547]). Tests: each module's, `OfficeRecipesTests` (the groups).
 
 - **[S-11520]** **Screen time**, a ready-made group (`ReadyMadeGroups.ScreenTime`, home System): `screenTime` (300 × 130) over
-  `screenTimeApps` for the week (`{ "period": "Week" }`, 300 × 330), one column, one panel. Each box is its widget's natural.
+  `screenTimeApps` for the week (`{ "period": "Week" }`, 300 × 220), one column, one panel. Each box is its widget's natural.
 
 ## Meter framework and memory
 

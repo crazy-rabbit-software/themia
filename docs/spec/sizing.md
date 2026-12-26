@@ -256,6 +256,15 @@ range from before 2026-12-23, only its natural stands: [S-20600] wins.
   third as a line today). Tests `KitRowsTests.S11400_`.
 - **[S-2441]** Every kind's sizing holds, for its defaults and every style: its natural positive, finite and a size it takes
   (`WidgetSizing.Problems`, checked over the registry).
+- **[S-24630]** **A new card with one bar is slim**: 300 x 60 with its title bar, the bar 14 (`MeterLayout.Slim`; owner, 2026-12-26: "what i dont like is when the progress
+  bars show up really big, the widgets in the default state should be kept to a size where the progress bar or also graph is not scaled to such a big size already"; "in general
+  the widgets are designed for smaller sizes"). Every Bar style, the volume, the brightness, the focus session, the pomodoro, the countdown, the Recycle Bin, a drive's strips
+  and screen time's split bar. Natural is what a kind is designed for and a user would keep; larger is the user's. Tests `NaturalSizeTests.S24630_`.
+- **[S-24631]** **So is every other picture**: a new **gauge** of one figure is the single metrics' 160 x 130, one of two directions 300 x 100, as its words need the width; a
+  **low picture** 300 x 100 (`MeterLayout.Low`: the sun's and the air's arc, the moon's phases, an alarm's days, the stopwatch's laps, the player's Side, the date's Week); a
+  graph over time keeps 300 x 130 and the rain of the next hour is as high. So cards put side by side are 60, 100 or 130 high. Tests `NaturalSizeTests.S24631_`.
+- **[S-24632]** **A new list is a list**, with its title bar and without: a kind whose cards hold few items is never lower than the least list ([S-21610], `HeadForms.Listed`),
+  which draws one item alone. A new list of drives stands two, what most PCs have. Tests `NaturalSizeTests.S24632_`.
 - **[S-11800]** **One path.** A kind states its natural ([S-2438]) and its content; how large a face is drawn and how
   many of the same item stand in a row or a column follow the card ([S-14410]; [S-2449] retired); what a box too small
   for everything leaves out, and brings back when it is large, is its base's forms ([S-20602]), a list of data in the
@@ -839,7 +848,7 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   decimal from a gigabyte on. Under half a kilobyte a second is nothing: written "0 MB/s" and at rest (`MeterWords.AtRest`).
 - **[S-20958]** **The card** (`MeterFrame`, `MeterPanel`): the lists' title bar, without search, over the body one rule lays (`MeterLayout.Fit`), every part on
   the family's steps and on whole DIPs, none on another at any size.
-- **[S-20959]** **Names and figures.** Natural 300 x 130. A figure stands whole wherever words stand; a name is said whole, else in a shorter wording
+- **[S-20959]** **Names and figures.** Natural 300 x 130 with a graph, in the other styles [S-24630], [S-24631]. A figure stands whole wherever words stand; a name is said whole, else in a shorter wording
   (`MeterNames`), cut only before the short one it ends in, with three letters left; more room never says less of it.
 - **[S-20960]** **The figure beside the title**: in the longest wording that is whole, held at its widest, so neither follows the value; the brief unit
   ("3.4 M") stands only where the whole one has no room even without the chevron, and a shorter name where the figure has none beside the longer one

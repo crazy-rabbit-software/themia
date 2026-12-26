@@ -32,6 +32,16 @@ public sealed class ScreenTimeAppsKindTests
     }
 
     [Fact]
+    public void S24633_a_new_card_is_as_high_as_its_style_is_read_by()
+    {
+        static SizeDip Of(ScreenTimeAppsStyle style) => Apps.Sizing(new ScreenTimeAppsConfig { Style = style }).Natural;
+        Assert.All(Enum.GetValues<ScreenTimeAppsStyle>(), s => Assert.Equal(300, Of(s).Width));
+        Assert.Equal(
+            (220d, 180d, 210d, 60d, 100d, 180d),
+            (Of(ScreenTimeAppsStyle.Bars).Height, Of(ScreenTimeAppsStyle.Columns).Height, Of(ScreenTimeAppsStyle.List).Height, Of(ScreenTimeAppsStyle.Split).Height, Of(ScreenTimeAppsStyle.Gauge).Height, Of(ScreenTimeAppsStyle.Areas).Height));
+    }
+
+    [Fact]
     public void S7402_it_stands_to_screen_time_as_top_processes_to_cpu()
     {
         var cpu = new CpuModule().Descriptor.Add!;

@@ -46,7 +46,7 @@ Owning files: everything in this folder: `DateModule.cs` (descriptor, natural si
 - **[S-23000]** **Year ring**: twelve arcs, the months past faded, this one filled up to today, round the day and its weekday, the day alone where that has no room.
 - **[S-23001]** **Three rings**: how far the year, the month and the week are, named beside or under them; in a small card the day in their middle. A year is 100% on its last day alone.
 - **[S-10802]** **No Size** (owner, 2026-11-20: "the size should not be settable, it is set by the size of the
-  widget"; [S-2449] retired). A new card (`DateModule.Natural`): Written 300 x 60, Page 110 x 100, Numbers 200 x 60; the drawn ones between 120 x 120 and 300 x 130, One line 220 x 50. No menu lines of its own.
+  widget"; [S-2449] retired). A new card (`DateModule.Natural`): Written 300 x 60, Page 110 x 100, Numbers 200 x 60; the drawn ones between 120 x 120 and 300 x 130, One line 220 x 50, Week 300 x 100 (root [S-24631]). No menu lines of its own.
 - **[S-21476]** **The date's plan** (`DateFace`, in the SDK, pure): each style's face for a card's width and height, every place a whole DIP and every size one
   of the family's steps, never scaled; the form that says most, and of those the one with the largest step. **Written** stands at the left, its lines from the top
   inset with bare room at the foot (one line, and the small weekday over the day, in the middle; Page and Numbers in the middle too): in a card under 60 high the

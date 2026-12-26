@@ -2,6 +2,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
+using Themia.Sdk;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Xunit;
@@ -142,12 +143,13 @@ public sealed class AirQualityTests
         => Assert.Equal(fraction, AirQualityRules.ScalePosition(scale, index), 6);
 
     [Fact]
-    public void S21239_a_new_card_is_300_by_160_and_30_lower_without_its_bar()
+    public void S21239_a_new_card_is_300_by_60_and_30_lower_without_its_bar()
     {
         var config = new AirQualityConfig();
-        Assert.Equal((300, 160), (AirLayout.Sizing(config).Natural.Width, AirLayout.Sizing(config).Natural.Height));
+        Assert.Equal((300, 60), (AirLayout.Sizing(config).Natural.Width, AirLayout.Sizing(config).Natural.Height));
         config.Head.Place = HeadPlace.Hidden;
-        Assert.Equal((300, 130), (AirLayout.Sizing(config).Natural.Width, AirLayout.Sizing(config).Natural.Height));
+        Assert.Equal((300, 30), (AirLayout.Sizing(config).Natural.Width, AirLayout.Sizing(config).Natural.Height));
+        Assert.Equal(new SizeDip(300, 100), AirLayout.Sizing(new AirQualityConfig { Style = MeterStyle.Gauge }).Natural);
         var copy = Assert.IsType<AirQualityConfig>(config.Clone());
         Assert.NotSame(config.Head, copy.Head);
         Assert.Equal(HeadPlace.Hidden, copy.Head.Place);

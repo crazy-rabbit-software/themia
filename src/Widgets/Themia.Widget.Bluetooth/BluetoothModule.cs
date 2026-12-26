@@ -70,7 +70,7 @@ public sealed class BluetoothDeviceModule : IWidgetModule
         Label = BluetoothStr.Bluetooth_Device_Label.Local(),
         Description = BluetoothStr.Bluetooth_Device_Desc.Local(),
         Glyph = Glyphs.Bluetooth,
-        Sizing = static c => HeadLayout.Over(MeterLayout.Natural, ((BluetoothDeviceConfig)c).Head),
+        Sizing = static c => HeadLayout.Over(MeterLayout.NaturalIn(((BluetoothDeviceConfig)c).Style), ((BluetoothDeviceConfig)c).Head),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDevice], [LinkTopicId.HoveredDevice]),
         Add = new(AddFolderId.Devices, 1, 1),

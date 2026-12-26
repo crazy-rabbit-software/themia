@@ -146,7 +146,7 @@ public sealed class AlarmShownTests
     public void S21520_it_has_one_design_and_keeps_where_its_title_bar_stands()
     {
         Assert.False(typeof(IStyled).IsAssignableFrom(typeof(AlarmConfig)));
-        Assert.Equal(new SizeDip(300, 130), TimeFrameLayout.Natural(new HeadConfig()).Natural);
+        Assert.Equal(new SizeDip(300, 100), new AlarmModule().Descriptor.Sizing(new AlarmConfig()).Natural);
         var config = new AlarmConfig();
         config.Head.Place = HeadPlace.Hidden;
         Assert.Equal(HeadPlace.Hidden, ((AlarmConfig)config.Clone()).Head.Place);

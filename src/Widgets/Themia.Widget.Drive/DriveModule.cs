@@ -94,7 +94,8 @@ public sealed class DriveModule : IWidgetModule
         Label = OneDriveKinds.Drive.Label,
         Description = OneDriveKinds.Drive.Description,
         Glyph = OneDriveKinds.Drive.Glyph,
-        Sizing = config => HeadLayout.Over(MeterLayout.Natural, ((DriveConfig)config).Head),
+        // [S-24630] A drive's bars are its share in strips, no history: one slim bar as the Bar is.
+        Sizing = config => HeadLayout.Over(MeterLayout.NaturalIn(((DriveConfig)config).Style is MeterStyle.Bars ? MeterStyle.Bar : ((DriveConfig)config).Style), ((DriveConfig)config).Head),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredDrive]),
         Add = new(AddFolderId.Devices, 2, OneDriveKinds.Drive.Rank),

@@ -114,9 +114,9 @@ public sealed class MusicConfigTests
             return (natural.Width, natural.Height);
         }
 
-        Assert.Equal((300d, 130d), Of(new MusicConfig()));
-        Assert.Equal((300d, 330d), Of(new MusicConfig { Style = MusicStyle.Cover }));
-        Assert.Equal((300d, 130d), Of(new MusicConfig { Style = MusicStyle.Cover, HiddenParts = [MusicPart.Cover] }));
+        Assert.Equal((300d, 100d), Of(new MusicConfig()));
+        Assert.Equal((220d, 250d), Of(new MusicConfig { Style = MusicStyle.Cover }));
+        Assert.Equal((300d, 100d), Of(new MusicConfig { Style = MusicStyle.Cover, HiddenParts = [MusicPart.Cover] }));
         Assert.Equal((160d, 160d), Of(new MusicConfig { HiddenParts = Hiding(MusicPart.Cover) }));
     }
 

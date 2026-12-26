@@ -16,7 +16,7 @@ menu lines, JSON context), `FocusSessionConfig.cs` (length, do not disturb), `Fo
 `tests/Themia.Modules.Tests`); its config under the root's length rule is the module host's
 `WindowsPanelsHostTests`. The card is the timers' ([S-21510]..[S-21518]).
 
-- **[S-4420]** Kind `focusSession`, add menu Time ([S-3511]), 300×130, glyph Karpo's focus
+- **[S-4420]** Kind `focusSession`, add menu Time ([S-3511]), 300×60 (root [S-24630]), glyph Karpo's focus
   target (F272). Config: `Minutes` (5–240, default 30, Windows' own) and `DoNotDisturb` (default on);
   a length out of range in a hand-edited file is pulled into it and logged.
 - **[S-4426]**, **[S-11305]**, **[S-18706]** *(Retired: the ladder by the tile's size, the timers' sized face with its Ring, one item on the bases
@@ -31,7 +31,7 @@ menu lines, JSON context), `FocusSessionConfig.cs` (length, do not disturb), `Fo
   be refused ([S-21572]).
 - **[S-21575]** **The timers' card** (root [S-21510]; WR-197): the title bar says "Focus session", "Focus" where that has no room, and the time
   left (its length, quiet, before it runs); after the name when it ends (root [S-24107]); the bar, alone under it, is the time gone. It ticks by the second only while a session runs. A
-  new card is 300 by 130 with its title bar. Tests `FocusSessionCardTests.S21575_`.
+  new card is 300 by 60 with its title bar. Tests `FocusSessionCardTests.S21575_`.
 - **[S-23304]** **Start and End stand in the title bar** (root [S-23301]; WR-230), at the right after the time. Windows' own session, which Themia cannot
   end, has neither. Test `FocusSessionCardTests.S23304_`.
 - **[S-21576]** **Whole at every size** (root [S-21512]) and **the box alone decides what stands** (root [S-21549]), in every state. Tests `FocusSessionCardTests.S21576_`.

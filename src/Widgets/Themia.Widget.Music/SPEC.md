@@ -23,8 +23,8 @@ page's picture), `Preview/` (Debug renders: `--state sample|playing|noArt|long|i
 `tests/Themia.Modules.Tests`); its config under the root's rules is the module host's `MusicHostTests`, the owner's desktop
 folding back `ResetFoldTests`.
 
-- **[S-16500]** **One widget, two styles** (`MusicConfig.Style`, `MusicStyle`, `"style": "side"`; [S-6000]): **Side** (a new card's, 300 x 130:
-  the cover at the left, the artist, the buttons and the progress bar beside it) and **Cover** (300 x 300 under the title bar: the cover from side to
+- **[S-16500]** **One widget, two styles** (`MusicConfig.Style`, `MusicStyle`, `"style": "side"`; [S-6000]): **Side** (a new card's, 300 x 100:
+  the cover at the left, the artist, the buttons and the progress bar beside it) and **Cover** (220 x 250 new, root [S-24631]: the cover from side to
   side over them). It reads the session through one `NowPlayingFeed` for the whole widget: one media session, one snapshot, everything at the same
   moment. Tests `MusicConfigTests.S16500_`.
 - **[S-21080]** **The cut styles** (2026-12-23, WR-172): a saved **Stacked** or **Full art** loads as Cover, a **Strip** as Side

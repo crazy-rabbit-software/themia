@@ -46,7 +46,7 @@ public sealed class RainNextHourTests
         Assert.Equal([ChartType.Bars, ChartType.Area, ChartType.Line], ((IChartLooks)config).ChartTypes);
         config.Head.Title = "Out";
         Assert.Equal("Out", ((RainNextHourConfig)config.Clone()).Head.Title);
-        Assert.Equal((300, 160), (Kind.Sizing(config).Natural.Width, Kind.Sizing(config).Natural.Height));
+        Assert.Equal((300, 130), (Kind.Sizing(config).Natural.Width, Kind.Sizing(config).Natural.Height));
         Assert.Empty(Kind.Sizing(config).Problems());
         Assert.Equal("When rain starts or stops, in 15-minute steps", Kind.Describe(Locale.En));
     }

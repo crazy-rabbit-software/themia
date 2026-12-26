@@ -49,8 +49,8 @@ public sealed class DrivesConfig : WidgetConfig, IReadsSystem, IItemListLayout, 
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
-    /// <summary>[S-19929] How many drives a new card stands; its size alone decides how many are seen (WR-124).</summary>
-    int IKitRows.Rows => ItemLayout.DefaultRows;
+    /// <summary>[S-19929] [S-24632] How many drives a new card stands, what most PCs have; its size alone decides how many are seen (WR-124).</summary>
+    int IKitRows.Rows => 2;
 
     /// <summary>[S-22710] The list types the owner chose, a new widget's first (WR-193), then the ones it had before.</summary>
     IReadOnlyList<StyleOption> IItemListLayout.Kinds => KindsOffered;

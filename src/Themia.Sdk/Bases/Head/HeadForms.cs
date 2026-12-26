@@ -67,6 +67,13 @@ public static class HeadForms
         return Holds(ListWide, Math.Min(ListTall, least)) || (!across && Holds(NarrowWide, NarrowTall));
     }
 
+    /// <summary>[S-24632] A new list's card, tall enough to be a list (<see cref="IsList"/>) where it stands few items: a lower one would draw one of them alone.</summary>
+    public static WidgetSizing Listed(WidgetSizing sizing)
+    {
+        ArgumentNullException.ThrowIfNull(sizing);
+        return WidgetSizing.Of(sizing.Natural.Width, Math.Max(sizing.Natural.Height, ListTall));
+    }
+
     /// <summary>
     /// [S-22720] Whether a box holds a title bar and the same rows a larger one has: from 110 wide and as high as both, at most 100. A list whose small card is the list
     /// itself draws its small face (<see cref="Themia.Sdk.Lists.ListFace"/>) only under that.
@@ -84,7 +91,10 @@ public static class HeadForms
     /// <summary>[S-22722] Whether the bar of a list that says its count keeps its search in a card this wide: a narrower one has the room for one of the two.</summary>
     public static bool HasSearch(double width) => width + LayoutMath.Tolerance >= ListWide;
 
-    private const double ListWide = 160, ListTall = 100, NarrowWide = 110, NarrowTall = 200;
+    private const double ListWide = 160, NarrowWide = 110, NarrowTall = 200;
+
+    /// <summary>[S-21610] The least a list is high; a new one never lower ([S-24632]).</summary>
+    public const double ListTall = 100;
 
     /// <summary>
     /// The form of a box <paramref name="width"/> by <paramref name="height"/>: the bar <paramref name="band"/> high (0: hidden) with

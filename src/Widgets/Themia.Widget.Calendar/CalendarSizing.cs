@@ -33,10 +33,13 @@ public static class CalendarSizing
         return Math.Max(1, Math.Round(Math.Max(0, dips) * s, MidpointRounding.AwayFromZero)) / s;
     }
 
-    /// <summary>[S-23340] A new day: its title bar over six events, as wide as the agenda.</summary>
-    public const int NaturalDayRows = 6;
+    /// <summary>
+    /// [S-24634] A new day: a working day's whole length under its title bar, an event of the whole day, four with their gaps between and the line of now,
+    /// as wide as the agenda: 300 by 420.
+    /// </summary>
+    private const double DayHeight = 390;
 
-    public static WidgetSizing DaySizing() => WidgetSizing.Of(AgendaWidth, NaturalDayRows * ItemSize.Optimal(EventEntryLayout.Tall, ItemGrid.Default()));
+    public static WidgetSizing DaySizing() => WidgetSizing.Of(AgendaWidth, DayHeight);
 
     /// <summary>[S-22920] A new week: 770 by 430 with the title bar, as blocks 300 by 230.</summary>
     public static WidgetSizing WeekSizing(CalendarWeekConfig config)

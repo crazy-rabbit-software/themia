@@ -330,7 +330,7 @@ public static class ReadyMadeGroups
     public static ReadyMadeGroup ScreenTime { get; } = new("screenTime", Str.Groups_Recipe_ScreenTime, Str.Groups_Recipe_ScreenTimeAbout, Glyphs.ScreenTime, AddFolderId.System,
     [
         new("screenTime", new(0, 0, 300, 130)),
-        new("screenTimeApps", new(0, 130, 300, HeadLayout.NaturalBand + 300), Config: """{ "period": "Week" }"""),
+        new("screenTimeApps", new(0, 130, 300, HeadLayout.NaturalBand + 190), Config: """{ "period": "Week" }"""),
     ]) { Starter = 5 };
 
     /// <summary>[S-21960] A single metric's height in a group: the one line, a fact that does not move and one that does alike.</summary>

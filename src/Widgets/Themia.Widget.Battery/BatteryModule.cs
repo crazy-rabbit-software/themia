@@ -35,7 +35,7 @@ public sealed class BatteryModule : IWidgetModule
         Label = BatteryStr.Widget_Battery_Label.Local(),
         Description = BatteryStr.Shell_Meters_BatteryDescription.Local(),
         Glyph = Glyphs.Battery,
-        Sizing = config => HeadLayout.Over(MeterLayout.Natural, ((BatteryConfig)config).Head),
+        Sizing = config => HeadLayout.Over(MeterLayout.NaturalIn(((BatteryConfig)config).Style), ((BatteryConfig)config).Head),
         Traits = WidgetTraits.None,
         Links = LinkUse.None,
         Add = new(AddFolderId.Devices, 0, 0),

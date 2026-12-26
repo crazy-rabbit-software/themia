@@ -336,10 +336,10 @@ public sealed class WidgetGalleryPlacementTests
         Assert.Equal("lock", order[0]);
         Assert.Equal([false, true], power.Take(2).Select(p => p.Least));
 
-        // Square on the display's cells: as many DIPs down as across, to a cell, in every style.
+        // Square on the display's cells: as many DIPs down as across, to a cell, in every style; the switch is a line ([S-24635]).
         var (cols, rows) = GridGeometry.GridDims(screen);
         var (pw, ph) = (screen.Width / cols, screen.Height / rows);
-        foreach (var piece in quick.Pieces)
+        foreach (var piece in quick.Pieces.Where(p => SizeFit.Of(p.Pick!.Value, p.Style).Natural is var n && n.Width <= GallerySizes.SquareLook * n.Height))
         {
             var asked = sizes.Of(piece);
             Assert.True(Math.Abs((asked.W * pw) - (asked.H * ph)) <= Math.Max(pw, ph) + 1e-9, $"{piece.Key}: {asked.W}x{asked.H} cells is {asked.W * pw}x{asked.H * ph} DIPs");
