@@ -5,117 +5,74 @@
       "width": 96,
       "sections": [
         {
-          "title": "Folder",
           "widgets": [
             {
               "pick": "folder",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 26,
-              "h": 30
+              "h": 39
             },
             {
               "pick": "folder",
               "style": "grid",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 27,
               "y": 0,
               "w": 26,
-              "h": 30
+              "h": 39
             },
             {
               "pick": "folder",
               "style": "details",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 54,
               "y": 0,
               "w": 42,
-              "h": 30
+              "h": 39
             }
           ]
         },
         {
-          "title": "Recent files",
           "widgets": [
             {
               "pick": "recentFiles",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 26,
-              "h": 28
+              "h": 39
             },
             {
               "pick": "recentFiles",
               "style": "grid",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 27,
               "y": 0,
               "w": 26,
-              "h": 28
+              "h": 39
             },
             {
               "pick": "recentFiles",
               "style": "details",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 54,
               "y": 0,
               "w": 42,
-              "h": 28
+              "h": 39
             }
           ]
         },
         {
-          "title": "Recycle Bin",
           "widgets": [
             {
               "pick": "recycleBin",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 26,
-              "h": 18
+              "h": 16
             },
             {
               "pick": "recycleBin",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 27,
               "y": 0,
               "w": 69,
-              "h": 18
+              "h": 16
             }
           ]
         }
@@ -125,88 +82,56 @@
       "width": 49,
       "sections": [
         {
-          "title": "File query",
           "widgets": [
             {
               "pick": "fileQuery",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 24,
-              "h": 24
+              "h": 27
             },
             {
               "pick": "fileQuery",
               "style": "grid",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 25,
               "y": 0,
               "w": 24,
-              "h": 24
+              "h": 27
             },
             {
               "pick": "fileQuery",
               "style": "details",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
-              "y": 25,
+              "y": 28,
               "w": 49,
-              "h": 24
+              "h": 30
             }
           ]
         },
         {
-          "title": "Fence",
           "widgets": [
             {
               "pick": "fence",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 24,
-              "h": 20
+              "h": 23
             },
             {
               "pick": "fence",
               "style": "list",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 25,
               "y": 0,
               "w": 24,
-              "h": 20
+              "h": 23
             },
             {
               "pick": "fence",
               "style": "rowList",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
-              "y": 21,
+              "y": 24,
               "w": 49,
-              "h": 10
+              "h": 13
             }
           ]
         }

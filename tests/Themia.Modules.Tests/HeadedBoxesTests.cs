@@ -83,7 +83,7 @@ public sealed class HeadedBoxesTests
             }
         }
 
-        Assert.True(judged >= 15, $"{judged} judged");
+        Assert.True(judged >= 17, $"{judged} judged");
     }
 
     [Fact]

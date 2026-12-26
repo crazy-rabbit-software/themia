@@ -2,144 +2,108 @@
   "titles": false,
   "columns": [
     {
-      "width": 52,
+      "width": 53,
       "sections": [
         {
-          "title": "Stock",
           "widgets": [
             {
               "pick": "stock/stock",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
-              "w": 52,
-              "h": 27
+              "w": 53,
+              "h": 32
             },
             {
               "pick": "stock/stock",
               "config": {
-                "head": {
-                  "place": "Hidden"
-                },
                 "chart": "Area"
               },
               "x": 0,
-              "y": 28,
+              "y": 33,
               "w": 17,
-              "h": 20
+              "h": 24
             },
             {
               "pick": "stock/stock",
               "config": {
-                "head": {
-                  "place": "Hidden"
-                },
                 "chart": "Line"
               },
               "x": 18,
-              "y": 28,
-              "w": 16,
-              "h": 20
+              "y": 33,
+              "w": 17,
+              "h": 24
             },
             {
               "pick": "stock/stock",
               "config": {
-                "head": {
-                  "place": "Hidden"
-                },
                 "chart": "Bars"
               },
-              "x": 35,
-              "y": 28,
+              "x": 36,
+              "y": 33,
               "w": 17,
-              "h": 20
+              "h": 24
             }
           ]
         }
       ]
     },
     {
-      "width": 51,
+      "width": 53,
       "sections": [
         {
-          "title": "Exchange rate",
           "widgets": [
             {
               "pick": "stock/exchangeRate",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
-              "w": 51,
-              "h": 27
+              "w": 53,
+              "h": 32
             },
             {
               "pick": "stock/exchangeRate",
               "config": {
-                "head": {
-                  "place": "Hidden"
-                },
                 "chart": "Area"
               },
               "x": 0,
-              "y": 28,
-              "w": 16,
-              "h": 20
+              "y": 33,
+              "w": 17,
+              "h": 24
             },
             {
               "pick": "stock/exchangeRate",
               "config": {
-                "head": {
-                  "place": "Hidden"
-                },
                 "chart": "Line"
               },
-              "x": 17,
-              "y": 28,
+              "x": 18,
+              "y": 33,
               "w": 17,
-              "h": 20
+              "h": 24
             },
             {
               "pick": "stock/exchangeRate",
               "config": {
-                "head": {
-                  "place": "Hidden"
-                },
                 "chart": "Candles"
               },
-              "x": 35,
-              "y": 28,
-              "w": 16,
-              "h": 20
+              "x": 36,
+              "y": 33,
+              "w": 17,
+              "h": 24
             }
           ]
         }
       ]
     },
     {
-      "width": 40,
+      "width": 37,
       "sections": [
         {
-          "title": "Feed",
           "widgets": [
             {
               "pick": "rss",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
-              "w": 40,
-              "h": 48
+              "w": 37,
+              "h": 57
             }
           ]
         }
