@@ -208,8 +208,8 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    /// <summary>[S-1005] The overlay goes under the widgets: they crash into the black, not behind it.</summary>
-    private void MountOverlay(FrameworkElement overlay) => _root.Children.Insert(0, overlay);
+    /// <summary>[S-1005] The overlay goes under the widgets: they crash into the black, not behind it. [S-24435] Over the view's picture.</summary>
+    private void MountOverlay(FrameworkElement overlay) => _root.Children.Insert(_root.Children.IndexOf(_ground) + 1, overlay);
 
     private void OnShowEnded(MotionShow show)
     {

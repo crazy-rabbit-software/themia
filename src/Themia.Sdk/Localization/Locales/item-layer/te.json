@@ -8,6 +8,7 @@
   "shell.fill.image": "నేపథ్య చిత్రం",
   "shell.fill.imageChoose": "చిత్రాన్ని ఎంచుకో…",
   "shell.fill.imageRemove": "చిత్రాన్ని తీసివేయి",
+  "shell.fill.imageUnusable": "ఈ చిత్రాన్ని తెరవడం సాధ్యం కాదు. బదులుగా Windows డెస్క్‌టాప్ నేపథ్యం కనిపిస్తుంది.",
   "shell.ground.card": "కార్డ్",
   "shell.ground.needsCard": "లేఅవుట్ ట్యాబ్‌లో నేపథ్యం కార్డ్‌కు సెట్ అయి ఉండాలి",
   "shell.ground.noCards": "విడ్జెట్ నేపథ్యం పారదర్శకంగా ఉంది: కార్డ్ లేదు"

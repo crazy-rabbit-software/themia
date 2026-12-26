@@ -1,6 +1,8 @@
 using Themia.App.Services;
+using Themia.App.Shell.Config;
 using Themia.Core.Model;
 using Themia.Core.Settings;
+using Themia.Core.Widgets;
 
 namespace Themia.App.Shell;
 
@@ -47,5 +49,9 @@ internal sealed partial class DesktopWindow
         public void Delete(string viewId) => surface.SwitchFromPress(() => Host.DeleteView(viewId));
 
         public void Reorder(string viewId, string targetId) => Host.ReorderView(viewId, targetId);
+
+        public void PickImage(Action<string> chosen) => _ = FolderBrowse.PickFileAsync(BackgroundImage.Extensions, chosen);
+
+        public bool ImageUnusable(string path) => AppServices.PictureFiles.Unusable(path);
     }
 }

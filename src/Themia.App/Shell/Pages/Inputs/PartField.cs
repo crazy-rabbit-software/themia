@@ -11,6 +11,7 @@ using Themia.Core.Settings;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Windows.System;
+using P = Themia.Sdk.Kit.ShellMetrics.Page;
 using static Themia.App.Shell.RowFrame;
 
 namespace Themia.App.Shell;
@@ -19,12 +20,28 @@ namespace Themia.App.Shell;
 internal static class PartField
 {
     /// <summary>
-    /// [S-3549] [S-3732] One of the user's own things: its icon and name, its icon buttons at its end (their
+    /// [S-3549] [S-3732] One of the user's own things: its icon and name, what it holds ([S-24433]), its icon buttons at its end (their
     /// keys work while it has the keyboard: F2, Delete), dragged up or down, or Ctrl+Up / Down, to reorder.
     /// </summary>
     public static ContentControl Row(IInputPage page, PageRow row)
     {
         var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Fluent.Space1 };
+        if (row.Shows?.Invoke() is FrameworkElement shows)
+        {
+            shows.VerticalAlignment = VerticalAlignment.Center;
+            shows.Margin = new Thickness(0, 0, Fluent.Space1, 0);
+            tools.Children.Add(shows);
+        }
+
+        if (row.Value is { Length: > 0 } value)
+        {
+            var said = Said(value, FamilyType.Body, row.Disabled);
+            said.Margin = new Thickness(0, 0, P.Label - Fluent.Space1, 0);
+            said.MaxWidth = P.SlideWordsMost;
+            said.TextTrimming = TextTrimming.CharacterEllipsis;
+            tools.Children.Add(said);
+        }
+
         foreach (var tool in row.Tools ?? [])
         {
             tools.Children.Add(ToolButton(page, row, tool, inside: row.Inside));

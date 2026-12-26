@@ -986,6 +986,29 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   **Remove image** (there only while a selected widget has one, [S-20354]). Both apply to every selected widget in one undo step
   (`QuickSet.SetBackgroundImage`; a path that breaks [S-6591] changes nothing). The three labels are
   English only so far.
+- **[S-24433]** **A view's own background image** (owner, 2026-12-26: "for every view you should be able to optionally set a background
+  image"): `ViewState.BackgroundImage`, a picture file's full path, none by default. While a display shows the view, the surface draws the
+  picture over the whole display, cropped to fill it and centred (Windows' Fill), under everything else: the cards, the icons, the edit
+  grid. Windows' own wallpaper is never changed. The path keeps the widgets' rule ([S-6591], `ViewOps.SetBackgroundImage`, repaired
+  loudly on load) and is copied with the view, exported, and one undo step. Set in the view's card ([S-2313]): the row **Background
+  image** shows the picture small and its file's name, **Choose an image…** (the widgets' picker, [S-6593]) and **Remove image** as its
+  two buttons. A new view has none. The picture is content of the transparent surface (`DesktopWindow.Background.cs`), never its
+  backdrop, which would turn the desktop black ([S-27]); nothing is drawn until it is read. The surface is cut to the work area
+  ([S-851]), so a see-through taskbar goes on showing Windows' wallpaper, and so does a display whose widgets are paused ([S-24261]).
+  Tests `ViewsMenuTests.S24433_`, `ViewIconLookTests.S24433_`; `--check view-background`.
+- **[S-24434]** **A picture that cannot be shown** (gone, not readable, no picture): the desktop shows as Windows has it, the log says why, the
+  choice stays, and its row says so under its name. Whether the file is there is asked again, off the UI thread, whenever the Views page
+  is drawn (`PictureFiles`): back again, it is drawn again on every display that shows the view; one that did not decode is given
+  another chance when it was written anew. Test `ViewsMenuTests.S24434_`.
+- **[S-24435]** **The cards stand on what is drawn**: frost, glass, the light the glass reads, the Appearance preview and the gallery's well take
+  the view's picture as they take Windows' ([S-2112]; `DesktopWindow.Backdrop`). Another picture, a view switched to with another or
+  with none, fades in over the one before in the time of the user's view-change intro (at once with animations off), once it is read;
+  the frost changes in the same frame, never before it. The intros' black lies over it ([S-1005]). In add-view mode it is away, as a new
+  view has none ([S-24398]).
+- **[S-24436]** **A picture is in memory once and only while a display shows it**: read at the display's own size in the wallpaper's strips
+  ([S-24300]), one copy for every display of that size (`Backdrops.For(display, path)`), the gallery's well included. Its blurred copy
+  takes the place of Windows' ([S-2118]). Both go when the last display that shows them switches away, pauses or closes
+  (`Backdrops.LetGo`).
 - **[S-20050]** **A widget stands on its card or on nothing** (owner, 2026-12-22, WR-126: *"into the styles for the clock you
   should add the possibility to select card or with the background as style. the same selector should actually be added to the
   other list widgets as well ... this setting should basically be added to all the widgets"*): `WidgetGround`, **Card** or

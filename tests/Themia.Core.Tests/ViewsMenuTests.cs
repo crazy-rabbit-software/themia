@@ -73,6 +73,21 @@ public sealed class ViewsMenuTests
         public void Reorder(string viewId, string targetId) => Log.Add($"reorder {viewId} {targetId}");
 
         public void Show(string viewId) => Log.Add("show " + viewId);
+
+        /// <summary>What the picker gives; null: cancelled.</summary>
+        public string? Picked { get; set; }
+
+        public HashSet<string> Gone { get; } = [];
+
+        public void PickImage(Action<string> chosen)
+        {
+            if (Picked is { } path)
+            {
+                chosen(path);
+            }
+        }
+
+        public bool ImageUnusable(string path) => Gone.Contains(path);
     }
 
     private static readonly string Work = ViewsMenu.Keys.View("work");
@@ -133,11 +148,11 @@ public sealed class ViewsMenuTests
     }
 
     [Fact]
-    public void S2313_opened_a_view_holds_name_icon_colour_and_its_desktop_icons()
+    public void S2313_opened_a_view_holds_name_icon_colour_and_its_desktop_icons_and_its_picture()
     {
         var host = new FakeHost();
         string[] own = [ViewsMenu.Keys.Name("work"), ViewsMenu.Keys.Icon("work"), ViewsMenu.Keys.Colour("work"), ViewsMenu.Keys.NewIcons("work"),
-            ViewsMenu.Keys.IconSize("work"), ViewsMenu.Keys.IconLayout("work")];
+            ViewsMenu.Keys.IconSize("work"), ViewsMenu.Keys.IconLayout("work"), ViewsMenu.Keys.Image("work")];
 
         // [S-20899] No layouts: a view has one arrangement and nothing here names a screen size.
         Assert.Equal(own, Card(host, "work").Lines.Select(l => l.Key));
@@ -346,5 +361,65 @@ public sealed class ViewsMenuTests
 
         // A copy of the view looks as the view does.
         Assert.Equal(host.State.FindView("work")!.IconLook, ViewOps.Duplicate(host.State, "work")!.IconLook);
+    }
+
+    [Fact]
+    public void S24433_a_views_card_chooses_and_removes_the_picture_the_view_stands_on()
+    {
+        // Owner, 2026-12-26: "for every view you should be able to optionally set a background image".
+        var host = new FakeHost();
+        var key = ViewsMenu.Keys.Image("work");
+        SettingsItem Line() => In<SettingsItem>(host, "work", key);
+        void Press(string command) => Line().Tools.Single(t => t.Key == key + command).Run!();
+
+        Assert.Equal((null, null, 1), (Line().Value, Line().PictureFile, Line().Tools.Count));
+        Press("/choose"); // cancelled
+        Assert.Equal(0, host.Mutations);
+
+        host.Picked = @"C:\Pictures\Sea.jpg";
+        Press("/choose");
+        Assert.Equal(host.Picked, host.State.FindView("work")!.BackgroundImage);
+        Assert.Null(host.State.FindView("home")!.BackgroundImage);
+        Assert.Equal(("Sea.jpg", host.Picked, null), (Line().Value, Line().PictureFile, Line().Caption));
+
+        // A copy of the view stands on it too.
+        Assert.Equal(host.Picked, ViewOps.Duplicate(host.State, "work")!.BackgroundImage);
+
+        Press("/remove");
+        Assert.Null(host.State.FindView("work")!.BackgroundImage);
+    }
+
+    [Fact]
+    public void S24434_a_picture_that_cannot_be_shown_is_kept_and_said_in_its_row()
+    {
+        var host = new FakeHost();
+        var view = host.State.FindView("work")!;
+        view.BackgroundImage = @"D:\Gone.jpg";
+        _ = host.Gone.Add(view.BackgroundImage);
+
+        var line = In<SettingsItem>(host, "work", ViewsMenu.Keys.Image("work"));
+        Assert.Equal((Str.Shell_Fill_ImageUnusable.Text(), "Gone.jpg", null), (line.Caption, line.Value, line.PictureFile));
+        Assert.Equal(2, line.Tools.Count);
+
+        // [S-2310] The view's card still opens in place.
+        Assert.Equal(SettingsRowKind.Expander, SettingsRows.KindOf(ViewsMenu.Root(host).OfType<SettingsSubmenu>().First()));
+    }
+
+    [Fact]
+    public void S24433_a_views_picture_keeps_the_widgets_own_rule_for_a_path()
+    {
+        var host = new FakeHost();
+        var view = host.State.FindView("work")!;
+        Assert.True(ViewOps.SetBackgroundImage(host.State, "work", @" C:\Pictures\Sea.jpg "));
+        Assert.Equal(@"C:\Pictures\Sea.jpg", view.BackgroundImage);
+        Assert.False(ViewOps.SetBackgroundImage(host.State, "work", @"C:\Windows\notepad.exe"));
+        Assert.False(ViewOps.SetBackgroundImage(host.State, "work", "Sea.jpg"));
+        Assert.Equal(@"C:\Pictures\Sea.jpg", view.BackgroundImage);
+
+        // A file edited by hand: repaired loudly, a good path kept whether the file is there or not.
+        Assert.Empty(Themia.Core.Desktop.DesktopViews.Repair(view));
+        view.BackgroundImage = "file:///Sea.jpg";
+        Assert.Single(Themia.Core.Desktop.DesktopViews.Repair(view));
+        Assert.Null(view.BackgroundImage);
     }
 }

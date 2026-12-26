@@ -8,6 +8,7 @@
   "shell.fill.image": "နောက်ခံပုံ",
   "shell.fill.imageChoose": "ပုံ ရွေးရန်…",
   "shell.fill.imageRemove": "ပုံ ဖယ်ရှားရန်",
+  "shell.fill.imageUnusable": "ဤပုံကို ဖွင့်၍မရပါ။ ၎င်းအစား Windows ဒက်စ်တော့ နောက်ခံကို ပြထားသည်။",
   "shell.ground.card": "ကတ်",
   "shell.ground.needsCard": "အပြင်အဆင် တက်ဘ်တွင် နောက်ခံကို ကတ်ဟု သတ်မှတ်ရန် လိုသည်",
   "shell.ground.noCards": "ဝစ်ဂျက် နောက်ခံသည် ဖောက်ထွင်းမြင်ရ ဖြစ်၍ ကတ် မရှိပါ"

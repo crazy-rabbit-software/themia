@@ -454,6 +454,12 @@ public sealed record SettingsItem(string Key, string Text, string? Glyph, IReadO
 
     /// <summary>[S-2310] A line under its words (a view's layout: which connected displays show it); null for none.</summary>
     public string? Caption { get; init; }
+
+    /// <summary>[S-24433] What it holds, before its tools (a background image's file); null for none.</summary>
+    public string? Value { get; init; }
+
+    /// <summary>[S-24433] The picture file it holds, small before its value; null for none.</summary>
+    public string? PictureFile { get; init; }
 }
 
 /// <summary>[S-3549] The key a tool of an item answers while the item has the keyboard.</summary>

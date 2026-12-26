@@ -8,6 +8,7 @@
   "shell.fill.image": "Gambar latar belakang",
   "shell.fill.imageChoose": "Pilih gambar…",
   "shell.fill.imageRemove": "Hapus gambar",
+  "shell.fill.imageUnusable": "Gambar ini tidak dapat dibuka. Latar belakang desktop Windows ditampilkan sebagai gantinya.",
   "shell.ground.card": "Kartu",
   "shell.ground.needsCard": "Latar belakang harus diatur ke Kartu, di tab Tata letak",
   "shell.ground.noCards": "Latar widget Transparan: tidak ada kartu"

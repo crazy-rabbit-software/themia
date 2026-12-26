@@ -100,7 +100,8 @@
       },
       "newIcons": "Unplaced",
       "iconSize": "Large",
-      "iconLayout": "Beside"
+      "iconLayout": "Beside",
+      "backgroundImage": "C:\\Pictures\\Sea.jpg"
     },
     {
       "id": "v-work",

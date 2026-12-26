@@ -8,6 +8,7 @@
   "shell.fill.image": "Εικόνα φόντου",
   "shell.fill.imageChoose": "Επιλογή εικόνας…",
   "shell.fill.imageRemove": "Κατάργηση εικόνας",
+  "shell.fill.imageUnusable": "Δεν είναι δυνατό το άνοιγμα αυτής της εικόνας. Στη θέση της εμφανίζεται το φόντο επιφάνειας εργασίας των Windows.",
   "shell.ground.card": "Κάρτα",
   "shell.ground.needsCard": "Χρειάζεται το Φόντο να είναι Κάρτα, στην καρτέλα Διάταξη",
   "shell.ground.noCards": "Το φόντο γραφικού στοιχείου είναι Διαφανές: δεν υπάρχει κάρτα"

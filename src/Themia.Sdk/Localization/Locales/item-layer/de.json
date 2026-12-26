@@ -8,6 +8,7 @@
   "shell.fill.image": "Hintergrundbild",
   "shell.fill.imageChoose": "Bild auswählen…",
   "shell.fill.imageRemove": "Bild entfernen",
+  "shell.fill.imageUnusable": "Dieses Bild lässt sich nicht öffnen. Stattdessen ist der Desktophintergrund von Windows zu sehen.",
   "shell.ground.card": "Karte",
   "shell.ground.needsCard": "Dafür muss „Hintergrund“ auf der Registerkarte „Layout“ auf „Karte“ stehen",
   "shell.ground.noCards": "Der Widget-Hintergrund ist „Transparent“: Es gibt keine Karte"

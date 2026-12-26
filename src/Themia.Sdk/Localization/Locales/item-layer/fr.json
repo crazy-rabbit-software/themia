@@ -8,6 +8,7 @@
   "shell.fill.image": "Image d’arrière-plan",
   "shell.fill.imageChoose": "Choisir une image…",
   "shell.fill.imageRemove": "Supprimer l’image",
+  "shell.fill.imageUnusable": "Impossible d’ouvrir cette image. L’arrière-plan du bureau Windows s’affiche à la place.",
   "shell.ground.card": "Carte",
   "shell.ground.needsCard": "Nécessite l’arrière-plan Carte, dans l’onglet Disposition",
   "shell.ground.noCards": "L’arrière-plan du widget est transparent : il n’y a pas de carte"

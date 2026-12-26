@@ -46,7 +46,7 @@ internal sealed partial class DesktopWindow
             _built = built;
             View = view;
             _screen = on.OwnMetrics;
-            _host = new Host(ticker, on.Backdrop, _screen) { Design = on.Design, Samples = samples };
+            _host = new Host(ticker, on.WindowsBackdrop, _screen) { Design = on.Design, Samples = samples };
             var layout = view.Arrangement;
             var hidden = on._host.FenceHidden(layout, _screen);
             _order = Order(on, layout);

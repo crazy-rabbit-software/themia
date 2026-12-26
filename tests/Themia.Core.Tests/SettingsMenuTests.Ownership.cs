@@ -162,6 +162,10 @@ public sealed partial class SettingsMenuTests
             // ignore: a command, as the view bar's chip; the Display page's View choice is the setting.
         }
 
+        public void PickImage(Action<string> chosen) => chosen(@"C:\Pictures\Sea.jpg");
+
+        public bool ImageUnusable(string path) => false;
+
         public void Add()
         {
             // ignore: a command, not a setting.

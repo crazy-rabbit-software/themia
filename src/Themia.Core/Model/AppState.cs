@@ -265,6 +265,13 @@ public sealed partial class ViewState : IJsonOnDeserialized
     }
 
     /// <summary>
+    /// [S-24433] The picture this view stands on, a file's full path; null, the default (left out of the file), for the desktop
+    /// background Windows shows. Set through <see cref="ViewOps.SetBackgroundImage"/>, brought inside the widgets' own rule on load
+    /// (<see cref="Widgets.BackgroundImage"/>).
+    /// </summary>
+    public string? BackgroundImage { get; set; }
+
+    /// <summary>
     /// [S-24431] The look the free icons' boxes were last laid in, or null where the boxes came with the look (a file, an undo): what
     /// tells a change of the look from a view that was made in it (<see cref="Desktop.DesktopViews.FollowLook"/>). Never stored.
     /// </summary>
@@ -315,6 +322,7 @@ public sealed partial class ViewState : IJsonOnDeserialized
         NewIcons = source.NewIcons;
         IconSize = source.IconSize;
         IconLayout = source.IconLayout;
+        BackgroundImage = source.BackgroundImage;
         LaidIn = null;
     }
 

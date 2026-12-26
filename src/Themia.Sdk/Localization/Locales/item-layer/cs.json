@@ -9,6 +9,7 @@
   "shell.fill.image": "Obrázek na pozadí",
   "shell.fill.imageChoose": "Vybrat obrázek…",
   "shell.fill.imageRemove": "Odebrat obrázek",
+  "shell.fill.imageUnusable": "Obrázek nelze otevřít. Místo něj se zobrazuje pozadí plochy Windows.",
   "shell.ground.card": "Karta",
   "shell.ground.needsCard": "Vyžaduje, aby Pozadí na záložce Rozložení bylo nastavené na Karta",
   "shell.ground.noCards": "Pozadí widgetu je průhledné: není tu žádná karta"

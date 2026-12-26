@@ -76,17 +76,21 @@ public sealed record ViewShape(string Id, string Name, string? Icon, IReadOnlyLi
     /// <summary>[S-24431] Its desktop icons' size and layout: the boxes are made of them, so an undo puts both back.</summary>
     public DesktopLook IconLook { get; init; }
 
+    /// <summary>[S-24433] The picture it stands on, or null.</summary>
+    public string? BackgroundImage { get; init; }
+
     /// <summary>Whether the two are alike in what is the view's own, its widgets and arrangement aside.</summary>
     public bool SameOwn(ViewShape other)
     {
         ArgumentNullException.ThrowIfNull(other);
-        return Name == other.Name && Icon == other.Icon && Color == other.Color && NewIcons == other.NewIcons && IconLook == other.IconLook;
+        return Name == other.Name && Icon == other.Icon && Color == other.Color && NewIcons == other.NewIcons && IconLook == other.IconLook
+            && BackgroundImage == other.BackgroundImage;
     }
 }
 
 /// <summary>
 /// [S-886] The part of the state an undo restores: the views (name, icon, colour, what becomes of new desktop icons, how
-/// the icons are drawn, order), every widget's own look (<see cref="WidgetShape"/>) and every arrangement's boxes and drawing order
+/// the icons are drawn, its picture, order), every widget's own look (<see cref="WidgetShape"/>) and every arrangement's boxes and drawing order
 /// (<see cref="ArrangementBoxes"/>), but no widget's config.
 /// <para>
 /// <b>Not</b> the widgets' content. A config is the widget's own data — the text of a note, a
@@ -144,6 +148,7 @@ public sealed class LayoutShape
                 Color = view.Color,
                 NewIcons = view.NewIcons,
                 IconLook = view.IconLook,
+                BackgroundImage = view.BackgroundImage,
             });
         }
 
@@ -215,6 +220,7 @@ public sealed class LayoutShape
             view.Color = shape.Color;
             view.NewIcons = shape.NewIcons;
             (view.IconLook, view.LaidIn) = (shape.IconLook, null);
+            view.BackgroundImage = shape.BackgroundImage;
 
             var widgets = new List<ViewWidget>(shape.Widgets.Count);
             var byId = new Dictionary<string, ViewWidget>(StringComparer.Ordinal);
@@ -353,7 +359,7 @@ public sealed record StepShapes(LayoutShape Before, LayoutShape After)
             : nowW.TryGetValue(id, out var n) ? n : toW[id]).ToList();
 
         var placed = Placed(now.Arrangement, from.Arrangement, to.Arrangement, new HashSet<string>(order, StringComparer.Ordinal));
-        return new ViewShape(now.Id, props.Name, props.Icon, widgets, placed) { Color = props.Color, NewIcons = props.NewIcons, IconLook = props.IconLook };
+        return new ViewShape(now.Id, props.Name, props.Icon, widgets, placed) { Color = props.Color, NewIcons = props.NewIcons, IconLook = props.IconLook, BackgroundImage = props.BackgroundImage };
     }
 
     /// <summary>[S-19612] The arrangement put to what a step made of it: the boxes, the order and the grid the step changed, with the visible area it stated ([S-20901]), every other box as it is now.</summary>

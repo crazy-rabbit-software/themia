@@ -8,6 +8,7 @@
   "shell.fill.image": "પૃષ્ઠભૂમિ છબી",
   "shell.fill.imageChoose": "છબી પસંદ કરો…",
   "shell.fill.imageRemove": "છબી દૂર કરો",
+  "shell.fill.imageUnusable": "આ છબી ખોલી શકાતી નથી. તેના બદલે Windowsની ડેસ્કટૉપ પૃષ્ઠભૂમિ દેખાય છે.",
   "shell.ground.card": "કાર્ડ",
   "shell.ground.needsCard": "લેઆઉટ ટૅબ પર પૃષ્ઠભૂમિ “કાર્ડ” પર સેટ હોવી જરૂરી છે",
   "shell.ground.noCards": "વિજેટ પૃષ્ઠભૂમિ પારદર્શક છે: કોઈ કાર્ડ નથી"

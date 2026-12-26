@@ -8,6 +8,7 @@
   "shell.fill.image": "Фоновое изображение",
   "shell.fill.imageChoose": "Выбрать изображение…",
   "shell.fill.imageRemove": "Убрать изображение",
+  "shell.fill.imageUnusable": "Не удаётся открыть это изображение. Вместо него показан фон рабочего стола Windows.",
   "shell.ground.card": "Карточка",
   "shell.ground.needsCard": "Нужно выбрать «Карточка» для параметра «Фон» на вкладке «Макет»",
   "shell.ground.noCards": "Фон виджета прозрачный: карточки нет"

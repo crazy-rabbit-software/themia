@@ -387,6 +387,11 @@ public static class ShellMetrics
         /// <summary>[S-20127] A greyed row's swatch and picture at its end, dimmed with its words.</summary>
         public const double GreyedOpacity = 0.4;
 
+        /// <summary>[S-24433] The small picture of a background image at its row's end.</summary>
+        public const double SmallPicture = 44;
+
+        public const double SmallPictureTall = 28;
+
         public const double Spin = 28;
 
         public const double SpinInset = 2;

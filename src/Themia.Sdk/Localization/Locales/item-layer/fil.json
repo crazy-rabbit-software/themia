@@ -8,6 +8,7 @@
   "shell.fill.image": "Larawan sa background",
   "shell.fill.imageChoose": "Pumili ng larawan…",
   "shell.fill.imageRemove": "Alisin ang larawan",
+  "shell.fill.imageUnusable": "Hindi mabuksan ang larawang ito. Ang background ng desktop ng Windows ang ipinapakita sa halip.",
   "shell.ground.card": "Card",
   "shell.ground.needsCard": "Kailangang nakatakda ang Background sa Card, sa tab na Layout",
   "shell.ground.noCards": "Transparent ang background ng widget: walang card"

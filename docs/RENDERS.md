@@ -72,6 +72,8 @@ Themia.exe --check refresh <out.txt>   # weather on the device's location over a
            # Refresh in one widget's menu asks every source of two displays once [S-23824]
 Themia.exe --check add-view <outDir> [--theme light|dark] [--size WxH] [--at-100] [--items n] [--times]   # add-view mode through a real host over a
            # stand-in desktop folder: every view previewed and timed, cancelled, added, undone, PASS or FAIL [S-24390]
+Themia.exe --check view-background <outDir> [--theme light|dark] [--at-100]   # a view's own background image through a real host on two stand-in
+           # displays: drawn, shared, let go, away in add-view mode, its file gone and back, PASS or FAIL [S-24433]
 Themia.exe --check editmode <outDir> [--theme light|dark]   # edit mode through a real host: coming and going step by step, what
            # a move, a resize and a placement leave on the screen, the clicks that open and close a widget's settings, PASS or FAIL [S-23580]
 Themia.exe --check displays <outDir>   # one view on two stand-in displays, the taskbar left on one and right on the other,

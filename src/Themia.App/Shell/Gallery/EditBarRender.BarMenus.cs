@@ -39,6 +39,8 @@ internal static partial class EditBarRender
             ("-open", 5, work, null),
             ("-icon", 5, ViewsMenu.Keys.Icon("work"), null),
             ("-colour", 5, ViewsMenu.Keys.Colour("work"), null),
+            ("-picture", 5, work, null),
+            ("-picture-gone", 5, work, null),
             ("-few", 2, null, null),
             ("-many", 40, null, null),
             ("-many-end", 40, null, "<end>"),
@@ -46,7 +48,13 @@ internal static partial class EditBarRender
 
         foreach (var (name, count, key, click) in views)
         {
-            var host = new RenderViewsHost(count);
+            var host = new RenderViewsHost(count) { Gone = name.EndsWith("-gone", StringComparison.Ordinal) };
+            if (name.StartsWith("-picture", StringComparison.Ordinal))
+            {
+                // [S-24433] Windows' own picture, on every PC.
+                host.State.FindView("work")!.BackgroundImage = @"C:\Windows\Web\4K\Wallpaper\Windows\img0_1920x1200.jpg";
+            }
+
             var view = new PageView(() => PageRows.Of(SettingsPages.Views(host)));
             host.Page = view;
             await PageShot(screen, System.IO.Path.Combine(outDir, $"page-{theme}-views{name}.png"), SettingsPageId.Views, view, () => SettingsPages.Views(host), key, page =>
@@ -146,6 +154,16 @@ internal static partial class EditBarRender
             State.MonitorViews["render-2"] = "work";
             State.MonitorViews["render-3"] = "work";
         }
+
+        /// <summary>[S-24434] Its picture is gone.</summary>
+        public bool Gone { get; init; }
+
+        public void PickImage(Action<string> chosen)
+        {
+            // ignore: no picker in a render
+        }
+
+        public bool ImageUnusable(string path) => Gone;
 
         public PageView? Page { get; set; }
 

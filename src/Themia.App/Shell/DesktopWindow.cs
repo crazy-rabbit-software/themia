@@ -120,7 +120,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
             // Transparent, not null: the root still has to receive the pointer input that edit mode
             // needs, while the window itself shows the wallpaper straight through.
             Background = Themia.Sdk.WinUI.Kit.Family.Brush(Themia.Sdk.Kit.ColourRole.Clear),
-            Children = { _menuAnchor, _gridOverlay, _localGrid, _widgetLayer, _markerLayer.Overhangs, _markerLayer.Halos, _markerLayer.Inks, _markerLayer.Lifts, _barLayer, _ghostLayer, _galleryLayer, _editBar, _flyoutLayer, _pictureLayer, _placementHint },
+            Children = { _ground, _menuAnchor, _gridOverlay, _localGrid, _widgetLayer, _markerLayer.Overhangs, _markerLayer.Halos, _markerLayer.Inks, _markerLayer.Lifts, _barLayer, _ghostLayer, _galleryLayer, _editBar, _flyoutLayer, _pictureLayer, _placementHint },
 
             // Focusable so edit-mode keyboard commands (copy / cut / paste / delete) and the keys of
             // a widget holding the keyboard lease ([S-800]) land here.
@@ -301,9 +301,6 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
 
     /// <summary>The display this surface covers.</summary>
     public MonitorTarget Monitor => _monitor;
-
-    /// <summary>[S-2118] This display's blurred wallpaper, shared by its cards.</summary>
-    public Backdrop? Backdrop => AppServices.Backdrops?.For(_monitor.Info.Bounds);
 
     /// <summary>False once the surface is closed or its window was destroyed under it ([S-844] rebuilds it).</summary>
     public bool IsAlive => !_closed && Win32.IsWindow(_hwnd);

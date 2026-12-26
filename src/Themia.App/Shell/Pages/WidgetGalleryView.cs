@@ -64,7 +64,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     internal const string ScreenViewId = "widget-gallery";
 
     private readonly WidgetGalleryCommands _commands;
-    private readonly Backdrop? _backdrop;
+    private Backdrop? _backdrop;
     private readonly AddPage _page;
     private readonly IReadOnlyList<GalleryCategory> _categories;
     private readonly Services.Ticker _ticker;
@@ -1683,6 +1683,28 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         LeaveIcons();
         _samples.Dispose();
         _ticker.Dispose();
+    }
+
+    /// <summary>[S-24435] The display stands on another picture now: its well and its cards follow it.</summary>
+    public void Follow(Backdrop? backdrop)
+    {
+        if (_disposed || ReferenceEquals(backdrop, _backdrop))
+        {
+            return;
+        }
+
+        if (_backdrop is not null)
+        {
+            _backdrop.Changed -= OnBackdrop;
+        }
+
+        _backdrop = backdrop;
+        if (_backdrop is not null)
+        {
+            _backdrop.Changed += OnBackdrop;
+        }
+
+        OnBackdrop();
     }
 
     /// <summary>

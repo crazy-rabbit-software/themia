@@ -29,6 +29,7 @@ public static class ViewOps
         copy.Color = source.Color;
         copy.NewIcons = source.NewIcons;
         copy.IconLook = source.IconLook;
+        copy.BackgroundImage = source.BackgroundImage;
 
         // [S-19612] Every widget under a fresh id, then the arrangement copied whole through the old ids' new ones: its grid,
         // each box and the drawing order.
@@ -63,6 +64,29 @@ public static class ViewOps
         var from = views.FindIndex(v => v.Id == draggedId);
         var to = views.FindIndex(v => v.Id == targetId);
         return from >= 0 && to >= 0 && Widgets.DeskListOrder.MoveTo(views, from, to);
+    }
+
+    /// <summary>
+    /// [S-24433] The picture a view stands on, by the widgets' own rule ([S-6591]): empty or null takes it away, a path that can
+    /// name no picture changes nothing. False when nothing changed.
+    /// </summary>
+    public static bool SetBackgroundImage(AppState state, string viewId, string? path)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        var trimmed = path?.Trim() ?? string.Empty;
+        if (state.FindView(viewId) is not { } view || (trimmed.Length > 0 && !Widgets.BackgroundImage.IsImagePath(trimmed)))
+        {
+            return false;
+        }
+
+        var image = trimmed.Length == 0 ? null : trimmed;
+        if (string.Equals(view.BackgroundImage, image, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        view.BackgroundImage = image;
+        return true;
     }
 
     /// <summary>

@@ -8,6 +8,7 @@
   "shell.fill.image": "பின்னணிப் படம்",
   "shell.fill.imageChoose": "படத்தைத் தேர்ந்தெடு…",
   "shell.fill.imageRemove": "படத்தை அகற்று",
+  "shell.fill.imageUnusable": "இந்தப் படத்தைத் திறக்க முடியவில்லை. அதற்குப் பதிலாக Windows டெஸ்க்டாப் பின்னணி காட்டப்படுகிறது.",
   "shell.ground.card": "அட்டை",
   "shell.ground.needsCard": "தளவமைப்பு தாவலில் பின்னணி ‘அட்டை’ ஆக இருக்க வேண்டும்",
   "shell.ground.noCards": "விட்ஜெட் பின்னணி ‘ஒளிபுகும்’ ஆக உள்ளது: அட்டை இல்லை"

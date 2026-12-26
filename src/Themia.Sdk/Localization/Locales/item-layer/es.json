@@ -8,6 +8,7 @@
   "shell.fill.image": "Imagen de fondo",
   "shell.fill.imageChoose": "Elegir una imagen…",
   "shell.fill.imageRemove": "Quitar imagen",
+  "shell.fill.imageUnusable": "No se puede abrir esta imagen. En su lugar se muestra el fondo de escritorio de Windows.",
   "shell.ground.card": "Tarjeta",
   "shell.ground.needsCard": "Requiere que Fondo esté en Tarjeta, en la pestaña Disposición",
   "shell.ground.noCards": "El fondo del widget es Transparente: no hay tarjeta"

@@ -289,6 +289,7 @@ public sealed class StateCopyGuardTests
         source.Color = "#336699";
         source.NewIcons = NewDesktopIcons.Unplaced;
         source.IconLook = new DesktopLook(DesktopIconSize.Large, DesktopIconLayout.Beside);
+        source.BackgroundImage = @"C:\Pictures\Sea.jpg";
         source.Design.MadeOn(GridBoxes.Of(new SizeDip(2560, 1440)));
         source.Add(VariedWidget());
         var target = ViewState.Create("Plain");

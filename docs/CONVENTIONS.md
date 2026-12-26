@@ -491,7 +491,9 @@ which the host writes on every icon as `IDesktopItemConfig.ViewLook`; never an i
 behind the whole cell in its own palette (`SelectionLook.DesktopIcon`); what a command does to a selection
 of both is the SDK's `DesktopCommands` ([S-5580]..[S-5587]). A view shows the desktop items placed on it; its setting
 **Place new desktop icons** (on by default, in its card on the Views page), says whether a new item is placed there or waits in the gallery's Not on tab
-(Core's `DesktopViews`, [S-5525]..[S-5529]; owner, 2026-12-25). A new view is added in **add-view mode** ([S-24390]..[S-24399]): the edit bar away, the bar of views at the foot (`AddViewBar`, its rules Core's `AddViewMode`, its pictures `ViewPictures`, [S-23465]), the chosen one shown for real on a preview's host (`DesktopWindow.ViewPreview`); it is made by Core's `NewViews` (a prefilled `ViewTemplates` one, data only, [S-22971], or the empty one, with every item of the desktop folder on it) and Add stores that very view. The kind states
+(Core's `DesktopViews`, [S-5525]..[S-5529]; owner, 2026-12-25). A new view is added in **add-view mode** ([S-24390]..[S-24399]): the edit bar away, the bar of views at the foot (`AddViewBar`, its rules Core's `AddViewMode`, its pictures `ViewPictures`, [S-23465]), the chosen one shown for real on a preview's host (`DesktopWindow.ViewPreview`); it is made by Core's `NewViews` (a prefilled `ViewTemplates` one, data only, [S-22971], or the empty one, with every item of the desktop folder on it) and Add stores that very view. A view may stand on a **picture of its own**
+([S-24433]..[S-24436], `ViewState.BackgroundImage`): content at the foot of the surface (`DesktopWindow.Background`), never its backdrop, and
+whatever pictures or frosts the desktop asks the surface's `Backdrop`, which is that picture's while it is drawn. The kind states
 `WidgetTraits.StartsTransparent` to start on no card.
 
 ## The selection's page

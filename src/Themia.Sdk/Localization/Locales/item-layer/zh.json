@@ -8,6 +8,7 @@
   "shell.fill.image": "背景图片",
   "shell.fill.imageChoose": "选择图片…",
   "shell.fill.imageRemove": "移除图片",
+  "shell.fill.imageUnusable": "无法打开此图片，改为显示 Windows 桌面背景。",
   "shell.ground.card": "卡片",
   "shell.ground.needsCard": "需要在“布局”选项卡上将“背景”设置为“卡片”",
   "shell.ground.noCards": "小组件背景为“透明”：没有卡片"

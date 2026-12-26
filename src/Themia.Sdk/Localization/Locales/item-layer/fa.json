@@ -8,6 +8,7 @@
   "shell.fill.image": "تصویر پس‌زمینه",
   "shell.fill.imageChoose": "انتخاب تصویر…",
   "shell.fill.imageRemove": "برداشتن تصویر",
+  "shell.fill.imageUnusable": "این تصویر باز نمی‌شود. به‌جای آن پس‌زمینهٔ دسکتاپ Windows نشان داده می‌شود.",
   "shell.ground.card": "کارت",
   "shell.ground.needsCard": "نیاز دارد پس‌زمینه در زبانه چیدمان روی «کارت» باشد",
   "shell.ground.noCards": "پس‌زمینه ویجت «شفاف» است: کارتی وجود ندارد"

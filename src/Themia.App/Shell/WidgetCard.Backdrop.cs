@@ -25,6 +25,10 @@ internal sealed partial class WidgetCard
     /// <summary>The backdrop this card watches, or null.</summary>
     private Backdrop? _backdrop;
 
+#if DEBUG
+    internal Backdrop? BackdropForCheck => _backdrop;
+#endif
+
     private long _leftWatch;
     private long _topWatch;
 

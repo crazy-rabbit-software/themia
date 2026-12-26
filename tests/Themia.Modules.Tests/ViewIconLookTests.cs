@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Themia.Modules.Tests;
 
-/// <summary>[S-24431] A view's desktop icon size and layout, and the boxes made of them, are one undo step.</summary>
+/// <summary>[S-24431] A view's desktop icon size and layout, and the boxes made of them, are one undo step; [S-24433] its picture another.</summary>
 public sealed class ViewIconLookTests
 {
     private static readonly ScreenMetrics Screen = new(1920, 1080);
@@ -41,6 +41,22 @@ public sealed class ViewIconLookTests
         Assert.False(Settled(state.Views[0]));
         Assert.Equal(DesktopLook.Default, state.Views[0].IconLook);
         Assert.Equal(rects, state.Views[0].Design.Widgets.Select(x => x.Rect));
+    }
+
+    [Fact]
+    public void S24433_an_undo_brings_the_picture_before_back()
+    {
+        var state = new AppState();
+        var view = ViewState.Create("Work", GridGeometry.GridDims(Screen));
+        view.BackgroundImage = @"C:\Pictures\Sea.jpg";
+        state.Views.Add(view);
+        var before = LayoutShape.Capture(state);
+
+        Assert.True(ViewOps.SetBackgroundImage(state, view.Id, null));
+        Assert.False(before.SameLayout(LayoutShape.Capture(state)));
+
+        before.RestoreInto(state);
+        Assert.Equal(@"C:\Pictures\Sea.jpg", state.Views[0].BackgroundImage);
     }
 
     private static bool Settled(ViewState view)

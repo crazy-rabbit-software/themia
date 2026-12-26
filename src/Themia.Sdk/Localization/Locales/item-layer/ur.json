@@ -8,6 +8,7 @@
   "shell.fill.image": "پس منظر کی تصویر",
   "shell.fill.imageChoose": "تصویر منتخب کریں…",
   "shell.fill.imageRemove": "تصویر ہٹائیں",
+  "shell.fill.imageUnusable": "یہ تصویر نہیں کھل سکتی۔ اس کی جگہ Windows کا ڈیسک ٹاپ پس منظر دکھائی دے رہا ہے۔",
   "shell.ground.card": "کارڈ",
   "shell.ground.needsCard": "اس کے لیے لے آؤٹ ٹیب پر پس منظر کا “کارڈ” ہونا ضروری ہے",
   "shell.ground.noCards": "ویجیٹ کا پس منظر شفاف ہے: کوئی کارڈ نہیں ہے"

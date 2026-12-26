@@ -30,6 +30,21 @@ internal sealed partial class AppHost
     /// </summary>
     public event Action? SettingsOutdated;
 
+    /// <summary>What an open settings page shows changed outside the state: it is drawn again.</summary>
+    internal void SettingsAreOutdated() => SettingsOutdated?.Invoke();
+
+    /// <summary>[S-24434] A view's background image came back, or went: the displays that show it read it again, and the page says how it stands.</summary>
+    private void OnPictureFile(string path)
+    {
+        AppServices.Backdrops?.Forget(path);
+        foreach (var surface in Surfaces)
+        {
+            surface.AskGroundAgain(path);
+        }
+
+        SettingsOutdated?.Invoke();
+    }
+
     /// <summary>[S-3570] What settings › Licence reads and does, the same on every display.</summary>
     public Licensing.LicenceMenu LicenceMenu { get; }
 

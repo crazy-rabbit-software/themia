@@ -277,6 +277,7 @@ internal sealed partial class DesktopWindow
         }
 
         SwitchProfile.Lap("before the pass");
+        SyncGround();
 
         // [S-1017] A show from an earlier pass ends at rest before this one touches its cards.
         EndRunningIntro();

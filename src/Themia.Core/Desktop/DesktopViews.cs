@@ -102,7 +102,7 @@ public static class DesktopViews
     }
 
     /// <summary>
-    /// [S-5525] [S-13015] Load: an undefined value is Placed, an undefined icon size or layout Explorer's, and an item shown twice keeps its first icon (<see cref="Dedupe"/>); each repair is said.
+    /// [S-5525] [S-13015] Load: an undefined value is Placed, an undefined icon size or layout Explorer's, a picture's path that can name none is none, and an item shown twice keeps its first icon (<see cref="Dedupe"/>); each repair is said.
     /// </summary>
     public static IReadOnlyList<string> Repair(ViewState view)
     {
@@ -125,6 +125,14 @@ public static class DesktopViews
         {
             view.IconLayout = DesktopIconLayout.Below;
             repairs.Add($"view '{view.Id}' had an unknown desktop icon layout; text below the icons");
+        }
+
+        // [S-24433] Its picture, by the widgets' own rule.
+        var (image, imageRepair) = Widgets.BackgroundImage.Repair(view.BackgroundImage);
+        view.BackgroundImage = image.Length == 0 ? null : image;
+        if (imageRepair is not null)
+        {
+            repairs.Add($"view '{view.Id}': {imageRepair}");
         }
 
         if (Dedupe(view) is > 0 and var twice)

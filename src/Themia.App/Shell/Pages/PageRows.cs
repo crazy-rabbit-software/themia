@@ -111,6 +111,7 @@ internal static class PageRows
                 _ when row.Shows is null => null,
                 SettingsIcon shown => string.Join('|', shown.Head.Glyph, line.GlyphColour),
                 SettingsSubmenu named => string.Join('|', named.Services),
+                SettingsItem held => held.PictureFile,
                 _ => null,
             },
             PickerKey = line switch
@@ -413,6 +414,8 @@ internal static class PageRows
                 Icon = Icon(item.Glyph, item.GlyphColour),
                 Order = item.Order,
                 Caption = item.Caption,
+                Value = item.Value,
+                Shows = item.PictureFile is { } file ? () => MenuPictures.Small(file) : null,
                 Tools = [.. item.Tools.Select(ToolOf)],
             },
             _ => throw new ArgumentOutOfRangeException(nameof(line), line.GetType().Name, "a settings line no page draws"),

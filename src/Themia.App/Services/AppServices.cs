@@ -141,4 +141,7 @@ internal static class AppServices
     /// draw without the blur ([S-2111]).
     /// </summary>
     public static Shell.Backdrops? Backdrops { get; internal set; }
+
+    /// <summary>[S-24434] Which of the views' background images cannot be shown.</summary>
+    public static Wallpaper.PictureFiles PictureFiles { get; } = new();
 }
