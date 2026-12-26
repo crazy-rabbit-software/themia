@@ -237,7 +237,7 @@ internal sealed partial class CalendarView
                 return ScheduleParts.Join(join.Row.Near, () => Join(join.Row));
 
             case BoardMore more:
-                var rest = new Border { Background = Family.Brush(more.Said ? ColourRole.Clear : ColourRole.TextTertiary), CornerRadius = new CornerRadius(more.Said ? 0 : 1) };
+                var rest = new Border { Background = Family.Brush(more.Said ? ColourRole.Clear : ColourRole.TextTertiary), CornerRadius = new CornerRadius(more.Said ? 0 : FamilyShape.Hairline) };
                 if (more.Said)
                 {
                     rest.Child = Family.Text(FamilyType.Caption, ColourRole.TextTertiary, "+" + LocaleFormat.Integer(facts.Locale, more.Events.Count));

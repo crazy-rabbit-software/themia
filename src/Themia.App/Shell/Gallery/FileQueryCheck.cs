@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
+using Themia.App.Services;
 using Themia.App.Widgets;
 using Themia.Core.Files;
 using Themia.Core.Geometry;
@@ -202,19 +203,14 @@ internal static class FileQueryCheck
     /// <summary>The UI thread's own beat: the longest it went without one is how long something held it.</summary>
     private sealed class Beat : IDisposable
     {
-        private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _timer = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread().CreateTimer();
+        private readonly HeldTimer _timer;
         private long _last = Stopwatch.GetTimestamp();
         private double _longest;
 
         public Beat()
         {
-            _timer.Interval = TimeSpan.FromMilliseconds(5);
-            _timer.Tick += (_, _) =>
-            {
-                _longest = Longest;
-                _last = Stopwatch.GetTimestamp();
-            };
-            _timer.Start();
+            _timer = new HeldTimer(Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread(), () => (_longest, _last) = (Longest, Stopwatch.GetTimestamp()), repeats: true);
+            _timer.Start(TimeSpan.FromMilliseconds(5));
         }
 
         /// <summary>What it went without one until now counts too: a hold may end with the check's own next step.</summary>
