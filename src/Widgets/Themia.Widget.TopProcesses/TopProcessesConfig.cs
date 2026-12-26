@@ -41,6 +41,11 @@ public sealed class TopProcessesConfig : WidgetConfig, IReadsSystem, IItemListLa
     /// </summary>
     public ItemStyle Style { get; set; } = ItemStyle.Table;
 
+    /// <summary>All four, a new one's first ([S-6001]).</summary>
+    IReadOnlyList<StyleOption> IItemListLayout.Kinds => KindsOffered;
+
+    private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.Table, ItemStyle.List, ItemStyle.RowList, ItemStyle.Grid);
+
     /// <summary>[S-19903] [S-22180] A List's density (WR-114): Dense on a new list, the figure over the other one and how many processes it is.</summary>
     public ItemDensity Density { get; set; } = ItemDensity.Dense;
 

@@ -81,7 +81,7 @@ public sealed class TopProcessesTests
         var config = new TopProcessesConfig { Style = ItemStyle.List };
         IStyled styled = config;
 
-        Assert.Equal(ItemStyles.Kinds.Select(s => s.Value), styled.Styles.Select(s => s.Value));
+        Assert.Equal([ItemStyle.Table, ItemStyle.List, ItemStyle.RowList, ItemStyle.Grid], styled.Styles.Select(s => (ItemStyle)s.Value));
         Assert.True(((IListDensity)config).OffersDensity);
 
         // [S-22180] No Regular: a stored one stays in the file and draws Dense.
