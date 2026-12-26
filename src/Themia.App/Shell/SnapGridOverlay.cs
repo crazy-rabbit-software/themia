@@ -1,18 +1,13 @@
-using Microsoft.UI;
-using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 using Themia.Core.Desktop;
 using Themia.Core.Geometry;
-using Windows.Foundation;
-using Path = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace Themia.App.Shell;
 
 /// <summary>
-/// [S-06a]/[S-06c] The edit-mode snap grid: two <see cref="Path"/>s, the fine lines and every
-/// <see cref="GridGeometry.MajorEvery"/>th line from the centre line heavier, each one geometry group rather than a few
-/// thousand elements. Redrawn only when the surface lays out, never per frame.
+/// [S-06a]/[S-06c] The edit-mode snap grid: the fine lines, every <see cref="GridGeometry.MajorEvery"/>th line from the centre
+/// line heavier and the two centre lines, each one <see cref="GridLines"/> ([S-24302]). Redrawn only when the surface lays
+/// out, never per frame.
 /// </summary>
 internal sealed partial class SnapGridOverlay : Grid
 {
@@ -29,9 +24,9 @@ internal sealed partial class SnapGridOverlay : Grid
     /// <summary>[S-23424] Two lines alone, to line widgets up by: they must be found at a glance.</summary>
     private const double CentreOpacity = 0.55;
 
-    private readonly Path _minor = Lines(MinorOpacity);
-    private readonly Path _major = Lines(MajorOpacity);
-    private readonly Path _centre = Lines(CentreOpacity);
+    private readonly GridLines _minor = new(MinorOpacity);
+    private readonly GridLines _major = new(MajorOpacity);
+    private readonly GridLines _centre = new(CentreOpacity);
 
     public SnapGridOverlay()
     {
@@ -44,9 +39,8 @@ internal sealed partial class SnapGridOverlay : Grid
     /// <summary>[S-23580] How strongly the grid's own lines and the two centre lines are drawn, each 0 to 1 of its strength.</summary>
     public void SetStrength(double grid, double centre)
     {
-        _minor.Opacity = MinorOpacity * grid;
-        _major.Opacity = MajorOpacity * grid;
-        _centre.Opacity = CentreOpacity * centre;
+        _minor.Strength = _major.Strength = grid;
+        _centre.Strength = centre;
     }
 
     /// <summary>
@@ -77,27 +71,18 @@ internal sealed partial class SnapGridOverlay : Grid
     {
         if (lines is not { } centre)
         {
-            _centre.Data = null;
+            _centre.Clear();
             return;
         }
 
-        var width = GridGeometry.CentreWidthPx(scale);
-        var x = GridGeometry.CrispLine(GridGeometry.LinePixel(centre.Column, true, metrics, scale), scale, width);
-        var y = GridGeometry.CrispLine(GridGeometry.LinePixel(centre.Row, false, metrics, scale), scale, width);
-
-        // One shape, so where they cross is no darker spot.
-        var half = width / (scale > 0 && double.IsFinite(scale) ? scale : 1) / 2;
-        _centre.StrokeThickness = 0;
-        _centre.Fill = _centre.Stroke;
-        _centre.Data = new GeometryGroup
-        {
-            FillRule = FillRule.Nonzero,
-            Children =
-            {
-                new RectangleGeometry { Rect = new Rect(x - half, 0, 2 * half, metrics.Height) },
-                new RectangleGeometry { Rect = new Rect(0, y - half, metrics.Width, 2 * half) },
-            },
-        };
+        // One set, so where they cross is no darker spot.
+        _centre.Draw(
+            [GridGeometry.LinePixel(centre.Column, true, metrics, scale)],
+            [GridGeometry.LinePixel(centre.Row, false, metrics, scale)],
+            GridGeometry.CentreWidthPx(scale),
+            metrics.Width,
+            metrics.Height,
+            scale);
     }
 
     /// <summary>
@@ -115,37 +100,10 @@ internal sealed partial class SnapGridOverlay : Grid
     private void Draw(IReadOnlyList<(double At, bool Major)> columns, IReadOnlyList<(double At, bool Major)> rows, double width, double height, double scale)
     {
         var (minorPx, majorPx) = GridGeometry.LineWidthsPx(scale);
-        var s = scale > 0 && double.IsFinite(scale) ? scale : 1;
-
-        var minor = new GeometryGroup();
-        var major = new GeometryGroup();
-
-        foreach (var (at, isMajor) in columns)
-        {
-            var x = GridGeometry.CrispLine(at, s, isMajor ? majorPx : minorPx);
-            (isMajor ? major : minor).Children.Add(new LineGeometry { StartPoint = new Point(x, 0), EndPoint = new Point(x, height) });
-        }
-
-        foreach (var (at, isMajor) in rows)
-        {
-            var y = GridGeometry.CrispLine(at, s, isMajor ? majorPx : minorPx);
-            (isMajor ? major : minor).Children.Add(new LineGeometry { StartPoint = new Point(0, y), EndPoint = new Point(width, y) });
-        }
-
-        _minor.StrokeThickness = minorPx / s;
-        _major.StrokeThickness = majorPx / s;
-        _minor.Data = minor;
-        _major.Data = major;
+        _minor.Draw(At(columns, false), At(rows, false), minorPx, width, height, scale);
+        _major.Draw(At(columns, true), At(rows, true), majorPx, width, height, scale);
     }
 
-    /// <summary>
-    /// Tertiary text, not a control stroke: the stroke brushes are low-alpha overlays meant for an
-    /// opaque window, and over a transparent surface they disappear entirely.
-    /// </summary>
-    private static Path Lines(double opacity) => new()
-    {
-        Stroke = DesignApplier.Brush("TextFillColorTertiaryBrush", Colors.Gray),
-        Opacity = opacity,
-        IsHitTestVisible = false,
-    };
+    private static double[] At(IReadOnlyList<(double At, bool Major)> lines, bool major)
+        => [.. lines.Where(line => line.Major == major).Select(line => line.At)];
 }

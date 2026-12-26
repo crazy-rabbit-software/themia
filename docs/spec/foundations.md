@@ -108,7 +108,7 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
   against 0.09 opacity; until 2026-12-25 0.26 and 0.18, owner: "the grid in edit mode when not dragging should be less visible / more transparent"), in the same theme brush. Purely visual: snapping stays on every line. Each
   line stands on the device pixel a card's edge on it is painted at (`GridGeometry.LinePixel`, [S-19622]) and covers
   whole physical pixels (`CrispLine`) so it stays sharp at any DPI. The overlay is
-  two geometry paths, rebuilt only on layout. `--render grid <outDir>` renders it in both themes.
+  a few strips of one row of pixels ([S-24302]), laid again only on layout. `--render grid <outDir>` renders it in both themes.
 - **[S-23423]** **Two lines go through the centre of the view** (owner, 2026-12-25: "in edit mode there should be alignement
   helper lines that go through the center of the screen / view"): one across, one down, drawn with the grid in edit mode on
   every display (`SnapGridOverlay`, `GridGeometry.CentreLine`). The centre is that of the **visible desktop**, the whole
@@ -502,6 +502,11 @@ busy desktop ([S-6601]), Debug, private bytes.
   it. A strip's picture is never disposed by hand: with a frame that draws it still under way, that ends the process.
 - **[S-24301]** **A graphics counter's name is read once.** The some 1500 names a second ([S-23905]) stand for the same few engines:
   each name is taken apart when it is first seen and remembered with its engine (`GpuEngines`), forgotten when it is gone.
+- **[S-24302]** **What edit mode draws over a whole display holds no picture of the display.** A shape that spans a display is one
+  picture of the display's size on the graphics card, 33 MB at 4K, and so is a panel with several things in it while it is
+  see-through as a whole; both stay with the process afterwards. So the grid is images of one row of pixels stretched over the
+  display (`GridLines`, `LineStrip`), every strip at its own strength, and the marks of a card fade by card (`EditMarkerLayer.SetStrength`).
+  Two displays of 3840x2160 with one clock: 482 MB of graphics memory after edit mode, now 268.
 - **[S-6611]** The GC's gen0 budget is 4 MB (`GCgen0size`, compiled into the Native AOT binary as a
   runtime option, `Themia.App.csproj`), so its ceiling is 6 MB instead of about 15 MB: the managed heap
   holds a few MB of live objects, and the default budget kept 15 to 25 MB committed for garbage not yet

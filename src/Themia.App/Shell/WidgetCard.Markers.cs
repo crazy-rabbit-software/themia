@@ -199,7 +199,7 @@ internal sealed partial class WidgetCard
         {
             Canvas.SetLeft(plate, Canvas.GetLeft(this));
             Canvas.SetTop(plate, Canvas.GetTop(this));
-            plate.Opacity = Opacity * MoveMarksAlpha * _marksStrength;
+            plate.Opacity = Opacity * MoveMarksAlpha * _marksStrength * _platesStrength;
             plate.Visibility = shown;
         }
 
@@ -384,22 +384,24 @@ internal sealed partial class WidgetCard
 
     /// <summary>
     /// [S-23580] How strongly edit mode's look is drawn on this card, 0 to 1: <paramref name="marks"/> its own marks (away while a gesture holds other
-    /// widgets), <paramref name="editing"/> edit mode itself, which alone draws a card that hides itself ([S-873]).
+    /// widgets), <paramref name="editing"/> edit mode itself, which alone draws a card that hides itself ([S-873]),
+    /// <paramref name="plates"/> every card's marks together, coming and going with edit mode.
     /// </summary>
-    public void SetEditStrength(double editing, double marks)
+    public void SetEditStrength(double editing, double marks, double plates = 1)
     {
-        if (_editStrength.Equals(editing) && _marksStrength.Equals(marks))
+        if (_editStrength.Equals(editing) && _marksStrength.Equals(marks) && _platesStrength.Equals(plates))
         {
             return;
         }
 
-        (_editStrength, _marksStrength) = (editing, marks);
+        (_editStrength, _marksStrength, _platesStrength) = (editing, marks, plates);
         ShowMoveOpacity();
         FollowPlates();
     }
 
     private double _editStrength = 1;
     private double _marksStrength = 1;
+    private double _platesStrength = 1;
 
 #if DEBUG
     /// <summary>[S-23588] A debug check's reading: how strongly this card's marks are drawn.</summary>
