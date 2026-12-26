@@ -45,52 +45,6 @@ public static class DesktopViews
     }
 
     /// <summary>
-    /// [S-5527] [S-5521] Lay every one of <paramref name="items"/> the view of <paramref name="layout"/> does not show yet at
-    /// the first free spot of the widget grid (<see cref="DesktopGrid.Arrive"/>, [S-11876]), in <see cref="DesktopItemOrder"/>,
-    /// round the layout's widgets and each other. Returns the items that found no free spot (or every one,
-    /// on a <paramref name="screen"/> not usable).
-    /// </summary>
-    public static IReadOnlyList<DesktopItem> Fill(
-        Arrangement layout,
-        IEnumerable<DesktopItem> items,
-        ScreenMetrics screen,
-        (double Width, double Height) cellDip,
-        Func<DesktopItem, FracRect, WidgetInstance> create)
-    {
-        ArgumentNullException.ThrowIfNull(layout);
-        ArgumentNullException.ThrowIfNull(items);
-        ArgumentNullException.ThrowIfNull(create);
-        var shown = new HashSet<string>(Shown(layout.View), DesktopItemKeys.Comparer);
-        var missing = DesktopItemOrder.Sort(items.Where(item => !shown.Contains(item.Key)).DistinctBy(item => item.Key, DesktopItemKeys.Comparer));
-        if (missing.Count == 0)
-        {
-            return [];
-        }
-
-        if (!screen.IsUsable)
-        {
-            return missing;
-        }
-
-        var size = DesktopGrid.IconSize(new SizeDip(cellDip.Width, cellDip.Height), screen);
-        var occupied = DesktopGrid.Occupied(layout);
-        var unplaced = new List<DesktopItem>();
-        foreach (var item in missing)
-        {
-            if (DesktopGrid.Arrive(occupied, size, null, null, screen) is { } free)
-            {
-                layout.View.Add(create(item, free));
-            }
-            else
-            {
-                unplaced.Add(item);
-            }
-        }
-
-        return unplaced;
-    }
-
-    /// <summary>
     /// [S-5527] Hide items from this view: their item widgets leave it (the files stay, other views keep theirs). An
     /// item hidden is not new: it stays off the view until it is placed there. Returns how many widgets left.
     /// </summary>

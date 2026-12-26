@@ -188,6 +188,7 @@ internal sealed partial class DesktopWindow
             ghost.Root.Visibility = Visibility.Collapsed;
         }
 
+        _widgetGallery?.HideFollowed();
         _icons?.Hide();
         HideGhostGrid();
     }
@@ -238,6 +239,12 @@ internal sealed partial class DesktopWindow
         ShowGhostGrid(outlines);
         return outlines;
     }
+
+    /// <summary>[S-24141] Whether a placement's ghost stands on this display.</summary>
+    internal bool Aimed => _aimed is not null;
+
+    /// <summary>[S-24141] The placement lands where its ghost stands on this display.</summary>
+    internal bool LandAimed() => _aimed is { } aimed && _host.CompletePlacement(this, aimed.X, aimed.Y);
 
     /// <summary>What landing a payload with the pointer at a physical screen point of this display does.</summary>
     public PastePlan PlanAt(Win32.Point cursor, PlacementPayload payload)

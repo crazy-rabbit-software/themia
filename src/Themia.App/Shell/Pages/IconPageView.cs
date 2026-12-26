@@ -45,14 +45,15 @@ internal sealed record IconPageModel(IReadOnlyList<IconOffer> Icons)
 
 /// <summary>What a page of Add icon does, given by its display.</summary>
 /// <param name="Read">The page's model as the desktop, this PC and the view are now.</param>
-/// <param name="Place">[S-13703] Place these icons on the view at its next free cells (a double-click, Enter).</param>
-/// <param name="Drag">[S-13705] These icons were dragged off the page: their placement follows the pointer.</param>
+/// <param name="Drag">
+/// [S-13705] [S-24140] These icons follow the pointer from where the grip took them: held by its button, landing where it lets go, or
+/// (<c>false</c>) clicked or taken by Enter, the next click landing them.
+/// </param>
 /// <param name="Icon">The shell's icon of a desktop item at so many physical pixels.</param>
 /// <param name="Things">[S-23460] What of this PC its icons stand for and show.</param>
 internal sealed record IconPageCommands(
     Func<IconPageModel> Read,
-    Action<IReadOnlyList<string>> Place,
-    Action<IReadOnlyList<string>> Drag,
+    Action<IReadOnlyList<string>, IconGrip, bool> Drag,
     Func<DesktopItem, int, Task<ImageSource?>> Icon,
     ThingFeeds Things)
 {
@@ -67,8 +68,8 @@ internal sealed record IconPageCommands(
 /// seen is what is placed (owner, 2026-11-19: "it should show the icons exactly how they would look like on the desktop"). One the
 /// view has already carries a check ([S-23461]). They are selected as files are (<see cref="ItemSelection"/>: click,
 /// Ctrl/Shift+click, the desktop's band from empty room ([S-13714]), the arrows across and down the rows, Ctrl+A), painted in the
-/// desktop icon's selection look, dragged off onto the desktop to place them where they are let go, and placed by a double-click or
-/// Enter. The gallery's search narrows them (<see cref="Filter"/>). Drawn again from <see cref="IconPageCommands.Read"/> each time
+/// desktop icon's selection look, dragged off onto the desktop to place them where they are let go, or taken by a click or Enter and
+/// placed by the next click ([S-24140]). The gallery's search narrows them (<see cref="Filter"/>). Drawn again from <see cref="IconPageCommands.Read"/> each time
 /// the state, the desktop or this PC's things changed (<see cref="Refresh"/>).
 /// </summary>
 internal sealed partial class IconPageView : Grid, IDisposable
@@ -117,8 +118,8 @@ internal sealed partial class IconPageView : Grid, IDisposable
     /// <summary>[S-24028] The icon the pointer is on.</summary>
     private string? _pointed;
 
-    /// <summary>The icon a press is on and where it began.</summary>
-    private (string Key, Windows.Foundation.Point At)? _press;
+    /// <summary>The icon a press is on, where it began, where on the icon, and whether Ctrl or Shift made it one that only selects.</summary>
+    private (string Key, Windows.Foundation.Point At, IconGrip Grip, bool Extending)? _press;
 
     /// <summary>
     /// [S-13714] [S-1581] A press on empty room of the icons' area: the one rubber band's gesture (<see cref="BandGesture"/>,
@@ -490,18 +491,13 @@ internal sealed partial class IconPageView : Grid, IDisposable
         root.Children.Add(placed);
         var key = item.Key;
 
-        // The view marks its double-clicks and right-clicks handled (they are the desktop's there): the page hears them anyway.
+        // The view marks its right-clicks handled (they are the desktop's there): the page hears them anyway.
         root.AddHandler(PointerPressedEvent, new PointerEventHandler((_, e) => OnPressed(key, root, e)), handledEventsToo: true);
         root.PointerMoved += (_, e) => OnMoved(root, e);
         root.PointerReleased += (_, e) => OnReleased(key, root, e);
         root.PointerCaptureLost += (_, _) => _press = null;
         root.PointerEntered += (_, _) => Point(key);
         root.PointerExited += (_, _) => Point(null, key);
-        root.AddHandler(DoubleTappedEvent, new DoubleTappedEventHandler((_, e) =>
-        {
-            e.Handled = true;
-            Do(() => _commands.Place([key]));
-        }), handledEventsToo: true);
         return new Cell(key, root, placed);
     }
 
@@ -565,7 +561,9 @@ internal sealed partial class IconPageView : Grid, IDisposable
         var ctrl = (e.KeyModifiers & VirtualKeyModifiers.Control) != 0;
         var shift = (e.KeyModifiers & VirtualKeyModifiers.Shift) != 0;
         _selection.Press(_selection.IndexOf(key), ctrl, shift);
-        _press = (key, e.GetCurrentPoint(this).Position);
+        var on = e.GetCurrentPoint(cell).Position;
+        var grip = new IconGrip(key, on.X / Math.Max(1, _model.Box.Width), on.Y / Math.Max(1, _model.Box.Height));
+        _press = (key, e.GetCurrentPoint(this).Position, grip, ctrl || shift);
         _ = cell.CapturePointer(e.Pointer);
         _ = _desk.Focus(FocusState.Pointer);
         Paint();
@@ -587,35 +585,51 @@ internal sealed partial class IconPageView : Grid, IDisposable
         }
 
         _press = null;
-        _selection.CancelPress();
         cell.ReleasePointerCapture(e.Pointer);
-        var keys = UnplacedItems.Acting(_selection.Selected, press.Key);
         e.Handled = true;
+        Take(press.Grip, held: true);
+    }
 
-        // [S-2346] The placement closes the page: never inside the pointer's own event on it.
-        if (!DispatcherQueue.TryEnqueue(() => Do(() => _commands.Drag(keys))))
+    /// <summary>
+    /// [S-13705] [S-24140] What a press on the gripped icon acts on (all that is selected with it) follows the pointer. [S-2346] The
+    /// gallery steps aside for the placement: never inside the pointer's own event on it.
+    /// </summary>
+    private void Take(IconGrip grip, bool held)
+    {
+        _selection.CancelPress();
+        var keys = UnplacedItems.Acting(_selection.Selected, grip.Key);
+        if (!DispatcherQueue.TryEnqueue(() => Do(() => _commands.Drag(keys, grip, held))))
         {
-            Log.Warn(Scope, "the drag off Add icon could not be started");
+            Log.Warn(Scope, "placing icons off Add icon could not be started");
         }
     }
 
+    /// <summary>[S-24140] Let go where it was pressed: the click takes the icon, with Ctrl or Shift it only selected.</summary>
     private void OnReleased(string key, UIElement cell, PointerRoutedEventArgs e)
     {
-        if (_press is null)
+        if (_press is not { } press)
         {
             return;
         }
 
         _press = null;
         cell.ReleasePointerCapture(e.Pointer);
-        _selection.Release(_selection.IndexOf(key));
+        if (press.Extending)
+        {
+            _selection.Release(_selection.IndexOf(key));
+        }
+        else
+        {
+            Take(press.Grip, held: false);
+        }
+
         Paint();
         e.Handled = true;
     }
 
     /// <summary>
     /// [S-6623] [S-13707] The icons' keys as the desktop's: the arrows across a row and down to the same column of the next,
-    /// Page Up/Down, Home/End, Ctrl+A, Ctrl+Space; Enter places the selection.
+    /// Page Up/Down, Home/End, Ctrl+A, Ctrl+Space; Enter takes the selection as a click does ([S-24140]).
     /// </summary>
     private void OnKey(object sender, KeyRoutedEventArgs e)
     {
@@ -628,9 +642,9 @@ internal sealed partial class IconPageView : Grid, IDisposable
 
         if (key == WidgetKey.Enter)
         {
-            if (_selection.Count > 0)
+            if (_selection.Count > 0 && !e.KeyStatus.WasKeyDown)
             {
-                Do(() => _commands.Place(_selection.Selected));
+                Take(IconGrip.Middle(_selection.Selected), held: false);
             }
 
             e.Handled = true;

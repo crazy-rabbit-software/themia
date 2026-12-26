@@ -684,7 +684,7 @@ internal static partial class DeskSelectCheck
                 // [S-13708] An icon dragged off the Not on view page (the one placement session, edit mode): under the pointer
                 // it is the icon as the desktop draws it, with its corners, beside the desktop's own in edit mode. Drawn, then given up.
                 var loose = new DesktopItem(Path.Combine(Path.GetTempPath(), "themia-desk-select-check", "Placed from the page (Check).txt"), "Placed from the page (Check).txt", DesktopItemKind.File);
-                host.BeginPlacement([IconOffer.Of(loose)], metrics);
+                host.BeginPlacement([IconOffer.Of(loose)], metrics, IconGrip.Middle([loose.Key]));
                 if (host.Placing is { } placing)
                 {
                     surface.ShowGhosts(placing.Outlines(0.30, 0.80, metrics, surface.SizesNow));

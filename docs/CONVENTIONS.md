@@ -403,8 +403,9 @@ the gallery's editor (Debug and the owner's build, [S-24000]), `WidgetGalleryVie
 first, every piece as wide as its column or side by side at one height filling it, as tall as its sizing makes it there plus
 its title's rows, one cell between cards, no hole in a column (`Holes`), the feet evened (`Ragged`)); Quick settings is
 sections under headings instead (`LaySections`: the toggles in each style, square, in this PC's real state, then the power
-buttons, [S-16724]..[S-16726]). A click only picks ([S-16722]), the arrows move the pick, Enter places it; a drag is the one
-placement session (`PlacementPayload.ForGallery`, held where the pointer held it: no jump) and a drop closes the gallery and
+buttons, [S-16724]..[S-16726]). A click, Enter or a drag takes the pick: the one placement session (`PlacementPayload.ForGallery`, held where the
+pointer held it: no jump), landing on the next click (or Enter, [S-24141]) or where a drag lets go ([S-24140]; the arrows move the pick, Ctrl or
+Shift only pick, the editor's click picks to edit); landing closes the gallery and
 opens the placed widgets' settings page. The model it reads is Core's (`AddTree` the subjects and families, `AddPage` the
 sections and search); a widget places itself in the tree through its descriptor; a recipe is data only.
 

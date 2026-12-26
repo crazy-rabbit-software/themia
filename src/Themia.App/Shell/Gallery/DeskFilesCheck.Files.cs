@@ -1,6 +1,7 @@
 #if DEBUG
 using Themia.App.Interop;
 using Themia.App.Services.Files;
+using Themia.Core.Desktop;
 using Themia.Core.Files;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -299,7 +300,10 @@ internal static partial class DeskFilesCheck
         await desk.UntilAsync(() => HostDesktopItems.Instance.Find(desk.Key("Not here.txt")) is not null).ConfigureAwait(true);
         await Desk.TurnsAsync().ConfigureAwait(true);
         report.Expect(desk.WidgetOf("Not here.txt") is null && desk.WidgetOf("Folder A") is not null, "new icons not placed: what was there stays, a file that comes gets none");
-        desk.Host.PlaceDesktopItems(desk.View.Id, [desk.Key("Not here.txt")]);
+        var waiting = desk.Key("Not here.txt");
+        _ = desk.Host.BeginPlacement([IconOffer.Of(HostDesktopItems.Instance.Find(waiting)!)], desk.Surfaces[0].Metrics, IconGrip.Middle([waiting]));
+        _ = desk.Host.CompletePlacement(desk.Surfaces[0], 0.5, 0.5);
+        desk.Host.SetEditMode(false);
         await desk.UntilAsync(() => desk.WidgetOf("Not here.txt") is not null).ConfigureAwait(true);
         report.Expect(desk.WidgetOf("Not here.txt") is not null, "one that waits is placed by hand");
         desk.Host.UnplaceDesktopItems(desk.View.Id, [desk.Key("Not here.txt")]);

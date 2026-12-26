@@ -394,7 +394,7 @@ internal sealed partial class AppHost
     /// [S-13705] Place icons of Add icon like any widget, from where they land: one, or several as one block
     /// (<see cref="UnplacedItems.Block"/>, a drag from the icon gallery). Returns what is being placed; null when nothing is.
     /// </summary>
-    public PlacementPayload? BeginPlacement(IReadOnlyList<Themia.Core.Desktop.IconOffer> items, ScreenMetrics screen)
+    public PlacementPayload? BeginPlacement(IReadOnlyList<Themia.Core.Desktop.IconOffer> items, ScreenMetrics screen, IconGrip grip)
     {
         ArgumentNullException.ThrowIfNull(items);
         if (ItemKind is not { } kind || !screen.IsUsable || items.Count == 0)
@@ -409,7 +409,7 @@ internal sealed partial class AppHost
         holder.AddRange(widgets);
 
         // [S-13710] Named by the icons' own names: the hint says what is placed.
-        if (PlacementPayload.ForIcons(holder.Design, [.. items.Select(i => i.Name)]) is { } payload)
+        if (PlacementPayload.ForIcons(holder.Design, [.. items.Select(i => i.Name)], grip.In(block, [.. items.Select(i => i.Key)])) is { } payload)
         {
             BeginPlacement(payload);
             return Placing is null ? null : payload;

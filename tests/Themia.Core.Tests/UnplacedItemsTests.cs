@@ -53,7 +53,7 @@ public sealed class UnplacedItemsTests
         // A file arrives in the desktop folder: listed; placed on the view: gone; its icon removed again: back.
         listing.Add(File("b.txt"));
         Assert.Equal(["a.txt", "b.txt"], Names(UnplacedItems.Of(home, listing)));
-        Assert.Empty(DesktopViews.Fill(home.Design, [listing[0]], Screen, (90, 100), Create));
+        home.Add(Create(listing[0], new FracRect(0, 0, 0.09, 0.125)));
         Assert.Equal(["b.txt"], Names(UnplacedItems.Of(home, listing)));
         DesktopViews.Hide(home, [Desk + "a.txt"]);
         Assert.Equal(["a.txt", "b.txt"], Names(UnplacedItems.Of(home, listing)));
@@ -82,21 +82,19 @@ public sealed class UnplacedItemsTests
     }
 
     [Fact]
-    public void S13703_placing_several_lays_them_at_the_next_free_cells_as_the_desktops_arrange()
+    public void S24140_icons_are_held_where_the_pointer_took_them()
     {
-        var home = ViewState.Create("Home");
-        home.Add(Icon("standing.txt", new FracRect(0, 0, 0.09, 0.125)));
-        DesktopItem[] picked = [File("c.txt"), File("a.txt"), File("b.txt")];
+        var block = UnplacedItems.Block(5, (0.1, 0.2));
+        string[] keys = ["a", "b", "c", "d", "e"];
 
-        Assert.Empty(DesktopViews.Fill(home.Design, picked, Screen, (90, 100), Create));
+        var (x, y) = new IconGrip("B", 0.25, 0.75).In(block, keys);
+        Assert.Equal(0.125, x, 9);
+        Assert.Equal(0.15, y, 9);
 
-        // In the desktop's order, at the first free cells in reading order (Auto arrange's and an arrival's, [S-11876]):
-        // along the top row after the icon already there, none over another.
-        var laid = home.Design.Widgets.Skip(1).ToList();
-        Assert.Equal([Desk + "a.txt", Desk + "b.txt", Desk + "c.txt"], laid.Select(w => ((DeskIconFake)w.Config).Item));
-        Assert.All(laid, w => Assert.True(Math.Abs(w.Rect.Y - laid[0].Rect.Y) < 1e-9, $"{w.Rect} not on the row of {laid[0].Rect}"));
-        Assert.All(laid, w => Assert.True(DesktopGrid.Free(w.Rect, [home.Design.Widgets[0].Rect]), $"{w.Rect} over the icon standing"));
-        Assert.True(laid[1].Rect.X >= laid[0].Rect.X + laid[0].Rect.W - 1e-9 && laid[2].Rect.X >= laid[1].Rect.X + laid[1].Rect.W - 1e-9);
+        // Enter holds the last by its middle; an icon gone meanwhile leaves the first held.
+        (x, y) = IconGrip.Middle(keys).In(block, keys);
+        Assert.Equal((0.05, 0.3), (Math.Round(x, 9), Math.Round(y, 9)));
+        Assert.Equal((0.0, 0.0), new IconGrip("gone", 0, 0).In(block, keys));
     }
 
     [Fact]
@@ -247,7 +245,7 @@ public sealed class UnplacedItemsTests
 
         // Not shown (any more): nothing leaves. Placed again (the page's drag, a double-click): off the list again.
         Assert.Empty(UnplacedItems.Unplace(home, [Desk + "a.txt"]));
-        Assert.Empty(DesktopViews.Fill(home.Design, [listing[0]], Screen, (90, 100), Create));
+        home.Add(Create(listing[0], new FracRect(0, 0, 0.09, 0.125)));
         Assert.Equal(["c.txt"], Names(UnplacedItems.Of(home, listing)));
     }
 

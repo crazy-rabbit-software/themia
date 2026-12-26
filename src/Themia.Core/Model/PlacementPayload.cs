@@ -219,12 +219,12 @@ public sealed class PlacementPayload
     /// [S-13705] [S-13710] Unplaced desktop icons placed as new item widgets: <paramref name="holder"/>'s widgets (one per icon,
     /// laid as one block), fresh ids on every landing as a copy's, named by <paramref name="names"/>. Null when it holds none.
     /// </summary>
-    public static PlacementPayload? ForIcons(Arrangement holder, IReadOnlyList<string> names)
+    public static PlacementPayload? ForIcons(Arrangement holder, IReadOnlyList<string> names, (double X, double Y)? held = null)
     {
         ArgumentNullException.ThrowIfNull(holder);
         ArgumentNullException.ThrowIfNull(names);
         return FromView(holder, [.. holder.Widgets.Select(w => w.Id)], PlacementMode.Copy) is { } made
-            ? new PlacementPayload(made.Mode, null, made._widgets, made._roots, 0, 0) { IconNames = names, Basis = made.Basis }
+            ? new PlacementPayload(made.Mode, null, made._widgets, made._roots, 0, 0) { IconNames = names, Basis = made.Basis, HeldAt = held }
             : null;
     }
 

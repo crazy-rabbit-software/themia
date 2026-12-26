@@ -108,7 +108,7 @@ Themia.exe --render gallery <outDir> [--theme light|dark] [--category Id] [--edi
            # the widget gallery: every tab, searches, a widget clicked, several picked, a drag; the icon gallery (-icons*)
            # under way; --displays small monitors after it (three tabs, a search, a focus) [S-14917] [S-16410] [S-16564]
 Themia.exe --check gallery <out.txt> [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100] [--times]   # under the bar (its beak), the head,
-           # column bentos (no hole, feet, titles), search (first 8, keystroke ms), a click (picks only), the icon gallery's two tabs, keys, quick
+           # column bentos (no hole, feet, titles), search (first 8, keystroke ms), a click (takes it, the next places it), the icon gallery's two tabs, keys, quick
            # settings' two sizes, drag and drop (no jump, whole cells, settings open), each display of --displays; PASS or FAIL
            # --times instead: how long both galleries and every tab take to open, first and again, and what stays once closed [S-23864] [S-23865]
 Any render: [--lang <code>]   # any of the forty (en, de, … zh-Hant, … my)

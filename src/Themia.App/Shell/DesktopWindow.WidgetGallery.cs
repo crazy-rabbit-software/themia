@@ -25,13 +25,13 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-14910] The gallery, while it is open on this display.</summary>
     private WidgetGalleryView? _widgetGallery;
 
-    /// <summary>[S-14916] A placement the gallery's drag began: it lands where the pointer lets go, and the gallery stays for it.</summary>
+    /// <summary>[S-14916] A placement the gallery began (a drag, [S-24140] a click or Enter): the gallery steps aside and stays for it.</summary>
     private bool _galleryDragging;
 
-    /// <summary>[S-23581] The pointer's button holds the widgets dragged off the gallery (not placed by Enter).</summary>
+    /// <summary>[S-23581] The pointer's button holds what was dragged off either gallery: it lands where that lets go. Not so after a click or Enter ([S-24140]).</summary>
     private bool _galleryHeld;
 
-    /// <summary>[S-16408] What the gallery's last drag placed: when it lands (on any display) the gallery closes for its settings.</summary>
+    /// <summary>[S-16408] What the gallery's last placement holds: when it lands (on any display) the gallery closes for its settings.</summary>
     private PlacementPayload? _galleryPayload;
 
     private bool _galleryReleaseHooked;
@@ -220,7 +220,7 @@ internal sealed partial class DesktopWindow
     /// <summary>
     /// [S-14916] Widgets dragged off the gallery: the placement of new widgets laid as they stood starts at once, held where
     /// the pointer held them, and lands where it lets go; the gallery steps aside meanwhile, its picked cards following the ghost.
-    /// <paramref name="held"/> false: placed by Enter, no button down, so a click lands it and the hint says so.
+    /// <paramref name="held"/> false: taken by a click or Enter ([S-24140]), no button down, so the next click lands it and the hint says so.
     /// </summary>
     private void BeginGalleryDrag(Arrangement screen, IReadOnlyList<string> ids, Point at, bool held)
     {
@@ -238,23 +238,32 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        if (!_galleryReleaseHooked)
-        {
-            _galleryReleaseHooked = true;
-            _root.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler(OnGalleryDragReleased), handledEventsToo: true);
-        }
-
         _galleryDragging = true;
-        _galleryHeld = held;
+        HoldGallery(held);
         _galleryPayload = payload;
         gallery.BeginFollow(payload.RootIds);
         _host.BeginPlacement(payload);
         if (_host.Placing is null)
         {
             // [S-1065] Refused before the ghost appears: the gallery stays as it was.
-            _galleryDragging = false;
+            _galleryDragging = _galleryHeld = false;
             _galleryPayload = null;
             gallery.EndFollow();
+        }
+    }
+
+    /// <summary>[S-14916] [S-24140] A placement off a gallery begins: the button holds it and its release lands it, or it waits for a click, the keyboard the surface's.</summary>
+    private void HoldGallery(bool held)
+    {
+        _galleryHeld = held;
+        if (!held)
+        {
+            _ = _root.Focus(FocusState.Programmatic);
+        }
+        else if (!_galleryReleaseHooked)
+        {
+            _galleryReleaseHooked = true;
+            _root.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler(OnGalleryDragReleased), handledEventsToo: true);
         }
     }
 
@@ -290,14 +299,15 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    /// <summary>[S-14916] The drag's release: the placement lands at that point.</summary>
+    /// <summary>[S-14916] [S-13705] The drag's release: the placement lands at that point.</summary>
     private void OnGalleryDragReleased(object sender, PointerRoutedEventArgs e)
     {
-        if (!_galleryDragging)
+        if (!_galleryHeld)
         {
             return;
         }
 
+        _galleryHeld = false;
         if (_host.Placing is not null && EditMode)
         {
             var (x, y) = FractionOfDip(e.GetCurrentPoint(_root).Position);
@@ -330,6 +340,8 @@ internal sealed partial class DesktopWindow
         {
             return;
         }
+
+        _galleryHeld = false;
 
         // [S-16727] Icons dragged off the icon gallery: placed or given up, the gallery is back on that tab.
         if (_galleryIcons)
@@ -393,6 +405,8 @@ internal sealed partial class DesktopWindow
         {
             return false;
         }
+
+        _galleryHeld = false;
 
         var (x, y) = FractionOfDip(at);
         return _host.CompletePlacement(this, x, y);

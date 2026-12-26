@@ -1069,7 +1069,7 @@ icons' desktop), `Shell/IconPreviewHost.cs` (the icons' host), `Shell/IconMarks.
 `Shell/DesktopWindow.IconGallery.cs`, `IconGhosts.cs` (a placement's icons, [S-13708]),
 `DesktopWindow.BarMenus.cs` (`PlaceFlyout`, `OnPressForBarMenu`), `DesktopWindow.Selection.cs` (a move let go over the page,
 [S-13713]), `DragPictureView.cs` (the picture over the flyouts), `Shell/SnapGridOverlay.cs` (the grid, [S-13712]),
-`PageFlyout.ContentHeightAt`, `.Panel`, `AppHost.DesktopViews.cs` (`PlaceDesktopItems`, `UnplaceDesktopItems`), `AppHost.Desktop.cs` (`UnplacedDesktopItems`,
+`PageFlyout.ContentHeightAt`, `.Panel`, `AppHost.DesktopViews.cs` (`UnplaceDesktopItems`), `AppHost.Desktop.cs` (`UnplacedDesktopItems`,
 `BeginPlacement(items, screen)`, `DesktopListed`), the entry's badge in `EditBar.cs`; render
 `Gallery/EditBarRender.Unplaced.cs` (`-band`, `-drop`), `Gallery/DeskSelectCheck.cs` (`<out>.place-icon.png`,
 `<out>.unplace-fence.png`, `.unplace-free.png`). Tests `UnplacedItemsTests`, `UnplacedTitleTests`,
@@ -1095,10 +1095,8 @@ icons' desktop), `Shell/IconPreviewHost.cs` (the icons' host), `Shell/IconMarks.
 - **[S-13703]** **Selection and placing**: the icons are selected as files are (`ItemSelection`, [S-6620]: click,
   Ctrl/Shift+click, the desktop's band from empty room, [S-13714], the arrows across a row and down to the same column of the next row as laid, Page Up/Down,
   Home/End, Ctrl+A, Ctrl+Space), painted in the desktop icon's selection look (`SelectionLook.DesktopIcon`, through the
-  icon's own view, [S-13707]; active while the page has the keyboard or a selection). A double-click on an icon places
-  it and Enter places the selection: at the view's **next free grid cells** in the desktop's order, the arrivals' and
-  Auto arrange's reading order ([S-11876], [S-5594]; `DesktopViews.Fill` through `AppHost.PlaceDesktopItems`), one undo
-  step. There is no button for it, nor for an icon (a desktop icon has none): until 2026-11-21 an action row over the
+  icon's own view, [S-13707]; active while the page has the keyboard or a selection). A click on an icon, or Enter, takes
+  what is selected to be placed by the next click ([S-24140]). There is no button for it, nor for an icon (a desktop icon has none): until 2026-11-21 an action row over the
   icons had "Place on this view" / "Place n icons", the accent button, and "Put in <fence>" ([S-13704]); removed (owner:
   "place on fence and put in this view buttons should be removed from the desktop icons selector at the top").
   Dragged onto the desktop ([S-13705]) is the way to put icons where they go, a fence included. Nothing on a None view.
@@ -1106,7 +1104,7 @@ icons' desktop), `Shell/IconPreviewHost.cs` (the icons' host), `Shell/IconMarks.
   the one placement session ([S-421]) with what the press acts on, laid as one block of rows four wide
   (`UnplacedItems.Block`, `AppHost.BeginPlacement(items, screen)`); the page closes for it (posted after the
   pointer's event, [S-2346]), the icons follow the pointer as the desktop draws them ([S-13708]), and **letting go
-  places them there** (or a click, as any placement; Escape or a right press gives it up). The page opens again when
+  places them there** (taken by a click instead of a drag, the next click does, [S-24140]; Escape or a right press gives it up). The page opens again when
   the placement is over.
 - **[S-13706]** **Live**: the page and the badge are read again whenever the state changes (an icon placed, removed
   from the view or hidden, a fence's items) and when a read of the desktop comes in (a file added or gone, even where
@@ -1322,7 +1320,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
 - **[S-14914]** **Picking** is edit mode's (`WidgetSelection`, `SelectionRules`, [S-1580]..[S-1593]): a press picks the piece
   alone or keeps a pick that holds it, Ctrl or Shift+press toggles one, a band from empty room picks what it touches (added
   to the pick with Ctrl or Shift), Ctrl+A the sheet's every piece, a press on empty room or Escape lets go; a click (a press
-  let go where it was) picks and does nothing more ([S-16722]). A ready-made
+  let go where it was) takes the pick to be placed ([S-24140]). A ready-made
   group is picked **whole**: by any one of its
   widgets, all of them, and let go the same way. Marked by corners alone: one card its four corners,
   several the frame's corners round them and none of their own ([S-14310]).
@@ -1334,7 +1332,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   tabs, words and other cards gone, nothing of it taking the pointer) and the picked cards stand on the ghost's outlines,
   so the desktop shows under them. Letting go lands them there (as one block, selected as ready-made groups are, [S-2475])
   and their settings open ([S-16408]); Escape or a right-click gives it up ([S-1594]) and the gallery comes back as it was,
-  every card on its cell. The gallery is never used up. The free plan's limit is the session's ([S-1065]): refused, nothing
+  every card on its cell. A click takes the pick the same way, with no button held ([S-24140]). The gallery is never used up. The free plan's limit is the session's ([S-1065]): refused, nothing
   starts and the gallery stays.
 - **[S-14917]** Debug renders: `--render gallery <outDir> [--theme light|dark] [--category Id] [--width w --height h] [--raster 100]`
   draws the gallery through a real host and surface on a stand-in display (1920 × 1080 pixels unless sized, its taskbar 48 at
@@ -1354,10 +1352,9 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   it; Escape (nothing in focus, nothing picked) empties it; emptied, the tab chosen is back.
 - **[S-16406]** **Changing what is shown fades** (the shell's one glide, `PageReveal.Glide` over `PageReveal.Ms`, eased out;
   at once while Windows' animations are off): a tab or a search changed, the cards that go fade out and the new ones fade in.
-  A click fades nothing ([S-16722]).
 - **[S-16407]** **Keys.** The arrows move the pick from piece to piece (`WidgetGallery.Next`: the nearest whose middle lies
-  that way), the sheet scrolled as little as it takes to show it (`WidgetGallery.Reveal`); **Enter** places the pick as a
-  drag of it does, held at its middle (opened for a lassoed area, one widget goes into it at once, [S-13018]); Escape lets the
+  that way), the sheet scrolled as little as it takes to show it (`WidgetGallery.Reveal`); **Enter** takes the pick as a
+  click on it does ([S-24140]), held at its middle (opened for a lassoed area, one widget goes into it at once, [S-13018]); Escape lets the
   pick go, then empties the search; with none of that it closes the gallery. On the Not on view tab the keys are its page's
   ([S-16727]). While the
   search box has the keys it keeps those it edits with (Left, Right, Home, End, Enter, Ctrl+A); Up, Down, Page Up, Page Down
@@ -1367,7 +1364,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   display they landed on ([S-2343]: one widget's page, several's the page of several, [S-11754]). Given up, the gallery is
   back as it stood.
 - **[S-16410]** The render and the check ([S-14917]): `--render gallery` draws, besides every tab, searches
-  (`-search-weather`, `-search-clock`, `-search-e`), a widget clicked (`-click`, [S-16722]), the Not on view tab
+  (`-search-weather`, `-search-clock`, `-search-e`), a widget clicked (`-click`, [S-24140]), the Not on view tab
   (`-unplaced`, [S-16727]), several picked (`-select-several`) and a drag under way (`-drag`); the rest is [S-16564] and [S-16729]. `--check gallery` says the pieces
   and the columns per category, and checks: the window flush under the bar and inside the work area; every category's cards
   on whole cells inside the view and apart, at its top and scrolled to its foot; no family's small part; a scroll step by
@@ -1427,7 +1424,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
 - **[S-16559]** **Tabs with less room round them** (owner: *"the design of the tabs should have a little less spacing on the top
   and bottom"*): the head is a tab tall (40), 8 under the window's top and 4 over the well (16 and 8 before).
 - **[S-16560]** **A hint** (owner: *"there should be a hint on the topright somewhere that says drag widget to add or similar"*):
-  "Drag a widget onto your desktop to add it" (`widgetGallery.hint`), Caption and secondary, before the search box at the
+  "Click or drag a widget to add it" (`widgetGallery.hint`), Caption and secondary, before the search box at the
   head's end, in the room the tabs leave it ([S-16566]).
 - **[S-16561]** **Small monitors** (owner: *"make sure that for smaller monitor sizes the widget gallery still works
   properly"*): on 1366 by 768, 1280 by 720 and 1024 by 768 work areas (DIPs; 100 % and 150 %) the window stays inside the
@@ -1447,7 +1444,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
 - **[S-16566]** **The tabs first, the hint in what is left** (`WidgetGallery.Head`, tested; of the first build of [S-16560],
   whose hint cut "Devices & power" and Quick settings out of sight on a 1920 by 1080 display): the head's line is the search
   box at its end, then all the tabs; the hint stands only in the room left between them: the whole sentence where it fits,
-  else "Drag to add" (`widgetGallery.hintShort`), else none, the whole sentence then the search box's tooltip. With no room
+  else "Click or drag to add" (`widgetGallery.hintShort`), else none, the whole sentence then the search box's tooltip. With no room
   even for the tabs alone (1024 by 768) the hint is gone and the tabs scroll across, the chosen one scrolled into sight. On a 1920 by 1080 display every tab is in
   sight; the hint never stands while a tab is out of sight, and never over a tab (`--check gallery`, every display). To keep
   the short hint, or with none all the tabs, in sight the search box may narrow, never under 200 (`WidgetGallery.Head`).
@@ -1476,9 +1473,20 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
 - **[S-20281]** An experimental widget ([S-20280]) says so on its title's line: a small mark "Experimental" after the name (the
   gallery's pill: Caption, secondary, on the solid role, the family's radius), never cut; the name is, before it. Both themes by
   the roles. The words' finds and an uncurated tab have it too, as they have the titles.
-- **[S-16722]** **A click does nothing but pick** (owner: *"the widget gallery should not show the different styles
+- **[S-24140]** **A click takes a widget to place it** (owner, 2026-12-26: *"when someone clicks on a widget in the gallery it should start
+  the place mode as well, then it should show the ghost preview and when clicking a second time it should place it"*): a press let go
+  where it was starts what a drag starts ([S-14916]: the gallery steps aside, the card follows the pointer from exactly where it stood), with no button held:
+  the line at the top says what a click places, the next click lands it, Escape or a right-click gives it up and the gallery is back as it stood.
+  One of several picked takes them all, a group goes whole; with Ctrl or Shift a click only picks. On another display the ghost is drawn there and gone here.
+  Opened for a lassoed area, a click takes the widget the same way; Enter alone puts it into the area ([S-13018]). While the owner edits the layout ([S-16745]) a click picks to edit, as before.
+  **The icons of Add icon do the same** ([S-23460]): the icon stays where the pointer took it (`IconGrip`), and the gallery is back once it is placed.
+  The double-click that put an icon at the next free cell is gone: its second click places it. Tests
+  `UnplacedItemsTests.S24140_`, `MultiSelectPlacementTests.S24140_`; `--check gallery`, `--render gallery` (`-click`).
+- **[S-24141]** **Enter places what waits for a click**, where its ghost stands, on whichever display that is; so a widget or an icon goes from the
+  gallery to the desktop by the keyboard (Enter, Enter). Enter still held from the first press does nothing. `--check gallery`.
+- **[S-16722]** **A pick changes nothing in the gallery** (which a click with Ctrl or Shift, the arrows and the owner's editor make, [S-24140]; owner: *"the widget gallery should not show the different styles
   when clicking on a widget, the other widgets should also not hide. when i click a widget it should bascially not do
-  anything to it"*): a press picks the card ([S-14914]: its corners, for Enter or a drag), and that is all: nothing
+  anything to it"*): it picks the card ([S-14914]: its corners, for Enter or a drag), and that is all: nothing
   moves, fades or appears, no words' card and no other styles stand round it, the other cards stay. A click on empty
   room lets the pick go. Drag to place, the keys, the search and the tabs stay as they were.
 - **[S-16723]** **No ready-made groups for now** (owner: *"remove all widget compositions for now and only show the individual
@@ -1533,7 +1541,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   ([S-24065]), its saved Wi-Fi networks and its network adapters, each in a group under a heading (a group with none has no heading), each drawn by the
   desktop's own icon view with its live state, ready to be placed and pointing at its thing already. **Not on <view>**: the page of
   [S-13700], with all it can do, its count on the tab. An icon is dragged onto the desktop
-  (the gallery steps aside and is back after, as [S-13705]), placed by a double-click or Enter at the next free cells, and several
+  (the gallery steps aside and is back after, as [S-13705]) or taken by a click or Enter and placed by the next click ([S-24140]), and several
   are selected as on the desktop ([S-13703]). A shortcut placed opens its page, as it asks what it opens; every other icon needs
   no page. Desktop icons are taken off the view on Not on view alone. The way to the Unplaced icons page (`OpenPage(DesktopItems)`)
   opens this tab. The feeds are read while the tab is open and no longer; the saved networks through the calls of [S-23221] alone,
