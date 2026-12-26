@@ -44,7 +44,6 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
 
     /// <summary>[S-15712] The config a click opens for in place of the card's: a preview's sample place; null for the card's.</summary>
     private WidgetConfig? _openFor;
-    private bool _attached;
 
     /// <param name="host">The card's host: the launcher a click opens through.</param>
     /// <param name="kind">The kind: its class, its names, its style and what it opens.</param>
@@ -60,8 +59,8 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     /// <summary>[S-21960] The card keeps its own inset and draws to the card's edges, so nothing is given back.</summary>
     public ContentInset Inset => ContentInset.None;
 
-    /// <summary>[S-21971] What the card may show; nothing before its size is known.</summary>
-    protected FactReach Reach { get; private set; }
+    /// <summary>[S-21971] What the card may show, the same at every size, so its first box asks for nothing new (that dropped a sample shown before it, [S-23981]).</summary>
+    protected static FactReach Reach => FactReach.Card;
 
     /// <summary>
     /// [S-14705] The metric's one item, the card edge to edge: what a family lights as a whole (a drive's card while its
@@ -88,7 +87,6 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
         _config = config;
-        _attached = true;
         _frame.Attach(null);
         Draw();
         OnAttach(ticker, config);
@@ -105,29 +103,16 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     public void Detach()
     {
         Strings.Changed -= OnLanguage;
-        _attached = false;
         _frame.Detach();
         OnDetach();
     }
 
-    /// <summary>[S-21971] The card's box; from the first one on the family asks for what the card may show.</summary>
+    /// <summary>The card's box.</summary>
     public void ApplySize(WidgetArea area)
     {
-        if (!area.IsMeasured)
+        if (area.IsMeasured)
         {
-            return;
-        }
-
-        _frame.Size(area);
-
-        // Its reach is the same at every size: only the first one changes what the family asks for.
-        if (Reach != FactReach.Card)
-        {
-            Reach = FactReach.Card;
-            if (_attached && _config is { } config)
-            {
-                OnApply(config);
-            }
+            _frame.Size(area);
         }
     }
 
@@ -143,7 +128,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     protected abstract void OnAttach(Ticker ticker, WidgetConfig config);
 
     /// <summary>
-    /// A changed config (another place, drive, host), another language or another <see cref="Reach"/>: hold the data the card shows now, let go
+    /// A changed config (another place, drive, host) or another language: hold the data the card shows now, let go
     /// of what it does not, and present what is held.
     /// </summary>
     protected abstract void OnApply(WidgetConfig config);
