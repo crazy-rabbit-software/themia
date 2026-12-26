@@ -4,6 +4,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
+using Themia.Sdk.Kit;
 
 namespace Themia.Core.Desktop;
 
@@ -54,8 +55,9 @@ public sealed record IconOffer(string Key, string Name, IconGroup Group, bool Pl
 public sealed record IconSheet(IReadOnlyList<DipRect> Cells, IReadOnlyList<(IconGroup Group, DipRect Box)> Headings, double Height)
 {
     /// <summary>
-    /// [S-23462] The icon an arrow up or down goes to from <paramref name="at"/>: the nearest across in the next row that way,
-    /// over a heading too; <paramref name="at"/> itself at the first and the last row.
+    /// [S-24027] The icon an arrow up or down goes to from <paramref name="at"/>: the nearest across in the next row that way that has one
+    /// within a box of it, over a heading too, else in the next row whatever stands there; <paramref name="at"/> itself at the
+    /// first and the last row.
     /// </summary>
     public int Beside(int at, bool down)
     {
@@ -65,14 +67,10 @@ public sealed record IconSheet(IReadOnlyList<DipRect> Cells, IReadOnlyList<(Icon
         }
 
         var from = Cells[at];
-        var rows = Cells.Select(c => c.Y).Where(y => down ? y > from.Y : y < from.Y).ToList();
-        if (rows.Count == 0)
-        {
-            return at;
-        }
-
-        var row = down ? rows.Min() : rows.Max();
-        return Enumerable.Range(0, Cells.Count).Where(i => Cells[i].Y == row).MinBy(i => Math.Abs(Cells[i].X - from.X));
+        double Across(int i) => Math.Abs(Cells[i].X - from.X);
+        List<int> ahead = [.. Enumerable.Range(0, Cells.Count).Where(i => down ? Cells[i].Y > from.Y : Cells[i].Y < from.Y)];
+        List<int> under = [.. ahead.Where(i => Across(i) < from.Width)];
+        return (under.Count > 0 ? under : ahead).OrderBy(i => Math.Abs(Cells[i].Y - from.Y)).ThenBy(Across).Select(i => (int?)i).FirstOrDefault() ?? at;
     }
 
     /// <summary>
@@ -163,36 +161,59 @@ public static class IconOffers
                 || Heading(icon.Group)?.Contains(word, StringComparison.OrdinalIgnoreCase) == true))];
     }
 
+    /// <summary>[S-24026] What stands between two groups side by side.</summary>
+    public const double Apart = FamilySpace.S6;
+
+    /// <summary>[S-24026] What stands between a row of groups and the next.</summary>
+    public const double Under = FamilySpace.S3;
+
     /// <summary>
-    /// [S-13707] [S-23462] Where the icons of <paramref name="groups"/> (one entry an icon, each group's together) stand in
-    /// <paramref name="width"/>: box against box in rows as the desktop lays icons, each group from a row of its own under its
-    /// heading, <paramref name="heading"/> tall; a group with none has no heading.
+    /// [S-13707] [S-24026] Where the icons of <paramref name="groups"/> (one entry an icon, each group's together) stand in
+    /// <paramref name="width"/>: the groups side by side, each as wide as its icons (or its heading, where that is wider), one that no
+    /// longer fits beside the last at the start of the next row of groups; one of more icons than a row holds takes the
+    /// width in rows of its own. Within a group box against box, as the desktop lays icons, under a heading <paramref name="heading"/> tall.
     /// </summary>
-    public static IconSheet Lay(IReadOnlyList<IconGroup> groups, double width, SizeDip box, double heading)
+    /// <param name="words">How wide a group's heading is.</param>
+    public static IconSheet Lay(IReadOnlyList<IconGroup> groups, double width, SizeDip box, double heading, Func<IconGroup, double> words)
     {
         ArgumentNullException.ThrowIfNull(groups);
-        var columns = UnplacedItems.Columns(width, box.Width);
+        ArgumentNullException.ThrowIfNull(words);
+        var most = UnplacedItems.Columns(width, box.Width);
         var cells = new List<DipRect>(groups.Count);
         var headings = new List<(IconGroup, DipRect)>();
-        var y = 0.0;
+        var (x, top, foot) = (0.0, 0.0, 0.0);
         for (var i = 0; i < groups.Count;)
         {
             var group = groups[i];
-            if (Heading(group) is not null)
-            {
-                headings.Add((group, new DipRect(0, y, Math.Max(0, width), heading)));
-                y += heading;
-            }
-
             var from = i;
-            for (; i < groups.Count && groups[i] == group; i++)
+            while (i < groups.Count && groups[i] == group)
             {
-                cells.Add(new DipRect((i - from) % columns * box.Width, y + ((i - from) / columns * box.Height), box.Width, box.Height));
+                i++;
             }
 
-            y += UnplacedItems.Height(i - from, width, box);
+            var columns = Math.Min(most, i - from);
+            var headed = Heading(group) is not null;
+            var wide = Math.Max(columns * box.Width, headed ? Math.Min(width, words(group)) : 0);
+            if (x > 0 && x + wide > width + Lattice.Epsilon)
+            {
+                (x, top) = (0, foot + Under);
+            }
+
+            var y = top + (headed ? heading : 0);
+            if (headed)
+            {
+                headings.Add((group, new DipRect(x, top, wide, heading)));
+            }
+
+            for (var n = 0; n < i - from; n++)
+            {
+                cells.Add(new DipRect(x + (n % columns * box.Width), y + (n / columns * box.Height), box.Width, box.Height));
+            }
+
+            foot = Math.Max(foot, y + (Math.Ceiling((i - from) / (double)columns) * box.Height));
+            x += wide + Apart;
         }
 
-        return new IconSheet(cells, headings, y);
+        return new IconSheet(cells, headings, foot);
     }
 }

@@ -191,7 +191,7 @@ public sealed class UnplacedItemsTests
         var lines = UnplacedItems.GridLines(3 * box.Width, pitch.X);
         var at = lines.Select(l => l.At).ToList();
         var rows = UnplacedItems.GridLines(2 * box.Height, pitch.Y).Select(l => l.At).ToList();
-        foreach (var cell in IconOffers.Lay([.. Enumerable.Repeat(IconGroup.Desktop, 6)], 3 * box.Width, box, 0).Cells)
+        foreach (var cell in IconOffers.Lay([.. Enumerable.Repeat(IconGroup.Desktop, 6)], 3 * box.Width, box, 0, _ => 0).Cells)
         {
             Assert.Contains(at, x => Math.Abs(x - cell.X) < 1e-6);
             Assert.Contains(rows, y => Math.Abs(y - cell.Y) < 1e-6);
