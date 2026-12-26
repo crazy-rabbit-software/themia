@@ -713,6 +713,10 @@ Tests: `MultiSelectPlacementTests`, `WidgetClipboardTests`, `WidgetTransferTests
   selection; the card menu says how many ("Delete 3 widgets"). A right-click on a selected card keeps
   the selection; on any other card it selects that card first ([S-2451]).
   Layering keeps the order the selected widgets had among themselves.
+- **[S-24182]** The press of that right-click leaves the selection alone (owner, 2026-12-26: "when i have a fence already selected
+  and then right click it it deselects it and does not open the context menu, should stay selected and open context menu"): only a
+  right press on empty desktop lets it go. A right-click on the edge of the frame round several selected widgets opens their menu
+  too. For every kind, one or several selected. `--check editmode`.
 - **[S-1593]** A press on a card of a multi-selection keeps the selection so the drag that may follow
   carries all of it; released without moving (3 DIPs), it narrows the selection to that card.
 

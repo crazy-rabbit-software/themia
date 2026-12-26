@@ -410,6 +410,19 @@ internal sealed partial class DesktopWindow
         }
         else
         {
+            RightPressed(e.OriginalSource);
+        }
+    }
+
+    /// <summary>
+    /// [S-24182] A right press in edit mode: on empty desktop it lets the selection go; on a widget the selection is the widget's own to
+    /// keep or change (<see cref="WidgetCard"/>'s right-click). Letting it go here took the selected widget's plate from under the pointer,
+    /// and with it the right-click: deselected, no menu.
+    /// </summary>
+    private void RightPressed(object source)
+    {
+        if (ReferenceEquals(source, _root))
+        {
             _host.Select(null);
         }
     }

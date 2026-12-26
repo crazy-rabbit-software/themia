@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Themia.App.Services;
 using Themia.App.Shell.Motion;
+using Themia.App.Widgets;
 using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
@@ -139,6 +140,39 @@ internal static class EditModeCheck
             report.Expect(host.Selection.Ids.Contains(b.Id) && !surface.SelectionPageOpen, "a click on another widget selects it and closes them");
             surface.ClickForCheck(Card(b));
             report.Expect(surface.SelectionPageOpen, "and again opens that one's");
+
+            // [S-24182] The right button, on a clock and on a fence.
+            var fence = WidgetInstance.Create(new WidgetId("fence"), new FracRect(0.42, 0.62, 0.2, 0.2));
+            host.Mutate(s => ScratchViews.Place(s.Views[0], fence), undo: null);
+            await stand.ReadyAsync("the fence").ConfigureAwait(true);
+            foreach (var (what, it) in new[] { ("a widget", a), ("a fence", fence) })
+            {
+                var menus = 0;
+                bool Clicked()
+                {
+                    menus = 0;
+                    ItemMenu.Reader = _ => menus++;
+                    try
+                    {
+                        return surface.RightClickForCheck(Card(it));
+                    }
+                    finally
+                    {
+                        ItemMenu.Reader = null;
+                    }
+                }
+
+                host.Select(null);
+                report.Expect(Clicked() && menus == 1 && host.Selection.Ids.SequenceEqual([it.Id]), $"[S-24182] a right-click on {what} selects it and opens its menu");
+                report.Expect(Clicked() && menus == 1 && host.Selection.Ids.SequenceEqual([it.Id]), $"[S-24182] a right-click on {what} selected keeps it so and opens its menu");
+                host.SelectMany(host.State.Views[0].Id, [b.Id, it.Id]);
+                report.Expect(Clicked() && menus == 1 && host.Selection.Count == 2, $"[S-24182] a right-click on {what} selected with another keeps both and opens the menu");
+            }
+
+            host.Mutate(s => s.Views[0].RemoveAll(w => w.Id == fence.Id), undo: null);
+            host.Select(b.Id);
+            await stand.ReadyAsync("the fence gone").ConfigureAwait(true);
+            surface.ClickForCheck(Card(b));
 
             // [S-23751] The galleries close on a press outside them, which does what it does elsewhere.
             var outside = new Point(root.ActualWidth * 0.02, root.ActualHeight * 0.7);
