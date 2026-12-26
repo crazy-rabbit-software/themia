@@ -54,7 +54,7 @@ internal sealed partial class PageView
             SettingsRowKind.Heading => HeadingRow(row),
             SettingsRowKind.Radio => ChoiceField.Option(row),
             SettingsRowKind.SubPage => SubPageRow(row),
-            SettingsRowKind.Ask or SettingsRowKind.Choice or SettingsRowKind.Lookup or SettingsRowKind.Colour or SettingsRowKind.Font or SettingsRowKind.Icon or SettingsRowKind.Moment or SettingsRowKind.Expander
+            SettingsRowKind.Ask or SettingsRowKind.Choice or SettingsRowKind.Lookup or SettingsRowKind.Colour or SettingsRowKind.Font or SettingsRowKind.Icon or SettingsRowKind.Looks or SettingsRowKind.Moment or SettingsRowKind.Expander
                 => Expander(row, inside),
             SettingsRowKind.Preview => PreviewRow(row),
             _ => new Border(),

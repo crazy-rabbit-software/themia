@@ -113,6 +113,11 @@ internal sealed partial class PageView
                 {
                     built.Show(row);
                 }
+
+                if (_preview is StyleGallery looks)
+                {
+                    looks.Picked += () => Shut(row.Key);
+                }
             }
             catch (Exception ex)
             {
@@ -134,13 +139,45 @@ internal sealed partial class PageView
         return _preview;
     }
 
+    /// <summary>[S-24106] This drawing put the pictures inside a card (which it always draws anew while it is open).</summary>
+    private bool _previewPut;
+
+    /// <summary>
+    /// [S-24106] The looks' dropdown open: their pictures, the ones that stood there kept while the page is drawn anew (their cards
+    /// are costly to build), taken out of the card drawn before.
+    /// </summary>
+    private Border LooksBody(PageRow row, bool inside)
+    {
+        if (_preview?.Parent is Border before)
+        {
+            before.Child = null;
+        }
+
+        _previewPut = true;
+        var pictures = PreviewRow(row);
+        pictures.Margin = new Thickness(P.StyleGap, 0, P.StyleGap, 0);
+        return RowFrame.Opened(pictures, inside);
+    }
+
+    /// <summary>[S-24106] The card open under <paramref name="key"/> shut, as a dropdown is once one of its options is picked; the keyboard back on its head.</summary>
+    private void Shut(string key)
+    {
+        if (_nav.Open == key)
+        {
+            // ignore: whether it is open now; the drawing says it.
+            _ = _nav.ToggleCard(key, inside: false);
+            Redraw();
+            Refocus(new FocusTag(key + "#head", 0));
+        }
+    }
+
     /// <summary>
     /// [S-2380] After a drawing: a preview it did not put (its tab left, a sub-page standing over it) goes with its cards, so
     /// none ticks or holds its samples unseen; drawn again, it is built anew.
     /// </summary>
     private void DropUndrawnPreview()
     {
-        if (_preview is not null && !_drawn.Contains(_preview))
+        if (_preview is not null && !_previewPut && !_drawn.Contains(_preview))
         {
             DropPreview();
         }

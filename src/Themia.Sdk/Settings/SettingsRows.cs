@@ -66,6 +66,9 @@ public enum SettingsRowKind
     /// <summary>An icon as an inline picker.</summary>
     Icon,
 
+    /// <summary>[S-24106] A widget's looks as pictures of it, behind their dropdown.</summary>
+    Looks,
+
     /// <summary>A group of rows opened inside its card (the one second level a card has).</summary>
     Expander,
 

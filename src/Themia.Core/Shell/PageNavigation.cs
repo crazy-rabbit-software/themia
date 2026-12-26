@@ -145,7 +145,7 @@ public sealed class PageNavigation
 
     /// <summary>[S-2308] The kinds of row that open in place: an expander and the inline pickers.</summary>
     public static bool Opens(SettingsRowKind kind)
-        => kind is SettingsRowKind.Expander or SettingsRowKind.Choice or SettingsRowKind.Lookup or SettingsRowKind.Colour or SettingsRowKind.Font or SettingsRowKind.Icon or SettingsRowKind.Moment;
+        => kind is SettingsRowKind.Expander or SettingsRowKind.Choice or SettingsRowKind.Lookup or SettingsRowKind.Colour or SettingsRowKind.Font or SettingsRowKind.Icon or SettingsRowKind.Looks or SettingsRowKind.Moment;
 
     /// <summary>[S-2303] Whether the row keyed <paramref name="key"/> stands open: inside a card unfolded, on the page the card open.</summary>
     public bool IsOpen(string key, bool inside) => inside ? _unfolded.Contains(key) : Open == key;

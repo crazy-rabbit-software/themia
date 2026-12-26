@@ -86,6 +86,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Changed
 
+- Focus session, pomodoro, stopwatch and alarm say when they end in the title bar, with their buttons beside it; under it stands the bar alone.
+- A widget's styles open from one line on its Layout tab.
 - One click on a headline in News opens it, as in the mail list. It took a double-click.
 - Stocks and exchange rates show the change right after the name, and the price with its currency at the right.
 - The System and Devices tabs of the widget gallery show every widget in every style, side by side. Single readings such as CPU temperature or battery cycles are there too.

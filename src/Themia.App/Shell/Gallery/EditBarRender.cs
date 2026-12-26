@@ -524,11 +524,12 @@ internal static partial class EditBarRender
             (under, "under-another", null, null, null),
             // [S-2378] [S-2380] The Layout tab: this widget in every look, the one held marked, what it draws under them; a
             // timer's looks, a list's arrangements, several of one kind; a kind of one look what it stands on.
-            (clock, "style", "tab:style", null, null),
-            (clock, "style-end", "tab:style", null, null),
-            (stopwatch, "styletab-stopwatch", "tab:style", null, null),
+            (clock, "styletab-shut", "tab:style", null, null),
+            (clock, "style", "tab:style" + TabThen + "style/looks", null, null),
+            (clock, "style-end", "tab:style" + TabThen + "style/looks", null, null),
+            (stopwatch, "styletab-stopwatch", "tab:style" + TabThen + "style/looks", null, null),
             (drives, "styletab-list", "tab:style", null, null),
-            (two, "styletab-several", "tab:style", null, null),
+            (two, "styletab-several", "tab:style" + TabThen + "style/looks", null, null),
             (header, "styletab-none", "tab:style", null, null),
             (clock, "background", "background", null, null),
             (clock, "appearance-end", null, null, null),

@@ -176,6 +176,11 @@ internal sealed partial class PageView
             return Ground(rows, inside);
         }
 
+        if (row.Kind == SettingsRowKind.Looks)
+        {
+            return LooksBody(row, inside);
+        }
+
         FrameworkElement picker = row.Kind switch
         {
             SettingsRowKind.Choice => ChoiceField.Options(this, row.Rows ?? [], row.Key, level),
