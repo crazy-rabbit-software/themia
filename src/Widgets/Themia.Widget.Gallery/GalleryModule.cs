@@ -32,7 +32,7 @@ public sealed class GalleryModule : IWidgetModule
         Description = GalleryStr.WidgetsA_Catalog_Gallery_Description.Local(),
         Glyph = Glyph,
         Sizing = c => GalleryPlan.Sizing((GalleryConfig)c),
-        Traits = WidgetTraits.None,
+        Traits = WidgetTraits.HasItems,
         Sources = c => ((GalleryConfig)c).Source == GallerySource.Bing ? [DataSources.Bing] : [],
         Add = new(AddFolderId.Media, 1, 0),
     };
