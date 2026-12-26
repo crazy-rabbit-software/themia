@@ -1,116 +1,949 @@
 {
-  "titles": true,
+  "titles": false,
   "columns": [
     {
-      "width": 27,
+      "width": 72,
       "sections": [
         {
+          "title": "Bluetooth devices",
           "widgets": [
             {
               "pick": "bluetooth",
+              "style": "columns",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
-              "w": 27,
-              "h": 13
+              "w": 35,
+              "h": 14
+            },
+            {
+              "pick": "bluetooth",
+              "style": "cells",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 0,
+              "w": 36,
+              "h": 14
+            },
+            {
+              "pick": "bluetooth",
+              "style": "table",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 15,
+              "w": 35,
+              "h": 20
+            },
+            {
+              "pick": "bluetooth",
+              "style": "list",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 15,
+              "w": 36,
+              "h": 20
+            },
+            {
+              "pick": "bluetooth",
+              "style": "lines",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 36,
+              "w": 35,
+              "h": 15
+            },
+            {
+              "pick": "bluetooth",
+              "style": "rowList",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 52,
+              "w": 35,
+              "h": 10
+            },
+            {
+              "pick": "bluetooth",
+              "style": "standing",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 36,
+              "w": 36,
+              "h": 26
+            },
+            {
+              "pick": "bluetooth",
+              "style": "grid",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 63,
+              "w": 72,
+              "h": 10
+            }
+          ]
+        },
+        {
+          "title": "Bluetooth device",
+          "widgets": [
+            {
+              "pick": "bluetoothDevice",
+              "style": "bar",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 29,
+              "h": 11
             },
             {
               "pick": "bluetoothDevice",
-              "x": 0,
-              "y": 17,
-              "w": 27,
-              "h": 13
+              "style": "rise",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 11
+            },
+            {
+              "pick": "bluetoothDevice",
+              "style": "gauge",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 43,
+              "y": 0,
+              "w": 29,
+              "h": 11
             }
           ]
-        }
-      ]
-    },
-    {
-      "width": 27,
-      "sections": [
+        },
         {
+          "title": "Device batteries",
           "widgets": [
             {
               "pick": "deviceBatteries",
+              "style": "columns",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
-              "w": 27,
-              "h": 13
+              "w": 35,
+              "h": 14
+            },
+            {
+              "pick": "deviceBatteries",
+              "style": "cells",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 0,
+              "w": 36,
+              "h": 14
+            },
+            {
+              "pick": "deviceBatteries",
+              "style": "table",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 15,
+              "w": 35,
+              "h": 24
+            },
+            {
+              "pick": "deviceBatteries",
+              "style": "list",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 15,
+              "w": 36,
+              "h": 24
+            },
+            {
+              "pick": "deviceBatteries",
+              "style": "lines",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 40,
+              "w": 35,
+              "h": 19
+            },
+            {
+              "pick": "deviceBatteries",
+              "style": "rowList",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 60,
+              "w": 35,
+              "h": 10
+            },
+            {
+              "pick": "deviceBatteries",
+              "style": "standing",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 40,
+              "w": 36,
+              "h": 30
+            },
+            {
+              "pick": "deviceBatteries",
+              "style": "grid",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 71,
+              "w": 72,
+              "h": 10
+            }
+          ]
+        },
+        {
+          "title": "Battery",
+          "widgets": [
+            {
+              "pick": "battery",
+              "style": "bars",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 29,
+              "h": 11
             },
             {
               "pick": "battery",
+              "style": "gauge",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 11
+            },
+            {
+              "pick": "battery",
+              "style": "bar",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 43,
+              "y": 0,
+              "w": 29,
+              "h": 11
+            }
+          ]
+        },
+        {
+          "title": "Battery facts",
+          "widgets": [
+            {
+              "pick": "batteryHealth",
+              "style": "bars",
               "x": 0,
-              "y": 17,
-              "w": 27,
-              "h": 13
+              "y": 0,
+              "w": 29,
+              "h": 11
+            },
+            {
+              "pick": "batteryHealth",
+              "style": "gauge",
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 11
+            },
+            {
+              "pick": "batteryHealth",
+              "style": "bar",
+              "x": 43,
+              "y": 0,
+              "w": 29,
+              "h": 11
+            },
+            {
+              "pick": "batteryRate",
+              "x": 0,
+              "y": 12,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "batteryTemperature",
+              "x": 24,
+              "y": 12,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "batteryCycles",
+              "x": 48,
+              "y": 12,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "batteryVoltage",
+              "x": 0,
+              "y": 16,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "batteryChemistry",
+              "x": 24,
+              "y": 16,
+              "w": 23,
+              "h": 3
+            },
+            {
+              "pick": "batteryManufacturer",
+              "x": 48,
+              "y": 16,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "batteryTime",
+              "x": 0,
+              "y": 20,
+              "w": 35,
+              "h": 3
+            },
+            {
+              "pick": "batteryStatus",
+              "x": 36,
+              "y": 20,
+              "w": 36,
+              "h": 3
+            },
+            {
+              "pick": "batteryFullCapacity",
+              "x": 0,
+              "y": 24,
+              "w": 35,
+              "h": 3
+            },
+            {
+              "pick": "batteryDesignCapacity",
+              "x": 36,
+              "y": 24,
+              "w": 36,
+              "h": 3
             }
           ]
         }
       ]
     },
     {
-      "width": 27,
+      "width": 73,
       "sections": [
         {
+          "title": "Drives",
           "widgets": [
             {
               "pick": "drives/drives",
+              "style": "columns",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
-              "w": 27,
-              "h": 13
+              "w": 35,
+              "h": 12
+            },
+            {
+              "pick": "drives/drives",
+              "style": "list",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 0,
+              "w": 37,
+              "h": 12
+            },
+            {
+              "pick": "drives/drives",
+              "style": "table",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 13,
+              "w": 35,
+              "h": 10
+            },
+            {
+              "pick": "drives/drives",
+              "style": "standing",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 13,
+              "w": 37,
+              "h": 10
+            },
+            {
+              "pick": "drives/drives",
+              "style": "lines",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 24,
+              "w": 35,
+              "h": 10
+            },
+            {
+              "pick": "drives/drives",
+              "style": "cells",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 24,
+              "w": 37,
+              "h": 10
+            },
+            {
+              "pick": "drives/drives",
+              "style": "rowList",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 35,
+              "w": 35,
+              "h": 10
+            },
+            {
+              "pick": "drives/drives",
+              "style": "grid",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 35,
+              "w": 37,
+              "h": 10
+            }
+          ]
+        },
+        {
+          "title": "Drive",
+          "widgets": [
+            {
+              "pick": "drive/drive",
+              "style": "bars",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 29,
+              "h": 11
             },
             {
               "pick": "drive/drive",
-              "x": 0,
-              "y": 17,
-              "w": 27,
-              "h": 13
+              "style": "gauge",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 11
+            },
+            {
+              "pick": "drive/drive",
+              "style": "bar",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 43,
+              "y": 0,
+              "w": 30,
+              "h": 11
             }
           ]
-        }
-      ]
-    },
-    {
-      "width": 27,
-      "sections": [
+        },
         {
+          "title": "USB sticks",
           "widgets": [
             {
               "pick": "drives/usbSticks",
+              "style": "columns",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
-              "w": 27,
-              "h": 13
+              "w": 35,
+              "h": 12
+            },
+            {
+              "pick": "drives/usbSticks",
+              "style": "list",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 0,
+              "w": 37,
+              "h": 12
+            },
+            {
+              "pick": "drives/usbSticks",
+              "style": "table",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 13,
+              "w": 35,
+              "h": 10
+            },
+            {
+              "pick": "drives/usbSticks",
+              "style": "standing",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 13,
+              "w": 37,
+              "h": 10
+            },
+            {
+              "pick": "drives/usbSticks",
+              "style": "lines",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 24,
+              "w": 35,
+              "h": 10
+            },
+            {
+              "pick": "drives/usbSticks",
+              "style": "cells",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 24,
+              "w": 37,
+              "h": 10
+            },
+            {
+              "pick": "drives/usbSticks",
+              "style": "rowList",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 35,
+              "w": 35,
+              "h": 10
+            },
+            {
+              "pick": "drives/usbSticks",
+              "style": "grid",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 35,
+              "w": 37,
+              "h": 10
+            }
+          ]
+        },
+        {
+          "title": "USB stick",
+          "widgets": [
+            {
+              "pick": "drive/usbStick",
+              "style": "bars",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 29,
+              "h": 11
             },
             {
               "pick": "drive/usbStick",
-              "x": 0,
-              "y": 17,
-              "w": 27,
-              "h": 13
+              "style": "gauge",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 11
+            },
+            {
+              "pick": "drive/usbStick",
+              "style": "bar",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 43,
+              "y": 0,
+              "w": 30,
+              "h": 11
             }
           ]
-        }
-      ]
-    },
-    {
-      "width": 27,
-      "sections": [
+        },
         {
+          "title": "Network drives",
           "widgets": [
             {
               "pick": "drives/networkDrives",
+              "style": "columns",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
-              "w": 27,
-              "h": 13
+              "w": 35,
+              "h": 12
+            },
+            {
+              "pick": "drives/networkDrives",
+              "style": "list",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 0,
+              "w": 37,
+              "h": 12
+            },
+            {
+              "pick": "drives/networkDrives",
+              "style": "table",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 13,
+              "w": 35,
+              "h": 10
+            },
+            {
+              "pick": "drives/networkDrives",
+              "style": "standing",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 13,
+              "w": 37,
+              "h": 10
+            },
+            {
+              "pick": "drives/networkDrives",
+              "style": "lines",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 24,
+              "w": 35,
+              "h": 10
+            },
+            {
+              "pick": "drives/networkDrives",
+              "style": "cells",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 24,
+              "w": 37,
+              "h": 10
+            },
+            {
+              "pick": "drives/networkDrives",
+              "style": "rowList",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 35,
+              "w": 35,
+              "h": 10
+            },
+            {
+              "pick": "drives/networkDrives",
+              "style": "grid",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 36,
+              "y": 35,
+              "w": 37,
+              "h": 10
+            }
+          ]
+        },
+        {
+          "title": "Network drive",
+          "widgets": [
+            {
+              "pick": "drive/networkDrive",
+              "style": "bars",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 29,
+              "h": 11
             },
             {
               "pick": "drive/networkDrive",
+              "style": "gauge",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 11
+            },
+            {
+              "pick": "drive/networkDrive",
+              "style": "bar",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 43,
+              "y": 0,
+              "w": 30,
+              "h": 11
+            }
+          ]
+        },
+        {
+          "title": "Drive facts",
+          "widgets": [
+            {
+              "pick": "driveUsed",
+              "style": "bars",
               "x": 0,
-              "y": 17,
-              "w": 27,
-              "h": 13
+              "y": 0,
+              "w": 29,
+              "h": 11
+            },
+            {
+              "pick": "driveUsed",
+              "style": "gauge",
+              "x": 30,
+              "y": 0,
+              "w": 12,
+              "h": 11
+            },
+            {
+              "pick": "driveUsed",
+              "style": "bar",
+              "x": 43,
+              "y": 0,
+              "w": 30,
+              "h": 11
+            },
+            {
+              "pick": "driveFree",
+              "style": "bars",
+              "x": 0,
+              "y": 12,
+              "w": 29,
+              "h": 11
+            },
+            {
+              "pick": "driveFree",
+              "style": "gauge",
+              "x": 30,
+              "y": 12,
+              "w": 12,
+              "h": 11
+            },
+            {
+              "pick": "driveFree",
+              "style": "bar",
+              "x": 43,
+              "y": 12,
+              "w": 30,
+              "h": 11
+            },
+            {
+              "pick": "driveCapacity",
+              "x": 0,
+              "y": 24,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "driveType",
+              "x": 25,
+              "y": 24,
+              "w": 24,
+              "h": 3
+            },
+            {
+              "pick": "driveFileSystem",
+              "x": 50,
+              "y": 24,
+              "w": 23,
+              "h": 3
             }
           ]
         }
