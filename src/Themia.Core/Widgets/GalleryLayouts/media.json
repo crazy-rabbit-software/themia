@@ -5,45 +5,28 @@
       "width": 40,
       "sections": [
         {
-          "title": "Now playing",
           "widgets": [
             {
               "pick": "music",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 40,
-              "h": 12
+              "h": 15
             },
             {
               "pick": "music",
               "style": "cover",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
-              "y": 13,
+              "y": 16,
               "w": 40,
-              "h": 47
+              "h": 48
             }
           ]
         },
         {
-          "title": "Volume",
           "widgets": [
             {
               "pick": "volume",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 40,
@@ -57,62 +40,40 @@
       "width": 50,
       "sections": [
         {
-          "title": "Audio visualizer",
           "widgets": [
             {
               "pick": "audioVisualizer",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 50,
-              "h": 12
+              "h": 14
             },
             {
               "pick": "audioVisualizer",
               "style": "bars",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
-              "y": 13,
+              "y": 15,
               "w": 50,
-              "h": 12
+              "h": 14
             },
             {
               "pick": "audioVisualizer",
               "style": "ring",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
-              "y": 26,
+              "y": 30,
               "w": 50,
-              "h": 27
+              "h": 24
             }
           ]
         },
         {
-          "title": "Mixer",
           "widgets": [
             {
               "pick": "mixer",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 50,
-              "h": 15
+              "h": 18
             }
           ]
         }
@@ -122,49 +83,32 @@
       "width": 53,
       "sections": [
         {
-          "title": "Gallery",
           "widgets": [
             {
               "pick": "gallery",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 53,
-              "h": 23
+              "h": 25
             },
             {
               "pick": "gallery",
               "style": "grid",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
-              "y": 24,
+              "y": 26,
               "w": 53,
               "h": 21
             }
           ]
         },
         {
-          "title": "Video stream",
           "widgets": [
             {
               "pick": "videoStream",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 53,
-              "h": 23
+              "h": 25
             }
           ]
         }

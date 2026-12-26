@@ -5,15 +5,9 @@
       "width": 59,
       "sections": [
         {
-          "title": "Weather summary",
           "widgets": [
             {
               "pick": "weatherNow",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 38,
@@ -21,11 +15,6 @@
             },
             {
               "pick": "weatherNow",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 39,
               "y": 0,
               "w": 20,
@@ -34,50 +23,33 @@
           ]
         },
         {
-          "title": "Forecast",
           "widgets": [
             {
               "pick": "weatherForecast",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
-              "w": 29,
-              "h": 18
-            },
-            {
-              "pick": "weatherForecast",
-              "style": "curve",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
-              "x": 30,
-              "y": 0,
-              "w": 29,
-              "h": 18
+              "w": 24,
+              "h": 24
             },
             {
               "pick": "weatherForecast",
               "style": "grid",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
+              "x": 25,
+              "y": 0,
+              "w": 34,
+              "h": 24
+            },
+            {
+              "pick": "weatherForecast",
+              "style": "curve",
               "x": 0,
-              "y": 19,
+              "y": 25,
               "w": 59,
               "h": 21
             }
           ]
         },
         {
-          "title": "Weather readings",
           "widgets": [
             {
               "pick": "weatherTemperature",
@@ -171,54 +143,36 @@
       "width": 44,
       "sections": [
         {
-          "title": "Rain next hour",
           "widgets": [
             {
               "pick": "rainNextHour",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 44,
-              "h": 17
+              "h": 20
             }
           ]
         },
         {
-          "title": "Air quality",
           "widgets": [
             {
               "pick": "airQuality",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 44,
-              "h": 17
+              "h": 19
             },
             {
               "pick": "airQuality",
               "style": "gauge",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
-              "y": 18,
+              "y": 20,
               "w": 44,
-              "h": 18
+              "h": 19
             }
           ]
         },
         {
-          "title": "Air readings",
           "widgets": [
             {
               "pick": "airIndex",
@@ -312,24 +266,17 @@
       "width": 40,
       "sections": [
         {
-          "title": "Sun",
           "widgets": [
             {
               "pick": "sun",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 40,
-              "h": 22
+              "h": 26
             }
           ]
         },
         {
-          "title": "Sun times",
           "widgets": [
             {
               "pick": "dawn",
@@ -376,24 +323,17 @@
           ]
         },
         {
-          "title": "Moon",
           "widgets": [
             {
               "pick": "moon",
-              "config": {
-                "head": {
-                  "place": "Hidden"
-                }
-              },
               "x": 0,
               "y": 0,
               "w": 40,
-              "h": 21
+              "h": 26
             }
           ]
         },
         {
-          "title": "Moon times",
           "widgets": [
             {
               "pick": "moonrise",
