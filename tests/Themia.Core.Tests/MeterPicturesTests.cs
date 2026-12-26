@@ -12,18 +12,55 @@ public sealed class MeterPicturesTests
     private static MeterColumns Hours(int count) => new([.. Enumerable.Range(0, count).Select(i => new MeterColumn(i % 5))], 0, 4);
 
     [Fact]
-    public void S22951_the_bars_fill_the_width_apart_from_each_other_and_a_narrow_card_shows_the_nearer_half()
+    public void S22951_the_bars_fill_the_width_apart_from_each_other_and_a_narrow_card_has_fewer_of_more_hours_each()
     {
         for (var width = 20; width <= 800; width++)
         {
             var bars = MeterPictures.Of(Hours(24), width, 80);
-            Assert.Contains(bars.Count, new[] { 24, 12, 6, 3 });
+            Assert.Contains(bars.Count, new[] { 24, 12, 8, 6, 5, 4 });
             Assert.Equal((0, (double)width), (bars[0].Box.X, bars[^1].Box.X + bars[^1].Box.Width));
             Assert.All(bars.Zip(bars.Skip(1)), p => Assert.True(p.Second.Box.X >= p.First.Box.X + p.First.Box.Width + 1));
             Assert.All(bars, b => Assert.Equal(80, b.Box.Y + b.Box.Height));
         }
 
         Assert.Equal((12, 24), (MeterPictures.Count(24, 126), MeterPictures.Count(24, 276)));
+    }
+
+    [Fact]
+    public void S24222_a_longer_time_is_never_the_graph_of_a_shorter_one_however_narrow_the_card()
+    {
+        // The regression: two days were the bars of one wherever 48 had no room, the later day left out.
+        static MeterColumns Of(int hours, bool apart)
+        {
+            MeterColumn[] bars = [.. Enumerable.Range(0, hours).Select(h => new MeterColumn(20 + (15 * Math.Sin(h / 5.0)) + (h * 0.7)))];
+            return apart ? MeterColumns.Apart(bars) : new MeterColumns(bars, 0, 80);
+        }
+
+        foreach (var apart in new[] { false, true })
+        {
+            for (var width = 30; width <= 800; width++)
+            {
+                var drawn = new[] { 12, 24, 48 }.Select(h => string.Join(';', MeterPictures.Of(Of(h, apart), width, 100).Select(b => $"{b.Box.X} {b.Box.Y}"))).ToList();
+                Assert.Equal(3, drawn.Distinct().Count());
+                foreach (var type in new[] { ChartType.Area, ChartType.Line })
+                {
+                    var lines = new[] { 12, 24, 48 }.Select(h => string.Join(';', MeterTraces.Of(Of(h, apart), type, width, 100, true).Lines.SelectMany(l => l.Points))).ToList();
+                    Assert.Equal(3, lines.Distinct().Count());
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S24222_hours_that_share_a_bar_are_their_highest_in_its_colour_or_for_a_temperature_their_mean()
+    {
+        var shared = new MeterColumns([new(1, ColourRole.Sun), new(4, ColourRole.Critical), new(0, Quiet: true), new(double.NaN), new(double.NaN), new(2)], 0, 5).Joined(3);
+        Assert.Equal([new MeterColumn(4, ColourRole.Critical), new(0, Quiet: true), new(2)], shared.Bars);
+        Assert.Equal([15.0, 30], MeterColumns.Apart([new(10), new(20), new(30)]).Joined(2).Bars.Select(b => b.Value));
+
+        // Room for each: the hours themselves.
+        var all = new MeterColumns([new(1), new(2)], 0, 5);
+        Assert.Same(all, all.Joined(2));
     }
 
     [Fact]

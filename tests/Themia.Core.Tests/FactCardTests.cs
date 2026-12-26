@@ -107,7 +107,7 @@ public sealed class FactCardTests
     {
         Assert.Null(FactHistory.Of(null, 1));
         Assert.Null(FactHistory.Of(MeterSpan.Empty, 1));
-        var track = new MeterSpanTrack(MeterTiming.MaxSpanSeconds, 1);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1);
         track.Take([0.3, 0.74], 2);
         Assert.Equal(1, FactHistory.Of(track.Read(), 1)!.Plot.Top);
     }

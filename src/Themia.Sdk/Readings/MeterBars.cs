@@ -72,9 +72,8 @@ public static class MeterBars
             return null;
         }
 
-        var kept = (facts.Directions.Count > 1 ? facts.Directions[0].Plot ?? facts.Directions[1].Plot : facts.Plot)?.Span.Kept ?? 0;
-        var slots = Updates(width);
-        return kept <= 0 || slots < 2 ? null : new ChartLive(kept, line ? width / (slots - 1) : (width + Gap) / slots);
+        var steps = MeterCourse.Of(facts.Directions.Count > 1 ? [facts.Directions[0].Plot, facts.Directions[1].Plot] : [facts.Plot], width);
+        return steps.Last <= 0 || steps.Slots < 2 ? null : new ChartLive(steps.Last, line ? width / (steps.Slots - 1) : (width + Gap) / steps.Slots);
     }
 
     /// <summary>The bars of <paramref name="facts"/> in a field <paramref name="width"/> by <paramref name="height"/>.</summary>
@@ -193,14 +192,15 @@ public static class MeterBars
         return bars;
     }
 
-    /// <summary>[S-22604] One update, one bar: the newest reading is the bar at the right, the next one pushes it on as it is. No bar is drawn over again.</summary>
+    /// <summary>[S-22604] One update, one bar, or [S-24221] one step of a chosen span: the newest is the bar at the right, the next one pushes it on as it is. No bar is drawn over again.</summary>
     private static List<MeterBar> Bars(MeterFacts facts, MeterPlot?[] plots, MeterPlot plot, double width, double height, int lead)
     {
         var bars = new List<MeterBar>();
-        var slots = Updates(width);
-        double Value(int series, int fromNow) => plots[series]?.Span.Readings is { } read && fromNow < read.Count ? read[^(fromNow + 1)] : double.NaN;
+        var steps = MeterCourse.Of(plots, width);
+        var slots = steps.Slots;
+        double Value(int series, int fromNow) => steps.Value(series, fromNow);
         double Sum(int fromNow) => Enumerable.Range(0, plots.Length).Select(i => Value(i, fromNow)).Where(double.IsFinite).DefaultIfEmpty(double.NaN).Sum();
-        var shown = Math.Min(slots + lead, plots.Max(p => p?.Span.Readings.Count ?? 0));
+        var shown = Math.Min(slots + lead, steps.Known);
         var highest = Enumerable.Range(0, Math.Min(slots, shown)).Select(Sum).Where(double.IsFinite).DefaultIfEmpty(0).Max();
         var top = Math.Max(plot.Top ?? highest, plot.Floor);
         (double From, double To) Even(int index) => (index * (width + Gap) / slots, ((index + 1) * (width + Gap) / slots) - Gap);
@@ -216,7 +216,7 @@ public static class MeterBars
 
         for (var i = shown - 1; i >= 0; i--)
         {
-            if (!double.IsFinite(Value(0, i)) && plot.Missed is { } missed && i < missed.Count && missed[^(i + 1)])
+            if (!double.IsFinite(Value(0, i)) && steps.Missed(i))
             {
                 Add(i, 0, Least, MeterTone.Missed);
                 continue;

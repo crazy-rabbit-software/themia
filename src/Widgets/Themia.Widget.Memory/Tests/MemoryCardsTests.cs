@@ -24,7 +24,7 @@ public sealed class MemoryCardsTests
 
     private static MeterSpan Hour(int points = 3600)
     {
-        var track = new MeterSpanTrack(3600, 1);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1);
         track.Take([.. Enumerable.Range(0, points).Select(i => 0.44 + (0.1 * i / points))], points);
         return track.Read();
     }

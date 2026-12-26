@@ -1,4 +1,5 @@
 using Themia.Core.Model;
+using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Xunit;
@@ -14,7 +15,7 @@ public sealed class SmoothLineTests
 
     private static MeterFacts Load(int readings)
     {
-        var track = new MeterSpanTrack(3600, 1);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1);
         track.Take(Walk(readings), readings);
         return new MeterFacts("CPU", new MeterWord("31", "%")) { Plot = new MeterPlot(track.Read(), 1), Share = 0.31 };
     }
@@ -97,7 +98,7 @@ public sealed class SmoothLineTests
     {
         MeterDirection Way(double[] values)
         {
-            var track = new MeterSpanTrack(3600, 1);
+            var track = new MeterSpanTrack(MeterTiming.Automatic, 1);
             track.Take(values, values.Length);
             return new MeterDirection("Down", "↓", 0.5, new MeterWord("1", "MB/s")) { Plot = new MeterPlot(track.Read()) };
         }
@@ -129,7 +130,7 @@ public sealed class SmoothLineTests
         Assert.Null(MeterBars.Live(new MeterFacts("Ping", new MeterWord("1", "ms")), line: false, Width));
 
         // A slow value moves on with its bar, not with every reading.
-        var track = new MeterSpanTrack(300, 1, barSeconds: 60);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1, barSeconds: 60);
         track.Take(new double[61], 61);
         var kept = track.Read().Kept;
         Assert.Equal(track.Read().Readings.Count, kept);

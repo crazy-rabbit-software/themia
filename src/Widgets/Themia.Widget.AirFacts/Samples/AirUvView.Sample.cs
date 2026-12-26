@@ -20,7 +20,7 @@ internal sealed partial class AirUvView : IWidgetSample
     /// <summary>A reading and its hours in hand at the sample place, as the sync would have given them; <paramref name="day"/>: the day it is, else the render's.</summary>
     private void Hold(Fetched<CurrentWeather>? reading, WeatherHours? hours, FetchStatus status = FetchStatus.Ok, DateOnly? day = null)
     {
-        _config = new AirUvConfig { Latitude = SamplePlace.Latitude, Longitude = SamplePlace.Longitude, LocationName = SamplePlace.LocationName, Span = _config.Span };
+        _config = new AirUvConfig { Latitude = SamplePlace.Latitude, Longitude = SamplePlace.Longitude, LocationName = SamplePlace.LocationName };
 
         // [S-15712] The sample stands at the sample place: a click opens the forecast there, so the item lights.
         OpenFor(_config);

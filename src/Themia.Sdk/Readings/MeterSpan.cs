@@ -52,6 +52,9 @@ public sealed record MeterSpan(int Seconds, IReadOnlyList<double> Means, IReadOn
     /// <summary>[S-23522] How many readings it ever kept, the newest of <see cref="Readings"/> the last: what says a graph moved on by one.</summary>
     public long Kept { get; init; }
 
+    /// <summary>[S-24221] How many of the newest readings its graph is of, however narrow it is; 0: as many as have a bar each.</summary>
+    public int Covers { get; init; }
+
     /// <summary>
     /// [S-21387] Which of <see cref="Readings"/> were asked in vain. A moment nobody asked in (the PC slept) is a gap, not a miss.
     /// </summary>
@@ -83,6 +86,8 @@ public sealed class MeterSpanTrack
     private readonly LinkedList<Part> _parts = [];
     private readonly Queue<double> _readings = new();
     private readonly int _every;
+    private readonly int _most;
+    private readonly bool _whole;
     private long _first = -1;
     private long _busy = -1;
     private double _now = double.NaN;
@@ -97,20 +102,24 @@ public sealed class MeterSpanTrack
         public long TopAt;
     }
 
-    /// <param name="spanSeconds">The span, one of <see cref="MeterTiming.SpanChoices"/>.</param>
+    /// <param name="spanSeconds">The span, one of <see cref="MeterTiming.SpanChoices"/>, which its graph is then of; <see cref="MeterTiming.Automatic"/>: all the hub keeps, the graph its newest readings, a bar each ([S-24221]).</param>
     /// <param name="periodSeconds">The series' spacing.</param>
     /// <param name="atRest">A value under it is nothing (<see cref="MeterWords.AtRest"/> for a rate): what <see cref="MeterSpan.Quiet"/> counts.</param>
     /// <param name="barSeconds">[S-22604] How far apart the kept readings lie; 0: every one. For a value that hardly moves (a battery's charge).</param>
     public MeterSpanTrack(int spanSeconds, int periodSeconds, double atRest = 0, int barSeconds = 0)
     {
         _atRest = atRest;
-        _seconds = MeterTiming.NearestSpan(spanSeconds);
+        _whole = spanSeconds != MeterTiming.Automatic;
+        _seconds = _whole ? MeterTiming.NearestSpan(spanSeconds) : MeterTiming.MaxSpanSeconds;
         _period = Math.Max(1, periodSeconds);
         Points = MeterTiming.Points(_seconds, _period);
         _size = Math.Max(1, Points / Parts);
         _count = Math.Max(2, Points / _size);
-        _every = Math.Max(1, barSeconds / _period);
-        Wanted = Math.Max(Points, MeterTiming.Points(MostReadings * _every * _period, _period));
+        _every = _whole ? 1 : Math.Max(1, barSeconds / _period);
+
+        // Half as much again: the oldest step of a graph is then whole however few of them there are, and stands until it leaves.
+        _most = _whole ? Math.Max(MostReadings, Points * 3 / 2) : MostReadings;
+        Wanted = Math.Max(Points, MeterTiming.Points(_most * _every * _period, _period));
     }
 
     /// <summary>The readings a span holds.</summary>
@@ -160,7 +169,7 @@ public sealed class MeterSpanTrack
         if (at % _every == 0)
         {
             _readings.Enqueue(value);
-            if (_readings.Count > MostReadings)
+            if (_readings.Count > _most)
             {
                 _readings.Dequeue();
             }
@@ -210,13 +219,14 @@ public sealed class MeterSpanTrack
         var kept = Added > 0 ? ((Added - 1) / _every) + 1 : 0;
         if (top is null)
         {
-            return new MeterSpan(_seconds, means, peaks, last) { Readings = [.. _readings], Kept = kept };
+            return new MeterSpan(_seconds, means, peaks, last) { Readings = [.. _readings], Kept = kept, Covers = _whole ? Points : 0 };
         }
 
         return new MeterSpan(_seconds, means, peaks, last)
         {
             Readings = [.. _readings],
             Kept = kept,
+            Covers = _whole ? Points : 0,
             Average = sum / count,
             Highest = top.Top,
             Lowest = low,

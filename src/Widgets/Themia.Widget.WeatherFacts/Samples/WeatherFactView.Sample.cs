@@ -46,7 +46,11 @@ internal sealed partial class WeatherFactView : IWidgetSample
         config.Latitude = SamplePlace.Latitude;
         config.Longitude = SamplePlace.Longitude;
         config.LocationName = SamplePlace.LocationName;
-        config.Span = _config.Span;
+        if ((config, _config) is (WeatherGraphConfig sample, WeatherGraphConfig own))
+        {
+            (sample.Span, sample.Chart) = (own.Span, own.Chart);
+        }
+
         config.Day = _config.Day;
         _config = config;
 

@@ -250,6 +250,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - News in a narrow card shows its newest headline, not only how many there are.
 - The warning icon for old data no longer hides the weather, is no longer cut off, and shows in small list cards too.
 - With Smooth graphs on the graphs keep one speed instead of stopping before a late reading.
+- The time a graph covers now changes the graph. PM10, PM2.5, ozone and the weather values show all the hours you choose, also on small widgets; two days looked like one before.
+- CPU, memory, GPU, disk, network, ping and battery graphs show the whole time span you choose, from one minute to an hour. Automatic, the new default, shows the latest readings as before.
+- The time span is offered only where a graph shows it: no longer on the UV index, the air quality index or a gauge, where it did nothing.
 - The graphs on the CPU, GPU, network and ping desktop icons and of the network adapters move on with every reading; they stood still every other time.
 - Average, fastest and slowest ping and jitter draw their graph again; it was empty.
 - Number weight now changes the numbers of every widget, small ones and those in title bars too, and no longer changes words such as the weekday.

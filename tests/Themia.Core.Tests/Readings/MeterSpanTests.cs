@@ -89,7 +89,7 @@ public sealed class MeterSpanTests
     [InlineData(MeterWords.AtRest, false)]
     public void S20957_what_is_written_as_nothing_is_at_rest(double rate, bool quiet)
     {
-        var track = new MeterSpanTrack(3600, 1, MeterWords.AtRest);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1, MeterWords.AtRest);
         track.Take([5e6, rate, rate], 3);
         Assert.Equal(quiet, track.Read().Quiet > TimeSpan.Zero);
         Assert.Equal(quiet, MeterWords.Rate(Locale.En, rate) == "0 MB/s");
@@ -187,7 +187,7 @@ public sealed class MeterSpanTests
     [Fact]
     public void S20951_the_first_reading_is_a_column_of_one_width_with_its_line()
     {
-        var track = new MeterSpanTrack(3600, 1);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1);
         track.Take([5.0], 1);
         foreach (var width in new[] { 60.0, 150, 300, 800 })
         {
@@ -243,7 +243,7 @@ public sealed class MeterSpanTests
         SeriesPoint[] points = [Answer, Lost, Answer, Asleep, Lost];
         static MeterSpan Read(SeriesPoint[] points)
         {
-            var track = new MeterSpanTrack(3600, 5);
+            var track = new MeterSpanTrack(MeterTiming.Automatic, 5);
             track.Take([.. points.Select(p => p.Answer ?? double.NaN)], points.Length);
             return track.Read();
         }

@@ -16,7 +16,7 @@ public sealed class MeterLayoutTests
 {
     private static MeterPlot Plot(double? top = 1, params double[] values)
     {
-        var track = new MeterSpanTrack(3600, 1);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1);
         double[] all = values.Length > 0 ? values : [.. Enumerable.Range(0, 3600).Select(i => 0.3 + (0.2 * Math.Sin(i / 200.0)))];
         track.Take(all, all.Length);
         return new MeterPlot(track.Read(), top);
@@ -339,7 +339,7 @@ public sealed class MeterLayoutTests
     {
         const int Slots = 37;
         double[] all = [.. Enumerable.Range(0, 200).Select(i => 0.1 + (0.8 * (i * 37 % 101) / 101.0))];
-        var track = new MeterSpanTrack(3600, 1);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1);
         double[]? before = null;
         for (var i = 0; i < all.Length; i++)
         {
@@ -360,7 +360,7 @@ public sealed class MeterLayoutTests
     public void S22604_a_slow_value_has_a_bar_a_minute_that_stays()
     {
         double[] charge = [.. Enumerable.Range(0, 3600).Select(i => 1 - (i / 7200.0))];
-        var track = new MeterSpanTrack(300, 1, barSeconds: 60);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1, barSeconds: 60);
         track.Take(charge, charge.Length);
         var bars = track.Read().Readings;
         Assert.Equal(60, bars.Count);

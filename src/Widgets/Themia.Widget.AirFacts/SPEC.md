@@ -42,10 +42,10 @@ Tests: `Tests/AirMetricTests.cs`, `Tests/AirRecordTests.cs`, `Tests/AirUvTests.c
 - **[S-14680]** **A widget a reading** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."; and: "split the air facts into individual widgets too."): `airUv` "UV level", `airPm25` "PM2.5", `airPollen` "Pollen", `airPm10` "PM10", `airOzone` "Ozone", `airAlder` "Alder pollen", `airBirch` "Birch pollen", `airGrass` "Grass pollen", `airMugwort` "Mugwort pollen", `airOlive` "Olive pollen", `airRagweed` "Ragweed pollen",
   the family **Air facts** under Weather (`AddFolderId.AirFacts`). A reading kept through a failed refresh stays and the
   card says since when ([S-21969]); with none "--" and why ([S-22409]); the place is in the tooltip. Its options: Appearance, Location (the weather family's search, [S-3722]); Refresh on its card menu. A click on the card, Enter and the card menu's first line ("Open on MSN Weather") open the forecast for its place, as
-  the air graph's ([S-14706], [S-14707], `MetricOpens.Weather`). The graphs of the index, the pollutants and the UV take the hours their
-  Hours setting says ([S-21973]).
+  the air graph's ([S-14706], [S-14707], `MetricOpens.Weather`). The graphs of the pollutants take the hours their
+  Hours setting says ([S-21973]); the two indexes stand on their scales, with no graph and no such setting ([S-24223]).
 - **[S-14685]** **The air graph is these metrics' graphs** ([S-14710], [S-14713]): PM2.5, PM10, ozone and the **air quality
   index** (`airIndex`, "Fair 25", the index on the place's scale, European in Europe, else the US index, [S-5103], first in
-  the family's order) draw their graph over the place's air hours (one, two or four days, four by default, [S-21973]). A placed air graph is the metric of the measure it drew, the index (and NO₂, which has no metric) the index's.
+  the family's order) draw their graph over the place's air hours (one or two days, one by default, [S-21973]). A placed air graph is the metric of the measure it drew, the index (and NO₂, which has no metric) the index's.
 
 Needs a live pass: the cards against the real service (a place in and outside Europe).

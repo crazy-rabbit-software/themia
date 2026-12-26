@@ -22,7 +22,7 @@ public sealed class DiskCardTests
         var values = Enumerable.Repeat(steady, 3600).ToArray();
         values[^(ago + 1)] = burst;
         values[^1] = now;
-        var track = new MeterSpanTrack(3600, 1);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1);
         track.Take(values, values.Length);
         return track.Read();
     }
@@ -75,7 +75,7 @@ public sealed class DiskCardTests
     {
         var values = Enumerable.Repeat(Mb, 3600).ToArray();
         Array.Fill(values, 0, 3600 - 200, 200);
-        var track = new MeterSpanTrack(3600, 1);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1);
         track.Take(values, values.Length);
         var card = Card(DiskRole.Read, Busy() with { Now = new DiskRates(0, Mb), Read = track.Read() });
         Assert.Equal(("0", "Quiet for 3m", "Quiet"), (card.Figure.Value, card.Instead[0].Text, card.Instead[^1].Text));

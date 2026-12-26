@@ -31,18 +31,14 @@ public abstract class AirMetricModule(string key)
 }
 
 /// <summary>
-/// [S-14680] What one air card remembers: its place (the weather family's, [S-2840]) and the span of its graph ([S-21973]); its reading is
+/// [S-14680] What one air card remembers: its place (the weather family's, [S-2840]); its reading is
 /// its kind's. It asks for the same air answer as the index (<c>airQuality</c>, [S-5101]).
 /// </summary>
-public abstract class AirMetricConfig(string key) : WeatherConfig, IInterests, IMetricSpan
+public abstract class AirMetricConfig(string key) : WeatherConfig, IInterests, IMetric
 {
     /// <summary>The reading its kind shows.</summary>
     [JsonIgnore]
     public AirFactKind Fact { get; } = Enum.Parse<AirFactKind>(key);
-
-    /// <inheritdoc />
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public int Span { get; set; }
 
     MetricKind IMetric.Kind => AirKinds.Of(Fact.ToString());
 
@@ -70,15 +66,10 @@ public abstract class AirMetricConfig(string key) : WeatherConfig, IInterests, I
     public AirHoursInterest? HoursInterest(TimeSpan interval)
         => AirFactRules.HasHours(Fact) && WebInput.AreCoordinates(Latitude, Longitude) ? new AirHoursInterest(Latitude!.Value, Longitude!.Value, interval) : null;
 
-    /// <summary>[S-21973] A span its graph does not offer is the nearest it does, loudly.</summary>
-    public override IReadOnlyList<string> Repair()
-        => [.. base.Repair(), .. MetricRules.RepairSpan(this, GetType().Name) is { } span ? [span] : Array.Empty<string>()];
-
     public override WidgetConfig Clone()
     {
         var copy = (AirMetricConfig)AirKinds.Of(Fact.ToString()).Create();
         CopyTo(copy);
-        copy.Span = Span;
         return copy;
     }
 }
@@ -167,9 +158,9 @@ internal sealed partial class AirMetricView : MetricView
 
         PresentFault(FetchStatus.Ok, _feed.Refresh);
         var record = new AirRecord(_fact, air, Reach.Context ? _hours.Held?.Value : null, IndexScale(_config), _clock(), TimeZoneInfo.Local);
-        if (Kind.Hours is { } hours)
+        if (Kind.Hours is { } hours && _config is IMetricSpan graph)
         {
-            record = record with { Span = hours.Of(_config.Span) };
+            record = record with { Span = hours.Of(graph.Span) };
         }
 
         Present(record.Card() with { Stale = OnlineParts.Since(held), Where = _config.LocationName });
@@ -195,18 +186,22 @@ internal sealed partial class AirMetricView : MetricView
 [JsonSerializable(typeof(AirRagweedConfig))]
 internal sealed partial class AirFactsJsonContext : JsonSerializerContext;
 
-/// <summary>[S-22966] A kind of the family with a graph over time, and so with a type of it.</summary>
-public abstract class AirGraphConfig(string key) : AirMetricConfig(key), IGraphLook
+/// <summary>[S-22966] A kind of the family with a graph over time, and so with a type of it and [S-21973] the hours it is of.</summary>
+public abstract class AirGraphConfig(string key) : AirMetricConfig(key), IGraphLook, IMetricSpan
 {
+    /// <inheritdoc />
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Span { get; set; }
+
     /// <inheritdoc />
     public ChartType Chart { get; set; } = ChartType.Bars;
 
     public override WidgetConfig Clone()
     {
         var copy = (AirGraphConfig)base.Clone();
-        copy.Chart = Chart;
+        (copy.Chart, copy.Span) = (Chart, Span);
         return copy;
     }
 
-    public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. ChartLooks.Repair(this, Kind.Value)];
+    public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. ChartLooks.Repair(this, Kind.Value), .. MetricRules.RepairSpan(this, GetType().Name) is { } span ? [span] : Array.Empty<string>()];
 }

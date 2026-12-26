@@ -18,6 +18,9 @@ public static class MeterTiming
     /// <summary>The spans the settings offer, in seconds. A closed set, so the choice row can never show a blank.</summary>
     public static IReadOnlyList<int> SpanChoices { get; } = [60, 300, 900, 1800, 3600];
 
+    /// <summary>[S-24221] No span chosen: the graph is of the newest updates, as many as have a bar each in the card.</summary>
+    public const int Automatic = 0;
+
     /// <summary>The longest span offered; every series' history holds this much ([S-2504]).</summary>
     public const int MaxSpanSeconds = 3600;
 

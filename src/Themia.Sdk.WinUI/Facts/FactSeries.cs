@@ -59,7 +59,7 @@ public sealed class FactSeries
 
         Release();
         _series = series;
-        _track = new MeterSpanTrack(MeterTiming.MaxSpanSeconds, series.Key.PeriodSeconds, barSeconds: series.Key.Source == SystemSource.Battery ? MeterTiming.ChargeBarSeconds : 0);
+        _track = new MeterSpanTrack(MeterTiming.Automatic, series.Key.PeriodSeconds, barSeconds: series.Key.Source == SystemSource.Battery ? MeterTiming.ChargeBarSeconds : 0);
         _watch = hub.WatchSeries(series, _ => changed());
     }
 

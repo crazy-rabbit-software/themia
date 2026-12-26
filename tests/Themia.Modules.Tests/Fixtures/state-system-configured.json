@@ -28,7 +28,7 @@
               "title": "",
               "icon": ""
             },
-            "spanSeconds": 3600
+            "timeSpanSeconds": 3600
           }
         },
         {
@@ -54,7 +54,7 @@
               "title": "",
               "icon": ""
             },
-            "spanSeconds": 3600
+            "timeSpanSeconds": 3600
           }
         },
         {
@@ -80,7 +80,7 @@
               "title": "",
               "icon": ""
             },
-            "spanSeconds": 3600
+            "timeSpanSeconds": 3600
           }
         },
         {
@@ -106,7 +106,7 @@
               "title": "",
               "icon": ""
             },
-            "spanSeconds": 3600,
+            "timeSpanSeconds": 3600,
             "scope": 0,
             "drive": "D:\\"
           }
@@ -134,7 +134,7 @@
               "title": "",
               "icon": ""
             },
-            "spanSeconds": 3600
+            "timeSpanSeconds": 3600
           }
         },
         {
@@ -161,7 +161,7 @@
               "title": "",
               "icon": ""
             },
-            "spanSeconds": 3600
+            "timeSpanSeconds": 3600
           }
         },
         {
@@ -188,7 +188,7 @@
               "title": "",
               "icon": ""
             },
-            "spanSeconds": 3600
+            "timeSpanSeconds": 3600
           }
         },
         {

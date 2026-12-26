@@ -26,7 +26,7 @@ public sealed class NetworkTests
 
     private static MeterSpan Hour(double value)
     {
-        var track = new MeterSpanTrack(3600, 1, MeterWords.AtRest);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1, MeterWords.AtRest);
         track.Take([.. Enumerable.Repeat(value, 3600)], 3600);
         return track.Read();
     }
@@ -49,7 +49,7 @@ public sealed class NetworkTests
         Assert.Equal(("286", " KB/s"), (facts.Figure.Value, facts.Figure.Unit));
         Assert.Equal(["352 MB in the last hour", "352 MB in 1h"], facts.Contexts.Select(c => c.Text));
 
-        var track = new MeterSpanTrack(3600, 1, MeterWords.AtRest);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1, MeterWords.AtRest);
         track.Take([.. Enumerable.Repeat(5e6, 200), .. Enumerable.Repeat(100.0, 200)], 400);
         Assert.Equal(["Quiet for 3m", "Quiet"], Say(NetworkRole.Download, Reading(100, 0), track.Read()).Instead.Select(c => c.Text));
     }
@@ -106,10 +106,10 @@ public sealed class NetworkTests
             Assert.Equal(SystemInterests.Chart(SystemSource.Network).Series, SystemInterests.For(config, @"C:\").Series);
 
             // A copy keeps the adapter and the span.
-            (config.Adapter, config.AdapterName, config.SpanSeconds) = ("{11111111-2222-3333-4444-555555555555}", "Ethernet", 300);
+            (config.Adapter, config.AdapterName, config.TimeSpanSeconds) = ("{11111111-2222-3333-4444-555555555555}", "Ethernet", 300);
             var copy = Assert.IsAssignableFrom<NetworkReadingConfig>(config.Clone());
             Assert.Equal(kind.ConfigType, copy.GetType());
-            Assert.Equal((config.Adapter, config.AdapterName, config.SpanSeconds), (copy.Adapter, copy.AdapterName, copy.SpanSeconds));
+            Assert.Equal((config.Adapter, config.AdapterName, config.TimeSpanSeconds), (copy.Adapter, copy.AdapterName, copy.TimeSpanSeconds));
         }
 
         Assert.Equal("Download speed", ModuleCatalog.Of(new WidgetId("networkDownload")).Label.Text());

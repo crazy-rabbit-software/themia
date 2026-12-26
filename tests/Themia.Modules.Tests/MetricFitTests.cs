@@ -127,7 +127,7 @@ public sealed class MetricFitTests
     }
 
     [Fact]
-    public void S21973_the_hours_are_offered_where_the_service_sends_them_and_nowhere_else()
+    public void S24223_the_hours_are_offered_where_a_graph_draws_them_and_nowhere_else()
     {
         foreach (var module in Metrics())
         {
@@ -135,7 +135,17 @@ public sealed class MetricFitTests
             var menu = Menu();
             MetricMenuLines.Add(menu, config);
             var offered = menu.Lines.Concat(menu.StyleLines).Count(l => l.Shares == SharedSettings.MetricSpan.Key);
-            Assert.Equal((module.Kind.Id, module.Kind.Hours is null ? 0 : 1), (module.Kind.Id, offered));
+            Assert.Equal((module.Kind.Id, module.Kind.Hours is not null && config is IGraphLook ? 1 : 0), (module.Kind.Id, offered));
+            Assert.Equal((module.Kind.Id, offered == 1), (module.Kind.Id, config is IMetricSpan));
+
+            // [S-15513] A day ahead has its own figure and no graph.
+            if (config is IGraphLook and IDayChoice { TakesDay: true } day)
+            {
+                day.Day = 1;
+                menu = Menu();
+                MetricMenuLines.Add(menu, config);
+                Assert.DoesNotContain(menu.Lines.Concat(menu.StyleLines), l => l.Shares == SharedSettings.MetricSpan.Key);
+            }
         }
     }
 

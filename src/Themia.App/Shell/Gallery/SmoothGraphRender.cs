@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Shell.Motion;
 using Themia.Core.Shell;
+using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
@@ -95,7 +96,7 @@ internal static class SmoothGraphRender
                 var meter = new MeterBarsView { Width = 300, Height = 80, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
                 screen.Children.Clear();
                 screen.Children.Add(meter);
-                var track = new MeterSpanTrack(3600, 1);
+                var track = new MeterSpanTrack(MeterTiming.Automatic, 1);
                 async Task ReadAsync(int readings, int waitMs)
                 {
                     await Task.Delay(waitMs).ConfigureAwait(true);

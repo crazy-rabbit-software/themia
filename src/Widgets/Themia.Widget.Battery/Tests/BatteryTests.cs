@@ -18,7 +18,7 @@ public sealed class BatteryTests
 
     private static MeterFacts Facts(BatteryPower? power, BatteryPack? pack = null, bool read = true, double from = 0.91)
     {
-        var track = new MeterSpanTrack(3600, 1);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1);
         if (power?.Percent is { } percent)
         {
             track.Take([.. Enumerable.Range(0, 3600).Select(i => Math.Round(from + (((percent / 100.0) - from) * i / 3599), 2))], 3600);
@@ -78,7 +78,7 @@ public sealed class BatteryTests
         Assert.Equal(new SizeDip(300, 130), kind.Sizing(new BatteryConfig()).Natural);
         Assert.True(WidgetStyles.Offers(new WidgetId("battery")));
 
-        var config = new BatteryConfig { SpanSeconds = 900 };
-        Assert.Equal(900, ((BatteryConfig)config.Clone()).SpanSeconds);
+        var config = new BatteryConfig { TimeSpanSeconds = 900 };
+        Assert.Equal(900, ((BatteryConfig)config.Clone()).TimeSpanSeconds);
     }
 }

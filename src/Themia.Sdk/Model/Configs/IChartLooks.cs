@@ -32,7 +32,7 @@ public interface IChartLooks
 /// </summary>
 public interface IGraphLook : IChartLooks, IOffersShared
 {
-    /// <summary>Whether the graph is what it draws now: the type is its setting only then.</summary>
+    /// <summary>Whether the graph is what it draws now: its type and, [S-24223], the time it is of are settings only then.</summary>
     bool DrawsGraph => true;
 
     /// <summary>Nothing is written in the graph (WR-187).</summary>
@@ -48,7 +48,7 @@ public interface IGraphLook : IChartLooks, IOffersShared
 
     bool IChartLooks.OffersDetail => false;
 
-    bool IOffersShared.Offers(string key) => key != SharedSettings.ChartType.Key || DrawsGraph;
+    bool IOffersShared.Offers(string key) => DrawsGraph || (key != SharedSettings.ChartType.Key && key != SharedSettings.TimeSpan.Key && key != SharedSettings.MetricSpan.Key);
 }
 
 /// <summary>[S-6752] The rules over <see cref="IChartLooks"/>: the type drawn and the repair of one a kind does not offer.</summary>

@@ -27,7 +27,7 @@ public sealed class PingWordsTests
     private static MeterSpan Span(params SeriesPoint[] points)
     {
         double[] all = [.. Enumerable.Repeat(12.0, 720 - points.Length), .. points.Select(p => p.Answer ?? double.NaN)];
-        var track = new MeterSpanTrack(3600, 5);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 5);
         track.Take(all, all.Length);
         return track.Read();
     }
