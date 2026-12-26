@@ -367,8 +367,8 @@ where the number comes from, what the chart plots and how it is coloured. Layout
   switch for the whole app, Appearance › Motion › Smooth graphs (`DesignState.SmoothGraphs`, off by default, never a
   style preset's; in force through `FamilyMotion`). On, a live history's line (a chart that states its `ChartLive`:
   the meters' bars, area and line, [S-23522], and the graph of an item) that moved one
-  or two slots on is drawn where it stood and glides to where it stands over the time its last move took, evenly, so it
-  arrives as the next reading does and the window scrolls instead of stepping; the slots that left the window are drawn
+  or two slots on is drawn where it stood and glides to where it stands at the history's pace ([S-24108]), so
+  the window scrolls instead of stepping; the slots that left the window are drawn
   before its first so the line reaches the plot's left edge all the way (`ChartGlide`: `Moved`, `Over`, `Lead`), the series a
   layer of its own cut at the plot. It amends [S-6330] in one point only: the chart is still drawn once a reading and
   nothing of ours runs between two (no frame callback, no timer); the one thing that moves is that layer, on the
@@ -376,6 +376,10 @@ where the number comes from, what the chart plots and how it is coloured. Layout
   history, a written (Detailed) chart, candles, the vertical scale, every number, bar, gauge and ring step as
   ever, and so does everything while the switch or Windows' animation effects are off: then a chart is drawn exactly as
   without it.
+- **[S-24108]** **A glide has one speed** (owner, 2026-12-26: "with smooth graphs the graphs should always have the same speed, right now they sometimes stop a little"):
+  it runs at the history's usual pace (`ChartGlide.Pace`, the mean of about twenty readings' intervals), never at the last interval's, goes on from wherever it stands as a reading comes, and stays half a slot
+  behind (`Reserve`), so a reading that late still finds it moving; back to that reserve it goes a few hundredths faster or slower (`Haste`). An interval twice as long or as short is
+  another cadence, taken at once; more than three slots behind it starts at its last move again. Tests `SmoothLineTests.S24108_`, `ChartGlideTests.S24108_`.
 - **[S-23520]** **With Smooth graphs on a line is a curve** (owner, 2026-12-24: "smooth graphs toggle does not work"; `SmoothLine`, the one
   rule): through every value, level at every high and low, never past one (a monotone cubic), so nothing is drawn that was not read. Every
   line and what is filled under it: the meters' area and line with their regions' colours and the second direction on the first

@@ -169,19 +169,71 @@ public sealed class SmoothLineTests
         Assert.Equal(GlideAct.Settle, clock.Step(At(10), 300, 1000).Act);
         Assert.Equal(GlideAct.Settle, clock.Step(At(11), 300, 2000).Act);
 
+        // The first glide starts where the window stood, a little slower than the pace: so it comes to be half a slot behind ([S-24108]).
         var start = clock.Step(At(12), 300, 3000);
-        Assert.Equal(new GlideStep(GlideAct.Start, 1, 8, TimeSpan.FromSeconds(1)), start);
+        Assert.Equal((GlideAct.Start, 1, 8.0), (start.Act, start.Moved, start.From));
+        Assert.Equal(1000 / 0.95, start.Over.TotalMilliseconds, 3);
         Assert.True(clock.Gliding);
         Assert.Equal(new GlideStep(GlideAct.Keep, 1), clock.Step(At(12), 300, 3500));
         Assert.Equal(GlideAct.Settle, clock.Step(At(12), 280, 3600).Act);
         Assert.Equal(GlideAct.Start, clock.Step(At(13), 280, 4000).Act);
-        Assert.Equal(GlideAct.Settle, clock.Step(At(13), 280, 5100).Act);
+        Assert.Equal(GlideAct.Settle, clock.Step(At(13), 280, 5150).Act);
 
         // The switch off, then on: the pace starts again.
         Assert.Equal(GlideAct.Settle, clock.Step(null, 280, 5200).Act);
         Assert.Equal(GlideAct.Settle, clock.Step(At(14), 280, 6000).Act);
         Assert.Equal(GlideAct.Settle, clock.Step(At(15), 280, 7000).Act);
         Assert.Equal(GlideAct.Start, clock.Step(At(16), 280, 8000).Act);
+    }
+
+    [Fact]
+    public void S24108_readings_that_come_early_or_late_change_neither_the_glides_place_nor_its_speed()
+    {
+        // Owner, 2026-12-26: "with smooth graphs the graphs should always have the same speed, right now they sometimes stop a little".
+        var (clock, late, now) = (new GlideClock(), new Random(7), 0L);
+        GlideStep last = default;
+        var lastAt = 0L;
+        for (var slot = 1; slot <= 300; slot++)
+        {
+            now = (slot * 1000L) + late.Next(-200, 201);
+            var step = clock.Step(new ChartLive(slot, 4), 300, now);
+            if (slot > 20)
+            {
+                // It still moves as the reading comes, goes on from that very place, and as fast as ever: 4 DIPs a second.
+                var left = last.From * (1 - ((now - lastAt) / last.Over.TotalMilliseconds));
+                Assert.True(left > 0, $"it stood still before reading {slot}");
+                Assert.Equal(left + 4, step.From, 2);
+                Assert.InRange(step.From / step.Over.TotalSeconds, 3.8, 4.2);
+                Assert.Equal(GlideAct.Keep, clock.Step(new ChartLive(slot, 4), 300, now + 1).Act);
+            }
+
+            (last, lastAt) = (step, now);
+        }
+    }
+
+    [Fact]
+    public void S24108_another_cadence_is_taken_at_once_and_a_backlog_is_not_dragged_along()
+    {
+        Assert.Equal((1000, 1), ChartGlide.Pace(0, 0, 1000));
+        Assert.Equal((1100, 2), ChartGlide.Pace(1000, 1, 1200));
+        Assert.Equal((1010, 20), ChartGlide.Pace(1000, 20, 1200));
+        Assert.Equal((5000, 1), ChartGlide.Pace(1000, 20, 5000));
+        Assert.Equal((400, 1), ChartGlide.Pace(1000, 20, 400));
+
+        // Slow readings, then two slots at a time in quick order: never more than three behind.
+        var clock = new GlideClock();
+        var (slot, now) = (10L, 0L);
+        for (var i = 0; i < 6; i++)
+        {
+            clock.Step(new ChartLive(++slot, 4), 300, now += 5000);
+        }
+
+        for (var i = 0; i < 6; i++)
+        {
+            var step = clock.Step(new ChartLive(slot += 2, 4), 300, now += 300);
+            Assert.InRange(step.From, 8, ChartGlide.MostBehind * 4);
+            Assert.InRange(step.Moved, 2, 3);
+        }
     }
 
     [Fact]
