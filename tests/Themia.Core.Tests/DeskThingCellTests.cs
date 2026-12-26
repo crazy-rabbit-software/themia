@@ -159,7 +159,7 @@ public sealed class DeskThingCellTests
     [InlineData(68, "419 GB free")]
     [InlineData(122, "419 GB free")]
     [InlineData(132, "419 GB free of 931 GB")]
-    public void S21765_the_longest_wording_that_fits_whole_is_drawn_else_the_shortest_small_and_never_a_bare_figure(double room, string? drawn, bool small = false)
+    public void S21765_the_longest_wording_that_fits_whole_is_drawn_else_the_shortest_small(double room, string? drawn, bool small = false)
     {
         var places = new DeskThingPlaces(new(0, 0, 200, 16), new(0, 16, room, 16), null);
         var (name, answer) = DeskThingCell.Say(Cell(DesktopIconSize.Medium, DesktopIconLayout.Below), places, ["System (C:)"], Free, Six, Six);
@@ -191,6 +191,22 @@ public sealed class DeskThingCellTests
     [InlineData(0.95, 32, true, 0.95)]
     public void S21771_a_level_that_warns_is_never_a_stub(double share, double width, bool warns, double fill)
         => Assert.Equal(fill, DeskThingCell.Fill(share, width, warns), 6);
+
+    [Fact]
+    public void S24022_a_small_icon_says_the_amount_alone_where_its_word_does_not_fit_and_a_row_never_does()
+    {
+        DeskThingWord[] words = [.. Free, new("419 GB") { Bare = true }];
+        var small = Cell(DesktopIconSize.Small, DesktopIconLayout.Below);
+        var box = small.CellOf(2);
+        Assert.Equal("419 GB", DeskThingCell.Draw(small, box.Width, box.Height, level: true, ["System (C:)"], words, Six, w => w.Text.Length * 8).Answer?.Text);
+        foreach (var density in Enum.GetValues<ItemDensity>())
+        {
+            for (var width = 60.0; width < 500; width += 20)
+            {
+                Assert.NotEqual("419 GB", DeskThingCell.Draw(Row(density), width, 44, level: true, ["System (C:)"], words, Six, Caption).Answer?.Text);
+            }
+        }
+    }
 
     [Fact]
     public void S21765_a_larger_icon_size_never_says_less()

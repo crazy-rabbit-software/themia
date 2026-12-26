@@ -28,6 +28,13 @@ public sealed partial class ItemGraphView : Grid
     /// <summary>Where it stands.</summary>
     public ItemGraphAt At { get; }
 
+    /// <summary>[S-24021] How strong the fill under its line is; a chart's own wash unless it says another.</summary>
+    public double Wash
+    {
+        get => _chart.Wash;
+        init => _chart.Wash = value;
+    }
+
     /// <summary>Draw <paramref name="graph"/> now (and again whenever the box changes).</summary>
     public void Show(ItemGraph graph)
     {

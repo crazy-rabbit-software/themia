@@ -165,6 +165,11 @@ internal sealed partial class DesktopItemView
             _ => throw new InvalidOperationException($"no face for a desktop icon of a {thing.Kind}"),
         };
         face = DeskThings.Kept(face, _faceOf == (thing.Kind, thing.Id) ? _face : null);
+        if (face.Shows is GraphTile graph && !_look.IsRow)
+        {
+            face = face with { Shows = graph with { Course = CourseNow() } };
+        }
+
         return thing.Kind switch
         {
             DeskThingKind.Drive => DeskThings.Working(face, _disks.HasValue && _disks.Value.Activity?.Rates is { } rates ? DiskRules.RatesFor(thing.Id, rates) : null),
@@ -183,7 +188,6 @@ internal sealed partial class DesktopItemView
 
         if (face.SameAs(_face))
         {
-            ShowCourse();
             return;
         }
 
@@ -193,37 +197,25 @@ internal sealed partial class DesktopItemView
             return;
         }
 
-        // The same picture: its words and its level alone, so a walk that only counted bytes never blinks the icon.
-        var picture = _face with { Words = face.Words, Tip = face.Tip };
-        TakeFace();
-        _name.Text = ShownName;
-        LayFacts();
-        if (!face.SameAs(picture))
-        {
-            ShowTile();
-            KeepDragIcon();
-        }
-
-        ShowCourse();
-        PaintHealth();
-        Paint();
-    }
-
-    /// <summary>How often the traffic was drawn on this tile.</summary>
-    private int _coursesDrawn;
-
-    /// <summary>[S-23772] Draw the traffic as it is now; a drag's picture of it is kept as it begins and twice a minute, never with every sample.</summary>
-    private void ShowCourse()
-    {
-        if (_face?.Shows is not GraphTile || _tile is not { } tile)
+        // [S-24025] The same thing counting on: its words where they are others, its tile's figures where they stand, and nothing else.
+        var (last, picture) = (_face, _face with { Shows = face.Shows });
+        TakeFace(face);
+        ShowTile();
+        if (face.SameAs(picture))
         {
             return;
         }
 
-        tile.Course(CourseNow());
-        if (++_coursesDrawn % (DeskThingTile.GraphSlots / 2) == 2)
+        _name.Text = ShownName;
+        LayFacts();
+        if (face.State != last.State || face.Alarm != last.Alarm || face.Dim != last.Dim || face.LevelRole != last.LevelRole || _look.IsRow)
         {
-            KeepDragIcon();
+            PaintHealth();
+            Paint();
+        }
+        else if (_hovered)
+        {
+            PaintTip();
         }
     }
 
@@ -231,16 +223,22 @@ internal sealed partial class DesktopItemView
     internal string? Fact => _face?.Fact;
 
     /// <summary>[S-21761] Take the face to draw, and keep with the icon what the thing is called and is, for when it is away.</summary>
-    private void TakeFace()
+    private void TakeFace(DeskThingFace? face = null)
     {
-        _face = FaceNow();
+        _face = face ?? FaceNow();
         _faceOf = _config.Thing is { } of ? (of.Kind, of.Id) : null;
-        if (_face is { } face && _config.Thing is { } thing && DeskThings.Remember(thing, face, KindNow(thing)) && !_fixture.On && !_host.IsPreview)
+        if (_face is { } now && _config.Thing is { } thing && DeskThings.Remember(thing, now, KindNow(thing)) && !_fixture.On && !_host.IsPreview)
         {
             _surface?.RequestSave();
         }
 
+        var course = _course?.Id;
         WatchWork();
+        if (_course?.Id != course)
+        {
+            // Another adapter's course, or the first.
+            _face = FaceNow();
+        }
     }
 
     /// <summary>What its list says the device is, as the list draws it; null for any other thing.</summary>
