@@ -86,7 +86,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         _frame.BodySized = SizeList;
         _frame.Over(kit.List);
         _frame.Message(_binding.State);
-        _frame.SmallFace(_small, static size => !Themia.Sdk.Bases.Head.HeadForms.IsSmallList(size.Width, size.Height));
+        _frame.SmallFace(_small, size => !Themia.Sdk.Bases.Head.HeadForms.IsSmallList(size.Width, size.Height, _frame.ListLeast));
         _binding.Drawn += ShowSmall;
         Children.Add(_frame);
 

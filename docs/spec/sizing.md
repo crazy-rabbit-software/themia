@@ -190,13 +190,13 @@ range from before 2026-12-23, only its natural stands: [S-20600] wins.
   whether or not more follow; the title bar's count says that they do. A cut one fades by what is hidden of it and at least as if that were a line of Caption
   (16), so a tall cell that loses two pixels of its last line does not look chopped; the first row in sight, which does
   not fade by its place ([S-20794]), fades by that least. A Horizontal list's items fade so at the card's right edge. Test `MailDriveLayoutTests.S21608_`.
-- **[S-22720]** **A small list** (`HeadForms.IsSmallList`): the clipboard and the notifications are their title bar and their items from 110 x 100, not a face of their own. The notifications have
+- **[S-22720]** **A small list** (`HeadForms.IsSmallList`): the clipboard and the notifications are their title bar and their items from 110 wide and as high as one item under the bar ([S-24471]), not a face of their own. The notifications have
   [S-22110]'s under that, the clipboard its rows down to one ([S-24220]). Every other list keeps [S-22110]'s sizes.
 - **[S-24220]** **A list whose rows are their name alone is its rows in every card that holds one** (`HeadForms.HoldsRow`: from 100 wide and 30 high; WR-194): the
-  clipboard, whose title bar joins from 110 x 100. From 60 wide its small face is the same rows of 30, on Caption, a line no longer than the 100-wide rows' so that no wider card cuts a letter more; in a card smaller than that it says
+  clipboard, whose title bar joins from 110 wide and one item under it. From 60 wide its small face is the same rows of 30, on Caption, a line no longer than the 100-wide rows' so that no wider card cuts a letter more; in a card smaller than that it says
   its first item ([S-22110]). Tests `HeadFormsTests.S24220_`, `ListFaceTests.S24220_`.
 - **[S-22722]** Under 160 wide (`HeadForms.HasSearch`) such a list's bar has no search button: it says how many there are.
-- **[S-22110]** **One face for every list's small forms** (`ListFaces`, `ListFace`): from 160 x 100, or 110 x 200, a list is its title bar and
+- **[S-22110]** **One face for every list's small forms** (`ListFaces`, `ListFace`): from 160 wide and one item under its bar ([S-24471]), or 110 x 200, a list is its title bar and
   items; a Horizontal list, whose items stand beside one another, from 160 wide alone (`ListFace.Across`);
   under that its kind hands over words and the box picks the form. Word (under 60 wide, or under 200 x 54): the answer, or its
   figure alone, in the middle. Line (under 54 high): the answer, the first item, its end. Stamp (under 110 wide): the figure over its word,
@@ -1559,10 +1559,16 @@ every list, one height a size: a larger size buys lines, never size. What stands
   column does. A name longer than 120 keeps 120 before another column stands, or what its kind says (`ItemField.Least` on the name's field);
   beside a reading alone it keeps 60, so a narrow table says its readings.
 - **[S-21609]** **A heading in a list is 30 tall** in every item size (`KitChecks.Heading`, `KitHeights`), whole cells, the items after it touching it.
-- **[S-21610]** **From where a card is a list** (`HeadForms.IsList`): 160 wide and 100 tall, or 110 wide and 200 tall. A smaller one is the kind's own
+- **[S-21610]** **From where a card is a list** (`HeadForms.IsList`): 160 wide and as tall as its title bar and one whole item, at most 100 ([S-24471]), or 110 wide and 200 tall. A smaller one is the kind's own
   small face over the whole card (`HeadFrame.SmallFace`) in place of the title bar and the items; a message, a rolled-up widget, an open search and
   a rename win over it. The frame tells it what the card stands on (`HeadFrame.Ground`), a kind does not. Test
   `HeadGuardTests.S21610_`.
+- **[S-24471]** **A list keeps its title bar and its style down to one whole item** (owner, 2026-12-26: "the drives widget folds up it header one step to early,
+  technically it would still fit the height but it hides the header and changes to a different style. this should not be."): resized down one grid cell at a time a card
+  stays the list it is, its items leaving at the foot, until its bar (30) and one item (30 for a row of one line or a table's, 40 Dense, 60 Regular) no longer fit
+  (`HeadFrame.SmallList`, `HeadFrame.ListLeast`: the bar in whole cells of the card's grid and the item's own height); only then its small face stands. An item over 70
+  asks for no more than the 100 every list stood from until then. The clipboard's, the notifications' and the file lists' the same. Tests `HeadFormsTests.S24471_`,
+  `--check head-fold` (every kind with a title bar, one cell at a time).
 - **[S-21615]** **Groups** (`Item.Heading`, `Item.After`, `ItemStack`): a List or a Table draws a heading (30, across the card, its words strong, behind them a
   quieter unit, at its right what is under it: "Tomorrow", "Thu, Dec 24", "3 events") over the item that starts a group and a quiet line (20, Caption,
   tertiary, from the items' text start: "45m free") under an item. Where all its items have the one lead (an app's icon) the heading can carry it

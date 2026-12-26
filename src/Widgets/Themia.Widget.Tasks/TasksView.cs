@@ -135,7 +135,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         };
         _frame.BodySized = Sized;
         _frame.Over(_list);
-        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
+        _frame.SmallList(_small);
         Children.Add(_frame);
         _list.Overlay(_state);
 

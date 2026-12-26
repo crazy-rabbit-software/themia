@@ -3,6 +3,7 @@ using Themia.Core.Model;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Core.Widgets;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -72,6 +73,31 @@ public sealed class HeadFormsTests
     [InlineData(600, 90, false)]
     public void S21610_a_card_is_a_list_from_160_by_100_or_110_by_200(double width, double height, bool list)
         => Assert.Equal(list, HeadForms.IsList(width, height));
+
+    /// <summary>
+    /// [S-24471] (owner, 2026-12-26: "technically it would still fit the height but it hides the header") One grid cell at a time down from a new card, the bar and
+    /// the items stay while the bar and one whole item fit, on a card drawn at 100, 125 and 150 %, and a taller item never asks for more than the 100 of any list.
+    /// </summary>
+    [Theory]
+    [InlineData(1.0, 30, 60)]
+    [InlineData(1.0, 40, 70)]
+    [InlineData(1.0, 60, 90)]
+    [InlineData(1.0, 90, 100)]
+    [InlineData(1.25, 30, 64)]
+    [InlineData(1.25, 40, 72)]
+    [InlineData(1.5, 30, 66.6)]
+    [InlineData(1.5, 40, 73.3)]
+    public void S24471_a_list_keeps_its_title_bar_down_to_one_whole_item(double drawnAt, double item, double least)
+    {
+        var grid = new ItemGrid(ItemGrid.DefaultCell / drawnAt, drawnAt);
+        var needs = HeadLayout.Height(grid) + grid.Whole(item);
+        for (var cells = 40; cells > 0; cells--)
+        {
+            var height = cells * grid.Pitch;
+            Assert.Equal(height >= least, HeadForms.IsList(200, height, least: needs));
+            Assert.Equal(height >= least, HeadForms.IsSmallList(120, height, needs));
+        }
+    }
 
     /// <summary>A body with small forms of its own (the forecast's curve) is drawn at every size, the bar only over its real form.</summary>
     [Theory]

@@ -74,7 +74,7 @@ internal sealed partial class RssView : Grid, IWidgetView, IWidgetSurfaceAware,
         _frame.Titled(static () => RssStr.Rss_Head_Title.Text());
         _frame.BodySized = _binding.Size;
         _frame.Over(kit.List);
-        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
+        _frame.SmallList(_small);
         _frame.Message(_binding.State);
         Children.Add(_frame);
 

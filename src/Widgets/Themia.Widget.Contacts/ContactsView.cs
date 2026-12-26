@@ -112,7 +112,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
         _frame.BodySized = Sized;
         _frame.Over(_list);
         _frame.Message(_state);
-        _frame.SmallFace(_small, size => !HeadForms.IsList(size.Width, size.Height, ((IItemListLayout)_config).Arrangement == ItemStyle.RowList));
+        _frame.SmallList(_small, () => ((IItemListLayout)_config).Arrangement == ItemStyle.RowList);
         Children.Add(_frame);
 
         // [S-12481] The problem glyph and the ring, in the head before its search icon (root [S-18800]).
