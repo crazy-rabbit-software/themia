@@ -16,9 +16,9 @@ namespace Themia.App.Shell;
 /// <summary>
 /// [S-24101] What stands where a lookup's answers will while it asks: a few rows with the circle and the words of a result as bare shapes, breathing one
 /// after the other. They come in after a moment, so an answer that is there at once is not announced; with Windows' animation effects off they stand still.
-/// Nothing to a reader: the status line says it.
+/// Nothing to a reader: the status line says it. In the settings' lookups, and in a list of files that is searched for.
 /// </summary>
-internal sealed partial class WaitingRows : StackPanel
+public sealed partial class WaitingRows : StackPanel
 {
     private const double Circle = 18;
     private const double Words = 10;
@@ -48,8 +48,9 @@ internal sealed partial class WaitingRows : StackPanel
     internal (double Rows, double First) DebugSeen => (Opacity, Children[0].Opacity);
 #endif
 
-    /// <param name="margin">An option row's own.</param>
-    public WaitingRows(Thickness margin)
+    /// <param name="margin">A row's own.</param>
+    /// <param name="height">A row's height: an option's of a lookup, unless its list has another.</param>
+    public WaitingRows(Thickness margin, double height = I.Option)
     {
         Opacity = 0;
         IsHitTestVisible = false;
@@ -63,7 +64,7 @@ internal sealed partial class WaitingRows : StackPanel
             var row = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
-                Height = I.Option,
+                Height = height,
                 Margin = margin,
                 Spacing = Fluent.Space2,
                 Children =
