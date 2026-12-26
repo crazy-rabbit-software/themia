@@ -30,7 +30,7 @@ menu lines, JSON context), `FocusSessionConfig.cs` (length, do not disturb), `Fo
   stays in the menu); in a narrow card "On in Windows". There is no state "not available on this PC": Themia's session is its own countdown and runs on every PC; only do not disturb can
   be refused ([S-21572]).
 - **[S-21575]** **The timers' card** (root [S-21510]; WR-197): the title bar says "Focus session", "Focus" where that has no room, and the time
-  left (its length, quiet, before it runs); under it when it ends; the bar is the time gone. It ticks by the second only while a session runs. A
+  left (its length, quiet, before it runs); after the name when it ends (root [S-24107]); the bar, alone under it, is the time gone. It ticks by the second only while a session runs. A
   new card is 300 by 130 with its title bar. Tests `FocusSessionCardTests.S21575_`.
 - **[S-23304]** **Start and End stand in the title bar** (root [S-23301]; WR-230), at the right after the time. Windows' own session, which Themia cannot
   end, has neither. Test `FocusSessionCardTests.S23304_`.

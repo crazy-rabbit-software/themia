@@ -39,10 +39,10 @@ public sealed partial class TimeFrameView : Grid
     private readonly bool _renames;
     private readonly Func<string>? _own;
 
-    /// <summary>[S-23301] The title bar's control, which one it is (a switch or a button), and whether it stands there now.</summary>
+    /// <summary>[S-23301] The title bar's controls, what they were made for (a switch or how many buttons), and how many stand there now.</summary>
     private FrameworkElement? _control;
-    private bool _switches;
-    private bool _inBar;
+    private (bool Switches, int Count) _made;
+    private int _held;
 
     /// <param name="host">The widget's host.</param>
     /// <param name="title">Where the kind's config holds its title (an alarm's name); left out, the head's own.</param>
@@ -166,7 +166,7 @@ public sealed partial class TimeFrameView : Grid
     {
         if (_shown is { } shown)
         {
-            _face.Show(_inBar && _band > 0 ? shown.UnderBar : shown);
+            _face.Show(_held > 0 && _band > 0 ? shown.UnderBar : shown);
         }
     }
 
@@ -183,40 +183,51 @@ public sealed partial class TimeFrameView : Grid
     private (double Line, double Time) Room()
     {
         var line = _area.IsMeasured ? TimeFrameLayout.TitleRoom(_area.Width, _bare, _head.RollUp) - HeadForms.IconRoom(_head) : double.PositiveInfinity;
-        var control = _inBar ? TimeFrameLayout.ControlRoom(_shown?.BarAction) : 0;
+        var control = _shown is { } told ? TimeFrameLayout.ControlRoom([.. told.BarActions.Take(_held)]) : 0;
         var time = _shown is { Figure.Length: > 0 } shown ? TimeFrameLayout.TimeRoom(Math.Max(Wide(shown.Runs), Wide(shown.Held)), _head.RollUp && control <= 0) : 0;
         return (line, time + control);
     }
 
-    /// <summary>[S-23301] The kind's control at the bar's end, where the bar has the room for it.</summary>
+    /// <summary>[S-23301] The kind's controls at the bar's end: all of them where the bar has the room, else the main one, else none.</summary>
     private void Control()
     {
-        if (_shown?.BarAction is not { } action)
-        {
-            _inBar = false;
-        }
-        else
+        var actions = _shown?.BarActions ?? [];
+        _held = 0;
+        if (_shown is not null && actions.Count > 0)
         {
             // The time in its whole wording: a card one step narrower, without the control, says it so.
             var own = _own?.Invoke() ?? _head.Title;
             var title = (string.IsNullOrWhiteSpace(own) ? _shown.Titles ?? _shown.Names : [own]).Min(n => _ruler.Wide(n, FamilyType.BodyStrong));
             var time = _shown.Figure.Length > 0 ? TimeFrameLayout.TimeRoom(Math.Max(Wide(_shown.Runs), Wide(_shown.Held)), false) : 0;
             var line = _area.IsMeasured ? TimeFrameLayout.TitleRoom(_area.Width, _bare, _head.RollUp) - HeadForms.IconRoom(_head) : double.PositiveInfinity;
-            _inBar = TimeFrameLayout.InBar(line, title, time, TimeFrameLayout.ControlRoom(action), _head.RollUp);
-            if (_control is null || _switches != action.On is not null)
+            _held = new[] { actions.Count, 1 }.FirstOrDefault(n => TimeFrameLayout.InBar(line, title, time, TimeFrameLayout.ControlRoom([.. actions.Take(n)]), _head.RollUp));
+        }
+
+        if (_held > 0)
+        {
+            var made = (actions[0].On is not null, _held);
+            if (_control is null || _made != made)
             {
-                _switches = action.On is not null;
-                _control = TimeButtons.InBar(action, () => _shown?.BarAction?.Run());
+                _made = made;
+                _control = TimeButtons.InBar([.. actions.Take(_held)], Press);
             }
 
-            TimeButtons.TellInBar(_control, action);
+            TimeButtons.TellInBar(_control, actions);
         }
 
         // Taken out, never only hidden: a bar that ends in a button lets it stand past the inset, and the time would stand there instead.
-        var stands = _inBar ? _control : null;
+        var stands = _held > 0 ? _control : null;
         if (!ReferenceEquals(Head.Head.Trail, stands))
         {
             Head.Head.Trail = stands;
+        }
+    }
+
+    private void Press(int index)
+    {
+        if (_shown?.BarActions is { } actions && index < actions.Count && actions[index].Enabled)
+        {
+            actions[index].Run();
         }
     }
 
@@ -235,7 +246,7 @@ public sealed partial class TimeFrameView : Grid
         return names.FirstOrDefault(n => _ruler.Wide(n, FamilyType.BodyStrong) + time <= line) ?? names[^1];
     }
 
-    /// <summary>[S-21515] The title again, and the aside where it has room.</summary>
+    /// <summary>[S-21515] [S-24107] The title again, and after it what the time means, where it has room.</summary>
     private void Word()
     {
         Control();
@@ -248,12 +259,16 @@ public sealed partial class TimeFrameView : Grid
             Head.Head.Title = Title();
         }
 
-        var aside = _shown?.Aside ?? string.Empty;
-        if (aside.Length > 0)
+        // [S-24107] The longest wording that is whole, its digits held at their widest: a tick never changes which one stands.
+        var aside = string.Empty;
+        if (_shown?.Asides is { Count: > 0 } asides)
         {
             var (line, time) = Room();
-            var (name, wide) = Head.Head.Rooms(aside);
-            aside = TimeFrameLayout.Aside(line, name, wide, time) ? aside : string.Empty;
+            aside = asides.FirstOrDefault(a =>
+            {
+                var (name, wide) = Head.Head.Rooms(FigureTemplate.Of(a));
+                return TimeFrameLayout.Aside(line, name, wide, time);
+            }) ?? string.Empty;
         }
 
         Head.Head.Aside = aside;

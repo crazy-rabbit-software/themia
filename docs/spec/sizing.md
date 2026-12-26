@@ -578,7 +578,7 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
 
 - **[S-21510]** **One card, the system widgets' own** (`TimeFrameLayout`; WR-197, [S-22601]): the lists' title bar says the name and, at its right end, the
   time; the body has the meters' margins (12, 8 in a card under 100 wide) and one thick bar fills it. Over the bar one line 28 high says what the time
-  means, the buttons at its right; a larger card is the same one larger, and nothing joins. Too low for the line and a bar of 8 under it the bar stands
+  means, the buttons at its right (under a title bar neither, [S-24107]); a larger card is the same one larger, and nothing joins. Too low for the line and a bar of 8 under it the bar stands
   alone. With the title bar hidden the line says the time too, and stands only where the bar keeps 16: the bar goes first (WR-187). Under 100
   wide the time stands in the middle, the main button under it where there is room, the bar under both; a card one line high says the name and the time.
   With nothing to draw yet a low card says its line. A kind hands it words, buttons and a bar (`TimeShown`) and places nothing itself.
@@ -597,6 +597,13 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   its words alone and the bar gets the room. The bar holds it only beside the whole time in its long wording and 96 of the name (so a wider card never says less), beside the whole name in a bar with a
   chevron (`TimeFrameLayout.InBar`); narrower, with the title bar hidden or in a card too small for one, it stands on the body's line as every
   button does. Whatever the size it is a line of the card's menu. Tests `TimeFrameTests.S23301_`.
+- **[S-24107]** **Under a title bar the body is the bar alone** (owner, 2026-12-26: "for the focus session widget an similar ones should not show the would end in the
+  body, they should show it in the header. the body is just the progress bar then."): the line that said what the time means ("Would end 11:12 AM", "Short break at
+  10:51 AM", "Lap 6, 0:31", "Tomorrow, in 20h 3m") stands after the title, the longest wording that is whole beside the whole title, the time and the buttons, a round before it
+  ("2 of 4 · Until 10:51"); its digits are held at their widest, so a tick changes no wording. Where the bar has no room for any, the pointer over the bar is told it. The pomodoro's and
+  the stopwatch's buttons stand in the title bar too (in place of the pick of 2026-12-25, "buttons above the bar"), two at most as in every title bar, else the main one, the others in the card's menu: Pause and Skip; Pause and Lap, once it stands Resume and Reset; a title bar with no room for that
+  one keeps them over the bar. Where there is nothing to draw the body says the line; with the title bar hidden everything stands as before. A countdown's day stays
+  the card's without a title bar ([S-21530]). Tests `TimeFrameTests.S24107_`.
 - **[S-23302]** **Rolled up it stays** (`HeadView.TrailStays`): it acts on the widget itself, where a list's tools go with their list.
 - **[S-21514]** **The bar** (`TimeBar`, `TimeBars`) is the meters' thick bar ([S-22612]), its corners half its height, 12 at most: one share filled in the accent over
   its track; or sections 2 apart, each in its own colour and strength, round only at the bar's two ends; or a chart of equal columns from the foot. Nothing is

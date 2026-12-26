@@ -2,6 +2,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.Timers;
@@ -23,7 +24,7 @@ public sealed class TimeFrameTests
         Figure = "24:35",
         Short = ["24:35", "24\u2032"],
         Line = ["Lap 25, 0:12", "Lap 25"],
-        Actions = [Act("Pause", true), Act("Lap"), Act("Reset")],
+        Actions = [Act("Pause", true) with { InBar = true }, Act("Lap") with { InBar = true }, Act("Reset")],
         Bar = bar ?? TimeBar.Of(0.4),
     };
 
@@ -77,17 +78,30 @@ public sealed class TimeFrameTests
     }
 
     [Fact]
-    public void S21510_under_its_title_bar_the_line_with_the_buttons_and_the_bar_over_all_the_rest()
+    public void S24107_under_its_title_bar_the_body_is_the_bar_alone()
     {
-        var spots = TimerWalk.Fit(Timer(), 300, 130);
-        Assert.Equal("Line Bar Button", Slots(spots));
-        Assert.Equal(new(12, 48, 276, 40), spots.Single(s => s.Slot == TimeSlot.Bar).Box);
-        Assert.Equal([196, 228, 260], spots.Where(s => s.Slot == TimeSlot.Button).Select(s => s.Box.X));
+        // Owner, 2026-12-26: "should not show the would end in the body, they should show it in the header. the body is just the progress bar then."
+        Assert.Equal(new(12, 12, 276, 76), Assert.Single(TimerWalk.Fit(Timer().UnderBar, 300, 130)).Box);
 
         // Larger it is the same one larger: nothing joins.
-        var large = TimerWalk.Fit(Timer(), 600, 400);
-        Assert.Equal(spots.Count, large.Count);
-        Assert.Equal(new(12, 48, 576, 310), large.Single(s => s.Slot == TimeSlot.Bar).Box);
+        Assert.Equal((TimeSlot.Bar, new GraphBox(12, 12, 576, 346)), TimerWalk.Fit(Timer().UnderBar, 600, 400).Select(s => (s.Slot, s.Box)).Single());
+
+        // A title bar too narrow for the buttons leaves them over the bar, never the words.
+        var narrow = TimerWalk.Fit(Timer(), 300, 130);
+        Assert.Equal("Bar Button", Slots(narrow));
+        Assert.Equal([196, 228, 260], narrow.Where(s => s.Slot == TimeSlot.Button).Select(s => s.Box.X));
+    }
+
+    [Fact]
+    public void S24107_the_title_bar_says_the_line_after_the_title_and_what_stood_there_before_it()
+    {
+        Assert.Equal(["Lap 25, 0:12", "Lap 25"], Timer().Asides);
+        Assert.Equal(["2 of 4 \u00B7 Lap 25, 0:12", "2 of 4 \u00B7 Lap 25", "2 of 4"], (Timer() with { Aside = "2 of 4" }).Asides);
+
+        // With nothing to draw the body says it, and a countdown's day is only a card's without a title bar.
+        Assert.Empty(Timer(new TimeBar([]) { Columns = 12 }).Asides);
+        Assert.Empty(Sentence().Asides);
+        Assert.Empty(Countdown().Asides);
     }
 
     [Theory]
@@ -150,9 +164,9 @@ public sealed class TimeFrameTests
     [Fact]
     public void S21512_the_longest_wording_that_is_whole_stands_and_none_is_cut()
     {
-        Assert.Equal("Monday, in 2d 20h", Said(TimerWalk.Fit(Alarm(), 300, 130), TimeSlot.Line));
-        Assert.Equal("in 2d 20h", Said(TimerWalk.Fit(Alarm(), 130, 130), TimeSlot.Line));
-        Assert.Equal(string.Empty, Said(TimerWalk.Fit(Alarm(), 100, 130), TimeSlot.Line));
+        Assert.Equal("Mon, in 2d 20h", Said(TimerWalk.Fit(Alarm(), 200, 130, hidden: true), TimeSlot.Line));
+        Assert.Equal("Monday, in 2d 20h", Said(TimerWalk.Fit(Alarm(), 300, 130, hidden: true), TimeSlot.Line));
+        Assert.Equal(string.Empty, Said(TimerWalk.Fit(Alarm(), 100, 130, hidden: true), TimeSlot.Line));
         Assert.Equal("On in Windows", Said(TimerWalk.Fit(Sentence(), 150, 60), TimeSlot.Line));
     }
 
@@ -182,22 +196,21 @@ public sealed class TimeFrameTests
     {
         var alarm = Alarm() with { Actions = [Act("Switch off") with { On = true, InBar = true }] };
         var under = TimerWalk.Fit(alarm.UnderBar, 300, 130);
-        Assert.Equal("Line Bar Label", Slots(under));
+        Assert.Equal("Bar Label", Slots(under));
         Assert.True(under.Single(s => s.Slot == TimeSlot.Bar).Box.Height > TimerWalk.Fit(alarm, 300, 130).Single(s => s.Slot == TimeSlot.Bar).Box.Height);
 
         // Without a title bar the body has it: it is never out of reach.
         Assert.Contains(TimerWalk.Fit(alarm, 300, 130, hidden: true), s => s.Slot == TimeSlot.Button);
         var faults = TimerWalk.Faults(alarm.UnderBar);
         Assert.True(faults.Count == 0, string.Join("; ", faults.Take(12)));
-        Assert.Same(Timer().Bar!.GetType(), Timer().UnderBar.Bar!.GetType());
-        Assert.Equal(3, Timer().UnderBar.Actions.Count);
+                Assert.Empty(Timer().UnderBar.Actions);
     }
 
     [Fact]
     public void S23301_the_title_bar_holds_a_control_only_beside_the_whole_time()
     {
-        var toggle = TimeFrameLayout.ControlRoom(Act("Switch off") with { On = true });
-        Assert.Equal((48, 32, 0), (toggle, TimeFrameLayout.ControlRoom(Act("Start")), TimeFrameLayout.ControlRoom(null)));
+        var toggle = TimeFrameLayout.ControlRoom([Act("Switch off") with { On = true }]);
+        Assert.Equal((48, 32, 56, 0), (toggle, TimeFrameLayout.ControlRoom([Act("Start")]), TimeFrameLayout.ControlRoom(Timer().BarActions), TimeFrameLayout.ControlRoom([])));
 
         // A long name is cut down to 96, no further; a wider line never loses the control again.
         Assert.True(TimeFrameLayout.InBar(96 + 60 + 48, 400, 60, toggle, chevron: false));

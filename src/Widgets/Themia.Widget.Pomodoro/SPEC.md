@@ -73,8 +73,8 @@ from the tests that pinned them under those numbers, which are the root's geomet
 - **[S-21564]** After the last phase comes the first where the cycle repeats, else "Done at 10:51 AM".
 - **[S-21565]** **The bar** is the cycle ([S-8115]): focus phases in the accent, breaks in green, dim while they are to come and faded once past, so which is which shows
   without a word. Tests `PomodoroCardTests.S21565_`.
-- **[S-21566]** **The timers' card** (root [S-21510]; WR-197; the owner's pick, 2026-12-25: "Buttons above the bar"): the title bar says the phase, its round and the time left; under it what comes
-  next, with Start or Pause, Reset and Skip; the nudges ([S-8111]) are the menu's and the keys', every control that acts a line of the card's menu. A new card is 300 by
+- **[S-21566]** **The timers' card** (root [S-21510]; WR-197; the owner's pick, 2026-12-25: "Buttons above the bar"): the title bar says the phase, its round and the time left; after the round what comes
+  next, at its end Start or Pause and Skip, Reset in the menu (root [S-24107]); the nudges ([S-8111]) are the menu's and the keys', every control that acts a line of the card's menu. A new card is 300 by
   130 with its title bar, which is the phase and is not renamed. Tests `PomodoroCardTests.S21566_`.
 - **[S-21568]** **Whole at every size** (root [S-21512]): from 20 to 800, with its title bar, without it and transparent, in every state. Tests `PomodoroCardTests.S21568_`.
 - **[S-21569]** **The box alone decides what stands** (root [S-21549]): focus or a break, running or not, the buttons and the bar keep their boxes. With the title bar hidden

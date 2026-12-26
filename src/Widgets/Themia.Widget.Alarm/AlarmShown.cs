@@ -122,7 +122,7 @@ public static class AlarmShown
             Figure = again,
             Short = [TimeWords.Bare(again)],
             Line = [rang, AlarmStr.Alarm_Snoozed.Text(locale)],
-            Actions = [Dismiss(locale, acts) with { Main = true }],
+            Actions = [Dismiss(locale, acts) with { Main = true, InBar = true }],
             Bar = Week(locale, plan.Days, first, until.DayOfWeek, off: false),
             Tooltip = $"{name}, {again}, {rang}",
         };

@@ -43,9 +43,9 @@ public static class StopwatchCard
     /// <summary>[S-4601] Start, Pause or Resume (the main one), Lap, Reset; greyed in their place where they do nothing.</summary>
     public static IReadOnlyList<TimeAction> Actions(Locale locale, StopwatchState state, Action toggle, Action lap, Action reset) =>
     [
-        new(state.Running ? Glyphs.Pause : Glyphs.Play, (state.Running ? StopwatchStr.Stopwatch_Pause : state.Idle ? StopwatchStr.Stopwatch_Start : StopwatchStr.Stopwatch_Resume).Text(locale), toggle) { Main = true },
-        new(Glyphs.Flag, StopwatchStr.Stopwatch_Lap.Text(locale), lap) { Enabled = state.CanLap },
-        new(Glyphs.Reset, StopwatchStr.Stopwatch_Reset.Text(locale), reset) { Enabled = state.CanReset },
+        new(state.Running ? Glyphs.Pause : Glyphs.Play, (state.Running ? StopwatchStr.Stopwatch_Pause : state.Idle ? StopwatchStr.Stopwatch_Start : StopwatchStr.Stopwatch_Resume).Text(locale), toggle) { Main = true, InBar = true },
+        new(Glyphs.Flag, StopwatchStr.Stopwatch_Lap.Text(locale), lap) { Enabled = state.CanLap, InBar = state.Running || state.Idle },
+        new(Glyphs.Reset, StopwatchStr.Stopwatch_Reset.Text(locale), reset) { Enabled = state.CanReset, InBar = !state.Running && !state.Idle },
     ];
 
     /// <summary>[S-21554] A column a lap, the last <see cref="StopwatchLaps.MostShown"/>, as high as the lap is long against the longest, the finished ones faded; before the first lap one that grows for a minute.</summary>
