@@ -11,7 +11,7 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// [S-20350] WR-136 on the Appearance page: a line is offered exactly while something drawn reads it. What is drawn is
+/// [S-20350] WR-136 on the Appearance page: a line is offered only while something drawn reads it. What is drawn is
 /// <see cref="Drawn"/>, made of the rules the card, the items and the text draw by, never of the page's own.
 /// </summary>
 public sealed partial class SettingsMenuTests
@@ -164,7 +164,7 @@ public sealed partial class SettingsMenuTests
     };
 
     [Fact]
-    public void S20350_a_line_of_the_appearance_page_is_offered_exactly_while_the_look_reads_it()
+    public void S20350_no_line_of_the_appearance_page_is_offered_that_the_look_does_not_read()
     {
         var wrong = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var (name, shape) in DecidingStates())
@@ -175,13 +175,13 @@ public sealed partial class SettingsMenuTests
             var offeredBefore = Offered();
 
             // Whether any value of it shows: in what is drawn, or (for one that decides others) in what it brings or takes.
-            bool Reaches(IEnumerable<Action> tries, bool brings)
+            bool Reaches(IEnumerable<Action> tries)
             {
                 var reaches = false;
                 foreach (var set in tries)
                 {
                     set();
-                    reaches |= Drawn(host.State.Design) != before || (brings && Offered() != offeredBefore);
+                    reaches |= Drawn(host.State.Design) != before || Offered() != offeredBefore;
                     host.State.Design = new DesignState();
                     shape(host.State.Design);
                 }
@@ -189,27 +189,17 @@ public sealed partial class SettingsMenuTests
                 return reaches;
             }
 
-            // Style writes every field, and asks first ([S-6483]): left out.
+            // Style writes every field, and asks first ([S-6483]), and a motion shows in time: left out.
             // A greyed card's own lines are not reached: they count as greyed with it.
             static IEnumerable<(SettingsLine Line, bool Live)> Walk(IEnumerable<SettingsLine> lines, bool live) => lines.SelectMany(l => l is SettingsSubmenu s
                 ? Walk(s.Lines, live && !l.Disabled)
                 : [(l, live && !l.Disabled)]);
             var all = Walk(SettingsMenu.Appearance(host).Lines, true).ToList();
-            foreach (var (line, _) in all.Where(l => l.Live && l.Line.Key != "appearance/style" && Tries(l.Line).Any()))
+            foreach (var (line, _) in all.Where(l => l.Live && l.Line.Key != "appearance/style" && !l.Line.Key.StartsWith(SettingsMenu.Keys.Motion, StringComparison.Ordinal) && Tries(l.Line).Any()))
             {
-                if (!Reaches(Tries(line), brings: true))
+                if (!Reaches(Tries(line)))
                 {
                     wrong.Add($"{line.Key} is offered and reaches nothing ({name})");
-                }
-            }
-
-            foreach (var number in LookTokens.Numbers.Where(n => !all.Exists(l => l.Live && l.Line.Key.EndsWith("/" + n.Key, StringComparison.Ordinal))))
-            {
-                // The clearest a glass gets is held under its cloudiest, where alone it would reach past a blur that is off.
-                double[] values = number.Key is "glassTintLightMin" or "glassTintDarkMin" ? [number.Min, number.Default * 2] : [number.Min, number.Max];
-                if (Reaches(values.Select(v => (Action)(() => number.Set(host.State.Design.Tokens, v))), brings: false))
-                {
-                    wrong.Add($"{number.Key} reaches something and is not offered ({name})");
                 }
             }
         }
@@ -228,39 +218,20 @@ public sealed partial class SettingsMenuTests
             return line.Why;
         }
 
-        // Hidden: the choice or the switch that decides stands above it.
-        string[] border = ["appearance/cards/borderWidth", "appearance/cards/borderColour", "appearance/cards/borderOpacity"];
-        string[] glass = ["appearance/cards/glass/glowStrength", "appearance/cards/edge/rimWidth"];
-        string[] frost = ["appearance/theme/frostBlur", "appearance/theme/frostSaturation", "appearance/theme/frostBrightness"];
-        string[] vibrant = ["appearance/surfaces/innerFill", "appearance/surfaces/innerHover", "appearance/surfaces/innerSelected", "appearance/surfaces/trackOpacity"];
-        var solid = Keys(Dressed(d => d.BorderStyle = WidgetBorderStyle.Solid));
-        Assert.Subset(solid.ToHashSet(), border.Concat(frost).ToHashSet());
-        Assert.Empty(solid.Intersect(glass.Concat(vibrant)));
+        // Hidden: the choice that decides stands above it.
+        const string more = "appearance/more/";
+        string[] border = [more + "borderWidth", more + "borderColour", more + "borderOpacity"];
+        Assert.Subset(Keys(Dressed(d => d.BorderStyle = WidgetBorderStyle.Solid)).ToHashSet(), border.ToHashSet());
         Assert.Empty(Keys(Dressed(d => d.BorderStyle = WidgetBorderStyle.None)).Intersect(border));
-        Assert.Empty(Keys(Dressed(d => d.BlurBehind = false)).Intersect(frost));
-        var clear = Keys(Dressed(d => (d.Material, d.Tokens.InnerSurface) = (CardMaterial.LiquidGlass, InnerSurface.Vibrant)));
-        Assert.Subset(clear.ToHashSet(), glass.Concat(vibrant).ToHashSet());
-        Assert.Empty(clear.Intersect(border.Append("appearance/cards/border")));
+        Assert.Empty(Keys(Dressed(d => (d.Material, d.BorderStyle) = (CardMaterial.LiquidGlass, WidgetBorderStyle.Solid))).Intersect(border.Append(more + "border")));
+        Assert.DoesNotContain(more + "trackOpacity", Keys(new FakeHost()));
+        Assert.Contains(more + "trackOpacity", Keys(EveryToken()));
 
         // Greyed: a slider decides, so nothing jumps under the pointer, or a setting of another group.
-        Assert.Equal("Vibrant text is at 0", Why(Dressed(d => d.Tokens.Vibrancy = 0), "appearance/text/levels/labelPrimary"));
-        Assert.Null(Why(Dressed(d => d.Tokens.Vibrancy = 0.5), "appearance/text/levels/labelPrimary"));
-        Assert.Equal("Border width is at 0", Why(Dressed(d => (d.BorderStyle, d.BorderWidthPx) = (WidgetBorderStyle.Solid, 0)), "appearance/cards/borderColour"));
+        Assert.Equal("Border width is at 0", Why(Dressed(d => (d.BorderStyle, d.BorderWidthPx) = (WidgetBorderStyle.Solid, 0)), more + "borderColour"));
         var opaque = Dressed(d => (d.Material, d.Background) = (CardMaterial.Solid, FillChoice.Of("#204060", 1)));
-        Assert.Equal(Str.SettingsPages_Look_WhyOpacity.Text(), Why(opaque, "appearance/theme/blur"));
-        Assert.All(frost, key => Assert.Equal(Str.SettingsPages_Look_WhyOpacity.Text(), Why(opaque, key)));
-        Assert.Equal("Needs Background set to Theme colour", Why(opaque, "appearance/cards/accentTint"));
-        Assert.Equal("Blur behind widgets is off", Why(Dressed(d => (d.Material, d.BlurBehind) = (CardMaterial.LiquidGlass, false)), "appearance/cards/edge/shadowStrength"));
-        Assert.Equal("Needs the dark theme", Why(Dressed(d => (d.Material, d.Theme) = (CardMaterial.LiquidGlass, AppTheme.Light)), "appearance/cards/glass/glassTintDarkMax"));
-    }
-
-    [Fact]
-    public void S20352_the_line_between_joined_cards_is_the_glass_s()
-    {
-        var host = Dressed(d => d.Material = CardMaterial.LiquidGlass);
-        var line = Assert.Single(AppearanceLines(host).OfType<SettingsSlider>(), s => s.Key.EndsWith("/dividerOpacity", StringComparison.Ordinal));
-        Assert.Equal("appearance/cards/glass/dividerOpacity", line.Key);
-        Assert.Equal("Line between cards", line.Text);
+        Assert.Equal(Str.SettingsPages_Look_WhyOpacity.Text(), Why(opaque, more + "blur"));
+        Assert.Equal("Needs Card colour set to Theme colour", Why(opaque, more + "accentTint"));
     }
 
     [Fact]

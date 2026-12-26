@@ -320,8 +320,8 @@ into settings lands on its row (`RequestSettings(key)`, [S-3534]). The pages fol
 origin/master): every view, display and account is a **thing**, a card that opens in place
 (`SettingsSubmenu.Card`, its `Caption`, its head's `Tools`, dragged by its grip, [S-2310]); what opens is scrolled
 into sight as little as it takes, gliding, as Karpo's (`PageReveal`, [S-2347]); and no line acts
-on "the selected" view, display or account; the Appearance page opens on a live preview of real cards
-([S-2311]); the styles are Karpo's palettes plus Liquid glass, a card material drawn from Core's values
+on "the selected" view, display or account; the Appearance page is a live preview of real cards pinned over a style and
+five settings, the rest under More ([S-2311], [S-24351]..[S-24361]): a new line there says what it changes (`Changes`), which the preview outlines; the styles are Karpo's palettes plus Liquid glass, a card material drawn from Core's values
 (`DesignPresets`, `LiquidGlass`, [S-2122], [S-2123]). The app-layout editor, Themia's
 one window, is a `PageView` too ([S-20485]).
 

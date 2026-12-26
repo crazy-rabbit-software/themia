@@ -37,20 +37,15 @@ internal static partial class EditBarRender
             ("general-end", null),
             ("appearance", null),
             ("appearance-end", null),
-            ("appearance-style", a + "/style"),
-            ("appearance-material", a + "/cards/material"),
-            ("appearance-theme", a + "/theme/theme"),
-            ("appearance-accent", a + "/theme/accent"),
-            ("appearance-background", a + "/theme/background"),
-            ("appearance-border", a + "/cards/border"),
-            ("appearance-font", a + "/text/font"),
-            ("appearance-motion", SettingsMenu.Keys.Motion + "/startup/style"),
+            ("appearance-accent", a + "/accent"),
 
-            // [S-20645] Its other tabs, each as it opens.
-            ("appearance-tab-cards", a + "/cards"),
-            ("appearance-tab-items", a + "/items"),
-            ("appearance-tab-text", a + "/text"),
-            ("appearance-tab-motion", SettingsMenu.Keys.Motion),
+            // [S-24355] More, and what opens on it.
+            ("appearance-more", SettingsMenu.Keys.MoreLook),
+            ("appearance-more-end", SettingsMenu.Keys.MoreLook),
+            ("appearance-more-colour", SettingsMenu.Keys.MoreLook + "/colour"),
+            ("appearance-more-font", SettingsMenu.Keys.MoreLook + "/font"),
+            ("appearance-more-items", SettingsMenu.Keys.MoreLook + "/items"),
+            ("appearance-motion", SettingsMenu.Keys.Motion + "/startup/style"),
             ("general-language", SettingsMenu.Keys.Language + "/display"),
             ("general-clock", SettingsMenu.Keys.Language + "/clock"),
             ("general-formats", SettingsMenu.Keys.Formats),
@@ -79,6 +74,7 @@ internal static partial class EditBarRender
 
         if (only is not "general")
         {
+            await SettingsShot(screen, outDir, theme, "appearance-all-styles", new RenderSettingsHost(), null, view => Click(view, a + "/style#all")).ConfigureAwait(true);
             await DecidingShots(screen, outDir, theme).ConfigureAwait(true);
         }
 
@@ -121,7 +117,7 @@ internal static partial class EditBarRender
     {
         const string a = SettingsMenu.Keys.Appearance;
 
-        // [S-3527] A preset picked over a look of one's own asks first, [S-2351] in place in the Style card.
+        // [S-3527] A preset picked over a look of one's own asks first, as every confirmation does.
         var custom = new RenderSettingsHost();
         custom.State.Design.CornerRadiusPx = 17;
         custom.State.Design.AccentColours = ColourPair.Of("#3A6EA5");
@@ -146,7 +142,7 @@ internal static partial class EditBarRender
             : pages.FirstOrDefault(p => SettingsPages.PathTo(p(), key) is not null) ?? pages[0];
         var page = core().Id;
         // [S-2311] The Appearance's preview: real cards on the render's stand-in wallpaper, in the host's design.
-        var view = new PageView(() => PageRows.Of(core(), () => new AppearancePreview(RenderWallpaper.Backdrop, RenderWallpaper.Screen ?? new Core.Geometry.ScreenMetrics(1920, 1080), () => host.State.Design)));
+        var view = new PageView(() => PageRows.Of(core(), () => new AppearancePreview(RenderWallpaper.Backdrop, RenderWallpaper.Screen ?? new Core.Geometry.ScreenMetrics(1920, 1080), () => host.State.Design), RenderWallpaper.Backdrop));
         host.Page = view;
         return PageShot(screen, System.IO.Path.Combine(outDir, $"page-{theme}-{name}.png"), page, view, core, key, then, after);
     }

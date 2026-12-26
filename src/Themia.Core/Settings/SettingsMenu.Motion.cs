@@ -59,7 +59,7 @@ public static partial class SettingsMenu
     }
 
     /// <summary>
-    /// [S-1014] [S-20645] One moment, a section: its style (a choice), its length (a slider, 100 ms to
+    /// [S-1014] One moment, a section: its style (a choice), its length (a slider, 100 ms to
     /// 5 s in tenths of a second) and Play now, both there while it has a style. A new style or length is stored and played at once.
     /// </summary>
     private static SettingsSubmenu Moment(ISettingsMenuHost host, string key, IntroMode mode, string glyph, string text)

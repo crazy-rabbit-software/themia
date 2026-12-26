@@ -98,6 +98,7 @@ internal static class PageRows
             SetsUp = line.SetsUp,
             Inset = line.Inset,
             ForAll = line.ForAll,
+            Changes = line.Changes,
         };
         row = Greyed(row, line.Disabled, line.Why);
         row = line.Picture is { } picture ? row with { Icon = () => MenuPictures.Create(picture) } : row;
@@ -208,12 +209,32 @@ internal static class PageRows
                 On = toggle.On,
                 Toggle = toggle.Set,
             },
-            SettingsRadio radio => row with { Text = radio.Text, Icon = Icon(radio.Glyph, radio.GlyphColour), Holds = radio.Holds, Run = radio.Pick, Keywords = radio.Keywords },
+            SettingsRadio radio => row with
+            {
+                Text = radio.Text,
+                Icon = Icon(radio.Glyph, radio.GlyphColour),
+                Holds = radio.Holds,
+                Run = radio.Pick,
+                Keywords = radio.Keywords,
+                Corner = radio.Corner,
+            },
+            SettingsChoice { Look: ChoiceLook.Styles } styles => row with
+            {
+                Text = styles.Text,
+                Caption = styles.Caption,
+                Rows = [.. styles.Options.Where(o => StyleTiles.IdOf(o.Key) is not null).Select(o => Row(o, o.Key, source, live) with
+                {
+                    // [S-24352] Its picture: the style's own values on this display's wallpaper.
+                    Picker = () => new StylePicture(StyleTiles.IdOf(o.Key)!.Value, live?.Desk),
+                    PickerKey = o.Key,
+                })],
+            },
             SettingsChoice choice => row with
             {
                 Text = choice.Text,
                 Value = choice.Value,
-                Icon = Icon(choice.Glyph),
+                // [S-24351] A choice of corners has a corner for its glyph.
+                Icon = choice.Options.Any(o => o.Corner is not null) ? () => ButtonsField.Corner(DesignState.DefaultCornerRadiusPx, line.Disabled) : Icon(choice.Glyph),
                 Rows = Under(choice.Options, key),
                 Filter = choice.Filter,
             },
@@ -224,6 +245,8 @@ internal static class PageRows
                 Icon = Icon(slider.Glyph),
                 Number = MenuSlider.Of(slider),
                 Reads = slider.Read,
+                Ends = slider.Ends,
+                OnlySaid = slider.Said,
             },
             SettingsSteps steps => row with
             {
@@ -257,6 +280,7 @@ internal static class PageRows
             {
                 Text = colour.Text,
                 Icon = Icon(colour.Glyph),
+                Dots = colour.Dots,
                 Colour = MenuColour.Of(colour.Current, colour.Set, new ColorChoiceOptions
                 {
                     DefaultLabel = colour.DefaultText,
@@ -386,7 +410,7 @@ internal static class PageRows
 
             // [S-2311] The Appearance's preview, the page host's; none where the page was built without one (a test's).
             // [S-13700] The Unplaced icons page's list is its page's own live part the same way.
-            SettingsPreview shown => row with { Text = shown.Name ?? Str.SettingsPages_Appearance_Preview.Text(), Picker = live?.Preview },
+            SettingsPreview shown => row with { Text = shown.Name ?? Str.SettingsPages_Appearance_Preview.Text(), Picker = live?.Preview, Pinned = shown.Pinned },
             SettingsItem item => row with
             {
                 Text = item.Text,

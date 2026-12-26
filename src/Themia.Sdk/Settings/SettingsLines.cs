@@ -37,7 +37,7 @@ public enum MenuPicture
 /// The app draws every one with the menu engine the selection's page is drawn with ([S-3716]); the
 /// rules (which lines a section has, their choices, their words, what each writes) are here, so they
 /// are tested without a window. <see cref="Key"/> names the line across rebuilds and languages
-/// (a path: "appearance/cards/radius"), so an open submenu stays open through a change of words.
+/// (a path: "appearance/more/font"), so an open submenu stays open through a change of words.
 /// </summary>
 public abstract record SettingsLine(string Key)
 {
@@ -83,11 +83,48 @@ public abstract record SettingsLine(string Key)
     /// <summary>[S-20037] Inside a card it stands a step in, under the line before it that it belongs to (an account's calendars).</summary>
     public bool Inset { get; init; }
 
+    /// <summary>[S-24360] What of the widgets it changes, outlined in the Appearance's preview while it is pointed at or has the keyboard; null for none.</summary>
+    public LookPart? Changes { get; init; }
+
     /// <summary>[S-6416] A file whose shell icon is the line's icon in place of its glyph (a shortcut's target).</summary>
     public string? IconFile { get; init; }
 
     /// <summary>A divider between a widget's groups of lines (its key is given by where it stands).</summary>
     public static SettingsLine Separator { get; } = new SettingsSeparator("-");
+}
+
+/// <summary>[S-24360] A part of the widgets a line of their look changes: what the Appearance's preview outlines for it.</summary>
+public enum LookPart
+{
+    /// <summary>Every card whole.</summary>
+    Cards,
+
+    /// <summary>What is drawn in the accent: the bars of a graph, the day that is today.</summary>
+    Accent,
+
+    /// <summary>What is drawn in colour, the accent's and the data's own.</summary>
+    Colours,
+
+    /// <summary>All text.</summary>
+    Text,
+
+    /// <summary>The titles and what else is strong and no number.</summary>
+    Titles,
+
+    /// <summary>The numbers.</summary>
+    Numbers,
+
+    /// <summary>The text that is neither a title nor a number.</summary>
+    Body,
+
+    /// <summary>The rows and tiles in the cards.</summary>
+    Items,
+
+    /// <summary>The empty part of bars and rings.</summary>
+    Tracks,
+
+    /// <summary>The graphs.</summary>
+    Graphs,
 }
 
 /// <summary>A divider between groups; leading, trailing and doubled ones are dropped.</summary>
@@ -182,6 +219,22 @@ public sealed record SettingsRadio(string Key, string Text, bool Holds, Action P
 
     /// <summary>[S-1429] What it says of itself beside its words (a list's count); its row does not draw it yet.</summary>
     public string? Value { get; init; }
+
+    /// <summary>[S-24351] It is a corner this round, in DIPs: its picture in a row of buttons; null for words.</summary>
+    public double? Corner { get; init; }
+}
+
+/// <summary>How a choice of one stands on its page.</summary>
+public enum ChoiceLook
+{
+    /// <summary>[S-2308] A row that opens on its options.</summary>
+    List,
+
+    /// <summary>[S-24351] Few and short: every option a button in one row at the line's end, the one that holds raised.</summary>
+    Buttons,
+
+    /// <summary>[S-24352] The styles: a tile each, split between light and dark.</summary>
+    Styles,
 }
 
 /// <summary>[S-3718] A choice of one: a line whose submenu is its options, the one that holds at its end.</summary>
@@ -204,6 +257,12 @@ public sealed record SettingsChoice(string Key, string Text, string? Glyph, IRea
     /// keywords hold what is typed (<see cref="SettingsMenu.Matches"/>); null for a plain choice.
     /// </summary>
     public string? Filter { get; init; }
+
+    /// <summary>How it stands on its page.</summary>
+    public ChoiceLook Look { get; init; }
+
+    /// <summary>[S-24352] A line beside its name on its page (the styles').</summary>
+    public string? Caption { get; init; }
 }
 
 /// <summary>[S-3731] A number set by feel: an inline slider, stored once on the release.</summary>
@@ -224,6 +283,12 @@ public sealed record SettingsSlider(string Key, string Text, string? Glyph, doub
     /// <summary>[S-20465] Where its track and its box stand; null while the selected widgets differ, never one widget's value.</summary>
     public double? Held => ValueText is null ? Value : null;
 
+    /// <summary>[S-24351] The words at its track's two ends, which say it in place of a number (Clear, Solid); null for its value's box.</summary>
+    public SliderEnds? Ends { get; init; }
+
+    /// <summary>[S-24351] Its value is said beside its track as words, never typed.</summary>
+    public bool Said { get; init; }
+
     /// <summary>[S-20466] What a value is rounded to where that is finer than a press of − or + (a holding of 12.5 stepped by one); null for <see cref="Step"/>.</summary>
     public double? Grain { get; init; }
 
@@ -233,6 +298,9 @@ public sealed record SettingsSlider(string Key, string Text, string? Glyph, doub
     /// </summary>
     public Func<string, double?>? Read { get; init; }
 }
+
+/// <summary>[S-24351] What a slider's track runs from and to, in words.</summary>
+public sealed record SliderEnds(string Least, string Most);
 
 /// <summary>
 /// [S-3724] A colour (<c>#RRGGBB</c>, empty for the default): the one colour submenu. <see cref="DefaultText"/>
@@ -249,6 +317,9 @@ public sealed record SettingsColour(string Key, string Text, string Current, Act
 
     /// <summary>[S-566] The colour Default's swatch is painted in (<c>#RRGGBB</c>); null for none of its own.</summary>
     public string? DefaultHex { get; init; }
+
+    /// <summary>[S-24351] The colours picked from its row itself, dots at its end (empty: its default); any other opens it. Null for none.</summary>
+    public IReadOnlyList<ColorPreset>? Dots { get; init; }
 }
 
 /// <summary>[S-3724] A fill (<see cref="FillChoice"/>): the one colour submenu with Transparent and Opacity.</summary>
@@ -315,6 +386,9 @@ public sealed record SettingsPreview(string Key) : SettingsLine(Key)
 {
     /// <summary>[S-13700] What it is called (a screen reader says it); null for the Appearance's preview.</summary>
     public string? Name { get; init; }
+
+    /// <summary>[S-24353] It stands over the page and stays there while the page scrolls and on its sub-pages.</summary>
+    public bool Pinned { get; init; }
 }
 
 /// <summary>

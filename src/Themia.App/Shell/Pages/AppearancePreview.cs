@@ -59,6 +59,7 @@ internal sealed partial class AppearancePreview : Grid, IPagePreview
         Background = ShellBrush.Of(ShellRole.CardSecondary);
         Children.Add(_scene);
         _scene.Children.Add(_ground);
+        Children.Add(_marks);
         if (_backdrop is not null)
         {
             _backdrop.Changed += OnBackdrop;
@@ -151,9 +152,9 @@ internal sealed partial class AppearancePreview : Grid, IPagePreview
                 var rect = new FracRect((left + box.X) / (double)cols, (top + box.Y) / (double)rows, box.Width / (double)cols, box.Height / (double)rows);
                 var cell = GridGeometry.PaintedCell(rect, _metrics, 1);
                 var model = WidgetInstance.Create(tile.Id, rect);
-                if (tile.Graph && WidgetStyles.Find(tile.Id, "graphBehind") is { } behind)
+                if (tile.Style is { } name && WidgetStyles.Find(tile.Id, name) is { } style)
                 {
-                    WidgetStyles.Set(model.Config, behind.Value);
+                    WidgetStyles.Set(model.Config, style.Value);
                 }
 
                 var card = new WidgetCard(host, model) { Width = cell.Width, Height = cell.Height };
@@ -185,22 +186,25 @@ internal sealed partial class AppearancePreview : Grid, IPagePreview
         // [S-2240] The cells were put on whole DIPs (scale 1), so the join measures them the same way.
         WidgetCard.Join(_cards, _metrics, 1, editMode: false, _ => 0);
         Fit();
+        OweMark();
     }
 
     /// <summary>The stretch the cards stand on, scaled to the page's width; the preview as tall as that makes it.</summary>
     private void Fit()
     {
-        if (_cards.Count == 0 || ActualWidth <= 0)
+        if (_cards.Count == 0)
         {
             return;
         }
 
-        var margin = Fluent.Space6;
+        // Before it is laid out it is as wide as a page's cards: the flyout is hung at its height at once.
+        var width = ActualWidth > 0 ? ActualWidth : ShellMetrics.Flyout.Cards;
+        var margin = Fluent.Space4;
         var left = _cards.Min(Canvas.GetLeft) - margin;
         var top = _cards.Min(Canvas.GetTop) - margin;
         var right = _cards.Max(c => Canvas.GetLeft(c) + c.Width) + margin;
         var bottom = _cards.Max(c => Canvas.GetTop(c) + c.Height) + margin;
-        var scale = ActualWidth / (right - left);
+        var scale = width / (right - left);
         var height = Math.Round((bottom - top) * scale);
         if (Math.Abs(Height - height) > 0.5 || double.IsNaN(Height))
         {
@@ -214,7 +218,7 @@ internal sealed partial class AppearancePreview : Grid, IPagePreview
             ScaleX = scale,
             ScaleY = scale,
         };
-        Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, ActualWidth, height) };
+        Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, width, height) };
     }
 
     private void Clear()
@@ -247,6 +251,8 @@ internal sealed partial class AppearancePreview : Grid, IPagePreview
         }
 
         public void Refresh() => _preview.Refresh();
+
+        public void Point(LookPart? part, string name) => _preview.Point(part, name);
 
         public void Dispose()
         {

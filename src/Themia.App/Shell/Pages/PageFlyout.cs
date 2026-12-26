@@ -49,6 +49,44 @@ internal sealed partial class PageFlyout : Grid
         IsTabStop = false,
     };
 
+    /// <summary>[S-24353] What stands over the page while it scrolls (the Appearance's preview); empty for every other page.</summary>
+    private readonly Border _pin = new() { Margin = new Thickness(F.Gutter, F.BeakHeight + F.Gutter, F.Gutter, 0), VerticalAlignment = VerticalAlignment.Top };
+
+    /// <summary>[S-24353] The room the pinned part takes over the page.</summary>
+    private double _pinRoom;
+
+    private void Pin(FrameworkElement? part)
+    {
+        if (ReferenceEquals(_pin.Child, part))
+        {
+            return;
+        }
+
+        if (part?.Parent is Border before)
+        {
+            before.Child = null;
+        }
+
+        _pin.Child = part;
+
+        // Measured once here, so the flyout hangs at its height at once; from then on its own size changes say it.
+        _pin.Measure(new Size(F.Width, double.PositiveInfinity));
+        UnderPin(part is null ? 0 : _pin.DesiredSize.Height - F.BeakHeight);
+    }
+
+    /// <summary>[S-24353] The page scrolls under the pinned part, never behind it.</summary>
+    private void UnderPin(double room)
+    {
+        if (Math.Abs(room - _pinRoom) < 0.5)
+        {
+            return;
+        }
+
+        _pinRoom = room;
+        _scroll.Margin = new Thickness(0, F.BeakHeight + room, 0, 0);
+        PageResized?.Invoke();
+    }
+
     public PageFlyout(PageView page)
     {
 #if DEBUG
@@ -68,6 +106,9 @@ internal sealed partial class PageFlyout : Grid
         Children.Add(_ground);
         Children.Add(_rim);
         Children.Add(_scroll);
+        Children.Add(_pin);
+        _pin.SizeChanged += (_, e) => UnderPin(_pin.Child is null ? 0 : e.NewSize.Height + F.Gutter);
+        page.PinTo = Pin;
         Shadow = new ThemeShadow();
         Translation = new Vector3(0, 0, ShellMetrics.Shadow.Elevation);
 
@@ -215,7 +256,7 @@ internal sealed partial class PageFlyout : Grid
                 return;
             }
 
-            var room = Height - F.BeakHeight;
+            var room = Height - F.BeakHeight - _pinRoom;
             if (_scroll.ViewportHeight <= 0 || (!double.IsNaN(room) && Math.Abs(_scroll.ViewportHeight - room) > 0.5) || Math.Abs(_scroll.ExtentHeight - Page.ActualHeight) > 0.5)
             {
                 return;
@@ -318,7 +359,7 @@ internal sealed partial class PageFlyout : Grid
     public double ContentHeightAt(double width)
     {
         Page.Measure(new Size(width, double.PositiveInfinity));
-        return Page.DesiredSize.Height;
+        return Page.DesiredSize.Height + _pinRoom;
     }
 
     /// <summary>[S-2325] Stand at <paramref name="spot"/> (its top the panel's; the beak above it).</summary>

@@ -1,13 +1,10 @@
 {
-  "$comment": "[S-3800]..[S-3843] Words the settings pages had and the edit bar's menus kept: a view's colour, an account's synced numbers, the Appearance groups and the local network rule.",
+  "$comment": "[S-3800]..[S-3843] Words the settings pages had and the edit bar's menus kept: a view's colour, an account's synced numbers, and the local network rule.",
   "$englishOnly": [
     "shell.accounts.stats.off"
   ],
   "shell.view.colour": "Colour",
   "shell.view.colourDefault": "Text colour",
-  "shell.appearance.themeColours": "Theme and colours",
-  "shell.appearance.cards": "Widget cards",
-  "shell.appearance.textAndSize": "Text and size",
   "shell.net.blockedLocal": "{host} is on the local network. Themia goes there only for an address you typed yourself",
   "shell.accounts.stats.mail": "Mail",
   "shell.accounts.stats.calendar": "Calendar",

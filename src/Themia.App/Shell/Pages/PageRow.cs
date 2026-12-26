@@ -149,6 +149,24 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
     /// words, whether it holds and what a pick does); null for any other row.
     /// </summary>
     public IReadOnlyList<StyleLook>? Looks { get; init; }
+
+    /// <summary>[S-24360] What of the widgets it changes, outlined in the page's preview while the row is pointed at or has the keyboard.</summary>
+    public LookPart? Changes { get; init; }
+
+    /// <summary>[S-24353] It stands over the page while the page scrolls, and on its sub-pages.</summary>
+    public bool Pinned { get; init; }
+
+    /// <summary>[S-24351] An option that is a corner this round, pictured in place of words.</summary>
+    public double? Corner { get; init; }
+
+    /// <summary>[S-24351] The words at its slider's ends in place of its value's box.</summary>
+    public SliderEnds? Ends { get; init; }
+
+    /// <summary>[S-24351] Its slider's value is only said, never typed.</summary>
+    public bool OnlySaid { get; init; }
+
+    /// <summary>[S-24351] The colours picked from its row itself (empty: its default).</summary>
+    public IReadOnlyList<ColorPreset>? Dots { get; init; }
 }
 
 /// <summary>

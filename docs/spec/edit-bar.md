@@ -34,7 +34,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   it opens: **General** (the gear, Karpo's sections, [S-2315]), **Accounts** (your accounts, each a card,
   then the ways to add one, [S-2312]), **Display** (every display a card, then what every display shares,
   [S-2314]), **Views** (every view a card, then Add a view, [S-2313]) and **Appearance** (the live preview
-  over five tabs, [S-20645]), their entries at the bar's
+  over the style and what is changed most, [S-24351]), their entries at the bar's
   start (`SettingsPages.Entries`); and **Unplaced icons** (the desktop's icons the display's view does not place, [S-13700]),
   no entry of its own: it is the first group of Add icon's page ([S-24145]). The lines are
   the settings' own (`SettingsMenu.*`, `DisplayMenu.Root`, `ViewsMenu.Root`); a page only groups them
@@ -217,16 +217,6 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   each tab its lines parted by the one rule ([S-2301]), so what was a folded section stands open on its tab under its words. A
   deep link opens the tab its row stands on. Tests of [S-20122]..[S-20128]: `SettingsInputTests`, `SettingsMenuTests.S20128_`,
   `WidgetMenuLinesTests.S2012x_`, `SharedRowLinesTests.S20122_`.
-- **[S-20645]** **The Appearance page is five tabs under its preview** (owner, 2026-12-23, WR-162: "appearance, in the global
-  settings bar, should also get tabs"): the preview ([S-2311]) stands bare over the strip on every tab, so what a tab changes is
-  seen on each (a section of no tab stands over the strip, `PageView.DrawRoot`). **Theme** (Style, [S-2122], then Theme and colours),
-  **Cards** (Material, the accent, the grain, the corners and the border; while the Material is Liquid glass, **Glass** and **Edge and
-  lift** a section each), **Items** (Item background, then Surfaces), **Text** (the font, the size, the weights and the spacing, then
-  **Text levels**) and **Motion** (Smooth graphs, then a section for each moment: its Style, its Length, Play it now, [S-3529]).
-  Nothing on it is folded but a choice, a colour and the font. Every key, a tab's and a section's too, opens it on the tab it stands
-  on ([S-3534]). Tests `SettingsMenuTests.S20645_`.
-- **[S-20646]** **A greyed section stands open with every line greyed** (`SettingsPages.Sectioned`), each saying its own reason, else the
-  section's.
 - **[S-20310]** **The General page is five tabs** (owner, 2026-12-22, WR-131: "the general settings should get tabs as well and
   expand the individual sections more then"): **General** ([S-2315]), **Licence** ([S-3570], [S-23620]), **Data**
   (the settings file, [S-3575], then Uninstall Themia, [S-3582]), **Versions** ([S-20314]) and **About** ([S-3580]). A tab of one
@@ -339,17 +329,13 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
 - **[S-2311]** The Appearance's **preview** (Karpo's §592, §613, §671; `AppearancePreview`): first on the page and
   bare (no card), the page's width and as tall as its picture at that width (it keeps its aspect), radius 4 with the
   card's hairline: a stretch of the display's own desktop (its blurred wallpaper, [S-2112], at the display's size,
-  scaled down) with a whole **bento** of real cards on their samples ([S-11850]) (owner, 2026-11-19: "the appearance
-  style preview should show a whole bento grid of widgets not just three"): `AppearanceBento` (Core, pure), 6 × 4
-  bento cells, each 14 grid cells square ([S-06]: 140 DIPs on a 10-DIP grid), the tiles 2 grid cells apart, twelve
-  cards of 1 × 1, 2 × 1 and 2 × 2 cells packed with no hole and no overlap: Clock and Calendar (the month) on top, a
-  power button and the Wi-Fi toggle tile under the clock, Tasks, the network history graph and Music (now playing) under
-  them, down the right the weather station joined (Weather summary, its humidity ([S-13900]), the forecast: one join's tiles split the gap
-  between them and meet, so they draw as one panel, [S-2240]), and under it the Battery across both columns ([S-21446]). Each
+  scaled down) with a **bento** of real cards on their samples ([S-11850]): `AppearanceBento` (Core, pure), 6 × 2
+  bento cells, each 14 grid cells square ([S-06]: 140 DIPs on a 10-DIP grid), the tiles 2 grid cells apart, five
+  cards packed with no hole and no overlap ([S-24353]). Each
   box holds its kind's least size; a kind whose size follows a count shows what its box holds ([S-2442]). The bento
   stands in the display's middle on its grid lines, placed as the desktop places cards so their frost is the
-  desktop's, and the cards join by the desktop's own path. The card draws them in the design as it stands: each
-  change of the state paints and joins them again; only a design replaced whole builds them again. It sets nothing
+  desktop's. The card draws them in the design as it stands: each
+  change of the state paints them again; only a design replaced whole builds them again. It sets nothing
   and reads nothing live: the samples, the sample PC's readings and the preview's one ticker. Built once and kept from
   one opening of the page to the next while edit mode lasts, its ticker paused while the page is shut, its ticker and
   sample world gone as edit mode ends ([S-2364]). Tests `AppearanceBentoTests.S2311_`,
@@ -430,29 +416,55 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   Windows' first, [S-3771]), then, only while one of them is the user's own, **Reset all** (every format back to Windows' in one
   change; owner, 2026-12-22, WR-132, WR-136: a line that does nothing is not there). No link to Windows' regional settings
   (owner, 2026-12-22, WR-130: "dont show the link to windows regional settings").
-- **[S-2316]** **Appearance**: the preview ([S-2311]), then in tabs ([S-20645]) the **Style** ([S-2122]), Theme and colours, the
-  cards (their **Material** first: Solid or Liquid glass, [S-2123]), Item background, Surfaces, Text and size, and **Motion**
-  (Karpo's Animations, the Appearance's since its §682).
+- **[S-2316]** **Appearance**: the preview ([S-2311]), then the **Style** ([S-24352]), **Make it yours** ([S-24351]) and **More**
+  ([S-24355]). No tabs.
+- **[S-24351]** **Make it yours: five settings, in plain words** (owner, 2026-12-26: "the appearance settings are a little hard to work
+  with, there are many settings and it is not immediately clear for what each setting is", and the first of three proposals chosen):
+  **Mode** (Follow Windows, Light, Dark: three buttons in the row, `ChoiceLook.Buttons`), **Accent colour** (dots in the row:
+  Windows' own, six more, and the one that holds where it is none of them; a + opens the picker, `SettingsColour.Dots`), **Cards**
+  (a slider whose ends say Clear and Solid, `CardSolidity`: at 0 there is no card, at 1 nothing is seen through it, the colour stays
+  either way, [S-24350]), **Corners** (Square, Rounded, Round, each its picture: 0, 8 and glass's radius; a radius between them holds at
+  the nearest) and **Text size** (50 to 200 %). Tests `SettingsMenuTests.S24351_`, `AppearanceStyleTests.S24350_`.
+- **[S-24352]** **A style is a tile that shows both its sides**: a small card with a title, a figure and a graph over the display's
+  wallpaper, light before a leaning line and dark after it, drawn from the style's own values (`StylePicture`), its name under it, the
+  one that holds rimmed and checked. Eight stand there, those that differ most first (`StyleTiles.Order`); **All 15** at the head's end
+  opens the rest, Fewer closes them; the one that holds is always among the eight. The head says that every style has a light and a dark
+  side, or that the style was changed. Tests `AppearanceStyleTests.S24352_`.
+- **[S-24353]** **The preview stays in sight**: it is pinned over what scrolls, on the page and on More (`SettingsPreview.Pinned`,
+  `PageFlyout`), so it is flat, two bento cells tall, and has every part a setting changes: a large number (Clock), a list's rows (Tasks),
+  a month (Calendar), a graph (Download) and a bar with its empty part (a drive). Tests `AppearanceBentoTests.S24353_`,
+  `SettingsMenuTests.S24353_`.
+- **[S-24354]** **Glass from Clear to Clouded**: under Liquid glass the Cards slider is how clouded the glass is, one number moving its
+  tint's four values together, the glass's own in the middle. At its clearest it keeps half the tint it takes over a busy picture. Test
+  `AppearanceStyleTests.S24354_`.
+- **[S-24355]** **More, a page of its own** (the row after Make it yours): **Text** (Font, Title weight, Number weight, Text weight,
+  Digits of one width), **Cards** (Card colour, Made of: Plain or Liquid glass, Blur behind widgets, Accent in the cards, Colours in the
+  widgets, Border with its width, colour and strength), **Lists** (Item background, Item text colour, Lines between rows, Look of rows and
+  tiles, Empty part of bars) and **Motion** ([S-3529]). **What else a style sets is the style's and no setting**: the frost's blur,
+  saturation and brightness, the glass's glow, lens, rim, lift and dividers, the text levels, the vibrancy, the letter spacing, the
+  items' strengths and the grain. A style keeps its own of each, so every style looks as it did; `--design` takes them all
+  ([S-2142]). Test `SettingsMenuTests.S24355_`.
+- **[S-24360]** **A setting outlines what it changes** (owner, 2026-12-26: "1 with outline"): while a row of the page or of More is
+  pointed at, or has the keyboard's focus, what it changes in the preview's cards is outlined in the accent, the first with a label of
+  the setting's name; nothing is while no row is. Each line says its part (`SettingsLine.Changes`, `LookPart`: the cards, the accent,
+  the colours, the text, the titles, the numbers, the other text, the items, the tracks, the graphs), and the preview finds it in the
+  cards as they are drawn, by what paints it (the theme's brushes, a text's step, an item's role: `AppearancePreview.Outline`). A part
+  no card shows now outlines the cards. Test `SettingsMenuTests.S24360_`; renders `page-<theme>-appearance-point-*`.
+- **[S-24361]** **An outline reads at a glance** (`OutlineBoxes`): parts that nearly touch share one box, of more than eight the
+  largest are kept, none leaves its card, and the label stands over a box with room, never over another, never past the preview's
+  edge. Tests `AppearanceStyleTests.S24361_`.
 - **[S-20350]** **No line of Appearance does nothing** (owner, 2026-12-22, WR-136: *"the settings should neven not do something.
   the settings should change based on what other settings are selected"*): the rule of [S-20064] on the app's own page. What
   something reads now is worked out once a page from the rules the cards draw by (`AppearanceReach`); the app-wide fill always
-  counts, and every widget with a fill of its own. **Not there**, the choice or switch that decides standing above it: the
-  border's width, colour and opacity while Border is None; Border and those three under Liquid glass, whose rim stands in its
-  place; Glass, and Edge and lift, while Material is Solid; the frost's blur, saturation and brightness while Blur behind widgets is
-  off; the four vibrant fills while Item surfaces is Windows. **Greyed, saying why**, where a slider decides (nothing jumps under
-  the pointer) or a setting of another group: Blur behind widgets and its frost while every background is opaque or at 0 % (under
-  glass the switch stays, the lift stands on it); Accent in the card and the glass's tint while every background is a colour of the
-  user's; Grain on a background at 0 %; one theme's tint while the other theme is fixed; the clearest tint and the lift while
-  the blur is off; the lift's reach and drop at no darkness, the rim's light at no width, the border's colour and opacity at no
-  width; Text levels while Vibrant text is 0; the vibrant fills an Item background of the user's covers. Tests
-  `SettingsMenuTests.S20350_`: over every combination of the deciding settings a line is offered exactly while a value of it
+  counts, and every widget with a fill of its own. **Not there**, the choice that decides standing above it: the
+  border's width, colour and strength while Border is None; Border and those three under Liquid glass, whose rim stands in its
+  place; Blur behind widgets while there is no card; Empty part of bars while Look of rows and tiles is Windows. **Greyed, saying
+  why**, where a slider decides (nothing jumps under
+  the pointer) or a setting of another group: Blur behind widgets while every background is opaque or at 0 % (under
+  glass the switch stays, the lift stands on it); Accent in the cards and the glass's clouding while every card has a colour of the
+  user's; the border's colour and strength at no width. Tests
+  `SettingsMenuTests.S20350_`: over every combination of the deciding settings no line is offered of which no value
   changes what the look's own rules draw. Renders `page-<theme>-appearance-decides-*`.
-- **[S-20351]** **One group a thing** (WR-132): there is no Material group beside the Material setting and none of one row. How the
-  content is coloured (Rendering) and the frost stand in Theme and colours, the frost under the switch that makes it; Glass,
-  Edge and lift, the accent and the grain on the Cards tab, the first two each a section under the cards' own ([S-20645]); Row
-  dividers in Surfaces.
-- **[S-20352]** **Line between cards** (was "Divider strength" under Row dividers, which it never drew): `dividerOpacity`, the
-  hairline where glass cards meet as one piece ([S-2123]), a line of Glass. Row dividers keep the track's colour ([S-2139]).
 - **[S-20353]** **Motion's lines that do something**: a moment whose style is None has no Length and no Play it now; while
   Windows' animation effects are off every line of Motion, Smooth graphs too, is greyed and says that is why ([S-1010],
   [S-2375]). Tests `SettingsMenuTests.S20353_`, `S3529_`.
@@ -1837,14 +1849,8 @@ pages drawn, [S-2302]), `Shell/DesktopWindow.BarMenus.cs` (opening, closing and 
   off in Windows, a policy, a change that did not take, the raw error under that advice only);
   the **Language** ([S-3536]); **Pause during full-screen apps**. Nothing of the desktop icons ([S-23643]). Pause during full-screen apps is game mode ([S-920]; "Paused now" at its end
   while it holds the widgets).
-- **[S-3526]** **Appearance ›**, the look every widget shares ([S-3830]), behind dividers: **Style ›**
-  ([S-3527]); **Theme and colours ›** (Theme › Windows (…), Light, Dark; Rendering; Accent, a colour whose
-  first option, Windows, is the Windows accent and whose swatches are Windows' palette; Background, the widgets'
-  fill, [S-6568]; Blur behind widgets, a switch, [S-2110], and its frost); **Item background ›** (Background, the items' fill; Item text
-  colour, [S-6545]); **Widget cards ›** (Material and its glass; Accent in the card; Grain; Corner radius 0–32 px;
-  Border › None, Solid, Dashed, Dotted; Border width 0–8 px; Border
-  colour; Border opacity 0–100 %); **Text and size ›** (Font ›, [S-3528]; Text size 50–200 % in
-  fives); **Surfaces ›**; and **Motion ›** ([S-3529]). Which of them are there: [S-20350]. There is no Layout › and no Widget scale ([S-3590]): snapping
+- **[S-3526]** **Appearance ›**, the look every widget shares ([S-3830]): **Style** ([S-3527]), the five settings of Make it yours
+  ([S-24351]) and **More ›** ([S-24355]). Which of them are there: [S-20350]. There is no Widget scale ([S-3590]): snapping
   is the edit bar's ([S-3516]) and a scale a display's ([S-850]) or a widget's ([S-6531]); the gap
   is with the cards it parts. A card's own look (its Appearance foot, [S-3739]) overrides these per
   widget; its Default is this. Each line writes
@@ -1854,12 +1860,12 @@ pages drawn, [S-2302]), `Shell/DesktopWindow.BarMenus.cs` (opening, closing and 
   (greyed, with the tick) while it matches none ([S-834]). A preset picked over a look of the user's
   own asks first, in place in the Style card ([S-6483], [S-2351]: "Replace your custom look?", what it replaces and
   what stays under it, Replace and Cancel); only Replace writes it.
-- **[S-3528]** **Text and size › Font ›**: its level holds the font picker (`FontPicker`, [S-1723]:
+- **[S-3528]** **More › Font ›**: its level holds the font picker (`FontPicker`, [S-1723]:
   its search box over the presets and every installed family, each drawn in its own font, the chosen
   one ticked, [S-6440]..[S-6442]), then **Add fonts** ([S-6443]). The Font line's value is the chosen
   font's name ([S-6441]). A pick stores it, and the picker is drawn again with that one ticked.
 - **[S-3529]** **Motion ›** ([S-1014]): Startup animation ›, Unlock animation ›, View change
-  animation ›, each a section ([S-20645]): **Style**, a choice of the ten,
+  animation ›: **Style**, a choice of the ten,
   **Length** (the animation's, a slider from 0.1 to 5 s in tenths, written in seconds) and **Play it now**;
   first the switch **Animations** over all of it ([S-24264], on by default; off, the lines under it are greyed and say so), then
   the switch **Smooth graphs** ([S-6334], off by default): the one line for live values, which otherwise

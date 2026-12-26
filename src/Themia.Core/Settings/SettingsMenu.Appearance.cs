@@ -7,12 +7,12 @@ using Themia.Sdk.Kit;
 namespace Themia.Core.Settings;
 
 /// <summary>
-/// [S-3526] Appearance ›: the look of every widget, in the page's groups ([S-20351]): Style (the presets, [S-834]), Theme and
-/// colours (the blur and its frost with them), Item background, Widget cards (their material, border and corners), Text and
-/// size, Surfaces; Motion is a section of its own. Snap is General's ([S-3516]) and a scale a display's or a widget's
-/// ([S-3590]): neither is here. Every line writes the very field the page wrote, through one
-/// <see cref="ISettingsMenuHost.Mutate"/>, and the appearance engine applies it live. [S-20350] A line nothing reads now is not
-/// there, or greyed saying why (<see cref="AppearanceReach"/>).
+/// [S-3526] [S-24351] Appearance ›: the look of every widget. A style, then the few things most people change (the mode, the
+/// accent, how solid the cards are, their corners, the text size), then More, a page of its own, for the rest. What a style brings
+/// beyond these is the style's and no setting. Snap is General's ([S-3516]) and a scale a display's or a widget's ([S-3590]): neither
+/// is here. Every line writes through one <see cref="ISettingsMenuHost.Mutate"/>, and the appearance engine applies it live. [S-20350]
+/// A line nothing reads now is not there, or greyed saying why (<see cref="AppearanceReach"/>). [S-24360] Each says what of the
+/// widgets it changes (<see cref="SettingsLine.Changes"/>).
 /// </summary>
 public static partial class SettingsMenu
 {
@@ -26,11 +26,14 @@ public static partial class SettingsMenu
         return new SettingsSubmenu(at, Str.Settings_Section_Appearance.Text(), Glyphs.Palette,
         [
             Style(host, at + "/style"),
-            ThemeAndColours(host, reach, at + "/theme"),
-            Items(host, at + "/items"),
-            Cards(host, reach, at + "/cards"),
-            TextAndSize(host, reach, at + "/text"),
-            Surfaces(host, reach, at + "/surfaces"),
+            new SettingsHeading(at + "/yours", Str.SettingsPages_Appearance_Yours.Text()),
+            Mode(host, at + "/mode"),
+            Accent(host, at + "/accent"),
+            CardStrength(host, reach, at + "/cards"),
+            Corners(host, at + "/corners"),
+            new SettingsSlider(at + "/textSize", Str.Shell_Appearance_TextSize.Text(), Glyphs.TextSize, host.State.Design.FontScale, DesignNumbers.FontScale.Min, DesignNumbers.FontScale.Max, DesignNumbers.FontScale.Step, Percent,
+                v => host.Mutate(s => s.Design.FontScale = v)) { Said = true, Changes = LookPart.Text },
+            More(host, reach, Keys.MoreLook),
         ]);
     }
 
@@ -45,8 +48,12 @@ public static partial class SettingsMenu
         _ => host.WindowsDark,
     };
 
-    /// <summary>[S-24341] <paramref name="hex"/> picked for the mode in sight; empty (Default) clears both sides.</summary>
-    private static ColourPair Picked(ISettingsMenuHost host, ColourPair was, string hex) => hex.Length == 0 ? ColourPair.None : was.With(InDark(host), hex);
+    /// <summary>
+    /// [S-24341] <paramref name="hex"/> picked for the mode in sight; empty (Default) clears both sides. Over a style's own pair
+    /// (<paramref name="ofStyle"/>) the other mode follows the pick: that side was the style's, not the user's.
+    /// </summary>
+    private static ColourPair Picked(ISettingsMenuHost host, ColourPair was, string hex, Func<DesignPresetValues, ColourPair?> ofStyle)
+        => hex.Length == 0 ? ColourPair.None : (DesignPresets.All.Any(p => was.SameAs(ofStyle(p.Values) ?? ColourPair.None)) ? ColourPair.None : was).With(InDark(host), hex);
 
     // ---- [S-2141] the look tokens ----
 
@@ -73,73 +80,20 @@ public static partial class SettingsMenu
         (TypeWeight.Semibold, Str.SettingsPages_Look_WeightSemibold), (TypeWeight.Bold, Str.SettingsPages_Look_WeightBold),
     ];
 
-    /// <summary>
-    /// [S-2141] Glass, there while the Material is: the tint per theme (how clear, how clouded), the glow, the lens
-    /// and [S-20352] the line between cards that meet as one piece of glass.
-    /// </summary>
-    private static SettingsSubmenu Glass(ISettingsMenuHost host, AppearanceReach reach, string key)
-        => new(key, Str.SettingsPages_Look_Glass.Text(), Glyphs.Surface,
-        [
-            Read(TokenSlider(host, key, "glassTintLightMin", Str.SettingsPages_Look_GlassTintLightMin, Glyphs.Sun, Percent), reach.Tint(dark: false, clearest: true)),
-            Read(TokenSlider(host, key, "glassTintLightMax", Str.SettingsPages_Look_GlassTintLightMax, Glyphs.Cloudy, Percent), reach.Tint(dark: false, clearest: false)),
-            Read(TokenSlider(host, key, "glassTintDarkMin", Str.SettingsPages_Look_GlassTintDarkMin, Glyphs.Moon, Percent), reach.Tint(dark: true, clearest: true)),
-            Read(TokenSlider(host, key, "glassTintDarkMax", Str.SettingsPages_Look_GlassTintDarkMax, Glyphs.Fog, Percent), reach.Tint(dark: true, clearest: false)),
-            TokenSlider(host, key, "glowStrength", Str.SettingsPages_Look_Glow, Glyphs.ColorFilters, Percent),
-            TokenSlider(host, key, "lensStrength", Str.SettingsPages_Look_Lens, Glyphs.Search, Percent),
-            TokenSlider(host, key, "dividerOpacity", Str.SettingsPages_Look_DividerOpacity, Glyphs.SplitSideBySide, Percent),
-        ]);
-
-    /// <summary>[S-2141] Edge and lift, beside it: the glass's rim (its width and light) and its lift (how far, how low, how dark).</summary>
-    private static SettingsSubmenu EdgeAndLift(ISettingsMenuHost host, AppearanceReach reach, string key)
-        => new(key, Str.SettingsPages_Look_EdgeAndLift.Text(), Glyphs.FullScreen,
-        [
-            TokenSlider(host, key, "rimWidth", Str.SettingsPages_Look_RimWidth, Glyphs.Fit, v => Unit(v, "px")),
-            Read(TokenSlider(host, key, "rimStrength", Str.SettingsPages_Look_RimStrength, Glyphs.Opacity, Percent), reach.Rim),
-            Read(TokenSlider(host, key, "shadowRadius", Str.SettingsPages_Look_ShadowRadius, Glyphs.FullScreen, v => Unit(v, "px")), reach.Lift(shape: true)),
-            Read(TokenSlider(host, key, "shadowOffset", Str.SettingsPages_Look_ShadowOffset, Glyphs.MoveDown, v => Unit(v, "px")), reach.Lift(shape: true)),
-            Read(TokenSlider(host, key, "shadowStrength", Str.SettingsPages_Look_ShadowStrength, Glyphs.Droplet, Percent), reach.Lift(shape: false)),
-        ]);
+    // ---- Style ----
 
     /// <summary>
-    /// [S-2141] Surfaces: the items' fills (Windows' or vibrant), [S-20350] a vibrant fill's opacity at rest, lit, selected and
-    /// as a track while they are vibrant, and the list rows' dividers.
-    /// </summary>
-    private static SettingsSubmenu Surfaces(ISettingsMenuHost host, AppearanceReach reach, string key)
-    {
-        List<SettingsLine> lines =
-        [
-            TokenChoice(host, key + "/innerSurface", Str.SettingsPages_Look_InnerSurface, Glyphs.Surface,
-                [(InnerSurface.Theme, Str.Common_Windows), (InnerSurface.Vibrant, Str.SettingsPages_Look_SurfaceVibrant)],
-                t => t.InnerSurface, (t, v) => t.InnerSurface = v),
-        ];
-        if (host.State.Design.Tokens is { InnerSurface: InnerSurface.Vibrant })
-        {
-            lines.Add(Read(TokenSlider(host, key, "innerFill", Str.SettingsPages_Look_InnerFill, Glyphs.Droplet, Percent), reach.ItemFill));
-            lines.Add(Read(TokenSlider(host, key, "innerHover", Str.SettingsPages_Look_InnerHover, Glyphs.Mouse, Percent), reach.ItemLit));
-            lines.Add(Read(TokenSlider(host, key, "innerSelected", Str.SettingsPages_Look_InnerSelected, Glyphs.CheckCircle, Percent), reach.ItemLit));
-            lines.Add(TokenSlider(host, key, "trackOpacity", Str.SettingsPages_Look_Track, Glyphs.Gauge, Percent));
-        }
-
-        lines.Add(Read(TokenChoice(host, key + "/rowDividers", Str.SettingsPages_Look_RowDividers, Glyphs.ListLayout,
-            [(RowDivider.None, Str.Settings_Style_None), (RowDivider.Hairline, Str.SettingsPages_Look_DividerHairline), (RowDivider.Inset, Str.SettingsPages_Look_DividerInset)],
-            t => t.RowDividers, (t, v) => t.RowDividers = v), reach.RowLines));
-        return new SettingsSubmenu(key, Str.SettingsPages_Look_Surfaces.Text(), Glyphs.Surface, lines);
-    }
-
-    /// <summary>
-    /// [S-834] [S-3527] Style: the presets, and Custom (greyed, the dot on it) while the design matches
-    /// none. A pick writes the preset's fields in one change; over a look the user made it asks
+    /// [S-834] [S-3527] [S-24352] Style: the presets in the order their tiles stand, and Custom (greyed, holding) while the design
+    /// matches none. A pick writes the preset's fields in one change; over a look the user made it asks
     /// first ([S-6483]), and Cancel changes nothing.
     /// </summary>
     private static SettingsChoice Style(ISettingsMenuHost host, string key)
     {
-        var design = host.State.Design;
-        var match = DesignPresets.Match(design);
+        var match = DesignPresets.Match(host.State.Design);
         var options = new List<SettingsRadio>();
-        foreach (var preset in DesignPresets.All)
+        foreach (var id in StyleTiles.Order)
         {
-            var id = preset.Id;
-            options.Add(new SettingsRadio(key + "/" + id, preset.Label, match == id, () => PickPreset(host, id)));
+            options.Add(new SettingsRadio(key + "/" + id, DesignPresets.Get(id).Label, match == id, () => PickPreset(host, id)));
         }
 
         if (match is null)
@@ -147,7 +101,12 @@ public static partial class SettingsMenu
             options.Add(new SettingsRadio(key + "/custom", Str.Settings_Style_Preset_Custom.Text(), true, () => { }) { Disabled = true });
         }
 
-        return new SettingsChoice(key, Str.Settings_Nav_Style.Text(), Glyphs.Palette, options);
+        return new SettingsChoice(key, Str.Settings_Nav_Style.Text(), Glyphs.Palette, options)
+        {
+            Look = ChoiceLook.Styles,
+            Caption = (match is null ? Str.SettingsPages_Appearance_StyleChanged : Str.SettingsPages_Appearance_StyleSides).Text(),
+            Changes = LookPart.Cards,
+        };
     }
 
     /// <summary>
@@ -176,78 +135,152 @@ public static partial class SettingsMenu
         Apply();
     }
 
+    // ---- Make it yours ----
+
+    /// <summary>[S-24351] The mode: as Windows, light or dark; no style sets it ([S-24345]).</summary>
+    private static SettingsChoice Mode(ISettingsMenuHost host, string key)
+    {
+        var choice = Choice(host, key, Str.SettingsPages_Appearance_Mode.Text(), Glyphs.Theme,
+            [(AppTheme.System, Str.SettingsPages_Appearance_FollowWindows.Text()), (AppTheme.Light, Str.Settings_Theme_Light.Text()), (AppTheme.Dark, Str.Settings_Theme_Dark.Text())],
+            host.State.Design.Theme, (s, v) => s.Design.Theme = v);
+        return choice with
+        {
+            Look = ChoiceLook.Buttons,
+            Changes = LookPart.Cards,
+            Options = [choice.Options[0], choice.Options[1] with { Glyph = Glyphs.Sun }, choice.Options[2] with { Glyph = Glyphs.Moon }],
+        };
+    }
+
+    /// <summary>[S-24351] The accent: Windows' own and six more as dots, with the one that holds where it is none of them; any other in the picker.</summary>
+    private static SettingsColour Accent(ISettingsMenuHost host, string key)
+    {
+        var current = host.State.Design.AccentColours.Shared(InDark(host));
+        List<ColorPreset> dots = [new(string.Empty, Str.Common_Windows.Local()), .. ColorPresets.AccentDots];
+        if (current.Length > 0 && ColorPresets.Find(ColorPresets.AccentDots, current) is null)
+        {
+            dots.Insert(1, new(current, ColorPresets.Find(ColorPresets.Windows, current)?.Label ?? Str.Shell_Appearance_Accent.Local()));
+        }
+
+        return new SettingsColour(key, Str.SettingsPages_Appearance_Accent.Text(), current,
+            v => host.Mutate(s => s.Design.AccentColours = Picked(host, s.Design.AccentColours, v, p => p.Accent)), Str.Common_Windows.Text(), ColorPresets.Windows)
+        {
+            DefaultIsWindowsAccent = true,
+            Dots = dots,
+            Changes = LookPart.Accent,
+        };
+    }
+
+    /// <summary>[S-24350] [S-24354] How solid the cards are: from none at all to nothing seen through them; glass from clear to clouded.</summary>
+    private static SettingsLine CardStrength(ISettingsMenuHost host, AppearanceReach reach, string key)
+    {
+        var design = host.State.Design;
+        var text = Str.SettingsPages_Appearance_Cards.Text();
+        var clear = Str.SettingsPages_Appearance_Clear.Text();
+        return reach.Glass && design.Background.Kind != FillKind.Transparent
+            ? Read(new SettingsSlider(key, text, Glyphs.Layers, CardSolidity.OfGlass(design.Tokens), 0, 1, 0.05, Percent,
+                v => host.Mutate(s => CardSolidity.SetGlass(s.Design.Tokens ??= new LookTokens(), v)))
+            {
+                Ends = new SliderEnds(clear, Str.SettingsPages_Appearance_Clouded.Text()),
+                Changes = LookPart.Cards,
+            }, reach.ThemeFill)
+            : new SettingsSlider(key, text, Glyphs.Layers, CardSolidity.Of(design, InDark(host)), 0, 1, CardSolidity.Step, Percent,
+                v => host.Mutate(s => CardSolidity.Set(s.Design, v, InDark(host))))
+            {
+                Ends = new SliderEnds(clear, Str.SettingsPages_Appearance_Solid.Text()),
+                Changes = LookPart.Cards,
+            };
+    }
+
+    /// <summary>[S-24351] The corners: square, Windows' and as round as glass, each its picture; a radius between them holds at the nearest.</summary>
+    private static SettingsChoice Corners(ISettingsMenuHost host, string key)
+    {
+        (string Id, Str Text, double Radius)[] corners =
+        [
+            ("square", Str.SettingsPages_Appearance_Square, 0),
+            ("rounded", Str.SettingsPages_Appearance_Rounded, DesignState.DefaultCornerRadiusPx),
+            ("round", Str.SettingsPages_Appearance_Round, LiquidGlass.Light.RadiusPx),
+        ];
+        var current = host.State.Design.CornerRadiusPx;
+        var held = corners.MinBy(o => Math.Abs(o.Radius - current)).Id;
+        return new SettingsChoice(key, Str.SettingsPages_Appearance_Corners.Text(), Glyphs.Surface, [.. corners.Select(o => new SettingsRadio(key + "/" + o.Id, o.Text.Text(), o.Id == held, () =>
+        {
+            if (o.Id != held)
+            {
+                host.Mutate(s => s.Design.CornerRadiusPx = o.Radius);
+            }
+        }) { Corner = o.Radius })])
+        {
+            Look = ChoiceLook.Buttons,
+            Changes = LookPart.Cards,
+        };
+    }
+
+    // ---- More ----
+
+    /// <summary>[S-24355] More: the text, the cards, the lists and the motion, a page of its own.</summary>
+    private static SettingsSubmenu More(ISettingsMenuHost host, AppearanceReach reach, string key)
+    {
+        var motion = Motion(host);
+        return new SettingsSubmenu(key, Str.SettingsPages_Appearance_More.Text(), Glyphs.More,
+        [
+            new SettingsHeading(key + "/ofText", Str.SettingsPages_Appearance_TabText.Text()),
+            .. TextLines(host, key),
+            new SettingsHeading(key + "/ofCards", Str.SettingsPages_Appearance_Cards.Text()),
+            .. CardLines(host, reach, key),
+            new SettingsHeading(key + "/ofLists", Str.SettingsPages_Appearance_Lists.Text()),
+            .. ListLines(host, reach, key),
+            new SettingsHeading(motion.Key, motion.Text),
+            .. motion.Lines.Select(l => l with { Changes = l.Key == motion.Key + "/smoothGraphs" ? LookPart.Graphs : LookPart.Cards }),
+        ])
+        {
+            Page = true,
+            Caption = Str.SettingsPages_Appearance_MoreAbout.Text(),
+        };
+    }
+
+    /// <summary>[S-3528] [S-2135] [S-2136] The font, the weight of titles, numbers and the rest, figures of one width.</summary>
+    private static IEnumerable<SettingsLine> TextLines(ISettingsMenuHost host, string key)
+    {
+        var design = host.State.Design;
+        return
+        [
+            new SettingsFont(key + "/font", Str.Settings_Font_FamilyLabel.Text(), Glyphs.Font, design.FontFamily,
+                v => host.Mutate(s => s.Design.FontFamily = v)) { Value = FontName(design.FontFamily), Changes = LookPart.Text },
+            TokenChoice(host, key + "/headerWeight", Str.SettingsPages_Look_HeaderWeight, Glyphs.Bold, Weights, t => t.HeaderWeight, (t, v) => t.HeaderWeight = v) with { Changes = LookPart.Titles },
+            TokenChoice(host, key + "/readoutWeight", Str.SettingsPages_Look_ReadoutWeight, Glyphs.Bold, Weights, t => t.ReadoutWeight, (t, v) => t.ReadoutWeight = v) with { Changes = LookPart.Numbers },
+            TokenChoice(host, key + "/bodyWeight", Str.SettingsPages_Look_BodyWeight, Glyphs.Bold, Weights, t => t.BodyWeight, (t, v) => t.BodyWeight = v) with { Changes = LookPart.Body },
+            new SettingsToggle(key + "/tabularNumerals", Str.SettingsPages_Look_Tabular.Text(), Glyphs.Count, (design.Tokens ?? new LookTokens()).TabularNumerals,
+                v => host.Mutate(s => (s.Design.Tokens ??= new LookTokens()).TabularNumerals = v)) { Changes = LookPart.Numbers },
+        ];
+    }
+
     /// <summary>
-    /// [S-3830] Theme and colours: the theme, how the content is coloured, the accent, the widget background, and blur behind
-    /// widgets ([S-2110]) with the frost it makes ([S-2131]).
+    /// [S-3830] [S-24355] The cards: their colour, what they are made of, the blur behind them, the accent in them, how their content is
+    /// coloured, and the border with its width, colour and strength while it has one ([S-20350]: glass draws its rim in the border's place).
     /// </summary>
-    private static SettingsSubmenu ThemeAndColours(ISettingsMenuHost host, AppearanceReach reach, string key)
+    private static IEnumerable<SettingsLine> CardLines(ISettingsMenuHost host, AppearanceReach reach, string key)
     {
         var design = host.State.Design;
         List<SettingsLine> lines =
         [
-            Choice(host, key + "/theme", Str.Settings_Theme_Label.Text(), Glyphs.Theme,
-                [(AppTheme.System, FollowWindows((host.WindowsDark ? Str.Settings_Theme_Dark : Str.Settings_Theme_Light).Text())), (AppTheme.Light, Str.Settings_Theme_Light.Text()), (AppTheme.Dark, Str.Settings_Theme_Dark.Text())],
-                design.Theme, (s, v) => s.Design.Theme = v),
-            TokenChoice(host, key + "/rendering", Str.SettingsPages_Look_Rendering, Glyphs.Palette,
-                [(RenderingMode.FullColour, Str.SettingsPages_Look_FullColour), (RenderingMode.Tinted, Str.SettingsPages_Look_Tinted), (RenderingMode.Monochrome, Str.SettingsPages_Look_Monochrome)],
-                t => t.Rendering, (t, v) => t.Rendering = v),
-            new SettingsColour(key + "/accent", Str.Shell_Appearance_Accent.Text(), design.AccentColours.Shared(InDark(host)),
-                v => host.Mutate(s => s.Design.AccentColours = Picked(host, s.Design.AccentColours, v)), Str.Common_Windows.Text(), ColorPresets.Windows) { DefaultIsWindowsAccent = true },
-
-            // [S-6568] The widget background: the Windows card, none, or a colour at an opacity. Its
-            // group says whose: "Background" here, as on the page's group, so the words fit the menu.
-            new SettingsFill(key + "/background", Str.Settings_Style_BgLabel.Text(), design.Background,
-                v => host.Mutate(s => s.Design.Background = v), Str.Shell_Appearance_ThemeColour.Text()),
+            new SettingsColour(key + "/colour", Str.SettingsPages_Appearance_CardColour.Text(), CardSolidity.Colour(design, InDark(host)),
+                v => host.Mutate(s => CardSolidity.SetColour(s.Design, Picked(host, CardSolidity.Colours(s.Design), v, p => p.Background.Colours), InDark(host))), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces),
+            Read(Choice(host, key + "/material", Str.SettingsPages_Appearance_Material.Text(), Glyphs.Surface,
+                [(CardMaterial.Solid, Str.SettingsPages_Appearance_Plain.Text()), (CardMaterial.LiquidGlass, Str.Settings_Style_Preset_Name_LiquidGlass.Text())],
+                design.Material, (s, v) => s.Design.Material = v), reach.OfCards),
         ];
 
-        // [S-2110] The wallpaper, blurred, under every translucent card: the background's own glass. [S-20066] Not there while
-        // the Background over it leaves no card to frost; [S-20350] greyed, not gone, where that hangs on its opacity's slider.
+        // [S-2110] [S-20066] The wallpaper, blurred, under every translucent card: not there while there is no card.
         if (reach.Cards)
         {
             lines.Add(Read(new SettingsToggle(key + "/blur", Str.Shell_Appearance_BlurBehind.Text(), Glyphs.Photo, design.BlurBehind,
                 v => host.Mutate(s => s.Design.BlurBehind = v)), reach.Blur));
-            if (design.BlurBehind)
-            {
-                lines.Add(Read(TokenSlider(host, key, "frostBlur", Str.SettingsPages_Look_FrostBlur, Glyphs.Photo, v => Unit(v, "px")), reach.Frost));
-                lines.Add(Read(TokenSlider(host, key, "frostSaturation", Str.SettingsPages_Look_FrostSaturation, Glyphs.Palette, Percent), reach.Frost));
-                lines.Add(Read(TokenSlider(host, key, "frostBrightness", Str.SettingsPages_Look_FrostBrightness, Glyphs.Brightness, Percent), reach.Frost));
-            }
         }
 
-        return new SettingsSubmenu(key, Str.Shell_Appearance_ThemeColours.Text(), Glyphs.Theme, lines);
-    }
-
-    /// <summary>[S-6516] [S-6545] Item background: what the rows, tiles and chips inside every card are filled with, and the text on them.</summary>
-    private static SettingsSubmenu Items(ISettingsMenuHost host, string key)
-    {
-        var design = host.State.Design;
-        return new SettingsSubmenu(key, Str.Shell_Items_Background.Text(), Glyphs.Surface,
-        [
-            new SettingsFill(key + "/background", Str.Settings_Style_BgLabel.Text(), design.ItemBackground,
-                v => host.Mutate(s => s.Design.ItemBackground = v), Str.Shell_Appearance_ThemeColour.Text()),
-            new SettingsColour(key + "/text", Str.Shell_Items_Text.Text(), design.ItemTextColours.In(InDark(host)),
-                v => host.Mutate(s => s.Design.ItemTextColours = Picked(host, s.Design.ItemTextColours, v)), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces),
-        ]);
-    }
-
-    /// <summary>
-    /// [S-3830] [S-2123] Cards: what they are made of; the accent in them and their grain; the corners; the border, its width,
-    /// colour and opacity while it has one; while they are glass, the glass's own values, a section each ([S-20645]). [S-20350] Glass
-    /// draws its rim in the border's place, so a glass card has no border to set.
-    /// </summary>
-    private static SettingsSubmenu Cards(ISettingsMenuHost host, AppearanceReach reach, string key)
-    {
-        var design = host.State.Design;
-        List<SettingsLine> lines =
-        [
-            Read(Choice(host, key + "/material", Str.SettingsPages_Appearance_Material.Text(), Glyphs.Surface,
-                [(CardMaterial.Solid, Str.SettingsPages_Appearance_Solid.Text()), (CardMaterial.LiquidGlass, Str.Settings_Style_Preset_Name_LiquidGlass.Text())],
-                design.Material, (s, v) => s.Design.Material = v), reach.OfCards),
-        ];
         lines.Add(Read(TokenSlider(host, key, "accentTint", Str.SettingsPages_Look_AccentTint, Glyphs.Theme, Percent), reach.ThemeFill));
-        lines.Add(Read(TokenSlider(host, key, "grain", Str.SettingsPages_Look_Grain, Glyphs.Density, Percent), reach.Grain));
-        lines.Add(new SettingsSlider(key + "/radius", Str.Settings_Style_CornerRadius_Label.Text(), Glyphs.Surface, design.CornerRadiusPx, DesignNumbers.CornerRadius.Min, DesignNumbers.CornerRadius.Max, DesignNumbers.CornerRadius.Step, v => Unit(v, "px"),
-            v => host.Mutate(s => s.Design.CornerRadiusPx = v)));
+        lines.Add(TokenChoice(host, key + "/rendering", Str.SettingsPages_Look_Rendering, Glyphs.Palette,
+            [(RenderingMode.FullColour, Str.SettingsPages_Look_FullColour), (RenderingMode.Tinted, Str.SettingsPages_Look_Tinted), (RenderingMode.Monochrome, Str.SettingsPages_Look_Monochrome)],
+            t => t.Rendering, (t, v) => t.Rendering = v) with { Changes = LookPart.Colours });
         if (!reach.Glass)
         {
             lines.Add(Read(Choice(host, key + "/border", Str.Settings_Style_Border.Text(), Glyphs.Grid,
@@ -263,52 +296,41 @@ public static partial class SettingsMenu
                 lines.Add(Read(new SettingsSlider(key + "/borderWidth", Str.Settings_Style_BorderWidth_Label.Text(), Glyphs.Fit, design.BorderWidthPx, DesignNumbers.BorderWidth.Min, DesignNumbers.BorderWidth.Max, DesignNumbers.BorderWidth.Step, v => Unit(v, "px"),
                     v => host.Mutate(s => s.Design.BorderWidthPx = v)), reach.OfCards));
                 lines.Add(Read(new SettingsColour(key + "/borderColour", Str.Shell_Appearance_BorderColour.Text(), design.BorderColours.In(InDark(host)),
-                    v => host.Mutate(s => s.Design.BorderColours = Picked(host, s.Design.BorderColours, v)), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces), reach.BorderInk));
-                lines.Add(Read(new SettingsSlider(key + "/borderOpacity", Str.Settings_Style_BorderOpacity_Label.Text(), Glyphs.Opacity, design.BorderOpacity, DesignNumbers.BorderOpacity.Min, DesignNumbers.BorderOpacity.Max, DesignNumbers.BorderOpacity.Step, Percent,
+                    v => host.Mutate(s => s.Design.BorderColours = Picked(host, s.Design.BorderColours, v, p => p.Border)), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces), reach.BorderInk));
+                lines.Add(Read(new SettingsSlider(key + "/borderOpacity", Str.SettingsPages_Appearance_BorderStrength.Text(), Glyphs.Opacity, design.BorderOpacity, DesignNumbers.BorderOpacity.Min, DesignNumbers.BorderOpacity.Max, DesignNumbers.BorderOpacity.Step, Percent,
                     v => host.Mutate(s => s.Design.BorderOpacity = v)), reach.BorderInk));
             }
         }
 
-        if (reach.Glass)
-        {
-            lines.Add(Read(Glass(host, reach, key + "/glass"), reach.OfCards));
-            lines.Add(Read(EdgeAndLift(host, reach, key + "/edge"), reach.OfCards));
-        }
-
-        return new SettingsSubmenu(key, Str.Shell_Appearance_Cards.Text(), Glyphs.Grid, lines);
+        return lines.Select(l => l with { Changes = l.Changes ?? LookPart.Cards });
     }
 
     /// <summary>
-    /// [S-3830] Text and size: the font ([S-3528]) and the text size, the user's accessibility choice; [S-2141] the type
-    /// tokens (the vibrancy of the text levels, the weight per role, the tracking, tabular figures)
-    /// and each level's own opacity in a section of its own, [S-20350] greyed while the text is not vibrant.
+    /// [S-6516] [S-6545] [S-2138] [S-2139] The lists: what the rows, tiles and chips in every card are filled with and the text on them, the
+    /// lines between rows, the fills' kind and, while they are see-through, how strong the empty part of a bar is.
     /// </summary>
-    private static SettingsSubmenu TextAndSize(ISettingsMenuHost host, AppearanceReach reach, string key)
+    private static IEnumerable<SettingsLine> ListLines(ISettingsMenuHost host, AppearanceReach reach, string key)
     {
         var design = host.State.Design;
-        var levels = key + "/levels";
-        return new SettingsSubmenu(key, Str.Shell_Appearance_TextAndSize.Text(), Glyphs.Font,
+        List<SettingsLine> lines =
         [
-            new SettingsFont(key + "/font", Str.Settings_Font_FamilyLabel.Text(), Glyphs.Font, design.FontFamily,
-                v => host.Mutate(s => s.Design.FontFamily = v)) { Value = FontName(design.FontFamily) },
-            new SettingsSlider(key + "/size", Str.Shell_Appearance_TextSize.Text(), Glyphs.TextSize, design.FontScale, DesignNumbers.FontScale.Min, DesignNumbers.FontScale.Max, DesignNumbers.FontScale.Step, Percent,
-                v => host.Mutate(s => s.Design.FontScale = v)),
-            TokenSlider(host, key, "vibrancy", Str.SettingsPages_Look_Vibrancy, Glyphs.Opacity, Percent),
-            TokenChoice(host, key + "/headerWeight", Str.SettingsPages_Look_HeaderWeight, Glyphs.Bold, Weights, t => t.HeaderWeight, (t, v) => t.HeaderWeight = v),
-            TokenChoice(host, key + "/readoutWeight", Str.SettingsPages_Look_ReadoutWeight, Glyphs.Bold, Weights, t => t.ReadoutWeight, (t, v) => t.ReadoutWeight = v),
-            TokenChoice(host, key + "/bodyWeight", Str.SettingsPages_Look_BodyWeight, Glyphs.Bold, Weights, t => t.BodyWeight, (t, v) => t.BodyWeight = v),
-            TokenSlider(host, key, "trackingLarge", Str.SettingsPages_Look_TrackingLarge, Glyphs.Scale, v => Unit(v, "‰")),
-            TokenSlider(host, key, "trackingSmall", Str.SettingsPages_Look_TrackingSmall, Glyphs.Fit, v => Unit(v, "‰")),
-            new SettingsToggle(key + "/tabularNumerals", Str.SettingsPages_Look_Tabular.Text(), Glyphs.Count, (design.Tokens ?? new LookTokens()).TabularNumerals,
-                v => host.Mutate(s => (s.Design.Tokens ??= new LookTokens()).TabularNumerals = v)),
-            Read(new SettingsSubmenu(levels, Str.SettingsPages_Look_TextLevels.Text(), Glyphs.FontColour,
-            [
-                TokenSlider(host, levels, "labelPrimary", Str.SettingsPages_Look_LabelPrimary, Glyphs.FontColour, Percent),
-                TokenSlider(host, levels, "labelSecondary", Str.SettingsPages_Look_LabelSecondary, Glyphs.AlignLeft, Percent),
-                TokenSlider(host, levels, "labelTertiary", Str.SettingsPages_Look_LabelTertiary, Glyphs.Quote, Percent),
-                TokenSlider(host, levels, "labelQuaternary", Str.SettingsPages_Look_LabelQuaternary, Glyphs.Strikethrough, Percent),
-            ]), reach.TextLevels),
-        ]);
+            new SettingsFill(key + "/items", Str.Shell_Items_Background.Text(), design.ItemBackground,
+                v => host.Mutate(s => s.Design.ItemBackground = v), Str.Shell_Appearance_ThemeColour.Text()),
+            new SettingsColour(key + "/itemText", Str.Shell_Items_Text.Text(), design.ItemTextColours.In(InDark(host)),
+                v => host.Mutate(s => s.Design.ItemTextColours = Picked(host, s.Design.ItemTextColours, v, p => p.ItemText)), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces),
+            Read(TokenChoice(host, key + "/rowDividers", Str.SettingsPages_Look_RowDividers, Glyphs.ListLayout,
+                [(RowDivider.None, Str.Settings_Style_None), (RowDivider.Hairline, Str.SettingsPages_Look_DividerHairline), (RowDivider.Inset, Str.SettingsPages_Look_DividerInset)],
+                t => t.RowDividers, (t, v) => t.RowDividers = v), reach.RowLines),
+            TokenChoice(host, key + "/innerSurface", Str.SettingsPages_Look_InnerSurface, Glyphs.Surface,
+                [(InnerSurface.Theme, Str.Common_Windows), (InnerSurface.Vibrant, Str.SettingsPages_Look_SurfaceVibrant)],
+                t => t.InnerSurface, (t, v) => t.InnerSurface = v),
+        ];
+        if (design.Tokens is { InnerSurface: InnerSurface.Vibrant })
+        {
+            lines.Add(TokenSlider(host, key, "trackOpacity", Str.SettingsPages_Look_Track, Glyphs.Gauge, Percent) with { Changes = LookPart.Tracks });
+        }
+
+        return lines.Select(l => l with { Changes = l.Changes ?? LookPart.Items });
     }
 
     /// <summary>[S-826] The four font presets, under their names in the UI's language, before the installed families.</summary>

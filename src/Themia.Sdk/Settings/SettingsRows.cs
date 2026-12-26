@@ -45,6 +45,12 @@ public enum SettingsRowKind
     /// <summary>[S-22971] Things picked by their pictures, side by side.</summary>
     Tiles,
 
+    /// <summary>[S-24352] The styles as tiles under their own head, bare on the page.</summary>
+    Styles,
+
+    /// <summary>[S-24351] A short choice of one: its options as buttons in one row at the line's end.</summary>
+    Buttons,
+
     /// <summary>A heading inside a card (a group of a sub-page).</summary>
     Heading,
 
@@ -123,6 +129,8 @@ public static class SettingsRows
             SettingsHeading => SettingsRowKind.Heading,
             SettingsRadio => SettingsRowKind.Radio,
             SettingsChoice { Filter: not null } => SettingsRowKind.Lookup,
+            SettingsChoice { Look: ChoiceLook.Buttons } => SettingsRowKind.Buttons,
+            SettingsChoice { Look: ChoiceLook.Styles } => SettingsRowKind.Styles,
             SettingsChoice => SettingsRowKind.Choice,
             SettingsColour or SettingsFill => SettingsRowKind.Colour,
             SettingsFont => SettingsRowKind.Font,

@@ -368,7 +368,7 @@ where the number comes from, what the chart plots and how it is coloured. Layout
   motion: those are a style's or a moment's, not a value's.
 - **[S-6334]** **Smooth graphs** (WR-72, owner 2026-12-11: "for the whole application there should be a smooth mode
   that can be enabled that smoothens out the graph movements over time. so that they dont jitter every second."): one
-  switch for the whole app, Appearance › Motion › Smooth graphs (`DesignState.SmoothGraphs`, off by default, never a
+  switch for the whole app, Appearance › More › Smooth graphs (`DesignState.SmoothGraphs`, off by default, never a
   style preset's; in force through `FamilyMotion`). On, a live history's line (a chart that states its `ChartLive`:
   the meters' bars, area and line, [S-23522], and the graph of an item) that moved one
   or two slots on is drawn where it stood and glides to where it stands at the history's pace ([S-24108]), so

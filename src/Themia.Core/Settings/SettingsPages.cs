@@ -32,7 +32,7 @@ public sealed record SettingsPage(SettingsPageId Id, IReadOnlyList<SettingsSecti
     /// <summary>The bar entry's words.</summary>
     public string Name => SettingsPages.Name(Id);
 
-    /// <summary>[S-20128] Its tabs, two or more, each the sections it shows ([S-20645] a section of none stands over them); empty: every section shows.</summary>
+    /// <summary>[S-20128] Its tabs, two or more, each the sections it shows; empty: every section shows.</summary>
     public IReadOnlyList<SettingsTab> Tabs { get; init; } = [];
 }
 
@@ -118,30 +118,15 @@ public static class SettingsPages
     }
 
     /// <summary>
-    /// [S-2316] [S-20645] Appearance, after Karpo's (karpo-app, docs/widgets.md §592, §613, §671, §682), in tabs (owner,
-    /// 2026-12-23, WR-162): the live preview bare over them ([S-2311]); <b>Theme</b> (the style, then theme and colours),
-    /// <b>Cards</b> (what they are made of, glass, edge and lift), <b>Items</b> (their background, their surfaces), <b>Text</b>
-    /// (font and size, the text levels) and <b>Motion</b> (each moment, smooth graphs).
+    /// [S-2316] [S-24351] Appearance (owner, 2026-12-26: "there are many settings and it is not immediately clear for what each
+    /// setting is"): the live preview over it, which stays while the page scrolls and on More ([S-24353]); the <b>styles</b> as
+    /// tiles; <b>Make it yours</b>, the few things most people change; and More, a page of its own for the rest.
     /// </summary>
     public static SettingsPage Appearance(ISettingsMenuHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
-
-        // The groups by their keys: what is no group (Style) is the first tab's own.
-        var groups = SettingsMenu.Appearance(host).Lines;
-        SettingsSubmenu Group(string name) => groups.OfType<SettingsSubmenu>().Single(l => l.Key == SettingsMenu.Keys.Appearance + "/" + name);
-        var motion = SettingsMenu.Motion(host);
-        var tabs = Tabbed(SettingsPageId.Appearance,
-        [
-            (SettingsMenu.Keys.Appearance, Str.Settings_Theme_Label.Text(), [.. groups.Where(l => l is not SettingsSubmenu), Group("theme")]),
-            (Group("cards").Key, Str.SettingsPages_Appearance_TabCards.Text(), Group("cards").Lines),
-            (Group("items").Key, Str.SettingsPages_Appearance_TabItems.Text(), [Group("items"), Group("surfaces")]),
-            (Group("text").Key, Str.SettingsPages_Appearance_TabText.Text(), Group("text").Lines),
-            (motion.Key, motion.Text, motion.Lines),
-        ]);
-
-        // [S-20645] The preview is no tab's: it stands over the strip on each.
-        return tabs with { Sections = [.. Sectioned([new SettingsPreview(SettingsMenu.Keys.Preview)], null), .. tabs.Sections] };
+        return new SettingsPage(SettingsPageId.Appearance,
+            Sectioned([new SettingsPreview(SettingsMenu.Keys.Preview) { Pinned = true }, .. SettingsMenu.Appearance(host).Lines], null, SettingsMenu.Keys.Appearance));
     }
 
     /// <summary>[S-2314] Display: every display's card, then what every display shares.</summary>
@@ -225,7 +210,7 @@ public static class SettingsPages
                     break;
                 case SettingsSubmenu { Page: false, Card: false } submenu:
                     Close();
-                    sections.Add(new SettingsSection(submenu.Key, submenu.Text, Opened(submenu)));
+                    sections.Add(new SettingsSection(submenu.Key, submenu.Text, submenu.Lines));
                     (key, heading) = ("-" + submenu.Key, null);
                     break;
                 default:
@@ -237,10 +222,6 @@ public static class SettingsPages
         Close();
         return sections;
     }
-
-    /// <summary>[S-20646] A greyed section standing open: its lines greyed as it is, each saying its own reason or the section's.</summary>
-    private static IReadOnlyList<SettingsLine> Opened(SettingsSubmenu section)
-        => section.Disabled ? [.. section.Lines.Select(l => l with { Disabled = true, Why = l.Why ?? section.Why })] : section.Lines;
 
     /// <summary>
     /// [S-2306] [S-3534] Where the line at <paramref name="key"/> stands on <paramref name="page"/>: its

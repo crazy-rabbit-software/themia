@@ -169,6 +169,10 @@ internal sealed class PageBinding(Func<PageModel> build)
         Field(row.Keywords);
         Field(row.Owner);
         Field(row.SetsUp);
+        Field(row.Corner);
+        Field(row.Ends);
+        Field(row.OnlySaid);
+        Field(row.Dots is { } dots ? string.Join('|', dots.Select(d => d.Hex)) : null);
         if (row.Number is { } number)
         {
             Field($"n{number.Value}|{number.Min}|{number.Max}|{number.Step}|{(number.Value is { } held ? number.Format(held) : null)}");

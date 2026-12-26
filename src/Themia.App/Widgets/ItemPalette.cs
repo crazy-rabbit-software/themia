@@ -250,6 +250,10 @@ internal static class ItemInks
 
     private static readonly ConditionalWeakTable<FrameworkElement, Entry> Entries = [];
 
+    /// <summary>[S-24360] What <paramref name="element"/> is painted as; null for one that is no item.</summary>
+    internal static ItemRole? RoleOf(FrameworkElement element)
+        => Entries.TryGetValue(element, out var entry) ? entry.Role : Items.TryGetValue(element, out _) ? ItemRole.Row : null;
+
     /// <summary>Fill <paramref name="item"/> (a border, panel, control or shape) as <paramref name="role"/> in <paramref name="state"/>.</summary>
     public static void Paint(FrameworkElement item, ItemRole role, ItemState state = ItemState.Rest) => Set(item, role, state, stroke: false);
 
