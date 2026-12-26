@@ -52,14 +52,14 @@ public static class DesktopDisplays
     /// <summary>
     /// [S-5560] [S-5561] [S-5562] The plan for the displays now.
     /// <paramref name="connected"/> are the ids of every connected display (switched off for Themia or
-    /// not); <paramref name="shown"/> the views the live surfaces show; <paramref name="primary"/> the
-    /// primary display's (null while it has no surface); <paramref name="listing"/> the desktop's items
+    /// not: the state says which); <paramref name="shown"/> the views the live surfaces show; <paramref name="primary"/> the
+    /// primary display's, or the first shown one's while the primary is switched off (null while neither has a surface); <paramref name="listing"/> the desktop's items
     /// as last read; <paramref name="cellDip"/> the item widget's cell.
     /// <list type="number">
     /// <item>A stand-in that is gone, shows another item now or was moved off its cell is the user's
     /// own from then on (its record goes, the widget stays); one whose item another shown view shows
     /// again (its display is back) is taken away.</item>
-    /// <item>The views of displays not connected (their stored assignments, [S-18]) that no live surface
+    /// <item>The views of displays not connected or switched off for Themia (their stored assignments, [S-18]) that no live surface
     /// shows are stranded: each listed item placed there and in no shown view gets a stand-in in the
     /// primary display's view at the first free spot of the widget grid ([S-11876]), in the stranded view's own order (down
     /// each column, then the next).</item>
@@ -118,7 +118,8 @@ public static class DesktopDisplays
                 listed.TryAdd(item.Key, item);
             }
 
-            var connectedIds = new HashSet<string>(connected, StringComparer.Ordinal);
+            // [S-24324] A display switched off for Themia shows no view, as one unplugged does.
+            var connectedIds = new HashSet<string>(connected.Except(state.DisabledMonitors, StringComparer.Ordinal), StringComparer.Ordinal);
             var stranded = state.MonitorViews
                 .Where(pair => !connectedIds.Contains(pair.Key) && !shownIds.Contains(pair.Value))
                 .Select(pair => pair.Value)

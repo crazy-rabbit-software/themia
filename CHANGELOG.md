@@ -229,6 +229,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The small month of the date widget follows Alignment: it stood in the middle whatever was chosen.
 - Your layout and settings are no longer lost when another program holds the settings file while Themia starts.
 - Screen time no longer starts from zero after its file could not be read once.
+- Desktop icons on a screen where Themia is switched off are shown on another screen instead of nowhere.
 - Appointments of CalDAV calendars in places that changed their clock rules, such as Alberta, no longer stand an hour late.
 - The clock shows the right time for cities in Alberta, British Columbia and Manitoba after their change of rules.
 - Add a view shows real pictures of the views it offers; it stayed on an icon.
