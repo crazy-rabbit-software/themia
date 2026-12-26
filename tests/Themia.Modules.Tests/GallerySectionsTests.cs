@@ -19,6 +19,9 @@ public sealed class GallerySectionsTests
     private static readonly Dictionary<string, string> Elsewhere = new(StringComparer.Ordinal)
     {
         ["desktopItem"] = "a desktop icon: the icon gallery's, under Add icon ([S-23460])",
+        ["weatherUv"] = "reads as the air's UV index beside it, card for card ([S-23985])",
+        ["weatherSunrise"] = "reads as Sunrise beside it ([S-23985])",
+        ["weatherSunset"] = "reads as Sunset beside it ([S-23985])",
     };
 
     private static readonly AddFolderId[] InSections = [.. CuratedLayouts.Shipped()];
@@ -53,6 +56,20 @@ public sealed class GallerySectionsTests
 
         Assert.True(missing.Count == 0, $"in no tab of the gallery (src/Themia.Core/Widgets/GalleryLayouts): {string.Join(", ", missing)}");
         Assert.All(Elsewhere.Keys, k => Assert.Contains(ModuleCatalog.Widgets, w => w.Id.Value == k));
+    }
+
+    /// <summary>
+    /// Once each (owner, 2026-12-26: "dont show the same layout of the same widget duplicate"): another size, glyph or chart is no other layout.
+    /// Quick settings' small buttons are the owner's own: an icon alone beside the named button.
+    /// </summary>
+    [Fact]
+    public void S23985_no_layout_of_a_widget_stands_twice()
+    {
+        var twice = InSections.Where(t => t != OwnersOwn).SelectMany(Cards)
+            .Select(c => (Pick: CuratedLayouts.PickOf(c.Pick)!.Value, c.Style))
+            .GroupBy(c => (c.Pick.Key, Style: c.Style?.ToUpperInvariant() ?? Default(c.Pick)))
+            .Where(g => g.Count() > 1).Select(g => $"{g.Key.Key}{(g.Key.Style is { } style ? "@" + style : "")} x{g.Count()}").ToList();
+        Assert.True(twice.Count == 0, $"the same layout more than once: {string.Join(", ", twice)}");
     }
 
     private static string? Default(WidgetPick pick)

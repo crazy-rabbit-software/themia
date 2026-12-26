@@ -10,14 +10,7 @@
               "pick": "weatherNow",
               "x": 0,
               "y": 0,
-              "w": 38,
-              "h": 20
-            },
-            {
-              "pick": "weatherNow",
-              "x": 39,
-              "y": 0,
-              "w": 20,
+              "w": 59,
               "h": 20
             }
           ]
@@ -55,84 +48,63 @@
               "pick": "weatherTemperature",
               "x": 0,
               "y": 0,
-              "w": 14,
+              "w": 19,
               "h": 6
             },
             {
               "pick": "weatherFeelsLike",
-              "x": 15,
+              "x": 20,
               "y": 0,
-              "w": 14,
+              "w": 19,
               "h": 6
             },
             {
               "pick": "weatherHighLow",
-              "x": 30,
+              "x": 40,
               "y": 0,
-              "w": 14,
+              "w": 19,
               "h": 6
             },
             {
               "pick": "weatherHumidity",
-              "x": 45,
-              "y": 0,
-              "w": 14,
+              "x": 0,
+              "y": 7,
+              "w": 19,
               "h": 6
             },
             {
               "pick": "weatherPrecipitation",
-              "x": 0,
+              "x": 20,
               "y": 7,
-              "w": 14,
+              "w": 19,
               "h": 6
             },
             {
               "pick": "weatherCloudCover",
-              "x": 15,
+              "x": 40,
               "y": 7,
-              "w": 14,
-              "h": 6
-            },
-            {
-              "pick": "weatherUv",
-              "x": 30,
-              "y": 7,
-              "w": 14,
+              "w": 19,
               "h": 6
             },
             {
               "pick": "weatherPressure",
-              "x": 45,
-              "y": 7,
-              "w": 14,
+              "x": 0,
+              "y": 14,
+              "w": 19,
               "h": 6
             },
             {
               "pick": "weatherWind",
-              "x": 0,
+              "x": 20,
               "y": 14,
-              "w": 14,
+              "w": 19,
               "h": 6
             },
             {
               "pick": "weatherGusts",
-              "x": 15,
+              "x": 40,
               "y": 14,
-              "w": 14,
-              "h": 6
-            },
-            {
-              "pick": "weatherSunrise",
-              "x": 30,
-              "y": 14,
-              "w": 14,
-              "h": 6
-            },
-            {
-              "pick": "weatherSunset",
-              "x": 45,
-              "y": 14,
-              "w": 14,
+              "w": 19,
               "h": 6
             }
           ]

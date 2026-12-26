@@ -4265,10 +4265,14 @@ able to set the width of a column in blocks exactly."*). Owning files as above; 
   owner's groups in Quick settings), never one that repeats a word right under it. A section whose cards name themselves, in their title bar or
   beside their one reading (*CPU speed 3.41 GHz*), has none: its place says that it is one.
 - **[S-23984]** **Packed.** One cell between two cards, no hole in a section, every column ending on one row, nothing wider than the view
-  at 1920 by 1080 (down it scrolls); a card is as large as suits what it shows, a list its title bar and whole rows ([S-20450]). A widget with one look may stand at more than one size. The
+  at 1920 by 1080 (down it scrolls); a card is as large as suits what it shows, a list its title bar and whole rows ([S-20450]). The
   one-reading kinds of a subject stand small and together under the widget they belong to. Quick settings is the owner's own
   arrangement, a row of columns by look with the small buttons under them: it alone is not held to even feet, full sections and a widget's layouts side by side. Tests
   `GallerySectionsTests.S23980_`, `S23983_`, `S23984_`.
+- **[S-23985]** **Once each** (owner, 2026-12-26: *"dont show the same layout of the same widget duplicate"*). A layout of a widget stands in one
+  card; another size, glyph or graph type is no other layout (the stock and the exchange rate stand once, with their candles). Quick settings'
+  small buttons, an icon alone, are the owner's own. Two kinds whose cards read the same count as one: the UV index, Sunrise and Sunset stand
+  with the air and the sun, not again with the weather. Test `S23985_`.
 - **[S-23981]** **A curated card is what its config says**: held to the sizing of its own config (`GallerySizes.Curated`; a hidden title bar
   asks no room), and its sample stands from the first frame on. A one-reading card asked its feeds again with its first box
   (`MetricView.ApplySize`), which dropped the sample already shown; its reach is one from the start now ([S-21971]). The Icon widget's
