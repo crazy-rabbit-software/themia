@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {count}-ൽ {done}"
+  "habitHistory.label": "ശീല ചരിത്രം",
+  "habitHistory.desc": "നിങ്ങളുടെ ശീലങ്ങൾ എത്ര കൃത്യമായിരുന്നു, ആഴ്ച തിരിച്ച്",
+  "habitHistory.cell": "{period}: {count}-ൽ {done}",
+  "habitHistory.share": "{units}: {share}",
+  "habitHistory.shareNow": "{when} {share}",
+  "habitHistory.subject": "ശീലങ്ങൾ",
+  "habitHistory.styleSquares": "ചതുരങ്ങൾ",
+  "habitHistory.styleRows": "ഓരോ ശീലത്തിനും ഒരു വരി",
+  "habitHistory.styleDots": "കുത്തുകൾ",
+  "habitHistory.styleBlocks": "ഓരോ ദിവസത്തിനും ബ്ലോക്കുകൾ"
 }

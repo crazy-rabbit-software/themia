@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "Додати значок",
+  "iconGallery.hint": "Клацни або перетягни значок, щоб додати його",
+  "iconGallery.hintShort": "Клацни або перетягни",
+  "iconGallery.shortcut": "Ярлик",
+  "iconGallery.own": "Файл, програма або вебсайт",
+  "iconGallery.drives": "Диски",
+  "iconGallery.devices": "Пристрої",
+  "iconGallery.wifi": "Мережі Wi-Fi",
+  "iconGallery.adapters": "Мережеві адаптери",
+  "iconGallery.placed": "У цьому вигляді",
+  "iconGallery.system": "Система",
+  "iconGallery.quickSettings": "Швидкі параметри",
+  "iconGallery.power": "Живлення",
+  "iconGallery.weather": "Погода",
+  "iconGallery.markets": "Ринки",
+  "iconGallery.calendarMail": "Календар, пошта й контакти",
+  "iconGallery.music": "Музика"
+}

@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "ဘာသာစကား ရှာရန်",
   "settingsMenu.exportSettings": "ဆက်တင်များ ထုတ်ယူရန်",
   "settingsMenu.importSettings": "ဆက်တင်များ တင်သွင်းရန်",
+  "settingsMenu.exportHolds": "မြင်ကွင်း၊ ဝစ်ဂျက်နှင့် နှစ်သက်ရာ သတ်မှတ်ချက်များ ပါဝင်ပြီး အကောင့်နှင့် မှတ်စုများ မပါဝင်ပါ။",
+  "settingsMenu.importReplaces": "၎င်းသည် သင့်လက်ရှိ ဆက်တင်များကို အစားထိုးမည်: မြင်ကွင်းနှင့် ဝစ်ဂျက်အားလုံး၊ အသွင်အပြင်နှင့် နှစ်သက်ရာ သတ်မှတ်ချက်များ။",
   "settingsMenu.resetAll": "ဆက်တင်အားလုံး ပြန်လည်သတ်မှတ်ရန်…",
   "settingsMenu.reset": "ပြန်လည်သတ်မှတ်ရန်",
   "settingsMenu.exported": "{file} အဖြစ် သိမ်းပြီး",

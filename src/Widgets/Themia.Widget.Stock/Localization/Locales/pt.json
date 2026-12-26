@@ -1,9 +1,21 @@
 {
   "online.rates.desc": "Taxas de referência do Banco Central Europeu",
   "online.rates.fixTooltip": "Taxas de referência de {date} do Banco Central Europeu",
+  "stocks.currency.own": "A da própria ação",
+  "stocks.preset.stock.desc": "O preço de uma ação ou criptomoeda e o histórico dele",
+  "stocks.rate.inverse": "1 {code} = {rate} {quote}",
+  "stocks.rate.pair": "{code} para {quote}",
+  "stocks.rate.same": "Igual a {ago}",
+  "stocks.shows": "Mostra",
+  "stocks.shows.exchangeRate": "Taxa de câmbio",
+  "stocks.shows.stock": "Ação",
+  "stocks.span.hours": "24 horas",
+  "stocks.span.in": "em {period}",
+  "stocks.span.today": "hoje",
+  "stocks.span.yesterday": "ontem",
   "widget.stocks.label": "Ações",
   "widgetsA.catalog.stocks.description": "Ações e cripto, com minigráfico",
   "widgetsC.stocks.holding.amount": "{amount} em carteira",
   "widgetsC.stocks.phaseTooltip": "{phase}. {zone}",
-  "widgetsC.stocks.settings.holding.label": "Quantidade detida"
+  "widgetsC.stocks.settings.holding.label": "Quantidade em carteira"
 }

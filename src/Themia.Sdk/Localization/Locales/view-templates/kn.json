@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "ಖಾಲಿ ವೀಕ್ಷಣೆ",
+  "viewTemplates.emptyAbout": "ಇನ್ನೂ ವಿಜೆಟ್‌ಗಳಿಲ್ಲ. ನೀನೇ ತುಂಬು.",
+  "viewTemplates.focus": "ಫೋಕಸ್",
+  "viewTemplates.focusAbout": "ಗಡಿಯಾರ, ಫೋಕಸ್ ಸೆಷನ್, ನಿನ್ನ ಕಾರ್ಯಗಳು ಮತ್ತು ಒಂದು ಟಿಪ್ಪಣಿ.",
+  "viewTemplates.day": "ನನ್ನ ದಿನ",
+  "viewTemplates.dayAbout": "ಮುಂದಿನ ಈವೆಂಟ್, ದಿನದ ಈವೆಂಟ್‌ಗಳು, ಮೇಲ್ ಮತ್ತು ಕಾರ್ಯಗಳು.",
+  "viewTemplates.pc": "ಈ PC",
+  "viewTemplates.pcAbout": "ಪ್ರೊಸೆಸರ್, ಗ್ರಾಫಿಕ್ಸ್, ಮೆಮೊರಿ, ಡ್ರೈವ್‌ಗಳು ಮತ್ತು ಅತಿ ಹೆಚ್ಚು ಲೋಡ್ ಇರುವ ಆ್ಯಪ್‌ಗಳು.",
+  "viewTemplates.weather": "ಹವಾಮಾನ",
+  "viewTemplates.weatherAbout": "ಈಗ, ಮುಂದಿನ ಗಂಟೆ, ಮುಂದಿನ ದಿನಗಳು, ಸೂರ್ಯ, ಚಂದ್ರ ಮತ್ತು ಗಾಳಿ.",
+  "viewTemplates.music": "ಸಂಗೀತ",
+  "viewTemplates.musicAbout": "ಏನು ಪ್ಲೇ ಆಗುತ್ತಿದೆ, ಅದರ ಧ್ವನಿಯ ಚಿತ್ರಣ ಮತ್ತು ಪ್ರತಿ ಆ್ಯಪ್‌ನ ವಾಲ್ಯೂಮ್.",
+  "viewTemplates.news": "ಸುದ್ದಿ ಮತ್ತು ಷೇರುಗಳು",
+  "viewTemplates.newsAbout": "ಒಂದು ಸುದ್ದಿ ಫೀಡ್, ಮೂರು ಷೇರುಗಳು ಮತ್ತು ಒಂದು ಉಕ್ತಿ.",
+  "viewTemplates.files": "ಫೈಲ್‌ಗಳು",
+  "viewTemplates.filesAbout": "ಡೌನ್‌ಲೋಡ್‌ಗಳು, ಇತ್ತೀಚಿನ ಫೈಲ್‌ಗಳು, ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಮತ್ತು ಡ್ರೈವ್‌ಗಳು."
+}

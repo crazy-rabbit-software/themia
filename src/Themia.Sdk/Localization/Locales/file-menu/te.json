@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "ఎల్లప్పుడూ ఈ పరికరంలో ఉంచు",
   "widgetsB.folder.moreOptions": "మరిన్ని ఎంపికలను చూపించు",
   "widgetsB.folder.new": "కొత్తది",
-  "ctxMenu.folder": "ఫోల్డర్"
+  "ctxMenu.folder": "ఫోల్డర్",
+  "shell.menu.editMode": "సవరణ మోడ్",
+  "desktop.menu.pasteShortcut": "షార్ట్‌కట్‌ను అతికించు",
+  "desktop.drop.copy": "ఇక్కడికి కాపీ చేయి",
+  "desktop.drop.move": "ఇక్కడికి తరలించు",
+  "desktop.drop.shortcuts": "ఇక్కడ షార్ట్‌కట్‌లను సృష్టించు",
+  "desktop.menu.newShortcut": "షార్ట్‌కట్",
+  "desktop.menu.displaySettings": "డిస్‌ప్లే సెట్టింగ్‌లు",
+  "desktop.menu.personalise": "వ్యక్తిగతీకరించు",
+  "desktop.menu.openInTerminal": "టెర్మినల్‌లో తెరువు"
 }

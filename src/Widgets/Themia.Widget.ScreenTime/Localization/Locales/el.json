@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "Χρόνος οθόνης"
+  "screenTime.desc": "Πόση ώρα χρησιμοποίησες τον υπολογιστή σήμερα, δίπλα στις άλλες ημέρες σου",
+  "screenTime.label": "Χρόνος οθόνης",
+  "screenTime.short": "Οθόνη",
+  "screenTime.styleDays": "7 ημέρες",
+  "screenTime.styleBar": "Μπάρα",
+  "screenTime.styleUsual": "7 ημέρες και συνήθης χρόνος",
+  "screenTime.styleMonth": "30 ημέρες",
+  "screenTime.styleApps": "Ημέρες ανά εφαρμογή"
 }

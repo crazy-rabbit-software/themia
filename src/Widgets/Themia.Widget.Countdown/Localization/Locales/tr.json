@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "Gün · Saat · Dk · Sn",
   "widgetsA.countdown.fullDateTime": "{date}, saat {time}",
   "widgetsA.countdown.justNow": "az önce",
+  "widgetsA.countdown.menu.date": "Tarih",
+  "widgetsA.countdown.menu.nameTooLong": "En fazla {max} karakter",
+  "widgetsA.countdown.menu.time": "Saat",
   "widgetsA.countdown.settings.format.label": "Biçim",
   "widgetsA.countdown.settings.name.label": "Ad",
   "widgetsA.countdown.untitled": "Adsız"

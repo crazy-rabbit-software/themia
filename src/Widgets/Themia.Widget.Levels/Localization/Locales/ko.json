@@ -1,4 +1,8 @@
 {
+  "volume.noOutput": "출력 없음",
+  "volume.notAvailable": "사용할 수 없음",
+  "volume.notConnected": "연결되지 않음",
+  "volume.sound": "소리",
   "widget.volume.label": "볼륨",
   "widgetsA.catalog.volume.description": "마스터 출력 수준 및 음소거",
   "widgetsC.volume.noDevice": "출력 장치 없음",
@@ -6,11 +10,14 @@
   "widgetsC.volume.settings.allow.label": "변경 허용",
   "widgetsC.volume.settings.keysNote": "타일을 클릭한 다음 화살표 키 또는 + 및 −를 사용하세요. M으로 음소거합니다.",
   "widgetsC.volume.unavailable": "소리를 사용할 수 없습니다",
+  "brightness.noScreen": "화면 없음",
+  "brightness.noScreenToDim": "조정할 화면 없음",
+  "brightness.screen": "화면",
   "panels.brightness.all": "모든 화면",
   "panels.brightness.desc": "화면 밝기를 위한 슬라이더 하나",
   "panels.brightness.label": "밝기",
   "panels.brightness.none": "조정할 수 있는 화면 밝기가 없습니다",
   "panels.brightness.own": "위젯이 있는 화면만",
   "panels.brightness.ownNone": "이 화면의 밝기는 조정할 수 없습니다",
-  "panels.brightness.screensLabel": "어둡게 할 화면"
+  "panels.brightness.screensLabel": "밝기를 조정할 화면"
 }

@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "အမြန် ဆက်တင်",
+  "toggles.kind.desc": "Windows ၏ အမြန် ဆက်တင်တစ်ခုကို နေရာတွင်ပင် ဖွင့်ပိတ်သည်",
+  "toggles.target.label": "ဖွင့်ပိတ်မည့်အရာ",
   "toggles.wifi.label": "Wi-Fi ဖွင့်/ပိတ်",
   "toggles.wifi.desc": "Wi-Fi ရေဒီယိုကို ဖွင့် သို့မဟုတ် ပိတ်သည်",
   "toggles.bluetooth.label": "Bluetooth ဖွင့်/ပိတ်",
@@ -15,8 +18,8 @@
   "toggles.monoAudio.desc": "ဘယ်နှင့် ညာ channel များကို တစ်ခုတည်းအဖြစ် ဖွင့်သည်",
   "toggles.nightLight.label": "ညအလင်း ဖွင့်/ပိတ်",
   "toggles.nightLight.desc": "အိပ်ပျော်စေရန် မျက်နှာပြင်ပေါ်တွင် ပိုနွေးသော အရောင်များ",
-  "toggles.colorFilters.label": "အရောင် filter များ ဖွင့်/ပိတ်",
-  "toggles.colorFilters.desc": "မျက်နှာပြင်၏ အရောင် filter ကို ဖွင့် သို့မဟုတ် ပိတ်သည်",
+  "toggles.colorFilters.label": "အရောင် စစ်ထုတ်မှုများ ဖွင့်/ပိတ်",
+  "toggles.colorFilters.desc": "မျက်နှာပြင်၏ အရောင် စစ်ထုတ်မှုကို ဖွင့် သို့မဟုတ် ပိတ်သည်",
   "toggles.rotationLock.label": "လှည့်ခြင်း သော့ခတ် ဖွင့်/ပိတ်",
   "toggles.rotationLock.desc": "စက်ပစ္စည်းနှင့်အတူ မျက်နှာပြင် မလှည့်စေရန်",
   "toggles.energySaver.label": "စွမ်းအင် ချွေတာစနစ် ဖွင့်/ပိတ်",

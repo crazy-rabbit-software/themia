@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}：{done}/{count}"
+  "habitHistory.label": "習慣歷程記錄",
+  "habitHistory.desc": "每週檢視您的習慣有多規律",
+  "habitHistory.cell": "{period}：{done}/{count}",
+  "habitHistory.share": "{units}內 {share}",
+  "habitHistory.shareNow": "{when} {share}",
+  "habitHistory.subject": "習慣",
+  "habitHistory.styleSquares": "方格",
+  "habitHistory.styleRows": "每個習慣一列",
+  "habitHistory.styleDots": "圓點",
+  "habitHistory.styleBlocks": "每天的方塊"
 }

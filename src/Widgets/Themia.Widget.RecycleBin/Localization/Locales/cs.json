@@ -6,6 +6,9 @@
     "few": "{count} položky",
     "other": "{count} položek"
   },
-  "recycleBin.emptyEllipsis": "Vysypat Koš…",
-  "widgetsC.location.recycleBin": "Koš"
+  "recycleBin.emptyEllipsis": "Vysypat koš…",
+  "widgetsC.location.recycleBin": "Koš",
+  "recycleBin.counting": "Počítá se…",
+  "recycleBin.emptyWord": "Prázdný",
+  "recycleBin.short": "Koš"
 }

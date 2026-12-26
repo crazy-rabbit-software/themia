@@ -1,8 +1,19 @@
 {
+  "gallery.chooseFolder": "اختر مجلدًا",
+  "gallery.choosePicture": "اختر صورة",
+  "gallery.count": {
+    "zero": "{count} صورة",
+    "one": "{count} صورة",
+    "two": "{count} صورتان",
+    "few": "{count} صور",
+    "many": "{count} صورة",
+    "other": "{count} صورة"
+  },
   "gallery.folderLabel": "المجلد",
   "gallery.imageLabel": "الصورة",
   "gallery.modeMany": "صور كثيرة",
   "gallery.modeOne": "صورة واحدة",
+  "gallery.openOnBing": "فتح على Bing",
   "gallery.recursiveLabel": "تضمين المجلدات الفرعية",
   "gallery.sourceLabel": "المصدر",
   "widget.gallery.label": "المعرض",

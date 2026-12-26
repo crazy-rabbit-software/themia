@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "ರಿಫ್ರೆಶ್ · {age} ಅಪ್‌ಡೇಟ್ ಆಗಿದೆ",
+  "kit.accountsGone": "ಈ ವಿಜೆಟ್ ಓದುತ್ತಿದ್ದ ಖಾತೆಗಳು ಈಗ ಸೈನ್ ಇನ್ ಆಗಿಲ್ಲ.",
+  "kit.categoryOff": "ಈ ವಿಜೆಟ್ ಓದುವ ಖಾತೆಗಳಿಗೆ ಇದು ಆಫ್ ಆಗಿದೆ: Themia ಅವುಗಳಿಗಾಗಿ ಇದನ್ನು ಸಿಂಕ್ ಮಾಡುವುದಿಲ್ಲ.",
+  "kit.signInAgain": "ಇದನ್ನು ಇಲ್ಲಿ ನೋಡಲು {account} ಗೆ ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡು.",
+  "kit.allSignInAgain": "ಇವುಗಳನ್ನು ಇಲ್ಲಿ ನೋಡಲು ಈ ಖಾತೆಗಳಿಗೆ ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡು.",
+  "kit.forbidden": "ಇದನ್ನು ಓದಲು ಈ ಖಾತೆಗಳು ಈ ವಿಜೆಟ್‌ಗೆ ಅನುಮತಿ ನೀಡಿಲ್ಲ.",
+  "kit.retryAt": "{state} · {time} ಕ್ಕೆ ಮತ್ತೆ ಕೇಳಲಾಗುತ್ತದೆ",
   "kit.problemSeveral": "{name} ಮತ್ತು ಇನ್ನೂ {count} ಲೋಡ್ ಆಗಲಿಲ್ಲ",
+  "kit.rows": "ಸಾಲುಗಳು",
+  "kit.lines": "ಪ್ರತಿ ಸಾಲಿಗೆ ಗೆರೆಗಳು",
+  "kit.linesOne": "ಒಂದು",
+  "kit.linesTwo": "ಎರಡು",
+  "kit.density": "ಸಾಂದ್ರತೆ",
+  "kit.densityRegular": "ಸಾಮಾನ್ಯ",
+  "kit.densityCompact": "ಸಾಂದ್ರ",
+  "kit.densityDense": "ದಟ್ಟ",
+  "kit.columns": "ಕಾಲಮ್‌ಗಳು",
+  "kit.unitRows": {
+    "one": "{count} ಸಾಲು",
+    "other": "{count} ಸಾಲುಗಳು"
+  },
+  "kit.unitColumns": {
+    "one": "{count} ಕಾಲಮ್",
+    "other": "{count} ಕಾಲಮ್‌ಗಳು"
+  },
+  "kit.unitLines": {
+    "one": "{count} ಗೆರೆ",
+    "other": "{count} ಗೆರೆಗಳು"
+  },
+  "kit.unitItems": {
+    "one": "{count} ಐಟಂ",
+    "other": "{count} ಐಟಂಗಳು"
+  },
+  "kit.unitDays": {
+    "one": "{count} ದಿನ",
+    "other": "{count} ದಿನಗಳು"
+  },
+  "kit.unitHours": {
+    "one": "{count} ಗಂಟೆ",
+    "other": "{count} ಗಂಟೆಗಳು"
+  },
+  "kit.headSearch": "ಹುಡುಕು",
+  "kit.headCloseSearch": "ಹುಡುಕಾಟ ಮುಚ್ಚು",
+  "kit.headNoMatch": "ಯಾವುದೂ ಹೊಂದುವುದಿಲ್ಲ.",
+  "kit.headPlace": "ಶೀರ್ಷಿಕೆ ಪಟ್ಟಿ",
+  "kit.headPlaceTop": "ಮೇಲೆ",
+  "kit.headPlaceBottom": "ಕೆಳಗೆ",
+  "kit.headPlaceHidden": "ಮರೆಮಾಡಲಾಗಿದೆ",
+  "kit.headIcon": "ಶೀರ್ಷಿಕೆ ಪಟ್ಟಿಯ ಐಕಾನ್",
+  "kit.headRollUpOnClick": "ಕ್ಲಿಕ್ ಮಾಡಿದಾಗ ಮಡಚು",
+  "kit.headHiddenWhy": "ಶೀರ್ಷಿಕೆ ಪಟ್ಟಿಯನ್ನು ಮರೆಮಾಡಲಾಗಿದೆ.",
   "kit.fullScreen": "ಪೂರ್ಣ ಪರದೆ",
   "kit.exitFullScreen": "ಪೂರ್ಣ ಪರದೆಯಿಂದ ನಿರ್ಗಮಿಸು"
 }

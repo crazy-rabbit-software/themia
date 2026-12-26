@@ -8,5 +8,8 @@
   "stopwatch.reset": "Сброс",
   "stopwatch.lapNumber": "Круг {n}",
   "stopwatch.noLaps": "Кругов пока нет",
-  "stopwatch.paused": "Пауза"
+  "stopwatch.paused": "Пауза",
+  "stopwatch.lapTime": "Круг {n}, {time}",
+  "stopwatch.pausedLapTime": "Пауза, круг {n}, {time}",
+  "stopwatch.pausedLap": "Пауза, круг {n}"
 }

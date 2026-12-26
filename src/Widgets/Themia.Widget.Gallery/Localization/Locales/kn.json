@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡು",
+  "gallery.choosePicture": "ಒಂದು ಚಿತ್ರ ಆಯ್ಕೆಮಾಡು",
+  "gallery.count": {
+    "one": "{count} ಚಿತ್ರ",
+    "other": "{count} ಚಿತ್ರಗಳು"
+  },
   "gallery.folderLabel": "ಫೋಲ್ಡರ್",
   "gallery.imageLabel": "ಚಿತ್ರ",
   "gallery.modeMany": "ಹಲವು ಚಿತ್ರಗಳು",
   "gallery.modeOne": "ಒಂದು ಚಿತ್ರ",
+  "gallery.openOnBing": "Bing ನಲ್ಲಿ ತೆರೆ",
   "gallery.recursiveLabel": "ಉಪಫೋಲ್ಡರ್‌ಗಳನ್ನು ಸೇರಿಸು",
   "gallery.sourceLabel": "ಮೂಲ",
   "widget.gallery.label": "ಗ್ಯಾಲರಿ",
@@ -23,7 +30,7 @@
   "widgetsB.settings.gallery.outlineWidth.label": "ಔಟ್‌ಲೈನ್ ಅಗಲ",
   "widgetsB.settings.gallery.outline.label": "ಔಟ್‌ಲೈನ್",
   "widgetsB.settings.gallery.rotation.label": "ತಿರುಗುವಿಕೆ",
-  "widgetsB.settings.gallery.shuffle.label": "ಕಲಸು",
+  "widgetsB.settings.gallery.shuffle.label": "ಷಫಲ್ ಮಾಡು",
   "widgetsB.settings.gallery.slide.label": "ಸ್ಲೈಡ್ ಸಮಯ",
   "widgetsB.settings.gallery.sourceBing": "Bing ದಿನದ ಫೋಟೋ",
   "widgetsB.settings.gallery.sourceFile": "ಒಂದು ಚಿತ್ರ",

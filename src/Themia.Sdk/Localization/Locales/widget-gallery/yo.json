@@ -1,0 +1,36 @@
+{
+  "widgetGallery.entry": "Àkójọ wíjẹ́ẹ̀tì",
+  "widgetGallery.categories": "Àwọn ìsọ̀rí",
+  "widgetGallery.results": "Àwọn èsì",
+  "widgetGallery.hint": "Tẹ wíjẹ́ẹ̀tì tàbí fà á láti ṣàfikún rẹ̀",
+  "widgetGallery.hintShort": "Tẹ̀ tàbí fà láti ṣàfikún",
+  "widgetGallery.cards": "Àwọn káàdì",
+  "widgetGallery.edit": "Ṣàtúnṣe àkójọ",
+  "widgetGallery.editDone": "Parí àtúnṣe",
+  "widgetGallery.editSave": "Fi pamọ́",
+  "widgetGallery.editUndo": "Mú padà",
+  "widgetGallery.editRedo": "Tún ṣe",
+  "widgetGallery.editAddColumn": "Ṣàfikún ọ̀wọ̀n",
+  "widgetGallery.editRemoveColumn": "Yọ ọ̀wọ̀n kúrò",
+  "widgetGallery.editColumnEdge": "Fà á láti ṣètò ìbú ọ̀wọ̀n náà",
+  "widgetGallery.editColumnWidth": "Ìbú ọ̀wọ̀n ní búlọ́ọ̀kù",
+  "widgetGallery.editNarrower": "Dín in kù ní búlọ́ọ̀kù kan",
+  "widgetGallery.editWider": "Fẹ̀ ẹ́ sí i ní búlọ́ọ̀kù kan",
+  "widgetGallery.editBlocks": {
+    "other": "búlọ́ọ̀kù {count}"
+  },
+  "widgetGallery.editAddSection": "Ṣàfikún abala",
+  "widgetGallery.editRemoveSection": "Yọ abala kúrò",
+  "widgetGallery.editSectionUp": "Gbé abala sókè",
+  "widgetGallery.editSectionDown": "Gbé abala sísàlẹ̀",
+  "widgetGallery.editTitle": "Àkọlé abala",
+  "widgetGallery.editAddWidget": "Ṣàfikún wíjẹ́ẹ̀tì",
+  "widgetGallery.editRemoveWidget": "Yọ wíjẹ́ẹ̀tì kúrò",
+  "widgetGallery.editResize": "Fà á láti yí ìwọ̀n padà",
+  "widgetGallery.editNotPlaced": "A kò tíì gbé e kalẹ̀",
+  "widgetGallery.editUnsaved": {
+    "other": "A kò fi táàbù {count} pamọ́"
+  },
+  "widgetGallery.editSaved": "A ti fi pamọ́",
+  "widgetGallery.editNoSource": "Kóòdù orísun kò sí lórí PC yìí"
+}

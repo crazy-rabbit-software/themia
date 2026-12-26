@@ -6,7 +6,7 @@
   "music.element.elapsed": "ကြာပြီးချိန်",
   "music.element.length": "ကျန်ရှိချိန်",
   "music.element.title": "ခေါင်းစဉ်",
-  "music.hideWhenIdle.label": "အလုပ်မရှိချိန် ဖျောက်ရန်",
+  "music.hideWhenIdle.label": "ဘာမှ မဖွင့်နေချိန် ဖျောက်ရန်",
   "music.hideWhenIdle.never": "ဘယ်တော့မှ",
   "music.noMusic": "သီချင်းမရှိ",
   "music.startSong": "မည်သည့်ဖွင့်စက်တွင်မဆို သီချင်းဖွင့်ပါ",
@@ -19,6 +19,6 @@
   "widgetsB.music.play": "ဖွင့်ရန်",
   "widgetsB.music.playPause": "ဖွင့် သို့မဟုတ် ခဏရပ်",
   "widgetsB.music.previous": "ယခင်",
-  "widgetsB.settings.music.hideWhenIdle.noSession": "player မဖွင့်ထားချိန်",
+  "widgetsB.settings.music.hideWhenIdle.noSession": "ဖွင့်စက် မဖွင့်ထားချိန်",
   "widgetsB.settings.music.hideWhenIdle.notPlaying": "ဘာမှ မဖွင့်နေချိန်"
 }

@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "Disposition"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "Éléments affichés",
+  "editBar.page.contentTab": "Contenu",
+  "editBar.page.layoutTab": "Disposition",
+  "editBar.page.errors": "Problèmes",
+  "editBar.page.found": "{count} trouvés"
 }

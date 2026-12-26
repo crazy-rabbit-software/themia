@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "Percorso",
   "folderMenu.shellFailed": "Windows non è riuscito a eseguire l’operazione per questo elemento.",
   "folderMenu.zipFailed": "Impossibile creare il file ZIP.",
   "folder.colModified": "Modificato",
@@ -14,14 +15,14 @@
   "widgetsB.folder.gitCounts": "Branch {branch}: {staged} in stage, {modified} modificati, {deleted} eliminati, {untracked} non tracciati, {conflicted} in conflitto",
   "widgetsB.folder.homeTip": "Torna alla cartella del widget",
   "widgetsB.folder.moreInExplorer": {
-    "one": "Altri {count} in Esplora file…",
+    "one": "{count} altro in Esplora file…",
     "other": "Altri {count} in Esplora file…"
   },
   "widgetsB.folder.noMatches": "Nessuna corrispondenza",
   "widgetsB.folder.orderAscTip": "Ordine: A-Z (fai clic per invertire)",
   "widgetsB.folder.orderDescTip": "Ordine: Z-A (fai clic per invertire)",
   "widgetsB.folder.recycleMany": {
-    "one": "Spostare questo {count} elemento nel Cestino?",
+    "one": "Spostare {count} elemento nel Cestino?",
     "other": "Spostare questi {count} elementi nel Cestino?"
   },
   "widgetsB.folder.recycleOne": "Spostare \"{name}\" nel Cestino?",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "Ordine inverso",
   "widgetsB.settings.folder.sortBy.label": "Ordina per",
   "recentFiles.remove": "Rimuovi dall’elenco",
+  "fileList.dateOpened": "Data di apertura",
+  "fileList.colOpened": "Aperto",
   "recentFiles.desc": "Gli ultimi file che hai aperto",
   "recentFiles.empty": "Nessun file aperto di recente",
   "recentFiles.label": "File recenti",
   "recentFiles.unreadable": "Impossibile leggere gli elementi recenti di Windows",
-  "fileQuery.subfolders": "Includi sottocartelle"
+  "recentFiles.source": "I file che Windows elenca come aperti per ultimi",
+  "fileQuery.label": "Ricerca di file",
+  "fileQuery.desc": "I file i cui nomi corrispondono a un modello, ad esempio tutti i .pptx, nelle cartelle che scegli",
+  "fileQuery.setup": "Scegli dove cercare e quali file mostrare",
+  "fileQuery.setup.folders": "Scegli le cartelle in cui cercare",
+  "fileQuery.setup.files": "Indica quali file mostrare, ad esempio *.pptx",
+  "fileQuery.lookIn": "Cerca in",
+  "fileQuery.lookIn.empty": "Ancora nessuna cartella",
+  "fileQuery.lookIn.add": "Aggiungi una cartella…",
+  "fileQuery.files": "File",
+  "fileQuery.files.empty": "Digita quali file mostrare, ad esempio *.pptx",
+  "fileQuery.files.invalid": "Un nome di file non può contenere \\ / : \" < > o |",
+  "fileQuery.files.tooMany": "Non più di 20 modelli",
+  "fileQuery.files.tooLong": "Non più di 400 caratteri",
+  "fileQuery.failed": "Ricerca non riuscita",
+  "fileQuery.nothing": "Nessun file corrisponde",
+  "fileQuery.nothing.capped": "Nessuna corrispondenza prima del limite della ricerca",
+  "fileQuery.capped": "La ricerca ha raggiunto il limite: potrebbero essercene altri",
+  "fileQuery.capped.tip": "La ricerca si ferma a 5.000 file o 20.000 cartelle. Scegli meno cartelle o indica i nomi dei file con più precisione.",
+  "fileQuery.more": {
+    "one": "Altro {count} file",
+    "other": "Altri {count} file"
+  },
+  "fileQuery.missing": {
+    "one": "{count} cartella non trovata",
+    "other": "{count} cartelle non trovate"
+  },
+  "fileQuery.missing.tip": "Una delle cartelle in cui cerca non è presente ora. I file provengono dalle altre.",
+  "fileQuery.subfolders": "Includi sottocartelle",
+  "folder.changedToday": {
+    "one": "{files} modificato oggi",
+    "other": "{files} modificati oggi"
+  },
+  "folder.empty": "Questa cartella è vuota",
+  "folder.items": {
+    "one": "{items} elemento",
+    "other": "{items} elementi"
+  },
+  "folder.items.many": "Oltre {count} elementi",
+  "folder.items.none": "Vuota",
+  "folder.choose": "Scegli una cartella",
+  "folder.notFound": "La cartella {folder} non è stata trovata",
+  "fileQuery.inFolder": "{files} in {folder}",
+  "fileQuery.inFolders": {
+    "one": "{files} in {count} cartella",
+    "other": "{files} in {count} cartelle"
+  },
+  "fileQuery.kind.powerPoint": "File PowerPoint",
+  "fileQuery.kind.excel": "File Excel",
+  "fileQuery.kind.word": "File Word",
+  "fileQuery.kind.pdf": "File PDF",
+  "fileQuery.kind.text": "File di testo",
+  "fileQuery.kind.jpg": "File JPG",
+  "fileQuery.kind.png": "File PNG",
+  "fileQuery.kind.other": "File {extension}",
+  "fileQuery.missing.one": "{folder} non trovata"
 }

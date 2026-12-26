@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "Bildschirmzeit nach App",
+  "screenTimeApps.desc": "Die Apps, auf die deine Bildschirmzeit entfiel, meistgenutzte zuerst",
+  "screenTimeApps.short": "Apps",
+  "screenTimeApps.styleBars": "Symbole und Balken",
+  "screenTimeApps.styleColumns": "Säulen",
+  "screenTimeApps.styleSplit": "Ein geteilter Balken",
+  "screenTimeApps.styleGauge": "Geteilte Skala",
+  "screenTimeApps.styleAreas": "Flächen"
 }

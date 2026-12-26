@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "Timp petrecut pe ecran"
+  "screenTime.desc": "Cât ai folosit PC-ul azi, alături de celelalte zile",
+  "screenTime.label": "Timp petrecut pe ecran",
+  "screenTime.short": "Ecran",
+  "screenTime.styleDays": "7 zile",
+  "screenTime.styleBar": "Bară",
+  "screenTime.styleUsual": "7 zile și valoarea obișnuită",
+  "screenTime.styleMonth": "30 de zile",
+  "screenTime.styleApps": "Zile împărțite pe aplicații"
 }

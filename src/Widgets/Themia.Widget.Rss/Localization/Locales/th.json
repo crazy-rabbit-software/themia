@@ -10,5 +10,10 @@
   "widgetsC.rss.settings.source.label": "แสดงแหล่งที่มา",
   "widgetsC.rss.settings.preview.label": "แสดงตัวอย่าง",
   "widgetsC.rss.settings.date.label": "แสดงวันที่",
-  "widgetsC.rss.menu.address": "ที่อยู่"
+  "widgetsC.rss.menu.address": "ที่อยู่",
+  "rss.head.title": "ข่าว",
+  "rss.phrase.today": "วันนี้ {count}",
+  "rss.head.headlines": {
+    "other": "{count} พาดหัวข่าว"
+  }
 }

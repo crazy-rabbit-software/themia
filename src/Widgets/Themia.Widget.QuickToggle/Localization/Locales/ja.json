@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "クイック設定",
+  "toggles.kind.desc": "Windows のクイック設定の 1 つをその場で切り替えます",
+  "toggles.target.label": "切り替える設定",
   "toggles.wifi.label": "Wi-Fi オン/オフ",
   "toggles.wifi.desc": "Wi-Fi の無線をオンまたはオフにします",
   "toggles.bluetooth.label": "Bluetooth オン/オフ",

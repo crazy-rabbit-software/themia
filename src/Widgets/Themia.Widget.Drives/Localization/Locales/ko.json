@@ -1,3 +1,26 @@
 {
-  "drives.nothing": "연결된 장치 없음"
+  "drives.nothing": "연결된 장치 없음",
+  "drives.head.almostFull": {
+    "other": "{count}개 거의 가득 참"
+  },
+  "drives.head.full": {
+    "other": "{count}개 가득 참"
+  },
+  "drives.row.free": "{space} 사용 가능",
+  "drives.row.full": "{percent} 사용됨",
+  "drives.row.disc": "디스크, {size}",
+  "drives.row.reading": "읽는 중 {rate}",
+  "drives.row.writing": "쓰는 중 {rate}",
+  "drives.col.full": "사용률",
+  "drives.col.size": "크기",
+  "drives.list.label": "드라이브",
+  "drives.list.desc": "PC의 모든 디스크와 각각의 공간",
+  "drives.list.none": "표시할 드라이브 없음",
+  "drives.list.short": "드라이브 없음",
+  "drives.sticks.label": "USB 스틱",
+  "drives.sticks.desc": "연결된 모든 USB 스틱, 카드, 외장 디스크와 꺼내기 버튼",
+  "drives.shares.label": "네트워크 드라이브",
+  "drives.shares.desc": "매핑된 모든 네트워크 드라이브의 공간 또는 연결할 수 없는 이유",
+  "drives.shares.none": "네트워크 드라이브 없음",
+  "drives.shows": "표시 항목"
 }

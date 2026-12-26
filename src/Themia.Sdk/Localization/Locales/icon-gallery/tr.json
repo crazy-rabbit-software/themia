@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "Simge ekle",
+  "iconGallery.hint": "Eklemek için bir simgeye tıklayın veya simgeyi sürükleyin",
+  "iconGallery.hintShort": "Tıklayın veya sürükleyin",
+  "iconGallery.shortcut": "Kısayol",
+  "iconGallery.own": "Dosya, uygulama veya web sitesi",
+  "iconGallery.drives": "Sürücüler",
+  "iconGallery.devices": "Cihazlar",
+  "iconGallery.wifi": "Wi-Fi ağları",
+  "iconGallery.adapters": "Ağ bağdaştırıcıları",
+  "iconGallery.placed": "Bu görünümde",
+  "iconGallery.system": "Sistem",
+  "iconGallery.quickSettings": "Hızlı ayarlar",
+  "iconGallery.power": "Güç",
+  "iconGallery.weather": "Hava durumu",
+  "iconGallery.markets": "Piyasalar",
+  "iconGallery.calendarMail": "Takvim, posta ve kişiler",
+  "iconGallery.music": "Müzik"
+}

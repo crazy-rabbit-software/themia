@@ -1,5 +1,11 @@
 {
   "clipboard.clearHistory": "Wyczyść historię",
+  "clipboard.head.entries": {
+    "one": "{count} element",
+    "few": "{count} elementy",
+    "many": "{count} elementów",
+    "other": "{count} elementu"
+  },
   "widgetsA.catalog.clipboard.description": "To, co ostatnio skopiowano",
   "widgetsA.catalog.clipboard.label": "Schowek",
   "widgetsA.clipboard.clearConfirm.body": "Wszystko na tej liście zostanie zapomniane. Tej operacji nie można cofnąć i nie zmienia ona bieżącej zawartości schowka.",

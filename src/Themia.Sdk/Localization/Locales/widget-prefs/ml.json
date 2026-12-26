@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "ഓഹരികൾ",
   "widgetPrefs.updates.feeds": "വാർത്താ ഫീഡുകൾ",
   "widgetPrefs.updates.accounts": "മെയിൽ, കലണ്ടറുകൾ, ടാസ്‌ക്കുകൾ",
+  "widgetPrefs.updates.allWeather": "എല്ലാ കാലാവസ്ഥാ വിജറ്റുകളും",
+  "widgetPrefs.updates.allMarkets": "എല്ലാ ഓഹരി വിജറ്റുകളും",
+  "widgetPrefs.updates.allFeeds": "എല്ലാ വാർത്താ ഫീഡ് വിജറ്റുകളും",
+  "widgetPrefs.updates.allAccounts": "എല്ലാ മെയിൽ, കലണ്ടർ, ടാസ്‌ക് വിജറ്റുകളും",
   "widgetPrefs.updates.everyHours": {
     "one": "ഓരോ {count} മണിക്കൂറിലും",
     "other": "ഓരോ {count} മണിക്കൂറിലും"

@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "Galleria dei widget",
+  "widgetGallery.categories": "Categorie",
+  "widgetGallery.results": "Risultati",
+  "widgetGallery.hint": "Fai clic su un widget o trascinalo per aggiungerlo",
+  "widgetGallery.hintShort": "Clic o trascina per aggiungere",
+  "widgetGallery.cards": "Schede",
+  "widgetGallery.edit": "Modifica galleria",
+  "widgetGallery.editDone": "Termina modifica",
+  "widgetGallery.editSave": "Salva",
+  "widgetGallery.editUndo": "Annulla",
+  "widgetGallery.editRedo": "Ripeti",
+  "widgetGallery.editAddColumn": "Aggiungi colonna",
+  "widgetGallery.editRemoveColumn": "Rimuovi colonna",
+  "widgetGallery.editColumnEdge": "Trascina per impostare la larghezza della colonna",
+  "widgetGallery.editColumnWidth": "Larghezza della colonna in blocchi",
+  "widgetGallery.editNarrower": "Un blocco in meno",
+  "widgetGallery.editWider": "Un blocco in più",
+  "widgetGallery.editBlocks": {
+    "one": "{count} blocco",
+    "other": "{count} blocchi"
+  },
+  "widgetGallery.editAddSection": "Aggiungi sezione",
+  "widgetGallery.editRemoveSection": "Rimuovi sezione",
+  "widgetGallery.editSectionUp": "Sposta sezione su",
+  "widgetGallery.editSectionDown": "Sposta sezione giù",
+  "widgetGallery.editTitle": "Titolo della sezione",
+  "widgetGallery.editAddWidget": "Aggiungi widget",
+  "widgetGallery.editRemoveWidget": "Rimuovi widget",
+  "widgetGallery.editResize": "Trascina per ridimensionare",
+  "widgetGallery.editNotPlaced": "Non ancora posizionato",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} scheda non salvata",
+    "other": "{count} schede non salvate"
+  },
+  "widgetGallery.editSaved": "Salvato",
+  "widgetGallery.editNoSource": "I sorgenti non sono su questo PC"
+}

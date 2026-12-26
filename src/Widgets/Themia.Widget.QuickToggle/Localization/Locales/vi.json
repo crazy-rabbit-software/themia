@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "Cài đặt nhanh",
+  "toggles.kind.desc": "Bật hoặc tắt một cài đặt nhanh của Windows ngay tại chỗ",
+  "toggles.target.label": "Bật/tắt",
   "toggles.wifi.label": "Bật/tắt Wi-Fi",
   "toggles.wifi.desc": "Bật hoặc tắt sóng Wi-Fi",
   "toggles.bluetooth.label": "Bật/tắt Bluetooth",
@@ -19,7 +22,7 @@
   "toggles.colorFilters.desc": "Bật hoặc tắt bộ lọc màu của màn hình",
   "toggles.rotationLock.label": "Bật/tắt khóa xoay",
   "toggles.rotationLock.desc": "Giữ màn hình không xoay theo thiết bị",
-  "toggles.energySaver.label": "Bật/tắt trình tiết kiệm pin",
+  "toggles.energySaver.label": "Bật/tắt trình tiết kiệm năng lượng",
   "toggles.energySaver.desc": "Tiết kiệm điện bằng cách giảm tác vụ nền",
   "toggles.doNotDisturb.label": "Bật/tắt không làm phiền",
   "toggles.doNotDisturb.desc": "Tạm ẩn biểu ngữ thông báo",

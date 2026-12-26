@@ -1,0 +1,8 @@
+{
+  "chart.graph": "Grafico",
+  "chart.type": "Tipo di grafico",
+  "chart.type.area": "Area",
+  "chart.type.line": "Linea",
+  "chart.type.bars": "Barre",
+  "chart.type.candles": "Candele"
+}

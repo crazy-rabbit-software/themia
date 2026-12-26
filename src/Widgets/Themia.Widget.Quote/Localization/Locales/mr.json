@@ -4,6 +4,7 @@
   "quote.shuffle": "शफल करा",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "दुसरा सुविचार दाखवा",
+  "widgetsC.quote.menu.author": "लेखक…",
   "widgetsC.quote.settings.quotes": "सुविचार",
   "widgetsC.quote.settings.emptyList": "एकही सुविचार उरलेला नाही. एक जोडेपर्यंत विजेट तसे सांगेल.",
   "widgetsC.quote.settings.add.title": "सुविचार जोडा",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "पुन्हा शफल करा",
   "widgetsC.quote.settings.cadence.manual": "फक्त क्लिक केल्यावर",
   "widgetsC.quote.settings.cadence.hourly": "दर तासाला",
-  "widgetsC.quote.settings.cadence.daily": "दररोज"
+  "widgetsC.quote.settings.cadence.daily": "दररोज",
+  "quote.copy": "सुविचार कॉपी करा",
+  "quote.none": "सुविचार नाही"
 }

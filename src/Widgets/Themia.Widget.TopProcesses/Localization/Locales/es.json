@@ -6,5 +6,16 @@
   "details.settings.processes.sort.cpu": "Procesador",
   "details.settings.processes.sort.label": "Ordenar por",
   "details.processes.colMemory": "Memoria",
-  "details.settings.processes.sort.memory": "Memoria"
+  "details.settings.processes.sort.memory": "Memoria",
+  "details.processes.endTask": "Finalizar tarea",
+  "details.processes.cpu": "{percent} de CPU",
+  "details.processes.count": {
+    "one": "{count} proceso",
+    "other": "{count} procesos"
+  },
+  "details.processes.colProgram": "Programa",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "Procesos",
+  "details.processes.endDenied": "Windows no permitió finalizar {name}",
+  "details.processes.endDeniedWhy": "Es un proceso del sistema, protegido o de administrador, que solo el Administrador de tareas ejecutado como administrador puede finalizar."
 }

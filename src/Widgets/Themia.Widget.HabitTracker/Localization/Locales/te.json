@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}, {when} పూర్తి కాలేదు",
   "widgetsB.habits.untitled": "పేరులేని అలవాటు",
   "widgetsB.settings.habits.dataFolder.desc": "అలవాట్ల జాబితాలు ఈ PCలో habits.jsonలో ఉంచబడతాయి",
-  "widgetsB.settings.habits.dataFolder.label": "డేటా ఫోల్డర్"
+  "widgetsB.settings.habits.dataFolder.label": "డేటా ఫోల్డర్",
+  "habitTracker.runBest": "{units}, ఇప్పటివరకు ఉత్తమ వరుస",
+  "habitTracker.styleWeek": "వారం",
+  "habitTracker.styleRun": "వరుస",
+  "habitTracker.styleChecks": "పెద్ద టిక్‌లు"
 }

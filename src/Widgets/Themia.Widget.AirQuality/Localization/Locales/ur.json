@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "ہوا کے معیار کا اشاریہ اور اس کی سطح",
+  "online.air.index.eu": "یورپی اشاریہ",
+  "online.air.index.us": "امریکی اشاریہ",
   "online.air.label": "ہوا کا معیار",
-  "online.air.settings.index.auto": "خودکار: یورپ میں یورپی",
+  "online.air.settings.index.auto": "خودکار (مقام کے لحاظ سے)",
   "online.air.settings.index.european": "یورپی (EAQI)",
   "online.air.settings.index.label": "اشاریہ",
-  "online.air.settings.index.us": "امریکی (AQI)"
+  "online.air.settings.index.us": "امریکی (AQI)",
+  "online.air.short": "ہوا"
 }

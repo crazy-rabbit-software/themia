@@ -1,8 +1,4 @@
 {
-  "$englishOnly": [
-    "widgetsC.visualizer.unavailableShort",
-    "widgetsC.visualizer.unavailableLeast"
-  ],
   "styles.audioVisualizer.bars": "Bars",
   "styles.audioVisualizer.desc": "Whatever this PC plays, as a moving wave, bars or a ring",
   "styles.audioVisualizer.label": "Audio visualizer",

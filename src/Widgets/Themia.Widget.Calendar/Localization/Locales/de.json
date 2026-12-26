@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "Erster Tag der Woche ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "Füge ein Konto hinzu, um deinen Kalender zu sehen"
+  "calendar.setup.sentence": "Füge ein Konto hinzu, um deinen Kalender zu sehen",
+  "calendar.yearNumbers": "Tageszahlen",
+  "styles.calendar.events": "Termine",
+  "styles.calendar.strip": "Wochenstreifen",
+  "calendar.board.doneShort": "Fertig",
+  "calendar.board.nothing": "Heute nichts",
+  "calendar.board.freeDay": "Frei",
+  "calendar.desc.month": "Die Tage des Monats mit deinen Terminen und Geburtstagen",
+  "calendar.desc.week": "Die Tage der Woche mit deinen Terminen, ihren Zeiten und Namen",
+  "calendar.desc.strip": "Wie lange jeder Tag der Woche belegt ist",
+  "calendar.desc.day": "Die Termine eines Tages der Reihe nach, mit „Teilnehmen“ für Onlinebesprechungen",
+  "calendar.desc.year": "Die zwölf Monate des Jahres",
+  "calendar.desc.agenda": "Was ansteht, Tag für Tag",
+  "calendar.head.today": {
+    "one": "{count} Termin heute",
+    "other": "{count} Termine heute"
+  },
+  "calendar.week": "Woche {number}",
+  "calendar.daysLeft": {
+    "one": "noch {count} Tag",
+    "other": "noch {count} Tage"
+  },
+  "calendar.nextAt": "Nächster um {time}",
+  "calendar.nextShort": "Nächster {time}",
+  "calendar.nextUntil": "nächster {when}",
+  "calendar.nothingUntil": "Nichts bis {day}",
+  "calendar.freeToday": "Heute frei",
+  "calendar.free": "frei",
+  "calendar.nothingPlanned": "Nichts geplant",
+  "calendar.daysShort": "{count} T.",
+  "calendar.comingAllDay": "Bevorstehend, ganztägig",
+  "calendar.birthdayWhen": "Geburtstag · {when}",
+  "styles.calendar.blocks": "Blöcke",
+  "styles.calendar.names": "Mit Namen",
+  "calendar.day.joinOnly.label": "Nur Onlinebesprechungen",
+  "calendar.hours.from": "Tag beginnt um",
+  "calendar.hours.to": "Tag endet um",
+  "calendar.shownDays": "Wochentage"
 }

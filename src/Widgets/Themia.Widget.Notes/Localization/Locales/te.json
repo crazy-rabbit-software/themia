@@ -2,9 +2,15 @@
   "common.cut": "కత్తిరించు",
   "common.paste": "అతికించు",
   "notes.deleteTitle": "గమనికను తొలగించు",
+  "notes.deleted": "ఈ గమనిక తొలగించబడింది",
+  "notes.deletedShort": "తొలగించబడింది",
+  "notes.edited": "{when} సవరించబడింది",
+  "notes.editedYesterday": "నిన్న సవరించబడింది",
+  "notes.notSavedTrying": "సేవ్ కాలేదు, మళ్లీ ప్రయత్నిస్తోంది",
   "notes.namePlaceholder": "గమనిక శీర్షిక",
   "notes.newName": "కొత్త గమనిక",
   "notes.newNote": "కొత్త గమనిక",
+  "notes.openLink": "లింక్‌ను తెరువు",
   "notes.placeholder": "మీ గమనికలను ఇక్కడ టైప్ చేయండి...",
   "widget.notes.fmt.bold": "బోల్డ్",
   "widget.notes.fmt.bullet": "బుల్లెట్ జాబితా",
@@ -17,18 +23,28 @@
   "widget.notes.label": "గమనికలు",
   "widgetsA.catalog.notes.description": "ఈ మెషీన్‌లో ఉంచిన గమనిక",
   "widgetsC.notes.chooseNote": "గమనికను ఎంచుకోండి",
-  "widgetsC.notes.deleteConfirmBody": "\"{name}\" దీన్ని చూపించే ప్రతి విడ్జెట్ కోసం ఈ PC నుండి తొలగించబడుతుంది. దాని వచనాన్ని తిరిగి పొందడం సాధ్యం కాదు.",
+  "widgetsC.notes.deleteConfirmBody": "\"{name}\" ఈ PC నుండి, దాన్ని చూపించే ప్రతి విడ్జెట్ నుండి తొలగించబడుతుంది. దాని వచనాన్ని తిరిగి పొందడం సాధ్యం కాదు.",
   "widgetsC.notes.deleteConfirmTitle": "ఈ గమనికను తొలగించాలా?",
   "widgetsC.notes.deleteNoteEllipsis": "గమనికను తొలగించు…",
   "widgetsC.notes.editor.headingTip": "శీర్షిక (H1, H2, H3, బాడీ)",
   "widgetsC.notes.editor.redo": "మళ్లీ చేయి",
   "widgetsC.notes.editor.undo": "రద్దు చేయి",
+  "widgetsC.notes.moreOptions": "మరిన్ని ఎంపికలు",
   "widgetsC.notes.renameEllipsis": "పేరు మార్చు…",
   "widgetsC.notes.settings.clear.confirmBody": "దీనిలో వ్రాసిన ప్రతిదీ తొలగించబడుతుంది. దీన్ని రద్దు చేయడం సాధ్యం కాదు.",
+  "widgetsC.notes.settings.clear.nothing": "గమనిక ఖాళీగా ఉంది",
   "widgetsC.notes.settings.clear.label": "గమనికను క్లియర్ చేయి",
   "widgetsC.notes.settings.noNotes": "ఈ PCలో ఇంకా గమనికలు లేవు.",
   "widgetsC.notes.settings.note": "గమనిక",
   "widgetsC.notes.settings.shownDeleted": "ఈ విడ్జెట్ చూపించిన గమనిక తొలగించబడింది. మరొకదాన్ని ఎంచుకోండి, లేదా కొత్తది సృష్టించండి.",
   "widgetsC.notes.unavailable": "గమనికలు అందుబాటులో లేవు.",
-  "widgetsC.notes.unreadable": "ఈ గమనికను చదవడం సాధ్యం కాలేదు."
+  "widgetsC.notes.unreadable": "ఈ గమనికను చదవడం సాధ్యం కాలేదు.",
+  "notes.left": {
+    "one": "{count} మిగిలింది",
+    "other": "{count} మిగిలాయి"
+  },
+  "notes.head.count": {
+    "one": "{count} గమనిక",
+    "other": "{count} గమనికలు"
+  }
 }

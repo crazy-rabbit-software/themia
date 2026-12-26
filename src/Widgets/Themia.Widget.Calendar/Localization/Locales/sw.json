@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "Siku ya kwanza ya wiki ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "Ongeza akaunti ili kuonyesha kalenda yako"
+  "calendar.setup.sentence": "Ongeza akaunti ili kuonyesha kalenda yako",
+  "calendar.yearNumbers": "Nambari za siku",
+  "styles.calendar.events": "Matukio",
+  "styles.calendar.strip": "Ukanda wa wiki",
+  "calendar.board.doneShort": "Imekamilika",
+  "calendar.board.nothing": "Hakuna kitu leo",
+  "calendar.board.freeDay": "Huru",
+  "calendar.desc.month": "Siku za mwezi pamoja na matukio yako na siku za kuzaliwa",
+  "calendar.desc.week": "Siku za wiki pamoja na matukio yako, nyakati na majina yake",
+  "calendar.desc.strip": "Muda ambao kila siku ya wiki ina shughuli",
+  "calendar.desc.day": "Matukio ya siku moja kwa mpangilio wa muda, pamoja na Jiunge kwa mikutano ya mtandaoni",
+  "calendar.desc.year": "Miezi kumi na miwili ya mwaka",
+  "calendar.desc.agenda": "Yanayokuja, siku kwa siku",
+  "calendar.head.today": {
+    "one": "Tukio {count} leo",
+    "other": "Matukio {count} leo"
+  },
+  "calendar.week": "Wiki ya {number}",
+  "calendar.daysLeft": {
+    "one": "imebaki siku {count}",
+    "other": "zimebaki siku {count}"
+  },
+  "calendar.nextAt": "Linalofuata saa {time}",
+  "calendar.nextShort": "Linalofuata {time}",
+  "calendar.nextUntil": "linalofuata {when}",
+  "calendar.nothingUntil": "Hakuna kitu hadi {day}",
+  "calendar.freeToday": "Huna shughuli leo",
+  "calendar.free": "huru",
+  "calendar.nothingPlanned": "Hakuna kilichopangwa",
+  "calendar.daysShort": "{count}si",
+  "calendar.comingAllDay": "Linakuja, siku nzima",
+  "calendar.birthdayWhen": "siku ya kuzaliwa · {when}",
+  "styles.calendar.blocks": "Bloku",
+  "styles.calendar.names": "Pamoja na majina",
+  "calendar.day.joinOnly.label": "Mikutano ya mtandaoni tu",
+  "calendar.hours.from": "Siku huanza saa",
+  "calendar.hours.to": "Siku huisha saa",
+  "calendar.shownDays": "Siku za wiki"
 }

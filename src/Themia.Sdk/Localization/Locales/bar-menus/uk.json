@@ -5,6 +5,7 @@
   "barMenus.viewBar": "Панель виглядів",
   "barMenus.viewBar.position": "Розташування",
   "barMenus.viewBar.size": "Розмір",
+  "barMenus.viewBar.onBar": "Вигляди на панелі",
   "barMenus.view.deleteQuestion": "Видалити «{name}»?",
   "barMenus.view.deleteDetail": "Його віджети зникнуть разом із ним ({widgets}). Скасування поверне все."
 }

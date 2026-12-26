@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "buong araw",
+  "schedule.birthday": "Kaarawan ni {name}",
+  "schedule.calendar": "Kalendaryong {name}",
+  "schedule.days": {
+    "one": "{count} araw",
+    "other": "{count} araw"
+  },
+  "schedule.doneAt": "natapos nang {time}",
+  "schedule.ended": "tapos na",
+  "schedule.events": {
+    "one": "{count} event",
+    "other": "{count} event"
+  },
+  "schedule.free": "{time} libre",
+  "schedule.freeUntil": "libre hanggang {time}",
+  "schedule.in": "sa loob ng {duration}",
+  "schedule.join": "Sumali",
+  "schedule.left": "{count} na lang",
+  "schedule.now": "ngayon",
+  "schedule.nowLeft": "Ngayon, {time} na lang",
+  "schedule.overlaps": "May kasabay",
+  "schedule.overlapsShort": "may kasabay",
+  "schedule.turns": "Magiging {age} na si {name}",
+  "schedule.until": "hanggang {day}"
+}

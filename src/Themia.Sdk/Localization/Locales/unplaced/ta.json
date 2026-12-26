@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "வைக்கப்படாத ஐகான்கள்",
+  "unplaced.page.title": "{view} இல் இல்லாதவை",
+  "unplaced.page.search": "ஐகான்களைத் தேடு",
+  "unplaced.badge": {
+    "one": "{count} டெஸ்க்டாப் ஐகான் இந்தக் காட்சியில் இல்லை",
+    "other": "{count} டெஸ்க்டாப் ஐகான்கள் இந்தக் காட்சியில் இல்லை"
+  }
+}

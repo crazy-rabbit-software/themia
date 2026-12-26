@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "Schermtijd per app",
+  "screenTimeApps.desc": "De apps waar je schermtijd naartoe ging, meest gebruikte eerst",
+  "screenTimeApps.short": "Apps",
+  "screenTimeApps.styleBars": "Pictogrammen en balken",
+  "screenTimeApps.styleColumns": "Kolommen",
+  "screenTimeApps.styleSplit": "Eén verdeelde balk",
+  "screenTimeApps.styleGauge": "Verdeelde meter",
+  "screenTimeApps.styleAreas": "Vlakken"
 }

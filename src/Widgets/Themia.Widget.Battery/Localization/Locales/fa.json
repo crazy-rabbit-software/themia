@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "سطح شارژ",
-  "widget.battery.label": "باتری"
+  "widget.battery.label": "باتری",
+  "battery.lead.left": "{time} مانده",
+  "battery.lead.toFull": "{time} تا پر شدن",
+  "battery.context.lastsUntil": "تا {time} دوام دارد",
+  "battery.context.until": "تا {time}",
+  "battery.context.fullAt": "پر در {time}",
+  "battery.context.full": "پر {time}",
+  "battery.small.fullIn": "پر تا {time} دیگر",
+  "battery.state.pluggedIn": "وصل به برق",
+  "battery.aside.used": "{percent} مصرف شد",
+  "battery.aside.gained": "{percent} افزوده شد"
 }

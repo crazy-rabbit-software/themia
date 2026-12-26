@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "Saa za ziada",
+  "stocks.menu.useTyped": "Tumia “{symbol}”",
   "stocks.setup": "Chagua alama",
   "stocks.tab.symbols": "Alama",
   "stocks.timeframe": "Kipindi cha muda",

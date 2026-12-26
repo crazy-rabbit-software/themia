@@ -1,1 +1,9 @@
-{}
+{
+  "text.label": "Tekst",
+  "text.desc": "Je eigen woorden, groot of klein",
+  "text.why": "Je tekst toevoegen",
+  "text.weight": "Dikte",
+  "text.semibold": "Halfvet",
+  "text.regular": "Normaal",
+  "text.sample": "Terug om 14:00\nLunch, daarna de tandarts."
+}

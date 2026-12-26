@@ -10,5 +10,11 @@
   "widgetsC.rss.settings.source.label": "Mostra fonte",
   "widgetsC.rss.settings.preview.label": "Mostra anteprima",
   "widgetsC.rss.settings.date.label": "Mostra data",
-  "widgetsC.rss.menu.address": "Indirizzo"
+  "widgetsC.rss.menu.address": "Indirizzo",
+  "rss.head.title": "Notizie",
+  "rss.phrase.today": "{count} oggi",
+  "rss.head.headlines": {
+    "one": "{count} titolo",
+    "other": "{count} titoli"
+  }
 }

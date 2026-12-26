@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "Pulsante di alimentazione",
+  "power.kind.desc": "Arresta, riavvia, sospende, blocca o disconnette con un clic",
+  "power.action.label": "Azione",
   "widgetsC.power.desc.shutdown": "Chiude tutte le app e spegne il PC",
   "power.action.shutdown": "Arresta",
   "widgetsC.power.desc.restart": "Chiude tutte le app e riavvia Windows",

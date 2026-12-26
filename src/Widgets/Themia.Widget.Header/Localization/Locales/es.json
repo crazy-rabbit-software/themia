@@ -1,2 +1,10 @@
 {
+  "header.label": "Encabezado",
+  "header.desc": "Un título sobre tus widgets",
+  "header.title": "Título",
+  "header.titleDefault": "Título",
+  "header.caption": "Subtítulo",
+  "header.icon": "Icono",
+  "header.noIcon": "Ninguno",
+  "header.sampleTitle": "Mi día"
 }

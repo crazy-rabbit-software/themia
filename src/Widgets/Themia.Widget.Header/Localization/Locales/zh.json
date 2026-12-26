@@ -1,2 +1,10 @@
 {
+  "header.label": "标题",
+  "header.desc": "小组件上方的标题",
+  "header.title": "标题",
+  "header.titleDefault": "标题",
+  "header.caption": "说明文字",
+  "header.icon": "图标",
+  "header.noIcon": "无",
+  "header.sampleTitle": "我的一天"
 }

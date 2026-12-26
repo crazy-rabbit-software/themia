@@ -2,7 +2,21 @@
   "mixer.cfg.activeLabel": "Mga app lang na tumutugtog ngayon",
   "mixer.cfg.iconsLabel": "Mga icon ng app",
   "mixer.cfg.systemLabel": "Mga tunog ng system",
+  "mixer.countPlaying": {
+    "one": "{count} tumutugtog",
+    "other": "{count} tumutugtog"
+  },
   "mixer.empty": "Walang app na nagpapatugtog ng audio",
+  "mixer.head.playing": {
+    "one": "{count} app ang tumutugtog",
+    "other": "{count} app ang tumutugtog"
+  },
+  "mixer.noOutput": "Walang output",
+  "mixer.noSound": "Walang tunog",
+  "mixer.noneShort": "Walang app na tumutugtog",
+  "mixer.notAvailable": "Hindi available",
+  "mixer.notConnected": "Hindi nakakonekta",
+  "mixer.playingWord": "tumutugtog",
   "mixer.systemSounds": "Mga tunog ng system",
   "mixer.unknownApp": "Hindi kilalang app",
   "widgetsA.catalog.mixer.description": "Volume para sa bawat app na nagpapatugtog",

@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "ಐಟಂ ಹಿನ್ನೆಲೆ",
   "shell.items.text": "ಐಟಂ ಪಠ್ಯದ ಬಣ್ಣ",
   "shell.fill.transparent": "ಪಾರದರ್ಶಕ",
   "shell.fill.opacity": "ಅಪಾರದರ್ಶಕತೆ",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "ಹಿನ್ನೆಲೆ ಚಿತ್ರ",
+  "shell.fill.imageChoose": "ಚಿತ್ರ ಆಯ್ಕೆಮಾಡು…",
+  "shell.fill.imageRemove": "ಚಿತ್ರ ತೆಗೆದುಹಾಕು",
+  "shell.ground.card": "ಕಾರ್ಡ್",
+  "shell.ground.needsCard": "ಲೇಔಟ್ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಹಿನ್ನೆಲೆಯನ್ನು ಕಾರ್ಡ್‌ಗೆ ಹೊಂದಿಸಬೇಕು",
+  "shell.ground.noCards": "ವಿಜೆಟ್ ಹಿನ್ನೆಲೆ ಪಾರದರ್ಶಕವಾಗಿದೆ: ಯಾವುದೇ ಕಾರ್ಡ್ ಇಲ್ಲ"
 }

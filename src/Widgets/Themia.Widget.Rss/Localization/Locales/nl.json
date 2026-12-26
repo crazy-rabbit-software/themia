@@ -10,5 +10,11 @@
   "widgetsC.rss.settings.source.label": "Bron weergeven",
   "widgetsC.rss.settings.preview.label": "Voorbeeld weergeven",
   "widgetsC.rss.settings.date.label": "Datum weergeven",
-  "widgetsC.rss.menu.address": "Adres"
+  "widgetsC.rss.menu.address": "Adres",
+  "rss.head.title": "Nieuws",
+  "rss.phrase.today": "{count} vandaag",
+  "rss.head.headlines": {
+    "one": "{count} nieuwskop",
+    "other": "{count} nieuwskoppen"
+  }
 }

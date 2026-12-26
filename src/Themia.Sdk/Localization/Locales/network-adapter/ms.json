@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "Penyesuai",
+  "networkAdapter.automatic": "Automatik",
+  "networkAdapter.notConnected": "{adapter} (tidak disambungkan)",
+  "networkAdapter.gone": "{adapter} tidak disambungkan",
+  "networkAdapter.goneUnnamed": "Penyesuai yang dipilih tidak disambungkan",
+  "networkAdapter.unnamed": "Penyesuai"
+}

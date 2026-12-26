@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "Sprache suchen",
   "settingsMenu.exportSettings": "Einstellungen exportieren",
   "settingsMenu.importSettings": "Einstellungen importieren",
+  "settingsMenu.exportHolds": "Ansichten, Widgets und Einstellungen, keine Konten oder Notizen.",
+  "settingsMenu.importReplaces": "Das ersetzt deine aktuellen Einstellungen: alle Ansichten und Widgets, das Erscheinungsbild und die Optionen.",
   "settingsMenu.resetAll": "Alle Einstellungen zurücksetzen…",
   "settingsMenu.reset": "Zurücksetzen",
   "settingsMenu.exported": "Gespeichert als {file}",

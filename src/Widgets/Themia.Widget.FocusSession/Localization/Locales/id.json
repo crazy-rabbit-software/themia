@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "Durasi",
   "panels.focus.quietLabel": "Aktifkan Jangan ganggu",
   "panels.focus.start": "Mulai",
-  "panels.focus.windows": "Sesi fokus Windows sedang berjalan"
+  "panels.focus.windows": "Sesi fokus Windows sedang berjalan",
+  "focusSession.short": "Fokus",
+  "focusSession.windowsShort": "Aktif di Windows",
+  "focusSession.ends": "Berakhir {time}",
+  "focusSession.until": "Hingga {time}",
+  "focusSession.untilNotMuted": "Hingga {time}, tidak dibisukan",
+  "focusSession.notMuted": "Tidak dibisukan",
+  "focusSession.wouldEnd": "Akan berakhir {time}"
 }

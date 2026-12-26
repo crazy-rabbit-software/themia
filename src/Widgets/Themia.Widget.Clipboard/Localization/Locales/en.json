@@ -1,5 +1,4 @@
 {
-  "$englishOnly": ["clipboard.head.entries"],
   "clipboard.clearHistory": "Clear history",
   "clipboard.head.entries": {
     "one": "{count} item",

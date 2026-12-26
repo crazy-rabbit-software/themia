@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "電源按鈕",
+  "power.kind.desc": "按一下即可關機、重新啟動、睡眠、鎖定或登出",
+  "power.action.label": "動作",
   "widgetsC.power.desc.shutdown": "關閉所有應用程式並關閉電腦",
   "power.action.shutdown": "關機",
   "widgetsC.power.desc.restart": "關閉所有應用程式並重新啟動 Windows",

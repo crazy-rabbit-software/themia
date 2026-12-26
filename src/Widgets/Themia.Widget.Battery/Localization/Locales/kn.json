@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "ಚಾರ್ಜ್ ಮಟ್ಟ",
-  "widget.battery.label": "ಬ್ಯಾಟರಿ"
+  "widget.battery.label": "ಬ್ಯಾಟರಿ",
+  "battery.lead.left": "{time} ಉಳಿದಿದೆ",
+  "battery.lead.toFull": "ಪೂರ್ಣವಾಗಲು {time}",
+  "battery.context.lastsUntil": "{time} ವರೆಗೆ ಬಾಳುತ್ತದೆ",
+  "battery.context.until": "{time} ವರೆಗೆ",
+  "battery.context.fullAt": "{time} ಕ್ಕೆ ಪೂರ್ಣ",
+  "battery.context.full": "ಪೂರ್ಣ {time}",
+  "battery.small.fullIn": "{time} ನಲ್ಲಿ ಪೂರ್ಣ",
+  "battery.state.pluggedIn": "ಪ್ಲಗ್ ಇನ್ ಆಗಿದೆ",
+  "battery.aside.used": "{percent} ಬಳಕೆಯಾಗಿದೆ",
+  "battery.aside.gained": "{percent} ಹೆಚ್ಚಾಗಿದೆ"
 }

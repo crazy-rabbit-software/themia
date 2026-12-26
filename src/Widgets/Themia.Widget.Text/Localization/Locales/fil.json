@@ -1,1 +1,9 @@
-{}
+{
+  "text.label": "Text",
+  "text.desc": "Sarili mong mga salita, malaki man o maliit",
+  "text.why": "Idagdag ang mga salita mo",
+  "text.weight": "Kapal",
+  "text.semibold": "Semibold",
+  "text.regular": "Regular",
+  "text.sample": "Babalik nang 14:00\nTanghalian, saka dentista."
+}

@@ -2,7 +2,21 @@
   "mixer.cfg.activeLabel": "ਸਿਰਫ਼ ਹੁਣ ਚੱਲ ਰਹੀਆਂ ਐਪਾਂ",
   "mixer.cfg.iconsLabel": "ਐਪ ਆਈਕਨ",
   "mixer.cfg.systemLabel": "ਸਿਸਟਮ ਧੁਨੀਆਂ",
+  "mixer.countPlaying": {
+    "one": "{count} ਚੱਲ ਰਹੀ",
+    "other": "{count} ਚੱਲ ਰਹੀਆਂ"
+  },
   "mixer.empty": "ਕੋਈ ਐਪ ਆਡੀਓ ਨਹੀਂ ਚਲਾ ਰਹੀ",
+  "mixer.head.playing": {
+    "one": "{count} ਐਪ ਚੱਲ ਰਹੀ",
+    "other": "{count} ਐਪਾਂ ਚੱਲ ਰਹੀਆਂ"
+  },
+  "mixer.noOutput": "ਕੋਈ ਆਉਟਪੁੱਟ ਨਹੀਂ",
+  "mixer.noSound": "ਕੋਈ ਧੁਨੀ ਨਹੀਂ",
+  "mixer.noneShort": "ਕਿਸੇ ਐਪ ਦੀ ਧੁਨੀ ਨਹੀਂ",
+  "mixer.notAvailable": "ਉਪਲਬਧ ਨਹੀਂ",
+  "mixer.notConnected": "ਕਨੈਕਟ ਨਹੀਂ ਹੈ",
+  "mixer.playingWord": "ਚੱਲ ਰਹੀ",
   "mixer.systemSounds": "ਸਿਸਟਮ ਧੁਨੀਆਂ",
   "mixer.unknownApp": "ਅਣਜਾਣ ਐਪ",
   "widgetsA.catalog.mixer.description": "ਧੁਨੀ ਚਲਾਉਣ ਵਾਲੀ ਹਰ ਐਪ ਲਈ ਆਵਾਜ਼",

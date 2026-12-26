@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "現在地を使用",
+  "shell.place.myLocation": "現在地",
+  "shell.place.deviceLocating": "現在地を検索しています…",
+  "shell.place.deviceDenied": "Windows の設定で位置情報がオフになっています",
+  "shell.place.deviceUnavailable": "Windows は現在、位置情報を取得できません",
+  "shell.place.deviceSettings": "位置情報の設定"
+}

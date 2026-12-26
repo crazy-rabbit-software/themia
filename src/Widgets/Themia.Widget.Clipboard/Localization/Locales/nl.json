@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "Geschiedenis wissen",
+  "clipboard.head.entries": {
+    "one": "{count} item",
+    "other": "{count} items"
+  },
   "widgetsA.catalog.clipboard.description": "Wat je onlangs hebt gekopieerd",
   "widgetsA.catalog.clipboard.label": "Klembord",
   "widgetsA.clipboard.clearConfirm.body": "Alles in deze lijst wordt vergeten. Dit kan niet ongedaan worden gemaakt en het verandert niets aan wat nu op het klembord staat.",

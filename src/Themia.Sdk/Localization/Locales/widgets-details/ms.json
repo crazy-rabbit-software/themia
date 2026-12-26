@@ -64,9 +64,14 @@
   "details.gpu.shared": "Memori dikongsi",
   "details.gpu.temperature": "Suhu",
   "details.gpu.fan": "Kipas",
-  "details.gpu.clock": "Jam GPU",
-  "details.gpu.memoryClock": "Jam memori",
+  "details.gpu.clock": "Kelajuan GPU",
+  "details.gpu.memoryClock": "Kelajuan memori",
   "details.settings.gpu.adapter.label": "Penyesuai",
+  "details.cpu.speed": "Kelajuan",
+  "details.memory.inUse": "Digunakan",
+  "details.gpu.dedicated": "Memori khusus",
+  "details.network.download": "Muat turun",
+  "details.battery.status": "Status",
   "details.gpu.adapterMissing": "Penyesuai grafik yang dipilih tiada di sini",
   "details.gpu.noAdapter": "Tiada penyesuai grafik untuk dibaca",
   "details.disk.drive": "Pemacu",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "Kapasiti",
   "details.drive.fileSystem": "Sistem fail",
   "details.drive.free": "Kosong",
-  "details.drive.used": "Digunakan"
+  "details.drive.used": "Digunakan",
+  "details.drive.type": "Jenis"
 }

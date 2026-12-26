@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "Acțiuni",
   "widgetPrefs.updates.feeds": "Fluxuri de știri",
   "widgetPrefs.updates.accounts": "E-mail, calendare și activități",
+  "widgetPrefs.updates.allWeather": "Toate widgeturile meteo",
+  "widgetPrefs.updates.allMarkets": "Toate widgeturile pentru acțiuni",
+  "widgetPrefs.updates.allFeeds": "Toate widgeturile pentru fluxuri de știri",
+  "widgetPrefs.updates.allAccounts": "Toate widgeturile pentru e-mail, calendar și activități",
   "widgetPrefs.updates.everyHours": {
     "one": "La fiecare {count} oră",
     "few": "La fiecare {count} ore",

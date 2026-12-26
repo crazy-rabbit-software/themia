@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "ഒരു ഡ്രൈവിന്റെ ഇടവും ഫയൽ സിസ്റ്റവും, മാപ്പ് ചെയ്ത ഡ്രൈവുകളും",
-  "drives.drive.label": "ഡ്രൈവ്"
+  "drives.drive.label": "ഡ്രൈവ്",
+  "drives.usbStick.label": "USB സ്റ്റിക്ക്",
+  "drives.usbStick.desc": "ഒരു USB സ്റ്റിക്കോ കാർഡോ എക്‌സ്‌റ്റേണൽ ഡിസ്‌ക്കോ: അതിന്റെ ഇടം, പുറത്തെടുക്കാനുള്ള ബട്ടണോടെ",
+  "drives.networkDrive.label": "നെറ്റ്‌വർക്ക് ഡ്രൈവ്",
+  "drives.networkDrive.desc": "മാപ്പ് ചെയ്ത ഒരു നെറ്റ്‌വർക്ക് ഡ്രൈവ്: അതിന്റെ ഇടം, അല്ലെങ്കിൽ എത്താനാവാത്തതിന്റെ കാരണം",
+  "drives.nothingPlugged": "ഒന്നും ഘടിപ്പിച്ചിട്ടില്ല",
+  "drives.noShare": "നെറ്റ്‌വർക്ക് ഡ്രൈവില്ല",
+  "drives.first": "ലഭ്യമായ ആദ്യത്തേത്",
+  "drives.shows": "കാണിക്കുന്നത്",
+  "drive.lead.free": "{space} ഒഴിവ്",
+  "drive.context.of": "{space}-ൽ",
+  "drive.used.alone": "ഉപയോഗിച്ചു",
+  "drive.context.used": "{space} ഉപയോഗിച്ചു"
 }

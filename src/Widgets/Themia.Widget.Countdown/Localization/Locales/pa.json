@@ -1,5 +1,5 @@
 {
-  "countdown.setup": "ਗਿਣਤੀ ਲਈ ਇੱਕ ਤਾਰੀਖ ਚੁਣੋ",
+  "countdown.setup": "ਗਿਣਤੀ ਲਈ ਇੱਕ ਮਿਤੀ ਚੁਣੋ",
   "widget.countdown.label": "ਕਾਊਂਟਡਾਊਨ",
   "widgetsA.catalog.countdown.description": "ਤੁਹਾਡੀ ਕਿਸੇ ਖ਼ਾਸ ਮਿਤੀ ਤੱਕ ਬਾਕੀ ਸਮਾਂ",
   "widgetsA.countdown.dateTime": "{date}, {time}",
@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "ਦਿਨ · ਘੰਟੇ · ਮਿੰਟ · ਸਕਿੰਟ",
   "widgetsA.countdown.fullDateTime": "{date} ਨੂੰ {time} ਵਜੇ",
   "widgetsA.countdown.justNow": "ਹੁਣੇ ਹੁਣੇ",
+  "widgetsA.countdown.menu.date": "ਮਿਤੀ",
+  "widgetsA.countdown.menu.nameTooLong": "ਵੱਧ ਤੋਂ ਵੱਧ {max} ਅੱਖਰ",
+  "widgetsA.countdown.menu.time": "ਸਮਾਂ",
   "widgetsA.countdown.settings.format.label": "ਫਾਰਮੈਟ",
   "widgetsA.countdown.settings.name.label": "ਨਾਮ",
   "widgetsA.countdown.untitled": "ਬਿਨਾਂ ਸਿਰਲੇਖ"

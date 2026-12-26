@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "قراءات القرص وكتاباته في الثانية",
-  "widgetsA.catalog.disk.label": "القرص"
+  "widgetsA.catalog.disk.label": "القرص",
+  "widgetsA.catalog.diskRead.description": "قراءات محرك أقراص في الثانية",
+  "widgetsA.catalog.diskRead.label": "قراءة القرص",
+  "widgetsA.catalog.diskWrite.description": "كتابات محرك أقراص في الثانية",
+  "widgetsA.catalog.diskWrite.label": "كتابة القرص",
+  "disk.readMark": "ق",
+  "disk.writeMark": "ك"
 }

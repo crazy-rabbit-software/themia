@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "बैटरी की जानकारी",
   "addMenu.family.driveFacts": "ड्राइव की जानकारी",
   "addMenu.family.sunTimes": "सूर्य के समय",
-  "addMenu.family.moonTimes": "चंद्रमा के समय"
+  "addMenu.family.moonTimes": "चंद्रमा के समय",
+  "addMenu.start": "शुरुआत",
+  "addMenu.widgets": "विजेट",
+  "addMenu.noResults": "“{query}” के लिए कोई परिणाम नहीं"
 }

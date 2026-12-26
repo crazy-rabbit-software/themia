@@ -1,3 +1,26 @@
 {
-  "drives.nothing": "未插入任何设备"
+  "drives.nothing": "未插入任何设备",
+  "drives.head.almostFull": {
+    "other": "{count} 个即将用满"
+  },
+  "drives.head.full": {
+    "other": "{count} 个已满"
+  },
+  "drives.row.free": "{space} 可用",
+  "drives.row.full": "已用 {percent}",
+  "drives.row.disc": "光盘，{size}",
+  "drives.row.reading": "读取 {rate}",
+  "drives.row.writing": "写入 {rate}",
+  "drives.col.full": "已用",
+  "drives.col.size": "大小",
+  "drives.list.label": "驱动器",
+  "drives.list.desc": "电脑的磁盘和光盘，以及各自的空间",
+  "drives.list.none": "没有可显示的驱动器",
+  "drives.list.short": "无驱动器",
+  "drives.sticks.label": "U 盘",
+  "drives.sticks.desc": "每个已插入的 U 盘、存储卡和外部磁盘，可弹出",
+  "drives.shares.label": "网络驱动器",
+  "drives.shares.desc": "每个映射的网络驱动器，及其空间或无法访问的原因",
+  "drives.shares.none": "无网络驱动器",
+  "drives.shows": "显示内容"
 }

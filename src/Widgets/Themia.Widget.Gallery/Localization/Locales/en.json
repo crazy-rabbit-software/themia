@@ -1,10 +1,4 @@
 {
-  "$englishOnly": [
-    "gallery.chooseFolder",
-    "gallery.choosePicture",
-    "gallery.count",
-    "gallery.openOnBing"
-  ],
   "gallery.chooseFolder": "Choose a folder",
   "gallery.choosePicture": "Choose a picture",
   "gallery.count": {

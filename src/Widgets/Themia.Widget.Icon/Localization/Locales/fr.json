@@ -1,3 +1,5 @@
 {
-  "icon.label": "Icône"
+  "icon.label": "Icône",
+  "icon.about": "Une icône de votre choix, avec un nom si vous voulez",
+  "icon.name": "Nom"
 }

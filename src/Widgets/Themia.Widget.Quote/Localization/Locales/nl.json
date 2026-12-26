@@ -4,13 +4,16 @@
   "quote.shuffle": "Willekeurig",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "Een ander citaat tonen",
+  "widgetsC.quote.menu.author": "Auteur…",
   "widgetsC.quote.settings.quotes": "Citaten",
   "widgetsC.quote.settings.emptyList": "Er zijn geen citaten meer. De widget meldt dat totdat er een is toegevoegd.",
   "widgetsC.quote.settings.add.title": "Een citaat toevoegen",
   "widgetsC.quote.settings.textPlaceholder": "Iets wat het herlezen waard is",
   "widgetsC.quote.settings.authorPlaceholder": "Wie het zei",
-  "widgetsC.quote.settings.reshuffle.label": "Opnieuw schudden",
+  "widgetsC.quote.settings.reshuffle.label": "Nieuwe willekeurige volgorde",
   "widgetsC.quote.settings.cadence.manual": "Alleen bij klikken",
   "widgetsC.quote.settings.cadence.hourly": "Elk uur",
-  "widgetsC.quote.settings.cadence.daily": "Elke dag"
+  "widgetsC.quote.settings.cadence.daily": "Elke dag",
+  "quote.copy": "Citaat kopiëren",
+  "quote.none": "Geen citaat"
 }

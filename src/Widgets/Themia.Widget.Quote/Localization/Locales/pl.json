@@ -4,6 +4,7 @@
   "quote.shuffle": "Losuj",
   "widgetsC.quote.quoted": "„{text}”",
   "widgetsC.quote.showAnother": "Pokaż inny cytat",
+  "widgetsC.quote.menu.author": "Autor…",
   "widgetsC.quote.settings.quotes": "Cytaty",
   "widgetsC.quote.settings.emptyList": "Nie ma już cytatów. Widżet będzie to pokazywał, dopóki nie dodasz nowego.",
   "widgetsC.quote.settings.add.title": "Dodaj cytat",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "Przetasuj ponownie",
   "widgetsC.quote.settings.cadence.manual": "Tylko po kliknięciu",
   "widgetsC.quote.settings.cadence.hourly": "Co godzinę",
-  "widgetsC.quote.settings.cadence.daily": "Codziennie"
+  "widgetsC.quote.settings.cadence.daily": "Codziennie",
+  "quote.copy": "Kopiuj cytat",
+  "quote.none": "Brak cytatu"
 }

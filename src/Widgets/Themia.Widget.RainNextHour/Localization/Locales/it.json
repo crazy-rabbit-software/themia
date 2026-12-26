@@ -1,5 +1,11 @@
 {
   "online.rain.label": "Pioggia nella prossima ora",
   "online.rain.desc": "Quando la pioggia inizia o finisce, a passi di {minutes} minuti",
-  "online.rain.outdated": "Nessuna previsione per la prossima ora"
+  "online.rain.outdated": "Nessuna previsione per la prossima ora",
+  "rain.word": "Pioggia",
+  "rain.dry": "Asciutto",
+  "rain.dryForSpan": "Asciutto per {span}",
+  "rain.stopsIn": "Smette tra {span}",
+  "rain.startsIn": "Inizia tra {span}",
+  "rain.orLonger": "{span} o più"
 }

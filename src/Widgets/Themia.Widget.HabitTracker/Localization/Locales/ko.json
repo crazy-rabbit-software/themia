@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}, {when} 완료 안 함",
   "widgetsB.habits.untitled": "제목 없는 습관",
   "widgetsB.settings.habits.dataFolder.desc": "습관 목록은 이 PC의 habits.json에 저장됩니다",
-  "widgetsB.settings.habits.dataFolder.label": "데이터 폴더"
+  "widgetsB.settings.habits.dataFolder.label": "데이터 폴더",
+  "habitTracker.runBest": "{units}, 지금까지 최고 연속 기록",
+  "habitTracker.styleWeek": "주",
+  "habitTracker.styleRun": "연속 기록",
+  "habitTracker.styleChecks": "큰 체크"
 }

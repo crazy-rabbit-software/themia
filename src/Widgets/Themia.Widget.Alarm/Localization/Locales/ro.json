@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}, peste {time}",
   "alarm.desc": "Sună la ora setată, o dată sau în zilele alese",
   "alarm.label": "Alarmă",
-  "alarm.settings.namePlaceholder": "Nume (opțional)",
+  "alarm.menu.nameTooLong": "Număr maxim de caractere: {max}",
+  "alarm.offDays": "Oprită, altfel {days}",
+  "alarm.offEveryDay": "Oprită, altfel zilnic",
+  "alarm.offWeekdays": "Oprită, altfel în zilele lucrătoare",
+  "alarm.offWeekends": "Oprită, altfel în weekend",
+  "alarm.ringingNow": "Sună acum",
   "alarm.settings.name.label": "Nume",
+  "alarm.settings.namePlaceholder": "Nume (opțional)",
   "alarm.settings.on.label": "Activată",
   "alarm.settings.repeat": "Se repetă în",
   "alarm.settings.repeat.desc": "Nicio zi aleasă: sună o singură dată",
@@ -10,7 +17,10 @@
   "alarm.settings.sound.label": "Sunet",
   "alarm.settings.time.label": "Oră",
   "alarm.settings.volume.label": "Volum",
-  "alarm.settings.whileRunning": "Alarmele sună doar cât rulează Themia. Una care vine la rând cât PC-ul e în repaus sună la trezire, dacă asta se întâmplă în cinci minute.",
+  "alarm.settings.whileRunning": "Alarmele sună doar cât rulează Themia. O alarmă a cărei oră vine cât PC-ul e în repaus sună la trezirea lui, dacă aceasta are loc în cel mult cinci minute.",
+  "alarm.snoozeFor": "Amână {duration}",
+  "alarm.snoozed": "Amânată",
+  "alarm.snoozedFirst": "Amânată, a sunat prima dată la {time}",
   "alarm.switchOff": "Dezactivează {name}",
   "alarm.switchOn": "Activează {name}"
 }

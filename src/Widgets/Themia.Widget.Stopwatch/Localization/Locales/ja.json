@@ -8,5 +8,8 @@
   "stopwatch.reset": "リセット",
   "stopwatch.lapNumber": "ラップ {n}",
   "stopwatch.noLaps": "ラップはまだありません",
-  "stopwatch.paused": "一時停止中"
+  "stopwatch.paused": "一時停止中",
+  "stopwatch.lapTime": "ラップ {n}、{time}",
+  "stopwatch.pausedLapTime": "一時停止中、ラップ {n}、{time}",
+  "stopwatch.pausedLap": "一時停止中、ラップ {n}"
 }

@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "مؤشر جودة الهواء ومستواه",
+  "online.air.index.eu": "المؤشر الأوروبي",
+  "online.air.index.us": "المؤشر الأمريكي",
   "online.air.label": "جودة الهواء",
-  "online.air.settings.index.auto": "تلقائي: الأوروبي في أوروبا",
+  "online.air.settings.index.auto": "تلقائي (حسب الموقع)",
   "online.air.settings.index.european": "الأوروبي (EAQI)",
   "online.air.settings.index.label": "المؤشر",
-  "online.air.settings.index.us": "الأمريكي (AQI)"
+  "online.air.settings.index.us": "الأمريكي (AQI)",
+  "online.air.short": "الهواء"
 }

@@ -1,4 +1,8 @@
 {
+  "volume.noOutput": "ไม่มีเอาต์พุต",
+  "volume.notAvailable": "ไม่พร้อมใช้งาน",
+  "volume.notConnected": "ไม่ได้เชื่อมต่อ",
+  "volume.sound": "เสียง",
   "widget.volume.label": "ระดับเสียง",
   "widgetsA.catalog.volume.description": "ระดับเสียงเอาต์พุตหลักและการปิดเสียง",
   "widgetsC.volume.noDevice": "ไม่มีอุปกรณ์เอาต์พุต",
@@ -6,11 +10,14 @@
   "widgetsC.volume.settings.allow.label": "อนุญาตการเปลี่ยนแปลง",
   "widgetsC.volume.settings.keysNote": "คลิกไทล์ แล้วใช้ปุ่มลูกศรหรือ + และ − M ปิดเสียง",
   "widgetsC.volume.unavailable": "เสียงไม่พร้อมใช้งาน",
+  "brightness.noScreen": "ไม่มีหน้าจอ",
+  "brightness.noScreenToDim": "ไม่มีหน้าจอให้หรี่",
+  "brightness.screen": "หน้าจอ",
   "panels.brightness.all": "ทุกหน้าจอ",
   "panels.brightness.desc": "แถบเลื่อนเดียวสำหรับความสว่างของจอแสดงผล",
   "panels.brightness.label": "ความสว่าง",
-  "panels.brightness.none": "ไม่มีความสว่างของจอแสดงผลให้ตั้งค่า",
+  "panels.brightness.none": "ไม่มีหน้าจอที่ปรับความสว่างได้",
   "panels.brightness.own": "เฉพาะหน้าจอที่วิดเจ็ตอยู่",
-  "panels.brightness.ownNone": "ไม่สามารถตั้งค่าความสว่างของจอแสดงผลนี้ได้",
+  "panels.brightness.ownNone": "หน้าจอนี้ปรับความสว่างไม่ได้",
   "panels.brightness.screensLabel": "หน้าจอที่ปรับ"
 }

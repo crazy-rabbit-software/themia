@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "ইতিহাস মুছুন",
+  "clipboard.head.entries": {
+    "one": "{count}টি আইটেম",
+    "other": "{count}টি আইটেম"
+  },
   "widgetsA.catalog.clipboard.description": "সম্প্রতি আপনি যা কপি করেছেন",
   "widgetsA.catalog.clipboard.label": "ক্লিপবোর্ড",
   "widgetsA.clipboard.clearConfirm.body": "এই তালিকার সবকিছু মুছে যাবে। এটি আর ফেরানো যাবে না, এবং এখন ক্লিপবোর্ডে যা আছে তা বদলায় না।",

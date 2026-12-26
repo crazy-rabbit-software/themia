@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "கால அளவு",
+  "weatherGraph.windowHours": "{count} மணிநேரம்",
+  "weatherGraph.windowDays": "{count} நாட்கள்",
+  "groups.recipe.weatherGraphs": "வானிலை வரைபடங்கள்",
+  "groups.recipe.weatherGraphsAbout": "வெப்பநிலை, மழை, UV மணிநேர வாரியாக"
 }

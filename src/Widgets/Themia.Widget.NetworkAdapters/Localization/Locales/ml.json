@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "നിഷ്‌ക്രിയം",
+  "networkAdapters.row.link": "{speed} ലിങ്ക്",
+  "networkAdapters.row.inUse": "{percent} ഉപയോഗത്തിൽ",
+  "networkAdapters.row.session": "ഈ സെഷനിൽ {moved}",
+  "networkAdapters.col.adapter": "അഡാപ്റ്റർ",
+  "networkAdapters.col.received": "സ്വീകരിച്ചത്",
+  "networkAdapters.col.sent": "അയച്ചത്",
+  "networkAdapters.label": "നെറ്റ്‌വർക്ക് അഡാപ്റ്ററുകൾ",
+  "networkAdapters.desc": "ഓരോ അഡാപ്റ്ററിന്റെയും നിരക്ക്, വിലാസം, ലിങ്ക് വേഗത"
 }

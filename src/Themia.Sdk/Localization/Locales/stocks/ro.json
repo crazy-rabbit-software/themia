@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "Program extins",
+  "stocks.menu.useTyped": "Folosește „{symbol}”",
   "stocks.setup": "Alege un simbol",
   "stocks.tab.symbols": "Simbol",
   "stocks.timeframe": "Interval de timp",

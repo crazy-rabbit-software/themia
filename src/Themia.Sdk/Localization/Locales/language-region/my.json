@@ -1,6 +1,6 @@
 {
   "languageRegion.clock": "အချိန် ပုံစံ",
-  "languageRegion.clock12": "{hours} နာရီ",
-  "languageRegion.clock24": "{hours} နာရီ",
+  "languageRegion.clock12": "{hours} နာရီ စနစ်",
+  "languageRegion.clock24": "{hours} နာရီ စနစ်",
   "languageRegion.followWindows": "Windows ({value})"
 }

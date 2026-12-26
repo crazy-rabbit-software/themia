@@ -1,9 +1,12 @@
 {
-  "recycleBin.desc": "Le remplissage de la Corbeille, avec Vider",
+  "recycleBin.desc": "Le remplissage de la Corbeille, avec un bouton pour la vider",
   "recycleBin.items": {
     "one": "{count} élément",
     "other": "{count} éléments"
   },
   "recycleBin.emptyEllipsis": "Vider la Corbeille…",
-  "widgetsC.location.recycleBin": "Corbeille"
+  "widgetsC.location.recycleBin": "Corbeille",
+  "recycleBin.counting": "Calcul…",
+  "recycleBin.emptyWord": "Vide",
+  "recycleBin.short": "Corbeille"
 }

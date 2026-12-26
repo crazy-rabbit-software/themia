@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "Ekran süresi"
+  "screenTime.desc": "Bugün bilgisayarı ne kadar kullandığınız, diğer günlerinizle birlikte",
+  "screenTime.label": "Ekran süresi",
+  "screenTime.short": "Ekran",
+  "screenTime.styleDays": "7 gün",
+  "screenTime.styleBar": "Çubuk",
+  "screenTime.styleUsual": "7 gün ve olağan süre",
+  "screenTime.styleMonth": "30 gün",
+  "screenTime.styleApps": "Uygulamalara bölünmüş günler"
 }

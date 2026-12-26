@@ -4,9 +4,10 @@
   "widgetsB.habits.dotDone": "{period}: gedaan",
   "widgetsB.habits.dotNotDone": "{period}: niet gedaan",
   "widgetsB.habits.empty": "Nog geen gewoonten",
+  "widgetsB.habits.emptyShort": "Geen gewoonten",
   "widgetsB.habits.unavailable": "Gewoonten zijn niet beschikbaar",
   "widgetsB.habits.unreadable": "De gewoontelijsten konden niet worden gelezen",
-  "widgetsB.habits.listDeleted": "Deze gewoontelijst is verwijderd.\nKies een lijst in het menu van deze widget, in de bewerkmodus.",
+  "widgetsB.habits.listDeleted": "Deze gewoontelijst is verwijderd.\nKies een lijst in het menu van deze widget, in de bewerkingsmodus.",
   "widgetsB.settings.habits.addList": "Een lijst toevoegen",
   "widgetsB.settings.habits.customInterval": "Aangepast interval",
   "widgetsB.settings.habits.deleteQuestion": "Deze lijst verwijderen?",
@@ -23,6 +24,6 @@
   "widgetsB.settings.habits.list": "Gewoontelijst",
   "widgetsB.settings.habits.listsUnavailable": "Gewoontelijsten zijn niet beschikbaar.",
   "widgetsB.settings.habits.noLists": "Nog geen gewoontelijsten op deze pc.",
-  "widgetsB.settings.habits.resets.label": "Opnieuw instellen",
+  "widgetsB.settings.habits.resets.label": "Begint opnieuw",
   "widgetsB.settings.habits.untitledList": "Naamloze lijst"
 }

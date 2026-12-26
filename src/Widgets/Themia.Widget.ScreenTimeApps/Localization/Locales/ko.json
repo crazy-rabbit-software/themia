@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "스크린 타임 앱",
+  "screenTimeApps.desc": "스크린 타임을 차지한 앱을 많이 사용한 순으로 표시",
+  "screenTimeApps.short": "앱",
+  "screenTimeApps.styleBars": "아이콘과 막대",
+  "screenTimeApps.styleColumns": "세로 막대",
+  "screenTimeApps.styleSplit": "나눈 막대 하나",
+  "screenTimeApps.styleGauge": "나눈 게이지",
+  "screenTimeApps.styleAreas": "영역"
 }

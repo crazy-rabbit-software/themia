@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "Mga detalye ng baterya",
   "addMenu.family.driveFacts": "Mga detalye ng drive",
   "addMenu.family.sunTimes": "Mga oras ng araw",
-  "addMenu.family.moonTimes": "Mga oras ng buwan"
+  "addMenu.family.moonTimes": "Mga oras ng buwan",
+  "addMenu.start": "Simula",
+  "addMenu.widgets": "Mga widget",
+  "addMenu.noResults": "Walang resulta para sa “{query}”"
 }

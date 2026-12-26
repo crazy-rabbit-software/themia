@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "నిష్క్రియం",
+  "networkAdapters.row.link": "{speed} లింక్",
+  "networkAdapters.row.inUse": "{percent} ఉపయోగంలో",
+  "networkAdapters.row.session": "ఈ సెషన్‌లో {moved}",
+  "networkAdapters.col.adapter": "అడాప్టర్",
+  "networkAdapters.col.received": "స్వీకరించినది",
+  "networkAdapters.col.sent": "పంపినది",
+  "networkAdapters.label": "నెట్‌వర్క్ అడాప్టర్‌లు",
+  "networkAdapters.desc": "ప్రతి అడాప్టర్ రేటు, చిరునామా మరియు లింక్ వేగం"
 }

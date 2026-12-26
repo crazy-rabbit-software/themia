@@ -2,9 +2,15 @@
   "common.cut": "Kes",
   "common.paste": "Yapıştır",
   "notes.deleteTitle": "Notu sil",
+  "notes.deleted": "Bu not silindi",
+  "notes.deletedShort": "Silindi",
+  "notes.edited": "Düzenlendi: {when}",
+  "notes.editedYesterday": "Dün düzenlendi",
+  "notes.notSavedTrying": "Kaydedilmedi, yeniden deneniyor",
   "notes.namePlaceholder": "Not başlığı",
   "notes.newName": "Yeni not",
   "notes.newNote": "Yeni not",
+  "notes.openLink": "Bağlantıyı aç",
   "notes.placeholder": "Notlarınızı buraya yazın...",
   "widget.notes.fmt.bold": "Kalın",
   "widget.notes.fmt.bullet": "Madde işaretli liste",
@@ -23,12 +29,22 @@
   "widgetsC.notes.editor.headingTip": "Başlık (H1, H2, H3, gövde)",
   "widgetsC.notes.editor.redo": "Yinele",
   "widgetsC.notes.editor.undo": "Geri al",
+  "widgetsC.notes.moreOptions": "Diğer seçenekler",
   "widgetsC.notes.renameEllipsis": "Yeniden adlandır…",
   "widgetsC.notes.settings.clear.confirmBody": "İçine yazılan her şey silinir. Bu işlem geri alınamaz.",
+  "widgetsC.notes.settings.clear.nothing": "Not boş",
   "widgetsC.notes.settings.clear.label": "Notu temizle",
   "widgetsC.notes.settings.noNotes": "Bu bilgisayarda henüz not yok.",
   "widgetsC.notes.settings.note": "Not",
   "widgetsC.notes.settings.shownDeleted": "Bu pencere öğesinin gösterdiği not silindi. Başka bir not seçin veya yeni bir not oluşturun.",
   "widgetsC.notes.unavailable": "Notlar kullanılamıyor.",
-  "widgetsC.notes.unreadable": "Bu not okunamadı."
+  "widgetsC.notes.unreadable": "Bu not okunamadı.",
+  "notes.left": {
+    "one": "{count} kaldı",
+    "other": "{count} kaldı"
+  },
+  "notes.head.count": {
+    "one": "{count} not",
+    "other": "{count} not"
+  }
 }

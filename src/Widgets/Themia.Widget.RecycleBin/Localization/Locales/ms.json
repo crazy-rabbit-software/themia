@@ -5,5 +5,8 @@
     "other": "{count} item"
   },
   "recycleBin.emptyEllipsis": "Kosongkan Tong Kitar Semula…",
-  "widgetsC.location.recycleBin": "Tong Kitar Semula"
+  "widgetsC.location.recycleBin": "Tong Kitar Semula",
+  "recycleBin.counting": "Mengira…",
+  "recycleBin.emptyWord": "Kosong",
+  "recycleBin.short": "Tong"
 }

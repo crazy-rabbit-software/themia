@@ -8,5 +8,8 @@
   "stopwatch.reset": "Скинути",
   "stopwatch.lapNumber": "Коло {n}",
   "stopwatch.noLaps": "Ще немає кіл",
-  "stopwatch.paused": "Призупинено"
+  "stopwatch.paused": "Призупинено",
+  "stopwatch.lapTime": "Коло {n}, {time}",
+  "stopwatch.pausedLapTime": "Призупинено, коло {n}, {time}",
+  "stopwatch.pausedLap": "Призупинено, коло {n}"
 }

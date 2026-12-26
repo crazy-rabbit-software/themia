@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "Aplicații după timpul pe ecran",
+  "screenTimeApps.desc": "Aplicațiile în care ai petrecut timpul pe ecran, întâi cele mai folosite",
+  "screenTimeApps.short": "Aplicații",
+  "screenTimeApps.styleBars": "Pictograme și bare",
+  "screenTimeApps.styleColumns": "Coloane",
+  "screenTimeApps.styleSplit": "O bară împărțită",
+  "screenTimeApps.styleGauge": "Cadran împărțit",
+  "screenTimeApps.styleAreas": "Arii"
 }

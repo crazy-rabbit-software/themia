@@ -8,5 +8,8 @@
   "stopwatch.reset": "റീസെറ്റ് ചെയ്യുക",
   "stopwatch.lapNumber": "ലാപ്പ് {n}",
   "stopwatch.noLaps": "ഇതുവരെ ലാപ്പുകളില്ല",
-  "stopwatch.paused": "താൽക്കാലികമായി നിർത്തി"
+  "stopwatch.paused": "താൽക്കാലികമായി നിർത്തി",
+  "stopwatch.lapTime": "ലാപ്പ് {n}, {time}",
+  "stopwatch.pausedLapTime": "നിർത്തി, ലാപ്പ് {n}, {time}",
+  "stopwatch.pausedLap": "നിർത്തി, ലാപ്പ് {n}"
 }

@@ -2,9 +2,20 @@
   "details.catalog.processes.desc": "Programu zenye shughuli nyingi, kwa prosesa au kumbukumbu",
   "details.processes.unavailable": "Windows haikuorodhesha michakato",
   "details.catalog.processes.label": "Michakato mikuu",
-  "details.settings.processes.group.label": "Panga kwa programu",
+  "details.settings.processes.group.label": "Kusanya kwa programu",
   "details.settings.processes.sort.cpu": "Prosesa",
   "details.settings.processes.sort.label": "Panga kwa",
   "details.processes.colMemory": "Kumbukumbu",
-  "details.settings.processes.sort.memory": "Kumbukumbu"
+  "details.settings.processes.sort.memory": "Kumbukumbu",
+  "details.processes.endTask": "Maliza kazi",
+  "details.processes.cpu": "CPU {percent}",
+  "details.processes.count": {
+    "one": "Mchakato {count}",
+    "other": "Michakato {count}"
+  },
+  "details.processes.colProgram": "Programu",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "Michakato",
+  "details.processes.endDenied": "Windows haikuruhusu {name} imalizwe",
+  "details.processes.endDeniedWhy": "Ni mchakato wa mfumo, uliolindwa au wa msimamizi, ambao Kidhibiti cha Kazi kikiendeshwa kama msimamizi pekee kinaweza kuumaliza."
 }

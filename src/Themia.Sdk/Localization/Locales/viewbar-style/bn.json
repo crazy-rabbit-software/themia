@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "লেবেল",
   "shell.viewBar.typeInline": "পাশাপাশি",
   "shell.viewBar.typeSelect": "বাছাই তালিকা",
+  "shell.viewBar.typeDots": "বিন্দু",
+  "shell.viewBar.typeArrows": "আগের ও পরের",
+  "shell.viewBar.typeCycle": "এক বোতাম",
   "shell.viewBar.labelsIconAndText": "আইকন ও লেখা",
   "shell.viewBar.labelsIconOnly": "শুধু আইকন",
   "shell.viewBar.labelsTextOnly": "শুধু লেখা",
-  "shell.viewBar.pickTip": "{name}\nএকটি ভিউ বেছে নিতে ক্লিক করুন"
+  "shell.viewBar.pickTip": "{name}\nএকটি ভিউ বেছে নিতে ক্লিক করুন",
+  "shell.viewBar.previous": "আগের ভিউ",
+  "shell.viewBar.next": "পরের ভিউ",
+  "shell.viewBar.previousTip": "আগের ভিউ: {name}",
+  "shell.viewBar.nextTip": "পরের ভিউ: {name}",
+  "shell.viewBar.cycleTip": "{name}\nপরের ভিউ {next}-এর জন্য ক্লিক করুন\nএকটি ভিউ বেছে নিতে রাইট-ক্লিক করুন"
 }

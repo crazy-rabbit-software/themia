@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "Nada conectado"
+  "drives.nothing": "Nada conectado",
+  "drives.head.almostFull": {
+    "one": "{count} casi llena",
+    "other": "{count} casi llenas"
+  },
+  "drives.head.full": {
+    "one": "{count} llena",
+    "other": "{count} llenas"
+  },
+  "drives.row.free": "{space} libres",
+  "drives.row.full": "{percent} usado",
+  "drives.row.disc": "Disco, {size}",
+  "drives.row.reading": "Leyendo {rate}",
+  "drives.row.writing": "Escribiendo {rate}",
+  "drives.col.full": "Uso",
+  "drives.col.size": "Tamaño",
+  "drives.list.label": "Unidades",
+  "drives.list.desc": "Los discos del equipo, cada uno con su espacio",
+  "drives.list.none": "Ninguna unidad que mostrar",
+  "drives.list.short": "Sin unidades",
+  "drives.sticks.label": "Memorias USB",
+  "drives.sticks.desc": "Todas las memorias USB, tarjetas y discos externos conectados, con Expulsar",
+  "drives.shares.label": "Unidades de red",
+  "drives.shares.desc": "Todas las unidades de red asignadas, con su espacio o por qué no se puede acceder a ellas",
+  "drives.shares.none": "Sin unidad de red",
+  "drives.shows": "Muestra"
 }

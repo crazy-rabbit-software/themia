@@ -2,9 +2,15 @@
   "common.cut": "Cortar",
   "common.paste": "Pegar",
   "notes.deleteTitle": "Eliminar nota",
+  "notes.deleted": "Esta nota se eliminó",
+  "notes.deletedShort": "Eliminada",
+  "notes.edited": "Editada {when}",
+  "notes.editedYesterday": "Editada ayer",
+  "notes.notSavedTrying": "No guardada, reintentando",
   "notes.namePlaceholder": "Título de la nota",
   "notes.newName": "Nueva nota",
   "notes.newNote": "Nueva nota",
+  "notes.openLink": "Abrir vínculo",
   "notes.placeholder": "Escribe aquí tus notas...",
   "widget.notes.fmt.bold": "Negrita",
   "widget.notes.fmt.bullet": "Lista con viñetas",
@@ -23,12 +29,22 @@
   "widgetsC.notes.editor.headingTip": "Encabezado (H1, H2, H3, cuerpo)",
   "widgetsC.notes.editor.redo": "Rehacer",
   "widgetsC.notes.editor.undo": "Deshacer",
+  "widgetsC.notes.moreOptions": "Más opciones",
   "widgetsC.notes.renameEllipsis": "Cambiar nombre…",
   "widgetsC.notes.settings.clear.confirmBody": "Se eliminará todo lo que contiene. No se puede deshacer.",
+  "widgetsC.notes.settings.clear.nothing": "La nota está vacía",
   "widgetsC.notes.settings.clear.label": "Vaciar nota",
   "widgetsC.notes.settings.noNotes": "Aún no hay notas en este equipo.",
   "widgetsC.notes.settings.note": "Nota",
   "widgetsC.notes.settings.shownDeleted": "La nota que mostraba este widget se ha eliminado. Elige otra o crea una nueva.",
   "widgetsC.notes.unavailable": "Las notas no están disponibles.",
-  "widgetsC.notes.unreadable": "No se pudo leer esta nota."
+  "widgetsC.notes.unreadable": "No se pudo leer esta nota.",
+  "notes.left": {
+    "one": "queda {count}",
+    "other": "quedan {count}"
+  },
+  "notes.head.count": {
+    "one": "{count} nota",
+    "other": "{count} notas"
+  }
 }

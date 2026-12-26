@@ -4,6 +4,7 @@
   "widgetsB.habits.dotDone": "{period}: selesai",
   "widgetsB.habits.dotNotDone": "{period}: belum selesai",
   "widgetsB.habits.empty": "Belum ada kebiasaan",
+  "widgetsB.habits.emptyShort": "Tidak ada kebiasaan",
   "widgetsB.habits.unavailable": "Kebiasaan tidak tersedia",
   "widgetsB.habits.unreadable": "Daftar kebiasaan tidak dapat dibaca",
   "widgetsB.habits.listDeleted": "Daftar kebiasaan ini telah dihapus.\nPilih daftar di menu widget ini dalam mode edit.",

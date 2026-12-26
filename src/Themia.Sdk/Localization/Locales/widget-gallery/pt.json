@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "Galeria de widgets",
+  "widgetGallery.categories": "Categorias",
+  "widgetGallery.results": "Resultados",
+  "widgetGallery.hint": "Clique em um widget ou arraste-o para adicionar",
+  "widgetGallery.hintShort": "Clique ou arraste para adicionar",
+  "widgetGallery.cards": "Cartões",
+  "widgetGallery.edit": "Editar galeria",
+  "widgetGallery.editDone": "Concluir edição",
+  "widgetGallery.editSave": "Salvar",
+  "widgetGallery.editUndo": "Desfazer",
+  "widgetGallery.editRedo": "Refazer",
+  "widgetGallery.editAddColumn": "Adicionar coluna",
+  "widgetGallery.editRemoveColumn": "Remover coluna",
+  "widgetGallery.editColumnEdge": "Arraste para definir a largura da coluna",
+  "widgetGallery.editColumnWidth": "Largura da coluna em blocos",
+  "widgetGallery.editNarrower": "Um bloco mais estreita",
+  "widgetGallery.editWider": "Um bloco mais larga",
+  "widgetGallery.editBlocks": {
+    "one": "{count} bloco",
+    "other": "{count} blocos"
+  },
+  "widgetGallery.editAddSection": "Adicionar seção",
+  "widgetGallery.editRemoveSection": "Remover seção",
+  "widgetGallery.editSectionUp": "Mover seção para cima",
+  "widgetGallery.editSectionDown": "Mover seção para baixo",
+  "widgetGallery.editTitle": "Título da seção",
+  "widgetGallery.editAddWidget": "Adicionar widget",
+  "widgetGallery.editRemoveWidget": "Remover widget",
+  "widgetGallery.editResize": "Arraste para redimensionar",
+  "widgetGallery.editNotPlaced": "Ainda não posicionados",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} guia não salva",
+    "other": "{count} guias não salvas"
+  },
+  "widgetGallery.editSaved": "Salvo",
+  "widgetGallery.editNoSource": "O código-fonte não está neste PC"
+}

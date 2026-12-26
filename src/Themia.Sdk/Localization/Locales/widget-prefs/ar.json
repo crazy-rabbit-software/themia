@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "الأسهم",
   "widgetPrefs.updates.feeds": "موجزات الأخبار",
   "widgetPrefs.updates.accounts": "البريد والتقويمات والمهام",
+  "widgetPrefs.updates.allWeather": "كل أدوات الطقس",
+  "widgetPrefs.updates.allMarkets": "كل أدوات الأسهم",
+  "widgetPrefs.updates.allFeeds": "كل أدوات موجزات الأخبار",
+  "widgetPrefs.updates.allAccounts": "كل أدوات البريد والتقويم والمهام",
   "widgetPrefs.updates.everyHours": {
     "zero": "كل {count} ساعة",
     "one": "كل {count} ساعة",

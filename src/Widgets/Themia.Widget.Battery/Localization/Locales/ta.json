@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "சார்ஜ் நிலை",
-  "widget.battery.label": "பேட்டரி"
+  "widget.battery.label": "பேட்டரி",
+  "battery.lead.left": "{time} மீதம்",
+  "battery.lead.toFull": "நிரம்ப {time}",
+  "battery.context.lastsUntil": "{time} வரை நீடிக்கும்",
+  "battery.context.until": "{time} வரை",
+  "battery.context.fullAt": "{time} க்கு நிரம்பும்",
+  "battery.context.full": "நிரம்பும் {time}",
+  "battery.small.fullIn": "{time} இல் நிரம்பும்",
+  "battery.state.pluggedIn": "செருகப்பட்டுள்ளது",
+  "battery.aside.used": "{percent} பயன்படுத்தியது",
+  "battery.aside.gained": "{percent} கூடியது"
 }

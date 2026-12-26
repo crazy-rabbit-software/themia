@@ -6,5 +6,12 @@
   "panels.focus.lengthLabel": "Délka",
   "panels.focus.quietLabel": "Zapnout Nerušit",
   "panels.focus.start": "Spustit",
-  "panels.focus.windows": "Běží relace soustředění ve Windows"
+  "panels.focus.windows": "Běží relace soustředění ve Windows",
+  "focusSession.short": "Soustředění",
+  "focusSession.windowsShort": "Zapnuto ve Windows",
+  "focusSession.ends": "Končí v {time}",
+  "focusSession.until": "Do {time}",
+  "focusSession.untilNotMuted": "Do {time}, neztlumeno",
+  "focusSession.notMuted": "Neztlumeno",
+  "focusSession.wouldEnd": "Skončila by v {time}"
 }

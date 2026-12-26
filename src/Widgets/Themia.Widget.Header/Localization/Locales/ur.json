@@ -1,2 +1,10 @@
 {
+  "header.label": "ہیڈر",
+  "header.desc": "آپ کے ویجیٹس کے اوپر ایک عنوان",
+  "header.title": "عنوان",
+  "header.titleDefault": "عنوان",
+  "header.caption": "ذیلی عنوان",
+  "header.icon": "آئیکن",
+  "header.noIcon": "کوئی نہیں",
+  "header.sampleTitle": "میرا دن"
 }

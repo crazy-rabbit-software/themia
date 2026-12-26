@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "ระดับประจุ",
-  "widget.battery.label": "แบตเตอรี่"
+  "widget.battery.label": "แบตเตอรี่",
+  "battery.lead.left": "เหลือ {time}",
+  "battery.lead.toFull": "อีก {time} จะเต็ม",
+  "battery.context.lastsUntil": "ใช้ได้ถึง {time}",
+  "battery.context.until": "ถึง {time}",
+  "battery.context.fullAt": "เต็มเวลา {time}",
+  "battery.context.full": "เต็ม {time}",
+  "battery.small.fullIn": "เต็มในอีก {time}",
+  "battery.state.pluggedIn": "เสียบปลั๊กอยู่",
+  "battery.aside.used": "ใช้ไป {percent}",
+  "battery.aside.gained": "เพิ่มขึ้น {percent}"
 }

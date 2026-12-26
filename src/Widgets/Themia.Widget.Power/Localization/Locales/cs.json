@@ -1,5 +1,8 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "power.kind.label": "Tlačítko napájení",
+  "power.kind.desc": "Jedním kliknutím vypne, restartuje, uspí nebo zamkne počítač nebo tě odhlásí",
+  "power.action.label": "Akce",
   "widgetsC.power.desc.shutdown": "Zavře všechny aplikace a vypne počítač",
   "power.action.shutdown": "Vypnout",
   "widgetsC.power.desc.restart": "Zavře všechny aplikace a znovu spustí Windows",
@@ -7,7 +10,7 @@
   "widgetsC.power.desc.sleep": "Nízká spotřeba, vrátíš se na stejnou plochu",
   "power.action.sleep": "Režim spánku",
   "widgetsC.power.desc.hibernate": "Uloží relaci na disk a vypne napájení",
-  "power.action.hibernate": "Hibernace",
+  "power.action.hibernate": "Režim hibernace",
   "widgetsC.power.desc.lock": "Zobrazí zamykací obrazovku, aplikace dál běží",
   "power.action.lock": "Zamknout",
   "widgetsC.power.desc.signOut": "Zavře tvoje aplikace a ukončí relaci",

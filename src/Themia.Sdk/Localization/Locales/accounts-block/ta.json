@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "எல்லாக் கணக்குகளும்",
+  "accountsBlock.allCaption": "பின்னர் சேர்க்கும் கணக்குகளும்",
+  "accountsBlock.some": "{total} இல் {count} கணக்குகள்",
+  "accountsBlock.noneFor": "{category} க்கு எந்தக் கணக்கும் உள்நுழையவில்லை",
+  "accountsBlock.signedOut": "வெளியேறியது",
+  "accountsBlock.signedOutNote": "இங்கே தேர்ந்தெடுத்த ஒரு கணக்கு வெளியேறியுள்ளது",
+  "accountsBlock.off": "முடக்கப்பட்டது",
+  "accountsBlock.offFor": "{category} க்கு முடக்கப்பட்டது",
+  "accountsBlock.with": "{accounts} மற்றும் {own}",
+  "accountsBlock.partOf": "{total} இல் {count}"
+}

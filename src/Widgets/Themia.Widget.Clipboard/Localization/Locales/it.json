@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "Cancella cronologia",
+  "clipboard.head.entries": {
+    "one": "{count} elemento",
+    "other": "{count} elementi"
+  },
   "widgetsA.catalog.clipboard.description": "Ciò che hai copiato di recente",
   "widgetsA.catalog.clipboard.label": "Appunti",
   "widgetsA.clipboard.clearConfirm.body": "Tutto il contenuto dell’elenco verrà dimenticato. L’operazione non si può annullare e non cambia ciò che è ora negli appunti.",

@@ -1,15 +1,4 @@
 {
-  "$englishOnly": [
-    "contacts.head.people",
-    "contacts.part.role",
-    "contacts.part.company",
-    "contacts.pick",
-    "contacts.single.label",
-    "contacts.single.desc",
-    "contacts.setup.person",
-    "contacts.write",
-    "contacts.noWays"
-  ],
   "contacts.noContacts": "No contacts found.",
   "ctxMenu.copyName": "Copy name",
   "ctxMenu.message": "Message",

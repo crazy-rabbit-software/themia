@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "پاک کردن سابقه",
+  "clipboard.head.entries": {
+    "one": "{count} مورد",
+    "other": "{count} مورد"
+  },
   "widgetsA.catalog.clipboard.description": "آنچه اخیراً کپی کرده‌اید",
   "widgetsA.catalog.clipboard.label": "کلیپ‌بورد",
   "widgetsA.clipboard.clearConfirm.body": "همه موارد این فهرست فراموش می‌شوند. این کار قابل بازگشت نیست و محتوای فعلی کلیپ‌بورد را تغییر نمی‌دهد.",

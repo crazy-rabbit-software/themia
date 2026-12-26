@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "ค้นหาภาษา",
   "settingsMenu.exportSettings": "ส่งออกการตั้งค่า",
   "settingsMenu.importSettings": "นำเข้าการตั้งค่า",
+  "settingsMenu.exportHolds": "มุมมอง วิดเจ็ต และค่ากำหนด ไม่รวมบัญชีหรือบันทึกย่อ",
+  "settingsMenu.importReplaces": "การดำเนินการนี้จะแทนที่การตั้งค่าปัจจุบันของคุณ ได้แก่ มุมมองและวิดเจ็ตทั้งหมด ลักษณะที่ปรากฏ และค่ากำหนด",
   "settingsMenu.resetAll": "รีเซ็ตการตั้งค่าทั้งหมด…",
   "settingsMenu.reset": "รีเซ็ต",
   "settingsMenu.exported": "บันทึกเป็น {file} แล้ว",

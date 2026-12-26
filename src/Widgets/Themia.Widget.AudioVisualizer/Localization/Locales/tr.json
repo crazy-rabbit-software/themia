@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "Halka",
   "styles.audioVisualizer.showPlaying": "Çalan parça",
   "styles.audioVisualizer.wave": "Dalga",
-  "widgetsC.visualizer.unavailable": "Ses çıkışı kullanılamıyor"
+  "widgetsC.visualizer.unavailable": "Ses çıkışı kullanılamıyor",
+  "widgetsC.visualizer.unavailableShort": "Ses çıkışı yok",
+  "widgetsC.visualizer.unavailableLeast": "Ses yok"
 }

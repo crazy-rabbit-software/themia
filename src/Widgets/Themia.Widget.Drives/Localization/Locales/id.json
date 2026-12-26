@@ -1,3 +1,26 @@
 {
-  "drives.nothing": "Tidak ada yang tercolok"
+  "drives.nothing": "Tidak ada yang tercolok",
+  "drives.head.almostFull": {
+    "other": "{count} hampir penuh"
+  },
+  "drives.head.full": {
+    "other": "{count} penuh"
+  },
+  "drives.row.free": "{space} kosong",
+  "drives.row.full": "{percent} penuh",
+  "drives.row.disc": "Cakram, {size}",
+  "drives.row.reading": "Membaca {rate}",
+  "drives.row.writing": "Menulis {rate}",
+  "drives.col.full": "Penuh",
+  "drives.col.size": "Ukuran",
+  "drives.list.label": "Drive",
+  "drives.list.desc": "Disk dan cakram di PC, masing-masing dengan ruangnya",
+  "drives.list.none": "Tidak ada drive untuk ditampilkan",
+  "drives.list.short": "Tidak ada drive",
+  "drives.sticks.label": "Stik USB",
+  "drives.sticks.desc": "Setiap stik USB, kartu, dan disk eksternal yang tercolok, dengan tombol Keluarkan",
+  "drives.shares.label": "Drive jaringan",
+  "drives.shares.desc": "Setiap drive jaringan yang dipetakan, dengan ruangnya atau alasan tidak dapat dijangkau",
+  "drives.shares.none": "Tidak ada drive jaringan",
+  "drives.shows": "Menampilkan"
 }

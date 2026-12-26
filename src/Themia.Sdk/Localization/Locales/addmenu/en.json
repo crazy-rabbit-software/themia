@@ -1,9 +1,4 @@
 {
-  "$englishOnly": [
-    "addMenu.start",
-    "addMenu.widgets",
-    "addMenu.noResults"
-  ],
   "addMenu.popular": "Popular",
   "addMenu.browse": "Browse",
   "addMenu.subject.time": "Time",

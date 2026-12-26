@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Elementhintergrund",
   "shell.items.text": "Textfarbe der Elemente",
   "shell.fill.transparent": "Transparent",
   "shell.fill.opacity": "Deckkraft",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Hintergrundbild",
+  "shell.fill.imageChoose": "Bild auswählen…",
+  "shell.fill.imageRemove": "Bild entfernen",
+  "shell.ground.card": "Karte",
+  "shell.ground.needsCard": "Dafür muss „Hintergrund“ auf der Registerkarte „Layout“ auf „Karte“ stehen",
+  "shell.ground.noCards": "Der Widget-Hintergrund ist „Transparent“: Es gibt keine Karte"
 }

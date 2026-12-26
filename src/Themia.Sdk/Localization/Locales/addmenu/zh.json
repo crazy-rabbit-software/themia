@@ -7,7 +7,7 @@
   "addMenu.subject.weather": "天气和天空",
   "addMenu.subject.markets": "新闻和市场",
   "addMenu.subject.media": "音乐和媒体",
-  "addMenu.subject.notes": "便笺和工具",
+  "addMenu.subject.notes": "笔记和工具",
   "addMenu.subject.files": "文件和应用",
   "addMenu.subject.system": "系统",
   "addMenu.subject.devices": "设备和电源",
@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "电池信息",
   "addMenu.family.driveFacts": "驱动器信息",
   "addMenu.family.sunTimes": "太阳时间",
-  "addMenu.family.moonTimes": "月亮时间"
+  "addMenu.family.moonTimes": "月亮时间",
+  "addMenu.start": "开始",
+  "addMenu.widgets": "小组件",
+  "addMenu.noResults": "没有“{query}”的结果"
 }

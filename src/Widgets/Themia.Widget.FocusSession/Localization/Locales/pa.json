@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "ਮਿਆਦ",
   "panels.focus.quietLabel": "ਪਰੇਸ਼ਾਨ ਨਾ ਕਰੋ ਚਾਲੂ ਕਰੋ",
   "panels.focus.start": "ਸ਼ੁਰੂ ਕਰੋ",
-  "panels.focus.windows": "ਇੱਕ Windows ਫੋਕਸ ਸੈਸ਼ਨ ਚਾਲੂ ਹੈ"
+  "panels.focus.windows": "ਇੱਕ Windows ਫੋਕਸ ਸੈਸ਼ਨ ਚਾਲੂ ਹੈ",
+  "focusSession.short": "ਫੋਕਸ",
+  "focusSession.windowsShort": "Windows ਵਿੱਚ ਚਾਲੂ",
+  "focusSession.ends": "{time} ਵਜੇ ਖ਼ਤਮ",
+  "focusSession.until": "{time} ਤੱਕ",
+  "focusSession.untilNotMuted": "{time} ਤੱਕ, ਮਿਊਟ ਨਹੀਂ",
+  "focusSession.notMuted": "ਮਿਊਟ ਨਹੀਂ",
+  "focusSession.wouldEnd": "{time} ਵਜੇ ਖ਼ਤਮ ਹੋਵੇਗਾ"
 }

@@ -1,5 +1,11 @@
 {
   "online.rain.label": "తదుపరి గంటలో వర్షం",
   "online.rain.desc": "వర్షం ఎప్పుడు మొదలవుతుంది లేదా ఆగుతుంది, {minutes} నిమిషాల దశలలో",
-  "online.rain.outdated": "తదుపరి గంటకు సూచన లేదు"
+  "online.rain.outdated": "తదుపరి గంటకు సూచన లేదు",
+  "rain.word": "వర్షం",
+  "rain.dry": "పొడి",
+  "rain.dryForSpan": "{span} పాటు పొడి",
+  "rain.stopsIn": "{span}లో ఆగుతుంది",
+  "rain.startsIn": "{span}లో మొదలవుతుంది",
+  "rain.orLonger": "{span} లేదా ఎక్కువ"
 }

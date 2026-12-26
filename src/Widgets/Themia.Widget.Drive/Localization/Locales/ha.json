@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "Sarari da tsarin fayil na faifai ɗaya, har da faifan cibiyar sadarwa",
-  "drives.drive.label": "Faifai"
+  "drives.drive.label": "Faifai",
+  "drives.usbStick.label": "Sandar USB",
+  "drives.usbStick.desc": "Sandar USB, kati ko faifan waje ɗaya: sararinsa, da Fitar",
+  "drives.networkDrive.label": "Faifan cibiyar sadarwa",
+  "drives.networkDrive.desc": "Faifan cibiyar sadarwa ɗaya: sararinsa, ko dalilin da ba a iya isa gare shi ba",
+  "drives.nothingPlugged": "Ba a haɗa komai ba",
+  "drives.noShare": "Babu faifan cibiyar sadarwa",
+  "drives.first": "Na farko da ke nan",
+  "drives.shows": "Yana nuna",
+  "drive.lead.free": "saura {space}",
+  "drive.context.of": "cikin {space}",
+  "drive.used.alone": "an yi amfani",
+  "drive.context.used": "amfani {space}"
 }

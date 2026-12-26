@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்",
+  "gallery.choosePicture": "ஒரு படத்தைத் தேர்ந்தெடுக்கவும்",
+  "gallery.count": {
+    "one": "{count} படம்",
+    "other": "{count} படங்கள்"
+  },
   "gallery.folderLabel": "கோப்புறை",
   "gallery.imageLabel": "படம்",
   "gallery.modeMany": "பல படங்கள்",
   "gallery.modeOne": "ஒரு படம்",
+  "gallery.openOnBing": "Bing இல் திற",
   "gallery.recursiveLabel": "துணைக் கோப்புறைகளையும் சேர்",
   "gallery.sourceLabel": "மூலம்",
   "widget.gallery.label": "கேலரி",
@@ -23,11 +30,11 @@
   "widgetsB.settings.gallery.outlineWidth.label": "வெளிக்கோட்டின் தடிமன்",
   "widgetsB.settings.gallery.outline.label": "வெளிக்கோடு",
   "widgetsB.settings.gallery.rotation.label": "சுழற்சி",
-  "widgetsB.settings.gallery.shuffle.label": "கலை",
+  "widgetsB.settings.gallery.shuffle.label": "வரிசையைக் கலை",
   "widgetsB.settings.gallery.slide.label": "ஸ்லைடு நேரம்",
   "widgetsB.settings.gallery.sourceBing": "Bing இன்றைய புகைப்படம்",
   "widgetsB.settings.gallery.sourceFile": "ஒரு படம்",
   "widgetsB.settings.gallery.sourceFolder": "ஒரு கோப்புறை",
-  "gallery.setup.folder": "படங்களின் கோப்புறையைத் தேர்வுசெய்க",
-  "gallery.setup.picture": "ஒரு படத்தைத் தேர்வுசெய்க"
+  "gallery.setup.folder": "படங்களின் கோப்புறையைத் தேர்ந்தெடுக்கவும்",
+  "gallery.setup.picture": "ஒரு படத்தைத் தேர்ந்தெடுக்கவும்"
 }

@@ -6,6 +6,7 @@
   "barMenus.viewBar": "Lišta pohledů",
   "barMenus.viewBar.position": "Umístění",
   "barMenus.viewBar.size": "Velikost",
+  "barMenus.viewBar.onBar": "Pohledy na liště",
   "barMenus.view.deleteQuestion": "Odstranit „{name}“?",
   "barMenus.view.deleteDetail": "Odstraní se i jeho widgety ({widgets}). Akcí Zpět vše vrátíš."
 }

@@ -4,8 +4,19 @@
   "ctxMenu.copyName": "Salin nama",
   "ctxMenu.message": "Mesej",
   "widget.contacts.label": "Kenalan",
-  "widgetsA.catalog.contacts.description": "Orang daripada buku alamat Microsoft dan CardDAV kamu",
+  "widgetsA.catalog.contacts.description": "Orang daripada buku alamat Microsoft dan CardDAV anda",
   "widgetsA.contacts.none": "Tiada kenalan",
   "widgetsA.contacts.readFailed": "Tidak dapat membaca kenalan. Lihat themia.log.",
-  "contacts.setup.sentence": "Tambah akaun untuk menunjukkan kenalan kamu"
+  "contacts.setup.sentence": "Tambah akaun untuk menunjukkan kenalan anda",
+  "contacts.setup.person": "Pilih orang",
+  "contacts.part.role": "Jawatan",
+  "contacts.part.company": "Syarikat",
+  "contacts.pick": "Tiada orang dipilih",
+  "contacts.single.label": "Kenalan",
+  "contacts.single.desc": "Seorang kenalan pilihan anda, untuk dihantar mesej atau dipanggil",
+  "contacts.write": "Tulis",
+  "contacts.noWays": "Tiada telefon atau e-mel",
+  "contacts.head.people": {
+    "other": "{count} orang"
+  }
 }

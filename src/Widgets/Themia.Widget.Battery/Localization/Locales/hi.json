@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "चार्ज स्तर",
-  "widget.battery.label": "बैटरी"
+  "widget.battery.label": "बैटरी",
+  "battery.lead.left": "{time} बाकी",
+  "battery.lead.toFull": "पूरी होने में {time}",
+  "battery.context.lastsUntil": "{time} तक चलेगी",
+  "battery.context.until": "{time} तक",
+  "battery.context.fullAt": "{time} पर पूरी चार्ज",
+  "battery.context.full": "पूरी {time}",
+  "battery.small.fullIn": "{time} में पूरी",
+  "battery.state.pluggedIn": "प्लग इन",
+  "battery.aside.used": "{percent} खर्च हुई",
+  "battery.aside.gained": "{percent} बढ़ी"
 }

@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Aktualisieren · Stand {age}",
+  "kit.accountsGone": "Die Konten, die dieses Widget gelesen hat, sind nicht mehr angemeldet.",
+  "kit.categoryOff": "Das ist für die Konten dieses Widgets ausgeschaltet: Themia synchronisiert es für sie nicht.",
+  "kit.signInAgain": "Melde dich erneut bei {account} an, um es hier zu sehen.",
+  "kit.allSignInAgain": "Melde dich erneut bei diesen Konten an, um sie hier zu sehen.",
+  "kit.forbidden": "Diese Konten haben dem Widget das Lesen nicht erlaubt.",
+  "kit.retryAt": "{state} · neuer Versuch um {time}",
   "kit.problemSeveral": "{name} und {count} weitere konnten nicht geladen werden",
+  "kit.rows": "Zeilen",
+  "kit.lines": "Textzeilen pro Eintrag",
+  "kit.linesOne": "Eine",
+  "kit.linesTwo": "Zwei",
+  "kit.density": "Dichte",
+  "kit.densityRegular": "Normal",
+  "kit.densityCompact": "Kompakt",
+  "kit.densityDense": "Dicht",
+  "kit.columns": "Spalten",
+  "kit.unitRows": {
+    "one": "{count} Zeile",
+    "other": "{count} Zeilen"
+  },
+  "kit.unitColumns": {
+    "one": "{count} Spalte",
+    "other": "{count} Spalten"
+  },
+  "kit.unitLines": {
+    "one": "{count} Textzeile",
+    "other": "{count} Textzeilen"
+  },
+  "kit.unitItems": {
+    "one": "{count} Element",
+    "other": "{count} Elemente"
+  },
+  "kit.unitDays": {
+    "one": "{count} Tag",
+    "other": "{count} Tage"
+  },
+  "kit.unitHours": {
+    "one": "{count} Stunde",
+    "other": "{count} Stunden"
+  },
+  "kit.headSearch": "Suchen",
+  "kit.headCloseSearch": "Suche schließen",
+  "kit.headNoMatch": "Nichts passt.",
+  "kit.headPlace": "Titelleiste",
+  "kit.headPlaceTop": "Oben",
+  "kit.headPlaceBottom": "Unten",
+  "kit.headPlaceHidden": "Ausgeblendet",
+  "kit.headIcon": "Symbol der Titelleiste",
+  "kit.headRollUpOnClick": "Per Klick einrollen",
+  "kit.headHiddenWhy": "Die Titelleiste ist ausgeblendet.",
   "kit.fullScreen": "Vollbild",
   "kit.exitFullScreen": "Vollbild beenden"
 }

@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "Elige una carpeta",
+  "gallery.choosePicture": "Elige una imagen",
+  "gallery.count": {
+    "one": "{count} imagen",
+    "other": "{count} imágenes"
+  },
   "gallery.folderLabel": "Carpeta",
   "gallery.imageLabel": "Imagen",
   "gallery.modeMany": "Muchas imágenes",
   "gallery.modeOne": "Una imagen",
+  "gallery.openOnBing": "Abrir en Bing",
   "gallery.recursiveLabel": "Incluir subcarpetas",
   "gallery.sourceLabel": "Origen",
   "widget.gallery.label": "Galería",

@@ -4,6 +4,7 @@
   "quote.shuffle": "এলোমেলো",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "অন্য একটি উক্তি দেখান",
+  "widgetsC.quote.menu.author": "লেখক…",
   "widgetsC.quote.settings.quotes": "উক্তি",
   "widgetsC.quote.settings.emptyList": "আর কোনো উক্তি নেই। একটি যোগ না করা পর্যন্ত উইজেট তা-ই দেখাবে।",
   "widgetsC.quote.settings.add.title": "একটি উক্তি যোগ করুন",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "আবার এলোমেলো করুন",
   "widgetsC.quote.settings.cadence.manual": "শুধু ক্লিক করলে",
   "widgetsC.quote.settings.cadence.hourly": "প্রতি ঘণ্টায়",
-  "widgetsC.quote.settings.cadence.daily": "প্রতিদিন"
+  "widgetsC.quote.settings.cadence.daily": "প্রতিদিন",
+  "quote.copy": "উক্তি কপি করুন",
+  "quote.none": "কোনো উক্তি নেই"
 }

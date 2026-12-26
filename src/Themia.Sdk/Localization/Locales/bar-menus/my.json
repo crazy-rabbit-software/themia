@@ -5,6 +5,7 @@
   "barMenus.viewBar": "မြင်ကွင်း ဘား",
   "barMenus.viewBar.position": "နေရာ",
   "barMenus.viewBar.size": "အရွယ်အစား",
+  "barMenus.viewBar.onBar": "ဘားပေါ်ရှိ မြင်ကွင်းများ",
   "barMenus.view.deleteQuestion": "“{name}” ကို ဖျက်မလား။",
   "barMenus.view.deleteDetail": "၎င်း၏ ဝစ်ဂျက်များလည်း အတူ ပါသွားမည် ({widgets})။ နောက်ပြန်ရန်ဖြင့် အားလုံး ပြန်ရမည်။"
 }

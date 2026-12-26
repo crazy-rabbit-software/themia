@@ -45,5 +45,6 @@
   "shell.accounts.stats.synced": "sincronizat {time}",
   "shell.accounts.stats.neverSynced": "nesincronizat încă",
   "shell.accounts.stats.nothing": "Nimic stocat încă pe acest PC",
+  "shell.accounts.stats.off": "Nesincronizat. Ce este stocat rămâne pe acest PC",
   "shell.accounts.reconnect": "Conectează-te din nou"
 }

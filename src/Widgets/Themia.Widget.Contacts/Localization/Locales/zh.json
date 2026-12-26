@@ -1,10 +1,21 @@
 {
   "contacts.noContacts": "未找到联系人。",
   "ctxMenu.copyName": "复制姓名",
-  "ctxMenu.message": "信息",
+  "ctxMenu.message": "发消息",
   "widget.contacts.label": "联系人",
-  "widgetsA.catalog.contacts.description": "来自你的 Microsoft 和 CardDAV 通讯录的联系人",
+  "widgetsA.catalog.contacts.description": "来自你的 Microsoft 和 CardDAV 通讯簿的联系人",
   "widgetsA.contacts.none": "没有联系人",
   "widgetsA.contacts.readFailed": "无法读取联系人。请查看 themia.log。",
-  "contacts.setup.sentence": "添加帐户以显示你的联系人"
+  "contacts.setup.sentence": "添加帐户以显示你的联系人",
+  "contacts.setup.person": "选择联系人",
+  "contacts.part.role": "职务",
+  "contacts.part.company": "公司",
+  "contacts.pick": "未选择联系人",
+  "contacts.single.label": "联系人",
+  "contacts.single.desc": "你选择的一位联系人，可发邮件或呼叫",
+  "contacts.write": "写邮件",
+  "contacts.noWays": "没有电话或邮箱",
+  "contacts.head.people": {
+    "other": "{count} 人"
+  }
 }

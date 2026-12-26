@@ -13,6 +13,18 @@
   "panels.notifications.openSettings": "فتح الإعدادات",
   "panels.notifications.unspecified": "السماح لـ Themia بقراءة إشعاراتك",
   "panels.notifications.unsupported": "لا يحتوي هذا الإصدار من Windows على قائمة إشعارات لقراءتها",
+  "notifications.byApp": "مجمّعة حسب التطبيق",
+  "notifications.part.title": "العنوان",
+  "notifications.part.subtitle": "الرسالة",
+  "notifications.part.end": "الوقت",
+  "notifications.head.count": {
+    "zero": "{count} إشعار",
+    "one": "{count} إشعار",
+    "two": "{count} إشعاران",
+    "few": "{count} إشعارات",
+    "many": "{count} إشعارًا",
+    "other": "{count} إشعار"
+  },
   "notifications.head.new": {
     "zero": "{count} جديد",
     "one": "{count} جديد",

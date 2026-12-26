@@ -1,7 +1,7 @@
 {
   "folderMenu.chooseAnotherApp": "کوئی اور ایپ منتخب کریں",
   "folderMenu.compressToZip": "ZIP فائل میں کمپریس کریں",
-  "folderMenu.copyAsPath": "بطور راستہ کاپی کریں",
+  "folderMenu.copyAsPath": "بطور پاتھ کاپی کریں",
   "folderMenu.openInNewWindow": "نئی ونڈو میں کھولیں",
   "folderMenu.openWith": "اس کے ساتھ کھولیں",
   "folderMenu.pinToQuickAccess": "فوری رسائی میں پن کریں",
@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "ہمیشہ اس آلے پر رکھیں",
   "widgetsB.folder.moreOptions": "مزید اختیارات دکھائیں",
   "widgetsB.folder.new": "نیا",
-  "ctxMenu.folder": "فولڈر"
+  "ctxMenu.folder": "فولڈر",
+  "shell.menu.editMode": "ترمیمی وضع",
+  "desktop.menu.pasteShortcut": "شارٹ کٹ پیسٹ کریں",
+  "desktop.drop.copy": "یہاں کاپی کریں",
+  "desktop.drop.move": "یہاں منتقل کریں",
+  "desktop.drop.shortcuts": "یہاں شارٹ کٹس بنائیں",
+  "desktop.menu.newShortcut": "شارٹ کٹ",
+  "desktop.menu.displaySettings": "ڈسپلے کی ترتیبات",
+  "desktop.menu.personalise": "ذاتی بنائیں",
+  "desktop.menu.openInTerminal": "ٹرمینل میں کھولیں"
 }

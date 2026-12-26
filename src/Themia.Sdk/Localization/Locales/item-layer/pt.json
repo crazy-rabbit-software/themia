@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Fundo dos itens",
   "shell.items.text": "Cor do texto dos itens",
   "shell.fill.transparent": "Transparente",
   "shell.fill.opacity": "Opacidade",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Imagem de fundo",
+  "shell.fill.imageChoose": "Escolher uma imagem…",
+  "shell.fill.imageRemove": "Remover imagem",
+  "shell.ground.card": "Cartão",
+  "shell.ground.needsCard": "Requer Fundo definido como Cartão, na guia Layout",
+  "shell.ground.noCards": "O fundo do widget é Transparente: não há cartão"
 }

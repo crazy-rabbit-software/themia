@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "Pil bilgileri",
   "addMenu.family.driveFacts": "Sürücü bilgileri",
   "addMenu.family.sunTimes": "Güneş saatleri",
-  "addMenu.family.moonTimes": "Ay saatleri"
+  "addMenu.family.moonTimes": "Ay saatleri",
+  "addMenu.start": "Başlangıç",
+  "addMenu.widgets": "Pencere öğeleri",
+  "addMenu.noResults": "“{query}” için sonuç yok"
 }

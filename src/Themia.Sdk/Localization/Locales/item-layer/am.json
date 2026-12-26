@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "የንጥል ዳራ",
   "shell.items.text": "የንጥል ጽሑፍ ቀለም",
   "shell.fill.transparent": "ግልጽ",
-  "shell.fill.opacity": "ግልጽነት",
-  "shell.fill.withOpacity": "{colour}፣ {percent}"
+  "shell.fill.opacity": "ድፍንነት",
+  "shell.fill.withOpacity": "{colour}፣ {percent}",
+  "shell.fill.image": "የዳራ ምስል",
+  "shell.fill.imageChoose": "ምስል ይምረጡ…",
+  "shell.fill.imageRemove": "ምስሉን አስወግድ",
+  "shell.ground.card": "ካርድ",
+  "shell.ground.needsCard": "በአቀማመጥ ትሩ ላይ ዳራ ወደ ካርድ መቀናበር አለበት",
+  "shell.ground.noCards": "የዊጀት ዳራው ግልጽ ነው፦ ካርድ የለም"
 }

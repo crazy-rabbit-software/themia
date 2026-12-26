@@ -1,0 +1,24 @@
+{
+  "schedule.allDay": "cả ngày",
+  "schedule.birthday": "Sinh nhật của {name}",
+  "schedule.calendar": "Lịch {name}",
+  "schedule.days": {
+    "other": "{count} ngày"
+  },
+  "schedule.doneAt": "xong lúc {time}",
+  "schedule.ended": "đã kết thúc",
+  "schedule.events": {
+    "other": "{count} sự kiện"
+  },
+  "schedule.free": "rảnh {time}",
+  "schedule.freeUntil": "rảnh đến {time}",
+  "schedule.in": "sau {duration}",
+  "schedule.join": "Tham gia",
+  "schedule.left": "còn {count}",
+  "schedule.now": "bây giờ",
+  "schedule.nowLeft": "Đang diễn ra, còn {time}",
+  "schedule.overlaps": "Trùng giờ",
+  "schedule.overlapsShort": "trùng giờ",
+  "schedule.turns": "{name} tròn {age} tuổi",
+  "schedule.until": "đến {day}"
+}

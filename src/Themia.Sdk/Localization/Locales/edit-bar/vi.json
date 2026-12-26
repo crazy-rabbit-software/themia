@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "Bố cục"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "Nội dung hiển thị",
+  "editBar.page.contentTab": "Nội dung",
+  "editBar.page.layoutTab": "Bố cục",
+  "editBar.page.errors": "Sự cố",
+  "editBar.page.found": "Tìm thấy {count}"
 }

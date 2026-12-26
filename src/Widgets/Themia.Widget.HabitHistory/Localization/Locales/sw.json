@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {done} kati ya {count}"
+  "habitHistory.label": "Historia ya mazoea",
+  "habitHistory.desc": "Jinsi ulivyozingatia mazoea yako, wiki kwa wiki",
+  "habitHistory.cell": "{period}: {done} kati ya {count}",
+  "habitHistory.share": "{share} katika {units}",
+  "habitHistory.shareNow": "{share} {when}",
+  "habitHistory.subject": "Mazoea",
+  "habitHistory.styleSquares": "Miraba",
+  "habitHistory.styleRows": "Safu mlalo kwa kila zoea",
+  "habitHistory.styleDots": "Vitone",
+  "habitHistory.styleBlocks": "Bloku kwa kila siku"
 }

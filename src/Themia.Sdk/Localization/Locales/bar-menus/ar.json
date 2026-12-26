@@ -5,6 +5,7 @@
   "barMenus.viewBar": "شريط المشاهد",
   "barMenus.viewBar.position": "الموضع",
   "barMenus.viewBar.size": "الحجم",
+  "barMenus.viewBar.onBar": "المشاهد على الشريط",
   "barMenus.view.deleteQuestion": "حذف «{name}»؟",
   "barMenus.view.deleteDetail": "تُحذف أدواته معه ({widgets}). التراجع يعيد كل شيء."
 }

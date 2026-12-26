@@ -67,6 +67,11 @@
   "details.gpu.clock": "Taktowanie GPU",
   "details.gpu.memoryClock": "Taktowanie pamięci",
   "details.settings.gpu.adapter.label": "Karta",
+  "details.cpu.speed": "Szybkość",
+  "details.memory.inUse": "W użyciu",
+  "details.gpu.dedicated": "Pamięć dedykowana",
+  "details.network.download": "Pobieranie",
+  "details.battery.status": "Stan",
   "details.gpu.adapterMissing": "Wybranej karty graficznej nie ma",
   "details.gpu.noAdapter": "Brak karty graficznej do odczytu",
   "details.disk.drive": "Dysk",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "Pojemność",
   "details.drive.fileSystem": "System plików",
   "details.drive.free": "Wolne",
-  "details.drive.used": "Użyte"
+  "details.drive.used": "Użyte",
+  "details.drive.type": "Typ"
 }

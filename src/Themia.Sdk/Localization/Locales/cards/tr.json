@@ -1,0 +1,7 @@
+{
+  "cards.andMore": "{name} ve {count} tane daha",
+  "cards.apps": {
+    "one": "{count} uygulama",
+    "other": "{count} uygulama"
+  }
+}

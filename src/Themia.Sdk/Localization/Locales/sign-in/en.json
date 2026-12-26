@@ -1,7 +1,4 @@
 {
   "$comment": "[S-9913] What a browser sign-in says. English first; translated in a follow-up (Q8).",
-  "$englishOnly": [
-    "signIn.noLoopbackPort"
-  ],
   "signIn.noLoopbackPort": "None of the ports this sign-in may come back to is free. Close what uses them and start again."
 }

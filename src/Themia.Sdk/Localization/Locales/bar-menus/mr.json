@@ -5,6 +5,7 @@
   "barMenus.viewBar": "दृश्य बार",
   "barMenus.viewBar.position": "जागा",
   "barMenus.viewBar.size": "आकार",
+  "barMenus.viewBar.onBar": "बारवरील दृश्ये",
   "barMenus.view.deleteQuestion": "“{name}” हटवायचे?",
-  "barMenus.view.deleteDetail": "त्याचे विजेटही सोबत जातील ({widgets}). पूर्ववत केल्यास सर्व परत येते."
+  "barMenus.view.deleteDetail": "त्याची विजेटही सोबत जातील ({widgets}). पूर्ववत केल्यास सर्व परत येते."
 }

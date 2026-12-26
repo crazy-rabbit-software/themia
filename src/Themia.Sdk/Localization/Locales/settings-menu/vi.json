@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "Tìm ngôn ngữ",
   "settingsMenu.exportSettings": "Xuất cài đặt",
   "settingsMenu.importSettings": "Nhập cài đặt",
+  "settingsMenu.exportHolds": "Dạng xem, tiện ích và tùy chọn, không gồm tài khoản hay ghi chú.",
+  "settingsMenu.importReplaces": "Thao tác này thay thế cài đặt hiện tại của bạn: mọi dạng xem và tiện ích, giao diện và các tùy chọn.",
   "settingsMenu.resetAll": "Đặt lại mọi cài đặt…",
   "settingsMenu.reset": "Đặt lại",
   "settingsMenu.exported": "Đã lưu thành {file}",

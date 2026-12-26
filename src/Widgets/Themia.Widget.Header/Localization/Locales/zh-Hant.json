@@ -1,2 +1,10 @@
 {
+  "header.label": "標題",
+  "header.desc": "小工具上方的標題",
+  "header.title": "標題",
+  "header.titleDefault": "標題",
+  "header.caption": "說明文字",
+  "header.icon": "圖示",
+  "header.noIcon": "無",
+  "header.sampleTitle": "我的一天"
 }

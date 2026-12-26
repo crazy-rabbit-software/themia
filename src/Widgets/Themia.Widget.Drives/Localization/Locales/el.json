@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "Δεν έχει συνδεθεί τίποτα"
+  "drives.nothing": "Δεν έχει συνδεθεί τίποτα",
+  "drives.head.almostFull": {
+    "one": "{count} σχεδόν πλήρης",
+    "other": "{count} σχεδόν πλήρεις"
+  },
+  "drives.head.full": {
+    "one": "{count} πλήρης",
+    "other": "{count} πλήρεις"
+  },
+  "drives.row.free": "{space} ελεύθερα",
+  "drives.row.full": "πλήρης κατά {percent}",
+  "drives.row.disc": "Δίσκος CD/DVD, {size}",
+  "drives.row.reading": "Ανάγνωση {rate}",
+  "drives.row.writing": "Εγγραφή {rate}",
+  "drives.col.full": "Πληρότητα",
+  "drives.col.size": "Μέγεθος",
+  "drives.list.label": "Μονάδες δίσκου",
+  "drives.list.desc": "Οι δίσκοι του υπολογιστή, σκληροί και οπτικοί, ο καθένας με τον χώρο του",
+  "drives.list.none": "Καμία μονάδα δίσκου για εμφάνιση",
+  "drives.list.short": "Κανένας δίσκος",
+  "drives.sticks.label": "Στικάκια USB",
+  "drives.sticks.desc": "Κάθε συνδεδεμένο στικάκι USB, κάρτα και εξωτερικός δίσκος, με Εξαγωγή",
+  "drives.shares.label": "Μονάδες δικτύου",
+  "drives.shares.desc": "Κάθε αντιστοιχισμένη μονάδα δικτύου, με τον χώρο της ή γιατί δεν είναι προσβάσιμη",
+  "drives.shares.none": "Καμία μονάδα δικτύου",
+  "drives.shows": "Εμφανίζει"
 }

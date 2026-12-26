@@ -2,9 +2,15 @@
   "common.cut": "برش",
   "common.paste": "جای‌گذاری",
   "notes.deleteTitle": "حذف یادداشت",
+  "notes.deleted": "این یادداشت حذف شده است",
+  "notes.deletedShort": "حذف‌شده",
+  "notes.edited": "ویرایش {when}",
+  "notes.editedYesterday": "ویرایش دیروز",
+  "notes.notSavedTrying": "ذخیره نشد، تلاش دوباره",
   "notes.namePlaceholder": "عنوان یادداشت",
   "notes.newName": "یادداشت جدید",
   "notes.newNote": "یادداشت جدید",
+  "notes.openLink": "باز کردن پیوند",
   "notes.placeholder": "یادداشت‌های خود را اینجا بنویسید...",
   "widget.notes.fmt.bold": "پررنگ",
   "widget.notes.fmt.bullet": "فهرست گلوله‌ای",
@@ -23,12 +29,22 @@
   "widgetsC.notes.editor.headingTip": "سرعنوان (سطح یک، دو، سه یا متن)",
   "widgetsC.notes.editor.redo": "از نو",
   "widgetsC.notes.editor.undo": "واگرد",
+  "widgetsC.notes.moreOptions": "گزینه‌های بیشتر",
   "widgetsC.notes.renameEllipsis": "تغییر نام…",
   "widgetsC.notes.settings.clear.confirmBody": "هر چه در آن نوشته شده حذف می‌شود. این کار قابل بازگشت نیست.",
+  "widgetsC.notes.settings.clear.nothing": "یادداشت خالی است",
   "widgetsC.notes.settings.clear.label": "پاک کردن یادداشت",
   "widgetsC.notes.settings.noNotes": "هنوز یادداشتی در این رایانه نیست.",
   "widgetsC.notes.settings.note": "یادداشت",
   "widgetsC.notes.settings.shownDeleted": "یادداشتی که این ویجت نشان می‌داد حذف شد. یادداشت دیگری انتخاب کنید یا یکی بسازید.",
   "widgetsC.notes.unavailable": "یادداشت‌ها در دسترس نیستند.",
-  "widgetsC.notes.unreadable": "این یادداشت خوانده نشد."
+  "widgetsC.notes.unreadable": "این یادداشت خوانده نشد.",
+  "notes.left": {
+    "one": "{count} مانده",
+    "other": "{count} مانده"
+  },
+  "notes.head.count": {
+    "one": "{count} یادداشت",
+    "other": "{count} یادداشت"
+  }
 }

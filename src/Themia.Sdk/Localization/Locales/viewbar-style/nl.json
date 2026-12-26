@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "Labels",
   "shell.viewBar.typeInline": "Naast elkaar",
   "shell.viewBar.typeSelect": "Keuzelijst",
+  "shell.viewBar.typeDots": "Stippen",
+  "shell.viewBar.typeArrows": "Vorige en volgende",
+  "shell.viewBar.typeCycle": "Eén knop",
   "shell.viewBar.labelsIconAndText": "Pictogram en tekst",
   "shell.viewBar.labelsIconOnly": "Alleen pictogram",
   "shell.viewBar.labelsTextOnly": "Alleen tekst",
-  "shell.viewBar.pickTip": "{name}\nKlik om een weergave te kiezen"
+  "shell.viewBar.pickTip": "{name}\nKlik om een weergave te kiezen",
+  "shell.viewBar.previous": "Vorige weergave",
+  "shell.viewBar.next": "Volgende weergave",
+  "shell.viewBar.previousTip": "Vorige weergave: {name}",
+  "shell.viewBar.nextTip": "Volgende weergave: {name}",
+  "shell.viewBar.cycleTip": "{name}\nKlik voor de volgende weergave, {next}\nKlik met de rechtermuisknop om een weergave te kiezen"
 }

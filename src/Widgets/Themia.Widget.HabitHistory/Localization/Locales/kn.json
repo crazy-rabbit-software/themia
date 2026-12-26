@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {count} ರಲ್ಲಿ {done}"
+  "habitHistory.label": "ಅಭ್ಯಾಸ ಇತಿಹಾಸ",
+  "habitHistory.desc": "ನಿನ್ನ ಅಭ್ಯಾಸಗಳು ಎಷ್ಟು ನಿಯಮಿತವಾಗಿವೆ, ವಾರದಿಂದ ವಾರಕ್ಕೆ",
+  "habitHistory.cell": "{period}: {count} ರಲ್ಲಿ {done}",
+  "habitHistory.share": "{units} ನಲ್ಲಿ {share}",
+  "habitHistory.shareNow": "{when} {share}",
+  "habitHistory.subject": "ಅಭ್ಯಾಸಗಳು",
+  "habitHistory.styleSquares": "ಚೌಕಗಳು",
+  "habitHistory.styleRows": "ಅಭ್ಯಾಸಕ್ಕೊಂದು ಸಾಲು",
+  "habitHistory.styleDots": "ಚುಕ್ಕೆಗಳು",
+  "habitHistory.styleBlocks": "ಪ್ರತಿ ದಿನದ ಬ್ಲಾಕ್‌ಗಳು"
 }

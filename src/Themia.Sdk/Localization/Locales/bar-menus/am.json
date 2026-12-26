@@ -5,6 +5,7 @@
   "barMenus.viewBar": "የእይታ አሞሌ",
   "barMenus.viewBar.position": "ቦታ",
   "barMenus.viewBar.size": "መጠን",
+  "barMenus.viewBar.onBar": "በአሞሌው ላይ ያሉ እይታዎች",
   "barMenus.view.deleteQuestion": "«{name}» ይሰረዝ?",
   "barMenus.view.deleteDetail": "ዊጀቶቹ አብረውት ይሄዳሉ ({widgets})። ቀልብስ ሁሉንም ይመልሳል።"
 }

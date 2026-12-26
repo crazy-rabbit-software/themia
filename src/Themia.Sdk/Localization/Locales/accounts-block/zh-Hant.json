@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "所有帳戶",
+  "accountsBlock.allCaption": "也包含您之後新增的帳戶",
+  "accountsBlock.some": "{total} 個帳戶中的 {count} 個",
+  "accountsBlock.noneFor": "沒有已登入的{category}帳戶",
+  "accountsBlock.signedOut": "已登出",
+  "accountsBlock.signedOutNote": "此處選擇的某個帳戶已登出",
+  "accountsBlock.off": "已關閉",
+  "accountsBlock.offFor": "已為{category}關閉",
+  "accountsBlock.with": "{accounts}和{own}",
+  "accountsBlock.partOf": "{total} 個中的 {count} 個"
+}

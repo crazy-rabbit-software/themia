@@ -5,6 +5,7 @@
   "barMenus.viewBar": "વ્યૂ બાર",
   "barMenus.viewBar.position": "સ્થાન",
   "barMenus.viewBar.size": "કદ",
+  "barMenus.viewBar.onBar": "બાર પરના વ્યૂ",
   "barMenus.view.deleteQuestion": "“{name}” કાઢી નાખીએ?",
-  "barMenus.view.deleteDetail": "તેના વિજેટ પણ સાથે જશે ({widgets}). પૂર્વવત્ કરવાથી બધું પાછું આવે છે."
+  "barMenus.view.deleteDetail": "તેનાં વિજેટ પણ સાથે જશે ({widgets}). પૂર્વવત્ કરવાથી બધું પાછું આવે છે."
 }

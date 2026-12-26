@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "Тривалість",
   "panels.focus.quietLabel": "Увімкнути «Не турбувати»",
   "panels.focus.start": "Почати",
-  "panels.focus.windows": "Триває сеанс зосередження Windows"
+  "panels.focus.windows": "Триває сеанс зосередження Windows",
+  "focusSession.short": "Зосередження",
+  "focusSession.windowsShort": "Триває у Windows",
+  "focusSession.ends": "Кінець о {time}",
+  "focusSession.until": "До {time}",
+  "focusSession.untilNotMuted": "До {time}, звук увімкнено",
+  "focusSession.notMuted": "Звук увімкнено",
+  "focusSession.wouldEnd": "Завершився б о {time}"
 }

@@ -10,5 +10,13 @@
   "widgetsC.rss.settings.source.label": "Показувати джерело",
   "widgetsC.rss.settings.preview.label": "Показувати попередній перегляд",
   "widgetsC.rss.settings.date.label": "Показувати дату",
-  "widgetsC.rss.menu.address": "Адреса"
+  "widgetsC.rss.menu.address": "Адреса",
+  "rss.head.title": "Новини",
+  "rss.phrase.today": "сьогодні: {count}",
+  "rss.head.headlines": {
+    "one": "{count} заголовок",
+    "few": "{count} заголовки",
+    "many": "{count} заголовків",
+    "other": "{count} заголовка"
+  }
 }

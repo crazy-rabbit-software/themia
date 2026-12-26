@@ -9,6 +9,7 @@
   "widgetsA.calendar.color.yellow": "Żółty",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "Nie można odczytać kalendarza. Zobacz themia.log.",
+  "widgetsA.calendar.settings.calendars": "Kalendarze",
   "widgetsA.calendar.settings.colorAuto": "Automatycznie",
   "widgetsA.calendar.settings.colorOf": "Kolor: {name}",
   "widgetsA.calendar.settings.colors": "Kolory kalendarza",

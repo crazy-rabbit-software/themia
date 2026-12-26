@@ -2,9 +2,15 @@
   "common.cut": "Wytnij",
   "common.paste": "Wklej",
   "notes.deleteTitle": "Usuń notatkę",
+  "notes.deleted": "Ta notatka została usunięta",
+  "notes.deletedShort": "Usunięta",
+  "notes.edited": "Edytowano {when}",
+  "notes.editedYesterday": "Edytowano wczoraj",
+  "notes.notSavedTrying": "Nie zapisano, trwa ponowna próba",
   "notes.namePlaceholder": "Tytuł notatki",
   "notes.newName": "Nowa notatka",
   "notes.newNote": "Nowa notatka",
+  "notes.openLink": "Otwórz link",
   "notes.placeholder": "Wpisz tutaj swoje notatki...",
   "widget.notes.fmt.bold": "Pogrubienie",
   "widget.notes.fmt.bullet": "Lista punktowana",
@@ -23,12 +29,26 @@
   "widgetsC.notes.editor.headingTip": "Nagłówek (H1, H2, H3, treść)",
   "widgetsC.notes.editor.redo": "Ponów",
   "widgetsC.notes.editor.undo": "Cofnij",
+  "widgetsC.notes.moreOptions": "Więcej opcji",
   "widgetsC.notes.renameEllipsis": "Zmień nazwę…",
   "widgetsC.notes.settings.clear.confirmBody": "Cała zawartość zostanie usunięta. Tej operacji nie można cofnąć.",
+  "widgetsC.notes.settings.clear.nothing": "Notatka jest pusta",
   "widgetsC.notes.settings.clear.label": "Wyczyść notatkę",
   "widgetsC.notes.settings.noNotes": "Na tym komputerze nie ma jeszcze notatek.",
   "widgetsC.notes.settings.note": "Notatka",
   "widgetsC.notes.settings.shownDeleted": "Notatka pokazywana przez ten widżet została usunięta. Wybierz inną lub utwórz nową.",
   "widgetsC.notes.unavailable": "Notatki są niedostępne.",
-  "widgetsC.notes.unreadable": "Nie można odczytać tej notatki."
+  "widgetsC.notes.unreadable": "Nie można odczytać tej notatki.",
+  "notes.left": {
+    "one": "został {count}",
+    "few": "zostały {count}",
+    "many": "zostało {count}",
+    "other": "zostało {count}"
+  },
+  "notes.head.count": {
+    "one": "{count} notatka",
+    "few": "{count} notatki",
+    "many": "{count} notatek",
+    "other": "{count} notatki"
+  }
 }

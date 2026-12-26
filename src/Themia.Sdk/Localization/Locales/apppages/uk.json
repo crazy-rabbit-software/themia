@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "shell.view.colour": "Колір",
   "shell.view.colourDefault": "Колір тексту",
-  "shell.net.blockedLocal": "{host} розташований у локальній мережі. Themia звертається туди лише за адресою, яку ти ввів сам",
+  "shell.net.blockedLocal": "{host} розташований у локальній мережі. Themia звертається туди лише за адресою, введеною вручну",
   "shell.accounts.stats.mail": "Пошта",
   "shell.accounts.stats.calendar": "Календар",
   "shell.accounts.stats.contacts": "Контакти",
@@ -52,5 +52,6 @@
   "shell.accounts.stats.synced": "синхронізовано {time}",
   "shell.accounts.stats.neverSynced": "ще не синхронізовано",
   "shell.accounts.stats.nothing": "На цьому ПК ще нічого не збережено",
-  "shell.accounts.reconnect": "Увійти знову"
+  "shell.accounts.reconnect": "Увійти знову",
+  "shell.accounts.stats.off": "Не синхронізується. Збережене лишається на цьому ПК"
 }

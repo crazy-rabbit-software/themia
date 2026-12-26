@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "期間",
+  "weatherGraph.windowHours": "{count} 時間",
+  "weatherGraph.windowDays": "{count} 日",
+  "groups.recipe.weatherGraphs": "天気のグラフ",
+  "groups.recipe.weatherGraphsAbout": "1 時間ごとの気温、雨、UV"
 }

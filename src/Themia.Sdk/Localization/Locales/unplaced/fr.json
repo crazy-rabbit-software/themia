@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "Icônes non placées",
+  "unplaced.page.title": "Absentes de {view}",
+  "unplaced.page.search": "Rechercher des icônes",
+  "unplaced.badge": {
+    "one": "{count} icône du Bureau n’est pas dans cette vue",
+    "other": "{count} icônes du Bureau ne sont pas dans cette vue"
+  }
+}

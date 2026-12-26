@@ -1,5 +1,11 @@
 {
   "online.rain.label": "Mvua saa ijayo",
   "online.rain.desc": "Mvua inapoanza au kukoma, kwa hatua za dakika {minutes}",
-  "online.rain.outdated": "Hakuna utabiri wa saa ijayo"
+  "online.rain.outdated": "Hakuna utabiri wa saa ijayo",
+  "rain.word": "Mvua",
+  "rain.dry": "Kikavu",
+  "rain.dryForSpan": "Hakuna mvua kwa {span}",
+  "rain.stopsIn": "Itakoma baada ya {span}",
+  "rain.startsIn": "Itaanza baada ya {span}",
+  "rain.orLonger": "{span} au zaidi"
 }

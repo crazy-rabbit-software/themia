@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "Mức pin",
-  "widget.battery.label": "Pin"
+  "widget.battery.label": "Pin",
+  "battery.lead.left": "còn {time}",
+  "battery.lead.toFull": "{time} nữa là đầy",
+  "battery.context.lastsUntil": "Dùng được đến {time}",
+  "battery.context.until": "Đến {time}",
+  "battery.context.fullAt": "Đầy lúc {time}",
+  "battery.context.full": "Đầy {time}",
+  "battery.small.fullIn": "Đầy sau {time}",
+  "battery.state.pluggedIn": "Đã cắm sạc",
+  "battery.aside.used": "đã dùng {percent}",
+  "battery.aside.gained": "đã nạp {percent}"
 }

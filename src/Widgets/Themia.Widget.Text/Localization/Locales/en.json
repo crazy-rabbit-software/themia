@@ -1,15 +1,8 @@
 {
   "$englishOnly": [
-    "text.label",
-    "text.desc",
     "text.header",
     "text.body",
-    "text.why",
-    "text.weight",
-    "text.semibold",
-    "text.regular",
-    "text.sampleHeader",
-    "text.sample"
+    "text.sampleHeader"
   ],
   "text.label": "Text",
   "text.desc": "Your own words, large or small",

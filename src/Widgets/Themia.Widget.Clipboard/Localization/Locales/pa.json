@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "ਇਤਿਹਾਸ ਸਾਫ਼ ਕਰੋ",
+  "clipboard.head.entries": {
+    "one": "{count} ਆਈਟਮ",
+    "other": "{count} ਆਈਟਮਾਂ"
+  },
   "widgetsA.catalog.clipboard.description": "ਜੋ ਤੁਸੀਂ ਹਾਲ ਹੀ ਵਿੱਚ ਕਾਪੀ ਕੀਤਾ ਹੈ",
   "widgetsA.catalog.clipboard.label": "ਕਲਿੱਪਬੋਰਡ",
   "widgetsA.clipboard.clearConfirm.body": "ਇਸ ਸੂਚੀ ਦੀ ਹਰ ਚੀਜ਼ ਭੁਲਾ ਦਿੱਤੀ ਜਾਂਦੀ ਹੈ। ਇਸਨੂੰ ਵਾਪਸ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ, ਅਤੇ ਇਹ ਕਲਿੱਪਬੋਰਡ ਉੱਤੇ ਮੌਜੂਦ ਚੀਜ਼ ਨੂੰ ਨਹੀਂ ਬਦਲਦਾ।",

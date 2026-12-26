@@ -1,5 +1,11 @@
 {
   "online.rain.label": "Βροχή την επόμενη ώρα",
   "online.rain.desc": "Πότε αρχίζει ή σταματά η βροχή, σε βήματα των {minutes} λεπτών",
-  "online.rain.outdated": "Δεν υπάρχει πρόγνωση για την επόμενη ώρα"
+  "online.rain.outdated": "Δεν υπάρχει πρόγνωση για την επόμενη ώρα",
+  "rain.word": "Βροχή",
+  "rain.dry": "Χωρίς βροχή",
+  "rain.dryForSpan": "Χωρίς βροχή για {span}",
+  "rain.stopsIn": "Σταματά σε {span}",
+  "rain.startsIn": "Αρχίζει σε {span}",
+  "rain.orLonger": "{span} ή περισσότερο"
 }

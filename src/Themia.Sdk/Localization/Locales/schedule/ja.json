@@ -1,0 +1,24 @@
+{
+  "schedule.allDay": "終日",
+  "schedule.birthday": "{name} の誕生日",
+  "schedule.calendar": "{name} のカレンダー",
+  "schedule.days": {
+    "other": "{count} 日"
+  },
+  "schedule.doneAt": "{time} に完了",
+  "schedule.ended": "終了",
+  "schedule.events": {
+    "other": "{count} 件の予定"
+  },
+  "schedule.free": "空き {time}",
+  "schedule.freeUntil": "{time} まで空き",
+  "schedule.in": "{duration}後",
+  "schedule.join": "参加",
+  "schedule.left": "残り {count}",
+  "schedule.now": "現在",
+  "schedule.nowLeft": "進行中、残り {time}",
+  "schedule.overlaps": "重複あり",
+  "schedule.overlapsShort": "重複",
+  "schedule.turns": "{name} が {age} 歳に",
+  "schedule.until": "{day} まで"
+}

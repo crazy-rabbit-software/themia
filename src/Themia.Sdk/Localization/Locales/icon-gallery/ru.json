@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "Добавить значок",
+  "iconGallery.hint": "Щелкните значок или перетащите его, чтобы добавить",
+  "iconGallery.hintShort": "Щелкните или перетащите",
+  "iconGallery.shortcut": "Ярлык",
+  "iconGallery.own": "Файл, приложение или веб-сайт",
+  "iconGallery.drives": "Диски",
+  "iconGallery.devices": "Устройства",
+  "iconGallery.wifi": "Сети Wi-Fi",
+  "iconGallery.adapters": "Сетевые адаптеры",
+  "iconGallery.placed": "На этом виде",
+  "iconGallery.system": "Система",
+  "iconGallery.quickSettings": "Быстрые параметры",
+  "iconGallery.power": "Питание",
+  "iconGallery.weather": "Погода",
+  "iconGallery.markets": "Рынки",
+  "iconGallery.calendarMail": "Календарь, почта и контакты",
+  "iconGallery.music": "Музыка"
+}

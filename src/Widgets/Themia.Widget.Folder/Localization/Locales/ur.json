@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "پاتھ",
   "folderMenu.shellFailed": "Windows اس آئٹم کے لیے یہ نہیں کر سکا۔",
   "folderMenu.zipFailed": "ZIP فائل نہیں بنائی جا سکی۔",
   "folder.colModified": "ترمیم شدہ",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "الٹی ترتیب",
   "widgetsB.settings.folder.sortBy.label": "ترتیب بلحاظ",
   "recentFiles.remove": "فہرست سے ہٹائیں",
+  "fileList.dateOpened": "کھولنے کی تاریخ",
+  "fileList.colOpened": "کھولی گئی",
   "recentFiles.desc": "وہ فائلیں جو آپ نے آخر میں کھولیں",
   "recentFiles.empty": "حال ہی میں کچھ نہیں کھولا گیا",
   "recentFiles.label": "حالیہ فائلیں",
   "recentFiles.unreadable": "Windows کے حالیہ آئٹمز پڑھے نہیں جا سکے",
-  "fileQuery.subfolders": "ذیلی فولڈرز شامل کریں"
+  "recentFiles.source": "وہ فائلیں جو Windows کے مطابق آخر میں کھولی گئیں",
+  "fileQuery.label": "فائل تلاش",
+  "fileQuery.desc": "آپ کے منتخب فولڈرز کی وہ فائلیں جن کے نام کسی پیٹرن سے ملتے ہیں، جیسے ہر .pptx",
+  "fileQuery.setup": "منتخب کریں کہ کہاں تلاش کرنا ہے اور کون سی فائلیں دکھانی ہیں",
+  "fileQuery.setup.folders": "تلاش کے لیے فولڈرز منتخب کریں",
+  "fileQuery.setup.files": "بتائیں کہ کون سی فائلیں دکھانی ہیں، جیسے *.pptx",
+  "fileQuery.lookIn": "یہاں تلاش کریں",
+  "fileQuery.lookIn.empty": "ابھی کوئی فولڈر نہیں",
+  "fileQuery.lookIn.add": "فولڈر شامل کریں…",
+  "fileQuery.files": "فائلیں",
+  "fileQuery.files.empty": "ٹائپ کریں کہ کون سی فائلیں دکھانی ہیں، جیسے *.pptx",
+  "fileQuery.files.invalid": "فائل کے نام میں \\ / : \" < > یا | نہیں ہو سکتا",
+  "fileQuery.files.tooMany": "20 سے زیادہ پیٹرن نہیں",
+  "fileQuery.files.tooLong": "400 سے زیادہ حروف نہیں",
+  "fileQuery.failed": "تلاش ناکام ہو گئی",
+  "fileQuery.nothing": "کوئی مماثل فائل نہیں",
+  "fileQuery.nothing.capped": "تلاش کی حد پوری ہونے تک کوئی مماثل فائل نہیں ملی",
+  "fileQuery.capped": "تلاش کی حد پوری ہو گئی: مزید فائلیں ہو سکتی ہیں",
+  "fileQuery.capped.tip": "تلاش 5,000 فائلوں یا 20,000 فولڈرز پر رک جاتی ہے۔ کم فولڈرز منتخب کریں، یا فائلوں کے نام زیادہ واضح بتائیں۔",
+  "fileQuery.more": {
+    "one": "{count} مزید فائل",
+    "other": "{count} مزید فائلیں"
+  },
+  "fileQuery.missing": {
+    "one": "{count} فولڈر نہیں ملا",
+    "other": "{count} فولڈرز نہیں ملے"
+  },
+  "fileQuery.missing.tip": "تلاش کے فولڈرز میں سے ایک ابھی وہاں نہیں ہے۔ یہ فائلیں باقی فولڈرز کی ہیں۔",
+  "fileQuery.subfolders": "ذیلی فولڈرز شامل کریں",
+  "folder.changedToday": {
+    "one": "آج {files} تبدیل ہوئی",
+    "other": "آج {files} تبدیل ہوئیں"
+  },
+  "folder.empty": "یہ فولڈر خالی ہے",
+  "folder.items": {
+    "one": "{items} آئٹم",
+    "other": "{items} آئٹمز"
+  },
+  "folder.items.many": "{count}+ آئٹمز",
+  "folder.items.none": "خالی",
+  "folder.choose": "فولڈر منتخب کریں",
+  "folder.notFound": "فولڈر {folder} نہیں ملا",
+  "fileQuery.inFolder": "{files} · {folder}",
+  "fileQuery.inFolders": {
+    "one": "{count} فولڈر میں {files}",
+    "other": "{count} فولڈرز میں {files}"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint فائلیں",
+  "fileQuery.kind.excel": "Excel فائلیں",
+  "fileQuery.kind.word": "Word فائلیں",
+  "fileQuery.kind.pdf": "PDF فائلیں",
+  "fileQuery.kind.text": "متنی فائلیں",
+  "fileQuery.kind.jpg": "JPG فائلیں",
+  "fileQuery.kind.png": "PNG فائلیں",
+  "fileQuery.kind.other": "{extension} فائلیں",
+  "fileQuery.missing.one": "{folder} نہیں ملا"
 }

@@ -38,5 +38,6 @@
   "shell.accounts.stats.synced": "सिंक: {time}",
   "shell.accounts.stats.neverSynced": "अद्याप सिंक केलेले नाही",
   "shell.accounts.stats.nothing": "या PC वर अद्याप काहीही संग्रहित नाही",
+  "shell.accounts.stats.off": "सिंक केलेले नाही. संग्रहित डेटा या PC वरच राहतो",
   "shell.accounts.reconnect": "पुन्हा साइन इन करा"
 }

@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "Порожній вигляд",
+  "viewTemplates.emptyAbout": "Ще без віджетів. Заповни його самостійно.",
+  "viewTemplates.focus": "Зосередження",
+  "viewTemplates.focusAbout": "Годинник, сеанс зосередження, твої завдання й нотатка.",
+  "viewTemplates.day": "Мій день",
+  "viewTemplates.dayAbout": "Наступна подія, події дня, пошта й завдання.",
+  "viewTemplates.pc": "Цей ПК",
+  "viewTemplates.pcAbout": "Процесор, графіка, пам’ять, диски й найактивніші програми.",
+  "viewTemplates.weather": "Погода",
+  "viewTemplates.weatherAbout": "Зараз, найближча година, найближчі дні, сонце, місяць і повітря.",
+  "viewTemplates.music": "Музика",
+  "viewTemplates.musicAbout": "Що відтворюється, малюнок звуку й гучність кожної програми.",
+  "viewTemplates.news": "Новини й акції",
+  "viewTemplates.newsAbout": "Стрічка новин, три акції й цитата.",
+  "viewTemplates.files": "Файли",
+  "viewTemplates.filesAbout": "Завантаження, останні файли, буфер обміну й диски."
+}

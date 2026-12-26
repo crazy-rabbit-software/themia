@@ -1,1 +1,3 @@
-{}
+{
+  "signIn.noLoopbackPort": "Aucun des ports de retour prévus pour cette connexion n’est libre. Fermez les programmes qui les utilisent et recommencez."
+}

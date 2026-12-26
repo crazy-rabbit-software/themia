@@ -1,3 +1,14 @@
 {
-  "meeting.none": "ምንም መጪ ነገር የለም"
+  "nextMeeting.showPlace": "ቦታ",
+  "meeting.none": "ምንም መጪ ነገር የለም",
+  "upNext.setup.sentence": "ቀጣዩን ክስተትዎን ለማሳየት መለያ ያክሉ",
+  "meetings.single.label": "ቀጣይ ክስተት",
+  "meetings.single.desc": "ቀጣዩ ክስተትዎ፣ ወይም የሚመርጡት፦ መቼ፣ የት፣ ከማን ጋር፣ ማስታወሻዎቹ እና «ተቀላቀል»",
+  "meetings.which": "የሚታየው ክስተት",
+  "meetings.which.next": "ቀጣዩ ክስተት",
+  "meetings.which.gone": "ያለፈ ክስተት",
+  "meeting.left": "{time} ቀርቷል",
+  "meeting.detail.organizer": "አዘጋጅ",
+  "meeting.detail.notes": "ማስታወሻዎች",
+  "meeting.picked": "ክስተት"
 }

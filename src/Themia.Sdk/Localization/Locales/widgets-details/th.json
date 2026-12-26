@@ -67,6 +67,11 @@
   "details.gpu.clock": "สัญญาณนาฬิกา GPU",
   "details.gpu.memoryClock": "สัญญาณนาฬิกาหน่วยความจำ",
   "details.settings.gpu.adapter.label": "อะแดปเตอร์",
+  "details.cpu.speed": "ความเร็ว",
+  "details.memory.inUse": "ใช้อยู่",
+  "details.gpu.dedicated": "หน่วยความจำเฉพาะ",
+  "details.network.download": "ดาวน์โหลด",
+  "details.battery.status": "สถานะ",
   "details.gpu.adapterMissing": "ไม่พบอะแดปเตอร์กราฟิกที่เลือก",
   "details.gpu.noAdapter": "ไม่มีอะแดปเตอร์กราฟิกให้อ่าน",
   "details.disk.drive": "ไดรฟ์",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "ความจุ",
   "details.drive.fileSystem": "ระบบไฟล์",
   "details.drive.free": "ว่าง",
-  "details.drive.used": "ใช้ไป"
+  "details.drive.used": "ใช้ไป",
+  "details.drive.type": "ประเภท"
 }

@@ -1,13 +1,15 @@
 {
   "settingsMenu.gameMode": "முழுத்திரையில் இடைநிறுத்து",
-  "settingsMenu.findLanguage": "மொழியைத் தேடுக",
+  "settingsMenu.findLanguage": "மொழியைத் தேடு",
   "settingsMenu.exportSettings": "அமைப்புகளை ஏற்றுமதிசெய்",
   "settingsMenu.importSettings": "அமைப்புகளை இறக்குமதிசெய்",
+  "settingsMenu.exportHolds": "காட்சிகள், விட்ஜெட்கள், விருப்பங்கள்; கணக்குகளோ குறிப்புகளோ அல்ல.",
+  "settingsMenu.importReplaces": "இது உங்கள் தற்போதைய அமைப்புகளை மாற்றிவிடும்: ஒவ்வொரு காட்சி, விட்ஜெட், தோற்றம் மற்றும் விருப்பங்கள்.",
   "settingsMenu.resetAll": "எல்லா அமைப்புகளையும் மீட்டமை…",
   "settingsMenu.reset": "மீட்டமை",
   "settingsMenu.exported": "{file} ஆகச் சேமிக்கப்பட்டது",
-  "settingsMenu.imported": "இறக்குமதி செய்யப்பட்டது. உங்கள் முந்தைய அமைப்புகள் {backup} ஆக வைக்கப்பட்டுள்ளன.",
-  "settingsMenu.resetDone": "மீட்டமைக்கப்பட்டது. உங்கள் முந்தைய அமைப்புகள் {backup} ஆக வைக்கப்பட்டுள்ளன.",
-  "settingsMenu.purchasing": "Microsoft Store-க்காகக் காத்திருக்கிறது…",
+  "settingsMenu.imported": "அமைப்புகள் இறக்குமதி செய்யப்பட்டன. உங்கள் முந்தைய அமைப்புகள் {backup} ஆக வைக்கப்பட்டுள்ளன.",
+  "settingsMenu.resetDone": "அமைப்புகள் மீட்டமைக்கப்பட்டன. உங்கள் முந்தைய அமைப்புகள் {backup} ஆக வைக்கப்பட்டுள்ளன.",
+  "settingsMenu.purchasing": "Microsoft Store க்காகக் காத்திருக்கிறது…",
   "settingsMenu.uninstallEllipsis": "நிறுவல் நீக்கு…"
 }

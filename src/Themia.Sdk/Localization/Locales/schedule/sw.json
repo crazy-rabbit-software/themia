@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "siku nzima",
+  "schedule.birthday": "Siku ya kuzaliwa ya {name}",
+  "schedule.calendar": "Kalenda ya {name}",
+  "schedule.days": {
+    "one": "Siku {count}",
+    "other": "Siku {count}"
+  },
+  "schedule.doneAt": "imekamilika saa {time}",
+  "schedule.ended": "limeisha",
+  "schedule.events": {
+    "one": "Tukio {count}",
+    "other": "Matukio {count}"
+  },
+  "schedule.free": "{time} bila shughuli",
+  "schedule.freeUntil": "huna shughuli hadi {time}",
+  "schedule.in": "baada ya {duration}",
+  "schedule.join": "Jiunge",
+  "schedule.left": "{count} zimebaki",
+  "schedule.now": "sasa",
+  "schedule.nowLeft": "Sasa, zimebaki {time}",
+  "schedule.overlaps": "Linagongana",
+  "schedule.overlapsShort": "linagongana",
+  "schedule.turns": "{name} anatimiza miaka {age}",
+  "schedule.until": "hadi {day}"
+}

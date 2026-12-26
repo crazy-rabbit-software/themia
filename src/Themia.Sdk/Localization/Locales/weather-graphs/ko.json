@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "시간 범위",
+  "weatherGraph.windowHours": "{count}시간",
+  "weatherGraph.windowDays": "{count}일",
+  "groups.recipe.weatherGraphs": "날씨 그래프",
+  "groups.recipe.weatherGraphsAbout": "시간별 온도, 비, 자외선"
 }

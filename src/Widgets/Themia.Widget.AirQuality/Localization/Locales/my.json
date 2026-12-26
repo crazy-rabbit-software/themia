@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "လေထု အရည်အသွေး ညွှန်းကိန်းနှင့် အဆင့်",
+  "online.air.index.eu": "EU ညွှန်းကိန်း",
+  "online.air.index.us": "US ညွှန်းကိန်း",
   "online.air.label": "လေထု အရည်အသွေး",
-  "online.air.settings.index.auto": "အလိုအလျောက်: ဥရောပတွင် ဥရောပ",
+  "online.air.settings.index.auto": "အလိုအလျောက် (နေရာအလိုက်)",
   "online.air.settings.index.european": "ဥရောပ (EAQI)",
   "online.air.settings.index.label": "ညွှန်းကိန်း",
-  "online.air.settings.index.us": "အမေရိကန် (AQI)"
+  "online.air.settings.index.us": "အမေရိကန် (AQI)",
+  "online.air.short": "လေထု"
 }

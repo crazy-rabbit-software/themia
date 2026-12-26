@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "Aikoni ambazo hazijawekwa",
+  "unplaced.page.title": "Haziko kwenye {view}",
+  "unplaced.page.search": "Tafuta aikoni",
+  "unplaced.badge": {
+    "one": "Aikoni {count} ya eneo-kazi haiko kwenye mwonekano huu",
+    "other": "Aikoni {count} za eneo-kazi haziko kwenye mwonekano huu"
+  }
+}

@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {done} από {count}"
+  "habitHistory.label": "Ιστορικό συνηθειών",
+  "habitHistory.desc": "Πόσο τακτικές είναι οι συνήθειές σου, εβδομάδα με την εβδομάδα",
+  "habitHistory.cell": "{period}: {done} από {count}",
+  "habitHistory.share": "{share} σε {units}",
+  "habitHistory.shareNow": "{share} {when}",
+  "habitHistory.subject": "Συνήθειες",
+  "habitHistory.styleSquares": "Τετράγωνα",
+  "habitHistory.styleRows": "Μία γραμμή ανά συνήθεια",
+  "habitHistory.styleDots": "Κουκκίδες",
+  "habitHistory.styleBlocks": "Μπλοκ ανά ημέρα"
 }

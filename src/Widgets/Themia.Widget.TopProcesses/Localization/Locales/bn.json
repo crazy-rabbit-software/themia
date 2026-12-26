@@ -4,7 +4,18 @@
   "details.catalog.processes.label": "শীর্ষ প্রসেস",
   "details.settings.processes.group.label": "অ্যাপ অনুযায়ী গ্রুপ করুন",
   "details.settings.processes.sort.cpu": "প্রসেসর",
-  "details.settings.processes.sort.label": "ক্রম অনুযায়ী",
+  "details.settings.processes.sort.label": "সাজানোর ভিত্তি",
   "details.processes.colMemory": "মেমরি",
-  "details.settings.processes.sort.memory": "মেমরি"
+  "details.settings.processes.sort.memory": "মেমরি",
+  "details.processes.endTask": "টাস্ক শেষ করুন",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count}টি প্রসেস",
+    "other": "{count}টি প্রসেস"
+  },
+  "details.processes.colProgram": "প্রোগ্রাম",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "প্রসেস",
+  "details.processes.endDenied": "Windows {name} শেষ করতে দেয়নি",
+  "details.processes.endDeniedWhy": "এটি একটি সিস্টেম, সুরক্ষিত বা অ্যাডমিনিস্ট্রেটর প্রসেস, যা শুধু অ্যাডমিনিস্ট্রেটর হিসেবে চালানো টাস্ক ম্যানেজার শেষ করতে পারে।"
 }

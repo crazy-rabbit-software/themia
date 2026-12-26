@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "اسکرین ٹائم کی ایپس",
+  "screenTimeApps.desc": "وہ ایپس جن پر آپ کا اسکرین ٹائم صرف ہوا، سب سے زیادہ والی پہلے",
+  "screenTimeApps.short": "ایپس",
+  "screenTimeApps.styleBars": "آئیکنز اور بارز",
+  "screenTimeApps.styleColumns": "کالم",
+  "screenTimeApps.styleSplit": "ایک تقسیم شدہ بار",
+  "screenTimeApps.styleGauge": "تقسیم شدہ گیج",
+  "screenTimeApps.styleAreas": "رقبے"
 }

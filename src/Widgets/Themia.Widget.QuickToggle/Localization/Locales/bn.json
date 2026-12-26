@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "দ্রুত সেটিং",
+  "toggles.kind.desc": "Windows-এর একটি দ্রুত সেটিং সেখানেই চালু বা বন্ধ করে",
+  "toggles.target.label": "যা বদলায়",
   "toggles.wifi.label": "Wi-Fi চালু/বন্ধ",
   "toggles.wifi.desc": "Wi-Fi রেডিও চালু বা বন্ধ করে",
   "toggles.bluetooth.label": "Bluetooth চালু/বন্ধ",
@@ -21,7 +24,7 @@
   "toggles.rotationLock.desc": "ডিভাইস ঘোরালে স্ক্রিন ঘোরা থেকে আটকায়",
   "toggles.energySaver.label": "এনার্জি সেভার চালু/বন্ধ",
   "toggles.energySaver.desc": "ব্যাকগ্রাউন্ডের কাজ কমিয়ে পাওয়ার বাঁচায়",
-  "toggles.doNotDisturb.label": "বিরক্ত করবেন না চালু/বন্ধ",
+  "toggles.doNotDisturb.label": "“বিরক্ত করবেন না” চালু/বন্ধ",
   "toggles.doNotDisturb.desc": "বিজ্ঞপ্তির ব্যানার আটকে রাখে",
   "toggles.gameMode.label": "গেম মোড চালু/বন্ধ",
   "toggles.gameMode.desc": "Windows-কে আপনার খেলা গেমকে অগ্রাধিকার দিতে দেয়"

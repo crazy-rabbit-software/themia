@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Shiru",
+  "networkAdapters.row.link": "haɗi {speed}",
+  "networkAdapters.row.inUse": "ana amfani da {percent}",
+  "networkAdapters.row.session": "{moved} a wannan zama",
+  "networkAdapters.col.adapter": "Adafta",
+  "networkAdapters.col.received": "An karɓa",
+  "networkAdapters.col.sent": "An aika",
+  "networkAdapters.label": "Adaftocin cibiyar sadarwa",
+  "networkAdapters.desc": "Gudun bayanai, adireshi da saurin haɗin kowace adafta"
 }

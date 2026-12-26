@@ -1,5 +1,11 @@
 {
   "online.rain.label": "அடுத்த மணிநேர மழை",
   "online.rain.desc": "மழை எப்போது தொடங்கும் அல்லது நிற்கும், {minutes}-நிமிடப் படிகளில்",
-  "online.rain.outdated": "அடுத்த மணிநேரத்துக்கு முன்னறிவிப்பு இல்லை"
+  "online.rain.outdated": "அடுத்த மணிநேரத்துக்கு முன்னறிவிப்பு இல்லை",
+  "rain.word": "மழை",
+  "rain.dry": "மழையில்லை",
+  "rain.dryForSpan": "{span} மழையில்லை",
+  "rain.stopsIn": "{span} இல் நிற்கும்",
+  "rain.startsIn": "{span} இல் தொடங்கும்",
+  "rain.orLonger": "{span} அல்லது அதற்கு மேல்"
 }

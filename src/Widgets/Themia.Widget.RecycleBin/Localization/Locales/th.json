@@ -4,5 +4,8 @@
     "other": "{count} รายการ"
   },
   "recycleBin.emptyEllipsis": "ล้างถังรีไซเคิล…",
-  "widgetsC.location.recycleBin": "ถังรีไซเคิล"
+  "widgetsC.location.recycleBin": "ถังรีไซเคิล",
+  "recycleBin.counting": "กำลังนับ…",
+  "recycleBin.emptyWord": "ว่างเปล่า",
+  "recycleBin.short": "ถังขยะ"
 }

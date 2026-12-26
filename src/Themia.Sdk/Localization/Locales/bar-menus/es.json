@@ -5,6 +5,7 @@
   "barMenus.viewBar": "Barra de vistas",
   "barMenus.viewBar.position": "Posición",
   "barMenus.viewBar.size": "Tamaño",
+  "barMenus.viewBar.onBar": "Vistas en la barra",
   "barMenus.view.deleteQuestion": "¿Eliminar «{name}»?",
   "barMenus.view.deleteDetail": "Sus widgets se eliminan con ella ({widgets}). Deshacer lo recupera todo."
 }

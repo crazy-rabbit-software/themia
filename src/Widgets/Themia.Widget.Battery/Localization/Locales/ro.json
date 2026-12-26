@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "Nivel de încărcare",
-  "widget.battery.label": "Baterie"
+  "widget.battery.label": "Baterie",
+  "battery.lead.left": "încă {time}",
+  "battery.lead.toFull": "{time} până la plin",
+  "battery.context.lastsUntil": "Ține până la {time}",
+  "battery.context.until": "Până la {time}",
+  "battery.context.fullAt": "Plină la {time}",
+  "battery.context.full": "Plină {time}",
+  "battery.small.fullIn": "Plină în {time}",
+  "battery.state.pluggedIn": "Conectat la priză",
+  "battery.aside.used": "{percent} consumat",
+  "battery.aside.gained": "{percent} câștigat"
 }

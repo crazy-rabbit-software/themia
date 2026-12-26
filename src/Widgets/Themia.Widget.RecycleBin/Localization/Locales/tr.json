@@ -5,5 +5,8 @@
     "other": "{count} öğe"
   },
   "recycleBin.emptyEllipsis": "Geri Dönüşüm Kutusu'nu boşalt…",
-  "widgetsC.location.recycleBin": "Geri Dönüşüm Kutusu"
+  "widgetsC.location.recycleBin": "Geri Dönüşüm Kutusu",
+  "recycleBin.counting": "Sayılıyor…",
+  "recycleBin.emptyWord": "Boş",
+  "recycleBin.short": "Kutu"
 }

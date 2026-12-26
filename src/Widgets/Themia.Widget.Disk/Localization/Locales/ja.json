@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "1 秒あたりのディスクの読み取りと書き込み",
-  "widgetsA.catalog.disk.label": "ディスク"
+  "widgetsA.catalog.disk.label": "ディスク",
+  "widgetsA.catalog.diskRead.description": "ドライブの 1 秒あたりの読み取り量",
+  "widgetsA.catalog.diskRead.label": "ディスクの読み取り",
+  "widgetsA.catalog.diskWrite.description": "ドライブの 1 秒あたりの書き込み量",
+  "widgetsA.catalog.diskWrite.label": "ディスクの書き込み",
+  "disk.readMark": "R",
+  "disk.writeMark": "W"
 }

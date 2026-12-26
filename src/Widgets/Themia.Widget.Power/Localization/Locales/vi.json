@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "Nút nguồn",
+  "power.kind.desc": "Tắt máy, khởi động lại, ngủ, khóa hoặc đăng xuất bằng một lần nhấp",
+  "power.action.label": "Hành động",
   "widgetsC.power.desc.shutdown": "Đóng mọi ứng dụng và tắt PC",
   "power.action.shutdown": "Tắt máy",
   "widgetsC.power.desc.restart": "Đóng mọi ứng dụng và khởi động lại Windows",

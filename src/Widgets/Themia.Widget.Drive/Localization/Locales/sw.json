@@ -1,4 +1,16 @@
 {
-  "drives.drive.desc": "Nafasi na mfumo wa faili wa hifadhi moja, hata hifadhi zilizoramanishwa",
-  "drives.drive.label": "Hifadhi"
+  "drives.drive.desc": "Nafasi na mfumo wa faili wa hifadhi moja, hata hifadhi za mtandao zilizounganishwa",
+  "drives.drive.label": "Hifadhi",
+  "drives.usbStick.label": "Kijiti cha USB",
+  "drives.usbStick.desc": "Kijiti kimoja cha USB, kadi au diski ya nje: nafasi yake, pamoja na Toa",
+  "drives.networkDrive.label": "Hifadhi ya mtandao",
+  "drives.networkDrive.desc": "Hifadhi moja ya mtandao iliyounganishwa: nafasi yake, au sababu ya kutofikika",
+  "drives.nothingPlugged": "Hakuna kilichochomekwa",
+  "drives.noShare": "Hakuna hifadhi ya mtandao",
+  "drives.first": "Ya kwanza iliyopo",
+  "drives.shows": "Huonyesha",
+  "drive.lead.free": "{space} wazi",
+  "drive.context.of": "kati ya {space}",
+  "drive.used.alone": "imetumika",
+  "drive.context.used": "{space} imetumika"
 }

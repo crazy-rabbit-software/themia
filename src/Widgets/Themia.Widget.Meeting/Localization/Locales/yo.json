@@ -1,3 +1,14 @@
 {
-  "meeting.none": "Kò sí nǹkan tó ń bọ̀"
+  "nextMeeting.showPlace": "Ibi",
+  "meeting.none": "Kò sí nǹkan tó ń bọ̀",
+  "upNext.setup.sentence": "Ṣàfikún àkáǹtì láti fi ìṣẹ̀lẹ̀ rẹ tó kàn hàn",
+  "meetings.single.label": "Ìṣẹ̀lẹ̀ tó kàn",
+  "meetings.single.desc": "Ìṣẹ̀lẹ̀ rẹ tó kàn, tàbí èyí tí o yàn: ìgbà, ibi, àwọn tí yóò wà níbẹ̀, àkọsílẹ̀ rẹ̀ àti Dara pọ̀",
+  "meetings.which": "Ìṣẹ̀lẹ̀ tó ń hàn",
+  "meetings.which.next": "Ìṣẹ̀lẹ̀ tó kàn",
+  "meetings.which.gone": "Ìṣẹ̀lẹ̀ tó ti parí",
+  "meeting.left": "ó ku {time}",
+  "meeting.detail.organizer": "Olùṣètò",
+  "meeting.detail.notes": "Àkọsílẹ̀",
+  "meeting.picked": "Ìṣẹ̀lẹ̀"
 }

@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "Verlengde handelsuren",
+  "stocks.menu.useTyped": "“{symbol}” gebruiken",
   "stocks.setup": "Kies een symbool",
   "stocks.tab.symbols": "Symbool",
   "stocks.timeframe": "Periode",

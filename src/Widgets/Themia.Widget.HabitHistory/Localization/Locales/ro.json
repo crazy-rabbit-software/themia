@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {done} din {count}"
+  "habitHistory.label": "Istoricul obiceiurilor",
+  "habitHistory.desc": "Cât de regulate au fost obiceiurile tale, săptămână de săptămână",
+  "habitHistory.cell": "{period}: {done} din {count}",
+  "habitHistory.share": "{share} în {units}",
+  "habitHistory.shareNow": "{share} {when}",
+  "habitHistory.subject": "Obiceiuri",
+  "habitHistory.styleSquares": "Pătrate",
+  "habitHistory.styleRows": "Un rând per obicei",
+  "habitHistory.styleDots": "Puncte",
+  "habitHistory.styleBlocks": "Blocuri pe zile"
 }

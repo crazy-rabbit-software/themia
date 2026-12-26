@@ -1,1 +1,3 @@
-{}
+{
+  "signIn.noLoopbackPort": "Keiner der Ports, die diese Anmeldung für die Rückkehr nutzen kann, ist frei. Schließe die Programme, die sie belegen, und beginne erneut."
+}

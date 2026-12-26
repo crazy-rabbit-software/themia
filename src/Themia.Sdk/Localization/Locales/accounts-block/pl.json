@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Wszystkie konta",
+  "accountsBlock.allCaption": "Także konta dodane później",
+  "accountsBlock.some": "{count} z {total} kont",
+  "accountsBlock.noneFor": "Brak zalogowanego konta dla: {category}",
+  "accountsBlock.signedOut": "Wylogowano",
+  "accountsBlock.signedOutNote": "Wybrane tu konto jest wylogowane",
+  "accountsBlock.off": "Wyłączone",
+  "accountsBlock.offFor": "Wyłączone dla: {category}",
+  "accountsBlock.with": "{accounts} i {own}",
+  "accountsBlock.partOf": "{count} z {total}"
+}

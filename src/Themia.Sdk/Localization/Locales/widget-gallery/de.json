@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "Widget-Galerie",
+  "widgetGallery.categories": "Kategorien",
+  "widgetGallery.results": "Ergebnisse",
+  "widgetGallery.hint": "Widget anklicken oder ziehen, um es hinzuzufügen",
+  "widgetGallery.hintShort": "Zum Hinzufügen klicken oder ziehen",
+  "widgetGallery.cards": "Karten",
+  "widgetGallery.edit": "Galerie bearbeiten",
+  "widgetGallery.editDone": "Bearbeitung beenden",
+  "widgetGallery.editSave": "Speichern",
+  "widgetGallery.editUndo": "Rückgängig",
+  "widgetGallery.editRedo": "Wiederholen",
+  "widgetGallery.editAddColumn": "Spalte hinzufügen",
+  "widgetGallery.editRemoveColumn": "Spalte entfernen",
+  "widgetGallery.editColumnEdge": "Ziehen, um die Spaltenbreite festzulegen",
+  "widgetGallery.editColumnWidth": "Spaltenbreite in Blöcken",
+  "widgetGallery.editNarrower": "Einen Block schmaler",
+  "widgetGallery.editWider": "Einen Block breiter",
+  "widgetGallery.editBlocks": {
+    "one": "{count} Block",
+    "other": "{count} Blöcke"
+  },
+  "widgetGallery.editAddSection": "Abschnitt hinzufügen",
+  "widgetGallery.editRemoveSection": "Abschnitt entfernen",
+  "widgetGallery.editSectionUp": "Abschnitt nach oben",
+  "widgetGallery.editSectionDown": "Abschnitt nach unten",
+  "widgetGallery.editTitle": "Abschnittstitel",
+  "widgetGallery.editAddWidget": "Widget hinzufügen",
+  "widgetGallery.editRemoveWidget": "Widget entfernen",
+  "widgetGallery.editResize": "Zum Ändern der Größe ziehen",
+  "widgetGallery.editNotPlaced": "Noch nicht platziert",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} Registerkarte nicht gespeichert",
+    "other": "{count} Registerkarten nicht gespeichert"
+  },
+  "widgetGallery.editSaved": "Gespeichert",
+  "widgetGallery.editNoSource": "Der Quellcode ist nicht auf diesem PC"
+}

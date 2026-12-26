@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "Borrar historial",
+  "clipboard.head.entries": {
+    "one": "{count} elemento",
+    "other": "{count} elementos"
+  },
   "widgetsA.catalog.clipboard.description": "Lo que has copiado recientemente",
   "widgetsA.catalog.clipboard.label": "Portapapeles",
   "widgetsA.clipboard.clearConfirm.body": "Se olvidará todo lo de esta lista. No se puede deshacer y no cambia lo que hay ahora en el portapapeles.",

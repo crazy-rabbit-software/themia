@@ -1,0 +1,34 @@
+{
+  "schedule.allDay": "طوال اليوم",
+  "schedule.birthday": "عيد ميلاد {name}",
+  "schedule.calendar": "تقويم {name}",
+  "schedule.days": {
+    "zero": "{count} يوم",
+    "one": "{count} يوم",
+    "two": "{count} يومان",
+    "few": "{count} أيام",
+    "many": "{count} يومًا",
+    "other": "{count} يوم"
+  },
+  "schedule.doneAt": "ينتهي في {time}",
+  "schedule.ended": "انتهى",
+  "schedule.events": {
+    "zero": "{count} حدث",
+    "one": "{count} حدث",
+    "two": "{count} حدثان",
+    "few": "{count} أحداث",
+    "many": "{count} حدثًا",
+    "other": "{count} حدث"
+  },
+  "schedule.free": "وقت فراغ {time}",
+  "schedule.freeUntil": "فراغ حتى {time}",
+  "schedule.in": "خلال {duration}",
+  "schedule.join": "انضمام",
+  "schedule.left": "متبقٍ {count}",
+  "schedule.now": "الآن",
+  "schedule.nowLeft": "الآن، متبقٍ {time}",
+  "schedule.overlaps": "يتداخل مع غيره",
+  "schedule.overlapsShort": "متداخل",
+  "schedule.turns": "عيد ميلاد {name} الـ {age}",
+  "schedule.until": "حتى {day}"
+}

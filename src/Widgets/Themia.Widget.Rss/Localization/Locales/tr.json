@@ -10,5 +10,11 @@
   "widgetsC.rss.settings.source.label": "Kaynağı göster",
   "widgetsC.rss.settings.preview.label": "Önizlemeyi göster",
   "widgetsC.rss.settings.date.label": "Tarihi göster",
-  "widgetsC.rss.menu.address": "Adres"
+  "widgetsC.rss.menu.address": "Adres",
+  "rss.head.title": "Haberler",
+  "rss.phrase.today": "bugün {count}",
+  "rss.head.headlines": {
+    "one": "{count} başlık",
+    "other": "{count} başlık"
+  }
 }

@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "shell.view.colour": "Kolor",
   "shell.view.colourDefault": "Kolor tekstu",
-  "shell.net.blockedLocal": "{host} jest w sieci lokalnej. Themia łączy się z nim tylko wtedy, gdy sam wpiszesz adres",
+  "shell.net.blockedLocal": "{host} jest w sieci lokalnej. Themia łączy się z takim adresem tylko wtedy, gdy został wpisany ręcznie",
   "shell.accounts.stats.mail": "Poczta",
   "shell.accounts.stats.calendar": "Kalendarz",
   "shell.accounts.stats.contacts": "Kontakty",
@@ -52,5 +52,6 @@
   "shell.accounts.stats.synced": "zsynchronizowano {time}",
   "shell.accounts.stats.neverSynced": "jeszcze nie zsynchronizowano",
   "shell.accounts.stats.nothing": "Na tym komputerze nie ma jeszcze danych",
-  "shell.accounts.reconnect": "Zaloguj się ponownie"
+  "shell.accounts.reconnect": "Zaloguj się ponownie",
+  "shell.accounts.stats.off": "Bez synchronizacji. Zapisane dane zostają na tym komputerze"
 }

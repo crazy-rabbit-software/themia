@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "Magdagdag ng icon",
+  "iconGallery.hint": "I-click o i-drag ang isang icon para idagdag ito",
+  "iconGallery.hintShort": "I-click o i-drag para idagdag",
+  "iconGallery.shortcut": "Shortcut",
+  "iconGallery.own": "File, app o website",
+  "iconGallery.drives": "Mga drive",
+  "iconGallery.devices": "Mga device",
+  "iconGallery.wifi": "Mga Wi-Fi network",
+  "iconGallery.adapters": "Mga network adapter",
+  "iconGallery.placed": "Nasa view na ito",
+  "iconGallery.system": "System",
+  "iconGallery.quickSettings": "Mga mabilisang setting",
+  "iconGallery.power": "Power",
+  "iconGallery.weather": "Panahon",
+  "iconGallery.markets": "Mga merkado",
+  "iconGallery.calendarMail": "Kalendaryo, mail at mga contact",
+  "iconGallery.music": "Musika"
+}

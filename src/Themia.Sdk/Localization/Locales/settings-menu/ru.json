@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "Найти язык",
   "settingsMenu.exportSettings": "Экспорт параметров",
   "settingsMenu.importSettings": "Импорт параметров",
+  "settingsMenu.exportHolds": "Виды, виджеты и настройки, но не учетные записи и заметки.",
+  "settingsMenu.importReplaces": "Это заменит текущие параметры: все виды и виджеты, оформление и настройки.",
   "settingsMenu.resetAll": "Сбросить все параметры…",
   "settingsMenu.reset": "Сбросить",
   "settingsMenu.exported": "Сохранено как {file}",

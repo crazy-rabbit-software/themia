@@ -4,6 +4,7 @@
   "widgetsB.habits.dotDone": "{period}: выполнено",
   "widgetsB.habits.dotNotDone": "{period}: не выполнено",
   "widgetsB.habits.empty": "Привычек пока нет",
+  "widgetsB.habits.emptyShort": "Нет привычек",
   "widgetsB.habits.unavailable": "Привычки недоступны",
   "widgetsB.habits.unreadable": "Не удалось прочитать списки привычек",
   "widgetsB.habits.listDeleted": "Этот список привычек удален.\nВыберите список в меню виджета в режиме правки.",

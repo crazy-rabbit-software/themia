@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "ಪರದೆ ಸಮಯದ ಆ್ಯಪ್‌ಗಳು",
+  "screenTimeApps.desc": "ನಿನ್ನ ಪರದೆ ಸಮಯ ಹೋದ ಆ್ಯಪ್‌ಗಳು, ಹೆಚ್ಚು ಬಳಸಿದ್ದು ಮೊದಲು",
+  "screenTimeApps.short": "ಆ್ಯಪ್‌ಗಳು",
+  "screenTimeApps.styleBars": "ಐಕಾನ್‌ಗಳು ಮತ್ತು ಬಾರ್‌ಗಳು",
+  "screenTimeApps.styleColumns": "ಕಾಲಮ್‌ಗಳು",
+  "screenTimeApps.styleSplit": "ಒಂದು ವಿಭಜಿತ ಬಾರ್",
+  "screenTimeApps.styleGauge": "ವಿಭಜಿತ ಗೇಜ್",
+  "screenTimeApps.styleAreas": "ಪ್ರದೇಶಗಳು"
 }

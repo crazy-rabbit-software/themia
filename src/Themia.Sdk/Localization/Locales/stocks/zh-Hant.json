@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "盤前盤後",
+  "stocks.menu.useTyped": "使用「{symbol}」",
   "stocks.setup": "選擇代號",
   "stocks.tab.symbols": "代號",
   "stocks.timeframe": "時間範圍",

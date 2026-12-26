@@ -5,5 +5,8 @@
     "other": "{count} આઇટમ્સ"
   },
   "recycleBin.emptyEllipsis": "રિસાયકલ બિન ખાલી કરો…",
-  "widgetsC.location.recycleBin": "રિસાયકલ બિન"
+  "widgetsC.location.recycleBin": "રિસાયકલ બિન",
+  "recycleBin.counting": "ગણી રહ્યાં છીએ…",
+  "recycleBin.emptyWord": "ખાલી",
+  "recycleBin.short": "બિન"
 }

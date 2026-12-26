@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "Να διατηρείται πάντα σε αυτή τη συσκευή",
   "widgetsB.folder.moreOptions": "Εμφάνιση περισσότερων επιλογών",
   "widgetsB.folder.new": "Νέο",
-  "ctxMenu.folder": "Φάκελος"
+  "ctxMenu.folder": "Φάκελος",
+  "shell.menu.editMode": "Λειτουργία επεξεργασίας",
+  "desktop.menu.pasteShortcut": "Επικόλληση συντόμευσης",
+  "desktop.drop.copy": "Αντιγραφή εδώ",
+  "desktop.drop.move": "Μετακίνηση εδώ",
+  "desktop.drop.shortcuts": "Δημιουργία συντομεύσεων εδώ",
+  "desktop.menu.newShortcut": "Συντόμευση",
+  "desktop.menu.displaySettings": "Ρυθμίσεις οθόνης",
+  "desktop.menu.personalise": "Εξατομίκευση",
+  "desktop.menu.openInTerminal": "Άνοιγμα στο Τερματικό"
 }

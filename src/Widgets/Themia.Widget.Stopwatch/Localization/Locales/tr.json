@@ -8,5 +8,8 @@
   "stopwatch.reset": "Sıfırla",
   "stopwatch.lapNumber": "Tur {n}",
   "stopwatch.noLaps": "Henüz tur yok",
-  "stopwatch.paused": "Duraklatıldı"
+  "stopwatch.paused": "Duraklatıldı",
+  "stopwatch.lapTime": "Tur {n}, {time}",
+  "stopwatch.pausedLapTime": "Duraklatıldı, tur {n}, {time}",
+  "stopwatch.pausedLap": "Duraklatıldı, tur {n}"
 }

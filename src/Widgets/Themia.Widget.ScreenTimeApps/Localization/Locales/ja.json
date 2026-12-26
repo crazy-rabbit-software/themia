@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "スクリーンタイムのアプリ",
+  "screenTimeApps.desc": "スクリーンタイムを使ったアプリを長い順に表示",
+  "screenTimeApps.short": "アプリ",
+  "screenTimeApps.styleBars": "アイコンとバー",
+  "screenTimeApps.styleColumns": "縦棒",
+  "screenTimeApps.styleSplit": "1 本の分割バー",
+  "screenTimeApps.styleGauge": "分割ゲージ",
+  "screenTimeApps.styleAreas": "面"
 }

@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "برچسب‌ها",
   "shell.viewBar.typeInline": "درون‌خطی",
   "shell.viewBar.typeSelect": "فهرست انتخاب",
+  "shell.viewBar.typeDots": "نقطه‌ها",
+  "shell.viewBar.typeArrows": "قبلی و بعدی",
+  "shell.viewBar.typeCycle": "یک دکمه",
   "shell.viewBar.labelsIconAndText": "نماد و متن",
   "shell.viewBar.labelsIconOnly": "فقط نماد",
   "shell.viewBar.labelsTextOnly": "فقط متن",
-  "shell.viewBar.pickTip": "{name}\nبرای انتخاب نما کلیک کنید"
+  "shell.viewBar.pickTip": "{name}\nبرای انتخاب نما کلیک کنید",
+  "shell.viewBar.previous": "نمای قبلی",
+  "shell.viewBar.next": "نمای بعدی",
+  "shell.viewBar.previousTip": "نمای قبلی: {name}",
+  "shell.viewBar.nextTip": "نمای بعدی: {name}",
+  "shell.viewBar.cycleTip": "{name}\nبرای نمای بعدی، {next}، کلیک کنید\nبرای انتخاب نما راست‌کلیک کنید"
 }

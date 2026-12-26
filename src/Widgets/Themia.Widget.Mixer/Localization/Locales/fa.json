@@ -2,7 +2,21 @@
   "mixer.cfg.activeLabel": "فقط برنامه‌های در حال پخش",
   "mixer.cfg.iconsLabel": "نماد برنامه‌ها",
   "mixer.cfg.systemLabel": "صداهای سیستم",
+  "mixer.countPlaying": {
+    "one": "{count} در حال پخش",
+    "other": "{count} در حال پخش"
+  },
   "mixer.empty": "هیچ برنامه‌ای صدا پخش نمی‌کند",
+  "mixer.head.playing": {
+    "one": "{count} برنامه در حال پخش",
+    "other": "{count} برنامه در حال پخش"
+  },
+  "mixer.noOutput": "خروجی نیست",
+  "mixer.noSound": "صدایی نیست",
+  "mixer.noneShort": "برنامه‌ای پخش نمی‌کند",
+  "mixer.notAvailable": "در دسترس نیست",
+  "mixer.notConnected": "متصل نیست",
+  "mixer.playingWord": "در حال پخش",
   "mixer.systemSounds": "صداهای سیستم",
   "mixer.unknownApp": "برنامه ناشناخته",
   "widgetsA.catalog.mixer.description": "میزان صدا برای هر برنامه‌ای که صدا پخش می‌کند",

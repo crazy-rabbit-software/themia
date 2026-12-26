@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "ವಿಜೆಟ್ ಗ್ಯಾಲರಿ",
+  "widgetGallery.categories": "ವರ್ಗಗಳು",
+  "widgetGallery.results": "ಫಲಿತಾಂಶಗಳು",
+  "widgetGallery.hint": "ವಿಜೆಟ್ ಸೇರಿಸಲು ಅದನ್ನು ಕ್ಲಿಕ್ ಮಾಡು ಅಥವಾ ಎಳೆ",
+  "widgetGallery.hintShort": "ಸೇರಿಸಲು ಕ್ಲಿಕ್ ಮಾಡು ಅಥವಾ ಎಳೆ",
+  "widgetGallery.cards": "ಕಾರ್ಡ್‌ಗಳು",
+  "widgetGallery.edit": "ಗ್ಯಾಲರಿ ಎಡಿಟ್ ಮಾಡು",
+  "widgetGallery.editDone": "ಎಡಿಟ್ ಮುಗಿದಿದೆ",
+  "widgetGallery.editSave": "ಉಳಿಸು",
+  "widgetGallery.editUndo": "ರದ್ದುಗೊಳಿಸು",
+  "widgetGallery.editRedo": "ಮರುಮಾಡು",
+  "widgetGallery.editAddColumn": "ಕಾಲಮ್ ಸೇರಿಸು",
+  "widgetGallery.editRemoveColumn": "ಕಾಲಮ್ ತೆಗೆದುಹಾಕು",
+  "widgetGallery.editColumnEdge": "ಕಾಲಮ್‌ನ ಅಗಲ ಹೊಂದಿಸಲು ಎಳೆ",
+  "widgetGallery.editColumnWidth": "ಬ್ಲಾಕ್‌ಗಳಲ್ಲಿ ಕಾಲಮ್ ಅಗಲ",
+  "widgetGallery.editNarrower": "ಒಂದು ಬ್ಲಾಕ್ ಕಿರಿದು",
+  "widgetGallery.editWider": "ಒಂದು ಬ್ಲಾಕ್ ಅಗಲ",
+  "widgetGallery.editBlocks": {
+    "one": "{count} ಬ್ಲಾಕ್",
+    "other": "{count} ಬ್ಲಾಕ್‌ಗಳು"
+  },
+  "widgetGallery.editAddSection": "ವಿಭಾಗ ಸೇರಿಸು",
+  "widgetGallery.editRemoveSection": "ವಿಭಾಗ ತೆಗೆದುಹಾಕು",
+  "widgetGallery.editSectionUp": "ವಿಭಾಗವನ್ನು ಮೇಲೆ ಸರಿಸು",
+  "widgetGallery.editSectionDown": "ವಿಭಾಗವನ್ನು ಕೆಳಗೆ ಸರಿಸು",
+  "widgetGallery.editTitle": "ವಿಭಾಗದ ಶೀರ್ಷಿಕೆ",
+  "widgetGallery.editAddWidget": "ವಿಜೆಟ್ ಸೇರಿಸು",
+  "widgetGallery.editRemoveWidget": "ವಿಜೆಟ್ ತೆಗೆದುಹಾಕು",
+  "widgetGallery.editResize": "ಗಾತ್ರ ಬದಲಾಯಿಸಲು ಎಳೆ",
+  "widgetGallery.editNotPlaced": "ಇನ್ನೂ ಇರಿಸಿಲ್ಲ",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} ಟ್ಯಾಬ್ ಉಳಿಸಿಲ್ಲ",
+    "other": "{count} ಟ್ಯಾಬ್‌ಗಳನ್ನು ಉಳಿಸಿಲ್ಲ"
+  },
+  "widgetGallery.editSaved": "ಉಳಿಸಲಾಗಿದೆ",
+  "widgetGallery.editNoSource": "ಸೋರ್ಸ್ ಟ್ರೀ ಈ PC ಯಲ್ಲಿ ಇಲ್ಲ"
+}

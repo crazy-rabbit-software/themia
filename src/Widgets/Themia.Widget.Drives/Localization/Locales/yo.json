@@ -1,3 +1,26 @@
 {
-  "drives.nothing": "Kò sí ohun tí a so mọ́ ọn"
+  "drives.nothing": "Kò sí ohun tí a so mọ́ ọn",
+  "drives.head.almostFull": {
+    "other": "{count} fẹ́rẹ̀ẹ́ kún"
+  },
+  "drives.head.full": {
+    "other": "{count} ti kún"
+  },
+  "drives.row.free": "{space} ṣófo",
+  "drives.row.full": "ó kún {percent}",
+  "drives.row.disc": "Díísìkì, {size}",
+  "drives.row.reading": "Ó ń kà {rate}",
+  "drives.row.writing": "Ó ń kọ {rate}",
+  "drives.col.full": "Kíkún",
+  "drives.col.size": "Ìwọ̀n",
+  "drives.list.label": "Àwọn díráìfù",
+  "drives.list.desc": "Àwọn dísìkì àti díísìkì PC náà, pẹ̀lú àyè ọ̀kọ̀ọ̀kan wọn",
+  "drives.list.none": "Kò sí díráìfù láti fihàn",
+  "drives.list.short": "Kò sí díráìfù",
+  "drives.sticks.label": "Àwọn ọ̀pá USB",
+  "drives.sticks.desc": "Gbogbo ọ̀pá USB, káàdì àti dísìkì ìta tí a so mọ́ ọn, pẹ̀lú Yọ jáde",
+  "drives.shares.label": "Àwọn díráìfù nẹ́tíwọ̀ọ̀kì",
+  "drives.shares.desc": "Gbogbo díráìfù nẹ́tíwọ̀ọ̀kì tí a so mọ́ ọn, pẹ̀lú àyè rẹ̀ tàbí ìdí tí a kò fi lè dé e",
+  "drives.shares.none": "Kò sí díráìfù nẹ́tíwọ̀ọ̀kì",
+  "drives.shows": "Ó ń fihàn"
 }

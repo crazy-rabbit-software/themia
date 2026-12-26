@@ -1,5 +1,8 @@
 {
   "clipboard.clearHistory": "Sọ ìtàn di òfo",
+  "clipboard.head.entries": {
+    "other": "nǹkan {count}"
+  },
   "widgetsA.catalog.clipboard.description": "Ohun tí o ṣẹ̀dà láìpẹ́",
   "widgetsA.catalog.clipboard.label": "Pátákó ẹ̀dà",
   "widgetsA.clipboard.clearConfirm.body": "Gbogbo ohun tó wà nínú àkójọ yìí ni a ó gbàgbé. A kò lè mú èyí padà, kò sì ní yí ohun tó wà lórí pátákó ẹ̀dà báyìí padà.",

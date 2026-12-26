@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "Caută o limbă",
   "settingsMenu.exportSettings": "Exportă setările",
   "settingsMenu.importSettings": "Importă setările",
+  "settingsMenu.exportHolds": "Vizualizări, widgeturi și preferințe, nu conturi sau note.",
+  "settingsMenu.importReplaces": "Aceasta înlocuiește setările actuale: toate vizualizările și widgeturile, aspectul și preferințele.",
   "settingsMenu.resetAll": "Resetează toate setările…",
   "settingsMenu.reset": "Resetează",
   "settingsMenu.exported": "Salvat ca {file}",

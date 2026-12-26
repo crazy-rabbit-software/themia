@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "Rechercher une langue",
   "settingsMenu.exportSettings": "Exporter les paramètres",
   "settingsMenu.importSettings": "Importer les paramètres",
+  "settingsMenu.exportHolds": "Vues, widgets et préférences, sans les comptes ni les notes.",
+  "settingsMenu.importReplaces": "Cela remplace vos paramètres actuels : toutes les vues et tous les widgets, l’apparence et les préférences.",
   "settingsMenu.resetAll": "Réinitialiser tous les paramètres…",
   "settingsMenu.reset": "Réinitialiser",
   "settingsMenu.exported": "Enregistré sous {file}",

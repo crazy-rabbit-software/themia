@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "Power button",
+  "power.kind.desc": "Nagsa-shut down, nagre-restart, nagsi-sleep, nagla-lock o nagsa-sign out sa isang click",
+  "power.action.label": "Aksyon",
   "widgetsC.power.desc.shutdown": "Isinasara ang bawat app at pinapatay ang PC",
   "power.action.shutdown": "I-shut down",
   "widgetsC.power.desc.restart": "Isinasara ang bawat app at sinisimulan ulit ang Windows",

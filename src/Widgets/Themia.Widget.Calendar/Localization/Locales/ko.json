@@ -20,5 +20,40 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "주의 첫날({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to}({length})",
   "widgetsA.clock.date": "{date} {weekday}",
-  "calendar.setup.sentence": "캘린더를 보려면 계정을 추가하세요"
+  "calendar.setup.sentence": "캘린더를 보려면 계정을 추가하세요",
+  "calendar.yearNumbers": "날짜 숫자",
+  "styles.calendar.events": "일정",
+  "styles.calendar.strip": "주간 띠",
+  "calendar.board.doneShort": "완료",
+  "calendar.board.nothing": "오늘 일정 없음",
+  "calendar.board.freeDay": "비어 있음",
+  "calendar.desc.month": "일정과 생일이 표시된 한 달 달력",
+  "calendar.desc.week": "일정의 시간과 이름이 표시된 한 주",
+  "calendar.desc.strip": "요일별로 일정이 잡힌 시간",
+  "calendar.desc.day": "온라인 모임 참가 버튼이 있는 하루 일정을 시간순으로 표시",
+  "calendar.desc.year": "한 해의 열두 달",
+  "calendar.desc.agenda": "날짜별로 보는 예정된 일정",
+  "calendar.head.today": {
+    "other": "오늘 일정 {count}개"
+  },
+  "calendar.week": "{number}주차",
+  "calendar.daysLeft": {
+    "other": "{count}일 남음"
+  },
+  "calendar.nextAt": "다음 일정 {time}",
+  "calendar.nextShort": "다음 {time}",
+  "calendar.nextUntil": "다음 {when}",
+  "calendar.nothingUntil": "{day}까지 일정 없음",
+  "calendar.freeToday": "오늘 비어 있음",
+  "calendar.free": "비어 있음",
+  "calendar.nothingPlanned": "계획된 일정 없음",
+  "calendar.daysShort": "{count}일",
+  "calendar.comingAllDay": "예정, 종일",
+  "calendar.birthdayWhen": "생일 · {when}",
+  "styles.calendar.blocks": "블록",
+  "styles.calendar.names": "이름 포함",
+  "calendar.day.joinOnly.label": "온라인 모임만",
+  "calendar.hours.from": "하루 시작 시간",
+  "calendar.hours.to": "하루 종료 시간",
+  "calendar.shownDays": "표시할 요일"
 }

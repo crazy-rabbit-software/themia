@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "استفاده از مکان من",
+  "shell.place.myLocation": "مکان من",
+  "shell.place.deviceLocating": "در حال یافتن مکان شما…",
+  "shell.place.deviceDenied": "مکان‌یابی در تنظیمات Windows خاموش است",
+  "shell.place.deviceUnavailable": "Windows اکنون نمی‌تواند مکان شما را پیدا کند",
+  "shell.place.deviceSettings": "تنظیمات مکان"
+}

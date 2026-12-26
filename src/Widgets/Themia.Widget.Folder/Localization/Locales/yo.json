@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "Ipa ọ̀nà",
   "folderMenu.shellFailed": "Windows kò lè ṣe ìyẹn fún ohun yìí.",
   "folderMenu.zipFailed": "A kò lè ṣẹ̀dá fáìlì ZIP náà.",
   "folder.colModified": "Àtúnṣe ìkẹyìn",
@@ -17,13 +18,13 @@
     "other": "{count} sí i nínú Olùṣàwárí Fáìlì…"
   },
   "widgetsB.folder.noMatches": "Kò sí ohun tó bá a mu níbí",
-  "widgetsB.folder.orderAscTip": "Ìlànà: A sí Z (tẹ̀ ẹ́ láti yí i padà)",
-  "widgetsB.folder.orderDescTip": "Ìlànà: Z sí A (tẹ̀ ẹ́ láti yí i padà)",
+  "widgetsB.folder.orderAscTip": "Ìtò: A sí Z (tẹ̀ ẹ́ láti yí i padà)",
+  "widgetsB.folder.orderDescTip": "Ìtò: Z sí A (tẹ̀ ẹ́ láti yí i padà)",
   "widgetsB.folder.recycleMany": {
-    "other": "Gbé àwọn ohun {count} yìí lọ sí Àpò àtúnlò?"
+    "other": "Gbé àwọn nǹkan {count} wọ̀nyí lọ sí Àpò àtúnlò?"
   },
   "widgetsB.folder.recycleOne": "Gbé \"{name}\" lọ sí Àpò àtúnlò?",
-  "widgetsB.folder.reverseTip": "Yí ìlànà padà",
+  "widgetsB.folder.reverseTip": "Yí ìtò padà",
   "widgetsB.folder.selectAll": "Yan gbogbo rẹ̀",
   "widgetsB.folder.showHiddenItems": "Fi àwọn ohun tí a bò mọ́lẹ̀ hàn",
   "widgetsB.folder.up": "Sókè",
@@ -33,12 +34,64 @@
   "widgetsB.settings.folder.inExplorer": "Nínú Olùṣàwárí Fáìlì",
   "widgetsB.settings.folder.insideWidget": "Nínú wíjẹ́ẹ̀tì",
   "widgetsB.settings.folder.openFolders.label": "Ṣí àwọn fódà",
-  "widgetsB.settings.folder.reverse.label": "Yí ìlànà padà",
+  "widgetsB.settings.folder.reverse.label": "Yí ìtò padà",
   "widgetsB.settings.folder.sortBy.label": "Tò ní ìbámu pẹ̀lú",
   "recentFiles.remove": "Yọ kúrò nínú àtòjọ",
+  "fileList.dateOpened": "Ọjọ́ tí a ṣí i",
+  "fileList.colOpened": "Ìgbà ṣíṣí",
   "recentFiles.desc": "Àwọn fáìlì tí o ṣí kẹ́yìn",
   "recentFiles.empty": "Kò sí ohun tí a ṣí láìpẹ́",
   "recentFiles.label": "Àwọn fáìlì àìpẹ́",
   "recentFiles.unreadable": "A kò lè ka àwọn ohun àìpẹ́ Windows",
-  "fileQuery.subfolders": "Fi àwọn fódà abẹ́ kún un"
+  "recentFiles.source": "Àwọn fáìlì tí Windows kọ sílẹ̀ bí èyí tí a ṣí kẹ́yìn",
+  "fileQuery.label": "Ìṣàwárí fáìlì",
+  "fileQuery.desc": "Àwọn fáìlì tí orúkọ wọn bá àpẹẹrẹ kan mu, bíi gbogbo .pptx, nínú àwọn fódà tí o yàn",
+  "fileQuery.setup": "Yan ibi tí a ó wò àti àwọn fáìlì tí a ó fihàn",
+  "fileQuery.setup.folders": "Yan àwọn fódà tí a ó wá inú wọn",
+  "fileQuery.setup.files": "Sọ àwọn fáìlì tí a ó fihàn, bíi *.pptx",
+  "fileQuery.lookIn": "Wá nínú",
+  "fileQuery.lookIn.empty": "Kò sí fódà síbẹ̀",
+  "fileQuery.lookIn.add": "Ṣàfikún fódà…",
+  "fileQuery.files": "Àwọn fáìlì",
+  "fileQuery.files.empty": "Tẹ àwọn fáìlì tí a ó fihàn, bíi *.pptx",
+  "fileQuery.files.invalid": "Orúkọ fáìlì kò lè ní \\ / : \" < > tàbí |",
+  "fileQuery.files.tooMany": "Kò gbọ́dọ̀ ju àpẹẹrẹ 20 lọ",
+  "fileQuery.files.tooLong": "Kò gbọ́dọ̀ ju lẹ́tà 400 lọ",
+  "fileQuery.failed": "Ìṣàwárí náà kùnà",
+  "fileQuery.nothing": "Kò sí fáìlì tó bá a mu",
+  "fileQuery.nothing.capped": "Kò rí èyí tó bá a mu kí ìṣàwárí tó dé òdiwọ̀n rẹ̀",
+  "fileQuery.capped": "Ìṣàwárí ti dé òdiwọ̀n rẹ̀: ó ṣeé ṣe kí púpọ̀ sí i wà",
+  "fileQuery.capped.tip": "Ìṣàwárí máa ń dúró ní fáìlì 5,000 tàbí fódà 20,000. Dín àwọn fódà kù, tàbí sọ orúkọ fáìlì náà ní pàtó sí i.",
+  "fileQuery.more": {
+    "other": "fáìlì {count} mìíràn"
+  },
+  "fileQuery.missing": {
+    "other": "A kò rí fódà {count}"
+  },
+  "fileQuery.missing.tip": "Fódà kan tó ń wò kò sí níbẹ̀ báyìí. Láti inú àwọn yòókù ni àwọn fáìlì náà ti wá.",
+  "fileQuery.subfolders": "Fi àwọn fódà abẹ́ kún un",
+  "folder.changedToday": {
+    "other": "{files} yí padà lónìí"
+  },
+  "folder.empty": "Fódà yìí ṣófo",
+  "folder.items": {
+    "other": "nǹkan {items}"
+  },
+  "folder.items.many": "nǹkan {count}+",
+  "folder.items.none": "Òfo",
+  "folder.choose": "Yan fódà kan",
+  "folder.notFound": "A kò rí fódà {folder}",
+  "fileQuery.inFolder": "{files} nínú {folder}",
+  "fileQuery.inFolders": {
+    "other": "{files} nínú fódà {count}"
+  },
+  "fileQuery.kind.powerPoint": "Àwọn fáìlì PowerPoint",
+  "fileQuery.kind.excel": "Àwọn fáìlì Excel",
+  "fileQuery.kind.word": "Àwọn fáìlì Word",
+  "fileQuery.kind.pdf": "Àwọn fáìlì PDF",
+  "fileQuery.kind.text": "Àwọn fáìlì ọ̀rọ̀",
+  "fileQuery.kind.jpg": "Àwọn fáìlì JPG",
+  "fileQuery.kind.png": "Àwọn fáìlì PNG",
+  "fileQuery.kind.other": "Àwọn fáìlì {extension}",
+  "fileQuery.missing.one": "A kò rí {folder}"
 }

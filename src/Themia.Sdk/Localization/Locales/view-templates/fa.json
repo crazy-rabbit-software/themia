@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "نمای خالی",
+  "viewTemplates.emptyAbout": "هنوز ویجتی نیست. خودتان آن را پر کنید.",
+  "viewTemplates.focus": "تمرکز",
+  "viewTemplates.focusAbout": "یک ساعت، یک جلسه تمرکز، کارهای شما و یک یادداشت.",
+  "viewTemplates.day": "روز من",
+  "viewTemplates.dayAbout": "رویداد بعدی، رویدادهای روز، ایمیل و کارها.",
+  "viewTemplates.pc": "این رایانه",
+  "viewTemplates.pcAbout": "پردازنده، گرافیک، حافظه، درایوها و پرکارترین برنامه‌ها.",
+  "viewTemplates.weather": "آب‌وهوا",
+  "viewTemplates.weatherAbout": "اکنون، ساعت آینده، روزهای پیش رو، خورشید، ماه و هوا.",
+  "viewTemplates.music": "موسیقی",
+  "viewTemplates.musicAbout": "آنچه پخش می‌شود، تصویر صدای آن و میزان صدای هر برنامه.",
+  "viewTemplates.news": "اخبار و سهام",
+  "viewTemplates.newsAbout": "یک خوراک خبری، سه سهم و یک نقل‌قول.",
+  "viewTemplates.files": "فایل‌ها",
+  "viewTemplates.filesAbout": "بارگیری‌ها، فایل‌های اخیر، کلیپ‌بورد و درایوها."
+}

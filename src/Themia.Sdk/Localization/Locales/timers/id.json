@@ -1,0 +1,7 @@
+{
+  "timers.in": "dalam {duration}",
+  "timers.short.hours": "{hours}j",
+  "timers.short.hoursMinutes": "{hours}:{minutes}j",
+  "timers.short.minutes": "{minutes}′",
+  "timers.short.seconds": "{seconds}″"
+}

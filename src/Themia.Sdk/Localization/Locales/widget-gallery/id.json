@@ -1,0 +1,36 @@
+{
+  "widgetGallery.entry": "Galeri widget",
+  "widgetGallery.categories": "Kategori",
+  "widgetGallery.results": "Hasil",
+  "widgetGallery.hint": "Klik atau seret widget untuk menambahkannya",
+  "widgetGallery.hintShort": "Klik atau seret untuk menambah",
+  "widgetGallery.cards": "Kartu",
+  "widgetGallery.edit": "Edit galeri",
+  "widgetGallery.editDone": "Selesai mengedit",
+  "widgetGallery.editSave": "Simpan",
+  "widgetGallery.editUndo": "Urungkan",
+  "widgetGallery.editRedo": "Ulangi",
+  "widgetGallery.editAddColumn": "Tambah kolom",
+  "widgetGallery.editRemoveColumn": "Hapus kolom",
+  "widgetGallery.editColumnEdge": "Seret untuk mengatur lebar kolom",
+  "widgetGallery.editColumnWidth": "Lebar kolom dalam blok",
+  "widgetGallery.editNarrower": "Persempit satu blok",
+  "widgetGallery.editWider": "Perlebar satu blok",
+  "widgetGallery.editBlocks": {
+    "other": "{count} blok"
+  },
+  "widgetGallery.editAddSection": "Tambah bagian",
+  "widgetGallery.editRemoveSection": "Hapus bagian",
+  "widgetGallery.editSectionUp": "Naikkan bagian",
+  "widgetGallery.editSectionDown": "Turunkan bagian",
+  "widgetGallery.editTitle": "Judul bagian",
+  "widgetGallery.editAddWidget": "Tambah widget",
+  "widgetGallery.editRemoveWidget": "Hapus widget",
+  "widgetGallery.editResize": "Seret untuk mengubah ukuran",
+  "widgetGallery.editNotPlaced": "Belum ditempatkan",
+  "widgetGallery.editUnsaved": {
+    "other": "{count} tab belum disimpan"
+  },
+  "widgetGallery.editSaved": "Disimpan",
+  "widgetGallery.editNoSource": "Pohon kode sumber tidak ada di PC ini"
+}

@@ -8,5 +8,8 @@
   "stopwatch.reset": "রিসেট করুন",
   "stopwatch.lapNumber": "ল্যাপ {n}",
   "stopwatch.noLaps": "এখনও কোনো ল্যাপ নেই",
-  "stopwatch.paused": "বিরতিতে"
+  "stopwatch.paused": "বিরতিতে",
+  "stopwatch.lapTime": "ল্যাপ {n}, {time}",
+  "stopwatch.pausedLapTime": "বিরতিতে, ল্যাপ {n}, {time}",
+  "stopwatch.pausedLap": "বিরতিতে, ল্যাপ {n}"
 }

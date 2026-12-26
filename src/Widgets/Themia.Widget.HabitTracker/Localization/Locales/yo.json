@@ -3,12 +3,16 @@
   "widgetsA.catalog.habits.label": "Àwọn ìṣesí",
   "widgetsB.habits.addHabit": "Ṣàfikún ìṣesí",
   "widgetsB.habits.bestRun": "Ọ̀wọ́ tó dára jùlọ: {units}",
-  "widgetsB.habits.markDone": "Sàmì sí bí ti ṣe {when}",
-  "widgetsB.habits.markNotDone": "Sàmì sí bí kò ṣe {when}",
+  "widgetsB.habits.markDone": "Sàmì sí pé o ti ṣe é {when}",
+  "widgetsB.habits.markNotDone": "Sàmì sí pé o kò ṣe é {when}",
   "widgetsB.habits.noBest": "Kò sí ọ̀wọ́ tó dára jùlọ síbẹ̀",
   "widgetsB.habits.stateDone": "{name}, ti ṣe {when}",
   "widgetsB.habits.stateNotDone": "{name}, kò ṣe {when}",
   "widgetsB.habits.untitled": "Ìṣesí aláìlórúkọ",
   "widgetsB.settings.habits.dataFolder.desc": "A ń pa àwọn àtòjọ ìṣesí mọ́ sórí PC yìí nínú habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Fódà dátà"
+  "widgetsB.settings.habits.dataFolder.label": "Fódà dátà",
+  "habitTracker.runBest": "{units}, ọ̀wọ́ tó dára jùlọ títí di ìsinsìnyí",
+  "habitTracker.styleWeek": "Ọ̀sẹ̀",
+  "habitTracker.styleRun": "Ọ̀wọ́",
+  "habitTracker.styleChecks": "Àmì ńlá"
 }

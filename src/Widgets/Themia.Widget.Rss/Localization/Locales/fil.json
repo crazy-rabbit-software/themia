@@ -10,5 +10,11 @@
   "widgetsC.rss.settings.source.label": "Ipakita ang pinagmulan",
   "widgetsC.rss.settings.preview.label": "Ipakita ang preview",
   "widgetsC.rss.settings.date.label": "Ipakita ang petsa",
-  "widgetsC.rss.menu.address": "Address"
+  "widgetsC.rss.menu.address": "Address",
+  "rss.head.title": "Balita",
+  "rss.phrase.today": "{count} ngayong araw",
+  "rss.head.headlines": {
+    "one": "{count} headline",
+    "other": "{count} headline"
+  }
 }

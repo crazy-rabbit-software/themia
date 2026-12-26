@@ -6,5 +6,16 @@
   "details.settings.processes.sort.cpu": "پردازنده",
   "details.settings.processes.sort.label": "رتبه‌بندی بر اساس",
   "details.processes.colMemory": "حافظه",
-  "details.settings.processes.sort.memory": "حافظه"
+  "details.settings.processes.sort.memory": "حافظه",
+  "details.processes.endTask": "پایان کار",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count} فرایند",
+    "other": "{count} فرایند"
+  },
+  "details.processes.colProgram": "برنامه",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "فرایندها",
+  "details.processes.endDenied": "Windows اجازه نداد {name} پایان یابد",
+  "details.processes.endDeniedWhy": "این یک فرایند سیستمی، محافظت‌شده یا متعلق به سرپرست است که فقط Task Manager با اجرا به‌عنوان سرپرست می‌تواند به آن پایان دهد."
 }

@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "ಕಾಲಾವಧಿ",
+  "weatherGraph.windowHours": "{count} ಗಂಟೆಗಳು",
+  "weatherGraph.windowDays": "{count} ದಿನಗಳು",
+  "groups.recipe.weatherGraphs": "ಹವಾಮಾನ ಗ್ರಾಫ್‌ಗಳು",
+  "groups.recipe.weatherGraphsAbout": "ಪ್ರತಿ ಗಂಟೆಯ ತಾಪಮಾನ, ಮಳೆ ಮತ್ತು UV"
 }

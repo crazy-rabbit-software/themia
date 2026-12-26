@@ -3,7 +3,14 @@
   "panels.focus.end": "সেশন শেষ করুন",
   "panels.focus.label": "ফোকাস সেশন",
   "panels.focus.lengthLabel": "দৈর্ঘ্য",
-  "panels.focus.quietLabel": "বিরক্ত করবেন না চালু করুন",
+  "panels.focus.quietLabel": "“বিরক্ত করবেন না” চালু করুন",
   "panels.focus.start": "শুরু করুন",
-  "panels.focus.windows": "একটি Windows ফোকাস সেশন চলছে"
+  "panels.focus.windows": "একটি Windows ফোকাস সেশন চলছে",
+  "focusSession.short": "ফোকাস",
+  "focusSession.windowsShort": "Windows-এ চালু",
+  "focusSession.ends": "শেষ {time}",
+  "focusSession.until": "{time} পর্যন্ত",
+  "focusSession.untilNotMuted": "{time} পর্যন্ত, মিউট নয়",
+  "focusSession.notMuted": "মিউট নয়",
+  "focusSession.wouldEnd": "শেষ হতো {time}"
 }

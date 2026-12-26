@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "Εύρεση γλώσσας",
   "settingsMenu.exportSettings": "Εξαγωγή ρυθμίσεων",
   "settingsMenu.importSettings": "Εισαγωγή ρυθμίσεων",
+  "settingsMenu.exportHolds": "Προβολές, γραφικά στοιχεία και προτιμήσεις, όχι λογαριασμοί ή σημειώσεις.",
+  "settingsMenu.importReplaces": "Αυτό αντικαθιστά τις τρέχουσες ρυθμίσεις σου: κάθε προβολή και γραφικό στοιχείο, την εμφάνιση και τις προτιμήσεις.",
   "settingsMenu.resetAll": "Επαναφορά όλων των ρυθμίσεων…",
   "settingsMenu.reset": "Επαναφορά",
   "settingsMenu.exported": "Αποθηκεύτηκε ως {file}",

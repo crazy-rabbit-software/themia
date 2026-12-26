@@ -31,5 +31,6 @@
   "shell.accounts.stats.synced": "{time}同步",
   "shell.accounts.stats.neverSynced": "尚未同步",
   "shell.accounts.stats.nothing": "此电脑上尚未存储任何内容",
+  "shell.accounts.stats.off": "不同步。已存储的内容保留在此电脑上",
   "shell.accounts.reconnect": "重新登录"
 }

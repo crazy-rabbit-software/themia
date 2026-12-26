@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "না-বসানো আইকন",
+  "unplaced.page.title": "{view}-এ নেই",
+  "unplaced.page.search": "আইকন খুঁজুন",
+  "unplaced.badge": {
+    "one": "{count}টি ডেস্কটপ আইকন এই ভিউতে নেই",
+    "other": "{count}টি ডেস্কটপ আইকন এই ভিউতে নেই"
+  }
+}

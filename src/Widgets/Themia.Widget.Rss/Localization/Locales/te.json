@@ -10,5 +10,11 @@
   "widgetsC.rss.settings.source.label": "మూలాన్ని చూపించు",
   "widgetsC.rss.settings.preview.label": "ప్రివ్యూ చూపించు",
   "widgetsC.rss.settings.date.label": "తేదీని చూపించు",
-  "widgetsC.rss.menu.address": "చిరునామా"
+  "widgetsC.rss.menu.address": "చిరునామా",
+  "rss.head.title": "వార్తలు",
+  "rss.phrase.today": "ఈ రోజు {count}",
+  "rss.head.headlines": {
+    "one": "{count} ముఖ్యాంశం",
+    "other": "{count} ముఖ్యాంశాలు"
+  }
 }

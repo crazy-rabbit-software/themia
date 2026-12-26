@@ -38,5 +38,6 @@
   "shell.accounts.stats.synced": "{time} സമന്വയിപ്പിച്ചു",
   "shell.accounts.stats.neverSynced": "ഇതുവരെ സമന്വയിപ്പിച്ചിട്ടില്ല",
   "shell.accounts.stats.nothing": "ഈ PC-യിൽ ഇതുവരെ ഒന്നും സംഭരിച്ചിട്ടില്ല",
+  "shell.accounts.stats.off": "സമന്വയിപ്പിക്കുന്നില്ല. സംഭരിച്ചവ ഈ PC-യിൽ തുടരും",
   "shell.accounts.reconnect": "വീണ്ടും സൈൻ ഇൻ ചെയ്യുക"
 }

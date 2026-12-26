@@ -1,5 +1,4 @@
 {
-  "$englishOnly": ["power.kind.label", "power.kind.desc", "power.action.label"],
   "power.kind.label": "Power button",
   "power.kind.desc": "Shuts down, restarts, sleeps, locks or signs out with one click",
   "power.action.label": "Action",

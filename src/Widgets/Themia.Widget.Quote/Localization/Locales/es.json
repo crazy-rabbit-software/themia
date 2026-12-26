@@ -1,16 +1,19 @@
 {
   "widgetsA.catalog.quote.label": "Cita",
   "widgetsA.catalog.quote.description": "Una frase que vale la pena releer",
-  "quote.shuffle": "Cambiar",
+  "quote.shuffle": "Orden aleatorio",
   "widgetsC.quote.quoted": "«{text}»",
   "widgetsC.quote.showAnother": "Mostrar otra cita",
+  "widgetsC.quote.menu.author": "Autor…",
   "widgetsC.quote.settings.quotes": "Citas",
-  "widgetsC.quote.settings.emptyList": "No quedan citas. El widget lo indicará hasta que se añada una.",
-  "widgetsC.quote.settings.add.title": "Añadir una cita",
+  "widgetsC.quote.settings.emptyList": "No quedan citas. El widget lo indicará hasta que se agregue una.",
+  "widgetsC.quote.settings.add.title": "Agregar una cita",
   "widgetsC.quote.settings.textPlaceholder": "Algo que valga la pena releer",
   "widgetsC.quote.settings.authorPlaceholder": "Quién lo dijo",
   "widgetsC.quote.settings.reshuffle.label": "Volver a mezclar",
   "widgetsC.quote.settings.cadence.manual": "Solo al hacer clic",
   "widgetsC.quote.settings.cadence.hourly": "Cada hora",
-  "widgetsC.quote.settings.cadence.daily": "Cada día"
+  "widgetsC.quote.settings.cadence.daily": "Cada día",
+  "quote.copy": "Copiar cita",
+  "quote.none": "Sin cita"
 }

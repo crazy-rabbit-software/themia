@@ -1,12 +1,4 @@
 {
-  "$englishOnly": [
-    "rain.word",
-    "rain.dry",
-    "rain.dryForSpan",
-    "rain.stopsIn",
-    "rain.startsIn",
-    "rain.orLonger"
-  ],
   "online.rain.label": "Rain next hour",
   "online.rain.desc": "When rain starts or stops, in {minutes}-minute steps",
   "online.rain.outdated": "No forecast for the next hour",

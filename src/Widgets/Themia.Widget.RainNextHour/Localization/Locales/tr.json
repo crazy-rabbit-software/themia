@@ -1,5 +1,11 @@
 {
   "online.rain.label": "Gelecek saatte yağmur",
   "online.rain.desc": "Yağmurun başlayacağı veya duracağı zaman, {minutes} dakikalık adımlarla",
-  "online.rain.outdated": "Gelecek saat için tahmin yok"
+  "online.rain.outdated": "Gelecek saat için tahmin yok",
+  "rain.word": "Yağmur",
+  "rain.dry": "Yağışsız",
+  "rain.dryForSpan": "{span} yağışsız",
+  "rain.stopsIn": "{span} sonra diner",
+  "rain.startsIn": "{span} sonra başlar",
+  "rain.orLonger": "{span} veya daha fazla"
 }

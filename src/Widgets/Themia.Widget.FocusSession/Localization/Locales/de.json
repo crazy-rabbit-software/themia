@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "Dauer",
   "panels.focus.quietLabel": "„Nicht stören“ einschalten",
   "panels.focus.start": "Starten",
-  "panels.focus.windows": "Eine Windows-Fokussitzung läuft"
+  "panels.focus.windows": "Eine Windows-Fokussitzung läuft",
+  "focusSession.short": "Fokus",
+  "focusSession.windowsShort": "In Windows an",
+  "focusSession.ends": "Endet {time}",
+  "focusSession.until": "Bis {time}",
+  "focusSession.untilNotMuted": "Bis {time}, nicht stumm",
+  "focusSession.notMuted": "Nicht stumm",
+  "focusSession.wouldEnd": "Würde {time} enden"
 }

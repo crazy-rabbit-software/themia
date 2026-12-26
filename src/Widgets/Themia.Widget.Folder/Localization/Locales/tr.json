@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "Yol",
   "folderMenu.shellFailed": "Windows bu öğe için bunu yapamadı.",
   "folderMenu.zipFailed": "ZIP dosyası oluşturulamadı.",
   "folder.colModified": "Değiştirilme",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "Ters sıra",
   "widgetsB.settings.folder.sortBy.label": "Sıralama ölçütü",
   "recentFiles.remove": "Listeden kaldır",
+  "fileList.dateOpened": "Açılma tarihi",
+  "fileList.colOpened": "Açılma",
   "recentFiles.desc": "En son açtığınız dosyalar",
   "recentFiles.empty": "Son zamanlarda hiçbir şey açılmadı",
   "recentFiles.label": "Son dosyalar",
   "recentFiles.unreadable": "Windows'un son öğeleri okunamadı",
-  "fileQuery.subfolders": "Alt klasörleri dahil et"
+  "recentFiles.source": "Windows'un en son açılanlar olarak listelediği dosyalar",
+  "fileQuery.label": "Dosya sorgusu",
+  "fileQuery.desc": "Seçtiğiniz klasörlerde adı bir desenle eşleşen dosyalar, örneğin tüm .pptx dosyaları",
+  "fileQuery.setup": "Nerede aranacağını ve hangi dosyaların gösterileceğini seçin",
+  "fileQuery.setup.folders": "Aranacak klasörleri seçin",
+  "fileQuery.setup.files": "Hangi dosyaların gösterileceğini belirtin, örneğin *.pptx",
+  "fileQuery.lookIn": "Aranacak yer",
+  "fileQuery.lookIn.empty": "Henüz klasör yok",
+  "fileQuery.lookIn.add": "Klasör ekle…",
+  "fileQuery.files": "Dosyalar",
+  "fileQuery.files.empty": "Gösterilecek dosyaları yazın, örneğin *.pptx",
+  "fileQuery.files.invalid": "Dosya adında \\ / : \" < > veya | bulunamaz",
+  "fileQuery.files.tooMany": "En fazla 20 desen",
+  "fileQuery.files.tooLong": "En fazla 400 karakter",
+  "fileQuery.failed": "Arama başarısız oldu",
+  "fileQuery.nothing": "Eşleşen dosya yok",
+  "fileQuery.nothing.capped": "Arama sınırına ulaşana kadar eşleşme bulunamadı",
+  "fileQuery.capped": "Arama sınırına ulaştı: daha fazlası olabilir",
+  "fileQuery.capped.tip": "Arama 5.000 dosyada veya 20.000 klasörde durur. Daha az klasör seçin veya dosyaları daha kesin belirtin.",
+  "fileQuery.more": {
+    "one": "{count} dosya daha",
+    "other": "{count} dosya daha"
+  },
+  "fileQuery.missing": {
+    "one": "{count} klasör bulunamadı",
+    "other": "{count} klasör bulunamadı"
+  },
+  "fileQuery.missing.tip": "Aranan klasörlerden biri şu anda yerinde değil. Dosyalar diğerlerinden geliyor.",
+  "fileQuery.subfolders": "Alt klasörleri dahil et",
+  "folder.changedToday": {
+    "one": "Bugün {files} dosya değişti",
+    "other": "Bugün {files} dosya değişti"
+  },
+  "folder.empty": "Bu klasör boş",
+  "folder.items": {
+    "one": "{items} öğe",
+    "other": "{items} öğe"
+  },
+  "folder.items.many": "{count}+ öğe",
+  "folder.items.none": "Boş",
+  "folder.choose": "Klasör seçin",
+  "folder.notFound": "{folder} klasörü bulunamadı",
+  "fileQuery.inFolder": "{files} · {folder}",
+  "fileQuery.inFolders": {
+    "one": "{count} klasörde {files}",
+    "other": "{count} klasörde {files}"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint dosyaları",
+  "fileQuery.kind.excel": "Excel dosyaları",
+  "fileQuery.kind.word": "Word dosyaları",
+  "fileQuery.kind.pdf": "PDF dosyaları",
+  "fileQuery.kind.text": "Metin dosyaları",
+  "fileQuery.kind.jpg": "JPG dosyaları",
+  "fileQuery.kind.png": "PNG dosyaları",
+  "fileQuery.kind.other": "{extension} dosyaları",
+  "fileQuery.missing.one": "{folder} bulunamadı"
 }

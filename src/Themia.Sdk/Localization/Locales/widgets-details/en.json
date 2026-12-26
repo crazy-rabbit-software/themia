@@ -1,13 +1,5 @@
 {
   "$comment": "[S-2400] The system detail widgets (CPU, memory, processes, network, battery, ping, GPU).",
-  "$englishOnly": [
-    "details.cpu.speed",
-    "details.memory.inUse",
-    "details.gpu.dedicated",
-    "details.network.download",
-    "details.battery.status",
-    "details.drive.type"
-  ],
   "details.units.gigahertz": "{value} GHz",
   "details.units.megahertz": "{value} MHz",
   "details.units.celsius": "{value} °C",

@@ -5,6 +5,7 @@
   "barMenus.viewBar": "Панель видов",
   "barMenus.viewBar.position": "Положение",
   "barMenus.viewBar.size": "Размер",
+  "barMenus.viewBar.onBar": "Виды на панели",
   "barMenus.view.deleteQuestion": "Удалить «{name}»?",
-  "barMenus.view.deleteDetail": "Его виджеты удаляются вместе с ним ({widgets}). Отмена вернёт всё."
+  "barMenus.view.deleteDetail": "Его виджеты удаляются вместе с ним ({widgets}). Отмена вернет всё."
 }

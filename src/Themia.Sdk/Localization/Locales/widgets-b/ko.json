@@ -1,7 +1,7 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count}일",
-  "widgetsB.email.folderArchive": "보관",
+  "widgetsB.email.folderArchive": "보관함",
   "widgetsB.email.noMessagesIn": "{folder}에 메시지가 없습니다",
   "widgetsB.email.changeFailed": "작업을 완료하지 못했습니다. themia.log를 참조하세요.",
   "widgetsB.folder.status.empty": "이 폴더는 비어 있습니다",
@@ -24,6 +24,7 @@
   "widgetsB.gallery.status.loadingPhoto": "오늘의 사진을 불러오는 중…",
   "widgetsB.gallery.status.loading": "사진을 불러오는 중…",
   "widgetsB.gallery.status.pictureGone": "해당 사진이 더 이상 없습니다.",
+  "widgetsB.gallery.status.folderGone": "{folder} 폴더를 찾을 수 없습니다",
   "widgetsB.gallery.status.notAPicture": "해당 파일은 이 앱에서 표시할 수 있는 사진이 아닙니다.",
   "widgetsB.gallery.status.offline": "오프라인입니다. 네트워크가 다시 연결되면 오늘의 사진을 불러옵니다.",
   "widgetsB.gallery.status.unavailable": "오늘의 사진을 불러올 수 없습니다.",
@@ -54,7 +55,7 @@
     "other": "{count}개월"
   },
   "widgetsB.habits.units.intervals": {
-    "other": "{count}회 간격"
+    "other": "{count}회"
   },
   "widgetsB.habits.newListName": "습관",
   "widgetsB.units.bytes": "{value}B",

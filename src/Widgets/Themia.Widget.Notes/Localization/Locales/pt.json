@@ -1,11 +1,17 @@
 {
   "common.cut": "Recortar",
   "common.paste": "Colar",
-  "notes.deleteTitle": "Eliminar nota",
+  "notes.deleteTitle": "Excluir nota",
+  "notes.deleted": "Esta nota foi excluída",
+  "notes.deletedShort": "Excluída",
+  "notes.edited": "Editada {when}",
+  "notes.editedYesterday": "Editada ontem",
+  "notes.notSavedTrying": "Não salva, tentando novamente",
   "notes.namePlaceholder": "Título da nota",
   "notes.newName": "Nova nota",
   "notes.newNote": "Nova nota",
-  "notes.placeholder": "Escreve aqui as tuas notas...",
+  "notes.openLink": "Abrir link",
+  "notes.placeholder": "Digite suas notas aqui...",
   "widget.notes.fmt.bold": "Negrito",
   "widget.notes.fmt.bullet": "Lista com marcadores",
   "widget.notes.fmt.code": "Código",
@@ -23,12 +29,22 @@
   "widgetsC.notes.editor.headingTip": "Título (H1, H2, H3, corpo)",
   "widgetsC.notes.editor.redo": "Refazer",
   "widgetsC.notes.editor.undo": "Desfazer",
+  "widgetsC.notes.moreOptions": "Mais opções",
   "widgetsC.notes.renameEllipsis": "Renomear…",
   "widgetsC.notes.settings.clear.confirmBody": "Todo o conteúdo será excluído. Esta ação não pode ser desfeita.",
+  "widgetsC.notes.settings.clear.nothing": "A nota está vazia",
   "widgetsC.notes.settings.clear.label": "Limpar nota",
   "widgetsC.notes.settings.noNotes": "Ainda não há notas neste PC.",
   "widgetsC.notes.settings.note": "Nota",
   "widgetsC.notes.settings.shownDeleted": "A nota mostrada por este widget foi excluída. Escolha outra ou crie uma nova.",
   "widgetsC.notes.unavailable": "As notas não estão disponíveis.",
-  "widgetsC.notes.unreadable": "Não foi possível ler esta nota."
+  "widgetsC.notes.unreadable": "Não foi possível ler esta nota.",
+  "notes.left": {
+    "one": "{count} pendente",
+    "other": "{count} pendentes"
+  },
+  "notes.head.count": {
+    "one": "{count} nota",
+    "other": "{count} notas"
+  }
 }

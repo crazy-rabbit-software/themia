@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "అంశాల నేపథ్యం",
   "shell.items.text": "అంశం వచనం రంగు",
   "shell.fill.transparent": "పారదర్శకం",
   "shell.fill.opacity": "అపారదర్శకత",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "నేపథ్య చిత్రం",
+  "shell.fill.imageChoose": "చిత్రాన్ని ఎంచుకో…",
+  "shell.fill.imageRemove": "చిత్రాన్ని తీసివేయి",
+  "shell.ground.card": "కార్డ్",
+  "shell.ground.needsCard": "లేఅవుట్ ట్యాబ్‌లో నేపథ్యం కార్డ్‌కు సెట్ అయి ఉండాలి",
+  "shell.ground.noCards": "విడ్జెట్ నేపథ్యం పారదర్శకంగా ఉంది: కార్డ్ లేదు"
 }

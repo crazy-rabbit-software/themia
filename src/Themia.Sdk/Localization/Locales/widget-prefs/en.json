@@ -1,11 +1,7 @@
 {
   "$comment": "[S-3770] [S-3780] The formats' lines and the Refresh line of the widgets' pages: the regional formats and update cadences every widget shares.",
   "$englishOnly": [
-    "widgetPrefs.formats.allWidgets",
-    "widgetPrefs.updates.allAccounts",
-    "widgetPrefs.updates.allFeeds",
-    "widgetPrefs.updates.allMarkets",
-    "widgetPrefs.updates.allWeather"
+    "widgetPrefs.formats.allWidgets"
   ],
   "widgetPrefs.formats.allWidgets": "All widgets",
   "widgetPrefs.updates.weather": "Weather",

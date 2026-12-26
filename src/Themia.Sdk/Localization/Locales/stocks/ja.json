@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "時間外を含める",
+  "stocks.menu.useTyped": "「{symbol}」を使用",
   "stocks.setup": "銘柄を選択",
   "stocks.tab.symbols": "銘柄",
   "stocks.timeframe": "期間",

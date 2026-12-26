@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "Ìpele agbára",
-  "widget.battery.label": "Bátìrì"
+  "widget.battery.label": "Bátìrì",
+  "battery.lead.left": "ó ku {time}",
+  "battery.lead.toFull": "{time} kí ó tó kún",
+  "battery.context.lastsUntil": "Yóò tó títí di {time}",
+  "battery.context.until": "Títí di {time}",
+  "battery.context.fullAt": "Yóò kún ní {time}",
+  "battery.context.full": "Yóò kún {time}",
+  "battery.small.fullIn": "Yóò kún ní {time}",
+  "battery.state.pluggedIn": "A ti so ó mọ́ iná",
+  "battery.aside.used": "a ti lo {percent}",
+  "battery.aside.gained": "ó ti gba {percent} sí i"
 }

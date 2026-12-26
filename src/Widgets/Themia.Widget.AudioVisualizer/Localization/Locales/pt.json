@@ -4,7 +4,9 @@
   "styles.audioVisualizer.label": "Visualizador de áudio",
   "styles.audioVisualizer.quiet": "Silêncio",
   "styles.audioVisualizer.ring": "Anel",
-  "styles.audioVisualizer.showPlaying": "O que está a tocar",
+  "styles.audioVisualizer.showPlaying": "O que está tocando",
   "styles.audioVisualizer.wave": "Onda",
-  "widgetsC.visualizer.unavailable": "Saída de áudio indisponível"
+  "widgetsC.visualizer.unavailable": "Saída de áudio indisponível",
+  "widgetsC.visualizer.unavailableShort": "Sem saída de áudio",
+  "widgetsC.visualizer.unavailableLeast": "Sem áudio"
 }

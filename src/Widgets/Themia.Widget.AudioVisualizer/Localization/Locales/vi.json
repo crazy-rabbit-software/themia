@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "Vòng",
   "styles.audioVisualizer.showPlaying": "Nội dung đang phát",
   "styles.audioVisualizer.wave": "Sóng",
-  "widgetsC.visualizer.unavailable": "Đầu ra âm thanh không khả dụng"
+  "widgetsC.visualizer.unavailable": "Đầu ra âm thanh không khả dụng",
+  "widgetsC.visualizer.unavailableShort": "Không có đầu ra âm thanh",
+  "widgetsC.visualizer.unavailableLeast": "Không có âm thanh"
 }

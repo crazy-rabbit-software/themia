@@ -1,5 +1,11 @@
 {
   "online.rain.label": "المطر خلال الساعة القادمة",
   "online.rain.desc": "متى يبدأ المطر أو يتوقف، بخطوات من {minutes} دقيقة",
-  "online.rain.outdated": "لا توقعات للساعة القادمة"
+  "online.rain.outdated": "لا توقعات للساعة القادمة",
+  "rain.word": "مطر",
+  "rain.dry": "جاف",
+  "rain.dryForSpan": "جاف لمدة {span}",
+  "rain.stopsIn": "يتوقف خلال {span}",
+  "rain.startsIn": "يبدأ خلال {span}",
+  "rain.orLonger": "{span} أو أكثر"
 }

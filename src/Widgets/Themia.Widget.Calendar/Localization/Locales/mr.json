@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "आठवड्याचा पहिला दिवस ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "तुमचे कॅलेंडर दाखवण्यासाठी खाते जोडा"
+  "calendar.setup.sentence": "तुमचे कॅलेंडर दाखवण्यासाठी खाते जोडा",
+  "calendar.yearNumbers": "दिवसांचे क्रमांक",
+  "styles.calendar.events": "इव्हेंट",
+  "styles.calendar.strip": "आठवडा पट्टी",
+  "calendar.board.doneShort": "पूर्ण",
+  "calendar.board.nothing": "आज काहीही नाही",
+  "calendar.board.freeDay": "मोकळा",
+  "calendar.desc.month": "महिन्याचे दिवस, तुमच्या इव्हेंट आणि वाढदिवसांसह",
+  "calendar.desc.week": "आठवड्याचे दिवस, तुमचे इव्हेंट, त्यांच्या वेळा आणि नावांसह",
+  "calendar.desc.strip": "आठवड्याचा प्रत्येक दिवस किती वेळ व्यस्त आहे",
+  "calendar.desc.day": "एका दिवसाचे इव्हेंट वेळेनुसार, ऑनलाइन मीटिंगमध्ये सामील होण्याच्या बटणासह",
+  "calendar.desc.year": "वर्षाचे बारा महिने",
+  "calendar.desc.agenda": "पुढे काय आहे, दिवसागणिक",
+  "calendar.head.today": {
+    "one": "आज {count} इव्हेंट",
+    "other": "आज {count} इव्हेंट"
+  },
+  "calendar.week": "आठवडा {number}",
+  "calendar.daysLeft": {
+    "one": "{count} दिवस बाकी",
+    "other": "{count} दिवस बाकी"
+  },
+  "calendar.nextAt": "पुढील {time} वाजता",
+  "calendar.nextShort": "पुढील {time}",
+  "calendar.nextUntil": "पुढील {when}",
+  "calendar.nothingUntil": "{day} पर्यंत काहीही नाही",
+  "calendar.freeToday": "आज मोकळा दिवस",
+  "calendar.free": "मोकळा",
+  "calendar.nothingPlanned": "काहीही नियोजित नाही",
+  "calendar.daysShort": "{count}दि",
+  "calendar.comingAllDay": "आगामी, पूर्ण दिवस",
+  "calendar.birthdayWhen": "वाढदिवस · {when}",
+  "styles.calendar.blocks": "ब्लॉक",
+  "styles.calendar.names": "नावांसह",
+  "calendar.day.joinOnly.label": "फक्त ऑनलाइन मीटिंग",
+  "calendar.hours.from": "दिवसाची सुरुवात",
+  "calendar.hours.to": "दिवसाचा शेवट",
+  "calendar.shownDays": "आठवड्याचे वार"
 }

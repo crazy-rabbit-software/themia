@@ -1,6 +1,6 @@
 {
   "countdown.setup": "Pumili ng petsang bibilangan",
-  "widget.countdown.label": "Pagbilang pababa",
+  "widget.countdown.label": "Countdown",
   "widgetsA.catalog.countdown.description": "Natitirang oras hanggang sa isang petsang mahalaga sa iyo",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Awtomatiko",
@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "Araw · Oras · Min · Seg",
   "widgetsA.countdown.fullDateTime": "{date} nang {time}",
   "widgetsA.countdown.justNow": "ngayon lang",
+  "widgetsA.countdown.menu.date": "Petsa",
+  "widgetsA.countdown.menu.nameTooLong": "Hanggang {max} character lang",
+  "widgetsA.countdown.menu.time": "Oras",
   "widgetsA.countdown.settings.format.label": "Format",
   "widgetsA.countdown.settings.name.label": "Pangalan",
   "widgetsA.countdown.untitled": "Walang pamagat"

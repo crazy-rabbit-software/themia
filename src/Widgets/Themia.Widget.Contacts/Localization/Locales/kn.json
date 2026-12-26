@@ -6,5 +6,17 @@
   "widgetsA.catalog.contacts.description": "ನಿನ್ನ Microsoft ಮತ್ತು CardDAV ವಿಳಾಸ ಪುಸ್ತಕಗಳಿಂದ ಜನರು",
   "widgetsA.contacts.none": "ಸಂಪರ್ಕಗಳಿಲ್ಲ",
   "widgetsA.contacts.readFailed": "ಸಂಪರ್ಕಗಳನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ. themia.log ನೋಡು.",
-  "contacts.setup.sentence": "ನಿನ್ನ ಸಂಪರ್ಕಗಳನ್ನು ತೋರಿಸಲು ಖಾತೆ ಸೇರಿಸು"
+  "contacts.setup.sentence": "ನಿನ್ನ ಸಂಪರ್ಕಗಳನ್ನು ತೋರಿಸಲು ಖಾತೆ ಸೇರಿಸು",
+  "contacts.setup.person": "ವ್ಯಕ್ತಿಯನ್ನು ಆಯ್ಕೆಮಾಡು",
+  "contacts.part.role": "ಹುದ್ದೆ",
+  "contacts.part.company": "ಕಂಪನಿ",
+  "contacts.pick": "ಯಾರನ್ನೂ ಆರಿಸಿಲ್ಲ",
+  "contacts.single.label": "ಸಂಪರ್ಕ",
+  "contacts.single.desc": "ನೀನು ಆರಿಸಿದ ಒಬ್ಬ ವ್ಯಕ್ತಿ, ಬರೆಯಲು ಅಥವಾ ಕರೆ ಮಾಡಲು",
+  "contacts.write": "ಬರೆ",
+  "contacts.noWays": "ಫೋನ್ ಅಥವಾ ಇಮೇಲ್ ಇಲ್ಲ",
+  "contacts.head.people": {
+    "one": "{count} ವ್ಯಕ್ತಿ",
+    "other": "{count} ಜನರು"
+  }
 }

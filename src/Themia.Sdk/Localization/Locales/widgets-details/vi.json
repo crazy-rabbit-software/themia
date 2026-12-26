@@ -67,6 +67,11 @@
   "details.gpu.clock": "Xung nhịp GPU",
   "details.gpu.memoryClock": "Xung nhịp bộ nhớ",
   "details.settings.gpu.adapter.label": "Bộ điều hợp",
+  "details.cpu.speed": "Tốc độ",
+  "details.memory.inUse": "Đang dùng",
+  "details.gpu.dedicated": "Bộ nhớ dành riêng",
+  "details.network.download": "Tải xuống",
+  "details.battery.status": "Trạng thái",
   "details.gpu.adapterMissing": "Không tìm thấy bộ điều hợp đồ họa đã chọn",
   "details.gpu.noAdapter": "Không có bộ điều hợp đồ họa để đọc",
   "details.disk.drive": "Ổ đĩa",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "Dung lượng",
   "details.drive.fileSystem": "Hệ thống tệp",
   "details.drive.free": "Còn trống",
-  "details.drive.used": "Đã dùng"
+  "details.drive.used": "Đã dùng",
+  "details.drive.type": "Loại"
 }

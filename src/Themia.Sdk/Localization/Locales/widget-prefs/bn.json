@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "স্টক",
   "widgetPrefs.updates.feeds": "নিউজ ফিড",
   "widgetPrefs.updates.accounts": "মেইল, ক্যালেন্ডার ও কাজ",
+  "widgetPrefs.updates.allWeather": "সব আবহাওয়া উইজেট",
+  "widgetPrefs.updates.allMarkets": "সব স্টক উইজেট",
+  "widgetPrefs.updates.allFeeds": "সব নিউজ ফিড উইজেট",
+  "widgetPrefs.updates.allAccounts": "সব মেইল, ক্যালেন্ডার ও কাজের উইজেট",
   "widgetPrefs.updates.everyHours": {
     "one": "প্রতি {count} ঘণ্টায়",
     "other": "প্রতি {count} ঘণ্টায়"

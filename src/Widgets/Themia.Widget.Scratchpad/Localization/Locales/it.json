@@ -8,7 +8,7 @@
   "widgetsC.scratchpad.clearDrawing": "Cancella il disegno",
   "widgetsC.scratchpad.draw": "Disegna",
   "widgetsC.scratchpad.eraseStrokes": "Cancella tratti",
-  "widgetsC.scratchpad.penSizeTip": "Dimensione penna {size} px",
+  "widgetsC.scratchpad.penSizeTip": "Spessore della penna: {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Mostra strumenti",
   "widgetsC.scratchpad.undo": "Annulla"
 }

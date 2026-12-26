@@ -7,7 +7,7 @@
   "addMenu.subject.weather": "天氣和天空",
   "addMenu.subject.markets": "新聞和市場",
   "addMenu.subject.media": "音樂和媒體",
-  "addMenu.subject.notes": "便箋和工具",
+  "addMenu.subject.notes": "筆記和工具",
   "addMenu.subject.files": "檔案和應用程式",
   "addMenu.subject.system": "系統",
   "addMenu.subject.devices": "裝置和電源",
@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "電池資訊",
   "addMenu.family.driveFacts": "磁碟機資訊",
   "addMenu.family.sunTimes": "太陽時間",
-  "addMenu.family.moonTimes": "月亮時間"
+  "addMenu.family.moonTimes": "月亮時間",
+  "addMenu.start": "開始",
+  "addMenu.widgets": "小工具",
+  "addMenu.noResults": "沒有「{query}」的結果"
 }

@@ -13,6 +13,14 @@
   "panels.notifications.openSettings": "ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ",
   "panels.notifications.unspecified": "Themia ਨੂੰ ਤੁਹਾਡੀਆਂ ਸੂਚਨਾਵਾਂ ਪੜ੍ਹਨ ਦਿਓ",
   "panels.notifications.unsupported": "Windows ਦੇ ਇਸ ਸੰਸਕਰਣ ਵਿੱਚ ਪੜ੍ਹਨ ਲਈ ਕੋਈ ਸੂਚਨਾ ਸੂਚੀ ਨਹੀਂ ਹੈ",
+  "notifications.byApp": "ਐਪ ਅਨੁਸਾਰ ਸਮੂਹ",
+  "notifications.part.title": "ਸਿਰਲੇਖ",
+  "notifications.part.subtitle": "ਸੁਨੇਹਾ",
+  "notifications.part.end": "ਸਮਾਂ",
+  "notifications.head.count": {
+    "one": "{count} ਸੂਚਨਾ",
+    "other": "{count} ਸੂਚਨਾਵਾਂ"
+  },
   "notifications.head.new": {
     "one": "{count} ਨਵੀਂ",
     "other": "{count} ਨਵੀਆਂ"

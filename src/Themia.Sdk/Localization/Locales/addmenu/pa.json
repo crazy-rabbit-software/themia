@@ -17,11 +17,14 @@
   "addMenu.family.airFacts": "ਹਵਾ ਦੇ ਵੇਰਵੇ",
   "addMenu.family.cpuFacts": "CPU ਦੇ ਵੇਰਵੇ",
   "addMenu.family.gpuFacts": "GPU ਦੇ ਵੇਰਵੇ",
-  "addMenu.family.memoryFacts": "ਮੈਮਰੀ ਦੇ ਵੇਰਵੇ",
+  "addMenu.family.memoryFacts": "ਮੈਮੋਰੀ ਦੇ ਵੇਰਵੇ",
   "addMenu.family.networkFacts": "ਨੈੱਟਵਰਕ ਦੇ ਵੇਰਵੇ",
   "addMenu.family.pingFacts": "ਪਿੰਗ ਦੇ ਵੇਰਵੇ",
   "addMenu.family.batteryFacts": "ਬੈਟਰੀ ਦੇ ਵੇਰਵੇ",
   "addMenu.family.driveFacts": "ਡਰਾਈਵ ਦੇ ਵੇਰਵੇ",
   "addMenu.family.sunTimes": "ਸੂਰਜ ਦੇ ਸਮੇਂ",
-  "addMenu.family.moonTimes": "ਚੰਨ ਦੇ ਸਮੇਂ"
+  "addMenu.family.moonTimes": "ਚੰਨ ਦੇ ਸਮੇਂ",
+  "addMenu.start": "ਸ਼ੁਰੂਆਤ",
+  "addMenu.widgets": "ਵਿਜੇਟ",
+  "addMenu.noResults": "“{query}” ਲਈ ਕੋਈ ਨਤੀਜਾ ਨਹੀਂ"
 }

@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "Кнопка питания",
+  "power.kind.desc": "Завершение работы, перезагрузка, спящий режим, блокировка или выход одним щелчком",
+  "power.action.label": "Действие",
   "widgetsC.power.desc.shutdown": "Закрывает все приложения и выключает ПК",
   "power.action.shutdown": "Завершение работы",
   "widgetsC.power.desc.restart": "Закрывает все приложения и запускает Windows заново",

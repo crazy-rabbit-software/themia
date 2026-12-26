@@ -1,0 +1,8 @@
+{
+  "chart.graph": "Graf",
+  "chart.type": "Jenis graf",
+  "chart.type.area": "Kawasan",
+  "chart.type.line": "Garis",
+  "chart.type.bars": "Bar",
+  "chart.type.candles": "Batang lilin"
+}

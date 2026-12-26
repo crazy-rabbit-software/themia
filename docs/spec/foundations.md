@@ -1444,6 +1444,8 @@ proxy failover; the classic per-scheme+host proxy cache and its invalidation (PX
   မြန်မာ), so Themia has the same forty languages as every Lometics app and site. Czech counts
   one/few/other and Romanian one/few/other ("many" is for fractions only); Malay, Yoruba and Burmese
   write one form; Kannada and Amharic take the singular for nought too. Burmese keeps Latin digits.
+  **[S-24330]** All forty have every text: the 1,905 texts that stood in English were translated and the older ones proofread
+  (machine work, no native speaker has read it); `$englishOnly` is for a text just added, until it is translated.
 - **[S-21878]** A full hour on an axis (`LocaleFormat.Hour`): the time on the user's clock without its minutes, "8 AM", "16"; a day's end is
   "24" on the 24-hour clock. The same hour said in a sentence is `LocaleFormat.HourSaid`: "from 2 PM", and on the 24-hour clock its clock time,
   "ab 14:00". Tests `LocalizationTests.S21878_`.

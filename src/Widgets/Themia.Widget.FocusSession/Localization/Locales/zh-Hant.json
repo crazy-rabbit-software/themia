@@ -3,7 +3,14 @@
   "panels.focus.end": "結束工作階段",
   "panels.focus.label": "專注工作階段",
   "panels.focus.lengthLabel": "長度",
-  "panels.focus.quietLabel": "開啟勿擾模式",
+  "panels.focus.quietLabel": "開啟請勿打擾",
   "panels.focus.start": "開始",
-  "panels.focus.windows": "Windows 專注工作階段進行中"
+  "panels.focus.windows": "Windows 專注工作階段進行中",
+  "focusSession.short": "專注",
+  "focusSession.windowsShort": "Windows 中已開啟",
+  "focusSession.ends": "{time} 結束",
+  "focusSession.until": "至 {time}",
+  "focusSession.untilNotMuted": "至 {time}，未靜音",
+  "focusSession.notMuted": "未靜音",
+  "focusSession.wouldEnd": "將於 {time} 結束"
 }

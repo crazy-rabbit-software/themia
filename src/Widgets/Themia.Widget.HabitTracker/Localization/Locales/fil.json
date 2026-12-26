@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}, hindi tapos {when}",
   "widgetsB.habits.untitled": "Walang pamagat na gawi",
   "widgetsB.settings.habits.dataFolder.desc": "Nakatago ang mga listahan ng gawi sa PC na ito sa habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Folder ng data"
+  "widgetsB.settings.habits.dataFolder.label": "Folder ng data",
+  "habitTracker.runBest": "{units}, ang pinakamahabang sunod-sunod sa ngayon",
+  "habitTracker.styleWeek": "Linggo",
+  "habitTracker.styleRun": "Sunod-sunod",
+  "habitTracker.styleChecks": "Malalaking check"
 }

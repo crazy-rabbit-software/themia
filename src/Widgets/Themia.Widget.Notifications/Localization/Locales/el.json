@@ -13,6 +13,14 @@
   "panels.notifications.openSettings": "Άνοιγμα ρυθμίσεων",
   "panels.notifications.unspecified": "Επίτρεψε στο Themia να διαβάζει τις ειδοποιήσεις σου",
   "panels.notifications.unsupported": "Αυτή η έκδοση των Windows δεν έχει λίστα ειδοποιήσεων για ανάγνωση",
+  "notifications.byApp": "Ομαδοποίηση ανά εφαρμογή",
+  "notifications.part.title": "Τίτλος",
+  "notifications.part.subtitle": "Μήνυμα",
+  "notifications.part.end": "Ώρα",
+  "notifications.head.count": {
+    "one": "{count} ειδοποίηση",
+    "other": "{count} ειδοποιήσεις"
+  },
   "notifications.head.new": {
     "one": "{count} νέα",
     "other": "{count} νέες"

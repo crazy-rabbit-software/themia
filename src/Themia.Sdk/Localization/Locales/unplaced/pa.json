@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "ਨਾ ਰੱਖੇ ਆਈਕਨ",
+  "unplaced.page.title": "{view} ਉੱਤੇ ਨਹੀਂ",
+  "unplaced.page.search": "ਆਈਕਨ ਖੋਜੋ",
+  "unplaced.badge": {
+    "one": "{count} ਡੈਸਕਟਾਪ ਆਈਕਨ ਇਸ ਵਿਊ ਉੱਤੇ ਨਹੀਂ ਹੈ",
+    "other": "{count} ਡੈਸਕਟਾਪ ਆਈਕਨ ਇਸ ਵਿਊ ਉੱਤੇ ਨਹੀਂ ਹਨ"
+  }
+}

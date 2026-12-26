@@ -1,9 +1,12 @@
 {
-  "recycleBin.desc": "میزان پر بودن سطل بازیافت، با خالی کردن",
+  "recycleBin.desc": "میزان پر بودن سطل بازیافت، با دکمه خالی کردن",
   "recycleBin.items": {
     "one": "{count} مورد",
     "other": "{count} مورد"
   },
   "recycleBin.emptyEllipsis": "خالی کردن سطل بازیافت…",
-  "widgetsC.location.recycleBin": "سطل بازیافت"
+  "widgetsC.location.recycleBin": "سطل بازیافت",
+  "recycleBin.counting": "در حال شمارش…",
+  "recycleBin.emptyWord": "خالی",
+  "recycleBin.short": "سطل"
 }

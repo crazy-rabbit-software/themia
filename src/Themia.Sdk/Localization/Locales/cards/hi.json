@@ -1,0 +1,7 @@
+{
+  "cards.andMore": "{name} और {count} अन्य",
+  "cards.apps": {
+    "one": "{count} ऐप",
+    "other": "{count} ऐप"
+  }
+}

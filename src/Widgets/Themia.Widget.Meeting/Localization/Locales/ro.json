@@ -1,3 +1,14 @@
 {
-  "meeting.none": "Nimic în curând"
+  "nextMeeting.showPlace": "Loc",
+  "meeting.none": "Nimic în curând",
+  "upNext.setup.sentence": "Adaugă un cont ca să vezi următorul eveniment",
+  "meetings.single.label": "Următorul eveniment",
+  "meetings.single.desc": "Următorul tău eveniment sau unul ales de tine: când, unde, cu cine, notele lui și Participă",
+  "meetings.which": "Eveniment afișat",
+  "meetings.which.next": "Următorul eveniment",
+  "meetings.which.gone": "Un eveniment încheiat",
+  "meeting.left": "încă {time}",
+  "meeting.detail.organizer": "Organizator",
+  "meeting.detail.notes": "Note",
+  "meeting.picked": "Eveniment"
 }

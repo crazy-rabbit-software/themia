@@ -5,6 +5,7 @@
   "quote.shuffle": "Zamíchat",
   "widgetsC.quote.quoted": "„{text}“",
   "widgetsC.quote.showAnother": "Zobrazit jiný citát",
+  "widgetsC.quote.menu.author": "Autor…",
   "widgetsC.quote.settings.quotes": "Citáty",
   "widgetsC.quote.settings.emptyList": "Nezbyly žádné citáty. Widget to bude hlásit, dokud nějaký nepřidáš.",
   "widgetsC.quote.settings.add.title": "Přidat citát",
@@ -13,5 +14,7 @@
   "widgetsC.quote.settings.reshuffle.label": "Znovu zamíchat",
   "widgetsC.quote.settings.cadence.manual": "Jen po kliknutí",
   "widgetsC.quote.settings.cadence.hourly": "Každou hodinu",
-  "widgetsC.quote.settings.cadence.daily": "Každý den"
+  "widgetsC.quote.settings.cadence.daily": "Každý den",
+  "quote.copy": "Kopírovat citát",
+  "quote.none": "Žádný citát"
 }

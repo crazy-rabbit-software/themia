@@ -1,3 +1,26 @@
 {
-  "drives.nothing": "ဘာမျှ မတပ်ထားပါ"
+  "drives.nothing": "ဘာမျှ မတပ်ထားပါ",
+  "drives.head.almostFull": {
+    "other": "{count} ခု ပြည့်လုနီး"
+  },
+  "drives.head.full": {
+    "other": "{count} ခု ပြည့်"
+  },
+  "drives.row.free": "{space} လွတ်",
+  "drives.row.full": "{percent} ပြည့်",
+  "drives.row.disc": "ဒစ်စ်ပြား၊ {size}",
+  "drives.row.reading": "ဖတ်နေ {rate}",
+  "drives.row.writing": "ရေးနေ {rate}",
+  "drives.col.full": "ပြည့်မှု",
+  "drives.col.size": "အရွယ်အစား",
+  "drives.list.label": "ဒရိုက်များ",
+  "drives.list.desc": "PC ၏ ဒစ်ခ်နှင့် ဒစ်စ်ပြားများ၊ တစ်ခုစီ၏ နေရာနှင့်အတူ",
+  "drives.list.none": "ပြရန် ဒရိုက် မရှိပါ",
+  "drives.list.short": "ဒရိုက် မရှိ",
+  "drives.sticks.label": "USB စတစ်များ",
+  "drives.sticks.desc": "တပ်ထားသော USB စတစ်၊ ကတ်နှင့် ပြင်ပ ဒစ်ခ်အားလုံး၊ ထုတ်ရန် ခလုတ်ဖြင့်",
+  "drives.shares.label": "ကွန်ရက် ဒရိုက်များ",
+  "drives.shares.desc": "ချိတ်ထားသော ကွန်ရက် ဒရိုက်အားလုံး၊ နေရာ သို့မဟုတ် မရောက်နိုင်သည့် အကြောင်းရင်းနှင့်အတူ",
+  "drives.shares.none": "ကွန်ရက် ဒရိုက် မရှိ",
+  "drives.shows": "ပြသည်"
 }

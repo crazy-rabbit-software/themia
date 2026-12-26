@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "توسیعی اوقات",
+  "stocks.menu.useTyped": "“{symbol}” استعمال کریں",
   "stocks.setup": "ایک علامت منتخب کریں",
   "stocks.tab.symbols": "علامت",
   "stocks.timeframe": "مدت",

@@ -64,9 +64,14 @@
   "details.gpu.shared": "Κοινόχρηστη μνήμη",
   "details.gpu.temperature": "Θερμοκρασία",
   "details.gpu.fan": "Ανεμιστήρας",
-  "details.gpu.clock": "Ρολόι GPU",
-  "details.gpu.memoryClock": "Ρολόι μνήμης",
+  "details.gpu.clock": "Συχνότητα GPU",
+  "details.gpu.memoryClock": "Συχνότητα μνήμης",
   "details.settings.gpu.adapter.label": "Προσαρμογέας",
+  "details.cpu.speed": "Ταχύτητα",
+  "details.memory.inUse": "Σε χρήση",
+  "details.gpu.dedicated": "Αποκλειστική μνήμη",
+  "details.network.download": "Λήψη",
+  "details.battery.status": "Κατάσταση",
   "details.gpu.adapterMissing": "Ο επιλεγμένος προσαρμογέας γραφικών δεν είναι εδώ",
   "details.gpu.noAdapter": "Δεν υπάρχει προσαρμογέας γραφικών για ανάγνωση",
   "details.disk.drive": "Μονάδα δίσκου",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "Χωρητικότητα",
   "details.drive.fileSystem": "Σύστημα αρχείων",
   "details.drive.free": "Ελεύθερος",
-  "details.drive.used": "Χρησιμοποιημένος"
+  "details.drive.used": "Χρησιμοποιημένος",
+  "details.drive.type": "Τύπος"
 }

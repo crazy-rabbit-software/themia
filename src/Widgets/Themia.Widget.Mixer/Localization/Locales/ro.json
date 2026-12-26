@@ -2,7 +2,23 @@
   "mixer.cfg.activeLabel": "Doar aplicațiile care redau acum",
   "mixer.cfg.iconsLabel": "Pictograme aplicații",
   "mixer.cfg.systemLabel": "Sunete de sistem",
+  "mixer.countPlaying": {
+    "one": "{count} în redare",
+    "few": "{count} în redare",
+    "other": "{count} în redare"
+  },
   "mixer.empty": "Nicio aplicație nu redă sunet",
+  "mixer.head.playing": {
+    "one": "{count} aplicație redă sunet",
+    "few": "{count} aplicații redau sunet",
+    "other": "{count} de aplicații redau sunet"
+  },
+  "mixer.noOutput": "Nicio ieșire",
+  "mixer.noSound": "Fără sunet",
+  "mixer.noneShort": "Nicio aplicație nu redă",
+  "mixer.notAvailable": "Indisponibil",
+  "mixer.notConnected": "Neconectat",
+  "mixer.playingWord": "în redare",
   "mixer.systemSounds": "Sunete de sistem",
   "mixer.unknownApp": "Aplicație necunoscută",
   "widgetsA.catalog.mixer.description": "Volumul fiecărei aplicații care redă sunet",

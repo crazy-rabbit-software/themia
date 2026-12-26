@@ -38,5 +38,6 @@
   "shell.accounts.stats.synced": "{time} ಸಿಂಕ್ ಆಗಿದೆ",
   "shell.accounts.stats.neverSynced": "ಇನ್ನೂ ಸಿಂಕ್ ಆಗಿಲ್ಲ",
   "shell.accounts.stats.nothing": "ಈ PC ಯಲ್ಲಿ ಇನ್ನೂ ಏನನ್ನೂ ಸಂಗ್ರಹಿಸಿಲ್ಲ",
+  "shell.accounts.stats.off": "ಸಿಂಕ್ ಆಗುತ್ತಿಲ್ಲ. ಸಂಗ್ರಹಿಸಿದ್ದು ಈ PC ಯಲ್ಲೇ ಉಳಿಯುತ್ತದೆ",
   "shell.accounts.reconnect": "ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡು"
 }

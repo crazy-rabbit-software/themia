@@ -1,0 +1,36 @@
+{
+  "widgetGallery.entry": "小工具圖庫",
+  "widgetGallery.categories": "類別",
+  "widgetGallery.results": "結果",
+  "widgetGallery.hint": "按一下或拖曳小工具以新增",
+  "widgetGallery.hintShort": "按一下或拖曳以新增",
+  "widgetGallery.cards": "卡片",
+  "widgetGallery.edit": "編輯圖庫",
+  "widgetGallery.editDone": "完成編輯",
+  "widgetGallery.editSave": "儲存",
+  "widgetGallery.editUndo": "復原",
+  "widgetGallery.editRedo": "取消復原",
+  "widgetGallery.editAddColumn": "新增欄",
+  "widgetGallery.editRemoveColumn": "移除欄",
+  "widgetGallery.editColumnEdge": "拖曳以設定欄寬",
+  "widgetGallery.editColumnWidth": "欄寬（以方塊計）",
+  "widgetGallery.editNarrower": "縮窄一個方塊",
+  "widgetGallery.editWider": "加寬一個方塊",
+  "widgetGallery.editBlocks": {
+    "other": "{count} 個方塊"
+  },
+  "widgetGallery.editAddSection": "新增區段",
+  "widgetGallery.editRemoveSection": "移除區段",
+  "widgetGallery.editSectionUp": "將區段上移",
+  "widgetGallery.editSectionDown": "將區段下移",
+  "widgetGallery.editTitle": "區段標題",
+  "widgetGallery.editAddWidget": "新增小工具",
+  "widgetGallery.editRemoveWidget": "移除小工具",
+  "widgetGallery.editResize": "拖曳以調整大小",
+  "widgetGallery.editNotPlaced": "尚未放置",
+  "widgetGallery.editUnsaved": {
+    "other": "{count} 個索引標籤未儲存"
+  },
+  "widgetGallery.editSaved": "已儲存",
+  "widgetGallery.editNoSource": "此電腦上沒有原始碼樹狀目錄"
+}

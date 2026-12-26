@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Nečinné",
+  "networkAdapters.row.link": "linka {speed}",
+  "networkAdapters.row.inUse": "využito {percent}",
+  "networkAdapters.row.session": "{moved} v této relaci",
+  "networkAdapters.col.adapter": "Adaptér",
+  "networkAdapters.col.received": "Přijato",
+  "networkAdapters.col.sent": "Odesláno",
+  "networkAdapters.label": "Síťové adaptéry",
+  "networkAdapters.desc": "Přenos, adresa a rychlost připojení každého adaptéru"
 }

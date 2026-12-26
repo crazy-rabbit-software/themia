@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}၊ {when} မပြီးသေး",
   "widgetsB.habits.untitled": "အမည်မဲ့ အလေ့အထ",
   "widgetsB.settings.habits.dataFolder.desc": "အလေ့အထ စာရင်းများကို ဤ PC ပေါ်ရှိ habits.json တွင် ထားသည်",
-  "widgetsB.settings.habits.dataFolder.label": "ဒေတာ ဖိုဒါ"
+  "widgetsB.settings.habits.dataFolder.label": "ဒေတာ ဖိုဒါ",
+  "habitTracker.runBest": "{units}၊ ယခုအထိ အကောင်းဆုံး ဆက်တိုက်",
+  "habitTracker.styleWeek": "ရက်သတ္တပတ်",
+  "habitTracker.styleRun": "ဆက်တိုက်",
+  "habitTracker.styleChecks": "အမှတ်ခြစ် အကြီး"
 }

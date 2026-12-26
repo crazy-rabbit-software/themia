@@ -4,6 +4,8 @@
   "settingsMenu.findLanguage": "Najít jazyk",
   "settingsMenu.exportSettings": "Exportovat nastavení",
   "settingsMenu.importSettings": "Importovat nastavení",
+  "settingsMenu.exportHolds": "Pohledy, widgety a předvolby, ne účty ani poznámky.",
+  "settingsMenu.importReplaces": "Nahradí se tvoje současná nastavení: všechny pohledy a widgety, vzhled i předvolby.",
   "settingsMenu.resetAll": "Obnovit všechna nastavení…",
   "settingsMenu.reset": "Obnovit",
   "settingsMenu.exported": "Uloženo jako {file}",

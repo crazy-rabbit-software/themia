@@ -10,5 +10,11 @@
   "widgetsC.rss.settings.source.label": "Nuna tushe",
   "widgetsC.rss.settings.preview.label": "Nuna samfoti",
   "widgetsC.rss.settings.date.label": "Nuna kwanan wata",
-  "widgetsC.rss.menu.address": "Adireshi"
+  "widgetsC.rss.menu.address": "Adireshi",
+  "rss.head.title": "Labarai",
+  "rss.phrase.today": "{count} yau",
+  "rss.head.headlines": {
+    "one": "Kanun labari {count}",
+    "other": "Kanun labarai {count}"
+  }
 }

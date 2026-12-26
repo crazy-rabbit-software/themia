@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
-  "kit.refreshUpdated": "புதுப்பி · புதுப்பிக்கப்பட்டது {age}",
-  "kit.problemSeveral": "{name} மற்றும் மேலும் {count} ஏற்ற முடியவில்லை",
+  "kit.refreshUpdated": "புதுப்பி · {age} புதுப்பிக்கப்பட்டது",
+  "kit.accountsGone": "இந்த விட்ஜெட் படித்த கணக்குகள் இனி உள்நுழைந்திருக்கவில்லை.",
+  "kit.categoryOff": "இந்த விட்ஜெட் படிக்கும் கணக்குகளுக்கு இது முடக்கப்பட்டுள்ளது: Themia அவற்றுக்கு இதை ஒத்திசைப்பதில்லை.",
+  "kit.signInAgain": "இதை இங்கே காண {account} இல் மீண்டும் உள்நுழையவும்.",
+  "kit.allSignInAgain": "இவற்றை இங்கே காண இந்தக் கணக்குகளில் மீண்டும் உள்நுழையவும்.",
+  "kit.forbidden": "இதைப் படிக்க இந்தக் கணக்குகள் இந்த விட்ஜெட்டை அனுமதிக்கவில்லை.",
+  "kit.retryAt": "{state} · {time} க்கு மீண்டும் கேட்கும்",
+  "kit.problemSeveral": "{name} மற்றும் மேலும் {count} ஆகியவற்றை ஏற்ற முடியவில்லை",
+  "kit.rows": "வரிசைகள்",
+  "kit.lines": "வரிசைக்கு வரிகள்",
+  "kit.linesOne": "ஒன்று",
+  "kit.linesTwo": "இரண்டு",
+  "kit.density": "அடர்த்தி",
+  "kit.densityRegular": "வழக்கமான",
+  "kit.densityCompact": "கச்சிதம்",
+  "kit.densityDense": "அடர்த்தியான",
+  "kit.columns": "நெடுவரிசைகள்",
+  "kit.unitRows": {
+    "one": "{count} வரிசை",
+    "other": "{count} வரிசைகள்"
+  },
+  "kit.unitColumns": {
+    "one": "{count} நெடுவரிசை",
+    "other": "{count} நெடுவரிசைகள்"
+  },
+  "kit.unitLines": {
+    "one": "{count} வரி",
+    "other": "{count} வரிகள்"
+  },
+  "kit.unitItems": {
+    "one": "{count} உருப்படி",
+    "other": "{count} உருப்படிகள்"
+  },
+  "kit.unitDays": {
+    "one": "{count} நாள்",
+    "other": "{count} நாட்கள்"
+  },
+  "kit.unitHours": {
+    "one": "{count} மணிநேரம்",
+    "other": "{count} மணிநேரம்"
+  },
+  "kit.headSearch": "தேடு",
+  "kit.headCloseSearch": "தேடலை மூடு",
+  "kit.headNoMatch": "எதுவும் பொருந்தவில்லை.",
+  "kit.headPlace": "தலைப்புப் பட்டி",
+  "kit.headPlaceTop": "மேல்",
+  "kit.headPlaceBottom": "கீழ்",
+  "kit.headPlaceHidden": "மறைக்கப்பட்டது",
+  "kit.headIcon": "தலைப்புப் பட்டி ஐகான்",
+  "kit.headRollUpOnClick": "கிளிக் செய்தால் சுருட்டு",
+  "kit.headHiddenWhy": "தலைப்புப் பட்டி மறைக்கப்பட்டுள்ளது.",
   "kit.fullScreen": "முழுத்திரை",
   "kit.exitFullScreen": "முழுத்திரையிலிருந்து வெளியேறு"
 }

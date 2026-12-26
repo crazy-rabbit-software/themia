@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "Saklaw ng oras",
+  "weatherGraph.windowHours": "{count} oras",
+  "weatherGraph.windowDays": "{count} araw",
+  "groups.recipe.weatherGraphs": "Mga graph ng panahon",
+  "groups.recipe.weatherGraphsAbout": "Temperatura, ulan at UV bawat oras"
 }

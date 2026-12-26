@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "ತ್ವರಿತ ಸೆಟ್ಟಿಂಗ್",
+  "toggles.kind.desc": "Windows ನ ಒಂದು ತ್ವರಿತ ಸೆಟ್ಟಿಂಗ್ ಅನ್ನು ಇದ್ದಲ್ಲಿಯೇ ಬದಲಾಯಿಸುತ್ತದೆ",
+  "toggles.target.label": "ಬದಲಾಯಿಸುವುದು",
   "toggles.wifi.label": "Wi-Fi ಆನ್/ಆಫ್",
   "toggles.wifi.desc": "Wi-Fi ರೇಡಿಯೊವನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡುತ್ತದೆ",
   "toggles.bluetooth.label": "Bluetooth ಆನ್/ಆಫ್",
@@ -9,7 +12,7 @@
   "toggles.sound.desc": "ಡಿಫಾಲ್ಟ್ ಔಟ್‌ಪುಟ್ ಅನ್ನು ಮ್ಯೂಟ್ ಅಥವಾ ಅನ್‌ಮ್ಯೂಟ್ ಮಾಡುತ್ತದೆ",
   "toggles.microphone.label": "ಮೈಕ್ರೊಫೋನ್ ಆನ್/ಆಫ್",
   "toggles.microphone.desc": "ಡಿಫಾಲ್ಟ್ ಮೈಕ್ರೊಫೋನ್ ಅನ್ನು ಮ್ಯೂಟ್ ಅಥವಾ ಅನ್‌ಮ್ಯೂಟ್ ಮಾಡುತ್ತದೆ",
-  "toggles.spatialSound.label": "ಪ್ರಾದೇಶಿಕ ಧ್ವನಿ ಆನ್/ಆಫ್",
+  "toggles.spatialSound.label": "ಸ್ಪೇಷಿಯಲ್ ಧ್ವನಿ ಆನ್/ಆಫ್",
   "toggles.spatialSound.desc": "ಡಿಫಾಲ್ಟ್ ಔಟ್‌ಪುಟ್‌ನಲ್ಲಿ Windows Sonic",
   "toggles.monoAudio.label": "ಮೋನೋ ಆಡಿಯೊ ಆನ್/ಆಫ್",
   "toggles.monoAudio.desc": "ಎಡ ಮತ್ತು ಬಲ ಚಾನಲ್‌ಗಳನ್ನು ಒಂದಾಗಿ ಪ್ಲೇ ಮಾಡುತ್ತದೆ",

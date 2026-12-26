@@ -6,5 +6,16 @@
   "details.settings.processes.sort.cpu": "പ്രോസസർ",
   "details.settings.processes.sort.label": "റാങ്ക് ചെയ്യുന്നത്",
   "details.processes.colMemory": "മെമ്മറി",
-  "details.settings.processes.sort.memory": "മെമ്മറി"
+  "details.settings.processes.sort.memory": "മെമ്മറി",
+  "details.processes.endTask": "ടാസ്‌ക് അവസാനിപ്പിക്കുക",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count} പ്രോസസ്",
+    "other": "{count} പ്രോസസുകൾ"
+  },
+  "details.processes.colProgram": "പ്രോഗ്രാം",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "പ്രോസസുകൾ",
+  "details.processes.endDenied": "{name} അവസാനിപ്പിക്കാൻ Windows അനുവദിച്ചില്ല",
+  "details.processes.endDeniedWhy": "ഇത് ഒരു സിസ്റ്റം, സംരക്ഷിത അല്ലെങ്കിൽ അഡ്‌മിനിസ്ട്രേറ്റർ പ്രോസസാണ്. അഡ്‌മിനിസ്ട്രേറ്ററായി പ്രവർത്തിപ്പിക്കുന്ന ടാസ്‌ക് മാനേജറിന് മാത്രമേ ഇത് അവസാനിപ്പിക്കാനാകൂ."
 }

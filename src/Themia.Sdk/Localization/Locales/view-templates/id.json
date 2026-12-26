@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "Tampilan kosong",
+  "viewTemplates.emptyAbout": "Belum ada widget. Isi sendiri.",
+  "viewTemplates.focus": "Fokus",
+  "viewTemplates.focusAbout": "Jam, sesi fokus, tugas Anda, dan catatan.",
+  "viewTemplates.day": "Hari saya",
+  "viewTemplates.dayAbout": "Acara berikutnya, acara hari ini, email, dan tugas.",
+  "viewTemplates.pc": "PC ini",
+  "viewTemplates.pcAbout": "Prosesor, grafis, memori, drive, dan aplikasi tersibuk.",
+  "viewTemplates.weather": "Cuaca",
+  "viewTemplates.weatherAbout": "Sekarang, sejam ke depan, beberapa hari ke depan, matahari, bulan, dan udara.",
+  "viewTemplates.music": "Musik",
+  "viewTemplates.musicAbout": "Yang sedang diputar, gambaran suaranya, dan volume setiap aplikasi.",
+  "viewTemplates.news": "Berita dan saham",
+  "viewTemplates.newsAbout": "Feed berita, tiga saham, dan kutipan.",
+  "viewTemplates.files": "File",
+  "viewTemplates.filesAbout": "Unduhan, file terbaru, papan klip, dan drive."
+}

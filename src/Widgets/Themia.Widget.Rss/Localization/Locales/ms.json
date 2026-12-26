@@ -1,7 +1,7 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsA.catalog.feed.label": "Suapan",
-  "widgetsA.catalog.feed.description": "Tajuk berita daripada suapan yang kamu pilih",
+  "widgetsA.catalog.feed.description": "Tajuk berita daripada suapan yang anda pilih",
   "widgetsC.rss.untitled": "(tanpa tajuk)",
   "widgetsC.rss.copyLink": "Salin pautan",
   "widgetsC.rss.noArticles": "Suapan ini tiada artikel",
@@ -11,5 +11,10 @@
   "widgetsC.rss.settings.source.label": "Tunjukkan sumber",
   "widgetsC.rss.settings.preview.label": "Tunjukkan pratonton",
   "widgetsC.rss.settings.date.label": "Tunjukkan tarikh",
-  "widgetsC.rss.menu.address": "Alamat"
+  "widgetsC.rss.menu.address": "Alamat",
+  "rss.head.title": "Berita",
+  "rss.phrase.today": "{count} hari ini",
+  "rss.head.headlines": {
+    "other": "{count} tajuk berita"
+  }
 }

@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "Tata letak"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "Yang ditampilkan",
+  "editBar.page.contentTab": "Konten",
+  "editBar.page.layoutTab": "Tata letak",
+  "editBar.page.errors": "Masalah",
+  "editBar.page.found": "{count} ditemukan"
 }

@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "Програми за часом використання",
+  "screenTimeApps.desc": "Програми, на які пішов час використання, від найактивнішої",
+  "screenTimeApps.short": "Програми",
+  "screenTimeApps.styleBars": "Значки й смуги",
+  "screenTimeApps.styleColumns": "Стовпці",
+  "screenTimeApps.styleSplit": "Одна поділена смуга",
+  "screenTimeApps.styleGauge": "Поділена шкала",
+  "screenTimeApps.styleAreas": "Області"
 }

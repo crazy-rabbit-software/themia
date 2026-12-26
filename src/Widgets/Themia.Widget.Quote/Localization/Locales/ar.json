@@ -4,6 +4,7 @@
   "quote.shuffle": "خلط",
   "widgetsC.quote.quoted": "«{text}»",
   "widgetsC.quote.showAnother": "إظهار اقتباس آخر",
+  "widgetsC.quote.menu.author": "المؤلف…",
   "widgetsC.quote.settings.quotes": "الاقتباسات",
   "widgetsC.quote.settings.emptyList": "لم تتبق اقتباسات. ستشير الأداة إلى ذلك حتى يُضاف اقتباس.",
   "widgetsC.quote.settings.add.title": "إضافة اقتباس",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "إعادة الخلط",
   "widgetsC.quote.settings.cadence.manual": "عند النقر فقط",
   "widgetsC.quote.settings.cadence.hourly": "كل ساعة",
-  "widgetsC.quote.settings.cadence.daily": "كل يوم"
+  "widgetsC.quote.settings.cadence.daily": "كل يوم",
+  "quote.copy": "نسخ الاقتباس",
+  "quote.none": "لا اقتباس"
 }

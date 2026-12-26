@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "مستوى الشحن",
-  "widget.battery.label": "البطارية"
+  "widget.battery.label": "البطارية",
+  "battery.lead.left": "متبقٍ {time}",
+  "battery.lead.toFull": "{time} حتى الاكتمال",
+  "battery.context.lastsUntil": "تكفي حتى {time}",
+  "battery.context.until": "حتى {time}",
+  "battery.context.fullAt": "تكتمل في {time}",
+  "battery.context.full": "تكتمل {time}",
+  "battery.small.fullIn": "تكتمل خلال {time}",
+  "battery.state.pluggedIn": "موصولة بالكهرباء",
+  "battery.aside.used": "استُهلك {percent}",
+  "battery.aside.gained": "شُحن {percent}"
 }

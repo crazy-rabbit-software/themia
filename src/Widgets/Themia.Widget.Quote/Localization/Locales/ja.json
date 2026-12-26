@@ -4,6 +4,7 @@
   "quote.shuffle": "別の言葉",
   "widgetsC.quote.quoted": "「{text}」",
   "widgetsC.quote.showAnother": "別の名言を表示",
+  "widgetsC.quote.menu.author": "作者…",
   "widgetsC.quote.settings.quotes": "名言",
   "widgetsC.quote.settings.emptyList": "名言がありません。追加されるまでウィジェットにその旨が表示されます。",
   "widgetsC.quote.settings.add.title": "名言を追加",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "再シャッフル",
   "widgetsC.quote.settings.cadence.manual": "クリック時のみ",
   "widgetsC.quote.settings.cadence.hourly": "1 時間ごと",
-  "widgetsC.quote.settings.cadence.daily": "毎日"
+  "widgetsC.quote.settings.cadence.daily": "毎日",
+  "quote.copy": "名言をコピー",
+  "quote.none": "名言なし"
 }

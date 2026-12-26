@@ -6,5 +6,16 @@
   "details.settings.processes.sort.cpu": "Processor",
   "details.settings.processes.sort.label": "Rangschikken op",
   "details.processes.colMemory": "Geheugen",
-  "details.settings.processes.sort.memory": "Geheugen"
+  "details.settings.processes.sort.memory": "Geheugen",
+  "details.processes.endTask": "Taak beëindigen",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count} proces",
+    "other": "{count} processen"
+  },
+  "details.processes.colProgram": "Programma",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "Processen",
+  "details.processes.endDenied": "Windows staat niet toe dat {name} wordt beëindigd",
+  "details.processes.endDeniedWhy": "Het is een systeemproces, een beveiligd proces of een administratorproces, dat alleen Taakbeheer als administrator kan beëindigen."
 }

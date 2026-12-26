@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "Tiempo de pantalla"
+  "screenTime.desc": "Cuánto usaste el equipo hoy, junto a tus otros días",
+  "screenTime.label": "Tiempo de pantalla",
+  "screenTime.short": "Pantalla",
+  "screenTime.styleDays": "7 días",
+  "screenTime.styleBar": "Barra",
+  "screenTime.styleUsual": "7 días y lo habitual",
+  "screenTime.styleMonth": "30 días",
+  "screenTime.styleApps": "Días divididos por aplicación"
 }

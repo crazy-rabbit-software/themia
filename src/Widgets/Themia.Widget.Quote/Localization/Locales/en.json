@@ -1,9 +1,4 @@
 {
-  "$englishOnly": [
-    "widgetsC.quote.menu.author",
-    "quote.copy",
-    "quote.none"
-  ],
   "widgetsA.catalog.quote.label": "Quote",
   "widgetsA.catalog.quote.description": "A line worth rereading",
   "quote.shuffle": "Shuffle",

@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {count} အနက် {done}"
+  "habitHistory.label": "အလေ့အထ မှတ်တမ်း",
+  "habitHistory.desc": "သင့်အလေ့အထများ မည်မျှ မှန်ခဲ့သည်၊ တစ်ပတ်ချင်း",
+  "habitHistory.cell": "{period}: {count} အနက် {done}",
+  "habitHistory.share": "{units} အတွင်း {share}",
+  "habitHistory.shareNow": "{when} {share}",
+  "habitHistory.subject": "အလေ့အထများ",
+  "habitHistory.styleSquares": "စတုရန်းများ",
+  "habitHistory.styleRows": "အလေ့အထတစ်ခုလျှင် အတန်းတစ်တန်း",
+  "habitHistory.styleDots": "အစက်များ",
+  "habitHistory.styleBlocks": "တစ်ရက်လျှင် ဘလောက်များ"
 }

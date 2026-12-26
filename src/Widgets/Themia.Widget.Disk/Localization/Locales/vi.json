@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "Lượt đọc và ghi ổ đĩa mỗi giây",
-  "widgetsA.catalog.disk.label": "Ổ đĩa"
+  "widgetsA.catalog.disk.label": "Ổ đĩa",
+  "widgetsA.catalog.diskRead.description": "Lượng đọc mỗi giây của một ổ đĩa",
+  "widgetsA.catalog.diskRead.label": "Đọc ổ đĩa",
+  "widgetsA.catalog.diskWrite.description": "Lượng ghi mỗi giây của một ổ đĩa",
+  "widgetsA.catalog.diskWrite.label": "Ghi ổ đĩa",
+  "disk.readMark": "Đ",
+  "disk.writeMark": "G"
 }

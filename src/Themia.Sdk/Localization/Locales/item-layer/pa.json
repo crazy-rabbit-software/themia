@@ -1,7 +1,14 @@
 {
   "shell.items.background": "ਆਈਟਮ ਦਾ ਪਿਛੋਕੜ",
-  "shell.items.text": "ਆਈਟਮ ਲਿਖਤ ਦਾ ਰੰਗ",
+  "shell.items.text": "ਆਈਟਮ ਟੈਕਸਟ ਦਾ ਰੰਗ",
   "shell.fill.transparent": "ਪਾਰਦਰਸ਼ੀ",
   "shell.fill.opacity": "ਅਪਾਰਦਰਸ਼ਤਾ",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.items.titleOf": "{name} ({thing})",
+  "shell.fill.image": "ਪਿਛੋਕੜ ਦੀ ਤਸਵੀਰ",
+  "shell.fill.imageChoose": "ਤਸਵੀਰ ਚੁਣੋ…",
+  "shell.fill.imageRemove": "ਤਸਵੀਰ ਹਟਾਓ",
+  "shell.ground.card": "ਕਾਰਡ",
+  "shell.ground.needsCard": "ਇਸ ਲਈ ਖਾਕਾ ਟੈਬ ਉੱਤੇ ਪਿਛੋਕੜ ਨੂੰ ਕਾਰਡ ਉੱਤੇ ਸੈੱਟ ਕਰਨਾ ਜ਼ਰੂਰੀ ਹੈ",
+  "shell.ground.noCards": "ਵਿਜੇਟ ਪਿਛੋਕੜ ਪਾਰਦਰਸ਼ੀ ਹੈ: ਕੋਈ ਕਾਰਡ ਨਹੀਂ ਹੈ"
 }

@@ -5,5 +5,8 @@
     "other": "{count} itens"
   },
   "recycleBin.emptyEllipsis": "Esvaziar Lixeira…",
-  "widgetsC.location.recycleBin": "Lixeira"
+  "widgetsC.location.recycleBin": "Lixeira",
+  "recycleBin.counting": "Contando…",
+  "recycleBin.emptyWord": "Vazia",
+  "recycleBin.short": "Lixeira"
 }

@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "چیزی وصل نیست"
+  "drives.nothing": "چیزی وصل نیست",
+  "drives.head.almostFull": {
+    "one": "{count} تقریباً پر",
+    "other": "{count} تقریباً پر"
+  },
+  "drives.head.full": {
+    "one": "{count} پر",
+    "other": "{count} پر"
+  },
+  "drives.row.free": "{space} آزاد",
+  "drives.row.full": "{percent} پر",
+  "drives.row.disc": "دیسک نوری، {size}",
+  "drives.row.reading": "خواندن {rate}",
+  "drives.row.writing": "نوشتن {rate}",
+  "drives.col.full": "پر",
+  "drives.col.size": "اندازه",
+  "drives.list.label": "درایوها",
+  "drives.list.desc": "دیسک‌ها و دیسک‌های نوری رایانه، هر کدام با فضای آن",
+  "drives.list.none": "درایوی برای نمایش نیست",
+  "drives.list.short": "درایوی نیست",
+  "drives.sticks.label": "حافظه‌های USB",
+  "drives.sticks.desc": "همه حافظه‌های USB، کارت‌ها و دیسک‌های خارجی متصل، با دکمه بیرون دادن",
+  "drives.shares.label": "درایوهای شبکه",
+  "drives.shares.desc": "همه درایوهای شبکه نگاشت‌شده، با فضای آن‌ها یا علت در دسترس نبودنشان",
+  "drives.shares.none": "درایو شبکه‌ای نیست",
+  "drives.shows": "نمایش"
 }

@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "వలయం",
   "styles.audioVisualizer.showPlaying": "ప్లే అవుతున్నది",
   "styles.audioVisualizer.wave": "తరంగం",
-  "widgetsC.visualizer.unavailable": "ఆడియో అవుట్‌పుట్ అందుబాటులో లేదు"
+  "widgetsC.visualizer.unavailable": "ఆడియో అవుట్‌పుట్ అందుబాటులో లేదు",
+  "widgetsC.visualizer.unavailableShort": "ఆడియో అవుట్‌పుట్ లేదు",
+  "widgetsC.visualizer.unavailableLeast": "ఆడియో లేదు"
 }

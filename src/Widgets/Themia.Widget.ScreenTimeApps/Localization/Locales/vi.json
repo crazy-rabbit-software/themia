@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "Ứng dụng đã sử dụng",
+  "screenTimeApps.desc": "Các ứng dụng chiếm thời gian sử dụng của bạn, nhiều nhất trước",
+  "screenTimeApps.short": "Ứng dụng",
+  "screenTimeApps.styleBars": "Biểu tượng và thanh",
+  "screenTimeApps.styleColumns": "Cột",
+  "screenTimeApps.styleSplit": "Một thanh chia phần",
+  "screenTimeApps.styleGauge": "Đồng hồ đo chia phần",
+  "screenTimeApps.styleAreas": "Vùng"
 }

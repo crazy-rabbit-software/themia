@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "خواندن و نوشتن دیسک در ثانیه",
-  "widgetsA.catalog.disk.label": "دیسک"
+  "widgetsA.catalog.disk.label": "دیسک",
+  "widgetsA.catalog.diskRead.description": "خواندن درایو در ثانیه",
+  "widgetsA.catalog.diskRead.label": "خواندن دیسک",
+  "widgetsA.catalog.diskWrite.description": "نوشتن درایو در ثانیه",
+  "widgetsA.catalog.diskWrite.label": "نوشتن دیسک",
+  "disk.readMark": "خ",
+  "disk.writeMark": "ن"
 }

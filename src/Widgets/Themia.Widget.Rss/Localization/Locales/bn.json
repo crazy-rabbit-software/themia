@@ -10,5 +10,11 @@
   "widgetsC.rss.settings.source.label": "উৎস দেখান",
   "widgetsC.rss.settings.preview.label": "প্রিভিউ দেখান",
   "widgetsC.rss.settings.date.label": "তারিখ দেখান",
-  "widgetsC.rss.menu.address": "ঠিকানা"
+  "widgetsC.rss.menu.address": "ঠিকানা",
+  "rss.head.title": "খবর",
+  "rss.phrase.today": "আজ {count}টি",
+  "rss.head.headlines": {
+    "one": "{count}টি শিরোনাম",
+    "other": "{count}টি শিরোনাম"
+  }
 }

@@ -67,6 +67,11 @@
   "details.gpu.clock": "Frecuencia de GPU",
   "details.gpu.memoryClock": "Frecuencia de memoria",
   "details.settings.gpu.adapter.label": "Adaptador",
+  "details.cpu.speed": "Velocidad",
+  "details.memory.inUse": "En uso",
+  "details.gpu.dedicated": "Memoria dedicada",
+  "details.network.download": "Descarga",
+  "details.battery.status": "Estado",
   "details.gpu.adapterMissing": "El adaptador gráfico elegido no está",
   "details.gpu.noAdapter": "No hay ningún adaptador gráfico que leer",
   "details.disk.drive": "Unidad",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "Capacidad",
   "details.drive.fileSystem": "Sistema de archivos",
   "details.drive.free": "Libre",
-  "details.drive.used": "Usado"
+  "details.drive.used": "Usado",
+  "details.drive.type": "Tipo"
 }

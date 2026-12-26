@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "நீட்டிக்கப்பட்ட நேரம்",
+  "stocks.menu.useTyped": "“{symbol}” ஐப் பயன்படுத்து",
   "stocks.setup": "ஒரு குறியீட்டைத் தேர்ந்தெடுக்கவும்",
   "stocks.tab.symbols": "குறியீடு",
   "stocks.timeframe": "காலவரம்பு",

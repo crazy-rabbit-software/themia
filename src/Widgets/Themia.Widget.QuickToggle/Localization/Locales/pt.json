@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "Configuração rápida",
+  "toggles.kind.desc": "Alterna uma das configurações rápidas do Windows direto no widget",
+  "toggles.target.label": "Alterna",
   "toggles.wifi.label": "Wi-Fi ligado/desligado",
   "toggles.wifi.desc": "Liga ou desliga o rádio Wi-Fi",
   "toggles.bluetooth.label": "Bluetooth ligado/desligado",

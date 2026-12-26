@@ -17,7 +17,7 @@
   "details.cpu.threads": "த்ரெட்கள்",
   "details.cpu.handles": "ஹேண்டில்கள்",
   "details.cpu.uptime": "இயக்க நேரம்",
-  "details.cpu.temperature": "வெப்ப மண்டலம்",
+  "details.cpu.temperature": "வெப்பப் பகுதி",
   "details.cpu.package": "CPU தொகுப்பு",
   "details.cpu.caption": "{percent} பயன்பாடு",
   "details.memory.available": "கிடைப்பது",
@@ -64,9 +64,14 @@
   "details.gpu.shared": "பகிர்ந்த நினைவகம்",
   "details.gpu.temperature": "வெப்பநிலை",
   "details.gpu.fan": "விசிறி",
-  "details.gpu.clock": "GPU கடிகாரம்",
-  "details.gpu.memoryClock": "நினைவகக் கடிகாரம்",
+  "details.gpu.clock": "GPU வேகம்",
+  "details.gpu.memoryClock": "நினைவக வேகம்",
   "details.settings.gpu.adapter.label": "அடாப்டர்",
+  "details.cpu.speed": "வேகம்",
+  "details.memory.inUse": "பயன்பாட்டில்",
+  "details.gpu.dedicated": "பிரத்யேக நினைவகம்",
+  "details.network.download": "பதிவிறக்கம்",
+  "details.battery.status": "நிலை",
   "details.gpu.adapterMissing": "தேர்ந்தெடுத்த கிராஃபிக்ஸ் அடாப்டர் இங்கே இல்லை",
   "details.gpu.noAdapter": "படிக்க கிராஃபிக்ஸ் அடாப்டர் இல்லை",
   "details.disk.drive": "இயக்ககம்",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "கொள்ளளவு",
   "details.drive.fileSystem": "கோப்பு முறைமை",
   "details.drive.free": "காலி",
-  "details.drive.used": "பயன்படுத்தியது"
+  "details.drive.used": "பயன்படுத்தியது",
+  "details.drive.type": "வகை"
 }

@@ -1,10 +1,12 @@
 {
   "styles.audioVisualizer.bars": "बार",
-  "styles.audioVisualizer.desc": "यह पीसी जो चला रहा है, तरंग, बार या वलय के रूप में",
+  "styles.audioVisualizer.desc": "इस PC पर जो भी चल रहा है, तरंग, बार या वलय के रूप में",
   "styles.audioVisualizer.label": "ऑडियो विज़ुअलाइज़र",
   "styles.audioVisualizer.quiet": "शांत",
   "styles.audioVisualizer.ring": "वलय",
   "styles.audioVisualizer.showPlaying": "क्या चल रहा है",
   "styles.audioVisualizer.wave": "तरंग",
-  "widgetsC.visualizer.unavailable": "ऑडियो आउटपुट अनुपलब्ध"
+  "widgetsC.visualizer.unavailable": "ऑडियो आउटपुट अनुपलब्ध",
+  "widgetsC.visualizer.unavailableShort": "ऑडियो आउटपुट नहीं",
+  "widgetsC.visualizer.unavailableLeast": "ऑडियो नहीं"
 }

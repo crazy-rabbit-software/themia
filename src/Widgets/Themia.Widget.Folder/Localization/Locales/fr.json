@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "Chemin",
   "folderMenu.shellFailed": "Windows n’a pas pu faire cela pour cet élément.",
   "folderMenu.zipFailed": "Le fichier ZIP n’a pas pu être créé.",
   "folder.colModified": "Modifié",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "Ordre inversé",
   "widgetsB.settings.folder.sortBy.label": "Trier par",
   "recentFiles.remove": "Supprimer de la liste",
+  "fileList.dateOpened": "Date d’ouverture",
+  "fileList.colOpened": "Ouvert",
   "recentFiles.desc": "Les derniers fichiers que vous avez ouverts",
   "recentFiles.empty": "Rien d’ouvert récemment",
   "recentFiles.label": "Fichiers récents",
   "recentFiles.unreadable": "Impossible de lire les éléments récents de Windows",
-  "fileQuery.subfolders": "Inclure les sous-dossiers"
+  "recentFiles.source": "Les derniers fichiers ouverts selon Windows",
+  "fileQuery.label": "Requête de fichiers",
+  "fileQuery.desc": "Les fichiers dont le nom correspond à un modèle, par exemple tous les .pptx, dans les dossiers que vous choisissez",
+  "fileQuery.setup": "Choisissez où chercher et quels fichiers afficher",
+  "fileQuery.setup.folders": "Choisissez les dossiers où chercher",
+  "fileQuery.setup.files": "Indiquez les fichiers à afficher, par exemple *.pptx",
+  "fileQuery.lookIn": "Rechercher dans",
+  "fileQuery.lookIn.empty": "Aucun dossier pour l’instant",
+  "fileQuery.lookIn.add": "Ajouter un dossier…",
+  "fileQuery.files": "Fichiers",
+  "fileQuery.files.empty": "Saisissez les fichiers à afficher, par exemple *.pptx",
+  "fileQuery.files.invalid": "Un nom de fichier ne peut pas contenir \\ / : \" < > ou |",
+  "fileQuery.files.tooMany": "20 modèles au maximum",
+  "fileQuery.files.tooLong": "400 caractères au maximum",
+  "fileQuery.failed": "La recherche a échoué",
+  "fileQuery.nothing": "Aucun fichier ne correspond",
+  "fileQuery.nothing.capped": "Rien trouvé avant la limite de la recherche",
+  "fileQuery.capped": "La recherche a atteint sa limite : il peut y en avoir d’autres",
+  "fileQuery.capped.tip": "La recherche s’arrête à 5 000 fichiers ou 20 000 dossiers. Choisissez moins de dossiers ou précisez le nom des fichiers.",
+  "fileQuery.more": {
+    "one": "{count} fichier de plus",
+    "other": "{count} fichiers de plus"
+  },
+  "fileQuery.missing": {
+    "one": "{count} dossier introuvable",
+    "other": "{count} dossiers introuvables"
+  },
+  "fileQuery.missing.tip": "Un des dossiers de recherche n’est pas là en ce moment. Les fichiers viennent des autres.",
+  "fileQuery.subfolders": "Inclure les sous-dossiers",
+  "folder.changedToday": {
+    "one": "{files} modifié aujourd’hui",
+    "other": "{files} modifiés aujourd’hui"
+  },
+  "folder.empty": "Ce dossier est vide",
+  "folder.items": {
+    "one": "{items} élément",
+    "other": "{items} éléments"
+  },
+  "folder.items.many": "Plus de {count} éléments",
+  "folder.items.none": "Vide",
+  "folder.choose": "Choisissez un dossier",
+  "folder.notFound": "Le dossier {folder} est introuvable",
+  "fileQuery.inFolder": "{files} dans {folder}",
+  "fileQuery.inFolders": {
+    "one": "{files} dans {count} dossier",
+    "other": "{files} dans {count} dossiers"
+  },
+  "fileQuery.kind.powerPoint": "Fichiers PowerPoint",
+  "fileQuery.kind.excel": "Fichiers Excel",
+  "fileQuery.kind.word": "Fichiers Word",
+  "fileQuery.kind.pdf": "Fichiers PDF",
+  "fileQuery.kind.text": "Fichiers texte",
+  "fileQuery.kind.jpg": "Fichiers JPG",
+  "fileQuery.kind.png": "Fichiers PNG",
+  "fileQuery.kind.other": "Fichiers {extension}",
+  "fileQuery.missing.one": "{folder} est introuvable"
 }

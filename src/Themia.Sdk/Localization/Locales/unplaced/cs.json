@@ -1,0 +1,10 @@
+{
+  "unplaced.page.name": "Neumístěné ikony",
+  "unplaced.page.title": "Mimo pohled {view}",
+  "unplaced.page.search": "Hledat ikony",
+  "unplaced.badge": {
+    "one": "{count} ikona plochy není v tomto pohledu",
+    "few": "{count} ikony plochy nejsou v tomto pohledu",
+    "other": "{count} ikon plochy není v tomto pohledu"
+  }
+}

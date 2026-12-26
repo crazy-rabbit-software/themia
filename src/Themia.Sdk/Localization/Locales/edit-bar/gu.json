@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "લેઆઉટ"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "તે શું બતાવે છે",
+  "editBar.page.contentTab": "સામગ્રી",
+  "editBar.page.layoutTab": "લેઆઉટ",
+  "editBar.page.errors": "સમસ્યાઓ",
+  "editBar.page.found": "{count} મળી"
 }

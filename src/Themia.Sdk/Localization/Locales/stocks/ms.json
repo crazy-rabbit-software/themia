@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "Waktu lanjutan",
+  "stocks.menu.useTyped": "Gunakan “{symbol}”",
   "stocks.setup": "Pilih simbol",
   "stocks.tab.symbols": "Simbol",
   "stocks.timeframe": "Jangka masa",

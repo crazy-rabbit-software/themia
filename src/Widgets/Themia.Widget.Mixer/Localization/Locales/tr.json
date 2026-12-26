@@ -2,7 +2,21 @@
   "mixer.cfg.activeLabel": "Yalnızca şu an çalan uygulamalar",
   "mixer.cfg.iconsLabel": "Uygulama simgeleri",
   "mixer.cfg.systemLabel": "Sistem sesleri",
+  "mixer.countPlaying": {
+    "one": "{count} çalıyor",
+    "other": "{count} çalıyor"
+  },
   "mixer.empty": "Ses çalan uygulama yok",
+  "mixer.head.playing": {
+    "one": "{count} uygulama çalıyor",
+    "other": "{count} uygulama çalıyor"
+  },
+  "mixer.noOutput": "Çıkış yok",
+  "mixer.noSound": "Ses yok",
+  "mixer.noneShort": "Çalan uygulama yok",
+  "mixer.notAvailable": "Kullanılamıyor",
+  "mixer.notConnected": "Bağlı değil",
+  "mixer.playingWord": "çalıyor",
   "mixer.systemSounds": "Sistem sesleri",
   "mixer.unknownApp": "Bilinmeyen uygulama",
   "widgetsA.catalog.mixer.description": "Ses çalan her uygulamanın ses düzeyi",

@@ -10,5 +10,11 @@
   "widgetsC.rss.settings.source.label": "ಮೂಲ ತೋರಿಸು",
   "widgetsC.rss.settings.preview.label": "ಪೂರ್ವವೀಕ್ಷಣೆ ತೋರಿಸು",
   "widgetsC.rss.settings.date.label": "ದಿನಾಂಕ ತೋರಿಸು",
-  "widgetsC.rss.menu.address": "ವಿಳಾಸ"
+  "widgetsC.rss.menu.address": "ವಿಳಾಸ",
+  "rss.head.title": "ಸುದ್ದಿ",
+  "rss.phrase.today": "ಇಂದು {count}",
+  "rss.head.headlines": {
+    "one": "{count} ಮುಖ್ಯಾಂಶ",
+    "other": "{count} ಮುಖ್ಯಾಂಶಗಳು"
+  }
 }

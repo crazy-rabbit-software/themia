@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "Iconos sin colocar",
+  "unplaced.page.title": "Fuera de {view}",
+  "unplaced.page.search": "Buscar iconos",
+  "unplaced.badge": {
+    "one": "{count} icono del escritorio no está en esta vista",
+    "other": "{count} iconos del escritorio no están en esta vista"
+  }
+}

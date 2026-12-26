@@ -12,7 +12,7 @@
   "addMenu.subject.system": "ระบบ",
   "addMenu.subject.devices": "อุปกรณ์และพลังงาน",
   "addMenu.subject.more": "เพิ่มเติม",
-  "addMenu.family.powerButtons": "ปุ่มเปิด/ปิด",
+  "addMenu.family.powerButtons": "ปุ่มเปิด/ปิดเครื่อง",
   "addMenu.family.weatherFacts": "ข้อมูลสภาพอากาศ",
   "addMenu.family.airFacts": "ข้อมูลอากาศ",
   "addMenu.family.cpuFacts": "ข้อมูล CPU",
@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "ข้อมูลแบตเตอรี่",
   "addMenu.family.driveFacts": "ข้อมูลไดรฟ์",
   "addMenu.family.sunTimes": "เวลาของดวงอาทิตย์",
-  "addMenu.family.moonTimes": "เวลาของดวงจันทร์"
+  "addMenu.family.moonTimes": "เวลาของดวงจันทร์",
+  "addMenu.start": "เริ่ม",
+  "addMenu.widgets": "วิดเจ็ต",
+  "addMenu.noResults": "ไม่มีผลลัพธ์สำหรับ “{query}”"
 }

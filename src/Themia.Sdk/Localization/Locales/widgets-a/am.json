@@ -9,6 +9,7 @@
   "widgetsA.calendar.color.yellow": "ቢጫ",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "ቀን መቁጠሪያውን ማንበብ አልተቻለም። themia.logን ይመልከቱ።",
+  "widgetsA.calendar.settings.calendars": "ቀን መቁጠሪያዎች",
   "widgetsA.calendar.settings.colorAuto": "ራስ-ሰር",
   "widgetsA.calendar.settings.colorOf": "የ{name} ቀለም",
   "widgetsA.calendar.settings.colors": "የቀን መቁጠሪያ ቀለሞች",
@@ -35,13 +36,13 @@
   "widgetsA.office.problem.offline": "አውታረ መረብ የለም",
   "widgetsA.office.problem.rateLimited": "በጣም ብዙ ጊዜ ተጠይቋል፤ ትንሽ በመጠበቅ ላይ",
   "widgetsA.office.problem.signIn": "ይህን ለማየት እንደገና ይግቡ።",
-  "widgetsA.office.problem.timedOut": "የአገልግሎቱ ጊዜ አልፏል",
+  "widgetsA.office.problem.timedOut": "አገልግሎቱ በጊዜው አልመለሰም",
   "widgetsA.office.problem.unreachable": "አገልግሎቱ ጋር መድረስ አልተቻለም",
-  "widgetsA.audio.unnamedDevice": "የውጤት መሣሪያ",
+  "widgetsA.audio.unnamedDevice": "የውጽዓት መሣሪያ",
   "widgetsA.audio.theDevice": "መሣሪያው",
   "widgetsA.audio.deviceGone": "{name} ከአሁን በኋላ አልተገናኘም።",
   "widgetsA.audio.deviceGoneUnnamed": "መሣሪያው ከአሁን በኋላ አልተገናኘም።",
-  "widgetsA.audio.switchNotSupported": "ይህ የWindows ስሪት Themia ነባሪውን ውጤት እንዲቀይር አይፈቅድም፣ ስለዚህ ይህ ዊጀት አሁን {name}ን ያሳያል።",
-  "widgetsA.audio.switchDenied": "Windows ነባሪውን ውጤት መቀየር አልፈቀደም፣ ስለዚህ ይህ ዊጀት አሁን {name}ን ያሳያል።",
-  "widgetsA.audio.switchFailed": "Windows ነባሪውን ውጤት መቀየር አልቻለም፣ ስለዚህ ይህ ዊጀት አሁን {name}ን ያሳያል።"
+  "widgetsA.audio.switchNotSupported": "ይህ የWindows ስሪት Themia ነባሪውን ውጽዓት እንዲቀይር አይፈቅድም፣ ስለዚህ ይህ ዊጀት አሁን {name}ን ያሳያል።",
+  "widgetsA.audio.switchDenied": "Windows ነባሪውን ውጽዓት መቀየር አልፈቀደም፣ ስለዚህ ይህ ዊጀት አሁን {name}ን ያሳያል።",
+  "widgetsA.audio.switchFailed": "Windows ነባሪውን ውጽዓት መቀየር አልቻለም፣ ስለዚህ ይህ ዊጀት አሁን {name}ን ያሳያል።"
 }

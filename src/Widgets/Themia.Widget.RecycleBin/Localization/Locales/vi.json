@@ -4,5 +4,8 @@
     "other": "{count} mục"
   },
   "recycleBin.emptyEllipsis": "Dọn sạch Thùng rác…",
-  "widgetsC.location.recycleBin": "Thùng rác"
+  "widgetsC.location.recycleBin": "Thùng rác",
+  "recycleBin.counting": "Đang đếm…",
+  "recycleBin.emptyWord": "Trống",
+  "recycleBin.short": "Thùng rác"
 }

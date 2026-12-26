@@ -4,7 +4,8 @@
   "widgetsB.habits.dotDone": "{period}: an yi",
   "widgetsB.habits.dotNotDone": "{period}: ba a yi ba",
   "widgetsB.habits.empty": "Babu ɗabi'u tukuna",
-  "widgetsB.habits.unavailable": "Babu ɗabi'u",
+  "widgetsB.habits.emptyShort": "Babu ɗabi'u",
+  "widgetsB.habits.unavailable": "Ba a iya samun ɗabi'u ba",
   "widgetsB.habits.unreadable": "Ba a iya karanta jerin ɗabi'u ba",
   "widgetsB.habits.listDeleted": "An goge wannan jerin ɗabi'u.\nZaɓi jeri a menu na wannan widget a yanayin gyara.",
   "widgetsB.settings.habits.addList": "Ƙara jeri",
@@ -21,7 +22,7 @@
   "widgetsB.settings.habits.everyMonth": "Kowane wata",
   "widgetsB.settings.habits.everyWeek": "Kowane mako",
   "widgetsB.settings.habits.list": "Jerin ɗabi'u",
-  "widgetsB.settings.habits.listsUnavailable": "Babu jerin ɗabi'u.",
+  "widgetsB.settings.habits.listsUnavailable": "Ba a iya samun jerin ɗabi'u ba.",
   "widgetsB.settings.habits.noLists": "Babu jerin ɗabi'u a wannan kwamfuta tukuna.",
   "widgetsB.settings.habits.resets.label": "Sake saitawa",
   "widgetsB.settings.habits.untitledList": "Jeri mara suna"

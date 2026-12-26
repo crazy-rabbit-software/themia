@@ -6,9 +6,9 @@
   "addMenu.subject.calendar": "Calendário e email",
   "addMenu.subject.weather": "Tempo e céu",
   "addMenu.subject.markets": "Notícias e mercados",
-  "addMenu.subject.media": "Música e multimédia",
+  "addMenu.subject.media": "Música e mídia",
   "addMenu.subject.notes": "Notas e ferramentas",
-  "addMenu.subject.files": "Ficheiros e apps",
+  "addMenu.subject.files": "Arquivos e apps",
   "addMenu.subject.system": "Sistema",
   "addMenu.subject.devices": "Dispositivos e energia",
   "addMenu.subject.more": "Mais",
@@ -22,6 +22,9 @@
   "addMenu.family.pingFacts": "Dados de ping",
   "addMenu.family.batteryFacts": "Dados da bateria",
   "addMenu.family.driveFacts": "Dados da unidade",
-  "addMenu.family.sunTimes": "Horas do sol",
-  "addMenu.family.moonTimes": "Horas da lua"
+  "addMenu.family.sunTimes": "Horários do sol",
+  "addMenu.family.moonTimes": "Horários da lua",
+  "addMenu.start": "Início",
+  "addMenu.widgets": "Widgets",
+  "addMenu.noResults": "Sem resultados para “{query}”"
 }

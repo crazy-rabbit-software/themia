@@ -1,2 +1,10 @@
 {
+  "header.label": "हेडर",
+  "header.desc": "आपके विजेट के ऊपर एक शीर्षक",
+  "header.title": "शीर्षक",
+  "header.titleDefault": "शीर्षक",
+  "header.caption": "उपशीर्षक",
+  "header.icon": "आइकन",
+  "header.noIcon": "कोई नहीं",
+  "header.sampleTitle": "मेरा दिन"
 }

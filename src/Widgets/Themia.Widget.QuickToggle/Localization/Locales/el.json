@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "Γρήγορη ρύθμιση",
+  "toggles.kind.desc": "Αλλάζει μία από τις γρήγορες ρυθμίσεις των Windows επιτόπου",
+  "toggles.target.label": "Αλλάζει",
   "toggles.wifi.label": "Wi-Fi ενεργό/ανενεργό",
   "toggles.wifi.desc": "Ενεργοποιεί ή απενεργοποιεί τον πομπό Wi-Fi",
   "toggles.bluetooth.label": "Bluetooth ενεργό/ανενεργό",

@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "شاخص کیفیت هوا و سطح آن",
+  "online.air.index.eu": "شاخص اروپا",
+  "online.air.index.us": "شاخص آمریکا",
   "online.air.label": "کیفیت هوا",
-  "online.air.settings.index.auto": "خودکار: اروپایی در اروپا",
+  "online.air.settings.index.auto": "خودکار (بر اساس مکان)",
   "online.air.settings.index.european": "اروپایی (EAQI)",
   "online.air.settings.index.label": "شاخص",
-  "online.air.settings.index.us": "آمریکایی (AQI)"
+  "online.air.settings.index.us": "آمریکایی (AQI)",
+  "online.air.short": "هوا"
 }

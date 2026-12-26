@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "പവർ ബട്ടൺ",
+  "power.kind.desc": "ഒറ്റ ക്ലിക്കിൽ ഷട്ട് ഡൗൺ, പുനരാരംഭിക്കൽ, സ്ലീപ്പ്, ലോക്ക് അല്ലെങ്കിൽ സൈൻ ഔട്ട് ചെയ്യുന്നു",
+  "power.action.label": "പ്രവർത്തനം",
   "widgetsC.power.desc.shutdown": "എല്ലാ ആപ്പും അടച്ച് PC ഓഫാക്കുന്നു",
   "power.action.shutdown": "ഷട്ട് ഡൗൺ ചെയ്യുക",
   "widgetsC.power.desc.restart": "എല്ലാ ആപ്പും അടച്ച് Windows വീണ്ടും തുടങ്ങുന്നു",

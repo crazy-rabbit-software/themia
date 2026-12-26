@@ -38,5 +38,6 @@
   "shell.accounts.stats.synced": "συγχρονίστηκε {time}",
   "shell.accounts.stats.neverSynced": "δεν έχει συγχρονιστεί ακόμα",
   "shell.accounts.stats.nothing": "Δεν έχει αποθηκευτεί τίποτα σε αυτόν τον υπολογιστή ακόμα",
+  "shell.accounts.stats.off": "Δεν συγχρονίζεται. Ό,τι είναι αποθηκευμένο μένει σε αυτόν τον υπολογιστή",
   "shell.accounts.reconnect": "Σύνδεση ξανά"
 }

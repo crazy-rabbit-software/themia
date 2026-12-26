@@ -1,0 +1,36 @@
+{
+  "widgetGallery.entry": "小组件库",
+  "widgetGallery.categories": "类别",
+  "widgetGallery.results": "结果",
+  "widgetGallery.hint": "单击或拖动小组件以添加",
+  "widgetGallery.hintShort": "单击或拖动以添加",
+  "widgetGallery.cards": "卡片",
+  "widgetGallery.edit": "编辑小组件库",
+  "widgetGallery.editDone": "完成编辑",
+  "widgetGallery.editSave": "保存",
+  "widgetGallery.editUndo": "撤消",
+  "widgetGallery.editRedo": "恢复",
+  "widgetGallery.editAddColumn": "添加列",
+  "widgetGallery.editRemoveColumn": "移除列",
+  "widgetGallery.editColumnEdge": "拖动以设置列宽",
+  "widgetGallery.editColumnWidth": "以块为单位的列宽",
+  "widgetGallery.editNarrower": "变窄一块",
+  "widgetGallery.editWider": "变宽一块",
+  "widgetGallery.editBlocks": {
+    "other": "{count} 块"
+  },
+  "widgetGallery.editAddSection": "添加分区",
+  "widgetGallery.editRemoveSection": "移除分区",
+  "widgetGallery.editSectionUp": "上移分区",
+  "widgetGallery.editSectionDown": "下移分区",
+  "widgetGallery.editTitle": "分区标题",
+  "widgetGallery.editAddWidget": "添加小组件",
+  "widgetGallery.editRemoveWidget": "移除小组件",
+  "widgetGallery.editResize": "拖动以调整大小",
+  "widgetGallery.editNotPlaced": "尚未放置",
+  "widgetGallery.editUnsaved": {
+    "other": "{count} 个选项卡未保存"
+  },
+  "widgetGallery.editSaved": "已保存",
+  "widgetGallery.editNoSource": "源代码树不在此电脑上"
+}

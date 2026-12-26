@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "આખો દિવસ",
+  "schedule.birthday": "{name} નો જન્મદિવસ",
+  "schedule.calendar": "{name} કૅલેન્ડર",
+  "schedule.days": {
+    "one": "{count} દિવસ",
+    "other": "{count} દિવસ"
+  },
+  "schedule.doneAt": "{time} એ પૂર્ણ",
+  "schedule.ended": "સમાપ્ત",
+  "schedule.events": {
+    "one": "{count} ઇવેન્ટ",
+    "other": "{count} ઇવેન્ટ્સ"
+  },
+  "schedule.free": "{time} ખાલી",
+  "schedule.freeUntil": "{time} સુધી ખાલી",
+  "schedule.in": "{duration} માં",
+  "schedule.join": "જોડાઓ",
+  "schedule.left": "{count} બાકી",
+  "schedule.now": "હમણાં",
+  "schedule.nowLeft": "હમણાં, {time} બાકી",
+  "schedule.overlaps": "સમય ટકરાય છે",
+  "schedule.overlapsShort": "ટકરાય છે",
+  "schedule.turns": "{name} ને {age} વર્ષ થાય છે",
+  "schedule.until": "{day} સુધી"
+}

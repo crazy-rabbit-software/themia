@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "Galerie de widgets",
+  "widgetGallery.categories": "Catégories",
+  "widgetGallery.results": "Résultats",
+  "widgetGallery.hint": "Cliquez sur un widget ou faites-le glisser pour l’ajouter",
+  "widgetGallery.hintShort": "Cliquer ou glisser pour ajouter",
+  "widgetGallery.cards": "Cartes",
+  "widgetGallery.edit": "Modifier la galerie",
+  "widgetGallery.editDone": "Terminer la modification",
+  "widgetGallery.editSave": "Enregistrer",
+  "widgetGallery.editUndo": "Annuler",
+  "widgetGallery.editRedo": "Rétablir",
+  "widgetGallery.editAddColumn": "Ajouter une colonne",
+  "widgetGallery.editRemoveColumn": "Supprimer la colonne",
+  "widgetGallery.editColumnEdge": "Faites glisser pour régler la largeur de la colonne",
+  "widgetGallery.editColumnWidth": "Largeur de colonne en blocs",
+  "widgetGallery.editNarrower": "Un bloc de moins en largeur",
+  "widgetGallery.editWider": "Un bloc de plus en largeur",
+  "widgetGallery.editBlocks": {
+    "one": "{count} bloc",
+    "other": "{count} blocs"
+  },
+  "widgetGallery.editAddSection": "Ajouter une section",
+  "widgetGallery.editRemoveSection": "Supprimer la section",
+  "widgetGallery.editSectionUp": "Monter la section",
+  "widgetGallery.editSectionDown": "Descendre la section",
+  "widgetGallery.editTitle": "Titre de la section",
+  "widgetGallery.editAddWidget": "Ajouter un widget",
+  "widgetGallery.editRemoveWidget": "Supprimer le widget",
+  "widgetGallery.editResize": "Faire glisser pour redimensionner",
+  "widgetGallery.editNotPlaced": "Pas encore placé",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} onglet non enregistré",
+    "other": "{count} onglets non enregistrés"
+  },
+  "widgetGallery.editSaved": "Enregistré",
+  "widgetGallery.editNoSource": "L’arborescence source n’est pas sur ce PC"
+}

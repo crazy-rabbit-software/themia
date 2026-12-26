@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "หุ้น",
   "widgetPrefs.updates.feeds": "ฟีดข่าว",
   "widgetPrefs.updates.accounts": "อีเมล ปฏิทิน และงาน",
+  "widgetPrefs.updates.allWeather": "วิดเจ็ตสภาพอากาศทั้งหมด",
+  "widgetPrefs.updates.allMarkets": "วิดเจ็ตหุ้นทั้งหมด",
+  "widgetPrefs.updates.allFeeds": "วิดเจ็ตฟีดข่าวทั้งหมด",
+  "widgetPrefs.updates.allAccounts": "วิดเจ็ตอีเมล ปฏิทิน และงานทั้งหมด",
   "widgetPrefs.updates.everyHours": {
     "other": "ทุก {count} ชั่วโมง"
   }

@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "I-refresh · na-update {age}",
+  "kit.accountsGone": "Hindi na naka-sign in ang mga account na binabasa ng widget na ito.",
+  "kit.categoryOff": "Naka-off ito para sa mga account na binabasa ng widget na ito: hindi ito sini-sync ng Themia para sa mga iyon.",
+  "kit.signInAgain": "Mag-sign in ulit sa {account} para makita ito rito.",
+  "kit.allSignInAgain": "Mag-sign in ulit sa mga account na ito para makita ang mga ito rito.",
+  "kit.forbidden": "Hindi pinayagan ng mga account na ito ang widget na basahin ito.",
+  "kit.retryAt": "{state} · susubukan ulit nang {time}",
   "kit.problemSeveral": "Hindi ma-load ang {name} at {count} pa",
+  "kit.rows": "Mga row",
+  "kit.lines": "Mga linya bawat row",
+  "kit.linesOne": "Isa",
+  "kit.linesTwo": "Dalawa",
+  "kit.density": "Densidad",
+  "kit.densityRegular": "Karaniwan",
+  "kit.densityCompact": "Compact",
+  "kit.densityDense": "Siksik",
+  "kit.columns": "Mga column",
+  "kit.unitRows": {
+    "one": "{count} row",
+    "other": "{count} row"
+  },
+  "kit.unitColumns": {
+    "one": "{count} column",
+    "other": "{count} column"
+  },
+  "kit.unitLines": {
+    "one": "{count} linya",
+    "other": "{count} linya"
+  },
+  "kit.unitItems": {
+    "one": "{count} item",
+    "other": "{count} item"
+  },
+  "kit.unitDays": {
+    "one": "{count} araw",
+    "other": "{count} araw"
+  },
+  "kit.unitHours": {
+    "one": "{count} oras",
+    "other": "{count} oras"
+  },
+  "kit.headSearch": "Maghanap",
+  "kit.headCloseSearch": "Isara ang paghahanap",
+  "kit.headNoMatch": "Walang tumutugma.",
+  "kit.headPlace": "Title bar",
+  "kit.headPlaceTop": "Itaas",
+  "kit.headPlaceBottom": "Ibaba",
+  "kit.headPlaceHidden": "Nakatago",
+  "kit.headIcon": "Icon ng title bar",
+  "kit.headRollUpOnClick": "I-roll up sa pag-click",
+  "kit.headHiddenWhy": "Nakatago ang title bar.",
   "kit.fullScreen": "Full screen",
   "kit.exitFullScreen": "Lumabas sa full screen"
 }

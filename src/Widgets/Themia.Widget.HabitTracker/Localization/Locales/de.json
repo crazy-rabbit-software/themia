@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}, {when} nicht erledigt",
   "widgetsB.habits.untitled": "Unbenannte Gewohnheit",
   "widgetsB.settings.habits.dataFolder.desc": "Die Gewohnheitslisten liegen auf diesem PC in habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Datenordner"
+  "widgetsB.settings.habits.dataFolder.label": "Datenordner",
+  "habitTracker.runBest": "{units}, die bisher beste Serie",
+  "habitTracker.styleWeek": "Woche",
+  "habitTracker.styleRun": "Serie",
+  "habitTracker.styleChecks": "Große Häkchen"
 }

@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "De luchtkwaliteitsindex en het niveau ervan",
+  "online.air.index.eu": "EU-index",
+  "online.air.index.us": "VS-index",
   "online.air.label": "Luchtkwaliteit",
-  "online.air.settings.index.auto": "Automatisch: Europees in Europa",
+  "online.air.settings.index.auto": "Automatisch (op basis van locatie)",
   "online.air.settings.index.european": "Europees (EAQI)",
   "online.air.settings.index.label": "Index",
-  "online.air.settings.index.us": "VS (AQI)"
+  "online.air.settings.index.us": "VS (AQI)",
+  "online.air.short": "Lucht"
 }

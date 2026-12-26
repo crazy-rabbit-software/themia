@@ -2,7 +2,19 @@
   "mixer.cfg.activeLabel": "再生中のアプリのみ",
   "mixer.cfg.iconsLabel": "アプリのアイコン",
   "mixer.cfg.systemLabel": "システム音",
+  "mixer.countPlaying": {
+    "other": "{count} 個再生中"
+  },
   "mixer.empty": "音を再生しているアプリはありません",
+  "mixer.head.playing": {
+    "other": "{count} 個のアプリが再生中"
+  },
+  "mixer.noOutput": "出力なし",
+  "mixer.noSound": "音なし",
+  "mixer.noneShort": "再生中のアプリなし",
+  "mixer.notAvailable": "利用不可",
+  "mixer.notConnected": "未接続",
+  "mixer.playingWord": "再生中",
   "mixer.systemSounds": "システム音",
   "mixer.unknownApp": "不明なアプリ",
   "widgetsA.catalog.mixer.description": "音を再生している各アプリの音量",

@@ -1,0 +1,11 @@
+{
+  "cards.andMore": "{name} و{count} أخرى",
+  "cards.apps": {
+    "zero": "{count} تطبيق",
+    "one": "{count} تطبيق",
+    "two": "{count} تطبيقان",
+    "few": "{count} تطبيقات",
+    "many": "{count} تطبيقًا",
+    "other": "{count} تطبيق"
+  }
+}

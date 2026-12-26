@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "Nulla collegato"
+  "drives.nothing": "Nulla collegato",
+  "drives.head.almostFull": {
+    "one": "{count} quasi piena",
+    "other": "{count} quasi piene"
+  },
+  "drives.head.full": {
+    "one": "{count} piena",
+    "other": "{count} piene"
+  },
+  "drives.row.free": "{space} liberi",
+  "drives.row.full": "piena al {percent}",
+  "drives.row.disc": "Disco, {size}",
+  "drives.row.reading": "Lettura {rate}",
+  "drives.row.writing": "Scrittura {rate}",
+  "drives.col.full": "Piena",
+  "drives.col.size": "Dimensione",
+  "drives.list.label": "Unità",
+  "drives.list.desc": "I dischi e i supporti ottici del PC, ognuno con il suo spazio",
+  "drives.list.none": "Nessuna unità da mostrare",
+  "drives.list.short": "Nessuna unità",
+  "drives.sticks.label": "Chiavette USB",
+  "drives.sticks.desc": "Ogni chiavetta USB, scheda e disco esterno collegato, con Espelli",
+  "drives.shares.label": "Unità di rete",
+  "drives.shares.desc": "Ogni unità di rete connessa, con lo spazio o il motivo per cui non è raggiungibile",
+  "drives.shares.none": "Nessuna unità di rete",
+  "drives.shows": "Mostra"
 }

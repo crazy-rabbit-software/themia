@@ -1,5 +1,11 @@
 {
   "online.rain.label": "Regen in der nächsten Stunde",
   "online.rain.desc": "Wann Regen beginnt oder endet, in {minutes}-Minuten-Schritten",
-  "online.rain.outdated": "Keine Vorhersage für die nächste Stunde"
+  "online.rain.outdated": "Keine Vorhersage für die nächste Stunde",
+  "rain.word": "Regen",
+  "rain.dry": "Trocken",
+  "rain.dryForSpan": "Trocken für {span}",
+  "rain.stopsIn": "Endet in {span}",
+  "rain.startsIn": "Beginnt in {span}",
+  "rain.orLonger": "{span} oder mehr"
 }

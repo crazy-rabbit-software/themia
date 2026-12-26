@@ -38,5 +38,6 @@
   "shell.accounts.stats.synced": "সিঙ্ক হয়েছে {time}",
   "shell.accounts.stats.neverSynced": "এখনও সিঙ্ক হয়নি",
   "shell.accounts.stats.nothing": "এই PC-তে এখনও কিছু সংরক্ষিত নেই",
+  "shell.accounts.stats.off": "সিঙ্ক হয় না। যা সংরক্ষিত আছে তা এই PC-তেই থাকে",
   "shell.accounts.reconnect": "আবার সাইন ইন করুন"
 }

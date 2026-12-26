@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "ดัชนีคุณภาพอากาศและระดับ",
+  "online.air.index.eu": "ดัชนี EU",
+  "online.air.index.us": "ดัชนี US",
   "online.air.label": "คุณภาพอากาศ",
-  "online.air.settings.index.auto": "อัตโนมัติ: ยุโรปเมื่ออยู่ในยุโรป",
+  "online.air.settings.index.auto": "อัตโนมัติ (ตามสถานที่)",
   "online.air.settings.index.european": "ยุโรป (EAQI)",
   "online.air.settings.index.label": "ดัชนี",
-  "online.air.settings.index.us": "สหรัฐฯ (AQI)"
+  "online.air.settings.index.us": "สหรัฐฯ (AQI)",
+  "online.air.short": "อากาศ"
 }

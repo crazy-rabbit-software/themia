@@ -2,9 +2,15 @@
   "common.cut": "Вирізати",
   "common.paste": "Вставити",
   "notes.deleteTitle": "Видалити нотатку",
+  "notes.deleted": "Цю нотатку видалено",
+  "notes.deletedShort": "Видалено",
+  "notes.edited": "Змінено {when}",
+  "notes.editedYesterday": "Змінено вчора",
+  "notes.notSavedTrying": "Не збережено, нова спроба",
   "notes.namePlaceholder": "Назва нотатки",
   "notes.newName": "Нова нотатка",
   "notes.newNote": "Нова нотатка",
+  "notes.openLink": "Відкрити посилання",
   "notes.placeholder": "Пиши тут свої нотатки...",
   "widget.notes.fmt.bold": "Жирний",
   "widget.notes.fmt.bullet": "Маркований список",
@@ -23,12 +29,26 @@
   "widgetsC.notes.editor.headingTip": "Заголовок (H1, H2, H3, основний текст)",
   "widgetsC.notes.editor.redo": "Повторити",
   "widgetsC.notes.editor.undo": "Скасувати",
+  "widgetsC.notes.moreOptions": "Більше параметрів",
   "widgetsC.notes.renameEllipsis": "Перейменувати…",
   "widgetsC.notes.settings.clear.confirmBody": "Усе, що в ній написано, буде видалено. Це не можна скасувати.",
+  "widgetsC.notes.settings.clear.nothing": "Нотатка порожня",
   "widgetsC.notes.settings.clear.label": "Очистити нотатку",
   "widgetsC.notes.settings.noNotes": "На цьому ПК ще немає нотаток.",
   "widgetsC.notes.settings.note": "Нотатка",
   "widgetsC.notes.settings.shownDeleted": "Нотатку, яку показував цей віджет, видалено. Вибери іншу або створи нову.",
   "widgetsC.notes.unavailable": "Нотатки недоступні.",
-  "widgetsC.notes.unreadable": "Не вдалося прочитати цю нотатку."
+  "widgetsC.notes.unreadable": "Не вдалося прочитати цю нотатку.",
+  "notes.left": {
+    "one": "лишився {count}",
+    "few": "лишилося {count}",
+    "many": "лишилося {count}",
+    "other": "лишилося {count}"
+  },
+  "notes.head.count": {
+    "one": "{count} нотатка",
+    "few": "{count} нотатки",
+    "many": "{count} нотаток",
+    "other": "{count} нотатки"
+  }
 }

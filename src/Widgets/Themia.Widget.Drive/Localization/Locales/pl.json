@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "Miejsce i system plików jednego dysku, także zamapowanego",
-  "drives.drive.label": "Dysk"
+  "drives.drive.label": "Dysk",
+  "drives.usbStick.label": "Pamięć USB",
+  "drives.usbStick.desc": "Jedna pamięć USB, karta lub dysk zewnętrzny: miejsce i przycisk Wysuń",
+  "drives.networkDrive.label": "Dysk sieciowy",
+  "drives.networkDrive.desc": "Jeden zamapowany dysk sieciowy: miejsce lub powód, dla którego jest nieosiągalny",
+  "drives.nothingPlugged": "Nic nie podłączono",
+  "drives.noShare": "Brak dysku sieciowego",
+  "drives.first": "Pierwszy dostępny",
+  "drives.shows": "Pokazuje",
+  "drive.lead.free": "Wolne: {space}",
+  "drive.context.of": "z {space}",
+  "drive.used.alone": "użyte",
+  "drive.context.used": "Użyte: {space}"
 }

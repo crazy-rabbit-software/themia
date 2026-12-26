@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Au repos",
+  "networkAdapters.row.link": "liaison {speed}",
+  "networkAdapters.row.inUse": "{percent} utilisés",
+  "networkAdapters.row.session": "{moved} cette session",
+  "networkAdapters.col.adapter": "Carte",
+  "networkAdapters.col.received": "Reçu",
+  "networkAdapters.col.sent": "Envoyé",
+  "networkAdapters.label": "Cartes réseau",
+  "networkAdapters.desc": "Le débit, l’adresse et la vitesse de liaison de chaque carte"
 }

@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "પ્રતિ સેકન્ડ ડિસ્ક રીડ અને રાઇટ",
-  "widgetsA.catalog.disk.label": "ડિસ્ક"
+  "widgetsA.catalog.disk.label": "ડિસ્ક",
+  "widgetsA.catalog.diskRead.description": "ડ્રાઇવનું પ્રતિ સેકન્ડ વાંચન",
+  "widgetsA.catalog.diskRead.label": "ડિસ્ક વાંચન",
+  "widgetsA.catalog.diskWrite.description": "ડ્રાઇવનું પ્રતિ સેકન્ડ લેખન",
+  "widgetsA.catalog.diskWrite.label": "ડિસ્ક લેખન",
+  "disk.readMark": "વાં",
+  "disk.writeMark": "લે"
 }

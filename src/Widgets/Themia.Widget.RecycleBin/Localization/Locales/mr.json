@@ -5,5 +5,8 @@
     "other": "{count} आयटम"
   },
   "recycleBin.emptyEllipsis": "रीसायकल बिन रिकामे करा…",
-  "widgetsC.location.recycleBin": "रीसायकल बिन"
+  "widgetsC.location.recycleBin": "रीसायकल बिन",
+  "recycleBin.counting": "मोजत आहे…",
+  "recycleBin.emptyWord": "रिकामे",
+  "recycleBin.short": "बिन"
 }

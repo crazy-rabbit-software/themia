@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "Datos de la batería",
   "addMenu.family.driveFacts": "Datos de la unidad",
   "addMenu.family.sunTimes": "Horas del sol",
-  "addMenu.family.moonTimes": "Horas de la luna"
+  "addMenu.family.moonTimes": "Horas de la luna",
+  "addMenu.start": "Inicio",
+  "addMenu.widgets": "Widgets",
+  "addMenu.noResults": "No hay resultados para «{query}»"
 }

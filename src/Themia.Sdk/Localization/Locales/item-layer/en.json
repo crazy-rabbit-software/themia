@@ -1,13 +1,4 @@
 {
-  "$englishOnly": [
-    "shell.fill.image",
-    "shell.fill.imageChoose",
-    "shell.fill.imageRemove",
-    "shell.ground.card",
-    "shell.ground.needsCard",
-    "shell.ground.noCards",
-    "shell.items.titleOf"
-  ],
   "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Item background",
   "shell.items.text": "Item text colour",

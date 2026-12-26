@@ -1,7 +1,50 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "ပြန်လည်ဆန်းသစ်ရန် · {age} က အပ်ဒိတ်လုပ်ပြီး",
+  "kit.accountsGone": "ဤဝစ်ဂျက် ဖတ်ခဲ့သော အကောင့်များသည် ဝင်ရောက်ထားခြင်း မရှိတော့ပါ။",
+  "kit.categoryOff": "ဤဝစ်ဂျက် ဖတ်သော အကောင့်များအတွက် ၎င်းကို ပိတ်ထား၍ Themia က sync မလုပ်ပါ။",
+  "kit.signInAgain": "ဤနေရာတွင် ကြည့်ရန် {account} သို့ ထပ်မံ ဝင်ရောက်ပါ။",
+  "kit.allSignInAgain": "ဤနေရာတွင် ကြည့်ရန် ဤအကောင့်များသို့ ထပ်မံ ဝင်ရောက်ပါ။",
+  "kit.forbidden": "ဤအကောင့်များက ဤဝစ်ဂျက်ကို ဤအရာ ဖတ်ခွင့် မပေးခဲ့ပါ။",
+  "kit.retryAt": "{state} · {time} တွင် ထပ်မေးမည်",
   "kit.problemSeveral": "{name} နှင့် နောက်ထပ် {count} ခုကို မဖွင့်နိုင်ခဲ့ပါ",
+  "kit.rows": "အတန်းများ",
+  "kit.lines": "အတန်းတစ်တန်းရှိ စာကြောင်းများ",
+  "kit.linesOne": "တစ်",
+  "kit.linesTwo": "နှစ်",
+  "kit.density": "သိပ်သည်းမှု",
+  "kit.densityRegular": "ပုံမှန်",
+  "kit.densityCompact": "ကျစ်လစ်",
+  "kit.densityDense": "သိပ်သည်း",
+  "kit.columns": "ကော်လံများ",
+  "kit.unitRows": {
+    "other": "{count} တန်း"
+  },
+  "kit.unitColumns": {
+    "other": "ကော်လံ {count} ခု"
+  },
+  "kit.unitLines": {
+    "other": "{count} ကြောင်း"
+  },
+  "kit.unitItems": {
+    "other": "အရာ {count} ခု"
+  },
+  "kit.unitDays": {
+    "other": "{count} ရက်"
+  },
+  "kit.unitHours": {
+    "other": "{count} နာရီ"
+  },
+  "kit.headSearch": "ရှာဖွေရန်",
+  "kit.headCloseSearch": "ရှာဖွေမှု ပိတ်ရန်",
+  "kit.headNoMatch": "ကိုက်ညီသည် မရှိပါ။",
+  "kit.headPlace": "ခေါင်းစဉ်ဘား",
+  "kit.headPlaceTop": "အပေါ်",
+  "kit.headPlaceBottom": "အောက်",
+  "kit.headPlaceHidden": "ဖျောက်ထား",
+  "kit.headIcon": "ခေါင်းစဉ်ဘား အိုင်ကွန်",
+  "kit.headRollUpOnClick": "နှိပ်လျှင် ခေါက်သိမ်းရန်",
+  "kit.headHiddenWhy": "ခေါင်းစဉ်ဘားကို ဖျောက်ထားသည်။",
   "kit.fullScreen": "မျက်နှာပြင်အပြည့်",
   "kit.exitFullScreen": "မျက်နှာပြင်အပြည့်မှ ထွက်ရန်"
 }

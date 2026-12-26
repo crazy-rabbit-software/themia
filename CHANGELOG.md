@@ -243,6 +243,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Bars, gauges and graphs have sharp edges at every display scale, and all columns of a graph end on one line. A bar that has hardly begun can be seen.
 - What is selected in a widget is let go when you click on the desktop, on another widget or in another app. The lists of files kept theirs.
 - The small month of the date widget follows Alignment: it stood in the middle whatever was chosen.
+- Every text of the app is translated into all 40 languages: about half of them were still English. Many of the older translations are corrected.
+- In Arabic, the weekdays under an alarm are no longer the same two letters seven times.
 - Your layout and settings are no longer lost when another program holds the settings file while Themia starts.
 - Screen time no longer starts from zero after its file could not be read once.
 - Desktop icons on a screen where Themia is switched off are shown on another screen instead of nowhere.

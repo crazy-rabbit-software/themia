@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {count} માંથી {done}"
+  "habitHistory.label": "આદતોનો ઇતિહાસ",
+  "habitHistory.desc": "તમારી આદતો કેટલી નિયમિત રહી છે, અઠવાડિયા પ્રમાણે",
+  "habitHistory.cell": "{period}: {count} માંથી {done}",
+  "habitHistory.share": "{units} માં {share}",
+  "habitHistory.shareNow": "{when} {share}",
+  "habitHistory.subject": "આદતો",
+  "habitHistory.styleSquares": "ચોરસ",
+  "habitHistory.styleRows": "દરેક આદતની એક પંક્તિ",
+  "habitHistory.styleDots": "ટપકાં",
+  "habitHistory.styleBlocks": "દિવસ દીઠ બ્લૉક"
 }

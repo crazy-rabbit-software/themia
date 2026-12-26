@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "Impostazione rapida",
+  "toggles.kind.desc": "Attiva o disattiva una delle impostazioni rapide di Windows direttamente dal desktop",
+  "toggles.target.label": "Attiva/disattiva",
   "toggles.wifi.label": "Wi-Fi attivato/disattivato",
   "toggles.wifi.desc": "Attiva o disattiva la radio Wi-Fi",
   "toggles.bluetooth.label": "Bluetooth attivato/disattivato",

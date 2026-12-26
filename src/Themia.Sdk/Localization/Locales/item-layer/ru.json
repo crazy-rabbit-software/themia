@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Фон элементов",
   "shell.items.text": "Цвет текста элементов",
   "shell.fill.transparent": "Прозрачный",
   "shell.fill.opacity": "Непрозрачность",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Фоновое изображение",
+  "shell.fill.imageChoose": "Выбрать изображение…",
+  "shell.fill.imageRemove": "Убрать изображение",
+  "shell.ground.card": "Карточка",
+  "shell.ground.needsCard": "Нужно выбрать «Карточка» для параметра «Фон» на вкладке «Макет»",
+  "shell.ground.noCards": "Фон виджета прозрачный: карточки нет"
 }

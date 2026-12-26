@@ -2,9 +2,15 @@
   "common.cut": "कट करा",
   "common.paste": "पेस्ट करा",
   "notes.deleteTitle": "टीप हटवा",
-  "notes.namePlaceholder": "टीपेचे शीर्षक",
+  "notes.deleted": "ही टीप हटवली गेली",
+  "notes.deletedShort": "हटवली",
+  "notes.edited": "{when} संपादित",
+  "notes.editedYesterday": "काल संपादित",
+  "notes.notSavedTrying": "जतन झाले नाही, पुन्हा प्रयत्न करत आहे",
+  "notes.namePlaceholder": "टिपेचे शीर्षक",
   "notes.newName": "नवीन टीप",
   "notes.newNote": "नवीन टीप",
+  "notes.openLink": "लिंक उघडा",
   "notes.placeholder": "तुमच्या टिपा येथे लिहा...",
   "widget.notes.fmt.bold": "ठळक",
   "widget.notes.fmt.bullet": "बुलेट सूची",
@@ -23,12 +29,22 @@
   "widgetsC.notes.editor.headingTip": "शीर्षक (H1, H2, H3, मुख्य मजकूर)",
   "widgetsC.notes.editor.redo": "पुन्हा करा",
   "widgetsC.notes.editor.undo": "पूर्ववत करा",
+  "widgetsC.notes.moreOptions": "अधिक पर्याय",
   "widgetsC.notes.renameEllipsis": "नाव बदला…",
   "widgetsC.notes.settings.clear.confirmBody": "तिच्यातील सर्व लिखाण हटवले जाईल. हे पूर्ववत करता येणार नाही.",
+  "widgetsC.notes.settings.clear.nothing": "टीप रिकामी आहे",
   "widgetsC.notes.settings.clear.label": "टीप साफ करा",
   "widgetsC.notes.settings.noNotes": "या PC वर अद्याप टिपा नाहीत.",
   "widgetsC.notes.settings.note": "टीप",
   "widgetsC.notes.settings.shownDeleted": "हे विजेट दाखवत असलेली टीप हटवली गेली. दुसरी निवडा, किंवा नवीन तयार करा.",
   "widgetsC.notes.unavailable": "टिपा उपलब्ध नाहीत.",
-  "widgetsC.notes.unreadable": "ही टीप वाचता आली नाही."
+  "widgetsC.notes.unreadable": "ही टीप वाचता आली नाही.",
+  "notes.left": {
+    "one": "{count} बाकी",
+    "other": "{count} बाकी"
+  },
+  "notes.head.count": {
+    "one": "{count} टीप",
+    "other": "{count} टिपा"
+  }
 }

@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "Geçmişi temizle",
+  "clipboard.head.entries": {
+    "one": "{count} öğe",
+    "other": "{count} öğe"
+  },
   "widgetsA.catalog.clipboard.description": "Son kopyaladıklarınız",
   "widgetsA.catalog.clipboard.label": "Pano",
   "widgetsA.clipboard.clearConfirm.body": "Bu listedeki her şey unutulur. Bu işlem geri alınamaz ve şu an panoda olanı değiştirmez.",

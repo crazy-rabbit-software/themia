@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "Dùng vị trí của tôi",
+  "shell.place.myLocation": "Vị trí của tôi",
+  "shell.place.deviceLocating": "Đang tìm vị trí của bạn…",
+  "shell.place.deviceDenied": "Vị trí đang tắt trong cài đặt Windows",
+  "shell.place.deviceUnavailable": "Windows hiện không tìm được vị trí của bạn",
+  "shell.place.deviceSettings": "Cài đặt vị trí"
+}

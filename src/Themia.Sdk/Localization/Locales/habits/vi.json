@@ -4,6 +4,7 @@
   "widgetsB.habits.dotDone": "{period}: đã xong",
   "widgetsB.habits.dotNotDone": "{period}: chưa xong",
   "widgetsB.habits.empty": "Chưa có thói quen",
+  "widgetsB.habits.emptyShort": "Không có thói quen",
   "widgetsB.habits.unavailable": "Thói quen không khả dụng",
   "widgetsB.habits.unreadable": "Không đọc được danh sách thói quen",
   "widgetsB.habits.listDeleted": "Danh sách thói quen này đã bị xóa.\nHãy chọn danh sách trong menu của tiện ích này ở chế độ chỉnh sửa.",

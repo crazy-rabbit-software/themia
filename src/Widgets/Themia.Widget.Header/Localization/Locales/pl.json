@@ -1,2 +1,10 @@
 {
+  "header.label": "Nagłówek",
+  "header.desc": "Tytuł nad Twoimi widżetami",
+  "header.title": "Tytuł",
+  "header.titleDefault": "Tytuł",
+  "header.caption": "Podpis",
+  "header.icon": "Ikona",
+  "header.noIcon": "Brak",
+  "header.sampleTitle": "Mój dzień"
 }

@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "हमेशा इस डिवाइस पर रखें",
   "widgetsB.folder.moreOptions": "और विकल्प दिखाएँ",
   "widgetsB.folder.new": "नया",
-  "ctxMenu.folder": "फ़ोल्डर"
+  "ctxMenu.folder": "फ़ोल्डर",
+  "shell.menu.editMode": "संपादन मोड",
+  "desktop.menu.pasteShortcut": "शॉर्टकट चिपकाएँ",
+  "desktop.drop.copy": "यहाँ कॉपी करें",
+  "desktop.drop.move": "यहाँ ले जाएँ",
+  "desktop.drop.shortcuts": "यहाँ शॉर्टकट बनाएँ",
+  "desktop.menu.newShortcut": "शॉर्टकट",
+  "desktop.menu.displaySettings": "डिस्प्ले सेटिंग्स",
+  "desktop.menu.personalise": "वैयक्तिकृत करें",
+  "desktop.menu.openInTerminal": "टर्मिनल में खोलें"
 }

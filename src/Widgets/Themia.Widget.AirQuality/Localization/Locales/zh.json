@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "空气质量指数及其等级",
+  "online.air.index.eu": "欧洲指数",
+  "online.air.index.us": "美国指数",
   "online.air.label": "空气质量",
-  "online.air.settings.index.auto": "自动：在欧洲使用欧洲指数",
+  "online.air.settings.index.auto": "自动（按位置）",
   "online.air.settings.index.european": "欧洲 (EAQI)",
   "online.air.settings.index.label": "指数",
-  "online.air.settings.index.us": "美国 (AQI)"
+  "online.air.settings.index.us": "美国 (AQI)",
+  "online.air.short": "空气"
 }

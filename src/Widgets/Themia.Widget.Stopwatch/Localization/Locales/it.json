@@ -1,12 +1,15 @@
 {
   "stopwatch.label": "Cronometro",
-  "stopwatch.desc": "Cronometra con giri e continua anche dopo un riavvio",
+  "stopwatch.desc": "Misura il tempo con i giri e continua anche dopo un riavvio",
   "stopwatch.start": "Avvia",
   "stopwatch.pause": "Pausa",
   "stopwatch.resume": "Riprendi",
   "stopwatch.lap": "Giro",
-  "stopwatch.reset": "Reimposta",
+  "stopwatch.reset": "Azzera",
   "stopwatch.lapNumber": "Giro {n}",
   "stopwatch.noLaps": "Nessun giro",
-  "stopwatch.paused": "In pausa"
+  "stopwatch.paused": "In pausa",
+  "stopwatch.lapTime": "Giro {n}, {time}",
+  "stopwatch.pausedLapTime": "In pausa, giro {n}, {time}",
+  "stopwatch.pausedLap": "In pausa, giro {n}"
 }

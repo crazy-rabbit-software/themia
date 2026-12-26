@@ -1,7 +1,50 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Sọ dọ̀tun · ìmúdójúìwọ̀n {age}",
+  "kit.accountsGone": "Àwọn àkáǹtì tí wíjẹ́ẹ̀tì yìí ń kà ti jáde.",
+  "kit.categoryOff": "Èyí wà ní pípa fún àwọn àkáǹtì tí wíjẹ́ẹ̀tì yìí ń kà: Themia kì í mú un ṣọ̀kan fún wọn.",
+  "kit.signInAgain": "Tún wọlé sí {account} láti rí i níbí.",
+  "kit.allSignInAgain": "Tún wọlé sí àwọn àkáǹtì wọ̀nyí láti rí wọn níbí.",
+  "kit.forbidden": "Àwọn àkáǹtì wọ̀nyí kò gba wíjẹ́ẹ̀tì yìí láàyè láti ka èyí.",
+  "kit.retryAt": "{state} · a ó tún béèrè ní {time}",
   "kit.problemSeveral": "A kò lè gbé {name} àti {count} mìíràn wọlé",
+  "kit.rows": "Àwọn ìlà",
+  "kit.lines": "Ìlà ọ̀rọ̀ ní ìlà kọ̀ọ̀kan",
+  "kit.linesOne": "Ọ̀kan",
+  "kit.linesTwo": "Méjì",
+  "kit.density": "Ìsúnmọ́ra",
+  "kit.densityRegular": "Déédéé",
+  "kit.densityCompact": "Fífúnpọ̀",
+  "kit.densityDense": "Fífúnpọ̀ gan-an",
+  "kit.columns": "Àwọn ọ̀wọ̀n",
+  "kit.unitRows": {
+    "other": "ìlà {count}"
+  },
+  "kit.unitColumns": {
+    "other": "ọ̀wọ̀n {count}"
+  },
+  "kit.unitLines": {
+    "other": "ìlà {count}"
+  },
+  "kit.unitItems": {
+    "other": "nǹkan {count}"
+  },
+  "kit.unitDays": {
+    "other": "ọjọ́ {count}"
+  },
+  "kit.unitHours": {
+    "other": "wákàtí {count}"
+  },
+  "kit.headSearch": "Ṣàwárí",
+  "kit.headCloseSearch": "Pa ìṣàwárí dé",
+  "kit.headNoMatch": "Kò sí ohun tó bá a mu.",
+  "kit.headPlace": "Ọ̀pá àkọlé",
+  "kit.headPlaceTop": "Òkè",
+  "kit.headPlaceBottom": "Ìsàlẹ̀",
+  "kit.headPlaceHidden": "A bò ó mọ́lẹ̀",
+  "kit.headIcon": "Àmì ọ̀pá àkọlé",
+  "kit.headRollUpOnClick": "Ká a sókè nígbà tí a bá tẹ̀ ẹ́",
+  "kit.headHiddenWhy": "A bo ọ̀pá àkọlé mọ́lẹ̀.",
   "kit.fullScreen": "Ojú-ìbòjú kíkún",
   "kit.exitFullScreen": "Jáde kúrò ní ojú-ìbòjú kíkún"
 }

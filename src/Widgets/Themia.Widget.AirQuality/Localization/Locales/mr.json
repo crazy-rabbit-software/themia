@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "हवा गुणवत्ता निर्देशांक आणि त्याची पातळी",
+  "online.air.index.eu": "EU निर्देशांक",
+  "online.air.index.us": "US निर्देशांक",
   "online.air.label": "हवेची गुणवत्ता",
-  "online.air.settings.index.auto": "स्वयंचलित: युरोपमध्ये युरोपियन",
+  "online.air.settings.index.auto": "स्वयंचलित (ठिकाणानुसार)",
   "online.air.settings.index.european": "युरोपियन (EAQI)",
   "online.air.settings.index.label": "निर्देशांक",
-  "online.air.settings.index.us": "अमेरिकन (AQI)"
+  "online.air.settings.index.us": "अमेरिकन (AQI)",
+  "online.air.short": "हवा"
 }

@@ -1,6 +1,7 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "folderMenu.shellFailed": "Windows to s touto položkou nedokázal udělat.",
+  "folder.settings.path": "Cesta",
+  "folderMenu.shellFailed": "Windows to s touto položkou nedokázaly udělat.",
   "folderMenu.zipFailed": "Soubor ZIP se nepodařilo vytvořit.",
   "folder.colModified": "Změněno",
   "folder.colSize": "Velikost",
@@ -41,9 +42,71 @@
   "widgetsB.settings.folder.reverse.label": "Obrácené pořadí",
   "widgetsB.settings.folder.sortBy.label": "Seřadit podle",
   "recentFiles.remove": "Odebrat ze seznamu",
+  "fileList.dateOpened": "Datum otevření",
+  "fileList.colOpened": "Otevřeno",
   "recentFiles.desc": "Naposledy otevřené soubory",
   "recentFiles.empty": "Nic nedávno otevřeného",
   "recentFiles.label": "Poslední soubory",
   "recentFiles.unreadable": "Poslední položky Windows se nepodařilo načíst",
-  "fileQuery.subfolders": "Zahrnout podsložky"
+  "recentFiles.source": "Soubory, které Windows uvádějí jako naposledy otevřené",
+  "fileQuery.label": "Vyhledání souborů",
+  "fileQuery.desc": "Soubory, jejichž názvy odpovídají vzoru, například všechny .pptx, ve složkách, které vybereš",
+  "fileQuery.setup": "Vyber, kde hledat a které soubory zobrazit",
+  "fileQuery.setup.folders": "Vyber složky, ve kterých se má hledat",
+  "fileQuery.setup.files": "Zadej, které soubory zobrazit, například *.pptx",
+  "fileQuery.lookIn": "Kde hledat",
+  "fileQuery.lookIn.empty": "Zatím žádná složka",
+  "fileQuery.lookIn.add": "Přidat složku…",
+  "fileQuery.files": "Soubory",
+  "fileQuery.files.empty": "Zadej, které soubory zobrazit, například *.pptx",
+  "fileQuery.files.invalid": "Název souboru nemůže obsahovat \\ / : \" < > ani |",
+  "fileQuery.files.tooMany": "Nejvýše 20 vzorů",
+  "fileQuery.files.tooLong": "Nejvýše 400 znaků",
+  "fileQuery.failed": "Hledání selhalo",
+  "fileQuery.nothing": "Žádný soubor neodpovídá",
+  "fileQuery.nothing.capped": "Hledání dosáhlo limitu a nic neodpovídalo",
+  "fileQuery.capped": "Hledání dosáhlo limitu: může jich být víc",
+  "fileQuery.capped.tip": "Hledání končí po 5 000 souborech nebo 20 000 složkách. Vyber méně složek nebo zadej názvy souborů přesněji.",
+  "fileQuery.more": {
+    "one": "ještě {count} soubor",
+    "few": "ještě {count} soubory",
+    "other": "ještě {count} souborů"
+  },
+  "fileQuery.missing": {
+    "one": "{count} složka nenalezena",
+    "few": "{count} složky nenalezeny",
+    "other": "{count} složek nenalezeno"
+  },
+  "fileQuery.missing.tip": "Jedna z prohledávaných složek tam teď není. Soubory jsou z těch ostatních.",
+  "fileQuery.subfolders": "Zahrnout podsložky",
+  "folder.changedToday": {
+    "one": "{files} dnes změněný",
+    "few": "{files} dnes změněné",
+    "other": "{files} dnes změněných"
+  },
+  "folder.empty": "Tato složka je prázdná",
+  "folder.items": {
+    "one": "{items} položka",
+    "few": "{items} položky",
+    "other": "{items} položek"
+  },
+  "folder.items.many": "{count}+ položek",
+  "folder.items.none": "Prázdná",
+  "folder.choose": "Vyber složku",
+  "folder.notFound": "Složka {folder} nebyla nalezena",
+  "fileQuery.inFolder": "{files} ve složce {folder}",
+  "fileQuery.inFolders": {
+    "one": "{files} v {count} složce",
+    "few": "{files} ve {count} složkách",
+    "other": "{files} v {count} složkách"
+  },
+  "fileQuery.kind.powerPoint": "Soubory PowerPoint",
+  "fileQuery.kind.excel": "Soubory Excel",
+  "fileQuery.kind.word": "Soubory Word",
+  "fileQuery.kind.pdf": "Soubory PDF",
+  "fileQuery.kind.text": "Textové soubory",
+  "fileQuery.kind.jpg": "Soubory JPG",
+  "fileQuery.kind.png": "Soubory PNG",
+  "fileQuery.kind.other": "Soubory {extension}",
+  "fileQuery.missing.one": "{folder}: nenalezeno"
 }

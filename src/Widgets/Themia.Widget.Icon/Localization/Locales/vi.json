@@ -1,3 +1,5 @@
 {
-  "icon.label": "Biểu tượng"
+  "icon.label": "Biểu tượng",
+  "icon.about": "Một biểu tượng bạn chọn, kèm tên nếu muốn",
+  "icon.name": "Tên"
 }

@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "Συλλογή γραφικών στοιχείων",
+  "widgetGallery.categories": "Κατηγορίες",
+  "widgetGallery.results": "Αποτελέσματα",
+  "widgetGallery.hint": "Κάνε κλικ σε ένα γραφικό στοιχείο ή σύρε το για να το προσθέσεις",
+  "widgetGallery.hintShort": "Κλικ ή σύρσιμο για προσθήκη",
+  "widgetGallery.cards": "Κάρτες",
+  "widgetGallery.edit": "Επεξεργασία συλλογής",
+  "widgetGallery.editDone": "Τέλος επεξεργασίας",
+  "widgetGallery.editSave": "Αποθήκευση",
+  "widgetGallery.editUndo": "Αναίρεση",
+  "widgetGallery.editRedo": "Επανάληψη",
+  "widgetGallery.editAddColumn": "Προσθήκη στήλης",
+  "widgetGallery.editRemoveColumn": "Κατάργηση στήλης",
+  "widgetGallery.editColumnEdge": "Σύρε για να ορίσεις το πλάτος της στήλης",
+  "widgetGallery.editColumnWidth": "Πλάτος στήλης σε μπλοκ",
+  "widgetGallery.editNarrower": "Ένα μπλοκ στενότερη",
+  "widgetGallery.editWider": "Ένα μπλοκ φαρδύτερη",
+  "widgetGallery.editBlocks": {
+    "one": "{count} μπλοκ",
+    "other": "{count} μπλοκ"
+  },
+  "widgetGallery.editAddSection": "Προσθήκη ενότητας",
+  "widgetGallery.editRemoveSection": "Κατάργηση ενότητας",
+  "widgetGallery.editSectionUp": "Μετακίνηση ενότητας επάνω",
+  "widgetGallery.editSectionDown": "Μετακίνηση ενότητας κάτω",
+  "widgetGallery.editTitle": "Τίτλος ενότητας",
+  "widgetGallery.editAddWidget": "Προσθήκη γραφικού στοιχείου",
+  "widgetGallery.editRemoveWidget": "Κατάργηση γραφικού στοιχείου",
+  "widgetGallery.editResize": "Σύρε για αλλαγή μεγέθους",
+  "widgetGallery.editNotPlaced": "Δεν έχουν τοποθετηθεί ακόμα",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} καρτέλα δεν αποθηκεύτηκε",
+    "other": "{count} καρτέλες δεν αποθηκεύτηκαν"
+  },
+  "widgetGallery.editSaved": "Αποθηκεύτηκε",
+  "widgetGallery.editNoSource": "Ο πηγαίος κώδικας δεν βρίσκεται σε αυτόν τον υπολογιστή"
+}

@@ -1,6 +1,6 @@
 {
-  "clock.ahead": "на {time} вперед",
-  "clock.behind": "на {time} назад",
+  "clock.ahead": "на {time} попереду",
+  "clock.behind": "на {time} позаду",
   "clock.dayAndOffset": "{day}, {offset}",
   "clock.offsetLabel": "Зсув",
   "clock.secondsLabel": "Показувати секунди",
@@ -10,6 +10,9 @@
   "clock.tomorrow": "завтра",
   "clock.tzCurrent": "Поточний: {city}",
   "clock.yesterday": "учора",
+  "clock.zoneMissing": "Часовий пояс не знайдено, місцевий час",
+  "clock.zoneMissingShort": "Пояс не знайдено",
+  "clock.zoneMissingShortest": "Немає поясу",
   "locationSearch.placeholder": "Шукати місто…",
   "styles.clock.flip": "Перекидний",
   "styles.clock.words": "Словами",

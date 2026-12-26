@@ -1,0 +1,8 @@
+{
+  "unplaced.page.name": "Biểu tượng chưa đặt",
+  "unplaced.page.title": "Không có trên {view}",
+  "unplaced.page.search": "Tìm biểu tượng",
+  "unplaced.badge": {
+    "other": "{count} biểu tượng màn hình nền không có trên dạng xem này"
+  }
+}

@@ -1,5 +1,11 @@
 {
   "online.rain.label": "આગલા કલાકમાં વરસાદ",
   "online.rain.desc": "વરસાદ ક્યારે શરૂ થાય કે બંધ થાય, {minutes}-મિનિટનાં પગલાંમાં",
-  "online.rain.outdated": "આગલા કલાક માટે કોઈ આગાહી નથી"
+  "online.rain.outdated": "આગલા કલાક માટે કોઈ આગાહી નથી",
+  "rain.word": "વરસાદ",
+  "rain.dry": "કોરું",
+  "rain.dryForSpan": "{span} સુધી કોરું",
+  "rain.stopsIn": "{span} માં અટકશે",
+  "rain.startsIn": "{span} માં શરૂ થશે",
+  "rain.orLonger": "{span} કે વધુ"
 }

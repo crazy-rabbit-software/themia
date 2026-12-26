@@ -1,3 +1,14 @@
 {
-  "meeting.none": "Hakuna kinachokuja"
+  "nextMeeting.showPlace": "Mahali",
+  "meeting.none": "Hakuna kinachokuja",
+  "upNext.setup.sentence": "Ongeza akaunti ili kuonyesha tukio lako linalofuata",
+  "meetings.single.label": "Tukio linalofuata",
+  "meetings.single.desc": "Tukio lako linalofuata, au unalochagua: lini, wapi, na nani, madokezo yake na Jiunge",
+  "meetings.which": "Tukio linaloonyeshwa",
+  "meetings.which.next": "Tukio linalofuata",
+  "meetings.which.gone": "Tukio lililokwisha",
+  "meeting.left": "zimebaki {time}",
+  "meeting.detail.organizer": "Mwandalizi",
+  "meeting.detail.notes": "Madokezo",
+  "meeting.picked": "Tukio"
 }

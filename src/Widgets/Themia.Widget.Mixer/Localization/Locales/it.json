@@ -2,7 +2,21 @@
   "mixer.cfg.activeLabel": "Solo le app in riproduzione",
   "mixer.cfg.iconsLabel": "Icone delle app",
   "mixer.cfg.systemLabel": "Suoni di sistema",
+  "mixer.countPlaying": {
+    "one": "{count} in riproduzione",
+    "other": "{count} in riproduzione"
+  },
   "mixer.empty": "Nessuna app sta riproducendo audio",
+  "mixer.head.playing": {
+    "one": "{count} app in riproduzione",
+    "other": "{count} app in riproduzione"
+  },
+  "mixer.noOutput": "Nessuna uscita",
+  "mixer.noSound": "Nessun suono",
+  "mixer.noneShort": "Nessuna app attiva",
+  "mixer.notAvailable": "Non disponibile",
+  "mixer.notConnected": "Non connesso",
+  "mixer.playingWord": "in riproduzione",
   "mixer.systemSounds": "Suoni di sistema",
   "mixer.unknownApp": "App sconosciuta",
   "widgetsA.catalog.mixer.description": "Volume di ogni app che riproduce audio",

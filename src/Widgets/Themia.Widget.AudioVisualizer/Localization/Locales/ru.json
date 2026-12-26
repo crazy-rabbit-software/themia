@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "Кольцо",
   "styles.audioVisualizer.showPlaying": "Что играет",
   "styles.audioVisualizer.wave": "Волна",
-  "widgetsC.visualizer.unavailable": "Аудиовыход недоступен"
+  "widgetsC.visualizer.unavailable": "Аудиовыход недоступен",
+  "widgetsC.visualizer.unavailableShort": "Нет аудиовыхода",
+  "widgetsC.visualizer.unavailableLeast": "Нет звука"
 }

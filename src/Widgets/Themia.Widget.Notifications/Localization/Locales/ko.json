@@ -13,6 +13,13 @@
   "panels.notifications.openSettings": "설정 열기",
   "panels.notifications.unspecified": "Themia가 알림을 읽도록 허용",
   "panels.notifications.unsupported": "이 Windows 버전에는 읽을 알림 목록이 없습니다",
+  "notifications.byApp": "앱별로 그룹화",
+  "notifications.part.title": "제목",
+  "notifications.part.subtitle": "메시지",
+  "notifications.part.end": "시간",
+  "notifications.head.count": {
+    "other": "알림 {count}개"
+  },
   "notifications.head.new": {
     "other": "새 알림 {count}"
   },

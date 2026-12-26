@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "ફોલ્ડર પસંદ કરો",
+  "gallery.choosePicture": "ચિત્ર પસંદ કરો",
+  "gallery.count": {
+    "one": "{count} ચિત્ર",
+    "other": "{count} ચિત્રો"
+  },
   "gallery.folderLabel": "ફોલ્ડર",
   "gallery.imageLabel": "છબી",
   "gallery.modeMany": "ઘણાં ચિત્રો",
   "gallery.modeOne": "એક ચિત્ર",
+  "gallery.openOnBing": "Bing પર ખોલો",
   "gallery.recursiveLabel": "સબફોલ્ડર શામેલ કરો",
   "gallery.sourceLabel": "સ્રોત",
   "widget.gallery.label": "ગૅલેરી",
@@ -22,7 +29,7 @@
   "widgetsB.settings.gallery.outlineColour.label": "રૂપરેખાનો રંગ",
   "widgetsB.settings.gallery.outlineWidth.label": "રૂપરેખાની જાડાઈ",
   "widgetsB.settings.gallery.outline.label": "રૂપરેખા",
-  "widgetsB.settings.gallery.rotation.label": "ફેરવવું",
+  "widgetsB.settings.gallery.rotation.label": "પરિભ્રમણ",
   "widgetsB.settings.gallery.shuffle.label": "શફલ કરો",
   "widgetsB.settings.gallery.slide.label": "સ્લાઇડ સમય",
   "widgetsB.settings.gallery.sourceBing": "Bing નો આજનો ફોટો",

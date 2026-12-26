@@ -6,5 +6,20 @@
   "details.settings.processes.sort.cpu": "المعالج",
   "details.settings.processes.sort.label": "الترتيب حسب",
   "details.processes.colMemory": "الذاكرة",
-  "details.settings.processes.sort.memory": "الذاكرة"
+  "details.settings.processes.sort.memory": "الذاكرة",
+  "details.processes.endTask": "إنهاء المهمة",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "zero": "{count} عملية",
+    "one": "{count} عملية",
+    "two": "{count} عمليتان",
+    "few": "{count} عمليات",
+    "many": "{count} عملية",
+    "other": "{count} عملية"
+  },
+  "details.processes.colProgram": "البرنامج",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "العمليات",
+  "details.processes.endDenied": "لم يسمح Windows بإنهاء {name}",
+  "details.processes.endDeniedWhy": "إنها عملية نظام أو عملية محمية أو عملية مسؤول، ولا يمكن إنهاؤها إلا من إدارة المهام عند تشغيلها كمسؤول."
 }

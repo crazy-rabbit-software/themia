@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "길이",
   "panels.focus.quietLabel": "방해 금지 켜기",
   "panels.focus.start": "시작",
-  "panels.focus.windows": "Windows 집중 세션이 진행 중입니다"
+  "panels.focus.windows": "Windows 집중 세션이 진행 중입니다",
+  "focusSession.short": "집중",
+  "focusSession.windowsShort": "Windows에서 켜짐",
+  "focusSession.ends": "{time}에 종료",
+  "focusSession.until": "{time}까지",
+  "focusSession.untilNotMuted": "{time}까지, 알림 켜짐",
+  "focusSession.notMuted": "알림 켜짐",
+  "focusSession.wouldEnd": "{time}에 종료 예정"
 }

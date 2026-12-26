@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "Ekran süresi uygulamaları",
+  "screenTimeApps.desc": "Ekran sürenizin harcandığı uygulamalar, en çok kullanılan önce",
+  "screenTimeApps.short": "Uygulamalar",
+  "screenTimeApps.styleBars": "Simgeler ve çubuklar",
+  "screenTimeApps.styleColumns": "Sütunlar",
+  "screenTimeApps.styleSplit": "Tek bölünmüş çubuk",
+  "screenTimeApps.styleGauge": "Bölünmüş gösterge",
+  "screenTimeApps.styleAreas": "Alanlar"
 }

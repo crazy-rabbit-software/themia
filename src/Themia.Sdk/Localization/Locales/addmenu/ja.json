@@ -1,7 +1,7 @@
 {
   "$comment": "New strings in this file are machine-written and need native review.",
-  "addMenu.popular": "よく使う",
-  "addMenu.browse": "参照",
+  "addMenu.popular": "人気",
+  "addMenu.browse": "一覧から探す",
   "addMenu.subject.time": "時刻",
   "addMenu.subject.calendar": "カレンダーとメール",
   "addMenu.subject.weather": "天気と空",
@@ -22,6 +22,9 @@
   "addMenu.family.pingFacts": "Ping の詳細",
   "addMenu.family.batteryFacts": "バッテリーの詳細",
   "addMenu.family.driveFacts": "ドライブの詳細",
-  "addMenu.family.sunTimes": "太陽の時刻",
-  "addMenu.family.moonTimes": "月の時刻"
+  "addMenu.family.sunTimes": "日の出と日の入り",
+  "addMenu.family.moonTimes": "月の出と月の入り",
+  "addMenu.start": "はじめに",
+  "addMenu.widgets": "ウィジェット",
+  "addMenu.noResults": "「{query}」に一致する結果はありません"
 }

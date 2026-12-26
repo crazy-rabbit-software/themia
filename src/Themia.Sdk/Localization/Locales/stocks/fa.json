@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "ساعات تمدیدی",
+  "stocks.menu.useTyped": "استفاده از «{symbol}»",
   "stocks.setup": "یک نماد انتخاب کنید",
   "stocks.tab.symbols": "نماد",
   "stocks.timeframe": "بازه زمانی",

@@ -1,0 +1,7 @@
+{
+  "timers.in": "ในอีก {duration}",
+  "timers.short.hours": "{hours} ชม.",
+  "timers.short.hoursMinutes": "{hours}:{minutes} ชม.",
+  "timers.short.minutes": "{minutes}′",
+  "timers.short.seconds": "{seconds}″"
+}

@@ -1,1 +1,24 @@
-{}
+{
+  "deviceBatteries.head.low": "Slabé: {count}",
+  "deviceBatteries.label": "Baterie zařízení",
+  "deviceBatteries.short": "Baterie",
+  "deviceBatteries.desc": "Baterie všech připojených myší, klávesnic, sluchátek a ovladačů",
+  "deviceBatteries.empty": "Žádné připojené zařízení nehlásí stav baterie",
+  "deviceBatteries.none": "Žádné baterie",
+  "deviceBatteries.failed": "Stav baterií se nepodařilo načíst",
+  "deviceBatteries.unknown": "Neznámé zařízení",
+  "deviceBatteries.charging": "Nabíjí se",
+  "deviceBatteries.kind.audio": "Zvuk",
+  "deviceBatteries.kind.mouse": "Myš",
+  "deviceBatteries.kind.keyboard": "Klávesnice",
+  "deviceBatteries.kind.phone": "Telefon",
+  "deviceBatteries.kind.gamepad": "Ovladač",
+  "deviceBatteries.kind.pen": "Pero",
+  "deviceBatteries.kind.watch": "Hodinky",
+  "deviceBatteries.col.device": "Zařízení",
+  "deviceBatteries.low": "Slabá",
+  "deviceBatteries.lowUnder": "Slabá, pod {percent}",
+  "deviceBatteries.openSettings": "Otevřít Bluetooth a zařízení",
+  "deviceBatteries.settings.low": "Slabá baterie při",
+  "deviceBatteries.settings.charging": "Zobrazit nabíjená zařízení"
+}

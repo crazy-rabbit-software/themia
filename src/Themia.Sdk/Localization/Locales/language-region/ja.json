@@ -1,6 +1,6 @@
 {
   "languageRegion.clock": "時刻の形式",
-  "languageRegion.clock12": "{hours} 時間",
-  "languageRegion.clock24": "{hours} 時間",
+  "languageRegion.clock12": "{hours} 時間制",
+  "languageRegion.clock24": "{hours} 時間制",
   "languageRegion.followWindows": "Windows ({value})"
 }

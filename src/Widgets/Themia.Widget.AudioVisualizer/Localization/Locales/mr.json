@@ -1,10 +1,12 @@
 {
   "styles.audioVisualizer.bars": "बार",
-  "styles.audioVisualizer.desc": "हा पीसी जे वाजवत आहे ते लहर, बार किंवा वलय म्हणून",
+  "styles.audioVisualizer.desc": "हा PC जे वाजवत आहे ते लहर, बार किंवा वलय म्हणून",
   "styles.audioVisualizer.label": "ऑडिओ व्हिज्युअलायझर",
   "styles.audioVisualizer.quiet": "शांत",
   "styles.audioVisualizer.ring": "वलय",
   "styles.audioVisualizer.showPlaying": "काय वाजत आहे",
   "styles.audioVisualizer.wave": "लहर",
-  "widgetsC.visualizer.unavailable": "ऑडिओ आउटपुट अनुपलब्ध"
+  "widgetsC.visualizer.unavailable": "ऑडिओ आउटपुट अनुपलब्ध",
+  "widgetsC.visualizer.unavailableShort": "ऑडिओ आउटपुट नाही",
+  "widgetsC.visualizer.unavailableLeast": "ऑडिओ नाही"
 }

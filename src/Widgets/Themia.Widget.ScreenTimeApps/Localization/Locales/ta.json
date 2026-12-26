@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "திரை நேரப் பயன்பாடுகள்",
+  "screenTimeApps.desc": "உங்கள் திரை நேரத்தைப் பயன்படுத்திய பயன்பாடுகள், அதிகமானது முதலில்",
+  "screenTimeApps.short": "பயன்பாடுகள்",
+  "screenTimeApps.styleBars": "ஐகான்களும் பட்டைகளும்",
+  "screenTimeApps.styleColumns": "நெடுவரிசைகள்",
+  "screenTimeApps.styleSplit": "பிரித்த ஒரே பட்டை",
+  "screenTimeApps.styleGauge": "பிரித்த அளவி",
+  "screenTimeApps.styleAreas": "பரப்புகள்"
 }

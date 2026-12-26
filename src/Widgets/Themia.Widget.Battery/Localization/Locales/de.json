@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "Ladestand",
-  "widget.battery.label": "Akku"
+  "widget.battery.label": "Akku",
+  "battery.lead.left": "noch {time}",
+  "battery.lead.toFull": "{time} bis voll",
+  "battery.context.lastsUntil": "Reicht bis {time}",
+  "battery.context.until": "Bis {time}",
+  "battery.context.fullAt": "Voll um {time}",
+  "battery.context.full": "Voll {time}",
+  "battery.small.fullIn": "Voll in {time}",
+  "battery.state.pluggedIn": "Angeschlossen",
+  "battery.aside.used": "{percent} verbraucht",
+  "battery.aside.gained": "{percent} geladen"
 }

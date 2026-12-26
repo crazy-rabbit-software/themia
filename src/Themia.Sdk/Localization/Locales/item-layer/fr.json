@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Arrière-plan des éléments",
   "shell.items.text": "Couleur du texte des éléments",
   "shell.fill.transparent": "Transparent",
   "shell.fill.opacity": "Opacité",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Image d’arrière-plan",
+  "shell.fill.imageChoose": "Choisir une image…",
+  "shell.fill.imageRemove": "Supprimer l’image",
+  "shell.ground.card": "Carte",
+  "shell.ground.needsCard": "Nécessite l’arrière-plan Carte, dans l’onglet Disposition",
+  "shell.ground.noCards": "L’arrière-plan du widget est transparent : il n’y a pas de carte"
 }

@@ -1,4 +1,5 @@
 {
+  "online.rates.menu.find": "Εύρεση νομίσματος",
   "online.rates.missing": "Δεν δημοσιεύτηκε",
   "online.rates.settings.base.label": "Νόμισμα βάσης",
   "online.rates.settings.base.region": "Windows ({code})",

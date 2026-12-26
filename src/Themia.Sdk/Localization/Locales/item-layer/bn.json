@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "আইটেমের পটভূমি",
   "shell.items.text": "আইটেমের লেখার রং",
   "shell.fill.transparent": "স্বচ্ছ",
   "shell.fill.opacity": "অস্বচ্ছতা",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "পটভূমির ছবি",
+  "shell.fill.imageChoose": "একটি ছবি বেছে নিন…",
+  "shell.fill.imageRemove": "ছবি সরান",
+  "shell.ground.card": "কার্ড",
+  "shell.ground.needsCard": "লেআউট ট্যাবে পটভূমি “কার্ড” হিসেবে সেট করা দরকার",
+  "shell.ground.noCards": "উইজেটের পটভূমি স্বচ্ছ: কোনো কার্ড নেই"
 }

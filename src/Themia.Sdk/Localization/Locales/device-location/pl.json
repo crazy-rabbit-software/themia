@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "Użyj mojej lokalizacji",
+  "shell.place.myLocation": "Moja lokalizacja",
+  "shell.place.deviceLocating": "Ustalanie Twojej lokalizacji…",
+  "shell.place.deviceDenied": "Lokalizacja jest wyłączona w ustawieniach systemu Windows",
+  "shell.place.deviceUnavailable": "Windows nie może teraz ustalić Twojej lokalizacji",
+  "shell.place.deviceSettings": "Ustawienia lokalizacji"
+}

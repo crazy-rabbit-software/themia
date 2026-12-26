@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "초당 디스크 읽기 및 쓰기",
-  "widgetsA.catalog.disk.label": "디스크"
+  "widgetsA.catalog.disk.label": "디스크",
+  "widgetsA.catalog.diskRead.description": "드라이브의 초당 읽기",
+  "widgetsA.catalog.diskRead.label": "디스크 읽기",
+  "widgetsA.catalog.diskWrite.description": "드라이브의 초당 쓰기",
+  "widgetsA.catalog.diskWrite.label": "디스크 쓰기",
+  "disk.readMark": "R",
+  "disk.writeMark": "W"
 }

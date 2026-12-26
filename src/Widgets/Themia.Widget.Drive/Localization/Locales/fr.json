@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "Espace et système de fichiers d’un lecteur, lecteurs réseau compris",
-  "drives.drive.label": "Lecteur"
+  "drives.drive.label": "Lecteur",
+  "drives.usbStick.label": "Clé USB",
+  "drives.usbStick.desc": "Une clé USB, une carte ou un disque externe : son espace, avec Éjecter",
+  "drives.networkDrive.label": "Lecteur réseau",
+  "drives.networkDrive.desc": "Un lecteur réseau connecté : son espace, ou pourquoi il est injoignable",
+  "drives.nothingPlugged": "Rien de branché",
+  "drives.noShare": "Aucun lecteur réseau",
+  "drives.first": "Le premier présent",
+  "drives.shows": "Affiche",
+  "drive.lead.free": "{space} libres",
+  "drive.context.of": "sur {space}",
+  "drive.used.alone": "utilisés",
+  "drive.context.used": "{space} utilisés"
 }

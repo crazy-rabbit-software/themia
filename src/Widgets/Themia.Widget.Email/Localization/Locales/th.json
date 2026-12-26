@@ -10,7 +10,7 @@
   "widgetsB.email.couldNotCompose": "ไม่สามารถเริ่มอีเมลใหม่ได้",
   "widgetsB.email.couldNotOpen": "ไม่สามารถเปิดข้อความนั้นได้",
   "widgetsB.email.deletePermanently": "ลบอย่างถาวร",
-  "widgetsB.email.imapNoWebPage": "ข้อความจากเซิร์ฟเวอร์อีเมล (IMAP) ไม่มีหน้าเว็บให้เปิด ใช้ตอบกลับ หรือแอปอีเมลของคุณ",
+  "widgetsB.email.imapNoWebPage": "ข้อความจากเซิร์ฟเวอร์อีเมล (IMAP) ไม่มีหน้าเว็บให้เปิด ใช้ “ตอบกลับ” หรือแอปอีเมลของคุณ",
   "widgetsB.email.markRead": "ทำเครื่องหมายว่าอ่านแล้ว",
   "widgetsB.email.markUnread": "ทำเครื่องหมายว่ายังไม่ได้อ่าน",
   "widgetsB.email.moveToJunk": "ย้ายไปที่อีเมลขยะ",
@@ -18,6 +18,6 @@
   "widgetsB.time.dateTime": "{date} {time}",
   "email.setup.sentence": "เพิ่มบัญชีเพื่อแสดงอีเมลของคุณ",
   "email.head.unread": {
-    "other": "{count} ยังไม่ได้อ่าน"
+    "other": "ยังไม่ได้อ่าน {count}"
   }
 }

@@ -1,6 +1,6 @@
 {
   "todo.loadingLists": "Carregando listas…",
-  "todo.localLists.defaultName": "As minhas tarefas",
+  "todo.localLists.defaultName": "Minhas tarefas",
   "todo.localLists.namePlaceholder": "Nome da lista",
   "todo.showCompleted.label": "Mostrar concluídas",
   "todo.todayList": "Hoje",
@@ -19,6 +19,8 @@
   "widgetsC.tasks.error.forbidden": "Esta conta não permite que o Themia leia suas tarefas. Entre novamente para conceder o acesso.",
   "widgetsC.tasks.error.notFound": "Essa lista de tarefas não existe mais. Escolha outra no menu deste widget, no modo de edição.",
   "widgetsC.tasks.highPriority": "Prioridade alta",
+  "widgetsC.tasks.readOnly": "Somente leitura aqui: altere no app com que sincroniza",
+  "widgetsC.tasks.settings.readOnlyNote": "As tarefas de {account} são somente leitura aqui. Marque, altere e adicione tarefas no app com que elas sincronizam.",
   "widgetsC.tasks.listEmpty": "Ainda não há tarefas nesta lista",
   "widgetsC.tasks.loading": "Carregando tarefas…",
   "widgetsC.tasks.markNotDone": "Marcar como não concluída",
@@ -43,11 +45,15 @@
   "widgetsC.tasks.settings.dueFilter.label": "Vencimento",
   "widgetsC.tasks.settings.dueFilter.noDate": "Sem data de vencimento",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Esta semana",
+  "widgetsC.tasks.settings.addTo.label": "Adicionar a",
+  "widgetsC.tasks.settings.editLists": "Editar listas",
   "widgetsC.tasks.settings.filter": "Filtro",
   "widgetsC.tasks.settings.importantOnly.label": "Só importantes",
   "widgetsC.tasks.settings.list.default": "A lista padrão",
   "widgetsC.tasks.settings.list.failed": "Não foi possível ler as listas",
+  "widgetsC.tasks.settings.lists": "Listas",
   "widgetsC.tasks.settings.list.signInAgain": "Entre novamente para ver as listas",
+  "widgetsC.tasks.settings.list.todayCaption": "Vencem hoje ou estão atrasadas, de todas as listas",
   "widgetsC.tasks.settings.newOnTop.label": "Tarefas novas no topo",
   "widgetsC.tasks.settings.noLocalLists": "Ainda não há listas neste PC.",
   "widgetsC.tasks.settings.notStarted": "As tarefas só ficam disponíveis depois que o Themia iniciar.",
@@ -64,5 +70,14 @@
   "widgetsC.tasks.stateOpen": "Pendente",
   "widgetsC.tasks.thisAccountNeedsSignIn": "Esta conta precisa que você entre novamente",
   "widgetsC.tasks.untitledList": "Lista sem título",
-  "tasks.setup.sentence": "Adicione uma conta para ver suas tarefas"
+  "widgetsC.tasks.menu.textFilterLong": "No máximo {max} caracteres",
+  "tasks.setup.sentence": "Adicione uma conta para ver suas tarefas",
+  "tasks.head.due": "{count} para hoje ou atrasadas",
+  "tasks.due.late": {
+    "one": "{count} dia de atraso",
+    "other": "{count} dias de atraso"
+  },
+  "tasks.phrase.late": "{count} atrasadas",
+  "tasks.phrase.open": "{count} pendentes",
+  "tasks.phrase.today": "{count} hoje"
 }

@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "Luôn giữ trên thiết bị này",
   "widgetsB.folder.moreOptions": "Hiện thêm tùy chọn",
   "widgetsB.folder.new": "Mới",
-  "ctxMenu.folder": "Thư mục"
+  "ctxMenu.folder": "Thư mục",
+  "shell.menu.editMode": "Chế độ chỉnh sửa",
+  "desktop.menu.pasteShortcut": "Dán lối tắt",
+  "desktop.drop.copy": "Sao chép vào đây",
+  "desktop.drop.move": "Di chuyển vào đây",
+  "desktop.drop.shortcuts": "Tạo lối tắt ở đây",
+  "desktop.menu.newShortcut": "Lối tắt",
+  "desktop.menu.displaySettings": "Cài đặt hiển thị",
+  "desktop.menu.personalise": "Cá nhân hóa",
+  "desktop.menu.openInTerminal": "Mở trong Terminal"
 }

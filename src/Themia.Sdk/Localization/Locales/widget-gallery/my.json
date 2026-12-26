@@ -1,0 +1,36 @@
+{
+  "widgetGallery.entry": "ဝစ်ဂျက် ပြခန်း",
+  "widgetGallery.categories": "အမျိုးအစားများ",
+  "widgetGallery.results": "ရလဒ်များ",
+  "widgetGallery.hint": "ဝစ်ဂျက်ကို ထည့်ရန် နှိပ်ပါ သို့မဟုတ် ဆွဲပါ",
+  "widgetGallery.hintShort": "ထည့်ရန် နှိပ် သို့မဟုတ် ဆွဲပါ",
+  "widgetGallery.cards": "ကတ်များ",
+  "widgetGallery.edit": "ပြခန်း တည်းဖြတ်ရန်",
+  "widgetGallery.editDone": "တည်းဖြတ်ပြီး",
+  "widgetGallery.editSave": "သိမ်းရန်",
+  "widgetGallery.editUndo": "နောက်ပြန်ရန်",
+  "widgetGallery.editRedo": "ပြန်လုပ်ရန်",
+  "widgetGallery.editAddColumn": "ကော်လံ ထည့်ရန်",
+  "widgetGallery.editRemoveColumn": "ကော်လံ ဖယ်ရှားရန်",
+  "widgetGallery.editColumnEdge": "ကော်လံ အကျယ် သတ်မှတ်ရန် ဆွဲပါ",
+  "widgetGallery.editColumnWidth": "ကော်လံ အကျယ် (ဘလောက်)",
+  "widgetGallery.editNarrower": "တစ်ဘလောက် ကျဉ်းရန်",
+  "widgetGallery.editWider": "တစ်ဘလောက် ကျယ်ရန်",
+  "widgetGallery.editBlocks": {
+    "other": "ဘလောက် {count} ခု"
+  },
+  "widgetGallery.editAddSection": "အပိုင်း ထည့်ရန်",
+  "widgetGallery.editRemoveSection": "အပိုင်း ဖယ်ရှားရန်",
+  "widgetGallery.editSectionUp": "အပိုင်းကို အပေါ်သို့ ရွှေ့ရန်",
+  "widgetGallery.editSectionDown": "အပိုင်းကို အောက်သို့ ရွှေ့ရန်",
+  "widgetGallery.editTitle": "အပိုင်း ခေါင်းစဉ်",
+  "widgetGallery.editAddWidget": "ဝစ်ဂျက် ထည့်ရန်",
+  "widgetGallery.editRemoveWidget": "ဝစ်ဂျက် ဖယ်ရှားရန်",
+  "widgetGallery.editResize": "အရွယ်ပြောင်းရန် ဆွဲပါ",
+  "widgetGallery.editNotPlaced": "မထားရသေးပါ",
+  "widgetGallery.editUnsaved": {
+    "other": "တက်ဘ် {count} ခု မသိမ်းရသေးပါ"
+  },
+  "widgetGallery.editSaved": "သိမ်းပြီး",
+  "widgetGallery.editNoSource": "Source tree သည် ဤ PC ပေါ်တွင် မရှိပါ"
+}

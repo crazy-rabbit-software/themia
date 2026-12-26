@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "Anneau",
   "styles.audioVisualizer.showPlaying": "Lecture en cours",
   "styles.audioVisualizer.wave": "Onde",
-  "widgetsC.visualizer.unavailable": "Sortie audio indisponible"
+  "widgetsC.visualizer.unavailable": "Sortie audio indisponible",
+  "widgetsC.visualizer.unavailableShort": "Aucune sortie audio",
+  "widgetsC.visualizer.unavailableLeast": "Aucun son"
 }

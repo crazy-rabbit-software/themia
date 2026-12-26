@@ -4,15 +4,23 @@
   "panels.notifications.clearApp": "{app} की सभी सूचनाएँ साफ़ करें",
   "panels.notifications.denied": "Themia के लिए सूचना पहुँच बंद है",
   "panels.notifications.desc": "Windows की सूचनाएँ, ऐप के अनुसार समूहित",
-  "panels.notifications.dismiss": "ख़ारिज करें",
+  "panels.notifications.dismiss": "खारिज करें",
   "panels.notifications.label": "सूचनाएँ",
-  "panels.notifications.noAccess": "एक्सेस नहीं",
+  "panels.notifications.noAccess": "पहुँच नहीं",
   "panels.notifications.none": "कोई नई सूचना नहीं",
   "panels.notifications.notSupported": "समर्थित नहीं",
   "panels.notifications.open": "{app} खोलें",
   "panels.notifications.openSettings": "सेटिंग्स खोलें",
   "panels.notifications.unspecified": "Themia को आपकी सूचनाएँ पढ़ने दें",
   "panels.notifications.unsupported": "Windows के इस संस्करण में पढ़ने के लिए कोई सूचना सूची नहीं है",
+  "notifications.byApp": "ऐप के अनुसार समूहित",
+  "notifications.part.title": "शीर्षक",
+  "notifications.part.subtitle": "संदेश",
+  "notifications.part.end": "समय",
+  "notifications.head.count": {
+    "one": "{count} सूचना",
+    "other": "{count} सूचनाएँ"
+  },
   "notifications.head.new": {
     "one": "{count} नई",
     "other": "{count} नई"

@@ -1,10 +1,18 @@
 {
   "barMenus.viewBar.type": "အမျိုးအစား",
-  "barMenus.viewBar.labels": "တံဆိပ်များ",
+  "barMenus.viewBar.labels": "အညွှန်းများ",
   "shell.viewBar.typeInline": "တစ်တန်းတည်း",
   "shell.viewBar.typeSelect": "ရွေးချယ်ရန်",
+  "shell.viewBar.typeDots": "အစက်များ",
+  "shell.viewBar.typeArrows": "ယခင်နှင့် နောက်",
+  "shell.viewBar.typeCycle": "ခလုတ်တစ်ခု",
   "shell.viewBar.labelsIconAndText": "အိုင်ကွန်နှင့် စာသား",
   "shell.viewBar.labelsIconOnly": "အိုင်ကွန်သာ",
   "shell.viewBar.labelsTextOnly": "စာသားသာ",
-  "shell.viewBar.pickTip": "{name}\nမြင်ကွင်းတစ်ခု ရွေးရန် နှိပ်ပါ"
+  "shell.viewBar.pickTip": "{name}\nမြင်ကွင်းတစ်ခု ရွေးရန် နှိပ်ပါ",
+  "shell.viewBar.previous": "ယခင် မြင်ကွင်း",
+  "shell.viewBar.next": "နောက် မြင်ကွင်း",
+  "shell.viewBar.previousTip": "ယခင် မြင်ကွင်း: {name}",
+  "shell.viewBar.nextTip": "နောက် မြင်ကွင်း: {name}",
+  "shell.viewBar.cycleTip": "{name}\nနောက် မြင်ကွင်း {next} အတွက် နှိပ်ပါ\nမြင်ကွင်း ရွေးရန် ညာဘက်ခလုတ် နှိပ်ပါ"
 }

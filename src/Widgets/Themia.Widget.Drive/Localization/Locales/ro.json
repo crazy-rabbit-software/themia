@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "Spațiul și sistemul de fișiere al unei unități, inclusiv unități mapate",
-  "drives.drive.label": "Unitate"
+  "drives.drive.label": "Unitate",
+  "drives.usbStick.label": "Stick USB",
+  "drives.usbStick.desc": "Un stick USB, un card sau un disc extern: spațiul lui, cu Scoate",
+  "drives.networkDrive.label": "Unitate de rețea",
+  "drives.networkDrive.desc": "O unitate de rețea mapată: spațiul ei sau de ce nu poate fi accesată",
+  "drives.nothingPlugged": "Nimic conectat",
+  "drives.noShare": "Nicio unitate de rețea",
+  "drives.first": "Prima disponibilă",
+  "drives.shows": "Arată",
+  "drive.lead.free": "{space} liberi",
+  "drive.context.of": "din {space}",
+  "drive.used.alone": "utilizat",
+  "drive.context.used": "{space} utilizați"
 }

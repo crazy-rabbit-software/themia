@@ -2,7 +2,25 @@
   "mixer.cfg.activeLabel": "Tylko aktualnie grające",
   "mixer.cfg.iconsLabel": "Ikony aplikacji",
   "mixer.cfg.systemLabel": "Dźwięki systemowe",
+  "mixer.countPlaying": {
+    "one": "{count} gra",
+    "few": "{count} grają",
+    "many": "{count} gra",
+    "other": "{count} gra"
+  },
   "mixer.empty": "Żadna aplikacja nie odtwarza dźwięku",
+  "mixer.head.playing": {
+    "one": "{count} aplikacja odtwarza",
+    "few": "{count} aplikacje odtwarzają",
+    "many": "{count} aplikacji odtwarza",
+    "other": "{count} aplikacji odtwarza"
+  },
+  "mixer.noOutput": "Brak wyjścia",
+  "mixer.noSound": "Brak dźwięku",
+  "mixer.noneShort": "Żadna aplikacja nie gra",
+  "mixer.notAvailable": "Niedostępne",
+  "mixer.notConnected": "Nie podłączono",
+  "mixer.playingWord": "odtwarza",
   "mixer.systemSounds": "Dźwięki systemowe",
   "mixer.unknownApp": "Nieznana aplikacja",
   "widgetsA.catalog.mixer.description": "Głośność każdej aplikacji odtwarzającej dźwięk",

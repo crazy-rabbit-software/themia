@@ -1,7 +1,4 @@
 {
-  "$englishOnly": [
-    "stocks.menu.useTyped"
-  ],
   "stocks.extendedHours": "Extended hours",
   "stocks.menu.useTyped": "Use “{symbol}”",
   "stocks.setup": "Choose a symbol",

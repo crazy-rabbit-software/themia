@@ -1,6 +1,6 @@
 {
   "ctxMenu.archive": "Fi sí àpamọ́",
-  "ctxMenu.copySubject": "Ṣẹ̀dà àkọlé",
+  "ctxMenu.copySubject": "Ṣẹ̀dà kókó ọ̀rọ̀",
   "ctxMenu.reply": "Fèsì",
   "email.folder.label": "Fódà",
   "widgetsA.catalog.mail.description": "Àwọn ìfiránṣẹ́ àìpẹ́ láti Outlook, Gmail tàbí sáfà ímeèlì èyíkéyìí",
@@ -13,7 +13,7 @@
   "widgetsB.email.imapNoWebPage": "Àwọn ìfiránṣẹ́ sáfà ímeèlì (IMAP) kò ní ojú-ìwé wẹ́ẹ̀bù láti ṣí. Lo Fèsì, tàbí áàpù ímeèlì rẹ.",
   "widgetsB.email.markRead": "Sàmì sí bí kíkà",
   "widgetsB.email.markUnread": "Sàmì sí bí àìkà",
-  "widgetsB.email.moveToJunk": "Gbé lọ sí Ìjẹ́kújẹ́",
+  "widgetsB.email.moveToJunk": "Gbé lọ sí Ìdọ̀tí",
   "widgetsB.email.noReplyAddress": "Kò sí àdírẹ́sì láti fèsì sí.",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Ṣàfikún àkáǹtì láti fi ímeèlì rẹ hàn",

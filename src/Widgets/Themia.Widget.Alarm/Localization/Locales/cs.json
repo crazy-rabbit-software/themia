@@ -1,9 +1,16 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "alarm.dayIn": "{day}, za {time}",
   "alarm.desc": "Zazvoní v nastavený čas, jednou nebo ve vybrané dny",
   "alarm.label": "Budík",
-  "alarm.settings.namePlaceholder": "Název (volitelné)",
+  "alarm.menu.nameTooLong": "Nejvýše {max} znaků",
+  "alarm.offDays": "Vypnuto, jinak {days}",
+  "alarm.offEveryDay": "Vypnuto, jinak každý den",
+  "alarm.offWeekdays": "Vypnuto, jinak v pracovní dny",
+  "alarm.offWeekends": "Vypnuto, jinak o víkendech",
+  "alarm.ringingNow": "Právě zvoní",
   "alarm.settings.name.label": "Název",
+  "alarm.settings.namePlaceholder": "Název (volitelné)",
   "alarm.settings.on.label": "Zapnuto",
   "alarm.settings.repeat": "Opakovat v",
   "alarm.settings.repeat.desc": "Nic nevybráno: zazvoní jednou",
@@ -12,6 +19,9 @@
   "alarm.settings.time.label": "Čas",
   "alarm.settings.volume.label": "Hlasitost",
   "alarm.settings.whileRunning": "Budíky zvoní, jen když běží Themia. Budík, jehož čas nastane, když počítač spí, zazvoní po probuzení, pokud je to do pěti minut.",
+  "alarm.snoozeFor": "Odložit o {duration}",
+  "alarm.snoozed": "Odloženo",
+  "alarm.snoozedFirst": "Odloženo, poprvé zvonil v {time}",
   "alarm.switchOff": "Vypnout {name}",
   "alarm.switchOn": "Zapnout {name}"
 }

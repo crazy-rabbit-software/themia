@@ -1,11 +1,4 @@
 {
-  "$englishOnly": [
-    "notifications.byApp",
-    "notifications.part.title",
-    "notifications.part.subtitle",
-    "notifications.part.end",
-    "notifications.head.count"
-  ],
   "panels.notifications.allow": "Allow",
   "panels.notifications.clearAll": "Clear all",
   "panels.notifications.clearApp": "Clear all from {app}",

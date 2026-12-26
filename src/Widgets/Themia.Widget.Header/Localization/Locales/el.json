@@ -1,2 +1,10 @@
 {
+  "header.label": "Επικεφαλίδα",
+  "header.desc": "Ένας τίτλος πάνω από τα γραφικά στοιχεία σου",
+  "header.title": "Τίτλος",
+  "header.titleDefault": "Τίτλος",
+  "header.caption": "Λεζάντα",
+  "header.icon": "Εικονίδιο",
+  "header.noIcon": "Κανένα",
+  "header.sampleTitle": "Η ημέρα μου"
 }

@@ -1,8 +1,12 @@
 {
   "widgetPrefs.updates.weather": "የአየር ሁኔታ",
   "widgetPrefs.updates.markets": "አክሲዮኖች",
-  "widgetPrefs.updates.feeds": "የዜና ምግቦች",
+  "widgetPrefs.updates.feeds": "የዜና መጋቢዎች",
   "widgetPrefs.updates.accounts": "ደብዳቤ፣ ቀን መቁጠሪያዎችና ተግባራት",
+  "widgetPrefs.updates.allWeather": "ሁሉም የአየር ሁኔታ ዊጀቶች",
+  "widgetPrefs.updates.allMarkets": "ሁሉም የአክሲዮን ዊጀቶች",
+  "widgetPrefs.updates.allFeeds": "ሁሉም የዜና መጋቢ ዊጀቶች",
+  "widgetPrefs.updates.allAccounts": "ሁሉም የደብዳቤ፣ የቀን መቁጠሪያ እና የተግባር ዊጀቶች",
   "widgetPrefs.updates.everyHours": {
     "one": "በየ{count} ሰዓቱ",
     "other": "በየ{count} ሰዓቱ"

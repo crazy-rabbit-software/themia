@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "المحول",
+  "networkAdapter.automatic": "تلقائي",
+  "networkAdapter.notConnected": "{adapter} (غير متصل)",
+  "networkAdapter.gone": "{adapter} غير متصل",
+  "networkAdapter.goneUnnamed": "المحول المختار غير متصل",
+  "networkAdapter.unnamed": "محول"
+}

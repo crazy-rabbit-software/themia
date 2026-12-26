@@ -6,5 +6,16 @@
   "details.settings.processes.sort.cpu": "પ્રોસેસર",
   "details.settings.processes.sort.label": "આ પ્રમાણે ક્રમ",
   "details.processes.colMemory": "મેમરી",
-  "details.settings.processes.sort.memory": "મેમરી"
+  "details.settings.processes.sort.memory": "મેમરી",
+  "details.processes.endTask": "કાર્ય સમાપ્ત કરો",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count} પ્રક્રિયા",
+    "other": "{count} પ્રક્રિયાઓ"
+  },
+  "details.processes.colProgram": "પ્રોગ્રામ",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "પ્રક્રિયાઓ",
+  "details.processes.endDenied": "Windows એ {name} ને સમાપ્ત કરવા દીધું નહીં",
+  "details.processes.endDeniedWhy": "તે સિસ્ટમ, સુરક્ષિત કે ઍડમિનિસ્ટ્રેટર પ્રક્રિયા છે, જેને ફક્ત ઍડમિનિસ્ટ્રેટર તરીકે ચલાવેલું ટાસ્ક મેનેજર સમાપ્ત કરી શકે છે."
 }

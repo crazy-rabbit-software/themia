@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "ಏನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ"
+  "drives.nothing": "ಏನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ",
+  "drives.head.almostFull": {
+    "one": "{count} ಬಹುತೇಕ ತುಂಬಿದೆ",
+    "other": "{count} ಬಹುತೇಕ ತುಂಬಿವೆ"
+  },
+  "drives.head.full": {
+    "one": "{count} ತುಂಬಿದೆ",
+    "other": "{count} ತುಂಬಿವೆ"
+  },
+  "drives.row.free": "{space} ಖಾಲಿ",
+  "drives.row.full": "{percent} ತುಂಬಿದೆ",
+  "drives.row.disc": "ಡಿಸ್ಕ್, {size}",
+  "drives.row.reading": "ಓದುವಿಕೆ {rate}",
+  "drives.row.writing": "ಬರೆಯುವಿಕೆ {rate}",
+  "drives.col.full": "ತುಂಬಿದೆ",
+  "drives.col.size": "ಗಾತ್ರ",
+  "drives.list.label": "ಡ್ರೈವ್‌ಗಳು",
+  "drives.list.desc": "PC ಯ ಡಿಸ್ಕ್‌ಗಳು, ಪ್ರತಿಯೊಂದೂ ಅದರ ಸ್ಥಳದೊಂದಿಗೆ",
+  "drives.list.none": "ತೋರಿಸಲು ಯಾವುದೇ ಡ್ರೈವ್ ಇಲ್ಲ",
+  "drives.list.short": "ಡ್ರೈವ್‌ಗಳಿಲ್ಲ",
+  "drives.sticks.label": "USB ಸ್ಟಿಕ್‌ಗಳು",
+  "drives.sticks.desc": "ಸಂಪರ್ಕಗೊಂಡ ಪ್ರತಿ USB ಸ್ಟಿಕ್, ಕಾರ್ಡ್ ಮತ್ತು ಬಾಹ್ಯ ಡಿಸ್ಕ್, ಹೊರತೆಗೆಯುವ ಬಟನ್‌ನೊಂದಿಗೆ",
+  "drives.shares.label": "ನೆಟ್‌ವರ್ಕ್ ಡ್ರೈವ್‌ಗಳು",
+  "drives.shares.desc": "ಮ್ಯಾಪ್ ಮಾಡಿದ ಪ್ರತಿ ನೆಟ್‌ವರ್ಕ್ ಡ್ರೈವ್, ಅದರ ಸ್ಥಳದೊಂದಿಗೆ ಅಥವಾ ಅದನ್ನು ಏಕೆ ತಲುಪಲಾಗದು ಎಂಬುದರೊಂದಿಗೆ",
+  "drives.shares.none": "ನೆಟ್‌ವರ್ಕ್ ಡ್ರೈವ್ ಇಲ್ಲ",
+  "drives.shows": "ತೋರಿಸುವುದು"
 }

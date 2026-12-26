@@ -7,5 +7,18 @@
   "widgetsA.catalog.contacts.description": "Lidé z tvých adresářů Microsoft a CardDAV",
   "widgetsA.contacts.none": "Žádné kontakty",
   "widgetsA.contacts.readFailed": "Kontakty se nepodařilo načíst. Podívej se do themia.log.",
-  "contacts.setup.sentence": "Přidej účet, ať se zobrazí tvoje kontakty"
+  "contacts.setup.sentence": "Přidej účet, ať se zobrazí tvoje kontakty",
+  "contacts.setup.person": "Vyber osobu",
+  "contacts.part.role": "Pozice",
+  "contacts.part.company": "Firma",
+  "contacts.pick": "Nikdo není vybraný",
+  "contacts.single.label": "Kontakt",
+  "contacts.single.desc": "Jedna osoba, kterou si vybereš, k napsání nebo zavolání",
+  "contacts.write": "Napsat",
+  "contacts.noWays": "Bez telefonu a e-mailu",
+  "contacts.head.people": {
+    "one": "{count} osoba",
+    "few": "{count} osoby",
+    "other": "{count} osob"
+  }
 }

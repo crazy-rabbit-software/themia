@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "سهام",
   "widgetPrefs.updates.feeds": "خوراک‌های خبری",
   "widgetPrefs.updates.accounts": "ایمیل، تقویم‌ها و کارها",
+  "widgetPrefs.updates.allWeather": "همه ویجت‌های آب‌وهوا",
+  "widgetPrefs.updates.allMarkets": "همه ویجت‌های سهام",
+  "widgetPrefs.updates.allFeeds": "همه ویجت‌های خوراک خبری",
+  "widgetPrefs.updates.allAccounts": "همه ویجت‌های ایمیل، تقویم و کارها",
   "widgetPrefs.updates.everyHours": {
     "one": "هر {count} ساعت",
     "other": "هر {count} ساعت"

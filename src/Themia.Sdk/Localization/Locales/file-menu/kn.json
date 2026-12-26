@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "ಯಾವಾಗಲೂ ಈ ಸಾಧನದಲ್ಲಿ ಇರಿಸು",
   "widgetsB.folder.moreOptions": "ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳನ್ನು ತೋರಿಸು",
   "widgetsB.folder.new": "ಹೊಸದು",
-  "ctxMenu.folder": "ಫೋಲ್ಡರ್"
+  "ctxMenu.folder": "ಫೋಲ್ಡರ್",
+  "shell.menu.editMode": "ಎಡಿಟ್ ಮೋಡ್",
+  "desktop.menu.pasteShortcut": "ಶಾರ್ಟ್‌ಕಟ್ ಅಂಟಿಸು",
+  "desktop.drop.copy": "ಇಲ್ಲಿಗೆ ನಕಲಿಸು",
+  "desktop.drop.move": "ಇಲ್ಲಿಗೆ ಸರಿಸು",
+  "desktop.drop.shortcuts": "ಇಲ್ಲಿ ಶಾರ್ಟ್‌ಕಟ್‌ಗಳನ್ನು ರಚಿಸು",
+  "desktop.menu.newShortcut": "ಶಾರ್ಟ್‌ಕಟ್",
+  "desktop.menu.displaySettings": "ಡಿಸ್‌ಪ್ಲೇ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+  "desktop.menu.personalise": "ವೈಯಕ್ತೀಕರಿಸು",
+  "desktop.menu.openInTerminal": "Terminal ನಲ್ಲಿ ತೆರೆ"
 }

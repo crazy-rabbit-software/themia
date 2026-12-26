@@ -1,0 +1,5 @@
+{
+  "links.secondsAgo": "sek {count} zilizopita",
+  "links.minutesAgo": "dak {count} zilizopita",
+  "links.dayAndTime": "{day}, {time}"
+}

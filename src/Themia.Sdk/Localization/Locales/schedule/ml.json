@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "ദിവസം മുഴുവൻ",
+  "schedule.birthday": "{name}-ന്റെ ജന്മദിനം",
+  "schedule.calendar": "{name} കലണ്ടർ",
+  "schedule.days": {
+    "one": "{count} ദിവസം",
+    "other": "{count} ദിവസം"
+  },
+  "schedule.doneAt": "{time}-ന് കഴിയും",
+  "schedule.ended": "അവസാനിച്ചു",
+  "schedule.events": {
+    "one": "{count} ഇവന്റ്",
+    "other": "{count} ഇവന്റുകൾ"
+  },
+  "schedule.free": "{time} ഒഴിവ്",
+  "schedule.freeUntil": "{time} വരെ ഒഴിവ്",
+  "schedule.in": "{duration} കഴിഞ്ഞ്",
+  "schedule.join": "ചേരുക",
+  "schedule.left": "{count} ബാക്കി",
+  "schedule.now": "ഇപ്പോൾ",
+  "schedule.nowLeft": "ഇപ്പോൾ, {time} ബാക്കി",
+  "schedule.overlaps": "ഒരേ സമയത്ത് മറ്റൊന്ന്",
+  "schedule.overlapsShort": "ഒരേ സമയം",
+  "schedule.turns": "{name}-ന് {age} വയസ്സാകുന്നു",
+  "schedule.until": "{day} വരെ"
+}

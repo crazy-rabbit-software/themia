@@ -38,5 +38,6 @@
   "shell.accounts.stats.synced": "{time} ਸਿੰਕ ਕੀਤਾ",
   "shell.accounts.stats.neverSynced": "ਹਾਲੇ ਸਿੰਕ ਨਹੀਂ ਕੀਤਾ",
   "shell.accounts.stats.nothing": "ਇਸ PC ਉੱਤੇ ਹਾਲੇ ਕੁਝ ਵੀ ਸਟੋਰ ਨਹੀਂ ਹੈ",
+  "shell.accounts.stats.off": "ਸਿੰਕ ਨਹੀਂ ਹੁੰਦਾ। ਜੋ ਸਟੋਰ ਹੈ, ਉਹ ਇਸ PC ਉੱਤੇ ਹੀ ਰਹਿੰਦਾ ਹੈ",
   "shell.accounts.reconnect": "ਦੁਬਾਰਾ ਸਾਈਨ ਇਨ ਕਰੋ"
 }

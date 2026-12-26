@@ -2,16 +2,22 @@
   "common.cut": "ตัด",
   "common.paste": "วาง",
   "notes.deleteTitle": "ลบบันทึกย่อ",
+  "notes.deleted": "บันทึกย่อนี้ถูกลบแล้ว",
+  "notes.deletedShort": "ถูกลบแล้ว",
+  "notes.edited": "แก้ไข {when}",
+  "notes.editedYesterday": "แก้ไขเมื่อวาน",
+  "notes.notSavedTrying": "ยังไม่ได้บันทึก กำลังลองอีกครั้ง",
   "notes.namePlaceholder": "ชื่อบันทึกย่อ",
   "notes.newName": "บันทึกย่อใหม่",
   "notes.newNote": "บันทึกย่อใหม่",
+  "notes.openLink": "เปิดลิงก์",
   "notes.placeholder": "พิมพ์บันทึกย่อของคุณที่นี่...",
   "widget.notes.fmt.bold": "ตัวหนา",
   "widget.notes.fmt.bullet": "รายการสัญลักษณ์แสดงหัวข้อย่อย",
   "widget.notes.fmt.code": "โค้ด",
   "widget.notes.fmt.italic": "ตัวเอียง",
   "widget.notes.fmt.numbered": "รายการลำดับเลข",
-  "widget.notes.fmt.quote": "คำพูด",
+  "widget.notes.fmt.quote": "ข้อความอ้างอิง",
   "widget.notes.fmt.strike": "ขีดทับ",
   "widget.notes.fmt.task": "รายการงาน",
   "widget.notes.label": "บันทึกย่อ",
@@ -23,12 +29,20 @@
   "widgetsC.notes.editor.headingTip": "หัวเรื่อง (H1, H2, H3, เนื้อความ)",
   "widgetsC.notes.editor.redo": "ทำซ้ำ",
   "widgetsC.notes.editor.undo": "เลิกทำ",
+  "widgetsC.notes.moreOptions": "ตัวเลือกเพิ่มเติม",
   "widgetsC.notes.renameEllipsis": "เปลี่ยนชื่อ…",
   "widgetsC.notes.settings.clear.confirmBody": "ทุกอย่างที่เขียนไว้จะถูกลบ การดำเนินการนี้ไม่สามารถเลิกทำได้",
+  "widgetsC.notes.settings.clear.nothing": "บันทึกย่อว่างเปล่า",
   "widgetsC.notes.settings.clear.label": "ล้างบันทึกย่อ",
   "widgetsC.notes.settings.noNotes": "ยังไม่มีบันทึกย่อบนพีซีเครื่องนี้",
   "widgetsC.notes.settings.note": "บันทึกย่อ",
   "widgetsC.notes.settings.shownDeleted": "บันทึกย่อที่วิดเจ็ตนี้แสดงถูกลบแล้ว เลือกบันทึกย่ออื่น หรือสร้างบันทึกย่อใหม่",
   "widgetsC.notes.unavailable": "บันทึกย่อไม่พร้อมใช้งาน",
-  "widgetsC.notes.unreadable": "ไม่สามารถอ่านบันทึกย่อนี้ได้"
+  "widgetsC.notes.unreadable": "ไม่สามารถอ่านบันทึกย่อนี้ได้",
+  "notes.left": {
+    "other": "เหลือ {count}"
+  },
+  "notes.head.count": {
+    "other": "{count} บันทึกย่อ"
+  }
 }

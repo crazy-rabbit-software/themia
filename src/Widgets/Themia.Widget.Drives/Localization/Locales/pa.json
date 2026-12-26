@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "ਕੁਝ ਵੀ ਲੱਗਿਆ ਨਹੀਂ"
+  "drives.nothing": "ਕੁਝ ਵੀ ਲੱਗਿਆ ਨਹੀਂ",
+  "drives.head.almostFull": {
+    "one": "{count} ਲਗਭਗ ਭਰੀ",
+    "other": "{count} ਲਗਭਗ ਭਰੀਆਂ"
+  },
+  "drives.head.full": {
+    "one": "{count} ਭਰੀ",
+    "other": "{count} ਭਰੀਆਂ"
+  },
+  "drives.row.free": "{space} ਖਾਲੀ",
+  "drives.row.full": "{percent} ਭਰੀ",
+  "drives.row.disc": "ਡਿਸਕ, {size}",
+  "drives.row.reading": "ਪੜ੍ਹ ਰਹੀ {rate}",
+  "drives.row.writing": "ਲਿਖ ਰਹੀ {rate}",
+  "drives.col.full": "ਭਰੀ",
+  "drives.col.size": "ਆਕਾਰ",
+  "drives.list.label": "ਡਰਾਈਵਾਂ",
+  "drives.list.desc": "PC ਦੀਆਂ ਡਿਸਕਾਂ ਅਤੇ CD/DVD, ਹਰ ਇੱਕ ਦੀ ਥਾਂ ਨਾਲ",
+  "drives.list.none": "ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਡਰਾਈਵ ਨਹੀਂ",
+  "drives.list.short": "ਕੋਈ ਡਰਾਈਵ ਨਹੀਂ",
+  "drives.sticks.label": "USB ਸਟਿੱਕਾਂ",
+  "drives.sticks.desc": "ਲੱਗੀ ਹੋਈ ਹਰ USB ਸਟਿੱਕ, ਕਾਰਡ ਅਤੇ ਬਾਹਰੀ ਡਿਸਕ, ਬਾਹਰ ਕੱਢਣ ਦੇ ਬਟਨ ਨਾਲ",
+  "drives.shares.label": "ਨੈੱਟਵਰਕ ਡਰਾਈਵਾਂ",
+  "drives.shares.desc": "ਹਰ ਮੈਪ ਕੀਤੀ ਨੈੱਟਵਰਕ ਡਰਾਈਵ, ਇਸਦੀ ਥਾਂ ਨਾਲ ਜਾਂ ਇਸ ਤੱਕ ਕਿਉਂ ਨਹੀਂ ਪਹੁੰਚਿਆ ਜਾ ਸਕਦਾ",
+  "drives.shares.none": "ਕੋਈ ਨੈੱਟਵਰਕ ਡਰਾਈਵ ਨਹੀਂ",
+  "drives.shows": "ਦਿਖਾਉਂਦਾ ਹੈ"
 }

@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "ದಿನಗಳು · ಗಂಟೆಗಳು · ನಿಮಿ · ಸೆಕೆಂ",
   "widgetsA.countdown.fullDateTime": "{date}, {time} ಕ್ಕೆ",
   "widgetsA.countdown.justNow": "ಈಗಷ್ಟೇ",
+  "widgetsA.countdown.menu.date": "ದಿನಾಂಕ",
+  "widgetsA.countdown.menu.nameTooLong": "ಹೆಚ್ಚೆಂದರೆ {max} ಅಕ್ಷರಗಳು",
+  "widgetsA.countdown.menu.time": "ಸಮಯ",
   "widgetsA.countdown.settings.format.label": "ಸ್ವರೂಪ",
   "widgetsA.countdown.settings.name.label": "ಹೆಸರು",
   "widgetsA.countdown.untitled": "ಶೀರ್ಷಿಕೆ ಇಲ್ಲ"

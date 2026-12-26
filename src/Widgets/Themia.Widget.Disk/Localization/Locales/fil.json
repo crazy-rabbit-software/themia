@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "Mga pagbasa at pagsulat sa disk bawat segundo",
-  "widgetsA.catalog.disk.label": "Disk"
+  "widgetsA.catalog.disk.label": "Disk",
+  "widgetsA.catalog.diskRead.description": "Mga pagbasa ng isang drive bawat segundo",
+  "widgetsA.catalog.diskRead.label": "Pagbasa sa disk",
+  "widgetsA.catalog.diskWrite.description": "Mga pagsulat ng isang drive bawat segundo",
+  "widgetsA.catalog.diskWrite.label": "Pagsulat sa disk",
+  "disk.readMark": "R",
+  "disk.writeMark": "W"
 }

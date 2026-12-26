@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "નિષ્ક્રિય",
+  "networkAdapters.row.link": "{speed} લિંક",
+  "networkAdapters.row.inUse": "{percent} વપરાશમાં",
+  "networkAdapters.row.session": "આ સત્રમાં {moved}",
+  "networkAdapters.col.adapter": "ઍડૅપ્ટર",
+  "networkAdapters.col.received": "પ્રાપ્ત",
+  "networkAdapters.col.sent": "મોકલેલ",
+  "networkAdapters.label": "નેટવર્ક ઍડૅપ્ટર",
+  "networkAdapters.desc": "દરેક ઍડૅપ્ટરનો દર, સરનામું અને લિંક સ્પીડ"
 }

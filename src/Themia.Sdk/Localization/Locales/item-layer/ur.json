@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "آئٹمز کا پس منظر",
   "shell.items.text": "آئٹم کے متن کا رنگ",
   "shell.fill.transparent": "شفاف",
   "shell.fill.opacity": "غیر شفافیت",
-  "shell.fill.withOpacity": "{colour}، {percent}"
+  "shell.fill.withOpacity": "{colour}، {percent}",
+  "shell.fill.image": "پس منظر کی تصویر",
+  "shell.fill.imageChoose": "تصویر منتخب کریں…",
+  "shell.fill.imageRemove": "تصویر ہٹائیں",
+  "shell.ground.card": "کارڈ",
+  "shell.ground.needsCard": "اس کے لیے لے آؤٹ ٹیب پر پس منظر کا “کارڈ” ہونا ضروری ہے",
+  "shell.ground.noCards": "ویجیٹ کا پس منظر شفاف ہے: کوئی کارڈ نہیں ہے"
 }

@@ -2,7 +2,7 @@
   "settingsAccounts.ownServer": "Указати сервер самостійно",
   "settingsAccounts.test": "Перевірити з’єднання",
   "settingsAccounts.connectedTo": "Підключено до {host}.",
-  "settingsAccounts.noServer": "Themia не знає сервера для {domain}. Укажи його сам.",
-  "settingsAccounts.davAddress": "Введи веб-адресу сервера, наприклад https://cloud.example.com.",
+  "settingsAccounts.noServer": "Themia не знає сервера для {domain}. Укажи його вручну.",
+  "settingsAccounts.davAddress": "Введи вебадресу сервера, наприклад https://cloud.example.com.",
   "settingsAccounts.enterAddress": "Введи адресу електронної пошти та її пароль."
 }

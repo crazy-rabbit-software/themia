@@ -2,7 +2,19 @@
   "mixer.cfg.activeLabel": "Àwọn áàpù tó ń dún báyìí nìkan",
   "mixer.cfg.iconsLabel": "Àwọn àmì áàpù",
   "mixer.cfg.systemLabel": "Ohùn sístẹ́mù",
+  "mixer.countPlaying": {
+    "other": "{count} ń dún"
+  },
   "mixer.empty": "Kò sí áàpù tó ń dún",
+  "mixer.head.playing": {
+    "other": "áàpù {count} ń dún"
+  },
+  "mixer.noOutput": "Kò sí ìjáde",
+  "mixer.noSound": "Kò sí ohùn",
+  "mixer.noneShort": "Kò sí áàpù tó ń dún",
+  "mixer.notAvailable": "Kò sí",
+  "mixer.notConnected": "Kò sopọ̀",
+  "mixer.playingWord": "ó ń dún",
   "mixer.systemSounds": "Ohùn sístẹ́mù",
   "mixer.unknownApp": "Áàpù àìmọ̀",
   "widgetsA.catalog.mixer.description": "Ìwọ̀n ohùn fún áàpù kọ̀ọ̀kan tó ń dún",
@@ -10,7 +22,7 @@
   "widgetsB.mixer.deviceMissing": "{device} kò sopọ̀",
   "widgetsB.mixer.noDevice": "Kò sí ẹ̀rọ ìjáde",
   "widgetsB.mixer.notPlaying": "{name} (kò dún)",
-  "widgetsB.mixer.unavailable": "Ohùn kò sí lárọ̀wọ́tó",
+  "widgetsB.mixer.unavailable": "Ohùn kò sí ní àrọ́wọ́tó",
   "widgetsB.settings.mixer.groupByApp.label": "Ìlà kan fún áàpù kọ̀ọ̀kan",
   "widgetsB.settings.mixer.note": "Tẹ àdàpọ̀ ohùn, lẹ́yìn náà ↑ àti ↓ yan ìlà kan, ← àti → yí i padà, M pa ohùn."
 }

@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "경로",
   "folderMenu.shellFailed": "Windows에서 이 항목에 대해 해당 작업을 수행할 수 없습니다.",
   "folderMenu.zipFailed": "ZIP 파일을 만들 수 없습니다.",
   "folder.colModified": "수정한 날짜",
@@ -23,7 +24,7 @@
     "other": "항목 {count}개를 휴지통으로 이동할까요?"
   },
   "widgetsB.folder.recycleOne": "\"{name}\"을(를) 휴지통으로 이동할까요?",
-  "widgetsB.folder.reverseTip": "순서 바꾸기",
+  "widgetsB.folder.reverseTip": "역순으로 정렬",
   "widgetsB.folder.selectAll": "모두 선택",
   "widgetsB.folder.showHiddenItems": "숨긴 항목 표시",
   "widgetsB.folder.up": "위로",
@@ -36,9 +37,61 @@
   "widgetsB.settings.folder.reverse.label": "역순",
   "widgetsB.settings.folder.sortBy.label": "정렬 기준",
   "recentFiles.remove": "목록에서 제거",
+  "fileList.dateOpened": "연 날짜",
+  "fileList.colOpened": "연 날짜",
   "recentFiles.desc": "마지막으로 연 파일",
   "recentFiles.empty": "최근에 연 항목 없음",
   "recentFiles.label": "최근 파일",
   "recentFiles.unreadable": "Windows 최근 항목을 읽을 수 없음",
-  "fileQuery.subfolders": "하위 폴더 포함"
+  "recentFiles.source": "Windows에 마지막으로 연 항목으로 표시되는 파일",
+  "fileQuery.label": "파일 쿼리",
+  "fileQuery.desc": "선택한 폴더에서 이름이 패턴과 일치하는 파일(예: 모든 .pptx)",
+  "fileQuery.setup": "찾을 위치와 표시할 파일을 선택하세요",
+  "fileQuery.setup.folders": "찾을 폴더를 선택하세요",
+  "fileQuery.setup.files": "표시할 파일을 지정하세요(예: *.pptx)",
+  "fileQuery.lookIn": "찾을 위치",
+  "fileQuery.lookIn.empty": "아직 폴더 없음",
+  "fileQuery.lookIn.add": "폴더 추가…",
+  "fileQuery.files": "파일",
+  "fileQuery.files.empty": "표시할 파일을 입력하세요(예: *.pptx)",
+  "fileQuery.files.invalid": "파일 이름에는 \\ / : \" < > |를 사용할 수 없습니다",
+  "fileQuery.files.tooMany": "패턴은 최대 20개입니다",
+  "fileQuery.files.tooLong": "최대 400자입니다",
+  "fileQuery.failed": "검색하지 못했습니다",
+  "fileQuery.nothing": "일치하는 파일 없음",
+  "fileQuery.nothing.capped": "검색 한도에 도달할 때까지 일치하는 파일 없음",
+  "fileQuery.capped": "검색이 한도에 도달했습니다. 파일이 더 있을 수 있습니다",
+  "fileQuery.capped.tip": "검색은 파일 5,000개 또는 폴더 20,000개에서 끝납니다. 폴더 수를 줄이거나 파일 이름을 더 구체적으로 지정하세요.",
+  "fileQuery.more": {
+    "other": "파일 {count}개 더"
+  },
+  "fileQuery.missing": {
+    "other": "폴더 {count}개를 찾을 수 없음"
+  },
+  "fileQuery.missing.tip": "찾을 폴더 중 하나가 지금 없습니다. 표시된 파일은 다른 폴더의 파일입니다.",
+  "fileQuery.subfolders": "하위 폴더 포함",
+  "folder.changedToday": {
+    "other": "오늘 {files}개 변경됨"
+  },
+  "folder.empty": "이 폴더는 비어 있습니다",
+  "folder.items": {
+    "other": "항목 {items}개"
+  },
+  "folder.items.many": "항목 {count}개 이상",
+  "folder.items.none": "비어 있음",
+  "folder.choose": "폴더 선택",
+  "folder.notFound": "{folder} 폴더를 찾을 수 없습니다",
+  "fileQuery.inFolder": "{files} · {folder}",
+  "fileQuery.inFolders": {
+    "other": "폴더 {count}개에 {files}"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint 파일",
+  "fileQuery.kind.excel": "Excel 파일",
+  "fileQuery.kind.word": "Word 파일",
+  "fileQuery.kind.pdf": "PDF 파일",
+  "fileQuery.kind.text": "텍스트 파일",
+  "fileQuery.kind.jpg": "JPG 파일",
+  "fileQuery.kind.png": "PNG 파일",
+  "fileQuery.kind.other": "{extension} 파일",
+  "fileQuery.missing.one": "{folder}을(를) 찾을 수 없습니다"
 }

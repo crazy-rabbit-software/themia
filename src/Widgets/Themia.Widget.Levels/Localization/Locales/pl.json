@@ -1,4 +1,8 @@
 {
+  "volume.noOutput": "Brak wyjścia",
+  "volume.notAvailable": "Niedostępne",
+  "volume.notConnected": "Nie podłączono",
+  "volume.sound": "Dźwięk",
   "widget.volume.label": "Głośność",
   "widgetsA.catalog.volume.description": "Głośność główna i wyciszenie",
   "widgetsC.volume.noDevice": "Brak urządzenia wyjściowego",
@@ -6,10 +10,13 @@
   "widgetsC.volume.settings.allow.label": "Zezwalaj na zmiany",
   "widgetsC.volume.settings.keysNote": "Kliknij kafelek, potem strzałki lub + i −; M wycisza.",
   "widgetsC.volume.unavailable": "Dźwięk jest niedostępny",
+  "brightness.noScreen": "Brak ekranu",
+  "brightness.noScreenToDim": "Brak ekranu do ściemnienia",
+  "brightness.screen": "Ekran",
   "panels.brightness.all": "Wszystkie ekrany",
   "panels.brightness.desc": "Jeden suwak jasności ekranu",
   "panels.brightness.label": "Jasność",
-  "panels.brightness.none": "Brak jasności ekranu do ustawienia",
+  "panels.brightness.none": "Nie można ustawić jasności żadnego ekranu",
   "panels.brightness.own": "Tylko ekran, na którym jest",
   "panels.brightness.ownNone": "Nie można ustawić jasności tego ekranu",
   "panels.brightness.screensLabel": "Ściemniane ekrany"

@@ -1,5 +1,17 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "drives.drive.desc": "Ruang dan sistem fail satu pemacu, termasuk pemacu yang dipetakan",
-  "drives.drive.label": "Pemacu"
+  "drives.drive.label": "Pemacu",
+  "drives.usbStick.label": "Pemacu kilat USB",
+  "drives.usbStick.desc": "Satu pemacu kilat USB, kad atau cakera luaran: ruangnya, dengan Keluarkan",
+  "drives.networkDrive.label": "Pemacu rangkaian",
+  "drives.networkDrive.desc": "Satu pemacu rangkaian yang dipetakan: ruangnya, atau sebab ia tidak dapat dicapai",
+  "drives.nothingPlugged": "Tiada apa-apa dipalamkan",
+  "drives.noShare": "Tiada pemacu rangkaian",
+  "drives.first": "Yang pertama ada",
+  "drives.shows": "Menunjukkan",
+  "drive.lead.free": "{space} kosong",
+  "drive.context.of": "daripada {space}",
+  "drive.used.alone": "digunakan",
+  "drive.context.used": "{space} digunakan"
 }

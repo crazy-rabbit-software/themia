@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "Her zaman bu cihazda tut",
   "widgetsB.folder.moreOptions": "Daha fazla seçenek göster",
   "widgetsB.folder.new": "Yeni",
-  "ctxMenu.folder": "Klasör"
+  "ctxMenu.folder": "Klasör",
+  "shell.menu.editMode": "Düzenleme modu",
+  "desktop.menu.pasteShortcut": "Kısayol yapıştır",
+  "desktop.drop.copy": "Buraya kopyala",
+  "desktop.drop.move": "Buraya taşı",
+  "desktop.drop.shortcuts": "Burada kısayollar oluştur",
+  "desktop.menu.newShortcut": "Kısayol",
+  "desktop.menu.displaySettings": "Ekran ayarları",
+  "desktop.menu.personalise": "Kişiselleştir",
+  "desktop.menu.openInTerminal": "Terminal'de aç"
 }

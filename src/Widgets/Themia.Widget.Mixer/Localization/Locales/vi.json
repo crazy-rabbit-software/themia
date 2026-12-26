@@ -2,7 +2,19 @@
   "mixer.cfg.activeLabel": "Chỉ ứng dụng đang phát",
   "mixer.cfg.iconsLabel": "Biểu tượng ứng dụng",
   "mixer.cfg.systemLabel": "Âm thanh hệ thống",
+  "mixer.countPlaying": {
+    "other": "{count} đang phát"
+  },
   "mixer.empty": "Không có ứng dụng nào đang phát âm thanh",
+  "mixer.head.playing": {
+    "other": "{count} ứng dụng đang phát"
+  },
+  "mixer.noOutput": "Không có đầu ra",
+  "mixer.noSound": "Không có âm thanh",
+  "mixer.noneShort": "Không có ứng dụng nào đang phát",
+  "mixer.notAvailable": "Không khả dụng",
+  "mixer.notConnected": "Chưa kết nối",
+  "mixer.playingWord": "đang phát",
   "mixer.systemSounds": "Âm thanh hệ thống",
   "mixer.unknownApp": "Ứng dụng không xác định",
   "widgetsA.catalog.mixer.description": "Âm lượng cho từng ứng dụng phát âm thanh",

@@ -1,0 +1,30 @@
+{
+  "schedule.allDay": "весь день",
+  "schedule.birthday": "День рождения: {name}",
+  "schedule.calendar": "Календарь «{name}»",
+  "schedule.days": {
+    "one": "{count} день",
+    "few": "{count} дня",
+    "many": "{count} дней",
+    "other": "{count} дня"
+  },
+  "schedule.doneAt": "выполнено в {time}",
+  "schedule.ended": "завершено",
+  "schedule.events": {
+    "one": "{count} событие",
+    "few": "{count} события",
+    "many": "{count} событий",
+    "other": "{count} события"
+  },
+  "schedule.free": "свободно {time}",
+  "schedule.freeUntil": "свободно до {time}",
+  "schedule.in": "через {duration}",
+  "schedule.join": "Присоединиться",
+  "schedule.left": "осталось: {count}",
+  "schedule.now": "сейчас",
+  "schedule.nowLeft": "Сейчас, осталось {time}",
+  "schedule.overlaps": "Пересекается",
+  "schedule.overlapsShort": "пересекается",
+  "schedule.turns": "{name}: исполняется {age}",
+  "schedule.until": "до: {day}"
+}

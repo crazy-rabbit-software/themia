@@ -13,7 +13,7 @@
   "widgetsB.email.imapNoWebPage": "Pesan server email (IMAP) tidak punya halaman web untuk dibuka. Gunakan Balas, atau aplikasi email Anda.",
   "widgetsB.email.markRead": "Tandai sudah dibaca",
   "widgetsB.email.markUnread": "Tandai belum dibaca",
-  "widgetsB.email.moveToJunk": "Pindahkan ke Sampah",
+  "widgetsB.email.moveToJunk": "Pindahkan ke Email Sampah",
   "widgetsB.email.noReplyAddress": "Tidak ada alamat untuk dibalas.",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Tambahkan akun untuk menampilkan email Anda",

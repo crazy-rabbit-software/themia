@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "單一磁碟機的空間與檔案系統，也包括對應的磁碟機",
-  "drives.drive.label": "磁碟機"
+  "drives.drive.label": "磁碟機",
+  "drives.usbStick.label": "USB 隨身碟",
+  "drives.usbStick.desc": "一個 USB 隨身碟、記憶卡或外接磁碟：顯示空間，並可退出",
+  "drives.networkDrive.label": "網路磁碟機",
+  "drives.networkDrive.desc": "一個對應的網路磁碟機：顯示空間，或無法連上的原因",
+  "drives.nothingPlugged": "未插入任何裝置",
+  "drives.noShare": "沒有網路磁碟機",
+  "drives.first": "第一個可用的",
+  "drives.shows": "顯示",
+  "drive.lead.free": "可用 {space}",
+  "drive.context.of": "共 {space}",
+  "drive.used.alone": "已使用",
+  "drive.context.used": "已使用 {space}"
 }

@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "Taskar widget",
+  "widgetGallery.categories": "Rukunoni",
+  "widgetGallery.results": "Sakamako",
+  "widgetGallery.hint": "Danna ko ja widget don ƙara shi",
+  "widgetGallery.hintShort": "Danna ko ja don ƙarawa",
+  "widgetGallery.cards": "Katuna",
+  "widgetGallery.edit": "Gyara taska",
+  "widgetGallery.editDone": "Gama gyarawa",
+  "widgetGallery.editSave": "Ajiye",
+  "widgetGallery.editUndo": "Soke",
+  "widgetGallery.editRedo": "Maimaita",
+  "widgetGallery.editAddColumn": "Ƙara ginshiƙi",
+  "widgetGallery.editRemoveColumn": "Cire ginshiƙi",
+  "widgetGallery.editColumnEdge": "Ja don saita faɗin ginshiƙi",
+  "widgetGallery.editColumnWidth": "Faɗin ginshiƙi a tubala",
+  "widgetGallery.editNarrower": "Rage faɗi da tubali ɗaya",
+  "widgetGallery.editWider": "Ƙara faɗi da tubali ɗaya",
+  "widgetGallery.editBlocks": {
+    "one": "Tubali {count}",
+    "other": "Tubala {count}"
+  },
+  "widgetGallery.editAddSection": "Ƙara sashe",
+  "widgetGallery.editRemoveSection": "Cire sashe",
+  "widgetGallery.editSectionUp": "Matsar da sashe sama",
+  "widgetGallery.editSectionDown": "Matsar da sashe ƙasa",
+  "widgetGallery.editTitle": "Taken sashe",
+  "widgetGallery.editAddWidget": "Ƙara widget",
+  "widgetGallery.editRemoveWidget": "Cire widget",
+  "widgetGallery.editResize": "Ja don sauya girma",
+  "widgetGallery.editNotPlaced": "Ba a sanya ba tukuna",
+  "widgetGallery.editUnsaved": {
+    "one": "Ba a ajiye shafi {count} ba",
+    "other": "Ba a ajiye shafuka {count} ba"
+  },
+  "widgetGallery.editSaved": "An ajiye",
+  "widgetGallery.editNoSource": "Babu lambar tushe a wannan kwamfuta"
+}

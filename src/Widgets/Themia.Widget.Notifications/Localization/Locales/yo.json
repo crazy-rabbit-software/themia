@@ -6,13 +6,20 @@
   "panels.notifications.desc": "Àwọn ìfitónilétí Windows, tí a kó jọ ní ìbámu pẹ̀lú áàpù",
   "panels.notifications.dismiss": "Mú kúrò",
   "panels.notifications.label": "Ìfitónilétí",
-  "panels.notifications.noAccess": "Kò sí àyè",
+  "panels.notifications.noAccess": "Kò sí ààyè",
   "panels.notifications.none": "Kò sí ìfitónilétí tuntun",
   "panels.notifications.notSupported": "Kò ní àtìlẹ́yìn",
   "panels.notifications.open": "Ṣí {app}",
   "panels.notifications.openSettings": "Ṣí ètò",
   "panels.notifications.unspecified": "Jẹ́ kí Themia ka àwọn ìfitónilétí rẹ",
   "panels.notifications.unsupported": "Ẹ̀dà Windows yìí kò ní àtòjọ ìfitónilétí tí a lè kà",
+  "notifications.byApp": "Kó jọ nípa áàpù",
+  "notifications.part.title": "Àkọlé",
+  "notifications.part.subtitle": "Ọ̀rọ̀",
+  "notifications.part.end": "Àkókò",
+  "notifications.head.count": {
+    "other": "ìfitónilétí {count}"
+  },
   "notifications.head.new": {
     "other": "{count} tuntun"
   },

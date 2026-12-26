@@ -1,5 +1,8 @@
 {
   "clipboard.clearHistory": "清除歷程記錄",
+  "clipboard.head.entries": {
+    "other": "{count} 個項目"
+  },
   "widgetsA.catalog.clipboard.description": "您最近複製的內容",
   "widgetsA.catalog.clipboard.label": "剪貼簿",
   "widgetsA.clipboard.clearConfirm.body": "此清單中的所有內容都會被清除。此動作無法復原，也不會變更剪貼簿目前的內容。",

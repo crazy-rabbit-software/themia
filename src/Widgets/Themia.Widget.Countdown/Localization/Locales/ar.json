@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "أيام · ساعات · دقائق · ثوانٍ",
   "widgetsA.countdown.fullDateTime": "{date} في {time}",
   "widgetsA.countdown.justNow": "الآن",
+  "widgetsA.countdown.menu.date": "التاريخ",
+  "widgetsA.countdown.menu.nameTooLong": "{max} حرفًا على الأكثر",
+  "widgetsA.countdown.menu.time": "الوقت",
   "widgetsA.countdown.settings.format.label": "التنسيق",
   "widgetsA.countdown.settings.name.label": "الاسم",
   "widgetsA.countdown.untitled": "بلا عنوان"

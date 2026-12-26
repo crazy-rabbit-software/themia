@@ -1,6 +1,7 @@
 {
   "widget.weatherCurrent.label": "날씨 요약",
   "widgetsA.catalog.weather.description": "현재 위치의 날씨",
+  "weatherNow.title": "날씨",
   "weatherNow.feelsLike": "체감 온도",
   "weatherNow.wind": "바람",
   "weatherNow.humidity": "습도",

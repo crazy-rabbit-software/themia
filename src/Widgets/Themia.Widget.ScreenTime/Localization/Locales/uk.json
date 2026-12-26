@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "Час використання"
+  "screenTime.desc": "Скільки часу ПК використовувався сьогодні порівняно з іншими днями",
+  "screenTime.label": "Час використання",
+  "screenTime.short": "Екран",
+  "screenTime.styleDays": "7 днів",
+  "screenTime.styleBar": "Смуга",
+  "screenTime.styleUsual": "7 днів і зазвичай",
+  "screenTime.styleMonth": "30 днів",
+  "screenTime.styleApps": "Дні з поділом за програмами"
 }

@@ -1,6 +1,7 @@
 {
   "widget.weatherCurrent.label": "Riepilogo meteo",
   "widgetsA.catalog.weather.description": "Il meteo dove ti trovi",
+  "weatherNow.title": "Meteo",
   "weatherNow.feelsLike": "Percepita",
   "weatherNow.wind": "Vento",
   "weatherNow.humidity": "Umidità",

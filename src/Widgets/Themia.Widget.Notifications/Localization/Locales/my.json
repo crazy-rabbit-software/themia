@@ -13,8 +13,15 @@
   "panels.notifications.openSettings": "ဆက်တင်များ ဖွင့်ရန်",
   "panels.notifications.unspecified": "Themia ကို သင့်အသိပေးချက်များ ဖတ်ခွင့်ပြုပါ",
   "panels.notifications.unsupported": "ဤ Windows ဗားရှင်းတွင် ဖတ်ရန် အသိပေးချက်စာရင်း မရှိပါ",
+  "notifications.byApp": "အက်ပ်အလိုက် အုပ်စုဖွဲ့ထား",
+  "notifications.part.title": "ခေါင်းစဉ်",
+  "notifications.part.subtitle": "စာ",
+  "notifications.part.end": "အချိန်",
+  "notifications.head.count": {
+    "other": "အသိပေးချက် {count} ခု"
+  },
   "notifications.head.new": {
-    "other": "{count} အသစ်"
+    "other": "အသစ် {count} ခု"
   },
   "notifications.group.more": "နောက်ထပ် {count} ခု"
 }

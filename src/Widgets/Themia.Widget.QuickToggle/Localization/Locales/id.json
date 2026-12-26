@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "Pengaturan cepat",
+  "toggles.kind.desc": "Mengubah salah satu pengaturan cepat Windows langsung di tempatnya",
+  "toggles.target.label": "Mengubah",
   "toggles.wifi.label": "Wi-Fi aktif/nonaktif",
   "toggles.wifi.desc": "Mengaktifkan atau menonaktifkan radio Wi-Fi",
   "toggles.bluetooth.label": "Bluetooth aktif/nonaktif",
@@ -13,7 +16,7 @@
   "toggles.spatialSound.desc": "Windows Sonic pada output default",
   "toggles.monoAudio.label": "Audio mono aktif/nonaktif",
   "toggles.monoAudio.desc": "Memutar saluran kiri dan kanan sebagai satu",
-  "toggles.nightLight.label": "Lampu malam aktif/nonaktif",
+  "toggles.nightLight.label": "Cahaya malam aktif/nonaktif",
   "toggles.nightLight.desc": "Warna layar lebih hangat agar Anda mudah tidur",
   "toggles.colorFilters.label": "Filter warna aktif/nonaktif",
   "toggles.colorFilters.desc": "Mengaktifkan atau menonaktifkan filter warna layar",

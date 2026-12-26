@@ -2,9 +2,13 @@
   "widgetPrefs.updates.weather": "Wetter",
   "widgetPrefs.updates.markets": "Aktien",
   "widgetPrefs.updates.feeds": "Newsfeeds",
-  "widgetPrefs.updates.accounts": "Mail, Kalender und Aufgaben",
+  "widgetPrefs.updates.accounts": "E-Mail, Kalender und Aufgaben",
+  "widgetPrefs.updates.allWeather": "Alle Wetter-Widgets",
+  "widgetPrefs.updates.allMarkets": "Alle Aktien-Widgets",
+  "widgetPrefs.updates.allFeeds": "Alle Newsfeed-Widgets",
+  "widgetPrefs.updates.allAccounts": "Alle E-Mail-, Kalender- und Aufgaben-Widgets",
   "widgetPrefs.updates.everyHours": {
-    "one": "Alle {count} Stunde",
+    "one": "Im Abstand von {count} Stunde",
     "other": "Alle {count} Stunden"
   }
 }

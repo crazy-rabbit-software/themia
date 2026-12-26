@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "Διάταξη"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "Τι εμφανίζει",
+  "editBar.page.contentTab": "Περιεχόμενο",
+  "editBar.page.layoutTab": "Διάταξη",
+  "editBar.page.errors": "Προβλήματα",
+  "editBar.page.found": "Βρέθηκαν {count}"
 }

@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "التسميات",
   "shell.viewBar.typeInline": "مضمّن",
   "shell.viewBar.typeSelect": "قائمة اختيار",
+  "shell.viewBar.typeDots": "نقاط",
+  "shell.viewBar.typeArrows": "السابق والتالي",
+  "shell.viewBar.typeCycle": "زر واحد",
   "shell.viewBar.labelsIconAndText": "الأيقونة والنص",
   "shell.viewBar.labelsIconOnly": "الأيقونة فقط",
   "shell.viewBar.labelsTextOnly": "النص فقط",
-  "shell.viewBar.pickTip": "{name}\nانقر لاختيار مشهد"
+  "shell.viewBar.pickTip": "{name}\nانقر لاختيار مشهد",
+  "shell.viewBar.previous": "المشهد السابق",
+  "shell.viewBar.next": "المشهد التالي",
+  "shell.viewBar.previousTip": "المشهد السابق: {name}",
+  "shell.viewBar.nextTip": "المشهد التالي: {name}",
+  "shell.viewBar.cycleTip": "{name}\nانقر للانتقال إلى المشهد التالي، {next}\nانقر بزر الماوس الأيمن لاختيار مشهد"
 }

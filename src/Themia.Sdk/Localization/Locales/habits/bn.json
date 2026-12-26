@@ -4,6 +4,7 @@
   "widgetsB.habits.dotDone": "{period}: সম্পন্ন",
   "widgetsB.habits.dotNotDone": "{period}: সম্পন্ন হয়নি",
   "widgetsB.habits.empty": "এখনও কোনো অভ্যাস নেই",
+  "widgetsB.habits.emptyShort": "অভ্যাস নেই",
   "widgetsB.habits.unavailable": "অভ্যাস উপলব্ধ নয়",
   "widgetsB.habits.unreadable": "অভ্যাসের তালিকা পড়া যায়নি",
   "widgetsB.habits.listDeleted": "এই অভ্যাসের তালিকাটি মুছে ফেলা হয়েছে।\nসম্পাদনা মোডে এই উইজেটের মেনু থেকে একটি তালিকা বেছে নিন।",

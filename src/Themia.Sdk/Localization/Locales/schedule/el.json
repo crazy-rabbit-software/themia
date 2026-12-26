@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "ολοήμερο",
+  "schedule.birthday": "Γενέθλια: {name}",
+  "schedule.calendar": "Ημερολόγιο {name}",
+  "schedule.days": {
+    "one": "{count} ημέρα",
+    "other": "{count} ημέρες"
+  },
+  "schedule.doneAt": "τέλος στις {time}",
+  "schedule.ended": "έληξε",
+  "schedule.events": {
+    "one": "{count} συμβάν",
+    "other": "{count} συμβάντα"
+  },
+  "schedule.free": "κενό {time}",
+  "schedule.freeUntil": "κενό έως {time}",
+  "schedule.in": "σε {duration}",
+  "schedule.join": "Συμμετοχή",
+  "schedule.left": "απομένουν {count}",
+  "schedule.now": "τώρα",
+  "schedule.nowLeft": "Τώρα, απομένουν {time}",
+  "schedule.overlaps": "Επικαλύπτεται",
+  "schedule.overlapsShort": "επικάλυψη",
+  "schedule.turns": "{name}: γίνεται {age}",
+  "schedule.until": "έως {day}"
+}

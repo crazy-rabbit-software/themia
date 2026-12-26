@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "Saniyede disk okuma ve yazma",
-  "widgetsA.catalog.disk.label": "Disk"
+  "widgetsA.catalog.disk.label": "Disk",
+  "widgetsA.catalog.diskRead.description": "Bir sürücünün saniyedeki okumaları",
+  "widgetsA.catalog.diskRead.label": "Disk okuma",
+  "widgetsA.catalog.diskWrite.description": "Bir sürücünün saniyedeki yazmaları",
+  "widgetsA.catalog.diskWrite.label": "Disk yazma",
+  "disk.readMark": "O",
+  "disk.writeMark": "Y"
 }

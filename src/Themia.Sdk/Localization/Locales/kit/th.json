@@ -1,7 +1,50 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "รีเฟรช · อัปเดตเมื่อ {age}",
+  "kit.accountsGone": "บัญชีที่วิดเจ็ตนี้อ่านไม่ได้ลงชื่อเข้าใช้อีกต่อไป",
+  "kit.categoryOff": "รายการนี้ปิดอยู่สำหรับบัญชีที่วิดเจ็ตนี้อ่าน Themia จึงไม่ซิงค์ให้บัญชีเหล่านั้น",
+  "kit.signInAgain": "ลงชื่อเข้าใช้ {account} อีกครั้งเพื่อดูข้อมูลที่นี่",
+  "kit.allSignInAgain": "ลงชื่อเข้าใช้บัญชีเหล่านี้อีกครั้งเพื่อดูข้อมูลที่นี่",
+  "kit.forbidden": "บัญชีเหล่านี้ไม่อนุญาตให้วิดเจ็ตนี้อ่านข้อมูลนี้",
+  "kit.retryAt": "{state} · จะลองถามอีกครั้งเวลา {time}",
   "kit.problemSeveral": "โหลด {name} และอีก {count} รายการไม่ได้",
+  "kit.rows": "แถว",
+  "kit.lines": "บรรทัดต่อแถว",
+  "kit.linesOne": "หนึ่ง",
+  "kit.linesTwo": "สอง",
+  "kit.density": "ความหนาแน่น",
+  "kit.densityRegular": "ปกติ",
+  "kit.densityCompact": "กระชับ",
+  "kit.densityDense": "แน่น",
+  "kit.columns": "คอลัมน์",
+  "kit.unitRows": {
+    "other": "{count} แถว"
+  },
+  "kit.unitColumns": {
+    "other": "{count} คอลัมน์"
+  },
+  "kit.unitLines": {
+    "other": "{count} บรรทัด"
+  },
+  "kit.unitItems": {
+    "other": "{count} รายการ"
+  },
+  "kit.unitDays": {
+    "other": "{count} วัน"
+  },
+  "kit.unitHours": {
+    "other": "{count} ชั่วโมง"
+  },
+  "kit.headSearch": "ค้นหา",
+  "kit.headCloseSearch": "ปิดการค้นหา",
+  "kit.headNoMatch": "ไม่มีรายการที่ตรงกัน",
+  "kit.headPlace": "แถบชื่อเรื่อง",
+  "kit.headPlaceTop": "บน",
+  "kit.headPlaceBottom": "ล่าง",
+  "kit.headPlaceHidden": "ซ่อน",
+  "kit.headIcon": "ไอคอนแถบชื่อเรื่อง",
+  "kit.headRollUpOnClick": "ม้วนเก็บเมื่อคลิก",
+  "kit.headHiddenWhy": "แถบชื่อเรื่องถูกซ่อนอยู่",
   "kit.fullScreen": "เต็มหน้าจอ",
   "kit.exitFullScreen": "ออกจากโหมดเต็มหน้าจอ"
 }

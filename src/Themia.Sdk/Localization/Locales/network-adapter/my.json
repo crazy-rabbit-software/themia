@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "အဒက်ပ်တာ",
+  "networkAdapter.automatic": "အလိုအလျောက်",
+  "networkAdapter.notConnected": "{adapter} (ချိတ်ဆက်မထား)",
+  "networkAdapter.gone": "{adapter} ကို ချိတ်ဆက်မထားပါ",
+  "networkAdapter.goneUnnamed": "ရွေးထားသော အဒက်ပ်တာကို ချိတ်ဆက်မထားပါ",
+  "networkAdapter.unnamed": "အဒက်ပ်တာ"
+}

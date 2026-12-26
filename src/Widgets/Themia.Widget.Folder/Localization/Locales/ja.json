@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "パス",
   "folderMenu.shellFailed": "この項目では Windows がその操作を実行できませんでした。",
   "folderMenu.zipFailed": "ZIP ファイルを作成できませんでした。",
   "folder.colModified": "更新日時",
@@ -22,7 +23,7 @@
   "widgetsB.folder.recycleMany": {
     "other": "{count} 個の項目をごみ箱に移動しますか?"
   },
-  "widgetsB.folder.recycleOne": "\"{name}\" をごみ箱に移動しますか?",
+  "widgetsB.folder.recycleOne": "「{name}」をごみ箱に移動しますか?",
   "widgetsB.folder.reverseTip": "順序を逆にする",
   "widgetsB.folder.selectAll": "すべて選択",
   "widgetsB.folder.showHiddenItems": "隠しファイルを表示",
@@ -36,9 +37,61 @@
   "widgetsB.settings.folder.reverse.label": "逆順",
   "widgetsB.settings.folder.sortBy.label": "並べ替え",
   "recentFiles.remove": "一覧から削除",
+  "fileList.dateOpened": "開いた日時",
+  "fileList.colOpened": "開いた日時",
   "recentFiles.desc": "最後に開いたファイル",
   "recentFiles.empty": "最近開いたものはありません",
   "recentFiles.label": "最近使ったファイル",
   "recentFiles.unreadable": "Windows の最近使った項目を読み取れませんでした",
-  "fileQuery.subfolders": "サブフォルダーを含める"
+  "recentFiles.source": "Windows が最近開いたファイルとして記録しているファイル",
+  "fileQuery.label": "ファイル検索",
+  "fileQuery.desc": "選択したフォルダー内で、すべての .pptx など名前がパターンに一致するファイル",
+  "fileQuery.setup": "検索場所と表示するファイルを選択",
+  "fileQuery.setup.folders": "検索するフォルダーを選択",
+  "fileQuery.setup.files": "*.pptx のように、表示するファイルを指定",
+  "fileQuery.lookIn": "検索場所",
+  "fileQuery.lookIn.empty": "フォルダーはまだありません",
+  "fileQuery.lookIn.add": "フォルダーを追加…",
+  "fileQuery.files": "ファイル",
+  "fileQuery.files.empty": "*.pptx のように、表示するファイルを入力してください",
+  "fileQuery.files.invalid": "ファイル名に \\ / : \" < > | は使えません",
+  "fileQuery.files.tooMany": "パターンは 20 個までです",
+  "fileQuery.files.tooLong": "400 文字までです",
+  "fileQuery.failed": "検索に失敗しました",
+  "fileQuery.nothing": "一致するファイルはありません",
+  "fileQuery.nothing.capped": "検索の上限に達するまでに一致するものはありませんでした",
+  "fileQuery.capped": "検索の上限に達しました。ほかにもある可能性があります",
+  "fileQuery.capped.tip": "検索はファイル 5,000 個またはフォルダー 20,000 個で終了します。フォルダーを減らすか、ファイル名をより具体的に指定してください。",
+  "fileQuery.more": {
+    "other": "ほか {count} 個のファイル"
+  },
+  "fileQuery.missing": {
+    "other": "{count} 個のフォルダーが見つかりません"
+  },
+  "fileQuery.missing.tip": "検索場所のフォルダーの 1 つが現在ありません。表示中のファイルは、ほかのフォルダーのものです。",
+  "fileQuery.subfolders": "サブフォルダーを含める",
+  "folder.changedToday": {
+    "other": "今日 {files} 個が変更されました"
+  },
+  "folder.empty": "このフォルダーは空です",
+  "folder.items": {
+    "other": "{items} 個の項目"
+  },
+  "folder.items.many": "{count} 個以上の項目",
+  "folder.items.none": "空",
+  "folder.choose": "フォルダーを選択",
+  "folder.notFound": "フォルダー {folder} が見つかりませんでした",
+  "fileQuery.inFolder": "{files} · {folder}",
+  "fileQuery.inFolders": {
+    "other": "{count} 個のフォルダー内の {files}"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint ファイル",
+  "fileQuery.kind.excel": "Excel ファイル",
+  "fileQuery.kind.word": "Word ファイル",
+  "fileQuery.kind.pdf": "PDF ファイル",
+  "fileQuery.kind.text": "テキスト ファイル",
+  "fileQuery.kind.jpg": "JPG ファイル",
+  "fileQuery.kind.png": "PNG ファイル",
+  "fileQuery.kind.other": "{extension} ファイル",
+  "fileQuery.missing.one": "{folder} が見つかりませんでした"
 }

@@ -1,6 +1,6 @@
 {
   "widgetsA.catalog.feed.label": "Flux",
-  "widgetsA.catalog.feed.description": "Les titres des flux de ton choix",
+  "widgetsA.catalog.feed.description": "Les titres des flux de votre choix",
   "widgetsC.rss.untitled": "(sans titre)",
   "widgetsC.rss.copyLink": "Copier le lien",
   "widgetsC.rss.noArticles": "Ce flux ne contient aucun article",
@@ -10,5 +10,11 @@
   "widgetsC.rss.settings.source.label": "Afficher la source",
   "widgetsC.rss.settings.preview.label": "Afficher l’aperçu",
   "widgetsC.rss.settings.date.label": "Afficher la date",
-  "widgetsC.rss.menu.address": "Adresse"
+  "widgetsC.rss.menu.address": "Adresse",
+  "rss.head.title": "Actualités",
+  "rss.phrase.today": "{count} aujourd’hui",
+  "rss.head.headlines": {
+    "one": "{count} titre",
+    "other": "{count} titres"
+  }
 }

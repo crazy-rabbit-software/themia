@@ -24,6 +24,7 @@
   "widgetsB.gallery.status.loadingPhoto": "Caricamento della foto di oggi…",
   "widgetsB.gallery.status.loading": "Caricamento delle immagini…",
   "widgetsB.gallery.status.pictureGone": "Questa immagine non c’è più.",
+  "widgetsB.gallery.status.folderGone": "La cartella {folder} non è stata trovata",
   "widgetsB.gallery.status.notAPicture": "Questo file non è un’immagine che l’app può mostrare.",
   "widgetsB.gallery.status.offline": "Offline. La foto di oggi verrà caricata quando torna la rete.",
   "widgetsB.gallery.status.unavailable": "Impossibile caricare la foto di oggi.",

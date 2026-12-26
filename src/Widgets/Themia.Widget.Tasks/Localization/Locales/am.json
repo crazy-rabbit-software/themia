@@ -19,6 +19,8 @@
   "widgetsC.tasks.error.forbidden": "ይህ መለያ Themia ተግባራቱን እንዲያነብ አይፈቅድም። ፈቃድ ለመስጠት እንደገና ይግቡ።",
   "widgetsC.tasks.error.notFound": "ያ የተግባር ዝርዝር ከአሁን በኋላ እዚያ የለም። በማርትዕ ሁነታ በዚህ ዊጀት ምናሌ ላይ ሌላ ይምረጡ።",
   "widgetsC.tasks.highPriority": "ከፍተኛ ቅድሚያ",
+  "widgetsC.tasks.readOnly": "እዚህ ለማንበብ ብቻ፦ በሚመሳሰልበት መተግበሪያ ውስጥ ይቀይሩት",
+  "widgetsC.tasks.settings.readOnlyNote": "የ{account} ተግባራት እዚህ ለማንበብ ብቻ ናቸው። በሚመሳሰሉበት መተግበሪያ ውስጥ ምልክት ያድርጉባቸው፣ ይቀይሯቸው እና ያክሉ።",
   "widgetsC.tasks.listEmpty": "እስካሁን በዚህ ዝርዝር ላይ ተግባራት የሉም",
   "widgetsC.tasks.loading": "ተግባራትን በመጫን ላይ…",
   "widgetsC.tasks.markNotDone": "እንዳልተከናወነ ምልክት አድርግ",
@@ -43,11 +45,15 @@
   "widgetsC.tasks.settings.dueFilter.label": "የማብቂያ ቀን",
   "widgetsC.tasks.settings.dueFilter.noDate": "የማብቂያ ቀን የሌለው",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "በዚህ ሳምንት",
+  "widgetsC.tasks.settings.addTo.label": "የሚታከለው ወደ",
+  "widgetsC.tasks.settings.editLists": "ዝርዝሮችን አርትዕ",
   "widgetsC.tasks.settings.filter": "ማጣሪያ",
   "widgetsC.tasks.settings.importantOnly.label": "አስፈላጊዎቹ ብቻ",
   "widgetsC.tasks.settings.list.default": "ነባሪው ዝርዝር",
   "widgetsC.tasks.settings.list.failed": "ዝርዝሮቹን ማንበብ አልተቻለም",
+  "widgetsC.tasks.settings.lists": "ዝርዝሮች",
   "widgetsC.tasks.settings.list.signInAgain": "ዝርዝሮቹን ለማየት እንደገና ይግቡ",
+  "widgetsC.tasks.settings.list.todayCaption": "ከሁሉም ዝርዝሮች፣ ዛሬ የሚያበቁ ወይም ጊዜያቸው ያለፈ",
   "widgetsC.tasks.settings.newOnTop.label": "አዲስ ተግባራት ከላይ",
   "widgetsC.tasks.settings.noLocalLists": "እስካሁን በዚህ ፒሲ ላይ ዝርዝሮች የሉም።",
   "widgetsC.tasks.settings.notStarted": "Themia እስኪጀምር ድረስ ተግባራት አይገኙም።",
@@ -64,5 +70,14 @@
   "widgetsC.tasks.stateOpen": "ክፍት",
   "widgetsC.tasks.thisAccountNeedsSignIn": "ይህ መለያ እንደገና እንዲገቡ ይፈልጋል",
   "widgetsC.tasks.untitledList": "ርዕስ የሌለው ዝርዝር",
-  "tasks.setup.sentence": "ተግባራትዎን ለማሳየት መለያ ያክሉ"
+  "widgetsC.tasks.menu.textFilterLong": "ቢበዛ {max} ቁምፊዎች",
+  "tasks.setup.sentence": "ተግባራትዎን ለማሳየት መለያ ያክሉ",
+  "tasks.head.due": "{count} ዛሬ የሚያበቁ ወይም ጊዜያቸው ያለፈ",
+  "tasks.due.late": {
+    "one": "በ{count} ቀን ዘግይቷል",
+    "other": "በ{count} ቀናት ዘግይቷል"
+  },
+  "tasks.phrase.late": "{count} ጊዜያቸው ያለፈ",
+  "tasks.phrase.open": "{count} ክፍት",
+  "tasks.phrase.today": "ዛሬ {count}"
 }

@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "ശൂന്യമായ കാഴ്ച",
+  "viewTemplates.emptyAbout": "ഇതുവരെ വിജറ്റുകളില്ല. നിങ്ങൾ തന്നെ നിറയ്ക്കുക.",
+  "viewTemplates.focus": "ഫോക്കസ്",
+  "viewTemplates.focusAbout": "ഒരു ക്ലോക്ക്, ഒരു ഫോക്കസ് സെഷൻ, നിങ്ങളുടെ ടാസ്‌ക്കുകൾ, ഒരു കുറിപ്പ്.",
+  "viewTemplates.day": "എന്റെ ദിവസം",
+  "viewTemplates.dayAbout": "അടുത്ത ഇവന്റ്, ഇന്നത്തെ ഇവന്റുകൾ, മെയിൽ, ടാസ്‌ക്കുകൾ.",
+  "viewTemplates.pc": "ഈ PC",
+  "viewTemplates.pcAbout": "പ്രോസസർ, ഗ്രാഫിക്സ്, മെമ്മറി, ഡ്രൈവുകൾ, ഏറ്റവും തിരക്കുള്ള ആപ്പുകൾ.",
+  "viewTemplates.weather": "കാലാവസ്ഥ",
+  "viewTemplates.weatherAbout": "ഇപ്പോഴത്തേത്, അടുത്ത മണിക്കൂർ, വരും ദിവസങ്ങൾ, സൂര്യൻ, ചന്ദ്രൻ, വായു.",
+  "viewTemplates.music": "സംഗീതം",
+  "viewTemplates.musicAbout": "പ്ലേ ചെയ്യുന്നത്, അതിന്റെ ശബ്‌ദത്തിന്റെ ചിത്രീകരണം, ഓരോ ആപ്പിന്റെയും വോളിയം.",
+  "viewTemplates.news": "വാർത്തകളും ഓഹരികളും",
+  "viewTemplates.newsAbout": "ഒരു വാർത്താ ഫീഡ്, മൂന്ന് ഓഹരികൾ, ഒരു ഉദ്ധരണി.",
+  "viewTemplates.files": "ഫയലുകൾ",
+  "viewTemplates.filesAbout": "ഡൗൺലോഡുകൾ, സമീപകാല ഫയലുകൾ, ക്ലിപ്പ്ബോർഡ്, ഡ്രൈവുകൾ."
+}

@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "የባትሪ መረጃዎች",
   "addMenu.family.driveFacts": "የአንጻፊ መረጃዎች",
   "addMenu.family.sunTimes": "የፀሐይ ሰዓቶች",
-  "addMenu.family.moonTimes": "የጨረቃ ሰዓቶች"
+  "addMenu.family.moonTimes": "የጨረቃ ሰዓቶች",
+  "addMenu.start": "ጀምር",
+  "addMenu.widgets": "ዊጀቶች",
+  "addMenu.noResults": "ለ«{query}» ምንም ውጤት የለም"
 }

@@ -1,0 +1,8 @@
+{
+  "chart.graph": "圖表",
+  "chart.type": "圖表類型",
+  "chart.type.area": "區域圖",
+  "chart.type.line": "折線圖",
+  "chart.type.bars": "長條圖",
+  "chart.type.candles": "K 線圖"
+}

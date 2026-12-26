@@ -40,7 +40,7 @@
   "details.network.downRate": "↓ {rate}",
   "details.network.upRate": "↑ {rate}",
   "details.disk.freeOf": "{free} liberi din {total}",
-  "details.disk.notConnected": "Neconectat",
+  "details.disk.notConnected": "Neconectată",
   "details.battery.charging": "Se încarcă",
   "details.battery.full": "Încărcată complet",
   "details.battery.onBattery": "Pe baterie",
@@ -67,6 +67,11 @@
   "details.gpu.clock": "Frecvență GPU",
   "details.gpu.memoryClock": "Frecvență memorie",
   "details.settings.gpu.adapter.label": "Adaptor",
+  "details.cpu.speed": "Viteză",
+  "details.memory.inUse": "În uz",
+  "details.gpu.dedicated": "Memorie dedicată",
+  "details.network.download": "Descărcare",
+  "details.battery.status": "Stare",
   "details.gpu.adapterMissing": "Adaptorul grafic ales nu este aici",
   "details.gpu.noAdapter": "Niciun adaptor grafic de citit",
   "details.disk.drive": "Unitate",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "Capacitate",
   "details.drive.fileSystem": "Sistem de fișiere",
   "details.drive.free": "Liber",
-  "details.drive.used": "Utilizat"
+  "details.drive.used": "Utilizat",
+  "details.drive.type": "Tip"
 }

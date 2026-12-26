@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "አስማሚ",
+  "networkAdapter.automatic": "ራስ-ሰር",
+  "networkAdapter.notConnected": "{adapter} (አልተገናኘም)",
+  "networkAdapter.gone": "{adapter} አልተገናኘም",
+  "networkAdapter.goneUnnamed": "የተመረጠው አስማሚ አልተገናኘም",
+  "networkAdapter.unnamed": "አስማሚ"
+}

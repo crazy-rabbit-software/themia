@@ -4,8 +4,12 @@
   "widgetPrefs.updates.markets": "பங்குகள்",
   "widgetPrefs.updates.feeds": "செய்தி ஊட்டங்கள்",
   "widgetPrefs.updates.accounts": "அஞ்சல், நாள்காட்டிகள் மற்றும் பணிகள்",
+  "widgetPrefs.updates.allWeather": "எல்லா வானிலை விட்ஜெட்களும்",
+  "widgetPrefs.updates.allMarkets": "எல்லாப் பங்கு விட்ஜெட்களும்",
+  "widgetPrefs.updates.allFeeds": "எல்லாச் செய்தி ஊட்ட விட்ஜெட்களும்",
+  "widgetPrefs.updates.allAccounts": "எல்லா அஞ்சல், நாள்காட்டி, பணி விட்ஜெட்களும்",
   "widgetPrefs.updates.everyHours": {
-    "one": "ஒவ்வொரு {count} மணிநேரமும்",
-    "other": "ஒவ்வொரு {count} மணிநேரமும்"
+    "one": "{count} மணிநேரத்துக்கு ஒருமுறை",
+    "other": "{count} மணிநேரத்துக்கு ஒருமுறை"
   }
 }

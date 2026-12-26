@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "Primer día de la semana ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "Añade una cuenta para ver tu calendario"
+  "calendar.setup.sentence": "Agrega una cuenta para ver tu calendario",
+  "calendar.yearNumbers": "Números de día",
+  "styles.calendar.events": "Eventos",
+  "styles.calendar.strip": "Franja semanal",
+  "calendar.board.doneShort": "Hecho",
+  "calendar.board.nothing": "Nada hoy",
+  "calendar.board.freeDay": "Libre",
+  "calendar.desc.month": "Los días del mes con tus eventos y cumpleaños",
+  "calendar.desc.week": "Los días de la semana con tus eventos, sus horas y nombres",
+  "calendar.desc.strip": "Cuánto tiempo está ocupado cada día de la semana",
+  "calendar.desc.day": "Los eventos de un día por orden de hora, con Unirse para las reuniones en línea",
+  "calendar.desc.year": "Los doce meses del año",
+  "calendar.desc.agenda": "Lo que viene, día a día",
+  "calendar.head.today": {
+    "one": "{count} evento hoy",
+    "other": "{count} eventos hoy"
+  },
+  "calendar.week": "Semana {number}",
+  "calendar.daysLeft": {
+    "one": "queda {count} día",
+    "other": "quedan {count} días"
+  },
+  "calendar.nextAt": "Siguiente a las {time}",
+  "calendar.nextShort": "Sig. {time}",
+  "calendar.nextUntil": "siguiente {when}",
+  "calendar.nothingUntil": "Nada hasta el {day}",
+  "calendar.freeToday": "Libre hoy",
+  "calendar.free": "libre",
+  "calendar.nothingPlanned": "Nada previsto",
+  "calendar.daysShort": "{count} d",
+  "calendar.comingAllDay": "Próximos, todo el día",
+  "calendar.birthdayWhen": "cumpleaños · {when}",
+  "styles.calendar.blocks": "Bloques",
+  "styles.calendar.names": "Con nombres",
+  "calendar.day.joinOnly.label": "Solo reuniones en línea",
+  "calendar.hours.from": "El día empieza a las",
+  "calendar.hours.to": "El día termina a las",
+  "calendar.shownDays": "Días de la semana"
 }

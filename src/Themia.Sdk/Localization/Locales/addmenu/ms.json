@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "Butiran bateri",
   "addMenu.family.driveFacts": "Butiran pemacu",
   "addMenu.family.sunTimes": "Waktu matahari",
-  "addMenu.family.moonTimes": "Waktu bulan"
+  "addMenu.family.moonTimes": "Waktu bulan",
+  "addMenu.start": "Mula",
+  "addMenu.widgets": "Widget",
+  "addMenu.noResults": "Tiada hasil untuk “{query}”"
 }

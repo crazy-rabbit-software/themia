@@ -1,5 +1,4 @@
 {
-  "$englishOnly": ["fence.label", "fence.desc", "fence.empty", "fence.rename", "fence.remove", "fence.putBack", "fence.putBack.action", "fence.title", "fence.sort", "fence.sort.none", "fence.rules", "fence.rules.extensions", "fence.rules.extensionsHint", "fence.rules.name", "fence.rules.nameHint", "fence.rules.note", "fence.type.images", "fence.type.documents", "fence.type.installers", "fence.type.archives", "fence.type.videos", "fence.type.music", "fence.type.shortcuts", "fence.type.folders", "fence.sampleName", "fence.source", "fence.source.held", "fence.source.desktop", "fence.source.search", "fence.rules.noteDesktop", "fence.rules.noteSearch", "fence.rules.which", "fence.query.folder", "fence.query.modified", "fence.query.any", "fence.query.day", "fence.query.week", "fence.query.month", "fence.query.year", "fence.query.max", "fence.search.none", "fence.search.noRule", "fence.search.searching"],
   "fence.label": "Fence",
   "fence.desc": "A box of desktop icons with a title",
   "fence.empty": "Drag desktop icons here",

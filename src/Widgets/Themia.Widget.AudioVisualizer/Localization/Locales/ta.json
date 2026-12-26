@@ -1,10 +1,12 @@
 {
   "styles.audioVisualizer.bars": "பட்டைகள்",
-  "styles.audioVisualizer.desc": "இந்த கணினி இயக்குவதை அலை, பட்டைகள் அல்லது வளையமாக",
+  "styles.audioVisualizer.desc": "இந்த PC இயக்கும் ஒலி, நகரும் அலை, பட்டைகள் அல்லது வளையமாக",
   "styles.audioVisualizer.label": "ஆடியோ விஷுவலைசர்",
   "styles.audioVisualizer.quiet": "அமைதி",
   "styles.audioVisualizer.ring": "வளையம்",
   "styles.audioVisualizer.showPlaying": "இயங்குவது",
   "styles.audioVisualizer.wave": "அலை",
-  "widgetsC.visualizer.unavailable": "ஆடியோ வெளியீடு கிடைக்கவில்லை"
+  "widgetsC.visualizer.unavailable": "ஆடியோ வெளியீடு கிடைக்கவில்லை",
+  "widgetsC.visualizer.unavailableShort": "ஆடியோ வெளியீடு இல்லை",
+  "widgetsC.visualizer.unavailableLeast": "ஆடியோ இல்லை"
 }

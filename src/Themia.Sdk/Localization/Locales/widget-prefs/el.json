@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "Μετοχές",
   "widgetPrefs.updates.feeds": "Ροές ειδήσεων",
   "widgetPrefs.updates.accounts": "Αλληλογραφία, ημερολόγια και εργασίες",
+  "widgetPrefs.updates.allWeather": "Όλα τα γραφικά στοιχεία καιρού",
+  "widgetPrefs.updates.allMarkets": "Όλα τα γραφικά στοιχεία μετοχών",
+  "widgetPrefs.updates.allFeeds": "Όλα τα γραφικά στοιχεία ροών ειδήσεων",
+  "widgetPrefs.updates.allAccounts": "Όλα τα γραφικά στοιχεία αλληλογραφίας, ημερολογίου και εργασιών",
   "widgetPrefs.updates.everyHours": {
     "one": "Κάθε {count} ώρα",
     "other": "Κάθε {count} ώρες"

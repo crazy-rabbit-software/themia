@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "የተራዘሙ ሰዓታት",
+  "stocks.menu.useTyped": "«{symbol}»ን ተጠቀም",
   "stocks.setup": "ምልክት ይምረጡ",
   "stocks.tab.symbols": "ምልክት",
   "stocks.timeframe": "የጊዜ ክልል",

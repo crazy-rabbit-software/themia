@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "Kò sí ìṣe",
+  "networkAdapters.row.link": "ìsopọ̀ {speed}",
+  "networkAdapters.row.inUse": "a ń lo {percent}",
+  "networkAdapters.row.session": "{moved} ní ìgbà yìí",
+  "networkAdapters.col.adapter": "Adáptà",
+  "networkAdapters.col.received": "Tí a gbà",
+  "networkAdapters.col.sent": "Ránṣẹ́",
+  "networkAdapters.label": "Àwọn adáptà nẹ́tíwọ̀ọ̀kì",
+  "networkAdapters.desc": "Ìyára dátà, àdírẹ́sì àti ìyára ìsopọ̀ adáptà kọ̀ọ̀kan"
 }

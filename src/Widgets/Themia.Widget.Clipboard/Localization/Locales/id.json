@@ -1,5 +1,8 @@
 {
   "clipboard.clearHistory": "Hapus riwayat",
+  "clipboard.head.entries": {
+    "other": "{count} item"
+  },
   "widgetsA.catalog.clipboard.description": "Apa yang baru-baru ini Anda salin",
   "widgetsA.catalog.clipboard.label": "Papan klip",
   "widgetsA.clipboard.clearConfirm.body": "Semua yang ada di daftar ini dilupakan. Tindakan ini tidak dapat dibatalkan, dan tidak mengubah isi papan klip saat ini.",

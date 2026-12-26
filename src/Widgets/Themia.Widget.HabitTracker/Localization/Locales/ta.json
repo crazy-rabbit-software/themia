@@ -1,14 +1,18 @@
 {
-  "widgetsA.catalog.habits.description": "தினசரி சரிபார்ப்புகளும் தொடர்ச்சிகளும்",
+  "widgetsA.catalog.habits.description": "தினமும் முடித்ததைக் குறித்தலும் தொடர்ச்சிகளும்",
   "widgetsA.catalog.habits.label": "பழக்கங்கள்",
   "widgetsB.habits.addHabit": "பழக்கத்தைச் சேர்",
   "widgetsB.habits.bestRun": "சிறந்த தொடர்ச்சி: {units}",
   "widgetsB.habits.markDone": "{when} முடிந்ததாகக் குறி",
-  "widgetsB.habits.markNotDone": "{when} முடியாததாகக் குறி",
+  "widgetsB.habits.markNotDone": "{when} முடிக்காததாகக் குறி",
   "widgetsB.habits.noBest": "இன்னும் சிறந்த தொடர்ச்சி இல்லை",
   "widgetsB.habits.stateDone": "{name}, {when} முடிந்தது",
-  "widgetsB.habits.stateNotDone": "{name}, {when} முடியவில்லை",
+  "widgetsB.habits.stateNotDone": "{name}, {when} முடிக்கவில்லை",
   "widgetsB.habits.untitled": "தலைப்பில்லாத பழக்கம்",
-  "widgetsB.settings.habits.dataFolder.desc": "பழக்கப் பட்டியல்கள் இந்த PC-யில் habits.json இல் வைக்கப்படுகின்றன",
-  "widgetsB.settings.habits.dataFolder.label": "தரவுக் கோப்புறை"
+  "widgetsB.settings.habits.dataFolder.desc": "பழக்கப் பட்டியல்கள் இந்த PC இல் habits.json இல் வைக்கப்படுகின்றன",
+  "widgetsB.settings.habits.dataFolder.label": "தரவுக் கோப்புறை",
+  "habitTracker.runBest": "{units}, இதுவரை சிறந்த தொடர்ச்சி",
+  "habitTracker.styleWeek": "வாரம்",
+  "habitTracker.styleRun": "தொடர்ச்சி",
+  "habitTracker.styleChecks": "பெரிய சரிகுறிகள்"
 }

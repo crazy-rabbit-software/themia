@@ -24,6 +24,7 @@
   "widgetsB.gallery.status.loadingPhoto": "இன்றைய புகைப்படத்தை ஏற்றுகிறது…",
   "widgetsB.gallery.status.loading": "படங்களை ஏற்றுகிறது…",
   "widgetsB.gallery.status.pictureGone": "அந்தப் படம் இனி அங்கு இல்லை.",
+  "widgetsB.gallery.status.folderGone": "{folder} கோப்புறை கிடைக்கவில்லை",
   "widgetsB.gallery.status.notAPicture": "அந்தக் கோப்பு இந்தப் பயன்பாடு காட்டக்கூடிய படம் அல்ல.",
   "widgetsB.gallery.status.offline": "ஆஃப்லைன். நெட்வொர்க் திரும்பியதும் இன்றைய புகைப்படம் ஏற்றப்படும்.",
   "widgetsB.gallery.status.unavailable": "இன்றைய புகைப்படத்தை ஏற்ற முடியவில்லை.",

@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "శీఘ్ర సెట్టింగ్",
+  "toggles.kind.desc": "Windows శీఘ్ర సెట్టింగ్‌లలో ఒకదాన్ని అక్కడికక్కడే మారుస్తుంది",
+  "toggles.target.label": "మార్చేది",
   "toggles.wifi.label": "Wi-Fi ఆన్/ఆఫ్",
   "toggles.wifi.desc": "Wi-Fi రేడియోను ఆన్ లేదా ఆఫ్ చేస్తుంది",
   "toggles.bluetooth.label": "Bluetooth ఆన్/ఆఫ్",

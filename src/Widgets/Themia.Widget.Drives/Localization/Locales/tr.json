@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "Hiçbir şey takılı değil"
+  "drives.nothing": "Hiçbir şey takılı değil",
+  "drives.head.almostFull": {
+    "one": "{count} neredeyse dolu",
+    "other": "{count} neredeyse dolu"
+  },
+  "drives.head.full": {
+    "one": "{count} dolu",
+    "other": "{count} dolu"
+  },
+  "drives.row.free": "{space} boş",
+  "drives.row.full": "{percent} dolu",
+  "drives.row.disc": "Disk, {size}",
+  "drives.row.reading": "Okuma {rate}",
+  "drives.row.writing": "Yazma {rate}",
+  "drives.col.full": "Doluluk",
+  "drives.col.size": "Boyut",
+  "drives.list.label": "Sürücüler",
+  "drives.list.desc": "Bilgisayarın diskleri ve optik diskleri, her biri alanıyla",
+  "drives.list.none": "Gösterilecek sürücü yok",
+  "drives.list.short": "Sürücü yok",
+  "drives.sticks.label": "USB bellekler",
+  "drives.sticks.desc": "Takılı her USB bellek, kart ve harici disk, Çıkar düğmesiyle",
+  "drives.shares.label": "Ağ sürücüleri",
+  "drives.shares.desc": "Eşlenmiş her ağ sürücüsü, alanıyla veya neden ulaşılamadığıyla",
+  "drives.shares.none": "Ağ sürücüsü yok",
+  "drives.shows": "Gösterilen"
 }

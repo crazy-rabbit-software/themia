@@ -1,9 +1,16 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "alarm.desc": "Berbunyi pada masa yang kamu tetapkan, sekali atau pada hari yang dipilih",
+  "alarm.dayIn": "{day}, dalam {time}",
+  "alarm.desc": "Berbunyi pada masa yang anda tetapkan, sekali atau pada hari yang dipilih",
   "alarm.label": "Penggera",
-  "alarm.settings.namePlaceholder": "Nama (pilihan)",
+  "alarm.menu.nameTooLong": "Paling banyak {max} aksara",
+  "alarm.offDays": "Mati, {days} apabila hidup",
+  "alarm.offEveryDay": "Mati, setiap hari apabila hidup",
+  "alarm.offWeekdays": "Mati, hari bekerja apabila hidup",
+  "alarm.offWeekends": "Mati, hujung minggu apabila hidup",
+  "alarm.ringingNow": "Sedang berbunyi",
   "alarm.settings.name.label": "Nama",
+  "alarm.settings.namePlaceholder": "Nama (pilihan)",
   "alarm.settings.on.label": "Dihidupkan",
   "alarm.settings.repeat": "Berulang pada",
   "alarm.settings.repeat.desc": "Tiada dipilih: ia berbunyi sekali",
@@ -12,6 +19,9 @@
   "alarm.settings.time.label": "Masa",
   "alarm.settings.volume.label": "Kelantangan",
   "alarm.settings.whileRunning": "Penggera berbunyi hanya semasa Themia berjalan. Penggera yang tiba ketika PC tidur akan berbunyi apabila ia bangun, jika masih dalam lima minit.",
+  "alarm.snoozeFor": "Tunda {duration}",
+  "alarm.snoozed": "Ditunda",
+  "alarm.snoozedFirst": "Ditunda, mula berbunyi {time}",
   "alarm.switchOff": "Matikan {name}",
   "alarm.switchOn": "Hidupkan {name}"
 }

@@ -8,5 +8,8 @@
   "stopwatch.reset": "Sake saitawa",
   "stopwatch.lapNumber": "Zagaye {n}",
   "stopwatch.noLaps": "Babu zagaye tukuna",
-  "stopwatch.paused": "An dakata"
+  "stopwatch.paused": "An dakata",
+  "stopwatch.lapTime": "Zagaye {n}, {time}",
+  "stopwatch.pausedLapTime": "An dakata, zagaye {n}, {time}",
+  "stopwatch.pausedLap": "An dakata, zagaye {n}"
 }

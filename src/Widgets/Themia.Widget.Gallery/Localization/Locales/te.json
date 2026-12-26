@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "ఫోల్డర్‌ను ఎంచుకోండి",
+  "gallery.choosePicture": "ఒక చిత్రాన్ని ఎంచుకోండి",
+  "gallery.count": {
+    "one": "{count} చిత్రం",
+    "other": "{count} చిత్రాలు"
+  },
   "gallery.folderLabel": "ఫోల్డర్",
   "gallery.imageLabel": "చిత్రం",
   "gallery.modeMany": "అనేక చిత్రాలు",
   "gallery.modeOne": "ఒక చిత్రం",
+  "gallery.openOnBing": "Bingలో తెరువు",
   "gallery.recursiveLabel": "ఉప ఫోల్డర్‌లను చేర్చు",
   "gallery.sourceLabel": "మూలం",
   "widget.gallery.label": "గ్యాలరీ",

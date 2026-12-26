@@ -1,3 +1,32 @@
 {
-  "drives.nothing": "Нічого не підключено"
+  "drives.nothing": "Нічого не підключено",
+  "drives.head.almostFull": {
+    "one": "{count} майже заповнений",
+    "few": "{count} майже заповнені",
+    "many": "{count} майже заповнених",
+    "other": "{count} майже заповненого"
+  },
+  "drives.head.full": {
+    "one": "{count} заповнений",
+    "few": "{count} заповнені",
+    "many": "{count} заповнених",
+    "other": "{count} заповненого"
+  },
+  "drives.row.free": "вільно {space}",
+  "drives.row.full": "заповнено на {percent}",
+  "drives.row.disc": "Компакт-диск, {size}",
+  "drives.row.reading": "Читання {rate}",
+  "drives.row.writing": "Запис {rate}",
+  "drives.col.full": "Заповнено",
+  "drives.col.size": "Розмір",
+  "drives.list.label": "Диски",
+  "drives.list.desc": "Усі диски ПК, зокрема оптичні, і місце на кожному",
+  "drives.list.none": "Немає дисків для показу",
+  "drives.list.short": "Немає дисків",
+  "drives.sticks.label": "USB-флешки",
+  "drives.sticks.desc": "Усі підключені USB-флешки, картки й зовнішні диски з кнопкою «Вийняти»",
+  "drives.shares.label": "Мережеві диски",
+  "drives.shares.desc": "Усі підключені мережеві диски: їхнє місце або чому вони недоступні",
+  "drives.shares.none": "Немає мережевого диска",
+  "drives.shows": "Показує"
 }

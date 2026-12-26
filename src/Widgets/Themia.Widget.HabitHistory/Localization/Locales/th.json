@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {done} จาก {count}"
+  "habitHistory.label": "ประวัตินิสัย",
+  "habitHistory.desc": "ความสม่ำเสมอของนิสัยของคุณในแต่ละสัปดาห์",
+  "habitHistory.cell": "{period}: {done} จาก {count}",
+  "habitHistory.share": "{share} ใน {units}",
+  "habitHistory.shareNow": "{share} {when}",
+  "habitHistory.subject": "นิสัย",
+  "habitHistory.styleSquares": "สี่เหลี่ยม",
+  "habitHistory.styleRows": "หนึ่งแถวต่อนิสัย",
+  "habitHistory.styleDots": "จุด",
+  "habitHistory.styleBlocks": "บล็อกต่อวัน"
 }

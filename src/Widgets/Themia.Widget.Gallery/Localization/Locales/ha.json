@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "Zaɓi babban fayil",
+  "gallery.choosePicture": "Zaɓi hoto",
+  "gallery.count": {
+    "one": "Hoto {count}",
+    "other": "Hotuna {count}"
+  },
   "gallery.folderLabel": "Babban fayil",
   "gallery.imageLabel": "Hoto",
   "gallery.modeMany": "Hotuna da yawa",
   "gallery.modeOne": "Hoto ɗaya",
+  "gallery.openOnBing": "Buɗe a Bing",
   "gallery.recursiveLabel": "Haɗa ƙananan manyan fayiloli",
   "gallery.sourceLabel": "Tushe",
   "widget.gallery.label": "Hotuna",

@@ -1,5 +1,11 @@
 {
   "online.rain.label": "Lluvia en la próxima hora",
   "online.rain.desc": "Cuándo empieza o para la lluvia, en pasos de {minutes} minutos",
-  "online.rain.outdated": "Sin previsión para la próxima hora"
+  "online.rain.outdated": "Sin previsión para la próxima hora",
+  "rain.word": "Lluvia",
+  "rain.dry": "Seco",
+  "rain.dryForSpan": "Seco durante {span}",
+  "rain.stopsIn": "Para en {span}",
+  "rain.startsIn": "Empieza en {span}",
+  "rain.orLonger": "{span} o más"
 }

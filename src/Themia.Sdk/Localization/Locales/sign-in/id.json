@@ -1,1 +1,3 @@
-{}
+{
+  "signIn.noLoopbackPort": "Tidak ada port kosong yang dapat dipakai untuk kembali dari proses masuk ini. Tutup yang memakainya lalu mulai lagi."
+}

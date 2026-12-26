@@ -1,0 +1,8 @@
+{
+  "chart.graph": "График",
+  "chart.type": "Тип графика",
+  "chart.type.area": "С областями",
+  "chart.type.line": "Линия",
+  "chart.type.bars": "Столбцы",
+  "chart.type.candles": "Свечи"
+}

@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "લેબલ",
   "shell.viewBar.typeInline": "હરોળમાં",
   "shell.viewBar.typeSelect": "પસંદગી સૂચિ",
+  "shell.viewBar.typeDots": "ટપકાં",
+  "shell.viewBar.typeArrows": "પાછલો અને આગલો",
+  "shell.viewBar.typeCycle": "એક બટન",
   "shell.viewBar.labelsIconAndText": "આઇકન અને લખાણ",
   "shell.viewBar.labelsIconOnly": "ફક્ત આઇકન",
   "shell.viewBar.labelsTextOnly": "ફક્ત લખાણ",
-  "shell.viewBar.pickTip": "{name}\nવ્યૂ પસંદ કરવા ક્લિક કરો"
+  "shell.viewBar.pickTip": "{name}\nવ્યૂ પસંદ કરવા ક્લિક કરો",
+  "shell.viewBar.previous": "પાછલો વ્યૂ",
+  "shell.viewBar.next": "આગલો વ્યૂ",
+  "shell.viewBar.previousTip": "પાછલો વ્યૂ: {name}",
+  "shell.viewBar.nextTip": "આગલો વ્યૂ: {name}",
+  "shell.viewBar.cycleTip": "{name}\nઆગલા વ્યૂ {next} માટે ક્લિક કરો\nવ્યૂ પસંદ કરવા રાઇટ-ક્લિક કરો"
 }

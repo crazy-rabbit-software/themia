@@ -1,0 +1,28 @@
+{
+  "schedule.allDay": "celý den",
+  "schedule.birthday": "{name}: narozeniny",
+  "schedule.calendar": "kalendář {name}",
+  "schedule.days": {
+    "one": "{count} den",
+    "few": "{count} dny",
+    "other": "{count} dní"
+  },
+  "schedule.doneAt": "hotovo v {time}",
+  "schedule.ended": "skončilo",
+  "schedule.events": {
+    "one": "{count} událost",
+    "few": "{count} události",
+    "other": "{count} událostí"
+  },
+  "schedule.free": "volno {time}",
+  "schedule.freeUntil": "volno do {time}",
+  "schedule.in": "za {duration}",
+  "schedule.join": "Připojit se",
+  "schedule.left": "zbývá {count}",
+  "schedule.now": "teď",
+  "schedule.nowLeft": "Teď, zbývá {time}",
+  "schedule.overlaps": "Překrývá se",
+  "schedule.overlapsShort": "překryv",
+  "schedule.turns": "{name}: {age}. narozeniny",
+  "schedule.until": "do: {day}"
+}

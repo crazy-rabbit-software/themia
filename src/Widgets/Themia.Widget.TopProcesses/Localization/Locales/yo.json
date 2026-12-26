@@ -6,5 +6,15 @@
   "details.settings.processes.sort.cpu": "Ẹ̀rọ ìṣiṣẹ́",
   "details.settings.processes.sort.label": "Tò ní ìbámu pẹ̀lú",
   "details.processes.colMemory": "Ìrántí",
-  "details.settings.processes.sort.memory": "Ìrántí"
+  "details.settings.processes.sort.memory": "Ìrántí",
+  "details.processes.endTask": "Parí iṣẹ́ náà",
+  "details.processes.cpu": "CPU {percent}",
+  "details.processes.count": {
+    "other": "prósẹ́ẹ̀sì {count}"
+  },
+  "details.processes.colProgram": "Ètò",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "Àwọn prósẹ́ẹ̀sì",
+  "details.processes.endDenied": "Windows kò jẹ́ kí a parí {name}",
+  "details.processes.endDeniedWhy": "Ó jẹ́ prósẹ́ẹ̀sì sístẹ́mù, èyí tí a dáàbò bò tàbí ti alábòójútó, tó jẹ́ pé Task Manager tí a ṣí gẹ́gẹ́ bí alábòójútó nìkan ló lè parí rẹ̀."
 }

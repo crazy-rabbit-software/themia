@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "કંઈ પ્લગ ઇન નથી"
+  "drives.nothing": "કંઈ પ્લગ ઇન નથી",
+  "drives.head.almostFull": {
+    "one": "{count} લગભગ ભરેલી",
+    "other": "{count} લગભગ ભરેલી"
+  },
+  "drives.head.full": {
+    "one": "{count} ભરેલી",
+    "other": "{count} ભરેલી"
+  },
+  "drives.row.free": "{space} ખાલી",
+  "drives.row.full": "{percent} ભરેલી",
+  "drives.row.disc": "ડિસ્ક, {size}",
+  "drives.row.reading": "વાંચન {rate}",
+  "drives.row.writing": "લેખન {rate}",
+  "drives.col.full": "ભરેલી",
+  "drives.col.size": "કદ",
+  "drives.list.label": "ડ્રાઇવ",
+  "drives.list.desc": "PC ની ડિસ્ક અને CD/DVD, દરેક તેની જગ્યા સાથે",
+  "drives.list.none": "બતાવવા માટે કોઈ ડ્રાઇવ નથી",
+  "drives.list.short": "ડ્રાઇવ નથી",
+  "drives.sticks.label": "USB સ્ટિક",
+  "drives.sticks.desc": "પ્લગ ઇન કરેલી દરેક USB સ્ટિક, કાર્ડ અને બાહ્ય ડિસ્ક, બહાર કાઢવાના બટન સાથે",
+  "drives.shares.label": "નેટવર્ક ડ્રાઇવ",
+  "drives.shares.desc": "દરેક મૅપ કરેલી નેટવર્ક ડ્રાઇવ, તેની જગ્યા સાથે અથવા તેના સુધી કેમ પહોંચી શકાતું નથી તે",
+  "drives.shares.none": "નેટવર્ક ડ્રાઇવ નથી",
+  "drives.shows": "બતાવે છે"
 }

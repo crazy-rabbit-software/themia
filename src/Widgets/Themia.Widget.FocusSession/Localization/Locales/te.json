@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "వ్యవధి",
   "panels.focus.quietLabel": "అంతరాయం కలిగించవద్దును ఆన్ చేయి",
   "panels.focus.start": "ప్రారంభించు",
-  "panels.focus.windows": "Windows ఫోకస్ సెషన్ ఆన్‌లో ఉంది"
+  "panels.focus.windows": "Windows ఫోకస్ సెషన్ ఆన్‌లో ఉంది",
+  "focusSession.short": "ఫోకస్",
+  "focusSession.windowsShort": "Windowsలో ఆన్",
+  "focusSession.ends": "{time}కి ముగుస్తుంది",
+  "focusSession.until": "{time} వరకు",
+  "focusSession.untilNotMuted": "{time} వరకు, మ్యూట్ కాలేదు",
+  "focusSession.notMuted": "మ్యూట్ కాలేదు",
+  "focusSession.wouldEnd": "{time}కి ముగిసేది"
 }

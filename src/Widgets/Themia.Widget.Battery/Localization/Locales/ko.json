@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "충전 수준",
-  "widget.battery.label": "배터리"
+  "widget.battery.label": "배터리",
+  "battery.lead.left": "{time} 남음",
+  "battery.lead.toFull": "완충까지 {time}",
+  "battery.context.lastsUntil": "{time}까지 사용 가능",
+  "battery.context.until": "{time}까지",
+  "battery.context.fullAt": "{time}에 완충",
+  "battery.context.full": "완충 {time}",
+  "battery.small.fullIn": "{time} 후 완충",
+  "battery.state.pluggedIn": "전원 연결됨",
+  "battery.aside.used": "{percent} 사용됨",
+  "battery.aside.gained": "{percent} 충전됨"
 }

@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "पूरे दिन",
+  "schedule.birthday": "{name} का जन्मदिन",
+  "schedule.calendar": "{name} कैलेंडर",
+  "schedule.days": {
+    "one": "{count} दिन",
+    "other": "{count} दिन"
+  },
+  "schedule.doneAt": "{time} पर पूरा",
+  "schedule.ended": "समाप्त",
+  "schedule.events": {
+    "one": "{count} ईवेंट",
+    "other": "{count} ईवेंट"
+  },
+  "schedule.free": "{time} खाली",
+  "schedule.freeUntil": "{time} तक खाली",
+  "schedule.in": "{duration} में",
+  "schedule.join": "शामिल हों",
+  "schedule.left": "{count} बाकी",
+  "schedule.now": "अभी",
+  "schedule.nowLeft": "अभी, {time} बाकी",
+  "schedule.overlaps": "समय टकराता है",
+  "schedule.overlapsShort": "टकराव",
+  "schedule.turns": "{name} के {age} वर्ष पूरे",
+  "schedule.until": "{day} तक"
+}

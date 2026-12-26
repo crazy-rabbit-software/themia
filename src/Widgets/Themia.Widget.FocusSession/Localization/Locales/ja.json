@@ -1,9 +1,16 @@
 {
   "panels.focus.desc": "通知を止めて集中する時間",
   "panels.focus.end": "セッションを終了",
-  "panels.focus.label": "集中セッション",
+  "panels.focus.label": "フォーカス セッション",
   "panels.focus.lengthLabel": "長さ",
   "panels.focus.quietLabel": "応答不可をオンにする",
   "panels.focus.start": "開始",
-  "panels.focus.windows": "Windows の集中セッションが実行中です"
+  "panels.focus.windows": "Windows のフォーカス セッションが実行中です",
+  "focusSession.short": "集中",
+  "focusSession.windowsShort": "Windows でオン",
+  "focusSession.ends": "{time} に終了",
+  "focusSession.until": "{time} まで",
+  "focusSession.untilNotMuted": "{time} まで、通知オン",
+  "focusSession.notMuted": "通知オン",
+  "focusSession.wouldEnd": "{time} に終了予定"
 }

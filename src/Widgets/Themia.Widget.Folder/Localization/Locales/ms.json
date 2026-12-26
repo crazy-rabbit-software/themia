@@ -1,5 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "folder.settings.path": "Laluan",
   "folderMenu.shellFailed": "Windows tidak dapat melakukannya untuk item ini.",
   "folderMenu.zipFailed": "Fail ZIP tidak dapat dicipta.",
   "folder.colModified": "Diubah suai",
@@ -37,9 +38,61 @@
   "widgetsB.settings.folder.reverse.label": "Susunan terbalik",
   "widgetsB.settings.folder.sortBy.label": "Isih mengikut",
   "recentFiles.remove": "Alih keluar daripada senarai",
-  "recentFiles.desc": "Fail yang terakhir kamu buka",
+  "fileList.dateOpened": "Tarikh dibuka",
+  "fileList.colOpened": "Dibuka",
+  "recentFiles.desc": "Fail yang terakhir anda buka",
   "recentFiles.empty": "Tiada apa-apa dibuka baru-baru ini",
   "recentFiles.label": "Fail terkini",
   "recentFiles.unreadable": "Item terkini Windows tidak dapat dibaca",
-  "fileQuery.subfolders": "Sertakan subfolder"
+  "recentFiles.source": "Fail yang disenaraikan Windows sebagai terakhir dibuka",
+  "fileQuery.label": "Carian fail",
+  "fileQuery.desc": "Fail yang namanya sepadan dengan corak, seperti setiap .pptx, dalam folder yang anda pilih",
+  "fileQuery.setup": "Pilih tempat untuk mencari dan fail yang hendak ditunjukkan",
+  "fileQuery.setup.folders": "Pilih folder untuk mencari",
+  "fileQuery.setup.files": "Nyatakan fail yang hendak ditunjukkan, seperti *.pptx",
+  "fileQuery.lookIn": "Cari dalam",
+  "fileQuery.lookIn.empty": "Belum ada folder",
+  "fileQuery.lookIn.add": "Tambah folder…",
+  "fileQuery.files": "Fail",
+  "fileQuery.files.empty": "Taip fail yang hendak ditunjukkan, seperti *.pptx",
+  "fileQuery.files.invalid": "Nama fail tidak boleh mengandungi \\ / : \" < > atau |",
+  "fileQuery.files.tooMany": "Tidak lebih daripada 20 corak",
+  "fileQuery.files.tooLong": "Tidak lebih daripada 400 aksara",
+  "fileQuery.failed": "Carian gagal",
+  "fileQuery.nothing": "Tiada fail yang sepadan",
+  "fileQuery.nothing.capped": "Tiada padanan sebelum carian mencapai hadnya",
+  "fileQuery.capped": "Carian mencapai hadnya: mungkin ada lagi",
+  "fileQuery.capped.tip": "Carian tamat pada 5,000 fail atau 20,000 folder. Pilih lebih sedikit folder, atau namakan fail dengan lebih tepat.",
+  "fileQuery.more": {
+    "other": "{count} fail lagi"
+  },
+  "fileQuery.missing": {
+    "other": "{count} folder tidak ditemui"
+  },
+  "fileQuery.missing.tip": "Salah satu folder yang dicari tiada di sana sekarang. Fail ini daripada folder yang lain.",
+  "fileQuery.subfolders": "Sertakan subfolder",
+  "folder.changedToday": {
+    "other": "{files} diubah hari ini"
+  },
+  "folder.empty": "Folder ini kosong",
+  "folder.items": {
+    "other": "{items} item"
+  },
+  "folder.items.many": "{count}+ item",
+  "folder.items.none": "Kosong",
+  "folder.choose": "Pilih folder",
+  "folder.notFound": "Folder {folder} tidak ditemui",
+  "fileQuery.inFolder": "{files} dalam {folder}",
+  "fileQuery.inFolders": {
+    "other": "{files} dalam {count} folder"
+  },
+  "fileQuery.kind.powerPoint": "Fail PowerPoint",
+  "fileQuery.kind.excel": "Fail Excel",
+  "fileQuery.kind.word": "Fail Word",
+  "fileQuery.kind.pdf": "Fail PDF",
+  "fileQuery.kind.text": "Fail teks",
+  "fileQuery.kind.jpg": "Fail JPG",
+  "fileQuery.kind.png": "Fail PNG",
+  "fileQuery.kind.other": "Fail {extension}",
+  "fileQuery.missing.one": "{folder} tidak ditemui"
 }

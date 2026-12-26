@@ -31,5 +31,6 @@
   "shell.accounts.stats.synced": "đã đồng bộ {time}",
   "shell.accounts.stats.neverSynced": "chưa đồng bộ",
   "shell.accounts.stats.nothing": "Chưa có gì được lưu trên PC này",
+  "shell.accounts.stats.off": "Không đồng bộ. Dữ liệu đã lưu vẫn ở trên PC này",
   "shell.accounts.reconnect": "Đăng nhập lại"
 }

@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "వారంలో మొదటి రోజు ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "మీ క్యాలెండర్‌ను చూపడానికి ఖాతాను జోడించండి"
+  "calendar.setup.sentence": "మీ క్యాలెండర్‌ను చూపడానికి ఖాతాను జోడించండి",
+  "calendar.yearNumbers": "రోజుల సంఖ్యలు",
+  "styles.calendar.events": "ఈవెంట్‌లు",
+  "styles.calendar.strip": "వారపు పట్టీ",
+  "calendar.board.doneShort": "పూర్తి",
+  "calendar.board.nothing": "ఈ రోజు ఏమీ లేదు",
+  "calendar.board.freeDay": "ఖాళీ",
+  "calendar.desc.month": "మీ ఈవెంట్‌లు మరియు పుట్టినరోజులతో నెలలోని రోజులు",
+  "calendar.desc.week": "మీ ఈవెంట్‌లు, వాటి సమయాలు మరియు పేర్లతో వారంలోని రోజులు",
+  "calendar.desc.strip": "వారంలో ప్రతి రోజు ఎంత సమయం బుక్ అయి ఉంది",
+  "calendar.desc.day": "సమయ క్రమంలో ఒక రోజు ఈవెంట్‌లు, ఆన్‌లైన్ సమావేశాలకు చేరు బటన్‌తో",
+  "calendar.desc.year": "సంవత్సరంలోని పన్నెండు నెలలు",
+  "calendar.desc.agenda": "రాబోయేవి, రోజువారీగా",
+  "calendar.head.today": {
+    "one": "ఈ రోజు {count} ఈవెంట్",
+    "other": "ఈ రోజు {count} ఈవెంట్‌లు"
+  },
+  "calendar.week": "వారం {number}",
+  "calendar.daysLeft": {
+    "one": "{count} రోజు మిగిలింది",
+    "other": "{count} రోజులు మిగిలాయి"
+  },
+  "calendar.nextAt": "తదుపరిది {time}కి",
+  "calendar.nextShort": "తదుపరి {time}",
+  "calendar.nextUntil": "తదుపరిది {when}",
+  "calendar.nothingUntil": "{day} వరకు ఏమీ లేదు",
+  "calendar.freeToday": "ఈ రోజు ఖాళీ",
+  "calendar.free": "ఖాళీ",
+  "calendar.nothingPlanned": "ఏమీ ప్లాన్ చేయలేదు",
+  "calendar.daysShort": "{count}రో",
+  "calendar.comingAllDay": "రాబోతోంది, రోజంతా",
+  "calendar.birthdayWhen": "పుట్టినరోజు · {when}",
+  "styles.calendar.blocks": "బ్లాక్‌లు",
+  "styles.calendar.names": "పేర్లతో",
+  "calendar.day.joinOnly.label": "ఆన్‌లైన్ సమావేశాలు మాత్రమే",
+  "calendar.hours.from": "రోజు ప్రారంభ సమయం",
+  "calendar.hours.to": "రోజు ముగింపు సమయం",
+  "calendar.shownDays": "వారంలోని రోజులు"
 }

@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "ቀናት · ሰዓታት · ደቂቃ · ሰከንድ",
   "widgetsA.countdown.fullDateTime": "{date} በ{time}",
   "widgetsA.countdown.justNow": "አሁን",
+  "widgetsA.countdown.menu.date": "ቀን",
+  "widgetsA.countdown.menu.nameTooLong": "ቢበዛ {max} ቁምፊዎች",
+  "widgetsA.countdown.menu.time": "ሰዓት",
   "widgetsA.countdown.settings.format.label": "ቅርጸት",
   "widgetsA.countdown.settings.name.label": "ስም",
   "widgetsA.countdown.untitled": "ርዕስ የሌለው"

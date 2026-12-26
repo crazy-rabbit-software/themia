@@ -1,4 +1,8 @@
 {
+  "volume.noOutput": "আউটপুট নেই",
+  "volume.notAvailable": "উপলব্ধ নয়",
+  "volume.notConnected": "সংযুক্ত নয়",
+  "volume.sound": "শব্দ",
   "widget.volume.label": "ভলিউম",
   "widgetsA.catalog.volume.description": "মূল আউটপুট লেভেল ও মিউট",
   "widgetsC.volume.noDevice": "কোনো আউটপুট ডিভাইস নেই",
@@ -6,11 +10,14 @@
   "widgetsC.volume.settings.allow.label": "পরিবর্তনের অনুমতি দিন",
   "widgetsC.volume.settings.keysNote": "টাইলে ক্লিক করুন, তারপর অ্যারো কী বা + ও − ব্যবহার করুন; M মিউট করে।",
   "widgetsC.volume.unavailable": "শব্দ উপলব্ধ নয়",
+  "brightness.noScreen": "স্ক্রিন নেই",
+  "brightness.noScreenToDim": "ম্লান করার মতো স্ক্রিন নেই",
+  "brightness.screen": "স্ক্রিন",
   "panels.brightness.all": "সব স্ক্রিন",
   "panels.brightness.desc": "ডিসপ্লের উজ্জ্বলতার জন্য একটি স্লাইডার",
   "panels.brightness.label": "উজ্জ্বলতা",
-  "panels.brightness.none": "সেট করার মতো কোনো ডিসপ্লে উজ্জ্বলতা নেই",
-  "panels.brightness.own": "শুধু যে স্ক্রিনে আছে",
-  "panels.brightness.ownNone": "এই ডিসপ্লের উজ্জ্বলতা সেট করা যায় না",
+  "panels.brightness.none": "এখানে কোনো স্ক্রিনের উজ্জ্বলতা কমানো যায় না",
+  "panels.brightness.own": "শুধু এটি যে স্ক্রিনে আছে",
+  "panels.brightness.ownNone": "এই স্ক্রিনের উজ্জ্বলতা কমানো যায় না",
   "panels.brightness.screensLabel": "যে স্ক্রিনগুলো ম্লান হয়"
 }

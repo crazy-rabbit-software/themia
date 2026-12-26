@@ -1,4 +1,8 @@
 {
+  "volume.noOutput": "Χωρίς έξοδο",
+  "volume.notAvailable": "Μη διαθέσιμος",
+  "volume.notConnected": "Μη συνδεδεμένη",
+  "volume.sound": "Ήχος",
   "widget.volume.label": "Ένταση",
   "widgetsA.catalog.volume.description": "Κύρια στάθμη εξόδου και σίγαση",
   "widgetsC.volume.noDevice": "Χωρίς συσκευή εξόδου",
@@ -6,6 +10,9 @@
   "widgetsC.volume.settings.allow.label": "Να επιτρέπονται αλλαγές",
   "widgetsC.volume.settings.keysNote": "Κάνε κλικ στο πλακίδιο και μετά χρησιμοποίησε τα βελάκια ή τα + και −· το M κάνει σίγαση.",
   "widgetsC.volume.unavailable": "Ο ήχος δεν είναι διαθέσιμος",
+  "brightness.noScreen": "Καμία οθόνη",
+  "brightness.noScreenToDim": "Καμία οθόνη για ρύθμιση",
+  "brightness.screen": "Οθόνη",
   "panels.brightness.all": "Όλες οι οθόνες",
   "panels.brightness.desc": "Ένα ρυθμιστικό για τη φωτεινότητα της οθόνης",
   "panels.brightness.label": "Φωτεινότητα",

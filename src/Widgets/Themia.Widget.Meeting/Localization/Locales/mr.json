@@ -1,3 +1,14 @@
 {
-  "meeting.none": "पुढे काहीही नाही"
+  "nextMeeting.showPlace": "ठिकाण",
+  "meeting.none": "पुढे काहीही नाही",
+  "upNext.setup.sentence": "तुमचा पुढील इव्हेंट दाखवण्यासाठी खाते जोडा",
+  "meetings.single.label": "पुढील इव्हेंट",
+  "meetings.single.desc": "तुमचा पुढील किंवा तुम्ही निवडलेला इव्हेंट: कधी, कुठे, कोणासोबत, त्याच्या टिपा आणि सामील होण्याचे बटण",
+  "meetings.which": "दाखवलेला इव्हेंट",
+  "meetings.which.next": "पुढील इव्हेंट",
+  "meetings.which.gone": "संपलेला इव्हेंट",
+  "meeting.left": "{time} बाकी",
+  "meeting.detail.organizer": "आयोजक",
+  "meeting.detail.notes": "टिपा",
+  "meeting.picked": "इव्हेंट"
 }

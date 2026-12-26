@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "Tafuta lugha",
   "settingsMenu.exportSettings": "Hamisha mipangilio",
   "settingsMenu.importSettings": "Leta mipangilio",
+  "settingsMenu.exportHolds": "Mionekano, wijeti na mapendeleo, si akaunti wala madokezo.",
+  "settingsMenu.importReplaces": "Hii inabadilisha mipangilio yako ya sasa: kila mwonekano na wijeti, mandhari na mapendeleo.",
   "settingsMenu.resetAll": "Weka upya mipangilio yote…",
   "settingsMenu.reset": "Weka upya",
   "settingsMenu.exported": "Imehifadhiwa kama {file}",

@@ -3,8 +3,20 @@
   "ctxMenu.copyName": "ਨਾਮ ਕਾਪੀ ਕਰੋ",
   "ctxMenu.message": "ਸੁਨੇਹਾ",
   "widget.contacts.label": "ਸੰਪਰਕ",
-  "widgetsA.catalog.contacts.description": "ਤੁਹਾਡੀਆਂ Microsoft ਅਤੇ CardDAV ਪਤਾ ਪੁਸਤਕਾਂ ਦੇ ਲੋਕ",
+  "widgetsA.catalog.contacts.description": "ਤੁਹਾਡੀਆਂ Microsoft ਅਤੇ CardDAV ਐਡਰੈੱਸ ਬੁੱਕਾਂ ਦੇ ਲੋਕ",
   "widgetsA.contacts.none": "ਕੋਈ ਸੰਪਰਕ ਨਹੀਂ",
   "widgetsA.contacts.readFailed": "ਸੰਪਰਕ ਪੜ੍ਹੇ ਨਹੀਂ ਜਾ ਸਕੇ। themia.log ਦੇਖੋ।",
-  "contacts.setup.sentence": "ਆਪਣੇ ਸੰਪਰਕ ਦਿਖਾਉਣ ਲਈ ਖਾਤਾ ਜੋੜੋ"
+  "contacts.setup.sentence": "ਆਪਣੇ ਸੰਪਰਕ ਦਿਖਾਉਣ ਲਈ ਖਾਤਾ ਜੋੜੋ",
+  "contacts.setup.person": "ਵਿਅਕਤੀ ਚੁਣੋ",
+  "contacts.part.role": "ਅਹੁਦਾ",
+  "contacts.part.company": "ਕੰਪਨੀ",
+  "contacts.pick": "ਕੋਈ ਨਹੀਂ ਚੁਣਿਆ",
+  "contacts.single.label": "ਸੰਪਰਕ",
+  "contacts.single.desc": "ਤੁਹਾਡਾ ਚੁਣਿਆ ਇੱਕ ਵਿਅਕਤੀ, ਲਿਖਣ ਜਾਂ ਕਾਲ ਕਰਨ ਲਈ",
+  "contacts.write": "ਲਿਖੋ",
+  "contacts.noWays": "ਫ਼ੋਨ ਜਾਂ ਈਮੇਲ ਨਹੀਂ",
+  "contacts.head.people": {
+    "one": "{count} ਵਿਅਕਤੀ",
+    "other": "{count} ਲੋਕ"
+  }
 }

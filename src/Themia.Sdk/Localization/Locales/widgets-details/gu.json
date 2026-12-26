@@ -67,6 +67,11 @@
   "details.gpu.clock": "GPU ક્લૉક",
   "details.gpu.memoryClock": "મેમરી ક્લૉક",
   "details.settings.gpu.adapter.label": "ઍડૅપ્ટર",
+  "details.cpu.speed": "સ્પીડ",
+  "details.memory.inUse": "વપરાશમાં",
+  "details.gpu.dedicated": "સમર્પિત મેમરી",
+  "details.network.download": "ડાઉનલોડ",
+  "details.battery.status": "સ્થિતિ",
   "details.gpu.adapterMissing": "પસંદ કરેલું ગ્રાફિક્સ ઍડૅપ્ટર અહીં નથી",
   "details.gpu.noAdapter": "વાંચવા માટે કોઈ ગ્રાફિક્સ ઍડૅપ્ટર નથી",
   "details.disk.drive": "ડ્રાઇવ",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "ક્ષમતા",
   "details.drive.fileSystem": "ફાઇલ સિસ્ટમ",
   "details.drive.free": "ખાલી",
-  "details.drive.used": "વપરાયેલ"
+  "details.drive.used": "વપરાયેલ",
+  "details.drive.type": "પ્રકાર"
 }

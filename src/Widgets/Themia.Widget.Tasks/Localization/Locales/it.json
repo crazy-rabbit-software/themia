@@ -1,7 +1,7 @@
 {
-  "todo.loadingLists": "Caricamento liste…",
+  "todo.loadingLists": "Caricamento elenchi…",
   "todo.localLists.defaultName": "Le mie attività",
-  "todo.localLists.namePlaceholder": "Nome della lista",
+  "todo.localLists.namePlaceholder": "Nome dell’elenco",
   "todo.showCompleted.label": "Mostra completate",
   "todo.todayList": "Oggi",
   "widgetsA.catalog.tasks.description": "Microsoft To Do o un elenco su questo PC",
@@ -19,6 +19,8 @@
   "widgetsC.tasks.error.forbidden": "Questo account non consente a Themia di leggere le sue attività. Accedi di nuovo per concederlo.",
   "widgetsC.tasks.error.notFound": "Quell'elenco di attività non esiste più. Scegline un altro nel menu del widget, in modalità modifica.",
   "widgetsC.tasks.highPriority": "Priorità alta",
+  "widgetsC.tasks.readOnly": "Qui in sola lettura: modificala nell’app con cui si sincronizza",
+  "widgetsC.tasks.settings.readOnlyNote": "Le attività di {account} sono qui in sola lettura. Completale, modificale e aggiungile nell’app con cui si sincronizzano.",
   "widgetsC.tasks.listEmpty": "Ancora nessuna attività in questo elenco",
   "widgetsC.tasks.loading": "Caricamento attività…",
   "widgetsC.tasks.markNotDone": "Segna come non completata",
@@ -35,19 +37,23 @@
   "widgetsC.tasks.settings.deleteListConfirm": "Eliminare questo elenco?",
   "widgetsC.tasks.settings.deleteListEmpty": "«{name}» verrà eliminato da questo PC.",
   "widgetsC.tasks.settings.deleteListWithTasks": {
-    "one": "«{name}» e la sua {count} attività verranno eliminati da questo PC. L'operazione non può essere annullata.",
-    "other": "«{name}» e le sue {count} attività verranno eliminati da questo PC. L'operazione non può essere annullata."
+    "one": "«{name}» e {count} attività al suo interno verranno eliminati da questo PC. L’operazione non può essere annullata.",
+    "other": "«{name}» e le sue {count} attività verranno eliminati da questo PC. L’operazione non può essere annullata."
   },
   "widgetsC.tasks.settings.dueFilter.any": "In qualsiasi momento",
   "widgetsC.tasks.settings.dueFilter.late": "Scaduta",
   "widgetsC.tasks.settings.dueFilter.label": "Scadenza",
   "widgetsC.tasks.settings.dueFilter.noDate": "Senza scadenza",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Questa settimana",
+  "widgetsC.tasks.settings.addTo.label": "Aggiungi a",
+  "widgetsC.tasks.settings.editLists": "Modifica elenchi",
   "widgetsC.tasks.settings.filter": "Filtro",
   "widgetsC.tasks.settings.importantOnly.label": "Solo importanti",
   "widgetsC.tasks.settings.list.default": "L'elenco predefinito",
   "widgetsC.tasks.settings.list.failed": "Impossibile leggere gli elenchi",
+  "widgetsC.tasks.settings.lists": "Elenchi",
   "widgetsC.tasks.settings.list.signInAgain": "Accedi di nuovo per vedere gli elenchi",
+  "widgetsC.tasks.settings.list.todayCaption": "In scadenza oggi o scadute, da tutti gli elenchi",
   "widgetsC.tasks.settings.newOnTop.label": "Nuove attività in alto",
   "widgetsC.tasks.settings.noLocalLists": "Ancora nessun elenco su questo PC.",
   "widgetsC.tasks.settings.notStarted": "Le attività non sono disponibili finché Themia non si è avviato.",
@@ -64,5 +70,14 @@
   "widgetsC.tasks.stateOpen": "In sospeso",
   "widgetsC.tasks.thisAccountNeedsSignIn": "Questo account richiede un nuovo accesso",
   "widgetsC.tasks.untitledList": "Elenco senza titolo",
-  "tasks.setup.sentence": "Aggiungi un account per vedere le tue attività"
+  "widgetsC.tasks.menu.textFilterLong": "Al massimo {max} caratteri",
+  "tasks.setup.sentence": "Aggiungi un account per vedere le tue attività",
+  "tasks.head.due": "{count} in scadenza oggi o scadute",
+  "tasks.due.late": {
+    "one": "{count} giorno di ritardo",
+    "other": "{count} giorni di ritardo"
+  },
+  "tasks.phrase.late": "{count} in ritardo",
+  "tasks.phrase.open": "{count} da fare",
+  "tasks.phrase.today": "{count} oggi"
 }

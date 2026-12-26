@@ -11,5 +11,9 @@
   "widgetsB.habits.stateNotDone": "{name}, belum selesai {when}",
   "widgetsB.habits.untitled": "Tabiat tanpa tajuk",
   "widgetsB.settings.habits.dataFolder.desc": "Senarai tabiat disimpan pada PC ini dalam habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Folder data"
+  "widgetsB.settings.habits.dataFolder.label": "Folder data",
+  "habitTracker.runBest": "{units}, rentetan terbaik setakat ini",
+  "habitTracker.styleWeek": "Minggu",
+  "habitTracker.styleRun": "Rentetan",
+  "habitTracker.styleChecks": "Tanda besar"
 }

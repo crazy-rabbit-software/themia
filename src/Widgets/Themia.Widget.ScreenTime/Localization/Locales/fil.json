@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "Oras sa screen"
+  "screenTime.desc": "Gaano katagal mo ginamit ang PC ngayong araw, katabi ng iba mong araw",
+  "screenTime.label": "Oras sa screen",
+  "screenTime.short": "Screen",
+  "screenTime.styleDays": "7 araw",
+  "screenTime.styleBar": "Bar",
+  "screenTime.styleUsual": "7 araw at karaniwan",
+  "screenTime.styleMonth": "30 araw",
+  "screenTime.styleApps": "Mga araw na hinati ayon sa app"
 }

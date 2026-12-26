@@ -1,1 +1,3 @@
-{}
+{
+  "signIn.noLoopbackPort": "Ninguno de los puertos a los que puede volver este inicio de sesión está libre. Cierra lo que los usa y vuelve a empezar."
+}

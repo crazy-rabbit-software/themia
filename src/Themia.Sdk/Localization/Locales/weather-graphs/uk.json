@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "Проміжок часу",
+  "weatherGraph.windowHours": "{count} год",
+  "weatherGraph.windowDays": "{count} дн.",
+  "groups.recipe.weatherGraphs": "Графіки погоди",
+  "groups.recipe.weatherGraphsAbout": "Температура, дощ і УФ година за годиною"
 }

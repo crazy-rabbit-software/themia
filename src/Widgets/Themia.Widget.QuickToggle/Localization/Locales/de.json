@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "Schnelleinstellung",
+  "toggles.kind.desc": "Schaltet eine der Windows-Schnelleinstellungen direkt auf dem Desktop um",
+  "toggles.target.label": "Schaltet um",
   "toggles.wifi.label": "WLAN ein/aus",
   "toggles.wifi.desc": "Schaltet das WLAN-Funkmodul ein oder aus",
   "toggles.bluetooth.label": "Bluetooth ein/aus",

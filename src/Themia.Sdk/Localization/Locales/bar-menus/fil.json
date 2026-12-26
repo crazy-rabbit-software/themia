@@ -5,6 +5,7 @@
   "barMenus.viewBar": "View bar",
   "barMenus.viewBar.position": "Posisyon",
   "barMenus.viewBar.size": "Laki",
+  "barMenus.viewBar.onBar": "Mga view sa bar",
   "barMenus.view.deleteQuestion": "Burahin ang “{name}”?",
-  "barMenus.view.deleteDetail": "Kasama nitong mabubura ang mga widget nito ({widgets}). Ibinabalik lahat ng I-undo."
+  "barMenus.view.deleteDetail": "Kasama nitong mabubura ang mga widget nito ({widgets}). Maibabalik ang lahat ng ito gamit ang I-undo."
 }

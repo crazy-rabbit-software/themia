@@ -1,5 +1,4 @@
 {
-  "$englishOnly": ["widgetsB.habits.emptyShort"],
   "widgetsB.settings.habits.intervalLabel": "Interval",
   "widgetsB.settings.habits.listNamePlaceholder": "List name",
   "widgetsB.habits.dotDone": "{period}: done",

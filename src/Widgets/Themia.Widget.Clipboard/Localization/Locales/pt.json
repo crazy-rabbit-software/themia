@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "Limpar histórico",
+  "clipboard.head.entries": {
+    "one": "{count} item",
+    "other": "{count} itens"
+  },
   "widgetsA.catalog.clipboard.description": "O que você copiou recentemente",
   "widgetsA.catalog.clipboard.label": "Área de transferência",
   "widgetsA.clipboard.clearConfirm.body": "Tudo nesta lista será esquecido. Não é possível desfazer, e isso não altera o que está na área de transferência agora.",

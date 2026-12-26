@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "Saham",
   "widgetPrefs.updates.feeds": "Feed berita",
   "widgetPrefs.updates.accounts": "Email, kalender, dan tugas",
+  "widgetPrefs.updates.allWeather": "Semua widget cuaca",
+  "widgetPrefs.updates.allMarkets": "Semua widget saham",
+  "widgetPrefs.updates.allFeeds": "Semua widget feed berita",
+  "widgetPrefs.updates.allAccounts": "Semua widget email, kalender, dan tugas",
   "widgetPrefs.updates.everyHours": {
     "other": "Setiap {count} jam"
   }

@@ -1,0 +1,8 @@
+{
+  "unplaced.page.name": "未配置のアイコン",
+  "unplaced.page.title": "{view} にないアイコン",
+  "unplaced.page.search": "アイコンを検索",
+  "unplaced.badge": {
+    "other": "{count} 個のデスクトップ アイコンがこのビューにありません"
+  }
+}

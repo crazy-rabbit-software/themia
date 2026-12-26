@@ -5,10 +5,14 @@
   "widgetsB.habits.bestRun": "أفضل سلسلة: {units}",
   "widgetsB.habits.markDone": "وضع علامة كمنجزة {when}",
   "widgetsB.habits.markNotDone": "وضع علامة كغير منجزة {when}",
-  "widgetsB.habits.noBest": "لا أفضل سلسلة بعد",
+  "widgetsB.habits.noBest": "لا توجد أفضل سلسلة بعد",
   "widgetsB.habits.stateDone": "{name}، منجزة {when}",
   "widgetsB.habits.stateNotDone": "{name}، غير منجزة {when}",
   "widgetsB.habits.untitled": "عادة بلا عنوان",
   "widgetsB.settings.habits.dataFolder.desc": "تُحفظ قوائم العادات على هذا الكمبيوتر في habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "مجلد البيانات"
+  "widgetsB.settings.habits.dataFolder.label": "مجلد البيانات",
+  "habitTracker.runBest": "{units}، أفضل سلسلة حتى الآن",
+  "habitTracker.styleWeek": "أسبوع",
+  "habitTracker.styleRun": "السلسلة",
+  "habitTracker.styleChecks": "علامات كبيرة"
 }

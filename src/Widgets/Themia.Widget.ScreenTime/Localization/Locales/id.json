@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "Waktu layar"
+  "screenTime.desc": "Berapa lama Anda memakai PC hari ini, di samping hari-hari lainnya",
+  "screenTime.label": "Waktu layar",
+  "screenTime.short": "Layar",
+  "screenTime.styleDays": "7 hari",
+  "screenTime.styleBar": "Batang",
+  "screenTime.styleUsual": "7 hari dan biasanya",
+  "screenTime.styleMonth": "30 hari",
+  "screenTime.styleApps": "Hari dibagi per aplikasi"
 }

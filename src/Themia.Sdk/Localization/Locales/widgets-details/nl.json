@@ -67,6 +67,11 @@
   "details.gpu.clock": "GPU-klok",
   "details.gpu.memoryClock": "Geheugenklok",
   "details.settings.gpu.adapter.label": "Adapter",
+  "details.cpu.speed": "Snelheid",
+  "details.memory.inUse": "In gebruik",
+  "details.gpu.dedicated": "Eigen geheugen",
+  "details.network.download": "Downloaden",
+  "details.battery.status": "Status",
   "details.gpu.adapterMissing": "De gekozen grafische adapter is er niet",
   "details.gpu.noAdapter": "Geen grafische adapter om te lezen",
   "details.disk.drive": "Station",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "Capaciteit",
   "details.drive.fileSystem": "Bestandssysteem",
   "details.drive.free": "Vrij",
-  "details.drive.used": "Gebruikt"
+  "details.drive.used": "Gebruikt",
+  "details.drive.type": "Type"
 }

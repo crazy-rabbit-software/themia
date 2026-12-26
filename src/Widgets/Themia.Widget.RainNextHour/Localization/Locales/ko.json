@@ -1,5 +1,11 @@
 {
   "online.rain.label": "1시간 내 비",
   "online.rain.desc": "비가 시작하거나 그치는 시각, {minutes}분 단위",
-  "online.rain.outdated": "앞으로 1시간 예보 없음"
+  "online.rain.outdated": "앞으로 1시간 예보 없음",
+  "rain.word": "비",
+  "rain.dry": "비 없음",
+  "rain.dryForSpan": "{span} 동안 비 없음",
+  "rain.stopsIn": "{span} 후 그침",
+  "rain.startsIn": "{span} 후 시작",
+  "rain.orLonger": "{span} 이상"
 }

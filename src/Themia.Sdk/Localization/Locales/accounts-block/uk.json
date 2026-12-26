@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Усі облікові записи",
+  "accountsBlock.allCaption": "Також облікові записи, які ти додаси пізніше",
+  "accountsBlock.some": "{count} з {total} облікових записів",
+  "accountsBlock.noneFor": "Немає облікового запису з виконаним входом для категорії «{category}»",
+  "accountsBlock.signedOut": "Вхід не виконано",
+  "accountsBlock.signedOutNote": "В один із вибраних облікових записів не виконано вхід",
+  "accountsBlock.off": "Вимкнено",
+  "accountsBlock.offFor": "Вимкнено для категорії «{category}»",
+  "accountsBlock.with": "{accounts} і {own}",
+  "accountsBlock.partOf": "{count} з {total}"
+}

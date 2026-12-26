@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "చిహ్నాన్ని జోడించు",
+  "iconGallery.hint": "చిహ్నాన్ని జోడించడానికి దానిపై క్లిక్ చేయండి లేదా లాగండి",
+  "iconGallery.hintShort": "జోడించడానికి క్లిక్ చేయండి లేదా లాగండి",
+  "iconGallery.shortcut": "షార్ట్‌కట్",
+  "iconGallery.own": "ఫైల్, యాప్ లేదా వెబ్‌సైట్",
+  "iconGallery.drives": "డ్రైవ్‌లు",
+  "iconGallery.devices": "పరికరాలు",
+  "iconGallery.wifi": "Wi-Fi నెట్‌వర్క్‌లు",
+  "iconGallery.adapters": "నెట్‌వర్క్ అడాప్టర్‌లు",
+  "iconGallery.placed": "ఈ వీక్షణలో",
+  "iconGallery.system": "సిస్టమ్",
+  "iconGallery.quickSettings": "శీఘ్ర సెట్టింగ్‌లు",
+  "iconGallery.power": "పవర్",
+  "iconGallery.weather": "వాతావరణం",
+  "iconGallery.markets": "మార్కెట్‌లు",
+  "iconGallery.calendarMail": "క్యాలెండర్, మెయిల్ మరియు పరిచయాలు",
+  "iconGallery.music": "సంగీతం"
+}

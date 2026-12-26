@@ -1,5 +1,9 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "volume.noOutput": "Tiada output",
+  "volume.notAvailable": "Tidak tersedia",
+  "volume.notConnected": "Tidak disambungkan",
+  "volume.sound": "Bunyi",
   "widget.volume.label": "Kelantangan",
   "widgetsA.catalog.volume.description": "Tahap output utama dan redam",
   "widgetsC.volume.noDevice": "Tiada peranti output",
@@ -7,11 +11,14 @@
   "widgetsC.volume.settings.allow.label": "Benarkan perubahan",
   "widgetsC.volume.settings.keysNote": "Klik jubin, kemudian guna kekunci anak panah atau + dan −; M meredam.",
   "widgetsC.volume.unavailable": "Bunyi tidak tersedia",
+  "brightness.noScreen": "Tiada skrin",
+  "brightness.noScreenToDim": "Tiada skrin untuk dimalapkan",
+  "brightness.screen": "Skrin",
   "panels.brightness.all": "Semua skrin",
-  "panels.brightness.desc": "Satu peluncur untuk kecerahan paparan",
+  "panels.brightness.desc": "Satu peluncur untuk kecerahan skrin",
   "panels.brightness.label": "Kecerahan",
-  "panels.brightness.none": "Tiada kecerahan paparan untuk ditetapkan",
+  "panels.brightness.none": "Tiada skrin di sini yang boleh dimalapkan",
   "panels.brightness.own": "Hanya skrin tempat ia berada",
-  "panels.brightness.ownNone": "Kecerahan skrin ini tidak boleh ditetapkan",
+  "panels.brightness.ownNone": "Skrin ini tidak boleh dimalapkan",
   "panels.brightness.screensLabel": "Skrin yang dimalapkannya"
 }

@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}, en {time}",
   "alarm.desc": "Suena a la hora que elijas, una vez o en días concretos",
   "alarm.label": "Alarma",
-  "alarm.settings.namePlaceholder": "Nombre (opcional)",
+  "alarm.menu.nameTooLong": "Como máximo {max} caracteres",
+  "alarm.offDays": "Desactivada; al activarla, {days}",
+  "alarm.offEveryDay": "Desactivada; al activarla, cada día",
+  "alarm.offWeekdays": "Desactivada; al activarla, entre semana",
+  "alarm.offWeekends": "Desactivada; al activarla, fines de semana",
+  "alarm.ringingNow": "Sonando ahora",
   "alarm.settings.name.label": "Nombre",
+  "alarm.settings.namePlaceholder": "Nombre (opcional)",
   "alarm.settings.on.label": "Activada",
   "alarm.settings.repeat": "Se repite los",
   "alarm.settings.repeat.desc": "Sin días: suena una vez",
@@ -10,7 +17,10 @@
   "alarm.settings.sound.label": "Sonido",
   "alarm.settings.time.label": "Hora",
   "alarm.settings.volume.label": "Volumen",
-  "alarm.settings.whileRunning": "Las alarmas solo suenan mientras Themia está en ejecución. Si una vence mientras el equipo está en suspensión, suena al reactivarse, siempre que sea dentro de cinco minutos.",
+  "alarm.settings.whileRunning": "Las alarmas solo suenan mientras Themia está en ejecución. Si una vence mientras el equipo está en suspensión, suena al reactivarse, siempre que no hayan pasado más de cinco minutos.",
+  "alarm.snoozeFor": "Posponer {duration}",
+  "alarm.snoozed": "Pospuesta",
+  "alarm.snoozedFirst": "Pospuesta, sonó a las {time}",
   "alarm.switchOff": "Desactivar {name}",
   "alarm.switchOn": "Activar {name}"
 }

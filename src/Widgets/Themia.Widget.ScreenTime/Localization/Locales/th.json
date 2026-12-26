@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "เวลาหน้าจอ"
+  "screenTime.desc": "วันนี้คุณใช้พีซีนานเท่าใด เทียบกับวันอื่นๆ",
+  "screenTime.label": "เวลาหน้าจอ",
+  "screenTime.short": "หน้าจอ",
+  "screenTime.styleDays": "7 วัน",
+  "screenTime.styleBar": "แถบ",
+  "screenTime.styleUsual": "7 วันและค่าปกติ",
+  "screenTime.styleMonth": "30 วัน",
+  "screenTime.styleApps": "รายวันแยกตามแอป"
 }

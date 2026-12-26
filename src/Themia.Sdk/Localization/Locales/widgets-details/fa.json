@@ -19,7 +19,7 @@
   "details.cpu.uptime": "زمان روشن بودن",
   "details.cpu.temperature": "منطقه حرارتی",
   "details.cpu.package": "پکیج CPU",
-  "details.cpu.caption": "{percent} بهره‌وری",
+  "details.cpu.caption": "{percent} استفاده",
   "details.memory.available": "در دسترس",
   "details.memory.committed": "تخصیص‌یافته",
   "details.memory.cached": "حافظه نهان",
@@ -67,6 +67,11 @@
   "details.gpu.clock": "فرکانس GPU",
   "details.gpu.memoryClock": "فرکانس حافظه",
   "details.settings.gpu.adapter.label": "آداپتور",
+  "details.cpu.speed": "سرعت",
+  "details.memory.inUse": "در حال استفاده",
+  "details.gpu.dedicated": "حافظه اختصاصی",
+  "details.network.download": "بارگیری",
+  "details.battery.status": "وضعیت",
   "details.gpu.adapterMissing": "آداپتور گرافیکی انتخاب‌شده اینجا نیست",
   "details.gpu.noAdapter": "آداپتور گرافیکی برای خواندن نیست",
   "details.disk.drive": "درایو",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "ظرفیت",
   "details.drive.fileSystem": "سیستم فایل",
   "details.drive.free": "آزاد",
-  "details.drive.used": "استفاده‌شده"
+  "details.drive.used": "استفاده‌شده",
+  "details.drive.type": "نوع"
 }

@@ -1,13 +1,4 @@
 {
-  "$englishOnly": [
-    "screenTime.desc",
-    "screenTime.short",
-    "screenTime.styleDays",
-    "screenTime.styleBar",
-    "screenTime.styleUsual",
-    "screenTime.styleMonth",
-    "screenTime.styleApps"
-  ],
   "screenTime.desc": "How long you used the PC today, beside your other days",
   "screenTime.label": "Screen time",
   "screenTime.short": "Screen",

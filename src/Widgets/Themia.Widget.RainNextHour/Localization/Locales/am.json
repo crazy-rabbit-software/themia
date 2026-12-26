@@ -1,5 +1,11 @@
 {
   "online.rain.label": "በቀጣዩ ሰዓት ዝናብ",
   "online.rain.desc": "ዝናብ መቼ እንደሚጀምር ወይም እንደሚቆም፣ በ{minutes} ደቂቃ ደረጃዎች",
-  "online.rain.outdated": "ለቀጣዩ ሰዓት ትንበያ የለም"
+  "online.rain.outdated": "ለቀጣዩ ሰዓት ትንበያ የለም",
+  "rain.word": "ዝናብ",
+  "rain.dry": "ደረቅ",
+  "rain.dryForSpan": "ለ{span} ደረቅ",
+  "rain.stopsIn": "በ{span} ውስጥ ያቆማል",
+  "rain.startsIn": "በ{span} ውስጥ ይጀምራል",
+  "rain.orLonger": "{span} ወይም ከዚያ በላይ"
 }

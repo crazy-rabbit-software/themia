@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "Maghanap ng wika",
   "settingsMenu.exportSettings": "I-export ang mga setting",
   "settingsMenu.importSettings": "I-import ang mga setting",
+  "settingsMenu.exportHolds": "Mga view, widget at kagustuhan, hindi kasama ang mga account o tala.",
+  "settingsMenu.importReplaces": "Papalitan nito ang mga kasalukuyan mong setting: bawat view at widget, ang hitsura at ang mga kagustuhan.",
   "settingsMenu.resetAll": "I-reset lahat ng setting…",
   "settingsMenu.reset": "I-reset",
   "settingsMenu.exported": "Na-save bilang {file}",

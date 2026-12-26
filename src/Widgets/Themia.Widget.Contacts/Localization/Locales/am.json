@@ -6,5 +6,17 @@
   "widgetsA.catalog.contacts.description": "ከMicrosoft እና CardDAV የአድራሻ መዝገቦችዎ ያሉ ሰዎች",
   "widgetsA.contacts.none": "እውቂያዎች የሉም",
   "widgetsA.contacts.readFailed": "እውቂያዎችን ማንበብ አልተቻለም። themia.logን ይመልከቱ።",
-  "contacts.setup.sentence": "እውቂያዎችዎን ለማሳየት መለያ ያክሉ"
+  "contacts.setup.sentence": "እውቂያዎችዎን ለማሳየት መለያ ያክሉ",
+  "contacts.setup.person": "ሰው ይምረጡ",
+  "contacts.part.role": "ሚና",
+  "contacts.part.company": "ኩባንያ",
+  "contacts.pick": "ማንም አልተመረጠም",
+  "contacts.single.label": "እውቂያ",
+  "contacts.single.desc": "ለመጻፍ ወይም ለመደወል የሚመርጡት አንድ ሰው",
+  "contacts.write": "ጻፍ",
+  "contacts.noWays": "ስልክ ወይም ኢሜይል የለም",
+  "contacts.head.people": {
+    "one": "{count} ሰው",
+    "other": "{count} ሰዎች"
+  }
 }

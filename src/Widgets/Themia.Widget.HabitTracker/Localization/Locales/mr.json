@@ -9,6 +9,10 @@
   "widgetsB.habits.stateDone": "{name}, {when} पूर्ण",
   "widgetsB.habits.stateNotDone": "{name}, {when} पूर्ण नाही",
   "widgetsB.habits.untitled": "शीर्षकहीन सवय",
-  "widgetsB.settings.habits.dataFolder.desc": "सवयींच्या याद्या या PC वर habits.json मध्ये ठेवल्या जातात",
-  "widgetsB.settings.habits.dataFolder.label": "डेटा फोल्डर"
+  "widgetsB.settings.habits.dataFolder.desc": "सवयींच्या सूची या PC वर habits.json मध्ये ठेवल्या जातात",
+  "widgetsB.settings.habits.dataFolder.label": "डेटा फोल्डर",
+  "habitTracker.runBest": "{units}, आतापर्यंतची सर्वोत्तम सलगता",
+  "habitTracker.styleWeek": "आठवडा",
+  "habitTracker.styleRun": "सलगता",
+  "habitTracker.styleChecks": "मोठ्या खुणा"
 }

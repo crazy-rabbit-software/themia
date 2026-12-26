@@ -1,4 +1,8 @@
 {
+  "volume.noOutput": "ਕੋਈ ਆਉਟਪੁੱਟ ਨਹੀਂ",
+  "volume.notAvailable": "ਉਪਲਬਧ ਨਹੀਂ",
+  "volume.notConnected": "ਕਨੈਕਟ ਨਹੀਂ ਹੈ",
+  "volume.sound": "ਧੁਨੀ",
   "widget.volume.label": "ਆਵਾਜ਼",
   "widgetsA.catalog.volume.description": "ਮਾਸਟਰ ਆਉਟਪੁੱਟ ਪੱਧਰ ਅਤੇ ਮਿਊਟ",
   "widgetsC.volume.noDevice": "ਕੋਈ ਆਉਟਪੁੱਟ ਡਿਵਾਈਸ ਨਹੀਂ",
@@ -6,10 +10,13 @@
   "widgetsC.volume.settings.allow.label": "ਤਬਦੀਲੀਆਂ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ",
   "widgetsC.volume.settings.keysNote": "ਟਾਈਲ ਉੱਤੇ ਕਲਿੱਕ ਕਰੋ, ਫਿਰ ਤੀਰ ਕੁੰਜੀਆਂ ਜਾਂ + ਅਤੇ − ਵਰਤੋ; M ਮਿਊਟ ਕਰਦਾ ਹੈ।",
   "widgetsC.volume.unavailable": "ਧੁਨੀ ਉਪਲਬਧ ਨਹੀਂ ਹੈ",
+  "brightness.noScreen": "ਕੋਈ ਸਕ੍ਰੀਨ ਨਹੀਂ",
+  "brightness.noScreenToDim": "ਮੱਧਮ ਕਰਨ ਲਈ ਸਕ੍ਰੀਨ ਨਹੀਂ",
+  "brightness.screen": "ਸਕ੍ਰੀਨ",
   "panels.brightness.all": "ਸਾਰੀਆਂ ਸਕ੍ਰੀਨਾਂ",
   "panels.brightness.desc": "ਡਿਸਪਲੇ ਦੀ ਚਮਕ ਲਈ ਇੱਕ ਸਲਾਈਡਰ",
   "panels.brightness.label": "ਚਮਕ",
-  "panels.brightness.none": "ਸੈੱਟ ਕਰਨ ਲਈ ਕੋਈ ਡਿਸਪਲੇ ਚਮਕ ਨਹੀਂ",
+  "panels.brightness.none": "ਇੱਥੇ ਕੋਈ ਸਕ੍ਰੀਨ ਮੱਧਮ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕਦੀ",
   "panels.brightness.own": "ਸਿਰਫ਼ ਉਹ ਸਕ੍ਰੀਨ ਜਿਸ ਉੱਤੇ ਇਹ ਹੈ",
   "panels.brightness.ownNone": "ਇਸ ਡਿਸਪਲੇ ਦੀ ਚਮਕ ਸੈੱਟ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕਦੀ",
   "panels.brightness.screensLabel": "ਜਿਨ੍ਹਾਂ ਸਕ੍ਰੀਨਾਂ ਨੂੰ ਮੱਧਮ ਕਰਦਾ ਹੈ"

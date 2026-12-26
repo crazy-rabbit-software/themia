@@ -1,6 +1,7 @@
 {
   "widget.weatherCurrent.label": "Ringkasan cuaca",
   "widgetsA.catalog.weather.description": "Kondisi di tempat Anda",
+  "weatherNow.title": "Cuaca",
   "weatherNow.feelsLike": "Terasa seperti",
   "weatherNow.wind": "Angin",
   "weatherNow.humidity": "Kelembapan",

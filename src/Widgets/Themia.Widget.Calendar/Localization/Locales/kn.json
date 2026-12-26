@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "ವಾರದ ಮೊದಲ ದಿನ ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "ನಿನ್ನ ಕ್ಯಾಲೆಂಡರ್ ತೋರಿಸಲು ಖಾತೆ ಸೇರಿಸು"
+  "calendar.setup.sentence": "ನಿನ್ನ ಕ್ಯಾಲೆಂಡರ್ ತೋರಿಸಲು ಖಾತೆ ಸೇರಿಸು",
+  "calendar.yearNumbers": "ದಿನದ ಸಂಖ್ಯೆಗಳು",
+  "styles.calendar.events": "ಈವೆಂಟ್‌ಗಳು",
+  "styles.calendar.strip": "ವಾರದ ಪಟ್ಟಿ",
+  "calendar.board.doneShort": "ಮುಗಿದಿದೆ",
+  "calendar.board.nothing": "ಇಂದು ಏನೂ ಇಲ್ಲ",
+  "calendar.board.freeDay": "ಬಿಡುವು",
+  "calendar.desc.month": "ನಿನ್ನ ಈವೆಂಟ್‌ಗಳು ಮತ್ತು ಹುಟ್ಟುಹಬ್ಬಗಳೊಂದಿಗೆ ತಿಂಗಳ ದಿನಗಳು",
+  "calendar.desc.week": "ನಿನ್ನ ಈವೆಂಟ್‌ಗಳು, ಅವುಗಳ ಸಮಯ ಮತ್ತು ಹೆಸರುಗಳೊಂದಿಗೆ ವಾರದ ದಿನಗಳು",
+  "calendar.desc.strip": "ವಾರದ ಪ್ರತಿ ದಿನ ಎಷ್ಟು ಸಮಯ ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ",
+  "calendar.desc.day": "ಒಂದು ದಿನದ ಈವೆಂಟ್‌ಗಳು ಸಮಯದ ಕ್ರಮದಲ್ಲಿ, ಆನ್‌ಲೈನ್ ಸಭೆಗಳಿಗೆ ಸೇರುವ ಬಟನ್‌ನೊಂದಿಗೆ",
+  "calendar.desc.year": "ವರ್ಷದ ಹನ್ನೆರಡು ತಿಂಗಳುಗಳು",
+  "calendar.desc.agenda": "ಮುಂದೆ ಏನಿದೆ, ದಿನದಿಂದ ದಿನಕ್ಕೆ",
+  "calendar.head.today": {
+    "one": "ಇಂದು {count} ಈವೆಂಟ್",
+    "other": "ಇಂದು {count} ಈವೆಂಟ್‌ಗಳು"
+  },
+  "calendar.week": "ವಾರ {number}",
+  "calendar.daysLeft": {
+    "one": "{count} ದಿನ ಉಳಿದಿದೆ",
+    "other": "{count} ದಿನಗಳು ಉಳಿದಿವೆ"
+  },
+  "calendar.nextAt": "ಮುಂದಿನದು {time} ಕ್ಕೆ",
+  "calendar.nextShort": "ಮುಂದಿನದು {time}",
+  "calendar.nextUntil": "ಮುಂದಿನದು {when}",
+  "calendar.nothingUntil": "{day} ವರೆಗೆ ಏನೂ ಇಲ್ಲ",
+  "calendar.freeToday": "ಇಂದು ಬಿಡುವು",
+  "calendar.free": "ಬಿಡುವು",
+  "calendar.nothingPlanned": "ಯಾವುದೂ ನಿಗದಿಯಾಗಿಲ್ಲ",
+  "calendar.daysShort": "{count}ದಿ",
+  "calendar.comingAllDay": "ಮುಂದಿನದು, ಇಡೀ ದಿನ",
+  "calendar.birthdayWhen": "ಹುಟ್ಟುಹಬ್ಬ · {when}",
+  "styles.calendar.blocks": "ಬ್ಲಾಕ್‌ಗಳು",
+  "styles.calendar.names": "ಹೆಸರುಗಳೊಂದಿಗೆ",
+  "calendar.day.joinOnly.label": "ಆನ್‌ಲೈನ್ ಸಭೆಗಳು ಮಾತ್ರ",
+  "calendar.hours.from": "ದಿನ ಪ್ರಾರಂಭವಾಗುವ ಸಮಯ",
+  "calendar.hours.to": "ದಿನ ಮುಗಿಯುವ ಸಮಯ",
+  "calendar.shownDays": "ವಾರದ ದಿನಗಳು"
 }

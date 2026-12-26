@@ -1,0 +1,7 @@
+{
+  "cards.andMore": "{name}, കൂടാതെ {count} എണ്ണം കൂടി",
+  "cards.apps": {
+    "one": "{count} ആപ്പ്",
+    "other": "{count} ആപ്പുകൾ"
+  }
+}

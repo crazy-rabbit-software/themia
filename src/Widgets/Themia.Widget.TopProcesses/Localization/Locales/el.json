@@ -1,10 +1,21 @@
 {
-  "details.catalog.processes.desc": "Οι πιο απασχολημένες εφαρμογές, ανά επεξεργαστή ή μνήμη",
+  "details.catalog.processes.desc": "Οι πιο απασχολημένες εφαρμογές, με βάση τον επεξεργαστή ή τη μνήμη",
   "details.processes.unavailable": "Τα Windows δεν έδωσαν τη λίστα διεργασιών",
   "details.catalog.processes.label": "Κορυφαίες διεργασίες",
   "details.settings.processes.group.label": "Ομαδοποίηση ανά εφαρμογή",
   "details.settings.processes.sort.cpu": "Επεξεργαστής",
   "details.settings.processes.sort.label": "Κατάταξη κατά",
   "details.processes.colMemory": "Μνήμη",
-  "details.settings.processes.sort.memory": "Μνήμη"
+  "details.settings.processes.sort.memory": "Μνήμη",
+  "details.processes.endTask": "Τέλος εργασίας",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count} διεργασία",
+    "other": "{count} διεργασίες"
+  },
+  "details.processes.colProgram": "Πρόγραμμα",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "Διεργασίες",
+  "details.processes.endDenied": "Τα Windows δεν επέτρεψαν τον τερματισμό του {name}",
+  "details.processes.endDeniedWhy": "Είναι διεργασία συστήματος, προστατευμένη ή με δικαιώματα διαχειριστή, που μόνο η Διαχείριση Εργασιών μπορεί να τερματίσει, όταν εκτελείται με δικαιώματα διαχειριστή."
 }

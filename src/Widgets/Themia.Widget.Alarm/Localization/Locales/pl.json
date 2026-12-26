@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}, za {time}",
   "alarm.desc": "Dzwoni o wybranej godzinie, raz lub w wybrane dni",
   "alarm.label": "Alarm",
-  "alarm.settings.namePlaceholder": "Nazwa (opcjonalnie)",
+  "alarm.menu.nameTooLong": "Maksymalna liczba znaków: {max}",
+  "alarm.offDays": "Wył., po włączeniu: {days}",
+  "alarm.offEveryDay": "Wył., po włączeniu codziennie",
+  "alarm.offWeekdays": "Wył., po włączeniu w dni robocze",
+  "alarm.offWeekends": "Wył., po włączeniu w weekendy",
+  "alarm.ringingNow": "Teraz dzwoni",
   "alarm.settings.name.label": "Nazwa",
+  "alarm.settings.namePlaceholder": "Nazwa (opcjonalnie)",
   "alarm.settings.on.label": "Włączony",
   "alarm.settings.repeat": "Powtarzaj w",
   "alarm.settings.repeat.desc": "Bez dni: dzwoni raz",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "Godzina",
   "alarm.settings.volume.label": "Głośność",
   "alarm.settings.whileRunning": "Alarmy dzwonią tylko, gdy Themia jest uruchomiona. Alarm, którego czas nadejdzie podczas uśpienia komputera, zadzwoni po wybudzeniu, jeśli nastąpi to w ciągu pięciu minut.",
+  "alarm.snoozeFor": "Drzemka {duration}",
+  "alarm.snoozed": "Drzemka",
+  "alarm.snoozedFirst": "Drzemka, pierwszy dzwonek {time}",
   "alarm.switchOff": "Wyłącz: {name}",
   "alarm.switchOn": "Włącz: {name}"
 }

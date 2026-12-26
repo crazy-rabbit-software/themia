@@ -1,4 +1,9 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "editBar.page.layoutTab": "Susun atur"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "Apa yang ditunjukkan",
+  "editBar.page.contentTab": "Kandungan",
+  "editBar.page.layoutTab": "Susun atur",
+  "editBar.page.errors": "Masalah",
+  "editBar.page.found": "{count} ditemui"
 }

@@ -1,1 +1,9 @@
-{}
+{
+  "text.label": "Tekst",
+  "text.desc": "Twoje własne słowa, duże lub małe",
+  "text.why": "Dodaj własny tekst",
+  "text.weight": "Grubość",
+  "text.semibold": "Półgruba",
+  "text.regular": "Zwykła",
+  "text.sample": "Wracam o 14:00\nObiad, potem dentysta."
+}

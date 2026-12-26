@@ -9,6 +9,7 @@
   "widgetsA.calendar.color.yellow": "Желтый",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "Не удалось прочитать календарь. См. themia.log.",
+  "widgetsA.calendar.settings.calendars": "Календари",
   "widgetsA.calendar.settings.colorAuto": "Автоматически",
   "widgetsA.calendar.settings.colorOf": "Цвет: {name}",
   "widgetsA.calendar.settings.colors": "Цвета календарей",

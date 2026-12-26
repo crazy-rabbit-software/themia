@@ -5,6 +5,7 @@
   "barMenus.viewBar": "Barre des vues",
   "barMenus.viewBar.position": "Position",
   "barMenus.viewBar.size": "Taille",
+  "barMenus.viewBar.onBar": "Vues dans la barre",
   "barMenus.view.deleteQuestion": "Supprimer « {name} » ?",
   "barMenus.view.deleteDetail": "Ses widgets partent avec elle ({widgets}). Annuler rétablit le tout."
 }

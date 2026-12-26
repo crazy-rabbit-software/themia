@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "Share tarihi",
+  "clipboard.head.entries": {
+    "one": "Abu {count}",
+    "other": "Abubuwa {count}"
+  },
   "widgetsA.catalog.clipboard.description": "Abin da ka kwafa kwanan nan",
   "widgetsA.catalog.clipboard.label": "Allon rubutu",
   "widgetsA.clipboard.clearConfirm.body": "Za a manta duk abin da ke cikin wannan jeri. Ba za a iya sokewa ba, kuma ba ya canza abin da ke kan allon rubutu yanzu.",

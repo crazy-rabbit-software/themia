@@ -9,6 +9,7 @@
   "widgetsA.calendar.color.yellow": "Amarillo",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "No se pudo leer el calendario. Consulta themia.log.",
+  "widgetsA.calendar.settings.calendars": "Calendarios",
   "widgetsA.calendar.settings.colorAuto": "Automático",
   "widgetsA.calendar.settings.colorOf": "Color de {name}",
   "widgetsA.calendar.settings.colors": "Colores del calendario",
@@ -26,7 +27,7 @@
     "one": "{count} línea",
     "other": "{count} líneas"
   },
-  "widgetsA.office.addAccount": "Añadir una cuenta",
+  "widgetsA.office.addAccount": "Agregar una cuenta",
   "widgetsA.office.manageAccounts": "Administrar cuentas",
   "widgetsA.office.problem.badResponse": "El servicio envió una respuesta inesperada",
   "widgetsA.office.problem.forbiddenCalendar": "No se concedió acceso al calendario.",

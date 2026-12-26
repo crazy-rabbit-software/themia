@@ -1,0 +1,7 @@
+{
+  "timers.in": "через {duration}",
+  "timers.short.hours": "{hours} год",
+  "timers.short.hoursMinutes": "{hours}:{minutes} год",
+  "timers.short.minutes": "{minutes}′",
+  "timers.short.seconds": "{seconds}″"
+}

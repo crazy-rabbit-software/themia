@@ -1,4 +1,8 @@
 {
+  "volume.noOutput": "Нет выхода",
+  "volume.notAvailable": "Недоступно",
+  "volume.notConnected": "Не подключено",
+  "volume.sound": "Звук",
   "widget.volume.label": "Громкость",
   "widgetsA.catalog.volume.description": "Общий уровень громкости и выключение звука",
   "widgetsC.volume.noDevice": "Нет устройства вывода",
@@ -6,6 +10,9 @@
   "widgetsC.volume.settings.allow.label": "Разрешить изменения",
   "widgetsC.volume.settings.keysNote": "Щелкните плитку, затем используйте клавиши со стрелками или + и −; M выключает звук.",
   "widgetsC.volume.unavailable": "Звук недоступен",
+  "brightness.noScreen": "Нет экрана",
+  "brightness.noScreenToDim": "Яркость не настроить",
+  "brightness.screen": "Экран",
   "panels.brightness.all": "Все экраны",
   "panels.brightness.desc": "Один ползунок для яркости экрана",
   "panels.brightness.label": "Яркость",

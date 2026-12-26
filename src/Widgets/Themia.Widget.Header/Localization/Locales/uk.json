@@ -1,2 +1,10 @@
 {
+  "header.label": "Заголовок",
+  "header.desc": "Заголовок над твоїми віджетами",
+  "header.title": "Заголовок",
+  "header.titleDefault": "Заголовок",
+  "header.caption": "Підпис",
+  "header.icon": "Значок",
+  "header.noIcon": "Немає",
+  "header.sampleTitle": "Мій день"
 }

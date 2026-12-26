@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "હવાની ગુણવત્તાનો સૂચકાંક અને તેનું સ્તર",
+  "online.air.index.eu": "EU સૂચકાંક",
+  "online.air.index.us": "US સૂચકાંક",
   "online.air.label": "હવાની ગુણવત્તા",
-  "online.air.settings.index.auto": "સ્વચાલિત: યુરોપમાં યુરોપિયન",
+  "online.air.settings.index.auto": "સ્વચાલિત (સ્થાન પ્રમાણે)",
   "online.air.settings.index.european": "યુરોપિયન (EAQI)",
   "online.air.settings.index.label": "સૂચકાંક",
-  "online.air.settings.index.us": "US (AQI)"
+  "online.air.settings.index.us": "US (AQI)",
+  "online.air.short": "હવા"
 }

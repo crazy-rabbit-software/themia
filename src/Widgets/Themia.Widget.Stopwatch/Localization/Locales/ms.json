@@ -9,5 +9,8 @@
   "stopwatch.reset": "Set semula",
   "stopwatch.lapNumber": "Pusingan {n}",
   "stopwatch.noLaps": "Belum ada pusingan",
-  "stopwatch.paused": "Dijeda"
+  "stopwatch.paused": "Dijeda",
+  "stopwatch.lapTime": "Pusingan {n}, {time}",
+  "stopwatch.pausedLapTime": "Dijeda, pusingan {n}, {time}",
+  "stopwatch.pausedLap": "Dijeda, pusingan {n}"
 }

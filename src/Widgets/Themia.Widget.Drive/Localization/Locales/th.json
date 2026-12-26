@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "พื้นที่และระบบไฟล์ของไดรฟ์หนึ่ง รวมถึงไดรฟ์ที่แมปไว้",
-  "drives.drive.label": "ไดรฟ์"
+  "drives.drive.label": "ไดรฟ์",
+  "drives.usbStick.label": "แฟลชไดรฟ์ USB",
+  "drives.usbStick.desc": "แฟลชไดรฟ์ USB การ์ด หรือดิสก์ภายนอกหนึ่งตัว: พื้นที่ พร้อมปุ่มนำออก",
+  "drives.networkDrive.label": "ไดรฟ์เครือข่าย",
+  "drives.networkDrive.desc": "ไดรฟ์เครือข่ายที่แมปไว้หนึ่งไดรฟ์: พื้นที่ หรือสาเหตุที่เข้าถึงไม่ได้",
+  "drives.nothingPlugged": "ไม่มีอุปกรณ์เสียบอยู่",
+  "drives.noShare": "ไม่มีไดรฟ์เครือข่าย",
+  "drives.first": "ตัวแรกที่มีอยู่",
+  "drives.shows": "แสดง",
+  "drive.lead.free": "ว่าง {space}",
+  "drive.context.of": "จาก {space}",
+  "drive.used.alone": "ใช้ไป",
+  "drive.context.used": "ใช้ไป {space}"
 }

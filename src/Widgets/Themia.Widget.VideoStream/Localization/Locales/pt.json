@@ -1,11 +1,18 @@
 {
-  "videoStream.connecting": "A ligar",
+  "videoStream.connecting": "Conectando",
   "videoStream.fitStretch": "Esticar",
+  "videoStream.noPicture": "Sem imagem há {time}",
+  "videoStream.noPictureShort": "Sem imagem",
+  "videoStream.noStream": "Sem transmissão",
   "videoStream.pause": "Pausar transmissão",
   "videoStream.paused": "Em pausa",
+  "videoStream.pausedAt": "Pausada às {time}",
+  "videoStream.reconnecting": "Reconectando",
+  "videoStream.refused": "A transmissão recusou a conexão",
   "videoStream.resume": "Retomar transmissão",
   "videoStream.rotationLabel": "Rotação",
   "videoStream.setup": "Adicione uma transmissão",
+  "videoStream.unavailable": "Transmissão indisponível",
   "widgetsA.catalog.videoStream.description": "Uma câmera ao vivo: MJPEG, instantâneo, MP4 ou HLS",
   "widgetsA.catalog.videoStream.label": "Transmissão de vídeo",
   "widgetsC.videoStream.age.seconds": "há {value} s",
@@ -18,7 +25,7 @@
   "widgetsC.videoStream.settings.fit.crop": "Preencher e cortar",
   "widgetsC.videoStream.settings.fit.label": "Ajuste",
   "widgetsC.videoStream.settings.fit.whole": "Imagem inteira",
-  "widgetsC.videoStream.settings.note": "Pausa, rodar e religar pelo menu de contexto. Câmaras com palavra-passe não são suportadas.",
+  "widgetsC.videoStream.settings.note": "Pause, gire e reconecte pelo menu do botão direito. Câmeras que exigem senha não são compatíveis.",
   "widgetsC.videoStream.settings.onlyHttp": "Somente endereços http e https",
   "widgetsC.videoStream.status.live": "Ao vivo"
 }

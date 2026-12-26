@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "Дні · Години · Хв · С",
   "widgetsA.countdown.fullDateTime": "{date} о {time}",
   "widgetsA.countdown.justNow": "щойно",
+  "widgetsA.countdown.menu.date": "Дата",
+  "widgetsA.countdown.menu.nameTooLong": "Щонайбільше {max} символів",
+  "widgetsA.countdown.menu.time": "Час",
   "widgetsA.countdown.settings.format.label": "Формат",
   "widgetsA.countdown.settings.name.label": "Назва",
   "widgetsA.countdown.untitled": "Без назви"

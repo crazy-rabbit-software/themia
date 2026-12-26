@@ -1,8 +1,10 @@
 {
-  "settingsMenu.gameMode": "ਪੂਰੀ ਸਕ੍ਰੀਨ ਵਿੱਚ ਰੋਕੋ",
+  "settingsMenu.gameMode": "ਪੂਰੀ-ਸਕ੍ਰੀਨ ਐਪਾਂ ਦੌਰਾਨ ਰੋਕੋ",
   "settingsMenu.findLanguage": "ਭਾਸ਼ਾ ਲੱਭੋ",
   "settingsMenu.exportSettings": "ਸੈਟਿੰਗਾਂ ਨਿਰਯਾਤ ਕਰੋ",
   "settingsMenu.importSettings": "ਸੈਟਿੰਗਾਂ ਆਯਾਤ ਕਰੋ",
+  "settingsMenu.exportHolds": "ਵਿਊ, ਵਿਜੇਟ ਅਤੇ ਤਰਜੀਹਾਂ, ਖਾਤੇ ਜਾਂ ਨੋਟਸ ਨਹੀਂ।",
+  "settingsMenu.importReplaces": "ਇਹ ਤੁਹਾਡੀਆਂ ਮੌਜੂਦਾ ਸੈਟਿੰਗਾਂ ਦੀ ਥਾਂ ਲੈਂਦਾ ਹੈ: ਹਰ ਵਿਊ ਅਤੇ ਵਿਜੇਟ, ਦਿੱਖ ਅਤੇ ਤਰਜੀਹਾਂ।",
   "settingsMenu.resetAll": "ਸਾਰੀਆਂ ਸੈਟਿੰਗਾਂ ਰੀਸੈੱਟ ਕਰੋ…",
   "settingsMenu.reset": "ਰੀਸੈੱਟ ਕਰੋ",
   "settingsMenu.exported": "{file} ਵਜੋਂ ਸੰਭਾਲਿਆ ਗਿਆ",

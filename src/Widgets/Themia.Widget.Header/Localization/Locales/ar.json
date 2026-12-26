@@ -1,2 +1,10 @@
 {
+  "header.label": "ترويسة",
+  "header.desc": "عنوان فوق أدواتك",
+  "header.title": "العنوان",
+  "header.titleDefault": "العنوان",
+  "header.caption": "نص فرعي",
+  "header.icon": "الأيقونة",
+  "header.noIcon": "بلا",
+  "header.sampleTitle": "يومي"
 }

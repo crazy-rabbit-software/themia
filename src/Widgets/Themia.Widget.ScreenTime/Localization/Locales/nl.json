@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "Schermtijd"
+  "screenTime.desc": "Hoelang je de pc vandaag hebt gebruikt, naast je andere dagen",
+  "screenTime.label": "Schermtijd",
+  "screenTime.short": "Scherm",
+  "screenTime.styleDays": "7 dagen",
+  "screenTime.styleBar": "Balk",
+  "screenTime.styleUsual": "7 dagen en gebruikelijk",
+  "screenTime.styleMonth": "30 dagen",
+  "screenTime.styleApps": "Dagen verdeeld per app"
 }

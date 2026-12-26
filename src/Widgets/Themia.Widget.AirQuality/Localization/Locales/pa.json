@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "ਹਵਾ ਦੀ ਗੁਣਵੱਤਾ ਦਾ ਸੂਚਕਾਂਕ ਅਤੇ ਇਸਦਾ ਪੱਧਰ",
+  "online.air.index.eu": "EU ਸੂਚਕਾਂਕ",
+  "online.air.index.us": "US ਸੂਚਕਾਂਕ",
   "online.air.label": "ਹਵਾ ਦੀ ਗੁਣਵੱਤਾ",
-  "online.air.settings.index.auto": "ਆਟੋਮੈਟਿਕ: ਯੂਰਪ ਵਿੱਚ ਯੂਰਪੀ",
+  "online.air.settings.index.auto": "ਆਟੋਮੈਟਿਕ (ਥਾਂ ਅਨੁਸਾਰ)",
   "online.air.settings.index.european": "ਯੂਰਪੀ (EAQI)",
   "online.air.settings.index.label": "ਸੂਚਕਾਂਕ",
-  "online.air.settings.index.us": "US (AQI)"
+  "online.air.settings.index.us": "US (AQI)",
+  "online.air.short": "ਹਵਾ"
 }

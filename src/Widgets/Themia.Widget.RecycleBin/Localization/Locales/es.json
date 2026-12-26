@@ -1,9 +1,12 @@
 {
-  "recycleBin.desc": "Cuánto ocupa la papelera de reciclaje, con Vaciar",
+  "recycleBin.desc": "Cuánto ocupa la Papelera de reciclaje, con Vaciar",
   "recycleBin.items": {
     "one": "{count} elemento",
     "other": "{count} elementos"
   },
-  "recycleBin.emptyEllipsis": "Vaciar papelera de reciclaje…",
-  "widgetsC.location.recycleBin": "Papelera de reciclaje"
+  "recycleBin.emptyEllipsis": "Vaciar Papelera de reciclaje…",
+  "widgetsC.location.recycleBin": "Papelera de reciclaje",
+  "recycleBin.counting": "Contando…",
+  "recycleBin.emptyWord": "Vacía",
+  "recycleBin.short": "Papelera"
 }

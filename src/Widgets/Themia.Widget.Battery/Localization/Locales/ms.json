@@ -1,5 +1,15 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "shell.meters.batteryDescription": "Tahap cas",
-  "widget.battery.label": "Bateri"
+  "widget.battery.label": "Bateri",
+  "battery.lead.left": "tinggal {time}",
+  "battery.lead.toFull": "{time} hingga penuh",
+  "battery.context.lastsUntil": "Bertahan hingga {time}",
+  "battery.context.until": "Hingga {time}",
+  "battery.context.fullAt": "Penuh pada {time}",
+  "battery.context.full": "Penuh {time}",
+  "battery.small.fullIn": "Penuh dalam {time}",
+  "battery.state.pluggedIn": "Dipalamkan",
+  "battery.aside.used": "{percent} digunakan",
+  "battery.aside.gained": "{percent} ditambah"
 }

@@ -1,2 +1,10 @@
 {
+  "header.label": "Pengepala",
+  "header.desc": "Tajuk di atas widget anda",
+  "header.title": "Tajuk",
+  "header.titleDefault": "Tajuk",
+  "header.caption": "Kapsyen",
+  "header.icon": "Ikon",
+  "header.noIcon": "Tiada",
+  "header.sampleTitle": "Hari saya"
 }

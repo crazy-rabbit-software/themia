@@ -1,8 +1,14 @@
 {
+  "gallery.chooseFolder": "フォルダーを選択",
+  "gallery.choosePicture": "画像を選択",
+  "gallery.count": {
+    "other": "{count} 枚の画像"
+  },
   "gallery.folderLabel": "フォルダー",
   "gallery.imageLabel": "画像",
   "gallery.modeMany": "複数の画像",
   "gallery.modeOne": "1 枚の画像",
+  "gallery.openOnBing": "Bing で開く",
   "gallery.recursiveLabel": "サブフォルダーを含める",
   "gallery.sourceLabel": "取得元",
   "widget.gallery.label": "ギャラリー",
@@ -13,7 +19,7 @@
   "widgetsB.gallery.previous": "前の画像",
   "widgetsB.gallery.resume": "スライドショーを再開",
   "widgetsB.settings.gallery.count.label": "画像の数",
-  "widgetsB.settings.gallery.fill": "塗りつぶし",
+  "widgetsB.settings.gallery.fill": "いっぱいに表示",
   "widgetsB.settings.gallery.fitChoice": "全体表示",
   "widgetsB.settings.gallery.fit.label": "画像のサイズ",
   "widgetsB.settings.gallery.noFolder": "フォルダーが選択されていません",

@@ -10,5 +10,12 @@
   "widgetsC.rss.settings.source.label": "Arată sursa",
   "widgetsC.rss.settings.preview.label": "Arată previzualizarea",
   "widgetsC.rss.settings.date.label": "Arată data",
-  "widgetsC.rss.menu.address": "Adresă"
+  "widgetsC.rss.menu.address": "Adresă",
+  "rss.head.title": "Știri",
+  "rss.phrase.today": "{count} azi",
+  "rss.head.headlines": {
+    "one": "{count} titlu",
+    "few": "{count} titluri",
+    "other": "{count} de titluri"
+  }
 }

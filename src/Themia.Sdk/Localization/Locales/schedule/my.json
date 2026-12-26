@@ -1,0 +1,24 @@
+{
+  "schedule.allDay": "တစ်နေကုန်",
+  "schedule.birthday": "{name} ၏ မွေးနေ့",
+  "schedule.calendar": "{name} ပြက္ခဒိန်",
+  "schedule.days": {
+    "other": "{count} ရက်"
+  },
+  "schedule.doneAt": "{time} တွင် ပြီး",
+  "schedule.ended": "ပြီးသွားပြီ",
+  "schedule.events": {
+    "other": "ဖြစ်ရပ် {count} ခု"
+  },
+  "schedule.free": "{time} အား",
+  "schedule.freeUntil": "{time} အထိ အား",
+  "schedule.in": "{duration} အကြာ",
+  "schedule.join": "ပါဝင်ရန်",
+  "schedule.left": "{count} ခု ကျန်",
+  "schedule.now": "ယခု",
+  "schedule.nowLeft": "ယခု၊ {time} ကျန်",
+  "schedule.overlaps": "အချိန်ထပ်နေသည်",
+  "schedule.overlapsShort": "ထပ်နေ",
+  "schedule.turns": "{name} အသက် {age} ပြည့်",
+  "schedule.until": "{day} အထိ"
+}

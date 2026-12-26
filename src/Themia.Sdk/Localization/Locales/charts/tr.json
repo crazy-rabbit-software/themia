@@ -1,0 +1,8 @@
+{
+  "chart.graph": "Grafik",
+  "chart.type": "Grafik türü",
+  "chart.type.area": "Alan",
+  "chart.type.line": "Çizgi",
+  "chart.type.bars": "Çubuk",
+  "chart.type.candles": "Mum"
+}

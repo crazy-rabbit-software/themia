@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "การตั้งค่าด่วน",
+  "toggles.kind.desc": "สลับการตั้งค่าด่วนหนึ่งรายการของ Windows ได้จากวิดเจ็ตโดยตรง",
+  "toggles.target.label": "สลับ",
   "toggles.wifi.label": "เปิด/ปิด Wi-Fi",
   "toggles.wifi.desc": "เปิดหรือปิดสัญญาณ Wi-Fi",
   "toggles.bluetooth.label": "เปิด/ปิด Bluetooth",
@@ -15,8 +18,8 @@
   "toggles.monoAudio.desc": "เล่นช่องสัญญาณซ้ายและขวารวมเป็นช่องเดียว",
   "toggles.nightLight.label": "เปิด/ปิดแสงกลางคืน",
   "toggles.nightLight.desc": "สีบนหน้าจออุ่นขึ้นเพื่อช่วยให้คุณนอนหลับ",
-  "toggles.colorFilters.label": "เปิด/ปิดฟิลเตอร์สี",
-  "toggles.colorFilters.desc": "เปิดหรือปิดฟิลเตอร์สีของหน้าจอ",
+  "toggles.colorFilters.label": "เปิด/ปิดตัวกรองสี",
+  "toggles.colorFilters.desc": "เปิดหรือปิดตัวกรองสีของหน้าจอ",
   "toggles.rotationLock.label": "เปิด/ปิดล็อกการหมุน",
   "toggles.rotationLock.desc": "ไม่ให้หน้าจอหมุนตามอุปกรณ์",
   "toggles.energySaver.label": "เปิด/ปิดโปรแกรมประหยัดพลังงาน",

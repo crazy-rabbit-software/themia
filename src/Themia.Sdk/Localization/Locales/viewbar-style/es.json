@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "Etiquetas",
   "shell.viewBar.typeInline": "En línea",
   "shell.viewBar.typeSelect": "Selector",
+  "shell.viewBar.typeDots": "Puntos",
+  "shell.viewBar.typeArrows": "Anterior y siguiente",
+  "shell.viewBar.typeCycle": "Un botón",
   "shell.viewBar.labelsIconAndText": "Icono y texto",
   "shell.viewBar.labelsIconOnly": "Solo icono",
   "shell.viewBar.labelsTextOnly": "Solo texto",
-  "shell.viewBar.pickTip": "{name}\nHaz clic para elegir una vista"
+  "shell.viewBar.pickTip": "{name}\nHaz clic para elegir una vista",
+  "shell.viewBar.previous": "Vista anterior",
+  "shell.viewBar.next": "Vista siguiente",
+  "shell.viewBar.previousTip": "Vista anterior: {name}",
+  "shell.viewBar.nextTip": "Vista siguiente: {name}",
+  "shell.viewBar.cycleTip": "{name}\nHaz clic para ir a la vista siguiente, {next}\nHaz clic con el botón derecho para elegir una vista"
 }

@@ -1,1 +1,24 @@
-{}
+{
+  "deviceBatteries.head.low": "{count} എണ്ണം കുറവ്",
+  "deviceBatteries.label": "ഉപകരണ ബാറ്ററികൾ",
+  "deviceBatteries.short": "ബാറ്ററികൾ",
+  "deviceBatteries.desc": "കണക്റ്റ് ചെയ്ത എല്ലാ മൗസുകളുടെയും കീബോർഡുകളുടെയും ഹെഡ്‌സെറ്റുകളുടെയും കൺട്രോളറുകളുടെയും ബാറ്ററി",
+  "deviceBatteries.empty": "കണക്റ്റ് ചെയ്ത ഒരു ഉപകരണവും ബാറ്ററി നില അറിയിക്കുന്നില്ല",
+  "deviceBatteries.none": "ബാറ്ററികളില്ല",
+  "deviceBatteries.failed": "ബാറ്ററികൾ വായിക്കാനായില്ല",
+  "deviceBatteries.unknown": "അജ്ഞാത ഉപകരണം",
+  "deviceBatteries.charging": "ചാർജ് ചെയ്യുന്നു",
+  "deviceBatteries.kind.audio": "ഓഡിയോ",
+  "deviceBatteries.kind.mouse": "മൗസ്",
+  "deviceBatteries.kind.keyboard": "കീബോർഡ്",
+  "deviceBatteries.kind.phone": "ഫോൺ",
+  "deviceBatteries.kind.gamepad": "കൺട്രോളർ",
+  "deviceBatteries.kind.pen": "പേന",
+  "deviceBatteries.kind.watch": "വാച്ച്",
+  "deviceBatteries.col.device": "ഉപകരണം",
+  "deviceBatteries.low": "കുറവ്",
+  "deviceBatteries.lowUnder": "കുറവ്, {percent}-ന് താഴെ",
+  "deviceBatteries.openSettings": "Bluetooth-ഉം ഉപകരണങ്ങളും തുറക്കുക",
+  "deviceBatteries.settings.low": "ബാറ്ററി കുറവായി കണക്കാക്കുന്നത്",
+  "deviceBatteries.settings.charging": "ചാർജാകുന്നവയും കാണിക്കുക"
+}

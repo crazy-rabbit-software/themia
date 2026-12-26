@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "Matunzio ya wijeti",
+  "widgetGallery.categories": "Kategoria",
+  "widgetGallery.results": "Matokeo",
+  "widgetGallery.hint": "Bofya au buruta wijeti ili kuiongeza",
+  "widgetGallery.hintShort": "Bofya au buruta ili kuongeza",
+  "widgetGallery.cards": "Kadi",
+  "widgetGallery.edit": "Hariri matunzio",
+  "widgetGallery.editDone": "Maliza kuhariri",
+  "widgetGallery.editSave": "Hifadhi",
+  "widgetGallery.editUndo": "Tendua",
+  "widgetGallery.editRedo": "Rudia",
+  "widgetGallery.editAddColumn": "Ongeza safu wima",
+  "widgetGallery.editRemoveColumn": "Ondoa safu wima",
+  "widgetGallery.editColumnEdge": "Buruta ili kuweka upana wa safu wima",
+  "widgetGallery.editColumnWidth": "Upana wa safu wima kwa bloku",
+  "widgetGallery.editNarrower": "Punguza bloku moja",
+  "widgetGallery.editWider": "Ongeza bloku moja",
+  "widgetGallery.editBlocks": {
+    "one": "Bloku {count}",
+    "other": "Bloku {count}"
+  },
+  "widgetGallery.editAddSection": "Ongeza sehemu",
+  "widgetGallery.editRemoveSection": "Ondoa sehemu",
+  "widgetGallery.editSectionUp": "Sogeza sehemu juu",
+  "widgetGallery.editSectionDown": "Sogeza sehemu chini",
+  "widgetGallery.editTitle": "Kichwa cha sehemu",
+  "widgetGallery.editAddWidget": "Ongeza wijeti",
+  "widgetGallery.editRemoveWidget": "Ondoa wijeti",
+  "widgetGallery.editResize": "Buruta ili kubadilisha ukubwa",
+  "widgetGallery.editNotPlaced": "Bado haijawekwa",
+  "widgetGallery.editUnsaved": {
+    "one": "Kichupo {count} hakijahifadhiwa",
+    "other": "Vichupo {count} havijahifadhiwa"
+  },
+  "widgetGallery.editSaved": "Imehifadhiwa",
+  "widgetGallery.editNoSource": "Msimbo chanzo haupo kwenye Kompyuta hii"
+}

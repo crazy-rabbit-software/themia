@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "วงแหวน",
   "styles.audioVisualizer.showPlaying": "สิ่งที่กำลังเล่น",
   "styles.audioVisualizer.wave": "คลื่น",
-  "widgetsC.visualizer.unavailable": "เอาต์พุตเสียงไม่พร้อมใช้งาน"
+  "widgetsC.visualizer.unavailable": "เอาต์พุตเสียงไม่พร้อมใช้งาน",
+  "widgetsC.visualizer.unavailableShort": "ไม่มีเอาต์พุตเสียง",
+  "widgetsC.visualizer.unavailableLeast": "ไม่มีเสียง"
 }

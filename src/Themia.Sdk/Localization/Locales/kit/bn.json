@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "রিফ্রেশ · আপডেট হয়েছে {age}",
+  "kit.accountsGone": "এই উইজেট যে অ্যাকাউন্টগুলো পড়ত সেগুলোতে আর সাইন ইন করা নেই।",
+  "kit.categoryOff": "এই উইজেট যে অ্যাকাউন্টগুলো পড়ে সেগুলোর জন্য এটি বন্ধ করা আছে: Themia তাদের জন্য এটি সিঙ্ক করে না।",
+  "kit.signInAgain": "এখানে দেখতে {account}-এ আবার সাইন ইন করুন।",
+  "kit.allSignInAgain": "এখানে দেখতে এই অ্যাকাউন্টগুলোতে আবার সাইন ইন করুন।",
+  "kit.forbidden": "এই অ্যাকাউন্টগুলো এই উইজেটকে এটি পড়ার অনুমতি দেয়নি।",
+  "kit.retryAt": "{state} · {time}-এ আবার চেষ্টা",
   "kit.problemSeveral": "{name} এবং আরও {count}টি লোড করা যায়নি",
+  "kit.rows": "সারি",
+  "kit.lines": "প্রতি সারিতে লাইন",
+  "kit.linesOne": "একটি",
+  "kit.linesTwo": "দুটি",
+  "kit.density": "ঘনত্ব",
+  "kit.densityRegular": "সাধারণ",
+  "kit.densityCompact": "কমপ্যাক্ট",
+  "kit.densityDense": "ঘন",
+  "kit.columns": "কলাম",
+  "kit.unitRows": {
+    "one": "{count}টি সারি",
+    "other": "{count}টি সারি"
+  },
+  "kit.unitColumns": {
+    "one": "{count}টি কলাম",
+    "other": "{count}টি কলাম"
+  },
+  "kit.unitLines": {
+    "one": "{count}টি লাইন",
+    "other": "{count}টি লাইন"
+  },
+  "kit.unitItems": {
+    "one": "{count}টি আইটেম",
+    "other": "{count}টি আইটেম"
+  },
+  "kit.unitDays": {
+    "one": "{count} দিন",
+    "other": "{count} দিন"
+  },
+  "kit.unitHours": {
+    "one": "{count} ঘণ্টা",
+    "other": "{count} ঘণ্টা"
+  },
+  "kit.headSearch": "খুঁজুন",
+  "kit.headCloseSearch": "খোঁজা বন্ধ করুন",
+  "kit.headNoMatch": "কিছুই মেলে না।",
+  "kit.headPlace": "শিরোনাম বার",
+  "kit.headPlaceTop": "উপরে",
+  "kit.headPlaceBottom": "নিচে",
+  "kit.headPlaceHidden": "লুকানো",
+  "kit.headIcon": "শিরোনাম বারের আইকন",
+  "kit.headRollUpOnClick": "ক্লিক করলে গুটিয়ে যায়",
+  "kit.headHiddenWhy": "শিরোনাম বার লুকানো আছে।",
   "kit.fullScreen": "পূর্ণ স্ক্রিন",
   "kit.exitFullScreen": "পূর্ণ স্ক্রিন থেকে বের হন"
 }

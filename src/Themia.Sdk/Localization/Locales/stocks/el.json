@@ -1,10 +1,11 @@
 {
   "stocks.extendedHours": "Διευρυμένο ωράριο",
+  "stocks.menu.useTyped": "Χρήση του «{symbol}»",
   "stocks.setup": "Διάλεξε ένα σύμβολο",
   "stocks.tab.symbols": "Σύμβολο",
   "stocks.timeframe": "Χρονικό διάστημα",
   "widgetsC.stocks.noQuote": "Δεν υπάρχει τιμή για αυτό το σύμβολο",
-  "widgetsC.stocks.notSymbol": "Το \"{symbol}\" δεν είναι σύμβολο",
+  "widgetsC.stocks.notSymbol": "Το «{symbol}» δεν είναι σύμβολο",
   "widgetsC.stocks.period.days": {
     "one": "{count} ημέρα",
     "other": "{count} ημέρες"

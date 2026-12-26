@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "सप्ताह का पहला दिन ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "अपना कैलेंडर दिखाने के लिए एक खाता जोड़ें"
+  "calendar.setup.sentence": "अपना कैलेंडर दिखाने के लिए एक खाता जोड़ें",
+  "calendar.yearNumbers": "दिन की संख्याएँ",
+  "styles.calendar.events": "ईवेंट",
+  "styles.calendar.strip": "सप्ताह पट्टी",
+  "calendar.board.doneShort": "पूरा",
+  "calendar.board.nothing": "आज कुछ नहीं",
+  "calendar.board.freeDay": "खाली",
+  "calendar.desc.month": "महीने के दिन, आपके ईवेंट और जन्मदिन के साथ",
+  "calendar.desc.week": "सप्ताह के दिन, आपके ईवेंट, उनके समय और नाम के साथ",
+  "calendar.desc.strip": "सप्ताह का हर दिन कितनी देर व्यस्त है",
+  "calendar.desc.day": "एक दिन के ईवेंट समय के क्रम में, ऑनलाइन मीटिंग में शामिल होने के बटन के साथ",
+  "calendar.desc.year": "वर्ष के बारह महीने",
+  "calendar.desc.agenda": "आगे क्या है, दिन-ब-दिन",
+  "calendar.head.today": {
+    "one": "आज {count} ईवेंट",
+    "other": "आज {count} ईवेंट"
+  },
+  "calendar.week": "सप्ताह {number}",
+  "calendar.daysLeft": {
+    "one": "{count} दिन बाकी",
+    "other": "{count} दिन बाकी"
+  },
+  "calendar.nextAt": "अगला {time} पर",
+  "calendar.nextShort": "अगला {time}",
+  "calendar.nextUntil": "अगला {when}",
+  "calendar.nothingUntil": "{day} तक कुछ नहीं",
+  "calendar.freeToday": "आज खाली",
+  "calendar.free": "खाली",
+  "calendar.nothingPlanned": "कुछ तय नहीं",
+  "calendar.daysShort": "{count} दि",
+  "calendar.comingAllDay": "आगामी, पूरे दिन",
+  "calendar.birthdayWhen": "जन्मदिन · {when}",
+  "styles.calendar.blocks": "ब्लॉक",
+  "styles.calendar.names": "नाम के साथ",
+  "calendar.day.joinOnly.label": "केवल ऑनलाइन मीटिंग",
+  "calendar.hours.from": "दिन की शुरुआत",
+  "calendar.hours.to": "दिन का अंत",
+  "calendar.shownDays": "सप्ताह के दिन"
 }

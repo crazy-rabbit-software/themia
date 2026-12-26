@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "Semua akaun",
+  "accountsBlock.allCaption": "Juga akaun yang anda tambah kemudian",
+  "accountsBlock.some": "{count} daripada {total} akaun",
+  "accountsBlock.noneFor": "Tiada akaun yang didaftar masuk untuk {category}",
+  "accountsBlock.signedOut": "Didaftar keluar",
+  "accountsBlock.signedOutNote": "Akaun yang dipilih di sini telah didaftar keluar",
+  "accountsBlock.off": "Dimatikan",
+  "accountsBlock.offFor": "Dimatikan untuk {category}",
+  "accountsBlock.with": "{accounts} dan {own}",
+  "accountsBlock.partOf": "{count} daripada {total}"
+}

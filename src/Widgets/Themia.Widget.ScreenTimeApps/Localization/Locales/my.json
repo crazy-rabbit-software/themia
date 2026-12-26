@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "မျက်နှာပြင် ကြည့်ချိန် အက်ပ်များ",
+  "screenTimeApps.desc": "သင့်မျက်နှာပြင် ကြည့်ချိန် သုံးခဲ့သော အက်ပ်များ၊ အများဆုံးမှ စ၍",
+  "screenTimeApps.short": "အက်ပ်များ",
+  "screenTimeApps.styleBars": "အိုင်ကွန်နှင့် ဘားများ",
+  "screenTimeApps.styleColumns": "ကော်လံများ",
+  "screenTimeApps.styleSplit": "ခွဲထားသော ဘားတစ်ခု",
+  "screenTimeApps.styleGauge": "ခွဲထားသော ဂိတ်",
+  "screenTimeApps.styleAreas": "ဧရိယာများ"
 }

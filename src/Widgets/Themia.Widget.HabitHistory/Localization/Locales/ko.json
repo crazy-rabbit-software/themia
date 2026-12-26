@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {count}개 중 {done}개"
+  "habitHistory.label": "습관 기록",
+  "habitHistory.desc": "주별로 보는 습관의 규칙성",
+  "habitHistory.cell": "{period}: {count}개 중 {done}개",
+  "habitHistory.share": "{units} 동안 {share}",
+  "habitHistory.shareNow": "{when} {share}",
+  "habitHistory.subject": "습관",
+  "habitHistory.styleSquares": "사각형",
+  "habitHistory.styleRows": "습관별 한 행",
+  "habitHistory.styleDots": "점",
+  "habitHistory.styleBlocks": "일별 블록"
 }

@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {done} di {count}"
+  "habitHistory.label": "Cronologia abitudini",
+  "habitHistory.desc": "Quanto sono state regolari le tue abitudini, settimana per settimana",
+  "habitHistory.cell": "{period}: {done} di {count}",
+  "habitHistory.share": "{share} in {units}",
+  "habitHistory.shareNow": "{share} {when}",
+  "habitHistory.subject": "Abitudini",
+  "habitHistory.styleSquares": "Quadrati",
+  "habitHistory.styleRows": "Una riga per abitudine",
+  "habitHistory.styleDots": "Punti",
+  "habitHistory.styleBlocks": "Blocchi per giorno"
 }

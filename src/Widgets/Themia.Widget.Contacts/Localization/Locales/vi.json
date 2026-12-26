@@ -6,5 +6,16 @@
   "widgetsA.catalog.contacts.description": "Mọi người từ sổ địa chỉ Microsoft và CardDAV",
   "widgetsA.contacts.none": "Không có liên hệ",
   "widgetsA.contacts.readFailed": "Không đọc được danh bạ. Xem themia.log.",
-  "contacts.setup.sentence": "Thêm tài khoản để hiển thị danh bạ của bạn"
+  "contacts.setup.sentence": "Thêm tài khoản để hiển thị danh bạ của bạn",
+  "contacts.setup.person": "Chọn một người",
+  "contacts.part.role": "Chức vụ",
+  "contacts.part.company": "Công ty",
+  "contacts.pick": "Chưa chọn ai",
+  "contacts.single.label": "Liên hệ",
+  "contacts.single.desc": "Một người bạn chọn, để nhắn tin hoặc gọi",
+  "contacts.write": "Viết",
+  "contacts.noWays": "Không có điện thoại hay email",
+  "contacts.head.people": {
+    "other": "{count} người"
+  }
 }

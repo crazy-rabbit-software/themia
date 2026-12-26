@@ -6,5 +6,17 @@
   "widgetsA.catalog.contacts.description": "আপনার Microsoft ও CardDAV ঠিকানা বইয়ের মানুষ",
   "widgetsA.contacts.none": "কোনো পরিচিতি নেই",
   "widgetsA.contacts.readFailed": "পরিচিতি পড়া যায়নি। themia.log দেখুন।",
-  "contacts.setup.sentence": "আপনার পরিচিতি দেখাতে একটি অ্যাকাউন্ট যোগ করুন"
+  "contacts.setup.sentence": "আপনার পরিচিতি দেখাতে একটি অ্যাকাউন্ট যোগ করুন",
+  "contacts.setup.person": "একজন ব্যক্তি বেছে নিন",
+  "contacts.part.role": "ভূমিকা",
+  "contacts.part.company": "কোম্পানি",
+  "contacts.pick": "কেউ বাছা হয়নি",
+  "contacts.single.label": "পরিচিতি",
+  "contacts.single.desc": "আপনার বেছে নেওয়া একজন ব্যক্তি, লিখতে বা কল করতে",
+  "contacts.write": "লিখুন",
+  "contacts.noWays": "ফোন বা ইমেইল নেই",
+  "contacts.head.people": {
+    "one": "{count} জন",
+    "other": "{count} জন"
+  }
 }

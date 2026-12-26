@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "股票",
   "widgetPrefs.updates.feeds": "新聞摘要",
   "widgetPrefs.updates.accounts": "郵件、行事曆和工作",
+  "widgetPrefs.updates.allWeather": "所有天氣小工具",
+  "widgetPrefs.updates.allMarkets": "所有股票小工具",
+  "widgetPrefs.updates.allFeeds": "所有新聞摘要小工具",
+  "widgetPrefs.updates.allAccounts": "所有郵件、行事曆和工作小工具",
   "widgetPrefs.updates.everyHours": {
     "other": "每 {count} 小時"
   }

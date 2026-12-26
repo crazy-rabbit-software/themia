@@ -4,6 +4,7 @@
   "quote.shuffle": "शफ़ल करें",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "दूसरा उद्धरण दिखाएँ",
+  "widgetsC.quote.menu.author": "लेखक…",
   "widgetsC.quote.settings.quotes": "उद्धरण",
   "widgetsC.quote.settings.emptyList": "कोई उद्धरण नहीं बचा। जब तक कोई जोड़ा न जाए, विजेट यही बताएगा।",
   "widgetsC.quote.settings.add.title": "उद्धरण जोड़ें",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "फिर से शफ़ल करें",
   "widgetsC.quote.settings.cadence.manual": "केवल क्लिक पर",
   "widgetsC.quote.settings.cadence.hourly": "हर घंटे",
-  "widgetsC.quote.settings.cadence.daily": "हर दिन"
+  "widgetsC.quote.settings.cadence.daily": "हर दिन",
+  "quote.copy": "उद्धरण कॉपी करें",
+  "quote.none": "कोई उद्धरण नहीं"
 }

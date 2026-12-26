@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "চার্জের মাত্রা",
-  "widget.battery.label": "ব্যাটারি"
+  "widget.battery.label": "ব্যাটারি",
+  "battery.lead.left": "{time} বাকি",
+  "battery.lead.toFull": "পূর্ণ হতে {time}",
+  "battery.context.lastsUntil": "{time} পর্যন্ত চলবে",
+  "battery.context.until": "{time} পর্যন্ত",
+  "battery.context.fullAt": "{time}-এ পূর্ণ",
+  "battery.context.full": "পূর্ণ {time}",
+  "battery.small.fullIn": "{time} পরে পূর্ণ",
+  "battery.state.pluggedIn": "প্লাগ করা",
+  "battery.aside.used": "{percent} খরচ হয়েছে",
+  "battery.aside.gained": "{percent} বেড়েছে"
 }

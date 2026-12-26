@@ -17,7 +17,7 @@
   "details.cpu.threads": "Потоки",
   "details.cpu.handles": "Дескриптори",
   "details.cpu.uptime": "Час роботи",
-  "details.cpu.temperature": "Термальна зона",
+  "details.cpu.temperature": "Теплова зона",
   "details.cpu.package": "Корпус ЦП",
   "details.cpu.caption": "Використання {percent}",
   "details.memory.available": "Доступно",
@@ -67,6 +67,11 @@
   "details.gpu.clock": "Частота ГП",
   "details.gpu.memoryClock": "Частота пам’яті",
   "details.settings.gpu.adapter.label": "Адаптер",
+  "details.cpu.speed": "Швидкість",
+  "details.memory.inUse": "Зайнято",
+  "details.gpu.dedicated": "Виділена пам’ять",
+  "details.network.download": "Завантаження",
+  "details.battery.status": "Статус",
   "details.gpu.adapterMissing": "Вибраного графічного адаптера тут немає",
   "details.gpu.noAdapter": "Немає графічного адаптера для читання",
   "details.disk.drive": "Диск",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "Ємність",
   "details.drive.fileSystem": "Файлова система",
   "details.drive.free": "Вільно",
-  "details.drive.used": "Використано"
+  "details.drive.used": "Використано",
+  "details.drive.type": "Тип"
 }

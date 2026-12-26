@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "လမ်းကြောင်း",
   "folderMenu.shellFailed": "Windows က ဤအရာအတွက် ၎င်းကို မလုပ်နိုင်ခဲ့ပါ။",
   "folderMenu.zipFailed": "ZIP ဖိုင်ကို မဖန်တီးနိုင်ခဲ့ပါ။",
   "folder.colModified": "ပြင်ဆင်ချိန်",
@@ -8,7 +9,7 @@
   "folder.label.label": "ဖိုဒါ",
   "styles.folder.desc": "ဖိုဒါတစ်ခု၏ ဖိုင်များကို စာရင်း၊ ဇယား၊ tile သို့မဟုတ် အိုင်ကွန်အဖြစ်",
   "styles.folder.label": "ဖိုဒါ",
-  "widgetsB.folder.colCloud": "မိုးတိမ်",
+  "widgetsB.folder.colCloud": "ကလောက်ဒ်",
   "widgetsB.folder.colGit": "Git",
   "widgetsB.folder.gitClean": "Branch {branch}: ပြောင်းလဲမှု မရှိ",
   "widgetsB.folder.gitCounts": "Branch {branch}: staged {staged}၊ ပြင်ဆင်ထား {modified}၊ ဖျက်ထား {deleted}၊ untracked {untracked}၊ conflicted {conflicted}",
@@ -27,7 +28,7 @@
   "widgetsB.folder.selectAll": "အားလုံး ရွေးရန်",
   "widgetsB.folder.showHiddenItems": "ဝှက်ထားသော အရာများ ပြရန်",
   "widgetsB.folder.up": "အပေါ်သို့",
-  "widgetsB.folder.upTip": "မိခင် ဖိုဒါသို့",
+  "widgetsB.folder.upTip": "အပေါ်အဆင့် ဖိုဒါသို့",
   "widgetsB.settings.folder.columns.label": "အသေးစိတ် ကော်လံများ",
   "widgetsB.settings.folder.dateModified": "ပြင်ဆင်သည့် ရက်စွဲ",
   "widgetsB.settings.folder.inExplorer": "Explorer တွင်",
@@ -36,9 +37,61 @@
   "widgetsB.settings.folder.reverse.label": "ပြောင်းပြန် အစီအစဉ်",
   "widgetsB.settings.folder.sortBy.label": "စီရန်",
   "recentFiles.remove": "စာရင်းမှ ဖယ်ရှားရန်",
+  "fileList.dateOpened": "ဖွင့်သည့် ရက်စွဲ",
+  "fileList.colOpened": "ဖွင့်ချိန်",
   "recentFiles.desc": "သင်နောက်ဆုံး ဖွင့်ခဲ့သော ဖိုင်များ",
   "recentFiles.empty": "မကြာသေးမီက ဘာမှ မဖွင့်ခဲ့ပါ",
   "recentFiles.label": "မကြာသေးမီ ဖိုင်များ",
   "recentFiles.unreadable": "Windows ၏ မကြာသေးမီ အရာများကို မဖတ်နိုင်ခဲ့ပါ",
-  "fileQuery.subfolders": "ဖိုဒါခွဲများ ပါဝင်ရန်"
+  "recentFiles.source": "နောက်ဆုံး ဖွင့်ခဲ့သည်ဟု Windows က စာရင်းပြုထားသော ဖိုင်များ",
+  "fileQuery.label": "ဖိုင် ရှာဖွေမှု",
+  "fileQuery.desc": "သင်ရွေးသော ဖိုဒါများထဲတွင် အမည် ပုံစံနှင့် ကိုက်ညီသော ဖိုင်များ၊ ဥပမာ .pptx အားလုံး",
+  "fileQuery.setup": "ရှာမည့်နေရာနှင့် ပြမည့် ဖိုင်များ ရွေးပါ",
+  "fileQuery.setup.folders": "ရှာမည့် ဖိုဒါများ ရွေးပါ",
+  "fileQuery.setup.files": "ပြမည့် ဖိုင်များကို သတ်မှတ်ပါ၊ ဥပမာ *.pptx",
+  "fileQuery.lookIn": "ရှာမည့်နေရာ",
+  "fileQuery.lookIn.empty": "ဖိုဒါ မရှိသေးပါ",
+  "fileQuery.lookIn.add": "ဖိုဒါ ထည့်ရန်…",
+  "fileQuery.files": "ဖိုင်များ",
+  "fileQuery.files.empty": "ပြမည့် ဖိုင်များကို ရိုက်ထည့်ပါ၊ ဥပမာ *.pptx",
+  "fileQuery.files.invalid": "ဖိုင်အမည်တွင် \\ / : \" < > သို့မဟုတ် | မပါရပါ",
+  "fileQuery.files.tooMany": "ပုံစံ 20 ထက် မပိုရ",
+  "fileQuery.files.tooLong": "စာလုံး 400 ထက် မပိုရ",
+  "fileQuery.failed": "ရှာဖွေမှု မအောင်မြင်ပါ",
+  "fileQuery.nothing": "ကိုက်ညီသော ဖိုင် မရှိပါ",
+  "fileQuery.nothing.capped": "ရှာဖွေမှု ကန့်သတ်ချက် မပြည့်မီ ကိုက်ညီသည် မတွေ့ခဲ့ပါ",
+  "fileQuery.capped": "ရှာဖွေမှု ကန့်သတ်ချက် ပြည့်သွားသည်: နောက်ထပ် ရှိနိုင်သည်",
+  "fileQuery.capped.tip": "ရှာဖွေမှုသည် ဖိုင် 5,000 သို့မဟုတ် ဖိုဒါ 20,000 တွင် ရပ်သည်။ ဖိုဒါ လျှော့ရွေးပါ သို့မဟုတ် ဖိုင်အမည်များကို ပိုတိကျအောင် သတ်မှတ်ပါ။",
+  "fileQuery.more": {
+    "other": "နောက်ထပ် ဖိုင် {count} ခု"
+  },
+  "fileQuery.missing": {
+    "other": "ဖိုဒါ {count} ခု မတွေ့ပါ"
+  },
+  "fileQuery.missing.tip": "ရှာမည့် ဖိုဒါတစ်ခု ယခု ထိုနေရာတွင် မရှိပါ။ ဖိုင်များသည် အခြား ဖိုဒါများမှ ဖြစ်သည်။",
+  "fileQuery.subfolders": "ဖိုဒါခွဲများ ပါဝင်ရန်",
+  "folder.changedToday": {
+    "other": "ယနေ့ {files} ခု ပြောင်းလဲ"
+  },
+  "folder.empty": "ဤဖိုဒါ ဗလာဖြစ်နေသည်",
+  "folder.items": {
+    "other": "အရာ {items} ခု"
+  },
+  "folder.items.many": "အရာ {count}+ ခု",
+  "folder.items.none": "ဗလာ",
+  "folder.choose": "ဖိုဒါ ရွေးပါ",
+  "folder.notFound": "{folder} ဖိုဒါကို မတွေ့ပါ",
+  "fileQuery.inFolder": "{files} · {folder}",
+  "fileQuery.inFolders": {
+    "other": "ဖိုဒါ {count} ခုတွင် {files}"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint ဖိုင်များ",
+  "fileQuery.kind.excel": "Excel ဖိုင်များ",
+  "fileQuery.kind.word": "Word ဖိုင်များ",
+  "fileQuery.kind.pdf": "PDF ဖိုင်များ",
+  "fileQuery.kind.text": "စာသား ဖိုင်များ",
+  "fileQuery.kind.jpg": "JPG ဖိုင်များ",
+  "fileQuery.kind.png": "PNG ဖိုင်များ",
+  "fileQuery.kind.other": "{extension} ဖိုင်များ",
+  "fileQuery.missing.one": "{folder} ကို မတွေ့ပါ"
 }

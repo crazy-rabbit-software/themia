@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "유휴",
+  "networkAdapters.row.link": "링크 {speed}",
+  "networkAdapters.row.inUse": "{percent} 사용 중",
+  "networkAdapters.row.session": "이번 세션 {moved}",
+  "networkAdapters.col.adapter": "어댑터",
+  "networkAdapters.col.received": "받음",
+  "networkAdapters.col.sent": "보냄",
+  "networkAdapters.label": "네트워크 어댑터",
+  "networkAdapters.desc": "각 어댑터의 전송 속도, 주소, 링크 속도"
 }

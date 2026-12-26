@@ -1,5 +1,8 @@
 {
   "clipboard.clearHistory": "履歴を消去",
+  "clipboard.head.entries": {
+    "other": "{count} 個の項目"
+  },
   "widgetsA.catalog.clipboard.description": "最近コピーした内容",
   "widgetsA.catalog.clipboard.label": "クリップボード",
   "widgetsA.clipboard.clearConfirm.body": "この一覧の内容はすべて消去されます。元に戻すことはできません。現在クリップボードにある内容は変わりません。",

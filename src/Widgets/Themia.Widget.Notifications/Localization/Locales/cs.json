@@ -14,6 +14,15 @@
   "panels.notifications.openSettings": "Otevřít nastavení",
   "panels.notifications.unspecified": "Povol, ať Themia čte tvoje oznámení",
   "panels.notifications.unsupported": "Tato verze Windows nemá seznam oznámení, který by šel číst",
+  "notifications.byApp": "Seskupit podle aplikace",
+  "notifications.part.title": "Název",
+  "notifications.part.subtitle": "Zpráva",
+  "notifications.part.end": "Čas",
+  "notifications.head.count": {
+    "one": "{count} oznámení",
+    "few": "{count} oznámení",
+    "other": "{count} oznámení"
+  },
   "notifications.head.new": {
     "one": "{count} nové",
     "few": "{count} nová",

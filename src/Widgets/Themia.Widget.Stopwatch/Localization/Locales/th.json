@@ -8,5 +8,8 @@
   "stopwatch.reset": "รีเซ็ต",
   "stopwatch.lapNumber": "รอบ {n}",
   "stopwatch.noLaps": "ยังไม่มีรอบ",
-  "stopwatch.paused": "หยุดชั่วคราว"
+  "stopwatch.paused": "หยุดชั่วคราว",
+  "stopwatch.lapTime": "รอบ {n}, {time}",
+  "stopwatch.pausedLapTime": "หยุดชั่วคราว รอบ {n}, {time}",
+  "stopwatch.pausedLap": "หยุดชั่วคราว รอบ {n}"
 }

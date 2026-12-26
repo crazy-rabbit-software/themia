@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "แอปตามเวลาหน้าจอ",
+  "screenTimeApps.desc": "แอปที่คุณใช้เวลาหน้าจอไป เรียงจากมากที่สุด",
+  "screenTimeApps.short": "แอป",
+  "screenTimeApps.styleBars": "ไอคอนและแถบ",
+  "screenTimeApps.styleColumns": "คอลัมน์",
+  "screenTimeApps.styleSplit": "แถบเดียวแบ่งส่วน",
+  "screenTimeApps.styleGauge": "มาตรวัดแบ่งส่วน",
+  "screenTimeApps.styleAreas": "พื้นที่"
 }

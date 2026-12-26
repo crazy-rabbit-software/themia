@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "Dane baterii",
   "addMenu.family.driveFacts": "Dane dysku",
   "addMenu.family.sunTimes": "Godziny słońca",
-  "addMenu.family.moonTimes": "Godziny księżyca"
+  "addMenu.family.moonTimes": "Godziny księżyca",
+  "addMenu.start": "Start",
+  "addMenu.widgets": "Widżety",
+  "addMenu.noResults": "Brak wyników dla „{query}”"
 }

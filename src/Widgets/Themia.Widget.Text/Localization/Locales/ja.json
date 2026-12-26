@@ -1,1 +1,9 @@
-{}
+{
+  "text.label": "テキスト",
+  "text.desc": "好きな言葉を大きくも小さくも表示",
+  "text.why": "言葉を追加",
+  "text.weight": "太さ",
+  "text.semibold": "半太字",
+  "text.regular": "標準",
+  "text.sample": "14:00 に戻ります\n昼食のあと歯医者です。"
+}

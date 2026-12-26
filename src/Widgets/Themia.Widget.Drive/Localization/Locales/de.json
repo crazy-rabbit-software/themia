@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "Speicherplatz und Dateisystem eines Laufwerks, auch Netzlaufwerke",
-  "drives.drive.label": "Laufwerk"
+  "drives.drive.label": "Laufwerk",
+  "drives.usbStick.label": "USB-Stick",
+  "drives.usbStick.desc": "Ein USB-Stick, eine Karte oder ein externer Datenträger: der Speicherplatz, mit „Auswerfen“",
+  "drives.networkDrive.label": "Netzlaufwerk",
+  "drives.networkDrive.desc": "Ein verbundenes Netzlaufwerk: sein Speicherplatz oder warum es nicht erreichbar ist",
+  "drives.nothingPlugged": "Nichts angeschlossen",
+  "drives.noShare": "Kein Netzlaufwerk",
+  "drives.first": "Das erste vorhandene",
+  "drives.shows": "Zeigt",
+  "drive.lead.free": "{space} frei",
+  "drive.context.of": "von {space}",
+  "drive.used.alone": "belegt",
+  "drive.context.used": "{space} belegt"
 }

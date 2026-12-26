@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "வரலாற்றை அழி",
+  "clipboard.head.entries": {
+    "one": "{count} உருப்படி",
+    "other": "{count} உருப்படிகள்"
+  },
   "widgetsA.catalog.clipboard.description": "நீங்கள் சமீபத்தில் நகலெடுத்தவை",
   "widgetsA.catalog.clipboard.label": "கிளிப்போர்டு",
   "widgetsA.clipboard.clearConfirm.body": "இந்தப் பட்டியலில் உள்ள அனைத்தும் மறக்கப்படும். இதைச் செயல்தவிர்க்க முடியாது, இப்போது கிளிப்போர்டில் உள்ளதை இது மாற்றாது.",

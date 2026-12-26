@@ -10,5 +10,10 @@
   "widgetsC.rss.settings.source.label": "Hiện nguồn",
   "widgetsC.rss.settings.preview.label": "Hiện xem trước",
   "widgetsC.rss.settings.date.label": "Hiện ngày",
-  "widgetsC.rss.menu.address": "Địa chỉ"
+  "widgetsC.rss.menu.address": "Địa chỉ",
+  "rss.head.title": "Tin tức",
+  "rss.phrase.today": "{count} hôm nay",
+  "rss.head.headlines": {
+    "other": "{count} tin"
+  }
 }

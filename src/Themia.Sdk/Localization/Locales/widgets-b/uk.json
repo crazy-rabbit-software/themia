@@ -24,6 +24,7 @@
   "widgetsB.gallery.status.loadingPhoto": "Завантаження сьогоднішнього фото…",
   "widgetsB.gallery.status.loading": "Завантаження зображень…",
   "widgetsB.gallery.status.pictureGone": "Цього зображення там більше немає.",
+  "widgetsB.gallery.status.folderGone": "Папку {folder} не знайдено",
   "widgetsB.gallery.status.notAPicture": "Цей файл не є зображенням, яке може показати ця програма.",
   "widgetsB.gallery.status.offline": "Офлайн. Сьогоднішнє фото завантажиться, коли мережа повернеться.",
   "widgetsB.gallery.status.unavailable": "Не вдалося завантажити сьогоднішнє фото.",

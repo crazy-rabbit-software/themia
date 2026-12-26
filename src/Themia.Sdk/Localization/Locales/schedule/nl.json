@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "hele dag",
+  "schedule.birthday": "Verjaardag van {name}",
+  "schedule.calendar": "Agenda {name}",
+  "schedule.days": {
+    "one": "{count} dag",
+    "other": "{count} dagen"
+  },
+  "schedule.doneAt": "klaar om {time}",
+  "schedule.ended": "afgelopen",
+  "schedule.events": {
+    "one": "{count} afspraak",
+    "other": "{count} afspraken"
+  },
+  "schedule.free": "{time} vrij",
+  "schedule.freeUntil": "vrij tot {time}",
+  "schedule.in": "over {duration}",
+  "schedule.join": "Deelnemen",
+  "schedule.left": "nog {count}",
+  "schedule.now": "nu",
+  "schedule.nowLeft": "Nu, nog {time}",
+  "schedule.overlaps": "Overlapt",
+  "schedule.overlapsShort": "overlapt",
+  "schedule.turns": "{name} wordt {age}",
+  "schedule.until": "t/m {day}"
+}

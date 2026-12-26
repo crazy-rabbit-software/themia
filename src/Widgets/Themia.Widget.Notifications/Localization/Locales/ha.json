@@ -13,6 +13,14 @@
   "panels.notifications.openSettings": "Buɗe saituna",
   "panels.notifications.unspecified": "Bari Themia ta karanta sanarwarka",
   "panels.notifications.unsupported": "Wannan sigar Windows ba ta da jerin sanarwa da za a karanta",
+  "notifications.byApp": "An tara ta manhaja",
+  "notifications.part.title": "Take",
+  "notifications.part.subtitle": "Saƙo",
+  "notifications.part.end": "Lokaci",
+  "notifications.head.count": {
+    "one": "Sanarwa {count}",
+    "other": "Sanarwa {count}"
+  },
   "notifications.head.new": {
     "one": "{count} sabuwa",
     "other": "{count} sababbi"

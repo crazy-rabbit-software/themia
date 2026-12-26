@@ -8,5 +8,8 @@
   "stopwatch.reset": "重置",
   "stopwatch.lapNumber": "计次 {n}",
   "stopwatch.noLaps": "尚无计次",
-  "stopwatch.paused": "已暂停"
+  "stopwatch.paused": "已暂停",
+  "stopwatch.lapTime": "计次 {n}，{time}",
+  "stopwatch.pausedLapTime": "已暂停，计次 {n}，{time}",
+  "stopwatch.pausedLap": "已暂停，计次 {n}"
 }

@@ -2,16 +2,16 @@
   "music.element.album": "Kundi",
   "music.element.artist": "Mawaƙi",
   "music.element.bar": "Sandar ci gaba",
-  "music.element.cover": "Bango",
+  "music.element.cover": "Hoton kundi",
   "music.element.elapsed": "Lokacin da ya wuce",
   "music.element.length": "Sauran lokaci",
   "music.element.title": "Take",
   "music.hideWhenIdle.label": "Ɓoye lokacin da babu aiki",
-  "music.hideWhenIdle.never": "Ba taɓa ba",
+  "music.hideWhenIdle.never": "Kada a ɓoye",
   "music.noMusic": "Babu kiɗa",
   "music.startSong": "Kunna waƙa a kowane mai kunnawa",
   "music.timeLeft": "saura {time}",
-  "styles.music.side": "Bango a gefe",
+  "styles.music.side": "Hoton kundi a gefe",
   "widgetsA.catalog.music.description": "Duk abin da Windows ke kunnawa",
   "widgetsA.catalog.music.label": "Ana kunnawa yanzu",
   "widgetsB.music.next": "Na gaba",
@@ -20,5 +20,5 @@
   "widgetsB.music.playPause": "Kunna ko dakata",
   "widgetsB.music.previous": "Na baya",
   "widgetsB.settings.music.hideWhenIdle.noSession": "Idan babu mai kunnawa a buɗe",
-  "widgetsB.settings.music.hideWhenIdle.notPlaying": "Idan babu abin da ke kunnawa"
+  "widgetsB.settings.music.hideWhenIdle.notPlaying": "Idan babu abin da ake kunnawa"
 }

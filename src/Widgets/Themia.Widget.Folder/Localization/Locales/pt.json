@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "Caminho",
   "folderMenu.shellFailed": "O Windows não conseguiu fazer isso para este item.",
   "folderMenu.zipFailed": "Não foi possível criar o arquivo ZIP.",
   "folder.colModified": "Modificado",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "Ordem inversa",
   "widgetsB.settings.folder.sortBy.label": "Classificar por",
   "recentFiles.remove": "Remover da lista",
+  "fileList.dateOpened": "Data de abertura",
+  "fileList.colOpened": "Aberto",
   "recentFiles.desc": "Os últimos arquivos que você abriu",
   "recentFiles.empty": "Nada aberto recentemente",
   "recentFiles.label": "Arquivos recentes",
   "recentFiles.unreadable": "Não foi possível ler os itens recentes do Windows",
-  "fileQuery.subfolders": "Incluir subpastas"
+  "recentFiles.source": "Os arquivos que o Windows lista como abertos por último",
+  "fileQuery.label": "Consulta de arquivos",
+  "fileQuery.desc": "Os arquivos cujos nomes correspondem a um padrão, como todos os .pptx, nas pastas que você escolher",
+  "fileQuery.setup": "Escolha onde procurar e quais arquivos mostrar",
+  "fileQuery.setup.folders": "Escolha as pastas em que procurar",
+  "fileQuery.setup.files": "Diga quais arquivos mostrar, como *.pptx",
+  "fileQuery.lookIn": "Procurar em",
+  "fileQuery.lookIn.empty": "Nenhuma pasta ainda",
+  "fileQuery.lookIn.add": "Adicionar uma pasta…",
+  "fileQuery.files": "Arquivos",
+  "fileQuery.files.empty": "Digite quais arquivos mostrar, como *.pptx",
+  "fileQuery.files.invalid": "Um nome de arquivo não pode conter \\ / : \" < > nem |",
+  "fileQuery.files.tooMany": "No máximo 20 padrões",
+  "fileQuery.files.tooLong": "No máximo 400 caracteres",
+  "fileQuery.failed": "A pesquisa falhou",
+  "fileQuery.nothing": "Nenhum arquivo corresponde",
+  "fileQuery.nothing.capped": "Nada encontrado até a pesquisa atingir o limite",
+  "fileQuery.capped": "A pesquisa atingiu o limite: pode haver mais",
+  "fileQuery.capped.tip": "A pesquisa termina em 5.000 arquivos ou 20.000 pastas. Escolha menos pastas ou especifique melhor os nomes dos arquivos.",
+  "fileQuery.more": {
+    "one": "mais {count} arquivo",
+    "other": "mais {count} arquivos"
+  },
+  "fileQuery.missing": {
+    "one": "{count} pasta não encontrada",
+    "other": "{count} pastas não encontradas"
+  },
+  "fileQuery.missing.tip": "Uma das pastas pesquisadas não está lá agora. Os arquivos são das outras.",
+  "fileQuery.subfolders": "Incluir subpastas",
+  "folder.changedToday": {
+    "one": "{files} alterado hoje",
+    "other": "{files} alterados hoje"
+  },
+  "folder.empty": "Esta pasta está vazia",
+  "folder.items": {
+    "one": "{items} item",
+    "other": "{items} itens"
+  },
+  "folder.items.many": "{count}+ itens",
+  "folder.items.none": "Vazia",
+  "folder.choose": "Escolher uma pasta",
+  "folder.notFound": "A pasta {folder} não foi encontrada",
+  "fileQuery.inFolder": "{files} em {folder}",
+  "fileQuery.inFolders": {
+    "one": "{files} em {count} pasta",
+    "other": "{files} em {count} pastas"
+  },
+  "fileQuery.kind.powerPoint": "Arquivos do PowerPoint",
+  "fileQuery.kind.excel": "Arquivos do Excel",
+  "fileQuery.kind.word": "Arquivos do Word",
+  "fileQuery.kind.pdf": "Arquivos PDF",
+  "fileQuery.kind.text": "Arquivos de texto",
+  "fileQuery.kind.jpg": "Arquivos JPG",
+  "fileQuery.kind.png": "Arquivos PNG",
+  "fileQuery.kind.other": "Arquivos {extension}",
+  "fileQuery.missing.one": "{folder} não foi encontrada"
 }

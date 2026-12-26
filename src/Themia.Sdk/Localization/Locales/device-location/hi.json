@@ -1,0 +1,8 @@
+{
+  "shell.place.useDevice": "मेरे स्थान का उपयोग करें",
+  "shell.place.myLocation": "मेरा स्थान",
+  "shell.place.deviceLocating": "आपका स्थान खोजा जा रहा है…",
+  "shell.place.deviceDenied": "Windows सेटिंग्स में स्थान बंद है",
+  "shell.place.deviceUnavailable": "Windows अभी आपका स्थान नहीं खोज पा रहा",
+  "shell.place.deviceSettings": "स्थान सेटिंग्स"
+}

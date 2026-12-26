@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}، {time} دیگر",
   "alarm.desc": "در زمانی که تعیین می‌کنید زنگ می‌زند، یک بار یا در روزهای انتخابی",
   "alarm.label": "زنگ هشدار",
-  "alarm.settings.namePlaceholder": "نام (اختیاری)",
+  "alarm.menu.nameTooLong": "حداکثر {max} نویسه",
+  "alarm.offDays": "خاموش، تنظیم برای {days}",
+  "alarm.offEveryDay": "خاموش، تنظیم برای هر روز",
+  "alarm.offWeekdays": "خاموش، تنظیم برای روزهای کاری",
+  "alarm.offWeekends": "خاموش، تنظیم برای آخر هفته‌ها",
+  "alarm.ringingNow": "اکنون در حال زنگ",
   "alarm.settings.name.label": "نام",
+  "alarm.settings.namePlaceholder": "نام (اختیاری)",
   "alarm.settings.on.label": "روشن",
   "alarm.settings.repeat": "تکرار در",
   "alarm.settings.repeat.desc": "بدون روز: یک بار زنگ می‌زند",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "زمان",
   "alarm.settings.volume.label": "میزان صدا",
   "alarm.settings.whileRunning": "زنگ‌های هشدار فقط وقتی Themia در حال اجراست زنگ می‌زنند. زنگی که هنگام خواب رایانه سررسید شود، پس از بیدار شدن زنگ می‌زند، اگر کمتر از پنج دقیقه گذشته باشد.",
+  "alarm.snoozeFor": "تعویق {duration}",
+  "alarm.snoozed": "به تعویق افتاده",
+  "alarm.snoozedFirst": "به تعویق افتاده، نخستین زنگ {time}",
   "alarm.switchOff": "خاموش کردن {name}",
   "alarm.switchOn": "روشن کردن {name}"
 }

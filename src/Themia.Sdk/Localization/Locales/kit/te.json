@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
-  "kit.refreshUpdated": "రిఫ్రెష్ · అప్‌డేట్ అయింది {age}",
+  "kit.refreshUpdated": "రిఫ్రెష్ · {age} నవీకరించబడింది",
+  "kit.accountsGone": "ఈ విడ్జెట్ చదివిన ఖాతాలు ఇకపై సైన్ ఇన్ అయి లేవు.",
+  "kit.categoryOff": "ఈ విడ్జెట్ చదివే ఖాతాలకు ఇది ఆఫ్ చేయబడింది: Themia వాటి కోసం దీన్ని సమకాలీకరించదు.",
+  "kit.signInAgain": "దీన్ని ఇక్కడ చూడటానికి {account}లో మళ్లీ సైన్ ఇన్ చేయండి.",
+  "kit.allSignInAgain": "వీటిని ఇక్కడ చూడటానికి ఈ ఖాతాలలో మళ్లీ సైన్ ఇన్ చేయండి.",
+  "kit.forbidden": "దీన్ని చదవడానికి ఈ ఖాతాలు ఈ విడ్జెట్‌ను అనుమతించలేదు.",
+  "kit.retryAt": "{state} · {time}కి మళ్లీ అడుగుతుంది",
   "kit.problemSeveral": "{name} మరియు మరో {count} లోడ్ కాలేదు",
+  "kit.rows": "వరుసలు",
+  "kit.lines": "ఒక్కో వరుసకు పంక్తులు",
+  "kit.linesOne": "ఒకటి",
+  "kit.linesTwo": "రెండు",
+  "kit.density": "సాంద్రత",
+  "kit.densityRegular": "సాధారణం",
+  "kit.densityCompact": "కుదించినది",
+  "kit.densityDense": "దట్టం",
+  "kit.columns": "నిలువు వరుసలు",
+  "kit.unitRows": {
+    "one": "{count} వరుస",
+    "other": "{count} వరుసలు"
+  },
+  "kit.unitColumns": {
+    "one": "{count} నిలువు వరుస",
+    "other": "{count} నిలువు వరుసలు"
+  },
+  "kit.unitLines": {
+    "one": "{count} పంక్తి",
+    "other": "{count} పంక్తులు"
+  },
+  "kit.unitItems": {
+    "one": "{count} అంశం",
+    "other": "{count} అంశాలు"
+  },
+  "kit.unitDays": {
+    "one": "{count} రోజు",
+    "other": "{count} రోజులు"
+  },
+  "kit.unitHours": {
+    "one": "{count} గంట",
+    "other": "{count} గంటలు"
+  },
+  "kit.headSearch": "శోధించు",
+  "kit.headCloseSearch": "శోధనను మూసివేయి",
+  "kit.headNoMatch": "ఏదీ సరిపోలలేదు.",
+  "kit.headPlace": "శీర్షిక పట్టీ",
+  "kit.headPlaceTop": "పైన",
+  "kit.headPlaceBottom": "కింద",
+  "kit.headPlaceHidden": "దాచబడింది",
+  "kit.headIcon": "శీర్షిక పట్టీ చిహ్నం",
+  "kit.headRollUpOnClick": "క్లిక్ చేస్తే పైకి ముడుచు",
+  "kit.headHiddenWhy": "శీర్షిక పట్టీ దాచబడింది.",
   "kit.fullScreen": "పూర్తి స్క్రీన్",
   "kit.exitFullScreen": "పూర్తి స్క్రీన్ నుండి నిష్క్రమించు"
 }

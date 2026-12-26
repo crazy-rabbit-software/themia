@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "วัน · ชั่วโมง · นาที · วินาที",
   "widgetsA.countdown.fullDateTime": "{date} เวลา {time}",
   "widgetsA.countdown.justNow": "เมื่อสักครู่",
+  "widgetsA.countdown.menu.date": "วันที่",
+  "widgetsA.countdown.menu.nameTooLong": "ไม่เกิน {max} อักขระ",
+  "widgetsA.countdown.menu.time": "เวลา",
   "widgetsA.countdown.settings.format.label": "รูปแบบ",
   "widgetsA.countdown.settings.name.label": "ชื่อ",
   "widgetsA.countdown.untitled": "ไม่มีชื่อ"

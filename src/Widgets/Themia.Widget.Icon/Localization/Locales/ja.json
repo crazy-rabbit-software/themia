@@ -1,3 +1,5 @@
 {
-  "icon.label": "アイコン"
+  "icon.label": "アイコン",
+  "icon.about": "好きなアイコンを 1 つ表示、名前も付けられます",
+  "icon.name": "名前"
 }

@@ -2,7 +2,19 @@
   "mixer.cfg.activeLabel": "Hanya aplikasi yang sedang memutar",
   "mixer.cfg.iconsLabel": "Ikon aplikasi",
   "mixer.cfg.systemLabel": "Suara sistem",
+  "mixer.countPlaying": {
+    "other": "{count} memutar"
+  },
   "mixer.empty": "Tidak ada aplikasi yang memutar audio",
+  "mixer.head.playing": {
+    "other": "{count} aplikasi memutar"
+  },
+  "mixer.noOutput": "Tidak ada output",
+  "mixer.noSound": "Tidak ada suara",
+  "mixer.noneShort": "Tidak ada aplikasi yang memutar",
+  "mixer.notAvailable": "Tidak tersedia",
+  "mixer.notConnected": "Tidak terhubung",
+  "mixer.playingWord": "memutar",
   "mixer.systemSounds": "Suara sistem",
   "mixer.unknownApp": "Aplikasi tidak dikenal",
   "widgetsA.catalog.mixer.description": "Volume setiap aplikasi yang memutar suara",

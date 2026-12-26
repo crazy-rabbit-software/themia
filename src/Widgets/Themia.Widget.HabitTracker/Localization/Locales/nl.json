@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}, niet gedaan {when}",
   "widgetsB.habits.untitled": "Naamloze gewoonte",
   "widgetsB.settings.habits.dataFolder.desc": "De gewoontelijsten staan op deze pc in habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Gegevensmap"
+  "widgetsB.settings.habits.dataFolder.label": "Gegevensmap",
+  "habitTracker.runBest": "{units}, de beste reeks tot nu toe",
+  "habitTracker.styleWeek": "Week",
+  "habitTracker.styleRun": "Reeks",
+  "habitTracker.styleChecks": "Grote vinkjes"
 }

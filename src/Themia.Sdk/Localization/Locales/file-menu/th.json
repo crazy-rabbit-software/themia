@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "เก็บไว้บนอุปกรณ์นี้เสมอ",
   "widgetsB.folder.moreOptions": "แสดงตัวเลือกเพิ่มเติม",
   "widgetsB.folder.new": "ใหม่",
-  "ctxMenu.folder": "โฟลเดอร์"
+  "ctxMenu.folder": "โฟลเดอร์",
+  "shell.menu.editMode": "โหมดแก้ไข",
+  "desktop.menu.pasteShortcut": "วางทางลัด",
+  "desktop.drop.copy": "คัดลอกมาที่นี่",
+  "desktop.drop.move": "ย้ายมาที่นี่",
+  "desktop.drop.shortcuts": "สร้างทางลัดที่นี่",
+  "desktop.menu.newShortcut": "ทางลัด",
+  "desktop.menu.displaySettings": "การตั้งค่าการแสดงผล",
+  "desktop.menu.personalise": "ปรับแต่ง",
+  "desktop.menu.openInTerminal": "เปิดในเทอร์มินัล"
 }

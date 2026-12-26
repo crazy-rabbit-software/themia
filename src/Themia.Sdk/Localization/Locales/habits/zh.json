@@ -1,9 +1,10 @@
 {
   "widgetsB.settings.habits.intervalLabel": "间隔",
-  "widgetsB.settings.habits.listNamePlaceholder": "清单名称",
+  "widgetsB.settings.habits.listNamePlaceholder": "列表名称",
   "widgetsB.habits.dotDone": "{period}：已完成",
   "widgetsB.habits.dotNotDone": "{period}：未完成",
   "widgetsB.habits.empty": "还没有习惯",
+  "widgetsB.habits.emptyShort": "没有习惯",
   "widgetsB.habits.unavailable": "习惯不可用",
   "widgetsB.habits.unreadable": "无法读取习惯列表",
   "widgetsB.habits.listDeleted": "此习惯列表已删除。\n请在编辑模式下，从此小组件的菜单中选择列表。",

@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "సమయ పరిధి",
+  "weatherGraph.windowHours": "{count} గంటలు",
+  "weatherGraph.windowDays": "{count} రోజులు",
+  "groups.recipe.weatherGraphs": "వాతావరణ గ్రాఫ్‌లు",
+  "groups.recipe.weatherGraphsAbout": "గంట గంటకు ఉష్ణోగ్రత, వర్షం మరియు UV"
 }

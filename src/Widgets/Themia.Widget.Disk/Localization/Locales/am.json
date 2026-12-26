@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "በሰከንድ የዲስክ ንባቦችና ጽሕፈቶች",
-  "widgetsA.catalog.disk.label": "ዲስክ"
+  "widgetsA.catalog.disk.label": "ዲስክ",
+  "widgetsA.catalog.diskRead.description": "የአንጻፊ ንባቦች በሰከንድ",
+  "widgetsA.catalog.diskRead.label": "የዲስክ ንባብ",
+  "widgetsA.catalog.diskWrite.description": "የአንጻፊ ጽሕፈቶች በሰከንድ",
+  "widgetsA.catalog.diskWrite.label": "የዲስክ ጽሕፈት",
+  "disk.readMark": "ን",
+  "disk.writeMark": "ጽ"
 }

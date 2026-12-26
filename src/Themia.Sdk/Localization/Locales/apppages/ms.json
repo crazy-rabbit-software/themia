@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "shell.view.colour": "Warna",
   "shell.view.colourDefault": "Warna teks",
-  "shell.net.blockedLocal": "{host} berada dalam rangkaian setempat. Themia pergi ke sana hanya untuk alamat yang kamu taip sendiri",
+  "shell.net.blockedLocal": "{host} berada dalam rangkaian setempat. Themia pergi ke sana hanya untuk alamat yang anda taip sendiri",
   "shell.accounts.stats.mail": "Mel",
   "shell.accounts.stats.calendar": "Kalendar",
   "shell.accounts.stats.contacts": "Kenalan",
@@ -31,5 +31,6 @@
   "shell.accounts.stats.synced": "disegerakkan {time}",
   "shell.accounts.stats.neverSynced": "belum disegerakkan",
   "shell.accounts.stats.nothing": "Belum ada apa-apa disimpan pada PC ini",
-  "shell.accounts.reconnect": "Daftar masuk semula"
+  "shell.accounts.reconnect": "Daftar masuk semula",
+  "shell.accounts.stats.off": "Tidak disegerakkan. Apa yang disimpan kekal pada PC ini"
 }

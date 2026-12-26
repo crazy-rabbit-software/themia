@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {done} van {count}"
+  "habitHistory.label": "Gewoontegeschiedenis",
+  "habitHistory.desc": "Hoe regelmatig je gewoonten zijn geweest, week na week",
+  "habitHistory.cell": "{period}: {done} van {count}",
+  "habitHistory.share": "{share} in {units}",
+  "habitHistory.shareNow": "{share} {when}",
+  "habitHistory.subject": "Gewoonten",
+  "habitHistory.styleSquares": "Vierkantjes",
+  "habitHistory.styleRows": "Een rij per gewoonte",
+  "habitHistory.styleDots": "Stippen",
+  "habitHistory.styleBlocks": "Blokken per dag"
 }

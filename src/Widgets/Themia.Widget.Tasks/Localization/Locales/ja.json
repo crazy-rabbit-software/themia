@@ -19,6 +19,8 @@
   "widgetsC.tasks.error.forbidden": "このアカウントは Themia にタスクの読み取りを許可していません。許可するには再度サインインしてください。",
   "widgetsC.tasks.error.notFound": "そのタスク リストはもうありません。編集モードで、ウィジェットのメニューから別のリストを選んでください。",
   "widgetsC.tasks.highPriority": "重要度: 高",
+  "widgetsC.tasks.readOnly": "ここでは読み取り専用です。同期元のアプリで変更してください",
+  "widgetsC.tasks.settings.readOnlyNote": "{account} のタスクはここでは読み取り専用です。完了、変更、追加は同期元のアプリで行ってください。",
   "widgetsC.tasks.listEmpty": "このリストにはまだタスクがありません",
   "widgetsC.tasks.loading": "タスクを読み込んでいます…",
   "widgetsC.tasks.markNotDone": "未完了にする",
@@ -42,11 +44,15 @@
   "widgetsC.tasks.settings.dueFilter.label": "期限",
   "widgetsC.tasks.settings.dueFilter.noDate": "期限なし",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "今週",
+  "widgetsC.tasks.settings.addTo.label": "追加先",
+  "widgetsC.tasks.settings.editLists": "リストを編集",
   "widgetsC.tasks.settings.filter": "フィルター",
   "widgetsC.tasks.settings.importantOnly.label": "重要のみ",
   "widgetsC.tasks.settings.list.default": "既定のリスト",
   "widgetsC.tasks.settings.list.failed": "リストを読み込めませんでした",
+  "widgetsC.tasks.settings.lists": "リスト",
   "widgetsC.tasks.settings.list.signInAgain": "リストを表示するには再度サインインしてください",
+  "widgetsC.tasks.settings.list.todayCaption": "すべてのリストから、今日が期限または期限切れのもの",
   "widgetsC.tasks.settings.newOnTop.label": "新しいタスクを上に追加",
   "widgetsC.tasks.settings.noLocalLists": "この PC にはまだリストがありません。",
   "widgetsC.tasks.settings.notStarted": "Themia が起動するまでタスクは使用できません。",
@@ -62,5 +68,13 @@
   "widgetsC.tasks.stateOpen": "未完了",
   "widgetsC.tasks.thisAccountNeedsSignIn": "このアカウントに再度サインインする必要があります",
   "widgetsC.tasks.untitledList": "無題のリスト",
-  "tasks.setup.sentence": "タスクを表示するにはアカウントを追加してください"
+  "widgetsC.tasks.menu.textFilterLong": "{max} 文字以内",
+  "tasks.setup.sentence": "タスクを表示するにはアカウントを追加してください",
+  "tasks.head.due": "今日が期限または期限切れ {count} 件",
+  "tasks.due.late": {
+    "other": "{count} 日超過"
+  },
+  "tasks.phrase.late": "期限切れ {count} 件",
+  "tasks.phrase.open": "未完了 {count} 件",
+  "tasks.phrase.today": "今日 {count} 件"
 }

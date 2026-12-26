@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}, {when} সম্পন্ন হয়নি",
   "widgetsB.habits.untitled": "শিরোনামহীন অভ্যাস",
   "widgetsB.settings.habits.dataFolder.desc": "অভ্যাসের তালিকাগুলো এই PC-তে habits.json-এ রাখা হয়",
-  "widgetsB.settings.habits.dataFolder.label": "ডেটা ফোল্ডার"
+  "widgetsB.settings.habits.dataFolder.label": "ডেটা ফোল্ডার",
+  "habitTracker.runBest": "{units}, এ পর্যন্ত সেরা ধারা",
+  "habitTracker.styleWeek": "সপ্তাহ",
+  "habitTracker.styleRun": "ধারা",
+  "habitTracker.styleChecks": "বড় টিক চিহ্ন"
 }

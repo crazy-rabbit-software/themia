@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "ሙሉ ቀን",
+  "schedule.birthday": "የ{name} የልደት ቀን",
+  "schedule.calendar": "የ{name} ቀን መቁጠሪያ",
+  "schedule.days": {
+    "one": "{count} ቀን",
+    "other": "{count} ቀናት"
+  },
+  "schedule.doneAt": "በ{time} ያልቃል",
+  "schedule.ended": "አብቅቷል",
+  "schedule.events": {
+    "one": "{count} ክስተት",
+    "other": "{count} ክስተቶች"
+  },
+  "schedule.free": "{time} ነጻ",
+  "schedule.freeUntil": "እስከ {time} ነጻ",
+  "schedule.in": "በ{duration} ውስጥ",
+  "schedule.join": "ተቀላቀል",
+  "schedule.left": "{count} ቀርተዋል",
+  "schedule.now": "አሁን",
+  "schedule.nowLeft": "አሁን፣ {time} ቀርቷል",
+  "schedule.overlaps": "ይደራረባል",
+  "schedule.overlapsShort": "ይደራረባል",
+  "schedule.turns": "{name} {age} ዓመት ይሞላል",
+  "schedule.until": "እስከ {day}"
+}

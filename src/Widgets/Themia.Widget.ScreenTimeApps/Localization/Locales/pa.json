@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "ਸਕ੍ਰੀਨ ਸਮਾਂ ਐਪਾਂ",
+  "screenTimeApps.desc": "ਉਹ ਐਪਾਂ ਜਿਨ੍ਹਾਂ ਉੱਤੇ ਤੁਹਾਡਾ ਸਕ੍ਰੀਨ ਸਮਾਂ ਲੱਗਿਆ, ਸਭ ਤੋਂ ਵੱਧ ਵਾਲੀਆਂ ਪਹਿਲਾਂ",
+  "screenTimeApps.short": "ਐਪਾਂ",
+  "screenTimeApps.styleBars": "ਆਈਕਨ ਅਤੇ ਬਾਰ",
+  "screenTimeApps.styleColumns": "ਕਾਲਮ",
+  "screenTimeApps.styleSplit": "ਇੱਕ ਵੰਡੀ ਬਾਰ",
+  "screenTimeApps.styleGauge": "ਵੰਡਿਆ ਗੇਜ",
+  "screenTimeApps.styleAreas": "ਖੇਤਰ"
 }

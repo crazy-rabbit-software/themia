@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "কিছুই প্লাগ ইন করা নেই"
+  "drives.nothing": "কিছুই প্লাগ ইন করা নেই",
+  "drives.head.almostFull": {
+    "one": "{count}টি প্রায় পূর্ণ",
+    "other": "{count}টি প্রায় পূর্ণ"
+  },
+  "drives.head.full": {
+    "one": "{count}টি পূর্ণ",
+    "other": "{count}টি পূর্ণ"
+  },
+  "drives.row.free": "{space} খালি",
+  "drives.row.full": "{percent} পূর্ণ",
+  "drives.row.disc": "ডিস্ক, {size}",
+  "drives.row.reading": "পড়ছে {rate}",
+  "drives.row.writing": "লিখছে {rate}",
+  "drives.col.full": "পূর্ণ",
+  "drives.col.size": "আকার",
+  "drives.list.label": "ড্রাইভ",
+  "drives.list.desc": "PC-র ডিস্কগুলো, প্রতিটির জায়গাসহ",
+  "drives.list.none": "দেখানোর মতো কোনো ড্রাইভ নেই",
+  "drives.list.short": "ড্রাইভ নেই",
+  "drives.sticks.label": "USB স্টিক",
+  "drives.sticks.desc": "প্লাগ করা প্রতিটি USB স্টিক, কার্ড ও বাহ্যিক ডিস্ক, বের করার বোতামসহ",
+  "drives.shares.label": "নেটওয়ার্ক ড্রাইভ",
+  "drives.shares.desc": "প্রতিটি ম্যাপ করা নেটওয়ার্ক ড্রাইভ, এর জায়গা বা কেন এতে পৌঁছানো যাচ্ছে না তা সহ",
+  "drives.shares.none": "নেটওয়ার্ক ড্রাইভ নেই",
+  "drives.shows": "যা দেখায়"
 }

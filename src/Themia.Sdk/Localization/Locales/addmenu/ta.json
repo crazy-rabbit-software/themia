@@ -21,7 +21,10 @@
   "addMenu.family.networkFacts": "நெட்வொர்க் விவரங்கள்",
   "addMenu.family.pingFacts": "பிங் விவரங்கள்",
   "addMenu.family.batteryFacts": "பேட்டரி விவரங்கள்",
-  "addMenu.family.driveFacts": "டிரைவ் விவரங்கள்",
+  "addMenu.family.driveFacts": "இயக்கக விவரங்கள்",
   "addMenu.family.sunTimes": "சூரிய நேரங்கள்",
-  "addMenu.family.moonTimes": "சந்திர நேரங்கள்"
+  "addMenu.family.moonTimes": "சந்திர நேரங்கள்",
+  "addMenu.start": "தொடக்கம்",
+  "addMenu.widgets": "விட்ஜெட்கள்",
+  "addMenu.noResults": "“{query}” க்கு முடிவுகள் இல்லை"
 }

@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "圓環",
   "styles.audioVisualizer.showPlaying": "正在播放的內容",
   "styles.audioVisualizer.wave": "波浪",
-  "widgetsC.visualizer.unavailable": "無法使用音訊輸出"
+  "widgetsC.visualizer.unavailable": "無法使用音訊輸出",
+  "widgetsC.visualizer.unavailableShort": "沒有音訊輸出",
+  "widgetsC.visualizer.unavailableLeast": "沒有音訊"
 }

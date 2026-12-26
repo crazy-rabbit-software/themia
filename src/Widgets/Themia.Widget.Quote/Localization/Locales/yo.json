@@ -4,6 +4,7 @@
   "quote.shuffle": "Dà á pọ̀",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "Fi àyọlò míì hàn",
+  "widgetsC.quote.menu.author": "Olùkọ̀wé…",
   "widgetsC.quote.settings.quotes": "Àwọn àyọlò",
   "widgetsC.quote.settings.emptyList": "Kò sí àyọlò kankan mọ́. Wíjẹ́ẹ̀tì náà yóò máa sọ bẹ́ẹ̀ títí a ó fi ṣàfikún ọ̀kan.",
   "widgetsC.quote.settings.add.title": "Ṣàfikún àyọlò",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "Tún dà á pọ̀",
   "widgetsC.quote.settings.cadence.manual": "Nígbà tí o bá tẹ̀ nìkan",
   "widgetsC.quote.settings.cadence.hourly": "Ní gbogbo wákàtí",
-  "widgetsC.quote.settings.cadence.daily": "Ojoojúmọ́"
+  "widgetsC.quote.settings.cadence.daily": "Ojoojúmọ́",
+  "quote.copy": "Ṣẹ̀dà àyọlò",
+  "quote.none": "Kò sí àyọlò"
 }

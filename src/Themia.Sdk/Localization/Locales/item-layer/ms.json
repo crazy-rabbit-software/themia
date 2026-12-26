@@ -1,8 +1,15 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Latar item",
   "shell.items.text": "Warna teks item",
   "shell.fill.transparent": "Lutsinar",
   "shell.fill.opacity": "Kelegapan",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "Imej latar belakang",
+  "shell.fill.imageChoose": "Pilih imej…",
+  "shell.fill.imageRemove": "Alih keluar imej",
+  "shell.ground.card": "Kad",
+  "shell.ground.needsCard": "Perlu Latar belakang ditetapkan kepada Kad, pada tab Susun atur",
+  "shell.ground.noCards": "Latar widget ialah Lutsinar: tiada kad"
 }

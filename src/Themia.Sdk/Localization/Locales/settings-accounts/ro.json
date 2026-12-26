@@ -1,8 +1,8 @@
 {
-  "settingsAccounts.ownServer": "Setez singur serverul",
+  "settingsAccounts.ownServer": "Setez eu serverul",
   "settingsAccounts.test": "Testează conexiunea",
   "settingsAccounts.connectedTo": "Conectat la {host}.",
-  "settingsAccounts.noServer": "Themia nu cunoaște serverul pentru {domain}. Setează-l singur.",
+  "settingsAccounts.noServer": "Themia nu cunoaște serverul pentru {domain}. Setează-l tu.",
   "settingsAccounts.davAddress": "Introdu adresa web a serverului, de exemplu https://cloud.example.com.",
   "settingsAccounts.enterAddress": "Introdu adresa de e-mail și parola ei."
 }

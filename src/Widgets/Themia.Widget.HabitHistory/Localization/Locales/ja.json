@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {count} 件中 {done} 件"
+  "habitHistory.label": "習慣の履歴",
+  "habitHistory.desc": "習慣をどれだけ規則的に続けたかを週ごとに表示",
+  "habitHistory.cell": "{period}: {count} 件中 {done} 件",
+  "habitHistory.share": "{units}で {share}",
+  "habitHistory.shareNow": "{when} {share}",
+  "habitHistory.subject": "習慣",
+  "habitHistory.styleSquares": "四角",
+  "habitHistory.styleRows": "習慣ごとに 1 行",
+  "habitHistory.styleDots": "ドット",
+  "habitHistory.styleBlocks": "日ごとのブロック"
 }

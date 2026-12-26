@@ -1,0 +1,30 @@
+{
+  "schedule.allDay": "увесь день",
+  "schedule.birthday": "День народження: {name}",
+  "schedule.calendar": "Календар «{name}»",
+  "schedule.days": {
+    "one": "{count} день",
+    "few": "{count} дні",
+    "many": "{count} днів",
+    "other": "{count} дня"
+  },
+  "schedule.doneAt": "завершиться о {time}",
+  "schedule.ended": "завершено",
+  "schedule.events": {
+    "one": "{count} подія",
+    "few": "{count} події",
+    "many": "{count} подій",
+    "other": "{count} події"
+  },
+  "schedule.free": "вільно {time}",
+  "schedule.freeUntil": "вільно до {time}",
+  "schedule.in": "через {duration}",
+  "schedule.join": "Приєднатися",
+  "schedule.left": "ще {count}",
+  "schedule.now": "зараз",
+  "schedule.nowLeft": "Зараз, ще {time}",
+  "schedule.overlaps": "Накладається",
+  "schedule.overlapsShort": "накладається",
+  "schedule.turns": "{name}: виповнюється {age}",
+  "schedule.until": "кінець: {day}"
+}

@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "Κενή προβολή",
+  "viewTemplates.emptyAbout": "Χωρίς γραφικά στοιχεία ακόμα. Γέμισέ την όπως θέλεις.",
+  "viewTemplates.focus": "Εστίαση",
+  "viewTemplates.focusAbout": "Ένα ρολόι, μια περίοδος εστίασης, οι εργασίες σου και μια σημείωση.",
+  "viewTemplates.day": "Η ημέρα μου",
+  "viewTemplates.dayAbout": "Το επόμενο συμβάν, τα συμβάντα της ημέρας, αλληλογραφία και εργασίες.",
+  "viewTemplates.pc": "Αυτός ο υπολογιστής",
+  "viewTemplates.pcAbout": "Επεξεργαστής, γραφικά, μνήμη, μονάδες δίσκου και οι πιο απαιτητικές εφαρμογές.",
+  "viewTemplates.weather": "Καιρός",
+  "viewTemplates.weatherAbout": "Τώρα, η επόμενη ώρα, οι επόμενες ημέρες, ήλιος, σελήνη και αέρας.",
+  "viewTemplates.music": "Μουσική",
+  "viewTemplates.musicAbout": "Τι παίζει τώρα, ο ήχος του σε εικόνα και η ένταση κάθε εφαρμογής.",
+  "viewTemplates.news": "Ειδήσεις και μετοχές",
+  "viewTemplates.newsAbout": "Μια ροή ειδήσεων, τρεις μετοχές και ένα απόφθεγμα.",
+  "viewTemplates.files": "Αρχεία",
+  "viewTemplates.filesAbout": "Στοιχεία λήψης, πρόσφατα αρχεία, το πρόχειρο και οι μονάδες δίσκου."
+}

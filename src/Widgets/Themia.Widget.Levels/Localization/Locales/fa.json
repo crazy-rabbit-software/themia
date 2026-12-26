@@ -1,4 +1,8 @@
 {
+  "volume.noOutput": "خروجی نیست",
+  "volume.notAvailable": "در دسترس نیست",
+  "volume.notConnected": "متصل نیست",
+  "volume.sound": "صدا",
   "widget.volume.label": "میزان صدا",
   "widgetsA.catalog.volume.description": "سطح خروجی اصلی و بی‌صدا",
   "widgetsC.volume.noDevice": "دستگاه خروجی نیست",
@@ -6,11 +10,14 @@
   "widgetsC.volume.settings.allow.label": "اجازه تغییر",
   "widgetsC.volume.settings.keysNote": "روی کاشی کلیک کنید، سپس از کلیدهای جهت یا + و − استفاده کنید؛ M بی‌صدا می‌کند.",
   "widgetsC.volume.unavailable": "صدا در دسترس نیست",
-  "panels.brightness.all": "همه صفحه‌ها",
+  "brightness.noScreen": "نمایشگری نیست",
+  "brightness.noScreenToDim": "نمایشگری برای کم‌نور کردن نیست",
+  "brightness.screen": "صفحه",
+  "panels.brightness.all": "همه نمایشگرها",
   "panels.brightness.desc": "یک لغزنده برای روشنایی نمایشگر",
   "panels.brightness.label": "روشنایی",
-  "panels.brightness.none": "روشنایی نمایشگری برای تنظیم نیست",
-  "panels.brightness.own": "فقط صفحه خودش",
+  "panels.brightness.none": "روشنایی هیچ نمایشگری در اینجا قابل تنظیم نیست",
+  "panels.brightness.own": "فقط نمایشگر خودش",
   "panels.brightness.ownNone": "روشنایی این نمایشگر قابل تنظیم نیست",
-  "panels.brightness.screensLabel": "صفحه‌هایی که کم‌نور می‌کند"
+  "panels.brightness.screensLabel": "نمایشگرهایی که کم‌نور می‌کند"
 }

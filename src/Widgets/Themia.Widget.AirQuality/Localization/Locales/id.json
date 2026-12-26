@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "Indeks kualitas udara dan tingkatnya",
+  "online.air.index.eu": "Indeks UE",
+  "online.air.index.us": "Indeks AS",
   "online.air.label": "Kualitas udara",
-  "online.air.settings.index.auto": "Otomatis: Eropa di Eropa",
+  "online.air.settings.index.auto": "Otomatis (menurut lokasi)",
   "online.air.settings.index.european": "Eropa (EAQI)",
   "online.air.settings.index.label": "Indeks",
-  "online.air.settings.index.us": "AS (AQI)"
+  "online.air.settings.index.us": "AS (AQI)",
+  "online.air.short": "Udara"
 }

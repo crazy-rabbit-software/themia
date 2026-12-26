@@ -5,5 +5,8 @@
     "other": "{count} అంశాలు"
   },
   "recycleBin.emptyEllipsis": "రీసైకిల్ బిన్‌ను ఖాళీ చేయి…",
-  "widgetsC.location.recycleBin": "రీసైకిల్ బిన్"
+  "widgetsC.location.recycleBin": "రీసైకిల్ బిన్",
+  "recycleBin.counting": "లెక్కిస్తోంది…",
+  "recycleBin.emptyWord": "ఖాళీ",
+  "recycleBin.short": "బిన్"
 }

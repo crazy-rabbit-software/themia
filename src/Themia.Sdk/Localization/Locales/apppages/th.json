@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "shell.view.colour": "สี",
   "shell.view.colourDefault": "สีข้อความ",
-  "shell.net.blockedLocal": "{host} อยู่ในเครือข่ายท้องถิ่น Themia จะเชื่อมต่อไปที่นั่นเฉพาะที่อยู่ที่คุณพิมพ์เองเท่านั้น",
+  "shell.net.blockedLocal": "{host} อยู่ในเครือข่ายภายใน Themia จะเชื่อมต่อไปที่นั่นก็ต่อเมื่อเป็นที่อยู่ที่คุณพิมพ์เองเท่านั้น",
   "shell.accounts.stats.mail": "อีเมล",
   "shell.accounts.stats.calendar": "ปฏิทิน",
   "shell.accounts.stats.contacts": "ผู้ติดต่อ",
@@ -31,5 +31,6 @@
   "shell.accounts.stats.synced": "ซิงค์เมื่อ {time}",
   "shell.accounts.stats.neverSynced": "ยังไม่ได้ซิงค์",
   "shell.accounts.stats.nothing": "ยังไม่มีข้อมูลจัดเก็บบนพีซีเครื่องนี้",
-  "shell.accounts.reconnect": "ลงชื่อเข้าใช้อีกครั้ง"
+  "shell.accounts.reconnect": "ลงชื่อเข้าใช้อีกครั้ง",
+  "shell.accounts.stats.off": "ไม่ได้ซิงค์ ข้อมูลที่จัดเก็บไว้ยังคงอยู่บนพีซีเครื่องนี้"
 }

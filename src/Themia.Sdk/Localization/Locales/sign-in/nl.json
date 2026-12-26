@@ -1,1 +1,3 @@
-{}
+{
+  "signIn.noLoopbackPort": "Geen van de poorten waarnaar deze aanmelding mag terugkeren, is vrij. Sluit wat ze gebruikt en begin opnieuw."
+}

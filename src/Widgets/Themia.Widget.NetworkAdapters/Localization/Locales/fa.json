@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "بیکار",
+  "networkAdapters.row.link": "پیوند {speed}",
+  "networkAdapters.row.inUse": "{percent} در حال استفاده",
+  "networkAdapters.row.session": "{moved} در این جلسه",
+  "networkAdapters.col.adapter": "آداپتور",
+  "networkAdapters.col.received": "دریافتی",
+  "networkAdapters.col.sent": "ارسالی",
+  "networkAdapters.label": "آداپتورهای شبکه",
+  "networkAdapters.desc": "سرعت انتقال، نشانی و سرعت پیوند هر آداپتور"
 }

@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "المدة الزمنية",
+  "weatherGraph.windowHours": "{count} ساعة",
+  "weatherGraph.windowDays": "{count} أيام",
+  "groups.recipe.weatherGraphs": "رسوم الطقس البيانية",
+  "groups.recipe.weatherGraphsAbout": "درجة الحرارة والمطر والأشعة فوق البنفسجية ساعة بساعة"
 }

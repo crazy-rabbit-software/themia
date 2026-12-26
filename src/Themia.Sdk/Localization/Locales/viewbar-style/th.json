@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "ป้ายชื่อ",
   "shell.viewBar.typeInline": "เรียงกัน",
   "shell.viewBar.typeSelect": "รายการให้เลือก",
+  "shell.viewBar.typeDots": "จุด",
+  "shell.viewBar.typeArrows": "ก่อนหน้าและถัดไป",
+  "shell.viewBar.typeCycle": "ปุ่มเดียว",
   "shell.viewBar.labelsIconAndText": "ไอคอนและข้อความ",
   "shell.viewBar.labelsIconOnly": "ไอคอนเท่านั้น",
   "shell.viewBar.labelsTextOnly": "ข้อความเท่านั้น",
-  "shell.viewBar.pickTip": "{name}\nคลิกเพื่อเลือกมุมมอง"
+  "shell.viewBar.pickTip": "{name}\nคลิกเพื่อเลือกมุมมอง",
+  "shell.viewBar.previous": "มุมมองก่อนหน้า",
+  "shell.viewBar.next": "มุมมองถัดไป",
+  "shell.viewBar.previousTip": "มุมมองก่อนหน้า: {name}",
+  "shell.viewBar.nextTip": "มุมมองถัดไป: {name}",
+  "shell.viewBar.cycleTip": "{name}\nคลิกเพื่อไปยังมุมมองถัดไป {next}\nคลิกขวาเพื่อเลือกมุมมอง"
 }

@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "دن · گھنٹے · منٹ · سیکنڈ",
   "widgetsA.countdown.fullDateTime": "{date} کو {time} بجے",
   "widgetsA.countdown.justNow": "ابھی ابھی",
+  "widgetsA.countdown.menu.date": "تاریخ",
+  "widgetsA.countdown.menu.nameTooLong": "زیادہ سے زیادہ {max} حروف",
+  "widgetsA.countdown.menu.time": "وقت",
   "widgetsA.countdown.settings.format.label": "فارمیٹ",
   "widgetsA.countdown.settings.name.label": "نام",
   "widgetsA.countdown.untitled": "بلا عنوان"

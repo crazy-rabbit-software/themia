@@ -4,6 +4,7 @@
   "quote.shuffle": "ਸ਼ਫ਼ਲ ਕਰੋ",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "ਹੋਰ ਹਵਾਲਾ ਦਿਖਾਓ",
+  "widgetsC.quote.menu.author": "ਲੇਖਕ…",
   "widgetsC.quote.settings.quotes": "ਹਵਾਲੇ",
   "widgetsC.quote.settings.emptyList": "ਕੋਈ ਹਵਾਲਾ ਬਾਕੀ ਨਹੀਂ। ਜਦੋਂ ਤੱਕ ਕੋਈ ਜੋੜਿਆ ਨਹੀਂ ਜਾਂਦਾ, ਵਿਜੇਟ ਇਹੀ ਦੱਸੇਗਾ।",
   "widgetsC.quote.settings.add.title": "ਹਵਾਲਾ ਜੋੜੋ",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "ਮੁੜ ਸ਼ਫ਼ਲ ਕਰੋ",
   "widgetsC.quote.settings.cadence.manual": "ਸਿਰਫ਼ ਕਲਿੱਕ ਕਰਨ ਉੱਤੇ",
   "widgetsC.quote.settings.cadence.hourly": "ਹਰ ਘੰਟੇ",
-  "widgetsC.quote.settings.cadence.daily": "ਹਰ ਰੋਜ਼"
+  "widgetsC.quote.settings.cadence.daily": "ਹਰ ਰੋਜ਼",
+  "quote.copy": "ਹਵਾਲਾ ਕਾਪੀ ਕਰੋ",
+  "quote.none": "ਕੋਈ ਹਵਾਲਾ ਨਹੀਂ"
 }

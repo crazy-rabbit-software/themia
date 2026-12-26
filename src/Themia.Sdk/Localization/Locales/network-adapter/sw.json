@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "Adapta",
+  "networkAdapter.automatic": "Kiotomatiki",
+  "networkAdapter.notConnected": "{adapter} (haijaunganishwa)",
+  "networkAdapter.gone": "{adapter} haijaunganishwa",
+  "networkAdapter.goneUnnamed": "Adapta iliyochaguliwa haijaunganishwa",
+  "networkAdapter.unnamed": "Adapta"
+}

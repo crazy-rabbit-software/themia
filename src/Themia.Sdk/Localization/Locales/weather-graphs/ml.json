@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "സമയ ദൈർഘ്യം",
+  "weatherGraph.windowHours": "{count} മണിക്കൂർ",
+  "weatherGraph.windowDays": "{count} ദിവസം",
+  "groups.recipe.weatherGraphs": "കാലാവസ്ഥാ ഗ്രാഫുകൾ",
+  "groups.recipe.weatherGraphsAbout": "താപനില, മഴ, UV എന്നിവ മണിക്കൂർ തിരിച്ച്"
 }

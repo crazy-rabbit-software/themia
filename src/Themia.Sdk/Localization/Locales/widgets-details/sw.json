@@ -21,7 +21,7 @@
   "details.cpu.package": "Kifurushi cha CPU",
   "details.cpu.caption": "Matumizi {percent}",
   "details.memory.available": "Inayopatikana",
-  "details.memory.committed": "Iliyojitolea",
+  "details.memory.committed": "Iliyotengwa",
   "details.memory.cached": "Iliyoakibishwa",
   "details.memory.pagedPool": "Hifadhi ya kurasa",
   "details.memory.nonPagedPool": "Hifadhi isiyo ya kurasa",
@@ -64,9 +64,14 @@
   "details.gpu.shared": "Kumbukumbu iliyoshirikiwa",
   "details.gpu.temperature": "Halijoto",
   "details.gpu.fan": "Feni",
-  "details.gpu.clock": "Saa ya GPU",
-  "details.gpu.memoryClock": "Saa ya kumbukumbu",
+  "details.gpu.clock": "Kasi ya GPU",
+  "details.gpu.memoryClock": "Kasi ya kumbukumbu",
   "details.settings.gpu.adapter.label": "Adapta",
+  "details.cpu.speed": "Kasi",
+  "details.memory.inUse": "Inatumika",
+  "details.gpu.dedicated": "Kumbukumbu mahususi",
+  "details.network.download": "Pakua",
+  "details.battery.status": "Hali",
   "details.gpu.adapterMissing": "Adapta ya michoro iliyochaguliwa haipo hapa",
   "details.gpu.noAdapter": "Hakuna adapta ya michoro ya kusoma",
   "details.disk.drive": "Hifadhi",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "Uwezo",
   "details.drive.fileSystem": "Mfumo wa faili",
   "details.drive.free": "Wazi",
-  "details.drive.used": "Imetumika"
+  "details.drive.used": "Imetumika",
+  "details.drive.type": "Aina"
 }

@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "Dias · Horas · Min · Seg",
   "widgetsA.countdown.fullDateTime": "{date} às {time}",
   "widgetsA.countdown.justNow": "agora mesmo",
+  "widgetsA.countdown.menu.date": "Data",
+  "widgetsA.countdown.menu.nameTooLong": "No máximo {max} caracteres",
+  "widgetsA.countdown.menu.time": "Hora",
   "widgetsA.countdown.settings.format.label": "Formato",
   "widgetsA.countdown.settings.name.label": "Nome",
   "widgetsA.countdown.untitled": "Sem título"

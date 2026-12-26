@@ -1,7 +1,4 @@
 {
   "$comment": "[S-1222] The audio widgets' output-device line on the selection's page.",
-  "$englishOnly": [
-    "audioDevice.search"
-  ],
   "audioDevice.search": "Find a device"
 }

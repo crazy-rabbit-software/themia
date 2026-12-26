@@ -13,7 +13,7 @@
   "widgetsB.email.imapNoWebPage": "Wiadomości z serwera poczty (IMAP) nie mają strony WWW do otwarcia. Użyj opcji Odpowiedz lub aplikacji poczty.",
   "widgetsB.email.markRead": "Oznacz jako przeczytaną",
   "widgetsB.email.markUnread": "Oznacz jako nieprzeczytaną",
-  "widgetsB.email.moveToJunk": "Przenieś do wiadomości-śmieci",
+  "widgetsB.email.moveToJunk": "Przenieś do folderu Spam",
   "widgetsB.email.noReplyAddress": "Brak adresu, na który można odpowiedzieć.",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Dodaj konto, aby zobaczyć swoją pocztę",

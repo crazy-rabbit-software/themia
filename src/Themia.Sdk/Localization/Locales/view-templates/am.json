@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "ባዶ እይታ",
+  "viewTemplates.emptyAbout": "እስካሁን ዊጀቶች የሉም። እርስዎ ይሙሉት።",
+  "viewTemplates.focus": "ትኩረት",
+  "viewTemplates.focusAbout": "ሰዓት፣ የትኩረት ክፍለ ጊዜ፣ ተግባራትዎ እና ማስታወሻ።",
+  "viewTemplates.day": "የእኔ ቀን",
+  "viewTemplates.dayAbout": "ቀጣዩ ክስተት፣ የዕለቱ ክስተቶች፣ ደብዳቤ እና ተግባራት።",
+  "viewTemplates.pc": "ይህ ፒሲ",
+  "viewTemplates.pcAbout": "ፕሮሰሰር፣ ግራፊክስ፣ ማህደረ ትውስታ፣ አንጻፊዎች እና በጣም ሥራ የበዛባቸው መተግበሪያዎች።",
+  "viewTemplates.weather": "የአየር ሁኔታ",
+  "viewTemplates.weatherAbout": "አሁን፣ ቀጣዩ ሰዓት፣ መጪዎቹ ቀናት፣ ፀሐይ፣ ጨረቃ እና አየር።",
+  "viewTemplates.music": "ሙዚቃ",
+  "viewTemplates.musicAbout": "እየተጫወተ ያለው፣ በሥዕል የሚታይ ድምፁ እና የእያንዳንዱ መተግበሪያ የድምፅ መጠን።",
+  "viewTemplates.news": "ዜና እና አክሲዮኖች",
+  "viewTemplates.newsAbout": "የዜና መጋቢ፣ ሦስት አክሲዮኖች እና ጥቅስ።",
+  "viewTemplates.files": "ፋይሎች",
+  "viewTemplates.filesAbout": "ውርዶች፣ የቅርብ ጊዜ ፋይሎች፣ የቅንጥብ ሰሌዳው እና አንጻፊዎቹ።"
+}

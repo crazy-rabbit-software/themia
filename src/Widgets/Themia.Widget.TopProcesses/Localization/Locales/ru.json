@@ -6,5 +6,18 @@
   "details.settings.processes.sort.cpu": "Процессор",
   "details.settings.processes.sort.label": "Сортировать по",
   "details.processes.colMemory": "Память",
-  "details.settings.processes.sort.memory": "Память"
+  "details.settings.processes.sort.memory": "Память",
+  "details.processes.endTask": "Снять задачу",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count} процесс",
+    "few": "{count} процесса",
+    "many": "{count} процессов",
+    "other": "{count} процесса"
+  },
+  "details.processes.colProgram": "Программа",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "Процессы",
+  "details.processes.endDenied": "Windows не разрешила завершить {name}",
+  "details.processes.endDeniedWhy": "Это системный или защищенный процесс либо процесс администратора. Завершить его может только диспетчер задач, запущенный от имени администратора."
 }

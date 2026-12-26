@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "Atọ́ka dídára afẹ́fẹ́ àti ìpele rẹ̀",
+  "online.air.index.eu": "Atọ́ka EU",
+  "online.air.index.us": "Atọ́ka US",
   "online.air.label": "Dídára afẹ́fẹ́",
-  "online.air.settings.index.auto": "Aládàáṣe: ti Yúróòpù ní Yúróòpù",
+  "online.air.settings.index.auto": "Aládàáṣe (ní ìbámu pẹ̀lú ibi)",
   "online.air.settings.index.european": "Ti Yúróòpù (EAQI)",
   "online.air.settings.index.label": "Atọ́ka",
-  "online.air.settings.index.us": "Ti Amẹ́ríkà (AQI)"
+  "online.air.settings.index.us": "Ti Amẹ́ríkà (AQI)",
+  "online.air.short": "Afẹ́fẹ́"
 }

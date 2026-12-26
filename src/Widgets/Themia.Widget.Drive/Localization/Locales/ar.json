@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "مساحة محرك أقراص واحد ونظام ملفاته، والمحركات المعيّنة أيضًا",
-  "drives.drive.label": "محرك أقراص"
+  "drives.drive.label": "محرك أقراص",
+  "drives.usbStick.label": "ذاكرة USB",
+  "drives.usbStick.desc": "ذاكرة USB أو بطاقة أو قرص خارجي واحد: مساحته، مع زر الإخراج",
+  "drives.networkDrive.label": "محرك أقراص شبكة",
+  "drives.networkDrive.desc": "محرك أقراص شبكة معيّن واحد: مساحته، أو سبب تعذر الوصول إليه",
+  "drives.nothingPlugged": "لا شيء موصول",
+  "drives.noShare": "لا يوجد محرك أقراص شبكة",
+  "drives.first": "أول محرك موجود",
+  "drives.shows": "يعرض",
+  "drive.lead.free": "متاح {space}",
+  "drive.context.of": "من {space}",
+  "drive.used.alone": "مستخدم",
+  "drive.context.used": "مستخدم {space}"
 }

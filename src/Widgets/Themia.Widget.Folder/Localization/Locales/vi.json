@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "Đường dẫn",
   "folderMenu.shellFailed": "Windows không thể thực hiện thao tác đó cho mục này.",
   "folderMenu.zipFailed": "Không thể tạo tệp ZIP.",
   "folder.colModified": "Ngày sửa",
@@ -11,7 +12,7 @@
   "widgetsB.folder.colCloud": "Đám mây",
   "widgetsB.folder.colGit": "Git",
   "widgetsB.folder.gitClean": "Nhánh {branch}: không có thay đổi",
-  "widgetsB.folder.gitCounts": "Nhánh {branch}: {staged} đã staged, {modified} đã sửa, {deleted} đã xóa, {untracked} chưa theo dõi, {conflicted} xung đột",
+  "widgetsB.folder.gitCounts": "Nhánh {branch}: {staged} chờ commit, {modified} đã sửa, {deleted} đã xóa, {untracked} chưa theo dõi, {conflicted} xung đột",
   "widgetsB.folder.homeTip": "Về thư mục của tiện ích",
   "widgetsB.folder.moreInExplorer": {
     "other": "Thêm {count} mục trong Explorer…"
@@ -36,9 +37,61 @@
   "widgetsB.settings.folder.reverse.label": "Đảo ngược thứ tự",
   "widgetsB.settings.folder.sortBy.label": "Sắp xếp theo",
   "recentFiles.remove": "Xóa khỏi danh sách",
+  "fileList.dateOpened": "Ngày mở",
+  "fileList.colOpened": "Đã mở",
   "recentFiles.desc": "Các tệp bạn mở gần nhất",
   "recentFiles.empty": "Gần đây chưa mở gì",
   "recentFiles.label": "Tệp gần đây",
   "recentFiles.unreadable": "Không đọc được các mục gần đây của Windows",
-  "fileQuery.subfolders": "Bao gồm thư mục con"
+  "recentFiles.source": "Các tệp Windows ghi nhận là mở gần nhất",
+  "fileQuery.label": "Truy vấn tệp",
+  "fileQuery.desc": "Các tệp có tên khớp với một mẫu, chẳng hạn mọi tệp .pptx, trong những thư mục bạn chọn",
+  "fileQuery.setup": "Chọn nơi tìm và những tệp cần hiển thị",
+  "fileQuery.setup.folders": "Chọn các thư mục để tìm",
+  "fileQuery.setup.files": "Cho biết những tệp cần hiển thị, chẳng hạn *.pptx",
+  "fileQuery.lookIn": "Tìm trong",
+  "fileQuery.lookIn.empty": "Chưa có thư mục",
+  "fileQuery.lookIn.add": "Thêm thư mục…",
+  "fileQuery.files": "Tệp",
+  "fileQuery.files.empty": "Nhập những tệp cần hiển thị, chẳng hạn *.pptx",
+  "fileQuery.files.invalid": "Tên tệp không được chứa \\ / : \" < > hoặc |",
+  "fileQuery.files.tooMany": "Không quá 20 mẫu",
+  "fileQuery.files.tooLong": "Không quá 400 ký tự",
+  "fileQuery.failed": "Tìm kiếm thất bại",
+  "fileQuery.nothing": "Không có tệp nào khớp",
+  "fileQuery.nothing.capped": "Không tìm thấy tệp khớp trước khi đạt giới hạn tìm kiếm",
+  "fileQuery.capped": "Đã đạt giới hạn tìm kiếm: có thể còn tệp khác",
+  "fileQuery.capped.tip": "Tìm kiếm dừng ở 5.000 tệp hoặc 20.000 thư mục. Hãy chọn ít thư mục hơn, hoặc nêu tên tệp cụ thể hơn.",
+  "fileQuery.more": {
+    "other": "{count} tệp nữa"
+  },
+  "fileQuery.missing": {
+    "other": "Không tìm thấy {count} thư mục"
+  },
+  "fileQuery.missing.tip": "Một thư mục cần tìm hiện không có ở đó. Các tệp này đến từ những thư mục còn lại.",
+  "fileQuery.subfolders": "Bao gồm thư mục con",
+  "folder.changedToday": {
+    "other": "{files} đã thay đổi hôm nay"
+  },
+  "folder.empty": "Thư mục này trống",
+  "folder.items": {
+    "other": "{items} mục"
+  },
+  "folder.items.many": "Hơn {count} mục",
+  "folder.items.none": "Trống",
+  "folder.choose": "Chọn thư mục",
+  "folder.notFound": "Không tìm thấy thư mục {folder}",
+  "fileQuery.inFolder": "{files} trong {folder}",
+  "fileQuery.inFolders": {
+    "other": "{files} trong {count} thư mục"
+  },
+  "fileQuery.kind.powerPoint": "Tệp PowerPoint",
+  "fileQuery.kind.excel": "Tệp Excel",
+  "fileQuery.kind.word": "Tệp Word",
+  "fileQuery.kind.pdf": "Tệp PDF",
+  "fileQuery.kind.text": "Tệp văn bản",
+  "fileQuery.kind.jpg": "Tệp JPG",
+  "fileQuery.kind.png": "Tệp PNG",
+  "fileQuery.kind.other": "Tệp {extension}",
+  "fileQuery.missing.one": "Không tìm thấy {folder}"
 }

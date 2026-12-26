@@ -9,6 +9,7 @@
   "widgetsA.calendar.color.yellow": "হলুদ",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "ক্যালেন্ডার পড়া যায়নি। themia.log দেখুন।",
+  "widgetsA.calendar.settings.calendars": "ক্যালেন্ডার",
   "widgetsA.calendar.settings.colorAuto": "স্বয়ংক্রিয়",
   "widgetsA.calendar.settings.colorOf": "{name}-এর রং",
   "widgetsA.calendar.settings.colors": "ক্যালেন্ডারের রং",
@@ -23,8 +24,8 @@
     "other": "{count}টি অক্ষর"
   },
   "widgetsA.clipboard.lines": {
-    "one": "{count} লাইন",
-    "other": "{count} লাইন"
+    "one": "{count}টি লাইন",
+    "other": "{count}টি লাইন"
   },
   "widgetsA.office.addAccount": "একটি অ্যাকাউন্ট যোগ করুন",
   "widgetsA.office.manageAccounts": "অ্যাকাউন্ট পরিচালনা",

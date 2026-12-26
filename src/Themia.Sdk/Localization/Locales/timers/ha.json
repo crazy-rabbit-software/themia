@@ -1,0 +1,7 @@
+{
+  "timers.in": "nan da {duration}",
+  "timers.short.hours": "{hours}a",
+  "timers.short.hoursMinutes": "{hours}:{minutes}a",
+  "timers.short.minutes": "{minutes}′",
+  "timers.short.seconds": "{seconds}″"
+}

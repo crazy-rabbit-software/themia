@@ -6,7 +6,7 @@
   "music.element.elapsed": "Temps écoulé",
   "music.element.length": "Temps restant",
   "music.element.title": "Titre",
-  "music.hideWhenIdle.label": "Masquer en veille",
+  "music.hideWhenIdle.label": "Masquer en cas d’inactivité",
   "music.hideWhenIdle.never": "Jamais",
   "music.noMusic": "Pas de musique",
   "music.startSong": "Lancez un titre dans un lecteur",
@@ -19,6 +19,6 @@
   "widgetsB.music.play": "Lecture",
   "widgetsB.music.playPause": "Lecture ou pause",
   "widgetsB.music.previous": "Précédent",
-  "widgetsB.settings.music.hideWhenIdle.noSession": "Quand aucun lecteur n'est ouvert",
-  "widgetsB.settings.music.hideWhenIdle.notPlaying": "Quand rien n'est en lecture"
+  "widgetsB.settings.music.hideWhenIdle.noSession": "Quand aucun lecteur n’est ouvert",
+  "widgetsB.settings.music.hideWhenIdle.notPlaying": "Quand rien n’est en lecture"
 }

@@ -2,9 +2,15 @@
   "common.cut": "ਕੱਟੋ",
   "common.paste": "ਪੇਸਟ ਕਰੋ",
   "notes.deleteTitle": "ਨੋਟ ਮਿਟਾਓ",
+  "notes.deleted": "ਇਹ ਨੋਟ ਮਿਟਾ ਦਿੱਤਾ ਗਿਆ ਸੀ",
+  "notes.deletedShort": "ਮਿਟਾਇਆ ਗਿਆ",
+  "notes.edited": "{when} ਸੋਧਿਆ",
+  "notes.editedYesterday": "ਕੱਲ੍ਹ ਸੋਧਿਆ",
+  "notes.notSavedTrying": "ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ, ਮੁੜ ਕੋਸ਼ਿਸ਼ ਹੋ ਰਹੀ ਹੈ",
   "notes.namePlaceholder": "ਨੋਟ ਦਾ ਸਿਰਲੇਖ",
   "notes.newName": "ਨਵਾਂ ਨੋਟ",
   "notes.newNote": "ਨਵਾਂ ਨੋਟ",
+  "notes.openLink": "ਲਿੰਕ ਖੋਲ੍ਹੋ",
   "notes.placeholder": "ਆਪਣੇ ਨੋਟਸ ਇੱਥੇ ਟਾਈਪ ਕਰੋ...",
   "widget.notes.fmt.bold": "ਗੂੜ੍ਹਾ",
   "widget.notes.fmt.bullet": "ਬੁਲੇਟ ਸੂਚੀ",
@@ -21,14 +27,24 @@
   "widgetsC.notes.deleteConfirmTitle": "ਇਹ ਨੋਟ ਮਿਟਾਉਣਾ ਹੈ?",
   "widgetsC.notes.deleteNoteEllipsis": "ਨੋਟ ਮਿਟਾਓ…",
   "widgetsC.notes.editor.headingTip": "ਸਿਰਲੇਖ (H1, H2, H3, ਮੁੱਖ ਟੈਕਸਟ)",
-  "widgetsC.notes.editor.redo": "ਦੁਬਾਰਾ ਕਰੋ",
-  "widgetsC.notes.editor.undo": "ਵਾਪਸ ਕਰੋ",
+  "widgetsC.notes.editor.redo": "ਮੁੜ ਕਰੋ",
+  "widgetsC.notes.editor.undo": "ਵਾਪਸ ਲਓ",
+  "widgetsC.notes.moreOptions": "ਹੋਰ ਵਿਕਲਪ",
   "widgetsC.notes.renameEllipsis": "ਨਾਮ ਬਦਲੋ…",
   "widgetsC.notes.settings.clear.confirmBody": "ਇਸ ਵਿੱਚ ਲਿਖਿਆ ਸਭ ਕੁਝ ਮਿਟ ਜਾਂਦਾ ਹੈ। ਇਸਨੂੰ ਵਾਪਸ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।",
+  "widgetsC.notes.settings.clear.nothing": "ਨੋਟ ਖਾਲੀ ਹੈ",
   "widgetsC.notes.settings.clear.label": "ਨੋਟ ਸਾਫ਼ ਕਰੋ",
   "widgetsC.notes.settings.noNotes": "ਇਸ PC ਉੱਤੇ ਹਾਲੇ ਕੋਈ ਨੋਟ ਨਹੀਂ।",
   "widgetsC.notes.settings.note": "ਨੋਟ",
   "widgetsC.notes.settings.shownDeleted": "ਇਸ ਵਿਜੇਟ ਵੱਲੋਂ ਦਿਖਾਇਆ ਨੋਟ ਮਿਟਾ ਦਿੱਤਾ ਗਿਆ ਸੀ। ਕੋਈ ਹੋਰ ਚੁਣੋ, ਜਾਂ ਨਵਾਂ ਬਣਾਓ।",
   "widgetsC.notes.unavailable": "ਨੋਟਸ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।",
-  "widgetsC.notes.unreadable": "ਇਹ ਨੋਟ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ।"
+  "widgetsC.notes.unreadable": "ਇਹ ਨੋਟ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ।",
+  "notes.left": {
+    "one": "{count} ਬਾਕੀ",
+    "other": "{count} ਬਾਕੀ"
+  },
+  "notes.head.count": {
+    "one": "{count} ਨੋਟ",
+    "other": "{count} ਨੋਟਸ"
+  }
 }

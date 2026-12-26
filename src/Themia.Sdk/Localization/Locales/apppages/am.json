@@ -38,5 +38,6 @@
   "shell.accounts.stats.synced": "{time} ተመሳስሏል",
   "shell.accounts.stats.neverSynced": "እስካሁን አልተመሳሰለም",
   "shell.accounts.stats.nothing": "እስካሁን በዚህ ፒሲ ላይ ምንም አልተቀመጠም",
+  "shell.accounts.stats.off": "አልተመሳሰለም። የተቀመጠው በዚህ ፒሲ ላይ ይቆያል",
   "shell.accounts.reconnect": "እንደገና ይግቡ"
 }

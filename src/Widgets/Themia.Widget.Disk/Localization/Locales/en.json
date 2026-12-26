@@ -1,12 +1,4 @@
 {
-  "$englishOnly": [
-    "widgetsA.catalog.diskRead.label",
-    "widgetsA.catalog.diskRead.description",
-    "widgetsA.catalog.diskWrite.label",
-    "widgetsA.catalog.diskWrite.description",
-    "disk.readMark",
-    "disk.writeMark"
-  ],
   "widgetsA.catalog.disk.description": "Disk reads and writes per second",
   "widgetsA.catalog.disk.label": "Disk",
   "widgetsA.catalog.diskRead.description": "A drive's reads per second",

@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "Ring",
   "styles.audioVisualizer.showPlaying": "Wat er speelt",
   "styles.audioVisualizer.wave": "Golf",
-  "widgetsC.visualizer.unavailable": "Audio-uitvoer niet beschikbaar"
+  "widgetsC.visualizer.unavailable": "Audio-uitvoer niet beschikbaar",
+  "widgetsC.visualizer.unavailableShort": "Geen audio-uitvoer",
+  "widgetsC.visualizer.unavailableLeast": "Geen audio"
 }

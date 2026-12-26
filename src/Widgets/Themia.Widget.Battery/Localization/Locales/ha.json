@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "Matakin caji",
-  "widget.battery.label": "Batir"
+  "widget.battery.label": "Batir",
+  "battery.lead.left": "saura {time}",
+  "battery.lead.toFull": "{time} kafin ya cika",
+  "battery.context.lastsUntil": "Zai kai har {time}",
+  "battery.context.until": "Har {time}",
+  "battery.context.fullAt": "Zai cika da ƙarfe {time}",
+  "battery.context.full": "Zai cika {time}",
+  "battery.small.fullIn": "Zai cika cikin {time}",
+  "battery.state.pluggedIn": "An jona wuta",
+  "battery.aside.used": "amfani {percent}",
+  "battery.aside.gained": "an ƙara {percent}"
 }

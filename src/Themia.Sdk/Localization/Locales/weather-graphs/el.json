@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "Χρονικό εύρος",
+  "weatherGraph.windowHours": "{count} ώρες",
+  "weatherGraph.windowDays": "{count} ημέρες",
+  "groups.recipe.weatherGraphs": "Γραφήματα καιρού",
+  "groups.recipe.weatherGraphsAbout": "Θερμοκρασία, βροχή και UV ώρα με την ώρα"
 }

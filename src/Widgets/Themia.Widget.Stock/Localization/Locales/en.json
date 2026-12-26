@@ -1,18 +1,4 @@
 {
-  "$englishOnly": [
-    "stocks.currency.own",
-    "stocks.preset.stock.desc",
-    "stocks.rate.inverse",
-    "stocks.rate.pair",
-    "stocks.rate.same",
-    "stocks.shows",
-    "stocks.shows.exchangeRate",
-    "stocks.shows.stock",
-    "stocks.span.hours",
-    "stocks.span.in",
-    "stocks.span.today",
-    "stocks.span.yesterday"
-  ],
   "online.rates.desc": "Reference rates from the European Central Bank",
   "online.rates.fixTooltip": "Reference rates of {date} from the European Central Bank",
   "stocks.currency.own": "The stock's own",

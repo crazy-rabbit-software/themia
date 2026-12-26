@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "时长",
   "panels.focus.quietLabel": "开启请勿打扰",
   "panels.focus.start": "开始",
-  "panels.focus.windows": "Windows 专注时段正在进行"
+  "panels.focus.windows": "Windows 专注时段正在进行",
+  "focusSession.short": "专注",
+  "focusSession.windowsShort": "Windows 中已开启",
+  "focusSession.ends": "{time} 结束",
+  "focusSession.until": "至 {time}",
+  "focusSession.untilNotMuted": "至 {time}，未静音",
+  "focusSession.notMuted": "未静音",
+  "focusSession.wouldEnd": "将于 {time} 结束"
 }

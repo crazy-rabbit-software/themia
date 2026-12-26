@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "திரை நேரம்"
+  "screenTime.desc": "இன்று PC ஐ எவ்வளவு நேரம் பயன்படுத்தினீர்கள், மற்ற நாட்களுடன் ஒப்பிட்டு",
+  "screenTime.label": "திரை நேரம்",
+  "screenTime.short": "திரை",
+  "screenTime.styleDays": "7 நாட்கள்",
+  "screenTime.styleBar": "பட்டை",
+  "screenTime.styleUsual": "7 நாட்களும் வழக்கமானதும்",
+  "screenTime.styleMonth": "30 நாட்கள்",
+  "screenTime.styleApps": "பயன்பாட்டின்படி பிரித்த நாட்கள்"
 }

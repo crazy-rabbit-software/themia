@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "အချိန် အပိုင်းအခြား",
+  "weatherGraph.windowHours": "{count} နာရီ",
+  "weatherGraph.windowDays": "{count} ရက်",
+  "groups.recipe.weatherGraphs": "ရာသီဥတု ဂရပ်များ",
+  "groups.recipe.weatherGraphsAbout": "တစ်နာရီချင်းအလိုက် အပူချိန်၊ မိုးနှင့် UV"
 }

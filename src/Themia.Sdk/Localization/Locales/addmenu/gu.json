@@ -20,8 +20,11 @@
   "addMenu.family.memoryFacts": "મેમરીની વિગતો",
   "addMenu.family.networkFacts": "નેટવર્કની વિગતો",
   "addMenu.family.pingFacts": "પિંગની વિગતો",
-  "addMenu.family.batteryFacts": "બેટરીની વિગતો",
+  "addMenu.family.batteryFacts": "બૅટરીની વિગતો",
   "addMenu.family.driveFacts": "ડ્રાઇવની વિગતો",
   "addMenu.family.sunTimes": "સૂર્યના સમય",
-  "addMenu.family.moonTimes": "ચંદ્રના સમય"
+  "addMenu.family.moonTimes": "ચંદ્રના સમય",
+  "addMenu.start": "શરૂઆત",
+  "addMenu.widgets": "વિજેટ",
+  "addMenu.noResults": "“{query}” માટે કોઈ પરિણામો નથી"
 }

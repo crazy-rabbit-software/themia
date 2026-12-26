@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "గాలి నాణ్యత సూచిక మరియు దాని స్థాయి",
+  "online.air.index.eu": "EU సూచిక",
+  "online.air.index.us": "US సూచిక",
   "online.air.label": "గాలి నాణ్యత",
-  "online.air.settings.index.auto": "స్వయంచాలకం: యూరప్‌లో యూరోపియన్",
+  "online.air.settings.index.auto": "స్వయంచాలకం (స్థలం ప్రకారం)",
   "online.air.settings.index.european": "యూరోపియన్ (EAQI)",
   "online.air.settings.index.label": "సూచిక",
-  "online.air.settings.index.us": "US (AQI)"
+  "online.air.settings.index.us": "US (AQI)",
+  "online.air.short": "గాలి"
 }

@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "布局"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "显示内容",
+  "editBar.page.contentTab": "内容",
+  "editBar.page.layoutTab": "布局",
+  "editBar.page.errors": "问题",
+  "editBar.page.found": "找到 {count} 个"
 }

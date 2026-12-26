@@ -2,9 +2,15 @@
   "common.cut": "切り取り",
   "common.paste": "貼り付け",
   "notes.deleteTitle": "メモを削除",
+  "notes.deleted": "このメモは削除されました",
+  "notes.deletedShort": "削除済み",
+  "notes.edited": "{when}に編集",
+  "notes.editedYesterday": "昨日編集",
+  "notes.notSavedTrying": "未保存、再試行しています",
   "notes.namePlaceholder": "メモのタイトル",
   "notes.newName": "新しいメモ",
   "notes.newNote": "新しいメモ",
+  "notes.openLink": "リンクを開く",
   "notes.placeholder": "ここにメモを入力...",
   "widget.notes.fmt.bold": "太字",
   "widget.notes.fmt.bullet": "箇条書き",
@@ -13,7 +19,7 @@
   "widget.notes.fmt.numbered": "番号付きリスト",
   "widget.notes.fmt.quote": "引用",
   "widget.notes.fmt.strike": "取り消し線",
-  "widget.notes.fmt.task": "タスクリスト",
+  "widget.notes.fmt.task": "タスク リスト",
   "widget.notes.label": "メモ",
   "widgetsA.catalog.notes.description": "この PC に保存されるメモ",
   "widgetsC.notes.chooseNote": "メモを選択",
@@ -23,12 +29,20 @@
   "widgetsC.notes.editor.headingTip": "見出し (H1、H2、H3、本文)",
   "widgetsC.notes.editor.redo": "やり直し",
   "widgetsC.notes.editor.undo": "元に戻す",
+  "widgetsC.notes.moreOptions": "その他のオプション",
   "widgetsC.notes.renameEllipsis": "名前の変更…",
   "widgetsC.notes.settings.clear.confirmBody": "書かれている内容はすべて削除されます。この操作は元に戻せません。",
+  "widgetsC.notes.settings.clear.nothing": "メモは空です",
   "widgetsC.notes.settings.clear.label": "メモをクリア",
   "widgetsC.notes.settings.noNotes": "この PC にはまだメモがありません。",
   "widgetsC.notes.settings.note": "メモ",
   "widgetsC.notes.settings.shownDeleted": "このウィジェットのメモは削除されました。別のメモを選ぶか、新しく作成してください。",
   "widgetsC.notes.unavailable": "メモを利用できません。",
-  "widgetsC.notes.unreadable": "このメモを読み込めませんでした。"
+  "widgetsC.notes.unreadable": "このメモを読み込めませんでした。",
+  "notes.left": {
+    "other": "残り {count}"
+  },
+  "notes.head.count": {
+    "other": "{count} 件のメモ"
+  }
 }

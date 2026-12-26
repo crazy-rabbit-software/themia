@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "Пустой вид",
+  "viewTemplates.emptyAbout": "Виджетов пока нет. Заполните его сами.",
+  "viewTemplates.focus": "Фокусировка",
+  "viewTemplates.focusAbout": "Часы, сеанс фокусировки, ваши задачи и заметка.",
+  "viewTemplates.day": "Мой день",
+  "viewTemplates.dayAbout": "Следующее событие, события дня, почта и задачи.",
+  "viewTemplates.pc": "Этот компьютер",
+  "viewTemplates.pcAbout": "Процессор, графика, память, диски и самые активные приложения.",
+  "viewTemplates.weather": "Погода",
+  "viewTemplates.weatherAbout": "Сейчас, ближайший час, ближайшие дни, солнце, луна и воздух.",
+  "viewTemplates.music": "Музыка",
+  "viewTemplates.musicAbout": "Что играет, рисунок звука и громкость каждого приложения.",
+  "viewTemplates.news": "Новости и акции",
+  "viewTemplates.newsAbout": "Новостная лента, три акции и цитата.",
+  "viewTemplates.files": "Файлы",
+  "viewTemplates.filesAbout": "Загрузки, недавние файлы, буфер обмена и диски."
+}

@@ -3,7 +3,7 @@
   "addMenu.popular": "জনপ্রিয়",
   "addMenu.browse": "ব্রাউজ করুন",
   "addMenu.subject.time": "সময়",
-  "addMenu.subject.calendar": "ক্যালেন্ডার ও মেল",
+  "addMenu.subject.calendar": "ক্যালেন্ডার ও মেইল",
   "addMenu.subject.weather": "আবহাওয়া ও আকাশ",
   "addMenu.subject.markets": "খবর ও বাজার",
   "addMenu.subject.media": "সংগীত ও মিডিয়া",
@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "ব্যাটারির তথ্য",
   "addMenu.family.driveFacts": "ড্রাইভের তথ্য",
   "addMenu.family.sunTimes": "সূর্যের সময়",
-  "addMenu.family.moonTimes": "চাঁদের সময়"
+  "addMenu.family.moonTimes": "চাঁদের সময়",
+  "addMenu.start": "শুরু",
+  "addMenu.widgets": "উইজেট",
+  "addMenu.noResults": "“{query}”-এর কোনো ফলাফল নেই"
 }

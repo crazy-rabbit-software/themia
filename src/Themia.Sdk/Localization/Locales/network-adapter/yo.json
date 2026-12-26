@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "Adáptà",
+  "networkAdapter.automatic": "Aládàáṣe",
+  "networkAdapter.notConnected": "{adapter} (kò sopọ̀)",
+  "networkAdapter.gone": "{adapter} kò sopọ̀",
+  "networkAdapter.goneUnnamed": "Adáptà tí a yàn kò sopọ̀",
+  "networkAdapter.unnamed": "Adáptà"
+}

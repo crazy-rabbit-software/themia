@@ -1,8 +1,16 @@
 {
+  "gallery.chooseFolder": "Alege un folder",
+  "gallery.choosePicture": "Alege o imagine",
+  "gallery.count": {
+    "one": "{count} imagine",
+    "few": "{count} imagini",
+    "other": "{count} de imagini"
+  },
   "gallery.folderLabel": "Folder",
   "gallery.imageLabel": "Imagine",
   "gallery.modeMany": "Mai multe imagini",
   "gallery.modeOne": "O imagine",
+  "gallery.openOnBing": "Deschide pe Bing",
   "gallery.recursiveLabel": "Include subfolderele",
   "gallery.sourceLabel": "Sursă",
   "widget.gallery.label": "Galerie",

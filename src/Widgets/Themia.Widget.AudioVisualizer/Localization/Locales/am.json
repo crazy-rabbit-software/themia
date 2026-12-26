@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "ቀለበት",
   "styles.audioVisualizer.showPlaying": "እየተጫወተ ያለው",
   "styles.audioVisualizer.wave": "ሞገድ",
-  "widgetsC.visualizer.unavailable": "የኦዲዮ ውጤት አይገኝም"
+  "widgetsC.visualizer.unavailable": "የኦዲዮ ውጽዓት አይገኝም",
+  "widgetsC.visualizer.unavailableShort": "የኦዲዮ ውጽዓት የለም",
+  "widgetsC.visualizer.unavailableLeast": "ኦዲዮ የለም"
 }

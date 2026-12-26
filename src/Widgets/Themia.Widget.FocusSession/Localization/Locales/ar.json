@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "المدة",
   "panels.focus.quietLabel": "تشغيل عدم الإزعاج",
   "panels.focus.start": "بدء",
-  "panels.focus.windows": "جلسة تركيز Windows قيد التشغيل"
+  "panels.focus.windows": "جلسة تركيز Windows قيد التشغيل",
+  "focusSession.short": "التركيز",
+  "focusSession.windowsShort": "قيد التشغيل في Windows",
+  "focusSession.ends": "تنتهي {time}",
+  "focusSession.until": "حتى {time}",
+  "focusSession.untilNotMuted": "حتى {time}، دون كتم",
+  "focusSession.notMuted": "دون كتم",
+  "focusSession.wouldEnd": "ستنتهي {time}"
 }

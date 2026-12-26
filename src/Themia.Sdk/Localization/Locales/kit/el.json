@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Ανανέωση · ενημερώθηκε {age}",
+  "kit.accountsGone": "Οι λογαριασμοί που διάβαζε αυτό το γραφικό στοιχείο δεν είναι πια συνδεδεμένοι.",
+  "kit.categoryOff": "Αυτό είναι ανενεργό για τους λογαριασμούς που διαβάζει αυτό το γραφικό στοιχείο: το Themia δεν το συγχρονίζει για αυτούς.",
+  "kit.signInAgain": "Συνδέσου ξανά στον λογαριασμό {account} για να το δεις εδώ.",
+  "kit.allSignInAgain": "Συνδέσου ξανά σε αυτούς τους λογαριασμούς για να τους δεις εδώ.",
+  "kit.forbidden": "Αυτοί οι λογαριασμοί δεν έδωσαν άδεια ανάγνωσης σε αυτό το γραφικό στοιχείο.",
+  "kit.retryAt": "{state} · νέα προσπάθεια στις {time}",
   "kit.problemSeveral": "Δεν ήταν δυνατή η φόρτωση του {name} και {count} ακόμα",
+  "kit.rows": "Γραμμές",
+  "kit.lines": "Σειρές κειμένου ανά γραμμή",
+  "kit.linesOne": "Μία",
+  "kit.linesTwo": "Δύο",
+  "kit.density": "Πυκνότητα",
+  "kit.densityRegular": "Κανονική",
+  "kit.densityCompact": "Συμπαγής",
+  "kit.densityDense": "Πυκνή",
+  "kit.columns": "Στήλες",
+  "kit.unitRows": {
+    "one": "{count} γραμμή",
+    "other": "{count} γραμμές"
+  },
+  "kit.unitColumns": {
+    "one": "{count} στήλη",
+    "other": "{count} στήλες"
+  },
+  "kit.unitLines": {
+    "one": "{count} σειρά",
+    "other": "{count} σειρές"
+  },
+  "kit.unitItems": {
+    "one": "{count} στοιχείο",
+    "other": "{count} στοιχεία"
+  },
+  "kit.unitDays": {
+    "one": "{count} ημέρα",
+    "other": "{count} ημέρες"
+  },
+  "kit.unitHours": {
+    "one": "{count} ώρα",
+    "other": "{count} ώρες"
+  },
+  "kit.headSearch": "Αναζήτηση",
+  "kit.headCloseSearch": "Κλείσιμο αναζήτησης",
+  "kit.headNoMatch": "Τίποτα δεν ταιριάζει.",
+  "kit.headPlace": "Γραμμή τίτλου",
+  "kit.headPlaceTop": "Πάνω",
+  "kit.headPlaceBottom": "Κάτω",
+  "kit.headPlaceHidden": "Κρυφή",
+  "kit.headIcon": "Εικονίδιο γραμμής τίτλου",
+  "kit.headRollUpOnClick": "Σύμπτυξη με κλικ",
+  "kit.headHiddenWhy": "Η γραμμή τίτλου είναι κρυφή.",
   "kit.fullScreen": "Πλήρης οθόνη",
   "kit.exitFullScreen": "Έξοδος από πλήρη οθόνη"
 }

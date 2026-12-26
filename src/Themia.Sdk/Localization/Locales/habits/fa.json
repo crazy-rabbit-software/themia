@@ -4,6 +4,7 @@
   "widgetsB.habits.dotDone": "{period}: انجام‌شده",
   "widgetsB.habits.dotNotDone": "{period}: انجام‌نشده",
   "widgetsB.habits.empty": "هنوز عادتی نیست",
+  "widgetsB.habits.emptyShort": "عادتی نیست",
   "widgetsB.habits.unavailable": "عادت‌ها در دسترس نیستند",
   "widgetsB.habits.unreadable": "فهرست‌های عادت خوانده نشدند",
   "widgetsB.habits.listDeleted": "این فهرست عادت حذف شد.\nدر حالت ویرایش، از منوی این ویجت فهرستی انتخاب کنید.",

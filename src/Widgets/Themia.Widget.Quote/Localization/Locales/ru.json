@@ -4,6 +4,7 @@
   "quote.shuffle": "Другая цитата",
   "widgetsC.quote.quoted": "«{text}»",
   "widgetsC.quote.showAnother": "Показать другую цитату",
+  "widgetsC.quote.menu.author": "Автор…",
   "widgetsC.quote.settings.quotes": "Цитаты",
   "widgetsC.quote.settings.emptyList": "Цитат не осталось. Виджет будет сообщать об этом, пока вы не добавите цитату.",
   "widgetsC.quote.settings.add.title": "Добавить цитату",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "Перемешать",
   "widgetsC.quote.settings.cadence.manual": "Только по щелчку",
   "widgetsC.quote.settings.cadence.hourly": "Каждый час",
-  "widgetsC.quote.settings.cadence.daily": "Каждый день"
+  "widgetsC.quote.settings.cadence.daily": "Каждый день",
+  "quote.copy": "Копировать цитату",
+  "quote.none": "Нет цитаты"
 }

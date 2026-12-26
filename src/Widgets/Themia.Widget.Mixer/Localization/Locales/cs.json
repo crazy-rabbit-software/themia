@@ -3,7 +3,23 @@
   "mixer.cfg.activeLabel": "Jen aplikace, které právě hrají",
   "mixer.cfg.iconsLabel": "Ikony aplikací",
   "mixer.cfg.systemLabel": "Systémové zvuky",
+  "mixer.countPlaying": {
+    "one": "{count} hraje",
+    "few": "{count} hrají",
+    "other": "{count} hraje"
+  },
   "mixer.empty": "Žádná aplikace nepřehrává zvuk",
+  "mixer.head.playing": {
+    "one": "{count} aplikace hraje",
+    "few": "{count} aplikace hrají",
+    "other": "{count} aplikací hraje"
+  },
+  "mixer.noOutput": "Žádný výstup",
+  "mixer.noSound": "Bez zvuku",
+  "mixer.noneShort": "Žádná aplikace nehraje",
+  "mixer.notAvailable": "Není k dispozici",
+  "mixer.notConnected": "Nepřipojeno",
+  "mixer.playingWord": "hraje",
   "mixer.systemSounds": "Systémové zvuky",
   "mixer.unknownApp": "Neznámá aplikace",
   "widgetsA.catalog.mixer.description": "Hlasitost každé aplikace, která přehrává zvuk",

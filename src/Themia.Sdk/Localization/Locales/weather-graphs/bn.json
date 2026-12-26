@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "সময়ের পরিসর",
+  "weatherGraph.windowHours": "{count} ঘণ্টা",
+  "weatherGraph.windowDays": "{count} দিন",
+  "groups.recipe.weatherGraphs": "আবহাওয়ার গ্রাফ",
+  "groups.recipe.weatherGraphsAbout": "ঘণ্টা অনুযায়ী তাপমাত্রা, বৃষ্টি ও UV"
 }

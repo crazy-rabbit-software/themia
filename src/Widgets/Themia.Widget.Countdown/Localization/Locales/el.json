@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "Ημέρες · Ώρες · Λεπτά · Δευτ.",
   "widgetsA.countdown.fullDateTime": "{date} στις {time}",
   "widgetsA.countdown.justNow": "μόλις τώρα",
+  "widgetsA.countdown.menu.date": "Ημερομηνία",
+  "widgetsA.countdown.menu.nameTooLong": "Το πολύ {max} χαρακτήρες",
+  "widgetsA.countdown.menu.time": "Ώρα",
   "widgetsA.countdown.settings.format.label": "Μορφή",
   "widgetsA.countdown.settings.name.label": "Όνομα",
   "widgetsA.countdown.untitled": "Χωρίς τίτλο"

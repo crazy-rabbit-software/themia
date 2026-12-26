@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "大気質指数とそのレベル",
+  "online.air.index.eu": "欧州指数",
+  "online.air.index.us": "米国指数",
   "online.air.label": "大気質",
-  "online.air.settings.index.auto": "自動: ヨーロッパでは欧州指数",
+  "online.air.settings.index.auto": "自動 (場所による)",
   "online.air.settings.index.european": "欧州 (EAQI)",
   "online.air.settings.index.label": "指数",
-  "online.air.settings.index.us": "米国 (AQI)"
+  "online.air.settings.index.us": "米国 (AQI)",
+  "online.air.short": "空気"
 }

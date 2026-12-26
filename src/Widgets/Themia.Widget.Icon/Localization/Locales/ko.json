@@ -1,3 +1,5 @@
 {
-  "icon.label": "아이콘"
+  "icon.label": "아이콘",
+  "icon.about": "직접 고른 아이콘 하나, 원하면 이름도 표시",
+  "icon.name": "이름"
 }

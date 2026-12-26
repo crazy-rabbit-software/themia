@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "Setare rapidă",
+  "toggles.kind.desc": "Comută direct una dintre setările rapide Windows",
+  "toggles.target.label": "Comută",
   "toggles.wifi.label": "Wi-Fi activat/dezactivat",
   "toggles.wifi.desc": "Pornește sau oprește Wi-Fi",
   "toggles.bluetooth.label": "Bluetooth activat/dezactivat",

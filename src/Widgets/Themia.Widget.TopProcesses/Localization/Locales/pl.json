@@ -6,5 +6,18 @@
   "details.settings.processes.sort.cpu": "Procesor",
   "details.settings.processes.sort.label": "Sortuj według",
   "details.processes.colMemory": "Pamięć",
-  "details.settings.processes.sort.memory": "Pamięć"
+  "details.settings.processes.sort.memory": "Pamięć",
+  "details.processes.endTask": "Zakończ zadanie",
+  "details.processes.cpu": "CPU {percent}",
+  "details.processes.count": {
+    "one": "{count} proces",
+    "few": "{count} procesy",
+    "many": "{count} procesów",
+    "other": "{count} procesu"
+  },
+  "details.processes.colProgram": "Program",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "Procesy",
+  "details.processes.endDenied": "Windows nie pozwolił zakończyć {name}",
+  "details.processes.endDeniedWhy": "To proces systemowy, chroniony lub administratora, który może zakończyć tylko Menedżer zadań uruchomiony jako administrator."
 }

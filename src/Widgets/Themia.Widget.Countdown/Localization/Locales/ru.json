@@ -1,5 +1,5 @@
 {
-  "countdown.setup": "Выберите дату для обратного отсчёта",
+  "countdown.setup": "Выберите дату для обратного отсчета",
   "widget.countdown.label": "Обратный отсчет",
   "widgetsA.catalog.countdown.description": "Сколько осталось до важной для вас даты",
   "widgetsA.countdown.dateTime": "{date}, {time}",
@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "Дни · Часы · Мин · Сек",
   "widgetsA.countdown.fullDateTime": "{date} в {time}",
   "widgetsA.countdown.justNow": "только что",
+  "widgetsA.countdown.menu.date": "Дата",
+  "widgetsA.countdown.menu.nameTooLong": "Не более {max} символов",
+  "widgetsA.countdown.menu.time": "Время",
   "widgetsA.countdown.settings.format.label": "Формат",
   "widgetsA.countdown.settings.name.label": "Название",
   "widgetsA.countdown.untitled": "Без названия"

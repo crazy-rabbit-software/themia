@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "天 · 小时 · 分 · 秒",
   "widgetsA.countdown.fullDateTime": "{date} {time}",
   "widgetsA.countdown.justNow": "刚刚",
+  "widgetsA.countdown.menu.date": "日期",
+  "widgetsA.countdown.menu.nameTooLong": "最多 {max} 个字符",
+  "widgetsA.countdown.menu.time": "时间",
   "widgetsA.countdown.settings.format.label": "格式",
   "widgetsA.countdown.settings.name.label": "名称",
   "widgetsA.countdown.untitled": "未命名"

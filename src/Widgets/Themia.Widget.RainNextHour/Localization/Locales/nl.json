@@ -1,5 +1,11 @@
 {
   "online.rain.label": "Regen komend uur",
   "online.rain.desc": "Wanneer regen begint of stopt, per {minutes} minuten",
-  "online.rain.outdated": "Geen verwachting voor het komende uur"
+  "online.rain.outdated": "Geen verwachting voor het komende uur",
+  "rain.word": "Regen",
+  "rain.dry": "Droog",
+  "rain.dryForSpan": "{span} droog",
+  "rain.stopsIn": "Stopt over {span}",
+  "rain.startsIn": "Begint over {span}",
+  "rain.orLonger": "{span} of langer"
 }

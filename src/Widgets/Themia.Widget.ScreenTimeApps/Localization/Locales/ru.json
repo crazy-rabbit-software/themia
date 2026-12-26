@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "Экранное время приложений",
+  "screenTimeApps.desc": "Приложения, на которые ушло экранное время, начиная с самых используемых",
+  "screenTimeApps.short": "Приложения",
+  "screenTimeApps.styleBars": "Значки и полосы",
+  "screenTimeApps.styleColumns": "Столбцы",
+  "screenTimeApps.styleSplit": "Одна разделенная полоса",
+  "screenTimeApps.styleGauge": "Разделенная шкала",
+  "screenTimeApps.styleAreas": "Области"
 }

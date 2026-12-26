@@ -1,10 +1,11 @@
 {
   "stocks.extendedHours": "Heures étendues",
+  "stocks.menu.useTyped": "Utiliser « {symbol} »",
   "stocks.setup": "Choisissez un symbole",
   "stocks.tab.symbols": "Symbole",
   "stocks.timeframe": "Période",
   "widgetsC.stocks.noQuote": "Aucune cotation pour ce symbole",
-  "widgetsC.stocks.notSymbol": "« {symbol} » n'est pas un symbole",
+  "widgetsC.stocks.notSymbol": "« {symbol} » n’est pas un symbole",
   "widgetsC.stocks.period.days": {
     "one": "{count} jour",
     "other": "{count} jours"

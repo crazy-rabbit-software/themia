@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "Lese- und Schreibvorgänge pro Sekunde",
-  "widgetsA.catalog.disk.label": "Datenträger"
+  "widgetsA.catalog.disk.label": "Datenträger",
+  "widgetsA.catalog.diskRead.description": "Lesevorgänge eines Laufwerks pro Sekunde",
+  "widgetsA.catalog.diskRead.label": "Datenträger: Lesen",
+  "widgetsA.catalog.diskWrite.description": "Schreibvorgänge eines Laufwerks pro Sekunde",
+  "widgetsA.catalog.diskWrite.label": "Datenträger: Schreiben",
+  "disk.readMark": "L",
+  "disk.writeMark": "S"
 }

@@ -8,5 +8,8 @@
   "stopwatch.reset": "Réinitialiser",
   "stopwatch.lapNumber": "Tour {n}",
   "stopwatch.noLaps": "Aucun tour",
-  "stopwatch.paused": "En pause"
+  "stopwatch.paused": "En pause",
+  "stopwatch.lapTime": "Tour {n}, {time}",
+  "stopwatch.pausedLapTime": "En pause, tour {n}, {time}",
+  "stopwatch.pausedLap": "En pause, tour {n}"
 }

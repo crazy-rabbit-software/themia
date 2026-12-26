@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "Nichts angeschlossen"
+  "drives.nothing": "Nichts angeschlossen",
+  "drives.head.almostFull": {
+    "one": "{count} fast voll",
+    "other": "{count} fast voll"
+  },
+  "drives.head.full": {
+    "one": "{count} voll",
+    "other": "{count} voll"
+  },
+  "drives.row.free": "{space} frei",
+  "drives.row.full": "{percent} belegt",
+  "drives.row.disc": "Disc, {size}",
+  "drives.row.reading": "Liest {rate}",
+  "drives.row.writing": "Schreibt {rate}",
+  "drives.col.full": "Belegt",
+  "drives.col.size": "Größe",
+  "drives.list.label": "Laufwerke",
+  "drives.list.desc": "Die Datenträger und Discs des PCs, jeweils mit Speicherplatz",
+  "drives.list.none": "Kein Laufwerk anzuzeigen",
+  "drives.list.short": "Keine Laufwerke",
+  "drives.sticks.label": "USB-Sticks",
+  "drives.sticks.desc": "Alle angeschlossenen USB-Sticks, Karten und externen Datenträger, mit „Auswerfen“",
+  "drives.shares.label": "Netzlaufwerke",
+  "drives.shares.desc": "Alle verbundenen Netzlaufwerke mit ihrem Speicherplatz oder warum sie nicht erreichbar sind",
+  "drives.shares.none": "Kein Netzlaufwerk",
+  "drives.shows": "Zeigt"
 }

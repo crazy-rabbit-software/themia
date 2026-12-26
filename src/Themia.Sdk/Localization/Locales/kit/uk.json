@@ -1,7 +1,68 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Оновити · оновлено {age}",
+  "kit.accountsGone": "В облікові записи, які читав цей віджет, більше не виконано вхід.",
+  "kit.categoryOff": "Це вимкнено для облікових записів, які читає цей віджет: Themia не синхронізує цього для них.",
+  "kit.signInAgain": "Увійди в {account} знову, щоб побачити це тут.",
+  "kit.allSignInAgain": "Увійди в ці облікові записи знову, щоб побачити їх тут.",
+  "kit.forbidden": "Ці облікові записи не дозволили цьому віджету це читати.",
+  "kit.retryAt": "{state} · наступний запит о {time}",
   "kit.problemSeveral": "Не вдалося завантажити {name} і ще {count}",
+  "kit.rows": "Рядки",
+  "kit.lines": "Ліній у рядку",
+  "kit.linesOne": "Одна",
+  "kit.linesTwo": "Дві",
+  "kit.density": "Щільність",
+  "kit.densityRegular": "Звичайна",
+  "kit.densityCompact": "Компактна",
+  "kit.densityDense": "Щільна",
+  "kit.columns": "Стовпці",
+  "kit.unitRows": {
+    "one": "{count} рядок",
+    "few": "{count} рядки",
+    "many": "{count} рядків",
+    "other": "{count} рядка"
+  },
+  "kit.unitColumns": {
+    "one": "{count} стовпець",
+    "few": "{count} стовпці",
+    "many": "{count} стовпців",
+    "other": "{count} стовпця"
+  },
+  "kit.unitLines": {
+    "one": "{count} лінія",
+    "few": "{count} лінії",
+    "many": "{count} ліній",
+    "other": "{count} лінії"
+  },
+  "kit.unitItems": {
+    "one": "{count} елемент",
+    "few": "{count} елементи",
+    "many": "{count} елементів",
+    "other": "{count} елемента"
+  },
+  "kit.unitDays": {
+    "one": "{count} день",
+    "few": "{count} дні",
+    "many": "{count} днів",
+    "other": "{count} дня"
+  },
+  "kit.unitHours": {
+    "one": "{count} година",
+    "few": "{count} години",
+    "many": "{count} годин",
+    "other": "{count} години"
+  },
+  "kit.headSearch": "Пошук",
+  "kit.headCloseSearch": "Закрити пошук",
+  "kit.headNoMatch": "Нічого не відповідає.",
+  "kit.headPlace": "Рядок заголовка",
+  "kit.headPlaceTop": "Угорі",
+  "kit.headPlaceBottom": "Унизу",
+  "kit.headPlaceHidden": "Приховано",
+  "kit.headIcon": "Значок заголовка",
+  "kit.headRollUpOnClick": "Згортати клацанням",
+  "kit.headHiddenWhy": "Рядок заголовка приховано.",
   "kit.fullScreen": "На весь екран",
   "kit.exitFullScreen": "Вийти з повноекранного режиму"
 }

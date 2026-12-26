@@ -1,5 +1,11 @@
 {
   "online.rain.label": "পরের ঘণ্টায় বৃষ্টি",
   "online.rain.desc": "বৃষ্টি কখন শুরু বা থামবে, {minutes} মিনিটের ধাপে",
-  "online.rain.outdated": "পরের ঘণ্টার পূর্বাভাস নেই"
+  "online.rain.outdated": "পরের ঘণ্টার পূর্বাভাস নেই",
+  "rain.word": "বৃষ্টি",
+  "rain.dry": "শুকনো",
+  "rain.dryForSpan": "{span} শুকনো",
+  "rain.stopsIn": "{span} পরে থামবে",
+  "rain.startsIn": "{span} পরে শুরু",
+  "rain.orLonger": "{span} বা বেশি"
 }

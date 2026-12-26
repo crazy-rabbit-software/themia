@@ -1,3 +1,14 @@
 {
-  "meeting.none": "Babu abin da ke tafe"
+  "nextMeeting.showPlace": "Wuri",
+  "meeting.none": "Babu abin da ke tafe",
+  "upNext.setup.sentence": "Ƙara asusu don nuna taronka na gaba",
+  "meetings.single.label": "Taro na gaba",
+  "meetings.single.desc": "Taronka na gaba, ko wanda ka zaɓa: yaushe, a ina, da su wa, bayanansa da maɓallin Shiga",
+  "meetings.which": "Taron da ake nunawa",
+  "meetings.which.next": "Taro na gaba",
+  "meetings.which.gone": "Taron da ya wuce",
+  "meeting.left": "saura {time}",
+  "meeting.detail.organizer": "Mai shiryawa",
+  "meeting.detail.notes": "Bayanai",
+  "meeting.picked": "Taro"
 }

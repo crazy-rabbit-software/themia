@@ -1,7 +1,50 @@
 {
   "kit.ownerProblem": "{name}：{reason}",
   "kit.refreshUpdated": "刷新 · {age}更新",
+  "kit.accountsGone": "此小组件读取的帐户已不再登录。",
+  "kit.categoryOff": "此小组件读取的帐户已关闭此项：Themia 不会为其同步。",
+  "kit.signInAgain": "请重新登录 {account} 以在此处查看。",
+  "kit.allSignInAgain": "请重新登录这些帐户以在此处查看。",
+  "kit.forbidden": "这些帐户不允许此小组件读取此内容。",
+  "kit.retryAt": "{state} · {time} 再次请求",
   "kit.problemSeveral": "无法加载 {name} 和另外 {count} 项",
+  "kit.rows": "行数",
+  "kit.lines": "每项行数",
+  "kit.linesOne": "一行",
+  "kit.linesTwo": "两行",
+  "kit.density": "密度",
+  "kit.densityRegular": "常规",
+  "kit.densityCompact": "紧凑",
+  "kit.densityDense": "密集",
+  "kit.columns": "列数",
+  "kit.unitRows": {
+    "other": "{count} 行"
+  },
+  "kit.unitColumns": {
+    "other": "{count} 列"
+  },
+  "kit.unitLines": {
+    "other": "{count} 行"
+  },
+  "kit.unitItems": {
+    "other": "{count} 项"
+  },
+  "kit.unitDays": {
+    "other": "{count} 天"
+  },
+  "kit.unitHours": {
+    "other": "{count} 小时"
+  },
+  "kit.headSearch": "搜索",
+  "kit.headCloseSearch": "关闭搜索",
+  "kit.headNoMatch": "没有匹配项。",
+  "kit.headPlace": "标题栏",
+  "kit.headPlaceTop": "顶部",
+  "kit.headPlaceBottom": "底部",
+  "kit.headPlaceHidden": "隐藏",
+  "kit.headIcon": "标题栏图标",
+  "kit.headRollUpOnClick": "单击时卷起",
+  "kit.headHiddenWhy": "标题栏已隐藏。",
   "kit.fullScreen": "全屏",
   "kit.exitFullScreen": "退出全屏"
 }

@@ -1,7 +1,14 @@
 {
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "พื้นหลังรายการ",
   "shell.items.text": "สีข้อความของรายการ",
   "shell.fill.transparent": "โปร่งใส",
   "shell.fill.opacity": "ความทึบ",
-  "shell.fill.withOpacity": "{colour}, {percent}"
+  "shell.fill.withOpacity": "{colour}, {percent}",
+  "shell.fill.image": "รูปภาพพื้นหลัง",
+  "shell.fill.imageChoose": "เลือกรูปภาพ…",
+  "shell.fill.imageRemove": "เอารูปภาพออก",
+  "shell.ground.card": "การ์ด",
+  "shell.ground.needsCard": "ต้องตั้งพื้นหลังเป็นการ์ดบนแท็บเค้าโครง",
+  "shell.ground.noCards": "พื้นหลังวิดเจ็ตเป็นแบบโปร่งใส จึงไม่มีการ์ด"
 }

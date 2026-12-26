@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "Bir sürücünün alanı ve dosya sistemi, eşlenmiş sürücüler de",
-  "drives.drive.label": "Sürücü"
+  "drives.drive.label": "Sürücü",
+  "drives.usbStick.label": "USB bellek",
+  "drives.usbStick.desc": "Tek bir USB bellek, kart veya harici disk: alanı ve Çıkar düğmesi",
+  "drives.networkDrive.label": "Ağ sürücüsü",
+  "drives.networkDrive.desc": "Eşlenmiş tek bir ağ sürücüsü: alanı veya neden ulaşılamadığı",
+  "drives.nothingPlugged": "Hiçbir şey takılı değil",
+  "drives.noShare": "Ağ sürücüsü yok",
+  "drives.first": "Takılı olan ilk sürücü",
+  "drives.shows": "Gösterilen",
+  "drive.lead.free": "{space} boş",
+  "drive.context.of": "toplam {space}",
+  "drive.used.alone": "kullanılan",
+  "drive.context.used": "{space} kullanılıyor"
 }

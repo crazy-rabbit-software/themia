@@ -1,5 +1,8 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "toggles.kind.label": "Tetapan pantas",
+  "toggles.kind.desc": "Menukar salah satu tetapan pantas Windows terus di tempatnya",
+  "toggles.target.label": "Menukar",
   "toggles.wifi.label": "Wi-Fi hidup/mati",
   "toggles.wifi.desc": "Menghidupkan atau mematikan radio Wi-Fi",
   "toggles.bluetooth.label": "Bluetooth hidup/mati",
@@ -14,8 +17,8 @@
   "toggles.spatialSound.desc": "Windows Sonic pada output lalai",
   "toggles.monoAudio.label": "Audio mono hidup/mati",
   "toggles.monoAudio.desc": "Memainkan saluran kiri dan kanan sebagai satu",
-  "toggles.nightLight.label": "Lampu malam hidup/mati",
-  "toggles.nightLight.desc": "Warna lebih hangat pada skrin untuk membantu kamu tidur",
+  "toggles.nightLight.label": "Cahaya malam hidup/mati",
+  "toggles.nightLight.desc": "Warna lebih hangat pada skrin untuk membantu anda tidur",
   "toggles.colorFilters.label": "Penapis warna hidup/mati",
   "toggles.colorFilters.desc": "Menghidupkan atau mematikan penapis warna skrin",
   "toggles.rotationLock.label": "Kunci putaran hidup/mati",
@@ -25,5 +28,5 @@
   "toggles.doNotDisturb.label": "Jangan ganggu hidup/mati",
   "toggles.doNotDisturb.desc": "Menahan sepanduk pemberitahuan",
   "toggles.gameMode.label": "Mod permainan hidup/mati",
-  "toggles.gameMode.desc": "Membenarkan Windows mengutamakan permainan yang kamu mainkan"
+  "toggles.gameMode.desc": "Membenarkan Windows mengutamakan permainan yang anda mainkan"
 }

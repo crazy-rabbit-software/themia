@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "Khoảng thời gian",
+  "weatherGraph.windowHours": "{count} giờ",
+  "weatherGraph.windowDays": "{count} ngày",
+  "groups.recipe.weatherGraphs": "Biểu đồ thời tiết",
+  "groups.recipe.weatherGraphsAbout": "Nhiệt độ, mưa và UV theo từng giờ"
 }

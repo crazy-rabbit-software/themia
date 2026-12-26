@@ -1,10 +1,11 @@
 {
   "stocks.extendedHours": "Pinalawig na oras",
+  "stocks.menu.useTyped": "Gamitin ang “{symbol}”",
   "stocks.setup": "Pumili ng simbolo",
   "stocks.tab.symbols": "Simbolo",
   "stocks.timeframe": "Saklaw ng panahon",
-  "widgetsC.stocks.noQuote": "Walang quote para sa symbol na iyon",
-  "widgetsC.stocks.notSymbol": "Hindi symbol ang \"{symbol}\"",
+  "widgetsC.stocks.noQuote": "Walang quote para sa simbolong iyon",
+  "widgetsC.stocks.notSymbol": "Hindi simbolo ang \"{symbol}\"",
   "widgetsC.stocks.period.days": {
     "one": "{count} araw",
     "other": "{count} araw"
@@ -17,5 +18,5 @@
     "one": "{count} taon",
     "other": "{count} taon"
   },
-  "widgetsC.stocks.settings.symbolRefused": "Pumili ng resulta ng paghahanap, o mag-type ng symbol: mga titik, numero at . - ^ = lang"
+  "widgetsC.stocks.settings.symbolRefused": "Pumili ng resulta ng paghahanap, o mag-type ng simbolo: mga titik, numero at . - ^ = lang"
 }

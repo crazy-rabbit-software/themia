@@ -1,3 +1,5 @@
 {
-  "icon.label": "Simge"
+  "icon.label": "Simge",
+  "icon.about": "Seçtiğiniz tek bir simge, isterseniz bir adla",
+  "icon.name": "Ad"
 }

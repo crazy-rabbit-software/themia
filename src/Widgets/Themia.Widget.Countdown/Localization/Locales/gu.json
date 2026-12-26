@@ -9,7 +9,10 @@
   "widgetsA.countdown.format.dhms": "દિવસ · કલાક · મિનિટ · સેકન્ડ",
   "widgetsA.countdown.fullDateTime": "{date} એ {time} વાગ્યે",
   "widgetsA.countdown.justNow": "હમણાં જ",
-  "widgetsA.countdown.settings.format.label": "ફોર્મેટ",
+  "widgetsA.countdown.menu.date": "તારીખ",
+  "widgetsA.countdown.menu.nameTooLong": "વધુમાં વધુ {max} અક્ષરો",
+  "widgetsA.countdown.menu.time": "સમય",
+  "widgetsA.countdown.settings.format.label": "ફૉર્મેટ",
   "widgetsA.countdown.settings.name.label": "નામ",
   "widgetsA.countdown.untitled": "શીર્ષક વિનાનું"
 }

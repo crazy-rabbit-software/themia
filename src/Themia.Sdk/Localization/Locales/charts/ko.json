@@ -1,0 +1,8 @@
+{
+  "chart.graph": "그래프",
+  "chart.type": "그래프 종류",
+  "chart.type.area": "영역",
+  "chart.type.line": "꺾은선",
+  "chart.type.bars": "막대",
+  "chart.type.candles": "캔들"
+}

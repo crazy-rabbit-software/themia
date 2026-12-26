@@ -1,8 +1,11 @@
 {
   "recycleBin.desc": "Bí Àpò àtúnlò ṣe kún tó, pẹ̀lú Ṣe é ní òfo",
   "recycleBin.items": {
-    "other": "Ohun {count}"
+    "other": "Nǹkan {count}"
   },
   "recycleBin.emptyEllipsis": "Ṣe Àpò àtúnlò ní òfo…",
-  "widgetsC.location.recycleBin": "Àpò àtúnlò"
+  "widgetsC.location.recycleBin": "Àpò àtúnlò",
+  "recycleBin.counting": "Ó ń kà á…",
+  "recycleBin.emptyWord": "Òfo",
+  "recycleBin.short": "Àpò"
 }

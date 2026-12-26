@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "ช่วงเวลา",
+  "weatherGraph.windowHours": "{count} ชั่วโมง",
+  "weatherGraph.windowDays": "{count} วัน",
+  "groups.recipe.weatherGraphs": "กราฟสภาพอากาศ",
+  "groups.recipe.weatherGraphsAbout": "อุณหภูมิ ฝน และ UV รายชั่วโมง"
 }

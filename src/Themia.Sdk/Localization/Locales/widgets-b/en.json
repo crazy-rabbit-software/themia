@@ -1,7 +1,4 @@
 {
-  "$englishOnly": [
-    "widgetsB.gallery.status.folderGone"
-  ],
   "widgetsB.time.daysCompact": "{count}d",
   "widgetsB.email.folderArchive": "Archive",
   "widgetsB.email.noMessagesIn": "No messages in {folder}",

@@ -10,5 +10,5 @@
   "widgetsC.scratchpad.eraseStrokes": "擦除笔画",
   "widgetsC.scratchpad.penSizeTip": "笔触大小 {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "显示工具",
-  "widgetsC.scratchpad.undo": "撤销"
+  "widgetsC.scratchpad.undo": "撤消"
 }

@@ -1,0 +1,26 @@
+{
+  "schedule.allDay": "ganztägig",
+  "schedule.birthday": "Geburtstag von {name}",
+  "schedule.calendar": "Kalender von {name}",
+  "schedule.days": {
+    "one": "{count} Tag",
+    "other": "{count} Tage"
+  },
+  "schedule.doneAt": "fertig um {time}",
+  "schedule.ended": "beendet",
+  "schedule.events": {
+    "one": "{count} Termin",
+    "other": "{count} Termine"
+  },
+  "schedule.free": "{time} frei",
+  "schedule.freeUntil": "frei bis {time}",
+  "schedule.in": "in {duration}",
+  "schedule.join": "Teilnehmen",
+  "schedule.left": "{count} übrig",
+  "schedule.now": "jetzt",
+  "schedule.nowLeft": "Jetzt, noch {time}",
+  "schedule.overlaps": "Überlappt",
+  "schedule.overlapsShort": "überlappt",
+  "schedule.turns": "{name} wird {age}",
+  "schedule.until": "bis {day}"
+}

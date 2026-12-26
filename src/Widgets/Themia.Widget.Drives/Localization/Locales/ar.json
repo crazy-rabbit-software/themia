@@ -1,3 +1,36 @@
 {
-  "drives.nothing": "لا شيء موصول"
+  "drives.nothing": "لا شيء موصول",
+  "drives.head.almostFull": {
+    "zero": "{count} شبه ممتلئ",
+    "one": "{count} شبه ممتلئ",
+    "two": "{count} شبه ممتلئين",
+    "few": "{count} شبه ممتلئة",
+    "many": "{count} شبه ممتلئ",
+    "other": "{count} شبه ممتلئ"
+  },
+  "drives.head.full": {
+    "zero": "{count} ممتلئ",
+    "one": "{count} ممتلئ",
+    "two": "{count} ممتلئان",
+    "few": "{count} ممتلئة",
+    "many": "{count} ممتلئًا",
+    "other": "{count} ممتلئ"
+  },
+  "drives.row.free": "متاح {space}",
+  "drives.row.full": "ممتلئ {percent}",
+  "drives.row.disc": "قرص، {size}",
+  "drives.row.reading": "قراءة {rate}",
+  "drives.row.writing": "كتابة {rate}",
+  "drives.col.full": "الممتلئ",
+  "drives.col.size": "الحجم",
+  "drives.list.label": "محركات الأقراص",
+  "drives.list.desc": "أقراص الكمبيوتر الثابتة والضوئية، كل منها مع مساحته",
+  "drives.list.none": "لا يوجد محرك أقراص لعرضه",
+  "drives.list.short": "لا محركات أقراص",
+  "drives.sticks.label": "ذاكرات USB",
+  "drives.sticks.desc": "كل ذاكرة USB وبطاقة وقرص خارجي موصول، مع زر الإخراج",
+  "drives.shares.label": "محركات أقراص الشبكة",
+  "drives.shares.desc": "كل محركات أقراص الشبكة المعيّنة، مع مساحة كل منها أو سبب تعذر الوصول إليه",
+  "drives.shares.none": "لا يوجد محرك أقراص شبكة",
+  "drives.shows": "يعرض"
 }

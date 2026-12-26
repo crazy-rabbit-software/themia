@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "Πρώτη ημέρα της εβδομάδας ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "Πρόσθεσε έναν λογαριασμό για να εμφανιστεί το ημερολόγιό σου"
+  "calendar.setup.sentence": "Πρόσθεσε έναν λογαριασμό για να εμφανιστεί το ημερολόγιό σου",
+  "calendar.yearNumbers": "Αριθμοί ημερών",
+  "styles.calendar.events": "Συμβάντα",
+  "styles.calendar.strip": "Λωρίδα εβδομάδας",
+  "calendar.board.doneShort": "Τέλος",
+  "calendar.board.nothing": "Τίποτα σήμερα",
+  "calendar.board.freeDay": "Ελεύθερη",
+  "calendar.desc.month": "Οι ημέρες του μήνα με τα συμβάντα σου και τα γενέθλια",
+  "calendar.desc.week": "Οι ημέρες της εβδομάδας με τα συμβάντα σου, τις ώρες και τα ονόματά τους",
+  "calendar.desc.strip": "Πόσος χρόνος είναι κλεισμένος κάθε ημέρα της εβδομάδας",
+  "calendar.desc.day": "Τα συμβάντα μιας ημέρας με χρονική σειρά και κουμπί συμμετοχής για ηλεκτρονικές συσκέψεις",
+  "calendar.desc.year": "Οι δώδεκα μήνες του έτους",
+  "calendar.desc.agenda": "Ό,τι έρχεται, ημέρα με την ημέρα",
+  "calendar.head.today": {
+    "one": "{count} συμβάν σήμερα",
+    "other": "{count} συμβάντα σήμερα"
+  },
+  "calendar.week": "Εβδομάδα {number}",
+  "calendar.daysLeft": {
+    "one": "απομένει {count} ημέρα",
+    "other": "απομένουν {count} ημέρες"
+  },
+  "calendar.nextAt": "Επόμενο στις {time}",
+  "calendar.nextShort": "Επόμενο {time}",
+  "calendar.nextUntil": "επόμενο {when}",
+  "calendar.nothingUntil": "Τίποτα έως {day}",
+  "calendar.freeToday": "Ελεύθερη ημέρα σήμερα",
+  "calendar.free": "ελεύθερη",
+  "calendar.nothingPlanned": "Τίποτα προγραμματισμένο",
+  "calendar.daysShort": "{count} ημ.",
+  "calendar.comingAllDay": "Έρχεται, ολοήμερο",
+  "calendar.birthdayWhen": "γενέθλια · {when}",
+  "styles.calendar.blocks": "Μπλοκ",
+  "styles.calendar.names": "Με ονόματα",
+  "calendar.day.joinOnly.label": "Μόνο ηλεκτρονικές συσκέψεις",
+  "calendar.hours.from": "Η ημέρα αρχίζει στις",
+  "calendar.hours.to": "Η ημέρα τελειώνει στις",
+  "calendar.shownDays": "Ημέρες της εβδομάδας"
 }

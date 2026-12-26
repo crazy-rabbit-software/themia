@@ -1,10 +1,12 @@
 {
   "styles.audioVisualizer.bars": "Barre",
-  "styles.audioVisualizer.desc": "Ciò che questo PC riproduce, come un’onda, barre o un anello",
+  "styles.audioVisualizer.desc": "Ciò che questo PC riproduce, sotto forma di onda, barre o anello",
   "styles.audioVisualizer.label": "Visualizzatore audio",
   "styles.audioVisualizer.quiet": "Silenzio",
   "styles.audioVisualizer.ring": "Anello",
   "styles.audioVisualizer.showPlaying": "Cosa è in riproduzione",
   "styles.audioVisualizer.wave": "Onda",
-  "widgetsC.visualizer.unavailable": "Uscita audio non disponibile"
+  "widgetsC.visualizer.unavailable": "Uscita audio non disponibile",
+  "widgetsC.visualizer.unavailableShort": "Nessuna uscita audio",
+  "widgetsC.visualizer.unavailableLeast": "Niente audio"
 }

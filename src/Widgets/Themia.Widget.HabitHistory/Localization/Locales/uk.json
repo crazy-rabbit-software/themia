@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}: {done} з {count}"
+  "habitHistory.label": "Історія звичок",
+  "habitHistory.desc": "Наскільки регулярними були твої звички, тиждень за тижнем",
+  "habitHistory.cell": "{period}: {done} з {count}",
+  "habitHistory.share": "{share} за {units}",
+  "habitHistory.shareNow": "{share} {when}",
+  "habitHistory.subject": "Звички",
+  "habitHistory.styleSquares": "Квадрати",
+  "habitHistory.styleRows": "Рядок на звичку",
+  "habitHistory.styleDots": "Крапки",
+  "habitHistory.styleBlocks": "Блоки за днями"
 }

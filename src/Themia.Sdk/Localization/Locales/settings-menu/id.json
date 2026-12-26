@@ -1,8 +1,10 @@
 {
-  "settingsMenu.gameMode": "Jeda saat layar penuh",
+  "settingsMenu.gameMode": "Jeda saat ada aplikasi layar penuh",
   "settingsMenu.findLanguage": "Cari bahasa",
   "settingsMenu.exportSettings": "Ekspor pengaturan",
   "settingsMenu.importSettings": "Impor pengaturan",
+  "settingsMenu.exportHolds": "Tampilan, widget, dan preferensi, bukan akun atau catatan.",
+  "settingsMenu.importReplaces": "Ini mengganti pengaturan Anda saat ini: semua tampilan dan widget, penampilan, dan preferensi.",
   "settingsMenu.resetAll": "Atur ulang semua pengaturan…",
   "settingsMenu.reset": "Atur ulang",
   "settingsMenu.exported": "Disimpan sebagai {file}",

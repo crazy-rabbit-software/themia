@@ -1,10 +1,12 @@
 {
   "styles.audioVisualizer.bars": "بارز",
-  "styles.audioVisualizer.desc": "یہ پی سی جو چلا رہا ہے، لہر، بارز یا حلقے کی صورت میں",
+  "styles.audioVisualizer.desc": "یہ PC جو چلا رہا ہے، متحرک لہر، بارز یا حلقے کی صورت میں",
   "styles.audioVisualizer.label": "آڈیو ویژولائزر",
   "styles.audioVisualizer.quiet": "خاموش",
   "styles.audioVisualizer.ring": "حلقہ",
   "styles.audioVisualizer.showPlaying": "کیا چل رہا ہے",
   "styles.audioVisualizer.wave": "لہر",
-  "widgetsC.visualizer.unavailable": "آڈیو آؤٹ پٹ دستیاب نہیں"
+  "widgetsC.visualizer.unavailable": "آڈیو آؤٹ پٹ دستیاب نہیں",
+  "widgetsC.visualizer.unavailableShort": "آڈیو آؤٹ پٹ نہیں",
+  "widgetsC.visualizer.unavailableLeast": "آڈیو نہیں"
 }

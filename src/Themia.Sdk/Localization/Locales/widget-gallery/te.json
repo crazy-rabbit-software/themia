@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "విడ్జెట్ గ్యాలరీ",
+  "widgetGallery.categories": "వర్గాలు",
+  "widgetGallery.results": "ఫలితాలు",
+  "widgetGallery.hint": "విడ్జెట్‌ను జోడించడానికి దానిపై క్లిక్ చేయండి లేదా లాగండి",
+  "widgetGallery.hintShort": "జోడించడానికి క్లిక్ చేయండి లేదా లాగండి",
+  "widgetGallery.cards": "కార్డ్‌లు",
+  "widgetGallery.edit": "గ్యాలరీని సవరించు",
+  "widgetGallery.editDone": "సవరణ పూర్తయింది",
+  "widgetGallery.editSave": "సేవ్ చేయి",
+  "widgetGallery.editUndo": "రద్దు చేయి",
+  "widgetGallery.editRedo": "మళ్లీ చేయి",
+  "widgetGallery.editAddColumn": "నిలువు వరుసను జోడించు",
+  "widgetGallery.editRemoveColumn": "నిలువు వరుసను తీసివేయి",
+  "widgetGallery.editColumnEdge": "నిలువు వరుస వెడల్పును సెట్ చేయడానికి లాగండి",
+  "widgetGallery.editColumnWidth": "బ్లాక్‌లలో నిలువు వరుస వెడల్పు",
+  "widgetGallery.editNarrower": "ఒక బ్లాక్ సన్నగా",
+  "widgetGallery.editWider": "ఒక బ్లాక్ వెడల్పుగా",
+  "widgetGallery.editBlocks": {
+    "one": "{count} బ్లాక్",
+    "other": "{count} బ్లాక్‌లు"
+  },
+  "widgetGallery.editAddSection": "విభాగాన్ని జోడించు",
+  "widgetGallery.editRemoveSection": "విభాగాన్ని తీసివేయి",
+  "widgetGallery.editSectionUp": "విభాగాన్ని పైకి తరలించు",
+  "widgetGallery.editSectionDown": "విభాగాన్ని కిందికి తరలించు",
+  "widgetGallery.editTitle": "విభాగం శీర్షిక",
+  "widgetGallery.editAddWidget": "విడ్జెట్ జోడించు",
+  "widgetGallery.editRemoveWidget": "విడ్జెట్‌ను తీసివేయి",
+  "widgetGallery.editResize": "పరిమాణం మార్చడానికి లాగండి",
+  "widgetGallery.editNotPlaced": "ఇంకా ఉంచబడలేదు",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} ట్యాబ్ సేవ్ కాలేదు",
+    "other": "{count} ట్యాబ్‌లు సేవ్ కాలేదు"
+  },
+  "widgetGallery.editSaved": "సేవ్ చేయబడింది",
+  "widgetGallery.editNoSource": "సోర్స్ ట్రీ ఈ PCలో లేదు"
+}

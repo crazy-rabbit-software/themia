@@ -16,7 +16,7 @@
   "widgetsB.email.moveToJunk": "Mover a correo no deseado",
   "widgetsB.email.noReplyAddress": "No hay ninguna dirección a la que responder.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Añade una cuenta para ver tu correo",
+  "email.setup.sentence": "Agrega una cuenta para ver tu correo",
   "email.head.unread": {
     "one": "{count} sin leer",
     "other": "{count} sin leer"

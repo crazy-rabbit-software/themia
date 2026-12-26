@@ -1,0 +1,36 @@
+{
+  "widgetGallery.entry": "ウィジェット ギャラリー",
+  "widgetGallery.categories": "カテゴリ",
+  "widgetGallery.results": "結果",
+  "widgetGallery.hint": "ウィジェットをクリックまたはドラッグして追加",
+  "widgetGallery.hintShort": "クリックまたはドラッグで追加",
+  "widgetGallery.cards": "カード",
+  "widgetGallery.edit": "ギャラリーを編集",
+  "widgetGallery.editDone": "編集を完了",
+  "widgetGallery.editSave": "保存",
+  "widgetGallery.editUndo": "元に戻す",
+  "widgetGallery.editRedo": "やり直し",
+  "widgetGallery.editAddColumn": "列を追加",
+  "widgetGallery.editRemoveColumn": "列を削除",
+  "widgetGallery.editColumnEdge": "ドラッグして列の幅を設定",
+  "widgetGallery.editColumnWidth": "列の幅 (ブロック数)",
+  "widgetGallery.editNarrower": "1 ブロック狭く",
+  "widgetGallery.editWider": "1 ブロック広く",
+  "widgetGallery.editBlocks": {
+    "other": "{count} ブロック"
+  },
+  "widgetGallery.editAddSection": "セクションを追加",
+  "widgetGallery.editRemoveSection": "セクションを削除",
+  "widgetGallery.editSectionUp": "セクションを上へ移動",
+  "widgetGallery.editSectionDown": "セクションを下へ移動",
+  "widgetGallery.editTitle": "セクションのタイトル",
+  "widgetGallery.editAddWidget": "ウィジェットを追加",
+  "widgetGallery.editRemoveWidget": "ウィジェットを削除",
+  "widgetGallery.editResize": "ドラッグしてサイズを変更",
+  "widgetGallery.editNotPlaced": "未配置",
+  "widgetGallery.editUnsaved": {
+    "other": "{count} 個のタブが未保存"
+  },
+  "widgetGallery.editSaved": "保存しました",
+  "widgetGallery.editNoSource": "この PC にソース ツリーがありません"
+}

@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "Mga hindi nakalagay na icon",
+  "unplaced.page.title": "Wala sa {view}",
+  "unplaced.page.search": "Maghanap ng icon",
+  "unplaced.badge": {
+    "one": "{count} icon sa desktop ang wala sa view na ito",
+    "other": "{count} icon sa desktop ang wala sa view na ito"
+  }
+}

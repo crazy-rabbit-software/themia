@@ -2,9 +2,15 @@
   "common.cut": "Kata",
   "common.paste": "Bandika",
   "notes.deleteTitle": "Futa dokezo",
+  "notes.deleted": "Dokezo hili lilifutwa",
+  "notes.deletedShort": "Limefutwa",
+  "notes.edited": "Lilihaririwa {when}",
+  "notes.editedYesterday": "Lilihaririwa jana",
+  "notes.notSavedTrying": "Halijahifadhiwa, inajaribu tena",
   "notes.namePlaceholder": "Kichwa cha dokezo",
   "notes.newName": "Dokezo jipya",
   "notes.newNote": "Dokezo jipya",
+  "notes.openLink": "Fungua kiungo",
   "notes.placeholder": "Andika madokezo yako hapa...",
   "widget.notes.fmt.bold": "Herufi nzito",
   "widget.notes.fmt.bullet": "Orodha ya vitone",
@@ -23,12 +29,22 @@
   "widgetsC.notes.editor.headingTip": "Kichwa (H1, H2, H3, maandishi)",
   "widgetsC.notes.editor.redo": "Rudia",
   "widgetsC.notes.editor.undo": "Tendua",
+  "widgetsC.notes.moreOptions": "Chaguo zaidi",
   "widgetsC.notes.renameEllipsis": "Badilisha jina…",
   "widgetsC.notes.settings.clear.confirmBody": "Kila kilichoandikwa ndani yake kitafutwa. Hili haliwezi kutenduliwa.",
+  "widgetsC.notes.settings.clear.nothing": "Dokezo liko tupu",
   "widgetsC.notes.settings.clear.label": "Futa maandishi ya dokezo",
   "widgetsC.notes.settings.noNotes": "Bado hakuna madokezo kwenye Kompyuta hii.",
   "widgetsC.notes.settings.note": "Dokezo",
   "widgetsC.notes.settings.shownDeleted": "Dokezo ambalo wijeti hii ilionyesha lilifutwa. Chagua jingine, au tengeneza jipya.",
   "widgetsC.notes.unavailable": "Madokezo hayapatikani.",
-  "widgetsC.notes.unreadable": "Dokezo hili halikuweza kusomwa."
+  "widgetsC.notes.unreadable": "Dokezo hili halikuweza kusomwa.",
+  "notes.left": {
+    "one": "{count} imebaki",
+    "other": "{count} zimebaki"
+  },
+  "notes.head.count": {
+    "one": "Dokezo {count}",
+    "other": "Madokezo {count}"
+  }
 }

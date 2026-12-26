@@ -1,5 +1,11 @@
 {
   "online.rain.label": "နောက်တစ်နာရီ မိုး",
-  "online.rain.desc": "မိုးစ သို့မဟုတ် ရပ်ချိန်၊ {minutes} မိနစ် အဆင့်များဖြင့်",
-  "online.rain.outdated": "နောက်တစ်နာရီအတွက် ခန့်မှန်းချက် မရှိပါ"
+  "online.rain.desc": "မိုးစရွာမည့်အချိန် သို့မဟုတ် တိတ်မည့်အချိန်၊ {minutes} မိနစ် အဆင့်များဖြင့်",
+  "online.rain.outdated": "နောက်တစ်နာရီအတွက် ခန့်မှန်းချက် မရှိပါ",
+  "rain.word": "မိုး",
+  "rain.dry": "ခြောက်သွေ့",
+  "rain.dryForSpan": "{span} ခြောက်သွေ့မည်",
+  "rain.stopsIn": "{span} အကြာ တိတ်မည်",
+  "rain.startsIn": "{span} အကြာ ရွာမည်",
+  "rain.orLonger": "{span} သို့မဟုတ် ပို၍"
 }

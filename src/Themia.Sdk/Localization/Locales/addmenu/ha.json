@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "Bayanan batir",
   "addMenu.family.driveFacts": "Bayanan faifai",
   "addMenu.family.sunTimes": "Lokutan rana",
-  "addMenu.family.moonTimes": "Lokutan wata"
+  "addMenu.family.moonTimes": "Lokutan wata",
+  "addMenu.start": "Farawa",
+  "addMenu.widgets": "Widget",
+  "addMenu.noResults": "Babu sakamako don “{query}”"
 }

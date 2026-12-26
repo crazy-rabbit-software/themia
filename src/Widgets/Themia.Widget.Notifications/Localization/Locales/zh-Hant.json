@@ -11,8 +11,15 @@
   "panels.notifications.notSupported": "不支援",
   "panels.notifications.open": "開啟 {app}",
   "panels.notifications.openSettings": "開啟設定",
-  "panels.notifications.unspecified": "允許 Themia 讀取你的通知",
+  "panels.notifications.unspecified": "允許 Themia 讀取您的通知",
   "panels.notifications.unsupported": "此版本的 Windows 沒有可讀取的通知清單",
+  "notifications.byApp": "依應用程式分組",
+  "notifications.part.title": "標題",
+  "notifications.part.subtitle": "訊息",
+  "notifications.part.end": "時間",
+  "notifications.head.count": {
+    "other": "{count} 則通知"
+  },
   "notifications.head.new": {
     "other": "新通知 {count}"
   },

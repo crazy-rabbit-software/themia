@@ -4,6 +4,7 @@
   "quote.shuffle": "Karıştır",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "Başka bir alıntı göster",
+  "widgetsC.quote.menu.author": "Yazar…",
   "widgetsC.quote.settings.quotes": "Alıntılar",
   "widgetsC.quote.settings.emptyList": "Hiç alıntı kalmadı. Bir alıntı eklenene kadar pencere öğesi bunu söyler.",
   "widgetsC.quote.settings.add.title": "Alıntı ekle",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "Yeniden karıştır",
   "widgetsC.quote.settings.cadence.manual": "Yalnızca tıklayınca",
   "widgetsC.quote.settings.cadence.hourly": "Her saat",
-  "widgetsC.quote.settings.cadence.daily": "Her gün"
+  "widgetsC.quote.settings.cadence.daily": "Her gün",
+  "quote.copy": "Alıntıyı kopyala",
+  "quote.none": "Alıntı yok"
 }

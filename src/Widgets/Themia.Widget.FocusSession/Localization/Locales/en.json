@@ -1,13 +1,4 @@
 {
-  "$englishOnly": [
-    "focusSession.short",
-    "focusSession.windowsShort",
-    "focusSession.ends",
-    "focusSession.until",
-    "focusSession.untilNotMuted",
-    "focusSession.notMuted",
-    "focusSession.wouldEnd"
-  ],
   "panels.focus.desc": "Time to focus, with notifications held back",
   "panels.focus.end": "End session",
   "panels.focus.label": "Focus session",

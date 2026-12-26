@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "చరిత్రను క్లియర్ చేయి",
+  "clipboard.head.entries": {
+    "one": "{count} అంశం",
+    "other": "{count} అంశాలు"
+  },
   "widgetsA.catalog.clipboard.description": "మీరు ఇటీవల కాపీ చేసినవి",
   "widgetsA.catalog.clipboard.label": "క్లిప్‌బోర్డ్",
   "widgetsA.clipboard.clearConfirm.body": "ఈ జాబితాలోని ప్రతిదీ మరచిపోబడుతుంది. దీన్ని రద్దు చేయడం సాధ్యం కాదు, మరియు ఇది ఇప్పుడు క్లిప్‌బోర్డ్‌లో ఉన్నదాన్ని మార్చదు.",

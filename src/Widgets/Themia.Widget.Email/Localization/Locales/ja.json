@@ -3,7 +3,7 @@
   "ctxMenu.copySubject": "件名をコピー",
   "ctxMenu.reply": "返信",
   "email.folder.label": "フォルダー",
-  "widgetsA.catalog.mail.description": "Outlook、Gmail、または任意のメールサーバーの最近のメッセージ",
+  "widgetsA.catalog.mail.description": "Outlook、Gmail、または任意のメール サーバーの最近のメッセージ",
   "widgetsA.catalog.mail.label": "メール",
   "widgetsB.email.compose": "メールを作成",
   "widgetsB.email.composeFrom": "{account} からメールを作成",

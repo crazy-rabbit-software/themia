@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "Inel",
   "styles.audioVisualizer.showPlaying": "Ce se redă",
   "styles.audioVisualizer.wave": "Undă",
-  "widgetsC.visualizer.unavailable": "Ieșire audio indisponibilă"
+  "widgetsC.visualizer.unavailable": "Ieșire audio indisponibilă",
+  "widgetsC.visualizer.unavailableShort": "Nicio ieșire audio",
+  "widgetsC.visualizer.unavailableLeast": "Fără audio"
 }

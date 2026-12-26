@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "Etykiety",
   "shell.viewBar.typeInline": "Obok siebie",
   "shell.viewBar.typeSelect": "Lista wyboru",
+  "shell.viewBar.typeDots": "Kropki",
+  "shell.viewBar.typeArrows": "Poprzedni i następny",
+  "shell.viewBar.typeCycle": "Jeden przycisk",
   "shell.viewBar.labelsIconAndText": "Ikona i tekst",
   "shell.viewBar.labelsIconOnly": "Tylko ikona",
   "shell.viewBar.labelsTextOnly": "Tylko tekst",
-  "shell.viewBar.pickTip": "{name}\nKliknij, aby wybrać widok"
+  "shell.viewBar.pickTip": "{name}\nKliknij, aby wybrać widok",
+  "shell.viewBar.previous": "Poprzedni widok",
+  "shell.viewBar.next": "Następny widok",
+  "shell.viewBar.previousTip": "Poprzedni widok: {name}",
+  "shell.viewBar.nextTip": "Następny widok: {name}",
+  "shell.viewBar.cycleTip": "{name}\nKliknij, aby przejść do następnego widoku: {next}\nKliknij prawym przyciskiem, aby wybrać widok"
 }

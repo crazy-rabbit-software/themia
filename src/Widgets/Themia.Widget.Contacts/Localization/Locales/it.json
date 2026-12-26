@@ -6,5 +6,17 @@
   "widgetsA.catalog.contacts.description": "Persone dalle tue rubriche Microsoft e CardDAV",
   "widgetsA.contacts.none": "Nessun contatto",
   "widgetsA.contacts.readFailed": "Impossibile leggere i contatti. Vedi themia.log.",
-  "contacts.setup.sentence": "Aggiungi un account per vedere i tuoi contatti"
+  "contacts.setup.sentence": "Aggiungi un account per vedere i tuoi contatti",
+  "contacts.setup.person": "Scegli una persona",
+  "contacts.part.role": "Ruolo",
+  "contacts.part.company": "Azienda",
+  "contacts.pick": "Nessuna persona scelta",
+  "contacts.single.label": "Contatto",
+  "contacts.single.desc": "Una persona scelta da te, per scriverle o chiamarla",
+  "contacts.write": "Scrivi",
+  "contacts.noWays": "Nessun telefono o email",
+  "contacts.head.people": {
+    "one": "{count} persona",
+    "other": "{count} persone"
+  }
 }

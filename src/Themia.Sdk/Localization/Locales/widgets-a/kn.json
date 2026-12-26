@@ -9,6 +9,7 @@
   "widgetsA.calendar.color.yellow": "ಹಳದಿ",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "ಕ್ಯಾಲೆಂಡರ್ ಓದಲು ಆಗಲಿಲ್ಲ. themia.log ನೋಡು.",
+  "widgetsA.calendar.settings.calendars": "ಕ್ಯಾಲೆಂಡರ್‌ಗಳು",
   "widgetsA.calendar.settings.colorAuto": "ಸ್ವಯಂಚಾಲಿತ",
   "widgetsA.calendar.settings.colorOf": "{name} ಬಣ್ಣ",
   "widgetsA.calendar.settings.colors": "ಕ್ಯಾಲೆಂಡರ್ ಬಣ್ಣಗಳು",
@@ -41,7 +42,7 @@
   "widgetsA.audio.theDevice": "ಸಾಧನ",
   "widgetsA.audio.deviceGone": "{name} ಈಗ ಸಂಪರ್ಕದಲ್ಲಿಲ್ಲ.",
   "widgetsA.audio.deviceGoneUnnamed": "ಸಾಧನ ಈಗ ಸಂಪರ್ಕದಲ್ಲಿಲ್ಲ.",
-  "widgetsA.audio.switchNotSupported": "Windows ನ ಈ ಆವೃತ್ತಿ Themiaಗೆ ಡಿಫಾಲ್ಟ್ ಔಟ್‌ಪುಟ್ ಬದಲಾಯಿಸಲು ಬಿಡುವುದಿಲ್ಲ, ಹಾಗಾಗಿ ಈ ವಿಜೆಟ್ ಈಗ {name} ತೋರಿಸುತ್ತದೆ.",
+  "widgetsA.audio.switchNotSupported": "Windows ನ ಈ ಆವೃತ್ತಿ Themia ಗೆ ಡಿಫಾಲ್ಟ್ ಔಟ್‌ಪುಟ್ ಬದಲಾಯಿಸಲು ಬಿಡುವುದಿಲ್ಲ, ಹಾಗಾಗಿ ಈ ವಿಜೆಟ್ ಈಗ {name} ತೋರಿಸುತ್ತದೆ.",
   "widgetsA.audio.switchDenied": "ಡಿಫಾಲ್ಟ್ ಔಟ್‌ಪುಟ್ ಬದಲಾಯಿಸಲು Windows ಅನುಮತಿಸಲಿಲ್ಲ, ಹಾಗಾಗಿ ಈ ವಿಜೆಟ್ ಈಗ {name} ತೋರಿಸುತ್ತದೆ.",
   "widgetsA.audio.switchFailed": "Windows ಗೆ ಡಿಫಾಲ್ಟ್ ಔಟ್‌ಪುಟ್ ಬದಲಾಯಿಸಲು ಆಗಲಿಲ್ಲ, ಹಾಗಾಗಿ ಈ ವಿಜೆಟ್ ಈಗ {name} ತೋರಿಸುತ್ತದೆ."
 }

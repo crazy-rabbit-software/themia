@@ -1,9 +1,4 @@
 {
-  "$englishOnly": [
-    "stopwatch.lapTime",
-    "stopwatch.pausedLapTime",
-    "stopwatch.pausedLap"
-  ],
   "stopwatch.label": "Stopwatch",
   "stopwatch.desc": "Times with laps, and keeps running across restarts",
   "stopwatch.start": "Start",

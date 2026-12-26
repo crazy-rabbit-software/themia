@@ -1,0 +1,8 @@
+{
+  "chart.graph": "Graph",
+  "chart.type": "Uri ng graph",
+  "chart.type.area": "Area",
+  "chart.type.line": "Linya",
+  "chart.type.bars": "Mga bar",
+  "chart.type.candles": "Candlestick"
+}

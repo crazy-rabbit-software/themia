@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "Antas ng charge",
-  "widget.battery.label": "Baterya"
+  "widget.battery.label": "Baterya",
+  "battery.lead.left": "{time} na lang",
+  "battery.lead.toFull": "{time} bago mapuno",
+  "battery.context.lastsUntil": "Tatagal hanggang {time}",
+  "battery.context.until": "Hanggang {time}",
+  "battery.context.fullAt": "Mapupuno nang {time}",
+  "battery.context.full": "Puno {time}",
+  "battery.small.fullIn": "Puno sa loob ng {time}",
+  "battery.state.pluggedIn": "Nakasaksak",
+  "battery.aside.used": "{percent} nagamit",
+  "battery.aside.gained": "{percent} nadagdag"
 }

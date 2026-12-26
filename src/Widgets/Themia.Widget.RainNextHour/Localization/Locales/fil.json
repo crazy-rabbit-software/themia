@@ -1,5 +1,11 @@
 {
   "online.rain.label": "Ulan sa susunod na oras",
   "online.rain.desc": "Kailan magsisimula o titigil ang ulan, kada {minutes} minuto",
-  "online.rain.outdated": "Walang forecast para sa susunod na oras"
+  "online.rain.outdated": "Walang forecast para sa susunod na oras",
+  "rain.word": "Ulan",
+  "rain.dry": "Walang ulan",
+  "rain.dryForSpan": "Walang ulan nang {span}",
+  "rain.stopsIn": "Titigil sa loob ng {span}",
+  "rain.startsIn": "Magsisimula sa loob ng {span}",
+  "rain.orLonger": "{span} o higit pa"
 }

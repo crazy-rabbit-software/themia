@@ -5,5 +5,8 @@
     "other": "{count} ಐಟಂಗಳು"
   },
   "recycleBin.emptyEllipsis": "ಮರುಬಳಕೆ ಬುಟ್ಟಿ ಖಾಲಿ ಮಾಡು…",
-  "widgetsC.location.recycleBin": "ಮರುಬಳಕೆ ಬುಟ್ಟಿ"
+  "widgetsC.location.recycleBin": "ಮರುಬಳಕೆ ಬುಟ್ಟಿ",
+  "recycleBin.counting": "ಎಣಿಸಲಾಗುತ್ತಿದೆ…",
+  "recycleBin.emptyWord": "ಖಾಲಿ",
+  "recycleBin.short": "ಬುಟ್ಟಿ"
 }

@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "விநாடிக்கு வட்டு வாசிப்புகளும் எழுதுதல்களும்",
-  "widgetsA.catalog.disk.label": "வட்டு"
+  "widgetsA.catalog.disk.label": "வட்டு",
+  "widgetsA.catalog.diskRead.description": "விநாடிக்கு ஓர் இயக்ககத்தின் வாசிப்புகள்",
+  "widgetsA.catalog.diskRead.label": "வட்டு வாசிப்பு",
+  "widgetsA.catalog.diskWrite.description": "விநாடிக்கு ஓர் இயக்ககத்தின் எழுதுதல்கள்",
+  "widgetsA.catalog.diskWrite.label": "வட்டு எழுதுதல்",
+  "disk.readMark": "வா",
+  "disk.writeMark": "எ"
 }

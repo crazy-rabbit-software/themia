@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "پاور بٹن",
+  "power.kind.desc": "ایک کلک سے بند، دوبارہ شروع، سلیپ، لاک یا سائن آؤٹ کرتا ہے",
+  "power.action.label": "عمل",
   "widgetsC.power.desc.shutdown": "ہر ایپ بند کر کے PC بند کرتا ہے",
   "power.action.shutdown": "بند کریں",
   "widgetsC.power.desc.restart": "ہر ایپ بند کر کے Windows دوبارہ شروع کرتا ہے",

@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}, dalam {time}",
   "alarm.desc": "Berbunyi pada waktu yang Anda atur, sekali atau pada hari pilihan",
   "alarm.label": "Alarm",
-  "alarm.settings.namePlaceholder": "Nama (opsional)",
+  "alarm.menu.nameTooLong": "Maksimal {max} karakter",
+  "alarm.offDays": "Nonaktif, {days} saat aktif",
+  "alarm.offEveryDay": "Nonaktif, setiap hari saat aktif",
+  "alarm.offWeekdays": "Nonaktif, hari kerja saat aktif",
+  "alarm.offWeekends": "Nonaktif, akhir pekan saat aktif",
+  "alarm.ringingNow": "Sedang berbunyi",
   "alarm.settings.name.label": "Nama",
+  "alarm.settings.namePlaceholder": "Nama (opsional)",
   "alarm.settings.on.label": "Aktif",
   "alarm.settings.repeat": "Ulangi pada",
   "alarm.settings.repeat.desc": "Tanpa hari: berbunyi sekali",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "Waktu",
   "alarm.settings.volume.label": "Volume",
   "alarm.settings.whileRunning": "Alarm hanya berbunyi saat Themia berjalan. Alarm yang jatuh tempo saat PC dalam mode tidur akan berbunyi saat PC aktif kembali, jika itu dalam lima menit.",
+  "alarm.snoozeFor": "Tunda {duration}",
+  "alarm.snoozed": "Ditunda",
+  "alarm.snoozedFirst": "Ditunda, pertama berbunyi {time}",
   "alarm.switchOff": "Nonaktifkan {name}",
   "alarm.switchOn": "Aktifkan {name}"
 }

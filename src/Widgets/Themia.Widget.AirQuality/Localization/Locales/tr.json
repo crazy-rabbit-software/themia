@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "Hava kalitesi indeksi ve düzeyi",
+  "online.air.index.eu": "AB indeksi",
+  "online.air.index.us": "ABD indeksi",
   "online.air.label": "Hava kalitesi",
-  "online.air.settings.index.auto": "Otomatik: Avrupa'da Avrupa indeksi",
+  "online.air.settings.index.auto": "Otomatik (konuma göre)",
   "online.air.settings.index.european": "Avrupa (EAQI)",
   "online.air.settings.index.label": "İndeks",
-  "online.air.settings.index.us": "ABD (AQI)"
+  "online.air.settings.index.us": "ABD (AQI)",
+  "online.air.short": "Hava"
 }

@@ -1,0 +1,8 @@
+{
+  "unplaced.page.name": "未放置的圖示",
+  "unplaced.page.title": "不在 {view} 上",
+  "unplaced.page.search": "搜尋圖示",
+  "unplaced.badge": {
+    "other": "{count} 個桌面圖示不在此檢視上"
+  }
+}

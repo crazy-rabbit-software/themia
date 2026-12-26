@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "Gígùn",
   "panels.focus.quietLabel": "Tan Má ṣe yọ mí lẹ́nu",
   "panels.focus.start": "Bẹ̀rẹ̀",
-  "panels.focus.windows": "Àkókò ìpọkànpọ̀ Windows ti ń lọ lọ́wọ́"
+  "panels.focus.windows": "Àkókò ìpọkànpọ̀ Windows ti ń lọ lọ́wọ́",
+  "focusSession.short": "Ìfọkànsí",
+  "focusSession.windowsShort": "Ó tàn nínú Windows",
+  "focusSession.ends": "Yóò parí {time}",
+  "focusSession.until": "Títí di {time}",
+  "focusSession.untilNotMuted": "Títí di {time}, ohùn kò pa",
+  "focusSession.notMuted": "Ohùn kò pa",
+  "focusSession.wouldEnd": "Ì bá parí {time}"
 }

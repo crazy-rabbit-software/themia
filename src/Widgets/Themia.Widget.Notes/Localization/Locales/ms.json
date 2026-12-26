@@ -3,10 +3,16 @@
   "common.cut": "Potong",
   "common.paste": "Tampal",
   "notes.deleteTitle": "Padam nota",
+  "notes.deleted": "Nota ini telah dipadam",
+  "notes.deletedShort": "Dipadam",
+  "notes.edited": "Diedit {when}",
+  "notes.editedYesterday": "Diedit semalam",
+  "notes.notSavedTrying": "Tidak disimpan, mencuba lagi",
   "notes.namePlaceholder": "Tajuk nota",
   "notes.newName": "Nota baharu",
   "notes.newNote": "Nota baharu",
-  "notes.placeholder": "Taip nota kamu di sini...",
+  "notes.openLink": "Buka pautan",
+  "notes.placeholder": "Taip nota anda di sini...",
   "widget.notes.fmt.bold": "Tebal",
   "widget.notes.fmt.bullet": "Senarai berbutir",
   "widget.notes.fmt.code": "Kod",
@@ -16,7 +22,7 @@
   "widget.notes.fmt.strike": "Garis lorek",
   "widget.notes.fmt.task": "Senarai tugasan",
   "widget.notes.label": "Nota",
-  "widgetsA.catalog.notes.description": "Nota yang disimpan pada mesin ini",
+  "widgetsA.catalog.notes.description": "Nota yang disimpan pada PC ini",
   "widgetsC.notes.chooseNote": "Pilih nota",
   "widgetsC.notes.deleteConfirmBody": "\"{name}\" akan dipadam daripada PC ini, bagi setiap widget yang menunjukkannya. Teksnya tidak boleh dipulihkan.",
   "widgetsC.notes.deleteConfirmTitle": "Padam nota ini?",
@@ -24,12 +30,20 @@
   "widgetsC.notes.editor.headingTip": "Tajuk (H1, H2, H3, isi)",
   "widgetsC.notes.editor.redo": "Buat semula",
   "widgetsC.notes.editor.undo": "Buat asal",
+  "widgetsC.notes.moreOptions": "Lebih banyak pilihan",
   "widgetsC.notes.renameEllipsis": "Namakan semula…",
   "widgetsC.notes.settings.clear.confirmBody": "Semua yang ditulis di dalamnya dipadam. Ini tidak boleh dibuat asal.",
+  "widgetsC.notes.settings.clear.nothing": "Nota ini kosong",
   "widgetsC.notes.settings.clear.label": "Kosongkan nota",
   "widgetsC.notes.settings.noNotes": "Belum ada nota pada PC ini.",
   "widgetsC.notes.settings.note": "Nota",
   "widgetsC.notes.settings.shownDeleted": "Nota yang ditunjukkan widget ini telah dipadam. Pilih yang lain, atau cipta yang baharu.",
   "widgetsC.notes.unavailable": "Nota tidak tersedia.",
-  "widgetsC.notes.unreadable": "Nota ini tidak dapat dibaca."
+  "widgetsC.notes.unreadable": "Nota ini tidak dapat dibaca.",
+  "notes.left": {
+    "other": "{count} lagi"
+  },
+  "notes.head.count": {
+    "other": "{count} nota"
+  }
 }

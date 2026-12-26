@@ -4,5 +4,8 @@
     "other": "{count} 个项目"
   },
   "recycleBin.emptyEllipsis": "清空回收站…",
-  "widgetsC.location.recycleBin": "回收站"
+  "widgetsC.location.recycleBin": "回收站",
+  "recycleBin.counting": "正在计算…",
+  "recycleBin.emptyWord": "空",
+  "recycleBin.short": "回收站"
 }

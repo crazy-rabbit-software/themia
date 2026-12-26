@@ -1,0 +1,24 @@
+{
+  "schedule.allDay": "gbogbo ọjọ́",
+  "schedule.birthday": "ọjọ́ìbí {name}",
+  "schedule.calendar": "Kàlẹ́ńdà {name}",
+  "schedule.days": {
+    "other": "ọjọ́ {count}"
+  },
+  "schedule.doneAt": "yóò parí ní {time}",
+  "schedule.ended": "ti parí",
+  "schedule.events": {
+    "other": "ìṣẹ̀lẹ̀ {count}"
+  },
+  "schedule.free": "{time} ṣófo",
+  "schedule.freeUntil": "ó ṣófo títí di {time}",
+  "schedule.in": "ní {duration}",
+  "schedule.join": "Dara pọ̀",
+  "schedule.left": "ó ku {count}",
+  "schedule.now": "báyìí",
+  "schedule.nowLeft": "Báyìí, ó ku {time}",
+  "schedule.overlaps": "Ó forí gbárí",
+  "schedule.overlapsShort": "ó forí gbárí",
+  "schedule.turns": "{name} yóò pé ọdún {age}",
+  "schedule.until": "títí di {day}"
+}

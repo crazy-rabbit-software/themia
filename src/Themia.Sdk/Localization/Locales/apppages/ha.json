@@ -12,7 +12,7 @@
     "other": "Saƙonni {count}"
   },
   "shell.accounts.stats.events": {
-    "one": "Taron {count}",
+    "one": "Taro {count}",
     "other": "Taruka {count}"
   },
   "shell.accounts.stats.people": {
@@ -38,5 +38,6 @@
   "shell.accounts.stats.synced": "an daidaita {time}",
   "shell.accounts.stats.neverSynced": "ba a daidaita ba tukuna",
   "shell.accounts.stats.nothing": "Babu abin da aka adana a wannan kwamfuta tukuna",
+  "shell.accounts.stats.off": "Ba a daidaitawa. Abin da aka adana yana nan a wannan kwamfuta",
   "shell.accounts.reconnect": "Sake shiga"
 }

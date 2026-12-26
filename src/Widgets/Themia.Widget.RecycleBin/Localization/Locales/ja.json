@@ -4,5 +4,8 @@
     "other": "{count} 個の項目"
   },
   "recycleBin.emptyEllipsis": "ごみ箱を空にする…",
-  "widgetsC.location.recycleBin": "ごみ箱"
+  "widgetsC.location.recycleBin": "ごみ箱",
+  "recycleBin.counting": "計算しています…",
+  "recycleBin.emptyWord": "空",
+  "recycleBin.short": "ごみ箱"
 }

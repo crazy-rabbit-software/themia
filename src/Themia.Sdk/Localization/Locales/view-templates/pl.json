@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "Pusty widok",
+  "viewTemplates.emptyAbout": "Jeszcze bez widżetów. Wypełnij go po swojemu.",
+  "viewTemplates.focus": "Skupienie",
+  "viewTemplates.focusAbout": "Zegar, sesja skupienia, zadania i notatka.",
+  "viewTemplates.day": "Mój dzień",
+  "viewTemplates.dayAbout": "Następne wydarzenie, plan dnia, poczta i zadania.",
+  "viewTemplates.pc": "Ten komputer",
+  "viewTemplates.pcAbout": "Procesor, grafika, pamięć, dyski i najaktywniejsze aplikacje.",
+  "viewTemplates.weather": "Pogoda",
+  "viewTemplates.weatherAbout": "Teraz, najbliższa godzina, kolejne dni, słońce, księżyc i powietrze.",
+  "viewTemplates.music": "Muzyka",
+  "viewTemplates.musicAbout": "To, co jest odtwarzane, wizualizacja dźwięku i głośność każdej aplikacji.",
+  "viewTemplates.news": "Wiadomości i giełda",
+  "viewTemplates.newsAbout": "Kanał wiadomości, trzy spółki i cytat.",
+  "viewTemplates.files": "Pliki",
+  "viewTemplates.filesAbout": "Pobrane, ostatnie pliki, schowek i dyski."
+}

@@ -21,5 +21,42 @@
   "widgetsA.calendar.settings.weekFrom.weekStart": "ആഴ്ചയിലെ ആദ്യ ദിവസം ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
-  "calendar.setup.sentence": "നിങ്ങളുടെ കലണ്ടർ കാണിക്കാൻ ഒരു അക്കൗണ്ട് ചേർക്കുക"
+  "calendar.setup.sentence": "നിങ്ങളുടെ കലണ്ടർ കാണിക്കാൻ ഒരു അക്കൗണ്ട് ചേർക്കുക",
+  "calendar.yearNumbers": "ദിവസങ്ങളുടെ അക്കങ്ങൾ",
+  "styles.calendar.events": "ഇവന്റുകൾ",
+  "styles.calendar.strip": "ആഴ്ച സ്ട്രിപ്പ്",
+  "calendar.board.doneShort": "കഴിഞ്ഞു",
+  "calendar.board.nothing": "ഇന്ന് ഒന്നുമില്ല",
+  "calendar.board.freeDay": "ഒഴിവ്",
+  "calendar.desc.month": "മാസത്തിലെ ദിവസങ്ങൾ, നിങ്ങളുടെ ഇവന്റുകളും ജന്മദിനങ്ങളും സഹിതം",
+  "calendar.desc.week": "ആഴ്ചയിലെ ദിവസങ്ങൾ, നിങ്ങളുടെ ഇവന്റുകളും അവയുടെ സമയവും പേരും സഹിതം",
+  "calendar.desc.strip": "ആഴ്ചയിലെ ഓരോ ദിവസവും എത്ര സമയം തിരക്കിലാണ്",
+  "calendar.desc.day": "ഒരു ദിവസത്തെ ഇവന്റുകൾ സമയക്രമത്തിൽ, ഓൺലൈൻ മീറ്റിംഗുകളിൽ ചേരാനുള്ള ബട്ടണോടെ",
+  "calendar.desc.year": "വർഷത്തിലെ പന്ത്രണ്ട് മാസങ്ങൾ",
+  "calendar.desc.agenda": "വരാനിരിക്കുന്നവ, ദിവസം തിരിച്ച്",
+  "calendar.head.today": {
+    "one": "ഇന്ന് {count} ഇവന്റ്",
+    "other": "ഇന്ന് {count} ഇവന്റുകൾ"
+  },
+  "calendar.week": "ആഴ്ച {number}",
+  "calendar.daysLeft": {
+    "one": "{count} ദിവസം ബാക്കി",
+    "other": "{count} ദിവസം ബാക്കി"
+  },
+  "calendar.nextAt": "അടുത്തത് {time}-ന്",
+  "calendar.nextShort": "അടുത്തത് {time}",
+  "calendar.nextUntil": "അടുത്തത് {when}",
+  "calendar.nothingUntil": "{day} വരെ ഒന്നുമില്ല",
+  "calendar.freeToday": "ഇന്ന് ഒഴിവ്",
+  "calendar.free": "ഒഴിവ്",
+  "calendar.nothingPlanned": "ഒന്നും ആസൂത്രണം ചെയ്തിട്ടില്ല",
+  "calendar.daysShort": "{count}ദി",
+  "calendar.comingAllDay": "വരുന്നു, ദിവസം മുഴുവൻ",
+  "calendar.birthdayWhen": "ജന്മദിനം · {when}",
+  "styles.calendar.blocks": "ബ്ലോക്കുകൾ",
+  "styles.calendar.names": "പേരുകളോടെ",
+  "calendar.day.joinOnly.label": "ഓൺലൈൻ മീറ്റിംഗുകൾ മാത്രം",
+  "calendar.hours.from": "ദിവസം തുടങ്ങുന്നത്",
+  "calendar.hours.to": "ദിവസം അവസാനിക്കുന്നത്",
+  "calendar.shownDays": "ആഴ്ചയിലെ ദിവസങ്ങൾ"
 }

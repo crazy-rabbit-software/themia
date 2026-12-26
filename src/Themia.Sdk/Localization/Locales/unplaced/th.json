@@ -1,0 +1,8 @@
+{
+  "unplaced.page.name": "ไอคอนที่ยังไม่ได้วาง",
+  "unplaced.page.title": "ไม่อยู่บน {view}",
+  "unplaced.page.search": "ค้นหาไอคอน",
+  "unplaced.badge": {
+    "other": "ไอคอนเดสก์ท็อป {count} รายการไม่อยู่บนมุมมองนี้"
+  }
+}

@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "Nada conectado"
+  "drives.nothing": "Nada conectado",
+  "drives.head.almostFull": {
+    "one": "{count} quase cheia",
+    "other": "{count} quase cheias"
+  },
+  "drives.head.full": {
+    "one": "{count} cheia",
+    "other": "{count} cheias"
+  },
+  "drives.row.free": "{space} livres",
+  "drives.row.full": "{percent} ocupado",
+  "drives.row.disc": "Disco, {size}",
+  "drives.row.reading": "Lendo {rate}",
+  "drives.row.writing": "Gravando {rate}",
+  "drives.col.full": "Ocupado",
+  "drives.col.size": "Tamanho",
+  "drives.list.label": "Unidades",
+  "drives.list.desc": "Os discos do PC, internos e ópticos, cada um com seu espaço",
+  "drives.list.none": "Nenhuma unidade para mostrar",
+  "drives.list.short": "Nenhuma unidade",
+  "drives.sticks.label": "Pendrives",
+  "drives.sticks.desc": "Todos os pendrives, cartões e discos externos conectados, com Ejetar",
+  "drives.shares.label": "Unidades de rede",
+  "drives.shares.desc": "Todas as unidades de rede mapeadas, com o espaço ou por que não podem ser acessadas",
+  "drives.shares.none": "Nenhuma unidade de rede",
+  "drives.shows": "Mostra"
 }

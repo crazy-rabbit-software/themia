@@ -2,7 +2,19 @@
   "mixer.cfg.activeLabel": "ယခု ဖွင့်နေသော အက်ပ်များသာ",
   "mixer.cfg.iconsLabel": "အက်ပ် အိုင်ကွန်များ",
   "mixer.cfg.systemLabel": "စနစ် အသံများ",
+  "mixer.countPlaying": {
+    "other": "{count} ခု ဖွင့်နေ"
+  },
   "mixer.empty": "အသံဖွင့်နေသော အက်ပ် မရှိပါ",
+  "mixer.head.playing": {
+    "other": "အက်ပ် {count} ခု ဖွင့်နေ"
+  },
+  "mixer.noOutput": "အထွက် မရှိ",
+  "mixer.noSound": "အသံ မရှိ",
+  "mixer.noneShort": "ဖွင့်နေသော အက်ပ် မရှိ",
+  "mixer.notAvailable": "မရနိုင်ပါ",
+  "mixer.notConnected": "ချိတ်ဆက်မထားပါ",
+  "mixer.playingWord": "ဖွင့်နေ",
   "mixer.systemSounds": "စနစ် အသံများ",
   "mixer.unknownApp": "မသိသော အက်ပ်",
   "widgetsA.catalog.mixer.description": "အသံဖွင့်သော အက်ပ်တစ်ခုစီအတွက် အသံအတိုးအကျယ်",

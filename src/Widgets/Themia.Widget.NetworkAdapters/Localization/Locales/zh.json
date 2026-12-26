@@ -1,2 +1,11 @@
 {
+  "networkAdapters.row.idle": "空闲",
+  "networkAdapters.row.link": "链接速度 {speed}",
+  "networkAdapters.row.inUse": "已使用 {percent}",
+  "networkAdapters.row.session": "本次会话 {moved}",
+  "networkAdapters.col.adapter": "适配器",
+  "networkAdapters.col.received": "已接收",
+  "networkAdapters.col.sent": "已发送",
+  "networkAdapters.label": "网络适配器",
+  "networkAdapters.desc": "每个适配器的速率、地址和链接速度"
 }

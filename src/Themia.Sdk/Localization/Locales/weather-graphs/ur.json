@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "وقت کا دورانیہ",
+  "weatherGraph.windowHours": "{count} گھنٹے",
+  "weatherGraph.windowDays": "{count} دن",
+  "groups.recipe.weatherGraphs": "موسم کے گراف",
+  "groups.recipe.weatherGraphsAbout": "درجہ حرارت، بارش اور UV، گھنٹہ بہ گھنٹہ"
 }

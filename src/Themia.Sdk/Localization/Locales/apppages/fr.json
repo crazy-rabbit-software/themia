@@ -38,5 +38,6 @@
   "shell.accounts.stats.synced": "synchronisé {time}",
   "shell.accounts.stats.neverSynced": "pas encore synchronisé",
   "shell.accounts.stats.nothing": "Rien n’est encore stocké sur ce PC",
+  "shell.accounts.stats.off": "Non synchronisé. Ce qui est stocké reste sur ce PC",
   "shell.accounts.reconnect": "Se reconnecter"
 }

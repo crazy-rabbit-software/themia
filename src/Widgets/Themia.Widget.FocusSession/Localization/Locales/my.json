@@ -1,9 +1,16 @@
 {
   "panels.focus.desc": "အသိပေးချက်များ ဆိုင်းထားပြီး အာရုံစိုက်ရန် အချိန်",
-  "panels.focus.end": "အချိန်ပိုင်း ပြီးဆုံးရန်",
+  "panels.focus.end": "အာရုံစိုက်ချိန် အဆုံးသတ်ရန်",
   "panels.focus.label": "အာရုံစိုက်ချိန်",
   "panels.focus.lengthLabel": "ကြာချိန်",
   "panels.focus.quietLabel": "မနှောင့်ယှက်ရ ဖွင့်ရန်",
   "panels.focus.start": "စတင်ရန်",
-  "panels.focus.windows": "Windows အာရုံစိုက်ချိန် ဖွင့်ထားသည်"
+  "panels.focus.windows": "Windows အာရုံစိုက်ချိန် ဖွင့်ထားသည်",
+  "focusSession.short": "အာရုံစိုက်",
+  "focusSession.windowsShort": "Windows တွင် ဖွင့်ထား",
+  "focusSession.ends": "{time} တွင် ပြီးမည်",
+  "focusSession.until": "{time} အထိ",
+  "focusSession.untilNotMuted": "{time} အထိ၊ အသံမပိတ်ထား",
+  "focusSession.notMuted": "အသံမပိတ်ထား",
+  "focusSession.wouldEnd": "စလျှင် {time} တွင် ပြီးမည်"
 }

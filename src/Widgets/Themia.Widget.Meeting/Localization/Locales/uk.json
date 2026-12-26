@@ -1,3 +1,14 @@
 {
-  "meeting.none": "Нічого не заплановано"
+  "nextMeeting.showPlace": "Місце",
+  "meeting.none": "Нічого не заплановано",
+  "upNext.setup.sentence": "Додай обліковий запис, щоб показати наступну подію",
+  "meetings.single.label": "Наступна подія",
+  "meetings.single.desc": "Наступна або вибрана подія: коли, де, з ким, нотатки й кнопка «Приєднатися»",
+  "meetings.which": "Показана подія",
+  "meetings.which.next": "Наступна подія",
+  "meetings.which.gone": "Подія, що вже минула",
+  "meeting.left": "ще {time}",
+  "meeting.detail.organizer": "Організатор",
+  "meeting.detail.notes": "Нотатки",
+  "meeting.picked": "Подія"
 }

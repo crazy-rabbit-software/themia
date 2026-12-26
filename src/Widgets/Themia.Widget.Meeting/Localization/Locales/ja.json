@@ -1,3 +1,14 @@
 {
-  "meeting.none": "予定はありません"
+  "nextMeeting.showPlace": "場所",
+  "meeting.none": "予定はありません",
+  "upNext.setup.sentence": "次の予定を表示するにはアカウントを追加してください",
+  "meetings.single.label": "次の予定",
+  "meetings.single.desc": "次の予定、または選んだ予定の日時、場所、参加者、メモ、参加ボタン",
+  "meetings.which": "表示する予定",
+  "meetings.which.next": "次の予定",
+  "meetings.which.gone": "終了した予定",
+  "meeting.left": "残り {time}",
+  "meeting.detail.organizer": "開催者",
+  "meeting.detail.notes": "メモ",
+  "meeting.picked": "予定"
 }

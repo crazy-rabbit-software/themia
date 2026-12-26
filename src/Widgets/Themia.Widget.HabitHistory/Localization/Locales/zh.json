@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}：{done}/{count}"
+  "habitHistory.label": "习惯历史记录",
+  "habitHistory.desc": "逐周查看你的习惯有多规律",
+  "habitHistory.cell": "{period}：{done}/{count}",
+  "habitHistory.share": "{units}内 {share}",
+  "habitHistory.shareNow": "{when} {share}",
+  "habitHistory.subject": "习惯",
+  "habitHistory.styleSquares": "方块",
+  "habitHistory.styleRows": "每个习惯一行",
+  "habitHistory.styleDots": "圆点",
+  "habitHistory.styleBlocks": "每天的色块"
 }

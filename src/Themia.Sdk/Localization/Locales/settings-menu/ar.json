@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "ابحث عن لغة",
   "settingsMenu.exportSettings": "تصدير الإعدادات",
   "settingsMenu.importSettings": "استيراد الإعدادات",
+  "settingsMenu.exportHolds": "المشاهد والأدوات والتفضيلات، دون الحسابات أو الملاحظات.",
+  "settingsMenu.importReplaces": "يستبدل هذا إعداداتك الحالية: كل المشاهد والأدوات والمظهر والتفضيلات.",
   "settingsMenu.resetAll": "إعادة تعيين كل الإعدادات…",
   "settingsMenu.reset": "إعادة تعيين",
   "settingsMenu.exported": "حُفظت باسم {file}",

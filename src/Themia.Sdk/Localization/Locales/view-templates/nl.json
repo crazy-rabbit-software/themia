@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "Lege weergave",
+  "viewTemplates.emptyAbout": "Nog geen widgets. Vul hem zelf.",
+  "viewTemplates.focus": "Focus",
+  "viewTemplates.focusAbout": "Een klok, een focussessie, je taken en een notitie.",
+  "viewTemplates.day": "Mijn dag",
+  "viewTemplates.dayAbout": "De volgende afspraak, de afspraken van de dag, e-mail en taken.",
+  "viewTemplates.pc": "Deze pc",
+  "viewTemplates.pcAbout": "Processor, grafische kaart, geheugen, stations en de drukste apps.",
+  "viewTemplates.weather": "Weer",
+  "viewTemplates.weatherAbout": "Nu, het komende uur, de komende dagen, zon, maan en lucht.",
+  "viewTemplates.music": "Muziek",
+  "viewTemplates.musicAbout": "Wat er speelt, het geluid in beeld en het volume van elke app.",
+  "viewTemplates.news": "Nieuws en aandelen",
+  "viewTemplates.newsAbout": "Een nieuwsfeed, drie aandelen en een citaat.",
+  "viewTemplates.files": "Bestanden",
+  "viewTemplates.filesAbout": "Downloads, recente bestanden, het klembord en de stations."
+}

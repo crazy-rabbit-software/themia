@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "Tingkat daya",
-  "widget.battery.label": "Baterai"
+  "widget.battery.label": "Baterai",
+  "battery.lead.left": "sisa {time}",
+  "battery.lead.toFull": "{time} hingga penuh",
+  "battery.context.lastsUntil": "Bertahan hingga {time}",
+  "battery.context.until": "Hingga {time}",
+  "battery.context.fullAt": "Penuh pukul {time}",
+  "battery.context.full": "Penuh {time}",
+  "battery.small.fullIn": "Penuh dalam {time}",
+  "battery.state.pluggedIn": "Tersambung ke daya",
+  "battery.aside.used": "{percent} terpakai",
+  "battery.aside.gained": "{percent} bertambah"
 }

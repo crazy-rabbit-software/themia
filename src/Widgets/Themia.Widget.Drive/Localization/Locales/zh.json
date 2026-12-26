@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "单个驱动器的空间和文件系统，也支持映射的驱动器",
-  "drives.drive.label": "驱动器"
+  "drives.drive.label": "驱动器",
+  "drives.usbStick.label": "U 盘",
+  "drives.usbStick.desc": "一个 U 盘、存储卡或外部磁盘：空间信息，可弹出",
+  "drives.networkDrive.label": "网络驱动器",
+  "drives.networkDrive.desc": "一个映射的网络驱动器：空间信息，或无法访问的原因",
+  "drives.nothingPlugged": "未插入任何设备",
+  "drives.noShare": "无网络驱动器",
+  "drives.first": "第一个可用的",
+  "drives.shows": "显示内容",
+  "drive.lead.free": "{space} 可用",
+  "drive.context.of": "共 {space}",
+  "drive.used.alone": "已用",
+  "drive.context.used": "已用 {space}"
 }

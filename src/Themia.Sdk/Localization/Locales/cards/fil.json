@@ -1,0 +1,7 @@
+{
+  "cards.andMore": "{name} at {count} pa",
+  "cards.apps": {
+    "one": "{count} app",
+    "other": "{count} app"
+  }
+}

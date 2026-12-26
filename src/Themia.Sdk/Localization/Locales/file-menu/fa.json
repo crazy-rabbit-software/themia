@@ -9,8 +9,17 @@
   "folderMenu.share": "اشتراک‌گذاری",
   "folder.properties": "ویژگی‌ها",
   "widgetsB.folder.freeUpSpace": "آزادسازی فضا",
-  "widgetsB.folder.keepOnDevice": "همیشه در این دستگاه نگه دار",
+  "widgetsB.folder.keepOnDevice": "نگهداری همیشگی در این دستگاه",
   "widgetsB.folder.moreOptions": "نمایش گزینه‌های بیشتر",
   "widgetsB.folder.new": "جدید",
-  "ctxMenu.folder": "پوشه"
+  "ctxMenu.folder": "پوشه",
+  "shell.menu.editMode": "حالت ویرایش",
+  "desktop.menu.pasteShortcut": "جای‌گذاری میان‌بر",
+  "desktop.drop.copy": "کپی در اینجا",
+  "desktop.drop.move": "انتقال به اینجا",
+  "desktop.drop.shortcuts": "ایجاد میان‌بر در اینجا",
+  "desktop.menu.newShortcut": "میان‌بر",
+  "desktop.menu.displaySettings": "تنظیمات نمایشگر",
+  "desktop.menu.personalise": "شخصی‌سازی",
+  "desktop.menu.openInTerminal": "باز کردن در Terminal"
 }

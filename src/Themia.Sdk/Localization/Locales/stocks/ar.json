@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "الساعات الممتدة",
+  "stocks.menu.useTyped": "استخدام «{symbol}»",
   "stocks.setup": "اختر رمزًا",
   "stocks.tab.symbols": "الرمز",
   "stocks.timeframe": "الفترة الزمنية",

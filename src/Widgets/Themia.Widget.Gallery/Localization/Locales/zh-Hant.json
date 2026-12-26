@@ -1,8 +1,14 @@
 {
+  "gallery.chooseFolder": "選擇資料夾",
+  "gallery.choosePicture": "選擇圖片",
+  "gallery.count": {
+    "other": "{count} 張圖片"
+  },
   "gallery.folderLabel": "資料夾",
   "gallery.imageLabel": "圖片",
   "gallery.modeMany": "多張圖片",
   "gallery.modeOne": "單張圖片",
+  "gallery.openOnBing": "在 Bing 上開啟",
   "gallery.recursiveLabel": "包含子資料夾",
   "gallery.sourceLabel": "來源",
   "widget.gallery.label": "圖庫",
@@ -19,9 +25,9 @@
   "widgetsB.settings.gallery.noFolder": "未選擇資料夾",
   "widgetsB.settings.gallery.noPicture": "未選擇圖片",
   "widgetsB.settings.gallery.notAPicture": "這不是此應用程式可顯示的圖片。",
-  "widgetsB.settings.gallery.outlineColour.label": "描邊色彩",
-  "widgetsB.settings.gallery.outlineWidth.label": "描邊粗細",
-  "widgetsB.settings.gallery.outline.label": "描邊",
+  "widgetsB.settings.gallery.outlineColour.label": "外框色彩",
+  "widgetsB.settings.gallery.outlineWidth.label": "外框粗細",
+  "widgetsB.settings.gallery.outline.label": "外框",
   "widgetsB.settings.gallery.rotation.label": "旋轉",
   "widgetsB.settings.gallery.shuffle.label": "隨機播放",
   "widgetsB.settings.gallery.slide.label": "每張時間",

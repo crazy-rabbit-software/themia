@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "Προσθήκη εικονιδίου",
+  "iconGallery.hint": "Κάνε κλικ σε ένα εικονίδιο ή σύρε το για να το προσθέσεις",
+  "iconGallery.hintShort": "Κλικ ή σύρσιμο για προσθήκη",
+  "iconGallery.shortcut": "Συντόμευση",
+  "iconGallery.own": "Αρχείο, εφαρμογή ή ιστότοπος",
+  "iconGallery.drives": "Μονάδες δίσκου",
+  "iconGallery.devices": "Συσκευές",
+  "iconGallery.wifi": "Δίκτυα Wi-Fi",
+  "iconGallery.adapters": "Προσαρμογείς δικτύου",
+  "iconGallery.placed": "Σε αυτή την προβολή",
+  "iconGallery.system": "Σύστημα",
+  "iconGallery.quickSettings": "Γρήγορες ρυθμίσεις",
+  "iconGallery.power": "Τροφοδοσία",
+  "iconGallery.weather": "Καιρός",
+  "iconGallery.markets": "Αγορές",
+  "iconGallery.calendarMail": "Ημερολόγιο, αλληλογραφία και επαφές",
+  "iconGallery.music": "Μουσική"
+}

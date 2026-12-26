@@ -19,6 +19,8 @@
   "widgetsC.tasks.error.forbidden": "यह खाता Themia को अपने कार्य पढ़ने नहीं देता। अनुमति देने के लिए फिर से साइन इन करें।",
   "widgetsC.tasks.error.notFound": "वह कार्य सूची अब मौजूद नहीं है। संपादन मोड में इस विजेट के मेनू से कोई दूसरी चुनें।",
   "widgetsC.tasks.highPriority": "उच्च प्राथमिकता",
+  "widgetsC.tasks.readOnly": "यहाँ केवल पढ़ सकते हैं: इसे उस ऐप में बदलें जिससे यह सिंक होता है",
+  "widgetsC.tasks.settings.readOnlyNote": "{account} के कार्य यहाँ केवल पढ़े जा सकते हैं। उन्हें उस ऐप में पूरा करें, बदलें और जोड़ें जिससे वे सिंक होते हैं।",
   "widgetsC.tasks.listEmpty": "इस सूची में अभी कोई कार्य नहीं",
   "widgetsC.tasks.loading": "कार्य लोड हो रहे हैं…",
   "widgetsC.tasks.markNotDone": "अधूरा चिह्नित करें",
@@ -43,11 +45,15 @@
   "widgetsC.tasks.settings.dueFilter.label": "नियत तिथि",
   "widgetsC.tasks.settings.dueFilter.noDate": "कोई नियत तिथि नहीं",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "इस सप्ताह",
+  "widgetsC.tasks.settings.addTo.label": "इसमें जोड़ें",
+  "widgetsC.tasks.settings.editLists": "सूचियाँ संपादित करें",
   "widgetsC.tasks.settings.filter": "फ़िल्टर",
   "widgetsC.tasks.settings.importantOnly.label": "केवल महत्वपूर्ण",
   "widgetsC.tasks.settings.list.default": "डिफ़ॉल्ट सूची",
   "widgetsC.tasks.settings.list.failed": "सूचियाँ पढ़ी नहीं जा सकीं",
+  "widgetsC.tasks.settings.lists": "सूचियाँ",
   "widgetsC.tasks.settings.list.signInAgain": "सूचियाँ देखने के लिए फिर से साइन इन करें",
+  "widgetsC.tasks.settings.list.todayCaption": "आज नियत या अतिदेय, हर सूची से",
   "widgetsC.tasks.settings.newOnTop.label": "नए कार्य सबसे ऊपर",
   "widgetsC.tasks.settings.noLocalLists": "इस PC पर अभी कोई सूची नहीं।",
   "widgetsC.tasks.settings.notStarted": "Themia शुरू होने तक कार्य उपलब्ध नहीं हैं।",
@@ -64,5 +70,14 @@
   "widgetsC.tasks.stateOpen": "खुला",
   "widgetsC.tasks.thisAccountNeedsSignIn": "इस खाते में फिर से साइन इन करना ज़रूरी है",
   "widgetsC.tasks.untitledList": "बिना शीर्षक सूची",
-  "tasks.setup.sentence": "अपने कार्य दिखाने के लिए एक खाता जोड़ें"
+  "widgetsC.tasks.menu.textFilterLong": "अधिकतम {max} वर्ण",
+  "tasks.setup.sentence": "अपने कार्य दिखाने के लिए एक खाता जोड़ें",
+  "tasks.head.due": "{count} आज नियत या अतिदेय",
+  "tasks.due.late": {
+    "one": "{count} दिन की देरी",
+    "other": "{count} दिन की देरी"
+  },
+  "tasks.phrase.late": "{count} अतिदेय",
+  "tasks.phrase.open": "{count} बाकी",
+  "tasks.phrase.today": "आज {count}"
 }

@@ -1,0 +1,36 @@
+{
+  "widgetGallery.entry": "แกลเลอรีวิดเจ็ต",
+  "widgetGallery.categories": "หมวดหมู่",
+  "widgetGallery.results": "ผลลัพธ์",
+  "widgetGallery.hint": "คลิกหรือลากวิดเจ็ตเพื่อเพิ่ม",
+  "widgetGallery.hintShort": "คลิกหรือลากเพื่อเพิ่ม",
+  "widgetGallery.cards": "การ์ด",
+  "widgetGallery.edit": "แก้ไขแกลเลอรี",
+  "widgetGallery.editDone": "แก้ไขเสร็จแล้ว",
+  "widgetGallery.editSave": "บันทึก",
+  "widgetGallery.editUndo": "เลิกทำ",
+  "widgetGallery.editRedo": "ทำซ้ำ",
+  "widgetGallery.editAddColumn": "เพิ่มคอลัมน์",
+  "widgetGallery.editRemoveColumn": "เอาคอลัมน์ออก",
+  "widgetGallery.editColumnEdge": "ลากเพื่อกำหนดความกว้างของคอลัมน์",
+  "widgetGallery.editColumnWidth": "ความกว้างคอลัมน์เป็นบล็อก",
+  "widgetGallery.editNarrower": "แคบลงหนึ่งบล็อก",
+  "widgetGallery.editWider": "กว้างขึ้นหนึ่งบล็อก",
+  "widgetGallery.editBlocks": {
+    "other": "{count} บล็อก"
+  },
+  "widgetGallery.editAddSection": "เพิ่มส่วน",
+  "widgetGallery.editRemoveSection": "เอาส่วนออก",
+  "widgetGallery.editSectionUp": "ย้ายส่วนขึ้น",
+  "widgetGallery.editSectionDown": "ย้ายส่วนลง",
+  "widgetGallery.editTitle": "ชื่อส่วน",
+  "widgetGallery.editAddWidget": "เพิ่มวิดเจ็ต",
+  "widgetGallery.editRemoveWidget": "เอาวิดเจ็ตออก",
+  "widgetGallery.editResize": "ลากเพื่อปรับขนาด",
+  "widgetGallery.editNotPlaced": "ยังไม่ได้วาง",
+  "widgetGallery.editUnsaved": {
+    "other": "ยังไม่ได้บันทึก {count} แท็บ"
+  },
+  "widgetGallery.editSaved": "บันทึกแล้ว",
+  "widgetGallery.editNoSource": "ไม่มีซอร์สโค้ดบนพีซีเครื่องนี้"
+}

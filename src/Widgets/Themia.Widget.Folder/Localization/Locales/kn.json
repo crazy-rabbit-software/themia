@@ -1,5 +1,6 @@
 {
-  "folderMenu.shellFailed": "ಈ ಐಟಂಗೆ Windows ಅದನ್ನು ಮಾಡಲು ಆಗಲಿಲ್ಲ.",
+  "folder.settings.path": "ಪಾತ್",
+  "folderMenu.shellFailed": "ಈ ಐಟಂಗೆ ಅದನ್ನು ಮಾಡಲು Windows ಗೆ ಆಗಲಿಲ್ಲ.",
   "folderMenu.zipFailed": "ZIP ಫೈಲ್ ರಚಿಸಲು ಆಗಲಿಲ್ಲ.",
   "folder.colModified": "ಮಾರ್ಪಡಿಸಿದ್ದು",
   "folder.colSize": "ಗಾತ್ರ",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "ಹಿಮ್ಮುಖ ಕ್ರಮ",
   "widgetsB.settings.folder.sortBy.label": "ಇದರಂತೆ ವಿಂಗಡಿಸು",
   "recentFiles.remove": "ಪಟ್ಟಿಯಿಂದ ತೆಗೆದುಹಾಕು",
+  "fileList.dateOpened": "ತೆರೆದ ದಿನಾಂಕ",
+  "fileList.colOpened": "ತೆರೆದದ್ದು",
   "recentFiles.desc": "ನೀನು ಕೊನೆಯದಾಗಿ ತೆರೆದ ಫೈಲ್‌ಗಳು",
   "recentFiles.empty": "ಇತ್ತೀಚೆಗೆ ಏನನ್ನೂ ತೆರೆದಿಲ್ಲ",
   "recentFiles.label": "ಇತ್ತೀಚಿನ ಫೈಲ್‌ಗಳು",
   "recentFiles.unreadable": "Windows ನ ಇತ್ತೀಚಿನ ಐಟಂಗಳನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ",
-  "fileQuery.subfolders": "ಉಪಫೋಲ್ಡರ್‌ಗಳನ್ನು ಸೇರಿಸು"
+  "recentFiles.source": "ಕೊನೆಯದಾಗಿ ತೆರೆದವು ಎಂದು Windows ಪಟ್ಟಿ ಮಾಡುವ ಫೈಲ್‌ಗಳು",
+  "fileQuery.label": "ಫೈಲ್ ಹುಡುಕಾಟ",
+  "fileQuery.desc": "ನೀನು ಆಯ್ಕೆಮಾಡಿದ ಫೋಲ್ಡರ್‌ಗಳಲ್ಲಿ, ಪ್ರತಿ .pptx ನಂತಹ ಮಾದರಿಗೆ ಹೆಸರು ಹೊಂದುವ ಫೈಲ್‌ಗಳು",
+  "fileQuery.setup": "ಎಲ್ಲಿ ಹುಡುಕಬೇಕು ಮತ್ತು ಯಾವ ಫೈಲ್‌ಗಳನ್ನು ತೋರಿಸಬೇಕು ಎಂದು ಆಯ್ಕೆಮಾಡು",
+  "fileQuery.setup.folders": "ಹುಡುಕಬೇಕಾದ ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಆಯ್ಕೆಮಾಡು",
+  "fileQuery.setup.files": "*.pptx ನಂತೆ, ಯಾವ ಫೈಲ್‌ಗಳನ್ನು ತೋರಿಸಬೇಕೆಂದು ಹೇಳು",
+  "fileQuery.lookIn": "ಇಲ್ಲಿ ಹುಡುಕು",
+  "fileQuery.lookIn.empty": "ಇನ್ನೂ ಫೋಲ್ಡರ್ ಇಲ್ಲ",
+  "fileQuery.lookIn.add": "ಫೋಲ್ಡರ್ ಸೇರಿಸು…",
+  "fileQuery.files": "ಫೈಲ್‌ಗಳು",
+  "fileQuery.files.empty": "*.pptx ನಂತೆ, ಯಾವ ಫೈಲ್‌ಗಳನ್ನು ತೋರಿಸಬೇಕೆಂದು ಟೈಪ್ ಮಾಡು",
+  "fileQuery.files.invalid": "ಫೈಲ್ ಹೆಸರಿನಲ್ಲಿ \\ / : \" < > ಅಥವಾ | ಇರಬಾರದು",
+  "fileQuery.files.tooMany": "20 ಕ್ಕಿಂತ ಹೆಚ್ಚು ಮಾದರಿಗಳು ಇರಬಾರದು",
+  "fileQuery.files.tooLong": "400 ಕ್ಕಿಂತ ಹೆಚ್ಚು ಅಕ್ಷರಗಳು ಇರಬಾರದು",
+  "fileQuery.failed": "ಹುಡುಕಾಟ ವಿಫಲವಾಗಿದೆ",
+  "fileQuery.nothing": "ಹೊಂದುವ ಫೈಲ್ ಇಲ್ಲ",
+  "fileQuery.nothing.capped": "ಹುಡುಕಾಟ ಮಿತಿ ತಲುಪುವ ಮೊದಲು ಯಾವುದೂ ಹೊಂದಲಿಲ್ಲ",
+  "fileQuery.capped": "ಹುಡುಕಾಟ ಮಿತಿ ತಲುಪಿದೆ: ಇನ್ನೂ ಇರಬಹುದು",
+  "fileQuery.capped.tip": "ಹುಡುಕಾಟ 5,000 ಫೈಲ್‌ಗಳು ಅಥವಾ 20,000 ಫೋಲ್ಡರ್‌ಗಳಲ್ಲಿ ಮುಗಿಯುತ್ತದೆ. ಕಡಿಮೆ ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಆಯ್ಕೆಮಾಡು, ಅಥವಾ ಫೈಲ್‌ಗಳ ಹೆಸರನ್ನು ಇನ್ನಷ್ಟು ನಿಖರವಾಗಿ ನೀಡು.",
+  "fileQuery.more": {
+    "one": "ಇನ್ನೂ {count} ಫೈಲ್",
+    "other": "ಇನ್ನೂ {count} ಫೈಲ್‌ಗಳು"
+  },
+  "fileQuery.missing": {
+    "one": "{count} ಫೋಲ್ಡರ್ ಸಿಗಲಿಲ್ಲ",
+    "other": "{count} ಫೋಲ್ಡರ್‌ಗಳು ಸಿಗಲಿಲ್ಲ"
+  },
+  "fileQuery.missing.tip": "ಇದು ಹುಡುಕುವ ಒಂದು ಫೋಲ್ಡರ್ ಈಗ ಅಲ್ಲಿಲ್ಲ. ಈ ಫೈಲ್‌ಗಳು ಉಳಿದ ಫೋಲ್ಡರ್‌ಗಳಿಂದ ಬಂದಿವೆ.",
+  "fileQuery.subfolders": "ಉಪಫೋಲ್ಡರ್‌ಗಳನ್ನು ಸೇರಿಸು",
+  "folder.changedToday": {
+    "one": "ಇಂದು {files} ಬದಲಾಗಿದೆ",
+    "other": "ಇಂದು {files} ಬದಲಾಗಿವೆ"
+  },
+  "folder.empty": "ಈ ಫೋಲ್ಡರ್ ಖಾಲಿಯಾಗಿದೆ",
+  "folder.items": {
+    "one": "{items} ಐಟಂ",
+    "other": "{items} ಐಟಂಗಳು"
+  },
+  "folder.items.many": "{count}+ ಐಟಂಗಳು",
+  "folder.items.none": "ಖಾಲಿ",
+  "folder.choose": "ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡು",
+  "folder.notFound": "{folder} ಫೋಲ್ಡರ್ ಸಿಗಲಿಲ್ಲ",
+  "fileQuery.inFolder": "{files} · {folder}",
+  "fileQuery.inFolders": {
+    "one": "{count} ಫೋಲ್ಡರ್‌ನಲ್ಲಿ {files}",
+    "other": "{count} ಫೋಲ್ಡರ್‌ಗಳಲ್ಲಿ {files}"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint ಫೈಲ್‌ಗಳು",
+  "fileQuery.kind.excel": "Excel ಫೈಲ್‌ಗಳು",
+  "fileQuery.kind.word": "Word ಫೈಲ್‌ಗಳು",
+  "fileQuery.kind.pdf": "PDF ಫೈಲ್‌ಗಳು",
+  "fileQuery.kind.text": "ಪಠ್ಯ ಫೈಲ್‌ಗಳು",
+  "fileQuery.kind.jpg": "JPG ಫೈಲ್‌ಗಳು",
+  "fileQuery.kind.png": "PNG ಫೈಲ್‌ಗಳು",
+  "fileQuery.kind.other": "{extension} ಫೈಲ್‌ಗಳು",
+  "fileQuery.missing.one": "{folder} ಸಿಗಲಿಲ್ಲ"
 }

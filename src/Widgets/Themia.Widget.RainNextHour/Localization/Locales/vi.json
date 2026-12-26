@@ -1,5 +1,11 @@
 {
   "online.rain.label": "Mưa trong giờ tới",
   "online.rain.desc": "Khi nào mưa bắt đầu hoặc tạnh, theo từng {minutes} phút",
-  "online.rain.outdated": "Không có dự báo cho giờ tới"
+  "online.rain.outdated": "Không có dự báo cho giờ tới",
+  "rain.word": "Mưa",
+  "rain.dry": "Khô ráo",
+  "rain.dryForSpan": "Khô ráo trong {span}",
+  "rain.stopsIn": "Tạnh sau {span}",
+  "rain.startsIn": "Bắt đầu sau {span}",
+  "rain.orLonger": "{span} trở lên"
 }

@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "Dung lượng và hệ thống tệp của một ổ đĩa, kể cả ổ đã ánh xạ",
-  "drives.drive.label": "Ổ đĩa"
+  "drives.drive.label": "Ổ đĩa",
+  "drives.usbStick.label": "Ổ USB",
+  "drives.usbStick.desc": "Một ổ USB, thẻ nhớ hoặc ổ đĩa ngoài: dung lượng, có nút Đẩy ra",
+  "drives.networkDrive.label": "Ổ đĩa mạng",
+  "drives.networkDrive.desc": "Một ổ đĩa mạng đã ánh xạ: dung lượng, hoặc lý do không truy cập được",
+  "drives.nothingPlugged": "Chưa cắm gì",
+  "drives.noShare": "Không có ổ đĩa mạng",
+  "drives.first": "Ổ đầu tiên tìm thấy",
+  "drives.shows": "Hiển thị",
+  "drive.lead.free": "trống {space}",
+  "drive.context.of": "trên {space}",
+  "drive.used.alone": "đã dùng",
+  "drive.context.used": "đã dùng {space}"
 }

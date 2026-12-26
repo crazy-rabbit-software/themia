@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "တစ်စက္ကန့်လျှင် ဒစ်ခ် ဖတ်ရေးမှု",
-  "widgetsA.catalog.disk.label": "ဒစ်ခ်"
+  "widgetsA.catalog.disk.label": "ဒစ်ခ်",
+  "widgetsA.catalog.diskRead.description": "ဒရိုက်တစ်ခု၏ တစ်စက္ကန့်လျှင် ဖတ်မှု",
+  "widgetsA.catalog.diskRead.label": "ဒစ်ခ် ဖတ်မှု",
+  "widgetsA.catalog.diskWrite.description": "ဒရိုက်တစ်ခု၏ တစ်စက္ကန့်လျှင် ရေးမှု",
+  "widgetsA.catalog.diskWrite.label": "ဒစ်ခ် ရေးမှု",
+  "disk.readMark": "R",
+  "disk.writeMark": "W"
 }

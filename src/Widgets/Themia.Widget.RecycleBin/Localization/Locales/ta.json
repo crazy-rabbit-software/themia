@@ -5,5 +5,8 @@
     "other": "{count} உருப்படிகள்"
   },
   "recycleBin.emptyEllipsis": "மறுசுழற்சி தொட்டியைக் காலியாக்கு…",
-  "widgetsC.location.recycleBin": "மறுசுழற்சி தொட்டி"
+  "widgetsC.location.recycleBin": "மறுசுழற்சி தொட்டி",
+  "recycleBin.counting": "எண்ணுகிறது…",
+  "recycleBin.emptyWord": "காலி",
+  "recycleBin.short": "தொட்டி"
 }

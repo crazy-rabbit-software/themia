@@ -4,15 +4,16 @@
   "widgetsB.habits.dotDone": "{period}: 完了",
   "widgetsB.habits.dotNotDone": "{period}: 未完了",
   "widgetsB.habits.empty": "まだ習慣はありません",
+  "widgetsB.habits.emptyShort": "習慣なし",
   "widgetsB.habits.unavailable": "習慣は利用できません",
   "widgetsB.habits.unreadable": "習慣リストを読み取れませんでした",
   "widgetsB.habits.listDeleted": "この習慣リストは削除されました。\n編集モードで、このウィジェットのメニューからリストを選んでください。",
   "widgetsB.settings.habits.addList": "リストを追加",
   "widgetsB.settings.habits.customInterval": "カスタム間隔",
   "widgetsB.settings.habits.deleteQuestion": "このリストを削除しますか?",
-  "widgetsB.settings.habits.deleteEmpty": "\"{name}\" はこの PC から削除されます。",
+  "widgetsB.settings.habits.deleteEmpty": "「{name}」はこの PC から削除されます。",
   "widgetsB.settings.habits.deleteFull": {
-    "other": "\"{name}\" と {count} 個の習慣、その履歴がこの PC から削除されます。この操作は元に戻せません。"
+    "other": "「{name}」と {count} 個の習慣、その履歴がこの PC から削除されます。この操作は元に戻せません。"
   },
   "widgetsB.settings.habits.deleteList": "このリストを削除",
   "widgetsB.settings.habits.everyDay": "毎日",

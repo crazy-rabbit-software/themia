@@ -1,2 +1,10 @@
 {
+  "header.label": "Заголовок",
+  "header.desc": "Название над вашими виджетами",
+  "header.title": "Название",
+  "header.titleDefault": "Название",
+  "header.caption": "Подпись",
+  "header.icon": "Значок",
+  "header.noIcon": "Нет",
+  "header.sampleTitle": "Мой день"
 }

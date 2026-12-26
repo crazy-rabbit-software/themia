@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "アイコンを追加",
+  "iconGallery.hint": "アイコンをクリックまたはドラッグして追加",
+  "iconGallery.hintShort": "クリックまたはドラッグで追加",
+  "iconGallery.shortcut": "ショートカット",
+  "iconGallery.own": "ファイル、アプリ、Web サイト",
+  "iconGallery.drives": "ドライブ",
+  "iconGallery.devices": "デバイス",
+  "iconGallery.wifi": "Wi-Fi ネットワーク",
+  "iconGallery.adapters": "ネットワーク アダプター",
+  "iconGallery.placed": "このビューにあるもの",
+  "iconGallery.system": "システム",
+  "iconGallery.quickSettings": "クイック設定",
+  "iconGallery.power": "電源",
+  "iconGallery.weather": "天気",
+  "iconGallery.markets": "マーケット",
+  "iconGallery.calendarMail": "カレンダー、メール、連絡先",
+  "iconGallery.music": "音楽"
+}

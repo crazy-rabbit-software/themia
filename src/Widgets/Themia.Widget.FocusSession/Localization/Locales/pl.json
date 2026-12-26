@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "Długość",
   "panels.focus.quietLabel": "Włącz Nie przeszkadzać",
   "panels.focus.start": "Rozpocznij",
-  "panels.focus.windows": "Trwa sesja skupienia systemu Windows"
+  "panels.focus.windows": "Trwa sesja skupienia systemu Windows",
+  "focusSession.short": "Skupienie",
+  "focusSession.windowsShort": "Trwa w Windows",
+  "focusSession.ends": "Koniec {time}",
+  "focusSession.until": "Do {time}",
+  "focusSession.untilNotMuted": "Do {time}, bez wyciszenia",
+  "focusSession.notMuted": "Bez wyciszenia",
+  "focusSession.wouldEnd": "Koniec byłby o {time}"
 }

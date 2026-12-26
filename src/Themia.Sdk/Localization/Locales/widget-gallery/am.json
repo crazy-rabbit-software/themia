@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "የዊጀት ማዕከል",
+  "widgetGallery.categories": "ምድቦች",
+  "widgetGallery.results": "ውጤቶች",
+  "widgetGallery.hint": "ዊጀት ለማከል ጠቅ ያድርጉት ወይም ይጎትቱት",
+  "widgetGallery.hintShort": "ለማከል ጠቅ ያድርጉ ወይም ይጎትቱ",
+  "widgetGallery.cards": "ካርዶች",
+  "widgetGallery.edit": "ማዕከሉን አርትዕ",
+  "widgetGallery.editDone": "ማርትዕ ጨርስ",
+  "widgetGallery.editSave": "አስቀምጥ",
+  "widgetGallery.editUndo": "ቀልብስ",
+  "widgetGallery.editRedo": "ድገም",
+  "widgetGallery.editAddColumn": "ዓምድ አክል",
+  "widgetGallery.editRemoveColumn": "ዓምድ አስወግድ",
+  "widgetGallery.editColumnEdge": "የዓምዱን ስፋት ለማዘጋጀት ይጎትቱ",
+  "widgetGallery.editColumnWidth": "የዓምድ ስፋት በብሎኮች",
+  "widgetGallery.editNarrower": "በአንድ ብሎክ አጥብብ",
+  "widgetGallery.editWider": "በአንድ ብሎክ አስፋ",
+  "widgetGallery.editBlocks": {
+    "one": "{count} ብሎክ",
+    "other": "{count} ብሎኮች"
+  },
+  "widgetGallery.editAddSection": "ክፍል አክል",
+  "widgetGallery.editRemoveSection": "ክፍል አስወግድ",
+  "widgetGallery.editSectionUp": "ክፍሉን ወደ ላይ አንቀሳቅስ",
+  "widgetGallery.editSectionDown": "ክፍሉን ወደ ታች አንቀሳቅስ",
+  "widgetGallery.editTitle": "የክፍል ርዕስ",
+  "widgetGallery.editAddWidget": "ዊጀት አክል",
+  "widgetGallery.editRemoveWidget": "ዊጀት አስወግድ",
+  "widgetGallery.editResize": "መጠን ለመቀየር ይጎትቱ",
+  "widgetGallery.editNotPlaced": "እስካሁን አልተቀመጡም",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} ትር አልተቀመጠም",
+    "other": "{count} ትሮች አልተቀመጡም"
+  },
+  "widgetGallery.editSaved": "ተቀምጧል",
+  "widgetGallery.editNoSource": "የምንጭ ኮዱ በዚህ ፒሲ ላይ የለም"
+}

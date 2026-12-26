@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "Ngoài giờ",
+  "stocks.menu.useTyped": "Dùng “{symbol}”",
   "stocks.setup": "Chọn một mã",
   "stocks.tab.symbols": "Mã",
   "stocks.timeframe": "Khung thời gian",

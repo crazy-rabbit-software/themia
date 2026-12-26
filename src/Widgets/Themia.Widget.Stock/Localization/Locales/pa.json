@@ -1,9 +1,21 @@
 {
   "online.rates.desc": "ਯੂਰਪੀ ਕੇਂਦਰੀ ਬੈਂਕ ਦੀਆਂ ਹਵਾਲਾ ਦਰਾਂ",
   "online.rates.fixTooltip": "ਯੂਰਪੀ ਕੇਂਦਰੀ ਬੈਂਕ ਦੀਆਂ {date} ਦੀਆਂ ਹਵਾਲਾ ਦਰਾਂ",
+  "stocks.currency.own": "ਸਟਾਕ ਦੀ ਆਪਣੀ",
+  "stocks.preset.stock.desc": "ਕਿਸੇ ਸਟਾਕ ਜਾਂ ਕੌਇਨ ਦਾ ਭਾਅ ਅਤੇ ਇਸਦਾ ਇਤਿਹਾਸ",
+  "stocks.rate.inverse": "1 {code} = {rate} {quote}",
+  "stocks.rate.pair": "{code} ਤੋਂ {quote}",
+  "stocks.rate.same": "{ago} ਜਿੰਨਾ ਹੀ",
+  "stocks.shows": "ਦਿਖਾਉਂਦਾ ਹੈ",
+  "stocks.shows.exchangeRate": "ਵਟਾਂਦਰਾ ਦਰ",
+  "stocks.shows.stock": "ਸਟਾਕ",
+  "stocks.span.hours": "24 ਘੰਟੇ",
+  "stocks.span.in": "{period} ਵਿੱਚ",
+  "stocks.span.today": "ਅੱਜ",
+  "stocks.span.yesterday": "ਕੱਲ੍ਹ",
   "widget.stocks.label": "ਸਟਾਕ",
   "widgetsA.catalog.stocks.description": "ਟਿਕਰ ਅਤੇ ਕ੍ਰਿਪਟੋ, ਸਪਾਰਕਲਾਈਨ ਨਾਲ",
-  "widgetsC.stocks.holding.amount": "{amount} ਕੋਲ",
+  "widgetsC.stocks.holding.amount": "{amount} ਤੁਹਾਡੇ ਕੋਲ",
   "widgetsC.stocks.phaseTooltip": "{phase}। {zone}",
   "widgetsC.stocks.settings.holding.label": "ਮਾਲਕੀ ਵਾਲੇ ਸ਼ੇਅਰ"
 }

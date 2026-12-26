@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "Tage · Std. · Min. · Sek.",
   "widgetsA.countdown.fullDateTime": "{date} um {time}",
   "widgetsA.countdown.justNow": "gerade eben",
+  "widgetsA.countdown.menu.date": "Datum",
+  "widgetsA.countdown.menu.nameTooLong": "Höchstens {max} Zeichen",
+  "widgetsA.countdown.menu.time": "Uhrzeit",
   "widgetsA.countdown.settings.format.label": "Format",
   "widgetsA.countdown.settings.name.label": "Name",
   "widgetsA.countdown.untitled": "Ohne Titel"

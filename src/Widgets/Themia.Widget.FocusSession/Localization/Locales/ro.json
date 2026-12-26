@@ -5,5 +5,12 @@
   "panels.focus.lengthLabel": "Durată",
   "panels.focus.quietLabel": "Activează Nu deranja",
   "panels.focus.start": "Pornește",
-  "panels.focus.windows": "O sesiune de concentrare Windows este activă"
+  "panels.focus.windows": "O sesiune de concentrare Windows este activă",
+  "focusSession.short": "Concentrare",
+  "focusSession.windowsShort": "Activă în Windows",
+  "focusSession.ends": "Se termină la {time}",
+  "focusSession.until": "Până la {time}",
+  "focusSession.untilNotMuted": "Până la {time}, cu sunet",
+  "focusSession.notMuted": "Cu sunet",
+  "focusSession.wouldEnd": "S-ar termina la {time}"
 }

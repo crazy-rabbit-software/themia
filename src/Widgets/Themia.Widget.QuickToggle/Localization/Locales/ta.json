@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "விரைவு அமைப்பு",
+  "toggles.kind.desc": "Windows இன் விரைவு அமைப்புகளில் ஒன்றை இருக்கும் இடத்திலேயே மாற்றும்",
+  "toggles.target.label": "மாற்றுவது",
   "toggles.wifi.label": "Wi-Fi இயக்கு/முடக்கு",
   "toggles.wifi.desc": "Wi-Fi ரேடியோவை இயக்கும் அல்லது முடக்கும்",
   "toggles.bluetooth.label": "புளூடூத் இயக்கு/முடக்கு",

@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "Период",
+  "weatherGraph.windowHours": "Часов: {count}",
+  "weatherGraph.windowDays": "Дней: {count}",
+  "groups.recipe.weatherGraphs": "Графики погоды",
+  "groups.recipe.weatherGraphsAbout": "Температура, дождь и УФ-индекс по часам"
 }

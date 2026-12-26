@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "ఖాళీ వీక్షణ",
+  "viewTemplates.emptyAbout": "ఇంకా విడ్జెట్‌లు లేవు. మీరే నింపండి.",
+  "viewTemplates.focus": "ఫోకస్",
+  "viewTemplates.focusAbout": "గడియారం, ఫోకస్ సెషన్, మీ పనులు మరియు ఒక గమనిక.",
+  "viewTemplates.day": "నా రోజు",
+  "viewTemplates.dayAbout": "తదుపరి ఈవెంట్, ఈ రోజు ఈవెంట్‌లు, మెయిల్ మరియు పనులు.",
+  "viewTemplates.pc": "ఈ PC",
+  "viewTemplates.pcAbout": "ప్రాసెసర్, గ్రాఫిక్స్, మెమరీ, డ్రైవ్‌లు మరియు అత్యంత బిజీగా ఉన్న యాప్‌లు.",
+  "viewTemplates.weather": "వాతావరణం",
+  "viewTemplates.weatherAbout": "ఇప్పుడు, తదుపరి గంట, రాబోయే రోజులు, సూర్యుడు, చంద్రుడు మరియు గాలి.",
+  "viewTemplates.music": "సంగీతం",
+  "viewTemplates.musicAbout": "ప్లే అవుతున్నది, దాని ధ్వని చిత్రం మరియు ప్రతి యాప్ వాల్యూమ్.",
+  "viewTemplates.news": "వార్తలు మరియు స్టాక్‌లు",
+  "viewTemplates.newsAbout": "ఒక వార్తా ఫీడ్, మూడు స్టాక్‌లు మరియు ఒక సూక్తి.",
+  "viewTemplates.files": "ఫైల్‌లు",
+  "viewTemplates.filesAbout": "డౌన్‌లోడ్‌లు, ఇటీవలి ఫైల్‌లు, క్లిప్‌బోర్డ్ మరియు డ్రైవ్‌లు."
+}

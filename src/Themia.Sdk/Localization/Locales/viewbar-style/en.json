@@ -1,15 +1,5 @@
 {
   "$comment": "[S-5400] [S-5405] [S-13400] The view bar's type (its style: Inline, Select, Dots, Previous and next, One button) and labels, and the buttons' tooltips.",
-  "$englishOnly": [
-    "shell.viewBar.typeDots",
-    "shell.viewBar.typeArrows",
-    "shell.viewBar.typeCycle",
-    "shell.viewBar.previous",
-    "shell.viewBar.next",
-    "shell.viewBar.previousTip",
-    "shell.viewBar.nextTip",
-    "shell.viewBar.cycleTip"
-  ],
   "barMenus.viewBar.type": "Type",
   "barMenus.viewBar.labels": "Labels",
   "shell.viewBar.typeInline": "Inline",

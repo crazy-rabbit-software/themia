@@ -1,4 +1,5 @@
 {
+  "online.rates.menu.find": "ค้นหาสกุลเงิน",
   "online.rates.missing": "ไม่ได้เผยแพร่",
   "online.rates.settings.base.label": "สกุลเงินหลัก",
   "online.rates.settings.base.region": "Windows ({code})",

@@ -1,0 +1,24 @@
+{
+  "schedule.allDay": "종일",
+  "schedule.birthday": "{name}의 생일",
+  "schedule.calendar": "{name} 캘린더",
+  "schedule.days": {
+    "other": "{count}일"
+  },
+  "schedule.doneAt": "{time}에 완료",
+  "schedule.ended": "종료됨",
+  "schedule.events": {
+    "other": "일정 {count}개"
+  },
+  "schedule.free": "{time} 비어 있음",
+  "schedule.freeUntil": "{time}까지 비어 있음",
+  "schedule.in": "{duration} 후",
+  "schedule.join": "참가",
+  "schedule.left": "{count}개 남음",
+  "schedule.now": "지금",
+  "schedule.nowLeft": "지금, {time} 남음",
+  "schedule.overlaps": "겹침",
+  "schedule.overlapsShort": "겹침",
+  "schedule.turns": "{name} {age}세 생일",
+  "schedule.until": "{day}까지"
+}

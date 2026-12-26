@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "Hannun jari",
   "widgetPrefs.updates.feeds": "Labarai",
   "widgetPrefs.updates.accounts": "Imel, kalanda da ayyuka",
+  "widgetPrefs.updates.allWeather": "Duk widget na yanayi",
+  "widgetPrefs.updates.allMarkets": "Duk widget na hannun jari",
+  "widgetPrefs.updates.allFeeds": "Duk widget na ciyarwar labarai",
+  "widgetPrefs.updates.allAccounts": "Duk widget na imel, kalanda da ayyuka",
   "widgetPrefs.updates.everyHours": {
     "one": "Kowace awa {count}",
     "other": "Kowace awa {count}"

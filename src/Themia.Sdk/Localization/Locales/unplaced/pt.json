@@ -1,0 +1,9 @@
+{
+  "unplaced.page.name": "Ícones não posicionados",
+  "unplaced.page.title": "Fora de {view}",
+  "unplaced.page.search": "Pesquisar ícones",
+  "unplaced.badge": {
+    "one": "{count} ícone da área de trabalho não está nesta visualização",
+    "other": "{count} ícones da área de trabalho não estão nesta visualização"
+  }
+}

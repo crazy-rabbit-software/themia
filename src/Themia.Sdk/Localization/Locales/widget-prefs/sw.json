@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "Hisa",
   "widgetPrefs.updates.feeds": "Milisho ya habari",
   "widgetPrefs.updates.accounts": "Barua, kalenda na kazi",
+  "widgetPrefs.updates.allWeather": "Wijeti zote za hali ya hewa",
+  "widgetPrefs.updates.allMarkets": "Wijeti zote za hisa",
+  "widgetPrefs.updates.allFeeds": "Wijeti zote za milisho ya habari",
+  "widgetPrefs.updates.allAccounts": "Wijeti zote za barua, kalenda na kazi",
   "widgetPrefs.updates.everyHours": {
     "one": "Kila saa {count}",
     "other": "Kila saa {count}"

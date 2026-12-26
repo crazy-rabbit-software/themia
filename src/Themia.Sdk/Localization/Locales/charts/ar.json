@@ -1,0 +1,8 @@
+{
+  "chart.graph": "الرسم البياني",
+  "chart.type": "نوع الرسم البياني",
+  "chart.type.area": "مساحة",
+  "chart.type.line": "خط",
+  "chart.type.bars": "أشرطة",
+  "chart.type.candles": "شموع"
+}

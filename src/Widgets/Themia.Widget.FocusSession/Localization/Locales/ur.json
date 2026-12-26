@@ -3,7 +3,14 @@
   "panels.focus.end": "سیشن ختم کریں",
   "panels.focus.label": "فوکس سیشن",
   "panels.focus.lengthLabel": "دورانیہ",
-  "panels.focus.quietLabel": "پریشان نہ کریں آن کریں",
+  "panels.focus.quietLabel": "“پریشان نہ کریں” آن کریں",
   "panels.focus.start": "شروع کریں",
-  "panels.focus.windows": "Windows کا فوکس سیشن جاری ہے"
+  "panels.focus.windows": "Windows کا فوکس سیشن جاری ہے",
+  "focusSession.short": "فوکس",
+  "focusSession.windowsShort": "Windows میں آن",
+  "focusSession.ends": "{time} پر ختم",
+  "focusSession.until": "{time} تک",
+  "focusSession.untilNotMuted": "{time} تک، خاموش نہیں",
+  "focusSession.notMuted": "خاموش نہیں",
+  "focusSession.wouldEnd": "{time} پر ختم ہوگا"
 }

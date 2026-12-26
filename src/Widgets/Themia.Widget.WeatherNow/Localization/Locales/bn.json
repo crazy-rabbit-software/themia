@@ -1,6 +1,7 @@
 {
   "widget.weatherCurrent.label": "আবহাওয়ার সারাংশ",
   "widgetsA.catalog.weather.description": "আপনার এলাকার আবহাওয়া",
+  "weatherNow.title": "আবহাওয়া",
   "weatherNow.feelsLike": "অনুভূত",
   "weatherNow.wind": "বাতাস",
   "weatherNow.humidity": "আর্দ্রতা",

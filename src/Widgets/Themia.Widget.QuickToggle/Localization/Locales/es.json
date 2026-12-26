@@ -1,4 +1,7 @@
 {
+  "toggles.kind.label": "Ajuste rápido",
+  "toggles.kind.desc": "Cambia uno de los ajustes rápidos de Windows sin salir del escritorio",
+  "toggles.target.label": "Cambia",
   "toggles.wifi.label": "Wi-Fi activado/desactivado",
   "toggles.wifi.desc": "Activa o desactiva la radio Wi-Fi",
   "toggles.bluetooth.label": "Bluetooth activado/desactivado",
@@ -24,5 +27,5 @@
   "toggles.doNotDisturb.label": "No molestar activado/desactivado",
   "toggles.doNotDisturb.desc": "Retiene los avisos de notificación",
   "toggles.gameMode.label": "Modo de juego activado/desactivado",
-  "toggles.gameMode.desc": "Deja que Windows dé prioridad al juego que juegas"
+  "toggles.gameMode.desc": "Deja que Windows dé prioridad al juego al que juegas"
 }

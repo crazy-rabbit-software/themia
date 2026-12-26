@@ -9,8 +9,17 @@
   "folderMenu.share": "Sdílet",
   "folder.properties": "Vlastnosti",
   "widgetsB.folder.freeUpSpace": "Uvolnit místo",
-  "widgetsB.folder.keepOnDevice": "Vždy ponechat v tomto zařízení",
+  "widgetsB.folder.keepOnDevice": "Vždy zachovat na tomto zařízení",
   "widgetsB.folder.moreOptions": "Zobrazit další možnosti",
   "widgetsB.folder.new": "Nový",
-  "ctxMenu.folder": "Složka"
+  "ctxMenu.folder": "Složka",
+  "shell.menu.editMode": "Režim úprav",
+  "desktop.menu.pasteShortcut": "Vložit zástupce",
+  "desktop.drop.copy": "Kopírovat sem",
+  "desktop.drop.move": "Přesunout sem",
+  "desktop.drop.shortcuts": "Vytvořit zde zástupce",
+  "desktop.menu.newShortcut": "Zástupce",
+  "desktop.menu.displaySettings": "Nastavení zobrazení",
+  "desktop.menu.personalise": "Přizpůsobit",
+  "desktop.menu.openInTerminal": "Otevřít v Terminálu"
 }

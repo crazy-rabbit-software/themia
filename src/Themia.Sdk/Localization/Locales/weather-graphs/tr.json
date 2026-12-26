@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "Zaman aralığı",
+  "weatherGraph.windowHours": "{count} saat",
+  "weatherGraph.windowDays": "{count} gün",
+  "groups.recipe.weatherGraphs": "Hava durumu grafikleri",
+  "groups.recipe.weatherGraphsAbout": "Saat saat sıcaklık, yağmur ve UV"
 }

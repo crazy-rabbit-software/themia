@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "Bağdaştırıcı",
+  "networkAdapter.automatic": "Otomatik",
+  "networkAdapter.notConnected": "{adapter} (bağlı değil)",
+  "networkAdapter.gone": "{adapter} bağlı değil",
+  "networkAdapter.goneUnnamed": "Seçilen bağdaştırıcı bağlı değil",
+  "networkAdapter.unnamed": "Bağdaştırıcı"
+}

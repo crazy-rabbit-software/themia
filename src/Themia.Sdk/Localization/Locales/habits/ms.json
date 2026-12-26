@@ -4,6 +4,7 @@
   "widgetsB.habits.dotDone": "{period}: selesai",
   "widgetsB.habits.dotNotDone": "{period}: belum selesai",
   "widgetsB.habits.empty": "Belum ada tabiat",
+  "widgetsB.habits.emptyShort": "Tiada tabiat",
   "widgetsB.habits.unavailable": "Tabiat tidak tersedia",
   "widgetsB.habits.unreadable": "Senarai tabiat tidak dapat dibaca",
   "widgetsB.habits.listDeleted": "Senarai tabiat ini telah dipadam.\nPilih senarai pada menu widget ini dalam mod edit.",

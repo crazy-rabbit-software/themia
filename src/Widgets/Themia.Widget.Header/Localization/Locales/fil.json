@@ -1,2 +1,10 @@
 {
+  "header.label": "Header",
+  "header.desc": "Isang pamagat sa itaas ng iyong mga widget",
+  "header.title": "Pamagat",
+  "header.titleDefault": "Pamagat",
+  "header.caption": "Caption",
+  "header.icon": "Icon",
+  "header.noIcon": "Wala",
+  "header.sampleTitle": "Araw ko"
 }

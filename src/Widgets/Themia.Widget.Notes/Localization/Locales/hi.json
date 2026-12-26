@@ -2,9 +2,15 @@
   "common.cut": "काटें",
   "common.paste": "चिपकाएँ",
   "notes.deleteTitle": "नोट हटाएँ",
+  "notes.deleted": "यह नोट हटा दिया गया",
+  "notes.deletedShort": "हटाया गया",
+  "notes.edited": "{when} संपादित",
+  "notes.editedYesterday": "बीते कल संपादित",
+  "notes.notSavedTrying": "सहेजा नहीं गया, फिर से प्रयास जारी",
   "notes.namePlaceholder": "नोट का शीर्षक",
   "notes.newName": "नया नोट",
   "notes.newNote": "नया नोट",
+  "notes.openLink": "लिंक खोलें",
   "notes.placeholder": "अपने नोट्स यहाँ लिखें...",
   "widget.notes.fmt.bold": "बोल्ड",
   "widget.notes.fmt.bullet": "बुलेट सूची",
@@ -23,12 +29,22 @@
   "widgetsC.notes.editor.headingTip": "शीर्षक (H1, H2, H3, मुख्य भाग)",
   "widgetsC.notes.editor.redo": "फिर से करें",
   "widgetsC.notes.editor.undo": "पूर्ववत करें",
+  "widgetsC.notes.moreOptions": "और विकल्प",
   "widgetsC.notes.renameEllipsis": "नाम बदलें…",
   "widgetsC.notes.settings.clear.confirmBody": "इसमें लिखा सब कुछ हटा दिया जाएगा। इसे पूर्ववत नहीं किया जा सकता।",
+  "widgetsC.notes.settings.clear.nothing": "नोट खाली है",
   "widgetsC.notes.settings.clear.label": "नोट साफ़ करें",
   "widgetsC.notes.settings.noNotes": "इस PC पर अभी कोई नोट नहीं।",
   "widgetsC.notes.settings.note": "नोट",
   "widgetsC.notes.settings.shownDeleted": "यह विजेट जो नोट दिखाता था, वह हटा दिया गया। कोई दूसरा चुनें, या नया बनाएँ।",
   "widgetsC.notes.unavailable": "नोट्स उपलब्ध नहीं हैं।",
-  "widgetsC.notes.unreadable": "यह नोट पढ़ा नहीं जा सका।"
+  "widgetsC.notes.unreadable": "यह नोट पढ़ा नहीं जा सका।",
+  "notes.left": {
+    "one": "{count} बाकी",
+    "other": "{count} बाकी"
+  },
+  "notes.head.count": {
+    "one": "{count} नोट",
+    "other": "{count} नोट"
+  }
 }

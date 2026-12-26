@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "Ruimte en bestandssysteem van één station, ook toegewezen stations",
-  "drives.drive.label": "Station"
+  "drives.drive.label": "Station",
+  "drives.usbStick.label": "USB-stick",
+  "drives.usbStick.desc": "Eén USB-stick, kaart of externe schijf: de ruimte, met Uitwerpen",
+  "drives.networkDrive.label": "Netwerkstation",
+  "drives.networkDrive.desc": "Eén gekoppeld netwerkstation: de ruimte, of waarom het niet bereikbaar is",
+  "drives.nothingPlugged": "Niets aangesloten",
+  "drives.noShare": "Geen netwerkstation",
+  "drives.first": "Het eerste dat er is",
+  "drives.shows": "Toont",
+  "drive.lead.free": "{space} vrij",
+  "drive.context.of": "van {space}",
+  "drive.used.alone": "gebruikt",
+  "drive.context.used": "{space} gebruikt"
 }

@@ -1,4 +1,8 @@
 {
+  "volume.noOutput": "Hakuna towe",
+  "volume.notAvailable": "Haipatikani",
+  "volume.notConnected": "Haijaunganishwa",
+  "volume.sound": "Sauti",
   "widget.volume.label": "Sauti",
   "widgetsA.catalog.volume.description": "Kiwango kikuu cha sauti na kunyamazisha",
   "widgetsC.volume.noDevice": "Hakuna kifaa cha kutoa sauti",
@@ -6,11 +10,14 @@
   "widgetsC.volume.settings.allow.label": "Ruhusu mabadiliko",
   "widgetsC.volume.settings.keysNote": "Bofya kigae, kisha tumia vitufe vya mishale au + na −; M hunyamazisha.",
   "widgetsC.volume.unavailable": "Sauti haipatikani",
+  "brightness.noScreen": "Hakuna skrini",
+  "brightness.noScreenToDim": "Hakuna skrini ya kufifisha",
+  "brightness.screen": "Skrini",
   "panels.brightness.all": "Skrini zote",
   "panels.brightness.desc": "Kitelezi kimoja cha mwangaza wa onyesho",
   "panels.brightness.label": "Mwangaza",
-  "panels.brightness.none": "Hakuna mwangaza wa onyesho wa kuweka",
-  "panels.brightness.own": "Skrini iliyopo tu",
-  "panels.brightness.ownNone": "Mwangaza wa onyesho hili hauwezi kuwekwa",
+  "panels.brightness.none": "Hakuna skrini hapa inayoweza kufifishwa",
+  "panels.brightness.own": "Skrini ya wijeti hii tu",
+  "panels.brightness.ownNone": "Skrini hii haiwezi kufifishwa",
   "panels.brightness.screensLabel": "Skrini zinazofifishwa"
 }

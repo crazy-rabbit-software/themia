@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "Ordner auswählen",
+  "gallery.choosePicture": "Bild auswählen",
+  "gallery.count": {
+    "one": "{count} Bild",
+    "other": "{count} Bilder"
+  },
   "gallery.folderLabel": "Ordner",
   "gallery.imageLabel": "Bild",
   "gallery.modeMany": "Viele Bilder",
   "gallery.modeOne": "Ein Bild",
+  "gallery.openOnBing": "Auf Bing öffnen",
   "gallery.recursiveLabel": "Unterordner einbeziehen",
   "gallery.sourceLabel": "Quelle",
   "widget.gallery.label": "Galerie",

@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "Rien de branché"
+  "drives.nothing": "Rien de branché",
+  "drives.head.almostFull": {
+    "one": "{count} presque plein",
+    "other": "{count} presque pleins"
+  },
+  "drives.head.full": {
+    "one": "{count} plein",
+    "other": "{count} pleins"
+  },
+  "drives.row.free": "{space} libres",
+  "drives.row.full": "{percent} utilisés",
+  "drives.row.disc": "Disque, {size}",
+  "drives.row.reading": "Lecture {rate}",
+  "drives.row.writing": "Écriture {rate}",
+  "drives.col.full": "Utilisé",
+  "drives.col.size": "Taille",
+  "drives.list.label": "Lecteurs",
+  "drives.list.desc": "Les disques et supports optiques du PC, chacun avec son espace",
+  "drives.list.none": "Aucun lecteur à afficher",
+  "drives.list.short": "Aucun lecteur",
+  "drives.sticks.label": "Clés USB",
+  "drives.sticks.desc": "Toutes les clés USB, cartes et disques externes branchés, avec Éjecter",
+  "drives.shares.label": "Lecteurs réseau",
+  "drives.shares.desc": "Tous les lecteurs réseau connectés, avec leur espace ou pourquoi ils sont injoignables",
+  "drives.shares.none": "Aucun lecteur réseau",
+  "drives.shows": "Affiche"
 }

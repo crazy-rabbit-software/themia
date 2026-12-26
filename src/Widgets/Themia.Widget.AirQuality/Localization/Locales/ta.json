@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "காற்றுத் தரக் குறியீடும் அதன் நிலையும்",
+  "online.air.index.eu": "EU குறியீடு",
+  "online.air.index.us": "US குறியீடு",
   "online.air.label": "காற்றின் தரம்",
-  "online.air.settings.index.auto": "தானியங்கு: ஐரோப்பாவில் ஐரோப்பியக் குறியீடு",
+  "online.air.settings.index.auto": "தானியங்கு (இடத்தைப் பொறுத்து)",
   "online.air.settings.index.european": "ஐரோப்பிய (EAQI)",
   "online.air.settings.index.label": "குறியீடு",
-  "online.air.settings.index.us": "US (AQI)"
+  "online.air.settings.index.us": "US (AQI)",
+  "online.air.short": "காற்று"
 }

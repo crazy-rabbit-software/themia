@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "ਚਾਰਜ ਪੱਧਰ",
-  "widget.battery.label": "ਬੈਟਰੀ"
+  "widget.battery.label": "ਬੈਟਰੀ",
+  "battery.lead.left": "{time} ਬਾਕੀ",
+  "battery.lead.toFull": "ਪੂਰੀ ਹੋਣ ਵਿੱਚ {time}",
+  "battery.context.lastsUntil": "{time} ਤੱਕ ਚੱਲੇਗੀ",
+  "battery.context.until": "{time} ਤੱਕ",
+  "battery.context.fullAt": "{time} ਵਜੇ ਪੂਰੀ",
+  "battery.context.full": "ਪੂਰੀ {time}",
+  "battery.small.fullIn": "{time} ਵਿੱਚ ਪੂਰੀ",
+  "battery.state.pluggedIn": "ਪਲੱਗ ਲੱਗਿਆ",
+  "battery.aside.used": "{percent} ਵਰਤੀ",
+  "battery.aside.gained": "{percent} ਵਧੀ"
 }

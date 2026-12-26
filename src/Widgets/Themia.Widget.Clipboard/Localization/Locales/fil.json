@@ -1,5 +1,9 @@
 {
   "clipboard.clearHistory": "I-clear ang history",
+  "clipboard.head.entries": {
+    "one": "{count} item",
+    "other": "{count} item"
+  },
   "widgetsA.catalog.clipboard.description": "Ang mga kinopya mo kamakailan",
   "widgetsA.catalog.clipboard.label": "Clipboard",
   "widgetsA.clipboard.clearConfirm.body": "Makakalimutan ang lahat sa listahang ito. Hindi na ito maa-undo, at hindi nito binabago ang kasalukuyang laman ng clipboard.",

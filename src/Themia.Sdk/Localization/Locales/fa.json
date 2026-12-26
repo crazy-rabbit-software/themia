@@ -100,7 +100,7 @@
   "settings.style.startupAnim.hyperspace": "ابرفضا",
   "settings.style.startupAnim.hacker": "هکر",
   "settings.style.borderWidth.label": "پهنای حاشیه",
-  "settings.style.solid": "توپر",
+  "settings.style.solid": "ممتد",
   "settings.style.dashed": "خط‌چین",
   "settings.style.dotted": "نقطه‌چین",
   "settings.style.none": "هیچ‌کدام",
@@ -177,7 +177,7 @@
   "folder.cloudPinned": "همیشه در این دستگاه در دسترس",
   "folder.selectAll": "انتخاب همه",
   "folder.colName": "نام",
-  "folder.openInExplorer": "باز کردن در مرورگر فایل",
+  "folder.openInExplorer": "باز کردن در کاوشگر فایل",
   "folder.showExtMenu": "نمایش پسوند فایل‌ها",
   "shortcut.kindApp": "برنامه",
   "shortcut.kindFolder": "پوشه",
@@ -222,5 +222,13 @@
   "shortcut.copyUrl": "کپی URL",
   "shortcut.editLayoutMenu": "ویرایش چیدمان…",
   "recycleBin.emptyEllipsis": "خالی کردن سطل بازیافت…",
-  "widgetsC.shortcuts.menu.openLayout": "باز کردن چیدمان"
+  "widgetsC.shortcuts.menu.openLayout": "باز کردن چیدمان",
+  "common.copied": "کپی شد",
+  "common.cutDone": "بریده شد",
+  "common.windows": "Windows",
+  "stocks.marketOpen": "بازار باز است",
+  "screentime.cfg.allWidgets": "همه ویجت‌های زمان استفاده",
+  "desktop.menu.properties": "ویژگی‌ها…",
+  "readings.style.bar": "نوار پیشرفت",
+  "facts.with": "{fact}، {more}"
 }

@@ -4,6 +4,7 @@
   "quote.shuffle": "Changanya",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "Onyesha nukuu nyingine",
+  "widgetsC.quote.menu.author": "Mwandishi…",
   "widgetsC.quote.settings.quotes": "Nukuu",
   "widgetsC.quote.settings.emptyList": "Hakuna nukuu zilizobaki. Wijeti itasema hivyo hadi moja iongezwe.",
   "widgetsC.quote.settings.add.title": "Ongeza nukuu",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "Changanya upya",
   "widgetsC.quote.settings.cadence.manual": "Kwa kubofya tu",
   "widgetsC.quote.settings.cadence.hourly": "Kila saa",
-  "widgetsC.quote.settings.cadence.daily": "Kila siku"
+  "widgetsC.quote.settings.cadence.daily": "Kila siku",
+  "quote.copy": "Nakili nukuu",
+  "quote.none": "Hakuna nukuu"
 }

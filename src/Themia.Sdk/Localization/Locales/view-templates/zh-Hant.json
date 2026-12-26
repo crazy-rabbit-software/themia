@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "空白檢視",
+  "viewTemplates.emptyAbout": "尚無小工具。由您自行加入。",
+  "viewTemplates.focus": "專注",
+  "viewTemplates.focusAbout": "時鐘、專注工作階段、您的工作和一則筆記。",
+  "viewTemplates.day": "我的一天",
+  "viewTemplates.dayAbout": "下一個活動、當天的活動、郵件和工作。",
+  "viewTemplates.pc": "本機",
+  "viewTemplates.pcAbout": "處理器、顯示卡、記憶體、磁碟機和最忙碌的應用程式。",
+  "viewTemplates.weather": "天氣",
+  "viewTemplates.weatherAbout": "目前、未來一小時、未來幾天、太陽、月亮和空氣。",
+  "viewTemplates.music": "音樂",
+  "viewTemplates.musicAbout": "正在播放的內容、聲音的圖形，以及每個應用程式的音量。",
+  "viewTemplates.news": "新聞和股票",
+  "viewTemplates.newsAbout": "一個新聞摘要、三檔股票和一則名言。",
+  "viewTemplates.files": "檔案",
+  "viewTemplates.filesAbout": "下載、最近的檔案、剪貼簿和磁碟機。"
+}

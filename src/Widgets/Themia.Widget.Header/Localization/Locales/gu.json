@@ -1,2 +1,10 @@
 {
+  "header.label": "મથાળું",
+  "header.desc": "તમારાં વિજેટની ઉપર શીર્ષક",
+  "header.title": "શીર્ષક",
+  "header.titleDefault": "શીર્ષક",
+  "header.caption": "ઉપશીર્ષક",
+  "header.icon": "આઇકન",
+  "header.noIcon": "કોઈ નહીં",
+  "header.sampleTitle": "મારો દિવસ"
 }

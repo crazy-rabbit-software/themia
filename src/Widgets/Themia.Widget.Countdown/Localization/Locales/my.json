@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "ရက် · နာရီ · မိနစ် · စက္ကန့်",
   "widgetsA.countdown.fullDateTime": "{date} {time} တွင်",
   "widgetsA.countdown.justNow": "ယခုလေးတင်",
+  "widgetsA.countdown.menu.date": "ရက်စွဲ",
+  "widgetsA.countdown.menu.nameTooLong": "အများဆုံး စာလုံး {max} လုံး",
+  "widgetsA.countdown.menu.time": "အချိန်",
   "widgetsA.countdown.settings.format.label": "ပုံစံ",
   "widgetsA.countdown.settings.name.label": "အမည်",
   "widgetsA.countdown.untitled": "အမည်မဲ့"

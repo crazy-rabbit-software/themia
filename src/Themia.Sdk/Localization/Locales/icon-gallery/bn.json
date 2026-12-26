@@ -1,0 +1,19 @@
+{
+  "iconGallery.add": "আইকন যোগ করুন",
+  "iconGallery.hint": "যোগ করতে একটি আইকনে ক্লিক করুন বা টেনে আনুন",
+  "iconGallery.hintShort": "যোগ করতে ক্লিক করুন বা টানুন",
+  "iconGallery.shortcut": "শর্টকাট",
+  "iconGallery.own": "ফাইল, অ্যাপ বা ওয়েবসাইট",
+  "iconGallery.drives": "ড্রাইভ",
+  "iconGallery.devices": "ডিভাইস",
+  "iconGallery.wifi": "Wi-Fi নেটওয়ার্ক",
+  "iconGallery.adapters": "নেটওয়ার্ক অ্যাডাপ্টার",
+  "iconGallery.placed": "এই ভিউতে আছে",
+  "iconGallery.system": "সিস্টেম",
+  "iconGallery.quickSettings": "দ্রুত সেটিংস",
+  "iconGallery.power": "পাওয়ার",
+  "iconGallery.weather": "আবহাওয়া",
+  "iconGallery.markets": "বাজার",
+  "iconGallery.calendarMail": "ক্যালেন্ডার, মেইল ও পরিচিতি",
+  "iconGallery.music": "সংগীত"
+}

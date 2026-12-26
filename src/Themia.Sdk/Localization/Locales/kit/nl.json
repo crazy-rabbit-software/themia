@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Vernieuwen · bijgewerkt {age}",
+  "kit.accountsGone": "De accounts die deze widget las, zijn niet meer aangemeld.",
+  "kit.categoryOff": "Dit is uitgeschakeld voor de accounts die deze widget leest: Themia synchroniseert het niet voor die accounts.",
+  "kit.signInAgain": "Meld je opnieuw aan bij {account} om het hier te zien.",
+  "kit.allSignInAgain": "Meld je opnieuw aan bij deze accounts om ze hier te zien.",
+  "kit.forbidden": "Deze accounts hebben deze widget geen toestemming gegeven om dit te lezen.",
+  "kit.retryAt": "{state} · volgende poging om {time}",
   "kit.problemSeveral": "{name} en {count} andere konden niet worden geladen",
+  "kit.rows": "Rijen",
+  "kit.lines": "Regels per rij",
+  "kit.linesOne": "Eén",
+  "kit.linesTwo": "Twee",
+  "kit.density": "Dichtheid",
+  "kit.densityRegular": "Normaal",
+  "kit.densityCompact": "Compact",
+  "kit.densityDense": "Dicht",
+  "kit.columns": "Kolommen",
+  "kit.unitRows": {
+    "one": "{count} rij",
+    "other": "{count} rijen"
+  },
+  "kit.unitColumns": {
+    "one": "{count} kolom",
+    "other": "{count} kolommen"
+  },
+  "kit.unitLines": {
+    "one": "{count} regel",
+    "other": "{count} regels"
+  },
+  "kit.unitItems": {
+    "one": "{count} item",
+    "other": "{count} items"
+  },
+  "kit.unitDays": {
+    "one": "{count} dag",
+    "other": "{count} dagen"
+  },
+  "kit.unitHours": {
+    "one": "{count} uur",
+    "other": "{count} uur"
+  },
+  "kit.headSearch": "Zoeken",
+  "kit.headCloseSearch": "Zoeken sluiten",
+  "kit.headNoMatch": "Niets komt overeen.",
+  "kit.headPlace": "Titelbalk",
+  "kit.headPlaceTop": "Boven",
+  "kit.headPlaceBottom": "Onder",
+  "kit.headPlaceHidden": "Verborgen",
+  "kit.headIcon": "Pictogram op titelbalk",
+  "kit.headRollUpOnClick": "Oprollen bij klikken",
+  "kit.headHiddenWhy": "De titelbalk is verborgen.",
   "kit.fullScreen": "Volledig scherm",
   "kit.exitFullScreen": "Volledig scherm afsluiten"
 }

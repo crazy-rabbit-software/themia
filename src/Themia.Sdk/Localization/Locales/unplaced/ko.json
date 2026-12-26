@@ -1,0 +1,8 @@
+{
+  "unplaced.page.name": "배치되지 않은 아이콘",
+  "unplaced.page.title": "{view}에 없음",
+  "unplaced.page.search": "아이콘 검색",
+  "unplaced.badge": {
+    "other": "바탕 화면 아이콘 {count}개가 이 보기에 없습니다"
+  }
+}

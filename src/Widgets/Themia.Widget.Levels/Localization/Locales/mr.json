@@ -1,4 +1,8 @@
 {
+  "volume.noOutput": "आउटपुट नाही",
+  "volume.notAvailable": "उपलब्ध नाही",
+  "volume.notConnected": "कनेक्ट केलेले नाही",
+  "volume.sound": "ध्वनी",
   "widget.volume.label": "व्हॉल्यूम",
   "widgetsA.catalog.volume.description": "मुख्य आउटपुट पातळी आणि म्यूट",
   "widgetsC.volume.noDevice": "आउटपुट डिव्हाइस नाही",
@@ -6,11 +10,14 @@
   "widgetsC.volume.settings.allow.label": "बदलांना परवानगी द्या",
   "widgetsC.volume.settings.keysNote": "टाइलवर क्लिक करा, मग बाण की किंवा + आणि − वापरा; M म्यूट करते.",
   "widgetsC.volume.unavailable": "ध्वनी उपलब्ध नाही",
+  "brightness.noScreen": "स्क्रीन नाही",
+  "brightness.noScreenToDim": "मंद करण्यासाठी स्क्रीन नाही",
+  "brightness.screen": "स्क्रीन",
   "panels.brightness.all": "सर्व स्क्रीन",
   "panels.brightness.desc": "डिस्प्ले ब्राइटनेससाठी एक स्लायडर",
   "panels.brightness.label": "ब्राइटनेस",
-  "panels.brightness.none": "सेट करण्यासाठी डिस्प्ले ब्राइटनेस नाही",
-  "panels.brightness.own": "फक्त ती असलेली स्क्रीन",
+  "panels.brightness.none": "येथील कोणतीही स्क्रीन मंद करता येत नाही",
+  "panels.brightness.own": "फक्त विजेट असलेली स्क्रीन",
   "panels.brightness.ownNone": "या डिस्प्लेचा ब्राइटनेस सेट करता येत नाही",
   "panels.brightness.screensLabel": "मंद होणाऱ्या स्क्रीन"
 }

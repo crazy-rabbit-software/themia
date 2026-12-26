@@ -1,2 +1,10 @@
 {
+  "header.label": "Àkọlé orí",
+  "header.desc": "Àkọlé lókè àwọn wíjẹ́ẹ̀tì rẹ",
+  "header.title": "Àkọlé",
+  "header.titleDefault": "Àkọlé",
+  "header.caption": "Àlàyé kékeré",
+  "header.icon": "Àmì",
+  "header.noIcon": "Kò sí",
+  "header.sampleTitle": "Ọjọ́ mi"
 }

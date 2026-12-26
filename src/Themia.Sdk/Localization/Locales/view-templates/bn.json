@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "খালি ভিউ",
+  "viewTemplates.emptyAbout": "এখনও কোনো উইজেট নেই। নিজে সাজিয়ে নিন।",
+  "viewTemplates.focus": "ফোকাস",
+  "viewTemplates.focusAbout": "একটি ঘড়ি, একটি ফোকাস সেশন, আপনার কাজ ও একটি নোট।",
+  "viewTemplates.day": "আমার দিন",
+  "viewTemplates.dayAbout": "পরবর্তী ইভেন্ট, দিনের ইভেন্ট, মেইল ও কাজ।",
+  "viewTemplates.pc": "এই PC",
+  "viewTemplates.pcAbout": "প্রসেসর, গ্রাফিক্স, মেমরি, ড্রাইভ ও সবচেয়ে ব্যস্ত অ্যাপ।",
+  "viewTemplates.weather": "আবহাওয়া",
+  "viewTemplates.weatherAbout": "এখন, পরের ঘণ্টা, আগামী কয়েক দিন, সূর্য, চাঁদ ও বাতাস।",
+  "viewTemplates.music": "সংগীত",
+  "viewTemplates.musicAbout": "কী বাজছে, তার শব্দের ছবি ও প্রতিটি অ্যাপের ভলিউম।",
+  "viewTemplates.news": "খবর ও স্টক",
+  "viewTemplates.newsAbout": "একটি নিউজ ফিড, তিনটি স্টক ও একটি উক্তি।",
+  "viewTemplates.files": "ফাইল",
+  "viewTemplates.filesAbout": "ডাউনলোড, সাম্প্রতিক ফাইল, ক্লিপবোর্ড ও ড্রাইভ।"
+}

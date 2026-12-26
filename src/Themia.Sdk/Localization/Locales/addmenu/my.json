@@ -14,14 +14,17 @@
   "addMenu.subject.more": "နောက်ထပ်",
   "addMenu.family.powerButtons": "ပါဝါ ခလုတ်များ",
   "addMenu.family.weatherFacts": "ရာသီဥတု အချက်အလက်များ",
-  "addMenu.family.airFacts": "လေ အချက်အလက်များ",
+  "addMenu.family.airFacts": "လေထု အချက်အလက်များ",
   "addMenu.family.cpuFacts": "CPU အချက်အလက်များ",
   "addMenu.family.gpuFacts": "GPU အချက်အလက်များ",
-  "addMenu.family.memoryFacts": "မှတ်ဉာဏ် အချက်အလက်များ",
+  "addMenu.family.memoryFacts": "မမ်မိုရီ အချက်အလက်များ",
   "addMenu.family.networkFacts": "ကွန်ရက် အချက်အလက်များ",
-  "addMenu.family.pingFacts": "ping အချက်အလက်များ",
+  "addMenu.family.pingFacts": "ပင်း အချက်အလက်များ",
   "addMenu.family.batteryFacts": "ဘက်ထရီ အချက်အလက်များ",
   "addMenu.family.driveFacts": "ဒရိုက် အချက်အလက်များ",
   "addMenu.family.sunTimes": "နေ အချိန်များ",
-  "addMenu.family.moonTimes": "လ အချိန်များ"
+  "addMenu.family.moonTimes": "လ အချိန်များ",
+  "addMenu.start": "အစ",
+  "addMenu.widgets": "ဝစ်ဂျက်များ",
+  "addMenu.noResults": "“{query}” အတွက် ရလဒ် မရှိပါ"
 }

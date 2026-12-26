@@ -64,9 +64,14 @@
   "details.gpu.shared": "የጋራ ማህደረ ትውስታ",
   "details.gpu.temperature": "የሙቀት መጠን",
   "details.gpu.fan": "ማራገቢያ",
-  "details.gpu.clock": "የGPU ሰዓት",
-  "details.gpu.memoryClock": "የማህደረ ትውስታ ሰዓት",
+  "details.gpu.clock": "የGPU ድግግሞሽ",
+  "details.gpu.memoryClock": "የማህደረ ትውስታ ድግግሞሽ",
   "details.settings.gpu.adapter.label": "አስማሚ",
+  "details.cpu.speed": "ፍጥነት",
+  "details.memory.inUse": "ጥቅም ላይ ያለ",
+  "details.gpu.dedicated": "የራሱ ማህደረ ትውስታ",
+  "details.network.download": "ማውረድ",
+  "details.battery.status": "ሁኔታ",
   "details.gpu.adapterMissing": "የተመረጠው የግራፊክስ አስማሚ እዚህ የለም",
   "details.gpu.noAdapter": "የሚነበብ የግራፊክስ አስማሚ የለም",
   "details.disk.drive": "አንጻፊ",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "አቅም",
   "details.drive.fileSystem": "የፋይል ሥርዓት",
   "details.drive.free": "ነጻ",
-  "details.drive.used": "ጥቅም ላይ የዋለ"
+  "details.drive.used": "ጥቅም ላይ የዋለ",
+  "details.drive.type": "ዓይነት"
 }

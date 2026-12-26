@@ -66,5 +66,6 @@
   "shell.accounts.stats.synced": "تمت المزامنة {time}",
   "shell.accounts.stats.neverSynced": "لم تتم المزامنة بعد",
   "shell.accounts.stats.nothing": "لا شيء مخزّن على هذا الكمبيوتر بعد",
+  "shell.accounts.stats.off": "لا تتم المزامنة. ما هو مخزّن يبقى على هذا الكمبيوتر",
   "shell.accounts.reconnect": "تسجيل الدخول مرة أخرى"
 }

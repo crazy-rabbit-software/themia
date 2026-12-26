@@ -53,19 +53,18 @@ public sealed class PowerButtonFactsTests
     }
 
     [Fact]
-    public void S21064_armed_in_a_language_without_the_split_sentence_the_tile_names_the_action_under_it()
+    public void S21064_armed_the_tile_names_the_action_under_the_question()
     {
         Assert.Equal(
             [("Click again to restart", 0, null), ("Click again", 0, "to restart"), ("Click again", 1, null), ("Again?", 2, null)],
             Card(PowerAction.Restart, PowerLook.Armed).Names.Ways.Select(w => (w.Text, w.Rank, w.Tail)));
-        var german = Card(PowerAction.Restart, PowerLook.Armed, locale: Locale.De).Names.Ways[1];
-        Assert.Equal(("Erneut klicken", PowerActionRules.Label(Locale.De, PowerAction.Restart)), (german.Text, german.Tail));
 
         // Every language asks again in its own words.
         foreach (var locale in Enum.GetValues<Locale>())
         {
             Assert.NotNull(StringCatalog.Raw(locale, Str.WidgetsC_Power_ClickAgain));
             Assert.NotNull(StringCatalog.Raw(locale, Str.WidgetsC_Power_Again));
+            Assert.NotNull(StringCatalog.Raw(locale, Str.WidgetsC_Power_ToAction));
         }
     }
 

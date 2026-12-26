@@ -1,8 +1,15 @@
 {
+  "gallery.chooseFolder": "Pumili ng folder",
+  "gallery.choosePicture": "Pumili ng larawan",
+  "gallery.count": {
+    "one": "{count} larawan",
+    "other": "{count} larawan"
+  },
   "gallery.folderLabel": "Folder",
   "gallery.imageLabel": "Larawan",
   "gallery.modeMany": "Maraming larawan",
   "gallery.modeOne": "Isang larawan",
+  "gallery.openOnBing": "Buksan sa Bing",
   "gallery.recursiveLabel": "Isama ang mga subfolder",
   "gallery.sourceLabel": "Pinagmulan",
   "widget.gallery.label": "Galeriya",

@@ -10,5 +10,10 @@
   "widgetsC.rss.settings.source.label": "顯示來源",
   "widgetsC.rss.settings.preview.label": "顯示預覽",
   "widgetsC.rss.settings.date.label": "顯示日期",
-  "widgetsC.rss.menu.address": "位址"
+  "widgetsC.rss.menu.address": "位址",
+  "rss.head.title": "新聞",
+  "rss.phrase.today": "今天 {count} 則",
+  "rss.head.headlines": {
+    "other": "{count} 則頭條"
+  }
 }

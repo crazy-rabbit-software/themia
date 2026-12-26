@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "Usomaji na uandishi wa diski kwa sekunde",
-  "widgetsA.catalog.disk.label": "Diski"
+  "widgetsA.catalog.disk.label": "Diski",
+  "widgetsA.catalog.diskRead.description": "Usomaji wa hifadhi kwa sekunde",
+  "widgetsA.catalog.diskRead.label": "Usomaji wa diski",
+  "widgetsA.catalog.diskWrite.description": "Uandishi wa hifadhi kwa sekunde",
+  "widgetsA.catalog.diskWrite.label": "Uandishi wa diski",
+  "disk.readMark": "S",
+  "disk.writeMark": "A"
 }

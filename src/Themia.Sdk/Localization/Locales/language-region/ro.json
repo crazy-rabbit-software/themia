@@ -1,6 +1,6 @@
 {
   "languageRegion.clock": "Format oră",
   "languageRegion.clock12": "{hours} ore",
-  "languageRegion.clock24": "{hours} ore",
+  "languageRegion.clock24": "{hours} de ore",
   "languageRegion.followWindows": "Windows ({value})"
 }

@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "પાથ",
   "folderMenu.shellFailed": "Windows આ આઇટમ માટે તે કરી શક્યું નહીં.",
   "folderMenu.zipFailed": "ZIP ફાઇલ બનાવી શકાઈ નહીં.",
   "folder.colModified": "સંશોધિત",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "ઉલટો ક્રમ",
   "widgetsB.settings.folder.sortBy.label": "આ પ્રમાણે સૉર્ટ કરો",
   "recentFiles.remove": "સૂચિમાંથી દૂર કરો",
+  "fileList.dateOpened": "ખોલ્યાની તારીખ",
+  "fileList.colOpened": "ખોલેલ",
   "recentFiles.desc": "તમે છેલ્લે ખોલેલી ફાઇલો",
   "recentFiles.empty": "તાજેતરમાં કંઈ ખોલ્યું નથી",
   "recentFiles.label": "તાજેતરની ફાઇલો",
   "recentFiles.unreadable": "Windows ની તાજેતરની આઇટમ્સ વાંચી શકાઈ નહીં",
-  "fileQuery.subfolders": "સબફોલ્ડર શામેલ કરો"
+  "recentFiles.source": "Windows જે ફાઇલોને છેલ્લે ખોલેલી ગણાવે છે તે",
+  "fileQuery.label": "ફાઇલ ક્વેરી",
+  "fileQuery.desc": "તમે પસંદ કરેલાં ફોલ્ડરમાં જેમનાં નામ પૅટર્ન સાથે મેળ ખાય તે ફાઇલો, જેમ કે દરેક .pptx",
+  "fileQuery.setup": "ક્યાં શોધવું અને કઈ ફાઇલો બતાવવી તે પસંદ કરો",
+  "fileQuery.setup.folders": "જેમાં શોધવું હોય તે ફોલ્ડર પસંદ કરો",
+  "fileQuery.setup.files": "કઈ ફાઇલો બતાવવી તે જણાવો, જેમ કે *.pptx",
+  "fileQuery.lookIn": "અહીં શોધો",
+  "fileQuery.lookIn.empty": "હજી કોઈ ફોલ્ડર નથી",
+  "fileQuery.lookIn.add": "ફોલ્ડર ઉમેરો…",
+  "fileQuery.files": "ફાઇલો",
+  "fileQuery.files.empty": "કઈ ફાઇલો બતાવવી તે લખો, જેમ કે *.pptx",
+  "fileQuery.files.invalid": "ફાઇલના નામમાં \\ / : \" < > કે | ન હોઈ શકે",
+  "fileQuery.files.tooMany": "20 થી વધુ પૅટર્ન નહીં",
+  "fileQuery.files.tooLong": "400 થી વધુ અક્ષરો નહીં",
+  "fileQuery.failed": "શોધ નિષ્ફળ ગઈ",
+  "fileQuery.nothing": "કોઈ ફાઇલ મેળ ખાતી નથી",
+  "fileQuery.nothing.capped": "શોધ તેની મર્યાદાએ પહોંચી ત્યાં સુધી કોઈ મેળ મળ્યો નહીં",
+  "fileQuery.capped": "શોધ તેની મર્યાદાએ પહોંચી: વધુ ફાઇલો હોઈ શકે",
+  "fileQuery.capped.tip": "શોધ 5,000 ફાઇલો અથવા 20,000 ફોલ્ડર પર પૂરી થાય છે. ઓછાં ફોલ્ડર પસંદ કરો, અથવા ફાઇલોનાં નામ વધુ ચોક્કસ આપો.",
+  "fileQuery.more": {
+    "one": "વધુ {count} ફાઇલ",
+    "other": "વધુ {count} ફાઇલો"
+  },
+  "fileQuery.missing": {
+    "one": "{count} ફોલ્ડર મળ્યું નહીં",
+    "other": "{count} ફોલ્ડર મળ્યાં નહીં"
+  },
+  "fileQuery.missing.tip": "તે જેમાં શોધે છે તેમાંનું એક ફોલ્ડર હમણાં ત્યાં નથી. ફાઇલો બાકીનાં ફોલ્ડરની છે.",
+  "fileQuery.subfolders": "સબફોલ્ડર શામેલ કરો",
+  "folder.changedToday": {
+    "one": "આજે {files} બદલાઈ",
+    "other": "આજે {files} બદલાઈ"
+  },
+  "folder.empty": "આ ફોલ્ડર ખાલી છે",
+  "folder.items": {
+    "one": "{items} આઇટમ",
+    "other": "{items} આઇટમ્સ"
+  },
+  "folder.items.many": "{count}+ આઇટમ્સ",
+  "folder.items.none": "ખાલી",
+  "folder.choose": "ફોલ્ડર પસંદ કરો",
+  "folder.notFound": "ફોલ્ડર {folder} મળ્યું નહીં",
+  "fileQuery.inFolder": "{files} · {folder}",
+  "fileQuery.inFolders": {
+    "one": "{count} ફોલ્ડરમાં {files}",
+    "other": "{count} ફોલ્ડરમાં {files}"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint ફાઇલો",
+  "fileQuery.kind.excel": "Excel ફાઇલો",
+  "fileQuery.kind.word": "Word ફાઇલો",
+  "fileQuery.kind.pdf": "PDF ફાઇલો",
+  "fileQuery.kind.text": "ટેક્સ્ટ ફાઇલો",
+  "fileQuery.kind.jpg": "JPG ફાઇલો",
+  "fileQuery.kind.png": "PNG ફાઇલો",
+  "fileQuery.kind.other": "{extension} ફાઇલો",
+  "fileQuery.missing.one": "{folder} મળ્યું નહીં"
 }

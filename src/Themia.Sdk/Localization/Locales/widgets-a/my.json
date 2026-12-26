@@ -9,6 +9,7 @@
   "widgetsA.calendar.color.yellow": "အဝါ",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "ပြက္ခဒိန်ကို မဖတ်နိုင်ခဲ့ပါ။ themia.log ကို ကြည့်ပါ။",
+  "widgetsA.calendar.settings.calendars": "ပြက္ခဒိန်များ",
   "widgetsA.calendar.settings.colorAuto": "အလိုအလျောက်",
   "widgetsA.calendar.settings.colorOf": "{name} အရောင်",
   "widgetsA.calendar.settings.colors": "ပြက္ခဒိန် အရောင်များ",

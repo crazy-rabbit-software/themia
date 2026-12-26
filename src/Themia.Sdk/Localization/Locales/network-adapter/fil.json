@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "Adapter",
+  "networkAdapter.automatic": "Awtomatiko",
+  "networkAdapter.notConnected": "{adapter} (hindi nakakonekta)",
+  "networkAdapter.gone": "Hindi nakakonekta ang {adapter}",
+  "networkAdapter.goneUnnamed": "Hindi nakakonekta ang napiling adapter",
+  "networkAdapter.unnamed": "Adapter"
+}

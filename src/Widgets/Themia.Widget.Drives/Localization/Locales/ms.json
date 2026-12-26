@@ -1,4 +1,27 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "drives.nothing": "Tiada apa-apa dipalamkan"
+  "drives.nothing": "Tiada apa-apa dipalamkan",
+  "drives.head.almostFull": {
+    "other": "{count} hampir penuh"
+  },
+  "drives.head.full": {
+    "other": "{count} penuh"
+  },
+  "drives.row.free": "{space} kosong",
+  "drives.row.full": "{percent} penuh",
+  "drives.row.disc": "Cakera optik, {size}",
+  "drives.row.reading": "Membaca {rate}",
+  "drives.row.writing": "Menulis {rate}",
+  "drives.col.full": "Penuh",
+  "drives.col.size": "Saiz",
+  "drives.list.label": "Pemacu",
+  "drives.list.desc": "Cakera keras dan cakera optik PC, setiap satu dengan ruangnya",
+  "drives.list.none": "Tiada pemacu untuk ditunjukkan",
+  "drives.list.short": "Tiada pemacu",
+  "drives.sticks.label": "Semua pemacu kilat USB",
+  "drives.sticks.desc": "Setiap pemacu kilat USB, kad dan cakera luaran yang dipalamkan, dengan Keluarkan",
+  "drives.shares.label": "Semua pemacu rangkaian",
+  "drives.shares.desc": "Setiap pemacu rangkaian yang dipetakan, dengan ruangnya atau sebab ia tidak dapat dicapai",
+  "drives.shares.none": "Tiada pemacu rangkaian",
+  "drives.shows": "Menunjukkan"
 }

@@ -1,0 +1,8 @@
+{
+  "chart.graph": "Biểu đồ",
+  "chart.type": "Loại biểu đồ",
+  "chart.type.area": "Vùng",
+  "chart.type.line": "Đường",
+  "chart.type.bars": "Cột",
+  "chart.type.candles": "Nến"
+}

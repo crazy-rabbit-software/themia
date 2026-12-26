@@ -1,0 +1,8 @@
+{
+  "chart.graph": "Grafic",
+  "chart.type": "Tip de grafic",
+  "chart.type.area": "Arie",
+  "chart.type.line": "Linie",
+  "chart.type.bars": "Bare",
+  "chart.type.candles": "Lumânări"
+}

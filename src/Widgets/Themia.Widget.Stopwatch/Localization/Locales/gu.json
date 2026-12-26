@@ -8,5 +8,8 @@
   "stopwatch.reset": "રીસેટ કરો",
   "stopwatch.lapNumber": "લૅપ {n}",
   "stopwatch.noLaps": "હજી કોઈ લૅપ નથી",
-  "stopwatch.paused": "થોભાવેલું"
+  "stopwatch.paused": "થોભાવેલું",
+  "stopwatch.lapTime": "લૅપ {n}, {time}",
+  "stopwatch.pausedLapTime": "થોભાવેલું, લૅપ {n}, {time}",
+  "stopwatch.pausedLap": "થોભાવેલું, લૅપ {n}"
 }

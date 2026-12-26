@@ -1,4 +1,16 @@
 {
-  "drives.drive.desc": "Ο χώρος και το σύστημα αρχείων μιας μονάδας δίσκου, και των αντιστοιχισμένων μονάδων",
-  "drives.drive.label": "Μονάδα δίσκου"
+  "drives.drive.desc": "Ο χώρος και το σύστημα αρχείων μιας μονάδας δίσκου, ακόμα και αντιστοιχισμένης",
+  "drives.drive.label": "Μονάδα δίσκου",
+  "drives.usbStick.label": "Στικάκι USB",
+  "drives.usbStick.desc": "Ένα στικάκι USB, μια κάρτα ή ένας εξωτερικός δίσκος: ο χώρος του, με Εξαγωγή",
+  "drives.networkDrive.label": "Μονάδα δικτύου",
+  "drives.networkDrive.desc": "Μία αντιστοιχισμένη μονάδα δικτύου: ο χώρος της ή γιατί δεν είναι προσβάσιμη",
+  "drives.nothingPlugged": "Δεν έχει συνδεθεί τίποτα",
+  "drives.noShare": "Καμία μονάδα δικτύου",
+  "drives.first": "Η πρώτη που υπάρχει",
+  "drives.shows": "Εμφανίζει",
+  "drive.lead.free": "{space} ελεύθερα",
+  "drive.context.of": "από {space}",
+  "drive.used.alone": "σε χρήση",
+  "drive.context.used": "{space} σε χρήση"
 }

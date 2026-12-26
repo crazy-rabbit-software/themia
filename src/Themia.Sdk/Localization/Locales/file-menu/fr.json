@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "Toujours conserver sur cet appareil",
   "widgetsB.folder.moreOptions": "Afficher d’autres options",
   "widgetsB.folder.new": "Nouveau",
-  "ctxMenu.folder": "Dossier"
+  "ctxMenu.folder": "Dossier",
+  "shell.menu.editMode": "Mode modification",
+  "desktop.menu.pasteShortcut": "Coller le raccourci",
+  "desktop.drop.copy": "Copier ici",
+  "desktop.drop.move": "Déplacer ici",
+  "desktop.drop.shortcuts": "Créer les raccourcis ici",
+  "desktop.menu.newShortcut": "Raccourci",
+  "desktop.menu.displaySettings": "Paramètres d’affichage",
+  "desktop.menu.personalise": "Personnaliser",
+  "desktop.menu.openInTerminal": "Ouvrir dans le Terminal"
 }

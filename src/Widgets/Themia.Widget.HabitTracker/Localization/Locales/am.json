@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}፣ {when} አልተከናወነም",
   "widgetsB.habits.untitled": "ርዕስ የሌለው ልማድ",
   "widgetsB.settings.habits.dataFolder.desc": "የልማድ ዝርዝሮቹ በዚህ ፒሲ ላይ በhabits.json ውስጥ ይቀመጣሉ",
-  "widgetsB.settings.habits.dataFolder.label": "የውሂብ አቃፊ"
+  "widgetsB.settings.habits.dataFolder.label": "የውሂብ አቃፊ",
+  "habitTracker.runBest": "{units}፣ እስካሁን ምርጡ ተከታታይ",
+  "habitTracker.styleWeek": "ሳምንት",
+  "habitTracker.styleRun": "ተከታታይ",
+  "habitTracker.styleChecks": "ትልቅ ምልክቶች"
 }

@@ -13,6 +13,15 @@
   "panels.notifications.openSettings": "Deschide setările",
   "panels.notifications.unspecified": "Permite-i Themia să-ți citească notificările",
   "panels.notifications.unsupported": "Această versiune de Windows nu are o listă de notificări de citit",
+  "notifications.byApp": "Grupate după aplicație",
+  "notifications.part.title": "Titlu",
+  "notifications.part.subtitle": "Mesaj",
+  "notifications.part.end": "Oră",
+  "notifications.head.count": {
+    "one": "{count} notificare",
+    "few": "{count} notificări",
+    "other": "{count} de notificări"
+  },
   "notifications.head.new": {
     "one": "{count} nouă",
     "few": "{count} noi",

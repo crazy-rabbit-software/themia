@@ -4,6 +4,10 @@
   "widgetPrefs.updates.markets": "اسٹاکس",
   "widgetPrefs.updates.feeds": "نیوز فیڈز",
   "widgetPrefs.updates.accounts": "میل، کیلنڈرز اور کام",
+  "widgetPrefs.updates.allWeather": "موسم کے تمام ویجیٹس",
+  "widgetPrefs.updates.allMarkets": "اسٹاکس کے تمام ویجیٹس",
+  "widgetPrefs.updates.allFeeds": "نیوز فیڈ کے تمام ویجیٹس",
+  "widgetPrefs.updates.allAccounts": "میل، کیلنڈر اور کاموں کے تمام ویجیٹس",
   "widgetPrefs.updates.everyHours": {
     "one": "ہر {count} گھنٹے",
     "other": "ہر {count} گھنٹے"

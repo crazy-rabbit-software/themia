@@ -4,6 +4,7 @@
   "widgetsB.habits.dotDone": "{period}: виконано",
   "widgetsB.habits.dotNotDone": "{period}: не виконано",
   "widgetsB.habits.empty": "Ще немає звичок",
+  "widgetsB.habits.emptyShort": "Немає звичок",
   "widgetsB.habits.unavailable": "Звички недоступні",
   "widgetsB.habits.unreadable": "Не вдалося прочитати списки звичок",
   "widgetsB.habits.listDeleted": "Цей список звичок видалено.\nВибери список у меню цього віджета в режимі редагування.",

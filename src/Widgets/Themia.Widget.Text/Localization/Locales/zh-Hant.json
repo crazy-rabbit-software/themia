@@ -1,1 +1,9 @@
-{}
+{
+  "text.label": "文字",
+  "text.desc": "您自己的文字，可大可小",
+  "text.why": "加入您的文字",
+  "text.weight": "粗細",
+  "text.semibold": "半粗體",
+  "text.regular": "標準",
+  "text.sample": "14:00 回來\n先吃午餐，再去看牙醫。"
+}

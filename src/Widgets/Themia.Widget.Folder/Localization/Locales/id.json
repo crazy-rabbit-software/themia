@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "Jalur",
   "folderMenu.shellFailed": "Windows tidak dapat melakukannya untuk item ini.",
   "folderMenu.zipFailed": "File ZIP tidak dapat dibuat.",
   "folder.colModified": "Diubah",
@@ -20,9 +21,9 @@
   "widgetsB.folder.orderAscTip": "Urutan: A ke Z (klik untuk membalik)",
   "widgetsB.folder.orderDescTip": "Urutan: Z ke A (klik untuk membalik)",
   "widgetsB.folder.recycleMany": {
-    "other": "Pindahkan {count} item ini ke Tempat Sampah?"
+    "other": "Pindahkan {count} item ini ke Keranjang Sampah?"
   },
-  "widgetsB.folder.recycleOne": "Pindahkan \"{name}\" ke Tempat Sampah?",
+  "widgetsB.folder.recycleOne": "Pindahkan \"{name}\" ke Keranjang Sampah?",
   "widgetsB.folder.reverseTip": "Balik urutan",
   "widgetsB.folder.selectAll": "Pilih semua",
   "widgetsB.folder.showHiddenItems": "Tampilkan item tersembunyi",
@@ -36,9 +37,61 @@
   "widgetsB.settings.folder.reverse.label": "Balik urutan",
   "widgetsB.settings.folder.sortBy.label": "Urutkan menurut",
   "recentFiles.remove": "Hapus dari daftar",
+  "fileList.dateOpened": "Tanggal dibuka",
+  "fileList.colOpened": "Dibuka",
   "recentFiles.desc": "File yang terakhir Anda buka",
   "recentFiles.empty": "Tidak ada yang dibuka baru-baru ini",
   "recentFiles.label": "File terbaru",
   "recentFiles.unreadable": "Item terbaru Windows tidak dapat dibaca",
-  "fileQuery.subfolders": "Sertakan subfolder"
+  "recentFiles.source": "File yang dicatat Windows sebagai terakhir dibuka",
+  "fileQuery.label": "Kueri file",
+  "fileQuery.desc": "File yang namanya cocok dengan pola, misalnya semua .pptx, di folder yang Anda pilih",
+  "fileQuery.setup": "Pilih tempat mencari dan file yang ditampilkan",
+  "fileQuery.setup.folders": "Pilih folder tempat mencari",
+  "fileQuery.setup.files": "Tentukan file yang ditampilkan, misalnya *.pptx",
+  "fileQuery.lookIn": "Cari di",
+  "fileQuery.lookIn.empty": "Belum ada folder",
+  "fileQuery.lookIn.add": "Tambah folder…",
+  "fileQuery.files": "File",
+  "fileQuery.files.empty": "Ketik file yang ditampilkan, misalnya *.pptx",
+  "fileQuery.files.invalid": "Nama file tidak boleh berisi \\ / : \" < > atau |",
+  "fileQuery.files.tooMany": "Maksimal 20 pola",
+  "fileQuery.files.tooLong": "Maksimal 400 karakter",
+  "fileQuery.failed": "Pencarian gagal",
+  "fileQuery.nothing": "Tidak ada file yang cocok",
+  "fileQuery.nothing.capped": "Tidak ada yang cocok sebelum pencarian mencapai batasnya",
+  "fileQuery.capped": "Pencarian mencapai batasnya: mungkin masih ada lagi",
+  "fileQuery.capped.tip": "Pencarian berakhir pada 5.000 file atau 20.000 folder. Pilih lebih sedikit folder, atau sebutkan nama file dengan lebih spesifik.",
+  "fileQuery.more": {
+    "other": "{count} file lagi"
+  },
+  "fileQuery.missing": {
+    "other": "{count} folder tidak ditemukan"
+  },
+  "fileQuery.missing.tip": "Salah satu folder pencarian saat ini tidak ada. File berasal dari folder lainnya.",
+  "fileQuery.subfolders": "Sertakan subfolder",
+  "folder.changedToday": {
+    "other": "{files} diubah hari ini"
+  },
+  "folder.empty": "Folder ini kosong",
+  "folder.items": {
+    "other": "{items} item"
+  },
+  "folder.items.many": "{count}+ item",
+  "folder.items.none": "Kosong",
+  "folder.choose": "Pilih folder",
+  "folder.notFound": "Folder {folder} tidak ditemukan",
+  "fileQuery.inFolder": "{files} di {folder}",
+  "fileQuery.inFolders": {
+    "other": "{files} di {count} folder"
+  },
+  "fileQuery.kind.powerPoint": "File PowerPoint",
+  "fileQuery.kind.excel": "File Excel",
+  "fileQuery.kind.word": "File Word",
+  "fileQuery.kind.pdf": "File PDF",
+  "fileQuery.kind.text": "File teks",
+  "fileQuery.kind.jpg": "File JPG",
+  "fileQuery.kind.png": "File PNG",
+  "fileQuery.kind.other": "File {extension}",
+  "fileQuery.missing.one": "{folder} tidak ditemukan"
 }

@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Onyesha upya · imesasishwa {age}",
+  "kit.accountsGone": "Umeondoka kwenye akaunti ambazo wijeti hii ilisoma.",
+  "kit.categoryOff": "Hii imezimwa kwa akaunti ambazo wijeti hii husoma: Themia haiisawazishi kwa akaunti hizo.",
+  "kit.signInAgain": "Ingia tena kwenye {account} ili kuiona hapa.",
+  "kit.allSignInAgain": "Ingia tena kwenye akaunti hizi ili kuziona hapa.",
+  "kit.forbidden": "Akaunti hizi hazikuruhusu wijeti hii kusoma hili.",
+  "kit.retryAt": "{state} · itauliza tena saa {time}",
   "kit.problemSeveral": "Haikuweza kupakia {name} na {count} zaidi",
+  "kit.rows": "Safu mlalo",
+  "kit.lines": "Mistari kwa kila safu",
+  "kit.linesOne": "Mmoja",
+  "kit.linesTwo": "Miwili",
+  "kit.density": "Msongamano",
+  "kit.densityRegular": "Kawaida",
+  "kit.densityCompact": "Uliobanwa",
+  "kit.densityDense": "Uliosongamana",
+  "kit.columns": "Safu wima",
+  "kit.unitRows": {
+    "one": "Safu mlalo {count}",
+    "other": "Safu mlalo {count}"
+  },
+  "kit.unitColumns": {
+    "one": "Safu wima {count}",
+    "other": "Safu wima {count}"
+  },
+  "kit.unitLines": {
+    "one": "Mstari {count}",
+    "other": "Mistari {count}"
+  },
+  "kit.unitItems": {
+    "one": "Kipengee {count}",
+    "other": "Vipengee {count}"
+  },
+  "kit.unitDays": {
+    "one": "Siku {count}",
+    "other": "Siku {count}"
+  },
+  "kit.unitHours": {
+    "one": "Saa {count}",
+    "other": "Saa {count}"
+  },
+  "kit.headSearch": "Tafuta",
+  "kit.headCloseSearch": "Funga utafutaji",
+  "kit.headNoMatch": "Hakuna kinacholingana.",
+  "kit.headPlace": "Upau wa kichwa",
+  "kit.headPlaceTop": "Juu",
+  "kit.headPlaceBottom": "Chini",
+  "kit.headPlaceHidden": "Umefichwa",
+  "kit.headIcon": "Aikoni ya upau wa kichwa",
+  "kit.headRollUpOnClick": "Kunja kwa kubofya",
+  "kit.headHiddenWhy": "Upau wa kichwa umefichwa.",
   "kit.fullScreen": "Skrini nzima",
   "kit.exitFullScreen": "Toka kwenye skrini nzima"
 }

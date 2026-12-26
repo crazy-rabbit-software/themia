@@ -1,4 +1,14 @@
 {
   "shell.meters.batteryDescription": "Şarj düzeyi",
-  "widget.battery.label": "Pil"
+  "widget.battery.label": "Pil",
+  "battery.lead.left": "{time} kaldı",
+  "battery.lead.toFull": "Dolmasına {time}",
+  "battery.context.lastsUntil": "{time} saatine kadar yeter",
+  "battery.context.until": "Bitiş: {time}",
+  "battery.context.fullAt": "Dolma saati {time}",
+  "battery.context.full": "Dolma {time}",
+  "battery.small.fullIn": "Dolmasına {time}",
+  "battery.state.pluggedIn": "Fişe takılı",
+  "battery.aside.used": "{percent} kullanıldı",
+  "battery.aside.gained": "{percent} kazanıldı"
 }

@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}、{time}後",
   "alarm.desc": "設定した時刻に 1 回、または選んだ曜日に鳴ります",
   "alarm.label": "アラーム",
-  "alarm.settings.namePlaceholder": "名前 (省略可)",
+  "alarm.menu.nameTooLong": "{max} 文字以内",
+  "alarm.offDays": "オフ、オンにすると{days}",
+  "alarm.offEveryDay": "オフ、オンにすると毎日",
+  "alarm.offWeekdays": "オフ、オンにすると平日",
+  "alarm.offWeekends": "オフ、オンにすると週末",
+  "alarm.ringingNow": "鳴動中",
   "alarm.settings.name.label": "名前",
+  "alarm.settings.namePlaceholder": "名前 (省略可)",
   "alarm.settings.on.label": "オン",
   "alarm.settings.repeat": "繰り返す曜日",
   "alarm.settings.repeat.desc": "曜日を選ばない場合は 1 回だけ鳴ります",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "時刻",
   "alarm.settings.volume.label": "音量",
   "alarm.settings.whileRunning": "アラームは Themia の実行中にのみ鳴ります。PC のスリープ中に時刻になったアラームは、5 分以内に復帰すればそのときに鳴ります。",
+  "alarm.snoozeFor": "{duration}スヌーズ",
+  "alarm.snoozed": "スヌーズ中",
+  "alarm.snoozedFirst": "スヌーズ中、最初の鳴動 {time}",
   "alarm.switchOff": "{name} をオフにする",
   "alarm.switchOn": "{name} をオンにする"
 }

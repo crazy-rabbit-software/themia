@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "一律保留在此裝置上",
   "widgetsB.folder.moreOptions": "顯示其他選項",
   "widgetsB.folder.new": "新增",
-  "ctxMenu.folder": "資料夾"
+  "ctxMenu.folder": "資料夾",
+  "shell.menu.editMode": "編輯模式",
+  "desktop.menu.pasteShortcut": "貼上捷徑",
+  "desktop.drop.copy": "複製到這裡",
+  "desktop.drop.move": "移動到這裡",
+  "desktop.drop.shortcuts": "在這裡建立捷徑",
+  "desktop.menu.newShortcut": "捷徑",
+  "desktop.menu.displaySettings": "顯示設定",
+  "desktop.menu.personalise": "個人化",
+  "desktop.menu.openInTerminal": "在終端機中開啟"
 }

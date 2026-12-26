@@ -3,8 +3,20 @@
   "ctxMenu.copyName": "Copier le nom",
   "ctxMenu.message": "Envoyer un message",
   "widget.contacts.label": "Contacts",
-  "widgetsA.catalog.contacts.description": "Les personnes de tes carnets d’adresses Microsoft et CardDAV",
+  "widgetsA.catalog.contacts.description": "Les personnes de vos carnets d’adresses Microsoft et CardDAV",
   "widgetsA.contacts.none": "Aucun contact",
   "widgetsA.contacts.readFailed": "Impossible de lire les contacts. Voir themia.log.",
-  "contacts.setup.sentence": "Ajoutez un compte pour afficher vos contacts"
+  "contacts.setup.sentence": "Ajoutez un compte pour afficher vos contacts",
+  "contacts.setup.person": "Choisissez une personne",
+  "contacts.part.role": "Fonction",
+  "contacts.part.company": "Entreprise",
+  "contacts.pick": "Aucune personne choisie",
+  "contacts.single.label": "Contact",
+  "contacts.single.desc": "Une personne de votre choix, à qui écrire ou téléphoner",
+  "contacts.write": "Écrire",
+  "contacts.noWays": "Ni téléphone ni e-mail",
+  "contacts.head.people": {
+    "one": "{count} personne",
+    "other": "{count} personnes"
+  }
 }

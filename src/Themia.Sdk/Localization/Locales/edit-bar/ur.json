@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "لے آؤٹ"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "یہ کیا دکھاتا ہے",
+  "editBar.page.contentTab": "مواد",
+  "editBar.page.layoutTab": "لے آؤٹ",
+  "editBar.page.errors": "مسائل",
+  "editBar.page.found": "{count} ملے"
 }

@@ -1,4 +1,16 @@
 {
   "drives.drive.desc": "Espasyo at file system ng isang drive, pati mga mapped drive",
-  "drives.drive.label": "Drive"
+  "drives.drive.label": "Drive",
+  "drives.usbStick.label": "USB stick",
+  "drives.usbStick.desc": "Isang USB stick, card o external disk: ang espasyo nito, na may I-eject",
+  "drives.networkDrive.label": "Network drive",
+  "drives.networkDrive.desc": "Isang naka-map na network drive: ang espasyo nito, o kung bakit hindi ito maabot",
+  "drives.nothingPlugged": "Walang nakasaksak",
+  "drives.noShare": "Walang network drive",
+  "drives.first": "Ang unang naroon",
+  "drives.shows": "Ipinapakita",
+  "drive.lead.free": "{space} libre",
+  "drive.context.of": "sa {space}",
+  "drive.used.alone": "nagamit",
+  "drive.context.used": "{space} nagamit"
 }

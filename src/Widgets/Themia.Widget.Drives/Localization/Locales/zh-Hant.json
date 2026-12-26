@@ -1,3 +1,26 @@
 {
-  "drives.nothing": "未插入任何裝置"
+  "drives.nothing": "未插入任何裝置",
+  "drives.head.almostFull": {
+    "other": "{count} 個即將滿載"
+  },
+  "drives.head.full": {
+    "other": "{count} 個已滿"
+  },
+  "drives.row.free": "可用 {space}",
+  "drives.row.full": "已用 {percent}",
+  "drives.row.disc": "光碟，{size}",
+  "drives.row.reading": "讀取 {rate}",
+  "drives.row.writing": "寫入 {rate}",
+  "drives.col.full": "已用",
+  "drives.col.size": "大小",
+  "drives.list.label": "磁碟機",
+  "drives.list.desc": "電腦的磁碟和光碟，以及各自的空間",
+  "drives.list.none": "沒有可顯示的磁碟機",
+  "drives.list.short": "沒有磁碟機",
+  "drives.sticks.label": "USB 隨身碟",
+  "drives.sticks.desc": "每個已插入的 USB 隨身碟、記憶卡和外接磁碟，並可退出",
+  "drives.shares.label": "網路磁碟機",
+  "drives.shares.desc": "每個對應的網路磁碟機，顯示空間或無法連上的原因",
+  "drives.shares.none": "沒有網路磁碟機",
+  "drives.shows": "顯示"
 }

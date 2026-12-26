@@ -1,1 +1,3 @@
-{}
+{
+  "signIn.noLoopbackPort": "Walang libre sa mga port na maaaring balikan ng pag-sign in na ito. Isara ang gumagamit sa mga iyon at magsimula ulit."
+}

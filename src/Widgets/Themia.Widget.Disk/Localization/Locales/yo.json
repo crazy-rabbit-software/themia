@@ -1,4 +1,10 @@
 {
   "widgetsA.catalog.disk.description": "Kíkà àti kíkọ dísìkì ní ìṣẹ́jú-àáyá kọ̀ọ̀kan",
-  "widgetsA.catalog.disk.label": "Dísìkì"
+  "widgetsA.catalog.disk.label": "Dísìkì",
+  "widgetsA.catalog.diskRead.description": "Kíkà díráìfù kan ní ìṣẹ́jú-àáyá kọ̀ọ̀kan",
+  "widgetsA.catalog.diskRead.label": "Kíkà dísìkì",
+  "widgetsA.catalog.diskWrite.description": "Kíkọ díráìfù kan ní ìṣẹ́jú-àáyá kọ̀ọ̀kan",
+  "widgetsA.catalog.diskWrite.label": "Kíkọ dísìkì",
+  "disk.readMark": "Kà",
+  "disk.writeMark": "Kọ"
 }

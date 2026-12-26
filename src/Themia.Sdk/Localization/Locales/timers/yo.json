@@ -1,0 +1,7 @@
+{
+  "timers.in": "ní {duration}",
+  "timers.short.hours": "{hours} wk",
+  "timers.short.hoursMinutes": "{hours}:{minutes} wk",
+  "timers.short.minutes": "{minutes}′",
+  "timers.short.seconds": "{seconds}″"
+}

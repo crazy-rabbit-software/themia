@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "Etichete",
   "shell.viewBar.typeInline": "În linie",
   "shell.viewBar.typeSelect": "Selector",
+  "shell.viewBar.typeDots": "Puncte",
+  "shell.viewBar.typeArrows": "Anterior și următor",
+  "shell.viewBar.typeCycle": "Un singur buton",
   "shell.viewBar.labelsIconAndText": "Pictogramă și text",
   "shell.viewBar.labelsIconOnly": "Doar pictogramă",
   "shell.viewBar.labelsTextOnly": "Doar text",
-  "shell.viewBar.pickTip": "{name}\nFă clic pentru a alege o vizualizare"
+  "shell.viewBar.pickTip": "{name}\nFă clic pentru a alege o vizualizare",
+  "shell.viewBar.previous": "Vizualizarea anterioară",
+  "shell.viewBar.next": "Vizualizarea următoare",
+  "shell.viewBar.previousTip": "Vizualizarea anterioară: {name}",
+  "shell.viewBar.nextTip": "Vizualizarea următoare: {name}",
+  "shell.viewBar.cycleTip": "{name}\nClic pentru vizualizarea următoare, {next}\nClic dreapta pentru a alege o vizualizare"
 }

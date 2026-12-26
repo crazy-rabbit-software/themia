@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "Áàpù àkókò ojú-ìbòjú",
+  "screenTimeApps.desc": "Àwọn áàpù tí o lo àkókò ojú-ìbòjú rẹ fún, èyí tí o lò jù ló ṣáájú",
+  "screenTimeApps.short": "Àwọn áàpù",
+  "screenTimeApps.styleBars": "Àmì àti ọ̀pá",
+  "screenTimeApps.styleColumns": "Àwọn ọ̀wọ̀n",
+  "screenTimeApps.styleSplit": "Ọ̀pá kan tí a pín",
+  "screenTimeApps.styleGauge": "Òṣùwọ̀n tí a pín",
+  "screenTimeApps.styleAreas": "Àwọn agbègbè"
 }

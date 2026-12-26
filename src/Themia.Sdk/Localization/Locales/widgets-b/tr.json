@@ -24,6 +24,7 @@
   "widgetsB.gallery.status.loadingPhoto": "Günün fotoğrafı yükleniyor…",
   "widgetsB.gallery.status.loading": "Resimler yükleniyor…",
   "widgetsB.gallery.status.pictureGone": "Bu resim artık orada değil.",
+  "widgetsB.gallery.status.folderGone": "{folder} klasörü bulunamadı",
   "widgetsB.gallery.status.notAPicture": "Bu dosya, bu uygulamanın gösterebileceği bir resim değil.",
   "widgetsB.gallery.status.offline": "Çevrimdışı. Ağ geri geldiğinde günün fotoğrafı yüklenir.",
   "widgetsB.gallery.status.unavailable": "Günün fotoğrafı yüklenemedi.",
@@ -40,7 +41,7 @@
   "widgetsB.habits.now.hour": "bu saat",
   "widgetsB.habits.now.week": "bu hafta",
   "widgetsB.habits.now.month": "bu ay",
-  "widgetsB.habits.now.interval": "bu aralıkta",
+  "widgetsB.habits.now.interval": "bu aralık",
   "widgetsB.habits.units.hours": {
     "one": "{count} saat",
     "other": "{count} saat"
@@ -80,7 +81,7 @@
   "widgetsB.units.minutes": "{minutes} dk",
   "widgetsB.time.minutesCompact": "{count} dk",
   "widgetsB.time.hoursCompact": "{count} sa",
-  "widgetsB.time.overdueOn": "Gecikti · {date}",
+  "widgetsB.time.overdueOn": "Gecikmiş · {date}",
   "widgetsB.disk.allDrives": "Tüm sürücüler",
   "widgetsB.disk.usbDrive": "USB Sürücü",
   "widgetsB.disk.localDisk": "Yerel Disk",

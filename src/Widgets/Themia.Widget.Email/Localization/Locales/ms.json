@@ -11,13 +11,13 @@
   "widgetsB.email.couldNotCompose": "Tidak dapat memulakan e-mel baharu.",
   "widgetsB.email.couldNotOpen": "Tidak dapat membuka mesej itu.",
   "widgetsB.email.deletePermanently": "Padam secara kekal",
-  "widgetsB.email.imapNoWebPage": "Mesej pelayan mel (IMAP) tiada halaman web untuk dibuka. Guna Balas, atau apl mel kamu.",
+  "widgetsB.email.imapNoWebPage": "Mesej pelayan mel (IMAP) tiada halaman web untuk dibuka. Guna Balas, atau apl mel anda.",
   "widgetsB.email.markRead": "Tandakan sebagai dibaca",
   "widgetsB.email.markUnread": "Tandakan sebagai belum dibaca",
   "widgetsB.email.moveToJunk": "Alihkan ke Sarap",
   "widgetsB.email.noReplyAddress": "Tiada alamat untuk dibalas.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Tambah akaun untuk menunjukkan mel kamu",
+  "email.setup.sentence": "Tambah akaun untuk menunjukkan mel anda",
   "email.head.unread": {
     "other": "{count} belum dibaca"
   }

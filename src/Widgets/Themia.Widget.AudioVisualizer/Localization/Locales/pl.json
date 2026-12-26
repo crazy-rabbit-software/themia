@@ -6,5 +6,7 @@
   "styles.audioVisualizer.ring": "Pierścień",
   "styles.audioVisualizer.showPlaying": "Co jest odtwarzane",
   "styles.audioVisualizer.wave": "Fala",
-  "widgetsC.visualizer.unavailable": "Wyjście audio niedostępne"
+  "widgetsC.visualizer.unavailable": "Wyjście audio niedostępne",
+  "widgetsC.visualizer.unavailableShort": "Brak wyjścia audio",
+  "widgetsC.visualizer.unavailableLeast": "Brak audio"
 }

@@ -1,5 +1,5 @@
 {
-  "folderMenu.chooseAnotherApp": "दुसरे ॲप निवडा",
+  "folderMenu.chooseAnotherApp": "दुसरे अ‍ॅप निवडा",
   "folderMenu.compressToZip": "ZIP फाइलमध्ये संक्षिप्त करा",
   "folderMenu.copyAsPath": "पथ म्हणून कॉपी करा",
   "folderMenu.openInNewWindow": "नवीन विंडोमध्ये उघडा",
@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "नेहमी या डिव्हाइसवर ठेवा",
   "widgetsB.folder.moreOptions": "अधिक पर्याय दाखवा",
   "widgetsB.folder.new": "नवीन",
-  "ctxMenu.folder": "फोल्डर"
+  "ctxMenu.folder": "फोल्डर",
+  "shell.menu.editMode": "संपादन मोड",
+  "desktop.menu.pasteShortcut": "शॉर्टकट पेस्ट करा",
+  "desktop.drop.copy": "येथे कॉपी करा",
+  "desktop.drop.move": "येथे हलवा",
+  "desktop.drop.shortcuts": "येथे शॉर्टकट तयार करा",
+  "desktop.menu.newShortcut": "शॉर्टकट",
+  "desktop.menu.displaySettings": "डिस्प्ले सेटिंग्ज",
+  "desktop.menu.personalise": "वैयक्तिकृत करा",
+  "desktop.menu.openInTerminal": "टर्मिनलमध्ये उघडा"
 }

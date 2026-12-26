@@ -1,3 +1,14 @@
 {
-  "meeting.none": "ਕੁਝ ਵੀ ਆਉਣ ਵਾਲਾ ਨਹੀਂ"
+  "nextMeeting.showPlace": "ਟਿਕਾਣਾ",
+  "meeting.none": "ਕੁਝ ਵੀ ਆਉਣ ਵਾਲਾ ਨਹੀਂ",
+  "upNext.setup.sentence": "ਆਪਣਾ ਅਗਲਾ ਇਵੈਂਟ ਦਿਖਾਉਣ ਲਈ ਖਾਤਾ ਜੋੜੋ",
+  "meetings.single.label": "ਅਗਲਾ ਇਵੈਂਟ",
+  "meetings.single.desc": "ਤੁਹਾਡਾ ਅਗਲਾ ਇਵੈਂਟ, ਜਾਂ ਤੁਹਾਡਾ ਚੁਣਿਆ ਕੋਈ: ਕਦੋਂ, ਕਿੱਥੇ, ਕਿਸ ਨਾਲ, ਇਸਦੇ ਨੋਟਸ ਅਤੇ ਸ਼ਾਮਲ ਹੋਣ ਦਾ ਬਟਨ",
+  "meetings.which": "ਦਿਖਾਇਆ ਇਵੈਂਟ",
+  "meetings.which.next": "ਅਗਲਾ ਇਵੈਂਟ",
+  "meetings.which.gone": "ਇੱਕ ਇਵੈਂਟ ਜੋ ਖ਼ਤਮ ਹੋ ਚੁੱਕਾ ਹੈ",
+  "meeting.left": "{time} ਬਾਕੀ",
+  "meeting.detail.organizer": "ਪ੍ਰਬੰਧਕ",
+  "meeting.detail.notes": "ਨੋਟਸ",
+  "meeting.picked": "ਇਵੈਂਟ"
 }

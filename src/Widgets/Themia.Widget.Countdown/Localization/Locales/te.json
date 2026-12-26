@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "రోజులు · గంటలు · నిమి · సెక",
   "widgetsA.countdown.fullDateTime": "{date} {time}కి",
   "widgetsA.countdown.justNow": "ఇప్పుడే",
+  "widgetsA.countdown.menu.date": "తేదీ",
+  "widgetsA.countdown.menu.nameTooLong": "గరిష్ఠంగా {max} అక్షరాలు",
+  "widgetsA.countdown.menu.time": "సమయం",
   "widgetsA.countdown.settings.format.label": "ఫార్మాట్",
   "widgetsA.countdown.settings.name.label": "పేరు",
   "widgetsA.countdown.untitled": "పేరులేనిది"

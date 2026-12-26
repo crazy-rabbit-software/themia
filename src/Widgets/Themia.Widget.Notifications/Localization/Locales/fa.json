@@ -13,6 +13,14 @@
   "panels.notifications.openSettings": "باز کردن تنظیمات",
   "panels.notifications.unspecified": "اجازه دهید Themia اعلان‌های شما را بخواند",
   "panels.notifications.unsupported": "این نسخه از Windows فهرست اعلانی برای خواندن ندارد",
+  "notifications.byApp": "گروه‌بندی بر اساس برنامه",
+  "notifications.part.title": "عنوان",
+  "notifications.part.subtitle": "پیام",
+  "notifications.part.end": "زمان",
+  "notifications.head.count": {
+    "one": "{count} اعلان",
+    "other": "{count} اعلان"
+  },
   "notifications.head.new": {
     "one": "{count} جدید",
     "other": "{count} جدید"

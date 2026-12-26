@@ -11,5 +11,12 @@
   "widgetsC.rss.settings.source.label": "Zobrazit zdroj",
   "widgetsC.rss.settings.preview.label": "Zobrazit náhled",
   "widgetsC.rss.settings.date.label": "Zobrazit datum",
-  "widgetsC.rss.menu.address": "Adresa"
+  "widgetsC.rss.menu.address": "Adresa",
+  "rss.head.title": "Zprávy",
+  "rss.phrase.today": "dnes {count}",
+  "rss.head.headlines": {
+    "one": "{count} titulek",
+    "few": "{count} titulky",
+    "other": "{count} titulků"
+  }
 }

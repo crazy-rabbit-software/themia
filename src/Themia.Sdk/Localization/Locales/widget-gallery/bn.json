@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "উইজেট গ্যালারি",
+  "widgetGallery.categories": "বিভাগ",
+  "widgetGallery.results": "ফলাফল",
+  "widgetGallery.hint": "যোগ করতে একটি উইজেটে ক্লিক করুন বা টেনে আনুন",
+  "widgetGallery.hintShort": "যোগ করতে ক্লিক করুন বা টানুন",
+  "widgetGallery.cards": "কার্ড",
+  "widgetGallery.edit": "গ্যালারি সম্পাদনা",
+  "widgetGallery.editDone": "সম্পাদনা শেষ",
+  "widgetGallery.editSave": "সংরক্ষণ",
+  "widgetGallery.editUndo": "পূর্বাবস্থায় ফেরান",
+  "widgetGallery.editRedo": "আবার করুন",
+  "widgetGallery.editAddColumn": "কলাম যোগ করুন",
+  "widgetGallery.editRemoveColumn": "কলাম সরান",
+  "widgetGallery.editColumnEdge": "কলামের প্রস্থ সেট করতে টানুন",
+  "widgetGallery.editColumnWidth": "ব্লকে কলামের প্রস্থ",
+  "widgetGallery.editNarrower": "এক ব্লক সরু",
+  "widgetGallery.editWider": "এক ব্লক চওড়া",
+  "widgetGallery.editBlocks": {
+    "one": "{count}টি ব্লক",
+    "other": "{count}টি ব্লক"
+  },
+  "widgetGallery.editAddSection": "সেকশন যোগ করুন",
+  "widgetGallery.editRemoveSection": "সেকশন সরান",
+  "widgetGallery.editSectionUp": "সেকশন উপরে নিন",
+  "widgetGallery.editSectionDown": "সেকশন নিচে নিন",
+  "widgetGallery.editTitle": "সেকশনের শিরোনাম",
+  "widgetGallery.editAddWidget": "উইজেট যোগ করুন",
+  "widgetGallery.editRemoveWidget": "উইজেট সরান",
+  "widgetGallery.editResize": "আকার বদলাতে টেনে আনুন",
+  "widgetGallery.editNotPlaced": "এখনও বসানো হয়নি",
+  "widgetGallery.editUnsaved": {
+    "one": "{count}টি ট্যাব সংরক্ষিত হয়নি",
+    "other": "{count}টি ট্যাব সংরক্ষিত হয়নি"
+  },
+  "widgetGallery.editSaved": "সংরক্ষিত",
+  "widgetGallery.editNoSource": "সোর্স ট্রি এই PC-তে নেই"
+}

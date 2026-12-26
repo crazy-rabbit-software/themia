@@ -7,5 +7,15 @@
   "details.settings.processes.sort.cpu": "Pemproses",
   "details.settings.processes.sort.label": "Susun kedudukan mengikut",
   "details.processes.colMemory": "Memori",
-  "details.settings.processes.sort.memory": "Memori"
+  "details.settings.processes.sort.memory": "Memori",
+  "details.processes.endTask": "Tamatkan tugas",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "other": "{count} proses"
+  },
+  "details.processes.colProgram": "Program",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "Proses",
+  "details.processes.endDenied": "Windows tidak membenarkan {name} ditamatkan",
+  "details.processes.endDeniedWhy": "Ia ialah proses sistem, dilindungi atau pentadbir, yang hanya boleh ditamatkan oleh Pengurus Tugas yang dijalankan sebagai pentadbir."
 }

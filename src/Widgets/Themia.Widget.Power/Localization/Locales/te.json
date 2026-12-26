@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "పవర్ బటన్",
+  "power.kind.desc": "ఒక్క క్లిక్‌తో షట్ డౌన్, పునఃప్రారంభం, నిద్ర, లాక్ లేదా సైన్ అవుట్ చేస్తుంది",
+  "power.action.label": "చర్య",
   "widgetsC.power.desc.shutdown": "ప్రతి యాప్‌ను మూసివేసి PCని ఆఫ్ చేస్తుంది",
   "power.action.shutdown": "షట్ డౌన్",
   "widgetsC.power.desc.restart": "ప్రతి యాప్‌ను మూసివేసి Windowsను మళ్లీ ప్రారంభిస్తుంది",

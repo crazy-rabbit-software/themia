@@ -1,5 +1,6 @@
 {
   "stocks.extendedHours": "Ƙarin awoyi",
+  "stocks.menu.useTyped": "Yi amfani da “{symbol}”",
   "stocks.setup": "Zaɓi alama",
   "stocks.tab.symbols": "Alama",
   "stocks.timeframe": "Lokaci",

@@ -1,5 +1,11 @@
 {
   "online.rain.label": "Deszcz w ciągu godziny",
   "online.rain.desc": "Kiedy deszcz zacznie się lub skończy, co {minutes} minut",
-  "online.rain.outdated": "Brak prognozy na najbliższą godzinę"
+  "online.rain.outdated": "Brak prognozy na najbliższą godzinę",
+  "rain.word": "Deszcz",
+  "rain.dry": "Sucho",
+  "rain.dryForSpan": "Sucho przez {span}",
+  "rain.stopsIn": "Koniec za {span}",
+  "rain.startsIn": "Początek za {span}",
+  "rain.orLonger": "{span} lub dłużej"
 }

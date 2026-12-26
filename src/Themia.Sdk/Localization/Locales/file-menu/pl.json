@@ -12,5 +12,14 @@
   "widgetsB.folder.keepOnDevice": "Zawsze zachowuj na tym urządzeniu",
   "widgetsB.folder.moreOptions": "Pokaż więcej opcji",
   "widgetsB.folder.new": "Nowy",
-  "ctxMenu.folder": "Folder"
+  "ctxMenu.folder": "Folder",
+  "shell.menu.editMode": "Tryb edycji",
+  "desktop.menu.pasteShortcut": "Wklej skrót",
+  "desktop.drop.copy": "Kopiuj tutaj",
+  "desktop.drop.move": "Przenieś tutaj",
+  "desktop.drop.shortcuts": "Utwórz skróty tutaj",
+  "desktop.menu.newShortcut": "Skrót",
+  "desktop.menu.displaySettings": "Ustawienia ekranu",
+  "desktop.menu.personalise": "Personalizuj",
+  "desktop.menu.openInTerminal": "Otwórz w Terminalu"
 }

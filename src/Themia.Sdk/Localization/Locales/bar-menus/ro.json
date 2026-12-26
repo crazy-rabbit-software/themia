@@ -5,6 +5,7 @@
   "barMenus.viewBar": "Bara de vizualizări",
   "barMenus.viewBar.position": "Poziție",
   "barMenus.viewBar.size": "Mărime",
+  "barMenus.viewBar.onBar": "Vizualizările din bară",
   "barMenus.view.deleteQuestion": "Ștergi „{name}”?",
   "barMenus.view.deleteDetail": "Widgeturile ei dispar odată cu ea ({widgets}). Anularea readuce totul."
 }

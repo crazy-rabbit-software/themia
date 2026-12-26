@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "بازه زمانی",
+  "weatherGraph.windowHours": "{count} ساعت",
+  "weatherGraph.windowDays": "{count} روز",
+  "groups.recipe.weatherGraphs": "نمودارهای آب‌وهوا",
+  "groups.recipe.weatherGraphsAbout": "دما، باران و UV ساعت به ساعت"
 }

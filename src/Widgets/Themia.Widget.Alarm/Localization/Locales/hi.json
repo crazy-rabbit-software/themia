@@ -1,8 +1,15 @@
 {
+  "alarm.dayIn": "{day}, {time} में",
   "alarm.desc": "आपके चुने समय पर बजता है, एक बार या चुने गए दिनों में",
   "alarm.label": "अलार्म",
-  "alarm.settings.namePlaceholder": "नाम (वैकल्पिक)",
+  "alarm.menu.nameTooLong": "अधिकतम {max} वर्ण",
+  "alarm.offDays": "बंद, चालू होने पर {days}",
+  "alarm.offEveryDay": "बंद, चालू होने पर हर दिन",
+  "alarm.offWeekdays": "बंद, चालू होने पर सोम-शुक्र",
+  "alarm.offWeekends": "बंद, चालू होने पर सप्ताहांत में",
+  "alarm.ringingNow": "अभी बज रहा है",
   "alarm.settings.name.label": "नाम",
+  "alarm.settings.namePlaceholder": "नाम (वैकल्पिक)",
   "alarm.settings.on.label": "चालू",
   "alarm.settings.repeat": "इन दिनों दोहराएँ",
   "alarm.settings.repeat.desc": "कोई दिन नहीं: एक बार बजता है",
@@ -11,6 +18,9 @@
   "alarm.settings.time.label": "समय",
   "alarm.settings.volume.label": "वॉल्यूम",
   "alarm.settings.whileRunning": "अलार्म केवल तभी बजते हैं जब Themia चल रहा हो। PC के स्लीप में रहते समय जिस अलार्म का समय हो जाए, वह PC के जागने पर बजता है, यदि वह पाँच मिनट के भीतर हो।",
+  "alarm.snoozeFor": "{duration} स्नूज़ करें",
+  "alarm.snoozed": "स्नूज़ किया गया",
+  "alarm.snoozedFirst": "स्नूज़ किया गया, पहली बार {time} पर बजा",
   "alarm.switchOff": "{name} बंद करें",
   "alarm.switchOn": "{name} चालू करें"
 }

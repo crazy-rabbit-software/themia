@@ -3,8 +3,16 @@
   "barMenus.viewBar.labels": "لیبل",
   "shell.viewBar.typeInline": "ساتھ ساتھ",
   "shell.viewBar.typeSelect": "انتخابی فہرست",
+  "shell.viewBar.typeDots": "نقطے",
+  "shell.viewBar.typeArrows": "پچھلا اور اگلا",
+  "shell.viewBar.typeCycle": "ایک بٹن",
   "shell.viewBar.labelsIconAndText": "آئیکن اور متن",
   "shell.viewBar.labelsIconOnly": "صرف آئیکن",
   "shell.viewBar.labelsTextOnly": "صرف متن",
-  "shell.viewBar.pickTip": "{name}\nمنظر منتخب کرنے کے لیے کلک کریں"
+  "shell.viewBar.pickTip": "{name}\nمنظر منتخب کرنے کے لیے کلک کریں",
+  "shell.viewBar.previous": "پچھلا منظر",
+  "shell.viewBar.next": "اگلا منظر",
+  "shell.viewBar.previousTip": "پچھلا منظر: {name}",
+  "shell.viewBar.nextTip": "اگلا منظر: {name}",
+  "shell.viewBar.cycleTip": "{name}\nاگلے منظر {next} کے لیے کلک کریں\nمنظر منتخب کرنے کے لیے دائیں کلک کریں"
 }

@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "ਵਿਜੇਟ ਗੈਲਰੀ",
+  "widgetGallery.categories": "ਸ਼੍ਰੇਣੀਆਂ",
+  "widgetGallery.results": "ਨਤੀਜੇ",
+  "widgetGallery.hint": "ਵਿਜੇਟ ਜੋੜਨ ਲਈ ਇਸ ਉੱਤੇ ਕਲਿੱਕ ਕਰੋ ਜਾਂ ਇਸਨੂੰ ਖਿੱਚੋ",
+  "widgetGallery.hintShort": "ਜੋੜਨ ਲਈ ਕਲਿੱਕ ਕਰੋ ਜਾਂ ਖਿੱਚੋ",
+  "widgetGallery.cards": "ਕਾਰਡ",
+  "widgetGallery.edit": "ਗੈਲਰੀ ਸੋਧੋ",
+  "widgetGallery.editDone": "ਸੋਧਣਾ ਪੂਰਾ ਹੋਇਆ",
+  "widgetGallery.editSave": "ਸੰਭਾਲੋ",
+  "widgetGallery.editUndo": "ਵਾਪਸ ਲਓ",
+  "widgetGallery.editRedo": "ਮੁੜ ਕਰੋ",
+  "widgetGallery.editAddColumn": "ਕਾਲਮ ਜੋੜੋ",
+  "widgetGallery.editRemoveColumn": "ਕਾਲਮ ਹਟਾਓ",
+  "widgetGallery.editColumnEdge": "ਕਾਲਮ ਦੀ ਚੌੜਾਈ ਸੈੱਟ ਕਰਨ ਲਈ ਖਿੱਚੋ",
+  "widgetGallery.editColumnWidth": "ਕਾਲਮ ਦੀ ਚੌੜਾਈ, ਬਲਾਕਾਂ ਵਿੱਚ",
+  "widgetGallery.editNarrower": "ਇੱਕ ਬਲਾਕ ਘੱਟ ਚੌੜਾ",
+  "widgetGallery.editWider": "ਇੱਕ ਬਲਾਕ ਵੱਧ ਚੌੜਾ",
+  "widgetGallery.editBlocks": {
+    "one": "{count} ਬਲਾਕ",
+    "other": "{count} ਬਲਾਕ"
+  },
+  "widgetGallery.editAddSection": "ਭਾਗ ਜੋੜੋ",
+  "widgetGallery.editRemoveSection": "ਭਾਗ ਹਟਾਓ",
+  "widgetGallery.editSectionUp": "ਭਾਗ ਉੱਪਰ ਲਿਜਾਓ",
+  "widgetGallery.editSectionDown": "ਭਾਗ ਹੇਠਾਂ ਲਿਜਾਓ",
+  "widgetGallery.editTitle": "ਭਾਗ ਦਾ ਸਿਰਲੇਖ",
+  "widgetGallery.editAddWidget": "ਵਿਜੇਟ ਜੋੜੋ",
+  "widgetGallery.editRemoveWidget": "ਵਿਜੇਟ ਹਟਾਓ",
+  "widgetGallery.editResize": "ਆਕਾਰ ਬਦਲਣ ਲਈ ਖਿੱਚੋ",
+  "widgetGallery.editNotPlaced": "ਹਾਲੇ ਰੱਖਿਆ ਨਹੀਂ",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} ਟੈਬ ਸੰਭਾਲੀ ਨਹੀਂ ਗਈ",
+    "other": "{count} ਟੈਬਾਂ ਸੰਭਾਲੀਆਂ ਨਹੀਂ ਗਈਆਂ"
+  },
+  "widgetGallery.editSaved": "ਸੰਭਾਲਿਆ ਗਿਆ",
+  "widgetGallery.editNoSource": "ਸਰੋਤ ਕੋਡ ਇਸ PC ਉੱਤੇ ਨਹੀਂ ਹੈ"
+}

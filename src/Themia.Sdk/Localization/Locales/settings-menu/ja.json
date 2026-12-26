@@ -3,6 +3,8 @@
   "settingsMenu.findLanguage": "言語を検索",
   "settingsMenu.exportSettings": "設定をエクスポート",
   "settingsMenu.importSettings": "設定をインポート",
+  "settingsMenu.exportHolds": "ビュー、ウィジェット、環境設定が含まれます。アカウントとメモは含まれません。",
+  "settingsMenu.importReplaces": "現在の設定 (すべてのビューとウィジェット、外観、環境設定) が置き換えられます。",
   "settingsMenu.resetAll": "すべての設定をリセット…",
   "settingsMenu.reset": "リセット",
   "settingsMenu.exported": "{file} として保存しました",

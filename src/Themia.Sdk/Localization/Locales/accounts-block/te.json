@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "అన్ని ఖాతాలు",
+  "accountsBlock.allCaption": "మీరు తర్వాత జోడించే ఖాతాలు కూడా",
+  "accountsBlock.some": "{total}లో {count} ఖాతాలు",
+  "accountsBlock.noneFor": "{category} కోసం ఏ ఖాతా సైన్ ఇన్ కాలేదు",
+  "accountsBlock.signedOut": "సైన్ అవుట్ అయింది",
+  "accountsBlock.signedOutNote": "ఇక్కడ ఎంచుకున్న ఒక ఖాతా సైన్ అవుట్ అయింది",
+  "accountsBlock.off": "ఆఫ్ చేయబడింది",
+  "accountsBlock.offFor": "{category} కోసం ఆఫ్ చేయబడింది",
+  "accountsBlock.with": "{accounts} మరియు {own}",
+  "accountsBlock.partOf": "{total}లో {count}"
+}

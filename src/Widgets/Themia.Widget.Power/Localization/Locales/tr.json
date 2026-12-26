@@ -1,4 +1,7 @@
 {
+  "power.kind.label": "Güç düğmesi",
+  "power.kind.desc": "Tek tıklamayla kapatır, yeniden başlatır, uyutur, kilitler veya oturumu kapatır",
+  "power.action.label": "Eylem",
   "widgetsC.power.desc.shutdown": "Tüm uygulamaları kapatır ve bilgisayarı kapatır",
   "power.action.shutdown": "Kapat",
   "widgetsC.power.desc.restart": "Tüm uygulamaları kapatır ve Windows'u yeniden başlatır",

@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "Čas v aplikacích",
+  "screenTimeApps.desc": "Aplikace, které zabraly tvůj čas u obrazovky, od nejpoužívanější",
+  "screenTimeApps.short": "Aplikace",
+  "screenTimeApps.styleBars": "Ikony a pruhy",
+  "screenTimeApps.styleColumns": "Sloupce",
+  "screenTimeApps.styleSplit": "Jeden dělený pruh",
+  "screenTimeApps.styleGauge": "Dělený ukazatel",
+  "screenTimeApps.styleAreas": "Plochy"
 }

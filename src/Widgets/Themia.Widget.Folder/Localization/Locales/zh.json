@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "路径",
   "folderMenu.shellFailed": "Windows 无法对此项目执行该操作。",
   "folderMenu.zipFailed": "无法创建 ZIP 文件。",
   "folder.colModified": "修改时间",
@@ -36,9 +37,61 @@
   "widgetsB.settings.folder.reverse.label": "倒序",
   "widgetsB.settings.folder.sortBy.label": "排序方式",
   "recentFiles.remove": "从列表中删除",
+  "fileList.dateOpened": "打开日期",
+  "fileList.colOpened": "打开时间",
   "recentFiles.desc": "你最近打开的文件",
   "recentFiles.empty": "最近没有打开任何内容",
   "recentFiles.label": "最近的文件",
   "recentFiles.unreadable": "无法读取 Windows 的最近使用项目",
-  "fileQuery.subfolders": "包含子文件夹"
+  "recentFiles.source": "Windows 列出的最近打开的文件",
+  "fileQuery.label": "文件查询",
+  "fileQuery.desc": "所选文件夹中名称符合模式的文件，例如所有 .pptx 文件",
+  "fileQuery.setup": "选择查找位置和要显示的文件",
+  "fileQuery.setup.folders": "选择要查找的文件夹",
+  "fileQuery.setup.files": "指定要显示的文件，例如 *.pptx",
+  "fileQuery.lookIn": "查找位置",
+  "fileQuery.lookIn.empty": "尚无文件夹",
+  "fileQuery.lookIn.add": "添加文件夹…",
+  "fileQuery.files": "文件",
+  "fileQuery.files.empty": "请输入要显示的文件，例如 *.pptx",
+  "fileQuery.files.invalid": "文件名不能包含 \\ / : \" < > 或 |",
+  "fileQuery.files.tooMany": "最多 20 个模式",
+  "fileQuery.files.tooLong": "最多 400 个字符",
+  "fileQuery.failed": "搜索失败",
+  "fileQuery.nothing": "没有匹配的文件",
+  "fileQuery.nothing.capped": "搜索达到上限前没有找到匹配项",
+  "fileQuery.capped": "搜索已达到上限：可能还有更多",
+  "fileQuery.capped.tip": "搜索在达到 5,000 个文件或 20,000 个文件夹时结束。请减少文件夹，或更精确地指定文件名。",
+  "fileQuery.more": {
+    "other": "还有 {count} 个文件"
+  },
+  "fileQuery.missing": {
+    "other": "未找到 {count} 个文件夹"
+  },
+  "fileQuery.missing.tip": "要查找的某个文件夹目前不存在。显示的文件来自其他文件夹。",
+  "fileQuery.subfolders": "包含子文件夹",
+  "folder.changedToday": {
+    "other": "今天已更改：{files}"
+  },
+  "folder.empty": "此文件夹为空",
+  "folder.items": {
+    "other": "{items} 个项目"
+  },
+  "folder.items.many": "{count}+ 个项目",
+  "folder.items.none": "空",
+  "folder.choose": "选择文件夹",
+  "folder.notFound": "找不到文件夹 {folder}",
+  "fileQuery.inFolder": "{files} · {folder}",
+  "fileQuery.inFolders": {
+    "other": "{count} 个文件夹中有 {files}"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint 文件",
+  "fileQuery.kind.excel": "Excel 文件",
+  "fileQuery.kind.word": "Word 文件",
+  "fileQuery.kind.pdf": "PDF 文件",
+  "fileQuery.kind.text": "文本文件",
+  "fileQuery.kind.jpg": "JPG 文件",
+  "fileQuery.kind.png": "PNG 文件",
+  "fileQuery.kind.other": "{extension} 文件",
+  "fileQuery.missing.one": "找不到 {folder}"
 }

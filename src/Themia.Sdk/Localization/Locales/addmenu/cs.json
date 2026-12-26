@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "Údaje o baterii",
   "addMenu.family.driveFacts": "Údaje o jednotce",
   "addMenu.family.sunTimes": "Časy slunce",
-  "addMenu.family.moonTimes": "Časy měsíce"
+  "addMenu.family.moonTimes": "Časy měsíce",
+  "addMenu.start": "Začátek",
+  "addMenu.widgets": "Widgety",
+  "addMenu.noResults": "Žádné výsledky pro „{query}“"
 }

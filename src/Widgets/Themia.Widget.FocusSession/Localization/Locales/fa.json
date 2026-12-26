@@ -3,7 +3,14 @@
   "panels.focus.end": "پایان جلسه",
   "panels.focus.label": "جلسه تمرکز",
   "panels.focus.lengthLabel": "مدت",
-  "panels.focus.quietLabel": "روشن کردن مزاحم نشوید",
+  "panels.focus.quietLabel": "روشن کردن «مزاحم نشوید»",
   "panels.focus.start": "شروع",
-  "panels.focus.windows": "یک جلسه تمرکز Windows در جریان است"
+  "panels.focus.windows": "یک جلسه تمرکز Windows در جریان است",
+  "focusSession.short": "تمرکز",
+  "focusSession.windowsShort": "روشن در Windows",
+  "focusSession.ends": "پایان {time}",
+  "focusSession.until": "تا {time}",
+  "focusSession.untilNotMuted": "تا {time}، بی‌صدا نیست",
+  "focusSession.notMuted": "بی‌صدا نیست",
+  "focusSession.wouldEnd": "پایان احتمالی {time}"
 }

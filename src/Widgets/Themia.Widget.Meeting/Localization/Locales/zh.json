@@ -1,3 +1,14 @@
 {
-  "meeting.none": "近期没有安排"
+  "nextMeeting.showPlace": "地点",
+  "meeting.none": "近期没有安排",
+  "upNext.setup.sentence": "添加帐户以显示你的下一个日程",
+  "meetings.single.label": "下一个日程",
+  "meetings.single.desc": "你的下一个或所选的日程：时间、地点、参与者、备注和“加入”按钮",
+  "meetings.which": "显示的日程",
+  "meetings.which.next": "下一个日程",
+  "meetings.which.gone": "已结束的日程",
+  "meeting.left": "剩余 {time}",
+  "meeting.detail.organizer": "组织者",
+  "meeting.detail.notes": "备注",
+  "meeting.picked": "日程"
 }

@@ -1,3 +1,12 @@
 {
-  "habitHistory.cell": "{period}፦ {done} ከ{count}"
+  "habitHistory.label": "የልማድ ታሪክ",
+  "habitHistory.desc": "ልማዶችዎ በየሳምንቱ ምን ያህል መደበኛ እንደነበሩ",
+  "habitHistory.cell": "{period}፦ {done} ከ{count}",
+  "habitHistory.share": "በ{units} {share}",
+  "habitHistory.shareNow": "{when} {share}",
+  "habitHistory.subject": "ልማዶች",
+  "habitHistory.styleSquares": "ካሬዎች",
+  "habitHistory.styleRows": "ለእያንዳንዱ ልማድ አንድ ረድፍ",
+  "habitHistory.styleDots": "ነጥቦች",
+  "habitHistory.styleBlocks": "ብሎኮች በቀን"
 }

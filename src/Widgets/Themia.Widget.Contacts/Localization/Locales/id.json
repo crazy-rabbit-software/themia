@@ -6,5 +6,16 @@
   "widgetsA.catalog.contacts.description": "Orang dari buku alamat Microsoft dan CardDAV Anda",
   "widgetsA.contacts.none": "Tidak ada kontak",
   "widgetsA.contacts.readFailed": "Tidak dapat membaca kontak. Lihat themia.log.",
-  "contacts.setup.sentence": "Tambahkan akun untuk menampilkan kontak Anda"
+  "contacts.setup.sentence": "Tambahkan akun untuk menampilkan kontak Anda",
+  "contacts.setup.person": "Pilih orang",
+  "contacts.part.role": "Jabatan",
+  "contacts.part.company": "Perusahaan",
+  "contacts.pick": "Belum ada yang dipilih",
+  "contacts.single.label": "Kontak",
+  "contacts.single.desc": "Satu orang pilihan Anda, untuk dikirimi pesan atau ditelepon",
+  "contacts.write": "Tulis",
+  "contacts.noWays": "Tanpa telepon atau email",
+  "contacts.head.people": {
+    "other": "{count} orang"
+  }
 }

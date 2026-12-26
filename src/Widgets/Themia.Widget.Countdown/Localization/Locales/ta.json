@@ -9,6 +9,9 @@
   "widgetsA.countdown.format.dhms": "நாட்கள் · மணி · நிமி · விநா",
   "widgetsA.countdown.fullDateTime": "{date} அன்று {time}",
   "widgetsA.countdown.justNow": "இப்போதுதான்",
+  "widgetsA.countdown.menu.date": "தேதி",
+  "widgetsA.countdown.menu.nameTooLong": "அதிகபட்சம் {max} எழுத்துகள்",
+  "widgetsA.countdown.menu.time": "நேரம்",
   "widgetsA.countdown.settings.format.label": "வடிவம்",
   "widgetsA.countdown.settings.name.label": "பெயர்",
   "widgetsA.countdown.untitled": "தலைப்பில்லாதது"

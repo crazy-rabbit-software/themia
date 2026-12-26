@@ -1,5 +1,11 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsA.catalog.disk.description": "Čtení a zápisy na disk za sekundu",
-  "widgetsA.catalog.disk.label": "Disk"
+  "widgetsA.catalog.disk.label": "Disk",
+  "widgetsA.catalog.diskRead.description": "Čtení z jednotky za sekundu",
+  "widgetsA.catalog.diskRead.label": "Čtení z disku",
+  "widgetsA.catalog.diskWrite.description": "Zápis na jednotku za sekundu",
+  "widgetsA.catalog.diskWrite.label": "Zápis na disk",
+  "disk.readMark": "Č",
+  "disk.writeMark": "Z"
 }

@@ -1,0 +1,12 @@
+{
+  "accountsBlock.all": "모든 계정",
+  "accountsBlock.allCaption": "나중에 추가하는 계정도 포함",
+  "accountsBlock.some": "계정 {total}개 중 {count}개",
+  "accountsBlock.noneFor": "{category}에 로그인된 계정이 없습니다",
+  "accountsBlock.signedOut": "로그아웃됨",
+  "accountsBlock.signedOutNote": "여기서 선택한 계정이 로그아웃되었습니다",
+  "accountsBlock.off": "꺼짐",
+  "accountsBlock.offFor": "{category}에 대해 꺼짐",
+  "accountsBlock.with": "{accounts} 및 {own}",
+  "accountsBlock.partOf": "{total}개 중 {count}개"
+}

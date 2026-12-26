@@ -1,3 +1,10 @@
 {
-  "screenTime.label": "스크린 타임"
+  "screenTime.desc": "오늘 PC를 사용한 시간을 다른 날과 나란히 표시",
+  "screenTime.label": "스크린 타임",
+  "screenTime.short": "화면",
+  "screenTime.styleDays": "7일",
+  "screenTime.styleBar": "막대",
+  "screenTime.styleUsual": "7일 및 평소",
+  "screenTime.styleMonth": "30일",
+  "screenTime.styleApps": "앱별로 나눈 날짜"
 }

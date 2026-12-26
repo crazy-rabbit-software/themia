@@ -8,5 +8,8 @@
   "stopwatch.reset": "Resetează",
   "stopwatch.lapNumber": "Tura {n}",
   "stopwatch.noLaps": "Nicio tură încă",
-  "stopwatch.paused": "În pauză"
+  "stopwatch.paused": "În pauză",
+  "stopwatch.lapTime": "Tura {n}, {time}",
+  "stopwatch.pausedLapTime": "În pauză, tura {n}, {time}",
+  "stopwatch.pausedLap": "În pauză, tura {n}"
 }

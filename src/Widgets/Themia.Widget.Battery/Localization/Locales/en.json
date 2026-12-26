@@ -1,16 +1,4 @@
 {
-  "$englishOnly": [
-    "battery.lead.left",
-    "battery.lead.toFull",
-    "battery.context.lastsUntil",
-    "battery.context.until",
-    "battery.context.fullAt",
-    "battery.context.full",
-    "battery.small.fullIn",
-    "battery.state.pluggedIn",
-    "battery.aside.used",
-    "battery.aside.gained"
-  ],
   "shell.meters.batteryDescription": "Charge level",
   "widget.battery.label": "Battery",
   "battery.lead.left": "{time} left",

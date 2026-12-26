@@ -4,6 +4,7 @@
   "quote.shuffle": "Τυχαία σειρά",
   "widgetsC.quote.quoted": "«{text}»",
   "widgetsC.quote.showAnother": "Εμφάνιση άλλου αποφθέγματος",
+  "widgetsC.quote.menu.author": "Δημιουργός…",
   "widgetsC.quote.settings.quotes": "Αποφθέγματα",
   "widgetsC.quote.settings.emptyList": "Δεν έμειναν αποφθέγματα. Το γραφικό στοιχείο θα το λέει μέχρι να προστεθεί ένα.",
   "widgetsC.quote.settings.add.title": "Προσθήκη αποφθέγματος",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "Ανακάτεμα",
   "widgetsC.quote.settings.cadence.manual": "Μόνο με κλικ",
   "widgetsC.quote.settings.cadence.hourly": "Κάθε ώρα",
-  "widgetsC.quote.settings.cadence.daily": "Κάθε μέρα"
+  "widgetsC.quote.settings.cadence.daily": "Κάθε μέρα",
+  "quote.copy": "Αντιγραφή αποφθέγματος",
+  "quote.none": "Κανένα απόφθεγμα"
 }

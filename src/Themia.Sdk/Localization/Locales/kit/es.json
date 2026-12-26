@@ -1,7 +1,56 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Actualizar · actualizado {age}",
+  "kit.accountsGone": "Las cuentas que leía este widget ya no tienen la sesión iniciada.",
+  "kit.categoryOff": "Esto está desactivado para las cuentas que lee este widget: Themia no lo sincroniza para ellas.",
+  "kit.signInAgain": "Vuelve a iniciar sesión en {account} para verlo aquí.",
+  "kit.allSignInAgain": "Vuelve a iniciar sesión en estas cuentas para verlas aquí.",
+  "kit.forbidden": "Estas cuentas no permitieron que este widget leyera esto.",
+  "kit.retryAt": "{state} · nuevo intento a las {time}",
   "kit.problemSeveral": "No se pudieron cargar {name} y {count} más",
+  "kit.rows": "Filas",
+  "kit.lines": "Líneas por fila",
+  "kit.linesOne": "Una",
+  "kit.linesTwo": "Dos",
+  "kit.density": "Densidad",
+  "kit.densityRegular": "Normal",
+  "kit.densityCompact": "Compacta",
+  "kit.densityDense": "Densa",
+  "kit.columns": "Columnas",
+  "kit.unitRows": {
+    "one": "{count} fila",
+    "other": "{count} filas"
+  },
+  "kit.unitColumns": {
+    "one": "{count} columna",
+    "other": "{count} columnas"
+  },
+  "kit.unitLines": {
+    "one": "{count} línea",
+    "other": "{count} líneas"
+  },
+  "kit.unitItems": {
+    "one": "{count} elemento",
+    "other": "{count} elementos"
+  },
+  "kit.unitDays": {
+    "one": "{count} día",
+    "other": "{count} días"
+  },
+  "kit.unitHours": {
+    "one": "{count} hora",
+    "other": "{count} horas"
+  },
+  "kit.headSearch": "Buscar",
+  "kit.headCloseSearch": "Cerrar búsqueda",
+  "kit.headNoMatch": "No hay coincidencias.",
+  "kit.headPlace": "Barra de título",
+  "kit.headPlaceTop": "Arriba",
+  "kit.headPlaceBottom": "Abajo",
+  "kit.headPlaceHidden": "Oculta",
+  "kit.headIcon": "Icono de la barra de título",
+  "kit.headRollUpOnClick": "Enrollar al hacer clic",
+  "kit.headHiddenWhy": "La barra de título está oculta.",
   "kit.fullScreen": "Pantalla completa",
   "kit.exitFullScreen": "Salir de pantalla completa"
 }

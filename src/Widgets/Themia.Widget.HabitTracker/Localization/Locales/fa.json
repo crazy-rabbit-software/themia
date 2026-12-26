@@ -10,5 +10,9 @@
   "widgetsB.habits.stateNotDone": "{name}، انجام‌نشده {when}",
   "widgetsB.habits.untitled": "عادت بدون عنوان",
   "widgetsB.settings.habits.dataFolder.desc": "فهرست‌های عادت در این رایانه در habits.json نگهداری می‌شوند",
-  "widgetsB.settings.habits.dataFolder.label": "پوشهٔ داده‌ها"
+  "widgetsB.settings.habits.dataFolder.label": "پوشه داده‌ها",
+  "habitTracker.runBest": "{units}، بهترین پیوستگی تاکنون",
+  "habitTracker.styleWeek": "هفته",
+  "habitTracker.styleRun": "پیوستگی",
+  "habitTracker.styleChecks": "تیک‌های بزرگ"
 }

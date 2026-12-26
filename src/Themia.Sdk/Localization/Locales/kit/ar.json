@@ -1,7 +1,80 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "تحديث · آخر تحديث {age}",
+  "kit.accountsGone": "الحسابات التي كانت تقرأها هذه الأداة لم تعد مسجّلة الدخول.",
+  "kit.categoryOff": "هذا متوقف للحسابات التي تقرأها هذه الأداة: لا يزامنه Themia لها.",
+  "kit.signInAgain": "سجّل الدخول إلى {account} مرة أخرى لرؤيته هنا.",
+  "kit.allSignInAgain": "سجّل الدخول إلى هذه الحسابات مرة أخرى لرؤيتها هنا.",
+  "kit.forbidden": "لم تسمح هذه الحسابات لهذه الأداة بقراءة هذا.",
+  "kit.retryAt": "{state} · إعادة المحاولة في {time}",
   "kit.problemSeveral": "تعذّر تحميل {name} و{count} غيرها",
+  "kit.rows": "الصفوف",
+  "kit.lines": "الأسطر في كل صف",
+  "kit.linesOne": "واحد",
+  "kit.linesTwo": "اثنان",
+  "kit.density": "الكثافة",
+  "kit.densityRegular": "عادية",
+  "kit.densityCompact": "مضغوطة",
+  "kit.densityDense": "كثيفة",
+  "kit.columns": "الأعمدة",
+  "kit.unitRows": {
+    "zero": "{count} صف",
+    "one": "{count} صف",
+    "two": "{count} صفان",
+    "few": "{count} صفوف",
+    "many": "{count} صفًا",
+    "other": "{count} صف"
+  },
+  "kit.unitColumns": {
+    "zero": "{count} عمود",
+    "one": "{count} عمود",
+    "two": "{count} عمودان",
+    "few": "{count} أعمدة",
+    "many": "{count} عمودًا",
+    "other": "{count} عمود"
+  },
+  "kit.unitLines": {
+    "zero": "{count} سطر",
+    "one": "{count} سطر",
+    "two": "{count} سطران",
+    "few": "{count} أسطر",
+    "many": "{count} سطرًا",
+    "other": "{count} سطر"
+  },
+  "kit.unitItems": {
+    "zero": "{count} عنصر",
+    "one": "{count} عنصر",
+    "two": "{count} عنصران",
+    "few": "{count} عناصر",
+    "many": "{count} عنصرًا",
+    "other": "{count} عنصر"
+  },
+  "kit.unitDays": {
+    "zero": "{count} يوم",
+    "one": "{count} يوم",
+    "two": "{count} يومان",
+    "few": "{count} أيام",
+    "many": "{count} يومًا",
+    "other": "{count} يوم"
+  },
+  "kit.unitHours": {
+    "zero": "{count} ساعة",
+    "one": "{count} ساعة",
+    "two": "{count} ساعتان",
+    "few": "{count} ساعات",
+    "many": "{count} ساعة",
+    "other": "{count} ساعة"
+  },
+  "kit.headSearch": "بحث",
+  "kit.headCloseSearch": "إغلاق البحث",
+  "kit.headNoMatch": "لا شيء يطابق.",
+  "kit.headPlace": "شريط العنوان",
+  "kit.headPlaceTop": "أعلى",
+  "kit.headPlaceBottom": "أسفل",
+  "kit.headPlaceHidden": "مخفي",
+  "kit.headIcon": "أيقونة شريط العنوان",
+  "kit.headRollUpOnClick": "الطي عند النقر",
+  "kit.headHiddenWhy": "شريط العنوان مخفي.",
   "kit.fullScreen": "ملء الشاشة",
   "kit.exitFullScreen": "الخروج من ملء الشاشة"
 }

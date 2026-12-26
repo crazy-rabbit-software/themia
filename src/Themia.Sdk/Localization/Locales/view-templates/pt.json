@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "Visualização vazia",
+  "viewTemplates.emptyAbout": "Ainda sem widgets. Monte como quiser.",
+  "viewTemplates.focus": "Foco",
+  "viewTemplates.focusAbout": "Um relógio, uma sessão de foco, suas tarefas e uma nota.",
+  "viewTemplates.day": "Meu dia",
+  "viewTemplates.dayAbout": "O próximo evento, os eventos do dia, emails e tarefas.",
+  "viewTemplates.pc": "Este PC",
+  "viewTemplates.pcAbout": "Processador, gráficos, memória, unidades e os apps mais ativos.",
+  "viewTemplates.weather": "Tempo",
+  "viewTemplates.weatherAbout": "Agora, a próxima hora, os próximos dias, sol, lua e ar.",
+  "viewTemplates.music": "Música",
+  "viewTemplates.musicAbout": "O que está tocando, o som em imagem e o volume de cada app.",
+  "viewTemplates.news": "Notícias e bolsa",
+  "viewTemplates.newsAbout": "Um feed de notícias, três ações e uma citação.",
+  "viewTemplates.files": "Arquivos",
+  "viewTemplates.filesAbout": "Downloads, arquivos recentes, a área de transferência e as unidades."
+}

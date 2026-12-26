@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "വിജറ്റ് ഗാലറി",
+  "widgetGallery.categories": "വിഭാഗങ്ങൾ",
+  "widgetGallery.results": "ഫലങ്ങൾ",
+  "widgetGallery.hint": "ഒരു വിജറ്റ് ചേർക്കാൻ അതിൽ ക്ലിക്ക് ചെയ്യുക അല്ലെങ്കിൽ വലിച്ചിടുക",
+  "widgetGallery.hintShort": "ചേർക്കാൻ ക്ലിക്ക് ചെയ്യുക അല്ലെങ്കിൽ വലിച്ചിടുക",
+  "widgetGallery.cards": "കാർഡുകൾ",
+  "widgetGallery.edit": "ഗാലറി എഡിറ്റ് ചെയ്യുക",
+  "widgetGallery.editDone": "എഡിറ്റിംഗ് കഴിഞ്ഞു",
+  "widgetGallery.editSave": "സംരക്ഷിക്കുക",
+  "widgetGallery.editUndo": "പഴയപടിയാക്കുക",
+  "widgetGallery.editRedo": "വീണ്ടും ചെയ്യുക",
+  "widgetGallery.editAddColumn": "കോളം ചേർക്കുക",
+  "widgetGallery.editRemoveColumn": "കോളം നീക്കം ചെയ്യുക",
+  "widgetGallery.editColumnEdge": "കോളത്തിന്റെ വീതി സജ്ജമാക്കാൻ വലിച്ചിടുക",
+  "widgetGallery.editColumnWidth": "കോളത്തിന്റെ വീതി ബ്ലോക്കുകളിൽ",
+  "widgetGallery.editNarrower": "ഒരു ബ്ലോക്ക് വീതി കുറയ്ക്കുക",
+  "widgetGallery.editWider": "ഒരു ബ്ലോക്ക് വീതി കൂട്ടുക",
+  "widgetGallery.editBlocks": {
+    "one": "{count} ബ്ലോക്ക്",
+    "other": "{count} ബ്ലോക്കുകൾ"
+  },
+  "widgetGallery.editAddSection": "വിഭാഗം ചേർക്കുക",
+  "widgetGallery.editRemoveSection": "വിഭാഗം നീക്കം ചെയ്യുക",
+  "widgetGallery.editSectionUp": "വിഭാഗം മുകളിലേക്ക് നീക്കുക",
+  "widgetGallery.editSectionDown": "വിഭാഗം താഴേക്ക് നീക്കുക",
+  "widgetGallery.editTitle": "വിഭാഗത്തിന്റെ ശീർഷകം",
+  "widgetGallery.editAddWidget": "വിജറ്റ് ചേർക്കുക",
+  "widgetGallery.editRemoveWidget": "വിജറ്റ് നീക്കം ചെയ്യുക",
+  "widgetGallery.editResize": "വലുപ്പം മാറ്റാൻ വലിച്ചിടുക",
+  "widgetGallery.editNotPlaced": "ഇതുവരെ വച്ചിട്ടില്ല",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} ടാബ് സംരക്ഷിച്ചിട്ടില്ല",
+    "other": "{count} ടാബുകൾ സംരക്ഷിച്ചിട്ടില്ല"
+  },
+  "widgetGallery.editSaved": "സംരക്ഷിച്ചു",
+  "widgetGallery.editNoSource": "സോഴ്‌സ് ട്രീ ഈ PC-യിലില്ല"
+}

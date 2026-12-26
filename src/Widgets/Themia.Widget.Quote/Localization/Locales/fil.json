@@ -1,9 +1,10 @@
 {
-  "widgetsA.catalog.quote.label": "Sipi",
+  "widgetsA.catalog.quote.label": "Quote",
   "widgetsA.catalog.quote.description": "Isang linyang sulit basahin ulit",
   "quote.shuffle": "I-shuffle",
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "Magpakita ng ibang quote",
+  "widgetsC.quote.menu.author": "May-akda…",
   "widgetsC.quote.settings.quotes": "Mga quote",
   "widgetsC.quote.settings.emptyList": "Wala nang natitirang quote. Sasabihin ito ng widget hanggang may maidagdag.",
   "widgetsC.quote.settings.add.title": "Magdagdag ng quote",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "I-shuffle ulit",
   "widgetsC.quote.settings.cadence.manual": "Kapag ini-click lang",
   "widgetsC.quote.settings.cadence.hourly": "Kada oras",
-  "widgetsC.quote.settings.cadence.daily": "Araw-araw"
+  "widgetsC.quote.settings.cadence.daily": "Araw-araw",
+  "quote.copy": "Kopyahin ang quote",
+  "quote.none": "Walang quote"
 }

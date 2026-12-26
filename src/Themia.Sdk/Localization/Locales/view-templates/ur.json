@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "خالی منظر",
+  "viewTemplates.emptyAbout": "ابھی کوئی ویجیٹ نہیں۔ اسے خود بھریں۔",
+  "viewTemplates.focus": "فوکس",
+  "viewTemplates.focusAbout": "گھڑی، فوکس سیشن، آپ کے کام اور ایک نوٹ۔",
+  "viewTemplates.day": "میرا دن",
+  "viewTemplates.dayAbout": "اگلی تقریب، دن کی تقاریب، میل اور کام۔",
+  "viewTemplates.pc": "یہ PC",
+  "viewTemplates.pcAbout": "پروسیسر، گرافکس، میموری، ڈرائیوز اور مصروف ترین ایپس۔",
+  "viewTemplates.weather": "موسم",
+  "viewTemplates.weatherAbout": "ابھی، اگلا گھنٹہ، آنے والے دن، سورج، چاند اور ہوا۔",
+  "viewTemplates.music": "موسیقی",
+  "viewTemplates.musicAbout": "کیا چل رہا ہے، اس کی آواز کی تصویر، اور ہر ایپ کا والیوم۔",
+  "viewTemplates.news": "خبریں اور اسٹاکس",
+  "viewTemplates.newsAbout": "ایک نیوز فیڈ، تین اسٹاکس اور ایک اقتباس۔",
+  "viewTemplates.files": "فائلیں",
+  "viewTemplates.filesAbout": "ڈاؤن لوڈز، حالیہ فائلیں، کلپ بورڈ اور ڈرائیوز۔"
+}

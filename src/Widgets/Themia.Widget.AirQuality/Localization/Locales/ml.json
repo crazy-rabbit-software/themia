@@ -1,7 +1,11 @@
 {
+  "online.air.desc": "വായു ഗുണനിലവാര സൂചികയും അതിന്റെ നിലയും",
+  "online.air.index.eu": "EU സൂചിക",
+  "online.air.index.us": "US സൂചിക",
   "online.air.label": "വായു ഗുണനിലവാരം",
-  "online.air.settings.index.auto": "സ്വയമേവ: യൂറോപ്പിൽ യൂറോപ്യൻ",
+  "online.air.settings.index.auto": "സ്വയമേവ (സ്ഥലമനുസരിച്ച്)",
   "online.air.settings.index.european": "യൂറോപ്യൻ (EAQI)",
   "online.air.settings.index.label": "സൂചിക",
-  "online.air.settings.index.us": "അമേരിക്കൻ (AQI)"
+  "online.air.settings.index.us": "അമേരിക്കൻ (AQI)",
+  "online.air.short": "വായു"
 }

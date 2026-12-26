@@ -1,3 +1,8 @@
 {
-  "editBar.page.layoutTab": "ਖਾਕਾ"
+  "editBar.selection.same": "{count} × {kind}",
+  "editBar.page.shows": "ਇਹ ਕੀ ਦਿਖਾਉਂਦਾ ਹੈ",
+  "editBar.page.contentTab": "ਸਮੱਗਰੀ",
+  "editBar.page.layoutTab": "ਖਾਕਾ",
+  "editBar.page.errors": "ਸਮੱਸਿਆਵਾਂ",
+  "editBar.page.found": "{count} ਮਿਲੇ"
 }

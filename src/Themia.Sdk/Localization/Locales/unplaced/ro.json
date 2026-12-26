@@ -1,0 +1,10 @@
+{
+  "unplaced.page.name": "Pictograme neplasate",
+  "unplaced.page.title": "Lipsesc din {view}",
+  "unplaced.page.search": "Caută pictograme",
+  "unplaced.badge": {
+    "one": "{count} pictogramă de pe desktop nu este în această vizualizare",
+    "few": "{count} pictograme de pe desktop nu sunt în această vizualizare",
+    "other": "{count} de pictograme de pe desktop nu sunt în această vizualizare"
+  }
+}

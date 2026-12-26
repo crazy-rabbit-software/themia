@@ -23,5 +23,8 @@
   "addMenu.family.batteryFacts": "ബാറ്ററി വിവരങ്ങൾ",
   "addMenu.family.driveFacts": "ഡ്രൈവ് വിവരങ്ങൾ",
   "addMenu.family.sunTimes": "സൂര്യന്റെ സമയങ്ങൾ",
-  "addMenu.family.moonTimes": "ചന്ദ്രന്റെ സമയങ്ങൾ"
+  "addMenu.family.moonTimes": "ചന്ദ്രന്റെ സമയങ്ങൾ",
+  "addMenu.start": "തുടക്കം",
+  "addMenu.widgets": "വിജറ്റുകൾ",
+  "addMenu.noResults": "“{query}” എന്നതിന് ഫലങ്ങളൊന്നുമില്ല"
 }

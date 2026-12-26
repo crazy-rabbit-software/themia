@@ -1,0 +1,7 @@
+{
+  "timers.in": "በ{duration} ውስጥ",
+  "timers.short.hours": "{hours}ሰ",
+  "timers.short.hoursMinutes": "{hours}:{minutes}ሰ",
+  "timers.short.minutes": "{minutes}′",
+  "timers.short.seconds": "{seconds}″"
+}

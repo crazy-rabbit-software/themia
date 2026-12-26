@@ -2,7 +2,19 @@
   "mixer.cfg.activeLabel": "僅顯示正在播放的應用程式",
   "mixer.cfg.iconsLabel": "應用程式圖示",
   "mixer.cfg.systemLabel": "系統音效",
+  "mixer.countPlaying": {
+    "other": "{count} 個正在播放"
+  },
   "mixer.empty": "沒有應用程式正在播放音訊",
+  "mixer.head.playing": {
+    "other": "{count} 個應用程式正在播放"
+  },
+  "mixer.noOutput": "沒有輸出",
+  "mixer.noSound": "沒有聲音",
+  "mixer.noneShort": "沒有應用程式在播放",
+  "mixer.notAvailable": "無法使用",
+  "mixer.notConnected": "未連接",
+  "mixer.playingWord": "正在播放",
   "mixer.systemSounds": "系統音效",
   "mixer.unknownApp": "未知的應用程式",
   "widgetsA.catalog.mixer.description": "每個播放音效的應用程式的音量",
@@ -12,5 +24,5 @@
   "widgetsB.mixer.notPlaying": "{name}（未在播放）",
   "widgetsB.mixer.unavailable": "無法使用音效",
   "widgetsB.settings.mixer.groupByApp.label": "每個應用程式一列",
-  "widgetsB.settings.mixer.note": "按一下混音器，↑ 和 ↓ 選擇列，← 和 → 調整，M 靜音。"
+  "widgetsB.settings.mixer.note": "按一下音量混合程式，然後用 ↑ 和 ↓ 選擇列，← 和 → 調整音量，M 靜音。"
 }

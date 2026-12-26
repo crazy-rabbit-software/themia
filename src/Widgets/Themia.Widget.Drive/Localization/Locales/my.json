@@ -1,4 +1,16 @@
 {
-  "drives.drive.desc": "ဒရိုက်တစ်ခု၏ နေရာနှင့် file system၊ mapped ဒရိုက်များလည်း",
-  "drives.drive.label": "ဒရိုက်"
+  "drives.drive.desc": "ဒရိုက်တစ်ခု၏ နေရာနှင့် ဖိုင်စနစ်၊ ချိတ်ဆက်ထားသော ကွန်ရက် ဒရိုက်များလည်း ပါဝင်သည်",
+  "drives.drive.label": "ဒရိုက်",
+  "drives.usbStick.label": "USB စတစ်",
+  "drives.usbStick.desc": "USB စတစ်၊ ကတ် သို့မဟုတ် ပြင်ပ ဒစ်ခ်တစ်ခု၏ နေရာ၊ ထုတ်ရန် ခလုတ်ဖြင့်",
+  "drives.networkDrive.label": "ကွန်ရက် ဒရိုက်",
+  "drives.networkDrive.desc": "ချိတ်ထားသော ကွန်ရက် ဒရိုက်တစ်ခု၏ နေရာ သို့မဟုတ် ၎င်းသို့ မရောက်နိုင်သည့် အကြောင်းရင်း",
+  "drives.nothingPlugged": "ဘာမျှ မတပ်ထားပါ",
+  "drives.noShare": "ကွန်ရက် ဒရိုက် မရှိ",
+  "drives.first": "ပထမဆုံး တွေ့သည့်တစ်ခု",
+  "drives.shows": "ပြသည်",
+  "drive.lead.free": "{space} လွတ်",
+  "drive.context.of": "{space} အနက်",
+  "drive.used.alone": "သုံးထား",
+  "drive.context.used": "{space} သုံးထား"
 }

@@ -1,0 +1,38 @@
+{
+  "widgetGallery.entry": "વિજેટ ગૅલેરી",
+  "widgetGallery.categories": "શ્રેણીઓ",
+  "widgetGallery.results": "પરિણામો",
+  "widgetGallery.hint": "ઉમેરવા માટે વિજેટ પર ક્લિક કરો અથવા તેને ખેંચો",
+  "widgetGallery.hintShort": "ઉમેરવા ક્લિક કરો કે ખેંચો",
+  "widgetGallery.cards": "કાર્ડ",
+  "widgetGallery.edit": "ગૅલેરી સંપાદિત કરો",
+  "widgetGallery.editDone": "સંપાદન પૂરું કરો",
+  "widgetGallery.editSave": "સાચવો",
+  "widgetGallery.editUndo": "પૂર્વવત્ કરો",
+  "widgetGallery.editRedo": "ફરી કરો",
+  "widgetGallery.editAddColumn": "કૉલમ ઉમેરો",
+  "widgetGallery.editRemoveColumn": "કૉલમ દૂર કરો",
+  "widgetGallery.editColumnEdge": "કૉલમની પહોળાઈ સેટ કરવા ખેંચો",
+  "widgetGallery.editColumnWidth": "કૉલમની પહોળાઈ, બ્લૉકમાં",
+  "widgetGallery.editNarrower": "એક બ્લૉક સાંકડી",
+  "widgetGallery.editWider": "એક બ્લૉક પહોળી",
+  "widgetGallery.editBlocks": {
+    "one": "{count} બ્લૉક",
+    "other": "{count} બ્લૉક"
+  },
+  "widgetGallery.editAddSection": "વિભાગ ઉમેરો",
+  "widgetGallery.editRemoveSection": "વિભાગ દૂર કરો",
+  "widgetGallery.editSectionUp": "વિભાગ ઉપર ખસેડો",
+  "widgetGallery.editSectionDown": "વિભાગ નીચે ખસેડો",
+  "widgetGallery.editTitle": "વિભાગનું શીર્ષક",
+  "widgetGallery.editAddWidget": "વિજેટ ઉમેરો",
+  "widgetGallery.editRemoveWidget": "વિજેટ દૂર કરો",
+  "widgetGallery.editResize": "કદ બદલવા માટે ખેંચો",
+  "widgetGallery.editNotPlaced": "હજી મૂક્યાં નથી",
+  "widgetGallery.editUnsaved": {
+    "one": "{count} ટૅબ સાચવી નથી",
+    "other": "{count} ટૅબ સાચવી નથી"
+  },
+  "widgetGallery.editSaved": "સાચવ્યું",
+  "widgetGallery.editNoSource": "સ્રોત કોડનું ફોલ્ડર આ PC પર નથી"
+}

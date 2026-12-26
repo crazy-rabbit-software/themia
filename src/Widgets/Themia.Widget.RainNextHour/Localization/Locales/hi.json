@@ -1,5 +1,11 @@
 {
   "online.rain.label": "अगले घंटे में बारिश",
   "online.rain.desc": "बारिश कब शुरू या बंद होगी, {minutes} मिनट के अंतराल में",
-  "online.rain.outdated": "अगले घंटे का पूर्वानुमान नहीं"
+  "online.rain.outdated": "अगले घंटे का पूर्वानुमान नहीं",
+  "rain.word": "बारिश",
+  "rain.dry": "शुष्क",
+  "rain.dryForSpan": "{span} तक शुष्क",
+  "rain.stopsIn": "{span} में रुकेगी",
+  "rain.startsIn": "{span} में शुरू होगी",
+  "rain.orLonger": "{span} या अधिक"
 }

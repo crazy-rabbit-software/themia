@@ -1,3 +1,28 @@
 {
-  "drives.nothing": "Niets aangesloten"
+  "drives.nothing": "Niets aangesloten",
+  "drives.head.almostFull": {
+    "one": "{count} bijna vol",
+    "other": "{count} bijna vol"
+  },
+  "drives.head.full": {
+    "one": "{count} vol",
+    "other": "{count} vol"
+  },
+  "drives.row.free": "{space} vrij",
+  "drives.row.full": "{percent} vol",
+  "drives.row.disc": "Schijf, {size}",
+  "drives.row.reading": "Leest {rate}",
+  "drives.row.writing": "Schrijft {rate}",
+  "drives.col.full": "Vol",
+  "drives.col.size": "Grootte",
+  "drives.list.label": "Stations",
+  "drives.list.desc": "De harde en optische schijven van de pc, elk met de ruimte",
+  "drives.list.none": "Geen station om te tonen",
+  "drives.list.short": "Geen stations",
+  "drives.sticks.label": "USB-sticks",
+  "drives.sticks.desc": "Alle aangesloten USB-sticks, kaarten en externe schijven, met Uitwerpen",
+  "drives.shares.label": "Netwerkstations",
+  "drives.shares.desc": "Alle gekoppelde netwerkstations, met de ruimte of waarom ze niet bereikbaar zijn",
+  "drives.shares.none": "Geen netwerkstation",
+  "drives.shows": "Toont"
 }

@@ -1,0 +1,8 @@
+{
+  "networkAdapter.label": "அடாப்டர்",
+  "networkAdapter.automatic": "தானியங்கு",
+  "networkAdapter.notConnected": "{adapter} (இணைக்கப்படவில்லை)",
+  "networkAdapter.gone": "{adapter} இணைக்கப்படவில்லை",
+  "networkAdapter.goneUnnamed": "தேர்ந்தெடுத்த அடாப்டர் இணைக்கப்படவில்லை",
+  "networkAdapter.unnamed": "அடாப்டர்"
+}

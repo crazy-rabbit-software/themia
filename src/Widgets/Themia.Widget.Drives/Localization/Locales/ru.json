@@ -1,3 +1,32 @@
 {
-  "drives.nothing": "Ничего не подключено"
+  "drives.nothing": "Ничего не подключено",
+  "drives.head.almostFull": {
+    "one": "{count} почти заполнен",
+    "few": "{count} почти заполнены",
+    "many": "{count} почти заполнены",
+    "other": "{count} почти заполнены"
+  },
+  "drives.head.full": {
+    "one": "{count} заполнен",
+    "few": "{count} заполнены",
+    "many": "{count} заполнены",
+    "other": "{count} заполнены"
+  },
+  "drives.row.free": "Свободно {space}",
+  "drives.row.full": "Заполнен на {percent}",
+  "drives.row.disc": "Диск, {size}",
+  "drives.row.reading": "Чтение {rate}",
+  "drives.row.writing": "Запись {rate}",
+  "drives.col.full": "Заполнен",
+  "drives.col.size": "Размер",
+  "drives.list.label": "Диски",
+  "drives.list.desc": "Все диски и оптические диски ПК и место на каждом",
+  "drives.list.none": "Нет дисков для показа",
+  "drives.list.short": "Нет дисков",
+  "drives.sticks.label": "USB-накопители",
+  "drives.sticks.desc": "Все подключенные USB-накопители, карты и внешние диски с кнопкой «Извлечь»",
+  "drives.shares.label": "Сетевые диски",
+  "drives.shares.desc": "Все подключенные сетевые диски: место на каждом или причина, по которой он недоступен",
+  "drives.shares.none": "Нет сетевого диска",
+  "drives.shows": "Показывает"
 }

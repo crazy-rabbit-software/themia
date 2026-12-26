@@ -1,8 +1,12 @@
 {
   "widgetPrefs.updates.weather": "Tempo",
-  "widgetPrefs.updates.markets": "Bolsa",
+  "widgetPrefs.updates.markets": "Ações",
   "widgetPrefs.updates.feeds": "Feeds de notícias",
-  "widgetPrefs.updates.accounts": "Correio, calendários e tarefas",
+  "widgetPrefs.updates.accounts": "Email, calendários e tarefas",
+  "widgetPrefs.updates.allWeather": "Todos os widgets do tempo",
+  "widgetPrefs.updates.allMarkets": "Todos os widgets da bolsa",
+  "widgetPrefs.updates.allFeeds": "Todos os widgets de feeds de notícias",
+  "widgetPrefs.updates.allAccounts": "Todos os widgets de email, calendário e tarefas",
   "widgetPrefs.updates.everyHours": {
     "one": "A cada {count} hora",
     "other": "A cada {count} horas"

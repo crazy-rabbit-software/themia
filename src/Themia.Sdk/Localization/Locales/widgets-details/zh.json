@@ -67,6 +67,11 @@
   "details.gpu.clock": "GPU 频率",
   "details.gpu.memoryClock": "显存频率",
   "details.settings.gpu.adapter.label": "适配器",
+  "details.cpu.speed": "速度",
+  "details.memory.inUse": "使用中",
+  "details.gpu.dedicated": "专用内存",
+  "details.network.download": "下载",
+  "details.battery.status": "状态",
   "details.gpu.adapterMissing": "找不到所选显卡",
   "details.gpu.noAdapter": "没有可读取的显卡",
   "details.disk.drive": "驱动器",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "容量",
   "details.drive.fileSystem": "文件系统",
   "details.drive.free": "可用",
-  "details.drive.used": "已用"
+  "details.drive.used": "已用",
+  "details.drive.type": "类型"
 }

@@ -1,3 +1,14 @@
 {
-  "meeting.none": "လာမည့်အရာ မရှိပါ"
+  "nextMeeting.showPlace": "နေရာ",
+  "meeting.none": "လာမည့်အရာ မရှိပါ",
+  "upNext.setup.sentence": "သင့်နောက်ဖြစ်ရပ်ကို ပြရန် အကောင့်တစ်ခု ထည့်ပါ",
+  "meetings.single.label": "နောက် ဖြစ်ရပ်",
+  "meetings.single.desc": "သင့်နောက်ဖြစ်ရပ် သို့မဟုတ် သင်ရွေးသည့်တစ်ခု: အချိန်၊ နေရာ၊ ပါဝင်သူများ၊ မှတ်စုများနှင့် ပါဝင်ရန် ခလုတ်",
+  "meetings.which": "ပြမည့် ဖြစ်ရပ်",
+  "meetings.which.next": "နောက်လာမည့် ဖြစ်ရပ်",
+  "meetings.which.gone": "ပြီးသွားသော ဖြစ်ရပ်",
+  "meeting.left": "{time} ကျန်",
+  "meeting.detail.organizer": "စီစဉ်သူ",
+  "meeting.detail.notes": "မှတ်စုများ",
+  "meeting.picked": "ဖြစ်ရပ်"
 }

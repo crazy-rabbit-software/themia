@@ -6,5 +6,15 @@
   "details.settings.processes.sort.cpu": "ပရိုဆက်ဆာ",
   "details.settings.processes.sort.label": "အဆင့်သတ်မှတ်ပုံ",
   "details.processes.colMemory": "မမ်မိုရီ",
-  "details.settings.processes.sort.memory": "မမ်မိုရီ"
+  "details.settings.processes.sort.memory": "မမ်မိုရီ",
+  "details.processes.endTask": "လုပ်ငန်း ရပ်ရန်",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "other": "process {count} ခု"
+  },
+  "details.processes.colProgram": "ပရိုဂရမ်",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "Process များ",
+  "details.processes.endDenied": "Windows က {name} ကို ရပ်ခွင့် မပေးခဲ့ပါ",
+  "details.processes.endDeniedWhy": "၎င်းသည် စနစ်၊ ကာကွယ်ထားသော သို့မဟုတ် administrator process ဖြစ်၍ administrator အဖြစ် ဖွင့်ထားသော Task Manager ကသာ ရပ်နိုင်သည်။"
 }

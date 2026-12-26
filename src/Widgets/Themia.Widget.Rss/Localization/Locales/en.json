@@ -1,5 +1,4 @@
 {
-  "$englishOnly": ["rss.head.headlines", "rss.head.title", "rss.phrase.today"],
   "widgetsA.catalog.feed.label": "Feed",
   "widgetsA.catalog.feed.description": "Headlines from the feeds you choose",
   "widgetsC.rss.untitled": "(untitled)",

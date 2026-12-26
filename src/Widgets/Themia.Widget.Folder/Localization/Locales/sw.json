@@ -1,4 +1,5 @@
 {
+  "folder.settings.path": "Njia",
   "folderMenu.shellFailed": "Windows haikuweza kufanya hivyo kwa kipengee hiki.",
   "folderMenu.zipFailed": "Faili ya ZIP haikuweza kuundwa.",
   "folder.colModified": "Imerekebishwa",
@@ -38,9 +39,66 @@
   "widgetsB.settings.folder.reverse.label": "Geuza mpangilio",
   "widgetsB.settings.folder.sortBy.label": "Panga kwa",
   "recentFiles.remove": "Ondoa kwenye orodha",
+  "fileList.dateOpened": "Tarehe ya kufunguliwa",
+  "fileList.colOpened": "Ilifunguliwa",
   "recentFiles.desc": "Faili ulizofungua mwisho",
   "recentFiles.empty": "Hakuna kilichofunguliwa hivi karibuni",
   "recentFiles.label": "Faili za hivi karibuni",
   "recentFiles.unreadable": "Vipengee vya hivi karibuni vya Windows havikuweza kusomwa",
-  "fileQuery.subfolders": "Jumuisha folda ndogo"
+  "recentFiles.source": "Faili ambazo Windows inaorodhesha kuwa zilifunguliwa mwisho",
+  "fileQuery.label": "Utafutaji wa faili",
+  "fileQuery.desc": "Faili ambazo majina yake yanalingana na ruwaza, kama vile kila .pptx, katika folda unazochagua",
+  "fileQuery.setup": "Chagua mahali pa kutafuta na faili za kuonyesha",
+  "fileQuery.setup.folders": "Chagua folda za kutafuta ndani yake",
+  "fileQuery.setup.files": "Taja faili za kuonyesha, kama vile *.pptx",
+  "fileQuery.lookIn": "Tafuta katika",
+  "fileQuery.lookIn.empty": "Bado hakuna folda",
+  "fileQuery.lookIn.add": "Ongeza folda…",
+  "fileQuery.files": "Faili",
+  "fileQuery.files.empty": "Andika faili za kuonyesha, kama vile *.pptx",
+  "fileQuery.files.invalid": "Jina la faili haliwezi kuwa na \\ / : \" < > au |",
+  "fileQuery.files.tooMany": "Ruwaza zisizozidi 20",
+  "fileQuery.files.tooLong": "Herufi zisizozidi 400",
+  "fileQuery.failed": "Utafutaji umeshindwa",
+  "fileQuery.nothing": "Hakuna faili inayolingana",
+  "fileQuery.nothing.capped": "Hakuna inayolingana kabla ya utafutaji kufikia kikomo",
+  "fileQuery.capped": "Utafutaji umefikia kikomo: huenda kuna zaidi",
+  "fileQuery.capped.tip": "Utafutaji huishia kwenye faili 5,000 au folda 20,000. Chagua folda chache zaidi, au taja faili kwa usahihi zaidi.",
+  "fileQuery.more": {
+    "one": "Faili {count} zaidi",
+    "other": "Faili {count} zaidi"
+  },
+  "fileQuery.missing": {
+    "one": "Folda {count} haikupatikana",
+    "other": "Folda {count} hazikupatikana"
+  },
+  "fileQuery.missing.tip": "Folda moja inayotafutwa haipo sasa. Faili zinatoka kwenye folda nyingine.",
+  "fileQuery.subfolders": "Jumuisha folda ndogo",
+  "folder.changedToday": {
+    "one": "{files} imebadilishwa leo",
+    "other": "{files} zimebadilishwa leo"
+  },
+  "folder.empty": "Folda hii iko tupu",
+  "folder.items": {
+    "one": "Kipengee {items}",
+    "other": "Vipengee {items}"
+  },
+  "folder.items.many": "Vipengee {count}+",
+  "folder.items.none": "Tupu",
+  "folder.choose": "Chagua folda",
+  "folder.notFound": "Folda {folder} haikupatikana",
+  "fileQuery.inFolder": "{files} katika {folder}",
+  "fileQuery.inFolders": {
+    "one": "{files} katika folda {count}",
+    "other": "{files} katika folda {count}"
+  },
+  "fileQuery.kind.powerPoint": "Faili za PowerPoint",
+  "fileQuery.kind.excel": "Faili za Excel",
+  "fileQuery.kind.word": "Faili za Word",
+  "fileQuery.kind.pdf": "Faili za PDF",
+  "fileQuery.kind.text": "Faili za maandishi",
+  "fileQuery.kind.jpg": "Faili za JPG",
+  "fileQuery.kind.png": "Faili za PNG",
+  "fileQuery.kind.other": "Faili za {extension}",
+  "fileQuery.missing.one": "{folder} haikupatikana"
 }

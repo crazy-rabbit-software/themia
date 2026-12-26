@@ -1,2 +1,10 @@
 {
+  "screenTimeApps.label": "Εφαρμογές χρόνου οθόνης",
+  "screenTimeApps.desc": "Οι εφαρμογές όπου πήγε ο χρόνος οθόνης σου, με πρώτη αυτή που χρησιμοποίησες περισσότερο",
+  "screenTimeApps.short": "Εφαρμογές",
+  "screenTimeApps.styleBars": "Εικονίδια και μπάρες",
+  "screenTimeApps.styleColumns": "Στήλες",
+  "screenTimeApps.styleSplit": "Μία χωρισμένη μπάρα",
+  "screenTimeApps.styleGauge": "Χωρισμένος μετρητής",
+  "screenTimeApps.styleAreas": "Περιοχές"
 }

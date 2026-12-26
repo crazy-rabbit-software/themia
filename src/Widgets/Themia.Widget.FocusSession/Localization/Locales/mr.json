@@ -3,7 +3,14 @@
   "panels.focus.end": "सत्र संपवा",
   "panels.focus.label": "फोकस सत्र",
   "panels.focus.lengthLabel": "कालावधी",
-  "panels.focus.quietLabel": "व्यत्यय आणू नका चालू करा",
+  "panels.focus.quietLabel": "“व्यत्यय आणू नका” चालू करा",
   "panels.focus.start": "सुरू करा",
-  "panels.focus.windows": "Windows चे फोकस सत्र चालू आहे"
+  "panels.focus.windows": "Windows चे फोकस सत्र चालू आहे",
+  "focusSession.short": "फोकस",
+  "focusSession.windowsShort": "Windows मध्ये चालू",
+  "focusSession.ends": "{time} ला संपेल",
+  "focusSession.until": "{time} पर्यंत",
+  "focusSession.untilNotMuted": "{time} पर्यंत, म्यूट नाही",
+  "focusSession.notMuted": "म्यूट नाही",
+  "focusSession.wouldEnd": "सुरू केल्यास {time} ला संपेल"
 }

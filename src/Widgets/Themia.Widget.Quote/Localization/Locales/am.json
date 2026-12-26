@@ -4,6 +4,7 @@
   "quote.shuffle": "በዘፈቀደ",
   "widgetsC.quote.quoted": "«{text}»",
   "widgetsC.quote.showAnother": "ሌላ ጥቅስ አሳይ",
+  "widgetsC.quote.menu.author": "ደራሲ…",
   "widgetsC.quote.settings.quotes": "ጥቅሶች",
   "widgetsC.quote.settings.emptyList": "የቀሩ ጥቅሶች የሉም። አንድ እስኪታከል ድረስ ዊጀቱ ይህንኑ ይናገራል።",
   "widgetsC.quote.settings.add.title": "ጥቅስ ያክሉ",
@@ -12,5 +13,7 @@
   "widgetsC.quote.settings.reshuffle.label": "እንደገና ቀላቅል",
   "widgetsC.quote.settings.cadence.manual": "ጠቅ ሲደረግ ብቻ",
   "widgetsC.quote.settings.cadence.hourly": "በየሰዓቱ",
-  "widgetsC.quote.settings.cadence.daily": "በየቀኑ"
+  "widgetsC.quote.settings.cadence.daily": "በየቀኑ",
+  "quote.copy": "ጥቅሱን ቅዳ",
+  "quote.none": "ጥቅስ የለም"
 }

@@ -1,2 +1,7 @@
 {
+  "weatherGraph.window": "時間範圍",
+  "weatherGraph.windowHours": "{count} 小時",
+  "weatherGraph.windowDays": "{count} 天",
+  "groups.recipe.weatherGraphs": "天氣圖表",
+  "groups.recipe.weatherGraphsAbout": "每小時的溫度、降雨和紫外線"
 }

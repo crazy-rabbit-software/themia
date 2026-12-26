@@ -1,17 +1,5 @@
 {
   "$comment": "[S-20030]..[S-20037] The Accounts block of every account widget (WR-125). {category} is one of shell.accounts.stats.mail, .calendar, .contacts, .tasks.",
-  "$englishOnly": [
-    "accountsBlock.all",
-    "accountsBlock.allCaption",
-    "accountsBlock.some",
-    "accountsBlock.noneFor",
-    "accountsBlock.signedOut",
-    "accountsBlock.signedOutNote",
-    "accountsBlock.off",
-    "accountsBlock.offFor",
-    "accountsBlock.with",
-    "accountsBlock.partOf"
-  ],
   "accountsBlock.all": "All accounts",
   "accountsBlock.allCaption": "Also accounts you add later",
   "accountsBlock.some": "{count} of {total} accounts",

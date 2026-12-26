@@ -2,9 +2,15 @@
   "common.cut": "કાપો",
   "common.paste": "પેસ્ટ કરો",
   "notes.deleteTitle": "નોંધ કાઢી નાખો",
+  "notes.deleted": "આ નોંધ કાઢી નખાઈ છે",
+  "notes.deletedShort": "કાઢી નાખેલ",
+  "notes.edited": "{when} સંપાદિત",
+  "notes.editedYesterday": "ગઈકાલે સંપાદિત",
+  "notes.notSavedTrying": "સાચવી નથી, ફરી પ્રયાસ ચાલુ છે",
   "notes.namePlaceholder": "નોંધનું શીર્ષક",
   "notes.newName": "નવી નોંધ",
   "notes.newNote": "નવી નોંધ",
+  "notes.openLink": "લિંક ખોલો",
   "notes.placeholder": "તમારી નોંધો અહીં લખો...",
   "widget.notes.fmt.bold": "બોલ્ડ",
   "widget.notes.fmt.bullet": "બુલેટ સૂચિ",
@@ -17,18 +23,28 @@
   "widget.notes.label": "નોંધો",
   "widgetsA.catalog.notes.description": "આ મશીન પર રાખેલી નોંધ",
   "widgetsC.notes.chooseNote": "નોંધ પસંદ કરો",
-  "widgetsC.notes.deleteConfirmBody": "\"{name}\" આ PC પરથી, તેને બતાવતાં દરેક વિજેટ માટે, કાઢી નખાશે. તેનો ટેક્સ્ટ પાછો મેળવી શકાશે નહીં.",
+  "widgetsC.notes.deleteConfirmBody": "\"{name}\" આ PC પરથી, તેને બતાવતાં દરેક વિજેટ માટે, કાઢી નખાશે. તેનું ટેક્સ્ટ પાછું મેળવી શકાશે નહીં.",
   "widgetsC.notes.deleteConfirmTitle": "આ નોંધ કાઢી નાખીએ?",
   "widgetsC.notes.deleteNoteEllipsis": "નોંધ કાઢી નાખો…",
   "widgetsC.notes.editor.headingTip": "મથાળું (H1, H2, H3, મુખ્ય ભાગ)",
   "widgetsC.notes.editor.redo": "ફરી કરો",
   "widgetsC.notes.editor.undo": "પૂર્વવત્ કરો",
+  "widgetsC.notes.moreOptions": "વધુ વિકલ્પો",
   "widgetsC.notes.renameEllipsis": "નામ બદલો…",
   "widgetsC.notes.settings.clear.confirmBody": "તેમાં લખેલું બધું કાઢી નખાશે. આ પૂર્વવત્ કરી શકાશે નહીં.",
+  "widgetsC.notes.settings.clear.nothing": "નોંધ ખાલી છે",
   "widgetsC.notes.settings.clear.label": "નોંધ સાફ કરો",
   "widgetsC.notes.settings.noNotes": "આ PC પર હજી કોઈ નોંધો નથી.",
   "widgetsC.notes.settings.note": "નોંધ",
   "widgetsC.notes.settings.shownDeleted": "આ વિજેટ જે નોંધ બતાવતું હતું તે કાઢી નખાઈ છે. બીજી પસંદ કરો, અથવા નવી બનાવો.",
   "widgetsC.notes.unavailable": "નોંધો ઉપલબ્ધ નથી.",
-  "widgetsC.notes.unreadable": "આ નોંધ વાંચી શકાઈ નહીં."
+  "widgetsC.notes.unreadable": "આ નોંધ વાંચી શકાઈ નહીં.",
+  "notes.left": {
+    "one": "{count} બાકી",
+    "other": "{count} બાકી"
+  },
+  "notes.head.count": {
+    "one": "{count} નોંધ",
+    "other": "{count} નોંધો"
+  }
 }

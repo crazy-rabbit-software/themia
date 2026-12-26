@@ -2,8 +2,12 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetPrefs.updates.weather": "ရာသီဥတု",
   "widgetPrefs.updates.markets": "စတော့များ",
-  "widgetPrefs.updates.feeds": "သတင်း feed များ",
+  "widgetPrefs.updates.feeds": "သတင်း ဖိဒ် များ",
   "widgetPrefs.updates.accounts": "မေးလ်၊ ပြက္ခဒိန်နှင့် လုပ်ငန်းတာဝန်များ",
+  "widgetPrefs.updates.allWeather": "ရာသီဥတု ဝစ်ဂျက်အားလုံး",
+  "widgetPrefs.updates.allMarkets": "စတော့ ဝစ်ဂျက်အားလုံး",
+  "widgetPrefs.updates.allFeeds": "သတင်း ဖိဒ် ဝစ်ဂျက်အားလုံး",
+  "widgetPrefs.updates.allAccounts": "မေးလ်၊ ပြက္ခဒိန်နှင့် လုပ်ငန်းတာဝန် ဝစ်ဂျက်အားလုံး",
   "widgetPrefs.updates.everyHours": {
     "other": "{count} နာရီတိုင်း"
   }

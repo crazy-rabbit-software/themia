@@ -67,6 +67,11 @@
   "details.gpu.clock": "GPU 클럭",
   "details.gpu.memoryClock": "메모리 클럭",
   "details.settings.gpu.adapter.label": "어댑터",
+  "details.cpu.speed": "속도",
+  "details.memory.inUse": "사용 중",
+  "details.gpu.dedicated": "전용 메모리",
+  "details.network.download": "다운로드",
+  "details.battery.status": "상태",
   "details.gpu.adapterMissing": "선택한 그래픽 어댑터가 없습니다",
   "details.gpu.noAdapter": "읽을 그래픽 어댑터가 없습니다",
   "details.disk.drive": "드라이브",
@@ -75,5 +80,6 @@
   "details.drive.capacity": "용량",
   "details.drive.fileSystem": "파일 시스템",
   "details.drive.free": "사용 가능",
-  "details.drive.used": "사용"
+  "details.drive.used": "사용",
+  "details.drive.type": "유형"
 }

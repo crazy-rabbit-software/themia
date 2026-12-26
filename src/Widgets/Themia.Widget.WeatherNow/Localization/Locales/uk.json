@@ -1,6 +1,7 @@
 {
   "widget.weatherCurrent.label": "Зведення погоди",
   "widgetsA.catalog.weather.description": "Погода там, де ти",
+  "weatherNow.title": "Погода",
   "weatherNow.feelsLike": "Відчувається як",
   "weatherNow.wind": "Вітер",
   "weatherNow.humidity": "Вологість",

@@ -38,5 +38,6 @@
   "shell.accounts.stats.synced": "सिंक किया गया {time}",
   "shell.accounts.stats.neverSynced": "अभी सिंक नहीं हुआ",
   "shell.accounts.stats.nothing": "इस PC पर अभी कुछ संग्रहीत नहीं",
+  "shell.accounts.stats.off": "सिंक नहीं होता। जो संग्रहीत है वह इस PC पर रहता है",
   "shell.accounts.reconnect": "फिर से साइन इन करें"
 }

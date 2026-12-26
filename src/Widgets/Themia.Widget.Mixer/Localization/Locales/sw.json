@@ -2,7 +2,21 @@
   "mixer.cfg.activeLabel": "Programu zinazocheza sasa tu",
   "mixer.cfg.iconsLabel": "Aikoni za programu",
   "mixer.cfg.systemLabel": "Sauti za mfumo",
+  "mixer.countPlaying": {
+    "one": "{count} inacheza",
+    "other": "{count} zinacheza"
+  },
   "mixer.empty": "Hakuna programu inayocheza sauti",
+  "mixer.head.playing": {
+    "one": "Programu {count} inacheza",
+    "other": "Programu {count} zinacheza"
+  },
+  "mixer.noOutput": "Hakuna towe",
+  "mixer.noSound": "Hakuna sauti",
+  "mixer.noneShort": "Hakuna programu inayocheza",
+  "mixer.notAvailable": "Haipatikani",
+  "mixer.notConnected": "Haijaunganishwa",
+  "mixer.playingWord": "inacheza",
   "mixer.systemSounds": "Sauti za mfumo",
   "mixer.unknownApp": "Programu isiyojulikana",
   "widgetsA.catalog.mixer.description": "Sauti kwa kila programu inayocheza sauti",

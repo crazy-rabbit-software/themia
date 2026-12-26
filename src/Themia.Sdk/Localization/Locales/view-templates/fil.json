@@ -1,0 +1,18 @@
+{
+  "viewTemplates.empty": "Walang laman na view",
+  "viewTemplates.emptyAbout": "Wala pang widget. Ikaw ang maglalagay ng laman.",
+  "viewTemplates.focus": "Focus",
+  "viewTemplates.focusAbout": "Isang orasan, focus session, mga gawain mo at isang tala.",
+  "viewTemplates.day": "Araw ko",
+  "viewTemplates.dayAbout": "Ang susunod na event, mga event sa araw, mail at mga gawain.",
+  "viewTemplates.pc": "This PC",
+  "viewTemplates.pcAbout": "Processor, graphics, memory, mga drive at ang mga pinakaabalang app.",
+  "viewTemplates.weather": "Panahon",
+  "viewTemplates.weatherAbout": "Ngayon, ang susunod na oras, ang mga susunod na araw, araw, buwan at hangin.",
+  "viewTemplates.music": "Musika",
+  "viewTemplates.musicAbout": "Ang tumutugtog, ang tunog nito bilang drawing, at ang volume ng bawat app.",
+  "viewTemplates.news": "Balita at mga stock",
+  "viewTemplates.newsAbout": "Isang news feed, tatlong stock at isang quote.",
+  "viewTemplates.files": "Mga file",
+  "viewTemplates.filesAbout": "Mga download, mga kamakailang file, ang clipboard at ang mga drive."
+}

@@ -1,10 +1,24 @@
 {
   "contacts.noContacts": "Контактів не знайдено.",
   "ctxMenu.copyName": "Копіювати ім’я",
-  "ctxMenu.message": "Повідомлення",
+  "ctxMenu.message": "Надіслати повідомлення",
   "widget.contacts.label": "Контакти",
   "widgetsA.catalog.contacts.description": "Люди з твоїх адресних книг Microsoft і CardDAV",
   "widgetsA.contacts.none": "Немає контактів",
   "widgetsA.contacts.readFailed": "Не вдалося прочитати контакти. Див. themia.log.",
-  "contacts.setup.sentence": "Додай обліковий запис, щоб показати свої контакти"
+  "contacts.setup.sentence": "Додай обліковий запис, щоб показати свої контакти",
+  "contacts.setup.person": "Вибрати людину",
+  "contacts.part.role": "Посада",
+  "contacts.part.company": "Компанія",
+  "contacts.pick": "Нікого не вибрано",
+  "contacts.single.label": "Контакт",
+  "contacts.single.desc": "Одна людина на твій вибір, щоб писати або телефонувати",
+  "contacts.write": "Написати",
+  "contacts.noWays": "Немає телефону й пошти",
+  "contacts.head.people": {
+    "one": "{count} людина",
+    "few": "{count} людини",
+    "many": "{count} людей",
+    "other": "{count} людини"
+  }
 }
