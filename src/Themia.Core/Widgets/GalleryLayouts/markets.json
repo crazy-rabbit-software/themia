@@ -2,7 +2,7 @@
   "titles": false,
   "columns": [
     {
-      "width": 53,
+      "width": 51,
       "sections": [
         {
           "widgets": [
@@ -10,45 +10,29 @@
               "pick": "stock/stock",
               "x": 0,
               "y": 0,
-              "w": 53,
-              "h": 32
+              "w": 51,
+              "h": 27
             },
             {
               "pick": "stock/stock",
-              "config": {
-                "chart": "Area"
-              },
               "x": 0,
-              "y": 33,
-              "w": 17,
-              "h": 24
+              "y": 28,
+              "w": 30,
+              "h": 17
             },
             {
               "pick": "stock/stock",
-              "config": {
-                "chart": "Line"
-              },
-              "x": 18,
-              "y": 33,
-              "w": 17,
-              "h": 24
-            },
-            {
-              "pick": "stock/stock",
-              "config": {
-                "chart": "Bars"
-              },
-              "x": 36,
-              "y": 33,
-              "w": 17,
-              "h": 24
+              "x": 31,
+              "y": 28,
+              "w": 20,
+              "h": 17
             }
           ]
         }
       ]
     },
     {
-      "width": 53,
+      "width": 51,
       "sections": [
         {
           "widgets": [
@@ -56,45 +40,29 @@
               "pick": "stock/exchangeRate",
               "x": 0,
               "y": 0,
-              "w": 53,
-              "h": 32
+              "w": 51,
+              "h": 27
             },
             {
               "pick": "stock/exchangeRate",
-              "config": {
-                "chart": "Area"
-              },
               "x": 0,
-              "y": 33,
-              "w": 17,
-              "h": 24
+              "y": 28,
+              "w": 30,
+              "h": 17
             },
             {
               "pick": "stock/exchangeRate",
-              "config": {
-                "chart": "Line"
-              },
-              "x": 18,
-              "y": 33,
-              "w": 17,
-              "h": 24
-            },
-            {
-              "pick": "stock/exchangeRate",
-              "config": {
-                "chart": "Candles"
-              },
-              "x": 36,
-              "y": 33,
-              "w": 17,
-              "h": 24
+              "x": 31,
+              "y": 28,
+              "w": 20,
+              "h": 17
             }
           ]
         }
       ]
     },
     {
-      "width": 37,
+      "width": 41,
       "sections": [
         {
           "widgets": [
@@ -102,8 +70,8 @@
               "pick": "rss",
               "x": 0,
               "y": 0,
-              "w": 37,
-              "h": 57
+              "w": 41,
+              "h": 45
             }
           ]
         }
