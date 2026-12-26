@@ -80,6 +80,12 @@ public sealed class AppStateStore : IAsyncDisposable
     public bool Persists => _persists;
 
     /// <summary>
+    /// [S-24322] True once <see cref="Load"/> found a file it was not let read. Nothing is written over it by this store: the
+    /// defaults stand in for this run alone, and the next start reads the user's layout again.
+    /// </summary>
+    public bool IsUnread { get; private set; }
+
+    /// <summary>
     /// The folder name the app keeps its files under, in both %APPDATA% (settings, accounts) and
     /// %LOCALAPPDATA% (caches, the browser profile). One name for every place, so they cannot drift
     /// apart again.
@@ -108,15 +114,13 @@ public sealed class AppStateStore : IAsyncDisposable
                 return new LoadResult(AppState.CreateDefault(), LoadOutcome.Fresh, null);
             }
 
-            json = File.ReadAllText(_path);
+            json = AtomicFile.ReadText(_path);
         }
-        catch (IOException ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return Recover("state file could not be read", ex, setAside: false);
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            return Recover("state file could not be read", ex, setAside: false);
+            // Unreadable is not corrupt: the layout in it is most likely whole, and the defaults shown now must never replace it.
+            IsUnread = true;
+            return Recover("state file could not be read; nothing is saved over it until Themia starts again", ex, setAside: false);
         }
 
         var parsed = StateDocument.Parse(json);
@@ -170,7 +174,7 @@ public sealed class AppStateStore : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(snapshot);
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        if (!_persists)
+        if (!_persists || IsUnread)
         {
             return;
         }
