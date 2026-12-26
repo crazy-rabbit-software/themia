@@ -29,6 +29,9 @@ public static class SamplePc
     /// <summary>The discrete GPU's name.</summary>
     public const string GpuName = "NVIDIA GeForce RTX 4070 Laptop GPU";
 
+    /// <summary>The processor's own graphics, the second adapter.</summary>
+    public const string SecondGpuName = "Intel Iris Xe Graphics";
+
     /// <summary>The Wi-Fi adapter's id: its key in the local addresses.</summary>
     public const string WifiId = "{5A3F2C1E-0B7D-4E8A-9C61-2D4F8B0E7A13}";
 
@@ -341,7 +344,10 @@ public static class SamplePc
         [
             new("dwm", 0.061, 212 * M, Image: System32 + "dwm.exe"),
             new("explorer", 0.043, 186 * M, Image: Windows + "explorer.exe"),
-            new("svchost", 0.032, 410 * M, 74, Image: System32 + "svchost.exe"),
+            // Three rows with Group by app off, one of them all with it on.
+            new("svchost", 0.018, 236 * M, Image: System32 + "svchost.exe"),
+            new("svchost", 0.010, 124 * M, Image: System32 + "svchost.exe"),
+            new("svchost", 0.004, 50 * M, 72, Image: System32 + "svchost.exe"),
             new("SearchHost", 0.018, 142 * M, Image: Cbs + "SearchHost.exe"),
             new("Taskmgr", 0.024, 61 * M, Image: System32 + "Taskmgr.exe"),
             new("System", 0.009, 148 * 1024),
@@ -538,6 +544,7 @@ public static class SamplePc
         load[^1] = GpuNow;
 
         var adapter = new GpuAdapter(0, GpuName, "luid_0x00000000_0x0000c3a1", 8 * Gb, 16 * Gb, 0xc3a1, 0);
+        var second = new GpuAdapter(1, SecondGpuName, "luid_0x00000000_0x0000d0f2", 128UL << 20, 16 * Gb, 0xd0f2, 0);
         var list = new List<GpuSnapshot>(count);
 
         for (var t = 0; t < count; t++)
@@ -563,7 +570,11 @@ public static class SamplePc
                 SharedTotal: 16 * Gb,
                 new GpuSensors(Celsius: 51 + Math.Round(percent / 6), FanRpm: 2150, CoreMhz: 1605, MemoryMhz: 8001));
 
-            list.Add(new GpuSnapshot([adapter], [reading], HasLoad: true) { Details = [detail] });
+            // The processor's own graphics, nearly idle and without a sensor: what a widget set to it shows.
+            var idle = percent / 5;
+            var other = new GpuDetail(SecondGpuName, idle, DedicatedUsed: 96UL << 20, DedicatedTotal: 128UL << 20, SharedUsed: 640UL << 20, SharedTotal: 16 * Gb, default);
+
+            list.Add(new GpuSnapshot([adapter, second], [reading, new GpuReading(SecondGpuName, idle) { Engines = [new(GpuEngineKind.ThreeD, idle)] }], HasLoad: true) { Details = [detail, other] });
         }
 
         return list;

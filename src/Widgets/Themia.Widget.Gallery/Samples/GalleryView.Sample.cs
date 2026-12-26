@@ -36,7 +36,9 @@ internal sealed partial class GalleryView : IWidgetSample
         _watch?.Dispose();
         _watch = null;
         _resolved = FolderPath.Validate(folder);
-        _config = new GalleryConfig { Head = _config.Head, Source = source, Style = layout, Path = folder, FilePath = paths.FirstOrDefault() ?? string.Empty, Shuffle = false };
+        var shown = (GalleryConfig)_config.Clone();
+        (shown.Source, shown.Style, shown.Path, shown.FilePath, shown.Shuffle) = (source, layout, folder, paths.FirstOrDefault() ?? string.Empty, false);
+        _config = shown;
         _scan = new GalleryScan(paths.Count == 0 ? GalleryStatus.NoImages : GalleryStatus.Ok, paths);
 
         Select(keepPath: null, index: 0);

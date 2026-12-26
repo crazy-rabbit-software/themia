@@ -39,7 +39,7 @@ internal sealed class SampleLists : IDisposable
         [new("sample:speakers", "Speakers"), new("sample:headphones", "Surface Headphones 2")];
 
     private static readonly IReadOnlyList<GpuAdapter> Adapters =
-        [new(0, SamplePc.GpuName, "sample:0", 8UL << 30, 16UL << 30), new(1, "Intel Iris Xe Graphics", "sample:1", 128UL << 20, 16UL << 30)];
+        [new(0, SamplePc.GpuName, "sample:0", 8UL << 30, 16UL << 30), new(1, SamplePc.SecondGpuName, "sample:1", 128UL << 20, 16UL << 30)];
 
     private static readonly BrightnessSnapshot Displays = new(true, [new(@"\\.\DISPLAY1", BrightnessPath.BuiltIn, 70)]);
 
