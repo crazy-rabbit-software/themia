@@ -220,6 +220,8 @@ public static class PlaceQuery
 
     private static int Rank(string name, string query)
     {
+        // [S-24327] "St. Louis" and "St Louis" are one name: the service's order decides between them, not the full stop.
+        (name, query) = (name.Replace(".", string.Empty, StringComparison.Ordinal), query.Replace(".", string.Empty, StringComparison.Ordinal));
         if (name.Equals(query, StringComparison.OrdinalIgnoreCase))
         {
             return 0;
