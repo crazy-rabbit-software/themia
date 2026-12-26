@@ -11,7 +11,7 @@ using Xunit;
 namespace Themia.Modules.Tests;
 
 /// <summary>
-/// [S-23950]..[S-23956] The state file of Themia 1.0.1, the version Store users have, loads with their desktop kept.
+/// [S-24050]..[S-24056] The state file of Themia 1.0.1, the version Store users have, loads with their desktop kept.
 /// <para>
 /// <c>Fixtures/state-1.0.1.json</c> is frozen: never edit or regenerate it. It was written on 2026-12-25 by the code of the tag
 /// v1.0.1 itself, checked out and built, through its own <c>AppStateStore</c>, and read back by its own load without a repair.
@@ -62,7 +62,7 @@ public sealed class StateUpgradeTests : IDisposable
         => JsonNode.Parse(JsonSerializer.Serialize(Widget(state, id).Config, StateJson.WidgetConfig))!.AsObject();
 
     [Fact]
-    public void S23950_the_file_of_1_0_1_loads()
+    public void S24050_the_file_of_1_0_1_loads()
     {
         var parsed = Upgraded();
 
@@ -72,7 +72,7 @@ public sealed class StateUpgradeTests : IDisposable
     }
 
     [Fact]
-    public void S23950_an_import_of_a_1_0_1_file_reads_it_the_same_way()
+    public void S24050_an_import_of_a_1_0_1_file_reads_it_the_same_way()
     {
         var read = SettingsTransfer.ReadFile(Fixture());
 
@@ -80,7 +80,7 @@ public sealed class StateUpgradeTests : IDisposable
     }
 
     [Fact]
-    public void S23950_the_views_the_design_and_the_preferences_are_kept()
+    public void S24050_the_views_the_design_and_the_preferences_are_kept()
     {
         var state = Upgraded().State!;
 
@@ -114,7 +114,7 @@ public sealed class StateUpgradeTests : IDisposable
     }
 
     [Fact]
-    public void S23954_every_widget_is_there_but_those_of_the_two_kinds_nothing_stands_for()
+    public void S24054_every_widget_is_there_but_those_of_the_two_kinds_nothing_stands_for()
     {
         var parsed = Upgraded();
         var kept = parsed.State!.Views.SelectMany(v => v.Widgets.Select(w => (v.Id, w.Id))).ToHashSet();
@@ -153,11 +153,11 @@ public sealed class StateUpgradeTests : IDisposable
     [InlineData("kind-lock", "power")]
     [InlineData("kind-signOut", "power")]
     [InlineData("kind-screenOff", "power")]
-    public void S23954_a_kind_that_went_becomes_the_one_that_shows_the_same(string id, string kind)
+    public void S24054_a_kind_that_went_becomes_the_one_that_shows_the_same(string id, string kind)
         => Assert.Equal(kind, Widget(Upgraded().State!, id).Kind.Value);
 
     [Fact]
-    public void S23954_a_kind_that_is_still_there_stays_itself()
+    public void S24054_a_kind_that_is_still_there_stays_itself()
     {
         var state = Upgraded().State!;
         var installed = ModuleCatalog.Widgets.Select(w => w.Id.Value).ToHashSet();
@@ -201,7 +201,7 @@ public sealed class StateUpgradeTests : IDisposable
     [InlineData("pollenRagweed", "airRagweed", "latitude", "47.36")]
     [InlineData("stock", "stock", "symbol", "AAPL")]
     [InlineData("exchangeRate", "stock", "quoteCurrency", "JPY")]
-    public void S23954_a_metric_becomes_the_widget_of_its_reading(string metric, string kind, string? key = null, string? value = null)
+    public void S24054_a_metric_becomes_the_widget_of_its_reading(string metric, string kind, string? key = null, string? value = null)
     {
         var config = Config(Upgraded().State!, "metric-" + metric);
 
@@ -213,7 +213,7 @@ public sealed class StateUpgradeTests : IDisposable
     }
 
     [Fact]
-    public void S23954_every_metric_of_the_file_is_in_that_table()
+    public void S24054_every_metric_of_the_file_is_in_that_table()
     {
         var state = Upgraded().State!;
         Assert.Equal(33, state.Views.SelectMany(v => v.Widgets).Count(w => w.Id.StartsWith("metric-", StringComparison.Ordinal)));
@@ -236,7 +236,7 @@ public sealed class StateUpgradeTests : IDisposable
     [InlineData("styled-gpuEngines", "gpu", "adapter", "1")]
     [InlineData("styled-driveActivity", "disk", "drive", "\"D:\\\\\"")]
     [InlineData("styled-networkDrive", "drive", "drive", "\"Z:\\\\\"")]
-    public void S23955_a_choice_that_has_another_name_now_is_kept(string id, string kind, string key, string value)
+    public void S24055_a_choice_that_has_another_name_now_is_kept(string id, string kind, string key, string value)
     {
         var config = Config(Upgraded().State!, id);
 
@@ -245,7 +245,7 @@ public sealed class StateUpgradeTests : IDisposable
     }
 
     [Fact]
-    public void S23955_the_choices_of_1_0_1s_own_fixtures_are_kept()
+    public void S24055_the_choices_of_1_0_1s_own_fixtures_are_kept()
     {
         var state = Upgraded().State!;
         JsonObject Only(string kind, Func<JsonObject, bool> of)
@@ -271,7 +271,7 @@ public sealed class StateUpgradeTests : IDisposable
     }
 
     [Fact]
-    public void S23953_the_grid_each_view_was_laid_on_is_found()
+    public void S24053_the_grid_each_view_was_laid_on_is_found()
     {
         var state = Upgraded().State!;
 
@@ -283,7 +283,7 @@ public sealed class StateUpgradeTests : IDisposable
     }
 
     [Fact]
-    public void S23952_a_box_is_where_it_was_and_on_the_screen()
+    public void S24052_a_box_is_where_it_was_and_on_the_screen()
     {
         var state = Upgraded().State!;
         var areas = JsonNode.Parse(File.ReadAllText(Fixture()))!["views"]!.AsArray().ToDictionary(v => (string)v!["id"]!, v => v!["workArea"]);
@@ -307,7 +307,7 @@ public sealed class StateUpgradeTests : IDisposable
     }
 
     [Fact]
-    public void S23952_the_visible_area_and_whether_new_icons_are_placed_come_from_the_view()
+    public void S24052_the_visible_area_and_whether_new_icons_are_placed_come_from_the_view()
     {
         var views = Upgraded().State!.Views.ToDictionary(v => v.Id);
 
@@ -319,7 +319,7 @@ public sealed class StateUpgradeTests : IDisposable
     }
 
     [Fact]
-    public void S23952_an_icon_the_desktop_laid_itself_is_still_the_desktops()
+    public void S24052_an_icon_the_desktop_laid_itself_is_still_the_desktops()
     {
         var state = Upgraded().State!;
         var fallback = Assert.Single(state.Desktop.Fallbacks!);
@@ -329,7 +329,7 @@ public sealed class StateUpgradeTests : IDisposable
     }
 
     [Fact]
-    public void S23956_a_rolled_up_fence_keeps_its_open_box_its_items_and_its_icons_look()
+    public void S24056_a_rolled_up_fence_keeps_its_open_box_its_items_and_its_icons_look()
     {
         var state = Upgraded().State!;
         var config = Config(state, "fence-0-rolled");
@@ -343,7 +343,7 @@ public sealed class StateUpgradeTests : IDisposable
     }
 
     [Fact]
-    public void S23950_what_was_upgraded_saves_and_loads_unchanged()
+    public void S24050_what_was_upgraded_saves_and_loads_unchanged()
     {
         var saved = JsonSerializer.Serialize(Upgraded().State!, StateJson.AppState);
         var again = StateDocument.Parse(saved);
@@ -371,7 +371,7 @@ public sealed class StateUpgradeTests : IDisposable
     [InlineData("""{"schemaVersion":1,"views":[null,3,{"id":"a","name":5,"widgets":{}}]}""")]
     [InlineData("""{"schemaVersion":1,"views":[{"id":"a","name":"A","workArea":{"x":0,"y":0,"w":0,"h":-1},"widgets":[null,{"id":"w","x":"no","config":{"kind":"clock"}},{"x":0,"y":0,"w":0.1,"h":0.1,"config":{"kind":"clock"}},{"id":"f","x":0.1,"y":0.1,"w":0.1,"h":0.1,"config":{"kind":"fence","rolledUp":3,"openHeight":"x"}}]}],"desktop":{"fallbacks":[1,{"view":"a","rect":5}]}}""")]
     [InlineData("""{"schemaVersion":1,"preferences":[],"views":[{"id":"a","name":"A","widgets":[{"id":"w","x":1e300,"y":0,"w":1e-300,"h":1,"config":{"kind":"desktopItem"}}]}]}""")]
-    public void S23950_a_damaged_1_0_1_file_never_throws(string json)
+    public void S24050_a_damaged_1_0_1_file_never_throws(string json)
     {
         var parsed = StateDocument.Parse(json);
 
@@ -379,7 +379,7 @@ public sealed class StateUpgradeTests : IDisposable
     }
 
     [Fact]
-    public async Task S23951_the_old_file_is_kept_beside_the_new_one_at_the_first_save()
+    public async Task S24051_the_old_file_is_kept_beside_the_new_one_at_the_first_save()
     {
         var path = Path.Combine(_folder, "state.json");
         File.Copy(Fixture(), path);
@@ -404,7 +404,7 @@ public sealed class StateUpgradeTests : IDisposable
     }
 
     [Fact]
-    public async Task S23951_a_file_that_cannot_be_kept_is_not_written_over()
+    public async Task S24051_a_file_that_cannot_be_kept_is_not_written_over()
     {
         var path = Path.Combine(_folder, "state.json");
         File.Copy(Fixture(), path);
@@ -427,7 +427,7 @@ public sealed class StateUpgradeTests : IDisposable
     }
 
     [Fact]
-    public async Task S23951_a_store_that_only_looks_leaves_the_old_file_alone()
+    public async Task S24051_a_store_that_only_looks_leaves_the_old_file_alone()
     {
         var path = Path.Combine(_folder, "state.json");
         File.Copy(Fixture(), path);

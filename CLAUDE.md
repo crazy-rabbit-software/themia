@@ -84,7 +84,7 @@ docs/spec/               the behaviour, one file per area      scripts/   build,
 - **One path, never two.** No flag keeping the old implementation beside the new one, no parallel code
   doing the same job. Replace cleanly and de-risk with tests.
 - **No backwards-compatibility code, but for what a release wrote.** A saved shape a released version wrote gets one
-  upgrade step, tested against a frozen file that release wrote (`StateUpgrade`, 1.0.1; [S-1050], [S-23950]). A shape no
+  upgrade step, tested against a frozen file that release wrote (`StateUpgrade`, 1.0.1; [S-1050], [S-24050]). A shape no
   release wrote changes in place: no migrations, legacy-key readers, "old shape" repairs or tests for loading it.
   Corrupt or hand-edited files are still rejected or repaired and logged: that is validation.
 - **Native AOT** (`PublishAot`, `IlcTreatWarningsAsErrors`): no reflection JSON (use the source-generated
