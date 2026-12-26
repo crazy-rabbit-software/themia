@@ -195,7 +195,7 @@ internal sealed partial class DesktopWindow
         _gridOverlay.SetStrength(look.Grid, look.Centre);
 
         // The marks' plates are whole outside edit mode too, where an icon's move draws on them ([S-11881]).
-        _markerLayer.SetStrength(EditMode || _leaving ? look.Marks : 1);
+        _markerLayer.SetStrength(PlatesStrength);
 
         if (look.OtherMarks >= 1 || look is { Editing: > 0, Marks: <= 0 })
         {
@@ -216,13 +216,16 @@ internal sealed partial class DesktopWindow
         }
     }
 
+    /// <summary>How strongly the marks' plates are drawn: they come and go with edit mode, and are whole outside it.</summary>
+    private double PlatesStrength => EditMode || _leaving ? _chrome.Marks : 1;
+
     /// <summary>Every card's marks at its strength, over the plates' own and never twice: they fade with edit mode as the bar does.</summary>
     private void DrawMarks()
     {
         var editing = EditMode || _leaving;
         foreach (var card in _cards)
         {
-            card.SetEditStrength(_chrome.Editing, editing ? _chrome.MarksOf(_heldMarks.Contains(card), _nearMarks.GetValueOrDefault(card.Model.Id)) : 1);
+            card.SetEditStrength(_chrome.Editing, editing ? _chrome.MarksOf(_heldMarks.Contains(card), _nearMarks.GetValueOrDefault(card.Model.Id)) : 1, PlatesStrength);
         }
     }
 
