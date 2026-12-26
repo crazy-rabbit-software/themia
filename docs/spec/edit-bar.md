@@ -2707,7 +2707,7 @@ toolbar's snap switch. Rules in Core `ViewOps` and `ViewBarRules` (tests `ViewsT
   Its room along its axis (`ViewBarRules.Room`) is the work area's width (a row) or height (a
   column) less the 16-DIP margin at both ends; a column in edit mode also gives up the toolbar's
   strip, so pushed below it ([S-909]) it still ends a margin above the bottom. When the chips do not
-  fit (`ViewBarRules.Fit`, on their measured lengths, the bar's padding and the grip), the bar draws
+  fit (`ViewSwitchRules.Fit`, on their measured lengths, the bar's padding and the grip), the bar draws
   the chips from the start of the user's order, as many as fit beside a final overflow chip, and
   the shown view's chip always (it takes the place of the last one that would have fit); order is
   kept. Refitted on every refresh: a resize, a DPI or work-area change, another anchor (also live
@@ -2743,7 +2743,7 @@ toolbar's snap switch. Rules in Core `ViewOps` and `ViewBarRules` (tests `ViewsT
   preview ([S-907]) are the inline bar's. In edit mode the button takes
   the keyboard like a chip (F6, Enter / Space opens it).
 - **[S-5402]** A click opens the bar's one menu (`ViewBar.ViewMenu`, the overflow chip's menu of
-  [S-918]): `ViewBarRules.MenuViews` lists every view on the bar for a select bar (the views the
+  [S-918]): `ViewSwitchRules.MenuViews` lists every view on the bar for a select bar (the views the
   bar offers, [S-908], in the user's view order), the views left off for the overflow chip. Every
   row has the view's name, with its icon in its colour, or with text only its colour dot
   ([S-5406]); in bar order, the shown one ticked and focused; a pick shows that view on this
@@ -2751,7 +2751,7 @@ toolbar's snap switch. Rules in Core `ViewOps` and `ViewBarRules` (tests `ViewsT
   `MenuHeight`). It is a standard flyout, opened and closed (a click outside, Escape, a pick) as the
   overflow menu is, with or without edit mode; arrows and Enter are the menu's own.
 - **[S-5403]** Type-ahead in the menu: a letter moves to the next view after the focused one whose
-  name starts with it, wrapping, so the same letter steps through them (`ViewBarRules.TypeAhead`;
+  name starts with it, wrapping, so the same letter steps through them (`ViewSwitchRules.TypeAhead`;
   case-insensitive, no timer).
 - **[S-5404]** `--render viewbar` draws the three labels inline (rows at M, L and XL; columns, icon-only and
   text-only; edit mode) and ends both sets with select shots (bottom left M, top right L icon only,
@@ -2766,13 +2766,13 @@ toolbar's snap switch. Rules in Core `ViewOps` and `ViewBarRules` (tests `ViewsT
   load an unknown value resets to Icon and text and is logged. Outside edit mode a chip has the
   view's name as its tooltip only where it does not say it (icon only); the view new displays start
   on keeps its note "(shown on new displays)" with every label, and edit mode keeps its tip of what
-  a click, a drag and a right-click do (`ViewBarRules.ChipTip`). Chip widths are measured as drawn,
+  a click, a drag and a right-click do (`ViewSwitchRules.ChipTip`). Chip widths are measured as drawn,
   so fitting and overflow ([S-917], [S-918]) hold for every label.
 - **[S-5406]** Text only keeps a view's colour ([S-3810]) as a dot before its name (half the step's
   icon size), not as the name's colour: the name stays in the theme's text, so it reads on any
   card fill and in both themes, as the icon did beside it. A view without a colour has no dot; on a
   column (left and right middle anchors) every chip keeps the dot's room once one view on the bar
-  has a colour, so the names start on one line (`ViewBarRules.Dot`). The menu's rows put the dot
+  has a colour, so the names start on one line (`ViewSwitchRules.Dot`). The menu's rows put the dot
   where the icon was (`ViewMark.Dot`). The flow follows the language, so in a right-to-left
   language the dot sits right of the name.
 - **[S-13400]** **The view bar's styles** (owner, 2026-11-19: "the screen switcher should be overworked. add multiple
@@ -2783,7 +2783,7 @@ toolbar's snap switch. Rules in Core `ViewOps` and `ViewBarRules` (tests `ViewsT
   number (`ViewBarType`, the new ones after Select); an unknown one resets to Inline at load ([S-5400]). Every style
   keeps the bar's fill and stroke ([S-911]), its anchors ([S-909]), sizes, the hidden preview ([S-907]), the edit-mode
   grip and drag ([S-913]) and the views the bar offers ([S-908]). The styles with a chip per view (Inline, Dots:
-  `ViewBarRules.HasChips`) stack at the side anchors ([S-910]), fit and overflow ([S-917], [S-918]) and drag to reorder
+  `ViewSwitchRules.HasChips`) stack at the side anchors ([S-910]), fit and overflow ([S-917], [S-918]) and drag to reorder
   in edit mode ([S-914]); the others show the shown view alone and are a row at every anchor (`IsVertical`, `Room`).
   The live preview is the bar itself: the Display page is open in edit mode, where the bar is always drawn ([S-907]),
   so a pick redraws it on its display at once. Tests `ViewBarStyleTests`, `DisplayMenuTests.S13400_`.
@@ -2802,15 +2802,15 @@ toolbar's snap switch. Rules in Core `ViewOps` and `ViewBarRules` (tests `ViewsT
   any of the three opens that menu too. In edit mode each takes the keyboard: Enter / Space clicks it, Left / Up steps
   back, Right / Down on, and the focus stays on it after the switch.
 - **[S-13403]** **One button**: the shown view, raised, labelled as the bar is, then where it stands among the bar's
-  views ("2/4", the tertiary caption, `ViewBarRules.Position`) and a chevron pointing on. A click shows the next view
+  views ("2/4", the tertiary caption, `ViewSwitchRules.Position`) and a chevron pointing on. A click shows the next view
   on the bar, after the last the first; Shift+click the previous. Its tooltip names the view a click goes to and says a
   right-click chooses one: a right-click opens the menu of every view on the bar. In edit mode it takes the keyboard as
   the arrows do ([S-13402]).
-- **[S-13404]** **Stepping** (`ViewBarRules.Step`): Previous, Next, the one button and the wheel step through the views
+- **[S-13404]** **Stepping** (`ViewSwitchRules.Step`): Previous, Next, the one button and the wheel step through the views
   on the bar ([S-908]) in the user's order, round from the last to the first and back, so a view the bar leaves out is
   never stepped onto; a display showing a view the bar does not offer steps onto its first (on) or last (back); with
   one view shown there is nowhere to go. **The wheel** over the bar, every style, in and out of edit mode, steps a view
-  a notch (towards the user Next, away Previous; a tilt right Next): `ViewBarRules.Wheel` adds a touchpad's small
+  a notch (towards the user Next, away Previous; a tilt right Next): `ViewSwitchRules.Wheel` adds a touchpad's small
   deltas up to a notch (120) first and starts again from nothing when the turn reverses; handled, so nothing under the
   bar scrolls; not during a press on a chip or the grip. Each step is a switch through `ShowViewOn` ([S-19]).
 - **[S-13405]** **Inline, reworked**: the shown view's chip, still the raised control ([S-911]), carries the accent pill

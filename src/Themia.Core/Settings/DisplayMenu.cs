@@ -201,7 +201,7 @@ public static class DisplayMenu
         ];
 
         yield return Choice(key + "/type", Str.BarMenus_ViewBar_Type.Text(), Glyphs.ListLayout, types, bar.Type, v => Change(b => b.Type = v)) with { Inset = true };
-        if (ViewBarRules.UsesLabels(bar.Type))
+        if (ViewSwitchRules.UsesLabels(bar.Type))
         {
             yield return Choice(key + "/labels", Str.BarMenus_ViewBar_Labels.Text(), Glyphs.Tag, labels, bar.Labels, v => Change(b => b.Labels = v)) with { Inset = true };
         }

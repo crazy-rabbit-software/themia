@@ -36,7 +36,7 @@ public sealed class ViewBarFitTests
     [Fact]
     public void S917_chips_that_fit_are_all_drawn_without_an_overflow_chip()
     {
-        var fit = ViewBarRules.Fit(Chips(5), shown: 2, room: 1000, fixedLength: 8, spacing: 4, overflowLength: 28);
+        var fit = ViewSwitchRules.Fit(Chips(5), shown: 2, room: 1000, fixedLength: 8, spacing: 4, overflowLength: 28);
 
         Assert.False(fit.Overflow);
         Assert.Equal([0, 1, 2, 3, 4], fit.Shown);
@@ -46,7 +46,7 @@ public sealed class ViewBarFitTests
     public void S917_exactly_fitting_chips_do_not_overflow()
     {
         // 3 x 40 + 2 x 4 + 8 = 136.
-        var fit = ViewBarRules.Fit(Chips(3), shown: 0, room: 136, fixedLength: 8, spacing: 4, overflowLength: 28);
+        var fit = ViewSwitchRules.Fit(Chips(3), shown: 0, room: 136, fixedLength: 8, spacing: 4, overflowLength: 28);
         Assert.False(fit.Overflow);
         Assert.Equal(3, fit.Shown.Count);
     }
@@ -55,7 +55,7 @@ public sealed class ViewBarFitTests
     public void S917_too_many_chips_keep_the_first_that_fit_beside_the_overflow_chip()
     {
         // Budget 300 - 8 - 28 - 4 = 260: six chips of 40 with five gaps of 4 = 260.
-        var fit = ViewBarRules.Fit(Chips(60), shown: 0, room: 300, fixedLength: 8, spacing: 4, overflowLength: 28);
+        var fit = ViewSwitchRules.Fit(Chips(60), shown: 0, room: 300, fixedLength: 8, spacing: 4, overflowLength: 28);
 
         Assert.True(fit.Overflow);
         Assert.Equal([0, 1, 2, 3, 4, 5], fit.Shown);
@@ -64,7 +64,7 @@ public sealed class ViewBarFitTests
     [Fact]
     public void S917_the_shown_view_is_always_drawn_and_order_is_kept()
     {
-        var fit = ViewBarRules.Fit(Chips(60), shown: 41, room: 300, fixedLength: 8, spacing: 4, overflowLength: 28);
+        var fit = ViewSwitchRules.Fit(Chips(60), shown: 41, room: 300, fixedLength: 8, spacing: 4, overflowLength: 28);
 
         Assert.True(fit.Overflow);
         Assert.Contains(41, fit.Shown);
@@ -81,7 +81,7 @@ public sealed class ViewBarFitTests
             var shown = random.Next(-1, lengths.Length);
             var room = 300 + (random.NextDouble() * 2000);
 
-            var fit = ViewBarRules.Fit(lengths, shown, room, fixedLength: 10, spacing: 4, overflowLength: 28);
+            var fit = ViewSwitchRules.Fit(lengths, shown, room, fixedLength: 10, spacing: 4, overflowLength: 28);
             var drawn = 10 + fit.Shown.Sum(i => lengths[i]) + (4 * Math.Max(0, fit.Shown.Count - 1)) + (fit.Overflow ? 4 + 28 : 0);
 
             Assert.True(drawn <= room + 1e-9, $"run {run}: {drawn} > {room}");
@@ -97,7 +97,7 @@ public sealed class ViewBarFitTests
     [Fact]
     public void S917_a_shown_chip_longer_than_the_room_is_still_drawn()
     {
-        var fit = ViewBarRules.Fit([500, 40, 40], shown: 0, room: 100, fixedLength: 8, spacing: 4, overflowLength: 28);
+        var fit = ViewSwitchRules.Fit([500, 40, 40], shown: 0, room: 100, fixedLength: 8, spacing: 4, overflowLength: 28);
 
         Assert.True(fit.Overflow);
         Assert.Equal([0], fit.Shown);
@@ -106,7 +106,7 @@ public sealed class ViewBarFitTests
     [Fact]
     public void S917_no_chips_is_no_overflow()
     {
-        var fit = ViewBarRules.Fit([], shown: -1, room: 100, fixedLength: 8, spacing: 4, overflowLength: 28);
+        var fit = ViewSwitchRules.Fit([], shown: -1, room: 100, fixedLength: 8, spacing: 4, overflowLength: 28);
         Assert.False(fit.Overflow);
         Assert.Empty(fit.Shown);
     }

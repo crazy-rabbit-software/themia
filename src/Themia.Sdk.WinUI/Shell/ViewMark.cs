@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 using Themia.App.Widgets;
 using Themia.Core.Widgets;
+using Themia.Sdk.WinUI;
 
 namespace Themia.App.Shell;
 
@@ -11,13 +12,13 @@ namespace Themia.App.Shell;
 /// edit bar's View and Display menus, the view bar's overflow menu: its icon (the shared view glyph
 /// where it has none), in the view's own colour when it has one ([S-3810]), else the theme's.
 /// </summary>
-internal static class ViewMark
+public static class ViewMark
 {
     /// <summary>The icon from a view's glyph and colour.</summary>
     public static FontIcon Icon(string? glyph, string? color, double size = Fluent.IconSize)
     {
         var icon = new FontIcon { Glyph = string.IsNullOrEmpty(glyph) ? Glyphs.View : glyph, FontSize = size };
-        if (DesignApplier.UserBrush(color) is { } brush)
+        if (HexBrush.Of(color) is { } brush)
         {
             icon.Foreground = brush;
         }

@@ -388,10 +388,10 @@ public sealed class ViewsTests
     {
         double[] centres = [20, 80, 140];
 
-        Assert.Equal(0, ViewBarRules.NearestSlot(centres, -50));
-        Assert.Equal(1, ViewBarRules.NearestSlot(centres, 100));
-        Assert.Equal(2, ViewBarRules.NearestSlot(centres, 500));
-        Assert.Equal(-1, ViewBarRules.NearestSlot([], 10));
+        Assert.Equal(0, ViewSwitchRules.NearestSlot(centres, -50));
+        Assert.Equal(1, ViewSwitchRules.NearestSlot(centres, 100));
+        Assert.Equal(2, ViewSwitchRules.NearestSlot(centres, 500));
+        Assert.Equal(-1, ViewSwitchRules.NearestSlot([], 10));
     }
 
     [Fact]

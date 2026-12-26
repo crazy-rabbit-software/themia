@@ -99,7 +99,7 @@ public sealed class ViewBarTypeTests
     [InlineData(ViewBarLabels.IconOnly, true, false)]
     [InlineData(ViewBarLabels.TextOnly, false, true)]
     public void S5405_each_label_choice_draws_the_mark_the_name_or_both(ViewBarLabels labels, bool mark, bool name)
-        => Assert.Equal((mark, name), (ViewBarRules.ShowsMark(labels), ViewBarRules.ShowsName(labels)));
+        => Assert.Equal((mark, name), (ViewSwitchRules.ShowsMark(labels), ViewSwitchRules.ShowsName(labels)));
 
     [Theory]
     [InlineData(ViewBarLabels.IconOnly, null, "Work")]
@@ -108,7 +108,7 @@ public sealed class ViewBarTypeTests
     [InlineData(ViewBarLabels.TextOnly, "Work (shown on new displays)", "Work (shown on new displays)")]
     [InlineData(ViewBarLabels.IconOnly, "Work (shown on new displays)", "Work (shown on new displays)")]
     public void S5405_a_chip_has_its_name_as_a_tooltip_only_where_it_does_not_say_it(ViewBarLabels labels, string? note, string? tip)
-        => Assert.Equal(tip, ViewBarRules.ChipTip(labels, "Work", note));
+        => Assert.Equal(tip, ViewSwitchRules.ChipTip(labels, "Work", note));
 
     [Theory]
     [InlineData(ViewBarLabels.TextOnly, false, true, false, ViewBarDot.Drawn)]
@@ -119,7 +119,7 @@ public sealed class ViewBarTypeTests
     [InlineData(ViewBarLabels.IconAndText, false, true, true, ViewBarDot.None)]
     [InlineData(ViewBarLabels.IconOnly, true, true, true, ViewBarDot.None)]
     public void S5406_text_only_shows_a_views_colour_as_a_dot_and_a_column_keeps_its_room(ViewBarLabels labels, bool vertical, bool colour, bool anyColour, ViewBarDot dot)
-        => Assert.Equal(dot, ViewBarRules.Dot(labels, vertical, colour, anyColour));
+        => Assert.Equal(dot, ViewSwitchRules.Dot(labels, vertical, colour, anyColour));
 
     [Theory]
     [InlineData(ViewBarAnchor.LeftCenter)]
@@ -144,8 +144,8 @@ public sealed class ViewBarTypeTests
     {
         var everyChip = new ViewBarFit([0, 1, 2, 3], Overflow: false);
 
-        Assert.Equal([0, 1, 2, 3], ViewBarRules.MenuViews(ViewBarType.Select, 4, everyChip));
-        Assert.Empty(ViewBarRules.MenuViews(ViewBarType.Select, 0, new ViewBarFit([], false)));
+        Assert.Equal([0, 1, 2, 3], ViewSwitchRules.MenuViews(ViewBarType.Select, 4, everyChip));
+        Assert.Empty(ViewSwitchRules.MenuViews(ViewBarType.Select, 0, new ViewBarFit([], false)));
     }
 
     [Fact]
@@ -159,7 +159,7 @@ public sealed class ViewBarTypeTests
         });
 
         var offered = ViewBarRules.VisibleViews(state.Views, ViewBarRules.For(state, "m1"));
-        var listed = ViewBarRules.MenuViews(ViewBarType.Select, offered.Count, new ViewBarFit([], false)).Select(i => offered[i].Id);
+        var listed = ViewSwitchRules.MenuViews(ViewBarType.Select, offered.Count, new ViewBarFit([], false)).Select(i => offered[i].Id);
 
         Assert.Equal(["a", "c"], listed);
     }
@@ -169,8 +169,8 @@ public sealed class ViewBarTypeTests
     {
         var fit = new ViewBarFit([0, 1, 4], Overflow: true);
 
-        Assert.Equal([2, 3, 5], ViewBarRules.MenuViews(ViewBarType.Inline, 6, fit));
-        Assert.Empty(ViewBarRules.MenuViews(ViewBarType.Inline, 3, new ViewBarFit([0, 1, 2], false)));
+        Assert.Equal([2, 3, 5], ViewSwitchRules.MenuViews(ViewBarType.Inline, 6, fit));
+        Assert.Empty(ViewSwitchRules.MenuViews(ViewBarType.Inline, 3, new ViewBarFit([0, 1, 2], false)));
     }
 
     [Theory]
@@ -201,10 +201,10 @@ public sealed class ViewBarTypeTests
     {
         string[] names = ["Work", "Gaming", "home office", "Garden"];
 
-        Assert.Equal(expected, ViewBarRules.TypeAhead(names, from, typed));
+        Assert.Equal(expected, ViewSwitchRules.TypeAhead(names, from, typed));
     }
 
     [Fact]
     public void S5403_type_ahead_in_an_empty_menu_finds_nothing()
-        => Assert.Equal(-1, ViewBarRules.TypeAhead([], 0, "a"));
+        => Assert.Equal(-1, ViewSwitchRules.TypeAhead([], 0, "a"));
 }
