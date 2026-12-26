@@ -26,7 +26,8 @@ public sealed class TopProcessesMenuTests
         Assert.Equal(
             [TopProcessesStr.Details_Settings_Processes_Sort_Label.Text(), TopProcessesStr.Details_Settings_Processes_Group_Label.Text()],
             menu.Lines.Where(l => !l.IsSeparator).Select(l => l.Text));
-        Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text()], menu.StyleLines.Select(l => l.Text));
+        Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text()], menu.StyleLines.Select(l => l.Text));
+        Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text()], Build(new TopProcessesConfig { Style = ItemStyle.List }).StyleLines.Select(l => l.Text));
 
         // The density is a List's alone.
         Assert.Equal([Str.Items_ItemStyle.Text(), Str.Items_ItemSize.Text()], Build(new TopProcessesConfig { Style = ItemStyle.Grid }).StyleLines.Select(l => l.Text));

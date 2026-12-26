@@ -1,5 +1,6 @@
 using Themia.Sdk.Bases.Head;
 using Themia.App.Shell;
+using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.SystemData;
@@ -34,10 +35,10 @@ public sealed class TopProcessesTests
     }
 
     [Fact]
-    public void S9700_S9701_it_ranks_by_processor_groups_shows_seven_in_the_list_and_a_clone_keeps_everything()
+    public void S9700_S9701_it_ranks_by_processor_groups_shows_seven_in_a_table_and_a_clone_keeps_everything()
     {
         var config = new TopProcessesConfig();
-        Assert.Equal((ProcessSort.Cpu, 7, true, ItemStyle.List, ItemDensity.Dense), (config.SortBy, ((IKitRows)config).Rows, config.GroupByName, config.Style, config.Density));
+        Assert.Equal((ProcessSort.Cpu, 7, true, ItemStyle.Table, ItemDensity.Dense), (config.SortBy, ((IKitRows)config).Rows, config.GroupByName, config.Style, config.Density));
         Assert.Empty(config.Repair());
 
         var set = new TopProcessesConfig { SortBy = ProcessSort.Memory, GroupByName = false, Style = ItemStyle.Grid, Density = ItemDensity.Compact, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, ColumnTitles = false, HiddenParts = [ItemPart.Bar], PartOrder = [ItemPart.End, ItemPart.Title] };
@@ -48,6 +49,20 @@ public sealed class TopProcessesTests
         Assert.Equal(set.HiddenParts, copy.HiddenParts);
         Assert.Equal(set.PartOrder, copy.PartOrder);
         Assert.NotSame(set.HiddenParts, copy.HiddenParts);
+    }
+
+    [Fact]
+    public void S24472_a_new_one_is_a_table_and_a_stored_list_stays_a_list()
+    {
+        Assert.Equal(ItemStyle.Table, Assert.IsType<TopProcessesConfig>(Kind.CreateDefault()).Style);
+
+        // The style is written whatever it is, so what the file says is what was chosen, or the list every one was before.
+        var list = WidgetInstance.Create(Kind.Id, new FracRect(0, 0, 0.1, 0.1));
+        list.Config = new TopProcessesConfig { Style = ItemStyle.List };
+        var said = System.Text.Json.JsonSerializer.Serialize(list, Themia.Core.Storage.StateJson.Options);
+        Assert.Contains("\"style\"", said, StringComparison.OrdinalIgnoreCase);
+        var read = System.Text.Json.JsonSerializer.Deserialize<WidgetInstance>(said, Themia.Core.Storage.StateJson.Options)!;
+        Assert.Equal(ItemStyle.List, ((TopProcessesConfig)read.Config).Style);
     }
 
     [Fact]
@@ -63,7 +78,7 @@ public sealed class TopProcessesTests
     [Fact]
     public void S9701_S19974_it_offers_the_kinds_of_list_the_density_a_lists_alone()
     {
-        var config = new TopProcessesConfig();
+        var config = new TopProcessesConfig { Style = ItemStyle.List };
         IStyled styled = config;
 
         Assert.Equal(ItemStyles.Kinds.Select(s => s.Value), styled.Styles.Select(s => s.Value));
@@ -79,7 +94,7 @@ public sealed class TopProcessesTests
     }
 
     [Fact]
-    public void S9701_S19974_a_new_card_stands_seven_programs_five_in_the_other_kinds_of_list()
+    public void S9701_S19974_a_new_card_stands_seven_programs_five_in_the_kinds_of_icons_of_list()
     {
         foreach (var style in ItemStyles.Kinds.Select(s => (ItemStyle)s.Value))
         {
@@ -88,6 +103,7 @@ public sealed class TopProcessesTests
         }
 
         Assert.Equal((300.0, HeadLayout.NaturalBand + 280), Natural(ItemStyle.List));
+        Assert.Equal((320.0, HeadLayout.NaturalBand + 240), Natural(ItemStyle.Table));
         Assert.Equal((240.0, HeadLayout.NaturalBand + 200), Natural(ItemStyle.Grid));
         Assert.Equal((400.0, HeadLayout.NaturalBand + 100), Natural(ItemStyle.RowList));
         static (double, double) Natural(ItemStyle style)

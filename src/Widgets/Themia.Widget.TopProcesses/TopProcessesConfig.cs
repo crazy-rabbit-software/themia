@@ -36,10 +36,10 @@ public sealed class TopProcessesConfig : WidgetConfig, IReadsSystem, IItemListLa
     public List<ItemPart> PartOrder { get; set; } = [];
 
     /// <summary>
-    /// [S-19926] The kind of list (owner, 2026-12-22, WR-117, WR-122): all four, List first. How compact a List is is
-    /// <see cref="Density"/>, never a style of its own.
+    /// [S-19926] The kind of list (owner, 2026-12-22, WR-117, WR-122): all four. How compact a List is is
+    /// <see cref="Density"/>, never a style of its own. [S-24472] A new one is a table (owner, 2026-12-26: "the top processes as a default should be shown as table").
     /// </summary>
-    public ItemStyle Style { get; set; } = ItemStyle.List;
+    public ItemStyle Style { get; set; } = ItemStyle.Table;
 
     /// <summary>[S-19903] [S-22180] A List's density (WR-114): Dense on a new list, the figure over the other one and how many processes it is.</summary>
     public ItemDensity Density { get; set; } = ItemDensity.Dense;
@@ -49,8 +49,8 @@ public sealed class TopProcessesConfig : WidgetConfig, IReadsSystem, IItemListLa
 
     private static readonly IReadOnlyList<ItemDensity> DensitiesOffered = [ItemDensity.Compact, ItemDensity.Dense];
 
-    /// <summary>[S-19929] How many processes a new card stands: seven in a List, five else; its size alone decides how many are seen (WR-124).</summary>
-    int IKitRows.Rows => ((IListLayout)this).ListKind == ItemStyle.List ? 7 : 5;
+    /// <summary>[S-19929] How many processes a new card stands: seven in a Table and a List, five else; its size alone decides how many are seen (WR-124).</summary>
+    int IKitRows.Rows => ((IListLayout)this).ListKind is ItemStyle.Table or ItemStyle.List ? 7 : 5;
 
     /// <summary>[S-19902] A Grid's and a Horizontal list's item style (WR-117): the name below the icon on a new one.</summary>
     public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
