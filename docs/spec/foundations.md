@@ -507,6 +507,9 @@ busy desktop ([S-6601]), Debug, private bytes.
   see-through as a whole; both stay with the process afterwards. So the grid is images of one row of pixels stretched over the
   display (`GridLines`, `LineStrip`), every strip at its own strength, and the marks of a card fade by card (`EditMarkerLayer.SetStrength`).
   Two displays of 3840x2160 with one clock: 482 MB of graphics memory after edit mode, now 268.
+- **[S-24303]** **A reading lays out nothing but itself.** A card of one reading (`MetricView`) fits its head again when its settings,
+  the language, its message or its names changed, not with every value.
+  Seven such cards: 57 MB allocated a minute, now 47.
 - **[S-24304]** **The local grid is one small picture** (`LocalGridPicture`): the lines in the box and its fade, drawn when the block
   reaches another cell, let go once it has faded. It was ten shapes of the display's size on each display: 512 MB of graphics
   memory after a move over two 4K displays, now 171.
