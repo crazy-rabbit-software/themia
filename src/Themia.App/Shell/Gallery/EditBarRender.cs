@@ -63,6 +63,7 @@ internal static partial class EditBarRender
         var theme = run.App.RequestedTheme == ApplicationTheme.Light ? "light" : "dark";
         var only = run.Option("--only");
         _case = run.Option("--case");
+        WaitingRows.Holds = true;
 
         // What went wrong while drawing is said with the pictures.
         Log.AddSink(static record =>
@@ -414,6 +415,8 @@ internal static partial class EditBarRender
             new(new WidgetId("desktopItem"), 200, 260, 76, 100, true, Config: """{"item":"C:\\Users\\Sample\\Desktop\\Report.docx"}"""),
             new(new WidgetId("desktopItem"), 200, 360, 76, 100, true, Config: """{"item":"C:\\Users\\Sample\\Desktop\\Budget.xlsx"}"""),
         ];
+        PropsCard[] weatherIcon = [new(new WidgetId("desktopItem"), 200, 360, 76, 100, true, Config: """{"thing":{"kind":"weather"}}""")];
+        PropsCard[] weatherIconHere = [new(new WidgetId("desktopItem"), 200, 360, 76, 100, true, Config: """{"thing":{"kind":"weather","id":"here","name":"My location"}}""")];
         PropsCard[] countdown = [new(new WidgetId("countdown"), 140, 160, 280, 180, true)];
 
         // [S-2351] A fence: its name and its rules' texts asked in place, in their own cards.
@@ -551,6 +554,9 @@ internal static partial class EditBarRender
             (weather, "weather-location-none", "w/" + Str.Shell_Place_Location.Text(), "qqqq", null),
 
             // [S-2855] Use my location on, by where Windows' location stands (DeviceCase): found, being looked for, off, not to be had.
+            (weatherIcon, "weather-icon", null, null, null),
+            (weatherIconHere, DeviceCase + "located-icon", null, null, null),
+            (weatherIconHere, DeviceCase + "denied-icon", null, null, null),
             (weatherDevice, DeviceCase + "located", null, null, null),
             (weatherDevice, DeviceCase + "locating", null, null, null),
             (weatherDevice, DeviceCase + "denied", null, null, null),
@@ -648,7 +654,7 @@ internal static partial class EditBarRender
 
         foreach (var (layout, name, click, type, lines) in cases.Where(c => _case is null || c.Name == _case))
         {
-            AppServices.DebugDeviceLocation = name.StartsWith(DeviceCase, StringComparison.Ordinal) ? PlaceRender.Device(name[DeviceCase.Length..]) : null;
+            AppServices.DebugDeviceLocation = name.StartsWith(DeviceCase, StringComparison.Ordinal) ? PlaceRender.Device(name[DeviceCase.Length..].Replace("-icon", string.Empty, StringComparison.Ordinal)) : null;
             await SelectionShot(screen, ticker, layout, System.IO.Path.Combine(outDir, $"select-{theme}-{name}.png"), click, type, lines, scrollToEnd: name.EndsWith("-end", StringComparison.Ordinal)).ConfigureAwait(true);
         }
 

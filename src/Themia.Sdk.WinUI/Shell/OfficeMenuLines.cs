@@ -107,7 +107,7 @@ public static class OfficeMenuLines
             return CalendarLines(menu, config, accountId, calendars, targets, colours);
         }
 
-        return [WidgetMenuLines.Note(listing.Value?.Problem ?? (listing.Failed ? Str.WidgetsA_Calendar_Settings_ListFailed : Str.WidgetsA_Calendar_Settings_Listing).Text())];
+        return [WidgetMenuLines.Note(listing.Value?.Problem ?? (listing.Failed ? Str.WidgetsA_Calendar_Settings_ListFailed : Str.WidgetsA_Calendar_Settings_Listing).Text()) with { Busy = listing.Value is null && !listing.Failed }];
     }
 
     /// <summary>

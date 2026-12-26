@@ -70,7 +70,19 @@ internal sealed class LookupField
         // nothing); a lookup its first eight.
         var list = new StackPanel { Height = (row.Ticks ? Math.Max(1, row.Rows?.Count ?? 0) : I.Found) * I.Option };
         var status = SearchBox.Status(string.Empty);
-        var standing = new Standing(row, level, box, list, status);
+
+        // [S-24101] Its ring stands beside "Searching…", in a line as tall without it.
+        var ring = new ProgressRing { Width = Fluent.IconSize, Height = Fluent.IconSize, IsActive = false, Visibility = Visibility.Collapsed, VerticalAlignment = VerticalAlignment.Center };
+        AutomationProperties.SetAccessibilityView(ring, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
+        status.VerticalAlignment = VerticalAlignment.Center;
+        Grid.SetColumn(status, 1);
+        var foot = new Grid
+        {
+            MinHeight = Fluent.IconSize,
+            ColumnDefinitions = { new ColumnDefinition { Width = GridLength.Auto }, new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) } },
+            Children = { ring, status },
+        };
+        var standing = new Standing(row, level, box, list, status, ring);
         _standing[row.Key] = standing;
 
         // [S-16409] Only the user's words, in the box shown now: a box drawn over says nothing any more.
@@ -88,7 +100,7 @@ internal sealed class LookupField
         box.Results(list, source => source is DependencyObject node && Ancestor(node, list) is { } child ? list.Children.IndexOf(child) : null);
         Fill(standing);
 
-        var stack = new StackPanel { Spacing = Fluent.Space2, Children = { Within(box, level), list, Within(status, level) } };
+        var stack = new StackPanel { Spacing = Fluent.Space2, Children = { Within(box, level), list, Within(foot, level) } };
         if (row.Search is not null)
         {
             foreach (var fixedRow in row.Rows ?? [])
@@ -133,13 +145,28 @@ internal sealed class LookupField
 
         standing.Shown = row.Ticks ? results : [.. results.Take(I.Found)];
         standing.Status.Text = LookupStatus.Line(typed, asking, results.Count, note);
+        standing.Ring.IsActive = asking;
+        standing.Ring.Visibility = asking ? Visibility.Visible : Visibility.Collapsed;
+        standing.Status.Margin = new Thickness(asking ? Fluent.Space2 : 0, 0, 0, 0);
 
         // The keyboard on a result stays at its place in the list, or goes back to the box where that result is gone.
         var list = standing.List;
         var on = list.XamlRoot is { } root && Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(root) is DependencyObject focused && Ancestor(focused, list) is { } held
             ? list.Children.IndexOf(held)
             : -1;
+
+        // [S-24101] Rows that wait go on waiting: another letter does not start them again.
+        if (asking && list.Children is [WaitingRows])
+        {
+            return;
+        }
+
         list.Children.Clear();
+        if (asking)
+        {
+            list.Children.Add(new WaitingRows(ChoiceField.OptionMargin(row with { Level = standing.Level, Inside = true })));
+        }
+
         foreach (var result in standing.Shown)
         {
             var found = Found(result with { Level = standing.Level, Inside = true });
@@ -199,7 +226,7 @@ internal sealed class LookupField
     }
 
     /// <summary>[S-23820] A lookup standing on the page: its row, its box, its results and its status line.</summary>
-    private sealed class Standing(PageRow row, int level, SearchBox box, StackPanel list, TextBlock status)
+    private sealed class Standing(PageRow row, int level, SearchBox box, StackPanel list, TextBlock status, ProgressRing ring)
     {
         public PageRow Row { get; } = row;
 
@@ -210,6 +237,8 @@ internal sealed class LookupField
         public StackPanel List { get; } = list;
 
         public TextBlock Status { get; } = status;
+
+        public ProgressRing Ring { get; } = ring;
 
         /// <summary>The results listed now.</summary>
         public IReadOnlyList<PageRow> Shown { get; set; } = [];

@@ -522,6 +522,9 @@ internal static class RenderSettle
                     // Its animation is drawn beyond its box (seen: a whole ring's width to the side): a ring's size round it.
                     survey.Turning.Add((ring, static r => new Windows.Foundation.Rect(-r.ActualWidth, -r.ActualHeight, 3 * r.ActualWidth, 3 * r.ActualHeight)));
                     return false;
+                case WaitingRows { ActualWidth: > 0, ActualHeight: > 0 } rows:
+                    survey.Turning.Add((rows, static r => new Windows.Foundation.Rect(0, 0, r.ActualWidth, r.ActualHeight)));
+                    return false;
                 case ProgressBar { IsIndeterminate: true, Visibility: Visibility.Visible, ActualWidth: > 0, ActualHeight: > 0 } bar:
                     survey.Turning.Add((bar, static b => new Windows.Foundation.Rect(0, 0, b.ActualWidth, b.ActualHeight)));
                     return false;

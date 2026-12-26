@@ -67,6 +67,9 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     /// [S-14264] The empty sentence's row: the body's first row of boxes, edge to edge, the sentence centred in it, so an
     /// empty fence's room stands under it as whole rows (WR-1, WR-5), as a list's empty sentence is its first row.
     /// </summary>
+    /// <summary>[S-24102] Turns beside "Searching…" while the fence's own search is out.</summary>
+    private readonly ProgressRing _looking = ToolLine.Busy();
+
     private readonly Border _emptyRow = new() { VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false };
 
     /// <summary>[S-13043] Where the body stands in its rows when it has more than it shows: a thin thumb at its right edge ([S-19958] a Horizontal list's along its foot).</summary>
@@ -97,7 +100,15 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         _thumb.Background = Family.Brush(ColourRole.TextTertiary);
         _body.Children.Add(_fills);
         _body.Children.Add(_canvas);
-        _emptyRow.Child = _empty;
+        Grid.SetColumn(_empty, 1);
+        _looking.Margin = new Thickness(FamilySpace.S3, 0, 0, 0);
+        _emptyRow.Child = new Grid
+        {
+            ColumnDefinitions = { new ColumnDefinition { Width = GridLength.Auto }, new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) } },
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children = { _looking, _empty },
+        };
         ItemMark.Mark(_emptyRow);
         _body.Children.Add(_emptyRow);
         _body.Children.Add(_thumb);
@@ -479,6 +490,9 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
 
         // The empty sentence, centred, would stand over the title bar in a row of no height: it goes while rolled up.
         _empty.Text = total > 0 && count == 0 ? Str.Kit_HeadNoMatch.Text() : Searches && !_fixture.On ? SearchEmptyText() : FenceStr.Fence_Empty.Text();
+        var looking = _searching && count == 0 && total == 0;
+        _looking.IsActive = looking;
+        _looking.Visibility = looking ? Visibility.Visible : Visibility.Collapsed;
         _emptyRow.Visibility = count == 0 && !RollUps.IsUp(_config) ? Visibility.Visible : Visibility.Collapsed;
         SyncCells(items);
         Layout();

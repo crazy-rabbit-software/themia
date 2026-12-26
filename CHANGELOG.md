@@ -25,6 +25,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Drives, network shares, Bluetooth devices, saved Wi-Fi networks and network connections as desktop icons. They move, line up and go into fences as any desktop icon does.
 - CPU, memory, GPU, network, battery, temperatures and ping as desktop icons, each with its figure and, where it has one, its last minute as a graph. They are under System in Add icon, and the widgets of the same readings have Show as desktop icon in their menu.
 - Quick settings such as Bluetooth, night light or the microphone, and shut down, restart, sleep, lock and sign out as desktop icons. A double-click switches or runs them; shutting down asks for a second one. Their page can set a single click instead.
+- The Weather icon can follow your location: turn on Use my location in its settings, as in the weather, sun and moon widgets.
+- Searching for a place, a stock or anything else in the settings shows that it is searching, and so do lists that take a moment to load.
 - The weather of a place, a stock, a coin and an exchange rate as desktop icons: the sky with its temperature, and the price as a small graph. A double-click opens the page behind it.
 - Today as a desktop icon, with your next event under it. A double-click opens the event, its menu has Join.
 - The song that is playing as a desktop icon, with play, pause, next and previous in its menu. A double-click opens the player.
