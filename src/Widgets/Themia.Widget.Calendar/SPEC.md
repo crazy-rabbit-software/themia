@@ -375,7 +375,7 @@ the title bar says the period and one short figure at its right end, and the bod
   **Day ends at**, 8 to midnight in a new one (`DayHours`, `dayStarts`, `dayEnds`), the same for every event and card, both looks. Each is a time on the clock dial ([S-24012]). The full hours
   stand at the left where the days beside them keep their names. An event outside them is not lost: it stands at their edge with its own time; what is left of the night before is not
   said again. Tests `BoardTests.S22925_`, `CalendarMenuTests.S22925_`, `CalendarHostTests.S22910_S22921_`.
-- **[S-24012]** **When the week's day starts and ends is picked as a time** (owner, 2026-12-26: "times or ranges like that should never be selectable by just having a full list of them"): two
+- **[S-24012]** **When the week's day starts and ends is picked as a time** (owner, 2026-12-26: "times or ranges like that should never be selectable by just having a full list of them", WR-233): two
   rows, each the box and the clock dial every time is picked with, by the quarter of an hour; a typed time goes to the nearest quarter. Midnight is the day's start at one end and its end at the
   other, so midnight to midnight is the whole day; there is no switch for it. A day is **an hour long at the least and never goes past midnight**: an end set nearer takes the other along, a start
   after 11 PM is 11 PM. Stored as "08:30"; what is no such day is the default one, said in the log. The hours at the left are the full ones, whatever quarter the day starts at.

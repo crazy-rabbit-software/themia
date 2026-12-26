@@ -964,6 +964,11 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   source in general settings".
 - **WR-232 One click switches.** 2026-12-25: "the toggle button sometimes still bugs so that i have to click it twice or similar. this should not be."
   Meaning: every on/off control changes on every click, also on quick ones.
+- **WR-233 A time is never picked from a list.** 2026-12-26, of the week calendar's hours: "for the week view you should be able to select the start
+  and stop time of the day, right now it is just a select dropdown, times or ranges like that should never be selectable by just having a full list of
+  them. implement a proper time selector there or reuse an existing one". Meaning: a time of the day, a part of the day or a date is picked with the one
+  time and date picker, everywhere. My reading, not his words: a few lengths of time ("1 hour, 24 hours, 7 days", "every 5 minutes") are no times of
+  the day and stay the slider or the choice they are.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
