@@ -1054,7 +1054,7 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   for one on the desktop ([S-5582]) alone. No line repeats the bar, a setting of the widget's page, or what a click on the
   card does: gone are the metrics' and icon widgets' "Open Task Manager" and the like, the Recycle Bin's and the drive card's
   Open (a click, or Enter, opens each), Roll up (the title bar's click and chevron, [S-20162]), the mail folder, the task
-  list shown, the mixer's and the volume's "Follow the default output" and the camera's Rotate (settings). Kept: what the
+  list shown while the title bar has its picker ([S-24562]), the mixer's and the volume's "Follow the default output" and the camera's Rotate (settings). Kept: what the
   click does not do (the disk meters open Task Manager, so "Open C: in Explorer" stays), and controls whose buttons may be
   hidden ([S-18690]).
 - **[S-23695]** **A desktop icon's bar never changes shape either**: Cut, Copy, Rename and Delete stand on every icon's

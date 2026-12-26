@@ -10,8 +10,10 @@ using Themia.App.Shell;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Shell;
+using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
 
 namespace Themia.App.Widgets;
@@ -374,6 +376,100 @@ public static class ItemMenu
 
     /// <summary>Open the menu against <paramref name="anchor"/>, as the Menu key or Shift+F10 does.</summary>
     public static bool Open(FrameworkElement anchor, IEnumerable<ItemMenuEntry> entries, Action? closed = null) => ShowAt(anchor, null, entries, closed);
+
+    /// <summary>
+    /// [S-24561] The menu against <paramref name="anchor"/> with a search box in its bar, which has the keys as it opens: the lines
+    /// follow the words as typed (<paramref name="kept"/>, one answer an entry), Down goes to them, Enter runs the first
+    /// (<paramref name="first"/>, its index or -1). <paramref name="keys"/> asks the surface for the keys while the menu is open; <paramref name="typed"/> are the words it opens with (a render's).
+    /// </summary>
+    public static bool OpenSearched(FrameworkElement anchor, IReadOnlyList<ItemMenuEntry> entries, Func<string, IReadOnlyList<bool>> kept, Func<string, int> first, Action<bool> keys, string typed = "")
+    {
+        ArgumentNullException.ThrowIfNull(anchor);
+        ArgumentNullException.ThrowIfNull(entries);
+        ArgumentNullException.ThrowIfNull(kept);
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(keys);
+#if DEBUG
+        if (Reader is not null)
+        {
+            return ShowAt(anchor, null, entries);
+        }
+#endif
+
+        var menu = StillParts.Flyout(new CommandBarFlyout { AlwaysExpanded = true, ShouldConstrainToRootBounds = false });
+        List<ItemMenuEntry> list = [.. InWidget(anchor, entries)];
+        var split = ContextMenuLayout.Split([.. list.Select(e => e.Line)]);
+        Fill(menu, list, split);
+
+        // What each line of the menu is: its entry, or the divider standing over the entry after it.
+        var lines = new List<(UIElement Element, int Entry)>();
+        for (var i = 0; i < split.List.Count; i++)
+        {
+            var index = split.List[i];
+            lines.Add(((UIElement)menu.SecondaryCommands[i], index != MenuSplit.SeparatorIndex ? index : list.FindLastIndex(split.List[i + 1], static e => e.IsSeparator)));
+        }
+
+        var words = Family.Text(FamilyType.Body);
+        words.VerticalAlignment = VerticalAlignment.Center;
+        var box = new InlineBox(words, string.Empty) { IsSpellCheckEnabled = false, PlaceholderText = Str.Kit_HeadSearch.Text() };
+        AutomationProperties.SetName(box, Str.Kit_HeadSearch.Text());
+        var icon = Family.Glyph(Glyphs.Search);
+        icon.VerticalAlignment = VerticalAlignment.Center;
+        var room = new Grid
+        {
+            Width = SearchWidth,
+            Height = FamilyShape.LineButton,
+            Margin = new Thickness(FamilySpace.S3, 0, FamilySpace.S2, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            ColumnSpacing = FamilySpace.S2,
+            ColumnDefinitions = { new ColumnDefinition { Width = GridLength.Auto }, new ColumnDefinition() },
+            Children = { icon, words },
+        };
+        Grid.SetColumn(words, 1);
+        box.StandIn();
+        menu.PrimaryCommands.Insert(0, new AppBarElementContainer { Content = room, VerticalContentAlignment = VerticalAlignment.Center, IsTabStop = false });
+
+        // TextChanging: the lines follow in the very frame the letter is drawn in.
+        box.TextChanging += (_, _) =>
+        {
+            var stand = kept(box.Text);
+            foreach (var (element, entry) in lines)
+            {
+                element.Visibility = entry < 0 || entry >= stand.Count || stand[entry] ? Visibility.Visible : Visibility.Collapsed;
+            }
+        };
+        box.KeyDown += (_, args) =>
+        {
+            switch (args.Key)
+            {
+                case Windows.System.VirtualKey.Enter:
+                    args.Handled = true;
+                    if (first(box.Text) is >= 0 and var index)
+                    {
+                        menu.Hide();
+                        Run(list[index].Action);
+                    }
+
+                    break;
+                case Windows.System.VirtualKey.Down:
+                    args.Handled = true;
+                    _ = lines.Select(l => l.Element).OfType<AppBarButton>().FirstOrDefault(b => b.Visibility == Visibility.Visible && b.IsEnabled)?.Focus(FocusState.Keyboard);
+                    break;
+            }
+        };
+        menu.Opened += (_, _) => Run(() =>
+        {
+            box.Text = typed;
+            keys(true);
+            box.TakeKeys();
+        });
+        menu.Closed += (_, _) => Run(() => keys(false));
+        menu.ShowAt(anchor, new FlyoutShowOptions { ShowMode = FlyoutShowMode.Standard, Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft });
+        return true;
+    }
+
+    /// <summary>[S-24561] The search box's room in a menu's bar, its glyph with it: a list's name and a half.</summary>
+    private const double SearchWidth = 200;
 
     /// <summary>
     /// [S-14772] A text selection's bar: the menu at <paramref name="at"/> of <paramref name="target"/> (down and to the

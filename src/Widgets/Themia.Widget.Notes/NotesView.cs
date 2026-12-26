@@ -64,8 +64,8 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         FitLinesSoon();
     }
 
-    /// <summary>[S-20164] The card menu's lines: the head's own.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => Editable ? [.. _frame.Actions, FullScreen.Line(EnterFullScreen)] : _frame.Actions;
+    /// <summary>[S-20164] The card menu's lines: the head's own, [S-24562] and the picker where the bar has none standing.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => Editable ? [.. _frame.Actions, .. Choosing, FullScreen.Line(EnterFullScreen)] : [.. _frame.Actions, .. Choosing];
 
     private const string Scope = "notes";
 
@@ -107,7 +107,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
     /// <summary>[S-20236] The head's own buttons: the name is cut before they go (they are the way to another note).</summary>
     private readonly LineParts _tools = new() { NameGivesWayFirst = true };
-    private readonly Border _picker;
+    private readonly HeadPicker _picker;
     private readonly Border _more;
 
     /// <summary>[S-1362] The problem glyph while the note's last write failed, in the head before its search icon.</summary>
@@ -137,7 +137,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         _host = host;
 
         _status = new KitStatus(host);
-        _picker = _tools.Add(LinePartKind.Button, ToolLine.Button(Glyphs.ChevronDown, NotesStr.WidgetsC_Notes_ChooseNote.Text(), OnPickerClick));
+        _picker = new HeadPicker(_tools, this, Glyphs.Note, () => NotesStr.WidgetsC_Notes_ChooseNote.Text(), () => _pool is { } pool && !_detached ? PickerLines(pool.Notes, _shownId) : [], on => _surface?.RequestTextInput(on));
         _more = _tools.Add(LinePartKind.Button, ToolLine.Button(Glyphs.More, NotesStr.WidgetsC_Notes_MoreOptions.Text(), OnMoreClick));
         _found = NewFound(host);
 
@@ -318,7 +318,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     {
         _editor.RefreshTexts();
         _frame.Relabel();
-        ToolLine.Retip(_picker, NotesStr.WidgetsC_Notes_ChooseNote.Text());
+        _picker.Relabel();
         ToolLine.Retip(_more, NotesStr.WidgetsC_Notes_MoreOptions.Text());
         Lay();
     }
@@ -495,7 +495,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
             _message.Show(
                 gone ? StatusKind.Setup : _state == NoteState.Unreadable ? StatusKind.Problem : StatusKind.Empty,
                 sentence!,
-                gone ? new ItemStateAction(NotesStr.WidgetsC_Notes_ChooseNote.Text(), OnPickerClick) : null,
+                gone ? new ItemStateAction(NotesStr.WidgetsC_Notes_ChooseNote.Text(), _picker.Open) : null,
                 shorter: gone ? [NotesStr.Notes_DeletedShort.Text()] : null);
         }
 

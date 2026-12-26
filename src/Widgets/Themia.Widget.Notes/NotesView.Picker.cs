@@ -12,6 +12,7 @@ using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Kit;
 using Windows.System;
 using Themia.Widget.Notes;
@@ -36,7 +37,7 @@ internal sealed partial class NotesView
         Head.Title = NoteMenus.Title(title, title is not null, NotesStr.Notes_NamePlaceholder.Text(), NotesStr.WidgetsC_Notes_ChooseNote.Text());
 
         // [S-14268] A picture of the note shows the head as it stands on the desktop; its buttons open nothing.
-        _tools.Want(_picker, _pool is not null || _state == NoteState.Unbound);
+        _picker.Want(_pool is not null || _state == NoteState.Unbound);
     }
 
     /// <summary>[S-20297] Rolled up: how many notes this PC keeps (a picture's, its own).</summary>
@@ -55,37 +56,15 @@ internal sealed partial class NotesView
     // The picker
     // -----------------------------------------------------------------------------------------
 
-    private void OnPickerClick()
-    {
-        if (_pool is null || _detached)
-        {
-            // A picture's picker opens nothing: there is no pool behind it.
-            return;
-        }
+    /// <summary>[S-24562] The picker as the card menu's line, where the bar has no chevron standing.</summary>
+    private IReadOnlyList<WidgetAction> Choosing => _pool is null ? [] : _picker.Actions;
 
-        OpenPicker(_pool.Notes, _shownId);
-    }
-
-    /// <summary>[S-1364] [S-20236] The picker's menu under it: every note with when it was written (the shown one checked), then New note.</summary>
-    private void OpenPicker(IReadOnlyList<NoteMeta> notes, string? shownId)
+    /// <summary>[S-1364] [S-20236] The picker's menu: every note with when it was written (the shown one checked), then New note.</summary>
+    private IReadOnlyList<HeadChoice> PickerLines(IReadOnlyList<NoteMeta> notes, string? shownId)
     {
         var now = Now;
-        var entries = new List<ItemMenuEntry>();
-        foreach (var pick in NoteMenus.Picker(notes, shownId, NotesStr.Notes_NamePlaceholder.Text(), NotesStr.Notes_NewNote.Text(), at => NotePhrase.Written(at) is { } written ? NotePhrase.When(Strings.Current, written, now) : null))
-        {
-            if (pick.Id is { } id)
-            {
-                entries.Add(new ItemMenuEntry(null, pick.Title, () => Pick(id), Checked: pick.Shown, Detail: pick.Written));
-            }
-            else
-            {
-                entries.Add(ItemMenuEntry.Separator);
-                entries.Add(new ItemMenuEntry(Glyphs.Add, pick.Title, NewNote));
-            }
-        }
-
-        // A small card has no bar: the menu stands at what it says.
-        ItemMenu.Open(_fullPicker is { } full ? full : Barred && _picker.Visibility == Visibility.Visible ? _picker : this, entries);
+        return NoteMenus.Picker(notes, shownId, NotesStr.Notes_NamePlaceholder.Text(), NotesStr.Notes_NewNote.Text(), Pick, NewNote,
+            at => NotePhrase.Written(at) is { } written ? NotePhrase.When(Strings.Current, written, now) : null);
     }
 
     /// <summary>

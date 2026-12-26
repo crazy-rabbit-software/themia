@@ -31,7 +31,7 @@ public readonly record struct WidgetAction(string Glyph, string Text, Action Inv
 /// camera, clearing a history. A <i>state</i> the user flips while looking at the widget, not a
 /// setting they configure once. [S-1746] Never anything that changes how the widget looks (its view,
 /// layout, sort, sizes, what it shows): those are settings, and live on its page only; [S-23694] nor a
-/// setting its page has already, nor what a click on the card does.
+/// setting its page has already, nor what a click on the card does (but what it shows, where its title bar has no picker standing, [S-24562]).
 /// <para>
 /// Read each time the menu opens, so the text can follow the state. The card puts these at the top
 /// of the menu's list outside edit mode, under the bar ([S-23692]), and owns everything else on it; the ones that are bar

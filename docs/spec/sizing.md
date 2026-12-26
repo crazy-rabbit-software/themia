@@ -2357,6 +2357,20 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   it loses the keys closes it: the title back, the search emptied, every item shown again (`HeadSearch`). While it has the
   keys it holds the surface's text input (`IWidgetSurface.RequestTextInput`, [S-800]), on the locked desktop and in edit
   mode alike. Tests `HeadBaseTests.S18803_`.
+- **[S-24560]** **The title bar's picker** (owner, 2026-12-26: "for the task list you should also be able to select the
+  tasklist on the topright somewhere like the notes allows it. same should be implemented for scratchpad"): the chevron
+  among the head's buttons is one part (`HeadPicker`; its lines and rules `HeadChoices`), the notes' ([S-1364]), the tasks'
+  ([S-24563]) and the scratchpad's ([S-24568]). A click opens a menu under it (`ItemMenu`): what the widget can show, what it
+  shows checked, whose it is as a greyed line over them, and last the way to make a new one. The title is cut before the
+  chevron goes. Its tooltip and what a screen reader says is "Choose a note", "Choose a list", "Choose a drawing". A pick writes
+  the very setting the widget's page writes, never a second one.
+- **[S-24561]** **Many choices are searched**: from 12 on (`HeadChoices.SearchFrom`) the menu's bar starts with a search box,
+  which has the keys as the menu opens. The lines follow the words as typed ([S-18804]; a group's name finds what stands
+  under it, the way to make a new one always stays), Down goes to them, Enter takes the first, Escape closes the menu.
+  Tests `HeadChoicesTests.S24561_`.
+- **[S-24562]** **Without a chevron it is a line of the card's menu**: where the title bar is hidden, rolled up, or the card
+  too small for one, "Choose a note" (a list, a drawing) stands in the card's menu and opens the same menu at the card; while the
+  chevron stands no line repeats it ([S-23694]).
 - **[S-20110]** **The head's button is the cross while searching** (owner, 2026-12-22: "the search icon should change its
   appearance when searching, then it should become the cross to clear / cancel search"): the magnifier while the title
   stands, the cross (`Glyphs.Dismiss`) from the search's opening to its end, typed in or not (`HeadSearch.Glyph`, the one

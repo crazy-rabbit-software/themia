@@ -12,14 +12,14 @@ namespace Themia.App.Widgets;
 /// Debug renders only: the note's sample (<see cref="ShowSampleAsync"/>) at rest (<c>sample</c>); [S-20237] the head's
 /// <c>search</c> open, <c>searching</c> with a word typed, <c>searchClosed</c> typed in and closed again, <c>title</c> the
 /// note's name being renamed; <c>selection</c>, "Coffee beans" selected and the selection's bar open where the pointer let go,
-/// and <c>context</c>, the text's menu opened there by a right-click ([S-14772]); <c>picker</c> and <c>more</c>, the head's
+/// and <c>context</c>, the text's menu opened there by a right-click ([S-14772]); <c>picker</c> (<c>pickerMany</c> over thirty notes) and <c>more</c>, the head's
 /// two menus open over sample notes; <c>notsaved</c>, the head with the problem glyph ([S-1362]);
 /// <c>long</c>, <c>empty</c> and <c>gone</c>, a note of many lines, of none, and one deleted; <c>code</c>, a note with code in a sentence and lines of code; <c>marks</c>, one with every mark there is ([S-23541]); <c>writing</c>,
 /// the sample with the keys in it, to lay over <c>sample</c> ([S-23540]). Nothing is saved, deleted or renamed: there is no pool behind them.
 /// </summary>
 internal sealed partial class NotesView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "search", "searching", "searchClosed", "title", "selection", "context", "picker", "more", "notsaved", "long", "text", "empty", "gone", "code", "marks", "writing"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "search", "searching", "searchClosed", "title", "selection", "context", "picker", "pickerMany", "more", "notsaved", "long", "text", "empty", "gone", "code", "marks", "writing"];
 
     private const string LongNote = "# Notes from the allotment meeting on Saturday morning\n"
         + "The water is turned on again in the second week of March, and everyone checks their own tap before then.\n"
@@ -115,7 +115,12 @@ internal sealed partial class NotesView : IWidgetPreviewState
                 break;
 
             case "picker":
-                OpenPicker(PictureNotes, PictureNotes[0].Id);
+                _picker.Show(PickerLines(PictureNotes, PictureNotes[0].Id));
+                break;
+
+            // [S-24561] Many notes: the search box in the menu's bar.
+            case "pickerMany":
+                _picker.Show(PickerLines([.. Enumerable.Range(1, 30).Select(i => new NoteMeta(i.ToString("x32", System.Globalization.CultureInfo.InvariantCulture), "Note " + i, 0))], null), "2");
                 break;
 
             case "more":

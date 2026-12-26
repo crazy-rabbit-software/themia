@@ -21,7 +21,6 @@ internal sealed partial class NotesView
     private Grid? _fullRoom;
     private TextBlock? _fullName;
     private TextBlock? _fullUnsaved;
-    private Border? _fullPicker;
 
     /// <summary>Where the text stood on the card and then full screen, so a note nobody scrolled comes back to the very line; null once another note is shown.</summary>
     private (string Text, NotePlace Card, NotePlace? Full)? _came;
@@ -62,13 +61,12 @@ internal sealed partial class NotesView
         _fullName.VerticalAlignment = VerticalAlignment.Center;
         _fullUnsaved = Family.Text(FamilyType.Caption, ColourRole.Caution);
         _fullUnsaved.VerticalAlignment = VerticalAlignment.Center;
-        _fullPicker = ToolLine.Tool(Family.Glyph(Glyphs.ChevronDown), FamilyShape.LineButton, NotesStr.WidgetsC_Notes_ChooseNote.Text(), OnPickerClick);
         var tools = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = FamilySpace.S1,
             Padding = new Thickness(FamilySpace.S2, 0, 0, 0),
-            Children = { _fullName, _fullPicker, _fullUnsaved },
+            Children = { _fullName, _picker.Full(), _fullUnsaved },
         };
 
         _fullRoom = new Grid { Children = { box }, Margin = new Thickness(0, 0, 0, FamilySpace.S6) };
@@ -91,7 +89,8 @@ internal sealed partial class NotesView
     {
         var box = _editor.Box;
         _fullRoom?.Children.Clear();
-        (_full, _fullRoom, _fullName, _fullUnsaved, _fullPicker, _came) = (null, null, null, null, null, null);
+        (_full, _fullRoom, _fullName, _fullUnsaved, _came) = (null, null, null, null, null);
+        _picker.LeaveFull();
         _landing = _landing is { } landing && !_detached ? (landing.At, landing.Keys && keepsKeys) : null;
         _editorFocused = false;
         _frame.Add(box);
@@ -128,7 +127,7 @@ internal sealed partial class NotesView
     /// <summary>The toolbar's words: the note's name, and that it was not saved.</summary>
     private void TellFullScreen()
     {
-        if (_fullName is not { } name || _fullUnsaved is not { } unsaved || _fullPicker is not { } picker)
+        if (_fullName is not { } name || _fullUnsaved is not { } unsaved)
         {
             return;
         }
@@ -136,6 +135,5 @@ internal sealed partial class NotesView
         name.Text = Head.Title;
         unsaved.Text = _unsaved;
         unsaved.Visibility = Seen(_unsaved.Length > 0);
-        ToolLine.Retip(picker, NotesStr.WidgetsC_Notes_ChooseNote.Text());
     }
 }

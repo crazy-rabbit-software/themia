@@ -1,5 +1,6 @@
 using Themia.Core.Notes;
 using Themia.Core.Shell;
+using Themia.Sdk.Bases.Head;
 using Xunit;
 
 namespace Themia.Widget.Notes.Tests;
@@ -118,17 +119,18 @@ public sealed class NoteMenusTests
             new("00000000000000000000000000000003", "Work log", 1),
         ];
 
-        var picks = NoteMenus.Picker(notes, notes[2].Id, "Note title", "New note");
+        var done = new List<string>();
+        IReadOnlyList<HeadChoice> Lines(NoteMeta[] of, string? shown) => NoteMenus.Picker(of, shown, "Note title", "New note", done.Add, () => done.Add("new"));
+        var picks = Lines(notes, notes[2].Id);
 
-        Assert.Equal(
-            [
-                new NotePick(notes[0].Id, "Groceries", false),
-                new NotePick(notes[1].Id, "Note title", false),
-                new NotePick(notes[2].Id, "Work log", true),
-                new NotePick(null, "New note", false),
-            ],
-            picks);
-        Assert.Equal([new NotePick(null, "New note", false)], NoteMenus.Picker([], null, "Note title", "New note"));
+        Assert.Equal([("Groceries", false), ("Note title", false), ("Work log", true), ("", false), ("New note", false)], picks.Select(p => (p.Text, p.Shown)));
+        Assert.Equal([HeadChoiceKind.Divider, HeadChoiceKind.Make], picks.Skip(3).Select(p => p.Kind));
+        picks[1].Run!();
+        picks[^1].Run!();
+        Assert.Equal([notes[1].Id, "new"], done);
+
+        // With no note there is New note alone, no line over it.
+        Assert.Equal([HeadChoiceKind.Make], Lines([], null).Select(p => p.Kind));
     }
 
     [Theory]

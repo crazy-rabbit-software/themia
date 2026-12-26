@@ -158,8 +158,8 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
 - **[S-14268]** A picture of the note (its sample on the add page, a render: unbound, no pool) stands as the desktop
   does: the head naming the sample's note ("Groceries") with its picker, "…" and search icon, the buttons opening nothing, the
   text under it. Renders `--render widget notes --state sample|search|searching|confirm --sizes range`.
-- **[S-1364]** The head's picker ([S-20236]) opens the note picker (every note, the shown one checked, then New note), at
-  every size; Rename… and Delete note… are the head's "…".
+- **[S-1364]** The head's picker ([S-20236]) opens the note picker (every note, the shown one checked, then New note; the one part every such
+  title bar has, root [S-24560], with a search box over many notes) at every size: on a card with no title bar it is a line of the card's menu (root [S-24562]); Rename… and Delete note… are the head's "…".
 - **[S-1365]** A format runs on the note's selection: the selection's bar takes no focus, and a format from either
   menu gives the note the focus back first. Bold, italic, strikethrough, code, bulleted list, checklist and quote are
   Segoe Fluent glyphs checked against the font; heading and numbered list are lettered ("H", "1.", in the text's face,
