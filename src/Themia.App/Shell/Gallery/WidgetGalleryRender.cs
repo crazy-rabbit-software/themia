@@ -470,10 +470,19 @@ internal static class WidgetGalleryRender
             var across = new List<string>();
             var acrossKept = true;
             string? untidy = null;
+            var sampled = new List<string>();
             for (var i = 0; i < gallery.Categories.Count; i++)
             {
                 gallery.Show(i);
                 gallery.FinishBuild();
+                if (gallery.Categories[i].Id == AddFolderId.Weather)
+                {
+                    // [S-23981] A sample stands from the first frame on: the card's first box never drops it for a feed that has nothing.
+                    await stand.ReadyAsync("gallery check: the Weather tab's samples").ConfigureAwait(true);
+                    sampled.AddRange(gallery.Screen.Widgets.Where(w => parts.Contains(w.Kind)
+                        && !(gallery.CardOf(w.Id)?.View is DependencyObject face && ListDrawCheck.All<Microsoft.UI.Xaml.Controls.TextBlock>(face).Any(t => t.Text.Any(char.IsAsciiDigit) || t.Inlines.OfType<Microsoft.UI.Xaml.Documents.Run>().Any(r => r.Text.Any(char.IsAsciiDigit))))).Select(w => w.Kind.Value));
+                }
+
                 var view = gallery.Frame!.View;
                 var sheet = gallery.Sheet!;
                 // [S-16743] A curated tab is judged by its own rules (every widget in its column, from its layout); the
@@ -485,7 +494,7 @@ internal static class WidgetGalleryRender
                     kept &= sheet.Tiles.Count > 0 && sheet.Tiles.All(t => t.Slot is { } slot && sheet.Columns[slot.Column].Holds(t.Box));
                 }
 
-                // [S-16721] A title over every card where the tab has them (Quick settings its headings instead), each over its own
+                // [S-16721] A title over every card where the tab has them (a tab in sections, [S-23980], its headings instead), each over its own
                 // card's top; [S-17223] a group of touching cards stands under one title across it.
                 titled &= sheet.Title > 0
                     ? gallery.Labels.Count == sheet.Tiles.Count(t => t.Group is null) + sheet.Groups.Count + sheet.Headings.Count
@@ -571,7 +580,8 @@ internal static class WidgetGalleryRender
             Expect(reached, $"{at}: every category starts on the view's top row and scrolls until its last card is inside the view");
             Expect(whole, $"{at}: whole widgets and ready-made groups only: no family's small part");
             Expect(holed == 0, $"{at}: [S-16552] every category a column bento: no cell of a column empty between its cards ({holed})");
-            Expect(titled, $"{at}: [S-16721] [S-16725] [S-17223] a small title over every card, one across a group of touching cards; Quick settings its sections' headings alone");
+            Expect(sampled.Count == 0, $"{at}: [S-23981] every one-reading card of the Weather tab says its sample's reading ({string.Join(", ", sampled)})");
+            Expect(titled, $"{at}: [S-16721] [S-16725] [S-17223] a small title over every card, one across a group of touching cards; a tab in sections its headings alone");
             Expect(acrossKept, $"{at}: [S-17161] the tabs wider than the view ({(across.Count == 0 ? "none" : string.Join(", ", across))}) scroll across by whole cells to their last column, nothing narrowed");
             Expect(curated.Count > 0 && kept, $"{at}: [S-16740] [S-16743] the curated tabs ({string.Join(", ", curated)}) draw their layouts: every widget a slot of its file, inside its column");
             Expect(gallery.Categories.SelectMany(c => c.Pieces).All(p => p.Group is null), $"{at}: [S-16723] no ready-made group in the gallery");
@@ -858,7 +868,9 @@ internal static class WidgetGalleryRender
             await stand.ReadyAsync("gallery check: open again").ConfigureAwait(true);
             gallery.ShowCategory(AddFolderId.Time);
             gallery.FinishBuild();
-            await DragAndDrop("three", [.. gallery.Screen.Widgets.Take(3).Select(w => w.Id)], 3.3, 2.7).ConfigureAwait(true);
+
+            // Three standing whole in the view: a card under the well's foot is cut by it, and dragged its ghost is held to the display.
+            await DragAndDrop("three", [.. gallery.Screen.Widgets.Where(w => w.Rect.Bottom * rows <= gallery.Frame!.View.Bottom + 1e-6).Take(3).Select(w => w.Id)], 3.3, 2.7).ConfigureAwait(true);
 
             // [S-23470] Added from Transparent, a widget is transparent; the gallery opened again is still so.
             gallery = Open();
@@ -978,8 +990,8 @@ internal static class WidgetGalleryRender
             await stand.ReadyAsync("gallery check: the editor off").ConfigureAwait(true);
             var group = gallery.Sheet!.Groups.Count == 1 ? gallery.Sheet.Groups[0] : null;
             var lower = gallery.Screen.Widgets.FirstOrDefault(w => gallery.PieceOf(w.Id).Count == 2);
-            Expect(group is not null && lower is not null && gallery.Labels.Count == gallery.Sheet.Tiles.Count - 1 + gallery.Sheet.Headings.Count,
-                $"[S-17223] the two touching widgets are a group under one title ({gallery.Sheet.Groups.Count} groups, {gallery.Labels.Count} titles for {gallery.Sheet.Tiles.Count} widgets)");
+            Expect(group is not null && lower is not null && gallery.Labels.Count == gallery.Sheet.Headings.Count + (gallery.Sheet.Title > 0 ? gallery.Sheet.Tiles.Count - 1 : 0),
+                $"[S-17223] the two touching widgets are a group, under one title where the tab has titles ({gallery.Sheet.Groups.Count} groups, {gallery.Labels.Count} titles for {gallery.Sheet.Tiles.Count} widgets)");
             if (lower is not null)
             {
                 gallery.ClickForCheck(lower.Id);
