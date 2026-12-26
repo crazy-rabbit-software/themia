@@ -26,10 +26,20 @@ internal static unsafe partial class DragDropInterop
 
     private static ushort _description;
     private static ushort _shellIdList;
+    private static ushort _performed;
 
     private static ushort ShellIdListFormat => _shellIdList != 0 ? _shellIdList : _shellIdList = Register("Shell IDList Array");
 
     private static ushort DescriptionFormat => _description != 0 ? _description : _description = Register("DropDescription");
+
+    private static ushort PerformedFormat => _performed != 0 ? _performed : _performed = Register("Logical Performed DropEffect");
+
+    /// <summary>
+    /// [S-24498] What a shell target did with <paramref name="data"/>, as it left it on the object: a move it carried out itself it
+    /// answers with None, so that the source deletes nothing. None where it says nothing.
+    /// </summary>
+    public static DropEffect ReadPerformed(nint data)
+        => data != 0 && GetBytes(data, PerformedFormat) is { Length: >= 4 } bytes && bytes.AsSpan(0, 4).ContainsAnyExcept((byte)0) ? DropFiles.DecodeEffect(bytes) : DropEffect.None;
 
     // ---- reading text --------------------------------------------------------------------------
 
