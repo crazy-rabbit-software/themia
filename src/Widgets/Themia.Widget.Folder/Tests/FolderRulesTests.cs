@@ -265,6 +265,22 @@ public class FolderRulesTests
     }
 
     [Fact]
+    public void S24305_a_change_to_a_hidden_file_is_none_where_hidden_files_are_not_listed()
+    {
+        FolderEntry[] before = [File("a"), File("ntuser.dat.LOG1", size: 1, hidden: true)];
+        FolderEntry[] written = [File("a"), File("ntuser.dat.LOG1", size: 2, hidden: true)];
+
+        Assert.True(FolderRules.SameContent(before, written, hidden: false));
+        Assert.True(FolderRules.SameContent(before, [File("a")], hidden: false));
+        Assert.False(FolderRules.SameContent(before, written));
+
+        // Shown or changed itself, it is a change.
+        Assert.False(FolderRules.SameContent(before, [File("a"), File("ntuser.dat.LOG1", size: 1)], hidden: false));
+        Assert.False(FolderRules.SameContent(before, [File("a", size: 5), before[1]], hidden: false));
+        Assert.False(FolderRules.SameContent(before, [File("a"), File("b"), before[1]], hidden: false));
+    }
+
+    [Fact]
     public void A_name_that_became_a_folder_compares_different()
     {
         Assert.False(FolderRules.SameContent([File("thing")], [Dir("thing")]));
