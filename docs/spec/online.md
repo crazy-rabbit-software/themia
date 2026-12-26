@@ -528,10 +528,13 @@ hub. Pure rules in `Themia.Core/Office` (tested), one shared source in `Services
   server did not expand is expanded here: DAILY/WEEKLY/MONTHLY/YEARLY with INTERVAL, COUNT, UNTIL,
   BYDAY (incl. ±n), BYMONTHDAY, BYMONTH, WKST, plus EXDATE, RDATE and RECURRENCE-ID overrides
   (moved or cancelled). Any other rule part shows the event once, at its start; at most 1000 instances.
-- **[S-578]** A TZID resolves through the object's own VTIMEZONE (offsets and yearly rules), then a
-  system zone of that id (Windows ids), then the local clock ([S-187]). A calendar URL from the config
+- **[S-578]** A TZID resolves through Windows' zone of it ([S-24321]), then the object's own VTIMEZONE (offsets and
+  yearly rules), then the local clock ([S-187]). A calendar URL from the config
   or a home set or principal from the server is only ever asked with the account's password when it
   is on the account's own origin (scheme, host, port).
+- **[S-24321]** Windows' zone comes first (an IANA id through `ZoneCatalog`, [S-1480]; a Windows id as it is): a VTIMEZONE is
+  a copy of the rules from the day the event was written, and an old series stood an hour off once a place changed its rules
+  (Alberta, 2026). Of an hour that comes twice, the first. Tasks read their due times the same way.
 - **[S-579]** vCards: FN (else N), the preferred EMAIL and TEL (`PREF=1` / `TYPE=pref`, else the
   first; `mailto:`/`tel:` values stripped), ORG's first part, TITLE, UID, BDAY (incl. `--MMDD`).
 - **[S-580]** Contacts lists people from Microsoft (`/me/contacts`), Google (People connections) and

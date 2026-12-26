@@ -22,10 +22,28 @@ public sealed class ClockParityTests
         var missing = ZoneCatalog.Choices
             .Select(entry => entry.WindowsId)
             .Distinct(StringComparer.Ordinal)
-            .Where(id => !TimeZoneInfo.TryFindSystemTimeZoneById(id, out _))
+            .Where(id => ZoneCatalog.Windows(id, Find) is null)
             .ToList();
 
         Assert.Empty(missing);
+    }
+
+    private static TimeZoneInfo? Find(string id) => TimeZoneInfo.TryFindSystemTimeZoneById(id, out var zone) ? zone : null;
+
+    /// <summary>Alberta, British Columbia and Manitoba have zones of their own in Windows since 2026; the clock ran them on the US ones.</summary>
+    [Theory]
+    [InlineData("America/Edmonton", "Alberta Standard Time", "Mountain Standard Time")]
+    [InlineData("America/Vancouver", "British Columbia Standard Time", "Pacific Standard Time")]
+    [InlineData("America/Winnipeg", "Manitoba Standard Time", "Central Standard Time")]
+    public void S24320_a_canadian_city_runs_on_its_own_zone_and_on_the_older_one_where_windows_lacks_it(string iana, string own, string older)
+    {
+        Assert.Equal(own, ZoneCatalog.Find(iana)?.WindowsId);
+
+        static TimeZoneInfo Zone(string id) => TimeZoneInfo.CreateCustomTimeZone(id, TimeSpan.Zero, id, id);
+        Assert.Equal(own, ZoneCatalog.Windows(own, Zone)?.Id);
+        Assert.Equal(older, ZoneCatalog.Windows(own, id => id == own ? null : Zone(id))?.Id);
+        Assert.Null(ZoneCatalog.Windows(own, _ => null));
+        Assert.NotNull(ZoneCatalog.Resolve(iana));
     }
 
     [Fact]

@@ -79,6 +79,9 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   `InvariantGlobalization` .NET cannot convert IANA ids (no ICU) while Windows ids always resolve.
   Unknown or missing zones resolve to null and the clock falls back to local [S-53]. A test checks
   every Windows id in the table resolves on the machine.
+- **[S-24320]** Cities of Alberta, British Columbia and Manitoba run on the zones Windows gave these provinces in 2026
+  (`Alberta Standard Time`, ...); on a Windows without them on the zone each was split from (`ZoneCatalog.Before`), as its own
+  clock does.
 - **[S-1481]** The zone picker is a search over every listed city (one per place: old names such as
   `Asia/Calcutta` and bare `Etc/GMT±N` resolve but are not offered), cities starting with the query
   first, with "Current: <places>" (unset = local) always first. Enter takes the best match.

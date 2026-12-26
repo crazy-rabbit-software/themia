@@ -227,6 +227,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Bars, gauges and graphs have sharp edges at every display scale, and all columns of a graph end on one line. A bar that has hardly begun can be seen.
 - What is selected in a widget is let go when you click on the desktop, on another widget or in another app. The lists of files kept theirs.
 - The small month of the date widget follows Alignment: it stood in the middle whatever was chosen.
+- Appointments of CalDAV calendars in places that changed their clock rules, such as Alberta, no longer stand an hour late.
+- The clock shows the right time for cities in Alberta, British Columbia and Manitoba after their change of rules.
 - Add a view shows real pictures of the views it offers; it stayed on an icon.
 - What is in a fence follows at every step while you resize the fence, not only when you let go.
 - The animation between views starts where you clicked, or always from the same corner when you used the keyboard.
