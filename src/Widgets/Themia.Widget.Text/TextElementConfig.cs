@@ -14,14 +14,22 @@ public enum TextWeight
     Semibold = 1,
 }
 
-/// <summary>[S-10101] What an own text remembers: its words, and how the person wants them set.</summary>
+/// <summary>[S-10101] [S-24280] What an own text remembers: its body, its header (<see cref="HeadConfig.Title"/>), and how the person wants them set.</summary>
 public sealed class TextElementConfig : WidgetConfig, IContentAligned, IHeaded
 {
     /// <summary>[S-16430] The first line begins at the inset, as every other widget's title, until an alignment is chosen.</summary>
     ContentAlign IContentAligned.DefaultAlign => ContentAlign.Left;
 
-    /// <summary>The words it shows, their line breaks as line feeds; empty shows its name, unavailable, until some are typed.</summary>
+    /// <summary>[S-24280] The body, its line breaks as line feeds. The header is a text of its own (<see cref="Title"/>): neither is ever read from the other.</summary>
     public string Text { get; set; } = string.Empty;
+
+    /// <summary>[S-24280] The header as typed; empty: none, and no title bar.</summary>
+    [JsonIgnore]
+    public string Title
+    {
+        get => Head.Title;
+        set => Head.Title = HeadLayout.CleanTitle(value, string.Empty);
+    }
 
     /// <summary>[S-21288] The words' weight; the title bar's is every bar's.</summary>
     public TextWeight Weight { get; set; } = TextWeight.Regular;

@@ -38,7 +38,7 @@ public sealed class TextElementModule : IWidgetModule
 
     public FrameworkElement CreateView(IWidgetHost host) => new TextElementView();
 
-    /// <summary>[S-21288] The words in a box of several lines, then their weight.</summary>
+    /// <summary>[S-21288] [S-24280] The header in a box of one line, the body in one of several, then the body's weight.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
         ArgumentNullException.ThrowIfNull(menu);
@@ -47,7 +47,8 @@ public sealed class TextElementModule : IWidgetModule
             return;
         }
 
-        menu.Lines.Add(menu.Paragraph(Glyphs.Rename, TextStr.Text_Words.Text(), text.Text, typed => text.Text = TextElementConfig.Clean(typed)));
+        menu.Lines.Add(menu.Text(Glyphs.Font, TextStr.Text_Header.Text(), text.Title, typed => text.Title = typed));
+        menu.Lines.Add(menu.Paragraph(Glyphs.Rename, TextStr.Text_Body.Text(), text.Text, typed => text.Text = TextElementConfig.Clean(typed)));
         menu.Lines.Add(Themia.Core.Settings.SettingsLine.Separator);
         menu.Lines.Add(menu.Choice(Glyphs.Bold, TextStr.Text_Weight.Text(), [(TextWeight.Regular, TextStr.Text_Regular.Text()), (TextWeight.Semibold, TextStr.Text_Semibold.Text())], text.Weight, weight => text.Weight = weight));
     }

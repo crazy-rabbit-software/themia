@@ -43,6 +43,9 @@ public static class WordFill
 
     private static readonly IReadOnlyList<double> LineSteps = [96, 68, .. Steps];
 
+    /// <summary>[S-24281] The role of the first line where it stands in for the title bar (<see cref="FilledWords.Headed"/>), and of the others.</summary>
+    public const string Title = "title", Body = "words";
+
     /// <summary>The lowest card with a title bar over its words, and what a body under this height keeps to its edges: the smaller inset.</summary>
     public const double Barred = 90, Low = 70;
 
@@ -136,7 +139,7 @@ public static class WordFill
                 var (text, lines) = shown[i];
                 if (text.Length > 0)
                 {
-                    parts.Add(new WordPart("words", text, Of(step, words, i), words.Unset ? WordTone.Disabled : WordTone.Primary, side, y, inner, lines * step.LineHeight) { Lines = lines, Align = words.Align });
+                    parts.Add(new WordPart(words.Headed && i == 0 ? Title : Body, text, Of(step, words, i), words.Unset ? WordTone.Disabled : WordTone.Primary, side, y, inner, lines * step.LineHeight) { Lines = lines, Align = words.Align });
                 }
 
                 y += lines * step.LineHeight;

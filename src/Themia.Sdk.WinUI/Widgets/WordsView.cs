@@ -233,9 +233,47 @@ public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, I
         public (WordPart Part, TextBlock Words)? Drawn(string role)
             => !_plan.Bar && _plan.Of(role) is { } part ? (part, _texts[_plan.Parts.ToList().IndexOf(part)]) : null;
 
+        /// <summary>[S-24281] The words a box types over the body in place of; null: none is.</summary>
+        public TextBlock? Sheet => _writes ? _sheet : null;
+
+        private TextBlock? _sheet;
+        private bool _writes;
+
+        /// <summary>[S-24281] The body's words in one sheet from their first line to the body's foot, or as parts again.</summary>
+        public void Write(bool on)
+        {
+            _writes = on;
+            if (on)
+            {
+                Put(_sheet ??= Family.Text(FamilyType.Caption), new GraphBox(0, 0, 1, 1));
+            }
+
+            Redraw();
+        }
+
+        private void LaySheet(TextBlock sheet, WordPlan plan, double width, double height)
+        {
+            var words = plan.Parts.Where(p => p.Role == WordFill.Body).ToList();
+            var first = words.Count > 0 ? words[0] : null;
+            var step = first?.Step ?? WordRules.Step(12, false);
+            Family.Step(sheet, step);
+            sheet.TextAlignment = Aligned.Text(first?.Align ?? view.Align);
+            var top = first?.Y ?? 0;
+            var side = first?.X ?? 0;
+
+            // Its foot is as far from the edge as its words' side: a line typed past it scrolls until the words' next step holds it.
+            Put(sheet, new GraphBox(side, top, first?.Width ?? width, Math.Max(step.LineHeight, height - top - Math.Min(top, side))));
+            view.Typed?.Invoke(sheet);
+        }
+
         /// <summary>[S-23701] What an input standing in for a text takes: the free room of its line.</summary>
         protected override GraphBox Room(UIElement part, GraphBox box)
         {
+            if (ReferenceEquals(part, Sheet))
+            {
+                return box;
+            }
+
             var (x, width, _) = _plan.Parts[_texts.IndexOf((TextBlock)part)].Typed();
             return box with { X = x, Width = width };
         }
@@ -253,6 +291,11 @@ public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, I
                 return;
             }
 
+            if (Sheet is { } sheet)
+            {
+                LaySheet(sheet, plan, width, height);
+            }
+
             for (var i = 0; i < plan.Parts.Count; i++)
             {
                 if (i == _texts.Count)
@@ -260,7 +303,10 @@ public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, I
                     _texts.Add(Family.Text(FamilyType.Caption));
                 }
 
-                Words(_texts[i], plan.Parts[i]);
+                if (Sheet is null || plan.Parts[i].Role != WordFill.Body)
+                {
+                    Words(_texts[i], plan.Parts[i]);
+                }
             }
 
             if (plan.Glyph is { } glyph)
