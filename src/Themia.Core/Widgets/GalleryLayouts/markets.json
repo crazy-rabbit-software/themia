@@ -2,7 +2,7 @@
   "titles": false,
   "columns": [
     {
-      "width": 51,
+      "width": 72,
       "sections": [
         {
           "widgets": [
@@ -10,59 +10,26 @@
               "pick": "stock/stock",
               "x": 0,
               "y": 0,
-              "w": 51,
-              "h": 27
-            },
-            {
-              "pick": "stock/stock",
-              "x": 0,
-              "y": 28,
-              "w": 30,
-              "h": 17
-            },
-            {
-              "pick": "stock/stock",
-              "x": 31,
-              "y": 28,
-              "w": 20,
-              "h": 17
+              "w": 72,
+              "h": 22
             }
           ]
-        }
-      ]
-    },
-    {
-      "width": 51,
-      "sections": [
+        },
         {
           "widgets": [
             {
               "pick": "stock/exchangeRate",
               "x": 0,
               "y": 0,
-              "w": 51,
-              "h": 27
-            },
-            {
-              "pick": "stock/exchangeRate",
-              "x": 0,
-              "y": 28,
-              "w": 30,
-              "h": 17
-            },
-            {
-              "pick": "stock/exchangeRate",
-              "x": 31,
-              "y": 28,
-              "w": 20,
-              "h": 17
+              "w": 72,
+              "h": 22
             }
           ]
         }
       ]
     },
     {
-      "width": 41,
+      "width": 73,
       "sections": [
         {
           "widgets": [
@@ -70,7 +37,7 @@
               "pick": "rss",
               "x": 0,
               "y": 0,
-              "w": 41,
+              "w": 73,
               "h": 45
             }
           ]
