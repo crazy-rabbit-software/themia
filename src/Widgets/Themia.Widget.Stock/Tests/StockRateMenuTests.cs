@@ -57,7 +57,7 @@ public sealed class StockRateMenuTests
         var search = Build(new StockConfig()).Lines[1].Search!;
 
         var all = await search.Find(string.Empty, CancellationToken.None);
-        Assert.True(all.Lines[0].Checked);
+        Assert.True(Assert.Single(all.Lines).Checked);
 
         // What is typed stands first, so Enter takes it: until 2026-12-26 Enter took "Windows (EUR)" whatever was typed.
         Assert.Equal(Row("CHF"), (await search.Find("chf", CancellationToken.None)).Lines[0].Text);
@@ -80,6 +80,27 @@ public sealed class StockRateMenuTests
         (await search.Find("jp", CancellationToken.None)).Lines[0].Action!();
         Assert.Equal("JPY", config.QuoteCurrency);
         Assert.Equal(1, _saves);
+    }
+
+    [Fact]
+    public async Task S5148_the_quick_picks_are_pairs_for_the_base_and_currencies_for_the_price()
+    {
+        var config = new StockConfig { BaseCurrency = "USD", QuoteCurrency = "CHF" };
+        var pairs = await Build(config).Lines[1].Search!.Find(" ", CancellationToken.None);
+        Assert.Equal("USD/CHF", Assert.Single(pairs.Tiles, t => t.Holds).Text);
+
+        pairs.Tiles.Single(t => t.Text == "USD/CHF").Pick();
+        Assert.Equal(0, _saves);
+        pairs.Tiles.Single(t => t.Text == "GBP/USD").Pick();
+        Assert.Equal(("GBP", "USD", 1), (config.BaseCurrency, config.QuoteCurrency, _saves));
+
+        // The same answer still stands on the page: back again is a pick too.
+        pairs.Tiles.Single(t => t.Text == "USD/CHF").Pick();
+        Assert.Equal(("USD", "CHF", 2), (config.BaseCurrency, config.QuoteCurrency, _saves));
+
+        var quotes = await Build(config).Lines[2].Search!.Find(string.Empty, CancellationToken.None);
+        Assert.Equal("CHF", Assert.Single(quotes.Tiles, t => t.Holds).Text);
+        Assert.Equal(Currencies.Name("CHF"), Assert.Single(quotes.Tiles, t => t.Holds).Value);
     }
 
     [Theory]

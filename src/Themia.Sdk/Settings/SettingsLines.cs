@@ -543,7 +543,11 @@ public sealed record SettingsSearch(
 }
 
 /// <summary>[S-3722] What a search found: its lines (a pick chooses), or a word in their place (searching, no match, offline).</summary>
-public sealed record SettingsSearchAnswer(IReadOnlyList<SettingsLine> Lines, string? Note = null);
+public sealed record SettingsSearchAnswer(IReadOnlyList<SettingsLine> Lines, string? Note = null)
+{
+    /// <summary>[S-24520] Quick picks under its lines, as tiles: well-known ones while nothing is typed, each its short word and (<see cref="SettingsRadio.Value"/>) its name.</summary>
+    public IReadOnlyList<SettingsRadio> Tiles { get; init; } = [];
+}
 
 /// <summary>
 /// [S-2352] A searchable list of ticked lines (owner, 2026-12-11, of the screen-time widgets' hidden apps: "hidden apps should

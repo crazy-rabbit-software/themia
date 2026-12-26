@@ -553,6 +553,11 @@ public static class ShellMetrics
 
         public const int Found = 8;
 
+        /// <summary>[S-24520] A search's quick pick: two lines of words tall, at least this wide.</summary>
+        public const double QuickTile = 52;
+
+        public const double QuickLeast = 140;
+
         public const double Swatch = 36;
 
         public const double SwatchGap = 4;

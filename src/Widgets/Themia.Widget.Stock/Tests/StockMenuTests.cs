@@ -75,6 +75,23 @@ public sealed class StockMenuTests
     }
 
     [Fact]
+    public async Task S1307_nothing_typed_offers_the_well_known_ones_and_asks_no_service()
+    {
+        var config = new StockConfig { Symbol = "AAPL", Market = QuoteMarket.Listed };
+        var lines = new WidgetMenuLines(() => _saves++);
+        StockMenu.Lines(lines, config, (_, _) => throw new InvalidOperationException("nothing typed asked a service"));
+        var answer = await lines.Lines[1].Search!.Find("  ", CancellationToken.None);
+        Assert.Empty(answer.Lines);
+        Assert.Null(answer.Note);
+        Assert.Equal("AAPL", Assert.Single(answer.Tiles, t => t.Holds).Text);
+
+        answer.Tiles.Single(t => t.Text == "NESN").Pick();
+        Assert.Equal(("NESN.SW", QuoteMarket.Listed, 1), (config.Symbol, config.Market, _saves));
+        answer.Tiles.Single(t => t.Text == "BTC").Pick();
+        Assert.Equal(("bitcoin", QuoteMarket.Crypto), (config.Symbol, config.Market));
+    }
+
+    [Fact]
     public async Task S1307_a_currency_pair_typed_by_its_codes_is_known_without_a_service()
     {
         var config = new StockConfig();

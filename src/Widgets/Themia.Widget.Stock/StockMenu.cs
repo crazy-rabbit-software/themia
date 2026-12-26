@@ -43,7 +43,7 @@ internal static class StockMenu
         lines.Add(HoldingLine(menu, config));
 
         // [S-23961] The currency its figures are shown in: the stock's own first.
-        lines.Add(ExchangePairLines.Currency(menu, Glyphs.CurrencyExchange, Str.Online_Rates_Settings_Quote_Label.Text(), StockStr.Stocks_Currency_Own.Text(), config.Currency, code => config.Currency = code));
+        lines.Add(ExchangePairLines.Currency(menu, Glyphs.CurrencyExchange, Str.Online_Rates_Settings_Quote_Label.Text(), StockStr.Stocks_Currency_Own.Text(), () => config.Currency, code => config.Currency = code));
         lines.Add(SettingsLine.Separator);
         lines.AddRange(StockQuoteLines.Period(menu, config));
     }

@@ -210,6 +210,7 @@ internal static class PageRows
             SettingsRadio radio => row with
             {
                 Text = radio.Text,
+                Value = radio.Value,
                 Icon = Icon(radio.Glyph, radio.GlyphColour),
                 Holds = radio.Holds,
                 Run = radio.Pick,

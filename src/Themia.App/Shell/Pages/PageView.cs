@@ -1087,6 +1087,12 @@ internal sealed partial class PageView : ContentControl, IInputPage
     /// <summary>[S-23820] Debug checks: what the lookup at <paramref name="key"/> lists now.</summary>
     internal IReadOnlyList<string> DebugFound(string key) => _lookups.DebugFound(key);
 
+    /// <summary>[S-24520] Debug checks: a key on the lookup at <paramref name="key"/> (null: Down in its box), and which of its lines and tiles has the keyboard then.</summary>
+    internal int? DebugKey(string key, Windows.System.VirtualKey? pressed) => _lookups.DebugKey(key, pressed);
+
+    /// <summary>[S-24520] Debug checks: the quick picks the lookup at <paramref name="key"/> shows now.</summary>
+    internal IReadOnlyList<(string Text, bool Holds)> DebugTiles(string key) => _lookups.DebugTiles(key);
+
     /// <summary>[S-15900] Debug renders: a lookup's search still running, which a render's settle waits for; null when none.</summary>
     internal string? DebugSearching => _lookups.DebugSearching;
 

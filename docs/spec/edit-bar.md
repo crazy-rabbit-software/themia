@@ -284,6 +284,14 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
 - **[S-24510]** **An answer in hand is shown at once**: a search that asks nobody (a currency, a time zone, an account's people read already) has its answer before the question
   returns, and `LookupField` draws it, never the waiting rows of [S-24101] over it. Until 2026-12-26 it drew the answer and then the waiting over it, so such a search said
   "Searching…" for good. (Check `typing`.)
+- **[S-24520]** **Quick picks while nothing is typed** (owner, 2026-12-26: "if nothing is typed it should show a few stocks already in a grid, like nvidia, apple,
+  microsoft, etc, for quick picking"; `SettingsSearchAnswer.Tiles`, `QuickTiles`, `ChoiceTile`): where a search gives them, tiles of one size (52 tall, at least 140 wide, 8
+  apart, three across the page) stand where the results will: a short word over its name, the one that holds with the accent rim and the check, as a style's tile ([S-24352]).
+  At most twelve, whole ones, in the results' room, so the card stays as tall. What is chosen by default stays a line over them. Typing puts the results in their place, an emptied
+  box brings them back; the status line says nothing. No service is asked and nothing is waited for. Down goes from the box to them, the arrows, Home and End over them (mirrored in a
+  language read from the right), Up from the first row back; Enter takes the one with the keyboard, and in the empty box takes none. (Tests `QuickTilesTests.S24520_`, check `typing`.)
+- **[S-24523]** **An answer in hand is asked for again at every drawing** of its lookup (`LookupAnswers.Forget`): what one line's pick changes in another's (a pair's two sides) is
+  said there too. An answer waited for is kept as it came. (Test `S24523_`.)
 - **[S-16409]** **Only the user's words are typed**, and a question cut short is asked again (owner, 2026-11-23: *"when
   searching for a place it can go into an infinite reload loop"*). A lookup's card drew its search box anew on every
   answer (until [S-23820]); WinUI raises a box's words set from code later, after the page's next drawing, so the box drawn anew and the one

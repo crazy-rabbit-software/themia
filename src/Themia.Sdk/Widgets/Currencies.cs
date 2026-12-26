@@ -21,7 +21,7 @@ public static class Currencies
     /// <summary>One currency: its texts and what else it goes by (its sign, a short name).</summary>
     private sealed record Entry(string Code, Str Name, Str Where, string[] Signs);
 
-    /// <summary>Every published currency, the most traded first: the order of what is found alike.</summary>
+    /// <summary>Every published currency, the most traded first: the order of what is found alike, and of the quick picks.</summary>
     private static readonly Entry[] Known =
     [
         new("USD", Str.Currency_Name_Usd, Str.Currency_Where_Usd, ["$", "US$", "USA"]),
@@ -116,6 +116,34 @@ public static class Currencies
         }
 
         return null;
+    }
+
+    /// <summary>[S-24521] The currencies picked with one click: <paramref name="own"/> first, then the most traded.</summary>
+    public static IReadOnlyList<string> Quick(string own) => [.. All.OrderBy(code => code != own).Take(QuickTiles.Most)];
+
+    /// <summary>The pairs most people look for, as the markets write them.</summary>
+    private static readonly (string Base, string Quote)[] Common =
+    [
+        ("EUR", "USD"), ("USD", "CHF"), ("EUR", "CHF"), ("GBP", "USD"), ("USD", "JPY"), ("EUR", "GBP"),
+        ("EUR", "JPY"), ("GBP", "CHF"), ("USD", "CAD"), ("AUD", "USD"), ("USD", "CNY"), ("USD", "INR"),
+    ];
+
+    /// <summary>[S-24521] The pairs picked with one click: those with <paramref name="own"/> first, its rates against the euro, the dollar and the pound among them.</summary>
+    public static IReadOnlyList<(string Base, string Quote)> QuickPairs(string own)
+    {
+        List<(string Base, string Quote)> pairs = [.. Common.Where(p => p.Base == own || p.Quote == own)];
+        if (All.Contains(own))
+        {
+            foreach (var against in (string[])["EUR", "USD", "GBP"])
+            {
+                if (against != own && !pairs.Contains((against, own)) && !pairs.Contains((own, against)))
+                {
+                    pairs.Add((against, own));
+                }
+            }
+        }
+
+        return [.. pairs.Concat(Common.Except(pairs)).Take(QuickTiles.Most)];
     }
 
     /// <summary>What is typed as two: cut at a sign between them, else a code's three letters each, else at each space.</summary>

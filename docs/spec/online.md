@@ -1403,6 +1403,11 @@ Exchange rates (`ExchangeRates`, 130):
   service asked for it. (Tests `CurrenciesTests.S24513_`.)
 - **[S-24514]** **Picking one side's currency on the other side turns the pair round** (`ExchangePairs.SetBase`, `SetQuote`): of CHF to USD the base picked as USD is USD to
   CHF. An unset price stays the default for its base ([S-5143]). (Test `CurrenciesTests.S24514_`.)
+- **[S-24521]** **The quick picks of currencies** ([S-24520]): the most used ones for one currency, the region's own first; for a rate's base twelve common pairs
+  ("USD/CHF"), those with the region's currency first and its rates against the euro, the dollar and the pound always among them; a pair picked sets both sides.
+  (Tests `QuickTilesTests.S24521_`.)
+- **[S-24522]** **The quick picks of the symbol search** are data (`QuickSymbol`): NVIDIA, Apple, Microsoft, Alphabet, Amazon, Meta, Tesla, Nestlé, ASML and SAP on their home exchanges, the
+  S&P 500 and Bitcoin. A pick stores what the search would have. The stock widget and a stock's desktop icon show the same. (Test `QuickTilesTests.S24522_`.)
 - **[S-5145]** Every pair is a cross rate through the euro (quote per euro ÷ base per euro); the change
   is against the newest earlier day holding both; a currency missing on the latest day is "Not
   published". Rates print four decimals under 10, three under 100, two above, locale digits.

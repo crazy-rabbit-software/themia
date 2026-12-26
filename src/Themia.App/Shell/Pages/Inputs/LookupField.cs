@@ -1,11 +1,14 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Themia.App.Widgets;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Settings;
+using Themia.Core.Widgets;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using static Themia.App.Shell.RowFrame;
 using I = Themia.Sdk.Kit.ShellMetrics.Inline;
@@ -31,6 +34,9 @@ internal sealed class LookupField
 
     /// <summary>[S-16409] Each lookup's question out, by its row's key.</summary>
     private readonly Dictionary<string, CancellationTokenSource> _finding = new(StringComparer.Ordinal);
+
+    /// <summary>[S-24523] The lookups, by their row's key, whose last answer was in hand: asked again at every drawing, for nothing is waited for.</summary>
+    private readonly HashSet<string> _inHand = new(StringComparer.Ordinal);
 
     private readonly IInputPage _page;
 
@@ -58,6 +64,12 @@ internal sealed class LookupField
         if (_standing.TryGetValue(row.Key, out var before))
         {
             _typed[row.Key] = before.Box.Words;
+        }
+
+        // [S-24523] What one line's pick changed, the other line's answer says too (a pair's two sides).
+        if (_inHand.Contains(row.Key))
+        {
+            _found.Forget(row.Key);
         }
 
         var box = new SearchBox(row.Search?.Placeholder ?? row.Filter ?? Str.Menu_Filter.Text())
@@ -95,10 +107,19 @@ internal sealed class LookupField
                 Fill(standing);
             }
         };
-        box.Count = () => standing.Shown.Count;
-        box.PickBest = () => Do(standing.Shown[0].Toggle is { } flip ? () => flip(!standing.Shown[0].On) : standing.Shown[0].Run);
-        box.ToFirst = () => list.Children.OfType<Control>().FirstOrDefault()?.Focus(FocusState.Keyboard);
-        box.Results(list, source => source is DependencyObject node && Ancestor(node, list) is { } child ? list.Children.IndexOf(child) : null);
+        box.Count = () => standing.Shown.Count + standing.Tiles.Count;
+
+        // [S-24520] Enter takes the best of what was typed: over quick picks nothing was, so it takes none.
+        box.PickBest = () => Do(standing.Tiles.Count > 0 ? null : standing.Shown[0].Toggle is { } flip ? () => flip(!standing.Shown[0].On) : standing.Shown[0].Run);
+        box.ToFirst = () => standing.Parts.FirstOrDefault()?.Focus(FocusState.Keyboard);
+        box.Results(list, source => PartOf(standing, source) is { } at ? standing.FirstRow(at) ? 0 : at : null);
+        list.PreviewKeyDown += (_, e) =>
+        {
+            if (!e.Handled && PartOf(standing, e.OriginalSource) is { } at)
+            {
+                e.Handled = TileKey(standing, at, e.Key);
+            }
+        };
         Fill(standing);
 
         var stack = new StackPanel { Spacing = Fluent.Space2, Children = { Within(box, level), list, Within(foot, level) } };
@@ -119,6 +140,7 @@ internal sealed class LookupField
         var row = standing.Row;
         var typed = _typed.GetValueOrDefault(row.Key) ?? string.Empty;
         List<PageRow> results;
+        List<PageRow> tiles = [];
         string? note = null;
         var asking = false;
         if (row.Search is { } search)
@@ -135,6 +157,8 @@ internal sealed class LookupField
             if (_found.For(row.Key, typed) is { } answer)
             {
                 results = Answers(row.Key, typed, answer);
+                tiles = results[answer.Lines.Count..];
+                results.RemoveRange(answer.Lines.Count, tiles.Count);
                 note = answer.Note;
             }
             else
@@ -150,16 +174,14 @@ internal sealed class LookupField
         }
 
         standing.Shown = row.Ticks ? results : [.. results.Take(I.Found)];
-        standing.Status.Text = LookupStatus.Line(typed, asking, results.Count, note);
+        standing.Status.Text = LookupStatus.Line(typed, asking, tiles.Count > 0 ? 0 : results.Count, note);
         standing.Ring.IsActive = asking;
         standing.Ring.Visibility = asking ? Visibility.Visible : Visibility.Collapsed;
         standing.Status.Margin = new Thickness(asking ? Fluent.Space2 : 0, 0, 0, 0);
 
         // The keyboard on a result stays at its place in the list, or goes back to the box where that result is gone.
         var list = standing.List;
-        var on = list.XamlRoot is { } root && Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(root) is DependencyObject focused && Ancestor(focused, list) is { } held
-            ? list.Children.IndexOf(held)
-            : -1;
+        var on = list.XamlRoot is { } root && FocusManager.GetFocusedElement(root) is { } focused ? PartOf(standing, focused) ?? -1 : -1;
 
         // [S-24101] Rows that wait go on waiting: another letter does not start them again.
         if (asking && list.Children is [WaitingRows])
@@ -168,6 +190,8 @@ internal sealed class LookupField
         }
 
         list.Children.Clear();
+        standing.Parts.Clear();
+        standing.Tiles = tiles;
         if (asking)
         {
             list.Children.Add(new WaitingRows(ChoiceField.OptionMargin(row with { Level = standing.Level, Inside = true })));
@@ -182,25 +206,115 @@ internal sealed class LookupField
             }
 
             list.Children.Add(found);
+            if (found is Control part)
+            {
+                standing.Parts.Add(part);
+            }
+        }
+
+        if (tiles.Count > 0)
+        {
+            list.Children.Add(Tiles(standing));
         }
 
         if (on >= 0)
         {
             list.UpdateLayout();
-            if (on >= list.Children.Count || list.Children[on] is not Control again || !again.Focus(FocusState.Programmatic))
+            if (on >= standing.Parts.Count || !standing.Parts[on].Focus(FocusState.Programmatic))
             {
                 standing.Box.FocusEnd();
             }
         }
     }
 
-    /// <summary>An answer's lines as results. [S-16720] A pick dots its row at once: the answer held is the one the results are drawn again from.</summary>
+    /// <summary>[S-24520] The quick picks under the lines: tiles of one size, as many across as the card's level leaves room for.</summary>
+    private static Grid Tiles(Standing standing)
+    {
+        // The room, less the hairlines of the cards it stands in.
+        var room = P.WordsRoom(standing.Level) - (4 * FamilyShape.Hairline);
+        standing.Columns = QuickTiles.Columns(room, I.QuickLeast, P.StyleGap);
+
+        // As wide as the room, stated: measured without a bound, a long name would widen the whole page.
+        var grid = Within(new Grid { ColumnSpacing = P.StyleGap, RowSpacing = P.StyleGap, Width = room }, standing.Level);
+        for (var c = 0; c < standing.Columns; c++)
+        {
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        }
+
+        standing.Tiles = [.. standing.Tiles.Take(QuickTiles.Shown(standing.Tiles.Count, standing.Columns))];
+        for (var i = 0; i < standing.Tiles.Count; i++)
+        {
+            if (i % standing.Columns == 0)
+            {
+                grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            }
+
+            var tile = ChoiceTile.Quick(standing.Tiles[i]);
+            Grid.SetColumn(tile, i % standing.Columns);
+            Grid.SetRow(tile, i / standing.Columns);
+            grid.Children.Add(tile);
+            standing.Parts.Add(tile);
+        }
+
+        if (standing.Shown.Count > 0)
+        {
+            grid.Margin = grid.Margin with { Top = Fluent.Space2 };
+        }
+
+        return grid;
+    }
+
+    /// <summary>[S-24520] The arrows, Home and End on the tiles, and from the line over them down to them.</summary>
+    private static bool TileKey(Standing standing, int at, Windows.System.VirtualKey pressed)
+    {
+        if (standing.Tiles.Count == 0)
+        {
+            return false;
+        }
+
+        var over = standing.Parts.Count - standing.Tiles.Count;
+        if (at < over)
+        {
+            return pressed == Windows.System.VirtualKey.Down && at == over - 1 && standing.Parts[over].Focus(FocusState.Keyboard);
+        }
+
+        // In a language read from the right the next tile stands to the left.
+        var turned = standing.List.FlowDirection == FlowDirection.RightToLeft;
+        WidgetKey? key = pressed switch
+        {
+            Windows.System.VirtualKey.Left => turned ? WidgetKey.Right : WidgetKey.Left,
+            Windows.System.VirtualKey.Right => turned ? WidgetKey.Left : WidgetKey.Right,
+            Windows.System.VirtualKey.Up => WidgetKey.Up,
+            Windows.System.VirtualKey.Down => WidgetKey.Down,
+            Windows.System.VirtualKey.Home => WidgetKey.Home,
+            Windows.System.VirtualKey.End => WidgetKey.End,
+            _ => null,
+        };
+        return key is { } move && QuickTiles.Next(move, at - over, standing.Tiles.Count, standing.Columns) is { } to && over + to >= 0 && standing.Parts[over + to].Focus(FocusState.Keyboard);
+    }
+
+    /// <summary>Which of the lookup's results and tiles <paramref name="source"/> is or stands in; null for none.</summary>
+    private static int? PartOf(Standing standing, object source)
+    {
+        for (var node = source as DependencyObject; node is not null; node = VisualTreeHelper.GetParent(node))
+        {
+            if (node is Control part && standing.Parts.IndexOf(part) is var at and >= 0)
+            {
+                return at;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>An answer's lines and tiles as results. [S-16720] A pick dots its row at once: the answer held is the one the results are drawn again from.</summary>
     private List<PageRow> Answers(string key, string typed, SettingsSearchAnswer answer)
     {
-        var results = PageRows.Of(answer.Lines, key + "/found");
+        IReadOnlyList<SettingsLine> lines = [.. answer.Lines, .. answer.Tiles];
+        var results = PageRows.Of(lines, key + "/found");
         for (var i = 0; i < results.Count; i++)
         {
-            if (answer.Lines[i] is SettingsRadio && results[i].Run is { } pick)
+            if (lines[i] is SettingsRadio && results[i].Run is { } pick)
             {
                 var at = i;
                 results[i] = results[i] with
@@ -251,6 +365,17 @@ internal sealed class LookupField
 
         /// <summary>The results listed now.</summary>
         public IReadOnlyList<PageRow> Shown { get; set; } = [];
+
+        /// <summary>[S-24520] The quick picks shown under them now, and how many stand across.</summary>
+        public IReadOnlyList<PageRow> Tiles { get; set; } = [];
+
+        public int Columns { get; set; } = 1;
+
+        /// <summary>What the keyboard goes through: every result, then every tile.</summary>
+        public List<Control> Parts { get; } = [];
+
+        /// <summary>Whether nothing of the lookup stands over the part at <paramref name="at"/>: Up goes back to the box.</summary>
+        public bool FirstRow(int at) => at == 0 || (Parts.Count == Tiles.Count && at < Columns);
     }
 
     /// <summary>
@@ -298,20 +423,6 @@ internal sealed class LookupField
         return button;
     }
 
-    /// <summary>The child of <paramref name="parent"/> that <paramref name="node"/> stands in, or null.</summary>
-    private static UIElement? Ancestor(DependencyObject node, Panel parent)
-    {
-        for (var at = node; at is not null; at = VisualTreeHelper.GetParent(at))
-        {
-            if (at is UIElement element && ReferenceEquals(VisualTreeHelper.GetParent(at), parent))
-            {
-                return element;
-            }
-        }
-
-        return null;
-    }
-
     /// <summary>
     /// [S-3722] [S-13609] Ask a lookup's search for what is typed once it settles; the lookup shows its
     /// answer ([S-23820]: in place), unless something newer was typed since (<see cref="LookupAnswers{T}"/>: the latest wins).
@@ -332,7 +443,8 @@ internal sealed class LookupField
         _searches++;
         try
         {
-            if (search.Settle > TimeSpan.Zero)
+            // [S-24520] Nothing typed has nothing to settle.
+            if (search.Settle > TimeSpan.Zero && !string.IsNullOrWhiteSpace(typed))
             {
                 _typing++;
                 try
@@ -345,7 +457,9 @@ internal sealed class LookupField
                 }
             }
 
-            var answer = await search.Find(typed, token).ConfigureAwait(true);
+            var asked = search.Find(typed, token);
+            _ = asked.IsCompletedSuccessfully ? _inHand.Add(key) : _inHand.Remove(key);
+            var answer = await asked.ConfigureAwait(true);
             if (token.IsCancellationRequested)
             {
                 _found.Drop(key, typed);
@@ -418,13 +532,32 @@ internal sealed class LookupField
     /// </summary>
     internal bool DebugPick(string key, int index)
     {
-        if (!_standing.TryGetValue(key, out var standing) || index < 0 || index >= standing.Shown.Count || standing.Shown[index].Run is not { } pick)
+        if (!_standing.TryGetValue(key, out var standing) || index < 0 || standing.Shown.Concat(standing.Tiles).ElementAtOrDefault(index)?.Run is not { } pick)
         {
             return false;
         }
 
         Do(pick);
         return true;
+    }
+
+    /// <summary>[S-24520] Debug checks: the quick picks the lookup at <paramref name="key"/> shows now, their words and which holds.</summary>
+    internal IReadOnlyList<(string Text, bool Holds)> DebugTiles(string key) => [.. (_standing.GetValueOrDefault(key)?.Tiles ?? []).Select(r => (r.Text, r.Holds))];
+
+    /// <summary>[S-24520] Debug checks: <paramref name="pressed"/> on the part of the lookup that has the keyboard (the first where none has), and which part has it then.</summary>
+    internal int? DebugKey(string key, Windows.System.VirtualKey? pressed)
+    {
+        var standing = _standing[key];
+        if (pressed is not { } down)
+        {
+            standing.Box.ToFirst?.Invoke();
+        }
+        else if (PartOf(standing, FocusManager.GetFocusedElement(standing.List.XamlRoot)) is { } at)
+        {
+            _ = TileKey(standing, at, down);
+        }
+
+        return PartOf(standing, FocusManager.GetFocusedElement(standing.List.XamlRoot));
     }
 
     /// <summary>[S-23820] Debug checks: the words of the results the lookup at <paramref name="key"/> lists now.</summary>
