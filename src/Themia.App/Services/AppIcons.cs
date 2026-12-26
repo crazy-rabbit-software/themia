@@ -121,7 +121,13 @@ internal static partial class AppIcons
             return known;
         }
 
-        var image = pixels is null ? null : ToBitmap(pixels);
+        if (pixels is null)
+        {
+            // [S-5175] Not kept: one failure (a drive still waking, the shell busy at sign-in) would hide the icon until Themia ends.
+            return null;
+        }
+
+        var image = ToBitmap(pixels);
 
         if (Ready.Count >= ReadyCap)
         {
