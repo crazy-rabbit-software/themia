@@ -468,6 +468,7 @@ internal static class DesignApplier
         _shades = shades;
 
         var recoloured = 0;
+        var selected = DesignLook.SelectedTextShade([.. shades.Select(static c => new RgbColor(c.R, c.G, c.B))]);
         foreach (var (themes, dark) in new[] { (DarkThemes, true), (LightThemes, false) })
         {
             foreach (var theme in themes)
@@ -477,7 +478,7 @@ internal static class DesignApplier
                     if (FindInTheme(Application.Current.Resources, theme, key) is SolidColorBrush brush
                         && DesignLook.AccentShade(key, dark) is int shade)
                     {
-                        var c = shades[shade];
+                        var c = shades[key == DesignLook.SelectedTextKey ? selected : shade];
                         brush.Color = HexBrush.Colour(new RgbColor(c.R, c.G, c.B), brush.Color.A / 255.0);
                         recoloured++;
                     }

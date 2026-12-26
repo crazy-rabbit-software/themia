@@ -607,4 +607,20 @@ public sealed class DesignEngineTests
 
         Assert.Equal(DesignPresets.All.Count, DesignPresets.All.Select(p => p.Values).Distinct().Count());
     }
+
+    /// <summary>[S-24590] Windows writes selected words in white: what marks them is dark enough for that, whatever accent was picked.</summary>
+    [Theory]
+    [InlineData(0x00, 0x78, 0xD4, true)]
+    [InlineData(0xFF, 0xE6, 0x00, false)]
+    [InlineData(0x4C, 0xC9, 0xE0, false)]
+    [InlineData(0xFF, 0xFF, 0xFF, false)]
+    [InlineData(0xAA, 0x47, 0x22, true)]
+    public void S24590_selected_text_is_read_on_what_marks_it(byte r, byte g, byte b, bool accentItself)
+    {
+        var shades = DesignLook.Shades(new RgbColor(r, g, b)).ToArray();
+        var marks = shades[DesignLook.SelectedTextShade(shades)];
+
+        Assert.Equal(accentItself, marks == new RgbColor(r, g, b));
+        Assert.True(ReadableColour.Contrast(marks, new RgbColor(0xFF, 0xFF, 0xFF)) >= 3, $"{marks}");
+    }
 }

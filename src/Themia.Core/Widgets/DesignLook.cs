@@ -106,6 +106,9 @@ public static class DesignLook
     /// <summary>Shade indexes into <see cref="AccentShades.ToArray"/>.</summary>
     private const int Dark3 = 0, Dark2 = 1, Dark1 = 2, Base = 3, Light1 = 4, Light2 = 5, Light3 = 6;
 
+    /// <summary>The ground of selected text, in every text box.</summary>
+    public const string SelectedTextKey = "AccentFillColorSelectedTextBackgroundBrush";
+
     /// <summary>
     /// [S-820] Which accent shade a Fluent accent brush is, in each theme, as WinUI's theme resources
     /// define them (dark theme reads lighter shades, light theme darker), or null for a key that is
@@ -121,7 +124,9 @@ public static class DesignLook
         "AccentTextFillColorPrimaryBrush" => dark ? Light3 : Dark2,
         "AccentTextFillColorSecondaryBrush" => dark ? Light3 : Dark3,
         "AccentTextFillColorTertiaryBrush" => dark ? Light2 : Dark1,
-        "AccentFillColorSelectedTextBackgroundBrush" => Base,
+
+        // Where its words are read on it (SelectedTextShade).
+        SelectedTextKey => Base,
 
         // An accent alias with no colour resource of its own (the informational InfoBar, a notice):
         // Light2 in dark theme, the accent itself in light.
@@ -132,6 +137,26 @@ public static class DesignLook
             or "SystemControlHighlightListAccentHighBrush" => Base,
         _ => null,
     };
+
+    /// <summary>
+    /// [S-24590] What selected text is marked with, an index into <paramref name="shades"/>: the accent, or the first darker shade on which its
+    /// words are read. Windows draws them white whatever the accent is, and white on a yellow or a pale blue is not read.
+    /// </summary>
+    public static int SelectedTextShade(IReadOnlyList<RgbColor> shades)
+    {
+        ArgumentNullException.ThrowIfNull(shades);
+        const double Read = 4.5;
+        var white = new RgbColor(0xFF, 0xFF, 0xFF);
+        for (var shade = Base; shade > Dark3; shade--)
+        {
+            if (ReadableColour.Contrast(shades[shade], white) >= Read)
+            {
+                return shade;
+            }
+        }
+
+        return Dark3;
+    }
 
     /// <summary>[S-24344] What the theme fills an accent bar, ring or button with (<c>AccentFillColorDefault</c>) for the accent <paramref name="accent"/>.</summary>
     public static RgbColor AccentFill(RgbColor accent, bool dark) => Shades(accent).ToArray()[dark ? Light2 : Dark1];
@@ -153,7 +178,7 @@ public static class DesignLook
     [
         "AccentFillColorDefaultBrush", "AccentFillColorSecondaryBrush", "AccentFillColorTertiaryBrush",
         "AccentTextFillColorPrimaryBrush", "AccentTextFillColorSecondaryBrush", "AccentTextFillColorTertiaryBrush",
-        "AccentFillColorSelectedTextBackgroundBrush", "SystemFillColorAttentionBrush",
+        SelectedTextKey, "SystemFillColorAttentionBrush",
         "SystemControlHighlightAccentBrush", "SystemControlForegroundAccentBrush", "SystemControlBackgroundAccentBrush",
         "SystemControlHighlightAltAccentBrush", "SystemControlDisabledAccentBrush",
         "SystemControlHighlightListAccentLowBrush", "SystemControlHighlightListAccentMediumBrush",
