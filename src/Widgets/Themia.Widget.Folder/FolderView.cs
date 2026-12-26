@@ -252,7 +252,6 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetSurf
     private void OnNoted()
     {
         PublishTitle();
-        MeasureTable();
         Lay();
         ApplyHeader();
         ShowSearching(_source.Snapshot.Status);

@@ -845,14 +845,14 @@ public sealed class ListItemTests
         double Wide(double inner, ItemPart part) => At(inner).Where(c => c.Part == part).Select(c => c.Width).FirstOrDefault();
 
         // The age, which would fit, waits for the subject before it.
-        Assert.Equal((0.0, 0.0), (Wide(241, ItemPart.Subtitle), Wide(241, ItemPart.End)));
-        Assert.Equal((120.0, 0.0), (Wide(242, ItemPart.Subtitle), Wide(242, ItemPart.End)));
+        Assert.Equal((0.0, 0.0), (Wide(251, ItemPart.Subtitle), Wide(251, ItemPart.End)));
+        Assert.Equal((120.0, 0.0), (Wide(252, ItemPart.Subtitle), Wide(252, ItemPart.End)));
 
-        // The subject grows to twice its least before the age comes, and the age before the first words do.
-        Assert.Equal((291.0, 0.0), (Wide(362 + 51, ItemPart.Subtitle), Wide(362 + 51, ItemPart.End)));
-        Assert.Equal((240.0, 40.0), (Wide(362 + 52, ItemPart.Subtitle), Wide(362 + 52, ItemPart.End)));
-        Assert.Equal((240.0, 160.0), (Wide(414 + 172, ItemPart.Subtitle), Wide(414 + 172, ItemPart.Note)));
-        Assert.Equal((400.0, 320.0), (Wide(586 + 320, ItemPart.Subtitle), Wide(586 + 320, ItemPart.Note)));
+        // The subject grows to twice its least before the age comes, and the age before the first words do; then the name to 224, then both texts by their least.
+        Assert.Equal((240.0, 0.0), (Wide(372 + 51, ItemPart.Subtitle), Wide(372 + 51, ItemPart.End)));
+        Assert.Equal((240.0, 40.0), (Wide(372 + 52, ItemPart.Subtitle), Wide(372 + 52, ItemPart.End)));
+        Assert.Equal((240.0, 160.0), (Wide(424 + 172, ItemPart.Subtitle), Wide(424 + 172, ItemPart.Note)));
+        Assert.Equal((264.0, 352.0), (Wide(596 + 320, ItemPart.Subtitle), Wide(596 + 320, ItemPart.Note)));
         foreach (var columns in Enumerable.Range(60, 1300).Select(w => (Inner: (double)w, Columns: At(w))))
         {
             Assert.True(columns.Columns.Count == 1 || columns.Columns[^1].Right == columns.Inner);
@@ -978,14 +978,14 @@ public sealed class ListItemTests
         (ItemField Field, double Widest)[] fields = [(new(ItemPart.Title), 110), (new(ItemPart.End, Right: true) { Bare = 40 }, 88), (new(ItemPart.Subtitle), 60)];
         IReadOnlyList<ItemColumn> At(double inner) => ItemTable.Choose(fields, f => Array.FindIndex(fields, x => x.Field.Part == f.Part), inner, lead: false);
 
-        // The name's 60, 12 and the figure's 40; the name whole at 110; then the bar's 48; then 12 and the state's 60.
+        // The name's 60, 12 and the figure's 40; the name its 120, whatever the names are ([S-24470]); then the bar's 48; then 12 and the state's 60.
         Assert.Single(At(111));
         Assert.Equal((60.0, 40.0, true), (At(112)[0].Width, At(112)[1].Width, At(112)[1].Barless));
         Assert.Equal((40.0, true), (At(162)[1].Width, At(162)[1].Barless));
-        Assert.Equal((40.0, true), (At(209)[1].Width, At(209)[1].Barless));
-        Assert.Equal((88.0, false), (At(210)[1].Width, At(210)[1].Barless));
-        Assert.Equal(2, At(281).Count);
-        Assert.Equal(3, At(282).Count);
+        Assert.Equal((40.0, true), (At(219)[1].Width, At(219)[1].Barless));
+        Assert.Equal((88.0, false), (At(220)[1].Width, At(220)[1].Barless));
+        Assert.Equal(2, At(291).Count);
+        Assert.Equal(3, At(292).Count);
 
         var item = new Item("a", "Pen", End: ItemEnd.Reading("45", "%"), Bar: new ItemBar(0.45));
         var narrow = ItemRows.Table(item, At(200), 30, Measure);
@@ -1037,13 +1037,36 @@ public sealed class ListItemTests
         Assert.Equal((4, 0.0), (parts, Wide(376, ItemPart.Note)));
     }
 
-    [Fact]
-    public void S21606_a_table_of_people_has_no_column_of_leads_and_one_of_files_has()
+    /// <summary>[S-24470] A table of a figure, its bar and texts: at every width the columns come from the fields alone, and none leaves in a wider one.</summary>
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void S24470_a_tables_columns_come_from_its_fields_and_width_and_none_leaves_as_it_widens(bool barred, bool titled)
     {
-        var person = new Item("p", "Ana", new ItemLead("", Monogram: "A"));
-        Assert.False(ItemLeads.InTable([person, person]));
-        Assert.True(ItemLeads.InTable([new Item("f", "Notes", new ItemLead("", Key: "f"))]));
-        Assert.False(ItemLeads.InTable([new Item("f", "Notes")]));
+        ItemField[] fields =
+        [
+            new(ItemPart.Title, Title: "Drive"), new(ItemPart.End, Title: "Full", Right: true) { Hold = "100%", Others = ["Not connected"] },
+            new(ItemPart.Subtitle, 0, "Free", Right: true) { Hold = "1,023 MB" }, new(ItemPart.Note, Title: "Where") { Least = 60 }, new(ItemPart.Subtitle, 1, "Kind"),
+        ];
+        ItemPart[] parts = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.End, .. barred ? [ItemPart.Bar] : Array.Empty<ItemPart>()];
+        IReadOnlyList<ItemColumn> At(double inner, ItemPart[] shown) => ItemTable.Columns(fields, shown, inner, Measure, titled ? p => p.ToString() : null, lead: true);
+        IReadOnlyList<ItemColumn> before = [];
+        for (var inner = 80.0; inner <= 900; inner++)
+        {
+            var columns = At(inner, parts);
+            Assert.True(before.All(b => columns.Any(c => (c.Part, c.Cell) == (b.Part, b.Cell))), $"{inner}: a column left");
+            Assert.All(columns.Where(c => c.Part == ItemPart.Subtitle && c.Cell == 0), c => Assert.True(c.Width >= Measure.Wide("1,023 MB", FamilyType.Caption)));
+            before = columns;
+        }
+
+        // A field that is held at nothing and has no title says nothing: it has no column.
+        Assert.Equal(titled, before.Any(c => c.Cell == 1));
+
+        // The bar without its reading has a column; the reading without the bar is as wide as its words.
+        Assert.Equal(barred, At(900, [.. parts.Where(p => p != ItemPart.End)]).Any(c => c.Part == ItemPart.Bar));
+        Assert.DoesNotContain(At(900, [.. parts.Where(p => p != ItemPart.Note)]), c => c.Part == ItemPart.Note);
     }
 
     [Theory]

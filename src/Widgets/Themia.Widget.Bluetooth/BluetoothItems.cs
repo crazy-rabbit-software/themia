@@ -50,6 +50,18 @@ public static class BluetoothItems
         };
     }
 
+    /// <summary>[S-24470] A table's columns, each as wide as the widest word it can have with what the config shows.</summary>
+    public static IReadOnlyList<ItemField> Fields(BluetoothShows shows, Locale locale) => BatteryItems.Fields(
+        BluetoothStr.Bluetooth_Device_Which.Text(locale),
+        locale,
+        [
+            BluetoothStr.Bluetooth_Device_Low.Text(locale),
+            Strings.Get(locale, Str.Details_Disk_NotConnected),
+            .. shows.Signal ? [BluetoothStr.Bluetooth_Device_Weak.Text(locale)] : Array.Empty<string>(),
+            .. shows.Connection ? [BluetoothRules.ConnectionLabel(true, locale)] : Array.Empty<string>(),
+        ],
+        [.. Enum.GetValues<BluetoothDeviceKind>().Select(k => BluetoothRules.TypeLabel(k, locale))]);
+
     /// <summary>[S-22132] The list's answer in its title bar: how many are low; with none low how many are connected; nothing where none is.</summary>
     public static ItemFact? Phrase(IReadOnlyList<BatteryFacts> devices, Locale locale)
     {

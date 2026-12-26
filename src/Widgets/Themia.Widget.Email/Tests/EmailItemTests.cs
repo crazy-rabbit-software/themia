@@ -187,8 +187,12 @@ public sealed class EmailItemTests
     {
         Assert.Equal(
             [(ItemPart.Title, -1), (ItemPart.End, -1), (ItemPart.Subtitle, -1), (ItemPart.Subtitle, 0), (ItemPart.Note, -1)],
-            MailSpec.Fields().Select(f => (f.Part, f.Cell)));
-        Assert.Equal([60d, 0d, 96d, 160d, 0d], MailSpec.Fields().Select(f => f.Least));
+            MailSpec.Fields(Locale.En, merged: true).Select(f => (f.Part, f.Cell)));
+        Assert.Equal([60d, 0d, 96d, 160d, 60d], MailSpec.Fields(Locale.En, merged: true).Select(f => f.Least));
+
+        // One account says none on a message, and the words left out have no column.
+        Assert.DoesNotContain(MailSpec.Fields(Locale.En, merged: false), f => f.Part == ItemPart.Note);
+        Assert.DoesNotContain(MailSpec.Fields(Locale.En, merged: true, preview: false), f => f.Cell == 0);
 
         var table = new EmailConfig { Style = ItemStyle.Table };
         Assert.Equal("See the attached deck.", Drawn(Message(true), config: table).Cells.Single().Text);
@@ -202,7 +206,7 @@ public sealed class EmailItemTests
     [InlineData(44, "in German")]
     public void S22042_a_table_says_what_it_is_about_beside_the_longest_name(double end, string language)
     {
-        var fields = MailSpec.Fields();
+        var fields = MailSpec.Fields(Locale.En, merged: true);
         double Widest(ItemField field) => field switch
         {
             { Part: ItemPart.Title } => 260,

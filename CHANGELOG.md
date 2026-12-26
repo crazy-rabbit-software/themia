@@ -255,6 +255,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The arrow keys move a widget past the edge of the taskbar instead of stopping there.
 - Files dragged from the Desktop folder in File Explorer onto the desktop no longer end in a message about the same destination: they get their icon where you drop them, or it moves there. The files stay as they are.
 - Ctrl+Z on the desktop takes back a file moved there by dragging, too.
+- A table keeps its columns: how many there are and how wide they are follows the width of the widget, no longer what its rows say at the moment. This goes for every table: processes, drives, devices, network, contacts, mail, files and the forecast.
 - The first few percent of a progress bar follow the round corner of the bar; they stood out over it. This goes for every bar: timers, meters, lists, music and desktop icons.
 - Bars, gauges and graphs have sharp edges at every display scale, and all columns of a graph end on one line. A bar that has hardly begun can be seen.
 - What is selected in a widget is let go when you click on the desktop, on another widget or in another app. The lists of files kept theirs.

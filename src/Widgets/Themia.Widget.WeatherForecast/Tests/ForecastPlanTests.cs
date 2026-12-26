@@ -24,7 +24,7 @@ public sealed class ForecastPlanTests
         Today,
         Locale.En);
 
-    private static double Measure(AnswerText text, TypeStep step) => text.Runs.Sum(r => r.Text.Length * r.On(step).FontSize * 0.55);
+    private static double Measure(AnswerText text, TypeStep step) => text.Runs.Sum(r => r.Text.Sum(c => c is '°' or '-' ? 0.4 : 0.55) * r.On(step).FontSize);
 
     private static readonly ForecastWidths Widths = ForecastWidths.Of(Week, Measure);
 
@@ -50,6 +50,20 @@ public sealed class ForecastPlanTests
         Assert.Empty(Kind.Sizing(config).Problems());
         config.Head.Place = HeadPlace.Hidden;
         Assert.Equal(height - HeadLayout.NaturalBand, Kind.Sizing(config).Natural.Height);
+    }
+
+    [Fact]
+    public void S24474_the_tables_columns_are_the_same_whatever_the_days_say()
+    {
+        ForecastWeek Of(int days, double low, double high, double rain, double chance)
+            => ForecastWeek.Of([.. Enumerable.Range(0, days).Select(i => new ForecastDay(Today.AddDays(i), 61, low, high, rain) { PrecipitationChance = chance })], Today, Locale.En);
+        (double, double, double, double, double) Columns(ForecastWeek week)
+            => ForecastWidths.Of(week, Measure) is var w ? (w.Name, w.Chance, w.Amount, w.Low, w.High) : default;
+
+        var plain = Columns(Week);
+        Assert.Equal(plain, Columns(Of(14, 1, 2, 0, 0)));
+        Assert.Equal(plain, Columns(Of(7, -32, -21, 128, 100)));
+        Assert.Equal(plain, Columns(Of(1, 88, 108, 9.8, 100)));
     }
 
     [Theory]

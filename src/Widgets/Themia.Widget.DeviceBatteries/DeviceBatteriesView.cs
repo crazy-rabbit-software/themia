@@ -151,7 +151,7 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
         _frame.Head.CountPhrase(phrase);
         _small.Show(DeviceBatteriesItems.Face(_facts, ((IItemList)_config).Arrangement, _config.HiddenParts, locale));
         _list.PartTitle = ItemMenuLines.DevicePartName;
-        _list.Fields = BatteryItems.Fields(DeviceBatteriesStr.DeviceBatteries_Col_Device.Text(locale), locale);
+        _list.Fields = DeviceBatteriesItems.Fields(locale);
         var shape = BatteryItems.Shape(_config.HiddenParts, ((IItemList)_config).Arrangement);
         if (rows.Count > 0)
         {

@@ -99,9 +99,8 @@ public sealed class ContactItemsTests
         var item = ContactItems.Item(People[0], config, list);
         if (config.Style == ItemStyle.Table)
         {
-            string[] Of(Contact p) => [p.Name, p.Phone ?? string.Empty, p.Company ?? string.Empty, p.Email ?? string.Empty, p.JobTitle ?? string.Empty];
-            (ItemField Field, double Widest)[] fields = [.. ContactItems.Fields(Themia.Core.Localization.Locale.En).Select((f, i) => (f, People.Max(p => Measure.Wide(Of(p)[i], i == 0 ? FamilyType.Body : FamilyType.Caption))))];
-            var columns = ItemTable.Choose(fields, f => Array.FindIndex(fields, x => x.Field == f), width - 24, lead: false);
+            ItemPart[] parts = [ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.End];
+            var columns = ItemTable.Columns(ContactItems.Fields(Themia.Core.Localization.Locale.En), parts, width - 24, Measure, null, lead: false);
             return ItemRows.Table(item, columns, 30, Measure).Pieces.Where(p => Stands(p.Words, p.Step, p.Box.Width, p.Lines)).Select(p => p.Words.Text);
         }
 

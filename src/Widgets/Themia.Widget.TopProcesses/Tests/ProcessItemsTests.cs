@@ -160,6 +160,7 @@ public sealed class ProcessItemsTests
         var ranked = ProcessTable.Rank(Read, ProcessSort.Cpu, group: true);
         Assert.Equal(["Program", "CPU", "Memory", "Processes"], TopProcessesRules.Fields(Locale.En, ProcessSort.Cpu).Select(f => f.Title));
         Assert.Equal(["Program", "Memory", "CPU", "Processes"], TopProcessesRules.Fields(Locale.En, ProcessSort.Memory).Select(f => f.Title));
+        Assert.Equal(["Program", "CPU", "Memory"], TopProcessesRules.Fields(Locale.En, ProcessSort.Cpu, grouped: false).Select(f => f.Title));
         Assert.Equal(["400 MB", "2"], TopProcessesRules.Items(Locale.En, ranked, ProcessSort.Cpu, grouped: true, ItemStyle.Table)[0].Item.Cells.Select(c => c.Text));
         Assert.Empty(TopProcessesRules.Items(Locale.En, ranked, ProcessSort.Cpu, grouped: false, ItemStyle.Table)[0].Item.Cells[1].Text);
     }

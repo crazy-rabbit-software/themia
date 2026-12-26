@@ -156,15 +156,15 @@ public sealed class BatteryItemsTests
 
         // Without the state's column the words have the battery's.
         Assert.Equal("Not connected", Of(Phone, ItemStyle.Table, ItemPart.Subtitle).End!.Value);
-        Assert.Equal([ItemPart.Title, ItemPart.End, ItemPart.Subtitle, ItemPart.Subtitle], BatteryItems.Fields("Device", Locale.En).Select(f => f.Part));
-        Assert.Equal(["Device", "Battery", "Status", "Type"], BatteryItems.Fields("Device", Locale.En).Select(f => f.Title));
+        Assert.Equal([ItemPart.Title, ItemPart.End, ItemPart.Subtitle, ItemPart.Subtitle], BatteryItems.Fields("Device", Locale.En, ["Low"], ["Pen"]).Select(f => f.Part));
+        Assert.Equal(["Device", "Battery", "Status", "Type"], BatteryItems.Fields("Device", Locale.En, ["Low"], ["Pen"]).Select(f => f.Title));
     }
 
     /// <summary>[S-22123] The battery stands from the narrowest table with the name cut for it; its bar, the state and the type come only beside a whole name.</summary>
     [Fact]
     public void S22123_a_name_gives_way_to_the_battery_and_to_nothing_else()
     {
-        var fields = BatteryItems.Fields("Device", Locale.En);
+        var fields = BatteryItems.Fields("Device", Locale.En, ["Low"], ["Pen"]);
         double[] wide = [150, 88, 78, 60];
         var before = 0;
         for (var inner = 136; inner <= 800; inner++)

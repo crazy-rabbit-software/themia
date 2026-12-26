@@ -23,8 +23,8 @@ public readonly record struct ItemColumn(ItemPart Part, double X, double Width, 
 public sealed record ItemField(ItemPart Part, int Cell = -1, string? Title = null, bool Right = false)
 {
     /// <summary>
-    /// [S-21614] The width it stands from where it may be cut (a mail's subject 120, its first words 160): it takes the spare room before the gaps
-    /// share it. 0: whole or not at all. On the name: what it keeps before another column stands beside it, where it is longer; 0: <see cref="ItemTable.NameLeast"/>.
+    /// [S-21614] The width it stands from where it may be cut (a mail's subject 96, its first words 160): it takes the spare room before the gaps
+    /// share it. 0: whole or not at all. On the name: what it keeps before another column stands beside it; 0: <see cref="ItemTable.NameLeast"/>.
     /// </summary>
     public double Least { get; init; }
 
@@ -32,21 +32,26 @@ public sealed record ItemField(ItemPart Part, int Cell = -1, string? Title = nul
     public double Bare { get; init; }
 
     /// <summary>
-    /// [S-21614] A wording whose width the column keeps whether or not a value stands in it ("888 MB/s" for a rate that is nothing at rest), so no
-    /// column comes and goes with a tick. Empty: as wide as its longest value.
+    /// [S-24470] The widest wording it ever has, whatever stands in it now ("888 MB/s", "100%"): what its column is as wide as. Every column but the
+    /// name and one that may be cut (<see cref="Least"/>) says one, so no column comes, goes or grows with what the rows say.
     /// </summary>
     public string Hold { get; init; } = string.Empty;
+
+    /// <summary>[S-24470] Every other wording that can stand in it, in Caption: a state's words, or what stands where a reading has no figure ("Not connected").</summary>
+    public IReadOnlyList<string> Others { get; init; } = [];
 }
 
 /// <summary>
 /// [S-16945] [S-21606] A table's columns (owner, 2026-11-23: "there should also be a base style where this data is shown as a
-/// table and not the list"), the same for every row. The name leads, after the lead's 16; every other column stands only where its longest
-/// value fits whole beside the ones that matter more; one too wide ends them, for one after it would have to leave again in a wider table; none is cut (unless it states an <see cref="ItemField.Least"/>); the room left is shared evenly between the
-/// columns, the last ending on the row's end. Pure.
+/// table and not the list"), the same for every row. The name leads, after the lead's 16; every other column stands only where its widest
+/// wording fits whole beside the ones that matter more; one too wide ends them, for one after it would have to leave again in a wider table; none is cut
+/// (unless it states an <see cref="ItemField.Least"/>).
+/// [S-24470] They follow from the width, the parts the user shows, the words of the language and the type alone, never from the rows: nothing here is
+/// told of an item (owner, 2026-12-26: "for the same widths it should not change the amount or size of the columns based on the contents"). Pure.
 /// </summary>
 public static class ItemTable
 {
-    /// <summary>[S-21606] What a name longer than it keeps before another column stands beside it, where its field states no <see cref="ItemField.Least"/>.</summary>
+    /// <summary>[S-21606] What the name keeps before another column stands beside it, where its field states no <see cref="ItemField.Least"/>.</summary>
     public const double NameLeast = 10 * FamilySpace.S3;
 
     /// <summary>[S-21606] What it keeps beside a reading alone: a table of readings says them before a whole name.</summary>
@@ -56,8 +61,50 @@ public static class ItemTable
     private const double FairShare = 2;
 
     /// <summary>
+    /// [S-24470] The columns of a table's row <paramref name="inner"/> wide: each of <paramref name="fields"/> whose part is shown, as wide as its widest
+    /// wording (<see cref="ItemField.Hold"/>, a reading's bar with it) and its title.
+    /// </summary>
+    /// <param name="fields">What the kind's table can say, in the order it matters (<see cref="Fields"/> for none of its own).</param>
+    /// <param name="parts">The parts shown, in the user's order: the columns stand in it.</param>
+    /// <param name="title">A part's name, over a column whose field has no title of its own; null: the table has no titles.</param>
+    /// <param name="lead">Whether its items have a glyph or a picture of 16 before the name.</param>
+    public static IReadOnlyList<ItemColumn> Columns(IReadOnlyList<ItemField> fields, IReadOnlyList<ItemPart> parts, double inner, ItemMeasure measure, Func<ItemPart, string>? title, bool lead)
+    {
+        ArgumentNullException.ThrowIfNull(fields);
+        ArgumentNullException.ThrowIfNull(parts);
+        var barred = parts.Contains(ItemPart.Bar);
+        List<ItemField> all = [.. fields.Where(f => parts.Contains(f.Part))];
+        if (barred && !parts.Contains(ItemPart.End))
+        {
+            // [S-21606] A bar without its reading has a column of its own.
+            all.Add(new ItemField(ItemPart.Bar));
+        }
+
+        double Title(ItemField field) => title is null ? 0 : measure.Wide(field.Title ?? title(field.Part), FamilyType.Caption);
+        double Figure(ItemField field) => field.Hold.Length == 0 ? 0 : measure.Wide(field.Hold, Ends(field) ? FamilyType.BodyStrong : FamilyType.Caption);
+        double Widest(ItemField field, bool bar)
+        {
+            var words = field.Part == ItemPart.Bar ? ItemRows.TableBar : Figure(field);
+            var whole = bar && Ends(field) ? ItemRows.TableBar + (words > 0 ? FamilySpace.S2 + words : 0) : words;
+            return Math.Max(Title(field), field.Others.Select(o => measure.Wide(o, FamilyType.Caption)).Append(whole).Max());
+        }
+
+        // [S-21606] A column that may be cut is never narrower than its title: a fixed word is whole.
+        // A reading stands without its bar where both have no room.
+        ItemField Named(ItemField field) => field.Least > 0 ? field with { Least = Math.Max(field.Least, Title(field)) }
+            : barred && Ends(field) ? field with { Bare = Math.Max(Title(field), Figure(field)) } : field;
+
+        List<ItemPart> order = [.. parts];
+        var shown = all.OrderBy(f => order.IndexOf(f.Part)).Select(f => (Field: Named(f), Widest: Widest(f, barred))).ToList();
+        return Choose(shown, f => all.FindIndex(a => a.Part == f.Part && a.Cell == f.Cell), inner, lead && parts.Contains(ItemPart.Lead));
+
+        static bool Ends(ItemField field) => field is { Part: ItemPart.End, Cell: < 0 };
+    }
+
+    /// <summary>
     /// [S-21606] The columns of a row <paramref name="inner"/> wide (inside its side insets), in the order of <paramref name="fields"/> as the user has
-    /// them, each with its widest value or title.
+    /// them, each with the width it stands whole in (its widest wording or its title). The name and a field that may be cut have none: they take what the
+    /// others leave, whatever is said for them here.
     /// </summary>
     /// <param name="importance">Where a field stands among them when the room is given out: the least first; the name before all.</param>
     /// <param name="lead">Whether the rows have a lead.</param>
@@ -83,17 +130,19 @@ public static class ItemTable
         if (name >= 0)
         {
             kept.Add(name);
-            widths[name] = Math.Min(room, Math.Min(texts[name].Widest, texts[name].Field.Least is > 0 and var least ? least : NameLeast));
+            widths[name] = Math.Min(room, texts[name].Field.Least is > 0 and var least ? least : NameLeast);
             used = widths[name];
         }
 
-        foreach (var at in Enumerable.Range(0, texts.Count).Where(i => i != name && texts[i].Widest > 0).OrderBy(i => importance(texts[i].Field)))
+        foreach (var at in Enumerable.Range(0, texts.Count).Where(i => i != name && (texts[i].Widest > 0 || texts[i].Field.Least > 0)).OrderBy(i => importance(texts[i].Field)))
         {
             var bare = Math.Ceiling(texts[at].Field.Bare) is > 0 and var figure && figure < texts[at].Widest;
-            var least = bare ? Math.Ceiling(texts[at].Field.Bare) : texts[at].Field.Least is > 0 and var from ? Math.Min(from, texts[at].Widest) : texts[at].Widest;
+            var least = bare ? Math.Ceiling(texts[at].Field.Bare) : texts[at].Field.Least is > 0 and var from ? Math.Ceiling(from) : texts[at].Widest;
 
-            // A text beside it keeps more than its least: it grows before another column comes.
-            var grown = kept.Where(i => i != name).Sum(i => Fair(i) - Math.Min(widths[i], Fair(i)));
+            // A text beside it keeps more than its least: it grows before another column comes. A second one waits for the name's own.
+            var second = name >= 0 && texts[at].Field.Least > 0 && kept.Any(i => i != name && texts[i].Field.Least > 0);
+            var named = second ? Math.Max(0, NameLeast - widths[name]) : 0;
+            var grown = named + kept.Where(i => i != name).Sum(i => Fair(i) - Math.Min(widths[i], Fair(i)));
             var needs = least + grown + (kept.Count > 0 ? FamilySpace.ColumnGap : 0);
             if (name >= 0 && kept.Count == 1 && texts[at].Field.Bare > 0 && used + needs > room && room - needs >= NameLeastByReading)
             {
@@ -105,9 +154,9 @@ public static class ItemTable
                 break;
             }
 
-            foreach (var i in kept.Where(i => i != name))
+            foreach (var i in kept)
             {
-                widths[i] = Math.Max(widths[i], Fair(i));
+                widths[i] = i == name ? widths[i] + named : Math.Max(widths[i], Fair(i));
             }
 
             kept.Add(at);
@@ -141,25 +190,40 @@ public static class ItemTable
             }
         }
 
-        // The texts first grow to twice their least, then the name to its longest, then the texts to theirs, as they matter, then every gap by the same.
+        // The name first grows to what it keeps, the texts to twice their least, then the name to what most names are whole in, then the texts share the rest; without a text the
+        // name and every gap share it.
         var spare = room - used;
-        foreach (var at in kept.Where(i => i != name && texts[i].Field.Least > 0).OrderBy(i => importance(texts[i].Field)))
+        if (name >= 0)
+        {
+            Grow(name, NameLeast - widths[name]);
+        }
+
+        int[] cut = [.. kept.Where(i => i != name && texts[i].Field.Least > 0).OrderBy(i => importance(texts[i].Field))];
+        foreach (var at in cut)
         {
             Grow(at, Fair(at) - widths[at]);
         }
 
         if (name >= 0)
         {
-            Grow(name, kept.Count == 1 ? spare : texts[name].Widest - widths[name]);
+            Grow(name, kept.Count == 1 ? spare : ItemRows.NameWhole - widths[name]);
         }
 
-        foreach (var at in kept.Where(i => i != name && texts[i].Field.Least > 0).OrderBy(i => importance(texts[i].Field)))
+        var parts = cut.Sum(i => texts[i].Field.Least);
+        var left = spare;
+        foreach (var at in cut)
         {
-            Grow(at, texts[at].Widest - widths[at]);
+            Grow(at, at == cut[^1] ? spare : Math.Floor(left * texts[at].Field.Least / parts));
+        }
+
+        var gaps = kept.Count - 1;
+        if (name >= 0 && gaps > 0)
+        {
+            Grow(name, Math.Floor(spare / (gaps + 1)));
         }
 
         // What a text that may be cut keeps beside a column after it; 0 for any other, which stands whole.
-        double Fair(int at) => texts[at].Field.Least is > 0 and var least ? Math.Min(FairShare * least, texts[at].Widest) : 0;
+        double Fair(int at) => texts[at].Field.Least is > 0 and var least ? Math.Ceiling(FairShare * least) : 0;
 
         void Grow(int at, double by)
         {
@@ -201,7 +265,7 @@ public static class ItemTable
     /// [S-21606] What a kind that names no fields of its own can say, in the order it matters: its name, its end with the bar, its subtitle, its note.
     /// </summary>
     public static IReadOnlyList<ItemField> Fields { get; } =
-        [new(ItemPart.Title), new(ItemPart.End, Right: true), new(ItemPart.Subtitle), new(ItemPart.Note)];
+        [new(ItemPart.Title), new(ItemPart.End, Right: true) { Hold = "888.8 MB/s" }, new(ItemPart.Subtitle) { Least = 96 }, new(ItemPart.Note) { Least = 96 }];
 
     /// <summary>
     /// [S-16976] A table of a lead, the title and cells of fixed widths (a folder's details: its size, date and type, each as wide

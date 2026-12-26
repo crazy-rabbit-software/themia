@@ -1551,7 +1551,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-22704]** **Thick bars** (`ChartBar.Thick`): 10 in a cell and a device table, 12 in a line, 14 standing, a column its whole width; the accent at full strength.
 - **[S-22705]** **An item's course** (`Item.Course`): the shared item graph as bars, both directions stacked, from side to side of its box; at rest a line at its foot.
 - **[S-22706]** **A new list** is 300 wide and stands its rows, those in lines of three cells, or 100 of columns. Tests `ItemSharesTests`.
-- **[S-21606]** **A table's columns** (`ItemTable.Choose`, `ItemField`): in the kind's order of importance each stands only where its longest value and its
+- **[S-21606]** **A table's columns** (`ItemTable.Choose`, `ItemField`): in the kind's order of importance each stands only where the widest it can ever say ([S-24470]) and its
   title fit whole beside those before it; the first too wide ends them, so a column that stands stands in every wider table; only the name is cut, and what
   [S-21614] names, down to its title at the narrowest: a title is a fixed word and is whole. No people's initials lead: 16 cannot hold them. The room left is shared between the columns,
   the last on the right inset. Its last row is cut by the foot as a list's is. Numbers, dates and phone numbers stand right with their titles. The name is Body, every other cell Caption on
@@ -1589,8 +1589,15 @@ every list, one height a size: a larger size buys lines, never size. What stands
   410 beside a picture. Not in a card of 760 and more where the item says it under its name. The end is never cut for it. Tests `ListItemTests.S21612_`.
 - **[S-21613]** **A reading's arrow** (`ItemEnd.Arrow`) stands before its figure, secondary; one whose way is not known yet takes no room.
 - **[S-21614]** **A table's column that may be cut** (`ItemField.Least`: a mail's subject from 120, words from 160) stands from that width and grows to twice
-  it before the name grows past what it keeps and before another column comes; then the name grows, then the text to its whole, then the gaps share the rest. **A held column** (`ItemField.Hold`) is as wide as its wording whether or not a value stands in it, so none
-  comes and goes with a tick.
+  it before the name grows past what it keeps and before another column comes; then the name grows, then the text to its whole, then the gaps share the rest.
+- **[S-24470]** **A table's columns never follow its rows** (owner, 2026-12-26: "for the same widths it should not change the amount or size of the columns based on
+  the contents"): how many there are, their order and their widths come from the card's width, the settings and the type alone. `ItemTable.Columns` is handed no
+  item: a column that stands whole is as wide as the widest wording its kind can ever write in the language (`ItemField.Hold`, and the words that can stand for it,
+  `ItemField.Others`: "100%", "1,023 MB", "Not connected"), one that may be cut has its least (`ItemField.Least`), the name keeps its 120 or its kind's least however
+  short the names are, and a longer text ends in an ellipsis. A column whose rows say nothing now stands empty. So a tick, a scroll and another account move nothing,
+  at a width where one more column just fits too. The file lists' tables the same (`FolderColumns.Held`): Git by the folder being in a repository, the cloud's marks
+  in 16 without a title. Tests `ListItemTests.S24470_`, `TableColumnsTests` (every kind with a table), `--check list-draw` (every such kind drawn with short, long,
+  no and many items).
 - **[S-21607]** **A stored item size or list type a kind no longer offers** draws the nearest it does (`ItemDensities.Nearest`, `ListLayouts.Nearest`) and stays in the
   file until the user picks. A kind of one item size has no line for it.
 - **[S-22167]** **A device item without its subtitle** (`DeviceItems.Without`) says none of the facts a kind's own lines carry: its name, its end and its bar
@@ -1772,7 +1779,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   touchpad a line a notch (a touchpad's small turns add up), the keys move the cursor and the list follows it (a grid's Up
   and Down a line, Page Up/Down a page, Home/End); the first line shown is whole at the card's edge, the last turn stands
   the last at the far edge; the rows fade at the foot while more are below ([S-1281]). Tests `ItemBaseTests.S16955_`.
-- **[S-16956]** **A table's columns line up** ([S-16590] for every table): every row's columns are the same (`ItemTable.Choose`, [S-21606]).
+- **[S-16956]** **A table's columns line up** ([S-16590] for every table): every row's columns are the same (`ItemTable.Columns`, [S-21606], [S-24470]).
   Tests `ListItemTests.S21606_`.
 - **[S-16976]** **A table row's cells** (`Item.Cells`, `ItemCell`, `ItemTable.Cells`): a table whose columns past the title are
   the kind's own facts, more than the base's parts (a folder's details: size, date, type, item count, git, cloud), draws them
@@ -1857,7 +1864,7 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   those not connected.
 - **[S-22123]** Its table: Device, Battery with its bar, Status, Type, given room in that order, a battery by the
   width of "100 %" ([S-21593]); they stand Device, Status, Type, Battery, the figure at the right end as in a list's item. A narrow table keeps the battery and
-  shortens the name; the bar, Status and Type come only beside a name that stands whole (32 letters, `ItemRows.NameWhole`). "Not connected" is a Status; a
+  shortens the name; the bar, Status and Type come only beside a name of 150, some twenty letters. "Not connected" is a Status; a
   battery nobody told is "--".
 - **[S-22124]** Its small forms (`BatteryFaces`, root [S-22110]): the first device's battery with its bar and "Low", named by its type where the name has
   no room; the width is that of "100 %", never today's. A first device that shows no battery: the kind's count over its name, never a count of none.

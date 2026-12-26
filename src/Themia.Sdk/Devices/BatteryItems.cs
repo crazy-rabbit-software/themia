@@ -54,19 +54,25 @@ public static class BatteryItems
     public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden, ItemStyle style)
         => DeviceItems.Shape(hidden) with { ColumnLeast = style == ItemStyle.ColumnList ? FactFrom : ItemLayout.ColumnLeast };
 
+    /// <summary>[S-22123] What a device's name keeps in a table before more than its battery stands beside it: some twenty letters.</summary>
+    private const double NameFrom = 150;
+
     /// <summary>The table's cells, by their place in <see cref="Item.Cells"/>.</summary>
     private const int StateCell = 0, TypeCell = 1;
 
     /// <summary>
     /// [S-22123] A table's columns in the order they matter: the device, its battery, its state, its type. A name gives way to the battery alone, whether
-    /// or not that has its bar (<see cref="ItemField.Bare"/>); the others wait until it has the room of <see cref="ItemRows.NameWhole"/>.
+    /// or not that has its bar (<see cref="ItemField.Bare"/>); the others wait until it has the room of <see cref="NameFrom"/>. [S-24470] Each is as wide as
+    /// the widest of what it can say, whatever the devices are now.
     /// </summary>
-    public static IReadOnlyList<ItemField> Fields(string device, Locale locale) =>
+    /// <param name="states">Every word the state can have.</param>
+    /// <param name="types">Every word the type can have.</param>
+    public static IReadOnlyList<ItemField> Fields(string device, Locale locale, IReadOnlyList<string> states, IReadOnlyList<string> types) =>
     [
-        new(ItemPart.Title, Title: device) { Least = ItemRows.NameWhole },
-        new(ItemPart.End, Title: Strings.Get(locale, Str.WidgetsC_Power_Battery), Right: true) { Bare = double.PositiveInfinity },
-        new(ItemPart.Subtitle, StateCell, Strings.Get(locale, Str.Details_Battery_Status)),
-        new(ItemPart.Subtitle, TypeCell, Strings.Get(locale, Str.Details_Drive_Type)),
+        new(ItemPart.Title, Title: device) { Least = NameFrom },
+        new(ItemPart.End, Title: Strings.Get(locale, Str.WidgetsC_Power_Battery), Right: true) { Hold = Formatting.Percent(locale, 1), Bare = double.PositiveInfinity },
+        new(ItemPart.Subtitle, StateCell, Strings.Get(locale, Str.Details_Battery_Status)) { Others = states },
+        new(ItemPart.Subtitle, TypeCell, Strings.Get(locale, Str.Details_Drive_Type)) { Others = types },
     ];
 
     /// <summary>[S-22120] <paramref name="facts"/> as the item a list in <paramref name="style"/> draws, the parts in <paramref name="hidden"/> left out.</summary>

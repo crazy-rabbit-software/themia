@@ -48,6 +48,10 @@ public static class Formatting
         return Unit(locale, unit, LocaleFormat.Number(locale, bytes, digits));
     }
 
+    /// <summary>[S-24470] The widest <see cref="Bytes(Locale, double)"/> is written, whatever the amount: "1,023 MB".</summary>
+    public static string BytesWidest(Locale locale)
+        => Themia.Core.Time.HeldTime.Widest(Enumerable.Range(0, ByteUnits.Length).SelectMany(u => new[] { 8.8, 888, 1023 }.Select(n => Bytes(locale, n * Math.Pow(1024, u)))));
+
     /// <summary>A per-second rate, e.g. <c>1.2 MB/s</c>.</summary>
     public static string Rate(double bytesPerSecond) => Rate(Strings.Current, bytesPerSecond);
 
