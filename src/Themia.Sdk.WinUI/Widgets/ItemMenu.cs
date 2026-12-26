@@ -100,7 +100,7 @@ public interface IMenuHome
 /// of taking the process down from inside a XAML event.
 /// </para>
 /// </summary>
-public static class ItemMenu
+public static partial class ItemMenu
 {
     private const string Scope = "item-menu";
 
@@ -206,7 +206,7 @@ public static class ItemMenu
             return plain;
         }
 
-        var menu = StillParts.Flyout(new CommandBarFlyout { AlwaysExpanded = true, ShouldConstrainToRootBounds = false });
+        var menu = new BarMenu { AlwaysExpanded = true, ShouldConstrainToRootBounds = false, AreOpenCloseAnimationsEnabled = false };
         Fill(menu, list, split);
         return menu;
     }
@@ -776,6 +776,43 @@ public static class ItemMenu
         QuickCommand.Delete => Glyphs.Delete,
         _ => null,
     };
+
+    /// <summary>
+    /// [S-24598] A menu with a bar, there whole from its first picture. Its bar and its list are two windows: Windows' own slides the list out from
+    /// under the bar for a quarter of a second, the line between the two last, and moves the bar alone in as the menu opens. Neither is shown.
+    /// </summary>
+    private sealed partial class BarMenu : CommandBarFlyout
+    {
+        protected override Control CreatePresenter()
+        {
+            var presenter = base.CreatePresenter();
+            if (Under(presenter) is { } bar)
+            {
+                // Its template is made now, not as it comes on screen: by then the slide has begun.
+                bar.Style ??= Application.Current.Resources[typeof(CommandBarFlyoutCommandBar)] as Style;
+                _ = bar.ApplyTemplate(); // ignore: false where it is made already
+                if (VisualTreeHelper.GetChildrenCount(bar) > 0 && VisualTreeHelper.GetChild(bar, 0) is FrameworkElement root)
+                {
+                    foreach (var group in VisualStateManager.GetVisualStateGroups(root))
+                    {
+                        group.Transitions.Clear();
+                    }
+
+                    return presenter;
+                }
+            }
+
+            Log.Warn(Scope, "Windows' menu bar has another template than known: its list slides out");
+            return presenter;
+        }
+
+        private static CommandBarFlyoutCommandBar? Under(DependencyObject? at) => at switch
+        {
+            CommandBarFlyoutCommandBar bar => bar,
+            ContentControl { Content: DependencyObject content } => Under(content),
+            _ => null,
+        };
+    }
 
     private sealed class Subscription(Action dispose) : IDisposable
     {

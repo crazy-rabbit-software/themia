@@ -99,7 +99,8 @@ Themia.exe --render recipe <id> <out.png> [--states kind=state,..] [--scale <n>]
            # group placed, as a scene; --edit: edit mode, the placed widgets selected; no state: its "sample" preview [S-2475]
 Themia.exe --check menus <out.json> [--kinds a,b] [--png <dir>]   # every kind's right-click menus (card in use and in edit mode, one and
            # several selected, its items'), read as data and held to the one structure, PASS or FAIL; --png draws each [S-23697]
-Themia.exe --check menu-ground <outDir> [--theme light|dark]   # every way a menu is built, opened three times: its ground is there and opaque as it opens; PASS or FAIL [S-24260]
+Themia.exe --check menu-ground <outDir> [--theme light|dark]   # every way a menu is built, opened three times: its ground is there and opaque as it opens [S-24260],
+           # and nothing of it comes later than its first picture; PASS or FAIL [S-24598]
 Themia.exe --check still-parts <out.txt>   # Windows' own controls with the animations off, made before and after: nothing in them moves; PASS or FAIL [S-24265]
 Themia.exe --check type-tokens <out.txt> [--kinds a,b]   # a live card of every kind while the type settings change: nothing thrown, every text as the design has it, PASS or FAIL [S-24180]
 Themia.exe --check settings <out.txt> [--kinds a,b,look] [--pictures dir]   # every setting of every kind in every style changed to each other value on a live card: one

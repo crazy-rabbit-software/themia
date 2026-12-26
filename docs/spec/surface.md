@@ -1204,6 +1204,11 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   own ground, the opaque colour that acrylic falls back to (#2C2C2C dark, #F9F9F9 light, the window colour in high contrast), in the same
   picture as the words, and ask for no acrylic. One place: `App.xaml`. `--check menu-ground <outDir>` opens each kind three times and
   reads its ground as it opens and in its first picture, PASS or FAIL.
+- **[S-24598]** **A menu is whole in its first picture** (owner, 2026-12-26: "the context menu does not appear all at once, right now it takes
+  quite a while until the topbar divider shows up for example"): the bar of icons and the list under it are two windows, and WinUI slid the list
+  out from under the bar for a quarter of a second, their dividing line last, and the bar in by itself. A menu with a bar now opens and closes with
+  no move at all (`ItemMenu`'s `BarMenu`, the one place such a menu is built); a plain list keeps Windows' one move of the whole menu.
+  `--check menu-ground` opens each kind three times in windows of its own and compares every picture from the first to the last, PASS or FAIL.
 - **[S-1757]** A picture costs kilobytes: it is rasterized at the 16-DIP icon slot at its screen's scale, rounded up
   and at most 64 px (`MenuArtRules.RasterPixels`), and decoded once per theme and raster size into one source every
   menu line showing it shares. Explorer's SVGs carry only a viewBox, and a source given no raster size drew each

@@ -18,7 +18,8 @@ namespace Themia.App.Shell.Gallery;
 /// <summary>
 /// [S-24260] Debug only: <c>Themia.exe --check menu-ground &lt;outDir&gt; [--theme light|dark]</c>. The three ways Themia builds a menu (with a
 /// bar of icons, a plain list with a submenu, the view bar's), each opened three times off-screen: as it says it is open, before a frame
-/// of it is shown, its ground is opaque already, and so is the first picture taken of it.
+/// of it is shown, its ground is opaque already, and so is the first picture taken of it. [S-24598] In windows of its own, as on the desktop,
+/// the first picture is the last: its bar, the line under it and every entry come at once.
 /// </summary>
 internal static class MenuGroundCheck
 {
@@ -30,7 +31,8 @@ internal static class MenuGroundCheck
         "<outDir> [--theme light|dark]",
         """
         every way a menu is built (with an icon bar, a list with a submenu, the view bar's), opened three times: its ground is there
-        and opaque as it opens and in its first picture (written to <outDir>), PASS or FAIL [S-24260]
+        and opaque as it opens and in its first picture (written to <outDir>) [S-24260], and nothing of it comes later than that
+        picture [S-24598], PASS or FAIL
         """,
         RunAsync);
 
@@ -68,6 +70,15 @@ internal static class MenuGroundCheck
             {
                 for (var time = 1; time <= 3; time++)
                 {
+                    // [S-24598] Apart from the one move of a plain menu as a whole, all of it is in its first picture; a menu with a bar has none.
+                    var timed = build();
+                    report.Expect(timed is not CommandBarFlyout || !timed.AreOpenCloseAnimationsEnabled, $"{name}: a bar and its list do not move apart as they open");
+                    timed.AreOpenCloseAnimationsEnabled = false;
+                    var seen = await MenuFrames.OpenAsync(root, timed, new FlyoutShowOptions { Position = new Point(16, 16), ShowMode = FlyoutShowMode.Standard, Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft }, System.IO.Path.Combine(outDir, $"late-{name}-{time}-{tag}")).ConfigureAwait(true);
+                    report.Expect(seen.Lacked == 0 && seen.First.Equals(seen.Whole), $"{name}, opened ({time}): whole in its first picture ({seen.First:0} ms after it was asked for, {seen.Popups} popups; {string.Join("; ", seen.Steps)})");
+                    timed.Hide();
+                    _ = await RenderSettle.PopupsClosedAsync(root.XamlRoot, name).ConfigureAwait(true);
+
                     await OpenAsync(root, build(), $"{name}, opened {(time == 1 ? "first" : $"again ({time})")}", time == 1 ? System.IO.Path.Combine(outDir, $"{name}-{tag}") : null, report).ConfigureAwait(true);
                 }
             }
