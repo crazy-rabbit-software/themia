@@ -110,7 +110,7 @@ internal static partial class DeskFilesCheck
     }
 
     /// <summary>The stand-in desktop of one run: its folder, the host over it, and the steps a user takes on it.</summary>
-    private sealed class Desk : IDisposable
+    internal sealed class Desk : IDisposable
     {
         private readonly StandInDesktop _stand;
         private readonly CheckNotifyWindow _window;

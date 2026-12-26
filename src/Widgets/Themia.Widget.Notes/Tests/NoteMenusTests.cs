@@ -10,28 +10,23 @@ public sealed class NoteMenusTests
 {
     private static readonly NoteMarks None = new(false, false, false, false, 0, null);
 
-    private static readonly NoteCommand[] RowOrder =
-    [
-        NoteCommand.Bold, NoteCommand.Italic, NoteCommand.Strike, NoteCommand.Code,
-        NoteCommand.Heading, NoteCommand.Bullet, NoteCommand.Ordered, NoteCommand.Task, NoteCommand.Quote,
-    ];
-
+    /// <summary>[S-24591] (owner, 2026-12-26: "too big, i would like it to be smaller / more dense").</summary>
     [Fact]
-    public void S14772_every_format_the_toolbar_had_is_the_selections_and_stands_in_its_row()
+    public void S24591_the_selections_bar_is_the_common_formats_the_marks_and_the_paragraphs_kinds_apart()
     {
         var lines = NoteMenus.Text(NoteMenuOpening.Selected, selected: true, readOnly: false, link: false, canUndo: true, canRedo: false, None);
 
-        // The nine formats and nothing else: no clipboard, no undo, no list.
-        Assert.Equal(RowOrder, lines.Select(l => l.Format!.Value));
-        Assert.All(lines, l => Assert.Equal(NoteMenuItem.Format, l.Item));
-        Assert.Equal(Enum.GetValues<NoteCommand>().Order(), lines.Select(l => l.Format!.Value).Order());
+        Assert.Equal(
+            [NoteCommand.Bold, NoteCommand.Italic, NoteCommand.Strike, null, NoteCommand.Heading, NoteCommand.Bullet, NoteCommand.Task],
+            lines.Select(l => l.Divider ? null : l.Format));
+        Assert.All(lines.Where(l => !l.Divider), l => Assert.Equal(NoteMenuItem.Format, l.Item));
+    }
 
-        // Each in the icon row, in the row's order (the menu's rule orders them by their quick command).
-        var split = ContextMenuLayout.Split([.. lines.Select(l => MenuLine.Entry(l.Quick))]);
-        Assert.Equal(lines.Count, split.Row.Count);
-        Assert.Empty(split.List);
-        Assert.Equal(Enumerable.Range(0, lines.Count), split.Row);
-        Assert.All(lines, l => Assert.True(ContextMenuLayout.IsFormat(l.Quick!.Value)));
+    [Fact]
+    public void S24591_every_format_is_in_the_texts_menu()
+    {
+        var lines = NoteMenus.Text(NoteMenuOpening.Context, selected: true, readOnly: false, link: false, canUndo: true, canRedo: false, None);
+        Assert.Equal(Enum.GetValues<NoteCommand>().Order(), lines.Where(l => l.Format is not null).Select(l => l.Format!.Value).Order());
     }
 
     [Fact]
@@ -86,7 +81,7 @@ public sealed class NoteMenusTests
         Assert.Equal(
             [NoteCommand.Bold, NoteCommand.Heading, NoteCommand.Task],
             lines.Where(l => l.On == true).Select(l => l.Format!.Value));
-        Assert.All(lines, l => Assert.NotNull(l.On));
+        Assert.All(lines.Where(l => !l.Divider), l => Assert.NotNull(l.On));
 
         // Only the formats say whether they are in force.
         var context = NoteMenus.Text(NoteMenuOpening.Context, selected: true, readOnly: false, link: false, canUndo: false, canRedo: false, marks);

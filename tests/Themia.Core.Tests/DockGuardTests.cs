@@ -200,7 +200,8 @@ public sealed partial class DockGuardTests
     /// just opened, placed by WinUI inside the monitor's work area. These are today's; the list only
     /// shrinks. A new one is a decision (can it stay inside the surface?), not a default. Full screen
     /// covers the display ([S-23710]); the inks and nibs of a narrow scratchpad ([S-21712]) are no question and no menu, so
-    /// no shared popup holds them, and a flyout of a widget is never held inside its window ([S-1500]).
+    /// no shared popup holds them, the bar of selected text was one of ItemMenu's menus and is a popup that leaves the text its keys ([S-24591]),
+    /// and a flyout of a widget is never held inside its window ([S-1500]).
     /// </summary>
     [Fact]
     public void S21_the_popups_in_windows_of_their_own_are_the_known_ones()
@@ -209,6 +210,7 @@ public sealed partial class DockGuardTests
                 "src/Themia.App/Shell/WidgetCard.Fault.cs",
                 "src/Themia.Sdk.WinUI/Kit/FullScreen.cs",
                 "src/Themia.Sdk.WinUI/Widgets/ItemMenu.cs",
+                "src/Themia.Sdk.WinUI/Widgets/SelectionBar.cs",
                 "src/Widgets/Themia.Widget.Folder/FolderView.Commands.cs",
                 "src/Widgets/Themia.Widget.Scratchpad/ScratchpadView.Tools.cs",
             ],

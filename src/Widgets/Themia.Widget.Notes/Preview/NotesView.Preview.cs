@@ -97,19 +97,14 @@ internal sealed partial class NotesView : IWidgetPreviewState
                     break;
                 }
 
-                var at = SelectForPicture("Coffee beans");
+                SelectForPicture("Coffee beans");
                 if (state == "selection")
                 {
-                    _editor.OpenBar(at);
+                    _editor.OpenBar(null);
                 }
                 else
                 {
-                    _editor.Box.ContextFlyout?.ShowAt(_editor.Box, new FlyoutShowOptions
-                    {
-                        Position = at,
-                        ShowMode = FlyoutShowMode.Standard,
-                        Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft,
-                    });
+                    _editor.OpenMenu(null);
                 }
 
                 break;
@@ -147,21 +142,11 @@ internal sealed partial class NotesView : IWidgetPreviewState
         return ShowsText && _editor.Made;
     }
 
-    /// <summary>Select <paramref name="words"/> of the sample as the pointer would and say where it let go (the selection's end).</summary>
-    private Windows.Foundation.Point SelectForPicture(string words)
+    /// <summary>Select <paramref name="words"/> of the sample as the pointer would.</summary>
+    private void SelectForPicture(string words)
     {
         var start = SampleNote.IndexOf(words, StringComparison.Ordinal);
         _editor.Box.Focus(FocusState.Programmatic);
-
-        // A render's window is never the active one, so the text never has the keyboard there: its selection is drawn as
-        // the focused text draws it (the selection's bar takes no focus, [S-14772]).
-        _editor.Box.SelectionHighlightColorWhenNotFocused = _editor.Box.SelectionHighlightColor;
-        var range = _editor.Box.Document.Selection;
-        range.SetRange(start, start + words.Length);
-
-        range.GetRect(PointOptions.ClientCoordinates, out var rect, out _);
-        return rect.Width > 0 && rect.Height > 0
-            ? new Windows.Foundation.Point(rect.Right, rect.Bottom)
-            : new Windows.Foundation.Point(_editor.Box.ActualWidth / 2, _editor.Box.ActualHeight / 3);
+        _editor.Box.Document.Selection.SetRange(start, start + words.Length);
     }
 }

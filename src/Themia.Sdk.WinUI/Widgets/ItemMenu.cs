@@ -472,36 +472,6 @@ public static partial class ItemMenu
     private const double SearchWidth = 200;
 
     /// <summary>
-    /// [S-14772] A text selection's bar: the menu at <paramref name="at"/> of <paramref name="target"/> (down and to the
-    /// right of the pointer, [S-1748]) that comes by itself after text was selected with the pointer, so it does not take
-    /// the keyboard (<see cref="FlyoutShowMode.Transient"/>): typing goes on in the text. Returns the menu, or null when
-    /// there is nothing in it, for its owner to close when the text is typed in or clicked again.
-    /// </summary>
-    public static FlyoutBase? ShowBar(UIElement target, Point at, IEnumerable<ItemMenuEntry> entries, Action? closed = null)
-    {
-        ArgumentNullException.ThrowIfNull(target);
-
-        if (Build(entries) is not { } menu)
-        {
-            return null;
-        }
-
-        if (closed is not null)
-        {
-            menu.Closed += (_, _) => Run(closed);
-        }
-
-        Opened?.Invoke();
-        menu.ShowAt(target, new FlyoutShowOptions
-        {
-            ShowMode = FlyoutShowMode.Transient,
-            Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft,
-            Position = at,
-        });
-        return menu;
-    }
-
-    /// <summary>
     /// Give <paramref name="target"/> a menu whose entries are read fresh on every right-tap (so a
     /// "Mark as done" can follow the item's state). Dispose the result to unsubscribe — on
     /// <c>Detach</c>, or when the row is recycled.
@@ -546,15 +516,12 @@ public static partial class ItemMenu
         // [S-24265] The flyout gives its buttons a style of its own, in place of the watched one.
         StillParts.Watch(button);
 
-        var keys = entry.Shortcut is { } chord ? KeyChordText.Format(chord) : null;
-        ToolTipService.SetToolTip(button, keys is not null
-            ? Str.Shell_Menu_LabelWithShortcut.Format(("label", entry.Text), ("shortcut", keys))
-            : entry.Text);
+        ToolTipService.SetToolTip(button, Tip(entry));
         AutomationProperties.SetName(button, entry.Text);
 
-        if (keys is not null)
+        if (entry.Shortcut is { } chord)
         {
-            AutomationProperties.SetAcceleratorKey(button, keys);
+            AutomationProperties.SetAcceleratorKey(button, KeyChordText.Format(chord));
         }
 
         // [S-14772] A text format in force (the selection is bold): lit as Windows lights a checked command of its row,
@@ -568,6 +535,18 @@ public static partial class ItemMenu
 
         Wire(menu, button, entry.Action);
         return button;
+    }
+
+    /// <summary>What an icon alone says of itself: its label, with its key.</summary>
+    internal static string Tip(ItemMenuEntry entry) => entry.Shortcut is { } chord
+        ? Str.Shell_Menu_LabelWithShortcut.Format(("label", entry.Text), ("shortcut", KeyChordText.Format(chord)))
+        : entry.Text;
+
+    /// <summary>A bar command's icon as a plain glyph, never Explorer's picture of it: what stands on a colour takes its colour.</summary>
+    internal static FontIcon GlyphFor(ItemMenuEntry entry)
+    {
+        var glyph = QuickGlyph(entry.Quick) ?? entry.Glyph ?? string.Empty;
+        return Lettered(glyph) ? Letters(glyph) : new FontIcon { Glyph = glyph, FontSize = FamilyShape.Icon };
     }
 
     /// <summary>A command in the labelled list: a plain one, a toggle, or a submenu.</summary>

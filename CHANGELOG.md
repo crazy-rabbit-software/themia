@@ -113,6 +113,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 - A new Top processes widget starts as a table. The ones you have keep their look.
 - New widgets start at a smaller size: a bar is slim, and gauges, the sun, the moon and the music player no longer begin oversized. A new day calendar is taller, so a whole day fits. Widgets on your desktop keep their size.
+- The bar that opens when you select text in a note is one low row with the common formats. All formats are in the right-click menu.
+- That bar stands above the selected text or below it, never on it. It moves along while you select on, and stays open after a format.
 - In edit mode the line that leaves it is called Done, with a check mark, in every right-click menu.
 - An analog clock no longer writes the time under its dial: the hands tell it.
 - Time format, start of week and temperature unit are set on the widgets that show them, marked as a setting for all widgets.
@@ -262,6 +264,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - A widget keeps its size while you move it, and goes one grid line at a time over the whole screen. With a taskbar or a dock shown it could grow and shrink on the way, or skip a line.
 - The arrow keys move a widget past the edge of the taskbar instead of stopping there.
 - What another widget points at no longer looks as if the pointer were on it.
+- Text you select in a note stays marked while the bar or the right-click menu is open.
 - Right-click menus with icons at the top appear at once, with their line and all entries.
 - Files dragged from the Desktop folder in File Explorer onto the desktop no longer end in a message about the same destination: they get their icon where you drop them, or it moves there. The files stay as they are.
 - Ctrl+Z on the desktop takes back a file moved there by dragging, too.

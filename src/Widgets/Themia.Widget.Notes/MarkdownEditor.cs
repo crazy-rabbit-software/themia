@@ -11,6 +11,7 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Notes;
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
@@ -39,9 +40,9 @@ namespace Themia.App.Widgets;
 /// not know about can get in. An IME composition is never redrawn mid-way.
 /// </para>
 /// <para>
-/// [S-14772] The formats are the text's own menus: the selection's bar, opened at the pointer when it lets go over text it
-/// selected, and the text's menu (a right-click, Shift+F10, the Menu key), both through <see cref="ItemMenu"/> from the
-/// rules of <see cref="NoteMenus.Text"/>.
+/// [S-14772] The formats are the text's own menus: the selection's bar (<see cref="SelectionBar"/>), beside the text the pointer selected when
+/// it lets go, and the text's menu (a right-click, Shift+F10, the Menu key; <see cref="ItemMenu"/>), both from the rules of
+/// <see cref="NoteMenus.Text"/>.
 /// </para>
 /// <para>
 /// A composition, not a subclass: the view places <see cref="Box"/>, and this class owns its behaviour. The control is made when the note is
@@ -60,8 +61,11 @@ internal sealed class MarkdownEditor
 
     private readonly Dictionary<FormatKey, ITextCharacterFormat> _formats = [];
 
-    /// <summary>[S-14772] The selection's bar while it is open, so typing or a click in the text closes it.</summary>
-    private FlyoutBase? _bar;
+    /// <summary>[S-14772] The selection's bar; made with the first selection.</summary>
+    private SelectionBar? _bar;
+
+    /// <summary>[S-24592] A command of the bar runs: it stays, for the next one.</summary>
+    private bool _barRuns;
 
     private string _text = string.Empty;
     private List<NoteLine> _lines = NoteMarkdown.Parse(string.Empty);
@@ -124,6 +128,7 @@ internal sealed class MarkdownEditor
         box.Document.SetText(TextSetOptions.None, string.Empty);
 
         _box = box;
+        SelectedText.KeepShown(box);
         BuildMenu(box);
         box.IsReadOnly = _readOnly;
         ScrollViewer.SetHorizontalScrollBarVisibility(box, ScrollBarVisibility.Disabled);
@@ -162,6 +167,11 @@ internal sealed class MarkdownEditor
         Restyle();
         Box.UpdateLayout();
         PlaceHint();
+        if (Scroller is { } scroll)
+        {
+            scroll.ViewChanged -= OnTextScrolled;
+            scroll.ViewChanged += OnTextScrolled;
+        }
     }
 
     /// <summary>[S-23540] An empty note's hint stands on the line the first letter will: the control has it higher, on lines of its own.</summary>
@@ -337,6 +347,9 @@ internal sealed class MarkdownEditor
 
     private ScrollViewer? _scroller;
 
+    /// <summary>[S-24592] The bar goes with its text.</summary>
+    private void OnTextScrolled(object? sender, ScrollViewerViewChangedEventArgs args) => FollowBar();
+
     private static T? Find<T>(DependencyObject at)
         where T : DependencyObject
     {
@@ -405,6 +418,11 @@ internal sealed class MarkdownEditor
         box.RemoveHandler(UIElement.PointerReleasedEvent, _released);
         box.ContextRequested -= OnContextRequested;
         box.ContextFlyout = null;
+        if (_scroller is { } scroll)
+        {
+            scroll.ViewChanged -= OnTextScrolled;
+        }
+
         CloseBar();
     }
 
@@ -531,8 +549,12 @@ internal sealed class MarkdownEditor
 
         if (raise)
         {
-            // [S-14772] The text was typed in (or a command ran): the selection's bar has done its work.
-            CloseBar();
+            // [S-14772] The text was typed in: the selection's bar has done its work. [S-24592] After a command of its own it stays, at what is selected now.
+            if (!_barRuns)
+            {
+                CloseBar();
+            }
+
             TextEdited?.Invoke(now);
         }
     }
@@ -937,6 +959,7 @@ internal sealed class MarkdownEditor
 
         var (start, end) = Selection();
         _history.Record(_text, start, end);
+        FollowBar();
     }
 
     private static bool Down(VirtualKey key) => InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);
@@ -958,14 +981,18 @@ internal sealed class MarkdownEditor
         if (!IsModifier(args.Key))
         {
             // [S-14772] Back at the keyboard: the selection's bar goes (Escape closes it and nothing else).
-            if (_bar is not null && args.Key == VirtualKey.Escape)
+            if (_bar is { IsOpen: true } && args.Key == VirtualKey.Escape)
             {
                 args.Handled = true;
                 CloseBar();
                 return;
             }
 
-            CloseBar();
+            // [S-24592] Shift+arrows and Ctrl+A select on: it goes along.
+            if (!Selects(args.Key))
+            {
+                CloseBar();
+            }
         }
 
         if (_composing || _readOnly || (int)args.Key == ImeProcessKey)
@@ -1082,6 +1109,13 @@ internal sealed class MarkdownEditor
         }
     }
 
+    private static bool Selects(VirtualKey key) => key switch
+    {
+        VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down or VirtualKey.Home or VirtualKey.End or VirtualKey.PageUp or VirtualKey.PageDown => Down(VirtualKey.Shift),
+        VirtualKey.A => Down(VirtualKey.Control) && !Down(VirtualKey.Menu),
+        _ => false,
+    };
+
     private static bool IsModifier(VirtualKey key) => key is VirtualKey.Control or VirtualKey.LeftControl or VirtualKey.RightControl
         or VirtualKey.Shift or VirtualKey.LeftShift or VirtualKey.RightShift or VirtualKey.Menu or VirtualKey.LeftMenu or VirtualKey.RightMenu
         or VirtualKey.LeftWindows or VirtualKey.RightWindows;
@@ -1178,40 +1212,13 @@ internal sealed class MarkdownEditor
         Apply(new NoteEdit(toggled, start, end));
     }
 
-    /// <summary>
-    /// [S-14772] Focus that leaves the text for anything but a menu (the bar's own buttons may take it while they are
-    /// pressed) closes the selection's bar.
-    /// </summary>
+    /// <summary>[S-14772] Focus that leaves the text for anything but a menu closes the selection's bar.</summary>
     private void OnLostFocus(object sender, RoutedEventArgs args)
     {
-        if (_bar is null || Box.XamlRoot is not { } root)
+        if (!SelectedText.MenuHasFocus(Box))
         {
-            return;
+            CloseBar();
         }
-
-        if (FocusManager.GetFocusedElement(root) is DependencyObject focused && InPopup(root, focused))
-        {
-            return;
-        }
-
-        CloseBar();
-    }
-
-    /// <summary>Whether <paramref name="element"/> stands in one of the open popups (a menu) of <paramref name="root"/>.</summary>
-    private static bool InPopup(XamlRoot root, DependencyObject element)
-    {
-        foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(root))
-        {
-            for (var node = element; node is not null; node = VisualTreeHelper.GetParent(node))
-            {
-                if (ReferenceEquals(node, popup.Child))
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     // -----------------------------------------------------------------------------------------
@@ -1219,31 +1226,65 @@ internal sealed class MarkdownEditor
     // -----------------------------------------------------------------------------------------
 
     /// <summary>
-    /// [S-14772] Open the selection's bar at <paramref name="at"/> (a point of <see cref="Box"/>: where the pointer let go):
-    /// the formats alone, lit for what is in force at the selection, without taking the keyboard.
+    /// [S-14772] [S-24592] Open the selection's bar beside what is selected: the common formats, lit for what is in force there, the keyboard left to
+    /// the text. <paramref name="pointer"/>: where the pointer let go, a point of <see cref="Box"/>.
     /// </summary>
-    public void OpenBar(Windows.Foundation.Point at)
+    public void OpenBar(Windows.Foundation.Point? pointer)
     {
-        CloseBar();
-
-        // Closed comes later than a hide: a bar closed for this one must not forget this one when it reports.
-        FlyoutBase? shown = null;
-        shown = ItemMenu.ShowBar(Box, at, Entries(NoteMenuOpening.Selected), () =>
+        if (SelectionBox() is not { } selected)
         {
-            if (ReferenceEquals(_bar, shown))
-            {
-                _bar = null;
-            }
-        });
-        _bar = shown;
+            CloseBar();
+            return;
+        }
+
+        var entries = Entries(NoteMenuOpening.Selected).ConvertAll(entry => entry.IsSeparator ? entry : entry with { Action = () => RunFromBar(entry.Action) });
+        (_bar ??= new SelectionBar()).Show(Box, selected, entries, pointer);
     }
 
-    private void CloseBar()
+    /// <summary>[S-24592] What is selected, its look or its place changed under an open bar: it moves along, or goes with the selection.</summary>
+    private void FollowBar()
     {
-        var bar = _bar;
-        _bar = null;
-        bar?.Hide();
+        if (_bar is { IsOpen: true } && !_barRuns)
+        {
+            OpenBar(null);
+        }
     }
+
+    private void RunFromBar(Action? command)
+    {
+        _barRuns = true;
+        try
+        {
+            command?.Invoke();
+        }
+        finally
+        {
+            _barRuns = false;
+        }
+
+        // The words it stands over have moved: laid out before they are measured.
+        Box.UpdateLayout();
+        FollowBar();
+    }
+
+    /// <summary>The box round what is selected and in sight, in <see cref="Box"/>; null: nothing is.</summary>
+    private GraphBox? SelectionBox()
+    {
+        var (start, end) = Selection();
+        if (start == end)
+        {
+            return null;
+        }
+
+        // From the text's top, as the text object counts: what is in sight begins at the scroll.
+        Box.Document.Selection.GetRect(PointOptions.ClientCoordinates, out var rect, out _);
+        var padding = Box.Padding;
+        return SelectionBarPlace.InSight(
+            new GraphBox(padding.Left + rect.X, padding.Top + rect.Y - (Scroller?.VerticalOffset ?? 0), Math.Max(1, rect.Width), rect.Height),
+            new GraphBox(0, 0, Box.ActualWidth, Box.ActualHeight));
+    }
+
+    private void CloseBar() => _bar?.Hide();
 
     /// <summary>[S-14772] The text's menu (<paramref name="opening"/>) as menu entries, from the rules (<see cref="NoteMenus.Text"/>).</summary>
     private List<ItemMenuEntry> Entries(NoteMenuOpening opening)
@@ -1334,6 +1375,40 @@ internal sealed class MarkdownEditor
         box.ContextFlyout = menu;
     }
 
+    /// <summary>[S-24593] Asked for, with nothing selected: the text's menu opens at the pointer by itself, as every menu.</summary>
     private void OnContextRequested(UIElement sender, ContextRequestedEventArgs args)
-        => _menuLink = args.TryGetPosition(sender, out var at) ? LinkAt(OffsetAt(at)) : LinkAt(Selection().Start);
+    {
+        Windows.Foundation.Point? at = args.TryGetPosition(sender, out var point) ? point : null;
+        _menuLink = LinkAt(at is { } on ? OffsetAt(on) : Selection().Start);
+        args.Handled = SelectionBox() is not null;
+        if (args.Handled)
+        {
+            OpenMenu(at);
+        }
+    }
+
+    /// <summary>
+    /// [S-24593] Open the text's menu for what is selected, on a side of it (<see cref="SelectionBarPlace.MenuOf"/>), so what it acts on can be read.
+    /// <paramref name="at"/>: the pointer, if it asked.
+    /// </summary>
+    public void OpenMenu(Windows.Foundation.Point? at)
+    {
+        if (Box.ContextFlyout is not { } menu || Box.XamlRoot is not { } root || SelectionBox() is not { } selected)
+        {
+            return;
+        }
+
+        var local = new Windows.Foundation.Rect(selected.X, selected.Y, selected.Width, selected.Height);
+        var shown = Box.TransformToVisual(null).TransformBounds(local);
+        var room = SelectedText.Room(root, shown);
+        var x = Math.Clamp(at?.X ?? selected.X, 0, Box.ActualWidth);
+        var (placement, position) = SelectionBarPlace.MenuOf(new(shown.X, shown.Y, shown.Width, shown.Height), Entries(NoteMenuOpening.Context).Count, room) switch
+        {
+            MenuSide.Over => (FlyoutPlacementMode.TopEdgeAlignedLeft, new Windows.Foundation.Point(x, local.Top)),
+            MenuSide.Right => (FlyoutPlacementMode.RightEdgeAlignedTop, new Windows.Foundation.Point(local.Right + FamilySpace.S1, local.Top)),
+            MenuSide.Left => (FlyoutPlacementMode.LeftEdgeAlignedTop, new Windows.Foundation.Point(local.Left - FamilySpace.S1, local.Top)),
+            _ => (FlyoutPlacementMode.BottomEdgeAlignedLeft, new Windows.Foundation.Point(x, local.Bottom)),
+        };
+        menu.ShowAt(Box, new FlyoutShowOptions { ShowMode = FlyoutShowMode.Standard, Placement = placement, Position = position });
+    }
 }

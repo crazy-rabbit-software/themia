@@ -48,7 +48,7 @@ public enum NoteMenuItem
 /// <summary>[S-14772] How the text's menu came.</summary>
 public enum NoteMenuOpening
 {
-    /// <summary>By itself, when the pointer let go over text it selected: the selection's bar, its formats alone.</summary>
+    /// <summary>By itself, when the pointer let go over text it selected: the selection's bar, the common formats alone (<see cref="NoteMenus.Common"/>).</summary>
     Selected,
 
     /// <summary>
@@ -94,6 +94,16 @@ public static class NoteMenus
         NoteCommand.Heading, NoteCommand.Bullet, NoteCommand.Ordered, NoteCommand.Task, NoteCommand.Quote,
     ];
 
+    /// <summary>
+    /// [S-24591] The formats of the selection's bar (owner, 2026-12-26: "smaller / more dense"): the ones used most, as Word's and Notion's bars; Code,
+    /// Numbered list and Quote are the right-click menu's.
+    /// </summary>
+    public static IReadOnlyList<NoteCommand> Common { get; } =
+    [
+        NoteCommand.Bold, NoteCommand.Italic, NoteCommand.Strike,
+        NoteCommand.Heading, NoteCommand.Bullet, NoteCommand.Task,
+    ];
+
     /// <summary>A format's place in the icon row.</summary>
     public static QuickCommand Quick(NoteCommand command) => command switch
     {
@@ -134,10 +144,10 @@ public static class NoteMenus
         => leftReleased && start != end && !readOnly;
 
     /// <summary>
-    /// [S-14772] The text's menu as it opens: the formats, each lit while in force at the selection, all in the selection's
-    /// bar's row. Opened as the text's menu (<see cref="NoteMenuOpening.Context"/>), Cut, Copy and Paste come first in the
-    /// row with the marks after them, and a paragraph's kinds go to its list (each checked while in force), with Undo, Redo
-    /// and Select all: twelve icons are more than a row holds (<see cref="RowMost"/>).
+    /// [S-14772] [S-24591] The text's menu as it opens: the formats, each lit while in force at the selection. The selection's bar has the
+    /// common ones in one row, the marks and the paragraph's kinds apart. Opened as the text's menu (<see cref="NoteMenuOpening.Context"/>), Cut,
+    /// Copy and Paste come first in the row with every mark after them, and a paragraph's kinds go to its list (each checked while in force),
+    /// with Undo, Redo and Select all: twelve icons are more than a row holds.
     /// </summary>
     public static IReadOnlyList<NoteMenuLine> Text(NoteMenuOpening opening, bool selected, bool readOnly, bool link, bool canUndo, bool canRedo, NoteMarks marks)
     {
@@ -150,8 +160,13 @@ public static class NoteMenus
             lines.Add(new NoteMenuLine(NoteMenuItem.Paste, Quick: QuickCommand.Paste, Disabled: readOnly));
         }
 
-        foreach (var format in Formats)
+        foreach (var format in context ? Formats : Common)
         {
+            if (!context && lines.Count > 0 && IsMark(lines[^1].Format!.Value) && !IsMark(format))
+            {
+                lines.Add(NoteMenuLine.Separator);
+            }
+
             var row = !context || IsMark(format);
             lines.Add(new NoteMenuLine(NoteMenuItem.Format, format, row ? Quick(format) : null, Disabled: readOnly, On: IsOn(format, marks)));
         }

@@ -193,21 +193,33 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
 - **[S-14773]** **Whole lines at the foot** (WR-5: no part row): the text ends where the last line that fits does, so
   no line is cut mid-height (`NotesLayout.CutLine`, measured on the laid-out lines whenever the text or the box
   changes while it stands at its top; scrolled, the foot is left alone, so nothing moves under the reader); the lines past it are the scrolling's. (Tests `NotesLayoutTests.S14773_`.)
-- **[S-14772]** **The selection's menu at the pointer**: letting go of the left button over text it selected (a drag, a
-  double-click; not a click, which places the caret or ticks a box, [S-1358]; not in a note that cannot be typed in)
-  opens the selection's bar where the pointer let go, down and to the right of it ([S-1748]): the one menu look
-  (`ItemMenu.ShowBar`, a `CommandBarFlyout`'s icon row) with every format the toolbar had, all of which act on the
-  selection or its lines: Bold, Italic, Strikethrough, Code, Heading, Bulleted list, Numbered list, Task list, Quote
-  (`NoteMenus.Formats`), each lit while in force at the selection ([S-1359]). It takes no focus, so typing goes on in
-  the text and closes it; so do a press in the text, Escape (which does nothing else) and the focus leaving for
-  anything but a menu. A right-click in the text, Shift+F10 or the Menu key opens the text's menu (`NoteMenus.Text`,
-  Context): Cut, Copy, Paste and the marks (Bold, Italic, Strikethrough, Code) in its row, as Windows' text menus are; a
-  paragraph's kinds (checked while in force), Undo, Redo and Select all in its list, each with its key; twelve icons
-  were more than the row holds, and the command bar folded two into its list on its own, one still lit
-  (`NoteMenus.RowMost`). The keys stay (Ctrl+B, Ctrl+I, Tab, the list continuations). The formats in a menu's row are
-  `QuickCommand`s after Paste ([S-1740], `ContextMenuLayout.IsFormat`). Renders `--state selection|context` draw the
-  sample with "Coffee beans" selected and each menu open (`<png>-popup<n>.png`). (Tests `NoteMenusTests`, Core's
+- **[S-14772]** **The text's menus**: letting go of the left button over text it selected (a drag, a double-click; not a click, which places the
+  caret or ticks a box, [S-1358]; not in a note that cannot be typed in) opens the selection's bar ([S-24591], [S-24592]). It takes no focus, so
+  typing goes on in the text and closes it; so do a press in the text, Escape (which does nothing else) and the focus leaving for anything but a
+  menu. A right-click in the text, Shift+F10 or the Menu key opens the text's menu (`NoteMenus.Text`, Context, [S-24593]): Cut, Copy, Paste and the
+  marks (Bold, Italic, Strikethrough, Code) in its row, as Windows' text menus are; a paragraph's kinds (checked while in force), Undo, Redo and
+  Select all in its list, each with its key; twelve icons were more than the row holds. The keys stay (Ctrl+B, Ctrl+I, Tab, the list
+  continuations). The formats in the menu's row are `QuickCommand`s after Paste ([S-1740], `ContextMenuLayout.IsFormat`). Renders `--state
+  selection|context` draw the sample with "Coffee beans" selected and each open (`<png>-popup<n>.png`). (Tests `NoteMenusTests`, Core's
   `ContextMenuTests`.)
+- **[S-24590]** **What is selected is seen** (owner, 2026-12-26: "highlighting something in the notes widget is not possible, it does not show up as
+  highlighted"): marked in the accent as long as the user is at it, also while the selection's bar or the text's menu is open; once the keys are
+  elsewhere nothing stays marked. The bar had been a flyout, which took the keys from the text the moment the button was let go, and Windows' box
+  draws no selection without them (`SelectedText`, for the menu, which does take them).
+  In every text box the mark is the accent, or its first darker shade on which Windows' white selected words are read
+  (`DesignLook.SelectedTextShade`: a yellow or a pale blue accent hid them). There is no highlighter format: Markdown has none.
+- **[S-24591]** **The selection's bar is one low row** (owner, 2026-12-26: "too big, i would like it to be smaller / more dense"): 24 buttons on a
+  sheet of 34, the common formats alone, as Word's and Notion's bars: Bold, Italic, Strikethrough, then Heading, Bulleted list and Task list
+  (`NoteMenus.Common`), each with its tip, lit in the accent while in force at the selection ([S-1359]). Code, Numbered list and Quote are the text's
+  menu's. (`SelectionBar`, a popup of its own that never takes the keys.)
+- **[S-24592]** **The bar never covers what is selected** (owner, 2026-12-26: "place it in a way that it is not placed above the text that is
+  highlighted"): it stands 8 over the selection's first line, else 8 under its last, else beside it, inside the display's work area, and on the
+  next of these where the pointer is on the first, whose next click is the text's; where no side has room there is none (`SelectionBarPlace`, Core
+  tests). It goes along as the selection changes (Shift with the arrows, Ctrl+A), after a format of its own, which leaves it open for the next one,
+  and as the text scrolls; what is scrolled away takes no part. Seen by `--check text-selection`.
+- **[S-24593]** **The text's menu leaves the selection to be read**: with something selected it opens under the selection at the pointer; where
+  it has no room there, over it, or beside it (`SelectionBarPlace.MenuOf`: Windows drops the menu's list from its bar where that has room, over the
+  selection onto it), never on it. With nothing selected it opens at the pointer, as every menu.
 
 Needs a manual pass: full screen on a live desktop ([S-23715]: typing, Escape, the picker and the selection's bar over it, Alt+Tab, an input
 method); the widget on a live desktop ([S-128]..[S-130], [S-1346], [S-1347], [S-1349],

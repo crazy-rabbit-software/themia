@@ -66,6 +66,7 @@ internal static partial class RenderCommands
         FamilyCheckRender.Command,
         InlineCheckRender.Command,
         StillTextCheck.Command,
+        TextSelectionCheck.Command,
         FullViewCheck.Command,
         ListDrawCheck.Command,
         HeadFoldCheck.Command,
