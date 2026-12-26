@@ -24,6 +24,9 @@ internal static class ClockPicker
     /// <summary>Where the page keeps which tile of the row keyed <paramref name="key"/> is being set.</summary>
     public static string PartKey(string key) => key + "#part";
 
+    /// <summary>[S-24011] Where the page keeps where the other end of the row's span stood as its dial opened.</summary>
+    public static string SpanKey(string key) => key + "#span";
+
     public static FrameworkElement Of(IInputPage page, PageRow row, double width)
     {
         var moment = row.Moment!;
@@ -37,7 +40,7 @@ internal static class ClockPicker
 
         var tiles = P.MomentDialLeast + Fluent.Space6;
         var beside = width >= tiles + P.MomentDialLeast;
-        var face = new ClockFace(beside ? Math.Min(P.MomentDial, width - tiles) : Math.Min(P.MomentDial, width), use24)
+        var face = new ClockFace(beside ? Math.Min(P.MomentDial, width - tiles) : Math.Min(P.MomentDial, width), use24, moment.Step)
         {
             IsEnabled = enabled,
             Opacity = enabled ? 1 : P.GreyedOpacity,
@@ -81,7 +84,22 @@ internal static class ClockPicker
             Say();
         }
 
-        void Keep(TimeOnly picked) => Do(() => moment.Set(moment.Parts == MomentParts.Both ? moment.Date : null, picked));
+        void Keep(TimeOnly picked) => Do(() =>
+        {
+            void Store() => moment.Set(moment.Parts == MomentParts.Both ? moment.Date : null, picked);
+            if (moment.Span is not { } span)
+            {
+                Store();
+            }
+            else if (picked != moment.Time)
+            {
+                page.Typed[SpanKey(row.Key)] = span.Pick(page.Typed.GetValueOrDefault(SpanKey(row.Key)), Store);
+
+                // The hand goes to what was kept: a time its span has no room for is not.
+                time = span.Read().Time;
+                Say();
+            }
+        });
 
         void Half(bool afternoon)
         {

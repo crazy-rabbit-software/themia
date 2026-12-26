@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Themia.Core.Diagnostics;
@@ -48,6 +49,33 @@ public sealed class LenientEnumConverter<T> : JsonConverter<T>
         ArgumentNullException.ThrowIfNull(writer);
         var name = value.ToString();
         writer.WriteStringValue(char.ToLowerInvariant(name[0]) + name[1..]);
+    }
+}
+
+/// <summary>
+/// [S-563] A time of day as "08:00". Anything else is <see cref="TimeOnly.MaxValue"/>, which no full minute is: the config's repair sees it and says so.
+/// </summary>
+public sealed class LenientTimeConverter : JsonConverter<TimeOnly>
+{
+    private const string Written = "HH:mm";
+
+    public override TimeOnly Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        var wire = reader.TokenType == JsonTokenType.String ? reader.GetString() : null;
+        if (TimeOnly.TryParseExact(wire, Written, CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
+        {
+            return time;
+        }
+
+        LenientJson.Unknown("time of day", wire ?? reader.TokenType.ToString());
+        reader.Skip();
+        return TimeOnly.MaxValue;
+    }
+
+    public override void Write(Utf8JsonWriter writer, TimeOnly value, JsonSerializerOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WriteStringValue(value.ToString(Written, CultureInfo.InvariantCulture));
     }
 }
 

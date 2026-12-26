@@ -1794,8 +1794,8 @@
           "config": {
             "kind": "calendarWeek",
             "style": "hours",
-            "fromHour": 8,
-            "toHour": 24,
+            "dayStarts": "08:00",
+            "dayEnds": "00:00",
             "weekFrom": "week",
             "accountIds": [],
             "calendars": {},

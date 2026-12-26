@@ -218,6 +218,21 @@ public sealed class WidgetMenuLines
         return SettingsMoment.TimeOfDay(text, text, glyph, time, Saved(set));
     }
 
+    /// <summary>
+    /// [S-24011] The two ends of a span of the day, a time each on the one dial. <paramref name="read"/> is the span as it holds, <paramref name="from"/> and
+    /// <paramref name="to"/> set an end and take the other along where the span needs it, <paramref name="restore"/> writes both ends as they are.
+    /// </summary>
+    public (SettingsMoment From, SettingsMoment To) Span((string? Glyph, string Text) start, (string? Glyph, string Text) end, Func<(TimeOnly From, TimeOnly To)> read,
+        Action<TimeOnly> from, Action<TimeOnly> to, Action<TimeOnly, TimeOnly> restore, int step)
+    {
+        ArgumentNullException.ThrowIfNull(read);
+        ArgumentNullException.ThrowIfNull(restore);
+        var now = read();
+        return (
+            Time(start.Glyph, start.Text, now.From, from) with { Step = step, Span = new MomentSpan(read, was => restore(read().From, was)) },
+            Time(end.Glyph, end.Text, now.To, to) with { Step = step, Span = new MomentSpan(() => (read().To, read().From), was => restore(was, read().To)) });
+    }
+
     /// <summary>[S-20124] A day and a time of it, one moment in one row (<see cref="Date"/> and <see cref="Time"/> at once).</summary>
     public SettingsMoment Moment(string? glyph, string text, DateTime? moment, Action<DateTime> set)
     {

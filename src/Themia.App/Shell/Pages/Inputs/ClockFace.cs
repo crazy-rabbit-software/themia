@@ -30,6 +30,7 @@ internal sealed partial class ClockFace : ContentControl
 
     private readonly double _size;
     private readonly bool _use24;
+    private readonly int _step;
     private readonly Canvas _canvas;
     private readonly Line _hand = new() { StrokeThickness = FamilyShape.Stroke };
     private readonly Ellipse _handle = new();
@@ -43,9 +44,9 @@ internal sealed partial class ClockFace : ContentControl
     private Point? _pressed;
     private bool _dragged;
 
-    public ClockFace(double size, bool use24)
+    public ClockFace(double size, bool use24, int step = 1)
     {
-        (_size, _use24) = (size, use24);
+        (_size, _use24, _step) = (size, use24, step);
         (Width, Height) = (size, size);
         FlowDirection = FlowDirection.LeftToRight;
         IsTabStop = true;
@@ -134,7 +135,7 @@ internal sealed partial class ClockFace : ContentControl
 
         _numbers.Clear();
         var box = ClockDial.Handle(_size);
-        foreach (var value in ClockDial.Numbers(_part, _use24, pm))
+        foreach (var value in ClockDial.Numbers(_part, _use24, pm, _step))
         {
             var inner = _part == DialPart.Hour && ClockDial.IsInner(value, _use24);
             var words = Fluent.Text(inner ? FamilyType.Caption : FamilyType.Body);
@@ -158,7 +159,7 @@ internal sealed partial class ClockFace : ContentControl
 
     private void Set(Point at)
     {
-        if (ClockDial.Read(_part, at.X, at.Y, _size, _use24, _time is { Hour: >= 12 }, fives: !_dragged) is { } value)
+        if (ClockDial.Read(_part, at.X, at.Y, _size, _use24, _time is { Hour: >= 12 }, fives: !_dragged, _step) is { } value)
         {
             Show(_part, _part == DialPart.Hour ? MomentEntry.WithHour(_time, value) : MomentEntry.WithMinute(_time, value));
             Moved?.Invoke(_time!.Value);
@@ -232,7 +233,7 @@ internal sealed partial class ClockFace : ContentControl
         };
         if (way != 0)
         {
-            var time = ClockDial.Step(_time ?? TimeOnly.MinValue, _part, way, far);
+            var time = ClockDial.Step(_time ?? TimeOnly.MinValue, _part, way, far, _step);
             Show(_part, time);
             Moved?.Invoke(time);
             Kept?.Invoke(time, false);

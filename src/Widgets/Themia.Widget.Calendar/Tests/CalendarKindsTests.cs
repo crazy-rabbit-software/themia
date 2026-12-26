@@ -88,10 +88,10 @@ public sealed class CalendarKindsTests
     public void S22921_S23340_the_week_has_names_or_is_blocks_and_the_day_has_no_style()
     {
         var module = new CalendarWeekModule().Descriptor;
-        Assert.Equal((WeekStyle.Hours, new DayHours(8, 24)), (new CalendarWeekConfig().Style, new CalendarWeekConfig().Hours));
-        var week = new CalendarWeekConfig { Style = WeekStyle.Blocks, FromHour = 6, ToHour = 20, Days = ["mon", "tue"] };
+        Assert.Equal((WeekStyle.Hours, new DayHours(new TimeOnly(8, 0), TimeOnly.MinValue)), (new CalendarWeekConfig().Style, new CalendarWeekConfig().Hours));
+        var week = new CalendarWeekConfig { Style = WeekStyle.Blocks, DayStarts = new TimeOnly(6, 30), DayEnds = new TimeOnly(20, 0), Days = ["mon", "tue"] };
         var copy = Assert.IsType<CalendarWeekConfig>(week.Clone());
-        Assert.Equal((WeekStyle.Blocks, new DayHours(6, 20), 0b110), (copy.Style, copy.Hours, copy.ShownDays));
+        Assert.Equal((WeekStyle.Blocks, new DayHours(new TimeOnly(6, 30), new TimeOnly(20, 0)), 0b110), (copy.Style, copy.Hours, copy.ShownDays));
         week.ShownDays = 0; // the last day stays
         Assert.Equal(0b110, week.ShownDays);
         week.ShownDays = Themia.Core.Widgets.AlarmDays.Every;

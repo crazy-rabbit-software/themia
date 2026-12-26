@@ -2640,6 +2640,9 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   them the dial (`ClockFace`; geometry `ClockDial`) that sets the tile chosen. The hours stand on one ring, on a 24-hour clock 1 to 12 outside and 13 to 00
   inside; an hour let go goes on to the minutes, a tile goes back. A press takes the number nearest it, a drag any minute; letting go stores, once.
   Any time is still typed in the row's box. Shut and opened again it starts at the hour. Left to right in every language. Tests `SettingsInputTests.S23310_`.
+- **[S-24011]** **A dial can go by a step, and two times can be the ends of a span** (`SettingsMoment.Step`, `.Span`; `WidgetMenuLines.Span`): by the quarter of an hour it has four minutes, pressed,
+  dragged and by keys. An end that takes the other along moves it from where it stood as the dial opened, not from where the last touch left it (`MomentSpan.Pick`): six, then PM, sets six in the
+  evening and leaves the start alone. The hand goes to the time that was kept. Tests `SettingsInputTests.S24011_`, the calendar's `CalendarMenuTests.S24012_`.
 - **[S-23311]** **The dial's keys**: the arrows one hour or minute on or back, Page Up and Page Down half a day or five minutes, each hand round by
   itself; Enter goes from the hour to the minutes. Tests `SettingsInputTests.S23311_`.
 - **[S-23312]** **The date picker fills its card, and its title goes up** (owner, 2026-12-25: "the date picker should fill up more of the space, optionally show

@@ -27,10 +27,13 @@ public static class ClockDial
     /// <summary>Whether an hour stands on the inner ring: the afternoon and midnight of a 24-hour clock.</summary>
     public static bool IsInner(int hour, bool use24) => use24 && (hour is 0 or > 12);
 
-    /// <summary>The numbers written on the dial: its hours, or every fifth minute.</summary>
-    public static IReadOnlyList<int> Numbers(DialPart part, bool use24, bool pm) => part == DialPart.Minute
-        ? [.. Enumerable.Range(0, Marks).Select(static i => i * 60 / Marks)]
+    /// <summary>The numbers written on the dial: its hours, or every fifth minute (every <paramref name="step"/> where that is more, [S-24011]).</summary>
+    public static IReadOnlyList<int> Numbers(DialPart part, bool use24, bool pm, int step = 1) => part == DialPart.Minute
+        ? [.. Enumerable.Range(0, 60 / Far(step)).Select(i => i * Far(step))]
         : [.. Enumerable.Range(use24 || !pm ? 0 : Marks, use24 ? 2 * Marks : Marks)];
+
+    /// <summary>The minutes from one number to the next, and those a far key moves.</summary>
+    private static int Far(int step) => Math.Max(60 / Marks, step);
 
     /// <summary>Where a value's middle stands.</summary>
     public static (double X, double Y) At(DialPart part, int value, bool use24, double size)
@@ -42,10 +45,10 @@ public static class ClockDial
     }
 
     /// <summary>
-    /// The value under a point. <paramref name="fives"/>: a minute pressed is the number nearest it; dragged, any minute. Null in the dial's middle,
-    /// where a point says no direction.
+    /// The value under a point. <paramref name="fives"/>: a minute pressed is the number nearest it; dragged, any minute that is a
+    /// <paramref name="step"/>. Null in the dial's middle, where a point says no direction.
     /// </summary>
-    public static int? Read(DialPart part, double x, double y, double size, bool use24, bool pm, bool fives)
+    public static int? Read(DialPart part, double x, double y, double size, bool use24, bool pm, bool fives, int step = 1)
     {
         var (dx, dy) = (x - (size / 2), (size / 2) - y);
         var away = Math.Sqrt((dx * dx) + (dy * dy));
@@ -57,7 +60,8 @@ public static class ClockDial
         var turn = (Math.Atan2(dx, dy) / Math.Tau) + 1;
         if (part == DialPart.Minute)
         {
-            return fives ? (int)Math.Round(turn * Marks) % Marks * (60 / Marks) : (int)Math.Round(turn * 60) % 60;
+            var every = fives ? Far(step) : step;
+            return (int)Math.Round(turn * 60 / every) % (60 / every) * every;
         }
 
         var hour = (int)Math.Round(turn * Marks) % Marks;
@@ -76,8 +80,8 @@ public static class ClockDial
         };
     }
 
-    /// <summary>The time a key moves to: one hour or minute on or back, or (<paramref name="far"/>) half a day or five minutes. Hours and minutes go round, each alone.</summary>
-    public static TimeOnly Step(TimeOnly held, DialPart part, int way, bool far) => part == DialPart.Hour
+    /// <summary>The time a key moves to: one hour or minute on or back, or (<paramref name="far"/>) half a day or five minutes, a minute's moves never under <paramref name="step"/>. Hours and minutes go round, each alone.</summary>
+    public static TimeOnly Step(TimeOnly held, DialPart part, int way, bool far, int step = 1) => part == DialPart.Hour
         ? new TimeOnly((held.Hour + (way * (far ? Marks : 1)) + 24) % 24, held.Minute)
-        : new TimeOnly(held.Hour, (held.Minute + (way * (far ? 60 / Marks : 1)) + 60) % 60);
+        : new TimeOnly(held.Hour, (held.Minute + (way * (far ? Far(step) : step)) + 60) % 60);
 }

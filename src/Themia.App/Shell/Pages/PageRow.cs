@@ -196,7 +196,7 @@ internal sealed record PageEdit(string Placeholder, string Initial, Action<strin
 internal sealed record PageSteps(IReadOnlyList<string> Texts, int At, Action<int> Pick);
 
 /// <summary>[S-20124] A moment's parts, what it holds, what a pick or a typed one does, and whether an emptied box clears it.</summary>
-internal sealed record PageMoment(MomentParts Parts, DateOnly? Date, TimeOnly? Time, Action<DateOnly?, TimeOnly?> Set, bool AllowEmpty);
+internal sealed record PageMoment(MomentParts Parts, DateOnly? Date, TimeOnly? Time, Action<DateOnly?, TimeOnly?> Set, bool AllowEmpty, int Step, MomentSpan? Span);
 
 /// <summary>
 /// [S-2351] An "are you sure?" asked in place, in the card of what asks it: the question, the words of the button that
