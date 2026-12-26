@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
+using Themia.App.Shell.Motion;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Settings;
@@ -172,7 +173,7 @@ internal sealed partial class ScratchpadView
     private void OpenChoices(FrameworkElement at, PadTool tool, int count)
     {
         var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S1 };
-        var flyout = new Flyout { Content = line, Placement = FlyoutPlacementMode.Top, ShouldConstrainToRootBounds = false };
+        var flyout = StillParts.Flyout(new Flyout { Content = line, Placement = FlyoutPlacementMode.Top, ShouldConstrainToRootBounds = false });
 
         // [S-3727] The popup is outside the tree that carries Themia's theme: without this it takes Windows'.
         flyout.FlyoutPresenterStyle = new Style(typeof(FlyoutPresenter)) { Setters = { new Setter(RequestedThemeProperty, ActualTheme) } };

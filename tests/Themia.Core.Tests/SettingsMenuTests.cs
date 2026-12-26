@@ -477,6 +477,38 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
+    public void S24264_the_animations_switch_is_on_first_in_motion_and_greys_the_rest_while_off()
+    {
+        var host = new FakeHost();
+        var toggle = Assert.IsType<SettingsToggle>(At<SettingsSubmenu>(host, "motion").Lines[0]);
+        Assert.Equal(("motion/animations", true), (toggle.Key, toggle.On));
+
+        toggle.Set(false);
+
+        Assert.False(host.State.Design.Animations);
+        var lines = At<SettingsSubmenu>(host, "motion").Lines;
+        Assert.False(lines[0].Disabled);
+        Assert.All(lines.Skip(1), l => Assert.Equal((true, Str.Shell_Motion_OffAbove.Text()), (l.Disabled, l.Why)));
+
+        // Off in Windows too: that is what the user has to change first.
+        host.AnimationsEnabled = false;
+        Assert.All(At<SettingsSubmenu>(host, "motion").Lines, l => Assert.Equal((true, Str.Shell_Motion_AnimationsOff.Text()), (l.Disabled, l.Why)));
+    }
+
+    [Fact]
+    public void S24264_no_style_changes_the_animations_and_they_are_on_by_default()
+    {
+        var design = new DesignState { Animations = false };
+        foreach (var preset in Enum.GetValues<DesignPresetId>())
+        {
+            DesignPresets.Apply(design, preset);
+            Assert.False(design.Animations);
+        }
+
+        Assert.True(new DesignState().Animations);
+    }
+
+    [Fact]
     public void S6334_motion_holds_the_smooth_graphs_switch_off_by_default_and_stores_it()
     {
         var host = new FakeHost();

@@ -106,14 +106,16 @@ internal sealed partial class DesktopWindow
             Spacing = Fluent.Space2,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Bottom,
-
+        };
+        if (Motion.SystemMotion.AnimationsEnabled)
+        {
             // Windows' own motion: a new notice fades in where it lands and the rest make room.
-            ChildrenTransitions =
-            {
+            layer.ChildrenTransitions =
+            [
                 new EntranceThemeTransition { FromHorizontalOffset = 0, FromVerticalOffset = 0 },
                 new RepositionThemeTransition(),
-            },
-        };
+            ];
+        }
 
         // Last, so notices sit over the widgets, the view bar and the edit bar.
         UiLanguage.ApplyFlow(layer);

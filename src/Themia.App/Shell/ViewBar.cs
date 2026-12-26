@@ -990,7 +990,7 @@ internal sealed partial class ViewBar : Grid
         ArgumentNullException.ThrowIfNull(views);
         ArgumentNullException.ThrowIfNull(show);
 
-        var menu = new MenuFlyout { MenuFlyoutPresenterStyle = MenuStyle(maxHeight) };
+        var menu = Motion.StillParts.Flyout(new MenuFlyout { MenuFlyoutPresenterStyle = MenuStyle(maxHeight) });
         var ticks = views.Any(v => v.Shown);
         var names = views.Select(v => v.Name).ToList();
         MenuFlyoutItem? shown = null;
@@ -1036,7 +1036,7 @@ internal sealed partial class ViewBar : Grid
             menu.Opened += (_, _) =>
             {
                 current.Focus(FocusState.Programmatic);
-                current.StartBringIntoView();
+                Motion.SystemMotion.Reveal(current);
             };
         }
 

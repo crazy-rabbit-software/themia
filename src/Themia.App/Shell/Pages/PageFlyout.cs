@@ -253,7 +253,10 @@ internal sealed partial class PageFlyout : Grid
     }
 
     /// <summary>[S-2347] [S-23621] Whether the page moves: glides, its rainbow, its confetti (Windows' animation effects on); a render's stands still.</summary>
-    public bool Glides { get; init; } = Motion.SystemMotion.AnimationsEnabled;
+    public bool Glides => Held ?? Motion.SystemMotion.AnimationsEnabled;
+
+    /// <summary>Renders: whether it moves, whatever the switches say.</summary>
+    internal bool? Held { get; init; }
 
     /// <summary>[S-2347] The next step of the glide.</summary>
     private void GlideOn()

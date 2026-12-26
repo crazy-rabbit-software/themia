@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Themia.App.Shell.Motion;
 using Themia.App.Widgets;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
@@ -291,7 +292,7 @@ public sealed partial class RowBlock : Grid, IInked, IRuledRow
             _ring.BorderBrush = Family.Brush(value ? ColourRole.Accent : ColourRole.Clear);
             if (value)
             {
-                StartBringIntoView();
+                SystemMotion.Reveal(this);
             }
         }
     }

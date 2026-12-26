@@ -128,7 +128,8 @@
     "transitionAnimationMs": 500,
     "unlockAnimation": "Scale",
     "unlockAnimationMs": 500,
-    "smoothGraphs": false
+    "smoothGraphs": false,
+    "animations": true
   },
   "preferences": {
     "language": "System",

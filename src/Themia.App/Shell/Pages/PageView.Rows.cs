@@ -144,7 +144,7 @@ internal sealed partial class PageView
         };
         if (row.Busy)
         {
-            panel.Children.Add(new ProgressRing { IsActive = true, Width = Fluent.IconSize, Height = Fluent.IconSize });
+            panel.Children.Add(new BusyMark());
         }
 
         panel.Children.Add(words);

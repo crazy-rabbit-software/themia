@@ -527,6 +527,12 @@ public sealed partial class DesignState
     /// </summary>
     public bool SmoothGraphs { get; set; }
 
+    /// <summary>
+    /// [S-24264] Whether anything of Themia moves; off, nothing does, whatever the other motion settings say. The user's own choice,
+    /// never a style preset's.
+    /// </summary>
+    public bool Animations { get; set; } = true;
+
     public DesignState Clone() => new()
     {
         Theme = Theme,
@@ -551,6 +557,7 @@ public sealed partial class DesignState
         UnlockAnimation = UnlockAnimation,
         UnlockAnimationMs = UnlockAnimationMs,
         SmoothGraphs = SmoothGraphs,
+        Animations = Animations,
     };
 }
 

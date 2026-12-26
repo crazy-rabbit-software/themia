@@ -11,6 +11,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Added
 
+- Appearance, Motion: one switch turns all animations off. Then nothing in Themia moves by itself.
 - Where widgets are paused and you can see the desktop, a small line says so, for example while you present.
 - Settings, Data: Themia says what it does with your data. It never collects usage data and never sends any data to us.
 - The processor temperature is read from LibreHardwareMonitor too, beside Core Temp and HWiNFO: turn on Options, Remote web server, Run in that program.

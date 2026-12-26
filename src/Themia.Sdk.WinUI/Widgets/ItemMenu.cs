@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Themia.App.Shell.Motion;
 using Themia.App.Shell;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
@@ -195,12 +196,12 @@ public static class ItemMenu
         {
             // [S-1500] Said rather than left to the default: a widget's menu is always a popup of its
             // own, which the framework keeps in the display's work area.
-            var plain = new MenuFlyout { ShouldConstrainToRootBounds = false };
+            var plain = StillParts.Flyout(new MenuFlyout { ShouldConstrainToRootBounds = false });
             FillList(plain.Items, list, split);
             return plain;
         }
 
-        var menu = new CommandBarFlyout { AlwaysExpanded = true, ShouldConstrainToRootBounds = false };
+        var menu = StillParts.Flyout(new CommandBarFlyout { AlwaysExpanded = true, ShouldConstrainToRootBounds = false });
         Fill(menu, list, split);
         return menu;
     }
@@ -441,6 +442,9 @@ public static class ItemMenu
             LabelPosition = CommandBarLabelPosition.Collapsed,
         };
 
+        // [S-24265] The flyout gives its buttons a style of its own, in place of the watched one.
+        StillParts.Watch(button);
+
         var keys = entry.Shortcut is { } chord ? KeyChordText.Format(chord) : null;
         ToolTipService.SetToolTip(button, keys is not null
             ? Str.Shell_Menu_LabelWithShortcut.Format(("label", entry.Text), ("shortcut", keys))
@@ -471,6 +475,7 @@ public static class ItemMenu
         // [S-12952] One leading column: a toggle is a plain button whose mark is its icon, never an
         // AppBarToggleButton (the overflow then adds a check column beside the icons).
         var button = new AppBarButton { Label = entry.Text, IsEnabled = !entry.Disabled };
+        StillParts.Watch(button);
         if (entry.Checked is not null)
         {
             if (MarkIcon(entry) is { } mark)

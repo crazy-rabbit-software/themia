@@ -145,6 +145,10 @@ public partial class App : Application
         Shell.Gallery.RenderLanguage.Apply(commandLine);
 #endif
 
+        // [S-24265] Windows' own controls stand still too where the user turned the animations off, from the first one made. Here, not in the
+        // constructor: the app's resources cannot be read there yet, and the process ends without a word.
+        Shell.Motion.StillParts.Install(Resources);
+
         // [S-69] A render or check runs instead of the app, never alongside it: no state file, no single-instance
         // hand-off, so it can draw while the user's own copy keeps running, over a demo state that is never saved.
         // [S-11854] A Release build has the add page's check alone.

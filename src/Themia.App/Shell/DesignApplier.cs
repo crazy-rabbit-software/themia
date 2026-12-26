@@ -171,8 +171,11 @@ internal static class DesignApplier
                 }
             }
 
-            // [S-6334] Smooth graphs: every graph on screen is drawn again where it changed ([S-23521]).
-            FamilyMotion.Set(design.SmoothGraphs);
+            // [S-24264] The user's animations switch, before anything that moves is asked for.
+            Motion.SystemMotion.Want(design.Animations);
+
+            // [S-6334] Smooth graphs: every graph on screen is drawn again where it changed ([S-23521]); off with the animations.
+            FamilyMotion.Set(design.SmoothGraphs && design.Animations);
 
             // [S-6510] The app-wide item layer, for an item painted before it stands in a card.
             Widgets.ItemPalette.App.Apply(design.ItemBackground ?? new FillChoice(), ItemLook.TextColour(design, null), dark, _tokens);

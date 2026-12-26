@@ -31,6 +31,7 @@ internal static partial class EditBarRender
             ("blur-off", a + "/theme/blur", true, d => d.BlurBehind = false),
             ("vibrant-items", a + "/surfaces/innerSurface", true, Vibrant),
             ("motion-none", SettingsMenu.Keys.Motion + "/unlock/style", true, d => d.IntroAnimation = IntroAnimation.None),
+            ("animations-off", SettingsMenu.Keys.Motion + "/smoothGraphs", true, d => d.Animations = false),
             ("motion-off", SettingsMenu.Keys.Motion + "/smoothGraphs", false, _ => { }),
         ];
         foreach (var (name, key, animations, shape) in cases)

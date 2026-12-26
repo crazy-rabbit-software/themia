@@ -91,6 +91,7 @@ Themia.exe --render recipe <id> <out.png> [--states kind=state,..] [--scale <n>]
 Themia.exe --check menus <out.json> [--kinds a,b] [--png <dir>]   # every kind's right-click menus (card in use and in edit mode, one and
            # several selected, its items'), read as data and held to the one structure, PASS or FAIL; --png draws each [S-23697]
 Themia.exe --check menu-ground <outDir> [--theme light|dark]   # every way a menu is built, opened three times: its ground is there and opaque as it opens; PASS or FAIL [S-24260]
+Themia.exe --check still-parts <out.txt>   # Windows' own controls with the animations off, made before and after: nothing in them moves; PASS or FAIL [S-24265]
 Themia.exe --check type-tokens <out.txt> [--kinds a,b]   # a live card of every kind while the type settings change: nothing thrown, every text as the design has it, PASS or FAIL [S-24180]
 Themia.exe --check inline <out.txt> [--kinds a,b]   # every widget's inline box (add row, rename, title, search) open over its rest
            # state at min, natural and max: a finding per part that moved, grew or went; FAIL on any [S-13950]

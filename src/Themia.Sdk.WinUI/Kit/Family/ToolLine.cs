@@ -295,14 +295,8 @@ public sealed partial class ToolLine : Grid, IInked
         return icon;
     }
 
-    /// <summary>[S-6710] The busy ring: 16, while a fetch is out.</summary>
-    public static ProgressRing Busy() => new()
-    {
-        Width = FamilyShape.Icon,
-        Height = FamilyShape.Icon,
-        IsActive = true,
-        VerticalAlignment = VerticalAlignment.Center,
-    };
+    /// <summary>[S-6710] The busy mark: 16, while a fetch is out.</summary>
+    public static BusyMark Busy() => new();
 
     /// <summary>[S-6710] An informing label (an age, "by CPU"): Caption, secondary, the first part to give way.</summary>
     public static TextBlock Note(string text) => Family.Text(FamilyType.Caption, ColourRole.TextSecondary, text);

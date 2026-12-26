@@ -19,6 +19,7 @@ using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
 using Windows.System;
 using G = Themia.Sdk.Kit.ShellMetrics.WidgetGallery;
+using Themia.App.Shell.Motion;
 
 namespace Themia.App.Shell;
 
@@ -376,7 +377,7 @@ internal sealed partial class WidgetGalleryView
     /// <summary>[S-16745] The widgets a section may take: the ones no tab places yet first, then every tab's own.</summary>
     private void AddMenu(FrameworkElement at, CuratedSlot section)
     {
-        var menu = new MenuFlyout();
+        var menu = StillParts.Flyout(new MenuFlyout());
         var placed = CuratedLayouts.Placed(_categories.Select(CuratedOf).OfType<CuratedLayout>());
         var pieces = _categories.SelectMany(c => c.Pieces).Where(p => !p.Least && p.Pick is not null).DistinctBy(p => Curated(p).Identity).ToList();
         var loose = new MenuFlyoutSubItem { Text = Str.WidgetGallery_EditNotPlaced.Text() };

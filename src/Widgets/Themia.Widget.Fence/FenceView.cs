@@ -68,7 +68,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     /// empty fence's room stands under it as whole rows (WR-1, WR-5), as a list's empty sentence is its first row.
     /// </summary>
     /// <summary>[S-24102] Turns beside "Searching…" while the fence's own search is out.</summary>
-    private readonly ProgressRing _looking = ToolLine.Busy();
+    private readonly BusyMark _looking = ToolLine.Busy();
 
     private readonly Border _emptyRow = new() { VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false };
 

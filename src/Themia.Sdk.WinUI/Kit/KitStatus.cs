@@ -26,7 +26,7 @@ public sealed partial class KitStatus : StackPanel
 {
     private readonly IWidgetHost _host;
     private readonly FontIcon _problem;
-    private readonly ProgressRing _ring;
+    private readonly BusyMark _ring;
 
     private bool _offersAccounts;
 

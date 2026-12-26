@@ -158,6 +158,9 @@ public static class DesignText
             case "smoothgraphs" when OnOff(value) is { } smooth:
                 d.SmoothGraphs = smooth;
                 return true;
+            case "animations" when OnOff(value) is { } moves:
+                d.Animations = moves;
+                return true;
             case "material" when Enum.TryParse<CardMaterial>(value, true, out var material) && Enum.IsDefined(material):
                 d.Material = material;
                 return true;
