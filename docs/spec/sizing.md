@@ -2224,7 +2224,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   nothing held swaps it for the message (`OnlineParts.Fault`, `MetricView.PresentFault`, its item's "--" kept otherwise: weather now, air quality, rain, the weather and air facts, stocks and rates, a meeting, a contact). Meters keep their no-data face (WR-48).
 - **[S-18675]** **The checks see the message** (`ItemDump`'s `messages`: its box, form, tone, parts and whether its action or
   sentence is cut): `scripts/item-check.py` and `scripts/gap-check.py` judge a card that shows it by its rules (`scripts/messages.py`:
-  inside the inset, centred, its action whole, its sentence on a second line where one fits), never as items or a face.
+  inside the inset (in the one row under a title bar, [S-24471], inside its sides), centred, its action whole, its sentence on a second line where one fits), never as items or a face.
 - **[S-18676]** **The stale mark's room in an item that is no row** (WR-54: "a little warning icon somewhere in the corner";
   the face stays whole, the mark over no part): the top end item shortens only the line the mark stands on, never the whole
   item (`ItemRoom`, `ItemView.Room`). A table row's widest flexible column (the bar, else the title) gives the room just before
