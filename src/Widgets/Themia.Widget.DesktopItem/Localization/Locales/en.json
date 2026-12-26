@@ -143,5 +143,5 @@
   "mailIcon.desc": "How many unread emails you have, as a desktop icon",
   "contactIcon.label": "Contact",
   "contactIcon.setup": "Choose a person",
-  "contactIcon.desc": "A person from your contacts as a desktop icon, with their photo"
+  "contactIcon.desc": "A person from your contacts as an icon"
 }
