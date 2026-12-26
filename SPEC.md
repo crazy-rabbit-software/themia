@@ -4144,9 +4144,15 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
 - **[S-23461]** **What is placed is marked**: a thing the view has an icon of already has a check at its corner, "On this
   view" for a screen reader, by its kind and which it is, never its name (`DeskThings.Same`). It can be placed again. The mark
   follows the view. Test `IconOffersTests.S23461_`.
-- **[S-23462]** **The groups** stand under one another, each from a row of its own, box against box as the desktop lays icons
-  (`IconOffers.Lay`); Up and Down go to the nearest icon across in the next row, over a heading too (`IconSheet.Beside`). Test
-  `IconOffersTests.S23462_`.
+- **[S-23462]** **The groups** each stand under a heading, box against box as the desktop lays icons (`IconOffers.Lay`), their places [S-24026].
+- **[S-24026]** **Groups side by side** (owner, 2026-12-26, of Add icon: "the general layout is just not good"): the groups fill the page's width, each as wide as its
+  icons (or its heading, where that is wider), and one that no longer fits beside the last starts the next row whole; a group of more
+  icons than a row holds takes the width in rows of its own. It holds for any number of groups and for the box of every icon size and
+  label layout. A heading is drawn as the icons' names are, so it reads on the wallpaper. Tests `IconOffersTests.S24026_`.
+- **[S-24027]** **Up and Down** go to the nearest icon that way with one above or under it, over a heading and across groups
+  (`IconSheet.Beside`); Left and Right follow the order. Test `IconOffersTests.S24027_`.
+- **[S-24028]** **Marks where they mean something**: the corner marks stand round the icon the pointer is on and the selected ones alone; what is on the view has
+  its check ([S-23461]).
 - **[S-23463]** **No icon in Add widget**: the kind of desktop icons is in no category, search or layout of the widget gallery
   (`WidgetDescriptor.IsDesktopIcon`, `ModuleCatalog.Picks`); fences are widgets and stay. Test `AddPageTests.S23463_`.
 - **[S-23470]** **Cards or Transparent** (owner, 2026-12-25: *"you should be able to show the gallery in card mode as it is now or also in

@@ -77,43 +77,85 @@ public sealed class IconOffersTests
         Assert.Empty(IconOffers.Matching(offers, "zebra"));
     }
 
-    [Fact]
-    public void S23462_each_group_stands_in_rows_of_its_own_under_its_heading()
-    {
-        var box = new SizeDip(100, 120);
-        IconGroup[] groups = [IconGroup.Own, IconGroup.Drives, IconGroup.Drives, IconGroup.Drives, IconGroup.Drives, IconGroup.Wifi];
-        var sheet = IconOffers.Lay(groups, 300, box, 30);
+    private static readonly SizeDip Box = new(100, 120);
 
-        Assert.Equal([(IconGroup.Own, 0.0), (IconGroup.Drives, 150.0), (IconGroup.Wifi, 420.0)], sheet.Headings.Select(h => (h.Group, h.Box.Y)));
-        Assert.Equal([(0.0, 30.0), (0, 180), (100, 180), (200, 180), (0, 300), (0, 450)], sheet.Cells.Select(c => (c.X, c.Y)));
-        Assert.Equal(570, sheet.Height);
+    private static IconSheet Lay(double width, params (IconGroup Group, int Count)[] groups)
+        => IconOffers.Lay([.. groups.SelectMany(g => Enumerable.Repeat(g.Group, g.Count))], width, Box, 30, _ => 140);
+
+    [Fact]
+    public void S24026_the_groups_stand_side_by_side_and_wrap_whole()
+    {
+        var sheet = Lay(700, (IconGroup.Own, 1), (IconGroup.Drives, 3), (IconGroup.Devices, 2), (IconGroup.Wifi, 2));
+
+        // One icon's group is as wide as its heading; the devices no longer fit beside the drives.
+        Assert.Equal([(IconGroup.Own, 0.0, 0.0), (IconGroup.Drives, 164, 0), (IconGroup.Devices, 0, 162), (IconGroup.Wifi, 224, 162)], sheet.Headings.Select(h => (h.Group, h.Box.X, h.Box.Y)));
+        Assert.Equal([(0.0, 30.0), (164, 30), (264, 30), (364, 30), (0, 192), (100, 192), (224, 192), (324, 192)], sheet.Cells.Select(c => (c.X, c.Y)));
+        Assert.Equal(312, sheet.Height);
+    }
+
+    [Fact]
+    public void S24026_a_group_of_more_than_a_row_takes_the_width_and_the_next_begins_under_it()
+    {
+        var sheet = Lay(330, (IconGroup.Own, 1), (IconGroup.Drives, 5), (IconGroup.Wifi, 1));
+
+        Assert.Equal([0.0, 162, 444], sheet.Headings.Select(h => h.Box.Y));
+        Assert.Equal([(0.0, 192.0), (100, 192), (200, 192), (0, 312), (100, 312)], sheet.Cells.Skip(1).Take(5).Select(c => (c.X, c.Y)));
+        Assert.Equal((0.0, 474.0), (sheet.Cells[^1].X, sheet.Cells[^1].Y));
+    }
+
+    [Fact]
+    public void S24026_no_two_boxes_meet_and_none_stands_past_the_page_whatever_the_groups_and_the_layouts_box()
+    {
+        foreach (var box in new SizeDip[] { new(80, 100), new(200, 60), new(130, 130) })
+        {
+            for (var width = 210.0; width < 1700; width += 97)
+            {
+                IconGroup[] kinds = [IconGroup.Own, IconGroup.Drives, IconGroup.Devices, IconGroup.Wifi, IconGroup.Adapters];
+                List<IconGroup> groups = [.. kinds.SelectMany((g, i) => Enumerable.Repeat(g, 1 + (i * 7 % 9)))];
+                var sheet = IconOffers.Lay(groups, width, box, 30, _ => 150);
+                DipRect[] all = [.. sheet.Cells, .. sheet.Headings.Select(h => h.Box)];
+                Assert.All(all, b => Assert.True(b.X >= 0 && b.Right <= width + 0.01 && b.Bottom <= sheet.Height + 0.01, $"{b} on {width}"));
+                for (var i = 0; i < all.Length; i++)
+                {
+                    for (var j = i + 1; j < all.Length; j++)
+                    {
+                        Assert.False(all[i].X < all[j].Right - 0.01 && all[j].X < all[i].Right - 0.01 && all[i].Y < all[j].Bottom - 0.01 && all[j].Y < all[i].Bottom - 0.01, $"{all[i]} over {all[j]}");
+                    }
+                }
+            }
+        }
     }
 
     [Fact]
     public void S13707_the_desktops_items_stand_box_against_box_with_no_heading()
     {
-        var sheet = IconOffers.Lay(Enumerable.Repeat(IconGroup.Desktop, 7).ToList(), 300, new SizeDip(100, 120), 30);
+        var sheet = Lay(300, (IconGroup.Desktop, 7));
 
         Assert.Empty(sheet.Headings);
         Assert.Equal(new DipRect(200, 0, 100, 120), sheet.Cells[2]);
         Assert.Equal(new DipRect(0, 120, 100, 120), sheet.Cells[3]);
         Assert.Equal(new DipRect(0, 240, 100, 120), sheet.Cells[6]);
         Assert.Equal(360, sheet.Height);
-        Assert.Equal(0, IconOffers.Lay([], 300, new SizeDip(100, 120), 30).Height);
+        Assert.Equal(0, Lay(300).Height);
     }
 
     [Fact]
-    public void S23462_up_and_down_go_to_the_nearest_icon_of_the_next_row_over_a_heading()
+    public void S24027_up_and_down_go_to_the_icon_over_or_under_across_the_groups()
     {
-        IconGroup[] groups = [IconGroup.Own, IconGroup.Drives, IconGroup.Drives, IconGroup.Drives, IconGroup.Drives, IconGroup.Wifi];
-        var sheet = IconOffers.Lay(groups, 300, new SizeDip(100, 120), 30);
-
+        // Own; drives in two rows beside it is not possible at 330: own, five drives (3 and 2), one network.
+        var sheet = Lay(330, (IconGroup.Own, 1), (IconGroup.Drives, 5), (IconGroup.Wifi, 1));
         Assert.Equal(1, sheet.Beside(0, down: true));
-        Assert.Equal(4, sheet.Beside(3, down: true));
-        Assert.Equal(5, sheet.Beside(4, down: true));
-        Assert.Equal(5, sheet.Beside(5, down: true));
-        Assert.Equal(0, sheet.Beside(2, down: false));
+        Assert.Equal(4, sheet.Beside(1, down: true));
+        Assert.Equal(6, sheet.Beside(4, down: true));
+        Assert.Equal(6, sheet.Beside(6, down: true));
+        Assert.Equal(0, sheet.Beside(3, down: false));
         Assert.Equal(0, sheet.Beside(0, down: false));
+
+        // Side by side: down from the drives goes to what stands under them, not to the start of the row.
+        sheet = Lay(700, (IconGroup.Own, 1), (IconGroup.Drives, 3), (IconGroup.Devices, 2), (IconGroup.Wifi, 2));
+        Assert.Equal(6, sheet.Beside(2, down: true));
+        Assert.Equal(7, sheet.Beside(3, down: true));
+        Assert.Equal(3, sheet.Beside(7, down: false));
     }
 
     [Fact]

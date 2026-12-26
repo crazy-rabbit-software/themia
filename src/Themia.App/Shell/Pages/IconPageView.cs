@@ -62,8 +62,8 @@ internal sealed record IconPageCommands(
 
 /// <summary>
 /// [S-13700]..[S-13713] [S-23460]..[S-23462] A page of Add icon, in the gallery's well: the icons to place, each the desktop's own icon view (<c>.Icons.cs</c>)
-/// at the desktop's icon size in the box the desktop gives it, box against box in rows, a group under its heading
-/// (<see cref="IconOffers.Lay"/>), with the corner marks the desktop's icons show in edit mode (<see cref="IconMarks"/>): what is
+/// at the desktop's icon size in the box the desktop gives it, box against box, the groups side by side under their headings
+/// (<see cref="IconOffers.Lay"/>), one that is selected or pointed at with the corner marks of edit mode (<see cref="IconMarks"/>): what is
 /// seen is what is placed (owner, 2026-11-19: "it should show the icons exactly how they would look like on the desktop"). One the
 /// view has already carries a check ([S-23461]). They are selected as files are (<see cref="ItemSelection"/>: click,
 /// Ctrl/Shift+click, the desktop's band from empty room ([S-13714]), the arrows across and down the rows, Ctrl+A), painted in the
@@ -113,6 +113,9 @@ internal sealed partial class IconPageView : Grid, IDisposable
     private IconPageModel _model = new([]);
     private string _filter = string.Empty;
     private bool _disposed;
+
+    /// <summary>[S-24028] The icon the pointer is on.</summary>
+    private string? _pointed;
 
     /// <summary>The icon a press is on and where it began.</summary>
     private (string Key, Windows.Foundation.Point At)? _press;
@@ -421,7 +424,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
         if (!_headings.Select(h => h.Group).SequenceEqual(headed))
         {
             _headings.Clear();
-            _headings.AddRange(headed.Select(g => (g, (FrameworkElement)WidgetGalleryView.Label(IconOffers.Heading(g)!, FamilyType.BodyStrong, "TextFillColorPrimaryBrush"))));
+            _headings.AddRange(headed.Select(g => (g, (FrameworkElement)Words(g))));
         }
 
         IReadOnlyList<UIElement> children = [.. _shown.Select(c => (UIElement)c.Root), .. _headings.Select(h => (UIElement)h.Label)];
@@ -516,6 +519,8 @@ internal sealed partial class IconPageView : Grid, IDisposable
         root.PointerMoved += (_, e) => OnMoved(root, e);
         root.PointerReleased += (_, e) => OnReleased(key, root, e);
         root.PointerCaptureLost += (_, _) => _press = null;
+        root.PointerEntered += (_, _) => Point(key);
+        root.PointerExited += (_, _) => Point(null, key);
         root.AddHandler(DoubleTappedEvent, new DoubleTappedEventHandler((_, e) =>
         {
             e.Handled = true;
@@ -665,7 +670,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
         var box = _model.Box;
         var columns = UnplacedItems.Columns(_icons.ActualWidth, box.Width);
         var pageRows = Math.Max(1, (int)((XamlRoot?.Size.Height ?? box.Height) * ShellMetrics.Flyout.MostShare / Math.Max(1, box.Height)));
-        // [S-23462] Up and down go by where the icons stand: a group's last row may be short, and the next starts a row of its own.
+        // [S-24027] Up and down go by where the icons stand.
         var at = _selection.FocusIndex;
         var used = at >= 0 && key is (WidgetKey.Up or WidgetKey.Down or WidgetKey.FocusUp or WidgetKey.FocusDown)
             ? _selection.MoveTo(_icons.Sheet.Beside(at, down: key is WidgetKey.Down or WidgetKey.FocusDown), shift, focusOnly: key is WidgetKey.FocusUp or WidgetKey.FocusDown)
@@ -695,8 +700,8 @@ internal sealed partial class IconPageView : Grid, IDisposable
     }
 
     /// <summary>
-    /// [S-13707] Each icon's corner marks round the box it is laid in, as the desktop draws an icon's in edit mode: neutral, a
-    /// selected one's in the accent (<see cref="IconMarks"/>).
+    /// [S-13707] [S-24028] The corner marks round the box of the icon pointed at, neutral, and of each selected one, in the accent, as the
+    /// desktop draws an icon's in edit mode (<see cref="IconMarks"/>); the rest stand plain.
     /// </summary>
     private void DrawMarks()
     {
@@ -709,16 +714,33 @@ internal sealed partial class IconPageView : Grid, IDisposable
         var boxes = new List<(DipRect Box, bool Selected)>(Math.Min(laid.Count, _shown.Count));
         for (var i = 0; i < laid.Count && i < _shown.Count; i++)
         {
-            boxes.Add((laid[i], _selection.IsSelected(_shown[i].Key)));
             if (_shown[i].View is IWidgetOverhang { Overhang: { } part })
             {
                 Canvas.SetLeft(part, laid[i].X);
                 Canvas.SetTop(part, laid[i].Y);
             }
+
+            var (key, selected) = (_shown[i].Key, _selection.IsSelected(_shown[i].Key));
+            if (selected || DesktopItemKeys.Comparer.Equals(key, _pointed))
+            {
+                boxes.Add((laid[i], selected));
+            }
         }
 
         var scale = XamlRoot?.RasterizationScale ?? 1.0;
         _marks.Draw(boxes, scale);
+    }
+
+    /// <summary>[S-24028] The pointer came to the icon <paramref name="key"/>, or left <paramref name="from"/>.</summary>
+    private void Point(string? key, string? from = null)
+    {
+        if (key is null && !DesktopItemKeys.Comparer.Equals(_pointed, from))
+        {
+            return;
+        }
+
+        _pointed = key;
+        DrawMarks();
     }
 
     /// <summary>
@@ -833,6 +855,17 @@ internal sealed partial class IconPageView : Grid, IDisposable
     private Windows.Foundation.Point Inside(Windows.Foundation.Point at)
         => new(Math.Clamp(at.X, 0, Math.Max(0, _icons.Area.Width)), Math.Clamp(at.Y, 0, Math.Max(0, _icons.Area.Height)));
 
+    /// <summary>[S-24026] A group's heading: it stands on the wallpaper, so it is drawn as the icons' names are.</summary>
+    private static WallpaperLabel Words(IconGroup group) => new(FamilyType.BodyStrong)
+    {
+        Text = IconOffers.Heading(group)!,
+        Wraps = false,
+        MaxLines = 1,
+        Alignment = TextAlignment.Left,
+        VerticalAlignment = VerticalAlignment.Bottom,
+        Margin = new Thickness(Fluent.Space1, 0, Fluent.Space1, Fluent.Space1),
+    };
+
     /// <summary>A page card: the cards' fill and rim, radius 4.</summary>
     private static Border Card(UIElement child) => new()
     {
@@ -857,7 +890,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
     }
 
     /// <summary>
-    /// [S-13707] [S-23462] The icons in the desktop's boxes, each group from a row of its own under its heading
+    /// [S-13707] [S-24026] The icons in the desktop's boxes, the groups side by side, each under its heading
     /// (<see cref="IconOffers.Lay"/>), at the width it is given; as tall as they stand. Its children are the icons, then the
     /// headings. Each arrange hands its cells on (<see cref="Arranged"/>).
     /// </summary>
@@ -891,12 +924,12 @@ internal sealed partial class IconPageView : Grid, IDisposable
                 Children[i].Measure(i < Groups.Count ? new Windows.Foundation.Size(Box.Width, Box.Height) : new Windows.Foundation.Size(width, Heading));
             }
 
-            return new Windows.Foundation.Size(width, IconOffers.Lay(Groups, width, Box, Heading).Height);
+            return new Windows.Foundation.Size(width, Lay(width).Height);
         }
 
         protected override Windows.Foundation.Size ArrangeOverride(Windows.Foundation.Size finalSize)
         {
-            var sheet = IconOffers.Lay(Groups, finalSize.Width, Box, Heading);
+            var sheet = Lay(finalSize.Width);
             for (var i = 0; i < Children.Count; i++)
             {
                 var cell = i < sheet.Cells.Count ? sheet.Cells[i] : sheet.Headings[i - sheet.Cells.Count].Box;
@@ -911,6 +944,13 @@ internal sealed partial class IconPageView : Grid, IDisposable
             }
 
             return finalSize;
+        }
+
+        /// <summary>[S-24026] The sheet at <paramref name="width"/>: a heading's room as wide as its words were measured.</summary>
+        private IconSheet Lay(double width)
+        {
+            List<IconGroup> headed = [.. Groups.Distinct().Where(g => IconOffers.Heading(g) is not null)];
+            return IconOffers.Lay(Groups, width, Box, Heading, g => Children[Groups.Count + headed.IndexOf(g)].DesiredSize.Width);
         }
     }
 }
