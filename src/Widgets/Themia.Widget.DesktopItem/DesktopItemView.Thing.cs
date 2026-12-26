@@ -99,7 +99,7 @@ internal sealed partial class DesktopItemView
         Hold(_disks, Sources.DiskActivity, here && !_look.IsRow && _face?.Picture.Drive is { Kind: not VolumeKind.Network });
         Hold(_traffic, Sources.Network, here && _config.Thing?.Kind is DeskThingKind.Wifi or DeskThingKind.Adapter);
 
-        var id = here && !_look.IsRow && _face?.Graphed == true && RateNow() is { } rate ? rate.Id : null;
+        var id = here && !_look.IsRow && _face?.Shows is GraphTile && RateNow() is { } rate ? rate.Id : null;
         if (id == _course?.Id)
         {
             return;
@@ -215,7 +215,7 @@ internal sealed partial class DesktopItemView
     /// <summary>[S-23772] Draw the traffic as it is now; a drag's picture of it is kept as it begins and twice a minute, never with every sample.</summary>
     private void ShowCourse()
     {
-        if (_face?.Graphed != true || _tile is not { } tile)
+        if (_face?.Shows is not GraphTile || _tile is not { } tile)
         {
             return;
         }

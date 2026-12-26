@@ -126,14 +126,14 @@ public sealed class DeskThingsTests
     public void S23771_a_drive_is_busy_from_a_megabyte_a_second_and_a_stick_can_be_taken_out()
     {
         var stick = Drive(DeskThings.Of(Locale.En, Stick()), Stick());
-        Assert.Equal(Glyphs.Eject, stick.Mark);
-        Assert.Null(Drive(DeskThings.Of(Locale.En, Stick()), Stick() with { Kind = VolumeKind.Fixed }).Mark);
+        Assert.Equal(Glyphs.Eject, stick.Tile.Mark);
+        Assert.Null(Drive(DeskThings.Of(Locale.En, Stick()), Stick() with { Kind = VolumeKind.Fixed }).Tile.Mark);
 
-        Assert.False(DeskThings.Working(stick, null).Busy);
-        Assert.False(DeskThings.Working(stick, new DiskRates(300_000, 300_000)).Busy);
-        Assert.True(DeskThings.Working(stick, new DiskRates(600_000, 600_000)).Busy);
-        Assert.False(DeskThings.Working(Drive(DeskThings.Of(Locale.En, Stick())), new DiskRates(9e6, 0)).Busy);
-        Assert.False(stick.SameAs(stick with { Busy = true }));
+        Assert.False(DeskThings.Working(stick, null).Tile.Busy);
+        Assert.False(DeskThings.Working(stick, new DiskRates(300_000, 300_000)).Tile.Busy);
+        Assert.True(DeskThings.Working(stick, new DiskRates(600_000, 600_000)).Tile.Busy);
+        Assert.False(DeskThings.Working(Drive(DeskThings.Of(Locale.En, Stick())), new DiskRates(9e6, 0)).Tile.Busy);
+        Assert.False(stick.SameAs(stick with { Shows = stick.Tile with { Busy = true } }));
     }
 
     [Fact]
