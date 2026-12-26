@@ -79,6 +79,13 @@ internal static class ShowcaseCommand
                 return 4;
             }
 
+            // [S-24566] Saving here would drop the drawings the read took out of the file: only the app has the store they go to.
+            if (parsed.Drawings.Count > 0)
+            {
+                Say($"refused: {path} still holds {parsed.Drawings.Count} drawing(s) of an older version. Start Themia with it once, which moves them; left untouched.");
+                return 4;
+            }
+
             if (parsed.Repairs.Count > 0)
             {
                 Say($"note: the file needed {parsed.Repairs.Count} repair(s): {string.Join("; ", parsed.Repairs)}");
