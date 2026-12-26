@@ -45,6 +45,9 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     /// <summary>[S-15712] The config a click opens for in place of the card's: a preview's sample place; null for the card's.</summary>
     private WidgetConfig? _openFor;
 
+    /// <summary>[S-24303] The names the frame was last laid with; null: lay it again (a config, a language, a message came or went).</summary>
+    private IReadOnlyList<string>? _laid;
+
     /// <param name="host">The card's host: the launcher a click opens through.</param>
     /// <param name="kind">The kind: its class, its names, its style and what it opens.</param>
     protected MetricView(IWidgetHost host, MetricKind kind)
@@ -88,6 +91,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         Strings.Changed += OnLanguage;
         _config = config;
         _frame.Attach(null);
+        _laid = null;
         Draw();
         OnAttach(ticker, config);
     }
@@ -97,6 +101,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         _config = config;
         _openFor = null;
         OnApply(config);
+        _laid = null;
         Draw();
     }
 
@@ -143,6 +148,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     protected void OpenFor(WidgetConfig config)
     {
         _openFor = config ?? throw new ArgumentNullException(nameof(config));
+        _laid = null;
         Draw();
     }
 
@@ -161,9 +167,17 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     protected bool PresentFault(FetchStatus status, Action retry)
     {
         var shown = OnlineParts.ShowFault(_fault, status, retry);
-        _frame.Say(shown);
+        if (shown != _saying)
+        {
+            _saying = shown;
+            _laid = null;
+            _frame.Say(shown);
+        }
+
         return shown;
     }
+
+    private bool _saying;
 
     /// <summary>Another language: the family says its fact again.</summary>
     private void OnLanguage(Locale locale)
@@ -173,6 +187,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
             OnApply(config);
         }
 
+        _laid = null;
         Draw();
     }
 
@@ -181,7 +196,14 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         // [S-21969] Before the first read of a source that is always there: "--", and nothing is said yet.
         var card = _card ?? MetricRules.Unread(_kind, null);
 
-        _frame.Use(_head, (_config as IMeterStyle)?.Style ?? MeterStyle.Bars, ChartLooks.Drawn(_config));
+        // [S-24303] A reading moves no part of the card: its title bar and its rooms are laid for a config and a name, not every second.
+        var names = Titles;
+        if (_laid is null || !_laid.SequenceEqual(names))
+        {
+            _laid = names;
+            _frame.Use(_head, (_config as IMeterStyle)?.Style ?? MeterStyle.Bars, ChartLooks.Drawn(_config));
+        }
+
         _frame.Show(FactMeter.Of(card, _config is IMetricStyle));
     }
 
