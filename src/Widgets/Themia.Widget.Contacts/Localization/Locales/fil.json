@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "Walang nahanap na contact.",
-  "ctxMenu.call": "Tumawag",
-  "ctxMenu.copyEmail": "Kopyahin ang email",
   "ctxMenu.copyName": "Kopyahin ang pangalan",
-  "ctxMenu.copyPhone": "Kopyahin ang telepono",
   "ctxMenu.message": "Mag-message",
-  "ctxMenu.sendEmail": "Magpadala ng email",
   "widget.contacts.label": "Mga contact",
   "widgetsA.catalog.contacts.description": "Mga tao mula sa iyong mga address book sa Microsoft at CardDAV",
   "widgetsA.contacts.none": "Walang contact",

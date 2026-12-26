@@ -115,6 +115,7 @@ public static class DeskThingTile
             LinesTile lines => places with { Texts = [Line(tile, lines.First, 0.29, ColourRole.TextPrimary), Line(tile, lines.Second, 0.71, ColourRole.Accent)] },
             LeafTile leaf => Leaf(places, side, leaf),
             SkyTile sky => Sky(places, side, sky, says),
+            PictureTile { Initials: { } initials } => places with { Texts = [Line(tile, initials, 0.5, ColourRole.TextSecondary, 0.4)] },
             PictureTile picture => places with { Glyph = Centred(tile, Alone(side)), Mark = Mark(places, side, picture) },
             var plain => places with { Glyph = Centred(tile, Alone(side)), Mark = Mark(places, side, plain) },
         };

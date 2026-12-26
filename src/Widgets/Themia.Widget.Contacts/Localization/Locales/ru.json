@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "Контакты не найдены.",
-  "ctxMenu.call": "Позвонить",
-  "ctxMenu.copyEmail": "Копировать адрес",
   "ctxMenu.copyName": "Копировать имя",
-  "ctxMenu.copyPhone": "Копировать номер",
   "ctxMenu.message": "Сообщение",
-  "ctxMenu.sendEmail": "Написать письмо",
   "widget.contacts.label": "Контакты",
   "widgetsA.catalog.contacts.description": "Люди из адресных книг Microsoft и CardDAV",
   "widgetsA.contacts.none": "Нет контактов",

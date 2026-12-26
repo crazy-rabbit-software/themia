@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "Không tìm thấy liên hệ.",
-  "ctxMenu.call": "Gọi",
-  "ctxMenu.copyEmail": "Sao chép email",
   "ctxMenu.copyName": "Sao chép tên",
-  "ctxMenu.copyPhone": "Sao chép số điện thoại",
   "ctxMenu.message": "Nhắn tin",
-  "ctxMenu.sendEmail": "Gửi email",
   "widget.contacts.label": "Danh bạ",
   "widgetsA.catalog.contacts.description": "Mọi người từ sổ địa chỉ Microsoft và CardDAV",
   "widgetsA.contacts.none": "Không có liên hệ",

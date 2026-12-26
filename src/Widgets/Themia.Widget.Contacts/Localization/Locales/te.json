@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "పరిచయాలు కనుగొనబడలేదు.",
-  "ctxMenu.call": "కాల్ చేయి",
-  "ctxMenu.copyEmail": "ఇమెయిల్‌ను కాపీ చేయి",
   "ctxMenu.copyName": "పేరును కాపీ చేయి",
-  "ctxMenu.copyPhone": "ఫోన్ నంబర్ కాపీ చేయి",
   "ctxMenu.message": "సందేశం",
-  "ctxMenu.sendEmail": "ఇమెయిల్ పంపు",
   "widget.contacts.label": "పరిచయాలు",
   "widgetsA.catalog.contacts.description": "మీ Microsoft మరియు CardDAV చిరునామా పుస్తకాల నుండి వ్యక్తులు",
   "widgetsA.contacts.none": "పరిచయాలు లేవు",

@@ -1,4 +1,5 @@
 using Themia.App.Shell;
+using Themia.Core.Localization;
 using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -314,7 +315,7 @@ public static class ContactLayout
 
         private static string Mark(ContactWay way) => way.Kind == ContactLinkKind.Call ? Glyphs.Call : Glyphs.Mail;
 
-        private static string Verb(ContactWay way) => way.Kind == ContactLinkKind.Call ? ContactsStr.CtxMenu_Call.Text() : ContactsStr.Contacts_Write.Text();
+        private static string Verb(ContactWay way) => way.Kind == ContactLinkKind.Call ? Str.CtxMenu_Call.Text() : ContactsStr.Contacts_Write.Text();
 
         /// <summary>A number or an address on two lines, broken after a blank or its "@" where the longer one is shortest; null where that is not whole in <paramref name="room"/> either.</summary>
         private string? Halve(string value, double room)

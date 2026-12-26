@@ -40,4 +40,10 @@ public interface IOfficeSource
 
     /// <summary>[S-580] Up to <paramref name="max"/> of its contacts.</summary>
     Task<Synced<IReadOnlyList<Contact>>> ContactsAsync(string accountId, int max, bool force, CancellationToken cancellation);
+
+    /// <summary>
+    /// [S-24164] The photo <paramref name="person"/>'s address book has of them, as it came; empty where it has none, null where it could not be
+    /// asked. Read only for a person whose picture is drawn, held in memory for a day and written nowhere.
+    /// </summary>
+    Task<Synced<byte[]>> PhotoAsync(Contact person, CancellationToken cancellation);
 }

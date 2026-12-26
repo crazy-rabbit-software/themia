@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "ಯಾವುದೇ ಸಂಪರ್ಕಗಳು ಸಿಗಲಿಲ್ಲ.",
-  "ctxMenu.call": "ಕರೆ ಮಾಡು",
-  "ctxMenu.copyEmail": "ಇಮೇಲ್ ನಕಲಿಸು",
   "ctxMenu.copyName": "ಹೆಸರು ನಕಲಿಸು",
-  "ctxMenu.copyPhone": "ಫೋನ್ ಸಂಖ್ಯೆ ನಕಲಿಸು",
   "ctxMenu.message": "ಸಂದೇಶ",
-  "ctxMenu.sendEmail": "ಇಮೇಲ್ ಕಳುಹಿಸು",
   "widget.contacts.label": "ಸಂಪರ್ಕಗಳು",
   "widgetsA.catalog.contacts.description": "ನಿನ್ನ Microsoft ಮತ್ತು CardDAV ವಿಳಾಸ ಪುಸ್ತಕಗಳಿಂದ ಜನರು",
   "widgetsA.contacts.none": "ಸಂಪರ್ಕಗಳಿಲ್ಲ",

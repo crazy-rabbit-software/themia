@@ -218,9 +218,9 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
     private void Gone()
     {
         _message.Subject = null;
-        _message.Show(new ItemListState(StatusKind.Setup, ContactsStr.Contacts_Gone.Text(), new ItemStateAction(Str.Shell_Setup_Button.Text(), () => _surface?.RequestSetup()) { Glyph = Glyphs.Add })
+        _message.Show(new ItemListState(StatusKind.Setup, Str.Contacts_Gone.Text(), new ItemStateAction(Str.Shell_Setup_Button.Text(), () => _surface?.RequestSetup()) { Glyph = Glyphs.Add })
         {
-            Shorter = [ContactsStr.Contacts_Gone_Short.Text(), ContactsStr.Contacts_Gone_Brief.Text(), ContactsStr.Contacts_Setup_Person.Text()],
+            Shorter = [Str.Contacts_Gone_Short.Text(), Str.Contacts_Gone_Brief.Text(), ContactsStr.Contacts_Setup_Person.Text()],
         });
         Faced(false);
     }

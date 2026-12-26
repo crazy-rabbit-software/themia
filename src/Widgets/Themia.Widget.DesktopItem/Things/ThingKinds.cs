@@ -1,6 +1,8 @@
 using Themia.App.Services;
 using Themia.App.Services.Accounts;
+using Themia.App.Shell.Config;
 using Themia.Core.Model;
+using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
@@ -15,10 +17,11 @@ internal sealed record ThingLists(
     Func<DeviceBatterySnapshot> Batteries, Func<Action, IDisposable> OnBatteries,
     Func<NetworkLinksSnapshot> Networks, Func<Action, IDisposable> OnNetworks,
     Func<IReadOnlyList<GpuAdapter>> Gpus,
-    Func<FeatureId, IReadOnlyList<AccountInfo>> Accounts)
+    Func<FeatureId, IReadOnlyList<AccountInfo>> Accounts,
+    Func<CancellationToken, Task<IReadOnlyList<Contact>>> People)
 {
     public static ThingLists Now()
-        => new(DriveList.Now(), BluetoothList.Now, BluetoothList.Watch, DeviceBatteryList.Now, DeviceBatteryList.Watch, NetworkLinkList.Now, NetworkLinkList.Watch, GpuAdapters.List, SettingsHost.AccountsWith);
+        => new(DriveList.Now(), BluetoothList.Now, BluetoothList.Watch, DeviceBatteryList.Now, DeviceBatteryList.Watch, NetworkLinkList.Now, NetworkLinkList.Watch, GpuAdapters.List, SettingsHost.AccountsWith, PersonLine.EveryoneAsync);
 }
 
 /// <summary>
@@ -48,6 +51,7 @@ internal sealed record ThingKind(
         new(DeskThingKind.Rate, DesktopItemStr.RateIcon_Label, DesktopItemStr.RateIcon_Setup, host => new LiveRate(host), ThingMenu.PickRate),
         new(DeskThingKind.Calendar, DesktopItemStr.CalendarIcon_Label, DesktopItemStr.CalendarIcon_Label, host => new LiveCalendar(host), ThingMenu.PickCalendars),
         new(DeskThingKind.Mail, DesktopItemStr.MailIcon_Label, DesktopItemStr.MailIcon_Label, host => new LiveMail(host), ThingMenu.PickInboxes),
+        new(DeskThingKind.Contact, DesktopItemStr.ContactIcon_Label, DesktopItemStr.ContactIcon_Setup, host => new LiveContact(host), ThingMenu.PickPerson),
         new(DeskThingKind.Playing, DesktopItemStr.PlayingIcon_Label, DesktopItemStr.PlayingIcon_Label, host => new LivePlaying(host), ThingMenu.PickNothing),
     ];
 

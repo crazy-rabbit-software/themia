@@ -1606,6 +1606,21 @@ module's `FenceTests`.
   card menu of Mail. Tests `DeskMailTests.S24086_`.
 - **[S-24087]** **Opened, the mail's icon** opens the inbox on the web, of the first account with something unread; without an account the Accounts page. An IMAP
   account has no such page: with it alone the menu's Open is greyed. Test `DeskMailTests.S24087_`.
+- **[S-24161]** **A person is an icon** (owner, 2026-12-26: "contact should also be an icon, where you can select one contact to show"): one contact of any
+  account, a thing as the others ([S-24060]). In Add icon it is one tile with the calendar and the mail, and asks who once it is placed. The icon keeps the
+  account, the contact and their name as last read, never a photo, an address or a number. It keeps their account's address book fresh as the Contact
+  widget does, on the sync's own clock. Tests `DeskContactTests.S24161_`, `IconOffersTests.S24161_`, `ThingMenuTests.S24166_`.
+- **[S-24162]** **Its tile is their photo from edge to edge, else their initials** in the quiet colour the contacts' lists have them in ([S-586]); the label is their name
+  alone, the tip their job, number and email. Until the photo is read the initials stand. No longer in the contacts, or signed out, the tile is faded
+  and the line under the name says which; an account that did not answer is never "gone". The sample is Themia's own. Tests
+  `DeskContactTests.S24162_`, `LiveContactTests.S24167_`.
+- **[S-24163]** **Opened, it does what a click on the Contact widget does**: writes them an email, or calls where there is no email. Signed out it opens the
+  Accounts page; with neither, or for a person who is gone, the menu's Open is greyed. Its menu has Send email, Call, Copy email and Copy phone,
+  each where there is one. Tests `DeskContactTests.S24163_`, `LiveContactTests.S24167_`.
+- **[S-24164]** **The photo** is asked of the person's own account with the permission the contacts already have, only by an icon whose tile is drawn, kept a day in
+  memory and never written to disk. Microsoft's is Graph's; Google's is the contact's picture unless it is the letter Google draws, fetched from
+  Google's own picture host alone and without the sign-in; an address book's (CardDAV) is what the card itself holds: an address in a card is never
+  followed. Without one the initials stand. Tests `DeskContactTests.S24164_`, `LiveContactTests.S24168_`.
 - **[S-13019]** **A fence's items stand as the free icons do** (the owner, 2026-11-19: "the fence items should also not have
   any additionaly spacing to the outside, the selection should look the same and the behaviour should be made similar to
   how the desktop icons behave"): they are desktop icons, each in the icon box of the fence's own item size and style

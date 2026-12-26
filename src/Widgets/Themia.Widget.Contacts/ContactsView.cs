@@ -12,6 +12,7 @@ using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Lists;
@@ -407,25 +408,31 @@ internal static class ContactMenu
         var mails = ContactLinks.Build(ContactLinkKind.Email, contact.Email) is not null;
         if (mails)
         {
-            menu.Add(new(Glyphs.Mail, ContactsStr.CtxMenu_SendEmail.Text(), () => host.Launcher.OpenContactLink(ContactLinkKind.Email, contact.Email), MenuSection.Open));
+            menu.Add(new(Glyphs.Mail, Str.CtxMenu_SendEmail.Text(), () => host.Launcher.OpenContactLink(ContactLinkKind.Email, contact.Email), MenuSection.Open));
             Others(ContactLinkKind.Email, Glyphs.Mail, contact.OtherEmails);
         }
 
         if (ContactLinks.Build(ContactLinkKind.Call, contact.Phone) is not null)
         {
-            menu.Add(new(Glyphs.Call, ContactsStr.CtxMenu_Call.Text(), () => host.Launcher.OpenContactLink(ContactLinkKind.Call, contact.Phone), MenuSection.Open));
+            menu.Add(new(Glyphs.Call, Str.CtxMenu_Call.Text(), () => host.Launcher.OpenContactLink(ContactLinkKind.Call, contact.Phone), MenuSection.Open));
             Others(ContactLinkKind.Call, Glyphs.Call, contact.OtherPhones);
             menu.Add(new(Glyphs.Unread, ContactsStr.CtxMenu_Message.Text(), () => host.Launcher.OpenContactLink(ContactLinkKind.Message, contact.Phone), MenuSection.Open));
         }
 
         if (mails)
         {
-            menu.Add(new(Glyphs.Copy, ContactsStr.CtxMenu_CopyEmail.Text(), () => Copy(contact.Email!), MenuSection.Copy));
+            menu.Add(new(Glyphs.Copy, Str.CtxMenu_CopyEmail.Text(), () => Copy(contact.Email!), MenuSection.Copy));
         }
 
         if (!string.IsNullOrWhiteSpace(contact.Phone))
         {
-            menu.Add(new(Glyphs.Copy, ContactsStr.CtxMenu_CopyPhone.Text(), () => Copy(contact.Phone!), MenuSection.Copy));
+            menu.Add(new(Glyphs.Copy, Str.CtxMenu_CopyPhone.Text(), () => Copy(contact.Phone!), MenuSection.Copy));
+        }
+
+        // [S-24165] Their icon on the desktop; someone whose account is not known (a sample) could not be found again.
+        if (DeskThings.Contact(contact) is { Chosen: true, Which: not null } icon)
+        {
+            menu.Add(DeskThingLines.Action(host, icon));
         }
 
         return menu;

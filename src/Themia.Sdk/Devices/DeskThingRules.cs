@@ -85,7 +85,7 @@ public abstract class DeskThingRules
 
     private static readonly DeskThingRules[] Rows =
         [new DriveRulesOf(), new BluetoothRulesOf(), new BatteryRulesOf(), new WifiRulesOf(), new AdapterRulesOf(), new ReadingRulesOf(), new ToggleRulesOf(), new PowerRulesOf(),
-            new WeatherRulesOf(), new StockRulesOf(), new RateRulesOf(), new CalendarRulesOf(), new MailRulesOf(), new PlayingRulesOf()];
+            new WeatherRulesOf(), new StockRulesOf(), new RateRulesOf(), new CalendarRulesOf(), new MailRulesOf(), new ContactRulesOf(), new PlayingRulesOf()];
 
     /// <summary>Every kind, in the order Add icon offers them.</summary>
     public static IReadOnlyList<DeskThingRules> All => Rows;
@@ -346,6 +346,33 @@ public abstract class DeskThingRules
             => interests.Of<MailInterest>().Add(new MailInterest(DeskThings.Accounts(thing), MailFolder.Inbox, MailLimits.PerFolder));
 
         public override DeskThing? Only(Locale locale) => DeskThings.Mail(locale);
+    }
+
+    /// <summary>[S-24161] A person. Add icon has one tile of them, which asks who once it is placed; opened, it writes to them or calls them itself.</summary>
+    private sealed class ContactRulesOf : DeskThingRules
+    {
+        public override DeskThingKind Kind => DeskThingKind.Contact;
+
+        public override IconGroup Group => IconGroup.CalendarMail;
+
+        public override string? UsableWhich(DeskThing thing) => DeskThings.AccountOf(thing.Which);
+
+        public override string Unchosen(Locale locale) => Strings.Get(locale, Str.Desktop_Thing_Contact);
+
+        public override string Target(DeskThing thing) => string.Empty;
+
+        public override DeskThingPicture Remembered(DeskThing thing) => new(Glyphs.Contact);
+
+        /// <summary>Their account's address book, as a contacts widget of it wants it. Without an account none: no account named means every one.</summary>
+        public override void AddInterests(DeskThing thing, InterestsBuilder interests)
+        {
+            if (thing is { Chosen: true, Which: { } account })
+            {
+                interests.Of<ContactsInterest>().Add(new ContactsInterest([account]));
+            }
+        }
+
+        public override IReadOnlyList<DeskThing> Offers(Locale locale, DeskThingPc pc) => [new() { Kind = Kind }];
     }
 
     /// <summary>[S-24084] What is playing. It opens its player itself.</summary>

@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "Контактів не знайдено.",
-  "ctxMenu.call": "Зателефонувати",
-  "ctxMenu.copyEmail": "Копіювати адресу пошти",
   "ctxMenu.copyName": "Копіювати ім’я",
-  "ctxMenu.copyPhone": "Копіювати телефон",
   "ctxMenu.message": "Повідомлення",
-  "ctxMenu.sendEmail": "Надіслати лист",
   "widget.contacts.label": "Контакти",
   "widgetsA.catalog.contacts.description": "Люди з твоїх адресних книг Microsoft і CardDAV",
   "widgetsA.contacts.none": "Немає контактів",

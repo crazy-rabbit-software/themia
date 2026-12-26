@@ -69,6 +69,12 @@ public enum FileCommand
     /// <summary>[S-24081] "Join", on the desktop icon of the calendar while its next event is an online meeting.</summary>
     Join,
 
+    /// <summary>[S-24163] What can be done with a person, on their desktop icon: each where they have an address or a number.</summary>
+    SendEmail,
+    Call,
+    CopyEmail,
+    CopyPhone,
+
     /// <summary>[S-24085] The transport of what is playing, on its desktop icon: each while the player takes it.</summary>
     Play,
     Pause,

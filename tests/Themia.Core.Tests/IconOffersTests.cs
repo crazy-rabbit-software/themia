@@ -69,6 +69,15 @@ public sealed class IconOffersTests
     }
 
     [Fact]
+    public void S24161_a_contact_is_one_tile_beside_the_calendar_and_the_mail_that_asks_who()
+    {
+        var own = Offers().Where(o => o.Group == IconGroup.CalendarMail).ToList();
+        Assert.Equal(["Calendar", "Mail", "Contact"], own.Select(o => o.Name));
+        Assert.Equal(["Contact"], own.Where(o => o.Waits).Select(o => o.Name));
+        Assert.Equal("Calendar, mail and contacts", IconOffers.Heading(IconGroup.CalendarMail));
+    }
+
+    [Fact]
     public void S23460_an_offers_key_is_the_same_at_every_read_usable_as_an_icons_id_and_says_no_name()
     {
         var offers = Offers();

@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "Tidak ada kontak.",
-  "ctxMenu.call": "Panggil",
-  "ctxMenu.copyEmail": "Salin email",
   "ctxMenu.copyName": "Salin nama",
-  "ctxMenu.copyPhone": "Salin telepon",
   "ctxMenu.message": "Pesan",
-  "ctxMenu.sendEmail": "Kirim email",
   "widget.contacts.label": "Kontak",
   "widgetsA.catalog.contacts.description": "Orang dari buku alamat Microsoft dan CardDAV Anda",
   "widgetsA.contacts.none": "Tidak ada kontak",

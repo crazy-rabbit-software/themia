@@ -103,6 +103,15 @@ public static class SamplePictures
     /// <summary>The album cover's picture (<see cref="CoverSlug"/>).</summary>
     public static SamplePicture Cover => Find(CoverSlug)!;
 
+    /// <summary>[S-24162] The picture the sample contact's photo is cut from: the hiker on the arch.</summary>
+    public const string PortraitSlug = "desert-arch";
+
+    /// <summary>The square around the hiker the photo is.</summary>
+    public static PictureCrop PortraitCrop { get; } = new(0.4325, 0.17, 0.135, 0.24);
+
+    /// <summary>[S-24162] The sample contact's photo's picture (<see cref="PortraitSlug"/>).</summary>
+    public static SamplePicture Portrait => Find(PortraitSlug)!;
+
     /// <summary>Picture <paramref name="index"/>, cycled.</summary>
     public static SamplePicture At(int index) => All[((index % Count) + Count) % Count];
 

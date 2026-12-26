@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "কোনো পরিচিতি পাওয়া যায়নি।",
-  "ctxMenu.call": "কল করুন",
-  "ctxMenu.copyEmail": "ইমেল কপি করুন",
   "ctxMenu.copyName": "নাম কপি করুন",
-  "ctxMenu.copyPhone": "ফোন নম্বর কপি করুন",
   "ctxMenu.message": "বার্তা পাঠান",
-  "ctxMenu.sendEmail": "ইমেল পাঠান",
   "widget.contacts.label": "পরিচিতি",
   "widgetsA.catalog.contacts.description": "আপনার Microsoft ও CardDAV ঠিকানা বইয়ের মানুষ",
   "widgetsA.contacts.none": "কোনো পরিচিতি নেই",

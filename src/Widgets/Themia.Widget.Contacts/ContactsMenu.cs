@@ -60,24 +60,17 @@ internal static class ContactsMenu
     /// </summary>
     private static SettingsLine Person(WidgetMenuLines menu, ContactConfig config)
     {
-        SettingsRadio Pick(string id, string name) => WidgetMenuLines.Found(name, config.Person == id, () =>
+        void Pick(string id)
         {
             if (config.Person != id)
             {
                 config.Person = id;
                 menu.Save();
             }
-        });
+        }
 
         var held = config.Person.Length == 0 ? null : ContactsSeen.Last.FirstOrDefault(c => c.Id == config.Person)?.Name ?? ContactsStr.WidgetsA_Contacts_None.Text();
-        return WidgetMenuLines.Search(Glyphs.Emoji, ContactsStr.Contacts_Person.Text(), held ?? ContactsStr.Contacts_Pick.Text(), Str.Kit_HeadSearch.Text(),
-            (query, _) => Task.FromResult(new SettingsSearchAnswer(
-            [
-                Pick(string.Empty, ContactsStr.Contacts_Pick.Text()),
-                .. ContactsSeen.Last.Where(c => c.Name.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase)).Take(PeopleFound).Select(c => Pick(c.Id, c.Name)),
-            ])), []);
+        return PersonLine.Of(held ?? ContactsStr.Contacts_Pick.Text(), _ => Task.FromResult(ContactsSeen.Last), c => c.Id == config.Person, c => Pick(c.Id),
+            WidgetMenuLines.Found(ContactsStr.Contacts_Pick.Text(), config.Person.Length == 0, () => Pick(string.Empty)));
     }
-
-    /// <summary>How many people the lookup answers at once: a list longer than the screen is a wall.</summary>
-    private const int PeopleFound = 40;
 }

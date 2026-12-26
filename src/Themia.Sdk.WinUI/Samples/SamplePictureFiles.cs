@@ -21,6 +21,10 @@ public static class SamplePictureFiles
     public static Task<byte[]> CoverPngAsync(int size) =>
         FilledAsync(SamplePictures.Cover, SamplePictures.CoverCrop, size, size);
 
+    /// <summary>[S-24162] The sample contact's photo (<see cref="SamplePictures.Portrait"/> cut to <see cref="SamplePictures.PortraitCrop"/>) as a PNG of <paramref name="size"/> square.</summary>
+    public static Task<byte[]> PortraitPngAsync(int size) =>
+        FilledAsync(SamplePictures.Portrait, SamplePictures.PortraitCrop, size, size);
+
     /// <summary>
     /// [S-2210] The sample picture named <paramref name="slug"/> (<see cref="SamplePictures.Slugs"/>) filling
     /// <paramref name="width"/> × <paramref name="height"/>, as a PNG; null for a name there is not.

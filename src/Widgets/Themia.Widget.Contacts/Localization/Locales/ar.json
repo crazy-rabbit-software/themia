@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "لم يُعثر على جهات اتصال.",
-  "ctxMenu.call": "اتصال",
-  "ctxMenu.copyEmail": "نسخ البريد",
   "ctxMenu.copyName": "نسخ الاسم",
-  "ctxMenu.copyPhone": "نسخ الهاتف",
   "ctxMenu.message": "رسالة",
-  "ctxMenu.sendEmail": "إرسال بريد",
   "widget.contacts.label": "جهات الاتصال",
   "widgetsA.catalog.contacts.description": "أشخاص من دفاتر عناوين Microsoft وCardDAV",
   "widgetsA.contacts.none": "لا جهات اتصال",

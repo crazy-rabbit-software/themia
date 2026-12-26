@@ -62,7 +62,10 @@
     "playingIcon.label",
     "playingIcon.desc",
     "mailIcon.label",
-    "mailIcon.desc"
+    "mailIcon.desc",
+    "contactIcon.label",
+    "contactIcon.setup",
+    "contactIcon.desc"
   ],
   "desktopItem.label": "Desktop icon",
   "desktopItem.nameLines": "Name lines",
@@ -137,5 +140,8 @@
   "playingIcon.label": "Music",
   "playingIcon.desc": "The song playing on this PC as a desktop icon",
   "mailIcon.label": "Mail",
-  "mailIcon.desc": "How many unread emails you have, as a desktop icon"
+  "mailIcon.desc": "How many unread emails you have, as a desktop icon",
+  "contactIcon.label": "Contact",
+  "contactIcon.setup": "Choose a person",
+  "contactIcon.desc": "A person from your contacts as a desktop icon, with their photo"
 }

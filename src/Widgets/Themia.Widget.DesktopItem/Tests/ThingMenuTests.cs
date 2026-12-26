@@ -3,6 +3,7 @@ using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Office;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -40,10 +41,12 @@ public sealed class ThingMenuTests
         }
     }
 
+    private static readonly IReadOnlyList<Contact> People = [new() { Id = "1", AccountId = "work", Name = "Ada Byron" }, new() { Id = "2", AccountId = "home", Name = "Grace Hopper" }];
+
     private static IReadOnlyList<SettingsLine> Lines(DesktopItemConfig config, IReadOnlyList<DriveEntry>? drives = null, IReadOnlyList<AccountInfo>? accounts = null)
     {
         var menu = new WidgetMenuLines(() => { });
-        ThingMenu.Lines(menu, config, new ThingLists(drives ?? Drives, () => Paired, _ => new Nothing(), () => Batteries, _ => new Nothing(), () => Joined, _ => new Nothing(), () => [new(0, "First card", "a", 0, 0), new(1, "Second card", "b", 0, 0)], _ => accounts ?? []));
+        ThingMenu.Lines(menu, config, new ThingLists(drives ?? Drives, () => Paired, _ => new Nothing(), () => Batteries, _ => new Nothing(), () => Joined, _ => new Nothing(), () => [new(0, "First card", "a", 0, 0), new(1, "Second card", "b", 0, 0)], _ => accounts ?? [], _ => Task.FromResult(People)));
         return menu.Lines;
     }
 
@@ -115,7 +118,7 @@ public sealed class ThingMenuTests
     public void S23223_each_things_icon_is_its_own_tiles()
     {
         var presets = new DesktopItemModule().Descriptor.Presets;
-        foreach (var (key, kind) in new[] { ("shortcut", (DeskThingKind?)null), ("drive", DeskThingKind.Drive), ("device", DeskThingKind.Bluetooth), ("device", DeskThingKind.Battery), ("wifi", DeskThingKind.Wifi), ("adapter", DeskThingKind.Adapter), ("reading", DeskThingKind.Reading), ("toggle", DeskThingKind.Toggle), ("power", DeskThingKind.Power), ("weather", DeskThingKind.Weather), ("stock", DeskThingKind.Stock), ("rate", DeskThingKind.Rate), ("calendar", DeskThingKind.Calendar), ("mail", DeskThingKind.Mail), ("playing", DeskThingKind.Playing) })
+        foreach (var (key, kind) in new[] { ("shortcut", (DeskThingKind?)null), ("drive", DeskThingKind.Drive), ("device", DeskThingKind.Bluetooth), ("device", DeskThingKind.Battery), ("wifi", DeskThingKind.Wifi), ("adapter", DeskThingKind.Adapter), ("reading", DeskThingKind.Reading), ("toggle", DeskThingKind.Toggle), ("power", DeskThingKind.Power), ("weather", DeskThingKind.Weather), ("stock", DeskThingKind.Stock), ("rate", DeskThingKind.Rate), ("calendar", DeskThingKind.Calendar), ("mail", DeskThingKind.Mail), ("contact", DeskThingKind.Contact), ("playing", DeskThingKind.Playing) })
         {
             var config = new DesktopItemConfig { Thing = kind is { } of ? new DeskThing { Kind = of } : null };
             Assert.Equal(key, Assert.Single(presets, p => p.Holds!(config)).Key);
@@ -167,6 +170,27 @@ public sealed class ThingMenuTests
 
         // One that is signed out stays said, so it can be left.
         config.Thing = DeskThings.Calendar(Locale.En, "gone");
+        Assert.Equal(2, Lines(config, accounts: [Account("work")]).Count);
+    }
+
+    [Fact]
+    public async Task S24166_a_contacts_page_is_one_search_over_the_people_of_every_account()
+    {
+        static AccountInfo Account(string id) => new(id, Themia.Core.Accounts.HostProviders.Google, id + "@example.com", id, null, null, null);
+        var config = new DesktopItemConfig { Thing = new DeskThing { Kind = DeskThingKind.Contact } };
+        Assert.True(config.OpensNothing);
+
+        // Without an account there is no one to pick: the way to the accounts is what the icon waits for.
+        Assert.True(Assert.IsType<SettingsLink>(Lines(config)[0]).SetsUp);
+
+        SettingsSearch Search() => Assert.IsType<SettingsSearch>(Lines(config, accounts: [Account("work"), Account("home")])[0]);
+        Assert.True(Search().SetsUp);
+        Assert.Equal(["Ada Byron", "Grace Hopper"], (await Search().Find(string.Empty, default)).Lines.Select(l => l.Text));
+        Assert.Single((await Search().Find(" hop ", default)).Lines).Action!();
+
+        Assert.Equal(("2", "home", "Grace Hopper"), (config.Thing!.Id, config.Thing.Which, config.Thing.Name));
+        Assert.Equal("Grace Hopper", Search().Value);
+        Assert.Equal([false, true], (await Search().Find(string.Empty, default)).Lines.Select(l => l.Checked));
         Assert.Equal(2, Lines(config, accounts: [Account("work")]).Count);
     }
 

@@ -73,7 +73,7 @@ public sealed partial class ThingTile : Canvas
         var tile = face.Tile;
         var places = DeskThingTile.Of(_side, face);
         var shape = (tile.GetType(), tile.Glyph, tile.Mark, tile.Busy, face.State, own, cover,
-            (tile as LitTile)?.On, (tile as SkyTile)?.Look, (tile as SkyTile)?.Night, (tile as PictureTile)?.Key, places.Glyph, places.Texts.Count, places.Steps?.Count, places.Fill is null);
+            (tile as LitTile)?.On, (tile as SkyTile)?.Look, (tile as SkyTile)?.Night, (tile as PictureTile)?.Key, (tile as PictureTile)?.Initials, places.Glyph, places.Texts.Count, places.Steps?.Count, places.Fill is null);
         var anew = !shape.Equals(_built);
         if (anew)
         {
@@ -144,7 +144,8 @@ public sealed partial class ThingTile : Canvas
             Mark(tile, mark);
         }
 
-        foreach (var text in places.Texts)
+        // [S-24162] A picture stands in its initials' place.
+        foreach (var text in tile is PictureTile && cover is not null ? [] : places.Texts)
         {
             var block = Family.Text(Step(text.Size), text.Role);
             block.TextTrimming = TextTrimming.None;

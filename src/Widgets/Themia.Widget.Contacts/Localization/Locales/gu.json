@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "કોઈ સંપર્કો મળ્યા નથી.",
-  "ctxMenu.call": "કૉલ કરો",
-  "ctxMenu.copyEmail": "ઇમેઇલ કૉપિ કરો",
   "ctxMenu.copyName": "નામ કૉપિ કરો",
-  "ctxMenu.copyPhone": "ફોન નંબર કૉપિ કરો",
   "ctxMenu.message": "સંદેશ",
-  "ctxMenu.sendEmail": "ઇમેઇલ મોકલો",
   "widget.contacts.label": "સંપર્કો",
   "widgetsA.catalog.contacts.description": "તમારી Microsoft અને CardDAV સરનામા પુસ્તિકાઓના લોકો",
   "widgetsA.contacts.none": "કોઈ સંપર્કો નથી",

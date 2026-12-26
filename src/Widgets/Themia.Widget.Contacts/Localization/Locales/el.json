@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "Δεν βρέθηκαν επαφές.",
-  "ctxMenu.call": "Κλήση",
-  "ctxMenu.copyEmail": "Αντιγραφή email",
   "ctxMenu.copyName": "Αντιγραφή ονόματος",
-  "ctxMenu.copyPhone": "Αντιγραφή τηλεφώνου",
   "ctxMenu.message": "Μήνυμα",
-  "ctxMenu.sendEmail": "Αποστολή email",
   "widget.contacts.label": "Επαφές",
   "widgetsA.catalog.contacts.description": "Άτομα από τα βιβλία διευθύνσεων Microsoft και CardDAV",
   "widgetsA.contacts.none": "Καμία επαφή",

@@ -50,6 +50,9 @@ public enum DeskThingKind
 
     /// <summary>[S-24086] The unread emails of the inboxes; <see cref="DeskThing.Which"/> is the one account it reads, null all of them.</summary>
     Mail = 13,
+
+    /// <summary>[S-24161] A person of an address book: the provider's id of them; <see cref="DeskThing.Which"/> is the account they are in.</summary>
+    Contact = 14,
 }
 
 /// <summary>

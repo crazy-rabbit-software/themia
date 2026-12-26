@@ -73,4 +73,8 @@ public sealed record SkyTile(string Glyph, WeatherLook Look, bool Night = false)
 
 /// <summary>A picture from edge to edge (a cover, a photo), which the view hands to the drawing: the glyph stands until it is there.</summary>
 /// <param name="Key">Which picture: another key is another picture.</param>
-public sealed record PictureTile(string Glyph, string Key) : DeskTile(Glyph);
+public sealed record PictureTile(string Glyph, string Key) : DeskTile(Glyph)
+{
+    /// <summary>[S-24162] A person's initials, which stand in the glyph's place; null: the glyph does.</summary>
+    public string? Initials { get; init; }
+}

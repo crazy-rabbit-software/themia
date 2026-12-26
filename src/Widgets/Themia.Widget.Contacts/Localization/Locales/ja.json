@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "連絡先が見つかりません。",
-  "ctxMenu.call": "通話",
-  "ctxMenu.copyEmail": "メールアドレスをコピー",
   "ctxMenu.copyName": "名前をコピー",
-  "ctxMenu.copyPhone": "電話番号をコピー",
   "ctxMenu.message": "メッセージを送信",
-  "ctxMenu.sendEmail": "メールを送信",
   "widget.contacts.label": "連絡先",
   "widgetsA.catalog.contacts.description": "Microsoft と CardDAV のアドレス帳の連絡先",
   "widgetsA.contacts.none": "連絡先はありません",

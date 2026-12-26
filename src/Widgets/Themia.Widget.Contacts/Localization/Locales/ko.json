@@ -1,11 +1,7 @@
 {
   "contacts.noContacts": "연락처를 찾을 수 없습니다.",
-  "ctxMenu.call": "전화",
-  "ctxMenu.copyEmail": "메일 주소 복사",
   "ctxMenu.copyName": "이름 복사",
-  "ctxMenu.copyPhone": "전화번호 복사",
   "ctxMenu.message": "메시지",
-  "ctxMenu.sendEmail": "메일 보내기",
   "widget.contacts.label": "연락처",
   "widgetsA.catalog.contacts.description": "Microsoft 및 CardDAV 주소록의 사람",
   "widgetsA.contacts.none": "연락처 없음",
