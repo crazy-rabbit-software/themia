@@ -21,7 +21,7 @@ namespace Themia.App.Shell.Gallery;
 /// <summary>
 /// [S-24390]..[S-24399] Debug only: <c>Themia.exe --check add-view &lt;outDir&gt;</c>. Add-view mode through a real host and surfaces
 /// off-screen, over a desktop folder of the check's own (<see cref="DesktopFolders.StandIn"/>, never the user's): entered from the Views
-/// page's button, every view previewed (each icon once and clear of everything, how long it took), cancelled (the state byte for byte
+/// page's button, every view previewed (its widgets alone, [S-24440], every icon on it and clear of everything, how long it took), cancelled (the state byte for byte
 /// as before), added (one view, one undo step, where the preview had it), and what may come between. A picture each and
 /// <c>add-view.txt</c> (PASS or FAIL).
 /// </summary>
@@ -139,7 +139,7 @@ internal static class AddViewCheck
                 var shown = surface.AddViewForCheck!.Value;
                 var id = shown.Mode.Chosen.Id;
                 slowest = Math.Max(slowest, i == 0 ? 0 : shown.TookMs.First);
-                Icons(report, id, shown.View, shown.Cards, surface);
+                Preview(report, id, shown.View, shown.Cards, surface);
                 report.Say($"     {id}: first cards {shown.TookMs.First:0} ms, all {shown.Cards.Count} {shown.TookMs.Last:0} ms");
                 await stand.ReadyAsync(id, surface).ConfigureAwait(true);
                 await Shot($"view-{id}").ConfigureAwait(true);
@@ -196,12 +196,12 @@ internal static class AddViewCheck
             HostDesktopItems.Instance.Refresh();
             await UntilAsync(() => HostDesktopItems.Instance.Items.Count == count + 1).ConfigureAwait(true);
             await Ready("the item that came").ConfigureAwait(true);
-            Icons(report, "an item came", surface.AddViewForCheck!.Value.View, surface.AddViewForCheck!.Value.Cards, surface);
+            Preview(report, "an item came", surface.AddViewForCheck!.Value.View, surface.AddViewForCheck!.Value.Cards, surface);
             File.Delete(Path.Combine(folder, "Just arrived.txt"));
             HostDesktopItems.Instance.Refresh();
             await UntilAsync(() => HostDesktopItems.Instance.Items.Count == count).ConfigureAwait(true);
             await Ready("the item that went").ConfigureAwait(true);
-            Icons(report, "it went", surface.AddViewForCheck!.Value.View, surface.AddViewForCheck!.Value.Cards, surface);
+            Preview(report, "it went", surface.AddViewForCheck!.Value.View, surface.AddViewForCheck!.Value.Cards, surface);
 
             // One display at a time, and edit mode's end ends it.
             report.Expect(other.BeginAddView() && !surface.AddsView && other.AddsView, "the other display's button takes it over");
@@ -226,8 +226,9 @@ internal static class AddViewCheck
             report.Expect(host.State.Views.Count == views + 1 && surface.CurrentViewId == made.Id && host.EditMode && !surface.AddsView, "Add: one view more, shown here, edit mode goes on");
             report.Expect(surface.ChromeForCheck.Look == EditChromeLook.Whole, "with its bar");
             var moved = places.Where(p => surface.CardFor(p.Key)?.LiveRect != p.Value).Select(p => p.Key).ToList();
-            report.Expect(moved.Count == 0, $"every widget and icon where the preview had it ({moved.Count} are not)");
+            report.Expect(moved.Count == 0, $"every widget where the preview had it, at its size ({moved.Count} are not)");
             Icons(report, "the view added", made, [.. surface.ShownCards], surface);
+            report.Expect(surface.ShownCards.Any(c => c.Model.Config is IDesktopItemConfig), "[S-24440] and the desktop's icons are there now");
             report.Expect(host.UndoStepsForCheck == undo + 1, $"one undo step ({host.UndoStepsForCheck - undo})");
             host.Undo();
             await Ready("undone").ConfigureAwait(true);
@@ -262,6 +263,14 @@ internal static class AddViewCheck
         return await report.FinishAsync().ConfigureAwait(true);
     }
 
+    /// <summary>[S-24440] The widgets alone are shown, no icon and no fence; the view holds every item once all the same.</summary>
+    private static void Preview(CheckReport report, string what, ViewState view, IReadOnlyList<WidgetCard> cards, DesktopWindow surface)
+    {
+        var widgets = view.Arrangement.Widgets.Where(w => w.Config is not (IDesktopItemConfig or IHoldsDesktopItems)).Select(w => w.Id).Order(StringComparer.Ordinal);
+        report.Expect(widgets.SequenceEqual(cards.Select(c => c.Model.Id).Order(StringComparer.Ordinal)), $"{what}: its {cards.Count} widgets are shown and nothing else");
+        Icons(report, what, view, cards, surface);
+    }
+
     /// <summary>Every item once on the view, and every icon and widget drawn in the visible desktop with no two on one place.</summary>
     private static void Icons(CheckReport report, string what, ViewState view, IReadOnlyList<WidgetCard> cards, DesktopWindow surface)
     {
@@ -286,7 +295,7 @@ internal static class AddViewCheck
         var area = ScaleScreen.Of(metrics).Area;
         var off = boxes.Count(b => b.Box.X < 0 || b.Box.Y < 0 || b.Box.Right > area.Cols || b.Box.Bottom > area.Rows);
         var free = cards.Count(c => c.Model.Config is IDesktopItemConfig);
-        report.Expect(clash == 0 && off == 0 && (free == wanted.Count || fences.Count > 0), $"{what}: {free} icons drawn, clear of every widget and of each other ({clash} on another, {off} off the desktop)");
+        report.Expect(clash == 0 && off == 0 && (free == 0 || free == wanted.Count || fences.Count > 0), $"{what}: {free} icons drawn, clear of every widget and of each other ({clash} on another, {off} off the desktop)");
     }
 
     private static string Saved(AppState state) => JsonSerializer.Serialize(state, StateJson.AppState);
