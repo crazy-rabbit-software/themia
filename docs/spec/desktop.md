@@ -501,7 +501,8 @@ shortcut S-28..S-34.
   optimized-move handshake (so Explorer never deletes what was moved), virtual files (Outlook
   attachments), links (`.url`), Start-menu apps, and a right-button drag's Move here / Copy here menu.
   Bare surface forwards to the Desktop folder (wherever it is redirected) with the user's own keys, so
-  it does exactly what dropping on the desktop would (move on one volume, copy across) — deliberately
+  it does exactly what dropping on the desktop would (move on one volume, copy across; what is on the desktop already is only
+  placed, [S-24490]) — deliberately
   not the original's always-move, so edit mode and normal mode agree. The drag (`WidgetDrag`) holds
   the data object for its life and reads it once on entry: paths, virtual-file names, links (only
   when no file came with it), shell items. **A drag one of our own views started** ([S-5549], [S-1332];
@@ -2127,6 +2128,38 @@ browser, both Outlooks and Explorer (the right button's menu too), and the shut-
 
 Tests `S23880_`..`S23885_`, `--check desk-files --part drags`, `--check drop`. Needs a manual pass: the right button's drag with a real
 mouse, over two displays too, and This PC dragged into Explorer.
+
+The owner, 2026-12-26: "when someone moves an item from the desktop folder in their file explorer onto the desktop it currently
+shows as same destination, themia should recognize that and should not try to move it onto the desktop but if it is not already on
+the desktop place it as item there in that view."
+
+- **[S-24490]** **What lies in the desktop folder already is placed, never moved** (`DesktopDrop.Way`, `AppHost.DeskFiles.cs`). A drop
+  handed every file to the desktop folder's own target, which for one already there opens Windows' "same destination" dialog. A plain
+  drop, or one with Shift, on empty desktop or a fence now places such files as icons, and nothing touches them. Ctrl (a copy beside it)
+  and Alt or Ctrl+Shift (a shortcut) are Windows' as before, where the source allows them.
+- **[S-24491]** **Told by the folder, not by its name** (`DesktopDrop.Of`, `FolderNames`): the user's desktop folder as Windows names it
+  (redirected to OneDrive or a server too) and the public one, in any case and with any slash; a folder called otherwise (a short
+  name, a mapped drive, a link) is asked of the disk, each once a drag, one on a server only where the desktop is on one. A subfolder's
+  file is not on the desktop: it is moved. A file Windows lists on no desktop (a hidden one) has no icon and is refused.
+- **[S-24492]** **The source is never told of a move** when icons were placed (`DesktopDrop.Answer`), whatever Windows did with others
+  of the same drag: a source told so may delete what it dragged.
+- **[S-24493]** **Some there already, some not**: the first are placed, the others go to the shell's target alone, in a data object made
+  for them, and land beside them. The caption is the others' (Move to Desktop). Two undo steps: the files, then the icons.
+- **[S-24494]** **The right button** asks with Themia's own menu ([S-23881]'s lines) when any of the files is there already: Move here
+  places those and moves the others. With none, Windows' own menu ([S-23882]).
+- **[S-24495]** **Where they stand** (`DesktopPlacing.Place`): an item the view does not show gets its icon on it, whatever the view
+  does with new icons; one it shows, free or in a fence, has its icon moved there. On the icon grid at the pointer or the nearest free
+  spot, each on one of its own; on a fence from the cell under the pointer, on its title bar at its end ([S-13041]'s landing). One undo step;
+  other views stay as they are.
+- **[S-24496]** **The same elsewhere**: a cut in the desktop folder pasted onto the desktop places what the view lacks where a paste
+  lands (what it shows stays; at a menu's click both go there, into a fence all), and empties the clipboard. A folder's icon refuses
+  what lies in that folder already and the folder itself (`FileDrops.StaysPut`), as the folder widget does ([S-1332]).
+- **[S-24497]** **The drag says so**: over the desktop its picture alone where icons only move, as an icon's own move ([S-5546]); "Add icon"
+  with no copy or move mark where the view gets one it does not show.
+
+Tests `DesktopDropTests`, `--check desk-files --part drags`, `--check drop`. Needs a manual pass: real drags out of Explorer, an Open dialog
+and another file manager, the caption and the right button's menu. Left: Paste in the shell's classic menu (Show more options) is the
+shell's own and still says "same destination".
 - **[S-13103]** **The background menu's Undo line**, as Explorer's ("Undo Delete", "Undo Rename", "Undo Copy", "Undo
   Move", "Undo New folder", "Undo New", "Undo Shortcut"; Ctrl+Z beside it), after Paste shortcut, while Ctrl+Z would take
   back one of the desktop's file steps ([S-5597], [S-13102]); an arrangement's step (a move of icons) gets no line, as

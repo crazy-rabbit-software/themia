@@ -683,8 +683,6 @@ internal sealed class NoFences : IDesktopFences
 {
     public static NoFences Instance { get; } = new();
 
-    public string? DesktopFolder => null;
-
     public DesktopItem ItemOf(string key)
         => HostDesktopItems.Instance.ItemOf(key);
 
@@ -707,6 +705,8 @@ internal sealed class NoFences : IDesktopFences
     {
         // ignore: a render writes no state
     }
+
+    public DropEffect FilesOver(string fenceId, Themia.App.Widgets.IWidgetDrag drag, string title) => DropEffect.None;
 
     public DropEffect DropFiles(string fenceId, Themia.App.Widgets.IWidgetDrag drag) => DropEffect.None;
 

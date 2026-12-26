@@ -7,7 +7,8 @@ namespace Themia.Widget.Fence;
 
 /// <summary>
 /// [S-13005] Files from outside dropped on a fence (Explorer, a browser, an app): into the user's desktop folder through the
-/// shell's own drop target (copy, move, link, the right-drag menu, virtual files), and they arrive in this fence. Never in
+/// shell's own drop target (copy, move, link, the right-drag menu, virtual files), and they arrive in this fence; [S-24490] those
+/// that lie on the desktop already are placed in it, no file touched. Never in
 /// edit mode, never on a search fence. [S-13041] The desktop's own icons never drop here: they land on the fence's cells by
 /// the desktop's one move and drop computation (the surface takes even a shell drag of them over the fence), and a drop over
 /// one of the fence's folder icons is that icon's own, as on the free desktop.
@@ -18,13 +19,7 @@ internal sealed partial class FenceView : IWidgetDropTarget
     {
         try
         {
-            if (!Acts || WidgetId is null || Searches || Fences.DesktopFolder is not { } desktop)
-            {
-                return DropEffect.None;
-            }
-
-            drag.Place = Head.Title;
-            return SurfaceDrops.Single(drag.ForwardOver(desktop, DropEffect.None));
+            return !Acts || WidgetId is not { } id || Searches ? DropEffect.None : Fences.FilesOver(id, drag, Head.Title);
         }
         catch (Exception ex)
         {

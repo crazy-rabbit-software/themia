@@ -152,7 +152,7 @@ internal sealed partial class AppHost
             void Chosen(DropEffect effect) => Finish(effect switch
             {
                 DropEffect.Move => surface.OwnDragLand,
-                DropEffect.Copy => () => _ = CopyOnDesktopAsync(landing, drag.Offer.Paths),
+                DropEffect.Copy => () => _ = BringOnDesktopAsync(landing, drag.Offer.Paths, DesktopFileUndoKind.Copy),
                 DropEffect.Link => () => LinkOnDesktop(landing, drag.Offer.Paths.Count > 0 ? drag.Offer.Paths : drag.Offer.ShellItems),
                 _ => null,
             });
@@ -234,8 +234,11 @@ internal sealed partial class AppHost
 
     private static List<string> Names(IReadOnlyList<string> paths) => [.. paths.Select(Path.GetFileName).OfType<string>().Where(n => n.Length > 0)];
 
-    /// <summary>[S-23881] Copies of <paramref name="sources"/> in the user's desktop folder, landing as <paramref name="hint"/> says; one step of the undo log.</summary>
-    private async Task CopyOnDesktopAsync(DesktopLandingHint hint, IReadOnlyList<string> sources)
+    /// <summary>
+    /// [S-23881] [S-24494] <paramref name="sources"/> copied or moved (<paramref name="how"/>) into the user's desktop folder, landing
+    /// as <paramref name="hint"/> says; one step of the undo log.
+    /// </summary>
+    private async Task BringOnDesktopAsync(DesktopLandingHint hint, IReadOnlyList<string> sources, DesktopFileUndoKind how)
     {
         try
         {
@@ -244,16 +247,17 @@ internal sealed partial class AppHost
                 return;
             }
 
-            hint = hint with { Undo = DesktopFileUndoKind.Copy, Sources = sources };
+            hint = hint with { Undo = how, Sources = sources };
             ExpectLanding(hint);
-            if (await HostFileOps.Instance.CopyAsync(sources, desktop).ConfigureAwait(true) != FileOpOutcome.Done)
+            var work = how == DesktopFileUndoKind.Move ? HostFileOps.Instance.MoveAsync(sources, desktop) : HostFileOps.Instance.CopyAsync(sources, desktop);
+            if (await work.ConfigureAwait(true) != FileOpOutcome.Done)
             {
                 ForgetLanding(hint);
             }
         }
         catch (Exception ex)
         {
-            Log.Error(Scope, "copying icons where they were let go failed", ex);
+            Log.Error(Scope, "bringing files where they were let go failed", ex);
         }
     }
 

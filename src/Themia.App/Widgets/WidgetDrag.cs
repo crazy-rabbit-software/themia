@@ -5,6 +5,19 @@ using Themia.App.Interop;
 
 namespace Themia.App.Widgets;
 
+/// <summary>[S-24490] What a drag of files that lie on the desktop already does where it is let go.</summary>
+internal enum DeskLanding
+{
+    /// <summary>Not such a drag, or not only: a file operation.</summary>
+    None,
+
+    /// <summary>Icons the view shows move here.</summary>
+    Moves,
+
+    /// <summary>The view gets an icon it does not show.</summary>
+    Adds,
+}
+
 /// <summary>
 /// [S-1022] One OLE drag over a desktop surface, from the moment it enters to its drop or its leaving:
 /// what it carries (read once, on entry, so a move over a widget never goes back to the source), the
@@ -32,6 +45,14 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
     private ComPtr _data;
     private ComPtr _forward;
     private string? _forwardFolder;
+
+    /// <summary>[S-24493] Which data object the folder target was entered with: all of the drag's, or its <see cref="_rest"/>.</summary>
+    private bool _forwardRest;
+
+    /// <summary>[S-24493] The shell's own data object for the files that do not lie on the desktop already, made when first forwarded.</summary>
+    private ComPtr _rest;
+    private bool _restAsked;
+    private DesktopDrop? _desk;
 
     /// <summary>Whether the drag is one of our own views', and then the shell's data object for its paths once a forward asked for it (null ref: none, or it could not be made).</summary>
     private readonly bool _own;
@@ -78,6 +99,15 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
         Urls = Paths.Count == 0 && VirtualFileNames.Count == 0 ? DragDropInterop.ReadUrls(data) : [];
         HasShellItems = DragDropInterop.HasShellItems(data);
     }
+
+    /// <summary>[S-24491] Its files told apart: those that lie on the desktop already, and the others. Looked at once, when first asked.</summary>
+    public DesktopDrop Desk => _desk ??= FolderNames.OnDesktop(Paths);
+
+    /// <summary>[S-24490] What letting go here does to icons alone, no file touched; the surface clears it before every hover.</summary>
+    public DeskLanding Lands { get; set; }
+
+    /// <summary>[S-24494] Whether the right button drags: seen while it was held, since a drop comes after it went up.</summary>
+    public bool RightButton { get; private set; }
 
     /// <summary>
     /// The source's <c>IDataObject</c>: what the caption is set on, and whether the drag still runs.
@@ -163,6 +193,7 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
     public void Update(uint keys, int screenX, int screenY, DropEffect allowed)
     {
         Keys = keys;
+        RightButton |= (keys & SurfaceDrops.KeyRightButton) != 0;
         ScreenX = screenX;
         ScreenY = screenY;
         Allowed = allowed;
@@ -174,20 +205,43 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
     /// shell do that effect (<see cref="SurfaceDrops.KeysFor"/>); None keeps the user's keys, so the
     /// shell's own defaults apply (move on one volume, copy across).
     /// </summary>
-    public DropEffect ForwardOver(string folder, DropEffect forced)
+    public DropEffect ForwardOver(string folder, DropEffect forced) => Over(folder, forced, rest: false);
+
+    /// <summary>[S-24493] <see cref="ForwardOver"/> with the files alone that do not lie on the desktop already.</summary>
+    public DropEffect ForwardRestOver(string folder) => Over(folder, DropEffect.None, rest: true);
+
+    /// <summary>What a folder's target is handed: all of it, or the files that do not lie on the desktop already.</summary>
+    private nint Handed(bool rest)
+    {
+        if (!rest)
+        {
+            return Carried;
+        }
+
+        if (!_restAsked && Desk.Others.Count > 0)
+        {
+            _restAsked = true;
+            _rest = DragDropInterop.CreateDataObject(Desk.Others, DropEffect.None);
+        }
+
+        return _rest.Pointer;
+    }
+
+    private DropEffect Over(string folder, DropEffect forced, bool rest)
     {
         var keys = SurfaceDrops.KeysFor(forced, Keys);
         var allowed = forced == DropEffect.None ? Allowed : Allowed & forced;
 
-        if (allowed == DropEffect.None || Carried == 0)
+        if (allowed == DropEffect.None || Handed(rest) == 0)
         {
             EndForward();
             return DropEffect.None;
         }
 
-        if (_forwardFolder is null || !FileDrops.SamePath(_forwardFolder, folder))
+        if (_forwardFolder is null || _forwardRest != rest || !FileDrops.SamePath(_forwardFolder, folder))
         {
             EndForward();
+            _forwardRest = rest;
             _forward = DragDropInterop.FolderDropTarget(folder);
 
             // [S-5549] Remembered even when the shell has no target there (a text file on the desktop):
@@ -199,7 +253,7 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
                 return DropEffect.None;
             }
 
-            return DragDropInterop.TargetEnter(_forward.Pointer, Carried, keys, ScreenX, ScreenY, allowed);
+            return DragDropInterop.TargetEnter(_forward.Pointer, Handed(rest), keys, ScreenX, ScreenY, allowed);
         }
 
         return _forward.IsNull ? DropEffect.None : DragDropInterop.TargetOver(_forward.Pointer, keys, ScreenX, ScreenY, allowed);
@@ -210,11 +264,19 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
     /// moves or links, with its own conflict and progress UI and the source's move handshake. Returns
     /// what it did.
     /// </summary>
-    public DropEffect ForwardDrop(string folder, DropEffect forced)
+    public DropEffect ForwardDrop(string folder, DropEffect forced) => Dropped(folder, forced, rest: false);
+
+    /// <summary>
+    /// [S-24493] <see cref="ForwardDrop"/> with the files alone that do not lie on the desktop already. The shell's move handshake is
+    /// with the data object made for them, not the source's: the source is answered by <see cref="DesktopDrop.Answer"/>.
+    /// </summary>
+    public DropEffect ForwardRestDrop(string folder) => Dropped(folder, DropEffect.None, rest: true);
+
+    private DropEffect Dropped(string folder, DropEffect forced, bool rest)
     {
         // Hover at this exact spot first: a drop without the hover before it is not something a shell
         // target is promised to handle, and a target that answers None would refuse the drop anyway.
-        if (ForwardOver(folder, forced) == DropEffect.None || _forward.IsNull)
+        if (Over(folder, forced, rest) == DropEffect.None || _forward.IsNull)
         {
             EndForward();
             return DropEffect.None;
@@ -227,7 +289,7 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
 
         try
         {
-            var done = DragDropInterop.TargetDrop(target, Carried, keys, ScreenX, ScreenY, allowed);
+            var done = DragDropInterop.TargetDrop(target, Handed(rest), keys, ScreenX, ScreenY, allowed);
             Log.Debug(Scope, $"dropped {ItemCount} item(s) into the shell's target: {done}");
             return done;
         }
@@ -259,6 +321,7 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
     public void Dispose()
     {
         EndForward();
+        _rest.Dispose();
         _ownData.Dispose();
         _data.Dispose();
     }

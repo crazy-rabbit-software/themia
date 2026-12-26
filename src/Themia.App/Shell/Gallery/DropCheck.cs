@@ -66,6 +66,7 @@ internal static partial class DropCheck
 
             await Forward(outDir, hwnd, report).ConfigureAwait(true);
             await Sources(outDir, report).ConfigureAwait(true);
+            await HereAlready(outDir, report).ConfigureAwait(true);
 
             registration?.Dispose();
             registration = null;

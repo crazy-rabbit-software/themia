@@ -6,6 +6,7 @@ using Themia.App.Widgets;
 using Themia.Core.Desktop;
 using Themia.Core.Diagnostics;
 using Themia.Core.Files;
+using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
 using Windows.Foundation;
@@ -116,11 +117,17 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
             e.AcceptedOperation = (Windows.ApplicationModel.DataTransfer.DataPackageOperation)(uint)effect;
 
             // [S-5546] Icons that only move on the desktop show their picture and nothing else, as Explorer's.
-            var moves = OwnDragMoves;
+            // [S-24497] The same for files that lie on the desktop already, with the words for an icon that is new on the view.
+            var moves = OwnDragMoves || _drag is { Lands: not DeskLanding.None };
+            var adds = _drag is { Lands: DeskLanding.Adds };
             e.DragUIOverride.IsContentVisible = !pictured;
             e.DragUIOverride.IsGlyphVisible = !moves;
-            e.DragUIOverride.IsCaptionVisible = !moves && _drag?.Place is not null;
-            if (!moves && _drag?.Place is { } place)
+            e.DragUIOverride.IsCaptionVisible = adds || (!moves && _drag?.Place is not null);
+            if (adds)
+            {
+                e.DragUIOverride.Caption = Str.IconGallery_Add.Text();
+            }
+            else if (!moves && _drag?.Place is { } place)
             {
                 e.DragUIOverride.Caption = place;
             }
@@ -315,6 +322,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
         var (route, view, local, moves) = Resolve(drag);
         Switch(drag, route, view);
         drag.Place = null;
+        drag.Lands = DeskLanding.None;
 
         // [S-5546] The desktop's own icons where they would move: taken, with no mark and no caption.
         ShowDeskDrag(moves ? local : null);
@@ -328,19 +336,14 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
         var effect = route switch
         {
             DropRoute.Widget when view is not null => SurfaceDrops.Single(view.DragOver(drag, local)),
-            DropRoute.Desktop when DesktopFolders.Own() is { } desktop => HoverDesktop(drag, desktop),
+            DropRoute.Desktop when DesktopFolders.Own() is { } desktop => _host.DeskFilesOver(Layout.View, drag, FolderPath.DisplayName(desktop)),
             _ => DropEffect.None,
         };
 
-        Describe(drag, drag.Place is { } place ? SurfaceDrops.Feedback(effect, place) : DropFeedback.Refused);
+        Describe(drag, drag.Lands == DeskLanding.Adds ? DropFeedback.AddsIcon(effect)
+            : drag.Lands == DeskLanding.Moves ? DropFeedback.Plain(effect)
+            : drag.Place is { } place ? SurfaceDrops.Feedback(effect, place) : DropFeedback.Refused);
         return effect;
-    }
-
-    /// <summary>Bare surface: what the Desktop folder's own shell target answers.</summary>
-    private static DropEffect HoverDesktop(WidgetDrag drag, string desktop)
-    {
-        drag.Place = FolderPath.DisplayName(desktop);
-        return SurfaceDrops.Single(drag.ForwardOver(desktop, DropEffect.None));
     }
 
     /// <summary>[S-1022] Carry the drop out where the pointer is.</summary>
@@ -352,7 +355,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
         var effect = moves ? MoveDeskItems(drag, local) : route switch
         {
             DropRoute.Widget when view is not null => view.Drop(drag, local),
-            DropRoute.Desktop when DesktopFolders.Own() is { } desktop => DropOnDesktop(drag, desktop, local),
+            DropRoute.Desktop => _host.DropDeskFiles(this, drag, local, fence: null),
             _ => DropEffect.None,
         };
 
@@ -375,20 +378,6 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
         }
 
         return DesktopCommands.MoveEffect(drag.Allowed);
-    }
-
-    /// <summary>
-    /// [S-5591] A drop on bare surface goes into the desktop folder through the shell's own target; while
-    /// what it brings lands here, in this display's view, at the drop point.
-    /// </summary>
-    private DropEffect DropOnDesktop(WidgetDrag drag, string desktop, Point at)
-    {
-        _host.ExpectDeskDrop(this, at, Services.AppHost.DropNames(drag));
-        var effect = drag.ForwardDrop(desktop, DropEffect.None);
-
-        // [S-13102] What the shell did is one step of the undo log once the files arrive.
-        _host.NoteDropUndo(effect, drag.Paths);
-        return effect;
     }
 
     /// <summary>

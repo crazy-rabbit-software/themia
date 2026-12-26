@@ -36,9 +36,6 @@ internal sealed partial class AppHost : IDesktopFences
     /// <summary>[S-13000] What a fence asks of the desktop: this host.</summary>
     public IDesktopFences Fences => this;
 
-    /// <inheritdoc />
-    public string? DesktopFolder => DesktopFolders.Own();
-
     /// <summary>[S-11875] A free desktop icon's box on <paramref name="screen"/>'s widget grid, as fractions.</summary>
     internal (double W, double H) DeskIconBox(ScreenMetrics screen) => DeskIconSize(screen);
 
@@ -446,15 +443,24 @@ internal sealed partial class AppHost : IDesktopFences
     public DropEffect DropFiles(string fenceId, Themia.App.Widgets.IWidgetDrag drag)
     {
         ArgumentNullException.ThrowIfNull(drag);
-        if (DesktopFences.Find(State, fenceId) is not { } at || DesktopFolders.Own() is not { } desktop)
-        {
-            return DropEffect.None;
-        }
+        return DesktopFences.Find(State, fenceId) is { } at && drag is Themia.App.Widgets.WidgetDrag files && SurfaceShowing(at.Layout.View, drag) is { } surface
+            ? DropDeskFiles(surface, files, surface.ToContent(drag.ScreenX, drag.ScreenY), fenceId)
+            : DropEffect.None;
+    }
 
-        ExpectLanding(new DesktopLandingHint(at.Layout.View.Id, null, null, DropNames(drag), Fence: fenceId));
-        var effect = drag.ForwardDrop(desktop, DropEffect.None);
-        NoteDropUndo(effect, drag.Paths);
-        return effect;
+    /// <inheritdoc />
+    public DropEffect FilesOver(string fenceId, Themia.App.Widgets.IWidgetDrag drag, string title)
+    {
+        ArgumentNullException.ThrowIfNull(drag);
+        return DesktopFences.Find(State, fenceId) is { } at && drag is Themia.App.Widgets.WidgetDrag files ? DeskFilesOver(at.Layout.View, files, title) : DropEffect.None;
+    }
+
+    /// <summary>The display that shows <paramref name="view"/> under the drag, else the first that shows it.</summary>
+    private DesktopWindow? SurfaceShowing(ViewState view, Themia.App.Widgets.IWidgetDrag drag)
+    {
+        var showing = _windows.Where(w => w.IsAlive && string.Equals(w.CurrentViewId, view.Id, StringComparison.Ordinal)).ToList();
+        return showing.Find(w => w.Monitor.Bounds is var b && drag.ScreenX >= b.Left && drag.ScreenX < b.Right && drag.ScreenY >= b.Top && drag.ScreenY < b.Bottom)
+            ?? showing.FirstOrDefault();
     }
 
     /// <inheritdoc />

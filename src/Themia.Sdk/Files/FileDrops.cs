@@ -74,6 +74,15 @@ public static class FileDrops
     }
 
     /// <summary>
+    /// [S-24496] Whether a drop of <paramref name="paths"/> onto the folder <paramref name="destination"/> has nothing to move: every
+    /// one is in it already, or is that folder itself. Windows would open its "same destination" dialog. Ctrl (a copy) and Alt or
+    /// Ctrl+Shift (shortcuts) are file work where the source allows them.
+    /// </summary>
+    public static bool StaysPut(IReadOnlyList<string> paths, string destination, uint keys, DropEffect allowed)
+        => new DesktopDrop(paths, []).Way(keys, rightButton: false, allowed) == DesktopDropWay.Place
+            && Pastable(paths, destination, DropEffect.Move).Count == 0;
+
+    /// <summary>
     /// The effect for the modifier keys held, out of what the source <paramref name="allowed"/>:
     /// Ctrl+Shift links, Ctrl copies, otherwise a move when the source allows one, else a copy.
     /// A drop from a different volume moves as well; the original did, and plain-drop-moves is what

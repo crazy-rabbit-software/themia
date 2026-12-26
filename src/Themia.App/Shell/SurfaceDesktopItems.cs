@@ -121,8 +121,6 @@ internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow sur
     /// <summary>[S-19345] The host's fences, a fence's cells counted on <paramref name="surface"/>'s display.</summary>
     private sealed class SurfaceFences(IDesktopFences inner, DesktopWindow surface) : IDesktopFences
     {
-        public string? DesktopFolder => inner.DesktopFolder;
-
         public FenceCellsDip Cells(string fenceId) => surface.FenceCellsHere(fenceId) ?? inner.Cells(fenceId);
 
         public DesktopItem ItemOf(string key) => inner.ItemOf(key);
@@ -134,6 +132,8 @@ internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow sur
         public void Search(string fenceId, string query) => inner.Search(fenceId, query);
 
         public void Remove(string fenceId, bool putBack) => inner.Remove(fenceId, putBack);
+
+        public DropEffect FilesOver(string fenceId, Themia.App.Widgets.IWidgetDrag drag, string title) => inner.FilesOver(fenceId, drag, title);
 
         public DropEffect DropFiles(string fenceId, Themia.App.Widgets.IWidgetDrag drag) => inner.DropFiles(fenceId, drag);
 
