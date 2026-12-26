@@ -209,8 +209,8 @@ public sealed partial class SettingsMenuTests
             switch (line)
             {
                 case SettingsSubmenu submenu:
-                    // [S-2310] Every thing's card is one level: a view's, a display's own (their ids in their keys).
-                    foreach (var below in Setters(menu, submenu.Lines, menu + ":" + ThingLevel(submenu.Key), at))
+                    // [S-2310] Every thing's card is one level: a view's, a display's own (their ids in their keys). [S-24355] More is the page's own level.
+                    foreach (var below in Setters(menu, submenu.Lines, submenu.Key == SettingsMenu.Keys.MoreLook ? level : menu + ":" + ThingLevel(submenu.Key), at))
                     {
                         yield return below;
                     }

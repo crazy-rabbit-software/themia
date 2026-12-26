@@ -40,13 +40,13 @@ public sealed record LookNumber(string Key, double Min, double Max, double Step,
 
 /// <summary>
 /// [S-2130] The design's look tokens: every axis of a card's look past its fill, border and font, after macOS 26's
-/// widgets and Liquid Glass (HIG Materials, vibrancy, widget anatomy). Grouped as the Appearance page shows them:
+/// widgets and Liquid Glass (HIG Materials, vibrancy, widget anatomy). A style's own; the few the user sets are on the Appearance page's More ([S-24355]). In groups:
 /// <list type="bullet">
 /// <item><b>Material</b> ([S-2131]..[S-2133], [S-2140]): the frost under every translucent card (blur, saturation, brightness), how far the card takes the accent, the rendering mode, the grain; and the glass's tint per theme, glow and lens;</item>
 /// <item><b>Shape</b> ([S-2132]): the glass's rim (width, strength) and lift (radius, drop, strength);</item>
 /// <item><b>Text</b> ([S-2134]..[S-2137]): the text levels' vibrancy and each level's opacity, the weight per role, the tracking at large and small sizes, tabular figures;</item>
 /// <item><b>Surfaces</b> ([S-2138]): the items' fills inside a card (theme or vibrant) at rest, lit and selected, and a meter's track;</item>
-/// <item><b>Layout</b> ([S-2139]): the list rows' dividers; the line between glass cards that meet ([S-20352]).</item>
+/// <item><b>Layout</b> ([S-2139]): the list rows' dividers; the line between glass cards that meet ([S-2123]).</item>
 /// </list>
 /// A fresh one draws every style but Liquid glass exactly as before: the frost, text, type, surfaces and rows are
 /// Windows' and the family's own; the glass's tokens only matter on glass and their defaults are Liquid glass's.
@@ -165,7 +165,7 @@ public sealed class LookTokens
     /// <summary>[S-2139] The list rows' dividers.</summary>
     public RowDivider RowDividers { get; set; } = RowDivider.None;
 
-    /// <summary>[S-2123] [S-20352] The ink opacity of the line where glass cards meet as one body (0 to 0.4); the rows' dividers wear the track's colour.</summary>
+    /// <summary>[S-2123] The ink opacity of the line where glass cards meet as one body (0 to 0.4); the rows' dividers wear the track's colour.</summary>
     public double DividerOpacity { get; set; } = 0.1;
 
     /// <summary>[S-2130] Every number token, in the page's order: the one table the settings, the parser, load validation and the tests read.</summary>

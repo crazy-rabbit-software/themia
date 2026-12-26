@@ -45,6 +45,9 @@ public static class Glyphs
     public static readonly string Theme = From(0xE793);
     public static readonly string Opacity = From(0xE7E6);
     public static readonly string Surface = From(0xE8B9);
+
+    /// <summary>[S-24351] Sheets over each other: how much the cards let through.</summary>
+    public static readonly string Layers = From(0xE81E);
     public static readonly string Font = From(0xE8D2);
     public static readonly string FontColour = From(0xE8D3);
     public static readonly string TextSize = From(0xE8E9);

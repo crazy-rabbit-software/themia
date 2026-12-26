@@ -138,8 +138,7 @@ internal static partial class UiBench
             }
 
             // A setting switched on the long Appearance page: new rows, the whole page drawn again, every card repainted.
-            const string tabular = "appearance/text/tabularNumerals";
-            await probe.Pair("Appearance: switch a setting", "Appearance: switch it back", () => Toggle(root, tabular), () => Toggle(root, tabular), repeat, Say).ConfigureAwait(true);
+            await probe.Pair("Appearance: switch a setting", "Appearance: switch it back", () => Click(root, "appearance/corners/round#head"), () => Click(root, "appearance/corners/rounded#head"), repeat, Say).ConfigureAwait(true);
 
             Click(root, "page:" + SettingsPageId.Appearance);
 

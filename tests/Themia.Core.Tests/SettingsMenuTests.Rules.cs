@@ -18,10 +18,6 @@ public sealed partial class SettingsMenuTests
     /// <summary>[S-2374] What still breaks a rule on the pages, by <see cref="RuleOffence.Key"/>: only shrinks.</summary>
     private static readonly HashSet<string> PagesAllowed = new(StringComparer.Ordinal)
     {
-        "R13 Appearance › Style", // its icon is also Rendering, Frost saturation's
-        "R13 Appearance › Blur behind widgets", // its icon is also Frost blur's
-        "R13 Appearance › Material", // its icon is also Corner radius's
-        "R13 Appearance › Header weight", // its icon is also Number weight, Text weight's
     };
 
     /// <summary>[S-2374] The rules' own exceptions on the pages, each with why: not to be mended.</summary>
@@ -29,6 +25,8 @@ public sealed partial class SettingsMenuTests
     {
         ["R12 General › Reset all settings…"] = "the last of the settings file's lines: Uninstall Themia, a card of its own, stands under it on the Data tab",
         ["R11 General › Reset all settings…"] = "the whole app's reset, not a section's: its words say so",
+        ["R18 Appearance › Mode"] = "[S-24351] three buttons beside each other: \"Windows (Dark)\" beside \"Dark\" would read as the same twice",
+        ["R18 Appearance › Mode › Follow Windows"] = "the same",
         ["R8 General › 0.15.0 › Sun & Moon rebuilt around a day/night arc, with place search and a labelled sun path."] = "a released version's own words",
         ["R8 General › 0.15.0 › and 11 more › Sun & Moon draws the sun's real path and keeps its times right around midnight."] = "a released version's own words",
         ["R20 Accounts › Mail server (IMAP) › Test connection"] = "the form's note above its buttons says what is missing",

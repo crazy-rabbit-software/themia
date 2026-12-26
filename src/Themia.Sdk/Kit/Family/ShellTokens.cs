@@ -474,6 +474,56 @@ public static class ShellMetrics
 
         public const double StyleCellHeight = StylePad + StylePicture + StyleGap + StyleName + StylePad;
 
+        /// <summary>
+        /// [S-24352] The Appearance's styles: tiles four across the page, <see cref="StyleGap"/> apart, each a picture 64 tall over its
+        /// name's 28; the picture split along a line that leans <see cref="TileLean"/> degrees through its middle, light before it and dark after.
+        /// </summary>
+        public const int TileColumns = 4;
+
+        public const double TilePicture = 64;
+
+        public const double TileName = 28;
+
+        public const double TileLean = 16;
+
+        /// <summary>A card in the picture is drawn at this share of its size, its corners with it.</summary>
+        public const double TileScale = 0.5;
+
+        /// <summary>[S-24352] The card pictured in a tile: how far it stands in, its words' size, its graph's height and bars.</summary>
+        public const double TileCardIn = 8;
+
+        public const double TileWords = 8;
+
+        public const double TileGraph = 24;
+
+        /// <summary>[S-24351] An accent's dot at its row's end, the ring round the one that holds and the room it stands in; a corner's button.</summary>
+        public const double Dot = 24;
+
+        public const double DotRing = 32;
+
+        public const double DotRound = Dot / 2;
+
+        public const double DotRingRound = DotRing / 2;
+
+        public const double DotRingInset = (DotRing - Dot) / 2;
+
+        public const double CornerWide = 44;
+
+        public const double CornerPicture = 18;
+
+        /// <summary>[S-24351] The least the words after a slider's track take, so that the tracks of rows under each other nearly line up.</summary>
+        public const double SlideEnd = 40;
+
+        /// <summary>[S-24360] The preview's outline round what a setting changes, how far off it stands and its label's room before and after its words.</summary>
+        public const double Outline = 2;
+
+        public const double OutlineOff = 3;
+
+        public const double OutlinePad = 6;
+
+        /// <summary>[S-24361] Texts and small marks this near each other are one part (a month's days), other parts <see cref="OutlinePad"/>.</summary>
+        public const double OutlineReach = 24;
+
         /// <summary>[S-2380] The held look's rim, the accent's, as a focused control's ring is thick.</summary>
         public const double StyleRim = 2;
 

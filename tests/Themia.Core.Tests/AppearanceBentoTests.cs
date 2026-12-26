@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-2311] The Appearance preview's bento: its tiles pack the rectangle, and their boxes stand on the grid a gap apart, a join's meeting.</summary>
+/// <summary>[S-2311] The Appearance preview's bento: its tiles pack the rectangle, and their boxes stand on the grid a gap apart.</summary>
 public sealed class AppearanceBentoTests
 {
     [Fact]
@@ -34,19 +34,15 @@ public sealed class AppearanceBentoTests
     }
 
     [Fact]
-    public void S2311_the_bento_is_eight_to_twelve_cards_of_mixed_sizes_with_a_joined_group()
+    public void S24353_the_bento_is_flat_and_no_kind_stands_in_it_twice()
     {
         var tiles = AppearanceBento.Tiles;
-        Assert.InRange(tiles.Count, 8, 12);
         Assert.Equal(tiles.Count, tiles.Select(t => t.Kind).Distinct().Count());
-        Assert.Contains(tiles, t => t is { Columns: 1, Rows: 1 });
-        Assert.Contains(tiles, t => t is { Columns: 2, Rows: 1 });
-        Assert.Contains(tiles, t => t is { Columns: 2, Rows: 2 });
-        Assert.Contains(tiles.Where(t => t.Join != 0).GroupBy(t => t.Join), g => g.Count() >= 2);
+        Assert.True(AppearanceBento.Width >= 2.5 * AppearanceBento.Height, "the preview stays over the page: it is flat");
     }
 
     [Fact]
-    public void S2311_boxes_stand_a_gap_apart_on_the_grid_and_a_joins_tiles_meet()
+    public void S2311_boxes_stand_a_gap_apart_on_the_grid()
     {
         var tiles = AppearanceBento.Tiles;
         var boxes = AppearanceBento.Boxes(tiles);
@@ -68,11 +64,10 @@ public sealed class AppearanceBentoTests
                 var apart = Math.Max(gapX, gapY);
                 Assert.True(apart >= 0, $"{tiles[i].Kind} and {tiles[j].Kind} overlap");
 
-                // Side by side in the bento (sharing a stretch of a side): a join's tiles meet, any others stand exactly the gap apart.
+                // Side by side in the bento (sharing a stretch of a side): exactly the gap apart.
                 if (Beside(tiles[i], tiles[j]))
                 {
-                    var expected = tiles[i].Join != 0 && tiles[i].Join == tiles[j].Join ? 0 : AppearanceBento.GapCells;
-                    Assert.True(apart == expected, $"{tiles[i].Kind} and {tiles[j].Kind} stand {apart} apart, not {expected}");
+                    Assert.True(apart == AppearanceBento.GapCells, $"{tiles[i].Kind} and {tiles[j].Kind} stand {apart} apart");
                 }
             }
         }
@@ -84,18 +79,5 @@ public sealed class AppearanceBentoTests
         var acrossRows = Overlap(a.Row, a.Rows, b.Row, b.Rows) && (a.Column + a.Columns == b.Column || b.Column + b.Columns == a.Column);
         var acrossColumns = Overlap(a.Column, a.Columns, b.Column, b.Columns) && (a.Row + a.Rows == b.Row || b.Row + b.Rows == a.Row);
         return acrossRows || acrossColumns;
-    }
-
-    [Fact]
-    public void S2311_two_joined_tiles_split_the_gap_and_a_third_beside_them_keeps_it()
-    {
-        BentoTile[] tiles = [new("a", 0, 0, 1, 1, 7), new("b", 1, 0, 1, 1, 7), new("c", 2, 0, 1, 1)];
-        var boxes = AppearanceBento.Boxes(tiles);
-        var half = AppearanceBento.GapCells / 2;
-        Assert.Equal(new BentoBox(0, 0, AppearanceBento.UnitCells + half, AppearanceBento.UnitCells), boxes[0]);
-        Assert.Equal(boxes[0].Right, boxes[1].X);
-        Assert.Equal(AppearanceBento.UnitCells + half, boxes[1].Width);
-        Assert.Equal(AppearanceBento.GapCells, boxes[2].X - boxes[1].Right);
-        Assert.Equal(new BentoBox(AppearanceBento.Span(2) + AppearanceBento.GapCells, 0, AppearanceBento.UnitCells, AppearanceBento.UnitCells), boxes[2]);
     }
 }

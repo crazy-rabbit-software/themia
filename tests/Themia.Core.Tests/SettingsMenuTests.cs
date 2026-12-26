@@ -131,11 +131,13 @@ public sealed partial class SettingsMenuTests
             _ => [l.Key],
         })];
 
-        var english = Keys(Root(new FakeHost()));
+        // Motion stands in Appearance's More ([S-24355]); its own way in is the same lines again.
+        static IReadOnlyList<SettingsLine> Once() => [.. Root(new FakeHost()).Where(l => l.Key != SettingsMenu.Keys.Motion)];
+        var english = Keys(Once());
         try
         {
             Strings.SetLocale(Locale.De);
-            var german = Keys(Root(new FakeHost()));
+            var german = Keys(Once());
             Assert.Equal(english, german);
             Assert.Equal("Themia deinstallieren", SettingsMenu.Uninstall(new FakeHost()).Text);
         }
@@ -232,36 +234,65 @@ public sealed partial class SettingsMenuTests
 
     // ---- [S-3526] Appearance ----------------------------------------------------------------------
 
+    /// <summary>A line of the Appearance page, or of its More, by the end of its key.</summary>
+    private static T Look<T>(FakeHost host, string name) where T : SettingsLine
+        => Assert.IsAssignableFrom<T>(Assert.Single(AppearanceLines(host), l => l.Key == "appearance/" + name || l.Key == SettingsMenu.Keys.MoreLook + "/" + name));
+
     [Fact]
-    public void S3526_appearance_holds_the_pages_groups_in_order()
+    public void S24351_the_page_is_the_style_then_make_it_yours_then_more()
     {
         var appearance = At<SettingsSubmenu>(new FakeHost(), "appearance");
 
         Assert.Equal(
-            ["appearance/style", "appearance/theme", "appearance/items", "appearance/cards", "appearance/text", "appearance/surfaces"],
+            ["appearance/style", "appearance/yours", "appearance/mode", "appearance/accent", "appearance/cards", "appearance/corners", "appearance/textSize", "appearance/more"],
             appearance.Lines.Select(l => l.Key));
+        Assert.Equal("Make it yours", Assert.IsType<SettingsHeading>(appearance.Lines[1]).Text);
     }
 
-    /// <summary>[S-3526] Every line of Appearance writes the one field of the design its page row wrote.</summary>
+    [Fact]
+    public void S24355_more_is_a_page_of_text_cards_lists_and_motion()
+    {
+        var more = At<SettingsSubmenu>(new FakeHost(), "appearance", SettingsMenu.Keys.MoreLook);
+
+        Assert.True(more.Page);
+        Assert.Equal(["Text", "Cards", "Lists", "Motion"], more.Lines.OfType<SettingsHeading>().Select(h => h.Text));
+        Assert.IsType<SettingsHeading>(more.Lines[0]);
+    }
+
+    /// <summary>[S-24360] The outline needs to know of every setting what it changes, whatever the look brings or takes.</summary>
+    [Fact]
+    public void S24360_every_setting_of_the_page_and_of_more_says_what_it_changes()
+    {
+        foreach (var host in new[] { new FakeHost(), EveryToken(), Dressed(d => d.BorderStyle = WidgetBorderStyle.Solid) })
+        {
+            var lines = SettingsMenu.Appearance(host).Lines.SelectMany(l => l is SettingsSubmenu more ? more.Lines : [l]);
+            Assert.All(lines.Where(l => l is not SettingsHeading and not SettingsSeparator), l => Assert.True(l.Changes is not null, l.Key));
+        }
+    }
+
+    /// <summary>[S-3526] Every line of Appearance writes the one field of the design it names.</summary>
     [Theory]
-    [InlineData("appearance/theme/theme", "Theme")]
-    [InlineData("appearance/theme/accent", "AccentColours")]
-    [InlineData("appearance/theme/background", "Background")]
-    [InlineData("appearance/theme/blur", "BlurBehind")]
-    [InlineData("appearance/items/background", "ItemBackground")]
-    [InlineData("appearance/items/text", "ItemTextColours")]
-    [InlineData("appearance/cards/radius", "CornerRadiusPx")]
-    [InlineData("appearance/cards/border", "BorderStyle")]
-    [InlineData("appearance/cards/borderWidth", "BorderWidthPx")]
-    [InlineData("appearance/cards/borderColour", "BorderColours")]
-    [InlineData("appearance/cards/borderOpacity", "BorderOpacity")]
-    [InlineData("appearance/text/font", "FontFamily")]
-    [InlineData("appearance/text/size", "FontScale")]
+    [InlineData("mode", "Theme")]
+    [InlineData("accent", "AccentColours")]
+    [InlineData("cards", "Background")]
+    [InlineData("corners", "CornerRadiusPx")]
+    [InlineData("textSize", "FontScale")]
+    [InlineData("colour", "Background")]
+    [InlineData("blur", "BlurBehind")]
+    [InlineData("items", "ItemBackground")]
+    [InlineData("itemText", "ItemTextColours")]
+    [InlineData("border", "BorderStyle")]
+    [InlineData("borderWidth", "BorderWidthPx")]
+    [InlineData("borderColour", "BorderColours")]
+    [InlineData("borderOpacity", "BorderOpacity")]
+    [InlineData("font", "FontFamily")]
+    [InlineData("material", "Material")]
+    [InlineData("accentTint", "Tokens")]
     public void S3526_each_line_writes_its_pages_field_and_nothing_else(string path, string field)
     {
         var host = new FakeHost();
         var before = Snapshot(host.State.Design);
-        var line = SettingsMenu.Find(Root(host), path.Split('/').Select((_, i) => string.Join('/', path.Split('/').Take(i + 1))).ToArray());
+        var line = Look<SettingsLine>(host, path);
 
         switch (line)
         {
@@ -296,28 +327,25 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S2110_blur_behind_widgets_is_a_switch_under_the_background_and_says_what_holds()
+    public void S2110_blur_behind_widgets_is_a_switch_and_says_what_holds()
     {
         var host = new FakeHost();
-        var colours = At<SettingsSubmenu>(host, "appearance", "appearance/theme");
-        var keys = colours.Lines.Select(l => l.Key).ToList();
-        Assert.Equal(keys.IndexOf("appearance/theme/background") + 1, keys.IndexOf("appearance/theme/blur"));
-
-        var blur = At<SettingsToggle>(host, "appearance", "appearance/theme", "appearance/theme/blur");
+        var blur = Look<SettingsToggle>(host, "blur");
         Assert.True(blur.On);
         Assert.Equal(Str.Shell_Appearance_BlurBehind.Text(), blur.Text);
 
         blur.Set(false);
         Assert.False(host.State.Design.BlurBehind);
-        Assert.False(At<SettingsToggle>(host, "appearance", "appearance/theme", "appearance/theme/blur").On);
+        Assert.False(Look<SettingsToggle>(host, "blur").On);
     }
 
     [Fact]
     public void S3526_a_choice_of_the_option_that_holds_changes_nothing()
     {
         var host = new FakeHost();
-        At<SettingsChoice>(host, "appearance", "appearance/theme", "appearance/theme/theme").Options.Single(o => o.Holds).Pick();
-        At<SettingsChoice>(host, "appearance", "appearance/cards", "appearance/cards/border").Options.Single(o => o.Holds).Pick();
+        Look<SettingsChoice>(host, "mode").Options.Single(o => o.Holds).Pick();
+        Look<SettingsChoice>(host, "corners").Options.Single(o => o.Holds).Pick();
+        Look<SettingsChoice>(host, "border").Options.Single(o => o.Holds).Pick();
 
         Assert.Equal(0, host.Mutations);
     }
@@ -329,48 +357,79 @@ public sealed partial class SettingsMenuTests
         host.State.Design.Theme = AppTheme.Dark;
         host.State.Design.BorderStyle = WidgetBorderStyle.Dashed;
 
-        Assert.Equal(Str.Settings_Theme_Dark.Text(), At<SettingsChoice>(host, "appearance", "appearance/theme", "appearance/theme/theme").Value);
-        Assert.Equal(Str.Settings_Style_Dashed.Text(), At<SettingsChoice>(host, "appearance", "appearance/cards", "appearance/cards/border").Value);
+        Assert.Equal(Str.Settings_Theme_Dark.Text(), Look<SettingsChoice>(host, "mode").Value);
+        Assert.Equal(Str.Settings_Style_Dashed.Text(), Look<SettingsChoice>(host, "border").Value);
 
-        var accent = At<SettingsColour>(host, "appearance", "appearance/theme", "appearance/theme/accent");
+        var accent = Look<SettingsColour>(host, "accent");
         Assert.True(accent.DefaultIsWindowsAccent);
         Assert.Equal("Windows", accent.DefaultText);
-
-        // [S-2372] What follows Windows is named so, with what Windows gives now.
-        host.State.Design.Theme = AppTheme.System;
-        host.WindowsDark = true;
-        Assert.Equal("Windows (Dark)", At<SettingsChoice>(host, "appearance", "appearance/theme", "appearance/theme/theme").Value);
         Assert.Equal("Windows", SettingsMenu.FontName(Widgets.DesignLook.SystemFont));
     }
 
     [Fact]
-    public void S3526_the_sliders_cover_the_pages_ranges()
+    public void S24351_the_accents_dots_are_windows_and_six_and_the_one_that_holds()
     {
         var host = new FakeHost();
-        SettingsSlider Slider(string group, string name) => At<SettingsSlider>(host, "appearance", "appearance/" + group, "appearance/" + group + "/" + name);
+        var dots = Look<SettingsColour>(host, "accent").Dots!;
+        Assert.Equal(["", .. ColorPresets.AccentDots.Select(p => p.Hex)], dots.Select(d => d.Hex));
 
-        Assert.Equal((0, 32, 1), (Slider("cards", "radius").Min, Slider("cards", "radius").Max, Slider("cards", "radius").Step));
-        Assert.Equal((0, 8, 1), (Slider("cards", "borderWidth").Min, Slider("cards", "borderWidth").Max, Slider("cards", "borderWidth").Step));
-        Assert.Equal((FamilyType.MinTextScale, FamilyType.MaxTextScale), (Slider("text", "size").Min, Slider("text", "size").Max));
+        Look<SettingsColour>(host, "accent").Set("#123456");
+        var held = Look<SettingsColour>(host, "accent");
+        Assert.Equal(["", held.Current], held.Dots!.Take(2).Select(d => d.Hex));
+        Assert.Equal(dots.Count + 1, held.Dots!.Count);
 
-        Assert.Equal("12px", Slider("cards", "radius").Format(12));
-        Assert.Equal(LocaleFormat.Percent(Strings.Current, 50), Slider("cards", "borderOpacity").Format(0.5));
+        // One of the six is no eighth.
+        held.Set(ColorPresets.AccentDots[2].Hex);
+        Assert.Equal(dots.Count, Look<SettingsColour>(host, "accent").Dots!.Count);
+    }
+
+    [Fact]
+    public void S24351_a_radius_between_the_three_corners_holds_at_the_nearest()
+    {
+        var host = new FakeHost();
+        string Held() => Look<SettingsChoice>(host, "corners").Options.Single(o => o.Holds).Key.Split('/')[^1];
+        Assert.Equal("rounded", Held());
+        foreach (var (radius, held) in new[] { (0.0, "square"), (3, "square"), (9, "rounded"), (32, "round") })
+        {
+            host.State.Design.CornerRadiusPx = radius;
+            Assert.Equal(held, Held());
+        }
+
+        Assert.Equal([0, DesignState.DefaultCornerRadiusPx, Widgets.LiquidGlass.Light.RadiusPx], Look<SettingsChoice>(host, "corners").Options.Select(o => o.Corner));
     }
 
     [Fact]
     public void S825_the_design_sliders_offer_the_ranges_the_load_holds_to()
     {
         // [S-825] One table: the slider and the repair of a loaded design read the same range and step.
-        var host = new FakeHost();
-        SettingsSlider Slider(string group, string name) => At<SettingsSlider>(host, "appearance", "appearance/" + group, "appearance/" + group + "/" + name);
+        var host = Dressed(d => d.BorderStyle = WidgetBorderStyle.Solid);
         static (double, double, double) Range(DesignNumber n) => (n.Min, n.Max, n.Step);
         static (double, double, double) Offered(SettingsSlider s) => (s.Min, s.Max, s.Step);
 
-        Assert.Equal(Range(DesignNumbers.CornerRadius), Offered(Slider("cards", "radius")));
-        Assert.Equal(Range(DesignNumbers.BorderWidth), Offered(Slider("cards", "borderWidth")));
-        Assert.Equal(Range(DesignNumbers.BorderOpacity), Offered(Slider("cards", "borderOpacity")));
-        Assert.Equal(Range(DesignNumbers.FontScale), Offered(Slider("text", "size")));
+        Assert.Equal(Range(DesignNumbers.BorderWidth), Offered(Look<SettingsSlider>(host, "borderWidth")));
+        Assert.Equal(Range(DesignNumbers.BorderOpacity), Offered(Look<SettingsSlider>(host, "borderOpacity")));
+        Assert.Equal(Range(DesignNumbers.FontScale), Offered(Look<SettingsSlider>(host, "textSize")));
         Assert.Equal(Range(DesignNumbers.AnimationMs), Offered(At<SettingsSubmenu>(host, "motion", "motion/startup").Lines.OfType<SettingsSlider>().Single()));
+        Assert.Equal(LocaleFormat.Percent(Strings.Current, 50), Look<SettingsSlider>(host, "borderOpacity").Format(0.5));
+    }
+
+    // ---- [S-24341] a colour of the user's, for the mode in sight -------------------------------------
+
+    [Fact]
+    public void S24341_a_colour_picked_over_a_styles_pair_is_the_users_for_both_modes_until_they_set_the_other()
+    {
+        var host = new FakeHost { WindowsDark = true };
+        DesignPresets.Apply(host.State.Design, DesignPresetId.Moss);
+        var ofStyle = host.State.Design.AccentColours.In(false);
+
+        Look<SettingsColour>(host, "accent").Set("#C239B3");
+        Assert.Equal("#C239B3", host.State.Design.AccentColours.In(true));
+        Assert.NotEqual(ofStyle, host.State.Design.AccentColours.In(false));
+
+        host.State.Design.Theme = AppTheme.Light;
+        Look<SettingsColour>(host, "accent").Set("#10893E");
+        Assert.Equal("#10893E", host.State.Design.AccentColours.In(false));
+        Assert.Equal("#C239B3", host.State.Design.AccentColours.In(true));
     }
 
     // ---- [S-3527] Style ----------------------------------------------------------------------------
@@ -524,29 +583,22 @@ public sealed partial class SettingsMenuTests
         Assert.True(At<SettingsToggle>(host, "motion", "motion/smoothGraphs").On);
     }
 
-    /// <summary>The lines that dress a card and nothing else, by key; the blur's, under the Background that decides it, is left out instead.</summary>
+    /// <summary>The lines that dress a card and nothing else, by key; the blur's is left out instead, and how solid the cards are brings them back.</summary>
     private static readonly string[] OfCards =
     [
-        "appearance/cards/material", "appearance/cards/border", "appearance/cards/borderWidth", "appearance/cards/borderColour", "appearance/cards/borderOpacity",
-        "appearance/cards/accentTint", "appearance/cards/grain",
+        "appearance/more/material", "appearance/more/border", "appearance/more/borderWidth", "appearance/more/borderColour", "appearance/more/borderOpacity",
+        "appearance/more/accentTint",
     ];
 
     [Fact]
     public void S20066_under_a_transparent_look_with_no_card_the_lines_of_cards_are_greyed_and_say_why()
     {
         // What a look without a card greys and one with a card does not.
-        static List<SettingsLine> Lines(FillChoice background, CardMaterial material) => AppearanceLines(Dressed(d => (d.Background, d.Material, d.BorderStyle) = (background, material, WidgetBorderStyle.Solid)));
+        static List<SettingsLine> Lines(FillChoice background) => AppearanceLines(Dressed(d => (d.Background, d.BorderStyle) = (background, WidgetBorderStyle.Solid)));
         static string[] Greyed(List<SettingsLine> lines) => [.. lines.Where(l => l.Why == Str.Shell_Ground_NoCards.Text() && l.Disabled).Select(l => l.Key).Order(StringComparer.Ordinal)];
 
-        Assert.Empty(Greyed(Lines(FillChoice.Default(), CardMaterial.Solid)));
-        Assert.Equal(OfCards.Order(StringComparer.Ordinal), Greyed(Lines(FillChoice.Transparent(), CardMaterial.Solid)));
-        Assert.DoesNotContain(Lines(FillChoice.Transparent(), CardMaterial.Solid), l => l.Key is "appearance/theme/blur" or "appearance/theme/frostBlur");
-
-        // [S-20646] A greyed section stands open on its tab, each line of it greyed.
-        var glass = Lines(FillChoice.Transparent(), CardMaterial.LiquidGlass);
-        Assert.Contains("appearance/cards/material", Greyed(glass));
-        var opened = glass.Where(l => l.Key.StartsWith("appearance/cards/glass/", StringComparison.Ordinal) || l.Key.StartsWith("appearance/cards/edge/", StringComparison.Ordinal)).ToList();
-        Assert.NotEmpty(opened);
-        Assert.All(opened, l => Assert.True(l is { Disabled: true, Why: not null }, l.Key));
+        Assert.Empty(Greyed(Lines(FillChoice.Default())));
+        Assert.Equal(OfCards.Order(StringComparer.Ordinal), Greyed(Lines(FillChoice.Transparent())));
+        Assert.DoesNotContain(Lines(FillChoice.Transparent()), l => l.Key == "appearance/more/blur");
     }
 }

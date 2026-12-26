@@ -173,6 +173,12 @@ public static class Family
         }
     }
 
+    /// <summary>[S-24360] Whether the step <paramref name="block"/> stands on is a strong one (a title's, a number's); null where it stands on none.</summary>
+    internal static bool? StrongStep(TextBlock block) => Steps.TryGet(block, out var typed) ? typed.Strong : null;
+
+    /// <summary>[S-24360] The same of a run of a line.</summary>
+    internal static bool? StrongStep(Microsoft.UI.Xaml.Documents.Run run) => Runs.TryGet(run, out var typed) ? typed.Strong : null;
+
     /// <summary>How many texts and runs stand on a step now (a debug check: what is gone is let go).</summary>
     internal static int OnSteps => Steps.Live().Count() + Runs.Live().Count();
 

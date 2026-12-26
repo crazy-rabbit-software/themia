@@ -134,6 +134,9 @@ public static partial class SettingsMenu
 
         /// <summary>[S-2311] The Appearance page's live preview.</summary>
         public const string Preview = "appearance/preview";
+
+        /// <summary>[S-24355] The Appearance's More: a page of its own.</summary>
+        public const string MoreLook = "appearance/more";
         public const string Pro = "pro";
         public const string ProUpgrade = "pro/upgrade";
         public const string ProRestore = "pro/restore";

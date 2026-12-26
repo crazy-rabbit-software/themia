@@ -17,7 +17,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The processor temperature is read from LibreHardwareMonitor too, beside Core Temp and HWiNFO: turn on Options, Remote web server, Run in that program.
 - Every style has a light and a dark side. The widgets follow the mode of Windows with any style, unless you pick Light or Dark yourself.
 - A colour you pick is for the mode you see. The other mode gets a matching one until you pick that too.
-
+- Pointing at a setting of Appearance outlines what it changes in the preview, with its name.
 - Add icon shows each type of icon in a column of its own, side by side.
 - Add icon is one page: the desktop icons not on the view stand first, with their number, beside everything of this PC. Drop desktop icons anywhere on it to take them off the view.
 - In Add widget and Add icon, a click takes a widget or an icon: it follows the pointer, and the next click places it. Escape gives it up. Dragging works as before.
@@ -105,6 +105,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - An analog clock no longer writes the time under its dial: the hands tell it.
 - The week shows events that last whole days in one low row under the days, a single bar over all their days. Beyond two rows a day says how many more it has. A week without any gives all the room to the hours.
 - Text has two inputs, Header and Body: neither changes the other, and either can stay empty. A double-click on the header or on the text types over that one in the widget. What was typed before is the body.
+- Appearance is one page: pick a style from its light and dark picture, then make it yours with the mode, the accent colour, how solid the cards are, their corners and the text size. Fonts, borders, lists and motion are under More.
 - Focus session, pomodoro, stopwatch and alarm say when they end in the title bar, with their buttons beside it; under it stands the bar alone.
 - A widget's styles open from one line on its Layout tab.
 - File query lists files as it finds them and says how many folders it has searched. It is faster, and a new, renamed or deleted file shows at once, however many folders it looks in.

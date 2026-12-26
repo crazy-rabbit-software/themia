@@ -78,6 +78,10 @@ public static class ColorPresets
         "#000000", "#202020", "#454545", "#E5E5E5", "#F3F3F3", "#FFFFFF",
         "#E81123", "#F7630C", "#FFB900", "#107C10", "#0078D4", "#744DA9");
 
+    /// <summary>[S-24351] The accents picked from the Appearance page's row itself, after Windows' own.</summary>
+    public static IReadOnlyList<ColorPreset> AccentDots { get; } = Pick(Windows,
+        "#8764B8", "#C239B3", "#E3008C", "#DA3B01", "#FFB900", "#10893E");
+
     private static ColorPreset[] Pick(IReadOnlyList<ColorPreset> table, params string[] hexes)
         => [.. hexes.Select(hex => table.First(preset => string.Equals(preset.Hex, hex, StringComparison.Ordinal)))];
 

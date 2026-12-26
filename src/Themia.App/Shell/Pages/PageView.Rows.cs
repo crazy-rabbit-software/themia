@@ -42,6 +42,8 @@ internal sealed partial class PageView
             SettingsRowKind.Number => NumberField.Row(row),
             SettingsRowKind.Steps => StepSlider.Row(row),
             SettingsRowKind.Range => RangeSlider.Row(row),
+            SettingsRowKind.Buttons => ButtonsField.Row(row),
+            SettingsRowKind.Styles => StylesField.Row(row, _allStyles, ToggleStyles),
             SettingsRowKind.Text => TextField.Row(this, row),
             // [S-3727] One that asks first asks on its click.
             SettingsRowKind.Action when row.Question is { } question => Command(row with { Run = () => Confirm(question) }),
@@ -60,7 +62,20 @@ internal sealed partial class PageView
             _ => new Border(),
         };
 
-        return new Border { Child = body, Tag = row.Key + "#row", CornerRadius = new CornerRadius(P.CardRadius) };
+        var ground = new Border { Child = body, Tag = row.Key + "#row", CornerRadius = new CornerRadius(P.CardRadius) };
+        Marks(ground, row);
+        return ground;
+    }
+
+    /// <summary>[S-24352] All the styles stand there, not the first eight alone.</summary>
+    private bool _allStyles;
+
+    /// <summary>[S-24352] All of the styles, or the first eight again: the keyboard stays on what asked.</summary>
+    private void ToggleStyles()
+    {
+        _allStyles = !_allStyles;
+        _signatures.Clear();
+        Redraw();
     }
 
     private static FrameworkElement Command(PageRow row) => CommandField.Foot(row) ? CommandField.FootButton(row) : CommandField.Row(row);

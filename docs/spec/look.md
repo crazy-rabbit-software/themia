@@ -876,13 +876,10 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   kit list, a list on a card of its own), else greyed, saying so.
 - **[S-2140]** **Grain**: a fine, fixed grain (`LookRules.Grain`, a hash of each pixel's place: the same every run) over
   a painted card's material and under its content, at `grain`.
-- **[S-2141]** **On the Appearance page** ([S-2316], [S-20351]), Karpo-style rows, one level each: **Theme and colours** (rendering;
-  the frost's blur, saturation and brightness), **Widget cards** (the glass's tint per theme, glow, lens and the line between
-  cards in one section, its rim width and light, lift reach, drop and darkness in another ([S-20645]); accent in the card, grain),
-  **Text and size** (beside the font and size: vibrant text, the three weights, letter spacing large and small, figures of one
-  width; each level's opacity in a section), **Surfaces** (item surfaces, item fill, fill under the pointer, selected fill,
-  meter track, row dividers). A slider's range and step are the token's; each row
-  writes its token alone (`SettingsMenuTests.S2141_`).
+- **[S-2141]** **On the Appearance page's More** ([S-24355]): how the widgets' content is coloured, the accent in the cards, the three
+  weights, digits of one width, the lines between rows, the look of rows and tiles and the empty part of bars. A slider's range and
+  step are the token's; each row writes its token alone (`SettingsMenuTests.S2141_`). Every other token is its style's; the glass's
+  tint moves as one ([S-24354]).
 - **[S-2142]** `--design` takes every token by its key (`frostBlur=48,vibrancy=1,innerSurface=vibrant,rowDividers=inset`,
   a fraction may be a percentage), the enums by their names, `tabularNumerals` on|off, and `material` (solid|liquidGlass).
 - **[S-2143]** **Liquid glass's tokens** (`DesignPresets.LiquidGlassTokens`; every other style a fresh set, so it looks
@@ -960,9 +957,8 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
 - **[S-6565]** Presets own both fills ([S-830]); the old colour + opacity pairs map onto a colour
   choice: Default is Default and Default; the others are [S-2121]'s colours.
   Applying one writes copies, never the preset's own objects.
-- **[S-6568]** The settings menu's Appearance › Theme and colours has one **Background** line (the
-  widgets' fill, Default reading "Theme colour") and Item background one **Background** line (the
-  items'), both fill lines ([S-3724]); there is no separate opacity line. Settings import names each
+- **[S-6568]** The widgets' fill is two settings of the Appearance page: how solid the cards are (Cards, [S-24351]) and their colour
+  (More › Card colour, [S-24355]); the items' is one fill line (More › Item background, [S-3724]). Settings import names each
   fill's change in words ("Theme colour", "Transparent", "#1B2030, 55%", a colour of each mode said for each).
 - **[S-6569]** Debug: `--design background=default|transparent|#RRGGBB[@percent]` and `items=…` set
   the app-wide fills of a render (`opacity=` and `itemOpacity=` their colours' opacity);
@@ -1028,9 +1024,8 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   them back. A widget that stood on a card for its picture alone, under an app-wide Transparent, keeps its card when the picture is
   removed. Tests `WidgetGroundTests.S20065_`.
 - **[S-20066]** **The app-wide look of cards, with no card**: while the app-wide Background is Transparent and no widget paints a
-  card (`WidgetGrounds.PaintsCards`: a card of its own, or its items'), Appearance greys Material, Border and its width, colour and
-  opacity, Accent in the card, Grain, Glass, and Edge and lift, each saying why; Blur behind widgets and its frost, right under
-  Background, are left out. Corner radius stays: a transparent widget's clip still follows it up to 4 ([S-20057]). Tests
+  card (`WidgetGrounds.PaintsCards`: a card of its own, or its items'), Appearance greys Made of, Border and its width, colour and
+  strength and Accent in the cards, each saying why; Blur behind widgets is left out. Corners stay: a transparent widget's clip still follows it up to 4 ([S-20057]). Tests
   `WidgetGroundTests.S20066_`, `SettingsMenuTests.S20066_`.
 - **[S-6570]** Whether a kind **has items** (`ItemKinds.Has`): its view paints rows, tiles, chips or tracks through the
   item layer ([S-6513]). Sixteen kinds paint none (Alarm, Audio visualizer, Brightness, Exchange rates, Gallery, Music
@@ -1055,7 +1050,7 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   fades the text.
 - **[S-6543]** On load a text colour that is not one is empty (the default), loudly, app-wide and per
   widget (`ColourPair.Repaired`); a missing one is empty, silently.
-- **[S-6545]** The settings menu's Appearance › Item background has **Item text colour** (a colour line,
+- **[S-6545]** The Appearance page's More has **Item text colour** (a colour line,
   Theme colour as its default, the neutrals first). Presets own it and none sets one (Glass's dark
   items read with the dark theme's white text). Settings import names the change.
 - **[S-6546]** **Where it reaches: what stands on an item.** One path: `ItemFill.Paint` of any role but
@@ -1084,8 +1079,8 @@ A translucent card over a busy wallpaper is hard to read. Themia's surface is on
 so what lies behind a card is (almost) always the wallpaper: the card shows the wallpaper itself,
 blurred, under its tint. Windows' Mica, done by hand.
 
-- **[S-2110]** **Blur behind widgets** (`DesignState.BlurBehind`, on by default; ⚙ › Appearance › Theme
-  and colours, a switch right under Background, `appearance/theme/blur`; a preset's, [S-2120]): every
+- **[S-2110]** **Blur behind widgets** (`DesignState.BlurBehind`, on by default; ⚙ › Appearance ›
+  More, a switch, `appearance/more/blur`; a preset's, [S-2120]): every
   card whose painted fill is translucent shows its display's blurred wallpaper under the fill, the
   header and the border, clipped to the card's rounded shape (`DesignLook.Frosts`). An opaque card, a
   bare one (Transparent, or a colour at 0 %) and one with a background image of its own ([S-6590])
@@ -1230,7 +1225,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   round and one square at the seam. Tests `CardPaintTests.S2249_`, `OnTheLinesTests.S11892_`.
 - **[S-11884]** **No gap between widgets** (owner, 2026-11-15: "the padding of the widgets should also be removed, the
   space between widgets will only come from how you place them now"): a card paints its whole cell, on the grid's
-  lines. There is no gap setting (Appearance › Cards has no Gap row), no gap in a preset, in `--design` or a scene's
+  lines. There is no gap setting, no gap in a preset, in `--design` or a scene's
   design text (`gap=` is refused as an unknown key) and no `widgetGapPx` in a state file; sizing (`SizeFit`, `GridFit`,
   `PlacementSizes`, `ReadyMadeGroups.Laid`, a desktop icon's box) adds nothing round a card. Space between widgets is
   where they are placed. Ready-made groups stay connected ([S-2249]). Tests `CardPaintTests.S2240_S11884_`,
@@ -1814,7 +1809,7 @@ surface side is `Shell/DesktopWindow.Motion.cs` and `Shell/Motion/*`.
 - **[S-1013]** Purely cosmetic: intros move the cards' composition visuals, never their layout, so the
   hit region, drag geometry and saved rects never see a half-animated box, and every widget takes clicks
   from the first frame. The show ends on its animations' completion (a scoped batch for each slice of cards), not a timer.
-- **[S-1014]** The settings menu's Appearance › Motion ([S-3529]): one section per moment (Startup,
+- **[S-1014]** The settings menu's Appearance › More › Motion ([S-3529]): one section per moment (Startup,
   Unlock, View change) with the style, the length of the whole animation (100..5000 ms) and Play it
   now ([S-6330]: live values never move, so there is no switch for them). Any change replays that moment on the
   desktop. The startup sound ([S-1008], [S-1009]) is removed.

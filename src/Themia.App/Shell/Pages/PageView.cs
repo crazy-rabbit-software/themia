@@ -317,11 +317,13 @@ internal sealed partial class PageView : ContentControl, IInputPage
         {
             if (_nav.Deepest is { } deep && Find(_model, deep) is { } row)
             {
+                Pin(_model);
                 Children.Add(BackHead(row.Text));
-                AddCards(row.Rows ?? [], false);
+                AddGroups(row.Rows ?? []);
             }
             else
             {
+                Pin(_model);
                 DrawRoot(_model);
             }
         }
@@ -466,7 +468,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
     /// <summary>
     /// [S-2305] The page's own level: its header card, then its sections; [S-2345] where it has tabs, their
     /// strip 8 under the header card and the chosen tab's sections 8 under it, a section named as its tab
-    /// without its heading; [S-20645] a section of no tab (the Appearance's preview) over the strip on every one.
+    /// without its heading.
     /// </summary>
     private void DrawRoot(PageModel model)
     {
@@ -480,12 +482,6 @@ internal sealed partial class PageView : ContentControl, IInputPage
         string? tabTitle = null;
         if (model.Tabs.Count > 1 && _nav.ShownTab(Nav(model)) is { } shown)
         {
-            foreach (var lead in sections.Where(s => !model.Tabs.Any(t => t.Sections.Contains(s.Key))))
-            {
-                AddCards(lead.Rows, false);
-                first = false;
-            }
-
             var tab = model.Tabs.First(t => t.Key == shown.Key);
             tabTitle = tab.Title;
             var strip = PageTabButton.Strip(model.Tabs.Select(t => (t.Key, t.Title)), tab.Key, key =>
@@ -505,25 +501,85 @@ internal sealed partial class PageView : ContentControl, IInputPage
             }
         }
 
-        foreach (var section in sections)
+        foreach (var section in sections.Where(s => !s.Rows.All(r => r.Pinned)))
         {
             if (section.Heading is { Length: > 0 } heading && heading != tabTitle)
             {
-                var words = Fluent.Text(FamilyType.BodyStrong);
-                words.Text = heading;
-                words.Tag = section.Key + "#section";
-                words.Margin = new Thickness(0, first ? 0 : P.SectionTop - P.CardGap, 0, P.HeadingGap);
-                words.TextWrapping = TextWrapping.Wrap;
-                Children.Add(words);
+                Children.Add(SectionHead(section.Key, heading, first));
             }
             else if (!first)
             {
                 Children.Add(new Border { Height = P.SectionTop - P.CardGap, Tag = section.Key + "#section" });
             }
 
-            AddCards(section.Rows, false);
+            AddCards([.. section.Rows.Where(r => !r.Pinned)], false);
             _showsPro |= section.Rows.Any(r => r.Celebrates);
             first = false;
+        }
+    }
+
+    /// <summary>A section's heading: 24 after the last group, 8 over its cards.</summary>
+    private static TextBlock SectionHead(string key, string heading, bool first)
+    {
+        var words = Fluent.Text(FamilyType.BodyStrong);
+        words.Text = heading;
+        words.Tag = key + "#section";
+        words.Margin = new Thickness(0, first ? 0 : P.SectionTop - P.CardGap, 0, P.HeadingGap);
+        words.TextWrapping = TextWrapping.Wrap;
+        return words;
+    }
+
+    /// <summary>[S-24355] A sub-page's rows: one that is in groups has its headings on the page over their cards, as the page itself has.</summary>
+    private void AddGroups(IReadOnlyList<PageRow> rows)
+    {
+        if (rows is not [{ Kind: SettingsRowKind.Heading }, ..])
+        {
+            AddCards(rows, false);
+            return;
+        }
+
+        for (var i = 0; i < rows.Count;)
+        {
+            var under = rows.Skip(i + 1).TakeWhile(r => r.Kind != SettingsRowKind.Heading).ToList();
+            Children.Add(SectionHead(rows[i].Key, rows[i].Text, i == 0));
+            AddCards(under, false);
+            i += under.Count + 1;
+        }
+    }
+
+    /// <summary>[S-24353] Where a pinned preview stands while a flyout shows the page, over what scrolls; null: at the page's top.</summary>
+    public Action<FrameworkElement?>? PinTo
+    {
+        get => _pinTo;
+        set
+        {
+            _pinTo = value;
+            if (value is not null && _pinned is { } standing && _body.Children.Remove(standing))
+            {
+                value(standing);
+            }
+        }
+    }
+
+    private Action<FrameworkElement?>? _pinTo;
+
+    /// <summary>The pinned preview as last drawn.</summary>
+    private FrameworkElement? _pinned;
+
+    /// <summary>[S-24353] The page's pinned preview put over the page, whatever part of the page stands under it.</summary>
+    private void Pin(PageModel model)
+    {
+        var pinned = model.Sections.SelectMany(s => s.Rows).FirstOrDefault(r => r.Pinned);
+        var preview = pinned is null ? null : Kept([pinned], false);
+        _previewPut |= preview is not null;
+        _pinned = preview;
+        if (PinTo is { } pin)
+        {
+            pin(preview);
+        }
+        else if (preview is not null)
+        {
+            Children.Add(preview);
         }
     }
 
@@ -574,7 +630,9 @@ internal sealed partial class PageView : ContentControl, IInputPage
     /// its marks are the same, else drawn now.
     /// </summary>
     private FrameworkElement Kept(IReadOnlyList<PageRow> rows, bool inside)
-        => Kept(rows[0].Key, KeptCards.Of(Keys(rows), inside, _marks!), string.Concat(rows.Select(Signature)), () => rows is [{ Kind: SettingsRowKind.Preview } preview] ? PreviewRow(preview) : Card(rows, inside));
+        => Kept(rows[0].Key, KeptCards.Of(Keys(rows), inside, _marks!), string.Concat(rows.Select(Signature)), () => rows is [{ Kind: SettingsRowKind.Preview } preview] ? PreviewRow(preview)
+            : rows is [{ Kind: SettingsRowKind.Styles } styles] ? RowOf(styles, 0, inside, first: true)
+            : Card(rows, inside));
 
     /// <summary>
     /// [S-2361] The element kept under <paramref name="key"/> where it was drawn with <paramref name="marks"/> over rows of
@@ -661,7 +719,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
         if (!_signatures.TryGetValue(row, out var signature))
         {
             var open = row.Picker is not null && (_nav.Open == row.Key || _nav.Unfolded.Contains(row.Key));
-            signature = PageBinding.Signature(row) + (open ? "\u0001" + Guid.NewGuid().ToString("N") : string.Empty);
+            signature = PageBinding.Signature(row) + (row.Kind == SettingsRowKind.Styles && _allStyles ? "\u0001all" : string.Empty) + (open ? "\u0001" + Guid.NewGuid().ToString("N") : string.Empty);
             _signatures[row] = signature;
         }
 
@@ -941,6 +999,15 @@ internal sealed partial class PageView : ContentControl, IInputPage
     }
 
 #if DEBUG
+    /// <summary>[S-24360] A render's pointer over the row at <paramref name="key"/>: the preview outlines what it changes.</summary>
+    internal void DebugPoint(string key)
+    {
+        if (_model is { } model && Find(model, key) is { Changes: { } part } row && _preview is IPagePreview preview)
+        {
+            preview.Point(part, row.Text);
+        }
+    }
+
     /// <summary>[S-2328] A render's click on the row at <paramref name="key"/>, as a click would do it; false where there is none.</summary>
     internal bool DebugClick(string key)
     {
@@ -949,13 +1016,17 @@ internal sealed partial class PageView : ContentControl, IInputPage
         {
             // A button inside what a row opened (a picker's own), by its tag.
             UpdateLayout();
-            if (Tagged(this, key) is not Button inside)
+            switch (Tagged(this, key))
             {
-                return false;
+                case Button inside:
+                    new Microsoft.UI.Xaml.Automation.Peers.ButtonAutomationPeer(inside).Invoke();
+                    return true;
+                case HyperlinkButton link:
+                    new Microsoft.UI.Xaml.Automation.Peers.HyperlinkButtonAutomationPeer(link).Invoke();
+                    return true;
+                default:
+                    return false;
             }
-
-            new Microsoft.UI.Xaml.Automation.Peers.ButtonAutomationPeer(inside).Invoke();
-            return true;
         }
 
         // [S-2351] Drawn as the keys would leave it: a section it asks puts the keyboard on its answer, its ring drawn.

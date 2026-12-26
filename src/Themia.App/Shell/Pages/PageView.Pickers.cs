@@ -99,6 +99,13 @@ internal sealed partial class PageView
         var expander = row.Kind == SettingsRowKind.Expander;
         var tools = row.Tools ?? [];
         TextBlock? said = null;
+        if (row is { Dots: { } dots, Colour: { } among })
+        {
+            // [S-24351] The colours picked from the row itself; the head, a plus at its end, opens the rest.
+            end.Children.Add(DotsField.Of(row, dots, among));
+            return end;
+        }
+
         if (row.Colour is { } colour)
         {
             var swatch = ColourField.Swatch(colour, colour.Mixed ? null : colour.Chosen, held: false, fill: colour.Fill);

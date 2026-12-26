@@ -115,30 +115,31 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S20645_appearance_is_five_tabs_under_the_preview_every_section_open()
+    public void S24353_appearance_is_one_page_without_tabs_its_preview_pinned_over_it()
     {
         var page = SettingsPages.Appearance(new FakeHost());
 
-        Assert.Equal(["Theme", "Cards", "Items", "Text", "Motion"], page.Tabs.Select(t => t.Title));
-        Assert.Equal(["appearance", "appearance/theme"], page.Tabs[0].Sections);
-        Assert.Equal(["appearance/items", "appearance/surfaces"], page.Tabs[2].Sections);
-        Assert.Equal(["motion", "motion/startup", "motion/unlock", "motion/transition"], page.Tabs[4].Sections);
-        Assert.Equal(SettingsMenu.Keys.Appearance + "/style", page.Sections[1].Lines[0].Key);
+        Assert.Empty(page.Tabs);
+        var preview = Assert.IsType<SettingsPreview>(page.Sections[0].Lines[0]);
+        Assert.True(preview.Pinned);
+        Assert.Equal(SettingsRowKind.Preview, SettingsRows.KindOf(preview));
+        Assert.Equal(SettingsMenu.Keys.Appearance + "/style", page.Sections.SelectMany(s => s.Lines).ElementAt(1).Key);
 
-        // The preview stands bare in the one section of no tab, over the strip on each ([S-2311]); it sets nothing.
-        var lead = Assert.Single(page.Sections, s => !page.Tabs.Any(t => t.Sections.Contains(s.Key)));
-        Assert.Same(page.Sections[0], lead);
-        Assert.Null(lead.Heading);
-        Assert.Equal(SettingsRowKind.Preview, SettingsRows.KindOf(Assert.IsType<SettingsPreview>(Assert.Single(lead.Lines))));
-
-        Assert.All([new FakeHost(), EveryToken()], host => Assert.Empty(SettingsPages.Appearance(host).Sections.SelectMany(s => s.Lines).OfType<SettingsSubmenu>()));
+        // One page of its own: More.
+        Assert.Equal([SettingsMenu.Keys.MoreLook], page.Sections.SelectMany(s => s.Lines).OfType<SettingsSubmenu>().Select(s => s.Key));
     }
 
+    /// <summary>[S-3534] Every setting of the page and of More has a way in.</summary>
     [Fact]
-    public void S20645_every_way_into_appearance_opens_the_tab_its_row_stands_on()
+    public void S3534_every_way_into_appearance_finds_its_row()
     {
-        EveryWayIn(SettingsPages.Appearance(new FakeHost()));
-        EveryWayIn(SettingsPages.Appearance(EveryToken()));
+        foreach (var page in new[] { SettingsPages.Appearance(new FakeHost()), SettingsPages.Appearance(EveryToken()) })
+        {
+            foreach (var line in page.Sections.SelectMany(s => s.Lines).SelectMany(l => l is SettingsSubmenu more ? [l, .. more.Lines] : new[] { l }).Where(l => l is not SettingsHeading and not SettingsSeparator))
+            {
+                Assert.Equal(line.Key, SettingsPages.PathTo(page, line.Key)?[^1]);
+            }
+        }
     }
 
     [Fact]
