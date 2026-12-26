@@ -5,7 +5,7 @@ namespace Themia.Core.Tests;
 
 /// <summary>
 /// [S-6608]..[S-6610] Widgets may hang over any edge of the display, but always keep the visible
-/// minimum on its work area; the work area's edges stay a magnet while the snap aid is on; the
+/// minimum on its work area; [S-24500] no edge of it pulls harder than any other grid line; the
 /// selection's page anchors to what shows.
 /// </summary>
 public class EdgeOverhangTests
@@ -192,58 +192,53 @@ public class EdgeOverhangTests
         Assert.Equal(start.Bottom, settled.Bottom, 12);
     }
 
-    // ---- [S-6609] the edge magnet ----------------------------------------------------------------
+    // ---- [S-24500] every line pulls the same --------------------------------------------------------
 
     [Theory]
-    [InlineData(-6.0)]
-    [InlineData(-1.0)]
-    [InlineData(4.0)]
-    [InlineData(7.5)]
-    public void S6609_a_drag_within_the_magnet_of_an_edge_lands_flush_on_it(double offsetPx)
+    [InlineData(-6.0, -10.0)]
+    [InlineData(-4.0, 0.0)]
+    [InlineData(4.0, 0.0)]
+    [InlineData(7.5, 10.0)]
+    [InlineData(-30.0, -30.0)]
+    public void S24500_a_drag_by_an_edge_of_the_screen_lands_on_the_nearest_line(double offsetPx, double linePx)
     {
+        // Until 2026-12-26 the screen's edge took everything within 8 DIPs: the first line on either side of it could hardly be reached.
         var w = 200.0 / 1920;
 
         var left = GridGeometry.Settle(new FracRect(offsetPx / 1920, 0.4, w, 0.1), Screen);
         var right = GridGeometry.Settle(new FracRect(1 - w - (offsetPx / 1920), 0.4, w, 0.1), Screen);
 
-        Assert.Equal(0, left.X, 12);
-        Assert.Equal(1, right.Right, 9);
+        Assert.Equal(linePx / 1920, left.X, 9);
+        Assert.Equal(1 - (linePx / 1920), right.Right, 9);
     }
 
-    [Fact]
-    public void S6609_past_the_magnet_the_drag_goes_over_the_edge()
+    [Theory]
+    [InlineData(1034.0, 1030.0)]
+    [InlineData(1036.0, 1040.0)]
+    public void S24500_S19624_an_edge_resized_by_a_taskbar_off_the_grid_lands_on_the_nearest_line(double to, double line)
     {
-        var settled = GridGeometry.Settle(new FracRect(-30.0 / 1920, 0.4, 200.0 / 1920, 0.1), Screen);
-
-        Assert.Equal(-30.0 / 1920, settled.X, 9);
-    }
-
-
-    [Fact]
-    public void S6609_S19624_a_resized_edge_within_the_magnet_of_a_taskbar_off_the_grid_lands_on_the_last_line_before_it()
-    {
-        // 1032 is not a line of the 10-DIP grid; the magnet puts the edge dragged to 1035 on 1030, the area's edge on the
-        // grid (until 2026-12-16 on 1032 itself, 2 DIPs off the lines).
+        // The taskbar's top, 1032, is no line of the 10-DIP grid.
         var screen = Screen with { Allowed = new FracRect(0, 0, 1, 1032.0 / 1080), Bars = new EdgeHolds(false, false, false, true) };
         var start = new FracRect(0.2, 0.7, 0.2, 0.15);
-        var dy = (1035.0 / 1080) - start.Bottom;
+        var dy = (to / 1080) - start.Bottom;
 
         var settled = GridGeometry.Settle(GridGeometry.Resize(start, ResizeHandle.Bottom, 0, dy, screen), screen, ResizeHandle.Bottom);
 
-        Assert.Equal(1030.0 / 1080, settled.Bottom, 12);
+        Assert.Equal(line / 1080, settled.Bottom, 12);
         Assert.Equal(start.Y, settled.Y, 12);
     }
 
-    [Fact]
-    public void S6609_a_block_lands_flush_when_its_box_edge_is_within_the_magnet()
+    [Theory]
+    [InlineData(0.254, 1.0)]
+    [InlineData(0.256, 1.01)]
+    public void S24500_a_block_by_an_edge_lands_on_the_nearest_line(double dx, double right)
     {
         var screen = new ScreenMetrics(1000, 1000);
         FracRect[] start = [new(0.5, 0.5, 0.1, 0.1), new(0.65, 0.5, 0.1, 0.1)];
 
-        // The block's right edge (0.75) dragged to 1.005: 5 DIPs over, inside the magnet.
-        var delta = BlockGeometry.Move(start, 0.255, 0, screen);
+        var delta = BlockGeometry.Move(start, dx, 0, screen);
 
-        Assert.Equal(1, BlockGeometry.Apply(start[1], delta, screen).Right, 9);
+        Assert.Equal(right, BlockGeometry.Apply(start[1], delta, screen).Right, 9);
         Assert.Equal(0.15, BlockGeometry.Apply(start[1], delta, screen).X - BlockGeometry.Apply(start[0], delta, screen).X, 9);
     }
 

@@ -11,7 +11,7 @@ namespace Themia.Core.Geometry;
 /// few pixels and are not aligned with the grid anymore … it should not happen"): a stored box off the lines is put on
 /// them, every edge on its nearest line. No rule stores a box between lines ([S-19624]), so a box off them is never a
 /// place anyone chose: a hand edit, or what a rule stored before 2026-12-16 (the
-/// magnet flush on a dock's edge, a slide to 32 DIPs).
+/// edge magnet of then flush on a dock's edge, a slide to 32 DIPs).
 /// <para>
 /// One translation of every equal edge: edges that are one value (a join, an alignment) go to one line together, so
 /// nothing joined is parted. The size is kept at least the card's least (its kind's minimum, one cell at the least): an

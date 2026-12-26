@@ -117,21 +117,21 @@ public sealed class TenDipCellTests
     }
 
     [Fact]
-    public void S19621_an_edge_dragged_just_past_a_taskbar_lands_on_the_last_line_before_it()
+    public void S24500_an_edge_dragged_by_a_taskbar_off_the_lines_lands_on_the_nearest_one()
     {
         // The owner's 2560 x 1440 panel at 150 % (1700 x 960 DIPs in cells) with the taskbar on the right: its edge at
-        // 1658.67 DIPs, the last line before it at 1650, more than the magnet's 8 DIPs short of it.
+        // 1658.67 DIPs, the last line before it at 1650, the next one at 1660.
         var screen = Display(2560, 1440, 1.5, new DeviceRect(0, 0, 2488, 1440));
         Assert.Equal(1650, screen.GridArea.Right * screen.Width, 9);
 
-        foreach (var past in new[] { -5.0, 0.0, 2.0, 5.0 })
+        foreach (var (past, line) in new[] { (-5.0, 1650.0), (0.0, 1660.0), (5.0, 1660.0), (8.0, 1670.0) })
         {
             var right = (1658.67 + past) / screen.Width;
             var moved = GridGeometry.Settle(new FracRect(right - 0.1, 0.4, 0.1, 0.1), screen);
-            Assert.Equal(1650, moved.Right * screen.Width, 6);
+            Assert.Equal(line, moved.Right * screen.Width, 6);
 
             var resized = GridGeometry.Settle(new FracRect(0.5, 0.4, right - 0.5, 0.1), screen, ResizeHandle.Right);
-            Assert.Equal(1650, resized.Right * screen.Width, 6);
+            Assert.Equal(line, resized.Right * screen.Width, 6);
         }
     }
 

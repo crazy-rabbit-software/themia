@@ -110,14 +110,6 @@ public static class GridGeometry
     public const double MinVisibleDip = 32;
 
     /// <summary>
-    /// [S-6609] How close, in DIPs, a dragged edge must come to an allowed-area edge to land on it. Under one grid cell
-    /// ([S-06b]), so a widget can still sit one cell in from the edge. The edge is the area's on the grid
-    /// ([S-19624], <see cref="ScreenMetrics.GridArea"/>: a taskbar's top, rarely a line, is the last line before it), so
-    /// an edge brought there stops on that line instead of going a cell over.
-    /// </summary>
-    public const double EdgeMagnetDip = 8;
-
-    /// <summary>
     /// [S-09]/[S-6608] Keep a rect reachable: above the [S-08] size floor, never bigger than the
     /// screen's allowed area ([S-841]: the work area), and overlapping that area by at least
     /// <see cref="MinVisibleDip"/> on each axis. Past that it may hang over any edge, a taskbar's as the
@@ -291,42 +283,14 @@ public static class GridGeometry
         => Math.Max(lo, Math.Min(value, Math.Max(lo, hi)));
 
     /// <summary>
-    /// [S-6609] A moved edge on the grid (<paramref name="across"/>: an edge across the width): on an edge of the area on
-    /// the grid (<see cref="ScreenMetrics.GridArea"/>, a line) when it is within <see cref="EdgeMagnetDip"/> of it or of the
-    /// work area's own edge there (judged on the raw position, before the grid rounds it away), else on the nearest line.
+    /// [S-24500] A moved edge or start on the grid (<paramref name="across"/>: along the width): its nearest line, the same for
+    /// every line. Nothing pulls harder than another, a work area's edge neither ([S-6609] retired), so a steady move or resize
+    /// goes one cell at a time.
     /// </summary>
     internal static double SnapEdge(double raw, bool across, ScreenMetrics screen)
-        => SnapStart(raw, 0, across, screen);
-
-    /// <summary>
-    /// [S-6609] A moved rect's start on the grid: its start edge on the area's start, or its end edge (start +
-    /// <paramref name="size"/>) on the area's end, when either is within <see cref="EdgeMagnetDip"/>; else the start
-    /// snaps to the grid. The area is the one on the grid (<see cref="ScreenMetrics.GridArea"/>) and the size whole
-    /// cells, so every outcome is a line ([S-19624]). [S-19621] An edge is near the area's end when it is near the work
-    /// area's own end too (a taskbar's top), which may stand up to a cell past the last line before it: an edge dragged
-    /// just past a taskbar lands on that line, as one brought just short of it does.
-    /// </summary>
-    internal static double SnapStart(double rawStart, double size, bool across, ScreenMetrics screen)
     {
-        var (grid, work) = (screen.GridArea, screen.Allowed);
-        var (start, end, workStart, workEnd, extent) = across
-            ? (grid.X, grid.Right, work.X, work.Right, screen.Width)
-            : (grid.Y, grid.Bottom, work.Y, work.Bottom, screen.Height);
         var lines = GridDims(screen).Lines(across);
-        var magnet = extent > 0 ? EdgeMagnetDip / extent : 0;
-        bool Near(double edge, double line, double own) => Math.Abs(edge - line) <= magnet || Math.Abs(edge - own) <= magnet;
-
-        if (Near(rawStart, start, workStart))
-        {
-            return start;
-        }
-
-        if (Near(rawStart + size, end, workEnd))
-        {
-            return end - size;
-        }
-
-        return GridSpace.Nearest(rawStart * lines) / (double)lines;
+        return GridSpace.Nearest(raw * lines) / (double)lines;
     }
 
     /// <summary>[S-06] Round a rect onto the grid.</summary>
@@ -349,8 +313,8 @@ public static class GridGeometry
     }
 
     /// <summary>
-    /// [S-06] Every gesture's rect onto the grid, then kept reachable ([S-09]/[S-6608]): the grid with the
-    /// allowed area's edges as a magnet ([S-6609]). There is no free path: the grid is always on.
+    /// [S-06] Every gesture's rect onto the grid, then kept reachable ([S-09]/[S-6608]): each
+    /// edge on its nearest line ([S-24500]). There is no free path: the grid is always on.
     /// <para>
     /// [S-31a] A resize passes its handle. Then only the edges that handle moves are snapped and
     /// limited; the anchored edges stay exactly where they were. Snapping the whole rect instead
@@ -370,17 +334,11 @@ public static class GridGeometry
             return Clamp(r, screen);
         }
 
-        var (cols, rows) = GridDims(screen);
         var a = screen.GridArea;
 
         if (resizing is not { } handle)
         {
-            var snapped = Snap(r, screen);
-            return Clamp(snapped with
-            {
-                X = SnapStart(r.X, snapped.W, true, screen),
-                Y = SnapStart(r.Y, snapped.H, false, screen),
-            }, screen);
+            return Clamp(Snap(r, screen), screen);
         }
 
         var (minW, minH) = MinFraction(screen);

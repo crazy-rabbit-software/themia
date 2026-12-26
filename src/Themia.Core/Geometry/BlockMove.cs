@@ -53,13 +53,37 @@ public sealed class BlockMove
             landing = new BlockGeometry.Delta(landing.Dx + (cell.X - at.X), landing.Dy + (cell.Y - at.Y));
         }
 
-        var changed = landing != Landing;
+        // Float noise is no other cell: nothing is drawn again for it.
+        if (Lattice.Same(landing.Dx, Landing.Dx) && Lattice.Same(landing.Dy, Landing.Dy))
+        {
+            return false;
+        }
+
         Landing = landing;
-        return changed;
+        return true;
     }
 
     /// <summary>Where the card that started at <paramref name="start"/> stands under <paramref name="delta"/>.</summary>
     public FracRect At(FracRect start, BlockGeometry.Delta delta) => BlockGeometry.Apply(start, delta, _screen);
+
+    /// <summary>
+    /// [S-24503] Where the card that started at <paramref name="start"/> is painted now: its cell as it stood, moved by as many device
+    /// pixels as the block's corner went, so it is as large at every place, and cards that touch go on touching. Where a cell is no whole number
+    /// of pixels (125 %, 175 %) the lines are a pixel nearer and farther by turns, and a cell painted from line to line
+    /// (<see cref="GridGeometry.PaintedCell"/>, what it is again once dropped) would grow and shrink by one on the way.
+    /// </summary>
+    public DipRect Painted(FracRect start, double rasterScale)
+    {
+        var at = At(start, Landing);
+        if (!Lattice.Same(at, start with { X = start.X + Landing.Dx, Y = start.Y + Landing.Dy }))
+        {
+            return GridGeometry.PaintedCell(at, _screen, rasterScale);
+        }
+
+        var (cell, corner) = (GridGeometry.PaintedCell(start, _screen, rasterScale), BlockGeometry.Bounds(Start));
+        double Gone(double from, double by, bool across) => GridGeometry.PixelAt(from + by, across, _screen, rasterScale) - GridGeometry.PixelAt(from, across, _screen, rasterScale);
+        return cell with { X = cell.X + Gone(corner.X, Landing.Dx, true), Y = cell.Y + Gone(corner.Y, Landing.Dy, false) };
+    }
 
     /// <summary>The box the block lands in now: what the local grid lights ([S-11874]).</summary>
     public FracRect LandingBounds() => BlockGeometry.Bounds([.. Start.Select(r => At(r, Landing))]);

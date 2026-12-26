@@ -151,19 +151,19 @@ public class WorkAreaGeometryTests
     }
 
     [Fact]
-    public void S6609_S19624_a_widget_dragged_just_past_a_bottom_taskbar_lands_on_the_last_line_above_it()
+    public void S24500_S19624_a_widget_dragged_by_a_bottom_taskbar_lands_on_the_nearest_line()
     {
         var screen = WithTaskbar(BottomTaskbar);
         const double h = 100.0 / 1080;
 
-        // 5 DIPs over the taskbar: inside the magnet. Its top (1032) is no line: the foot stops on 1030, the area's edge
-        // on the grid (until 2026-12-16 on 1032, 2 DIPs off the lines).
-        var settled = GridGeometry.Settle(new FracRect(0.4, (1037.0 / 1080) - h, 0.1, h), screen);
+        // The taskbar's top (1032) is no line: the foot stops on 1030, the area's edge on the grid (until 2026-12-16 on 1032,
+        // 2 DIPs off the lines).
+        var settled = GridGeometry.Settle(new FracRect(0.4, (1034.0 / 1080) - h, 0.1, h), screen);
 
         Assert.Equal(1030.0 / 1080, settled.Bottom, 9);
 
-        // [S-6608] Past the magnet it goes on over the taskbar's edge.
-        var past = GridGeometry.Settle(new FracRect(0.4, (1052.0 / 1080) - h, 0.1, h), screen);
+        // [S-6608] A line on it goes over the taskbar's edge.
+        var past = GridGeometry.Settle(new FracRect(0.4, (1037.0 / 1080) - h, 0.1, h), screen);
         Assert.True(past.Bottom > (1032.0 / 1080) + Eps, $"{past} stopped at the taskbar");
     }
 
