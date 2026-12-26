@@ -1,121 +1,310 @@
 {
-  "titles": true,
+  "titles": false,
   "columns": [
     {
-      "width": 62,
+      "width": 82,
       "sections": [
         {
+          "title": "Week",
           "widgets": [
             {
               "pick": "calendarWeek",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
-              "w": 62,
-              "h": 26
+              "w": 52,
+              "h": 28
+            },
+            {
+              "pick": "calendarWeek",
+              "style": "blocks",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 53,
+              "y": 0,
+              "w": 29,
+              "h": 28
+            }
+          ]
+        },
+        {
+          "title": "Month",
+          "widgets": [
+            {
+              "pick": "calendar",
+              "style": "events",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 82,
+              "h": 40
             },
             {
               "pick": "calendar",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
-              "y": 30,
-              "w": 28,
-              "h": 26
+              "y": 41,
+              "w": 52,
+              "h": 22
             },
             {
-              "pick": "calendarYear",
-              "x": 30,
-              "y": 30,
-              "w": 32,
-              "h": 28
-            },
-            {
-              "pick": "calendarStrip",
-              "x": 0,
-              "y": 60,
-              "w": 28,
-              "h": 13
+              "pick": "calendar",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 53,
+              "y": 41,
+              "w": 29,
+              "h": 22
             }
           ]
-        }
-      ]
-    },
-    {
-      "width": 28,
-      "sections": [
+        },
         {
-          "widgets": [
-            {
-              "pick": "calendarDay",
-              "x": 0,
-              "y": 0,
-              "w": 28,
-              "h": 28
-            },
-            {
-              "pick": "calendarAgenda",
-              "x": 0,
-              "y": 32,
-              "w": 28,
-              "h": 23
-            },
-            {
-              "pick": "meeting",
-              "x": 0,
-              "y": 59,
-              "w": 28,
-              "h": 15
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 26,
-      "sections": [
-        {
+          "title": "Contacts",
           "widgets": [
             {
               "pick": "contacts",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
               "w": 26,
-              "h": 19
+              "h": 20
             },
             {
-              "pick": "contact",
-              "x": 0,
-              "y": 23,
-              "w": 26,
-              "h": 13
+              "pick": "contacts",
+              "style": "table",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 27,
+              "y": 0,
+              "w": 32,
+              "h": 20
             },
             {
-              "pick": "tasks",
+              "pick": "contacts",
+              "style": "grid",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 60,
+              "y": 0,
+              "w": 22,
+              "h": 20
+            },
+            {
+              "pick": "contacts",
+              "style": "rowList",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
-              "y": 40,
-              "w": 26,
-              "h": 18
+              "y": 21,
+              "w": 82,
+              "h": 10
             }
           ]
         }
       ]
     },
     {
-      "width": 25,
+      "width": 30,
       "sections": [
         {
+          "title": "Next event",
+          "widgets": [
+            {
+              "pick": "meeting",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 30,
+              "h": 12
+            }
+          ]
+        },
+        {
+          "title": "Day",
+          "widgets": [
+            {
+              "pick": "calendarDay",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 30,
+              "h": 36
+            }
+          ]
+        },
+        {
+          "title": "Week strip",
+          "widgets": [
+            {
+              "pick": "calendarStrip",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 30,
+              "h": 12
+            }
+          ]
+        },
+        {
+          "title": "Agenda",
+          "widgets": [
+            {
+              "pick": "calendarAgenda",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 30,
+              "h": 25
+            }
+          ]
+        },
+        {
+          "title": "Year",
+          "widgets": [
+            {
+              "pick": "calendarYear",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 30,
+              "h": 29
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 31,
+      "sections": [
+        {
+          "title": "Mail",
           "widgets": [
             {
               "pick": "email",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
               "y": 0,
-              "w": 25,
-              "h": 23
+              "w": 31,
+              "h": 24
             },
             {
-              "pick": "notifications",
+              "pick": "email",
+              "style": "table",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
               "x": 0,
-              "y": 27,
-              "w": 25,
-              "h": 23
+              "y": 25,
+              "w": 31,
+              "h": 21
+            }
+          ]
+        },
+        {
+          "title": "Notifications",
+          "widgets": [
+            {
+              "pick": "notifications",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 31,
+              "h": 24
+            }
+          ]
+        },
+        {
+          "title": "Tasks",
+          "widgets": [
+            {
+              "pick": "tasks",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 31,
+              "h": 30
+            }
+          ]
+        },
+        {
+          "title": "Contact",
+          "widgets": [
+            {
+              "pick": "contact",
+              "config": {
+                "head": {
+                  "place": "Hidden"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 31,
+              "h": 18
             }
           ]
         }
