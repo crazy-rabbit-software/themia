@@ -47,6 +47,7 @@ internal static partial class SettingsCheck
         new(["fence"], "Look in", "what of this PC's files it holds (FenceSourceTests)"),
         new(["fence"], "Changed", "what of this PC's files it holds (FenceSourceTests)"),
         new(["fence"], "At most", "what of this PC's files it holds (FenceSourceTests)"),
+        new(["viewSwitcher"], "Show on every view", "which views it stands on, not how it looks (EveryViewTests, --check switch --widget)"),
     ];
 
     /// <summary>[S-24285] The same of the app's own settings.</summary>

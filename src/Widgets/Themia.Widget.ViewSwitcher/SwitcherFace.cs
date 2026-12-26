@@ -190,7 +190,7 @@ internal sealed partial class SwitcherFace : ViewSwitchPart
         var parts = plan.Vertical ? BuildArrows(Drawn(plan), metrics, w + (2 * metrics.Square), 0) : BuildArrows(Drawn(plan), metrics, w, SwitcherLayout.Pad);
         var (previous, label, next) = (parts[0], parts[1], parts[2]);
         MenuButton = plan.Label ? label : next;
-        Border[] drawn = plan.Label ? [previous, label, next] : [previous, next];
+        Border[] drawn = plan.Cols * plan.Rows == 1 ? [label] : plan.Label ? [previous, label, next] : [previous, next];
         for (var i = 0; i < drawn.Length; i++)
         {
             var arrow = !ReferenceEquals(drawn[i], label);

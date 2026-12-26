@@ -137,5 +137,9 @@ public sealed class ViewSwitcherTests
         Assert.Equal((false, true, ViewBarLabels.IconAndText), (row.Vertical, row.Label, row.Labels));
         Assert.True(SwitcherLayout.Arrows(60, 160, ViewBarLabels.IconAndText, Longest).Vertical);
         Assert.False(SwitcherLayout.Arrows(70, 32, ViewBarLabels.IconAndText, Longest).Label);
+
+        // Too small for the two arrows, the shown view stands alone.
+        var least = SwitcherLayout.Arrows(12, 12, ViewBarLabels.IconAndText, Longest);
+        Assert.Equal((1, 1, true, ViewBarLabels.IconOnly), (least.Cols, least.Rows, least.Label, least.Labels));
     }
 }

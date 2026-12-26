@@ -130,6 +130,12 @@ public static class SwitcherLayout
         var square = ViewSwitchRules.Square(ViewBarSize.Medium);
         var vertical = height > width && height >= (2 * square) + Pad;
         var (along, across) = vertical ? (height, width) : (width, height);
+        if (along < (2 * square) + Pad)
+        {
+            // No room for the two arrows: the shown view alone, its list a click away.
+            return Button(width, height, ViewBarLabels.IconOnly, whole) with { Label = true };
+        }
+
         if (along < (3 * square) + (2 * Pad))
         {
             return new SwitcherPlan(ViewBarSize.Medium, ViewBarLabels.IconOnly, vertical ? 1 : 2, vertical ? 2 : 1, vertical ? width : Cell(width, 2), vertical ? Cell(height, 2) : height, [], Overflow: false, vertical, Label: false);

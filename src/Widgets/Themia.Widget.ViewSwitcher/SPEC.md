@@ -21,7 +21,7 @@ Owning files: everything in this folder. Debug states: `sample`, `one`, `many` (
   under 88 wide; then icons alone; then as many icons as fit and "…", the shown view always among them (alone where one part is all
   that fits). A run without a hole goes before a better shape; names under each other start on one line. The other styles fill the
   card with their button, which loses its name first and then all but its icon; the arrows stand over each other in a card higher than wide, and leave the view out where it has no
-  room; the dots stand in the middle of their run. The step is the bar's M, L or XL by how high a part is (from 32, from 72) and
+  room (it stands alone where the two of them have none); the dots stand in the middle of their run. The step is the bar's M, L or XL by how high a part is (from 32, from 72) and
   never one that cuts a name a smaller step holds. New: 320 x 40, about the bar's own size.
 - **[S-24615]** A right-click on a view has the bar's entries for it: Duplicate view and View settings. On a style that shows one
   view alone every view stands above them, to pick at once.
