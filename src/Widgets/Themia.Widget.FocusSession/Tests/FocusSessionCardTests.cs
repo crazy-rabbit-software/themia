@@ -50,7 +50,7 @@ public sealed class FocusSessionCardTests
     }
 
     [Fact]
-    public void S24107_the_title_bar_says_when_it_ends_and_the_body_is_the_bar_alone()
+    public void S21575_the_title_bar_says_when_it_ends_and_the_body_is_the_bar_alone()
     {
         Assert.Equal(2, Shown(Idle).Asides.Count);
         Assert.StartsWith("Would end ", Shown(Idle).Asides[0], StringComparison.Ordinal);

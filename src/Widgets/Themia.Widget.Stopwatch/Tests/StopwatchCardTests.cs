@@ -102,7 +102,7 @@ public sealed class StopwatchCardTests
     }
 
     [Fact]
-    public void S24107_the_title_bar_holds_two_buttons_the_lap_while_it_runs_and_reset_once_it_stands()
+    public void S21555_the_title_bar_holds_two_buttons_the_lap_while_it_runs_and_reset_once_it_stands()
     {
         static string[] Held(StopwatchState state) => [.. Shown(state, Now).BarActions.Select(a => a.Name)];
 
