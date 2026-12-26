@@ -31,6 +31,14 @@ public sealed partial class ItemList : Panel, IStatusRoom
 {
     private readonly IWidgetHost _host;
     private readonly List<ItemView> _views = [];
+
+    /// <summary>
+    /// [S-24307] The item views a shorter read let go, hidden, the last one gone on top: a list whose length changes with every read
+    /// (the programs that use the processor) takes them again and builds none.
+    /// </summary>
+    private readonly Stack<ItemView> _spare = [];
+
+    private const int SpareViews = 16;
     private readonly Grid _titles = new() { Visibility = Visibility.Collapsed };
     private IReadOnlyList<Item> _items = [];
     private ItemDraw _draw = new([], ItemShape.Device);
@@ -230,13 +238,14 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// <summary>Take every item view down: they are made again in the list's arrangement and bar place.</summary>
     private void Unmake()
     {
-        foreach (var view in _views)
+        foreach (var view in _views.Concat(_spare))
         {
             Unhook(view);
             Children.Remove(view);
         }
 
         _views.Clear();
+        _spare.Clear();
     }
 
     /// <summary>[S-16953] The kind's own measures (a row list's column, a grid's card); the base's by default.</summary>
@@ -380,12 +389,25 @@ public sealed partial class ItemList : Panel, IStatusRoom
         {
             var gone = _views[^1];
             _views.RemoveAt(_views.Count - 1);
+            if (_spare.Count < SpareViews)
+            {
+                Spare(gone);
+                continue;
+            }
+
             Unhook(gone);
             Children.Remove(gone);
         }
 
         while (_views.Count < items.Count)
         {
+            if (_spare.TryPop(out var kept))
+            {
+                // Drawn, painted and shown again as its place comes into the card, as one made now is.
+                _views.Add(kept);
+                continue;
+            }
+
             var view = new ItemView(_host, _style, draw.Shape.BarAt, Stood.Icon, listed: !_alone);
             view.Lead.Own = Lead;
             Hook(view);
@@ -1017,6 +1039,19 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     /// <summary>And now: not in edit mode or a preview, where the widget says so (<see cref="CanOpen"/>).</summary>
     private bool ActsNow => Acts && CanOpen?.Invoke() != false;
+
+    /// <summary>[S-24307] Let <paramref name="view"/> go but keep it, hidden: nothing lights it, points at it or draws it until it is an item's again.</summary>
+    private void Spare(ItemView view)
+    {
+        PointerPreview.Forget(view);
+        if (ReferenceEquals(view, _under.View))
+        {
+            _under = default;
+        }
+
+        view.Visibility = Visibility.Collapsed;
+        _spare.Push(view);
+    }
 
     private void Unhook(ItemView view)
     {
