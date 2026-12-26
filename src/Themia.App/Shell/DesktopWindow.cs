@@ -383,7 +383,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         JoinCards();
 
         // [S-2343] [S-3710] [S-23581] Nothing hangs over a widget that is being resized; the local grid stands round it.
-        _host.HoldWidgets(true);
+        _host.SyncHolds();
         ShowLocalGrid(card.LiveRect);
     }
 
@@ -399,7 +399,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         // [S-13040] A fence resized is laid again in the step, [S-24268] as it stood while held.
         LetGoFences();
         _host.Land(this, [new Landing(card.Model.Id, rect)], UndoAction.Resize);
-        _host.HoldWidgets(false);
+        _host.SyncHolds();
     }
 
     /// <summary>Where a physical screen point falls on this display, as a fraction of the whole monitor.</summary>

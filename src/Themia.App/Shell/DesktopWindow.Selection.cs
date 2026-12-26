@@ -286,10 +286,11 @@ internal sealed partial class DesktopWindow
         }
 
         // [S-2343] [S-3710] [S-23581] Nothing hangs over the selection while it is dragged: the bar with its page and the whole grid step aside.
-        _host.HoldWidgets(true);
+        var first = !move.Moved;
+        move.Moved = true;
+        _host.SyncHolds();
 
         DragProfile.Start();
-        var first = !move.Moved;
         var landed = move.Block.Step(dxFrac, dyFrac);
         if (move.HeldByIcon)
         {
@@ -308,8 +309,6 @@ internal sealed partial class DesktopWindow
             {
                 moving.ShowCornersAlone(true);
             }
-
-            move.Moved = true;
         }
 
         if (first || landed)
@@ -572,7 +571,7 @@ internal sealed partial class DesktopWindow
 
         EndMoveLook(move);
         JoinCards();
-        _host.HoldWidgets(false);
+        _host.SyncHolds();
     }
 
     /// <summary>
@@ -623,7 +622,7 @@ internal sealed partial class DesktopWindow
             EndFencing();
 
             // [S-23581] The bar, the grid and the other widgets' marks come back.
-            _host.HoldWidgets(false);
+            _host.SyncHolds();
         }
     }
 

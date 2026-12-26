@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Themia.App.Interop;
+using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Shell;
 using Themia.Sdk.WinUI;
@@ -56,6 +57,7 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        LetGoOfPointer("it pauses");
         _suspended = true;
         PauseLog.Shared.Began(PauseReason.FullScreen, $"{_monitor.GdiName}: {why}", _monitor.GdiName);
 
@@ -77,6 +79,21 @@ internal sealed partial class DesktopWindow
         }
 
         ShowPauseSign(sign);
+    }
+
+    /// <summary>[S-24581] <see cref="GiveUpHeld"/> as the surface goes away, <paramref name="why"/> for the log: a failure in it never keeps the surface.</summary>
+    private void LetGoOfPointer(string why)
+    {
+        try
+        {
+            GiveUpHeld();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(Scope, $"what the pointer held on {_monitor.GdiName} could not be put back as {why}", ex);
+            (_move, _sizing, _blockResize) = (null, null, null);
+            _host.SyncHolds();
+        }
     }
 
     /// <summary>[S-24261] What this paused display says of its pause; None while it runs or is hidden.</summary>

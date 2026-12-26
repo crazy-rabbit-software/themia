@@ -210,6 +210,12 @@ internal sealed partial class DesktopWindow
 
         DesktopZOrder.Reconcile();
         Relayout();
+
+        // [S-24582] A display that comes (back) while edit mode is on heard no word of it: it enters it now.
+        if (EditMode && _chromeTo == Themia.Core.Shell.EditChromeLook.None)
+        {
+            OnEditModeChanged(editing: true);
+        }
     }
 
     /// <summary>
@@ -239,7 +245,10 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        // [S-24581] While the surface still stands: what the pointer holds here goes back, and no display waits for its release.
+        LetGoOfPointer("its surface closes");
         _closed = true;
+        _host.SyncHolds();
         DropAddView();
         LayoutRescue.Forget(this);
         _host.SyncJudgesLook();

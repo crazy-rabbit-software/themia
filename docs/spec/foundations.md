@@ -164,6 +164,17 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
   ([S-23582]) and are back when the page is closed or another tab chosen. Selecting, moving and resizing go on as ever, and a held
   widget shows what it always shows ([S-23581]). Widgets hidden outside edit mode stay in sight. Tests
   `EditChromeTests.S24183_`; `--check editmode`.
+- **[S-24580]** **What is dragged shows its corners, whatever went before** (owner, 2026-12-26: "i just had a bug that the corners
+  were not shown when dragging a widget around, now it works again"): a drag right after another, after one given up, after an
+  Appearance page, a placement, add-view mode, a pause, a view's change or a display gone and back. A widget dragged right after another
+  was dropped near it shows its corners alone, no edge bars. `--check editmode` drags after each and measures the corners on the picture.
+- **[S-24581]** **Whether something is held is read off the displays' gestures** (`DesktopWindow.HoldsWidgets`, `AppHost.SyncHolds`),
+  never remembered beside them. A gesture whose release will not be heard is given up, everything back where it was and nothing
+  stored: its display goes or pauses, or the held widget leaves the view (`GiveUpHeld`). Before, the bar and the grid stayed
+  away on every display until something else was dropped.
+- **[S-24582]** **A display that comes (back) in edit mode enters it** as the others did (`ShowSurface`): its bar, grid and marks stand.
+  Before, it showed none of them, a widget dragged there could show no corners, and once edit mode was left its icons moved without corners until edit
+  mode was entered again.
 
 ## Constraints
 

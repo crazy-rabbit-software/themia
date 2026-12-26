@@ -39,9 +39,13 @@ internal sealed partial class AppHost
     /// <summary>[S-23581] Whether the pointer moves or resizes widgets now, on any display.</summary>
     public bool HoldsWidgets { get; private set; }
 
-    /// <summary>[S-23581] A move or a resize really began, or the pointer let go: every display's bar and grid step aside or come back.</summary>
-    public void HoldWidgets(bool holds)
+    /// <summary>
+    /// [S-23581] A move or a resize really began, or the pointer let go: every display's bar and grid step aside or come back.
+    /// [S-24581] Read off the gestures the displays hold, never told: one that ends with its display or its widget ends here too.
+    /// </summary>
+    public void SyncHolds()
     {
+        var holds = _windows.Exists(w => w.HoldsWidgets);
         if (HoldsWidgets == holds)
         {
             return;

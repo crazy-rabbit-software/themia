@@ -167,11 +167,7 @@ internal sealed partial class DesktopWindow
     public void PressEnded(WidgetCard card)
     {
         // [S-23581] However the gesture ended (its card may be gone), nothing is held here any more.
-        if (_move is null && _sizing is null && _blockResize is null)
-        {
-            _host.HoldWidgets(false);
-        }
-
+        _host.SyncHolds();
         SyncProperties();
         PlaceFlyout();
     }
