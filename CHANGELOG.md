@@ -11,6 +11,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Added
 
+- Where widgets are paused and you can see the desktop, a small line says so, for example while you present.
 - Settings, Data: Themia says what it does with your data. It never collects usage data and never sends any data to us.
 - Add icon shows each type of icon in a column of its own, side by side.
 - Add icon is one page: the desktop icons not on the view stand first, with their number, beside everything of this PC. Drop desktop icons anywhere on it to take them off the view.

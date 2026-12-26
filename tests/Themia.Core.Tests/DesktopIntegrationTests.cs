@@ -104,6 +104,16 @@ public sealed class DesktopIntegrationTests
         => Assert.False(Covered(Left, Desktop, Full(Left)));
 
     [Fact]
+    public void S24261_a_paused_display_says_so_only_where_its_desktop_is_in_sight()
+    {
+        Assert.Equal(PauseSign.None, GameMode.Sign(presenting: false, covered: true, seeThrough: false));
+        Assert.Equal(PauseSign.None, GameMode.Sign(presenting: true, covered: true, seeThrough: false));
+        Assert.Equal(PauseSign.FullScreen, GameMode.Sign(presenting: false, covered: true, seeThrough: true));
+        Assert.Equal(PauseSign.Presenting, GameMode.Sign(presenting: true, covered: false, seeThrough: false));
+        Assert.Equal(PauseSign.None, GameMode.Sign(presenting: false, covered: false, seeThrough: false));
+    }
+
+    [Fact]
     public void S921_S925_the_switch_decides_first_and_presentation_settings_pause_every_display()
     {
         Assert.False(GameMode.Paused(enabled: false, presenting: true, covered: true));

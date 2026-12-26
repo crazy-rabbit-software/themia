@@ -35,7 +35,8 @@ internal static class NoticeRender
         """
         a notice stack in the corner of a stand-in work area [S-880]..[S-883] and every shape a notice has [S-881a]
         (notices-stack.png), and widget error cards at
-        XS, S and M, failed and paused by safe mode [S-891] [S-890] (error-cards.png), then retried (error-cards-retried.png)
+        XS, S and M, failed and paused by safe mode [S-891] [S-890] (error-cards.png), then retried (error-cards-retried.png);
+        the signs of a paused display [S-24261] (paused.png)
         """,
         RunAsync);
 
@@ -62,6 +63,12 @@ internal static class NoticeRender
         DrawNotices(screen);
         await RenderHarness.SettleAsync(screen, "notices-stack.png").ConfigureAwait(true);
         await RenderHarness.SaveAsync(screen, System.IO.Path.Combine(outDir, "notices-stack.png"), "notices").ConfigureAwait(true);
+
+        // [S-24261] What a paused display in sight says.
+        screen.Children.Clear();
+        screen.Children.Add(new StackPanel { Spacing = Fluent.Space6, Margin = new Thickness(Fluent.Space6), Children = { PausePill.Of(PauseSign.FullScreen), PausePill.Of(PauseSign.Presenting) } });
+        await RenderHarness.SettleAsync(screen, "paused.png").ConfigureAwait(true);
+        await RenderHarness.SaveAsync(screen, System.IO.Path.Combine(outDir, "paused.png"), "notices").ConfigureAwait(true);
 
         var cards = DrawCards(screen, harness);
         await RenderHarness.SettleAsync(screen, "error-cards.png").ConfigureAwait(true);

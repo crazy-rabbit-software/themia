@@ -60,6 +60,19 @@ public readonly record struct ScreenWindow(DeviceRect Rect)
     public bool IsApp => !Hidden && !Own && !Shell && !DesktopLayer && !Overlay;
 }
 
+/// <summary>[S-24261] What a paused display says of itself, where the user can see it.</summary>
+public enum PauseSign
+{
+    /// <summary>Nothing: the full-screen app covers the display, and nobody would see it.</summary>
+    None = 0,
+
+    /// <summary>One sees through the full-screen app (a drawing tool, an overlay) onto a desktop without its widgets.</summary>
+    FullScreen,
+
+    /// <summary>[S-925] Windows' presentation settings pause a display nothing covers.</summary>
+    Presenting,
+}
+
 /// <summary>
 /// [S-920] Game mode's decision, for one display: are its widgets paused right now?
 /// <para>
@@ -75,6 +88,11 @@ public static class GameMode
     /// <param name="presenting">[S-925] Windows' presentation settings are on: a promise about every display.</param>
     /// <param name="covered">A full-screen app covers this display (<see cref="AppOver"/>).</param>
     public static bool Paused(bool enabled, bool presenting, bool covered) => enabled && (presenting || covered);
+
+    /// <summary>[S-24261] The sign of a paused display: only where its desktop is in sight, so never behind an app that hides it.</summary>
+    /// <param name="seeThrough">What lies under the app that covers it shows through.</param>
+    public static PauseSign Sign(bool presenting, bool covered, bool seeThrough)
+        => covered ? (seeThrough ? PauseSign.FullScreen : PauseSign.None) : presenting ? PauseSign.Presenting : PauseSign.None;
 
     /// <summary>
     /// The full-screen app over <paramref name="display"/>, by its position in <paramref name="topDown"/>, or -1. It need

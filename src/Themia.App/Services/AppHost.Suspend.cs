@@ -144,14 +144,14 @@ internal sealed partial class AppHost
     private void CheckGameMode()
     {
         var pauses = PausesNow(_windows);
-        var pausing = new List<(DesktopWindow Window, string Why)>();
+        var pausing = new List<(DesktopWindow Window, Pause Pause)>();
         var resuming = new List<DesktopWindow>();
         for (var i = 0; i < pauses.Length; i++)
         {
             var window = _windows[i];
-            if (pauses[i] is { } why && !window.IsSuspended)
+            if (pauses[i] is { } pause && (!window.IsSuspended || window.PauseSign != pause.Sign))
             {
-                pausing.Add((window, why));
+                pausing.Add((window, pause));
             }
             else if (pauses[i] is null && window.IsSuspended)
             {
@@ -165,15 +165,15 @@ internal sealed partial class AppHost
             SetEditMode(false);
         }
 
-        if (resuming.Count > 0)
+        if (resuming.Count > 0 || pausing.Exists(static p => p.Pause.Sign != PauseSign.None))
         {
-            // [S-929] Awake before the first widget attaches.
+            // [S-929] Awake before the first widget attaches, [S-24261] or a sign takes its place on the desktop.
             WakeShared();
         }
 
-        foreach (var (window, why) in pausing)
+        foreach (var (window, pause) in pausing)
         {
-            Step(window, () => window.Suspend(why), "pause");
+            Step(window, () => window.Suspend(pause.Why, pause.Sign), "pause");
         }
 
         var over = _fullscreenWatch is null ? "the switch is off" : "nothing full screen covers it any more";
@@ -212,10 +212,15 @@ internal sealed partial class AppHost
         }
     }
 
-    /// <summary>Why each of <paramref name="windows"/> is to be paused now, or null; for the log too ([S-20083]), so never a title, a class or a program.</summary>
-    private string?[] PausesNow(IReadOnlyList<DesktopWindow> windows)
+    /// <summary>One display's pause.</summary>
+    /// <param name="Why">For the log ([S-20083]), so never a title, a class or a program.</param>
+    /// <param name="Sign">[S-24261] What the display says of it.</param>
+    private readonly record struct Pause(string Why, PauseSign Sign);
+
+    /// <summary>Why each of <paramref name="windows"/> is to be paused now, or null.</summary>
+    private Pause?[] PausesNow(IReadOnlyList<DesktopWindow> windows)
     {
-        var why = new string?[windows.Count];
+        var why = new Pause?[windows.Count];
         if (_fullscreenWatch is not { } watch)
         {
             _presenting = false;
@@ -223,6 +228,9 @@ internal sealed partial class AppHost
         }
 
         _presenting = GameMode.Presenting(UserNotification.Query(), _presenting);
+#if DEBUG
+        _presenting |= PresentingForCheck;
+#endif
         var displays = windows.Select(static w => w.Monitor.Bounds)
             .Select(static b => DeviceRect.FromEdges(b.Left, b.Top, b.Right, b.Bottom)).ToArray();
         var seen = FullScreenApps.Read(displays);
@@ -231,7 +239,9 @@ internal sealed partial class AppHost
             var app = seen[i].App;
             if (GameMode.Paused(enabled: true, _presenting, covered: app != 0))
             {
-                why[i] = app != 0 ? FullScreenApps.Describe(app) : "Windows' presentation settings are on";
+                why[i] = new Pause(
+                    app != 0 ? FullScreenApps.Describe(app) : "Windows' presentation settings are on",
+                    GameMode.Sign(_presenting, covered: app != 0, app != 0 && DesktopZOrder.LetsThrough(app)));
             }
         }
 
@@ -243,6 +253,19 @@ internal sealed partial class AppHost
 
         return why;
     }
+
+#if DEBUG
+    /// <summary>Checks: Windows' presentation settings on, without touching the PC's.</summary>
+    internal bool PresentingForCheck
+    {
+        get;
+        set
+        {
+            field = value;
+            RequestGameModeCheck();
+        }
+    }
+#endif
 
     /// <summary>[S-929] The shared parts run again before a surface comes back.</summary>
     private void WakeShared()
@@ -269,7 +292,8 @@ internal sealed partial class AppHost
             return;
         }
 
-        if (!_allPaused)
+        // [S-24261] A sign on the desktop is kept in its place there, as the widgets are.
+        if (!_allPaused && !_windows.Exists(static w => w.PauseSign != PauseSign.None))
         {
             _allPaused = true;
             DesktopZOrder.Stop();
@@ -300,9 +324,9 @@ internal sealed partial class AppHost
     /// </summary>
     private void ShowOrHold(DesktopWindow window)
     {
-        if (PausesNow([window])[0] is { } why)
+        if (PausesNow([window])[0] is { } pause)
         {
-            window.Suspend(why);
+            window.Suspend(pause.Why, pause.Sign);
         }
         else
         {

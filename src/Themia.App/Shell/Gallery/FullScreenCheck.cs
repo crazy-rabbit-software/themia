@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using Microsoft.UI.Xaml.Controls;
 using Themia.App.Interop;
 using Themia.App.Widgets;
 using Themia.Core.Diagnostics;
@@ -78,10 +79,11 @@ internal static partial class FullScreenCheck
 
             other = Other.Start(outPath);
 
-            async Task Expect(bool leftPaused, bool rightPaused, string what)
+            // [S-24261] The sign a paused display shows; none, and its window hidden, unless a step says otherwise.
+            async Task Expect(bool leftPaused, bool rightPaused, string what, PauseSign leftSign = PauseSign.None, PauseSign rightSign = PauseSign.None)
             {
                 var watch = Stopwatch.StartNew();
-                while ((left.IsSuspended != leftPaused || right.IsSuspended != rightPaused) && watch.Elapsed < Ceiling)
+                while ((left.IsSuspended != leftPaused || right.IsSuspended != rightPaused || left.PauseSign != leftSign || right.PauseSign != rightSign) && watch.Elapsed < Ceiling)
                 {
                     await Task.Delay(10).ConfigureAwait(true);
                 }
@@ -90,9 +92,11 @@ internal static partial class FullScreenCheck
                 await Task.Delay(Quiet).ConfigureAwait(true);
                 report.Expect(
                     left.IsSuspended == leftPaused && right.IsSuspended == rightPaused
-                        && Win32.IsWindowVisible(left.Hwnd) == !leftPaused && Win32.IsWindowVisible(right.Hwnd) == !rightPaused,
+                        && left.PauseSign == leftSign && right.PauseSign == rightSign
+                        && Win32.IsWindowVisible(left.Hwnd) == (!leftPaused || leftSign != PauseSign.None)
+                        && Win32.IsWindowVisible(right.Hwnd) == (!rightPaused || rightSign != PauseSign.None),
                     $"{what}: left {Say(left)}, right {Say(right)} (after {after} ms)");
-                static string Say(DesktopWindow w) => w.IsSuspended ? "paused" : "running";
+                static string Say(DesktopWindow w) => w.IsSuspended ? w.PauseSign == PauseSign.None ? "paused" : $"paused and says so ({w.PauseSign})" : "running";
             }
 
             // The switch, over a video already full screen, both ways.
@@ -140,6 +144,30 @@ internal static partial class FullScreenCheck
             await other.DoAsync($"overlay e {Rect(leftBounds)}").ConfigureAwait(true);
             await Expect(false, false, "a click-through overlay").ConfigureAwait(true);
             await other.DoAsync("close e").ConfigureAwait(true);
+
+            // [S-24261] Where a paused display can be seen it says so: through an app one sees through, and while presenting.
+            await other.DoAsync($"layered h {Rect(leftBounds)} 120").ConfigureAwait(true);
+            await Expect(true, false, "a full-screen app one sees through", PauseSign.FullScreen).ConfigureAwait(true);
+            await PauseShot(left, "full-screen").ConfigureAwait(true);
+            await other.DoAsync("close h").ConfigureAwait(true);
+            await Expect(false, false, "it closed").ConfigureAwait(true);
+            report.Expect(left.CardCountForCheck == 2 && left.DebugRoot is Panel { IsHitTestVisible: true }, "the sign is gone and the widgets are back");
+            host.PresentingForCheck = true;
+            await Expect(true, true, "presenting", PauseSign.Presenting, PauseSign.Presenting).ConfigureAwait(true);
+            await PauseShot(right, "presenting").ConfigureAwait(true);
+            report.Expect(right.CardCountForCheck == 0 && host.Ticker.SubscriptionCount == 0, "nothing of the widgets runs on behind it");
+            await other.DoAsync($"show a {Rect(leftBounds)}").ConfigureAwait(true);
+            await Expect(true, true, "the slide show opened on the left", PauseSign.None, PauseSign.Presenting).ConfigureAwait(true);
+            await other.DoAsync("close a").ConfigureAwait(true);
+            await Expect(true, true, "it ended, still presenting", PauseSign.Presenting, PauseSign.Presenting).ConfigureAwait(true);
+            host.PresentingForCheck = false;
+            await Expect(false, false, "presenting ended").ConfigureAwait(true);
+
+            async Task PauseShot(DesktopWindow window, string why)
+            {
+                await desk.ReadyAsync("the sign", looks: false).ConfigureAwait(true);
+                await RenderHarness.SaveAsync((Panel)window.DebugRoot, $"{outPath}.paused-{why}.png", Scope).ConfigureAwait(true);
+            }
 
             // Show Desktop: the desktop window raised over the app, then down again.
             await other.DoAsync($"show a {Rect(leftBounds)}").ConfigureAwait(true);
