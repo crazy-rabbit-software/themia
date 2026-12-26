@@ -9,6 +9,7 @@ using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Modules.Tests.Modules;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.WinUI;
 using Xunit;
 
@@ -46,6 +47,19 @@ public sealed class DevicePlaceTests
         state.Views.Clear();
         state.Views.Add(view);
         return state;
+    }
+
+    [Fact]
+    public void S24100_a_weather_icon_asks_for_the_devices_location_and_its_weather()
+    {
+        var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0, 0, 0.1, 0.1));
+        ((IDesktopItemConfig)icon.Config).Thing = DeskThings.WeatherHere(Locale.En);
+        Assert.Equal([icon.Id], DeviceLocationInterest.Of(State(icon)));
+        Assert.Equal(Zurich.Latitude, Assert.Single(SyncInterests.From(State(icon), Zurich).Weather).Latitude);
+        Assert.Empty(SyncInterests.From(State(icon), DeviceLocation.Locating).Weather);
+
+        ((IDesktopItemConfig)icon.Config).Thing = DeskThings.Weather("Bern", 46.95, 7.45);
+        Assert.Empty(DeviceLocationInterest.Of(State(icon)));
     }
 
     [Theory]

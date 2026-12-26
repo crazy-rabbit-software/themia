@@ -34,6 +34,8 @@ internal sealed class CardWidgetHost(IWidgetCardHost card) : IWidgetHost
 
     public IWeatherAnswers Weather => HostWeatherAnswers.Instance;
 
+    public IDevicePlace Place => HostDevicePlace.Instance;
+
     public IQuoteAnswers Quotes => HostQuoteAnswers.Instance;
 
     public IRateAnswers Rates => HostRateAnswers.Instance;

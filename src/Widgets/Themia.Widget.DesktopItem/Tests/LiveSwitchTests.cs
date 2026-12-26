@@ -85,6 +85,30 @@ public sealed class LiveSwitchTests
         Assert.Equal(DeskThingState.Here, toggle.Face(Locale.En).State);
     }
 
+    [Fact]
+    public void S24103_opened_the_weather_where_the_device_is_opens_its_forecast_or_what_helps()
+    {
+        var host = FakeHost.Create(out var fake);
+        using var here = new LiveWeather(host);
+        here.Of(DeskThings.WeatherHere(Locale.En));
+
+        fake.Now = DeviceLocation.At(47.3769, 8.5417);
+        Assert.True(here.Open());
+        Assert.Equal(DeskThings.Target(DeskThings.At(here.Thing, fake.Now)), Assert.Single(fake.Opened));
+        Assert.NotEqual(string.Empty, fake.Opened[0]);
+
+        fake.Now = DeviceLocation.Denied;
+        Assert.True(here.Open());
+        fake.Now = DeviceLocation.Unavailable;
+        Assert.True(here.Open());
+        Assert.Equal((1, 1), (fake.SettingsOpened, fake.Looked));
+        Assert.Single(fake.Opened);
+
+        // A place that was chosen opens as any icon's target does.
+        here.Of(DeskThings.Weather("Bern", 46.95, 7.45));
+        Assert.False(here.Open());
+    }
+
     private sealed class Clock : TimeProvider
     {
         private DateTimeOffset _now = new(2026, 12, 26, 12, 0, 0, TimeSpan.Zero);
@@ -117,8 +141,31 @@ public sealed class LiveSwitchTests
 }
 
 /// <summary>A made-up host: only what a switch or a power action asks for; anything else fails the test.</summary>
-public class FakeHost : DispatchProxy, IQuickToggles, IPowerBackend
+public class FakeHost : DispatchProxy, IQuickToggles, IPowerBackend, IDevicePlace
 {
+    public DeviceLocation Now { get; set; }
+
+    internal int Looked { get; private set; }
+
+    internal int SettingsOpened { get; private set; }
+
+    public event Action? Changed
+    {
+        add
+        {
+            // ignore: a made-up place does not move by itself.
+        }
+
+        remove
+        {
+            // ignore: nothing is held.
+        }
+    }
+
+    public void LookAgain() => Looked++;
+
+    public void OpenSettings() => SettingsOpened++;
+
     internal LiveSwitchTests.FakeToggle Source { get; } = new();
 
     internal int Acquired { get; private set; }
@@ -158,6 +205,7 @@ public class FakeHost : DispatchProxy, IQuickToggles, IPowerBackend
         "get_IsPreview" => IsPreview,
         "get_Toggles" => this,
         "get_Power" => this,
+        "get_Place" => this,
         "get_Dispatcher" => null,
         "get_Launcher" => Launcher.Create(Opened),
         _ => throw new NotSupportedException($"the icon asked the host for {targetMethod?.Name}"),

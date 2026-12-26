@@ -147,7 +147,7 @@ public sealed record SyncInterests(
 
         // [S-3770] [S-3780] The shared unit and cadences, from the state itself rather than from what
         // the app last put in force, so the sync follows a change on the same state change.
-        var interests = new InterestsBuilder(state.Preferences.Refresh, RegionFormat.For(state.Preferences.Region).Temperature);
+        var interests = new InterestsBuilder(state.Preferences.Refresh, RegionFormat.For(state.Preferences.Region).Temperature) { Device = device };
         foreach (var widget in state.Views.SelectMany(v => v.Widgets))
         {
             // [S-6906] Each widget says what it wants; the host names none.

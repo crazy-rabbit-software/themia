@@ -38,6 +38,16 @@ public static class DeskThingCell
     /// <summary>[S-21773] Whether the name and the answer share one line: the one-line row of a List.</summary>
     public static bool OneLine(DesktopLook look) => look.IsRow && look.Density == ItemDensity.Compact;
 
+    /// <summary>
+    /// [S-24022] [S-24104] Whether a cell's label is the name alone, as a file's: the picture says the number, or the thing is there and has nothing to say (a
+    /// power action at rest). One that is read or away keeps the answer's line, so nothing moves as it comes back.
+    /// </summary>
+    public static bool NameAlone(double side, DeskThingFace face)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        return face.Tile is not LeafTile && (DeskThingTile.Says(side, face) || face is { State: DeskThingState.Here, Words.Count: 0 });
+    }
+
     /// <summary>Whether the words stand from their start (beside the icon, a row) or centred under it.</summary>
     public static bool FromStart(DesktopLook look) => look.Drawn == DesktopIconLayout.Beside;
 

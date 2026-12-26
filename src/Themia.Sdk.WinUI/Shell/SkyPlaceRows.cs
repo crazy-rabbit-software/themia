@@ -29,7 +29,7 @@ public static class SkyPlaceRows
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
-        List<SettingsLine> lines = [.. DevicePlaceRows.Lines(menu, config)];
+        List<SettingsLine> lines = [.. DevicePlaceRows.Lines(menu, config.UseDeviceLocation, on => config.UseDeviceLocation = on)];
         if (!config.UseDeviceLocation)
         {
             lines.Add(LocationLine(menu, config, longitude));

@@ -227,10 +227,11 @@ public abstract class DeskThingRules
 
         public override IconGroup Group => IconGroup.Weather;
 
-        public override string Usable(string id) => DeskThings.PlaceOf(id) is { } place ? DeskThings.PlaceId(place.Latitude, place.Longitude) : string.Empty;
+        public override string Usable(string id) => id == DeskThings.Here ? id : DeskThings.PlaceOf(id) is { } place ? DeskThings.PlaceId(place.Latitude, place.Longitude) : string.Empty;
 
         public override string Unchosen(Locale locale) => Strings.Get(locale, Str.Desktop_Thing_Weather);
 
+        /// <summary>The place's forecast; of the one where the device is, its live half knows where ([S-24100]).</summary>
         public override string Target(DeskThing thing)
             => DeskThings.PlaceOf(thing.Id) is { } place ? WeatherPages.Forecast(thing.Name, place.Latitude, place.Longitude, RegionFormat.Current.Temperature, Strings.Current)?.Value ?? string.Empty : string.Empty;
 
@@ -240,7 +241,7 @@ public abstract class DeskThingRules
 
         public override void AddInterests(DeskThing thing, InterestsBuilder interests)
         {
-            if (DeskThings.WeatherWant(thing, interests.Unit, UpdateCadence.Interval(interests.Refresh, HostCadences.Weather)) is { } want)
+            if (DeskThings.WeatherWant(DeskThings.At(thing, interests.Device), interests.Unit, UpdateCadence.Interval(interests.Refresh, HostCadences.Weather)) is { } want)
             {
                 interests.Of<WeatherInterest>().Add(want);
             }

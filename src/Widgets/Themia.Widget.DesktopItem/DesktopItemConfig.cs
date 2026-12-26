@@ -31,7 +31,7 @@ namespace Themia.Widget.DesktopItem;
 /// launched. The host's one layout editor finds it by its <see cref="ItemId"/> (<see cref="IHoldsAppLayouts"/>).
 /// </para>
 /// </summary>
-public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetupRule, IHoldsAppLayouts, IAppLayoutItem, IReadsSystem, IInterests
+public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetupRule, IHoldsAppLayouts, IAppLayoutItem, IReadsSystem, IInterests, IUsesDevicePlace
 {
     /// <inheritdoc />
     public string Item { get; set; } = string.Empty;
@@ -128,6 +128,9 @@ public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetup
 
     /// <summary>[S-24062] The shared cadence of a thing that is synced; none for one read from this PC.</summary>
     CadenceUse? IInterests.Cadence => Thing is { Chosen: true } ? DeskThingRules.Of(Thing).Cadence : null;
+
+    /// <summary>[S-24100] The weather where the device is.</summary>
+    bool IUsesDevicePlace.UsesDevicePlace => IsThing && DeskThings.IsHere(Thing);
 
     /// <summary>[S-24062] What the background sync keeps fresh for the thing.</summary>
     void IInterests.AddInterests(InterestsBuilder interests)
