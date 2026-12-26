@@ -33,6 +33,13 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
             : fontSize >= FamilyType.Title.FontSize ? (VariableFamily, -16)
             : (face!, 0);
 
+    /// <summary>
+    /// [S-24473] The same for the box several lines are typed in, a rich one: it knows an optical size by its name, so from 20 up it is set in the words' own; a Caption's,
+    /// which it draws thinner too, is the family's.
+    /// </summary>
+    public static (string Face, int Tracking) WritingFace(string face, double fontSize)
+        => fontSize >= FamilyType.Title.FontSize ? (face ?? string.Empty, 0) : BoxFace(face!, fontSize);
+
     private const string VariableFamily = "Segoe UI Variable";
 
     /// <summary>

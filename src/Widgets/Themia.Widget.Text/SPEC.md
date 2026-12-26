@@ -2,7 +2,7 @@
 
 The module `text` ([S-6911]), once the design elements family (text, divider): a widget that shows no data, only what the
 person puts there (owner, 2026-11-21: "there should also be additional design elements that you can add too. like icons or
-own text or dividers ... if there is nothing add this widget type to the widgets too"). Its tags are [S-10100]..[S-10199], [S-21282]..[S-21289], [S-24280] and [S-24281], this file's alone; the root
+own text or dividers ... if there is nothing add this widget type to the widgets too"). Its tags are [S-10100]..[S-10199], [S-21282]..[S-21289], [S-24280], [S-24281] and [S-24473], this file's alone; the root
 `SPEC.md` holds the host's sections.
 
 Owning files: everything in this folder.
@@ -19,6 +19,10 @@ Owning files: everything in this folder.
   the first typed line was the header; words stored before are the body, whole. Tests `ElementsTests.S24280_`.
 - **[S-24281]** **Both are typed over in the card**: a double-click on the header renames it where it stands (its menu's Rename too), one anywhere else types over the body, on
   the step its words take as they are typed. Enter keeps the header and starts a line in the body; leaving either keeps it, Escape takes it back. Tests `ElementsTests.S24281_`.
+- **[S-24473]** **Nothing moves as either is typed over** (owner, 2026-12-26: "there should not be any layout shift when clicking into it to edit"): the box has the words' type,
+  place, alignment and lines, on every display scale, and an empty body's box says what the card said. The body's is a rich text box holding plain text (`WritingBox`): the
+  platform's plain one sets its lines at its face's own pitch, not the words', and every line after the first moved. The caret stands where the person pressed, so words
+  longer than the card stay where they are. Tests `ElementsTests.S24473_`, `--check typed-text`.
 - **[S-16430]** **Own text stands at the left until an alignment is chosen**: its first line begins at the inset, as every other widget's
   title. Test `ElementsTests.S16430_`.
 - **[S-16431]** **Own text without a header and a body** says its name over "Add your words", unavailable, at most a title (20) in any

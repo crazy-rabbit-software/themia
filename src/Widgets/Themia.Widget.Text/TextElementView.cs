@@ -33,7 +33,7 @@ internal sealed partial class TextElementView : WordsView, IWidgetAligned, IWidg
             }
             else if (!RolledUp)
             {
-                TypeBody();
+                TypeBody(args.GetPosition(this));
             }
         };
     }
@@ -79,7 +79,7 @@ internal sealed partial class TextElementView : WordsView, IWidgetAligned, IWidg
     }
 
     /// <summary>[S-24281] The body typed over in the card, on the step its words take as they are typed: Enter starts a line, leaving it keeps it, Escape takes it back.</summary>
-    private void TypeBody()
+    private void TypeBody(Windows.Foundation.Point? at = null)
     {
         if (_typing is not null)
         {
@@ -87,7 +87,7 @@ internal sealed partial class TextElementView : WordsView, IWidgetAligned, IWidg
         }
 
         _typing = _config.Text;
-        TypeWords(_config.Text, TextStr.Text_Why.Text(), typed => _typing = TextElementConfig.Clean(typed), kept =>
+        TypeWords(_config.Text, string.Join('\n', Asked(Titled is not null && _config.Head.Place != HeadPlace.Hidden)), typed => _typing = TextElementConfig.Clean(typed), kept =>
         {
             _typing = null;
             if (kept is not null && Surface is { IsPreview: false } surface)
@@ -97,8 +97,11 @@ internal sealed partial class TextElementView : WordsView, IWidgetAligned, IWidg
             }
 
             ApplyConfig(_config);
-        });
+        }, at);
     }
+
+    /// <summary>[S-16431] [S-24473] What an empty body says, at rest and as it is typed in: under a header what to do alone.</summary>
+    private static string[] Asked(bool titled) => titled ? [TextStr.Text_Why.Text()] : [TextStr.Text_Label.Text(), TextStr.Text_Why.Text()];
 
     /// <summary>[S-16431] [S-24280] What the card's body says for <paramref name="config"/>.</summary>
     /// <param name="header">The header stands over the body as a line of its own: the box has no room for its bar.</param>
@@ -109,7 +112,7 @@ internal sealed partial class TextElementView : WordsView, IWidgetAligned, IWidg
         var body = TextElementConfig.Lines(typing ?? config.Text);
         if (body.Count == 0 && (typing is not null || !titled))
         {
-            body = typing is null ? [TextStr.Text_Label.Text(), TextStr.Text_Why.Text()] : [TextStr.Text_Why.Text()];
+            body = Asked(titled);
             return new FilledWords(header && titled ? [config.Title, .. body] : body) { Unset = true, Headed = header && titled };
         }
 

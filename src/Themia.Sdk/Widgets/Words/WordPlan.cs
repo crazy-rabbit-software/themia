@@ -51,7 +51,7 @@ public sealed record WordPart(string Role, string Text, TypeStep Step, WordTone 
                 return (X, to - X, Align);
             case ContentAlign.Right:
                 return (from, Right - from, Align);
-            case ContentAlign.Center when from >= X && Lines == 1:
+            case ContentAlign.Center when Free is not null && from >= X && Lines == 1:
                 return (X, to - X, ContentAlign.Left);
             default:
                 var side = Math.Min(X - from, to - Right);

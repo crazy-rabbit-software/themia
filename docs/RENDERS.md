@@ -107,6 +107,7 @@ Themia.exe --check full-view <outDir> --wallpaper <picture>   # a note and a scr
 Themia.exe --check graph-moves <outDir> [--kinds a,b]   # every graph of a reading of this PC, widgets and icons, update by update: each one moves all of it; PASS or FAIL [S-24120]
 Themia.exe --check spans <outDir> [--kinds a,b]   # every graph of a time the user sets, in every look and size: each time draws another graph; PASS or FAIL [S-24224]
 Themia.exe --check head-fold <out.txt> [--kinds a,b]   # every kind's title bar, one grid cell of height at a time: a list keeps it and its style down to one whole item; PASS or FAIL [S-24471]
+Themia.exe --check typed-text <out.txt> [--pictures dir]   # the Text widget read and typed over, at 100, 125, 150 and 200 % and each alignment: every line stands where it stood; PASS or FAIL [S-24473]
 Themia.exe --check still-text <out.txt>   # a note's text at rest, with the keys in it, typed in and at rest again: no character moves; PASS or FAIL [S-23547]
 Themia.exe --check fill-fit <out.txt> [--scale 1,1.25,1.5,2] [--only <name>]   # every bar, gauge and graph on the pixels at each scale, from 0.5 to 100 %: what
            # is filled inside its track's shape, begun with it and equal to it at 100 %, straight edges on whole pixels, a graph's ends and foot

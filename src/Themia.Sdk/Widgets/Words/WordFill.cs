@@ -139,7 +139,7 @@ public static class WordFill
                 var (text, lines) = shown[i];
                 if (text.Length > 0)
                 {
-                    parts.Add(new WordPart(words.Headed && i == 0 ? Title : Body, text, Of(step, words, i), words.Unset ? WordTone.Disabled : WordTone.Primary, side, y, inner, lines * step.LineHeight) { Lines = lines, Align = words.Align });
+                    parts.Add(new WordPart(words.Headed && i == 0 ? Title : Body, text, Of(step, words, i), words.Unset && !(words.Headed && i == 0) ? WordTone.Disabled : WordTone.Primary, side, y, inner, lines * step.LineHeight) { Lines = lines, Align = words.Align });
                 }
 
                 y += lines * step.LineHeight;
