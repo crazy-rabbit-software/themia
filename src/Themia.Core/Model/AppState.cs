@@ -68,11 +68,11 @@ public sealed partial class WidgetInstance
 
     /// <summary>
     /// [S-6540] The colour of the text and glyphs drawn on this widget's items, as <c>#RRGGBB</c>, or
-    /// empty (the default) to follow the app-wide one (<see cref="DesignState.ItemTextColor"/>). Apart
+    /// empty (the default) to follow the app-wide one (<see cref="DesignState.ItemTextColours"/>). Apart
     /// from <see cref="ItemBackground"/>: each resolves on its own ([S-6541]). Set on the properties
     /// panel ([S-6544]).
     /// </summary>
-    public string ItemTextColor { get => Widget.ItemTextColor; set => Widget.ItemTextColor = value; }
+    public ColourPair ItemTextColours { get => Widget.ItemTextColours; set => Widget.ItemTextColours = value; }
 
     /// <summary>
     /// [S-6530] This widget's own content scale, a factor (1 is 100 %): 0.5..2 on a 5 % grain
@@ -425,8 +425,8 @@ public sealed partial class ViewState : IJsonOnDeserialized
 
 /// <summary>
 /// Global look-and-feel, mirroring the original app's design options minus anything tied to an
-/// account. Colours are hex strings; <b>empty means "use the theme's own"</b>, which is what lets a
-/// user override one colour without pinning all the others.
+/// account. A colour is a light and a dark one (<see cref="ColourPair"/>, [S-24340]); <b>not set means "use the theme's
+/// own"</b>, which is what lets a user override one colour without pinning all the others.
 /// </summary>
 public sealed partial class DesignState
 {
@@ -487,21 +487,21 @@ public sealed partial class DesignState
     public FillChoice ItemBackground { get; set; } = new();
 
     /// <summary>
-    /// [S-6540] The app-wide colour of the text and glyphs drawn on items, as <c>#RRGGBB</c>. Empty (the
-    /// default) keeps the theme's text colours.
+    /// [S-6540] The app-wide colours of the text and glyphs drawn on items. None (the default) keeps the
+    /// theme's text colours.
     /// </summary>
-    public string ItemTextColor { get; set; } = string.Empty;
+    public ColourPair ItemTextColours { get; set; } = ColourPair.None;
 
-    /// <summary>Accent override, as <c>#RRGGBB</c>. Empty follows the Windows accent colour.</summary>
-    public string PrimaryColor { get; set; } = string.Empty;
+    /// <summary>Accent override. None follows the Windows accent colour.</summary>
+    public ColourPair AccentColours { get; set; } = ColourPair.None;
 
     public WidgetBorderStyle BorderStyle { get; set; } = WidgetBorderStyle.Solid;
 
     /// <summary>Border thickness in device-independent pixels, 0 to 8.</summary>
     public double BorderWidthPx { get; set; } = 1;
 
-    /// <summary>Border colour, as <c>#RRGGBB</c>. Empty uses the theme's card stroke.</summary>
-    public string BorderColor { get; set; } = string.Empty;
+    /// <summary>Border colours. None uses the theme's card stroke.</summary>
+    public ColourPair BorderColours { get; set; } = ColourPair.None;
 
     public double BorderOpacity { get; set; } = 1.0;
 
@@ -544,11 +544,11 @@ public sealed partial class DesignState
         Material = Material,
         Tokens = Tokens.Clone(),
         ItemBackground = ItemBackground.Clone(),
-        ItemTextColor = ItemTextColor,
-        PrimaryColor = PrimaryColor,
+        ItemTextColours = ItemTextColours,
+        AccentColours = AccentColours,
         BorderStyle = BorderStyle,
         BorderWidthPx = BorderWidthPx,
-        BorderColor = BorderColor,
+        BorderColours = BorderColours,
         BorderOpacity = BorderOpacity,
         IntroAnimation = IntroAnimation,
         IntroAnimationMs = IntroAnimationMs,

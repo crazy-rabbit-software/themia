@@ -97,9 +97,9 @@ public sealed class StateUpgradeTests : IDisposable
         Assert.Equal(AppTheme.Dark, state.Design.Theme);
         Assert.Equal(1.1, state.Design.FontScale);
         Assert.Equal(12, state.Design.CornerRadiusPx);
-        Assert.Equal("#00AA55", state.Design.PrimaryColor);
+        Assert.Equal("#00AA55", state.Design.AccentColours.Dark);
         Assert.Equal(WidgetBorderStyle.Dashed, state.Design.BorderStyle);
-        Assert.Equal(("#203040", 0.7), (state.Design.Background.Colour, state.Design.Background.Opacity));
+        Assert.Equal(("#203040", 0.7), (state.Design.Background.Colours.Dark, state.Design.Background.Opacity));
         Assert.Equal(1.6, state.Design.Tokens.FrostSaturation);
 
         Assert.True(state.Preferences.GameModeSuspend);
@@ -110,7 +110,38 @@ public sealed class StateUpgradeTests : IDisposable
         var desktop = state.Views.Single(v => v.Id == "desktop-0");
         Assert.Equal(("\uE80F", "#FF8800"), (desktop.Icon, desktop.Color));
         var looked = Widget(state, "fence-0-rolled");
-        Assert.Equal(("#112233", 0.5, 1.25, "#ABCDEF", "D:\\Pictures\\ground.png"), (looked.Background.Colour, looked.Background.Opacity, looked.Scale, looked.ItemTextColor, looked.BackgroundImage));
+        Assert.Equal(("#112233", 0.5, 1.25, "#ABCDEF", "D:\\Pictures\\ground.png"), (looked.Background.Colours.Dark, looked.Background.Opacity, looked.Scale, looked.ItemTextColours.Dark, looked.BackgroundImage));
+    }
+
+    /// <summary>[S-24346] One colour becomes the side of the mode it was made for; a style's own colours become that style, in the mode the user had.</summary>
+    [Fact]
+    public void S24346_a_colour_goes_to_the_side_it_was_made_for_and_a_style_stays_one()
+    {
+        var state = Upgraded().State!;
+        Assert.Equal(new ColourPair(string.Empty, "#203040"), state.Design.Background.Colours);
+        Assert.Equal(new ColourPair(string.Empty, "#ABCDEF"), Widget(state, "fence-0-rolled").ItemTextColours);
+
+        // With Windows' mode the colour says: a pale card is a light one, a pale text a dark mode's.
+        var windows = Loaded(design => (design["theme"], design["background"]!["colour"], design["itemTextColor"]) = ("System", "#F0E8D8", "#F0E8D8"));
+        Assert.Equal(("#F0E8D8", string.Empty), (windows.Background.Colours.Light, windows.Background.Colours.Dark));
+        Assert.Equal((string.Empty, "#F0E8D8"), (windows.ItemTextColours.Light, windows.ItemTextColours.Dark));
+
+        // 1.0.1's Midnight.
+        var midnight = Loaded(design =>
+        {
+            design["background"] = new JsonObject { ["kind"] = "Colour", ["colour"] = "#121214", ["opacity"] = 1 };
+            (design["primaryColor"], design["borderColor"], design["borderStyle"]) = ("#A99BFF", "#FFFFFF", "Solid");
+            (design["borderOpacity"], design["cornerRadiusPx"], design["blurBehind"]) = (0.12, 8, false);
+            design.Remove("tokens");
+        });
+        Assert.Equal((AppTheme.Dark, DesignPresetId.Midnight), (midnight.Theme, DesignPresets.Match(midnight)));
+
+        static DesignState Loaded(Action<JsonObject> change)
+        {
+            var file = JsonNode.Parse(File.ReadAllText(Fixture()))!;
+            change(file["design"]!.AsObject());
+            return StateDocument.Parse(file.ToJsonString()).State!.Design;
+        }
     }
 
     [Fact]

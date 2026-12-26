@@ -16,7 +16,7 @@ public enum FillKind
     /// <summary>No fill at all: what is behind shows through.</summary>
     Transparent = 1,
 
-    /// <summary><see cref="FillChoice.Colour"/> at <see cref="FillChoice.Opacity"/>.</summary>
+    /// <summary><see cref="FillChoice.Colours"/> at <see cref="FillChoice.Opacity"/>.</summary>
     Colour = 2,
 
     /// <summary>
@@ -29,7 +29,8 @@ public enum FillKind
 /// <summary>
 /// [S-6560] One fill choice, the same for a widget's background and for its items' background:
 /// Default, Transparent, or a colour (<c>#RRGGBB</c>) with an opacity 0..1, picked in one colour
-/// control. Stored as <c>{ "kind": "Colour", "colour": "#1B2030", "opacity": 0.55 }</c>.
+/// control. [S-24340] The colour is a light and a dark one (<see cref="ColourPair"/>), the opacity one for both. Stored as
+/// <c>{ "kind": "Colour", "colours": { "light": "#E4E8F1", "dark": "#1B2030" }, "opacity": 0.55 }</c>.
 /// <para>
 /// The colour and opacity are kept when the kind is not <see cref="FillKind.Colour"/>, so going
 /// back to a colour finds the one last picked; they mean nothing until then.
@@ -43,8 +44,8 @@ public sealed class FillChoice
 
     public FillKind Kind { get; set; } = FillKind.Default;
 
-    /// <summary>The colour as <c>#RRGGBB</c>; read only when <see cref="Kind"/> is <see cref="FillKind.Colour"/>.</summary>
-    public string Colour { get; set; } = string.Empty;
+    /// <summary>[S-24340] The colour of each mode; read only when <see cref="Kind"/> is <see cref="FillKind.Colour"/>.</summary>
+    public ColourPair Colours { get; set; } = ColourPair.None;
 
     /// <summary>How opaque the colour is, 0 to 1; read only when <see cref="Kind"/> is <see cref="FillKind.Colour"/>.</summary>
     public double Opacity { get; set; } = 1.0;
@@ -55,25 +56,35 @@ public sealed class FillChoice
     /// <summary>A fresh transparent choice.</summary>
     public static FillChoice Transparent() => new() { Kind = FillKind.Transparent };
 
-    /// <summary>A colour at an opacity, normalised and clamped as load validation would leave it.</summary>
-    public static FillChoice Of(string hex, double opacity) => new()
+    /// <summary>One colour in both modes at an opacity, normalised and clamped as load validation would leave it.</summary>
+    public static FillChoice Of(string hex, double opacity) => Of(ColourPair.Of(hex), opacity);
+
+    /// <summary>[S-24340] A light and a dark colour at an opacity.</summary>
+    public static FillChoice Of(ColourPair colours, double opacity) => new()
     {
         Kind = FillKind.Colour,
-        Colour = HexColor.Normalise(hex),
+        Colours = colours,
         Opacity = ClampOpacity(opacity),
     };
 
-    public FillChoice Clone() => new() { Kind = Kind, Colour = Colour, Opacity = Opacity };
+    /// <summary>
+    /// [S-24341] The colour picked while <paramref name="dark"/> was in sight, over this choice: that mode's colour. Where this
+    /// is a colour already its other mode's stays, else the picked one stands for both.
+    /// </summary>
+    public FillChoice With(bool dark, string hex, double opacity)
+        => Of((Kind == FillKind.Colour ? Colours : ColourPair.None).With(dark, hex), opacity);
+
+    public FillChoice Clone() => new() { Kind = Kind, Colours = Colours, Opacity = Opacity };
 
     /// <summary>
     /// [S-6560] The same choice as far as anything drawn can tell: the same kind, and for a colour the
-    /// same colour (case-insensitively) and opacity within a slider's rounding. What a Default or
+    /// same colours (case-insensitively) and opacity within a slider's rounding. What a Default or
     /// Transparent choice remembers of an earlier colour does not count.
     /// </summary>
     public bool SameAs(FillChoice? other)
         => other is not null && Kind == other.Kind
             && (Kind != FillKind.Colour
-                || (string.Equals(Colour.Trim(), other.Colour.Trim(), StringComparison.OrdinalIgnoreCase)
+                || (Colours.SameAs(other.Colours)
                     && Math.Abs(Opacity - other.Opacity) < 0.001));
 
     /// <summary>
@@ -92,14 +103,18 @@ public sealed class FillChoice
             Kind = FillKind.Default;
         }
 
-        var colour = HexColor.Normalise(Colour);
-        if (Kind == FillKind.Colour && colour.Length == 0)
+        var (colours, repair) = ColourPair.Repaired(Colours, $"{what} colour");
+        if (repair is not null)
         {
-            repairs.Add($"{what} colour '{Colour}' is not a colour; using the default");
-            Kind = FillKind.Default;
+            repairs.Add(repair);
+        }
+        else if (Kind == FillKind.Colour && !colours.IsSet)
+        {
+            repairs.Add($"{what} is a colour but names none; using the default");
         }
 
-        Colour = colour;
+        Kind = Kind == FillKind.Colour && !colours.IsSet ? FillKind.Default : Kind;
+        Colours = colours;
 
         var opacity = ClampOpacity(Opacity);
         if (!opacity.Equals(Opacity))

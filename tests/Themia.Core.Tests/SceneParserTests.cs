@@ -68,9 +68,9 @@ public sealed class SceneParserTests
         Assert.Equal("sample", clock.State);
         Assert.Equal("flip", clock.Style);
         Assert.Equal(FillKind.Transparent, clock.Background!.Kind);
-        Assert.Equal("#2A3248", clock.Items!.Colour);
+        Assert.Equal("#2A3248", clock.Items!.Colours.Dark);
         Assert.Equal(0.6, clock.Items.Opacity, 3);
-        Assert.Equal("#FFFFFF", clock.ItemText);
+        Assert.Equal("#FFFFFF", clock.ItemText!.Dark);
         Assert.Equal(1.5, clock.Scale);
         Assert.Equal(ContentAlign.Center, clock.Align);
         Assert.True(clock.Bare);
@@ -466,8 +466,8 @@ public sealed class SceneParserTests
         var refused = DesignText.Apply(design, "preset=Paper,radius=3,gap=12,accent=#00aaff,itemText=,border=wavy,shade=1,accent=blue");
 
         Assert.Equal(3, design.CornerRadiusPx);
-        Assert.Equal("#00AAFF", design.PrimaryColor);
-        Assert.Equal(string.Empty, design.ItemTextColor);
+        Assert.Equal("#00AAFF", design.AccentColours.Dark);
+        Assert.Equal(string.Empty, design.ItemTextColours.Dark);
         Assert.Equal(["gap=12", "border=wavy", "shade=1", "accent=blue"], refused);
     }
 

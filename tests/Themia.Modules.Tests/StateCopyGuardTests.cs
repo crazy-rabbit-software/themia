@@ -68,7 +68,7 @@ public sealed class StateCopyGuardTests
         widget.Background = FillChoice.Of("#102030", 0.5);
         widget.BackgroundImage = @"C:\walls\lake.png";
         widget.ItemBackground = FillChoice.Of("#405060", 0.7);
-        widget.ItemTextColor = "#708090";
+        widget.ItemTextColours = ColourPair.Of("#708090");
         widget.Scale = 1.5;
         widget.Align = ContentAlign.Center;
         ((ClockConfig)widget.Config).HiddenParts = [];
@@ -86,11 +86,11 @@ public sealed class StateCopyGuardTests
         Material = CardMaterial.LiquidGlass,
         Tokens = new LookTokens { FrostBlur = 12, Rendering = RenderingMode.Monochrome },
         ItemBackground = FillChoice.Of("#445566", 0.4),
-        ItemTextColor = "#778899",
-        PrimaryColor = "#AA0000",
+        ItemTextColours = ColourPair.Of("#778899"),
+        AccentColours = ColourPair.Of("#AA0000"),
         BorderStyle = WidgetBorderStyle.Dashed,
         BorderWidthPx = 3,
-        BorderColor = "#00AA00",
+        BorderColours = ColourPair.Of("#00AA00"),
         BorderOpacity = 0.5,
         IntroAnimation = IntroAnimation.Fade,
         IntroAnimationMs = 300,

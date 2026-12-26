@@ -195,7 +195,7 @@ public sealed class SettingsTransferTests : IDisposable
         var state = Sample();
         var incoming = Copy(state);
         incoming.Design.Theme = AppTheme.Dark;
-        incoming.Design.PrimaryColor = "#FF8800";
+        incoming.Design.AccentColours = ColourPair.Of("#FF8800");
         incoming.Design.BorderWidthPx = 3;
 
         var changes = SettingsTransfer.Compare(Locale.En, state, incoming);

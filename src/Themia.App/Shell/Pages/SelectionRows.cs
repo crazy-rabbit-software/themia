@@ -19,7 +19,7 @@ namespace Themia.App.Shell;
 /// <param name="SetBackground">[S-3703] [S-6566] The widgets' background.</param>
 /// <param name="SetStyle">[S-6008] The widgets' style, by the style enum's value.</param>
 /// <param name="SetItemBackground">[S-6521] The widgets' own item background.</param>
-/// <param name="SetItemTextColor">[S-6544] The widgets' own item text colour, or empty for the app-wide one.</param>
+/// <param name="SetItemText">[S-6544] The widgets' own item text colours, or none for the app-wide ones.</param>
 /// <param name="SetScale">[S-6531] The widgets' own content scale, as a factor.</param>
 /// <param name="SetAlign">[S-6584] Where the widgets that can align draw their content.</param>
 /// <param name="Cut">[S-2340] Cut the selection, as Ctrl+X does; null: no Cut on this page.</param>
@@ -33,7 +33,7 @@ internal sealed record SelectionCommands(
     Action<FillChoice> SetBackground,
     Action<int> SetStyle,
     Action<FillChoice> SetItemBackground,
-    Action<string> SetItemTextColor,
+    Action<ColourPair> SetItemText,
     Action<double> SetScale,
     Action<ContentAlign>? SetAlign = null,
     Action? Cut = null,
@@ -277,7 +277,7 @@ internal static class SelectionRows
         Icon = PageRows.IconOf(Glyphs.Eyedropper, null),
         IconKey = Glyphs.Eyedropper,
         Colour = MenuColour.OfFill(offer.Background, commands.SetBackground,
-            new FillChoiceOptions { DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppBackgroundColour, AllowTransparent = false },
+            new FillChoiceOptions { DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppBackgroundColour, AllowTransparent = false, Dark = DesignApplier.IsDark },
             fill => commands.Preview?.Invoke(fill is null ? null : new CardPreview(Background: fill))),
     };
 
@@ -287,7 +287,7 @@ internal static class SelectionRows
         Icon = PageRows.IconOf(Glyphs.Eyedropper, null),
         IconKey = Glyphs.Eyedropper,
         Colour = MenuColour.OfFill(offer.Items, commands.SetItemBackground,
-            new FillChoiceOptions { DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppItemColour },
+            new FillChoiceOptions { DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppItemColour, Dark = DesignApplier.IsDark },
             fill => commands.Preview?.Invoke(fill is null ? null : new CardPreview(Items: fill))),
     };
 
@@ -296,7 +296,7 @@ internal static class SelectionRows
         Text = Str.Shell_Items_TextShort.Text(),
         Icon = PageRows.IconOf(Glyphs.Eyedropper, null),
         IconKey = Glyphs.Eyedropper,
-        Colour = MenuColour.Of(offer.ItemText, commands.SetItemTextColor,
+        Colour = MenuColour.OfPair(offer.ItemText, DesignApplier.IsDark, commands.SetItemText,
             new ColorChoiceOptions { DefaultLabel = Str.Common_Default.Text(), Presets = ColorPresets.Surfaces, DefaultColor = AppItemTextColour }),
     };
 
@@ -317,14 +317,14 @@ internal static class SelectionRows
     };
 
     /// <summary>What the item text's "Default" paints its swatch with: the app-wide colour, or the theme's.</summary>
-    private static Windows.UI.Color? AppItemTextColour() => HexBrush.Colour(DesignApplier.Current?.ItemTextColor);
+    private static Windows.UI.Color? AppItemTextColour() => HexBrush.Colour(DesignApplier.Current?.ItemTextColours.In(DesignApplier.IsDark));
 
     private static Windows.UI.Color? AppBackgroundColour() => AppColour(DesignApplier.Current?.Background);
 
     private static Windows.UI.Color? AppItemColour() => AppColour(DesignApplier.Current?.ItemBackground);
 
     private static Windows.UI.Color? AppColour(FillChoice? fill)
-        => fill is { Kind: FillKind.Colour } ? HexBrush.Colour(fill.Colour, FillChoice.Alpha(fill.Opacity) / 255.0) : null;
+        => fill is { Kind: FillKind.Colour } ? HexBrush.Colour(fill.Colours.In(DesignApplier.IsDark), FillChoice.Alpha(fill.Opacity) / 255.0) : null;
 
     private static string ScaleText(double scale) => LocaleFormat.Percent(Strings.Current, WidgetScale.Percent(scale));
 }

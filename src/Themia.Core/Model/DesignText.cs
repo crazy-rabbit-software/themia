@@ -14,8 +14,8 @@ namespace Themia.Core.Model;
 /// <c>itemOpacity</c> (the item background, on the same terms, [S-6510]), <c>itemText</c> (its text
 /// colour, [S-6547]), <c>gap</c> (between neighbouring cards, DIPs, [S-04]), <c>blur</c> (on|off: blur
 /// behind widgets, [S-2110]), <c>smoothGraphs</c> (on|off, [S-6334]), <c>material</c> (solid|liquidGlass, [S-2123]) and every look token by its own key
-/// ([S-2142], <see cref="LookTokens"/>: <c>frostBlur=48,vibrancy=1,innerSurface=vibrant,rowDividers=inset,...</c>). A colour is #RRGGBB, or
-/// empty for the design's own; anything else is refused, not passed on ([S-1075]). Pure.
+/// ([S-2142], <see cref="LookTokens"/>: <c>frostBlur=48,vibrancy=1,innerSurface=vibrant,rowDividers=inset,...</c>). A colour is #RRGGBB
+/// in both modes, <c>#RRGGBB/#RRGGBB</c> a light and a dark one ([S-24340]), or empty for the design's own; anything else is refused, not passed on ([S-1075]). Pure.
 /// </summary>
 public static class DesignText
 {
@@ -48,15 +48,15 @@ public static class DesignText
         ("border", Names<WidgetBorderStyle>()),
         ("borderWidth", "a number"),
         ("borderOpacity", "0 to 1 or a percentage"),
-        ("borderColor", "#RRGGBB or nothing"),
+        ("borderColor", "#RRGGBB, light/dark or nothing"),
         ("radius", "a number"),
-        ("background", "default, transparent or #RRGGBB[@percent]"),
+        ("background", "default, transparent or #RRGGBB[/#RRGGBB][@percent]"),
         ("opacity", "0 to 1 or a percentage"),
-        ("accent", "#RRGGBB or nothing"),
+        ("accent", "#RRGGBB, light/dark or nothing"),
         ("font", "a font's name"),
-        ("items", "default, transparent or #RRGGBB[@percent]"),
+        ("items", "default, transparent or #RRGGBB[/#RRGGBB][@percent]"),
         ("itemOpacity", "0 to 1 or a percentage"),
-        ("itemText", "#RRGGBB or nothing"),
+        ("itemText", "#RRGGBB, light/dark or nothing"),
         ("blur", "on or off"),
         ("smoothGraphs", "on or off"),
         ("material", Names<CardMaterial>()),
@@ -106,7 +106,7 @@ public static class DesignText
             text = text[..at];
         }
 
-        return HexColor.TryParse(text, out _, out _, out _) ? FillChoice.Of(text, opacity) : null;
+        return Colours(text) is { IsSet: true } colours ? FillChoice.Of(colours, opacity) : null;
     }
 
     private static bool Set(DesignState d, string key, string value)
@@ -125,8 +125,8 @@ public static class DesignText
             case "borderopacity" when Fraction(value) is { } o:
                 d.BorderOpacity = o;
                 return true;
-            case "bordercolor" or "bordercolour" when Colour(value) is { } border:
-                d.BorderColor = border;
+            case "bordercolor" or "bordercolour" when Colours(value) is { } border:
+                d.BorderColours = border;
                 return true;
             case "radius" when Number(value) is { } r:
                 d.CornerRadiusPx = r;
@@ -137,8 +137,8 @@ public static class DesignText
             case "opacity" when Fraction(value) is { } o:
                 d.Background.Opacity = o;
                 return true;
-            case "accent" when Colour(value) is { } accent:
-                d.PrimaryColor = accent;
+            case "accent" when Colours(value) is { } accent:
+                d.AccentColours = accent;
                 return true;
             case "font":
                 d.FontFamily = value;
@@ -149,8 +149,8 @@ public static class DesignText
             case "itemopacity" when Fraction(value) is { } o:
                 d.ItemBackground.Opacity = o;
                 return true;
-            case "itemtext" or "itemtextcolor" or "itemtextcolour" when Colour(value) is { } text:
-                d.ItemTextColor = text;
+            case "itemtext" or "itemtextcolor" or "itemtextcolour" when Colours(value) is { } text:
+                d.ItemTextColours = text;
                 return true;
             case "blur" when OnOff(value) is { } on:
                 d.BlurBehind = on;
@@ -217,9 +217,14 @@ public static class DesignText
         }
     }
 
-    /// <summary>A colour as stored (<c>#RRGGBB</c>), empty for the design's own, null for anything else.</summary>
-    private static string? Colour(string value)
-        => value.Length == 0 ? string.Empty : HexColor.TryParse(value, out _, out _, out _) ? HexColor.Normalise(value) : null;
+    /// <summary>[S-24340] A colour setting: one colour, or a light and a dark one parted by a slash; none for the design's own, null for anything else.</summary>
+    public static ColourPair? Colours(string? value)
+    {
+        var sides = (value ?? string.Empty).Split('/', StringSplitOptions.TrimEntries);
+        return sides is [""] ? ColourPair.None
+            : sides.Length > 2 || !Array.TrueForAll(sides, side => HexColor.TryParse(side, out _, out _, out _)) ? null
+            : new ColourPair(HexColor.Normalise(sides[0]), HexColor.Normalise(sides[^1]));
+    }
 
     private static bool? OnOff(string value) => value.ToLowerInvariant() switch
     {

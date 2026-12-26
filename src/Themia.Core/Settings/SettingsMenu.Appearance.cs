@@ -37,6 +37,17 @@ public static partial class SettingsMenu
     /// <summary>[S-20350] <paramref name="line"/>, greyed where <paramref name="why"/> says nothing reads it now.</summary>
     private static SettingsLine Read(SettingsLine line, string? why) => AppearanceReach.Greyed(line, why);
 
+    /// <summary>[S-24341] Whether the mode in sight is dark: the person's, or Windows'.</summary>
+    private static bool InDark(ISettingsMenuHost host) => host.State.Design.Theme switch
+    {
+        AppTheme.Light => false,
+        AppTheme.Dark => true,
+        _ => host.WindowsDark,
+    };
+
+    /// <summary>[S-24341] <paramref name="hex"/> picked for the mode in sight; empty (Default) clears both sides.</summary>
+    private static ColourPair Picked(ISettingsMenuHost host, ColourPair was, string hex) => hex.Length == 0 ? ColourPair.None : was.With(InDark(host), hex);
+
     // ---- [S-2141] the look tokens ----
 
     /// <summary>[S-2141] A number token's slider: its range and step are the token's (<see cref="LookTokens.Numbers"/>), one write each.</summary>
@@ -180,8 +191,8 @@ public static partial class SettingsMenu
             TokenChoice(host, key + "/rendering", Str.SettingsPages_Look_Rendering, Glyphs.Palette,
                 [(RenderingMode.FullColour, Str.SettingsPages_Look_FullColour), (RenderingMode.Tinted, Str.SettingsPages_Look_Tinted), (RenderingMode.Monochrome, Str.SettingsPages_Look_Monochrome)],
                 t => t.Rendering, (t, v) => t.Rendering = v),
-            new SettingsColour(key + "/accent", Str.Shell_Appearance_Accent.Text(), design.PrimaryColor,
-                v => host.Mutate(s => s.Design.PrimaryColor = v), Str.Common_Windows.Text(), ColorPresets.Windows) { DefaultIsWindowsAccent = true },
+            new SettingsColour(key + "/accent", Str.Shell_Appearance_Accent.Text(), design.AccentColours.Shared(InDark(host)),
+                v => host.Mutate(s => s.Design.AccentColours = Picked(host, s.Design.AccentColours, v)), Str.Common_Windows.Text(), ColorPresets.Windows) { DefaultIsWindowsAccent = true },
 
             // [S-6568] The widget background: the Windows card, none, or a colour at an opacity. Its
             // group says whose: "Background" here, as on the page's group, so the words fit the menu.
@@ -214,8 +225,8 @@ public static partial class SettingsMenu
         [
             new SettingsFill(key + "/background", Str.Settings_Style_BgLabel.Text(), design.ItemBackground,
                 v => host.Mutate(s => s.Design.ItemBackground = v), Str.Shell_Appearance_ThemeColour.Text()),
-            new SettingsColour(key + "/text", Str.Shell_Items_Text.Text(), design.ItemTextColor,
-                v => host.Mutate(s => s.Design.ItemTextColor = v), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces),
+            new SettingsColour(key + "/text", Str.Shell_Items_Text.Text(), design.ItemTextColours.In(InDark(host)),
+                v => host.Mutate(s => s.Design.ItemTextColours = Picked(host, s.Design.ItemTextColours, v)), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces),
         ]);
     }
 
@@ -251,8 +262,8 @@ public static partial class SettingsMenu
             {
                 lines.Add(Read(new SettingsSlider(key + "/borderWidth", Str.Settings_Style_BorderWidth_Label.Text(), Glyphs.Fit, design.BorderWidthPx, DesignNumbers.BorderWidth.Min, DesignNumbers.BorderWidth.Max, DesignNumbers.BorderWidth.Step, v => Unit(v, "px"),
                     v => host.Mutate(s => s.Design.BorderWidthPx = v)), reach.OfCards));
-                lines.Add(Read(new SettingsColour(key + "/borderColour", Str.Shell_Appearance_BorderColour.Text(), design.BorderColor,
-                    v => host.Mutate(s => s.Design.BorderColor = v), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces), reach.BorderInk));
+                lines.Add(Read(new SettingsColour(key + "/borderColour", Str.Shell_Appearance_BorderColour.Text(), design.BorderColours.In(InDark(host)),
+                    v => host.Mutate(s => s.Design.BorderColours = Picked(host, s.Design.BorderColours, v)), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces), reach.BorderInk));
                 lines.Add(Read(new SettingsSlider(key + "/borderOpacity", Str.Settings_Style_BorderOpacity_Label.Text(), Glyphs.Opacity, design.BorderOpacity, DesignNumbers.BorderOpacity.Min, DesignNumbers.BorderOpacity.Max, DesignNumbers.BorderOpacity.Step, Percent,
                     v => host.Mutate(s => s.Design.BorderOpacity = v)), reach.BorderInk));
             }

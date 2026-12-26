@@ -27,7 +27,8 @@ public enum DesignPresetId
 }
 
 /// <summary>
-/// The look a preset sets: the seventeen appearance fields it owns (the look tokens one of them), and nothing else. [S-830]
+/// The look a preset sets: the appearance fields it owns (the look tokens one of them), and nothing else. [S-830]
+/// [S-24340] Its colours are a light and a dark one each: a style is one look in both modes, and never sets the mode.
 /// [S-2120] Blur behind widgets ([S-2110]) is one of them: a frosted preset and an opaque one are
 /// different looks.
 /// [S-6565] The background and the item background are each one fill choice ([S-6560]).
@@ -39,18 +40,17 @@ public enum DesignPresetId
 /// A preset's fill choices and tokens are templates: <see cref="DesignPresets.Apply"/> writes copies.
 /// </summary>
 public sealed record DesignPresetValues(
-    AppTheme Theme,
-    string PrimaryColor,
+    ColourPair Accent,
     string FontFamily,
     FillChoice Background,
     WidgetBorderStyle BorderStyle,
     double BorderWidthPx,
-    string BorderColor,
+    ColourPair Border,
     double BorderOpacity,
     double CornerRadiusPx,
     bool BlurBehind,
     FillChoice? Items = null,
-    string ItemTextColor = "",
+    ColourPair? ItemText = null,
     CardMaterial Material = CardMaterial.Solid,
     LookTokens? Tokens = null);
 
@@ -66,16 +66,16 @@ public sealed record DesignPreset(DesignPresetId Id, Str LabelId, DesignPresetVa
 /// Karpo.Core/Looks.cs <c>LookPalettes.All</c>, docs/widgets.md §507, §568, §618, §624) in Karpo's order and under its
 /// names — Themia's own first, then the neutrals (Graphite, Daylight, Midnight, Contrast), the see-through ones (Acrylic,
 /// Glacier, and Liquid glass, [S-2123]), the colours (Paper, Harbor, Bloom, Ember) and the patterned ones (Blueprint,
-/// Moss). A Karpo palette is a light and a dark design under one name, the taskbar's mode choosing; a Themia preset owns
-/// its theme, so each is its palette's cards in the mode it was made for (the one whose text it reads with); Liquid
-/// glass alone follows the system's theme, its glass a pair. Karpo's card colours (background with its alpha, accent,
-/// outline) are the preset's background, accent and border (Karpo's near-opaque cards, 98 % and up, are opaque here: no
+/// Moss). As a Karpo palette is, a style is a light and a dark design under one name, the mode choosing ([S-24340]).
+/// Karpo's card colours (background with its alpha, accent, outline) are the preset's background, accent and border (Karpo's near-opaque cards, 98 % and up, are opaque here: no
 /// blur lies under an opaque preset, [S-2121]); its fonts are the family alone (Sitka is Themia's serif,
 /// Bahnschrift by name; Karpo's semibold weight has no field here); its patterns (Midnight's dots, Glacier's grain,
-/// Blueprint's grid, Moss's contours) are not drawn: a card has no pattern layer.
+/// Blueprint's grid, Moss's contours) are not drawn: a card has no pattern layer. Ember is a
+/// burnt orange in Karpo's light design too; its light side here is Themia's own, the same orange as a pale peach with the
+/// orange its accent, so that it is light in light mode as the others are.
 /// <para>
-/// A preset owns the <b>look</b>: theme, accent, font family, widget and header fill, border, shape, frost and
-/// material. It never owns the widget scale, the text size or any animation setting: those are the user's
+/// A preset owns the <b>look</b>: accent, font family, widget fill, border, shape, frost and
+/// material. It never owns the mode ([S-24345]: the person's, following Windows until they say otherwise), the widget scale, the text size or any animation setting: those are the user's
 /// accessibility and motion choices, and applying a colour scheme must not reset someone's 150% text to 100% or switch
 /// motion back on.
 /// </para>
@@ -92,78 +92,71 @@ public static class DesignPresets
 
         // [S-17251] Transparent (owner, 2026-12-06: "add different appearances, one should be as we have it at the moment, the
         // card one, and then there should be a new one, transparent one"): no card and no item fills, no border, the system's
-        // theme and accent; its cards give no inset ([S-17250]).
-        new(DesignPresetId.Transparent, Str.Settings_Style_Preset_Name_Transparent, new(
-            AppTheme.System, "", DesignLook.SystemFont, FillChoice.Transparent(),
-            WidgetBorderStyle.None, 1, "", 1, 8, BlurBehind: false, Items: FillChoice.Transparent())),
+        // accent; its cards give no inset ([S-17250]).
+        new(DesignPresetId.Transparent, Str.Settings_Style_Preset_Name_Transparent, Plain(FillChoice.Transparent(), ColourPair.None) with { Items = FillChoice.Transparent() }),
 
-        // [S-2122] Graphite, Karpo's calm neutral grey, its dark design: #27292D cards, a periwinkle accent, no outline.
-        new(DesignPresetId.Graphite, Str.Settings_Style_Preset_Name_Graphite, new(
-            AppTheme.Dark, "#8FA6FF", DesignLook.SystemFont, FillChoice.Of("#27292D", 1),
-            WidgetBorderStyle.None, 1, "", 1, 8, BlurBehind: false)),
+        // [S-2122] Graphite, Karpo's calm neutral grey: a periwinkle accent, no outline.
+        new(DesignPresetId.Graphite, Str.Settings_Style_Preset_Name_Graphite, Plain(Cards("#FAFAFB", "#27292D"), new("#3456C8", "#8FA6FF"))),
 
-        // [S-2122] Daylight, light first: white cards, Windows' blue, a black hairline at 10 %.
-        new(DesignPresetId.Daylight, Str.Settings_Style_Preset_Name_Daylight, new(
-            AppTheme.Light, "#0067C0", DesignLook.SystemFont, FillChoice.Of("#FFFFFF", 1),
-            WidgetBorderStyle.Solid, 1, "#000000", 0.10, 8, BlurBehind: false)),
+        // [S-2122] Daylight: white cards, Windows' blue, a hairline at 10 %.
+        new(DesignPresetId.Daylight, Str.Settings_Style_Preset_Name_Daylight,
+            Lined(Cards("#FFFFFF", "#383A40"), new("#0067C0", "#4CC2FF"), new("#000000", "#FFFFFF"), 0.10)),
 
-        // [S-2122] Midnight, dark first: near-black cards, a lavender accent, a white hairline at 12 %.
-        new(DesignPresetId.Midnight, Str.Settings_Style_Preset_Name_Midnight, new(
-            AppTheme.Dark, "#A99BFF", DesignLook.SystemFont, FillChoice.Of("#121214", 1),
-            WidgetBorderStyle.Solid, 1, "#FFFFFF", 0.12, 8, BlurBehind: false)),
+        // [S-2122] Midnight: near-black cards (a lavender white in light mode), a lavender accent, a hairline at 12 %.
+        new(DesignPresetId.Midnight, Str.Settings_Style_Preset_Name_Midnight,
+            Lined(Cards("#F6F5FA", "#121214"), new("#5A40D0", "#A99BFF"), new("#1E1B2E", "#FFFFFF"), 0.12)),
 
-        // [S-2122] Contrast: black cards outlined white, a yellow accent.
-        new(DesignPresetId.Contrast, Str.Settings_Style_Preset_Name_Contrast, new(
-            AppTheme.Dark, "#FFE500", DesignLook.SystemFont, FillChoice.Of("#000000", 1),
-            WidgetBorderStyle.Solid, 1, "#FFFFFF", 1, 8, BlurBehind: false)),
+        // [S-2122] Contrast: black cards outlined white, a yellow accent; white outlined black, a deep blue one.
+        new(DesignPresetId.Contrast, Str.Settings_Style_Preset_Name_Contrast,
+            Lined(Cards("#FFFFFF", "#000000"), new("#0037C8", "#FFE500"), new("#000000", "#FFFFFF"), 1)),
 
-        // [S-2122] Acrylic: Windows' own grey three quarters over the blurred wallpaper, a white hairline at 12 %.
-        new(DesignPresetId.Acrylic, Str.Settings_Style_Preset_Name_Acrylic, new(
-            AppTheme.Dark, "#60CDFF", DesignLook.SystemFont, FillChoice.Of("#2C2C2C", 0.75),
-            WidgetBorderStyle.Solid, 1, "#FFFFFF", 0.12, 8, BlurBehind: true)),
+        // [S-2122] Acrylic: Windows' own grey (white in light mode) three quarters over the blurred wallpaper, a hairline at 12 %.
+        new(DesignPresetId.Acrylic, Str.Settings_Style_Preset_Name_Acrylic,
+            Lined(Cards("#FFFFFF", "#2C2C2C", 0.75), new("#005FB8", "#60CDFF"), new("#000000", "#FFFFFF"), 0.12) with { BlurBehind = true }),
 
-        // [S-2122] Glacier: icy white at 80 % over the blur, a white rim at 60 %, a deep teal accent.
-        new(DesignPresetId.Glacier, Str.Settings_Style_Preset_Name_Glacier, new(
-            AppTheme.Light, "#0A6B9C", DesignLook.SystemFont, FillChoice.Of("#F2F8FC", 0.80),
-            WidgetBorderStyle.Solid, 1, "#FFFFFF", 0.60, 8, BlurBehind: true)),
+        // [S-2122] Glacier: icy white at 80 % over the blur, a white rim at 60 %, a deep teal accent; a night sea in dark mode,
+        // its rim Karpo's (#9FD8FF at 20 %) as it stands on that card, at the one strength a style has.
+        new(DesignPresetId.Glacier, Str.Settings_Style_Preset_Name_Glacier,
+            Lined(Cards("#F2F8FC", "#16283A", 0.80), new("#0A6B9C", "#7FD4FF"), new("#FFFFFF", "#44637C"), 0.60) with { BlurBehind = true }),
 
-        // [S-2123] Liquid glass: the system's theme, the glass's own clear tint over the blur, its lit rim (no border of
-        // the design's), round 18 like Apple's controls.
-        new(DesignPresetId.LiquidGlass, Str.Settings_Style_Preset_Name_LiquidGlass, new(
-            AppTheme.System, "", DesignLook.SystemFont, new FillChoice(),
-            WidgetBorderStyle.None, 1, "", 1, LiquidGlass.Light.RadiusPx, BlurBehind: true, Material: CardMaterial.LiquidGlass,
-            Tokens: LiquidGlassTokens)),
+        // [S-2123] Liquid glass: the glass's own clear tint over the blur, its lit rim (no border of the design's), round like
+        // Apple's controls; its light and dark are the glass's own ([S-2123]).
+        new(DesignPresetId.LiquidGlass, Str.Settings_Style_Preset_Name_LiquidGlass, Plain(new FillChoice(), ColourPair.None) with
+        {
+            CornerRadiusPx = LiquidGlass.Light.RadiusPx,
+            BlurBehind = true,
+            Material = CardMaterial.LiquidGlass,
+            Tokens = LiquidGlassTokens,
+        }),
 
-        // [S-2122] Paper, warm paper and a serif (Karpo's Sitka): opaque cream cards, a burnt sienna accent.
-        new(DesignPresetId.Paper, Str.Settings_Style_Preset_Name_Paper, new(
-            AppTheme.Light, "#A84B24", DesignLook.SerifFont, FillChoice.Of("#FAF6EE", 1),
-            WidgetBorderStyle.None, 1, "", 1, 8, BlurBehind: false)),
+        // [S-2122] Paper, warm paper and a serif (Karpo's Sitka): opaque cream cards, a burnt sienna accent; brown paper at night.
+        new(DesignPresetId.Paper, Str.Settings_Style_Preset_Name_Paper, Plain(Cards("#FAF6EE", "#322B24"), new("#A84B24", "#E89B6C")) with { FontFamily = DesignLook.SerifFont }),
 
         // [S-2122] Harbor, navy and teal in Bahnschrift.
-        new(DesignPresetId.Harbor, Str.Settings_Style_Preset_Name_Harbor, new(
-            AppTheme.Dark, "#4CC8DF", HarborFont, FillChoice.Of("#13283F", 1),
-            WidgetBorderStyle.None, 1, "", 1, 8, BlurBehind: false)),
+        new(DesignPresetId.Harbor, Str.Settings_Style_Preset_Name_Harbor, Plain(Cards("#EBF2F7", "#13283F"), new("#06708A", "#4CC8DF")) with { FontFamily = HarborFont }),
 
-        // [S-2122] Bloom, plum and raspberry: pink cards, plum text.
-        new(DesignPresetId.Bloom, Str.Settings_Style_Preset_Name_Bloom, new(
-            AppTheme.Light, "#B0204F", DesignLook.SystemFont, FillChoice.Of("#F7CFDE", 1),
-            WidgetBorderStyle.None, 1, "", 1, 8, BlurBehind: false)),
+        // [S-2122] Bloom, plum and raspberry: pink cards, plum ones in dark mode.
+        new(DesignPresetId.Bloom, Str.Settings_Style_Preset_Name_Bloom, Plain(Cards("#F7CFDE", "#5C1E47"), new("#B0204F", "#FF7AA8"))),
 
-        // [S-2122] Ember: burnt orange cards with white text, the accent forward.
-        new(DesignPresetId.Ember, Str.Settings_Style_Preset_Name_Ember, new(
-            AppTheme.Dark, "#FFE0B8", DesignLook.SystemFont, FillChoice.Of("#B23F14", 1),
-            WidgetBorderStyle.None, 1, "", 1, 8, BlurBehind: false)),
+        // [S-2122] Ember: burnt orange cards with white text, the accent forward; pale peach in light mode, the orange its accent.
+        new(DesignPresetId.Ember, Str.Settings_Style_Preset_Name_Ember, Plain(Cards("#FBDCC8", "#B23F14"), new("#B23F14", "#FFE0B8"))),
 
         // [S-2122] Blueprint, navy and blue in Bahnschrift (Karpo's grid not drawn).
-        new(DesignPresetId.Blueprint, Str.Settings_Style_Preset_Name_Blueprint, new(
-            AppTheme.Dark, "#7CC4FF", HarborFont, FillChoice.Of("#13315C", 1),
-            WidgetBorderStyle.None, 1, "", 1, 8, BlurBehind: false)),
+        new(DesignPresetId.Blueprint, Str.Settings_Style_Preset_Name_Blueprint, Plain(Cards("#EEF4FC", "#13315C"), new("#1D5FC2", "#7CC4FF")) with { FontFamily = HarborFont }),
 
         // [S-2122] Moss, forest greens (Karpo's contours not drawn).
-        new(DesignPresetId.Moss, Str.Settings_Style_Preset_Name_Moss, new(
-            AppTheme.Dark, "#8FD18A", DesignLook.SystemFont, FillChoice.Of("#1E2E25", 1),
-            WidgetBorderStyle.None, 1, "", 1, 8, BlurBehind: false)),
+        new(DesignPresetId.Moss, Str.Settings_Style_Preset_Name_Moss, Plain(Cards("#F2F6EE", "#1E2E25"), new("#3B7A35", "#8FD18A"))),
     ];
+
+    private static FillChoice Cards(string light, string dark, double opacity = 1) => FillChoice.Of(new ColourPair(light, dark), opacity);
+
+    /// <summary>A style of its cards and accent alone: opaque, no outline, Windows' corners and font.</summary>
+    private static DesignPresetValues Plain(FillChoice cards, ColourPair accent)
+        => new(accent, DesignLook.SystemFont, cards, WidgetBorderStyle.None, 1, ColourPair.None, 1, 8, BlurBehind: false);
+
+    /// <summary>The same with a hairline round its cards.</summary>
+    private static DesignPresetValues Lined(FillChoice cards, ColourPair accent, ColourPair border, double opacity)
+        => Plain(cards, accent) with { BorderStyle = WidgetBorderStyle.Solid, Border = border, BorderOpacity = opacity };
 
     /// <summary>
     /// [S-2143] Liquid glass's tokens, after macOS 26's desktop widgets: a frost more vivid than the wallpaper (Apple's
@@ -204,24 +197,23 @@ public static class DesignPresets
         return All[0];
     }
 
-    /// <summary>The sixteen owned fields of a design (its fill choices as they are, not copied: read them only).</summary>
+    /// <summary>The owned fields of a design (its fill choices as they are, not copied: read them only).</summary>
     public static DesignPresetValues ValuesOf(DesignState design)
     {
         ArgumentNullException.ThrowIfNull(design);
 
         return new(
-            design.Theme,
-            design.PrimaryColor,
+            design.AccentColours,
             design.FontFamily,
             design.Background ?? new FillChoice(),
             design.BorderStyle,
             design.BorderWidthPx,
-            design.BorderColor,
+            design.BorderColours,
             design.BorderOpacity,
             design.CornerRadiusPx,
             design.BlurBehind,
             design.ItemBackground ?? new FillChoice(),
-            design.ItemTextColor ?? string.Empty,
+            design.ItemTextColours,
             design.Material,
             design.Tokens ?? new LookTokens());
     }
@@ -235,25 +227,24 @@ public static class DesignPresets
         ArgumentNullException.ThrowIfNull(design);
         var v = Get(id).Values;
 
-        design.Theme = v.Theme;
-        design.PrimaryColor = v.PrimaryColor;
+        design.AccentColours = v.Accent;
         design.FontFamily = v.FontFamily;
         design.Background = v.Background.Clone();
         design.BorderStyle = v.BorderStyle;
         design.BorderWidthPx = v.BorderWidthPx;
-        design.BorderColor = v.BorderColor;
+        design.BorderColours = v.Border;
         design.BorderOpacity = v.BorderOpacity;
         design.CornerRadiusPx = v.CornerRadiusPx;
         design.BlurBehind = v.BlurBehind;
         design.ItemBackground = v.Items?.Clone() ?? new FillChoice();
-        design.ItemTextColor = v.ItemTextColor;
+        design.ItemTextColours = v.ItemText ?? ColourPair.None;
         design.Material = v.Material;
         design.Tokens = v.Tokens?.Clone() ?? new LookTokens();
     }
 
     /// <summary>
     /// [S-833] The preset this design is, or null for "Custom". Only the owned fields are compared,
-    /// so changing the text size or the widget scale after picking a preset still reads as that
+    /// so changing the mode, the text size or the widget scale after picking a preset still reads as that
     /// preset. Colours compare case-insensitively (the picker stores upper case, a file may not),
     /// numbers to within a rounding error a slider can leave.
     /// </summary>
@@ -277,7 +268,7 @@ public static class DesignPresets
     /// [S-6483] Whether picking <paramref name="target"/> would throw away a look the user made: the
     /// design matches no preset (it reads as Custom), so its owned fields exist nowhere else and a
     /// preset overwrites them for good. A design that is a preset loses nothing — that preset can be
-    /// picked again — and fields no preset owns (text size, widget scale, motion) never count.
+    /// picked again — and fields no preset owns (the mode, text size, widget scale, motion) never count.
     /// </summary>
     public static bool ReplacesCustomLook(DesignState design, DesignPresetId target)
     {
@@ -286,18 +277,17 @@ public static class DesignPresets
     }
 
     private static bool Same(DesignPresetValues a, DesignPresetValues b)
-        => a.Theme == b.Theme
-            && SameText(a.PrimaryColor, b.PrimaryColor)
+        => a.Accent.SameAs(b.Accent)
             && SameText(a.FontFamily, b.FontFamily)
             && a.Background.SameAs(b.Background)
             && a.BorderStyle == b.BorderStyle
             && Near(a.BorderWidthPx, b.BorderWidthPx)
-            && SameText(a.BorderColor, b.BorderColor)
+            && a.Border.SameAs(b.Border)
             && Near(a.BorderOpacity, b.BorderOpacity)
             && Near(a.CornerRadiusPx, b.CornerRadiusPx)
             && a.BlurBehind == b.BlurBehind
             && (a.Items ?? new FillChoice()).SameAs(b.Items ?? new FillChoice())
-            && SameText(a.ItemTextColor, b.ItemTextColor)
+            && (a.ItemText ?? ColourPair.None).SameAs(b.ItemText ?? ColourPair.None)
             && a.Material == b.Material
             && (a.Tokens ?? new LookTokens()).SameAs(b.Tokens ?? new LookTokens());
 

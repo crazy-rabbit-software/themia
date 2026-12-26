@@ -29,7 +29,7 @@ public sealed class StateFileShapeTests
         clock.Background = FillChoice.Of("#102030", 0.5);
         clock.BackgroundImage = @"C:\walls\lake.png";
         clock.ItemBackground = FillChoice.Of("#405060", 0.7);
-        clock.ItemTextColor = "#708090";
+        clock.ItemTextColours = ColourPair.Of("#708090");
         clock.Scale = 1.5;
         clock.Align = ContentAlign.Center;
 

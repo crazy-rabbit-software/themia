@@ -630,7 +630,7 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   text stayed white in a light card. A Windows theme or accent change (`ColorValuesChanged`) re-runs
   the apply path.
 - **[S-823]** Widget background ([S-6560]): **Default** is Themia's own card ([S-2100]); a colour of
-  the user's own replaces it, exactly that colour at its opacity (0..1); **Transparent** has no fill.
+  the user's own replaces it, that colour ([S-24342]) at its opacity (0..1); **Transparent** has no fill.
   *(The old 0.2..1 opacity slider and the 60 % "translucent" card are retired: a colour with an
   opacity replaces them.)*
 - **[S-2100]** **Themia's own look** (owner's decision 2026-11-12: the widgets come together on the
@@ -662,7 +662,7 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   `opacity` and `itemOpacity` (their colours' opacity), `header`, `headerOpacity`, `accent`, `font`,
   `itemText`, `gap`, `blur` (on|off, [S-2110]), `preset`), so a look is checked without ⚙ › Appearance. The text is read by Core's one
   `DesignText` parser, which a store scene's `design` uses too ([S-1075]): pairs in order, a colour
-  `#RRGGBB` or empty for the design's own; a pair it cannot read is named (the render prints and skips it,
+  `#RRGGBB` for both modes, `#RRGGBB/#RRGGBB` for light and dark ([S-24340]), or empty for the design's own; a pair it cannot read is named (the render prints and skips it,
   a scene is refused). Tests `SceneParserTests.S6480_`.
 - **[S-825]** Corner radius 0..32 on the fill, tint, border and content clip; square where a joined neighbour covers the corner ([S-2241]). The edit markers stay square ([S-31b]).
 - **[S-6482]** The default corner radius is 8px (`DesignState.DefaultCornerRadiusPx`; a radius that is
@@ -677,11 +677,10 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
 - **[S-827]** The font picker lists every installed family (GDI `EnumFontFamiliesExW`, off the UI
   thread, cached until the installed fonts change, [S-6443]): vertical `@` faces dropped, duplicates
   folded, sorted. Each entry is drawn in its own font ([S-1723]).
-- **[S-830]** Design presets, the Style picker's ([S-2122]: Karpo's palettes and Liquid glass). Each owns 16 fields
-  (theme, accent, font, widget background (one fill choice, [S-6565]), header fill + opacity, border
-  style/width/colour/opacity, corner radius, widget gap, blur behind widgets ([S-2120]), item background (a fill
-  choice) + item text colour, [S-6515], [S-6545], and the material, [S-2123]) and never widget scale, text size or
-  motion.
+- **[S-830]** Design presets, the Style picker's ([S-2122]: Karpo's palettes and Liquid glass). Each owns the colours
+  (accent, widget background (one fill choice, [S-6565]), border, item background and item text, each a light and a dark
+  one, [S-24340]), the font, the border's style, width and opacity, the corner radius, blur behind widgets ([S-2120]), the
+  material ([S-2123]) and the look tokens ([S-2130]), and never the mode ([S-24345]), widget scale, text size or motion.
 - **[S-2122]** The styles are **Karpo's palettes** (`karpo-app` `Karpo.Core/Looks.cs` `LookPalettes.All`) in Karpo's
   order and under its names, Themia's own named "Themia" as Karpo's is "Karpo": **Themia** (the fresh design),
   **Graphite** (dark `#27292D`, accent `#8FA6FF`, no outline), **Daylight** (light white, `#0067C0`, a black hairline at
@@ -690,12 +689,36 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   at 80 % frosted, `#0A6B9C`, a white rim at 60 %), **Liquid glass** ([S-2123]), **Paper** (light `#FAF6EE`, the serif,
   `#A84B24`), **Harbor** (dark `#13283F`, Bahnschrift, `#4CC8DF`), **Bloom** (light pink `#F7CFDE`, `#B0204F`), **Ember**
   (dark: burnt orange `#B23F14` cards with white text, `#FFE0B8`), **Blueprint** (dark `#13315C`, Bahnschrift,
-  `#7CC4FF`) and **Moss** (dark `#1E2E25`, `#8FD18A`); radius 8, gap 8 (12 for the frosted). A Karpo palette is a light
-  and a dark design under one name; a preset owns its theme, so each is its palette's cards in the mode it was made
-  for. Not carried over: Karpo's patterns (Midnight's dots, Glacier's grain, Blueprint's grid, Moss's contours: a card
+  `#7CC4FF`) and **Moss** (dark `#1E2E25`, `#8FD18A`); radius 8, gap 8 (12 for the frosted). Each has both sides of its Karpo
+  palette ([S-24340]): the values above are the side it was first made with, the other its palette's; Ember's light side is
+  Themia's own (peach `#FBDCC8` cards, the orange as the accent). Not carried over: Karpo's patterns (Midnight's dots, Glacier's grain, Blueprint's grid, Moss's contours: a card
   has no pattern layer), its semibold weight (a font is its family), its near-opaque alphas (98 % and up are opaque,
-  [S-2121]) and Custom (Themia's Custom is any design no preset matches, [S-833]). Every opaque style's text reads at
-  4.5:1 on its card and its accent at 3:1 (`DesignEngineTests.S2122_`).
+  [S-2121]) and Custom (Themia's Custom is any design no preset matches, [S-833]). Every style's text reads
+  in both modes ([S-24342]).
+- **[S-24340]** **A colour is two: one for light mode, one for dark** (owner, 2026-12-26: "it also needs to properly work with dark
+  and light mode"): `ColourPair`, for the widget background, the item background, the item text, the border and the accent,
+  app-wide and per widget. Stored as `{ "light": "#FAF6EE", "dark": "#322B24" }`; a side that is not set is empty and follows
+  the other ([S-24341]). On load a side that is no colour is emptied, loudly, the other kept (`ColourPair.Repaired`). Tests
+  `ReadableColourTests.S24340_`, `FillChoiceTests.S24340_`.
+- **[S-24341]** **A colour is picked for the mode in sight** (`ColourPair.With`). The other mode follows it until it is given a
+  colour of its own there: a card, an item, a text or a border the same hue with its lightness mirrored (cream by day, a dark
+  brown by night), an accent the same colour. A default colour clears both. Tests `ReadableColourTests.S24341_`.
+- **[S-24342]** **Text always reads** (`ReadableColour`): the theme's primary text at 4.5:1 or better on every card and every
+  item, in both modes, in every state of an item. A colour it does not read on is drawn darker or lighter in its own hue, only as
+  far as it takes; what is stored stays the colour picked. It ends black on black (Midnight in light mode) and white on white
+  (Paper and Daylight in dark mode). Not covered: words straight on the wallpaper (a transparent card), and the glass, which has
+  its own guard ([S-2134]). Tests `ReadableColourTests.S24342_`: every style in both modes over a black and a white wallpaper,
+  and colours round the whole wheel.
+- **[S-24343]** **Item text of one's own reads too**: there the item keeps its colour and the text is what moves, against the
+  item's fill over its card. A fence's names are the desktop's and stay as picked. Tests `ReadableColourTests.S24343_`.
+- **[S-24344]** **The accent stands out**: at 3:1 or better from the app-wide card in both modes, moved in lightness where it does
+  not (`DesignLook.Accent`). Tests `ReadableColourTests.S24344_`.
+- **[S-24350]** **Themia's own card at an opacity of the user's own** is stored as its two neutrals (`DesignLook.NeutralCards`) and is
+  still that card: its colour follows the mode and it takes the accent and the frost as at its default opacity. Test
+  `ReadableColourTests.S24350_`.
+- **[S-24345]** **No style sets the mode** (12 of 15 did, and Themia stopped following Windows with them): it follows Windows
+  until the user picks Light or Dark, every style stands in both, and another mode is no custom look ([S-833]). Test
+  `ReadableColourTests.S24345_`.
 - **[S-2124]** **No card, no glass** (found live 2026-11-15): a card whose own fill is Transparent (a desktop icon,
   a widget set to no background) wears none of the glass's layers (`LiquidGlass.Wears`): no glow, lens, rim or
   lift; it stays bare as in every other style. Test `LiquidGlassTests.S2124_`.
@@ -878,7 +901,7 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   case-insensitively, numbers within 0.001.
 - **[S-6483]** Picking a preset while the design reads as Custom first asks in Windows' dialog
   (the app's one "are you sure?", [S-3727]): "Replace your custom look?", naming the preset and what it
-  replaces (theme, colours, font, border, corners, spacing) and what stays (text size, widget scale,
+  replaces (colours, font, border, corners, spacing) and what stays (text size, widget scale,
   motion); Replace, or Cancel. Cancel, Escape or a closed dialog write nothing, and Style still says
   Custom. A design that is a preset is never asked about: nothing of the user's is lost. The rule is
   `DesignPresets.ReplacesCustomLook`.
@@ -914,8 +937,8 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
 - **[S-6560]** **One fill choice** (`FillChoice`) for the widget background and the item background,
   app-wide (`DesignState.Background`, `DesignState.ItemBackground`) and per widget
   (`WidgetInstance.Background`, `WidgetInstance.ItemBackground`): **Default**, **Transparent**, or a
-  **Colour** (`#RRGGBB`) with an **opacity** 0..1, stored as `{ "kind": "Colour", "colour":
-  "#1B2030", "opacity": 0.55 }` (the kind case-insensitively on read). Default app-wide is Themia's
+  **Colour** (a light and a dark one, [S-24340]) with an **opacity** 0..1, stored as `{ "kind": "Colour", "colours":
+  { "light": "", "dark": "#1B2030" }, "opacity": 0.55 }` (the kind case-insensitively on read). Default app-wide is Themia's
   card ([S-2100]) and each item's own Fluent fill; on a widget it is "follow the app-wide one". A
   Default or Transparent choice keeps the colour and opacity last picked, so going back to a colour
   finds it; they draw nothing until then and never make two choices differ (`FillChoice.SameAs`).
@@ -927,7 +950,7 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   else the app-wide one — the background and the item background each on their own. [S-20052] A widget's fourth
   choice, Card, is the app-wide one too, but Themia's card where that is Transparent.
 - **[S-6563]** The card paints its effective background (`DesignLook.Card` → `CardFill`): Default is
-  Themia's card for the theme ([S-2100]), a colour exactly that colour at its opacity, and
+  Themia's card for the theme ([S-2100]), a colour that colour ([S-24342]) at its opacity, and
   Transparent nothing — no fill and no border ([S-824]); a colour at 0 % is not transparent and keeps
   its border. The header paints no copy of it ([S-2103]). The view bar reads the app-wide background
   unfrosted (it has no backdrop), never under 20 %.
@@ -940,7 +963,7 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
 - **[S-6568]** The settings menu's Appearance › Theme and colours has one **Background** line (the
   widgets' fill, Default reading "Theme colour") and Item background one **Background** line (the
   items'), both fill lines ([S-3724]); there is no separate opacity line. Settings import names each
-  fill's change in words ("Theme colour", "Transparent", "#1B2030, 55%").
+  fill's change in words ("Theme colour", "Transparent", "#1B2030, 55%", a colour of each mode said for each).
 - **[S-6569]** Debug: `--design background=default|transparent|#RRGGBB[@percent]` and `items=…` set
   the app-wide fills of a render (`opacity=` and `itemOpacity=` their colours' opacity);
   `--render widget … --background <fill> --own-items <fill>` the cards' own.
@@ -1017,9 +1040,9 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   and it cannot drift: `ItemKindsHostTests` reads every view's source (and the shared parts it builds — the flip card,
   rings, meter bars — to the fixed point) and fails when a descriptor and what its view paints disagree either way.
 - **[S-6540]** **Item text colour.** The item layer has a text colour too: the colour of the text and
-  glyphs drawn on items (`#RRGGBB`, empty = the theme's text colours). App-wide on the design
-  (`DesignState.ItemTextColor`) and per widget (`WidgetInstance.ItemTextColor`, empty = follows the
-  app-wide one). Never automatic: no contrast is computed, the user picks it.
+  glyphs drawn on items (a light and a dark one, [S-24340]; none = the theme's text colours). App-wide on the design
+  (`DesignState.ItemTextColours`) and per widget (`WidgetInstance.ItemTextColours`, none = follows the
+  app-wide one). The user picks it; it is drawn so that it reads ([S-24343]).
 - **[S-6541]** It resolves on its own, apart from the item background (`ItemLook.TextColour`): the
   widget's own, else the app-wide one, else the theme's. A widget with a background of its own and
   no text colour of its own takes the app-wide text colour, and the other way round; a fence's default is the
@@ -1031,7 +1054,7 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   #C5, #87, #5D of #FF; light #9E, #72, #5C of #E4: 77/53/36 % and 69/50/40 %). The item opacity never
   fades the text.
 - **[S-6543]** On load a text colour that is not one is empty (the default), loudly, app-wide and per
-  widget (`ItemLook.RepairTextColour`); a missing one is empty, silently.
+  widget (`ColourPair.Repaired`); a missing one is empty, silently.
 - **[S-6545]** The settings menu's Appearance › Item background has **Item text colour** (a colour line,
   Theme colour as its default, the neutrals first). Presets own it and none sets one (Glass's dark
   items read with the dark theme's white text). Settings import names the change.

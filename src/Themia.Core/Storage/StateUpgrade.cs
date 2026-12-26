@@ -46,6 +46,8 @@ internal static class StateUpgrade
             UpgradeWidgets(view, preferences, notes);
         }
 
+        UpgradeColours(root["design"] as JsonObject, views);
+
         var grids = GridFinder.Find(views, IconCell(preferences));
         for (var i = 0; i < views.Count; i++)
         {
@@ -68,6 +70,69 @@ internal static class StateUpgrade
 
         notes.Insert(0, $"a state file of Themia 1.0.1 (schema {Release101}) upgraded to schema {AppState.CurrentSchemaVersion}");
         return notes;
+    }
+
+    // ---- The colours ---------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// [S-24346] 1.0.1 held one colour where there is a light and a dark one now ([S-24340]): it goes to the side it was made
+    /// for, the mode the user had set, and with Windows' the side its text reads on; the other side then follows it. A
+    /// design that was one of the styles gets that style's two sides, so it still is it.
+    /// </summary>
+    private static void UpgradeColours(JsonObject? design, IEnumerable<JsonObject> views)
+    {
+        bool? set = Text(design, "theme") switch { "Dark" => true, "Light" => false, _ => null };
+        foreach (var holder in views.SelectMany(v => Objects(v["widgets"])).Prepend(design).OfType<JsonObject>())
+        {
+            foreach (var name in (string[])["background", "itemBackground"])
+            {
+                if (holder[name] is JsonObject fill)
+                {
+                    Pair(fill, "colour", "colours", text: false);
+                }
+            }
+
+            Pair(holder, "itemTextColor", "itemTextColours", text: true);
+        }
+
+        if (design is null)
+        {
+            return;
+        }
+
+        Pair(design, "primaryColor", "accentColours", text: false);
+        Pair(design, "borderColor", "borderColours", text: true);
+        if (set is not { } mode)
+        {
+            return;
+        }
+
+        foreach (var look in DesignPresets.All.Select(p => p.Values).Where(v => v.Background.Kind == FillKind.Colour))
+        {
+            if (Side(design["background"] as JsonObject, "colours") == look.Background.Colours.Own(mode)
+                && Side(design, "accentColours") == look.Accent.Own(mode) && Side(design, "borderColours") == look.Border.Own(mode))
+            {
+                design["background"]!["colours"] = Node(look.Background.Colours);
+                design["accentColours"] = Node(look.Accent);
+                design["borderColours"] = Node(look.Border);
+            }
+        }
+
+        string Side(JsonObject? holder, string key) => Text(holder?[key] as JsonObject, mode ? "dark" : "light") ?? string.Empty;
+
+        // A light colour is a light card, but a dark mode's text.
+        void Pair(JsonObject holder, string was, string now, bool text)
+        {
+            var hex = HexColor.Normalise(Text(holder, was));
+            holder.Remove(was);
+            if (HexColor.TryParse(hex, out var r, out var g, out var b))
+            {
+                var dark = set ?? ReadableColour.OfText(new RgbColor(r, g, b), dark: true) >= ReadableColour.Text != text;
+                holder[now] = Node(ColourPair.None.With(dark, hex));
+            }
+        }
+
+        static JsonObject Node(ColourPair pair) => new() { ["light"] = pair.Light, ["dark"] = pair.Dark };
     }
 
     // ---- The views' geometry ---------------------------------------------------------------------------------------

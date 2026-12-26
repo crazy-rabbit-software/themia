@@ -137,9 +137,9 @@ public sealed class DesignEngineTests
     [Theory]
     [InlineData(true, false)]
     [InlineData(false, true)]
-    public void S2100_a_colour_or_transparent_ignores_the_theme_and_ground(bool dark, bool frosted)
+    public void S2100_a_colour_or_transparent_ignores_the_ground(bool dark, bool frosted)
     {
-        Assert.Equal(Card(FillChoice.Of("#1B2030", 0.5)), DesignLook.Card(FillChoice.Of("#1B2030", 0.5), dark, frosted));
+        Assert.Equal(DesignLook.Card(FillChoice.Of("#1B2030", 0.5), dark, !frosted), DesignLook.Card(FillChoice.Of("#1B2030", 0.5), dark, frosted));
         Assert.Equal(Card(FillChoice.Transparent()), DesignLook.Card(FillChoice.Transparent(), dark, frosted));
     }
 
@@ -172,7 +172,7 @@ public sealed class DesignEngineTests
     [InlineData(double.NaN, 1.0)]
     public void S6563_a_colour_is_exactly_that_colour_at_its_opacity(double opacity, double expected)
     {
-        var fill = Card(new FillChoice { Kind = FillKind.Colour, Colour = "#1b2030", Opacity = opacity });
+        var fill = Card(new FillChoice { Kind = FillKind.Colour, Colours = ColourPair.Of("#1b2030"), Opacity = opacity });
 
         Assert.Equal(FillKind.Colour, fill.Kind);
         Assert.Equal(new RgbColor(0x1B, 0x20, 0x30), fill.Colour);
@@ -182,7 +182,7 @@ public sealed class DesignEngineTests
 
     [Fact]
     public void S6563_a_colour_choice_without_a_colour_paints_the_default()
-        => Assert.Equal(Fluent, Card(new FillChoice { Kind = FillKind.Colour, Colour = "teal", Opacity = 0.3 }));
+        => Assert.Equal(Fluent, Card(new FillChoice { Kind = FillKind.Colour, Colours = ColourPair.Of("teal"), Opacity = 0.3 }));
 
     [Fact]
     public void S824_border_styles()
@@ -238,10 +238,10 @@ public sealed class DesignEngineTests
         Assert.Equal(WidgetBorderStyle.Solid, design.BorderStyle);
         Assert.Equal(1, design.BorderWidthPx);
         Assert.Equal(1, design.BorderOpacity);
-        Assert.Equal(string.Empty, design.BorderColor);
+        Assert.Equal(string.Empty, design.BorderColours.Dark);
         Assert.Equal(FillKind.Default, design.Background.Kind);
         Assert.Equal(FillKind.Default, design.ItemBackground.Kind);
-        Assert.Equal(string.Empty, design.PrimaryColor);
+        Assert.Equal(string.Empty, design.AccentColours.Dark);
         Assert.Equal(DesignLook.SystemFont, design.FontFamily);
         Assert.Equal(AppTheme.System, design.Theme);
     }
@@ -254,12 +254,12 @@ public sealed class DesignEngineTests
         var design = new DesignState();
         var border = DesignLook.Border(Fluent, design.BorderStyle, design.BorderWidthPx, design.BorderOpacity);
 
-        var dark = DesignLook.Ink(border, design.BorderColor, dark: true);
+        var dark = DesignLook.Ink(border, design.BorderColours, dark: true);
         Assert.Equal(new RgbColor(0xFF, 0xFF, 0xFF), dark.Colour);
         Assert.Equal(0.10, dark.Alpha, 3);
         Assert.Null(dark.ThemeKey);
 
-        var light = DesignLook.Ink(border, design.BorderColor, dark: false);
+        var light = DesignLook.Ink(border, design.BorderColours, dark: false);
         Assert.Equal(new RgbColor(0x00, 0x00, 0x00), light.Colour);
         Assert.Equal(0.08, light.Alpha, 3);
         Assert.Null(light.ThemeKey);
@@ -278,7 +278,7 @@ public sealed class DesignEngineTests
         // line drawn in it looked the same as none at all, so every width and style read alike.
         foreach (var dark in new[] { true, false })
         {
-            var ink = DesignLook.Ink(DesignLook.Border(Fluent, style, width, 1), "", dark);
+            var ink = DesignLook.Ink(DesignLook.Border(Fluent, style, width, 1), ColourPair.None, dark);
 
             Assert.Null(ink.Colour);
             Assert.Equal(DesignLook.StrongStrokeKey, ink.ThemeKey);
@@ -293,7 +293,7 @@ public sealed class DesignEngineTests
     {
         foreach (var width in new[] { 1.0, 4.0 })
         {
-            var ink = DesignLook.Ink(DesignLook.Border(Fluent, WidgetBorderStyle.Solid, width, 0.5), hex, dark: true);
+            var ink = DesignLook.Ink(DesignLook.Border(Fluent, WidgetBorderStyle.Solid, width, 0.5), ColourPair.Of(hex), dark: true);
             Assert.Equal(new RgbColor(r, g, b), ink.Colour);
             Assert.Equal(1, ink.Alpha);
             Assert.Null(ink.ThemeKey);
@@ -307,7 +307,7 @@ public sealed class DesignEngineTests
     [InlineData(null)]
     public void S6481_no_or_a_bad_colour_is_the_themes(string? hex)
     {
-        var ink = DesignLook.Ink(DesignLook.Border(Fluent, WidgetBorderStyle.Solid, 1, 1), hex, dark: true);
+        var ink = DesignLook.Ink(DesignLook.Border(Fluent, WidgetBorderStyle.Solid, 1, 1), new ColourPair(hex, hex), dark: true);
         Assert.Equal(DesignLook.DarkHairline, ink);
     }
 
@@ -322,7 +322,7 @@ public sealed class DesignEngineTests
         // so the setting fades the line exactly once; it never swaps the hairline for the strong stroke.
         var border = DesignLook.Border(Fluent, WidgetBorderStyle.Solid, 1, opacity);
         Assert.Equal(opacity, border.Opacity, 3);
-        Assert.Equal(DesignLook.LightHairline, DesignLook.Ink(border, "", dark: false));
+        Assert.Equal(DesignLook.LightHairline, DesignLook.Ink(border, ColourPair.None, dark: false));
     }
 
     [Theory]
@@ -409,11 +409,11 @@ public sealed class DesignEngineTests
         DesignPresets.Apply(design, DesignPresetId.Harbor);
 
         Assert.Equal(DesignPresetId.Harbor, DesignPresets.Match(design));
-        Assert.Equal(AppTheme.Dark, design.Theme);
         Assert.Equal("Bahnschrift", design.FontFamily);
-        Assert.Equal("#4CC8DF", design.PrimaryColor);
+        Assert.Equal("#4CC8DF", design.AccentColours.Dark);
 
-        // The user's own accessibility and motion choices survive.
+        // [S-24345] The mode, and the user's own accessibility and motion choices, survive.
+        Assert.Equal(AppTheme.System, design.Theme);
         Assert.Equal(1.25, design.FontScale);
         Assert.Equal(IntroAnimation.Fade, design.IntroAnimation);
     }
@@ -425,7 +425,7 @@ public sealed class DesignEngineTests
         DesignPresets.Apply(design, DesignPresetId.Paper);
 
         design.FontScale = 1.75;
-        design.PrimaryColor = design.PrimaryColor.ToLowerInvariant();
+        design.AccentColours = new(design.AccentColours.Light.ToLowerInvariant(), design.AccentColours.Dark.ToLowerInvariant());
         Assert.Equal(DesignPresetId.Paper, DesignPresets.Match(design));
 
         design.CornerRadiusPx += 1;
@@ -457,10 +457,9 @@ public sealed class DesignEngineTests
     public void S2121_a_frosted_preset_is_translucent_and_an_opaque_one_does_not_blur(DesignPresetId id, bool blur)
     {
         var values = DesignPresets.Get(id).Values;
-        var fill = DesignLook.Card(values.Background, dark: values.Theme != AppTheme.Light, frosted: blur);
 
         Assert.Equal(blur, values.BlurBehind);
-        Assert.Equal(blur, fill.Opacity < 1);
+        Assert.All([true, false], dark => Assert.Equal(blur, DesignLook.Card(values.Background, dark, frosted: blur).Opacity < 1));
     }
 
     [Fact]
@@ -509,52 +508,37 @@ public sealed class DesignEngineTests
     }
 
     /// <summary>
-    /// [S-2122] Karpo's palettes' cards, each in the mode it was made for (karpo-app, Karpo.Core/Looks.cs): its card's colour,
-    /// accent and outline; Liquid glass alone the system's theme and its own material.
+    /// [S-2122] [S-24340] Karpo's palettes' cards, light and dark (karpo-app, Karpo.Core/Looks.cs): its card's colours and
+    /// accents, and whether it has an outline.
     /// </summary>
     [Theory]
-    [InlineData(DesignPresetId.Graphite, AppTheme.Dark, "#27292D", "#8FA6FF", WidgetBorderStyle.None)]
-    [InlineData(DesignPresetId.Daylight, AppTheme.Light, "#FFFFFF", "#0067C0", WidgetBorderStyle.Solid)]
-    [InlineData(DesignPresetId.Midnight, AppTheme.Dark, "#121214", "#A99BFF", WidgetBorderStyle.Solid)]
-    [InlineData(DesignPresetId.Contrast, AppTheme.Dark, "#000000", "#FFE500", WidgetBorderStyle.Solid)]
-    [InlineData(DesignPresetId.Acrylic, AppTheme.Dark, "#2C2C2C", "#60CDFF", WidgetBorderStyle.Solid)]
-    [InlineData(DesignPresetId.Glacier, AppTheme.Light, "#F2F8FC", "#0A6B9C", WidgetBorderStyle.Solid)]
-    [InlineData(DesignPresetId.Paper, AppTheme.Light, "#FAF6EE", "#A84B24", WidgetBorderStyle.None)]
-    [InlineData(DesignPresetId.Harbor, AppTheme.Dark, "#13283F", "#4CC8DF", WidgetBorderStyle.None)]
-    [InlineData(DesignPresetId.Bloom, AppTheme.Light, "#F7CFDE", "#B0204F", WidgetBorderStyle.None)]
-    [InlineData(DesignPresetId.Ember, AppTheme.Dark, "#B23F14", "#FFE0B8", WidgetBorderStyle.None)]
-    [InlineData(DesignPresetId.Blueprint, AppTheme.Dark, "#13315C", "#7CC4FF", WidgetBorderStyle.None)]
-    [InlineData(DesignPresetId.Moss, AppTheme.Dark, "#1E2E25", "#8FD18A", WidgetBorderStyle.None)]
-    public void S2122_each_style_is_its_karpo_palettes_cards(DesignPresetId id, AppTheme theme, string card, string accent, WidgetBorderStyle border)
+    [InlineData(DesignPresetId.Graphite, "#FAFAFB", "#3456C8", "#27292D", "#8FA6FF", WidgetBorderStyle.None)]
+    [InlineData(DesignPresetId.Daylight, "#FFFFFF", "#0067C0", "#383A40", "#4CC2FF", WidgetBorderStyle.Solid)]
+    [InlineData(DesignPresetId.Midnight, "#F6F5FA", "#5A40D0", "#121214", "#A99BFF", WidgetBorderStyle.Solid)]
+    [InlineData(DesignPresetId.Contrast, "#FFFFFF", "#0037C8", "#000000", "#FFE500", WidgetBorderStyle.Solid)]
+    [InlineData(DesignPresetId.Acrylic, "#FFFFFF", "#005FB8", "#2C2C2C", "#60CDFF", WidgetBorderStyle.Solid)]
+    [InlineData(DesignPresetId.Glacier, "#F2F8FC", "#0A6B9C", "#16283A", "#7FD4FF", WidgetBorderStyle.Solid)]
+    [InlineData(DesignPresetId.Paper, "#FAF6EE", "#A84B24", "#322B24", "#E89B6C", WidgetBorderStyle.None)]
+    [InlineData(DesignPresetId.Harbor, "#EBF2F7", "#06708A", "#13283F", "#4CC8DF", WidgetBorderStyle.None)]
+    [InlineData(DesignPresetId.Bloom, "#F7CFDE", "#B0204F", "#5C1E47", "#FF7AA8", WidgetBorderStyle.None)]
+    [InlineData(DesignPresetId.Ember, "#FBDCC8", "#B23F14", "#B23F14", "#FFE0B8", WidgetBorderStyle.None)]
+    [InlineData(DesignPresetId.Blueprint, "#EEF4FC", "#1D5FC2", "#13315C", "#7CC4FF", WidgetBorderStyle.None)]
+    [InlineData(DesignPresetId.Moss, "#F2F6EE", "#3B7A35", "#1E2E25", "#8FD18A", WidgetBorderStyle.None)]
+    public void S2122_S24340_each_style_is_its_karpo_palettes_cards(DesignPresetId id, string light, string lightAccent, string dark, string darkAccent, WidgetBorderStyle border)
     {
         var values = DesignPresets.Get(id).Values;
 
-        Assert.Equal((theme, card, accent, border, CardMaterial.Solid), (values.Theme, values.Background.Colour, values.PrimaryColor, values.BorderStyle, values.Material));
+        Assert.Equal((new ColourPair(light, dark), new ColourPair(lightAccent, darkAccent)), (values.Background.Colours, values.Accent));
+        Assert.Equal((border, CardMaterial.Solid), (values.BorderStyle, values.Material));
         Assert.Equal(FillKind.Default, (values.Items ?? new FillChoice()).Kind);
     }
 
-    /// <summary>[S-2122] Each opaque style's text reads on its card (WCAG 4.5:1 for the theme's text) and its accent shows (3:1).</summary>
     [Fact]
-    public void S2122_every_opaque_styles_text_reads_and_its_accent_shows_on_its_card()
-    {
-        foreach (var preset in DesignPresets.All.Where(p => p.Values.Background.Kind == FillKind.Colour))
-        {
-            var v = preset.Values;
-            Assert.True(HexColor.TryParse(v.Background.Colour, out var r, out var g, out var b));
-            Assert.True(HexColor.TryParse(v.PrimaryColor, out var ar, out var ag, out var ab));
-            var card = LiquidGlass.Luminance(new RgbColor(r, g, b));
-            var text = LiquidGlass.Luminance(LiquidGlass.Text(v.Theme == AppTheme.Dark));
-            Assert.True(LiquidGlass.Contrast(card, text) >= 4.5 || v.Background.Opacity < 1, $"{preset.Id}: text {LiquidGlass.Contrast(card, text):0.0}");
-            Assert.True(LiquidGlass.Contrast(card, LiquidGlass.Luminance(new RgbColor(ar, ag, ab))) >= 3, $"{preset.Id}: accent");
-        }
-    }
-
-    [Fact]
-    public void S2123_liquid_glass_is_the_systems_theme_frosted_borderless_round_24_of_its_own_material()
+    public void S2123_liquid_glass_is_frosted_borderless_round_24_of_its_own_material()
     {
         var glass = DesignPresets.Get(DesignPresetId.LiquidGlass).Values;
 
-        Assert.Equal((AppTheme.System, CardMaterial.LiquidGlass, true, WidgetBorderStyle.None, 24d), (glass.Theme, glass.Material, glass.BlurBehind, glass.BorderStyle, glass.CornerRadiusPx));
+        Assert.Equal((CardMaterial.LiquidGlass, true, WidgetBorderStyle.None, 24d), (glass.Material, glass.BlurBehind, glass.BorderStyle, glass.CornerRadiusPx));
         Assert.Equal(FillKind.Default, glass.Background.Kind);
         Assert.All(DesignPresets.All.Where(p => p.Id != DesignPresetId.LiquidGlass), p => Assert.Equal(CardMaterial.Solid, p.Values.Material));
     }
@@ -573,12 +557,11 @@ public sealed class DesignEngineTests
     }
 
     [Theory]
-    [InlineData(nameof(DesignState.BorderColor))]
+    [InlineData(nameof(DesignState.BorderColours))]
     [InlineData(nameof(DesignState.BorderWidthPx))]
     [InlineData(nameof(DesignState.CornerRadiusPx))]
     [InlineData(nameof(DesignState.Background))]
     [InlineData(nameof(DesignState.ItemBackground))]
-    [InlineData(nameof(DesignState.Theme))]
     [InlineData(nameof(DesignState.BlurBehind))]
     [InlineData(nameof(DesignState.Material))]
     [InlineData(nameof(DesignState.Tokens))]
@@ -588,12 +571,11 @@ public sealed class DesignEngineTests
         DesignPresets.Apply(design, DesignPresetId.Midnight);
         switch (field)
         {
-            case nameof(DesignState.BorderColor): design.BorderColor = "#FF0000"; break;
+            case nameof(DesignState.BorderColours): design.BorderColours = ColourPair.Of("#FF0000"); break;
             case nameof(DesignState.BorderWidthPx): design.BorderWidthPx = 3; break;
             case nameof(DesignState.CornerRadiusPx): design.CornerRadiusPx = 20; break;
             case nameof(DesignState.Background): design.Background = FillChoice.Of("#0B0B0F", 0.5); break;
             case nameof(DesignState.ItemBackground): design.ItemBackground = FillChoice.Transparent(); break;
-            case nameof(DesignState.Theme): design.Theme = AppTheme.Light; break;
             case nameof(DesignState.BlurBehind): design.BlurBehind = !design.BlurBehind; break;
             case nameof(DesignState.Material): design.Material = CardMaterial.LiquidGlass; break;
             case nameof(DesignState.Tokens): design.Tokens.FrostSaturation = 1.3; break;

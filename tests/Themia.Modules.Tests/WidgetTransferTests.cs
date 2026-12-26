@@ -80,12 +80,12 @@ public class WidgetTransferTests
 
         // Changed after the snapshot was taken: the live widget is what lands.
         ((ClockConfig)widget.Config).HiddenParts = [];
-        widget.ItemTextColor = "#123456";
+        widget.ItemTextColours = ColourPair.Of("#123456");
         state.ApplyPlacement(plan, right.Id, v => v.Design);
 
         var moved = right.Design.Widgets[0];
         Assert.Equal(widget.Id, moved.Id);
-        Assert.Equal("#123456", moved.ItemTextColor);
+        Assert.Equal("#123456", moved.ItemTextColours.Dark);
         Assert.True(((ClockConfig)moved.Config).DrawsSeconds);
     }
 

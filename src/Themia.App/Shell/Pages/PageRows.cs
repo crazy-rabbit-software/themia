@@ -264,7 +264,7 @@ internal static class PageRows
                     DefaultColor = colour.DefaultIsWindowsAccent ? ColorChoice.WindowsAccent : colour.DefaultHex is { } hex ? () => HexColour(hex) : null,
                 }),
             },
-            SettingsFill fill => row with { Text = fill.Text, Icon = Icon(fill.Glyph), Colour = MenuColour.OfFill(fill.Current, fill.Set, new FillChoiceOptions { DefaultLabel = fill.DefaultText }) },
+            SettingsFill fill => row with { Text = fill.Text, Icon = Icon(fill.Glyph), Colour = MenuColour.OfFill(fill.Current, fill.Set, new FillChoiceOptions { DefaultLabel = fill.DefaultText, Dark = DesignApplier.IsDark }) },
             SettingsFont font => row with
             {
                 Text = font.Text,

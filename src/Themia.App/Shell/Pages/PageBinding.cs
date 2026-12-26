@@ -188,7 +188,7 @@ internal sealed class PageBinding(Func<PageModel> build)
         if (row.Colour is { } colour)
         {
             var options = colour.Options;
-            Field($"c{colour.IsFill}|{colour.Hex}|{colour.Fill?.Kind}|{colour.Fill?.Colour}|{colour.Fill?.Opacity}|{options.DefaultLabel}|{options.AllowCustom}|{options.DefaultColor?.Invoke()}");
+            Field($"c{colour.IsFill}|{colour.Hex}|{colour.Fill?.Kind}|{colour.Fill?.Colours}|{colour.Dark}|{colour.Fill?.Opacity}|{options.DefaultLabel}|{options.AllowCustom}|{options.DefaultColor?.Invoke()}");
             foreach (var preset in options.Presets)
             {
                 Field(preset.Hex + preset.Label.Text());

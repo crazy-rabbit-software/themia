@@ -57,9 +57,9 @@ public sealed partial class WidgetInstance
             repairs.Add($"widget '{Id}': {imageRepair}");
         }
 
-        // [S-6543] A widget's own item text colour: a colour, or empty to follow the app-wide one.
-        var (ownText, ownTextRepair) = ItemLook.RepairTextColour(ItemTextColor);
-        ItemTextColor = ownText;
+        // [S-6543] A widget's own item text colours: a colour a side, or none to follow the app-wide one.
+        var (ownText, ownTextRepair) = ColourPair.Repaired(ItemTextColours, "item text colour");
+        ItemTextColours = ownText;
         if (ownTextRepair is not null)
         {
             repairs.Add($"widget '{Id}': {ownTextRepair}");

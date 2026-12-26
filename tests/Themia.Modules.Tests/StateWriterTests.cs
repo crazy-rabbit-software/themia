@@ -129,7 +129,7 @@ public sealed class StateWriterTests : IDisposable
         var writer = Writer(state, store);
 
         // A widget writes its last words into its config as its surface closes; no save is asked for.
-        state.Views[0].Widgets[1].ItemTextColor = "#123456";
+        state.Views[0].Widgets[1].ItemTextColours = ColourPair.Of("#123456");
 
         await writer.FlushAsync();
 

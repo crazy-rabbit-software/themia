@@ -29,7 +29,7 @@ internal sealed partial class AppHost
     public void SetItemBackground(IReadOnlyList<string> ids, FillChoice fill) => Change(ids, (view, of) => QuickSet.SetItemBackground(view, of, fill));
 
     /// <summary>[S-6544] The widgets' own item text colour, or empty for the app-wide one, in one step.</summary>
-    public void SetItemTextColor(IReadOnlyList<string> ids, string hex) => Change(ids, (view, of) => QuickSet.SetItemTextColor(view, of, hex));
+    public void SetItemText(IReadOnlyList<string> ids, ColourPair colours) => Change(ids, (view, of) => QuickSet.SetItemText(view, of, colours));
 
     /// <summary>[S-6531] The widgets' own content scale, in one step.</summary>
     public void SetScale(IReadOnlyList<string> ids, double scale) => Change(ids, (view, of) => QuickSet.SetScale(view, of, scale));

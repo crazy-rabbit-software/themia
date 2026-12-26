@@ -18,7 +18,7 @@ namespace Themia.Core.Model;
 /// <param name="Items">[S-6521] The own item background the widgets with items share, or null when they differ.</param>
 /// <param name="HasItems">[S-6571] [S-6573] Whether any selected widget draws items now ([S-6570]); the item lines are not shown without.</param>
 /// <param name="Scale">[S-6531] Their own content scale, or null when they differ.</param>
-/// <param name="ItemText">[S-6544] Their own item text colour (empty: they follow the app-wide one), or null when they differ.</param>
+/// <param name="ItemText">[S-6544] Their own item text colours (none: they follow the app-wide one), or null when they differ.</param>
 /// <param name="CanAlign">[S-6584] Whether any selected widget can align its content in its style ([S-6581]); the Alignment line is not shown without.</param>
 /// <param name="Align">[S-6584] Where the widgets that can align draw their content, or null when they differ.</param>
 /// <param name="HasItemText">[S-6574] Whether any selected widget draws items with text on them (not tracks only); the Item text line is not shown without.</param>
@@ -36,7 +36,7 @@ public sealed record QuickSetOffer(
     FillChoice? Items = null,
     bool HasItems = true,
     double? Scale = 1.0,
-    string? ItemText = "",
+    ColourPair? ItemText = null,
     bool CanAlign = false,
     ContentAlign? Align = null,
     bool HasItemText = true,
@@ -192,20 +192,20 @@ public static class QuickSet
     }
 
     /// <summary>
-    /// [S-6544] The item text colour the widgets share, normalised: empty when none has one of its
-    /// own, the colour when all have the same, null when they differ (one own and one following too).
+    /// [S-6544] The item text colours the widgets share: none when no widget has one of its
+    /// own, the pair when all have the same, null when they differ (one own and one following too).
     /// </summary>
-    public static string? CommonItemText(IReadOnlyList<WidgetInstance> widgets)
+    public static ColourPair? CommonItemText(IReadOnlyList<WidgetInstance> widgets)
     {
         ArgumentNullException.ThrowIfNull(widgets);
 
         if (widgets.Count == 0)
         {
-            return string.Empty;
+            return ColourPair.None;
         }
 
-        var first = HexColor.Normalise(widgets[0].ItemTextColor);
-        return widgets.All(w => string.Equals(HexColor.Normalise(w.ItemTextColor), first, StringComparison.Ordinal)) ? first : null;
+        var first = widgets[0].ItemTextColours;
+        return widgets.All(w => first.SameAs(w.ItemTextColours)) ? first : null;
     }
 
     /// <summary>[S-3703] The one value all of <paramref name="values"/> share; null when they differ or there are none.</summary>
@@ -301,17 +301,17 @@ public static class QuickSet
     }
 
     /// <summary>
-    /// [S-6544] Set the item text colour of every selected widget of <paramref name="view"/>: a
-    /// colour of their own, or empty ("Default") to follow the app-wide one again. Apart from their
+    /// [S-6544] Set the item text colours of every selected widget of <paramref name="view"/>: a
+    /// colour of their own, or none ("Default") to follow the app-wide one again. Apart from their
     /// item background, which it never touches. Returns how many changed.
     /// </summary>
-    public static int SetItemTextColor(ViewState view, IEnumerable<string> ids, string? hex)
+    public static int SetItemText(ViewState view, IEnumerable<string> ids, ColourPair colours)
     {
+        ArgumentNullException.ThrowIfNull(colours);
         // [S-6571] [S-6574] Only on widgets whose items carry text now: a track has none to colour.
-        var colour = HexColor.Normalise(hex);
         return Apply(view, ids, w => ItemKinds.DrawsText(w)
-            && !string.Equals(HexColor.Normalise(w.ItemTextColor), colour, StringComparison.Ordinal)
-            && Set(() => w.ItemTextColor = colour));
+            && !w.ItemTextColours.SameAs(colours)
+            && Set(() => w.ItemTextColours = colours));
     }
 
     /// <summary>

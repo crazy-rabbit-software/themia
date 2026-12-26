@@ -169,7 +169,7 @@ internal sealed class ItemPalette
 
     private void Paint(SolidColorBrush brush, ItemRole role, ItemState state)
     {
-        var ink = ItemLook.Ink(role, state, _layer, _dark, _tokens);
+        var ink = ItemLook.Ink(role, state, _layer, _dark, _tokens, ownText: _textColour.Length > 0);
 
         if (ink.Colour is { } c)
         {

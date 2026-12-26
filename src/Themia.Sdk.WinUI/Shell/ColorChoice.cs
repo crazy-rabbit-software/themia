@@ -59,6 +59,9 @@ public sealed class FillChoiceOptions
     /// Background choice on its page ([S-20051]), and the colour here is that card's.
     /// </summary>
     public bool AllowTransparent { get; init; } = true;
+
+    /// <summary>[S-24341] The mode in sight: the picker shows that mode's colour and a pick sets it.</summary>
+    public required bool Dark { get; init; }
 }
 
 /// <summary>
@@ -118,14 +121,14 @@ public static class ColorChoice
 
 
     /// <summary>[S-6567] A fill in words: Default's label, "Transparent", or the colour's name with its opacity under 100 %.</summary>
-    internal static string DescribeFill(FillChoice fill, ColorChoiceOptions options)
+    internal static string DescribeFill(FillChoice fill, bool dark, ColorChoiceOptions options)
     {
         switch (fill.Kind)
         {
             case FillKind.Transparent:
                 return Str.Shell_Fill_Transparent.Text();
             case FillKind.Colour:
-                var name = Describe(HexColor.Normalise(fill.Colour), options);
+                var name = Describe(HexColor.Normalise(fill.Colours.In(dark)), options);
                 return fill.Opacity >= 0.995 ? name
                     : Str.Shell_Fill_WithOpacity.Format(("colour", name), ("percent", LocaleFormat.Percent(Strings.Current, Math.Round(fill.Opacity * 100))));
             default:
@@ -134,7 +137,7 @@ public static class ColorChoice
     }
 
     /// <summary>[S-6567] A fill's swatch: the colour at its opacity, nothing for Transparent, Default as <see cref="PaintSwatch"/> paints it.</summary>
-    internal static void PaintFill(Border swatch, FillChoice fill, ColorChoiceOptions options)
+    internal static void PaintFill(Border swatch, FillChoice fill, bool dark, ColorChoiceOptions options)
     {
         if (fill.Kind == FillKind.Transparent)
         {
@@ -142,7 +145,7 @@ public static class ColorChoice
             return;
         }
 
-        if (fill.Kind == FillKind.Colour && HexColor.TryParse(fill.Colour, out var r, out var g, out var b))
+        if (fill.Kind == FillKind.Colour && HexColor.TryParse(fill.Colours.In(dark), out var r, out var g, out var b))
         {
             swatch.Background = new SolidColorBrush(HexBrush.Colour(new RgbColor(r, g, b), FillChoice.Alpha(fill.Opacity) / 255.0));
             return;

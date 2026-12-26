@@ -137,7 +137,7 @@ internal static class LineReads
         public MenuColour? Colour => line switch
         {
             SettingsColour l => MenuColour.Of(l.Current, l.Set, new ColorChoiceOptions { DefaultLabel = l.DefaultText, Presets = l.Presets }),
-            SettingsFill l => MenuColour.OfFill(l.Current, l.Set, new FillChoiceOptions { DefaultLabel = l.DefaultText }),
+            SettingsFill l => MenuColour.OfFill(l.Current, l.Set, new FillChoiceOptions { DefaultLabel = l.DefaultText, Dark = true }),
             _ => null,
         };
 

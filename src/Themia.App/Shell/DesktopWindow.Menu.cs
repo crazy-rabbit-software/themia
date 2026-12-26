@@ -172,7 +172,7 @@ internal sealed partial class DesktopWindow
                     Shortcut: KeyChord.Ctrl(ChordKey.V)),
                 ShellCommand.SelectAll => new(Glyphs.SelectAll, Str.Shell_Menu_SelectAll.Text(), actions.SelectAll, Disabled: disabled,
                     Shortcut: KeyChord.Ctrl(ChordKey.A)),
-                // [S-65] [S-24340] This menu is edit mode's: the line leaves it, in the words and with the check of the bar's button.
+                // [S-65] [S-24410] This menu is edit mode's: the line leaves it, in the words and with the check of the bar's button.
                 ShellCommand.ToggleEditMode => new(Glyphs.Done, Str.Common_Done.Text(), actions.Done),
                 _ => ItemMenuEntry.Separator,
             });

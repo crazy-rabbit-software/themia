@@ -136,29 +136,29 @@ public sealed class FenceLookTests
     [Fact]
     public void S20214_a_fences_default_item_background_is_the_desktop_icons_none_whatever_the_app_wide_one()
     {
-        var design = new DesignState { ItemBackground = FillChoice.Of("#336699", 1), ItemTextColor = "#112233" };
+        var design = new DesignState { ItemBackground = FillChoice.Of("#336699", 1), ItemTextColours = ColourPair.Of("#DDEEFF") };
         var fence = new WidgetInstance { Id = "fence", Config = new FenceFake() };
         Assert.Equal(FillKind.Transparent, ItemLook.Effective(design, fence).Kind);
-        Assert.Equal(string.Empty, ItemLook.TextColour(design, fence));
-        Assert.Equal(new FenceItemInk(string.Empty, 0, string.Empty), ItemLook.OnFence(design, fence));
+        Assert.Equal(string.Empty, ItemLook.TextColour(design, fence, dark: true));
+        Assert.Equal(new FenceItemInk(string.Empty, 0, string.Empty), ItemLook.OnFence(design, fence, dark: true));
 
         // Another widget follows the app-wide ones.
         var icon = new WidgetInstance { Id = "icon", Config = new DeskIconFake() };
-        Assert.Equal("#336699", ItemLook.Effective(design, icon).Colour);
-        Assert.Equal("#112233", ItemLook.TextColour(design, icon));
+        Assert.Equal("#336699", ItemLook.Effective(design, icon).Colours.Dark);
+        Assert.Equal("#DDEEFF", ItemLook.TextColour(design, icon, dark: true));
     }
 
     [Fact]
     public void S20214_a_chosen_item_background_and_text_reach_the_icons_as_they_reach_the_card()
     {
         var design = new DesignState();
-        var fence = new WidgetInstance { Id = "fence", Config = new FenceFake(), ItemBackground = FillChoice.Of("#336699", 0.8), ItemTextColor = "#ffcc00" };
-        Assert.Equal(new FenceItemInk("#336699", 0.8, "#FFCC00"), ItemLook.OnFence(design, fence));
-        Assert.Equal("#FFCC00", ItemLook.TextColour(design, fence));
+        var fence = new WidgetInstance { Id = "fence", Config = new FenceFake(), ItemBackground = FillChoice.Of("#336699", 0.8), ItemTextColours = ColourPair.Of("#ffcc00") };
+        Assert.Equal(new FenceItemInk("#336699", 0.8, "#FFCC00"), ItemLook.OnFence(design, fence, dark: true));
+        Assert.Equal("#FFCC00", ItemLook.TextColour(design, fence, dark: true));
 
         // A background shown before it is kept takes the place of the fence's own.
-        Assert.Equal("#101010", ItemLook.OnFence(design, fence, FillChoice.Of("#101010", 1)).Fill);
-        Assert.Equal("#336699", ItemLook.OnFence(design, fence).Fill);
+        Assert.Equal("#101010", ItemLook.OnFence(design, fence, dark: true, FillChoice.Of("#101010", 1)).Fill);
+        Assert.Equal("#336699", ItemLook.OnFence(design, fence, dark: true).Fill);
     }
 
     [Fact]
@@ -166,9 +166,9 @@ public sealed class FenceLookTests
     {
         var design = new DesignState { CornerRadiusPx = 12 };
         var fence = new WidgetInstance { Id = "fence", Config = new FenceFake() };
-        Assert.Null(ItemLook.OnFence(design, fence).Radius);
+        Assert.Null(ItemLook.OnFence(design, fence, dark: true).Radius);
         fence.Background = FillChoice.Transparent();
-        Assert.Equal(12, ItemLook.OnFence(design, fence).Radius);
+        Assert.Equal(12, ItemLook.OnFence(design, fence, dark: true).Radius);
     }
 
     [Theory]
@@ -178,7 +178,7 @@ public sealed class FenceLookTests
     public void S20215_a_default_name_reads_on_a_background_that_covers_its_ground(string fill, double opacity, string text, bool covers)
     {
         var fence = new WidgetInstance { Id = "fence", Config = new FenceFake(), ItemBackground = FillChoice.Of(fill, opacity) };
-        var ink = ItemLook.OnFence(new DesignState(), fence);
+        var ink = ItemLook.OnFence(new DesignState(), fence, dark: true);
         Assert.Equal(text, ink.Text);
         Assert.Equal(covers, ink.Covers);
     }

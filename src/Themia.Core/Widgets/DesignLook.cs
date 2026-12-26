@@ -133,6 +133,21 @@ public static class DesignLook
         _ => null,
     };
 
+    /// <summary>[S-24344] What the theme fills an accent bar, ring or button with (<c>AccentFillColorDefault</c>) for the accent <paramref name="accent"/>.</summary>
+    public static RgbColor AccentFill(RgbColor accent, bool dark) => Shades(accent).ToArray()[dark ? Light2 : Dark1];
+
+    /// <summary>
+    /// [S-24344] The accent the widgets are drawn with in the mode, held to stand out from the card
+    /// (<see cref="ReadableColour.Accent"/>); null for Windows' own accent.
+    /// </summary>
+    public static RgbColor? Accent(DesignState design, bool dark)
+    {
+        ArgumentNullException.ThrowIfNull(design);
+        return HexColor.TryParse(design.AccentColours.Shared(dark), out var r, out var g, out var b)
+            ? ReadableColour.Accent(new RgbColor(r, g, b), Card(design.Background, dark, frosted: false).Colour ?? NeutralCard(dark), dark)
+            : null;
+    }
+
     /// <summary>Every key <see cref="AccentShade"/> knows, for the engine to recolour.</summary>
     public static IReadOnlyList<string> AccentBrushKeys { get; } =
     [
@@ -151,6 +166,15 @@ public static class DesignLook
     /// <summary>[S-2100] The default card's colour in light theme: a neutral near-white.</summary>
     public static readonly RgbColor LightCard = new(0xF9, 0xF9, 0xF9);
 
+    /// <summary>[S-2100] The default card's colour in the theme.</summary>
+    public static RgbColor NeutralCard(bool dark) => dark ? DarkCard : LightCard;
+
+    /// <summary>
+    /// [S-24350] Themia's neutral card as a choice of its own opacity: what the Cards slider sets where no colour was
+    /// picked. It is drawn as the default card is (<see cref="Card"/>), so it follows the mode and takes the accent's tint.
+    /// </summary>
+    public static ColourPair NeutralCards { get; } = new(HexColor.From(LightCard.R, LightCard.G, LightCard.B), HexColor.From(DarkCard.R, DarkCard.G, DarkCard.B));
+
     /// <summary>
     /// [S-2100] [S-2111] The default card's opacity: translucent over the blurred wallpaper (dark 72 %,
     /// light 78 %), and higher where no blurred picture lies under it (dark 88 %, light 90 %), so its
@@ -163,8 +187,8 @@ public static class DesignLook
     /// [S-823] [S-6563] [S-2100] What a card's fill is for its effective background choice
     /// (<see cref="FillChoice.Effective"/>): Default is Themia's neutral card for the theme
     /// (<see cref="DarkCard"/> or <see cref="LightCard"/>) at <see cref="DefaultCardOpacity"/>,
-    /// Transparent nothing, a colour exactly that colour at its opacity. A colour choice whose colour
-    /// does not parse (load validation never leaves one) is the default.
+    /// Transparent nothing, a colour that colour of the mode at its opacity, [S-24342] moved where the theme's text would
+    /// not read on it. A colour choice whose colour does not parse (load validation never leaves one) is the default.
     /// </summary>
     /// <param name="fill">The effective background choice.</param>
     /// <param name="dark">Whether the effective theme is dark.</param>
@@ -179,9 +203,11 @@ public static class DesignLook
         return fill.Kind switch
         {
             FillKind.Transparent => new CardFill(FillKind.Transparent, null, 0),
-            FillKind.Colour when HexColor.TryParse(fill.Colour, out var r, out var g, out var b)
-                => new CardFill(FillKind.Colour, new RgbColor(r, g, b), FillChoice.ClampOpacity(fill.Opacity)),
-            _ => new CardFill(FillKind.Default, dark ? DarkCard : LightCard, DefaultCardOpacity(dark, frosted)),
+            FillKind.Colour when fill.Colours.SameAs(NeutralCards)
+                => new CardFill(FillKind.Default, NeutralCard(dark), FillChoice.ClampOpacity(fill.Opacity)),
+            FillKind.Colour when HexColor.TryParse(fill.Colours.In(dark), out var r, out var g, out var b)
+                => new CardFill(FillKind.Colour, ReadableColour.Ground(new RgbColor(r, g, b), dark), FillChoice.ClampOpacity(fill.Opacity)),
+            _ => new CardFill(FillKind.Default, NeutralCard(dark), DefaultCardOpacity(dark, frosted)),
         };
     }
 
@@ -227,7 +253,7 @@ public static class DesignLook
     public static readonly BorderInk LightHairline = new(new RgbColor(0x00, 0x00, 0x00), null, 0.08);
 
     /// <summary>
-    /// [S-6481] [S-2102] The border's ink. A colour of the user's own is drawn exactly. With the
+    /// [S-6481] [S-2102] The border's ink. A colour of the user's own is drawn exactly, the mode's ([S-24340]). With the
     /// theme's colour, a solid line of up to 1px is Themia's hairline (<see cref="DarkHairline"/>,
     /// <see cref="LightHairline"/>; Fluent's <c>CardStrokeColorDefault</c> is a black line in both
     /// themes, darker than a dark card and so no edge on one); a heavier or a dashed or dotted line
@@ -235,9 +261,10 @@ public static class DesignLook
     /// read exactly like no border at all. The opacity is not part of the ink: it stays the line's own,
     /// so it fades without swapping.
     /// </summary>
-    public static BorderInk Ink(BorderLook border, string? colourHex, bool dark)
+    public static BorderInk Ink(BorderLook border, ColourPair colours, bool dark)
     {
-        if (HexColor.TryParse(colourHex, out var r, out var g, out var b))
+        ArgumentNullException.ThrowIfNull(colours);
+        if (HexColor.TryParse(colours.In(dark), out var r, out var g, out var b))
         {
             return new BorderInk(new RgbColor(r, g, b), null);
         }

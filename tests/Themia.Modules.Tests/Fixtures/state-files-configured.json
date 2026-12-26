@@ -10,15 +10,24 @@
           "id": "w00",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "folder",
@@ -56,15 +65,24 @@
           "id": "w01",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "folder",
@@ -101,15 +119,24 @@
           "id": "w02",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "folder",
@@ -142,15 +169,24 @@
           "id": "w03",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "recentFiles",
@@ -184,15 +220,24 @@
           "id": "w04",
           "background": {
             "kind": "Transparent",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "desktopItem",
@@ -238,15 +283,24 @@
           "id": "w05",
           "background": {
             "kind": "Transparent",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "desktopItem",
@@ -263,15 +317,24 @@
           "id": "w06",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "videoStream",
@@ -293,15 +356,24 @@
           "id": "w07",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "videoStream",
@@ -323,15 +395,24 @@
           "id": "w08",
           "background": {
             "kind": "Transparent",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "desktopItem",
@@ -426,20 +507,35 @@
     "cornerRadiusPx": 4,
     "background": {
       "kind": "Default",
-      "colour": "",
+      "colours": {
+        "light": "",
+        "dark": ""
+      },
       "opacity": 1
     },
     "blurBehind": true,
     "itemBackground": {
       "kind": "Default",
-      "colour": "",
+      "colours": {
+        "light": "",
+        "dark": ""
+      },
       "opacity": 1
     },
-    "itemTextColor": "",
-    "primaryColor": "",
+    "itemTextColours": {
+      "light": "",
+      "dark": ""
+    },
+    "accentColours": {
+      "light": "",
+      "dark": ""
+    },
     "borderStyle": "Solid",
     "borderWidthPx": 1,
-    "borderColor": "",
+    "borderColours": {
+      "light": "",
+      "dark": ""
+    },
     "borderOpacity": 1,
     "introAnimation": "Scale",
     "introAnimationMs": 500,

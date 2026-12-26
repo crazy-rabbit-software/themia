@@ -11,16 +11,25 @@
           "id": "w-clock",
           "background": {
             "kind": "Colour",
-            "colour": "#102030",
+            "colours": {
+              "light": "#102030",
+              "dark": "#102030"
+            },
             "opacity": 0.5
           },
           "backgroundImage": "C:\\walls\\lake.png",
           "itemBackground": {
             "kind": "Colour",
-            "colour": "#405060",
+            "colours": {
+              "light": "#405060",
+              "dark": "#405060"
+            },
             "opacity": 0.7
           },
-          "itemTextColor": "#708090",
+          "itemTextColours": {
+            "light": "#708090",
+            "dark": "#708090"
+          },
           "scale": 1.5,
           "align": "Center",
           "config": {
@@ -36,15 +45,24 @@
           "id": "w-note",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "notes",
@@ -107,20 +125,35 @@
     "cornerRadiusPx": 8,
     "background": {
       "kind": "Default",
-      "colour": "",
+      "colours": {
+        "light": "",
+        "dark": ""
+      },
       "opacity": 1
     },
     "blurBehind": true,
     "itemBackground": {
       "kind": "Default",
-      "colour": "",
+      "colours": {
+        "light": "",
+        "dark": ""
+      },
       "opacity": 1
     },
-    "itemTextColor": "",
-    "primaryColor": "",
+    "itemTextColours": {
+      "light": "",
+      "dark": ""
+    },
+    "accentColours": {
+      "light": "",
+      "dark": ""
+    },
     "borderStyle": "Solid",
     "borderWidthPx": 1,
-    "borderColor": "",
+    "borderColours": {
+      "light": "",
+      "dark": ""
+    },
     "borderOpacity": 1,
     "introAnimation": "Scale",
     "introAnimationMs": 500,

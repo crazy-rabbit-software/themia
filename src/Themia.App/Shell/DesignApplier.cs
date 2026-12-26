@@ -119,7 +119,7 @@ internal static class DesignApplier
                 _ => SystemIsDark(),
             };
 
-            var shades = AccentFor(design.PrimaryColor);
+            var shades = AccentFor(design, dark);
             var accentKey = string.Join(',', shades.Select(c => c.ToString()));
 
             var accentChanged = !_applied || accentKey != _accentKey;
@@ -178,7 +178,7 @@ internal static class DesignApplier
             FamilyMotion.Set(design.SmoothGraphs && design.Animations);
 
             // [S-6510] The app-wide item layer, for an item painted before it stands in a card.
-            Widgets.ItemPalette.App.Apply(design.ItemBackground ?? new FillChoice(), ItemLook.TextColour(design, null), dark, _tokens);
+            Widgets.ItemPalette.App.Apply(design.ItemBackground ?? new FillChoice(), ItemLook.TextColour(design, null, dark), dark, _tokens);
 
             var fontName = DesignLook.FontFamilyName(design.FontFamily);
             if (!string.Equals(fontName, _fontName, StringComparison.Ordinal) || (fontName is not null && ContentFont is null))
@@ -435,11 +435,11 @@ internal static class DesignApplier
     // -----------------------------------------------------------------------------------------
 
     /// <summary>The seven shades: the user's override derived in Core, or Windows' own.</summary>
-    private static Color[] AccentFor(string? hex)
+    private static Color[] AccentFor(DesignState design, bool dark)
     {
-        if (HexColor.TryParse(hex, out var r, out var g, out var b))
+        if (DesignLook.Accent(design, dark) is { } accent)
         {
-            return [.. DesignLook.Shades(new RgbColor(r, g, b)).ToArray().Select(c => HexBrush.Colour(new RgbColor(c.R, c.G, c.B)))];
+            return [.. DesignLook.Shades(accent).ToArray().Select(c => HexBrush.Colour(new RgbColor(c.R, c.G, c.B)))];
         }
 
         return SystemShades();

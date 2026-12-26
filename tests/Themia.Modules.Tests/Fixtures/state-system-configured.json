@@ -9,15 +9,24 @@
           "id": "w00",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "cpu",
@@ -35,15 +44,24 @@
           "id": "w01",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "memory",
@@ -61,15 +79,24 @@
           "id": "w02",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "battery",
@@ -87,15 +114,24 @@
           "id": "w03",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "disk",
@@ -115,15 +151,24 @@
           "id": "w04",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "network",
@@ -141,15 +186,24 @@
           "id": "w05",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "ping",
@@ -168,15 +222,24 @@
           "id": "w06",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "gpu",
@@ -195,15 +258,24 @@
           "id": "w07-cpuUptime",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "cpuUptime"
@@ -213,15 +285,24 @@
           "id": "w07-cpuSpeed",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "cpuSpeed"
@@ -231,15 +312,24 @@
           "id": "w08-memoryPageFile",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "memoryPageFile"
@@ -249,15 +339,24 @@
           "id": "w08-memoryAvailable",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "memoryAvailable"
@@ -267,15 +366,24 @@
           "id": "w09",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "topProcesses",
@@ -294,15 +402,24 @@
           "id": "w10-networkPublicAddress",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "networkPublicAddress"
@@ -312,15 +429,24 @@
           "id": "w10-networkLocalAddress",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "networkLocalAddress"
@@ -330,15 +456,24 @@
           "id": "w11-batteryCycles",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "batteryCycles"
@@ -348,15 +483,24 @@
           "id": "w12-pingLoss",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "pingLoss",
@@ -368,15 +512,24 @@
           "id": "w12-pingAverage",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "pingAverage",
@@ -388,15 +541,24 @@
           "id": "w13-gpuTemperature",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "gpuTemperature",
@@ -407,15 +569,24 @@
           "id": "w14",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "drive",
@@ -433,15 +604,24 @@
           "id": "w15",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "drives",
@@ -462,15 +642,24 @@
           "id": "w16",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "brightness",
@@ -488,15 +677,24 @@
           "id": "w17",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "mixer",
@@ -522,15 +720,24 @@
           "id": "w18",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "volume",
@@ -550,15 +757,24 @@
           "id": "w19",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "music",
@@ -578,15 +794,24 @@
           "id": "w20",
           "background": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
           "itemBackground": {
             "kind": "Default",
-            "colour": "",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
             "opacity": 1
           },
-          "itemTextColor": "",
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
           "scale": 1,
           "config": {
             "kind": "audioVisualizer",
@@ -796,20 +1021,35 @@
     "cornerRadiusPx": 4,
     "background": {
       "kind": "Default",
-      "colour": "",
+      "colours": {
+        "light": "",
+        "dark": ""
+      },
       "opacity": 1
     },
     "blurBehind": true,
     "itemBackground": {
       "kind": "Default",
-      "colour": "",
+      "colours": {
+        "light": "",
+        "dark": ""
+      },
       "opacity": 1
     },
-    "itemTextColor": "",
-    "primaryColor": "",
+    "itemTextColours": {
+      "light": "",
+      "dark": ""
+    },
+    "accentColours": {
+      "light": "",
+      "dark": ""
+    },
     "borderStyle": "Solid",
     "borderWidthPx": 1,
-    "borderColor": "",
+    "borderColours": {
+      "light": "",
+      "dark": ""
+    },
     "borderOpacity": 1,
     "introAnimation": "Scale",
     "introAnimationMs": 500,

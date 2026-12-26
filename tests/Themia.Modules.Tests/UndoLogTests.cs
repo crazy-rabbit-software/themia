@@ -166,7 +166,7 @@ public sealed class UndoLogTests
         var (state, view, clock) = Desk();
         clock.Scale = 1.5;
         clock.ItemBackground = FillChoice.Of("#336699", 0.8);
-        clock.ItemTextColor = "#FFEEDD";
+        clock.ItemTextColours = ColourPair.Of("#FFEEDD");
         clock.Align = ContentAlign.Center;
         var history = new LayoutHistory(state);
 
@@ -177,7 +177,7 @@ public sealed class UndoLogTests
         var back = Assert.Single(state.Views[0].Widgets, w => w.Id == clock.Id);
         Assert.Equal(1.5, back.Scale);
         Assert.True(back.ItemBackground.SameAs(FillChoice.Of("#336699", 0.8)));
-        Assert.Equal("#FFEEDD", back.ItemTextColor);
+        Assert.Equal("#FFEEDD", back.ItemTextColours.Dark);
         Assert.Equal(ContentAlign.Center, back.Align);
     }
 

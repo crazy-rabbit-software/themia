@@ -51,8 +51,8 @@ public sealed class ItemKindsHostTests
         Assert.Equal(FillKind.Default, view.Widgets[0].ItemBackground.Kind);
 
         // The item text is the items' too: none to colour.
-        Assert.Equal(0, QuickSet.SetItemTextColor(view, ["w0"], "#FFFFFF"));
-        Assert.Equal(string.Empty, view.Widgets[0].ItemTextColor);
+        Assert.Equal(0, QuickSet.SetItemText(view, ["w0"], ColourPair.Of("#FFFFFF")));
+        Assert.Equal(string.Empty, view.Widgets[0].ItemTextColours.Dark);
     }
 
     [Fact]
@@ -116,22 +116,22 @@ public sealed class ItemKindsHostTests
         var offer = QuickSet.For(state, selection, view.Id);
         Assert.True(offer.HasItems);
         Assert.False(offer.HasItemText);
-        Assert.Equal(0, QuickSet.SetItemTextColor(view, ["w0"], "#FFFFFF"));
-        Assert.Equal(string.Empty, view.Widgets[0].ItemTextColor);
+        Assert.Equal(0, QuickSet.SetItemText(view, ["w0"], ColourPair.Of("#FFFFFF")));
+        Assert.Equal(string.Empty, view.Widgets[0].ItemTextColours.Dark);
     }
 
     [Fact]
     public void S6574_a_mixed_selection_offers_the_text_colour_for_the_widgets_whose_items_carry_text()
     {
         var (state, view, selection) = Selected(new WidgetId("music"), new WidgetId("tasks"));
-        view.Widgets[1].ItemTextColor = "#123456";
+        view.Widgets[1].ItemTextColours = ColourPair.Of("#123456");
 
         var offer = QuickSet.For(state, selection, view.Id);
         Assert.True(offer.HasItemText);
-        Assert.Equal("#123456", offer.ItemText);
+        Assert.Equal("#123456", offer.ItemText!.Dark);
 
-        Assert.Equal(1, QuickSet.SetItemTextColor(view, ["w0", "w1"], "#FFFFFF"));
-        Assert.Equal(string.Empty, view.Widgets[0].ItemTextColor);
-        Assert.Equal("#FFFFFF", view.Widgets[1].ItemTextColor);
+        Assert.Equal(1, QuickSet.SetItemText(view, ["w0", "w1"], ColourPair.Of("#FFFFFF")));
+        Assert.Equal(string.Empty, view.Widgets[0].ItemTextColours.Dark);
+        Assert.Equal("#FFFFFF", view.Widgets[1].ItemTextColours.Dark);
     }
 }

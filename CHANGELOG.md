@@ -15,6 +15,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Where widgets are paused and you can see the desktop, a small line says so, for example while you present.
 - Settings, Data: Themia says what it does with your data. It never collects usage data and never sends any data to us.
 - The processor temperature is read from LibreHardwareMonitor too, beside Core Temp and HWiNFO: turn on Options, Remote web server, Run in that program.
+- Every style has a light and a dark side. The widgets follow the mode of Windows with any style, unless you pick Light or Dark yourself.
+- A colour you pick is for the mode you see. The other mode gets a matching one until you pick that too.
+
 - Add icon shows each type of icon in a column of its own, side by side.
 - Add icon is one page: the desktop icons not on the view stand first, with their number, beside everything of this PC. Drop desktop icons anywhere on it to take them off the view.
 - In Add widget and Add icon, a click takes a widget or an icon: it follows the pointer, and the next click places it. Escape gives it up. Dragging works as before.
@@ -245,6 +248,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Themia works behind a company proxy that asks for your Windows sign-in.
 - Appointments of CalDAV calendars in places that changed their clock rules, such as Alberta, no longer stand an hour late.
 - The clock shows the right time for cities in Alberta, British Columbia and Manitoba after their change of rules.
+- Text is readable with every style and every colour, in light and in dark mode. Midnight in light mode was black on black, Paper in dark mode white on white.
 - Add a view shows real pictures of the views it offers; it stayed on an icon.
 - A right-click menu is never see-through for a moment when it opens; its ground is there from the start.
 - What is in a fence follows at every step while you resize the fence, not only when you let go.

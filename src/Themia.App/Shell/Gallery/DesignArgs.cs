@@ -24,7 +24,7 @@ internal static class DesignArgs
             }
         }
 
-        // The render's --theme wins over a preset's own, so one look can be drawn in both.
+        // [S-24345] No look sets the mode: the render's --theme does.
         if (theme != AppTheme.System)
         {
             design.Theme = theme;
