@@ -1,5 +1,5 @@
 {
   "shell.appearance.replaceLook.title": "Palitan ang iyong pasadyang hitsura?",
-  "shell.appearance.replaceLook.body": "Papalitan ng {preset} ang iyong tema, mga kulay, font, border, mga sulok at espasyo. Mananatili ang laki ng text, scale ng widget at mga animation.",
+  "shell.appearance.replaceLook.body": "Papalitan ng {preset} ang iyong mga kulay, font, border at mga sulok. Mananatili ang mode, laki ng text at mga animation.",
   "shell.appearance.replaceLook.action": "Palitan"
 }

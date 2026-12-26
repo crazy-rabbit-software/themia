@@ -1,5 +1,5 @@
 {
   "shell.appearance.replaceLook.title": "ظاهر سفارشی شما جایگزین شود؟",
-  "shell.appearance.replaceLook.body": "{preset} زمینه، رنگ‌ها، قلم، حاشیه، گوشه‌ها و فاصله‌گذاری را جایگزین می‌کند. اندازه متن، مقیاس ویجت‌ها و پویانمایی‌ها همان‌طور می‌مانند.",
+  "shell.appearance.replaceLook.body": "{preset} رنگ‌ها، قلم، حاشیه و گوشه‌ها را جایگزین می‌کند. حالت، اندازه متن و پویانمایی‌ها همان‌طور می‌مانند.",
   "shell.appearance.replaceLook.action": "جایگزینی"
 }

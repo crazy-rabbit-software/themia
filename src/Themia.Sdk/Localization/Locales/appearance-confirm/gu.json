@@ -1,5 +1,5 @@
 {
   "shell.appearance.replaceLook.title": "તમારો કસ્ટમ દેખાવ બદલીએ?",
-  "shell.appearance.replaceLook.body": "{preset} તમારી થીમ, રંગો, ફોન્ટ, બૉર્ડર, ખૂણા અને અંતર બદલી નાખશે. ટેક્સ્ટનું કદ, વિજેટ સ્કેલ અને ઍનિમેશન જેમ છે તેમ રહેશે.",
+  "shell.appearance.replaceLook.body": "{preset} તમારા રંગો, ફોન્ટ, બૉર્ડર અને ખૂણા બદલી નાખશે. મોડ, ટેક્સ્ટનું કદ અને ઍનિમેશન જેમ છે તેમ રહેશે.",
   "shell.appearance.replaceLook.action": "બદલો"
 }
