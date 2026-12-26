@@ -52,12 +52,6 @@ internal sealed class ClockBoxes
         var text = string.Concat(plan.Lines.SelectMany(l => l.Runs).Select(r => r.Text));
         var parts = 0;
         void Has(bool said, int flag) => parts |= said ? flag : 0;
-        if (plan.Look == ClockShown.Dial)
-        {
-            Has(text.Contains("10:42", StringComparison.Ordinal), 32);
-            Has(says.Meridiem is not null && text.Contains("AM", StringComparison.Ordinal), 1);
-        }
-
         if (plan.Look is ClockShown.Figures or ClockShown.Leaves)
         {
             Has(says.Meridiem is not null && text.Contains("AM", StringComparison.Ordinal), 1);
@@ -306,31 +300,20 @@ public sealed class ClockAnalogBoxTests(ClockShelf shelf) : ClockBoxTests(shelf,
                 where plan.Dial is { } dial && plan.Lines.Count == 0 && Math.Abs((2 * dial.X) + dial.Side - width) > 1
                 select $"{width}x{height}: {plan.Dial!.Value.X} + {plan.Dial.Value.Side}");
 
+    /// <summary>[S-24341] (owner, 2026-12-26: "for the analog clock it should not show the time as text").</summary>
     [Theory]
     [InlineData(true, false)]
     [InlineData(true, true)]
     [InlineData(false, false)]
     [InlineData(false, true)]
-    public void S21473_a_dial_has_the_time_wherever_there_is_room_and_never_loses_it_again(bool twelve, bool city)
-    {
-        var boxes = Boxes(twelve, false, city);
-        ClockPlan At(double w, double h) => ClockPlanTests.Lay("analog", ClockPlanTests.Says(twelve, false, city), w, h, false);
-        static bool Told(ClockPlan plan) => plan.Lines.Any(l => l.Part == "time");
-        BoxWalk.Contain(boxes.Name, boxes.Sides, (w, h) => boxes.At(w, h) is { Look: ClockShown.Dial } plan && Told(plan) ? ["the time in figures"] : []);
-        foreach (var (w, h) in new[] { (180, 60), (180, 80), (200, 120), (240, 160), (300, 200), (400, 400), (800, 800), (120, 240), (150, 300) })
-        {
-            Assert.True(Told(At(w, h)), $"{w}x{h}");
-        }
+    public void S24341_an_analog_clock_is_a_dial_in_every_card_and_never_writes_the_time(bool seconds, bool city)
+        => None(from b in Boxes(true, seconds, city).All
+                where b.Plan.Look != ClockShown.Dial || b.Plan.Lines.Any(l => l.Part is not ("city" or "relation") || l.Runs.Any(r => r.Text.Contains("10:42", StringComparison.Ordinal) || r.Text.Contains("AM", StringComparison.Ordinal)))
+                select $"{b.Width}x{b.Height}: {b.Plan.Look} {string.Join(", ", b.Plan.Lines.Select(l => l.Part))}");
 
-        foreach (var side in new[] { 400, 800 })
-        {
-            var plan = At(side, side);
-            Assert.True(plan.Lines[0].Y > plan.Dial!.Value.Y + plan.Dial.Value.Side, $"{side}: beside");
-        }
-
-        Assert.All(boxes.All.Where(b => b.Plan.Dial is not null && Told(b.Plan)), b => Assert.True(b.Plan.Dial!.Value.Side >= 48, $"{b.Width}x{b.Height}: {b.Plan.Dial.Value.Side}"));
-        None(from p in boxes.Pairs
-             where p.Now.Dial is not null && Told(p.Now) && Told(p.Was) && p.Was.Look == ClockShown.Dial && p.Was.Lines[0].Step.FontSize > p.Now.Lines[0].Step.FontSize
-             select $"{p.Box}: figures smaller");
-    }
+    [Fact]
+    public void S24341_a_dial_alone_fills_its_card()
+        => None(from b in Boxes(true, false, false).All
+                where b.Width >= 60 && b.Height >= 60 && b.Plan.Dial!.Value.Side < Math.Min(b.Width, b.Height) - 24
+                select $"{b.Width}x{b.Height}: {b.Plan.Dial!.Value.Side}");
 }
