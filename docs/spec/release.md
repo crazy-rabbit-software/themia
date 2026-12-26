@@ -201,7 +201,8 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
 
 Owner, 2026-12-26: "there should just be an add a view button, not the previews yet, then it should go into add view mode where the topmenu is hidden and on the bottom there
 comes up a selector of the different premade views and also hte empy one. a horizontal selector, when you click it previews it on your screen, then there is also an add button to
-add them." And: "the icons / desktop folder contents should also always be placed on the previews / final added view as well, all of them."
+add them." And: "the icons / desktop folder contents should also always be placed on the previews / final added view as well, all of them." Later that day: "the add view
+previews should not show the desktop icons anyways. but after placement they should be there" ([S-24440]).
 
 - **[S-24390]** **One button leads into a mode.** The Views page ends with **Add a view**, a button and nothing more; a way in from outside (`RequestSettings("views/add")`) does
   the same and turns edit mode on. The page closes, the edit bar slides away as it does while a widget is moved ([S-23581]) with the grid, the marks and the view bar, and the bar
@@ -224,13 +225,15 @@ add them." And: "the icons / desktop folder contents should also always be place
 - **[S-24397]** Where that is not enough, all of them stand in one fence, **Desktop**, in the largest free room beside the widgets, and it scrolls. Nothing is left out and nothing
   waits unplaced.
 - **[S-24398]** **Shown for real.** The view stands on the whole display over the user's own wallpaper and in their own look, their own widgets out of sight: real cards on their
-  samples on a preview's host, the icons the real ones. Nothing of it is stored, synced, asked of a service or undoable, no file is touched, and a click on it does nothing. A
+  samples on a preview's host. Nothing of it is stored, synced, asked of a service or undoable, no file is touched, and a click on it does nothing. A
   click on a tile takes the last one down and builds this one a few cards a frame, in the user's own view-change animation from the click ([S-23502], [S-23510]; none where Windows'
   animations are off). First cards within 300 ms (`--check add-view --times`). What a preview built goes with it.
 - **[S-24399]** **Add** puts the very view shown at the end of the views and shows it there, one undo step; edit mode goes on with its bar back. The real cards are built behind the
   preview and take its place when they stand. Past the free limit nothing happens but the notice that says why ([S-1065]), over the bar, and the mode stays. **Cancel**, Escape,
   leaving edit mode, opening a page or a gallery, a widget carried on any display, a full-screen app and a display that goes all end it: the view and the state from before, byte for
   byte. An item that comes or goes, another size, look, icon size or language meanwhile: the preview is made again in place.
+- **[S-24440]** **The preview shows the widgets alone**: no desktop icon, and no fence, which would hold them. They are on the view all the same ([S-24394]) and there once it is
+  added. The widgets stand from the start in the size and at the place they have beside the icons, made smaller where the icons need the room ([S-24396]): on Add not one moves.
 
 ## Version notes (VERSIONS)
 

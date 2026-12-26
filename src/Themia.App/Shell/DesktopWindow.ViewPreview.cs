@@ -11,14 +11,15 @@ using Themia.Core.Widgets;
 
 namespace Themia.App.Shell;
 
-/// <summary>[S-24394] [S-24398] A view that is in no state, shown on this display as it will stand once added.</summary>
+/// <summary>[S-24394] [S-24398] A view that is in no state, its widgets shown on this display as they will stand once it is added.</summary>
 internal sealed partial class DesktopWindow
 {
     /// <summary>
-    /// [S-24398] One view of add-view mode on the display: every widget a real card on its sample, every desktop icon the real one, each
+    /// [S-24398] One view of add-view mode on the display: every widget a real card on its sample
     /// where the view has it, in the user's own look over the wallpaper. Its cards stand on a preview's host, so nothing of it
     /// is stored, synced or clickable. Built as a view switch is: a few cards a frame in the order the wave reaches them
-    /// ([S-23502]), the wave from the press that chose it ([S-23510]). Everything it built goes with <see cref="Dispose"/>.
+    /// ([S-23502]), the wave from the press that chose it ([S-23510]). [S-24440] The desktop's icons and a fence, which holds them, are
+    /// on the view and not shown: they come with Add. Everything it built goes with <see cref="Dispose"/>.
     /// </summary>
     private sealed class ViewPreview : IDisposable
     {
@@ -48,7 +49,7 @@ internal sealed partial class DesktopWindow
             _screen = on.OwnMetrics;
             _host = new Host(ticker, on.WindowsBackdrop, _screen) { Design = on.Design, Samples = samples };
             var layout = view.Arrangement;
-            var hidden = on._host.FenceHidden(layout, _screen);
+            var hidden = layout.Widgets.Where(w => IsDesk(w.Config)).Select(w => w.Id).ToHashSet(StringComparer.Ordinal);
             _order = Order(on, layout);
             _plan = on.PlanIntro(layout, from ?? IntroWave.Fixed, _screen, hidden);
             _build = new FrameBuild<WidgetInstance>(BuildOne, OnSlice);
@@ -66,6 +67,9 @@ internal sealed partial class DesktopWindow
 
             _build.Start(shown);
         }
+
+        /// <summary>[S-24440] What stands for the desktop's own items: an icon, or a fence of them.</summary>
+        private static bool IsDesk(WidgetConfig config) => config is IDesktopItemConfig or IHoldsDesktopItems;
 
         public ViewState View { get; }
 
@@ -156,9 +160,8 @@ internal sealed partial class DesktopWindow
                 var scale = _on.ContentScale(model);
                 card.ApplyContentScale(scale);
 
-                // As PositionCard: an icon a fence holds in the box the fence laid it, the rest fitted to their sizing.
-                var limits = model.Config is IDesktopItemConfig { HeldLook: not null } ? null : card.Limits;
-                var rect = FenceCells.Painted(model.Rect, limits, model.Config, _screen, scale);
+                // As PositionCard.
+                var rect = FenceCells.Painted(model.Rect, card.Limits, model.Config, _screen, scale);
                 card.SetLiveRect(rect);
                 var cell = GridGeometry.PaintedCell(rect, _screen, _on.RasterScale);
                 Canvas.SetLeft(card, cell.X);
@@ -193,11 +196,9 @@ internal sealed partial class DesktopWindow
                 _show?.Stop();
             }
 
-            // The icons and what a fence holds are the desktop's own, never a sample.
-            var sampled = built.Where(c => c.Model.Config is not (IDesktopItemConfig or IHoldsDesktopItems)).ToList();
-            if (sampled.Count > 0)
+            if (built.Count > 0)
             {
-                _ = SampleCards.ShowAsync(sampled, () => _gone, Scope);
+                _ = SampleCards.ShowAsync(built, () => _gone, Scope);
             }
 
             _on.RescueLayout();
