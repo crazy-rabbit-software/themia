@@ -382,6 +382,10 @@ public sealed class BoardTests
             Assert.Equal(list.Days[i] != list.Days[i - 1], list.Items[i].Heading is not null);
         }
 
+        // [S-24326] "Tomorrow" has its date beside it; a later day is its date already.
+        var headings = list.Items.Select((item, i) => (item.Heading, Day: list.Days[i])).Where(h => h.Heading is not null).ToList();
+        Assert.All(headings, h => Assert.Equal(h.Day == Today.AddDays(1), h.Heading!.Unit.Length > 0));
+
         Assert.Equal(list.Items.Count, list.Items.Select(i => i.Id).Distinct().Count());
         Assert.All(list.Items, i => Assert.NotNull(i.Event));
         Assert.Empty(Listed(Facts([], born: false)).Items);

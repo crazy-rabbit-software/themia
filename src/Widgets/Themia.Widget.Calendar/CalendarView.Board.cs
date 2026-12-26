@@ -192,7 +192,7 @@ internal sealed partial class CalendarView
     private IReadOnlyList<EventLine> ComingLines(BoardFacts facts)
     {
         var agenda = _config as CalendarAgendaConfig ?? new CalendarAgendaConfig();
-        return EventRows.Lines(facts.Events, facts.Birthdays, facts.Today, facts.Today.AddDays(agenda.EffectiveAgendaDays - 1), facts.Scope, new EventListing(), agenda.EffectiveAgendaCount);
+        return EventRows.Lines(facts.Events, facts.Birthdays, facts.Today, facts.Today.AddDays(agenda.EffectiveAgendaDays - 1), facts.Scope, new EventListing(EachDay: true), agenda.EffectiveAgendaCount);
     }
 
     private FrameworkElement ElementOf(BoardPart part, BoardFacts facts, HashSet<object> blocks)

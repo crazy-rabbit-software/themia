@@ -645,7 +645,7 @@ What every widget about the user's time says and draws alike (WR-170, WR-171). O
   quiet, never next.
 - **[S-21871]** **Lines of a list of events** (`EventRows.Lines`): a day's heading ("Tomorrow", its date, "3 events · 1h 15m"), its events by start,
   today's free time between them as quiet lines that are no items, then its entries of whole days and birthdays; an event over several days
-  stands once, on the first of its days shown; a day with nothing has no heading.
+  stands once, on the first of its days shown (the agenda alone lists it under each day it covers with that day's part, `EventListing.EachDay`, [S-571]); a day with nothing has no heading.
 - **[S-21872]** **Where a row's facts stand** (`EventRowLayout`, `EventRowView`): 12, the time column, the calendar's colour 2 wide, the text, 12. 30
   high one line, 40 also the end and where, 60 also the length and who. The state never changes the height. **What a row shows is decided by its width and height**,
   so every row of a list with a link and a name of the held measure has its Join, at the same place, and every name starts at one x. **Only for its name does a row give something up**: before the name is cut the place leaves its
