@@ -57,7 +57,7 @@ internal abstract class LiveNetwork(IWidgetHost host) : LiveThing(host)
         _course = id is not null && Host.System is { } hub ? (id, hub.WatchSeries(new SeriesInterest(FeedKey.Create(SystemSource.Network), id), static _ => { })) : null;
     }
 
-    /// <summary>The adapter's last minute, its uploads on its downloads in the second shade, as the adapters' list draws it.</summary>
+    /// <summary>The adapter's newest updates, its uploads on its downloads in the second shade, as the adapters' list draws it.</summary>
     private ItemGraph Course => !Host.ShowsThisPc ? SampleCourse
         : _course is { } course ? DeskThingTile.Course(course.Watch.History(DeskThingTile.GraphSlots), course.Watch.Added) : ItemGraph.Empty;
 

@@ -1521,7 +1521,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   figure stay. Beside, in a card narrower than its cells, the picture is 32, then 16 (a person's leaves), where the words would keep less than 96. Tests `ListItemTests.S21604_`, `RowNarrowTests.S21604_`.
   Icon only is offered where the picture says enough (people, files). A glyph stands as itself, no disc.
 - **[S-22700]** **The list types that draw what an item measures** (owner, 2026-12-25, WR-193; `ItemShares`, pure): Cells with bar, One line, Standing
-  bar first and Columns draw an item's share, Chart beside the name and Charts side by side its last minute. A kind offers those that suit it
+  bar first and Columns draw an item's share, Chart beside the name and Charts side by side its newest updates, a minute at most ([S-24120]). A kind offers those that suit it
   (`IItemListLayout.Kinds`). No item has a ground of its own on a card.
 - **[S-22701]** **Their heights**: a cell 70, a line 30, a row with a standing bar or a graph 46; columns and side-by-side graphs are as high as the card.
 - **[S-22702]** **Side by side** (`Fit`, `Slot`): as many as keep their least (a cell or graph 82 with 12 between, a column 36 with 8 between), never more
@@ -1678,7 +1678,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
   ([S-20103]), its scale `ItemGraphScale` (Fixed Low..High, a rate's Peak never under High, a price's own Values
   range), its colour role, the span's slots and how many values the series ever had); its chart is the one chart's
   ([S-6750]) area line, Simple, no words (`ItemGraphs.Model`): the newest at the right edge, a history still filling
-  growing in from the right, a span longer than the plot's slots folded (a rate's peak, else the mean, [S-1121]), a gap
+  growing in from the right, a given series longer than the plot's slots folded (a rate's peak, else the mean, [S-1121]), a live
+  one its newest updates, a slot each ([S-24120]), a gap
   left out, under two values the plot at its baseline (WR-10); columns (the bars chart) stand on their slots from side
   to side, clear of the card's round corners ([S-20741]), each whole (`ChartPlot.BarX`; the chart stands a column
   against the edge rather than cut it). Where it stands is `ItemGraphAt`: **Behind** the item, the card's box edge to

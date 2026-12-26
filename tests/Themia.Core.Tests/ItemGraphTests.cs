@@ -177,7 +177,7 @@ public sealed class ItemGraphTests
         // The two peak at different moments of a slot: the column is the highest total, not the two peaks' sum.
         var total = Enumerable.Range(0, 600).Select(_ => 100.0).ToArray();
         var second = Enumerable.Range(0, 600).Select(i => i % 2 == 0 ? 90.0 : 10.0).ToArray();
-        var folded = ItemGraphs.Model(new ItemGraph(total, second, 0, 1, ItemGraphScale.Peak, Slots: 600, Added: 600, Type: ChartType.Bars), 100);
+        var folded = ItemGraphs.Model(new ItemGraph(total, second, 0, 1, ItemGraphScale.Peak, Slots: 600, Type: ChartType.Bars), 100);
         Assert.Equal(100, folded.High);
         Assert.All(folded.Second, s => Assert.Equal(100, s.Value));
         Assert.All(folded.Series, s => Assert.Equal(90, s.Value));
@@ -204,7 +204,7 @@ public sealed class ItemGraphTests
     {
         // 600 values on a plot of 100 DIPs: two DIPs a slot at least, so neighbours fold; a rate keeps its peak.
         var values = Enumerable.Range(0, 600).Select(i => i == 599 ? 1000.0 : 1.0).ToArray();
-        var model = ItemGraphs.Model(new ItemGraph(values, null, 0, 1, ItemGraphScale.Peak, Slots: 600, Added: 600), 100);
+        var model = ItemGraphs.Model(new ItemGraph(values, null, 0, 1, ItemGraphScale.Peak, Slots: 600), 100);
         Assert.True(model.Series.Count <= 50, $"{model.Series.Count} slots on 100 DIPs");
         Assert.Equal(1000, model.Series.Max(s => s.Value));
     }

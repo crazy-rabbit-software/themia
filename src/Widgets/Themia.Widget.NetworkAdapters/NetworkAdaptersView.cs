@@ -204,7 +204,7 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         _small.Show(AdapterFace.Of(locale, adapters, style));
     }
 
-    /// <summary>[S-22174] An adapter's last minute, its downloads and its uploads on them in the second shade; null while its list type draws none.</summary>
+    /// <summary>[S-22174] An adapter's newest updates, its downloads and its uploads on them in the second shade; null while its list type draws none.</summary>
     private ItemGraph? CourseOf(InterfaceRate adapter)
     {
         if (!_config.Charts || _host.System is not { } hub)
