@@ -76,6 +76,8 @@ host's prober, the JSON context), `PingWindow.cs` (the window's statistics), `Pi
 - **[S-22342]** **The span** is what the probes held cover, in whole minutes, the rest cut ("last 5m"), under one in seconds
   ("last 50s"): never more than there is.
 - **[S-22343]** **The graph** is the window's probes on their own peak (1 ms at least); a lost probe is a gap. Test `PingCardsTests.S22343_`.
+- **[S-24121]** **Its bars and its line are the probes themselves**, one each, as the ping meter's ([S-22604]), and move on with every probe
+  ([S-24120]). Its field stood empty on every card: its span handed over no readings. Test `PingCardsTests.S24121_`.
 - **[S-22344]** **Packet loss and pings answered**: nothing lost says so ("60 of 60 answered", "none lost"). A loss has
   its level ("3 lost", caution, critical from 5 %). Neither has a graph. Tests `PingCardsTests.S22344_`.
 - **[S-22347]** Every card holds the one card's rules in every box, state and language; every number is the app's formatters', and a

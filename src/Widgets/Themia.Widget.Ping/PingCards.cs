@@ -134,6 +134,9 @@ internal static class PingCards
         var highest = peak < 0 ? double.NaN : values[peak];
         var span = new MeterSpan(size * SystemCadence.PingSeconds, values, values, added - 1)
         {
+            // [S-24121] What the bars and the line are drawn from, each probe one.
+            Readings = values,
+            Kept = added,
             Highest = highest,
             Now = values[^1],
             PeakPart = peak,

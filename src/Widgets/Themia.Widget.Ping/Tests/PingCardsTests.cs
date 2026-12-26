@@ -4,6 +4,7 @@ using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Facts;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Tests;
 using Xunit;
 
@@ -104,6 +105,31 @@ public sealed class PingCardsTests
 
         // Before the first probe and where one was lost the line has a gap.
         Assert.Equal((60, 25), (graph.Plot.Span.Means.Count, graph.Plot.Span.Means.Count(double.IsNaN)));
+    }
+
+    [Theory]
+    [InlineData("average")]
+    [InlineData("minimum")]
+    [InlineData("maximum")]
+    [InlineData("jitter")]
+    public void S24121_a_ping_facts_bars_are_its_probes_and_move_on_with_each(string key)
+    {
+        // The card drew an empty field: its span had no readings. A slow probe keeps the scale as it is.
+        double[] Bars(int added)
+        {
+            var points = Points([.. Enumerable.Range(added - 60, 60).Select(i => (double?)(i == 195 ? 90 : 10 + (i * 37 % 41)))]);
+            var facts = new MeterFacts("Ping", new MeterWord("12", "ms")) { Plot = Assert.IsType<FactHistory>(PingCards.Of(Locale.En, key, new PingRead("1.1.1.1", 60, points, added)).Graph).Plot };
+            return [.. MeterBars.Of(facts, 300, 180).Select(b => b.Top)];
+        }
+
+        var last = Bars(200);
+        Assert.True(last.Length > 20);
+        for (var added = 201; added < 210; added++)
+        {
+            var now = Bars(added);
+            Assert.Equal(last.Skip(1), now.SkipLast(1));
+            last = now;
+        }
     }
 
     [Theory]
