@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "Mga app lang na tumutugtog ngayon",
-  "mixer.cfg.iconsLabel": "Mga icon ng app",
   "mixer.cfg.systemLabel": "Mga tunog ng system",
   "mixer.countPlaying": {
     "one": "{count} tumutugtog",

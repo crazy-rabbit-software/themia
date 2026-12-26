@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "Doar aplicațiile care redau acum",
-  "mixer.cfg.iconsLabel": "Pictograme aplicații",
   "mixer.cfg.systemLabel": "Sunete de sistem",
   "mixer.countPlaying": {
     "one": "{count} în redare",

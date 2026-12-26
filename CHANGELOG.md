@@ -248,6 +248,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Bars, gauges and graphs have sharp edges at every display scale, and all columns of a graph end on one line. A bar that has hardly begun can be seen.
 - What is selected in a widget is let go when you click on the desktop, on another widget or in another app. The lists of files kept theirs.
 - Settings that changed nothing are gone: Item background and Item text where a widget has no items to colour, Scale on a fence, and the words of the Bluetooth list in a kind of list with no place for them.
+- Volume mixer: each app is its icon, and its slider has the room the name took. Point at an app to read its name.
 - Volume mixer: Only apps playing now hides the silent apps. They stood under the others as long as there was room.
 - Item text colours the files a fence finds, not only the desktop icons in it.
 - Changing the background of Screen time apps no longer ends Themia.

@@ -1,7 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "mixer.cfg.activeLabel": "Jen aplikace, které právě hrají",
-  "mixer.cfg.iconsLabel": "Ikony aplikací",
   "mixer.cfg.systemLabel": "Systémové zvuky",
   "mixer.countPlaying": {
     "one": "{count} hraje",

@@ -182,7 +182,6 @@ internal static class ListDrawCheck
             new("text", "Text", new ItemLead(Glyphs.File), "Subtitle", ItemEnd.Text("3m")),
             new("before", "Before", new ItemLead(Glyphs.File), End: ItemEnd.Text("4m")) { Lines = new ItemLines { Before = ItemLines.Context("Outlook"), Second = new ItemLine(new ItemFact("Subtitle")) } },
             new("button", "Button", new ItemLead(Glyphs.File), "Subtitle", ItemEnd.Action("Join")),
-            new("slider", "Slider", new ItemLead(Glyphs.File), "Subtitle", ItemEnd.Text("70 %")) { Slider = new ItemSlider(70, static _ => { }) },
         ];
         ItemPart[] parts = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Bar, ItemPart.Note];
         (string Name, ItemStyle Style, ItemCells Cells)[] arrangements =

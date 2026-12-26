@@ -892,7 +892,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-195 Volume, brightness, the mixer, the visualizer, the gallery and the video stream look like the system widgets.** 2026-12-25: "All
   recommended", asked with pictures of each. Meaning, as those pictures showed: volume and brightness are the title bar with the percentage and one
   thick bar that is dragged, the mute beside the volume's; no outputs, apps, other screens, battery or night light on them. The mixer's rows are
-  name, thick bar and mute, without a word for the state. The visualizer's title bar is the song and the artist, its body the graph alone. The gallery and
+  the app's icon, thick bar and mute, without a word for the state (2026-12-26: "the mixer should not show the names of the applications on the left,
+  it should only show their icons"). The visualizer's title bar is the song and the artist, its body the graph alone. The gallery and
   the video stream have the optional title bar with their name, place or state and their buttons; the pictures are framed under it, and nothing is ever
   on a picture. Without the title bar the picture has the card to its edges. Later that day: "for the sliders, the sliders should show an icon of what
   they change": the sun before the brightness's bar, the speaker before the volume's, whether or not it can be pressed.

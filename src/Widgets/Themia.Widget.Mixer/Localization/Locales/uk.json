@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "Лише програми, що зараз відтворюють звук",
-  "mixer.cfg.iconsLabel": "Значки програм",
   "mixer.cfg.systemLabel": "Системні звуки",
   "mixer.countPlaying": {
     "one": "{count} відтворює",

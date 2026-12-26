@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "இப்போது இயங்கும் பயன்பாடுகள் மட்டும்",
-  "mixer.cfg.iconsLabel": "பயன்பாட்டு ஐகான்கள்",
   "mixer.cfg.systemLabel": "சிஸ்டம் ஒலிகள்",
   "mixer.countPlaying": {
     "one": "{count} இயங்குகிறது",

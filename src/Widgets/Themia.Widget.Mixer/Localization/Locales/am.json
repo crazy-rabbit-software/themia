@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "አሁን የሚያጫውቱ መተግበሪያዎች ብቻ",
-  "mixer.cfg.iconsLabel": "የመተግበሪያ አዶዎች",
   "mixer.cfg.systemLabel": "የሥርዓት ድምፆች",
   "mixer.countPlaying": {
     "one": "{count} በመጫወት ላይ",

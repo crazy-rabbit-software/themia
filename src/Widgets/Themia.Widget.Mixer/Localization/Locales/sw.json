@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "Programu zinazocheza sasa tu",
-  "mixer.cfg.iconsLabel": "Aikoni za programu",
   "mixer.cfg.systemLabel": "Sauti za mfumo",
   "mixer.countPlaying": {
     "one": "{count} inacheza",

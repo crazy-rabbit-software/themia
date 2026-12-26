@@ -583,7 +583,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// <summary>[S-21591] The list's one class of lead (<see cref="ItemLeads.OfList"/>); null: each item's own.</summary>
     private ItemLeadKind? Leads() => _draw.Shape.OwnLeads || _draw.Hidden.Contains(ItemPart.Lead) || _items.Count == 0 ? null : ItemLeads.OfList(_items);
 
-    /// <summary>[S-21593] The widest end of a list's items: a bar or a slider on their one line stands before it, and in every item size their parts come and go by it, all alike; 0 for a table and for cells.</summary>
+    /// <summary>[S-21593] The widest end of a list's items: a bar on their one line stands before it, and in every item size their parts come and go by it, all alike; 0 for a table and for cells.</summary>
     private double LineEnd() => Math.Max(LineEnd(ItemEndKind.Reading), LineEnd(ItemEndKind.Text));
 
     /// <summary>The widest end of <paramref name="kind"/>.</summary>
@@ -591,9 +591,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
         => _style is ItemStyle.ColumnList or ItemStyle.DenseList or ItemStyle.List
             ? _items.Where(i => i.End?.Kind == kind).Select(i => ItemRows.EndWide(ItemRows.EndOf(i, _draw.Hidden), ItemRuler.Measure)).DefaultIfEmpty().Max() : 0;
 
-    /// <summary>[S-21618] The widest name where the items' one line has a slider after it; 0 for any other list.</summary>
+    /// <summary>[S-22703] The widest name where a course stands after it on the item's one line; 0 for any other list.</summary>
     private double LineName()
-        => _style == ItemStyle.Lines || (_style == ItemStyle.ColumnList && _items.Any(i => i.Slider is not null))
+        => _style == ItemStyle.Lines
             ? _items.Select(i => ItemRuler.Measure.Of(ItemRows.Name(i), FamilyType.Body with { SemiBold = i.Strong })).DefaultIfEmpty().Max() : 0;
 
     /// <summary>[S-21612] The widest context before an end (<see cref="ItemLines.Before"/>).</summary>

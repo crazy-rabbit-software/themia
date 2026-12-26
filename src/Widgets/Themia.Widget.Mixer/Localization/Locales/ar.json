@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "التطبيقات التي تشغّل الصوت الآن فقط",
-  "mixer.cfg.iconsLabel": "أيقونات التطبيقات",
   "mixer.cfg.systemLabel": "أصوات النظام",
   "mixer.countPlaying": {
     "zero": "{count} قيد التشغيل",

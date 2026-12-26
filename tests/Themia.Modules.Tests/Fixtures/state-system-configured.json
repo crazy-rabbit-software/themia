@@ -704,9 +704,6 @@
             "groupByApp": false,
             "showSystemSounds": true,
             "onlyActive": true,
-            "hiddenParts": [
-              "icons"
-            ],
             "head": {
               "place": "Top",
               "rollUp": false,

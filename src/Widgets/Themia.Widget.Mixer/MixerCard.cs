@@ -33,7 +33,7 @@ public static class MixerCard
     /// <summary>[S-21021] Whether the list keeps to the apps that are heard: a card too low for all of them says the question's answer first.</summary>
     public static bool OnlyHeard(double height) => height < CardForms.Of(100);
 
-    /// <summary>[S-21021] Whether a list <paramref name="width"/> wide draws Compact lines whatever was chosen: a name over a slider does not stand in it. Not measured yet: no.</summary>
+    /// <summary>[S-21021] Whether a list <paramref name="width"/> wide draws Compact lines whatever was chosen: the large icon leaves its slider too little. Not measured yet: no.</summary>
     public static bool OnlyLines(double width) => width > 0 && width < CardForms.Of(150);
 
     /// <summary>[S-21021] What the title bar of a card <paramref name="width"/> wide says at its end: how many apps play, in words where they stand beside the <paramref name="title"/>, from the width the line of a low card has them (<see cref="Small"/>), else the number alone; none: nothing.</summary>

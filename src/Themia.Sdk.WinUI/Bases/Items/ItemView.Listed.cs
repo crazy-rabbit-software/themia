@@ -106,14 +106,7 @@ public sealed partial class ItemView
             _lead.Show(lead, draw.Stock);
         }
 
-        if (item.Slider is { } level)
-        {
-            // [S-21618] The level where the row has no room for its slider.
-            _bar.Show(double.IsFinite(level.Percent) ? Math.Clamp(level.Percent / 100, 0, 1) : 0, 0);
-            _bar.Role(level.Role);
-            _bar.Segments(null);
-        }
-        else if (item.Bar is { } bar)
+        if (item.Bar is { } bar)
         {
             _bar.Show(Math.Clamp(bar.To, 0, 1), Math.Clamp(bar.From, 0, 1));
             _bar.Role(bar.Role);
@@ -289,7 +282,7 @@ public sealed partial class ItemView
                 controls = Math.Ceiling(shown.DesiredSize.Width);
             }
 
-            lay = ItemRows.Lay(item, _lines, Density(item), size.Width, size.Height, measure, hidden, _markRoom, controls, item.Control ? 0 : _listDraw.EndWidth, _listDraw.NameWidth, item.Control ? _listDraw.TextStart(ItemDensities.Of(_style), size.Width) : 0, item.End?.Kind == ItemEndKind.Reading ? _listDraw.Ends.Reading : _listDraw.Ends.Word, _listDraw.ContextWidth);
+            lay = ItemRows.Lay(item, _lines, Density(item), size.Width, size.Height, measure, hidden, _markRoom, controls, item.Control ? 0 : _listDraw.EndWidth, item.Control ? _listDraw.TextStart(ItemDensities.Of(_style), size.Width) : 0, item.End?.Kind == ItemEndKind.Reading ? _listDraw.Ends.Reading : _listDraw.Ends.Word, _listDraw.ContextWidth);
         }
 
         _rowLay = (size, FamilyLook.Type, lay);

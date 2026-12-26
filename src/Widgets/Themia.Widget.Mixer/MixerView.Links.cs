@@ -20,7 +20,7 @@ internal sealed partial class MixerView
 
     /// <summary>An item the list drew: its app.</summary>
     private void LinkItem(Themia.Sdk.Items.Item item, Microsoft.UI.Xaml.FrameworkElement view)
-        => Apps.Row(view, _shown.TryGetValue(item.Id, out var shown) ? AppOf(shown.Row) : null);
+        => Apps.Row(view, _shown.TryGetValue(item.Id, out var shown) ? AppOf(shown) : null);
 
     /// <summary>The list draws its items again: the old ones are forgotten.</summary>
     private void ForgetItems() => Apps.Clear();
@@ -29,7 +29,7 @@ internal sealed partial class MixerView
     private void PointCursor(Themia.Sdk.Items.Item? item)
     {
         _cursor = item?.Id;
-        Apps.Point(item is not null && _shown.TryGetValue(item.Id, out var shown) ? AppOf(shown.Row) : null);
+        Apps.Point(item is not null && _shown.TryGetValue(item.Id, out var shown) ? AppOf(shown) : null);
     }
 
     private AppLink? AppOf(MixerRow row) => MixerRules.AppKey(row, _config.GroupByApp) is { } key ? new AppLink(key) : null;

@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "فقط برنامه‌های در حال پخش",
-  "mixer.cfg.iconsLabel": "نماد برنامه‌ها",
   "mixer.cfg.systemLabel": "صداهای سیستم",
   "mixer.countPlaying": {
     "one": "{count} در حال پخش",

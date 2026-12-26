@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "ફક્ત હમણાં વાગતી ઍપ્સ",
-  "mixer.cfg.iconsLabel": "ઍપ આઇકન",
   "mixer.cfg.systemLabel": "સિસ્ટમ ધ્વનિઓ",
   "mixer.countPlaying": {
     "one": "{count} વાગે છે",

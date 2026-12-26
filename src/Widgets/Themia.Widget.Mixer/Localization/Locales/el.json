@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "Μόνο εφαρμογές που παίζουν τώρα",
-  "mixer.cfg.iconsLabel": "Εικονίδια εφαρμογών",
   "mixer.cfg.systemLabel": "Ήχοι συστήματος",
   "mixer.countPlaying": {
     "one": "{count} παίζει",

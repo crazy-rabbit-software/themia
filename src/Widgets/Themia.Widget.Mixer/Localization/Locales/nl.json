@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "Alleen apps die nu afspelen",
-  "mixer.cfg.iconsLabel": "App-pictogrammen",
   "mixer.cfg.systemLabel": "Systeemgeluiden",
   "mixer.countPlaying": {
     "one": "{count} speelt af",

@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "Hanya aplikasi yang sedang memutar",
-  "mixer.cfg.iconsLabel": "Ikon aplikasi",
   "mixer.cfg.systemLabel": "Suara sistem",
   "mixer.countPlaying": {
     "other": "{count} memutar"

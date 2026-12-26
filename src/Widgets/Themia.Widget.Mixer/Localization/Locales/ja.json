@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "再生中のアプリのみ",
-  "mixer.cfg.iconsLabel": "アプリのアイコン",
   "mixer.cfg.systemLabel": "システム音",
   "mixer.countPlaying": {
     "other": "{count} 個再生中"

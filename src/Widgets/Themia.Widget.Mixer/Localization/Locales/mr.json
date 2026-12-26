@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "फक्त सध्या वाजणारी अ‍ॅप्स",
-  "mixer.cfg.iconsLabel": "अ‍ॅप आयकॉन",
   "mixer.cfg.systemLabel": "सिस्टम ध्वनी",
   "mixer.countPlaying": {
     "one": "{count} वाजत आहे",

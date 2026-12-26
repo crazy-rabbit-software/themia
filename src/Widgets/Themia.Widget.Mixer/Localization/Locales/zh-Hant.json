@@ -1,6 +1,5 @@
 {
   "mixer.cfg.activeLabel": "僅顯示正在播放的應用程式",
-  "mixer.cfg.iconsLabel": "應用程式圖示",
   "mixer.cfg.systemLabel": "系統音效",
   "mixer.countPlaying": {
     "other": "{count} 個正在播放"
