@@ -284,6 +284,12 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     /// <summary>The keys with the lease are the desktop's, from this fence (so a paste or a new folder lands here); F2 with no item of it focused renames the fence.</summary>
     public bool HandleKey(WidgetKey key)
     {
+        // [S-24250] The user is done with the fence: the files selected in it are let go (its icons are the desktop's one selection).
+        if (key == WidgetKey.Escape && _picks.Clear())
+        {
+            PaintCells();
+        }
+
         if (key == WidgetKey.Escape || !Acts || HeadBusy)
         {
             return false;
@@ -313,8 +319,6 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
 
     /// <summary>[S-10910] [S-10921] The head's box has the keys (a rename, a search): the fence's keys wait.</summary>
     private bool HeadBusy => Head.Renaming || Head.Searching;
-
-    public bool KeepsSelectionWhenLeft => true;
 
     // ---- the card's menu ([S-10911]) ---------------------------------------------------------------
 

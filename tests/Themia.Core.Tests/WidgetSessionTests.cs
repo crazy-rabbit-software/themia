@@ -205,7 +205,7 @@ public sealed class WidgetSessionTests
     }
 
     [Fact]
-    public void S815_losing_the_keyboard_to_our_own_window_clears_the_widget_but_keeps_watching()
+    public void S815_edit_mode_clears_the_widget_but_keeps_watching()
     {
         var session = new WidgetSession<W>();
         session.Press(Drives, PressTarget.Item, false, false);
@@ -216,6 +216,15 @@ public sealed class WidgetSessionTests
         Assert.False(change.Disarm);
         Assert.True(session.Open);
         Assert.True(session.Leave().IsNone);
+    }
+
+    [Fact]
+    public void S24250_every_way_out_of_a_widget_ends_with_the_key_that_clears_its_selection()
+    {
+        // Going elsewhere: what was typed is kept first, then the selection goes. Until 2026-12-26 a list of files heard the first alone.
+        Assert.Equal([WidgetKey.Deactivate, WidgetKey.Escape], SessionInput.Leaving(escaped: false, editMode: false));
+        Assert.Equal([WidgetKey.Escape], SessionInput.Leaving(escaped: true, editMode: false));
+        Assert.Equal([WidgetKey.Escape], SessionInput.Leaving(escaped: false, editMode: true));
     }
 
     [Theory]

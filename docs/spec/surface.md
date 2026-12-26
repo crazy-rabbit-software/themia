@@ -20,7 +20,7 @@ the keyboard through one lease. Rules in Core `KeyboardLease<T>` / `WidgetKeys` 
   order; a late blur from a previous holder changes nothing.
 - **[S-802]** The lease ends on Escape (which also hands the keyboard back to the window that was
   foreground when the lease began, if the surface is still foreground), on a press on any other card,
-  on the surface losing activation (Alt+Tab, another window), on a press outside every surface
+  on the surface losing activation (Alt+Tab, another window; the session alone goes on, [S-24251]), on a press outside every surface
   ([S-815]), when the holder's card leaves its surface, on entering edit mode and when the surface
   closes. Only Escape gives the keyboard back: after a click elsewhere the click already put it where
   the user wants, and a launched app must not be raced. Every end moves XAML focus out of the old
@@ -49,8 +49,7 @@ the keyboard through one lease. Rules in Core `KeyboardLease<T>` / `WidgetKeys` 
   `AppHost.Session.cs`, `DesktopWindow.Session.cs`): from a press on any surface until the user is done.
   It names the widget being worked in — every widget, keys or not — and is the one rule for when a
   selection or cursor goes: its view hears `WidgetKey.Escape` (`IWidgetKeys`) whenever the session
-  leaves it — or `WidgetKey.Deactivate` when it keeps its item selection and the user only went
-  elsewhere ([S-6626]). A refused foreground ([S-800]) no longer drops the selection the click just made.
+  leaves it, right after a `WidgetKey.Deactivate` when the user only went elsewhere ([S-24250]). A refused foreground ([S-800]) no longer drops the selection the click just made.
 - **[S-814]** A press inside the active widget on its **background** (not an item, not a control, not a press a handler
   took) clears its selection; with Ctrl or Shift held (extending), or while the user is typing in it, nothing changes.
   Items are marked once (`WidgetItems.Mark`; Tasks, Habits, Contacts and Clipboard rows, Calendar days and events mark
@@ -160,13 +159,21 @@ Outside edit mode only: there the cards are inert ([S-1751]) and edit mode clear
   modifier replaces the selection; Shift adds to the selection the band started with; Ctrl toggles
   each covered item against it (Ctrl wins with both), as the desktop's Ctrl+drag. Live: an item the
   band leaves again goes back to how it was. The focus goes to the last item covered.
-- **[S-6626]** Going elsewhere keeps the selection, as the desktop keeps its icons selected while
-  another window is active: a view that keeps it (`IWidgetKeys.KeepsSelectionWhenLeft`: the Folder,
-  a desktop icon) hears `WidgetKey.Deactivate` instead of Escape when the session leaves it ([S-813]: a
-  press on another widget, on the chrome, outside every surface, another app taking the
-  foreground) and draws the selection inactive; the focus cue, a pending press, a half-typed name
-  and an open rename (committed) go. Escape, a press on its own empty space ([S-814]) and edit mode
-  still clear it (`AppHost.LeaveWidget`). A press in the widget makes it active again.
+- **[S-6626]** The desktop's own icons alone stay selected while another app is active, drawn inactive as Windows' desktop draws them
+  (`DesktopSelection.Deactivate`); a widget's selection ends then ([S-24250]).
+- **[S-24250]** **What is selected in a widget ends when the user goes from it** (owner, 2026-12-26: "when i select an item and then
+  click away from it into the desktop it does not deselect the item properly. fix this for all widgets"): a press on empty desktop, on
+  another widget, on the chrome or in another app ends it, for every kind by one rule (`SessionInput.Leaving`, sent by
+  `AppHost.LeaveWidget`): `WidgetKey.Deactivate` first, so a file's name typed so far is kept as Explorer keeps it, then
+  `WidgetKey.Escape`, which clears the selection and the cursor. No view can choose otherwise (until then the lists of files and the
+  fences kept theirs, drawn grey, and the files a fence's search found stayed selected for good). A rename that ends after the user
+  went does not select its file again. Escape, a press on the widget's own empty space ([S-814]) and edit mode clear it as before.
+  A right-click in the widget keeps it. Tests `WidgetSessionTests.S24250_`; `--check deselect` drives every kind that takes the keys through
+  each way out on a real host and surface.
+- **[S-24251]** A window of Themia's own over the desktop (a widget's shell menu, its Properties, a question it asks) ends the
+  keyboard lease and not the session: what it is about stays selected. Another app is told apart by the outside watch ([S-815]).
+- **[S-24252]** A left press on any widget that is no desktop icon ends the desktop's selection of icons too, as one on empty desktop
+  does ([S-5550]); Ctrl, Shift and the right button keep it.
 - **[S-23755]** **An item is lit under the pointer only while the pointer is there** (owner, 2026-12-25: "when dragging in an item into
   a fence it still shows as selected even when i click away from the fence. only when i hover over it is clears the selection"): the
   selection was cleared, what stayed was the hover's light. While a card holds the pointer for its move XAML tells nothing inside it

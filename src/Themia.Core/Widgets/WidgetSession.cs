@@ -93,8 +93,8 @@ public sealed class WidgetSession<T>
     public SessionChange<T> Finish() => End(PopupDismissal.None);
 
     /// <summary>
-    /// [S-815] The active widget's surface lost the keyboard to one of Themia's own windows (the
-    /// settings): the widget drops its selection, but the watch goes on for popups still open.
+    /// [S-815] The active widget's surface entered edit mode or is closing: the widget drops its selection, but the watch goes on
+    /// for popups still open.
     /// </summary>
     public SessionChange<T> Leave()
     {
@@ -151,6 +151,14 @@ public static class SessionInput
     /// <summary>[S-815] Whether a low-level mouse message is a button going down (any button).</summary>
     public static bool IsButtonDown(uint message)
         => message is WmLButtonDown or WmRButtonDown or WmMButtonDown or WmXButtonDown;
+
+    /// <summary>
+    /// [S-24250] What a widget hears when the user is done with it, the same for every kind: Escape, which ends its selection and its
+    /// cursor. Where the user only went elsewhere (<paramref name="escaped"/> false, outside edit mode) <see cref="WidgetKey.Deactivate"/>
+    /// comes first, so a name typed so far is kept.
+    /// </summary>
+    public static IReadOnlyList<WidgetKey> Leaving(bool escaped, bool editMode)
+        => escaped || editMode ? [WidgetKey.Escape] : [WidgetKey.Deactivate, WidgetKey.Escape];
 
     /// <summary>
     /// [S-815] Whether a press is outside the session: on a window of another process. A press on one

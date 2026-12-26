@@ -249,11 +249,12 @@ internal sealed partial class WidgetCard
     /// <summary>
     /// [S-2711] [S-11850] A preview card only (a render, an add page picture): run the view though the
     /// widget would need setting up, so its sample can draw it. A preview has no accounts, so without
-    /// this every account widget is its Set up button. A desktop card is never run past its Set up.
+    /// this every account widget is its Set up button. A desktop card is never run past its Set up,
+    /// but by a check that shows samples on a stand-in desktop (<paramref name="standIn"/>).
     /// </summary>
-    internal void RunForPreview()
+    internal void RunForPreview(bool standIn = false)
     {
-        if (!_host.IsPreview)
+        if (!_host.IsPreview && !standIn)
         {
             return;
         }

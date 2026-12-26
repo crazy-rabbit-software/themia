@@ -30,7 +30,7 @@ internal sealed partial class DesktopWindow
         var extending = (e.KeyModifiers & (VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift)) != 0;
 
         // Edit mode's presses select and move cards, not items: there only the popups matter.
-        _host.SessionPress(this, EditMode ? null : card, target, extending);
+        _host.SessionPress(this, EditMode ? null : card, target, extending, e.GetCurrentPoint(_root).Properties.IsLeftButtonPressed);
     }
 
     /// <summary>

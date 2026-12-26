@@ -24,7 +24,8 @@ public interface IWidgetKeys
     /// way ([S-813]..[S-815]) — a press on its background, on another widget, outside Themia (the
     /// desktop, the taskbar, another app), another app taking the foreground, edit mode — so dropping
     /// the cursor or selection on Escape is the one place a view clears it. It may arrive after <see cref="IWidgetView.Detach"/>
-    /// and with nothing selected; both must be harmless.
+    /// and with nothing selected; both must be harmless. [S-24250] When the user only went elsewhere <see cref="WidgetKey.Deactivate"/>
+    /// comes first, for a view that has something typed to keep (a rename left open); others leave it alone.
     /// </para>
     /// </summary>
     bool HandleKey(WidgetKey key);
@@ -35,15 +36,6 @@ public interface IWidgetKeys
     /// click on a small tile never takes the keyboard from the foreground app for nothing.
     /// </summary>
     bool WantsKeys => true;
-
-    /// <summary>
-    /// [S-6626] Whether the view keeps its item selection when the user goes on to another widget or
-    /// window, drawn inactive, as the desktop keeps its icons selected (the item-selecting widgets,
-    /// [S-6620]). Such a view is sent <see cref="WidgetKey.Deactivate"/> instead of
-    /// <see cref="WidgetKey.Escape"/> then; Escape itself, a press on its own empty space and edit
-    /// mode still clear it.
-    /// </summary>
-    bool KeepsSelectionWhenLeft => false;
 
     /// <summary>
     /// [S-1980]/[S-1997] A character typed while the widget holds the lease and no text box has focus:

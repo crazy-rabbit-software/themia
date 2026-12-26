@@ -51,6 +51,10 @@ python scripts/own-desktop.py <log> <timeout s> Themia.exe --check desk-files <o
            # file work through a real host and the shell, on a folder and a clipboard of its own: every way into a rename and out
            # of it, select, new, delete, copy, cut, paste, undo, menus, views; PASS or FAIL [S-23200]. own-desktop.py runs any
            # check on a Windows desktop nobody sees, so nothing takes the user's screen or focus
+Themia.exe --check deselect <out.txt> [--kinds a,b]   # what is selected in a widget ends with a press on empty desktop, another
+           # widget or another app, and stays with a right-click or Themia's own window: every kind with keys, PASS or FAIL [S-24250]
+Themia.exe --check file-query <out.txt> --folder <own folder> [--folders n] [--files n]   # what the File query widget costs on a
+           # made-up tree it writes into --folder: first file, whole list, the UI thread's longest hold, a file that comes [S-24244]
 Themia.exe --check first-drag <out.txt> [--kinds a,b]   # a desktop icon moves, every other kind stays [S-12950]: a first press on a row, a button, a track,
            # a thumb, a text box, a chart, an empty spot, dragged through the card's own steps off-screen, PASS or FAIL [S-13060]
 Themia.exe --check drag-bench <out.txt> [--frames n] [--events n]   # what each stage of a move's pointer step costs on a real
