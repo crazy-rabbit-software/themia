@@ -138,7 +138,7 @@ public static class ViewTemplates
     public static IReadOnlyList<(ViewTemplateWidget Widget, CellBox Box)> Laid(ViewTemplate template, ScaleScreen on, double scale = 1)
     {
         ArgumentNullException.ThrowIfNull(template);
-        var size = Math.Min(double.IsFinite(scale) && scale > 0 ? scale : 1, Room(template, on.Area));
+        var size = Size(template, on, scale);
         int Cell(double dip) => (int)Math.Round(dip * size / GridGeometry.CellDip, MidpointRounding.AwayFromZero);
 
         var laid = new List<(ViewTemplateWidget, CellBox)>(template.Count);
@@ -167,6 +167,10 @@ public static class ViewTemplates
 
         return laid;
     }
+
+    /// <summary>How large the widgets of <paramref name="template"/> are laid on <paramref name="on"/>: the display's content <paramref name="scale"/>, or as much smaller as they need to stand clear of each other.</summary>
+    internal static double Size(ViewTemplate template, ScaleScreen on, double scale)
+        => Math.Min(double.IsFinite(scale) && scale > 0 ? scale : 1, Room(template, on.Area));
 
     /// <summary>
     /// A view of <paramref name="template"/> for the display <paramref name="made"/> (null: the first-run views' design grid), every id
