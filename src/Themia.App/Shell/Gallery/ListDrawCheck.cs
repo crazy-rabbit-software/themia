@@ -59,6 +59,7 @@ internal static class ListDrawCheck
             var host = harness.CardHost();
 
             await EndsAsync(report, page, new CardWidgetHost(host)).ConfigureAwait(true);
+            await LengthAsync(report, page, new CardWidgetHost(host)).ConfigureAwait(true);
             await FootAsync(report, page, host).ConfigureAwait(true);
             if (!ModuleCatalog.TryFind(Kind, out var picked))
             {
@@ -216,6 +217,43 @@ internal static class ListDrawCheck
 
             page.Children.Remove(list);
         }
+    }
+
+    /// <summary>
+    /// [S-24307] A list whose length changes with every read builds its item views once: a shorter read hides the ones it has no item
+    /// for, a longer one shows them again, each the item of its place.
+    /// </summary>
+    private static async Task LengthAsync(CheckReport report, Canvas page, IWidgetHost host)
+    {
+        const double Width = 400, Height = 900;
+        const int Long = 20, Short = 14;
+        ItemPart[] parts = [ItemPart.Lead, ItemPart.Title, ItemPart.End];
+        var list = new ItemList(host) { Arrangement = ItemStyle.DenseList, Width = Width, Height = Height };
+        page.Children.Add(list);
+        list.Size(new WidgetArea(Width, Height));
+        HashSet<ItemView> first = [];
+        var read = 0;
+        foreach (var count in new[] { Long, Short, Long })
+        {
+            read++;
+            Item[] items = [.. Enumerable.Range(0, count).Select(i => new Item($"{read}-{i}", $"Read {read} item {i}", new ItemLead(Glyphs.File), End: ItemEnd.Reading($"{i}", "%")))];
+            list.Show(items, new ItemDraw([], ItemShape.Of(parts, [], reading: true) with { Flow = ItemFlow.One }), parts);
+            await RenderHarness.SettleAsync(page, $"{Scope} length").ConfigureAwait(true);
+            list.UpdateLayout();
+            var views = list.Children.OfType<ItemView>().ToList();
+            var shown = views.Where(v => v.Visibility == Visibility.Visible).OrderBy(v => v.ActualOffset.Y).ToList();
+            var right = shown.Select(v => v.Item?.Id).SequenceEqual(items.Take(shown.Count).Select(i => i.Id)) && shown.Count == Math.Min(count, list.Lay.Boxes.Count);
+            var said = shown.Zip(items).All(p => Texts(p.First).Contains(p.Second.Title));
+            report.Expect(right && said, $"a list of {count}: the {shown.Count} rows it shows are its items in their places");
+            if (read == 1)
+            {
+                first = [.. views];
+            }
+
+            report.Expect(first.SetEquals(views), $"a list of {count}: it built no row anew ({views.Count(v => !first.Contains(v))} new)");
+        }
+
+        page.Children.Remove(list);
     }
 
     /// <summary>

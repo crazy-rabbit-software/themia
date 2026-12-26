@@ -238,6 +238,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Add widget and Add icon open at once, and at once again the next time.
 - Themia leaves far less graphics memory in use after you edit, move a widget or open the widget gallery.
 - Small cards that show one system reading, such as the CPU temperature, use less of the processor.
+- The list of running programs uses less of the processor.
 - Folder and Music rest while nobody can see them, and Folder no longer redraws when only hidden files change.
 
 ### Fixed

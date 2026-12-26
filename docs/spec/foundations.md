@@ -521,6 +521,10 @@ busy desktop ([S-6601]), Debug, private bytes.
 - **[S-24306]** **A player's news waits while nobody sees the music card.** Players say where they are in a song every few seconds, and
   each time the card read the session and was laid again; now that is done once, when it is in sight again (`NowPlayingFeed.Attach`). The folder
   widget does the same ([S-24305]). Two full desktops with nobody at the PC: 250 ms of processor time a minute, now 93.
+- **[S-24307]** **A list whose length changes builds no row anew.** The programs that use the processor are more or fewer with every read,
+  and each read took item views down and built others; up to 16 a shorter read has no item for now stand by, hidden, for the next
+  longer one (`ItemList`). `--check list-draw` fails where a list of 20, 14 and 20 again builds one. With [S-24308], the process list
+  alone, side by side: 2210 ms of processor time a minute, now 1702, and 2137, now 1881.
 - **[S-24308]** **A list's redraw climbs the tree once.** Inking what stands on an item ([S-6546]) looked its card up from every text,
   glyph and shape in it; the item's palette is now handed down (`ItemInks.Ink`).
 - **[S-6611]** The GC's gen0 budget is 4 MB (`GCgen0size`, compiled into the Native AOT binary as a
