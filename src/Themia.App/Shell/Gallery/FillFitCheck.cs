@@ -185,7 +185,7 @@ internal static class FillFitCheck
 
     private static MeterFacts History(double[] values)
     {
-        var track = new MeterSpanTrack(3600, 1);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1);
         track.Take(values, values.Length);
         return new MeterFacts("CPU", new MeterWord("50", "%")) { Plot = new MeterPlot(track.Read(), 1), Share = 0.5 };
     }
