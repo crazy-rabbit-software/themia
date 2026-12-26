@@ -77,6 +77,10 @@ Themia.exe --check view-background <outDir> [--theme light|dark] [--at-100]   # 
 Themia.exe --check editmode <outDir> [--theme light|dark]   # edit mode through a real host: coming and going step by step, what
            # a move, a resize and a placement leave on the screen, the clicks that open and close a widget's settings, and the
            # corners of what is dragged after a page, a pause, a display gone and back, measured, PASS or FAIL [S-23580] [S-24580]
+           # a move, a resize and a placement leave on the screen, the clicks that open and close a widget's settings, PASS or FAIL [S-23580]
+Themia.exe --check links <outDir>   # what is pointed at in one widget is marked in the others: a day, an event, a task, an app, a person and a drive
+           # pointed at by hit test on two stand-in displays with a view each; who answers, nothing moved, all back when the pointer
+           # leaves, a menu opens, edit mode begins, the view changes; what one change costs; PASS or FAIL, a PNG of each [S-24557]
 Themia.exe --check displays <outDir>   # one view on two stand-in displays, the taskbar left on one and right on the other,
            # through a real host and surfaces: the layout begun at each display's visible corner, every card clear of both
            # taskbars, placement at the far edges, a widget dragged over each taskbar staying there (the visible minimum kept),
