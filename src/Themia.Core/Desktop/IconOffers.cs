@@ -37,40 +37,28 @@ public sealed record IconOffer(string Key, string Name, IconGroup Group, bool Pl
 public sealed record IconSheet(IReadOnlyList<DipRect> Cells, IReadOnlyList<(IconGroup Group, DipRect Box)> Headings, double Height)
 {
     /// <summary>
-    /// [S-24027] The icon an arrow up or down goes to from <paramref name="at"/>: the nearest across in the next row that way that has one
-    /// within a box of it, over a heading too, else in the next row whatever stands there; <paramref name="at"/> itself at the
-    /// first and the last row.
+    /// [S-24027] The icon an arrow up or down goes to from <paramref name="at"/>: the nearest one above or under it, over a heading too;
+    /// <paramref name="at"/> itself where none stands that way.
     /// </summary>
-    public int Beside(int at, bool down)
-    {
-        if (at < 0 || at >= Cells.Count)
-        {
-            return at;
-        }
+    public int Beside(int at, bool down) => Nearest(at, i => Overlap(Cells[i].X, Cells[i].Width, Cells[at].X, Cells[at].Width), i => (down ? 1 : -1) * (Cells[i].Y - Cells[at].Y), i => Math.Abs(Cells[i].X - Cells[at].X));
 
-        var from = Cells[at];
-        double Across(int i) => Math.Abs(Cells[i].X - from.X);
-        List<int> ahead = [.. Enumerable.Range(0, Cells.Count).Where(i => down ? Cells[i].Y > from.Y : Cells[i].Y < from.Y)];
-        List<int> under = [.. ahead.Where(i => Across(i) < from.Width)];
-        return (under.Count > 0 ? under : ahead).OrderBy(i => Math.Abs(Cells[i].Y - from.Y)).ThenBy(Across).Select(i => (int?)i).FirstOrDefault() ?? at;
-    }
+    /// <summary>[S-24027] The icon an arrow left or right goes to: the nearest across of the ones level with it, in the next column of its group or of the next group.</summary>
+    public int Across(int at, bool right) => Nearest(at, i => Overlap(Cells[i].Y, Cells[i].Height, Cells[at].Y, Cells[at].Height), i => (right ? 1 : -1) * (Cells[i].X - Cells[at].X), i => Math.Abs(Cells[i].Y - Cells[at].Y));
+
+    private static bool Overlap(double from, double size, double other, double otherSize) => from < other + otherSize - Lattice.Epsilon && other < from + size - Lattice.Epsilon;
+
+    private int Nearest(int at, Func<int, bool> meets, Func<int, double> ahead, Func<int, double> aside)
+        => at < 0 || at >= Cells.Count
+            ? at
+            : Enumerable.Range(0, Cells.Count).Where(i => ahead(i) > Lattice.Epsilon && meets(i)).OrderBy(ahead).ThenBy(aside).Select(i => (int?)i).FirstOrDefault() ?? at;
 
     /// <summary>
     /// [S-24042] The first icon of the topmost row in sight with the sheet scrolled <paramref name="offset"/> down; null at its top
     /// (and past every icon).
     /// </summary>
     public int? TopAt(double offset)
-    {
-        for (var i = 0; offset > 0 && i < Cells.Count; i++)
-        {
-            if (Cells[i].Y + Cells[i].Height > offset)
-            {
-                return i;
-            }
-        }
-
-        return null;
-    }
+        => offset <= 0 ? null
+            : Enumerable.Range(0, Cells.Count).Where(i => Cells[i].Bottom > offset).OrderBy(i => Cells[i].Y).ThenBy(i => i).Select(i => (int?)i).FirstOrDefault();
 
     /// <summary>[S-24042] Where the row of the icon <paramref name="at"/> starts, its group's heading over it counted in; the sheet's top for none.</summary>
     public double RowOf(int? at)
@@ -80,8 +68,8 @@ public sealed record IconSheet(IReadOnlyList<DipRect> Cells, IReadOnlyList<(Icon
             return 0;
         }
 
-        var y = Cells[i].Y;
-        return Headings.Where(h => h.Box.Y < y && h.Box.Y + h.Box.Height >= y).Select(h => h.Box.Y).DefaultIfEmpty(y).First();
+        var cell = Cells[i];
+        return Headings.Where(h => h.Box.Y < cell.Y && h.Box.Bottom >= cell.Y && h.Box.X <= cell.X && h.Box.Right > cell.X).Select(h => h.Box.Y).DefaultIfEmpty(cell.Y).First();
     }
 }
 
@@ -145,53 +133,123 @@ public static class IconOffers
                 || Heading(icon.Group, view).Contains(word, StringComparison.OrdinalIgnoreCase)))];
     }
 
-    /// <summary>[S-24026] What stands between two groups side by side.</summary>
-    public const double Apart = FamilySpace.S6;
+    /// <summary>[S-24150] The least that stands between two groups side by side, and the most a page with room to spare puts there.</summary>
+    public const double Apart = FamilySpace.S6, Widest = 2 * FamilySpace.S6;
 
-    /// <summary>[S-24026] What stands between a row of groups and the next.</summary>
-    public const double Under = FamilySpace.S3;
+    /// <summary>[S-24150] What stands between two groups under one another.</summary>
+    public const double Under = FamilySpace.S4;
+
+    /// <summary>[S-24150] A group of no more icons than this stands in one column wherever the page is that tall.</summary>
+    private const int Column = 6;
+
+    /// <summary>[S-24150] A group taller than this many times what is in sight is read across.</summary>
+    private const int Far = 2;
+
+    /// <summary>A group's icons, the width its heading asks, and the icons in the order of the page.</summary>
+    private readonly record struct Kind(IconGroup Group, int From, int Count, double Words);
+
+    /// <summary>Kinds under one another, and the columns each takes.</summary>
+    private sealed record Stack(List<(Kind Kind, int Columns)> Kinds, double Width);
 
     /// <summary>
-    /// [S-13707] [S-24026] Where the icons of <paramref name="groups"/> (one entry an icon, each group's together) stand in
-    /// <paramref name="width"/>: the groups side by side, each as wide as its icons (or its heading, where that is wider), one that no
-    /// longer fits beside the last at the start of the next row of groups; one of more icons than a row holds takes the
-    /// width in rows of its own. Within a group box against box, as the desktop lays icons, under a heading <paramref name="heading"/> tall.
+    /// [S-24150] Where the icons of <paramref name="groups"/> (one entry an icon, each group's together) stand on a page
+    /// <paramref name="width"/> wide of which <paramref name="page"/> is in sight: each group a column of its own under its heading, <paramref name="heading"/>
+    /// tall, box against box as the desktop lays icons, in as many columns as it takes to be no taller than the rest. Where the
+    /// columns do not all fit across, short groups stand under one another; the page grows taller than what is in sight only when that is not enough either.
+    /// The groups keep their order, down and then across, the same room between all of them.
     /// </summary>
     /// <param name="words">How wide a group's heading is.</param>
-    public static IconSheet Lay(IReadOnlyList<IconGroup> groups, double width, SizeDip box, double heading, Func<IconGroup, double> words)
+    public static IconSheet Lay(IReadOnlyList<IconGroup> groups, double width, double page, SizeDip box, double heading, Func<IconGroup, double> words)
     {
         ArgumentNullException.ThrowIfNull(groups);
         ArgumentNullException.ThrowIfNull(words);
-        var most = UnplacedItems.Columns(width, box.Width);
-        var cells = new List<DipRect>(groups.Count);
-        var headings = new List<(IconGroup, DipRect)>();
-        var (x, top, foot) = (0.0, 0.0, 0.0);
-        for (var i = 0; i < groups.Count;)
+        if (groups.Count == 0)
         {
-            var group = groups[i];
-            var from = i;
-            while (i < groups.Count && groups[i] == group)
+            return new IconSheet([], [], 0);
+        }
+
+        // One column always stands, on a page narrower than an icon too.
+        width = Math.Max(width, box.Width);
+        var kinds = new List<Kind>();
+        for (var i = 0; i < groups.Count; i++)
+        {
+            if (i == 0 || groups[i] != groups[i - 1])
             {
-                i++;
+                kinds.Add(new Kind(groups[i], i, 0, Math.Min(width, words(groups[i]))));
             }
 
-            var columns = Math.Min(most, i - from);
-            var wide = Math.Max(columns * box.Width, Math.Min(width, words(group)));
-            if (x > 0 && x + wide > width + Lattice.Epsilon)
+            kinds[^1] = kinds[^1] with { Count = kinds[^1].Count + 1 };
+        }
+
+        var most = UnplacedItems.Columns(width, box.Width);
+        double Tall(int rows) => heading + (rows * box.Height);
+        double High((Kind Kind, int Columns) of) => Tall((int)Math.Ceiling(of.Kind.Count / (double)of.Columns));
+
+        // The stacks no taller than a limit; null: they do not all stand in the width.
+        List<Stack>? Within(double limit, bool stacked)
+        {
+            var rows = Math.Max(1, (int)((limit - heading + Lattice.Epsilon) / box.Height));
+            var stacks = new List<Stack>();
+            var foot = 0.0;
+            foreach (var kind in kinds)
             {
-                (x, top) = (0, foot + Under);
+                var one = (kind, Math.Min(most, (int)Math.Ceiling(kind.Count / (double)rows)));
+                var wide = Math.Max(one.Item2 * box.Width, kind.Words);
+                if (stacked && stacks.Count > 0 && foot + Under + High(one) <= limit + Lattice.Epsilon)
+                {
+                    stacks[^1].Kinds.Add(one);
+                    stacks[^1] = stacks[^1] with { Width = Math.Max(stacks[^1].Width, wide) };
+                    foot += Under + High(one);
+                }
+                else
+                {
+                    stacks.Add(new Stack([one], wide));
+                    foot = High(one);
+                }
             }
 
-            var y = top + heading;
-            headings.Add((group, new DipRect(x, top, wide, heading)));
+            return stacks.Sum(s => s.Width) + (Math.Max(0, stacks.Count - 1) * Apart) <= width + Lattice.Epsilon ? stacks : null;
+        }
 
-            for (var n = 0; n < i - from; n++)
+        var inSight = Math.Max(1, (int)((page - heading + Lattice.Epsilon) / box.Height));
+        var found = Enumerable.Range(Math.Min(Column, inSight), Math.Max(1, inSight - Column + 1)).Select(rows => Within(Tall(rows), stacked: false)).FirstOrDefault(s => s is not null);
+        for (var limit = Tall(Math.Min(Column, inSight)); found is null; limit += box.Height / 4)
+        {
+            found = Within(limit > page && limit - (box.Height / 4) < page ? page : limit, stacked: true);
+        }
+
+        return Placed(found, groups.Count, width, page, box, heading);
+    }
+
+    private static IconSheet Placed(List<Stack> stacks, int count, double width, double page, SizeDip box, double heading)
+    {
+        var cells = new DipRect[count];
+        var headings = new List<(IconGroup, DipRect)>();
+        var spare = width - stacks.Sum(s => s.Width);
+        var apart = stacks.Count > 1 ? Math.Floor(Math.Min(Widest, spare / (stacks.Count - 1))) : 0;
+        var (x, foot) = (0.0, 0.0);
+        foreach (var stack in stacks)
+        {
+            var y = 0.0;
+            foreach (var (kind, columns) in stack.Kinds)
             {
-                cells.Add(new DipRect(x + (n % columns * box.Width), y + (n / columns * box.Height), box.Width, box.Height));
+                y += y > 0 ? Under : 0;
+                headings.Add((kind.Group, new DipRect(x, y, stack.Width, heading)));
+                var rows = (int)Math.Ceiling(kind.Count / (double)columns);
+
+                // A group far taller than what is in sight is read across: down a column its next ones would be pages away.
+                var across = heading + (rows * box.Height) > (Far * page) + Lattice.Epsilon;
+                for (var n = 0; n < kind.Count; n++)
+                {
+                    var (column, row) = across ? (n % columns, n / columns) : (n / rows, n % rows);
+                    cells[kind.From + n] = new DipRect(x + (column * box.Width), y + heading + (row * box.Height), box.Width, box.Height);
+                }
+
+                y += heading + (rows * box.Height);
             }
 
-            foot = Math.Max(foot, y + (Math.Ceiling((i - from) / (double)columns) * box.Height));
-            x += wide + Apart;
+            foot = Math.Max(foot, y);
+            x += stack.Width + apart;
         }
 
         return new IconSheet(cells, headings, foot);

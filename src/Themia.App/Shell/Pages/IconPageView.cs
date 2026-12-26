@@ -56,11 +56,11 @@ internal sealed record IconPageCommands(
 
 /// <summary>
 /// [S-13700]..[S-13713] [S-23460]..[S-23462] A page of Add icon, in the gallery's well: the icons to place, each the desktop's own icon view (<c>.Icons.cs</c>)
-/// at the desktop's icon size in the box the desktop gives it, box against box, the groups side by side under their headings
-/// (<see cref="IconOffers.Lay"/>), one that is selected or pointed at with the corner marks of edit mode (<see cref="IconMarks"/>): what is
+/// at the desktop's icon size in the box the desktop gives it, box against box, each group a column of its own under its heading
+/// (<see cref="IconOffers.Lay"/>, [S-24150]), one that is selected or pointed at with the corner marks of edit mode (<see cref="IconMarks"/>): what is
 /// seen is what is placed (owner, 2026-11-19: "it should show the icons exactly how they would look like on the desktop"). One the
 /// view has already carries a check ([S-23461]). They are selected as files are (<see cref="ItemSelection"/>: click,
-/// Ctrl/Shift+click, the desktop's band from empty room ([S-13714]), the arrows across and down the rows, Ctrl+A), painted in the
+/// Ctrl/Shift+click, the desktop's band from empty room ([S-13714]), the arrows by where the icons stand, Ctrl+A), painted in the
 /// desktop icon's selection look, dragged off onto the desktop to place them where they are let go, or taken by a click or Enter and
 /// placed by the next click ([S-24140]). The gallery's search narrows them (<see cref="Filter"/>). Drawn again from <see cref="IconPageCommands.Read"/> each time
 /// the state, the desktop or this PC's things changed (<see cref="Refresh"/>).
@@ -342,7 +342,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
     }
 
     private void Fill()
-        => _icons.MinHeight = _fill > 0 ? Math.Max(0, Math.Floor(_fill - _stack.Padding.Top - _stack.Padding.Bottom)) : 0;
+        => _icons.MinHeight = _icons.Page = _fill > 0 ? Math.Max(0, Math.Floor(_fill - _stack.Padding.Top - _stack.Padding.Bottom)) : 0;
 
     /// <summary>
     /// [S-13707] One icon per offer shown, in the desktop's box at the icon size in force: kept for one still there, made for a
@@ -633,7 +633,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
     }
 
     /// <summary>
-    /// [S-6623] [S-13707] The icons' keys as the desktop's: the arrows across a row and down to the same column of the next,
+    /// [S-6623] [S-13707] The icons' keys as the desktop's: the arrows to the nearest icon that way ([S-24027]),
     /// Page Up/Down, Home/End, Ctrl+A, Ctrl+Space; Enter takes the selection as a click does ([S-24140]).
     /// </summary>
     private void OnKey(object sender, KeyRoutedEventArgs e)
@@ -663,13 +663,20 @@ internal sealed partial class IconPageView : Grid, IDisposable
     private bool Move(WidgetKey key, bool shift)
     {
         var box = _model.Box;
-        var columns = UnplacedItems.Columns(_icons.ActualWidth, box.Width);
         var pageRows = Math.Max(1, (int)((XamlRoot?.Size.Height ?? box.Height) * ShellMetrics.Flyout.MostShare / Math.Max(1, box.Height)));
-        // [S-24027] Up and down go by where the icons stand.
+        // [S-24027] The arrows go by where the icons stand; Page Up and Down along a column's icons.
         var at = _selection.FocusIndex;
-        var used = at >= 0 && key is (WidgetKey.Up or WidgetKey.Down or WidgetKey.FocusUp or WidgetKey.FocusDown)
-            ? _selection.MoveTo(_icons.Sheet.Beside(at, down: key is WidgetKey.Down or WidgetKey.FocusDown), shift, focusOnly: key is WidgetKey.FocusUp or WidgetKey.FocusDown)
-            : _selection.Key(key, shift, columns, pageRows);
+        int? to = at < 0 ? null : key switch
+        {
+            WidgetKey.Up or WidgetKey.FocusUp => _icons.Sheet.Beside(at, down: false),
+            WidgetKey.Down or WidgetKey.FocusDown => _icons.Sheet.Beside(at, down: true),
+            WidgetKey.Left or WidgetKey.FocusLeft => _icons.Sheet.Across(at, right: false),
+            WidgetKey.Right or WidgetKey.FocusRight => _icons.Sheet.Across(at, right: true),
+            _ => null,
+        };
+        var used = to is { } next
+            ? _selection.MoveTo(next, shift, focusOnly: key is WidgetKey.FocusUp or WidgetKey.FocusDown or WidgetKey.FocusLeft or WidgetKey.FocusRight)
+            : _selection.Key(key, shift, 1, pageRows);
         if (used)
         {
             Paint();
@@ -851,7 +858,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
         => new(Math.Clamp(at.X, 0, Math.Max(0, _icons.Area.Width)), Math.Clamp(at.Y, 0, Math.Max(0, _icons.Area.Height)));
 
     /// <summary>
-    /// [S-24026] A group's heading: it stands on the wallpaper, so it is drawn as the icons' names are; [S-24145] with a count beside it
+    /// [S-24150] A group's heading: it stands on the wallpaper, so it is drawn as the icons' names are; [S-24145] with a count beside it
     /// where the group has one.
     /// </summary>
     private sealed partial class Heading : StackPanel
@@ -906,7 +913,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
     }
 
     /// <summary>
-    /// [S-13707] [S-24026] The icons in the desktop's boxes, the groups side by side, each under its heading
+    /// [S-13707] [S-24150] The icons in the desktop's boxes, each group a column under its heading
     /// (<see cref="IconOffers.Lay"/>), at the width it is given; as tall as they stand. Its children are the icons, then the
     /// headings. Each arrange hands its cells on (<see cref="Arranged"/>).
     /// </summary>
@@ -916,6 +923,22 @@ internal sealed partial class IconPageView : Grid, IDisposable
         private const double Heading = G.Heading + Fluent.Space2;
 
         public SizeDip Box { get; set; }
+
+        private double _page;
+
+        /// <summary>[S-24150] How much of the page is in sight at once: the columns fill it before it scrolls.</summary>
+        public double Page
+        {
+            get => _page;
+            set
+            {
+                if (_page != value)
+                {
+                    _page = value;
+                    InvalidateMeasure();
+                }
+            }
+        }
 
         /// <summary>The group of each icon, in the icons' order.</summary>
         public IReadOnlyList<IconGroup> Groups { get; set; } = [];
@@ -962,11 +985,11 @@ internal sealed partial class IconPageView : Grid, IDisposable
             return finalSize;
         }
 
-        /// <summary>[S-24026] The sheet at <paramref name="width"/>: a heading's room as wide as its words were measured.</summary>
+        /// <summary>[S-24150] The sheet at <paramref name="width"/>: a heading's room as wide as its words were measured.</summary>
         private IconSheet Lay(double width)
         {
             List<IconGroup> headed = [.. Groups.Distinct()];
-            return IconOffers.Lay(Groups, width, Box, Heading, g => Children[Groups.Count + headed.IndexOf(g)].DesiredSize.Width);
+            return IconOffers.Lay(Groups, width, Page, Box, Heading, g => Children[Groups.Count + headed.IndexOf(g)].DesiredSize.Width);
         }
     }
 }
