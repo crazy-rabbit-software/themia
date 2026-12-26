@@ -1,7 +1,6 @@
 {
   "shell.items.background": "Elementhintergrund",
   "shell.items.text": "Textfarbe der Elemente",
-  "shell.items.textShort": "Elementtext",
   "shell.fill.transparent": "Transparent",
   "shell.fill.opacity": "Deckkraft",
   "shell.fill.withOpacity": "{colour}, {percent}"

@@ -1,7 +1,6 @@
 {
   "shell.items.background": "Fundo dos itens",
   "shell.items.text": "Cor do texto dos itens",
-  "shell.items.textShort": "Texto dos itens",
   "shell.fill.transparent": "Transparente",
   "shell.fill.opacity": "Opacidade",
   "shell.fill.withOpacity": "{colour}, {percent}"

@@ -1,7 +1,6 @@
 {
   "shell.items.background": "Öğe arka planı",
   "shell.items.text": "Öğe metni rengi",
-  "shell.items.textShort": "Öğe metni",
   "shell.fill.transparent": "Saydam",
   "shell.fill.opacity": "Opaklık",
   "shell.fill.withOpacity": "{colour}, {percent}"

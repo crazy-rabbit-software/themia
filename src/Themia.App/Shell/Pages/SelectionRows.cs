@@ -270,10 +270,10 @@ internal static class SelectionRows
         }),
     ];
 
-    /// <summary>[S-20053] The card's colour: no Transparent here, that is Background's on the Layout tab.</summary>
+    /// <summary>[S-20053] [S-24356] The card's colour, under the name it has on the Appearance page: no Transparent here, that is Background's on the Layout tab.</summary>
     private static PageRow BackgroundRow(QuickSetOffer offer, SelectionCommands commands) => new("background", SettingsRowKind.Colour)
     {
-        Text = Str.Shell_Fill_BackgroundColour.Text(),
+        Text = Str.SettingsPages_Appearance_CardColour.Text(),
         Icon = PageRows.IconOf(Glyphs.Eyedropper, null),
         IconKey = Glyphs.Eyedropper,
         Colour = MenuColour.OfFill(offer.Background, commands.SetBackground,
@@ -293,7 +293,7 @@ internal static class SelectionRows
 
     private static PageRow ItemTextRow(QuickSetOffer offer, SelectionCommands commands) => new("itemText", SettingsRowKind.Colour)
     {
-        Text = Str.Shell_Items_TextShort.Text(),
+        Text = Str.Shell_Items_Text.Text(),
         Icon = PageRows.IconOf(Glyphs.Eyedropper, null),
         IconKey = Glyphs.Eyedropper,
         Colour = MenuColour.OfPair(offer.ItemText, DesignApplier.IsDark, commands.SetItemText,

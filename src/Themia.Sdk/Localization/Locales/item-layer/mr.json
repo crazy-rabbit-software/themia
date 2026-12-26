@@ -1,7 +1,6 @@
 {
   "shell.items.background": "आयटमची पार्श्वभूमी",
   "shell.items.text": "आयटम मजकुराचा रंग",
-  "shell.items.textShort": "आयटम मजकूर",
   "shell.fill.transparent": "पारदर्शक",
   "shell.fill.opacity": "अपारदर्शकता",
   "shell.fill.withOpacity": "{colour}, {percent}"

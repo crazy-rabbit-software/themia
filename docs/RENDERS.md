@@ -22,6 +22,7 @@ Themia.exe --render widget <Kind> <out.png> [w h] [--theme light|dark] [--state 
            # a kind at its range (min, natural, max), side by side (or w×h);
            # a wrong --state prints the kind's states (Stocks: sample|falling)
            [--design border=dashed,borderWidth=4,borderOpacity=0.5,borderColor=#FF0000,radius=4,preset=Midnight,...]
+           # a colour is both modes'; light/dark gives a mode its own: accent=#0067C0/#60CDFF [S-24340]
            # and every look token by its key: vibrancy=1,frostSaturation=1.6,innerSurface=vibrant,rowDividers=inset,... [S-2142]
            # --style: any styled kind in one of its styles [S-6006] (Clock: digital|analog|stacked|flip|word|minimal; --state sample fixes 10:42)
            [--chart area|line|bars|candles] [--detail simple|detailed]   # a graph kind in a chart look [S-6752]

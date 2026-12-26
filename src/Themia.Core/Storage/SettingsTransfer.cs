@@ -399,14 +399,14 @@ public static class SettingsTransfer
         Line(Str.Shell_Appearance_BlurBehind, old.BlurBehind, @new.BlurBehind, OnOff);
         Line(Str.SettingsPages_Appearance_Material, old.Material, @new.Material, material => Strings.Get(locale, material == CardMaterial.LiquidGlass
             ? Str.Settings_Style_Preset_Name_LiquidGlass
-            : Str.SettingsPages_Appearance_Solid));
+            : Str.SettingsPages_Appearance_Plain));
         Line(Str.Shell_Items_Background, Fill(old.ItemBackground), Fill(@new.ItemBackground), text => text);
         Line(Str.Shell_Items_Text, old.ItemTextColours, @new.ItemTextColours, Colour);
         Line(Str.Settings_Style_CornerRadius_Label, old.CornerRadiusPx, @new.CornerRadiusPx, Px);
         Line(Str.Settings_Style_Border, old.BorderStyle, @new.BorderStyle, Border);
         Line(Str.Settings_Style_BorderWidth_Label, old.BorderWidthPx, @new.BorderWidthPx, Px);
         Line(Str.Shell_Appearance_BorderColour, old.BorderColours, @new.BorderColours, Colour);
-        Line(Str.Settings_Style_BorderOpacity_Label, old.BorderOpacity, @new.BorderOpacity, Percent);
+        Line(Str.SettingsPages_Appearance_BorderStrength, old.BorderOpacity, @new.BorderOpacity, Percent);
         Line(Str.Settings_Font_FamilyLabel, old.FontFamily, @new.FontFamily, Font);
         Line(Str.Shell_Appearance_TextSize, old.FontScale, @new.FontScale, Percent);
         Line(Str.Shell_Motion_Animations, old.Animations, @new.Animations, OnOff);

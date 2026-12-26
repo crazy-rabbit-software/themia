@@ -1,7 +1,6 @@
 {
   "shell.items.background": "Latar item",
   "shell.items.text": "Warna teks item",
-  "shell.items.textShort": "Teks item",
   "shell.fill.transparent": "Transparan",
   "shell.fill.opacity": "Opasitas",
   "shell.fill.withOpacity": "{colour}, {percent}"

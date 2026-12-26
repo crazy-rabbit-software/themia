@@ -2462,7 +2462,7 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
 - **[S-6566]** **Background** and **Item background** each set the selected widgets' own fill
   ([S-6562]) with the one fill control ([S-6567]): **Default** (the app-wide fill, its swatch the
   app-wide colour), **Transparent** (the item background alone: whether a widget has a card is [S-20051]'s
-  choice, and the line for its card's fill is **Background colour**, [S-20053]), or a colour with its opacity
+  choice, and the line for its card's fill is **Card colour**, [S-20053]), or a colour with its opacity
   (`QuickSet.SetBackground`, `SetItemBackground`; every widget gets a copy). The offer reads the fill the widgets share
   (`QuickSet.CommonFill`: same kind, and for a colour the same colour and opacity), or none when they
   differ — the control then reads a dash until a pick. Each pick is one `Mutate`, one undo step; an
