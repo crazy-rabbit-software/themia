@@ -86,6 +86,22 @@ public static class StockQuoteLines
         async Task<SettingsSearchAnswer> Find(string typed, CancellationToken cancel)
         {
             var query = typed.Trim();
+            if (query.Length == 0)
+            {
+                // [S-24520] [S-24522] Nothing typed asks no service: the well-known ones, a click each.
+                return new SettingsSearchAnswer([])
+                {
+                    Tiles = [.. QuickSymbol.All.Select(quick => WidgetMenuLines.Tile(quick.Ticker, quick.Name, Holds(config, quick.Hit), () =>
+                    {
+                        if (!Holds(config, quick.Hit))
+                        {
+                            config.Choose(quick.Hit);
+                            menu.Save();
+                        }
+                    }))],
+                };
+            }
+
             if (!MarketSearch.IsQuery(query))
             {
                 return new SettingsSearchAnswer([]);

@@ -618,6 +618,14 @@ internal static partial class EditBarRender
             ([folder[0] with { Style = "grid" }], "style-folder-grid", "tab:style", null, null),
             (forecast, "details-forecast", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (rate, "rate-currency", "w/" + Str.Online_Rates_Settings_Base_Label.Text(), "e", null),
+            (rate, "rate-currency-found", "w/" + Str.Online_Rates_Settings_Quote_Label.Text(), "dollar", null),
+            (rate, "rate-pair", "w/" + Str.Online_Rates_Settings_Base_Label.Text(), "eur/c", null),
+            (rate, "rate-none", "w/" + Str.Online_Rates_Settings_Base_Label.Text(), "bitcoin", null),
+
+            // [S-24520] Nothing typed: the quick picks, a pair's, a currency's; one picked is marked at once.
+            (rate, "rate-open", "w/" + Str.Online_Rates_Settings_Base_Label.Text(), null, null),
+            (rate, "rate-quote-open", "w/" + Str.Online_Rates_Settings_Quote_Label.Text(), null, null),
+            (stock, "stock-currency-open", "w/" + Str.Online_Rates_Settings_Quote_Label.Text(), null, null),
             // [S-23849] No source at the bottom of a page.
             (air, "sources-none-air", null, null, null),
             (air, "air-layout", "tab:style", null, null),

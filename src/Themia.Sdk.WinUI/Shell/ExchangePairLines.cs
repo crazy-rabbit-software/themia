@@ -25,31 +25,46 @@ public static class ExchangePairLines
 
         var basis = ExchangePairs.EffectiveBase(pair);
         void Both(string one, string other) => (pair.BaseCurrency, pair.QuoteCurrency) = (one, other);
+
+        // [S-24521] The common pairs, the user's own currency first: one click sets both sides.
+        IReadOnlyList<SettingsRadio> Pairs() => [.. Currencies.QuickPairs(RegionCurrency.Current).Select(p =>
+        {
+            bool Holds() => (ExchangePairs.EffectiveBase(pair), ExchangePairs.EffectiveQuote(pair)) == p;
+            return WidgetMenuLines.Tile($"{p.Base}/{p.Quote}", $"{Currencies.Name(p.Base)}, {Currencies.Name(p.Quote)}", Holds(), () =>
+            {
+                if (!Holds())
+                {
+                    Both(p.Base, p.Quote);
+                    menu.Save();
+                }
+            });
+        })];
         var region = Str.Online_Rates_Settings_Base_Region.Format(("code", RegionCurrency.Current));
         var quoteDefault = Str.Online_Rates_Settings_Quote_Default.Format(("code", ExchangeRules.DefaultQuote(basis)));
         return
         [
-            Search(menu, glyph, Str.Online_Rates_Settings_Base_Label.Text(), region, pair.BaseCurrency, code => ExchangePairs.SetBase(pair, code), Both),
-            Search(menu, glyph, Str.Online_Rates_Settings_Quote_Label.Text(), quoteDefault, pair.QuoteCurrency == basis ? string.Empty : pair.QuoteCurrency, code => ExchangePairs.SetQuote(pair, code), Both),
+            Search(menu, glyph, Str.Online_Rates_Settings_Base_Label.Text(), region, () => pair.BaseCurrency, code => ExchangePairs.SetBase(pair, code), Both, Pairs),
+            Search(menu, glyph, Str.Online_Rates_Settings_Quote_Label.Text(), quoteDefault, () => pair.QuoteCurrency == ExchangePairs.EffectiveBase(pair) ? string.Empty : pair.QuoteCurrency, code => ExchangePairs.SetQuote(pair, code), Both, null),
         ];
     }
 
     /// <summary>[S-5148] [S-23961] One currency by itself, a setting's: what an empty code means where nothing is typed, else the currencies found.</summary>
-    public static SettingsLine Currency(WidgetMenuLines menu, string glyph, string text, string unset, string current, Action<string> set)
-        => Search(menu, glyph, text, unset, current, set, null);
+    public static SettingsLine Currency(WidgetMenuLines menu, string glyph, string text, string unset, Func<string> current, Action<string> set)
+        => Search(menu, glyph, text, unset, current, set, null, null);
 
     /// <summary>
-    /// The search of one currency. Nothing typed: what an empty code means (the region's currency, the default quote, naming it), then every
-    /// currency. Typed: the currencies found alone, best first, so Enter takes what was typed; [S-24513] where <paramref name="both"/> takes one, a pair
+    /// The search of one currency. Nothing typed: what an empty code means (the region's currency, the default quote, naming it), then the
+    /// quick picks: <paramref name="quick"/>, else the most used currencies ([S-24521]). Typed: the currencies found alone, best first, so Enter takes what was typed; [S-24513] where <paramref name="both"/> takes one, a pair
     /// typed is a pair to pick. The one that holds has the dot and picking it stores nothing.
     /// </summary>
-    private static SettingsLine Search(WidgetMenuLines menu, string glyph, string text, string unset, string current, Action<string> set, Action<string, string>? both)
+    private static SettingsLine Search(WidgetMenuLines menu, string glyph, string text, string unset, Func<string> current, Action<string> set, Action<string, string>? both, Func<IReadOnlyList<SettingsRadio>>? quick)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(current);
-        SettingsLine Pick(string code, string words) => WidgetMenuLines.Found(words, string.Equals(code, current, StringComparison.Ordinal), () =>
+        SettingsRadio Pick(string code, string words) => WidgetMenuLines.Found(words, string.Equals(code, current(), StringComparison.Ordinal), () =>
         {
-            if (!string.Equals(code, current, StringComparison.Ordinal))
+            // Read as it is picked: an answer stands on while its lines are picked one after the other.
+            if (!string.Equals(code, current(), StringComparison.Ordinal))
             {
                 set(code);
                 menu.Save();
@@ -64,14 +79,18 @@ public static class ExchangePairLines
 
         Task<SettingsSearchAnswer> Find(string typed, CancellationToken cancel)
         {
+            if (string.IsNullOrWhiteSpace(typed))
+            {
+                return Task.FromResult(new SettingsSearchAnswer([Pick(string.Empty, unset)])
+                {
+                    Tiles = quick?.Invoke() ?? [.. Currencies.Quick(RegionCurrency.Current).Select(code => Pick(code, code) with { Value = Currencies.Name(code) })],
+                });
+            }
+
             var paired = typed.Contains('/', StringComparison.Ordinal);
             IReadOnlyList<string> found = paired ? [] : Currencies.Find(typed);
             List<SettingsLine> lines = [.. found.Select(code => Pick(code, $"{Currencies.Name(code)} — {code}"))];
-            if (string.IsNullOrWhiteSpace(typed))
-            {
-                lines.Insert(0, Pick(string.Empty, unset));
-            }
-            else if (lines.Count == 0 && both is not null)
+            if (lines.Count == 0 && both is not null)
             {
                 lines.AddRange(Currencies.Pairs(typed).Select(p => PickBoth(p.Base, p.Quote)));
             }
@@ -79,6 +98,6 @@ public static class ExchangePairLines
             return Task.FromResult(new SettingsSearchAnswer(lines));
         }
 
-        return WidgetMenuLines.Search(glyph, text, current.Length > 0 ? current : unset, Str.Online_Rates_Menu_Find.Text(), Find, []);
+        return WidgetMenuLines.Search(glyph, text, current() is { Length: > 0 } held ? held : unset, Str.Online_Rates_Menu_Find.Text(), Find, []);
     }
 }

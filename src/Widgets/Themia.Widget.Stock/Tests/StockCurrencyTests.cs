@@ -109,8 +109,8 @@ public sealed class StockCurrencyTests
         Assert.Equal(StockStr.Stocks_Currency_Own.Text(), search.Value);
 
         var all = await search.Find(string.Empty, CancellationToken.None);
-        Assert.Equal(ExchangeRules.Published.Count + 1, all.Lines.Count);
-        Assert.True(all.Lines[0].Checked);
+        Assert.True(Assert.Single(all.Lines).Checked);
+        Assert.Equal(QuickTiles.Most, all.Tiles.Count);
         (await search.Find("ch", CancellationToken.None)).Lines[0].Action!();
         Assert.Equal(("CHF", 1), (config.Currency, saves));
     }

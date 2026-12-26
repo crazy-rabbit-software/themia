@@ -241,10 +241,11 @@ internal static partial class EditBarRender
     private static async Task InHandTypingAsync(CheckReport report, Grid root)
     {
         var config = ModuleCatalog.TryFind("stock", out var kind) && kind.CreateDefault() is IExchangePair pair ? pair : throw new InvalidOperationException("no stock widget");
-        var menu = new WidgetMenuLines(() => { });
+        PageView? view = null;
+        var menu = new WidgetMenuLines(() => view?.Show());
         IReadOnlyList<SettingsLine> Lines() => ExchangePairLines.Lines(menu, config, Glyphs.CurrencyExchange);
         var key = PageRows.Of(Lines(), "w")[0].Key;
-        var view = TypingPage(root, Lines);
+        view = TypingPage(root, Lines);
         _ = view.DebugClick(key);
         await Task.Delay(100).ConfigureAwait(true);
         foreach (var words in new[] { "chf", string.Empty, "jp" })
@@ -253,7 +254,30 @@ internal static partial class EditBarRender
             root.UpdateLayout();
             var found = view.DebugFound(key);
             report.Expect(found.Count > 0 && Waiting(view) is null, $"[S-24510] the currency search answers '{words}' at once ({found.Count} found)");
+            report.Expect(view.DebugTiles(key).Count > 0 == (words.Length == 0), $"[S-24520] quick picks stand only while nothing is typed ('{words}': {view.DebugTiles(key).Count})");
         }
+
+        // Emptied, the tiles are back; one picked holds at once, and picked again after another too.
+        view.DebugType(string.Empty);
+        root.UpdateLayout();
+        foreach (var at in new[] { 2, 3, 2 })
+        {
+            var picked = view.DebugTiles(key)[at].Text;
+            _ = view.DebugPickFound(view.DebugFound(key).Count + at);
+            await Task.Delay(100).ConfigureAwait(true);
+            root.UpdateLayout();
+            var says = $"{ExchangePairs.EffectiveBase(config)}/{ExchangePairs.EffectiveQuote(config)}";
+            report.Expect(says == picked && view.DebugTiles(key).Where(t => t.Holds).Select(t => t.Text).SequenceEqual([picked]), $"[S-24521] {picked} picked is what the pair says ({says}) and the one tile marked");
+        }
+
+        // The keyboard: down from the box to the line over the tiles, on to them, along, down and up them.
+        (Windows.System.VirtualKey? Key, int At)[] walk =
+        [
+            (null, 0), (Windows.System.VirtualKey.Down, 1), (Windows.System.VirtualKey.Right, 2), (Windows.System.VirtualKey.Down, 5), (Windows.System.VirtualKey.Left, 4),
+            (Windows.System.VirtualKey.End, 12), (Windows.System.VirtualKey.Down, 12), (Windows.System.VirtualKey.Home, 1), (Windows.System.VirtualKey.Up, 0),
+        ];
+        var went = walk.Select(step => view.DebugKey(key, step.Key)).ToList();
+        report.Expect(went.SequenceEqual(walk.Select(step => (int?)step.At)), $"[S-24520] the arrows, Home and End go over the tiles ({string.Join(" ", went)})");
 
         await Task.Delay(50).ConfigureAwait(true);
         report.Expect(Waiting(view) is null, "[S-24510] and nothing waits after it");

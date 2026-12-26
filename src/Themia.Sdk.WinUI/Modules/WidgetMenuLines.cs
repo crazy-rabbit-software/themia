@@ -321,6 +321,9 @@ public sealed class WidgetMenuLines
         return new SettingsRadio(text, text, holds, pick);
     }
 
+    /// <summary>[S-24520] One quick pick of a <see cref="SettingsSearch"/>, a tile: what it is called by, its short name, whether it is the one in force.</summary>
+    public static SettingsRadio Tile(string word, string name, bool holds, Action pick) => Found(word, holds, pick) with { Value = name };
+
     /// <summary>
     /// A submenu of <paramref name="lines"/>, opened inside its card ([S-3729]: a list's items one level further in);
     /// [S-3718] one of options alone (dividers aside) is a choice of one. What it says at its end is the option that

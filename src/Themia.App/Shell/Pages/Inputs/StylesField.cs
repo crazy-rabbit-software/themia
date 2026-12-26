@@ -89,15 +89,7 @@ internal static class StylesField
         var line = new Grid { Height = P.TileName, Children = { name } };
         if (style.Holds)
         {
-            line.Children.Add(new FontIcon
-            {
-                Glyph = Glyphs.Done,
-                FontSize = ShellMetrics.Chevron,
-                Foreground = Family.Brush(ColourRole.Accent),
-                HorizontalAlignment = HorizontalAlignment.Right,
-                VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0, 0, Fluent.Space2, 0),
-            });
+            line.Children.Add(ChoiceTile.Check());
         }
 
         var card = new Border
@@ -109,18 +101,6 @@ internal static class StylesField
             Child = new StackPanel { Children = { style.Picker!(), line } },
         };
 
-        // The rim of the one that holds is drawn over the tile's edge: no tile moves as another is picked.
-        var rim = new Border
-        {
-            BorderBrush = Family.Brush(ColourRole.Accent),
-            BorderThickness = new Thickness(style.Holds ? P.StyleRim : 0),
-            CornerRadius = new CornerRadius(P.CardRadius),
-            IsHitTestVisible = false,
-        };
-        var button = RowFrame.Plain(new Button { Content = new Grid { Children = { card, rim } }, Tag = style.Key + "#head" });
-        AutomationProperties.SetName(button, style.Text);
-        AutomationProperties.SetItemStatus(button, style.Holds ? "selected" : string.Empty);
-        button.Click += (_, _) => RowFrame.Do(style.Run);
-        return button;
+        return ChoiceTile.Of(style, card, style.Text);
     }
 }

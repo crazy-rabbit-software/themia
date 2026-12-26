@@ -159,6 +159,9 @@ public sealed class LookupAnswers<T>
         return true;
     }
 
+    /// <summary>[S-24523] The lookup at <paramref name="key"/> asks again: what its answer said no longer stands.</summary>
+    public void Forget(string key) => _asked.Remove(key);
+
     /// <summary>Every answer goes (the page closes).</summary>
     public void Clear() => _asked.Clear();
 }
@@ -171,18 +174,21 @@ public sealed class LookupAnswers<T>
 /// </summary>
 public static class SearchPicks
 {
-    /// <summary><paramref name="answer"/> with the choice at <paramref name="index"/> of its lines holding and every other choice not.</summary>
+    /// <summary><paramref name="answer"/> with the choice at <paramref name="index"/> of its lines, then its tiles, holding and every other choice not.</summary>
     public static SettingsSearchAnswer Picked(SettingsSearchAnswer answer, int index)
     {
         ArgumentNullException.ThrowIfNull(answer);
-        if (index < 0 || index >= answer.Lines.Count || answer.Lines[index] is not SettingsRadio)
+        List<SettingsLine> all = [.. answer.Lines, .. answer.Tiles];
+        if (index < 0 || index >= all.Count || all[index] is not SettingsRadio)
         {
             return answer;
         }
 
+        List<SettingsLine> picked = [.. all.Select((line, at) => line is SettingsRadio radio && radio.Holds != (at == index) ? radio with { Holds = at == index } : line)];
         return answer with
         {
-            Lines = [.. answer.Lines.Select((line, at) => line is SettingsRadio radio && radio.Holds != (at == index) ? radio with { Holds = at == index } : line)],
+            Lines = picked[..answer.Lines.Count],
+            Tiles = [.. picked[answer.Lines.Count..].Cast<SettingsRadio>()],
         };
     }
 }
