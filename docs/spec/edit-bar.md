@@ -501,8 +501,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   always be able to go over the screen"; 2026-11-21: "the widgets should be able to go over the screen"): every gesture
   (moving, a block's move or resize, resizing, the arrow keys) may hang a widget over **every** edge, the monitor's own
   and a taskbar's alike ([S-6608]). The rules that stay: [S-6608]'s visible minimum (the whole cells that hold 32 DIP
-  of every widget on the allowed area, `GridGeometry.Keep`), so no widget is ever lost off the screen or behind a taskbar, the magnet
-  ([S-6609]), and [S-855]'s placement rule: what is placed, pasted or handed to another display lands clear of every
+  of every widget on the allowed area, `GridGeometry.Keep`), so no widget is ever lost off the screen or behind a taskbar, and [S-855]'s placement rule: what is placed, pasted or handed to another display lands clear of every
   taskbar of the displays showing the view (`GridGeometry.Land`).
   *(2026-11-15 to -20 a second toggle, **Widgets can go over the screen edge**, `design.overEdge`, kept the whole
   widget on the work area while off; removed whole. A state file that still holds the key loads with it dropped,

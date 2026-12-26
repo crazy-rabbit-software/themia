@@ -209,27 +209,16 @@ internal sealed partial class DesktopWindow
         _ = Aim(payload, x, y); // ignore: drawn
     }
 
-    /// <summary>[S-20904] What the ghost was last aimed at, and where its widgets will stand landed there (null: as outlined).</summary>
-    private (PlacementPayload Payload, double X, double Y, IReadOnlyList<GhostOutline> Outlines, (PastePlan Plan, SettledPlaces? Places)? Lands)? _aimed;
+    /// <summary>Where the ghost was last aimed.</summary>
+    private (double X, double Y)? _aimed;
 
     /// <summary>
-    /// [S-423] The ghost of <paramref name="payload"/> aimed at a point of the layout shown here, [S-20904] each widget of it where it will stand once it
-    /// has landed there; [S-14916] off the gallery its own cards are the ghost. What it drew.
+    /// [S-423] The ghost of <paramref name="payload"/> aimed at a point of the layout shown here; [S-14916] off the gallery its own cards are the ghost. What it drew.
     /// </summary>
     private IReadOnlyList<GhostOutline> Aim(PlacementPayload payload, double x, double y)
     {
         var outlines = payload.Outlines(x, y, Metrics, SizesNow);
-
-        // Asked again for another cell alone: the pointer moves far more often than that.
-        var lands = _aimed is { } last && ReferenceEquals(last.Payload, payload) && last.Outlines.Select(o => o.Rect).SequenceEqual(outlines.Select(o => o.Rect))
-            ? last.Lands : _host.Settle(this, () => payload.Plan(x, y, Metrics, SizesNow));
-        _aimed = (payload, x, y, outlines, lands);
-        if (lands is { Places: { } places, Plan: var plan })
-        {
-            Work(places.Search);
-            outlines = [.. outlines.Select((o, i) => o with { Rect = places.Place(plan.Added[i].Id) ?? o.Rect })];
-        }
-
+        _aimed = (x, y);
         if (!FollowGalleryDrag(outlines))
         {
             ShowGhosts(outlines);

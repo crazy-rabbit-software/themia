@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Themia.Modules.Tests;
 
-/// <summary>[S-20904] What a gesture shows before it lands is where its landing stands: one search for both, held between the two.</summary>
+/// <summary>[S-20904] Where a run of arrows shows a widget before it lands is where its landing stands: one search for both, held between the two.</summary>
 public sealed partial class ScaledArrangementsTests
 {
     /// <summary>The boxes a gesture has some widgets of <paramref name="on"/> at: a card or a few moved as a block, or one sized.</summary>
@@ -111,31 +111,6 @@ public sealed partial class ScaledArrangementsTests
     }
 
     [Fact]
-    public void S20904_a_search_stopped_on_the_way_goes_on_to_the_same_places()
-    {
-        var random = new Random(5);
-        for (var run = 0; run < 20; run++)
-        {
-            var world = new World(Random(random, Qhd, more: 6), Full);
-            var places = Gesture(random, world.On(0), Full);
-            var whole = new World(world.View, Full).Scaled.Settle(world.View, world.Surfaces[0], places)!;
-            whole.Search.Finish();
-
-            var broken = world.Scaled.Settle(world.View, world.Surfaces[0], places)!;
-            broken.Search.Stop();
-            broken.Search.Run();
-            Assert.False(broken.Search.Done);
-            broken.Search.Finish();
-            Assert.All(places.Keys, id => Assert.Equal(whole.Place(id), broken.Place(id)));
-
-            // Another place asked stops the one before.
-            var first = places.Keys.First();
-            var other = world.Scaled.Settle(world.View, world.Surfaces[0], new Dictionary<string, FracRect>(StringComparer.Ordinal) { [first] = world.On(0).Grid.Frac(new CellBox(1, 1, 12, 9)) })!;
-            Assert.NotSame(broken.Search, other.Search);
-        }
-    }
-
-    [Fact]
     public void S20904_a_display_of_the_designs_grid_or_a_finer_one_works_nothing_out()
     {
         var view = Random(new Random(6), Full, fences: false);
@@ -149,43 +124,5 @@ public sealed partial class ScaledArrangementsTests
         var early = new World(view, Screen(1366, 768));
         early.Surfaces = [early.Surfaces[0] with { Settled = false }];
         Assert.Null(early.Scaled.Settle(view, early.Surfaces[0], Gesture(new Random(1), early.On(0), Full)));
-    }
-
-    [Fact]
-    public void S20904_a_placements_ghost_stands_where_the_widgets_land()
-    {
-        var random = new Random(7);
-        var landed = 0;
-        for (var run = 0; run < 60; run++)
-        {
-            var world = new World(Random(random, Qhd), Full);
-            var shown = world.On(0);
-            var card = shown.Widgets.FirstOrDefault(w => w.Config is not IDesktopItemConfig and not IHoldsDesktopItems);
-            var payload = run % 2 == 0 || card is null
-                ? PlacementPayload.ForNew(new WidgetPick(Clock), 300, 160)
-                : PlacementPayload.FromView(shown, [card.Id], run % 4 == 1 ? PlacementMode.Move : PlacementMode.Copy, card.Id)!;
-            var (x, y) = (0.1 + (0.8 * random.NextDouble()), 0.1 + (0.8 * random.NextDouble()));
-            var sizes = new PlacementSizes(1);
-            var ghost = payload.Plan(x, y, Full, sizes);
-            var settled = world.Scaled.Settle(world.View, world.Surfaces[0], ghost)!;
-
-            // A copy and a new widget have other ids at the press: it is the same search all the same.
-            var plan = payload.Plan(x, y, Full, sizes);
-            world.Scaled.Open(world.State, world.Surfaces);
-            world.State.ApplyPlacement(plan, world.View.Id, v => world.Scaled.Edit(world.State, v, world.Surfaces[0]));
-            world.Settle();
-            world.Scaled.Close(world.State, world.Surfaces, edits: true);
-            world.Refresh();
-
-            Check.True(settled.Search.Done, $"run {run}: the landing asked another");
-            for (var i = 0; i < plan.Added.Count; i++)
-            {
-                landed++;
-                var stands = FenceCells.Standing(world.On(0).Find(plan.Added[i].Id)!, world.On(0).Grid);
-                Check.True(Lattice.Same(settled.Place(ghost.Added[i].Id)!.Value, stands), $"run {run}: {plan.Added[i].Id}");
-            }
-        }
-
-        Assert.True(landed >= 60);
     }
 }

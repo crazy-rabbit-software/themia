@@ -9,12 +9,10 @@ namespace Themia.Core.Model;
 /// [S-20900] [S-20904] Where the widgets an edit on a coarser display moved, sized or placed come to stand: the search for the design
 /// boxes whose place there is nearest to where they were left, every other widget on its own design box. A line begins at what it
 /// meets there (<see cref="Lines"/>), is put right by what it misses, and where that ends beside the drop the boxes a cell or two
-/// round it are tried. A widget moved whole keeps its size in the design. What a gesture shows before it lands and what its landing
-/// stores is one of these, the same one.
+/// round it are tried. A widget moved whole keeps its size in the design. What a run of arrows shows before it lands and what its landing stores is one of these, the same one.
 /// <para>
-/// It holds whole numbers alone, read from the arrangements when it is made (<see cref="Of"/>): it writes nothing, a change after
-/// that says nothing to it, and it may run on any thread. Each try scales the whole view once; <see cref="Run"/> stops between
-/// two of them when told to (<see cref="Stop"/>), and <see cref="Finish"/> goes on where it stood.
+/// It holds whole numbers alone, read from the arrangements when it is made (<see cref="Of"/>): it writes nothing, and a change after
+/// that says nothing to it. Each try scales the whole view once.
 /// </para>
 /// </summary>
 public sealed class Settling
@@ -49,10 +47,7 @@ public sealed class Settling
     private readonly AxisWant _across, _down;
     private readonly ScaleScreen _design;
     private readonly ScaleScreen _there;
-    private readonly IEnumerator<bool> _search;
-    private readonly Lock _gate = new();
-    private volatile bool _stop;
-    private volatile bool _done;
+    private bool _done;
     private (CellBox[] Cells, CellBox[] Got) _found;
 
     private Settling(Fact[] facts, ScaleScreen design, ScaleScreen there)
@@ -61,7 +56,6 @@ public sealed class Settling
         _across = IconColumns.Of([.. Enumerable.Range(0, facts.Length).Where(i => facts[i] is { Held: false, Icon: true, Edited: false }).Select(i => Item(i, facts[i].Made!.Value))], design, there).Want.Back;
         _down = new AxisWant(there.Down, design.Down);
         _wanted = [.. facts.Select((_, i) => Wanted(i))];
-        _search = Search().GetEnumerator();
     }
 
     /// <summary>
@@ -100,38 +94,12 @@ public sealed class Settling
     /// <summary>Whether <paramref name="other"/> asks the same: the same boxes, sizes and screens. Its answer is this one's then.</summary>
     internal bool Asks(Settling other) => _design == other._design && _there == other._there && _facts.AsSpan().SequenceEqual(other._facts);
 
-    /// <summary>Go on with the search, on this thread, until it is over or told to stop.</summary>
-    public void Run()
-    {
-        while (!_stop && !_done)
-        {
-            Step();
-        }
-    }
-
-    /// <summary>Something else is asked now: a <see cref="Run"/> on another thread ends after the try it is at.</summary>
-    public void Stop() => _stop = true;
-
-    /// <summary>[S-20904] The search to its end, on this thread, after the try another thread is at.</summary>
+    /// <summary>[S-20904] The search to its end, once.</summary>
     public void Finish()
     {
-        while (!_done)
+        if (!_done)
         {
-            Step();
-        }
-    }
-
-    private void Step()
-    {
-        lock (_gate)
-        {
-            if (_done || _search.MoveNext())
-            {
-                return;
-            }
-
-            // An iterator that threw is over too, with nothing found.
-            _ = _found.Cells ?? throw new InvalidOperationException("the search for a widget's place broke off");
+            Search();
             _done = true;
         }
     }
@@ -145,8 +113,8 @@ public sealed class Settling
     /// <summary>One set of design boxes scaled to the display: what the edited widgets miss there, and what the others do.</summary>
     private readonly record struct Attempt(CellBox[] Cells, CellBox[] Got, (int Off, int Others) Cost);
 
-    /// <summary>The search, a try a step; what it found is in <see cref="_found"/> at its end.</summary>
-    private IEnumerable<bool> Search()
+    /// <summary>The search; what it found is in <see cref="_found"/> at its end.</summary>
+    private void Search()
     {
         var facts = _facts;
         var count = facts.Length;
@@ -154,7 +122,7 @@ public sealed class Settling
         if (free.Count == 0)
         {
             _found = ([.. facts.Select(f => f.Made ?? default)], [.. facts.Select(f => f.Now)]);
-            yield break;
+            return;
         }
 
         // What stands on the desk itself: the icons a fence holds are its own to lay.
@@ -196,13 +164,11 @@ public sealed class Settling
         }
 
         var best = Try(lined, free, desk);
-        yield return true;
         foreach (var start in new[] { beside, plain })
         {
             if (best.Cost.Off > 0 && !start.SequenceEqual(lined))
             {
                 best = Try(start, free, desk) is var tried && tried.Cost.CompareTo(best.Cost) < 0 ? tried : best;
-                yield return true;
             }
         }
 
@@ -220,7 +186,6 @@ public sealed class Settling
 
             at = Try(cells, free, desk);
             best = at.Cost.CompareTo(best.Cost) < 0 ? at : best;
-            yield return true;
         }
 
         // Each try scales the whole view: on a crowded desk fewer, so a drop there does not wait ([S-20902]).
@@ -252,8 +217,6 @@ public sealed class Settling
                 {
                     (best, nearer) = (tried, true);
                 }
-
-                yield return true;
             }
         }
 

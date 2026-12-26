@@ -37,7 +37,7 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
 - **[S-11895]** **One grid, one rounding** (code audit 2026-11-21). A screen's widget grid is a `GridSpace` (what
   `GridGeometry.GridDims` gives): its lines as whole numbers, `Cols` across and `Rows` down, line `i` at `i / Cols` of the
   screen. It is the one place a fraction becomes a line (`Col`, `Row`; in cells `Nearest`, `Up`, `Down`) and a line a
-  fraction (`X`, `Y`): the snap of every gesture and of a block's move (`GridGeometry.Snap`, `SnapStart` past the magnet),
+  fraction (`X`, `Y`): the snap of every gesture and of a block's move (`GridGeometry.Snap`, `SnapEdge`),
   a group's fit (`GridFit.Layout`), the grid settle ([S-11892]), the desktop grid's spots, ranges and reading order
   ([S-11876]) and the fences' rects (`FenceCells.Snap`, `DesktopFences.Snap`) round by it alone. The nearest line is
   **half a cell up**, as every edge's DIP and device pixel is ([S-11873]); a count within float noise of a line is on it
@@ -58,7 +58,7 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
      needs a one-time settle of stored layouts. At 125 % no pitch near 10 DIPs is both whole DIPs and whole pixels but 8
      and 12 (a device pixel is 0.8 DIP): the owner picks.
   3. *Writers that leave the lines on purpose.* Done 2026-12-16 ([S-19624]): the work area that geometry settles
-     against is counted in grid lines, so the magnet ([S-6609]), a placement clear of a taskbar and the work-area
+     against is counted in grid lines, so a placement clear of a taskbar and the work-area
      settle land on lines, and the visible minimum is whole cells.
   4. *Sort keys that round*: the desktop grid's reading order and the displays' stand-ins order by X rounded to 1e-6;
      on an integer grid they are the lines' indexes. (A group's fit and a block's resize told their edges apart by
@@ -71,7 +71,7 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
   into the other but the display's raster scale (`GridGeometry.DisplayScreen`). A stored fraction becomes DIPs only as
   a card's painted cell (`GridGeometry.PaintedCell`: DIPs, every edge on a whole device pixel), always with the raster
   scale it is drawn at (no default). Names say their unit: `…Dip` holds DIPs (`MinWidgetDip`, `MinVisibleDip`,
-  `EdgeMagnetDip`, `FracRect.FromDips`, `GridGeometry.AllowedDips`), `…Px` only physical pixels (`LineWidthsPx`,
+  `FracRect.FromDips`, `GridGeometry.AllowedDips`), `…Px` only physical pixels (`LineWidthsPx`,
   `CrispLine`'s width). The design's stored `cornerRadiusPx` and `borderWidthPx` say Px for DIPs: they are keys of the
   state file, renamed only with the owner's word.
 
@@ -219,15 +219,26 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
   Only what is **placed** (a new widget, a paste, a ready-made group, a hand-off) lands wholly clear of a taskbar
   ([S-11], `GridGeometry.Land`). *(2026-11-20 to -21 a taskbar's edge held the whole widget, `GridGeometry.Holds`,
   for every gesture, and the settle pulled anything past it back out on every change: gone.)*
-- **[S-6609]** On the grid ([S-06]) the work area's edges are a **magnet**: a moved rect, block or resized edge within `EdgeMagnetDip` (**8 DIP**, under one grid
-  cell) of one lands on it, judged on the raw position before the grid rounds it; past that the
-  drag goes on over the edge. The edge is the work area's **on the grid** ([S-19624], `ScreenMetrics.GridArea`): a
-  taskbar's or a dock's edge, rarely a grid line, is the last line inside the visible desktop, so an edge brought to it
-  stops on that line instead of going one cell over, and the widget stands on the lines. An edge is near the area's end
-  when it is within the magnet of that line or of the work area's own edge ([S-19621]: with a 10-DIP pitch the last line
-  can stand up to a cell before a taskbar, 8.67 DIPs on the owner's panel, so an edge dragged just past the taskbar lands
-  on it too). *(Until 2026-12-16 it landed flush on the work area's own edge: the owner's dock, 59 pixels at 150 %, left
-  cards 0.67 DIP off the lines.)* (Tests `S6609_`, `TenDipCellTests.S19621_`.)
+- **[S-24500]** **Every grid line pulls the same: a steady drag goes one cell at a time.** A moved rect, block or resized edge
+  lands on its nearest line (`GridGeometry.SnapEdge`), at the end of the work area and over it as anywhere: no line is skipped, none is
+  held longer, and the way back meets the same ones. An arrow press moves one cell until the visible minimum stops it. The centre lines
+  of edit mode are drawn on the grid and pull nothing. *(Until 2026-12-26 the work area's edges were a magnet of 8 DIPs, [S-6609]: where a taskbar or a dock ends between
+  two lines the next one could not be reached, a drag went two cells there and the arrow keys stuck. Owner: "at some point it skips over one of the
+  grid lines in the grid and moves only by two cells instead of just one.")* (Tests `MoveSweepTests.S24500_`: 28 displays at five
+  scales, a pointer step a device pixel, over the whole screen and back.)
+- **[S-24501]** **A resize goes one cell at a time too, and the other edge stands still**, over the whole screen. (Tests `MoveSweepTests.S24501_`;
+  a block of unequal widgets keeps its common step, [S-2461].)
+- **[S-24502]** **A widget keeps its size while it is moved, on every display.** What a gesture holds is drawn in the pointer's cell, as large as it
+  was: a move of one, of several and of a fence, the ghost of a placement, a card off the gallery; a grip's and the frame's resize show the cells the pointer
+  gives. That holds where the display shows its view otherwise than it was made ([S-20891]): on a display of the design's own grid with
+  a taskbar or a dock more, the drop puts the design on that visible area ([S-20895]) and stands just there with nothing else moved; on
+  a smaller screen the place is worked out once, at the drop, and may be a cell beside ([S-20900]). *(Until 2026-12-26 each step was drawn where the
+  drop would stand, worked out anew for each cell: the calendar came 27 and 28 rows tall by turns, and skipped a line now and then. Owner: "when i move
+  a widget on my screen it sometimes changes its size while moving.")* Tests `ScaledMoveSweepTests.S24502_`, `--check displays`.
+- **[S-24503]** **And to the device pixel** (`BlockMove.Painted`). Where a cell is no whole number of pixels (12.5 at 125 %, 17.5 at 175 %) the lines
+  are a pixel nearer and farther by turns; a card is painted from line to line, so one of an odd number of cells is a pixel larger on every other line. While a move
+  carries it, it keeps the painted size it had and goes by as many pixels as the block's corner, so nothing in it is laid out anew and cards that touch go on
+  touching; let go it is painted on its lines again, a pixel at the most. At 100, 150 and 200 % there is no difference. Tests `MoveSweepTests.S24500_`.
 - **[S-6610]** The properties panel ([S-3708]) anchors to the **part of the selection that shows**
   (its box cut to the work area), so it stands beside the visible part of a widget hanging over an
   edge and never beside an edge that is off the screen. (Tests `S6610_`.)
@@ -236,7 +247,7 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
   other axis untouched. An edge dragged past its opposite stops at the [S-08] floor instead of
   inverting the rect.
 - **[S-31a]** Settling a resize snaps and limits **only the edges the handle moves**: a moved edge
-  rounds to the grid (or lands on a work-area edge within the magnet, [S-6609]), may pass the
+  rounds to the grid, may pass the
   monitor's edge or a taskbar's ([S-6608]), and stops where the widget would outgrow the work area or keep less than the visible
   minimum on it ([S-6608]); an anchored edge never moves. The moved edge also stops at the widget's
   sizing's Min and Max and lands on any grid line between, a fixed axis has no handle ([S-2444], [S-2445]). Snapping the whole rect rounded the anchored
@@ -266,7 +277,7 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
   (`WidgetDescriptor.Natural`, the default config's). At placement that is converted to a fraction of the current
   screen, so a newly dropped widget has a consistent physical size on any monitor, and scales per [S-02] thereafter
   (painted fitted into its sizing, [S-2446]).
-- **[S-11]** Placement centres the widget on the drop point, then snaps ([S-06], [S-6609]) and keeps
+- **[S-11]** Placement centres the widget on the drop point, then snaps ([S-06]) and keeps
   it in reach ([S-09]): one dropped near the monitor's edge may hang over it, but keeps the
   visible minimum on the work area ([S-6608]); one dropped on a taskbar lands wholly clear of it ([S-855]), on
   every display showing the view. The ghost shows exactly that.
@@ -876,7 +887,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   drop and duplicate settle against it ([S-6608]), so nothing is lost under the taskbar; a rect that
   does not fit shrinks to it, one pushed out of reach slides back to the visible minimum keeping its
   size (a gesture may leave the rest of it behind the taskbar, [S-6608]; a placement lands clear, [S-11]), and one
-  dragged just past the taskbar's edge lands on the last grid line before it ([S-6609]); every rule that stores geometry
+  dragged by the taskbar's edge lands on the nearest grid line ([S-24500]); every rule that stores geometry
   counts the work area in grid lines (`ScreenMetrics.GridArea`, [S-19624]), chrome the work area itself (the display's own
   DIPs, its strip past the last cell included: `GridGeometry.WorkAreaDips`). A widget or icon that a taskbar at the right or the foot
   later grows over **stays where it is stored** ([S-19104]) and is shown scaled clear of it ([S-20891]); the part of one the user hung over
@@ -1089,8 +1100,8 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   in reading order; with none free it stays, inside the screen, over what is there. Tests `ArrangementScaleTests.S20894_`.
 - **[S-20895]** **An edit made on any screen goes into the one arrangement, in the same step** (`ArrangementScaling.WriteBack`). A change
   works on the view as the display shows it (`AppHost.EditArrangement`, `ScaledArrangements.Open`; a change that names no display on the
-  design, or on what the first display shows where none is of its grid). On a screen at least as fine as the design, across and down, the
-  design takes that screen's grid and the boxes shown: the edit lands exactly, nothing else moves, nothing is lost ([S-20893]). On any other
+  design, or on what the first display shows where none is of its grid). On a screen at least as fine as the design, across and down, or of
+  the design's very grid with less or more of it visible (a taskbar, a dock: [S-24502]), the design takes that screen's grid, its visible area and the boxes shown: the edit lands exactly, nothing else moves, nothing is lost ([S-20893]). On any other
   screen [S-20900] holds. So the design's grid is the finest it was edited on, and never becomes a coarser one. The other displays follow at
   once and may shift by a cell. A write that moves a scaled arrangement without asking for it is taken back and logged in a Debug build
   (`AppHost.GuardScaled`). Tests `ScaledArrangementsTests.S20895_`.
@@ -1119,13 +1130,10 @@ a screen it should be tried so that the grid still aligns with all the widgets."
 - **[S-20903]** **A ready-made view states the visible area it was designed for** (`FirstRunDesktop.Area`): 256 x 139 cells, the design grid over a
   taskbar of 48 DIPs. So Home's meters stand on the taskbar of every display, on a PC that never has a 2560 x 1440 one too, and nothing is left
   for an edit to state ([S-20901]). Every box of it is inside that area. Test `NoticesBootTests.S20903_`.
-- **[S-20904]** **A gesture shows where its drop will stand.** On a display that shows its view scaled, a move, a grip's or the selection frame's
-  resize, a run of arrows, the ghost of a placement (a paste, a hand-off to that display and a card off the gallery too) and icons over a fence
-  that no fence takes are drawn in the place [S-20900] gives them, not in the pointer's cell; the other widgets stay where they
-  are until the drop. It is one search for both (`ScaledArrangements.Settle`, `Settling`): the drop stores what the gesture showed last, not one
-  worked out again, and a drop before the search is over finishes that very one. It writes nothing, and is asked only when the cell changes. The search
-  runs off the UI thread; a step waits 4 ms for it at the most, and until it is over the widget stands in the pointer's cell, then where it was found
-  (`DesktopWindow.Settling`). The arrow keys go on from the cell they are at, not from the place shown, and until the box shown moves ([S-20909]). On a display of the design's own grid, or a finer one, a drop lands where it is let go, and nothing is worked out. An icon held over a fence that
+- **[S-20904]** **A run of arrows shows where it will land.** On a smaller display that shows its view scaled a nudged widget is drawn in the place
+  [S-20900] gives it, not in the cell asked for; the other widgets stay where they are until it lands. It is one search for both (`ScaledArrangements.Settle`,
+  `Settling`): the landing stores what was shown last, not one worked out again. It writes nothing. The keys go on from the cell they are at, not from the place shown, and until the box shown moves ([S-20909]).
+  A gesture of the pointer is drawn at the pointer instead ([S-24502]; until 2026-12-26 at the place too). On a display of the design's own grid, or a finer one, a drop lands where it is let go, and nothing is worked out. An icon held over a fence that
   does not take it stays under the pointer; the drop alone puts it beside ([S-16463]). Tests `ScaledArrangementsTests.S20904_`, `--check displays`.
 - **[S-20905]** **Desktop icons keep their columns on every screen** (`IconColumns`). The columns that begin at the left or right edge, and those beside
   them, keep their cells from it and from the top, or from the card over them: the order down a column never changes; a hole in it stays while the column fits with it,
@@ -1151,7 +1159,7 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   it came from (`ScaleSolution`: each widget's box, least size and hold, both screens): a setting changed, a card drawn again or a display pass that changes
   nothing scales nothing, and a change that moved no widget is written nowhere. The solver holds its lines as a graph with one set of places
   that keep it (`AxisScale.Constraints`), so one more thing to keep is a push from its line alone. In Release, 250 widgets take
-  under 0.05 s, 30 about 5 ms; a drop whose place the gesture showed already takes 11 ms with 60 cards and 60 icons (20 at the most) and
+  under 0.05 s, 30 about 5 ms; a drop whose place was worked out already takes 11 ms with 60 cards and 60 icons (20 at the most) and
   38 ms with 130 and 120 (76 at the most), from 3840 x 2160 to 1536 x 864 (until 2026-12-23 every setting changed worked it out again, 250 widgets in up to a half second).
   Tests `ScaledArrangementsTests.S20902_`.
 - **[S-20897]** **An undo puts back the arrangement with its grid** ([S-19612]): an edit on a finer screen that moved the design to that grid is taken back whole. Tests
@@ -1160,7 +1168,7 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   displays of seven sizes show them: the real cards with the grid over them, and a sheet a view with every display beside the design,
   each box named with its cells, a kept seam green, a lost one red, what is off its cells, outside or over another outlined red; it fails
   where showing stored anything. `--check displays` shows a view on a coarser and a finer stand-in display: nothing stored, every card
-  painted on its display's grid lines, a widget dropped there where it was let go with nothing else moved (on the coarser within a cell, no other stored box changed), every gesture landing where it was drawn ([S-20904]), one undo, the
+  painted on its display's grid lines, a widget dropped there where it was let go with nothing else moved (on the coarser within a cell, no other stored box changed), every gesture drawn in the pointer's cell and landing there (on the coarser within a cell, [S-24502]), a run of arrows where it was drawn ([S-20904]), one undo, the
   display gone with nothing stored; and a taskbar that comes, hides and comes back on a display of the view's own grid ([S-20896], [S-20901]).
 - **[S-20899]** **Nothing of the layouts per screen size is left**: no type, command or string of theirs.
 - **[S-19600]** **A view owns its widgets; its arrangement holds their boxes.** Which widgets a view has, each one's config and its own look
@@ -1199,7 +1207,7 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   covers the display (the wallpaper under a frosted card, the chrome's margins, a menu's place in pixels) and the chrome's
   work area (`GridGeometry.WorkAreaDips`) count in. Nothing is placed in the strip (the allowed area is at most the
   layout, [S-841]); a widget hung over the edge may reach into it ([S-6608]). The one-cell floor is exactly one cell on
-  every display ([S-08]); the magnet takes an edge near the work area's own end as near its last line ([S-6609]). Tests
+  every display ([S-08]). Tests
   `TenDipCellTests.S19621_`.
 - **[S-19622]** **One function turns a grid line into a device pixel** (`GridGeometry.PixelAt`, a line's
   `GridGeometry.LinePixel`: the line's whole DIP from the layout's corner, 10 × its index, then its device pixel, half
@@ -1211,7 +1219,7 @@ a screen it should be tried so that the grid still aligns with all the widgets."
 - **[S-19624]** **No rule stores a box between grid lines** (WR-97; the first stage of [S-19620], built 2026-12-16, on
   today's fractions and pitch). The owner's displays (3840 × 2160 at 150 %, a 10-DIP grid, a 59-pixel dock and the
   taskbar) leave a visible desktop of 2520.67 × 1392 DIPs whose right and bottom edges are no lines, and the rules that
-  stopped a box at the work area's edge stored it there: the magnet, a placement or a refit held clear of a strip, the
+  stopped a box at the work area's edge stored it there: the edge magnet of then, a placement or a refit held clear of a strip, the
   visible minimum's 32 DIPs. Now **the area geometry settles against is counted in grid lines** of the layout's grid
   (`ScreenMetrics.GridArea`, the one function: its start rounded up to a line, its end down; 2520.67 is 2520, 1392 is
   1390): placement and landing (`GridGeometry.Land`, `BlockGeometry.PlaceAt`/`Land`), reach and the visible minimum
@@ -1220,7 +1228,7 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   the work-area settle ([S-855]), the shared area of a view on several displays ([S-19101], derived from the shared
   work area) and the desktop icons' rules ([S-11876], [S-11887]) all read it. Chrome that stores nothing (the edit bar's
   margins, flyouts, notices, the hit region, `GridGeometry.AllowedDips`) keeps the true work area (`Allowed`). The
-  magnet stays and lands on that line ([S-6609]); the visible minimum is the fewest whole cells that hold 32 DIPs on
+  visible minimum is the fewest whole cells that hold 32 DIPs on
   each axis ([S-6608], `GridGeometry.VisibleMinimum`). An area narrower than a cell on an axis keeps its own edges
   there. Tests `OffTheGridTests.S19620_` (every writer on the owner's two displays: a drag, a resize and a block by the
   dock and the taskbar, the visible minimum of a widget, a block and the arrow keys, placement of a widget and a block

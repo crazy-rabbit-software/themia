@@ -513,6 +513,7 @@ internal sealed partial class DesktopWindow
         }
 
         card.SetLiveRect(rect);
+        card.Carried = null;
         card.ApplyResizable();
 
         // The card occupies the whole CELL. The gap is applied inside it (by the join that always

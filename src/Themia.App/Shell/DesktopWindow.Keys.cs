@@ -200,12 +200,10 @@ internal sealed partial class DesktopWindow
                 ? BlockResize.Nudge(from, [.. cards.Select(c => c.Limits)], action.Direction, action.Step, metrics)
                 : [.. from.Select((rect, i) => KeyboardNudge.Resize(rect, action.Direction, action.Step, metrics, cards[i].Limits))];
 
-        // [S-20909] Where it would stand decides: a press the scaled view does not show goes on. The search is awaited, it is one press.
+        // [S-20909] Where it would stand decides: a press the scaled view does not show goes on.
         IReadOnlyList<FracRect> Shown(IReadOnlyList<FracRect> asked)
         {
-            var at = cards.Select((c, i) => (c.Model.Id, Rect: asked[i])).ToDictionary(c => c.Id, c => c.Rect, StringComparer.Ordinal);
-            var places = _host.Settle(this, at, _host.FencePreview(this, at, null, null));
-            places?.Search.Finish();
+            var places = Settle(cards.Select((c, i) => (c.Model.Id, Rect: asked[i])).ToDictionary(c => c.Id, c => c.Rect, StringComparer.Ordinal));
             return [.. cards.Select((c, i) => places?.Place(c.Model.Id) ?? asked[i])];
         }
 
@@ -224,6 +222,14 @@ internal sealed partial class DesktopWindow
 
         _nudging = action.Command == EditCommand.Move ? UndoAction.Move : UndoAction.Resize;
         return true;
+    }
+
+    /// <summary>[S-20904] Where the widgets of <paramref name="places"/> will stand, let go there now; null: there. The fences take the icons they would.</summary>
+    private SettledPlaces? Settle(IReadOnlyDictionary<string, FracRect> places)
+    {
+        var settled = _host.Settle(this, places, _host.FencePreview(this, places, null, null));
+        settled?.Search.Finish();
+        return settled;
     }
 
     /// <summary>The rect the next resize by keys starts from: where the run has the card, not where it will stand ([S-20904]), or a step smaller than that difference would never leave it.</summary>
