@@ -14,5 +14,6 @@
   "viewTemplates.news": "Tin tức và chứng khoán",
   "viewTemplates.newsAbout": "Một nguồn tin, ba cổ phiếu và một trích dẫn.",
   "viewTemplates.files": "Tệp",
-  "viewTemplates.filesAbout": "Tải xuống, tệp gần đây, bảng tạm và các ổ đĩa."
+  "viewTemplates.filesAbout": "Tải xuống, tệp gần đây, bảng tạm và các ổ đĩa.",
+  "viewTemplates.chosen": "Đã chọn"
 }

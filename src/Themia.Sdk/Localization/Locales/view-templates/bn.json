@@ -14,5 +14,6 @@
   "viewTemplates.news": "খবর ও স্টক",
   "viewTemplates.newsAbout": "একটি নিউজ ফিড, তিনটি স্টক ও একটি উক্তি।",
   "viewTemplates.files": "ফাইল",
-  "viewTemplates.filesAbout": "ডাউনলোড, সাম্প্রতিক ফাইল, ক্লিপবোর্ড ও ড্রাইভ।"
+  "viewTemplates.filesAbout": "ডাউনলোড, সাম্প্রতিক ফাইল, ক্লিপবোর্ড ও ড্রাইভ।",
+  "viewTemplates.chosen": "নির্বাচিত"
 }

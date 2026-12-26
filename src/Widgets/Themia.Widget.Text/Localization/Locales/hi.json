@@ -1,9 +1,12 @@
 {
   "text.label": "टेक्स्ट",
   "text.desc": "आपके अपने शब्द, बड़े या छोटे",
+  "text.header": "हेडर",
+  "text.body": "मुख्य टेक्स्ट",
   "text.why": "अपने शब्द जोड़ें",
   "text.weight": "मोटाई",
   "text.semibold": "सेमीबोल्ड",
   "text.regular": "सामान्य",
-  "text.sample": "14:00 बजे वापसी\nदोपहर का खाना, फिर दंत चिकित्सक।"
+  "text.sampleHeader": "14:00 बजे वापसी",
+  "text.sample": "दोपहर का खाना, फिर दंत चिकित्सक।"
 }

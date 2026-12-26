@@ -68,6 +68,12 @@
     "one": "{count} ഫയൽ കൂടി",
     "other": "{count} ഫയലുകൾ കൂടി"
   },
+  "fileQuery.searching": "തിരയുന്നു…",
+  "fileQuery.searched": {
+    "one": "{folders} ഫോൾഡർ തിരഞ്ഞു",
+    "other": "{folders} ഫോൾഡറുകൾ തിരഞ്ഞു"
+  },
+  "fileQuery.soFar": "ഇതുവരെ {files}, {searched}",
   "fileQuery.missing": {
     "one": "{count} ഫോൾഡർ കണ്ടെത്തിയില്ല",
     "other": "{count} ഫോൾഡറുകൾ കണ്ടെത്തിയില്ല"

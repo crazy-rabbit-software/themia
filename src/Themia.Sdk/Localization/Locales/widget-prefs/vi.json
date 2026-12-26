@@ -1,5 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "widgetPrefs.formats.allWidgets": "Mọi tiện ích",
   "widgetPrefs.updates.weather": "Thời tiết",
   "widgetPrefs.updates.markets": "Chứng khoán",
   "widgetPrefs.updates.feeds": "Nguồn tin",

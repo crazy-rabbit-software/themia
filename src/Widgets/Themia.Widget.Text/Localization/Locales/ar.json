@@ -1,9 +1,12 @@
 {
   "text.label": "نص",
   "text.desc": "كلماتك الخاصة، كبيرة أو صغيرة",
+  "text.header": "ترويسة",
+  "text.body": "نص أساسي",
   "text.why": "أضف كلماتك",
   "text.weight": "سُمك الخط",
   "text.semibold": "شبه غامق",
   "text.regular": "عادي",
-  "text.sample": "العودة في ١٤:٠٠\nالغداء، ثم طبيب الأسنان."
+  "text.sampleHeader": "العودة في ١٤:٠٠",
+  "text.sample": "الغداء، ثم طبيب الأسنان."
 }

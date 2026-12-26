@@ -14,5 +14,6 @@
   "viewTemplates.news": "သတင်းနှင့် စတော့များ",
   "viewTemplates.newsAbout": "သတင်း ဖိဒ်၊ စတော့ သုံးခုနှင့် ကိုးကားချက်။",
   "viewTemplates.files": "ဖိုင်များ",
-  "viewTemplates.filesAbout": "ဒေါင်းလုဒ်များ၊ မကြာသေးမီ ဖိုင်များ၊ ကလစ်ဘုတ်နှင့် ဒရိုက်များ။"
+  "viewTemplates.filesAbout": "ဒေါင်းလုဒ်များ၊ မကြာသေးမီ ဖိုင်များ၊ ကလစ်ဘုတ်နှင့် ဒရိုက်များ။",
+  "viewTemplates.chosen": "ရွေးထားသည်"
 }

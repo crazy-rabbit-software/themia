@@ -74,6 +74,14 @@
     "many": "Еще {count} файлов",
     "other": "Еще {count} файла"
   },
+  "fileQuery.searching": "Поиск…",
+  "fileQuery.searched": {
+    "one": "{folders} папка просмотрена",
+    "few": "{folders} папки просмотрены",
+    "many": "{folders} папок просмотрено",
+    "other": "{folders} папки просмотрено"
+  },
+  "fileQuery.soFar": "Пока {files}, {searched}",
   "fileQuery.missing": {
     "one": "{count} папка не найдена",
     "few": "{count} папки не найдены",

@@ -1,5 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "widgetPrefs.formats.allWidgets": "Все виджеты",
   "widgetPrefs.updates.weather": "Погода",
   "widgetPrefs.updates.markets": "Акции",
   "widgetPrefs.updates.feeds": "Новостные ленты",

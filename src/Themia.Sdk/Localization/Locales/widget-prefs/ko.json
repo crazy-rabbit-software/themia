@@ -1,5 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "widgetPrefs.formats.allWidgets": "모든 위젯",
   "widgetPrefs.updates.weather": "날씨",
   "widgetPrefs.updates.markets": "주식",
   "widgetPrefs.updates.feeds": "뉴스 피드",

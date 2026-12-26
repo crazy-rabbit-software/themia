@@ -14,5 +14,6 @@
   "viewTemplates.news": "செய்திகளும் பங்குகளும்",
   "viewTemplates.newsAbout": "ஒரு செய்தி ஊட்டம், மூன்று பங்குகள், ஒரு மேற்கோள்.",
   "viewTemplates.files": "கோப்புகள்",
-  "viewTemplates.filesAbout": "பதிவிறக்கங்கள், சமீபத்திய கோப்புகள், கிளிப்போர்டு, இயக்ககங்கள்."
+  "viewTemplates.filesAbout": "பதிவிறக்கங்கள், சமீபத்திய கோப்புகள், கிளிப்போர்டு, இயக்ககங்கள்.",
+  "viewTemplates.chosen": "தேர்ந்தெடுக்கப்பட்டது"
 }

@@ -1,8 +1,5 @@
 {
   "$comment": "[S-22971] The views Add a view offers.",
-  "$englishOnly": [
-    "viewTemplates.chosen"
-  ],
   "viewTemplates.empty": "Empty view",
   "viewTemplates.emptyAbout": "No widgets yet. Fill it yourself.",
   "viewTemplates.focus": "Focus",

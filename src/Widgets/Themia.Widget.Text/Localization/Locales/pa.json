@@ -1,9 +1,12 @@
 {
   "text.label": "ਟੈਕਸਟ",
   "text.desc": "ਤੁਹਾਡੇ ਆਪਣੇ ਸ਼ਬਦ, ਵੱਡੇ ਜਾਂ ਛੋਟੇ",
+  "text.header": "ਹੈਡਰ",
+  "text.body": "ਮੁੱਖ ਟੈਕਸਟ",
   "text.why": "ਆਪਣੇ ਸ਼ਬਦ ਜੋੜੋ",
   "text.weight": "ਮੋਟਾਈ",
   "text.semibold": "ਅੱਧ-ਗੂੜ੍ਹਾ",
   "text.regular": "ਆਮ",
-  "text.sample": "14:00 ਵਜੇ ਵਾਪਸ\nਦੁਪਹਿਰ ਦਾ ਖਾਣਾ, ਫਿਰ ਦੰਦਾਂ ਦਾ ਡਾਕਟਰ।"
+  "text.sampleHeader": "14:00 ਵਜੇ ਵਾਪਸ",
+  "text.sample": "ਦੁਪਹਿਰ ਦਾ ਖਾਣਾ, ਫਿਰ ਦੰਦਾਂ ਦਾ ਡਾਕਟਰ।"
 }

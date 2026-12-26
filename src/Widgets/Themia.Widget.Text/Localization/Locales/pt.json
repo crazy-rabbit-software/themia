@@ -1,9 +1,12 @@
 {
   "text.label": "Texto",
   "text.desc": "Suas próprias palavras, grandes ou pequenas",
+  "text.header": "Cabeçalho",
+  "text.body": "Corpo",
   "text.why": "Adicione suas palavras",
   "text.weight": "Peso",
   "text.semibold": "Seminegrito",
   "text.regular": "Normal",
-  "text.sample": "Volto às 14:00\nAlmoço, depois dentista."
+  "text.sampleHeader": "Volto às 14:00",
+  "text.sample": "Almoço, depois dentista."
 }

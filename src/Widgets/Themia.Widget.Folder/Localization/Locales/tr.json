@@ -68,6 +68,12 @@
     "one": "{count} dosya daha",
     "other": "{count} dosya daha"
   },
+  "fileQuery.searching": "Aranıyor…",
+  "fileQuery.searched": {
+    "one": "{folders} klasör arandı",
+    "other": "{folders} klasör arandı"
+  },
+  "fileQuery.soFar": "Şu ana kadar {files}, {searched}",
   "fileQuery.missing": {
     "one": "{count} klasör bulunamadı",
     "other": "{count} klasör bulunamadı"

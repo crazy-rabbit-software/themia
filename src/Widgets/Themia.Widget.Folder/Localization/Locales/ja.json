@@ -65,6 +65,11 @@
   "fileQuery.more": {
     "other": "ほか {count} 個のファイル"
   },
+  "fileQuery.searching": "検索しています…",
+  "fileQuery.searched": {
+    "other": "{folders} 個のフォルダーを検索済み"
+  },
+  "fileQuery.soFar": "現在 {files} 件、{searched}",
   "fileQuery.missing": {
     "other": "{count} 個のフォルダーが見つかりません"
   },

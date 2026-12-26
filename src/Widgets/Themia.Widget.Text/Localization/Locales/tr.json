@@ -1,9 +1,12 @@
 {
   "text.label": "Metin",
   "text.desc": "Kendi sözleriniz, büyük veya küçük",
+  "text.header": "Başlık",
+  "text.body": "Gövde",
   "text.why": "Sözlerinizi ekleyin",
   "text.weight": "Kalınlık",
   "text.semibold": "Yarı kalın",
   "text.regular": "Normal",
-  "text.sample": "14:00'te dönerim\nÖğle yemeği, sonra dişçi."
+  "text.sampleHeader": "14:00'te dönerim",
+  "text.sample": "Öğle yemeği, sonra dişçi."
 }

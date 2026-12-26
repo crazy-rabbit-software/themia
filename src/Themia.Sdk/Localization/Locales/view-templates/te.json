@@ -14,5 +14,6 @@
   "viewTemplates.news": "వార్తలు మరియు స్టాక్‌లు",
   "viewTemplates.newsAbout": "ఒక వార్తా ఫీడ్, మూడు స్టాక్‌లు మరియు ఒక సూక్తి.",
   "viewTemplates.files": "ఫైల్‌లు",
-  "viewTemplates.filesAbout": "డౌన్‌లోడ్‌లు, ఇటీవలి ఫైల్‌లు, క్లిప్‌బోర్డ్ మరియు డ్రైవ్‌లు."
+  "viewTemplates.filesAbout": "డౌన్‌లోడ్‌లు, ఇటీవలి ఫైల్‌లు, క్లిప్‌బోర్డ్ మరియు డ్రైవ్‌లు.",
+  "viewTemplates.chosen": "ఎంచుకోబడింది"
 }

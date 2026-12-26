@@ -5,6 +5,8 @@
   "settingsMenu.importSettings": "Instellingen importeren",
   "settingsMenu.exportHolds": "Weergaven, widgets en voorkeuren, geen accounts of notities.",
   "settingsMenu.importReplaces": "Dit vervangt je huidige instellingen: alle weergaven en widgets, het uiterlijk en de voorkeuren.",
+  "settingsMenu.dataLocal": "Themia verzamelt nooit gebruiksgegevens en stuurt ons nooit gegevens. Alles blijft op deze pc. Widgets die online inhoud tonen, zoals het weer, aandelen of je agenda, vragen die gegevens rechtstreeks bij die diensten op.",
+  "settingsMenu.uninstallSurvey": "Opent een korte enquête op onze website, waar je ons kunt vertellen waarom.",
   "settingsMenu.resetAll": "Alle instellingen opnieuw instellen…",
   "settingsMenu.reset": "Opnieuw instellen",
   "settingsMenu.exported": "Opgeslagen als {file}",

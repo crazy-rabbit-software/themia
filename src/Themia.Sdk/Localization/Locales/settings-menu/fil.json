@@ -5,6 +5,8 @@
   "settingsMenu.importSettings": "I-import ang mga setting",
   "settingsMenu.exportHolds": "Mga view, widget at kagustuhan, hindi kasama ang mga account o tala.",
   "settingsMenu.importReplaces": "Papalitan nito ang mga kasalukuyan mong setting: bawat view at widget, ang hitsura at ang mga kagustuhan.",
+  "settingsMenu.dataLocal": "Hindi kailanman nangongolekta ang Themia ng data ng paggamit at hindi ito nagpapadala sa amin ng anumang data. Nananatili ang lahat sa PC na ito. Ang mga widget na nagpapakita ng online na content, gaya ng panahon, mga stock o iyong kalendaryo, ay direktang nagtatanong sa mga serbisyong iyon.",
+  "settingsMenu.uninstallSurvey": "Nagbubukas ng maikling survey sa aming website, kung saan masasabi mo sa amin kung bakit.",
   "settingsMenu.resetAll": "I-reset lahat ng setting…",
   "settingsMenu.reset": "I-reset",
   "settingsMenu.exported": "Na-save bilang {file}",

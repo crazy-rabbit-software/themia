@@ -5,6 +5,8 @@
   "settingsMenu.importSettings": "导入设置",
   "settingsMenu.exportHolds": "视图、小组件和首选项，不包括帐户和笔记。",
   "settingsMenu.importReplaces": "这将替换你当前的设置：所有视图和小组件、外观以及首选项。",
+  "settingsMenu.dataLocal": "Themia 从不收集使用数据，也从不向我们发送任何数据。一切都保留在此电脑上。显示在线内容（例如天气、股票或你的日历）的小组件会直接向这些服务请求。",
+  "settingsMenu.uninstallSurvey": "在我们的网站上打开一份简短的问卷，你可以在那里告诉我们原因。",
   "settingsMenu.resetAll": "重置所有设置…",
   "settingsMenu.reset": "重置",
   "settingsMenu.exported": "已另存为 {file}",

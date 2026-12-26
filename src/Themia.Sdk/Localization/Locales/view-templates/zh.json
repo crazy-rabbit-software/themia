@@ -14,5 +14,6 @@
   "viewTemplates.news": "新闻和股票",
   "viewTemplates.newsAbout": "一个新闻源、三只股票和一条名言。",
   "viewTemplates.files": "文件",
-  "viewTemplates.filesAbout": "下载、最近的文件、剪贴板和驱动器。"
+  "viewTemplates.filesAbout": "下载、最近的文件、剪贴板和驱动器。",
+  "viewTemplates.chosen": "已选择"
 }

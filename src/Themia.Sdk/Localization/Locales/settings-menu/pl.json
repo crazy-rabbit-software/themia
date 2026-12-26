@@ -5,6 +5,8 @@
   "settingsMenu.importSettings": "Importuj ustawienia",
   "settingsMenu.exportHolds": "Widoki, widżety i preferencje, bez kont i notatek.",
   "settingsMenu.importReplaces": "Zastąpi to bieżące ustawienia: wszystkie widoki i widżety, wygląd i preferencje.",
+  "settingsMenu.dataLocal": "Themia nigdy nie zbiera danych o użytkowaniu i nigdy nie wysyła nam żadnych danych. Wszystko zostaje na tym komputerze. Widżety pokazujące treści z internetu, takie jak pogoda, giełda czy Twój kalendarz, pytają te usługi bezpośrednio.",
+  "settingsMenu.uninstallSurvey": "Otwiera krótką ankietę w naszej witrynie, w której możesz nam powiedzieć dlaczego.",
   "settingsMenu.resetAll": "Resetuj wszystkie ustawienia…",
   "settingsMenu.reset": "Resetuj",
   "settingsMenu.exported": "Zapisano jako {file}",

@@ -68,6 +68,12 @@
     "one": "{count} ተጨማሪ ፋይል",
     "other": "{count} ተጨማሪ ፋይሎች"
   },
+  "fileQuery.searching": "በመፈለግ ላይ…",
+  "fileQuery.searched": {
+    "one": "{folders} አቃፊ ተፈልጓል",
+    "other": "{folders} አቃፊዎች ተፈልገዋል"
+  },
+  "fileQuery.soFar": "እስካሁን {files}፣ {searched}",
   "fileQuery.missing": {
     "one": "{count} አቃፊ አልተገኘም",
     "other": "{count} አቃፊዎች አልተገኙም"

@@ -1,9 +1,12 @@
 {
   "text.label": "Text",
   "text.desc": "Tvoje vlastní slova, velká nebo malá",
+  "text.header": "Nadpis",
+  "text.body": "Běžný text",
   "text.why": "Přidej svůj text",
   "text.weight": "Tloušťka",
   "text.semibold": "Polotučné",
   "text.regular": "Normální",
-  "text.sample": "Zpátky ve 14:00\nOběd, pak zubař."
+  "text.sampleHeader": "Zpátky ve 14:00",
+  "text.sample": "Oběd, pak zubař."
 }

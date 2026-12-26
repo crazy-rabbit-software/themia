@@ -14,5 +14,6 @@
   "viewTemplates.news": "新聞和股票",
   "viewTemplates.newsAbout": "一個新聞摘要、三檔股票和一則名言。",
   "viewTemplates.files": "檔案",
-  "viewTemplates.filesAbout": "下載、最近的檔案、剪貼簿和磁碟機。"
+  "viewTemplates.filesAbout": "下載、最近的檔案、剪貼簿和磁碟機。",
+  "viewTemplates.chosen": "已選擇"
 }

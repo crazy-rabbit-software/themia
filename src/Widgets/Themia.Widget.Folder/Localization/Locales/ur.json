@@ -68,6 +68,12 @@
     "one": "{count} مزید فائل",
     "other": "{count} مزید فائلیں"
   },
+  "fileQuery.searching": "تلاش ہو رہی ہے…",
+  "fileQuery.searched": {
+    "one": "{folders} فولڈر میں تلاش ہوئی",
+    "other": "{folders} فولڈرز میں تلاش ہوئی"
+  },
+  "fileQuery.soFar": "اب تک {files}، {searched}",
   "fileQuery.missing": {
     "one": "{count} فولڈر نہیں ملا",
     "other": "{count} فولڈرز نہیں ملے"

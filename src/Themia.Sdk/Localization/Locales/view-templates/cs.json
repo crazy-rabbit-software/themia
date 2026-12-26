@@ -14,5 +14,6 @@
   "viewTemplates.news": "Zprávy a akcie",
   "viewTemplates.newsAbout": "Zpravodajský kanál, tři akcie a citát.",
   "viewTemplates.files": "Soubory",
-  "viewTemplates.filesAbout": "Stažené soubory, poslední soubory, schránka a jednotky."
+  "viewTemplates.filesAbout": "Stažené soubory, poslední soubory, schránka a jednotky.",
+  "viewTemplates.chosen": "Vybráno"
 }

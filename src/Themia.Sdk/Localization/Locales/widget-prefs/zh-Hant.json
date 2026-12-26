@@ -1,5 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
+  "widgetPrefs.formats.allWidgets": "所有小工具",
   "widgetPrefs.updates.weather": "天氣",
   "widgetPrefs.updates.markets": "股票",
   "widgetPrefs.updates.feeds": "新聞摘要",

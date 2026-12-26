@@ -14,5 +14,6 @@
   "viewTemplates.news": "اخبار و سهام",
   "viewTemplates.newsAbout": "یک خوراک خبری، سه سهم و یک نقل‌قول.",
   "viewTemplates.files": "فایل‌ها",
-  "viewTemplates.filesAbout": "بارگیری‌ها، فایل‌های اخیر، کلیپ‌بورد و درایوها."
+  "viewTemplates.filesAbout": "بارگیری‌ها، فایل‌های اخیر، کلیپ‌بورد و درایوها.",
+  "viewTemplates.chosen": "انتخاب‌شده"
 }

@@ -65,6 +65,11 @@
   "fileQuery.more": {
     "other": "{count} tệp nữa"
   },
+  "fileQuery.searching": "Đang tìm…",
+  "fileQuery.searched": {
+    "other": "{folders} thư mục đã tìm"
+  },
+  "fileQuery.soFar": "{files} cho đến giờ, {searched}",
   "fileQuery.missing": {
     "other": "Không tìm thấy {count} thư mục"
   },

@@ -68,6 +68,12 @@
     "one": "{count} weitere Datei",
     "other": "{count} weitere Dateien"
   },
+  "fileQuery.searching": "Wird gesucht…",
+  "fileQuery.searched": {
+    "one": "{folders} Ordner durchsucht",
+    "other": "{folders} Ordner durchsucht"
+  },
+  "fileQuery.soFar": "Bisher {files}, {searched}",
   "fileQuery.missing": {
     "one": "{count} Ordner nicht gefunden",
     "other": "{count} Ordner nicht gefunden"

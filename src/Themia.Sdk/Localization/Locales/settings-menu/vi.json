@@ -5,6 +5,8 @@
   "settingsMenu.importSettings": "Nhập cài đặt",
   "settingsMenu.exportHolds": "Dạng xem, tiện ích và tùy chọn, không gồm tài khoản hay ghi chú.",
   "settingsMenu.importReplaces": "Thao tác này thay thế cài đặt hiện tại của bạn: mọi dạng xem và tiện ích, giao diện và các tùy chọn.",
+  "settingsMenu.dataLocal": "Themia không bao giờ thu thập dữ liệu sử dụng và không bao giờ gửi dữ liệu nào cho chúng tôi. Mọi thứ ở lại trên PC này. Các tiện ích hiển thị nội dung trực tuyến, như thời tiết, chứng khoán hoặc lịch của bạn, hỏi trực tiếp các dịch vụ đó.",
+  "settingsMenu.uninstallSurvey": "Mở một khảo sát ngắn trên trang web của chúng tôi, nơi bạn có thể cho biết lý do.",
   "settingsMenu.resetAll": "Đặt lại mọi cài đặt…",
   "settingsMenu.reset": "Đặt lại",
   "settingsMenu.exported": "Đã lưu thành {file}",

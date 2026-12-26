@@ -5,6 +5,8 @@
   "settingsMenu.importSettings": "匯入設定",
   "settingsMenu.exportHolds": "包含檢視、小工具和喜好設定，不含帳戶或筆記。",
   "settingsMenu.importReplaces": "這會取代您目前的設定：所有檢視和小工具、外觀及喜好設定。",
+  "settingsMenu.dataLocal": "Themia 絕不收集使用資料，也絕不將任何資料傳送給我們。一切都保留在此電腦上。顯示線上內容（例如天氣、股票或您的行事曆）的小工具會直接向這些服務查詢。",
+  "settingsMenu.uninstallSurvey": "在我們的網站上開啟一份簡短的問卷，您可以在那裡告訴我們原因。",
   "settingsMenu.resetAll": "重設所有設定…",
   "settingsMenu.reset": "重設",
   "settingsMenu.exported": "已儲存為 {file}",

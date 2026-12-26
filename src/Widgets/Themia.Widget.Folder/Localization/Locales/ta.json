@@ -68,6 +68,12 @@
     "one": "மேலும் {count} கோப்பு",
     "other": "மேலும் {count} கோப்புகள்"
   },
+  "fileQuery.searching": "தேடுகிறது…",
+  "fileQuery.searched": {
+    "one": "{folders} கோப்புறையில் தேடப்பட்டது",
+    "other": "{folders} கோப்புறைகளில் தேடப்பட்டது"
+  },
+  "fileQuery.soFar": "இதுவரை {files}, {searched}",
   "fileQuery.missing": {
     "one": "{count} கோப்புறை கிடைக்கவில்லை",
     "other": "{count} கோப்புறைகள் கிடைக்கவில்லை"

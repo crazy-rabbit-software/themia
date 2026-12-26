@@ -1,9 +1,4 @@
 {
-  "$englishOnly": [
-    "text.header",
-    "text.body",
-    "text.sampleHeader"
-  ],
   "text.label": "Text",
   "text.desc": "Your own words, large or small",
   "text.header": "Header",

@@ -14,5 +14,6 @@
   "viewTemplates.news": "ዜና እና አክሲዮኖች",
   "viewTemplates.newsAbout": "የዜና መጋቢ፣ ሦስት አክሲዮኖች እና ጥቅስ።",
   "viewTemplates.files": "ፋይሎች",
-  "viewTemplates.filesAbout": "ውርዶች፣ የቅርብ ጊዜ ፋይሎች፣ የቅንጥብ ሰሌዳው እና አንጻፊዎቹ።"
+  "viewTemplates.filesAbout": "ውርዶች፣ የቅርብ ጊዜ ፋይሎች፣ የቅንጥብ ሰሌዳው እና አንጻፊዎቹ።",
+  "viewTemplates.chosen": "ተመርጧል"
 }

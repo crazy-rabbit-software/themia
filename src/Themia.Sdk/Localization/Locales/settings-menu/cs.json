@@ -6,6 +6,8 @@
   "settingsMenu.importSettings": "Importovat nastavení",
   "settingsMenu.exportHolds": "Pohledy, widgety a předvolby, ne účty ani poznámky.",
   "settingsMenu.importReplaces": "Nahradí se tvoje současná nastavení: všechny pohledy a widgety, vzhled i předvolby.",
+  "settingsMenu.dataLocal": "Themia nikdy neshromažďuje údaje o používání a nikdy nám žádná data neposílá. Vše zůstává na tomto PC. Widgety, které ukazují online obsah, například počasí, akcie nebo tvůj kalendář, se ptají přímo daných služeb.",
+  "settingsMenu.uninstallSurvey": "Otevře krátký dotazník na našem webu, kde nám můžeš říct proč.",
   "settingsMenu.resetAll": "Obnovit všechna nastavení…",
   "settingsMenu.reset": "Obnovit",
   "settingsMenu.exported": "Uloženo jako {file}",

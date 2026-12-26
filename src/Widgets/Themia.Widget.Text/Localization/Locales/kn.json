@@ -1,9 +1,12 @@
 {
   "text.label": "ಪಠ್ಯ",
   "text.desc": "ನಿನ್ನದೇ ಪದಗಳು, ದೊಡ್ಡದಾಗಿ ಅಥವಾ ಚಿಕ್ಕದಾಗಿ",
+  "text.header": "ಶಿರೋನಾಮೆ",
+  "text.body": "ಮುಖ್ಯ ಪಠ್ಯ",
   "text.why": "ನಿನ್ನ ಪದಗಳನ್ನು ಸೇರಿಸು",
   "text.weight": "ದಪ್ಪ",
   "text.semibold": "ಅರೆ ದಪ್ಪ",
   "text.regular": "ಸಾಮಾನ್ಯ",
-  "text.sample": "14:00 ಕ್ಕೆ ವಾಪಸ್\nಊಟ, ನಂತರ ದಂತವೈದ್ಯರು."
+  "text.sampleHeader": "14:00 ಕ್ಕೆ ವಾಪಸ್",
+  "text.sample": "ಊಟ, ನಂತರ ದಂತವೈದ್ಯರು."
 }

@@ -14,5 +14,6 @@
   "viewTemplates.news": "Notícias e bolsa",
   "viewTemplates.newsAbout": "Um feed de notícias, três ações e uma citação.",
   "viewTemplates.files": "Arquivos",
-  "viewTemplates.filesAbout": "Downloads, arquivos recentes, a área de transferência e as unidades."
+  "viewTemplates.filesAbout": "Downloads, arquivos recentes, a área de transferência e as unidades.",
+  "viewTemplates.chosen": "Escolhida"
 }

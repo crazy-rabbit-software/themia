@@ -14,5 +14,6 @@
   "viewTemplates.news": "Balita at mga stock",
   "viewTemplates.newsAbout": "Isang news feed, tatlong stock at isang quote.",
   "viewTemplates.files": "Mga file",
-  "viewTemplates.filesAbout": "Mga download, mga kamakailang file, ang clipboard at ang mga drive."
+  "viewTemplates.filesAbout": "Mga download, mga kamakailang file, ang clipboard at ang mga drive.",
+  "viewTemplates.chosen": "Napili"
 }

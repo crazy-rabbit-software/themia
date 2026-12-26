@@ -5,6 +5,8 @@
   "settingsMenu.importSettings": "Importa impostazioni",
   "settingsMenu.exportHolds": "Viste, widget e preferenze, non gli account né le note.",
   "settingsMenu.importReplaces": "Sostituisce le impostazioni attuali: tutte le viste e i widget, l’aspetto e le preferenze.",
+  "settingsMenu.dataLocal": "Themia non raccoglie mai dati di utilizzo e non ci invia mai alcun dato. Tutto resta su questo PC. I widget che mostrano contenuti online, come il meteo, la borsa o il tuo calendario, interrogano direttamente quei servizi.",
+  "settingsMenu.uninstallSurvey": "Apre un breve sondaggio sul nostro sito web, dove puoi dirci il motivo.",
   "settingsMenu.resetAll": "Reimposta tutte le impostazioni…",
   "settingsMenu.reset": "Reimposta",
   "settingsMenu.exported": "Salvato come {file}",

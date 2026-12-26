@@ -14,5 +14,6 @@
   "viewTemplates.news": "Новости и акции",
   "viewTemplates.newsAbout": "Новостная лента, три акции и цитата.",
   "viewTemplates.files": "Файлы",
-  "viewTemplates.filesAbout": "Загрузки, недавние файлы, буфер обмена и диски."
+  "viewTemplates.filesAbout": "Загрузки, недавние файлы, буфер обмена и диски.",
+  "viewTemplates.chosen": "Выбрано"
 }

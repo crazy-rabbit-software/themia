@@ -14,5 +14,6 @@
   "viewTemplates.news": "Berita dan saham",
   "viewTemplates.newsAbout": "Suapan berita, tiga saham dan petikan.",
   "viewTemplates.files": "Fail",
-  "viewTemplates.filesAbout": "Muat turun, fail terkini, papan keratan dan pemacu."
+  "viewTemplates.filesAbout": "Muat turun, fail terkini, papan keratan dan pemacu.",
+  "viewTemplates.chosen": "Dipilih"
 }

@@ -65,6 +65,11 @@
   "fileQuery.more": {
     "other": "อีก {count} ไฟล์"
   },
+  "fileQuery.searching": "กำลังค้นหา…",
+  "fileQuery.searched": {
+    "other": "ค้นหาแล้ว {folders} โฟลเดอร์"
+  },
+  "fileQuery.soFar": "{files} จนถึงตอนนี้, {searched}",
   "fileQuery.missing": {
     "other": "ไม่พบ {count} โฟลเดอร์"
   },

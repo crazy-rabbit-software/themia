@@ -5,6 +5,8 @@
   "settingsMenu.importSettings": "Importă setările",
   "settingsMenu.exportHolds": "Vizualizări, widgeturi și preferințe, nu conturi sau note.",
   "settingsMenu.importReplaces": "Aceasta înlocuiește setările actuale: toate vizualizările și widgeturile, aspectul și preferințele.",
+  "settingsMenu.dataLocal": "Themia nu colectează niciodată date de utilizare și nu ne trimite niciodată date. Totul rămâne pe acest PC. Widgeturile care afișează conținut online, cum ar fi vremea, acțiunile sau calendarul tău, întreabă direct acele servicii.",
+  "settingsMenu.uninstallSurvey": "Deschide un scurt sondaj pe site-ul nostru, unde ne poți spune motivul.",
   "settingsMenu.resetAll": "Resetează toate setările…",
   "settingsMenu.reset": "Resetează",
   "settingsMenu.exported": "Salvat ca {file}",

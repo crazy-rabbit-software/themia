@@ -14,5 +14,6 @@
   "viewTemplates.news": "Ειδήσεις και μετοχές",
   "viewTemplates.newsAbout": "Μια ροή ειδήσεων, τρεις μετοχές και ένα απόφθεγμα.",
   "viewTemplates.files": "Αρχεία",
-  "viewTemplates.filesAbout": "Στοιχεία λήψης, πρόσφατα αρχεία, το πρόχειρο και οι μονάδες δίσκου."
+  "viewTemplates.filesAbout": "Στοιχεία λήψης, πρόσφατα αρχεία, το πρόχειρο και οι μονάδες δίσκου.",
+  "viewTemplates.chosen": "Επιλεγμένο"
 }

@@ -5,6 +5,8 @@
   "settingsMenu.importSettings": "સેટિંગ્સ આયાત કરો",
   "settingsMenu.exportHolds": "વ્યૂ, વિજેટ અને પસંદગીઓ, એકાઉન્ટ્સ કે નોંધો નહીં.",
   "settingsMenu.importReplaces": "આ તમારી વર્તમાન સેટિંગ્સને બદલે છે: દરેક વ્યૂ અને વિજેટ, દેખાવ અને પસંદગીઓ.",
+  "settingsMenu.dataLocal": "Themia ક્યારેય વપરાશનો ડેટા એકત્ર કરતું નથી અને ક્યારેય અમને કોઈ ડેટા મોકલતું નથી. બધું આ PC પર જ રહે છે. હવામાન, સ્ટૉક્સ કે તમારા કૅલેન્ડર જેવી ઑનલાઇન સામગ્રી બતાવતાં વિજેટ સીધા તે સેવાઓને પૂછે છે.",
+  "settingsMenu.uninstallSurvey": "અમારી વેબસાઇટ પર ટૂંકો સર્વે ખોલે છે, જ્યાં તમે અમને કારણ જણાવી શકો છો.",
   "settingsMenu.resetAll": "બધી સેટિંગ્સ રીસેટ કરો…",
   "settingsMenu.reset": "રીસેટ કરો",
   "settingsMenu.exported": "{file} તરીકે સાચવ્યું",

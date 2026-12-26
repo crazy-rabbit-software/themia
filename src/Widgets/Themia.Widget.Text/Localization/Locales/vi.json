@@ -1,9 +1,12 @@
 {
   "text.label": "Văn bản",
   "text.desc": "Lời của riêng bạn, chữ lớn hoặc nhỏ",
+  "text.header": "Tiêu đề",
+  "text.body": "Nội dung",
   "text.why": "Thêm nội dung của bạn",
   "text.weight": "Độ đậm",
   "text.semibold": "Hơi đậm",
   "text.regular": "Thường",
-  "text.sample": "Quay lại lúc 14:00\nĂn trưa, rồi đi nha sĩ."
+  "text.sampleHeader": "Quay lại lúc 14:00",
+  "text.sample": "Ăn trưa, rồi đi nha sĩ."
 }

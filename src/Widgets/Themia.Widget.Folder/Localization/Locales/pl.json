@@ -74,6 +74,14 @@
     "many": "jeszcze {count} plików",
     "other": "jeszcze {count} pliku"
   },
+  "fileQuery.searching": "Wyszukiwanie…",
+  "fileQuery.searched": {
+    "one": "{folders} folder przeszukany",
+    "few": "{folders} foldery przeszukane",
+    "many": "{folders} folderów przeszukanych",
+    "other": "{folders} folderu przeszukane"
+  },
+  "fileQuery.soFar": "Na razie {files}, {searched}",
   "fileQuery.missing": {
     "one": "Nie znaleziono {count} folderu",
     "few": "Nie znaleziono {count} folderów",

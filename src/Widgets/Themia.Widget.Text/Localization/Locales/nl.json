@@ -1,9 +1,12 @@
 {
   "text.label": "Tekst",
   "text.desc": "Je eigen woorden, groot of klein",
+  "text.header": "Koptekst",
+  "text.body": "Platte tekst",
   "text.why": "Je tekst toevoegen",
   "text.weight": "Dikte",
   "text.semibold": "Halfvet",
   "text.regular": "Normaal",
-  "text.sample": "Terug om 14:00\nLunch, daarna de tandarts."
+  "text.sampleHeader": "Terug om 14:00",
+  "text.sample": "Lunch, daarna de tandarts."
 }

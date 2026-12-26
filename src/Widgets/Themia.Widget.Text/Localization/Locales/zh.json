@@ -1,9 +1,12 @@
 {
   "text.label": "文本",
   "text.desc": "你自己的文字，可大可小",
+  "text.header": "标题",
+  "text.body": "正文",
   "text.why": "添加你的文字",
   "text.weight": "字重",
   "text.semibold": "半粗体",
   "text.regular": "常规",
-  "text.sample": "14:00 回来\n先吃午饭，再去看牙医。"
+  "text.sampleHeader": "14:00 回来",
+  "text.sample": "先吃午饭，再去看牙医。"
 }

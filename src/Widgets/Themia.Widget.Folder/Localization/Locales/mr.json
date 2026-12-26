@@ -68,6 +68,12 @@
     "one": "आणखी {count} फाइल",
     "other": "आणखी {count} फाइल्स"
   },
+  "fileQuery.searching": "शोधत आहे…",
+  "fileQuery.searched": {
+    "one": "{folders} फोल्डरमध्ये शोधले",
+    "other": "{folders} फोल्डरमध्ये शोधले"
+  },
+  "fileQuery.soFar": "आतापर्यंत {files}, {searched}",
   "fileQuery.missing": {
     "one": "{count} फोल्डर सापडले नाही",
     "other": "{count} फोल्डर सापडली नाहीत"
