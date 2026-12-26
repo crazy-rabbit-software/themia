@@ -168,7 +168,7 @@ internal static class TasksMenu
         }
         else
         {
-            lines.Add(WidgetMenuLines.Note(listing.Value?.Problem ?? (listing.Failed ? TasksStr.WidgetsC_Tasks_Settings_List_Failed : TasksStr.Todo_LoadingLists).Text()));
+            lines.Add(WidgetMenuLines.Note(listing.Value?.Problem ?? (listing.Failed ? TasksStr.WidgetsC_Tasks_Settings_List_Failed : TasksStr.Todo_LoadingLists).Text()) with { Busy = listing.Value is null && !listing.Failed });
         }
 
         if (account.ReadOnly)

@@ -214,9 +214,44 @@ internal static partial class EditBarRender
         report.Expect(asked.Count > 0 && asked[^1].Query == Words, $"the place search: the last question is '{Words}' ({string.Join(", ", asked.Select(a => a.Query))})");
         report.Expect(view.DebugFound(key) is [{ } only] && only.StartsWith(Words, StringComparison.Ordinal), $"the place search: what is listed is the answer to '{Words}' ({string.Join(" | ", view.DebugFound(key))})");
 
+        // [S-24101] While a question is out the rows that wait are there, and move unless Windows' animation effects are off.
+        view.DebugType("Bern");
+        var waiting = Waiting(view);
+        await Task.Delay(500).ConfigureAwait(true);
+        var before = waiting?.DebugSeen;
+        await Task.Delay(300).ConfigureAwait(true);
+        var after = Waiting(view)?.DebugSeen;
+        report.Expect(before is { Rows: > 0.9 } && after is { Rows: > 0.9 } && (!Motion.SystemMotion.AnimationsEnabled || Math.Abs(before.Value.First - after.Value.First) > 0.02),
+            $"[S-24101] the rows of a search under way are seen and breathe ({before} then {after})");
+        asked[^1].Answer.TrySetResult(Found("Bern"));
+        await Task.Delay(100).ConfigureAwait(true);
+        report.Expect(Waiting(view) is null, "[S-24101] they go with the answer");
+        view.DebugType(Words);
+        await Task.Delay(60).ConfigureAwait(true);
+        asked[^1].Answer.TrySetResult(Found(Words));
+        await Task.Delay(100).ConfigureAwait(true);
+
         // The pick is the user's: it is taken, the page drawn with it.
         report.Expect(view.DebugPickFound(0) && config.HasLocation && config.PlaceName.StartsWith(Words, StringComparison.Ordinal), "the place search: the place picked is the widget's");
         view.Close();
+    }
+
+    private static WaitingRows? Waiting(DependencyObject root)
+    {
+        if (root is WaitingRows rows)
+        {
+            return rows;
+        }
+
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            if (Waiting(VisualTreeHelper.GetChild(root, i)) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>The key of the location's row.</summary>
