@@ -28,6 +28,13 @@ public static class SystemCadence
     public const int BatteryPackSeconds = 5;
 
     /// <summary>
+    /// [S-24310] The process list (owner, 2026-12-26: "every 5 seconds"): each ask makes Windows write down every process and thread of
+    /// the PC, some 8 ms of processor time, the most any one source costs. The widgets naming programs move this seldom, the figures
+    /// beside them every second.
+    /// </summary>
+    public const int ProcessesSeconds = 5;
+
+    /// <summary>
     /// [S-23907] A source without a history (the process list, the addresses, the battery pack) that only widgets nobody can see now
     /// ask for: one in a view no display shows, or under a window that covers it. Read this seldom, its last answer is there when
     /// the widget is seen again, and the first tick after that reads it afresh.
@@ -42,19 +49,26 @@ public static class SystemCadence
     {
         SystemSource.Ping => PingSeconds,
         SystemSource.BatteryPack => BatteryPackSeconds,
+        SystemSource.Processes => ProcessesSeconds,
         _ => TickSeconds,
     };
+
+    /// <summary>
+    /// [S-24310] Whether a source's first read is only what its second is measured from: a program's share of the processor is what it
+    /// used since the read before, so the first knows of none, and the second follows it a tick later, not a period.
+    /// </summary>
+    public static bool Measures(SystemSource source) => source == SystemSource.Processes;
 
     /// <summary>
     /// Whether a source last read in period <paramref name="lastPeriod"/> is due at
     /// <paramref name="now"/>: its own period index moved on ([S-26]). <paramref name="period"/> is the
     /// index to remember once it has been read. A clock that went backwards (a correction) is due
     /// too, so a source never waits out the jump. <paramref name="idle"/>: nobody sees what it says ([S-23907]); its periods
-    /// are others than the usual ones, so it is due at once when that ends.
+    /// are others than the usual ones, so it is due at once when that ends. <paramref name="reads"/>: how often it has been read ([S-24310], <see cref="Measures"/>).
     /// </summary>
-    public static bool IsDue(long lastPeriod, DateTimeOffset now, SystemSource source, out long period, bool idle = false)
+    public static bool IsDue(long lastPeriod, DateTimeOffset now, SystemSource source, out long period, bool idle = false, int reads = int.MaxValue)
     {
-        var seconds = PeriodSeconds(source);
+        var seconds = Measures(source) && reads < 2 ? TickSeconds : PeriodSeconds(source);
         period = TickSchedule.PeriodIndex(now, TimeSpan.FromSeconds(idle ? Math.Max(seconds, IdleSeconds) : seconds));
         return period != lastPeriod;
     }

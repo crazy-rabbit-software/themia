@@ -804,9 +804,13 @@ Tests `SystemDataHubTests` (`S25xx_`).
   `FeedKey`); there is no cadence in it. Every widget asking for one key shares one feed and one history.
 - **[S-2503]** **One cadence for every system figure, not a setting** (`SystemCadence`): the hub holds one
   ticker subscription, every second, while any feed is open, and a source is read when its own period
-  index moves on. CPU, memory, disk activity and space, network, addresses, processes, the battery's
-  charge and GPU are read every second, so every tile on the desktop moves on the same second (a ping
-  and the battery pack every fifth, on the same boundaries: [S-2512], [S-2514]). A new feed is read at once.
+  index moves on. CPU, memory, disk activity and space, network, addresses, the battery's
+  charge and GPU are read every second, so every tile on the desktop moves on the same second (a ping,
+  the battery pack and the process list every fifth, on the same boundaries: [S-2512], [S-2514], [S-24310]). A new feed is read at once.
+- **[S-24310]** **The process list is read every 5 s** (owner, 2026-12-26, asked how often it should refresh: "every 5 seconds";
+  `SystemCadence.ProcessesSeconds`): the list widget and the busiest programs on the CPU and memory cards, for they share one read ([S-2501]). Windows
+  writes down every process and thread of the PC for each. The first read knows no program's share, so the second follows a tick later
+  (`SystemCadence.Measures`); End task and Retry read at once, and so does a list that comes into sight again ([S-23907]).
 - **[S-2504]** A charted series (a feed plus an instance: a drive root or `*`, an adapter's position)
   keeps its history in the hub, in a ring of `SeriesHistory.Capacity(source)` points: the longest
   span offered (1 h) at the source's spacing, 3600 points, 720 for a ping (at least the widest

@@ -28,7 +28,7 @@ public readonly record struct ProcessIdentity(int Pid, long CreateTime);
 
 /// <summary>
 /// [S-2433] Where each listed process's executable is, asked once per process: the path is a kernel
-/// query on a handle, so a list read every second asks only about processes it has not seen before,
+/// query on a handle, so a list read again and again asks only about processes it has not seen before,
 /// and forgets those that have exited. A process Windows will not open (protected, elevated) is
 /// remembered as having no path, so it is not asked again either. One thread (the UI thread's tick).
 /// </summary>
@@ -223,7 +223,7 @@ public static class ProcessTable
     }
 
     /// <summary>
-    /// [S-2413] One row a program, in the order they are first met, added up in one pass ([S-24309]: hundreds of processes every second).
+    /// [S-2413] One row a program, in the order they are first met, added up in one pass ([S-24309]: hundreds of processes a read).
     /// A group's icon is its oldest member's: the browser's main process, not a helper that comes and goes.
     /// </summary>
     private static List<ProcessSample> Grouped(IEnumerable<ProcessSample> samples)

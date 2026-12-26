@@ -17,6 +17,9 @@ internal sealed partial class SystemHub
         /// <summary>The period index of the last due read ([S-2503]); none yet at first.</summary>
         public long LastPeriod { get; set; } = long.MinValue;
 
+        /// <summary>[S-24310] How many due reads it has had, counted to the second: until then a source that measures between two reads is read each tick.</summary>
+        public int Reads { get; set; }
+
         public bool Closed { get; protected set; }
 
         public Dictionary<string, Series> Series { get; } = new(StringComparer.Ordinal);

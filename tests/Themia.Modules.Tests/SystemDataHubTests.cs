@@ -72,7 +72,7 @@ public sealed class SystemDataHubTests
     [Fact]
     public void S2503_every_machine_source_is_read_every_second()
     {
-        foreach (var source in Enum.GetValues<SystemSource>().Where(s => s is not (SystemSource.Ping or SystemSource.BatteryPack)))
+        foreach (var source in Enum.GetValues<SystemSource>().Where(s => s is not (SystemSource.Ping or SystemSource.BatteryPack or SystemSource.Processes)))
         {
             Assert.Equal(SystemCadence.TickSeconds, SystemCadence.PeriodSeconds(source));
         }
@@ -136,6 +136,29 @@ public sealed class SystemDataHubTests
         }
 
         Assert.Equal([0, 5, 10], reads);
+    }
+
+    [Fact]
+    public void S24310_the_processes_are_listed_every_five_seconds_once_there_are_shares_to_show()
+    {
+        var start = new DateTimeOffset(2026, 12, 26, 12, 0, 1, TimeSpan.Zero);
+        var last = long.MinValue;
+        var reads = new List<double>();
+
+        // Two looks a second: another feed made in the same second must not measure the shares over an instant.
+        for (var s = 0.0; s < 20; s += 0.5)
+        {
+            if (SystemCadence.IsDue(last, start.AddSeconds(s), SystemSource.Processes, out var period, reads: reads.Count))
+            {
+                last = period;
+                reads.Add(s);
+            }
+        }
+
+        // The first knows no share, so the second follows a second later; from then on every five, on the boundaries of the others.
+        Assert.Equal([0, 1], reads.Take(2));
+        Assert.Equal([4, 9, 14, 19], reads.SkipWhile(s => s < 4));
+        Assert.True(reads.Count <= 7, string.Join(", ", reads));
     }
 
     [Fact]

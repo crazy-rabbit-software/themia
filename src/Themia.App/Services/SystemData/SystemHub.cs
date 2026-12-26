@@ -364,9 +364,10 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
     {
         foreach (var feed in _order.ToArray())
         {
-            if (!feed.Closed && SystemCadence.IsDue(feed.LastPeriod, now, feed.Key.Source, out var period, idle: !feed.Wanted))
+            if (!feed.Closed && SystemCadence.IsDue(feed.LastPeriod, now, feed.Key.Source, out var period, idle: !feed.Wanted, reads: feed.Reads))
             {
                 feed.LastPeriod = period;
+                feed.Reads = Math.Min(feed.Reads + 1, 2);
                 feed.Read(point: true);
             }
         }
