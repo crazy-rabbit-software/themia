@@ -36,6 +36,14 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        // [S-24141] Enter places what waits for a click; the Enter still held that began it does not.
+        if (args.Key == Windows.System.VirtualKey.Enter && _host.Placing is not null && !_host.DragsPlacement)
+        {
+            _ = !args.KeyStatus.WasKeyDown && _host.LandAimed(); // ignore: no ghost anywhere, nothing to place
+            args.Handled = true;
+            return;
+        }
+
         // [S-14913] The gallery's keys first while it is open.
         if (GalleryKey(args))
         {

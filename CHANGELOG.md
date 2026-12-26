@@ -11,6 +11,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Added
 
+- In Add widget and Add icon, a click takes a widget or an icon: it follows the pointer, and the next click places it. Escape gives it up. Dragging works as before.
 - Stocks can be shown in another currency: pick one under Currency in the widget's settings. The price is converted at today's rate, the graph stays as it is.
 - A note can go full screen, from its menu or the three dots in its title bar. Escape brings it back.
 - Fences and every widget with a title bar can have an icon before the title: pick one under Title bar icon, on the Layout tab of the widget's settings.

@@ -193,7 +193,7 @@ internal static partial class WidgetGalleryRender
                     gallery.EditDropForCheck();
                     gallery.ToggleEditing();
                     var lower = gallery.Screen.Widgets.First(w => gallery.PieceOf(w.Id).Count > 1);
-                    gallery.ClickForCheck(lower.Id);
+                    gallery.Pick([lower.Id]);
                     await Shot("group").ConfigureAwait(true);
                 }
 
@@ -276,18 +276,22 @@ internal static partial class WidgetGalleryRender
                 return;
             }
 
-            // [S-16722] A widget clicked: picked, nothing moves, fades or appears.
+            // [S-24140] A widget clicked: the gallery steps aside, its ghost follows the pointer, the hint says a click places it.
             gallery.ShowCategory(category ?? AddFolderId.Time);
             gallery.FinishBuild();
-            gallery.ClickForCheck(gallery.Screen.Widgets[0].Id);
+            var clickedAt = gallery.ClickForCheck(gallery.Screen.Widgets[0].Id);
+            await stand.ReadyAsync("a widget clicked").ConfigureAwait(true);
+            _ = surface.MovePlacementForCheck(new Point(clickedAt.X + 300, clickedAt.Y + 200));
             await Shot("click").ConfigureAwait(true);
+            host.CancelPlacement();
+            await stand.ReadyAsync("the click given up").ConfigureAwait(true);
 
             // [S-23460] The icon gallery under Add icon: This PC (one drive on the view already, two picked, a search), Not on view.
             HostDesktopItems.Instance.AdoptForCheck([.. new[] { "Budget.xlsx", "Holiday plan.docx", "Readme.txt", "Invoice.pdf", "Garden.jpg", "Song.mp3" }
                 .Select(name => new DesktopItem(@"C:\Users\Public\Desktop\" + name, name, DesktopItemKind.File))]);
             surface.OpenIconGallery();
             await stand.ReadyAsync("the icon gallery").ConfigureAwait(true);
-            surface.DebugThingPlace([surface.DebugGallery!.IconPage!.KeysForCheck[2]]);
+            _ = surface.DebugThingPlace([surface.DebugGallery!.IconPage!.KeysForCheck[2]], 0.03, 0.06);
             await Shot("icons").ConfigureAwait(true);
             surface.DebugGallery!.IconPage!.DebugSelect([.. surface.DebugGallery.IconPage.KeysForCheck.Skip(4).Take(2)]);
             await Shot("icons-picked").ConfigureAwait(true);
@@ -690,20 +694,38 @@ internal static partial class WidgetGalleryRender
                     $"{gallery.Category.Id}: a group picked by one widget is picked whole ({gallery.Picked.Count} widgets)");
             }
 
-            // [S-16722] A click picks the card and does nothing else: the same cards on the same cells, nothing new.
+            // [S-24140] A click takes the card as a drag does, no button holding it: its ghost where it stood, the next click places it.
             gallery.ShowCategory(AddFolderId.Time);
             gallery.FinishBuild();
             await stand.ReadyAsync("the Time tab for a click").ConfigureAwait(true);
-            var unclicked = gallery.Screen.Widgets.Select(w => (w.Id, Corner: Corner(gallery.CardOf(w.Id)!))).ToList();
-            var clicked = gallery.Screen.Widgets.First(w => WidgetStyles.Offers(w.Kind)).Id;
-            gallery.ClickForCheck(clicked);
+            var clicked = gallery.Screen.Widgets.First(w => WidgetStyles.Offers(w.Kind));
+            var (stood, count) = (clicked.Rect, host.State.Views[0].Widgets.Count);
+            var pointer = gallery.ClickForCheck(clicked.Id);
             await stand.ReadyAsync("a card clicked").ConfigureAwait(true);
-            var clickedOn = gallery.Screen.Widgets.Select(w => (w.Id, Corner: Corner(gallery.CardOf(w.Id)!))).ToList();
-            Expect(gallery.Picked.SequenceEqual([clicked]) && unclicked.SequenceEqual(clickedOn) && gallery.CardOf(clicked)!.Opacity == 1
-                && gallery.Screen.Widgets.All(w => gallery.CardOf(w.Id)!.Opacity == 1),
-                "[S-16722] a click picks the card; nothing moves, fades or appears");
-            gallery.ClickEmptyForCheck();
-            Expect(gallery.Screen.Widgets.Select(w => (w.Id, Corner: Corner(gallery.CardOf(w.Id)!))).SequenceEqual(unclicked), "[S-16722] a click on empty room changes nothing either");
+            Expect(host.Placing is { Count: 1 } && gallery.Following && !surface.DragsPlacement, "[S-24140] a click on a card starts placing it, no button holding it; the gallery steps aside");
+            var ghost = surface.MovePlacementForCheck(pointer);
+            Expect(ghost.Count == 1 && Same(ghost[0].Rect, stood) && gallery.CardOf(clicked.Id)!.Opacity == 1, "[S-24140] its ghost stands where the card stood, drawn by the card itself");
+            surface.HideGhost();
+            Expect(gallery.CardOf(clicked.Id)!.Opacity == 0, "[S-24140] the pointer on another display: the ghost is gone here");
+            ghost = surface.MovePlacementForCheck(new Point(pointer.X + (4 * metrics.Width / cols), pointer.Y + (3 * metrics.Height / rows)));
+            var enter = host.LandAimed();
+            await stand.ReadyAsync("the card placed").ConfigureAwait(true);
+            Expect(enter && surface.DebugGallery is null && surface.SelectionPageOpen && host.State.Views[0].Widgets.Count == count + 1
+                && Same(ScratchViews.Layout(host.State.Views[0]).Widgets[^1].Rect, ghost[0].Rect),
+                "[S-24141] Enter places it where its ghost stands, as the next click does; its settings open");
+            gallery = Open();
+            gallery.ShowCategory(AddFolderId.Time);
+            gallery.FinishBuild();
+            await stand.ReadyAsync("the Time tab for a click on several").ConfigureAwait(true);
+            gallery.Pick([gallery.Screen.Widgets[0].Id, gallery.Screen.Widgets[1].Id]);
+            var several = gallery.Picked.Count;
+            _ = gallery.ClickForCheck(gallery.Screen.Widgets[1].Id);
+            await stand.ReadyAsync("one of several clicked").ConfigureAwait(true);
+            var takes2 = host.Placing?.Count;
+            host.CancelPlacement();
+            await stand.ReadyAsync("several given up").ConfigureAwait(true);
+            Expect(several >= 2 && takes2 == several && !gallery.Following && ReferenceEquals(surface.DebugGallery, gallery) && gallery.Picked.Count == several,
+                $"[S-24140] a click on one of {several} picked takes all ({takes2}); given up, the gallery is back, all still picked");
 
             // [S-16747] A lasso over two cards picks both; its rectangle drawn over the cards, inside the well.
             var (first, second) = (gallery.Screen.Widgets[0], gallery.Screen.Widgets[1]);
@@ -761,10 +783,10 @@ internal static partial class WidgetGalleryRender
             surface.OpenIconGallery();
             await stand.ReadyAsync("This PC again").ConfigureAwait(true);
             var standing = surface.Layout.Widgets.Count;
-            surface.DebugThingPlace([.. icons.IconPage!.KeysForCheck.Skip(1).Take(2)]);
+            var tookIcons = surface.DebugThingPlace([.. icons.IconPage!.KeysForCheck.Skip(1).Take(2)]);
             await stand.ReadyAsync("two things placed").ConfigureAwait(true);
-            Expect(surface.Layout.Widgets.Count == standing + 2 && surface.DebugGallery is { ForIcons: true } still && still.IconPage!.PlacedForCheck == 2,
-                $"[S-23461] two drives placed: {surface.Layout.Widgets.Count - standing} icons more on the view, {surface.DebugGallery?.IconPage?.PlacedForCheck} marked as on it, the gallery still open");
+            Expect(tookIcons && surface.Layout.Widgets.Count == standing + 2 && surface.DebugGallery is { ForIcons: true } still && still.IconPage!.PlacedForCheck == 2,
+                $"[S-23461] [S-24140] two drives taken by a click and placed by the next: {surface.Layout.Widgets.Count - standing} icons more on the view, {surface.DebugGallery?.IconPage?.PlacedForCheck} marked as on it, the gallery still open");
             await IconLayoutsAsync(stand, surface, (ok, line) => Expect(ok, line)).ConfigureAwait(true);
             surface.OpenWidgetGallery();
             await stand.ReadyAsync("the widget gallery again").ConfigureAwait(true);
@@ -955,7 +977,7 @@ internal static partial class WidgetGalleryRender
             var styleCard = gallery.Screen.Widgets.Where(w => gallery.PieceAt(w.Id)?.Style is not null)
                 .OrderBy(w => w.Rect.Bottom * rows > gallery.Frame!.View.Bottom + 1e-6 || w.Rect.Bottom > work.Bottom + 1e-9 ? 1 : 0).First();
             var style = gallery.PieceAt(styleCard.Id)!.Style;
-            gallery.ClickForCheck(styleCard.Id);
+            gallery.Pick([styleCard.Id]);
             var placed = await DragAndDrop($"{styleCard.Kind} in style {style}", [styleCard.Id], 5, -8).ConfigureAwait(true);
             Expect(placed.Count == 1 && WidgetStyles.Current(placed[0].Config) == style, $"the style shown ({style}) is the placed widget's");
             await RenderHarness.SaveAsync(surface.DebugRoot, Path.ChangeExtension(outPath, ".png"), "gallery-check").ConfigureAwait(true);
@@ -991,7 +1013,7 @@ internal static partial class WidgetGalleryRender
                 $"[S-17223] the two touching widgets are a group, under one title where the tab has titles ({gallery.Sheet.Groups.Count} groups, {gallery.Labels.Count} titles for {gallery.Sheet.Tiles.Count} widgets)");
             if (lower is not null)
             {
-                gallery.ClickForCheck(lower.Id);
+                gallery.Pick([lower.Id]);
                 var both = gallery.Picked.ToList();
 
                 // The group stood where it is whole on the display: one reaching under its foot has its ghost held to the display.
@@ -1002,7 +1024,7 @@ internal static partial class WidgetGalleryRender
                     await stand.ReadyAsync("gallery check: the group in sight").ConfigureAwait(true);
                 }
 
-                Expect(both.Count == 2, $"[S-17223] a click on one widget of a group picks the group ({both.Count} picked)");
+                Expect(both.Count == 2, $"[S-17223] one widget of a group picked picks the group ({both.Count} picked)");
                 var landedGroup = await DragAndDrop("a group of two", both, 6.4, 3.6).ConfigureAwait(true);
                 Expect(landedGroup.Count == 2 && Lattice.Touches(landedGroup[0].Rect, landedGroup[1].Rect),
                     "[S-17223] the group lands as one block: its two widgets touching, as they stood");

@@ -25,7 +25,7 @@ using P = Themia.Sdk.Kit.ShellMetrics.Page;
 namespace Themia.App.Shell;
 
 /// <summary>[S-14916] What the gallery asks of its surface.</summary>
-/// <param name="Drag">Widgets of the screen shown (<c>screen</c>, the one layout of a view of new widgets on their cells) picked up at a point of the surface (DIPs), held by the pointer's button or (<c>false</c>) placed by Enter: the placement starts.</param>
+/// <param name="Drag">Widgets of the screen shown (<c>screen</c>, the one layout of a view of new widgets on their cells) picked up at a point of the surface (DIPs), held by the pointer's button or (<c>false</c>) clicked or taken by Enter, the next click placing them: the placement starts.</param>
 /// <param name="TakeKeys">[S-16557] The keyboard taken out of the search box back to the surface (a press on the cards): the arrows, Enter and Escape are the gallery's again.</param>
 internal sealed record WidgetGalleryCommands(Action<Arrangement, IReadOnlyList<string>, Point, bool> Drag, Action TakeKeys)
 {
@@ -56,9 +56,8 @@ internal sealed record IconTab(string Key, Func<(string Title, int Count, string
 /// display's blurred wallpaper dimmed with the display's own grid on it, in which the category (or what the search finds)
 /// stands as a bento of real cards on their samples (<see cref="SampleWorld"/>, <see cref="SampleCards"/>;
 /// <see cref="WidgetGallery.Lay"/>), every card on the display's cells: a cell of the gallery is a cell of the desktop, its
-/// name a small title over it ([S-16721]). [S-16722] A click on a card picks it and does nothing more: nothing moves,
-/// fades or appears. The edit mode's selection rules pick (a press, Ctrl or Shift, the lasso; a
-/// group is picked whole), the arrows move the pick, Enter places it. Dragging the pick hands it to the surface
+/// name a small title over it ([S-16721]). The edit mode's selection rules pick (a press, Ctrl or Shift, the lasso; a
+/// group is picked whole), the arrows move the pick. [S-24140] A click on a card, Enter or a drag hands the pick to the surface
 /// (<see cref="WidgetGalleryCommands.Drag"/>), which starts the one placement session; while it is aimed the gallery
 /// steps aside and the cards picked up follow the ghost (<see cref="Follow"/>) from exactly where they stood.
 /// [S-23460] The icon gallery is this window too: its tabs are pages of desktop icons (<see cref="IconPageView"/>) in the well.
@@ -1571,14 +1570,22 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
         var last = _screen.Find(ids[^1])!.Rect;
-        var at = new Point((last.X + (last.W / 2)) * _metrics.Width, (last.Y + (last.H / 2)) * _metrics.Height);
+        Take(new Point((last.X + (last.W / 2)) * _metrics.Width, (last.Y + (last.H / 2)) * _metrics.Height), held: false);
+        return true;
+    }
+
+    /// <summary>
+    /// [S-14916] [S-24140] The pick handed to the surface, taken at <paramref name="at"/> (surface DIPs): it is placed where the button lets
+    /// go (<paramref name="held"/>), or by the next click. [S-2346] The placement starts after the pointer's or the key's own event, never inside it.
+    /// </summary>
+    private void Take(Point at, bool held)
+    {
+        var ids = SelectionRules.InView(_screen, _selection.Ids);
         var screen = _screen;
-        if (!DispatcherQueue.TryEnqueue(() => _commands.Drag(screen, ids, at, false)))
+        if (ids.Count > 0 && !DispatcherQueue.TryEnqueue(() => _commands.Drag(screen, ids, at, held)))
         {
             Log.Warn(Scope, "placing the gallery's pick could not be started");
         }
-
-        return true;
     }
 
     /// <summary>[S-14914] Pick widgets of the screen shown, as a lasso or Ctrl+A would (a check's, and the keys').</summary>
@@ -1599,6 +1606,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         ArgumentNullException.ThrowIfNull(ids);
         FinishBuild();
         Settle();
+        EndPress();
         _following = [.. ids.Select(CardOf).OfType<WidgetCard>()];
         IsHitTestVisible = false;
         ClipToWell(false);
@@ -1639,6 +1647,15 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
         return true;
+    }
+
+    /// <summary>[S-24140] The ghost left this display: the cards that stand for it go with it, until it is aimed here again (<see cref="Follow"/>).</summary>
+    public void HideFollowed()
+    {
+        foreach (var card in _following ?? [])
+        {
+            card.Opacity = 0;
+        }
     }
 
     /// <summary>
@@ -1850,16 +1867,8 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
                 return;
             }
 
-            var ids = SelectionRules.InView(_screen, _selection.Ids);
-            var screen = _screen;
             e.Handled = true;
-
-            // [S-2346] The placement starts after the pointer's own event, never inside it.
-            if (!DispatcherQueue.TryEnqueue(() => _commands.Drag(screen, ids, press.At, true)))
-            {
-                Log.Warn(Scope, "the drag off the widget gallery could not be started");
-            }
-
+            Take(press.At, held: true);
             return;
         }
 
@@ -1917,45 +1926,43 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _input.ReleasePointerCapture(e.Pointer);
         EndPress();
         e.Handled = true;
-        if (press is not { } p || banded || p.Extending)
+        if (press is { Card: { } card, Extending: false } p && !banded)
         {
-            return;
+            Clicked(card, p.Kept, p.At);
         }
-
-        Clicked(p.Card, p.Kept, p.At, now: false);
     }
 
     /// <summary>
-    /// [S-16722] A click (a press let go where it was) on the card <paramref name="card"/> (null: empty room at
-    /// <paramref name="at"/>): the press picked it, and that is all (owner, 2026-11-23: "when i click a widget it should
-    /// bascially not do anything to it"): nothing moves, fades or appears. A click of a pick of several narrows it
-    /// (<paramref name="kept"/>, [S-1593]). <paramref name="now"/>: kept for a check's click, which is the pointer's.
+    /// [S-24140] A click (a press let go where it was, at <paramref name="at"/>) on the card <paramref name="card"/>: what is picked is
+    /// placed as a drag places it, but by the next click (owner, 2026-12-26: "when someone clicks on a widget in the gallery it should start the
+    /// place mode as well, then it should show the ghost preview and when clicking a second time it should place it"); one of several picked
+    /// takes them all. While the owner edits the layout a click picks to edit: one of several narrows the pick to it (<paramref name="kept"/>, [S-1593]).
     /// </summary>
-    private void Clicked(string? card, bool kept, Point at, bool now)
+    private void Clicked(string card, bool kept, Point at)
     {
-        _ = at;
-        _ = now;
-        if (card is { } narrowed && kept)
+        if (!Editing)
         {
-            _selection.Click(_screen.View, narrowed);
+            Take(at, held: false);
+        }
+        else if (kept)
+        {
+            _selection.Click(_screen.View, card);
             Sync();
         }
     }
 
-    /// <summary>[S-16556] A click on the card <paramref name="id"/> as the pointer makes one (pressed and let go at its middle), at once: a check's.</summary>
-    internal void ClickForCheck(string id)
+    /// <summary>[S-24140] A click on the card <paramref name="id"/> as the pointer makes one (pressed and let go at its middle), a check's; where it was.</summary>
+    internal Point ClickForCheck(string id)
     {
-        if (CardOf(id) is not { } card)
-        {
-            return;
-        }
-
+        var card = CardOf(id) ?? throw new InvalidOperationException("no such card in the gallery");
         TakeKeys();
         var kept = _selection.Keeps(_screen.View, id);
         _selection.Press(_screen.View, id);
         _cursor = _placed.TryGetValue(id, out var tile) ? tile.Tile : null;
         Sync();
-        Clicked(id, kept, new Point(Canvas.GetLeft(card) + (card.Width / 2), Canvas.GetTop(card) + (card.Height / 2)), now: true);
+        var at = new Point(Canvas.GetLeft(card) + (card.Width / 2), Canvas.GetTop(card) + (card.Height / 2));
+        Clicked(id, kept, at);
+        return at;
     }
 
     /// <summary>[S-16557] A press on the cards takes the keyboard out of the search box: the keys are the gallery's again.</summary>
@@ -1966,9 +1973,6 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             _commands.TakeKeys();
         }
     }
-
-    /// <summary>[S-16722] A click on empty room of the well, at once: a check's.</summary>
-    internal void ClickEmptyForCheck() => Clicked(null, kept: false, new Point(-1, -1), now: true);
 
     private void EndPress()
     {

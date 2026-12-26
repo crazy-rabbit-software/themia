@@ -5,6 +5,23 @@ using Themia.Sdk;
 
 namespace Themia.Core.Desktop;
 
+/// <summary>[S-24140] Where icons taken off Add icon's page are held: on the icon <paramref name="Key"/>, at this fraction of its box.</summary>
+public readonly record struct IconGrip(string Key, double X, double Y)
+{
+    /// <summary>The middle of the last of <paramref name="keys"/>: taken by Enter, no pointer on it.</summary>
+    public static IconGrip Middle(IReadOnlyList<string> keys) => new(keys.Count > 0 ? keys[^1] : string.Empty, 0.5, 0.5);
+
+    /// <summary>The held point in <paramref name="block"/> (the boxes of the icons <paramref name="keys"/>, one each); of the first where the icon is not among them.</summary>
+    public (double X, double Y) In(IReadOnlyList<FracRect> block, IReadOnlyList<string> keys)
+    {
+        ArgumentNullException.ThrowIfNull(block);
+        ArgumentNullException.ThrowIfNull(keys);
+        var key = Key;
+        var at = Enumerable.Range(0, Math.Min(block.Count, keys.Count)).FirstOrDefault(i => DesktopItemKeys.Comparer.Equals(keys[i], key));
+        return block.Count == 0 ? (0, 0) : (block[at].X + (Math.Clamp(X, 0, 1) * block[at].W), block[at].Y + (Math.Clamp(Y, 0, 1) * block[at].H));
+    }
+}
+
 /// <summary>
 /// [S-13700]..[S-13708] The edit bar's <b>Not on view</b> page, the icon gallery's second tab (owner, 2026-11-19: "in edit mode there should be a
 /// page with the desktop icons that are on the physical desktop folder but are not placed on the given view"): what it

@@ -82,10 +82,6 @@ public sealed class DesktopFencesTests
         Assert.Equal([Desk + "a.txt", Desk + "b.txt"], DesktopViews.Shown(home).Order());
         Assert.Equal([Desk + "b.txt"], DesktopViews.Free(home));
         Assert.Empty(DesktopReconcile.Unplaced(home, [File("a.txt"), File("b.txt")]));
-
-        // Placed again: never the fenced item a second time.
-        Assert.Empty(DesktopViews.Fill(home.Design, [File("a.txt"), File("b.txt")], Screen, (90, 100), Create));
-        Assert.Equal(["b.txt"], FreeKeys(home));
     }
 
     [Fact]

@@ -99,7 +99,7 @@ internal sealed partial class IconPageView
 
         public void Open(string key)
         {
-            // ignore: a double-click on the page places the item ([S-13703]); the page takes it
+            // ignore: a click on the page takes the item to be placed ([S-24140]); the page takes it
         }
 
         public ItemDragOffer? BeginDrag(string key, nint window) => null;

@@ -320,6 +320,23 @@ public sealed class MultiSelectPlacementTests
     }
 
     [Fact]
+    public void S24140_an_icon_taken_off_add_icon_stays_where_the_pointer_took_it()
+    {
+        // Two icons in a row, the second taken near its left edge: that point of it is where the pointer is, and what lands is what the ghost showed.
+        var block = Themia.Core.Desktop.UnplacedItems.Block(2, (0.08, 0.125));
+        var holder = ViewState.Create(string.Empty, GridGeometry.GridDims(Screen));
+        holder.AddRange(block.Select(rect => WidgetInstance.Create(new WidgetId("desktopItem"), rect)));
+        var held = new Themia.Core.Desktop.IconGrip("b", 0.25, 0.5).In(block, ["a", "b"]);
+        var payload = PlacementPayload.ForIcons(holder.Design, ["a", "b"], held)!;
+
+        var outlines = payload.Outlines(0.5, 0.5, Screen);
+        var (cols, rows) = GridGeometry.GridDims(Screen);
+        Assert.True(Math.Abs(outlines[1].Rect.X + (0.25 * 0.08) - 0.5) <= 0.51 / cols, $"{outlines[1].Rect}");
+        Assert.True(Math.Abs(outlines[1].Rect.Y + (0.5 * 0.125) - 0.5) <= 0.51 / rows, $"{outlines[1].Rect}");
+        Assert.Equal(payload.Plan(0.5, 0.5, Screen).Added.Select(w => w.Rect), outlines.Select(o => o.Rect));
+    }
+
+    [Fact]
     public void S13710_the_hint_names_unplaced_icons_by_their_own_names_and_never_as_copies()
     {
         static PlacementPayload Icons(params string[] names)

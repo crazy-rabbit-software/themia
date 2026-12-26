@@ -132,21 +132,6 @@ public sealed partial class DesktopLayerTests
     }
 
     [Fact]
-    public void S5527_placing_an_item_takes_the_first_free_spot_and_never_twice()
-    {
-        PlacingAndLeaving(out _, out var view);
-        view.Add(Widget(Desk + "a.txt", new FracRect(0.01, 0.0125, 0.09, 0.125)));
-
-        var unplaced = DesktopViews.Fill(view.Design, [File("a.txt"), File("b.txt")], Screen, (90, 100), Create);
-
-        Assert.Empty(unplaced);
-        Assert.Equal([Desk + "a.txt", Desk + "b.txt"], Keys(view));
-        Assert.Equal(DesktopViews.Shown(view), new HashSet<string>([Desk + "a.txt", Desk + "b.txt"], DesktopItemKeys.Comparer));
-        Assert.Equal(0.0125, view.Design.Widgets[1].Rect.Y, 6);
-        Assert.Equal(0.10, view.Design.Widgets[1].Rect.X, 6);
-    }
-
-    [Fact]
     public void S5525_the_value_is_part_of_the_undo_snapshot_and_of_a_duplicate()
     {
         var state = PlacingAndLeaving(out var placing, out var leaving);

@@ -24,41 +24,6 @@ internal sealed partial class AppHost
     private ScreenMetrics DeskScreenOf(Arrangement layout) => ArrangementMetricsOf(layout).Screen;
 
     /// <summary>
-    /// [S-5527] [S-13703] Place the desktop items <paramref name="keys"/> on a view at its next free cells, in the desktop's
-    /// order (<see cref="DesktopViews.Fill"/>, the arrivals' and Auto arrange's reading order, [S-11876]); one undo step.
-    /// An item the view shows already, or one no longer listed, is left.
-    /// </summary>
-    public void PlaceDesktopItems(string viewId, IReadOnlyList<string> keys)
-    {
-        ArgumentNullException.ThrowIfNull(keys);
-        if (State.FindView(viewId) is not { } current || ItemKind is not { } kind)
-        {
-            return;
-        }
-
-        var shown = DesktopViews.Shown(current);
-        var items = keys.Where(key => !shown.Contains(key)).Select(HostDesktopItems.Instance.Find).OfType<DesktopItem>().ToList();
-        if (items.Count == 0)
-        {
-            return;
-        }
-
-        IReadOnlyList<DesktopItem> unplaced = [];
-        Mutate(state =>
-        {
-            if (state.FindView(viewId)?.Arrangement is { } layout)
-            {
-                unplaced = DesktopViews.Fill(layout, items, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height), (it, rect) => NewItemWidget(kind.Id, it, rect));
-            }
-        }, undo: UndoAction.Add);
-
-        if (unplaced.Count > 0)
-        {
-            Log.Info(Scope, $"{unplaced.Count} desktop item(s) found no free cell on the view; Unplaced icons lists them");
-        }
-    }
-
-    /// <summary>
     /// [S-13713] Desktop icons let go over the open Unplaced icons page: <paramref name="keys"/> leave the view (out of its fences,
     /// their icons off it, <see cref="UnplacedItems.Unplace"/>), one undo step, so the page lists them again. Returns
     /// the keys that left.

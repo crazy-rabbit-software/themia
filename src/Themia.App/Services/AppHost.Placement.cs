@@ -111,6 +111,9 @@ internal sealed partial class AppHost
         return true;
     }
 
+    /// <summary>[S-24141] Enter while a placement waits for its click: it lands where its ghost stands, on whichever display that is.</summary>
+    public bool LandAimed() => _windows.Find(w => w.Aimed)?.LandAimed() == true;
+
     /// <summary>
     /// Apply a plan to the view <paramref name="target"/> shows in one mutation, on the layout it edits, and select what
     /// landed. Shared by a placement click and a drag handed to another display ([S-1591]), so both land by exactly the same
