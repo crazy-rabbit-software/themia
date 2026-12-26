@@ -260,6 +260,7 @@ internal sealed partial class DesktopWindow
 
         // [S-23580] Edit mode's look on its way stops with the surface, and what was still fading is let go.
         CompositionTarget.Rendering -= OnChromeFrame;
+        Motion.SystemMotion.TurnedOff -= OnAnimationsOff;
         _chromeRun = null;
         TakeAwayLeft();
 

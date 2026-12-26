@@ -8,6 +8,7 @@ using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Windows.Foundation;
 using Path = Microsoft.UI.Xaml.Shapes.Path;
+using Themia.App.Shell.Motion;
 
 namespace Themia.App.Shell;
 
@@ -36,7 +37,6 @@ internal sealed partial class LocalGridOverlay : Canvas
     {
         IsHitTestVisible = false;
         Opacity = 0;
-        OpacityTransition = new ScalarTransition { Duration = TimeSpan.FromMilliseconds(LocalGrid.FadeInMs) };
         Children.Add(_lit);
         for (var i = 0; i < LocalGrid.Steps; i++)
         {
@@ -126,7 +126,7 @@ internal sealed partial class LocalGridOverlay : Canvas
             return;
         }
 
-        OpacityTransition = new ScalarTransition { Duration = TimeSpan.FromMilliseconds(ms) };
+        OpacityTransition = SystemMotion.AnimationsEnabled ? new ScalarTransition { Duration = TimeSpan.FromMilliseconds(ms) } : null;
         Opacity = to;
     }
 

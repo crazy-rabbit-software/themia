@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Themia.App.Shell.Motion;
 using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Diagnostics;
@@ -471,7 +472,7 @@ public sealed partial class KitList : Grid, IStatusRoom
                 Focus(decision.Index);
                 if (had != decision.Index)
                 {
-                    _rowElements[decision.Index].StartBringIntoView();
+                    SystemMotion.Reveal(_rowElements[decision.Index]);
                 }
 
                 return had != decision.Index;

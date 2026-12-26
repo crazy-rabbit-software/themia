@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Themia.App.Shell.Motion;
 using Themia.App.Shell;
 using Themia.Core.Diagnostics;
 using Themia.Core.Widgets;
@@ -77,6 +78,12 @@ public static class Fluent
         if (Application.Current.Resources.TryGetValue(key, out var value) && value is Style style)
         {
             element.Style = style;
+            if (element is Control control)
+            {
+                // [S-24265] A style by name stands in place of the watched one.
+                StillParts.Watch(control);
+            }
+
             return;
         }
 

@@ -29,7 +29,10 @@ public static partial class SettingsMenu
         (IntroAnimation.Hacker, Str.Settings_Style_StartupAnim_Hacker.Text()),
     ];
 
-    /// <summary>[S-3529] The Motion line: the three moments and the graphs' switch, greyed and saying why while Windows' animations are off ([S-1010]).</summary>
+    /// <summary>
+    /// [S-3529] The Motion line: the switch over all of it ([S-24264]), the three moments and the graphs' switch, each greyed and saying why
+    /// while Windows' animations are off ([S-1010]) or, under the switch, while it is.
+    /// </summary>
     public static SettingsSubmenu Motion(ISettingsMenuHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -37,10 +40,15 @@ public static partial class SettingsMenu
         const string key = Keys.Motion;
 
         // [S-20353] With Windows' animation effects off nothing here plays: no moment whatever its style, no graph's glide.
-        var why = host.AnimationsEnabled ? null : Str.Shell_Motion_AnimationsOff.Text();
+        var design = host.State.Design;
+        var windows = host.AnimationsEnabled ? null : Str.Shell_Motion_AnimationsOff.Text();
+        var why = windows ?? (design.Animations ? null : Str.Shell_Motion_OffAbove.Text());
         SettingsLine Played(SettingsLine line) => AppearanceReach.Greyed(line, why);
         return new SettingsSubmenu(key, Str.Shell_Motion_Header.Text(), Glyphs.Motion,
         [
+            AppearanceReach.Greyed(new SettingsToggle(key + "/animations", Str.Shell_Motion_Animations.Text(), Glyphs.Motion, design.Animations,
+                on => host.Mutate(s => s.Design.Animations = on)), windows),
+
             // [S-6334] WR-72: the one switch for the widgets' live values: their graphs glide between two readings.
             Played(new SettingsToggle(key + "/smoothGraphs", Str.Shell_Motion_SmoothGraphs.Text(), Glyphs.ChartType, host.State.Design.SmoothGraphs,
                 on => host.Mutate(s => s.Design.SmoothGraphs = on))),

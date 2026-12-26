@@ -86,6 +86,14 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>[S-13028] Every glide ends where it was going (the surface closing).</summary>
+    /// <summary>[S-24265] The switch went off: nothing under way goes on, and no control here moves any more.</summary>
+    private void OnAnimationsOff()
+    {
+        StopGlides();
+        _show?.Stop();
+        Motion.StillParts.Sweep(_root);
+    }
+
     private void StopGlides()
     {
         if (_glides.Count > 0)

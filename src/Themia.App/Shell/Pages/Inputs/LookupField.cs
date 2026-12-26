@@ -10,6 +10,7 @@ using Themia.Sdk.WinUI;
 using static Themia.App.Shell.RowFrame;
 using I = Themia.Sdk.Kit.ShellMetrics.Inline;
 using P = Themia.Sdk.Kit.ShellMetrics.Page;
+using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Shell;
 
@@ -72,7 +73,7 @@ internal sealed class LookupField
         var status = SearchBox.Status(string.Empty);
 
         // [S-24101] Its ring stands beside "Searching…", in a line as tall without it.
-        var ring = new ProgressRing { Width = Fluent.IconSize, Height = Fluent.IconSize, IsActive = false, Visibility = Visibility.Collapsed, VerticalAlignment = VerticalAlignment.Center };
+        var ring = new BusyMark(active: false) { Visibility = Visibility.Collapsed, VerticalAlignment = VerticalAlignment.Center };
         AutomationProperties.SetAccessibilityView(ring, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
         status.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(status, 1);
@@ -226,7 +227,7 @@ internal sealed class LookupField
     }
 
     /// <summary>[S-23820] A lookup standing on the page: its row, its box, its results and its status line.</summary>
-    private sealed class Standing(PageRow row, int level, SearchBox box, StackPanel list, TextBlock status, ProgressRing ring)
+    private sealed class Standing(PageRow row, int level, SearchBox box, StackPanel list, TextBlock status, BusyMark ring)
     {
         public PageRow Row { get; } = row;
 
@@ -238,7 +239,7 @@ internal sealed class LookupField
 
         public TextBlock Status { get; } = status;
 
-        public ProgressRing Ring { get; } = ring;
+        public BusyMark Ring { get; } = ring;
 
         /// <summary>The results listed now.</summary>
         public IReadOnlyList<PageRow> Shown { get; set; } = [];

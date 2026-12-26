@@ -137,7 +137,7 @@ internal sealed partial class DesktopWindow
 
         public bool Suspended => Host.Suspended;
 
-        public bool AnimationsEnabled => SystemMotion.AnimationsEnabled;
+        public bool AnimationsEnabled => SystemMotion.WindowsAllows;
 
         /// <summary>
         /// [S-3531] A change made on the page; one the cards are not laid out again for (a format, a cadence)

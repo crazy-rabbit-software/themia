@@ -125,7 +125,7 @@ internal static partial class EditBarRender
     /// </summary>
     internal static PageFlyout HangFlyout(Canvas canvas, PageView view, EditBar bar, DipRect barRect, SettingsPageId? page, DipRect area, bool moves = false)
     {
-        var flyout = new PageFlyout(view) { Glides = moves };
+        var flyout = new PageFlyout(view) { Held = moves };
         canvas.Children.Add(flyout);
         canvas.UpdateLayout();
         var entry = bar.EntryBox(page, canvas) ?? barRect;

@@ -1,6 +1,8 @@
 using System.Numerics;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
+using Themia.App.Services;
+using Themia.App.Shell.Motion;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -23,17 +25,24 @@ public sealed partial class RunningLineView : Panel
     private ColourRole _role = ColourRole.Accent;
     private bool _running;
 
+    /// <summary>[S-24266] The run out in steps, with animations off, and how much each takes.</summary>
+    private HeldTimer? _steps;
+
+    private double _step;
+
     public RunningLineView()
     {
         IsHitTestVisible = false;
         Height = RunningLine.Height;
         Children.Add(_track);
         Children.Add(_fill);
+        Unloaded += (_, _) => _steps?.Stop();
     }
 
     /// <summary>Stand at <paramref name="share"/> (0..1) of the track, in <paramref name="role"/>.</summary>
     public void Show(double share, ColourRole role = ColourRole.Accent)
     {
+        _steps?.Stop();
         if (_running)
         {
             _running = false;
@@ -55,6 +64,16 @@ public sealed partial class RunningLineView : Panel
             return;
         }
 
+        if (!SystemMotion.AnimationsEnabled)
+        {
+            // [S-24266] It says how long is left, so it goes on saying it, a step a second.
+            var steps = Math.Ceiling(left.TotalSeconds);
+            _step = _share / steps;
+            _steps ??= new HeldTimer(DispatcherQueue, Step, repeats: true);
+            _steps.Start(left / steps);
+            return;
+        }
+
         _running = true;
         var visual = ElementCompositionPreview.GetElementVisual(_fill);
         var drain = visual.Compositor.CreateScalarKeyFrameAnimation();
@@ -62,6 +81,15 @@ public sealed partial class RunningLineView : Panel
         drain.InsertKeyFrame(1f, 0f, visual.Compositor.CreateLinearEasingFunction());
         drain.Duration = left;
         visual.StartAnimation(Across, drain);
+    }
+
+    private void Step()
+    {
+        Fill(_share - _step, _role);
+        if (_share < _step / 2)
+        {
+            _steps?.Stop();
+        }
     }
 
     private void Fill(double share, ColourRole role)

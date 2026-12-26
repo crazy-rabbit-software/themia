@@ -1770,6 +1770,20 @@ surface side is `Shell/DesktopWindow.Motion.cs` and `Shell/Motion/*`.
 - **[S-1010]** Nothing plays — no intro, no overlay — while Windows' **Animation effects**
   is off (`UISettings.AnimationsEnabled`, read when an intro would start), the desktop's
   `prefers-reduced-motion`. The Motion settings are greyed and say so when it is off ([S-20353]).
+- **[S-24264]** **One switch over everything that moves** (owner, 2026-12-26: "somewhere you should be able to set if animations are enabled or
+  not, if not there should be no animations at all"): Appearance › Motion › **Animations**, on by default, the user's own choice, never a
+  style's (`DesignState.Animations`). Off counts as Windows' own setting does, and either off is off: `SystemMotion.AnimationsEnabled` is the one
+  answer, asked as each move is about to start. No intro and no wave between views (a view is there at once), no fade of edit mode, no glide of a
+  card, a fence's items, a page or the gallery, no turning digit, confetti or passing rainbow, no fade of a notice or a grid, no smooth graph. The
+  other lines of Motion stay, greyed, and say why. What goes on: values and clocks, once each time they change, and what is itself a
+  picture of now (a video, the audio visualizer). `AnimationGuardTests` reads the source: code that moves something and asks nobody fails. Test
+  `SettingsMenuTests.S24264_`.
+- **[S-24265]** **Windows' own controls stand still with it**: a button's fade to its hover, a switch's knob, a tip and a menu opening are WinUI's, which asks
+  Windows' setting alone. `StillParts` takes the moves out of each one's template as it comes on screen (and out of those that stand there as the
+  switch goes off), and every flyout is made through `StillParts.Flyout`. One stilled moves again only once it is made anew. On, it costs one question a
+  control. Not reached: the glide of a scroll with the wheel or a finger, which is Windows'. `--check still-parts`.
+- **[S-24266]** **Waiting without a move**: the busy ring is three dots (`BusyMark`, the app's one busy mark), a page's waiting rows stand, and the line that runs out
+  before a power button lets go is shorter once a second.
 - **[S-1011]** Unlocking the session (`WTS_SESSION_UNLOCK` only, heard by the command window)
   replays the Unlock intro on every display, overlay included for Hyperspace. Unlock = None turns it off.
 - **[S-1012]** A replay (unlock, preview) is ignored on a display whose intro is still playing; a view

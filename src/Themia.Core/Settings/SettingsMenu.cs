@@ -30,7 +30,7 @@ public interface ISettingsMenuHost
     /// <summary>[S-920] Turn game mode on or off.</summary>
     void SetGameModeSuspend(bool on);
 
-    /// <summary>[S-1010] Windows' animation effects are on.</summary>
+    /// <summary>[S-1010] Windows' animation effects are on; Themia's own switch is the design's.</summary>
     bool AnimationsEnabled { get; }
 
     /// <summary>[S-1014] Play a moment's intro on the desktop.</summary>

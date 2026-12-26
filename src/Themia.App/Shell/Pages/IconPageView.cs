@@ -682,7 +682,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
             Paint();
             if (_selection.Focus is { } focus && _cells.TryGetValue(focus, out var cell))
             {
-                cell.Root.StartBringIntoView();
+                Motion.SystemMotion.Reveal(cell.Root);
             }
         }
 

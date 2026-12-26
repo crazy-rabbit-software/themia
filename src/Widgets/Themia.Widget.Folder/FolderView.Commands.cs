@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml;
 using Themia.App.Services.Files;
+using Themia.App.Shell.Motion;
 using Themia.App.Shell;
 using Themia.Core.Diagnostics;
 using Themia.Core.Files;
@@ -300,7 +301,7 @@ internal partial class FolderView
     {
         var words = Family.Text(FamilyType.Body, text: shown);
         var box = new InlineBox(words, shown) { IsSpellCheckEnabled = false };
-        var flyout = new Flyout { Content = new Grid { MinWidth = FolderColumns.NameMinWidth, Children = { words } }, ShouldConstrainToRootBounds = false };
+        var flyout = StillParts.Flyout(new Flyout { Content = new Grid { MinWidth = FolderColumns.NameMinWidth, Children = { words } }, ShouldConstrainToRootBounds = false });
         box.StandIn();
         var kept = true;
         flyout.Opened += (_, _) =>
@@ -410,7 +411,7 @@ internal partial class FolderView
         try
         {
             // [S-1500] Its own popup, kept in the display's work area by the framework wherever the card sits.
-            new Flyout { Content = text, ShouldConstrainToRootBounds = false }.ShowAt(at);
+            StillParts.Flyout(new Flyout { Content = text, ShouldConstrainToRootBounds = false }).ShowAt(at);
         }
         catch (Exception ex)
         {

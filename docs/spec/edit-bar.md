@@ -1861,7 +1861,8 @@ pages drawn, [S-2302]), `Shell/DesktopWindow.BarMenus.cs` (opening, closing and 
 - **[S-3529]** **Motion ›** ([S-1014]): Startup animation ›, Unlock animation ›, View change
   animation ›, each a section ([S-20645]): **Style**, a choice of the ten,
   **Length** (the animation's, a slider from 0.1 to 5 s in tenths, written in seconds) and **Play it now**;
-  over them the switch **Smooth graphs** ([S-6334], off by default): the one line for live values, which otherwise
+  first the switch **Animations** over all of it ([S-24264], on by default; off, the lines under it are greyed and say so), then
+  the switch **Smooth graphs** ([S-6334], off by default): the one line for live values, which otherwise
   never move ([S-6330]; the old Smooth value changes switch is gone).
   A new style or length is stored and played on the desktop at once. Which of its lines are there: [S-20353].
 - **[S-3531]** The menu follows the state: every change (its own, an undo, an import, another

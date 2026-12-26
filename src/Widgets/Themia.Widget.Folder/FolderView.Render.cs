@@ -37,7 +37,7 @@ internal partial class FolderView
     private HeadView Head => _frame.Head;
 
     private LineParts _parts = null!;
-    private ProgressRing _busy = null!;
+    private BusyMark _busy = null!;
     private TextBlock _noteText = null!;
     private Border _backButton = null!;
     private Border _upButton = null!;

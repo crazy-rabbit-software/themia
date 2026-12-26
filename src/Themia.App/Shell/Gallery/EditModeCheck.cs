@@ -30,17 +30,18 @@ internal static class EditModeCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "editmode",
-        "<outDir> [--theme light|dark]",
+        "<outDir> [--theme light|dark] [--still]",
         """
         edit mode through a real host and surface: coming and going at steps of its change, what a move, a resize and a placement
-        leave on the screen, and the clicks that open and close a widget's settings, PASS or FAIL [S-23580] [S-23590]
+        leave on the screen, and the clicks that open and close a widget's settings, PASS or FAIL [S-23580] [S-23590];
+        --still: the same with the animations off [S-24264]
         """,
-        run => RunAsync(run.PathArg(0), run.Option("--theme") is "light"));
+        run => RunAsync(run.PathArg(0), run.Option("--theme") is "light", run.Has("--still")));
 
-    private static async Task<int> RunAsync(string outDir, bool light)
+    private static async Task<int> RunAsync(string outDir, bool light, bool still)
     {
         Directory.CreateDirectory(outDir);
-        var tag = light ? "light" : "dark";
+        var tag = (light ? "light" : "dark") + (still ? "-still" : string.Empty);
         var report = new CheckReport(Scope, Path.Combine(outDir, $"editmode-{tag}.txt"));
         Log.AddSink(static record =>
         {
@@ -57,6 +58,7 @@ internal static class EditModeCheck
             var view = state.Views[0];
             view.RemoveAll(_ => true);
             state.Design.Theme = light ? AppTheme.Light : AppTheme.Dark;
+            state.Design.Animations = !still;
             DesignApplier.Apply(state.Design);
             state.ShowViewOn(DisplayId, view.Id);
 
@@ -90,7 +92,7 @@ internal static class EditModeCheck
             {
                 if (!SystemMotion.AnimationsEnabled)
                 {
-                    report.Say($"     {name}: Windows' animations are off here: at once");
+                    report.Expect(!surface.ChromeForCheck.Runs, $"[S-24264] {name}: the animations are off: at once");
                     return;
                 }
 

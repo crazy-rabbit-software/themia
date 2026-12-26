@@ -193,6 +193,9 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         _host.SuspendedChanged += OnSuspendedForSettings;
         _host.DesktopListed += OnDesktopListedForIcons;
 
+        // [S-24265] The animations turned off: the controls that stand here already stand still too.
+        Motion.SystemMotion.TurnedOff += OnAnimationsOff;
+
         AttachEditChrome();
 
         // [S-1110] One central redraw when the language changes; no card follows it on its own.
