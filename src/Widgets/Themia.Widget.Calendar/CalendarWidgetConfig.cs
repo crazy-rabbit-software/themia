@@ -59,14 +59,14 @@ public abstract class CalendarKindConfig : CalendarConfig, IHeaded, IShownSettin
     public virtual IReadOnlyList<CalendarSetting> ShownSettings => [];
 }
 
-/// <summary>[S-17684] The month's two looks: how booked a day is as a mark, or a day's events as lines of their names.</summary>
+/// <summary>[S-24640] The month's two layouts, under the names they are stored by.</summary>
 [JsonConverter(typeof(StyleJsonConverter<MonthStyle>))]
 public enum MonthStyle
 {
-    /// <summary>"Month": the booked time as a mark under the day's number.</summary>
+    /// <summary>"Month": the days' numbers with dots under them.</summary>
     Month = 0,
 
-    /// <summary>"Events": the day's events as lines under its number.</summary>
+    /// <summary>"Wall calendar": a grid of cells, a day's events by name in its own.</summary>
     Events = 1,
 }
 
@@ -82,18 +82,17 @@ public enum WeekStyle
 }
 
 /// <summary>
-/// [S-17684] The month calendar (kind <c>calendar</c>): the month's weeks, its days' booked time as marks (a new one's) or their
-/// events as lines of their names (Events). Its week start is the regional setting's; it has no line of its own.
+/// [S-17684] The month calendar (kind <c>calendar</c>): the month's weeks as numbers (a new one's) or as a wall calendar. Its week start is the regional setting's; it has no line of its own.
 /// </summary>
 public sealed class CalendarWidgetConfig : CalendarKindConfig, IStyled
 {
     private static readonly StyleOption[] MonthStyles =
     [
         StyleOption.Of(MonthStyle.Month, CalendarStr.Styles_Calendar_Month.Local(), 0xE787),
-        StyleOption.Of(MonthStyle.Events, CalendarStr.Styles_Calendar_Events.Local(), 0xE8FD),
+        StyleOption.Of(MonthStyle.Events, CalendarStr.Styles_Calendar_Wall.Local(), 0xE80A),
     ];
 
-    /// <summary>[S-17684] Month or Events.</summary>
+    /// <summary>[S-24640] Month or Wall calendar.</summary>
     public MonthStyle Style { get; set; } = MonthStyle.Month;
 
     IReadOnlyList<StyleOption> IStyled.Styles => MonthStyles;
@@ -107,9 +106,9 @@ public sealed class CalendarWidgetConfig : CalendarKindConfig, IStyled
     [JsonIgnore]
     public override CalendarStyle Layout => CalendarStyle.Month;
 
-    /// <summary>[S-17684] Whether every day lists its events (the Events style).</summary>
+    /// <summary>[S-24640] The layout its style is.</summary>
     [JsonIgnore]
-    public bool ListsEvents => Style == MonthStyle.Events;
+    public MonthLook Look => Style == MonthStyle.Events ? MonthLook.Wall : MonthLook.Numbers;
 
     public override WidgetConfig Clone()
     {

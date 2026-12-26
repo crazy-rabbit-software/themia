@@ -3040,7 +3040,7 @@ What needs a manual pass is BAR-MENUS' ([S-3548]).
   cells of the design, [S-19620]); these seven are transparent and headerless. Along the top centre, six
   60×60 quick-setting tiles from x 1090: Do not disturb, Color filters, Night light, Airplane mode,
   Bluetooth, Wi-Fi. Work: Clock (digital, with the date, transparent, headerless) top right (2330, 0,
-  230×120); Calendar (month) (0, 0, 800×710), Tasks (list) (800, 0, 510×710) and Notes (1310, 0,
+  230×120); Calendar (month, as a wall calendar) (0, 0, 800×710), Tasks (list) (800, 0, 510×710) and Notes (1310, 0,
   510×710), each with its header on top and the default background. Nothing in it is anyone's data:
   the weather has no place and shows its setup ([S-2848]), Calendar and Tasks show Set up until an
   account exists ([S-1860]), the note is made on first show ([S-1346]), every id is new on each

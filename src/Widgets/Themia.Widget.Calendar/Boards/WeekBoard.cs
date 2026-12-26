@@ -23,8 +23,8 @@ public static class WeekBoard
 
     private const double PastShade = 0.5;
 
-    /// <summary>[S-24282] A whole-day bar without its name: as thick as the month's marks, a hairline of air under it.</summary>
-    private const double Thin = MonthCard.Mark, ThinRow = Thin + 1;
+    /// <summary>[S-24282] A whole-day bar without its name, a hairline of air under it.</summary>
+    private const double Thin = 3, ThinRow = Thin + 1;
 
     /// <summary>[S-22920] The <paramref name="days"/> of a week in <paramref name="room"/>, with its events' names where <paramref name="names"/> and the room has them.</summary>
     public static IReadOnlyList<BoardPart> Of(BoardFacts facts, IReadOnlyList<DateOnly> days, bool names, DayHours hours, GraphBox room)

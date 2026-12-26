@@ -53,14 +53,14 @@ internal static class FirstRunDesktop
     ];
 
     /// <summary>
-    /// [S-893] Work: the month calendar, tasks and a note side by side across the top left, a clock
+    /// [S-893] Work: the month as a wall calendar, tasks and a note side by side across the top left, a clock
     /// with the date top right. Calendar and tasks show their Set up button until an account exists
     /// ([S-1860]); notes work at once.
     /// </summary>
     internal static IReadOnlyList<Seed> Work { get; } =
     [
         new("clock", Grid(2330, 0, 230, 120), Bare: true),
-        new("calendar", Grid(0, 0, 800, 710)),
+        new("calendar", Grid(0, 0, 800, 710), Config: """{"style":"events"}"""),
         new("tasks", Grid(800, 0, 510, 710)),
         new("notes", Grid(1310, 0, 510, 710)),
     ];

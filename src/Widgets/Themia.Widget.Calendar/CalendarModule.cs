@@ -48,7 +48,7 @@ public abstract class CalendarKindModule : IWidgetModule
     public FrameworkElement CreateView(IWidgetHost host) => new CalendarView(host);
 }
 
-/// <summary>[S-17684] The month (kind <c>calendar</c>): its six weeks, a day's events as dots or as lines.</summary>
+/// <summary>[S-17684] The month (kind <c>calendar</c>): its weeks as numbers with dots or as a wall calendar.</summary>
 public sealed class CalendarModule : CalendarKindModule
 {
     public override WidgetDescriptor Descriptor { get; } = new()
@@ -57,7 +57,7 @@ public sealed class CalendarModule : CalendarKindModule
         ConfigType = typeof(CalendarWidgetConfig),
         CreateDefault = () => new CalendarWidgetConfig(),
         Json = CalendarJsonContext.Default,
-        Keywords = ["calendar", "events", "meetings", "appointments", "schedule", "outlook", "birthdays", "month calendar", "holidays", "overview"],
+        Keywords = ["calendar", "events", "meetings", "appointments", "schedule", "outlook", "birthdays", "month calendar", "wall calendar", "holidays", "overview"],
         Providers = CalendarProviders,
         Label = CalendarStr.Styles_Calendar_Month.Local(),
         Description = CalendarStr.Calendar_Desc_Month.Local(),

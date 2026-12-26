@@ -1574,7 +1574,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   desktop icon's Icon) shows its chosen icon at the value's place, as a choice's head says its choice, and for the default
   its words as its cell in the picker says them ("Initials (WK)", "Its own icon"; `IconHead.Of`, `PageRow.Shows`). Was:
   nothing at all while it was folded. Tests `IconHeadTests.S14322_`.
-- **[S-12832]** **The month tiles the card** (owner, 2026-11-19: "the calendar does not follow this design philosophy
+- **[S-12832]** *(What a cell holds and how its numbers grow is the month's own since 2026-12-26, [S-24640]..[S-24648]; that it tiles the card stands.)* **The month tiles the card** (owner, 2026-11-19: "the calendar does not follow this design philosophy
   for example. fix that"; "Bigger numbers too"; "the calendar does not match the fucking design rules i told you"; "and
   the items dont reach from edge to edge. how did you miss that? you might have missed this for others too."). Its day
   cells tile the card (`MonthPlan`): seven columns from the card's left edge to its right sharing the width evenly on
@@ -1587,7 +1587,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   number alone on a day of nothing; the number grows with the cell (as large as what the chips or dots leave of its
   height and half its width allow). Without an account it keeps its face (WR-10): the month with today marked under its
   own Set up row under its head (`CalendarConfig.SetsUpInPlace`); an account gone or a problem the same row. Tests
-  `MonthPlanTests.S11544_`.
+  `MonthGridTests.S24640_`.
 - **[S-12833]** **A face that scales scales down too** (owner, 2026-11-19: "you should be able to make the clock even
   smaller than it is right now. for the widgets that can scale there should basically be no lower limit except for one
   that makes sense so you can still see the widget."; docs/WIDGET-RULES.md WR-14). A face goes down until its smallest

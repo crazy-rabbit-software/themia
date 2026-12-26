@@ -51,11 +51,6 @@ public static class CalendarSizing
     /// <summary>A body whose card is <paramref name="width"/> by <paramref name="height"/> with its title bar.</summary>
     private static WidgetSizing Card(double width, double height) => WidgetSizing.Of(width, height - HeadLayout.NaturalBand);
 
-    // ---- [S-11544] month ------------------------------------------------------------------------------
-
-    /// <summary>[S-11544] The weeks a month shows: six, so every month is one height (its own weeks and the next days, dimmed).</summary>
-    public const int MonthWeeks = 6;
-
     // ---- lists and weeks ---------------------------------------------------------------------------
 
     /// <summary>[S-17685] The week's days: always its seven ([S-3637]: from its first day or from today).</summary>
@@ -85,9 +80,9 @@ public static class CalendarSizing
         CalendarYearConfig year => year.DrawsNumbers ? Card(NumbersYear.Width, NumbersYear.Height) : Card(330, 330),
         CalendarDayConfig => DaySizing(),
         CalendarWeekConfig week => WeekSizing(week),
-        CalendarWidgetConfig { ListsEvents: true } => Card(910, MonthCard.LinesHeight),
+        CalendarWidgetConfig { Look: MonthLook.Wall } => Card(770, 560),
         CalendarStripConfig => Card(300, 130),
-        CalendarWidgetConfig => Card(300, 230),
+        CalendarWidgetConfig => Card(300, 300),
         _ => throw new ArgumentOutOfRangeException(nameof(config), config.GetType().Name, "not a calendar kind"),
     };
 }

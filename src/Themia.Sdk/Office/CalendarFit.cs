@@ -59,11 +59,6 @@ public sealed record LaneItem(DayItem Item, int First, int Last, int Lane, bool 
 /// </summary>
 public static class CalendarFit
 {
-    // ---- month ([S-2702]) ------------------------------------------------------------------------
-
-    /// <summary>[S-572] A day's dot: the track's thickness, 4 from its neighbour and from the number.</summary>
-    public const double Dot = FamilyShape.Track;
-
     // ---- bars ([S-2703]) ---------------------------------------------------------------------------
 
     /// <summary>The last local day an event shows on: an all-day one's last date, a timed one's last minute.</summary>

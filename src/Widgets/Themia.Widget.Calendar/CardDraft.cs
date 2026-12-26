@@ -19,13 +19,10 @@ public enum PartSide
 public readonly record struct CardPart<T>(T Part, GraphBox Box, TypeStep? Step, PartSide Side, int Lines)
     where T : struct, Enum;
 
-/// <summary>[S-21820] The least card of the month, the year and the week strip that has a title bar, and what a card without one keeps in its place.</summary>
+/// <summary>[S-21820] The least card of the month that has a title bar, and what a card without one keeps in its place.</summary>
 public static class CalendarBar
 {
     public const double LeastWidth = 180, LeastHeight = 170;
-
-    /// <summary>The month's: under six weeks a row of the next event still stands, which its card without a bar says too.</summary>
-    public const double MonthHeight = 200;
 
     /// <summary>A narrower card has its one line of words in the middle, up to its sides.</summary>
     public const double Middled = 60;
@@ -56,7 +53,7 @@ public static class CalendarBar
     }
 
     /// <summary>Whether a card of this size, its bar counted, stands as the large ones do, under a bar or where the user hid it.</summary>
-    public static bool Stands(double width, double height, double least = LeastHeight) => width >= CardForms.Of(LeastWidth) && height >= CardForms.Of(least);
+    public static bool Stands(double width, double height) => width >= CardForms.Of(LeastWidth) && height >= CardForms.Of(LeastHeight);
 
     /// <summary>
     /// [S-20827] <paramref name="parts"/> beside the mark of a failed sync in the card's corner: a line that would run under it ends before it, so the
@@ -88,7 +85,7 @@ public static class CalendarBar
     }
 
     /// <summary>The bar's height in the card: none where it is too small for one or the user hid it.</summary>
-    public static bool Shows(HeadPlace place, double width, double height, double least = LeastHeight) => place != HeadPlace.Hidden && Stands(width, height, least);
+    public static bool Shows(HeadPlace place, double width, double height) => place != HeadPlace.Hidden && Stands(width, height);
 }
 
 /// <summary>
@@ -108,12 +105,11 @@ internal sealed class CardDraft<T>
     /// <param name="width">The card's.</param>
     /// <param name="height">The card's whole height, its bar counted.</param>
     /// <param name="band">What of it is the bar's; 0: none.</param>
-    /// <param name="least">From which height on its kind has a bar.</param>
-    public CardDraft(double width, double height, double band, double least = CalendarBar.LeastHeight)
+    public CardDraft(double width, double height, double band)
     {
         _width = double.IsFinite(width) ? Math.Max(0, width) : 0;
         var whole = double.IsFinite(height) ? Math.Max(0, height) : 0;
-        Barred = CalendarBar.Stands(_width, whole, least);
+        Barred = CalendarBar.Stands(_width, whole);
         _lead = Barred && band <= 0 ? CalendarBar.Lead : 0;
         _height = Math.Max(0, whole - Math.Max(0, band));
         (Width, Height, Whole) = (_width / _grown, (_height / _grown) - _lead, whole / _grown);

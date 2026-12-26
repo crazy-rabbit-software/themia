@@ -66,6 +66,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   you." 2026-11-20: "the calendar shows the individual events too early, the items should stay small for a little
   longer." A day cell keeps its small marks until it clearly holds a readable chip line. The month is a grid of the
   card, not a list: its day cells share the card (WR-4 and WR-6 are about a widget's repeated list items).
+  2026-12-26, of the month's designs drawn (calm numbers; a wall calendar): "A and B should be both implemented as two
+  different layouts."
 
 - **WR-14 A face that scales scales down too.** 2026-11-19: "you should be able to make the clock even smaller than it
   is right now. for the widgets that can scale there should basically be no lower limit except for one that makes

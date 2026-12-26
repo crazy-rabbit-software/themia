@@ -16,6 +16,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The scratchpad can have several drawings: the arrow in its title bar picks one or makes a new one, each has a name, and two scratchpads can show the same one. What you have drawn is kept as a drawing of its own.
 - Many notes, lists or drawings: the menu behind the arrow in the title bar has a search box.
 - Scratchpad has a Clear everything button in its title bar and in its menu. Undo or Ctrl and Z brings the drawing back.
+- The month calendar is drawn anew, in two layouts: Month shows calm numbers with a dot for each calendar, Wall calendar shows a grid with the names of your events. The month fills the whole widget, without a list beside or under it.
 - The week calendar stands on a grid of days and hours, and all its days are equally wide.
 - The search for a stock shows well-known ones to pick with one click before you type: NVIDIA, Apple, Microsoft, Nestlé, Bitcoin and more. The searches for currencies show the common pairs and currencies, your own first.
 - Point at a day in one widget and every other widget shows it: calendars, forecast, screen time, habits, tasks, the next event and the date keep that day and dim the rest, on every display.

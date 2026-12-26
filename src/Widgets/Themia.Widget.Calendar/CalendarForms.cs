@@ -41,7 +41,7 @@ public static class CalendarForms
 {
     /// <summary>
     /// [S-20839] What the body of <paramref name="config"/>'s kind needs under a head: as much as it takes to show no less than it
-    /// showed without one. The month and the year from their one least card ([S-21820]).
+    /// showed without one. The month from its least card with one ([S-21820]).
     /// </summary>
     public static HeadItem Need(CalendarKindConfig config)
     {
@@ -53,7 +53,7 @@ public static class CalendarForms
             return new HeadItem(CardForms.Of(100), CardForms.Of(90) - HeadLayout.NaturalBand, Own: true);
         }
 
-        return new HeadItem(CardForms.Of(CalendarBar.LeastWidth), CardForms.Of(BarHeight(config)) - HeadLayout.NaturalBand, Own: true);
+        return new HeadItem(CardForms.Of(CalendarBar.LeastWidth), CardForms.Of(CalendarBar.LeastHeight) - HeadLayout.NaturalBand, Own: true);
     }
 
     /// <summary>[S-21888] The least card whose title bar has a figure.</summary>
@@ -75,9 +75,6 @@ public static class CalendarForms
 
     /// <summary>[S-21820] Whether the kind's face is a card its own rule lays at every size: the month.</summary>
     public static bool IsCard(CalendarKindConfig config) => config is CalendarWidgetConfig;
-
-    /// <summary>[S-21820] From which height on a card of <paramref name="config"/>'s has its bar.</summary>
-    private static double BarHeight(CalendarKindConfig config) => config is CalendarWidgetConfig ? CalendarBar.MonthHeight : CalendarBar.LeastHeight;
 
     /// <summary>
     /// [S-20820] The form of <paramref name="config"/>'s kind in a card of <paramref name="width"/> by <paramref name="height"/>,
@@ -101,7 +98,7 @@ public static class CalendarForms
         }
 
         var (back, find) = HeadButtons(line - (marked ? HeadMark : 0), title);
-        return new CalendarShape(CalendarBar.Shows(config.Head.Place, width, height, BarHeight(config)) ? CalendarForm.Headed : CalendarForm.Bare, CalendarFaceKind.Month, back, find);
+        return new CalendarShape(CalendarBar.Shows(config.Head.Place, width, height) ? CalendarForm.Headed : CalendarForm.Bare, CalendarFaceKind.Month, back, find);
     }
 
     /// <summary>[S-20823] The card's width a head needs for a title <paramref name="title"/> wide and <paramref name="buttons"/> of its buttons: back, forward, search.</summary>

@@ -56,8 +56,8 @@ public sealed class CalendarSizingTests
     [Fact]
     public void S21820_a_new_month_year_and_week_strip_with_their_bar()
     {
-        Assert.Equal(new SizeDip(300, 230), Of(new CalendarWidgetConfig()).Natural);
-        Assert.Equal(new SizeDip(910, 530), Of(new CalendarWidgetConfig { Style = MonthStyle.Events }).Natural);
+        Assert.Equal(new SizeDip(300, 300), Of(new CalendarWidgetConfig()).Natural);
+        Assert.Equal(new SizeDip(770, 560), Of(new CalendarWidgetConfig { Style = MonthStyle.Events }).Natural);
         Assert.Equal(new SizeDip(300, 130), Of(new CalendarStripConfig()).Natural);
         Assert.Equal(new SizeDip(330, 330), Of(new CalendarYearConfig()).Natural);
 
@@ -68,8 +68,5 @@ public sealed class CalendarSizingTests
             var card = YearCard.Of(new GraphBox(0, 0, natural.Width - (2 * FamilySpace.Inset), natural.Height - HeadLayout.NaturalBand - (2 * FamilySpace.Inset)), numbers);
             Assert.Equal((12, numbers, true), (card.Shown, card.Written, card.Next is not null));
         }
-
-        // An events month names its events in a new card.
-        Assert.Null(MonthCard.Of(910, 530, HeadLayout.NaturalBand, 5, lines: true).Days);
     }
 }

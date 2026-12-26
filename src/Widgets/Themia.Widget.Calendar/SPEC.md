@@ -13,13 +13,13 @@ context, the six modules), `CalendarWidgetConfig.cs` (the six kinds' configs, th
 `CalendarView*.cs` (one partial per style, the links, over `IWidgetHost.Office`), `AgendaSpec.cs`
 (the agenda on the kit's list), `CalendarSizing.cs` (each style's sizes and what it draws, from the
 config), `DayTimeline.cs` (the day's items, pure), `Boards/` (the week, the week strip and the small cards of the agenda and the day as data, pure), `MonthCard.cs` over `CardDraft.cs` and `YearCard.cs` (where each part of the month and the year
-  stands in any box, pure), `MonthLines.cs`, `BookedMark.cs`, `DaySquare.cs`, `ComingRules.cs` (what they say and mark, pure), `MonthPlan.cs` (a month's weeks),
+  stands in any box, pure), `MonthGrid.cs` (the month's two layouts: days, marks, names, pure), `MonthLines.cs`, `DaySquare.cs`, `ComingRules.cs` (what they say and mark, pure), `MonthPlan.cs` (a month's weeks),
 `CalendarFind.cs` (what the head's search finds, pure),
 `CalendarMenu.cs` (its properties-menu lines: the SDK's calendar lines and the style's own), `Preview/` (Debug renders:
-`--state sample|selected|linked|days|stale|empty|titles|search|searching|searchClosed|noAccount`), `Localization/Locales/` (its own `CalendarStr`, 30
+`--state sample|selected|linked|days|stale|empty|titles|trips|full|sixWeeks|search|searching|searchClosed|noAccount`), `Localization/Locales/` (its own `CalendarStr`, 30
 languages). Tests: the rules' are Core's; the config's are the module host's (`CalendarHostTests`,
 `OfficeConfigTests`); the agenda's items (and the narrow week's rows) are `Tests/AgendaSpecTests.cs`; the week's fit is Core's `CalendarFitTests`; the menu's `Tests/CalendarMenuTests.cs`; the sizes'
-`Tests/CalendarSizingTests.cs`; the month's weeks `Tests/MonthPlanTests.cs`; the two cards'
+`Tests/CalendarSizingTests.cs`; the month's weeks `Tests/MonthPlanTests.cs`, its layouts `Tests/MonthGridTests.cs`; the two cards'
 `Tests/CalendarCardsTests.cs`, the boards' `Tests/BoardTests.cs`, what comes `Tests/ComingRulesTests.cs`; the search `Tests/CalendarFindTests.cs`; the kinds' spans `Tests/CalendarKindsTests.cs`; what a
 card shows at its size (`CalendarForms.cs`) `Tests/CalendarFormsTests.cs`.
 
@@ -39,17 +39,16 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
 - **[S-11542]** **Year**: a year of small months, each at its one size ([S-21835]): a square a day (a new one's), or with **Day numbers** on (its
   part `dayNumbers`, hidden on a new card, in the Details card, [S-19003]) the day numbers under the weekday letters. 330 × 330 new, 550 × 510 with
   numbers: all twelve, four a line. What else its card says is [S-22931]'s. Tests `CalendarSizingTests.S21820_`.
-- **[S-11544]** **Month**: the weeks it has a day in, four to six (`MonthPlan.Shown`), in a room that is the same whatever month is on view ([S-21822]);
-  300 × 230 new. The neighbours' days in its first and last week stand quiet. The events of all six weeks from the first are loaded ([S-568]).
-- **[S-11547]** **A month that names its events** (owner request 2026-11-15: "a size where he actually shows the events"): the **Events** style; what a cell
-  holds is [S-21825]'s. A span is one bar over its days. The week's band draws its bars with the same chip (`MonthPlan.Look`). Tests `MonthPlanTests`.
+- **[S-11544]** **Month**: the weeks it has a day in, four to six (`MonthPlan.Shown`), in a room that is the same whatever month is on view ([S-24641]);
+  300 × 300 new. The neighbours' days in its first and last week stand quiet. The events of all six weeks from the first are loaded ([S-568]). Tests `MonthPlanTests.S11544_`.
+- **[S-11547]** **A month that names its events** (owner request 2026-11-15: "a size where he actually shows the events"): the **Wall calendar** ([S-24645]).
 - **[S-15789]** **The day's band is an hour's size; a list's least is one item** (WR-6, WR-14): the day's all-day band row is
   an hour row's one size (30 on the default grid, its line centred in it, `DayBandRow`), so the hours under it stand on
   the grid (before: 44, every hour at 44 + 30k); the day's least is its band and one hour (the hours every one the card
   reaches, at least one).
 - **[S-15791]** **What is not meant steps back, all of it** (WR-13): every part of the calendar goes back while an event, a day or an organiser it
   draws is pointed at in another widget, the parts drawn before the one meant too (they had been drawn whole while it was
-  not yet drawn: the 22nd's Standup, days 1..21), a birthday's chip and a mark of booked time by their day (`LinkOther`); a day of
+  not yet drawn: the 22nd's Standup, days 1..21), a birthday's chip and a month's dot by their day (`LinkOther`); a day of
   the month that an event lasts whole has that event's line (`LinkEvent`).
 - **[S-15795]** **Edges in the week and the day** (WR-1, WR-3): the week strip's day head carries the inset over its words
   as its own padding, so the chosen day's fill starts on the card's top edge with its item (it stood 12.7 under it); the
@@ -87,8 +86,7 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
   settings page is gone). Under Style only what the style uses ([S-3601]): the week's **Starts on**
   (the first day of the week, named, or Today); the agenda's
   **Date range** ([S-20387]) and
-  **Agenda events** (1 to 100, asked for as text, [S-3726]); the day's **Only online meetings** ([S-22914]); the month's Events as
-  ([S-11544]); the year's Day numbers ([S-11542]); the week and the week strip
+  **Agenda events** (1 to 100, asked for as text, [S-3726]); the day's **Only online meetings** ([S-22914]); the year's Day numbers ([S-11542]); the week and the week strip
   their **Starts on**, the week its **Days of the week** ([S-22926]) and **Day starts at**, **Day ends at** ([S-22925]). A day's hours and a month day's
   events are the card's ([S-14410]): no line. Then the calendar widgets'
   **Accounts** block, each account's **Calendars** under it (`OfficeMenuLines.CalendarAccounts`, [S-561], [S-20030]) and, after a divider,
@@ -108,8 +106,7 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
   ([S-806]); the map is [S-2710]. Up/Down move the cursor day a week in the month (outlined) and the
   week (its column head underlined, or on the selection fill in a narrow week, [S-2284]); Escape lets it go. The cursor day is the selected day, shared
   with the view's other calendars and kept across pages ([S-3624]).
-- **[S-2700]** *(Its layout is its kind's since [S-17683].)* A calendar widget draws its own span at every size. The month has the chosen
-  day's events with it where the card has the room ([S-21821]).
+- **[S-2700]** *(Its layout is its kind's since [S-17683].)* A calendar widget draws its own span at every size. The month fills its card alone ([S-24640]).
 - **[S-2708]** Month names in the year are short ("Sep", `LocaleFormat.MonthName`); the current month's strong.
 - **[S-3606]** Debug renders: `--render widget Calendar <out> --style month|week|day|year|agenda
   --state sample|selected|linked|days` for each style: the fixed sample (two calendars, a one-day and a four-day all-day event, a trip across a
@@ -193,7 +190,7 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   Day, Year, Agenda. Stored shapes changed in place (no conversion: owner, 2026-12-08, "you dont have to keep backwards
   compatibility"); a `calendar` stored with another span's style loads as a month, its unknown keys dropped loudly.
   Test `OfficeConfigTests.S17683_`.
-- **[S-17684]** **Month** (`calendar`, 300 × 230 new): styles **Month** (a new one's) and **Events** ([S-21825]; 910 × 530 new).
+- **[S-17684]** **Month** (`calendar`, 300 × 300 new): styles **Month** (a new one's, [S-24642]) and **Wall calendar** ([S-24645]; 770 × 560 new; stored as `events`).
   No line of its own. Tests `CalendarMenuTests.S17684_`, `OfficeConfigTests.S17684_`, `CalendarKindsTests.S17684_`, `CalendarCardsTests`.
 - **[S-17685]** **Week** (`calendarWeek`): its seven days from the week start or today (**Starts on**), those chosen of them ([S-22926]), today marked; styles **With names** and **Blocks**
   ([S-22920], [S-22921]). Tests `CalendarKindsTests.S17685_`.
@@ -272,10 +269,10 @@ the title bar says the period and one short figure at its right end, and the bod
   times are "11:00" in the whole week where "11:00 AM" does not fit a day. Where a day is under 56 wide or the body under 150 high it is the week of blocks. Tests `BoardTests.S22921_`,
   `CalendarKindsTests.S22910_S22921_`.
 - **[S-24282]** **What lasts whole days takes one low row** (owner, 2026-12-26: "for the week view, i dont like how full day events are shown, they take up too much space"):
-  right under the days' heads, a caption line high, one unbroken bar over all of an event's days on the quiet ground of the month's Events look, its calendar's
+  right under the days' heads, a caption line high, one unbroken bar over all of an event's days on the quiet ground of the month's wall calendar, its calendar's
   colour at its beginning, its name once. Two rows at the most (`WholeDays`); where a day has more, its second row says "+2", whose tooltip names them and whose click chooses the day, and
   an event over several days that would cross it is told there on each of them, never cut in two. As blocks each is a line 3 high. A week without any has no band: the hours begin
-  under the heads. The month draws the same bar and line ([S-11547]). Tests `BoardTests.S24282_`.
+  under the heads. The wall calendar draws the same bar and line ([S-24647]). Tests `BoardTests.S24282_`.
 - **[S-22922]** **The week strip** (`calendarStrip`, 300 by 130 new): how long each day is booked as a bar chart, a column a day in its calendars' colours, the busiest as high as the card;
   a whole-day event is a thin line at its foot. Its list of the chosen day went: that is the Day's. Test `BoardTests.S22922_`.
 - **[S-22923]** The week's title bar says how long is still to come of it, another week's how long it is booked, as the strip's does. Test `BoardTests.S22923_`.
@@ -312,52 +309,43 @@ the title bar says the period and one short figure at its right end, and the bod
 Owner, 2026-12-23 (WR-171, WR-172): the layout and the contents inside the widgets are drawn anew. Each is one card that says one thing at
 every size; where its parts stand is one pure rule by the card's size (`MonthCard`, `YearCard`), in whole DIPs, no two parts on each other.
 
-- **[S-21820]** **One card at every size.** From 180 × 170 (the month 180 × 200, where its next event still has a row) the card has the title bar of every calendar ([S-20230]): the period, a figure, back and
+- **[S-21820]** **One card at every size.** From 180 × 170 the card has the title bar of every calendar ([S-20230]): the period, a figure, back and
   forward, the search. At the card's foot it is the same bar over the same card: every part has the box it has under a bar at the top. A smaller one has none and says the same thing shorter. With the title bar hidden the card is laid as under one, 12 from its top
-  edge; a month says its month and year on its first line, in the bar's place, since its days alone do not. Every length that holds words grows with the user's text size (`CardForms.Grown`), and so do the sizes the forms change at. A failed sync's mark on a card without a bar
-  has its own room at the end or the top ([S-20827]), the card laid in the rest. **A card that contains another never says less than it**, with the bar or without: what a small
-  one says as words a larger one says there, in its bar or as its rows; what a larger one cannot hold a smaller one does not say. The names of events are
-  held within a form: among the months, among the columns under 180 wide, and among the Events style's months with names in their days, a containing card
-  never names fewer events. A column may name events the month
-  that contains it does not, since the month is the card's subject (owner, WR-9), and a month with a list beside it names days of the next month that the names in the
-  days of one month do not; no card ever shows fewer days, weeks or months. Lines of words begin at
+  edge; a month says its month and year on its first line, in the bar's place, since its days alone do not ([S-24641]). Every length that holds words grows with the user's text size (`CardForms.Grown`), and so do the sizes the forms change at. A failed sync's mark on a card without a bar
+  has its own room at the end or the top ([S-20827]), the card laid in the rest. **A card that contains another never says less than it**, with the bar or without, but for the next event, which leaves where the month begins ([S-24640]): what a small
+  one says as words a larger one says there, in its bar or as its rows; what a larger one cannot hold a smaller one does not say. No card ever shows fewer days, weeks or months. Lines of words begin at
   the inset, bare room is at the foot; only a figure in a box under 60 wide and the day's page stand in the middle. Tests `CalendarCardsTests.S21820_`, `CalendarSizingTests.S21820_`.
   On Transparent the smallest forms reach the edges of the card that is not drawn, and stand nowhere past them (root [S-20611], `CardBar.OnNoCard`).
-- **[S-21821]** **The month.** From a day to a month: the day's number; the date; the date and when the next event starts; the day in the largest step under its weekday and month,
-  with the month as squares beside it, its weeks where they stand; the month over the chosen day's events (today's without one) and the days after it; from
-  690 wide, where their names, lengths and Join have room, the events beside the month and under it, from 980 beside those, what comes that lasts whole days. A larger card never says less. Tests
-  `CalendarCardsTests.S21821_`.
-- **[S-21822]** **The days fill their room and their numbers grow with their cells** (WR-9: "Bigger numbers too"): Caption, Body and at most Title
-  (20), the largest whose line and mark stand in the cell whole (`MonthCard.StepOf`); the letters and the weeks' numbers stay Caption. The room and
-  the step are those of six weeks, so paging changes neither. Over the events the weeks have three fifths of what a card is taller than a new one, at most what
-  their largest numbers fill. Today is in the accent's round at every step; days over secondary, the neighbour months' tertiary, days to come strong. From 380 wide the
-  weeks have their numbers ([S-21471]'s rule). Tests `CalendarCardsTests.S21822_`, `MonthPlanTests.S21822_`.
-- **[S-21823]** **A day's mark is how booked it is**: a line 3 high under its number, whole at six hours, parted by the calendars whose time it is
-  in their colours (`BookedMark`, [S-21860]'s booked time). It grows in length with the cell, never in thickness. What lasts whole days is a line on through its days in
-  its event's colour. A birthday is a dot beside the number, in columns of 36 and more. Marks of days that are over, or another month's, are
-  quiet. A declined event marks nothing. Tests `CalendarCardsTests.S21823_`.
+- **[S-24640]** **The month is the card** (owner, 2026-12-26: "improve the design of the month widget. i dont like it at the moment. what i mean is the month view itself", and of the three
+  drawn: "A and B should be both implemented as two different layouts."): two layouts, **Month** and **Wall calendar**, laid by one rule (`MonthGrid.Of`) and drawn by one drawing. The weeks fill the
+  card from the weekdays to its foot, every day as wide and as high as the next; nothing stands beside or under them, no list, no weeks' numbers (the title bar says the week, [S-21827]).
+  The month's days are equally strong, over or not, a neighbour month's grey; numbers are regular. Tests `MonthGridTests.S24640_`.
+- **[S-24641]** **From 120 × 120 on** the card is its month; with a hidden or no title bar the month's name stands in its place, where that leaves the weeks 116 of height. A smaller card says today: the day's
+  number; the date; the date and when the next event starts; the day in the largest step under its weekday and month, from 200 wide with the month's squares beside it ([S-21824]). The type, the weekdays' wording and what a cell says are chosen as for six weeks, so paging
+  changes none of them, and a larger card never has smaller numbers. Lines and circles stand on whole pixels. Tests `MonthGridTests.S24641_`, `CalendarCardsTests.S24641_`.
+- **[S-24642]** **Month**: a day is its number in the middle of its cell, Caption, Body or 20 by the cell, today in a true circle of the accent. Under it a dot a calendar with events that day and one for a birthday,
+  three at the most, quieter on days that are over; hairlines between the weeks from rows of 32. A declined event has no dot. Tests `MonthGridTests.S24642_`.
+- **[S-24643]** **A trip is one soft shape** behind its days' numbers: what lasts whole days over more than one, or 24 hours and more; a night train is not one. Round where it begins and ends, straight at a week's end it goes
+  on over; it ends with the month on view. A second one on the same days is a line round them in its own colour, a third its calendar's dot. Tests `MonthGridTests.S24643_`.
+- **[S-24644]** **The chosen day is marked by itself**, not by a fill: a ring round its number in the Month (round today's circle too), a frame round its cell in the Wall calendar. Its cell lights under the pointer. A click on
+  any part of a day chooses it, its tooltip names its events.
+- **[S-24645]** **Wall calendar**: a grid of hairlines as the week's, a day's number in its cell's corner, today's cell tinted and its number in the circle. A line stops where a bar goes through it. Tests `MonthGridTests.S24645_`.
+- **[S-24646]** **A cell names its events** from 56 by 49 on: a stripe in the calendar's colour and the name, on two lines where every event of the day stands and a line is left; what does not stand is
+  "+2" beside the number. The first to give way is what was declined (struck where it stands), then what is over today, then what stands at one time on four days of a week or more (a daily standup). In cells under 76 wide the lines stand closer. A name opens, joins and has its menu
+  as anywhere ([S-2040]). Tests `MonthGridTests.S24646_`.
+- **[S-24647]** **Whole days in the Wall calendar are bars** with their name through their days, under the numbers; in cells without names a trip is a slim bar over the days' dots, one an event and four at the most, and one no lane is left for is a dot. Tests `MonthGridTests.S24647_`.
+- **[S-24648]** **A neighbour month's days** are numbers alone; where cells name events theirs stand too, quietly. Tests `MonthGridTests.S24648_`.
 - **[S-21824]** **The month as squares** (10 wide, 2 apart, on whole pixels, [S-17797]) in a card too small for its numbers: what lasts whole days in its colour,
   a birthday to come quiet, today in the accent within a ring.
-- **[S-21825]** **The Events style** names a day's events in its cell from 800 × 530; a smaller card of it is the month of [S-21821]. A name has two
-  lines where it needs them. In columns of 136 and more the starts stand before the names once every event of the month stands whole with its own: a start
-  never costs a name its room. A span is one bar over its days. What stands at one time on
-  four days of a week or more (a daily standup) is the first to leave; the rest a day has is "+2" beside its number. The last
-  that stands has the lines left, its name cut; none behind it takes them, so a larger cell never names an entry less. Today leaves out what is over; a declined event is
-  struck. Tests `CalendarCardsTests.S21825_`.
-- **[S-21826]** **Dots went**: what the dots counted the mark says as time. The month's styles are **Month**, a new one's, and **Events**.
 - **[S-21827]** **The bar's phrase** (`Head.Phrase`, root [S-21603]), before its buttons: the week of the chosen day or today ("Week 52"), the year's ("Week 52 · 8 days
   left", in the current year, "Week 52" where that is all there is room for). From 280 wide, where title, arrows and search
   have their room beside it (`CalendarForms.Figured`, as a board's, [S-21883]). The title is a date: the phrase never outlasts its letters (`HeadPhrase.NoFigure`, root
   [S-22488]). It says nothing on a month or a year without today.
-- **[S-21828]** **The chosen day's events, then the days after it**, are the calendars' one row of an event ([S-21870]) under a heading a day: rows of 40, 30 where one
-  line has the room, 60 in a card under 180 wide. From 180 to 259 wide the next event is a row of 60 whose name takes a second line, where one would cut it and the list is as high. Beside the month or the columns the day itself has a heading and its free time stands between its events. An
-  event opens where it lives ([S-2040]); Join joins its meeting.
-- **[S-21829]** **What lasts whole days as a row**: its first and last day, its calendar's colour, its name, how far off it is and how long it lasts. The rows of a list have one column of days.
 - **[S-21830]** **What comes** (`ComingRules.Of`): the whole-day events and birthdays from today on. One under way leads, else the next; an event before a birthday
   of its day. What is over stands latest first. A declined one is none of them. Tests `ComingRulesTests.S21830_`.
 - **[S-21831]** **How far off in words**: "In 3 days", "Tomorrow", in weeks from 28 days on; "11 days ago", in months from 30 days back. Its days: "Dec 26 – 27", the
   month said once where the language writes it first. Tests `ComingRulesTests.S21831_`.
-- **[S-21832]** **It asks for the days it speaks of**: the month and the year for 120 days from today besides those on view; paged
+- **[S-21832]** **It asks for the days it speaks of**: the month (its small cards say the next event) and the year for 120 days from today besides those on view; paged
   past those, or into the past, for the days on view alone. Tests `ComingRulesTests.S21832_`.
 - **[S-22930]** **The year is its small months at every size** (owner, 2026-12-25: "the year one should be kept more like it is now"; `YearCard.Of`): as many as stand at their least size, never fewer in a
   larger card, the first at the left edge and the last ending at the right one, the days growing with the card up to 26. The title bar says the year and how many days are left of it.

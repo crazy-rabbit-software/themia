@@ -21,8 +21,7 @@ using Themia.Widget.Calendar;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-21820] What the cards of the month and the year share: a part's words in its box, the lists of events and of what lasts whole
-/// days, today's round, and the figure in the title bar. Where a part stands is its kind's rule (<see cref="MonthCard"/>, <see cref="YearCard"/>).
+/// [S-21820] What the cards of the month and the year share: a part's words in its box, a day's room, the months as squares, and the figure in the title bar. Where a part stands is its kind's rule (<see cref="MonthCard"/>, <see cref="MonthGrid"/>, <see cref="YearCard"/>).
 /// </summary>
 internal sealed partial class CalendarView
 {
@@ -30,15 +29,6 @@ internal sealed partial class CalendarView
     private readonly record struct Said(string Text, ColourRole Role = ColourRole.TextPrimary, bool Strong = false);
 
     private static double Unit => CardForms.Grown;
-
-    /// <summary>[S-21870] What a row of events is said with here: the calendars' colours where more than one tells them apart, and their accounts' names.</summary>
-    private EventScope CardScope()
-    {
-        var colours = ShowColors;
-        return new EventScope(_clock(), TimeZoneInfo.Local, Strings.Current,
-            e => colours ? CalendarRules.ResolveColor(CalendarRules.ColorKey(e.AccountId, e.CalendarId), e.SourceIndex, _config.CalendarColors) : null,
-            e => _feed.Data?.Labels.GetValueOrDefault(e.AccountId));
-    }
 
     /// <summary>[S-20827] Whether a failed sync's mark stands in the card itself: there is no head to hold it.</summary>
     private bool Marked => _problems.Count > 0 && _shape.Form != CalendarForm.Headed;
@@ -57,7 +47,7 @@ internal sealed partial class CalendarView
 
     /// <summary>Whether everything of the card stands clear of <paramref name="mark"/> with at most a line cut short.</summary>
     private static bool StandsBeside(GraphBox mark, double width, double height)
-        => CalendarBar.Beside(MonthCard.Of(width, height, 0, 6).Parts, mark) is not null;
+        => CalendarBar.Beside(MonthCard.Of(width, height, 0).Parts, mark) is not null;
 
     /// <summary>[S-20820] The card of the month in <paramref name="width"/> by <paramref name="height"/>, its bar beside that.</summary>
     private void DrawCard(double width, double height)
@@ -182,15 +172,6 @@ internal sealed partial class CalendarView
 
     // ---- days --------------------------------------------------------------------------------------------
 
-    /// <summary>[S-572] Today's round behind its number, centred on <paramref name="middle"/>, the line of its step high.</summary>
-    private void Round(CardPanel panel, DateOnly day, string number, TypeStep step, double middle, double top)
-    {
-        var width = Math.Max(step.LineHeight, _ruler.Wide(number, step with { SemiBold = true }) + FamilySpace.S2);
-        var text = Line(step, PartSide.Middle, 1, new Said(number, ColourRole.TextOnAccent, true));
-        panel.Stand(EchoDay(new Border { Child = text, Background = Accent(), CornerRadius = Family.Round(width, step.LineHeight), IsHitTestVisible = false }, day),
-            Math.Round(middle - (width / 2)), top, width, step.LineHeight);
-    }
-
     /// <summary>[S-3620] A day's whole cell: the click chooses it, the pointer on it lights it here and on the view.</summary>
     private Border DayTarget(DateOnly day, IReadOnlyList<DayItem> items, bool lit = true)
     {
@@ -235,10 +216,6 @@ internal sealed partial class CalendarView
     private const double PastShade = DayTrack.OverShade;
 
     private Border Bar(Brush fill, double shade, double radius = 1) => new() { Background = fill, Opacity = shade, CornerRadius = new CornerRadius(radius), IsHitTestVisible = false };
-
-    /// <summary>The colour of the calendar at <paramref name="source"/>, by one of its events; the accent where one tells nothing apart.</summary>
-    private Brush SourceBrush(int source)
-        => ShowColors && Events.FirstOrDefault(e => e.SourceIndex == source) is { } e ? ColorOf(e) : Accent();
 
     /// <summary>The first entry of whole days on <paramref name="items"/>' day that the user did not decline.</summary>
     private static CalendarEvent? WholeDay(IReadOnlyList<DayItem> items) => items.Select(i => i.Event).FirstOrDefault(e => e is { AllDay: true, Declined: false });
@@ -287,193 +264,6 @@ internal sealed partial class CalendarView
 
             panel.Stand(DayTarget(day, items, lit: false), left, top, square.Pitch, square.Pitch);
         }
-    }
-
-    // ---- lists -------------------------------------------------------------------------------------------
-
-    /// <summary>[S-21828] A list in <paramref name="box"/>: its lines from the box's top at their one height, the last cut by the foot, the rest scrolled to.</summary>
-    private void List(CardPanel panel, GraphBox box, IReadOnlyList<(FrameworkElement Line, double Height)> lines)
-    {
-        var list = new CardLinesView(lines, box.Width, box.Height);
-        _hovers.Add(list);
-        panel.Stand(list, box);
-    }
-
-    private double HeadingHeight => 30 * Unit;
-
-    /// <summary>A heading over rows: its words strong (<paramref name="brief"/> where they do not stand whole), a day's date after them, what it counts at the end.</summary>
-    private (FrameworkElement Line, double Height) Heading(double width, string text, string unit = "", string end = "", string brief = "")
-    {
-        var head = new CardPanel();
-        var inner = width - (2 * FamilySpace.Inset);
-        text = brief.Length > 0 ? Fitting(FamilyType.BodyStrong, inner, text, brief) : text;
-        var top = Math.Round((HeadingHeight - FamilyType.Body.LineHeight) / 2);
-        var ends = end.Length > 0 ? _ruler.Wide(end, FamilyType.Caption) + 1 : 0;
-        var named = _ruler.Wide(unit.Length > 0 ? $"{text} {unit}" : text, FamilyType.BodyStrong);
-        if (ends > 0 && named + FamilySpace.S2 + ends > inner)
-        {
-            // The date gives way before the count does.
-            (named, unit) = (_ruler.Wide(text, FamilyType.BodyStrong), string.Empty);
-        }
-
-        var counted = ends > 0 && named + FamilySpace.S2 + ends <= inner;
-        head.Stand(Line(FamilyType.Body, PartSide.Start, 1, new Said(text, Strong: true), new Said(unit.Length > 0 ? " " + unit : string.Empty, ColourRole.TextSecondary)),
-            FamilySpace.Inset, top, counted ? inner - ends - FamilySpace.S2 : inner, FamilyType.Body.LineHeight);
-        if (counted)
-        {
-            head.Stand(Line(FamilyType.Caption, PartSide.End, 1, new Said(end, ColourRole.TextSecondary)),
-                width - FamilySpace.Inset - ends, top + 2, ends, FamilyType.Caption.LineHeight);
-        }
-
-        return (head, HeadingHeight);
-    }
-
-    /// <summary>[S-21828] The events of <paramref name="from"/> and the days after it, each <paramref name="row"/> high, in a list <paramref name="width"/> wide and <paramref name="high"/> high; what lasts whole days after it up to <paramref name="wholeTo"/> stands in a list of its own. Where the card itself has <paramref name="told"/> how today stands, an empty list of today says nothing.</summary>
-    private List<(FrameworkElement Line, double Height)> EventLines(double width, double row, double high, DateOnly from, DateOnly until, bool gaps, bool heading, DateOnly? wholeTo = null, bool days = true, bool told = false)
-    {
-        var scope = CardScope();
-        var said = EventRows.Lines(Events, Birthdays, from, until, scope, new EventListing(TodayHeading: heading, Gaps: gaps), most: 40)
-            .Where(l => l.Kind != EventLineKind.AllDay || l.Day == from || wholeTo is not { } last || l.Day > last)
-            .ToList();
-        var lines = new List<(FrameworkElement, double)>();
-        for (var i = 0; i < said.Count; i++)
-        {
-            var line = said[i];
-            switch (line)
-            {
-                case { Kind: EventLineKind.Heading }:
-                    // What lasts whole days may stand in a list of its own: its day alone says nothing.
-                    if (days && i + 1 < said.Count && said[i + 1].Kind != EventLineKind.Heading)
-                    {
-                        lines.Add(Heading(width, line.Text, line.Unit, line.End, LocaleFormat.Date(Strings.Current, line.Day, DateStyle.MonthDayShort)));
-                    }
-
-                    break;
-
-                case { Kind: EventLineKind.Free }:
-                    var free = new CardPanel();
-                    var start = EventRowView.TextStart(width, row);
-                    free.Stand(Line(FamilyType.Caption, PartSide.Start, 1, new Said(line.Text, ColourRole.TextTertiary)), start, 2, Math.Max(0, width - start - FamilySpace.Inset), FamilyType.Caption.LineHeight);
-                    lines.Add((free, EventRowLayout.QuietLine));
-                    break;
-
-                case { Row: { } shown }:
-                    var folds = FoldsNext(shown, width, high);
-                    lines.Add((EventElement(shown, line.Day, folds), folds ? EventRowLayout.Regular : row));
-                    break;
-            }
-        }
-
-        if (lines.Count == 0 && !(told && from == Today))
-        {
-            lines.Add(Nothing(from == Today));
-        }
-
-        return lines;
-    }
-
-    /// <summary>A list with nothing in it: "Free today" as every smaller card says it, of another day that nothing is planned.</summary>
-    private static (FrameworkElement, double) Nothing(bool today)
-    {
-        var none = new CardPanel();
-        none.Stand(Line(FamilyType.Caption, PartSide.Start, 1, new Said(today ? CalendarStr.Calendar_FreeToday.Text() : CalendarStr.Calendar_NothingPlanned.Text(), ColourRole.TextSecondary)), FamilySpace.Inset, 7, 400, FamilyType.Caption.LineHeight);
-        return (none, 30 * Unit);
-    }
-
-    /// <summary>[S-21828] Whether the next event's name takes a second line, in a row of 60: in a list of 180 to 259 wide with the room for it, where one line would cut it.</summary>
-    private bool FoldsNext(EventRow shown, double width, double high)
-        => shown.Next && width >= EventRowLayout.TimesFrom && width < EventRowLayout.JoinFrom && high >= EventRowLayout.Regular
-            && _ruler.Wide(shown.Name, FamilyType.BodyStrong) + 1 > width - EventRowView.TextStart(width, EventRowLayout.Dense) - FamilySpace.Inset;
-
-    private Border EventElement(EventRow shown, DateOnly day, bool folds)
-    {
-        var view = new EventRowView { Folds = folds };
-        view.Show(shown, r =>
-        {
-            if (!_widgetHost.IsPreview && r.Event?.JoinUrl is { } link)
-            {
-                _widgetHost.Launcher.OpenMeetingLink(link);
-            }
-        });
-        var item = new Border { Child = view };
-        ItemMark.Mark(item);
-        ItemFill.Paint(item, ItemRole.Row);
-        if (shown.Event is { } e)
-        {
-            MakeOpenable(item, e, day);
-        }
-        else
-        {
-            LinkOther(item, day);
-        }
-
-        return item;
-    }
-
-    private static double ComingRow => 40 * Unit;
-
-    /// <summary>[S-21829] What lasts whole days as a row: its first and last day before its colour, its name, and how far off it is and how long.</summary>
-    private (FrameworkElement Line, double Height) ComingElement(ComingItem item, double width, double dates)
-    {
-        var (locale, today) = (Strings.Current, Today);
-        var over = item.Last < today;
-        var row = new CardPanel();
-        var (first, last) = (LocaleFormat.Date(locale, item.First, DateStyle.MonthDayShort), LocaleFormat.Date(locale, item.Last, DateStyle.MonthDayShort));
-        var bar = FamilySpace.Inset + dates + FamilySpace.S1;
-        var x = bar + 10;
-        var room = Math.Max(0, width - x - FamilySpace.Inset);
-        row.Stand(Line(FamilyType.Caption, PartSide.Start, 1, new Said(first, over ? ColourRole.TextTertiary : ColourRole.TextPrimary)), FamilySpace.Inset, 3 * Unit, dates, FamilyType.Caption.LineHeight);
-        if (item.Days > 1)
-        {
-            row.Stand(Line(FamilyType.Caption, PartSide.Start, 1, new Said(last, over ? ColourRole.TextTertiary : ColourRole.TextSecondary)), FamilySpace.Inset, 21 * Unit, dates, FamilyType.Caption.LineHeight);
-        }
-
-        row.Stand(Bar(MarkOf(item.Item, ShowColors), over ? PastShade : 1), bar, 5 * Unit, FamilyShape.Stroke, 30 * Unit);
-        var name = NameOf(item);
-        var when = over ? ComingRules.Ago(locale, item, today) : WhenOf(item);
-        if (item.Item.Birthday is { } born && _ruler.Wide(name, FamilyType.Body) > room)
-        {
-            (name, when) = (born.Name, Fitting(FamilyType.Caption, room, CalendarStr.Calendar_BirthdayWhen.Format(("when", when)), when));
-        }
-
-        // How long it lasts stands whole after how far off it is, or not at all.
-        var facts = item.Days > 1 ? Fitting(FamilyType.Caption, room, when + ScheduleWords.Dot + Str.Schedule_Days.Plural(item.Days), when) : when;
-        row.Stand(Line(FamilyType.Body, PartSide.Start, 1, new Said(Named(name, FamilyType.Body, room), over ? ColourRole.TextTertiary : ColourRole.TextPrimary)), x, 2 * Unit, room, FamilyType.Body.LineHeight);
-        row.Stand(Line(FamilyType.Caption, PartSide.Start, 1, new Said(facts, over ? ColourRole.TextTertiary : ColourRole.TextSecondary)), x, 21 * Unit, room, FamilyType.Caption.LineHeight);
-        var element = new Border { Child = row };
-        ItemMark.Mark(element);
-        ItemFill.Paint(element, ItemRole.Row);
-        if (item.Item.Event is { } e)
-        {
-            MakeOpenable(element, e);
-        }
-        else
-        {
-            LinkOther(element, Enumerable.Range(0, item.Days).Select(item.First.AddDays));
-        }
-
-        return (element, ComingRow);
-    }
-
-    /// <summary>[S-21829] Rows of what lasts whole days, each group of them under its heading (none: null): one column of days for all, so their colours stand in one line.</summary>
-    private List<(FrameworkElement Line, double Height)> ComingLines(double width, params (string? Heading, IReadOnlyList<ComingItem> Items)[] groups)
-    {
-        var locale = Strings.Current;
-        var dates = groups.SelectMany(g => g.Items).SelectMany(i => new[] { i.First, i.Last })
-            .Select(d => _ruler.Wide(LocaleFormat.Date(locale, d, DateStyle.MonthDayShort), FamilyType.Caption))
-            .Append(Math.Round(40 * Unit)).Max();
-        List<(FrameworkElement, double)> lines = [];
-        foreach (var (heading, items) in groups.Where(g => g.Items.Count > 0))
-        {
-            if (heading is not null)
-            {
-                lines.Add(Heading(width, heading));
-            }
-
-            lines.AddRange(items.Select(i => ComingElement(i, width, dates)));
-        }
-
-        return lines;
     }
 
     private static string NameOf(ComingItem item)
