@@ -206,6 +206,7 @@ internal sealed partial class AppHost
             // [S-19951] What the step brought back or let go wears its fence's look, or the desktop's.
             DressIcons();
             CloseShown();
+            FollowEveryView();
         }
         finally
         {

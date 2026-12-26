@@ -154,6 +154,9 @@ public interface IWidgetHost
     /// <summary>[S-5510] The desktop's items, their overlaid icons and the one item selection: the host's one listing.</summary>
     IDesktopItems DesktopItems { get; }
 
+    /// <summary>[S-24621] The views, and which one the card's display shows.</summary>
+    IDisplayViews Views { get; }
+
     /// <summary>[S-1329] Files on the real Windows clipboard, interchangeable with Explorer.</summary>
     IFileClipboard FileClipboard { get; }
 

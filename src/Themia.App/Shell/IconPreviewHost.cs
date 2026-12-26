@@ -98,6 +98,8 @@ internal sealed class IconPreviewHost(IWidgetHost inner, IDesktopItems desk, Thi
 
     public IDesktopItems DesktopItems => desk;
 
+    public IDisplayViews Views => inner.Views;
+
     public IFileClipboard FileClipboard => inner.FileClipboard;
 
     public IFolders Folders => inner.Folders;

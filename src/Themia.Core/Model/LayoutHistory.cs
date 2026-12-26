@@ -18,8 +18,15 @@ namespace Themia.Core.Model;
 /// [S-19954] A fence's own kind of list, density, item size and style as they were: the boxes it and its icons have are made of them, so the undo
 /// of a change of them puts both back. Null for every other widget.
 /// </param>
-public sealed record WidgetShape(ViewWidget Look, IReadOnlyList<string>? Held, DesktopLook? HeldLook = null)
+/// <param name="EveryView">
+/// [S-24620] The id it stands on every view by (<see cref="IOnEveryView"/>; empty before it has one), null where it stands on one
+/// view alone: which views have it is the arrangement, so an undo puts it back with them.
+/// </param>
+public sealed record WidgetShape(ViewWidget Look, IReadOnlyList<string>? Held, DesktopLook? HeldLook = null, string? EveryView = null)
 {
+    /// <summary>[S-24620] What <see cref="EveryView"/> is for a config as it stands.</summary>
+    internal static string? EveryViewOf(WidgetConfig config) => config is IOnEveryView { EveryView: true } every ? every.EveryViewId ?? string.Empty : null;
+
     public string Id => Look.Id;
 
     public WidgetId Kind => Look.Kind;
@@ -30,14 +37,14 @@ public sealed record WidgetShape(ViewWidget Look, IReadOnlyList<string>? Held, D
 
         var look = new ViewWidget { Id = widget.Id, Config = widget.Config };
         look.CopyLookFrom(widget);
-        return new(look, widget.Config is IHoldsDesktopItems fence ? [.. fence.Items] : null, widget.Config is IHoldsDesktopItems own ? DesktopLook.Of(own) : null);
+        return new(look, widget.Config is IHoldsDesktopItems fence ? [.. fence.Items] : null, widget.Config is IHoldsDesktopItems own ? DesktopLook.Of(own) : null, EveryViewOf(widget.Config));
     }
 
     /// <summary>Everything but the config: see <see cref="LayoutShape"/> for why content is not compared.</summary>
     public bool SameLayout(WidgetShape other)
     {
         ArgumentNullException.ThrowIfNull(other);
-        return Id == other.Id && Kind == other.Kind && Look.SameLook(other.Look) && HeldLook == other.HeldLook
+        return Id == other.Id && Kind == other.Kind && Look.SameLook(other.Look) && HeldLook == other.HeldLook && EveryView == other.EveryView
             && (Held is null ? other.Held is null : other.Held is not null && Held.SequenceEqual(other.Held, StringComparer.Ordinal));
     }
 }
@@ -243,6 +250,12 @@ public sealed class LayoutShape
                             fence.Density = look.Density;
                         }
                     }
+                }
+
+                // [S-24620] And whether it stands on every view, with the views' own ones.
+                if (widget.Config is IOnEveryView every)
+                {
+                    (every.EveryView, every.EveryViewId) = (w.EveryView is not null, w.EveryView is { Length: > 0 } id ? id : null);
                 }
 
                 widgets.Add(widget);

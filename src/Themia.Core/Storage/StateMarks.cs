@@ -39,7 +39,7 @@ public sealed class StateMarks
     }
 
     /// <summary>One widget as a write left it: its shared part (its boxes are <see cref="_boxes"/>).</summary>
-    private sealed record WidgetMark(ViewWidget Look, WidgetConfig Config, byte[]? Json, string[]? Held);
+    private sealed record WidgetMark(ViewWidget Look, WidgetConfig Config, byte[]? Json, string[]? Held, string? EveryView);
 
     /// <summary>The state's marks now: call it on the thread that owns <paramref name="state"/>.</summary>
     public static StateMarks Of(AppState state)
@@ -60,7 +60,7 @@ public sealed class StateMarks
 
                 var look = new ViewWidget { Id = widget.Id, Config = widget.Config };
                 look.CopyLookFrom(widget);
-                widgets[widget.Id] = new WidgetMark(look, widget.Config, Json(widget.Config, StateJson.WidgetConfig), widget.Config is IHoldsDesktopItems fence ? [.. fence.Items] : null);
+                widgets[widget.Id] = new WidgetMark(look, widget.Config, Json(widget.Config, StateJson.WidgetConfig), widget.Config is IHoldsDesktopItems fence ? [.. fence.Items] : null, WidgetShape.EveryViewOf(widget.Config));
             }
 
             foreach (var placed in view.Design.Widgets)
@@ -116,8 +116,8 @@ public sealed class StateMarks
                 configs.Add(id);
             }
 
-            // [S-13010] A fence's items are the arrangement.
-            if (!SameItems(now.Held, was.Held))
+            // [S-13010] A fence's items are the arrangement, [S-24620] and so is standing on every view.
+            if (!SameItems(now.Held, was.Held) || now.EveryView != was.EveryView)
             {
                 arranged = true;
             }

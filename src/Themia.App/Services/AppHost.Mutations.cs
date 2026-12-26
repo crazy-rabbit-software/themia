@@ -213,7 +213,26 @@ internal sealed partial class AppHost
         if (_writing == 1)
         {
             CloseShown();
+            FollowEveryView();
         }
+    }
+
+    /// <summary>[S-24620] The widgets that stand on every view, as the last change left them.</summary>
+    private EveryView _everyView;
+
+    /// <summary>
+    /// [S-24620] What a change did to a widget that stands on every view is done to it on each, in the same step
+    /// (<see cref="EveryView"/>); where one was put, its display's area holds it as it holds any widget.
+    /// </summary>
+    private void FollowEveryView()
+    {
+        if (EveryView.Follow(State, _everyView))
+        {
+            SettleOnGrid();
+            SettleOnWorkAreas();
+        }
+
+        _everyView = EveryView.Of(State);
     }
 
     private void LayFencesOrSay()
@@ -595,6 +614,9 @@ internal sealed partial class AppHost
         var replaced = Mutate(state =>
         {
             SettingsTransfer.Apply(state, incoming);
+
+            // [S-24620] Another profile's: nothing of the one before was let go or deleted.
+            _everyView = EveryView.Of(state);
 
             // Displays named in the file that are not connected keep their assignment ([S-18]);
             // the ones that are connected and unnamed get an existing view, as at startup ([S-1705]).

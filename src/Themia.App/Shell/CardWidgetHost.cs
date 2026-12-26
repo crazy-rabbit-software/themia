@@ -90,6 +90,9 @@ internal sealed class CardWidgetHost(IWidgetCardHost card) : IWidgetHost
     /// <summary>[S-19345] The host's one listing; a card on a display reads a fence's cells on that display.</summary>
     public IDesktopItems DesktopItems => card is DesktopWindow surface ? surface.DeskItems : Themia.App.Services.Files.HostDesktopItems.Instance;
 
+    /// <summary>[S-24621] The card's display's; a preview is on none.</summary>
+    public IDisplayViews Views => card is DesktopWindow surface ? surface.Views : NoDisplayViews.Instance;
+
     public IFileClipboard FileClipboard => Themia.App.Services.Files.HostFileClipboard.Instance;
 
     public IFolders Folders => Themia.App.Services.Files.HostFolders.Instance;

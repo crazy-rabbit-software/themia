@@ -74,10 +74,15 @@ public readonly record struct LicenseUsage(int Widgets, int Views)
     {
         ArgumentNullException.ThrowIfNull(state);
 
+        // [S-24620] One that stands on every view is one widget.
         var widgets = 0;
-        foreach (var view in state.Views)
+        var everywhere = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var widget in state.Views.SelectMany(view => view.Widgets))
         {
-            widgets += view.Widgets.Count;
+            if (widget.Config is not IOnEveryView { EveryView: true, EveryViewId: { Length: > 0 } id } || everywhere.Add(id))
+            {
+                widgets++;
+            }
         }
 
         return new LicenseUsage(widgets, state.Views.Count);

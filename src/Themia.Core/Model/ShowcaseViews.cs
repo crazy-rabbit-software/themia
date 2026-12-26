@@ -114,6 +114,13 @@ public static class ShowcaseViews
                     {
                         WidgetStyles.Set(widget.Config, style.Value);
                     }
+
+                    // [S-24620] Each view shows its own kind alone.
+                    if (widget.Config is IOnEveryView every)
+                    {
+                        every.EveryView = false;
+                    }
+
                     // A new view's one layout, which no display shows yet: nothing to spread to.
                     view.Add(widget);
                 }

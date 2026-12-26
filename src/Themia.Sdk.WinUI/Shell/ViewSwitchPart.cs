@@ -98,6 +98,9 @@ public abstract partial class ViewSwitchPart : Grid
     /// <summary>What the chips stand in.</summary>
     protected abstract Panel Strip { get; }
 
+    /// <summary>[S-915] Whether a right-click on a view asks for that view's menu: on the bar in edit mode alone.</summary>
+    protected virtual bool ChipMenus => Look?.Editing == true;
+
     /// <summary>A press is held that the wheel must not step under.</summary>
     protected virtual bool Pressing => false;
 
@@ -128,9 +131,9 @@ public abstract partial class ViewSwitchPart : Grid
 
     protected static Metrics MetricsFor(ViewBarSize size) => size switch
     {
-        ViewBarSize.Large => new(FamilyType.Body, FamilyShape.Icon, FamilySpace.S3, FamilySpace.S1, FamilySpace.S1, ShellMetrics.ViewBar.SquareL),
-        ViewBarSize.ExtraLarge => new(FamilyType.Regular(FamilyType.Title), ShellMetrics.IconBox, FamilySpace.S4, FamilySpace.S1, FamilySpace.S2, ShellMetrics.ViewBar.SquareXl),
-        _ => new(FamilyType.Caption, FamilyShape.Icon, FamilySpace.S2, FamilySpace.S1, FamilySpace.S1, ShellMetrics.ViewBar.SquareM),
+        ViewBarSize.Large => new(FamilyType.Body, FamilyShape.Icon, FamilySpace.S3, FamilySpace.S1, FamilySpace.S1, ViewSwitchRules.Square(size)),
+        ViewBarSize.ExtraLarge => new(FamilyType.Regular(FamilyType.Title), ShellMetrics.IconBox, FamilySpace.S4, FamilySpace.S1, FamilySpace.S2, ViewSwitchRules.Square(size)),
+        _ => new(FamilyType.Caption, FamilyShape.Icon, FamilySpace.S2, FamilySpace.S1, FamilySpace.S1, ViewSwitchRules.Square(size)),
     };
 
     /// <summary>A step's words, semibold (the initials, the default view's name).</summary>
@@ -194,16 +197,17 @@ public abstract partial class ViewSwitchPart : Grid
     /// [S-911] [S-5405] A view's name on the bar, bold for the default view. Text only, its colour is
     /// the dot's ([S-5406]); the name stays in the theme's text, so it reads on any card.
     /// </summary>
-    private static TextBlock BuildName(ViewBarItem item, Metrics metrics, string brush)
+    private static TextBlock BuildName(ViewBarItem item, Metrics metrics, string brush, double widest = ShellMetrics.ViewBar.NameMaxWidth)
     {
         var name = Fluent.Text(item.IsDefault ? Strong(metrics.Type) : metrics.Type, brush);
         name.Text = item.Name;
         name.VerticalAlignment = VerticalAlignment.Center;
-        name.MaxWidth = ShellMetrics.ViewBar.NameMaxWidth;
+        name.MaxWidth = widest;
         return name;
     }
 
-    protected Border BuildChip(ViewBarItem item, ViewBarLook look, Metrics metrics, bool anyColour)
+    /// <param name="widest">The most its name takes before it is cut.</param>
+    protected Border BuildChip(ViewBarItem item, ViewBarLook look, Metrics metrics, bool anyColour, double widest = ShellMetrics.ViewBar.NameMaxWidth)
     {
         var brush = item.Shown ? "TextFillColorPrimaryBrush" : "TextFillColorSecondaryBrush";
         var parts = new List<FrameworkElement>();
@@ -218,7 +222,7 @@ public abstract partial class ViewSwitchPart : Grid
 
         if (ViewSwitchRules.ShowsName(look.Labels))
         {
-            parts.Add(BuildName(item, metrics, brush));
+            parts.Add(BuildName(item, metrics, brush, widest));
         }
 
         FrameworkElement content = parts[0];
@@ -288,7 +292,7 @@ public abstract partial class ViewSwitchPart : Grid
         Pressable(chip, item.Id);
         chip.RightTapped += (_, e) =>
         {
-            if (Look?.Editing == true)
+            if (ChipMenus)
             {
                 e.Handled = true;
                 Owner.ShowChipMenu(chip, item.Id, e);
@@ -414,7 +418,7 @@ public abstract partial class ViewSwitchPart : Grid
         chip.RightTapped += (_, e) =>
         {
             e.Handled = true;
-            if (Look?.Editing == true)
+            if (ChipMenus)
             {
                 Owner.ShowChipMenu(chip, item.Id, e);
             }
@@ -492,8 +496,8 @@ public abstract partial class ViewSwitchPart : Grid
     protected IReadOnlyList<Border> BuildArrows(ViewBarLook look, Metrics metrics, double room, double spacing)
     {
         var shown = ShownItem();
-        var previous = Arrow(look, metrics, "previous", Glyphs.ChevronLeft, -1);
-        var next = Arrow(look, metrics, "next", Glyphs.ChevronRight, 1);
+        var previous = Arrow(look, metrics, "previous", look.Vertical ? Glyphs.ChevronUp : Glyphs.ChevronLeft, -1);
+        var next = Arrow(look, metrics, "next", look.Vertical ? Glyphs.ChevronDown : Glyphs.ChevronRight, 1);
 
         var besides = (2 * metrics.Square) + (2 * spacing) + (2 * metrics.PadX);
         var label = new Border
@@ -664,14 +668,19 @@ public abstract partial class ViewSwitchPart : Grid
         }
 
         Presses(button, click);
-        button.RightTapped += (_, e) =>
+        button.RightTapped += (_, e) => ButtonMenu(button, look, e);
+    }
+
+    /// <summary>A right-click on the button a one-view style has: the menu of every view on the bar.</summary>
+    protected virtual void ButtonMenu(Border button, ViewBarLook look, RightTappedRoutedEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(look);
+        ArgumentNullException.ThrowIfNull(e);
+        e.Handled = true;
+        if (MenuViews.Count > 0)
         {
-            e.Handled = true;
-            if (MenuViews.Count > 0)
-            {
-                Owner.ShowViewMenu(button, MenuViews, look.Labels);
-            }
-        };
+            Owner.ShowViewMenu(button, MenuViews, look.Labels);
+        }
     }
 
     /// <summary>
@@ -877,6 +886,7 @@ public abstract partial class ViewSwitchPart : Grid
             : Family.Brush(ColourRole.Clear);
         element.PointerEntered += (_, _) => element.Background = shown ? ShellBrush.Of(ShellRole.ControlHover) : Family.Brush(ColourRole.Subtle);
         element.PointerExited += (_, _) => element.Background = Rest();
+        PointerPreview.Register(element, _ => element.Background = shown ? ShellBrush.Of(ShellRole.ControlHover) : Family.Brush(ColourRole.Subtle));
     }
 
     protected void FinishRebuild(ViewBarLook look)

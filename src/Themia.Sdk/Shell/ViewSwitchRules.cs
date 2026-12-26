@@ -1,3 +1,5 @@
+using Themia.Sdk.Kit;
+
 namespace Themia.Core.Model;
 
 /// <summary>[S-911] The view bar's three sizes, as in the original (M, L, XL).</summary>
@@ -66,6 +68,14 @@ public enum ViewBarMenuSide
 /// </summary>
 public static class ViewSwitchRules
 {
+    /// <summary>The square of a step, the least a part of it is high and an icon alone wide.</summary>
+    public static double Square(ViewBarSize size) => size switch
+    {
+        ViewBarSize.ExtraLarge => ShellMetrics.ViewBar.SquareXl,
+        ViewBarSize.Large => ShellMetrics.ViewBar.SquareL,
+        _ => ShellMetrics.ViewBar.SquareM,
+    };
+
     /// <summary>
     /// [S-13400] Whether the style draws a chip per view (inline, and the dots, [S-13401]): those stack at the side
     /// anchors ([S-910]), fit their room and overflow ([S-917]), and in edit mode are dragged to reorder ([S-914]).

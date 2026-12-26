@@ -30,6 +30,7 @@ internal sealed partial class DesktopWindow : IViewBarOwner
     /// <summary>Draw the bar for the current state and put it at its anchor.</summary>
     private void RefreshViewBar()
     {
+        _views?.Refresh();
         var state = _host.State;
         var settings = ViewBarRules.For(state, _monitor.Id);
         var show = ViewBarRules.Show(EditMode, settings, state.Views);
@@ -42,15 +43,8 @@ internal sealed partial class DesktopWindow : IViewBarOwner
         }
 
         var anchor = _barDragAnchor ?? settings.Anchor;
-        var shownId = CurrentViewId;
         var items = ViewBarRules.VisibleViews(state.Views, settings)
-            .Select(v => new ViewBarItem(
-                v.Id,
-                v.Name,
-                string.IsNullOrEmpty(v.Icon) ? null : v.Icon,
-                v.Id == shownId,
-                v.Id == state.DefaultViewForNewDisplays,
-                v.Color))
+            .Select(ViewItem)
             .ToList();
 
         // [S-917] The chips that fit along this display's work area at this anchor; the rest go
@@ -66,6 +60,48 @@ internal sealed partial class DesktopWindow : IViewBarOwner
             room);
         _viewBar.Visibility = Visibility.Visible;
         PositionViewBar(anchor);
+    }
+
+    /// <summary>A view as this display's bar and switchers offer it.</summary>
+    private ViewBarItem ViewItem(ViewState view)
+        => new(
+            view.Id,
+            view.Name,
+            string.IsNullOrEmpty(view.Icon) ? null : view.Icon,
+            view.Id == CurrentViewId,
+            view.Id == _host.State.DefaultViewForNewDisplays,
+            view.Color);
+
+    private SurfaceViews? _views;
+
+    /// <summary>[S-24621] The views as this display's cards read and switch them.</summary>
+    internal Themia.Sdk.WinUI.IDisplayViews Views => _views ??= new SurfaceViews(this);
+
+    private sealed class SurfaceViews(DesktopWindow surface) : Themia.Sdk.WinUI.IDisplayViews
+    {
+        private IReadOnlyList<ViewBarItem> _items = Now(surface);
+
+        public IReadOnlyList<ViewBarItem> Items => _items = Now(surface);
+
+        public event Action? Changed;
+
+        public void Show(string viewId) => surface.SwitchTo(viewId);
+
+        public void Duplicate(string viewId) => surface.DuplicateView(viewId);
+
+        public void OpenSettings(string viewId) => surface.OpenViewSettings(viewId);
+
+        /// <summary>The surface drew itself again: say so when what a switcher shows is another.</summary>
+        public void Refresh()
+        {
+            var was = _items;
+            if (!Items.SequenceEqual(was))
+            {
+                Changed?.Invoke();
+            }
+        }
+
+        private static List<ViewBarItem> Now(DesktopWindow surface) => [.. surface._host.State.Views.Select(surface.ViewItem)];
     }
 
     /// <summary>[S-909] Put the bar at its anchor in the work area, clear of the edit bar.</summary>
@@ -135,12 +171,18 @@ internal sealed partial class DesktopWindow : IViewBarOwner
     /// <summary>[S-915] Duplicate the view (and show the copy here), or open its settings ([S-3546]: View ▾ at its submenu) — the original's chip menu.</summary>
     public void ShowChipMenu(FrameworkElement chip, string viewId, RightTappedRoutedEventArgs args)
     {
-        var monitorId = _monitor.Id;
         ItemMenu.Show(chip, args,
         [
-            new ItemMenuEntry(Glyphs.Duplicate, Str.App_DuplicateView.Text(), () => SwitchFromPress(() => _host.DuplicateView(viewId, monitorId)), Quick: QuickCommand.Duplicate),
+            new ItemMenuEntry(Glyphs.Duplicate, Str.App_DuplicateView.Text(), () => DuplicateView(viewId), Quick: QuickCommand.Duplicate),
             new ItemMenuEntry(Glyphs.Settings, Str.App_ViewSettingsBtn.Text(), () => OpenViewSettings(viewId), Quick: QuickCommand.Settings),
         ]);
+    }
+
+    /// <summary>A copy of the view, shown here.</summary>
+    private void DuplicateView(string viewId)
+    {
+        var monitorId = _monitor.Id;
+        SwitchFromPress(() => _host.DuplicateView(viewId, monitorId));
     }
 
     /// <summary>
