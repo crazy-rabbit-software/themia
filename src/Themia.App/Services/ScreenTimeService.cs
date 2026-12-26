@@ -65,6 +65,12 @@ internal sealed unsafe partial class ScreenTimeService : IScreenTimeSource, IDis
     private Task _writes = Task.CompletedTask;
     private bool _disposed;
 
+    /// <summary>
+    /// [S-24323] Whether the file may be written: once its history was read into the ledger, and never in a run that could not
+    /// read it. Before that a save would put this run's few seconds in place of the whole history.
+    /// </summary>
+    private bool _writable;
+
     private ScreenTimeService(DispatcherQueue dispatcher, string path)
     {
         _dispatcher = dispatcher;
@@ -139,7 +145,8 @@ internal sealed unsafe partial class ScreenTimeService : IScreenTimeSource, IDis
 
         if (loaded.IsFaulted)
         {
-            Log.Error(Scope, "could not load the screen-time history", loaded.Exception);
+            // [S-24323] What is on disk was never seen, so this run's seconds may not take its place.
+            Log.Error(Scope, "could not load the screen-time history; nothing is saved over it until Themia starts again", loaded.Exception);
             return;
         }
 
@@ -147,6 +154,7 @@ internal sealed unsafe partial class ScreenTimeService : IScreenTimeSource, IDis
         var dirty = _tracker.Dirty;
         _tracker.Merge(history);
         _tracker.Dirty = dirty || outcome == ScreenTimeLoadOutcome.Recovered;
+        _writable = outcome != ScreenTimeLoadOutcome.Unread;
 
         Raise();
 
@@ -367,6 +375,11 @@ internal sealed unsafe partial class ScreenTimeService : IScreenTimeSource, IDis
     /// </summary>
     private void Flush()
     {
+        if (!_writable)
+        {
+            return;
+        }
+
         var json = ScreenTimeStore.Serialize(_tracker);
         _tracker.Dirty = false;
         _lastFlush = Stopwatch.GetTimestamp();
@@ -412,7 +425,7 @@ internal sealed unsafe partial class ScreenTimeService : IScreenTimeSource, IDis
 
         // Queued behind any write still running rather than beside it: the last write to land must
         // be the newest, and there is only ever one writer.
-        if (_tracker.Dirty)
+        if (_tracker.Dirty && _writable)
         {
             var json = ScreenTimeStore.Serialize(_tracker);
             _writes = _writes.ContinueWith(_ => ScreenTimeStore.WriteAtomic(_path, json), TaskScheduler.Default);

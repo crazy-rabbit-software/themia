@@ -200,6 +200,10 @@ went are marked.
   version-mismatched file is moved to `.corrupt` and an empty history started; junk keys are dropped
   on load. The tracker is started by the app host only: a debug render never hooks the
   foreground or writes a file.
+- **[S-24323]** **The history is never written over unread.** The file is read off the UI thread after the start, so the ledger may not be saved
+  until its history is in it (an exit in the first moments wrote a few seconds over months), and never in a run that could not read it
+  (`ScreenTimeLoadOutcome.Unread`: the file is held by another program; it stays, and this run's time is not kept). Read as [S-24322] reads.
+  Tests `ScreenTimeStoreTests.S24323_`.
 
 Not ported: the original's config migrations (`migrateMetrics`, `applyLegacyMetrics`, the pre-period
 `displayStyle` values; [S-1050]); the retired `list` style; invisible

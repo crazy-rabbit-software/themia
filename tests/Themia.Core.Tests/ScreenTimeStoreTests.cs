@@ -44,6 +44,19 @@ public sealed class ScreenTimeStoreTests : IDisposable
         Assert.False(loaded.Dirty);
     }
 
+    [Fact]
+    public void S24323_a_history_another_program_holds_is_unread_not_recovered_and_stays()
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(StorePath, "months of history");
+        using (new FileStream(StorePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.Equal(ScreenTimeLoadOutcome.Unread, ScreenTimeStore.Load(StorePath).Outcome);
+        }
+
+        Assert.Equal("months of history", File.ReadAllText(StorePath));
+    }
+
     /// <summary>
     /// Characterization: pins the exact bytes. Every other test reads back through the same writer,
     /// so a change to the shape would pass them all unnoticed. Change the literal only together
