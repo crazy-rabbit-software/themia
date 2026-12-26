@@ -1194,6 +1194,13 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
 - **[S-1756]** A picture file is a trust boundary: drawn only when it is at most 64 KB of UTF-8 with an `<svg>`
   root and no script, external reference, entity or foreign object (`MenuArtRules.IsPlausibleSvg`); anything
   else, a read error or a picture that does not decode is logged and the line keeps its glyph.
+- **[S-24260]** **A menu has its ground from its first frame** (owner, 2026-12-26: "sometimes when doing a right click and open context
+  menu, it is transparent at first. fix this as well"): WinUI 1.8 draws a menu's words on nothing (`MenuFlyoutPresenterBackground` and
+  `CommandBarFlyoutBackground` are see-through) and leaves the ground to a desktop acrylic, which Windows composes apart from the words, so it
+  could come frames later, mostly the first time or on a busy PC. Now every right-click menu, its submenus and the view bar's menu draw their
+  own ground, the opaque colour that acrylic falls back to (#2C2C2C dark, #F9F9F9 light, the window colour in high contrast), in the same
+  picture as the words, and ask for no acrylic. One place: `App.xaml`. `--check menu-ground <outDir>` opens each kind three times and
+  reads its ground as it opens and in its first picture, PASS or FAIL.
 - **[S-1757]** A picture costs kilobytes: it is rasterized at the 16-DIP icon slot at its screen's scale, rounded up
   and at most 64 px (`MenuArtRules.RasterPixels`), and decoded once per theme and raster size into one source every
   menu line showing it shares. Explorer's SVGs carry only a viewBox, and a source given no raster size drew each

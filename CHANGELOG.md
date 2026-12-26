@@ -243,6 +243,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Appointments of CalDAV calendars in places that changed their clock rules, such as Alberta, no longer stand an hour late.
 - The clock shows the right time for cities in Alberta, British Columbia and Manitoba after their change of rules.
 - Add a view shows real pictures of the views it offers; it stayed on an icon.
+- A right-click menu is never see-through for a moment when it opens; its ground is there from the start.
 - What is in a fence follows at every step while you resize the fence, not only when you let go.
 - The animation between views starts where you clicked, or always from the same corner when you used the keyboard.
 - Updating from 1.0.1 keeps your desktop: views, widgets, where they stand, their settings and your look. The Character and Divider widgets are no longer part of Themia; other widgets that were replaced become the new ones. Your old settings file is kept beside the new one.

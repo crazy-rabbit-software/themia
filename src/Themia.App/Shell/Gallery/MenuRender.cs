@@ -22,7 +22,7 @@ namespace Themia.App.Shell.Gallery;
 /// <summary>
 /// Debug only: draw the context menus ([S-1740]..[S-1744]) to PNGs, off-screen.
 /// <c>Themia.exe --render menu &lt;outDir&gt; [--theme light|dark]</c>. Menus draw in the app's theme (a popup does not
-/// follow an element's <c>RequestedTheme</c>), on a transparent background (acrylic does not render).
+/// follow an element's <c>RequestedTheme</c>), on their own ground ([S-24260]).
 /// <para>
 /// Each menu is opened for real — the same <see cref="ItemMenu"/> a right-click opens — on a window
 /// that never shows on the desktop, kept inside that window's bounds so it can be captured, and the
@@ -320,8 +320,7 @@ internal static class MenuRender
         }
 
         // The command bar and its list (the "overflow") can be separate popups; each is written, the
-        // first as <name>.png and the others as <name>-<n>.png. Acrylic does not render to a bitmap:
-        // each is laid on the acrylic's fallback, so its words read as they do on the desktop.
+        // first as <name>.png and the others as <name>-<n>.png.
         var popups = VisualTreeHelper.GetOpenPopupsForXamlRoot(root.XamlRoot);
         if (popups.Count == 0)
         {
@@ -338,7 +337,7 @@ internal static class MenuRender
             }
 
             var target = i == 0 ? path : System.IO.Path.ChangeExtension(path, null) + $"-{i}.png";
-            await RenderPng.SaveOnGroundAsync(content, target, RenderPng.MenuGround).ConfigureAwait(true);
+            await RenderPng.SaveAsync(content, target).ConfigureAwait(true);
             Console.WriteLine($"menu: wrote {target}");
         }
 
