@@ -1,4 +1,5 @@
 #if DEBUG
+using Microsoft.UI.Xaml;
 using Themia.Core.Geometry;
 using Themia.Core.Shell;
 using Windows.Foundation;
@@ -53,6 +54,24 @@ internal sealed partial class DesktopWindow
 
         card.CheckRelease();
         ReleaseForBarMenu(to);
+    }
+
+    /// <summary>
+    /// [S-24182] A right-click on <paramref name="card"/> in edit mode, in the order the pointer's events come: the press as the bar's
+    /// flyout and the surface hear it, then the right-click where the part pressed is still there to hear it. False where it is gone.
+    /// </summary>
+    internal bool RightClickForCheck(WidgetCard card)
+    {
+        UIElement pressed = card.MarkerLift.Visibility == Visibility.Visible ? card.MarkerLift : card;
+        PressForBarMenu(pressed, CentreOf(card));
+        RightPressed(pressed);
+        if (pressed.Visibility != Visibility.Visible)
+        {
+            return false;
+        }
+
+        card.RightClick(new Point(card.ActualWidth / 2, card.ActualHeight / 2));
+        return true;
     }
 
     /// <summary>[S-23751] A press on empty desktop in edit mode as the bar's flyout hears it, let go <paramref name="dx"/> DIPs along.</summary>

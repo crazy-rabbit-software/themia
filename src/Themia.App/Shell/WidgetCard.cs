@@ -1340,29 +1340,34 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     {
         try
         {
-            // [S-1592] In edit mode a right-click on a selected card keeps the selection: the commands act on all of it. On
-            // any other card it selects just that one first. [S-14321] Outside edit mode the surface puts it in the desktop's
-            // one selection, as a right-click on an icon.
-            if (_host.EditMode && !_host.IsSelected(this))
-            {
-                // ignore: whether it changed; the menu acts on what is selected now
-                _ = _host.RequestPress(this, onHandle: false);
-
-                // [S-2343] A right-click holds nothing: the press ends here, or the selection's page
-                // would stay held shut until some later press let go.
-                _host.PressEnded(this);
-            }
-
-            if (!_host.OpenCardMenu(this, e.GetPosition(this)))
-            {
-                Log.Debug(Scope, $"{Model.Kind}: no card menu here");
-            }
-
+            RightClick(e.GetPosition(this));
             e.Handled = true;
         }
         catch (Exception ex)
         {
             Log.Error(Scope, "could not open the widget context menu", ex);
+        }
+    }
+
+    /// <summary>[S-1592] [S-14321] A right-click at <paramref name="at"/> (the card's DIPs): what it selects, and the card's menu.</summary>
+    internal void RightClick(Point at)
+    {
+        // [S-1592] In edit mode a right-click on a selected card keeps the selection: the commands act on all of it. On
+        // any other card it selects just that one first. [S-14321] Outside edit mode the surface puts it in the desktop's
+        // one selection, as a right-click on an icon.
+        if (_host.EditMode && !_host.IsSelected(this))
+        {
+            // ignore: whether it changed; the menu acts on what is selected now
+            _ = _host.RequestPress(this, onHandle: false);
+
+            // [S-2343] A right-click holds nothing: the press ends here, or the selection's page
+            // would stay held shut until some later press let go.
+            _host.PressEnded(this);
+        }
+
+        if (!_host.OpenCardMenu(this, at))
+        {
+            Log.Debug(Scope, $"{Model.Kind}: no card menu here");
         }
     }
 

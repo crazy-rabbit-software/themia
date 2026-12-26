@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Themia.App.Services;
+using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Sdk.WinUI;
@@ -85,6 +86,7 @@ internal sealed partial class DesktopWindow
             _markerLayer.Frame.Pressed += OnFramePressed;
             _markerLayer.Frame.Dragged += OnFrameDragged;
             _markerLayer.Frame.Released += EndBlockResize;
+            _markerLayer.Frame.Grips.RightTapped += OnFrameRightTapped;
         }
 
         var cards = FrameMembers();
@@ -113,6 +115,23 @@ internal sealed partial class DesktopWindow
         var box = GridGeometry.PaintedCell(BlockGeometry.Bounds([.. cards.Select(c => c.LiveRect)]), Metrics, RasterScale);
         var (width, height) = BlockResize.Free([.. cards.Select(c => c.Limits)], cards.Count);
         _markerLayer.Frame.Show(box, RasterScale, width, height, cornersOnly: _move is { Moved: true });
+    }
+
+    /// <summary>[S-24182] A right-click on the frame's edge is one on the selection: a member's menu, which acts on all of them.</summary>
+    private void OnFrameRightTapped(object sender, RightTappedRoutedEventArgs e)
+    {
+        try
+        {
+            if (FrameMembers() is [.., var member])
+            {
+                member.RightClick(e.GetPosition(member));
+                e.Handled = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error(Scope, "could not open the selection's menu", ex);
+        }
     }
 
     /// <summary>[S-2460] A grip of the frame pressed: the selection's resize as a block starts.</summary>
