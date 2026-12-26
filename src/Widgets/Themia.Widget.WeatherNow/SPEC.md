@@ -34,8 +34,8 @@ properties-menu lines), `Samples/`, `Preview/` (Debug renders: `--state sample|s
   many as stand whole, the last to go first. In the card's tooltip they are all in words. An answer kept from before the hours had a `weather_code` shows no sky. The graph's type is a setting
   (root [S-22966]). Tests `WeatherNowTests.S21195_`.
 - **[S-6174]** Its options are all on the properties menu ([S-3719]); it has no settings page: Appearance ([S-3723]) and the title bar's, then
-  **Location**, the weather family's search ([S-3722], `WeatherPlaceRows`, Clear location under it, [S-2848]). The temperature unit (Settings, Language
-  and region) is followed and has no line ([S-3590], [S-3749]); how often the weather is asked is its Refresh line, one value for every weather widget
+  **Location**, the weather family's search ([S-3722], `WeatherPlaceRows`, Clear location under it, [S-2848]). The **Temperature unit** and the **Time
+  format** (the hours) are one value for all widgets ([S-24372]); how often the weather is asked is its Refresh line, one value for every weather widget
   (root [S-20660]). Tests `WeatherNowMenuTests`.
 - **[S-2035]** A click on the card ([S-2000]) opens MSN Weather's forecast for the widget's place, in the UI language's market and the unit shown
   ([S-2006], `WeatherNowModule.Opens`); nothing while it has no place (it shows Set up then).

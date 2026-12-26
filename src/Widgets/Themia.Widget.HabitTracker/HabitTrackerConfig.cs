@@ -43,8 +43,11 @@ public enum HabitTrackerStyle
 /// copying a widget copies the pointer, never a second diverging copy of the history.
 /// </para>
 /// </summary>
-public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSetting>, IStyled, IKitRows, IHeaded
+public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSetting>, IStyled, IKitRows, IHeaded, IShowsFormats
 {
+    /// <summary>[S-24370] What a mark says of its period, where periods are shorter than a day.</summary>
+    WidgetFormats IShowsFormats.Formats => Period is HabitPeriod.Hourly or HabitPeriod.Custom ? WidgetFormats.Clock : WidgetFormats.None;
+
     /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
     public HeadConfig Head { get; set; } = new();
 

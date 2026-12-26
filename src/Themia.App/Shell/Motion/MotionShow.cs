@@ -297,7 +297,13 @@ internal sealed class MotionShow
         var rest = IntroPose.Rest;
         visual.StopAnimation("Opacity");
         visual.StopAnimation("Scale");
-        visual.StopAnimation("Translation");
+
+        // A card this show never moved has no Translation, and stopping one it has not is refused.
+        if (visual.Properties.TryGetVector3("Translation", out _) == CompositionGetValueStatus.Succeeded)
+        {
+            visual.StopAnimation("Translation");
+        }
+
         visual.StopAnimation("RotationAngleInDegrees");
         visual.Opacity = (float)rest.Opacity;
         visual.Scale = new Vector3((float)rest.Scale, (float)rest.Scale, 1);

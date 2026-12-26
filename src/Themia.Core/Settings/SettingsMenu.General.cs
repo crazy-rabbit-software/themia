@@ -7,14 +7,14 @@ using Themia.Sdk;
 namespace Themia.Core.Settings;
 
 /// <summary>
-/// [S-3525] General, the General tab's first section: start with Windows, the language and game mode (snap
+/// [S-3525] General, the General tab's first section: the language, start with Windows and game mode (snap
 /// to grid is the edit bar's, [S-2330]; [S-23643] the desktop icons' size and layout are the desktop's own menu's).
 /// Start with Windows and game mode show something Windows owns or decides, so the host reads Windows for them rather
 /// than trusting what Themia last wrote.
 /// </summary>
 public static partial class SettingsMenu
 {
-    /// <summary>[S-3525] The General lines, with under Start with Windows what holds against it.</summary>
+    /// <summary>[S-3525] The General lines, the language first ([S-24374]), under Start with Windows what holds against it.</summary>
     public static IReadOnlyList<SettingsLine> General(ISettingsMenuHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -27,6 +27,8 @@ public static partial class SettingsMenu
 
         var lines = new List<SettingsLine>
         {
+            // [S-24374] First, so that who cannot read the rest finds it.
+            Language(host),
             new SettingsToggle(Keys.Startup, Str.Shell_Settings_General_Startup.Text(), Glyphs.StartWithWindows, startsWithWindows, host.SetStartup),
         };
 
@@ -40,8 +42,6 @@ public static partial class SettingsMenu
         {
             lines.Add(new SettingsNote(Keys.Startup + "/detail", detail));
         }
-
-        lines.Add(Language(host));
 
         // [S-920] Game mode, "Paused now" at its end while it is holding the widgets.
         lines.Add(new SettingsToggle(Keys.GameMode, Str.SettingsMenu_GameMode.Text(), Glyphs.Game, state.Preferences.GameModeSuspend, host.SetGameModeSuspend)

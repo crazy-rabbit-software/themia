@@ -154,7 +154,7 @@ internal sealed partial class AppHost : IDisposable
         AccountsMenu = new Themia.App.Services.Accounts.AccountsMenuHost(dispatcher);
         AccountsMenu.Changed += () => SettingsOutdated?.Invoke();
 
-        // [S-3570] [S-3575] settings › General, its Licence and Data tabs: one licence menu, one settings file,
+        // [S-3570] [S-3575] settings › General, its Licence tab and its Data section: one licence menu, one settings file,
         // and what their lines started said under them, the same on every display.
         SettingsOutcomes.Changed += () => SettingsOutdated?.Invoke();
         LicenceMenu = new Licensing.LicenceMenu(License, SettingsOutcomes);

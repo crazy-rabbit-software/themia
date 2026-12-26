@@ -93,7 +93,7 @@ internal static partial class EditBarRender
             screen.Children.Add(new ScrollViewer { Content = view, Width = Themia.Sdk.Kit.ShellMetrics.Flyout.Width, HorizontalAlignment = HorizontalAlignment.Left });
             view.Show();
 
-            // [S-20683] Each tab as it opens (a version's card open on it), then each of its rows opened.
+            // [S-20683] Each tab as it opens, then each of its rows opened.
             var opening = view.DebugOpening();
             foreach (var (tab, key) in opening.Select(o => o.Tab).Append(null).Distinct().Select(t => (t, (string?)null)).Concat(opening.Select(o => (o.Tab, (string?)o.Key))))
             {

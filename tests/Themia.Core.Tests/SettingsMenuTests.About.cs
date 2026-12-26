@@ -273,14 +273,14 @@ public sealed partial class SettingsMenuTests
     // ---- [S-3575] Back up & reset ------------------------------------------------------------------
 
     [Fact]
-    public void S3575_the_data_tab_holds_export_and_import_each_its_button_then_reset_and_no_config_file()
+    public void S3575_the_data_section_holds_export_and_import_each_its_button_then_reset_then_the_uninstall()
     {
         var host = new FakeHost();
         var backup = At<SettingsSubmenu>(host, SettingsMenu.Keys.Backup);
 
         Assert.Equal("Data", backup.Text);
         Assert.Equal(
-            ["backup/local", "-", "backup/export", "backup/export/outcome", "-", "backup/import", "backup/import/outcome", "-", "backup/reset", "backup/reset/outcome"],
+            ["backup/local", "-", "backup/export", "backup/export/outcome", "-", "backup/import", "backup/import/outcome", "-", "backup/reset", "backup/reset/outcome", "-", "uninstall"],
             KeysOf(backup));
         (string Key, string Text, string Button)[] rows = [("backup/export", "Export settings", "Export"), ("backup/import", "Import settings", "Import")];
         foreach (var (key, text, button) in rows)
@@ -401,16 +401,16 @@ public sealed partial class SettingsMenuTests
     // ---- [S-3580] About Themia ---------------------------------------------------------------------
 
     [Fact]
-    public void S3580_about_is_the_name_card_the_studio_with_its_site_then_support_and_the_policy_then_the_sources()
+    public void S3580_about_is_the_name_card_the_studio_with_its_site_then_support_and_the_policy_then_the_versions_and_the_sources_folded()
     {
         var host = new FakeHost();
         var about = At<SettingsSubmenu>(host, SettingsMenu.Keys.About);
 
         Assert.Equal("About", about.Text);
-        Assert.Equal(["about/name", "-", "about/lometics", "-", "about/support", "-", "about/privacy", "-", "about/sources"], KeysOf(about).Take(9));
+        Assert.Equal(["about/name", "-", "about/lometics", "-", "about/support", "-", "about/privacy", "versions", "about/sources"], KeysOf(about));
 
-        // Four cards, none beside another (WR-131: "support and privacy policy should be their own two entries"), then the sources'.
-        Assert.Equal(5, SettingsRows.Cards(about.Lines).Count);
+        // Four cards, none beside another (WR-131: "support and privacy policy should be their own two entries"), then the two folded.
+        Assert.Equal(6, SettingsRows.Cards(about.Lines).Count);
 
         // Karpo's two cards: the mark, the name over one line; Lometics GmbH's site a button beside it.
         var name = At<SettingsReading>(host, "about", "about/name");
@@ -424,7 +424,7 @@ public sealed partial class SettingsMenuTests
         Assert.Equal(AboutLinks.SupportAddress, At<SettingsReading>(host, "about", "about/support").Beside?.Text);
         Assert.Equal("Open", At<SettingsReading>(host, "about", "about/privacy").Beside?.Text);
 
-        // Uninstall is the Data tab's last section, never About's.
+        // Uninstall is the Data section's last row, never About's.
         Assert.DoesNotContain(about.Lines, l => l.Key == SettingsMenu.Keys.Uninstall);
     }
 
@@ -432,8 +432,9 @@ public sealed partial class SettingsMenuTests
     public void S23849_the_data_sources_are_listed_once_each_with_what_they_are_for_their_site_and_what_their_terms_ask_for()
     {
         var host = new FakeHost();
-        var lines = At<SettingsSubmenu>(host, "about").Lines.SkipWhile(l => l.Key != "about/sources").ToList();
-        Assert.Equal("Data sources", Assert.IsType<SettingsHeading>(lines[0]).Text);
+        var card = At<SettingsSubmenu>(host, "about", "about/sources");
+        var lines = card.Lines;
+        Assert.Equal("Data sources", card.Text);
 
         foreach (var source in DataSources.All)
         {
@@ -443,14 +444,14 @@ public sealed partial class SettingsMenuTests
             Assert.Equal(source.Site, host.FakeAbout.Opened[^1]);
         }
 
-        Assert.Equal("open-meteo.com", At<SettingsReading>(host, "about", "about/source/Open-Meteo").Beside!.Text);
-        var licence = At<SettingsReading>(host, "about", "about/source/Open-Meteo/licence");
+        Assert.Equal("open-meteo.com", At<SettingsReading>(host, "about", "about/sources", "about/source/Open-Meteo").Beside!.Text);
+        var licence = At<SettingsReading>(host, "about", "about/sources", "about/source/Open-Meteo/licence");
         Assert.Equal(("Licence of Open-Meteo data", "CC BY 4.0"), (licence.Text, licence.Beside!.Text));
         licence.Beside.Run();
         Assert.Equal("https://creativecommons.org/licenses/by/4.0/", host.FakeAbout.Opened[^1].AbsoluteUri);
         Assert.Equal(
             $"Generated using Copernicus Atmosphere Monitoring Service information {DateTime.Today.Year}",
-            At<SettingsNote>(host, "about", $"about/source/{DataSources.Copernicus.Name}/credit").Text);
+            At<SettingsNote>(host, "about", "about/sources", $"about/source/{DataSources.Copernicus.Name}/credit").Text);
         Assert.Equal(0, host.Mutations);
     }
 
@@ -481,7 +482,7 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S20680_uninstall_is_the_data_tabs_last_row_with_one_button_that_only_asks()
+    public void S20680_uninstall_is_the_data_sections_last_row_with_one_button_that_only_asks()
     {
         var host = new FakeHost();
         var data = SettingsPages.General(host).Sections.Last(s => s.Key.StartsWith(SettingsMenu.Keys.Backup, StringComparison.Ordinal));
@@ -502,11 +503,11 @@ public sealed partial class SettingsMenuTests
         static List<string> Keys(IReadOnlyList<SettingsLine> lines) => [.. lines.SelectMany(l => l is SettingsSubmenu s ? (IEnumerable<string>)[s.Key, .. Keys(s.Lines)] : [l.Key])];
 
         var host = Licensed(LicenseTier.Free, LicenseBasis.StoreFree);
-        var english = Keys([.. SettingsMenu.Pro(host), SettingsMenu.Backup(host), SettingsMenu.About(host)]);
+        var english = Keys([.. SettingsMenu.Pro(host), SettingsMenu.Data(host), SettingsMenu.About(host)]);
         try
         {
             Strings.SetLocale(Locale.Ar);
-            Assert.Equal(english, Keys([.. SettingsMenu.Pro(host), SettingsMenu.Backup(host), SettingsMenu.About(host)]));
+            Assert.Equal(english, Keys([.. SettingsMenu.Pro(host), SettingsMenu.Data(host), SettingsMenu.About(host)]));
             Assert.Equal("إعادة تعيين كل الإعدادات…", At<SettingsReading>(host, "backup", "backup/reset").Text);
         }
         finally

@@ -535,4 +535,21 @@ public sealed class WeatherFactCardsTests
         string Timed(string text) => Regex.Replace(Plain(text), @"\d+:\d\d [AP]M|\d+:\d\d", "@");
         MeterWalk.Same(Card(WeatherFactKind.Sunset, Sky(Sets(new TimeOnly(16, 38))) with { Day = 2 }), Card(WeatherFactKind.Sunset, Sky(Sets(new TimeOnly(22, 48))) with { Day = 2 }), Timed);
     }
+
+    /// <summary>[S-24377] A fact has a format's line exactly where its card, over a wet day and a dry one with rain ahead, writes a time or a temperature.</summary>
+    [Theory]
+    [MemberData(nameof(EveryFact))]
+    public void S24377_a_fact_says_the_formats_its_card_writes(WeatherFactKind fact)
+    {
+        var rain = Hours(change: (h, hour) => hour with { Precipitation = h == 27 ? 1.3 : 0, PrecipitationChance = h == 27 ? 75 : 15 });
+        WeatherFactSky[] skies = [.. Enumerable.Range(0, 12).Select(i => Sky(hours: Hours(), now: Now.AddHours(2 * i))), Sky(Reading with { Code = 1 }, rain)];
+        var said = skies.Select(sky => WeatherFactCards.Of(fact, sky)).OfType<FactCard>()
+            .SelectMany(card => card.Figures.Select(f => f.Text).Concat(new[] { card.Note, card.Says }.Concat(card.Context).OfType<FactWords>().SelectMany(w => w.Ways))).Select(Plain).ToList();
+        Assert.NotEmpty(said);
+        var formats = (said.Exists(t => Regex.IsMatch(t, @"\d ?[AP]M\b")) ? WidgetFormats.Clock : 0) | (said.Exists(t => t.Contains('°', StringComparison.Ordinal)) ? WidgetFormats.Temperature : 0);
+
+        Assert.Equal(formats, ((IShowsFormats)WeatherFactKinds.Of(fact).Create()).Formats);
+    }
+
+    public static TheoryData<WeatherFactKind> EveryFact => [.. Enum.GetValues<WeatherFactKind>()];
 }

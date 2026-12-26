@@ -47,16 +47,11 @@ internal static partial class EditBarRender
             ("appearance-more-items", SettingsMenu.Keys.MoreLook + "/items"),
             ("appearance-motion", SettingsMenu.Keys.Motion + "/startup/style"),
             ("general-language", SettingsMenu.Keys.Language + "/display"),
-            ("general-clock", SettingsMenu.Keys.Language + "/clock"),
-            ("general-formats", SettingsMenu.Keys.Formats),
             ("general-versions", SettingsMenu.Keys.Versions),
 
             // [S-20314] A version before this one opened in its card.
             ("general-versions-open", SettingsMenu.Keys.Versions + "/0.15.1"),
             ("general-versions-more", SettingsMenu.Keys.Versions + "/1.0.0/more"),
-
-            // [S-3534] A deep link to the temperature unit's row: lit, its picker open, scrolled only as far as it takes ([S-2347]).
-            ("general-temperature", SettingsMenu.Keys.Temperature),
         ];
 
         foreach (var (name, key) in cases.Where(c => only is null || c.Name.StartsWith(only, StringComparison.Ordinal)))
@@ -96,11 +91,6 @@ internal static partial class EditBarRender
         };
         advice.State.Preferences.GameModeSuspend = true;
         await SettingsShot(screen, outDir, theme, "general-advice", advice, null).ConfigureAwait(true);
-
-        // [S-2319] A format of the user's own: Reset all stands under the three.
-        var formats = new RenderSettingsHost();
-        formats.State.Preferences.Region.Clock = ClockHours.TwentyFour;
-        await SettingsShot(screen, outDir, theme, "general-formats-own", formats, SettingsMenu.Keys.Formats).ConfigureAwait(true);
 
         if (only is null)
         {

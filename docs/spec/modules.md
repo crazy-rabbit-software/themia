@@ -681,8 +681,8 @@ retired with them and are not reused.
 What every widget shares instead of carrying its own copy, and the audit of every widget page that
 moved it there. Core: `RegionFormat` (`Localization/RegionFormat.cs`), `UpdateCadence`
 (`Sync/UpdateCadence.cs`), `RegionPreferences` / `RefreshPreferences` (`Model/AppPreferences.cs`).
-Core `Settings/SettingsMenu.Language.cs` (⚙ › General › Formats, [S-3536]),
-`Settings/RefreshLine.cs` (on the widgets' pages, [S-20660]), `AppHost.Region.cs`,
+SDK `Settings/FormatLines.cs` (the formats' lines, [S-24372]) and `Model/WidgetFormats.cs`, Core
+`Settings/RefreshLine.cs` ([S-20660]), both on the widgets' pages, `AppHost.Region.cs`,
 `Interop/SystemRegion.cs`.
 Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPreferencesTests` (`S37xx_`).
 
@@ -691,6 +691,21 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
   `weekStart` any more, and a stored one is ignored like any unknown JSON. `RegionFormat.Current` is
   what is in force; a change raises `Strings.Changed`, so every widget redraws its text as it does for
   a language change (the weather widgets ask again under the new scale).
+- **[S-24370]** **A widget says which formats it writes** (`IShowsFormats` on its config: `WidgetFormats` Clock, WeekStart, Temperature), as it is
+  set up now: a clock with hands writes no 12 or 24 hours, a calendar of one day starts no week. It counts what stands on the card or under
+  the pointer in normal use; not when the last answer came while a source fails, nor the units of the page it opens. A desktop icon answers for what it shows
+  (`DeskThingRules.Formats`: the weather's temperature, today's next event).
+- **[S-24371]** **What it says is proved** (`WidgetFormatTests`): from every method of a widget's module the test follows the compiled calls to
+  `RegionFormat`'s values and `LocaleFormat`'s times (`FormatReach`) and holds what it reaches against what the module's kinds say; one that is reached and
+  not shown stands in the test's table with its reason, and a row no longer needed fails. The date's styles and the weather's facts are held one by
+  one against what they draw.
+- **[S-24372]** **A format is set on the pages of the widgets that write it** (owner, 2026-12-26, WR-235: "the format settings, move them into the
+  individual widgets that use the setting and mark them as global, like the refresh settings"): **Time format**, **Start of week** and **Temperature
+  unit** (`FormatLines`), added by the host after the widget's own lines and before Refresh (`HostLines`), each with Refresh's mark, "All widgets"
+  ([S-20661]). One stored value ([S-3770]): a change on one page is every widget's at once. Several widgets selected have each line once
+  (`SharedSettings`, one for all: never Mixed).
+- **[S-24373]** No page of the bar holds a format, and there is no reset of all three: each has "Windows (…)" as its first option. Guards
+  `SettingsMenuTests.S3592_`, `SettingOwnershipTests`.
 - **[S-3771]** Each format offers "Windows (…)" first, naming the value Windows has, then the
   fixed choices: 12-hour / 24-hour; Monday / Sunday / Saturday; Celsius (°C) / Fahrenheit (°F).
 - **[S-3772]** "Windows (…)" reads the user's regional format through `GetLocaleInfoEx`

@@ -64,6 +64,10 @@ public static class Glyphs
     public static readonly string Hours = From(0xE917);
     public static readonly string Calendar = From(0xE787);
 
+    /// <summary>[S-24372] The shared Time format (Segoe "TimeLanguage") and Start of week ("CalendarDay"): neither a time nor a date of the widget's own.</summary>
+    public static readonly string TimeFormat = From(0xE775);
+    public static readonly string WeekStart = From(0xE8BF);
+
     public static readonly string Mail = From(0xE715);
     public static readonly string Unread = From(0xE8BD);
     public static readonly string Count = From(0xE8FD);

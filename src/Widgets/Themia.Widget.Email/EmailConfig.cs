@@ -22,8 +22,11 @@ namespace Themia.Core.Model;
 /// desktop.
 /// </para>
 /// </summary>
-public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitConfig, IInterests, IChoosesAccounts, Themia.Sdk.Parts.IHasDetails<EmailDetail>
+public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitConfig, IInterests, IChoosesAccounts, Themia.Sdk.Parts.IHasDetails<EmailDetail>, IShowsFormats
 {
+    /// <summary>[S-24370] When a message came, under the pointer.</summary>
+    WidgetFormats IShowsFormats.Formats => WidgetFormats.Clock;
+
     /// <summary>[S-18840] The head's title as the user renamed it; empty: the kind's own word (root [S-18802]).</summary>
     public string Title { get; set; } = string.Empty;
 

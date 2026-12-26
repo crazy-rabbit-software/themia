@@ -77,6 +77,9 @@ public abstract class DeskThingRules
     /// <summary>[S-24062] The shared cadence its data is synced at; null for a thing read from this PC.</summary>
     public virtual CadenceUse? Cadence => null;
 
+    /// <summary>[S-24370] The formats its icon writes.</summary>
+    public virtual WidgetFormats Formats => WidgetFormats.None;
+
     /// <summary>[S-24079] The one thing of a kind that has one alone (today's calendar), so nothing is asked first; null: which one is chosen.</summary>
     public virtual DeskThing? Only(Locale locale) => null;
 
@@ -239,6 +242,8 @@ public abstract class DeskThingRules
 
         public override CadenceUse? Cadence => new(HostCadences.Weather);
 
+        public override WidgetFormats Formats => WidgetFormats.Temperature;
+
         public override void AddInterests(DeskThing thing, InterestsBuilder interests)
         {
             if (DeskThings.WeatherWant(DeskThings.At(thing, interests.Device), interests.Unit, UpdateCadence.Interval(interests.Refresh, HostCadences.Weather)) is { } want)
@@ -318,6 +323,8 @@ public abstract class DeskThingRules
         public override DeskThingPicture Remembered(DeskThing thing) => new(Glyphs.Calendar);
 
         public override CadenceUse? Cadence => new(HostCadences.Accounts);
+
+        public override WidgetFormats Formats => WidgetFormats.Clock;
 
         public override void AddInterests(DeskThing thing, InterestsBuilder interests)
             => interests.Of<CalendarInterest>().Add(new CalendarInterest(DeskThings.Accounts(thing), new Dictionary<string, List<string>>(), Birthdays: false));

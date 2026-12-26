@@ -1,7 +1,7 @@
 # Changelog
 
-What changed in Themia for the people who use it, newest first. The app shows this file on its
-Versions tab, and the Store's "What's new in this version" is taken from it.
+What changed in Themia for the people who use it, newest first. The app shows this file in
+About, and the Store's "What's new in this version" is taken from it.
 
 Every version has a line `## [1.2.3] - 2026-12-31`, if you like one sentence under it, then its notes
 under Added, Changed, Fixed or Removed. A note is plain text (no bold, code or links) in the words the
@@ -18,6 +18,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Every style has a light and a dark side. The widgets follow the mode of Windows with any style, unless you pick Light or Dark yourself.
 - A colour you pick is for the mode you see. The other mode gets a matching one until you pick that too.
 - Pointing at a setting of Appearance outlines what it changes in the preview, with its name.
+- Settings, General: Themia says what it does with your data. It never collects usage data and never sends any data to us.
 - Add icon shows each type of icon in a column of its own, side by side.
 - Add icon is one page: the desktop icons not on the view stand first, with their number, beside everything of this PC. Drop desktop icons anywhere on it to take them off the view.
 - In Add widget and Add icon, a click takes a widget or an icon: it follows the pointer, and the next click places it. Escape gives it up. Dragging works as before.
@@ -89,7 +90,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - New widgets: Disk read, Disk write, Screen time apps and Habit history.
 - Clock, date, timers, volume and brightness have new styles: a thin row, a row or a tile.
 - Smooth graphs, a new motion setting: live graphs glide from one reading to the next, and lines are drawn as curves.
-- The General settings have a Versions tab with the notes of every version.
+- The General settings have the notes of every version, in About under Versions.
 - Dates and times in the settings can be picked from a calendar and a clock, or typed.
 - A rolled-up fence takes a desktop icon dropped on its title bar.
 - Row dividers, on the Appearance page, show in every widget that lists rows: contacts, drives, mail, files and the rest, in a list of any density and in a table.
@@ -103,6 +104,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 - In edit mode the line that leaves it is called Done, with a check mark, in every right-click menu.
 - An analog clock no longer writes the time under its dial: the hands tell it.
+- Time format, start of week and temperature unit are set on the widgets that show them, marked as a setting for all widgets.
+- Time format, start of week and temperature unit are set on the widgets that show them, marked as a setting for all widgets.
 - The week shows events that last whole days in one low row under the days, a single bar over all their days. Beyond two rows a day says how many more it has. A week without any gives all the room to the hours.
 - Text has two inputs, Header and Body: neither changes the other, and either can stay empty. A double-click on the header or on the text types over that one in the widget. What was typed before is the body.
 - Appearance is one page: pick a style from its light and dark picture, then make it yours with the mode, the accent colour, how solid the cards are, their corners and the text size. Fonts, borders, lists and motion are under More.
@@ -173,11 +176,11 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - How often weather, stocks, feeds, mail, calendars and tasks refresh is now set on the widgets themselves, marked as a setting for all of them; the Updates tab is gone.
 - Every kind of source offers the same row of refresh intervals, from every minute to every day, as far as its service allows.
 - Uninstall Themia is one button that asks once, with a choice to keep or delete your data.
-- The Versions tab is a short list: every version opens and closes and shows its main points.
+- Versions, in About, is a short list: every version opens and closes and shows its main points.
 - A stock's graph is green while the price is up and red while it is down; an exchange rate's graph does the same.
 - Mail and Notifications as a Grid show their entries as icons the size of desktop icons, with Item style and Item size on the Layout tab, as Contacts does.
 - Mail, contacts, tasks, calendars and meetings share one way to choose accounts, and show all of them unless you pick some.
-- The General settings are in tabs: General, Updates, Licence, Data, Versions and About. Nothing is folded away, and texts that only explained are gone.
+- The General settings are in three tabs: General, Licence and About. The language comes first, your data is at the end of General, and Versions and Data sources open in About. Texts that only explained are gone.
 - Support and Privacy policy are entries of their own under About.
 - Settings you change in steps, such as how often the weather updates, are sliders.
 - Settings that follow Windows say so by name, with what Windows says now, such as Windows (24-hour).

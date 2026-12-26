@@ -80,6 +80,16 @@ internal sealed partial class AppHost
         SettingsOutdated?.Invoke();
     }
 
+    /// <summary>
+    /// [S-24372] Store a format picked on a widget's page, for every widget that writes it. Text redraws where it stands
+    /// ([S-3770]); the open pages are told ([S-3531]).
+    /// </summary>
+    public void SetFormat(Action<RegionPreferences> set)
+    {
+        Mutate(state => set(state.Preferences.Region), relayout: false);
+        SettingsOutdated?.Invoke();
+    }
+
     /// <summary>[S-936] Read start with Windows afresh: the user may have switched Themia off in Task Manager since.</summary>
     public async void ReadStartup()
     {

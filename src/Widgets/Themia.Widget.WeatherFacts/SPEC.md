@@ -72,8 +72,8 @@ with their translations, and the words of the records). Tests: `Tests/WeatherFac
   since when ([S-7042], [S-12481]: the place is the reading's to name). Every fact card at one place reads the reading's answer: one request
   ([S-2663]).
 - **[S-13903]** Its options are all on the properties menu ([S-3719]): Appearance, **Location** (the weather
-  family's search, [S-3722]) and, where its card draws the hours, **Hours** ([S-21973], [S-24223]); its fact is its kind, never a setting; the temperature unit is
-  ⚙'s, followed, no link row ([S-3749]); how often it is asked is the Refresh line every weather widget shares (root [S-20660]). A click on the card opens the forecast for its place, as the reading's
+  family's search, [S-3722]) and, where its card draws the hours, **Hours** ([S-21973], [S-24223]); its fact is its kind, never a setting; the **Temperature unit** and the **Time format** stand on
+  the pages of the facts that write them, one value for all widgets ([S-24372]); how often it is asked is the Refresh line every weather widget shares (root [S-20660]). A click on the card opens the forecast for its place, as the reading's
   ([S-2035]; every kind declares it, `MetricOpens.Weather`, [S-14706]), and so do Enter and the card menu's first line, "Open on MSN
   Weather" ([S-14707]); Refresh is on its card menu ([S-730]).
 
@@ -90,5 +90,7 @@ with their translations, and the words of the records). Tests: `Tests/WeatherFac
   current request asks for and keeps fourteen days, [S-720]): the high and low, the chance of rain (else the amount), the
   strongest wind, the highest UV, the sun's times; a day past the reply is "--". The day is in its name ("Wind, Friday"), what is said of the
   present and the hours goes. Tests `WeatherFactCardsTests.S15560_`.
+- **[S-24377]** The shared **Time format** and **Temperature unit** (root [S-24372]) are on the pages of the facts whose card writes one: a time on all but
+  today's high and low, the wind and the cloud cover; a temperature on the temperature, how it feels, the humidity (its dew point) and today's high and low. Test `WeatherFactCardsTests.S24377_`.
 
 Needs a live pass: the cards against the real service, a group of fact cards placed and joined on the desktop.

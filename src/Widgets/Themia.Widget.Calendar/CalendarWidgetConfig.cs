@@ -22,8 +22,15 @@ namespace Themia.Core.Model;
 /// settings: <see cref="CalendarWidgetConfig"/> (the month, kind <c>calendar</c>), <see cref="CalendarWeekConfig"/>, <see cref="CalendarStripConfig"/>,
 /// <see cref="CalendarDayConfig"/>, <see cref="CalendarYearConfig"/> and <see cref="CalendarAgendaConfig"/>.
 /// </summary>
-public abstract class CalendarKindConfig : CalendarConfig, IHeaded, IShownSettings<CalendarSetting>
+public abstract class CalendarKindConfig : CalendarConfig, IHeaded, IShownSettings<CalendarSetting>, IShowsFormats
 {
+    /// <summary>[S-24370] When an event is; the days in the order of the week where the kind draws weeks (<see cref="DrawsWeeks"/>).</summary>
+    WidgetFormats IShowsFormats.Formats => DrawsWeeks ? WidgetFormats.Clock | WidgetFormats.WeekStart : WidgetFormats.Clock;
+
+    /// <summary>[S-24370] Whether its days stand in weeks, each from the first day of the week.</summary>
+    [JsonIgnore]
+    protected virtual bool DrawsWeeks => true;
+
     /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up. Its title is the period's.</summary>
     public HeadConfig Head { get; set; } = new();
 
@@ -124,6 +131,10 @@ public abstract class CalendarWeekDaysConfig : CalendarKindConfig
 
     /// <summary>[S-3637] Where the first day is, the week's first day or today.</summary>
     public WeekFirstDay WeekFrom { get; set; } = WeekFirstDay.Week;
+
+    /// <inheritdoc />
+    [JsonIgnore]
+    protected override bool DrawsWeeks => WeekFrom == WeekFirstDay.Week;
 
     /// <summary>[S-17685] Always the week's seven days, from where it starts.</summary>
     [JsonIgnore]
@@ -254,6 +265,10 @@ public sealed class CalendarDayConfig : CalendarKindConfig
     [JsonIgnore]
     public override CalendarStyle Layout => CalendarStyle.Day;
 
+    /// <inheritdoc />
+    [JsonIgnore]
+    protected override bool DrawsWeeks => false;
+
     public override WidgetConfig Clone()
     {
         var copy = CopyKindTo(new CalendarDayConfig());
@@ -322,6 +337,10 @@ public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows
 {
     [JsonIgnore]
     public override CalendarStyle Layout => CalendarStyle.Agenda;
+
+    /// <inheritdoc />
+    [JsonIgnore]
+    protected override bool DrawsWeeks => false;
 
     /// <summary>[S-571] How many entries it lists, 1 to 100.</summary>
     public int AgendaCount { get; set; } = CalendarPeriod.AgendaDefaultCount;

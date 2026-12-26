@@ -18,7 +18,7 @@ public sealed record RegionValues(bool Use24Hour, WeekStartDay WeekStart, Temper
 /// of the week, the temperature scale — so that no widget carries its own copy.
 /// <para>
 /// Each format follows Windows' regional settings (<see cref="Windows"/>, read by the app at start
-/// and whenever the setting may have changed) until the user picks a value in settings › Language &amp; region.
+/// and whenever the setting may have changed) until the user picks a value on the page of a widget that writes it ([S-24370]).
 /// Until the app has read Windows, and in the tests, a format follows the app's language
 /// (<see cref="Language"/>), which is what <see cref="LocaleFormat"/> did before there was a
 /// setting. A change raises <see cref="Strings.Changed"/>: everything that shows text already
@@ -29,6 +29,9 @@ public static class RegionFormat
 {
     private static volatile RegionValues? _windows;
     private static volatile RegionValues? _current;
+
+    /// <summary>[S-24372] The user's own choices as they are stored, what the formats' lines show (<c>FormatLines</c>); the host puts them here, as the cadences' ([S-20660]).</summary>
+    public static RegionPreferences Chosen { get; set; } = new();
 
     /// <summary>What Windows' regional settings say, or null before the app has read them.</summary>
     public static RegionValues? Windows => _windows;

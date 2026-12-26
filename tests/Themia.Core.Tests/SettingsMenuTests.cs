@@ -98,9 +98,9 @@ public sealed partial class SettingsMenuTests
     /// <summary>Every section builder's lines, as the pages group them ([S-2300]): the lines found by their keys' paths.</summary>
     private static IReadOnlyList<SettingsLine> Root(FakeHost host) =>
     [
-        .. SettingsMenu.General(host), SettingsMenu.Appearance(host), SettingsMenu.Accounts(host), SettingsMenu.Formats(host),
+        .. SettingsMenu.General(host), SettingsMenu.Appearance(host), SettingsMenu.Accounts(host),
         SettingsMenu.Motion(host),
-        .. SettingsMenu.Pro(host), SettingsMenu.Backup(host), SettingsMenu.Uninstall(host), SettingsMenu.Versions(host), SettingsMenu.About(host),
+        .. SettingsMenu.Pro(host), SettingsMenu.Data(host), SettingsMenu.About(host),
     ];
 
     private static T At<T>(FakeHost host, params string[] path)
@@ -195,7 +195,7 @@ public sealed partial class SettingsMenuTests
 
         var host = new FakeHost { Startup = new AutostartStatus(AutostartState.Off, AutostartProblem.Failed, "0x80070005") };
         var keys = SettingsMenu.General(host).Select(l => l.Key).ToArray();
-        Assert.Equal(["startup", "startup/advice", "startup/detail", "language/display", "gameMode"], keys);
+        Assert.Equal(["language/display", "startup", "startup/advice", "startup/detail", "gameMode"], keys);
     }
 
     [Fact]

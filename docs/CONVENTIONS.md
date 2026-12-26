@@ -293,9 +293,9 @@ is a widget's (its page), a view's (Views), a display's (Display) or Themia's (G
 Appearance), and that page alone sets it; a lower level that follows it just follows it: no copy and no
 link row ([S-3749]: the only link rows lead where the user must go to do something, an account to add or
 manage, `WidgetMenuLines.AccountsLine`), and no widget config holds a format, cadence, theme or language of
-its own. One kind of setting is on several pages: one stored value for all the
-widgets of a kind of data (Refresh, screen time's Hidden apps), on each of their pages, marked for all (`SettingsLine.ForAll`,
-[S-20660], [S-20661]). The guard tests (`S3592_`, `S2306_`) fail on a setting set twice, a widget's link to a setting it
+its own. One kind of setting is on several pages and on none of the bar's: one stored value for all the
+widgets it concerns (Refresh, the regional formats, screen time's Hidden apps), on each of their pages, marked for all (`SettingsLine.ForAll`,
+[S-20660], [S-20661], [S-24372]). A widget that writes a time, a week or a temperature says so (`IShowsFormats`, [S-24370]) and the host adds the lines. The guard tests (`S3592_`, `S2306_`) fail on a setting set twice, a widget's link to a setting it
 follows, or a setting without a page.
 
 ## The settings pages

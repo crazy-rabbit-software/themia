@@ -191,7 +191,7 @@ public static class MenuRules
         }
 
         // R11: a reset is called Reset all and stands last.
-        var resetAll = Str.SettingsPages_General_FormatsReset.Text();
+        const string resetAll = "Reset all";
         foreach (var reset in rows.Where(r => r.Kind == RuleKind.Action && r.Glyph == Glyphs.Reset))
         {
             if (reset.Text != resetAll)

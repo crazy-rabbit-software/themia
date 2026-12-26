@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-20314] The General page's Versions tab.</summary>
+/// <summary>[S-20314] The versions, folded on the About tab.</summary>
 public sealed partial class SettingsMenuTests
 {
     private static readonly VersionEntry Next = new(null, null, null, [new(VersionNoteKind.Added, ["A new thing."]), new(VersionNoteKind.Fixed, ["A fix.", "Another."])]);
@@ -16,14 +16,13 @@ public sealed partial class SettingsMenuTests
     private static readonly VersionEntry Earliest = new(new Version(0, 1, 0), new DateOnly(2026, 4, 5), "The oldest.", []);
 
     [Fact]
-    public void S20314_every_version_is_a_card_newest_first_and_only_the_first_starts_open()
+    public void S20314_every_version_is_a_row_that_opens_newest_first()
     {
         var lines = SettingsMenu.VersionLines([Next, Third, Second, First, Earlier, Earliest], "1.0.1+4c8da2a2d");
 
         var cards = lines.Cast<SettingsSubmenu>().ToList();
         Assert.Equal(["Unreleased", "1.1.0", "1.0.1", "1.0.0", "0.15.1", "0.1.0"], cards.Select(c => c.Text));
         Assert.All(cards, c => Assert.Equal(SettingsRowKind.Expander, SettingsRows.KindOf(c)));
-        Assert.Equal([true, false, false, false, false, false], cards.Select(c => c.StartsOpen));
         Assert.Equal([null, Third.DateText, "This version · " + Second.DateText, First.DateText, Earlier.DateText, Earliest.DateText], cards.Select(c => c.Value));
 
         // One list: no version stands under a heading of its own.
@@ -60,7 +59,7 @@ public sealed partial class SettingsMenuTests
         => Assert.Equal([Third.DateText, Second.DateText], SettingsMenu.VersionLines([Third, Second], "dev").Cast<SettingsSubmenu>().Select(s => s.Value));
 
     [Fact]
-    public void S20314_the_tab_holds_every_version_the_build_ships()
+    public void S20314_the_card_holds_every_version_the_build_ships()
     {
         var shown = SettingsMenu.Versions(new FakeHost()).Lines.OfType<SettingsSubmenu>().Select(s => s.Key);
 

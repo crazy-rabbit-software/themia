@@ -68,8 +68,11 @@ public enum FileListUse
 /// extensions, the click that opens. One view draws them all (<c>FolderView</c>); a kind adds only what says which files.
 /// A style ignores the fields it does not use, and its page shows only its own ([S-4122]).
 /// </summary>
-public abstract class FileListConfig : WidgetConfig, IStyled, IShownSettings<FolderSetting>, IListLayout, IListDensity, IListIcons, IListTitles, IHasParts<FolderPart>, IHeaded
+public abstract class FileListConfig : WidgetConfig, IStyled, IShownSettings<FolderSetting>, IListLayout, IListDensity, IListIcons, IListTitles, IHasParts<FolderPart>, IHeaded, IShowsFormats
 {
+    /// <summary>[S-24370] When a file of today was changed or opened, where the list has its date.</summary>
+    WidgetFormats IShowsFormats.Formats => DrawsDate || DetailColumns.Contains(FolderColumn.Modified) ? WidgetFormats.Clock : WidgetFormats.None;
+
     /// <summary>A new one's density and columns, which are its kind's own.</summary>
     protected FileListConfig()
     {

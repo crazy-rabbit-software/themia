@@ -1,6 +1,6 @@
 # Date (date)
 
-The module `date` ([S-6911]). Its tags are [S-10800]..[S-10899], [S-21476], [S-21477], [S-21479] and [S-22980]..[S-23001]; the root
+The module `date` ([S-6911]). Its tags are [S-10800]..[S-10899], [S-21476], [S-21477], [S-21479], [S-22980]..[S-23001] and [S-24376]; the root
 `SPEC.md` holds the host's sections (the clock's date moved here, [S-12805]; a face's lines, [S-21472]).
 
 Owning files: everything in this folder: `DateModule.cs` (descriptor, natural sizes, JSON context), `DateConfig.cs`
@@ -63,6 +63,8 @@ Owning files: everything in this folder: `DateModule.cs` (descriptor, natural si
 - **[S-15804]** **The date never changes size with the day** (WR-15, owner 2026-11-20: "the clock right now changes its
   layout depending on the time that it shows"): every text comes with the language's widest of it (`DateText`, by `HeldTime`, root [S-22444]), and the plan
   chooses its form and step by that. Tests `DateTests.S15804_`; the Debug states `longest` and `short` beside `sample`.
+- **[S-24376]** The shared **Start of week** (root [S-24372]) is on the page of every style that numbers the week or draws its days or the month's, and not on
+  the others' (Big day, Stack, Cropped, One line, Outline, Flip board, Dot display, Neighbours, Year ring). Test `DateArtTests.S24376_`: each face laid with one first day and the other.
 - **[S-21479]** **Cut styles**: a date saved as Numeric loads as Numbers, its successor (root [S-21330], `RetiredDateStyles`); one saved as Long, Short, Thin row, Row or
   Tile is Written, the default an unknown style is repaired to; both logged. Tests `DateTests.S21479_`.
 - **[S-10804]** Its picture ([S-11850]) is the sample day ([S-2050]); the Debug state `longest` draws a long

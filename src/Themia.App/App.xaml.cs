@@ -63,7 +63,8 @@ public partial class App : Application
             picker => WinRT.Interop.InitializeWithWindow.Initialize(picker, Interop.Win32.GetForegroundWindow()), Services.HostAppLayouts.Instance,
             () => Services.Office.OfficeSources.Current, () => Services.AppServices.Tasks,
             () => Services.AppServices.Accounts?.Accounts ?? [],
-            (row, minutes) => _host?.SetRefresh(row, minutes));
+            (row, minutes) => _host?.SetRefresh(row, minutes),
+            set => _host?.SetFormat(set));
         Services.SoundCue.Install(new Services.HostCuePlayer());
 
 #if DEBUG

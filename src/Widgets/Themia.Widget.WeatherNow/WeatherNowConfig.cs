@@ -10,8 +10,11 @@ namespace Themia.Core.Model;
 /// [S-11100] The weather now and in the coming hours, from open-meteo: one look for every size ([S-21190]), no Style and no Item choice; what it
 /// remembers beside its place is its title bar.
 /// </summary>
-public sealed class WeatherNowConfig : WeatherConfig, IInterests, IHeaded, IGraphLook
+public sealed class WeatherNowConfig : WeatherConfig, IInterests, IHeaded, IGraphLook, IShowsFormats
 {
+    /// <summary>[S-24370] The temperature now and in the hours to come, and those hours.</summary>
+    WidgetFormats IShowsFormats.Formats => WidgetFormats.Clock | WidgetFormats.Temperature;
+
     /// <summary>[S-22966] How its graph is drawn: bars, an area or a line.</summary>
     public ChartType Chart { get; set; } = ChartType.Bars;
 

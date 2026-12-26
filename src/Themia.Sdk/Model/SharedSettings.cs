@@ -269,11 +269,28 @@ public static class SharedSettings
         OneForAll = true,
     };
 
+    /// <summary>[S-24372] The key of <paramref name="format"/>'s line, its mark on every page that has it.</summary>
+    public static string FormatKey(WidgetFormats format) => "format/" + format;
+
+    /// <summary>[S-24372] A regional format, the one stored value of every widget that writes it.</summary>
+    private static SharedSetting<IShowsFormats> Format(WidgetFormats format) => new(
+        FormatKey(format),
+        (_, _) => true,
+        (_, _) =>
+        {
+            // ignore: one value for all, stored by the line; there is no copy on a widget to write.
+        },
+        held => held.Formats.HasFlag(format))
+    {
+        OneForAll = true,
+    };
+
     /// <summary>[S-11750] Every shared setting, in the order a group's page shows them: what a widget is about first, then how it shows it.</summary>
     public static IReadOnlyList<SharedSetting> All { get; } =
     [
         Place, CalendarAccounts, MailAccounts, ContactAccounts, DiskScope, Drive, Day, NetworkAdapter, PingHost, GpuAdapter, AudioOutput,
         ExchangePair, StockSymbol, StockTimeframe, ScreenTimePeriod, ChartType, MetricSpan, TimeSpan, ListDensity, HeadPlacement, HeadRollUp, HideWhenIdle,
+        Format(WidgetFormats.Clock), Format(WidgetFormats.WeekStart), Format(WidgetFormats.Temperature),
         .. HostCadences.All.Select(Refresh),
     ];
 

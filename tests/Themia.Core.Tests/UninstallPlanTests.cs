@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-1552]..[S-1555] settings › General › Data › Uninstall Themia's plan: the route, what it asks, the folders it may delete, the survey.</summary>
+/// <summary>[S-1552]..[S-1555] settings › General › Uninstall Themia's plan: the route, what it asks, the folders it may delete, the survey.</summary>
 public sealed class UninstallPlanTests
 {
     private const string Roaming = @"C:\Users\someone\AppData\Roaming";

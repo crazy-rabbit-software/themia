@@ -29,8 +29,11 @@ public enum StockShows
 /// <see cref="StockQuoteConfig"/>; the pair is an <see cref="IExchangePair"/>. Its <see cref="Shows"/> says which it asks for,
 /// waits for and offers on its page; the other's settings are kept for when it is shown again.
 /// </summary>
-public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExchangePair, IOffersShared, IChartLooks, IHeaded
+public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExchangePair, IOffersShared, IChartLooks, IHeaded, IShowsFormats
 {
+    /// <summary>[S-24370] A price's moment under the pointer, and when one outside the market's hours was paid; a reference rate is a day's.</summary>
+    WidgetFormats IShowsFormats.Formats => Shows == StockShows.Stock ? WidgetFormats.Clock : WidgetFormats.None;
+
     /// <summary>[S-20290] What its title bar remembers.</summary>
     public HeadConfig Head { get; set; } = new();
 

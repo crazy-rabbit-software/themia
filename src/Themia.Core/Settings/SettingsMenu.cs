@@ -51,13 +51,13 @@ public interface ISettingsMenuHost
     /// <summary>[S-3570] The licence and the Store: the Licence tab.</summary>
     ILicenceMenuHost Licence { get; }
 
-    /// <summary>[S-3575] The settings file: the Data tab.</summary>
+    /// <summary>[S-3575] The settings file: the General tab's Data section.</summary>
     IBackupMenuHost Backup { get; }
 
     /// <summary>[S-3580] The app itself: the About tab.</summary>
     IAboutMenuHost About { get; }
 
-    /// <summary>[S-3572] [S-3576] How what the lines of the Licence and Data tabs started went, under each.</summary>
+    /// <summary>[S-3572] [S-3576] How what the lines of the Licence tab and of Data started went, under each.</summary>
     SettingsOutcomes Outcomes { get; }
 
     /// <summary>
@@ -127,11 +127,6 @@ public static partial class SettingsMenu
         /// <summary>[S-3536] The language Themia speaks.</summary>
         public const string Display = Language + "/display";
 
-        /// <summary>[S-2319] The regional formats' section on the General tab.</summary>
-        public const string Formats = "language/formats";
-
-        public const string FormatsReset = "language/formats/reset";
-
         /// <summary>[S-2311] The Appearance page's live preview.</summary>
         public const string Preview = "appearance/preview";
 
@@ -147,11 +142,6 @@ public static partial class SettingsMenu
         public const string Versions = "versions";
         public const string About = "about";
         public const string Uninstall = "uninstall";
-
-        /// <summary>[S-3536] The regional formats, each a line of the Formats section.</summary>
-        public const string TimeFormat = Language + "/clock";
-        public const string WeekStart = Language + "/weekStart";
-        public const string Temperature = Language + "/temperature";
     }
 
     /// <summary>A whole number and its unit as the settings sliders wrote it ("12px", "500 ms"), or a percentage of a fraction.</summary>

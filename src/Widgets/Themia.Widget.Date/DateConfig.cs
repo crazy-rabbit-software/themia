@@ -97,8 +97,12 @@ public sealed class RetiredDateStyles : IRetiredStyles<DateWidgetStyle>
 /// [S-10800] What one date widget remembers: its style. How big it is is the card's (no Size, [S-2449] retired).
 /// Every property is stored; copied in <see cref="Clone"/>.
 /// </summary>
-public sealed class DateConfig : WidgetConfig, IStyled, IContentAligned
+public sealed class DateConfig : WidgetConfig, IStyled, IContentAligned, IShowsFormats
 {
+    /// <summary>[S-24370] Every style numbers the week or draws its days or the month's, but these.</summary>
+    WidgetFormats IShowsFormats.Formats => Style is DateWidgetStyle.BigDay or DateWidgetStyle.Stack or DateWidgetStyle.Cropped or DateWidgetStyle.Line or DateWidgetStyle.Outline
+        or DateWidgetStyle.Flip or DateWidgetStyle.Dots or DateWidgetStyle.Neighbours or DateWidgetStyle.YearRing ? WidgetFormats.None : WidgetFormats.WeekStart;
+
     private static readonly StyleOption[] DateStyles =
     [
         StyleOption.Of(DateWidgetStyle.Written, DateStr.Styles_Date_Written.Local(), 0xE8BF),

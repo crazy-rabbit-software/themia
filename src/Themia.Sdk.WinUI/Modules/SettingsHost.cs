@@ -18,6 +18,7 @@ public static class SettingsHost
     private static Func<Themia.App.Services.Tasks.ITaskSource?>? _tasks;
     private static Func<IReadOnlyList<Themia.App.Services.Accounts.AccountInfo>>? _accounts;
     private static Action<CadenceRow, int>? _setRefresh;
+    private static Action<Action<Themia.Core.Model.RegionPreferences>>? _setFormat;
 
     private static (Themia.App.Services.Office.IOfficeSource? Office, Themia.App.Services.Tasks.ITaskSource? Tasks, IReadOnlyList<Themia.App.Services.Accounts.AccountInfo> Accounts)? _standIn;
 
@@ -65,6 +66,10 @@ public static class SettingsHost
     public static void SetRefresh(CadenceRow row, int minutes)
         => (Volatile.Read(ref _setRefresh) ?? throw new InvalidOperationException(NotInstalled))(row, minutes);
 
+    /// <summary>[S-24372] Store a regional format, for every widget that writes it.</summary>
+    public static void SetFormat(Action<Themia.Core.Model.RegionPreferences> set)
+        => (Volatile.Read(ref _setFormat) ?? throw new InvalidOperationException(NotInstalled))(set);
+
     /// <summary>
     /// A Windows file or folder picker a menu line opens is owned by the window the click that opened
     /// it came from (WinRT pickers need an owner window to show at all).
@@ -76,8 +81,9 @@ public static class SettingsHost
     internal static void Install(Func<INotes?> notes, Func<IHabitLists?> habits, Func<Themia.App.Services.IScreenTimeSource?> screenTime, IShellLauncher launcher, Action<object> ownPicker, IAppLayouts appLayouts,
         Func<Themia.App.Services.Office.IOfficeSource?> office, Func<Themia.App.Services.Tasks.ITaskSource?> tasks,
         Func<IReadOnlyList<Themia.App.Services.Accounts.AccountInfo>> accounts,
-        Action<CadenceRow, int> setRefresh)
+        Action<CadenceRow, int> setRefresh, Action<Action<Themia.Core.Model.RegionPreferences>> setFormat)
     {
+        ArgumentNullException.ThrowIfNull(setFormat);
         ArgumentNullException.ThrowIfNull(setRefresh);
         ArgumentNullException.ThrowIfNull(accounts);
         ArgumentNullException.ThrowIfNull(office);
@@ -102,5 +108,6 @@ public static class SettingsHost
         Volatile.Write(ref _tasks, tasks);
         Volatile.Write(ref _accounts, accounts);
         Volatile.Write(ref _setRefresh, setRefresh);
+        Volatile.Write(ref _setFormat, setFormat);
     }
 }

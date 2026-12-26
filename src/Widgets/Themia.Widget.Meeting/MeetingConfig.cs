@@ -59,8 +59,11 @@ public sealed class MeetingDetails : Themia.Sdk.Parts.IPartTable<MeetingDetail>
 /// "there should also be a single meeting that you can place (you can choose it to show your next meeting for example)").
 /// A placed Next meeting becomes it, showing the next meeting ([S-16964]).
 /// </summary>
-public sealed class MeetingConfig : CalendarConfig, IHeaded, Themia.Sdk.Parts.IHasParts<MeetingDetail>
+public sealed class MeetingConfig : CalendarConfig, IHeaded, Themia.Sdk.Parts.IHasParts<MeetingDetail>, IShowsFormats
 {
+    /// <summary>[S-24370] When a meeting starts.</summary>
+    WidgetFormats IShowsFormats.Formats => WidgetFormats.Clock;
+
     public MeetingConfig()
     {
         // All-day, never a meeting.

@@ -21,8 +21,7 @@ namespace Themia.Widget.Calendar;
 /// length); then Appearance ([S-3723]), every calendar widget's accounts and calendars with their
 /// colours ([S-561], the SDK's <see cref="OfficeMenuLines"/>) and, after a divider, birthdays while
 /// a chosen account has contacts ([S-575]). The week start is every widget's regional setting
-/// ([S-3770]): a style laid out in weeks (month, week, year) links to it on the Layout tab ([S-3749]),
-/// never sets its own. It has no settings page.
+/// ([S-3770]): the host adds its line for a style laid out in weeks ([S-24372]). It has no settings page.
 /// </summary>
 internal static class CalendarMenu
 {

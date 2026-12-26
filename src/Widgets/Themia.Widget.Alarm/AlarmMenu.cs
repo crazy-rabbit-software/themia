@@ -25,7 +25,7 @@ internal static class AlarmMenu
 
     public static void Lines(WidgetMenuLines menu, AlarmConfig alarm) => Lines(menu, alarm, RegionFormat.Current.WeekStart);
 
-    /// <summary>The lines, the week starting on <paramref name="weekStart"/> (settings › Language &amp; region's, [S-3590]; a test's own).</summary>
+    /// <summary>The lines, the week starting on <paramref name="weekStart"/> (the shared Start of week's, [S-3590]; a test's own).</summary>
     internal static void Lines(WidgetMenuLines menu, AlarmConfig alarm, WeekStartDay weekStart)
     {
         ArgumentNullException.ThrowIfNull(menu);
@@ -80,7 +80,7 @@ internal static class AlarmMenu
 
     /// <summary>
     /// [S-4631] Repeats on: a switch per day of the week from the start of the week every widget
-    /// follows ([S-3770]: settings › Language &amp; region's, never the language's own guess), the days at the
+    /// follows ([S-3770]: the shared Start of week, never the language's own guess), the days at the
     /// end of the line; none chosen rings once, which the note under the days says.
     /// </summary>
     private static SettingsLine Days(WidgetMenuLines menu, AlarmConfig alarm, Locale locale, WeekStartDay weekStart)

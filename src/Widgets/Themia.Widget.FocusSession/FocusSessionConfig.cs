@@ -4,8 +4,11 @@ using Themia.Core.Widgets;
 namespace Themia.Core.Model;
 
 /// <summary>[S-4420] A focus session: a length, and whether it holds Windows' do not disturb while it runs.</summary>
-public sealed class FocusSessionConfig : WidgetConfig, IHeaded
+public sealed class FocusSessionConfig : WidgetConfig, IHeaded, IShowsFormats
 {
+    /// <summary>[S-24370] When the session ends.</summary>
+    WidgetFormats IShowsFormats.Formats => WidgetFormats.Clock;
+
     /// <summary>[S-20160] [S-20290] What its title bar remembers: where it stands, whether and how it rolls up, its name as the user typed it.</summary>
     public HeadConfig Head { get; set; } = new();
 

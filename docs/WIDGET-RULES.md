@@ -978,6 +978,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-234 Live desktop icons are live tiles.** 2026-12-26: "go over all the icons again. they look bad at the moment. dont do the gauge look, the general
   layout is just not good." And: "they dont actually have to look the same way as the other "icons", they should just behave the same way. for
   example you can show a full-icon sparkline chart." Shown three designs: "A, live tiles". Built: [S-24020]..[S-24028].
+- **WR-235 The formats are in the widgets, marked as global; three tabs on the General page.** 2026-12-26: "the format settings, move them into the
+  individual widgets that use the setting and mark them as global, like the refresh settings"; "in general the language should be the first setting";
+  "data should be moved into the general tab again"; "data sources should be behind an expand panel, move the versions over to about as well, hide
+  them behind an expand panel as well." Built: [S-24370]..[S-24375]. This changes WR-131's Versions tab and open sections, and WR-231's place in About.
 
 ## Content
 

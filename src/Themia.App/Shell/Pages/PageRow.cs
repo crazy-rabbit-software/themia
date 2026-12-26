@@ -78,9 +78,6 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
     /// <summary>[S-20683] A note that is a point of a list: a bullet before its words.</summary>
     public bool Bullet { get; init; }
 
-    /// <summary>[S-20683] Its card is the one open as its tab opens.</summary>
-    public bool StartsOpen { get; init; }
-
     /// <summary>An expander's or a sub-page's rows, a choice's options.</summary>
     public IReadOnlyList<PageRow>? Rows { get; init; }
 

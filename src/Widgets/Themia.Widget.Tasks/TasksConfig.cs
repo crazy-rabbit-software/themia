@@ -33,8 +33,11 @@ public enum TasksSetting
 /// quietly swapped for another: a widget that names no other says so instead.
 /// </para>
 /// </summary>
-public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, ISetupRule, IInterests, IKitRows, IListLayout, IListDensity, IHasParts<TasksPart>, IHeaded
+public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, ISetupRule, IInterests, IKitRows, IListLayout, IListDensity, IHasParts<TasksPart>, IHeaded, IShowsFormats
 {
+    /// <summary>[S-24370] Which tasks are due this week, while an account's list keeps those.</summary>
+    WidgetFormats IShowsFormats.Formats => Source != TaskSource.Local && DueFilter == TaskDueFilter.ThisWeek ? WidgetFormats.WeekStart : WidgetFormats.None;
+
     /// <summary>[S-20044] The tasks a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
     public const int NaturalItems = 7;
 

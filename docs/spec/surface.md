@@ -912,9 +912,9 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
   symbol and its timeframe (`StockQuoteConfig`, two settings); the screen-time period
   (`IScreenTimePeriod`: Screen time apps); the history span (`ISpansHistory`: the
   eight history atoms and the cores); a list's
-  density (`IListDensity`, [S-17330]); no list has Rows to share ([S-20070]); when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). Not
-  shared: the units and formats, which the widgets follow ([S-3590]); how often a source is asked is shared by every widget
-  it feeds (`IInterests.Cadence`, one entry a cadence, [S-20660]); a list's own source (a feed, a folder, a task list).
+  density (`IListDensity`, [S-17330]); no list has Rows to share ([S-20070]); when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). How often a source is asked
+  (`IInterests.Cadence`, one entry a cadence, [S-20660]) and the regional formats (`IShowsFormats`, one entry a format, [S-24372]) are
+  one value for all. Not shared: a list's own source (a feed, a folder, a task list).
 - **[S-11753]** Each shared setting's standard line marks the setting it sets (`ItemMenuEntry.Shares`,
   `WidgetMenuLines.Shared`): the place rows, the calendar and mail and contacts Accounts blocks ([S-20030]), the disk and
   drive choices, the network adapter, the ping host, the GPU adapter, the output device, the pair, the symbol and timeframe,

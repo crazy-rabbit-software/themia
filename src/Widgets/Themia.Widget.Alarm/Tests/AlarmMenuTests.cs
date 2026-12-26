@@ -105,7 +105,7 @@ public sealed class AlarmMenuTests
     [InlineData(WeekStartDay.Saturday, DayOfWeek.Saturday)]
     public void S4631_the_days_start_on_the_start_of_the_week_language_and_region_sets(WeekStartDay start, DayOfWeek first)
     {
-        // Regression: the days started on the language's first day, whatever settings › Language & region said.
+        // Regression: the days started on the language's first day, whatever the shared Start of week said.
         var lines = new WidgetMenuLines(() => _saves++);
         AlarmMenu.Lines(lines, new AlarmConfig(), start);
 

@@ -797,7 +797,8 @@ change, so a closure may keep the value it was built with.
 | words only | `WidgetMenuLines.Note(text)` | greyed, never clickable (what a list holds; never a data source: `WidgetDescriptor.Sources`, [S-23849]) |
 | where setup happens | `WidgetMenuLines.SetsUp(line)` around the line that sets what the widget waits for (`ISetupRule`) | the card's Set up button opens the menu at it, as a click would ([S-1862]); one per widget |
 | a group | `WidgetMenuLines.Submenu(glyph, text, lines)`, `ItemMenuEntry.Separator` | an expander card (its lines inside it); a separator ends a card |
-| the accounts it reads (add or manage one) | `menu.AccountsLine(glyph, text)` | a link row: its icon and words, "open in new window" after it, no chevron; a pick closes the menu and opens ⚙ › Accounts ([S-3749]); it changes and saves nothing. A setting the widget merely follows (the time format, the start of the week, the temperature unit, an update interval) gets no line and no link: the widget just follows it ([S-3590]) |
+| the accounts it reads (add or manage one) | `menu.AccountsLine(glyph, text)` | a link row: its icon and words, "open in new window" after it, no chevron; a pick closes the menu and opens ⚙ › Accounts ([S-3749]); it changes and saves nothing. A setting the widget merely follows gets no line and no link ([S-3590]) |
+| a time, a week's first day or a temperature it writes | `IShowsFormats.Formats` on the config ([S-24370]) | the host adds the format's line, marked "All widgets" ([S-24372]); the widget writes none. A test holds what it says against what its code reads ([S-24371]) |
 
 Where lines go: `menu.StyleLines` (on the Layout tab, under the looks' pictures or a list's List type; a kind of one look has
 them first there) for what only the current look draws, `menu.Lines` for the
