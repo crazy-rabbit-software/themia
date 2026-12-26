@@ -4344,9 +4344,13 @@ layout files (`GalleryLayouts/system.json`, `devices.json`, `quickSettings.json`
   it, since every card of the tab says its own name. The ten readings come first, the bar chart, the gauge and the progress bar at the
   same places in all of them, two readings beside each other, and all of them fit the view at 1920 by 1080; then the network adapters
   and top processes beside screen time and its apps. Two columns (72 and 73 blocks) with even feet, as wide as that view.
-- **[S-23991]** **Devices & power** the same way: the Bluetooth devices, the batteries and this PC's battery in the first column, the
-  drives, USB sticks and network drives in the second, each list's eight styles over the one device's (or drive's) three; the
-  three kinds of drives stand alike. A list's card holds whole rows, high enough that it draws its list and not its one line.
+- **[S-23991]** **Devices & power** the same way, without a title over a card: the Bluetooth devices, the batteries and this PC's
+  battery in the first column, the drives, USB sticks and network drives in the second, each list's eight styles over the one device's
+  (or drive's) three; the three kinds of drives stand alike. A list's card holds its title bar and whole rows, high enough that it draws
+  its list and not its one line.
+- **[S-23994]** **No two styles look the same.** The row of icons and the grid of icons draw the same cells, so each stands in a card of
+  its own shape: the row wide and one cell high, the grid narrow and tall, its icons under each other (one column for two
+  drives, two for the devices).
 - **[S-23992]** **The one-fact widgets are on view**, at the end of their tab by family (CPU, memory, GPU, network and ping facts on
   System; battery and drive facts on Devices): one-line cards 3 blocks tall, no title over them, their place alone groups them. A
   battery's health and a drive's used and free space show their three styles there, laid as the other readings are.
