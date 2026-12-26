@@ -31,9 +31,7 @@ namespace Themia.App.Widgets;
 /// it again ([S-7002]), so the worst a hostile feed can do to this widget is put rude words in it.
 /// </para>
 /// <para>
-/// Double-click to open, not single. A widget sits under the pointer's path across the desktop, and
-/// one stray click sending a browser to a stranger's URL is how a glanceable surface becomes a
-/// hazard.
+/// One click on a headline opens it in the browser, through the host's launcher alone (docs/WIDGET-RULES.md).
 /// </para>
 /// </summary>
 internal sealed partial class RssView : Grid, IWidgetView, IWidgetSurfaceAware,

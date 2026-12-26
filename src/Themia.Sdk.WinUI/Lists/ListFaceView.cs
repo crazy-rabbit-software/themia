@@ -66,7 +66,7 @@ public sealed partial class ListFaceView : PlacedPanel, IStatusRoom, IWidgetGrou
     {
         if (Visibility == Visibility.Visible && Shows(_markEnd))
         {
-            KitStatus.Before(this, _markEnd);
+            KitStatus.Before(this, _markEnd, 0);
         }
     }
 

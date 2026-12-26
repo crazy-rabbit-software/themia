@@ -70,7 +70,7 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
         _frame.Titled(static () => ClipboardStr.WidgetsA_Catalog_Clipboard_Label.Text());
         _frame.BodySized = _binding.Size;
         _frame.Over(kit.List);
-        _frame.SmallFace(_small, static size => !HeadForms.IsSmallList(size.Width, size.Height));
+        _frame.SmallFace(_small, static size => !HeadForms.HoldsRow(size.Width, size.Height), static size => HeadForms.IsSmallList(size.Width, size.Height));
         _frame.Message(_binding.State);
         Children.Add(_frame);
 
