@@ -3481,14 +3481,8 @@ renders `Gallery/PickerRender.cs`, `EditBarRender.Parts.cs` (`AddPageShot`). Tes
   GPU, network and screen-time readings and the system's lists and grids (`topProcesses`, `networkAdapters`,
   `screenTimeApps`) are System's own widgets (their `AddPlacement` in `AddFolderId.System`: the readings in its first group, the
   lists in its second), no family of their own (the untitled Processor, Graphics and network folders are gone), so the
-  gallery and search find each; the System tab's layout (`GalleryLayouts/system.json`) holds every one of them, the
-  readings in its first column, and shows **a few compositions** (owner, 2026-12-12, WR-84: "system gallery view should
-  show a few compositions as well and not just every widget under an own section necessarily"): touching cards, each a
-  group that picks and places as one ([S-17223]): the gauges over a graph, the network's graph over its adapters, screen
-  time's days over its apps, the memory's graph over the top processes (till then each list or grid stood alone in a
-  column of its own). The readings' rows stay apart, one under the other: an item of one fixed height takes a cell more
-  on a display whose grid is not a whole 10 DIPs, so rows stored touching would stand on each other there
-  ([S-16743]). The one-fact kinds stay in their facts' families, off the gallery.
+  gallery and search find each; how the System tab lays them is [S-23990] (its compositions of touching cards, 2026-12-12,
+  WR-84, are gone since 2026-12-26). The one-fact kinds stay in their facts' families, on the tab since then too.
   Tests `AddMenuTests.S3513_`, `AddPageTests`.
 - **[S-3512]** *(Retired by [S-11707]: there is no cascade and no column of rows; the page is tiles.)*
 - **[S-3513]** Search lists each widget once, at its home, and matches it on its name, keywords,
@@ -3801,7 +3795,7 @@ band drawn on the page with the real pointer (Ctrl and Shift too), placing by a 
 Enter with the real listing, the badge following files
 added to and deleted from the desktop folder with the page open and shut, and a screen reader on the list.
 
-#### The widget gallery ([S-14910]..[S-14917], [S-16400]..[S-16410], [S-16550]..[S-16566], [S-16721]..[S-16731], [S-16740]..[S-16747], [S-17160]..[S-17165], [S-17220]..[S-17226])
+#### The widget gallery ([S-14910]..[S-14917], [S-16400]..[S-16410], [S-16550]..[S-16566], [S-16721]..[S-16731], [S-16740]..[S-16747], [S-17160]..[S-17165], [S-17220]..[S-17226], [S-23990]..[S-23993])
 
 The owner (2026-11-21): *"the add widget menu should be reworked: -dont delete anything of the current settings view yet,
 build a second independent page. -on the independent page it should bascially be a dashboard that you show with the
@@ -4315,6 +4309,26 @@ also allow me to create "groups" by connecting the widgets in the editor togethe
 - **[S-17226]** **Volume in Quick settings** (owner, 2026-11-24: *"volume slider should go into the quick settings too"*): the
   Volume widget has its own section there, "Volume", under Brightness's, a wide box (its natural 300 × 60), drawn
   as Brightness's item so the two read as a pair ([S-22840]); no longer on Media. The Mixer stays on Media.
+
+System, Devices and Quick settings in sections (owner, 2026-12-25: *"the gallery should show every individual widget and also
+every layout of it. right now the widgets in the gallery are not layouted nicely in it. every widget has a header almost. this
+should not be. you should try to nicely pack and display the widgets"*; of three arrangements shown: *"1, Sections"*). Only the
+layout files (`GalleryLayouts/system.json`, `devices.json`, `quickSettings.json`); tests `AddMenuTests.S17430_S23990_`.
+
+- **[S-23990]** **Every widget a section, its styles in it.** A section is one widget (or one kind of fact) under one title, every style
+  of it a card of its own, one cell apart and never touching (touching cards are one group, [S-17223]), no title over a card
+  (`titles` off) and no title bar on one (`"head": {"place": "Hidden"}`): the section's title is the widget's name. On System the
+  ten readings come first, a section each, the bar chart, the gauge and the progress bar at the same places in all of them, two
+  sections beside each other, so they read as a table that fills the view at 1920 by 1080; then the network adapters and top
+  processes beside screen time and its apps. Two columns (72 and 73 blocks) with even feet, as wide as that view.
+- **[S-23991]** **Devices & power** the same way: the Bluetooth devices, the batteries and this PC's battery in the first column, the
+  drives, USB sticks and network drives in the second, each list's eight styles over the one device's (or drive's) three; the
+  three kinds of drives stand alike. A list's card holds whole rows, high enough that it draws its list and not its one line.
+- **[S-23992]** **The one-fact widgets are on view**, at the end of their tab by family (CPU, memory, GPU, network and ping facts on
+  System; battery and drive facts on Devices): one-line cards 3 blocks tall. A battery's health and a drive's used and free space
+  show their three styles there, under their own name: a fact has no title bar to hide, its name is part of its card.
+- **[S-23993]** **Quick settings stays as the owner arranged it**; only Brightness and Volume lost their title bars, which their
+  sections' titles say.
 
 The owner's widget review (owner, 2026-12-06: *"i want to review every widget we have in themia now. i want to do this very
 easily though. somehow i need to be able per widget to add a comment for you, to have a few premade comments ... also have the

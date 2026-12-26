@@ -128,7 +128,7 @@ public sealed class AddMenuTests
     }
 
     [Fact]
-    public void S17430_the_systems_readings_and_lists_are_systems_own_and_each_on_its_tab_in_tidy_columns()
+    public void S17430_S23990_the_systems_readings_and_lists_are_systems_own_and_its_tab_lays_the_readings_as_a_table()
     {
         var homes = AddPage.Of(Every, ReadyMadeGroups.Offered()).Homes;
         string[] readings = ["cpu", "gpu", "network", "screenTime"];
@@ -138,16 +138,22 @@ public sealed class AddMenuTests
             Assert.Equal([AddFolderId.System], homes.Single(home => home.Kind == new WidgetId(id)).Path.Select(shelf => shelf.Id));
         }
 
-        // The readings stand in one column (with the memory, disk and ping readings); the tab holds each list, and shows
-        // compositions (WR-84): cards that touch, at least one of them holding a list.
-        var layout = CuratedLayouts.Load(AddFolderId.System, 0)!;
-        var columns = layout.Columns.Select(c => c.Sections.SelectMany(s => s.Widgets).ToList()).ToList();
-        Assert.Contains(columns, c => readings.Concat(["memory", "disk", "ping"]).All(id => c.Any(w => w.Pick == id)));
-        Assert.All(lists, id => Assert.Contains(columns, c => c.Any(w => w.Pick == id)));
-        static bool Touch(CuratedWidget a, CuratedWidget b) =>
-            (a.Y + a.H == b.Y || b.Y + b.H == a.Y) && a.X < b.X + b.W && b.X < a.X + a.W;
-        var touching = columns.Sum(c => c.Count(w => c.Any(o => !ReferenceEquals(o, w) && Touch(w, o))));
-        Assert.True(touching >= 6, $"{touching} cards of the System tab touch another");
-        Assert.Contains(columns, c => c.Any(w => lists.Contains(w.Pick) && c.Any(o => !ReferenceEquals(o, w) && Touch(w, o))));
+        // [S-23990] Each reading is a section of its own, its three styles side by side at the same widths, so the readings read
+        // as a table; no two cards of the tab touch (touching cards are one group, [S-17223]).
+        var columns = CuratedLayouts.Load(AddFolderId.System, 0)!.Columns;
+        var table = columns.SelectMany(c => c.Sections).Take(5).Concat(columns[1].Sections.Take(5)).ToList();
+        Assert.Equal(
+            ["cpu", "disk", "diskRead", "diskWrite", "gpu", "memory", "network", "networkDownload", "networkUpload", "ping"],
+            table.Select(s => Assert.Single(s.Widgets.Select(w => w.Pick).Distinct())).Order(StringComparer.Ordinal));
+        Assert.All(table, s =>
+        {
+            Assert.Equal(["bars", "gauge", "bar"], s.Widgets.Select(w => w.Style));
+            Assert.Equal(table[0].Widgets.Select(w => (w.X, w.Y, w.H)), s.Widgets.Select(w => (w.X, w.Y, w.H)));
+        });
+        Assert.All(lists, id => Assert.Contains(columns.SelectMany(c => c.Sections), s => s.Widgets.All(w => w.Pick == id)));
+        static bool Touch(CuratedWidget a, CuratedWidget b)
+            => a.X <= b.X + b.W && b.X <= a.X + a.W && a.Y <= b.Y + b.H && b.Y <= a.Y + a.H;
+        Assert.All(columns.SelectMany(c => c.Sections), s =>
+            Assert.All(s.Widgets, w => Assert.DoesNotContain(s.Widgets, o => !ReferenceEquals(o, w) && Touch(w, o))));
     }
 }
