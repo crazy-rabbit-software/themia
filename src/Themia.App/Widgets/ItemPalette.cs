@@ -369,37 +369,40 @@ internal static class ItemInks
     }
 
     /// <summary>Ink <paramref name="node"/> and everything inside it, by its logical content (never a template's parts).</summary>
-    private static void Ink(DependencyObject node)
+    private static void Ink(DependencyObject node) => Ink(node, PaletteAbove(node));
+
+    /// <summary>[S-24308] <paramref name="palette"/>: the node's own (<see cref="PaletteAbove"/>), handed down: looked up from every node, a list's redraw climbed the tree for each text.</summary>
+    private static void Ink(DependencyObject node, ItemPalette? palette)
     {
-        Watch(node);
+        Watch(node, palette);
 
         switch (node)
         {
             case Border { Child: { } child }:
-                Ink(child);
+                Inside(child, palette);
                 break;
             case Panel panel:
-                foreach (var child in panel.Children)
+                var children = panel.Children;
+                for (var i = 0; i < children.Count; i++)
                 {
-                    Ink(child);
+                    Inside(children[i], palette);
                 }
 
                 break;
             case Viewbox { Child: { } box }:
-                Ink(box);
+                Inside(box, palette);
                 break;
             case UserControl { Content: { } inner }:
-                Ink(inner);
+                Inside(inner, palette);
                 break;
             case ContentControl { Content: DependencyObject content }:
-                Ink(content);
+                Inside(content, palette);
                 break;
             case ContentPresenter { Content: DependencyObject presented }:
-                Ink(presented);
+                Inside(presented, palette);
                 break;
             case TextBlock text:
                 // A run's colour goes with its block's: it has no place in the tree to look up from.
-                var palette = PaletteAbove(text);
                 foreach (var inline in text.Inlines)
                 {
                     Retint(inline, TextElement.ForegroundProperty, palette);
@@ -408,6 +411,10 @@ internal static class ItemInks
                 break;
         }
     }
+
+    /// <summary>A node inside another: on its own palette where it is an item or a card itself, else on the one it stands in.</summary>
+    private static void Inside(DependencyObject node, ItemPalette? palette)
+        => Ink(node, node is IItemPaletteOwner || (node is FrameworkElement element && Items.TryGetValue(element, out _)) ? PaletteAbove(node) : palette);
 
     /// <summary>The colour properties of <paramref name="node"/> that can hold a text colour.</summary>
     private static DependencyProperty[] InkProperties(DependencyObject node) => node switch
@@ -422,7 +429,7 @@ internal static class ItemInks
     };
 
     /// <summary>Ink the node's colours now, and again whenever the view sets one.</summary>
-    private static void Watch(DependencyObject node)
+    private static void Watch(DependencyObject node, ItemPalette? palette)
     {
         var properties = InkProperties(node);
         if (properties.Length == 0)
@@ -439,7 +446,6 @@ internal static class ItemInks
             }
         }
 
-        var palette = PaletteAbove(node);
         foreach (var property in properties)
         {
             Retint(node, property, palette);
