@@ -2,7 +2,8 @@
   "$englishOnly": [
     "gallery.chooseFolder",
     "gallery.choosePicture",
-    "gallery.count"
+    "gallery.count",
+    "gallery.openOnBing"
   ],
   "gallery.chooseFolder": "Choose a folder",
   "gallery.choosePicture": "Choose a picture",
@@ -14,6 +15,7 @@
   "gallery.imageLabel": "Image",
   "gallery.modeMany": "Many pictures",
   "gallery.modeOne": "One picture",
+  "gallery.openOnBing": "Open on Bing",
   "gallery.recursiveLabel": "Include subfolders",
   "gallery.sourceLabel": "Source",
   "widget.gallery.label": "Gallery",

@@ -39,6 +39,30 @@ public sealed class GalleryRulesTests
         => Assert.Null(BingPhoto.Parse(json));
 
     [Fact]
+    public void S24240_a_click_opens_the_page_bing_gives_the_photo()
+    {
+        var photo = BingPhoto.Parse("""{"images":[{"url":"/th?id=x.jpg","copyrightlink":"https://www.bing.com/search?q=Boxing+Day&form=hpcapt&filters=HpDate%3a%2220261226_0800%22"}]}""");
+
+        Assert.Equal("https://www.bing.com/search?q=Boxing+Day&form=hpcapt&filters=HpDate%3a%2220261226_0800%22", photo!.Page.AbsoluteUri);
+        Assert.Equal(photo.Page.AbsoluteUri, CardOpen.Web(photo.Page.AbsoluteUri)?.Value);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("javascript:void(0)")]
+    [InlineData("http://www.bing.com/search?q=x")]
+    [InlineData("https://www.bing.com.evil.example/search")]
+    [InlineData("https://www.bing.com@evil.example/")]
+    [InlineData("https://someone@www.bing.com/")]
+    [InlineData("https://www.bing.com:8443/")]
+    [InlineData("https://www.bing.com\\@evil.example/")]
+    [InlineData("//www.bing.com/search?q=x")]
+    [InlineData("file:///C:/Windows/System32/calc.exe")]
+    public void S24240_any_other_page_is_bings_first_page(string? raw)
+        => Assert.Equal(BingPhoto.Home, BingPhoto.PageOf(raw));
+
+    [Fact]
     public void S3112_a_bing_reply_carries_only_the_credit_not_the_title()
     {
         const string json = """

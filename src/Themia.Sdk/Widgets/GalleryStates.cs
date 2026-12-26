@@ -61,7 +61,8 @@ public enum GalleryStatus
 /// paths, except for the photo of the day, whose one entry is a validated https address.
 /// </param>
 /// <param name="Credit">[S-3112] The photo of the day's credit, for its hover tooltip. Null for local pictures.</param>
-public sealed record GalleryScan(GalleryStatus Status, IReadOnlyList<string> Paths, BingCredit? Credit = null)
+/// <param name="Page">[S-24240] The photo of the day's page, for a click on it. Null for local pictures.</param>
+public sealed record GalleryScan(GalleryStatus Status, IReadOnlyList<string> Paths, BingCredit? Credit = null, Uri? Page = null)
 {
     /// <summary>A result carrying no pictures, for every state that has none.</summary>
     public static GalleryScan Of(GalleryStatus status) => new(status, []);

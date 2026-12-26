@@ -38,7 +38,7 @@ namespace Themia.App.Widgets;
 /// </para>
 /// </summary>
 internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAware,
-    IWidgetSizeAware, IWidgetContextActions, IWidgetKeys, IWidgetTopEdge, IWidgetInset, IWidgetCorners, IWidgetGroundAware
+    IWidgetSizeAware, IWidgetContextActions, IWidgetKeys, IWidgetOpens, IWidgetTopEdge, IWidgetInset, IWidgetCorners, IWidgetGroundAware
 {
     /// <summary>[S-22842] The title bar: the folder's name, which picture of how many, and the slideshow's buttons.</summary>
     private readonly HeadFrame _frame = new(ownsTopEdge: true);
@@ -152,6 +152,7 @@ internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAwa
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
         _frame.Attach(_surface);
+        _light.Attach();
         ApplyConfig(config);
     }
 
@@ -303,6 +304,7 @@ internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAwa
         if (reroll
             || scan.Status != beforeScan.Status
             || scan.Credit != beforeScan.Credit
+            || scan.Page != beforeScan.Page
             || !before.SequenceEqual(_pictures, StringComparer.Ordinal))
         {
             Lay();
@@ -363,6 +365,7 @@ internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAwa
         _detached = true;
         Strings.Changed -= OnLanguage;
         _frame.Detach();
+        _light.Detach();
 
         if (_slideTimer is not null)
         {
