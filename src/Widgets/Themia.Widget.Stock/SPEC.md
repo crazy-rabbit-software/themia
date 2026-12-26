@@ -16,7 +16,7 @@ context), `StockConfig.cs` (what it shows, its title bar and its graph's type, o
 its period; the pair an `IExchangePair`), `StockFacts.cs` (what it says, pure, as a system widget's `MeterFacts`),
 `StockView.cs` (the quote through `IWidgetHost.Quotes`, the rates table through `IWidgetHost.Rates`, the SDK's `SkyFeed`, on the
 SDK's `MeterFrame`), `StockView.Bar.cs` (the title bar's words and logo), `StockView.Links.cs` (its
-moments), `StockHolding.cs` (shares owned), `StockMenu.cs` (its lines: what it shows, then the SDK's `StockQuoteLines` for the symbol
+moments), `StockHolding.cs` (shares owned), `StockCurrency.cs` (the currency shown), `StockMenu.cs` (its lines: what it shows, then the SDK's `StockQuoteLines` for the symbol
 and the period or the SDK's `ExchangePairLines` for the pair; the holding its own), `Preview/` (`--state
 sample|falling|stale|held|extended|opens|closes|offline`: the SDK's `SampleQuote` and `SampleRates`), `Localization/Locales/` (its
 own `StockStr`; the symbol's, the period's, the pair's and the phases' words in the SDK's `stocks` and `rates` areas). Tests:
@@ -83,9 +83,9 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
 
 ## What it says
 
-- **[S-21101]** **The facts** (`StockFactRules`, a `MeterFacts`: a system widget's one figure). The figure is the price without its currency
-  (WR-56), or with **Shares owned** what they are worth to the cent, the price then the smaller detail; a rate's is what one of the base buys. In a
-  narrow title bar it is rounded ("4,186", "152k"). It is always primary; only the change and the graph have a colour. The hover holds everything
+- **[S-21101]** **The facts** (`StockFactRules`, a `MeterFacts`: a system widget's one figure). The figure is the price with its currency
+  ([S-23960]), or with **Shares owned** what they are worth to the cent, the price then the smaller detail; a rate's is what one of the base buys. In a
+  narrow title bar it is rounded ("4,186 USD", "152k USD"). It is always primary; only the change and the graph have a colour. The hover holds everything
   else: the company, the worth in its currency, the shares, the price, the move with its money and its span, the session with
   the exchange's zone, a rate the other way round. (Tests `S21101_`.)
 - **[S-21103]** **The change** in the title bar is the percentage alone, signed with a true minus, in Gain up and Critical down, secondary
@@ -101,12 +101,31 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
 - **[S-21107]** **An old answer** while its refresh fails: the caution glyph and its age ("38 min ago") at the title bar's end, why on its
   hover; the graph and the change are dimmed, the change without its colour. (Test `S21108_`.)
 - **[S-21108]** **The title bar** is the lists' own ([S-18800]; `IHeaded`, `HeadFrame` in the `MeterFrame`): the logo ([S-17708]), the symbol, a
-  coin's name or the pair ("CHF to EUR", shorter "CHF/EUR"), and at its end the price, the figure and the change ([S-22630]). Rolled up it says the
+  coin's name or the pair ("CHF to EUR", shorter "CHF/EUR"), the change after it, and at the bar's end the figure with its currency ([S-23960]). Rolled up it says the
   same. Hidden, or in a card too low or narrow for it, the graph stands alone (WR-187). (Test `S21108_`.)
 - **[S-21109]** **A rate's change** is over the table's days (90), never the day's alone, which a reference rate barely moves; under 0.1 % there
   is none, the graph is secondary and the hover says "Same as 90 days ago". (Tests `S21109_`.)
-- **[S-21110]** **A moment pointed at** ([S-17707]): the figure as it was then, the moment in the change's place, uncoloured; the graph keeps
+- **[S-21110]** **A moment pointed at** ([S-17707]): the figure as it was then, the moment in the change's place, uncoloured, in the currency shown ([S-23962]); the graph keeps
   its colour. (Test `S21110_`.)
+
+## Its currency
+
+- **[S-23960]** **The change on the left, the price with its currency on the right** (owner, 2026-12-25: "the stock precentage gain should be on the left and
+  all the way on the right should be the value with the currency shown as well"): the logo, the name, the change right after it; at the bar's end the
+  figure and the ISO code, "418.62 USD", as the app writes every sum (`StockHolding.Sum`), the code small and secondary as every unit. A rate's
+  the same, "1.0675 EUR". The figure stands in the room of its widest before the code, so nothing moves with a value ([S-22613]). First to go in a narrow bar:
+  the one share's price, then the figure's decimals, the change, an old answer's age, the chevron, the name's letters, the name; the figure and its code stand to the end (`MeterFacts.Lasts`, root [S-23965]). A card too low
+  for a title bar has the same line, name and change, then the figure. With the title bar hidden the card is the graph alone (WR-187). (Test `S21108_S23960_`.)
+- **[S-23961]** **Currency** (`StockConfig.Currency`, on a stock's page; a rate has none, its pair is its own): the stock's own (the default) or one the ECB
+  publishes, by the search of a rate's pair ([S-5148]). The current figure alone is converted, at the latest reference rate (`StockCurrency`, a cross rate, root
+  [S-5145]); the graph, its history and the percentage stay as they are (owner: "it should just do a simple remapping of the current value, no historical remapping
+  needed"). A converted price has the decimals of its size, not the venue's. An unpublished code in a file goes to the stock's own, logged. (Tests `StockCurrencyTests.S23961_`.)
+- **[S-23962]** **One currency in the title bar, the stock's own on the hover.** What the shares are worth, one share's price and a moment pointed at
+  ([S-21110]) are all in the chosen currency at today's one rate, so no two figures differ in currency; a moment's is what that price would be today, never what it
+  was in that currency then. The hover says every sum in the stock's own currency, then the rate used and its day ("1 USD = 0.8039 CHF"). (Tests `S23962_`.)
+- **[S-23963]** **No rate, its own currency**: no table yet, or the latest day lacking either currency (one the ECB does not publish). The figure stands
+  in the stock's own, with that code: never a number without a rate, never "--" for it. A coin is quoted in dollars and is converted as any stock. (Tests `S23963_`.)
+- **[S-23964]** The one rates table ([S-5147]) is asked for only by a rate and by a stock with a currency chosen (`StockConfig.WantsRates`). (Tests `S23964_`.)
 
 ## Where it stands
 
@@ -143,7 +162,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   last trade. No volume, no ratios, no range chips: the period is the **Timeframe** line ([S-2778]).
 - **[S-2778]** Its options are all on the properties menu ([S-3719]); it has no settings page: after **Shows** ([S-17700])
   what it quotes: **Symbol** (the search of [S-1307]; the line Set up opens: until a symbol is chosen the card's Set up row
-  says "Choose a symbol", [S-1862]) and **Shares owned** ([S-2776]); after a divider the time it covers: **Timeframe** (a slider with its steps, root [S-20392]: 1
+  says "Choose a symbol", [S-1862]) **Shares owned** ([S-2776]) and **Currency** ([S-23961]); after a divider the time it covers: **Timeframe** (a slider with its steps, root [S-20392]: 1
   day … 10 years: the change's baseline and the graph's span), **Extended hours** (only a listed symbol over one or five
   days, [S-1308]); **Market hours** (the market's state, [S-1311]) is its part `marketState`, shown on a new card, in the
   Details card under the looks ([S-19003]; not offered for a coin). How often the markets are asked is the
@@ -158,8 +177,8 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   10^12; kept to 8 decimals (`StockHolding.TryParse`). It is a number box ([S-20466]): − and + a share at a time, a typed amount kept to
   its decimals; anything else is put back to the last good value. Empty or 0 is no
   holding (null, not shown). At load a negative, non-finite or too-large amount is repaired to none
-  and logged; 0 to none silently. The worth is amount × price in the quote's currency, never
-  converted, to the cent (`StockHolding.Worth`); the quote is in the whole currency whatever its venue
+  and logged; 0 to none silently. The worth is amount × price in the quote's currency
+  to the cent, shown in the chosen one ([S-23962]) (`StockHolding.Worth`); the quote is in the whole currency whatever its venue
   quotes in (root [S-20920]). Its move is amount × (price − the change's baseline,
   [S-2775]), so its sign is always the percent's: the day's move on the default 1-day period
   (`StockHolding.Change`).

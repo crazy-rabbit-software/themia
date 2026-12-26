@@ -3,7 +3,7 @@
 The project `Themia.Widget.Power` ([S-6901]): the power
 button, one kind whose config holds which of the seven actions it runs. What it is built on is the host's and the SDK's
 (root `SPEC.md`, Power and Bluetooth: the actions [S-1910], the button [S-1911]..[S-1916], the Win32 calls
-[S-1243], previews [S-1251]; the view `PowerButtonView` over the pressed cards' plan ([S-21050]..[S-21052], [S-21061], [S-21065]), the config `PowerButtonConfig`
+[S-1243], previews [S-1251]; the view `PowerButtonView` over the pressed cards' plan ([S-21050]..[S-21052], [S-21061], [S-21065], [S-23971]), the config `PowerButtonConfig`
 and the rules `PowerButton`, `PowerButtonFacts` and `PowerActionRules` in the SDK, the backend on `IWidgetHost.Power`).
 
 Owning files: everything in this folder: `PowerModule.cs` (the actions as data, their presets and merges, the
@@ -33,7 +33,7 @@ from the host's table, the kind's name and its Action line). Tests: `Tests/Power
   run (shut down, restart), the battery and its time left (sleep, hibernate). A row with nothing to say is left out. The feeds are followed only while a
   row has room.
 - **[S-21064]** **Armed** the name is "Click again to shut down" where it fits, "Click again" on a tile with "to shut down" under it (a language
-  without that phrase: the action's name), "Again?" where neither fits; the consequence stays under a line.
+  without that phrase: the action's name), "Again?" where neither fits, and on a small button its icon in the critical colour over the line (root [S-23971]); the consequence stays under a line.
   On a Transparent card it lies on a plate of its own ([S-21059]).
 - **[S-21066]** A failure is its title and its reason apart (`PowerActionRules.FailureTitle`, `FailureReason`), each a sentence of its own; a tile says the reason in fewer words (`ShortReasons`), and a card too
   small for the title the action's name, else "Failed".

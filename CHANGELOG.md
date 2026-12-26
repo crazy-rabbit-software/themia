@@ -11,6 +11,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Added
 
+- Stocks can be shown in another currency: pick one under Currency in the widget's settings. The price is converted at today's rate, the graph stays as it is.
 - A note can go full screen, from its menu or the three dots in its title bar. Escape brings it back.
 - Fences and every widget with a title bar can have an icon before the title: pick one under Title bar icon, on the Layout tab of the widget's settings.
 - Copy and Cut in a widget's settings say so: the button shows a check with Copied or Cut for a moment.
@@ -75,6 +76,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 ### Changed
 
 - One click on a headline in News opens it, as in the mail list. It took a double-click.
+- Stocks and exchange rates show the change right after the name, and the price with its currency at the right.
 - Refresh on one widget now refreshes all widgets on all screens, those with a warning first.
 - Themia uses less memory: after the widget gallery, edit mode or another view it gives back what it no longer needs.
 - Themia uses less of the processor. Widgets covered by a window are not redrawn until you see them again, and with the PC locked or the screen off they rest.
@@ -191,10 +193,16 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - An item held over a rolled-up fence's title bar is shown as an icon under the pointer, so the title stays readable.
 - Drag a desktop icon with the right mouse button and Themia asks what to do where you let go: copy, move or create shortcuts, also in a fence.
 - This PC and the Recycle Bin can be dragged from the desktop into a folder or another program.
+- Add widget and Add icon open at once, and at once again the next time.
 
 ### Fixed
 
 - Updating from 1.0.1 keeps your desktop: views, widgets, where they stand, their settings and your look. The Character and Divider widgets are no longer part of Themia; other widgets that were replaced become the new ones. Your old settings file is kept beside the new one.
+- Edit mode has its icon in every right-click menu.
+- Small power buttons all show their icon; Lock and Sleep showed their name instead.
+- Going from Add widget to Add icon no longer freezes Themia on some screens.
+- The search box in Add widget and Add icon keeps its full width where there is room for it.
+- A note no longer stays in memory after you switch to another view.
 - Every click on the selected widget opens or closes its settings; a quick second click was ignored before.
 - An icon dropped into a fence no longer looks selected after a click elsewhere.
 - A click outside Add widget or Add icon closes it.

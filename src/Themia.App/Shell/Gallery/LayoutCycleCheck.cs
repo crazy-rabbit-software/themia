@@ -21,11 +21,13 @@ internal static partial class LayoutCycleCheck
     private const string Scope = "layout-cycle";
 
     public static RenderCommand Command { get; } = new(
-        RenderVerb.Check, "layout-cycle", "<out.txt> [--part known|kinds|mixed|gallery|rescue] [--scale 1,1.5] [--seconds n] [--seed n] [--kinds a,b] [--shard i/n]", """
-        No layout goes round without end [S-23861]. Five parts, one after the other without --part; each can run beside the others.
+        RenderVerb.Check, "layout-cycle", "<out.txt> [--part known|kinds|mixed|gallery|switch|rescue] [--scale 1,1.5] [--seconds n] [--seed n] [--kinds a,b] [--shard i/n]", """
+        No layout goes round without end [S-23861]. Six parts, one after the other without --part; each can run beside the others.
         known: the cards that did, as they stood. kinds: every kind in every style at every width and height of the grid up to twice its natural size
         (--shard 1/4: a quarter of them; --kinds a,b). mixed: --seconds (60) of kinds, settings, looks, states, content scales and sizes dealt by
         --seed; a finding names its seed. gallery: --seconds of the widget gallery opened, resized, searched letter by letter and scrolled.
+        switch: --seconds of going from Add widget to Add icon and back on displays of every size and at every moment of it, then through a real host
+        and surface (at the PC's scale) [S-23950]; a start after it opens no gallery [S-23951].
         rescue: a layout without end put on a real surface: the widget it is in stops, all else goes on [S-23862].
         --scale: the displays' scales (known has its own, else 1.5). Exit 1 on a finding, named with the elements that go round
         """, run => RunAsync(run, run.PathArg(0)));
@@ -45,7 +47,7 @@ internal static partial class LayoutCycleCheck
             var window = harness.MakeWindow("Themia layout cycle", new Grid());
             window.Show(1200, 900);
             harness.UseServices(sampleMachine: true);
-            var parts = (run.Option("--part") ?? "known,mixed,gallery,kinds,rescue").Split(',');
+            var parts = (run.Option("--part") ?? "known,mixed,gallery,switch,kinds,rescue").Split(',');
             foreach (var part in parts)
             {
                 var clock = Stopwatch.StartNew();
@@ -67,9 +69,15 @@ internal static partial class LayoutCycleCheck
                         "kinds" => await KindsAsync(stage, harness, only, [.. (run.Option("--shard") ?? "1/1").Split('/').Select(s => Number(s, 1))]).ConfigureAwait(true),
                         "mixed" => await MixedAsync(stage, harness, only, seconds, seed).ConfigureAwait(true),
                         "gallery" => await GalleryAsync(stage, harness, seconds, seed).ConfigureAwait(true),
-                        _ => throw new ArgumentException($"no part {part}: known, kinds, mixed, gallery, rescue"),
+                        "switch" => await SwitchAsync(stage, harness, seconds, seed).ConfigureAwait(true),
+                        _ => throw new ArgumentException($"no part {part}: known, kinds, mixed, gallery, switch, rescue"),
                     };
                     report.Expect(laid > 0 && stage.Found == 0, $"{part} at {scale:P0}: {laid} layouts, {stage.Found} without an end, {clock.Elapsed.TotalSeconds:0} s");
+                }
+
+                if (part == "switch")
+                {
+                    await SwitchOnDesktopAsync(report).ConfigureAwait(true);
                 }
             }
         }
@@ -157,6 +165,16 @@ internal static partial class LayoutCycleCheck
             }
 
             return Ended(what, thrown, clock);
+        }
+
+        /// <summary>What was laid settled soon enough, or it is a finding.</summary>
+        public void Settled(bool soon, string what)
+        {
+            if (!soon)
+            {
+                Found++;
+                _report.Say($"at {Scale:P0} {what}");
+            }
         }
 
         /// <summary>Whether what was done came to an end: said where it did not.</summary>

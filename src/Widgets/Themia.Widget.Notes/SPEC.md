@@ -47,6 +47,8 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
   the words of a write that failed ([S-1362]). From a card of any size, one too small for its text too. The line at the top and the caret come along; back on the card, a note nobody scrolled
   stands where it stood to the pixel, else at the line read last, the caret in sight where something was typed (`NotePlace.Back`). A note deleted elsewhere meanwhile, or unreadable, closes it.
   Tests `NotesLayoutTests.S23715_`, `NoteFormsTests.S23715_`; `--check full-view` (root [S-23717]).
+- **[S-23910]** The text control outlives its card (Windows lets go of it late), so the card takes every handler off it as it
+  goes, and its menu. One left on it kept the card: each switch away from a view with a note left a whole card in memory.
 - **[S-23546]** **Links** (`NoteLinks`, pure): `[words](address)` and an address typed as it is (`https://`, `http://`, `www.`; a sentence's punctuation after it is not
   its), its words underlined, its marks and address as every mark. Only http, https, www and mailto are links; anything else is the text it is. Ctrl+click
   opens one, as in an editor; a click alone writes in it; the menu of a right-click on one has "Open link". Opened by the host's launcher, never by the

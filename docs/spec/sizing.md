@@ -746,6 +746,17 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   taken down or opened after it. That was the frozen desktop. So after an unhandled throw of the UI thread, 3 s without a frame mean that:
   Themia saves, goes and starts again (`--restarted <process> <times>`; the new copy waits for the old one). Frozen again within 10 min it
   starts with its widgets paused ([S-890]), and after that it ends. Both held by `--check layout-cycle --part rescue`, short of the restart itself.
+- **[S-23950]** **The gallery's tabs are as wide as they are, never as their line** (owner, 2026-12-25: "when switching from add widget to add icon
+  themia crashes"). The search box and the hint get what the tabs leave ([S-16566]). The tabs' strip was stretched over its line, so it was as wide as
+  what those two had left, a part of a pixel more once rounded up: the search gave a DIP, the strip took it, and so on, until Windows gave up after 81
+  shares. That ended the drawing wherever the line is no whole number of DIPs wide: at 150 % on displays 2560, 3440 and 2256 wide, not on 3840; at 125 %
+  and 175 % on 3840. Elsewhere it left the search at its narrowest and no hint. Now one share settles it. An opened gallery is laid at once
+  ([S-23862]), so a fault in it is caught before the frame. Guarded by `--check layout-cycle --part switch`: Add widget to Add icon and back on displays of every size, on a real surface too.
+- **[S-23951]** **A start after a freeze stands on the plain desktop**: edit mode, an open gallery and an open page are never saved, so the copy that
+  starts again ([S-23863]) comes back into none of them. The same check starts from the state an open gallery leaves.
+- **[S-23952]** **The log names a layout without end** (`RestlessParts`): one that reached the frame carries no stack, so each surface is laid once more with
+  its parts listened to, and the log says the display, what was open on it and the parts that changed their size over and over, or the one without which it ends, by their types and a
+  widget's kind; never a name or a word they show. Held by `--part rescue`.
 - **[S-22621]** **A list is drawn again only when it changed**: a refresh that brought the same people, its ring, and a resize draw nothing of
   the contacts again; the room the mark takes is told when it changed, and a list's own items are never walked for it.
 - **[S-22622]** **The network is read off the UI thread** (`ThisPc.NetworkSource`): Windows walks every adapter for it. The points of a whole
@@ -777,9 +788,12 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
 - **[S-22958]** **The one-fact widgets of the sky** (`FactMeter`) are on the same card as the system's ([S-22611]): the weather, the air, the sun's and the moon's times. The graph is only of
   the fact itself: its bands, its place in the day or the month, or its coming hours; one without any (cloud cover, high and low) is words at every size. The hours fill the
   card, scaled to their highest; a share of a whole stands on the whole, and next to nothing never fills more than its part of a quarter of the kind's scale. Tests `MeterPicturesTests.S22958_`.
-- **[S-22630]** **A change after the figure** (`MeterFacts.Change`, a stock's) stands in its own colour after it, and a smaller fact before it
-  (`Detail`, one share's price before the worth); all in the room of their widest ([S-22613]). In a narrow title bar the detail goes first, then
-  the figure is rounded, then the change goes. A lead (a logo) stands before the name. Tests `StockFactsTests.S21108_`.
+- **[S-22630]** **A change after the name** (`MeterFacts.Change`, a stock's; `MeterRun.AfterName`) stands in its own colour 8 after the name, and the figure with
+  its unit at the bar's end, a smaller fact before it (`Detail`, one share's price before the worth); all in the room of their widest ([S-22613]). In a
+  narrow title bar the detail goes first, then the figure is rounded, then the change goes; the figure keeps its unit. Rolled up it is the same. A lead (a
+  logo) stands before the name. Tests `StockFactsTests.S21108_`.
+- **[S-23965]** **A price is the last on the bar** (`MeterFacts.Lasts`): the age beside an old reading's mark, the chevron and the
+  name leave before it, where every other reading's leaves before the name (`HeadForms.Say`). Tests `HeadFormsTests.S23965_`.
 - **[S-22724]** **A second quiet fact, and one button** (the Recycle Bin's "37 items" and Empty): without a change `Detail` stands before the figure and leaves the title bar first; a kind's one
   button (`MeterFrame.Button`) stands at the bar's end, and an old reading's sign takes its place. Tests `BinFactsTests.S21692_`.
 - **[S-22631]** **A history that is over** (`MeterFacts.Trend`, `MeterTrends`, drawn by `MeterTrendView`) fills a meter's bars' field, to the same margins:

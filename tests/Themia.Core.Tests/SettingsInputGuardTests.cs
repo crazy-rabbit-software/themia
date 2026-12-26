@@ -91,17 +91,21 @@ public sealed partial class SettingsInputGuardTests
             && !Faces.Any(f => file.StartsWith(f, StringComparison.Ordinal))
             && !(file.StartsWith("src/Widgets/", StringComparison.Ordinal) && (ViewFile().IsMatch(file) || file.Contains("/Samples/", StringComparison.Ordinal) || file.Contains("/Preview/", StringComparison.Ordinal) || file.Contains("/Tests/", StringComparison.Ordinal)));
 
-    /// <summary>A file no shipped build has, whole inside <c>#if DEBUG</c>: the owner's tools in the gallery, no setting.</summary>
+    /// <summary>A file no shipped build has, whole inside <c>#if GALLERY_EDITOR</c>: the owner's tools in the gallery, no setting.</summary>
     private static bool OwnerTool(string code)
-        => code.TrimStart('\uFEFF').StartsWith("#if DEBUG", StringComparison.Ordinal)
+        => code.TrimStart('\uFEFF').StartsWith("#if GALLERY_EDITOR", StringComparison.Ordinal)
             && code.TrimEnd().EndsWith("#endif", StringComparison.Ordinal)
             && !code.Contains("#else", StringComparison.Ordinal);
 
     [Theory]
-    [InlineData("#if DEBUG\nnew TextBox();\n#endif\n", true)]
-    [InlineData("#if DEBUG\n#else\nnew TextBox();\n#endif\n", false)]
-    [InlineData("new TextBox();\n#if DEBUG\n#endif\n", false)]
-    public void S20468_only_a_file_whole_inside_debug_is_no_shipped_surface(string code, bool tool) => Assert.Equal(tool, OwnerTool(code));
+    [InlineData("#if GALLERY_EDITOR\nnew TextBox();\n#endif\n", true)]
+    [InlineData("#if GALLERY_EDITOR\n#else\nnew TextBox();\n#endif\n", false)]
+    [InlineData("new TextBox();\n#if GALLERY_EDITOR\n#endif\n", false)]
+    public void S20468_only_a_file_whole_inside_the_editors_build_is_no_shipped_surface(string code, bool tool) => Assert.Equal(tool, OwnerTool(code));
+
+    [Fact]
+    public void S24000_the_stores_package_never_has_the_gallerys_editor()
+        => Assert.DoesNotContain("GalleryEditor", File.ReadAllText(Path.Combine(RepoFiles.Root, "scripts", "package.ps1")), StringComparison.OrdinalIgnoreCase);
 
     private static bool Offends(string file, string code)
         => Control().IsMatch(code) || (Rows.Any(r => file.StartsWith(r, StringComparison.Ordinal)) && Pressed().IsMatch(code));

@@ -1107,7 +1107,7 @@ module's own.
   above go to the one selection. Escape ends the hold and hands the keyboard back; a click on
   another app or a card ends it. The selection stays (drawn inactive) when the keys go elsewhere.
 - **[S-5551]** **Themia's lines in the background menu**: empty desktop's Windows 11 menu ([S-5548])
-  holds **Edit mode** (unchecked, turning edit mode on, [S-65]: the line every right-click menu has, as Ctrl+Alt+W) and
+  holds **Edit mode** (turning edit mode on, [S-65]: the line every right-click menu has, as Ctrl+Alt+W) and
   **Add widget** (edit mode on, then the add page under that display's bar, [S-11707], as the surface
   menu's Add widget, [S-1744]), so edit mode is reachable with no widget on screen and no shortcut known.
   One group where Windows puts an app's lines: after Display settings, Personalise and Open in Terminal,
@@ -1171,7 +1171,7 @@ module's own.
   say, Delete in the bar. **A selection of both sources**: Open
   and, where every one has a path to say, Copy path; Rename and Delete greyed. **Every menu** then holds, after a separator,
   **Create fence from selection** ([S-13008], [S-21750]) and, while every icon is a desktop item's, Hide from this view ([S-5527]), then
-  **Edit mode** ([S-65], unchecked), and last, after another, **Show more options** where the shell
+  **Edit mode** ([S-65]), and last, after another, **Show more options** where the shell
   has a classic menu for the selection: for desktop items theirs, for one own icon whose path is there that
   path's (the shell's own lines for the target, its Rename and Delete the target's), for any other own icon
   and a selection of both sources none (`DeskMenu.Classic`). Never two separators in a row and none at an end.

@@ -46,6 +46,11 @@
     <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
   </PropertyGroup>
 
+  <!-- [S-16745] [S-24000] The owner's editor of the widget gallery: in Debug, and in a build published with -GalleryEditor; never the Store's. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug' or '$(GalleryEditor)' == 'true'">
+    <DefineConstants>$(DefineConstants);GALLERY_EDITOR</DefineConstants>
+  </PropertyGroup>
+
   <!--
     A Debug Native AOT build (publish.ps1 -Configuration Debug, where the render flags run) has the
     ILCompiler interpret static constructors at compile time, as -O does for Release. Without it the

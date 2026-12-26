@@ -37,6 +37,7 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        DropRestingGalleries();
         ApplyFlow();
         RebuildEditBar();
 

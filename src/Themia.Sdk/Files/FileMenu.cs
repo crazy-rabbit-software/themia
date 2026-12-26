@@ -69,7 +69,7 @@ public enum FileCommand
     /// <summary>[S-21763] "Remove from desktop": the desktop icon of a drive or a device goes, the thing stays as it is.</summary>
     RemoveFromDesktop,
 
-    /// <summary>[S-65] "Edit mode" (unchecked here): edit mode on, from a desktop icon's menu.</summary>
+    /// <summary>[S-65] "Edit mode": edit mode on, from a desktop icon's menu.</summary>
     EditMode,
 
     /// <summary>[S-5527] "Hide from this view": desktop items' icons off the view they stand on; the files stay.</summary>
@@ -91,8 +91,8 @@ public enum FileCommand
     RemoveFromList,
 }
 
-/// <summary>One line of a file menu: the command, whether it can be clicked now, and a toggle line's state (null: no toggle).</summary>
-public readonly record struct FileMenuLine(FileCommand Command, bool Enabled = true, bool? Checked = null)
+/// <summary>One line of a file menu: the command and whether it can be clicked now.</summary>
+public readonly record struct FileMenuLine(FileCommand Command, bool Enabled = true)
 {
     public static FileMenuLine Separator => new(FileCommand.Separator);
 

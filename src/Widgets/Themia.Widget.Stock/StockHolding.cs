@@ -19,9 +19,9 @@ public readonly record struct Money(double Value, string Currency);
 /// of the user's money. Empty and 0 both mean "no holding", which is not shown.
 /// </para>
 /// <para>
-/// Worth and change are counted in the quote's currency, never converted: a conversion needs a
-/// second quote and its own staleness, and a wrong rate is worse than a foreign currency. The quote
-/// is in the whole currency already, whatever its venue quotes in ([S-20920]).
+/// Worth and change are counted in the quote's currency; the title bar shows the worth in a chosen one
+/// at today's rate (<see cref="StockCurrency"/>). The quote is in the whole currency already, whatever its
+/// venue quotes in ([S-20920]).
 /// </para>
 /// </summary>
 public static class StockHolding

@@ -32,8 +32,8 @@ internal static class LayoutRescue
 
     public static void Forget(DesktopWindow surface) => Surfaces.Remove(surface);
 
-    /// <summary>The UI thread threw and nobody caught it: look at the surfaces as soon as it is done with this.</summary>
-    public static void Ask()
+    /// <summary>The UI thread threw <paramref name="error"/> and nobody caught it: look at the surfaces as soon as it is done with this.</summary>
+    public static void Ask(Exception? error)
     {
         if (_asked || Surfaces.Count == 0 || DispatcherQueue.GetForCurrentThread() is not { } queue)
         {
@@ -43,6 +43,11 @@ internal static class LayoutRescue
         _asked = queue.TryEnqueue(DispatcherQueuePriority.High, () =>
         {
             _asked = false;
+            if (RestlessParts.IsCycle(error))
+            {
+                Surfaces.ForEach(s => s.SayRestless());
+            }
+
             Check();
             WatchFrames(queue);
         });
@@ -67,24 +72,22 @@ internal static class LayoutRescue
     /// <summary>[S-23863] See whether a frame still comes: asking for one brings it within a few ms, unless the framework's drawing has ended.</summary>
     private static void WatchFrames(DispatcherQueue queue)
     {
-        var timer = queue.CreateTimer();
+        Services.HeldTimer? timer = null;
+        void OnFrame(object? sender, object args) => Stop();
         void Stop()
         {
-            timer.Stop();
+            timer?.Stop();
             CompositionTarget.Rendering -= OnFrame;
         }
 
-        void OnFrame(object? sender, object args) => Stop();
-        CompositionTarget.Rendering += OnFrame;
-        timer.Interval = NoFrame;
-        timer.IsRepeating = false;
-        timer.Tick += (_, _) =>
+        timer = new(queue, () =>
         {
             Stop();
             Log.Error(Scope, $"no frame is drawn any more ({NoFrame.TotalSeconds:0} s)");
             Frozen?.Invoke();
-        };
-        timer.Start();
+        });
+        CompositionTarget.Rendering += OnFrame;
+        timer.Start(NoFrame);
     }
 
     /// <summary>Lay <paramref name="root"/> now; what it throws, or null.</summary>

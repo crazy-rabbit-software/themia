@@ -129,6 +129,12 @@ internal sealed partial class DesktopWindow
 
     private void OnStateChanged(StateChange change)
     {
+        if (change.Whole || change.Design || change.Preferences)
+        {
+            // [S-23865] Built in the look, the language and the formats of before.
+            DropRestingGalleries();
+        }
+
         ApplyTheme();
         SyncEditBar();
         Relayout(change);
@@ -283,7 +289,7 @@ internal sealed partial class DesktopWindow
         // [S-23502] A change of the view shown builds its cards in slices, in the order its wave reaches them, so the press is
         // answered by the next frame; so does a pass that comes before the last slice.
         var intro = ArmedIntro(view, out var wasIndex);
-        var inSlices = intro == Themia.Core.Motion.IntroMode.Transition || (_toBuild is not null && intro is null && _move is null && _blockResize is null);
+        var inSlices = intro == Themia.Core.Motion.IntroMode.Transition || (CardBuild.Busy && intro is null && _move is null && _blockResize is null);
         DropBuild();
         var cards = WidgetLiveness.Reconcile(_cards, c => c.Model, wanted);
 

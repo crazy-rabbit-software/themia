@@ -403,6 +403,8 @@ internal sealed class MarkdownEditor
         box.LostFocus -= OnLostFocus;
         box.RemoveHandler(UIElement.PointerPressedEvent, _pressed);
         box.RemoveHandler(UIElement.PointerReleasedEvent, _released);
+        box.ContextRequested -= OnContextRequested;
+        box.ContextFlyout = null;
         CloseBar();
     }
 
@@ -1328,7 +1330,10 @@ internal sealed class MarkdownEditor
         };
 
         // [S-23546] A right-click on a link has a line that opens it; the keyboard's menu asks the caret.
-        box.ContextRequested += (_, args) => _menuLink = args.TryGetPosition(box, out var at) ? LinkAt(OffsetAt(at)) : LinkAt(Selection().Start);
+        box.ContextRequested += OnContextRequested;
         box.ContextFlyout = menu;
     }
+
+    private void OnContextRequested(UIElement sender, ContextRequestedEventArgs args)
+        => _menuLink = args.TryGetPosition(sender, out var at) ? LinkAt(OffsetAt(at)) : LinkAt(Selection().Start);
 }

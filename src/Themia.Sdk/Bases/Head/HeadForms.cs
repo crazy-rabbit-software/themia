@@ -140,8 +140,9 @@ public static class HeadForms
     /// <param name="parts">The kind's parts, without the gap they bring to a phrase before them; 0: none.</param>
     /// <param name="figure">Whether the last wording is the phrase's figure and the kind has no button of its own.</param>
     /// <param name="left">[S-22485] A button of the kind's own has left: the phrase, which leaves before it, stays gone.</param>
+    /// <param name="lasts">[S-23965] The figure is what the bar is there for: the search, the chevron and the title all leave before it.</param>
     /// <param name="let">[S-22486] It left a line whose name gives way first: the search, the chevron and the mark, which leave before it, stay gone too.</param>
-    public static HeadSaid Say(double room, double title, double shorter, double parts, double search, double chevron, IReadOnlyList<double> phrase, bool figure, bool lead = false, double more = 0, bool left = false, bool let = false)
+    public static HeadSaid Say(double room, double title, double shorter, double parts, double search, double chevron, IReadOnlyList<double> phrase, bool figure, bool lead = false, double more = 0, bool left = false, bool let = false, bool lasts = false)
     {
         ArgumentNullException.ThrowIfNull(phrase);
         if (let)
@@ -160,7 +161,8 @@ public static class HeadForms
         double Needs(int wording) => held + buttons + (wording < 0 ? 0 : PhraseGap + phrase[wording] + (buttons > 0 && parts <= 0 ? PhraseEnd : 0));
 
         // Every button, beside the fullest wording that has the room, or beside none.
-        var outlasts = figure && last >= 0 && buttons <= 0;
+        lasts &= figure && last >= 0;
+        var outlasts = figure && last >= 0 && (buttons <= 0 || lasts);
         foreach (var wording in Enumerable.Range(0, last + 1).Concat(outlasts ? [] : [-1]))
         {
             var whole = mark + title + Needs(wording);
@@ -173,6 +175,13 @@ public static class HeadForms
             }
         }
 
+        // [S-23965] The buttons leave, and with them every wording but the least: what left stays gone in a narrower bar.
+        if (lasts && buttons > 0)
+        {
+            var least = Say(room, title, shorter, parts, 0, 0, [phrase[last]], figure, lead, lasts: true);
+            return least with { Phrase = least.Phrase < 0 ? -1 : last, Spare = 0 };
+        }
+
         if (outlasts)
         {
             var beside = room - Needs(last);
@@ -182,6 +191,11 @@ public static class HeadForms
             {
                 return new HeadSaid(plain with { Type = name <= beside + LayoutMath.Tolerance ? natural : TypeIn(beside, name) }, last, named, false, false, 0);
             }
+        }
+
+        if (lasts && Holds(Needs(last) - PhraseGap))
+        {
+            return new HeadSaid(plain with { Title = false }, last, false, false, false, 0);
         }
 
         if (Holds(mark + title + held + chevron))

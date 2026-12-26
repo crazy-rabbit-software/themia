@@ -203,11 +203,15 @@ public sealed class StockFactsTests
     }
 
     [Fact]
-    public void S21108_the_title_bar_says_price_worth_and_change_then_less_and_no_text_moves_with_the_value()
+    public void S21108_S23960_the_title_bar_says_the_change_then_the_price_with_its_currency_then_less_and_no_text_moves_with_the_value()
     {
         static string[] Said(MeterFacts facts) => [.. MeterLayout.Overview(facts).Words.Select(w => string.Concat(w.Select(r => r.Text)).Trim())];
         var owned = new StockConfig { SharesOwned = 10 };
-        Assert.Equal(["418.62   4,186.20  +1.51%", "4,186.20  +1.51%", "4,186  +1.51%", "4,186.20", "4,186"], Said(Of(Quote(), owned)));
+        Assert.Equal(["+1.51%   418.62   4,186.20 USD", "+1.51%   4,186.20 USD", "+1.51%   4,186 USD", "4,186.20 USD", "4,186 USD"], Said(Of(Quote(), owned)));
+
+        // The change alone stands after the name: a wording without it has nothing there.
+        Assert.Equal([1, 1, 1, 0, 0], MeterLayout.Overview(Of(Quote(), owned)).Words.Select(w => w.Count(r => r.AfterName)));
+        Assert.All(MeterLayout.Overview(Of(Quote(), owned)).Words.SelectMany(w => w).Where(r => r.AfterName), r => Assert.Equal("+1.51%", r.Text));
 
         // The widest of every wording is the same for another price and change of as many digits.
         Assert.Equal(Said(MeterLayout.Widest(Of(Quote(), owned))), Said(MeterLayout.Widest(Of(Quote(-0.2, price: 401.11), owned))));

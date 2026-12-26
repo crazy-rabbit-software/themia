@@ -94,8 +94,9 @@ Themia.exe --check family <out.json> [--theme light|dark] [--kinds a,b]   # the 
 Themia.exe --check switch <rounds> <out.txt> --times   # how long a view switch takes, press to first frame to rest, and what each stage costs [S-23500]
 python scripts/own-desktop.py <log> <timeout s> Themia.exe --check full-screen <out.txt>   # the pause during full-screen apps: a real host, two
            # stand-in displays, another process's windows going full screen over them, PASS or FAIL [S-23644]
-Themia.exe --check layout-cycle <out.txt> [--part known|kinds|mixed|gallery|rescue] [--scale 1.5] [--seconds n] [--seed n] [--kinds a,b] [--shard i/n]
-           # no layout goes round without end: cards at every size, state and scale, and the gallery in use; a finding names its seed [S-23861]; rescue: one put
+Themia.exe --check layout-cycle <out.txt> [--part known|kinds|mixed|gallery|switch|rescue] [--scale 1.5] [--seconds n] [--seed n] [--kinds a,b] [--shard i/n]
+           # no layout goes round without end: cards at every size, state and scale, and the gallery in use; a finding names its seed [S-23861];
+           # switch: from Add widget to Add icon and back, on a real surface too [S-23950]; rescue: one put
            # there on purpose stops its widget alone [S-23862], and one in the frame itself is noticed [S-23863]
 Themia.exe --check resources <out.txt> [--part rest|edit|switch|gallery|cpu] [--covered|--away]   # memory by owner, processor time and
            # wake-ups of two full 4K desktops, against budgets on the published build (publish.ps1 first), about a minute a part [S-23900]
@@ -103,9 +104,10 @@ Themia.exe --check switch|startup|drop|ui-bench|clock-style|desktop-items|deskto
 Themia.exe --render gallery <outDir> [--theme light|dark] [--category Id] [--edit] [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100]
            # the widget gallery: every tab, searches, a widget clicked, several picked, a drag; the icon gallery (-icons*)
            # under way; --displays small monitors after it (three tabs, a search, a focus) [S-14917] [S-16410] [S-16564]
-Themia.exe --check gallery <out.txt> [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100]   # under the bar (its beak), the head,
+Themia.exe --check gallery <out.txt> [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100] [--times]   # under the bar (its beak), the head,
            # column bentos (no hole, feet, titles), search (first 8, keystroke ms), a click (picks only), the icon gallery's two tabs, keys, quick
            # settings' two sizes, drag and drop (no jump, whole cells, settings open), each display of --displays; PASS or FAIL
+           # --times instead: how long both galleries and every tab take to open, first and again, and what stays once closed [S-23864] [S-23865]
 Any render: [--lang <code>]   # any of the forty (en, de, … zh-Hant, … my)
            [--icon-census]   # beside each PNG <png>.icons.json: every icon drawn and its box; then
            # python scripts/icon-clip-check.py <dir> names each icon cut by its box, measured on the PNG [S-2377]

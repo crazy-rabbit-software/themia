@@ -495,8 +495,8 @@ internal sealed partial class AppHost
                 DesktopMenuCommand.Personalise => new(Glyphs.Personalize, Str.Desktop_Menu_Personalise.Text(), Run),
                 // Windows Terminal's own icon, as Explorer's line has it; the glyph until it is read, or for a Terminal the shell does not list.
                 DesktopMenuCommand.OpenInTerminal => new(Glyphs.Terminal, Str.Desktop_Menu_OpenInTerminal.Text(), Run, IconFile: ShellFileOps.TerminalAppItem),
-                // [S-65] Edit mode, a toggle line as Windows' View toggles: unchecked, the desktop being locked.
-                DesktopMenuCommand.EditMode => new(Glyphs.Edit, Str.Shell_Menu_EditMode.Text(), Run, Checked: false),
+                // [S-65] [S-23970] Edit mode, a command under its pencil.
+                DesktopMenuCommand.EditMode => new(Glyphs.Edit, Str.Shell_Menu_EditMode.Text(), Run),
                 DesktopMenuCommand.AddWidget => new(Glyphs.Apps, Str.Shell_Toolbar_AddWidget.Text(), Run),
                 DesktopMenuCommand.ShowMoreOptions => new(Glyphs.OpenExternal, Str.WidgetsB_Folder_MoreOptions.Text(), Run, Shortcut: KeyChord.Shift(ChordKey.F10)),
 

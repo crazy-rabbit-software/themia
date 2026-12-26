@@ -1296,9 +1296,20 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   (`WidgetGallery.Scroll`, `MaxScroll`): the **wheel** over the well by 8 rows a notch, **Page Up/Down** by a page (the
   view less a step), **Home** and **End** to its top and its foot, and the well's **scroll bar** (there while it scrolls)
   by its thumb. It moves by whole cells, so a card stands on the desktop's cells wherever it is scrolled to; a card that
-  runs under the well's rim is cut by it. Every piece of the sheet is built when it is shown: scrolling moves cards and
-  builds none. Built afresh each time the gallery opens ([S-1109]), laid again only when the display's size, scale or work
-  area changed.
+  runs under the well's rim is cut by it. Every piece of the sheet is built when it is shown, over the next frames ([S-23864]):
+  scrolling moves cards and builds none. Laid again only when the display's size, scale or work area changed.
+- **[S-23864]** **Add widget and Add icon answer the press with the next frame** (owner, 2026-12-25: *"when i click add widget or add
+  icon it takes a long time to load"*). The window, its tabs and the titles are drawn first; every frame after that builds as many cards
+  as 10 ms hold, at least one, those in sight first, by the view switch's own loop (`FrameBuild`, [S-23502]); each is laid as it is built
+  and fades in with its sample, never a stand-in for it. A tab and a search the same. The icon gallery draws every icon's box at once and
+  their pictures the same way, from what the drives, devices and networks were last read to be: it waits for no list and follows them as
+  they come. A drag off the gallery has the rest built first. `--check gallery <out.txt> --times` says the times, first opening and later,
+  and every tab. Native AOT, 3840x2160, off-screen: Add widget to its first frame 191 ms, now 45; opened again 125, now 10; the UI
+  thread held 172, now 40; everything in sight after 250 ms the first time. The heaviest single cards (Calendar, up to 87 ms) still hold it longer than a slice.
+- **[S-23865]** **A gallery that was open opens again as it was built**: closed, its window is out of the layout and draws nothing; opened again
+  it stands on its first tab, nothing picked or searched. A tab already seen is kept too, at most 60 cards of tabs not shown, the one
+  shown longest ago going first; never Quick settings, whose toggles read this PC. All of it goes two minutes after closing, when edit mode
+  ends, and when the look, the language, the formats or the display changed. Held by `--check gallery <out.txt> --times`.
 - **[S-14914]** **Picking** is edit mode's (`WidgetSelection`, `SelectionRules`, [S-1580]..[S-1593]): a press picks the piece
   alone or keeps a pick that holds it, Ctrl or Shift+press toggles one, a band from empty room picks what it touches (added
   to the pick with Ctrl or Shift), Ctrl+A the sheet's every piece, a press on empty room or Escape lets go; a click (a press
@@ -1583,8 +1594,8 @@ auto for search"). Owning files: Core `Widgets/CuratedLayout.cs` (the model), `C
   (`CuratedBento.FirstFree`). Laid, a tab is tiles that know their slot (column, section, place) and its sections' areas.
 - **[S-16744]** **Columns scroll, never shrink or stack**: on a narrower view the columns stay on their line at their widths
   and the well scrolls across ([S-17161]); the owner's "Columns shrink, then stack" of the first build was replaced 2026-11-23.
-- **[S-16745]** **The editor** (Debug builds only, `WidgetGalleryView.Editor.cs` compiled under `DEBUG` alone: the Store's
-  Release app has no trace of it): the head's pencil, "Edit gallery", turns it on for the tab shown (a search is emptied and
+- **[S-16745]** **The editor** (Debug builds and the owner's own, [S-24000]; `WidgetGalleryView.Editor.cs` compiled under `GALLERY_EDITOR`
+  alone: the Store's app has no trace of it): the head's pencil, "Edit gallery", turns it on for the tab shown (a search is emptied and
   greyed, Not on view left; a tab with no file begins as its automatic bento), "Done editing" off. On: each column its dashed
   outline and a band of tools (its width in blocks, Add section, Remove column, [S-17163]), its right edge a strip dragged to
   set its width in whole blocks; each section its heading line, titled or not: the title
@@ -1597,6 +1608,9 @@ auto for search"). Owning files: Core `Widgets/CuratedLayout.cs` (the model), `C
   Delete removes the picked widgets. Ctrl+Z and Ctrl+Y step the session's edits (every tab's), the head's Undo and Redo too; the
   head says how many tabs are not saved; Save writes them. The session's layouts stand in for the build's files until the next
   build.
+- **[S-24000]** **The owner's own build** (owner, 2026-12-26: "as a default here start themia in gallery edit mode"): `publish.ps1 -GalleryEditor` makes the
+  Release build with the gallery's editor in it, writing into the checkout it was published from; started with `--autostart --edit-gallery`
+  it goes into edit mode with the gallery open and being edited, on the main display. No other start does, nor one after a freeze ([S-23863]). The Store's package never has it.
 - **[S-16746]** **The files** (`CuratedLayouts`): one a tab, `src/Themia.Core/Widgets/GalleryLayouts/<tab>.json` (the tab's id in
   camelCase), embedded in Core and read where a gallery opens; checked where read: a pick the build lacks, a preset or style its
   kind lacks dropped loudly (logged), a size outside 1..400 cells held to it, a column's width missing or outside 1..400 blocks

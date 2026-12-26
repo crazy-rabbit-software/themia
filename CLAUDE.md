@@ -23,7 +23,7 @@ python scripts/test.py                 # the test classes a change touches, each
 python scripts/test.py --all           # every test
 python scripts/test.py --spec 1480     # or --filter Clock
 powershell -ExecutionPolicy Bypass -File scripts/new-module.ps1 -Kind widget -Name <Name> -Label "<English name>"
-powershell -ExecutionPolicy Bypass -File scripts/publish.ps1      # Native AOT, unpackaged (-Run to start it)
+powershell -ExecutionPolicy Bypass -File scripts/publish.ps1      # Native AOT, unpackaged (-Run to start it; -GalleryEditor: the owner's copy, [S-24000])
 powershell -ExecutionPolicy Bypass -File scripts/package.ps1      # unsigned Store .msixupload
 ```
 

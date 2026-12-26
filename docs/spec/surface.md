@@ -1124,7 +1124,7 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   follows the pointer to be placed, [S-1587]) and **Select
   all** ([S-1582], off with no widget); then the ways into the bar's menus in the bar's order,
   **Display** and **View**, with the bar's Settings (each opened under its button on that display, [S-3540],
-  [S-3534]); and Edit mode, checked ([S-65]). Snap is not here: it is the bar's alone ([S-3516]). Outside edit
+  [S-3534]); and Edit mode, which leaves it ([S-65]). Snap is not here: it is the bar's alone ([S-3516]). Outside edit
   mode empty surface is click-through; while placing, the right-click cancels the placement and opens
   nothing.
 - **[S-1745]** In edit mode a press on a card that travels half a grid cell or more (`CardGestures.MovesInEdit`, [S-23754])
@@ -1164,12 +1164,15 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   round right to left. The view drop-down's New view / Duplicate use the same pictures.
 - **[S-12952]** **One leading column** (owner, 2026-11-17: "there is one column too much on the left side in the
   context menu"): every Themia menu has one leading slot, as Windows 11's desktop menu. A line shows its icon there; a
-  toggle (Edit mode) shows the check in that same slot while on and nothing while off (its own glyph is
+  toggle shows the check in that same slot while on and nothing while off (its own glyph is
   not drawn, as Explorer's View › Auto arrange icons); the chosen line of a set (View › sizes, Sort by) shows the dot
   (`MenuMarks.Slot`). `ItemMenu` builds plain items only: never a `ToggleMenuFlyoutItem`, `RadioMenuFlyoutItem` or
   `AppBarToggleButton`, each of which makes WinUI reserve a check column beside the icons. The view bar's select menu
   too (2026-11-17): the shown view's line shows the dot in the slot where every other view shows its mark (`ViewBar.ViewMenu`);
   no file is excepted. Tests `ContextMenuTests.S12952_`; `--render menu` and `--render viewbar` draw them.
+- **[S-23970]** **Edit mode keeps its icon** (owner, 2026-12-25: "edit mode in context menu should also get an icon"): the line **Edit mode**
+  ([S-65]) is an ordinary command, its pencil in the slot in every right-click menu, edit mode on or off, and carries no check: that edit
+  mode is on is plain from the screen. Test `ContextMenuTests.S23970_`; `--check menus` wants the pencil on each.
 - **[S-1755]** The pictures are Windows', never shipped with Themia: the standard-contrast `theme-light` /
   `theme-dark` SVGs under `%WINDIR%\SystemApps\MicrosoftWindows.Client.FileExp_cw5n1h2txyewy\FileExplorerExtensions\Assets\images`,
   one file per picture (`MenuArtRules.FileName`), each read once per theme and kept. A Windows without

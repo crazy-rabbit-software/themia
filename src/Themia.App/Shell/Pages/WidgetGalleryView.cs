@@ -106,7 +106,12 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
     /// <summary>[S-16401] [S-16402] The head: the categories' tabs, the search box at its end.</summary>
     private readonly Grid _head = new();
-    private readonly StackPanel _tabs = new() { Orientation = Orientation.Horizontal, Spacing = P.TabGap };
+
+    /// <summary>
+    /// [S-23950] The tabs, as wide as they are and never as wide as their line: the search and the hint are given what the tabs leave
+    /// (<see cref="ShareHead"/>), and a strip stretched over what those two leave asked for the next share by it, without end.
+    /// </summary>
+    private readonly StackPanel _tabs = new() { Orientation = Orientation.Horizontal, Spacing = P.TabGap, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly SearchBox _search;
 
     /// <summary>[S-16566] The tabs' line, scrolled across only when the tabs alone do not fit.</summary>
@@ -342,7 +347,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _input.PointerCaptureLost += (_, _) =>
         {
             EndPress();
-#if DEBUG
+#if GALLERY_EDITOR
             EditLost();
 #endif
         };
@@ -353,7 +358,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
         AutomationProperties.SetName(this, (ForIcons ? Str.IconGallery_Add : Str.WidgetGallery_Entry).Text());
-#if DEBUG
+#if GALLERY_EDITOR
         BuildEditor();
 #endif
     }
@@ -520,6 +525,12 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             return;
         }
 
+        if (!same || frame.View != _view)
+        {
+            // [S-23865] Built for another display's cells: nothing kept fits these.
+            Trim(0);
+        }
+
         _view = frame.View;
         _sizes = null;
         SetBox(_iconRoom, frame.Well);
@@ -534,7 +545,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
         else
         {
-            Present(_base, Lay(_base));
+            Present(_base);
         }
     }
 
@@ -561,7 +572,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _sizes = null;
         if (_base is { } shown && _metrics.IsUsable)
         {
-            Present(shown, Lay(shown));
+            Present(shown);
         }
     }
 
@@ -602,7 +613,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
         var line = _line - (ForIcons ? 0 : (2 * G.GroundHalf) + (2 * FamilyShape.Hairline) + G.Pad);
-#if DEBUG
+#if GALLERY_EDITOR
         TabsFitAsShipped = tabs + G.Pad + G.SearchLeast <= line;
         line -= EditorRoom();
 #endif
@@ -632,7 +643,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// <summary>[S-16566] Whether every tab is in sight (the line does not scroll), for a check.</summary>
     internal bool AllTabsShown => _tabScroll is { } scroll && scroll.ScrollableWidth <= 0.5;
 
-#if DEBUG
+#if GALLERY_EDITOR
     /// <summary>[S-16566] Whether every tab fits the line without the Debug build's own buttons in it (Edit), for a check.</summary>
     internal bool TabsFitAsShipped { get; private set; }
 #endif
@@ -686,7 +697,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _base = _categories[_at];
         _scroll = 0;
         _scrollX = 0;
-        Present(_base, Lay(_base));
+        Present(_base);
     }
 
     /// <summary>[S-16401] A category's bento (its tab).</summary>
@@ -733,7 +744,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
         SyncIconTabs();
-#if DEBUG
+#if GALLERY_EDITOR
         PlaceEditor();
 #endif
     }
@@ -836,7 +847,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _base = WidgetGallery.Find(_page, _categories, _search.Text) ?? _categories[Math.Clamp(_at, 0, _categories.Count - 1)];
         _scroll = 0;
         _scrollX = 0;
-        Present(_base, Lay(_base));
+        Present(_base);
     }
 
     /// <summary>
@@ -864,7 +875,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             return null;
         }
 
-#if DEBUG
+#if GALLERY_EDITOR
         // [S-16745] What the owner's editor changed this session stands in for the build's file.
         if (EditedLayouts.TryGetValue(content.Id, out var edited))
         {
@@ -883,7 +894,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// <summary>[S-16740] Whether the tab shown is a curated one (its sheet the owner's layout).</summary>
     internal bool ShowsCurated => _base is { } shown && !Searching && CuratedOf(shown) is not null;
 
-#if !DEBUG
+#if !GALLERY_EDITOR
     /// <summary>[S-16745] The owner's editor is Debug's alone: never on in this build.</summary>
     private static bool Editing => false;
 
@@ -895,12 +906,12 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     internal TimeSpan LastLay { get; private set; }
 
     /// <summary>
-    /// [S-14912] [S-16721] [S-16725] Stand <paramref name="content"/>, laid as <paramref name="sheet"/>, on the display's
+    /// [S-14912] [S-16721] [S-16725] Stand <paramref name="content"/>, laid as <paramref name="sheet"/> (null: as it is laid here), on the display's
     /// cells, scrolled as it stands, nothing picked: the cards shown before fade out and the new ones fade in (a tab or a
-    /// search changed), each under its title, or a section's under its heading. Every piece is built, the ones under the
-    /// well's foot too: scrolling moves cards, it builds none.
+    /// search changed), each under its title, or a section's under its heading. Every piece is built, over the next frames
+    /// ([S-23864]), the ones under the well's foot too: scrolling moves cards, it builds none; a tab built before stands at once ([S-23865]).
     /// </summary>
-    private void Present(GalleryCategory content, GallerySheet sheet)
+    private void Present(GalleryCategory content, GallerySheet? sheet = null)
     {
         if (_disposed || !_metrics.IsUsable)
         {
@@ -908,15 +919,31 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
         Settle();
-        var leaving = _cards.Cast<FrameworkElement>().Concat(_labels.Select(l => l.Label)).ToList();
-        _cards.Clear();
-        _labels.Clear();
+        var leaving = Leave();
         _marks.Frame.Hide();
         _selection.Clear();
         _selected.Clear();
-        _placed.Clear();
         _cursor = null;
         EndPress();
+
+        if (sheet is null && Taken(content) is { } tab)
+        {
+            Show(tab, leaving);
+            return;
+        }
+
+        sheet ??= Lay(content);
+        if (_categories.Any(c => ReferenceEquals(c, content)))
+        {
+            // Laid by hand or anew, what was kept of it is no longer it.
+            _shown = (content.Id, Ground);
+            foreach (var stale in _kept.Where(t => t.Id == content.Id && (t.Ground == Ground || Editing)).ToList())
+            {
+                _kept.Remove(stale);
+                _kept.Insert(0, stale);
+                Trim(KeptCards - stale.Cards.Count);
+            }
+        }
 
         var (cols, rows) = GridGeometry.GridDims(_metrics);
         _laid = sheet;
@@ -993,38 +1020,65 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
         _screen = view;
-        var fresh = new List<WidgetCard>();
-        foreach (var widget in made)
-        {
-            try
-            {
-                var cell = GridGeometry.PaintedCell(widget.Rect, _metrics, _raster);
-                var card = new WidgetCard(_host, widget) { Width = cell.Width, Height = cell.Height };
-                card.SetLiveRect(widget.Rect);
-                card.ApplyEditMode(false);
-                card.ApplyContentScale(_contentScale);
-                Canvas.SetLeft(card, cell.X);
-                Canvas.SetTop(card, cell.Y);
-                _cardLayer.Children.Add(card);
-                _marks.Add(card);
-                _cards.Add(card);
-                fresh.Add(card);
-            }
-            catch (Exception ex)
-            {
-                Log.Warn(Scope, $"the gallery's {widget.Kind} card could not be built; the sheet shows the rest", ex);
-            }
-        }
-
         foreach (var (label, box) in _labels)
         {
             PlaceLabel(label, box);
             _cardLayer.Children.Add(label);
         }
 
-        // [S-2240] [S-17223] Cards that touch are one panel: a ready-made group's own, a curated group of touching widgets; pieces
-        // a cell apart never join.
-        WidgetCard.Join(_cards, _metrics, _raster, editMode: false, _ => 0);
+        ShowTabs();
+        ShowScroll();
+        Sync();
+        BuildCards(made);
+
+        // [S-16745] An edit shows at once: nothing fades while the owner works.
+        Animate(leaving, [.. _labels.Select(l => l.Label)], fade: !Editing);
+        if (Editing)
+        {
+            FinishBuild();
+        }
+
+#if GALLERY_EDITOR
+        PlaceEditor();
+#endif
+        Trim();
+    }
+
+    /// <summary>[S-23865] A tab built before, shown again from its top.</summary>
+    private void Show(KeptTab tab, List<FrameworkElement> leaving)
+    {
+        _shown = (tab.Id, tab.Ground);
+        _cards.AddRange(tab.Cards);
+        _labels.AddRange(tab.Labels);
+        foreach (var (id, at) in tab.Placed)
+        {
+            _placed[id] = at;
+        }
+
+        _laid = tab.Sheet;
+        _screen = tab.Screen;
+        _scroll = Math.Clamp(_scroll, 0, MostScroll);
+        _scrollX = Math.Clamp(_scrollX, 0, MostScrollAcross);
+        StandCards();
+        List<FrameworkElement> coming = [.. _cards, .. _labels.Select(l => l.Label)];
+        foreach (var element in coming)
+        {
+            element.Visibility = Visibility.Visible;
+        }
+
+        ShowTabs();
+        ShowScroll();
+        Sync();
+        Animate([.. leaving.Except(coming)], coming);
+#if GALLERY_EDITOR
+        PlaceEditor();
+#endif
+        Trim();
+    }
+
+    /// <summary>[S-16401] The chosen tab lit; none while a search shows its finds.</summary>
+    private void ShowTabs()
+    {
         for (var i = 0; i < _tabs.Children.Count; i++)
         {
             var tab = (PageTabButton)_tabs.Children[i];
@@ -1036,26 +1090,6 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
                 tab.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
             }
         }
-
-        ShowScroll();
-        Sync();
-        if (Editing)
-        {
-            // [S-16745] An edit shows at once: nothing fades while the owner works.
-            Animate(leaving, [], fade: false);
-        }
-        else
-        {
-            Animate(leaving, [.. fresh.Cast<FrameworkElement>().Concat(_labels.Select(l => l.Label))]);
-        }
-
-#if DEBUG
-        PlaceEditor();
-#endif
-
-        // [S-16724] A quick toggle shows this PC's own state, as a placed card does: no sample over it.
-        var samples = fresh.Where(c => !Live(c)).ToList();
-        _ = SampleCards.ShowAsync(samples, () => _disposed || !samples.TrueForAll(_cards.Contains), Scope);
     }
 
     /// <summary>A widget's box <paramref name="room"/> held to what its sizing takes on this display (whole cells).</summary>
@@ -1180,8 +1214,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     // ---- [S-16406] the fade -------------------------------------------------------------------------------------------
 
     /// <summary>[S-16406] The cards on their way: what fades in or out, and when it began.</summary>
-    private readonly List<(FrameworkElement Element, double From, double To, bool Drop)> _tweens = [];
-    private long _began;
+    private readonly List<(FrameworkElement Element, double From, double To, bool Drop, long Began)> _tweens = [];
     private bool _ticking;
 
     /// <summary>
@@ -1201,18 +1234,18 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             return;
         }
 
+        var now = Stopwatch.GetTimestamp();
         foreach (var gone in leaving)
         {
-            _tweens.Add((gone, gone.Opacity, 0, true));
+            _tweens.Add((gone, gone.Opacity, 0, true, now));
         }
 
         foreach (var card in coming)
         {
             card.Opacity = 0;
-            _tweens.Add((card, 0, 1, false));
+            _tweens.Add((card, 0, 1, false, now));
         }
 
-        _began = Stopwatch.GetTimestamp();
         if (!_ticking && _tweens.Count > 0)
         {
             _ticking = true;
@@ -1222,16 +1255,16 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
     private void OnFrame(object? sender, object e)
     {
-        var ms = Stopwatch.GetElapsedTime(_began).TotalMilliseconds;
-        if (_disposed || PageReveal.Done(ms))
+        // [S-23864] Each since its own beginning: the cards of a later frame come later. The newest are at the end.
+        if (_disposed || _tweens.Count == 0 || PageReveal.Done(Stopwatch.GetElapsedTime(_tweens[^1].Began).TotalMilliseconds))
         {
             Settle();
             return;
         }
 
-        foreach (var (element, from, to, _) in _tweens)
+        foreach (var (element, from, to, _, began) in _tweens)
         {
-            element.Opacity = PageReveal.Glide(from, to, ms);
+            element.Opacity = PageReveal.Glide(from, to, Stopwatch.GetElapsedTime(began).TotalMilliseconds);
         }
     }
 
@@ -1244,7 +1277,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             _ticking = false;
         }
 
-        foreach (var (element, _, to, drop) in _tweens)
+        foreach (var (element, _, to, drop, _) in _tweens)
         {
             if (drop)
             {
@@ -1260,12 +1293,43 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
     private void LetGo(FrameworkElement element)
     {
+        // [S-23865] Of a tab that is kept: out of the layout, as it is.
+        if (_kept.Exists(t => t.Cards.Exists(c => ReferenceEquals(c, element)) || t.Labels.Exists(l => ReferenceEquals(l.Label, element))))
+        {
+            element.Visibility = Visibility.Collapsed;
+            element.Opacity = 1;
+            return;
+        }
+
         if (element is WidgetCard card)
         {
             card.Detach();
         }
 
         _cardLayer.Children.Remove(element);
+    }
+
+    /// <summary>Every widget and title of the sheet on its cells as it stands scrolled, those whose card is still to come too.</summary>
+    private void StandCards()
+    {
+        foreach (var widget in _screen.Widgets)
+        {
+            if (_placed.TryGetValue(widget.Id, out var at))
+            {
+                widget.Rect = RectOf(at.Box);
+            }
+        }
+
+        foreach (var card in _cards)
+        {
+            card.SetLiveRect(card.Model.Rect);
+            card.FollowMove(GridGeometry.PaintedCell(card.Model.Rect, _metrics, _raster));
+        }
+
+        foreach (var (label, box) in _labels)
+        {
+            PlaceLabel(label, box);
+        }
     }
 
     // ---- [S-14913] scrolling --------------------------------------------------------------------------------------------
@@ -1296,28 +1360,12 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         Settle();
         _scroll = to;
         _scrollX = across;
-        foreach (var card in _cards)
-        {
-            if (!_placed.TryGetValue(card.Model.Id, out var at))
-            {
-                continue;
-            }
-
-            var rect = RectOf(at.Box);
-            card.Model.Rect = rect;
-            card.SetLiveRect(rect);
-            card.FollowMove(GridGeometry.PaintedCell(rect, _metrics, _raster));
-        }
-
-        foreach (var (label, box) in _labels)
-        {
-            PlaceLabel(label, box);
-        }
-
+        StandCards();
+        SightFirst();
         EndPress();
         ShowScroll();
         Sync();
-#if DEBUG
+#if GALLERY_EDITOR
         PlaceEditor();
 #endif
     }
@@ -1383,7 +1431,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             }
         }
 
-#if DEBUG
+#if GALLERY_EDITOR
         if (EditKey(key, ctrl) is { } edited)
         {
             return edited;
@@ -1500,6 +1548,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     public void BeginFollow(IReadOnlyList<string> ids)
     {
         ArgumentNullException.ThrowIfNull(ids);
+        FinishBuild();
         Settle();
         _following = [.. ids.Select(CardOf).OfType<WidgetCard>()];
         IsHitTestVisible = false;
@@ -1582,7 +1631,10 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
         _disposed = true;
+        _build?.Drop();
+        EndBuilding();
         Settle();
+        Trim(0);
         _wallpaperLoad?.Cancel();
         _wallpaperLoad?.Dispose();
         _wallpaperLoad = null;
@@ -1608,7 +1660,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// </summary>
     private void OnBackdrop()
     {
-        foreach (var card in _cards)
+        foreach (var card in _cards.Concat(_kept.SelectMany(t => t.Cards)))
         {
             card.ApplyDesign();
         }
@@ -1721,7 +1773,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
     private void OnMoved(object sender, PointerRoutedEventArgs e)
     {
-#if DEBUG
+#if GALLERY_EDITOR
         if (EditMoved(e))
         {
             return;
@@ -1804,7 +1856,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
     private void OnReleased(object sender, PointerRoutedEventArgs e)
     {
-#if DEBUG
+#if GALLERY_EDITOR
         if (EditReleased(e))
         {
             return;
@@ -1969,7 +2021,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             _marks.Frame.Hide();
         }
 
-#if DEBUG
+#if GALLERY_EDITOR
         PlacePickGrip();
 #endif
     }
