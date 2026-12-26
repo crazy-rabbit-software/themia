@@ -43,6 +43,7 @@ internal static partial class RenderCommands
         EditBarRender.Command,
         EditBarRender.Typing,
         RefreshCheck.Command,
+        FileQueryCheck.Command,
         IconPickerRender.Command,
         ViewBarRender.Command,
         MenuRender.Command,
