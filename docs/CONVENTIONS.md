@@ -413,7 +413,7 @@ sections and search); a widget places itself in the tree through its descriptor;
 
 **The icon gallery** ([S-23460]..[S-23463]; owner, 2026-12-25): Add icon opens the same window (`WidgetGalleryView.ForIcons`) on one page
 ([S-24145]), an `IconPageView` of the desktop's own icon views: first the desktop's icons **not on the view**, counted, then a new shortcut and each
-drive, Bluetooth device, saved Wi-Fi network and adapter by itself, the groups side by side and wrapping (`IconOffers.Lay`, [S-24026]; Core's
+drive, Bluetooth device, saved Wi-Fi network and adapter by itself, each type a column under its heading (`IconOffers.Lay`, [S-24150]; Core's
 `IconOffers.ThisPc` over `AppHost.Things`); what the view has is marked. Icons let go anywhere on it leave the view. Its head's switch shows them in each icon layout, a preview only: an icon lands in the desktop's ([S-24040], [S-24041]).
 Desktop icons are never in Add widget (`WidgetDescriptor.IsDesktopIcon`). Renders and checks read
 `SampleThings`, never this PC's names.

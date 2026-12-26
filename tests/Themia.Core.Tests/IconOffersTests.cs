@@ -74,7 +74,7 @@ public sealed class IconOffersTests
         var own = Offers().Where(o => o.Group == IconGroup.CalendarMail).ToList();
         Assert.Equal(["Calendar", "Mail", "Contact"], own.Select(o => o.Name));
         Assert.Equal(["Contact"], own.Where(o => o.Waits).Select(o => o.Name));
-        Assert.Equal("Calendar, mail and contacts", IconOffers.Heading(IconGroup.CalendarMail));
+        Assert.Equal("Calendar, mail and contacts", IconOffers.Heading(IconGroup.CalendarMail, "Home"));
     }
 
     [Fact]
