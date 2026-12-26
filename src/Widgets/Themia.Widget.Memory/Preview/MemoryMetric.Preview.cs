@@ -52,7 +52,7 @@ internal sealed partial class MemoryMetricPart
     /// <summary>The available share after <paramref name="seconds"/>: slow waves that end at <paramref name="now"/>.</summary>
     private static MeterSpan Hour(int seconds, double now)
     {
-        var track = new MeterSpanTrack(MeterTiming.MaxSpanSeconds, 1);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1);
         track.Take([.. Enumerable.Range(1 - seconds, seconds).Select(t => now + (0.05 * (1 - Math.Cos(t / 300.0))))], seconds);
         return track.Read();
     }

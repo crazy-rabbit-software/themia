@@ -539,7 +539,7 @@ internal static class WidgetRender
 
     /// <summary>
     /// [S-6752] The chart look --chart and --detail ask for, on a graph kind (a type it does not offer is its own, as on load);
-    /// [S-21973] a single metric's --span.
+    /// [S-21973] a single metric's --span in hours, [S-20965] a meter's in seconds.
     /// </summary>
     private static void ChartLook(WidgetConfig config)
     {
@@ -547,6 +547,11 @@ internal static class WidgetRender
         {
             graph.Span = span;
             _ = MetricRules.RepairSpan(graph, config.Kind.ToString());
+        }
+
+        if (_span is { } seconds && config is ITimeSpan meter)
+        {
+            meter.TimeSpanSeconds = seconds == MeterTiming.Automatic ? seconds : MeterTiming.NearestSpan(seconds);
         }
 
         if (config is not IChartLooks looks)

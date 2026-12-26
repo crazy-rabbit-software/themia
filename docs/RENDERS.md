@@ -25,7 +25,7 @@ Themia.exe --render widget <Kind> <out.png> [w h] [--theme light|dark] [--state 
            # and every look token by its key: vibrancy=1,frostSaturation=1.6,innerSurface=vibrant,rowDividers=inset,... [S-2142]
            # --style: any styled kind in one of its styles [S-6006] (Clock: digital|analog|stacked|flip|word|minimal; --state sample fixes 10:42)
            [--chart area|line|bars|candles] [--detail simple|detailed]   # a graph kind in a chart look [S-6752]
-           [--span n]   # a single metric's graph over that many hours; --style gauge on driveFree, driveUsed, batteryHealth [S-21970]
+           [--span n]   # a single metric's graph over that many hours, a meter's over that many seconds (0: Automatic, [S-24221]); --style gauge on driveFree, driveUsed, batteryHealth [S-21970]
            [--layout-json <out.json>]   # every card's item boxes, grid pitch and the ink outside its items [S-12831]
            [--hover fx,fy] [--pressed fx,fy]   # the item or control at that point of every card (fractions) as under the pointer [S-12831]
            # scripts/item-check.py (repeated items, WR-1..WR-6) and scripts/gap-check.py (the bands to the card's edges) judge the kinds
@@ -95,6 +95,7 @@ Themia.exe --check inline <out.txt> [--kinds a,b]   # every widget's inline box 
            # state at min, natural and max: a finding per part that moved, grew or went; FAIL on any [S-13950]
 Themia.exe --check full-view <outDir> --wallpaper <picture>   # a note and a scratchpad full screen: the ground against the card's, PNGs, the text there and back; PASS or FAIL [S-23717]
 Themia.exe --check graph-moves <outDir> [--kinds a,b]   # every graph of a reading of this PC, widgets and icons, update by update: each one moves all of it; PASS or FAIL [S-24120]
+Themia.exe --check spans <outDir> [--kinds a,b]   # every graph of a time the user sets, in every look and size: each time draws another graph; PASS or FAIL [S-24224]
 Themia.exe --check still-text <out.txt>   # a note's text at rest, with the keys in it, typed in and at rest again: no character moves; PASS or FAIL [S-23547]
 Themia.exe --check fill-fit <out.txt> [--scale 1,1.25,1.5,2] [--only <name>]   # every bar, gauge and graph on the pixels at each scale, from 0.5 to 100 %: what
            # is filled inside its track's shape, begun with it and equal to it at 100 %, straight edges on whole pixels, a graph's ends and foot

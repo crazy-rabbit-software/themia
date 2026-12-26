@@ -51,7 +51,7 @@ public sealed class SharedSettingsTests
         ["refresh/feeds"] = ["rss"],
         ["refresh/accounts"] = ["calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "desktopItem", "email", "meeting", "tasks"],
         // [S-21973] Every one-fact kind whose service sends it by the hour.
-        ["metricSpan"] = ["airIndex", "airOzone", "airPm10", "airPm25", "airUv", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
+        ["metricSpan"] = ["airOzone", "airPm10", "airPm25", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherWind"],
         // [S-22966] Every kind that draws a graph.
         ["chartType"] = ["airOzone", "airPm10", "airPm25", "battery", "batteryStatus", "batteryTime", "cpu", "disk", "diskRead", "diskWrite", "gpu", "memory", "network", "networkAdapters", "networkDownload", "networkReceived", "networkSent", "networkUpload", "ping", "pingAverage", "pingJitter", "pingMaximum", "pingMinimum", "rainNextHour", "stock", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherNow", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherWind"],
         // [S-20965] The meters on the shared card.
@@ -73,7 +73,7 @@ public sealed class SharedSettingsTests
         ["drive"] = c => ((IDriveChoice)c).Drive = "Q:\\",
         ["day"] = c => ((IDayChoice)c).Day = 5,
         ["networkAdapter"] = c => (((IHoldsAdapter)c).Adapter, ((IHoldsAdapter)c).AdapterName) = ("{11111111-2222-3333-4444-555555555555}", "Ethernet"),
-        ["timeSpan"] = c => ((ITimeSpan)c).SpanSeconds = 300,
+        ["timeSpan"] = c => ((ITimeSpan)c).TimeSpanSeconds = 300,
         ["pingHost"] = c => ((IPingHost)c).Host = "example.org",
         ["gpuAdapter"] = c => ((IGpuAdapter)c).Adapter = 3,
         ["audioOutput"] = c => (((IAudioOutput)c).DeviceId, ((IAudioOutput)c).DeviceName) = ("device-1", "Headphones"),

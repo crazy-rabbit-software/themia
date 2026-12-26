@@ -115,11 +115,9 @@ internal sealed partial class AirUvView : MetricView
         }
 
         PresentFault(FetchStatus.Ok, Refresh);
-        var hours = Kind.Hours ?? MetricHours.Weather;
         var record = new AirUvRecord(reading, Reach.Context ? _hours.Held?.Value : null, _clock(), TimeZoneInfo.Local)
         {
             ReadAt = held.At,
-            Span = hours.Of(_config.Span),
             Stale = OnlineParts.Since(held),
         };
         Present(record.Card() is { } card ? card with { Where = _config.PlaceLabel } : Unread(OnlineParts.Caption(FetchStatus.Empty)));

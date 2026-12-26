@@ -45,7 +45,7 @@ internal sealed partial class BatteryMetricPart
     private static MeterSpan Hour(double now, double rises, int minutes)
     {
         const int Every = 10;
-        var track = new MeterSpanTrack(MeterTiming.MaxSpanSeconds, Every);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, Every);
         var count = minutes * 60 / Every;
         var values = Enumerable.Range(1, count).Select(i => Math.Round(now - (rises * (1 - ((double)i / count))), 2)).ToArray();
         track.Take(values, values.Length);

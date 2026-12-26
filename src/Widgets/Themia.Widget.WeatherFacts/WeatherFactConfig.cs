@@ -8,11 +8,10 @@ using Themia.Sdk.Kit;
 namespace Themia.Widget.WeatherFacts;
 
 /// <summary>
-/// [S-13900] [S-13903] What one weather fact card remembers: its place (the weather family's, [S-2840]) and the span of its graph
-/// ([S-21973]); its fact is its kind's. It reads the same weather feed as the reading (<c>weatherNow</c>): every card at one
+/// [S-13900] [S-13903] What one weather fact card remembers: its place (the weather family's, [S-2840]); its fact is its kind's. It reads the same weather feed as the reading (<c>weatherNow</c>): every card at one
 /// place is one request ([S-2663]).
 /// </summary>
-public abstract class WeatherFactConfig(WeatherFactKind fact) : WeatherConfig, IInterests, IMetricSpan, IDayChoice
+public abstract class WeatherFactConfig(WeatherFactKind fact) : WeatherConfig, IInterests, IMetric, IDayChoice
 {
     /// <summary>[S-13900] The one reading its kind shows.</summary>
     [JsonIgnore]
@@ -28,10 +27,6 @@ public abstract class WeatherFactConfig(WeatherFactKind fact) : WeatherConfig, I
 
     [JsonIgnore]
     public override bool ReadsWeather => true;
-
-    /// <inheritdoc />
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public int Span { get; set; }
 
     MetricKind IMetric.Kind => WeatherFactKinds.Of(Fact);
 
@@ -56,15 +51,10 @@ public abstract class WeatherFactConfig(WeatherFactKind fact) : WeatherConfig, I
     public HoursInterest? HoursInterest(TimeSpan interval)
         => WeatherFactKinds.Of(Fact).Hours is not null && WebInput.AreCoordinates(Latitude, Longitude) ? new HoursInterest(Latitude!.Value, Longitude!.Value, interval) : null;
 
-    /// <summary>[S-21973] A span its graph does not offer is the nearest it does, loudly; [S-15513] a day past the forecast, or one a fact of the present holds, is today.</summary>
+    /// <summary>[S-15513] A day past the forecast, or one a fact of the present holds, is today.</summary>
     public override IReadOnlyList<string> Repair()
     {
         var notes = new List<string>(base.Repair());
-        if (MetricRules.RepairSpan(this, GetType().Name) is { } span)
-        {
-            notes.Add(span);
-        }
-
         if (Day != 0 && (!TakesDay || Day < 0 || Day >= WeatherReport.ForecastDays))
         {
             notes.Add($"{GetType().Name}: day {Day} is not one it shows; today");
@@ -78,24 +68,30 @@ public abstract class WeatherFactConfig(WeatherFactKind fact) : WeatherConfig, I
     {
         var copy = (WeatherFactConfig)WeatherFactKinds.Of(Fact).Create();
         CopyTo(copy);
-        copy.Span = Span;
         copy.Day = Day;
         return copy;
     }
 }
 
-/// <summary>[S-22966] A kind of the family with a graph over time, and so with a type of it.</summary>
-public abstract class WeatherGraphConfig(WeatherFactKind fact) : WeatherFactConfig(fact), IGraphLook
+/// <summary>[S-22966] A kind of the family with a graph over time, and so with a type of it and [S-21973] the hours it is of.</summary>
+public abstract class WeatherGraphConfig(WeatherFactKind fact) : WeatherFactConfig(fact), IGraphLook, IMetricSpan
 {
+    /// <summary>[S-15513] [S-24223] A day ahead is its own figure: there is no graph of it.</summary>
+    bool IGraphLook.DrawsGraph => Day == 0 || !TakesDay;
+
+    /// <inheritdoc />
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Span { get; set; }
+
     /// <inheritdoc />
     public ChartType Chart { get; set; } = ChartType.Bars;
 
     public override WidgetConfig Clone()
     {
         var copy = (WeatherGraphConfig)base.Clone();
-        copy.Chart = Chart;
+        (copy.Chart, copy.Span) = (Chart, Span);
         return copy;
     }
 
-    public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. ChartLooks.Repair(this, Kind.Value)];
+    public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. ChartLooks.Repair(this, Kind.Value), .. MetricRules.RepairSpan(this, GetType().Name) is { } span ? [span] : Array.Empty<string>()];
 }

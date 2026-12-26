@@ -768,7 +768,8 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
 - **[S-22950]** **A picture in the graph's place** (`MeterFacts.Picture`, `MeterPictures`, drawn by `MeterPiecesView`): what is no history of a load (the hours ahead, a
   place on a scale, a day, a month) stands where a meter's bars, gauge or bar do, in their margins and on every size as they do, whatever the style; so
   WR-176..WR-190 hold for it. An answer in words ("Stops in 45m") says its least one ("45m") before it goes a step down. Tests `MeterPicturesTests.S22950_`.
-- **[S-22951]** **Bars ahead** (`MeterColumns`): a bar a step of time, now the first, over the whole width; where they would be under 5.5 wide with their gap, the nearer half of them.
+- **[S-22951]** **Bars ahead** (`MeterColumns`): a bar a step of time, now the first, over the whole width; where they would be under 5.5 wide with their gap, neighbouring steps share
+  one ([S-24222]).
   Nothing there is a quiet stub, an unknown one a gap. Values that are never near nothing (a temperature, the air's pressure) stand on their own lowest, which keeps
   three tenths of the height, over at least 3 units, so the bars tell them apart and a steady day is level. One that is awaited keeps its place empty
   under a title bar; a card without one says the value until it comes, never nothing. Tests `MeterPicturesTests.S22951_`.
@@ -856,8 +857,21 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   colour's own ground under the whole card (`ColourRole.CriticalGround`, [S-21058], `CautionGround`), with the card's own corners
   (`IWidgetCorners`, [S-11883]) and sides; never
   coloured text on a bare wallpaper. Tests `MeterLayoutTests.S20969_`.
-- **[S-20965]** **Time span** (`ITimeSpan`, `MeterConfig`, `MeterMenuLines.Span`, `SharedSettings.TimeSpan`): 1, 5, 15, 30 or 60 minutes, an
-  hour by default: what the peak, the average, the amount moved and a rate's gauge are of; the bar chart shows the newest updates ([S-22604]). A stored span none of these becomes the nearest, said. Tests `MeterConfigTests.S20965_`.
+- **[S-20965]** **Time span** (`ITimeSpan`, `MeterConfig`, `MeterMenuLines.Span`, `SharedSettings.TimeSpan`): Automatic, or 1, 5, 15, 30 or 60 minutes: the
+  time the graph is of ([S-24221]), and with it the peak and the average on hover. A stored span none of these becomes the nearest, said. Tests `MeterConfigTests.S20965_`.
+- **[S-24221]** **A chosen time is what the graph shows** (`MeterCourse`, `MeterSpan.Covers`; owner, 2026-12-26: "timespan setting in PM10 display does not seem to
+  change anything, fix everywhere"). **Automatic**, the default, is one update, one bar, as many of the newest as have room ([S-22604]), so it moves with every update
+  ([S-24120]); peak and average are then of the last hour. A chosen time is on the graph whole, from side to side: where its updates have no room for a bar each, a bar is a
+  step of several, all of one count, a share's their mean, a rate's and an answer's their highest. A step stands once its last update is in and never changes after ([S-1829]), so
+  such a graph moves on by one bar a step: an hour on a new card every 98 seconds, five minutes every nine. The area and the line are drawn through the same steps. Tests `MeterCourseTests.S24221_`, `MeterConfigTests.S24221_`.
+- **[S-24222]** **All of the hours are on a graph of hours** (`MeterColumns.Joined`, `MeterPictures.Count`): where a bar each has no room, every two, three or more neighbours are one, the
+  highest of them in its colour, or their mean where a value is never near nothing (a temperature, the air's pressure). It drew the nearer half before: two days were the
+  bars of one day on every card under 262 wide, so the Hours setting changed nothing. Tests `MeterPicturesTests.S24222_`.
+- **[S-24223]** **A time is offered only where a graph draws it** (`IGraphLook.DrawsGraph`, `SharedSettings.TimeSpan`, `MetricSpan`): not in a meter's gauge or thick bar, which are of now, not on the UV
+  or the air quality index, whose cards are their scales, and not on a day ahead's precipitation, which is one figure. Stored, it is kept for when the graph is back. Tests
+  `MetricFitTests.S24223_`, `MeterConfigTests.S24221_`.
+- **[S-24224]** **Every time draws another graph**, held over every kind of the catalogue that offers one: `--check spans` puts each on its sample in every style that has the graph, in bars, area and line,
+  with its title bar and without, from 110 x 80 to 620 x 200, on its card and Transparent, and compares the pictures time by time.
 - **[S-21387]** **No answer stands at the chart's foot** (`MeterPlot.Missed`, `MeterSpan.Missed`): an update asked in vain is a Critical bar 2 high
   at the foot; a moment nobody asked in is a gap alone. Tests `MeterSpanTests.S21387_`, `MeterLayoutTests.S21387_`.
 - **[S-21388]** **A state in the narrow form** (`MeterFacts.State`): where the figure says nothing, one word stands under it from 60 x 60
@@ -1017,9 +1031,9 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
 - **[S-21972]** **The styles that went** (thin row, row, tile, graph behind, graph below) load as Card in the box they
   were saved with, logged ([S-21330]); on a kind without a style the key itself, a stored trend and chart type are
   unknown keys, dropped loudly. Tests `MetricFitTests.S21972_`.
-- **[S-21973]** **The hours are a setting** where the service sends a fact by the hour (`MetricKind.Hours`): the weather's Automatic (24 at every size,
+- **[S-21973]** **The hours are a setting** where the service sends a fact by the hour (`MetricKind.Hours`) and a graph draws it ([S-24223]): the weather's Automatic (24 at every size,
   WR-180), 12, 24 or 48; the air's Automatic (24), 24 or 48. One not offered is the nearest, loudly. A shared setting
-  (`SharedSettings.MetricSpan`). Tests `MetricRulesTests.S21973_`, `MetricFitTests.S21973_`.
+  (`SharedSettings.MetricSpan`). Tests `MetricRulesTests.S21973_`, `MetricFitTests.S24223_`.
 - **[S-21974]** **What every record must hold in every box** is one shared check (`tests/Shared/MeterWalk.cs`): the record on the meters' card, from 20 to 800
   both ways, with and without the title bar: every part inside, none on another, whole DIPs (`Holds` at every ten, `Sweep` at the forms' turns for a kind
   of many states, `Same` for two states of one form). A word or a figure that has no shorter form ("Akkubetrieb", an address) is cut in a card

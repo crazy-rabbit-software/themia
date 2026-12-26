@@ -21,6 +21,26 @@ public sealed record MeterColumns(IReadOnlyList<MeterColumn> Bars, double Low, d
     /// <summary>[S-22951] Whether no step of it is known: there is nothing to draw.</summary>
     public bool Empty => !Bars.Any(b => b.Quiet || double.IsFinite(b.Value));
 
+    /// <summary>Whether its values are never near nothing (<see cref="Apart"/>): steps drawn as one are then their mean, else the highest of them.</summary>
+    public bool Floats { get; init; }
+
+    /// <summary>
+    /// [S-24222] The whole time in <paramref name="count"/> bars or fewer: neighbouring steps are one bar where there is no room for a bar each. So a longer
+    /// time is never the same bars as a shorter one, its end left out.
+    /// </summary>
+    public MeterColumns Joined(int count)
+    {
+        var each = (int)Math.Ceiling((double)Bars.Count / Math.Max(1, count));
+        return each < 2 ? this : this with { Bars = [.. Bars.Chunk(each).Select(Join)] };
+    }
+
+    private MeterColumn Join(MeterColumn[] steps)
+    {
+        MeterColumn[] known = [.. steps.Where(s => !s.Quiet && double.IsFinite(s.Value))];
+        return known.Length == 0 ? steps.FirstOrDefault(s => s.Quiet, steps[0])
+            : known.MaxBy(s => s.Value) is var most && Floats ? most with { Value = known.Average(s => s.Value) } : most;
+    }
+
     /// <summary>The place of a graph that is not here yet: under a title bar it stays free, a card without one says the value until it comes.</summary>
     public static MeterColumns Awaited { get; } = new([], 0, 1);
 
@@ -37,7 +57,7 @@ public sealed record MeterColumns(IReadOnlyList<MeterColumn> Bars, double Low, d
         // Values that hardly differ are drawn level, not as mountains.
         var (low, high) = (known.Min(), known.Max());
         var span = Math.Max(high - low, 3);
-        return new(bars, low - (span * Foot / (1 - Foot)), low + span);
+        return new(bars, low - (span * Foot / (1 - Foot)), low + span) { Floats = true };
     }
 
     private const double Foot = 0.3;
@@ -79,7 +99,7 @@ public sealed record MeterMoon(GraphBox Box, double Phase, bool Southern) : Mete
 /// <summary>[S-22950] Where a picture's shapes stand in a box <c>width</c> by <c>height</c>, in whole DIPs. Pure.</summary>
 public static class MeterPictures
 {
-    /// <summary>The least a bar takes with its gap; under it the card shows the nearer half of the time.</summary>
+    /// <summary>The least a bar takes with its gap; under it neighbouring steps share one ([S-24222]).</summary>
     private const double LeastPitch = 5.5;
 
     /// <summary>The now mark's width, what it stands over the bar's edges, and what is free beside it.</summary>
@@ -91,15 +111,12 @@ public static class MeterPictures
     /// <summary>The most moons a row has.</summary>
     private const int Moons = 7;
 
-    /// <summary>How many of <paramref name="all"/> bars stand in <paramref name="width"/>: all, else the first half of them, and so on.</summary>
+    /// <summary>[S-24222] How many bars <paramref name="all"/> steps are in <paramref name="width"/>: one each, else one for every two of them, every three, and so on.</summary>
     public static int Count(int all, double width)
     {
-        while (all > 1 && (width + MeterBars.Gap) / all < LeastPitch)
-        {
-            all = (all + 1) / 2;
-        }
-
-        return all;
+        var most = Math.Max(1, (int)Math.Floor((width + MeterBars.Gap) / LeastPitch));
+        var each = (int)Math.Ceiling((double)all / most);
+        return each < 2 ? all : (int)Math.Ceiling((double)all / each);
     }
 
     /// <summary>Few wide bars stand further apart than many narrow ones.</summary>
@@ -120,6 +137,7 @@ public static class MeterPictures
         }
 
         var count = Count(columns.Bars.Count, width);
+        columns = columns.Joined(count);
 
         var gap = Gap(count, width);
         double At(int i) => From(i, count, width);

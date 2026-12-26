@@ -189,7 +189,7 @@ internal static class GraphMovesCheck
         return !Same(0, 0) && !Same(now.Pixels.Length - (rows * row), before.Pixels.Length - (rows * row));
     }
 
-    private static async Task<(int Width, byte[] Pixels)> PixelsAsync(UIElement element)
+    internal static async Task<(int Width, byte[] Pixels)> PixelsAsync(UIElement element)
     {
         var bitmap = new RenderTargetBitmap();
         await bitmap.RenderAsync(element);

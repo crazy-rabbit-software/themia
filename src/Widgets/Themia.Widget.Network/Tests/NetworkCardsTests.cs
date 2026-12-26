@@ -31,7 +31,7 @@ public sealed class NetworkCardsTests
 
     private static MeterSpan Hour(int seconds, double rate)
     {
-        var track = new MeterSpanTrack(3600, 1, MeterWords.AtRest);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1, MeterWords.AtRest);
         track.Take(Enumerable.Repeat(rate, seconds).ToArray(), seconds);
         return track.Read();
     }

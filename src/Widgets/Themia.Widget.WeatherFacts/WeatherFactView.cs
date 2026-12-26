@@ -110,7 +110,7 @@ internal sealed partial class WeatherFactView : MetricView
         {
             ReadAt = held.At,
             Day = _config.TakesDay ? _config.Day : 0,
-            Span = hours.Of(_config.Span),
+            Span = hours.Of((_config as IMetricSpan)?.Span ?? 0),
             Stale = OnlineParts.Since(held),
             Place = _config.PlaceLabel,
             Spot = _config.HasLocation ? (_config.Latitude!.Value, _config.Longitude!.Value) : null,

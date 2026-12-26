@@ -22,7 +22,7 @@ public sealed class GpuFactsTests
 
     private static MeterSpan Hour(params double[] values)
     {
-        var track = new MeterSpanTrack(3600, 1);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1);
         double[] all = [.. Enumerable.Repeat(values, 3600 / values.Length).SelectMany(v => v)];
         track.Take(all, all.Length);
         return track.Read();

@@ -57,7 +57,11 @@ internal sealed partial class AirMetricView : IWidgetSample
         config.Latitude = SamplePlace.Latitude;
         config.Longitude = longitude;
         config.LocationName = SamplePlace.LocationName;
-        config.Span = _config.Span;
+        if ((config, _config) is (AirGraphConfig sample, AirGraphConfig own))
+        {
+            (sample.Span, sample.Chart) = (own.Span, own.Chart);
+        }
+
         _config = config;
         _clock = () => SampleDay.Now;
 

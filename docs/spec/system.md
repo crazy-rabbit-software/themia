@@ -311,14 +311,14 @@ where the number comes from, what the chart plots and how it is coloured. Layout
 - **[S-1120]** Every meter reads on the system hub's one cadence ([S-2503]): every second, a ping every
   five ([S-2512]). How often is not a setting and not a config field; a stored `intervalSeconds` is
   not read. CPU, memory, disk, network, battery and GPU tiles side by side move on the same second.
-- **[S-1121]** Every meter has one timing setting, its history length (`MeterConfig.SpanSeconds`, [S-20965]: 1, 5, 15
+- **[S-1121]** Every meter has one timing setting, its history length (`MeterConfig.TimeSpanSeconds`, [S-20965]: Automatic, 1, 5, 15
   or 30 min or 1 h; load snaps anything else to the nearest). The chart holds span / spacing points
   (`MeterTiming.Points`; 3600 for an hour, 720 for an hour of probes). A chart with fewer 2-DIP slots than that folds
   neighbouring points into one slot (`MeterTiming.BucketSize`, `Fold`): the mean on a share chart, the peak on a rate
   or latency chart, so the whole span is always on screen and a burst is not averaged away. Slots are fixed by each
   point's absolute position (`SampleRing.Added`), so only the newest slot moves as points arrive.
 - **[S-1122]** A meter's history lines are shared (`MeterMenuLines`): the graph's type while the style draws one
-  ([S-22966]), and the time span ([S-20965]); no Refresh, no interval ([S-1120]), no Show history. The kind's own lines
+  ([S-22966]), and the time span it is of ([S-20965], [S-24223]); no Refresh, no interval ([S-1120]), no Show history. The kind's own lines
   (a drive, a host, adapters) stand on the first level, after Appearance; CPU, memory, battery and network have none.
 - **[S-1123]** Pressure colours, as the original: usage accent < 70 %, caution 70–89 %, critical
   ≥ 90 % (CPU, memory); a battery accent > 50 %, caution 21–50 %, critical ≤ 20 %, accent while
@@ -403,7 +403,7 @@ where the number comes from, what the chart plots and how it is coloured. Layout
   network's icon, the network adapters) shows as many of the newest updates as have 4 DIPs each (`MeterTiming.Updates`, `UpdateStep`), at most its
   span: 22 seconds on a large icon, 11 on a medium one, a minute from 240 wide on. A series that is handed over whole (a price's day, a
   forecast's hours) folds as before ([S-1121]). An update is a reading: each second, a ping every five; a battery's charge has its bar a minute
-  ([S-22604]). The time span a widget's settings offer is what its peak and its average are of, not how much its graph shows. Tests
+  ([S-22604]). A time span the user chose is drawn whole instead, in steps of several updates, and moves on a step at a time ([S-24221]). Tests
   `GraphMovesTests`; `--check graph-moves` draws every such widget and icon update by update and compares the pictures.
 - **[S-6331]** A history chart is drawn **settled** (`SparkSlots`): the newest finished slot on the
   right edge, half a stroke inside it ([S-1824]), each older one a whole slot to its left, the oldest

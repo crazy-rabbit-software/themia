@@ -7,11 +7,14 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Core.Model;
 
-/// <summary>[S-20965] A widget that draws its readings over a span of time the user sets (<see cref="MeterTiming.SpanChoices"/>).</summary>
+/// <summary>[S-20965] A widget that draws its readings over a span of time the user can set.</summary>
 public interface ITimeSpan
 {
-    /// <summary>The span in seconds.</summary>
-    int SpanSeconds { get; set; }
+    /// <summary>The span in seconds, one of <see cref="MeterTiming.SpanChoices"/>; <see cref="MeterTiming.Automatic"/>: the newest updates the card has room for ([S-24221]).</summary>
+    int TimeSpanSeconds { get; set; }
+
+    /// <summary>[S-24221] The span in force: the chosen one while a course over it is drawn.</summary>
+    int SpanInForce { get; }
 }
 
 /// <summary>[S-22600] How a system meter shows its reading (WR-178, WR-179): a bar chart behind the text, the gauge, or one bar.</summary>
@@ -76,26 +79,28 @@ public abstract class MeterConfig : WidgetConfig, IHeaded, ITimeSpan, IMeterStyl
     /// <summary>[S-20290] What its title bar remembers.</summary>
     public HeadConfig Head { get; set; } = new();
 
-    /// <summary>[S-20965] An hour, all the hub keeps.</summary>
-    public int SpanSeconds { get; set; } = MeterTiming.MaxSpanSeconds;
+    /// <inheritdoc />
+    public int TimeSpanSeconds { get; set; } = MeterTiming.Automatic;
+
+    int ITimeSpan.SpanInForce => DrawsCourse ? TimeSpanSeconds : MeterTiming.Automatic;
 
     /// <summary>What this class holds, for a kind's <see cref="WidgetConfig.Clone"/>.</summary>
     protected T With<T>(T copy)
         where T : MeterConfig
     {
         ArgumentNullException.ThrowIfNull(copy);
-        (copy.Head, copy.SpanSeconds, copy.Style, copy.Chart) = (Head.Clone(), SpanSeconds, Style, Chart);
+        (copy.Head, copy.TimeSpanSeconds, copy.Style, copy.Chart) = (Head.Clone(), TimeSpanSeconds, Style, Chart);
         return copy;
     }
 
     public override IReadOnlyList<string> Repair()
     {
         List<string> said = [.. RollUps.Repair(this, Kind.ToString()), .. ChartLooks.Repair(this, Kind.ToString())];
-        if (!MeterTiming.SpanChoices.Contains(SpanSeconds))
+        if (TimeSpanSeconds != MeterTiming.Automatic && !MeterTiming.SpanChoices.Contains(TimeSpanSeconds))
         {
-            var nearest = MeterTiming.NearestSpan(SpanSeconds);
-            said.Add($"{Kind}: a time span of {SpanSeconds} s is none offered; it is {nearest} s");
-            SpanSeconds = nearest;
+            var nearest = MeterTiming.NearestSpan(TimeSpanSeconds);
+            said.Add($"{Kind}: a time span of {TimeSpanSeconds} s is none offered; it is {nearest} s");
+            TimeSpanSeconds = nearest;
         }
 
         return said;

@@ -33,7 +33,7 @@ public sealed class BatteryMetricTests
 
     private static MeterSpan Hour(int minutes = 60)
     {
-        var track = new MeterSpanTrack(MeterTiming.MaxSpanSeconds, 10);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 10);
         var values = Enumerable.Range(0, minutes * 6).Select(i => Math.Round(0.9 - (i / 3000.0), 2)).ToArray();
         track.Take(values, values.Length);
         return track.Read();

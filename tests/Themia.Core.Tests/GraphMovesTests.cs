@@ -81,7 +81,7 @@ public sealed class GraphMovesTests
         {
             foreach (var width in new[] { 44.0, 90, 157, 300, 640 })
             {
-                var (down, up) = (new MeterSpanTrack(3600, 1), new MeterSpanTrack(3600, 1));
+                var (down, up) = (new MeterSpanTrack(MeterTiming.Automatic, 1), new MeterSpanTrack(MeterTiming.Automatic, 1));
                 down.Take([.. Enumerable.Range(0, 200).Select(Load)], 200);
                 up.Take([.. Enumerable.Range(0, 200).Select(i => Load(i + 50) / 4)], 200);
                 MeterFacts Facts()

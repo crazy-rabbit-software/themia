@@ -193,8 +193,8 @@ public static class SharedSettings
         (from, to) => to.Span = from.Span == 0 || to.Kind.Hours is { } hours && hours.Choices.Contains(from.Span) ? from.Span : to.Span,
         held => held.Kind.Hours is not null);
 
-    /// <summary>[S-20965] The span a system meter's graph, peak and average are of.</summary>
-    public static SharedSetting<ITimeSpan> TimeSpan { get; } = new("timeSpan", (a, b) => a.SpanSeconds == b.SpanSeconds, (from, to) => to.SpanSeconds = from.SpanSeconds);
+    /// <summary>[S-20965] The span a system meter's graph is of, and its peak and average with it.</summary>
+    public static SharedSetting<ITimeSpan> TimeSpan { get; } = new("timeSpan", (a, b) => a.TimeSpanSeconds == b.TimeSpanSeconds, (from, to) => to.TimeSpanSeconds = from.TimeSpanSeconds);
 
     /// <summary>[S-5143] A pair of the ECB's reference rates (<see cref="IExchangePair"/>).</summary>
     public static SharedSetting<IExchangePair> ExchangePair { get; } = new(

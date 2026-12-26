@@ -38,7 +38,7 @@ internal sealed partial class NetworkMetricPart
     /// <summary>The last <paramref name="seconds"/> at <paramref name="rate"/> bytes a second.</summary>
     private static MeterSpan Hour(int seconds, double rate)
     {
-        var track = new MeterSpanTrack(MeterTiming.MaxSpanSeconds, 1);
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1);
         track.Take([.. Enumerable.Range(0, seconds).Select(i => rate * (0.7 + (0.3 * Math.Sin(i / 240d))))], seconds);
         return track.Read();
     }

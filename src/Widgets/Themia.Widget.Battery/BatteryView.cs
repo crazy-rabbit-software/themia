@@ -145,7 +145,7 @@ internal sealed partial class BatteryView : Grid, IWidgetView, IWidgetOpens, IWi
     private MeterSpan Span()
     {
         var period = SystemInterests.Chart(SystemSource.Battery).Series[0].Key.PeriodSeconds;
-        var track = _track ??= new MeterSpanTrack(_config.SpanSeconds, period, barSeconds: MeterTiming.ChargeBarSeconds);
+        var track = _track ??= new MeterSpanTrack(((ITimeSpan)_config).SpanInForce, period, barSeconds: MeterTiming.ChargeBarSeconds);
         if (_held is { } held)
         {
             track.Take([.. held.Charge], held.Charge.Count);

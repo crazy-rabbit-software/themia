@@ -288,7 +288,7 @@ public sealed class MeterFeed : IMeterFeed
         var watch = _watch;
         if (_tracks is null)
         {
-            var seconds = _config is ITimeSpan span ? span.SpanSeconds : MeterTiming.MaxSpanSeconds;
+            var seconds = _config is ITimeSpan span ? span.SpanInForce : MeterTiming.Automatic;
             _tracks = [.. Enumerable.Range(0, Source.SpanCount).Select(_ => new MeterSpanTrack(seconds, (int)Period.TotalSeconds, Source.AtRest))];
         }
 

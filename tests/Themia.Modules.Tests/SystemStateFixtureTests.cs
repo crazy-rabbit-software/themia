@@ -65,7 +65,7 @@ public sealed class SystemStateFixtureTests
         Assert.Equal(25, configs.Count);
 
         var cpu = Assert.IsType<CpuConfig>(configs[0]);
-        Assert.Equal((HeadPlace.Top, 3600), (cpu.Head.Place, cpu.SpanSeconds));
+        Assert.Equal((HeadPlace.Top, 3600), (cpu.Head.Place, cpu.TimeSpanSeconds));
         Assert.IsType<MemoryConfig>(configs[1]);
         Assert.IsType<BatteryConfig>(configs[2]);
         var disk = Assert.IsType<DiskConfig>(configs[3]);

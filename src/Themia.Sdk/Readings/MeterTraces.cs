@@ -50,12 +50,13 @@ public static class MeterTraces
 
         var plots = Plots(facts);
         var plot = plots.First(p => p is not null)!;
-        var slots = MeterBars.Updates(width);
-        var shown = Math.Min(slots + lead, plots.Max(p => p?.Span.Readings.Count ?? 0));
+        var steps = MeterCourse.Of(plots, width);
+        var slots = steps.Slots;
+        var shown = Math.Min(slots + lead, steps.Known);
 
         // An area's second direction stands on the first; lines cross as they are.
         var stacked = type == ChartType.Area;
-        double Value(int series, int fromNow) => plots[series]?.Span.Readings is { } read && fromNow < read.Count ? read[^(fromNow + 1)] : double.NaN;
+        double Value(int series, int fromNow) => steps.Value(series, fromNow);
         double Under(int series, int fromNow) => stacked && series == 1 && Value(0, fromNow) is var first && double.IsFinite(first) ? first : 0;
         var highest = Enumerable.Range(0, Math.Min(slots, shown)).SelectMany(i => Enumerable.Range(0, plots.Length).Select(s => Under(s, i) + Value(s, i))).Where(double.IsFinite).DefaultIfEmpty(0).Max();
         var top = Math.Max(plot.Top ?? highest, plot.Floor);
@@ -77,7 +78,7 @@ public static class MeterTraces
 
                 pen.Draw(run, series == 0 ? ColourRole.Accent : ColourRole.AccentSecond, regions);
                 run = [];
-                if (series == 0 && plot.Missed is { } missed && i < missed.Count && missed[^(i + 1)] && MeterBars.Slot(slots - 1 - i, slots, width) is var (from, to) && to > from)
+                if (series == 0 && steps.Missed(i) && MeterBars.Slot(slots - 1 - i, slots, width) is var (from, to) && to > from)
                 {
                     pen.Missed.Add(new(from, to - from, height - MeterBars.Least, height, MeterTone.Missed));
                 }
@@ -100,6 +101,7 @@ public static class MeterTraces
         }
 
         var count = MeterPictures.Count(columns.Bars.Count, width);
+        columns = columns.Joined(count);
         var span = Math.Max(columns.High - columns.Low, 1e-9);
         bool Known(int i) => i >= 0 && i < count && (columns.Bars[i].Quiet || double.IsFinite(columns.Bars[i].Value));
         Point At(int i) => new(count == 1 ? 0 : i * width / (count - 1), columns.Bars[i].Quiet ? 0 : Math.Clamp((columns.Bars[i].Value - columns.Low) / span, 0, 1), 0);

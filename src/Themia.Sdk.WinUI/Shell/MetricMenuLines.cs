@@ -23,7 +23,7 @@ public static class MetricMenuLines
             ChartMenuLines.Add(menu, graph);
         }
 
-        if (config is IMetricSpan span && Span(menu, span) is { } line)
+        if (config is IMetricSpan span && SharedSettings.MetricSpan.Holds(config) && Span(menu, span) is { } line)
         {
             menu.StyleLines.Add(line);
         }
