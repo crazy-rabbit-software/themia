@@ -236,6 +236,17 @@ internal sealed partial class CalendarView
             case BoardJoin join:
                 return ScheduleParts.Join(join.Row.Near, () => Join(join.Row));
 
+            case BoardMore more:
+                var rest = new Border { Background = Family.Brush(more.Said ? ColourRole.Clear : ColourRole.TextTertiary), CornerRadius = new CornerRadius(more.Said ? 0 : 1) };
+                if (more.Said)
+                {
+                    rest.Child = Family.Text(FamilyType.Caption, ColourRole.TextTertiary, "+" + LocaleFormat.Integer(facts.Locale, more.Events.Count));
+                }
+
+                ChoosesDay(rest, more.Day, [.. more.Events.Select(e => new DayItem(e, null))]);
+                LinkOther(rest);
+                return rest;
+
             case BoardDay day:
                 var room = new Border { Background = Family.Brush(ColourRole.Clear) };
                 ChoosesDay(room, day.Day, CalendarRules.DayItems(facts.Events, facts.Birthdays, day.Day, facts.Scope.Zone));

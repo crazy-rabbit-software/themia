@@ -21,7 +21,10 @@ public static class WeekBoard
     /// <summary>The room a card's letters need under their columns.</summary>
     private const double LettersFrom = 36;
 
-    private const double PastShade = 0.5, WholeShade = 0.55;
+    private const double PastShade = 0.5;
+
+    /// <summary>[S-24282] A whole-day bar without its name: as thick as the month's marks, a hairline of air under it.</summary>
+    private const double Thin = MonthCard.Mark, ThinRow = Thin + 1;
 
     /// <summary>[S-22920] The <paramref name="days"/> of a week in <paramref name="room"/>, with its events' names where <paramref name="names"/> and the room has them.</summary>
     public static IReadOnlyList<BoardPart> Of(BoardFacts facts, IReadOnlyList<DateOnly> days, bool names, DayHours hours, GraphBox room)
@@ -183,15 +186,30 @@ public static class WeekBoard
             return;
         }
 
+        // [S-24282] What lasts whole days is a thin line over the hours, on through all its days; the hours have the rest.
+        var whole = WholeDays.Of(facts.Events, days, facts.Scope.Zone);
+        if (whole.Rows > 0)
+        {
+            double Top(int row) => room.Y + (row * ThinRow);
+            foreach (var bar in whole.Bars)
+            {
+                var from = columns[bar.First].X;
+                sheet.Add(new BoardFill(new GraphBox(from, Top(bar.Row), columns[bar.Last].X + columns[bar.Last].Width - from, Thin), BoardPaint.Calendar, Colour: facts.Scope.Colour(bar.Event), Opacity: facts.Over(bar.Event) ? PastShade : 1, Radius: 1, Opens: bar.Event));
+            }
+
+            foreach (var more in whole.More)
+            {
+                sheet.Add(new BoardMore(new GraphBox(columns[more.Day].X, Top(WholeDays.Most - 1), columns[more.Day].Width, Thin), days[more.Day], more.Events, Said: false));
+            }
+
+            var band = (whole.Rows * ThinRow) + 1;
+            columns = [.. columns.Select(c => c with { Y = c.Y + band, Height = Math.Max(1, c.Height - band) })];
+        }
+
         for (var i = 0; i < days.Count; i++)
         {
             var (day, column) = (days[i], columns[i]);
             double At(double hour) => hours.At(hour) * column.Height;
-            foreach (var whole in Whole(facts, day).Take(1))
-            {
-                sheet.Add(new BoardFill(column, BoardPaint.Calendar, Colour: facts.Scope.Colour(whole), Opacity: day < facts.Today ? PastShade * WholeShade : WholeShade, Radius: Math.Min(3, column.Width / 3), Opens: whole));
-            }
-
             var events = Counted(facts, day, hours);
             List<(double From, double To)> spans = [.. events.Select(e => (At(DaySpan.Hour(e.Start, day, facts.Scope.Zone)), At(DaySpan.Hour(e.End > e.Start ? e.End : e.Start, day, facts.Scope.Zone))))];
             var lanes = BoardLanes.Of(spans);
@@ -221,10 +239,10 @@ public static class WeekBoard
         var caption = BoardSheet.Caption;
         var head = BoardSheet.LineOf(FamilyType.Body) + 6;
 
-        // What lasts whole days fills its day's column, and where that day has events too it is a line over them, in every day's room.
+        // [S-24282] What lasts whole days stands in low rows of its own under the days' heads, in every day's room; without any the hours begin there.
         var counted = days.ToDictionary(d => d, d => Counted(facts, d, hours));
-        var lines = days.Max(d => counted[d].Count > 0 ? Math.Min(2, Whole(facts, d).Count()) : 0);
-        var top = room.Y + head + (lines * (caption + 2));
+        var whole = WholeDays.Of(facts.Events, days, facts.Scope.Zone);
+        var top = room.Y + head + (whole.Rows > 0 ? (whole.Rows * caption) + FamilySpace.S1 : 0);
         var high = room.Y + room.Height - top;
         double At(double hour) => hours.At(hour) * high;
 
@@ -244,30 +262,16 @@ public static class WeekBoard
         // One wording of the times in the whole week: without AM and PM where one of them would not fit a day.
         var fullTimes = counted.Values.SelectMany(d => d).All(e => facts.Wide(ScheduleWords.Clock(facts.Locale, e.Start, facts.Scope.Zone), FamilyType.Caption) + 1 <= Math.Floor(unit) - text);
         var x = room.X + gutter;
+        var columns = new List<(double X, double Wide)>();
         foreach (var day in days)
         {
             var today = day == facts.Today;
             var wide = Math.Floor(today ? unit * 1.5 : unit);
+            columns.Add((x, wide));
             sheet.Add(new BoardDay(new GraphBox(x, room.Y, wide, room.Height), day));
             var name = $"{LocaleFormat.WeekdayName(facts.Locale, day.DayOfWeek, NameWidth.Short)} {LocaleFormat.Integer(facts.Locale, day.Day)}";
             sheet.Text(x, room.Y, wide, FamilyType.Body, [new EventPiece(name, day < facts.Today ? ColourRole.TextTertiary : ColourRole.TextPrimary, today)]);
             var events = counted[day];
-            var whole = Whole(facts, day).ToList();
-            if (events.Count == 0)
-            {
-                foreach (var e in whole.Take(1))
-                {
-                    Event(e, room.Y + head, room.Y + room.Height - (room.Y + head), day < facts.Today, 3, null, false);
-                }
-            }
-            else
-            {
-                for (var i = 0; i < Math.Min(2, whole.Count); i++)
-                {
-                    Event(whole[i], room.Y + head + (i * (caption + 2)), caption, day < facts.Today, 1, null, false);
-                }
-            }
-
             // Its start over its name; a day with too many for that says both on one line.
             var over = events.Count * ((2 * caption) + 1) <= high;
             var blocks = BoardHours.Place([.. events.Select(e => (At(DaySpan.Hour(e.Start, day, facts.Scope.Zone)), At(DaySpan.Hour(e.End > e.Start ? e.End : e.Start, day, facts.Scope.Zone))))], ((over ? 2 : 1) * caption) + 1, high);
@@ -297,7 +301,7 @@ public static class WeekBoard
             void Event(CalendarEvent e, double y, double tall, bool past, int most, DateTimeOffset? starts, bool own)
             {
                 var room = wide - text;
-                var said = string.IsNullOrWhiteSpace(e.Subject) ? Strings.Get(facts.Locale, Str.Calendar_NoTitle) : e.Subject.Trim();
+                var said = Named(facts, e);
                 var (first, second) = (past ? ColourRole.TextTertiary : ColourRole.TextPrimary, past ? ColourRole.TextTertiary : ColourRole.TextSecondary);
                 var brief = starts is { } s ? ScheduleWords.Brief(facts.Locale, s, facts.Scope.Zone) : string.Empty;
                 var time = !own || starts is not { } at ? string.Empty : fullTimes ? ScheduleWords.Clock(facts.Locale, at, facts.Scope.Zone) : brief;
@@ -318,7 +322,26 @@ public static class WeekBoard
                 sheet.Text(x + text, line + (above * caption), room, FamilyType.Caption, name, lines: folds, opens: e);
             }
         }
+
+        // Over the days' rooms: a bar goes on through all of its days.
+        foreach (var item in whole.Bars)
+        {
+            var (e, past) = (item.Event, facts.Over(item.Event));
+            var from = columns[item.First].X;
+            var y = room.Y + head + (item.Row * caption);
+            var length = columns[item.Last].X + columns[item.Last].Wide - from;
+            sheet.Add(new BoardFill(new GraphBox(from, y, length, caption - 1), BoardPaint.Role, ColourRole.Subtle, Opens: e));
+            sheet.Add(new BoardFill(new GraphBox(from, y, FamilyShape.Stroke, caption - 1), BoardPaint.Calendar, Colour: facts.Scope.Colour(e), Opacity: past ? PastShade : 1));
+            sheet.Text(from + bar, y, length - bar - 2, FamilyType.Caption, [new EventPiece(Named(facts, e), past ? ColourRole.TextTertiary : ColourRole.TextPrimary)], opens: e);
+        }
+
+        foreach (var more in whole.More)
+        {
+            sheet.Add(new BoardMore(new GraphBox(columns[more.Day].X, room.Y + head + ((WholeDays.Most - 1) * caption), columns[more.Day].Wide, caption), days[more.Day], more.Events, Said: true));
+        }
     }
+
+    private static string Named(BoardFacts facts, CalendarEvent e) => string.IsNullOrWhiteSpace(e.Subject) ? Strings.Get(facts.Locale, Str.Calendar_NoTitle) : e.Subject.Trim();
 
     /// <summary>[S-22925] [S-24012] The full hours at the left, from the first one on; the day's end at the foot where their step meets it.</summary>
     private static void Scale(BoardSheet sheet, BoardFacts facts, DayHours hours, GraphBox room)
