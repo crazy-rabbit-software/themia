@@ -121,6 +121,29 @@ public sealed class ClockParityTests
         Assert.Empty(ZoneCatalog.Search("qqqq"));
     }
 
+    [Fact]
+    public void S24325_a_search_for_utc_or_gmt_finds_the_plain_offsets()
+    {
+        // Baker Island has no city in any table, and "GMT" found nothing at all.
+        foreach (var query in new[] { "UTC-12", "gmt -12", "utc -12" })
+        {
+            Assert.Equal(["Etc/GMT+12"], ZoneCatalog.Search(query).Select(z => z.IanaId));
+        }
+
+        var all = ZoneCatalog.Search("GMT").Select(z => z.City).ToList();
+        Assert.Equal(["UTC", "UTC-12", "UTC-11"], all.Take(3));
+        Assert.Equal("UTC+14", all[^1]);
+
+        // The name says the offset the zone has, the whole year.
+        foreach (var zone in ZoneCatalog.Search("UTC").Skip(1))
+        {
+            var hours = int.Parse(zone.City.AsSpan(3), System.Globalization.CultureInfo.InvariantCulture);
+            var found = ZoneCatalog.Resolve(zone.IanaId)!;
+            Assert.Equal(TimeSpan.FromHours(hours), found.GetUtcOffset(new DateTimeOffset(2026, 1, 15, 0, 0, 0, TimeSpan.Zero)));
+            Assert.Equal(TimeSpan.FromHours(hours), found.GetUtcOffset(new DateTimeOffset(2026, 7, 15, 0, 0, 0, TimeSpan.Zero)));
+        }
+    }
+
     // ---------------------------------------------------------------------------------------------
     // Clock: label, offset, repair
     // ---------------------------------------------------------------------------------------------
