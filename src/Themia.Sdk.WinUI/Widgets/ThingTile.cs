@@ -208,6 +208,8 @@ public sealed partial class ThingTile : Canvas
             {
                 block.Inlines.Add(new Run { Text = unit, FontSize = text.UnitSize });
             }
+
+            Family.Weigh(block);
         }
 
         block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));

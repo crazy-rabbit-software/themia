@@ -142,6 +142,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
                 rename();
             }
         };
+        Family.Name(_title);
         Children.Add(_title);
         Children.Add(_lead);
         _more.VerticalAlignment = VerticalAlignment.Center;
@@ -459,7 +460,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             }
             else if (_runs[i].Said.Text != said.Text)
             {
-                run.Text = said.Text;
+                Family.Say(run, said.Text);
             }
 
             if (free > 0 && (!same || _runs[i].Room != free))

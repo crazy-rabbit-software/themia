@@ -230,6 +230,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - With Smooth graphs on the graphs keep one speed instead of stopping before a late reading.
 - The graphs on the CPU, GPU, network and ping desktop icons and of the network adapters move on with every reading; they stood still every other time.
 - Average, fastest and slowest ping and jitter draw their graph again; it was empty.
+- Number weight now changes the numbers of every widget, small ones and those in title bars too, and no longer changes words such as the weekday.
 - A right-click on a selected widget or fence in edit mode keeps it selected and opens its menu, with several selected too.
 - Turning off Figures of one width no longer closes Themia.
 - Changes to the font weights, letter spacing and figures reach every text on the desktop; some kept the old look before.

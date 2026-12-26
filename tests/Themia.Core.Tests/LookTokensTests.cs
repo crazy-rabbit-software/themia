@@ -368,27 +368,22 @@ public sealed class LookTokensTests
     // ---- [S-2135] [S-2136] the type ----
 
     [Theory]
-    [InlineData(14, false, 400)]
-    [InlineData(12, false, 400)]
-    [InlineData(28, false, 400)]
-    [InlineData(14, true, 600)]
-    [InlineData(20, true, 600)]
-    [InlineData(28, true, 600)]
-    [InlineData(192, true, 600)]
-    public void S2135_the_familys_own_weights_are_its_two(double size, bool strong, int weight)
-        => Assert.Equal(weight, TypeLook.Default.WeightOf(size, strong));
+    [InlineData(false, false, 400)]
+    [InlineData(false, true, 400)]
+    [InlineData(true, false, 600)]
+    [InlineData(true, true, 600)]
+    public void S2135_the_familys_own_weights_are_its_two(bool strong, bool figure, int weight)
+        => Assert.Equal(weight, TypeLook.Default.WeightOf(strong, figure));
 
     [Fact]
     public void S2135_each_role_takes_its_tokens_weight()
     {
         var look = new TypeLook(TypeWeight.Bold, TypeWeight.Light, TypeWeight.Medium, 0, 0, false);
 
-        Assert.Equal(700, look.WeightOf(14, strong: true));   // the header's name
-        Assert.Equal(700, look.WeightOf(20, strong: true));   // Title
-        Assert.Equal(300, look.WeightOf(28, strong: true));   // a readout
-        Assert.Equal(300, look.WeightOf(136, strong: true));  // a hero
-        Assert.Equal(500, look.WeightOf(12, strong: false));  // a caption
-        Assert.Equal(500, look.WeightOf(40, strong: false));  // a unit beside a hero
+        Assert.Equal(700, look.WeightOf(strong: true, figure: false));  // a title's name, a day's
+        Assert.Equal(300, look.WeightOf(strong: true, figure: true));   // [S-24184] a readout, at any size
+        Assert.Equal(500, look.WeightOf(strong: false, figure: false)); // a caption
+        Assert.Equal(500, look.WeightOf(strong: false, figure: true));  // a number in a row's text
     }
 
     [Theory]

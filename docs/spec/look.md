@@ -796,9 +796,17 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   (`LiquidGlass.TintOpacity(look, dark, behind, primary, secondary)`, rounded up to the hundredth); Liquid glass's own
   tokens reach both over every backdrop in both themes (`S2134_`).
 - **[S-2135]** **Weight per role** (`TypeLook.WeightOf`, `FamilyLook.Type`): a regular step (a row, a caption, a unit, a
-  line under a value) the body weight, a strong one under 28 (the header's name, Title, the emphasised row) the
-  header weight, a strong one from 28 (a readout, a hero) the readout weight. `Family.Step` and `Family.Run` draw it
+  line under a value) the body weight, a strong one that is a number the readout weight, any other strong one (the
+  header's name, a day, the emphasised row) the header weight ([S-24184]). `Family.Step` and `Family.Run` draw it
   and remember the text, so a change restyles what stands (`Family.Restyle`).
+- **[S-24184]** **The number weight is the numbers', whatever their size** (owner, 2026-12-26: "number weight does not apply
+  correctly i think"): a strong text is a number where it begins with one, after a sign, a currency or "AM", and holds units but no
+  word ("84", "10:42 AM", "3h 41m", "60 of 60", "--"; `FigureText`, in every language); "Saturday", "December 2026" and "5 open"
+  are words. Until then the size decided, from 28 up: every reading in a title bar, a row or a small card kept the title weight, and
+  a large weekday took the numbers'. A text is judged by what it says where it is drawn and where it is measured (`Family.Step`,
+  `Run`, `Say`, `Weigh`), without the runs in a weight of their own (a unit). A title's name is never a number (`Family.Name`).
+  Numbers in regular text (a row's values, hours under a graph) are the body's. Tests `FigureTextTests`,
+  `--check type-tokens`.
 - **[S-2136]** **Tracking and figures**: the letter spacing (thousandths of an em, XAML's `CharacterSpacing`) is the
   small token up to 14 and the large one from 28, in a straight line between (SF's own table tightens as the size
   grows); `tabularNumerals` sets tabular figures on every family text.
