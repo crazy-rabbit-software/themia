@@ -268,7 +268,7 @@ the title bar says the period and one short figure at its right end, and the bod
 - **[S-22920]** **The week as blocks** (`calendarWeek`, style **Blocks**, 300 by 230): a column a day, its events blocks down hours all days share, their weekdays' letters under them,
   today's strong with the line of now in its column. No ground behind a day and nothing written on a block; what lasts whole days is a thin line over the hours ([S-24282]). Tests `BoardTests.S22920_`.
 - **[S-22921]** **The week with names** (style `hours`, a new one's, 770 by 430; owner, 2026-12-25: "the week calendar got a little bit too simplistic, i would still like it to show
-  the time and the name of the events"): every event has its start over its name beside its bar, today's column wider. A day with too many for two lines each says both on one. The
+  the time and the name of the events"): every event has its start over its name beside its bar, every day as wide as the next (owner, 2026-12-26: "the days should all have the same size / width"). A day with too many for two lines each says both on one. The
   times are "11:00" in the whole week where "11:00 AM" does not fit a day. Where a day is under 56 wide or the body under 150 high it is the week of blocks. Tests `BoardTests.S22921_`,
   `CalendarKindsTests.S22910_S22921_`.
 - **[S-24282]** **What lasts whole days takes one low row** (owner, 2026-12-26: "for the week view, i dont like how full day events are shown, they take up too much space"):
@@ -294,6 +294,9 @@ the title bar says the period and one short figure at its right end, and the bod
   `CalendarMenuTests.S22926_`.
 - **[S-22927]** **A day of the week does not light** (owner: "the days should [not] light up when hovering over, this looks bad in this case"): neither under the pointer nor when another
   calendar's day is pointed at. It still says its events on hover, lights its day in the other calendars and is chosen by a click; an event of it lights as before.
+- **[S-22928]** **The week stands on a grid** (owner, 2026-12-26: "add a grid for the time and days to the week view"; `WeekBoard.Grid`): a hairline between two days and one at every hour the
+  scale at the left says (every hour, two, three ... by the height), both looks, behind the events. With names no line runs through an event's words: it stops at that day and goes on after
+  it. Blocks have it from 176 wide on and five lines of height. Test `BoardTests.S22928_`.
 - **[S-21880]** **A board is data.** `WeekBoard` and `AgendaBoard` say every part (text, fill, a day's room) and its box in
   whole DIPs for any room; the view draws them and decides nothing. No text stands over another, no part leaves the room. Tests `BoardTests.S22920_every_part_`.
 - **[S-21881]** **A wording is whole or a shorter one is said.** `BoardWords.Pick` takes the first that fits; the smallest cards end at the bare figure.

@@ -257,6 +257,30 @@ public sealed class BoardTests
     }
 
     [Fact]
+    public void S22928_the_week_stands_on_a_grid_of_days_and_hours_that_no_word_is_crossed_by()
+    {
+        static List<GraphBox> Lines(IReadOnlyList<BoardPart> parts) => [.. parts.OfType<BoardFill>().Where(f => f.Role == ColourRole.Track).Select(f => f.Box)];
+        var parts = Names(746, 376);
+        var lines = Lines(parts);
+        var days = parts.OfType<BoardDay>().ToList();
+        Assert.Single(days.Select(d => d.Box.Width).Distinct()); // [S-22921] today is as wide as the others
+        Assert.Equal(7, lines.Count(l => l.Width == 1)); // before each day, the hours at the left of the first
+        Assert.All(lines.Where(l => l.Width == 1), l => Assert.DoesNotContain(days, d => l.X >= d.Box.X && l.X < d.Box.X + d.Box.Width));
+
+        // A line for every hour said but the day's end, which is the card's edge.
+        var said = parts.OfType<BoardText>().Where(t => t.Box.X == 12).ToList();
+        Assert.Equal(said.Count - 1, lines.Where(l => l.Height == 1).Select(l => l.Y).Distinct().Count());
+        foreach (var words in parts.OfType<BoardText>().Where(t => t.Opens is CalendarEvent { AllDay: false }))
+        {
+            Assert.DoesNotContain(lines, l => l.Height == 1 && l.X < words.Box.X + words.Box.Width && l.X + l.Width > words.Box.X && l.Y > words.Box.Y + 2 && l.Y < words.Box.Y + words.Box.Height - 2);
+        }
+
+        // The blocks have it between their days alone, and a small card has none.
+        Assert.Equal(6, Lines(Blocks(276, 176)).Count(l => l.Width == 1));
+        Assert.Empty(Lines(Blocks(100, 60)));
+    }
+
+    [Fact]
     public void S22926_the_week_shows_the_days_chosen_and_fewer_have_their_names_in_a_smaller_card()
     {
         var work = Names(746, 376, days: AlarmDays.Weekdays);

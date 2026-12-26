@@ -11,7 +11,7 @@ namespace Themia.Widget.Calendar.Boards;
 
 /// <summary>
 /// [S-22920]..[S-22922] The week across, a column a day: its events down its hours with their start and name, the same as blocks where they have no
-/// room, and the week strip's hours booked as bars. No ground behind a day, nothing written on a block. Pure.
+/// room, and the week strip's hours booked as bars. Hairlines between the days and at the hours ([S-22928]). No ground behind a day, nothing written on a block. Pure.
 /// </summary>
 public static class WeekBoard
 {
@@ -32,7 +32,7 @@ public static class WeekBoard
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(days);
         var sheet = new BoardSheet();
-        if (names && Unit(facts, days, room.Width) >= CardForms.Of(NameWide) && room.Height >= CardForms.Of(NamesHigh))
+        if (names && Unit(days, room.Width) >= CardForms.Of(NameWide) && room.Height >= CardForms.Of(NamesHigh))
         {
             Names(sheet, facts, days, hours, room);
         }
@@ -46,9 +46,8 @@ public static class WeekBoard
 
     private const double DayGap = 10;
 
-    /// <summary>[S-22921] How wide a day with names is in <paramref name="width"/>: today is half as wide again, for its names are the ones read.</summary>
-    private static double Unit(BoardFacts facts, IReadOnlyList<DateOnly> days, double width)
-        => (width - ((days.Count - 1) * DayGap)) / (days.Count + (days.Contains(facts.Today) ? 0.5 : 0));
+    /// <summary>[S-22921] How wide a day with names is in <paramref name="width"/>: every day the same, in whole DIPs.</summary>
+    private static double Unit(IReadOnlyList<DateOnly> days, double width) => Math.Floor((width - ((days.Count - 1) * DayGap)) / days.Count);
 
     /// <summary>[S-22926] The days of the seven from <paramref name="first"/> that are shown (<see cref="AlarmDays"/>' mask).</summary>
     public static IReadOnlyList<DateOnly> Shown(DateOnly first, int mask) => [.. Days(first).Where(d => AlarmDays.Has(mask, d.DayOfWeek))];
@@ -206,6 +205,13 @@ public static class WeekBoard
             columns = [.. columns.Select(c => c with { Y = c.Y + band, Height = Math.Max(1, c.Height - band) })];
         }
 
+        // [S-22928] Behind the blocks, where they are wide and high enough to be read by the hour.
+        if (room.Width >= CardForms.Of(176) && columns[0].Height >= 5 * BoardSheet.Caption)
+        {
+            var half = columns.Length > 1 ? (columns[1].X - columns[0].X - columns[0].Width) / 2 : 0;
+            Grid(sheet, hours, columns[0] with { X = room.X, Width = room.Width }, [.. columns.Select(c => (c.X - half, c.X + c.Width + half))], [.. days.Select(_ => Array.Empty<(double, double)>())], scaled: false);
+        }
+
         for (var i = 0; i < days.Count; i++)
         {
             var (day, column) = (days[i], columns[i]);
@@ -248,7 +254,7 @@ public static class WeekBoard
 
         // The hours at the left where the days beside them still hold their names.
         var gutter = ScaleWide(facts, hours);
-        if (Unit(facts, days, room.Width - gutter) >= CardForms.Of(NameWide))
+        if (Unit(days, room.Width - gutter) >= CardForms.Of(NameWide))
         {
             Scale(sheet, facts, hours, new GraphBox(room.X, top, gutter, high));
         }
@@ -257,17 +263,19 @@ public static class WeekBoard
             gutter = 0;
         }
 
-        var unit = Unit(facts, days, room.Width - gutter);
+        var unit = Unit(days, room.Width - gutter);
 
         // One wording of the times in the whole week: without AM and PM where one of them would not fit a day.
-        var fullTimes = counted.Values.SelectMany(d => d).All(e => facts.Wide(ScheduleWords.Clock(facts.Locale, e.Start, facts.Scope.Zone), FamilyType.Caption) + 1 <= Math.Floor(unit) - text);
+        var fullTimes = counted.Values.SelectMany(d => d).All(e => facts.Wide(ScheduleWords.Clock(facts.Locale, e.Start, facts.Scope.Zone), FamilyType.Caption) + 1 <= unit - text);
         var x = room.X + gutter;
         var columns = new List<(double X, double Wide)>();
+        var taken = new List<List<(double From, double To)>>();
         foreach (var day in days)
         {
             var today = day == facts.Today;
-            var wide = Math.Floor(today ? unit * 1.5 : unit);
+            var wide = unit;
             columns.Add((x, wide));
+            taken.Add([]);
             sheet.Add(new BoardDay(new GraphBox(x, room.Y, wide, room.Height), day));
             var name = $"{LocaleFormat.WeekdayName(facts.Locale, day.DayOfWeek, NameWidth.Short)} {LocaleFormat.Integer(facts.Locale, day.Day)}";
             sheet.Text(x, room.Y, wide, FamilyType.Body, [new EventPiece(name, day < facts.Today ? ColourRole.TextTertiary : ColourRole.TextPrimary, today)]);
@@ -310,6 +318,7 @@ public static class WeekBoard
 
                 // A bar shorter than its line stands in the line's middle.
                 var words = (above + folds) * caption;
+                taken[^1].Add((y, y + Math.Max(tall, words)));
                 sheet.Add(new BoardFill(new GraphBox(x, y, wide, Math.Max(tall, words)), BoardPaint.Role, Opens: e));
                 sheet.Add(new BoardFill(new GraphBox(x, tall < caption ? y + ((caption - tall) / 2) : y, bar, tall), BoardPaint.Calendar, Colour: facts.Scope.Colour(e), Opacity: past ? PastShade : 1, Radius: Math.Min(3, tall / 2)));
                 var line = y - (tall < caption ? 0 : 1);
@@ -322,6 +331,8 @@ public static class WeekBoard
                 sheet.Text(x + text, line + (above * caption), room, FamilyType.Caption, name, lines: folds, opens: e);
             }
         }
+
+        Grid(sheet, hours, room with { Y = top, Height = high }, [.. columns.Select(c => (c.X - (gap / 2), c.X + c.Wide + (gap / 2)))], taken, gutter > 0);
 
         // Over the days' rooms: a bar goes on through all of its days.
         foreach (var item in whole.Bars)
@@ -347,11 +358,60 @@ public static class WeekBoard
     private static void Scale(BoardSheet sheet, BoardFacts facts, DayHours hours, GraphBox room)
     {
         var (caption, high) = (BoardSheet.Caption, room.Height);
-        var step = new[] { 1, 2, 3, 4, 6, 12 }.FirstOrDefault(s => high * s / (hours.To - hours.From) >= 2.5 * caption, 24);
+        var step = Step(hours, high);
         for (var hour = (int)Math.Ceiling(hours.From); hour <= hours.To; hour += step)
         {
-            sheet.Text(room.X, room.Y + Math.Clamp((hours.At(hour) * high) - (hour == hours.From ? 1 : 2), 0, high - caption), room.Width, FamilyType.Caption, ScheduleWords.Hour(facts.Locale, hour), ColourRole.TextTertiary);
+            sheet.Text(room.X, room.Y + Math.Min(hours.At(hour) * high, high - caption), room.Width, FamilyType.Caption, ScheduleWords.Hour(facts.Locale, hour), ColourRole.TextTertiary);
         }
+    }
+
+    /// <summary>[S-22925] How many hours stand between two said (and two lines), <paramref name="high"/> for them all.</summary>
+    private static int Step(DayHours hours, double high)
+        => new[] { 1, 2, 3, 4, 6, 12 }.FirstOrDefault(s => high * s / (hours.To - hours.From) >= 2.5 * BoardSheet.Caption, 24);
+
+    /// <summary>
+    /// [S-22928] The grid behind the week, in <paramref name="room"/>: a hairline between two <paramref name="days"/> (before the first too where the
+    /// hours stand there, <paramref name="scaled"/>) and one at each hour the scale says, never through what is <paramref name="taken"/> of a day.
+    /// </summary>
+    private static void Grid(BoardSheet sheet, DayHours hours, GraphBox room, IReadOnlyList<(double From, double To)> days, IReadOnlyList<IReadOnlyList<(double From, double To)>> taken, bool scaled)
+    {
+        var (left, right) = (room.X, room.X + room.Width);
+        for (var i = scaled ? 0 : 1; i < days.Count; i++)
+        {
+            Line(new GraphBox(Math.Round(days[i].From), room.Y, FamilyShape.Hairline, room.Height));
+        }
+
+        var step = Step(hours, room.Height);
+        for (var hour = (int)Math.Ceiling(hours.From); hour < hours.To; hour += step)
+        {
+            var y = Math.Round(room.Y + (hours.At(hour) * room.Height));
+            double? from = scaled ? left : null;
+            for (var i = 0; i < days.Count; i++)
+            {
+                if (taken[i].Any(t => y > t.From + 1 && y < t.To - 1))
+                {
+                    End(days[i].From);
+                }
+                else
+                {
+                    from ??= Math.Max(left, days[i].From);
+                }
+            }
+
+            End(right);
+
+            void End(double to)
+            {
+                if (from is { } start && to > start)
+                {
+                    Line(new GraphBox(start, y, to - start, FamilyShape.Hairline));
+                }
+
+                from = null;
+            }
+        }
+
+        void Line(GraphBox box) => sheet.Add(new BoardFill(box, BoardPaint.Role, ColourRole.Track));
     }
 
     private static double ScaleWide(BoardFacts facts, DayHours hours)
