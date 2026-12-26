@@ -998,15 +998,6 @@ internal sealed partial class PageView : ContentControl, IInputPage
     }
 
 #if DEBUG
-    /// <summary>[S-24360] A render's pointer over the row at <paramref name="key"/>: the preview outlines what it changes.</summary>
-    internal void DebugPoint(string key)
-    {
-        if (_model is { } model && Find(model, key) is { Changes: { } part } row && _preview is IPagePreview preview)
-        {
-            preview.Point(part, row.Text);
-        }
-    }
-
     /// <summary>[S-2328] A render's click on the row at <paramref name="key"/>, as a click would do it; false where there is none.</summary>
     internal bool DebugClick(string key)
     {

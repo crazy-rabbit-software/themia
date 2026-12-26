@@ -98,7 +98,6 @@ internal static class PageRows
             SetsUp = line.SetsUp,
             Inset = line.Inset,
             ForAll = line.ForAll,
-            Changes = line.Changes,
         };
         row = Greyed(row, line.Disabled, line.Why);
         row = line.Picture is { } picture ? row with { Icon = () => MenuPictures.Create(picture) } : row;

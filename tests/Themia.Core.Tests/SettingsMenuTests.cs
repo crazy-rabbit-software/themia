@@ -259,17 +259,6 @@ public sealed partial class SettingsMenuTests
         Assert.IsType<SettingsHeading>(more.Lines[0]);
     }
 
-    /// <summary>[S-24360] The outline needs to know of every setting what it changes, whatever the look brings or takes.</summary>
-    [Fact]
-    public void S24360_every_setting_of_the_page_and_of_more_says_what_it_changes()
-    {
-        foreach (var host in new[] { new FakeHost(), EveryToken(), Dressed(d => d.BorderStyle = WidgetBorderStyle.Solid) })
-        {
-            var lines = SettingsMenu.Appearance(host).Lines.SelectMany(l => l is SettingsSubmenu more ? more.Lines : [l]);
-            Assert.All(lines.Where(l => l is not SettingsHeading and not SettingsSeparator), l => Assert.True(l.Changes is not null, l.Key));
-        }
-    }
-
     /// <summary>[S-3526] Every line of Appearance writes the one field of the design it names.</summary>
     [Theory]
     [InlineData("mode", "Theme")]

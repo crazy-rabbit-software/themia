@@ -147,9 +147,6 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
     /// </summary>
     public IReadOnlyList<StyleLook>? Looks { get; init; }
 
-    /// <summary>[S-24360] What of the widgets it changes, outlined in the page's preview while the row is pointed at or has the keyboard.</summary>
-    public LookPart? Changes { get; init; }
-
     /// <summary>[S-24353] It stands over the page while the page scrolls, and on its sub-pages.</summary>
     public bool Pinned { get; init; }
 

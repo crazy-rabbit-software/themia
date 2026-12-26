@@ -22,12 +22,6 @@ internal interface IPagePreview : IDisposable
 
     /// <summary>[S-2380] Drawn again from <paramref name="row"/>, the newest model's row it stands for (what it pictures may have changed).</summary>
     void Show(PageRow row) => Refresh();
-
-    /// <summary>[S-24360] Outline in it what a setting changes, under its <paramref name="name"/>; null for nothing.</summary>
-    void Point(LookPart? part, string name)
-    {
-        // ignore: only the Appearance's preview pictures settings.
-    }
 }
 
 /// <summary>
@@ -144,62 +138,6 @@ internal sealed partial class PageView
         _preview.Margin = new Thickness(0, 0, 0, P.CardGap);
         AutomationProperties.SetName(_preview, row.Text);
         return _preview;
-    }
-
-    /// <summary>[S-24360] The rows whose part the preview outlines: the one under the pointer, else the one the keyboard is on.</summary>
-    private (Border Row, LookPart Part, string Name)? _pointed, _keyedOn;
-
-    /// <summary>[S-24360] <paramref name="ground"/>, the row of <paramref name="row"/>, says in the preview what it changes, by pointer and by keyboard.</summary>
-    private void Marks(Border ground, PageRow row)
-    {
-        if (row.Changes is not { } part)
-        {
-            return;
-        }
-
-        var mark = (ground, part, row.Text);
-        ground.PointerEntered += (_, _) => Point(ref _pointed, mark);
-        ground.PointerExited += (_, _) => Leave(ref _pointed, ground);
-        ground.GettingFocus += (_, e) =>
-        {
-            if (e.FocusState == FocusState.Keyboard)
-            {
-                Point(ref _keyedOn, mark);
-            }
-        };
-        ground.LosingFocus += (_, _) => Leave(ref _keyedOn, ground);
-        ground.Unloaded += (_, _) =>
-        {
-            if (!ground.IsLoaded)
-            {
-                Leave(ref _pointed, ground);
-                Leave(ref _keyedOn, ground);
-            }
-        };
-    }
-
-    private void Point(ref (Border Row, LookPart Part, string Name)? held, (Border Row, LookPart Part, string Name) mark)
-    {
-        held = mark;
-        SayPart();
-    }
-
-    private void Leave(ref (Border Row, LookPart Part, string Name)? held, Border row)
-    {
-        if (held is { } mark && ReferenceEquals(mark.Row, row))
-        {
-            held = null;
-            SayPart();
-        }
-    }
-
-    private void SayPart()
-    {
-        if (_preview is IPagePreview preview)
-        {
-            var mark = _pointed ?? _keyedOn;
-            preview.Point(mark?.Part, mark?.Name ?? string.Empty);
-        }
     }
 
     /// <summary>[S-24106] This drawing put the pictures inside a card (which it always draws anew while it is open).</summary>

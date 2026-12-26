@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-24350] [S-24352] [S-24354] [S-24361] The Appearance page's own rules: the style tiles, how solid the cards are, the outline's boxes.</summary>
+/// <summary>[S-24350] [S-24352] [S-24354] The Appearance page's own rules: the style tiles and how solid the cards are.</summary>
 public sealed class AppearanceStyleTests
 {
     [Fact]
@@ -85,32 +85,5 @@ public sealed class AppearanceStyleTests
             Assert.Equal(at, CardSolidity.OfGlass(tokens), 3);
             before = now;
         }
-    }
-
-    [Fact]
-    public void S24361_parts_that_nearly_touch_share_one_box_and_empty_ones_have_none()
-    {
-        // Three in a row, the middle one last: it joins the other two.
-        var boxes = OutlineBoxes.Merged([new(0, 0, 10, 10), new(28, 0, 10, 10), new(14, 0, 10, 10), new(0, 100, 10, 10), new(50, 50, 0, 10)], 4);
-        Assert.Equal([new DipRect(0, 0, 38, 10), new DipRect(0, 100, 10, 10)], boxes);
-        Assert.Equal(4, OutlineBoxes.Merged([new(0, 0, 10, 10), new(28, 0, 10, 10), new(14, 0, 10, 10), new(0, 100, 10, 10)], 3).Count);
-    }
-
-    [Fact]
-    public void S24361_of_too_many_boxes_the_largest_are_kept_in_reading_order()
-    {
-        var boxes = OutlineBoxes.Merged(Enumerable.Range(1, 12).Select(i => new DipRect(0, i * 100, i, 10)), 0);
-        Assert.Equal(Enumerable.Range(5, 8).Select(i => i * 100.0), boxes.Select(b => b.Y));
-    }
-
-    [Fact]
-    public void S24361_the_label_stands_over_a_box_with_room_and_never_leaves_the_preview()
-    {
-        Assert.Equal(new DipPoint(30, 80), OutlineBoxes.Label([new(30, 100, 50, 20)], 60, 20, 200));
-        Assert.Equal(new DipPoint(140, 80), OutlineBoxes.Label([new(180, 100, 20, 20)], 60, 20, 200));
-
-        // No room over the first: the next with some, never over another box; else inside the first.
-        Assert.Equal(new DipPoint(100, 80), OutlineBoxes.Label([new(0, 5, 50, 20), new(100, 100, 50, 20)], 60, 20, 200));
-        Assert.Equal(new DipPoint(0, 5), OutlineBoxes.Label([new(0, 5, 50, 90), new(0, 100, 50, 20)], 60, 20, 200));
     }
 }

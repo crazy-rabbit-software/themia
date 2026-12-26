@@ -132,7 +132,7 @@ internal sealed partial class StylePicture : Grid
         return new Border
         {
             Margin = new Thickness(P.TileCardIn),
-            Padding = new Thickness(P.OutlinePad, FamilyShape.Stroke, P.OutlinePad, Fluent.Space1),
+            Padding = new Thickness(P.TileCardPad, FamilyShape.Stroke, P.TileCardPad, Fluent.Space1),
             CornerRadius = new CornerRadius(DesignLook.CornerRadius(design.CornerRadiusPx) * P.TileScale),
             Background = ground,
             BorderBrush = rim,

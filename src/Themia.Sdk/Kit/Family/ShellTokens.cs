@@ -489,8 +489,10 @@ public static class ShellMetrics
         /// <summary>A card in the picture is drawn at this share of its size, its corners with it.</summary>
         public const double TileScale = 0.5;
 
-        /// <summary>[S-24352] The card pictured in a tile: how far it stands in, its words' size, its graph's height and bars.</summary>
+        /// <summary>[S-24352] The card pictured in a tile: how far it stands in, the room beside its words, their size, its graph's height and bars.</summary>
         public const double TileCardIn = 8;
+
+        public const double TileCardPad = 6;
 
         public const double TileWords = 8;
 
@@ -513,16 +515,6 @@ public static class ShellMetrics
 
         /// <summary>[S-24351] The least the words after a slider's track take, so that the tracks of rows under each other nearly line up.</summary>
         public const double SlideEnd = 40;
-
-        /// <summary>[S-24360] The preview's outline round what a setting changes, how far off it stands and its label's room before and after its words.</summary>
-        public const double Outline = 2;
-
-        public const double OutlineOff = 3;
-
-        public const double OutlinePad = 6;
-
-        /// <summary>[S-24361] Texts and small marks this near each other are one part (a month's days), other parts <see cref="OutlinePad"/>.</summary>
-        public const double OutlineReach = 24;
 
         /// <summary>[S-2380] The held look's rim, the accent's, as a focused control's ring is thick.</summary>
         public const double StyleRim = 2;

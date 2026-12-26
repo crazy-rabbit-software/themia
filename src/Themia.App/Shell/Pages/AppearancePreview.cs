@@ -59,7 +59,6 @@ internal sealed partial class AppearancePreview : Grid, IPagePreview
         Background = ShellBrush.Of(ShellRole.CardSecondary);
         Children.Add(_scene);
         _scene.Children.Add(_ground);
-        Children.Add(_marks);
         if (_backdrop is not null)
         {
             _backdrop.Changed += OnBackdrop;
@@ -186,7 +185,6 @@ internal sealed partial class AppearancePreview : Grid, IPagePreview
         // [S-2240] The cells were put on whole DIPs (scale 1), so the join measures them the same way.
         WidgetCard.Join(_cards, _metrics, 1, editMode: false, _ => 0);
         Fit();
-        OweMark();
     }
 
     /// <summary>The stretch the cards stand on, scaled to the page's width; the preview as tall as that makes it.</summary>
@@ -251,8 +249,6 @@ internal sealed partial class AppearancePreview : Grid, IPagePreview
         }
 
         public void Refresh() => _preview.Refresh();
-
-        public void Point(LookPart? part, string name) => _preview.Point(part, name);
 
         public void Dispose()
         {
