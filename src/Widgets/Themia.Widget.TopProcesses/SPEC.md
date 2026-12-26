@@ -33,7 +33,7 @@ languages). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   figure stands under the name (`IListIcons.ShowsValue`, root [S-19941]). No Rows: the list holds every process that does something ([S-22182]), heaviest
   first, and its card decides how many are seen, a new one seven in a Table and a List, five else. Tests `TopProcessesTests.S9701_`, `.S19974_`, `TopProcessesMenuTests.S9701_`.
 - **[S-24472]** **A new one is a table** (owner, 2026-12-26: "the top processes as a default should be shown as table"), 320 wide with its titles and seven
-  programs. A style is always written to the state file, so one that is a list stays a list. Tests `TopProcessesTests.S24472_`.
+  programs, and the Style line offers the table first ([S-6001]). A style is always written to the state file, so one that is a list stays a list. Tests `TopProcessesTests.S24472_`.
 - **[S-9702]** **A process as an item** (`TopProcessesRules.Items`): its id the row key
   (`ProcessTable.RowKey`); its lead its program's own icon (`ItemLead.Key` the executable's path, the view drawing it
   through `AppIconLead`, [S-2433]), the program glyph without one; its title its name; its end the figure it is ranked by, the other
