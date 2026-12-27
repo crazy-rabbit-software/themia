@@ -163,6 +163,27 @@ public sealed class Ticker : IDisposable
     /// <summary>[S-23862] After a pass over the subscribers: the host lays what they changed, where a layout that throws can still be caught.</summary>
     public Action? Passed { get; set; }
 
+    /// <summary>
+    /// [S-24691] Called <see cref="TickSchedule.Lead"/> before a tick of every second, for what is read off this thread and shown by that tick; null: no
+    /// such wake. One owner, the system hub.
+    /// </summary>
+    public Action? Leads
+    {
+        get => _leads;
+        set
+        {
+            if (_leads != value)
+            {
+                _leads = value;
+                Reschedule();
+            }
+        }
+    }
+
+    private Action? _leads;
+    private DateTimeOffset _dueAt;
+    private bool _isLead;
+
     private Action<Exception>? _faultSink;
     private Sight? _sight;
 
@@ -252,8 +273,29 @@ public sealed class Ticker : IDisposable
         }
 
         CurrentCadence = finest;
-        _timer.Interval = TickSchedule.DelayToNextBoundary(DateTimeOffset.Now, finest);
-        _due = Environment.TickCount64 + (long)_timer.Interval.TotalMilliseconds;
+        var now = DateTimeOffset.Now;
+        var delay = TickSchedule.DelayToNextBoundary(now, finest);
+        _due = Environment.TickCount64 + (long)delay.TotalMilliseconds;
+        _dueAt = now + delay;
+        (_timer.Interval, _isLead) = TickSchedule.Wake(delay, _leads is not null && finest <= TimeSpan.FromSeconds(1));
+        _timer.Start();
+    }
+
+    /// <summary>[S-24691] The wake before the tick: what takes a while is begun, and the tick comes when it was due.</summary>
+    private void Lead()
+    {
+        _isLead = false;
+        try
+        {
+            _leads?.Invoke();
+        }
+        catch (Exception ex)
+        {
+            // The tick comes all the same: what was to be begun is read by it.
+            Log.Error(Scope, "what leads the tick threw", ex);
+        }
+
+        _timer.Interval = TickSchedule.AfterLead(_dueAt, DateTimeOffset.Now);
         _timer.Start();
     }
 
@@ -261,6 +303,12 @@ public sealed class Ticker : IDisposable
     {
         if (_disposed || _paused || _still)
         {
+            return;
+        }
+
+        if (_isLead)
+        {
+            Lead();
             return;
         }
 

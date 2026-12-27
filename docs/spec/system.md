@@ -831,6 +831,12 @@ Tests `SystemDataHubTests` (`S25xx_`).
 - **[S-2507]** A source that takes a while (GPU on the pool, ping) has one read out at a time; a due
   tick while it is out is served by its answer, so a slow host updates more slowly instead of
   stacking probes, and an answer for a closed source is dropped.
+- **[S-24691]** **What one tick reads is drawn once** (owner, 2026-12-27, asked whether to look for more processor savings: "Yes, go on"). The network and the
+  graphics card are read off the UI thread, and their answers came some 15 ms after everything else the tick draws: a second picture of the desktop, every
+  second. They are begun 60 ms before the tick now (`TickSchedule.Lead`, `Ticker.Leads`, `HubSource.Leads`) and the answer is kept for it
+  (`EarlyReading`). Nothing waits for them: an answer that comes after the tick is shown as it comes, and one whose tick never came is dropped after a second.
+  The wake before the tick is there only while such a source is open, and a late one never skips the tick.
+  Two full desktops with music playing ([S-23901]): 2.3 pictures a second, now 1.3; some 7 % less processor time (three pairs of runs: 10, 6 and 4 %).
 - **[S-2508]** Ping: one prober per host, shared by every ping meter and ping statistics widget on it
   (one history); its transitions are logged once per prober.
 - **[S-2509]** Event-driven where Windows says so: a power event (battery status, power supply,

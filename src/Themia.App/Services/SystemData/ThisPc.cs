@@ -172,6 +172,8 @@ internal sealed partial class ThisPc(Ticker ticker) : SystemMachine
     {
         public override bool IsAsync => true;
 
+        public override bool Leads => true;
+
         public override Task<ThroughputSample?> ReadAsync(CancellationToken token) => Task.Run(NetworkThroughput.Read, token);
     }
 
@@ -199,6 +201,8 @@ internal sealed partial class ThisPc(Ticker ticker) : SystemMachine
         private bool _shown;
 
         public override bool IsAsync => true;
+
+        public override bool Leads => true;
 
         public override void Open()
         {

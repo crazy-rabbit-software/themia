@@ -2,6 +2,7 @@ using Microsoft.UI.Dispatching;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.SystemData;
+using Themia.Core.Time;
 using Themia.Sdk;
 
 namespace Themia.App.Services.SystemData;
@@ -227,6 +228,7 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
             ? a.Key.Source.CompareTo(b.Key.Source)
             : string.CompareOrdinal(a.Key.Target, b.Key.Target));
         UpdateEventHooks();
+        UpdateLead();
         return feed;
     }
 
@@ -290,6 +292,7 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
         {
             _tick?.Dispose();
             _tick = null;
+            UpdateLead();
             return false;
         }
 
@@ -299,6 +302,7 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
         }
 
         _tick = _ticker.SubscribeUnscoped(SystemCadence.Tick, OnTick);
+        UpdateLead();
         return true;
     }
 
@@ -373,11 +377,28 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
         }
     }
 
+    /// <summary>[S-24691] The wake before the tick is asked for only while a source begins there.</summary>
+    private void UpdateLead() => _ticker.Leads = _tick is not null && _order.Exists(static f => f.Leads) ? ReadAhead : null;
+
+    /// <summary>[S-24691] Begin what the coming tick will ask of the sources read off this thread.</summary>
+    private void ReadAhead()
+    {
+        var tick = DateTimeOffset.Now + (2 * TickSchedule.Lead);
+        foreach (var feed in _order)
+        {
+            if (feed.Leads && SystemCadence.IsDue(feed.LastPeriod, tick, feed.Key.Source, out _, idle: !feed.Wanted, reads: feed.Reads))
+            {
+                feed.ReadAhead();
+            }
+        }
+    }
+
     private void Close(Feed feed)
     {
         _order.Remove(feed);
         feed.Close();
         UpdateEventHooks();
+        UpdateLead();
         Log.Debug(Scope, $"closed {feed.Key}: nothing wants or holds it");
     }
 
@@ -425,5 +446,6 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
 
         _order.Clear();
         UpdateEventHooks();
+        UpdateLead();
     }
 }

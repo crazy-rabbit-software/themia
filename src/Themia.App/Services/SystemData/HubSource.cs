@@ -85,6 +85,9 @@ internal abstract class HubSource<T> : HubSource
     /// </summary>
     public virtual bool IsAsync => false;
 
+    /// <summary>[S-24691] Whether its answer is there within the same moment as a rule, so it is begun a moment before the tick that shows it.</summary>
+    public virtual bool Leads => false;
+
     /// <summary>One read on the UI thread's tick. A throw is logged by the hub and delivers nothing.</summary>
     public virtual T Read() => throw new NotSupportedException($"{GetType().Name} reads asynchronously");
 

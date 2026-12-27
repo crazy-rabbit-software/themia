@@ -97,4 +97,27 @@ public class TickScheduleTests
         Assert.Equal(TickSchedule.PeriodIndex(start, five), TickSchedule.PeriodIndex(start.AddSeconds(4.9), five));
         Assert.NotEqual(TickSchedule.PeriodIndex(start, five), TickSchedule.PeriodIndex(start.AddSeconds(5), five));
     }
+
+    [Fact]
+    public void S24691_the_lead_comes_before_the_tick_where_one_is_wanted_and_there_is_time()
+    {
+        var second = TimeSpan.FromMilliseconds(1000);
+        Assert.Equal((second, false), TickSchedule.Wake(second, leads: false));
+        Assert.Equal((second - TickSchedule.Lead, true), TickSchedule.Wake(second, leads: true));
+
+        var soon = TickSchedule.Lead + TimeSpan.FromMilliseconds(5);
+        Assert.Equal((soon, false), TickSchedule.Wake(soon, leads: true));
+    }
+
+    [Theory]
+    [InlineData(-60, 60)]
+    [InlineData(-10, 10)]
+    [InlineData(0, 1)]
+    [InlineData(400, 1)]
+    [InlineData(-3_600_000, 60)]
+    public void S24691_a_lead_that_woke_late_or_a_clock_set_meanwhile_skips_no_tick(int past, int wait)
+    {
+        var due = new DateTimeOffset(2026, 12, 28, 10, 0, 1, 15, TimeSpan.Zero);
+        Assert.Equal(TimeSpan.FromMilliseconds(wait), TickSchedule.AfterLead(due, due.AddMilliseconds(past)));
+    }
 }

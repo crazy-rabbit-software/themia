@@ -36,6 +36,12 @@ internal sealed partial class SystemHub
         /// <summary>Read once; <paramref name="point"/> when the answer adds a point to every series' history.</summary>
         public abstract void Read(bool point);
 
+        /// <summary>[S-24691] Whether it is begun a moment before the tick that shows it.</summary>
+        public abstract bool Leads { get; }
+
+        /// <summary>[S-24691] Begin the read the coming tick will ask for.</summary>
+        public abstract void ReadAhead();
+
         public abstract void Close();
 
         /// <summary>[S-437] Tell the source whether a watch holds it (<see cref="HubSource.Held"/>).</summary>
@@ -93,6 +99,7 @@ internal sealed partial class SystemHub
         private CancellationTokenSource? _inFlight;
         private bool _pendingPoint;
         private string? _fault;
+        private readonly EarlyReading<T> _early = new();
 
         public bool HasValue { get; private set; }
 
@@ -145,6 +152,17 @@ internal sealed partial class SystemHub
             }
         }
 
+        public override bool Leads => reader is { IsAsync: true, Leads: true };
+
+        public override void ReadAhead()
+        {
+            if (!Closed && _inFlight is null)
+            {
+                _early.Begin(early: true);
+                _ = ReadAsync();
+            }
+        }
+
         public override void Read(bool point)
         {
             if (Closed)
@@ -155,10 +173,19 @@ internal sealed partial class SystemHub
             if (reader.IsAsync)
             {
                 // [S-2507] One read at a time: a tick while one is out is served by its answer.
+                // [S-24691] A tick takes the answer it was begun for; a refresh asks for a new one.
+                if (_early.Take(Environment.TickCount64, out var early) && point)
+                {
+                    Deliver(early, point: true);
+                    return;
+                }
+
                 _pendingPoint |= point;
+                _early.Ask();
 
                 if (_inFlight is null)
                 {
+                    _early.Begin(early: false);
                     _ = ReadAsync();
                 }
 
@@ -197,6 +224,11 @@ internal sealed partial class SystemHub
                 }
 
                 Note(null);
+                if (_early.Keep(value, Environment.TickCount64))
+                {
+                    return;
+                }
+
                 var point = _pendingPoint;
                 _pendingPoint = false;
                 Deliver(value, point);

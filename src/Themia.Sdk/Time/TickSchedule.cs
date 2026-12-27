@@ -36,6 +36,26 @@ public static class TickSchedule
         return remaining + Bias;
     }
 
+    /// <summary>
+    /// [S-24691] How long before a tick what is read off the UI thread is begun: such a read takes some 15 ms, and what is there when the
+    /// tick draws costs no picture of its own.
+    /// </summary>
+    public static readonly TimeSpan Lead = TimeSpan.FromMilliseconds(60);
+
+    /// <summary>[S-24691] The next wake of a timer whose tick is due in <paramref name="delay"/>: the lead before it where one is wanted and there is time for it, else the tick.</summary>
+    public static (TimeSpan Delay, bool IsLead) Wake(TimeSpan delay, bool leads)
+        => leads && delay >= 2 * Lead ? (delay - Lead, true) : (delay, false);
+
+    /// <summary>
+    /// [S-24691] From the lead to its own tick, due at <paramref name="due"/>. Never the boundary after <paramref name="now"/>: a lead that woke late would
+    /// skip its tick. A clock set meanwhile holds no tick up.
+    /// </summary>
+    public static TimeSpan AfterLead(DateTimeOffset due, DateTimeOffset now)
+    {
+        var left = due - now;
+        return left < TimeSpan.FromMilliseconds(1) ? TimeSpan.FromMilliseconds(1) : left > Lead + Bias ? Lead : left;
+    }
+
     /// <summary>[S-20084] A wake this much after it was due is on record: every widget stood still meanwhile.</summary>
     public static readonly TimeSpan LateLimit = TimeSpan.FromSeconds(5);
 
