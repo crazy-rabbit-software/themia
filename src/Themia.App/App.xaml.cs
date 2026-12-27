@@ -146,6 +146,9 @@ public partial class App : Application
         Shell.Gallery.RenderLanguage.Apply(commandLine);
 #endif
 
+        // [S-24690] Before anything asks an object of WinUI's what it is.
+        Themia.Sdk.WinUI.KeptTypes.Keep();
+
         // [S-24265] Windows' own controls stand still too where the user turned the animations off, from the first one made. Here, not in the
         // constructor: the app's resources cannot be read there yet, and the process ends without a word.
         Shell.Motion.StillParts.Install(Resources);

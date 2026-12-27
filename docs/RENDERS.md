@@ -104,6 +104,7 @@ Themia.exe --check menu-ground <outDir> [--theme light|dark]   # every way a men
 Themia.exe --check text-selection <outDir> [--on-display]   # text selected in notes on a real surface, every style and theme: seen, also under its bar and its menu; both
            # clear of it and on the display, in the middle and each corner, at the PC's scale and at 100 %; PASS or FAIL [S-24590]..[S-24593]
 Themia.exe --check still-parts <out.txt>   # Windows' own controls with the animations off, made before and after: nothing in them moves; PASS or FAIL [S-24265]
+Themia.exe --check kept-types <out.txt>   # on a published build: WinUI's types Themia asks for and never makes come as what they are; PASS or FAIL [S-24690]
 Themia.exe --check type-tokens <out.txt> [--kinds a,b]   # a live card of every kind while the type settings change: nothing thrown, every text as the design has it, PASS or FAIL [S-24180]
 Themia.exe --check settings <out.txt> [--kinds a,b,look] [--pictures dir]   # every setting of every kind in every style changed to each other value on a live card: one
            # that changes nothing is a finding (look: the Appearance page and the formats); --pictures: before over after; PASS or FAIL [S-24285]

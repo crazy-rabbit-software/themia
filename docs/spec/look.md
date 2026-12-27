@@ -1826,6 +1826,10 @@ surface side is `Shell/DesktopWindow.Motion.cs` and `Shell/Motion/*`.
   Windows' setting alone. `StillParts` takes the moves out of each one's template as it comes on screen (and out of those that stand there as the
   switch goes off), and every flyout is made through `StillParts.Flyout`. One stilled moves again only once it is made anew. On, it costs one question a
   control. Not reached: the glide of a scroll with the wheel or a finger, which is Windows'. `--check still-parts`.
+- **[S-24690]** **What Themia asks of WinUI's objects, the published build can answer** (found 2026-12-27). It leaves out every type nothing makes, and an object
+  WinUI made then comes as its nearest base: the moves in a stock control's states came as plain timelines, so with the animations off [S-24265] took them for
+  unknown and took them out, and a debug build showed nothing of it. `KeptTypes` names each type that is asked for and never made; `KeptTypesGuardTests`
+  fails on one it lacks, `--check kept-types` and `--check still-parts` judge a published build (`dotnet publish -c Debug -p:Optimize=true`).
 - **[S-24266]** **Waiting without a move**: the busy ring is three dots (`BusyMark`, the app's one busy mark), a page's waiting rows stand, and the line that runs out
   before a power button lets go is shorter once a second.
 - **[S-1011]** Unlocking the session (`WTS_SESSION_UNLOCK` only, heard by the command window)

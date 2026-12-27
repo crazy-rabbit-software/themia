@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Themia.App.Services;
 using Themia.App.Shell.Motion;
 using Themia.App.Widgets;
@@ -150,12 +151,16 @@ internal static class StillPartsCheck
             foreach (var group in VisualStateManager.GetVisualStateGroups(element))
             {
                 found.AddRange(group.Transitions.Select(t => $"{name}: {group.Name} from {t.From} to {t.To}"));
-                found.AddRange(group.States.Where(static s => s.Storyboard is { } board && StillParts.IsMoving(board)).Select(s => $"{name}: {s.Name}"));
+                found.AddRange(group.States.Where(static s => s.Storyboard is { } board && StillParts.IsMoving(board)).Select(s => $"{name}: {s.Name} ({Left(s.Storyboard)})"));
             }
         }
 
         return found;
     }
+
+    /// <summary>What of a state's moves is left, by kind, so a finding says what to take out.</summary>
+    private static string Left(Storyboard board)
+        => $"{board.GetCurrentState()}: " + string.Join(" + ", board.Children.Where(StillParts.IsMoving).Select(static m => $"{m.GetType().Name} from {m.BeginTime} for {m.Duration}"));
 
     private static IEnumerable<DependencyObject> Under(DependencyObject root)
     {
