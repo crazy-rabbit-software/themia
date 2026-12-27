@@ -489,8 +489,9 @@ busy desktop ([S-6601]), Debug, private bytes.
   own frame loop rests meanwhile (`RenderSettle.Rest`).
 - **[S-23903]** The published build is judged (a build that is compiled as it runs is not): private memory 235 MB at rest, and half a
   minute after edit mode or a move 245, view switches 270, the gallery 300; graphics memory of its own 280 MB, after edit mode
-  340, a move 320, view switches 370, the gallery 390 (64 MB of it is a surface's third buffer, there in one run and not in the next); the processor 3200 ms a minute and 300 wake-ups a second in sight,
-  1600 and 260 covered, 300 and 180 with nobody there. A figure over its budget is a cost to find, not a number to raise. About half
+  340, a move 320, view switches 370, the gallery 390 (64 MB of it is a surface's third buffer, there in one run and not in the next); the processor 2400 ms a minute and 300 wake-ups a second in sight,
+  1600 and 260 covered, 300 and 180 with nobody there. The processor is judged on a build as users get it, optimised (`dotnet publish -c Debug -p:Optimize=true`):
+  a plain Debug publish is not, and costs half as much again. An optimised one took 1140 to 1330 ms on 2026-12-27, 1710 held to the PC's slow cores; a plain one there 2680. A figure over its budget is a cost to find, not a number to raise. About half
   of the memory at rest is WinUI's own (a window with nothing in it: 129 MB), and some 125 wake-ups a second are the graphics driver's.
 - **[S-23904]** **What a change leaves behind goes back to Windows once the desktop rests** (owner, 2026-12-25: "is there any
   way how we could reduce the amount of ram that is used by themia?"). The collector keeps what a burst committed for the next

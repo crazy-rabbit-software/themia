@@ -39,8 +39,8 @@ internal static class ResourceCheck
     /// </summary>
     private static readonly Dictionary<string, int> GraphicsBudgets = new() { ["rest"] = 280, ["edit"] = 340, ["move"] = 320, ["switch"] = 370, ["gallery"] = 390 };
 
-    /// <summary>[S-23903] The processor's budgets: milliseconds a minute and wake-ups a second (about 125 of those are the graphics driver's own).</summary>
-    private static readonly Dictionary<string, (int Ms, int Wakes)> CpuBudgets = new() { ["in sight"] = (3200, 300), ["covered by a window"] = (1600, 260), ["nobody at the PC"] = (300, 180) };
+    /// <summary>[S-23903] The processor's budgets: milliseconds a minute and wake-ups a second (about 125 of those are the graphics driver's own), for a build published with <c>-p:Optimize=true</c>.</summary>
+    private static readonly Dictionary<string, (int Ms, int Wakes)> CpuBudgets = new() { ["in sight"] = (2400, 300), ["covered by a window"] = (1600, 260), ["nobody at the PC"] = (300, 180) };
 
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
