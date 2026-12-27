@@ -334,6 +334,26 @@ public class WindowsPanelsTests
     }
 
     [Fact]
+    public void S24692_one_look_at_the_monitors_serves_every_widget_that_asks_while_it_is_out()
+    {
+        var looks = new OneLook();
+        Assert.False(looks.Begin());
+
+        Assert.True(looks.Ask());
+        Assert.False(looks.Ask());
+
+        // The other display's widget asks a moment later, with the look already under way.
+        Assert.True(looks.Begin());
+        Assert.False(looks.Ask());
+        looks.End();
+        Assert.False(looks.Begin());
+
+        looks.End();
+        Assert.True(looks.Ask());
+        Assert.True(looks.Begin());
+    }
+
+    [Fact]
     public void S4443_the_newest_level_asked_wins_and_a_write_of_an_older_one_keeps_it()
     {
         var levels = new NewestLevels();

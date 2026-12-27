@@ -37,6 +37,7 @@ internal static unsafe class BrightnessService
     private static readonly Lock Gate = new();
     private static readonly List<BrightnessLease> Leases = [];
     private static readonly NewestLevels Wanted = new();
+    private static readonly OneLook Looks = new();
     private static readonly SemaphoreSlim Wake = new(0);
 
     private static BrightnessSnapshot _snapshot = BrightnessSnapshot.Pending;
@@ -44,7 +45,6 @@ internal static unsafe class BrightnessService
     private static Thread? _worker;
     private static bool _scan;
     private static bool _read;
-    private static bool _look;
     private static bool _stop;
 
     // The built-in panel's notification.
@@ -131,12 +131,10 @@ internal static unsafe class BrightnessService
     /// </summary>
     public static void Look()
     {
-        lock (Gate)
+        if (Looks.Ask())
         {
-            _look = true;
+            Signal();
         }
-
-        Signal();
     }
 
     /// <summary>[S-4442] Ask <paramref name="level"/> of every display one slider sets; false where it sets none.</summary>
@@ -174,11 +172,12 @@ internal static unsafe class BrightnessService
         while (true)
         {
             Wake.Wait();
-            bool scan, read, look, stop;
+            bool scan, read, stop;
+            var look = Looks.Begin();
             lock (Gate)
             {
-                (scan, read, look, stop) = (_scan, _read, _look, _stop);
-                (_scan, _read, _look) = (false, false, false);
+                (scan, read, stop) = (_scan, _read, _stop);
+                (_scan, _read) = (false, false);
             }
 
             try
@@ -209,6 +208,10 @@ internal static unsafe class BrightnessService
             {
                 // The worker's loop: nothing may end it but the last widget going.
                 Log.Error(Scope, "the brightness could not be read or set", ex);
+            }
+            finally
+            {
+                Looks.End();
             }
         }
     }

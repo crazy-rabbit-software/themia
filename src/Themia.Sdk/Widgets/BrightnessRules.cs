@@ -175,3 +175,47 @@ public sealed class NewestLevels
         }
     }
 }
+
+/// <summary>
+/// [S-24692] One look at the monitors serves every widget that asks while it is out: each display's widget asks on the same tick, and
+/// a look keeps the processor busy for as long as the monitors take to answer. Thread-safe.
+/// </summary>
+public sealed class OneLook
+{
+    private readonly Lock _gate = new();
+    private bool _asked;
+    private bool _out;
+
+    /// <summary>Ask for a look; false: one is asked for or out already, and its answer is this one's too.</summary>
+    public bool Ask()
+    {
+        lock (_gate)
+        {
+            if (_asked || _out)
+            {
+                return false;
+            }
+
+            return _asked = true;
+        }
+    }
+
+    /// <summary>Begin the look that was asked for; false: none was.</summary>
+    public bool Begin()
+    {
+        lock (_gate)
+        {
+            (_out, _asked) = (_asked, false);
+            return _out;
+        }
+    }
+
+    /// <summary>The look is over: the next ask is another.</summary>
+    public void End()
+    {
+        lock (_gate)
+        {
+            _out = false;
+        }
+    }
+}

@@ -1517,6 +1517,8 @@ strings in `Locales/panels/`; tests `WindowsPanelsTests`, the module host's `Win
   (`BrightnessService.Look`), but one a level is being written to; the widgets are told only where a
   level moved, and a slider under the hand is not looked at. A built-in panel needs none: Windows
   announces it.
+- **[S-24692]** One look at the monitors serves every widget that asks while it is out (`OneLook`): with a slider on each display, both ask on one
+  tick, and every monitor was read twice.
 - **[S-4442]** Which displays: every display with a brightness together (default, Karpo's), or **Only
   the screen it's on** — the display of the widget's surface window. It shows its own display's level,
   else (all screens) the first display's; only its own and that one has none: "This display's
