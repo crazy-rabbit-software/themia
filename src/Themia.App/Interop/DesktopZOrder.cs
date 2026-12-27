@@ -136,6 +136,11 @@ internal static unsafe class DesktopZOrder
     /// </summary>
     public static void StandAside() => _aside = true;
 
+#if DEBUG
+    /// <summary>[S-24685] A check on a Windows desktop of its own, where no other copy is: it runs the controller itself.</summary>
+    public static void TakePartForCheck() => _aside = false;
+#endif
+
     /// <summary>
     /// Start watching the shell. Idempotent. The hooks are installed out-of-context so their
     /// callbacks arrive on this thread's message queue rather than inside another process.

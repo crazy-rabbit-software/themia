@@ -181,6 +181,15 @@ The desktop layer, its icons, fences, drops. How the tags work: [SPEC.md](../../
   how long the 16 repairs took, the class and process of the window in the way (never its title), whether the widgets are
   left in sight or under the desktop, and the surface's state and the window in front; `pause ended: StoodDown` when a check
   finds the surface in its place. Test `ZOrderPolicyTests.S20088_`.
+- **[S-24685]** **The desktop is the window the shell registered** (`GetShellWindow`; a user of the old app, passed on by the owner
+  2026-12-27: *"Themia kept being permanent on top of the desktop and over my other applications ... Mostly this behaviour came up when i
+  closed the notebook for a short time"*). The anchor ([S-23a]) was the first window of the class `Progman`, and the desktop layer any
+  window of the class `Progman` or `WorkerW`. Any program may have one: over an app, it had the surfaces rest over that app, and every
+  repair put them back there. Now a window of these classes counts only when it is of the shell's own process; the class alone decides only
+  while no shell runs. `python scripts/own-desktop.py <log> 90 Themia.exe --check stay-behind <out.txt>` runs the real controller on a
+  desktop of its own: an app over two displays while the PC wakes, a display goes and comes, Explorer restarts, the desktop was shown
+  meanwhile and such a window comes and goes; after each the app is over every surface and none is topmost. What it cannot show: a real
+  sleep, a lid closed, Windows' own lock screen.
 - **[S-34f]** **A surface never takes the foreground under a full-screen app** (the owner, 2026-11-19: "in
   fullscreen mode when clicking themia sometimes karpo comes to front"). Every way a surface takes the
   foreground goes through `DesktopWindow.TakeForeground` (the keyboard lease, the empty desktop's keys, the add

@@ -518,6 +518,7 @@ busy desktop ([S-6601]), Debug, private bytes.
   counts a time the user started; back, everything is drawn at once. Windows says both (`WM_WTSSESSION_CHANGE`,
   `GUID_SESSION_DISPLAY_STATUS`). Native AOT, two full desktops ([S-23900]): 2600 ms of processor time a minute in sight, 1230 with
   both displays covered, 250 with nobody there.
+- **[S-24686]** An unlock says a display is on, whatever was last heard of it: the rest of [S-23908] never outlasts it.
 - **[S-23909]** **A picture as large as a display is in memory once.** The wallpaper at a display's own pixels (the widget gallery's
   ground) is 32 MB: it is made into what the display shows where it was decoded, never in a second array, and handed to the
   graphics card as a `SoftwareBitmapSource`, never as a `WriteableBitmap`, which keeps its pixels beside it. The widget gallery

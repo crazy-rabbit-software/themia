@@ -259,6 +259,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Fixed
 
+- The widgets stay behind your windows, after sleep and closing the lid too, also when another program has a desktop window of its own.
 - The corners show again around what you drag after a display was gone for a moment. The edit bar and the grid are back on that display too.
 - The search for a currency works: it said Searching… and never showed a result. Find a currency by its code, its name, its sign or a country, such as CHF, franc or Switzerland.
 - An exchange rate can be typed as a pair, such as EUR/CHF. Picking the currency of the other side turns the pair round.

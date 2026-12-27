@@ -33,6 +33,7 @@ internal sealed partial class AppHost
     {
         _command.LockChanged += OnLockChanged;
         _command.DisplaysLit += OnDisplaysLit;
+        _command.SessionUnlocked += OnUnlocked;
         DesktopZOrder.Checked += LookAgain;
     }
 
@@ -40,6 +41,7 @@ internal sealed partial class AppHost
     {
         _command.LockChanged -= OnLockChanged;
         _command.DisplaysLit -= OnDisplaysLit;
+        _command.SessionUnlocked -= OnUnlocked;
         DesktopZOrder.Checked -= LookAgain;
     }
 
@@ -121,6 +123,9 @@ internal sealed partial class AppHost
         _displaysOff = !lit;
         SyncAway();
     }
+
+    /// <summary>[S-24686] Who unlocks sees a display: should Windows' word that one is on again be lost over a sleep, the widgets do not rest on.</summary>
+    private void OnUnlocked() => OnDisplaysLit(lit: true);
 
     private void SyncAway()
     {

@@ -67,7 +67,7 @@ internal static unsafe class ShellSignals
     public static void SetOwnWindows(nint[] windows) => _ownWindows = windows;
 
     /// <summary>Whether the desktop layer currently owns the foreground.</summary>
-    public static bool DesktopIsForeground() => IsClass(Win32.GetForegroundWindow(), DesktopClasses);
+    public static bool DesktopIsForeground() => IsShells(Win32.GetForegroundWindow(), DesktopClasses);
 
     /// <summary>Whether Start, Search, Task View or the taskbar currently owns the foreground.</summary>
     public static bool ShellSurfaceIsForeground() => IsClass(Win32.GetForegroundWindow(), ShellSurfaceClasses);
@@ -99,7 +99,30 @@ internal static unsafe class ShellSignals
     public static bool AnyOrdinaryAppVisible() => Sweep();
 
     /// <summary>[S-34b] Whether a top-level window is one of the desktop layer's own (<c>Progman</c>, a <c>WorkerW</c>).</summary>
-    public static bool IsDesktopLayerWindow(nint hwnd) => IsClass(hwnd, DesktopLayerClasses);
+    public static bool IsDesktopLayerWindow(nint hwnd) => IsShells(hwnd, DesktopLayerClasses);
+
+    /// <summary>
+    /// [S-24685] Whether a window of one of <paramref name="classes"/> is the shell's own. Any program may have a window of these
+    /// classes, so the class alone says nothing; it decides only while no shell runs to ask.
+    /// </summary>
+    private static bool IsShells(nint hwnd, string[] classes)
+    {
+        if (!IsClass(hwnd, classes))
+        {
+            return false;
+        }
+
+        uint shell = 0;
+        uint process = 0;
+        if (DesktopWindow() is var desktop and not 0)
+        {
+            // ignore: the threads are not wanted; a window gone since leaves 0.
+            _ = Win32.GetWindowThreadProcessId(desktop, out shell);
+            _ = Win32.GetWindowThreadProcessId(hwnd, out process);
+        }
+
+        return shell == process;
+    }
 
     /// <summary>
     /// [S-15870] Whether the desktop window is raised over other windows (<see cref="ZOrderPolicy.DesktopRaised"/>):
@@ -140,12 +163,12 @@ internal static unsafe class ShellSignals
     public static bool IsCloaked(nint hwnd)
         => Win32.DwmGetWindowAttribute(hwnd, Win32.DwmwaCloaked, out var cloaked, sizeof(uint)) >= 0 && cloaked != 0;
 
-    /// <summary>The desktop window, which is the z-order anchor the surface rests just above.</summary>
-    public static nint DesktopWindow()
-    {
-        var progman = Win32.FindWindow("Progman", null);
-        return progman != 0 && Win32.IsWindow(progman) ? progman : 0;
-    }
+    /// <summary>
+    /// The desktop window, which is the z-order anchor the surface rests just above; 0 while Explorer is down.
+    /// [S-24685] The one the shell registered, never the first of the class <c>Progman</c>: another program's window of that class
+    /// over an app had the surfaces rest there, over the app, and every repair put them back.
+    /// </summary>
+    public static nint DesktopWindow() => Win32.GetShellWindow();
 
     private static bool Sweep()
     {
@@ -249,7 +272,7 @@ internal static unsafe class ShellSignals
     }
 
     /// <summary>[S-11878] Whether <paramref name="hwnd"/> is one of the shell's desktop windows (<c>Progman</c>, a <c>WorkerW</c>): the desktop, not an app on it.</summary>
-    internal static bool IsDesktopLayer(nint hwnd) => IsClass(hwnd, DesktopLayerClasses);
+    internal static bool IsDesktopLayer(nint hwnd) => IsShells(hwnd, DesktopLayerClasses);
 
     /// <summary>[S-23640] The shell's process: the desktop window's, or 0 while Explorer is down.</summary>
     internal static uint ShellProcess()

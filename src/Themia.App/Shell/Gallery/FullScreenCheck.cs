@@ -306,7 +306,7 @@ internal static partial class FullScreenCheck
     private static string Rect(Win32.Rect r) => string.Create(CultureInfo.InvariantCulture, $"{r.Left} {r.Top} {r.Right - r.Left} {r.Bottom - r.Top}");
 
     /// <summary>Whether this thread's windows are on the desktop <c>scripts/own-desktop.py</c> made, by its name.</summary>
-    private static bool OnOwnDesktop() => DesktopName().StartsWith("ThemiaCheck", StringComparison.Ordinal);
+    internal static bool OnOwnDesktop() => DesktopName().StartsWith("ThemiaCheck", StringComparison.Ordinal);
 
     private static unsafe string DesktopName()
     {
@@ -326,12 +326,17 @@ internal static partial class FullScreenCheck
     [LibraryImport("user32.dll")]
     private static partial nint GetThreadDesktop(uint threadId);
 
+    /// <summary>What Explorer calls for its desktop window; only a desktop with no shell takes it, so never the user's.</summary>
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetShellWindow(nint hwnd);
+
     [LibraryImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static unsafe partial bool GetUserObjectInformationW(nint handle, int index, void* info, uint length, out uint needed);
 
     /// <summary>The other program, driven line by line over its input; each line is answered once it is done.</summary>
-    private sealed class Other : IDisposable
+    internal sealed class Other : IDisposable
     {
         private readonly Process _process;
 
@@ -407,6 +412,7 @@ internal static partial class FullScreenCheck
 
             // The desktop layer by its class, on this check's own desktop alone.
             Register("WorkerW");
+            Register("Progman");
             while (await Task.Run(Console.In.ReadLine).ConfigureAwait(true) is { } line)
             {
                 var words = line.Split(' ');
@@ -443,6 +449,36 @@ internal static partial class FullScreenCheck
                 case "desktop":
                     Front(Create(name, "WorkerW", Win32.WsPopup, 0, at));
                     break;
+                case "shell":
+                    // [S-24685] What Explorer does at its start: its desktop window, registered as the shell's.
+                    var shell = Create(name, "Progman", Win32.WsPopup, 0, at);
+                    Win32.ShowWindow(shell, Win32.SwShowNoActivate);
+                    if (!SetShellWindow(shell))
+                    {
+                        throw new InvalidOperationException($"SetShellWindow failed (win32 {Marshal.GetLastWin32Error()})");
+                    }
+
+                    break;
+                case "namesake":
+                    // [S-24685] A window of the desktop's class that is not the desktop, over everything, shown or not (its fifth number).
+                    var namesake = Create(name, "Progman", Win32.WsPopup, 0, at);
+                    if (at[4] != 0)
+                    {
+                        Win32.ShowWindow(namesake, Win32.SwShowNoActivate);
+                    }
+
+                    Order(namesake, 0);
+                    break;
+                case "topmost":
+                    Order(Windows[name], Win32.HwndTopmost);
+                    break;
+                case "bottom":
+                    Order(Windows[name], Win32.HwndNoTopmost);
+                    Order(Windows[name], Win32.HwndBottom);
+                    break;
+                case "front":
+                    Win32.SetForegroundWindow(Windows[name]);
+                    break;
                 case "maximised":
                     // Its size is this display's own, not the PC's: put there while it stays maximised.
                     var window = Create(name, "ThemiaCheckApp", WsOverlappedWindow | WsMaximize, 0, at);
@@ -472,7 +508,7 @@ internal static partial class FullScreenCheck
 
         private static nint Create(string name, string className, uint style, uint exStyle, int[] at)
         {
-            var hwnd = Win32.CreateWindowEx(exStyle, className, "Themia check", style, at[0], at[1], at[2], at[3], 0, 0, Win32.GetModuleHandle(null), 0);
+            var hwnd = Win32.CreateWindowEx(exStyle, className, "Themia check " + name, style, at[0], at[1], at[2], at[3], 0, 0, Win32.GetModuleHandle(null), 0);
             return Windows[name] = hwnd != 0 ? hwnd : throw new InvalidOperationException($"no window (win32 {Marshal.GetLastWin32Error()})");
         }
 
@@ -480,6 +516,14 @@ internal static partial class FullScreenCheck
         {
             Win32.ShowWindow(hwnd, SwShow);
             Win32.SetForegroundWindow(hwnd);
+        }
+
+        private static void Order(nint hwnd, nint after)
+        {
+            if (!Win32.SetWindowPos(hwnd, after, 0, 0, 0, 0, Win32.SwpNoActivate | Win32.SwpNoMove | Win32.SwpNoSize))
+            {
+                throw new InvalidOperationException($"the window did not move in the z-order (win32 {Marshal.GetLastWin32Error()})");
+            }
         }
 
         private static void Place(nint hwnd, int[] at)

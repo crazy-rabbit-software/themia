@@ -124,6 +124,8 @@ Themia.exe --check switch 1 <out.txt> --widget   # the View switcher on a real s
 Themia.exe --check switch <rounds> <out.txt> --times   # how long a view switch takes, press to first frame to rest, and what each stage costs [S-23500]
 python scripts/own-desktop.py <log> <timeout s> Themia.exe --check full-screen <out.txt>   # the pause during full-screen apps: a real host, two
            # stand-in displays, another process's windows going full screen over them, PASS or FAIL [S-23644]
+python scripts/own-desktop.py <log> <timeout s> Themia.exe --check stay-behind <out.txt>   # the widgets stay behind an app's window through
+           # waking, a display lost and back, Explorer restarting and Show Desktop, with the real z-order controller; PASS or FAIL [S-24685]
 Themia.exe --check layout-cycle <out.txt> [--part known|kinds|mixed|gallery|switch|rescue] [--scale 1.5] [--seconds n] [--seed n] [--kinds a,b] [--shard i/n]
            # no layout goes round without end: cards at every size, state and scale, and the gallery in use; a finding names its seed [S-23861];
            # switch: from Add widget to Add icon and back, on a real surface too [S-23950]; rescue: one put
