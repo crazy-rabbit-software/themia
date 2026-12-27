@@ -1,4 +1,3 @@
-using System.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -15,7 +14,7 @@ namespace Themia.Sdk.WinUI.Readings;
 /// <summary>[S-22604] The bars <see cref="MeterBars"/> lays, drawn in their field of the card: one shape a tone; [S-22966] or the area or the line in their place. [S-23522] With Smooth graphs on a history glides on by an update instead of stepping.</summary>
 public sealed partial class MeterBarsView : Panel
 {
-    private readonly Dictionary<MeterTone, DrawnPath> _shapes = [];
+    private readonly Dictionary<MeterTone, DrawnBars> _shapes = [];
     private readonly MeterTraceView _trace = new();
 
     /// <summary>What glides: the bars and the line, in the card's box, cut at their field while they do.</summary>
@@ -34,7 +33,7 @@ public sealed partial class MeterBarsView : Panel
         FlowDirection = FlowDirection.LeftToRight;
         foreach (var tone in Enum.GetValues<MeterTone>())
         {
-            var shape = new DrawnPath();
+            var shape = new DrawnBars();
             shape.Shape.Fill = Family.Brush(MeterBars.RoleOf(tone));
             _shapes[tone] = shape;
             _moving.Children.Add(shape.Shape);
@@ -105,9 +104,10 @@ public sealed partial class MeterBarsView : Panel
         // A curve's first bend needs the value before it: one more than the glide passes over.
         _trace.Show(traced ? MeterTraces.Of(_facts!, _chart, wide, high, FamilyMotion.SmoothGraphs, step.Moved > 0 ? step.Moved + 1 : 0) : MeterTrace.None, _bare, new(_field.Side, _field.Top, wide, high), cut: false);
         var bars = traced || _facts is not { } facts ? [] : MeterBars.Of(facts, wide, high, step.Moved);
+        var boxes = new List<GraphBox>(bars.Count);
         foreach (var (tone, shape) in _shapes)
         {
-            var outline = new StringBuilder();
+            boxes.Clear();
             foreach (var bar in bars)
             {
                 if (bar.Tone == tone)
@@ -115,12 +115,12 @@ public sealed partial class MeterBarsView : Panel
                     // While they glide each stands exactly a slot from the next, between two pixels as they pass.
                     var box = new GraphBox(bar.X + _field.Side, bar.Top + _field.Top, bar.Width, bar.Bottom - bar.Top);
                     var whole = CardPixels.Edges(box, scale);
-                    DrawnPath.Rectangle(outline, step.Moved > 0 ? box.X : whole.X, whole.Y, step.Moved > 0 ? box.Width : whole.Width, whole.Height);
+                    boxes.Add(step.Moved > 0 ? whole with { X = box.X, Width = box.Width } : whole);
                 }
             }
 
             shape.Shape.Opacity = MeterBars.Strength(tone, _bare);
-            shape.Show(outline.ToString());
+            shape.Show(boxes);
         }
 
         _glide.Run(step);

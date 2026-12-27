@@ -16,7 +16,7 @@ namespace Themia.Sdk.WinUI.Readings;
 internal sealed partial class MeterTraceView : Canvas
 {
     private readonly Dictionary<ColourRole, DrawnPath> _washes = [], _lines = [];
-    private readonly DrawnPath _missed = new();
+    private readonly DrawnBars _missed = new();
     private (MeterTrace Trace, bool Bare, GraphBox Box, bool Cut)? _shown;
     private TraceField _field = new(0, 0, 1, 1);
     private double _scale;
@@ -67,14 +67,7 @@ internal sealed partial class MeterTraceView : Canvas
             wash.Shape.Opacity = MeterPlots.WashOf(bare);
         }
 
-        var stubs = new StringBuilder();
-        foreach (var bar in trace.Missed)
-        {
-            var stub = CardPixels.Edges(new(bar.X, bar.Top, bar.Width, bar.Bottom - bar.Top), _scale);
-            DrawnPath.Rectangle(stubs, stub.X, on.Height - stub.Height, stub.Width, stub.Height);
-        }
-
-        _missed.Show(stubs.ToString());
+        _missed.Show([.. trace.Missed.Select(bar => CardPixels.Edges(new(bar.X, bar.Top, bar.Width, bar.Bottom - bar.Top), _scale)).Select(stub => stub with { Y = on.Height - stub.Height })]);
     }
 
     private void Write(Dictionary<ColourRole, DrawnPath> paths, IReadOnlyList<MeterShape> shapes, bool closed)
@@ -105,7 +98,7 @@ internal sealed partial class MeterTraceView : Canvas
             var outline = new StringBuilder();
             foreach (var shape in shapes.Where(s => s.Role == role))
             {
-                DrawnPath.Line(outline, closed ? [.. shape.Points.Select(_field.At)] : _field.Reaching(shape.Points), closed);
+                PathText.Line(outline, closed ? [.. shape.Points.Select(_field.At)] : _field.Reaching(shape.Points), closed);
             }
 
             path.Show(outline.ToString());
