@@ -31,11 +31,30 @@ internal sealed partial class MeterPanel : PlacedPanel
     {
         if (facts.Tooltip != (_facts?.Tooltip ?? string.Empty))
         {
-            ToolTipService.SetToolTip(this, facts.Tooltip.Length > 0 ? facts.Tooltip : null);
+            Tip(facts.Tooltip);
         }
 
         _facts = facts;
         Again();
+    }
+
+    private ToolTip? _tip;
+
+    /// <summary>[S-24671] One tooltip whose words change with the reading: handed over as words, XAML built another and took the last one down every second.</summary>
+    private void Tip(string words)
+    {
+        if (words.Length == 0)
+        {
+            ToolTipService.SetToolTip(this, _tip = null);
+        }
+        else if (_tip is { } tip)
+        {
+            tip.Content = words;
+        }
+        else
+        {
+            ToolTipService.SetToolTip(this, _tip = new ToolTip { Content = words });
+        }
     }
 
     /// <summary>What of the card is not the panel's: its title bar's height, whether the body may name the card, its ground, its layout.</summary>
