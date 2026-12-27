@@ -131,6 +131,13 @@ public static class MeterBars
         }
 
         share = Math.Min(share, 1);
+
+        // [S-24694] Under every region it is one part, as most bars of a graph are: nothing to work out for each.
+        if (Under(facts.Regions, share))
+        {
+            return [(0, share, plain)];
+        }
+
         var parts = new List<(double From, double To, MeterTone Tone)>();
         foreach (var region in GaugeSegments.Whole(Regions(facts, share)))
         {
@@ -147,6 +154,19 @@ public static class MeterBars
     /// <summary>[S-22609] The regions that count at <paramref name="share"/>: a low one only while the share is in it.</summary>
     internal static IReadOnlyList<GaugeSegment> Regions(MeterFacts facts, double share)
         => [.. facts.Regions.Where(r => r.Role is null || r.From > 0 || MeterPressures.AsRead(share) <= r.To)];
+
+    private static bool Under(IReadOnlyList<GaugeSegment> regions, double share)
+    {
+        for (var i = 0; i < regions.Count; i++)
+        {
+            if (regions[i].From < share)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /// <summary>How many bars of at least <paramref name="pitch"/> with their gap stand in <paramref name="width"/>.</summary>
     private static int Slots(double width, double pitch) => Math.Max(1, (int)Math.Floor((width + Gap) / pitch));
@@ -199,7 +219,20 @@ public static class MeterBars
         var steps = MeterCourse.Of(plots, width);
         var slots = steps.Slots;
         double Value(int series, int fromNow) => steps.Value(series, fromNow);
-        double Sum(int fromNow) => Enumerable.Range(0, plots.Length).Select(i => Value(i, fromNow)).Where(double.IsFinite).DefaultIfEmpty(double.NaN).Sum();
+        double Sum(int fromNow)
+        {
+            var sum = double.NaN;
+            for (var i = 0; i < plots.Length; i++)
+            {
+                if (Value(i, fromNow) is var value && double.IsFinite(value))
+                {
+                    sum = double.IsNaN(sum) ? value : sum + value;
+                }
+            }
+
+            return sum;
+        }
+
         var shown = Math.Min(slots + lead, steps.Known);
         var highest = Enumerable.Range(0, Math.Min(slots, shown)).Select(Sum).Where(double.IsFinite).DefaultIfEmpty(0).Max();
         var top = Math.Max(plot.Top ?? highest, plot.Floor);

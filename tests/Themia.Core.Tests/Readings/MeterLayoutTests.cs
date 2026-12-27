@@ -188,6 +188,22 @@ public sealed class MeterLayoutTests
 
     private static readonly MeterFacts Regioned = Load with { Regions = MeterPressures.Sections(PressureScale.Usage) };
 
+    [Theory]
+    [InlineData(0.1, 1)]
+    [InlineData(0.69, 1)]
+    [InlineData(0.8, 2)]
+    [InlineData(0.95, 3)]
+    [InlineData(1.4, 3)]
+    public void S24694_a_bars_parts_lie_end_to_end_up_to_its_value_and_one_under_every_region_is_plain(double share, int count)
+    {
+        var parts = MeterBars.Parts(Regioned, share, MeterTone.Second);
+
+        Assert.Equal(count, parts.Count);
+        Assert.Equal((0, Math.Min(share, 1), MeterTone.Second), (parts[0].From, parts[^1].To, parts[0].Tone));
+        Assert.All(parts.Zip(parts.Skip(1)), pair => Assert.Equal(pair.First.To, pair.Second.From));
+        Assert.Equal([(0, Math.Min(share, 1), MeterTone.Second)], MeterBars.Parts(Load, share, MeterTone.Second));
+    }
+
     /// <summary>WR-186: "the area should get the color when the value is over it, but only the part that is over it / in this defined region".</summary>
     [Fact]
     public void S22609_only_the_part_of_a_bar_in_a_region_has_its_colour()

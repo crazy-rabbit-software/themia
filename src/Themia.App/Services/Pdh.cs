@@ -4,7 +4,19 @@ using Themia.Core.Diagnostics;
 namespace Themia.App.Services;
 
 /// <summary>A counter added to a <see cref="PdhQuery"/>. Owned by the query: it goes when the query closes.</summary>
-internal readonly record struct PdhCounter(nint Handle);
+internal sealed class PdhCounter(nint handle)
+{
+    public nint Handle { get; } = handle;
+
+    /// <summary>
+    /// [S-24693] The room the last read of every instance took, kept for the next: asking Windows how much is needed costs it as much as
+    /// the read itself. Pinned, for the names in it are pointers into it.
+    /// </summary>
+    public byte[] Room { get; set; } = [];
+
+    /// <summary>[S-24693] The names of the last read in their order, which the next read has too but for the processes that came and went.</summary>
+    public List<string?> Names { get; } = [];
+}
 
 /// <summary>
 /// [S-1125] One PDH query: a set of performance counters collected together.
@@ -130,7 +142,7 @@ internal sealed partial class PdhQuery : IDisposable
     /// <summary>Every instance of a wildcard counter, as doubles. Bad readings are left out.</summary>
     public List<(string Instance, double Value)> Doubles(PdhCounter counter)
     {
-        var result = new List<(string, double)>();
+        var result = new List<(string, double)>(counter.Names.Count);
         ReadArray(counter, FormatDouble, (name, value) => result.Add((name, value.Double)));
         return result;
     }
@@ -138,7 +150,7 @@ internal sealed partial class PdhQuery : IDisposable
     /// <summary>Every instance of a wildcard counter, as 64-bit integers. Bad readings are left out.</summary>
     public List<(string Instance, long Value)> Larges(PdhCounter counter)
     {
-        var result = new List<(string, long)>();
+        var result = new List<(string, long)>(counter.Names.Count);
         ReadArray(counter, FormatLarge, (name, value) => result.Add((name, value.Large)));
         return result;
     }
@@ -150,62 +162,76 @@ internal sealed partial class PdhQuery : IDisposable
             return;
         }
 
-        // The instance list can grow between asking for the size and reading — a process starts
-        // a GPU context, a disk arrives — so the size is asked again a few times rather than once.
+        // The instance list grows as processes start, so the room is asked for again a few times rather than once.
         for (var attempt = 0; attempt < 3; attempt++)
         {
-            uint size = 0;
-            var sized = PdhGetFormattedCounterArray(counter.Handle, format, ref size, out var count, 0);
-
-            if (sized != MoreData || size == 0 || count == 0)
+            fixed (byte* room = counter.Room)
             {
-                return;
-            }
-
-            var buffer = NativeMemory.Alloc(size);
-            try
-            {
-                var read = PdhGetFormattedCounterArray(counter.Handle, format, ref size, out count, (nint)buffer);
-
-                if (read == MoreData)
+                var size = (uint)counter.Room.Length;
+                var read = PdhGetFormattedCounterArray(counter.Handle, format, ref size, out var count, (nint)room);
+                if (read == 0 && room is not null)
                 {
-                    continue;
-                }
-
-                if (read != 0)
-                {
+                    Hand(counter, (Item*)room, (int)count, each);
                     return;
                 }
 
-                var items = (Item*)buffer;
-                if (_names.Count > Math.Max(256, count * 4))
+                if (read != MoreData)
                 {
-                    // Mostly names of processes that ended.
-                    _names.Clear();
+                    return;
                 }
+            }
 
-                var known = _names.GetAlternateLookup<ReadOnlySpan<char>>();
-                for (var i = 0; i < count; i++)
-                {
-                    if (items[i].Status <= LastGoodStatus && items[i].Name is not null)
-                    {
-                        var name = MemoryMarshal.CreateReadOnlySpanFromNullTerminated(items[i].Name);
-                        if (!known.TryGetValue(name, out var kept))
-                        {
-                            kept = name.ToString();
-                            _names.Add(kept);
-                        }
-
-                        each(kept, items[i].Value);
-                    }
-                }
-
+            // Only without any room does it say how much it needs.
+            uint needed = 0;
+            if (PdhGetFormattedCounterArray(counter.Handle, format, ref needed, out _, 0) != MoreData || needed == 0)
+            {
                 return;
             }
-            finally
+
+            counter.Room = GC.AllocateUninitializedArray<byte>((int)Math.Min(needed + (needed / 8), int.MaxValue), pinned: true);
+        }
+    }
+
+    private unsafe void Hand(PdhCounter counter, Item* items, int count, Action<string, Value> each)
+    {
+        if (_names.Count > Math.Max(256, count * 4))
+        {
+            // Mostly names of processes that ended.
+            _names.Clear();
+        }
+
+        var last = counter.Names;
+        if (last.Count > count)
+        {
+            last.RemoveRange(count, last.Count - count);
+        }
+
+        var known = _names.GetAlternateLookup<ReadOnlySpan<char>>();
+        for (var i = 0; i < count; i++)
+        {
+            if (i == last.Count)
             {
-                NativeMemory.Free(buffer);
+                last.Add(null);
             }
+
+            if (items[i].Status > LastGoodStatus || items[i].Name is null)
+            {
+                continue;
+            }
+
+            var name = MemoryMarshal.CreateReadOnlySpanFromNullTerminated(items[i].Name);
+            if (last[i] is not { } kept || !name.SequenceEqual(kept))
+            {
+                if (!known.TryGetValue(name, out kept))
+                {
+                    kept = name.ToString();
+                    _names.Add(kept);
+                }
+
+                last[i] = kept;
+            }
+
+            each(kept, items[i].Value);
         }
     }
 

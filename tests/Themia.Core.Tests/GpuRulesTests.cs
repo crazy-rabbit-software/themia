@@ -79,6 +79,24 @@ public sealed class GpuRulesTests
             .Utilization(luid));
     }
 
+    [Fact]
+    public void S24693_a_name_in_another_place_than_last_time_still_counts_for_its_own_engine()
+    {
+        const string first = "pid_1_luid_0x00000000_0x00000001_phys_0_eng_0_engtype_3D";
+        const string second = "pid_2_luid_0x00000000_0x00000002_phys_0_eng_0_engtype_3D";
+        const string third = "pid_3_luid_0x00000000_0x00000001_phys_0_eng_0_engtype_3D";
+        var engines = new GpuEngines();
+        engines.Read([(first, 10), (second, 20), (third, 5)]);
+        Assert.Equal((15, 20), (engines.Utilization(GpuRules.LuidKey(0, 1)), engines.Utilization(GpuRules.LuidKey(0, 2))));
+
+        // The first process ended, and the others moved up.
+        engines.Read([(second, 30), (third, 7)]);
+        Assert.Equal((7, 30), (engines.Utilization(GpuRules.LuidKey(0, 1)), engines.Utilization(GpuRules.LuidKey(0, 2))));
+
+        engines.Read([(third, 1), (first, 2), (second, 3)]);
+        Assert.Equal((3, 3), (engines.Utilization(GpuRules.LuidKey(0, 1)), engines.Utilization(GpuRules.LuidKey(0, 2))));
+    }
+
     private static GpuEngines Read(IReadOnlyCollection<(string, double)> counters)
     {
         var engines = new GpuEngines();

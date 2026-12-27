@@ -29,6 +29,9 @@ public sealed class GpuEngines
     /// <summary>The engine of every instance name read so far; null for a name of no adapter.</summary>
     private readonly Dictionary<string, Engine?> _names = new(StringComparer.Ordinal);
 
+    /// <summary>[S-24693] The names of the last reading and their engines, in its order: the next lists the same ones in the same places.</summary>
+    private readonly List<(string Name, Engine? Engine)> _last = [];
+
     /// <summary>How many instance names are known: for the bound's test.</summary>
     public int KnownNames => _names.Count;
 
@@ -42,6 +45,7 @@ public sealed class GpuEngines
             // Mostly names of processes that ended.
             _names.Clear();
             _engines.Clear();
+            _last.Clear();
         }
 
         foreach (var engine in _engines.Values)
@@ -50,12 +54,32 @@ public sealed class GpuEngines
             engine.Listed = false;
         }
 
+        var place = 0;
         foreach (var (instance, percent) in counters)
         {
-            if (!_names.TryGetValue(instance, out var engine))
+            Engine? engine;
+            if (place < _last.Count && ReferenceEquals(_last[place].Name, instance))
             {
-                _names[instance] = engine = EngineFor(instance);
+                engine = _last[place].Engine;
             }
+            else
+            {
+                if (!_names.TryGetValue(instance, out engine))
+                {
+                    _names[instance] = engine = EngineFor(instance);
+                }
+
+                if (place < _last.Count)
+                {
+                    _last[place] = (instance, engine);
+                }
+                else
+                {
+                    _last.Add((instance, engine));
+                }
+            }
+
+            place++;
 
             if (engine is null)
             {
