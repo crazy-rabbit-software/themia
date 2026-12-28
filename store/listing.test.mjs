@@ -68,3 +68,14 @@ test("the listing does not name what Themia does not offer", () => {
     assert.doesNotMatch(read(file).toString("utf8"), /google|gmail/i, `${file} names Google`);
   }
 });
+
+test("a listing's language is one the package declares", () => {
+  // Partner Center has a listing for each language of the package; "de-de" beside its "de" makes a second German one
+  // and leaves the first with its old words (2.0.0's first import did).
+  const manifest = readFileSync(join(store, "..", "src", "Themia.App", "Package.appxmanifest"), "utf8");
+  const declared = new Set([...manifest.matchAll(/<Resource Language="([^"]+)"/g)].map((m) => m[1].toLowerCase()));
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+    const { language } = JSON.parse(read(file).toString("utf8"));
+    assert.ok(declared.has(language), `${file}: ${language}`);
+  }
+});

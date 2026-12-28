@@ -42,3 +42,10 @@ export function parse(text) {
 /** Back to text, with the BOM and CRLF Partner Center exports. */
 export const write = (rows) =>
   "﻿" + rows.map((r) => r.map((c) => (/[",\r\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(",")).join("\r\n") + "\r\n";
+
+/** The column of a listing's language, -1 for none: looked for after Partner Center's own Field, ID and Type, since
+ *  Indonesian's code is "id". */
+export function languageColumn(header, code) {
+  const own = header.findIndex((h) => h.trim().toLowerCase().startsWith("type"));
+  return header.findIndex((h, i) => i > own && h.trim().toLowerCase() === code.toLowerCase());
+}

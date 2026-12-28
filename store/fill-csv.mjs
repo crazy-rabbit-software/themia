@@ -12,7 +12,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parse, write } from "./csv.mjs";
+import { languageColumn, parse, write } from "./csv.mjs";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const images = join(repo, "store", "out", "images");
@@ -101,7 +101,7 @@ for (const [field, id] of [["ReleaseNotes", "3"], ["Title", "4"]]) {
 
 // Each listing's column, made where the export has none.
 for (const l of listings) {
-  if (at(l.language) < 0) {
+  if (languageColumn(header, l.language) < 0) {
     header.push(l.language);
     for (const r of rows.slice(1)) r.push("");
   }
@@ -117,7 +117,7 @@ for (const r of rows.slice(1)) {
       unknown.add(field);
       continue;
     }
-    r[at(l.language)] = v;
+    r[languageColumn(header, l.language)] = v;
   }
 }
 
