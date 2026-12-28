@@ -1,7 +1,7 @@
 {
   "language": "id-id",
-  "title": "Themia",
-  "shortDescription": "Widget yang tinggal di desktop Windows Anda: jam, cuaca, kalender, email, tugas, monitor sistem, file, dan banyak lagi, di wallpaper dan di belakang jendela. Lebih dari 120 widget yang menyatu jadi panel Anda sendiri. Gratis untuk mulai, tanpa iklan, tanpa akun.",
+  "title": "Themia 2",
+  "shortDescription": "Widget yang tinggal di desktop Windows Anda: jam, cuaca, kalender, email, tugas, monitor sistem, file, dan banyak lagi, di wallpaper dan di belakang jendela. Lebih dari 140 widget yang menyatu jadi panel Anda sendiri. Gratis untuk mulai, tanpa iklan, tanpa akun.",
   "description": [
     "Themia menaruh widget langsung di desktop: di wallpaper Anda, di belakang jendela. Selalu terlihat sekilas, tapi tidak pernah menghalangi. Tidak ada jendela yang perlu dibuka, tidak ada ikon di system tray, hanya desktop Anda dengan apa yang ingin Anda lihat.",
     "",
@@ -22,9 +22,6 @@
     "",
     "SATU WIDGET, BANYAK GAYA",
     "Jam bisa digital, analog, jam flip, atau ditulis dengan kata-kata. Nilai tampil sebagai angka, bar, cincin, atau pengukur, prakiraan sebagai baris atau kurva. Pilih gayanya di halaman widget itu sendiri.",
-    "",
-    "TUNJUK SATU, LIHAT DI MANA-MANA",
-    "Arahkan ke satu hari di kalender, dan prakiraan cuaca serta perencana mingguan menyorot hari yang sama. Arahkan ke satu momen di grafik, dan setiap grafik menandainya, sementara nilai-nilainya menunjukkan momen itu. Begitu juga untuk aplikasi, orang, file, dan drive.",
     "",
     "ATUR SESUKA ANDA",
     "Tekan Ctrl+Alt+W, atau klik kanan dan pilih \"Edit mode\", untuk mengedit desktop. Galeri widget menampilkan setiap widget persis seperti tampilannya nanti. Seret semuanya ke tempat yang Anda mau dan biarkan menempel ke grid. Opsi widget terbuka dari bilah di atas; pilih beberapa sekaligus, dan lokasi, akun, atau drive cukup diatur sekali untuk semuanya.",
@@ -47,7 +44,7 @@
     "Dalam 40 bahasa. Data cuaca dari Open-Meteo.com."
   ],
   "features": [
-    "Lebih dari 120 widget, langsung di wallpaper dan di belakang jendela Anda",
+    "Lebih dari 140 widget, langsung di wallpaper dan di belakang jendela Anda",
     "Jam, alarm, timer, hitung mundur, dan Pomodoro",
     "Cuaca sekarang dan seminggu ke depan, hujan, kualitas udara, matahari, dan bulan",
     "Kalender, rapat berikutnya, email, tugas, kontak, dan catatan",
@@ -59,7 +56,6 @@
     "Widget kecil menyatu jadi panel Anda sendiri; beberapa bergerak sebagai satu",
     "Beberapa gaya per widget: jam digital, analog, flip, dan kata-kata",
     "Seret, ubah ukuran, dan tempel ke grid; atur beberapa widget sekaligus",
-    "Tunjuk satu hari, aplikasi, atau momen: setiap widget menyorotnya",
     "Preset dan warna, transparansi, bingkai, serta font pilihan Anda",
     "Tampilan: desktop untuk kerja, malam hari, dan fokus, satu per layar",
     "Bekerja dengan akun Microsoft, iCloud, IMAP, CalDAV, dan CardDAV",
@@ -144,7 +140,7 @@
     {
       "shot": "widgets",
       "label": "Widget",
-      "headline": "Lebih dari 120 widget.",
+      "headline": "Lebih dari 140 widget.",
       "sub": "Musik, saham, kebiasaan, waktu layar, catatan, feed, dan pengaturan cepat. Semuanya ada di versi gratis.",
       "caption": "Deretan widget Themia: waktu layar, suara, sedang diputar, kualitas udara, kebiasaan, drive, kontak, saham, kurs, hitung mundur, catatan, dan lainnya."
     },

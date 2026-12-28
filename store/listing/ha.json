@@ -1,7 +1,7 @@
 {
   "language": "ha-latn-ng",
-  "title": "Themia",
-  "shortDescription": "Widget da ke zaune a kan teburin Windows ɗinka: agogo, yanayi, kalanda, imel, ayyuka, ma'aunin tsarin kwamfuta, fayiloli da ƙari, a kan hoton bango da bayan tagogi. Fiye da widget 120 da ke haɗuwa su zama naka panel. Fara kyauta, babu talla, babu asusu.",
+  "title": "Themia 2",
+  "shortDescription": "Widget da ke zaune a kan teburin Windows ɗinka: agogo, yanayi, kalanda, imel, ayyuka, ma'aunin tsarin kwamfuta, fayiloli da ƙari, a kan hoton bango da bayan tagogi. Fiye da widget 140 da ke haɗuwa su zama naka panel. Fara kyauta, babu talla, babu asusu.",
   "description": [
     "Themia tana sanya widget a kan tebur ɗin kansa: a kan hoton bangonka, a bayan tagoginka. Kullum suna nan kusa, kallo ɗaya kawai, kuma ba sa taɓa tare maka hanya. Babu taga da za ka buɗe, babu gunki a cikin tire, sai teburinka kawai da abin da kake so ka gani a kansa.",
     "",
@@ -22,9 +22,6 @@
     "",
     "WIDGET ƊAYA, SALO DA YAWA",
     "Agogo zai iya zama na dijital, mai allura, mai juyawa ko a rubuce da kalmomi. Ma'auni suna zuwa a matsayin lambobi, sanduna, zobba da ma'aunai, hasashe kuma a layuka ko lanƙwasa. Zaɓi salon a shafin widget ɗin.",
-    "",
-    "NUNA ƊAYA, KA GANI KO'INA",
-    "Nuna wata rana a kalanda, sai hasashen yanayi da mai tsara makonka su haskaka rana ɗaya. Nuna wani lokaci a kan jadawali, sai kowane jadawali ya yi masa alama, yayin da ma'auni ke nuna wannan lokacin. Haka ma manhajoji, mutane, fayiloli da faifai.",
     "",
     "TSARA YADDA KAKE SO",
     "Danna Ctrl+Alt+W, ko danna dama ka zaɓi \"Edit mode\", don gyara teburinka. Tarin widget yana nuna kowane widget yadda zai kasance. Ja abubuwa inda kake so ka bar su su manne a kan grid. Zaɓuɓɓukan widget suna buɗewa daga sandar sama; zaɓi da yawa, sai a saita wuri, asusu ko faifai sau ɗaya ga dukansu.",
@@ -47,7 +44,7 @@
     "A cikin harsuna 40. Bayanan yanayi daga Open-Meteo.com."
   ],
   "features": [
-    "Fiye da widget 120, kai tsaye a kan hoton bangonka da bayan tagoginka",
+    "Fiye da widget 140, kai tsaye a kan hoton bangonka da bayan tagoginka",
     "Agogo, ƙararrawa, mai ƙidaya lokaci, ƙirga baya da Pomodoro",
     "Yanayi yanzu da na mako guda, ruwan sama, ingancin iska, rana da wata",
     "Kalanda, taro na gaba, imel, ayyuka, lambobin sadarwa da bayanai",
@@ -59,7 +56,6 @@
     "Ƙananan widget suna haɗuwa su zama naka panel; da yawa suna motsawa kamar ɗaya",
     "Salo da yawa ga kowane widget: agogon dijital, mai allura, mai juyawa da na kalmomi",
     "Ja, canja girma ka manne a kan grid; saita widget da yawa lokaci guda",
-    "Nuna rana, manhaja ko lokaci: kowane widget yana haskaka shi",
     "Shiryayyun salo da launuka, bayyanuwa, iyakoki da rubutu naka",
     "Duba: tebur don aiki, maraice da mai da hankali, ɗaya ga kowane allo",
     "Tana aiki da asusun Microsoft, iCloud, IMAP, CalDAV da CardDAV",
@@ -144,7 +140,7 @@
     {
       "shot": "widgets",
       "label": "Widget",
-      "headline": "Fiye da widget 120.",
+      "headline": "Fiye da widget 140.",
       "sub": "Kiɗa, hannun jari, ɗabi'u, lokacin allo, bayanai, labarai da saituna masu sauri. Dukansu suna cikin sigar kyauta.",
       "caption": "Bangon widget na Themia: lokacin allo, sauti, abin da ake kunnawa, ingancin iska, ɗabi'u, faifai, lambobin sadarwa, hannun jari, canjin kuɗi, ƙirga baya, bayanai da ƙari."
     },

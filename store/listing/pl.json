@@ -1,7 +1,7 @@
 {
   "language": "pl-pl",
-  "title": "Themia",
-  "shortDescription": "Widżety, które mieszkają na pulpicie Windows: zegar, pogoda, kalendarz, poczta, zadania, wskaźniki systemu, pliki i więcej, na tapecie i za oknami. Ponad 120 widżetów, które łączą się we własne panele. Za darmo na start, bez reklam, bez konta.",
+  "title": "Themia 2",
+  "shortDescription": "Widżety, które mieszkają na pulpicie Windows: zegar, pogoda, kalendarz, poczta, zadania, wskaźniki systemu, pliki i więcej, na tapecie i za oknami. Ponad 140 widżetów, które łączą się we własne panele. Za darmo na start, bez reklam, bez konta.",
   "description": [
     "Themia umieszcza widżety na samym pulpicie: na tapecie, za twoimi oknami. Zawsze masz je w zasięgu wzroku i nigdy nie przeszkadzają. Żadnego okna do otwierania, żadnej ikony w zasobniku, tylko twój pulpit z tym, co chcesz na nim widzieć.",
     "",
@@ -22,9 +22,6 @@
     "",
     "JEDEN WIDŻET, WIELE STYLÓW",
     "Zegar może być cyfrowy, analogowy, klapkowy albo zapisany słowami. Odczyty pokażesz jako liczby, paski, pierścienie i wskaźniki, prognozy jako wiersze albo krzywą. Styl wybierasz na stronie widżetu.",
-    "",
-    "WSKAŻ JEDNO, ZOBACZ WSZĘDZIE",
-    "Wskaż dzień w kalendarzu, a prognoza i planer tygodnia podświetlą ten sam dzień. Wskaż chwilę na wykresie: każdy wykres ją zaznaczy, a odczyty pokażą stan z tej chwili. Tak samo działa to z aplikacjami, osobami, plikami i dyskami.",
     "",
     "UŁÓŻ TO PO SWOJEMU",
     "Naciśnij Ctrl+Alt+W albo kliknij prawym przyciskiem i wybierz „Edit mode”, aby edytować pulpit. Galeria widżetów pokazuje każdy widżet tak, jak będzie wyglądał. Przeciągaj wszystko tam, gdzie chcesz, i przyciągaj do siatki. Opcje widżetu otworzysz z paska u góry; zaznacz kilka, a miejsce, konto czy dysk ustawisz raz dla wszystkich.",
@@ -47,7 +44,7 @@
     "W 40 językach. Dane pogodowe z Open-Meteo.com."
   ],
   "features": [
-    "Ponad 120 widżetów prosto na tapecie i za twoimi oknami",
+    "Ponad 140 widżetów prosto na tapecie i za twoimi oknami",
     "Zegar, alarmy, minutniki, odliczanie i Pomodoro",
     "Pogoda teraz i na tydzień, deszcz, jakość powietrza, słońce i księżyc",
     "Kalendarz, najbliższe spotkanie, poczta, zadania, kontakty i notatki",
@@ -59,7 +56,6 @@
     "Małe widżety łączą się we własne panele; kilka przesuwasz jak jeden",
     "Kilka stylów na widżet: zegar cyfrowy, analogowy, klapkowy i słowny",
     "Przeciągaj, zmieniaj rozmiar, przyciągaj do siatki; ustawiaj kilka widżetów naraz",
-    "Wskaż dzień, aplikację lub chwilę: każdy widżet to podświetli",
     "Gotowe style oraz własne kolory, przezroczystość, obramowania i czcionki",
     "Widoki: pulpit do pracy, na wieczór i do skupienia, osobny na każdy ekran",
     "Działa z kontami Microsoft, iCloud, IMAP, CalDAV i CardDAV",
@@ -144,7 +140,7 @@
     {
       "shot": "widgets",
       "label": "Widżety",
-      "headline": "Ponad 120 widżetów.",
+      "headline": "Ponad 140 widżetów.",
       "sub": "Muzyka, akcje, nawyki, czas ekranu, notatki, kanały i szybkie ustawienia. Każdy z nich jest w wersji darmowej.",
       "caption": "Ściana widżetów Themii: czas ekranu, dźwięk, teraz odtwarzane, jakość powietrza, nawyki, dyski, kontakty, akcje, kursy walut, odliczanie, notatki i więcej."
     },

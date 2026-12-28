@@ -1,7 +1,7 @@
 {
   "language": "yo-ng",
-  "title": "Themia",
-  "shortDescription": "Àwọn wíjẹ́ẹ̀tì tó ń gbé lórí ojú-iṣẹ́ Windows rẹ: aago, ojú ọjọ́, kàlẹ́ńdà, ímeèlì, iṣẹ́, ìwọ̀n ẹ̀rọ, fáìlì àti bẹ́ẹ̀ bẹ́ẹ̀ lọ, lórí àwòrán ẹ̀yìn àti lẹ́yìn àwọn fèrèsé. Ó ju wíjẹ́ẹ̀tì 120 lọ tó ń di pánẹ́ẹ̀lì tìrẹ. Bẹ̀rẹ̀ lọ́fẹ̀ẹ́, kò sí ìpolówó, kò sí àkáǹtì.",
+  "title": "Themia 2",
+  "shortDescription": "Àwọn wíjẹ́ẹ̀tì tó ń gbé lórí ojú-iṣẹ́ Windows rẹ: aago, ojú ọjọ́, kàlẹ́ńdà, ímeèlì, iṣẹ́, ìwọ̀n ẹ̀rọ, fáìlì àti bẹ́ẹ̀ bẹ́ẹ̀ lọ, lórí àwòrán ẹ̀yìn àti lẹ́yìn àwọn fèrèsé. Ó ju wíjẹ́ẹ̀tì 140 lọ tó ń di pánẹ́ẹ̀lì tìrẹ. Bẹ̀rẹ̀ lọ́fẹ̀ẹ́, kò sí ìpolówó, kò sí àkáǹtì.",
   "description": [
     "Themia ń gbé àwọn wíjẹ́ẹ̀tì sórí ojú-iṣẹ́ gan-an: sórí àwòrán ẹ̀yìn rẹ, lẹ́yìn àwọn fèrèsé rẹ. Wọ́n máa ń wà nítòsí nígbà gbogbo, ìwòran kan péré, wọn kì í sì í dí ọ lọ́nà. Kò sí fèrèsé tí o máa ṣí, kò sí àmì nínú tray, ojú-iṣẹ́ rẹ nìkan pẹ̀lú ohun tí o fẹ́ rí lórí rẹ̀.",
     "",
@@ -22,9 +22,6 @@
     "",
     "WÍJẸ́Ẹ̀TÌ KAN, Ọ̀PỌ̀LỌPỌ̀ ÀṢÀ",
     "Aago lè jẹ́ ti díjítà, ti ọwọ́, aago ìyípadà tàbí èyí tí a kọ ní ọ̀rọ̀. Àwọn ìwọ̀n máa ń wá ní nọ́mbà, ọ̀pá, òrùka àti ìwọ̀n-àyè, àsọtẹ́lẹ̀ sì ní ìlà tàbí ìtẹ̀. Yan àṣà náà lójú-ewé wíjẹ́ẹ̀tì fúnra rẹ̀.",
-    "",
-    "TỌ́KA SÍ Ọ̀KAN, RÍ I NÍBI GBOGBO",
-    "Tọ́ka sí ọjọ́ kan nínú kàlẹ́ńdà, àsọtẹ́lẹ̀ àti olùṣètò ọ̀sẹ̀ rẹ á sì tan ìmọ́lẹ̀ sí ọjọ́ kan náà. Tọ́ka sí àkókò kan lórí àwòrán-ìlà, gbogbo àwòrán-ìlà á sì sàmì sí i, nígbà tí àwọn ìwọ̀n ń fi àkókò yẹn hàn. Bákan náà ni fún áàpù, ènìyàn, fáìlì àti dráìfù.",
     "",
     "TÒ Ó BÍ O ṢE FẸ́",
     "Tẹ Ctrl+Alt+W, tàbí tẹ ọ̀tún kí o yan \"Edit mode\", láti ṣàtúnṣe ojú-iṣẹ́ rẹ. Àkójọ wíjẹ́ẹ̀tì ń fi wíjẹ́ẹ̀tì kọ̀ọ̀kan hàn bí yóò ṣe rí. Fa nǹkan lọ síbi tí o fẹ́, kí o sì jẹ́ kí wọ́n lẹ̀ mọ́ grid. Àwọn àṣàyàn wíjẹ́ẹ̀tì ń ṣí láti ọ̀pá òkè; yan púpọ̀, a ó sì ṣètò ibì kan, àkáǹtì kan tàbí dráìfù kan lẹ́ẹ̀kan fún gbogbo wọn.",
@@ -47,7 +44,7 @@
     "Ní èdè 40. Dátà ojú ọjọ́ láti Open-Meteo.com."
   ],
   "features": [
-    "Ó ju wíjẹ́ẹ̀tì 120 lọ, tààrà lórí àwòrán ẹ̀yìn rẹ àti lẹ́yìn àwọn fèrèsé",
+    "Ó ju wíjẹ́ẹ̀tì 140 lọ, tààrà lórí àwòrán ẹ̀yìn rẹ àti lẹ́yìn àwọn fèrèsé",
     "Aago, aago ìjìdìde, aago ìkàsẹ̀yìn àti Pomodoro",
     "Ojú ọjọ́ báyìí àti fún ọ̀sẹ̀, òjò, dídára afẹ́fẹ́, oòrùn àti òṣùpá",
     "Kàlẹ́ńdà, ìpàdé tó kàn, ímeèlì, iṣẹ́, olùbásọ̀rọ̀ àti àkọsílẹ̀",
@@ -59,7 +56,6 @@
     "Wíjẹ́ẹ̀tì kékeré di pánẹ́ẹ̀lì tìrẹ; púpọ̀ ń gbéra bí ẹyọ kan",
     "Ọ̀pọ̀ àṣà fún wíjẹ́ẹ̀tì kọ̀ọ̀kan: aago díjítà, ti ọwọ́, ìyípadà àti ti ọ̀rọ̀",
     "Fà á, yí ìwọ̀n padà, kí o lẹ̀ ẹ́ mọ́ grid; ṣètò ọ̀pọ̀ wíjẹ́ẹ̀tì lẹ́ẹ̀kan",
-    "Tọ́ka sí ọjọ́, áàpù tàbí àkókò: gbogbo wíjẹ́ẹ̀tì á tàn án",
     "Ìrísí tí a ti ṣètò àti àwọ̀, ìhàn-gbangba, ààlà àti fọ́ǹtì tìrẹ",
     "Àwọn ìwò: ojú-iṣẹ́ fún iṣẹ́, ìrọ̀lẹ́ àti ìfọkànsí, ọ̀kan fún ojú-ìbòjú kọ̀ọ̀kan",
     "Ó ń ṣiṣẹ́ pẹ̀lú àkáǹtì Microsoft, iCloud, IMAP, CalDAV àti CardDAV",
@@ -144,7 +140,7 @@
     {
       "shot": "widgets",
       "label": "Wíjẹ́ẹ̀tì",
-      "headline": "Ó ju wíjẹ́ẹ̀tì 120 lọ.",
+      "headline": "Ó ju wíjẹ́ẹ̀tì 140 lọ.",
       "sub": "Orin, ìpín ọjà, ìṣesí, àkókò ojú-ìbòjú, àkọsílẹ̀, ìròyìn àti ètò kíákíá. Gbogbo wọn wà nínú ẹ̀yà ọ̀fẹ́.",
       "caption": "Ògiri wíjẹ́ẹ̀tì Themia: àkókò ojú-ìbòjú, ohùn, orin tó ń dún, dídára afẹ́fẹ́, ìṣesí, dráìfù, olùbásọ̀rọ̀, ìpín ọjà, ìkàsẹ̀yìn, àkọsílẹ̀ àti púpọ̀ sí i."
     },

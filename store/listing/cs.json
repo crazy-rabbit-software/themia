@@ -1,7 +1,7 @@
 {
   "language": "cs-cz",
-  "title": "Themia",
-  "shortDescription": "Widgety, které žijí na tvé ploše Windows: hodiny, počasí, kalendář, pošta, úkoly, systémové ukazatele, soubory a další, přímo na tapetě a za okny. Přes 120 widgetů, které se spojí do vlastních panelů. Zdarma na začátek, bez reklam, bez účtu.",
+  "title": "Themia 2",
+  "shortDescription": "Widgety, které žijí na tvé ploše Windows: hodiny, počasí, kalendář, pošta, úkoly, systémové ukazatele, soubory a další, přímo na tapetě a za okny. Přes 140 widgetů, které se spojí do vlastních panelů. Zdarma na začátek, bez reklam, bez účtu.",
   "description": [
     "Themia dává widgety přímo na plochu: na tapetu, za tvá okna. Máš je vždy na dosah pohledu a nikdy nepřekáží. Žádné okno k otevírání, žádná ikona v oznamovací oblasti, jen tvoje plocha s tím, co na ní chceš vidět.",
     "",
@@ -22,9 +22,6 @@
     "",
     "JEDEN WIDGET, MNOHO STYLŮ",
     "Hodiny můžou být digitální, ručičkové, překlápěcí nebo vypsané slovy. Hodnoty se zobrazí jako čísla, pruhy, kruhy a ukazatele, předpovědi jako řádky nebo křivka. Styl vybereš přímo na stránce widgetu.",
-    "",
-    "NAJEĎ NA JEDNO, UVIDÍŠ VŠUDE",
-    "Najeď myší na den v kalendáři a předpověď i týdenní plánovač zvýrazní stejný den. Najeď na okamžik v grafu a všechny grafy ho označí, zatímco hodnoty ukážou právě tenhle okamžik. Totéž platí pro aplikace, lidi, soubory a jednotky.",
     "",
     "USPOŘÁDEJ SI TO PO SVÉM",
     "Stiskni Ctrl+Alt+W nebo klikni pravým tlačítkem a zvol „Edit mode“ a můžeš upravovat plochu. Galerie widgetů ukazuje každý widget přesně tak, jak bude vypadat. Přetáhni věci, kam chceš, a nech je přichytit k mřížce. Možnosti widgetu otevřeš z lišty nahoře; vyber jich víc a místo, účet nebo jednotku nastavíš jednou pro všechny.",
@@ -47,7 +44,7 @@
     "Ve 40 jazycích. Data o počasí od Open-Meteo.com."
   ],
   "features": [
-    "Přes 120 widgetů přímo na tapetě a za tvými okny",
+    "Přes 140 widgetů přímo na tapetě a za tvými okny",
     "Hodiny, budíky, časovače, odpočet a Pomodoro",
     "Počasí teď i na týden, déšť, kvalita ovzduší, slunce a měsíc",
     "Kalendář, příští schůzka, pošta, úkoly, kontakty a poznámky",
@@ -59,7 +56,6 @@
     "Malé widgety se spojí do vlastních panelů; víc jich přesuneš najednou",
     "Víc stylů na widget: digitální, ručičkové, překlápěcí a slovní hodiny",
     "Přetahuj, měň velikost, přichycuj k mřížce; nastav víc widgetů najednou",
-    "Najeď na den, aplikaci nebo okamžik: každý widget ho zvýrazní",
     "Předvolby i vlastní barvy, průhlednost, okraje a písma",
     "Pohledy: plocha pro práci, večer i soustředění, pro každý monitor zvlášť",
     "Funguje s účty Microsoft, iCloud, IMAP, CalDAV a CardDAV",
@@ -144,7 +140,7 @@
     {
       "shot": "widgets",
       "label": "Widgety",
-      "headline": "Přes 120 widgetů.",
+      "headline": "Přes 140 widgetů.",
       "sub": "Hudba, akcie, návyky, čas u obrazovky, poznámky, kanály a rychlá nastavení. Všechno je v bezplatné verzi.",
       "caption": "Stěna widgetů Themia: čas u obrazovky, zvuk, právě hraje, kvalita ovzduší, návyky, jednotky, kontakty, akcie, směnné kurzy, odpočet, poznámky a další."
     },

@@ -1,7 +1,7 @@
 {
   "language": "nl-nl",
-  "title": "Themia",
-  "shortDescription": "Widgets die op je Windows-bureaublad wonen: klok, weer, agenda, mail, taken, systeemmeters, bestanden en meer, op je achtergrond en achter je vensters. Meer dan 120 widgets die samen je eigen panelen vormen. Gratis om te beginnen, zonder advertenties, zonder account.",
+  "title": "Themia 2",
+  "shortDescription": "Widgets die op je Windows-bureaublad wonen: klok, weer, agenda, mail, taken, systeemmeters, bestanden en meer, op je achtergrond en achter je vensters. Meer dan 140 widgets die samen je eigen panelen vormen. Gratis om te beginnen, zonder advertenties, zonder account.",
   "description": [
     "Themia zet widgets op het bureaublad zelf: op je achtergrond, achter je vensters. Altijd één blik verwijderd en nooit in de weg. Geen venster om te openen, geen pictogram in het systeemvak, alleen je bureaublad met wat jij erop wilt zien.",
     "",
@@ -22,9 +22,6 @@
     "",
     "EÉN WIDGET, VEEL STIJLEN",
     "Een klok kan digitaal zijn, analoog, een flipklok of uitgeschreven in woorden. Waarden verschijnen als getallen, balken, ringen of meters, verwachtingen als rijen of als curve. Kies de stijl op de eigen pagina van de widget.",
-    "",
-    "WIJS HET AAN, ZIE HET OVERAL",
-    "Wijs een dag aan in de agenda en de weersverwachting en je weekplanner lichten dezelfde dag op. Wijs een moment aan in een grafiek en elke grafiek markeert het, terwijl de waarden dat moment tonen. Hetzelfde geldt voor apps, personen, bestanden en stations.",
     "",
     "RICHT HET IN ZOALS JIJ WILT",
     "Druk op Ctrl+Alt+W, of klik met rechts en kies ‘Edit mode’, om je bureaublad te bewerken. De widgetgalerie toont elke widget zoals hij eruit komt te zien. Sleep alles waar je het hebben wilt en laat het op het raster vastklikken. De opties van een widget open je via de balk bovenaan; selecteer er meerdere en een plaats, account of station stel je in één keer voor allemaal in.",
@@ -47,7 +44,7 @@
     "In 40 talen. Weergegevens van Open-Meteo.com."
   ],
   "features": [
-    "Meer dan 120 widgets, direct op je achtergrond en achter je vensters",
+    "Meer dan 140 widgets, direct op je achtergrond en achter je vensters",
     "Klok, alarmen, timers, aftelklok en Pomodoro",
     "Het weer nu en voor de week, regen, luchtkwaliteit, zon en maan",
     "Agenda, volgende vergadering, mail, taken, contactpersonen en notities",
@@ -59,7 +56,6 @@
     "Kleine widgets vormen je eigen panelen; meerdere bewegen als één",
     "Meerdere stijlen per widget: digitale, analoge, flip- en woordklokken",
     "Slepen, schalen en op het raster vastklikken; meerdere widgets tegelijk instellen",
-    "Wijs een dag, app of moment aan: elke widget licht het op",
     "Voorinstellingen en je eigen kleuren, transparantie, randen en lettertypen",
     "Weergaven: een bureaublad voor werk, de avond en focus, een per scherm",
     "Werkt met Microsoft-accounts, iCloud, IMAP, CalDAV en CardDAV",
@@ -144,7 +140,7 @@
     {
       "shot": "widgets",
       "label": "Widgets",
-      "headline": "Meer dan 120 widgets.",
+      "headline": "Meer dan 140 widgets.",
       "sub": "Muziek, aandelen, gewoontes, schermtijd, notities, feeds en snelle instellingen. Ze zitten allemaal in de gratis versie.",
       "caption": "Een wand vol Themia-widgets: schermtijd, geluid, nu afgespeeld, luchtkwaliteit, gewoontes, stations, contactpersonen, aandelen, wisselkoersen, een aftelklok, notities en meer."
     },

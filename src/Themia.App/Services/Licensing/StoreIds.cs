@@ -3,7 +3,7 @@ namespace Themia.App.Services.Licensing;
 /// <summary>
 /// [S-1067] Themia's ids in the Microsoft Store.
 /// <para>
-/// The add-on is Partner Center > Themia Widgets (app <c>9NHLPKKJPCV4</c>) > Add-ons > <c>themia-pro</c>,
+/// The add-on is Partner Center > Themia 2 (app <c>9NHLPKKJPCV4</c>) > Add-ons > <c>themia-pro</c>,
 /// product type "Durable". Anything that is not a Store id here
 /// (<see cref="Themia.Core.Licensing.LicenseRules.IsStoreId"/>) makes the Upgrade button say Pro is not
 /// on sale and matches no add-on licence, so it never unlocks Pro. Until the add-on's own submission

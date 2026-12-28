@@ -7,22 +7,23 @@ licensing* ([S-1060]..[S-1071]).
 
 ## One-time setup in Partner Center
 
-1. **The product** (done 2026-12-06): an *MSIX or PWA app* named **Themia Widgets**, Store ID
-   `9NHLPKKJPCV4`, on the developer account "Nathan Walser" (the Lometics GmbH company account is
-   still in verification). The name "Themia" is held by the old *EXE or MSI app* product (the
-   Tauri build, `XP8M4MVFKMT6DV`), which is being renamed "Themia Classic"; once that is published,
-   delete "Themia" there, reserve it here (Product management › Manage app names) and set
-   `Package/Properties/DisplayName` and the listing's name to it.
+1. **The product** (done 2026-12-06): an *MSIX or PWA app*, Store ID `9NHLPKKJPCV4`, on the developer
+   account "Nathan Walser" (the publisher shown; owner, 2026-12-28: that is fine). **The Store's names follow the
+   major version** (owner, 2026-12-28): this product is **Themia 2**, the old *EXE or MSI app* (the Tauri build,
+   `XP8M4MVFKMT6DV`) **Themia 1**. Both names are reserved and set as the dashboard name since 2026-12-28. Each
+   listing's *Product name* changes with its next submission; the names "Themia Widgets" and "Themia Classic" can be
+   deleted (Product management › Manage app names) once those are published. "Themia" stays reserved on the old product,
+   so nobody else can take it.
 2. **Product identity** (Product management › Product identity; in `src/Themia.App/Package.appxmanifest`):
    - `Package/Identity/@Name` = `NathanWalser.ThemiaWidgets` (permanent, from the first name reserved)
    - `Package/Identity/@Publisher` = `CN=C470EED8-37EC-4C04-9586-6B249062A51A`
    - `Package/Properties/PublisherDisplayName` = `Nathan Walser`
-   - `Package/Properties/DisplayName` must be a name reserved for the product: `Themia Widgets` for now.
+   - `Package/Properties/DisplayName` must be a name reserved for the product: `Themia 2`.
 3. **Pro add-on** (created 2026-12-06): type **Durable**, product id `themia-pro`, Store ID
-   `9NS1KCMDH31Z`, in `StoreIds.ProAddOn` (`src/Themia.App/Services/Licensing/StoreIds.cs`). Still
-   open: its own submission (product lifetime **Forever**, the price: the original sold Pro for
-   USD 19, one time; its listing). Partner Center takes that only after the app is published and
-   the account's tax and payout details are entered; until then nothing can unlock Pro.
+   `9NS1KCMDH31Z`, in `StoreIds.ProAddOn` (`src/Themia.App/Services/Licensing/StoreIds.cs`). Its submission is
+   filled in (lifetime Forever, USD 18.99, listing) and waits for one thing: the account's **tax and payout profile**
+   (Account settings › Payout and tax › Payout and tax profile assignment › Microsoft Store; up to 48 hours to be
+   checked). Then press Submit on the add-on; until it is published nothing can unlock Pro.
 4. **Restricted capability `runFullTrust`**: say in the submission notes that Themia is a Win32
    desktop app (desktop windows, input hooks, audio and Wi-Fi APIs). `radios` and `bluetooth` are
    for the Bluetooth widget.
@@ -42,8 +43,8 @@ Done in this repository:
 
 Still open, in order:
 
-1. The name "Themia" for this product, once the old product has let go of it (setup step 1).
-2. The **Themia Pro** add-on's submission: lifetime, price, listing (setup step 3).
+1. The submission of 2.0.0 with the listing's new name (setup step 1), and Themia 1's.
+2. The tax and payout profile, then the **Themia Pro** add-on's submission (setup step 3).
 3. Run `scripts/package.ps1`. Microsoft sign-in needs no review, but the app registration's
    publisher should be verified (Lometics' Microsoft Partner Network id).
 4. *Deferred:* Google. Themia does not offer Google accounts for now (SPEC [S-3562]): Gmail read
@@ -78,7 +79,7 @@ side, the package kept on the run (Artifacts) for a week; when both passed, `sto
 submitted to the Microsoft Store, published as soon as certification passes). The Store takes about
 a day; Partner Center mails the result.
 
-**No GitHub release is made, by the pipeline or by hand.** Themia 1.x is published in the Microsoft
+**No GitHub release is made, by the pipeline or by hand.** Themia 2 is published in the Microsoft
 Store alone. The repository's releases are the old (0.x) Themia's installers, and its updater reads
 `releases/latest/download/latest.json`: a release of the Store's package becomes "latest" and that
 file is gone for every installed 0.x (v1.0.1 did so for some hours on 2026-12-07, and themia.app's
@@ -89,7 +90,7 @@ To try the pipeline without releasing, push a tag `v1.0.2-rc.1`: it stops after 
 (`git push origin :refs/tags/v1.0.2-rc.1`).
 
 **One-time setup for `store`** (until it is done, a release stops at the package kept on its run:
-`gh run download <run> -n Themia_1.0.2_x64`, uploaded by hand in Partner Center > Themia Widgets >
+`gh run download <run> -n Themia_1.0.2_x64`, uploaded by hand in Partner Center > Themia 2 >
 Packages):
 
 1. Partner Center > Account settings > Tenants: associate a Microsoft Entra ID tenant with the

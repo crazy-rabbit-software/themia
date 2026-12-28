@@ -54,6 +54,8 @@ function value(field, l) {
   const shots = l.screenshots
     .map((s, i) => ({ ...s, file: `screenshot-${String(i + 1).padStart(2, "0")}-${s.shot}.png` }))
     .filter((s) => existsSync(join(images, l.code, s.file)) || existsSync(join(images, "en", s.file)));
+  if (f === "title") return l.title;
+  if (f === "releasenotes") return (l.releaseNotes ?? listings.find((e) => e.code === "en").releaseNotes).join("\n");
   if (f === "description") return l.description.join("\n");
   if (f === "shortdescription") return l.shortDescription;
   if (f === "copyrighttrademarkinformation" || f === "copyrightandtrademark" ||f === "copyrightandtrademarkinfo") return l.copyright;
@@ -86,6 +88,16 @@ const header = rows[0];
 const at = (name) => header.findIndex((h) => h.trim().toLowerCase() === name);
 const fieldColumn = at("field");
 if (fieldColumn < 0) throw new Error("fill-csv: no Field column; is this a Partner Center listing export?");
+
+// A product with one name, or before its first version, is exported without these rows. Partner Center's own ids.
+for (const [field, id] of [["ReleaseNotes", "3"], ["Title", "4"]]) {
+  if (rows.some((r) => r[fieldColumn] === field)) continue;
+  const row = header.map(() => "");
+  row[fieldColumn] = field;
+  row[at("id")] = id;
+  row[header.findIndex((h) => h.trim().toLowerCase().startsWith("type"))] = "Text";
+  rows.splice(2, 0, row);
+}
 
 // Each listing's column, made where the export has none.
 for (const l of listings) {

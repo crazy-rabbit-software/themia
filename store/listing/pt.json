@@ -1,7 +1,7 @@
 {
   "language": "pt-br",
-  "title": "Themia",
-  "shortDescription": "Widgets que vivem na área de trabalho do Windows: relógio, clima, calendário, e-mail, tarefas, sistema, arquivos e mais, no papel de parede e atrás das janelas. Mais de 120 widgets que se juntam em painéis só seus. Grátis para começar, sem anúncios, sem conta.",
+  "title": "Themia 2",
+  "shortDescription": "Widgets que vivem na área de trabalho do Windows: relógio, clima, calendário, e-mail, tarefas, sistema, arquivos e mais, no papel de parede e atrás das janelas. Mais de 140 widgets que se juntam em painéis só seus. Grátis para começar, sem anúncios, sem conta.",
   "description": [
     "O Themia coloca os widgets na própria área de trabalho: no seu papel de parede, atrás das suas janelas. Sempre à vista e nunca no caminho. Nenhuma janela para abrir, nenhum ícone na bandeja, só a sua área de trabalho com o que você quer ver nela.",
     "",
@@ -22,9 +22,6 @@
     "",
     "UM WIDGET, VÁRIOS ESTILOS",
     "Um relógio pode ser digital, analógico, de virar ou escrito por extenso. Os valores aparecem como números, barras, anéis ou medidores, e as previsões como linhas ou curva. Escolha o estilo na página do próprio widget.",
-    "",
-    "APONTE EM UM, VEJA EM TODOS",
-    "Aponte para um dia no calendário e a previsão do tempo e o planejador semanal destacam o mesmo dia. Aponte para um momento em um gráfico e todos os gráficos o marcam, enquanto os valores mostram aquele momento. O mesmo vale para apps, pessoas, arquivos e unidades.",
     "",
     "ORGANIZE DO SEU JEITO",
     "Pressione Ctrl+Alt+W, ou clique com o botão direito e escolha “Edit mode”, para editar sua área de trabalho. A galeria de widgets mostra cada widget do jeito que ele vai ficar. Arraste tudo para onde quiser e deixe se encaixar na grade. As opções de um widget abrem pela barra no topo; selecione vários e um local, uma conta ou uma unidade é definido uma vez só para todos.",
@@ -47,7 +44,7 @@
     "Em 40 idiomas. Dados do clima por Open-Meteo.com."
   ],
   "features": [
-    "Mais de 120 widgets, direto no seu papel de parede e atrás das janelas",
+    "Mais de 140 widgets, direto no seu papel de parede e atrás das janelas",
     "Relógio, alarmes, timers, contagem regressiva e Pomodoro",
     "Clima agora e para a semana, chuva, qualidade do ar, sol e lua",
     "Calendário, próxima reunião, e-mail, tarefas, contatos e notas",
@@ -59,7 +56,6 @@
     "Widgets pequenos se juntam em painéis só seus; vários se movem como um",
     "Vários estilos por widget: relógio digital, analógico, de virar e por extenso",
     "Arraste, redimensione e encaixe na grade; configure vários widgets de uma vez",
-    "Aponte para um dia, um app ou um momento: todos os widgets o destacam",
     "Predefinições e suas próprias cores, transparência, bordas e fontes",
     "Visualizações: uma área de trabalho para o trabalho, a noite e o foco, uma por tela",
     "Funciona com contas Microsoft, iCloud, IMAP, CalDAV e CardDAV",
@@ -144,7 +140,7 @@
     {
       "shot": "widgets",
       "label": "Widgets",
-      "headline": "Mais de 120 widgets.",
+      "headline": "Mais de 140 widgets.",
       "sub": "Música, ações, hábitos, tempo de tela, notas, feeds e configurações rápidas. Todos estão na versão gratuita.",
       "caption": "Um mural de widgets do Themia: tempo de tela, som, tocando agora, qualidade do ar, hábitos, unidades, contatos, ações, câmbio, uma contagem regressiva, notas e mais."
     },

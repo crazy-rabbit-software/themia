@@ -1,7 +1,16 @@
 {
   "language": "de-de",
-  "title": "Themia",
-  "shortDescription": "Widgets, die auf deinem Windows-Desktop leben: Uhr, Wetter, Kalender, Mail, Aufgaben, Systemanzeigen, Dateien und mehr, auf deinem Hintergrundbild und hinter deinen Fenstern. Über 120 Widgets, die sich zu eigenen Panels fügen. Gratis starten, ohne Werbung, ohne Konto.",
+  "title": "Themia 2",
+  "shortDescription": "Widgets, die auf deinem Windows-Desktop leben: Uhr, Wetter, Kalender, Mail, Aufgaben, Systemanzeigen, Dateien und mehr, auf deinem Hintergrundbild und hinter deinen Fenstern. Über 140 Widgets, die sich zu eigenen Panels fügen. Gratis starten, ohne Werbung, ohne Konto.",
+  "releaseNotes": [
+    "Themia 2 ist da:",
+    "• Neue Layouts für fast jedes Widget: Balken, Anzeigen, Tabellen, Diagramme mit Preisen und Zeiten",
+    "• Desktopsymbole, Symbolrahmen und Live-Kacheln für Laufwerke, Geräte und Netzwerke",
+    "• Sieben fertige Ansichten und eine Galerie, die jedes Widget so zeigt, wie es aussehen wird",
+    "• Mehrere Zeichnungen und Listen pro Widget, Notizen im Vollbild, ein neuer Monatskalender",
+    "• Jeder Stil hat eine helle und eine dunkle Seite",
+    "• Weniger Arbeit für deinen PC und viele Fehlerbehebungen"
+  ],
   "description": [
     "Themia legt Widgets auf den Desktop selbst: auf dein Hintergrundbild, hinter deine Fenster. Sie sind immer einen Blick entfernt und nie im Weg. Kein Fenster zum Öffnen, kein Symbol im Infobereich, nur dein Desktop mit dem, was du darauf sehen willst.",
     "",
@@ -22,9 +31,6 @@
     "",
     "EIN WIDGET, VIELE STILE",
     "Eine Uhr kann digital, analog, eine Klappuhr oder in Worten geschrieben sein. Werte gibt es als Zahl, Balken, Ring und Tacho, Vorhersagen als Zeilen oder Kurve. Den Stil wählst du auf der Seite des Widgets.",
-    "",
-    "EINES ZEIGEN, ÜBERALL SEHEN",
-    "Zeig auf einen Tag im Kalender, und Vorhersage und Wochenplaner heben denselben Tag hervor. Zeig auf einen Moment in einem Verlauf, und jeder Verlauf markiert ihn, während die Werte diesen Moment zeigen. Dasselbe gilt für Apps, Personen, Dateien und Laufwerke.",
     "",
     "ORDNE ES SO AN, WIE DU WILLST",
     "Drück Strg+Alt+W oder wähl im Rechtsklick-Menü „Edit mode“, um deinen Desktop zu bearbeiten. Die Widget-Galerie zeigt jedes Widget so, wie es aussehen wird. Zieh alles dorthin, wo du es willst, und lass es am Raster einrasten. Die Optionen eines Widgets öffnen sich aus der Leiste oben; wähl mehrere aus, und Ort, Konto oder Laufwerk wird einmal für alle gesetzt.",
@@ -47,7 +53,7 @@
     "In 40 Sprachen. Wetterdaten von Open-Meteo.com."
   ],
   "features": [
-    "Über 120 Widgets, direkt auf deinem Hintergrundbild und hinter deinen Fenstern",
+    "Über 140 Widgets, direkt auf deinem Hintergrundbild und hinter deinen Fenstern",
     "Uhr, Wecker, Timer, Countdown und Pomodoro",
     "Wetter jetzt und für die Woche, Regen, Luftqualität, Sonne und Mond",
     "Kalender, nächste Besprechung, Mail, Aufgaben, Kontakte und Notizen",
@@ -59,7 +65,6 @@
     "Kleine Widgets verbinden sich zu eigenen Panels; mehrere bewegen sich wie eines",
     "Mehrere Stile pro Widget: Digital-, Analog-, Klapp- und Wortuhr",
     "Ziehen, Grösse ändern, am Raster einrasten; mehrere Widgets auf einmal einstellen",
-    "Zeig auf einen Tag, eine App oder einen Moment: jedes Widget hebt es hervor",
     "Vorlagen und eigene Farben, Transparenz, Rahmen und Schriften",
     "Ansichten: ein Desktop für Arbeit, Abend und Fokus, einer pro Bildschirm",
     "Arbeitet mit Microsoft-Konten, iCloud, IMAP, CalDAV und CardDAV",
@@ -144,7 +149,7 @@
     {
       "shot": "widgets",
       "label": "Widgets",
-      "headline": "Über 120 Widgets.",
+      "headline": "Über 140 Widgets.",
       "sub": "Musik, Aktien, Gewohnheiten, Bildschirmzeit, Notizen, Feeds und Schnelleinstellungen. Jedes davon ist in der Gratisversion.",
       "caption": "Eine Wand aus Themias Widgets: Bildschirmzeit, Ton, Wiedergabe, Luftqualität, Gewohnheiten, Laufwerke, Kontakte, Aktien, Wechselkurse, ein Countdown, Notizen und mehr."
     },

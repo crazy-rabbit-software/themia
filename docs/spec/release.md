@@ -115,7 +115,7 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   run's package is uploaded by hand. A tag that disagrees with the manifest, or a release tag
   on a commit `winui` does not hold, fails before anything is built. A tag `vX.Y.Z-rc.N` (or
   "Run workflow") is a trial: `test` and `package` alone, nothing sent to the Store. Nothing is
-  signed in the pipeline. No GitHub release is made, by the pipeline or by hand: Themia 1.x is
+  signed in the pipeline. No GitHub release is made, by the pipeline or by hand: Themia 2 is
   published in the Microsoft Store alone, and the repository's "latest" release must stay the
   last 0.x one, whose `latest.json` the installed 0.x Themias' updater reads.
 - **[S-1074]** Debug: `--render scene <scenes.json> <scene> <out.png> [--lang <code>] [--scale <n>]` draws one
@@ -286,6 +286,9 @@ card that shows them is About's ([S-20314]).
 - **[S-20205]** The 0.x versions are the Tauri app's, as it told them itself (`src/changelog.ts` on `main`; 0.15.0,
   0.15.1, 0.4.0 and 0.4.1 from their GitHub releases). Nothing on the page says so (owner, 2026-12-23, WR-165: "it should not be called the earlier
   themia app, the versions say it already"): they stand in the one list by their numbers.
+- **[S-24697]** **The Store's names follow the major version** (owner, 2026-12-28: "i want them to be named Themia 1 and Themia 2, then we
+  will continue the naming trend based on the versions"): this package, its Start menu entry and its listing are "Themia 2", the old Tauri
+  app's listing "Themia 1". A next major version needs its name reserved first (docs/STORE.md). Inside the app it is "Themia".
 - **[S-20206]** The version `Package.appxmanifest` names ([S-1060]) has an entry, or the tests fail.
 - **[S-20207]** A release ([S-1081]) has nothing left under Unreleased: the pipeline's tests fail on its tag otherwise. A
   trial tag may.

@@ -2,7 +2,7 @@
 
 The text and answers for Themia's first submission, in the order Partner Center asks for them. The
 steps around it (reservation, identity, the Pro add-on, building the package) are in
-[STORE.md](STORE.md). Facts here follow the app as built: 80 widget types, the free tier of
+[STORE.md](STORE.md). Facts here follow the app as built: more than 140 widgets, the free tier of
 20 widgets and 3 views ([S-1065]), Pro as a one-time add-on, no telemetry.
 
 ## Pricing and availability
@@ -49,9 +49,9 @@ Pro add-on's title and description. Paste from there, or export the listings fro
 `node store/fill-csv.mjs <exported.csv>` fill every language and lay out the folder to import
 ([store/README.md](../store/README.md)).
 
-- **Product name:** Themia
-- **What's new in this version:** the version's notes in [CHANGELOG.md](../CHANGELOG.md), shortened to the field's
-  limit where they are longer.
+- **Product name:** Themia 2 (`title` in the listing; the names follow the major version)
+- **What's new in this version:** `releaseNotes` in `store/listing/en.json` (and `de.json`; the other languages show
+  the English), a short extract of the version's notes in [CHANGELOG.md](../CHANGELOG.md).
 - **Copyright and trademark info:** © 2026 Lometics GmbH
 - **Additional license terms:** the EULA, `https://lometics.com/en/legal/eula/` (German:
   `https://lometics.com/de/legal/eula/`). Partner Center wants the text itself: paste the EULA from
@@ -77,7 +77,7 @@ language to that. Put it back in the description, the features, the accounts pag
 - **Product id:** `themia-pro`.
 - **Title and description:** `addOn` in `store/listing/<lang>.json`; its icon is
   `store/out/images/pro-300x300.png`.
-- **Price:** to decide. The earlier app sold Pro for USD 19, once.
+- **Price:** USD 18.99, once.
 - **Content type:** Electronic software download.
 - After it is created, copy its Store ID into `StoreIds.ProAddOn` (see STORE.md, step 3).
 
@@ -99,8 +99,8 @@ Partner Center asks for these in two places.
 
 > Themia is a full-trust Win32 desktop app (WinUI 3, Windows App SDK, Native AOT). It draws
 > widgets and the desktop's icons on a transparent window on the desktop layer, behind other
-> windows. It has no main window and no tray icon. It appears in the Start menu as "Themia". To see
-> it after installing: start Themia from the Start menu and look at the desktop (minimise other
+> windows. It has no main window and no tray icon. It appears in the Start menu as "Themia 2". To see
+> it after installing: start Themia 2 from the Start menu and look at the desktop (minimise other
 > windows); it shows a starter layout of widgets. Press Ctrl+Alt+W, or right-click a widget and
 > choose "Edit mode", to edit: a bar appears at the top of the screen with the settings pages
 > (General, Accounts, Display, Views, Appearance), Add widget and Done. There is no separate
@@ -115,8 +115,8 @@ Partner Center asks for these in two places.
 >
 > No account is needed to test. Account widgets (mail, calendar, tasks) are optional and sign in
 > with the tester's own account. The free version allows 20 widgets and 3 views. The Themia Pro
-> add-on that lifts these limits is submitted after this first version, so it cannot be bought yet.
+> add-on that lifts these limits is submitted separately and may not be on sale yet.
 
-Drop the last sentence once the add-on is published. These notes follow SPEC [S-65] (Ctrl+Alt+W
+Drop "and may not be on sale yet" once the add-on is published. These notes follow SPEC [S-65] (Ctrl+Alt+W
 and the Edit mode line; a double-click does not enter edit mode) and [S-66] (a second start opens
 edit mode). Check them in the sideloaded package before a submission.

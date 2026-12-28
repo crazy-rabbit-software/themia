@@ -1,7 +1,7 @@
 {
   "language": "sw-ke",
-  "title": "Themia",
-  "shortDescription": "Wijeti zinazoishi kwenye eneo-kazi lako la Windows: saa, hali ya hewa, kalenda, barua, kazi, vipimo vya mfumo, faili na zaidi, juu ya mandhari yako na nyuma ya madirisha. Zaidi ya wijeti 120 zinazoungana kuwa paneli zako. Anza bure, bila matangazo, bila akaunti.",
+  "title": "Themia 2",
+  "shortDescription": "Wijeti zinazoishi kwenye eneo-kazi lako la Windows: saa, hali ya hewa, kalenda, barua, kazi, vipimo vya mfumo, faili na zaidi, juu ya mandhari yako na nyuma ya madirisha. Zaidi ya wijeti 140 zinazoungana kuwa paneli zako. Anza bure, bila matangazo, bila akaunti.",
   "description": [
     "Themia huweka wijeti kwenye eneo-kazi lenyewe: juu ya mandhari yako, nyuma ya madirisha yako. Ziko karibu kila wakati, kwa mtazamo mmoja tu, na hazikuzuii kamwe. Hakuna dirisha la kufungua wala aikoni kwenye trei, ni eneo-kazi lako tu likiwa na kile unachotaka kuona.",
     "",
@@ -22,9 +22,6 @@
     "",
     "WIJETI MOJA, MITINDO MINGI",
     "Saa inaweza kuwa ya dijitali, ya mishale, ya kugeuza kurasa au iliyoandikwa kwa maneno. Vipimo huja kama namba, pau, pete au geji, na utabiri kama mistari au mkunjo. Chagua mtindo kwenye ukurasa wa wijeti yenyewe.",
-    "",
-    "ELEKEZA KWENYE KIMOJA, UKIONE KILA MAHALI",
-    "Elekeza kwenye siku moja kwenye kalenda, na utabiri pamoja na mpangaji wako wa wiki vinaangaza siku hiyo hiyo. Elekeza kwenye wakati fulani kwenye grafu, na kila grafu inauweka alama, huku vipimo vikionyesha wakati huo. Ni hivyo hivyo kwa programu, watu, faili na hifadhi.",
     "",
     "PANGA UNAVYOPENDA",
     "Bonyeza Ctrl+Alt+W, au bofya kulia na uchague \"Edit mode\", ili kuhariri eneo-kazi lako. Matunzio ya wijeti yanaonyesha kila wijeti jinsi itakavyoonekana. Buruta vitu popote unapotaka na uviache vijipange kwenye gridi. Chaguo za wijeti hufunguka kutoka kwenye upau wa juu; chagua kadhaa na mahali, akaunti au hifadhi huwekwa mara moja kwa zote.",
@@ -47,7 +44,7 @@
     "Kwa lugha 40. Data ya hali ya hewa kutoka Open-Meteo.com."
   ],
   "features": [
-    "Zaidi ya wijeti 120, moja kwa moja juu ya mandhari yako na nyuma ya madirisha",
+    "Zaidi ya wijeti 140, moja kwa moja juu ya mandhari yako na nyuma ya madirisha",
     "Saa, kengele, vipima muda, kuhesabu kurudi nyuma na Pomodoro",
     "Hali ya hewa sasa na kwa wiki nzima, mvua, ubora wa hewa, jua na mwezi",
     "Kalenda, mkutano ujao, barua, kazi, anwani na madokezo",
@@ -59,7 +56,6 @@
     "Wijeti ndogo huungana kuwa paneli zako; kadhaa husogea kama moja",
     "Mitindo kadhaa kwa kila wijeti: saa ya dijitali, ya mishale, ya kugeuza na ya maneno",
     "Buruta, badilisha ukubwa na panga kwenye gridi; weka wijeti kadhaa kwa pamoja",
-    "Elekeza kwenye siku, programu au wakati: kila wijeti inauangaza",
     "Mipangilio tayari na rangi, uwazi, mipaka na fonti zako mwenyewe",
     "Mionekano: eneo-kazi la kazi, jioni na umakini, moja kwa kila skrini",
     "Inafanya kazi na akaunti za Microsoft, iCloud, IMAP, CalDAV na CardDAV",
@@ -144,7 +140,7 @@
     {
       "shot": "widgets",
       "label": "Wijeti",
-      "headline": "Zaidi ya wijeti 120.",
+      "headline": "Zaidi ya wijeti 140.",
       "sub": "Muziki, hisa, mazoea, muda wa skrini, madokezo, milisho na mipangilio ya haraka. Zote ziko kwenye toleo la bure.",
       "caption": "Ukuta wa wijeti za Themia: muda wa skrini, sauti, kinachocheza sasa, ubora wa hewa, mazoea, hifadhi, anwani, hisa, viwango vya ubadilishaji, madokezo na zaidi."
     },

@@ -1,7 +1,7 @@
 {
   "language": "es-es",
-  "title": "Themia",
-  "shortDescription": "Widgets que viven en tu escritorio de Windows: reloj, tiempo, calendario, correo, tareas, sistema, archivos y más, sobre tu fondo de pantalla y detrás de tus ventanas. Más de 120 widgets que forman tus propios paneles. Gratis para empezar, sin anuncios, sin cuenta.",
+  "title": "Themia 2",
+  "shortDescription": "Widgets que viven en tu escritorio de Windows: reloj, tiempo, calendario, correo, tareas, sistema, archivos y más, sobre tu fondo de pantalla y detrás de tus ventanas. Más de 140 widgets que forman tus propios paneles. Gratis para empezar, sin anuncios, sin cuenta.",
   "description": [
     "Themia pone los widgets en el propio escritorio: sobre tu fondo de pantalla, detrás de tus ventanas. Siempre a un vistazo y nunca en medio. No hay ventana que abrir ni icono en la bandeja, solo tu escritorio con lo que quieres ver en él.",
     "",
@@ -22,9 +22,6 @@
     "",
     "UN WIDGET, MUCHOS ESTILOS",
     "Un reloj puede ser digital, analógico, de paletas o escrito con palabras. Los valores se muestran como números, barras, anillos o indicadores, y los pronósticos como filas o como curva. Elige el estilo en la página del propio widget.",
-    "",
-    "SEÑALA UNO, VELO EN TODOS",
-    "Señala un día en el calendario y el pronóstico y tu planificador semanal resaltan ese mismo día. Señala un momento en una gráfica y todas las gráficas lo marcan, mientras los valores muestran ese momento. Lo mismo vale para apps, personas, archivos y unidades.",
     "",
     "ORGANÍZALO A TU MANERA",
     "Pulsa Ctrl+Alt+W, o haz clic derecho y elige «Edit mode», para editar tu escritorio. La galería de widgets muestra cada widget tal y como se verá. Arrastra cada cosa adonde quieras y deja que se ajuste a la cuadrícula. Las opciones de un widget se abren desde la barra superior; selecciona varios y un lugar, una cuenta o una unidad se configura una sola vez para todos.",
@@ -47,7 +44,7 @@
     "En 40 idiomas. Datos meteorológicos de Open-Meteo.com."
   ],
   "features": [
-    "Más de 120 widgets, directamente sobre tu fondo de pantalla y detrás de tus ventanas",
+    "Más de 140 widgets, directamente sobre tu fondo de pantalla y detrás de tus ventanas",
     "Reloj, alarmas, temporizadores, cuenta atrás y Pomodoro",
     "El tiempo ahora y para la semana, lluvia, calidad del aire, sol y luna",
     "Calendario, próxima reunión, correo, tareas, contactos y notas",
@@ -59,7 +56,6 @@
     "Los widgets pequeños forman tus propios paneles; varios se mueven como uno",
     "Varios estilos por widget: relojes digitales, analógicos, de paletas y con palabras",
     "Arrastra, cambia el tamaño y ajusta a la cuadrícula; configura varios widgets a la vez",
-    "Señala un día, una app o un momento: todos los widgets lo resaltan",
     "Ajustes predefinidos y tus propios colores, transparencia, bordes y fuentes",
     "Vistas: un escritorio para el trabajo, la noche y la concentración, uno por pantalla",
     "Funciona con cuentas Microsoft, iCloud, IMAP, CalDAV y CardDAV",
@@ -144,7 +140,7 @@
     {
       "shot": "widgets",
       "label": "Widgets",
-      "headline": "Más de 120 widgets.",
+      "headline": "Más de 140 widgets.",
       "sub": "Música, bolsa, hábitos, tiempo de pantalla, notas, noticias y configuración rápida. Todos están en la versión gratuita.",
       "caption": "Un muro de widgets de Themia: tiempo de pantalla, sonido, reproducción actual, calidad del aire, hábitos, unidades, contactos, bolsa, tipos de cambio, una cuenta atrás, notas y más."
     },

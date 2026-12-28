@@ -1,7 +1,7 @@
 {
   "language": "fil-ph",
-  "title": "Themia",
-  "shortDescription": "Mga widget na nakatira sa Windows desktop mo: orasan, panahon, kalendaryo, mail, gawain, system meter, file at marami pa, sa wallpaper mo at sa likod ng mga window. Mahigit 120 widget na nagsasama bilang sarili mong panel. Libreng simulan, walang ads, walang account.",
+  "title": "Themia 2",
+  "shortDescription": "Mga widget na nakatira sa Windows desktop mo: orasan, panahon, kalendaryo, mail, gawain, system meter, file at marami pa, sa wallpaper mo at sa likod ng mga window. Mahigit 140 widget na nagsasama bilang sarili mong panel. Libreng simulan, walang ads, walang account.",
   "description": [
     "Inilalagay ng Themia ang mga widget mismo sa desktop: sa wallpaper mo, sa likod ng mga window. Isang sulyap lang ang layo, pero hindi kailanman nakaharang. Walang window na bubuksan at walang icon sa tray, ang desktop mo lang kasama ang gusto mong makita roon.",
     "",
@@ -22,9 +22,6 @@
     "",
     "ISANG WIDGET, MARAMING ESTILO",
     "Ang orasan ay puwedeng digital, analog, flip clock o nakasulat sa salita. Ang mga reading ay puwedeng numero, bar, ring o gauge, at ang forecast ay hanay o kurba. Piliin ang estilo sa sariling pahina ng widget.",
-    "",
-    "ITURO ANG ISA, MAKIKITA SA LAHAT",
-    "Ituro ang isang araw sa kalendaryo at iilaw din ang parehong araw sa forecast at sa planner ng linggo mo. Ituro ang isang sandali sa graph at mamarkahan ito ng bawat graph, habang ipinapakita ng mga reading ang sandaling iyon. Ganoon din sa mga app, tao, file at drive.",
     "",
     "AYUSIN AYON SA GUSTO MO",
     "Pindutin ang Ctrl+Alt+W, o mag-right-click at piliin ang \"Edit mode\", para i-edit ang desktop mo. Ipinapakita ng widget gallery ang bawat widget kung ano ang magiging itsura nito. I-drag ang mga ito kung saan mo gusto at hayaang dumikit sa grid. Bumubukas ang mga opsyon ng widget mula sa bar sa itaas; pumili ng ilan at isang beses mo lang itatakda ang lugar, account o drive para sa lahat.",
@@ -47,7 +44,7 @@
     "Sa 40 wika. Weather data mula sa Open-Meteo.com."
   ],
   "features": [
-    "Mahigit 120 widget, mismo sa wallpaper mo at sa likod ng mga window",
+    "Mahigit 140 widget, mismo sa wallpaper mo at sa likod ng mga window",
     "Orasan, alarm, timer, countdown at Pomodoro",
     "Panahon ngayon at sa buong linggo, ulan, kalidad ng hangin, araw at buwan",
     "Kalendaryo, susunod na meeting, mail, mga gawain, contact at tala",
@@ -59,7 +56,6 @@
     "Nagsasama ang maliliit na widget bilang sarili mong panel; sabay gumagalaw ang ilan",
     "Ilang estilo bawat widget: digital, analog, flip at word clock",
     "I-drag, baguhin ang laki at idikit sa grid; itakda ang ilang widget nang sabay",
-    "Ituro ang isang araw, app o sandali: iilaw ito sa bawat widget",
     "Mga preset at sarili mong kulay, transparency, border at font",
     "Mga view: desktop para sa trabaho, gabi at focus, isa bawat display",
     "Gumagana sa mga Microsoft account, iCloud, IMAP, CalDAV at CardDAV",
@@ -144,7 +140,7 @@
     {
       "shot": "widgets",
       "label": "Mga widget",
-      "headline": "Mahigit 120 widget.",
+      "headline": "Mahigit 140 widget.",
       "sub": "Musika, stocks, mga gawi, oras sa screen, tala, feed at mabilisang setting. Lahat ay nasa libreng bersyon.",
       "caption": "Isang pader ng mga widget ng Themia: oras sa screen, tunog, tumutugtog ngayon, kalidad ng hangin, gawi, drive, contact, stocks, exchange rate, countdown, tala at iba pa."
     },

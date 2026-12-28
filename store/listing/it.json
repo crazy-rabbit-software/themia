@@ -1,7 +1,7 @@
 {
   "language": "it-it",
-  "title": "Themia",
-  "shortDescription": "Widget che vivono sul desktop di Windows: orologio, meteo, calendario, posta, attività, sistema, file e altro, sullo sfondo e dietro le finestre. Oltre 120 widget che si uniscono in pannelli tutti tuoi. Gratis per iniziare, senza pubblicità, senza account.",
+  "title": "Themia 2",
+  "shortDescription": "Widget che vivono sul desktop di Windows: orologio, meteo, calendario, posta, attività, sistema, file e altro, sullo sfondo e dietro le finestre. Oltre 140 widget che si uniscono in pannelli tutti tuoi. Gratis per iniziare, senza pubblicità, senza account.",
   "description": [
     "Themia mette i widget direttamente sul desktop: sul tuo sfondo, dietro le tue finestre. Sempre a portata d’occhio, mai d’intralcio. Nessuna finestra da aprire, nessuna icona nell’area di notifica, solo il tuo desktop con quello che vuoi vederci sopra.",
     "",
@@ -22,9 +22,6 @@
     "",
     "UN WIDGET, TANTI STILI",
     "Un orologio può essere digitale, analogico, a palette o scritto a parole. I valori si presentano come numeri, barre, anelli o indicatori, le previsioni come righe o come curva. Scegli lo stile nella pagina del widget.",
-    "",
-    "INDICALO IN UNO, VEDILO OVUNQUE",
-    "Indica un giorno nel calendario e il meteo e l’agenda settimanale evidenziano lo stesso giorno. Indica un momento su un grafico e ogni grafico lo segna, mentre i valori mostrano quel momento. Lo stesso vale per app, persone, file e unità.",
     "",
     "ORGANIZZALO A MODO TUO",
     "Premi Ctrl+Alt+W, oppure fai clic destro e scegli «Edit mode», per modificare il desktop. La galleria dei widget mostra ogni widget così come apparirà. Trascina tutto dove vuoi e lascia che si agganci alla griglia. Le opzioni di un widget si aprono dalla barra in alto; selezionane più di uno e luogo, account o unità si impostano una volta sola per tutti.",
@@ -47,7 +44,7 @@
     "In 40 lingue. Dati meteo di Open-Meteo.com."
   ],
   "features": [
-    "Oltre 120 widget, direttamente sullo sfondo e dietro le finestre",
+    "Oltre 140 widget, direttamente sullo sfondo e dietro le finestre",
     "Orologio, sveglie, timer, conto alla rovescia e Pomodoro",
     "Meteo attuale e settimanale, pioggia, qualità dell’aria, sole e luna",
     "Calendario, prossima riunione, posta, attività, contatti e note",
@@ -59,7 +56,6 @@
     "I piccoli widget si uniscono in pannelli tuoi; più widget si spostano insieme",
     "Più stili per widget: orologi digitali, analogici, a palette e a parole",
     "Trascina, ridimensiona e aggancia alla griglia; imposta più widget insieme",
-    "Indica un giorno, un’app o un momento: ogni widget lo evidenzia",
     "Preset e colori, trasparenza, bordi e caratteri tutti tuoi",
     "Viste: un desktop per il lavoro, la sera e la concentrazione, uno per schermo",
     "Funziona con account Microsoft, iCloud, IMAP, CalDAV e CardDAV",
@@ -144,7 +140,7 @@
     {
       "shot": "widgets",
       "label": "Widget",
-      "headline": "Oltre 120 widget.",
+      "headline": "Oltre 140 widget.",
       "sub": "Musica, borsa, abitudini, tempo di utilizzo, note, feed e impostazioni rapide. Sono tutti nella versione gratuita.",
       "caption": "Una parete di widget di Themia: tempo di utilizzo, audio, in riproduzione, qualità dell’aria, abitudini, unità, contatti, borsa, tassi di cambio, un conto alla rovescia, note e altro."
     },

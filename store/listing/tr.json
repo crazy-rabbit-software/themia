@@ -1,7 +1,7 @@
 {
   "language": "tr-tr",
-  "title": "Themia",
-  "shortDescription": "Windows masaüstünüzde yaşayan widget'lar: saat, hava durumu, takvim, e-posta, görevler, sistem göstergeleri, dosyalar ve fazlası, duvar kâğıdınızda, pencerelerin arkasında. Kendi panellerinizde birleşen 120'den fazla widget. Ücretsiz başlayın, reklam yok, hesap yok.",
+  "title": "Themia 2",
+  "shortDescription": "Windows masaüstünüzde yaşayan widget'lar: saat, hava durumu, takvim, e-posta, görevler, sistem göstergeleri, dosyalar ve fazlası, duvar kâğıdınızda, pencerelerin arkasında. Kendi panellerinizde birleşen 140'den fazla widget. Ücretsiz başlayın, reklam yok, hesap yok.",
   "description": [
     "Themia, widget'ları doğrudan masaüstüne yerleştirir: duvar kâğıdınıza, pencerelerinizin arkasına. Her zaman bir bakış uzağınızdadırlar ve asla yolunuza çıkmazlar. Açılacak bir pencere ya da bildirim alanında bir simge yok; yalnızca masaüstünüz ve üzerinde görmek istedikleriniz var.",
     "",
@@ -22,9 +22,6 @@
     "",
     "TEK WIDGET, BİRÇOK STİL",
     "Bir saat dijital, analog, flip saat ya da yazıyla olabilir. Değerler sayı, çubuk, halka ve gösterge olarak, tahminler satırlar ya da eğri olarak gelir. Stili widget'ın kendi sayfasından seçersiniz.",
-    "",
-    "ÜZERİNE GELİN, HER YERDE GÖRÜN",
-    "Takvimde bir günün üzerine gelin; hava tahmini ve haftalık planlayıcı aynı günü vurgulasın. Bir grafikte bir anın üzerine gelin; tüm grafikler onu işaretlesin, değerler de o anı göstersin. Aynısı uygulamalar, kişiler, dosyalar ve sürücüler için de geçerli.",
     "",
     "İSTEDİĞİNİZ GİBİ DÜZENLEYİN",
     "Masaüstünüzü düzenlemek için Ctrl+Alt+W tuşlarına basın ya da sağ tıklayıp “Edit mode” seçeneğini seçin. Widget galerisi her widget'ı tam görüneceği gibi gösterir. Her şeyi istediğiniz yere sürükleyin ve ızgaraya oturtun. Bir widget'ın seçenekleri üstteki çubuktan açılır; birkaçını seçtiğinizde konum, hesap ya da sürücü hepsi için tek seferde ayarlanır.",
@@ -47,7 +44,7 @@
     "40 dilde. Hava durumu verileri Open-Meteo.com'dan."
   ],
   "features": [
-    "120'den fazla widget, duvar kâğıdınızda ve pencerelerinizin arkasında",
+    "140'den fazla widget, duvar kâğıdınızda ve pencerelerinizin arkasında",
     "Saat, alarmlar, zamanlayıcılar, geri sayım ve Pomodoro",
     "Anlık ve haftalık hava durumu, yağmur, hava kalitesi, güneş ve ay",
     "Takvim, sıradaki toplantı, e-posta, görevler, kişiler ve notlar",
@@ -59,7 +56,6 @@
     "Küçük widget'lar kendi panellerinizde birleşir; birkaçı tek parça gibi taşınır",
     "Widget başına birden çok stil: dijital, analog, flip ve yazılı saatler",
     "Sürükleyin, boyutlandırın, ızgaraya oturtun; birkaç widget'ı birden ayarlayın",
-    "Bir güne, uygulamaya ya da ana gelin: her widget onu vurgular",
     "Hazır ayarlar ve kendi renkleriniz, saydamlık, kenarlıklar ve yazı tipleri",
     "Görünümler: iş, akşam ve odak için masaüstleri, her ekrana bir tane",
     "Microsoft hesapları, iCloud, IMAP, CalDAV ve CardDAV ile çalışır",
@@ -144,7 +140,7 @@
     {
       "shot": "widgets",
       "label": "Widget'lar",
-      "headline": "120'den fazla widget.",
+      "headline": "140'den fazla widget.",
       "sub": "Müzik, hisseler, alışkanlıklar, ekran süresi, notlar, akışlar ve hızlı ayarlar. Hepsi ücretsiz sürümde.",
       "caption": "Themia widget'larından bir duvar: ekran süresi, ses, şimdi çalan, hava kalitesi, alışkanlıklar, sürücüler, kişiler, hisseler, döviz kurları, geri sayım, notlar ve daha fazlası."
     },

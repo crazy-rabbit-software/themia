@@ -1,7 +1,7 @@
 {
   "language": "fr-fr",
-  "title": "Themia",
-  "shortDescription": "Des widgets qui vivent sur ton bureau Windows : horloge, météo, calendrier, mails, tâches, système, fichiers et plus, sur ton fond d’écran et derrière tes fenêtres. Plus de 120 widgets qui forment tes propres panneaux. Gratuit pour commencer, sans pub, sans compte.",
+  "title": "Themia 2",
+  "shortDescription": "Des widgets qui vivent sur ton bureau Windows : horloge, météo, calendrier, mails, tâches, système, fichiers et plus, sur ton fond d’écran et derrière tes fenêtres. Plus de 140 widgets qui forment tes propres panneaux. Gratuit pour commencer, sans pub, sans compte.",
   "description": [
     "Themia pose les widgets sur le bureau lui-même : sur ton fond d’écran, derrière tes fenêtres. Toujours à portée de regard, jamais dans le chemin. Pas de fenêtre à ouvrir, pas d’icône dans la zone de notification, juste ton bureau avec ce que tu veux y voir.",
     "",
@@ -22,9 +22,6 @@
     "",
     "UN WIDGET, PLEIN DE STYLES",
     "Une horloge peut être numérique, à aiguilles, à palettes ou écrite en toutes lettres. Les valeurs s’affichent en chiffres, barres, anneaux ou jauges, les prévisions en lignes ou en courbe. Choisis le style sur la page du widget.",
-    "",
-    "POINTE ICI, VOIS-LE PARTOUT",
-    "Pointe un jour dans le calendrier : la météo et ton planning de la semaine mettent en avant ce même jour. Pointe un instant sur un graphique : tous les graphiques le marquent et les valeurs affichent cet instant. Il en va de même pour les applis, les personnes, les fichiers et les lecteurs.",
     "",
     "ORGANISE-LE À TA FAÇON",
     "Appuie sur Ctrl+Alt+W, ou fais un clic droit et choisis « Edit mode », pour modifier ton bureau. La galerie de widgets montre chaque widget tel qu’il apparaîtra. Fais glisser les éléments où tu veux et laisse-les s’aligner sur la grille. Les options d’un widget s’ouvrent depuis la barre du haut ; sélectionnes-en plusieurs et un lieu, un compte ou un lecteur se règle une seule fois pour tous.",
@@ -47,7 +44,7 @@
     "En 40 langues. Données météo par Open-Meteo.com."
   ],
   "features": [
-    "Plus de 120 widgets, directement sur ton fond d’écran et derrière tes fenêtres",
+    "Plus de 140 widgets, directement sur ton fond d’écran et derrière tes fenêtres",
     "Horloge, alarmes, minuteurs, compte à rebours et Pomodoro",
     "Météo actuelle et de la semaine, pluie, qualité de l’air, soleil et lune",
     "Calendrier, prochaine réunion, mails, tâches, contacts et notes",
@@ -59,7 +56,6 @@
     "Les petits widgets forment tes propres panneaux ; plusieurs bougent comme un seul",
     "Plusieurs styles par widget : horloges numériques, à aiguilles, à palettes et en toutes lettres",
     "Glisse, redimensionne et aligne sur la grille ; règle plusieurs widgets d’un coup",
-    "Pointe un jour, une appli ou un instant : chaque widget le met en avant",
     "Préréglages et tes propres couleurs, transparence, bordures et polices",
     "Vues : un bureau pour le travail, la soirée et la concentration, un par écran",
     "Fonctionne avec les comptes Microsoft, iCloud, IMAP, CalDAV et CardDAV",
@@ -144,7 +140,7 @@
     {
       "shot": "widgets",
       "label": "Widgets",
-      "headline": "Plus de 120 widgets.",
+      "headline": "Plus de 140 widgets.",
       "sub": "Musique, bourse, habitudes, temps d’écran, notes, fils d’actualité et paramètres rapides. Tous sont dans la version gratuite.",
       "caption": "Un mur de widgets Themia : temps d’écran, son, lecture en cours, qualité de l’air, habitudes, lecteurs, contacts, bourse, taux de change, un compte à rebours, des notes et plus."
     },

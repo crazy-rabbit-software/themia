@@ -1,7 +1,7 @@
 {
   "language": "vi-vn",
-  "title": "Themia",
-  "shortDescription": "Tiện ích sống ngay trên màn hình nền Windows: đồng hồ, thời tiết, lịch, thư, tác vụ, thông số hệ thống, tệp và hơn thế, trên hình nền và sau các cửa sổ. Hơn 120 tiện ích ghép thành bảng của riêng bạn. Miễn phí để bắt đầu, không quảng cáo, không cần tài khoản.",
+  "title": "Themia 2",
+  "shortDescription": "Tiện ích sống ngay trên màn hình nền Windows: đồng hồ, thời tiết, lịch, thư, tác vụ, thông số hệ thống, tệp và hơn thế, trên hình nền và sau các cửa sổ. Hơn 140 tiện ích ghép thành bảng của riêng bạn. Miễn phí để bắt đầu, không quảng cáo, không cần tài khoản.",
   "description": [
     "Themia đặt tiện ích ngay trên màn hình nền: trên hình nền, phía sau các cửa sổ. Chỉ cần liếc là thấy, không bao giờ vướng víu. Không có cửa sổ nào phải mở, không có biểu tượng nào ở khu vực thông báo, chỉ có màn hình nền của bạn với những gì bạn muốn xem.",
     "",
@@ -22,9 +22,6 @@
     "",
     "MỘT TIỆN ÍCH, NHIỀU KIỂU",
     "Đồng hồ có thể là số, kim, đồng hồ lật hoặc viết thành chữ. Chỉ số hiển thị dạng số, thanh, vòng và đồng hồ đo, dự báo dạng hàng hoặc đường cong. Chọn kiểu ngay trên trang của tiện ích.",
-    "",
-    "TRỎ MỘT NƠI, THẤY KHẮP NƠI",
-    "Trỏ vào một ngày trên lịch, dự báo và kế hoạch tuần sẽ làm nổi bật cùng ngày đó. Trỏ vào một thời điểm trên biểu đồ, mọi biểu đồ đều đánh dấu nó, còn các chỉ số hiển thị giá trị lúc ấy. Ứng dụng, người, tệp và ổ đĩa cũng vậy.",
     "",
     "SẮP XẾP THEO Ý BẠN",
     "Nhấn Ctrl+Alt+W, hoặc nhấp chuột phải và chọn “Edit mode”, để chỉnh sửa màn hình nền. Thư viện tiện ích hiển thị mọi tiện ích đúng như khi đặt lên. Kéo mọi thứ đến nơi bạn muốn và để chúng tự khớp vào lưới. Tùy chọn của tiện ích mở từ thanh trên cùng; chọn nhiều tiện ích để đặt địa điểm, tài khoản hay ổ đĩa một lần cho tất cả.",
@@ -47,7 +44,7 @@
     "Hỗ trợ 40 ngôn ngữ. Dữ liệu thời tiết từ Open-Meteo.com."
   ],
   "features": [
-    "Hơn 120 tiện ích, ngay trên hình nền và sau các cửa sổ",
+    "Hơn 140 tiện ích, ngay trên hình nền và sau các cửa sổ",
     "Đồng hồ, báo thức, hẹn giờ, đếm ngược và Pomodoro",
     "Thời tiết hiện tại và cả tuần, mưa, chất lượng không khí, mặt trời và mặt trăng",
     "Lịch, cuộc họp tiếp theo, thư, tác vụ, danh bạ và ghi chú",
@@ -59,7 +56,6 @@
     "Tiện ích nhỏ ghép thành bảng của riêng bạn; nhiều tiện ích di chuyển như một",
     "Nhiều kiểu cho mỗi tiện ích: đồng hồ số, kim, lật và bằng chữ",
     "Kéo, đổi kích thước và khớp lưới; cài đặt nhiều tiện ích cùng lúc",
-    "Trỏ vào một ngày, một ứng dụng hay một thời điểm: mọi tiện ích cùng làm nổi bật",
     "Mẫu có sẵn cùng màu sắc, độ trong suốt, viền và phông chữ của riêng bạn",
     "Dạng xem: màn hình nền cho công việc, buổi tối và tập trung, mỗi màn hình một kiểu",
     "Hoạt động với tài khoản Microsoft, iCloud, IMAP, CalDAV và CardDAV",
@@ -144,7 +140,7 @@
     {
       "shot": "widgets",
       "label": "Tiện ích",
-      "headline": "Hơn 120 tiện ích.",
+      "headline": "Hơn 140 tiện ích.",
       "sub": "Nhạc, chứng khoán, thói quen, thời gian sử dụng, ghi chú, nguồn tin và cài đặt nhanh. Tất cả đều có trong bản miễn phí.",
       "caption": "Một bức tường tiện ích của Themia: thời gian sử dụng, âm thanh, đang phát, chất lượng không khí, thói quen, ổ đĩa, danh bạ, chứng khoán, tỷ giá, đếm ngược, ghi chú và hơn thế nữa."
     },

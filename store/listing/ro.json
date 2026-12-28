@@ -1,7 +1,7 @@
 {
   "language": "ro-ro",
-  "title": "Themia",
-  "shortDescription": "Widgeturi care stau pe desktopul tău Windows: ceas, vreme, calendar, e-mail, sarcini, sistem, fișiere și altele, pe fundal și în spatele ferestrelor. Peste 120 de widgeturi care se îmbină în panourile tale. Gratuit la început, fără reclame, fără cont.",
+  "title": "Themia 2",
+  "shortDescription": "Widgeturi care stau pe desktopul tău Windows: ceas, vreme, calendar, e-mail, sarcini, sistem, fișiere și altele, pe fundal și în spatele ferestrelor. Peste 140 de widgeturi care se îmbină în panourile tale. Gratuit la început, fără reclame, fără cont.",
   "description": [
     "Themia pune widgeturile chiar pe desktop: pe imaginea ta de fundal, în spatele ferestrelor. Mereu la o privire distanță și niciodată în cale. Nicio fereastră de deschis, nicio pictogramă în bara de sistem, doar desktopul tău cu ce vrei să vezi pe el.",
     "",
@@ -22,9 +22,6 @@
     "",
     "UN WIDGET, MULTE STILURI",
     "Un ceas poate fi digital, analogic, cu clapete sau scris în cuvinte. Valorile apar ca numere, bare, inele sau indicatoare, prognozele ca rânduri sau ca o curbă. Alegi stilul pe pagina widgetului.",
-    "",
-    "ARATĂ ÎNTR-UNUL, VEZI ÎN TOATE",
-    "Arată spre o zi din calendar, iar prognoza și planificatorul săptămânal evidențiază aceeași zi. Arată spre un moment de pe un grafic și fiecare grafic îl marchează, în timp ce valorile arată acel moment. La fel merge pentru aplicații, persoane, fișiere și unități.",
     "",
     "ARANJEAZĂ-L CUM VREI",
     "Apasă Ctrl+Alt+W sau dă clic dreapta și alege „Edit mode” ca să-ți editezi desktopul. Galeria de widgeturi arată fiecare widget exact cum va arăta. Trage totul unde vrei și lasă-l să se alinieze la grilă. Opțiunile unui widget se deschid din bara de sus; selectează mai multe și un loc, un cont sau o unitate se setează o singură dată pentru toate.",
@@ -47,7 +44,7 @@
     "În 40 de limbi. Date meteo de la Open-Meteo.com."
   ],
   "features": [
-    "Peste 120 de widgeturi, direct pe fundalul tău și în spatele ferestrelor",
+    "Peste 140 de widgeturi, direct pe fundalul tău și în spatele ferestrelor",
     "Ceas, alarme, temporizatoare, numărătoare inversă și Pomodoro",
     "Vremea acum și pentru săptămână, ploaie, calitatea aerului, soare și lună",
     "Calendar, următoarea întâlnire, e-mail, sarcini, contacte și note",
@@ -59,7 +56,6 @@
     "Widgeturile mici se îmbină în panourile tale; mai multe se mișcă împreună",
     "Mai multe stiluri pe widget: ceas digital, analogic, cu clapete sau în cuvinte",
     "Trage, redimensionează și aliniază la grilă; setează mai multe widgeturi deodată",
-    "Arată spre o zi, o aplicație sau un moment: fiecare widget îl evidențiază",
     "Presetări și propriile culori, transparență, borduri și fonturi",
     "Vizualizări: un desktop pentru muncă, seară și concentrare, câte unul pe ecran",
     "Funcționează cu conturi Microsoft, iCloud, IMAP, CalDAV și CardDAV",
@@ -144,7 +140,7 @@
     {
       "shot": "widgets",
       "label": "Widgeturi",
-      "headline": "Peste 120 de widgeturi.",
+      "headline": "Peste 140 de widgeturi.",
       "sub": "Muzică, acțiuni, obiceiuri, timp pe ecran, note, fluxuri și setări rapide. Toate sunt în versiunea gratuită.",
       "caption": "Un perete de widgeturi Themia: timp pe ecran, sunet, redare curentă, calitatea aerului, obiceiuri, unități, contacte, acțiuni, cursuri valutare, o numărătoare inversă, note și altele."
     },

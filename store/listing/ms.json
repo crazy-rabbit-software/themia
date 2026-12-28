@@ -1,7 +1,7 @@
 {
   "language": "ms-my",
-  "title": "Themia",
-  "shortDescription": "Widget yang tinggal di desktop Windows anda: jam, cuaca, kalendar, mel, tugasan, meter sistem, fail dan banyak lagi, di atas kertas dinding dan di belakang tetingkap. Lebih 120 widget yang bergabung menjadi panel anda. Percuma untuk bermula, tanpa iklan, tanpa akaun.",
+  "title": "Themia 2",
+  "shortDescription": "Widget yang tinggal di desktop Windows anda: jam, cuaca, kalendar, mel, tugasan, meter sistem, fail dan banyak lagi, di atas kertas dinding dan di belakang tetingkap. Lebih 140 widget yang bergabung menjadi panel anda. Percuma untuk bermula, tanpa iklan, tanpa akaun.",
   "description": [
     "Themia meletakkan widget terus pada desktop: di atas kertas dinding anda, di belakang tetingkap. Sentiasa sekilas pandang, tidak pernah menghalang. Tiada tetingkap untuk dibuka, tiada ikon di dulang sistem, hanya desktop anda dengan apa yang anda mahu lihat.",
     "",
@@ -22,9 +22,6 @@
     "",
     "SATU WIDGET, PELBAGAI GAYA",
     "Jam boleh jadi digital, analog, jam flip atau ditulis dalam perkataan. Bacaan hadir sebagai nombor, bar, cincin dan tolok, ramalan sebagai baris atau lengkung. Pilih gayanya di halaman widget itu sendiri.",
-    "",
-    "TUNJUK SATU, NAMPAK DI MANA-MANA",
-    "Tunjuk pada satu hari dalam kalendar, dan ramalan cuaca serta perancang mingguan menyerlahkan hari yang sama. Tunjuk pada satu saat dalam graf, dan setiap graf menandakannya, sementara bacaan menunjukkan saat itu. Begitu juga untuk aplikasi, orang, fail dan pemacu.",
     "",
     "SUSUN IKUT CITA RASA ANDA",
     "Tekan Ctrl+Alt+W, atau klik kanan dan pilih \"Edit mode\", untuk mengedit desktop anda. Galeri widget menunjukkan setiap widget sebagaimana rupanya nanti. Seret apa sahaja ke tempat yang anda mahu dan biarkan ia melekat pada grid. Pilihan widget dibuka dari bar di atas; pilih beberapa, dan lokasi, akaun atau pemacu ditetapkan sekali untuk semuanya.",
@@ -47,7 +44,7 @@
     "Dalam 40 bahasa. Data cuaca oleh Open-Meteo.com."
   ],
   "features": [
-    "Lebih 120 widget, terus di atas kertas dinding dan di belakang tetingkap anda",
+    "Lebih 140 widget, terus di atas kertas dinding dan di belakang tetingkap anda",
     "Jam, penggera, pemasa, kira detik dan Pomodoro",
     "Cuaca sekarang dan untuk minggu ini, hujan, kualiti udara, matahari dan bulan",
     "Kalendar, mesyuarat seterusnya, mel, tugasan, kenalan dan nota",
@@ -59,7 +56,6 @@
     "Widget kecil bergabung menjadi panel anda sendiri; beberapa bergerak sebagai satu",
     "Pelbagai gaya bagi setiap widget: jam digital, analog, flip dan perkataan",
     "Seret, ubah saiz dan lekatkan pada grid; tetapkan beberapa widget sekali gus",
-    "Tunjuk pada hari, aplikasi atau saat: setiap widget menyerlahkannya",
     "Pratetap serta warna, ketelusan, sempadan dan fon pilihan anda",
     "Paparan: desktop untuk kerja, waktu petang dan fokus, satu bagi setiap skrin",
     "Berfungsi dengan akaun Microsoft, iCloud, IMAP, CalDAV dan CardDAV",
@@ -144,7 +140,7 @@
     {
       "shot": "widgets",
       "label": "Widget",
-      "headline": "Lebih 120 widget.",
+      "headline": "Lebih 140 widget.",
       "sub": "Muzik, saham, tabiat, masa skrin, nota, suapan dan seting pantas. Semuanya ada dalam versi percuma.",
       "caption": "Dinding widget Themia: masa skrin, bunyi, sedang dimainkan, kualiti udara, tabiat, pemacu, kenalan, saham, kadar pertukaran, kira detik, nota dan banyak lagi."
     },

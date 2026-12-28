@@ -11,7 +11,8 @@ const store = dirname(fileURLToPath(import.meta.url));
 const dir = join(store, "listing");
 const read = (file) => readFileSync(join(dir, file));
 const en = JSON.parse(read("en.json").toString("utf8"));
-const shape = (l) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v]));
+// What is new is written in English and German; the other languages show the English (fill-csv.mjs).
+const shape = ({ releaseNotes, ...l }) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v]));
 // The Store counts a hyphenated word as its parts: Swahili's import failed at 22 with "eneo-kazi" twice.
 const words = (list) => list.reduce((n, k) => n + k.trim().split(/[\s-]+/).length, 0);
 
@@ -28,6 +29,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
     assert.ok(l.shortDescription.length <= 270, "short description: the first 270 characters show");
     assert.ok(l.description.join("\n").length <= 10000, "description");
     for (const f of l.features) assert.ok(f.length <= 200, `feature: ${f}`);
+    assert.ok((l.releaseNotes ?? []).join("\n").length <= 1500, "what's new");
     assert.ok(l.features.length <= 20);
     assert.ok(l.keywords.length <= 7, "keywords");
     for (const k of l.keywords) assert.ok(k.length <= 40, `keyword: ${k}`);
@@ -44,8 +46,11 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
 }
 
 test("the listing counts the widgets the app has", () => {
-  // A widget kind is a module folder (CLAUDE.md): the number the listing names is theirs.
-  const kinds = readdirSync(join(store, "..", "src", "Widgets")).filter((d) => d.startsWith("Themia.Widget.")).length;
+  // A widget kind is a [assembly: ThemiaWidget(...)] line: a family's folder declares several.
+  const widgets = join(store, "..", "src", "Widgets");
+  const sources = readdirSync(widgets).filter((d) => d.startsWith("Themia.Widget."))
+    .flatMap((d) => readdirSync(join(widgets, d)).filter((f) => f.endsWith(".cs")).map((f) => join(widgets, d, f)));
+  const kinds = sources.reduce((n, f) => n + [...readFileSync(f, "utf8").matchAll(/^\s*\[assembly: ThemiaWidget\(/gm)].length, 0);
   const text = [en.shortDescription, ...en.description, ...en.features, ...en.screenshots.flatMap((s) => [s.label, s.headline])].join("\n");
   // "108 widgets" is the number itself; "more than 100 widgets" a round number under it, within twenty. Not the free
   // version's "up to 20 widgets".

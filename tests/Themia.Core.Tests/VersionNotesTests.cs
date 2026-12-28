@@ -140,6 +140,18 @@ public sealed class VersionNotesTests
     }
 
     [Fact]
+    public void S24697_the_package_is_named_after_its_major_version()
+    {
+        XNamespace foundation = "http://schemas.microsoft.com/appx/manifest/foundation/windows10";
+        XNamespace uap = "http://schemas.microsoft.com/appx/manifest/uap/windows10";
+        var manifest = XDocument.Load(RepoFiles.At("src", "Themia.App", "Package.appxmanifest")).Root!;
+        var name = $"Themia {Version.Parse(manifest.Element(foundation + "Identity")!.Attribute("Version")!.Value).Major}";
+
+        Assert.Equal(name, manifest.Element(foundation + "Properties")!.Element(foundation + "DisplayName")!.Value);
+        Assert.Equal(name, manifest.Descendants(uap + "VisualElements").Single().Attribute("DisplayName")!.Value);
+    }
+
+    [Fact]
     public void S20207_a_release_leaves_nothing_under_unreleased()
     {
         // Set by the release pipeline's test job ([S-1081]); anywhere else there is no tag to hold.
