@@ -43,7 +43,7 @@ public sealed class FolderModule : IWidgetModule
         Glyph = Glyphs.Folder,
         Sizing = c => FolderLayout.Sizing((FolderConfig)c),
         Traits = WidgetTraits.HasItems,
-        Links = LinkUse.Of([LinkTopicId.HoveredFile, LinkTopicId.HoveredDrive], [LinkTopicId.HoveredFile, LinkTopicId.HoveredDrive]),
+        Links = LinkUse.Of([LinkTopicId.HoveredFile, LinkTopicId.HoveredDrive], [LinkTopicId.HoveredFile]),
         Add = new(AddFolderId.Files, 0, 0, Popular: 9),
     };
 

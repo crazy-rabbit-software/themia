@@ -19,8 +19,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The month calendar is drawn anew, in two layouts: Month shows calm numbers with a dot for each calendar, Wall calendar shows a grid with the names of your events. The month fills the whole widget, without a list beside or under it.
 - The week calendar stands on a grid of days and hours, and all its days are equally wide.
 - The search for a stock shows well-known ones to pick with one click before you type: NVIDIA, Apple, Microsoft, Nestlé, Bitcoin and more. The searches for currencies show the common pairs and currencies, your own first.
-- Point at a day in one widget and every other widget shows it: calendars, forecast, screen time, habits, tasks, the next event and the date keep that day and dim the rest, on every display.
-- The same goes for an event, a task, an app, a person, a file, a drive and a device. A card that is the thing itself gets a coloured frame.
+- Point at a day in one widget and every other widget shows it: calendars, forecast, screen time, habits, tasks, the next event and the date keep that day and dim the rest a little, on every display. Click a day and the other calendars and the screen time show that day.
+- The same goes for an event, a task, an app, a person, a file, a drive and a device.
 - A view can have a background image of its own, set in the view's settings. It shows on every display that shows the view, and your Windows wallpaper stays as it is.
 - Each view has its own desktop icon size and layout. Set them with a right-click on the desktop under View, with Ctrl and the mouse wheel, or in the view's settings. Your views keep the look they have now.
 - Appearance, Motion: one switch turns all animations off. Then nothing in Themia moves by itself.

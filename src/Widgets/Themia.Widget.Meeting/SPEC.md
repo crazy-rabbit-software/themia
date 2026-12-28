@@ -40,8 +40,8 @@ Tests: `Tests/MeetingTests.cs`, `MeetingWordsTests.cs`, `MeetingLayoutTests.cs`,
 - **[S-19012]** `MeetingDetail` Place, Organizer and Notes (shown on a new card; Details card), stored as `hiddenDetails`. (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-16964]** **Next meeting replaced in place** (owner: "Replace them"): a placed Next meeting becomes a Meeting
   showing the next meeting (`MergeFrom` `{ "pick": "Next" }`, its hidden details, accounts and calendars kept). Test `MeetingTests.S16964_`.
-- **[S-4825]** Pointing at the card publishes its event, with its day and its organiser ([S-24530]): the calendars keep it and dim the rest. The card is
-  marked while its event, its day or its organiser is pointed at in another widget ([S-24533]); a list of several keeps its row.
+- **[S-4825]** Pointing at the card publishes its event, with its day and its organiser ([S-24530]): the calendars keep it and dim the rest. What another
+  widget points at changes nothing on the card, its one item ([S-24533]).
 - **[S-4826]** First the calendar widgets' **Accounts** block, each account's **Calendars** under it (`OfficeMenuLines.CalendarAccounts`,
   [S-561], [S-20030]) without their colours (`colours: false`, [S-6070]); no birthdays line (never the event shown: `Repair` puts
   `showBirthdays` back to false).

@@ -59,7 +59,7 @@ the module host's `DriveHostTests`.
 - **[S-2032]** A click on the card ([S-2000]) opens the drive's root in File Explorer: its own
   drive, or the system drive when it shows that (`DriveModule.Opens`).
 - View links: the card is its drive; the pointer on it publishes the drive pointed at, and the whole card takes the
-  hover fill; while its drive is pointed at in another widget the card is marked ([S-11950], [S-11962], [S-24533]).
+  hover fill; it is never marked for another widget's pointer ([S-11950], [S-11962], [S-24533]).
 
 Retired: [S-4671]..[S-4673], [S-4675], [S-15749], [S-15750], [S-15759], [S-16645] (the device item, its status row, its bar and its picture), [S-6274] (the ring).
 

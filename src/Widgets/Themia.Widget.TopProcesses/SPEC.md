@@ -52,8 +52,7 @@ languages). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   system or elevated process) is a warning notice; the list reads again at once. Themia's own item, and an item
   whose processes have gone, have no menu of their own (`TopProcessesRules.Ends`; the card's opens).
 - View links: grouped, an item is its program (one item per process is none, [S-11965]); the pointer or the
-  keyboard cursor on it publishes the app pointed at, and an item stays, and the others step back, for the app pointed at in another widget, and lights for the app picked,
-  never picking it ([S-11930], [S-11932]).
+  keyboard cursor on it publishes the app pointed at, and an item stays, and the others step back, for the app pointed at in another widget; an app picked elsewhere changes nothing ([S-11930], [S-11932]).
 
 Render states (`--render states topProcesses`): `sample` (the sample PC's processes, `--machine sample`: the view has
 no sample of its own), `unavailable` (the problem message), `focus` (the keyboard cursor on the second item).

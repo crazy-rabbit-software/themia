@@ -58,6 +58,6 @@ Owning files: everything in this folder: `SunKinds.cs`, `SunMetric.cs` (module, 
   this PC's clock; the family gives the names only. Where a small card has no room for the name, sunrise is "Sun ↑", sunset "Sun ↓" so it is told
   from the moon's beside it ("Rise" and "Set" only where that has no room), solar noon
   "Noon" and daylight "Light" or "Day". Tests `SunMetricTests.S22445_`.
-- View links: the card is its place and goes with today ([S-24530], [S-24533], [S-24540]).
+- View links: none; a card of now has no day in it ([S-24695]).
 
 Needs a live pass: the cards on a live desktop at a far northern place.

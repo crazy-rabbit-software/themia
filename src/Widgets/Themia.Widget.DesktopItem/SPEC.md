@@ -291,10 +291,9 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
   is the name: a desktop item's is set by F2's rules and is read-only for a shell item, an own icon's
   sets its label ([S-9507]).
 - View links ([S-11930], [S-11945]): the kind publishes `HoveredApp` and `HoveredFile` and follows
-  `HoveredApp`, `SelectedApp` and `HoveredFile`. A desktop item is its file, folder or link by its path
+  nothing. A desktop item is its file, folder or link by its path
   (This PC, the Recycle Bin and every other shell item none). The pointer on the icon publishes what it
-  is, and the icon stands in the links' mark ([S-24533]) while it is pointed at, or its app picked, in another widget; the other icons stay
-  as they are. A click keeps its meaning (select, open): a desktop icon never picks.
+  is; no icon changes for what another widget points at ([S-24533]). A click keeps its meaning (select, open): a desktop icon never picks.
 - **[S-11934]** The app an own icon is on its view's links (`OwnIconRules.AppKey`): a target that is a
   local executable (`….exe`) is that app, keyed as screen time keys it (`LinkKeys.App`); a folder, a
   document, a web address, a Windows location, a Settings page, an app layout and a refused target are

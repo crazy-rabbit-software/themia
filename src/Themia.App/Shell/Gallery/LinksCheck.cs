@@ -37,7 +37,7 @@ internal static class LinksCheck
     private static readonly Placed[] Left =
     [
         new("calendar"), new("calendarWeek"), new("weatherForecast"), new("screenTime"), new("habitHistory"), new("tasks", State: "every"),
-        new("habitTracker", """{ "style": "Week" }"""), new("date"), new("countdown"), new("meeting"), new("weatherNow"), new("clock"),
+        new("habitTracker", """{ "style": "Week" }"""), new("date"), new("countdown"), new("meeting"), new("weatherNow"), new("clock"), new("calendarDay"),
     ];
 
     // Not the notifications: they are this PC's, and the pictures are kept.
@@ -55,7 +55,7 @@ internal static class LinksCheck
         "links",
         "<outDir>",
         """
-        what is pointed at in one widget is marked in the others: a day, an event, an app, a person and a drive pointed at by hit test on two
+        what is pointed at in one widget is seen lightly in the others: a day, an event, an app, a person and a drive pointed at by hit test on two
         stand-in displays with a view each, the cards that answer, the rest untouched, nothing moved, all of it back when the pointer leaves, a menu
         opens, edit mode begins or the view changes; what one change costs; PASS or FAIL and a picture of each [S-24557]
         """,
@@ -285,8 +285,8 @@ internal static class LinksCheck
             Expect(Changed(), [], "nothing pointed at");
 
             await PointedAsync("today", "calendar", LinkTopics.HoveredDate, new DateLink(Today),
-                ["calendarWeek", "calendarStrip", "calendarYear", "weatherForecast", "screenTime", "habitHistory", "tasks", "habitTracker", "date", "meeting", "weatherNow", "sun"],
-                ["clock", "mixer", "drives", "drive", "disk", "contacts", "email", "countdown", "airQuality"]).ConfigureAwait(true);
+                ["calendarWeek", "calendarStrip", "calendarYear", "weatherForecast", "screenTime", "habitHistory", "tasks", "habitTracker"],
+                ["date", "meeting", "weatherNow", "sun", "clock", "mixer", "drives", "drive", "disk", "contacts", "email", "countdown", "airQuality"]).ConfigureAwait(true);
             await PointedAsync("yesterday", "screenTime", LinkTopics.HoveredDate, new DateLink(Today.AddDays(-1)), ["calendar", "calendarYear", "habitHistory", "habitTracker"],
                 ["date", "weatherNow", "clock", "mixer"]).ConfigureAwait(true);
             // The strip is this week: on the week's last day tomorrow is not on it.
@@ -297,8 +297,8 @@ internal static class LinksCheck
             await PointedAsync("event", "calendarAgenda", LinkTopics.HoveredEvent, null, ["calendar", "calendarWeek"], ["clock", "mixer", "drives"]).ConfigureAwait(true);
             await PointedAsync("task", "tasks", LinkTopics.HoveredDate, new DateLink(Today), ["calendar", "weatherForecast"], ["clock", "mixer", "calendarAgenda"]).ConfigureAwait(true);
             await PointedAsync("app", "mixer", LinkTopics.HoveredApp, new AppLink("spotify"), ["screenTimeApps"], ["calendar", "clock", "weatherForecast", "drives"]).ConfigureAwait(true);
-            await PointedAsync("person", "contacts", LinkTopics.HoveredPerson, new PersonLink("ana.silva@lumen.example"), ["email", "meeting"], ["clock", "mixer", "drives"]).ConfigureAwait(true);
-            await PointedAsync("drive", "drives", LinkTopics.HoveredDrive, new DriveLink("C:"), ["drive", "disk"], ["clock", "mixer", "calendar"]).ConfigureAwait(true);
+            await PointedAsync("person", "contacts", LinkTopics.HoveredPerson, new PersonLink("ana.silva@lumen.example"), ["email"], ["meeting", "clock", "mixer", "drives"]).ConfigureAwait(true);
+            await PointedAsync("drive", "drives", LinkTopics.HoveredDrive, new DriveLink("C:"), [], ["drive", "disk", "clock", "mixer", "calendar"]).ConfigureAwait(true);
 
             await CrossedAsync().ConfigureAwait(true);
             await CostAsync().ConfigureAwait(true);
@@ -308,9 +308,9 @@ internal static class LinksCheck
 
         private WidgetCard Card(string kind) => Cards(desk).First(c => c.Model.Kind.Value == kind);
 
-        /// <summary>The cards that show something is pointed at elsewhere: a part stepped back, or the card marked.</summary>
+        /// <summary>The cards that show something is pointed at elsewhere: a part stepped back.</summary>
         private List<string> Changed()
-            => [.. Cards(desk).Where(c => c.IsLinkMarked || Walk(c).Any(LinkShade.IsBack)).Select(c => c.Model.Kind.Value).Distinct().Order(StringComparer.Ordinal)];
+            => [.. Cards(desk).Where(c => Walk(c).Any(LinkShade.IsBack)).Select(c => c.Model.Kind.Value).Distinct().Order(StringComparer.Ordinal)];
 
         private void Expect(List<string> found, string[] wanted, string when)
             => report.Expect(found.SequenceEqual(wanted.Order(StringComparer.Ordinal)), $"{when}: {(found.Count == 0 ? "no card" : string.Join(", ", found))} changed");
@@ -397,6 +397,7 @@ internal static class LinksCheck
             }
 
             await SeenAsync().ConfigureAwait(true);
+            Expect(Changed(), [], "a day picked: the calendars show it, nothing is highlighted");
             await PictureAsync("picked").ConfigureAwait(true);
             var state = desk.Host.State;
             desk.Host.ShowView(RightId, state.Views[0].Id);

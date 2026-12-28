@@ -71,7 +71,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     /// </summary>
     protected FrameworkElement Item => _frame;
 
-    /// <summary>[S-24540] The card's place on the links, made by a family that has one (its place, its day); null: it takes no part, or by its feed.</summary>
+    /// <summary>[S-24530] The card's place on the links, made by a family that has one (its day); null: it takes no part, or by its feed.</summary>
     protected CardLinks? Linked { get; init; }
 
     /// <summary>The card it stands on; null off one.</summary>

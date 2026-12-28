@@ -88,9 +88,6 @@ public sealed class LinkBoard
         where T : class, IEquatable<T>
         => _values.TryGetValue(topic.Id, out var entry) ? (T)entry.Value : null;
 
-    /// <summary>[S-24540] How many different things of a topic the widgets shown are: a mark that would stand on all of them says nothing.</summary>
-    public int Offered(LinkTopicId topic) => _members.Select(m => m.Offer(topic)).OfType<object>().Distinct().Count();
-
     /// <summary>What the topic holds for <paramref name="member"/>: its own hover as it is now, another's as it was told.</summary>
     internal object? Value(LinkTopic topic, LinkMember member)
         => topic.Lifetime == LinkLifetime.Sticky || (_values.TryGetValue(topic.Id, out var own) && ReferenceEquals(own.Owner, member))
@@ -115,7 +112,6 @@ public sealed class LinkBoard
     /// <summary>[S-24530] <paramref name="source"/>'s pointer is on a thing of these ties (none: it left): there is one pointer, so every other hover goes.</summary>
     internal void Point(IReadOnlyList<LinkTie> ties, LinkMember source)
     {
-        ties = ties.Any(t => !t.Told) ? [.. ties.Where(t => t.Told)] : ties;
         foreach (var topic in LinkTopics.All)
         {
             if (topic.Lifetime != LinkLifetime.Hover)
@@ -282,7 +278,6 @@ public sealed class LinkMember : IDisposable
 {
     private readonly LinkBoard _board;
     private readonly Dictionary<LinkTopicId, Action> _watches = [];
-    private readonly Dictionary<LinkTopicId, object> _offers = [];
 
     internal LinkMember(LinkBoard board) => _board = board;
 
@@ -333,24 +328,6 @@ public sealed class LinkMember : IDisposable
             _board.Point(ties, this);
         }
     }
-
-    /// <summary>[S-24540] What of a topic this widget is, for <see cref="LinkBoard.Offered"/>; null: none.</summary>
-    public void Offers(LinkTopicId topic, object? value)
-    {
-        if (value is null)
-        {
-            _offers.Remove(topic);
-        }
-        else
-        {
-            _offers[topic] = value;
-        }
-    }
-
-    internal object? Offer(LinkTopicId topic) => _offers.GetValueOrDefault(topic);
-
-    /// <summary>[S-24540] Whether the widgets shown are more than one thing of a topic.</summary>
-    public bool Tells(LinkTopicId topic) => !IsDisposed && _board.Offered(topic) > 1;
 
     /// <summary>Clear a topic. A hover is only cleared by the member that set it ([S-3304]).</summary>
     public bool Clear<T>(LinkTopic<T> topic)

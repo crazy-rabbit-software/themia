@@ -45,11 +45,8 @@ public enum LinkTopicId
     /// <summary>[S-11966] A mail message under the pointer, by its account and the provider's id.</summary>
     HoveredMessage = 11,
 
-    /// <summary>[S-24540] A place under the pointer: a weather or air card's, by its rounded coordinates.</summary>
-    HoveredPlace = 12,
-
     /// <summary>[S-24541] A task under the pointer, by its list and id.</summary>
-    HoveredTask = 13,
+    HoveredTask = 12,
 }
 
 /// <summary>[S-3302] How long a shared value lives.</summary>
@@ -134,9 +131,6 @@ public sealed record DeviceLink(string Address);
 /// </summary>
 public sealed record MessageLink(string Account, string Message);
 
-/// <summary>[S-24540] A place, by <see cref="LinkKeys.Place"/>: its coordinates to a hundredth of a degree.</summary>
-public sealed record PlaceLink(string Spot);
-
 /// <summary>[S-24541] One task: the account or the list on this PC that holds it, and its id there.</summary>
 public sealed record TaskLink(string List, string Task);
 
@@ -183,11 +177,9 @@ public static class LinkTopics
 
     public static readonly LinkTopic<MessageLink> HoveredMessage = new(LinkTopicId.HoveredMessage, LinkLifetime.Hover);
 
-    public static readonly LinkTopic<PlaceLink> HoveredPlace = new(LinkTopicId.HoveredPlace, LinkLifetime.Hover);
-
     public static readonly LinkTopic<TaskLink> HoveredTask = new(LinkTopicId.HoveredTask, LinkLifetime.Hover);
 
     /// <summary>Every topic, in its id's order.</summary>
     public static IReadOnlyList<LinkTopic> All { get; } =
-        [HoveredApp, SelectedApp, SelectedDate, VisibleRange, HoveredEvent, HoveredInstant, HoveredDate, HoveredPerson, HoveredFile, HoveredDrive, HoveredDevice, HoveredMessage, HoveredPlace, HoveredTask];
+        [HoveredApp, SelectedApp, SelectedDate, VisibleRange, HoveredEvent, HoveredInstant, HoveredDate, HoveredPerson, HoveredFile, HoveredDrive, HoveredDevice, HoveredMessage, HoveredTask];
 }

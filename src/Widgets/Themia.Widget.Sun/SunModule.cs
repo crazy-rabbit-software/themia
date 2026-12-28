@@ -31,7 +31,7 @@ public sealed class SunModule : IWidgetModule
         Glyph = Glyphs.Sun,
         Sizing = c => SunLayout.Sizing((SunConfig)c),
         Traits = WidgetTraits.None,
-        Links = LinkUse.Of([LinkTopicId.HoveredPlace], [LinkTopicId.HoveredPlace, LinkTopicId.HoveredDate]),
+        Links = LinkUse.None,
         Add = new(AddFolderId.Weather, 1, 0),
     };
 

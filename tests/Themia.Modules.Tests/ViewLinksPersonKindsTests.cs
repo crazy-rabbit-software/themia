@@ -19,7 +19,7 @@ public sealed class ViewLinksPersonKindsTests
         IEnumerable<string> Of(Func<LinkUse, IReadOnlyList<LinkTopicId>> side)
             => ModuleRegistry.Widgets.Where(m => side(m.Descriptor.Links).Contains(LinkTopicId.HoveredPerson)).Select(m => m.Descriptor.Id.Value).Order(StringComparer.Ordinal);
 
-        Assert.Equal(people, Of(l => l.Follows));
+        Assert.Equal(people.Except(["contact"]), Of(l => l.Follows)); // [S-24533] a card of one thing shows nothing
         Assert.Equal(people, Of(l => l.Publishes));
     }
 

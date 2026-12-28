@@ -50,7 +50,7 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
         Children.Add(_frame);
     }
 
-    private LinkCard Card => _card ??= new LinkCard(_links, this, fills: true, LinkTopics.HoveredDevice);
+    private LinkCard Card => _card ??= new LinkCard(_links, this, fills: true);
 
     /// <summary>[S-20056] The body keeps the card's box and stands its words in from it itself.</summary>
     public ContentInset Inset => ContentInset.None;

@@ -21,7 +21,7 @@ namespace Themia.Widget.DriveFacts;
 /// SPEC.md beside this file.
 /// </summary>
 public abstract class DriveMetricModule(string key)
-    : MetricModule(DriveKinds.Of(key), DriveFactsJsonContext.Default, AddFolderId.DriveFacts, DriveKinds.Rank(key), LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredDrive]), lights: true)
+    : MetricModule(DriveKinds.Of(key), DriveFactsJsonContext.Default, AddFolderId.DriveFacts, DriveKinds.Rank(key), LinkUse.Of([LinkTopicId.HoveredDrive], []), lights: true)
 {
     /// <summary>[S-4674] Which drive (the drive atoms' shared line).</summary>
     protected override void SourceLines(WidgetMenuLines menu, WidgetConfig config) => Lines(menu, (DriveMetricConfig)config, DriveList.Now());
@@ -104,8 +104,8 @@ internal sealed partial class DriveMetricView : MetricView
 
     /// <summary>
     /// [S-11950] The card is its drive on the view's links: the pointer on it publishes the drive
-    /// (<see cref="LinkTopics.HoveredDrive"/>), and the whole card is marked while the drive is
-    /// pointed at elsewhere ([S-24533]).
+    /// (<see cref="LinkTopics.HoveredDrive"/>); another widget's
+    /// pointer changes nothing on it ([S-24533]).
     /// </summary>
     private readonly WidgetLinks _links = new();
     private LinkCard? _card;
@@ -122,7 +122,7 @@ internal sealed partial class DriveMetricView : MetricView
         _config = (DriveMetricConfig)kind.Create();
     }
 
-    private LinkCard Card => _card ??= new LinkCard(_links, Item, fills: true, LinkTopics.HoveredDrive);
+    private LinkCard Card => _card ??= new LinkCard(_links, Item, fills: true);
 
     protected override void OnAttach(Ticker ticker, WidgetConfig config)
     {

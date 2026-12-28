@@ -93,7 +93,7 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
     /// <summary>Whether a press does what it says: never while the desktop is arranged, nor in a render or the gallery.</summary>
     private bool Acts => _surface is not { EditMode: true } && !_host.IsPreview;
 
-    private LinkCard Card => _card ??= new LinkCard(_links, this, fills: true, LinkTopics.HoveredPerson);
+    private LinkCard Card => _card ??= new LinkCard(_links, this, fills: true);
 
     /// <summary>[S-20055] What it keeps at its sides it leaves out itself on a transparent card: nothing for the card to take back.</summary>
     public ContentInset Inset => ContentInset.None;

@@ -54,8 +54,6 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
     private readonly WidgetLinks _links = new();
     private readonly LinkLights _lights;
 
-    /// <summary>[S-24533] The card is the one event it shows: marked while another widget points at it, its day or its organiser.</summary>
-    private readonly LinkCard _mark;
     private readonly Dictionary<MeetingSlot, TextBlock> _texts = [];
 
     /// <summary>The meeting's own ground under its texts: what lights and what a click opens.</summary>
@@ -87,7 +85,6 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
         _feed = new MeetingFeed(() => _config);
         _feed.Changed += Render;
         _lights = new LinkLights(_links, LinkTopics.HoveredEvent, LinkTopics.HoveredDate, LinkTopics.HoveredPerson);
-        _mark = new LinkCard(_links, this, fills: false, LinkTopics.HoveredEvent, LinkTopics.HoveredDate, LinkTopics.HoveredPerson);
         _item.Tapped += (_, args) => args.Handled = Open(_shown);
         _body = new Body(this);
         _frame.Head.Searchable = false;
@@ -184,7 +181,6 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
         _tick = null;
         _feed.Stop();
         _lights.Clear();
-        _mark.Release();
         _links.Leave();
         _frame.Detach();
     }
@@ -252,7 +248,6 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
         if (_shown is not { } meeting)
         {
             _near = false;
-            _mark.Is();
             ToolTipService.SetToolTip(_item, null);
             if (screen.Kind is KitScreenKind.Items or KitScreenKind.Empty)
             {
@@ -276,9 +271,7 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
         StandMark();
         _near = MeetingWords.Near(meeting, now);
         ToolTipService.SetToolTip(_item, string.Join(Environment.NewLine, [MeetingItems.Tooltip(meeting, _config, scope), .. problems]));
-        var ties = CalendarShare.Ties(meeting, TimeZoneInfo.Local);
-        _lights.Row(_item, ties);
-        _mark.Is(ties);
+        _lights.Row(_item, CalendarShare.Ties(meeting, TimeZoneInfo.Local));
         Show(MeetingWords.Of(meeting, _config, scope));
     }
 

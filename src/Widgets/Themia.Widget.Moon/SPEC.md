@@ -50,6 +50,6 @@ Owning files: everything in this folder: `MoonKinds.cs`, `MoonMetric.cs` (module
   widest date's; the time to it counts days of the calendar and never hours, for the lunation is good to under a day. Then the lit share,
   growing or shrinking, and tonight's moon. On the day itself the share would say the phase again: its own card says when the moon is up
   tonight (the share only where it is not), the other phase's card "Full moon today". The picture is how much of the way from the last one is over. Tests `MoonMetricTests.S22451_`.
-- View links: the card is its place and goes with today ([S-24530], [S-24533], [S-24540]).
+- View links: none; a card of now has no day in it ([S-24695]).
 
 Needs a live pass: the cards on a live desktop.

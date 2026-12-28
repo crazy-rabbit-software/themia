@@ -83,7 +83,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
             Redrawing = () => _lights!.Clear(),
             CursorMoved = item => _lights!.Point(item is null ? null : AppOf(item)),
         };
-        _lights = new LinkLights(_links, LinkTopics.HoveredApp, LinkTopics.SelectedApp);
+        _lights = new LinkLights(_links, LinkTopics.HoveredApp);
 
         _frame.Head.Searched += query => _binding.Query = query;
         _frame.Head.PickFirst = () => kit.List.Point(0);

@@ -80,8 +80,7 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `icons`, `gl
   (`ms-settings:apps-volume`); the sliders and the mute buttons keep their presses ([S-2004]); the module
   decides it (`MixerModule.Opens`).
 - View links: grouped, an item is its app, ungrouped a session of it; the system sounds none ([S-24530]). The pointer or the keyboard cursor on it
-  publishes the app pointed at; an item stays, and the others step back, for the app pointed at in another widget, and lights for the app picked, never picking
-  it ([S-11930], [S-11932]).
+  publishes the app pointed at; an item stays, and the others step back, for the app pointed at in another widget; an app picked elsewhere changes nothing ([S-11930], [S-11932]).
 
 Needs a manual pass: the mixer on a live desktop (apps playing, one muted and dragged, a second
 output device chosen and unplugged, the keys), never in a render: a render's sliders are inert.

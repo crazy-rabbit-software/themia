@@ -1236,11 +1236,11 @@ A kind takes part in four moves:
    every join), `Join(surface.Links)` in Attach (Bind runs first), `Leave()` in Detach,
    Edit mode, menus and the rest before others hear a hover are handled for you.
 4. **Say what each part is, and let the look be drawn.** A part has ties (`LinkTie`): `It` for what it is, `Of` for what it belongs to
-   (an event of its day, a mail of its sender), `With` for what it only goes with (the weather now with today: marked for it, pointing at
-   nothing). `LinkLights` registers the parts as they are drawn (`Row` where the hover fill is its own, `Mark` for a part with a face or a
+   (an event of its day, a mail of its sender). A card of now says no day. `LinkLights` registers the parts as they are drawn (`Row` where the hover fill is its own, `Mark` for a part with a face or a
    hover of its own, `Echo` for what is drawn beside it, `Point` for the keyboard cursor; `Clear` before a redraw) and repaints only fills and
-   strengths. While another widget points at something here, the parts meant stay and the others step back; never a fill. A card that is one
-   thing uses `CardLinks` (or `LinkCard`): the accent ring. A kit list registers its rows through the binding's `Decorate`/`Redrawing` hooks.
+   strengths. While another widget points at something here, the parts meant stay and the others step back a little; never a fill or a mark. A card that
+   is one thing uses `CardLinks` (or `LinkCard`): it says what it is and shows nothing for another widget. A pick turns what a widget shows ([S-24696]);
+   one that would only mark it does not follow it. A kit list registers its rows through the binding's `Decorate`/`Redrawing` hooks.
    A view that sets the opacity of a part itself does so through `LinkShade.Own`.
 
 Never: scroll, page or resize for a hover (a selection may page); rebuild rows to mark one; a look, a delay or a fade of a kind's own.

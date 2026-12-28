@@ -65,6 +65,9 @@ public sealed partial class ViewLinksConformanceTests
         ["Themia.Widget.Alarm"] = "an alarm is a time of the day; its next day is only a word",
         ["Themia.Widget.Folder"] = "a file's day is when it was changed, a word of its row",
         ["Themia.Widget.Notes"] = "a note's day is when it was written, a word of its row",
+        ["Themia.Widget.Moon"] = "[S-24695] the moon of now",
+        ["Themia.Widget.Sun"] = "[S-24695] the sun of now",
+        ["Themia.Widget.WeatherNow"] = "[S-24695] the weather of now",
     };
 
     /// <summary>[S-24530] (owner, 2026-12-26) The widgets with days in them, whatever their code calls one.</summary>
@@ -95,9 +98,16 @@ public sealed partial class ViewLinksConformanceTests
             }
         }
 
-        missing.AddRange(Days.Where(id => !ModuleRegistry.Widgets.Single(m => m.Descriptor.Id.Value == id).Descriptor.Links.Follows.Contains(LinkTopicId.HoveredDate))
-            .Select(id => $"{id} does not follow the day pointed at"));
+        missing.AddRange(Days.Where(id => !ModuleRegistry.Widgets.Single(m => m.Descriptor.Id.Value == id).Descriptor.Links.Topics.Contains(LinkTopicId.HoveredDate))
+            .Select(id => $"{id} takes no part in the day pointed at"));
         Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void S24695_a_card_of_now_does_not_light_up_for_today()
+    {
+        string[] now = ["weatherNow", "rainNextHour", "sun", "sunrise", "sunset", "daylight", "moon", "moonrise", "nextFullMoon"];
+        Assert.All(now, id => Assert.DoesNotContain(LinkTopicId.HoveredDate, ModuleRegistry.Widgets.Single(m => m.Descriptor.Id.Value == id).Descriptor.Links.Topics));
     }
 
     [Fact]

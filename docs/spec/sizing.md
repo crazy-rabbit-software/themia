@@ -1113,7 +1113,7 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   something it takes the item layer's row fill at rest, hover and pressed (`ItemFill`, as every row that opens; WR-13:
   exactly the item under the pointer; WR-12: only its fill changes). A metric that opens nothing (its kind has no source,
   a place not set yet) lights nothing. While its drive, its place or its day is pointed at
-  elsewhere the card is marked, never filled ([S-24533]). `--hover`/`--pressed` renders show it.
+  elsewhere the card stays as it is ([S-24533]). `--hover`/`--pressed` renders show it.
 - **[S-14706]** **A click opens its source**, declared on its kind (`MetricKind.Opens`, a `MetricOpen`: the target for the
   card's config), one path for every metric, the page its family's own widgets open
   (`MetricOpens`): the processor's, the memory's and the graphics' facts Task Manager ([S-2011]); the network's and the

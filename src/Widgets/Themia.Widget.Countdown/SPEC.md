@@ -40,6 +40,6 @@ words and the pickers' values), `CountdownShown.cs` (what it says on the card), 
   that has no room the largest unit alone. A format of its own says its own units; Days only says the hours on its last day, never "0d". Tests `CountdownShownTests.S21531_`.
 - **[S-1448]** `CountdownConfig.Created` (set with the target on the properties menu): the bar runs from then to the target. Unknown (unset) or not before the
   target there is no bar, and the card says its day.
-- View links: the card is the day it ends on (`HoveredDate`): it publishes it, and stands in the links' mark while that day is pointed at or picked in another widget ([S-24530], [S-24533]).
+- View links: the card is the day it ends on (`HoveredDate`): it publishes it and is never marked ([S-24530], [S-24533]).
 
 Needs a manual pass: the last hour's seconds and the moment itself on the live desktop.

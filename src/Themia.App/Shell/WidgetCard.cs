@@ -380,7 +380,6 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         }
 
         content.Children.Add(_view);
-        content.Children.Add(_linkMark);
 
         // The card's content never draws past its cell over a neighbour.
         content.SizeChanged += (_, args) => content.Clip = new RectangleGeometry { Rect = new Rect(0, 0, args.NewSize.Width, args.NewSize.Height) };
@@ -587,7 +586,6 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         ApplyFrost(fill);
 
         _fill.CornerRadius = inside;
-        _linkMark.CornerRadius = inside;
         (_fill.Background, _fill.Opacity) = FillInk(fill, Glass && Frosted ? LightBehind() : null);
 
         // [S-824] The border: style, width, colour and opacity, over the content.
@@ -785,7 +783,6 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         ApplySelection();
         ApplyHidden();
         PaintLinkFill();
-        PaintLinkMark();
 
         // Outside edit mode the card must not eat pointer input at all: a clock is something you
         // look at, and the desktop underneath stays usable.
@@ -1627,30 +1624,6 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         }
 
         _linkFill.Visibility = lit ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    /// <summary>[S-24533] The card is what another widget points at: a line in the accent round it, in its corners.</summary>
-    void IWidgetSurface.MarkCard(bool marked)
-    {
-        _linkMarked = marked;
-        PaintLinkMark();
-    }
-
-    private readonly Border _linkMark = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed, BorderThickness = new Thickness(FamilyShape.LinkMark) };
-    private bool _linkMarked;
-
-    /// <summary>[S-24557] Whether the card stands marked, for the check.</summary>
-    internal bool IsLinkMarked => _linkMark.Visibility == Visibility.Visible;
-
-    private void PaintLinkMark()
-    {
-        var shown = _linkMarked && !_host.EditMode;
-        if (shown)
-        {
-            _linkMark.BorderBrush = Family.Brush(ColourRole.Accent);
-        }
-
-        _linkMark.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <inheritdoc />

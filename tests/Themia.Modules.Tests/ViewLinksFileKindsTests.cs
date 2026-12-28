@@ -12,11 +12,11 @@ public sealed class ViewLinksFileKindsTests
     [InlineData("recentFiles")]
     [InlineData("fileQuery")]
     [InlineData("desktopItem")]
-    public void S11945_a_folder_entry_a_recent_file_and_a_desktop_icon_point_at_a_file_and_light_for_one(string id)
+    public void S11945_a_folder_entry_a_recent_file_and_a_desktop_icon_point_at_a_file_and_a_list_answers(string id)
     {
         var links = ModuleRegistry.Widgets.Single(m => m.Descriptor.Id.Value == id).Descriptor.Links;
 
         Assert.Contains(LinkTopicId.HoveredFile, links.Publishes);
-        Assert.Contains(LinkTopicId.HoveredFile, links.Follows);
+        Assert.Equal(id != "desktopItem", links.Follows.Contains(LinkTopicId.HoveredFile)); // [S-24533] a card of one thing shows nothing
     }
 }

@@ -275,9 +275,10 @@ What is meant, and the one look, everywhere ([S-6706]: the family's item layer a
 
 - **[S-24530]** Every part a widget draws says what it **is** and what it **belongs to**, by topic (`LinkTie`): a calendar's cell is
   its day; an event is itself and belongs to its days and its organiser (`CalendarShare.Ties`), a mail to its sender, a task to the day it is due, a
-  notification and one audio session to their app. The pointer on a part publishes all of them, what it belongs to as *near*. A third
-  kind only goes with a thing (`LinkTie.With`): the weather now is marked while today is pointed at, and the pointer crossing it points
-  at no day.
+  notification and one audio session to their app. The pointer on a part publishes all of them, what it belongs to as *near*.
+- **[S-24695]** **A card with no day in it takes no part in one** (owner, 2026-12-28: "when i hover over teh calendar it highlights weather summary. why?",
+  and to stopping it: "Yes, stop it"): the weather now, the rain, the sun, the moon and a weather reading of now were marked whole while today was pointed at, and
+  nothing on them said why. A weather reading set to a day ahead still belongs to that day.
 - **[S-24531]** A part is **meant** when another widget points at a value of it and one of the two **is** it (`LinkTie.Meant`). So a
   day means everything of that day, and an event itself and its day, never the other events of the day ([S-11965]). A widget that holds a
   part meant keeps it as it is and every other part of it steps back, a part that is nothing on the links too (`LinkPartsState`).
@@ -286,16 +287,19 @@ What is meant, and the one look, everywhere ([S-6706]: the family's item layer a
   widget changes. The part that is the thing picked has the selected fill and the accent pill at its start
   (`FamilyShape.LinkPillWidth` × `LinkPillHeight`, 3 × 16, round, centred in the side inset), in every widget (`LinkLook.Row`).
   What another widget points at never fills anything.
-- **[S-24532]** One look for every form, rows and marks alike: what is not meant goes to `FamilyShape.LinkPointed` (0.4) of its
-  own opacity: still read, plainly not the point. Headings of a list and the hours of a day stay as they are. The same in light, dark, Liquid
+- **[S-24532]** One look for every form, rows and marks alike: what is not meant goes to `FamilyShape.LinkPointed` (0.8) of its
+  own opacity (owner, 2026-12-28: "the lighting up should not be that prevalent. it is more to see lightly ... it should not really visually highlight anything"):
+  a hint for the eye that looks for it. Until then it was 0.4. Headings of a list and the hours of a day stay as they are. The same in light, dark, Liquid
   glass and high contrast: it is a strength, no colour.
-- **[S-24533]** A card that is one thing (the date, a countdown, a place's weather, a drive, the next meeting, a desktop icon) has no other
-  part to step back: while it is meant it stands in a ring of the accent, 2 wide, in its corners (`IWidgetSurface.MarkCard`,
-  `FamilyShape.LinkMark`), over its content, taking no room and no pointer. A card that is the thing picked, too. Not in edit mode.
+- **[S-24533]** A card that is one thing (the date, a countdown, a drive, the next meeting, a desktop icon) has no other part to step back, so what another
+  widget points at changes nothing on it; the pointer on it says what it is for the others (`LinkCard`). *(From 2026-12-26 to 2026-12-28 it stood in a ring of the accent.)*
+- **[S-24696]** **What is shared is content first** (owner, 2026-12-28: "when i select a day in the calendar that the day view also shows the content of that
+  day"): a picked day turns every calendar and the screen time to that day ([S-3621], [S-11928]), a picked app the screen time to that app. A widget that
+  would only mark a pick (the forecast, the mixer, the processes, the notifications, a desktop icon) takes no part in it.
 - **[S-24534]** The stepping back takes `FamilyShape.LinkFade` (120 ms) where Windows' animations are on, else it is at once. An
   element's opacity is what its view draws it at times the links' (`LinkShade`), so a list's fade at the card's foot keeps its own.
 - **[S-11902]** A graph's marks (`LinkLights` with `graph`: the habits' squares, the screen time's columns) step back beside the
-  one under the widget's own pointer as well, and to `FamilyShape.LinkPicked` (0.3) while something is picked.
+  one under the widget's own pointer as well, and to `FamilyShape.LinkPicked` (0.7) while something is picked.
   Pointed and picked together: the picked look, the pointed part at full strength too (`LinkEmphasis.Strength`, `Others`).
 - **[S-11962]** A whole card that is one thing shows the item layer's hover under its own pointer (`LinkCard`; owner, 2026-11-19: "when
   hovering over a widget it also does not show the hover effect"), where the card is an item; where a click on it does nothing, or it lights
@@ -374,8 +378,7 @@ A day (`HoveredDate`, `DateLink`, a hover), and the selected day's (`SelectedDat
 
 - **[S-11920]** The day under the pointer is shared by every widget with days in it (`S24530_every_widget_with_days_…`: a widget that names a day
   takes part or says in the test why not): the calendars, the forecast, the weather's and the air's facts, the screen time, the habits,
-  the tasks by their due day, the next meeting, the date, a countdown; the weather now, the rain, the sun and the moon go with today
-  ([S-24530]). A hover never moves, pages or scrolls anything, and a day a widget does not draw changes nothing in it.
+  the tasks by their due day, the next meeting, the date, a countdown; a card of now takes no part ([S-24695]). A hover never moves, pages or scrolls anything, and a day a widget does not draw changes nothing in it.
 - **[S-11923]** The calendars point at the day in every style: the month's cell (and a chip over it, an event of that day), a week's column with
   its head, its hours and its events, the narrow week's days, the year's squares, today's disc, the agenda's rows by their events. In another widget
   the day stays whole with everything in it and the other days step back ([S-24531]); while an event is pointed at, its copies stay and, where a
@@ -385,9 +388,7 @@ A day (`HoveredDate`, `DateLink`, a hover), and the selected day's (`SelectedDat
   (`HabitPeriods.Day`, [S-11926]).
 - **[S-11926]** A habit's period is a day only when it is daily: an hour, a week, a month or a custom
   interval is none, so a weekly habit's squares take no part.
-- **[S-11927]** The selected day is also followed by `weatherForecast`, which marks it with the picked look
-  where it shows it (the selected fill and the accent pill on its row, column or cell). *(The week planner, which
-  started at it, was removed 2026-12-08, [S-17689].)*
+- **[S-11927]** Retired 2026-12-28 ([S-24696]): `weatherForecast` marked the selected day in the picked look.
 - **[S-11928]** The screen-time widgets with a day (`screenTime` as Total, `screenTimeApps`, their
   period Day) show the selected day as far as their day arrows reach (`ScreenTimeRules.PinFor`): a day after
   today is today, a day before the history's oldest (89 days back) that oldest day; a selection let go is
@@ -403,13 +404,12 @@ The app under the pointer (`HoveredApp`) and the app picked (`SelectedApp`) beyo
 
 - **[S-11930]** `topProcesses` and `mixer` (grouped: a row per program), `notifications`, `screenTimeApps` and `desktopItem` (an own icon on
   an app, [S-11934]) take part: the pointer (or the keyboard cursor, [S-3307]) on a row or an item that is an app publishes it; a notification, and
-  one audio session of a program, belong to theirs ([S-24530]). They follow the app pointed at and the app picked
-  (the selected fill and the accent pill), in place, never rebuilt. A click keeps its own meaning (focus, open, launch): only the screen-time widgets pick an app
+  one audio session of a program, belong to theirs ([S-24530]). The lists follow the app pointed at, in place, never rebuilt; the app
+  picked is the screen-time widgets' alone ([S-24696]). A click keeps its own meaning (focus, open, launch): only the screen-time widgets pick an app
   ([S-3310]). One process of a program (ungrouped) is no app and takes no part.
 - **[S-11932]** Every kind keys an app as screen time records it (`LinkKeys.App`, the executable's lower-case
   stem): a process by its executable's path when it is known, else by its image name (`ProcessTable.AppKey`,
-  each grouped item's `ProcessItem.App`, [S-9702]; the items light through `LinkLights` over `LinkTopics.HoveredApp`
-  and `SelectedApp`, `TopProcessesView.Links.cs`); a grouped mixer row by its executable (`MixerRules.AppKey`: its path, or the row's key,
+  each grouped item's `ProcessItem.App`, [S-9702]; the items light through `LinkLights` over `LinkTopics.HoveredApp`, `TopProcessesView.Links.cs`); a grouped mixer row by its executable (`MixerRules.AppKey`: its path, or the row's key,
   which is that path); the system sounds and a session whose process could not be read are none.
 - **[S-11933]** A sender is its app (the app's icon a notification leads with, an own icon's app) where its AppUserModelID says which
   (`NotificationRules.AppKey`): an id that is the executable's path (a desktop app's, a known folder and the
@@ -448,8 +448,8 @@ The file under the pointer (`HoveredFile`, `FileLink`, a hover; keyed by `LinkKe
 - **[S-11945]** A file or a folder is one thing across the view: a `folder`'s row or cell (each entry), a
   `recentFiles` row and a `desktopItem` (a desktop item, or an own icon whose target is a file or a folder, [S-11949]) publish
   it while the pointer (or the keyboard cursor, [S-3307]) is on it, and while a file is pointed at in another widget
-  the item that is it stays and the others of its list step back; a desktop icon that is it stands in the mark
-  ([S-24533]), and the other icons, widgets of their own, stay as they are. Painted in place: nothing is rebuilt, scrolled or paged, and a file a widget does not show changes
+  the item that is it stays and the others of its list step back; the desktop icons, widgets of their own,
+  stay as they are ([S-24533]). Painted in place: nothing is rebuilt, scrolled or paged, and a file a widget does not show changes
   nothing in it.
 - **[S-11946]** A file is its full path as Windows writes it (backslashes, no trailing separator but a drive
   root's), case-folded (`LinkKeys.File`): the same file written two ways is one key. A short (8.3) spelling of a
@@ -467,9 +467,8 @@ The drive under the pointer (`HoveredDrive`, `DriveLink`, a hover; keyed by `Lin
 - **[S-11950]** A drive is one thing across the view: the `drive` card, a drive fact's card (`driveUsed`, ...,
   [S-11953]), a `disk` reading and a `folder` at its root ([S-11954]) are that drive as a whole card, a
   `drive` showing a USB stick or a network drive too; an item of a drive list (`drives`, whatever it lists) is its drive. The pointer on the card (or the row, or the list's keyboard cursor, [S-3307])
-  publishes the drive, and while a drive is pointed at in another widget every card that is it stands in the mark (`LinkCard`, [S-24533]) and
-  a list keeps its row and lets the others step back ([S-24531]). The card under the pointer shows that hover too ([S-11962]); cards of the same kind are no
-  different from the others: two disk readings of one drive both light, a reading of another drive does not.
+  publishes the drive, and while a drive is pointed at in another widget a list
+  keeps its row and lets the others step back ([S-24531]); a card stays as it is ([S-24533]). The card under the pointer shows that hover too ([S-11962]).
   Painted in place, never rebuilt.
 - **[S-11951]** A drive is the letter and colon of a path on it, upper-case (`LinkKeys.Drive`: `c:\Users` → `C:`);
   a path on no lettered drive (a share) is none.
@@ -478,8 +477,7 @@ The drive under the pointer (`HoveredDrive`, `DriveLink`, a hover; keyed by `Lin
 - **[S-11953]** `disk` is a shared meter (`MeterFeed`): the kind's source names the topic (`MeterSource`) and says its
   config's drive. (The drive activity metric, `driveActivity`, retired 2026-12-11, WR-58.)
 - **[S-11954]** `folder`: a folder at a drive's root (`C:\`) is that drive (`LinkKeys.DriveRootLink`): pointing at its
-  header (the card's row its own buttons stand in) or its path crumb publishes it, and the whole card is marked while
-  it is pointed at elsewhere. A folder under the root is on the drive, not the drive, and takes no part (until
+  header (the card's row its own buttons stand in) or its path crumb publishes it. A folder under the root is on the drive, not the drive, and takes no part (until
   2026-11-19 every folder on a drive lit with it, [S-11965]). Its entries publish their files ([S-11945]), never the
   drive. A folder on a share is on no drive.
 
@@ -498,11 +496,8 @@ A Bluetooth device under the pointer (`HoveredDevice`, `DeviceLink`, a hover; ke
   folded reading kept (the Bluetooth property's or the GATT reading's, an endpoint's), through its kit list's
   `Decorate` ([S-11942]); a device seen only through its container or as a game controller takes no part there.
 
-A place (`HoveredPlace`, `PlaceLink`, a hover; keyed by `LinkKeys.Place`) and a task (`HoveredTask`, `TaskLink`, a hover):
+A task (`HoveredTask`, `TaskLink`, a hover):
 
-- **[S-24540]** A weather, air, sun, moon or rain card is its place: its coordinates to a hundredth of a degree. Pointing at one marks the other cards of
-  the same place ([S-24533]), and only while cards of more than one place are shown (`LinkBoard.Offered`): with one place the mark would stand
-  on all of them and say nothing.
 - **[S-24541]** A task is itself across the lists that hold it (its account or list on this PC, and its id there) and belongs to the day it is due.
 
 The check:
@@ -516,19 +511,18 @@ Topics:
 <!-- view-links:table (made from the descriptors; ViewLinksConformanceTests) -->
 | Topic | Lifetime | Published by | Followed by |
 |---|---|---|---|
-| `HoveredApp` | Hover | `desktopItem`, `mixer`, `notifications`, `screenTimeApps`, `topProcesses` | `desktopItem`, `mixer`, `notifications`, `screenTime`, `screenTimeApps`, `topProcesses` |
-| `SelectedApp` | Sticky | `screenTimeApps` | `desktopItem`, `mixer`, `notifications`, `screenTime`, `screenTimeApps`, `topProcesses` |
-| `SelectedDate` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `screenTime`, `screenTimeApps`, `weatherForecast` |
+| `HoveredApp` | Hover | `desktopItem`, `mixer`, `notifications`, `screenTimeApps`, `topProcesses` | `mixer`, `notifications`, `screenTime`, `screenTimeApps`, `topProcesses` |
+| `SelectedApp` | Sticky | `screenTimeApps` | `screenTime`, `screenTimeApps` |
+| `SelectedDate` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `screenTime`, `screenTimeApps` |
 | `VisibleRange` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear` | none |
 | `HoveredEvent` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `meeting` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `meeting` |
 | `HoveredInstant` | Hover | `stock` | `cpu`, `disk`, `diskRead`, `diskWrite`, `gpu`, `memory`, `network`, `networkDownload`, `networkUpload`, `ping`, `stock` |
-| `HoveredDate` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `countdown`, `date`, `habitHistory`, `habitTracker`, `meeting`, `screenTime`, `stock`, `tasks`, `weatherCloudCover`, `weatherFeelsLike`, `weatherForecast`, `weatherGusts`, `weatherHighLow`, `weatherHumidity`, `weatherPrecipitation`, `weatherPressure`, `weatherSunrise`, `weatherSunset`, `weatherTemperature`, `weatherUv`, `weatherWind` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `countdown`, `date`, `dawn`, `daylight`, `dusk`, `habitHistory`, `habitTracker`, `meeting`, `moon`, `moonrise`, `moonset`, `nextFullMoon`, `nextNewMoon`, `rainNextHour`, `screenTime`, `solarNoon`, `sun`, `sunrise`, `sunset`, `tasks`, `weatherCloudCover`, `weatherFeelsLike`, `weatherForecast`, `weatherGusts`, `weatherHighLow`, `weatherHumidity`, `weatherNow`, `weatherPrecipitation`, `weatherPressure`, `weatherSunrise`, `weatherSunset`, `weatherTemperature`, `weatherUv`, `weatherWind` |
-| `HoveredPerson` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `contact`, `contacts`, `email`, `meeting` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `contact`, `contacts`, `email`, `meeting` |
-| `HoveredFile` | Hover | `desktopItem`, `fileQuery`, `folder`, `recentFiles` | `desktopItem`, `fileQuery`, `folder`, `recentFiles` |
-| `HoveredDrive` | Hover | `disk`, `diskRead`, `diskWrite`, `drive`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` | `disk`, `diskRead`, `diskWrite`, `drive`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` |
-| `HoveredDevice` | Hover | `bluetooth`, `bluetoothDevice`, `deviceBatteries` | `bluetooth`, `bluetoothDevice`, `deviceBatteries` |
+| `HoveredDate` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `countdown`, `date`, `habitHistory`, `habitTracker`, `meeting`, `screenTime`, `stock`, `tasks`, `weatherCloudCover`, `weatherFeelsLike`, `weatherForecast`, `weatherGusts`, `weatherHighLow`, `weatherHumidity`, `weatherPrecipitation`, `weatherPressure`, `weatherSunrise`, `weatherSunset`, `weatherTemperature`, `weatherUv`, `weatherWind` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `habitHistory`, `habitTracker`, `meeting`, `screenTime`, `tasks`, `weatherForecast` |
+| `HoveredPerson` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `contact`, `contacts`, `email`, `meeting` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `contacts`, `email`, `meeting` |
+| `HoveredFile` | Hover | `desktopItem`, `fileQuery`, `folder`, `recentFiles` | `fileQuery`, `folder`, `recentFiles` |
+| `HoveredDrive` | Hover | `disk`, `diskRead`, `diskWrite`, `drive`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` | `drives` |
+| `HoveredDevice` | Hover | `bluetooth`, `bluetoothDevice`, `deviceBatteries` | `bluetooth`, `deviceBatteries` |
 | `HoveredMessage` | Hover | `email` | `email` |
-| `HoveredPlace` | Hover | `airAlder`, `airBirch`, `airGrass`, `airIndex`, `airMugwort`, `airOlive`, `airOzone`, `airPm10`, `airPm25`, `airPollen`, `airQuality`, `airRagweed`, `airUv`, `dawn`, `daylight`, `dusk`, `moon`, `moonrise`, `moonset`, `nextFullMoon`, `nextNewMoon`, `rainNextHour`, `solarNoon`, `sun`, `sunrise`, `sunset`, `weatherCloudCover`, `weatherFeelsLike`, `weatherForecast`, `weatherGusts`, `weatherHighLow`, `weatherHumidity`, `weatherNow`, `weatherPrecipitation`, `weatherPressure`, `weatherSunrise`, `weatherSunset`, `weatherTemperature`, `weatherUv`, `weatherWind` | `airAlder`, `airBirch`, `airGrass`, `airIndex`, `airMugwort`, `airOlive`, `airOzone`, `airPm10`, `airPm25`, `airPollen`, `airQuality`, `airRagweed`, `airUv`, `dawn`, `daylight`, `dusk`, `moon`, `moonrise`, `moonset`, `nextFullMoon`, `nextNewMoon`, `rainNextHour`, `solarNoon`, `sun`, `sunrise`, `sunset`, `weatherCloudCover`, `weatherFeelsLike`, `weatherForecast`, `weatherGusts`, `weatherHighLow`, `weatherHumidity`, `weatherNow`, `weatherPrecipitation`, `weatherPressure`, `weatherSunrise`, `weatherSunset`, `weatherTemperature`, `weatherUv`, `weatherWind` |
 | `HoveredTask` | Hover | `tasks` | `tasks` |
 <!-- /view-links:table -->
 

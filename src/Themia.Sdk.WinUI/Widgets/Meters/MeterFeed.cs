@@ -92,9 +92,9 @@ public sealed class MeterFeed : IMeterFeed
         }
 
         // [S-11953] The drive pointed at on the view, for a meter of one drive.
-        if (source.Drive is { } drive)
+        if (source.Drive is not null)
         {
-            _driveCard = new LinkCard(_links, view, fills: true, drive);
+            _driveCard = new LinkCard(_links, view, fills: true);
         }
 
         // [S-15745] A meter that opens something on a click (Task Manager) lights as one item under the pointer.

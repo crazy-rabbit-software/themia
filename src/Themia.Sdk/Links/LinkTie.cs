@@ -7,7 +7,7 @@ namespace Themia.Core.Links;
 /// </summary>
 public sealed record LinkTie
 {
-    private LinkTie(LinkTopicId topic, object value, bool isIt, bool told = true) => (Topic, Value, Is, Told) = (topic, value, isIt, told);
+    private LinkTie(LinkTopicId topic, object value, bool isIt) => (Topic, Value, Is) = (topic, value, isIt);
 
     public LinkTopicId Topic { get; }
 
@@ -16,9 +16,6 @@ public sealed record LinkTie
 
     /// <summary>Whether the part is it; false: it belongs to it.</summary>
     public bool Is { get; }
-
-    /// <summary>Whether the pointer on the part points at it.</summary>
-    public bool Told { get; }
 
     /// <summary>The part is <paramref name="value"/>; null for none.</summary>
     public static LinkTie? It<T>(LinkTopic<T> topic, T? value)
@@ -29,14 +26,6 @@ public sealed record LinkTie
     public static LinkTie? Of<T>(LinkTopic<T> topic, T? value)
         where T : class, IEquatable<T>
         => value is null ? null : new(topic.Id, value, false);
-
-    /// <summary>
-    /// The part goes with <paramref name="value"/> without saying so: it is marked for it, and the pointer on it does not point at it (the weather now is
-    /// today's, yet a pointer crossing it asks nothing of a calendar); null for none.
-    /// </summary>
-    public static LinkTie? With<T>(LinkTopic<T> topic, T? value)
-        where T : class, IEquatable<T>
-        => value is null ? null : new(topic.Id, value, false, told: false);
 
     /// <summary>The ties that are any.</summary>
     public static IReadOnlyList<LinkTie> All(IEnumerable<LinkTie?> ties) => [.. ties.OfType<LinkTie>()];

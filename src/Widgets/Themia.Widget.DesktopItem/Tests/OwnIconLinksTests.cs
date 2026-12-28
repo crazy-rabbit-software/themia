@@ -7,12 +7,12 @@ namespace Themia.Widget.DesktopItem.Tests;
 public sealed class OwnIconLinksTests
 {
     [Fact]
-    public void S11934_the_kind_points_at_an_app_or_a_file_and_lights_for_both_and_for_the_picked_app()
+    public void S11934_the_kind_points_at_an_app_or_a_file_and_lights_for_nothing()
     {
         var links = new DesktopItemModule().Descriptor.Links;
 
         Assert.Equal([Themia.Core.Links.LinkTopicId.HoveredApp, Themia.Core.Links.LinkTopicId.HoveredFile], links.Publishes.Order());
-        Assert.Equal([Themia.Core.Links.LinkTopicId.HoveredApp, Themia.Core.Links.LinkTopicId.SelectedApp, Themia.Core.Links.LinkTopicId.HoveredFile], links.Follows.Order());
+        Assert.Empty(links.Follows);
     }
 
     [Theory]

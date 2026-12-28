@@ -47,6 +47,6 @@ Tests: `Tests/AirMetricTests.cs`, `Tests/AirRecordTests.cs`, `Tests/AirUvTests.c
 - **[S-14685]** **The air graph is these metrics' graphs** ([S-14710], [S-14713]): PM2.5, PM10, ozone and the **air quality
   index** (`airIndex`, "Fair 25", the index on the place's scale, European in Europe, else the US index, [S-5103], first in
   the family's order) draw their graph over the place's air hours (one or two days, one by default, [S-21973]). A placed air graph is the metric of the measure it drew, the index (and NO₂, which has no metric) the index's.
-- View links: the card is its place ([S-24530], [S-24533], [S-24540]).
+- View links: none ([S-24695]).
 
 Needs a live pass: the cards against the real service (a place in and outside Europe).

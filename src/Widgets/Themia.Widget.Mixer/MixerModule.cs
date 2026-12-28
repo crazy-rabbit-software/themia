@@ -35,7 +35,7 @@ public sealed class MixerModule : IWidgetModule
         Glyph = Glyphs.Mixer,
         Sizing = c => HeadLayout.Over(MixerLayout.Sizing((MixerConfig)c), ((MixerConfig)c).Head), // [S-20415]
         Traits = WidgetTraits.HasItems,
-        Links = LinkUse.Of([LinkTopicId.HoveredApp], [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp]),
+        Links = LinkUse.Both(LinkTopicId.HoveredApp),
         Add = new(AddFolderId.Media, 0, 3),
     };
 

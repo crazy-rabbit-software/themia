@@ -10,15 +10,13 @@ public sealed class ViewLinksAppKindsTests
     [Theory]
     [InlineData("topProcesses")]
     [InlineData("mixer")]
-    [InlineData("desktopItem")]
-    public void S11930_a_list_of_apps_publishes_the_hover_and_shows_the_pick_without_setting_it(string id)
+    public void S11930_a_list_of_apps_shares_the_app_pointed_at_and_takes_no_part_in_the_pick(string id)
     {
         var links = ModuleRegistry.Widgets.Single(m => m.Descriptor.Id.Value == id).Descriptor.Links;
 
         Assert.Contains(LinkTopicId.HoveredApp, links.Publishes);
-        Assert.DoesNotContain(LinkTopicId.SelectedApp, links.Publishes);
         Assert.Contains(LinkTopicId.HoveredApp, links.Follows);
-        Assert.Contains(LinkTopicId.SelectedApp, links.Follows);
+        Assert.DoesNotContain(LinkTopicId.SelectedApp, links.Topics);
     }
 
     [Fact]

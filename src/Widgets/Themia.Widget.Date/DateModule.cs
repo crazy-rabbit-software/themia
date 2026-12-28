@@ -35,7 +35,7 @@ public sealed class DateModule : IWidgetModule
         Glyph = Glyph,
         Sizing = config => Sizing(config as DateConfig ?? new DateConfig()),
         Traits = WidgetTraits.OneReadout,
-        Links = LinkUse.Both(LinkTopicId.HoveredDate),
+        Links = LinkUse.Of([LinkTopicId.HoveredDate], []),
         // [S-6907] Beside the clock, among the time's widgets.
         Add = new(AddFolderId.Time, 0, 4),
     };

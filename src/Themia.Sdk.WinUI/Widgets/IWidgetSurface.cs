@@ -87,14 +87,6 @@ public interface IWidgetSurface
     }
 
     /// <summary>
-    /// [S-24533] Mark the whole card as what another widget points at: a line in the accent round it, in its corners, over the view; never the
-    /// hover fill. Through <see cref="LinkLook.Card"/> only.
-    /// </summary>
-    void MarkCard(bool marked)
-    {
-    }
-
-    /// <summary>
     /// [S-13012] [S-20162] Roll the placed widget up to its head, or let it down (its config an <c>IHeaded</c>): on every
     /// layout of its view, each keeping its open box; no undo step. The head base's own ask (<c>HeadFrame</c>), nothing elsewhere.
     /// </summary>

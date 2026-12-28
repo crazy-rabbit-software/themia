@@ -12,7 +12,7 @@ the JSON context), `Samples/` (the sample PC's drives), `Preview/` (Debug render
   (`AddFolderId.DriveFacts`). Each draws its fact of its drive (a Header widget over a group names the drive, [S-12481]); a
   drive without figures (gone, disconnected, an empty reader) is "--" and why; an empty reader and a lost share still say their kind. Each walk is a new reading. Its options: which drive (the drive atoms' shared line, [S-4674]). View links:
   the card is its drive; the pointer on it publishes the drive pointed at, and the whole card takes the hover fill under the
-  pointer and is marked while its drive is pointed at in another widget ([S-11950], [S-11962], [S-24533]). That fill is the metric's one
+  pointer and is never marked for another widget's ([S-11950], [S-11962], [S-24533]). That fill is the metric's one
   item's ([S-14705]): one fill, never two over each other. A click on the card, Enter and the card menu's first line ("Open
   in File Explorer") open its drive (the system drive while none is chosen), as the Drive widget's ([S-2032], [S-14706],
   `MetricOpens.Drive`).

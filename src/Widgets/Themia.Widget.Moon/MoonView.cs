@@ -1,4 +1,3 @@
-using Themia.Core.Links;
 using Themia.App.Services;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -19,10 +18,6 @@ internal sealed partial class MoonView : MeterFrameView
     public MoonView(IWidgetHost host)
         : base(host)
     {
-        Linked = new CardLinks(
-            this,
-            () => [LinkTie.It(LinkTopics.HoveredPlace, LinkKeys.Place(_config.EffectiveLatitude, _config.EffectiveLongitude)), LinkTie.With(LinkTopics.HoveredDate, LinkKeys.Day(_now))],
-            LinkTopics.HoveredPlace, LinkTopics.HoveredDate);
     }
 
     protected override void Start(Ticker ticker, WidgetConfig config)

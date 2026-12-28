@@ -11,8 +11,8 @@ namespace Themia.Widget.DesktopItem;
 /// (<see cref="OwnIconRules.AppKey"/>); one whose target is a file or a folder is that file
 /// (<see cref="OwnIconRules.FileKey"/>, its stored path); a site, a location, a Settings page and a
 /// layout take no part. The pointer on the icon points at what it is (<see cref="LinkTopics.HoveredApp"/>,
-/// <see cref="LinkTopics.HoveredFile"/>). An icon that is the app or file another widget points at, or the app picked
-/// (<see cref="LinkTopics.SelectedApp"/>), is marked as every card is ([S-24533]); the other icons stay as they are. A click keeps
+/// <see cref="LinkTopics.HoveredFile"/>). What another widget points at
+/// or picks changes no icon ([S-24533]). A click keeps
 /// its meaning (select, open): a desktop icon never picks.
 /// </summary>
 internal sealed partial class DesktopItemView
@@ -21,7 +21,7 @@ internal sealed partial class DesktopItemView
     private LinkCard? _card;
 
     /// <summary>The icon's own hover is its highlight.</summary>
-    private LinkCard Card => _card ??= new LinkCard(_links, this, fills: false, LinkTopics.HoveredApp, LinkTopics.SelectedApp, LinkTopics.HoveredFile);
+    private LinkCard Card => _card ??= new LinkCard(_links, this, fills: false);
 
     private void JoinLinks()
     {

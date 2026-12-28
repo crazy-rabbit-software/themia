@@ -1,4 +1,3 @@
-using Themia.Core.Links;
 using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
 using Themia.App.Services;
@@ -22,7 +21,7 @@ namespace Themia.Widget.AirFacts;
 /// beside this file.
 /// </summary>
 public abstract class AirMetricModule(string key)
-    : MetricModule(AirKinds.Of(key), AirFactsJsonContext.Default, AddFolderId.AirFacts, AirKinds.Rank(key), LinkUse.Both(LinkTopicId.HoveredPlace))
+    : MetricModule(AirKinds.Of(key), AirFactsJsonContext.Default, AddFolderId.AirFacts, AirKinds.Rank(key))
 {
     /// <summary>[S-11137] The place's search ([S-3722]); the reading is its kind, never a setting.</summary>
     protected override void SourceLines(WidgetMenuLines menu, WidgetConfig config)
@@ -103,10 +102,6 @@ internal sealed partial class AirMetricView : MetricView
             () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.AirHours, host.Weather.Show),
             () => Reach.Context ? _config.HoursInterest(OnlineCadence.Air(UpdateCadence.Current)) : null,
             Render);
-        Linked = new CardLinks(
-            this,
-            () => [LinkTie.It(LinkTopics.HoveredPlace, LinkKeys.Place(_config.Latitude, _config.Longitude))],
-            LinkTopics.HoveredPlace);
     }
 
     /// <summary>[S-730] Refresh: the network now.</summary>

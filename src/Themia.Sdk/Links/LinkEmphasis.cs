@@ -11,7 +11,7 @@ public enum LinkLight
     /// <summary>Under this widget's own pointer: a row in the item layer's hover fill.</summary>
     Pointed = 1,
 
-    /// <summary>What another widget's pointer means: whole while the others step back; a card on its own is marked. Never the hover fill.</summary>
+    /// <summary>What another widget's pointer means: whole while the others step back a little. Never a fill.</summary>
     Meant = 2,
 
     /// <summary>The thing picked: a row in the selected fill with the accent pill at its start.</summary>

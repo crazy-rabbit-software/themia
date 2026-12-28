@@ -144,12 +144,6 @@ public static class LinkKeys
         return dash > hash && dash < text.Length - 1 ? DeviceLink(text[(dash + 1)..]) : null;
     }
 
-    /// <summary>[S-24540] A place by its coordinates to a hundredth of a degree (about a kilometre), whatever each widget calls it. Null without one.</summary>
-    public static PlaceLink? Place(double? latitude, double? longitude)
-        => latitude is { } lat && longitude is { } lon && double.IsFinite(lat) && double.IsFinite(lon)
-            ? new PlaceLink(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{lat + 0.0:0.00},{lon + 0.0:0.00}"))
-            : null;
-
     /// <summary>[S-24530] The day a moment is on this PC's clock.</summary>
     public static DateLink Day(DateTimeOffset at) => new(DateOnly.FromDateTime(at.LocalDateTime));
 

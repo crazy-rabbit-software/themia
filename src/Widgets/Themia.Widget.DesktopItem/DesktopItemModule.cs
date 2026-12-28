@@ -53,7 +53,7 @@ public sealed class DesktopItemModule : IWidgetModule
         // [S-5600] The name is under the icon: no header, no item layer, and a new one on no card.
         // [S-11880] An icon is no card: it never joins the icons it touches on the grid.
         Traits = WidgetTraits.StartsTransparent | WidgetTraits.NeverJoins,
-        Links = LinkUse.Of([LinkTopicId.HoveredApp, LinkTopicId.HoveredFile], [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp, LinkTopicId.HoveredFile]),
+        Links = LinkUse.Of([LinkTopicId.HoveredApp, LinkTopicId.HoveredFile], []),
 
         // [S-23463] Add icon offers it, never the widget gallery: no place among Popular.
         Add = new(AddFolderId.Files, 0, 1),

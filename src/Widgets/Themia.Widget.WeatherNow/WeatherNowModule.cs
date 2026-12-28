@@ -39,7 +39,7 @@ public sealed class WeatherNowModule : IWidgetModule
         Glyph = Glyphs.Weather,
         Sizing = c => HeadLayout.Over(WidgetSizing.Of(NaturalWidth, NaturalHeight - HeadLayout.NaturalBand), ((WeatherNowConfig)c).Head),
         Traits = WidgetTraits.None,
-        Links = LinkUse.Of([LinkTopicId.HoveredPlace], [LinkTopicId.HoveredPlace, LinkTopicId.HoveredDate]),
+        Links = LinkUse.None,
         Sources = _ => DataSources.Weather,
         Add = new(AddFolderId.Weather, 0, 0, Popular: 1),
 

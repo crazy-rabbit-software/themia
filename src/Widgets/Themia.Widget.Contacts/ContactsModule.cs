@@ -73,7 +73,7 @@ public sealed class ContactModule : IWidgetModule
         Glyph = Glyphs.Contact,
         Sizing = c => Themia.Sdk.Bases.Head.HeadLayout.Over(ContactLayout.Natural, ((ContactConfig)c).Head),
         Traits = WidgetTraits.HasItems,
-        Links = LinkUse.Of([LinkTopicId.HoveredPerson], [LinkTopicId.HoveredPerson]),
+        Links = LinkUse.Of([LinkTopicId.HoveredPerson], []),
         Add = new(AddFolderId.CalendarMail, 1, 3),
     };
 

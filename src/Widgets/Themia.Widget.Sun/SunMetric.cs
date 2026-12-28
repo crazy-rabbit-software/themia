@@ -1,4 +1,3 @@
-using Themia.Core.Links;
 using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
 using Themia.App.Services;
@@ -18,7 +17,7 @@ namespace Themia.Widget.Sun;
 /// (<see cref="MetricModule"/>), at home in its family under Weather (<see cref="AddFolderId.SunTimes"/>). SPEC.md beside this file.
 /// </summary>
 public abstract class SunMetricModule(string key)
-    : MetricModule(SunKinds.Of(key), SunTimesJsonContext.Default, AddFolderId.SunTimes, SunKinds.Rank(key), LinkUse.Of([LinkTopicId.HoveredPlace], [LinkTopicId.HoveredPlace, LinkTopicId.HoveredDate]))
+    : MetricModule(SunKinds.Of(key), SunTimesJsonContext.Default, AddFolderId.SunTimes, SunKinds.Rank(key))
 {
     /// <summary>[S-11117] The sky's shared place ([S-3101]).</summary>
     protected override void SourceLines(WidgetMenuLines menu, WidgetConfig config)
@@ -62,10 +61,6 @@ internal sealed partial class SunMetricView : MetricView
     {
         _time = time;
         _config = (SunMetricConfig)SunKinds.Of(time.ToString()).Create();
-        Linked = new CardLinks(
-            this,
-            () => [LinkTie.It(LinkTopics.HoveredPlace, LinkKeys.Place(_config.EffectiveLatitude, _config.EffectiveLongitude)), LinkTie.With(LinkTopics.HoveredDate, LinkKeys.Day(_now))],
-            LinkTopics.HoveredPlace, LinkTopics.HoveredDate);
     }
 
     protected override void OnAttach(Ticker ticker, WidgetConfig config)

@@ -31,7 +31,7 @@ public sealed class MoonModule : IWidgetModule
         Glyph = Glyphs.Moon,
         Sizing = c => MoonLayout.Sizing((MoonConfig)c),
         Traits = WidgetTraits.None,
-        Links = LinkUse.Of([LinkTopicId.HoveredPlace], [LinkTopicId.HoveredPlace, LinkTopicId.HoveredDate]),
+        Links = LinkUse.None,
         Add = new(AddFolderId.Weather, 1, 2),
     };
 

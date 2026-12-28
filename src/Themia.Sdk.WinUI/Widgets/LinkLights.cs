@@ -264,8 +264,8 @@ internal static class LinkProbe
 }
 
 /// <summary>
-/// [S-11901] [S-24533] The one look of the links' rows and cards: the item layer's hover fill under the widget's own pointer, its selected fill and
-/// the accent pill at the start for a thing picked, and a card's mark for what another widget points at. High contrast is the item layer's own.
+/// [S-11901] The one look of the links' rows and cards: the item layer's hover fill under the widget's own pointer, its selected fill and
+/// the accent pill at the start for a thing picked. What another widget points at has no look of its own ([S-24532]). High contrast is the item layer's own.
 /// </summary>
 public static class LinkLook
 {
@@ -287,8 +287,7 @@ public static class LinkLook
     /// [S-11962] [S-11963] Light the whole card <paramref name="view"/> stands in as <paramref name="light"/>: the card
     /// paints the item layer's fill over its whole box, edge to edge and in its own corners
     /// (<see cref="IWidgetSurface.LightCard"/>), never the view's own background, which stops at the inset the card
-    /// gives the view's top and at any margin the view keeps at its foot. [S-24533] One that is what another widget points at is marked
-    /// in its place (<see cref="IWidgetSurface.MarkCard"/>). A view not yet in its card is lit as it loads into it.
+    /// gives the view's top and at any margin the view keeps at its foot. A view not yet in its card is lit as it loads into it.
     /// </summary>
     public static void Card(FrameworkElement view, LinkLight light)
     {
@@ -329,7 +328,6 @@ public static class LinkLook
             LinkLight.Picked => ItemState.Selected,
             _ => ItemState.Rest,
         });
-        surface.MarkCard(light == LinkLight.Meant);
     }
 
     private static void OnCardLoaded(object sender, RoutedEventArgs args)

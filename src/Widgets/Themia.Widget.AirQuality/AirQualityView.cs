@@ -1,4 +1,3 @@
-using Themia.Core.Links;
 using Themia.App.Services;
 using Themia.App.Services.Web;
 using Themia.App.Shell;
@@ -25,10 +24,6 @@ internal sealed partial class AirQualityView : MeterFrameView
             () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.Air, host.Weather.Show),
             () => _config.Interest(),
             Render);
-        Linked = new CardLinks(
-            this,
-            () => [LinkTie.It(LinkTopics.HoveredPlace, LinkKeys.Place(_config.Latitude, _config.Longitude))],
-            LinkTopics.HoveredPlace);
     }
 
     /// <inheritdoc />

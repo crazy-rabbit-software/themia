@@ -62,17 +62,6 @@ public sealed class WidgetLinks
         }
     }
 
-    /// <summary>[S-24540] What of a topic this widget is (null: none), said again on every join.</summary>
-    public void Offer<T>(LinkTopic<T> topic, T? value)
-        where T : class, IEquatable<T>
-    {
-        ArgumentNullException.ThrowIfNull(topic);
-        _offers[topic.Id] = value;
-        _member?.Offers(topic.Id, value);
-    }
-
-    private readonly Dictionary<LinkTopicId, object?> _offers = [];
-
     /// <summary>[S-24530] What another widget points at, or null.</summary>
     public LinkHeld? Elsewhere(LinkTopicId topic) => _member?.Elsewhere(topic);
 
@@ -81,9 +70,6 @@ public sealed class WidgetLinks
 
     /// <summary>[S-24530] This widget's pointer or keyboard cursor is on a thing of these ties; none: it left.</summary>
     public void Point(IReadOnlyList<LinkTie> ties) => _member?.Point(ties);
-
-    /// <summary>[S-24540] Whether the widgets shown are more than one thing of a topic.</summary>
-    public bool Tells(LinkTopicId topic) => _member?.Tells(topic) == true;
 
     /// <summary>Join the board (Attach); a second join leaves the first board.</summary>
     public void Join(LinkBoard? board)
@@ -95,11 +81,6 @@ public sealed class WidgetLinks
         }
 
         _member = board.Join();
-        foreach (var (topic, value) in _offers)
-        {
-            _member.Offers(topic, value);
-        }
-
         foreach (var watch in _follows.ToArray())
         {
             watch(_member);

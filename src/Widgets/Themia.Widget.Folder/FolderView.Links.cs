@@ -31,10 +31,10 @@ internal partial class FolderView
 
     /// <summary>
     /// [S-11954] [S-11965] The card as the drive while the folder on screen is that drive's root: its tool line and its
-    /// path publish it, the whole card is marked for it. A folder anywhere under the root is not the drive: it neither
+    /// path publish it. A folder anywhere under the root is not the drive: it neither
     /// publishes it nor lights for it, so pointing at a drive never lights every folder on it.
     /// </summary>
-    private LinkCard DriveCard => _driveCard ??= new LinkCard(_links, this, fills: false, LinkTopics.HoveredDrive);
+    private LinkCard DriveCard => _driveCard ??= new LinkCard(_links, this, fills: false);
 
     /// <summary>
     /// [S-11954] The pointer on the tool line or on the path crumb publishes the drive the folder shows (its root); on

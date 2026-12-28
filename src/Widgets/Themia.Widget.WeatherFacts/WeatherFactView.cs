@@ -42,19 +42,12 @@ internal sealed partial class WeatherFactView : MetricView
             () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.Hours, host.Weather.Show),
             () => ReadsHours ? _config.HoursInterest(_config.TickInterval) : null,
             Render);
-        Linked = new CardLinks(
-            this,
-            () => [LinkTie.It(LinkTopics.HoveredPlace, LinkKeys.Place(_config.Latitude, _config.Longitude)), Day()],
-            LinkTopics.HoveredPlace, LinkTopics.HoveredDate);
+        Linked = new CardLinks(this, () => [Day()]);
     }
 
-    /// <summary>[S-24530] Of the day ahead it shows; with today, which the pointer on a reading of now does not ask about.</summary>
+    /// <summary>[S-24530] Of the day ahead it shows; a reading of now has no day in it to point at ([S-24695]).</summary>
     private LinkTie? Day()
-    {
-        var ahead = _config.TakesDay ? _config.Day : 0;
-        var day = LinkKeys.Day(_clock().AddDays(ahead));
-        return ahead > 0 ? LinkTie.Of(LinkTopics.HoveredDate, day) : LinkTie.With(LinkTopics.HoveredDate, day);
-    }
+        => _config is { TakesDay: true, Day: > 0 and var ahead } ? LinkTie.Of(LinkTopics.HoveredDate, LinkKeys.Day(_clock().AddDays(ahead))) : null;
 
     /// <summary>How often the card is written again: a time to go counts by the minute ([S-22372]); nothing is asked for by it.</summary>
     private TimeSpan Beat => _fact is WeatherFactKind.Sunrise or WeatherFactKind.Sunset && _config.TickInterval > TimeSpan.FromMinutes(1) ? TimeSpan.FromMinutes(1) : _config.TickInterval;

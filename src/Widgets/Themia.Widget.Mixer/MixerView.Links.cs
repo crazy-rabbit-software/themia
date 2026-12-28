@@ -7,16 +7,15 @@ namespace Themia.App.Widgets;
 /// [S-11930] [S-11932] [S-11965] The mixer's place on its view's links: grouped by app, a row is its app
 /// (<see cref="MixerRules.AppKey"/>; the system sounds and a session whose process could not be read take
 /// no part); ungrouped, a row is one session and takes no part. The pointer or the keyboard cursor on a row publishes the app
-/// (<see cref="LinkTopics.HoveredApp"/>); a row lights for the app pointed at anywhere on the view (the item
-/// layer's hover fill) and for the app picked there (<see cref="LinkTopics.SelectedApp"/>: the selected fill
-/// and the accent pill), in place. A click keeps its meaning: the mixer never picks.
+/// (<see cref="LinkTopics.HoveredApp"/>); a row stays while the others
+/// step back for the app pointed at in another widget ([S-24531]), in place. A click keeps its meaning: the mixer never picks.
 /// </summary>
 internal sealed partial class MixerView
 {
     private readonly WidgetLinks _links = new();
     private LinkLights? _apps;
 
-    private LinkLights Apps => _apps ??= new LinkLights(_links, LinkTopics.HoveredApp, LinkTopics.SelectedApp);
+    private LinkLights Apps => _apps ??= new LinkLights(_links, LinkTopics.HoveredApp);
 
     /// <summary>An item the list drew: its app.</summary>
     private void LinkItem(Themia.Sdk.Items.Item item, Microsoft.UI.Xaml.FrameworkElement view)

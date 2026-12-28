@@ -41,7 +41,7 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
         _host = host;
         Children.Add(_face);
         Children.Add(_art);
-        _linked = new CardLinks(this, () => [LinkTie.It(LinkTopics.HoveredDate, new DateLink(Day))], LinkTopics.HoveredDate);
+        _linked = new CardLinks(this, () => [LinkTie.It(LinkTopics.HoveredDate, new DateLink(Day))]);
     }
 
     public void Bind(IWidgetSurface surface) => _surface = surface;

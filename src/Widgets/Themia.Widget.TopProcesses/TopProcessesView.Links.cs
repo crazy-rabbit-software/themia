@@ -8,9 +8,8 @@ namespace Themia.Widget.TopProcesses;
 /// <summary>
 /// [S-11930] The process list's place on its view's links: grouped, an item is its program (<see cref="ProcessItem.App"/>,
 /// keyed as screen time keys it, [S-11932]); one item per process is none ([S-11965]). The pointer on it, or the keyboard
-/// cursor ([S-3307]), publishes the app (<see cref="LinkTopics.HoveredApp"/>); an item lights in place for the app pointed at
-/// (the item layer's hover fill) or picked (<see cref="LinkTopics.SelectedApp"/>: the selected fill and the accent pill)
-/// anywhere on the view. A click keeps its own meaning: the list never picks.
+/// cursor ([S-3307]), publishes the app (<see cref="LinkTopics.HoveredApp"/>); an item stays while the others
+/// step back for the app pointed at in another widget ([S-24531]), in place. A click keeps its own meaning: the list never picks.
 /// </summary>
 internal sealed partial class TopProcessesView
 {
@@ -20,7 +19,7 @@ internal sealed partial class TopProcessesView
     /// <summary>Each item shown by its id: the app it is, or null.</summary>
     private Dictionary<string, string?> _apps = new(StringComparer.Ordinal);
 
-    private LinkLights Apps => _lights ??= new LinkLights(_links, LinkTopics.HoveredApp, LinkTopics.SelectedApp);
+    private LinkLights Apps => _lights ??= new LinkLights(_links, LinkTopics.HoveredApp);
 
     /// <summary>An item the list drew: its app, where it is one.</summary>
     private void LinkItem(Item item, FrameworkElement view)

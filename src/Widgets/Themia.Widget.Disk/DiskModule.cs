@@ -47,7 +47,7 @@ public abstract class DiskWidgetModule : IWidgetModule
             Glyph = Glyphs.Disk,
             Sizing = c => HeadLayout.Over(MeterLayout.NaturalIn(((DiskRateConfig)c).Style, two: role == DiskRole.Both), ((DiskRateConfig)c).Head),
             Traits = WidgetTraits.None,
-            Links = LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredInstant, LinkTopicId.HoveredDrive]),
+            Links = LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredInstant]),
             Add = new(AddFolderId.System, 0, rank),
         };
     }

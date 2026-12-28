@@ -97,7 +97,7 @@ public sealed class DriveModule : IWidgetModule
         // [S-24630] A drive's bars are its share in strips, no history: one slim bar as the Bar is.
         Sizing = config => HeadLayout.Over(MeterLayout.NaturalIn(((DriveConfig)config).Style is MeterStyle.Bars ? MeterStyle.Bar : ((DriveConfig)config).Style), ((DriveConfig)config).Head),
         Traits = WidgetTraits.HasItems,
-        Links = LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredDrive]),
+        Links = LinkUse.Of([LinkTopicId.HoveredDrive], []),
         Add = new(AddFolderId.Devices, 2, OneDriveKinds.Drive.Rank),
         Presets = OneDriveKinds.Presets,
         Merges = OneDriveKinds.Merges,

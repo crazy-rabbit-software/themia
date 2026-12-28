@@ -53,7 +53,7 @@ internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSurfaceA
         _frame = new TimeFrameView(host, () => _config.Label, Rename);
         Children.Add(_frame);
         _linked = new CardLinks(
-            this, () => [LinkTie.It(LinkTopics.HoveredDate, _config.Target is { } target ? LinkKeys.Day(target) : null)], LinkTopics.HoveredDate);
+            this, () => [LinkTie.It(LinkTopics.HoveredDate, _config.Target is { } target ? LinkKeys.Day(target) : null)]);
     }
 
     public void Attach(Ticker ticker, WidgetConfig config)

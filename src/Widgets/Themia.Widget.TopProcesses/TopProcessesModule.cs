@@ -38,7 +38,7 @@ public sealed class TopProcessesModule : IWidgetModule
         Sizing = c => Sizing((TopProcessesConfig)c),
         TransparentSizing = c => Sizing((TopProcessesConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
-        Links = LinkUse.Of([LinkTopicId.HoveredApp], [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp]),
+        Links = LinkUse.Both(LinkTopicId.HoveredApp),
         Add = new(AddFolderId.System, 1, 0),
     };
 
