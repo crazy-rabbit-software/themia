@@ -10,9 +10,9 @@ licensing* ([S-1060]..[S-1071]).
 1. **The product** (done 2026-12-06): an *MSIX or PWA app*, Store ID `9NHLPKKJPCV4`, on the developer
    account "Nathan Walser" (the publisher shown; owner, 2026-12-28: that is fine). **The Store's names follow the
    major version** (owner, 2026-12-28): this product is **Themia 2**, the old *EXE or MSI app* (the Tauri build,
-   `XP8M4MVFKMT6DV`) **Themia 1**. Both names are reserved and set as the dashboard name since 2026-12-28. Each
-   listing's *Product name* changes with its next submission; the names "Themia Widgets" and "Themia Classic" can be
-   deleted (Product management › Manage app names) once those are published. "Themia" stays reserved on the old product,
+   `XP8M4MVFKMT6DV`) **Themia 1**. Both are published under
+   these names since 2026-12-29; the names "Themia Widgets" and "Themia Classic" can be deleted now (Product
+   management › Manage app names). "Themia" stays reserved on the old product,
    so nobody else can take it.
 2. **Product identity** (Product management › Product identity; in `src/Themia.App/Package.appxmanifest`):
    - `Package/Identity/@Name` = `NathanWalser.ThemiaWidgets` (permanent, from the first name reserved)
@@ -20,10 +20,11 @@ licensing* ([S-1060]..[S-1071]).
    - `Package/Properties/PublisherDisplayName` = `Nathan Walser`
    - `Package/Properties/DisplayName` must be a name reserved for the product: `Themia 2`.
 3. **Pro add-on** (created 2026-12-06): type **Durable**, product id `themia-pro`, Store ID
-   `9NS1KCMDH31Z`, in `StoreIds.ProAddOn` (`src/Themia.App/Services/Licensing/StoreIds.cs`). Its submission is
-   filled in (lifetime Forever, USD 18.99, listing) and waits for one thing: the account's **tax and payout profile**
-   (Account settings › Payout and tax › Payout and tax profile assignment › Microsoft Store; up to 48 hours to be
-   checked). Then press Submit on the add-on; until it is published nothing can unlock Pro.
+   `9NS1KCMDH31Z`, in `StoreIds.ProAddOn` (`src/Themia.App/Services/Licensing/StoreIds.cs`). Submitted 2026-12-29
+   (lifetime Forever, USD 18.99); it goes on sale by itself once certified, and until then nothing can unlock Pro.
+   The account's tax and payout profiles are complete and assigned to Microsoft Store, paid out in CHF (Account
+   settings › Payout and tax › Payout and tax profile assignment). An add-on with a price cannot be submitted until
+   all three statuses there, *Verification status* too, say Complete.
 4. **Restricted capability `runFullTrust`**: say in the submission notes that Themia is a Win32
    desktop app (desktop windows, input hooks, audio and Wi-Fi APIs). `radios` and `bluetooth` are
    for the Bluetooth widget.
@@ -43,8 +44,8 @@ Done in this repository:
 
 Still open, in order:
 
-1. The submission of 2.0.0 with the listing's new name (setup step 1), and Themia 1's.
-2. The tax and payout profile, then the **Themia Pro** add-on's submission (setup step 3).
+1. The **Themia Pro** add-on's certification (setup step 3), then one real purchase to see Pro unlock.
+2. "and may not be on sale yet" out of the certification notes (STORE-LISTING.md) once the add-on is published.
 3. Run `scripts/package.ps1`. Microsoft sign-in needs no review, but the app registration's
    publisher should be verified (Lometics' Microsoft Partner Network id).
 4. *Deferred:* Google. Themia does not offer Google accounts for now (SPEC [S-3562]): Gmail read
