@@ -1,112 +1,162 @@
-# Google OAuth verification: the demo video
+# Google OAuth verification
 
-What Google's reviewers must see in the demo video for the Themia project (`themia-494012`), and how
-to record it. The video goes into Google Auth Platform › Data Access › "Demo video", as an unlisted
-YouTube link.
+Where the review of the Themia project (`themia-494012`) stands, what Google asked for last, and
+everything its answer needs: the demo video's shot list, the reason for each scope and the reply.
+Google accounts stay out of Add account until it passes (SPEC [S-3562]).
 
-## What Google requires
+## Where it stands
 
-From [Sensitive scope verification](https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification),
-[Restricted scope verification](https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification)
-and the [verification requirements](https://support.google.com/cloud/answer/13464321):
+| Date | What happened |
+| --- | --- |
+| 2026-04-23 | First video sent back: the consent screen did not show the scopes, and too little of the app was shown. |
+| 2026-08-06 | The console said the app's name did not match the home page. The home page's headline now names Themia. |
+| 2026-10-25 | Second video (https://youtu.be/cUbFyWuMdKw) put into Data Access, and a reply sent on the review thread. |
+| 2026-10-27 | Sent back again. **This is the open request; it waits for our answer.** |
 
-- [ ] The video is in **English**: the app, the browser, Google's pages and every caption.
-- [ ] It shows the **whole OAuth grant** a user goes through, started from inside the app.
-- [ ] The consent screen shows the **app name** ("Themia") and the **same scopes** Data Access lists.
-- [ ] The browser's **address bar shows the OAuth client ID** (`client_id=187748979097-url067h00d18pjbjgskddssdj0nrq04s...`).
-- [ ] It covers **every OAuth client** in the project. There is one: "Themia Desktop" (Desktop).
-- [ ] It shows **what each sensitive and restricted scope does** in the app:
-      `gmail.readonly` (restricted), `calendar.events.readonly`, `contacts.readonly`, `tasks`.
-      `calendar.calendarlist.readonly` is non-sensitive; show it anyway, it is cheap.
-- [ ] It is uploaded to YouTube as **Unlisted** (not Private).
+What the answer of 27 October asks for, for `gmail.readonly`, `calendar.events.readonly`,
+`contacts.readonly` and `tasks`:
 
-The first video was sent back on 23 April 2026 for two reasons: it did not show the requested
-scopes in the consent workflow, and it did not show enough of the app working. Reply to that email
-thread (from api-oauth-dev-verification-reply) with the new link once the video is in Data Access.
+- [ ] A new video that shows **all** a user can do with each scope, and **why a narrower one is not enough**.
+- [ ] **The source account beside the app.** For a read scope, the same messages, events and contacts in
+      Google's own Gmail, Calendar and Contacts pages; for `tasks`, each change made in Themia showing up
+      in Google Tasks. The second video lacked this for the read scopes.
+- [ ] The consent screen with every scope unfolded and readable ("Show all services" if it is folded).
+- [ ] The scopes the app asks for exactly those of Data Access (`OAuthClients.Google.Scope`).
+- [ ] The publishing status stays "In production".
+- [ ] A reply **on the same email thread** once the video is in Data Access.
 
-Other common reasons a video is sent back: the client ID is never readable in the address bar; the
-consent screen is cut, scrolled past or zoomed out; a scope is granted but its feature is never
-shown; a write scope (`tasks`) is shown only reading; the app or Google's pages are in another
-language; the video shows a different app than the one under review.
+Also needed, from the [verification requirements](https://support.google.com/cloud/answer/13464321) and
+the [user data policy](https://developers.google.com/terms/api-services-user-data-policy):
 
-Restricted scopes (Gmail) may also need a security assessment (CASA) for apps that reach the data
-"from or through a third-party server". Themia reads Gmail only on the user's PC, so state that
-plainly in the video and the justification.
+- [ ] The privacy policy (https://themia.app/legal/privacy) says what Google data is accessed, used,
+      stored, shared and deleted, and carries the Limited Use statement. The section is written
+      (`themia.app`, `src/pages/legal/privacy.astro`, "Google user data"); it must be **live before the reply**.
+- [ ] The consent screen's privacy link is that same address, and so is the home page's.
+- [ ] The video is in English, shows the client ID in the browser's address bar, and is **Unlisted** on YouTube.
+
+The project has a lifetime cap of 100 unverified users and stood at 96 on 2026-10-25. Record with an
+account that has already signed in to Themia; a new one uses up a place.
+
+## Gmail is the hard part
+
+`gmail.readonly` is a **restricted** scope; the other three are not on Google's
+[restricted list](https://support.google.com/cloud/answer/13464325). Restricted means a longer review and
+[a yearly security assessment](https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification)
+for an app that can reach the data "from or through a third-party server". Themia has no server, but
+Google's pages name no exemption for that: its reviewers decide.
+
+Google can also fairly ask why `gmail.metadata` would not do. Themia fetches messages with
+`format=metadata` (`MailWire.GmailMetadata`) and shows the sender, the subject, the time and Gmail's
+snippet. Only the snippet, the message's first words, is body text. `gmail.metadata` is restricted too, so
+moving to it would not make the review lighter.
+
+The other way is to ask for calendar, contacts and tasks first and for Gmail in a later submission.
+Until then Gmail is added as a mail server with an app password ([S-522]).
+
+## Why each scope, and nothing narrower
+
+For Data Access › the justification boxes, and for the reply.
+
+- **`gmail.readonly`**: The Mail widget lists a folder's recent messages with their sender, subject, time,
+  read state and first words, so a user can tell on the desktop whether a message needs opening.
+  `gmail.metadata` gives headers and labels but not the message body, so it does not cover the first words. Themia
+  never sends, changes or deletes mail and asks for no scope that could.
+- **`calendar.events.readonly`**: The Calendar and Meeting widgets show the events of every calendar the
+  user picks, including calendars shared with them. `calendar.events.owned.readonly` covers only calendars
+  the user owns, `calendar.events.public.readonly` only public ones, and `calendar.events.freebusy` gives no
+  titles, places or meeting links. Themia never changes an event.
+- **`calendar.calendarlist.readonly`** (non-sensitive): Lists the user's calendars so they can choose
+  which to show. The events scope cannot list them.
+- **`contacts.readonly`**: The Contacts widget lists and searches the user's contacts with email addresses, phone
+  numbers and companies, and the Calendar widget shows their birthdays. The People API's
+  `connections.list` accepts only this scope and `contacts`, which could also write.
+- **`tasks`**: In the Tasks widget the user adds, completes, renames and deletes tasks and renames a list, and Google
+  Tasks gets each change. `tasks.readonly` allows none of that.
+
+All of it goes from Google straight to the user's PC. Themia has no server that receives Google user data.
 
 ## Before recording
 
-1. **Build**: the WinUI app, which requests exactly the scopes Data Access lists. Google sign-in only
-   works with the client secret built in. In your own terminal (the secret never goes into a file):
-   ```powershell
-   $env:THEMIA_CLIENT_SECRETS = "google=<the Themia Desktop client secret>"
-   powershell -ExecutionPolicy Bypass -File scripts/publish.ps1
-   ```
-2. **Account**: a Google account **with Gmail** (personal@nathaniel-walser.com has none: its mail is
-   on Microsoft 365, so the Mail widget would have nothing to show) and demo data (a few emails, two calendars with events this week,
-   contacts with phone numbers and a birthday, a task list with three tasks). The project is at
-   96 of its lifetime 100 users: a new account uses one; your own account is already counted, but
-   its real mail and contacts would be in the video. If the account has used Themia before, revoke
-   it first at https://myaccount.google.com/permissions so the full consent screen appears.
-3. **Screen**: quit every other copy of Themia, set Windows to English, Focus on (no
-   notifications), close other windows, use a plain wallpaper. Brave (the default browser) in
-   English, with no other tabs. The video records the primary screen only.
+1. **Privacy policy**: live, with its Google section.
+2. **Build**: from the current `winui`, with Google offered again **in that build only**: delete
+   `GoogleProvider.Offered` (`src/Themia.Core/Accounts/HostProviders.cs`) in a separate worktree and do not
+   commit it. The sign-in needs the client secret in `THEMIA_CLIENT_SECRETS` (`google=<secret>`), then
+   `scripts/publish.ps1`.
+3. **Account**: one with Gmail that is already counted, holding demo data only: six emails (two unread), two own calendars and one
+   **shared by someone else**, events this week with a Meet link on one, contacts with a phone number, a company and
+   a birthday this month, a task list with three tasks. Revoke Themia first at
+   https://myaccount.google.com/connections, so the full consent screen appears.
+4. **Screen**: Windows and the browser in English, notifications off, plain wallpaper, no other tabs. Have
+   Gmail, Google Calendar, Google Contacts and Google Tasks signed in to the demo account in one window that fits **half
+   the screen**, so app and source stand side by side. Only the primary screen is recorded.
 
 ## The shot list
 
-Each scene gets a caption in the edit; the words in quotes are those captions.
+The words in quotes are the captions added in the edit. Hold two seconds on every comparison.
 
-1. **Title card** (added in the edit): "Themia: Google OAuth verification demo. Windows desktop app.
-   OAuth client: Themia Desktop (187748979097-url067h00d18pjbjgskddssdj0nrq04s.apps.googleusercontent.com).
-   Scopes: gmail.readonly, calendar.events.readonly, calendar.calendarlist.readonly,
-   contacts.readonly, tasks."
-2. **The app** (10 s): the desktop with Themia's widgets. "Themia shows widgets on the Windows
-   desktop. It has no server: Google data goes from Google straight to this PC."
-3. **Start the sign-in** (15 s): Ctrl+Alt+W, the edit bar's ⚙, Accounts ›, Add account ›,
-   Google. "The user connects a Google account from Themia's settings."
-4. **Google sign-in** (15 s): the browser opens; choose the demo account.
-5. **Unverified app screen** (10 s, if shown): Advanced, Go to Themia. "Shown while verification is
-   pending."
-6. **The client ID** (15 s): click the address bar, press Home, then move along the URL until
-   `client_id=187748979097-url067...` shows; zoom with Windows Magnifier (Win and +) and hold for
-   five seconds, then Win and Esc. "The address bar carries Themia's OAuth client ID."
-7. **The consent screen** (20 s): show "Themia wants to access your Google Account" and the
-   "This will allow Themia to:" list with **every** permission on its own line (Gmail, calendar
-   events, calendar list, contacts, tasks). If Google folds them behind a "# services" link, click
-   it so each one shows. Scroll slowly so each line is readable, tick every box, then Continue or
-   Allow. "The user grants each scope." This is what the April 2026 review sent back: "The demo
-   video you submitted does not show the requested scopes in the OAuth consent workflow", with a
-   sample of this list.
-8. **Connected** (5 s): back in Themia, the account is listed under ⚙ › Accounts.
-9. **Gmail, `gmail.readonly`** (30 s): add a Mail widget, pick the account: the inbox appears
-   (sender, subject, preview, time, unread). Right-click a message: only Open, Reply and Copy; no
-   delete, archive or send. "gmail.readonly: the Mail widget lists recent messages. Read only;
-   nothing is sent, changed or deleted."
-10. **Calendar, `calendar.calendarlist.readonly` and `calendar.events.readonly`** (30 s): add a
-    Calendar widget (week view), pick the account; open its Calendars line: the account's calendars
-    are listed; tick the second one and its events appear. "calendarlist.readonly lists the
-    calendars to choose from; events.readonly shows their events. Read only."
-11. **Contacts, `contacts.readonly`** (25 s): add a Contacts widget: names, emails, phone numbers,
-    companies. On the calendar, turn on Show contact birthdays: the birthday appears. "contacts.readonly:
-    the Contacts widget and birthdays on the calendar. Read only."
-12. **Tasks, `tasks`** (40 s): add a Tasks widget on the account's list. Check off a task, add one
-    with "Add a task", delete one. Then open https://tasks.google.com in the browser: the same
-    changes are there. "tasks: the Tasks widget completes, adds and deletes tasks. tasks.readonly
-    could not write."
-13. **On this PC only** (15 s): ⚙ › Accounts › the account › Sign out: the widgets go empty.
-    "Signing out forgets the account and everything synced from it on this PC."
-14. **End card** (added in the edit): "Themia, by Lometics GmbH. themia.app"
+1. **Title card**: "Themia: Google OAuth verification demo. Windows desktop app. OAuth client: Themia
+   Desktop (187748979097-url067h00d18pjbjgskddssdj0nrq04s.apps.googleusercontent.com)", and the five scopes.
+2. **The app** (10 s): the desktop with widgets. "Themia shows widgets on the Windows desktop. Google data
+   goes from Google straight to this PC. There is no Themia server."
+3. **Start the sign-in** (15 s): the edit bar's Accounts page, Add an account, Google.
+4. **Google's sign-in** (15 s): the browser; choose the account; if the unverified notice shows, Advanced, Go to Themia.
+5. **The client ID** (15 s): in the address bar, move along the URL until `client_id=187748979097-url067...`
+   is readable, zoomed, for five seconds.
+6. **The consent screen** (25 s): every scope on its own line, unfolded; scroll slowly, tick all, Continue.
+7. **`gmail.readonly`** (60 s): the Mail widget beside Gmail in the browser. The same messages in the same order: point at sender,
+   subject and **first words** in both. Send the account a new mail: it arrives in both. Read one in Gmail: it
+   turns read in Themia. Switch the widget's folder to Sent. Search. Open a message from the widget: it opens in Gmail.
+   Its right-click menu: Open, Reply and Copy, no delete. "The first words come from the message body,
+   which gmail.metadata does not include. Read only."
+8. **`calendar.calendarlist.readonly`, `calendar.events.readonly`** (60 s): the Calendar widget beside Google
+   Calendar, same week. The widget's Calendars line lists the same calendars; tick the **shared** one, its events
+   appear in both. Open an event's details. The Meeting widget shows the next meeting and its Join. "The shared
+   calendar is not owned by this user, so calendar.events.owned.readonly would leave it out. Read only."
+9. **`contacts.readonly`** (45 s): the Contacts widget beside Google Contacts: the same person with email, phone and company;
+   search for a name. In the calendar turn on contact birthdays: that person's birthday, and the same date in Google
+   Contacts. "contacts.readonly is the only read-only scope that lists a user's contacts."
+10. **`tasks`** (75 s): the Tasks widget beside https://tasks.google.com. One change at a time, reloading Google's page after
+    each: add a task, complete it, reopen it, rename it, delete it, rename the list. "Each change made in
+    Themia appears in Google Tasks. tasks.readonly could not do this."
+11. **Leaving** (15 s): sign the account out in Accounts: the widgets go empty. "Signing out removes the account and
+    what was synced from it on this PC."
+12. **End card**: "Themia, by Lometics GmbH. themia.app"
 
-About four to five minutes. Move the pointer slowly, and pause a second on every result.
+About six minutes.
 
-## Recording and the edit
+## Recording, upload and reply
 
-`scripts/demo-video.ps1 start` records the primary screen to `Videos\ThemiaDemo\raw-<time>.mkv`
-(30 fps, lossless enough to read small text); `scripts/demo-video.ps1 stop` ends it. The edit trims
-waits, adds the title and end cards and the captions, and writes a 1080p MP4 for YouTube.
+`scripts/demo-video.ps1 start` records the primary screen to `Videos\ThemiaDemo\raw-<time>.mkv`;
+`scripts/demo-video.ps1 stop` ends it. The edit trims waits, adds cards and captions, and writes a
+1080p MP4. Upload it to YouTube as **Unlisted**, not made for kids. Paste the link into Google Auth
+Platform › Data Access › Demo video and the reasons above into the justification boxes, Save, then
+reply on the review thread ("[Action Needed] OAuth Verification Request Acknowledgement"):
 
-## Uploading
+> Hello,
+>
+> Thank you for the review. We recorded a new demo video for project themia-494012: [video link]
+>
+> It shows the full consent screen with every requested scope, and then each scope in use next to the
+> source account:
+>
+> - gmail.readonly ([time]): the Mail widget beside Gmail. It shows the first words of each message, which
+>   gmail.metadata does not include.
+> - calendar.events.readonly ([time]): the Calendar and Meeting widgets beside Google Calendar, including a
+>   calendar shared with the user, which calendar.events.owned.readonly does not cover.
+> - contacts.readonly ([time]): the Contacts widget and contact birthdays beside Google Contacts. It is the
+>   only read-only scope that lists the user's contacts.
+> - tasks ([time]): tasks added, completed, renamed and deleted in Themia, with each change shown in Google
+>   Tasks. tasks.readonly cannot write.
+>
+> The app requests exactly the scopes configured in the Cloud Console. Themia is a Windows desktop app: the
+> data goes from Google directly to the user's PC, and we run no server that receives it. Our privacy
+> policy describes this under "Google user data": https://themia.app/legal/privacy
+>
+> Kind regards,
+> Nathaniel Walser, Lometics GmbH
 
-YouTube Studio, Create, Upload video: title "Themia: Google OAuth verification demo", Visibility
-**Unlisted**, not made for kids. Paste the link into Data Access › Demo video and Save (Google asks
-to confirm, as it updates the open review), then reply to Google's review email that the video is
-updated.
+## Once it is approved
+
+Delete `GoogleProvider.Offered`, name Google again where [S-3562] lists the texts, take Google out of the
+listing's guard (`store/listing.test.mjs`) and put it into the listing, and package with
+`THEMIA_CLIENT_SECRETS` set ([STORE.md](STORE.md)).
