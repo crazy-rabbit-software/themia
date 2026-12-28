@@ -317,6 +317,18 @@ internal static class LinksCheck
 
         private static Task SeenAsync() => Task.Delay(Seen);
 
+        /// <summary>
+        /// The calendars draw themselves anew as the minute turns (their line of now), which takes the part under the pointer away and is no answer
+        /// to it: a step that would run over the turn begins after it.
+        /// </summary>
+        private static async Task ClearOfTheMinuteAsync()
+        {
+            if (DateTimeOffset.Now is { Second: >= 53 } now)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(62 - now.Second)).ConfigureAwait(true);
+            }
+        }
+
         /// <summary>Where every element of every card stands.</summary>
         private List<(string Kind, UIElement Element, System.Numerics.Vector3 At, System.Numerics.Vector2 Size)> Places()
             => [.. Cards(desk).Where(c => !Live.Contains(c.Model.Kind.Value)).SelectMany(c => Walk(c).Select(e => (c.Model.Kind.Value, e, e.ActualOffset, e.ActualSize)))];
@@ -340,6 +352,7 @@ internal static class LinksCheck
         private async Task PointedAsync<T>(string name, string kind, LinkTopic<T> topic, T? value, string[] answer, string[] quiet)
             where T : class, IEquatable<T>
         {
+            await ClearOfTheMinuteAsync().ConfigureAwait(true);
             var before = Places();
             if (!PointAt(kind, topic, value))
             {
@@ -425,6 +438,7 @@ internal static class LinksCheck
             ];
             foreach (var (what, from, go, back) in ends)
             {
+                await ClearOfTheMinuteAsync().ConfigureAwait(true);
                 var pointed = PointAt(from, LinkTopics.HoveredDate, new DateLink(Today));
                 await SeenAsync().ConfigureAwait(true);
                 var lit = Changed().Count;
