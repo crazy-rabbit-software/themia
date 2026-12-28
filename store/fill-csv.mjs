@@ -55,7 +55,7 @@ function value(field, l) {
     .map((s, i) => ({ ...s, file: `screenshot-${String(i + 1).padStart(2, "0")}-${s.shot}.png` }))
     .filter((s) => existsSync(join(images, l.code, s.file)) || existsSync(join(images, "en", s.file)));
   if (f === "title") return l.title;
-  if (f === "releasenotes") return (l.releaseNotes ?? listings.find((e) => e.code === "en").releaseNotes).join("\n");
+  if (f === "releasenotes") return l.releaseNotes.join("\n");
   if (f === "description") return l.description.join("\n");
   if (f === "shortdescription") return l.shortDescription;
   if (f === "copyrighttrademarkinformation" || f === "copyrightandtrademark" ||f === "copyrightandtrademarkinfo") return l.copyright;

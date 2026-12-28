@@ -2,6 +2,15 @@
   "language": "sw",
   "title": "Themia 2",
   "shortDescription": "Wijeti zinazoishi kwenye eneo-kazi lako la Windows: saa, hali ya hewa, kalenda, barua, kazi, vipimo vya mfumo, faili na zaidi, juu ya mandhari yako na nyuma ya madirisha. Zaidi ya wijeti 140 zinazoungana kuwa paneli zako. Anza bure, bila matangazo, bila akaunti.",
+  "releaseNotes": [
+    "Themia 2 imefika:",
+    "• Miundo mipya kwa karibu kila wijeti: pau, vipimo, majedwali, grafu zenye bei na saa",
+    "• Aikoni za eneo-kazi, nyuzio na vigae hai vya hifadhi, vifaa na mitandao",
+    "• Mionekano saba iliyo tayari, na matunzio yanayoonyesha kila wijeti jinsi itakavyoonekana",
+    "• Michoro na orodha kadhaa kwa kila wijeti, madokezo ya skrini nzima, kalenda mpya ya mwezi",
+    "• Upande wa mwanga na wa giza kwa kila mtindo",
+    "• Kazi ndogo kwa kompyuta yako, na marekebisho mengi"
+  ],
   "description": [
     "Themia huweka wijeti kwenye eneo-kazi lenyewe: juu ya mandhari yako, nyuma ya madirisha yako. Ziko karibu kila wakati, kwa mtazamo mmoja tu, na hazikuzuii kamwe. Hakuna dirisha la kufungua wala aikoni kwenye trei, ni eneo-kazi lako tu likiwa na kile unachotaka kuona.",
     "",

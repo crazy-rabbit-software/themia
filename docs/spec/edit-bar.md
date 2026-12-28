@@ -2169,7 +2169,7 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
 `Shell/Gallery/EditBarRender.About.cs`. Tests `SettingsMenuTests` (`S357x_`, `S358x_`).
 
 - **[S-3570]** **Licence** ([S-23620]), a tab of the General page ([S-20310]): what this
-  copy is and why, for every basis the Store's build can have ([S-1064]: Checking, Themia Free, Themia Pro,
+  copy is and why, for every basis the Store's build can have ([S-1064]: Checking, Themia Free (named in the user's language), Themia Pro,
   the offline grace with its date, the Store unreachable), as a reading with its glyph (the
   certificate on the free tier, Themia's mark otherwise) and a note with the why (`LicenseText`).
   Then what it holds, as gauges ([S-3571], [S-23621]); then,

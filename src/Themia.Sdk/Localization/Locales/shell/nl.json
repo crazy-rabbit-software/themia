@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "Niet gevonden",
   "shell.license.developerBuild": "Ontwikkelaarsbuild",
   "shell.license.checking": "Je licentie controleren…",
+  "shell.license.freeTitle": "Themia (gratis)",
   "shell.license.developerDetail": "Niet geïnstalleerd via de Microsoft Store, dus er is geen licentie om te controleren en niets is beperkt.",
   "shell.license.tab": "Licentie",
   "shell.license.unlimited": "{count} · Onbeperkt",

@@ -2,6 +2,15 @@
   "language": "vi",
   "title": "Themia 2",
   "shortDescription": "Tiện ích sống ngay trên màn hình nền Windows: đồng hồ, thời tiết, lịch, thư, tác vụ, thông số hệ thống, tệp và hơn thế, trên hình nền và sau các cửa sổ. Hơn 140 tiện ích ghép thành bảng của riêng bạn. Miễn phí để bắt đầu, không quảng cáo, không cần tài khoản.",
+  "releaseNotes": [
+    "Themia 2 đã ra mắt:",
+    "• Bố cục mới cho gần như mọi widget: thanh, đồng hồ đo, bảng, biểu đồ có giá và thời gian",
+    "• Biểu tượng màn hình nền, khung và ô trực tiếp cho ổ đĩa, thiết bị và mạng",
+    "• Bảy dạng xem có sẵn, và một thư viện hiển thị mọi widget đúng như khi dùng",
+    "• Nhiều bản vẽ và danh sách cho mỗi widget, ghi chú toàn màn hình, lịch tháng mới",
+    "• Mỗi kiểu có một mặt sáng và một mặt tối",
+    "• PC của bạn nhẹ việc hơn, cùng nhiều bản sửa lỗi"
+  ],
   "description": [
     "Themia đặt tiện ích ngay trên màn hình nền: trên hình nền, phía sau các cửa sổ. Chỉ cần liếc là thấy, không bao giờ vướng víu. Không có cửa sổ nào phải mở, không có biểu tượng nào ở khu vực thông báo, chỉ có màn hình nền của bạn với những gì bạn muốn xem.",
     "",

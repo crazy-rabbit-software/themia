@@ -301,7 +301,7 @@ public static class LicenseText
         LicenseBasis.DeveloperBuild => Strings.Get(locale, Str.Shell_License_DeveloperBuild),
         LicenseBasis.StorePro or LicenseBasis.OfflineGrace => "Themia Pro",
         LicenseBasis.Checking => Strings.Get(locale, Str.Shell_License_Checking),
-        _ => "Themia Free",
+        _ => Strings.Get(locale, Str.Shell_License_FreeTitle),
     };
 
     public static string Detail(LicenseStatus status) => Detail(Strings.Current, status);

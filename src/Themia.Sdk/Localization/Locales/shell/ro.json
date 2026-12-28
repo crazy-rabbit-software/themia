@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "Negăsit",
   "shell.license.developerBuild": "Versiune de dezvoltator",
   "shell.license.checking": "Se verifică licența…",
+  "shell.license.freeTitle": "Themia Free",
   "shell.license.developerDetail": "Nu e instalată din Microsoft Store, deci nu există licență de verificat și nimic nu e limitat.",
   "shell.license.tab": "Licență",
   "shell.license.unlimited": "{count} · Nelimitat",

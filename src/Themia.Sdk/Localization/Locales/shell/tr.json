@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "Bulunamadı",
   "shell.license.developerBuild": "Geliştirici derlemesi",
   "shell.license.checking": "Lisansınız denetleniyor…",
+  "shell.license.freeTitle": "Themia (Ücretsiz)",
   "shell.license.developerDetail": "Microsoft Store'dan yüklenmedi; bu nedenle denetlenecek lisans yok ve hiçbir şey sınırlı değil.",
   "shell.license.tab": "Lisans",
   "shell.license.unlimited": "{count} · Sınırsız",

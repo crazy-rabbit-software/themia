@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "မတွေ့ပါ",
   "shell.license.developerBuild": "Developer ဗားရှင်း",
   "shell.license.checking": "သင့်လိုင်စင်ကို စစ်ဆေးနေသည်…",
+  "shell.license.freeTitle": "Themia (အခမဲ့)",
   "shell.license.developerDetail": "Microsoft Store မှ ထည့်သွင်းထားခြင်း မဟုတ်သဖြင့် စစ်ဆေးရန် လိုင်စင် မရှိပြီး ဘာမှ ကန့်သတ်မထားပါ။",
   "shell.license.tab": "လိုင်စင်",
   "shell.license.unlimited": "{count} · အကန့်အသတ်မဲ့",

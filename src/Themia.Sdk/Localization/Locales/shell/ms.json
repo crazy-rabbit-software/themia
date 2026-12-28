@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "Tidak ditemui",
   "shell.license.developerBuild": "Binaan pembangun",
   "shell.license.checking": "Menyemak lesen anda…",
+  "shell.license.freeTitle": "Themia (Percuma)",
   "shell.license.developerDetail": "Tidak dipasang daripada Microsoft Store, jadi tiada lesen untuk disemak dan tiada apa-apa yang dihadkan.",
   "shell.license.tab": "Lesen",
   "shell.license.unlimited": "{count} · Tanpa had",

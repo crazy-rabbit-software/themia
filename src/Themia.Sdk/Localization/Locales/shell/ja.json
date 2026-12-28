@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "見つかりません",
   "shell.license.developerBuild": "開発者ビルド",
   "shell.license.checking": "ライセンスを確認しています…",
+  "shell.license.freeTitle": "Themia 無料版",
   "shell.license.developerDetail": "Microsoft Store からインストールされていないため、確認するライセンスはなく、制限もありません。",
   "shell.license.tab": "ライセンス",
   "shell.license.unlimited": "{count} · 無制限",

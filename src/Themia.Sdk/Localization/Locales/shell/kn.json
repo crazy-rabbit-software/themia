@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "ಸಿಗಲಿಲ್ಲ",
   "shell.license.developerBuild": "ಡೆವಲಪರ್ ಬಿಲ್ಡ್",
   "shell.license.checking": "ನಿನ್ನ ಪರವಾನಗಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…",
+  "shell.license.freeTitle": "Themia (ಉಚಿತ)",
   "shell.license.developerDetail": "Microsoft Store ನಿಂದ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿಲ್ಲ, ಆದ್ದರಿಂದ ಪರಿಶೀಲಿಸಲು ಪರವಾನಗಿ ಇಲ್ಲ ಮತ್ತು ಯಾವುದಕ್ಕೂ ಮಿತಿ ಇಲ್ಲ.",
   "shell.license.tab": "ಪರವಾನಗಿ",
   "shell.license.unlimited": "{count} · ಅನಿಯಮಿತ",

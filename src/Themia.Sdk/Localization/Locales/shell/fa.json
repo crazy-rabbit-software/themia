@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "پیدا نشد",
   "shell.license.developerBuild": "نسخه توسعه‌دهنده",
   "shell.license.checking": "در حال بررسی مجوز شما…",
+  "shell.license.freeTitle": "Themia (رایگان)",
   "shell.license.developerDetail": "از Microsoft Store نصب نشده، بنابراین مجوزی برای بررسی نیست و هیچ محدودیتی وجود ندارد.",
   "shell.license.tab": "مجوز",
   "shell.license.unlimited": "{count} · نامحدود",

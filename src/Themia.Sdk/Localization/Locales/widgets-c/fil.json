@@ -41,7 +41,7 @@
   "widgetsC.volume.settings.chosenDevice": "Napiling device",
   "widgetsC.volume.settings.deviceNotConnected": "{device} (hindi nakakonekta)",
   "widgetsC.volume.settings.device.label": "Device ng output",
-  "widgetsC.shortcuts.kind.web": "Web address",
+  "widgetsC.shortcuts.kind.web": "Address sa web",
   "widgetsC.shortcuts.bin.empty": "{name} — walang laman",
   "widgetsC.shortcuts.bin.items": {
     "one": "{name} — {count} item ({size})",
@@ -104,7 +104,7 @@
   "widgetsC.stocks.zone.exchange": "Mga oras sa {zone}, ang oras ng exchange",
   "widgetsC.stocks.weekdayTime": "{weekday} {time}",
   "widgetsC.location.recycleBin": "Recycle Bin",
-  "widgetsC.location.thisPc": "This PC",
+  "widgetsC.location.thisPc": "Ang PC na ito",
   "widgetsC.location.downloads": "Mga Download",
   "widgetsC.location.documents": "Mga Dokumento",
   "widgetsC.location.desktop": "Desktop",

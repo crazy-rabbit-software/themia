@@ -7,6 +7,13 @@ Every version has a line `## [1.2.3] - 2026-12-31`, if you like one sentence und
 under Added, Changed, Fixed or Removed. A note is plain text (no bold, code or links) in the words the
 app uses. What is not released yet stands under Unreleased; a release moves it under its number.
 
+## [Unreleased]
+
+### Fixed
+
+- The name of the free version in Settings is in your language.
+- Filipino: currencies, countries and other names that were still in English are translated.
+
 ## [2.0.0] - 2026-12-28
 
 The big one: new layouts for almost every widget, desktop icons and fences, ready-made views, and less work for your PC.

@@ -2,6 +2,15 @@
   "language": "fil",
   "title": "Themia 2",
   "shortDescription": "Mga widget na nakatira sa Windows desktop mo: orasan, panahon, kalendaryo, mail, gawain, system meter, file at marami pa, sa wallpaper mo at sa likod ng mga window. Mahigit 140 widget na nagsasama bilang sarili mong panel. Libreng simulan, walang ads, walang account.",
+  "releaseNotes": [
+    "Narito na ang Themia 2:",
+    "• Mga bagong layout para sa halos bawat widget: mga bar, gauge, talahanayan, at graph na may mga presyo at oras",
+    "• Mga icon ng desktop, fence at live na tile para sa mga drive, device at network",
+    "• Pitong handang view, at isang gallery na ipinapakita ang bawat widget ayon sa magiging hitsura nito",
+    "• Ilang guhit at listahan bawat widget, mga tala sa buong screen, bagong kalendaryo ng buwan",
+    "• May maliwanag at madilim na anyo ang bawat estilo",
+    "• Mas kaunting trabaho para sa PC mo, at maraming pag-aayos"
+  ],
   "description": [
     "Inilalagay ng Themia ang mga widget mismo sa desktop: sa wallpaper mo, sa likod ng mga window. Isang sulyap lang ang layo, pero hindi kailanman nakaharang. Walang window na bubuksan at walang icon sa tray, ang desktop mo lang kasama ang gusto mong makita roon.",
     "",

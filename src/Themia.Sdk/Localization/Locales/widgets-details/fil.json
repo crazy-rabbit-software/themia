@@ -69,7 +69,7 @@
   "details.settings.gpu.adapter.label": "Adapter",
   "details.cpu.speed": "Bilis",
   "details.memory.inUse": "Ginagamit",
-  "details.gpu.dedicated": "Dedicated memory",
+  "details.gpu.dedicated": "Nakalaang memory",
   "details.network.download": "Download",
   "details.battery.status": "Status",
   "details.gpu.adapterMissing": "Wala rito ang napiling graphics adapter",

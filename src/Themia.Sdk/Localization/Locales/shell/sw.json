@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "Haikupatikana",
   "shell.license.developerBuild": "Muundo wa msanidi",
   "shell.license.checking": "Inakagua leseni yako…",
+  "shell.license.freeTitle": "Themia (Bure)",
   "shell.license.developerDetail": "Haijasakinishwa kutoka Microsoft Store, kwa hivyo hakuna leseni ya kukagua na hakuna kinachowekewa kikomo.",
   "shell.license.tab": "Leseni",
   "shell.license.unlimited": "{count} · Bila kikomo",

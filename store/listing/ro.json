@@ -2,6 +2,15 @@
   "language": "ro",
   "title": "Themia 2",
   "shortDescription": "Widgeturi care stau pe desktopul tău Windows: ceas, vreme, calendar, e-mail, sarcini, sistem, fișiere și altele, pe fundal și în spatele ferestrelor. Peste 140 de widgeturi care se îmbină în panourile tale. Gratuit la început, fără reclame, fără cont.",
+  "releaseNotes": [
+    "Themia 2 a sosit:",
+    "• Aspecte noi pentru aproape fiecare widget: bare, indicatoare, tabele, grafice cu prețuri și ore",
+    "• Pictograme de pe desktop, chenare și dale dinamice pentru unități, dispozitive și rețele",
+    "• Șapte vizualizări gata făcute și o galerie care arată fiecare widget așa cum va fi",
+    "• Mai multe desene și liste pe widget, note pe tot ecranul, un nou calendar lunar",
+    "• O variantă luminoasă și una întunecată pentru fiecare stil",
+    "• Mai puțină muncă pentru PC și multe remedieri"
+  ],
   "description": [
     "Themia pune widgeturile chiar pe desktop: pe imaginea ta de fundal, în spatele ferestrelor. Mereu la o privire distanță și niciodată în cale. Nicio fereastră de deschis, nicio pictogramă în bara de sistem, doar desktopul tău cu ce vrei să vezi pe el.",
     "",

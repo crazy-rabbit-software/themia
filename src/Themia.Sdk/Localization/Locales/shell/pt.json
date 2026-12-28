@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "Não encontrado",
   "shell.license.developerBuild": "Build de desenvolvimento",
   "shell.license.checking": "Verificando sua licença…",
+  "shell.license.freeTitle": "Themia (Gratuita)",
   "shell.license.developerDetail": "Não foi instalado pela Microsoft Store, então não há licença para verificar e nada é limitado.",
   "shell.license.tab": "Licença",
   "shell.license.unlimited": "{count} · Ilimitado",

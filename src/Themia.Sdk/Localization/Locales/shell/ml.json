@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "കണ്ടെത്തിയില്ല",
   "shell.license.developerBuild": "ഡെവലപ്പർ ബിൽഡ്",
   "shell.license.checking": "നിങ്ങളുടെ ലൈസൻസ് പരിശോധിക്കുന്നു…",
+  "shell.license.freeTitle": "Themia (സൗജന്യം)",
   "shell.license.developerDetail": "Microsoft Store-ൽ നിന്ന് ഇൻസ്റ്റാൾ ചെയ്തതല്ല, അതിനാൽ പരിശോധിക്കാൻ ലൈസൻസില്ല, ഒന്നിനും പരിധിയില്ല.",
   "shell.license.tab": "ലൈസൻസ്",
   "shell.license.unlimited": "{count} · പരിധിയില്ല",

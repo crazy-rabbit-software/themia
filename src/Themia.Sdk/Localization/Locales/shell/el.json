@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "Δεν βρέθηκε",
   "shell.license.developerBuild": "Έκδοση προγραμματιστή",
   "shell.license.checking": "Έλεγχος της άδειάς σου…",
+  "shell.license.freeTitle": "Themia (Δωρεάν)",
   "shell.license.developerDetail": "Δεν εγκαταστάθηκε από το Microsoft Store, οπότε δεν υπάρχει άδεια για έλεγχο και τίποτα δεν περιορίζεται.",
   "shell.license.tab": "Άδεια χρήσης",
   "shell.license.unlimited": "{count} · Απεριόριστα",

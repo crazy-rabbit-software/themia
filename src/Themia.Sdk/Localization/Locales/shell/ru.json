@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "Не найдено",
   "shell.license.developerBuild": "Сборка для разработчиков",
   "shell.license.checking": "Проверка лицензии…",
+  "shell.license.freeTitle": "Themia Free",
   "shell.license.developerDetail": "Приложение установлено не из Microsoft Store, поэтому лицензию проверять не нужно и ограничений нет.",
   "shell.license.tab": "Лицензия",
   "shell.license.unlimited": "{count} · Без ограничений",

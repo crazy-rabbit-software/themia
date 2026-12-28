@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "ਨਹੀਂ ਮਿਲਿਆ",
   "shell.license.developerBuild": "ਡਿਵੈਲਪਰ ਬਿਲਡ",
   "shell.license.checking": "ਤੁਹਾਡਾ ਲਾਇਸੈਂਸ ਜਾਂਚਿਆ ਜਾ ਰਿਹਾ ਹੈ…",
+  "shell.license.freeTitle": "Themia (ਮੁਫ਼ਤ)",
   "shell.license.developerDetail": "Microsoft Store ਤੋਂ ਇੰਸਟਾਲ ਨਹੀਂ ਕੀਤਾ, ਇਸ ਲਈ ਜਾਂਚਣ ਲਈ ਕੋਈ ਲਾਇਸੈਂਸ ਨਹੀਂ ਅਤੇ ਕੁਝ ਵੀ ਸੀਮਤ ਨਹੀਂ।",
   "shell.license.tab": "ਲਾਇਸੈਂਸ",
   "shell.license.unlimited": "{count} · ਅਸੀਮਤ",

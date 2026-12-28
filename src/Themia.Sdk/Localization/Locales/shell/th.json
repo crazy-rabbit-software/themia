@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "ไม่พบ",
   "shell.license.developerBuild": "รุ่นสำหรับนักพัฒนา",
   "shell.license.checking": "กำลังตรวจสอบใบอนุญาตของคุณ…",
+  "shell.license.freeTitle": "Themia (ฟรี)",
   "shell.license.developerDetail": "ไม่ได้ติดตั้งจาก Microsoft Store จึงไม่มีใบอนุญาตให้ตรวจสอบและไม่มีข้อจำกัดใดๆ",
   "shell.license.tab": "ใบอนุญาต",
   "shell.license.unlimited": "{count} · ไม่จำกัด",

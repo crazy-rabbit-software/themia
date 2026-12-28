@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "غير موجود",
   "shell.license.developerBuild": "إصدار المطوّر",
   "shell.license.checking": "جارٍ التحقق من الترخيص…",
+  "shell.license.freeTitle": "Themia (مجاني)",
   "shell.license.developerDetail": "لم يُثبَّت من Microsoft Store، لذا لا يوجد ترخيص للتحقق منه ولا توجد أي قيود.",
   "shell.license.tab": "الترخيص",
   "shell.license.unlimited": "{count} · بلا حد",

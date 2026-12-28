@@ -2,6 +2,15 @@
   "language": "yo-latn",
   "title": "Themia 2",
   "shortDescription": "Àwọn wíjẹ́ẹ̀tì tó ń gbé lórí ojú-iṣẹ́ Windows rẹ: aago, ojú ọjọ́, kàlẹ́ńdà, ímeèlì, iṣẹ́, ìwọ̀n ẹ̀rọ, fáìlì àti bẹ́ẹ̀ bẹ́ẹ̀ lọ, lórí àwòrán ẹ̀yìn àti lẹ́yìn àwọn fèrèsé. Ó ju wíjẹ́ẹ̀tì 140 lọ tó ń di pánẹ́ẹ̀lì tìrẹ. Bẹ̀rẹ̀ lọ́fẹ̀ẹ́, kò sí ìpolówó, kò sí àkáǹtì.",
+  "releaseNotes": [
+    "Themia 2 ti dé:",
+    "• Ìtòlẹ́sẹẹsẹ tuntun fún fẹ́rẹ̀ẹ́ gbogbo widget: ọ̀pá, òṣùwọ̀n, tábìlì, àwòrán ìṣirò pẹ̀lú iye owó àti àkókò",
+    "• Àwọn àmì ojú-iṣẹ́, ọgbà àti táìlì ààyè fún àwọn dírafù, ẹ̀rọ àti nẹ́tíwọ́ọ̀kì",
+    "• Ìwò méje tí ó ti ṣetán, àti gálárì tí ó ń fi gbogbo widget hàn bí yóò ṣe rí",
+    "• Ọ̀pọ̀ àwòrán àti àtòkọ nínú widget kọ̀ọ̀kan, àkọsílẹ̀ ní ojú-ìbòjú kíkún, kàlẹ́ńdà oṣù tuntun",
+    "• Ìhà ìmọ́lẹ̀ àti ìhà òkùnkùn fún ọ̀nà ìrísí kọ̀ọ̀kan",
+    "• Iṣẹ́ díẹ̀ fún kọ̀ǹpútà rẹ, àti ọ̀pọ̀ àtúnṣe"
+  ],
   "description": [
     "Themia ń gbé àwọn wíjẹ́ẹ̀tì sórí ojú-iṣẹ́ gan-an: sórí àwòrán ẹ̀yìn rẹ, lẹ́yìn àwọn fèrèsé rẹ. Wọ́n máa ń wà nítòsí nígbà gbogbo, ìwòran kan péré, wọn kì í sì í dí ọ lọ́nà. Kò sí fèrèsé tí o máa ṣí, kò sí àmì nínú tray, ojú-iṣẹ́ rẹ nìkan pẹ̀lú ohun tí o fẹ́ rí lórí rẹ̀.",
     "",

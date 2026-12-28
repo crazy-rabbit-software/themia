@@ -2,6 +2,15 @@
   "language": "tr",
   "title": "Themia 2",
   "shortDescription": "Windows masaüstünüzde yaşayan widget'lar: saat, hava durumu, takvim, e-posta, görevler, sistem göstergeleri, dosyalar ve fazlası, duvar kâğıdınızda, pencerelerin arkasında. Kendi panellerinizde birleşen 140'den fazla widget. Ücretsiz başlayın, reklam yok, hesap yok.",
+  "releaseNotes": [
+    "Themia 2 geldi:",
+    "• Neredeyse her widget için yeni düzenler: çubuklar, göstergeler, tablolar, fiyat ve saat gösteren grafikler",
+    "• Masaüstü simgeleri, çerçeveler ve sürücüler, cihazlar, ağlar için canlı kutucuklar",
+    "• Yedi hazır görünüm ve her widget’ı nasıl görünecekse öyle gösteren bir galeri",
+    "• Widget başına birden çok çizim ve liste, tam ekran notlar, yeni bir aylık takvim",
+    "• Her stilin açık ve koyu bir yüzü",
+    "• Bilgisayarınız için daha az iş ve pek çok düzeltme"
+  ],
   "description": [
     "Themia, widget'ları doğrudan masaüstüne yerleştirir: duvar kâğıdınıza, pencerelerinizin arkasına. Her zaman bir bakış uzağınızdadırlar ve asla yolunuza çıkmazlar. Açılacak bir pencere ya da bildirim alanında bir simge yok; yalnızca masaüstünüz ve üzerinde görmek istedikleriniz var.",
     "",

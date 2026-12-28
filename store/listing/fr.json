@@ -2,6 +2,15 @@
   "language": "fr",
   "title": "Themia 2",
   "shortDescription": "Des widgets qui vivent sur ton bureau Windows : horloge, météo, calendrier, mails, tâches, système, fichiers et plus, sur ton fond d’écran et derrière tes fenêtres. Plus de 140 widgets qui forment tes propres panneaux. Gratuit pour commencer, sans pub, sans compte.",
+  "releaseNotes": [
+    "Themia 2 est là :",
+    "• De nouvelles dispositions pour presque tous les widgets : barres, jauges, tableaux, graphiques avec prix et heures",
+    "• Icônes du bureau, cadres et vignettes dynamiques pour les lecteurs, les appareils et les réseaux",
+    "• Sept vues prêtes à l’emploi, et une galerie qui montre chaque widget tel qu’il sera",
+    "• Plusieurs dessins et listes par widget, notes en plein écran, nouveau calendrier mensuel",
+    "• Une version claire et une version sombre de chaque style",
+    "• Moins de travail pour ton PC, et de nombreuses corrections"
+  ],
   "description": [
     "Themia pose les widgets sur le bureau lui-même : sur ton fond d’écran, derrière tes fenêtres. Toujours à portée de regard, jamais dans le chemin. Pas de fenêtre à ouvrir, pas d’icône dans la zone de notification, juste ton bureau avec ce que tu veux y voir.",
     "",

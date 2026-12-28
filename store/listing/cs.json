@@ -2,6 +2,15 @@
   "language": "cs",
   "title": "Themia 2",
   "shortDescription": "Widgety, které žijí na tvé ploše Windows: hodiny, počasí, kalendář, pošta, úkoly, systémové ukazatele, soubory a další, přímo na tapetě a za okny. Přes 140 widgetů, které se spojí do vlastních panelů. Zdarma na začátek, bez reklam, bez účtu.",
+  "releaseNotes": [
+    "Themia 2 je tady:",
+    "• Nová rozvržení pro téměř každý widget: pruhy, ukazatele, tabulky, grafy s cenami a časy",
+    "• Ikony plochy, ohrádky a živé dlaždice pro jednotky, zařízení a sítě",
+    "• Sedm hotových pohledů a galerie, která ukáže každý widget tak, jak bude vypadat",
+    "• Více kreseb a seznamů v jednom widgetu, poznámky na celou obrazovku, nový měsíční kalendář",
+    "• Světlá i tmavá podoba každého stylu",
+    "• Méně práce pro počítač a mnoho oprav"
+  ],
   "description": [
     "Themia dává widgety přímo na plochu: na tapetu, za tvá okna. Máš je vždy na dosah pohledu a nikdy nepřekáží. Žádné okno k otevírání, žádná ikona v oznamovací oblasti, jen tvoje plocha s tím, co na ní chceš vidět.",
     "",

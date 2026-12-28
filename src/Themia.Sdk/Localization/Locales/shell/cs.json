@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "Nenalezeno",
   "shell.license.developerBuild": "Vývojářské sestavení",
   "shell.license.checking": "Kontroluje se tvoje licence…",
+  "shell.license.freeTitle": "Themia Free",
   "shell.license.developerDetail": "Není nainstalováno z Microsoft Storu, takže není žádná licence ke kontrole a nic není omezené.",
   "shell.license.tab": "Licence",
   "shell.license.unlimited": "{count} · Neomezeně",

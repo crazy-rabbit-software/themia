@@ -195,6 +195,14 @@ public sealed class LicensingTests
     }
 
     [Fact]
+    public void S3570_the_free_plan_is_named_in_the_users_language()
+    {
+        var status = new LicenseStatus(LicenseTier.Free, LicenseBasis.StoreFree);
+        Assert.Equal("Themia Free", LicenseText.Title(Locale.En, status));
+        Assert.Equal("Themia (Kostenlos)", LicenseText.Title(Locale.De, status));
+    }
+
+    [Fact]
     public void S1068_every_state_and_outcome_has_words()
     {
         foreach (var basis in Enum.GetValues<LicenseBasis>())

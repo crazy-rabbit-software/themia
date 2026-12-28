@@ -2,6 +2,15 @@
   "language": "es",
   "title": "Themia 2",
   "shortDescription": "Widgets que viven en tu escritorio de Windows: reloj, tiempo, calendario, correo, tareas, sistema, archivos y más, sobre tu fondo de pantalla y detrás de tus ventanas. Más de 140 widgets que forman tus propios paneles. Gratis para empezar, sin anuncios, sin cuenta.",
+  "releaseNotes": [
+    "Ya está aquí Themia 2:",
+    "• Nuevos diseños para casi todos los widgets: barras, indicadores, tablas, gráficos con precios y horas",
+    "• Iconos del escritorio, marcos y mosaicos en vivo para unidades, dispositivos y redes",
+    "• Siete vistas ya preparadas y una galería que muestra cada widget tal como se verá",
+    "• Varios dibujos y listas por widget, notas a pantalla completa, un nuevo calendario mensual",
+    "• Una versión clara y otra oscura de cada estilo",
+    "• Menos trabajo para tu PC y muchas correcciones"
+  ],
   "description": [
     "Themia pone los widgets en el propio escritorio: sobre tu fondo de pantalla, detrás de tus ventanas. Siempre a un vistazo y nunca en medio. No hay ventana que abrir ni icono en la bandeja, solo tu escritorio con lo que quieres ver en él.",
     "",

@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "కనుగొనబడలేదు",
   "shell.license.developerBuild": "డెవలపర్ బిల్డ్",
   "shell.license.checking": "మీ లైసెన్స్‌ను తనిఖీ చేస్తోంది…",
+  "shell.license.freeTitle": "Themia (ఉచితం)",
   "shell.license.developerDetail": "Microsoft Store నుండి ఇన్‌స్టాల్ చేయబడలేదు, కాబట్టి తనిఖీ చేయడానికి లైసెన్స్ లేదు మరియు ఏదీ పరిమితం కాదు.",
   "shell.license.tab": "లైసెన్స్",
   "shell.license.unlimited": "{count} · అపరిమితం",

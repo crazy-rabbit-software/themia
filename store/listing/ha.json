@@ -2,6 +2,15 @@
   "language": "ha-latn",
   "title": "Themia 2",
   "shortDescription": "Widget da ke zaune a kan teburin Windows ɗinka: agogo, yanayi, kalanda, imel, ayyuka, ma'aunin tsarin kwamfuta, fayiloli da ƙari, a kan hoton bango da bayan tagogi. Fiye da widget 140 da ke haɗuwa su zama naka panel. Fara kyauta, babu talla, babu asusu.",
+  "releaseNotes": [
+    "Themia 2 ya iso:",
+    "• Sababbin tsare-tsare don kusan kowane widget: sanduna, ma'aunai, teburori, zane-zane masu farashi da lokaci",
+    "• Gumakan tebur, shingaye da tayal masu rai don faifai, na'urori da hanyoyin sadarwa",
+    "• Duba bakwai da aka shirya, da gidan hotuna da ke nuna kowane widget yadda zai kasance",
+    "• Zane da jerin abubuwa da yawa a kowane widget, bayanan kula a cikakken allo, sabuwar kalandar wata",
+    "• Kowane salo yana da fuska mai haske da mai duhu",
+    "• Ƙarancin aiki ga kwamfutarka, da gyare-gyare da yawa"
+  ],
   "description": [
     "Themia tana sanya widget a kan tebur ɗin kansa: a kan hoton bangonka, a bayan tagoginka. Kullum suna nan kusa, kallo ɗaya kawai, kuma ba sa taɓa tare maka hanya. Babu taga da za ka buɗe, babu gunki a cikin tire, sai teburinka kawai da abin da kake so ka gani a kansa.",
     "",

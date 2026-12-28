@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "கிடைக்கவில்லை",
   "shell.license.developerBuild": "டெவலப்பர் பில்ட்",
   "shell.license.checking": "உங்கள் உரிமத்தைச் சரிபார்க்கிறது…",
+  "shell.license.freeTitle": "Themia (இலவசம்)",
   "shell.license.developerDetail": "Microsoft Store இலிருந்து நிறுவப்படவில்லை, எனவே சரிபார்க்க உரிமம் இல்லை, எதுவும் வரம்பிடப்படவில்லை.",
   "shell.license.tab": "உரிமம்",
   "shell.license.unlimited": "{count} · வரம்பற்றது",

@@ -2,6 +2,15 @@
   "language": "pl",
   "title": "Themia 2",
   "shortDescription": "Widżety, które mieszkają na pulpicie Windows: zegar, pogoda, kalendarz, poczta, zadania, wskaźniki systemu, pliki i więcej, na tapecie i za oknami. Ponad 140 widżetów, które łączą się we własne panele. Za darmo na start, bez reklam, bez konta.",
+  "releaseNotes": [
+    "Themia 2 już jest:",
+    "• Nowe układy niemal każdego widżetu: paski, wskaźniki, tabele, wykresy z cenami i godzinami",
+    "• Ikony pulpitu, ramki i dynamiczne kafelki dla dysków, urządzeń i sieci",
+    "• Siedem gotowych widoków i galeria, która pokazuje każdy widżet tak, jak będzie wyglądał",
+    "• Wiele rysunków i list w jednym widżecie, notatki na pełnym ekranie, nowy kalendarz miesięczny",
+    "• Jasna i ciemna odsłona każdego stylu",
+    "• Mniej pracy dla komputera i wiele poprawek"
+  ],
   "description": [
     "Themia umieszcza widżety na samym pulpicie: na tapecie, za twoimi oknami. Zawsze masz je w zasięgu wzroku i nigdy nie przeszkadzają. Żadnego okna do otwierania, żadnej ikony w zasobniku, tylko twój pulpit z tym, co chcesz na nim widzieć.",
     "",

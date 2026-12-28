@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "Nicht gefunden",
   "shell.license.developerBuild": "Entwicklerversion",
   "shell.license.checking": "Lizenz wird geprüft…",
+  "shell.license.freeTitle": "Themia (Kostenlos)",
   "shell.license.developerDetail": "Nicht aus dem Microsoft Store installiert. Es gibt keine Lizenz zu prüfen, und nichts ist eingeschränkt.",
   "shell.license.tab": "Lizenz",
   "shell.license.unlimited": "{count} · Unbegrenzt",

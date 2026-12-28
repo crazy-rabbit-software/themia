@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "አልተገኘም",
   "shell.license.developerBuild": "የገንቢ ግንባታ",
   "shell.license.checking": "ፈቃድዎን በማረጋገጥ ላይ…",
+  "shell.license.freeTitle": "Themia (ነጻ)",
   "shell.license.developerDetail": "ከMicrosoft Store አልተጫነም፣ ስለዚህ የሚረጋገጥ ፈቃድ የለም፣ ምንም አይገደብም።",
   "shell.license.tab": "ፈቃድ",
   "shell.license.unlimited": "{count} · ያልተገደበ",

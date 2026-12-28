@@ -15,6 +15,7 @@
   "shell.fetch.notFound": "未找到",
   "shell.license.developerBuild": "开发者版本",
   "shell.license.checking": "正在检查许可证…",
+  "shell.license.freeTitle": "Themia 免费版",
   "shell.license.developerDetail": "并非从 Microsoft Store 安装，因此无需检查许可证，也没有任何限制。",
   "shell.license.tab": "许可证",
   "shell.license.unlimited": "{count} · 无限制",
