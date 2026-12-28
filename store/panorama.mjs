@@ -137,7 +137,7 @@ export const frames = [
         // In the open middle of the wallpaper, beside what they name.
         bubbles: [
           { on: "myDay-meeting", at: [1, 0.5], to: [780, 470] },
-          { on: "planner", at: [0, 0.6], to: [880, 660] },
+          { on: "week", at: [0, 0.6], to: [880, 660] },
           { on: "email", at: [0, 0.4], to: [1120, 860] },
         ],
       },
@@ -161,7 +161,7 @@ export const frames = [
         { glyph: "", piece: ["accounts", "contacts"], from: [["Microsoft 365", "microsoft"], ["Outlook.com", "microsoftoutlook"], ["iCloud", "icloud"], ["CardDAV", "contacts"]] },
       ],
     },
-    cards: [across(["more-c", "year"], 300, 300, 4), across(group("more-b", "battery"), 300, 700, -4)],
+    cards: [across(["more-c", "year"], 300, 300, 4), across(["more-b", "battery"], 300, 700, -4)],
   },
   {
     shot: "pc",
@@ -170,7 +170,7 @@ export const frames = [
         screen: "pc",
         ...screen,
         bubbles: [
-          { on: "batteryHistory", at: [0, 0.5], to: [1150, 846] },
+          { on: "battery", at: [0, 0.5], to: [1150, 846] },
           { on: "processes", at: [0, 0.5], to: [590, 372] },
           { on: "network", at: [0, 0.5], to: [590, 520] },
         ],

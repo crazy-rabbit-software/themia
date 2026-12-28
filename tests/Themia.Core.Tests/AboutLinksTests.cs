@@ -20,6 +20,6 @@ public sealed class AboutLinksTests
     [Fact]
     public void S1072_support_is_a_mail_to_the_support_address()
     {
-        Assert.Equal("mailto:support@themia.app", AboutLinks.Support.OriginalString);
+        Assert.Equal("mailto:support@lometics.com", AboutLinks.Support.OriginalString);
     }
 }

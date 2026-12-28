@@ -9,7 +9,7 @@ namespace Themia.Core.Settings;
 public static class AboutLinks
 {
     /// <summary>The support mailbox, as About shows it.</summary>
-    public const string SupportAddress = "support@themia.app";
+    public const string SupportAddress = "support@lometics.com";
 
     /// <summary>A mail to <see cref="SupportAddress"/>.</summary>
     public static Uri Support { get; } = new("mailto:" + SupportAddress);

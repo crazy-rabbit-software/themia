@@ -2,7 +2,7 @@
 
 Thanks for helping make Themia better. Every contribution, from a bug report to a pull request,
 earns a free Themia Pro licence: mention it in your issue or pull request, or email
-support@themia.app with a link.
+support@lometics.com with a link.
 
 ## Issues
 
@@ -10,7 +10,7 @@ Use the issue forms for bug reports, feature requests and widget ideas. Include 
 Windows versions and what you did right before the problem. For a bug, the log file
 (`%LOCALAPPDATA%\Themia\logs\themia.log`) is the best attachment; read it before you paste it.
 
-Report security problems privately to themia@nathaniel-walser.com, not in a public issue.
+Report security problems privately to support@lometics.com, not in a public issue.
 
 ## Building from source
 

@@ -18,7 +18,7 @@ steps around it (reservation, identity, the Pro add-on, building the package) ar
 - **Category:** Personalization. (Secondary, if offered: Productivity.)
 - **Privacy policy URL:** `https://lometics.com/en/legal/privacy/`
 - **Website:** `https://themia.app`
-- **Support contact:** `support@themia.app`
+- **Support contact:** `support@lometics.com`
 - **Product declarations:**
   - "This app has been tested to meet accessibility guidelines": **leave unticked** unless an
     accessibility pass has been done.

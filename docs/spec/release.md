@@ -92,7 +92,7 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   that was the answer and there are folders), open Installed apps. After Cancel there is no step.
 - **[S-1072]** ⚙ › General › About, under Lometics, links what the Store listing gives too ([S-3580]): the privacy policy
   (`lometics.com/de/legal/privacy/` for a German interface, `/en/` otherwise: the two it is written
-  in) and the support mailbox `support@themia.app` (`AboutLinks`).
+  in) and the support mailbox `support@lometics.com` (`AboutLinks`).
 - **[S-1073]** The package declares every interface language ([S-1100]) as a manifest `Resource`
   with the Store's code for it (`zh` is `zh-Hans`, `pt` is `pt-BR`, as the translation is
   Brazilian), so the listing shows them; English (`en-US`) is first, the default. A language whose
