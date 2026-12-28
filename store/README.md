@@ -86,3 +86,7 @@ widgets). They keep the pictures' rules, and `./store/capture.ps1` draws them wi
   pages, a callout for every bubble and widgets from lying on each other.
 - **The Store's import:** export the listings from Partner Center (Store listings › Export listings),
   run `node store/fill-csv.mjs <exported.csv>`, import the folder `store/out/import/themia-store`.
+  All languages at once hung at "Importing" (2.0.0); about five at a time, each with its CSV columns and
+  pictures, went through in a minute or two. Check the order of the pictures afterwards: a first import can
+  mix them, and importing again keeps each `DesktopScreenshot<n>` row in the place it got. To put them right,
+  write picture and caption *k* into the row that shows at place *k*, and import that language again.
