@@ -1071,11 +1071,11 @@ internal sealed partial class AppHost : IDesktopDesk
 
     /// <summary>
     /// [S-20220] What letting the desktop's drag go at <paramref name="dip"/> of <paramref name="target"/> would give: the icons it
-    /// moves there by id, and the held one; null when it is another view's (its icons are not drawn there) or moves nothing.
+    /// moves there by id, the held one, and whether they are of the view shown there (another view's are not drawn there); null when it moves nothing.
     /// </summary>
-    internal (IReadOnlyDictionary<string, FracRect> Landed, string Held)? DeskDragLanding(DesktopWindow target, Point dip)
-        => DeskDragSpots(target, dip) is { } at && ReferenceEquals(at.From, at.To)
-            ? (Enumerable.Range(0, at.Moving.Count).ToDictionary(i => at.Moving[i].Id, i => at.Spots[i], StringComparer.Ordinal), at.Moving[at.Held].Id)
+    internal (IReadOnlyDictionary<string, FracRect> Landed, string Held, bool Here)? DeskDragLanding(DesktopWindow target, Point dip)
+        => DeskDragSpots(target, dip) is { } at
+            ? (Enumerable.Range(0, at.Moving.Count).ToDictionary(i => at.Moving[i].Id, i => at.Spots[i], StringComparer.Ordinal), at.Moving[at.Held].Id, ReferenceEquals(at.From, at.To))
             : null;
 
     /// <summary>[S-5546] [S-13041] Where the running drag's icons land at <paramref name="dip"/> of <paramref name="target"/>: one computation for the drop and what is shown before it.</summary>

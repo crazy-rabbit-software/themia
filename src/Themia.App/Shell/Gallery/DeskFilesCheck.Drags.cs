@@ -4,6 +4,7 @@ using Themia.App.Interop;
 using Themia.App.Services.Files;
 using Themia.Core.Files;
 using Themia.Core.Localization;
+using Themia.Core.Model;
 using Themia.Sdk.WinUI;
 using Windows.Foundation;
 using Windows.System;
@@ -17,12 +18,48 @@ internal static partial class DeskFilesCheck
     {
         for (var on = 0; on < desk.Surfaces.Count; on++)
         {
+            await NeighboursAsync(desk, on).ConfigureAwait(true);
             await RightDropsAsync(desk, on).ConfigureAwait(true);
         }
 
         await HereDropsAsync(desk).ConfigureAwait(true);
         await OntoIconsAsync(desk).ConfigureAwait(true);
         await FenceShortcutsAsync(desk).ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// [S-24780] The widgets and icons near where a drag of the desktop's own icons lands show their corners, as in a move: the drag a
+    /// move becomes once it passed over a folder or left the desktop, and a move aimed at this display from another.
+    /// </summary>
+    private static async Task NeighboursAsync(Desk desk, int on)
+    {
+        var report = desk.Report;
+        var display = $"display {on + 1}: ";
+        var surface = desk.Surfaces[on];
+        var fence = surface.CardFor(desk.Fence)!;
+        var held = desk.Card("Notes.txt", on);
+        var (box, icon) = (surface.Layout.Find(desk.Fence)!.Rect, desk.RectOf("Notes.txt", on)!.Value);
+        var beside = (X: box.X - (icon.W * 0.6), Y: box.Y + (box.H / 2));
+
+        await DragAsync(desk, on, "Notes.txt", 0.3, 0.8).ConfigureAwait(true);
+        report.Expect(fence.CornersForCheck == 0, $"{display}dragged far from the fence, it shows no corners ({fence.CornersForCheck:0.00}) [S-24780]");
+        desk.Host.RightDragOver(surface, Screen(desk, on, beside.X, beside.Y), SurfaceDrops.KeyRightButton);
+        report.Expect(fence.CornersForCheck > 0.3, $"{display}dragged beside the fence, it shows its corners ({fence.CornersForCheck:0.00}) [S-24780]");
+        report.Expect(held.CornersForCheck == 0, $"{display}the icon left where it stands shows none ({held.CornersForCheck:0.00}) [S-24780]");
+        await RenderHarness.SaveAsync(surface.DebugRoot, Path.Combine(desk.Folder, "..", "..", $"neighbours-{on + 1}.png"), Scope).ConfigureAwait(true);
+        desk.Host.RightDragOver(surface, Screen(desk, on, 0.3, 0.8), SurfaceDrops.KeyRightButton);
+        report.Expect(fence.CornersForCheck == 0, $"{display}dragged away again, its corners are gone ({fence.CornersForCheck:0.00}) [S-24780]");
+        desk.Host.RightDragOver(surface, Screen(desk, on, beside.X, beside.Y), SurfaceDrops.KeyRightButton);
+        await Desk.PressAsync(VirtualKey.Escape).ConfigureAwait(true);
+        report.Expect(fence.CornersForCheck == 0, $"{display}the drag given up, its corners are gone ({fence.CornersForCheck:0.00}) [S-24780]");
+        held.CheckRightRelease();
+        await Desk.TurnsAsync().ConfigureAwait(true);
+
+        var id = held.Model.Id;
+        surface.AimAt(Screen(desk, on, beside.X, beside.Y), PlacementPayload.FromView(surface.Layout, [id], PlacementMode.Move, id)!);
+        report.Expect(fence.CornersForCheck > 0.3, $"{display}a move aimed here from another display, beside the fence: it shows its corners ({fence.CornersForCheck:0.00}) [S-24780]");
+        surface.HideGhost();
+        report.Expect(fence.CornersForCheck == 0, $"{display}the move elsewhere again, its corners are gone ({fence.CornersForCheck:0.00}) [S-24780]");
     }
 
     /// <summary>[S-23881] Copy here, Move here, Create shortcuts here, Cancel and Escape, on empty desktop and over the fence.</summary>

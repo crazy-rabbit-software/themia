@@ -1328,6 +1328,11 @@ card: its items open, each by its own click ([S-2005]).
   lands or the move becomes the shell's drag. Tests
   `DesktopGridTests.S11881_`; `--render drag` draws it (`drag-move-*`: an icon moving, the cards near where
   it lands by their distance; `drag-groupmove-*`: several icons moving).
+- **[S-24780]** **Every way an icon moves shows them** (a report, 2026-12-29: sometimes no corners). The shell's own drag, which a move
+  becomes once it passed over a folder, a program or an app's window ([S-13026]), shows the local grid where the icons would land
+  and the corners near it as the move did, over a fence and on free desktop, on every display; so does a move aimed at another
+  display. What stands at home while it is dragged shows none. A card whose marks are built after it got its size lays them out at once.
+  Check: `--check desk-files <out> --part drags`.
 - **[S-11889]** **Desktop icons show the corners where placing is going on** (owner, 2026-11-15: "the desktop
   icons should also show the corners"; 2026-11-16: "when highlighting a folder it should not show the corners"): an
   icon draws the same corner marks as a widget round its grid box (its cell, [S-11875]) and over its highlight in

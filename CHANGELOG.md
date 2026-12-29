@@ -9,6 +9,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+### Fixed
+
+- Moving a desktop icon always shows the corners of the icons and widgets near it, also after it passed over a folder or went to another monitor.
+
 ## [2.1.1] - 2026-12-29
 
 Desktop icons that always open, and clear help when buying Themia Pro.

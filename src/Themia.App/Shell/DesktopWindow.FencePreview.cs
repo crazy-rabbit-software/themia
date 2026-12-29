@@ -227,7 +227,8 @@ internal sealed partial class DesktopWindow
     /// <summary>
     /// [S-20220] The shell's drag of the desktop's icons ([S-11878]: a move that left the desktop, or passed over a free folder)
     /// back over a fence at <paramref name="at"/>: the fence makes room as for a move, the icons their ghosts on the cells they
-    /// would take. Over anything else, or null, the icons stand at home as ever during that drag ([S-13026]).
+    /// would take. Over anything else, or null, the icons stand at home as ever during that drag ([S-13026]), [S-24780] with the
+    /// local grid where they would land and the corners of what is near it, as in a move.
     /// </summary>
     private void ShowDeskDrag(Windows.Foundation.Point? at)
     {
@@ -245,7 +246,7 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        if (landing is { } over && _host.FencePreview(this, over.Landed, over.Held, pointer)?.Target is not null)
+        if (landing is { Here: true } over && _host.FencePreview(this, over.Landed, over.Held, pointer)?.Target is not null)
         {
             var cards = _cards.Where(c => over.Landed.ContainsKey(c.Model.Id)).ToList();
             _draggedAt = over.Landed[over.Held];
@@ -259,14 +260,40 @@ internal sealed partial class DesktopWindow
             }
 
             PreviewFences(cards, over.Landed, over.Held, pointer);
+            ShowDeskLanding(
+                BlockGeometry.Bounds([.. cards.Where(c => _fencing?.Hidden.Contains(c.Model.Id) != true).Select(c => c.LiveRect)]),
+                cards,
+                atHome: false);
             return;
         }
 
-        if (_dragged.Count == 0)
+        if (_dragged.Count > 0)
         {
-            return;
+            StandDragged();
         }
 
+        ShowDeskLanding(
+            landing is { } free ? BlockGeometry.Bounds([.. free.Landed.Values]) : null,
+            landing is { Here: true } own ? [.. _cards.Where(c => own.Landed.ContainsKey(c.Model.Id))] : [],
+            atHome: true);
+    }
+
+    /// <summary>Where the local grid of the shell's drag stands; null while it shows none.</summary>
+    private FracRect? _deskLanding;
+
+    /// <summary>[S-24780] The local grid at <paramref name="target"/> with the corners of what is near it, for the shell's drag; null takes away what it showed.</summary>
+    private void ShowDeskLanding(FracRect? target, IReadOnlyCollection<WidgetCard> held, bool atHome)
+    {
+        if (target != _deskLanding)
+        {
+            _deskLanding = target;
+            ShowLocalGrid(target, held, atHome);
+        }
+    }
+
+    /// <summary>[S-20220] The dragged icons a fence showed stand at home again.</summary>
+    private void StandDragged()
+    {
         var back = _cards.Where(c => _dragged.Contains(c.Model.Id)).ToList();
         PreviewFences(back, null, null);
         EndDeskDrag();
@@ -292,6 +319,7 @@ internal sealed partial class DesktopWindow
             ApplyPaintOrder(Layout);
         }
 
+        ShowDeskLanding(null, [], atHome: true);
         EndFencing();
     }
 

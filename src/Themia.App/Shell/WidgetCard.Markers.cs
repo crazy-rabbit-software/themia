@@ -167,10 +167,9 @@ internal sealed partial class WidgetCard
         SizeChanged += (_, _) => LayoutMarkers();
         Loaded += (_, _) => WatchScale(XamlRoot);
         Unloaded += (_, _) => WatchScale(null);
-        if (IsLoaded)
-        {
-            WatchScale(XamlRoot);
-        }
+
+        // Built with the card already sized: neither event may come again before they show.
+        WatchScale(IsLoaded ? XamlRoot : null);
 
         // The plates stand where the card stands and show when its grips do.
         RegisterPropertyChangedCallback(Canvas.LeftProperty, (_, _) => FollowPlates());
@@ -406,6 +405,9 @@ internal sealed partial class WidgetCard
 #if DEBUG
     /// <summary>[S-23588] A debug check's reading: how strongly this card's marks are drawn.</summary>
     internal double MarksStrengthForCheck => _markersShown ? _marksStrength : 0;
+
+    /// <summary>[S-24780] A debug check's reading: how strongly this card's corners are drawn on the surface now, in edit mode or outside it; none while they have no size.</summary>
+    internal double CornersForCheck => MarkerInks.Parent is not null && MarkerInks.Visibility == Visibility.Visible && _markersLaidOut.Width > 0 ? MarkerInks.Opacity : 0;
 
     /// <summary>[S-24582] A debug check's reading: whether this card shows its corners without its edge bars.</summary>
     internal bool CornersAloneForCheck => _cornersAlone;

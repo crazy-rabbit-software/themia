@@ -399,15 +399,11 @@ internal sealed partial class DesktopWindow
     private void ShowLanding(MoveSession move, bool away)
     {
         var target = !away ? BlockGeometry.Bounds([.. move.Cards.Where(c => _fencing?.Hidden.Contains(c.Card.Model.Id) != true).Select(c => c.Card.LiveRect)]) : (FracRect?)null;
-        ShowLocalGrid(target);
+        ShowLocalGrid(target, [.. move.Cards.Select(c => c.Card)]);
         if (target is null)
         {
             MarkNear(null);
         }
-
-        DragProfile.Lap(DragStage.LocalGrid);
-        ShowMoveBorders(EditMode ? null : target, move);
-        DragProfile.Lap(DragStage.Marks);
     }
 
     /// <summary>
@@ -482,16 +478,17 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>
-    /// [S-11881] While a block moves on the locked desktop: the moving cards' corner marks, and the marks of the
+    /// [S-11881] While a block moves on the locked desktop: the marks of the cards it holds, and the marks of the
     /// cards near where it lands fading as the local grid does (<see cref="LocalGrid.Borders"/>); none with null.
+    /// <paramref name="atHome"/>: what is held stands where it was ([S-24780]) and shows none.
     /// </summary>
-    private void ShowMoveBorders(FracRect? target, MoveSession move)
+    private void ShowMoveBorders(FracRect? target, IReadOnlyCollection<WidgetCard> held, bool atHome)
     {
-        var moving = move.Cards.Select(c => c.Card).ToHashSet();
+        var moving = held.ToHashSet();
         var borders = target is { } box
             ? LocalGrid.Borders(
                 box,
-                moving.Select(c => c.Model.Id),
+                atHome ? [] : moving.Select(c => c.Model.Id),
                 _cards.Where(c => !moving.Contains(c) && c.Visibility == Visibility.Visible && c.IsShown(EditMode)).Select(c => (c.Model.Id, c.LiveRect)),
                 Metrics)
             : new Dictionary<string, double>(StringComparer.Ordinal);
@@ -568,7 +565,6 @@ internal sealed partial class DesktopWindow
         _host.EndHandOffPreview();
         ShowIconDrop(false);
         ShowLocalGrid(null);
-        ShowMoveBorders(null, move);
         HoldOver(null);
         PreviewFences([.. move.Cards.Select(c => c.Card)], null, null);
         foreach (var (moving, _) in move.Cards)
@@ -640,7 +636,6 @@ internal sealed partial class DesktopWindow
         _host.EndHandOffPreview();
         ShowIconDrop(false);
         ShowLocalGrid(null);
-        ShowMoveBorders(null, move);
         foreach (var (moving, _) in move.Cards)
         {
             moving.SetLeaving(false);

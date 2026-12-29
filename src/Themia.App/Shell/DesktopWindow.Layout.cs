@@ -620,12 +620,16 @@ internal sealed partial class DesktopWindow
     /// [S-11874] The local grid round <paramref name="target"/> while a block moves or is resized, on the locked desktop and in edit
     /// mode alike ([S-23581]: its whole grid is away then), or faded out with null.
     /// </summary>
-    private void ShowLocalGrid(FracRect? target)
+    private void ShowLocalGrid(FracRect? target, IReadOnlyCollection<WidgetCard>? held = null, bool atHome = false)
     {
         _localGrid.Show(target, Metrics.Local(), RasterScale);
+        DragProfile.Lap(DragStage.LocalGrid);
         if (EditMode && target is { } box)
         {
             MarkNear(box);
         }
+
+        ShowMoveBorders(EditMode ? null : target, held ?? [], atHome);
+        DragProfile.Lap(DragStage.Marks);
     }
 }
