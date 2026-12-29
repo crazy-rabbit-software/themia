@@ -351,9 +351,13 @@ public static class LicenseText
     /// is never said as "Free".
     /// </summary>
     public static string Restored(LicenseStatus status, StoreAnswer answer, StoreApp app)
-        => answer != StoreAnswer.Unavailable
+        => !Unanswered(status, answer, app)
             ? status.Tier == LicenseTier.Free ? Str.Shell_License_RestoreNone.Text() : Title(status)
             : Purchase(PurchaseRules.Refuses(app) ?? PurchaseOutcome.NetworkError);
+
+    /// <summary>Whether the Store could not say: it did not answer, or "none" came with no Store app to be signed in to.</summary>
+    internal static bool Unanswered(LicenseStatus status, StoreAnswer answer, StoreApp app)
+        => answer == StoreAnswer.Unavailable || (status.Tier == LicenseTier.Free && PurchaseRules.Refuses(app) is not null);
 
     public static string Purchase(Locale locale, PurchaseOutcome outcome) => Strings.Get(locale, outcome switch
     {

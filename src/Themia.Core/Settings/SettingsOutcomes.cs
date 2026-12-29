@@ -26,7 +26,7 @@ public sealed record MenuOutcome(string Text, bool Busy = false, bool Failed = f
     /// <summary>[S-24777] How "Restore purchases" ended, with what helps.</summary>
     public static MenuOutcome Restored(LicenseStatus status, StoreAnswer answer, StoreApp app)
     {
-        var unanswered = answer == StoreAnswer.Unavailable;
+        var unanswered = LicenseText.Unanswered(status, answer, app);
         return new(LicenseText.Restored(status, answer, app), Failed: unanswered)
         {
             Helps = !unanswered && status.Tier != LicenseTier.Free ? []

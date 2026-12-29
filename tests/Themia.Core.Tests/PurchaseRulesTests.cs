@@ -98,6 +98,12 @@ public sealed class PurchaseRulesTests
             Assert.Equal(LicenseText.Purchase(PurchaseOutcome.NetworkError), unanswered.Text);
         }
 
-        Assert.Equal(LicenseText.Purchase(PurchaseOutcome.StoreMissing), MenuOutcome.Restored(free, StoreAnswer.Unavailable, StoreApp.Missing).Text);
+        foreach (var answer in new[] { StoreAnswer.Unavailable, StoreAnswer.NotOwned })
+        {
+            var missing = MenuOutcome.Restored(free, answer, StoreApp.Missing);
+            Assert.Equal(LicenseText.Purchase(PurchaseOutcome.StoreMissing), missing.Text);
+            Assert.True(missing.Failed);
+            Assert.DoesNotContain(PurchaseHelp.OpenStore, missing.Helps);
+        }
     }
 }
