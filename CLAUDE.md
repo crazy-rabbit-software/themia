@@ -160,7 +160,7 @@ One line each; the long form is in `docs/CONVENTIONS.md` under the same subject.
 3. UI work: rendered through `--render editbar`, `--render widget` (and the other render commands) and looked at. Widget layout is
    checked at its min, natural and max on the showcase views (`--render showcase-views`) on the live desktop: a manual pass, say so.
    **Any change to a widget, the kit, widget layout or the gap check ends with the widget audit** (the saved workflow
-   `.claude/workflows/widget-audit.js`, args `{repo, out, exe?, kinds?}`): every kind it audits × every owner rule in
+   `.claude/workflows/widget-audit.js`, linked in from the private `lometics/lometics-automation` by its `skills/link.mjs`; args `{repo, out, exe?, kinds?}`): every kind it audits × every owner rule in
    `docs/WIDGET-RULES.md` gets a verdict from a reviewer who did not build the change, failures are re-measured by a
    skeptic, and a critic lists exemptions the owner never granted. Not done until it returns `pass: true`; report its
    verdict, not "looked fine". The rules file is the owner's words only; a check script or SPEC entry that allows less is the bug.

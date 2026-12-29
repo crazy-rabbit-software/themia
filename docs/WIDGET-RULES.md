@@ -4,7 +4,7 @@ The one checklist every widget is judged against. Each rule is the owner's own w
 is a helper's reading of them, and **no exemption exists unless the owner granted it in words** (quote it under the
 rule). A check script, a SPEC entry or a render option that allows less than a rule here is wrong, not the rule.
 
-The widget audit (`.claude/workflows/widget-audit.js`) renders every kind in every state at many sizes, runs the
+The widget audit (`.claude/workflows/widget-audit.js`, from the private `lometics/lometics-automation`) renders every kind in every state at many sizes, runs the
 machine checks, then has independent reviewers judge every kind against **every** rule below and records a
 pass/fail per kind × rule. A widget change is done only when that audit passes.
 

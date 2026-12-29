@@ -21,12 +21,9 @@ store/out/
 .env.*
 
 # ---- Local tooling -------------------------------------------------------------------------
-.claude/*
-# The project's skills are shared; their per-run plans and logs are not.
-!.claude/skills/
-# The project's saved workflows are shared too (the widget audit).
-!.claude/workflows/
-.claude/skills/*/runs/
+# Skills and saved workflows (the widget audit) stand in the private lometics-automation repository,
+# which links them in here (its skills/link.mjs).
+.claude/
 *.log
 # Python's bytecode beside the scripts.
 __pycache__/
