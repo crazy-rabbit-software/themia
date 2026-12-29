@@ -1,7 +1,8 @@
 """
 [S-24782] The renders and checks the release pipeline draws on Windows 10's line: python scripts/windows10-renders.py <Themia.exe> <out>
 
-Each command's output is <out>/<name>.txt; exit 1 when one fails or runs past its time.
+Without `--check desk-files`: a runner's shell refuses some of what it does on any Windows, so it is compared between two of them
+instead (.github/workflows/desk-files.yml). Each command's output is <out>/<name>.txt; exit 1 when one fails or runs past its time.
 """
 
 import subprocess
@@ -23,24 +24,16 @@ RUNS = {
     "desktop-menu": ["--check", "desktop-menu", "{out}/desktop-menu.out.txt"],
     "desktop-items": ["--check", "desktop-items", "{out}/desktop-items.out.txt"],
     "desk-select": ["--check", "desk-select", "{out}/desk-select/out.txt"],
-    "desk-files": ["--check", "desk-files", "{out}/desk-files/out.txt"],
     "display-changes": ["--check", "display-changes", "{out}/display-changes.out.txt"],
 }
-
-# Checks whose windows must have the focus: the runner's own console holds it on the desktop it runs on.
-OWN_DESKTOP = {"desk-files"}
-
 
 def main() -> int:
     exe, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
     failed = []
     for name, args in RUNS.items():
-        for folder in ("desk-select", "desk-files"):
-            (out / folder).mkdir(parents=True, exist_ok=True)
+        (out / "desk-select").mkdir(parents=True, exist_ok=True)
         with open(out / f"{name}.txt", "wb") as log:
             command = [str(exe), *(a.replace("{out}", str(out)) for a in args)]
-            if name in OWN_DESKTOP:
-                command = [sys.executable, str(Path(__file__).with_name("own-desktop.py")), str(out / f"{name}.own.txt"), str(TIMEOUT - 20), *command]
             try:
                 code = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=TIMEOUT).returncode
             except subprocess.TimeoutExpired:

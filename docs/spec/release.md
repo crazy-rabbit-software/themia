@@ -151,7 +151,7 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
 - **[S-24782]** The pipeline tries every package on Windows 10's line too (`windows10` in `release.yml`, on Windows Server 2022, build
   20348, the nearest a runner has): `scripts/windows-check.py` looks up every imported function on that Windows, the package registers,
   Themia starts as a person starts it and is still there with a surface up, and a few renders and checks pass; the pictures stay on
-  the run. It is not Windows 10 itself: its taskbar, menus and shell are Windows 10's, its build is newer.
+  the run. The desktop's file work is compared by hand on two Windows (`desk-files.yml`): a runner's shell refuses some of it on any. It is not Windows 10 itself: its taskbar, menus and shell are Windows 10's, its build is newer.
 - **[S-1081]** A release is a tag `vMajor.Minor.Build` on a commit of `main` whose manifest
   version ([S-1060]) is that version; `.github/workflows/release.yml` does the rest. `test` runs
   both suites whole; `package` builds the Store package (`scripts/package.ps1`) and holds it to
