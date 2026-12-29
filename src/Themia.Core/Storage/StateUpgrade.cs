@@ -217,15 +217,23 @@ internal static class StateUpgrade
         {
             var hex = HexColor.Normalise(Text(holder, was));
             holder.Remove(was);
-            if (HexColor.TryParse(hex, out var r, out var g, out var b))
+            if (OneColour(hex, set, text) is { } pair)
             {
-                var dark = set ?? ReadableColour.OfText(new RgbColor(r, g, b), dark: true) >= ReadableColour.Text != text;
-                holder[now] = Node(ColourPair.None.With(dark, hex));
+                holder[now] = Node(pair);
             }
         }
-
-        static JsonObject Node(ColourPair pair) => new() { ["light"] = pair.Light, ["dark"] = pair.Dark };
     }
+
+    /// <summary>
+    /// [S-24346] The light and the dark side of one colour: it is the side of the mode it was made for (<paramref name="dark"/>), with
+    /// Windows' (null) the side its text reads on, and the other follows it. Null for what is no colour.
+    /// </summary>
+    internal static ColourPair? OneColour(string? colour, bool? dark, bool text)
+        => HexColor.TryParse(colour, out var r, out var g, out var b)
+            ? ColourPair.None.With(dark ?? ReadableColour.OfText(new RgbColor(r, g, b), dark: true) >= ReadableColour.Text != text, HexColor.Normalise(colour))
+            : null;
+
+    internal static JsonObject Node(ColourPair pair) => new() { ["light"] = pair.Light, ["dark"] = pair.Dark };
 
     // ---- The views' geometry ---------------------------------------------------------------------------------------
 
@@ -273,7 +281,7 @@ internal static class StateUpgrade
         notes.Add($"view '{Text(view, "name")}': its {boxes.Count} box(es) put on a grid of {grid.Cols} x {grid.Rows} cells");
     }
 
-    private static JsonObject Cells(int columns, int rows) => new() { ["columns"] = columns, ["rows"] = rows };
+    internal static JsonObject Cells(int columns, int rows) => new() { ["columns"] = columns, ["rows"] = rows };
 
     /// <summary>A box counted from the visible desktop's corner, not the monitor's.</summary>
     private static FracRect FromCorner(FracRect rect, FracRect? area) => area is { } a ? rect with { X = rect.X - a.X, Y = rect.Y - a.Y } : rect;
@@ -301,7 +309,7 @@ internal static class StateUpgrade
     /// lines alone. Where two are as good the one most of the file's views may have been laid on wins, else the more common. A wrong pick
     /// costs less than a cell a box: a view of another screen's grid is shown scaled ([S-20891]).
     /// </summary>
-    private static class GridFinder
+    internal static class GridFinder
     {
         /// <summary>Monitors in physical pixels, the common ones first.</summary>
         private static readonly (int W, int H)[] Panels =
@@ -315,9 +323,9 @@ internal static class StateUpgrade
         private static readonly double[] Scales = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 3, 3.5];
 
         /// <summary>The taskbar's height in DIPs: Windows 11's, and 10's.</summary>
-        private static readonly double[] Taskbars = [48, 40];
+        internal static readonly double[] Taskbars = [48, 40];
 
-        private readonly record struct Screen(double W, double H)
+        internal readonly record struct Screen(double W, double H)
         {
             public GridSpace Grid => new(Math.Max(1, (int)Math.Round(W / 10)), Math.Max(1, (int)Math.Round(H / 10)));
         }
@@ -327,7 +335,7 @@ internal static class StateUpgrade
             public int CompareTo(Score other) => (Icons, Edges, Taskbar).CompareTo((other.Icons, other.Edges, other.Taskbar));
         }
 
-        private static readonly Lazy<IReadOnlyList<Screen>> Known = new(() =>
+        internal static readonly Lazy<IReadOnlyList<Screen>> Known = new(() =>
         [
             .. Panels.SelectMany(p => Scales.Select(s => new Screen(p.W / s, p.H / s))).Where(s => s.W >= 640 && s.H >= 480),
             .. Panels.SelectMany(p => Scales.Select(s => new Screen(p.H / s, p.W / s))).Where(s => s.W >= 480 && s.H >= 640),
@@ -730,16 +738,16 @@ internal static class StateUpgrade
         return config;
     }
 
-    private static JsonArray List(IEnumerable<string> names) => new([.. names.Select(n => (JsonNode?)JsonValue.Create(n))]);
+    internal static JsonArray List(IEnumerable<string> names) => new([.. names.Select(n => (JsonNode?)JsonValue.Create(n))]);
 
-    private static IEnumerable<JsonObject> Objects(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>();
+    internal static IEnumerable<JsonObject> Objects(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>();
 
-    private static string? Text(JsonObject? from, string key)
+    internal static string? Text(JsonObject? from, string key)
         => from?[key] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
 
-    private static bool? Flag(JsonObject from, string key)
+    internal static bool? Flag(JsonObject from, string key)
         => from[key] is JsonValue value && value.TryGetValue<bool>(out var flag) ? flag : null;
 
-    private static double? Number(JsonObject from, string key)
+    internal static double? Number(JsonObject from, string key)
         => from[key] is JsonValue value && value.TryGetValue<double>(out var number) && double.IsFinite(number) ? number : null;
 }
