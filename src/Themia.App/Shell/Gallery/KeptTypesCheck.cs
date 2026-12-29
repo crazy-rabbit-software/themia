@@ -18,7 +18,7 @@ internal static class KeptTypesCheck
         "CalendarDatePicker", "ColorAnimation", "ColorAnimationUsingKeyFrames", "ColorPicker", "CommandBar", "CommandBarFlyoutCommandBar", "DataTemplate",
         "DatePicker", "DoubleAnimationUsingKeyFrames", "FlyoutPresenter", "GridViewItem", "ItemsPresenter", "ListViewItem", "MenuFlyoutPresenter",
         "NumberBox", "ObjectAnimationUsingKeyFrames", "PointAnimation", "ProgressBar", "RepeatButton", "ResourceDictionary", "RichTextBlock",
-        "ScrollContentPresenter", "Thumb", "TimePicker", "UserControl",
+        "ScrollContentPresenter", "Thumb", "TimePicker", "UserControl", "XamlControlsResources",
     ];
 
     public static RenderCommand Command { get; } = new(

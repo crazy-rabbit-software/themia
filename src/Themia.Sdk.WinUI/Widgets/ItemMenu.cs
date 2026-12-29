@@ -767,6 +767,9 @@ public static partial class ItemMenu
             var presenter = base.CreatePresenter();
             if (Under(presenter) is { } bar)
             {
+                // [S-24779] Its words are coloured as its template is made, before it stands under what it was opened on: told
+                // Themia's theme first, or they are Windows' app mode's (black on the dark theme's ground).
+                presenter.RequestedTheme = bar.RequestedTheme = ThemeBrush.Theme;
                 // Its template is made now, not as it comes on screen: by then the slide has begun.
                 bar.Style ??= Application.Current.Resources[typeof(CommandBarFlyoutCommandBar)] as Style;
                 _ = bar.ApplyTemplate(); // ignore: false where it is made already

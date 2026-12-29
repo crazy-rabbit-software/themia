@@ -130,9 +130,17 @@ public static class RenderCommandLine
     /// The application theme a render command asks for with <c>--theme light|dark</c> (it can only be chosen before the
     /// resources load), or null: no render command, no option, or another word.
     /// </summary>
-    public static AppTheme? Theme(IReadOnlyList<string> commandLine)
+    public static AppTheme? Theme(IReadOnlyList<string> commandLine) => ThemeIn(commandLine, "--theme");
+
+    /// <summary>
+    /// [S-24779] Windows' app mode a render stands on with <c>--windows-theme light|dark</c>, where it is another than Themia's own
+    /// theme (<c>--theme</c>): the user's may differ, and what is drawn must not mix the two. Null: Windows' is Themia's.
+    /// </summary>
+    public static AppTheme? WindowsTheme(IReadOnlyList<string> commandLine) => ThemeIn(commandLine, "--windows-theme");
+
+    private static AppTheme? ThemeIn(IReadOnlyList<string> commandLine, string option)
         => Parse(commandLine) is { } invocation
-            ? Option(invocation.Args, "--theme")?.ToLowerInvariant() switch
+            ? Option(invocation.Args, option)?.ToLowerInvariant() switch
             {
                 "light" => AppTheme.Light,
                 "dark" => AppTheme.Dark,

@@ -629,6 +629,9 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   or accent change — a brush looked up from code used to be the app's start-up theme, so code-made
   text stayed white in a light card. A Windows theme or accent change (`ColorValuesChanged`) re-runs
   the apply path.
+- **[S-24779]** **Windows' own mode and Themia's theme may differ** (Windows' apps light, Themia dark, and the other way): everything drawn takes Themia's. The app's requested theme is Windows' and fixed at the start, so a
+  look-up of a Windows style without a theme gave the other one's (settings white on white, menus black on black). Themia's own dictionary is asked only for Themia's own keys, Windows' for all others, in Themia's theme
+  (`DesignApplier.FindInTheme`), and a menu's presenter is given the theme before its parts are made (`ThemeBrush.Theme`). `--windows-theme light|dark` draws a render so.
 - **[S-823]** Widget background ([S-6560]): **Default** is Themia's own card ([S-2100]); a colour of
   the user's own replaces it, that colour ([S-24342]) at its opacity (0..1); **Transparent** has no fill.
   *(The old 0.2..1 opacity slider and the 60 % "translucent" card are retired: a colour with an

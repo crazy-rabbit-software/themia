@@ -407,28 +407,41 @@ internal static class DesignApplier
     }
 
     /// <summary>
-    /// A value from a theme dictionary: the dictionary's own, then its merged ones, as XAML resolves
-    /// it. Only ever called for colour keys and the accent brush keys — see the class summary.
+    /// A value from a theme dictionary: Themia's own for its own keys (<see cref="OwnPrefix"/>), Fluent's for every other. Only
+    /// ever called for colour keys and the accent brush keys — see the class summary.
+    /// <para>
+    /// [S-24779] Never one asked for the other's: a theme dictionary answers for a key it does not hold with the framework's value of
+    /// the <i>application's</i> theme, Windows' app mode. Themia's own, asked first, so drew the edit bar and its pages on a
+    /// light ground under the dark theme's white words wherever Windows' app mode was light.
+    /// </para>
     /// </summary>
-    private static object? FindInTheme(ResourceDictionary dictionary, string theme, string key)
+    private static object? FindInTheme(ResourceDictionary resources, string theme, string key)
     {
-        if (dictionary.ThemeDictionaries.TryGetValue(theme, out var themed)
-            && themed is ResourceDictionary themeDictionary
-            && themeDictionary.TryGetValue(key, out var value))
+        if (key.StartsWith(OwnPrefix, StringComparison.Ordinal))
         {
-            return value;
+            return In(resources, theme, key);
         }
 
-        foreach (var merged in dictionary.MergedDictionaries)
+        foreach (var merged in resources.MergedDictionaries)
         {
-            if (FindInTheme(merged, theme, key) is { } found)
+            if (merged is Microsoft.UI.Xaml.Controls.XamlControlsResources fluent)
             {
-                return found;
+                return In(fluent, theme, key);
             }
         }
 
         return null;
     }
+
+    /// <summary>What the names of Themia's own theme colours begin with (App.xaml).</summary>
+    private const string OwnPrefix = "Themia";
+
+    private static object? In(ResourceDictionary dictionary, string theme, string key)
+        => dictionary.ThemeDictionaries.TryGetValue(theme, out var themed)
+            && themed is ResourceDictionary themeDictionary
+            && themeDictionary.TryGetValue(key, out var value)
+                ? value
+                : null;
 
     // -----------------------------------------------------------------------------------------
     // Accent

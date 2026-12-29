@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Color = Windows.UI.Color;
 
@@ -12,6 +13,13 @@ namespace Themia.Sdk.WinUI;
 public static class ThemeBrush
 {
     private static Func<string, Color, Brush>? _resolve;
+    private static Func<ElementTheme>? _theme;
+
+    /// <summary>
+    /// [S-24779] Themia's own theme now, for a part that is made before it stands under anything (a menu's bar): left to itself it
+    /// takes the application's, which is Windows' app mode.
+    /// </summary>
+    public static ElementTheme Theme => Volatile.Read(ref _theme)?.Invoke() ?? ElementTheme.Default;
 
     /// <summary>
     /// The shared brush for <paramref name="key"/> (a <c>…Brush</c> resource name such as
@@ -22,9 +30,11 @@ public static class ThemeBrush
         => (Volatile.Read(ref _resolve) ?? throw new InvalidOperationException("no theme brushes installed: the host installs them before any part is drawn"))(key, fallback);
 
     /// <summary>The host's design engine. Once per process.</summary>
-    internal static void Install(Func<string, Color, Brush> resolve)
+    internal static void Install(Func<string, Color, Brush> resolve, Func<ElementTheme> theme)
     {
         ArgumentNullException.ThrowIfNull(resolve);
+        ArgumentNullException.ThrowIfNull(theme);
+        Volatile.Write(ref _theme, theme);
         if (Interlocked.CompareExchange(ref _resolve, resolve, null) is not null)
         {
             throw new InvalidOperationException("the theme brushes are installed once per process");

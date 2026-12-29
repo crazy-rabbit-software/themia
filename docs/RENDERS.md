@@ -36,7 +36,7 @@ Themia.exe --render widget-batch <jobs.json> [--theme dark] [--timeout s]   # ma
 Themia.exe --render catalog <out.json>   # every kind of the build: id, project, traits, styles, whether it resizes, naturals (each style's natural size), states [S-14342] [S-19322]
 Themia.exe --render library <out.json>   # the add page's subjects and widgets, names and descriptions in every language, for themia.app's widget library [S-24707]
 Themia.exe --render iconpicker <out.png> [--search t] [--initials]
-Themia.exe --render viewbar|notices|menu|motion|grid <outDir>   # notices takes --theme: every notice shape [S-881a]
+Themia.exe --render viewbar|notices|menu|motion|grid <outDir>   # menu and editbar take --windows-theme light|dark: Windows in another mode than Themia [S-24779]; notices takes --theme: every notice shape [S-881a]
 Themia.exe --render desktop <outDir> [--icon-size small|medium|large] [--icon-layout below|beside|icononly]   # a stand-in desktop
            # of icons of both sources, their states, the band and the tips [S-5605]; the desktop's icon size [S-5593] and layout [S-13970]
 Themia.exe --render tiles <outDir> [--wallpaper <picture>] [--raster 100]   # every picture a live icon's tile can be, three sizes, beside Windows' icons [S-24020]

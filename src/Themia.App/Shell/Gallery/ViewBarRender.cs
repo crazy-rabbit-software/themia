@@ -134,7 +134,7 @@ internal static class ViewBarRender
     {
         var outDir = run.PathArg(0);
         int? many = int.TryParse(run.Option("--views"), out var n) ? Math.Clamp(n, 1, 60) : null;
-        var theme = run.App.RequestedTheme == ApplicationTheme.Light ? "light" : "dark";
+        var theme = (RenderCommands.ThemeOf(Environment.GetCommandLineArgs()) is { } own ? own == AppTheme.Light : run.App.RequestedTheme == ApplicationTheme.Light) ? "light" : "dark";
 
         System.IO.Directory.CreateDirectory(outDir);
         using var harness = RenderHarness.Open(run);

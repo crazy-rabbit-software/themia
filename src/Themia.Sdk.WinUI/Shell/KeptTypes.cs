@@ -48,6 +48,7 @@ public static class KeptTypes
     [DynamicDependency(Made, typeof(Thumb))]
     [DynamicDependency(Made, typeof(TimePicker))]
     [DynamicDependency(Made, typeof(UserControl))]
+    [DynamicDependency(Made, typeof(XamlControlsResources))]
     public static void Keep()
     {
     }

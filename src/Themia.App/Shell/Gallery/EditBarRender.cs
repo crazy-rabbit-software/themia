@@ -60,7 +60,7 @@ internal static partial class EditBarRender
     private static async Task<int> RunAsync(RenderRun run)
     {
         var outDir = run.PathArg(0);
-        var theme = run.App.RequestedTheme == ApplicationTheme.Light ? "light" : "dark";
+        var theme = (RenderCommands.ThemeOf(Environment.GetCommandLineArgs()) is { } own ? own == AppTheme.Light : run.App.RequestedTheme == ApplicationTheme.Light) ? "light" : "dark";
         var only = run.Option("--only");
         _case = run.Option("--case");
         WaitingRows.Holds = true;

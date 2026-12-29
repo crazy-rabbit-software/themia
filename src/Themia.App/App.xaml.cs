@@ -21,7 +21,7 @@ public partial class App : Application
         Services.ModuleHost.Install();
 
         // [S-822] The design engine behind every part's theme brushes, before anything is drawn.
-        Themia.Sdk.WinUI.ThemeBrush.Install(Shell.DesignApplier.Brush);
+        Themia.Sdk.WinUI.ThemeBrush.Install(Shell.DesignApplier.Brush, static () => Shell.DesignApplier.Theme);
         Widgets.ItemFill.Install(new Widgets.ItemInks.Engine());
         // A Windows location (shell:) is no file: its icon is its own, not the one every extensionless
         // file shares, which drew This PC with the Recycle Bin's.
@@ -70,7 +70,8 @@ public partial class App : Application
 #if DEBUG
         // [S-69] A render's --theme: the application theme can only be chosen before the resources load,
         // and the brushes come from it.
-        if (Shell.RenderCommands.ThemeOf(Environment.GetCommandLineArgs()) is { } theme && theme != Core.Model.AppTheme.System)
+        // [S-24779] --windows-theme stands in for Windows' app mode where it is another than Themia's.
+        if ((Core.Shell.RenderCommandLine.WindowsTheme(Environment.GetCommandLineArgs()) ?? Shell.RenderCommands.ThemeOf(Environment.GetCommandLineArgs())) is { } theme && theme != Core.Model.AppTheme.System)
         {
             RequestedTheme = theme == Core.Model.AppTheme.Light ? ApplicationTheme.Light : ApplicationTheme.Dark;
         }

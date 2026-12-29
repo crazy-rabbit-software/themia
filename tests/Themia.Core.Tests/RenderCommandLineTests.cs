@@ -20,6 +20,16 @@ public sealed class RenderCommandLineTests
     }
 
     [Fact]
+    public void S24779_windows_theme_is_its_own_beside_themias()
+    {
+        string[] line = [Exe, "--render", "menu", "out", "--theme", "dark", "--windows-theme", "Light"];
+        Assert.Equal(AppTheme.Light, RenderCommandLine.WindowsTheme(line));
+        Assert.Equal(AppTheme.Dark, RenderCommandLine.Theme(line));
+        Assert.Null(RenderCommandLine.WindowsTheme([Exe, "--render", "menu", "out", "--theme", "dark"]));
+        Assert.Null(RenderCommandLine.WindowsTheme([Exe, "--render", "menu", "out", "--windows-theme", "blue"]));
+    }
+
+    [Fact]
     public void S69_a_check_is_the_other_verb()
     {
         var invocation = RenderCommandLine.Parse([Exe, "--check", "displays", "out"]);

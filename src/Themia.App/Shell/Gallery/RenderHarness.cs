@@ -62,12 +62,19 @@ internal sealed class RenderHarness : IDisposable
     /// </summary>
     public void PutAppThemeInForce() => DesignApplier.Apply(new DesignState
     {
-        Theme = Run.App.RequestedTheme == ApplicationTheme.Light ? AppTheme.Light : AppTheme.Dark,
+        Theme = RenderCommands.ThemeOf(Environment.GetCommandLineArgs())
+            ?? (Run.App.RequestedTheme == ApplicationTheme.Light ? AppTheme.Light : AppTheme.Dark),
     });
 
     /// <summary>The render's window, titled <paramref name="title"/> and holding <paramref name="content"/>, not shown yet.</summary>
     public OffscreenWindow MakeWindow(string title, UIElement? content)
     {
+        // [S-24779] As a surface's root ([S-822]): Themia's own theme where Windows' app mode is another.
+        if (content is FrameworkElement root && RenderCommandLine.WindowsTheme(Environment.GetCommandLineArgs()) is not null)
+        {
+            root.RequestedTheme = DesignApplier.Theme;
+        }
+
         _window = OffscreenWindow.Create(title, content);
         return _window;
     }
