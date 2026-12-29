@@ -985,7 +985,7 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-235 The formats are in the widgets, marked as global; three tabs on the General page.** 2026-12-26: "the format settings, move them into the
   individual widgets that use the setting and mark them as global, like the refresh settings"; "in general the language should be the first setting";
   "data should be moved into the general tab again"; "data sources should be behind an expand panel, move the versions over to about as well, hide
-  them behind an expand panel as well." Built: [S-24370]..[S-24375]. This changes WR-131's Versions tab and open sections, and WR-231's place in About.
+  them behind an expand panel as well." Built: [S-24370]..[S-24375]. This changes WR-131's open sections (its version notes are on the website since 2026-12-29, [S-24768]), and WR-231's place in About.
 
 ## Content
 

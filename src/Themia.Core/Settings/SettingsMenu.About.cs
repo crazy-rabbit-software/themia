@@ -26,7 +26,7 @@ public interface IAboutMenuHost
 
 /// <summary>
 /// [S-3580]..[S-3582] About, a tab of the General page, after Karpo's About Karpo (karpo-app, docs/widgets.md §579): the
-/// name card (the mark, the version, what it runs on), the studio, support, the privacy policy, the versions and the data
+/// name card (the mark, the version, what it runs on), the studio, the changelog on the website, support, the privacy policy and the data
 /// sources; and Uninstall Themia, the last of General's Data section.
 /// </summary>
 public static partial class SettingsMenu
@@ -38,7 +38,7 @@ public static partial class SettingsMenu
     /// [S-3580] The About tab, as Karpo's About Karpo (karpo-app, Karpo.Core/KarpoMenu.About.cs, docs/widgets.md §579, §630,
     /// §638): Themia's card (its mark, its name over "Version x.y.z · what it runs on", one line), Lometics GmbH's (its mark,
     /// its name over what it is), then Support and Privacy policy, each a card of its own (WR-131), what each opens a button
-    /// in its line. Last, each folded in a card of its own, the versions ([S-20314]) and the data sources ([S-23849], [S-24375]).
+    /// in its line. Last, folded in a card of its own, the data sources ([S-23849], [S-24375]).
     /// </summary>
     public static SettingsSubmenu About(ISettingsMenuHost host)
     {
@@ -63,6 +63,13 @@ public static partial class SettingsMenu
                 Caption = Str.Shell_About_Studio.Text(),
                 Beside = Opens(Keys.About + "/lometics/site", "lometics.com", LometicsSite), // not-ui: an address
             },
+            // [S-24768] The notes of every version, on the website alone.
+            new SettingsSeparator(Keys.About + "/-new"),
+            new SettingsReading(Keys.About + "/new", Str.Shell_About_WhatsNew.Text(), Glyphs.History, null)
+            {
+                Beside = Opens(Keys.About + "/new/page", "themia.app", AboutLinks.Changelog), // not-ui: an address
+            },
+
             // [S-24709] Rating Themia, in the Store.
             new SettingsSeparator(Keys.About + "/-rate"),
             new SettingsReading(Keys.About + "/rate", Str.Shell_About_Rate.Text(), Glyphs.Important, null)
@@ -81,7 +88,6 @@ public static partial class SettingsMenu
             {
                 Beside = Opens(Keys.About + "/privacy/page", Str.Common_Open.Text(), AboutLinks.Privacy(Strings.Current)),
             },
-            Versions(host),
             new SettingsSubmenu(Keys.About + "/sources", Str.Shell_About_Sources.Text(), Glyphs.Globe, [.. DataSources.All.SelectMany(source => Source(source, Opens))]) { Card = true, Inline = true },
         };
 

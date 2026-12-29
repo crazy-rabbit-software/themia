@@ -88,7 +88,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   indents of the select boxes are wrong at some places. fix everywhere."): at every level, whether the row has an icon or
   none: a radio's circle, a ticked line's check (or its empty room), a box, a font's name, a row's words. The names of one
   choice's options stand in one column: where some of them have an icon and some have none, the ones without keep its room.
-  So stand a version's bullets ([S-20683]) and what unfolds past them, at a name without an icon too; the mark of a setting for
+  So does the mark of a setting for
   all widgets ([S-20661]) starts where the setting's name does.
   A ground that shows under the pointer runs a button's room before the mark (`FootAt`, `FootPad`). Tests `SettingsInputTests.S20640_`, `SettingsMenuTests.S20640_`.
 - **[S-20641]** **A handle moves nothing**: the grip of a thing put in order ([S-2317]) stands at its card's edge, before the
@@ -223,10 +223,9 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   subject shows its rows directly; the General tab heads its groups. The strip fits the flyout's 580.
 - **[S-24374]** **The language is the General tab's first setting, and Data its last section** (owner, 2026-12-26, WR-235: "in general the language
   should be the first setting", "data should be moved into the general tab again"): the app's own rows, then under **Data** the settings file ([S-3575]) and Uninstall Themia ([S-3582]). Tests `SettingsMenuTests.S24374_`.
-- **[S-24375]** **Versions and Data sources are folded in About** (owner, 2026-12-26, WR-235: "data sources should be behind an expand panel, move
-  the versions over to about as well, hide them behind an expand panel as well"): the About tab's last two cards, each the page's own expander
-  ([S-2302]), closed when the tab opens and remembered nowhere. What stands in a closed card is not laid out: opening is what builds it, so the
-  long lists cost the tab nothing. Tests `SettingsMenuTests.S24375_`.
+- **[S-24375]** **Data sources is folded in About** (owner, 2026-12-26, WR-235: "data sources should be behind an expand panel"): the
+  About tab's last card, the page's own expander ([S-2302]), closed when the tab opens and remembered nowhere. What stands in
+  it is not laid out until it opens, so the long list costs the tab nothing. Tests `SettingsMenuTests.S24374_`.
 - **[S-20311]** **Every way in opens the tab its row stands on**: `SettingsPages.PathTo` finds every key of the page, a tab's own
   (its first section) and a section's too; one that lands on the section its tab names stands at the page's top.
 - **[S-20312]** A question asked after a step of its own (an import's, [S-3577]) shows the tab its row stands on,
@@ -333,8 +332,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   digits, one decimal mark of either kind, a minus; "42 %" is 0.42 of a fraction, "1.5 s" 1500 ms), then
   held to the range and the grain (`MenuSlider.Snap`); nothing that reads as a number restores the box.
 - **[S-2310]** **Things** (Karpo's `OptionThing`, `karpo-app` `Karpo.Core/BarLooks.cs`, docs/widgets.md §585, §638):
-  one of the user's own (a view, a display, an account) and, in About's Versions, a version
-  ([S-20314]) is a card that opens in place on its section (`SettingsSubmenu.Card`), never a
+  one of the user's own (a view, a display, an account) is a card that opens in place on its section (`SettingsSubmenu.Card`), never a
   section of its own: its head the icon, the name, a caption under it (`Caption`: where a view is shown, a
   display's resolution), what it holds at its end in Caption, open as shut ([S-20467]),
   its icon buttons (`Tools`: a view's Duplicate and Delete, an account's Sign out; their keys work while the head
@@ -541,7 +539,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   displays; `-add*`, the add page, [S-11712]; `-placing`), every page's flyout hung from its entry over a busy
   stand-in wallpaper, opened at a row as a deep link opens it, its picker open (`page-<theme>-general`,
   `-general-end`, `-general-motion`, `-general-language`, `-general-language-find`, `-general-advice`,
-  `-general-temperature`, `-general-formats-own`, `-general-versions`, `-general-versions-open`, `-general-versions-more`, `-general-pro-*`, `-general-backup*`,
+  `-general-temperature`, `-general-formats-own`, `-general-pro-*`, `-general-backup*`,
   `-general-about`, `-general-uninstall-*`; `-appearance`, `-appearance-style`, `-theme`, `-accent`,
   `-background`, `-border`, `-font`, `-replace`; `-accounts`, `-accounts-account`, `-accounts-add`,
   `-accounts-imap*`, `-accounts-caldav`; `-views`, `-views-icon`, `-colour`, `-rename`, `-delete`,
@@ -2246,10 +2244,9 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   (`Karpo.Core/KarpoMenu.About.cs`, docs/widgets.md §579, §630, §638; owner, 2026-11-15: "the about themia
   section does not look like the karpo one"): **Themia**'s card, its mark, its name over one Caption line
   "Version x.y.z · .NET x · Windows App SDK y"; **Lometics GmbH**'s card, its mark, its name over the studio's
-  line ([S-493]), its site a button "lometics.com" in its line ([S-2318]); then **Rate Themia** ([S-24709]), **Support** (its button the mail address)
+  line ([S-493]), its site a button "lometics.com" in its line ([S-2318]); then **What's new** ([S-24768]), **Rate Themia** ([S-24709]), **Support** (its button the mail address)
   and **Privacy policy** (its button Open), two cards of their own (owner, 2026-12-22, WR-131: "support and privacy policy
-  should be their own two entries", [S-1072]). Last two closed cards ([S-24375]): **Versions** ([S-20314]) and
-  **Data sources** ([S-23849]). Every link opens through the one launcher. Uninstall is the General
+  should be their own two entries", [S-1072]). Last, closed ([S-24375]): **Data sources** ([S-23849]). Every link opens through the one launcher. Uninstall is the General
   tab's ([S-3582]); there is no Quit ([S-3532]).
 - **[S-3581]** A line may show a picture instead of a glyph in its icon column (`SettingsLine.Picture`,
   `MenuPicture`: Themia's mark `Assets/themia-logo.png`, decoded at the column's size; Lometics' mark

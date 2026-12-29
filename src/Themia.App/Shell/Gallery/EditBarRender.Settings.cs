@@ -47,11 +47,6 @@ internal static partial class EditBarRender
             ("appearance-more-items", SettingsMenu.Keys.MoreLook + "/items"),
             ("appearance-motion", SettingsMenu.Keys.Motion + "/startup/style"),
             ("general-language", SettingsMenu.Keys.Language + "/display"),
-            ("general-versions", SettingsMenu.Keys.Versions),
-
-            // [S-20314] A version before this one opened in its card.
-            ("general-versions-open", SettingsMenu.Keys.Versions + "/0.15.1"),
-            ("general-versions-more", SettingsMenu.Keys.Versions + "/1.0.0/more"),
         ];
 
         foreach (var (name, key) in cases.Where(c => only is null || c.Name.StartsWith(only, StringComparison.Ordinal)))

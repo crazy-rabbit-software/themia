@@ -3,6 +3,7 @@ using Themia.Core.Licensing;
 using Themia.Core.Localization;
 using Themia.Core.Settings;
 using Themia.Core.Shell;
+using Themia.Sdk;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -50,8 +51,8 @@ public sealed partial class SettingsMenuTests
             ["language/display", "startup", "gameMode", "backup/export", "backup/import", "backup/reset", "uninstall"],
             On(SettingsMenu.Keys.General).Where(l => l is not SettingsSeparator && !l.Key.EndsWith("/outcome", StringComparison.Ordinal)).Select(l => l.Key));
 
-        // [S-24375] Nothing is folded away but the versions and the data sources, each in its own card of About.
-        Assert.Equal(["versions", "about/sources"], page.Sections.SelectMany(s => s.Lines).OfType<SettingsSubmenu>().Select(s => s.Key));
+        // [S-24375] Nothing is folded away but the data sources, in a card of About.
+        Assert.Equal(["about/sources"], page.Sections.SelectMany(s => s.Lines).OfType<SettingsSubmenu>().Select(s => s.Key));
         Assert.All(On(SettingsMenu.Keys.About).OfType<SettingsSubmenu>(), s => Assert.Equal(SettingsRowKind.Expander, SettingsRows.KindOf(s)));
         Assert.DoesNotContain(SettingsPages.Lines(page), l => l.Key.StartsWith(SettingsMenu.Keys.Motion, StringComparison.Ordinal));
     }
@@ -94,25 +95,22 @@ public sealed partial class SettingsMenuTests
         }
     }
 
-    /// <summary>[S-20313] No text on the General page only explains: a note says how something stands or went, or is a version's, or what a source's terms ask for ([S-23849]).</summary>
+    /// <summary>[S-20313] No text on the General page only explains: a note says how something stands or went, or what a source's terms ask for ([S-23849]).</summary>
     [Fact]
     public void S20313_no_note_of_the_general_page_only_explains()
     {
         var notes = SettingsPages.Lines(SettingsPages.General(new FakeHost())).OfType<SettingsNote>()
-            .Where(n => n.Text.Length > 0 && !n.Key.StartsWith("versions/", StringComparison.Ordinal));
+            .Where(n => n.Text.Length > 0);
 
         Assert.Equal(["pro/status/detail", "pro/with/status/detail", "about/source/Copernicus (CAMS)/credit"], notes.Select(n => n.Key));
     }
 
-    /// <summary>[S-20640] A version's points and what unfolds past them, and both contents of the Themia Pro tab, stand at their level: no line asks for a step of its own.</summary>
+    /// <summary>[S-20640] Both contents of the Themia Pro tab stand at their level: no line asks for a step of its own.</summary>
     [Fact]
-    public void S20640_the_versions_and_both_pro_contents_take_no_indent_of_their_own()
+    public void S20640_both_pro_contents_take_no_indent_of_their_own()
     {
         var host = new FakeHost();
-        var versions = SettingsMenu.Versions(host).Lines.OfType<SettingsSubmenu>().ToList();
-        Assert.NotEmpty(versions);
-        IReadOnlyList<SettingsLine>[] opened = [.. versions.Select(v => v.Lines), .. versions.SelectMany(v => v.Lines.OfType<SettingsSubmenu>()).Select(m => m.Lines), .. SettingsMenu.Pro(host).Select(s => s.Lines)];
-        Assert.All(opened, lines => Assert.All(SettingsRows.Levels(lines, 0, l => l.Inset), level => Assert.Equal(0, level)));
+        Assert.All(SettingsMenu.Pro(host).Select(s => s.Lines), lines => Assert.All(SettingsRows.Levels(lines, 0, l => l.Inset), level => Assert.Equal(0, level)));
     }
 
     [Fact]
@@ -365,9 +363,9 @@ public sealed partial class SettingsMenuTests
         Assert.Equal([SettingsMenu.Keys.Backup, export], path);
         Assert.Equal(export, SettingsPages.Find(page, path!)!.Key);
 
-        // [S-24375] A version stands in the versions' card, on About.
-        var version = SettingsMenu.Keys.Versions + "/1.0.0";
-        Assert.Equal([SettingsMenu.Keys.About, SettingsMenu.Keys.Versions, version], SettingsPages.PathTo(page, version));
+        // [S-24375] A row stands in the data sources' card, on About.
+        var source = SettingsMenu.Keys.About + "/source/" + DataSources.All[0].Name;
+        Assert.Equal([SettingsMenu.Keys.About, SettingsMenu.Keys.About + "/sources", source], SettingsPages.PathTo(page, source));
         Assert.Null(SettingsPages.PathTo(page, "nowhere"));
     }
 }

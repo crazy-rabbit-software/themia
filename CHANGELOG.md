@@ -1,13 +1,17 @@
 # Changelog
 
-What changed in Themia for the people who use it, newest first. The app shows this file in
-About, and the Store's "What's new in this version" is taken from it.
+What changed in Themia for the people who use it, newest first. The changelog on
+themia.app and the Store's "What's new in this version" are taken from it.
 
 Every version has a line `## [1.2.3] - 2026-12-31`, if you like one sentence under it, then its notes
 under Added, Changed, Fixed or Removed. A note is plain text (no bold, code or links) in the words the
 app uses. What is not released yet stands under Unreleased; a release moves it under its number.
 
 ## [Unreleased]
+
+### Changed
+
+- About links to the changelog on themia.app, in place of a list of all versions.
 
 ### Fixed
 

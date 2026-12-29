@@ -170,7 +170,7 @@ internal static class PageRows
         {
             SettingsSeparator => row,
             SettingsHeading heading => row with { Text = heading.Text },
-            SettingsNote note => row with { Text = note.Text, Danger = note.Critical, Busy = note.Busy, Bullet = note.Bullet },
+            SettingsNote note => row with { Text = note.Text, Danger = note.Critical, Busy = note.Busy },
             SettingsGauges gauges => row with
             {
                 Text = string.Join(", ", gauges.Gauges.Select(g => $"{g.Text} {g.Value}")),

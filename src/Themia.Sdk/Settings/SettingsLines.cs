@@ -106,9 +106,6 @@ public sealed record SettingsNote(string Key, string Text) : SettingsLine(Key)
 
     /// <summary>[S-3561] Something is being done (a sign-in waiting): a ring before the words.</summary>
     public bool Busy { get; init; }
-
-    /// <summary>[S-20683] A point of a list: a bullet before the words.</summary>
-    public bool Bullet { get; init; }
 }
 
 /// <summary>

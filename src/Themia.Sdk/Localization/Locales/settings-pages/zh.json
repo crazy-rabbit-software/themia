@@ -13,7 +13,6 @@
   "settingsPages.accounts.signInBrowser": "使用浏览器登录",
   "settingsPages.general.data": "数据",
   "settingsPages.general.export": "导出",
-  "settingsPages.general.versions": "版本",
   "settingsPages.general.about": "关于",
   "settingsPages.views.shownHereNow": "此显示器正在显示它",
   "settingsPages.moment.dateRefused": "请输入日期，例如 2026-12-24 或 24.12.2026",

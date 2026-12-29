@@ -412,15 +412,15 @@ public sealed partial class SettingsMenuTests
     // ---- [S-3580] About Themia ---------------------------------------------------------------------
 
     [Fact]
-    public void S3580_about_is_the_name_card_the_studio_with_its_site_then_support_and_the_policy_then_the_versions_and_the_sources_folded()
+    public void S3580_about_is_the_name_card_the_studio_with_its_site_then_the_links_and_the_sources_folded()
     {
         var host = new FakeHost();
         var about = At<SettingsSubmenu>(host, SettingsMenu.Keys.About);
 
         Assert.Equal("About", about.Text);
-        Assert.Equal(["about/name", "-", "about/lometics", "-", "about/rate", "-", "about/support", "-", "about/privacy", "versions", "about/sources"], KeysOf(about));
+        Assert.Equal(["about/name", "-", "about/lometics", "-", "about/new", "-", "about/rate", "-", "about/support", "-", "about/privacy", "about/sources"], KeysOf(about));
 
-        // Five cards, none beside another (WR-131: "support and privacy policy should be their own two entries"), then the two folded.
+        // Six cards, none beside another (WR-131: "support and privacy policy should be their own two entries"), then the one folded.
         Assert.Equal(7, SettingsRows.Cards(about.Lines).Count);
 
         // Karpo's two cards: the mark, the name over one line; Lometics GmbH's site a button beside it.
@@ -437,6 +437,17 @@ public sealed partial class SettingsMenuTests
 
         // Uninstall is the Data section's last row, never About's.
         Assert.DoesNotContain(about.Lines, l => l.Key == SettingsMenu.Keys.Uninstall);
+    }
+
+    [Fact]
+    public void S24768_what_is_new_is_on_the_website()
+    {
+        var host = new FakeHost();
+        var row = At<SettingsReading>(host, "about", "about/new");
+        Assert.Equal(("What's new", "themia.app"), (row.Text, row.Beside!.Text));
+
+        row.Beside.Run();
+        Assert.Equal("https://themia.app/changelog/", Assert.Single(host.FakeAbout.Opened).OriginalString);
     }
 
     [Fact]

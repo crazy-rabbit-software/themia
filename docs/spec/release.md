@@ -297,44 +297,27 @@ previews should not show the desktop icons anyways. but after placement they sho
 ## Version notes (VERSIONS)
 
 The owner, 2026-12-22 (WR-131): "there should also be a versions tab which has all the version notes and changelog."
-Owning files: `CHANGELOG.md`, `Themia.Core/Versions/` (`VersionNotes`, `VersionEntry`), the words
-`Themia.Sdk/Localization/Locales/versions/`. Tests `VersionNotesTests`, `SettingsMenuTests.S20314_`. The
-card that shows them is About's ([S-20314]).
+Then, 2026-12-29: "remove the changelog from both applications and just link to the web changelog, there is no value in
+having the changelog at two locations." Owning files: `CHANGELOG.md`, `AboutLinks.Changelog`. Tests `ChangelogFileTests`
+(its reader `ChangelogFile`), `SettingsMenuTests.S24768_`.
 
+- **[S-24768]** **What's new is a link** (owner, 2026-12-29, above): a card of the About tab before Rate Themia, its button "themia.app",
+  opens `https://themia.app/changelog/`. The app holds no version notes and asks nothing of the website.
 - **[S-20200]** **One file, `CHANGELOG.md`** at the repo's root, is where the notes are written: a person edits it, GitHub
-  shows it, the Store's "What's new in this version" is a version's notes pasted from it, and the app reads the same
-  file, embedded in Core (`version-notes/CHANGELOG.md`, no network, no reflection). `VersionNotes.All` parses it the
-  first time it is asked for; a file that does not read is an error in the log and an empty list, never a crash.
-- **[S-20201]** An entry (`VersionEntry`) is a version's number, its date, an optional sentence, and its notes by kind
-  (`VersionNoteKind`: Added, Changed, Fixed, Removed, in that order), newest first. What is not released yet is the
-  first entry, with neither number nor date.
+  shows it, the website's changelog is made from it, and the Store's "What's new in this version" is a version's notes
+  pasted from it.
+- **[S-20201]** An entry is a version's number, its date, an optional sentence, and its notes by kind (Added, Changed, Fixed,
+  Removed, in that order), newest first. What is not released yet is the first entry, with neither number nor date.
 - **[S-20202]** **One shape** (Keep a Changelog's): `# Changelog` and an introduction; `## [Unreleased]`, then
   `## [1.2.3] - 2026-12-31` for each version, numbers strictly falling and dates never rising down the file; one sentence
   at most; `### ` and a kind, each once and never empty; notes as `- ` lines (a long one may go on, indented), plain
   text without Markdown inside. Anything else is refused with its line (`FormatException`), so a mistake fails the test
   that reads the shipped file. An Unreleased heading with nothing under it is no entry.
-- **[S-20203]** **This version**: a build whose file has unreleased notes holds those changes, so Unreleased is its own
-  entry, whatever its number; otherwise it is the entry of its number, or none. The commit behind the number (`1.0.1+…`)
-  does not decide it: the .NET SDK writes one into a release's build too.
-- **[S-20204]** The words around the notes ("This version", "Unreleased") are `Str`
-  keys `versions.*`, the dates `LocaleFormat`'s long ones. The notes are English in every language: a translation would be
-  a file of the same shape beside it (`CHANGELOG.<code>.md`), embedded with it and chosen in `VersionNotes.Load`.
 - **[S-20205]** The 0.x versions are the Tauri app's, as it told them itself (`src/changelog.ts` at the tag `themia-1`; 0.15.0,
-  0.15.1, 0.4.0 and 0.4.1 from their GitHub releases). Nothing on the page says so (owner, 2026-12-23, WR-165: "it should not be called the earlier
-  themia app, the versions say it already"): they stand in the one list by their numbers.
+  0.15.1, 0.4.0 and 0.4.1 from their GitHub releases). They stand in the one list by their numbers.
 - **[S-24697]** **The Store's names follow the major version** (owner, 2026-12-28: "i want them to be named Themia 1 and Themia 2, then we
   will continue the naming trend based on the versions"): this package, its Start menu entry and its listing are "Themia 2", the old Tauri
   app's listing "Themia 1". A next major version needs its name reserved first (docs/STORE.md). Inside the app it is "Themia".
 - **[S-20206]** The version `Package.appxmanifest` names ([S-1060]) has an entry, or the tests fail.
 - **[S-20207]** A release ([S-1081]) has nothing left under Unreleased: the pipeline's tests fail on its tag otherwise. A
   trial tag may.
-- **[S-20314]** **Versions**, a card of the About tab, closed until opened ([S-24375]; `SettingsMenu.Versions.cs`; owner, 2026-12-23, WR-164: "all
-  versions should be expandable / collapsable, even the current one"): one list of cards, newest first, what is not released yet
-  before them all, each named by its number with its date at its end ("This version · " before it on the build's own number; a
-  snapshot is not marked by its Unreleased entry, [S-20203], but by its number), each opening and closing in place
-  (`versions/<number>`). It explains nothing.
-- **[S-20683]** **A version is a short list of points** (WR-164: "way shorter", "just be a list of bullet points with the newest
-  updates"): its sentence and its notes, each a bullet, in the changelog's order, no kind named and no paragraph; the first
-  eight (`SettingsMenu.VersionPoints`), then "and 23 more", which unfolds the rest where it stands. Not the owner's words but
-  this rule's reading of them: the cap. Every version is closed when Versions opens, the newest too. What
-  matters most of a version is written first in `CHANGELOG.md`: nothing in the file marks a highlight.

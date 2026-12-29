@@ -1,49 +1,39 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Themia.Core.Diagnostics;
 
-namespace Themia.Core.Versions;
+namespace Themia.Core.Tests;
+
+/// <summary>[S-20201] What a version note is about: the changelog's headings, a closed set in the order they stand in.</summary>
+public enum VersionNoteKind
+{
+    Added = 0,
+    Changed = 1,
+    Fixed = 2,
+    Removed = 3,
+}
+
+/// <summary>[S-20201] One version's notes of one kind, each a line of plain text; never empty.</summary>
+public sealed record VersionNoteGroup(VersionNoteKind Kind, IReadOnlyList<string> Notes);
 
 /// <summary>
-/// [S-20200] The version notes: <c>CHANGELOG.md</c> at the repo's root, the one place they are written, built into
-/// Core and read from there, never from the network. <see cref="Read"/> takes the file's one shape and refuses anything
-/// else with the line it is on; the tests read the shipped file, so a mistake in it fails there and never reaches a user.
+/// [S-20201] One version of the changelog: its number and date (both null for what is not released yet), the
+/// sentence under its heading where it has one, and its notes by kind (none where the sentence says it all).
 /// </summary>
-public static partial class VersionNotes
+public sealed record VersionEntry(Version? Number, DateOnly? Date, string? Title, IReadOnlyList<VersionNoteGroup> Groups)
 {
-    private const string Scope = "versions";
-    private const string Resource = "version-notes/CHANGELOG.md";
+    /// <summary>What changed since the newest version, not released yet.</summary>
+    public bool IsUnreleased => Number is null;
 
-    private static readonly Lazy<IReadOnlyList<VersionEntry>> Shipped = new(Load);
+    /// <summary>"1.0.1", "unreleased".</summary>
+    public string Id => Number?.ToString(3) ?? "unreleased";
+}
 
-    /// <summary>
-    /// [S-20200] Every version, newest first; what is not released yet before them where there is any. Read the first
-    /// time it is asked for. Empty (and logged) if the build's file cannot be read.
-    /// </summary>
-    public static IReadOnlyList<VersionEntry> All => Shipped.Value;
-
-    /// <summary>[S-20203] The entry of <see cref="All"/> that is the running build's own (<see cref="CurrentOf"/>).</summary>
-    public static VersionEntry? Current(string build) => CurrentOf(All, build);
-
-    /// <summary>
-    /// [S-20203] Which of <paramref name="entries"/> is <paramref name="build"/>'s own ("1.0.1", "1.0.1+commit"). A build
-    /// with unreleased notes holds those changes, so they are its own whatever its number says: a release has none left
-    /// (the release's tests), and a commit behind the number tells nothing, a release's build carries one too. Without
-    /// them it is the version of its number; null where the file has none.
-    /// </summary>
-    public static VersionEntry? CurrentOf(IReadOnlyList<VersionEntry> entries, string build)
-    {
-        ArgumentNullException.ThrowIfNull(entries);
-        ArgumentNullException.ThrowIfNull(build);
-        if (entries.FirstOrDefault(e => e.IsUnreleased) is { } unreleased)
-        {
-            return unreleased;
-        }
-
-        var number = build.Split('+', '-')[0];
-        return entries.FirstOrDefault(e => e.Id == number);
-    }
-
+/// <summary>
+/// [S-20202] Reads <c>CHANGELOG.md</c>, which the website's changelog and the Store's notes are taken from, in its one shape and
+/// refuses anything else with the line it is on, so a mistake in it fails the tests and never reaches a reader.
+/// </summary>
+public static partial class ChangelogFile
+{
     /// <summary>
     /// [S-20202] A changelog's text read: a <c># </c> title and an introduction, then the versions, each
     /// <c>## [1.2.3] - 2026-12-31</c> (<c>## [Unreleased]</c> once, first), one sentence if it has one, and its notes as
@@ -88,22 +78,6 @@ public static partial class VersionNotes
         return entries.Any(e => !e.IsUnreleased) ? entries : throw Bad(lines.Length, "the file has no version");
     }
 
-    private static IReadOnlyList<VersionEntry> Load()
-    {
-        try
-        {
-            using var stream = typeof(VersionNotes).Assembly.GetManifestResourceStream(Resource)
-                ?? throw new FormatException("the build holds no changelog");
-            using var reader = new StreamReader(stream);
-            return Read(reader.ReadToEnd());
-        }
-        catch (FormatException ex)
-        {
-            Log.Error(Scope, "the version notes cannot be read; none are shown", ex);
-            return [];
-        }
-    }
-
     private static Draft Heading(string line, int at, bool first)
     {
         if (line == "## [Unreleased]")
@@ -141,7 +115,7 @@ public static partial class VersionNotes
     [GeneratedRegex(@"^## \[((?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2})\] - ([0-9]{4}-[0-9]{2}-[0-9]{2})$")]
     private static partial Regex VersionHeading();
 
-    /// <summary>What Markdown would draw and the app, which shows a note's text as it stands, would not.</summary>
+    /// <summary>What Markdown would draw and the website and the Store, which show a note's text as it stands, would not.</summary>
     [GeneratedRegex(@"\*\*|__|`|\]\(|<[a-zA-Z/!]")]
     private static partial Regex Markup();
 
