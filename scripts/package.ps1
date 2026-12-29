@@ -86,6 +86,13 @@ Write-Host "Packaging Themia $version (Native AOT, MSIX, unsigned)..." -Foregrou
 $stage = Join-Path $ArtifactsPath 'AppPackages'
 if (Test-Path $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 
+# The tooling keeps the manifest it made for the upload from an earlier build and does not make it anew for a new version:
+# the .msixupload of 2.0.1 held a package that said 2.0.0. So the one of an earlier build goes first.
+if (Test-Path $ArtifactsPath) {
+    Get-ChildItem -LiteralPath $ArtifactsPath -Recurse -File -Filter 'AppxManifest.xml' |
+        Where-Object { $_.Directory.Name -eq 'Upload' } | Remove-Item -Force
+}
+
 # AppxPackageDir ends in a forward slash: a trailing backslash before the closing quote would escape
 # the quote. The MSIX tooling packs the Native AOT publish output (no managed Themia.dll ships).
 & dotnet publish $project `
@@ -124,6 +131,32 @@ if (-not ($names | Where-Object { $_ -like '*.xbf' })) { throw 'The package has 
 if ($names -contains 'AppxSignature.p7x') { throw 'The package is signed; the Store upload must not be.' }
 if ($names | Where-Object { $_ -like 'Themia.dll' -or $_ -like 'Themia.Core.dll' }) {
     throw 'The package holds managed Themia assemblies: the Native AOT publish did not run.'
+}
+
+# What Partner Center reads is the package inside the upload, which is built apart from the .msix: both must say this version.
+function Get-PackageVersion([System.IO.Stream] $stream) {
+    $package = New-Object System.IO.Compression.ZipArchive $stream
+    try {
+        $reader = New-Object System.IO.StreamReader $package.GetEntry('AppxManifest.xml').Open()
+        try { return [string] ([xml] $reader.ReadToEnd()).Package.Identity.Version } finally { $reader.Dispose() }
+    } finally {
+        $package.Dispose()
+    }
+}
+$outer = [System.IO.Compression.ZipFile]::OpenRead($upload[0].FullName)
+try {
+    $inner = @($outer.Entries | Where-Object { $_.FullName -like '*.msix' })
+    if ($inner.Count -ne 1) { throw "The upload holds $($inner.Count) packages, not one." }
+    $copy = New-Object System.IO.MemoryStream
+    $from = $inner[0].Open()
+    try { $from.CopyTo($copy) } finally { $from.Dispose() }
+    $uploadVersion = Get-PackageVersion $copy
+} finally {
+    $outer.Dispose()
+}
+$msixVersion = Get-PackageVersion ([System.IO.File]::OpenRead($msix[0].FullName))
+if ($uploadVersion -ne $version -or $msixVersion -ne $version) {
+    throw "The manifest says $version, but the upload holds $uploadVersion and the .msix is $msixVersion. Build with an empty -ArtifactsPath."
 }
 
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
