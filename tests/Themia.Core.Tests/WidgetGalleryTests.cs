@@ -283,6 +283,18 @@ public sealed class WidgetGalleryTests
     }
 
     [Theory]
+    [InlineData(-120)]
+    [InlineData(0)]
+    [InlineData(90)]
+    public void S16566_a_line_used_up_leaves_the_search_no_width_never_a_negative_one(double line)
+    {
+        var (hint, width) = WidgetGallery.Head(line, tabs: 900, search: Math.Min(280, line / 4), searchLeast: 200, hintLong: 230, hintShort: 70, gap: 16);
+
+        Assert.Equal(GalleryHint.None, hint);
+        Assert.InRange(width, 0, 280);
+    }
+
+    [Theory]
     [InlineData(GalleryMove.Right, 1)]
     [InlineData(GalleryMove.Down, 2)]
     [InlineData(GalleryMove.Left, 0)]

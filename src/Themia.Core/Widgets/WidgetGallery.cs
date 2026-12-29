@@ -1501,6 +1501,8 @@ public static class WidgetGallery
     /// </summary>
     public static (GalleryHint Hint, double Search) Head(double line, double tabs, double search, double searchLeast, double hintLong, double hintShort, double gap)
     {
+        // On a very narrow display the line may be used up before the search: no room, never less than none (XAML throws on it).
+        search = Math.Max(0, search);
         double Room(double hint) => line - tabs - gap - hint - gap;
         if (Room(hintLong) >= search)
         {
