@@ -9,6 +9,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-29
+
+Desktop icons that always open, and clear help when buying Themia Pro.
+
 ### Changed
 
 - About links to the changelog on themia.app, in place of a list of all versions.
