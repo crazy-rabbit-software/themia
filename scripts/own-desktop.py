@@ -50,6 +50,30 @@ def fail(what: str) -> None:
     raise ctypes.WinError(ctypes.get_last_error(), what)
 
 
+def windows_on(desktop) -> list[str]:
+    """What stands open on the desktop, each window with the words in it: what a program that never ended may be waiting for."""
+    seen: list[str] = []
+    each = ctypes.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
+
+    def words(hwnd) -> str:
+        text = ctypes.create_unicode_buffer(256)
+        user32.InternalGetWindowText(w.HWND(hwnd), text, 256)
+        return text.value
+
+    def window(hwnd, _):
+        if user32.IsWindowVisible(w.HWND(hwnd)):
+            parts: list[str] = []
+            child = each(lambda inner, _: parts.append(words(inner)) or True)
+            user32.EnumChildWindows(w.HWND(hwnd), child, 0)
+            kind = ctypes.create_unicode_buffer(256)
+            user32.GetClassNameW(w.HWND(hwnd), kind, 256)
+            seen.append(f"{kind.value}: " + " | ".join(p for p in [words(hwnd), *parts] if p))
+        return True
+
+    user32.EnumDesktopWindows(w.HANDLE(desktop), each(window), 0)
+    return seen
+
+
 def main() -> int:
     if len(sys.argv) < 4:
         print(__doc__)
@@ -77,6 +101,7 @@ def main() -> int:
 
             try:
                 if kernel32.WaitForSingleObject(process.process, int(float(timeout) * 1000)) == WAIT_TIMEOUT:
+                    print("still open: " + ("\n            ".join(windows_on(desktop)) or "no window"))
                     kernel32.TerminateProcess(process.process, TIMED_OUT)
                     kernel32.WaitForSingleObject(process.process, 5000)
                 code = w.DWORD()

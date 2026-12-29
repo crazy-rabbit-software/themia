@@ -1,0 +1,38 @@
+# The desktop's file work on both Windows generations a runner has, side by side ([S-24782]): what fails on one alone is that
+# Windows' doing, what fails on both the runner's. By hand: Run workflow.
+name: Desktop files on two Windows
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  desk-files:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - shell: pwsh
+        run: '''{ "sdk": { "version": "10.0.400", "rollForward": "disable" } }'' | Set-Content global.json'
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.400'
+      - shell: pwsh
+        run: |
+          python scripts/windows-check.py
+          dotnet build src/Themia.App/Themia.App.csproj -c Debug --artifacts-path "$env:RUNNER_TEMP/build" -v q -nologo
+          $exe = (Get-ChildItem "$env:RUNNER_TEMP/build/bin/Themia.App" -Recurse -Filter Themia.exe | Select-Object -First 1).FullName
+          New-Item -ItemType Directory -Force out/run | Out-Null
+          python scripts/own-desktop.py out/log.txt 420 $exe --check desk-files "$PWD/out/run/out.txt"
+          exit 0
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: desk-files-${{ matrix.os }}
+          path: out
+          retention-days: 7

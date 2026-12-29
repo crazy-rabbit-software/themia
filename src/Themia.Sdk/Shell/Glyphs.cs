@@ -124,7 +124,7 @@ public static class Glyphs
     public static readonly string Link = From(0xE71B);
 
     /// <summary>[S-6416] Copy as path (Segoe's path box, unnamed in the icon list), Explorer's picture of it ([S-1754]).</summary>
-    public static readonly string CopyAsPath = From(0xE62F);
+    public static readonly string CopyAsPath = From(0xE62F, 0xE756);
     public static readonly string Clear = From(0xE894);
     public static readonly string EraseTool = From(0xE75C);
     public static readonly string FullScreen = From(0xE740);
@@ -282,7 +282,7 @@ public static class Glyphs
     /// <summary>A minus and Stop, for the focus session's stepper and its end.</summary>
     public static readonly string Minus = From(0xE738);
     public static readonly string Stop = From(0xE71A);
-    public static readonly string Hide = From(0xED1A);
+    public static readonly string Hide = From(0xED1A, 0xECC9);
 
     /// <summary>[S-16671] A checklist's ticked box (Segoe's CheckboxComposite): an item shown.</summary>
     public static readonly string Checked = From(0xE73A);
@@ -394,7 +394,7 @@ public static class Glyphs
     public static readonly string Share = From(0xE72D);
 
     /// <summary>[S-6416] "Compress to ZIP file" (Segoe "ZipFolder").</summary>
-    public static readonly string ZipFolder = From(0xF012);
+    public static readonly string ZipFolder = From(0xF012, 0xE7B8);
 
     /// <summary>[S-6416] Properties, drawn as Explorer's menu draws it: a wrench (Segoe "Repair").</summary>
     public static readonly string Properties = From(0xE90F);
