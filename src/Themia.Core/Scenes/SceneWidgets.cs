@@ -39,8 +39,12 @@ public static class SceneWidgets
             return null;
         }
 
+        // [S-24708] A box on whole cells stands on the grid's lines, whichever way its card is fitted: a widget and a
+        // ready-made group named at one x share their edge (the lines are not CellDip apart where the display is no whole number of cells).
         var at = widget.At;
-        var model = WidgetInstance.Create(new WidgetPick(widget.Kind, widget.Preset), new FracRect(at.X / screen.Width, at.Y / screen.Height, at.Width / screen.Width, at.Height / screen.Height));
+        var grid = GridGeometry.GridDims(new ScreenMetrics(screen.Width, screen.Height));
+        var (width, height) = (grid.Lines(true) * GridGeometry.CellDip, grid.Lines(false) * GridGeometry.CellDip);
+        var model = WidgetInstance.Create(new WidgetPick(widget.Kind, widget.Preset), new FracRect(at.X / width, at.Y / height, at.Width / width, at.Height / height));
 
         if (widget.Config is { } fragment)
         {

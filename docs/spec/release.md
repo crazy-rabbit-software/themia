@@ -221,6 +221,11 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   for the preview first) is its own; the hosts share one link
   board. A preview state's name lives in the view, so it is checked when drawn ([S-1074]). Tests
   `SceneWidgetsTests.S1076_`.
+- **[S-24708]** A scene's box on whole cells (10 DIP) stands on the grid's lines on a display that is no whole number of
+  cells too, so a widget and a ready-made group named at one `x` or `y` share that edge to the pixel. Test
+  `SceneWidgetsTests.S24708_`.
+- **[S-24707]** `--render library <out.json>` writes what the website's widget library lists: the add page's subjects and
+  its widgets (key, kind, preset, natural size), their names and descriptions in every language.
 - **[S-1077]** A scene with `edit` is drawn in edit mode as the edit bar's pictures compose it ([S-3713]):
   every card in edit mode with the marker layer, the real bar (`bar`, default true) at the top centre with
   the selection's entry on it, the add menu hung under Add widget (`add`), the snap grid (`grid`, the real

@@ -34,6 +34,7 @@ Themia.exe --render widget <Kind> <out.png> [w h] [--theme light|dark] [--state 
 Themia.exe --render widget-batch <jobs.json> [--theme dark] [--timeout s]   # many --render widget renders in one process [S-14340]:
            # {"jobs": [{"id", "args": [<what follows --render widget>]}]}; the checks' renders go through it (scripts/renders.py)
 Themia.exe --render catalog <out.json>   # every kind of the build: id, project, traits, styles, whether it resizes, naturals (each style's natural size), states [S-14342] [S-19322]
+Themia.exe --render library <out.json>   # the add page's subjects and widgets, names and descriptions in every language, for themia.app's widget library [S-24707]
 Themia.exe --render iconpicker <out.png> [--search t] [--initials]
 Themia.exe --render viewbar|notices|menu|motion|grid <outDir>   # notices takes --theme: every notice shape [S-881a]
 Themia.exe --render desktop <outDir> [--icon-size small|medium|large] [--icon-layout below|beside|icononly]   # a stand-in desktop

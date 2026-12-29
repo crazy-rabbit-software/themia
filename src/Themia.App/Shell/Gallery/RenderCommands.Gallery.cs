@@ -18,6 +18,7 @@ internal static partial class RenderCommands
         WidgetBatch.Command,
         CatalogDump.Command,
         CatalogDump.States,
+        CatalogDump.Library,
         ShowcaseCommand.Command,
         DisplaysCheck.Command,
         FullScreenCheck.Command,

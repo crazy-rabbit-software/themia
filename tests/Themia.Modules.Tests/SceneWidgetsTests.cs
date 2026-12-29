@@ -1,3 +1,4 @@
+using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Scenes;
 using Themia.Core.Storage;
@@ -48,6 +49,21 @@ public sealed class SceneWidgetsTests
         Assert.Equal(ContentAlign.Right, model.Align);
         Assert.Equal(WidgetStyles.Find(new WidgetId("clock"), "flip")?.Value, WidgetStyles.Current(model.Config));
         Assert.Contains("\"hiddenParts\": []", System.Text.Json.JsonSerializer.Serialize(model.Config, StateJson.WidgetConfig), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void S24708_a_box_on_whole_cells_stands_on_the_grids_lines()
+    {
+        // 1536 x 864 is no whole number of cells across: a fraction of the display would put 1180 between two lines.
+        var screen = new SceneScreen(1536, 864);
+        var grid = GridGeometry.GridDims(new ScreenMetrics(1536, 864));
+
+        var rect = SceneWidgets.Build(Clock() with { At = new SceneRect(1180, 590, 330, 200) }, screen, out _)!.Rect;
+
+        Assert.Equal(118, rect.X * grid.Lines(true), 6);
+        Assert.Equal(151, rect.Right * grid.Lines(true), 6);
+        Assert.Equal(59, rect.Y * grid.Lines(false), 6);
+        Assert.Equal(79, rect.Bottom * grid.Lines(false), 6);
     }
 
     [Fact]

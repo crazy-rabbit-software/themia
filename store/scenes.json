@@ -12,25 +12,25 @@
         {
           "readyMade": "myDay",
           "at": [
-            24,
-            24
+            20,
+            20
           ]
         },
         {
           "id": "nowPlaying",
           "kind": "music",
           "at": [
-            24,
-            716,
-            400,
-            60
+            20,
+            710,
+            320,
+            80
           ]
         },
         {
           "readyMade": "weatherStation",
           "at": [
-            1182,
-            24
+            1180,
+            20
           ],
           "id": "station"
         },
@@ -38,10 +38,30 @@
           "id": "stock",
           "kind": "stock",
           "at": [
-            1212,
-            576,
+            1180,
+            590,
+            330,
+            200
+          ]
+        },
+        {
+          "id": "fence",
+          "kind": "fence",
+          "at": [
+            360,
+            20,
             300,
-            130
+            230
+          ]
+        },
+        {
+          "id": "folder",
+          "kind": "folder",
+          "at": [
+            860,
+            20,
+            300,
+            230
           ]
         }
       ]
@@ -54,38 +74,48 @@
         {
           "readyMade": "myDay",
           "at": [
-            24,
-            24
+            20,
+            20
           ]
         },
         {
           "id": "calendar",
           "kind": "calendar",
           "at": [
-            1212,
-            24,
+            1210,
+            20,
             300,
-            232
+            240
           ]
         },
         {
           "id": "week",
           "kind": "calendarWeek",
           "at": [
-            912,
-            270,
+            910,
+            280,
             600,
-            232
+            250
           ]
         },
         {
           "id": "email",
           "kind": "email",
           "at": [
-            1212,
-            520,
+            1210,
+            550,
             300,
-            248
+            240
+          ]
+        },
+        {
+          "id": "nowPlaying",
+          "kind": "music",
+          "at": [
+            20,
+            710,
+            320,
+            80
           ]
         }
       ]
@@ -152,28 +182,28 @@
           "id": "processes",
           "kind": "topProcesses",
           "at": [
-            570,
-            24,
+            1160,
+            20,
             350,
-            248
+            270
           ]
         },
         {
           "id": "ping",
           "kind": "ping",
           "at": [
-            936,
-            324,
+            850,
+            310,
             290,
-            84
+            90
           ]
         },
         {
           "id": "pingHistory",
           "kind": "pingAverage",
           "at": [
-            936,
-            408,
+            850,
+            400,
             290,
             90
           ]
@@ -182,8 +212,8 @@
           "id": "pingAverage",
           "kind": "pingAverage",
           "at": [
-            936,
-            498,
+            850,
+            490,
             290,
             30
           ]
@@ -192,8 +222,8 @@
           "id": "pingMinimum",
           "kind": "pingMinimum",
           "at": [
-            936,
-            528,
+            850,
+            520,
             290,
             30
           ]
@@ -202,8 +232,8 @@
           "id": "pingMaximum",
           "kind": "pingMaximum",
           "at": [
-            936,
-            558,
+            850,
+            550,
             290,
             30
           ]
@@ -212,8 +242,8 @@
           "id": "pingJitter",
           "kind": "pingJitter",
           "at": [
-            936,
-            588,
+            850,
+            580,
             290,
             30
           ]
@@ -222,18 +252,18 @@
           "id": "gpu",
           "kind": "gpu",
           "at": [
-            936,
-            24,
+            850,
+            20,
             290,
-            148
+            150
           ]
         },
         {
           "id": "gpuDedicatedMemory",
           "kind": "gpuDedicatedMemory",
           "at": [
-            936,
-            172,
+            850,
+            170,
             290,
             30
           ]
@@ -242,8 +272,8 @@
           "id": "gpuSharedMemory",
           "kind": "gpuSharedMemory",
           "at": [
-            936,
-            202,
+            850,
+            200,
             290,
             30
           ]
@@ -252,8 +282,8 @@
           "id": "gpuTemperature",
           "kind": "gpuTemperature",
           "at": [
-            936,
-            232,
+            850,
+            230,
             290,
             30
           ]
@@ -262,8 +292,8 @@
           "id": "gpuFan",
           "kind": "gpuFan",
           "at": [
-            936,
-            262,
+            850,
+            260,
             290,
             30
           ]
@@ -272,28 +302,28 @@
           "id": "network",
           "kind": "network",
           "at": [
-            566,
-            292,
+            1160,
+            390,
             350,
-            70
+            80
           ]
         },
         {
           "id": "networkHistory",
           "kind": "networkDownload",
           "at": [
-            566,
-            362,
+            1160,
+            470,
             350,
-            70
+            100
           ]
         },
         {
           "id": "networkLocalAddress",
           "kind": "networkLocalAddress",
           "at": [
-            566,
-            432,
+            1160,
+            570,
             350,
             30
           ]
@@ -302,8 +332,8 @@
           "id": "networkReceived",
           "kind": "networkReceived",
           "at": [
-            566,
-            462,
+            1160,
+            600,
             350,
             30
           ]
@@ -312,8 +342,8 @@
           "id": "networkSent",
           "kind": "networkSent",
           "at": [
-            566,
-            492,
+            1160,
+            630,
             350,
             30
           ]
@@ -322,8 +352,8 @@
           "id": "networkLinkSpeed",
           "kind": "networkLinkSpeed",
           "at": [
-            566,
-            522,
+            1160,
+            660,
             350,
             30
           ]
@@ -332,8 +362,8 @@
           "id": "drive",
           "kind": "drive",
           "at": [
-            570,
-            572,
+            1160,
+            310,
             350,
             60
           ]
@@ -342,19 +372,19 @@
           "id": "cpu",
           "kind": "cpu",
           "at": [
-            1250,
-            24,
-            262,
-            148
+            560,
+            20,
+            270,
+            150
           ]
         },
         {
           "id": "cpuSpeed",
           "kind": "cpuSpeed",
           "at": [
-            1250,
-            172,
-            262,
+            560,
+            170,
+            270,
             30
           ]
         },
@@ -362,9 +392,9 @@
           "id": "cpuBaseSpeed",
           "kind": "cpuBaseSpeed",
           "at": [
-            1250,
-            202,
-            262,
+            560,
+            200,
+            270,
             30
           ]
         },
@@ -372,9 +402,9 @@
           "id": "cpuCoreCount",
           "kind": "cpuCoreCount",
           "at": [
-            1250,
-            232,
-            262,
+            560,
+            230,
+            270,
             30
           ]
         },
@@ -382,9 +412,9 @@
           "id": "cpuLogical",
           "kind": "cpuLogical",
           "at": [
-            1250,
-            262,
-            262,
+            560,
+            260,
+            270,
             30
           ]
         },
@@ -392,19 +422,19 @@
           "id": "memory",
           "kind": "memory",
           "at": [
-            1250,
-            324,
-            262,
-            148
+            560,
+            310,
+            270,
+            210
           ]
         },
         {
           "id": "memoryAvailable",
           "kind": "memoryAvailable",
           "at": [
-            1250,
-            472,
-            262,
+            560,
+            520,
+            270,
             30
           ]
         },
@@ -412,9 +442,9 @@
           "id": "memoryCommitted",
           "kind": "memoryCommitted",
           "at": [
-            1250,
-            502,
-            262,
+            560,
+            550,
+            270,
             30
           ]
         },
@@ -422,9 +452,9 @@
           "id": "memoryCached",
           "kind": "memoryCached",
           "at": [
-            1250,
-            532,
-            262,
+            560,
+            580,
+            270,
             30
           ]
         },
@@ -432,9 +462,19 @@
           "id": "battery",
           "kind": "battery",
           "at": [
-            1250,
-            594,
-            262,
+            560,
+            630,
+            270,
+            60
+          ]
+        },
+        {
+          "id": "uptime",
+          "kind": "cpuUptime",
+          "at": [
+            850,
+            630,
+            290,
             60
           ]
         }
@@ -448,23 +488,23 @@
         {
           "readyMade": "weatherStation",
           "at": [
-            24,
-            24
+            20,
+            20
           ],
           "id": "station"
         },
         {
           "readyMade": "sun",
           "at": [
-            348,
-            24
+            1230,
+            230
           ]
         },
         {
           "readyMade": "airQuality",
           "at": [
-            348,
-            332
+            370,
+            20
           ],
           "id": "air"
         },
@@ -472,28 +512,28 @@
           "id": "clock",
           "kind": "clock",
           "at": [
-            1092,
-            24,
+            1090,
+            20,
             420,
-            182
+            190
           ],
           "bare": true
         },
         {
           "readyMade": "moon",
           "at": [
-            1232,
-            250
+            1230,
+            460
           ]
         },
         {
           "id": "alarm",
           "kind": "alarm",
           "at": [
-            1256,
-            500,
-            256,
-            174
+            1230,
+            630,
+            280,
+            160
           ]
         }
       ]
@@ -898,47 +938,47 @@
         {
           "readyMade": "myDay",
           "at": [
-            32,
-            24
+            20,
+            20
           ]
         },
         {
           "readyMade": "screenTime",
           "at": [
-            426,
-            24
+            360,
+            20
           ],
           "id": "screen"
         },
         {
           "readyMade": "sound",
           "at": [
-            426,
-            428
+            360,
+            440
           ]
         },
         {
           "readyMade": "thisPc",
           "at": [
-            780,
-            24
+            810,
+            20
           ]
         },
         {
           "id": "nowPlaying",
           "kind": "music",
           "at": [
-            780,
-            684,
-            400,
-            60
+            810,
+            680,
+            350,
+            110
           ]
         },
         {
           "readyMade": "weatherStation",
           "at": [
-            1194,
-            24
+            1180,
+            20
           ],
           "id": "station"
         },
@@ -946,14 +986,24 @@
           "id": "rates",
           "kind": "stock",
           "at": [
-            1204,
-            596,
-            300,
-            130
+            1180,
+            590,
+            330,
+            200
           ],
           "config": {
             "shows": "exchangeRate"
           }
+        },
+        {
+          "id": "batteryState",
+          "kind": "batteryStatus",
+          "at": [
+            360,
+            390,
+            300,
+            30
+          ]
         }
       ]
     },
@@ -985,8 +1035,8 @@
           "id": "playing",
           "kind": "music",
           "at": [
-            24,
-            24,
+            20,
+            20,
             300,
             380
           ],
@@ -998,10 +1048,10 @@
           "id": "clock",
           "kind": "clock",
           "at": [
-            558,
+            560,
             60,
             420,
-            182
+            190
           ],
           "bare": true
         },
@@ -1009,10 +1059,10 @@
           "id": "quote",
           "kind": "quote",
           "at": [
-            600,
             560,
-            340,
-            124
+            560,
+            420,
+            130
           ],
           "bare": true
         },
@@ -1020,10 +1070,10 @@
           "id": "forecast",
           "kind": "weatherForecast",
           "at": [
-            1212,
-            24,
-            300,
-            208
+            1190,
+            20,
+            320,
+            210
           ],
           "style": "curve"
         },
@@ -1031,8 +1081,8 @@
           "id": "countdown",
           "kind": "countdown",
           "at": [
-            1192,
-            680,
+            1190,
+            250,
             320,
             90
           ]
@@ -1050,17 +1100,17 @@
           "id": "tasks",
           "kind": "tasks",
           "at": [
-            24,
-            24,
+            20,
+            20,
             300,
-            248
+            270
           ]
         },
         {
           "id": "clock",
           "kind": "clock",
           "at": [
-            628,
+            630,
             60,
             280,
             140
@@ -1072,8 +1122,8 @@
           "id": "pomodoro",
           "kind": "pomodoro",
           "at": [
-            1272,
-            24,
+            1270,
+            20,
             240,
             240
           ]
@@ -1082,10 +1132,10 @@
           "id": "dnd",
           "kind": "quickToggle",
           "at": [
-            1384,
-            288,
-            128,
-            128
+            1270,
+            280,
+            240,
+            100
           ],
           "state": "on",
           "config": {
@@ -1102,8 +1152,8 @@
         {
           "readyMade": "myFiles",
           "at": [
-            24,
-            24
+            20,
+            20
           ],
           "id": "files"
         },
@@ -1111,17 +1161,17 @@
           "id": "notes",
           "kind": "notes",
           "at": [
-            1180,
-            24,
-            332,
+            1230,
+            20,
+            280,
             220
           ]
         },
         {
           "readyMade": "drive",
           "at": [
-            1232,
-            268
+            1230,
+            260
           ],
           "id": "system"
         },
@@ -1129,10 +1179,20 @@
           "id": "recycleBin",
           "kind": "recycleBin",
           "at": [
-            1232,
-            628,
+            1230,
+            460,
             280,
             60
+          ]
+        },
+        {
+          "id": "fence",
+          "kind": "fence",
+          "at": [
+            20,
+            350,
+            300,
+            230
           ]
         }
       ]
@@ -1146,17 +1206,17 @@
           "id": "habitTracker",
           "kind": "habitTracker",
           "at": [
-            24,
-            24,
+            20,
+            20,
             300,
-            230
+            200
           ]
         },
         {
           "readyMade": "screenTime",
           "at": [
-            1212,
-            24
+            1210,
+            20
           ],
           "id": "screen"
         },
@@ -1164,10 +1224,20 @@
           "id": "countdown",
           "kind": "countdown",
           "at": [
-            1052,
-            606,
-            460,
-            162
+            1210,
+            390,
+            300,
+            90
+          ]
+        },
+        {
+          "id": "habitHistory",
+          "kind": "habitHistory",
+          "at": [
+            20,
+            240,
+            300,
+            130
           ]
         }
       ]
@@ -1181,8 +1251,8 @@
           "id": "stocks",
           "kind": "stock",
           "at": [
-            24,
-            24,
+            20,
+            20,
             300,
             130
           ]
@@ -1191,8 +1261,8 @@
           "id": "rates",
           "kind": "stock",
           "at": [
-            24,
-            272,
+            20,
+            170,
             300,
             130
           ],
@@ -1204,20 +1274,20 @@
           "id": "rss",
           "kind": "rss",
           "at": [
-            1212,
-            24,
+            1210,
+            20,
             300,
-            248
+            280
           ]
         },
         {
           "id": "rain",
           "kind": "rainNextHour",
           "at": [
-            1212,
-            296,
+            1210,
+            320,
             300,
-            148
+            130
           ]
         }
       ]
@@ -1243,9 +1313,9 @@
           "kind": "clock",
           "style": "analog",
           "at": [
-            683,
+            600,
             60,
-            170,
+            340,
             200
           ]
         },
@@ -1254,7 +1324,7 @@
           "kind": "clock",
           "style": "flip",
           "at": [
-            1116,
+            1110,
             60,
             340,
             200
@@ -1265,10 +1335,10 @@
           "kind": "clock",
           "style": "word",
           "at": [
-            98,
-            300,
-            305,
-            254
+            80,
+            280,
+            340,
+            250
           ]
         },
         {
@@ -1276,9 +1346,9 @@
           "kind": "clock",
           "style": "digital",
           "at": [
-            678,
-            300,
-            180,
+            600,
+            280,
+            340,
             250
           ]
         },
@@ -1291,10 +1361,10 @@
           },
           "style": "digital",
           "at": [
-            1116,
-            300,
+            1110,
+            280,
             340,
-            200
+            250
           ]
         }
       ]
@@ -1310,10 +1380,10 @@
           "id": "tasks",
           "kind": "tasks",
           "at": [
-            24,
-            24,
+            20,
+            20,
             300,
-            248
+            270
           ]
         },
         {
@@ -1321,18 +1391,18 @@
           "kind": "clock",
           "style": "flip",
           "at": [
-            558,
+            560,
             60,
             420,
-            182
+            190
           ]
         },
         {
           "id": "pomodoro",
           "kind": "pomodoro",
           "at": [
-            1272,
-            24,
+            1270,
+            20,
             240,
             240
           ]
@@ -1348,8 +1418,8 @@
           "id": "playing",
           "kind": "music",
           "at": [
-            24,
-            24,
+            20,
+            20,
             300,
             380
           ],
@@ -1361,25 +1431,25 @@
           "id": "forecast",
           "kind": "weatherForecast",
           "at": [
-            1212,
-            24,
-            300,
-            208
+            1230,
+            20,
+            280,
+            210
           ],
           "style": "curve"
         },
         {
           "readyMade": "sun",
           "at": [
-            1232,
-            252
+            1230,
+            250
           ]
         },
         {
           "readyMade": "moon",
           "at": [
-            1232,
-            544
+            1230,
+            480
           ]
         }
       ]
