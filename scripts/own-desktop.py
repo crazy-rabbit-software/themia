@@ -67,6 +67,12 @@ def windows_on(desktop) -> list[str]:
             user32.EnumChildWindows(w.HWND(hwnd), child, 0)
             kind = ctypes.create_unicode_buffer(256)
             user32.GetClassNameW(w.HWND(hwnd), kind, 256)
+            if kind.value == "#32768":  # an open menu: its lines (MN_GETHMENU)
+                menu = w.HMENU(user32.SendMessageW(w.HWND(hwnd), 0x01E1, 0, 0))
+                for i in range(user32.GetMenuItemCount(menu)):
+                    line = ctypes.create_unicode_buffer(256)
+                    user32.GetMenuStringW(menu, i, line, 256, 0x400)
+                    parts.append(line.value or "-")
             seen.append(f"{kind.value}: " + " | ".join(p for p in [words(hwnd), *parts] if p))
         return True
 
