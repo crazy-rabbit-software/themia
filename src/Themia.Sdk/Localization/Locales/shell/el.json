@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "Κάθε τύπος γραφικού στοιχείου, έως {widgets} γραφικά στοιχεία και {views} προβολές. Το Pro καταργεί τα όρια.",
   "shell.license.purchased": "Ευχαριστούμε! Το Themia Pro είναι ενεργό.",
   "shell.license.alreadyOwned": "Έχεις ήδη το Themia Pro. Είναι ενεργό.",
-  "shell.license.cancelled": "Η αγορά ακυρώθηκε. Δεν έγινε καμία χρέωση.",
   "shell.license.networkError": "Το Microsoft Store δεν ήταν προσβάσιμο. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",
   "shell.license.serverError": "Το Microsoft Store είχε πρόβλημα. Δοκίμασε ξανά σε λίγο.",
   "shell.license.notOnSale": "Το Themia Pro δεν πωλείται ακόμα στο Microsoft Store.",

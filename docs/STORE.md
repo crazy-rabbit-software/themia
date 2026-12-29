@@ -156,8 +156,8 @@ never do it, because it means trusting a certificate on the machine.
    - Starting Themia again from the Start menu while it runs enters edit mode with ⚙ open on the
      main display; the startup task starting it at sign-in while a copy runs opens nothing.
    - The edit bar's ⚙ › Licence says **Themia Free** (a sideloaded package has no Store licence),
-     reads out the usage of 20 widgets and 3 views, and the 21st widget (place, paste, duplicate)
-     or the 3rd view is refused; the notice's See plans opens ⚙ › Licence on that display, the
+     reads out the usage of 20 widgets and 3 views and the icons (no limit), and the 21st widget (place, paste, duplicate)
+     or the 4th view is refused; the notice's See plans opens ⚙ › Licence on that display, the
      refusal on top. Nothing already there is removed. Upgrade opens the Store's dialog over the
      desktop once the add-on is on sale.
    - The Bluetooth widget lists devices (radios/bluetooth capabilities).
@@ -169,6 +169,9 @@ never do it, because it means trusting a certificate on the machine.
      and `%LOCALAPPDATA%\Packages\<family name>` is gone.
 5. Remove the package (`Get-AppxPackage *Themia* | Remove-AppxPackage`) and delete the test
    certificate from *Trusted People*.
+
+What a purchase says without the Store can be tested on a PC whose Store app is removed (Windows Sandbox comes without it):
+Upgrade says it is not installed and how to get it back ([S-24775]).
 
 A real purchase can only be tested once the app is published (it may be hidden): install it from the
 Store and buy Pro in the Store's sandbox or with a promo code.

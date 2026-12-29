@@ -1,3 +1,5 @@
+using Themia.Core.Licensing;
+
 namespace Themia.Core.Settings;
 
 /// <summary>
@@ -5,7 +7,44 @@ namespace Themia.Core.Settings;
 /// an import refused, the Store asked. <see cref="Busy"/> draws the ring before the words (it is still
 /// being done); <see cref="Failed"/> draws them in the critical colour.
 /// </summary>
-public sealed record MenuOutcome(string Text, bool Busy = false, bool Failed = false);
+public sealed record MenuOutcome(string Text, bool Busy = false, bool Failed = false)
+{
+    /// <summary>[S-24776] What helps after a purchase that did not come about, a button each under it.</summary>
+    public IReadOnlyList<PurchaseHelp> Helps { get; init; } = [];
+
+    /// <summary>[S-24776] How a purchase ended, with what helps.</summary>
+    public static MenuOutcome Of(PurchaseResult result) => new(LicenseText.Purchase(result), Failed: !result.HasPro)
+    {
+        Helps = result.Outcome switch
+        {
+            PurchaseOutcome.Purchased or PurchaseOutcome.AlreadyOwned => [],
+            PurchaseOutcome.StoreMissing or PurchaseOutcome.StoreBlocked or PurchaseOutcome.NotConfigured or PurchaseOutcome.Unavailable => [PurchaseHelp.Support],
+            _ => [PurchaseHelp.OpenStore, PurchaseHelp.Support],
+        },
+    };
+
+    /// <summary>[S-24777] How "Restore purchases" ended, with what helps.</summary>
+    public static MenuOutcome Restored(LicenseStatus status, StoreAnswer answer, StoreApp app)
+    {
+        var unanswered = answer == StoreAnswer.Unavailable;
+        return new(LicenseText.Restored(status, answer, app), Failed: unanswered)
+        {
+            Helps = !unanswered && status.Tier != LicenseTier.Free ? []
+                : unanswered && PurchaseRules.Refuses(app) is not null ? [PurchaseHelp.Support]
+                : [PurchaseHelp.OpenStore, PurchaseHelp.Support],
+        };
+    }
+}
+
+/// <summary>[S-24776] What a purchase that did not come about offers.</summary>
+public enum PurchaseHelp
+{
+    /// <summary>The Microsoft Store app, where one signs in or changes the account.</summary>
+    OpenStore,
+
+    /// <summary>A mail to the support.</summary>
+    Support,
+}
 
 /// <summary>
 /// [S-3572] [S-3576] What stands under the lines of the Licence tab and of Data, by the

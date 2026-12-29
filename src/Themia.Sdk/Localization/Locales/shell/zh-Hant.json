@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "所有小工具類型，最多 {widgets} 個小工具和 {views} 個檢視。Pro 版沒有限制。",
   "shell.license.purchased": "謝謝您！Themia Pro 已啟用。",
   "shell.license.alreadyOwned": "您已擁有 Themia Pro，且已啟用。",
-  "shell.license.cancelled": "已取消購買，未收取任何費用。",
   "shell.license.networkError": "無法連線到 Microsoft Store。請檢查網路連線後再試一次。",
   "shell.license.serverError": "Microsoft Store 發生問題。請稍後再試一次。",
   "shell.license.notOnSale": "Themia Pro 尚未在 Microsoft Store 上架。",

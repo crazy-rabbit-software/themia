@@ -191,6 +191,29 @@ public sealed class LicensingTests
     }
 
     [Fact]
+    public void S24774_icons_are_counted_beside_the_widgets_and_never_against_the_limit()
+    {
+        var state = StateWith(widgets: 20, views: 1);
+        var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0, 0, 0.1, 0.1));
+        state.Views[0].Add(icon);
+        for (var i = 0; i < 40; i++)
+        {
+            state.Views[0].Add(WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0, 0, 0.1, 0.1)));
+        }
+
+        var usage = LicenseUsage.Of(state);
+        Assert.Equal(new LicenseUsage(20, 1, 41), usage);
+
+        var screen = new ScreenMetrics(1920, 1080);
+        var copy = PlacementPayload.FromView(state.Views[0].Design, [icon.Id], PlacementMode.Copy)!;
+        Assert.Equal(0, copy.Creates);
+        Assert.Equal(0, LicenseUsage.AddedByPaste(state, copy.Plan(0.5, 0.5, screen)));
+        Assert.Equal(0, PlacementPayload.ForNew(new WidgetId("desktopItem"), 80, 90).Creates);
+        Assert.False(LicenseRules.WouldExceed(LicenseTier.Free, usage, copy.Creates));
+        Assert.True(LicenseRules.WouldExceed(LicenseTier.Free, usage, 1));
+    }
+
+    [Fact]
     public void S1065_pro_and_developer_builds_are_never_limited()
     {
         var huge = new LicenseUsage(500, 50);

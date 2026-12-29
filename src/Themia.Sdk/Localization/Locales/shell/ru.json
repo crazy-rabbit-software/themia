@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "Все типы виджетов, до {widgets} виджетов и {views} видов. Pro снимает ограничения.",
   "shell.license.purchased": "Спасибо! Themia Pro включен.",
   "shell.license.alreadyOwned": "У вас уже есть Themia Pro. Он включен.",
-  "shell.license.cancelled": "Покупка отменена. Деньги не списаны.",
   "shell.license.networkError": "Не удалось связаться с Microsoft Store. Проверьте подключение и повторите попытку.",
   "shell.license.serverError": "В Microsoft Store произошла ошибка. Повторите попытку чуть позже.",
   "shell.license.notOnSale": "Themia Pro пока не продается в Microsoft Store.",

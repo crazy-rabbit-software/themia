@@ -102,13 +102,13 @@ internal static partial class FullScreenCheck
             // The switch, over a video already full screen, both ways.
             await other.DoAsync($"show a {Rect(leftBounds)}").ConfigureAwait(true);
             await Expect(false, false, "the switch off, an app full screen on the left").ConfigureAwait(true);
-            host.SetGameModeSuspend(true);
+            host.Mutate(s => s.Preferences.GameModeSuspend = true, relayout: false);
             await Expect(true, false, "switched on").ConfigureAwait(true);
             report.Expect(host.State.Preferences.GameModeSuspend, "the switch is stored");
             report.Expect(host.Suspended, "the General page says Paused now");
-            host.SetGameModeSuspend(false);
+            host.Mutate(s => s.Preferences.GameModeSuspend = false, relayout: false);
             await Expect(false, false, "switched off").ConfigureAwait(true);
-            host.SetGameModeSuspend(true);
+            host.Mutate(s => s.Preferences.GameModeSuspend = true, relayout: false);
             await Expect(true, false, "switched on again").ConfigureAwait(true);
 
             // Another window: over the video, and on the other display.
@@ -235,7 +235,7 @@ internal static partial class FullScreenCheck
             report.Expect(left.CardCountForCheck == 2 && right.CardCountForCheck == 1, "every widget is there again");
 
             // [S-23906] The switch off: what covers the widgets keeps them from being drawn, and nothing else does.
-            host.SetGameModeSuspend(false);
+            host.Mutate(s => s.Preferences.GameModeSuspend = false, relayout: false);
             other.Dispose();
             other = Other.Start(outPath);
             var work = left.Monitor.WorkArea;

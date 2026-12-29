@@ -148,13 +148,14 @@ public sealed partial class SettingsMenuTests
         var pro = At<SettingsSubmenu>(host, "pro");
 
         Assert.Equal(
-            ["pro/status", "pro/status/detail", "pro/usage", "-", "pro/upgrade", "pro/upgrade/outcome", "pro/restore", "pro/restore/outcome"],
+            ["pro/status", "pro/status/detail", "pro/usage", "-", "pro/upgrade", "pro/upgrade/account", "pro/upgrade/outcome", "pro/restore", "pro/restore/outcome"],
             KeysOf(pro));
         Assert.Equal((20, 3), (LicenseRules.FreeWidgetLimit, LicenseRules.FreeViewLimit));
         Assert.Equal(
             [
                 new SettingsGauge("Views", usage.Views + " of 3", usage.Views / 3.0),
                 new SettingsGauge("Widgets", usage.Widgets + " of 20", usage.Widgets / 20.0),
+                new SettingsGauge("Icons", usage.Icons + " · Unlimited", 1) { Unlimited = true },
             ],
             At<SettingsGauges>(host, "pro", "pro/usage").Gauges);
 
@@ -165,7 +166,7 @@ public sealed partial class SettingsMenuTests
     [Theory]
     [InlineData(LicenseBasis.StorePro)]
     [InlineData(LicenseBasis.OfflineGrace)]
-    public void S23621_pro_has_the_same_two_gauges_full_and_unlimited_and_no_upgrade_but_restore(LicenseBasis basis)
+    public void S23621_pro_has_the_same_gauges_full_and_unlimited_and_no_upgrade_but_restore(LicenseBasis basis)
     {
         var host = Licensed(LicenseTier.Pro, basis, DateTimeOffset.UtcNow.AddDays(3));
         var usage = LicenseUsage.Of(host.State);
@@ -176,6 +177,7 @@ public sealed partial class SettingsMenuTests
             [
                 new SettingsGauge("Views", usage.Views + " · Unlimited", 1) { Unlimited = true },
                 new SettingsGauge("Widgets", usage.Widgets + " · Unlimited", 1) { Unlimited = true },
+                new SettingsGauge("Icons", usage.Icons + " · Unlimited", 1) { Unlimited = true },
             ],
             At<SettingsGauges>(host, "pro", "pro/usage").Gauges);
         Assert.Contains(SettingsRows.Cards(pro.Lines), card => card[0].Key == "pro/status" && card[^1].Key == "pro/usage");
@@ -249,6 +251,13 @@ public sealed partial class SettingsMenuTests
         Assert.True(said.Critical);
         Assert.False(said.Busy);
         Assert.False(At<SettingsCommand>(host, "pro", "pro/upgrade").Disabled);
+
+        // [S-24776] What helps stands under it, and goes with it.
+        host.Outcomes.Say(SettingsMenu.Keys.ProUpgrade, MenuOutcome.Of(new PurchaseResult(PurchaseOutcome.NotFinished)));
+        Assert.Equal(Str.Shell_License_OpenStore.Text(), At<SettingsCommand>(host, "pro", "pro/upgrade/store").Text);
+        Assert.Equal(Str.Shell_License_ContactSupport.Text(), At<SettingsCommand>(host, "pro", "pro/upgrade/support").Text);
+        host.Outcomes.Say(SettingsMenu.Keys.ProUpgrade, MenuOutcome.Of(new PurchaseResult(PurchaseOutcome.Purchased)));
+        Assert.DoesNotContain("pro/upgrade/store", KeysOf(At<SettingsSubmenu>(host, "pro")));
 
         host.Outcomes.Say(SettingsMenu.Keys.ProRestore, new MenuOutcome("Themia Free"));
         Assert.Equal("Themia Free", At<SettingsNote>(host, "pro", "pro/restore/outcome").Text);

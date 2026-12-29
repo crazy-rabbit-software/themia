@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "દરેક વિજેટ પ્રકાર, {widgets} વિજેટ અને {views} વ્યૂ સુધી. Pro મર્યાદાઓ દૂર કરે છે.",
   "shell.license.purchased": "આભાર! Themia Pro ચાલુ છે.",
   "shell.license.alreadyOwned": "તમારી પાસે પહેલેથી Themia Pro છે. તે ચાલુ છે.",
-  "shell.license.cancelled": "ખરીદી રદ કરવામાં આવી. કોઈ ચાર્જ લેવાયો નથી.",
   "shell.license.networkError": "Microsoft Store સુધી પહોંચી શકાયું નહીં. કનેક્શન તપાસો અને ફરી પ્રયાસ કરો.",
   "shell.license.serverError": "Microsoft Store માં સમસ્યા આવી. થોડી વારમાં ફરી પ્રયાસ કરો.",
   "shell.license.notOnSale": "Themia Pro હજી Microsoft Store માં વેચાણ પર નથી.",

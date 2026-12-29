@@ -43,8 +43,6 @@ public sealed partial class SettingOwnershipTests
 
         public bool Suspended => false;
 
-        public void SetGameModeSuspend(bool on) => State.Preferences.GameModeSuspend = on;
-
         public bool AnimationsEnabled => true;
 
         public void ReplayIntro(IntroMode mode)

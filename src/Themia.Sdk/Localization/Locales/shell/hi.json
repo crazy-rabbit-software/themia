@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "हर प्रकार का विजेट, अधिकतम {widgets} विजेट और {views} व्यू। Pro सीमाएँ हटा देता है।",
   "shell.license.purchased": "धन्यवाद! Themia Pro चालू है।",
   "shell.license.alreadyOwned": "आपके पास पहले से Themia Pro है। यह चालू है।",
-  "shell.license.cancelled": "खरीदारी रद्द कर दी गई। कोई शुल्क नहीं लिया गया।",
   "shell.license.networkError": "Microsoft Store तक नहीं पहुँच सके। कनेक्शन जाँचें और फिर से प्रयास करें।",
   "shell.license.serverError": "Microsoft Store में समस्या थी। थोड़ी देर में फिर से प्रयास करें।",
   "shell.license.notOnSale": "Themia Pro अभी Microsoft Store में बिक्री पर नहीं है।",

@@ -44,7 +44,8 @@ public static partial class SettingsMenu
         }
 
         // [S-920] Game mode, "Paused now" at its end while it is holding the widgets.
-        lines.Add(new SettingsToggle(Keys.GameMode, Str.SettingsMenu_GameMode.Text(), Glyphs.Game, state.Preferences.GameModeSuspend, host.SetGameModeSuspend)
+        lines.Add(new SettingsToggle(Keys.GameMode, Str.SettingsMenu_GameMode.Text(), Glyphs.Game, state.Preferences.GameModeSuspend,
+            on => host.Mutate(s => s.Preferences.GameModeSuspend = on, relayout: false))
         {
             Value = host.Suspended ? Str.Shell_Settings_General_PausedNow.Text() : null,
         });

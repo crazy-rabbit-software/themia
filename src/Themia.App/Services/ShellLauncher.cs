@@ -217,8 +217,17 @@ internal static class ShellLauncher
         return Launch(page.OriginalString);
     }
 
-    /// <summary>[S-24709] Open Themia's rating in the Microsoft Store app: that one address, no other of the Store's.</summary>
-    public static LaunchOutcome OpenRating() => Launch(Themia.Core.Settings.AboutLinks.Rate.OriginalString);
+    /// <summary>Open a page of the Microsoft Store app: Themia's rating ([S-24709]) or its start ([S-24776]), no other.</summary>
+    public static LaunchOutcome OpenStore(Uri page)
+    {
+        if (page != Themia.Core.Settings.AboutLinks.Rate && page != Themia.Core.Settings.AboutLinks.Store)
+        {
+            Log.Warn(Scope, $"refused to open '{Excerpt(page.OriginalString)}' in the Microsoft Store");
+            return LaunchOutcome.Refused;
+        }
+
+        return Launch(page.OriginalString);
+    }
 
     /// <summary>
     /// [S-4406] Start an app by its AppUserModelID, as its Apps-folder item: a packaged app and a Start

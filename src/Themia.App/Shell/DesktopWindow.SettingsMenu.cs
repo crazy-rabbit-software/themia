@@ -160,8 +160,6 @@ internal sealed partial class DesktopWindow
 
         public void SetStartup(bool on) => Host.SetStartup(on);
 
-        public void SetGameModeSuspend(bool on) => Host.SetGameModeSuspend(on);
-
         public void ReplayIntro(IntroMode mode) => Host.ReplayIntro(mode);
 
         public IAccountsMenuHost? Accounts => AppServices.Accounts is null ? null : Host.AccountsMenu;
@@ -218,7 +216,7 @@ internal sealed partial class DesktopWindow
 
         public void Open(Uri page)
         {
-            var outcome = page == Themia.Core.Settings.AboutLinks.Rate ? ShellLauncher.OpenRating()
+            var outcome = page.Scheme == Themia.Core.Settings.AboutLinks.Store.Scheme ? ShellLauncher.OpenStore(page)
                 : page.Scheme == "mailto" ? ShellLauncher.OpenMailLink(page.OriginalString)
                 : ShellLauncher.Open(page.AbsoluteUri);
             if (outcome != LaunchOutcome.Opened)

@@ -58,6 +58,7 @@ internal static partial class EditBarRender
             await SettingsShot(screen, outDir, theme, $"general-pro-confetti-{ms:0000}", pro, p, after: flyout => flyout.ShowConfetti().Pose(ms)).ConfigureAwait(true);
         }
 
+        await PurchaseShots(screen, outDir, theme).ConfigureAwait(true);
         await ConfettiCheck(screen, System.IO.Path.Combine(outDir, $"page-{theme}-general-pro-moved.png")).ConfigureAwait(true);
     }
 
@@ -137,6 +138,21 @@ internal static partial class EditBarRender
         }
 
         return null;
+    }
+
+    /// <summary>[S-24776] [S-24777] What stands under Upgrade and Restore purchases when they end otherwise than hoped, with what helps.</summary>
+    private static async Task PurchaseShots(Grid screen, string outDir, string theme)
+    {
+        async Task Shot(string name, string row, MenuOutcome outcome)
+        {
+            var host = new RenderSettingsHost { Status = new(LicenseTier.Free, LicenseBasis.StoreFree), CanPurchase = true, Price = "CHF 19.00" };
+            host.Outcomes.Say(row, outcome);
+            await SettingsShot(screen, outDir, theme, "general-pro-" + name, host, SettingsMenu.Keys.Pro).ConfigureAwait(true);
+        }
+
+        await Shot("missing", SettingsMenu.Keys.ProUpgrade, MenuOutcome.Of(new PurchaseResult(PurchaseOutcome.StoreMissing))).ConfigureAwait(true);
+        await Shot("unfinished", SettingsMenu.Keys.ProUpgrade, MenuOutcome.Of(PurchaseRules.Judge(StoreSaid.NotPurchased, unchecked((int)0x803F8001)))).ConfigureAwait(true);
+        await Shot("none", SettingsMenu.Keys.ProRestore, MenuOutcome.Restored(new LicenseStatus(LicenseTier.Free, LicenseBasis.StoreFree), StoreAnswer.NotOwned, StoreApp.Installed)).ConfigureAwait(true);
     }
 
     private static async Task BackupShots(Grid screen, string outDir, string theme)

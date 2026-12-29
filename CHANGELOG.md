@@ -12,9 +12,20 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 ### Changed
 
 - About links to the changelog on themia.app, in place of a list of all versions.
+- Desktop icons no longer count as widgets. They have their own gauge under Licence, and there is no limit, in the free version too.
+- Buying Themia Pro now says what went wrong and what to do: the Microsoft Store is missing or turned off, no one is signed in, there is no connection, or the account can't buy.
+- Licence says which Microsoft accounts can buy Themia Pro.
+- Restore purchases says when the Microsoft Store couldn't be asked, or has no Themia Pro for your account.
+- A desktop icon that can't be opened now tells you why.
 
 ### Fixed
 
+- A double-click on a desktop icon opens it every time.
+- Opening an icon on a sleeping disk or a network drive no longer freezes the desktop.
+- Shortcuts of Steam games and web pages show their own icon again, not a blank page.
+- The Recycle Bin's icon changes as soon as the bin is emptied or filled.
+- Settings and menus are readable when Windows and Themia use different light and dark modes.
+- Pause during full-screen apps shows at once that it is on or off.
 - A monitor plugged into another port or a dock shows the view, scale and view bar it had.
 - A monitor keeps its own view after a remote session or a virtual display used its number.
 - A monitor slow to wake gets its own view back as soon as Windows knows it again.

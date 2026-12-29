@@ -57,8 +57,6 @@ public sealed partial class SettingsMenuTests
 
         public void SetStartup(bool on) => StartupAsked.Add(on);
 
-        public void SetGameModeSuspend(bool on) => Mutate(s => s.Preferences.GameModeSuspend = on);
-
         public void ReplayIntro(IntroMode mode) => Replayed.Add(mode);
 
         public Locale WindowsLanguage { get; set; } = Locale.De;
@@ -230,6 +228,19 @@ public sealed partial class SettingsMenuTests
 
         At<SettingsToggle>(host, "gameMode").Set(true);
         Assert.True(host.State.Preferences.GameModeSuspend);
+    }
+
+    /// <summary>The page is drawn again by the host's one change of the state alone: a way of its own changed the setting and left the switch as it was.</summary>
+    [Fact]
+    public void S24773_the_pause_switch_changes_the_state_as_every_line_does()
+    {
+        var host = new FakeHost();
+        At<SettingsToggle>(host, "gameMode").Set(true);
+        Assert.Equal(1, host.Mutations);
+        Assert.Equal([false], host.RelayoutFlags);
+        Assert.True(At<SettingsToggle>(host, "gameMode").On);
+        At<SettingsToggle>(host, "gameMode").Set(false);
+        Assert.False(At<SettingsToggle>(host, "gameMode").On);
     }
 
     // ---- [S-3526] Appearance ----------------------------------------------------------------------

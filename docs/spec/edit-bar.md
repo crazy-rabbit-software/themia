@@ -230,7 +230,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   (its first section) and a section's too; one that lands on the section its tab names stands at the page's top.
 - **[S-20312]** A question asked after a step of its own (an import's, [S-3577]) shows the tab its row stands on,
   whichever was shown while Windows' dialog was up.
-- **[S-20313]** **No text on the General page only explains** (owner, 2026-12-22: "remove texts like these"): a note there says how
+- **[S-20313]** **No text on the General page only explains** (owner, 2026-12-22: "remove texts like these"): but for who can buy Pro, which the owner asked for ([S-24778]); a note there says how
   something stands or went. An action of a tab is a row of its siblings' shape, its words before a button at its end.
 - **[S-2306]** Every setting has **exactly one page** (`SettingsMenuTests.S2306_`): every setting line of
   the section builders, Display ▾'s and View ▾'s lines stands once on one page, and the ownership guard
@@ -2197,10 +2197,10 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   licence, which stays unrestricted: Upgrade and Restore purchases look as in the Store's build but ask nothing, and a press says
   "The Microsoft Store isn't asked in a development build." under its line. The usage is this copy's real one, which may be over the
   free limits. The packaged build has the one tab, Licence, with its real state.
-- **[S-3571]** Under the words of Themia Free, in their card, what is used of the allowance as two gauges side by side (owner,
+- **[S-3571]** Under the words of Themia Free, in their card, what is used of the allowance as gauges side by side (owner,
   2026-12-25: "two gauges (side by side) that show the number or views and number of widgets"): **Views** "2 of 3" and **Widgets**
   "12 of 20" (every view's), in the language's numbers over the system widgets' gauge, drawn in the page's own colours; one that is
-  full is in the caution colour (`SettingsGauges`, `UsageGauges`). With Pro they are of no limit ([S-23621]).
+  full is in the caution colour (`SettingsGauges`, `UsageGauges`). With Pro they are of no limit ([S-23621]). The third is **Icons**, of no limit in either ([S-24774]).
 - **[S-3572]** Where Pro is not had, **Upgrade** with the Store's price once it has said it
   ("Upgrade · CHF 19.00"; asked the first time ⚙ opens, again later while it has not answered), a button at the end of a
   row that says "Themia Pro"; greyed, the row saying "not on sale yet", while the add-on's id is the placeholder
@@ -2209,7 +2209,7 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   surface's handle: the settings window that owned it is gone); while the Store is asked both lines
   are greyed and "Waiting for the Microsoft Store…" (or "Checking your licence…") stands under the
   line with a ring; then how it ended (`LicenseText.Purchase`, in the critical colour where it
-  failed; Restore: what this copy is now). The menu stays open at that level throughout.
+  failed, with what helps under it, [S-24776]; Restore: [S-24777]). The menu stays open at that level throughout.
 - **[S-3573]** A refusal that opened the menu (the free-limit notice's **See plans**, [S-1065]):
   edit mode, ⚙ open at Licence on the display the notice was clicked on, and on top, while the
   free limits apply, "Free limit reached" with the warning glyph and the refusal under it. It is

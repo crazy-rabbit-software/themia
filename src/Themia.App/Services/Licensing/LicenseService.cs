@@ -58,6 +58,9 @@ internal sealed class LicenseService : IDisposable
     /// <summary>Whether the Pro add-on can be bought: packaged, and its Store id is a real one.</summary>
     public bool CanPurchase => _packaged && LicenseRules.IsStoreId(StoreIds.ProAddOn);
 
+    /// <summary>What the Store said when it was last asked.</summary>
+    public StoreAnswer Answer => _answer;
+
     /// <summary>Raised on the UI thread whenever <see cref="Status"/> may have changed.</summary>
     public event Action? Changed;
 
@@ -110,60 +113,75 @@ internal sealed class LicenseService : IDisposable
     /// display whose settings it was asked from, [S-3572]): a desktop app must hand the Store a window before it can show any UI
     /// (<c>IInitializeWithWindow</c>).
     /// </summary>
-    public async Task<PurchaseOutcome> PurchaseProAsync(nint owner)
+    public async Task<PurchaseResult> PurchaseProAsync(nint owner)
     {
         if (!_packaged)
         {
-            return PurchaseOutcome.Unavailable;
+            return new(PurchaseOutcome.Unavailable);
         }
 
         if (!LicenseRules.IsStoreId(StoreIds.ProAddOn))
         {
             Log.Warn(Scope, "the Pro add-on's Store id is still the placeholder; no purchase offered");
-            return PurchaseOutcome.NotConfigured;
+            return new(PurchaseOutcome.NotConfigured);
         }
 
+        // [S-24775] Before the Store's interface is asked: without the app it shows nothing and says only "not purchased".
+        if (PurchaseRules.Refuses(StoreAppState.Read()) is { } refused)
+        {
+            Log.Warn(Scope, $"no purchase offered: {refused}");
+            return new(refused);
+        }
+
+        var result = await AskToBuyAsync(owner).ConfigureAwait(true);
+
+        // [S-24704] Done, or had already, is the Store's own word: Pro is on now. After anything else it is asked.
+        if (result.HasPro)
+        {
+            _bought = true;
+            Apply(StoreAnswer.Owned);
+            return result;
+        }
+
+        await RefreshAsync().ConfigureAwait(true);
+        return Status.Basis == LicenseBasis.StorePro ? new(PurchaseOutcome.AlreadyOwned) : result;
+    }
+
+    /// <summary>The Store's window for Pro, and what its end means ([S-24776]).</summary>
+    private async Task<PurchaseResult> AskToBuyAsync(nint owner)
+    {
         try
         {
             var store = Context();
             WinRT.Interop.InitializeWithWindow.Initialize(store, owner);
 
-            var result = await store.RequestPurchaseAsync(StoreIds.ProAddOn);
-            var outcome = result.Status switch
+            var answer = await store.RequestPurchaseAsync(StoreIds.ProAddOn);
+            var said = answer.Status switch
             {
-                StorePurchaseStatus.Succeeded => PurchaseOutcome.Purchased,
-                StorePurchaseStatus.AlreadyPurchased => PurchaseOutcome.AlreadyOwned,
-                StorePurchaseStatus.NotPurchased => PurchaseOutcome.Cancelled,
-                StorePurchaseStatus.NetworkError => PurchaseOutcome.NetworkError,
-                _ => PurchaseOutcome.ServerError,
+                StorePurchaseStatus.Succeeded => StoreSaid.Succeeded,
+                StorePurchaseStatus.AlreadyPurchased => StoreSaid.AlreadyPurchased,
+                StorePurchaseStatus.NotPurchased => StoreSaid.NotPurchased,
+                StorePurchaseStatus.NetworkError => StoreSaid.NetworkError,
+                _ => StoreSaid.ServerError,
             };
-
-            if (result.ExtendedError is { } error)
+            var result = PurchaseRules.Judge(said, answer.ExtendedError?.HResult ?? 0);
+            var line = $"purchase ended {answer.Status}: {result.Outcome}{(result.CodeText is { } code ? $" ({code})" : string.Empty)}";
+            if (result.HasPro)
             {
-                Log.Warn(Scope, $"purchase ended {result.Status}", error);
+                Log.Info(Scope, line);
             }
             else
             {
-                Log.Info(Scope, $"purchase ended {result.Status}");
+                Log.Warn(Scope, line);
             }
 
-            // [S-24704] Done, or had already, is the Store's own word: Pro is on now. After anything else it is asked.
-            if (outcome is PurchaseOutcome.Purchased or PurchaseOutcome.AlreadyOwned)
-            {
-                _bought = true;
-                Apply(StoreAnswer.Owned);
-            }
-            else
-            {
-                await RefreshAsync().ConfigureAwait(true);
-            }
-
-            return outcome;
+            return result;
         }
         catch (Exception ex)
         {
-            Log.Error(Scope, "could not start the Store purchase", ex);
-            return PurchaseOutcome.Unavailable;
+            var result = PurchaseRules.Judge(StoreSaid.Nothing, ex.HResult);
+            Log.Error(Scope, $"could not start the Store purchase: {result.Outcome}", ex);
+            return result;
         }
     }
 

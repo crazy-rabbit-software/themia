@@ -1,4 +1,5 @@
 using Themia.Core.Geometry;
+using Themia.Core.Licensing;
 using Themia.Sdk;
 
 namespace Themia.Core.Model;
@@ -46,7 +47,7 @@ public sealed record PastePlan(
     public IReadOnlyDictionary<string, string> CopiedFrom { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
     /// <summary>
-    /// [S-1065] How many widgets the plan adds on balance: what it adds, less what it only moves
+    /// [S-1065] How many widgets ([S-24774] icons are none) the plan adds on balance: what it adds, less what it only moves
     /// (an added id that is one of the originals it removes). A move therefore adds nothing; a move
     /// whose originals were deleted meanwhile puts them back, and counts.
     /// </summary>
@@ -55,7 +56,7 @@ public sealed record PastePlan(
         ArgumentNullException.ThrowIfNull(state);
 
         var removed = WidgetTransfer.RemovalBlock(state, RemoveIds);
-        return Added.Count(w => !removed.Contains(w.Id));
+        return LicenseUsage.Counted(Added.Where(w => !removed.Contains(w.Id)).Select(static w => w.Config));
     }
 }
 
@@ -142,13 +143,15 @@ public sealed class PlacementPayload
     /// <summary>How many widgets the user picked: one for a new widget, otherwise the snapshots.</summary>
     public int Count => _readyMade is { } recipe ? recipe.Widgets.Count : NewKind is not null ? 1 : _roots.Count;
 
-    /// <summary>[S-1065] How many widgets starting this session would create, for the gate before the ghost appears.</summary>
+    /// <summary>[S-1065] How many widgets ([S-24774] icons are none) starting this session would create, for the gate before the ghost appears.</summary>
     public int Creates => Mode switch
     {
-        PlacementMode.Create => _readyMade?.Widgets.Count ?? (NewKind is null ? _widgets.Count : 1),
-        PlacementMode.Copy => _widgets.Count,
+        PlacementMode.Create => _readyMade?.Widgets.Count ?? (NewKind is { } kind ? LicenseUsage.Counted([WidgetInstance.Create(kind, default).Config]) : Counted),
+        PlacementMode.Copy => Counted,
         _ => 0,
     };
+
+    private int Counted => LicenseUsage.Counted(_widgets.Select(static w => w.Config));
 
     /// <summary>
     /// What the only root is, for the hint ("Click to place Clock"); null for several. [S-16684] A preset's widget is named

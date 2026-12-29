@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "วิดเจ็ตทุกประเภท สูงสุด {widgets} วิดเจ็ตและ {views} มุมมอง Pro จะยกเลิกขีดจำกัด",
   "shell.license.purchased": "ขอบคุณ! Themia Pro เปิดใช้งานแล้ว",
   "shell.license.alreadyOwned": "คุณเป็นเจ้าของ Themia Pro อยู่แล้ว และเปิดใช้งานอยู่",
-  "shell.license.cancelled": "การซื้อถูกยกเลิก ไม่มีการเรียกเก็บเงิน",
   "shell.license.networkError": "ไม่สามารถเข้าถึง Microsoft Store ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
   "shell.license.serverError": "Microsoft Store มีปัญหา ลองอีกครั้งในอีกสักครู่",
   "shell.license.notOnSale": "Themia Pro ยังไม่วางจำหน่ายใน Microsoft Store",

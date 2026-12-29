@@ -1,3 +1,4 @@
+using Themia.App.Interop;
 using Themia.Core.Diagnostics;
 using Themia.Core.Licensing;
 using Themia.Core.Localization;
@@ -75,10 +76,9 @@ internal sealed class LicenceMenu
         _outcomes.Say(SettingsMenu.Keys.ProUpgrade, new MenuOutcome(Str.SettingsMenu_Purchasing.Text(), Busy: true));
         try
         {
-            var outcome = await _license.PurchaseProAsync(owner).ConfigureAwait(true);
-            var failed = outcome is not (PurchaseOutcome.Purchased or PurchaseOutcome.AlreadyOwned or PurchaseOutcome.Cancelled);
-            _outcomes.Say(SettingsMenu.Keys.ProUpgrade, new MenuOutcome(LicenseText.Purchase(outcome), Failed: failed));
-            if (outcome is PurchaseOutcome.Purchased or PurchaseOutcome.AlreadyOwned)
+            var result = await _license.PurchaseProAsync(owner).ConfigureAwait(true);
+            _outcomes.Say(SettingsMenu.Keys.ProUpgrade, MenuOutcome.Of(result));
+            if (result.HasPro)
             {
                 Bought?.Invoke(owner);
             }
@@ -87,7 +87,7 @@ internal sealed class LicenceMenu
         {
             // An async void: nothing may escape it.
             Log.Error(Scope, "the upgrade failed", ex);
-            _outcomes.Say(SettingsMenu.Keys.ProUpgrade, new MenuOutcome(LicenseText.Purchase(PurchaseOutcome.Unavailable), Failed: true));
+            _outcomes.Say(SettingsMenu.Keys.ProUpgrade, MenuOutcome.Of(PurchaseRules.Judge(StoreSaid.Nothing, ex.HResult)));
         }
     }
 
@@ -103,12 +103,12 @@ internal sealed class LicenceMenu
         try
         {
             await _license.RefreshAsync().ConfigureAwait(true);
-            _outcomes.Say(SettingsMenu.Keys.ProRestore, new MenuOutcome(LicenseText.Title(_license.Status)));
+            _outcomes.Say(SettingsMenu.Keys.ProRestore, MenuOutcome.Restored(_license.Status, _license.Answer, StoreAppState.Read()));
         }
         catch (Exception ex)
         {
             Log.Error(Scope, "the licence refresh failed", ex);
-            _outcomes.Say(SettingsMenu.Keys.ProRestore, new MenuOutcome(LicenseText.Purchase(PurchaseOutcome.Unavailable), Failed: true));
+            _outcomes.Say(SettingsMenu.Keys.ProRestore, MenuOutcome.Of(PurchaseRules.Judge(StoreSaid.Nothing, ex.HResult)));
         }
     }
 

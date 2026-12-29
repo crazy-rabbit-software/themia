@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "모든 위젯 유형을 위젯 {widgets}개, 보기 {views}개까지 사용할 수 있습니다. Pro는 제한을 없앱니다.",
   "shell.license.purchased": "감사합니다! Themia Pro가 켜졌습니다.",
   "shell.license.alreadyOwned": "이미 Themia Pro를 소유하고 있습니다. Pro가 켜져 있습니다.",
-  "shell.license.cancelled": "구매가 취소되었습니다. 요금이 청구되지 않았습니다.",
   "shell.license.networkError": "Microsoft Store에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
   "shell.license.serverError": "Microsoft Store에 문제가 발생했습니다. 잠시 후 다시 시도하세요.",
   "shell.license.notOnSale": "Themia Pro는 아직 Microsoft Store에서 판매되지 않습니다.",

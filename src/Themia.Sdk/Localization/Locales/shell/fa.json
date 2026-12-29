@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "همه انواع ویجت، تا {widgets} ویجت و {views} نما. Pro محدودیت‌ها را برمی‌دارد.",
   "shell.license.purchased": "سپاسگزاریم! Themia Pro فعال است.",
   "shell.license.alreadyOwned": "شما از قبل Themia Pro را دارید. فعال است.",
-  "shell.license.cancelled": "خرید لغو شد. هزینه‌ای کسر نشد.",
   "shell.license.networkError": "دسترسی به Microsoft Store ممکن نشد. اتصال را بررسی کنید و دوباره تلاش کنید.",
   "shell.license.serverError": "Microsoft Store دچار مشکل شد. کمی بعد دوباره تلاش کنید.",
   "shell.license.notOnSale": "Themia Pro هنوز در Microsoft Store برای فروش نیست.",

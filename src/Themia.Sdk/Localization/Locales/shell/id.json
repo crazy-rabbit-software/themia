@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "Semua jenis widget, hingga {widgets} widget dan {views} tampilan. Pro menghapus batasnya.",
   "shell.license.purchased": "Terima kasih! Themia Pro aktif.",
   "shell.license.alreadyOwned": "Anda sudah memiliki Themia Pro. Pro aktif.",
-  "shell.license.cancelled": "Pembelian dibatalkan. Tidak ada biaya yang ditagih.",
   "shell.license.networkError": "Microsoft Store tidak dapat dijangkau. Periksa koneksi dan coba lagi.",
   "shell.license.serverError": "Microsoft Store mengalami masalah. Coba lagi sebentar lagi.",
   "shell.license.notOnSale": "Themia Pro belum dijual di Microsoft Store.",

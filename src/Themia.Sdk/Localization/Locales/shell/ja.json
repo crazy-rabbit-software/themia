@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "すべての種類のウィジェットを使えます。ウィジェットは {widgets} 個、ビューは {views} 個までです。Pro では制限がなくなります。",
   "shell.license.purchased": "ありがとうございます。Themia Pro が有効になりました。",
   "shell.license.alreadyOwned": "Themia Pro はすでに購入済みです。有効になっています。",
-  "shell.license.cancelled": "購入はキャンセルされました。請求は発生していません。",
   "shell.license.networkError": "Microsoft Store に接続できませんでした。接続を確認して、もう一度お試しください。",
   "shell.license.serverError": "Microsoft Store で問題が発生しました。しばらくしてからもう一度お試しください。",
   "shell.license.notOnSale": "Themia Pro はまだ Microsoft Store で販売されていません。",

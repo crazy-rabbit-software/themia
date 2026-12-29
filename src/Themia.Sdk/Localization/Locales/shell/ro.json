@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "Toate tipurile de widgeturi, până la {widgets} widgeturi și {views} vizualizări. Pro elimină limitele.",
   "shell.license.purchased": "Mulțumim! Themia Pro este activ.",
   "shell.license.alreadyOwned": "Deții deja Themia Pro. Este activ.",
-  "shell.license.cancelled": "Achiziția a fost anulată. Nu s-a perceput nimic.",
   "shell.license.networkError": "Microsoft Store nu a putut fi accesat. Verifică conexiunea și încearcă din nou.",
   "shell.license.serverError": "Microsoft Store a întâmpinat o problemă. Încearcă din nou peste puțin timp.",
   "shell.license.notOnSale": "Themia Pro nu este încă de vânzare în Microsoft Store.",

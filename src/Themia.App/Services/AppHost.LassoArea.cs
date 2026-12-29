@@ -74,12 +74,12 @@ internal sealed partial class AppHost
     /// </summary>
     public bool PlaceWidgetIn(DesktopWindow surface, WidgetPick kind, FillChoice background, FracRect area)
     {
-        if (!surface.Metrics.IsUsable || !AllowCreate(1))
+        var widget = WidgetInstance.Create(kind, area);
+        if (!surface.Metrics.IsUsable || !AllowCreate(Themia.Core.Licensing.LicenseUsage.Counted([widget.Config])))
         {
             return false;
         }
 
-        var widget = WidgetInstance.Create(kind, area);
         widget.Background = background.Clone();
         LassoArea.Fill(widget, area, surface.Metrics, surface.ContentScaleOf(widget));
         var viewId = surface.CurrentViewId;

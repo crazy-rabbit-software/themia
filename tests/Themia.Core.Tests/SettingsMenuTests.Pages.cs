@@ -102,7 +102,7 @@ public sealed partial class SettingsMenuTests
         var notes = SettingsPages.Lines(SettingsPages.General(new FakeHost())).OfType<SettingsNote>()
             .Where(n => n.Text.Length > 0);
 
-        Assert.Equal(["pro/status/detail", "pro/with/status/detail", "about/source/Copernicus (CAMS)/credit"], notes.Select(n => n.Key));
+        Assert.Equal(["pro/status/detail", "pro/upgrade/account", "pro/with/status/detail", "about/source/Copernicus (CAMS)/credit"], notes.Select(n => n.Key));
     }
 
     /// <summary>[S-20640] Both contents of the Themia Pro tab stand at their level: no line asks for a step of its own.</summary>

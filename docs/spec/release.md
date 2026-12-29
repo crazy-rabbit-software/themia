@@ -105,6 +105,17 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   ([S-23622]) and confetti ([S-23623]). Pro first confirmed on this PC any other way (bought in the Store app, a new PC) says it in a notice,
   once, whose button opens the tab; no later start does. Tests `LicensingTests.S24705_`.
 - **[S-24706]** **A copy held to the free limits asks again** as edit mode or the settings open and as a widget or a view is refused.
+- **[S-24774]** **An icon is no widget to the licence** (owner, 2026-12-29: "icons should not count as widgets, there should be a third gauge, the icons gauge, it should be unlimited even in free
+  version"): the desktop's own icons and the user's (`IDesktopItemConfig`) are counted by themselves (`LicenseUsage.Icons`), in no gate and towards no limit. Test `LicensingTests.S24774_`.
+- **[S-24775]** **The Microsoft Store app is looked for before a purchase** (`StoreAppState`: the user's packages, and the policy that turns the Store off). Without it the Store's interface shows nothing and
+  answers "not purchased", which was said as "cancelled" (a user, 2026-12-29). Missing says how to get it back, turned off says who can change it; nothing is tried. Not known: the Store is asked.
+- **[S-24776]** **How a purchase ended is judged, never guessed** (`PurchaseRules.Judge`), by the Store's status and Windows' error: bought, owned already, not finished, no one signed in, no connection, a
+  problem of the Store's, its window not opened. "Not purchased" is said as both things it can be, the window closed by the user and an account that cannot buy, and only after the licence was asked again: owned
+  after all is owned. The error stands in brackets after the words and in the log. Under anything but a purchase stand **Open Microsoft Store** (where there is one) and **Contact support**. Tests `PurchaseRulesTests`.
+- **[S-24777]** **Restore purchases says what the Store said**: Pro is there; none was found for the account in the Store, which may be another than the one that bought it; or the Store could not be asked, never said as
+  "Themia Free".
+- **[S-24778]** **Who can buy stands under Upgrade** all the time (owner, 2026-12-29: "add proper guidance on which accounts are possible to purchase themia on"): a personal Microsoft account; work and school accounts
+  usually cannot; the account that counts is the one signed in to the Store app, not Windows'.
 - **[S-1069]** The grace record is `%LOCALAPPDATA%\Themia 2\license.dat`, `themia-license:v1:<unix
   seconds>` sealed with DPAPI (current user), written atomically on "owned", deleted on "not owned",
   untouched when the Store is unreachable. Absent, unreadable, plain text or malformed: no grace.

@@ -182,8 +182,6 @@ internal static partial class EditBarRender
             // ignore: a render never reaches Windows' startup apps.
         }
 
-        public void SetGameModeSuspend(bool on) => Mutate(s => s.Preferences.GameModeSuspend = on);
-
         public void ReplayIntro(IntroMode mode)
         {
             // ignore: a render plays no intro.

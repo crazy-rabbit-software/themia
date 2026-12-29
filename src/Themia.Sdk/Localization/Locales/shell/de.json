@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "Alle Widget-Typen, bis zu {widgets} Widgets und {views} Ansichten. Pro hebt die Grenzen auf.",
   "shell.license.purchased": "Danke! Themia Pro ist aktiv.",
   "shell.license.alreadyOwned": "Du besitzt Themia Pro bereits. Es ist aktiv.",
-  "shell.license.cancelled": "Der Kauf wurde abgebrochen. Es wurde nichts berechnet.",
   "shell.license.networkError": "Der Microsoft Store war nicht erreichbar. Prüfe die Verbindung und versuche es erneut.",
   "shell.license.serverError": "Im Microsoft Store ist ein Problem aufgetreten. Versuche es gleich noch einmal.",
   "shell.license.notOnSale": "Themia Pro ist im Microsoft Store noch nicht erhältlich.",

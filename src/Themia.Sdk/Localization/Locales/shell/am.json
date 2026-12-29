@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "ሁሉም የዊጀት ዓይነት፣ እስከ {widgets} ዊጀቶችና {views} እይታዎች። Pro ገደቦቹን ያስወግዳል።",
   "shell.license.purchased": "እናመሰግናለን! Themia Pro በርቷል።",
   "shell.license.alreadyOwned": "Themia Pro አስቀድመው አለዎት። በርቷል።",
-  "shell.license.cancelled": "ግዢው ተሰርዟል። ምንም ክፍያ አልተወሰደም።",
   "shell.license.networkError": "Microsoft Store ሊደረስበት አልቻለም። ግንኙነቱን ያረጋግጡና እንደገና ይሞክሩ።",
   "shell.license.serverError": "Microsoft Store ችግር አጋጥሞታል። ትንሽ ቆይተው እንደገና ይሞክሩ።",
   "shell.license.notOnSale": "Themia Pro እስካሁን በMicrosoft Store ውስጥ ለሽያጭ አልቀረበም።",

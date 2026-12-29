@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "كل أنواع الأدوات، حتى {widgets} أدوات و{views} مشاهد. يزيل Pro هذه الحدود.",
   "shell.license.purchased": "شكرًا لك! تم تفعيل Themia Pro.",
   "shell.license.alreadyOwned": "أنت تملك Themia Pro بالفعل. إنه مفعّل.",
-  "shell.license.cancelled": "أُلغيت عملية الشراء. لم يُخصم أي مبلغ.",
   "shell.license.networkError": "تعذر الوصول إلى Microsoft Store. تحقق من الاتصال وأعد المحاولة.",
   "shell.license.serverError": "حدثت مشكلة في Microsoft Store. أعد المحاولة بعد قليل.",
   "shell.license.notOnSale": "Themia Pro غير معروض للبيع في Microsoft Store بعد.",

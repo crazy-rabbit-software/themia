@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "Elk type widget, tot {widgets} widgets en {views} weergaven. Pro heft de limieten op.",
   "shell.license.purchased": "Bedankt! Themia Pro is aan.",
   "shell.license.alreadyOwned": "Je hebt Themia Pro al. Het is aan.",
-  "shell.license.cancelled": "De aankoop is geannuleerd. Er is niets in rekening gebracht.",
   "shell.license.networkError": "De Microsoft Store kon niet worden bereikt. Controleer de verbinding en probeer het opnieuw.",
   "shell.license.serverError": "De Microsoft Store had een probleem. Probeer het zo meteen opnieuw.",
   "shell.license.notOnSale": "Themia Pro is nog niet te koop in de Microsoft Store.",

@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "Tüm pencere öğesi türleri; en fazla {widgets} pencere öğesi ve {views} görünüm. Pro sınırları kaldırır.",
   "shell.license.purchased": "Teşekkürler! Themia Pro açık.",
   "shell.license.alreadyOwned": "Themia Pro'ya zaten sahipsiniz. Açık.",
-  "shell.license.cancelled": "Satın alma iptal edildi. Ücret alınmadı.",
   "shell.license.networkError": "Microsoft Store'a ulaşılamadı. Bağlantıyı denetleyip yeniden deneyin.",
   "shell.license.serverError": "Microsoft Store'da bir sorun oluştu. Birazdan yeniden deneyin.",
   "shell.license.notOnSale": "Themia Pro henüz Microsoft Store'da satışta değil.",

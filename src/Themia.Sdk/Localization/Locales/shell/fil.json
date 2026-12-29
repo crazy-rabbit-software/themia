@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "Bawat uri ng widget, hanggang {widgets} widget at {views} view. Inaalis ng Pro ang mga limit.",
   "shell.license.purchased": "Salamat! Naka-on na ang Themia Pro.",
   "shell.license.alreadyOwned": "Pag-aari mo na ang Themia Pro. Naka-on ito.",
-  "shell.license.cancelled": "Kinansela ang pagbili. Walang siningil.",
   "shell.license.networkError": "Hindi maabot ang Microsoft Store. Suriin ang koneksyon at subukan ulit.",
   "shell.license.serverError": "Nagkaproblema ang Microsoft Store. Subukan ulit mamaya.",
   "shell.license.notOnSale": "Hindi pa ibinebenta ang Themia Pro sa Microsoft Store.",

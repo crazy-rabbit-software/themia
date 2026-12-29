@@ -102,19 +102,22 @@ public static partial class SettingsMenu
     }
 
     /// <summary>
-    /// [S-3571] What this copy holds, two gauges side by side under the words (owner, 2026-12-25): "2 of 3" views and "12 of 20"
-    /// widgets (every view and its widgets) of the free allowance; [S-23621] with Pro "12 · Unlimited", full.
+    /// [S-3571] What this copy holds, gauges side by side under the words (owner, 2026-12-25): "2 of 3" views and "12 of 20"
+    /// widgets (every view and its widgets) of the free allowance; [S-23621] with Pro "12 · Unlimited", full. [S-24774] The icons are the third, of no limit in either.
     /// </summary>
     private static SettingsGauges Usage(ISettingsMenuHost host, string key, LicenseStatus status)
     {
         var usage = LicenseUsage.Of(host.State);
         SettingsGauge Gauge(Str name, int used, int limit) => status.IsLimited
             ? new(name.Text(), Of(used, limit), (double)used / limit)
-            : new(name.Text(), Str.Shell_License_Unlimited.Format(("count", used)), 1) { Unlimited = true };
+            : Unlimited(name, used);
+        static SettingsGauge Unlimited(Str name, int used)
+            => new(name.Text(), Str.Shell_License_Unlimited.Format(("count", used)), 1) { Unlimited = true };
         return new SettingsGauges(key + "/usage",
         [
             Gauge(Str.Settings_License_QuotaViews, usage.Views, LicenseRules.FreeViewLimit),
             Gauge(Str.Settings_License_QuotaWidgets, usage.Widgets, LicenseRules.FreeWidgetLimit),
+            Unlimited(Str.Shell_License_QuotaIcons, usage.Icons),
         ]);
     }
 
@@ -148,7 +151,13 @@ public static partial class SettingsMenu
                 Disabled = !onSale || asking,
                 Why = onSale ? null : LicenseText.Purchase(PurchaseOutcome.NotConfigured),
             };
-            yield return OutcomeNote(outcomes, upgrade);
+            // [S-24778] Before the first try, not only after a failed one.
+            yield return new SettingsNote(upgrade + "/account", Str.Shell_License_WhoCanBuy.Text());
+
+            foreach (var line in Outcome(host, upgrade))
+            {
+                yield return line;
+            }
         }
 
         yield return new SettingsCommand(restore, Str.Shell_License_Restore.Text(), Glyphs.Refresh, Asks(restore, licence.Restore))
@@ -156,7 +165,25 @@ public static partial class SettingsMenu
             Caption = StoreName,
             Disabled = asking,
         };
-        yield return OutcomeNote(outcomes, restore);
+        foreach (var line in Outcome(host, restore))
+        {
+            yield return line;
+        }
+    }
+
+    /// <summary>[S-24776] How a line's asking ended, then what helps with it, a button each.</summary>
+    private static IEnumerable<SettingsLine> Outcome(ISettingsMenuHost host, string row)
+    {
+        yield return OutcomeNote(host.Outcomes, row);
+        foreach (var help in host.Outcomes.Of(row)?.Helps ?? [])
+        {
+            var (text, glyph, link) = help switch
+            {
+                PurchaseHelp.OpenStore => (Str.Shell_License_OpenStore.Text(), Glyphs.Shop, AboutLinks.Store),
+                _ => (Str.Shell_License_ContactSupport.Text(), Glyphs.Mail, AboutLinks.Support),
+            };
+            yield return new SettingsCommand($"{row}/{(help == PurchaseHelp.OpenStore ? "store" : "support")}", text, glyph, () => host.About.Open(link));
+        }
     }
 
     /// <summary>[S-3572] [S-3576] What stands under a line of <paramref name="row"/>: a note that takes no room while there is none.</summary>

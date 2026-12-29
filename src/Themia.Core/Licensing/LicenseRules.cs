@@ -64,9 +64,15 @@ public sealed record LicenseStatus(LicenseTier Tier, LicenseBasis Basis, DateTim
     public bool IsLimited => Tier == LicenseTier.Free;
 }
 
-/// <summary>How much of the free allowance is in use: every widget in every view, and the views.</summary>
-public readonly record struct LicenseUsage(int Widgets, int Views)
+/// <summary>How much of the free allowance is in use: every widget in every view, and the views. [S-24774] The icons are counted beside them, towards no limit.</summary>
+public readonly record struct LicenseUsage(int Widgets, int Views, int Icons = 0)
 {
+    /// <summary>[S-24774] An icon (the desktop's own, or one the user made) is no widget to the licence, though it is one to the views.</summary>
+    public static bool IsIcon(WidgetConfig config) => config is IDesktopItemConfig;
+
+    /// <summary>How many widgets with these configs count towards the limit.</summary>
+    public static int Counted(IEnumerable<WidgetConfig> configs) => configs.Count(static c => !IsIcon(c));
+
     /// <summary>
     /// [S-1065] Counted across ALL views, as the original's <c>totalWidgetCount</c>.
     /// </summary>
@@ -76,16 +82,17 @@ public readonly record struct LicenseUsage(int Widgets, int Views)
 
         // [S-24620] One that stands on every view is one widget.
         var widgets = 0;
+        var icons = 0;
         var everywhere = new HashSet<string>(StringComparer.Ordinal);
         foreach (var widget in state.Views.SelectMany(view => view.Widgets))
         {
             if (widget.Config is not IOnEveryView { EveryView: true, EveryViewId: { Length: > 0 } id } || everywhere.Add(id))
             {
-                widgets++;
+                _ = IsIcon(widget.Config) ? icons++ : widgets++;
             }
         }
 
-        return new LicenseUsage(widgets, state.Views.Count);
+        return new LicenseUsage(widgets, state.Views.Count, icons);
     }
 
     /// <summary>
@@ -252,22 +259,6 @@ public static class LicenseRules
         => productStoreId is { Length: 12 } id && id.All(c => c is (>= '0' and <= '9') or (>= 'A' and <= 'Z'));
 }
 
-/// <summary>How a Store purchase ended, as settings › Licence reports it. [S-3572]</summary>
-public enum PurchaseOutcome
-{
-    Purchased,
-    AlreadyOwned,
-    Cancelled,
-    NetworkError,
-    ServerError,
-
-    /// <summary>The add-on's Store id is still the placeholder.</summary>
-    NotConfigured,
-
-    /// <summary>No Store here (developer build) or the Store could not start the purchase.</summary>
-    Unavailable,
-}
-
 /// <summary>
 /// [S-1069] The protected on-disk record of the last Store "owned" answer, for the offline grace.
 /// <para>
@@ -349,11 +340,30 @@ public static class LicenseText
 
     public static string Purchase(PurchaseOutcome outcome) => Purchase(Strings.Current, outcome);
 
+    /// <summary>[S-24776] The same with the error Windows gave at its end, for whoever writes to the support.</summary>
+    public static string Purchase(PurchaseResult result)
+        => result.CodeText is { } code
+            ? Str.Shell_License_WithCode.Format(("text", Purchase(result.Outcome)), ("code", code))
+            : Purchase(result.Outcome);
+
+    /// <summary>
+    /// [S-24777] How "Restore purchases" ended: Pro found, none found for the account in the Store, or the Store could not be asked, which
+    /// is never said as "Free".
+    /// </summary>
+    public static string Restored(LicenseStatus status, StoreAnswer answer, StoreApp app)
+        => answer != StoreAnswer.Unavailable
+            ? status.Tier == LicenseTier.Free ? Str.Shell_License_RestoreNone.Text() : Title(status)
+            : Purchase(PurchaseRules.Refuses(app) ?? PurchaseOutcome.NetworkError);
+
     public static string Purchase(Locale locale, PurchaseOutcome outcome) => Strings.Get(locale, outcome switch
     {
         PurchaseOutcome.Purchased => Str.Shell_License_Purchased,
         PurchaseOutcome.AlreadyOwned => Str.Shell_License_AlreadyOwned,
-        PurchaseOutcome.Cancelled => Str.Shell_License_Cancelled,
+        PurchaseOutcome.NotFinished => Str.Shell_License_NotFinished,
+        PurchaseOutcome.NotSignedIn => Str.Shell_License_NotSignedIn,
+        PurchaseOutcome.StoreMissing => Str.Shell_License_StoreNotInstalled,
+        PurchaseOutcome.StoreBlocked => Str.Shell_License_StoreBlocked,
+        PurchaseOutcome.NotOpened => Str.Shell_License_NotOpened,
         PurchaseOutcome.NetworkError => Str.Shell_License_NetworkError,
         PurchaseOutcome.ServerError => Str.Shell_License_ServerError,
         PurchaseOutcome.NotConfigured => Str.Shell_License_NotOnSale,

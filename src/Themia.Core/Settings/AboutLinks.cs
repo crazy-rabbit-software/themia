@@ -20,6 +20,9 @@ public static class AboutLinks
     /// <summary>[S-24768] What is new in every version, on Themia's website.</summary>
     public static Uri Changelog { get; } = new("https://themia.app/changelog/");
 
+    /// <summary>[S-24776] The Microsoft Store app, where the account that buys is signed in.</summary>
+    public static Uri Store { get; } = new("ms-windows-store://home");
+
     /// <summary>The privacy policy in German for a German interface, else in English: the two languages it is written in.</summary>
     public static Uri Privacy(Locale locale)
         => new(locale == Locale.De ? "https://lometics.com/de/legal/privacy/" : "https://lometics.com/en/legal/privacy/");

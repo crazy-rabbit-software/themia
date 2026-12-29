@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "Kila aina ya wijeti, hadi wijeti {widgets} na mionekano {views}. Pro huondoa vikomo.",
   "shell.license.purchased": "Asante! Themia Pro imewashwa.",
   "shell.license.alreadyOwned": "Tayari unamiliki Themia Pro. Imewashwa.",
-  "shell.license.cancelled": "Ununuzi ulighairiwa. Hakuna kilichotozwa.",
   "shell.license.networkError": "Microsoft Store haikuweza kufikiwa. Kagua muunganisho na ujaribu tena.",
   "shell.license.serverError": "Microsoft Store ilikuwa na tatizo. Jaribu tena baada ya muda mfupi.",
   "shell.license.notOnSale": "Themia Pro bado haiuzwi kwenye Microsoft Store.",

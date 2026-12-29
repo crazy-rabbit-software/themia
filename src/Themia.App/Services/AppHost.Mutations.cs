@@ -107,6 +107,11 @@ internal sealed partial class AppHost
         {
             StateChanged?.Invoke(_writer.TakeChange());
         }
+        else
+        {
+            // [S-921] [S-24773] The pause switch lays nothing out again, and applies at once all the same.
+            SyncGameModeWatch();
+        }
 
         return true;
     }
@@ -690,7 +695,7 @@ internal sealed partial class AppHost
     /// </summary>
     public void DuplicateView(string viewId, string? monitorId)
     {
-        if (State.FindView(viewId) is not { } source || !AllowCreate(source.Widgets.Count, 1))
+        if (State.FindView(viewId) is not { } source || !AllowCreate(Themia.Core.Licensing.LicenseUsage.Counted(source.Widgets.Select(static w => w.Config)), 1))
         {
             return;
         }

@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "所有小组件类型，最多 {widgets} 个小组件和 {views} 个视图。Pro 版取消限制。",
   "shell.license.purchased": "谢谢！Themia Pro 已启用。",
   "shell.license.alreadyOwned": "你已拥有 Themia Pro，并已启用。",
-  "shell.license.cancelled": "购买已取消，未产生任何费用。",
   "shell.license.networkError": "无法连接 Microsoft Store。请检查网络连接后重试。",
   "shell.license.serverError": "Microsoft Store 出现问题。请稍后重试。",
   "shell.license.notOnSale": "Themia Pro 尚未在 Microsoft Store 上架。",

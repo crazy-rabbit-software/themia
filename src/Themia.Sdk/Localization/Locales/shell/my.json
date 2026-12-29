@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "ဝစ်ဂျက် အမျိုးအစားတိုင်း၊ ဝစ်ဂျက် {widgets} ခုနှင့် မြင်ကွင်း {views} ခုအထိ။ Pro က ကန့်သတ်ချက်များကို ဖယ်ရှားသည်။",
   "shell.license.purchased": "ကျေးဇူးတင်ပါသည်! Themia Pro ဖွင့်ပြီးပါပြီ။",
   "shell.license.alreadyOwned": "သင့်တွင် Themia Pro ရှိပြီးဖြစ်သည်။ ဖွင့်ထားပါသည်။",
-  "shell.license.cancelled": "ဝယ်ယူမှုကို ပယ်ဖျက်ခဲ့သည်။ ငွေမကောက်ခံပါ။",
   "shell.license.networkError": "Microsoft Store သို့ မရောက်နိုင်ခဲ့ပါ။ ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။",
   "shell.license.serverError": "Microsoft Store တွင် ပြဿနာ ရှိခဲ့သည်။ ခဏနေမှ ထပ်ကြိုးစားပါ။",
   "shell.license.notOnSale": "Themia Pro ကို Microsoft Store တွင် မရောင်းသေးပါ။",

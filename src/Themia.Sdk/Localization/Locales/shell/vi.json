@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "Mọi loại tiện ích, tối đa {widgets} tiện ích và {views} dạng xem. Pro gỡ bỏ các giới hạn.",
   "shell.license.purchased": "Cảm ơn bạn! Themia Pro đã bật.",
   "shell.license.alreadyOwned": "Bạn đã sở hữu Themia Pro. Pro đã bật.",
-  "shell.license.cancelled": "Giao dịch mua đã bị hủy. Bạn không bị tính phí.",
   "shell.license.networkError": "Không kết nối được Microsoft Store. Hãy kiểm tra kết nối và thử lại.",
   "shell.license.serverError": "Microsoft Store gặp sự cố. Hãy thử lại sau giây lát.",
   "shell.license.notOnSale": "Themia Pro chưa được bán trên Microsoft Store.",

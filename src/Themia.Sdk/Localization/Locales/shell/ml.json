@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "എല്ലാ വിജറ്റ് തരവും, {widgets} വിജറ്റുകളും {views} കാഴ്ചകളും വരെ. Pro പരിധികൾ നീക്കുന്നു.",
   "shell.license.purchased": "നന്ദി! Themia Pro ഓണാണ്.",
   "shell.license.alreadyOwned": "നിങ്ങൾക്ക് ഇതിനകം Themia Pro ഉണ്ട്. അത് ഓണാണ്.",
-  "shell.license.cancelled": "വാങ്ങൽ റദ്ദാക്കി. ഒന്നും ഈടാക്കിയില്ല.",
   "shell.license.networkError": "Microsoft Store-ലേക്ക് എത്താനായില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
   "shell.license.serverError": "Microsoft Store-ന് ഒരു പ്രശ്‌നമുണ്ടായി. ഒരു നിമിഷം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.",
   "shell.license.notOnSale": "Themia Pro ഇതുവരെ Microsoft Store-ൽ വിൽപ്പനയ്ക്കില്ല.",

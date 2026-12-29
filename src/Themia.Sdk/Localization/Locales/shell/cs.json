@@ -27,7 +27,6 @@
   "shell.license.freeDetail": "Všechny typy widgetů. Limit: widgety {widgets}, pohledy {views}. Pro limity odstraní.",
   "shell.license.purchased": "Děkujeme! Themia Pro je zapnuté.",
   "shell.license.alreadyOwned": "Themia Pro už vlastníš. Je zapnuté.",
-  "shell.license.cancelled": "Nákup byl zrušen. Nic se neúčtovalo.",
   "shell.license.networkError": "K Microsoft Storu se nepodařilo připojit. Zkontroluj připojení a zkus to znovu.",
   "shell.license.serverError": "Microsoft Store měl potíže. Zkus to za chvíli znovu.",
   "shell.license.notOnSale": "Themia Pro zatím v Microsoft Storu není v prodeji.",

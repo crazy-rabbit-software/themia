@@ -45,16 +45,9 @@ internal sealed partial class AppHost
     /// <summary>Raised on the UI thread when a display's widgets are paused or resumed.</summary>
     public event Action? SuspendedChanged;
 
-    /// <summary>[S-921] Flip the game-mode switch. Applies at once: off while a game runs brings the widgets back.</summary>
-    public void SetGameModeSuspend(bool enabled)
-    {
-        Mutate(state => state.Preferences.GameModeSuspend = enabled, relayout: false);
-        SyncGameModeWatch();
-    }
-
     private void StartGameMode()
     {
-        // An import or a reset can change the switch too, and it arrives as a state change.
+        // [S-921] An import or a reset can change the switch too, and it arrives as a state change (the switch itself: Mutate).
         StateChanged += OnGameModeState;
 
         // What no window event tells of: windows can have come and gone behind the lock screen or in sleep.
