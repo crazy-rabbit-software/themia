@@ -2585,6 +2585,33 @@ itself is ⚙ › General › About ([S-3580]). Owning files: `Themia.Core/Stora
   2026-11-20 it was kept: the known set named every item while the views held none of them, so after a reset no icon
   arrived again.)*
 
+**A settings file of Themia 1** (owner, 2026-12-29: "write a themia 1 file importer to migrate over as much data / layouts / views as
+possible"). `Themia.Core/Storage/ThemiaOneImport.cs`, `ThemiaOneWidgets.cs`, `ThemiaOneData.cs`; pinned by
+`Fixtures/themia-1-settings.json`, which Themia 1's own export code wrote.
+
+- **[S-24711]** **Import settings** takes the file Themia 1 exports (`themia-settings.json`, its versions 1 to 3) as well as this app's own; it is
+  told by its `version`, `screens` and `layouts`. It becomes a document of the current schema and then passes the same gate ([S-495]), which has
+  nothing to repair in it. A malformed entry costs that entry; a file with no readable view is refused. Themia 1's demo views are left out.
+  Only an import reads one: the app never looks for Themia 1 by itself.
+- **[S-24712]** Its boxes are fractions of the desktop without the taskbar. The screen is not in the file, so it is found from the 10-DIP lines
+  the boxes stand on ([S-24053]'s list of screens, each with a taskbar of 48, 40 or none); a box snapped there stands on the same cells. Layouts
+  from before fractions (columns and rows, 12 x 8 where the file does not say) are read too.
+- **[S-24713]** Each widget becomes the kind that shows the same thing, with the settings that carry over, its title and whether its title bar
+  showed. One that showed several things is one widget each in its place (graphics cards, countdowns, power buttons, stock symbols, sun and moon,
+  chosen drives); what a stack or tabs held shares their place; what lay in a group stands where it stood under a Header with the group's title; a
+  Shortcuts box is icons in rows under its title. What its place has no room for is laid where the view has. No counterpart: GitHub, Claude
+  usage, Web element, Apps, Calculator, Color swatch, Mood tracker, Web search (and OneDrive on a PC without its folder).
+- **[S-24714]** What is not settings goes to its own store before the views are replaced: task lists, habits and notes a widget held, and a
+  scratchpad's drawing, which Themia 1 kept as a picture: a PNG in `pictures\` beside the state file, shown by a Gallery. Where Themia 1's data
+  folder (`%APPDATA%\com.themia.desktop`) is still on the PC its notes and screen time are read from there, never written; its accounts are not
+  looked at. What is here already stays, so a second import adds nothing twice; screen time only fills days this app has none of. A
+  note whose text is nowhere is not named by its widget, which starts a new one.
+- **[S-24715]** The look comes over where the user changed it (font, colours, corners, border, animations, no blur); what stood at Themia 1's
+  default takes this app's. The theme and the language always come. The clock's hours, the first weekday and the temperature scale are one choice for the app now: the first widget's.
+- **[S-24716]** Displays known by their device path keep their view, the views their bar offered and, from Themia 1's interface scale, their size. `\\.\DISPLAY1` names are dropped.
+- **[S-24717]** The question ([S-3577]) says, before what changes, that accounts need a new sign-in, which widgets have no counterpart, and
+  whether the text of the notes or the habits is missing (Themia 1 never exported its shared habit lists).
+
 Not ported, on purpose: Karpo's "isn't running / Start" card — the settings here are the running
 app's own menus, so they are never open while the app is not.
 

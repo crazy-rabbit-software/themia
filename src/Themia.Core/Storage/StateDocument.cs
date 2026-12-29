@@ -24,6 +24,9 @@ public readonly record struct ParseResult(
     /// <summary>[S-24566] The drawings its widgets held, for the drawings' own store.</summary>
     public IReadOnlyList<KeptDrawing> Drawings { get => field ?? []; init; }
 
+    /// <summary>[S-24714] The document came from a settings file of Themia 1: what that brings beside the settings, and what it does not.</summary>
+    public ThemiaOneData? FromThemiaOne { get; init; }
+
     public static ParseResult Refused(ParseRefusal refusal, string problem, Exception? error = null)
         => new(null, refusal, problem, error, []);
 }

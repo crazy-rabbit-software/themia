@@ -1,0 +1,2036 @@
+{
+  "version": 3,
+  "appVersion": "1.4.2",
+  "exportedAt": "2026-12-01T09:00:00.000Z",
+  "screens": [
+    {
+      "id": "default",
+      "name": "Home",
+      "icon": "home"
+    },
+    {
+      "id": "work",
+      "name": "Work",
+      "icon": "briefcase"
+    },
+    {
+      "id": "v-all",
+      "name": "Everything",
+      "icon": "sparkles"
+    },
+    {
+      "id": "v-chosen",
+      "name": "Mine"
+    },
+    {
+      "id": "v-boxes",
+      "name": "Boxes",
+      "icon": "map"
+    },
+    {
+      "id": "v-old",
+      "name": "Old"
+    }
+  ],
+  "monitorScreenMap": {
+    "\\\\?\\DISPLAY#DEL4098#5&1a2b3c&0&UID4353#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": "v-chosen",
+    "\\\\?\\DISPLAY#SAM1015#5&1a2b3c&0&UID4354#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": "work",
+    "\\\\.\\DISPLAY3": "default"
+  },
+  "monitorVisibleScreensMap": {
+    "\\\\?\\DISPLAY#DEL4098#5&1a2b3c&0&UID4353#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": [
+      "default",
+      "v-chosen"
+    ]
+  },
+  "defaultScreenForNewDisplays": "work",
+  "globalDesign": {
+    "theme": "dark",
+    "uiScale": 1.25,
+    "fontFamily": "serif",
+    "fontScale": 1.1,
+    "language": "de",
+    "reduceEffects": true,
+    "primaryColor": "#ff8800",
+    "widgetBgColor": "#102030",
+    "widgetBgOpacity": 0.7,
+    "cornerRadius": 16,
+    "widgetBorderStyle": "dashed",
+    "widgetBorderWidth": 2,
+    "widgetBorderColor": "#334455",
+    "widgetBorderOpacity": 0.5,
+    "widgetStartupAnimation": "hyperspace",
+    "widgetStartupAnimationMs": 900,
+    "widgetTransitionAnimation": "sides",
+    "widgetTransitionAnimationMs": 300,
+    "widgetUnlockAnimation": "none",
+    "widgetUnlockAnimationMs": 500
+  },
+  "layouts": {
+    "widget-layout": {
+      "widgets": [
+        {
+          "id": "clock-1",
+          "type": "clock",
+          "x": 0.78,
+          "y": 0.04,
+          "w": 0.2,
+          "h": 0.16
+        },
+        {
+          "id": "help-1",
+          "type": "help",
+          "x": 0.02,
+          "y": 0.04,
+          "w": 0.24,
+          "h": 0.34
+        },
+        {
+          "id": "shortcut-default-1",
+          "type": "shortcut",
+          "x": 0.8,
+          "y": 0.8,
+          "w": 0.18,
+          "h": 0.16,
+          "config": {
+            "items": [
+              {
+                "id": "seed-recycle",
+                "path": "shell:RecycleBinFolder",
+                "label": "Recycle Bin"
+              },
+              {
+                "id": "seed-thispc",
+                "path": "shell:MyComputerFolder",
+                "label": "This PC"
+              },
+              {
+                "id": "seed-downloads",
+                "path": "shell:Downloads",
+                "label": "Downloads"
+              },
+              {
+                "id": "seed-documents",
+                "path": "shell:Personal",
+                "label": "Documents"
+              },
+              {
+                "id": "seed-pictures",
+                "path": "shell:My Pictures",
+                "label": "Pictures"
+              },
+              {
+                "id": "seed-home",
+                "path": "shell:UsersFilesFolder",
+                "label": "Home"
+              }
+            ],
+            "viewMode": "grid",
+            "itemSize": "medium",
+            "clickMode": "double",
+            "headerMode": "none",
+            "label": ""
+          }
+        },
+        {
+          "id": "folder-default-desktop",
+          "type": "folder",
+          "x": 0.02,
+          "y": 0.42,
+          "w": 0.24,
+          "h": 0.5,
+          "config": {
+            "path": "",
+            "viewMode": "list",
+            "itemSize": "medium",
+            "navigationMode": "explorer",
+            "clickMode": "double",
+            "showHidden": false,
+            "showFileExtension": false,
+            "filter": "",
+            "gridStretchHeight": false,
+            "gridItemSize": "small",
+            "detailsColumns": {
+              "size": true,
+              "modified": true,
+              "type": true,
+              "cloudSync": false
+            }
+          }
+        }
+      ]
+    },
+    "widget-layout-work": {
+      "widgets": [
+        {
+          "id": "clock-work",
+          "type": "clock",
+          "x": 0.78,
+          "y": 0.04,
+          "w": 0.2,
+          "h": 0.16
+        },
+        {
+          "id": "calendar-work",
+          "type": "calendar",
+          "x": 0.02,
+          "y": 0.04,
+          "w": 0.5,
+          "h": 0.72
+        },
+        {
+          "id": "todo-work",
+          "type": "todo",
+          "x": 0.54,
+          "y": 0.04,
+          "w": 0.2,
+          "h": 0.58
+        },
+        {
+          "id": "notes-work",
+          "type": "notes",
+          "x": 0.54,
+          "y": 0.64,
+          "w": 0.2,
+          "h": 0.28
+        }
+      ]
+    },
+    "widget-layout-v-all": {
+      "widgets": [
+        {
+          "id": "all-folder",
+          "type": "folder",
+          "x": 0,
+          "y": 0,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "path": "",
+            "showHidden": false,
+            "viewMode": "grid",
+            "itemSize": "medium",
+            "navigationMode": "explorer",
+            "clickMode": "double",
+            "filter": "",
+            "showFileExtension": false,
+            "gridStretchHeight": false,
+            "gridItemSize": "medium",
+            "detailsColumns": [
+              "size",
+              "modified",
+              "type"
+            ]
+          }
+        },
+        {
+          "id": "all-email",
+          "type": "email",
+          "x": 0.125,
+          "y": 0,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "folder": "inbox",
+            "messageCount": 10,
+            "accountIds": [],
+            "accountId": "",
+            "viewMode": "list",
+            "sortOrder": "desc",
+            "previewLines": 2,
+            "rowColumns": [
+              "from",
+              "subject",
+              "date"
+            ],
+            "listFields": [
+              "subject",
+              "preview",
+              "account"
+            ]
+          }
+        },
+        {
+          "id": "all-contacts",
+          "type": "contacts",
+          "x": 0.25,
+          "y": 0,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "accountIds": [],
+            "accountId": "",
+            "count": 20,
+            "defaultSearch": "",
+            "viewMode": "list",
+            "rowColumns": [
+              "name",
+              "email",
+              "phone",
+              "company",
+              "title"
+            ]
+          }
+        },
+        {
+          "id": "all-calendar",
+          "type": "calendar",
+          "x": 0.375,
+          "y": 0,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "accountIds": [],
+            "accountId": "",
+            "defaultView": "month",
+            "showBirthdays": true,
+            "agendaCount": 20,
+            "weekStart": "monday",
+            "calendars": {},
+            "calendarColors": {}
+          }
+        },
+        {
+          "id": "all-todo",
+          "type": "todo",
+          "x": 0.5,
+          "y": 0,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "storageMode": "account",
+            "localListId": "",
+            "taskOrder": [],
+            "accountIds": [],
+            "accountId": "",
+            "listId": "",
+            "listName": "",
+            "viewMode": "list",
+            "titleLines": 2,
+            "showCompleted": false,
+            "refreshInterval": 60
+          }
+        },
+        {
+          "id": "all-onedrive",
+          "type": "onedrive",
+          "x": 0.625,
+          "y": 0,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "accountId": "",
+            "fileCount": 15,
+            "showPath": "recent"
+          }
+        },
+        {
+          "id": "all-clock",
+          "type": "clock",
+          "x": 0.75,
+          "y": 0,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "timezone": "",
+            "customLabel": "",
+            "format": "24h",
+            "showSeconds": true,
+            "showDate": true,
+            "offsetMode": "none",
+            "style": "digital",
+            "align": "center"
+          }
+        },
+        {
+          "id": "all-github",
+          "type": "github",
+          "x": 0.875,
+          "y": 0,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "repo": "",
+            "accountIds": [],
+            "refreshMinutes": 5,
+            "label": "",
+            "commitCount": 3,
+            "prCount": 3,
+            "prState": "open",
+            "prSort": "newest",
+            "issueCount": 3,
+            "pipelineCount": 5
+          }
+        },
+        {
+          "id": "all-githubNotifications",
+          "type": "githubNotifications",
+          "x": 0,
+          "y": 0.1366906474820144,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "accountIds": [],
+            "refreshMinutes": 5,
+            "label": "",
+            "count": 5,
+            "includeRead": false,
+            "participatingOnly": false
+          }
+        },
+        {
+          "id": "all-githubReviewRequested",
+          "type": "githubReviewRequested",
+          "x": 0.125,
+          "y": 0.1366906474820144,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "accountIds": [],
+            "refreshMinutes": 5,
+            "label": "",
+            "count": 8,
+            "includeDrafts": false
+          }
+        },
+        {
+          "id": "all-githubAssignedIssues",
+          "type": "githubAssignedIssues",
+          "x": 0.25,
+          "y": 0.1366906474820144,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "accountIds": [],
+            "refreshMinutes": 5,
+            "label": "",
+            "count": 8,
+            "includeMentioned": false
+          }
+        },
+        {
+          "id": "all-rss",
+          "type": "rss",
+          "x": 0.375,
+          "y": 0.1366906474820144,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "feedIds": [],
+            "refreshMinutes": 15,
+            "maxItems": 20,
+            "fields": [
+              "source",
+              "preview",
+              "date"
+            ]
+          }
+        },
+        {
+          "id": "all-stocks",
+          "type": "stocks",
+          "x": 0.5,
+          "y": 0.1366906474820144,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "symbols": [],
+            "refreshMinutes": 5,
+            "showSparkline": true,
+            "sparkRange": "1d",
+            "areaFill": false,
+            "showMinMax": false,
+            "customColors": false,
+            "upColor": "#22c55e",
+            "downColor": "#ef4444",
+            "dimWhenClosed": true,
+            "showExtendedHours": false
+          }
+        },
+        {
+          "id": "all-webElement",
+          "type": "webElement",
+          "x": 0.625,
+          "y": 0.1366906474820144,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "url": "",
+            "selector": "",
+            "label": "",
+            "refreshMinutes": 15
+          }
+        },
+        {
+          "id": "all-videoStream",
+          "type": "videoStream",
+          "x": 0.75,
+          "y": 0.1366906474820144,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "url": "",
+            "label": "",
+            "fit": "contain",
+            "rotation": 0,
+            "paused": false,
+            "refreshSeconds": 0
+          }
+        },
+        {
+          "id": "all-claudeUsage",
+          "type": "claudeUsage",
+          "x": 0.875,
+          "y": 0.1366906474820144,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "accountIds": [],
+            "refreshMinutes": 15,
+            "label": "",
+            "showOpus": false,
+            "showSonnet": false
+          }
+        },
+        {
+          "id": "all-music",
+          "type": "music",
+          "x": 0,
+          "y": 0.2733812949640288,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "pollInterval": 1,
+            "showAlbumArt": true,
+            "showSpectrum": false,
+            "hideWhenIdle": "never",
+            "label": ""
+          }
+        },
+        {
+          "id": "all-cpu",
+          "type": "cpu",
+          "x": 0.125,
+          "y": 0.2733812949640288,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "interval": 2,
+            "graphSpanSec": 60,
+            "label": "",
+            "visibleMetrics": [
+              "usage",
+              "frequency",
+              "graph"
+            ],
+            "topProcsCount": 3
+          }
+        },
+        {
+          "id": "all-ram",
+          "type": "ram",
+          "x": 0.25,
+          "y": 0.2733812949640288,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "interval": 2,
+            "graphSpanSec": 60,
+            "label": "",
+            "visibleMetrics": [
+              "usage",
+              "graph",
+              "bar"
+            ],
+            "topProcsCount": 3
+          }
+        },
+        {
+          "id": "all-gpu",
+          "type": "gpu",
+          "x": 0.375,
+          "y": 0.2733812949640288,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "interval": 2,
+            "graphSpanSec": 60,
+            "gpuIndexes": [
+              0
+            ],
+            "label": "",
+            "visibleMetrics": [
+              "utilization",
+              "graph",
+              "vram",
+              "shared"
+            ]
+          }
+        },
+        {
+          "id": "all-net",
+          "type": "net",
+          "x": 0.5,
+          "y": 0.2733812949640288,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "interval": 2,
+            "graphSpanSec": 60,
+            "label": "",
+            "visibleMetrics": [
+              "rx",
+              "tx",
+              "graph"
+            ]
+          }
+        },
+        {
+          "id": "all-disk",
+          "type": "disk",
+          "x": 0.625,
+          "y": 0.2733812949640288,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "interval": 5,
+            "graphSpanSec": 180,
+            "mounts": [],
+            "label": "",
+            "visibleMetrics": [
+              "space",
+              "ioBytes",
+              "graph"
+            ]
+          }
+        },
+        {
+          "id": "all-ping",
+          "type": "ping",
+          "x": 0.75,
+          "y": 0.2733812949640288,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "host": {
+              "label": "Cloudflare DNS",
+              "address": "1.1.1.1"
+            },
+            "interval": 30,
+            "graphSpanSec": 1200,
+            "label": "",
+            "visibleMetrics": [
+              "status",
+              "latency",
+              "address",
+              "graph"
+            ]
+          }
+        },
+        {
+          "id": "all-battery",
+          "type": "battery",
+          "x": 0.875,
+          "y": 0.2733812949640288,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "interval": 10,
+            "graphSpanSec": 300,
+            "visibleMetrics": [
+              "percent",
+              "status",
+              "eta",
+              "graph"
+            ]
+          }
+        },
+        {
+          "id": "all-bluetooth",
+          "type": "bluetooth",
+          "x": 0,
+          "y": 0.41007194244604317,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "interval": 10,
+            "visibleMetrics": [
+              "deviceName",
+              "type",
+              "connection",
+              "battery"
+            ]
+          }
+        },
+        {
+          "id": "all-screentime",
+          "type": "screentime",
+          "x": 0.125,
+          "y": 0.41007194244604317,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "label": "",
+            "maxApps": 7,
+            "visibleMetrics": [
+              "average"
+            ],
+            "period": "day",
+            "displayStyle": "doughnut"
+          }
+        },
+        {
+          "id": "all-apps",
+          "type": "apps",
+          "x": 0.25,
+          "y": 0.41007194244604317,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "viewMode": "grid",
+            "hiddenCategories": [],
+            "hiddenApps": []
+          }
+        },
+        {
+          "id": "all-weatherCurrent",
+          "type": "weatherCurrent",
+          "x": 0.375,
+          "y": 0.41007194244604317,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "lat": null,
+            "lon": null,
+            "locationName": "",
+            "unit": "celsius",
+            "refreshMinutes": 15,
+            "hideLocation": false
+          }
+        },
+        {
+          "id": "all-weatherForecast",
+          "type": "weatherForecast",
+          "x": 0.5,
+          "y": 0.41007194244604317,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "lat": null,
+            "lon": null,
+            "locationName": "",
+            "unit": "celsius",
+            "days": 7,
+            "layout": "rows",
+            "refreshMinutes": 60,
+            "hideLocation": false
+          }
+        },
+        {
+          "id": "all-shortcut",
+          "type": "shortcut",
+          "x": 0.625,
+          "y": 0.41007194244604317,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "items": [
+              {
+                "id": "demo-gh",
+                "path": "https://github.com",
+                "label": "GitHub"
+              },
+              {
+                "id": "demo-ln",
+                "path": "https://linear.app",
+                "label": "Linear"
+              },
+              {
+                "id": "demo-fg",
+                "path": "https://figma.com",
+                "label": "Figma"
+              },
+              {
+                "id": "demo-nt",
+                "path": "https://notion.so",
+                "label": "Notion"
+              }
+            ],
+            "viewMode": "grid",
+            "itemSize": "medium",
+            "gridItemSize": "medium",
+            "gridStretchHeight": false,
+            "gridIconOnly": false,
+            "clickMode": "double",
+            "showFileExtension": false,
+            "label": ""
+          }
+        },
+        {
+          "id": "all-notes",
+          "type": "notes",
+          "x": 0.75,
+          "y": 0.41007194244604317,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "noteId": "",
+            "fontSize": 12,
+            "content": "## Project ideas\n\n- Ship the new widget picker\n- Polish the demo data flow\n- Sketch the onboarding flow\n- Add a screenshot mode"
+          }
+        },
+        {
+          "id": "all-calculator",
+          "type": "calculator",
+          "x": 0.875,
+          "y": 0.41007194244604317,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "decimalPlaces": 4
+          }
+        },
+        {
+          "id": "all-gallery",
+          "type": "gallery",
+          "x": 0,
+          "y": 0.5467625899280576,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "source": "folder",
+            "path": "C:\\Users\\Demo\\Pictures",
+            "filePath": "",
+            "recursive": false,
+            "showCaption": true,
+            "mode": "mosaic",
+            "fit": "cover",
+            "maxImages": 8,
+            "slideshowInterval": 10,
+            "refreshInterval": 60,
+            "refreshNonce": 0
+          }
+        },
+        {
+          "id": "all-help",
+          "type": "help",
+          "x": 0.125,
+          "y": 0.5467625899280576,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {}
+        },
+        {
+          "id": "all-themia",
+          "type": "themia",
+          "x": 0.25,
+          "y": 0.5467625899280576,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {}
+        },
+        {
+          "id": "all-colorSwatch",
+          "type": "colorSwatch",
+          "x": 0.375,
+          "y": 0.5467625899280576,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "mode": "solid",
+            "color": "#60cdff",
+            "alpha": 1,
+            "colorA": "#60cdff",
+            "alphaA": 1,
+            "colorB": "#34d399",
+            "alphaB": 1,
+            "angle": 135,
+            "layer": "front"
+          }
+        },
+        {
+          "id": "all-countdown",
+          "type": "countdown",
+          "x": 0.5,
+          "y": 0.5467625899280576,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "timers": [
+              {
+                "id": "demo-vac",
+                "label": "Vacation",
+                "target": "2026-12-22T09:00:00.000Z",
+                "format": "dhm"
+              },
+              {
+                "id": "demo-rel",
+                "label": "Release",
+                "target": "2026-12-06T09:00:00.000Z",
+                "format": "dhms"
+              }
+            ],
+            "label": ""
+          }
+        },
+        {
+          "id": "all-viewSwitcher",
+          "type": "viewSwitcher",
+          "x": 0.625,
+          "y": 0.5467625899280576,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "visibleScreens": [],
+            "iconOnly": false
+          }
+        },
+        {
+          "id": "all-webSearch",
+          "type": "webSearch",
+          "x": 0.75,
+          "y": 0.5467625899280576,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "engine": "google",
+            "headerMode": "none",
+            "label": ""
+          }
+        },
+        {
+          "id": "all-habitTracker",
+          "type": "habitTracker",
+          "x": 0.875,
+          "y": 0.5467625899280576,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "localListId": "",
+            "resetPeriod": "daily",
+            "customMinutes": 30,
+            "historyDots": 7,
+            "label": "",
+            "habits": [
+              {
+                "id": "demo-water",
+                "name": "Drink water"
+              },
+              {
+                "id": "demo-read",
+                "name": "Read 20 minutes"
+              },
+              {
+                "id": "demo-exercise",
+                "name": "Exercise"
+              },
+              {
+                "id": "demo-meditate",
+                "name": "Meditate"
+              }
+            ],
+            "log": {
+              "demo-water": [
+                "2026-12-01",
+                "2026-11-30",
+                "2026-11-29",
+                "2026-11-28",
+                "2026-11-27",
+                "2026-11-26",
+                "2026-11-25",
+                "2026-11-24",
+                "2026-11-23",
+                "2026-11-22",
+                "2026-11-21",
+                "2026-11-20"
+              ],
+              "demo-read": [
+                "2026-12-01",
+                "2026-11-30",
+                "2026-11-29",
+                "2026-11-28"
+              ],
+              "demo-exercise": [
+                "2026-11-30",
+                "2026-11-29",
+                "2026-11-28",
+                "2026-11-27",
+                "2026-11-26"
+              ],
+              "demo-meditate": [
+                "2026-12-01",
+                "2026-11-30"
+              ]
+            }
+          }
+        },
+        {
+          "id": "all-moodTracker",
+          "type": "moodTracker",
+          "x": 0,
+          "y": 0.6834532374100719,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "entries": [
+              {
+                "id": "demo-m1",
+                "at": "2026-12-01T14:00:00.000Z",
+                "level": 4,
+                "note": "Shipped the picker rewrite"
+              },
+              {
+                "id": "demo-m2",
+                "at": "2026-11-30T14:00:00.000Z",
+                "level": 5,
+                "note": "Long walk, good sleep"
+              },
+              {
+                "id": "demo-m3",
+                "at": "2026-11-29T14:00:00.000Z",
+                "level": 3,
+                "note": ""
+              },
+              {
+                "id": "demo-m4",
+                "at": "2026-11-28T14:00:00.000Z",
+                "level": 4,
+                "note": "Back on track"
+              },
+              {
+                "id": "demo-m5",
+                "at": "2026-11-27T14:00:00.000Z",
+                "level": 2,
+                "note": "Rough deploy day"
+              },
+              {
+                "id": "demo-m6",
+                "at": "2026-11-25T14:00:00.000Z",
+                "level": 3,
+                "note": ""
+              },
+              {
+                "id": "demo-m7",
+                "at": "2026-11-24T14:00:00.000Z",
+                "level": 4,
+                "note": ""
+              },
+              {
+                "id": "demo-m8",
+                "at": "2026-11-22T14:00:00.000Z",
+                "level": 5,
+                "note": "Release went out clean"
+              },
+              {
+                "id": "demo-m9",
+                "at": "2026-11-20T14:00:00.000Z",
+                "level": 3,
+                "note": ""
+              }
+            ],
+            "storageMode": "local",
+            "historyWeeks": 8,
+            "showNote": true,
+            "showStats": true,
+            "label": ""
+          }
+        },
+        {
+          "id": "all-pomodoro",
+          "type": "pomodoro",
+          "x": 0.125,
+          "y": 0.6834532374100719,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "workMin": 25,
+            "breakMin": 5,
+            "alarmSound": "chime",
+            "alarmVolume": 70,
+            "label": ""
+          }
+        },
+        {
+          "id": "all-scratchpad",
+          "type": "scratchpad",
+          "x": 0.25,
+          "y": 0.6834532374100719,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "image": "",
+            "strokeColor": "#60cdff",
+            "penSize": 4,
+            "label": ""
+          }
+        },
+        {
+          "id": "all-quote",
+          "type": "quote",
+          "x": 0.375,
+          "y": 0.6834532374100719,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "label": ""
+          }
+        },
+        {
+          "id": "all-sunMoon",
+          "type": "sunMoon",
+          "x": 0.5,
+          "y": 0.6834532374100719,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "lat": 47.37,
+            "lon": 8.54,
+            "place": "Zurich",
+            "sunPathMode": "numbers",
+            "showEvents": false,
+            "label": ""
+          }
+        },
+        {
+          "id": "all-volume",
+          "type": "volume",
+          "x": 0.625,
+          "y": 0.6834532374100719,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "headerMode": "none",
+            "label": ""
+          }
+        },
+        {
+          "id": "all-mixer",
+          "type": "mixer",
+          "x": 0.75,
+          "y": 0.6834532374100719,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "headerMode": "normal",
+            "label": "",
+            "interval": 2,
+            "groupByApp": true,
+            "showMaster": true,
+            "showSystemSounds": false,
+            "onlyActive": false,
+            "showIcons": true
+          }
+        },
+        {
+          "id": "all-power",
+          "type": "power",
+          "x": 0.875,
+          "y": 0.6834532374100719,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "visibleActions": [
+              "shutdown",
+              "restart",
+              "sleep",
+              "lock"
+            ],
+            "showLabels": true,
+            "confirm": true
+          }
+        },
+        {
+          "id": "all-clipboard",
+          "type": "clipboard",
+          "x": 0,
+          "y": 0.8201438848920863,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "maxItems": 50,
+            "label": ""
+          }
+        },
+        {
+          "id": "all-stack",
+          "type": "stack",
+          "x": 0.125,
+          "y": 0.8201438848920863,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "expandedId": "preview-1",
+            "_previewChildren": [
+              "clock",
+              "notes",
+              "weatherCurrent"
+            ]
+          }
+        },
+        {
+          "id": "all-tabs",
+          "type": "tabs",
+          "x": 0.25,
+          "y": 0.8201438848920863,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "activeChildId": "preview-1",
+            "_previewChildren": [
+              "clock",
+              "notes",
+              "weatherCurrent"
+            ]
+          }
+        },
+        {
+          "id": "all-group",
+          "type": "group",
+          "x": 0.375,
+          "y": 0.8201438848920863,
+          "w": 0.1171875,
+          "h": 0.12949640287769784,
+          "config": {
+            "collapsed": false,
+            "headerSide": "top",
+            "borderMode": "theme",
+            "title": "",
+            "icon": "",
+            "bgMode": "default",
+            "_previewChildren": [
+              "clock",
+              "notes",
+              "weatherCurrent"
+            ]
+          }
+        }
+      ]
+    },
+    "widget-layout-v-chosen": {
+      "widgets": [
+        {
+          "id": "clock-1",
+          "type": "clock",
+          "x": 0,
+          "y": 0,
+          "w": 0.09375,
+          "h": 0.11510791366906475,
+          "config": {
+            "timezone": "Asia/Tokyo",
+            "customLabel": "Tokyo",
+            "format": "12h",
+            "showSeconds": false,
+            "showDate": true,
+            "offsetMode": "local",
+            "style": "analog",
+            "align": "center"
+          }
+        },
+        {
+          "id": "folder-2",
+          "type": "folder",
+          "x": 0.09375,
+          "y": 0,
+          "w": 0.15625,
+          "h": 0.28776978417266186,
+          "config": {
+            "path": "D:\\Projects",
+            "showHidden": true,
+            "viewMode": "details",
+            "itemSize": "medium",
+            "navigationMode": "navigate",
+            "clickMode": "single",
+            "filter": "",
+            "showFileExtension": true,
+            "gridStretchHeight": false,
+            "gridItemSize": "small",
+            "detailsColumns": [
+              "size",
+              "modified",
+              "gitStatus",
+              "cloudSync"
+            ],
+            "label": "Projects"
+          }
+        },
+        {
+          "id": "email-3",
+          "type": "email",
+          "x": 0.25,
+          "y": 0,
+          "w": 0.15625,
+          "h": 0.28776978417266186,
+          "config": {
+            "folder": "sentitems",
+            "messageCount": 10,
+            "accountIds": [
+              "graph-1"
+            ],
+            "accountId": "",
+            "viewMode": "row",
+            "sortOrder": "desc",
+            "previewLines": 2,
+            "rowColumns": [
+              "from",
+              "subject",
+              "date"
+            ],
+            "listFields": [
+              "subject"
+            ]
+          }
+        },
+        {
+          "id": "calendar-4",
+          "type": "calendar",
+          "x": 0.40625,
+          "y": 0,
+          "w": 0.234375,
+          "h": 0.3597122302158273,
+          "config": {
+            "accountIds": [
+              "graph-1"
+            ],
+            "accountId": "",
+            "defaultView": "week",
+            "showBirthdays": false,
+            "agendaCount": 20,
+            "weekStart": "sunday",
+            "calendars": {},
+            "calendarColors": {},
+            "headerMode": "none"
+          }
+        },
+        {
+          "id": "todo-5",
+          "type": "todo",
+          "x": 0.640625,
+          "y": 0,
+          "w": 0.1171875,
+          "h": 0.28776978417266186,
+          "config": {
+            "storageMode": "local",
+            "localListId": "list-shop",
+            "taskOrder": [],
+            "accountIds": [],
+            "accountId": "",
+            "listId": "",
+            "listName": "",
+            "viewMode": "list",
+            "titleLines": 2,
+            "showCompleted": false,
+            "refreshInterval": 60
+          }
+        },
+        {
+          "id": "todo-6",
+          "type": "todo",
+          "x": 0.7578125,
+          "y": 0,
+          "w": 0.1171875,
+          "h": 0.28776978417266186,
+          "config": {
+            "storageMode": "local",
+            "taskOrder": [],
+            "accountIds": [],
+            "accountId": "",
+            "listId": "",
+            "listName": "",
+            "viewMode": "list",
+            "titleLines": 2,
+            "showCompleted": false,
+            "refreshInterval": 60,
+            "localTasks": [
+              {
+                "id": "t9",
+                "title": "Old task",
+                "done": false
+              }
+            ],
+            "label": "Old list"
+          }
+        },
+        {
+          "id": "rss-7",
+          "type": "rss",
+          "x": 0.875,
+          "y": 0,
+          "w": 0.125,
+          "h": 0.28776978417266186,
+          "config": {
+            "feedIds": [
+              "rss:https://news.example/rss",
+              "rss:https://blog.example/feed.xml"
+            ],
+            "refreshMinutes": 15,
+            "maxItems": 20,
+            "fields": [
+              "source"
+            ]
+          }
+        },
+        {
+          "id": "stocks-8",
+          "type": "stocks",
+          "x": 0,
+          "y": 0.28776978417266186,
+          "w": 0.09375,
+          "h": 0.14388489208633093,
+          "config": {
+            "symbols": [
+              {
+                "symbol": "AAPL",
+                "type": "stock",
+                "name": "Apple"
+              }
+            ],
+            "refreshMinutes": 5,
+            "showSparkline": true,
+            "sparkRange": "1y",
+            "areaFill": false,
+            "showMinMax": false,
+            "customColors": false,
+            "upColor": "#22c55e",
+            "downColor": "#ef4444",
+            "dimWhenClosed": true,
+            "showExtendedHours": true
+          }
+        },
+        {
+          "id": "stocks-9",
+          "type": "stocks",
+          "x": 0,
+          "y": 0.4316546762589928,
+          "w": 0.09375,
+          "h": 0.14388489208633093,
+          "config": {
+            "symbols": [
+              {
+                "symbol": "bitcoin",
+                "type": "crypto",
+                "name": "Bitcoin"
+              }
+            ],
+            "refreshMinutes": 5,
+            "showSparkline": true,
+            "sparkRange": "1mo",
+            "areaFill": false,
+            "showMinMax": false,
+            "customColors": false,
+            "upColor": "#22c55e",
+            "downColor": "#ef4444",
+            "dimWhenClosed": true,
+            "showExtendedHours": false
+          }
+        },
+        {
+          "id": "videoStream-10",
+          "type": "videoStream",
+          "x": 0.09375,
+          "y": 0.28776978417266186,
+          "w": 0.15625,
+          "h": 0.2158273381294964,
+          "config": {
+            "url": "http://192.168.1.50:8080/stream",
+            "label": "Door",
+            "fit": "cover",
+            "rotation": 90,
+            "paused": true,
+            "refreshSeconds": 10
+          }
+        },
+        {
+          "id": "weatherCurrent-11",
+          "type": "weatherCurrent",
+          "x": 0.25,
+          "y": 0.28776978417266186,
+          "w": 0.078125,
+          "h": 0.14388489208633093,
+          "config": {
+            "lat": -33.8688,
+            "lon": 151.2093,
+            "locationName": "Sydney",
+            "unit": "fahrenheit",
+            "refreshMinutes": 15,
+            "hideLocation": false
+          }
+        },
+        {
+          "id": "weatherForecast-12",
+          "type": "weatherForecast",
+          "x": 0.328125,
+          "y": 0.28776978417266186,
+          "w": 0.078125,
+          "h": 0.14388489208633093,
+          "config": {
+            "lat": 47.3769,
+            "lon": 8.5417,
+            "locationName": "Zurich",
+            "unit": "celsius",
+            "days": 7,
+            "layout": "rows",
+            "refreshMinutes": 60,
+            "hideLocation": false
+          }
+        },
+        {
+          "id": "countdown-13",
+          "type": "countdown",
+          "x": 0.40625,
+          "y": 0.3597122302158273,
+          "w": 0.1171875,
+          "h": 0.2158273381294964,
+          "config": {
+            "timers": [
+              {
+                "id": "c1",
+                "label": "Holiday",
+                "target": "2027-07-01T08:00:00.000Z",
+                "format": "days"
+              },
+              {
+                "id": "c2",
+                "label": "Launch",
+                "target": "2027-01-15T12:00:00.000Z",
+                "format": "dhms"
+              }
+            ],
+            "label": ""
+          }
+        },
+        {
+          "id": "gallery-14",
+          "type": "gallery",
+          "x": 0.5234375,
+          "y": 0.3597122302158273,
+          "w": 0.1171875,
+          "h": 0.2158273381294964,
+          "config": {
+            "source": "folder",
+            "path": "D:\\Pictures",
+            "filePath": "",
+            "recursive": true,
+            "showCaption": true,
+            "mode": "slideshow",
+            "fit": "contain",
+            "maxImages": 40,
+            "slideshowInterval": 30,
+            "refreshInterval": 60,
+            "refreshNonce": 0,
+            "transparentBg": true
+          }
+        },
+        {
+          "id": "habitTracker-15",
+          "type": "habitTracker",
+          "x": 0.640625,
+          "y": 0.28776978417266186,
+          "w": 0.1171875,
+          "h": 0.28776978417266186,
+          "config": {
+            "localListId": "",
+            "resetPeriod": "custom",
+            "customMinutes": 90,
+            "historyDots": 7,
+            "label": "",
+            "habits": [
+              {
+                "id": "h1",
+                "name": "Read"
+              },
+              {
+                "id": "h2",
+                "name": "Walk"
+              }
+            ],
+            "log": {
+              "h1": [
+                "2026-11-30",
+                "2026-12-01"
+              ]
+            }
+          }
+        },
+        {
+          "id": "music-16",
+          "type": "music",
+          "x": 0.7578125,
+          "y": 0.28776978417266186,
+          "w": 0.1171875,
+          "h": 0.14388489208633093,
+          "config": {
+            "pollInterval": 1,
+            "showAlbumArt": false,
+            "showSpectrum": false,
+            "hideWhenIdle": "notPlaying",
+            "label": ""
+          }
+        },
+        {
+          "id": "notes-17",
+          "type": "notes",
+          "x": 0.875,
+          "y": 0.28776978417266186,
+          "w": 0.125,
+          "h": 0.28776978417266186,
+          "config": {
+            "noteId": "0a1b2c3d-4e5f-4061-8293-a4b5c6d7e8f9",
+            "fontSize": 13
+          }
+        },
+        {
+          "id": "notes-18",
+          "type": "notes",
+          "x": 0.7578125,
+          "y": 0.4316546762589928,
+          "w": 0.1171875,
+          "h": 0.14388489208633093,
+          "config": {
+            "fontSize": 13,
+            "content": "## Written inside the widget\n\n- one",
+            "label": "Ideas"
+          }
+        },
+        {
+          "id": "pomodoro-19",
+          "type": "pomodoro",
+          "x": 0,
+          "y": 0.5755395683453237,
+          "w": 0.09375,
+          "h": 0.17266187050359713,
+          "config": {
+            "workMin": 50,
+            "breakMin": 10,
+            "alarmSound": "gong",
+            "alarmVolume": 40,
+            "label": ""
+          }
+        },
+        {
+          "id": "scratchpad-20",
+          "type": "scratchpad",
+          "x": 0.09375,
+          "y": 0.5035971223021583,
+          "w": 0.15625,
+          "h": 0.2446043165467626,
+          "config": {
+            "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+            "strokeColor": "#ff0000",
+            "penSize": 8,
+            "label": ""
+          }
+        },
+        {
+          "id": "shortcut-21",
+          "type": "shortcut",
+          "x": 0.25,
+          "y": 0.4316546762589928,
+          "w": 0.15625,
+          "h": 0.17266187050359713,
+          "config": {
+            "items": [
+              {
+                "id": "s1",
+                "path": "C:\\Windows\\notepad.exe",
+                "label": "Notepad"
+              },
+              {
+                "id": "s2",
+                "path": "https://example.com",
+                "label": "Example"
+              },
+              {
+                "id": "s3",
+                "path": "shell:RecycleBinFolder",
+                "label": "Recycle Bin"
+              },
+              {
+                "id": "s4",
+                "path": "layout:",
+                "label": "Morning",
+                "layout": {
+                  "kind": "split",
+                  "id": "n1",
+                  "direction": "vertical",
+                  "ratio": 0.6,
+                  "a": {
+                    "kind": "leaf",
+                    "id": "n2",
+                    "assignment": {
+                      "kind": "lnk",
+                      "target": "C:\\Start\\Word.lnk",
+                      "label": "Word",
+                      "reuseIfRunning": false
+                    }
+                  },
+                  "b": {
+                    "kind": "leaf",
+                    "id": "n3",
+                    "assignment": {
+                      "kind": "explorer",
+                      "target": "D:\\Projects"
+                    }
+                  }
+                }
+              }
+            ],
+            "viewMode": "grid",
+            "itemSize": "medium",
+            "gridItemSize": "medium",
+            "gridStretchHeight": false,
+            "gridIconOnly": false,
+            "clickMode": "single",
+            "showFileExtension": false,
+            "label": "Tools"
+          }
+        },
+        {
+          "id": "disk-22",
+          "type": "disk",
+          "x": 0.40625,
+          "y": 0.5755395683453237,
+          "w": 0.1171875,
+          "h": 0.17266187050359713,
+          "config": {
+            "interval": 5,
+            "graphSpanSec": 180,
+            "mounts": [
+              "C:\\"
+            ],
+            "label": "",
+            "visibleMetrics": [
+              "space",
+              "ioBytes",
+              "graph"
+            ]
+          }
+        },
+        {
+          "id": "gpu-23",
+          "type": "gpu",
+          "x": 0.5234375,
+          "y": 0.5755395683453237,
+          "w": 0.1171875,
+          "h": 0.17266187050359713,
+          "config": {
+            "interval": 2,
+            "graphSpanSec": 60,
+            "gpuIndexes": [
+              0,
+              1
+            ],
+            "label": "",
+            "visibleMetrics": [
+              "utilization",
+              "graph",
+              "vram",
+              "shared"
+            ]
+          }
+        },
+        {
+          "id": "ping-24",
+          "type": "ping",
+          "x": 0.640625,
+          "y": 0.5755395683453237,
+          "w": 0.1171875,
+          "h": 0.17266187050359713,
+          "config": {
+            "host": {
+              "label": "DNS",
+              "address": "9.9.9.9"
+            },
+            "interval": 30,
+            "graphSpanSec": 300,
+            "label": "",
+            "visibleMetrics": [
+              "status",
+              "latency",
+              "address",
+              "graph"
+            ]
+          }
+        },
+        {
+          "id": "power-25",
+          "type": "power",
+          "x": 0.7578125,
+          "y": 0.5755395683453237,
+          "w": 0.1171875,
+          "h": 0.17266187050359713,
+          "config": {
+            "visibleActions": [
+              "lock",
+              "shutdown"
+            ],
+            "showLabels": true,
+            "confirm": true
+          }
+        },
+        {
+          "id": "sunMoon-26",
+          "type": "sunMoon",
+          "x": 0.875,
+          "y": 0.5755395683453237,
+          "w": 0.125,
+          "h": 0.17266187050359713,
+          "config": {
+            "lat": 46.95,
+            "lon": 7.45,
+            "place": "Bern",
+            "sunPathMode": "numbers",
+            "showEvents": false,
+            "label": ""
+          }
+        },
+        {
+          "id": "screentime-27",
+          "type": "screentime",
+          "x": 0,
+          "y": 0.7482014388489209,
+          "w": 0.15625,
+          "h": 0.2517985611510791,
+          "config": {
+            "label": "",
+            "maxApps": 7,
+            "visibleMetrics": [
+              "average"
+            ],
+            "period": "month",
+            "displayStyle": "heatmap"
+          }
+        },
+        {
+          "id": "mixer-28",
+          "type": "mixer",
+          "x": 0.15625,
+          "y": 0.7482014388489209,
+          "w": 0.15625,
+          "h": 0.2517985611510791,
+          "config": {
+            "headerMode": "normal",
+            "label": "",
+            "interval": 2,
+            "groupByApp": false,
+            "showMaster": true,
+            "showSystemSounds": true,
+            "onlyActive": true,
+            "showIcons": true
+          }
+        },
+        {
+          "id": "clipboard-29",
+          "type": "clipboard",
+          "x": 0.3125,
+          "y": 0.7482014388489209,
+          "w": 0.1171875,
+          "h": 0.2517985611510791,
+          "config": {
+            "maxItems": 120,
+            "label": ""
+          }
+        },
+        {
+          "id": "viewSwitcher-30",
+          "type": "viewSwitcher",
+          "x": 0.4296875,
+          "y": 0.7482014388489209,
+          "w": 0.1171875,
+          "h": 0.07194244604316546,
+          "config": {
+            "visibleScreens": [],
+            "iconOnly": true
+          }
+        }
+      ]
+    },
+    "widget-layout-v-boxes": {
+      "widgets": [
+        {
+          "id": "g1",
+          "type": "group",
+          "x": 0,
+          "y": 0,
+          "w": 0.3125,
+          "h": 0.4316546762589928,
+          "config": {
+            "collapsed": false,
+            "headerSide": "top",
+            "borderMode": "theme",
+            "title": "Office",
+            "icon": "briefcase",
+            "bgMode": "default"
+          }
+        },
+        {
+          "id": "clock-31",
+          "type": "clock",
+          "x": 0.00390625,
+          "y": 0.03597122302158273,
+          "w": 0.1484375,
+          "h": 0.17985611510791366,
+          "parentId": "g1",
+          "config": {
+            "timezone": "",
+            "customLabel": "",
+            "format": "24h",
+            "showSeconds": true,
+            "showDate": true,
+            "offsetMode": "none",
+            "style": "digital",
+            "align": "center"
+          }
+        },
+        {
+          "id": "quote-32",
+          "type": "quote",
+          "x": 0.16015625,
+          "y": 0.03597122302158273,
+          "w": 0.1484375,
+          "h": 0.17985611510791366,
+          "parentId": "g1",
+          "config": {
+            "label": ""
+          }
+        },
+        {
+          "id": "st1",
+          "type": "stack",
+          "x": 0.3125,
+          "y": 0,
+          "w": 0.15625,
+          "h": 0.5755395683453237,
+          "config": {
+            "expandedId": null
+          }
+        },
+        {
+          "id": "cpu-33",
+          "type": "cpu",
+          "x": 0.3125,
+          "y": 0,
+          "w": 0.15625,
+          "h": 0.5755395683453237,
+          "parentId": "st1",
+          "config": {
+            "interval": 2,
+            "graphSpanSec": 60,
+            "label": "",
+            "visibleMetrics": [
+              "usage",
+              "frequency",
+              "graph"
+            ],
+            "topProcsCount": 3
+          }
+        },
+        {
+          "id": "ram-34",
+          "type": "ram",
+          "x": 0.3125,
+          "y": 0,
+          "w": 0.15625,
+          "h": 0.5755395683453237,
+          "parentId": "st1",
+          "config": {
+            "interval": 2,
+            "graphSpanSec": 60,
+            "label": "",
+            "visibleMetrics": [
+              "usage",
+              "graph",
+              "bar"
+            ],
+            "topProcsCount": 3
+          }
+        },
+        {
+          "id": "tb1",
+          "type": "tabs",
+          "x": 0.46875,
+          "y": 0,
+          "w": 0.3125,
+          "h": 0.28776978417266186,
+          "config": {
+            "activeChildId": null
+          }
+        },
+        {
+          "id": "net-35",
+          "type": "net",
+          "x": 0.46875,
+          "y": 0,
+          "w": 0.3125,
+          "h": 0.28776978417266186,
+          "parentId": "tb1",
+          "config": {
+            "interval": 2,
+            "graphSpanSec": 60,
+            "label": "",
+            "visibleMetrics": [
+              "rx",
+              "tx",
+              "graph"
+            ]
+          }
+        },
+        {
+          "id": "volume-36",
+          "type": "volume",
+          "x": 0.46875,
+          "y": 0,
+          "w": 0.3125,
+          "h": 0.28776978417266186,
+          "parentId": "tb1",
+          "config": {
+            "headerMode": "none",
+            "label": ""
+          }
+        }
+      ]
+    },
+    "widget-layout-v-old": {
+      "cols": 12,
+      "rows": 8,
+      "widgets": [
+        {
+          "id": "o1",
+          "type": "clock",
+          "col": 1,
+          "row": 1,
+          "colSpan": 3,
+          "rowSpan": 2,
+          "config": {}
+        },
+        {
+          "id": "o2",
+          "type": "cpu",
+          "col": 10,
+          "row": 7,
+          "colSpan": 3,
+          "rowSpan": 2
+        }
+      ]
+    }
+  },
+  "todoLocalLists": [
+    {
+      "id": "list-shop",
+      "name": "Shopping",
+      "tasks": [
+        {
+          "id": "t1",
+          "title": "Milk",
+          "done": false
+        },
+        {
+          "id": "t2",
+          "title": "Bread",
+          "done": true
+        }
+      ]
+    }
+  ],
+  "editMode": false,
+  "autoCheckUpdates": true
+}

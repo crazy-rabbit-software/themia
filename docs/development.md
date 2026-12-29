@@ -48,7 +48,7 @@ Show Desktop is the one moment the surface is lifted, so the widgets do not vani
 - **No browser engine.** The Video stream widget plays MJPEG, snapshots, MP4 and HLS through Windows'
   own media stack.
 - **Out of scope on purpose:** a tray icon, an always-on-top pin, pop-out widget windows, an
-  updater of its own (the Store updates it), telemetry, and importing data from Themia 1.
+  updater of its own (the Store updates it) and telemetry.
 - **Desktop only.** Widgets exist on the desktop layer; there is no taskbar flyout or lock-screen widget.
 
 ## Settings, data and logs

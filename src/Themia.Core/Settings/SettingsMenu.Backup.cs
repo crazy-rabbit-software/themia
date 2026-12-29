@@ -53,7 +53,7 @@ public static partial class SettingsMenu
             Row(Keys.BackupExport, Str.SettingsMenu_ExportSettings.Text(), Glyphs.Export, Str.SettingsPages_General_Export.Text(), backup.Export, busy) with { Caption = Str.SettingsMenu_ExportHolds.Text() },
             OutcomeNote(outcomes, Keys.BackupExport),
             new SettingsSeparator(Keys.Backup + "/-import"),
-            Row(Keys.BackupImport, Str.SettingsMenu_ImportSettings.Text(), Glyphs.Import, Str.Common_Import.Text(), backup.Import, busy),
+            Row(Keys.BackupImport, Str.SettingsMenu_ImportSettings.Text(), Glyphs.Import, Str.Common_Import.Text(), backup.Import, busy) with { Caption = Str.SettingsMenu_ImportTakes.Text() },
             OutcomeNote(outcomes, Keys.BackupImport),
             new SettingsSeparator(Keys.Backup + "/-reset"),
 
@@ -76,12 +76,19 @@ public static partial class SettingsMenu
     /// are replaced, then what changes, a line each ("Nothing" when the file holds what is there now), cut at
     /// <see cref="PreviewLines"/> with "and N more". Import does it; Cancel leaves everything as it was.
     /// </summary>
-    public static SettingsConfirm ImportQuestion(IReadOnlyList<string> changes, Action import)
+    /// <param name="old">[S-24717] What a file of Themia 1 cannot bring is said before what changes: nobody should find out afterwards.</param>
+    public static SettingsConfirm ImportQuestion(IReadOnlyList<string> changes, Action import, ThemiaOneData? old = null)
     {
         ArgumentNullException.ThrowIfNull(changes);
         ArgumentNullException.ThrowIfNull(import);
 
-        var detail = new StringBuilder(Str.SettingsMenu_ImportReplaces.Text()).Append("\n\n").Append(Str.Shell_About_WhatChanges.Text());
+        var detail = new StringBuilder(Str.SettingsMenu_ImportReplaces.Text()).Append("\n\n");
+        if (old is not null)
+        {
+            detail.AppendJoin('\n', LeftOut(old)).Append("\n\n");
+        }
+
+        detail.Append(Str.Shell_About_WhatChanges.Text());
         foreach (var line in changes.Count > 0 ? changes.Take(PreviewLines) : [Str.Shell_About_NoChanges.Text()])
         {
             detail.Append("\n• ").Append(line);
@@ -93,5 +100,39 @@ public static partial class SettingsMenu
         }
 
         return new SettingsConfirm(Str.Shell_About_ImportConfirm.Text(), Str.Common_Import.Text(), import, detail.ToString());
+    }
+
+    /// <summary>[S-24717] What does not come over with a file of Themia 1, a sentence each: the accounts always, the rest where the file had it.</summary>
+    private static IEnumerable<string> LeftOut(ThemiaOneData old)
+    {
+        yield return Str.SettingsMenu_Themia1Accounts.Text();
+        if (old.Missing.Count > 0)
+        {
+            yield return Str.SettingsMenu_Themia1Missing.Format(("names", string.Join(Str.Shell_Transfer_ListSeparator.Text(), old.Missing.Select(Name))));
+        }
+
+        if (old.NotesLost)
+        {
+            yield return Str.SettingsMenu_Themia1Notes.Text();
+        }
+
+        if (old.HabitsLost)
+        {
+            yield return Str.SettingsMenu_Themia1Habits.Text();
+        }
+
+        static string Name(ThemiaOneMissing widget) => (widget switch
+        {
+            ThemiaOneMissing.GitHub => Str.SettingsMenu_Themia1GitHub,
+            ThemiaOneMissing.ClaudeUsage => Str.SettingsMenu_Themia1ClaudeUsage,
+            ThemiaOneMissing.WebElement => Str.SettingsMenu_Themia1WebElement,
+            ThemiaOneMissing.Apps => Str.SettingsMenu_Themia1Apps,
+            ThemiaOneMissing.Calculator => Str.SettingsMenu_Themia1Calculator,
+            ThemiaOneMissing.ColorSwatch => Str.SettingsMenu_Themia1ColorSwatch,
+            ThemiaOneMissing.MoodTracker => Str.SettingsMenu_Themia1MoodTracker,
+            ThemiaOneMissing.WebSearch => Str.SettingsMenu_Themia1WebSearch,
+            ThemiaOneMissing.OneDrive => Str.SettingsMenu_Themia1OneDrive,
+            _ => Str.SettingsMenu_Themia1Other,
+        }).Text();
     }
 }

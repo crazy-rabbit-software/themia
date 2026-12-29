@@ -76,6 +76,16 @@ internal sealed class HabitPool : IHabitLists
     /// <summary>[S-1420] The list a widget with none chosen shows: the first, or a new one when there are none.</summary>
     public string? FirstOrCreate() => HabitLists.First(_lists) ?? Create(HabitLists.NewListName);
 
+    /// <summary>[S-24714] Add lists another Themia kept, each under its own id and a name no list has; one whose id is here already stays as it is.</summary>
+    public void Take(IReadOnlyList<HabitList> lists)
+    {
+        var next = HabitLists.Taken(_lists, lists);
+        if (next.Count != _lists.Count)
+        {
+            Apply(next);
+        }
+    }
+
     public void Rename(string id, string name) => Apply(HabitLists.Rename(_lists, id, name));
 
     public void Delete(string id) => Apply(HabitLists.Remove(_lists, id));

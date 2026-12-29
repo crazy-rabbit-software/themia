@@ -208,6 +208,37 @@ internal sealed partial class AppHost : IDisposable
         }
     }
 
+    /// <summary>
+    /// [S-24714] What a file of Themia 1 brings beside the settings goes to the stores of its own: its task lists, habits, notes, the drawings of its
+    /// scratchpads as pictures and its screen time. What is there already stays as it is, so the same file imported twice adds nothing twice.
+    /// </summary>
+    private void TakeThemiaOne(Themia.Core.Storage.ThemiaOneData old)
+    {
+        AppServices.Tasks?.Local.Take(old.TaskLists);
+        AppServices.Habits?.Take(old.HabitLists);
+        _screenTime?.TakeOlder(old.ScreenTime);
+
+        var kind = ModuleCatalog.TryFind("notes", out var notes) ? notes.Label.Text() : string.Empty;
+        foreach (var note in old.Notes)
+        {
+            AppServices.Notes?.Adopt(note.Id, note.Title.Length > 0 ? note.Title : kind, note.Content);
+        }
+
+        foreach (var picture in old.Pictures)
+        {
+            try
+            {
+                picture.Save();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Log.Error(Scope, $"could not keep a drawing of Themia 1 at {picture.Path}", ex);
+            }
+        }
+
+        Log.Info(Scope, $"took over from Themia 1: {old.TaskLists.Count} task list(s), {old.HabitLists.Count} habit list(s), {old.Notes.Count} note(s), {old.Pictures.Count} drawing(s), {old.ScreenTime?.Days.Count ?? 0} day(s) of screen time");
+    }
+
     public AppState State { get; }
 
     public Ticker Ticker { get; }

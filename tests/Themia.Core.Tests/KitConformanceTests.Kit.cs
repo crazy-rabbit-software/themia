@@ -237,7 +237,8 @@ public sealed partial class KitConformanceTests
 
     /// <summary>
     /// [S-7071] Outside the provider projects no code names a kit service (its name, its web host or
-    /// its provider id). Today: none (comments are not code).
+    /// its provider id). Today: only the import of Themia 1's settings, which names the widgets of that app this one
+    /// has no counterpart for ([S-24713], [S-24717]); it talks to no service (comments are not code).
     /// </summary>
     [Fact]
     public void S7071_no_code_outside_a_provider_names_a_kit_service_beyond_todays_list()
@@ -252,7 +253,7 @@ public sealed partial class KitConformanceTests
         Assert.Equal(KitServiceNamedToday.Order(StringComparer.Ordinal), offending);
     }
 
-    private static readonly string[] KitServiceNamedToday = [];
+    private static readonly string[] KitServiceNamedToday = ["SettingsMenu.Backup.cs", "ThemiaOneData.cs", "ThemiaOneWidgets.cs"];
 
     [GeneratedRegex(@"""[Xx]-[A-Za-z0-9-]+""")]
     private static partial Regex ExtensionHeader();

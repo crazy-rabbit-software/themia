@@ -413,6 +413,43 @@ public sealed class ScreenTimeTracker
         Revision++;
     }
 
+    /// <summary>
+    /// [S-24714] Take the days of another history this one has nothing of: Themia 1's, from before this app. A day there is stays as it is,
+    /// so taking the same history twice counts nothing twice.
+    /// </summary>
+    public void TakeOlder(ScreenTimeTracker older)
+    {
+        ArgumentNullException.ThrowIfNull(older);
+
+        foreach (var (date, per) in older.Days.Where(d => !Days.ContainsKey(d.Key)).ToList())
+        {
+            foreach (var (app, seconds) in per)
+            {
+                Add(date, app, seconds);
+            }
+
+            if (older.Switches.TryGetValue(date, out var count))
+            {
+                Switches[date] = count;
+            }
+
+            Dirty = true;
+        }
+
+        foreach (var (app, name) in older.Names)
+        {
+            Names.TryAdd(app, name);
+        }
+
+        foreach (var (app, path) in older.Paths)
+        {
+            Paths.TryAdd(app, path);
+        }
+
+        Prune();
+        Revision++;
+    }
+
     /// <summary>[S-3322] Load-time only: the preferences as read, without marking the history dirty.</summary>
     internal void LoadPreferences(ScreenTimePreferences preferences) => _preferences = preferences.Copy();
 

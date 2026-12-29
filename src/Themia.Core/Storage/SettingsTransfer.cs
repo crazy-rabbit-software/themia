@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -79,7 +80,8 @@ public static class SettingsTransfer
     /// [S-495] Read a file the user picked to import. A missing or unreadable file and a document the
     /// store would refuse both come back as a refusal with a reason; nothing is ever half-read.
     /// </summary>
-    public static ParseResult ReadFile(string path)
+    /// <param name="places">[S-24711] Where a file of Themia 1 finds and puts what is not settings; null: only what the file itself holds.</param>
+    public static ParseResult ReadFile(string path, ThemiaOnePlaces? places = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
@@ -97,7 +99,7 @@ public static class SettingsTransfer
             return ParseResult.Refused(ParseRefusal.Unreadable, Str.Shell_Transfer_ReadFailed.Format(("reason", ex.Message)), ex);
         }
 
-        return Read(json, path);
+        return Read(json, path, places);
     }
 
     /// <summary>
@@ -110,8 +112,13 @@ public static class SettingsTransfer
     /// one blank view" and replace every view the user has.
     /// </para>
     /// </summary>
-    public static ParseResult Read(string json, string source)
+    public static ParseResult Read(string json, string source, ThemiaOnePlaces? places = null)
     {
+        if (ReadThemiaOne(json, places) is { } old)
+        {
+            return old;
+        }
+
         if (!string.IsNullOrWhiteSpace(json) && !HasViews(json))
         {
             Log.Warn(Scope, $"refused an import from {source}: no views in it");
@@ -126,6 +133,38 @@ public static class SettingsTransfer
         }
 
         return parsed;
+    }
+
+    /// <summary>[S-24711] A settings file Themia 1 exported, through the same gate as any other once it has this build's shape; null for any other file.</summary>
+    private static ParseResult? ReadThemiaOne(string json, ThemiaOnePlaces? places)
+    {
+        JsonNode? document;
+        try
+        {
+            document = string.IsNullOrWhiteSpace(json) ? null : JsonNode.Parse(json);
+        }
+        catch (JsonException)
+        {
+            // ignore: not JSON at all; the store's own parse says so in its own words
+            return null;
+        }
+
+        if (!ThemiaOneImport.Is(document))
+        {
+            return null;
+        }
+
+        var (current, data, notes) = ThemiaOneImport.Convert(document!.AsObject(), places);
+        if (current["views"] is not JsonArray { Count: > 0 })
+        {
+            Log.Warn(Scope, "refused a Themia 1 file: no view in it can be read");
+            return ParseResult.Refused(ParseRefusal.NotState, Explain(ParseRefusal.NotState));
+        }
+
+        var parsed = StateDocument.Parse(current.ToJsonString());
+        return parsed.State is null
+            ? ParseResult.Refused(parsed.Refusal, Explain(parsed.Refusal), parsed.Error)
+            : parsed with { FromThemiaOne = data, Repairs = [.. notes, .. parsed.Repairs] };
     }
 
     /// <summary>Whether the document's top level carries a non-empty <c>views</c> array.</summary>

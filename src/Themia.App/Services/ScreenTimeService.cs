@@ -136,6 +136,24 @@ internal sealed unsafe partial class ScreenTimeService : IScreenTimeSource, IDis
         Raise();
     }
 
+    /// <summary>[S-24714] Add the days of Themia 1's history this one has nothing of. Not in a run that could not read its own: that one may have them.</summary>
+    public void TakeOlder(ScreenTimeTracker? older)
+    {
+        if (older is null || _disposed)
+        {
+            return;
+        }
+
+        if (!_writable)
+        {
+            Log.Warn(Scope, "the screen time of Themia 1 was not taken: this app's own history is not read");
+            return;
+        }
+
+        _tracker.TakeOlder(older);
+        Raise();
+    }
+
     private void OnLoaded(Task<(ScreenTimeTracker Tracker, ScreenTimeLoadOutcome Outcome)> loaded)
     {
         if (_disposed)

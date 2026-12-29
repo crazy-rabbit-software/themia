@@ -119,6 +119,10 @@ public static class LocalTaskLists
     public static IReadOnlyList<LocalTaskList> Rename(IReadOnlyList<LocalTaskList> lists, string id, string name)
         => [.. lists.Select(l => l.Id == id ? l with { Name = name } : l)];
 
+    /// <summary>[S-24714] <paramref name="lists"/> and those of <paramref name="others"/> whose id none of them has, named apart. None new: the same lists.</summary>
+    public static IReadOnlyList<LocalTaskList> Taken(IReadOnlyList<LocalTaskList> lists, IReadOnlyList<LocalTaskList> others)
+        => others.Aggregate(lists, (have, other) => Find(have, other.Id) is null ? [.. have, other with { Name = UniqueName(have, other.Name) }] : have);
+
     /// <summary>[S-604] Remove a list and its tasks with it. Unknown id: the same lists.</summary>
     public static IReadOnlyList<LocalTaskList> Remove(IReadOnlyList<LocalTaskList> lists, string id)
         => [.. lists.Where(l => l.Id != id)];

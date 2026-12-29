@@ -589,14 +589,16 @@ internal sealed partial class AppHost
     /// loss the backup exists to prevent.
     /// </para>
     /// </summary>
-    /// <param name="drawings">[S-24566] The drawings an older file held in its widgets.</param>
-    public string? ImportState(AppState incoming, IReadOnlyList<KeptDrawing> drawings, out string backup)
+    /// <param name="read">What the file holds beside the settings: [S-24566] the drawings of its widgets, [S-24714] the local data of a Themia 1 file.</param>
+    public string? ImportState(AppState incoming, in ParseResult read, out string backup)
     {
-        var problem = ReplaceState(incoming, SettingsTransfer.ImportOccasion, out backup);
+        // Before the widgets that show it are built, and only once the current settings are kept.
+        var old = read.FromThemiaOne;
+        var problem = ReplaceState(incoming, SettingsTransfer.ImportOccasion, out backup, old is null ? null : () => TakeThemiaOne(old));
         if (problem is null)
         {
             // The cards that name them hear of them.
-            TakeDrawings(drawings);
+            TakeDrawings(read.Drawings);
         }
 
         return problem;
@@ -607,7 +609,8 @@ internal sealed partial class AppHost
     /// <paramref name="occasion"/>'s name first (<paramref name="backup"/>): an import ([S-497]) or a reset ([S-892]). The undo
     /// history starts again: there is no step from one whole profile to another.
     /// </summary>
-    private string? ReplaceState(AppState incoming, string occasion, out string backup)
+    /// <param name="kept">Run once the current settings are kept and before they are replaced.</param>
+    private string? ReplaceState(AppState incoming, string occasion, out string backup, Action? kept = null)
     {
         ArgumentNullException.ThrowIfNull(incoming);
 
@@ -618,6 +621,7 @@ internal sealed partial class AppHost
             return Str.Shell_Notice_BackupFailed.Format(("reason", problem));
         }
 
+        kept?.Invoke();
         Select(null);
         Clipboard.Clear();
 

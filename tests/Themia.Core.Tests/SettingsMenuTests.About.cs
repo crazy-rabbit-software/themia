@@ -386,6 +386,17 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
+    public void S24717_the_question_over_a_Themia_1_file_says_what_does_not_come_first()
+    {
+        var old = new ThemiaOneData { Missing = [ThemiaOneMissing.GitHub, ThemiaOneMissing.Calculator], NotesLost = true };
+        var lines = SettingsMenu.ImportQuestion(["change"], () => { }, old).Detail!.Split('\n');
+
+        Assert.Equal(
+            [Str.SettingsMenu_ImportReplaces.Text(), "", Str.SettingsMenu_Themia1Accounts.Text(), "Themia 2 has no widget for: GitHub, Calculator.", Str.SettingsMenu_Themia1Notes.Text(), "", Str.Shell_About_WhatChanges.Text(), "• change"],
+            lines);
+    }
+
+    [Fact]
     public void S3577_the_same_settings_change_nothing_and_a_long_list_is_cut_at_six()
     {
         var same = SettingsMenu.ImportQuestion([], () => { });

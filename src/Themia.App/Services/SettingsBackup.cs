@@ -87,7 +87,7 @@ internal sealed class SettingsBackup(AppHost host, SettingsOutcomes outcomes)
                 return;
             }
 
-            var read = SettingsTransfer.ReadFile(picked.Path);
+            var read = SettingsTransfer.ReadFile(picked.Path, ThemiaOnePlaces.OfThisPc(host.StatePath));
             if (read.State is not { } incoming)
             {
                 outcomes.Say(row, new MenuOutcome(read.Problem ?? Str.Shell_Transfer_Unreadable.Text(), Failed: true));
@@ -101,14 +101,14 @@ internal sealed class SettingsBackup(AppHost host, SettingsOutcomes outcomes)
 
             await Ask(row, Win32Interop.GetWindowFromWindowId(owner), SettingsMenu.ImportQuestion(SettingsTransfer.Compare(host.State, incoming), () =>
             {
-                if (host.ImportState(incoming, read.Drawings, out var backup) is { } problem)
+                if (host.ImportState(incoming, read, out var backup) is { } problem)
                 {
                     outcomes.Say(row, new MenuOutcome(problem, Failed: true));
                     return;
                 }
 
                 outcomes.Say(row, new MenuOutcome(Str.SettingsMenu_Imported.Format(("backup", Path.GetFileName(backup)))));
-            })).ConfigureAwait(true);
+            }, read.FromThemiaOne)).ConfigureAwait(true);
         }
         catch (Exception ex)
         {

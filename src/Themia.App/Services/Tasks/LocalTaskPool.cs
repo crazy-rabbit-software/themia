@@ -72,6 +72,16 @@ internal sealed class LocalTaskPool : ILocalTaskLists
     /// <summary>[S-604] The list a widget switching to this PC should show, creating one only when there are none.</summary>
     public string Ensure(string? preferred, string baseName) => LocalTaskLists.Ensure(_lists, preferred) ?? Create(baseName);
 
+    /// <summary>[S-24714] Add lists another Themia kept, each under its own id and a name no list has; one whose id is here already stays as it is.</summary>
+    public void Take(IReadOnlyList<LocalTaskList> lists)
+    {
+        var next = LocalTaskLists.Taken(_lists, lists);
+        if (next.Count != _lists.Count)
+        {
+            Apply(next);
+        }
+    }
+
     public void Rename(string id, string name) => Apply(LocalTaskLists.Rename(_lists, id, name));
 
     public void Delete(string id) => Apply(LocalTaskLists.Remove(_lists, id));

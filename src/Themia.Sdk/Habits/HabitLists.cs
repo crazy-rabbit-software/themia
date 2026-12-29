@@ -137,6 +137,10 @@ public static class HabitLists
 
     // ---- lists -----------------------------------------------------------------------------------------
 
+    /// <summary>[S-24714] <paramref name="lists"/> and those of <paramref name="others"/> whose id none of them has, named apart. None new: the same lists.</summary>
+    public static IReadOnlyList<HabitList> Taken(IReadOnlyList<HabitList> lists, IReadOnlyList<HabitList> others)
+        => others.Aggregate(lists, (have, other) => Find(have, other.Id) is null ? [.. have, other with { Name = UniqueName(have, other.Name) }] : have);
+
     /// <summary>[S-1429] The list with this id, or null. Never another list in its place.</summary>
     public static HabitList? Find(IReadOnlyList<HabitList> lists, string? id)
         => string.IsNullOrEmpty(id) ? null : lists.FirstOrDefault(l => l.Id == id);
