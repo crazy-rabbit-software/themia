@@ -1276,7 +1276,7 @@ Ported from the original's logging pipeline (`src-tauri/SPEC.md` [LOG-01..09]). 
 sinks in `Services/LogFiles.cs` and `Services/EventLogSink.cs`. There is no settings page and no
 switch for it ([S-1724]).
 
-- **[S-980]** Bounded, rotating log folder: `%LOCALAPPDATA%\Themia\logs` (machine-local, not
+- **[S-980]** Bounded, rotating log folder: `%LOCALAPPDATA%\Themia 2\logs` (machine-local, not
   roaming; covered by the uninstall's data purge). The current file is `themia.log`; before a write
   would take it past 2 MB it is renamed to `themia-<UTC yyyyMMdd-HHmmss-fff>[-n].log` and a fresh
   one starts. An empty file is never rotated (one oversized record cannot chain empty archives).

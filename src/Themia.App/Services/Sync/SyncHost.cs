@@ -96,7 +96,7 @@ internal sealed class SyncHost : IDisposable
     }
 
     /// <summary>
-    /// [S-2601] Where the shelves live for a state file: under <c>%LOCALAPPDATA%\Themia\sync</c> for the
+    /// [S-2601] Where the shelves live for a state file: under <c>%LOCALAPPDATA%\Themia 2\sync</c> for the
     /// app's own state, beside any other state file (a portable or test profile takes its synced data
     /// with it, as it takes its accounts).
     /// </summary>
@@ -104,7 +104,7 @@ internal sealed class SyncHost : IDisposable
     {
         var own = string.Equals(Path.GetFullPath(statePath), Path.GetFullPath(AppStateStore.DefaultPath()), StringComparison.OrdinalIgnoreCase);
         return own
-            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppStateStore.FolderName, SyncVault.FolderName)
+            ? DataFolders.Folder(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), SyncVault.FolderName)
             : Path.Combine(Path.GetDirectoryName(statePath) ?? ".", SyncVault.FolderName);
     }
 

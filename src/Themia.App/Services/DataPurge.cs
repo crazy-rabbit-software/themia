@@ -121,7 +121,10 @@ internal static partial class DataPurge
         var folders = UninstallPlan.DataFolders(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            AppStateStore.FolderName);
+            AppStateStore.FolderName)
+            .Concat(DataFolders.Leftovers(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)));
 
         foreach (var folder in folders)
         {

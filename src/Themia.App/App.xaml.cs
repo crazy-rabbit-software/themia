@@ -58,7 +58,7 @@ public partial class App : Application
         Themia.Sdk.ProcessControl.Install(Services.ProcessEnding.End);
         Themia.Sdk.WinUI.AppIconSource.Install(Services.AppIcons.GetAsync, Services.AppIcons.DefaultSize);
         Widgets.ConfirmDialog.Shown = async (owner, question, detail, action)
-            => await Interop.TaskDialog.AskAsync(owner, Themia.Core.Storage.AppStateStore.FolderName, question, detail ?? string.Empty, [action]).ConfigureAwait(true) is not null;
+            => await Interop.TaskDialog.AskAsync(owner, "Themia", question, detail ?? string.Empty, [action]).ConfigureAwait(true) is not null;
         Themia.Sdk.WinUI.SettingsHost.Install(() => Services.AppServices.Notes, () => Services.AppServices.Drawings, () => Services.AppServices.Habits, () => Services.AppServices.ScreenTime, Services.HostLauncher.Instance,
             picker => WinRT.Interop.InitializeWithWindow.Initialize(picker, Interop.Win32.GetForegroundWindow()), Services.HostAppLayouts.Instance,
             () => Services.Office.OfficeSources.Current, () => Services.AppServices.Tasks,
@@ -182,7 +182,12 @@ public partial class App : Application
 
         // After the hand-off, so a second copy that is only passing the request on never writes into
         // the running copy's log file; before the load, so a corrupt state file is on record.
+        // [S-24698] And after the files of 1.0.1 and 2.0.0 are in this version's own folders, before anything opens one.
+        var moved = DataFolders.MoveOnce(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
         LogFiles.InstallFiles();
+        DataFolders.Report(moved);
         Log.Info(Scope, Autostart.LaunchSource == LaunchSource.Autostart ? "started at sign-in" : "started by hand");
         if (AppHost.Restarted is { } again)
         {

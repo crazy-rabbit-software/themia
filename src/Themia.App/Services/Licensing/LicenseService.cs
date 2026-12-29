@@ -41,10 +41,7 @@ internal sealed class LicenseService : IDisposable
     {
         _packaged = packaged;
         _ui = DispatcherQueue.GetForCurrentThread();
-        _cachePath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            AppStateStore.FolderName,
-            "license.dat");
+        _cachePath = DataFolders.Folder(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "license.dat");
 
         _confirmedPro = _packaged ? ReadCache() : null;
         Status = LicenseRules.Decide(_packaged, _answer, _confirmedPro, DateTimeOffset.UtcNow);
@@ -161,7 +158,8 @@ internal sealed class LicenseService : IDisposable
 
         try
         {
-            var result = await Context().GetStoreProductsAsync(["Durable"], [StoreIds.ProAddOn]);
+            // [S-24699] Lists Windows made: the native build cannot hand it managed ones.
+            var result = await Context().GetStoreProductsAsync(Interop.WindowsStrings.Of("Durable"), Interop.WindowsStrings.Of(StoreIds.ProAddOn));
             if (result.ExtendedError is { } error)
             {
                 Log.Warn(Scope, "the Store did not list the Pro add-on", error);

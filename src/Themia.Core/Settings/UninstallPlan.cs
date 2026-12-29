@@ -73,7 +73,7 @@ public enum UninstallStep
 /// </summary>
 /// <param name="Route">How the app itself goes.</param>
 /// <param name="FoldersToDelete">
-/// The user's own data: <c>%APPDATA%\Themia</c> and <c>%LOCALAPPDATA%\Themia</c>, never anything
+/// The user's own data: <c>%APPDATA%\Themia 2</c> and <c>%LOCALAPPDATA%\Themia 2</c>, never anything
 /// else — see <see cref="DataFolders"/>. Loose builds: they go only when the answer is
 /// <see cref="UninstallAnswer.DeleteData"/>. Packaged: always ([S-1070]), see <see cref="DataGoesWithPackage"/>.
 /// </param>
@@ -161,7 +161,7 @@ public sealed record UninstallPlan(
         string? version)
         => new(
             packaged ? UninstallRoute.RemovePackage : UninstallRoute.OpenInstalledApps,
-            DataFolders(roamingRoot, localRoot, folderName),
+            [.. DataFolders(roamingRoot, localRoot, folderName), .. Storage.DataFolders.Leftovers(roamingRoot, localRoot)],
             SurveyUrl(version),
             packaged ? OwnAppPage : InstalledApps);
 

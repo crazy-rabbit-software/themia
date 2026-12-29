@@ -9,8 +9,15 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+### Changed
+
+- Themia starts with Windows from the first install on. You can turn it off in Settings, General.
+- Themia 2 keeps its files in folders of its own, apart from an older Themia on the same PC. Your settings move along by themselves.
+- The note about your data is no longer in Settings.
+
 ### Fixed
 
+- The Upgrade button shows the price of Themia Pro.
 - The name of the free version in Settings is in your language.
 - Filipino: currencies, countries and other names that were still in English are translated.
 

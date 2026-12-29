@@ -157,5 +157,5 @@ animation frames) are reported as noise, anything else as `pixels`.
 
 **Never start `Themia.exe` without `--render` or `--check` as the first argument.** A bare start hands off to
 the copy that is already running and toggles its edit mode. Do not drive the user's running
-windows, and do not touch `%APPDATA%\Themia` or `%LOCALAPPDATA%\Themia`: the renders use a detached
+windows, and do not touch `%APPDATA%\Themia 2` or `%LOCALAPPDATA%\Themia 2`: the renders use a detached
 state store.

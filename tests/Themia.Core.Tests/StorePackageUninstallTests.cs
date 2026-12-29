@@ -12,10 +12,10 @@ public sealed class StorePackageUninstallTests
     [Fact]
     public void S1070_packaged_data_always_goes_with_the_package()
     {
-        var plan = UninstallPlan.Create(packaged: true, Roaming, Local, "Themia", "1.0.0");
+        var plan = UninstallPlan.Create(packaged: true, Roaming, Local, "Themia 2", "1.0.0");
 
         Assert.True(plan.DataGoesWithPackage);
-        Assert.Equal([$@"{Roaming}\Themia", $@"{Local}\Themia"], plan.FoldersToDelete);
+        Assert.Equal([$@"{Roaming}\Themia 2", $@"{Local}\Themia 2", $@"{Roaming}\Themia", $@"{Local}\Themia\sync", $@"{Local}\Themia\logs"], plan.FoldersToDelete);
     }
 
     [Fact]

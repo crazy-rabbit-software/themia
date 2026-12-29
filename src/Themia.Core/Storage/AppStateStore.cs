@@ -93,15 +93,15 @@ public sealed class AppStateStore : IAsyncDisposable
     /// <summary>
     /// The folder name the app keeps its files under, in both %APPDATA% (settings, accounts) and
     /// %LOCALAPPDATA% (caches, the browser profile). One name for every place, so they cannot drift
-    /// apart again.
+    /// apart again ([S-24698]: this major version's own).
     /// </summary>
-    public const string FolderName = "Themia";
+    public const string FolderName = DataFolders.Name;
 
-    /// <summary>The default on-disk location: %APPDATA%\Themia\state.json.</summary>
+    /// <summary>The default on-disk location: %APPDATA%\Themia 2\state.json.</summary>
     public static string DefaultPath()
     {
         var root = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        return System.IO.Path.Combine(root, FolderName, "state.json");
+        return System.IO.Path.Combine(DataFolders.Folder(root), "state.json");
     }
 
     /// <summary>

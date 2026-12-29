@@ -6,7 +6,7 @@ using Themia.Core.Storage;
 namespace Themia.App.Services;
 
 /// <summary>
-/// [S-980] The log's sinks: the rotating files under <c>%LOCALAPPDATA%\Themia\logs</c> and the
+/// [S-980] The log's sinks: the rotating files under <c>%LOCALAPPDATA%\Themia 2\logs</c> and the
 /// event log mirror ([S-986]).
 /// <para>
 /// Local, not roaming app data: a log describes this machine, and a roaming profile should not

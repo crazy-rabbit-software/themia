@@ -8,7 +8,7 @@ support@lometics.com with a link.
 
 Use the issue forms for bug reports, feature requests and widget ideas. Include your Themia and
 Windows versions and what you did right before the problem. For a bug, the log file
-(`%LOCALAPPDATA%\Themia\logs\themia.log`) is the best attachment; read it before you paste it.
+(`%LOCALAPPDATA%\Themia 2\logs\themia.log`) is the best attachment; read it before you paste it.
 
 Report security problems privately to support@lometics.com, not in a public issue.
 
@@ -71,13 +71,13 @@ Show Desktop is the one moment the surface is lifted, so the widgets do not vani
 
 ## Settings, data and logs
 
-State lives in `%APPDATA%\Themia\` (`state.json`, `accounts.json` with every secret sealed by DPAPI for
-your user, notes, local task lists, habits, screen-time history, weather and network caches). Machine-local data lives in `%LOCALAPPDATA%\Themia\` (logs,
+State lives in `%APPDATA%\Themia 2\` (`state.json`, `accounts.json` with every secret sealed by DPAPI for
+your user, notes, local task lists, habits, screen-time history, weather and network caches). Machine-local data lives in `%LOCALAPPDATA%\Themia 2\` (logs,
 saved copies of fetched data, the licence record). **Settings > About** exports and imports the state
 document and can uninstall Themia, optionally deleting both folders. Packaged installs keep these under
 the package's redirected AppData and remove them with the package.
 
-Warnings and errors are logged to `%LOCALAPPDATA%\Themia\logs\themia.log` (rotated, 14 days) and to the
+Warnings and errors are logged to `%LOCALAPPDATA%\Themia 2\logs\themia.log` (rotated, 14 days) and to the
 Windows Application event log; secrets are redacted before anything is written.
 
 Builds you make yourself (F5, `dotnet build`, `scripts/publish.ps1`) are unpackaged developer builds

@@ -40,7 +40,7 @@ dark] [--state name] [--style name]`. Look at the PNGs; that is how UI work is v
 `artifacts/`, `bin/` and `obj/`, which agents cannot read.
 
 **Never start `Themia.exe` without `--render` or `--check` as the first argument**: a bare start toggles the running copy's
-edit mode. Do not drive the user's running windows, and do not touch `%APPDATA%\Themia` or `%LOCALAPPDATA%\Themia`.
+edit mode. Do not drive the user's running windows, and do not touch `%APPDATA%\Themia 2` or `%LOCALAPPDATA%\Themia 2`.
 
 ## Layout
 

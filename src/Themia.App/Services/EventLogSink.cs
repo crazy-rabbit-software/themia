@@ -8,7 +8,7 @@ namespace Themia.App.Services;
 /// [S-986] Errors mirrored into the Windows Application event log, under source <c>Themia</c>,
 /// event id 1000.
 /// <para>
-/// A user who reports "it just closed" will not find <c>%LOCALAPPDATA%\Themia\logs</c>, and a
+/// A user who reports "it just closed" will not find <c>%LOCALAPPDATA%\Themia 2\logs</c>, and a
 /// hard crash shows up in Event Viewer only as a WER "Application Error" with a module offset.
 /// Mirroring our own errors next to it puts both halves in one place support can ask for by name.
 /// </para>

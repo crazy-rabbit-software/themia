@@ -1040,7 +1040,7 @@ queue, schedules, merges, interests), `Themia.App/Services/Sync/SyncHost.cs` (ke
   (`IMailFeed.Updated`, `IOfficeSource.Changed`, `TaskFeed.Changed`, `FeedSync.Updated`,
   `WebSync.Updated`). A view switch, a card rebuild, a
   resize, a restart and a lost network all draw the stored copy at once and ask nothing.
-- **[S-2601]** The store lives in `%LOCALAPPDATA%\Themia\sync\` for the app's own state, and in
+- **[S-2601]** The store lives in `%LOCALAPPDATA%\Themia 2\sync\` for the app's own state, and in
   `sync\` beside any other state file (a portable or test profile takes it along, as it takes its
   accounts). A host over a detached state (every debug render) gets a detached store: nothing read,
   nothing written. It is never in an export or the settings file.

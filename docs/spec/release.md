@@ -21,7 +21,7 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
 - **[S-1061]** Capabilities: `runFullTrust`, plus `radios` and `bluetooth` for the Bluetooth widget,
   and `location` for a place widget's Use my location ([S-2851]; the Wi-Fi name is still never read,
   [S-1762]). Not declared: `internetClient` (not enforced for full trust), and every broad capability.
-- **[S-1062]** The manifest declares the `windows.startupTask` `ThemiaStartup` (disabled by default)
+- **[S-1062]** The manifest declares the `windows.startupTask` `ThemiaStartup` (on by default, [S-933])
   that the packaged autostart ([S-937]) asks for. No event-log source is declared: MSIX can only
   register one with a message file, and Themia ships none; `EventLogSink` already writes under the
   unregistered source (Application log, "description cannot be found" preamble) and is best-effort.
@@ -77,9 +77,17 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
 - **[S-1066]** Offline grace: 7 days from the last Store "owned" on this PC, when the Store cannot be
   asked (also before its first answer, so a Pro user never starts limited). A confirmation dated
   more than 10 minutes in the future gives none.
+- **[S-24698]** **Each major version keeps its files in folders of its own** (owner, 2026-12-29: "the folders it installs into should be
+  properly named / versioned so different versions install into different places"): `Themia 2` under `%APPDATA%` and `%LOCALAPPDATA%`
+  (`DataFolders`). 1.0.1 and 2.0.0 used `Themia`, and `%LOCALAPPDATA%\Themia` is also where the 0.x installer puts its program for one user.
+  Their files are moved once, by the copy that runs, before anything opens one: copied, compared, put in place by one rename, then taken out of the old folder file by
+  file, under `%LOCALAPPDATA%` only `sync`, `logs` and `license.dat`, so the old program is never touched. A move that fails leaves
+  everything in the old folder, which is used until a start succeeds. "Delete my data" covers what a move left. Tests `DataFoldersTests.S24698_`.
+- **[S-24699]** Pro's price on the Upgrade button is asked for with lists Windows made (`WindowsStrings`): the native build throws on a managed one, so
+  no released build up to 2.0.0 showed a price. Test `StoreCallTests.S24699_`.
 - **[S-1067]** Add-on ownership: an active licence whose SKU id is `<productId>/<sku>`. A product id
   that is not 12 upper-case letters/digits (the placeholder) is never owned and is not offered.
-- **[S-1069]** The grace record is `%LOCALAPPDATA%\Themia\license.dat`, `themia-license:v1:<unix
+- **[S-1069]** The grace record is `%LOCALAPPDATA%\Themia 2\license.dat`, `themia-license:v1:<unix
   seconds>` sealed with DPAPI (current user), written atomically on "owned", deleted on "not owned",
   untouched when the Store is unreachable. Absent, unreadable, plain text or malformed: no grace.
 - **[S-1070]** Uninstall, packaged: the data cannot be kept (Windows deletes the package's

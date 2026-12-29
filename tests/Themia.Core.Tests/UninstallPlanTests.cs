@@ -61,8 +61,8 @@ public sealed class UninstallPlanTests
         => Assert.Equal([new UninstallButton(UninstallAnswer.KeepData, "Uninstall")], UninstallPlan.Create(packaged: false, null, null, "Themia", "1.0.0").Dialog().Buttons);
 
     [Fact]
-    public void S1553_the_folders_are_exactly_the_two_of_the_app()
-        => Assert.Equal([$@"{Roaming}\Themia", $@"{Local}\Themia"], UninstallPlan.Create(packaged: false, Roaming, Local, "Themia", "1.0.0").FoldersToDelete);
+    public void S1553_the_folders_are_the_two_of_the_app_and_what_a_move_may_have_left()
+        => Assert.Equal([$@"{Roaming}\Themia 2", $@"{Local}\Themia 2", $@"{Roaming}\Themia", $@"{Local}\Themia\sync", $@"{Local}\Themia\logs"], UninstallPlan.Create(packaged: false, Roaming, Local, "Themia 2", "1.0.0").FoldersToDelete);
 
     [Theory]
     [InlineData("")]

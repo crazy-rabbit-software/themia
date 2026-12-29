@@ -565,7 +565,7 @@ is gone ([S-3585]). Owning files: `Shell/ColorChoice.cs`, `Interop/ScreenColorPi
   (`ms-settings:appsfeatures-app`) opens. Not packaged: Installed apps (`ms-settings:appsfeatures`)
   opens and Themia quits.
 - **[S-1553]** (Loose builds; packaged see [S-1070].) The uninstall's dialog asks whether the data stays, a button each ([S-20681]).
-  What "delete my data" deletes is `%APPDATA%\Themia` and `%LOCALAPPDATA%\Themia` (`AppStateStore.FolderName`),
+  What "delete my data" deletes is `%APPDATA%\Themia 2` and `%LOCALAPPDATA%\Themia 2` (`AppStateStore.FolderName`), what an unfinished move left ([S-24698]),
   and nothing else — a missing/relative root or a name that is not a plain folder name deletes
   nothing. They go only after Themia has closed and saved: packaged, in-process just before the
   package is removed; loose, by `Themia.exe --purge-data <pid>`, which waits on the app's and its
