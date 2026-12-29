@@ -100,7 +100,7 @@ public static class AutostartRules
 
     /// <summary>
     /// The MSIX manifest's startup task id. <c>Package.appxmanifest</c> declares exactly this
-    /// (<c>desktop:StartupTask TaskId="ThemiaStartup" Enabled="false"</c>); a sign-in launch through it
+    /// (<c>desktop:StartupTask TaskId="ThemiaStartup" Enabled="true"</c>); a sign-in launch through it
     /// is recognised by its activation kind, not by an argument (see <see cref="SourceOf"/>).
     /// </summary>
     public const string StartupTaskId = "ThemiaStartup";

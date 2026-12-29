@@ -48,6 +48,16 @@ public sealed class StorePackageTests
         Assert.Equal(LanguageResolver.All.Select(StoreCode).Order(StringComparer.Ordinal), declared.Order(StringComparer.Ordinal));
     }
 
+    /// <summary>[S-933] On from the install (owner, 2026-12-29: "autostart by default"), under the id the app asks Windows for.</summary>
+    [Fact]
+    public void S933_a_new_install_starts_with_windows()
+    {
+        var task = Assert.Single(Manifest().Descendants(), e => e.Name.LocalName == "StartupTask");
+
+        Assert.Equal(Themia.Core.Shell.AutostartRules.StartupTaskId, (string)task.Attribute("TaskId")!);
+        Assert.Equal("true", (string)task.Attribute("Enabled")!);
+    }
+
     [Fact]
     public void S1073_the_package_targets_windows_11_on_the_desktop()
     {

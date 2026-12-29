@@ -358,7 +358,7 @@ FullscreenWatch,DesktopIcons,DesktopFolderView,ShellClicks}.cs`; host in `Servic
 - **[S-931]** Whether the desktop's icons show is the icon list's own `WS_VISIBLE` bit, not `IsWindowVisible` ([S-5503]).
 - **[S-933]** Start with Windows, picked by package identity: unpackaged → `HKCU\…\Run\Themia`;
   packaged (MSIX) → the manifest's startup task, id `ThemiaStartup` (`Package.appxmanifest` declares
-  `desktop:StartupTask TaskId="ThemiaStartup" Enabled="false"`). One switch, same states and advice.
+  `desktop:StartupTask TaskId="ThemiaStartup" Enabled="true"`: on from a new install, owner, 2026-12-29: "autostart by default"; an install that has the task already keeps what Windows holds for it). One switch, same states and advice.
 - **[S-934]** The Run value is `"<exe>" --autostart`; a startup-task activation counts the same.
   `Autostart.LaunchSource` tells a sign-in launch from a manual one (read once in `App.OnLaunched`).
 - **[S-935]** A change that did not take says what to do (original AS-04/05): a note under the
