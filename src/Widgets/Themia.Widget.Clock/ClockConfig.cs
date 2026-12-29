@@ -87,7 +87,7 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
     private static readonly StyleOption[] ClockStyles =
     [
         StyleOption.Of(ClockStyle.Digital, ClockStr.Clock_StyleDigital.Local(), 0xEC92),
-        StyleOption.Of(ClockStyle.Analog, ClockStr.Clock_StyleAnalog.Local(), 0xE917),
+        StyleOption.Of(ClockStyle.Analog, ClockStr.Clock_StyleAnalog.Local(), 0xE823),
         StyleOption.Of(ClockStyle.Flip, ClockStr.Styles_Clock_Flip.Local(), 0xE8A9),
         StyleOption.Of(ClockStyle.Word, ClockStr.Styles_Clock_Words.Local(), 0xE8D2),
     ];

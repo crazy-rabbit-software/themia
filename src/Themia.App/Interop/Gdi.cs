@@ -230,6 +230,12 @@ internal static unsafe partial class Gdi
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool TextOut(nint dc, int x, int y, char* text, int length);
 
+    [LibraryImport("gdi32.dll", EntryPoint = "GetTextFaceW")]
+    internal static partial int GetTextFace(nint dc, int length, char* face);
+
+    [LibraryImport("gdi32.dll", EntryPoint = "GetGlyphIndicesW")]
+    internal static partial uint GetGlyphIndices(nint dc, char* text, int length, ushort* indices, uint flags);
+
     [LibraryImport("gdi32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool GdiFlush();

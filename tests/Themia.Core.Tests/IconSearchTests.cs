@@ -172,6 +172,16 @@ public sealed class IconSearchTests
     }
 
     [Fact]
+    public void S24781_an_icon_this_pcs_font_lacks_is_not_offered()
+    {
+        var search = FluentIcons.SearchFor(Locale.En, code => code != 0xE80F);
+
+        Assert.DoesNotContain(search.Find(string.Empty), icon => icon.Code == 0xE80F);
+        Assert.DoesNotContain(search.Find("home"), icon => icon.Code == 0xE80F);
+        Assert.Equal(FluentIcons.All.Count - 1, search.Find(string.Empty).Count);
+    }
+
+    [Fact]
     public void S1802_punctuation_alone_still_searches_the_symbol_tags()
     {
         var search = new IconSearch(FluentIcons.All);

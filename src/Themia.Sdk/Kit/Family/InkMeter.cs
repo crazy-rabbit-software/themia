@@ -1,3 +1,4 @@
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 
 namespace Themia.Sdk.Kit;
@@ -97,14 +98,23 @@ public static class InkMeter
     /// <paramref name="size"/> is drawn in, as DirectWrite names it: a list's first; XAML's own family (a text with no
     /// family of its own: <c>XamlAutoFontFamily</c>) and Segoe UI Variable in the variable font's optical size nearest
     /// its size (XAML sets the optical size by the size: Small 8, Text 10.5, Display 36), whose side bearings are its own
-    /// (a "1" leaves 0.008 of its size before its ink, Segoe UI's 0.040); nothing named, XAML's own.
+    /// (a "1" leaves 0.008 of its size before its ink, Segoe UI's 0.040); nothing named, XAML's own. [S-24781] Windows 10 has no
+    /// variable font: XAML draws both in Segoe UI there.
     /// </summary>
-    internal static string FaceOf(string? font, double size)
+    internal static string FaceOf(string? font, double size) => FaceOf(font, size, WindowsFonts.Eleven);
+
+    /// <summary>The same, on a Windows with the variable font or without it.</summary>
+    internal static string FaceOf(string? font, double size, bool variable)
     {
         var first = (font ?? string.Empty).Split(',')[0].Trim();
         if (first.Length > 0 && !first.Equals(XamlAuto, StringComparison.OrdinalIgnoreCase) && !first.Equals(Variable, StringComparison.OrdinalIgnoreCase))
         {
             return first;
+        }
+
+        if (!variable)
+        {
+            return WindowsFonts.Segoe;
         }
 
         var optical = double.IsFinite(size) && size > 0 ? size : 10.5;

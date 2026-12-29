@@ -83,6 +83,14 @@ public class GlyphInkTests
         // A family text names no family: XAML draws it in Segoe UI Variable at its optical size, whose "1" leaves 0.008
         // of its size before its ink where Segoe UI's (DirectWrite's fallback for a name it lacks) leaves 0.040: measured
         // there, a reading starting with a 1 stood its ink 6 past the inset of a 900 x 300 card.
-        Assert.Equal(face, InkMeter.FaceOf(font, size));
+        Assert.Equal(face, InkMeter.FaceOf(font, size, variable: true));
     }
+
+    [Theory]
+    [InlineData("XamlAutoFontFamily", 28, "Segoe UI")]
+    [InlineData(null, 14, "Segoe UI")]
+    [InlineData("Segoe UI Variable", 8, "Segoe UI")]
+    [InlineData("Georgia", 14, "Georgia")]
+    public void S24781_windows_10_has_no_variable_font_a_text_is_measured_in_segoe_ui(string? font, double size, string face)
+        => Assert.Equal(face, InkMeter.FaceOf(font, size, variable: false));
 }

@@ -64,7 +64,7 @@ public sealed class StorePackageTests
         var family = Assert.Single(Manifest().Descendants(Foundation + "TargetDeviceFamily"));
 
         Assert.Equal("Windows.Desktop", (string)family.Attribute("Name")!);
-        Assert.Equal("10.0.22000.0", (string)family.Attribute("MinVersion")!);
+        Assert.Equal("10.0.19041.0", (string)family.Attribute("MinVersion")!);
 
         // The MSIX tooling writes its TargetDeviceFamily item over the manifest's versions, so the
         // package build's item must carry the same ones.

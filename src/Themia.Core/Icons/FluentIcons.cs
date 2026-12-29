@@ -46,7 +46,7 @@ public static partial class FluentIcons
         new(0xEB51, Str.Shell_Icon_Heart), new(0xE734, Str.Shell_Icon_Star), new(0xE7C1, Str.Shell_Icon_Flag),
         new(0xE718, Str.Shell_Icon_Pin), new(0xE8B7, Str.Shell_Icon_Folder), new(0xE8A5, Str.Shell_Icon_Document),
         new(0xE774, Str.Shell_Icon_Web), new(0xE943, Str.Shell_Icon_Code), new(0xEA80, Str.Shell_Icon_Ideas),
-        new(0xE719, Str.Shell_Icon_Shopping), new(0xE917, Str.Shell_Icon_Time), new(0xE713, Str.Shell_Icon_Settings),
+        new(0xE719, Str.Shell_Icon_Shopping), new(0xE823, Str.Shell_Icon_Time), new(0xE713, Str.Shell_Icon_Settings),
         new(0xE753, Str.Shell_Icon_Cloud), new(0xE9D2, Str.Shell_Icon_Charts), new(0xE8EC, Str.Shell_Icon_Tag),
         new(0xE8F1, Str.Shell_Icon_Library), new(0xE717, Str.Shell_Icon_Phone), new(0xE804, Str.Shell_Icon_Travel),
         new(0xE709, Str.Shell_Icon_Flights), new(0xE7BE, Str.Shell_Icon_Learning), new(0xE8D4, Str.Shell_Icon_Tasks),
@@ -55,9 +55,10 @@ public static partial class FluentIcons
 
     /// <summary>
     /// [S-1802] The search over the whole set for <paramref name="locale"/>: the suggested icons
-    /// lead and also match their name in that language and in English.
+    /// lead and also match their name in that language and in English. [S-24781] Without what <paramref name="drawn"/> says this PC's
+    /// icon font has no glyph for: it would be an empty box.
     /// </summary>
-    public static IconSearch SearchFor(Locale locale)
+    public static IconSearch SearchFor(Locale locale, Func<int, bool>? drawn = null)
     {
         var terms = new Dictionary<int, IReadOnlyList<string>>();
         foreach (var suggested in Suggested)
@@ -65,7 +66,7 @@ public static partial class FluentIcons
             terms[suggested.Code] = [Strings.Get(locale, suggested.Name), Strings.Get(Locale.En, suggested.Name)];
         }
 
-        return new IconSearch(Data, terms, [.. Suggested.Select(s => s.Code)]);
+        return new IconSearch(drawn is null ? Data : [.. Data.Where(icon => drawn(icon.Code))], terms, [.. Suggested.Select(s => s.Code)]);
     }
 
     /// <summary>What a tooltip calls <paramref name="icon"/>: a suggested icon's name in <paramref name="locale"/>, else the spaced Gallery name.</summary>

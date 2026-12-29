@@ -1,4 +1,5 @@
 using Microsoft.UI;
+using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -250,7 +251,12 @@ internal sealed class LayoutEditorWindow
 
         AppIcon.Apply(_window.AppWindow);
 
-        _window.SystemBackdrop = new MicaBackdrop();
+        // [S-24781] Windows 10 has no Mica: the window stands on the plain ground Mica is made to look like.
+        if (MicaController.IsSupported())
+        {
+            _window.SystemBackdrop = new MicaBackdrop();
+        }
+
         _window.ExtendsContentIntoTitleBar = true;
         _window.SetTitleBar(_titleBar);
         _window.AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
@@ -289,6 +295,7 @@ internal sealed class LayoutEditorWindow
     private void ApplyTheme()
     {
         _root.RequestedTheme = DesignApplier.Theme;
+        _root.Background = _window.SystemBackdrop is null ? ShellBrush.Of(ShellRole.CardBase) : null;
 
         try
         {

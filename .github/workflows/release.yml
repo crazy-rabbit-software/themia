@@ -9,12 +9,15 @@
 #             scripts/package-check.ps1: the packed Themia.exe starts and Windows registers the
 #             package, which is what the Store's install does last. The package is kept on the
 #             run as an artifact, for a week.
+#   windows10 tries that package on Windows 10's line (Windows Server 2022, the nearest a runner has; [S-24782]):
+#             the functions Themia imports are all there, it installs, starts and stays, and a few renders
+#             and checks pass. The pictures stay on the run.
 #   store     hands the package to the Microsoft Store as an update of "Themia 2" and submits
 #             it for certification; it is published as soon as it passes. Only when the repository
 #             says so (the variable STORE_SUBMIT is "true") and holds the four STORE_ secrets;
 #             otherwise the package is uploaded by hand in Partner Center > Themia 2 > Packages.
 #
-# store runs only when test and package both passed. Nothing is signed here: the Store signs what it
+# store runs only when test, package and windows10 all passed. Nothing is signed here: the Store signs what it
 # publishes.
 #
 # No GitHub release is made. The repository's releases are the old (0.x) Themia's installers, and its
@@ -22,7 +25,7 @@
 # "latest" and takes that file away from it (v1.0.1 did, for some hours on 2026-12-07). Themia 2 is
 # published in the Microsoft Store alone.
 #
-# A trial, which stops after test and package and keeps the package on the run:
+# A trial, which stops before store and keeps the package on the run:
 #   - a tag with -rc.N behind the version (v1.0.2-rc.1), or
 #   - "Run workflow" (once this file is on the repository's default branch).
 # A trial never goes to the Store.
@@ -153,6 +156,55 @@ jobs:
           if-no-files-found: error
           retention-days: 7 # long enough to hand it to the Store; not a place to get Themia from
 
+  windows10:
+    needs: package
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: Themia_${{ needs.package.outputs.version }}_x64
+          path: package
+
+      - name: Every function Themia imports is on this Windows
+        shell: pwsh
+        run: python scripts/windows-check.py
+
+      - name: Install and start
+        shell: powershell
+        run: |
+          reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v AllowDevelopmentWithoutDevLicense /t REG_DWORD /d 1 /f | Out-Null
+          ./scripts/windows10-checks.ps1 -Package "package/Themia_${{ needs.package.outputs.version }}.0_x64.msix" -Out windows10
+
+      - name: Pin the .NET SDK
+        if: always()
+        shell: pwsh
+        run: |
+          '{ "sdk": { "version": "' + $env:DOTNET_SDK + '", "rollForward": "disable" } }' | Set-Content global.json
+
+      - uses: actions/setup-dotnet@v6
+        if: always()
+        with:
+          dotnet-version: ${{ env.DOTNET_SDK }}
+
+      - name: Renders and checks
+        if: always()
+        shell: pwsh
+        run: |
+          dotnet build src/Themia.App/Themia.App.csproj -c Debug --artifacts-path "$env:RUNNER_TEMP/build" -v q -nologo
+          if ($LASTEXITCODE -ne 0) { throw 'The Debug build failed.' }
+          $exe = (Get-ChildItem "$env:RUNNER_TEMP/build/bin/Themia.App" -Recurse -Filter Themia.exe | Select-Object -First 1).FullName
+          python scripts/windows10-renders.py $exe windows10
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows10
+          path: windows10
+          retention-days: 7
+
   # The update handed to the Store with the Microsoft Store Developer CLI (msstore). It clones the
   # last published submission (its listing, price, age rating and notes), puts this package in
   # place of the old one, commits, and waits for Partner Center to take the commit, not for
@@ -165,7 +217,7 @@ jobs:
   # which are a Microsoft Entra application's, added in Partner Center > Account settings > User
   # management > Microsoft Entra applications with the Manager role.
   store:
-    needs: [test, package]
+    needs: [test, package, windows10]
     if: needs.package.outputs.release == 'true' && vars.STORE_SUBMIT == 'true'
     runs-on: windows-latest
     timeout-minutes: 30

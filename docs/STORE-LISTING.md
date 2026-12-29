@@ -25,7 +25,7 @@ steps around it (reservation, identity, the Pro add-on, building the package) ar
   - "Customers can install this app to alternate drives or removable storage": allowed.
   - "Windows can include this app's data in automatic backups to OneDrive": **no**. The data
     holds DPAPI-sealed account tokens that cannot be opened on another PC.
-- **System requirements:** Windows 11, x64; keyboard and mouse.
+- **System requirements:** Windows 10 version 2004 or later, or Windows 11, x64; keyboard and mouse.
 
 ## Age ratings (IARC questionnaire)
 

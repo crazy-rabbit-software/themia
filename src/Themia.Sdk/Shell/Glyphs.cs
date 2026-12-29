@@ -1,3 +1,5 @@
+using Themia.Core.Shell;
+
 namespace Themia.App.Shell;
 
 /// <summary>
@@ -61,7 +63,7 @@ public static class Glyphs
     public static readonly string Motion = From(0xE9D2);
     public static readonly string Clock = From(0xE823);
     public static readonly string Timer = From(0xE916);
-    public static readonly string Hours = From(0xE917);
+    public static readonly string Hours = From(0xE823);
     public static readonly string Calendar = From(0xE787);
 
     /// <summary>[S-24372] The shared Time format (Segoe "TimeLanguage") and Start of week ("CalendarDay"): neither a time nor a date of the widget's own.</summary>
@@ -78,7 +80,7 @@ public static class Glyphs
     /// [S-3525] Start with Windows: Segoe's "SpeedHigh2" speedometer, as Task Manager marks its Startup
     /// apps, not the power button Quit Themia wears.
     /// </summary>
-    public static readonly string StartWithWindows = From(0xF42F);
+    public static readonly string StartWithWindows = From(0xF42F, 0xEC4A);
 
     public static readonly string Cpu = From(0xE950);
     public static readonly string Memory = From(0xE964);
@@ -147,7 +149,7 @@ public static class Glyphs
     /// [S-23460] The edit bar's Add icon, beside Add widget: an app's icon with a plus
     /// (Segoe "AppIconDefaultAdd"; owner, 2026-11-21: "given another icon", not a grid).
     /// </summary>
-    public static readonly string AddIcon = From(0xEFDA);
+    public static readonly string AddIcon = From(0xEFDA, 0xECAA);
 
     /// <summary>[S-14910] The edit bar's Widget gallery: a dashboard of tiles (Segoe "ViewDashboard").</summary>
     public static readonly string WidgetGallery = From(0xF246);
@@ -211,7 +213,7 @@ public static class Glyphs
     public static readonly string EnergySaver = From(0xEC0A);
     public static readonly string NightLight = From(0xE708);
     public static readonly string RotationLock = From(0xE755);
-    public static readonly string QuietHours = From(0xF285);
+    public static readonly string QuietHours = From(0xF285, 0xE7ED);
     public static readonly string Microphone = From(0xE720);
     public static readonly string MicrophoneOff = From(0xEC54);
     public static readonly string SpatialSound = From(0xED33);
@@ -247,7 +249,7 @@ public static class Glyphs
     public static readonly string Density = From(0xE8E4);
 
     /// <summary>[S-19220] The habit history: a grid of weeks (the habit tracker's heatmap style wore it before, WR-85).</summary>
-    public static readonly string HabitHistory = From(0xF232);
+    public static readonly string HabitHistory = From(0xF232, 0xE80A);
     public static readonly string Stocks = From(0xEB05);
 
     /// <summary>[S-1311] Market (a line chart rising): a price's item leads with it, a trend rather than the kind's pie.</summary>
@@ -463,4 +465,7 @@ public static class Glyphs
             && (glyph.Length == 1 ? glyph[0] : char.ConvertToUtf32(glyph, 0)) is (>= 0xE000 and <= 0xF8FF) or (>= 0xF0000 and <= 0x10FFFD);
 
     private static string From(int codePoint) => char.ConvertFromUtf32(codePoint);
+
+    /// <summary>[S-24781] A glyph Windows 10's icon font lacks, and the one like it drawn there.</summary>
+    private static string From(int codePoint, int older) => From(WindowsFonts.Icon(codePoint, older));
 }

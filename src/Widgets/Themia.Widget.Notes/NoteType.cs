@@ -1,3 +1,4 @@
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 
@@ -55,5 +56,5 @@ public static class NoteType
 
     /// <summary>The one face to name for the design's font: the first of its families, or Windows' own where the design has none.</summary>
     public static string Face(string? font)
-        => (font ?? string.Empty).Split(',')[0].Trim() is { Length: > 0 } first ? first : "Segoe UI Variable Text";
+        => (font ?? string.Empty).Split(',')[0].Trim() is { Length: > 0 } first ? first : WindowsFonts.Text;
 }

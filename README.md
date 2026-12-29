@@ -7,7 +7,7 @@ drawn on your wallpaper behind your windows.
 
 ## Get it
 
-From the Microsoft Store, for Windows 11 ([themia.app](https://themia.app) has the link). Free for up
+From the Microsoft Store, for Windows 10 and 11 ([themia.app](https://themia.app) has the link). Free for up
 to 20 widgets and 3 views; Themia Pro, a one-time purchase, removes both limits.
 
 ## Help

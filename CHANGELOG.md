@@ -9,6 +9,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+### Added
+
+- Themia runs on Windows 10, version 2004 and later.
+
 ### Fixed
 
 - Moving a desktop icon always shows the corners of the icons and widgets near it, also after it passed over a folder or went to another monitor.

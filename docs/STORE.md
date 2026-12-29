@@ -37,7 +37,7 @@ Done in this repository:
 
 - Single-project MSIX, Native AOT, Windows App SDK self-contained, unsigned (`scripts/package.ps1`).
 - The product's identity and publisher display name (`Nathan Walser`); every logo size in `Assets/Package/`.
-- The 40 interface languages declared ([S-1073]); targets Windows 11 x64 (10.0.22000.0+).
+- The 40 interface languages declared ([S-1073]); targets Windows 10 2004 and later, and Windows 11, x64 (10.0.19041.0+, [S-24781]).
 - Capabilities limited to what is used ([S-1061]), with the certification notes in STORE-LISTING.md.
 - Privacy policy and support address in ⚙ › General › About ([S-1072]) and in the listing.
 - Store licensing for the Pro add-on with a 7-day offline grace ([S-1063]..[S-1069]).

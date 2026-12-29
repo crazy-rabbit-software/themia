@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Themia.App.Interop;
 using Themia.App.Widgets;
 using Themia.Core.Icons;
 using Themia.Core.Localization;
@@ -145,7 +146,7 @@ internal sealed partial class IconPicker : Grid, ISearchPicker
         var locale = Strings.Current;
         if (_search is not { } cached || cached.Locale != locale)
         {
-            cached = (locale, FluentIcons.SearchFor(locale));
+            cached = (locale, FluentIcons.SearchFor(locale, SymbolGlyphs.Has));
             _search = cached;
         }
 

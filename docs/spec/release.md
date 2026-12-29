@@ -141,14 +141,23 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   resource language 'HA' is not a valid language"), though Partner Center and certification accept
   it. `scripts/package.ps1` refuses to build with such a tag, and `scripts/package-check.ps1`
   registers a built package under a test identity (`<Name>.RegTest`) and removes it again, which
-  is what the Store's install does last; it runs before every upload. It targets Windows
-  11 (`MinVersion` 10.0.22000.0), the only Windows it is built and tested on.
+  is what the Store's install does last; it runs before every upload. It targets Windows 10 version
+  2004 and later (`MinVersion` 10.0.19041.0, [S-24781]).
+- **[S-24781]** **Themia runs on Windows 10** (owner, 2026-12-29: "then i want you to publish themia for win10 as well"), from version
+  2004 on, as Karpo does. What Windows 11 alone has, and what stands there instead: Segoe UI Variable (XAML draws in Segoe UI; the ink
+  meter and the boxes typed in measure that, `WindowsFonts`, `InkMeter.FaceOf`); Segoe Fluent Icons (Segoe MDL2 Assets: a glyph of
+  `Glyphs` it lacks names the one like it, and the icon picker leaves out what no icon font of the PC draws, `SymbolGlyphs`); Mica (the
+  app-layout editor stands on the plain ground of its theme); focus sessions and energy saver ([S-3902]'s tiles say so).
+- **[S-24782]** The pipeline tries every package on Windows 10's line too (`windows10` in `release.yml`, on Windows Server 2022, build
+  20348, the nearest a runner has): `scripts/windows-check.py` looks up every imported function on that Windows, the package registers,
+  Themia starts as a person starts it and is still there with a surface up, and a few renders and checks pass; the pictures stay on
+  the run. It is not Windows 10 itself: its taskbar, menus and shell are Windows 10's, its build is newer.
 - **[S-1081]** A release is a tag `vMajor.Minor.Build` on a commit of `main` whose manifest
   version ([S-1060]) is that version; `.github/workflows/release.yml` does the rest. `test` runs
   both suites whole; `package` builds the Store package (`scripts/package.ps1`) and holds it to
   `scripts/package-check.ps1` (the packed `Themia.exe` answers `--render list`, and Windows
   registers the package, [S-1073]) and keeps the `.msixupload` on the run as an artifact for a
-  week; only when both passed, `store` hands it to the Microsoft Store as an update of the
+  week; only when all three (with `windows10`, [S-24782]) passed, `store` hands it to the Microsoft Store as an update of the
   product (`msstore publish`, Store ID `9NHLPKKJPCV4`), submitted for certification and published
   when it passes. `store` runs only with the repository variable `STORE_SUBMIT` = `true` and the
   four `STORE_` secrets of the Partner Center account's Entra application; without them the
