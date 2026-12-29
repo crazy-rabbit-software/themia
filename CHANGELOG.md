@@ -9,6 +9,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-29
+
+Themia is here for Windows 10 too.
+
 ### Added
 
 - Themia runs on Windows 10, version 2004 and later.
