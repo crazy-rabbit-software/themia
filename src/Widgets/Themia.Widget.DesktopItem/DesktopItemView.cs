@@ -307,10 +307,17 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     /// <summary>The listing, the selection, a rename box or a drag's target changed: a desktop item may have a new name or icon, and both sources a new look.</summary>
     private void OnDeskChanged()
     {
-        if (Own && _look == LookNow)
+        // [S-24770] The same item in the same look is only painted: a press repaints the whole desktop, and an icon built anew under the
+        // pointer takes the pressed picture out of the tree, which ends the click (and the double-click it was half of).
+        if (_look == LookNow && (Own || Equals(Item, _drawnItem)))
         {
             Paint();
             SyncBox();
+            if (!Own)
+            {
+                // [S-23741] Its file may have changed: the thumbnail and a sync engine's mark are asked for again, and only the picture is swapped.
+                _ = LoadIconAsync();
+            }
         }
         else
         {
@@ -318,6 +325,9 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
             Render();
         }
     }
+
+    /// <summary>[S-24770] The desktop item as it was last built; null for an own icon.</summary>
+    private Themia.Sdk.DesktopItem? _drawnItem;
 
     /// <summary>The language changed: the name of a location, a Settings page or an unnamed layout, and the tooltip, are words too.</summary>
     private void OnLanguage(Locale locale) => Render();
@@ -352,6 +362,18 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         _host.DesktopItems.Press(Key, ctrl, shift, WidgetId);
         _pressed = true;
         _pressModified = ctrl || shift;
+        var touch = point.PointerDeviceType != Microsoft.UI.Input.PointerDeviceType.Mouse;
+        _opened = _clicks.Press(point.Timestamp, point.Position.X, point.Position.Y, DoubleClick.DoubleClickTime, touch)
+            && DesktopCommands.OpensOn(_config, twice: true);
+        if (_opened)
+        {
+            // [S-5530] After this press is through: the card's part of it (the keyboard lease) must not take the foreground back from what opens.
+            var key = Key;
+            if (!DispatcherQueue.TryEnqueue(() => _host.DesktopItems.Open(key)))
+            {
+                Log.Warn(Scope, "a double-click came as Themia ends; nothing is opened");
+            }
+        }
     }
 
     /// <summary>
@@ -409,7 +431,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
 
     private void OnReleased(object sender, PointerRoutedEventArgs e)
     {
-        if (_pressed && _host.DesktopItems.Release(Key) && OnName(e.GetCurrentPoint(this).Position))
+        if (_pressed && _host.DesktopItems.Release(Key) && !_opened && OnName(e.GetCurrentPoint(this).Position))
         {
             StartSecondClick();
         }
@@ -452,6 +474,12 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
 
     private HeldTimer? _secondClick;
 
+    /// <summary>[S-5530] The presses on this icon: the second of two is a double-click.</summary>
+    private readonly DoublePress _clicks = new();
+
+    /// <summary>The press held opened the icon: its release starts no rename.</summary>
+    private bool _opened;
+
     private void OnPressLost(object sender, PointerRoutedEventArgs e) => _pressed = false;
 
     /// <summary>[S-9505] A single click opens an own icon whose Open with says so; never a modified click, which only selects.</summary>
@@ -466,7 +494,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         _host.DesktopItems.Open(Key);
     }
 
-    /// <summary>[S-5530] A double-click opens the selection, and is the icon's, never the card's.</summary>
+    /// <summary>[S-5530] A double-click is the icon's, never the card's: its second press opened already (<see cref="OnPressed"/>).</summary>
     private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
         StopSecondClick();
@@ -476,10 +504,6 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         }
 
         e.Handled = true;
-        if (Acts && _box is null && DesktopCommands.OpensOn(_config, twice: true))
-        {
-            _host.DesktopItems.Open(Key);
-        }
     }
 
     /// <summary>[S-5548] [S-5582] A right-click is the desktop's menu for the selection, never the card's menu.</summary>
@@ -600,6 +624,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
             Relook(look);
         }
 
+        _drawnItem = Own ? null : Item;
         LinkIcon();
         TakeFace();
         _name.Text = ShownName;

@@ -587,22 +587,72 @@ internal sealed partial class AppHost : IDesktopDesk
                 continue;
             }
 
-            var outcome = HostLauncher.Instance.Open(one.Launch);
-            if (outcome != LaunchOutcome.Opened)
-            {
-                Log.Warn(Scope, $"a desktop icon did not open ({outcome})");
-                if (outcome == LaunchOutcome.Missing && DeskPlace(one.Key)?.Widget.Config is IDesktopItemConfig { Thing: { } thing } icon
-                    && DeskThings.NotOpened(Strings.Current, thing, icon.OwnName) is { } said)
-                {
-                    Notices.Show(new Notice(NoticeKind.Info, said));
-                }
-            }
+            _ = OpenIconAsync(one.Key, one.Launch);
         }
 
         if (skipped > 0)
         {
             Log.Info(Scope, $"{skipped} more selected desktop icon(s) were not opened at once");
         }
+    }
+
+    /// <summary>[S-24772] The icons being opened now: another double-click on one that takes long does not open it twice.</summary>
+    private readonly HashSet<string> _opening = new(DesktopItemKeys.Comparer);
+
+    /// <summary>
+    /// [S-24772] Open one icon's target away from the UI thread: a sleeping disk, a network folder or a slow program held up the whole
+    /// desktop until it answered. One that does not open says so and why.
+    /// </summary>
+    private async Task OpenIconAsync(string key, string? launch)
+    {
+        if (!_opening.Add(key))
+        {
+            Log.Info(Scope, "a desktop icon is being opened already");
+            return;
+        }
+
+        try
+        {
+            var outcome = await Task.Run(() => HostLauncher.Instance.Open(launch)).ConfigureAwait(true);
+            if (outcome is LaunchOutcome.Opened)
+            {
+                return;
+            }
+
+            Log.Warn(Scope, $"a desktop icon did not open ({outcome})");
+            if (outcome is not LaunchOutcome.Cancelled && !_disposed && NotOpened(key, outcome) is { } said)
+            {
+                Notices.Show(new Notice(NoticeKind.Info, said));
+            }
+        }
+        catch (Exception ex)
+        {
+            // Nobody awaits this: nothing may escape it.
+            Log.Error(Scope, "opening a desktop icon failed", ex);
+        }
+        finally
+        {
+            _opening.Remove(key);
+        }
+    }
+
+    /// <summary>What a notice says of an icon that did not open: a live thing by its own rule, any other by its name.</summary>
+    private string? NotOpened(string key, LaunchOutcome outcome)
+    {
+        var config = DeskPlace(key)?.Widget.Config as IDesktopItemConfig;
+        if (config?.Thing is { } thing)
+        {
+            return DeskThings.NotOpened(Strings.Current, thing, config.OwnName);
+        }
+
+        var name = config is { OwnName.Length: > 0 } ? config.OwnName : HostDesktopItems.Instance.Find(key)?.Name ?? DesktopItemKeys.FallbackName(key);
+        Str why = outcome switch
+        {
+            LaunchOutcome.Missing => Str.Desktop_NotOpened_Missing,
+            LaunchOutcome.Refused => Str.Desktop_NotOpened_Refused,
+            _ => Str.Desktop_NotOpened_Failed,
+        };
+        return why.Format(("name", name));
     }
 
     private nint DeskOwner => (KeyboardSurface ?? DesktopKeysSurface ?? _windows.FirstOrDefault(w => w.IsAlive))?.Hwnd ?? 0;

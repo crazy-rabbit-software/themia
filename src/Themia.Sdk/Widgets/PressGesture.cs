@@ -14,6 +14,38 @@ public static class PressGesture
         => !double.IsFinite(dx) || !double.IsFinite(dy) || Math.Abs(dx) >= DragThreshold || Math.Abs(dy) >= DragThreshold;
 }
 
+/// <summary>
+/// [S-5530] A double-click by its presses alone, as Windows tells one: the second press on the same thing within Windows' double-click
+/// time, near the first. Never by the framework's tap gestures: those end when the hand moves a hair, the pressed picture is
+/// drawn anew or the window is activated between press and release, and the double-click then does nothing. The times are the
+/// pointer events' own, so a press that waited for a busy thread still counts. Pure; one per thing.
+/// </summary>
+public sealed class DoublePress
+{
+    /// <summary>DIPs the second press may be from the first, on either axis, with the mouse.</summary>
+    public const double Near = 8;
+
+    /// <summary>The same for a finger or a pen.</summary>
+    public const double NearTouch = 24;
+
+    private ulong? _first;
+    private double _x;
+    private double _y;
+
+    /// <summary>
+    /// A press at (<paramref name="x"/>, <paramref name="y"/>), <paramref name="at"/> microseconds on the pointer's clock: true for the
+    /// second of two, within <paramref name="within"/> milliseconds. A third is a first again.
+    /// </summary>
+    public bool Press(ulong at, double x, double y, uint within, bool touch)
+    {
+        var near = touch ? NearTouch : Near;
+        var second = _first is { } first && at >= first && at - first <= within * 1000UL
+            && Math.Abs(x - _x) <= near && Math.Abs(y - _y) <= near;
+        (_first, _x, _y) = (second ? null : at, x, y);
+        return second;
+    }
+}
+
 /// <summary>What a track does with a pointer step (<see cref="TrackPress"/>).</summary>
 public enum TrackStep
 {

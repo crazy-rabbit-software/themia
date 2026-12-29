@@ -34,7 +34,7 @@ internal static partial class AppIcons
             Pixels? pixels;
             try
             {
-                pixels = await Task.Run(() => ExtractStock(stockId, Math.Clamp(size, 16, 256))).ConfigureAwait(true);
+                pixels = await IconThread.RunAsync(() => ExtractStock(stockId, Math.Clamp(size, 16, 256))).ConfigureAwait(true);
             }
             finally
             {
@@ -52,7 +52,6 @@ internal static partial class AppIcons
 
     private static unsafe Pixels? ExtractStock(int stockId, int size)
     {
-        using var apartment = ComApi.Apartment.Enter(ComApi.MultiThreaded);
         var list = default(ComPtr);
         nint icon = 0;
 

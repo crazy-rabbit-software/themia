@@ -382,7 +382,7 @@ internal sealed class HostDesktopItems : IDesktopItems
             return Task.FromResult<ImageSource?>(picture);
         }
 
-        return LoadWatch.Of(_icons.GetAsync(IconKey(item, pixels), () => AppIcons.LoadOverlaidAsync(item.Key, item.Name, item.Kind, pixels)));
+        return LoadWatch.Of(_icons.GetAsync(IconKey(item, pixels), () => AppIcons.LoadOverlaidAsync(item.Key, item.Name, item.Kind, pixels, IsBin(item) ? BinVariant() : null)));
     }
 
     /// <summary>
@@ -417,7 +417,40 @@ internal sealed class HostDesktopItems : IDesktopItems
     }
 
     private static string IconKey(DesktopItem item, int pixels)
-        => string.Concat(pixels.ToString(System.Globalization.CultureInfo.InvariantCulture), "|", item.Key);
+        => string.Concat(pixels.ToString(System.Globalization.CultureInfo.InvariantCulture), "|", item.Key, IsBin(item) ? BinVariant() : null);
+
+    private static bool IsBin(DesktopItem item) => DesktopItemKeys.Comparer.Equals(item.Key, DesktopCommands.RecycleBinItem);
+
+    /// <summary>[S-24771] The bin's icon to draw now; null while how full it is is not known (the shell's is drawn).</summary>
+    private static string? BinVariant() => RecycleBinStatus.Current is not { } bin ? null : bin.IsEmpty ? AppIcons.BinEmpty : AppIcons.BinFull;
+
+    /// <summary>[S-24771] Held while the desktop shows the Recycle Bin: its icon follows how full it is.</summary>
+    private IDisposable? _binWatch;
+
+    private string? _binDrawn;
+
+    private void WatchBin(bool shown)
+    {
+        if (shown && _binWatch is null)
+        {
+            RecycleBinStatus.Changed += OnBinChanged;
+            _binWatch = RecycleBinStatus.Watch();
+        }
+        else if (!shown && _binWatch is not null)
+        {
+            RecycleBinStatus.Changed -= OnBinChanged;
+            _binWatch.Dispose();
+            _binWatch = null;
+        }
+    }
+
+    private void OnBinChanged()
+    {
+        if (BinVariant() != _binDrawn)
+        {
+            Adopt(_items);
+        }
+    }
 
     /// <summary>
     /// [S-5511] Follow the desktop: register for the shell's notifications on <paramref name="window"/>
@@ -601,11 +634,11 @@ internal sealed class HostDesktopItems : IDesktopItems
 #endif
     private void Adopt(IReadOnlyList<DesktopItem> items)
     {
-        // [S-21778] The shell's icons changed since the start: a small icon drawn before is of another look.
-        if (_iconRound > 0)
-        {
-            items = [.. items.Select(i => i with { Look = _iconRound.ToString(System.Globalization.CultureInfo.InvariantCulture) })];
-        }
+        // [S-21778] The shell's icons changed since the start: a small icon drawn before is of another look. [S-24771] So is the bin's, emptied or filled.
+        WatchBin(items.Any(IsBin));
+        _binDrawn = BinVariant();
+        var round = _iconRound > 0 ? _iconRound.ToString(System.Globalization.CultureInfo.InvariantCulture) : string.Empty;
+        items = [.. items.Select(i => i with { Look = IsBin(i) ? round + _binDrawn : round })];
 
         _items = items;
         _byKey = new Dictionary<string, DesktopItem>(DesktopItemKeys.Comparer);

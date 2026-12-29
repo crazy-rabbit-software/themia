@@ -12,6 +12,9 @@ public enum LaunchOutcome
     /// <summary>A well-formed local path that is not there any more.</summary>
     Missing = 2,
 
-    /// <summary>The shell was asked and said no: no association, a cancelled elevation prompt, a dead share.</summary>
+    /// <summary>The shell was asked and said no: no association, a dead share.</summary>
     Failed = 3,
+
+    /// <summary>The user said no to Windows' own prompt (elevation): nothing to tell them.</summary>
+    Cancelled = 4,
 }

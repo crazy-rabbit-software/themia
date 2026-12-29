@@ -1,4 +1,5 @@
 {
+  "$englishOnly": ["desktop.notOpened.missing", "desktop.notOpened.failed", "desktop.notOpened.refused"],
   "desktop.icons.large": "Large icons",
   "desktop.icons.medium": "Medium icons",
   "desktop.icons.small": "Small icons",
@@ -68,6 +69,9 @@
   "desktop.thing.tip.state": "State: {state}",
   "desktop.thing.tip.unread": "Could not be read now",
   "desktop.thing.notOpened": "{name} did not open: {why}",
+  "desktop.notOpened.missing": "{name} didn't open: it isn't there any more, or its drive isn't connected.",
+  "desktop.notOpened.failed": "{name} didn't open. Windows couldn't start it, or no app is set to open it.",
+  "desktop.notOpened.refused": "{name} didn't open: Themia doesn't open this kind of target.",
   "desktop.thing.show": "Show as desktop icon",
   "desktop.thing.wifiOff": "Wi-Fi off",
   "desktop.thing.noWifi": "No Wi-Fi",

@@ -300,6 +300,8 @@ FullscreenWatch,DesktopIcons,DesktopFolderView,ShellClicks}.cs`; host in `Servic
   own windows are apps), a click-through, tool or never-active overlay, and a **maximised window with a title bar** even where it
   covers the whole display (no taskbar there, or one that hides itself). Tests `DesktopIntegrationTests.S23640_`, `S920_`.
 - **[S-921]** Switching it off resumes at once; off, no hook, window or check exists at all.
+- **[S-24773]** The switch changes the state as every line of the page does, so the page shows it at once (owner, 2026-12-29: "it hangs and the toggle button does not get pressed": a way of
+  its own changed the setting and drew nothing). Test `SettingsMenuTests.S24773_`.
 - **[S-922]** Themia's own windows never pause anything: an edit-mode surface spans its display.
 - **[S-923]** Fail open: windows that could not be read, or an unknown state, pause nothing.
 - **[S-924]** Start, Search, the taskbar, Alt+Tab or a window opened over a game change nothing: the game still covers the display, so
@@ -746,12 +748,19 @@ module's own.
   over a gap. The side is measured from the extra-large image the shell gives (`DesktopIconPixels.ListFor`,
   `HoldsOnlySmallImage`, [S-5563]): up to it the extra-large image is the icon, above it the jumbo one unless that holds
   only the extra-large in its corner. Tests `DesktopEdgeTests.S13016_`.
-- **[S-5530]** **Opening** outside edit mode: a double-click on an item, or Enter with the keys
+- **[S-5530]** **Opening** outside edit mode: a double-click on an item ([S-24770]), or Enter with the keys
   ([S-5550]), opens the selection (the double-clicked item alone when it is not selected), at most 15
   items at once (the rest logged), through the launcher (a path as it is, a shell item as
   `shell:::{CLSID}`, `DesktopItemKeys.LaunchTarget`); a double-click on an item never toggles edit
   mode, and a right-click on one never opens the card's menu. An own icon in the selection opens by
   [S-5581], and one set to Single click opens on a plain click ([S-9505]).
+- **[S-24770]** **A double-click is two presses** (a user, 2026-12-29: nine of ten double-clicks on an icon did nothing, right-click › Open always worked): the
+  second press on the same icon within Windows' double-click time and 8 DIPs of the first (24 by touch), by the presses' own times (`DoublePress`), opens as it goes
+  down. Never by the framework's gestures, which end when the pressed picture leaves the tree or the window is activated between press and release: every
+  press does both. A press repaints the icons and builds none of them anew unless its item or look changed. Tests `DoublePressTests`.
+- **[S-24772]** **Opening never holds up the desktop**: a target is looked for and handed to Windows away from the UI thread, so a sleeping disk or a network folder
+  that does not answer freezes nothing; an icon being opened is not opened a second time meanwhile. One that does not open says so in a notice, by its name and
+  why (not there, nothing to open it with, a target Themia refuses); saying no to Windows' own prompt says nothing.
 - **[S-5540]** **One selection** of the desktop, **icons of both sources and every other widget alike**, across every
   display ([S-11877]), as Explorer's desktop keeps its icons' (`DesktopSelection`, Core, over the SDK's
   `ItemSelection`, [S-6620]..[S-6626]; the host's `AppHost.DesktopDesk`, read by the widgets through
@@ -2109,6 +2118,10 @@ when i drag an email etc. it needs to feature match what windows offers natively
   the icon's place, the icon standing till it is there, a sync engine's mark over it (`DesktopIconOverlay.OnThumbnail`), read again
   when the file changes. None for a file in the cloud alone (it would be downloaded), nor with Explorer's "Always show icons, never
   thumbnails". One is made at a time, beside the icons, so a long video holds up no icon.
+- **[S-24769]** **Icons are asked of the shell on a single-threaded apartment** (`StaWorker`; one thread for the icons, one for the thumbnails). On a multithreaded one the
+  handler of internet shortcuts (`.url`: a game launcher's, a web page's) cannot be made, and the shell gives the blank page for each, without an error.
+- **[S-24771]** **The Recycle Bin's icon follows the bin itself**: empty or full as `RecycleBinStatus` knows it, drawn from the two icons Windows names for it (the user's own choice first,
+  `IconLocation`), so emptying it shows at once. The shell's own icon is up to date only some time later; it is drawn while the bin has not been read, or where Windows names none. Tests `IconLocationTests`.
 - **[S-23742]** **Alt+F4 on the desktop** opens Windows' own shut-down dialog, as on Explorer's (`ShutDownDialog`), and nothing
   closes a surface but Themia (`AppWindow.Closing` is refused).
 - **[S-23743]** **Explorer's other chords**: Ctrl+D deletes (`WidgetKey.DeleteFile`, a key of its own, so Ctrl+D takes nothing out of a

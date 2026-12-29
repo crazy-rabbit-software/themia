@@ -41,6 +41,9 @@ internal static class ShellLauncher
 {
     private const string Scope = "launcher";
 
+    /// <summary>ERROR_CANCELLED: the user said no to a prompt of Windows'.</summary>
+    private const int ErrorCancelled = 1223;
+
     /// <summary>
     /// Open a target, or say why not. Never throws: this is called from a click handler on a
     /// surface that must stay up.
@@ -415,7 +418,7 @@ internal static class ShellLauncher
             // No association, a cancelled elevation prompt, an unreachable share. The desktop stays
             // up and the log says why nothing opened.
             Log.Warn(Scope, $"the shell would not open '{value}'", ex);
-            return LaunchOutcome.Failed;
+            return ex is System.ComponentModel.Win32Exception { NativeErrorCode: ErrorCancelled } ? LaunchOutcome.Cancelled : LaunchOutcome.Failed;
         }
     }
 

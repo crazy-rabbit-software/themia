@@ -20,7 +20,7 @@ namespace Themia.App.Services;
 /// or This PC's real icon ([S-1383]); and asking at the drawn size keeps a 48 DIP tile sharp at 200%.
 /// </para>
 /// <para>
-/// The extraction runs on the thread pool, because the first look at a binary is disk I/O. Only the
+/// The extraction runs on a thread of its own (<see cref="StaWorker"/>, [S-24769]), because the first look at a binary is disk I/O. Only the
 /// last step, wrapping the pixels in a bitmap, happens on the UI thread, where XAML objects must be
 /// made. Each (path, size, variant) is extracted once per run and the bitmap shared by every widget
 /// that shows it; one with no usable icon is remembered as such. A <c>variant</c> keeps two states of
@@ -59,6 +59,12 @@ internal static partial class AppIcons
     /// first answer the real one.
     /// </summary>
     private static readonly SemaphoreSlim OneAtATime = new(1, 1);
+
+    /// <summary>[S-24769] The one thread every icon is asked on: a single-threaded one, or an internet shortcut's comes back as the blank page.</summary>
+    private static readonly StaWorker IconThread = new("Themia icons");
+
+    /// <summary>[S-24769] The same for the thumbnails, on a thread of their own ([S-23741]).</summary>
+    private static readonly StaWorker PictureThread = new("Themia thumbnails");
 
     private sealed record Pixels(int Width, int Height, byte[] Bgra);
 
@@ -99,7 +105,9 @@ internal static partial class AppIcons
 
         if (!Pending.TryGetValue(key, out var task))
         {
-            task = packaged ? PackagedSerialisedAsync(path, size, theme) : ExtractSerialisedAsync(path, size, IconOnly);
+            task = packaged ? PackagedSerialisedAsync(path, size, theme)
+                : variant is BinEmpty or BinFull ? BinSerialisedAsync(path, variant, size)
+                : ExtractSerialisedAsync(path, size, IconOnly);
             Pending[key] = task;
         }
 
@@ -174,11 +182,26 @@ internal static partial class AppIcons
 
         try
         {
-            return await Task.Run(() => Extract(path, size, flags)).ConfigureAwait(false);
+            return await (flags == ThumbnailOnly ? PictureThread : IconThread).RunAsync(() => Extract(path, size, flags)).ConfigureAwait(false);
         }
         finally
         {
             gate.Release();
+        }
+    }
+
+    /// <summary>[S-24771] The Recycle Bin's icon of <paramref name="variant"/>, else what the shell gives <paramref name="path"/>.</summary>
+    private static async Task<Pixels?> BinSerialisedAsync(string path, string variant, int size)
+    {
+        await OneAtATime.WaitAsync().ConfigureAwait(false);
+
+        try
+        {
+            return await IconThread.RunAsync(() => ExtractBin(variant, size) ?? Extract(path, size, IconOnly)).ConfigureAwait(false);
+        }
+        finally
+        {
+            OneAtATime.Release();
         }
     }
 
@@ -200,7 +223,7 @@ internal static partial class AppIcons
                 return pixels;
             }
 
-            return await Task.Run(() => Extract(path, size, IconOnly)).ConfigureAwait(false);
+            return await IconThread.RunAsync(() => Extract(path, size, IconOnly)).ConfigureAwait(false);
         }
         finally
         {
@@ -334,11 +357,6 @@ internal static partial class AppIcons
 
     private static unsafe Pixels? Extract(string path, int size, int flags)
     {
-        // The shell's objects want COM on this thread. Multithreaded, so a pool thread needs no
-        // message pump; an apartment-threaded icon handler is hosted for us by COM. A thread that is
-        // already initialised the other way (RPC_E_CHANGED_MODE) is used as it is and not
-        // uninitialised.
-        using var apartment = ComApi.Apartment.Enter(ComApi.MultiThreaded);
         var iid = ImageFactoryIid;
         nint made = 0;
         var hr = SHCreateItemFromParsingName(ShellNameFor(path), 0, &iid, &made);

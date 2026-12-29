@@ -39,9 +39,9 @@ internal static partial class AppIcons
     /// [S-5512] The icon of the desktop item <paramref name="key"/> at <paramref name="size"/> (physical)
     /// pixels, its overlay included unless that is the shortcut arrow; null when there is none (logged). A key
     /// the shell cannot parse gets its type's icon from <paramref name="name"/> (a folder's when
-    /// <paramref name="kind"/> is one), with no overlay.
+    /// <paramref name="kind"/> is one), with no overlay. [S-24771] <paramref name="bin"/>: the Recycle Bin's, empty or full, as Themia knows it.
     /// </summary>
-    public static async Task<ImageSource?> LoadOverlaidAsync(string key, string name, DesktopItemKind kind, int size)
+    public static async Task<ImageSource?> LoadOverlaidAsync(string key, string name, DesktopItemKind kind, int size, string? bin = null)
     {
         if (string.IsNullOrWhiteSpace(key))
         {
@@ -51,7 +51,7 @@ internal static partial class AppIcons
         try
         {
             // Back on the caller's (UI) thread for the bitmap.
-            var pixels = await ExtractOverlaidSerialisedAsync(key, name, kind, Math.Clamp(size, 16, 256)).ConfigureAwait(true);
+            var pixels = await ExtractOverlaidSerialisedAsync(key, name, kind, Math.Clamp(size, 16, 256), bin).ConfigureAwait(true);
             return pixels is null ? null : ToBitmap(pixels);
         }
         catch (Exception ex)
@@ -78,7 +78,7 @@ internal static partial class AppIcons
             Pixels? overlay;
             try
             {
-                overlay = await Task.Run(() => ExtractOverlay(path)).ConfigureAwait(true);
+                overlay = await IconThread.RunAsync(() => ExtractOverlay(path)).ConfigureAwait(true);
             }
             finally
             {
@@ -103,7 +103,6 @@ internal static partial class AppIcons
     /// <summary>[S-23741] The picture of the overlay the shell gives the file, alone; null when it has none or only the shortcut arrow.</summary>
     private static unsafe Pixels? ExtractOverlay(string path)
     {
-        using var apartment = ComApi.Apartment.Enter(ComApi.MultiThreaded);
         var list = default(ComPtr);
         nint icon = 0;
         try
@@ -146,12 +145,12 @@ internal static partial class AppIcons
         }
     }
 
-    private static async Task<Pixels?> ExtractOverlaidSerialisedAsync(string key, string name, DesktopItemKind kind, int size)
+    private static async Task<Pixels?> ExtractOverlaidSerialisedAsync(string key, string name, DesktopItemKind kind, int size, string? bin)
     {
         await OneAtATime.WaitAsync().ConfigureAwait(false);
         try
         {
-            return await Task.Run(() => ExtractOverlaid(key, name, kind, size)).ConfigureAwait(false);
+            return await IconThread.RunAsync(() => (bin is null ? null : ExtractBin(bin, size)) ?? ExtractOverlaid(key, name, kind, size)).ConfigureAwait(false);
         }
         finally
         {
@@ -161,7 +160,6 @@ internal static partial class AppIcons
 
     private static unsafe Pixels? ExtractOverlaid(string key, string name, DesktopItemKind kind, int size)
     {
-        using var apartment = ComApi.Apartment.Enter(ComApi.MultiThreaded);
         var list = default(ComPtr);
         nint icon = 0;
         nint pidl = 0;
@@ -251,7 +249,7 @@ internal static partial class AppIcons
             Pixels? pixels;
             try
             {
-                pixels = await Task.Run(() => ExtractType(name, folder, size)).ConfigureAwait(true);
+                pixels = await IconThread.RunAsync(() => ExtractType(name, folder, size)).ConfigureAwait(true);
             }
             finally
             {
@@ -269,7 +267,6 @@ internal static partial class AppIcons
 
     private static unsafe Pixels? ExtractType(string name, bool folder, int size)
     {
-        using var apartment = ComApi.Apartment.Enter(ComApi.MultiThreaded);
         var list = default(ComPtr);
         nint icon = 0;
 
