@@ -2246,7 +2246,7 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   (`Karpo.Core/KarpoMenu.About.cs`, docs/widgets.md §579, §630, §638; owner, 2026-11-15: "the about themia
   section does not look like the karpo one"): **Themia**'s card, its mark, its name over one Caption line
   "Version x.y.z · .NET x · Windows App SDK y"; **Lometics GmbH**'s card, its mark, its name over the studio's
-  line ([S-493]), its site a button "lometics.com" in its line ([S-2318]); then **Support** (its button the mail address)
+  line ([S-493]), its site a button "lometics.com" in its line ([S-2318]); then **Rate Themia** ([S-24709]), **Support** (its button the mail address)
   and **Privacy policy** (its button Open), two cards of their own (owner, 2026-12-22, WR-131: "support and privacy policy
   should be their own two entries", [S-1072]). Last two closed cards ([S-24375]): **Versions** ([S-20314]) and
   **Data sources** ([S-23849]). Every link opens through the one launcher. Uninstall is the General

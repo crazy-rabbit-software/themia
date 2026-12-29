@@ -407,10 +407,10 @@ public sealed partial class SettingsMenuTests
         var about = At<SettingsSubmenu>(host, SettingsMenu.Keys.About);
 
         Assert.Equal("About", about.Text);
-        Assert.Equal(["about/name", "-", "about/lometics", "-", "about/support", "-", "about/privacy", "versions", "about/sources"], KeysOf(about));
+        Assert.Equal(["about/name", "-", "about/lometics", "-", "about/rate", "-", "about/support", "-", "about/privacy", "versions", "about/sources"], KeysOf(about));
 
-        // Four cards, none beside another (WR-131: "support and privacy policy should be their own two entries"), then the two folded.
-        Assert.Equal(6, SettingsRows.Cards(about.Lines).Count);
+        // Five cards, none beside another (WR-131: "support and privacy policy should be their own two entries"), then the two folded.
+        Assert.Equal(7, SettingsRows.Cards(about.Lines).Count);
 
         // Karpo's two cards: the mark, the name over one line; Lometics GmbH's site a button beside it.
         var name = At<SettingsReading>(host, "about", "about/name");
@@ -426,6 +426,17 @@ public sealed partial class SettingsMenuTests
 
         // Uninstall is the Data section's last row, never About's.
         Assert.DoesNotContain(about.Lines, l => l.Key == SettingsMenu.Keys.Uninstall);
+    }
+
+    [Fact]
+    public void S24709_rating_opens_themia_s_own_rating_in_the_store()
+    {
+        var host = new FakeHost();
+        var rate = At<SettingsReading>(host, "about", "about/rate");
+        Assert.Equal(("Rate Themia", "Microsoft Store"), (rate.Text, rate.Beside!.Text));
+
+        rate.Beside.Run();
+        Assert.Equal("ms-windows-store://review/?ProductId=9NHLPKKJPCV4", Assert.Single(host.FakeAbout.Opened).OriginalString);
     }
 
     [Fact]

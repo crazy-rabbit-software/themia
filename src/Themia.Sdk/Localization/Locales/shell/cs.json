@@ -237,6 +237,7 @@
   "shell.uninstall.deleteData": "Odinstalovat a odstranit moje data",
   "shell.about.studio": "Nezávislé softwarové studio v St. Gallenu ve Švýcarsku",
   "shell.about.privacy": "Zásady ochrany osobních údajů",
+  "shell.about.rate": "Ohodnotit Themia",
   "shell.about.support": "Podpora",
   "shell.about.sources": "Zdroje dat",
   "shell.about.sourceLicence": "Licence dat {name}",

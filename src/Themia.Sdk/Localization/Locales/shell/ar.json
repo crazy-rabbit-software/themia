@@ -258,6 +258,7 @@
   "shell.uninstall.deleteData": "إلغاء التثبيت وحذف بياناتي",
   "shell.about.studio": "استوديو برمجيات مستقل في سانت غالن، سويسرا",
   "shell.about.privacy": "سياسة الخصوصية",
+  "shell.about.rate": "قيّم Themia",
   "shell.about.support": "الدعم",
   "shell.about.sources": "مصادر البيانات",
   "shell.about.sourceLicence": "ترخيص بيانات {name}",

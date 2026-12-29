@@ -244,6 +244,7 @@
   "shell.uninstall.deleteData": "Удалить программу и мои данные",
   "shell.about.studio": "Независимая студия разработки ПО в Санкт-Галлене, Швейцария",
   "shell.about.privacy": "Политика конфиденциальности",
+  "shell.about.rate": "Оценить Themia",
   "shell.about.support": "Поддержка",
   "shell.about.sources": "Источники данных",
   "shell.about.sourceLicence": "Лицензия на данные {name}",

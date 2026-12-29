@@ -230,6 +230,7 @@
   "shell.uninstall.deleteData": "Désinstaller et supprimer mes données",
   "shell.about.studio": "Studio de logiciels indépendant à Saint-Gall, Suisse",
   "shell.about.privacy": "Politique de confidentialité",
+  "shell.about.rate": "Noter Themia",
   "shell.about.support": "Assistance",
   "shell.about.sources": "Sources des données",
   "shell.about.sourceLicence": "Licence des données de {name}",

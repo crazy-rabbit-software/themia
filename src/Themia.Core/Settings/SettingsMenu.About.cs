@@ -63,6 +63,12 @@ public static partial class SettingsMenu
                 Caption = Str.Shell_About_Studio.Text(),
                 Beside = Opens(Keys.About + "/lometics/site", "lometics.com", LometicsSite), // not-ui: an address
             },
+            // [S-24709] Rating Themia, in the Store.
+            new SettingsSeparator(Keys.About + "/-rate"),
+            new SettingsReading(Keys.About + "/rate", Str.Shell_About_Rate.Text(), Glyphs.Important, null)
+            {
+                Beside = Opens(Keys.About + "/rate/store", "Microsoft Store", AboutLinks.Rate), // not-ui: the name
+            },
             new SettingsSeparator(Keys.About + "/-support"),
 
             // [S-1072] What the Store listing points to as well.

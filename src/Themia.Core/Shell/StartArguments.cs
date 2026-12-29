@@ -32,9 +32,9 @@ public static class StartArguments
 
     /// <summary>
     /// The flags the app itself starts with in every build: the Run entry's <c>--autostart</c> ([S-934]) and a frozen
-    /// copy's next start ([S-23863]). The uninstall's <c>--purge-data</c> is the caller's own and runs before this decision.
+    /// copy's next start ([S-23863]) and Windows' start of the version it just put in ([S-24710]). The uninstall's <c>--purge-data</c> is the caller's own and runs before this decision.
     /// </summary>
-    public static IReadOnlyList<string> AppFlags { get; } = [AutostartRules.Flag, FrozenRestart.Flag];
+    public static IReadOnlyList<string> AppFlags { get; } = [AutostartRules.Flag, FrozenRestart.Flag, StoreUpdateRules.Flag];
 
     /// <summary>
     /// Classify <paramref name="commandLine"/> (as <c>Environment.GetCommandLineArgs()</c> gives it: the

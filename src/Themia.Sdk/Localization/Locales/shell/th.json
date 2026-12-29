@@ -223,6 +223,7 @@
   "shell.uninstall.deleteData": "ถอนการติดตั้งและลบข้อมูลของฉัน",
   "shell.about.studio": "สตูดิโอซอฟต์แวร์อิสระในเซนต์กัลเลน สวิตเซอร์แลนด์",
   "shell.about.privacy": "นโยบายความเป็นส่วนตัว",
+  "shell.about.rate": "ให้คะแนน Themia",
   "shell.about.support": "การสนับสนุน",
   "shell.about.sources": "แหล่งข้อมูล",
   "shell.about.sourceLicence": "ใบอนุญาตของข้อมูล {name}",

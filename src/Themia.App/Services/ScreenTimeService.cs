@@ -355,7 +355,7 @@ internal sealed unsafe partial class ScreenTimeService : IScreenTimeSource, IDis
     }
 
     /// <summary>[S-458] Seconds since the last keyboard or mouse input; 0 when it cannot be asked, so bad data never pauses.</summary>
-    private static int IdleSeconds()
+    internal static int IdleSeconds()
     {
         var info = new LastInputInfo { Size = (uint)sizeof(LastInputInfo) };
         if (!GetLastInputInfo(ref info))

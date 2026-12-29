@@ -218,7 +218,9 @@ internal sealed partial class DesktopWindow
 
         public void Open(Uri page)
         {
-            var outcome = page.Scheme == "mailto" ? ShellLauncher.OpenMailLink(page.OriginalString) : ShellLauncher.Open(page.AbsoluteUri);
+            var outcome = page == Themia.Core.Settings.AboutLinks.Rate ? ShellLauncher.OpenRating()
+                : page.Scheme == "mailto" ? ShellLauncher.OpenMailLink(page.OriginalString)
+                : ShellLauncher.Open(page.AbsoluteUri);
             if (outcome != LaunchOutcome.Opened)
             {
                 Core.Diagnostics.Log.Warn(Scope, $"could not open {page} ({outcome})");

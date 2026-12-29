@@ -14,6 +14,9 @@ public static class AboutLinks
     /// <summary>A mail to <see cref="SupportAddress"/>.</summary>
     public static Uri Support { get; } = new("mailto:" + SupportAddress);
 
+    /// <summary>[S-24709] Themia's rating dialog in the Microsoft Store app.</summary>
+    public static Uri Rate { get; } = new("ms-windows-store://review/?ProductId=9NHLPKKJPCV4");
+
     /// <summary>The privacy policy in German for a German interface, else in English: the two languages it is written in.</summary>
     public static Uri Privacy(Locale locale)
         => new(locale == Locale.De ? "https://lometics.com/de/legal/privacy/" : "https://lometics.com/en/legal/privacy/");

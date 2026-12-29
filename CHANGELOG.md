@@ -9,6 +9,14 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+### Added
+
+- About has a button to rate Themia in the Microsoft Store.
+
+### Fixed
+
+- Updates from the Microsoft Store go in while Themia runs. Themia waits until you are away from the PC, and comes back by itself with everything as it was.
+
 ## [2.0.1] - 2026-12-29
 
 Themia Pro is on the moment you buy it.

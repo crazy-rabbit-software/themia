@@ -214,6 +214,9 @@ internal static class ShellLauncher
         return Launch(page.OriginalString);
     }
 
+    /// <summary>[S-24709] Open Themia's rating in the Microsoft Store app: that one address, no other of the Store's.</summary>
+    public static LaunchOutcome OpenRating() => Launch(Themia.Core.Settings.AboutLinks.Rate.OriginalString);
+
     /// <summary>
     /// [S-4406] Start an app by its AppUserModelID, as its Apps-folder item: a packaged app and a Start
     /// menu desktop app alike. Its own allow list (<see cref="NotificationRules.AppTarget"/>), checked on

@@ -230,6 +230,7 @@
   "shell.uninstall.deleteData": "Desinstalar e excluir meus dados",
   "shell.about.studio": "Estúdio de software independente em St. Gallen, Suíça",
   "shell.about.privacy": "Política de privacidade",
+  "shell.about.rate": "Avaliar Themia",
   "shell.about.support": "Suporte",
   "shell.about.sources": "Fontes de dados",
   "shell.about.sourceLicence": "Licença dos dados de {name}",

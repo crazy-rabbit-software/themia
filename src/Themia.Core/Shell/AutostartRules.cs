@@ -220,7 +220,8 @@ public static class AutostartRules
 
     /// <summary>
     /// [S-934] How this process was started: the <see cref="Flag"/> argument (the Run entry, or a
-    /// hand-made entry that copied it), or a packaged startup-task activation.
+    /// hand-made entry that copied it), or a packaged startup-task activation. [S-24710] Windows starting Themia again after an
+    /// update is as quiet: nobody asked for its settings.
     /// </summary>
     public static LaunchSource SourceOf(IReadOnlyList<string> arguments, bool startupTaskActivation)
     {
@@ -234,7 +235,7 @@ public static class AutostartRules
         // Index 0 is the executable itself; a path that happens to end in the flag is not the flag.
         for (var i = 1; i < arguments.Count; i++)
         {
-            if (string.Equals(arguments[i], Flag, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(arguments[i], Flag, StringComparison.OrdinalIgnoreCase) || arguments[i] == StoreUpdateRules.Flag)
             {
                 return LaunchSource.Autostart;
             }

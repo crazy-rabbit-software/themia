@@ -223,6 +223,7 @@
   "shell.uninstall.deleteData": "卸载并删除我的数据",
   "shell.about.studio": "位于瑞士圣加仑的独立软件工作室",
   "shell.about.privacy": "隐私政策",
+  "shell.about.rate": "为 Themia 评分",
   "shell.about.support": "支持",
   "shell.about.sources": "数据来源",
   "shell.about.sourceLicence": "{name} 数据的许可证",

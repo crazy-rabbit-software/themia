@@ -149,7 +149,8 @@ One line each; the long form is in `docs/CONVENTIONS.md` under the same subject.
 - **Text** goes through the `Str` layer (`Str.X.Text()`); a new key goes into `en.json` and its `$englishOnly` list. Dates and
   numbers through `LocaleFormat`. Icons through `Glyphs`.
 - **A change a user sees adds its line** to `CHANGELOG.md` under Unreleased, in plain words.
-- **Out of scope by decision:** tray icon, always-on-top pin, pop-out windows, Lemon Squeezy, updater, telemetry.
+- **Out of scope by decision:** tray icon, always-on-top pin, pop-out windows, Lemon Squeezy, an updater of our own
+  (the Store's updates go in through `StoreUpdates`, [S-24710]), telemetry.
 - Match the surrounding style: `sealed partial` views, file-scoped namespaces, `///` comments that say why. No AI attribution
   lines in commits or PRs. Do not create branches unless told to.
 

@@ -230,6 +230,7 @@
   "shell.uninstall.deleteData": "Verwijderen en mijn gegevens wissen",
   "shell.about.studio": "Onafhankelijke softwarestudio in St. Gallen, Zwitserland",
   "shell.about.privacy": "Privacybeleid",
+  "shell.about.rate": "Themia beoordelen",
   "shell.about.support": "Ondersteuning",
   "shell.about.sources": "Gegevensbronnen",
   "shell.about.sourceLicence": "Licentie van gegevens van {name}",

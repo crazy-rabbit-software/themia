@@ -188,7 +188,8 @@ public partial class App : Application
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
         LogFiles.InstallFiles();
         DataFolders.Report(moved);
-        Log.Info(Scope, Autostart.LaunchSource == LaunchSource.Autostart ? "started at sign-in" : "started by hand");
+        Log.Info(Scope, Environment.GetCommandLineArgs().Contains(StoreUpdateRules.Flag) ? "started again after an update"
+            : Autostart.LaunchSource == LaunchSource.Autostart ? "started at sign-in" : "started by hand");
         if (AppHost.Restarted is { } again)
         {
             Log.Warn(Scope, $"started again for a copy that drew no more ({again.Times} in a row)");

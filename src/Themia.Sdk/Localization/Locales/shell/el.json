@@ -230,6 +230,7 @@
   "shell.uninstall.deleteData": "Κατάργηση εγκατάστασης και διαγραφή των δεδομένων μου",
   "shell.about.studio": "Ανεξάρτητο στούντιο λογισμικού στο Σανκτ Γκάλεν της Ελβετίας",
   "shell.about.privacy": "Πολιτική απορρήτου",
+  "shell.about.rate": "Αξιολογήστε το Themia",
   "shell.about.support": "Υποστήριξη",
   "shell.about.sources": "Πηγές δεδομένων",
   "shell.about.sourceLicence": "Άδεια χρήσης των δεδομένων {name}",

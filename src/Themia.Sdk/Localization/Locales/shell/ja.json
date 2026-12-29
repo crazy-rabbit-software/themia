@@ -223,6 +223,7 @@
   "shell.uninstall.deleteData": "アンインストールしてデータを削除",
   "shell.about.studio": "スイス、ザンクト・ガレンの独立系ソフトウェア スタジオ",
   "shell.about.privacy": "プライバシーポリシー",
+  "shell.about.rate": "Themiaを評価する",
   "shell.about.support": "サポート",
   "shell.about.sources": "データの提供元",
   "shell.about.sourceLicence": "{name} のデータのライセンス",

@@ -4,7 +4,7 @@ The Store package, licence and version notes. How the tags work: [SPEC.md](../..
 
 ## Microsoft Store package and licensing
 
-Themia is sold and updated through the Microsoft Store only (no Lemon Squeezy, no updater, no other
+Themia is sold and updated through the Microsoft Store only (no Lemon Squeezy, no updater of its own, no other
 installer). Release steps and the manual sideload test: `docs/STORE.md`.
 
 - **[S-1060]** One code base, two shapes. Every build is unpackaged (F5, `dotnet build`,
@@ -85,6 +85,13 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   everything in the old folder, which is used until a start succeeds. "Delete my data" covers what a move left. Tests `DataFoldersTests.S24698_`.
 - **[S-24699]** Pro's price on the Upgrade button is asked for with lists Windows made (`WindowsStrings`): the native build throws on a managed one, so
   no released build up to 2.0.0 showed a price. Test `StoreCallTests.S24699_`.
+- **[S-24710]** **An update goes in while Themia runs** (owner, 2026-12-29: "store says app was in use when it wanted to update", "because themia will
+  basically be running all the time this needs to work very smoothly"). The Store puts nothing into a running app by itself. A Store copy asks for
+  its update 5 minutes after it started and every 6 hours, has it downloaded, and puts it in once it ran 90 seconds, edit mode is off and nobody is at
+  the desktop: the session locked or the displays off, or no input for 5 minutes and nothing full screen (`StoreUpdateRules`, `StoreUpdates`). All
+  silent, and only where the user lets the Store update apps. Windows then closes Themia, which saves everything as on a quit (`WM_ENDSESSION` with
+  `ENDSESSION_CLOSEAPP`), and starts the new version (`RegisterApplicationRestart`, `--updated`), as quietly as at sign-in. An update started in the
+  Store app closes and starts it the same way. Tests `StoreUpdateRulesTests`.
 - **[S-1067]** Add-on ownership: an active licence whose SKU id is `<productId>/<sku>`. A product id
   that is not 12 upper-case letters/digits (the placeholder) is never owned and is not offered.
 - **[S-24703]** **Two of the Store's lists say whether Pro is owned** (owner, 2026-12-29: "i bought themia pro and it said themia pro is on in
@@ -112,6 +119,9 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
 - **[S-1072]** ⚙ › General › About, under Lometics, links what the Store listing gives too ([S-3580]): the privacy policy
   (`lometics.com/de/legal/privacy/` for a German interface, `/en/` otherwise: the two it is written
   in) and the support mailbox `support@lometics.com` (`AboutLinks`).
+- **[S-24709]** **Rate Themia** (owner, 2026-12-29: "link rate app to microsoft store in both themia and karpo at the right location in the about
+  page"): a card of ⚙ › General › About under Lometics, its button "Microsoft Store" opening Themia's rating in the Store app
+  (`AboutLinks.Rate`, the launcher's one Store address). Test `SettingsMenuTests.S24709_`.
 - **[S-1073]** The package declares every interface language ([S-1100]) as a manifest `Resource`
   with the Store's code for it (`zh` is `zh-Hans`, `pt` is `pt-BR`, as the translation is
   Brazilian), so the listing shows them; English (`en-US`) is first, the default. A language whose

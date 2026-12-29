@@ -298,6 +298,7 @@ internal sealed partial class AppHost : IDisposable
     {
         // [S-1063] Ask the Store (packaged only) while the surfaces are built.
         License.Start();
+        StartUpdates();
 
         _command.EditModeToggleRequested += () => SetEditMode(!_editMode);
         _command.SettingsRequested += OpenSettingsOnStart;
@@ -504,6 +505,7 @@ internal sealed partial class AppHost : IDisposable
         Notices.Disconnect();
         StopGameMode();
         StopSight();
+        StopUpdates();
         _command.DisplaysChanged -= DesktopZOrder.Refresh;
         _command.SessionUnlocked -= DesktopZOrder.Refresh;
         _command.Resumed -= DesktopZOrder.Refresh;
