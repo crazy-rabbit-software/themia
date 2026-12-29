@@ -45,7 +45,7 @@
     "Themia kò ní ìpolówó, kò ń tọpinpin rẹ, kò ń gba ìṣirò lílò, kò sì ní àkáǹtì tirẹ̀. Ímeèlì, kàlẹ́ńdà àti iṣẹ́ ń so pọ̀ tààrà láti PC rẹ sí olùpèsè rẹ; kò sí nǹkan tó ń gba ọ̀dọ̀ wa kọjá. Windows ń pa àwọn ìwọlé rẹ mọ́ ní àṣírí fún olùlò Windows rẹ nìkan.",
     "",
     "Ó FÚYẸ́ LÓRÍ PC RẸ",
-    "A kọ́ ọ ní tààrà fún Windows 11, a sì ti ṣàkójọ rẹ̀ ṣáájú, nítorí náà Themia ń bẹ̀rẹ̀ kíákíá, ń lo ìrántí díẹ̀, kò sì ń ṣiṣẹ́ nígbà tí kò sí ohun tó yí padà.",
+    "A kọ́ ọ ní tààrà fún Windows 10 àti 11, a sì ti ṣàkójọ rẹ̀ ṣáájú, nítorí náà Themia ń bẹ̀rẹ̀ kíákíá, ń lo ìrántí díẹ̀, kò sì ń ṣiṣẹ́ nígbà tí kò sí ohun tó yí padà.",
     "",
     "BẸ̀RẸ̀ LỌ́FẸ̀Ẹ́",
     "Gbogbo wíjẹ́ẹ̀tì àti gbogbo ètò wà nínú ẹ̀yà ọ̀fẹ́, pẹ̀lú wíjẹ́ẹ̀tì tó tó 20 àti ìwò 3. Themia Pro, ìrà kan ṣoṣo nínú Themia nípasẹ̀ Microsoft Store, ń mú àwọn ààlà méjèèjì kúrò títí láé. Kò sí sísan oṣooṣù.",
@@ -82,7 +82,7 @@
     "wíjẹ́ẹ̀tì ojú-iṣẹ́"
   ],
   "minimumHardware": [
-    "Windows 11, 64-bit (x64)"
+    "Windows 10 (2004), 64-bit (x64)"
   ],
   "recommendedHardware": [
     "Windows 11"

@@ -45,7 +45,7 @@
     "Themia hat keine Werbung, kein Tracking, keine Analyse und kein eigenes Konto. Mail, Kalender und Aufgaben verbinden sich direkt von deinem PC mit deinem Anbieter; nichts läuft über uns. Deine Anmeldungen verschlüsselt Windows allein für dein Windows-Konto.",
     "",
     "SCHONT DEINEN PC",
-    "Nativ für Windows 11 gebaut und vorab kompiliert: Themia startet schnell, braucht wenig Arbeitsspeicher und arbeitet nicht, solange sich nichts ändert.",
+    "Nativ für Windows 10 und 11 gebaut und vorab kompiliert: Themia startet schnell, braucht wenig Arbeitsspeicher und arbeitet nicht, solange sich nichts ändert.",
     "",
     "GRATIS ZUM START",
     "Jedes Widget und jede Einstellung ist in der Gratisversion, mit bis zu 20 Widgets und 3 Ansichten. Themia Pro, ein Kauf in Themia über den Microsoft Store, hebt beide Grenzen für immer auf. Kein Abo.",
@@ -82,7 +82,7 @@
     "Desktop anpassen"
   ],
   "minimumHardware": [
-    "Windows 11, 64 Bit (x64)"
+    "Windows 10 (2004), 64 Bit (x64)"
   ],
   "recommendedHardware": [
     "Windows 11"

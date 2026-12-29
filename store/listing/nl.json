@@ -45,7 +45,7 @@
     "Themia heeft geen advertenties, geen tracking, geen analyse en geen eigen account. Mail, agenda's en taken verbinden rechtstreeks vanaf je pc met je provider; niets loopt via ons. Je aanmeldingen worden door Windows versleuteld, alleen voor jouw Windows-gebruiker.",
     "",
     "LICHT VOOR JE PC",
-    "Native gebouwd voor Windows 11 en vooraf gecompileerd: Themia start snel, gebruikt weinig geheugen en doet niets zolang er niets verandert.",
+    "Native gebouwd voor Windows 10 en 11 en vooraf gecompileerd: Themia start snel, gebruikt weinig geheugen en doet niets zolang er niets verandert.",
     "",
     "GRATIS OM TE BEGINNEN",
     "Elke widget en elke instelling zit in de gratis versie, met maximaal 20 widgets en 3 weergaven. Themia Pro, één aankoop in Themia via de Microsoft Store, heft beide limieten voorgoed op. Geen abonnement.",
@@ -82,7 +82,7 @@
     "bureaublad aanpassen"
   ],
   "minimumHardware": [
-    "Windows 11, 64-bit (x64)"
+    "Windows 10 (2004), 64-bit (x64)"
   ],
   "recommendedHardware": [
     "Windows 11"

@@ -45,7 +45,7 @@
     "Themia tidak punya iklan, pelacakan, analitik, atau akun sendiri. Email, kalender, dan tugas terhubung langsung dari PC Anda ke penyedia Anda; tidak ada yang lewat kami. Info masuk Anda dienkripsi oleh Windows khusus untuk pengguna Windows Anda.",
     "",
     "RINGAN DI PC ANDA",
-    "Dibuat native untuk Windows 11 dan dikompilasi sebelumnya, Themia cepat dibuka, hemat memori, dan tidak bekerja selama tidak ada yang berubah.",
+    "Dibuat native untuk Windows 10 dan 11 dan dikompilasi sebelumnya, Themia cepat dibuka, hemat memori, dan tidak bekerja selama tidak ada yang berubah.",
     "",
     "GRATIS UNTUK MULAI",
     "Semua widget dan semua pengaturan ada di versi gratis, dengan hingga 20 widget dan 3 tampilan. Themia Pro, satu kali beli di Themia lewat Microsoft Store, menghapus kedua batas itu selamanya. Tanpa langganan.",
@@ -82,7 +82,7 @@
     "kustomisasi desktop"
   ],
   "minimumHardware": [
-    "Windows 11, 64-bit (x64)"
+    "Windows 10 (2004), 64-bit (x64)"
   ],
   "recommendedHardware": [
     "Windows 11"

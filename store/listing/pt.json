@@ -45,7 +45,7 @@
     "O Themia não tem anúncios, rastreamento, análises nem conta própria. E-mail, calendários e tarefas se conectam direto do seu PC ao seu provedor; nada passa por nós. Seus logins são criptografados pelo Windows só para o seu usuário do Windows.",
     "",
     "LEVE PARA O SEU PC",
-    "Feito de forma nativa para o Windows 11 e compilado antecipadamente, o Themia abre rápido, usa pouca memória e não trabalha enquanto nada muda.",
+    "Feito de forma nativa para o Windows 10 e 11 e compilado antecipadamente, o Themia abre rápido, usa pouca memória e não trabalha enquanto nada muda.",
     "",
     "GRÁTIS PARA COMEÇAR",
     "Todos os widgets e todas as configurações estão na versão gratuita, com até 20 widgets e 3 visualizações. O Themia Pro, uma compra única dentro do Themia pela Microsoft Store, remove os dois limites para sempre. Sem assinatura.",
@@ -82,7 +82,7 @@
     "personalizar área de trabalho"
   ],
   "minimumHardware": [
-    "Windows 11, 64 bits (x64)"
+    "Windows 10 (2004), 64 bits (x64)"
   ],
   "recommendedHardware": [
     "Windows 11"

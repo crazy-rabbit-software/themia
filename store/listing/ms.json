@@ -45,7 +45,7 @@
     "Themia tiada iklan, tiada penjejakan, tiada analitik dan tiada akaun sendiri. Mel, kalendar dan tugasan bersambung terus dari PC anda kepada penyedia anda; tiada apa yang melalui kami. Maklumat log masuk anda disulitkan oleh Windows untuk pengguna Windows anda sahaja.",
     "",
     "RINGAN PADA PC ANDA",
-    "Dibina secara asli untuk Windows 11 dan dikompil lebih awal, Themia bermula pantas, guna sedikit memori dan tidak bekerja selagi tiada apa yang berubah.",
+    "Dibina secara asli untuk Windows 10 dan 11 dan dikompil lebih awal, Themia bermula pantas, guna sedikit memori dan tidak bekerja selagi tiada apa yang berubah.",
     "",
     "PERCUMA UNTUK BERMULA",
     "Setiap widget dan setiap tetapan ada dalam versi percuma, dengan sehingga 20 widget dan 3 paparan. Themia Pro, satu pembelian dalam Themia melalui Microsoft Store, menghapuskan kedua-dua had itu untuk selamanya. Tiada langganan.",
@@ -82,7 +82,7 @@
     "hias desktop"
   ],
   "minimumHardware": [
-    "Windows 11, 64-bit (x64)"
+    "Windows 10 (2004), 64-bit (x64)"
   ],
   "recommendedHardware": [
     "Windows 11"

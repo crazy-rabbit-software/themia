@@ -45,7 +45,7 @@
     "Themia ba ta da talla, ba ta bin diddiginka, ba ta tattara bayanan amfani kuma ba ta da asusu na kanta. Imel, kalanda da ayyuka suna haɗuwa kai tsaye daga kwamfutarka zuwa mai ba ka sabis; babu abin da ke wucewa ta wurinmu. Windows na ɓoye bayanan shiga naka don mai amfani da Windows ɗinka kaɗai.",
     "",
     "MARA NAUYI GA KWAMFUTARKA",
-    "An gina ta musamman don Windows 11 kuma an haɗa ta tun kafin a fara, Themia tana buɗewa da sauri, tana amfani da ƙaramin ƙwaƙwalwa kuma ba ta aiki muddin babu abin da ya canja.",
+    "An gina ta musamman don Windows 10 da 11 kuma an haɗa ta tun kafin a fara, Themia tana buɗewa da sauri, tana amfani da ƙaramin ƙwaƙwalwa kuma ba ta aiki muddin babu abin da ya canja.",
     "",
     "FARA KYAUTA",
     "Kowane widget da kowane saiti yana cikin sigar kyauta, tare da har zuwa widget 20 da Duba 3. Themia Pro, sayayya ɗaya a cikin Themia ta Microsoft Store, tana cire iyakokin biyu har abada. Babu biyan kuɗi na wata-wata.",
@@ -82,7 +82,7 @@
     "ƙawata tebur"
   ],
   "minimumHardware": [
-    "Windows 11, 64-bit (x64)"
+    "Windows 10 (2004), 64-bit (x64)"
   ],
   "recommendedHardware": [
     "Windows 11"

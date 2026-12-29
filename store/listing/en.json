@@ -45,7 +45,7 @@
     "Themia has no ads, no tracking, no analytics and no account of its own. Mail, calendars and tasks connect straight from your PC to your provider; nothing passes through us. Your sign-ins are encrypted by Windows for your Windows user alone.",
     "",
     "LIGHT ON YOUR PC",
-    "Built natively for Windows 11 and compiled ahead of time, Themia starts fast, uses little memory and does no work while nothing changes.",
+    "Built natively for Windows 10 and 11 and compiled ahead of time, Themia starts fast, uses little memory and does no work while nothing changes.",
     "",
     "FREE TO START",
     "Every widget and every setting is in the free version, with up to 20 widgets and 3 views. Themia Pro, one purchase in Themia through the Microsoft Store, lifts both limits for good. No subscription.",
@@ -82,7 +82,7 @@
     "desktop customization"
   ],
   "minimumHardware": [
-    "Windows 11, 64-bit (x64)"
+    "Windows 10 (2004), 64-bit (x64)"
   ],
   "recommendedHardware": [
     "Windows 11"

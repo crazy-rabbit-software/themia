@@ -45,7 +45,7 @@
     "Themia nu are reclame, urmărire, statistici și nici cont propriu. E-mailul, calendarele și sarcinile se conectează direct de pe PC-ul tău la furnizorul tău; nimic nu trece prin noi. Datele tale de conectare sunt criptate de Windows doar pentru utilizatorul tău Windows.",
     "",
     "UȘOR PENTRU PC-UL TĂU",
-    "Construit nativ pentru Windows 11 și compilat în avans, Themia pornește repede, folosește puțină memorie și nu lucrează cât timp nu se schimbă nimic.",
+    "Construit nativ pentru Windows 10 și 11 și compilat în avans, Themia pornește repede, folosește puțină memorie și nu lucrează cât timp nu se schimbă nimic.",
     "",
     "GRATUIT LA ÎNCEPUT",
     "Toate widgeturile și toate setările sunt în versiunea gratuită, cu până la 20 de widgeturi și 3 vizualizări. Themia Pro, o singură achiziție în Themia prin Microsoft Store, ridică ambele limite pentru totdeauna. Fără abonament.",
@@ -82,7 +82,7 @@
     "personalizare desktop"
   ],
   "minimumHardware": [
-    "Windows 11, 64 de biți (x64)"
+    "Windows 10 (2004), 64 de biți (x64)"
   ],
   "recommendedHardware": [
     "Windows 11"

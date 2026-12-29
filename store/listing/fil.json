@@ -45,7 +45,7 @@
     "Walang ads, walang tracking, walang analytics at walang sariling account ang Themia. Direktang kumokonekta ang mail, kalendaryo at gawain mula sa PC mo papunta sa provider mo; walang dumadaan sa amin. Ang mga sign-in mo ay ini-encrypt ng Windows para lang sa Windows user mo.",
     "",
     "MAGAAN SA PC MO",
-    "Native na ginawa para sa Windows 11 at naka-compile na agad, mabilis magbukas ang Themia, kaunti ang memory na ginagamit at hindi gumagana habang walang nagbabago.",
+    "Native na ginawa para sa Windows 10 at 11 at naka-compile na agad, mabilis magbukas ang Themia, kaunti ang memory na ginagamit at hindi gumagana habang walang nagbabago.",
     "",
     "LIBRENG SIMULAN",
     "Nasa libreng bersyon ang bawat widget at bawat setting, na may hanggang 20 widget at 3 view. Ang Themia Pro, isang beses na pagbili sa Themia sa pamamagitan ng Microsoft Store, ay nag-aalis ng dalawang limitasyong iyon habambuhay. Walang subscription.",
@@ -82,7 +82,7 @@
     "desktop customization"
   ],
   "minimumHardware": [
-    "Windows 11, 64-bit (x64)"
+    "Windows 10 (2004), 64-bit (x64)"
   ],
   "recommendedHardware": [
     "Windows 11"

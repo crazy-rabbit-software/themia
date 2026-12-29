@@ -45,7 +45,7 @@
     "Themia'da reklam, izleme, analiz ya da kendine ait bir hesap yok. E-posta, takvimler ve görevler doğrudan bilgisayarınızdan sağlayıcınıza bağlanır; hiçbir şey bizden geçmez. Oturum bilgileriniz Windows tarafından yalnızca sizin Windows kullanıcınız için şifrelenir.",
     "",
     "BİLGİSAYARINIZI YORMAZ",
-    "Windows 11 için yerel olarak geliştirilen ve önceden derlenen Themia hızlı açılır, az bellek kullanır ve hiçbir şey değişmezken hiç çalışmaz.",
+    "Windows 10 ve 11 için yerel olarak geliştirilen ve önceden derlenen Themia hızlı açılır, az bellek kullanır ve hiçbir şey değişmezken hiç çalışmaz.",
     "",
     "ÜCRETSİZ BAŞLAYIN",
     "Her widget ve her ayar ücretsiz sürümde var; 20 widget'a ve 3 görünüme kadar. Microsoft Store üzerinden Themia içinde tek seferlik bir satın alma olan Themia Pro, iki sınırı da kalıcı olarak kaldırır. Abonelik yok.",
@@ -82,7 +82,7 @@
     "masaüstü özelleştirme"
   ],
   "minimumHardware": [
-    "Windows 11, 64 bit (x64)"
+    "Windows 10 (2004), 64 bit (x64)"
   ],
   "recommendedHardware": [
     "Windows 11"

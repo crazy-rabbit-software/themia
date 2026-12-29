@@ -45,7 +45,7 @@
     "Themia nemá reklamy, sledování, analytiku ani vlastní účet. Pošta, kalendáře a úkoly se připojují přímo z tvého počítače k tvému poskytovateli; nic neprochází přes nás. Tvoje přihlášení šifruje Windows jen pro tvůj uživatelský účet Windows.",
     "",
     "ŠETRNÁ K TVÉMU PC",
-    "Themia je napsaná nativně pro Windows 11 a předem zkompilovaná, takže startuje rychle, bere málo paměti a nic nedělá, dokud se nic nemění.",
+    "Themia je napsaná nativně pro Windows 10 a 11 a předem zkompilovaná, takže startuje rychle, bere málo paměti a nic nedělá, dokud se nic nemění.",
     "",
     "ZDARMA NA ZAČÁTEK",
     "Bezplatná verze obsahuje všechny widgety a všechna nastavení, s až 20 widgety a 3 pohledy. Themia Pro, jednorázový nákup v aplikaci Themia přes Microsoft Store, oba limity natrvalo zruší. Žádné předplatné.",
@@ -82,7 +82,7 @@
     "přizpůsobení plochy"
   ],
   "minimumHardware": [
-    "Windows 11, 64bitová verze (x64)"
+    "Windows 10 (2004), 64bitová verze (x64)"
   ],
   "recommendedHardware": [
     "Windows 11"
