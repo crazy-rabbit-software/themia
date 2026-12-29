@@ -142,6 +142,16 @@ public static class SurfaceDrops
     }
 
     /// <summary>
+    /// [S-24783] What a target that answered <paramref name="answer"/> is dropped with: that one effect and its keys, nothing left to ask.
+    /// Windows 10's folder target opens its right-button menu ("Copy here", "Move here") on a plain drop it is allowed several effects
+    /// for. The right button keeps them all: there the menu is what it is for.
+    /// </summary>
+    public static (uint Keys, DropEffect Allowed) Settled(DropEffect answer, uint keys, DropEffect allowed)
+        => (keys & KeyRightButton) == 0 && answer is DropEffect.Copy or DropEffect.Move or DropEffect.Link
+            ? (KeysFor(answer, keys), answer)
+            : (keys, allowed);
+
+    /// <summary>
     /// [S-1024] The caption for <paramref name="effect"/> into <paramref name="place"/>, in the shell's
     /// own words ("Move to %1", "Copy to %1", "Create link in %1").
     /// </summary>

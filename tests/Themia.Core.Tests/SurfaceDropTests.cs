@@ -9,6 +9,14 @@ namespace Themia.Core.Tests;
 /// <summary>WP10-SURFACE: the desktop surface as a drop target (S-1020..S-1026).</summary>
 public sealed class SurfaceDropTests
 {
+    [Theory]
+    [InlineData(DropEffect.Move, SurfaceDrops.KeyLeftButton, SurfaceDrops.KeyLeftButton | SurfaceDrops.KeyShift, DropEffect.Move)]
+    [InlineData(DropEffect.Copy, 0u, SurfaceDrops.KeyControl, DropEffect.Copy)]
+    [InlineData(DropEffect.Link, SurfaceDrops.KeyLeftButton | SurfaceDrops.KeyAlt, SurfaceDrops.KeyLeftButton | SurfaceDrops.KeyControl | SurfaceDrops.KeyShift, DropEffect.Link)]
+    [InlineData(DropEffect.Move, SurfaceDrops.KeyRightButton, SurfaceDrops.KeyRightButton, DropEffect.Copy | DropEffect.Move | DropEffect.Link)]
+    public void S24783_a_left_drop_leaves_windows_nothing_to_ask_a_right_one_keeps_its_menu(DropEffect answer, uint keys, uint dropped, DropEffect allowed)
+        => Assert.Equal((dropped, allowed), SurfaceDrops.Settled(answer, keys, DropEffect.Copy | DropEffect.Move | DropEffect.Link));
+
     // ---- routing ([S-1020]) ---------------------------------------------------------------------
 
     [Fact]

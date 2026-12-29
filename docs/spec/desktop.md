@@ -525,6 +525,9 @@ shortcut S-28..S-34.
   Shift / Ctrl / Ctrl+Shift for the shell target, keeping the mouse buttons and dropping Alt. Folder
   forces its own rule ([S-1332]: plain drop moves, Ctrl copies, virtual files copy) and answers None
   when every item is already there or is the destination's ancestor (`FileDrops.Pastable`).
+- **[S-24783]** A left-button drop is handed to the shell's target with the one effect it answered while hovering, and that effect's
+  keys (`SurfaceDrops.Settled`): Windows 10's target opened its right-button menu ("Copy here", "Move here") on a plain drop with
+  several effects allowed (found by `--check desk-files` on build 20348, 2026-12-29). The right button keeps them all.
 - **[S-1024]** Feedback: the effect the taker answers is the cursor (a set shows its strongest:
   Move, Copy, Link); the shell's drag-image helper (`IDropTargetHelper`) keeps the source's thumbnail
   drawn over the surface; the caption beside it is a `DropDescription` in the shell's words — "Move
