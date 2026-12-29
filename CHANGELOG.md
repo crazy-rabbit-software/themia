@@ -9,6 +9,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-29
+
+Updates that go in by themselves.
+
 ### Added
 
 - About has a button to rate Themia in the Microsoft Store.
