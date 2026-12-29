@@ -164,6 +164,28 @@ public static class LicenseRules
     }
 
     /// <summary>
+    /// [S-24703] What the Store's two lists say together about Pro. Windows' licence list for the app can stay empty after a
+    /// purchase the Store took money for (seen 2026-12-29: no add-on licence, the add-on in the user's collection), so
+    /// either one that has it is a yes, and only both without it is a no: a collection that could not be read leaves it open.
+    /// </summary>
+    /// <param name="licensed">An active add-on licence is in the app's licence (<see cref="OwnsAddOn"/>).</param>
+    /// <param name="collected">The add-on is in the user's collection; null when the Store could not say.</param>
+    public static StoreAnswer Weigh(bool licensed, bool? collected)
+        => licensed || collected == true ? StoreAnswer.Owned
+            : collected == false ? StoreAnswer.NotOwned
+            : StoreAnswer.Unavailable;
+
+    /// <summary>
+    /// [S-24704] An answer after a purchase the Store itself called done in this process: its lists may lag behind, and
+    /// nothing but "owned" is believed until the next start.
+    /// </summary>
+    public static StoreAnswer Settle(StoreAnswer answer, bool bought) => bought ? StoreAnswer.Owned : answer;
+
+    /// <summary>[S-24705] Whether an answer is the first to say Pro on this PC: what the thank-you is for, never an ordinary start.</summary>
+    public static bool IsFirstPro(StoreAnswer answer, DateTimeOffset? lastConfirmedPro)
+        => answer == StoreAnswer.Owned && lastConfirmedPro is null;
+
+    /// <summary>
     /// [S-1066] The end of the offline grace a confirmation gives, or null when it gives none: absent,
     /// expired, or dated in the future (a set-back clock or an edited cache).
     /// </summary>

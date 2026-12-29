@@ -162,7 +162,9 @@ internal sealed partial class AppHost : IDisposable
         SettingsOutcomes.Changed += () => SettingsOutdated?.Invoke();
         LicenceMenu = new Licensing.LicenceMenu(License, SettingsOutcomes);
         LicenceMenu.Changed += () => SettingsOutdated?.Invoke();
+        LicenceMenu.Bought += OnProBought;
         License.Changed += () => SettingsOutdated?.Invoke();
+        License.TurnedPro += OnTurnedPro;
         Backup = new SettingsBackup(this, SettingsOutcomes);
         AppServices.PictureFiles.Changed += OnPictureFile;
         AppServices.EditAppLayout = ShowLayoutEditor;

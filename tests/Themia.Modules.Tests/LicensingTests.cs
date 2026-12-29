@@ -63,6 +63,45 @@ public sealed class LicensingTests
         Assert.Equal(new LicenseStatus(LicenseTier.Free, LicenseBasis.StoreUnavailable), LicenseRules.Decide(true, StoreAnswer.Unavailable, null, Now));
     }
 
+    [Theory]
+    [InlineData(true, null, StoreAnswer.Owned)]
+    [InlineData(true, false, StoreAnswer.Owned)]
+    [InlineData(false, true, StoreAnswer.Owned)]
+    [InlineData(false, false, StoreAnswer.NotOwned)]
+    [InlineData(false, null, StoreAnswer.Unavailable)]
+    public void S24703_pro_is_owned_when_either_of_the_stores_lists_has_it(bool licensed, bool? collected, StoreAnswer expected)
+    {
+        // Regression (owner, 2026-12-29: "i bought themia pro and it said themia pro is on in themia but it does not recognize it
+        // now"): Windows gave the app no add-on licence for a purchase the user's collection had.
+        Assert.Equal(expected, LicenseRules.Weigh(licensed, collected));
+    }
+
+    [Fact]
+    public void S24703_a_collection_that_cannot_be_read_keeps_the_grace()
+    {
+        var answer = LicenseRules.Weigh(licensed: false, collected: null);
+        Assert.Equal(LicenseBasis.OfflineGrace, LicenseRules.Decide(true, answer, Now.AddDays(-1), Now).Basis);
+    }
+
+    [Fact]
+    public void S24704_a_purchase_done_here_is_not_taken_back_by_a_list_that_lags()
+    {
+        foreach (var answer in Enum.GetValues<StoreAnswer>())
+        {
+            Assert.Equal(StoreAnswer.Owned, LicenseRules.Settle(answer, bought: true));
+            Assert.Equal(answer, LicenseRules.Settle(answer, bought: false));
+        }
+    }
+
+    [Fact]
+    public void S24705_the_thank_you_is_for_the_first_time_only()
+    {
+        Assert.True(LicenseRules.IsFirstPro(StoreAnswer.Owned, null));
+        Assert.False(LicenseRules.IsFirstPro(StoreAnswer.Owned, Now.AddDays(-30)));
+        Assert.False(LicenseRules.IsFirstPro(StoreAnswer.NotOwned, null));
+        Assert.False(LicenseRules.IsFirstPro(StoreAnswer.Unavailable, null));
+    }
+
     [Fact]
     public void S1066_offline_grace_carries_pro_for_seven_days()
     {

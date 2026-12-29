@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Microsoft.UI.Dispatching;
+using Themia.App.Interop;
 using Themia.App.Services.Accounts;
 using Themia.Core.Diagnostics;
 using Themia.Core.Licensing;
@@ -16,6 +17,9 @@ namespace Themia.App.Services.Licensing;
 /// identity (F5, a loose publish folder) never touches the Store and is unrestricted, labelled
 /// "Developer build" ([S-1064]). The tier itself comes from <see cref="LicenseRules.Decide"/>, so every
 /// rule is pinned by tests and this class only gathers the facts.
+/// </para>
+/// <para>
+/// [S-24703] Two lists are asked: the app's licence, and the user's collection, since the first can lack an add-on that was bought.
 /// </para>
 /// <para>
 /// Live: <see cref="Changed"/> fires (on the UI thread) after a refresh, a purchase, and whenever
@@ -35,6 +39,7 @@ internal sealed class LicenseService : IDisposable
     private Task? _refreshing;
     private StoreAnswer _answer = StoreAnswer.NotAsked;
     private DateTimeOffset? _confirmedPro;
+    private bool _bought;
     private bool _disposed;
 
     public LicenseService(bool packaged)
@@ -55,6 +60,9 @@ internal sealed class LicenseService : IDisposable
 
     /// <summary>Raised on the UI thread whenever <see cref="Status"/> may have changed.</summary>
     public event Action? Changed;
+
+    /// <summary>[S-24705] Raised on the UI thread, after <see cref="Changed"/>, when Pro is confirmed on this PC for the first time.</summary>
+    public event Action? TurnedPro;
 
     /// <summary>Ask the Store once at start, and listen for licence changes. Does nothing for a developer build.</summary>
     public void Start()
@@ -79,20 +87,22 @@ internal sealed class LicenseService : IDisposable
             return Task.CompletedTask;
         }
 
-        return _refreshing ??= RunRefreshAsync();
+        // One that ended before it could be kept (the Store threw at once) is over, not under way.
+        return _refreshing is { IsCompleted: false } running ? running : _refreshing = RunRefreshAsync();
+    }
+
+    /// <summary>[S-24706] The free limits are about to matter: a copy held to them asks again, so one bought in the Store app counts.</summary>
+    public void AskAgainWhileLimited()
+    {
+        if (Status.IsLimited)
+        {
+            _ = RefreshAsync();
+        }
     }
 
     private async Task RunRefreshAsync()
     {
-        try
-        {
-            var answer = await AskStoreAsync().ConfigureAwait(true);
-            Apply(answer);
-        }
-        finally
-        {
-            _refreshing = null;
-        }
+        Apply(await AskStoreAsync().ConfigureAwait(true));
     }
 
     /// <summary>
@@ -137,8 +147,17 @@ internal sealed class LicenseService : IDisposable
                 Log.Info(Scope, $"purchase ended {result.Status}");
             }
 
-            // Whatever happened, the Store is the judge: ask it rather than assume.
-            await RefreshAsync().ConfigureAwait(true);
+            // [S-24704] Done, or had already, is the Store's own word: Pro is on now. After anything else it is asked.
+            if (outcome is PurchaseOutcome.Purchased or PurchaseOutcome.AlreadyOwned)
+            {
+                _bought = true;
+                Apply(StoreAnswer.Owned);
+            }
+            else
+            {
+                await RefreshAsync().ConfigureAwait(true);
+            }
+
             return outcome;
         }
         catch (Exception ex)
@@ -159,7 +178,7 @@ internal sealed class LicenseService : IDisposable
         try
         {
             // [S-24699] Lists Windows made: the native build cannot hand it managed ones.
-            var result = await Context().GetStoreProductsAsync(Interop.WindowsStrings.Of("Durable"), Interop.WindowsStrings.Of(StoreIds.ProAddOn));
+            var result = await Context().GetStoreProductsAsync(WindowsStrings.Of("Durable"), WindowsStrings.Of(StoreIds.ProAddOn));
             if (result.ExtendedError is { } error)
             {
                 Log.Warn(Scope, "the Store did not list the Pro add-on", error);
@@ -229,9 +248,11 @@ internal sealed class LicenseService : IDisposable
             }
 
             var addOns = licence.AddOnLicenses.Values.Select(l => (l.SkuStoreId, l.IsActive)).ToList();
-            var owned = LicenseRules.OwnsAddOn(addOns, StoreIds.ProAddOn);
-            Log.Info(Scope, $"Store licence: app active {licence.IsActive}, {addOns.Count} add-on licence(s), Pro {(owned ? "owned" : "not owned")}");
-            return owned ? StoreAnswer.Owned : StoreAnswer.NotOwned;
+            var licensed = LicenseRules.OwnsAddOn(addOns, StoreIds.ProAddOn);
+            var collected = licensed ? true : await InCollectionAsync().ConfigureAwait(true);
+            var answer = LicenseRules.Weigh(licensed, collected);
+            Log.Info(Scope, $"Store licence: app active {licence.IsActive}, {addOns.Count} add-on licence(s), in the collection {collected?.ToString() ?? "unknown"}: Pro {answer}");
+            return answer;
         }
         catch (Exception ex)
         {
@@ -240,8 +261,31 @@ internal sealed class LicenseService : IDisposable
         }
     }
 
-    private void Apply(StoreAnswer answer)
+    /// <summary>[S-24703] Whether the user's Store collection holds Pro; null when the Store could not say.</summary>
+    private async Task<bool?> InCollectionAsync()
     {
+        try
+        {
+            var result = await Context().GetUserCollectionAsync(WindowsStrings.Of("Durable"));
+            if (result.ExtendedError is { } error)
+            {
+                Log.Warn(Scope, "the Store did not give the user's collection", error);
+                return null;
+            }
+
+            return result.Products.TryGetValue(StoreIds.ProAddOn, out var product) && product.IsInUserCollection;
+        }
+        catch (Exception ex)
+        {
+            Log.Warn(Scope, "could not read the user's collection", ex);
+            return null;
+        }
+    }
+
+    private void Apply(StoreAnswer said)
+    {
+        var answer = LicenseRules.Settle(said, _bought);
+        var first = LicenseRules.IsFirstPro(answer, _confirmedPro);
         _answer = answer;
         var now = DateTimeOffset.UtcNow;
 
@@ -264,14 +308,18 @@ internal sealed class LicenseService : IDisposable
             Log.Info(Scope, $"licence is now {Status.Tier} ({Status.Basis})");
         }
 
-        Raise();
+        Raise(Changed);
+        if (first)
+        {
+            Raise(TurnedPro);
+        }
     }
 
-    private void Raise()
+    private static void Raise(Action? listeners)
     {
         try
         {
-            Changed?.Invoke();
+            listeners?.Invoke();
         }
         catch (Exception ex)
         {

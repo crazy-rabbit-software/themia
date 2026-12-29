@@ -510,6 +510,7 @@ internal sealed partial class AppHost
         if (enabled)
         {
             EndPeeks();
+            License.AskAgainWhileLimited();
         }
 
         EditModeChanged?.Invoke(enabled);

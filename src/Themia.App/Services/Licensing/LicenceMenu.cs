@@ -28,6 +28,12 @@ internal sealed class LicenceMenu
     /// <summary>Raised on the UI thread when what the menu shows of the licence changed (the price came).</summary>
     public event Action? Changed;
 
+    /// <summary>[S-24705] A purchase from the page ended with Pro: its window, whose page shows it and thanks.</summary>
+    public event Action<nint>? Bought;
+
+    /// <summary>[S-24705] The page itself is asking the Store (Upgrade, Restore purchases): it shows Pro turning on, no notice has to.</summary>
+    public bool Asking => _outcomes.Busy(SettingsMenu.Keys.ProUpgrade) || _outcomes.Busy(SettingsMenu.Keys.ProRestore);
+
     public LicenseStatus Status => _license.Status;
 
     public bool CanPurchase => _license.CanPurchase;
@@ -38,9 +44,10 @@ internal sealed class LicenceMenu
     /// <summary>[S-3573] Why the last create was refused, set by the refusal's "See plans"; said until the last menu closes.</summary>
     public string? Refusal { get; set; }
 
-    /// <summary>A settings menu opened: the price is asked for, once.</summary>
+    /// <summary>A settings menu opened: the price is asked for, once; [S-24706] a copy held to the limits asks for its licence again.</summary>
     public void Opened()
     {
+        _license.AskAgainWhileLimited();
         if (_priceAsked || !_license.CanPurchase)
         {
             return;
@@ -60,7 +67,7 @@ internal sealed class LicenceMenu
     /// </summary>
     public async void Purchase(nint owner)
     {
-        if (_outcomes.Busy(SettingsMenu.Keys.ProUpgrade) || _outcomes.Busy(SettingsMenu.Keys.ProRestore))
+        if (Asking)
         {
             return;
         }
@@ -71,6 +78,10 @@ internal sealed class LicenceMenu
             var outcome = await _license.PurchaseProAsync(owner).ConfigureAwait(true);
             var failed = outcome is not (PurchaseOutcome.Purchased or PurchaseOutcome.AlreadyOwned or PurchaseOutcome.Cancelled);
             _outcomes.Say(SettingsMenu.Keys.ProUpgrade, new MenuOutcome(LicenseText.Purchase(outcome), Failed: failed));
+            if (outcome is PurchaseOutcome.Purchased or PurchaseOutcome.AlreadyOwned)
+            {
+                Bought?.Invoke(owner);
+            }
         }
         catch (Exception ex)
         {
@@ -83,7 +94,7 @@ internal sealed class LicenceMenu
     /// <summary>[S-3572] Ask the Store again; what this copy is then stands under Restore purchases.</summary>
     public async void Restore()
     {
-        if (_outcomes.Busy(SettingsMenu.Keys.ProUpgrade) || _outcomes.Busy(SettingsMenu.Keys.ProRestore))
+        if (Asking)
         {
             return;
         }

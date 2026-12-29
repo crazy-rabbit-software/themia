@@ -32,6 +32,9 @@ internal sealed partial class AppHost
         }
 
         Log.Info("license", $"refused to create {widgets} widget(s), {views} view(s): free tier holds {usage.Widgets} widgets, {usage.Views} views");
+
+        // [S-24706] Bought meanwhile, in the Store app: the next try is let through.
+        License.AskAgainWhileLimited();
         var refusal = LicenseText.Refusal(usage, widgets, views);
         Notices.Show(new Themia.Core.Shell.Notice(Themia.Core.Shell.NoticeKind.Warning, Str.Shell_License_PlanLimit.Text())
         {
@@ -56,6 +59,37 @@ internal sealed partial class AppHost
 
         LicenceMenu.Refusal = refusal;
         surface.RequestSettings(Themia.Core.Settings.SettingsMenu.Keys.Pro);
+    }
+
+    /// <summary>
+    /// [S-24705] Pro was bought from <paramref name="owner"/>'s Licence tab: the page stands open at it again, whatever the Store's
+    /// dialog closed, so what the user comes back to is Pro, the thank-you and the confetti.
+    /// </summary>
+    private void OnProBought(nint owner)
+    {
+        if ((_windows.FirstOrDefault(w => w.IsAlive && w.Hwnd == owner) ?? _windows.FirstOrDefault()) is { } surface)
+        {
+            surface.RequestSettings(Themia.Core.Settings.SettingsMenu.Keys.Pro);
+        }
+    }
+
+    /// <summary>
+    /// [S-24705] Pro confirmed on this PC for the first time. The page that asked shows it; found any other way (bought in the Store
+    /// app, a PC the user is new on), a notice thanks, once, and leads to the page.
+    /// </summary>
+    private void OnTurnedPro()
+    {
+        if (LicenceMenu.Asking)
+        {
+            return;
+        }
+
+        Notices.Show(new Themia.Core.Shell.Notice(Themia.Core.Shell.NoticeKind.Success, LicenseText.Purchase(PurchaseOutcome.Purchased))
+        {
+            Message = LicenseText.Thanks(),
+            Key = "license",
+            Action = new Themia.Core.Shell.NoticeAction(Str.Shell_License_Tab.Text(), () => (SurfaceUnderCursor() ?? _windows.FirstOrDefault())?.RequestSettings(Themia.Core.Settings.SettingsMenu.Keys.Pro)),
+        });
     }
 
     /// <summary>[S-1065] The paste gate: what the paste adds once a cut's original is gone.</summary>

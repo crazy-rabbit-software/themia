@@ -26,8 +26,8 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   register one with a message file, and Themia ships none; `EventLogSink` already writes under the
   unregistered source (Application log, "description cannot be found" preamble) and is best-effort.
 - **[S-1063]** `LicenseService` (one, owned by the host) asks `StoreContext.GetAppLicenseAsync` at
-  start for the durable **Pro** add-on (`StoreIds.ProAddOn`, a marked placeholder until Partner
-  Center issues the id), single-flight; re-asks on `OfflineLicensesChanged`, after a purchase and on
+  start for the durable **Pro** add-on (`StoreIds.ProAddOn`), single-flight; re-asks on `OfflineLicensesChanged`, after a purchase
+  that was not done ([S-24704]), while limited ([S-24706]) and on
   "Restore purchases". Purchases use `RequestPurchaseAsync`, with the window of the display whose ⚙
   asked handed to the Store through `IInitializeWithWindow` ([S-3572]). `Changed` fires on the UI thread. Without package identity
   the Store is never touched.
@@ -87,6 +87,17 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   no released build up to 2.0.0 showed a price. Test `StoreCallTests.S24699_`.
 - **[S-1067]** Add-on ownership: an active licence whose SKU id is `<productId>/<sku>`. A product id
   that is not 12 upper-case letters/digits (the placeholder) is never owned and is not offered.
+- **[S-24703]** **Two of the Store's lists say whether Pro is owned** (owner, 2026-12-29: "i bought themia pro and it said themia pro is on in
+  themia but it does not recognize it now"): the app's licence (`GetAppLicenseAsync`, [S-1067]) and, where that lacks it, the user's
+  collection (`GetUserCollectionAsync`). Windows had no add-on licence for a purchase the collection held. Either with it is "owned"; only both
+  without it is "not owned"; a collection that cannot be read is no answer ([S-1066]). Tests `LicensingTests.S24703_`.
+- **[S-24704]** **A purchase that ended done is believed at once**: Pro is on, its grace record written, and no list that lags behind takes it
+  back until the next start. So is "already purchased". Tests `LicensingTests.S24704_`.
+- **[S-24705]** **Buying is thanked for** (owner, 2026-12-29: "as soon as i buy it and come back to the app it should show the animation and a thank
+  you message and properly update"): after the Store's dialog the Licence tab stands open on that display, on Pro, with its thank-you
+  ([S-23622]) and confetti ([S-23623]). Pro first confirmed on this PC any other way (bought in the Store app, a new PC) says it in a notice,
+  once, whose button opens the tab; no later start does. Tests `LicensingTests.S24705_`.
+- **[S-24706]** **A copy held to the free limits asks again** as edit mode or the settings open and as a widget or a view is refused.
 - **[S-1069]** The grace record is `%LOCALAPPDATA%\Themia 2\license.dat`, `themia-license:v1:<unix
   seconds>` sealed with DPAPI (current user), written atomically on "owned", deleted on "not owned",
   untouched when the Store is unreachable. Absent, unreadable, plain text or malformed: no grace.

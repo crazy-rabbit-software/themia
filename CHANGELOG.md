@@ -17,6 +17,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Fixed
 
+- Themia Pro is on as soon as you buy it, with a thank you, and stays on. Before, a purchase could go through and Themia still held you to the free limits.
 - The Upgrade button shows the price of Themia Pro.
 - The name of the free version in Settings is in your language.
 - Filipino: currencies, countries and other names that were still in English are translated.
