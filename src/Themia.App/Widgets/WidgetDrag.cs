@@ -232,7 +232,7 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
 
     private DropEffect Over(string folder, DropEffect forced, bool rest)
     {
-        var keys = SurfaceDrops.KeysFor(forced, Keys);
+        var keys = SurfaceDrops.Hovering(SurfaceDrops.KeysFor(forced, Keys), RightButton);
         var allowed = forced == DropEffect.None ? Allowed : Allowed & forced;
 
         if (allowed == DropEffect.None || Handed(rest) == 0)
@@ -279,16 +279,14 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
     {
         // Hover at this exact spot first: a drop without the hover before it is not something a shell
         // target is promised to handle, and a target that answers None would refuse the drop anyway.
-        var answer = Over(folder, forced, rest);
-        if (answer == DropEffect.None || _forward.IsNull)
+        if (Over(folder, forced, rest) == DropEffect.None || _forward.IsNull)
         {
             EndForward();
             return DropEffect.None;
         }
 
-        // [S-24783] The target acts on the keys and effects of its last hover, so it hovers once more with what it is dropped with.
-        var (keys, allowed) = SurfaceDrops.Settled(answer, SurfaceDrops.KeysFor(forced, Keys), forced == DropEffect.None ? Allowed : Allowed & forced);
-        _ = DragDropInterop.TargetOver(_forward.Pointer, keys, ScreenX, ScreenY, allowed);
+        var keys = SurfaceDrops.KeysFor(forced, Keys);
+        var allowed = forced == DropEffect.None ? Allowed : Allowed & forced;
         var target = _forward.Detach();
         _forwardFolder = null;
 

@@ -10,12 +10,13 @@ namespace Themia.Core.Tests;
 public sealed class SurfaceDropTests
 {
     [Theory]
-    [InlineData(DropEffect.Move, SurfaceDrops.KeyLeftButton, SurfaceDrops.KeyLeftButton | SurfaceDrops.KeyShift, DropEffect.Move)]
-    [InlineData(DropEffect.Copy, 0u, SurfaceDrops.KeyControl, DropEffect.Copy)]
-    [InlineData(DropEffect.Link, SurfaceDrops.KeyLeftButton | SurfaceDrops.KeyAlt, SurfaceDrops.KeyLeftButton | SurfaceDrops.KeyControl | SurfaceDrops.KeyShift, DropEffect.Link)]
-    [InlineData(DropEffect.Move, SurfaceDrops.KeyRightButton, SurfaceDrops.KeyRightButton, DropEffect.Copy | DropEffect.Move | DropEffect.Link)]
-    public void S24783_a_left_drop_leaves_windows_nothing_to_ask_a_right_one_keeps_its_menu(DropEffect answer, uint keys, uint dropped, DropEffect allowed)
-        => Assert.Equal((dropped, allowed), SurfaceDrops.Settled(answer, keys, DropEffect.Copy | DropEffect.Move | DropEffect.Link));
+    [InlineData(0u, false, SurfaceDrops.KeyLeftButton)]
+    [InlineData(SurfaceDrops.KeyControl, false, SurfaceDrops.KeyControl | SurfaceDrops.KeyLeftButton)]
+    [InlineData(0u, true, SurfaceDrops.KeyRightButton)]
+    [InlineData(SurfaceDrops.KeyLeftButton, false, SurfaceDrops.KeyLeftButton)]
+    [InlineData(SurfaceDrops.KeyRightButton, true, SurfaceDrops.KeyRightButton)]
+    public void S24783_the_last_hover_before_a_drop_still_holds_the_button_the_drag_was_made_with(uint keys, bool rightButton, uint hovered)
+        => Assert.Equal(hovered, SurfaceDrops.Hovering(keys, rightButton));
 
     // ---- routing ([S-1020]) ---------------------------------------------------------------------
 
