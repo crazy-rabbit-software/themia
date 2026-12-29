@@ -222,8 +222,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   about as well"): **General** ([S-2315]), **Licence** ([S-3570], [S-23620]) and **About** ([S-3580]). A tab of one
   subject shows its rows directly; the General tab heads its groups. The strip fits the flyout's 580.
 - **[S-24374]** **The language is the General tab's first setting, and Data its last section** (owner, 2026-12-26, WR-235: "in general the language
-  should be the first setting", "data should be moved into the general tab again"): the app's own rows, then under **Data** the note that Themia
-  collects nothing ([S-24269]), the settings file ([S-3575]) and Uninstall Themia ([S-3582]). Tests `SettingsMenuTests.S24374_`.
+  should be the first setting", "data should be moved into the general tab again"): the app's own rows, then under **Data** the settings file ([S-3575]) and Uninstall Themia ([S-3582]). Tests `SettingsMenuTests.S24374_`.
 - **[S-24375]** **Versions and Data sources are folded in About** (owner, 2026-12-26, WR-235: "data sources should be behind an expand panel, move
   the versions over to about as well, hide them behind an expand panel as well"): the About tab's last two cards, each the page's own expander
   ([S-2302]), closed when the tab opens and remembered nowhere. What stands in a closed card is not laid out: opening is what builds it, so the
@@ -2221,12 +2220,9 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   settings** ([S-495]..[S-498]), each a card with its button (Export, Import) at its end, no line for the file itself
   (owner, 2026-12-25: "open config file should be removed"); Export says what a file holds and what not ("Views, widgets and preferences, not accounts or
   notes.", owner, 2026-12-25: "for exporting settings it should mention what gets exported"), then **Reset all settings…** ([S-892]). Each one's outcome stands under it.
-- **[S-24269]** **The Data section begins by saying what Themia sends us: nothing** (owner, 2026-12-26: "in the data tab add a disclaimer about that
-  that we never collect usage data or send any kind of data back to us. all data stays local"; newer than [S-20313]'s "no text only
-  explains", which holds for every other line): one quiet note, "Themia never collects usage data and never sends any data to us. Everything
-  stays on this PC. Widgets that show online content, such as weather, stocks or your calendar, ask those services directly." It has to be true:
-  no request of Themia's goes to a Lometics address (`DataNoteTests.S24269_` reads the source for one). The one page of ours it opens by itself
-  is the goodbye survey, in the browser, after an uninstall ([S-1554]), so the Uninstall row says that under its words.
+- **[S-24269]** **Themia sends us nothing**: no request of its goes to a Lometics address (`NothingSentTests.S24269_` reads the source for
+  one). The settings do not say it (owner, 2026-12-29: "dont show in the app settings"). The one page of ours it opens
+  by itself is the goodbye survey, in the browser, after an uninstall ([S-1554]), so the Uninstall row says that under its words.
 - **[S-3576]** Export and Import open Windows' Save and Open dialogs (`Microsoft.Windows.Storage.Pickers`,
   a window id) owned by the window of the display whose ⚙ it is. While one is up the file's lines
   (Export, Import, Reset) are greyed. ⚙ stays open at the General tab, and how it went stands under

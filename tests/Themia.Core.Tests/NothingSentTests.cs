@@ -1,16 +1,14 @@
 using System.Text.RegularExpressions;
-using Themia.Core.Localization;
-using Themia.Core.Settings;
 using Themia.Tests;
 using Xunit;
 
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// [S-24269] The Data section promises that Themia sends nothing to Lometics. This keeps the promise true: an address of ours
+/// [S-24269] Themia sends nothing to Lometics. This keeps it true: an address of ours
 /// in the source is a page the user opens, each named here, and never one Themia asks by itself.
 /// </summary>
-public sealed partial class DataNoteTests
+public sealed partial class NothingSentTests
 {
     /// <summary>Where an address of ours may stand, and why it is no request.</summary>
     private static readonly string[] Allowed =
@@ -35,13 +33,5 @@ public sealed partial class DataNoteTests
             .Order(StringComparer.Ordinal);
 
         Assert.Equal(Allowed, found);
-    }
-
-    [Fact]
-    public void S24269_the_note_says_both_halves()
-    {
-        var note = Str.SettingsMenu_DataLocal.Text();
-        Assert.Contains("never sends any data to us", note, StringComparison.Ordinal);
-        Assert.Contains("ask those services directly", note, StringComparison.Ordinal);
     }
 }
