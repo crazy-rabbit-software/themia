@@ -48,6 +48,18 @@ public static class DisplayIdentity
     }
 
     /// <summary>
+    /// [S-24763] The model a device path names (<c>del40f6</c> of <c>\\?\display#del40f6#…</c>). Null for an ordinal, and for
+    /// Windows' name for a monitor that says nothing of itself, which is every such monitor's.
+    /// </summary>
+    public static string? Model(string id)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+
+        var parts = id.Split('#');
+        return parts.Length > 2 && parts[0] == DevicePathPrefix + "display" && parts[1] is { Length: > 0 } model && model != "default_monitor" ? model : null;
+    }
+
+    /// <summary>
     /// [S-843] The ids of one enumeration, no two alike: when monitors report the same device path,
     /// the first keeps it and every later one falls back to its own GDI name, unresolved. Without
     /// this the display pass keeps one of them and the other screen shows no widgets at all (classic
@@ -90,15 +102,22 @@ public sealed record DisplayPass(
 public static class DisplayPlan
 {
     /// <summary>
-    /// Drop repeated ids, keeping the first. Two monitors reporting one id would otherwise share a
-    /// surface slot, and one of them would silently show nothing.
+    /// [S-24761] Whether a surface can stand on this display: it has an extent. A driver mid-change reports one of no size
+    /// for a moment; a surface over it would never settle ([S-854]), and hold up what waits for all of them.
+    /// </summary>
+    public static bool IsUsable(DisplayInfo display)
+        => display.Bounds is { Width: > 0, Height: > 0 } && double.IsFinite(display.Bounds.Width) && double.IsFinite(display.Bounds.Height);
+
+    /// <summary>
+    /// The usable displays ([S-24761]), repeated ids dropped, keeping the first. Two monitors reporting one id would
+    /// otherwise share a surface slot, and one of them would silently show nothing.
     /// </summary>
     public static List<DisplayInfo> Distinct(IReadOnlyList<DisplayInfo> connected)
     {
         ArgumentNullException.ThrowIfNull(connected);
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        return [.. connected.Where(d => !string.IsNullOrEmpty(d.Id) && seen.Add(d.Id))];
+        return [.. connected.Where(d => !string.IsNullOrEmpty(d.Id) && IsUsable(d) && seen.Add(d.Id))];
     }
 
     /// <summary>
@@ -143,7 +162,7 @@ public static class DisplayPlan
         ArgumentNullException.ThrowIfNull(surfaces);
         ArgumentNullException.ThrowIfNull(connected);
 
-        if (connected.Count == 0)
+        if (Distinct(connected).Count == 0)
         {
             // [S-846] An empty enumeration is a display driver mid-change, not a desk with no screens.
             // Building nothing and closing nothing leaves it to the next display message.
@@ -249,16 +268,27 @@ public static class DisplayPlan
     /// entry moves nothing, so a panel that answered with its ordinal for a moment while waking (and
     /// was never given a view, see <see cref="ViewKeys"/>) keeps its own settings.
     /// </para>
+    /// <para>
+    /// [S-24762] Windows deals the ordinals again: with no surface under it, what is stored under the ordinal was another
+    /// display's (a remote session's, a virtual one's), and a panel with settings of its own keeps them.
+    /// </para>
     /// </summary>
+    /// <param name="surfaceIds">The ids the live surfaces run under.</param>
     /// <returns>Whether anything moved, i.e. whether the state needs saving.</returns>
-    public static bool AdoptResolvedIds(AppState state, IReadOnlyList<DisplayRekey> rekeys)
+    public static bool AdoptResolvedIds(AppState state, IReadOnlyList<DisplayRekey> rekeys, IReadOnlyCollection<string> surfaceIds)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(rekeys);
+        ArgumentNullException.ThrowIfNull(surfaceIds);
 
         var changed = false;
         foreach (var (from, to) in rekeys)
         {
+            if (!surfaceIds.Contains(from) && HasSettings(state, to))
+            {
+                continue;
+            }
+
             changed |= Move(state.MonitorViews, from, to);
             changed |= Move(state.MonitorScales, from, to);
             changed |= Move(state.ViewBars, from, to);
@@ -275,6 +305,75 @@ public static class DisplayPlan
         }
 
         return changed;
+    }
+
+    /// <summary>
+    /// [S-24763] A monitor plugged into another connector (another port, a dock) reports another device path. One nothing is
+    /// stored for takes the settings of the monitor of its model that is not connected now: its view, switch, scale and
+    /// view bar. They stay under the old path too, so either connector keeps its own from here on. Where several monitors of
+    /// the model are away and their settings differ, none is taken: it is a new display ([S-847]).
+    /// </summary>
+    /// <returns>Whether anything was taken, i.e. whether the state needs saving.</returns>
+    public static bool AdoptOtherConnector(AppState state, IReadOnlyList<DisplayInfo> connected)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(connected);
+
+        var here = connected.Select(d => d.Id).ToHashSet(StringComparer.Ordinal);
+        var changed = false;
+        foreach (var display in Distinct(connected))
+        {
+            if (!display.IdResolved || HasSettings(state, display.Id) || DisplayIdentity.Model(display.Id) is not { } model)
+            {
+                continue;
+            }
+
+            var away = state.MonitorViews.Keys.Concat(state.MonitorScales.Keys).Concat(state.ViewBars.Keys).Concat(state.DisabledMonitors)
+                .Where(id => !here.Contains(id) && DisplayIdentity.Model(id) == model)
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+            if (away.Count == 0 || !away.TrueForAll(id => SameSettings(state, away[0], id)))
+            {
+                continue;
+            }
+
+            Copy(state, away[0], display.Id);
+            changed = true;
+        }
+
+        return changed;
+    }
+
+    private static bool HasSettings(AppState state, string id)
+        => state.MonitorViews.ContainsKey(id) || state.MonitorScales.ContainsKey(id) || state.ViewBars.ContainsKey(id) || state.DisabledMonitors.Contains(id);
+
+    private static bool SameSettings(AppState state, string one, string other)
+        => state.MonitorViews.GetValueOrDefault(one) == state.MonitorViews.GetValueOrDefault(other)
+            && state.MonitorScales.GetValueOrDefault(one, 1).Equals(state.MonitorScales.GetValueOrDefault(other, 1))
+            && state.DisabledMonitors.Contains(one) == state.DisabledMonitors.Contains(other)
+            && (state.ViewBars.GetValueOrDefault(one) ?? new()).Same(state.ViewBars.GetValueOrDefault(other) ?? new());
+
+    private static void Copy(AppState state, string from, string to)
+    {
+        if (state.MonitorViews.TryGetValue(from, out var view))
+        {
+            state.MonitorViews[to] = view;
+        }
+
+        if (state.MonitorScales.TryGetValue(from, out var scale))
+        {
+            state.MonitorScales[to] = scale;
+        }
+
+        if (state.ViewBars.TryGetValue(from, out var bar))
+        {
+            state.ViewBars[to] = bar.Clone();
+        }
+
+        if (state.DisabledMonitors.Contains(from))
+        {
+            state.DisabledMonitors.Add(to);
+        }
     }
 
     /// <summary>

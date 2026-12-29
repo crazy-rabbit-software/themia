@@ -339,6 +339,12 @@ internal sealed partial class AppHost : IDisposable
         // lands during startup (autostart at logon, before Explorer has docked the taskbar) is heard.
         _command.DisplaysChanged += RequestDisplayPass;
 
+        // [S-24765] What brings a display back without always saying so: a wake, an unlock, the screens lit again.
+        _command.Resumed += RequestDisplayPass;
+        _command.SessionUnlocked += RequestDisplayPass;
+        _command.DisplaysLit += OnDisplaysLitForPass;
+        _command.DevicesChanged += OnDevicesChanged;
+
         // [S-1011] The session unlock replays the unlock intro on every display.
         StartMotion();
 

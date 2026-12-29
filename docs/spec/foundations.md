@@ -934,7 +934,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   display) keeps it. When the path appears, the same pass re-keys the fallback to the real id before
   planning (`DisplayPlan.Rekeys` / `AdoptResolvedIds` / `SurfaceRekeys`): whatever is stored under the
   ordinal (view, on/off, scale, view bar) moves to the path, replacing the path's own entry (it is what
-  the screen showed), an ordinal with nothing stored moves nothing, and the surface is re-keyed in
+  the screen showed; where no surface ran under the ordinal, [S-24762]), an ordinal with nothing stored moves nothing, and the surface is re-keyed in
   place, so the screen keeps its view and its widgets are not restarted. Monitors that report one
   device path in one enumeration (`DisplayIdentity.Separate`): the first keeps it, every later one
   falls back to its own GDI name the same way, logged, so each screen keeps a surface and its widgets
@@ -1032,6 +1032,26 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   tinted). **Needs a live check** on the owner's two displays: the real work areas, a real drag over the left and the
   right taskbar on each display (the part behind it clipped, the card grabbed back by what shows), a placement on each,
   a view shown on the other display, a taskbar moved or set to auto-hide.
+- **[S-24760]** `--check display-changes <out.txt> [--seed n]` runs the real display pass over displays it says Windows reports (`Monitors.StandIn`):
+  thirteen resolutions from 640 × 480 to 7680 × 4320, upright and very wide; a display unplugged and back, renumbered, the primary one, on another
+  connector, without its path, of no size; none reported; a remote session's alone; a widget held, one selected, a placement, the gallery open; a window
+  lost; then forty changes in any order from the seed. After each: one surface over every display, every card on its cells and in sight, every surface
+  settled; after all of it what was shown at the start, and nothing stored. **Needs a live check**: a real cable, a real scale change, a sleep.
+- **[S-24761]** **A display of no size gets no surface** (`DisplayPlan.IsUsable`): a driver mid-change reports one for a moment; its surface would never
+  settle and so hold up what waits for all of them ([S-854]). Only such ones reported is [S-846]: nothing closed, nothing built.
+- **[S-24762]** **A panel keeps its own settings over those of a display that had its number**: what is stored under an ordinal moves to the path
+  ([S-843]) where a live surface ran under it, or the path has nothing of its own. Otherwise it was another display's (a virtual or remote one's) and stays.
+- **[S-24763]** **A monitor on another connector looks as it did** (`DisplayPlan.AdoptOtherConnector`): a device path names a panel *on its connector*, so
+  another port or a dock is another id. An id with nothing stored takes a copy of the view, switch, scale and view bar of the monitor of its model
+  (`DisplayIdentity.Model`) that is not connected; the old id keeps its own. Several away whose settings differ, a model that is connected, or Windows'
+  `default_monitor`: a new display ([S-847]). No undo step ([S-887]).
+- **[S-24764]** **Nothing stays selected out of sight**: when a pass ends with no surface showing the selection's view, the selection goes (Delete would
+  take away widgets nobody sees); a surface closed clears the desktop's icons' too.
+- **[S-24765]** A pass is also requested when the PC resumes, the session is unlocked and the screens are lit, and, while a display runs without its path
+  ([S-843]), when Windows' devices change (`DBT_DEVNODES_CHANGED`): a panel awake at last is found by its path, not left under its ordinal.
+- **[S-24766]** **One surface's failure stays its own**: closing, changing and placing a surface are each guarded and logged in a pass; one that failed
+  half-made or half-closed is dropped and its window closed, and the next pass builds it anew. A window that is gone is not closed again: one whose HWND was destroyed under XAML would end the app (an access violation; seen with a raw `DestroyWindow`, which the check does not repeat, as XAML cannot exit after it).
+- **[S-24767]** **What the pointer holds is given up when its display's bounds or work area change** ([S-24581]): it goes back where it was, nothing stored.
 - **[S-19100]** **The layout begins at the corner of the display's visible desktop** (owner, 2026-12-12: "fix it so
   that the layout is only for the area that is actually visible on the display. without the sidebar included. right now
   on both sides there has to be a space beacause the layout is tacked on the whole screen although it should be tacked on

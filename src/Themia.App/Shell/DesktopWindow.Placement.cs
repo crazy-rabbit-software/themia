@@ -115,6 +115,12 @@ internal sealed partial class DesktopWindow
         }
 
         var moved = next.Info.Bounds != _monitor.Info.Bounds;
+        if (moved || next.Info.WorkArea != _monitor.Info.WorkArea)
+        {
+            // [S-24767] What is held was aimed on the display as it was: its cells are others now.
+            LetGoOfPointer("its display changes");
+        }
+
         _monitor = next;
         _window.Title = $"Themia ({next.GdiName})";
 
@@ -245,6 +251,29 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        try
+        {
+            TakeDown();
+        }
+        finally
+        {
+            // [S-24766] The window goes whatever the rest threw, and only while there is one: closing a XAML window whose
+            // HWND was destroyed under it is an access violation, which nothing catches.
+            if (Win32.IsWindow(_hwnd))
+            {
+                _window.Close();
+            }
+        }
+    }
+
+#if DEBUG
+    /// <summary>[S-24766] Debug checks only: the window goes under the surface, which hears nothing of it.</summary>
+    internal void LoseWindowForCheck() => _window.Close();
+#endif
+
+    /// <summary>What <see cref="CloseSurface"/> lets go before the window itself.</summary>
+    private void TakeDown()
+    {
         // [S-24581] While the surface still stands: what the pointer holds here goes back, and no display waits for its release.
         LetGoOfPointer("its surface closes");
         _closed = true;
@@ -308,6 +337,5 @@ internal sealed partial class DesktopWindow
 
         _cards.Clear();
         DropGround();
-        _window.Close();
     }
 }

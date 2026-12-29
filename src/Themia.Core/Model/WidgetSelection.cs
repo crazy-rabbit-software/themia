@@ -178,6 +178,17 @@ public sealed class WidgetSelection
 
         return removed > 0;
     }
+
+    /// <summary>
+    /// [S-24764] Drop a selection whose view no display shows any more (its display is gone): Delete or a move would act on
+    /// widgets nobody sees. Returns whether anything changed.
+    /// </summary>
+    public bool KeepShown(IEnumerable<string> shownViews)
+    {
+        ArgumentNullException.ThrowIfNull(shownViews);
+
+        return ViewId is { } view && !shownViews.Contains(view, StringComparer.Ordinal) && Clear();
+    }
 }
 
 /// <summary>

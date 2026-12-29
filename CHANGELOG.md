@@ -9,6 +9,15 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+### Fixed
+
+- A monitor plugged into another port or a dock shows the view, scale and view bar it had.
+- A monitor keeps its own view after a remote session or a virtual display used its number.
+- A monitor slow to wake gets its own view back as soon as Windows knows it again.
+- Delete no longer removes selected widgets of a monitor that was unplugged.
+- A widget you hold while the resolution or the taskbar changes goes back to its place, instead of being drawn beside it.
+- One monitor that fails, or reports no size while it starts, no longer holds up the others.
+
 ## [2.1.0] - 2026-12-29
 
 Bring your settings over from Themia 1.

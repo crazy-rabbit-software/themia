@@ -102,6 +102,20 @@ public sealed class MultiSelectPlacementTests
         Assert.True(selection.IsEmpty);
     }
 
+    [Fact]
+    public void S24764_a_selection_goes_with_the_last_display_that_shows_its_view()
+    {
+        var selection = new WidgetSelection();
+        selection.Replace("v", ["a", "b"]);
+
+        Assert.False(selection.KeepShown(["other", "v"]));
+        Assert.Equal(["a", "b"], selection.Ids);
+
+        Assert.True(selection.KeepShown(["other"]));
+        Assert.True(selection.IsEmpty);
+        Assert.False(selection.KeepShown([]));
+    }
+
     // ---- [S-1581] / [S-1582] rubber band and Ctrl+A -----------------------------------------------
 
     [Fact]

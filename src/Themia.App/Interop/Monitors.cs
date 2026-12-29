@@ -95,12 +95,23 @@ internal static unsafe class Monitors
     private static List<MonitorTarget>? _collecting;
     private static Dictionary<string, DisplayDescriptor> _described = [];
 
+#if DEBUG
+    /// <summary>[S-24760] Debug checks only: the displays Windows is taken to report (none: a driver mid-change). Null: the real ones.</summary>
+    internal static Func<List<MonitorTarget>>? StandIn { get; set; }
+#endif
+
     /// <summary>
     /// All displays, primary first. Returns an empty list rather than throwing: a transient failure
     /// during a display change must not take the process down.
     /// </summary>
     public static List<MonitorTarget> All()
     {
+#if DEBUG
+        if (StandIn is { } standIn)
+        {
+            return standIn();
+        }
+#endif
         lock (Gate)
         {
             _collecting = [];

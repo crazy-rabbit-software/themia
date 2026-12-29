@@ -56,6 +56,15 @@ public sealed class ViewBarSettings
     /// </summary>
     public List<string> VisibleViews { get; set; } = [];
 
+    /// <summary>[S-24763] Whether <paramref name="other"/> is set up the same.</summary>
+    public bool Same(ViewBarSettings other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return (Anchor, Size, Type, Labels, Hidden) == (other.Anchor, other.Size, other.Type, other.Labels, other.Hidden)
+            && VisibleViews.ToHashSet(StringComparer.Ordinal).SetEquals(other.VisibleViews);
+    }
+
     public ViewBarSettings Clone() => new()
     {
         Anchor = Anchor,

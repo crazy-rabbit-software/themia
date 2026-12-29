@@ -44,6 +44,7 @@ internal sealed unsafe class CommandWindow : IDisposable
     private const uint WmDeviceChange = 0x0219;
     private const nint PbtResumeSuspend = 0x0007;
     private const nint PbtResumeAutomatic = 0x0012;
+    private const nint DbtDevNodesChanged = 0x0007;
     private const nint DbtDeviceArrival = 0x8000;
     private const nint DbtDeviceRemoveComplete = 0x8004;
 
@@ -127,6 +128,9 @@ internal sealed unsafe class CommandWindow : IDisposable
     /// <c>WM_DEVICECHANGE</c> (DBT_DEVICEARRIVAL / DBT_DEVICEREMOVECOMPLETE) to every top-level window. UI thread.
     /// </summary>
     public event Action? VolumesChanged;
+
+    /// <summary>[S-24765] Windows' tree of devices changed (<c>WM_DEVICECHANGE</c>, DBT_DEVNODES_CHANGED): a monitor may say its path now. UI thread.</summary>
+    public event Action? DevicesChanged;
 
     /// <summary>[S-1389] [S-4863] The shell said the Recycle Bin changed (an item in or out, emptied). UI thread.</summary>
     public event Action? RecycleBinChanged;
@@ -387,6 +391,10 @@ internal sealed unsafe class CommandWindow : IDisposable
                 if (msg == WmDeviceChange && wParam is DbtDeviceArrival or DbtDeviceRemoveComplete)
                 {
                     self.VolumesChanged?.Invoke();
+                }
+                else if (msg == WmDeviceChange && wParam == DbtDevNodesChanged)
+                {
+                    self.DevicesChanged?.Invoke();
                 }
                 else if (msg == WmTimeChange)
                 {

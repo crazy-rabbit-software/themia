@@ -86,6 +86,8 @@ Themia.exe --check displays <outDir>   # one view on two stand-in displays, the 
            # taskbars, placement at the far edges, a widget dragged over each taskbar staying there (the visible minimum kept),
            # a view shown on the other display with nothing stored moved; then a view on a coarser and a finer display: scaled with
            # nothing stored, a widget dropped there where it was let go and no other stored box changed, one undo; a taskbar that comes on a display of the view's own grid; a calendar dragged steadily over a 4K one with a dock and a taskbar; PASS or FAIL [S-855] [S-24500] [S-24502] [S-19100] [S-19104] [S-20898]
+Themia.exe --check display-changes <out.txt> [--seed n]   # the real display pass over displays that change: resolutions, unplugged and back, renumbered,
+           # another connector, no path, none, with a widget held or selected or the gallery open, then a storm from the seed; PASS or FAIL [S-24760]
 Themia.exe --render scaled <outDir> [--displays WxH[+bar],..] [--raster 100] [--machine sample]   # Home, Work and a sample desktop as displays of other
            # sizes show them (default 2560x1440 down to 640x480, in DIPs; +bar: its taskbar's height, 48): <view>-<w>x<h>.png the real cards with the grid over them,
            # <view>-sheet.png every display beside the design, each box with its cells, a kept seam green, a lost one or a box off its

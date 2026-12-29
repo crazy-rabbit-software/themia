@@ -40,6 +40,9 @@ internal sealed partial class AppHost
     /// <summary>[S-23644] The surfaces are a check's: a display pass would close them for this PC's own displays, over the user's screen.</summary>
     private bool _standIns;
 
+    /// <summary>[S-24760] Debug checks only: the displays are the check's (<see cref="Monitors.StandIn"/>), and the pass itself builds their surfaces.</summary>
+    internal void StandInsForCheck() => _standIns = true;
+
     /// <summary>Debug checks only: the one undo history starts from the state as it is, without the desk ([S-884]): a check's undo steps it.</summary>
     internal void StartHistoryForCheck() => _writer.StartHistory();
 
@@ -150,18 +153,46 @@ internal sealed partial class AppHost
         }
     }
 
+    /// <summary>[S-24765] The screens are lit again.</summary>
+    private void OnDisplaysLitForPass(bool lit)
+    {
+        if (lit)
+        {
+            RequestDisplayPass();
+        }
+    }
+
+    /// <summary>[S-24765] A device came, went or got its driver: a display that runs without its path is asked for it again. Others need no pass.</summary>
+    private void OnDevicesChanged()
+    {
+        if (_displays.Exists(d => !d.IdResolved))
+        {
+            RequestDisplayPass();
+        }
+    }
+
     private void RunQueuedDisplayPass()
     {
         _displayPassQueued = false;
 #if DEBUG
-        if (_standIns)
+        if (_standIns && Monitors.StandIn is null)
         {
             return;
         }
 #endif
-        if (!_disposed)
+        if (_disposed)
+        {
+            return;
+        }
+
+        try
         {
             ReconcileDisplays();
+        }
+        catch (Exception ex)
+        {
+            // [S-24766] The surfaces there are stay; the next display message runs the pass again.
+            Log.Error(Scope, "the display pass failed", ex);
         }
     }
 
@@ -177,6 +208,13 @@ internal sealed partial class AppHost
     public void ReconcileDisplays()
     {
         var monitors = Monitors.All();
+
+        // [S-24761] One of no size is a display mid-change: it gets its surface once it says its size.
+        if (monitors.RemoveAll(m => !DisplayPlan.IsUsable(m.Info)) is > 0 and var sizeless)
+        {
+            Log.Warn(Scope, $"{sizeless} display(s) reported no size; left out until the next display change");
+        }
+
         if (monitors.Count == 0)
         {
             // [S-846] Mid-change, not "no screens": build nothing, close nothing, wait for the next message.
@@ -195,8 +233,7 @@ internal sealed partial class AppHost
         foreach (var dead in _windows.Where(w => !w.IsAlive).ToList())
         {
             Log.Warn(Scope, $"the surface for {dead.Monitor.GdiName} lost its window; rebuilding it");
-            dead.CloseSurface();
-            _windows.Remove(dead);
+            Retire(dead);
         }
 
         var rekeyed = AdoptResolvedIds(monitors, byId);
@@ -232,8 +269,7 @@ internal sealed partial class AppHost
                 continue;
             }
 
-            window.CloseSurface();
-            _windows.Remove(window);
+            Retire(window);
             if (!byId.ContainsKey(id))
             {
                 PauseLog.Shared.Began(PauseReason.DisplayGone, $"{window.Monitor.GdiName} is no longer reported by Windows; its widgets are closed", id);
@@ -246,7 +282,7 @@ internal sealed partial class AppHost
         {
             if (_windows.Find(w => w.Monitor.Id == info.Id) is { } window && byId.TryGetValue(info.Id, out var monitor))
             {
-                window.UpdateMonitor(monitor);
+                Guarded(window, "take its changed display", () => window.UpdateMonitor(monitor));
             }
         }
 
@@ -257,9 +293,10 @@ internal sealed partial class AppHost
                 continue;
             }
 
+            DesktopWindow? window = null;
             try
             {
-                var window = new DesktopWindow(this, monitor);
+                window = new DesktopWindow(this, monitor);
                 _windows.Add(window);
                 ShowOrHold(window);
                 PauseLog.Shared.Ended(PauseReason.DisplayGone, $"{monitor.GdiName} is back; its widgets are built again", monitor.Id);
@@ -271,6 +308,12 @@ internal sealed partial class AppHost
             {
                 // One bad display must not cost the user every other monitor's widgets.
                 Log.Error(Scope, $"could not create the widget surface for {monitor.GdiName}", ex);
+
+                // [S-24766] Nor may a half-made one stand for it: the next pass makes it anew.
+                if (window is not null)
+                {
+                    Retire(window);
+                }
             }
         }
 
@@ -280,8 +323,18 @@ internal sealed partial class AppHost
         // DPI change resizes the window to the rect Windows suggests, and that is not the monitor.
         foreach (var window in _windows)
         {
-            window.EnsurePlacement();
-            window.DisplaysPassed();
+            Guarded(window, "be put over its display", () =>
+            {
+                window.EnsurePlacement();
+                window.DisplaysPassed();
+            });
+        }
+
+        // [S-24764] Nothing stays selected out of sight: Delete would act on it.
+        ChangeSelection(Selection.KeepShown(_windows.Where(w => w.IsAlive).Select(w => w.CurrentViewId)));
+        if (plan.Close.Count > 0)
+        {
+            ClearDeskSelection();
         }
 
         // [S-928] Displays of other bounds, or others altogether: what covers each is judged again.
@@ -305,6 +358,26 @@ internal sealed partial class AppHost
         }
     }
 
+    /// <summary>[S-24766] One surface's part of a pass: its failure is logged and the other displays go on.</summary>
+    private static void Guarded(DesktopWindow window, string what, Action act)
+    {
+        try
+        {
+            act();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(Scope, $"the surface for {window.Monitor.GdiName} could not {what}", ex);
+        }
+    }
+
+    /// <summary>[S-24766] A surface closed and no longer one of the host's, whatever its closing threw.</summary>
+    private void Retire(DesktopWindow window)
+    {
+        Guarded(window, "close cleanly", window.CloseSurface);
+        _windows.Remove(window);
+    }
+
     /// <summary>
     /// [S-843] A display that ran under its ordinal and now reports its device path keeps its view,
     /// on/off switch, scale and view bar, and its surface: both are re-keyed to the path in this pass,
@@ -315,29 +388,27 @@ internal sealed partial class AppHost
     private bool AdoptResolvedIds(List<MonitorTarget> monitors, Dictionary<string, MonitorTarget> byId)
     {
         var rekeys = DisplayPlan.Rekeys([.. monitors.Select(m => (m.GdiName, m.Info))]);
-        if (rekeys.Count == 0)
+        var live = _windows.ConvertAll(w => w.Monitor.Id);
+        var moved = DisplayPlan.AdoptResolvedIds(State, rekeys, live);
+        var taken = DisplayPlan.AdoptOtherConnector(State, [.. monitors.Select(m => m.Info)]);
+        var rekeyed = moved || taken;
+        if (rekeyed)
         {
-            return false;
-        }
-
-        var rekeyed = false;
-
-        if (DisplayPlan.AdoptResolvedIds(State, rekeys))
-        {
-            rekeyed = true;
-            Log.Info(Scope, "moved display settings from their ordinal keys to the device paths the displays now report");
+            Log.Info(Scope, moved
+                ? "moved display settings from their ordinal keys to the device paths the displays now report"
+                : "a monitor on another connector took the settings of its model ([S-24763])");
             _writer.SaveSoon();
 
             // The system's doing, not the user's: not something Ctrl+Z should take away ([S-887]).
             AdoptLayout();
         }
 
-        foreach (var (from, to) in DisplayPlan.SurfaceRekeys([.. _windows.Select(w => w.Monitor.Id)], rekeys))
+        foreach (var (from, to) in DisplayPlan.SurfaceRekeys(live, rekeys))
         {
             if (_windows.Find(w => w.Monitor.Id == from) is { } window && byId.TryGetValue(to, out var monitor))
             {
                 Log.Info(Scope, $"{monitor.GdiName} reported its device path; its surface is now '{to}'");
-                window.UpdateMonitor(monitor);
+                Guarded(window, "take its display's path", () => window.UpdateMonitor(monitor));
                 rekeyed = true;
             }
         }

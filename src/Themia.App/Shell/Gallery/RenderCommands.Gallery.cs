@@ -21,6 +21,7 @@ internal static partial class RenderCommands
         CatalogDump.Library,
         ShowcaseCommand.Command,
         DisplaysCheck.Command,
+        DisplayChangesCheck.Command,
         FullScreenCheck.Command,
         StayBehindCheck.Command,
         EditModeCheck.Command,

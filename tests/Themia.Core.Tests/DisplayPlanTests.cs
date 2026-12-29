@@ -338,7 +338,7 @@ public class DisplayPlanTests
         state.MonitorScales[Ordinal1] = 1.5;
         state.ViewBars[Ordinal1] = new ViewBarSettings { Hidden = true };
 
-        var changed = DisplayPlan.AdoptResolvedIds(state, DisplayPlan.Rekeys([(Ordinal1, A), (Ordinal2, B)]));
+        var changed = DisplayPlan.AdoptResolvedIds(state, DisplayPlan.Rekeys([(Ordinal1, A), (Ordinal2, B)]), []);
 
         Assert.True(changed);
         Assert.Equal(state.Views[0].Id, state.MonitorViews[PathA]);
@@ -361,7 +361,7 @@ public class DisplayPlanTests
         state.MonitorViews[PathA] = state.Views[0].Id;
         state.MonitorViews[Ordinal1] = shown.Id;
 
-        DisplayPlan.AdoptResolvedIds(state, [new DisplayRekey(Ordinal1, PathA)]);
+        DisplayPlan.AdoptResolvedIds(state, [new DisplayRekey(Ordinal1, PathA)], [Ordinal1]);
 
         Assert.Equal(shown.Id, state.MonitorViews[PathA]);
         Assert.Single(state.MonitorViews);
@@ -376,7 +376,7 @@ public class DisplayPlanTests
         state.DisabledMonitors.Add(PathB);
         state.MonitorScales[PathA] = 0.75;
 
-        var changed = DisplayPlan.AdoptResolvedIds(state, [new DisplayRekey(Ordinal1, PathA), new DisplayRekey(Ordinal2, PathB)]);
+        var changed = DisplayPlan.AdoptResolvedIds(state, [new DisplayRekey(Ordinal1, PathA), new DisplayRekey(Ordinal2, PathB)], [Ordinal1, Ordinal2]);
 
         Assert.False(changed);
         Assert.Equal(state.Views[0].Id, state.MonitorViews[PathA]);
@@ -407,5 +407,169 @@ public class DisplayPlanTests
         var surfaces = Surfaces(Display(Ordinal1, resolved: false), A);
 
         Assert.Empty(DisplayPlan.SurfaceRekeys([.. surfaces.Keys], [new DisplayRekey(Ordinal1, PathA)]));
+    }
+
+    // ---- displays that come, go and change --------------------------------------------------------
+
+    private const string PathAElsewhere = @"\\?\display#del40f6#7&1c0d9f11&0&uid1220#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}";
+    private const string PathAThird = @"\\?\display#del40f6#8&77aa0011&0&uid99#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}";
+
+    private static AppState TwoViews(out ViewState second)
+    {
+        var state = AppState.CreateDefault();
+        second = ViewState.Create("Second");
+        state.Views.Add(second);
+        return state;
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1920, 0)]
+    [InlineData(0, 1080)]
+    [InlineData(-1, 1080)]
+    [InlineData(double.NaN, 1080)]
+    public void S24761_a_display_of_no_size_gets_no_surface(double width, double height)
+    {
+        var none = B with { Bounds = new DeviceRect(1920, 0, width, height) };
+
+        var pass = DisplayPlan.Reconcile(Surfaces(A), [A, none], []);
+
+        Assert.True(pass.IsEmpty);
+        Assert.Equal([A], pass.Enabled);
+    }
+
+    [Fact]
+    public void S24761_only_displays_of_no_size_is_a_driver_mid_change_and_closes_nothing()
+        => Assert.True(DisplayPlan.Reconcile(Surfaces(A, B), [A with { Bounds = default }], []).IsEmpty);
+
+    [Fact]
+    public void S24762_a_panel_keeps_its_own_settings_over_those_of_a_display_that_had_its_number()
+    {
+        // A virtual display ran as DISPLAY1 once; now the real panel is DISPLAY1.
+        var state = TwoViews(out var remote);
+        state.MonitorViews[PathA] = state.Views[0].Id;
+        state.MonitorViews[Ordinal1] = remote.Id;
+        state.DisabledMonitors.Add(Ordinal1);
+
+        Assert.False(DisplayPlan.AdoptResolvedIds(state, [new DisplayRekey(Ordinal1, PathA)], [PathB]));
+
+        Assert.Equal(state.Views[0].Id, state.MonitorViews[PathA]);
+        Assert.Equal(remote.Id, state.MonitorViews[Ordinal1]);
+        Assert.Equal([Ordinal1], state.DisabledMonitors);
+    }
+
+    [Fact]
+    public void S24763_a_monitor_on_another_connector_takes_its_settings_along_and_leaves_them()
+    {
+        var state = TwoViews(out var second);
+        state.MonitorViews[PathA] = second.Id;
+        state.MonitorScales[PathA] = 1.25;
+        state.ViewBars[PathA] = new ViewBarSettings { Anchor = ViewBarAnchor.TopRight, VisibleViews = [second.Id] };
+        state.DisabledMonitors.Add(PathA);
+
+        Assert.True(DisplayPlan.AdoptOtherConnector(state, [Display(PathAElsewhere), B]));
+
+        foreach (var id in new[] { PathA, PathAElsewhere })
+        {
+            Assert.Equal(second.Id, state.MonitorViews[id]);
+            Assert.Equal(1.25, state.MonitorScales[id]);
+            Assert.Equal(ViewBarAnchor.TopRight, state.ViewBars[id].Anchor);
+            Assert.Contains(id, state.DisabledMonitors);
+        }
+
+        Assert.NotSame(state.ViewBars[PathA], state.ViewBars[PathAElsewhere]);
+        Assert.False(DisplayPlan.AdoptOtherConnector(state, [Display(PathAElsewhere), B]));
+    }
+
+    [Fact]
+    public void S24763_a_second_monitor_of_the_model_is_a_new_display()
+    {
+        var state = TwoViews(out var second);
+        state.MonitorViews[PathA] = second.Id;
+
+        // The first one is connected: this is another monitor, not that one elsewhere.
+        Assert.False(DisplayPlan.AdoptOtherConnector(state, [A, Display(PathAElsewhere)]));
+        Assert.False(state.MonitorViews.ContainsKey(PathAElsewhere));
+    }
+
+    [Fact]
+    public void S24763_two_away_of_the_model_are_taken_only_where_they_agree()
+    {
+        var state = TwoViews(out var second);
+        state.MonitorViews[PathA] = second.Id;
+        state.MonitorViews[PathAElsewhere] = state.Views[0].Id;
+        Assert.False(DisplayPlan.AdoptOtherConnector(state, [Display(PathAThird)]));
+
+        state.MonitorViews[PathAElsewhere] = second.Id;
+        Assert.True(DisplayPlan.AdoptOtherConnector(state, [Display(PathAThird)]));
+        Assert.Equal(second.Id, state.MonitorViews[PathAThird]);
+    }
+
+    [Fact]
+    public void S24763_a_known_display_another_model_and_an_ordinal_take_nothing()
+    {
+        var state = TwoViews(out var second);
+        state.MonitorViews[PathA] = second.Id;
+        state.MonitorScales[PathAElsewhere] = 1.5;
+
+        Assert.False(DisplayPlan.AdoptOtherConnector(state, [Display(PathAElsewhere), B, Display(Ordinal1, resolved: false)]));
+    }
+
+    [Theory]
+    [InlineData(PathA, "del40f6")]
+    [InlineData(@"\\.\DISPLAY1", null)]
+    [InlineData(@"\\?\display#default_monitor#5&1&0&uid1#{e6f07b5f}", null)]
+    [InlineData(@"\\?\display##5&1", null)]
+    [InlineData("", null)]
+    public void S24763_the_model_is_read_off_the_device_path(string id, string? model)
+        => Assert.Equal(model, DisplayIdentity.Model(id));
+
+    [Fact]
+    public void S844_after_any_run_of_changes_every_display_there_is_has_one_surface()
+    {
+        // Displays of every size coming, going, renumbered, renamed, switched off, sizeless and not reported at all.
+        string[] ids = [PathA, PathB, PathAElsewhere, Ordinal1, Ordinal2];
+        for (var seed = 0; seed < 200; seed++)
+        {
+            var random = new Random(seed);
+            var surfaces = new Dictionary<string, DisplayInfo>(StringComparer.Ordinal);
+            for (var step = 0; step < 20; step++)
+            {
+                List<DisplayInfo> connected = [.. ids.Where(_ => random.Next(2) == 0).OrderBy(_ => random.Next()).Select((id, i) =>
+                {
+                    var bounds = new DeviceRect(random.Next(-8000, 8000), random.Next(-2000, 2000), random.Next(5) * 960, random.Next(5) * 540);
+                    return new DisplayInfo(id, id[2] == '?', bounds, bounds, i == 0);
+                })];
+                List<string> disabled = [.. ids.Where(_ => random.Next(4) == 0)];
+                var before = surfaces.Keys.ToList();
+
+                var pass = DisplayPlan.Reconcile(surfaces, connected, disabled);
+                foreach (var id in pass.Close)
+                {
+                    Assert.True(surfaces.Remove(id));
+                }
+
+                foreach (var display in pass.Create)
+                {
+                    Assert.True(surfaces.TryAdd(display.Id, display));
+                }
+
+                foreach (var display in pass.Update)
+                {
+                    surfaces[display.Id] = display;
+                }
+
+                var usable = connected.Where(d => d.Bounds is { Width: > 0, Height: > 0 }).ToList();
+                if (usable.Count == 0)
+                {
+                    Assert.Equal(before, surfaces.Keys);
+                    continue;
+                }
+
+                Assert.NotEmpty(surfaces);
+                Assert.All(surfaces, s => Assert.Contains(s.Value, usable));
+                Assert.All(usable.Where(d => !disabled.Contains(d.Id)), d => Assert.Equal(d, surfaces[d.Id]));
+            }
+        }
     }
 }
