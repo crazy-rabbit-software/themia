@@ -235,7 +235,9 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   cells too, so a widget and a ready-made group named at one `x` or `y` share that edge to the pixel. Test
   `SceneWidgetsTests.S24708_`.
 - **[S-24707]** `--render library <out.json>` writes what the website's widget library lists: the add page's subjects and
-  its widgets (key, kind, preset, natural size), their names and descriptions in every language.
+  its widgets (key, kind, preset, natural size), their names and descriptions in every language. Only widgets a tab of the
+  gallery shows are listed (`CuratedLayouts.Shown`; owner, 2026-12-29: *"should only be widgets accessible to users
+  currently"*): the weather's own UV index, Sunrise and Sunset ([S-23985]) are not. Test `GallerySectionsTests.S24707_`.
 - **[S-1077]** A scene with `edit` is drawn in edit mode as the edit bar's pictures compose it ([S-3713]):
   every card in edit mode with the marker layer, the real bar (`bar`, default true) at the top centre with
   the selection's entry on it, the add menu hung under Add widget (`add`), the snap grid (`grid`, the real

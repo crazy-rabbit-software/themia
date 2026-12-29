@@ -57,8 +57,8 @@ internal static class CatalogDump
     /// <summary>
     /// [S-24707] <c>--render library &lt;out.json&gt;</c>: the add page's tree in every language, for the website's widget
     /// library: <c>{"subjects": [{"id", "title": {"en", ..}, "widgets": [{"key", "kind", "preset", "natural", "label",
-    /// "description"}]}]}</c>, a family's widgets in their subject, in the page's order. themia.app reads it
-    /// (its scripts/widget-library.mjs), so the site never names a widget the app does not have.
+    /// "description"}]}]}</c>, a family's widgets in their subject, in the page's order, only those a tab of the gallery
+    /// shows. themia.app reads it (its scripts/import-library.mjs), so the site never names a widget the app does not have.
     /// </summary>
     public static RenderCommand Library { get; } = new(
         RenderVerb.Render,
@@ -71,13 +71,14 @@ internal static class CatalogDump
             using var json = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
             json.WriteStartObject();
             json.WriteStartArray("subjects");
+            var shown = CuratedLayouts.Shown();
             foreach (var subject in AddTree.Browse.Rows.OfType<AddShelf>())
             {
                 json.WriteStartObject();
                 json.WriteString("id", subject.Id.ToString());
                 WriteTexts(json, "title", subject.Title.Text);
                 json.WriteStartArray("widgets");
-                foreach (var pick in Picks(subject))
+                foreach (var pick in Picks(subject).Where(p => shown.Contains(p.Key)))
                 {
                     json.WriteStartObject();
                     json.WriteString("key", pick.Key);

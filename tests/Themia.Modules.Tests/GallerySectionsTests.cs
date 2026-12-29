@@ -58,6 +58,14 @@ public sealed class GallerySectionsTests
         Assert.All(Elsewhere.Keys, k => Assert.Contains(ModuleCatalog.Widgets, w => w.Id.Value == k));
     }
 
+    /// <summary>[S-24707] What the website lists: every widget but those no tab shows.</summary>
+    [Fact]
+    public void S24707_the_widgets_shown_are_all_but_those_that_stand_elsewhere()
+    {
+        var all = ModuleCatalog.Widgets.Where(k => !Elsewhere.ContainsKey(k.Id.Value)).SelectMany(k => k.Picks).Select(p => p.Key);
+        Assert.Equal(all.Order(StringComparer.Ordinal), CuratedLayouts.Shown().Order(StringComparer.Ordinal));
+    }
+
     /// <summary>
     /// Once each (owner, 2026-12-26: "dont show the same layout of the same widget duplicate"): another size, glyph or chart is no other layout.
     /// Quick settings' small buttons are the owner's own: an icon alone beside the named button.

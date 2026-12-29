@@ -35,6 +35,11 @@ public static class CuratedLayouts
     public static IReadOnlyList<AddFolderId> Shipped()
         => [.. Enum.GetValues<AddFolderId>().Where(t => typeof(CuratedLayouts).Assembly.GetManifestResourceInfo(Resource + FileName(t)) is not null)];
 
+    /// <summary>[S-24707] The keys of the widgets a tab shows (<see cref="WidgetPick.Key"/>): what a person finds looking through the gallery.</summary>
+    public static IReadOnlySet<string> Shown()
+        => Shipped().Select(tab => Load(tab, 0)).OfType<CuratedLayout>().SelectMany(l => l.Columns).SelectMany(c => c.Sections).SelectMany(s => s.Widgets)
+            .Select(w => PickOf(w.Pick)?.Key).OfType<string>().ToHashSet(StringComparer.Ordinal);
+
     /// <summary>
     /// [S-16746] <paramref name="tab"/>'s layout as the build ships it, checked (its widgets' titles <paramref name="title"/>
     /// rows tall, [S-17222]); null where it has none (the tab falls back to the automatic bento until curated), or where its
