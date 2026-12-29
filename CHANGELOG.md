@@ -9,6 +9,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-29
+
+Bring your settings over from Themia 1.
+
 ### Added
 
 - Import settings takes the settings file of Themia 1 too. Your views and layouts, widgets and their settings, colours, shortcuts, to-do lists and drawings come over. Accounts need a new sign-in, and you are told first which widgets Themia 2 does not have.
