@@ -215,7 +215,7 @@ public static class GitStatusParser
     public static string Key(string relative)
         => relative.Replace('/', '\\').TrimEnd('\\').ToLowerInvariant() + (relative.EndsWith('/') || relative.EndsWith('\\') ? "\\" : string.Empty);
 
-    /// <summary>"main...origin/main [ahead 1]" → "main"; "No commits yet on main" → "main"; "HEAD (no branch)" → "HEAD".</summary>
+    /// <summary>"main...themia-1 [ahead 1]" → "main"; "No commits yet on main" → "main"; "HEAD (no branch)" → "HEAD".</summary>
     private static string BranchOf(string line)
     {
         const string fresh = "No commits yet on ";

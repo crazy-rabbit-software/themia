@@ -1,7 +1,7 @@
 """[S-14342] What a change touches: the widget kinds a diff reaches and the test classes that pin it.
 
 The checks (scripts/gap-check.py, scripts/item-check.py, the widget audit) and the tests (scripts/test.py) take
-`--changed [range]`: the files a git range changed (default: the branch against winui, uncommitted and untracked files
+`--changed [range]`: the files a git range changed (default: the branch against main, uncommitted and untracked files
 included), mapped by a cheap static rule, each pick printed with why:
 
 - a module's folder (src/Widgets/Themia.Widget.X, its Tests/ and SPEC.md aside) -> the kinds that project declares
@@ -29,7 +29,7 @@ import re
 import subprocess
 
 ALL = 'ALL'
-BASE = 'winui'
+BASE = 'main'
 
 TOP = re.compile(r'^(?:(?:public|internal|private|protected|sealed|static|abstract|partial|readonly|file|unsafe|ref|new)\s+)*'
                  r'(?:class|struct|interface|enum|record)\s+(?:class\s+|struct\s+)?([A-Z]\w*)', re.M)
@@ -281,7 +281,7 @@ def git(root, *args):
 
 
 def base_of(root, rng):
-    """The revision a range starts from: its left end, or the branch's fork from winui."""
+    """The revision a range starts from: its left end, or the branch's fork from main."""
     if rng and '..' in rng:
         left = rng.split('...')[0] if '...' in rng else rng.split('..')[0]
         return left or 'HEAD'
@@ -297,7 +297,7 @@ def describe_range(root, rng):
 
 
 def changed_files(root, rng=None):
-    """Repo paths a range changed; without one, the branch against winui with the uncommitted and untracked files."""
+    """Repo paths a range changed; without one, the branch against main with the uncommitted and untracked files."""
     if rng and '..' in rng:
         out = git(root, 'diff', '--name-only', rng)
     else:

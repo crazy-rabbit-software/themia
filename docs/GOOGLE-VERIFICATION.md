@@ -78,7 +78,7 @@ All of it goes from Google straight to the user's PC. Themia has no server that 
 ## Before recording
 
 1. **Privacy policy**: live, with its Google section.
-2. **Build**: from the current `winui`, with Google offered again **in that build only**: delete
+2. **Build**: from the current `main`, with Google offered again **in that build only**: delete
    `GoogleProvider.Offered` (`src/Themia.Core/Accounts/HostProviders.cs`) in a separate worktree and do not
    commit it. The sign-in needs the client secret in `THEMIA_CLIENT_SECRETS` (`google=<secret>`), then
    `scripts/publish.ps1`.

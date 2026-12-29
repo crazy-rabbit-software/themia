@@ -20,8 +20,8 @@ licensing* ([S-1060]..[S-1071]).
    - `Package/Properties/PublisherDisplayName` = `Nathan Walser`
    - `Package/Properties/DisplayName` must be a name reserved for the product: `Themia 2`.
 3. **Pro add-on** (created 2026-12-06): type **Durable**, product id `themia-pro`, Store ID
-   `9NS1KCMDH31Z`, in `StoreIds.ProAddOn` (`src/Themia.App/Services/Licensing/StoreIds.cs`). Submitted 2026-12-29
-   (lifetime Forever, USD 18.99); it goes on sale by itself once certified, and until then nothing can unlock Pro.
+   `9NS1KCMDH31Z`, in `StoreIds.ProAddOn` (`src/Themia.App/Services/Licensing/StoreIds.cs`). On sale since 2026-12-29
+   (lifetime Forever, USD 18.99).
    The account's tax and payout profiles are complete and assigned to Microsoft Store, paid out in CHF (Account
    settings › Payout and tax › Payout and tax profile assignment). An add-on with a price cannot be submitted until
    all three statuses there, *Verification status* too, say Complete.
@@ -44,11 +44,10 @@ Done in this repository:
 
 Still open, in order:
 
-1. The **Themia Pro** add-on's certification (setup step 3), then one real purchase to see Pro unlock.
-2. "and may not be on sale yet" out of the certification notes (STORE-LISTING.md) once the add-on is published.
-3. Run `scripts/package.ps1`. Microsoft sign-in needs no review, but the app registration's
+1. One real purchase on 2.0.1 or later, to see Pro unlock at once ([S-24704]).
+2. Run `scripts/package.ps1`. Microsoft sign-in needs no review, but the app registration's
    publisher should be verified (Lometics' Microsoft Partner Network id).
-4. *Deferred:* Google. Themia does not offer Google accounts for now (SPEC [S-3562]): Gmail read
+3. *Deferred:* Google. Themia does not offer Google accounts for now (SPEC [S-3562]): Gmail read
    access (`gmail.readonly`) is a *restricted* scope, and until the OAuth app passes Google's
    verification, including the CASA security assessment, it is limited to 100 test users and shows
    the "unverified app" warning (calendar, contacts and tasks are *sensitive* scopes and need the
@@ -56,10 +55,10 @@ Still open, in order:
    the verification nor `THEMIA_CLIENT_SECRETS`. When Google is offered again, put the Google
    Desktop client secret in `THEMIA_CLIENT_SECRETS` before packaging (without it Google sign-in
    does not work in the package) and Google back into STORE-LISTING.md.
-5. Sideload test of the package (below), then the Windows App Certification Kit on it:
+4. Sideload test of the package (below), then the Windows App Certification Kit on it:
    `appcert.exe test -appxpackagepath Themia_<v>_x64.msix -reportoutputpath wack.xml`, elevated.
-6. The pictures of this build: `store/capture.ps1`, then `node store/compose.mjs` ([store/README.md](../store/README.md)).
-7. Upload the `.msixupload`, fill in the listing, and submit. Publish hidden first if you want to
+5. The pictures of this build: `store/capture.ps1`, then `node store/compose.mjs` ([store/README.md](../store/README.md)).
+6. Upload the `.msixupload`, fill in the listing, and submit. Publish hidden first if you want to
    test a real Pro purchase.
 
 ## Releasing
@@ -68,7 +67,7 @@ A release is a tag; `.github/workflows/release.yml` tests, packs, checks and pub
 ([S-1081]).
 
 ```powershell
-# 1. On winui: set Package.appxmanifest Identity/@Version (Major.Minor.Build.0), move CHANGELOG.md's
+# 1. On main: set Package.appxmanifest Identity/@Version (Major.Minor.Build.0), move CHANGELOG.md's
 #    Unreleased notes under "## [1.0.2] - <date>" (the tag's tests fail otherwise), commit, push.
 # 2. Tag that commit and push the tag:
 git tag v1.0.2

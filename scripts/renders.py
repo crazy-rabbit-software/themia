@@ -466,7 +466,7 @@ def add_arguments(ap):
     ap.add_argument('--exe', help='the Debug Themia.exe (default: the one under artifacts/, if only one)')
     ap.add_argument('--kinds', help='these kinds only, a,b')
     ap.add_argument('--changed', nargs='?', const='', metavar='RANGE',
-                    help='the kinds a git range touches (the default; with no range the branch against winui, '
+                    help='the kinds a git range touches (the default; with no range the branch against main, '
                          'uncommitted changes included; "since-sweep": since the last full sweep in this checkout)')
     ap.add_argument('--all', action='store_true', help='every kind: the full sweep (recorded for --changed since-sweep)')
     ap.add_argument('--jobs', type=int, default=2, help='render processes at once (default 2, at most 4)')

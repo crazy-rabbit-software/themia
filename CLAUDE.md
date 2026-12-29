@@ -1,9 +1,10 @@
 # Themia (WinUI)
 
 A Windows desktop-widget app by Lometics GmbH: transparent widgets that live on the desktop layer, with no main window and
-no tray icon. This branch (`winui`) is **WinUI 3 / .NET 10, Native AOT** (Windows App SDK 1.8, self-contained). The original
-Tauri/SolidJS/Rust app is on `main`: read it with `git show main:<path>`, never switch branches. Source-available under the
-Elastic License 2.0 (`LICENSE`). Distributed through the Microsoft Store (MSIX) only; **people use it** (1.0.1 is out).
+no tray icon. It is **WinUI 3 / .NET 10, Native AOT** (Windows App SDK 1.8, self-contained). `main` is the one branch
+(until 2026-12-29 this app was on `winui`). The original Tauri/SolidJS/Rust app, Themia 1, is the tag `themia-1`: read it with
+`git show themia-1:<path>`, never check it out. Source-available under the
+Elastic License 2.0 (`LICENSE`). Distributed through the Microsoft Store (MSIX) only; **people use it** (2.0.0 is out).
 
 **Read what your change touches, not everything:**
 
@@ -166,7 +167,7 @@ One line each; the long form is in `docs/CONVENTIONS.md` under the same subject.
 4. **Check tiers** (owner, 2026-11-20: "you dont have to test everything everytime"; [S-14344]). The checks
    (`scripts/item-check.py`, `scripts/gap-check.py`, `scripts/size-check.py`, the audit; the stretch check went 2026-12-16 with the stretch:
    nothing is drawn on stretched cells, so WR-88 holds by construction, [S-19602]) share one cached render pass a build ([S-14341]: a second
-   check on the same build draws nothing) and take `--changed [range]` (the default: the branch against winui, uncommitted
+   check on the same build draws nothing) and take `--changed [range]` (the default: the branch against main, uncommitted
    files included), `--kinds a,b` or `--all`; each kind picked is printed with why (`scripts/changes.py`, [S-14342]).
    Always pass `--exe` (your own build) and `--artifacts`/`--artifacts-path` your own folder.
    - **While working:** `python scripts/test.py` (the tests the change touches); for widget work

@@ -9,6 +9,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-29
+
+Themia Pro is on the moment you buy it.
+
 ### Changed
 
 - Themia starts with Windows from the first install on. You can turn it off in Settings, General.

@@ -6,7 +6,7 @@ usage: python scripts/test.py [--changed [RANGE] | --all] [--project core|module
 
 --changed (the default): the test classes a change touches (scripts/changes.py: a changed test file's classes, a
 module's own Tests/, the classes that name the types a shared change reaches, the tests named after a SPEC tag on a
-changed line, the source-scanning guards), each printed with why; RANGE defaults to the branch against winui with the
+changed line, the source-scanning guards), each printed with why; RANGE defaults to the branch against main with the
 uncommitted and untracked files. --all, before an install or a merge: both suites whole and, not narrowed by --project,
 --filter or --spec, the check scripts' own tests (scripts/tests, Python's unittest; they need numpy and Pillow).
 --filter keeps the tests whose Namespace.Class.Method holds TEXT, --spec those named after a SPEC tag (S1480_...): with

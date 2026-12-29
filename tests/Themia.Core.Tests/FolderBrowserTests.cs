@@ -227,7 +227,7 @@ public sealed class FolderBrowserTests
     [Fact]
     public void S1325_git_status_is_parsed_and_counted_as_the_original()
     {
-        const string output = "## main...origin/main [ahead 1]\0M  staged.cs\0 M worktree.cs\0MM both.cs\0?? new.txt\0?? dir/\0"
+        const string output = "## main...themia-1 [ahead 1]\0M  staged.cs\0 M worktree.cs\0MM both.cs\0?? new.txt\0?? dir/\0"
             + "UU conflict.cs\0 D gone.cs\0R  renamed.cs\0old.cs\0";
 
         var s = GitStatusParser.Parse(output);

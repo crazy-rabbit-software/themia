@@ -122,7 +122,7 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   registers a built package under a test identity (`<Name>.RegTest`) and removes it again, which
   is what the Store's install does last; it runs before every upload. It targets Windows
   11 (`MinVersion` 10.0.22000.0), the only Windows it is built and tested on.
-- **[S-1081]** A release is a tag `vMajor.Minor.Build` on a commit of `winui` whose manifest
+- **[S-1081]** A release is a tag `vMajor.Minor.Build` on a commit of `main` whose manifest
   version ([S-1060]) is that version; `.github/workflows/release.yml` does the rest. `test` runs
   both suites whole; `package` builds the Store package (`scripts/package.ps1`) and holds it to
   `scripts/package-check.ps1` (the packed `Themia.exe` answers `--render list`, and Windows
@@ -132,7 +132,7 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   when it passes. `store` runs only with the repository variable `STORE_SUBMIT` = `true` and the
   four `STORE_` secrets of the Partner Center account's Entra application; without them the
   run's package is uploaded by hand. A tag that disagrees with the manifest, or a release tag
-  on a commit `winui` does not hold, fails before anything is built. A tag `vX.Y.Z-rc.N` (or
+  on a commit `main` does not hold, fails before anything is built. A tag `vX.Y.Z-rc.N` (or
   "Run workflow") is a trial: `test` and `package` alone, nothing sent to the Store. Nothing is
   signed in the pipeline. No GitHub release is made, by the pipeline or by hand: Themia 2 is
   published in the Microsoft Store alone, and the repository's "latest" release must stay the
@@ -302,7 +302,7 @@ card that shows them is About's ([S-20314]).
 - **[S-20204]** The words around the notes ("This version", "Unreleased") are `Str`
   keys `versions.*`, the dates `LocaleFormat`'s long ones. The notes are English in every language: a translation would be
   a file of the same shape beside it (`CHANGELOG.<code>.md`), embedded with it and chosen in `VersionNotes.Load`.
-- **[S-20205]** The 0.x versions are the Tauri app's, as it told them itself (`src/changelog.ts` on `main`; 0.15.0,
+- **[S-20205]** The 0.x versions are the Tauri app's, as it told them itself (`src/changelog.ts` at the tag `themia-1`; 0.15.0,
   0.15.1, 0.4.0 and 0.4.1 from their GitHub releases). Nothing on the page says so (owner, 2026-12-23, WR-165: "it should not be called the earlier
   themia app, the versions say it already"): they stand in the one list by their numbers.
 - **[S-24697]** **The Store's names follow the major version** (owner, 2026-12-28: "i want them to be named Themia 1 and Themia 2, then we

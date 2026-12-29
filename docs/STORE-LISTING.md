@@ -115,8 +115,8 @@ Partner Center asks for these in two places.
 >
 > No account is needed to test. Account widgets (mail, calendar, tasks) are optional and sign in
 > with the tester's own account. The free version allows 20 widgets and 3 views. The Themia Pro
-> add-on that lifts these limits is submitted separately and may not be on sale yet.
+> add-on that lifts these limits is a one-time purchase in the Microsoft Store.
 
-Drop "and may not be on sale yet" once the add-on is published. These notes follow SPEC [S-65] (Ctrl+Alt+W
+These notes follow SPEC [S-65] (Ctrl+Alt+W
 and the Edit mode line; a double-click does not enter edit mode) and [S-66] (a second start opens
 edit mode). Check them in the sideloaded package before a submission.

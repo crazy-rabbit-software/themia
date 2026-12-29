@@ -558,7 +558,7 @@ action, the seven kinds that were folded into it); Bluetooth is a module of its 
   `states` its renders offer, read from each kind's card on a preview host as a render builds it: the states
   `--render widget … --state <unknown>` lists, for every kind), never a folder name (which missed the 84 kinds the
   family projects declare) or a regex over the sources; a kind the build does not have fails the check, the family
-  walk too (exit 64). `--changed [range]` (the default; no range: the branch against winui, uncommitted and untracked
+  walk too (exit 64). `--changed [range]` (the default; no range: the branch against main, uncommitted and untracked
   files included; `since-sweep`: since this checkout's last full sweep, `TestResults/last-full-sweep.txt`) picks the
   kinds a diff touches and prints why each (`scripts/changes.py`): a module's folder (its Tests/ and SPEC.md aside)
   its project's kinds; shared code (the SDKs, Core, the app, a provider) the kinds whose module names a top-level type

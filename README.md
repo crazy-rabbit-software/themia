@@ -12,9 +12,9 @@ to 20 widgets and 2 layouts; Themia Pro, a one-time purchase, removes both limit
 
 ## Help
 
-- Something broken: [report a bug](https://github.com/crazy-rabbit-software/themia/issues/new?template=bug-report.yml)
-- An idea: [suggest a feature](https://github.com/crazy-rabbit-software/themia/issues/new?template=feature-request.yml) or [a widget](https://github.com/crazy-rabbit-software/themia/issues/new?template=widget-request.yml)
-- A question: [Discussions](https://github.com/crazy-rabbit-software/themia/discussions)
+- Something broken: [report a bug](https://github.com/lometics/themia/issues/new?template=bug-report.yml)
+- An idea: [suggest a feature](https://github.com/lometics/themia/issues/new?template=feature-request.yml) or [a widget](https://github.com/lometics/themia/issues/new?template=widget-request.yml)
+- A question: [Discussions](https://github.com/lometics/themia/discussions)
 - Anything private: [support@lometics.com](mailto:support@lometics.com)
 
 ## Contribute
