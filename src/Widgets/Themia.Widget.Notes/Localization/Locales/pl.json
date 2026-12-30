@@ -12,6 +12,8 @@
   "notes.newNote": "Nowa notatka",
   "notes.openLink": "Otwórz link",
   "notes.placeholder": "Wpisz tutaj swoje notatki...",
+  "notes.introduction": "Na początek kliknij pulpit prawym przyciskiem myszy:\n\n- {addWidget}: dodaj coś nowego\n- {editMode}: przesuwaj widżety, zmieniaj ich rozmiar i usuwaj je. Esc kończy.\n\nKliknij widżet prawym przyciskiem, aby otworzyć jego ustawienia.\nWidoki zmienisz paskiem na dole.\n\nMożesz nadpisać tę notatkę albo ją usunąć, kiedy chcesz.",
+  "notes.introductionTitle": "Witaj w Themii",
   "widget.notes.fmt.bold": "Pogrubienie",
   "widget.notes.fmt.bullet": "Lista punktowana",
   "widget.notes.fmt.code": "Kod",

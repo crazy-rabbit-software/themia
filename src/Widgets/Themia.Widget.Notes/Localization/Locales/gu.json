@@ -12,6 +12,8 @@
   "notes.newNote": "નવી નોંધ",
   "notes.openLink": "લિંક ખોલો",
   "notes.placeholder": "તમારી નોંધો અહીં લખો...",
+  "notes.introduction": "શરૂ કરવા માટે ડેસ્કટૉપ પર રાઇટ-ક્લિક કરો:\n\n- {addWidget}: કંઈક નવું મૂકો\n- {editMode}: વિજેટ ખસેડો, કદ બદલો અને કાઢી નાખો. Esc થી તે પૂરું થાય છે.\n\nવિજેટના સેટિંગ માટે તેના પર રાઇટ-ક્લિક કરો.\nનીચેની પટ્ટીથી વ્યૂ બદલો.\n\nજ્યારે ઇચ્છો ત્યારે આ નોંધ પર લખો અથવા તેને કાઢી નાખો.",
+  "notes.introductionTitle": "Themia માં સ્વાગત છે",
   "widget.notes.fmt.bold": "બોલ્ડ",
   "widget.notes.fmt.bullet": "બુલેટ સૂચિ",
   "widget.notes.fmt.code": "કોડ",

@@ -1,4 +1,5 @@
 using Themia.Core.Localization;
+using Themia.Sdk;
 
 namespace Themia.Core.Model;
 
@@ -178,6 +179,19 @@ public interface IUsesDevicePlace
 /// </summary>
 public static class DevicePlaces
 {
+    /// <summary>
+    /// [S-24809] A new widget that would wait for its place starts at the device's (owner, 2026-12-30: "as default for weather it should take
+    /// the current location. not that the user has to set something up"). One made with a place, or that needs none, stays as it is.
+    /// </summary>
+    public static void StartHere(WidgetConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        if (config is IPlaced placed && placed.NeedsSetup(FeatureSet.None))
+        {
+            placed.UseDeviceLocation = true;
+        }
+    }
+
     /// <summary>
     /// The config as the widget reads it: <paramref name="config"/> itself unless it is a place that
     /// uses the device's location; then a copy at <paramref name="device"/>'s position named

@@ -12,6 +12,8 @@
   "notes.newNote": "نیا نوٹ",
   "notes.openLink": "لنک کھولیں",
   "notes.placeholder": "اپنے نوٹس یہاں لکھیں...",
+  "notes.introduction": "شروع کرنے کے لیے ڈیسک ٹاپ پر دائیں کلک کریں:\n\n- {addWidget}: کوئی نئی چیز رکھیں\n- {editMode}: ویجٹس کو منتقل کریں، سائز بدلیں اور حذف کریں۔ Esc سے ختم ہوتا ہے۔\n\nکسی ویجٹ کی ترتیبات کے لیے اس پر دائیں کلک کریں۔\nنیچے کی پٹی سے منظر بدلیں۔\n\nجب چاہیں اس نوٹ پر لکھیں یا اسے حذف کر دیں۔",
+  "notes.introductionTitle": "Themia میں خوش آمدید",
   "widget.notes.fmt.bold": "بولڈ",
   "widget.notes.fmt.bullet": "بلٹ فہرست",
   "widget.notes.fmt.code": "کوڈ",

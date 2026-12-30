@@ -12,6 +12,7 @@
   "fence.sort": "排序方式",
   "fence.sort.none": "按放置顺序",
   "fence.rules": "新项目",
+  "fence.rules.everything": "所有项目",
   "fence.rules.extensions": "其他扩展名",
   "fence.rules.extensionsHint": "例如：pdf, docx",
   "fence.rules.name": "名称包含",

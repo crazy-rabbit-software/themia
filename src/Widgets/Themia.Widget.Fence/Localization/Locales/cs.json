@@ -14,6 +14,7 @@
   "fence.sort": "Seřadit podle",
   "fence.sort.none": "Ruční pořadí",
   "fence.rules": "Nové položky",
+  "fence.rules.everything": "Všechny položky",
   "fence.rules.extensions": "Jiné přípony",
   "fence.rules.extensionsHint": "Například: pdf, docx",
   "fence.rules.name": "Název obsahuje",

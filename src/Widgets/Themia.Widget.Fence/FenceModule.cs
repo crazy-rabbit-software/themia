@@ -167,7 +167,10 @@ public sealed class FenceModule : IWidgetModule
         menu.Lines.Add(WidgetMenuLines.Submenu(Glyphs.Folder, (fence.Source == FenceSource.Held ? FenceStr.Fence_Rules : FenceStr.Fence_Rules_Which).Text(), RuleLines(menu, fence)));
     }
 
-    /// <summary>[S-10914] [S-13004] The rules' page: a switch per file type, the user's own extensions and a name's text, each asked.</summary>
+    /// <summary>
+    /// [S-10914] [S-13004] The rules' page: a switch per file type, the user's own extensions and a name's text, each asked. [S-24808] First
+    /// "All items", and nothing more while it is on; not for a search, which would show every file there is.
+    /// </summary>
     private static IReadOnlyList<SettingsLine> RuleLines(WidgetMenuLines menu, FenceConfig fence)
     {
         var rules = fence.Rules;
@@ -178,6 +181,15 @@ public sealed class FenceModule : IWidgetModule
             _ => FenceStr.Fence_Rules_Note,
         };
         var lines = new List<SettingsLine> { WidgetMenuLines.Note(note.Text()) };
+        if (fence.Source != FenceSource.Search)
+        {
+            lines.Add(menu.Toggle(null, FenceStr.Fence_Rules_Everything.Text(), rules.Everything, on => rules.Everything = on));
+            if (rules.Everything)
+            {
+                return lines;
+            }
+        }
+
         foreach (var type in Enum.GetValues<FenceFileType>())
         {
             lines.Add(menu.Toggle(null, TypeName(type), rules.Types.Contains(type), on =>

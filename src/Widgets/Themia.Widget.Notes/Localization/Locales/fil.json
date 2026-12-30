@@ -12,6 +12,8 @@
   "notes.newNote": "Bagong tala",
   "notes.openLink": "Buksan ang link",
   "notes.placeholder": "I-type dito ang iyong mga tala...",
+  "notes.introduction": "I-right-click ang desktop para magsimula:\n\n- {addWidget}: maglagay ng bago\n- {editMode}: ilipat, baguhin ang laki, at i-delete ang mga widget. Esc para tapusin.\n\nI-right-click ang isang widget para sa mga setting nito.\nMagpalit ng view gamit ang bar sa ibaba.\n\nSulatan ang note na ito o i-delete ito kahit kailan.",
+  "notes.introductionTitle": "Maligayang pagdating sa Themia",
   "widget.notes.fmt.bold": "Naka-bold",
   "widget.notes.fmt.bullet": "Listahang may bullet",
   "widget.notes.fmt.code": "Code",

@@ -12,6 +12,7 @@
   "fence.sort": "Sắp xếp theo",
   "fence.sort.none": "Như đã đặt",
   "fence.rules": "Mục mới",
+  "fence.rules.everything": "Tất cả các mục",
   "fence.rules.extensions": "Phần mở rộng khác",
   "fence.rules.extensionsHint": "Ví dụ: pdf, docx",
   "fence.rules.name": "Tên chứa",

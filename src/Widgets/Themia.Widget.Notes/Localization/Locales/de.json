@@ -12,6 +12,8 @@
   "notes.newNote": "Neue Notiz",
   "notes.openLink": "Link öffnen",
   "notes.placeholder": "Schreibe hier deine Notizen...",
+  "notes.introduction": "Klick zum Start mit der rechten Maustaste auf den Desktop:\n\n- {addWidget}: etwas Neues platzieren\n- {editMode}: Widgets verschieben, in der Größe ändern und löschen. Esc beendet ihn.\n\nEin Rechtsklick auf ein Widget öffnet seine Einstellungen.\nZwischen Ansichten wechselst du mit der Leiste unten.\n\nÜberschreib diese Notiz oder lösch sie, wann du willst.",
+  "notes.introductionTitle": "Willkommen bei Themia",
   "widget.notes.fmt.bold": "Fett",
   "widget.notes.fmt.bullet": "Aufzählung",
   "widget.notes.fmt.code": "Code",

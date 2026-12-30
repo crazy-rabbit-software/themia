@@ -12,6 +12,8 @@
   "notes.newNote": "नवीन टीप",
   "notes.openLink": "लिंक उघडा",
   "notes.placeholder": "तुमच्या टिपा येथे लिहा...",
+  "notes.introduction": "सुरू करण्यासाठी डेस्कटॉपवर राइट-क्लिक करा:\n\n- {addWidget}: काहीतरी नवीन ठेवा\n- {editMode}: विजेट हलवा, आकार बदला आणि हटवा. Esc ने ते संपते.\n\nविजेटच्या सेटिंग्जसाठी त्यावर राइट-क्लिक करा.\nखालच्या पट्टीने दृश्य बदला.\n\nहवे तेव्हा या नोटवर लिहा किंवा ती हटवा.",
+  "notes.introductionTitle": "Themia मध्ये स्वागत आहे",
   "widget.notes.fmt.bold": "ठळक",
   "widget.notes.fmt.bullet": "बुलेट सूची",
   "widget.notes.fmt.code": "कोड",

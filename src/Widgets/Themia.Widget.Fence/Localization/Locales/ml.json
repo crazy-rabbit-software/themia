@@ -13,6 +13,7 @@
   "fence.sort": "ഇതനുസരിച്ച് ക്രമീകരിക്കുക",
   "fence.sort.none": "വച്ചതുപോലെ",
   "fence.rules": "പുതിയ ഇനങ്ങൾ",
+  "fence.rules.everything": "എല്ലാ ഇനങ്ങളും",
   "fence.rules.extensions": "മറ്റ് എക്സ്റ്റൻഷനുകൾ",
   "fence.rules.extensionsHint": "ഉദാഹരണം: pdf, docx",
   "fence.rules.name": "പേരിൽ ഉൾപ്പെടുന്നത്",

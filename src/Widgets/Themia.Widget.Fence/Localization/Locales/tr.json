@@ -13,6 +13,7 @@
   "fence.sort": "Sıralama ölçütü",
   "fence.sort.none": "Yerleştirildiği gibi",
   "fence.rules": "Yeni öğeler",
+  "fence.rules.everything": "Tüm öğeler",
   "fence.rules.extensions": "Diğer uzantılar",
   "fence.rules.extensionsHint": "Örneğin: pdf, docx",
   "fence.rules.name": "Ad şunu içerir",

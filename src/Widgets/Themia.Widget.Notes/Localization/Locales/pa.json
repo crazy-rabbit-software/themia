@@ -12,6 +12,8 @@
   "notes.newNote": "ਨਵਾਂ ਨੋਟ",
   "notes.openLink": "ਲਿੰਕ ਖੋਲ੍ਹੋ",
   "notes.placeholder": "ਆਪਣੇ ਨੋਟਸ ਇੱਥੇ ਟਾਈਪ ਕਰੋ...",
+  "notes.introduction": "ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਡੈਸਕਟਾਪ ਉੱਤੇ ਸੱਜਾ-ਕਲਿੱਕ ਕਰੋ:\n\n- {addWidget}: ਕੁਝ ਨਵਾਂ ਰੱਖੋ\n- {editMode}: ਵਿਜੇਟ ਹਿਲਾਓ, ਆਕਾਰ ਬਦਲੋ ਅਤੇ ਮਿਟਾਓ। Esc ਨਾਲ ਇਹ ਖਤਮ ਹੁੰਦਾ ਹੈ।\n\nਕਿਸੇ ਵਿਜੇਟ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਲਈ ਉਸ ਉੱਤੇ ਸੱਜਾ-ਕਲਿੱਕ ਕਰੋ।\nਹੇਠਲੀ ਪੱਟੀ ਨਾਲ ਦ੍ਰਿਸ਼ ਬਦਲੋ।\n\nਜਦੋਂ ਚਾਹੋ ਇਸ ਨੋਟ ਉੱਤੇ ਲਿਖੋ ਜਾਂ ਇਸਨੂੰ ਮਿਟਾ ਦਿਓ।",
+  "notes.introductionTitle": "Themia ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ",
   "widget.notes.fmt.bold": "ਗੂੜ੍ਹਾ",
   "widget.notes.fmt.bullet": "ਬੁਲੇਟ ਸੂਚੀ",
   "widget.notes.fmt.code": "ਕੋਡ",

@@ -255,7 +255,7 @@ public sealed class NoticesBootTests : IDisposable
     }
 
     [Fact]
-    public void S893_home_is_weather_clock_meters_and_quick_settings()
+    public void S893_home_is_weather_clock_meters_quick_settings_a_fence_and_a_note()
     {
         var widgets = AppState.CreateDefault().Views[0].Design.Widgets;
 
@@ -266,10 +266,12 @@ public sealed class NoticesBootTests : IDisposable
                 new WidgetId("cpu"), new WidgetId("memory"), new WidgetId("gpu"), new WidgetId("network"),
                 new WidgetId("quickToggle"), new WidgetId("quickToggle"), new WidgetId("quickToggle"),
                 new WidgetId("quickToggle"), new WidgetId("quickToggle"), new WidgetId("quickToggle"),
+                new WidgetId("fence"), new WidgetId("notes"),
             ],
             widgets.Select(w => w.Kind));
 
-        var clock = Assert.IsType<ClockConfig>(widgets[0].Config);
+        var clock0 = widgets[0];
+        var clock = Assert.IsType<ClockConfig>(clock0.Config);
         Assert.Equal(ClockStyle.Digital, clock.Style);
         Assert.False(clock.DrawsSeconds);
 
@@ -283,9 +285,10 @@ public sealed class NoticesBootTests : IDisposable
         Assert.IsType<GpuConfig>(widgets[4].Config);
         Assert.IsType<NetworkConfig>(widgets[5].Config);
 
-        // Everything but the quick settings sits on the wallpaper: no card.
-        Assert.All(widgets.Take(6), w => Assert.Equal(FillKind.Transparent, w.Background.Kind));
-        Assert.All(widgets.Skip(7), w => Assert.Equal(FillKind.Default, w.Background.Kind));
+        // The clock and the weather sit on the wallpaper: no card. The clock's time ends at the right.
+        Assert.All(widgets.Take(2), w => Assert.Equal(FillKind.Transparent, w.Background.Kind));
+        Assert.All(widgets.Skip(2), w => Assert.Equal(FillKind.Default, w.Background.Kind));
+        Assert.Equal(ContentAlign.Right, clock0.Align);
         Assert.All(widgets, w => Assert.Equal(FillKind.Default, w.ItemBackground.Kind));
         AssertInsideAndApart(widgets);
     }
@@ -305,12 +308,27 @@ public sealed class NoticesBootTests : IDisposable
         }
     }
 
+    /// <summary>[S-24810] Nothing stands at an edge: a cell of wallpaper on every side, over the taskbar too; the clock and the meters end on it.</summary>
+    [Fact]
+    public void S24810_the_first_runs_views_stand_a_cell_off_the_edges()
+    {
+        foreach (var view in AppState.CreateDefault().Views)
+        {
+            var boxes = view.Design.Widgets.Select(w => Themia.Core.Geometry.GridBoxes.Cells(w.Rect, view.Design.Grid).Box).ToList();
+            Assert.Equal((1, 1), (boxes.Min(b => b.X), boxes.Min(b => b.Y)));
+            Assert.Equal(255, boxes.Max(b => b.Right));
+            Assert.InRange(boxes.Max(b => b.Bottom), 1, 138);
+        }
+
+        Assert.Equal(138, AppState.CreateDefault().Views[0].Design.Widgets.Max(w => Themia.Core.Geometry.GridBoxes.Cells(w.Rect, Arrangement.DesignGrid).Box.Bottom));
+    }
+
     [Fact]
     public void S893_the_quick_settings_line_up_along_the_top_centre()
     {
-        var toggles = AppState.CreateDefault().Views[0].Design.Widgets.Skip(7).ToList();
+        var toggles = AppState.CreateDefault().Views[0].Design.Widgets.Where(w => w.Kind == new WidgetId("quickToggle")).ToList();
 
-        Assert.All(toggles, t => Assert.Equal(0, t.Y));
+        Assert.All(toggles, t => Assert.Equal(1.0 / 144, t.Y, 9));
         Assert.All(toggles, t => Assert.Equal(toggles[0].W, t.W, 9));
         for (var i = 1; i < toggles.Count; i++)
         {
@@ -361,8 +379,53 @@ public sealed class NoticesBootTests : IDisposable
         Assert.Empty(tasks.Lists);
         Assert.Empty(tasks.LocalListIds);
 
-        // The note is made on first show, as for any new Notes widget.
-        Assert.Null(Assert.IsType<NotesConfig>(Assert.Single(widgets, w => w.Kind == new WidgetId("notes")).Config).NoteId);
+        // The notes are made on first show, as for any new Notes widget: Home's is the introduction ([S-24807]), Work's an empty one.
+        var notes = widgets.Where(w => w.Kind == new WidgetId("notes")).Select(w => Assert.IsType<NotesConfig>(w.Config)).ToList();
+        Assert.Equal([true, false], notes.Select(n => n.Introduces));
+        Assert.All(notes, n => Assert.Null(n.NoteId));
+
+        // The fence is empty until the desktop is read.
+        Assert.Empty(Assert.IsAssignableFrom<IHoldsDesktopItems>(Assert.Single(widgets, w => w.Kind == new WidgetId("fence")).Config).Items);
+    }
+
+    [Fact]
+    public void S24808_the_desktops_icons_arrive_in_homes_fence_and_free_on_work()
+    {
+        const string desk = @"C:\Users\a\Desktop\";
+        var state = AppState.CreateDefault();
+        List<Themia.Sdk.DesktopItem> first =
+        [
+            new("::{645FF040-5081-101B-9F08-00AA002F954E}", "Recycle Bin", DesktopItemKind.ShellItem),
+            new(desk + "Plans", "Plans", DesktopItemKind.Folder),
+            new(desk + "Game.lnk", "Game", DesktopItemKind.Shortcut),
+            new(desk + "odd", "odd", DesktopItemKind.File),
+        ];
+        Read(first);
+
+        var fence = state.Views[0].Widgets.Select(w => w.Config).OfType<IHoldsDesktopItems>().Single();
+        Assert.Equal(first.Select(i => i.Key).Order(), fence.Items.Order());
+        Assert.Empty(Themia.Core.Desktop.DesktopViews.Free(state.Views[0]));
+        Assert.Equal(4, Themia.Core.Desktop.DesktopViews.Free(state.Views[1]).Count());
+
+        // One that comes later joins them.
+        Read([.. first, new(desk + "later.txt", "later.txt", DesktopItemKind.File)]);
+        Assert.Contains(desk + "later.txt", fence.Items);
+
+        void Read(IReadOnlyList<Themia.Sdk.DesktopItem> listing) => Themia.Core.Desktop.DesktopReconcile.Apply(
+            state, Themia.Core.Desktop.DesktopReconcile.Plan(state, listing, []), new ScreenMetrics(2560, 1440), _ => new SizeDip(80, 100), (item, rect) =>
+            {
+                var icon = WidgetInstance.Create(new WidgetId("desktopItem"), rect);
+                ((IDesktopItemConfig)icon.Config).Item = item.Key;
+                return icon;
+            });
+    }
+
+    [Fact]
+    public void S24809_the_first_runs_weather_is_the_weather_here()
+    {
+        var weather = AppState.CreateDefault().Views.SelectMany(v => v.Widgets).Single(w => w.Kind == new WidgetId("weatherNow")).Config;
+        Assert.True(((IPlaced)weather).UseDeviceLocation);
+        Assert.False(Themia.Core.Widgets.WidgetSetup.Needed(weather, FeatureSet.None));
     }
 
     [Fact]
@@ -406,8 +469,9 @@ public sealed class NoticesBootTests : IDisposable
         {
             for (var j = i + 1; j < widgets.Count; j++)
             {
-                var a = widgets[i].Rect;
-                var b = widgets[j].Rect;
+                // In whole cells: neighbours that touch (the meters) share an edge, and a fraction of one is rounded.
+                var a = Themia.Core.Geometry.GridBoxes.Cells(widgets[i].Rect, Arrangement.DesignGrid).Box;
+                var b = Themia.Core.Geometry.GridBoxes.Cells(widgets[j].Rect, Arrangement.DesignGrid).Box;
                 var overlap = a.X < b.X + b.W && b.X < a.X + a.W && a.Y < b.Y + b.H && b.Y < a.Y + a.H;
                 Assert.False(overlap, $"{widgets[i].Kind} overlaps {widgets[j].Kind}");
             }

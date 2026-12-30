@@ -12,6 +12,7 @@
   "fence.sort": "เรียงลำดับตาม",
   "fence.sort.none": "ตามที่วางไว้",
   "fence.rules": "รายการใหม่",
+  "fence.rules.everything": "รายการทั้งหมด",
   "fence.rules.extensions": "นามสกุลอื่น",
   "fence.rules.extensionsHint": "ตัวอย่างเช่น: pdf, docx",
   "fence.rules.name": "ชื่อมีคำว่า",

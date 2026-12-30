@@ -13,6 +13,8 @@
   "notes.newNote": "Nota baharu",
   "notes.openLink": "Buka pautan",
   "notes.placeholder": "Taip nota anda di sini...",
+  "notes.introduction": "Klik kanan desktop untuk bermula:\n\n- {addWidget}: letakkan sesuatu yang baharu\n- {editMode}: alih, ubah saiz dan padam widget. Esc untuk tamat.\n\nKlik kanan widget untuk tetapannya.\nTukar paparan dengan bar di bawah.\n\nTulis semula nota ini atau padamkannya bila-bila masa.",
+  "notes.introductionTitle": "Selamat datang ke Themia",
   "widget.notes.fmt.bold": "Tebal",
   "widget.notes.fmt.bullet": "Senarai berbutir",
   "widget.notes.fmt.code": "Kod",

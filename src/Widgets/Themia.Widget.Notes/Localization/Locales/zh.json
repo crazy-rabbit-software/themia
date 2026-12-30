@@ -12,6 +12,8 @@
   "notes.newNote": "新建笔记",
   "notes.openLink": "打开链接",
   "notes.placeholder": "在此输入笔记...",
+  "notes.introduction": "右键单击桌面即可开始：\n\n- {addWidget}: 放置新内容\n- {editMode}: 移动、缩放和删除小组件。按 Esc 结束。\n\n右键单击小组件可打开其设置。\n用底部的栏切换视图。\n\n您可以随时改写或删除这条笔记。",
+  "notes.introductionTitle": "欢迎使用 Themia",
   "widget.notes.fmt.bold": "粗体",
   "widget.notes.fmt.bullet": "项目符号列表",
   "widget.notes.fmt.code": "代码",

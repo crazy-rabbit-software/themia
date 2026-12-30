@@ -9,6 +9,16 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+### Added
+
+- A new Themia starts with a short note on how to use it, and with your desktop icons in a fence.
+- Fences can take every new desktop item: All items, under New items in the fence's settings.
+
+### Changed
+
+- New weather widgets show the weather where you are, with nothing to set up. Windows may ask once whether Themia may use your location.
+- The first view of a new Themia keeps a small margin to the edges of the screen, and its system graphs are cards.
+
 ## [2.3.0] - 2026-12-30
 
 Your desktop icons on every view, and right-click menus that look like Windows' own.

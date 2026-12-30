@@ -12,6 +12,8 @@
   "notes.newNote": "新增筆記",
   "notes.openLink": "開啟連結",
   "notes.placeholder": "在此輸入您的筆記…",
+  "notes.introduction": "在桌面上按右鍵即可開始：\n\n- {addWidget}: 放置新內容\n- {editMode}: 移動、縮放和刪除小工具。按 Esc 結束。\n\n在小工具上按右鍵可開啟其設定。\n用底部的列切換檢視。\n\n您可以隨時改寫或刪除這則筆記。",
+  "notes.introductionTitle": "歡迎使用 Themia",
   "widget.notes.fmt.bold": "粗體",
   "widget.notes.fmt.bullet": "項目符號清單",
   "widget.notes.fmt.code": "程式碼",

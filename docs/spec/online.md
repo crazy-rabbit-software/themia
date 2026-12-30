@@ -654,6 +654,11 @@ the rows in `Themia.Sdk.WinUI` (`WeatherPlaceRows`), the store in `Themia.Core/S
   The config stores the switch only, never the device's coordinates; it round-trips, a missing one
   reads as off. Setup ([S-1862]): a widget with the switch on is set up, place or not; Clear
   location turns it off with the place.
+- **[S-24809]** **A new weather widget starts at the device's place** (owner, 2026-12-30: "as default for weather it should take the current
+  location. not that the user has to set something up"): one placed anew, and the first-run desktop's, has **Use my location** on
+  when it would else wait for a place (`DevicePlaces.StartHere`). One with a place of its own (Sun and Moon) or that needs none
+  (Header), a pasted or duplicated one, and one in a stored state stay as they are. Windows asks its own question; refused, the widget says so ([S-2851]).
+  Tests `DevicePlaceTests.S24809_`, `NoticesBootTests.S24809_`.
 - **[S-2851]** One host service (`DeviceLocationService`, `Windows.Devices.Geolocation`) runs only
   while some view holds a widget with the switch on (`DeviceLocationInterest.Wanted`) and stops,
   forgetting the position, when none does. On start it asks for access (`RequestAccessAsync`,

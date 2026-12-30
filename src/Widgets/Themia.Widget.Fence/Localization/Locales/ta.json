@@ -13,6 +13,7 @@
   "fence.sort": "வரிசைப்படுத்து",
   "fence.sort.none": "வைத்தபடி",
   "fence.rules": "புதிய உருப்படிகள்",
+  "fence.rules.everything": "எல்லா உருப்படிகளும்",
   "fence.rules.extensions": "பிற நீட்டிப்புகள்",
   "fence.rules.extensionsHint": "எடுத்துக்காட்டு: pdf, docx",
   "fence.rules.name": "பெயரில் உள்ளது",

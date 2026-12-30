@@ -13,6 +13,7 @@
   "fence.sort": "इसके अनुसार क्रमित करें",
   "fence.sort.none": "जैसे रखे गए",
   "fence.rules": "नए आइटम",
+  "fence.rules.everything": "सभी आइटम",
   "fence.rules.extensions": "अन्य एक्सटेंशन",
   "fence.rules.extensionsHint": "उदाहरण: pdf, docx",
   "fence.rules.name": "नाम में है",

@@ -12,6 +12,8 @@
   "notes.newNote": "Nueva nota",
   "notes.openLink": "Abrir vínculo",
   "notes.placeholder": "Escribe aquí tus notas...",
+  "notes.introduction": "Para empezar, haz clic derecho en el escritorio:\n\n- {addWidget}: colocar algo nuevo\n- {editMode}: mover, redimensionar y eliminar widgets. Esc para salir.\n\nHaz clic derecho en un widget para ver sus ajustes.\nCambia de vista con la barra de abajo.\n\nEscribe encima de esta nota o elimínala cuando quieras.",
+  "notes.introductionTitle": "Te damos la bienvenida a Themia",
   "widget.notes.fmt.bold": "Negrita",
   "widget.notes.fmt.bullet": "Lista con viñetas",
   "widget.notes.fmt.code": "Código",

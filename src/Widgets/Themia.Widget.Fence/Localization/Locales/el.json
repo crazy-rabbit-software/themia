@@ -13,6 +13,7 @@
   "fence.sort": "Ταξινόμηση κατά",
   "fence.sort.none": "Όπως τοποθετήθηκαν",
   "fence.rules": "Νέα στοιχεία",
+  "fence.rules.everything": "Όλα τα στοιχεία",
   "fence.rules.extensions": "Άλλες επεκτάσεις",
   "fence.rules.extensionsHint": "Για παράδειγμα: pdf, docx",
   "fence.rules.name": "Το όνομα περιέχει",

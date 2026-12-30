@@ -59,6 +59,7 @@ public static partial class DesktopFences
                     .AppendJoin(',', rules?.Types ?? []).Append('\u001f')
                     .AppendJoin(',', rules?.Extensions ?? []).Append('\u001f')
                     .Append(rules?.NameContains).Append('\u001f')
+                    .Append(rules?.Everything).Append('\u001f')
                     .AppendJoin('\u001f', on.Fence.Items).Append('\u001e');
             }
         }

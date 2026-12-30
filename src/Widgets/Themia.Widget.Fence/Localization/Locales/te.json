@@ -13,6 +13,7 @@
   "fence.sort": "దీని ప్రకారం క్రమబద్ధీకరించు",
   "fence.sort.none": "ఉంచిన క్రమంలో",
   "fence.rules": "కొత్త అంశాలు",
+  "fence.rules.everything": "అన్ని అంశాలు",
   "fence.rules.extensions": "ఇతర పొడిగింపులు",
   "fence.rules.extensionsHint": "ఉదాహరణకు: pdf, docx",
   "fence.rules.name": "పేరులో ఉండేది",

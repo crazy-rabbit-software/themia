@@ -15,6 +15,7 @@
   "fence.sort": "Сортировка",
   "fence.sort.none": "Как размещено",
   "fence.rules": "Новые элементы",
+  "fence.rules.everything": "Все элементы",
   "fence.rules.extensions": "Другие расширения",
   "fence.rules.extensionsHint": "Например: pdf, docx",
   "fence.rules.name": "Имя содержит",

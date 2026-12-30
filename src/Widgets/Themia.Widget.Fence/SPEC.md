@@ -97,7 +97,7 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
 - **[S-10914]** **Its page** ([S-2340]): Fence name (typed in its box), Shows (What I put in it, Desktop items that match, Files
   that match from a folder or drive, [S-13022], [S-13023]; for a search: Look in, Changed, At most), Sort by (As placed, Name, Item type, Date modified, Size:
   the fence's standing order, the desktop's own sort rule, [S-13013]), and New items › its rules
-  ([S-13004]): a switch per file type (Images, Documents, Installers, Archives, Videos, Music, Shortcuts, Folders), Other
+  ([S-13004]): All items (root [S-24808]; on, the only line; not for a search), a switch per file type (Images, Documents, Installers, Archives, Videos, Music, Shortcuts, Folders), Other
   extensions ("pdf, docx") and Name contains (typed in their boxes, each empty one with an example), under a note saying new desktop items that match arrive here (a
   collecting fence: that every match stands here; a search fence: that every matching file of its place is shown, the
   files staying where they are; the page is then "Which items").

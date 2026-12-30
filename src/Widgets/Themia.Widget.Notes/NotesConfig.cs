@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
@@ -19,6 +20,13 @@ public sealed class NotesConfig : WidgetConfig, IHeaded
     /// </summary>
     public string? NoteId { get; set; }
 
+    /// <summary>
+    /// [S-24807] Its first note is the introduction to Themia instead of an empty one: the first-run desktop's. Off again once
+    /// that note is made, and written only while on.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Introduces { get; set; }
+
     /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up. Its title is the note's own.</summary>
     public HeadConfig Head { get; set; } = new();
 
@@ -32,6 +40,7 @@ public sealed class NotesConfig : WidgetConfig, IHeaded
     public override WidgetConfig Clone() => new NotesConfig
     {
         NoteId = NoteId,
+        Introduces = Introduces,
         Head = Head.Clone(),
     };
 }

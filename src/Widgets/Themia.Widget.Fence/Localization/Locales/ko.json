@@ -12,6 +12,7 @@
   "fence.sort": "정렬 기준",
   "fence.sort.none": "배치한 순서대로",
   "fence.rules": "새 항목",
+  "fence.rules.everything": "모든 항목",
   "fence.rules.extensions": "기타 확장명",
   "fence.rules.extensionsHint": "예: pdf, docx",
   "fence.rules.name": "이름에 포함",

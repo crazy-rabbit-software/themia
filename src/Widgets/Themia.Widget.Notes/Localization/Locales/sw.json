@@ -12,6 +12,8 @@
   "notes.newNote": "Dokezo jipya",
   "notes.openLink": "Fungua kiungo",
   "notes.placeholder": "Andika madokezo yako hapa...",
+  "notes.introduction": "Bofya kulia eneo-kazi ili kuanza:\n\n- {addWidget}: weka kitu kipya\n- {editMode}: sogeza, badilisha ukubwa na ufute wijeti. Esc humaliza.\n\nBofya kulia wijeti ili kufungua mipangilio yake.\nBadilisha mwonekano kwa upau ulio chini.\n\nAndika juu ya dokezo hili au ulifute wakati wowote.",
+  "notes.introductionTitle": "Karibu Themia",
   "widget.notes.fmt.bold": "Herufi nzito",
   "widget.notes.fmt.bullet": "Orodha ya vitone",
   "widget.notes.fmt.code": "Msimbo",

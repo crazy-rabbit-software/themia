@@ -12,6 +12,8 @@
   "notes.newNote": "नया नोट",
   "notes.openLink": "लिंक खोलें",
   "notes.placeholder": "अपने नोट्स यहाँ लिखें...",
+  "notes.introduction": "शुरू करने के लिए डेस्कटॉप पर राइट-क्लिक करें:\n\n- {addWidget}: कुछ नया रखें\n- {editMode}: विजेट को खिसकाएँ, आकार बदलें और हटाएँ। Esc से यह समाप्त होता है।\n\nकिसी विजेट की सेटिंग के लिए उस पर राइट-क्लिक करें।\nनीचे की पट्टी से व्यू बदलें।\n\nजब चाहें इस नोट पर लिखें या इसे हटा दें।",
+  "notes.introductionTitle": "Themia में आपका स्वागत है",
   "widget.notes.fmt.bold": "बोल्ड",
   "widget.notes.fmt.bullet": "बुलेट सूची",
   "widget.notes.fmt.code": "कोड",

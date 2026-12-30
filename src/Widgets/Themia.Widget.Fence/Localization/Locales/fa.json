@@ -13,6 +13,7 @@
   "fence.sort": "مرتب‌سازی بر اساس",
   "fence.sort.none": "به ترتیب چیدن",
   "fence.rules": "موارد جدید",
+  "fence.rules.everything": "همهٔ موارد",
   "fence.rules.extensions": "پسوندهای دیگر",
   "fence.rules.extensionsHint": "برای مثال: pdf, docx",
   "fence.rules.name": "نام شامل",

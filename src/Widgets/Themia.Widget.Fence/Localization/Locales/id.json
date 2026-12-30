@@ -12,6 +12,7 @@
   "fence.sort": "Urutkan menurut",
   "fence.sort.none": "Sesuai penempatan",
   "fence.rules": "Item baru",
+  "fence.rules.everything": "Semua item",
   "fence.rules.extensions": "Ekstensi lain",
   "fence.rules.extensionsHint": "Contoh: pdf, docx",
   "fence.rules.name": "Nama berisi",

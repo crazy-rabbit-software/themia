@@ -12,6 +12,8 @@
   "notes.newNote": "Sabon bayani",
   "notes.openLink": "Buɗe hanyar haɗi",
   "notes.placeholder": "Rubuta bayananka a nan...",
+  "notes.introduction": "Danna-dama a kan tebur don farawa:\n\n- {addWidget}: sanya sabon abu\n- {editMode}: matsar da widget, sauya girmansu ka goge su. Esc na kawo ƙarshensa.\n\nDanna-dama a kan widget don saitunansa.\nSauya kallo da sandar da ke ƙasa.\n\nYi rubutu a kan wannan bayanin ko ka goge shi a duk lokacin da kake so.",
+  "notes.introductionTitle": "Barka da zuwa Themia",
   "widget.notes.fmt.bold": "Mai kauri",
   "widget.notes.fmt.bullet": "Jeri mai ɗigo",
   "widget.notes.fmt.code": "Kod",

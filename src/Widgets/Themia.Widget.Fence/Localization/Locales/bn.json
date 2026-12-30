@@ -13,6 +13,7 @@
   "fence.sort": "সাজানোর ক্রম",
   "fence.sort.none": "যেভাবে রাখা",
   "fence.rules": "নতুন আইটেম",
+  "fence.rules.everything": "সব আইটেম",
   "fence.rules.extensions": "অন্যান্য এক্সটেনশন",
   "fence.rules.extensionsHint": "যেমন: pdf, docx",
   "fence.rules.name": "নামে আছে",

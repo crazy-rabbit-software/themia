@@ -32,6 +32,19 @@ public sealed class FenceRulesTests
     }
 
     [Fact]
+    public void S24808_a_fence_of_all_items_takes_every_kind_and_a_search_does_not()
+    {
+        var all = new FenceRuleSet { Everything = true };
+        Assert.True(all.Any);
+        Assert.All(Enum.GetValues<DesktopItemKind>(), kind => Assert.True(FenceRules.Matches(all, new DesktopItem("k", "k", kind))));
+        Assert.True(all.Clone().Everything);
+
+        var now = new DateTime(2026, 12, 30, 0, 0, 0, DateTimeKind.Utc);
+        Assert.Empty(FenceSearch.Aqs(all, new FenceQuery(), now));
+        Assert.False(FenceSearch.Matches(all, new FenceQuery(), new FoundFile(Desk + "a.txt", "a.txt", IsFolder: false, now), now));
+    }
+
+    [Fact]
     public void S13004_folders_and_shortcuts_match_by_their_kind_never_by_a_name()
     {
         var folder = new DesktopItem(Desk + "photos.png", "photos.png", DesktopItemKind.Folder);

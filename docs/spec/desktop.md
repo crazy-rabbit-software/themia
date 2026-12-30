@@ -1360,7 +1360,11 @@ module's `FenceTests`.
   user's own extensions) and **Name contains…** (case aside). A new desktop item with no landing spot arrives, on each view,
   in the first fence of that view (its widgets' order) whose rules it matches; a view with no
   matching fence takes it by the normal rules ([S-5521]). A drop, a paste or New › at a point of the free desktop lands
-  there, never routed. A shell item matches nothing. Tests `DesktopFencesTests.S13004_`, `FenceRulesTests.S13004_`.
+  there, never routed. A shell item matches nothing but a fence of all items ([S-24808]). Tests `DesktopFencesTests.S13004_`, `FenceRulesTests.S13004_`.
+- **[S-24808]** **All items** (`FenceRuleSet.Everything`; owner, 2026-12-30: "the desktop icons should get placed into a fence as well in the
+  default view"): the first line of a fence's rules. On, the fence takes every new desktop item, This PC and the Recycle Bin too,
+  whatever the other rules say, and their lines are not there. Not for a search, which has no such line. The first-run Home has
+  one, named "Desktop", so the first read of the desktop puts every icon in it. Tests `FenceRulesTests.S24808_`, `NoticesBootTests.S24808_`.
 - **[S-13005]** **Into a fence**: an icon (or several) moved onto a fence's body lands on the cell under it and is the
   fence's at the place that cell stands for ([S-13041]: the desktop's one move and drop computation; several all of them,
   by where the pointer drops, [S-16461]); `DesktopFences.MoveIn`

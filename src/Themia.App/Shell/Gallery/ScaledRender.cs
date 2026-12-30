@@ -65,6 +65,7 @@ internal static class ScaledRender
 
         System.IO.Directory.CreateDirectory(outDir);
         var state = AppState.CreateDefault();
+        Fill(state);
         state.Views.Add(Sample());
         var made = state.Views.ToDictionary(v => v.Id, Boxes, StringComparer.Ordinal);
         var shown = state.Views.ToDictionary(v => v.Id, _ => new List<(string Name, ScaleScreen Screen, IReadOnlyList<Part> Parts)>(), StringComparer.Ordinal);
@@ -88,6 +89,23 @@ internal static class ScaledRender
         var stored = state.Views.Where(v => Boxes(v) != made[v.Id]).Select(v => v.Name).ToList();
         Console.WriteLine(stored.Count == 0 ? "scaled: nothing stored" : $"scaled: FAIL: showing changed the stored arrangement of {string.Join(", ", stored)}");
         return stored.Count == 0 ? RenderCommandLine.Passed : RenderCommandLine.Failed;
+    }
+
+    /// <summary>[S-24808] The ready-made views as the first read of a desktop with a few files leaves them.</summary>
+    private static void Fill(AppState state)
+    {
+        List<DesktopItem> items = [.. new[] { "Budget.xlsx", "Holiday.jpg", "Invoice.pdf", "Letter.docx", "Notes.txt", "Photo.png", "Plan.docx", "Report.pdf", "Slides.pptx", "Song.mp3", "Trip.zip" }
+            .Select(name => new DesktopItem(@"C:\Users\sample\Desktop\" + name, name, DesktopItemKind.File))];
+        DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, items, []), Screen.Metrics, _ => new SizeDip(80, 100), (item, rect) =>
+        {
+            var icon = WidgetInstance.Create(new WidgetId("desktopItem"), rect);
+            ((IDesktopItemConfig)icon.Config).Item = item.Key;
+            return icon;
+        });
+        foreach (var view in state.Views)
+        {
+            _ = DesktopFences.Lay(view.Design, Screen.Metrics); // ignore: whether an icon moved; they were laid nowhere yet
+        }
     }
 
     private static string Boxes(ViewState view)

@@ -12,6 +12,8 @@
   "notes.newNote": "Yeni not",
   "notes.openLink": "Bağlantıyı aç",
   "notes.placeholder": "Notlarınızı buraya yazın...",
+  "notes.introduction": "Başlamak için masaüstüne sağ tıklayın:\n\n- {addWidget}: yeni bir şey yerleştirin\n- {editMode}: widget'ları taşıyın, boyutlandırın ve silin. Esc ile çıkılır.\n\nAyarları için bir widget'a sağ tıklayın.\nGörünümler arasında alttaki çubukla geçiş yapın.\n\nBu notun üzerine yazın ya da istediğiniz zaman silin.",
+  "notes.introductionTitle": "Themia'ya hoş geldiniz",
   "widget.notes.fmt.bold": "Kalın",
   "widget.notes.fmt.bullet": "Madde işaretli liste",
   "widget.notes.fmt.code": "Kod",

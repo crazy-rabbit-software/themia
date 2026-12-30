@@ -62,6 +62,20 @@ public sealed class DevicePlaceTests
         Assert.Empty(DeviceLocationInterest.Of(State(icon)));
     }
 
+    /// <summary>[S-24809] Placed by the user, a weather widget starts where the PC is; one with a place of its own (the sky's Zurich) and a header stay.</summary>
+    [Theory]
+    [InlineData("weatherNow", true)]
+    [InlineData("weatherForecast", true)]
+    [InlineData("airQuality", true)]
+    [InlineData("rainNextHour", true)]
+    [InlineData("sun", false)]
+    [InlineData("header", false)]
+    public void S24809_a_new_weather_widget_starts_at_the_devices_place(string kind, bool here)
+    {
+        var plan = PlacementPayload.ForNew(new WidgetId(kind), 300, 200).Plan(0.5, 0.5, new ScreenMetrics(1920, 1080));
+        Assert.Equal(here, ((IPlaced)Assert.Single(plan.Added).Config).UseDeviceLocation);
+    }
+
     [Theory]
     [MemberData(nameof(Places))]
     public void S2850_every_place_widget_offers_the_switch_before_its_location(string kind)

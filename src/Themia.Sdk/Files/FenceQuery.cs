@@ -139,7 +139,9 @@ public static class FenceSearch
         var kind = file.IsFolder ? DesktopItemKind.Folder
             : extension is ".lnk" or ".url" ? DesktopItemKind.Shortcut
             : DesktopItemKind.File;
-        if (!FenceRules.Matches(rules, new DesktopItem(file.Path, file.Name, kind)))
+        // [S-24808] "All items" is about the desktop's: a search shows what its other rules name.
+        var named = rules.Everything ? new FenceRuleSet { Types = rules.Types, Extensions = rules.Extensions, NameContains = rules.NameContains } : rules;
+        if (!FenceRules.Matches(named, new DesktopItem(file.Path, file.Name, kind)))
         {
             return false;
         }

@@ -13,6 +13,7 @@
   "fence.sort": "Pagbukud-bukurin ayon sa",
   "fence.sort.none": "Ayon sa pagkakalagay",
   "fence.rules": "Mga bagong item",
+  "fence.rules.everything": "Lahat ng item",
   "fence.rules.extensions": "Iba pang extension",
   "fence.rules.extensionsHint": "Halimbawa: pdf, docx",
   "fence.rules.name": "May laman ang pangalan",

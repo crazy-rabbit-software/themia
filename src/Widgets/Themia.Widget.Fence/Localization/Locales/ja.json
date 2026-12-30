@@ -12,6 +12,7 @@
   "fence.sort": "並べ替え",
   "fence.sort.none": "配置した順",
   "fence.rules": "新しい項目",
+  "fence.rules.everything": "すべての項目",
   "fence.rules.extensions": "その他の拡張子",
   "fence.rules.extensionsHint": "例: pdf, docx",
   "fence.rules.name": "名前に含む",

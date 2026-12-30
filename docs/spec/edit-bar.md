@@ -2962,24 +2962,25 @@ What needs a manual pass is BAR-MENUS' ([S-3548]).
 - **[S-893]** First-run desktop (`AppState.CreateDefault`, also what a reset and a corrupt-state
   recovery show), the maker's own two views (user requirement), so switching views is discoverable:
   named Home and Work (translated, `shell.view.homeName`/`workName`); Home is active. Made on the 2560×1440 grid
-  (256 × 144 cells, [S-20890], 139 rows of it visible, [S-20903]) and scaled to each display as any view ([S-20891]). Home, clock first: Clock (digital,
-  no seconds, no date) top right (2250, 0, 310×180); no shortcuts (Windows' own desktop icons are the
-  desktop items, [S-5500]; the Shortcuts grid of six Windows places went with that widget, 2026-11-13); Weather now (its row item) top left (0, 0, 300×60); CPU,
-  Memory, GPU and Network as graphs down the right edge (x 2250, y 920/1040/1160/1280, 310 wide,
-  110 tall, a cell under their stride so they never touch; 89/1080 of the screen until 2026-12-16, which is no whole
-  cells of the design, [S-19620]); these seven are transparent and headerless. Along the top centre, six
-  60×60 quick-setting tiles from x 1090: Do not disturb, Color filters, Night light, Airplane mode,
-  Bluetooth, Wi-Fi. Work: Clock (digital, with the date, transparent, headerless) top right (2330, 0,
-  230×120); Calendar (month, as a wall calendar) (0, 0, 800×710), Tasks (list) (800, 0, 510×710) and Notes (1310, 0,
-  510×710), each with its header on top and the default background. Nothing in it is anyone's data:
-  the weather has no place and shows its setup ([S-2848]), Calendar and Tasks show Set up until an
-  account exists ([S-1860]), the note is made on first show ([S-1346]), every id is new on each
+  (256 × 144 cells, [S-20890], 139 rows of it visible, [S-20903]) and scaled to each display as any view ([S-20891]). In cells: Home, clock first:
+  Clock (digital, no seconds, no date, aligned right) top right (224, 1, 31×13), Weather now left of it (204, 1, 19×13), both
+  transparent; CPU, Memory, GPU and Network as graphs on cards down the right edge (x 224, y 94/105/116/127, 31×11: they
+  touch, so they join to one card). Along the top centre, six 6×6 quick-setting tiles from x 110: Do not disturb, Color
+  filters, Night light, Airplane mode, Bluetooth, Wi-Fi. Top left the fence of the desktop's icons ([S-24808]) (1, 1, 60×64),
+  under it the introduction ([S-24807]) (1, 66, 60×58). Work: Clock (digital, transparent, aligned right) top right (232, 1,
+  23×12); Calendar (month, as a wall calendar) (1, 1, 80×71), Tasks (list) (81, 1, 51×71) and Notes (132, 1,
+  51×71), each with its header on top and the default background; the desktop's icons stand free there ([S-24800]). Nothing in it is anyone's data:
+  the weather is the device's place's ([S-24809]), Calendar and Tasks show Set up until an
+  account exists ([S-1860]), the notes are made on first show ([S-1346]), every id is new on each
   call. Every widget is inside the screen, none overlaps another, and load validation changes
-  nothing. The two views and 17 widgets fit the free tier ([S-1065]), with room to add a widget.
+  nothing. The two views and 18 widgets fit the free tier ([S-1065]), with room to add a widget.
   The seed is data (`FirstRunDesktop`): widget ids, grid rects, bare or not, and each widget's
   differences from its default config as a JSON fragment in the state's own shape, built through the
   descriptors and the state's JSON and then copied (so an own desktop icon's id is new, as a paste's is).
   It names no config type; a seeded id this build does not have is left out and logged.
+- **[S-24810]** **A cell off the edges** (owner, 2026-12-30: "the system graphs should be shown as cards with one cell distance from the
+  screen edges", "the clock should be transparent with one cell distances as well, it should be right aligned"): every widget
+  of the first-run views keeps one cell of wallpaper to the screen's sides, its top and the taskbar. Test `NoticesBootTests.S24810_`.
 - Not ported: the original's pending-operation framework (an operation that resolves later; nothing
   here records one yet, and file operations will add their own step when they need it), and
   per-window boot counters (one process here, so one counter).

@@ -13,6 +13,7 @@
   "fence.sort": "Sorteren op",
   "fence.sort.none": "Zoals geplaatst",
   "fence.rules": "Nieuwe items",
+  "fence.rules.everything": "Alle items",
   "fence.rules.extensions": "Andere extensies",
   "fence.rules.extensionsHint": "Bijvoorbeeld: pdf, docx",
   "fence.rules.name": "Naam bevat",

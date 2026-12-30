@@ -13,6 +13,7 @@
   "fence.sort": "Ordenar por",
   "fence.sort.none": "Como se colocaron",
   "fence.rules": "Elementos nuevos",
+  "fence.rules.everything": "Todos los elementos",
   "fence.rules.extensions": "Otras extensiones",
   "fence.rules.extensionsHint": "Por ejemplo: pdf, docx",
   "fence.rules.name": "El nombre contiene",

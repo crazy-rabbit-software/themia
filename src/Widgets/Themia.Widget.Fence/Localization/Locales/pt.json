@@ -13,6 +13,7 @@
   "fence.sort": "Classificar por",
   "fence.sort.none": "Como posicionados",
   "fence.rules": "Novos itens",
+  "fence.rules.everything": "Todos os itens",
   "fence.rules.extensions": "Outras extensões",
   "fence.rules.extensionsHint": "Por exemplo: pdf, docx",
   "fence.rules.name": "O nome contém",

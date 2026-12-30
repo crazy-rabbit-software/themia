@@ -12,6 +12,8 @@
   "notes.newNote": "አዲስ ማስታወሻ",
   "notes.openLink": "አገናኙን ክፈት",
   "notes.placeholder": "ማስታወሻዎችዎን እዚህ ይተይቡ...",
+  "notes.introduction": "ለመጀመር ዴስክቶፑን በቀኝ ጠቅ ያድርጉ፦\n\n- {addWidget}: አዲስ ነገር ያስቀምጡ\n- {editMode}: ዊጀቶችን ያንቀሳቅሱ፣ መጠናቸውን ይቀይሩ እና ይሰርዙ። Esc ያበቃዋል።\n\nለዊጀቱ ቅንብሮች በቀኝ ጠቅ ያድርጉት።\nከታች ባለው አሞሌ እይታዎችን ይቀይሩ።\n\nበዚህ ማስታወሻ ላይ ይጻፉ ወይም በፈለጉት ጊዜ ይሰርዙት።",
+  "notes.introductionTitle": "ወደ Themia እንኳን ደህና መጡ",
   "widget.notes.fmt.bold": "ደማቅ",
   "widget.notes.fmt.bullet": "ነጥብ ያለው ዝርዝር",
   "widget.notes.fmt.code": "ኮድ",

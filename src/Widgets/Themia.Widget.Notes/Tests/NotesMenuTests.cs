@@ -70,6 +70,29 @@ public sealed class NotesMenuTests
         Assert.Equal(1, _saves);
     }
 
+    /// <summary>[S-24807] The introduction in every language: short, with the menus' own words and no gap left in it; made once, then found again.</summary>
+    [Fact]
+    public void S24807_the_introduction_is_one_note_in_the_menus_words()
+    {
+        foreach (var locale in Enum.GetValues<Locale>())
+        {
+            var text = NotesStr.Notes_Introduction.Text(locale);
+            Assert.Contains("{addWidget}", text, StringComparison.Ordinal);
+            Assert.Contains("{editMode}", text, StringComparison.Ordinal);
+            Assert.InRange(text.Split('\n').Length, 5, 10);
+            Assert.NotEqual(string.Empty, NotesStr.Notes_IntroductionTitle.Text(locale));
+        }
+
+        Assert.Contains(Str.Shell_Menu_EditMode.Text(), NoteIntroduction.Text(), StringComparison.Ordinal);
+        Assert.DoesNotContain("{", NoteIntroduction.Text(), StringComparison.Ordinal);
+
+        var pool = Two();
+        var id = NoteIntroduction.In(pool);
+        Assert.Equal(NoteIntroduction.Text(), pool.Bodies[id]);
+        Assert.Equal(id, NoteIntroduction.In(pool));
+        Assert.Equal(3, pool.Notes.Count);
+    }
+
     [Fact]
     public void S1349_rename_retitles_the_note_shown_in_the_pool()
     {

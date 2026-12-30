@@ -13,6 +13,7 @@
   "fence.sort": "Sort by",
   "fence.sort.none": "As placed",
   "fence.rules": "New items",
+  "fence.rules.everything": "All items",
   "fence.rules.extensions": "Other extensions",
   "fence.rules.extensionsHint": "For example: pdf, docx",
   "fence.rules.name": "Name contains",

@@ -12,6 +12,8 @@
   "notes.newNote": "新しいメモ",
   "notes.openLink": "リンクを開く",
   "notes.placeholder": "ここにメモを入力...",
+  "notes.introduction": "デスクトップを右クリックして始めましょう:\n\n- {addWidget}: 新しいものを配置します\n- {editMode}: ウィジェットの移動、サイズ変更、削除ができます。Esc で終了します。\n\nウィジェットを右クリックすると設定が開きます。\n下のバーでビューを切り替えます。\n\nこのメモは上書きしても、いつ削除してもかまいません。",
+  "notes.introductionTitle": "Themia へようこそ",
   "widget.notes.fmt.bold": "太字",
   "widget.notes.fmt.bullet": "箇条書き",
   "widget.notes.fmt.code": "コード",

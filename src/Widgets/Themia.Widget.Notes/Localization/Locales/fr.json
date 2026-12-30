@@ -12,6 +12,8 @@
   "notes.newNote": "Nouvelle note",
   "notes.openLink": "Ouvrir le lien",
   "notes.placeholder": "Écrivez vos notes ici…",
+  "notes.introduction": "Pour commencer, faites un clic droit sur le bureau :\n\n- {addWidget}: placer quelque chose de nouveau\n- {editMode}: déplacer, redimensionner et supprimer les widgets. Échap pour quitter.\n\nUn clic droit sur un widget ouvre ses réglages.\nChangez de vue avec la barre en bas.\n\nÉcrivez par-dessus cette note ou supprimez-la quand vous voulez.",
+  "notes.introductionTitle": "Bienvenue dans Themia",
   "widget.notes.fmt.bold": "Gras",
   "widget.notes.fmt.bullet": "Liste à puces",
   "widget.notes.fmt.code": "Code",

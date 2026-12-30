@@ -12,6 +12,8 @@
   "notes.newNote": "새 메모",
   "notes.openLink": "링크 열기",
   "notes.placeholder": "여기에 메모를 입력하세요...",
+  "notes.introduction": "바탕 화면을 마우스 오른쪽 단추로 클릭해 시작하세요:\n\n- {addWidget}: 새로운 항목을 배치합니다\n- {editMode}: 위젯을 옮기고 크기를 바꾸고 삭제합니다. Esc로 끝냅니다.\n\n위젯을 마우스 오른쪽 단추로 클릭하면 설정이 열립니다.\n아래쪽 막대로 보기를 전환하세요.\n\n이 메모는 덮어쓰거나 언제든지 삭제해도 됩니다.",
+  "notes.introductionTitle": "Themia에 오신 것을 환영합니다",
   "widget.notes.fmt.bold": "굵게",
   "widget.notes.fmt.bullet": "글머리 기호 목록",
   "widget.notes.fmt.code": "코드",

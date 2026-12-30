@@ -12,6 +12,8 @@
   "notes.newNote": "New note",
   "notes.openLink": "Open link",
   "notes.placeholder": "Type your notes here...",
+  "notes.introduction": "Right-click the desktop to start:\n\n- {addWidget}: place something new\n- {editMode}: move, resize and delete widgets. Esc ends it.\n\nRight-click a widget for its settings.\nSwitch views with the bar at the bottom.\n\nWrite over this note or delete it whenever you like.",
+  "notes.introductionTitle": "Welcome to Themia",
   "widget.notes.fmt.bold": "Bold",
   "widget.notes.fmt.bullet": "Bullet list",
   "widget.notes.fmt.code": "Code",

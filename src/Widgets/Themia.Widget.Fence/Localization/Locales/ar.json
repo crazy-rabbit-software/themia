@@ -17,6 +17,7 @@
   "fence.sort": "الفرز حسب",
   "fence.sort.none": "كما وُضعت",
   "fence.rules": "العناصر الجديدة",
+  "fence.rules.everything": "كل العناصر",
   "fence.rules.extensions": "ملحقات أخرى",
   "fence.rules.extensionsHint": "مثلًا: pdf، docx",
   "fence.rules.name": "الاسم يحتوي على",

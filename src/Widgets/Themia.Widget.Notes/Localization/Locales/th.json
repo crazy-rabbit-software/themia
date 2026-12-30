@@ -12,6 +12,8 @@
   "notes.newNote": "บันทึกย่อใหม่",
   "notes.openLink": "เปิดลิงก์",
   "notes.placeholder": "พิมพ์บันทึกย่อของคุณที่นี่...",
+  "notes.introduction": "คลิกขวาที่เดสก์ท็อปเพื่อเริ่มต้น:\n\n- {addWidget}: วางสิ่งใหม่\n- {editMode}: ย้าย ปรับขนาด และลบวิดเจ็ต กด Esc เพื่อจบ\n\nคลิกขวาที่วิดเจ็ตเพื่อเปิดการตั้งค่า\nสลับมุมมองด้วยแถบด้านล่าง\n\nเขียนทับโน้ตนี้หรือลบได้ทุกเมื่อ",
+  "notes.introductionTitle": "ยินดีต้อนรับสู่ Themia",
   "widget.notes.fmt.bold": "ตัวหนา",
   "widget.notes.fmt.bullet": "รายการสัญลักษณ์แสดงหัวข้อย่อย",
   "widget.notes.fmt.code": "โค้ด",

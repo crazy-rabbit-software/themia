@@ -312,6 +312,7 @@ public sealed class PlacementPayload
         {
             var (rect, delta) = NewLayout(kind, xFrac, yFrac, screen, sizes);
             var widget = WidgetInstance.Create(kind, BlockGeometry.Land(rect, delta, screen));
+            DevicePlaces.StartHere(widget.Config);
             return new PastePlan([widget], [widget.Id], []);
         }
 

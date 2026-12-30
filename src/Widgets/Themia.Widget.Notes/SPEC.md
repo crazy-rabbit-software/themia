@@ -100,6 +100,11 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
 - **[S-1346]** A desktop widget with no `NoteId` creates a note of its own on first show (named after
   the widget's label, else "Note") and saves the id. A preview card (a debug render) creates nothing: it
   shows an empty draft that is never saved (original S-32).
+- **[S-24807]** **The introduction** (owner, 2026-12-30: "on the first view for new installs add a notes widget which shows a very short
+  introduction of how to use themia, (right click menu etc)"): a widget with `Introduces` set (the first-run Home's) makes "Welcome
+  to Themia" as its first note instead of an empty one, and the flag goes. It names the menus' lines in the menus' own words, in the
+  language of that moment, and is a note as any other. A note of that title already there (after a reset, which keeps the notes) is
+  shown instead of a second. Test `NotesMenuTests.S24807_`.
 - **[S-1347]** A widget whose note was deleted (anywhere) says "This note was deleted" ("Deleted" in a card without the room) as a set-up
   message ([S-18672]) with the button "Choose a note" (the head's picker; the title says the same, [S-20235]); it is never handed another note, and a pending edit to it is dropped (original S-36).
 - **[S-1349]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it

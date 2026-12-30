@@ -12,6 +12,8 @@
   "notes.newNote": "Ghi chú mới",
   "notes.openLink": "Mở liên kết",
   "notes.placeholder": "Nhập ghi chú ở đây...",
+  "notes.introduction": "Nhấp chuột phải vào màn hình nền để bắt đầu:\n\n- {addWidget}: đặt một thứ mới\n- {editMode}: di chuyển, đổi kích thước và xóa tiện ích. Nhấn Esc để kết thúc.\n\nNhấp chuột phải vào một tiện ích để mở cài đặt của nó.\nChuyển chế độ xem bằng thanh ở phía dưới.\n\nHãy viết đè lên ghi chú này hoặc xóa nó bất cứ lúc nào.",
+  "notes.introductionTitle": "Chào mừng đến với Themia",
   "widget.notes.fmt.bold": "Đậm",
   "widget.notes.fmt.bullet": "Danh sách dấu đầu dòng",
   "widget.notes.fmt.code": "Mã",

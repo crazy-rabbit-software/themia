@@ -15,6 +15,7 @@
   "fence.sort": "Сортувати за",
   "fence.sort.none": "Як розміщено",
   "fence.rules": "Нові елементи",
+  "fence.rules.everything": "Усі елементи",
   "fence.rules.extensions": "Інші розширення",
   "fence.rules.extensionsHint": "Наприклад: pdf, docx",
   "fence.rules.name": "Назва містить",

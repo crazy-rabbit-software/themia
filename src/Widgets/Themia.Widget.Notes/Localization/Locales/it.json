@@ -12,6 +12,8 @@
   "notes.newNote": "Nuova nota",
   "notes.openLink": "Apri collegamento",
   "notes.placeholder": "Scrivi qui le tue note...",
+  "notes.introduction": "Per iniziare, fai clic destro sul desktop:\n\n- {addWidget}: aggiungere qualcosa di nuovo\n- {editMode}: spostare, ridimensionare ed eliminare i widget. Esc per uscire.\n\nFai clic destro su un widget per le sue impostazioni.\nCambia vista con la barra in basso.\n\nScrivi sopra questa nota o eliminala quando vuoi.",
+  "notes.introductionTitle": "Benvenuto in Themia",
   "widget.notes.fmt.bold": "Grassetto",
   "widget.notes.fmt.bullet": "Elenco puntato",
   "widget.notes.fmt.code": "Codice",

@@ -12,6 +12,7 @@
   "fence.sort": "စီရန်",
   "fence.sort.none": "ထားသည့်အတိုင်း",
   "fence.rules": "အရာအသစ်များ",
+  "fence.rules.everything": "အရာအားလုံး",
   "fence.rules.extensions": "အခြား extension များ",
   "fence.rules.extensionsHint": "ဥပမာ: pdf, docx",
   "fence.rules.name": "အမည်တွင် ပါဝင်သည်",

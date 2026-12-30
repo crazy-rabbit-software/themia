@@ -36,11 +36,14 @@ public sealed class FenceRuleSet
     /// <summary>Text a new item's name holds (case aside) to come here; empty for none.</summary>
     public string NameContains { get; set; } = string.Empty;
 
+    /// <summary>[S-24808] It takes every desktop item, the shell's own (This PC, the Recycle Bin) too, whatever the rules above say.</summary>
+    public bool Everything { get; set; }
+
     /// <summary>Whether any rule is set.</summary>
     [JsonIgnore]
-    public bool Any => Types.Count > 0 || Extensions.Count > 0 || NameContains.Length > 0;
+    public bool Any => Everything || Types.Count > 0 || Extensions.Count > 0 || NameContains.Length > 0;
 
-    public FenceRuleSet Clone() => new() { Types = [.. Types], Extensions = [.. Extensions], NameContains = NameContains };
+    public FenceRuleSet Clone() => new() { Types = [.. Types], Extensions = [.. Extensions], NameContains = NameContains, Everything = Everything };
 }
 
 /// <summary>[S-13004] The fence rules as pure functions: what matches, and a stored set made whole.</summary>
@@ -72,11 +75,16 @@ public static class FenceRules
     /// [S-13004] Whether <paramref name="item"/> matches <paramref name="rules"/>: a folder for Folders, a shortcut for
     /// Shortcuts, a file whose extension is one of a chosen type's or the user's own, or a name holding the text (case
     /// aside). A shell item (This PC, the Recycle Bin) matches nothing; a shortcut matches by its kind and its name,
-    /// never by the <c>.lnk</c> it is stored as.
+    /// never by the <c>.lnk</c> it is stored as. [S-24808] A set that takes everything matches all of them.
     /// </summary>
     public static bool Matches(FenceRuleSet? rules, DesktopItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
+        if (rules is { Everything: true })
+        {
+            return true;
+        }
+
         if (rules is null || !rules.Any || item.Kind == DesktopItemKind.ShellItem)
         {
             return false;

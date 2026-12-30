@@ -14,6 +14,7 @@
   "fence.sort": "Sortează după",
   "fence.sort.none": "Cum sunt plasate",
   "fence.rules": "Elemente noi",
+  "fence.rules.everything": "Toate elementele",
   "fence.rules.extensions": "Alte extensii",
   "fence.rules.extensionsHint": "De exemplu: pdf, docx",
   "fence.rules.name": "Numele conține",

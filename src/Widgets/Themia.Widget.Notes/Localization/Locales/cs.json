@@ -13,6 +13,8 @@
   "notes.newNote": "Nová poznámka",
   "notes.openLink": "Otevřít odkaz",
   "notes.placeholder": "Sem napiš své poznámky...",
+  "notes.introduction": "Začněte kliknutím pravým tlačítkem na plochu:\n\n- {addWidget}: umístit něco nového\n- {editMode}: přesouvat widgety, měnit jejich velikost a mazat je. Esc ho ukončí.\n\nKliknutím pravým tlačítkem na widget otevřete jeho nastavení.\nZobrazení přepínáte lištou dole.\n\nTuto poznámku můžete kdykoli přepsat nebo smazat.",
+  "notes.introductionTitle": "Vítejte v Themii",
   "widget.notes.fmt.bold": "Tučné",
   "widget.notes.fmt.bullet": "Seznam s odrážkami",
   "widget.notes.fmt.code": "Kód",

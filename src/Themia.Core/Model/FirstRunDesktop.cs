@@ -4,6 +4,7 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Storage;
+using Themia.Core.Widgets;
 using Themia.Sdk;
 
 namespace Themia.Core.Model;
@@ -21,48 +22,53 @@ internal static class FirstRunDesktop
 
     /// <summary>
     /// One seeded widget. <paramref name="Id"/> is a pick ([S-16682]: a kind's id, or <c>kind/preset</c>);
-    /// <paramref name="Config"/> is merged over its new config, property by property.
+    /// <paramref name="Config"/> is merged over its new config, property by property. <paramref name="Align"/>: where its content stands, null the kind's own.
     /// </summary>
-    internal sealed record Seed(string Id, FracRect Rect, bool Bare = false, string? Config = null);
+    internal sealed record Seed(string Id, FracRect Rect, bool Bare = false, string? Config = null, ContentAlign? Align = null);
 
     /// <summary>
-    /// [S-893] Home: the weather top left, a clock top right, the quick settings along the top centre,
-    /// and the four meters as graphs down the right edge. The clock first, so a reset or a recovery
-    /// shows it on top. No shortcuts: Windows' own desktop icons are the desktop items ([S-5500]).
+    /// [S-893] Home: the desktop's icons in a fence top left ([S-24808]) over the note that says how Themia is used ([S-24807]), the
+    /// quick settings along the top centre, the weather and a clock top right, and the four meters as cards down the right edge.
+    /// [S-24810] All of it a cell off the screen's edges. The clock first, so a reset or a recovery shows it on top. In the current
+    /// language, as the views' names are.
     /// </summary>
-    internal static IReadOnlyList<Seed> Home { get; } =
+    internal static IReadOnlyList<Seed> Home =>
     [
-        new("clock", Grid(2250, 0, 310, 180), Bare: true),
+        // Its figures end where the meters' cards do.
+        new("clock", Cells(224, 1, 31, 13), Bare: true, Align: ContentAlign.Right),
 
-        // No place: the widget asks for one ([S-2848]) rather than showing someone else's town.
-        new("weatherNow", Grid(0, 0, 300, 60), Bare: true),
+        // [S-24809] The weather where the device is; never someone else's town.
+        new("weatherNow", Cells(204, 1, 19, 13), Bare: true),
 
-        // The meters stack on a 120-DIP stride; each is a cell shorter than it, so they never touch.
-        new("cpu", Meter(0), Bare: true),
-        new("memory", Meter(1), Bare: true),
-        new("gpu", Meter(2), Bare: true),
-        new("network", Meter(3), Bare: true),
+        // The meters stand on each other, so they join to one card.
+        new("cpu", Meter(0)),
+        new("memory", Meter(1)),
+        new("gpu", Meter(2)),
+        new("network", Meter(3)),
 
-        // Square tiles side by side along the top, about the screen's centre (1090..1450 of 2560).
+        // Square tiles side by side along the top, about the screen's centre (cells 110 to 146 of 256).
         new("quickToggle/doNotDisturb", Tile(0)),
         new("quickToggle/colorFilters", Tile(1)),
         new("quickToggle/nightLight", Tile(2)),
         new("quickToggle/airplaneMode", Tile(3)),
         new("quickToggle/bluetooth", Tile(4)),
         new("quickToggle/wifi", Tile(5)),
+
+        new("fence", Cells(1, 1, 60, 64), Config: $$"""{"name":"{{JsonEncodedText.Encode(Str.Shell_View_DefaultName.Text())}}","rules":{"everything":true} }"""),
+        new("notes", Cells(1, 66, 60, 58), Config: """{"introduces":true}"""),
     ];
 
     /// <summary>
     /// [S-893] Work: the month as a wall calendar, tasks and a note side by side across the top left, a clock
-    /// with the date top right. Calendar and tasks show their Set up button until an account exists
+    /// with the date top right, a cell off the edges ([S-24810]). Calendar and tasks show their Set up button until an account exists
     /// ([S-1860]); notes work at once.
     /// </summary>
     internal static IReadOnlyList<Seed> Work { get; } =
     [
-        new("clock", Grid(2330, 0, 230, 120), Bare: true),
-        new("calendar", Grid(0, 0, 800, 710), Config: """{"style":"events"}"""),
-        new("tasks", Grid(800, 0, 510, 710)),
-        new("notes", Grid(1310, 0, 510, 710)),
+        new("clock", Cells(232, 1, 23, 12), Bare: true, Align: ContentAlign.Right),
+        new("calendar", Cells(1, 1, 80, 71), Config: """{"style":"events"}"""),
+        new("tasks", Cells(81, 1, 51, 71)),
+        new("notes", Cells(132, 1, 51, 71)),
     ];
 
     /// <summary>
@@ -106,19 +112,24 @@ internal static class FirstRunDesktop
             widget.Config = StateJson.Merged(widget.Config, fragment);
         }
 
+        // [S-24809] Weather with no place of its own is the weather here.
+        DevicePlaces.StartHere(widget.Config);
+
         if (seed.Bare)
         {
             widget.Background = FillChoice.Transparent();
         }
 
+        widget.Align = seed.Align;
+
         return widget;
     }
 
-    /// <summary>A rect on the 2560×1440 grid the first-run views are designs on ([S-19620], <see cref="Arrangement.DesignGrid"/>), as fractions: whole cells of it.</summary>
-    private static FracRect Grid(double x, double y, double w, double h) => new(x / 2560, y / 1440, w / 2560, h / 1440);
+    /// <summary>A box of whole cells of the grid the first-run views are designs on ([S-19620], <see cref="Arrangement.DesignGrid"/>), as fractions.</summary>
+    private static FracRect Cells(int x, int y, int w, int h) => Arrangement.DesignGrid.Frac(new CellBox(x, y, w, h));
 
-    private static FracRect Meter(int i) => Grid(2250, 920 + (120 * i), 310, 110);
+    /// <summary>The lowest ends a cell over the taskbar (<see cref="Area"/>).</summary>
+    private static FracRect Meter(int i) => Cells(224, 94 + (11 * i), 31, 11);
 
-    private static FracRect Tile(int i) => Grid(1090 + (60 * i), 0, 60, 60);
-
+    private static FracRect Tile(int i) => Cells(110 + (6 * i), 1, 6, 6);
 }

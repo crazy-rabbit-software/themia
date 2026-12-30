@@ -12,6 +12,8 @@
   "notes.newNote": "Àkọsílẹ̀ tuntun",
   "notes.openLink": "Ṣí líǹkì",
   "notes.placeholder": "Kọ àwọn àkọsílẹ̀ rẹ síbí...",
+  "notes.introduction": "Tẹ ọ̀tún lórí tábìlì láti bẹ̀rẹ̀:\n\n- {addWidget}: gbé ohun tuntun sí i\n- {editMode}: gbé widget kiri, yí ìwọ̀n wọn padà, kí o sì pa wọ́n rẹ́. Esc ló ń parí rẹ̀.\n\nTẹ ọ̀tún lórí widget kan fún àwọn ètò rẹ̀.\nYí ìwò padà pẹ̀lú ọ̀pá tó wà nísàlẹ̀.\n\nKọ̀wé lé àkọsílẹ̀ yìí tàbí pa á rẹ́ nígbàkigbà.",
+  "notes.introductionTitle": "Káàbọ̀ sí Themia",
   "widget.notes.fmt.bold": "Nípọn",
   "widget.notes.fmt.bullet": "Àtòjọ oní-àmì",
   "widget.notes.fmt.code": "Kóòdù",

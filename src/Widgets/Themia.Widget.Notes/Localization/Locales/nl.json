@@ -12,6 +12,8 @@
   "notes.newNote": "Nieuwe notitie",
   "notes.openLink": "Koppeling openen",
   "notes.placeholder": "Typ hier je notities...",
+  "notes.introduction": "Klik met de rechtermuisknop op het bureaublad om te beginnen:\n\n- {addWidget}: iets nieuws plaatsen\n- {editMode}: widgets verplaatsen, vergroten, verkleinen en verwijderen. Esc sluit af.\n\nKlik met de rechtermuisknop op een widget voor de instellingen.\nWissel van weergave met de balk onderaan.\n\nSchrijf over deze notitie heen of verwijder haar wanneer je wilt.",
+  "notes.introductionTitle": "Welkom bij Themia",
   "widget.notes.fmt.bold": "Vet",
   "widget.notes.fmt.bullet": "Lijst met opsommingstekens",
   "widget.notes.fmt.code": "Code",

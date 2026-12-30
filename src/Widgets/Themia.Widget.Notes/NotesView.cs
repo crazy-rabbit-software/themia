@@ -390,7 +390,8 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
         if (string.IsNullOrEmpty(_config.NoteId) && _surface is { IsPreview: false } surface)
         {
-            _config.NoteId = _pool.Create(NotesStr.Notes_NewName.Text());
+            _config.NoteId = _config.Introduces ? NoteIntroduction.In(_pool) : _pool.Create(NotesStr.Notes_NewName.Text());
+            _config.Introduces = false;
             surface.RequestSave();
         }
 

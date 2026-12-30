@@ -12,6 +12,8 @@
   "notes.newNote": "Notă nouă",
   "notes.openLink": "Deschide linkul",
   "notes.placeholder": "Scrie notele aici...",
+  "notes.introduction": "Pentru început, faceți clic dreapta pe desktop:\n\n- {addWidget}: plasați ceva nou\n- {editMode}: mutați, redimensionați și ștergeți widgeturi. Esc îl închide.\n\nFaceți clic dreapta pe un widget pentru setările lui.\nSchimbați vizualizarea cu bara de jos.\n\nScrieți peste această notă sau ștergeți-o oricând doriți.",
+  "notes.introductionTitle": "Bun venit în Themia",
   "widget.notes.fmt.bold": "Aldin",
   "widget.notes.fmt.bullet": "Listă cu marcatori",
   "widget.notes.fmt.code": "Cod",

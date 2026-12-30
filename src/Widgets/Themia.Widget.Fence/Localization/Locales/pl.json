@@ -15,6 +15,7 @@
   "fence.sort": "Sortuj według",
   "fence.sort.none": "Jak ułożono",
   "fence.rules": "Nowe elementy",
+  "fence.rules.everything": "Wszystkie elementy",
   "fence.rules.extensions": "Inne rozszerzenia",
   "fence.rules.extensionsHint": "Na przykład: pdf, docx",
   "fence.rules.name": "Nazwa zawiera",

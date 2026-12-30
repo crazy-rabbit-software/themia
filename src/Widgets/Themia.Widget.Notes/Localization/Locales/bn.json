@@ -12,6 +12,8 @@
   "notes.newNote": "নতুন নোট",
   "notes.openLink": "লিঙ্ক খুলুন",
   "notes.placeholder": "এখানে আপনার নোট লিখুন...",
+  "notes.introduction": "শুরু করতে ডেস্কটপে রাইট-ক্লিক করুন:\n\n- {addWidget}: নতুন কিছু রাখুন\n- {editMode}: উইজেট সরান, আকার বদলান ও মুছুন। Esc দিয়ে শেষ হয়।\n\nকোনো উইজেটের সেটিংসের জন্য সেটিতে রাইট-ক্লিক করুন।\nনিচের বার দিয়ে ভিউ বদলান।\n\nযখন ইচ্ছা এই নোটের ওপর লিখুন বা এটি মুছে ফেলুন।",
+  "notes.introductionTitle": "Themia-তে স্বাগতম",
   "widget.notes.fmt.bold": "বোল্ড",
   "widget.notes.fmt.bullet": "বুলেট তালিকা",
   "widget.notes.fmt.code": "কোড",

@@ -12,6 +12,8 @@
   "notes.newNote": "ملاحظة جديدة",
   "notes.openLink": "فتح الارتباط",
   "notes.placeholder": "اكتب ملاحظاتك هنا...",
+  "notes.introduction": "للبدء، انقر بزر الماوس الأيمن على سطح المكتب:\n\n- {addWidget}: ضع شيئًا جديدًا\n- {editMode}: انقل الأدوات وغيّر حجمها واحذفها. اضغط Esc للإنهاء.\n\nانقر بزر الماوس الأيمن على أداة لفتح إعداداتها.\nبدّل بين طرق العرض بالشريط في الأسفل.\n\nاكتب فوق هذه الملاحظة أو احذفها متى شئت.",
+  "notes.introductionTitle": "مرحبًا بك في Themia",
   "widget.notes.fmt.bold": "غامق",
   "widget.notes.fmt.bullet": "قائمة نقطية",
   "widget.notes.fmt.code": "تعليمات برمجية",
