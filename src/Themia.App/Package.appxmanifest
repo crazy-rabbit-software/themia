@@ -31,7 +31,7 @@
   <Identity
     Name="NathanWalser.ThemiaWidgets"
     Publisher="CN=C470EED8-37EC-4C04-9586-6B249062A51A"
-    Version="2.2.0.0" />
+    Version="2.3.0.0" />
 
   <Properties>
     <DisplayName>Themia 2</DisplayName>

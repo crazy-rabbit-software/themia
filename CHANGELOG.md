@@ -9,6 +9,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-30
+
+Your desktop icons on every view, and right-click menus that look like Windows' own.
+
 ### Added
 
 - Show desktop icons: a switch for each display, in Display settings and when you right-click the desktop, under View. Off, that display shows none of them; on again, they stand where they stood.
