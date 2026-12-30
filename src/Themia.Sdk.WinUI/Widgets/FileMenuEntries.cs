@@ -39,7 +39,7 @@ public static class FileMenuEntries
     {
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(target);
-        return [.. lines.Select(line => Entry(line, target))];
+        return [.. FileMenu.Follow(lines, ItemMenu.Explorer()).Select(line => Entry(line, target))];
     }
 
     /// <summary>One line. A command with no line here (the file lists' own Up, Select all, Open in Explorer and Remove from list) is the caller's to word.</summary>

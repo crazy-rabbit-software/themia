@@ -402,7 +402,7 @@ internal sealed partial class AppHost
 
         // [S-23884] Known now: once the menu is open it covers the place.
         var landing = LandingAt(surface, dip, []);
-        var facts = DesktopBackgroundFacts.Of(State, State.FindView(surface.CurrentViewId) ?? State.ActiveView(), surface.Monitor.Id, HostFileClipboard.Instance.HasFiles, ShellFileOps.TerminalPath() is not null, DeskUndo.Offered());
+        var facts = DesktopBackgroundFacts.Of(State, State.FindView(surface.CurrentViewId) ?? State.ActiveView(), surface.Monitor.Id, HostFileClipboard.Instance.HasFiles, ShellFileOps.TerminalPath() is not null, DeskUndo.Offered()) with { MoreOptions = ItemMenu.Explorer().MoreOptions };
         var templates = ShellNewTemplates.GetAsync() is { IsCompletedSuccessfully: true } read ? read.Result : [];
         return DesktopBackgroundEntries(
             onWidget ? DesktopBackground.OnWidget(facts) : DesktopBackground.Menu(facts),

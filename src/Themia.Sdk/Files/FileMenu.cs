@@ -236,6 +236,19 @@ public static class FileMenu
         return lines;
     }
 
+    /// <summary>[S-24806] <paramref name="lines"/> as the user has Windows draw such a menu: without the commands switched off, Properties last where it was put there.</summary>
+    public static IReadOnlyList<FileMenuLine> Follow(IReadOnlyList<FileMenuLine> lines, ExplorerMenu menu)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        ArgumentNullException.ThrowIfNull(menu);
+        var kept = lines.Where(line => (menu.MoreOptions || line.Command != FileCommand.ShowMoreOptions) && (menu.CopyAsPath || line.Command != FileCommand.CopyAsPath));
+        return menu.PropertiesLast
+            ? [.. kept.Where(line => !Properties(line)), .. kept.Where(Properties).SelectMany(static line => new[] { FileMenuLine.Separator, line })]
+            : [.. kept];
+
+        static bool Properties(FileMenuLine line) => line.Command is FileCommand.Properties or FileCommand.IconProperties;
+    }
+
     /// <summary>[S-1740] The icon-row command a file command is, if any.</summary>
     public static QuickCommand? Quick(FileCommand command) => command switch
     {

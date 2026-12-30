@@ -503,7 +503,7 @@ internal partial class FolderView
             command => command == FileCommand.OpenWith && single is { } file ? OpenWithEntries(file.FullPath) : [],
             OpensFolder: single is { IsDirectory: true });
 
-        return [.. FolderMenu.Item(selected, Navigates, _widgetHost.FileClipboard.HasFiles, _config.Use).Select(line => line.Command == FileCommand.RemoveFromList
+        return [.. FileMenu.Follow(FolderMenu.Item(selected, Navigates, _widgetHost.FileClipboard.HasFiles, _config.Use), ItemMenu.Explorer()).Select(line => line.Command == FileCommand.RemoveFromList
             ? new ItemMenuEntry(Glyphs.Clear, FolderStr.RecentFiles_Remove.Text(), () => _source.Remove(paths), Shortcut: FileMenu.Accelerator(FileCommand.Delete))
             : FileMenuEntries.Entry(line, target))];
     }

@@ -15,6 +15,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Changed
 
+- Right-click menus have the name under each icon of the top row, as Windows' own do, and follow Windows' Context menu settings: commands as text in the list, Properties at the bottom, Show more options and Copy as path on or off.
 - Your desktop icons are on every view now, each view with its own places for them. Icons you add yourself stay on the view you put them on.
 - Deleting a desktop icon in edit mode deletes the file, as on the desktop itself: it goes to the Recycle Bin, and Ctrl+Z brings it back.
 - A display that showed no desktop icons keeps showing none after the update, until you switch them on.

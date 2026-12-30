@@ -120,6 +120,9 @@ public static partial class ItemMenu
     /// <summary>[S-24536] The host's: a menu opens.</summary>
     internal static Action? Opened { get; set; }
 
+    /// <summary>[S-24806] How the user has Windows draw a right-click menu, asked as each menu is built. The host's; Windows' own look until it is given.</summary>
+    public static Func<ExplorerMenu> Explorer { get; internal set; } = static () => ExplorerMenu.Standard;
+
 #if DEBUG
     /// <summary>Debug checks only (<c>--check menus</c>): takes a menu's entries in place of opening it.</summary>
     internal static Action<IReadOnlyList<ItemMenuEntry>>? Reader { get; set; }
@@ -173,7 +176,7 @@ public static partial class ItemMenu
     internal static MenuSplit Laid(IEnumerable<ItemMenuEntry> entries, out IReadOnlyList<ItemMenuEntry> laid)
     {
         laid = [.. entries];
-        return ContextMenuLayout.Split([.. laid.Select(e => e.Line)]);
+        return Split(laid);
     }
 
     /// <summary>
@@ -190,7 +193,7 @@ public static partial class ItemMenu
         ArgumentNullException.ThrowIfNull(entries);
 
         var list = entries.ToList();
-        var split = ContextMenuLayout.Split([.. list.Select(e => e.Line)]);
+        var split = Split(list);
 
         if (split.Row.Count == 0 && split.List.Count == 0)
         {
@@ -222,17 +225,20 @@ public static partial class ItemMenu
         ArgumentNullException.ThrowIfNull(entries);
 
         var list = entries.ToList();
-        Fill(menu, list, ContextMenuLayout.Split([.. list.Select(e => e.Line)]));
+        Fill(menu, list, Split(list));
     }
+
+    private static MenuSplit Split(IReadOnlyList<ItemMenuEntry> list) => ContextMenuLayout.Split([.. list.Select(e => e.Line)], Explorer().CommandsInList);
 
     private static void Fill(CommandBarFlyout menu, List<ItemMenuEntry> list, MenuSplit split)
     {
         menu.PrimaryCommands.Clear();
         menu.SecondaryCommands.Clear();
 
+        var named = !ContextMenuLayout.HasFormats([.. list.Select(e => e.Line)]);
         foreach (var index in split.Row)
         {
-            menu.PrimaryCommands.Add(CreateQuick(menu, list[index]));
+            menu.PrimaryCommands.Add(CreateQuick(menu, list[index], named));
         }
 
         foreach (var index in split.List)
@@ -292,7 +298,7 @@ public static partial class ItemMenu
                 item.KeyboardAcceleratorTextOverride = end;
             }
 
-            if (entry.Danger)
+            if (Red(entry))
             {
                 var critical = ThemeBrush.Of("SystemFillColorCriticalBrush", Colors.IndianRed);
                 item.Foreground = critical;
@@ -398,6 +404,7 @@ public static partial class ItemMenu
 
         var menu = new BarMenu { AlwaysExpanded = true, ShouldConstrainToRootBounds = false, AreOpenCloseAnimationsEnabled = false };
         List<ItemMenuEntry> list = [.. InWidget(anchor, entries)];
+        // Its search box stands in the bar, so the bar stays.
         var split = ContextMenuLayout.Split([.. list.Select(e => e.Line)]);
         Fill(menu, list, split);
 
@@ -498,19 +505,17 @@ public static partial class ItemMenu
     }
 
     /// <summary>
-    /// [S-1740] An icon-row command: the icon alone, its label as the tooltip (with the shortcut,
-    /// when there is one) and as the name a screen reader reads.
+    /// [S-1740] An icon-row command: its icon over its name, as Explorer's; the whole label is the tooltip (with the shortcut,
+    /// when there is one) and the name a screen reader reads. Not <paramref name="named"/>, a text's bar, it is the icon alone.
     /// </summary>
-    private static AppBarButton CreateQuick(CommandBarFlyout menu, ItemMenuEntry entry)
+    private static AppBarButton CreateQuick(CommandBarFlyout menu, ItemMenuEntry entry, bool named)
     {
         var button = new AppBarButton
         {
-            Label = entry.Text,
+            Label = QuickName(entry),
+            LabelPosition = named ? CommandBarLabelPosition.Default : CommandBarLabelPosition.Collapsed,
             Icon = IconFor(entry with { Glyph = QuickGlyph(entry.Quick) ?? entry.Glyph }),
             IsEnabled = !entry.Disabled,
-
-            // Icons alone, as Explorer's row: the label is the tooltip and the accessible name.
-            LabelPosition = CommandBarLabelPosition.Collapsed,
         };
 
         // [S-24265] The flyout gives its buttons a style of its own, in place of the watched one.
@@ -536,6 +541,18 @@ public static partial class ItemMenu
         Wire(menu, button, entry.Action);
         return button;
     }
+
+    /// <summary>
+    /// [S-1740] The word under a bar's icon: the command's own for the ones a caller words at length ("Widget settings", "Refresh · updated 5 min
+    /// ago", "Rename fence"), the caller's for the rest, which say what is copied or taken away ("Copy subject", "Dismiss").
+    /// </summary>
+    private static string QuickName(ItemMenuEntry entry) => entry.Quick switch
+    {
+        QuickCommand.Rename => Str.Common_Rename.Text(),
+        QuickCommand.Refresh => Str.Common_Refresh.Text(),
+        QuickCommand.Settings => Str.Common_Settings.Text(),
+        _ => entry.Text,
+    };
 
     /// <summary>What an icon alone says of itself: its label, with its key.</summary>
     internal static string Tip(ItemMenuEntry entry) => entry.Shortcut is { } chord
@@ -573,7 +590,7 @@ public static partial class ItemMenu
             button.KeyboardAcceleratorTextOverride = end;
         }
 
-        if (entry.Danger)
+        if (Red(entry))
         {
             button.Foreground = ThemeBrush.Of("SystemFillColorCriticalBrush", Colors.IndianRed);
         }
@@ -598,6 +615,9 @@ public static partial class ItemMenu
         Wire(menu, button, entry.Action);
         return button;
     }
+
+    /// <summary>[S-24806] Whether a line is written in red: one that takes something away, but not the bar's Delete where it stands in the list, as in Explorer's.</summary>
+    private static bool Red(ItemMenuEntry entry) => entry.Danger && entry.Quick is null;
 
     /// <summary>
     /// What a line says at its end: its key, else its few words (<see cref="ItemMenuEntry.Detail"/>). Text only: the accelerators are handled
@@ -656,9 +676,10 @@ public static partial class ItemMenu
     /// </summary>
     internal static IconElement? IconFor(ItemMenuEntry entry, Action<IconElement>? replace = null)
     {
-        var glyph = entry.Glyph is null ? null
-            : Lettered(entry.Glyph) ? Letters(entry.Glyph)
-            : entry.Disabled ? UiLanguage.Mirrored(new FontIcon { Glyph = entry.Glyph }) : MenuArtIcons.IconOrGlyph(entry.Glyph);
+        // [S-24806] A bar command that stands in the list may come without a glyph: the bar has one for it.
+        var glyph = (entry.Glyph ?? QuickGlyph(entry.Quick)) is not { } sign ? null
+            : Lettered(sign) ? Letters(sign)
+            : entry.Disabled ? UiLanguage.Mirrored(new FontIcon { Glyph = sign }) : MenuArtIcons.IconOrGlyph(sign);
         if (entry.IconFile is not { } file)
         {
             return glyph;

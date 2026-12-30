@@ -100,8 +100,10 @@ public static class ContextMenuLayout
     /// between the blocks. A menu none of whose lines says one (a file's, the desktop's: Windows' own menus) keeps its order.</item>
     /// <item>Separators collapse: none leading, trailing or doubled, so callers can add groups conditionally.</item>
     /// </list>
+    /// [S-24806] With <paramref name="commandsInList"/> (Windows' setting, <see cref="ExplorerMenu.CommandsInList"/>) there is no bar: its commands
+    /// are the list's first lines, in the same order, a divider under them. A text's menu, which has formats, keeps its bar: it is not Explorer's.
     /// </summary>
-    public static MenuSplit Split(IReadOnlyList<MenuLine> lines)
+    public static MenuSplit Split(IReadOnlyList<MenuLine> lines, bool commandsInList = false)
     {
         ArgumentNullException.ThrowIfNull(lines);
 
@@ -117,7 +119,17 @@ public static class ContextMenuLayout
         var row = firstOf.OrderBy(pair => pair.Key).Select(pair => pair.Value).ToList();
         var inRow = new HashSet<int>(row);
         var listed = Enumerable.Range(0, lines.Count).Where(i => !inRow.Contains(i)).ToList();
-        return new MenuSplit(row, listed.Exists(i => lines[i].Section is not null) ? InSections(lines, listed) : AsGiven(lines, listed));
+        var list = listed.Exists(i => lines[i].Section is not null) ? InSections(lines, listed) : AsGiven(lines, listed);
+        return commandsInList && row.Count > 0 && !HasFormats(lines)
+            ? new MenuSplit([], list.Count == 0 ? row : [.. row, MenuSplit.SeparatorIndex, .. list])
+            : new MenuSplit(row, list);
+    }
+
+    /// <summary>[S-14772] Whether a menu is a text's: one with Bold, Italic and their like in its bar.</summary>
+    public static bool HasFormats(IReadOnlyList<MenuLine> lines)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        return lines.Any(line => line.Quick is { } quick && IsFormat(quick));
     }
 
     /// <summary>The lines in their caller's order, the separators collapsed.</summary>

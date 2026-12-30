@@ -131,6 +131,7 @@ public sealed record DesktopMenuEntry(DesktopMenuCommand? Command, DesktopMenuGr
 /// <param name="Undo">[S-13103] The desktop file step Ctrl+Z would take back, or null (<see cref="DesktopFileUndo.Offered"/>).</param>
 /// <param name="IconLayout">[S-13970] The view's icon layout.</param>
 /// <param name="IconsShown">[S-24803] The display shows the desktop's icons.</param>
+/// <param name="MoreOptions">[S-24806] Windows' menus offer Show more options.</param>
 public readonly record struct DesktopBackgroundFacts(
     bool ClipboardHasFiles,
     bool HasTerminal,
@@ -138,7 +139,8 @@ public readonly record struct DesktopBackgroundFacts(
     DesktopSortBy Sort = DesktopSortBy.Name,
     DesktopUndoName? Undo = null,
     DesktopIconLayout IconLayout = DesktopIconLayout.Below,
-    bool IconsShown = true)
+    bool IconsShown = true,
+    bool MoreOptions = true)
 {
     /// <summary>The facts of <paramref name="state"/> on the display <paramref name="displayId"/> the menu opens on, which shows <paramref name="view"/>: how its icons are drawn ([S-24430]) and the last sort.</summary>
     public static DesktopBackgroundFacts Of(AppState state, ViewState view, string displayId, bool clipboardHasFiles, bool hasTerminal, DesktopUndoName? undo = null)
@@ -226,8 +228,12 @@ public static class DesktopBackground
         lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.EditMode));
         lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.AddWidget));
         lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.AddIcon));
-        lines.Add(DesktopMenuEntry.Separator);
-        lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.ShowMoreOptions));
+        if (facts.MoreOptions)
+        {
+            lines.Add(DesktopMenuEntry.Separator);
+            lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.ShowMoreOptions));
+        }
+
         return lines;
     }
 

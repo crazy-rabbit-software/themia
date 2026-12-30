@@ -1,3 +1,4 @@
+using Themia.Core.Widgets;
 using Themia.Core.Shell;
 using Themia.Tests;
 using Xunit;
@@ -23,6 +24,68 @@ public sealed class ContextMenuTests
 
         Assert.Equal([4, 2, 0], split.Row);
         Assert.Equal([1, 3], split.List);
+    }
+
+    // ---- [S-24806] Windows' own settings of the menu ------------------------------------------------
+
+    [Fact]
+    public void S24806_commands_in_the_list_come_first_in_the_bars_order_over_a_divider()
+    {
+        var split = ContextMenuLayout.Split([Q(QuickCommand.Delete), E, Q(QuickCommand.Copy), Sep, E], commandsInList: true);
+
+        Assert.Empty(split.Row);
+        Assert.Equal([2, 0, MenuSplit.SeparatorIndex, 1, MenuSplit.SeparatorIndex, 4], split.List);
+
+        // Nothing else in the menu: no divider under them.
+        Assert.Equal([0], ContextMenuLayout.Split([Q(QuickCommand.Delete)], commandsInList: true).List);
+    }
+
+    [Fact]
+    public void S24806_a_texts_menu_keeps_its_bar()
+    {
+        var split = ContextMenuLayout.Split([Q(QuickCommand.Copy), Q(QuickCommand.Bold), E], commandsInList: true);
+
+        Assert.Equal([0, 1], split.Row);
+        Assert.Equal([2], split.List);
+    }
+
+    [Fact]
+    public void S24806_until_the_user_changes_a_setting_the_menu_is_windows_standard_one()
+    {
+        // Windows ships ShowMore = 0 on PCs whose Explorer has no such page yet and still shows the line.
+        Assert.Equal(ExplorerMenu.Standard, ExplorerMenu.Of(touched: false, _ => null, _ => 0));
+    }
+
+    [Fact]
+    public void S24806_what_the_user_set_goes_before_what_windows_ships()
+    {
+        var chosen = new Dictionary<string, int> { ["DemoteTopBar"] = 1 };
+        var shipped = new Dictionary<string, int> { ["DemoteTopBar"] = 0, ["MoveProperties"] = 0, ["ShowMore"] = 0 };
+
+        var menu = ExplorerMenu.Of(touched: true, name => chosen.TryGetValue(name, out var v) ? v : null, name => shipped.TryGetValue(name, out var v) ? v : null);
+
+        // Copy as path is named by neither: as it always was.
+        Assert.Equal(new ExplorerMenu(CommandsInList: true, PropertiesLast: false, MoreOptions: false, CopyAsPath: true), menu);
+    }
+
+    [Fact]
+    public void S24806_a_files_menu_leaves_out_what_is_off_and_ends_in_properties()
+    {
+        FileMenuLine[] lines = [new(FileCommand.Open), new(FileCommand.CopyAsPath), new(FileCommand.Properties), FileMenuLine.Separator, new(FileCommand.EditMode), new(FileCommand.ShowMoreOptions)];
+
+        Assert.Equal(lines, FileMenu.Follow(lines, ExplorerMenu.Standard));
+        Assert.Equal(
+            [FileCommand.Open, FileCommand.Separator, FileCommand.EditMode, FileCommand.Separator, FileCommand.Properties],
+            FileMenu.Follow(lines, new ExplorerMenu(false, PropertiesLast: true, MoreOptions: false, CopyAsPath: false)).Select(line => line.Command));
+    }
+
+    [Fact]
+    public void S24806_the_desktops_menu_ends_without_show_more_options_where_windows_has_it_off()
+    {
+        var lines = Themia.Core.Desktop.DesktopBackground.Menu(new(ClipboardHasFiles: false, HasTerminal: false, MoreOptions: false));
+
+        Assert.DoesNotContain(lines, line => line.Command == Themia.Core.Desktop.DesktopMenuCommand.ShowMoreOptions);
+        Assert.False(lines[^1].IsSeparator);
     }
 
     [Fact]

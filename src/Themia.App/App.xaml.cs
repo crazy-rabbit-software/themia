@@ -31,6 +31,8 @@ public partial class App : Application
             : file.StartsWith("shell:", StringComparison.OrdinalIgnoreCase)
             ? Themia.Sdk.WinUI.AppIconSource.GetAsync(file, pixels, Current.RequestedTheme == ApplicationTheme.Dark ? Themia.Core.Widgets.LogoTheme.Dark : Themia.Core.Widgets.LogoTheme.Light)
             : Services.Files.FileIcons.IconAsync(new Themia.Core.Widgets.FolderEntry(Path.GetFileName(file), file, Directory.Exists(file), 0, default, false), pixels));
+        // [S-24806] The user's own right-click menu settings, Windows'.
+        Widgets.ItemMenu.Explorer = Services.Files.ExplorerMenuSettings.Read;
         // [S-5565] The number in the badge of a drag's ghost: real text, drawn at once.
         Themia.Sdk.WinUI.ItemDrag.InstallInk(Interop.TextInk.Draw);
         // [S-14200] Where a text's ink really stands, for the faces that stand on it, before anything is drawn.

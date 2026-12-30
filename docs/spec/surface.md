@@ -1066,12 +1066,24 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   check lists, Quote: the note's text menu, [S-14772], as Windows' text menus put Bold and Italic after Paste), Rename,
   Share (the folder widget's files, [S-6416]), Duplicate (items and views only, never a widget, [S-1743]), Delete,
   Refresh (a widget's own, [S-15830]), Settings ([S-23690]). Each icon (Explorer's picture, [S-1754]; letters where the icon font has none, the note's "H" and
-  "1.", in the text's face) has its label as tooltip
-  (with the shortcut, "Copy (Ctrl+C)", [S-1753]) and as its accessible name. A disabled command stays in its
+  "1.", in the text's face) stands over its name, as Explorer's
+  (owner, 2026-12-30: "the right click on the desktop topbar does not follow how it would look on the vanilla desktop"; WinUI's own labelled
+  bar): Rename, Refresh and Settings by that one word, however long the caller's ("Widget settings"), the others by the caller's ("Copy
+  subject"). A text's bar, the one with formats, is icons alone, as Windows' text menus. The whole label is the tooltip
+  (with the shortcut, "Copy (Ctrl+C)", [S-1753]) and the accessible name. A disabled command stays in its
   place, greyed, so the row never shifts. A second entry claiming the same command, a toggle and a
   submenu stay in the list; a text format alone may say it is in force, lit as Windows lights a checked command of its
   row (`ContextMenuLayout.IsFormat`, [S-14772]). `ItemMenu` is the only code that builds a context menu; no view builds a
   `MenuFlyout` for one by hand.
+- **[S-24806]** **Windows' own menu settings are followed** (owner, 2026-12-30: "it should follow the file explorer settings. in other
+  locations too"): Settings › Personalization › Context menu, which Windows 11 has from October 2026 and turns on PC by PC. Read as each menu is
+  built (`ExplorerMenuSettings`, `ExplorerMenu.Of`; the user's `Enabled`, else Windows' `DefaultEnabled`, under
+  `Explorer\ContextMenu\Preferences2`), never written. The commands shown in the list and not as icons (`DemoteTopBar`): **every** Themia menu with a bar has them as its
+  first lines, in the bar's order, a divider under them, Delete not red; a text's menu and a menu with a search box keep their bar. Of the files'
+  and the desktop's menus: Properties last (`MoveProperties`), Show more options (`ShowMore`; Shift+F10 opens it all the same) and Copy as
+  path (`verbs\copyaspath`) only while on. Until the user has changed something there it is the standard menu: Windows ships those
+  values, Show more options off, on PCs whose Explorer still shows it. Commands Themia's menus never had (Send to, Print, apps' own) are not added.
+  Tests `ContextMenuTests.S24806_`; `--render menu --in-list`.
 - **[S-1741]** *(Until 2026-12-25 a lone bar command was a labelled line, so half the widgets had no bar; one alone is a
   bar now, [S-23690].)* A menu with no bar command at all (a submenu, Windows' background menu) is the list alone, a
   `MenuFlyout`: a command bar flyout with no bar still draws an empty one above its list.

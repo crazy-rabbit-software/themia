@@ -37,11 +37,12 @@ internal static class MenuRender
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
         "menu",
-        "<outDir> [--theme light|dark]",
+        "<outDir> [--theme light|dark] [--in-list]",
         """
         the context menus [S-1740]..[S-1744], each opened for real inside an off-screen window and its popup drawn: a card's in
         and out of edit mode [S-14321] [S-12951] [S-1758], the surface's, an item's [S-1741], the folder widget's [S-6416]..[S-6418],
         the desktop's icons' and background's with their submenus [S-5548] [S-5582] [S-5593] [S-5596] [S-13103] [S-13007] [S-13018];
+        --in-list draws them as Windows' "commands in the list" setting has them [S-24806];
         says the process's private memory after every menu [S-1757]
         """,
         RunAsync);
@@ -50,6 +51,10 @@ internal static class MenuRender
     {
         var outDir = run.PathArg(0);
         System.IO.Directory.CreateDirectory(outDir);
+
+        // [S-24806] The same pictures on every PC, whatever its own settings say.
+        var look = run.Has("--in-list") ? new ExplorerMenu(CommandsInList: true, PropertiesLast: true, MoreOptions: false, CopyAsPath: true) : ExplorerMenu.Standard;
+        ItemMenu.Explorer = () => look;
 
         using var harness = RenderHarness.Open(run);
         harness.PutAppThemeInForce();
